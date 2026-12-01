@@ -1,0 +1,25 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-CHARTER-ROOT-CLEANUP-AFTER-XB-01A23026",
+ "leg": "B",
+ "target": "x86",
+ "router_reason": "",
+ "head": "0af8012a47ff42befb1a647840b957f7b9e660f8",
+ "status_before": [
+  " M deploy/router/sbox_release.py",
+  " M src/trader_safebox/data/MANIFEST.toml",
+  " M tests/safebox/test_bound_start.py",
+  " M tests/unit/deploy/test_sbox_release.py"
+ ],
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-CHARTER-ROOT-CLEANUP-AFTER-XB-01A23026: pytest-B"
+ ],
+ "status_after": [
+  " M deploy/router/sbox_release.py",
+  " M src/trader_safebox/data/MANIFEST.toml",
+  " M tests/safebox/test_bound_start.py",
+  " M tests/unit/deploy/test_sbox_release.py"
+ ],
+ "head_after": "0af8012a47ff42befb1a647840b957f7b9e660f8"
+}

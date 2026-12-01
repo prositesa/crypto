@@ -1,0 +1,25 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/learn/test_records.py::test_vwaps_are_the_exact_quantity_weighted_fills_of_the_legs
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_vwaps_are_the_exact_quantity_weighted_fills_of_the_legs _________
+tests/unit/learn/test_records.py:682: in test_vwaps_are_the_exact_quantity_weighted_fills_of_the_legs
+    fill_vwap(())
+src/trader_domain/learn_records.py:626: in fill_vwap
+    return sum((Fraction(leg.quantity) * Fraction(leg.fill_price) for leg in legs), Fraction()) / (
+/usr/local/lib/python3.14/fractions.py:699: in forward
+    return monomorphic_operator(a, b)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/fractions.py:847: in _div
+    raise ZeroDivisionError('Fraction(%s, 0)' % db)
+E   ZeroDivisionError: Fraction(1, 0)
+=========================== short test summary info ============================
+FAILED tests/unit/learn/test_records.py::test_vwaps_are_the_exact_quantity_weighted_fills_of_the_legs
+1 failed in 1.38s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T17:25:01.751683+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 91848, "steps": {"snapshot": {"exit": 0, "seconds": 146.4, "tail": "{\"files\": 2790, \"directories\": 208, \"skipped\": 0}", "files": 2790, "directories": 208, "skipped": 0}, "install": {"exit": 0, "seconds": 3.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/learn/test_records.py::test_vwaps_are_the_exact_quantity_weighted_fills_of_the_legs", "kind": "failed", "fingerprint": "a0480aee0ddc83f5a4e90e5ff6be35a14fc5408aadcdb977d881832739a8a769", "lines": ["E   ZeroDivisionError: Fraction(1, 0)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/learn/test_records.py::test_vwaps_are_the_exact_quantity_weighted_fills_of_the_legs
+RED MUT-P10-LE2-X34-XB: pytest-B: 3 finding(s)

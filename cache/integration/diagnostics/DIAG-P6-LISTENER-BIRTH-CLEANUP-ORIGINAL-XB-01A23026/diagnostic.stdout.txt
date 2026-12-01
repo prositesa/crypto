@@ -1,0 +1,54 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/safebox/gate/test_listener_retirement_races.py::test_maintenance_partial_accept_start_keeps_owner_until_worker_retires tests/safebox/gate/test_listener_retirement_races.py::test_maintenance_socket_close_failure_still_retires_its_worker tests/safebox/gate/test_listener_start_retirement.py::test_failed_start_retires_bound_socket_and_any_born_accept_thread
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "gate/test_listener_retirement_races.py::test_maintenance_partial_accept_start_keeps_owner_until_worker_retires", "kind": "failed", "fingerprint": "c9a0809089ce5e63485f39022e566fb931adf15ed835217e385e3da6f2ae7bef", "lines": ["E   AssertionError: assert False", "E    +  where False = is_socket()", "E    +    where is_socket = PosixPath('<tmp>').is_socket"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "gate/test_listener_retirement_races.py::test_maintenance_socket_close_failure_still_retires_its_worker", "kind": "failed", "fingerprint": "8769f92c637c5cfc74237b0f50242ddf5a0a270b0c8eda6a525ddde54c3c8261", "lines": ["E   assert not True", "E    +  where True = is_alive()", "E    +    where is_alive = <Thread(sbox-conn-root.sock, started daemon 125520754767552)>.is_alive"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "gate/test_listener_start_retirement.py::test_failed_start_retires_bound_socket_and_any_born_accept_thread[False]", "kind": "failed", "fingerprint": "3eef2357fc1c0227123ec570ff351570c4f57c1a8d2ae9037c6cc77112a751de", "lines": ["E   assert (<socket.socket fd=13, family=1, type=1, proto=0, laddr=<tmp> is None or 13 < 0)", "E    +  where <socket.socket fd=13, family=1, type=1, proto=0, laddr=<tmp> = <trader_safebox.gate.server.Listener object at 0x?>._socket", "E    +  and   13 = <built-in method fileno of socket object at 0x?>()", "E    +    where <built-in method fileno of socket object at 0x?> = <socket.socket fd=13, family=1, type=1, proto=0, laddr=<tmp>", "E    +      where <socket.socket fd=13, family=1, type=1, proto=0, laddr=<tmp> = <trader_safebox.gate.server.Listener object at 0x?>._socket"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "gate/test_listener_start_retirement.py::test_failed_start_retires_bound_socket_and_any_born_accept_thread[True]", "kind": "failed", "fingerprint": "415abeb7da5b71406cd1da3280450f035560ae306a06511deacaa63e8f5a3fea", "lines": ["E   assert not True", "E    +  where True = is_alive()", "E    +    where is_alive = <Thread(sbox-accept-sbox.sock, started daemon 125520746374848)>.is_alive"]}
+                                                                     [100%]
+=================================== FAILURES ===================================
+____ test_maintenance_partial_accept_start_keeps_owner_until_worker_retires ____
+tests/safebox/gate/test_listener_retirement_races.py:348: in test_maintenance_partial_accept_start_keeps_owner_until_worker_retires
+    assert path.is_socket()
+E   AssertionError: assert False
+E    +  where False = is_socket()
+E    +    where is_socket = PosixPath('/scratch/basetemp/test_maintenance_partial_accep0/root.sock').is_socket
+________ test_maintenance_socket_close_failure_still_retires_its_worker ________
+tests/safebox/gate/test_listener_retirement_races.py:402: in test_maintenance_socket_close_failure_still_retires_its_worker
+    assert not worker.is_alive()
+E   assert not True
+E    +  where True = is_alive()
+E    +    where is_alive = <Thread(sbox-conn-root.sock, started daemon 125520754767552)>.is_alive
+___ test_failed_start_retires_bound_socket_and_any_born_accept_thread[False] ___
+tests/safebox/gate/test_listener_start_retirement.py:50: in test_failed_start_retires_bound_socket_and_any_born_accept_thread
+    assert listener._socket is None or listener._socket.fileno() < 0
+E   assert (<socket.socket fd=13, family=1, type=1, proto=0, laddr=/scratch/basetemp/test_failed_start_retires_boun0/sbox.sock> is None or 13 < 0)
+E    +  where <socket.socket fd=13, family=1, type=1, proto=0, laddr=/scratch/basetemp/test_failed_start_retires_boun0/sbox.sock> = <trader_safebox.gate.server.Listener object at 0x7229187db110>._socket
+E    +  and   13 = <built-in method fileno of socket object at 0x7229183fa200>()
+E    +    where <built-in method fileno of socket object at 0x7229183fa200> = <socket.socket fd=13, family=1, type=1, proto=0, laddr=/scratch/basetemp/test_failed_start_retires_boun0/sbox.sock>.fileno
+E    +      where <socket.socket fd=13, family=1, type=1, proto=0, laddr=/scratch/basetemp/test_failed_start_retires_boun0/sbox.sock> = <trader_safebox.gate.server.Listener object at 0x7229187db110>._socket
+___ test_failed_start_retires_bound_socket_and_any_born_accept_thread[True] ____
+tests/safebox/gate/test_listener_start_retirement.py:49: in test_failed_start_retires_bound_socket_and_any_born_accept_thread
+    assert not started[0].is_alive()
+E   assert not True
+E    +  where True = is_alive()
+E    +    where is_alive = <Thread(sbox-accept-sbox.sock, started daemon 125520746374848)>.is_alive
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_listener_retirement_races.py::test_maintenance_partial_accept_start_keeps_owner_until_worker_retires
+FAILED tests/safebox/gate/test_listener_retirement_races.py::test_maintenance_socket_close_failure_still_retires_its_worker
+FAILED tests/safebox/gate/test_listener_start_retirement.py::test_failed_start_retires_bound_socket_and_any_born_accept_thread[False]
+FAILED tests/safebox/gate/test_listener_start_retirement.py::test_failed_start_retires_bound_socket_and_any_born_accept_thread[True]
+4 failed in 2.64s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T16:18:36.265979+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 87068, "steps": {"snapshot": {"exit": 0, "seconds": 93.6, "tail": "{\"files\": 3004, \"directories\": 211, \"skipped\": 0}", "files": 3004, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4}, "deselected": 0, "failures": [{"id": "gate/test_listener_retirement_races.py::test_maintenance_partial_accept_start_keeps_owner_until_worker_retires", "kind": "failed", "fingerprint": "c9a0809089ce5e63485f39022e566fb931adf15ed835217e385e3da6f2ae7bef", "lines": ["E   AssertionError: assert False", "E    +  where False = is_socket()", "E    +    where is_socket = PosixPath('<tmp>').is_socket"]}, {"id": "gate/test_listener_retirement_races.py::test_maintenance_socket_close_failure_still_retires_its_worker", "kind": "failed", "fingerprint": "8769f92c637c5cfc74237b0f50242ddf5a0a270b0c8eda6a525ddde54c3c8261", "lines": ["E   assert not True", "E    +  where True = is_alive()", "E    +    where is_alive = <Thread(sbox-conn-root.sock, started daemon 125520754767552)>.is_alive"]}, {"id": "gate/test_listener_start_retirement.py::test_failed_start_retires_bound_socket_and_any_born_accept_thread[False]", "kind": "failed", "fingerprint": "3eef2357fc1c0227123ec570ff351570c4f57c1a8d2ae9037c6cc77112a751de", "lines": ["E   assert (<socket.socket fd=13, family=1, type=1, proto=0, laddr=<tmp> is None or 13 < 0)", "E    +  where <socket.socket fd=13, family=1, type=1, proto=0, laddr=<tmp> = <trader_safebox.gate.server.Listener object at 0x?>._socket", "E    +  and   13 = <built-in method fileno of socket object at 0x?>()", "E    +    where <built-in method fileno of socket object at 0x?> = <socket.socket fd=13, family=1, type=1, proto=0, laddr=<tmp>", "E    +      where <socket.socket fd=13, family=1, type=1, proto=0, laddr=<tmp> = <trader_safebox.gate.server.Listener object at 0x?>._socket"]}, {"id": "gate/test_listener_start_retirement.py::test_failed_start_retires_bound_socket_and_any_born_accept_thread[True]", "kind": "failed", "fingerprint": "415abeb7da5b71406cd1da3280450f035560ae306a06511deacaa63e8f5a3fea", "lines": ["E   assert not True", "E    +  where True = is_alive()", "E    +    where is_alive = <Thread(sbox-accept-sbox.sock, started daemon 125520746374848)>.is_alive"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: gate/test_listener_retirement_races.py::test_maintenance_partial_accept_start_keeps_owner_until_worker_retires
+  - failed: gate/test_listener_retirement_races.py::test_maintenance_socket_close_failure_still_retires_its_worker
+  - failed: gate/test_listener_start_retirement.py::test_failed_start_retires_bound_socket_and_any_born_accept_thread[False]
+  - failed: gate/test_listener_start_retirement.py::test_failed_start_retires_bound_socket_and_any_born_accept_thread[True]
+RED DIAG-P6-LISTENER-BIRTH-CLEANUP-ORIGINAL-XB-01A23026: pytest-B: 6 finding(s)

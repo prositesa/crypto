@@ -1,0 +1,62 @@
+{
+ "label": "DIAG-P9-NATIVECHARTER-00CB-ORIGINAL-XB",
+ "head": "00cb1f0d753362c656dc6c93b0d72590797d8375",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/brain/test_native_charter_binding_pipeline.py::test_original_core_charter_binds_before_any_native_helper_request[matching_unicode]",
+  "failed: tests/unit/brain/test_native_charter_binding_pipeline.py::test_original_core_charter_binds_before_any_native_helper_request[changed_unicode]"
+ ],
+ "started_utc": "2026-12-01T16:02:34.879453+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 121492,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 80.9,
+   "tail": "{\"files\": 3003, \"directories\": 214, \"skipped\": 0}",
+   "files": 3003,
+   "directories": 214,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 4.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_native_charter_binding_pipeline.py::test_original_core_charter_binds_before_any_native_helper_request[matching_unicode]",
+      "kind": "failed",
+      "fingerprint": "5e52a52103977306a607c65205ebeb6f20bed336319b7ea2694303f0bd3835dc",
+      "lines": [
+       "E   trader.agent.brain.budget.BudgetRefusedError: PROV.DISABLED"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_native_charter_binding_pipeline.py::test_original_core_charter_binds_before_any_native_helper_request[changed_unicode]",
+      "kind": "failed",
+      "fingerprint": "5e52a52103977306a607c65205ebeb6f20bed336319b7ea2694303f0bd3835dc",
+      "lines": [
+       "E   trader.agent.brain.budget.BudgetRefusedError: PROV.DISABLED"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

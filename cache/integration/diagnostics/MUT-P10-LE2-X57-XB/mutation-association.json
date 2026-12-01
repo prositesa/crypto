@@ -1,0 +1,107 @@
+{
+ "schema": "p10-le2-impact-mutation/1",
+ "id": "X57",
+ "status": "EXPECTED_SELECTED_SEMANTIC_KILL",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "MUT-P10-LE2-X57-XB",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-le2-requal-20261201\\mutations-extra\\X57\\source",
+ "branch": "codex/p10-le2-mut-x57-e4de",
+ "control_head": "cde71e9c3e1e31660f92d658356cd321bb45e04d",
+ "control_tree": "b16788119a8541cc35d9fa7d643c03292b65c070",
+ "controls": [
+  {
+   "label": "QUAL-P10-LE2-CURRENT-XB",
+   "result_sha256": "13f6b718b994c4b5d5c907755f92e46faae2a03a83ae4d0eef5fadf31c5ddf41",
+   "receipt_sha256": "aad45c84d2911e0d9594aa388c212ad0b6f9ca319c3d896b8b1032cd4284c14c",
+   "archive_sha256": "495803bdb2c8ef5c9005b6beb12975cd9db2a3d420fc2500c498f51a73b376d2",
+   "passed": 1939
+  },
+  {
+   "label": "QUAL-P10-LE2-CURRENT-XA",
+   "result_sha256": "17257d36c3164bfcfb6d9ed739d8e9130f3c7d776c59b64cba30ef52f81df39a",
+   "receipt_sha256": "df667feeebdaa8db7bb2fa981e270fb9c649bf3526e8ebcf4e75b1437b959adf",
+   "archive_sha256": "d16fe109944ede0327597bbacbaa4698a75f86f759cab87a58208c792450eb48",
+   "passed": 72
+  }
+ ],
+ "plan_sha256": "43adfc8f1495a48a685762828f31505492f673e97b8074f884ff97321bc1dc5b",
+ "mutation": {
+  "id": "X57",
+  "status": "NOT_RUN",
+  "action": "REPLAY_ACCEPTED_EXTRA_IMPACT",
+  "description": "world sizes read only the environment variable (round-1 rule)",
+  "association_group": "profile_child_lifetime",
+  "file": "tests/unit/learn/support/sizes.py",
+  "source_sha256": "4176dad2439a94e6b577b61e6e0c9ecedfe74b4b5b04bcef72d1f06fd4daf9c6",
+  "edits": [
+   {
+    "old": "    return world_sizes(settings.get_current_profile_name())",
+    "new": "    return world_sizes(__import__(\"os\").environ.get(\"HYPOTHESIS_PROFILE\"))",
+    "current_old_occurrences": 1
+   }
+  ],
+  "selector": "tests/unit/learn/test_worlds.py::test_the_exit_option_alone_selects_the_thorough_sizes_and_both_off_detectors",
+  "test_file": "tests/unit/learn/test_worlds.py",
+  "test_sha256": "001807084cdedeeb8a57371347c6a147e79537613b8fa3a481713aecf6040aef",
+  "historical_first_killer": "tests/unit/learn/test_worlds.py::test_the_exit_option_alone_selects_the_thorough_sizes_and_both_off_detectors",
+  "expected_failure_markers": [
+   "AssertionError",
+   "DID NOT RAISE"
+  ],
+  "expected_failure": "Actual selected-node call assertion/refusal failure from this exact operator; no collection/import/setup/teardown errors.",
+  "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations-extra/X57/source",
+  "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations-extra/X57/result.json"
+ },
+ "worktree_removed": false,
+ "accepted_extra_disposition": "143 accepted extra rows:10 impact replays/128 historical reuse/5 user-removed; original30 plan remains separate",
+ "product_execution_on_windows": false,
+ "head": "c3a9c88aeac0967e94ac4ff2d19c60846eda3292",
+ "tree": "2625685ace9dc3fe0ccdc608ef85c64398b889e3",
+ "before": {
+  "utc": "2026-12-01T17:30:25Z",
+  "head": "c3a9c88aeac0967e94ac4ff2d19c60846eda3292",
+  "tree": "2625685ace9dc3fe0ccdc608ef85c64398b889e3",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2789,
+  "tracked_index_sha256": "5479105356b3ecf69a97728836eda86772ea56662c5875478558c74d93db0597"
+ },
+ "source_after_sha256": "1433128038a68287bd6b34a4141c43d274f39604dc452b61ad91f95060e17d48",
+ "actual_exit": 1,
+ "after": {
+  "utc": "2026-12-01T17:32:47Z",
+  "head": "c3a9c88aeac0967e94ac4ff2d19c60846eda3292",
+  "tree": "2625685ace9dc3fe0ccdc608ef85c64398b889e3",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2789,
+  "tracked_index_sha256": "5479105356b3ecf69a97728836eda86772ea56662c5875478558c74d93db0597"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "outcomes": {
+  "failed": 1
+ },
+ "failures": [
+  {
+   "id": "tests/unit/learn/test_worlds.py::test_the_exit_option_alone_selects_the_thorough_sizes_and_both_off_detectors",
+   "kind": "failed",
+   "fingerprint": "65a51949285b607f376d743df34de9ad87b6ddf85e5c9050bcf8b9d524755757",
+   "lines": [
+    "E   AssertionError: assert {'test_the_active_sizes_follow_the_loaded_profile[reps4000-looks500-off2]', 'test_off_detectors_have_required_gaussian_arl[bad_mean0-slow]', 'test_off_detectors_have_required_gaussian_arl[bad_mean1-fast]'} <= {'test_siegmund_arl_gaussian_world_with_required_repetitions', 'test_gate_and_thorough_sizes_are_the_planned_ones[gate]', 'test_the_active_sizes_follow_the_loaded_p",
+    "E",
+    "E     Extra items in the left set:",
+    "E     'test_the_active_sizes_follow_the_loaded_profile[reps4000-looks500-off2]'",
+    "E     'test_off_detectors_have_required_gaussian_arl[bad_mean0-slow]'",
+    "E     'test_off_detectors_have_required_gaussian_arl[bad_mean1-fast]'"
+   ]
+  }
+ ],
+ "actual_failure_fingerprints": [
+  "65a51949285b607f376d743df34de9ad87b6ddf85e5c9050bcf8b9d524755757"
+ ],
+ "skips": {},
+ "deselected": 0,
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 75356
+}

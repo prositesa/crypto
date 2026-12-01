@@ -1,0 +1,245 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_native_charter_binding_pipeline.py tests/unit/brain/test_native_charter_binding_contracts.py tests/safebox/attestd/test_charter_binding.py tests/unit/brain/test_invocation_runtime.py tests/unit/brain/test_management_native.py tests/unit/brain/test_management_results.py tests/unit/service/test_brain_account_context.py tests/unit/brain/test_attest_client.py tests/unit/brain/test_attest_output.py tests/unit/brain/test_runner.py tests/safebox/attestd/test_protocol.py tests/safebox/attestd/test_execution.py tests/safebox/attestd/test_server.py tests/safebox/attestd/test_reply.py
+.................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/attestd/test_charter_binding.py::test_binding_refuses_before_render_and_helper[changed_digest]", "kind": "failed", "fingerprint": "e669086a0d2a5b4252b93b1f9180eb35a80754f026668630dd93c9c18fec6ead", "lines": ["E   AssertionError:", "E   - account call context refused", "E   + CHARTER_BINDING_REFUSED"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/attestd/test_charter_binding.py::test_binding_refuses_before_render_and_helper[missing_digest]", "kind": "failed", "fingerprint": "e669086a0d2a5b4252b93b1f9180eb35a80754f026668630dd93c9c18fec6ead", "lines": ["E   AssertionError:", "E   - account call context refused", "E   + CHARTER_BINDING_REFUSED"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/attestd/test_charter_binding.py::test_matching_raw_unicode_and_legacy_probe_render_without_rewriting", "kind": "failed", "fingerprint": "e685847fab82953a490bfe2a9e33fb9e44d2009ee135057eb0d80dc6394793b6", "lines": ["E   trader_safebox.attestd.render.RenderError: schema presence does not match the profile template"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/attestd/test_charter_binding.py::test_server_returns_only_the_bound_refusal_and_releases_its_slot", "kind": "failed", "fingerprint": "23ff630fbdb82793fd16a8cfed0ca41c1aa2a86d0628ba537493d1f1c9d91802", "lines": ["E   trader_safebox.attestd.server.ServiceRefusedError: trusted backend refused"]}
+.F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/attestd/test_charter_binding.py::test_unavailable_charter_owner_is_still_a_separate_held_reason", "kind": "failed", "fingerprint": "29268858658f344b54096f1e5dc0f33960407447425942cc6c5b8ac614c59492", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'charter\\\\.get producer unavailable'", "E     Actual message: 'account call context refused'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/attestd/test_charter_binding.py::test_cancellation_during_charter_read_releases_slot_without_helper_request", "kind": "failed", "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_invocation_runtime.py::test_real_scope_and_durable_debit_produce_one_bound_context[forecast]", "kind": "failed", "fingerprint": "a2f862ff27fc767e33fdc341dd87c2daf450db51937c30dbbfbdb79569c0679a", "lines": ["E   AssertionError: assert <class 'trader_domain.brain_wire.BrainInvocationV2'> is BrainInvocationV1", "E    +  where <class 'trader_domain.brain_wire.BrainInvocationV2'> = type(BrainInvocationV2(context=InvocationMetadataV2(v=2, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_K982GGMDSEDMCQ8RJCS6Y5RJ2B', episode_id=None, kind=<InvocationKind.FORECASTER: 'FORECASTER'>, probe_only=False, request_sha256='470df7cde7a0fadaa"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_invocation_runtime.py::test_real_scope_and_durable_debit_produce_one_bound_context[discussion]", "kind": "failed", "fingerprint": "bb443318e728d51a2f22fcbb21c1a2c7144e289c5add357e48c4e09cdd066102", "lines": ["E   AssertionError: assert <class 'trader_domain.brain_wire.BrainInvocationV2'> is BrainInvocationV1", "E    +  where <class 'trader_domain.brain_wire.BrainInvocationV2'> = type(BrainInvocationV2(context=InvocationMetadataV2(v=2, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_TH4YW39NW64RQRQG2TYGBGK7RJ', episode_id='epi_H8VRBKF5JR2QNYK66EA7K6PJ5P', kind=<InvocationKind.BULL: 'BULL'>, probe_only=False, request_sha256='d"]}
+...........F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_management_results.py::test_completed_result_replays_after_restart_into_one_durable_intake[HOLD]", "kind": "failed", "fingerprint": "765e391d608d6071c2c4c0f020321d927c5790e2db985179d63f8894b7777afd", "lines": ["E   AssertionError: assert <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'> is <LinkVerb.CALL_INVOKE: 'call.invoke.v1'>", "E    +  where <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'> = LinkFrame(verb=<LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'>, body=BrainInvocationV2(context=InvocationMetadataV2(v=2, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_ASBQBAEKDRVVNA88MYMFKNN4JT', episode_id='epi_T7MWT76381KRY5R3HZPSEX0JMB', kind=<InvocationKind", "E    +  and   <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> = LinkVerb.CALL_INVOKE"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_management_results.py::test_completed_result_replays_after_restart_into_one_durable_intake[RE_STUDY]", "kind": "failed", "fingerprint": "765e391d608d6071c2c4c0f020321d927c5790e2db985179d63f8894b7777afd", "lines": ["E   AssertionError: assert <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'> is <LinkVerb.CALL_INVOKE: 'call.invoke.v1'>", "E    +  where <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'> = LinkFrame(verb=<LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'>, body=BrainInvocationV2(context=InvocationMetadataV2(v=2, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_ASBQBAEKDRVVNA88MYMFKNN4JT', episode_id='epi_T7MWT76381KRY5R3HZPSEX0JMB', kind=<InvocationKind", "E    +  and   <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> = LinkVerb.CALL_INVOKE"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_management_results.py::test_cancelled_drain_retains_result_identity_and_retries_durable_intake[False]", "kind": "failed", "fingerprint": "765e391d608d6071c2c4c0f020321d927c5790e2db985179d63f8894b7777afd", "lines": ["E   AssertionError: assert <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'> is <LinkVerb.CALL_INVOKE: 'call.invoke.v1'>", "E    +  where <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'> = LinkFrame(verb=<LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'>, body=BrainInvocationV2(context=InvocationMetadataV2(v=2, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_ASBQBAEKDRVVNA88MYMFKNN4JT', episode_id='epi_T7MWT76381KRY5R3HZPSEX0JMB', kind=<InvocationKind", "E    +  and   <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> = LinkVerb.CALL_INVOKE"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_management_results.py::test_cancelled_drain_retains_result_identity_and_retries_durable_intake[True]", "kind": "failed", "fingerprint": "765e391d608d6071c2c4c0f020321d927c5790e2db985179d63f8894b7777afd", "lines": ["E   AssertionError: assert <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'> is <LinkVerb.CALL_INVOKE: 'call.invoke.v1'>", "E    +  where <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'> = LinkFrame(verb=<LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'>, body=BrainInvocationV2(context=InvocationMetadataV2(v=2, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_ASBQBAEKDRVVNA88MYMFKNN4JT', episode_id='epi_T7MWT76381KRY5R3HZPSEX0JMB', kind=<InvocationKind", "E    +  and   <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> = LinkVerb.CALL_INVOKE"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_account_context.py::test_raw6_matches_actual_runner_and_safebox_oracles[False]", "kind": "failed", "fingerprint": "f5c6f3c109e1b563abd87665bec598a6e42fc97df86cb7bdf1c77b5bcad8cd36", "lines": ["E   assert b'{\"body\":{\"schema_id\":\"brain.forecast.v1\",\"schema_json\":\"{\\\\\"additionalProperties\\\\\":false,\\\\\"description\\\\\":\\\\\"FORECASTER output: one row per symbol of the evidence pack. Probabilities are integer percents (each triplet sums to 100); prices are decimal strings; an empty string means not applicable; data_used cites section ids of the pack.\\\\\",\\\\\"properties\\\\\":{\\\\\"forecasts\\\\\":{\\\\\"items", "E", "E     At index 3284 diff: b'e' != b'k'", "E", "E     Full diff:", "E       (b'{\"body\":{\"schema_id\":\"brain.forecast.v1\",\"schema_json\":\"{\\\\\"additionalPro'", "E        b'perties\\\\\":false,\\\\\"description\\\\\":\\\\\"FORECASTER output: one row per symbol '", "E        b'of the evidence pack. Probabilities are integer percents (each triplet sums '", "E        b'to 100); prices are decimal strings; an empty string means not applicable; d'", "E        b'ata_used cites section ids of the pack.\\\\\",\\\\\"properties\\\\\":{\\\\\"forecast'", "E        b's\\\\\":{\\\\\"items\\\\\":{\\\\\"additionalProperties\\\\\":false,\\\\\"properties\\\\\":{\\\\\"abs'", "E        b'tain_reason\\\\\":{\\\\\"enum\\\\\":[\\\\\"NONE\\\\\",\\\\\"INSUFFICIENT_DATA\\\\\",\\\\\"CONFLICTIN'", "E        b'G_SIGNALS\\\\\",\\\\\"DATA_QUALITY\\\\\",\\\\\"SESSION_CLOSED\\\\\",\\\\\"OTHER\\\\\"],\\\\\"typ'", "E        b'e\\\\\":\\\\\"string\\\\\"},\\\\\"confidence_pct\\\\\":{\\\\\"maximum\\\\\":100,\\\\\"minimum\\\\\":'", "E        b'0,\\\\\"type\\\\\":\\\\\"integer\\\\\"},\\\\\"data_used\\\\\":{\\\\\"items\\\\\":{\\\\\"maxLength\\\\\":'", "E        b'40,\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"maxItems\\\\\":12,\\\\\"type\\\\\":\\\\\"array\\\\\"},\\\\\"h1'", "E        b'\\\\\":{\\\\\"additionalProperties\\\\\":false,\\\\\"properties\\\\\":{\\\\\"down_pct\\\\\":{\\\\\"m'", "E        b'aximum\\\\\":98,\\\\\"minimum\\\\\":1,\\\\\"type\\\\\":\\\\\"integer\\\\\"},\\\\\"flat_pct\\\\\":{\\\\\"'", "E        b'maximum\\\\\":98,\\\\\"minimum\\\\\":1,\\\\\"type\\\\\":\\\\\"integer\\\\\"},\\\\\"up_pct\\\\\":{\\\\\"m'", "E        b'aximum\\\\\":98,\\\\\"minimum\\\\\":1,\\\\\"type\\\\\":\\\\\"integer\\\\\"}},\\\\\"required\\\\\":[\\\\'", "E        b'\"up_pct\\\\\",\\\\\"flat_pct\\\\\",\\\\\"down_pct\\\\\"],\\\\\"type\\\\\":\\\\\"object\\\\\"},\\\\\"h4\\\\\"'", "E        b':{\\\\\"additionalProperties\\\\\":false,\\\\\"properties\\\\\":{\\\\\"down_pct\\\\\":{\\\\\"max'", "E        b'imum\\\\\":98,\\\\\"minimum\\\\\":1,\\\\\"type\\\\\":\\\\\"integer\\\\\"},\\\\\"flat_pct\\\\\":{\\\\\"ma'", "E        b'ximum\\\\\":98,\\\\\"minimum\\\\\":1,\\\\\"type\\\\\":\\\\\"integer\\\\\"},\\\\\"up_pct\\\\\":{\\\\\"max'", "E        b'imum\\\\\":98,\\\\\"minimum\\\\\":1,\\\\\"type\\\\\":\\\\\"integer\\\\\"}},\\\\\"required\\\\\":[\\\\\"u'", "E        b'p_pct\\\\\",\\\\\"flat_pct\\\\\",\\\\\"down_pct\\\\\"],\\\\\"type\\\\\":\\\\\"object\\\\\"},\\\\\"invali'", "E        b'dation\\\\\":{\\\\\"additionalProperties\\\\\":false,\\\\\"properties\\\\\":{\\\\\"condition'", "E        b'\\\\\":{\\\\\"maxLength\\\\\":200,\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"price\\\\\":{\\\\\"maxLengt'", "E        b'h\\\\\":32,\\\\\"type\\\\\":\\\\\"string\\\\\"}},\\\\\"required\\\\\":[\\\\\"price\\\\\",\\\\\"condition'", "E        b'\\\\\"],\\\\\"type\\\\\":\\\\\"object\\\\\"},\\\\\"plan\\\\\":{\\\\\"additionalProperties\\\\\":fals'", "E        b'e,\\\\\"properties\\\\\":{\\\\\"entry\\\\\":{\\\\\"maxLength\\\\\":32,\\\\\"type\\\\\":\\\\\"string\\\\'", "E        b'\"},\\\\\"max_hold_min\\\\\":{\\\\\"maximum\\\\\":1440,\\\\\"minimum\\\\\":15,\\\\\"type\\\\\":\\\\\"'", "E        b'integer\\\\\"},\\\\\"order_kind\\\\\":{\\\\\"enum\\\\\":[\\\\\"MARKET\\\\\",\\\\\"LIMIT\\\\\",\\\\\"NONE'", "E        b'\\\\\"],\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"p_tp_first_pct\\\\\":{\\\\\"maximum\\\\\":99,\\\\\"mi'", "E        b'nimum\\\\\":1,\\\\\"type\\\\\":\\\\\"integer\\\\\"},\\\\\"side\\\\\":{\\\\\"enum\\\\\":[\\\\\"LONG\\\\\",\\\\\"S'", "E        b'HORT\\\\\",\\\\\"NONE\\\\\"],\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"stop\\\\\":{\\\\\"maxLength\\\\\":32'", "E        b',\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"take_profit\\\\\":{\\\\\"maxLength\\\\\":32,\\\\\"type\\\\\"'", "E        b':\\\\\"string\\\\\"},\\\\\"timeframe\\\\\":{\\\\\"enum\\\\\":[\\\\\"15m\\\\\",\\\\\"1h\\\\\",\\\\\"4h\\\\\"]'", "E        b',\\\\\"type\\\\\":\\\\\"string\\\\\"}},\\\\\"required\\\\\":[\\\\\"side\\\\\",\\\\\"order_kind\\\\\",\\\\\"e'", "E        b'ntry\\\\\",\\\\\"stop\\\\\",\\\\\"take_profit\\\\\",\\\\\"timeframe\\\\\",\\\\\"max_hold_min\\\\\",\\\\'", "E        b'\"p_tp_first_pct\\\\\"],\\\\\"type\\\\\":\\\\\"object\\\\\"},\\\\\"rationale\\\\\":{\\\\\"maxLeng'", "E        b'th\\\\\":1000,\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"regime_view\\\\\":{\\\\\"enum\\\\\":[\\\\\"STRO'", "E        b'NG_UPTREND\\\\\",\\\\\"UPTREND\\\\\",\\\\\"RANGE\\\\\",\\\\\"BREAKOUT\\\\\",\\\\\"DOWNTREND\\\\\",\\\\\"'", "E        b'STRONG_DOWNTREND\\\\\",\\\\\"CHAOTIC\\\\\",\\\\\"PANIC\\\\\",\\\\\"UNKNOWN\\\\\"],\\\\\"type\\\\\":\\\\'", "E        b'\"string\\\\\"},\\\\\"status\\\\\":{\\\\\"enum\\\\\":[\\\\\"FORECAST\\\\\",\\\\\"ABSTAIN\\\\\"],\\\\\"typ'", "E        b'e\\\\\":\\\\\"string\\\\\"},\\\\\"symbol\\\\\":{\\\\\"maxLength\\\\\":32,\\\\\"type\\\\\":\\\\\"string\\\\\"'", "E        b'}},\\\\\"required\\\\\":[\\\\\"symbol\\\\\",\\\\\"status\\\\\",\\\\\"abstain_reason\\\\\",\\\\\"h1\\\\\"'", "E        b',\\\\\"h4\\\\\",\\\\\"regime_view\\\\\",\\\\\"plan\\\\\",\\\\\"confidence_pct\\\\\",\\\\\"rationale\\\\'", "E        b'\",\\\\\"invalidation\\\\\",\\\\\"data_used\\\\\"],\\\\\"type\\\\\":\\\\\"object\\\\\"},\\\\\"maxItem'", "E        b's\\\\\":8,\\\\\"minItems\\\\\":1,\\\\\"type\\\\\":\\\\\"array\\\\\"},\\\\\"pack_hash\\\\\":{\\\\\"maxLen'", "E        b'gth\\\\\":19,\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"schema_id\\\\\":{\\\\\"enum\\\\\":[\\\\\"brain.f'", "E        b'orecast.v1\\\\\"],\\\\\"type\\\\\":\\\\\"string\\\\\"}},\\\\\"required\\\\\":[\\\\\"schema_id\\\\\",'", "E        b'\\\\\"pack_hash\\\\\",\\\\\"forecasts\\\\\"],\\\\\"title\\\\\":\\\\\"brain.forecast.v1\\\\\",\\\\\"t'", "E        b'ype\\\\\":\\\\\"object\\\\\"}\",\"system_text\":\"You are a forecaster.\",\"user_text\":\"Fo'", "E        b'recast BTCUSDT.\"},\"call_id\":\"cal_K982GGMDSEDMCQ8RJCS6Y5RJ2B\",\"episode_id\":nu'", "E     +  b'll,\"expected_charter_sha256\":\"cccccccccccccccccccccccccccccccccccccccccccccc'", "E     -  b'll,\"kind\":\"FORECASTER\",\"model\":\"claude-sonnet-4-5\",\"role\":\"FORECASTER\"}')", "E     ?    ^^                                                         ------------ -", "E     +  b'cccccccccccccccccc\",\"kind\":\"FORECASTER\",\"model\":\"claude-sonnet-4-5\",\"role\":\"'", "E     ?    ^^^^^^^^^^^^^^^^^^^", "E     +  b'FORECASTER\",\"version\":\"2\"}')"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_account_context.py::test_raw6_matches_actual_runner_and_safebox_oracles[True]", "kind": "failed", "fingerprint": "2fbd8bcb43579c86db7298f74c54816c2d96117f0797e2d0b35c70c9989220e3", "lines": ["E   assert b'{\"body\":{\"schema_id\":\"brain.advisor.v1\",\"schema_json\":\"{\\\\\"additionalProperties\\\\\":false,\\\\\"description\\\\\":\\\\\"BULL, BEAR, RISK or PORTFOLIO view of ONE candidate symbol. p_scenario_pct is scored: BULL and BEAR give P(target before invalidation within max_hold), RISK gives P(the candidate\\'s stop before its first take-profit). Prices are decimal strings.\\\\\",\\\\\"properties\\\\\":{\\\\\"contrad", "E", "E     At index 2728 diff: b'e' != b'k'", "E", "E     Full diff:", "E       (b'{\"body\":{\"schema_id\":\"brain.advisor.v1\",\"schema_json\":\"{\\\\\"additionalProp'", "E        b'erties\\\\\":false,\\\\\"description\\\\\":\\\\\"BULL, BEAR, RISK or PORTFOLIO view of O'", "E        b'NE candidate symbol. p_scenario_pct is scored: BULL and BEAR give P(target b'", "E        b\"efore invalidation within max_hold), RISK gives P(the candidate's stop befor\"", "E        b'e its first take-profit). Prices are decimal strings.\\\\\",\\\\\"properties\\\\\":{'", "E        b'\\\\\"contradicting\\\\\":{\\\\\"items\\\\\":{\\\\\"additionalProperties\\\\\":false,\\\\\"prope'", "E        b'rties\\\\\":{\\\\\"claim\\\\\":{\\\\\"maxLength\\\\\":200,\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"ref'", "E        b'\\\\\":{\\\\\"maxLength\\\\\":40,\\\\\"type\\\\\":\\\\\"string\\\\\"}},\\\\\"required\\\\\":[\\\\\"ref\\\\\"'", "E        b',\\\\\"claim\\\\\"],\\\\\"type\\\\\":\\\\\"object\\\\\"},\\\\\"maxItems\\\\\":8,\\\\\"type\\\\\":\\\\\"array'", "E        b'\\\\\"},\\\\\"data_used\\\\\":{\\\\\"items\\\\\":{\\\\\"maxLength\\\\\":40,\\\\\"type\\\\\":\\\\\"string'", "E        b'\\\\\"},\\\\\"maxItems\\\\\":12,\\\\\"type\\\\\":\\\\\"array\\\\\"},\\\\\"invalidation\\\\\":{\\\\\"addi'", "E        b'tionalProperties\\\\\":false,\\\\\"properties\\\\\":{\\\\\"condition\\\\\":{\\\\\"maxLength\\\\'", "E        b'\":200,\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"price\\\\\":{\\\\\"maxLength\\\\\":32,\\\\\"type\\\\\":'", "E        b'\\\\\"string\\\\\"}},\\\\\"required\\\\\":[\\\\\"price\\\\\",\\\\\"condition\\\\\"],\\\\\"type\\\\\":\\\\\"o'", "E        b'bject\\\\\"},\\\\\"max_hold_min\\\\\":{\\\\\"maximum\\\\\":1440,\\\\\"minimum\\\\\":15,\\\\\"typ'", "E        b'e\\\\\":\\\\\"integer\\\\\"},\\\\\"objection_level\\\\\":{\\\\\"enum\\\\\":[\\\\\"NONE\\\\\",\\\\\"MINOR'", "E        b'\\\\\",\\\\\"MATERIAL\\\\\",\\\\\"BLOCKING\\\\\"],\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"p_scenario_'", "E        b'pct\\\\\":{\\\\\"maximum\\\\\":99,\\\\\"minimum\\\\\":1,\\\\\"type\\\\\":\\\\\"integer\\\\\"},\\\\\"pack'", "E        b'_hash\\\\\":{\\\\\"maxLength\\\\\":19,\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"portfolio_effec'", "E        b't\\\\\":{\\\\\"enum\\\\\":[\\\\\"NOT_APPLICABLE\\\\\",\\\\\"REDUCES\\\\\",\\\\\"NEUTRAL\\\\\",\\\\\"ADDS'", "E        b'\\\\\",\\\\\"CONCENTRATES\\\\\"],\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"role\\\\\":{\\\\\"enum\\\\\":[\\\\\"'", "E        b'BULL\\\\\",\\\\\"BEAR\\\\\",\\\\\"RISK\\\\\",\\\\\"PORTFOLIO\\\\\"],\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"s'", "E        b'cenarios\\\\\":{\\\\\"items\\\\\":{\\\\\"enum\\\\\":[\\\\\"VOL_EXPANSION\\\\\",\\\\\"LIQUIDITY_VANIS'", "E        b'H\\\\\",\\\\\"GAP_THROUGH_STOP\\\\\",\\\\\"CORRELATION_SPIKE\\\\\",\\\\\"NEWS_SHOCK\\\\\",\\\\\"FUND'", "E        b'ING_FLIP\\\\\",\\\\\"SESSION_GAP\\\\\"],\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"maxItems\\\\\":7,'", "E        b'\\\\\"type\\\\\":\\\\\"array\\\\\"},\\\\\"schema_id\\\\\":{\\\\\"enum\\\\\":[\\\\\"brain.advisor.v1\\\\'", "E        b'\"],\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"stance\\\\\":{\\\\\"enum\\\\\":[\\\\\"LONG\\\\\",\\\\\"SHORT\\\\\"'", "E        b',\\\\\"HOLD\\\\\",\\\\\"NO_TRADE\\\\\",\\\\\"ABSTAIN\\\\\"],\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"suppo'", "E        b'rting\\\\\":{\\\\\"items\\\\\":{\\\\\"additionalProperties\\\\\":false,\\\\\"properties\\\\\":{\\\\'", "E        b'\"claim\\\\\":{\\\\\"maxLength\\\\\":200,\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"ref\\\\\":{\\\\\"maxL'", "E        b'ength\\\\\":40,\\\\\"type\\\\\":\\\\\"string\\\\\"}},\\\\\"required\\\\\":[\\\\\"ref\\\\\",\\\\\"claim\\\\\"'", "E        b'],\\\\\"type\\\\\":\\\\\"object\\\\\"},\\\\\"maxItems\\\\\":8,\\\\\"type\\\\\":\\\\\"array\\\\\"},\\\\\"symb'", "E        b'ol\\\\\":{\\\\\"maxLength\\\\\":32,\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"target\\\\\":{\\\\\"maxLen'", "E        b'gth\\\\\":32,\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"thesis\\\\\":{\\\\\"maxLength\\\\\":2000,\\\\\"t'", "E        b'ype\\\\\":\\\\\"string\\\\\"}},\\\\\"required\\\\\":[\\\\\"schema_id\\\\\",\\\\\"pack_hash\\\\\",\\\\\"r'", "E        b'ole\\\\\",\\\\\"symbol\\\\\",\\\\\"stance\\\\\",\\\\\"thesis\\\\\",\\\\\"supporting\\\\\",\\\\\"contradi'", "E        b'cting\\\\\",\\\\\"invalidation\\\\\",\\\\\"target\\\\\",\\\\\"max_hold_min\\\\\",\\\\\"p_scenario_pc'", "E        b't\\\\\",\\\\\"objection_level\\\\\",\\\\\"scenarios\\\\\",\\\\\"portfolio_effect\\\\\",\\\\\"data_us'", "E        b'ed\\\\\"],\\\\\"title\\\\\":\\\\\"brain.advisor.v1\\\\\",\\\\\"type\\\\\":\\\\\"object\\\\\"}\",\"syst'", "E        b'em_text\":\"You are a forecaster.\",\"user_text\":\"Forecast BTCUSDT.\"},\"call_id\":'", "E        b'\"cal_TH4YW39NW64RQRQG2TYGBGK7RJ\",\"episode_id\":\"epi_H8VRBKF5JR2QNYK66EA7K6PJ5'", "E     +  b'P\",\"expected_charter_sha256\":\"cccccccccccccccccccccccccccccccccccccccccccccc'", "E     -  b'P\",\"kind\":\"BULL\",\"model\":\"claude-sonnet-4-5\",\"role\":\"BULL\"}')", "E     ?    ^                                                         ^ -", "E     +  b'cccccccccccccccccc\",\"kind\":\"BULL\",\"model\":\"claude-sonnet-4-5\",\"role\":\"BULL\",'", "E     ?    ^^^^^^^^^^^^^^^^^^                                                         ^", "E     +  b'\"version\":\"2\"}')"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_account_context.py::test_hook_observes_real_fsync_and_recovered_invocation_before_return", "kind": "failed", "fingerprint": "45d9f89538557dbec8bd6bb65d55a9b398a50b4c15a411f5f66c45e58c5f8773", "lines": ["E   AssertionError: assert <class 'trader_domain.brain_records.AiInvocationRecordV3'> is AiInvocationRecord", "E    +  where <class 'trader_domain.brain_records.AiInvocationRecordV3'> = type(AiInvocationRecordV3(kind=<RecordKind.AI_INVOCATION: 'AI_INVOCATION'>, at_utc_ns=1792001200000000000, v=3, request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', context=InvocationMetadataV2(v=2, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_K982G", "E    +    where AiInvocationRecordV3(kind=<RecordKind.AI_INVOCATION: 'AI_INVOCATION'>, at_utc_ns=1792001200000000000, v=3, request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', context=InvocationMetadataV2(v=2, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_K982GGMDSEDMCQ8RJCS6Y5RJ2B', episode_id=None, kind=<InvocationKind.FO"]}
+.F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_account_context.py::test_call_publishes_closed_metadata_and_replay_preserves_original", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_account_context.py::test_stale_foreign_or_changed_composite_never_publishes[expiry]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_account_context.py::test_stale_foreign_or_changed_composite_never_publishes[future]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_account_context.py::test_stale_foreign_or_changed_composite_never_publishes[foreign]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_account_context.py::test_stale_foreign_or_changed_composite_never_publishes[schema]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_account_context.py::test_stale_foreign_or_changed_composite_never_publishes[kind]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_account_context.py::test_real_unsafe_existing_target_is_preserved_and_refused[symlink]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_account_context.py::test_real_unsafe_existing_target_is_preserved_and_refused[hardlink]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_account_context.py::test_real_unsafe_existing_target_is_preserved_and_refused[writable]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_account_context.py::test_real_unsafe_existing_target_is_preserved_and_refused[fifo]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}
+F [ 14%]
+
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_account_context.py::test_real_directory_replacement_between_write_and_publish_refuses", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}
+............F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_account_context.py::test_actual_context_fsync_failure_latches_without_replacing_durable_identity[file]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_account_context.py::test_actual_context_fsync_failure_latches_without_replacing_durable_identity[directory]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_account_context.py::test_identity_change_during_actual_write_is_not_published[boot]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_account_context.py::test_identity_change_during_actual_write_is_not_published[time-domain]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_account_context.py::test_call_deadline_and_staging_cap_both_narrow_actual_window[10-10]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_account_context.py::test_call_deadline_and_staging_cap_both_narrow_actual_window[600-300]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}
+...................................................... [ 28%]
+........................................................................ [ 43%]
+........................................................................ [ 57%]
+........................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/attestd/test_execution.py::test_missing_charter_producer_holds_before_any_helper_request", "kind": "failed", "fingerprint": "f68240ab4d77a8ec2fb360e1f45a3229b3ebaa302aa251b88b5aa122fca148b6", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'charter\\\\.get producer unavailable'", "E     Actual message: 'CHARTER_BINDING_REFUSED'"]}
+Timeout (0:02:00)!
+Thread 0x00007716effff6c0 [Thread-2 (_do_s] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1133 in join
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 273 in shutdown
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 622 in _do_shutdown
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007716ef7fe6c0 [asyncio_0] (most recent call first):
+  File "/work/tests/safebox/attestd/test_execution.py", line 168 in read_input
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007716f9e60380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 74 in close
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 64 in __exit__
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 204 in run
+  File "/work/tests/safebox/attestd/test_execution.py", line 245 in test_actual_render_stdin_owned_pipes_and_real_receipt_are_returned
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/attestd/test_execution.py::test_actual_render_stdin_owned_pipes_and_real_receipt_are_returned", "kind": "failed", "fingerprint": "ea8a1f787b28c12d53520f0ef683c0cbe5ab0fffaea93fad479547d4cd7ea756", "lines": ["E   trader_safebox.attestd.helper_client.HelperHeldError: CHARTER_BINDING_REFUSED", "E   RuntimeWarning: The executor did not finishing joining its threads within 300 seconds."]}
+Timeout (0:02:00)!
+Thread 0x00007716ee8fd6c0 [Thread-3 (_do_s] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1133 in join
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 273 in shutdown
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 622 in _do_shutdown
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007716ef7fe6c0 [asyncio_0] (most recent call first):
+  File "/work/tests/safebox/attestd/test_execution.py", line 168 in read_input
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007716f9e60380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 74 in close
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 64 in __exit__
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 204 in run
+  File "/work/tests/safebox/attestd/test_execution.py", line 270 in test_live_prompt_cancels_before_eof_and_retains_actual_stop
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/attestd/test_execution.py::test_live_prompt_cancels_before_eof_and_retains_actual_stop", "kind": "failed", "fingerprint": "ea8a1f787b28c12d53520f0ef683c0cbe5ab0fffaea93fad479547d4cd7ea756", "lines": ["E   trader_safebox.attestd.helper_client.HelperHeldError: CHARTER_BINDING_REFUSED", "E   RuntimeWarning: The executor did not finishing joining its threads within 300 seconds."]}
+Timeout (0:02:00)!
+Thread 0x00007716f48ec6c0 [asyncio_0] (most recent call first):
+  File "/work/tests/safebox/attestd/test_execution.py", line 168 in read_input
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007716f9e60380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/safebox/attestd/test_execution.py", line 296 in test_cancellation_waits_for_helper_cleanup_before_propagating
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main

@@ -1,0 +1,61 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/safebox/gate/test_listener_retained_close_debt.py tests/safebox/gate/test_listener_retirement_races.py tests/safebox/gate/test_listener_start_retirement.py tests/safebox/gate/test_server.py tests/safebox/gate/test_admission.py tests/safebox/gate/test_conn.py tests/safebox/gate/test_attest.py tests/safebox/gate/test_attest_admission.py tests/safebox/test_unrestored_root_runtime.py tests/safebox/test_root_initialization_transport.py
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "gate/test_listener_retained_close_debt.py::test_maintenance_repeated_stop_retains_the_same_uncertain_close_debt", "kind": "failed", "fingerprint": "6c8cd140d4aa82eaf358e392f85973ca3a566365a77eb8346b0873621388f30e", "lines": ["E   AssertionError: attempted to close uncertain descriptor twice"]}
+....................................................................... [ 35%]
+........................................................................ [ 70%]
+...........................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "test_unrestored_root_runtime.py::test_maintenance_thread_start_failure_closes_owned_fd_and_socket", "kind": "failed", "fingerprint": "92d81d042e0da86a29d05373b47285eb5adaa3cafc3d93f7060a5f4c97827604", "lines": ["E   assert <socket.socket [closed] fd=-1, family=1, type=1, proto=0> is None", "E    +  where <socket.socket [closed] fd=-1, family=1, type=1, proto=0> = <trader_safebox.gate.server.Listener object at 0x?>._socket"]}
+..................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "test_unrestored_root_runtime.py::test_retained_import_intake_wipes_both_masters_on_owned_failure[maintenance]", "kind": "failed", "fingerprint": "f687013b1d3a6e39c67e2fb31e9ce46bf1fee30061f48cdf7df5b2d969ef72dc", "lines": ["E   TypeError: test_retained_import_intake_wipes_both_masters_on_owned_failure.<locals>.fail_maintenance() got an unexpected keyword argument 'tls_owner'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "test_unrestored_root_runtime.py::test_retained_import_intake_wipes_both_masters_on_owned_failure[owner-close]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}
+...........              [100%]
+=================================== FAILURES ===================================
+_____ test_maintenance_repeated_stop_retains_the_same_uncertain_close_debt _____
+tests/safebox/gate/test_listener_retained_close_debt.py:83: in test_maintenance_repeated_stop_retains_the_same_uncertain_close_debt
+    listener.stop()
+src/trader_safebox/gate/server.py:1591: in stop
+    self._stop_root_maintenance(owner)
+src/trader_safebox/gate/server.py:1393: in _stop_root_maintenance
+    self._stop_threads()
+src/trader_safebox/gate/server.py:1584: in _stop_threads
+    raise failures[0]
+src/trader_safebox/gate/server.py:1534: in _stop_threads
+    self._socket.close()
+tests/safebox/gate/test_listener_retained_close_debt.py:52: in close
+    raise AssertionError("attempted to close uncertain descriptor twice")
+E   AssertionError: attempted to close uncertain descriptor twice
+_______ test_maintenance_thread_start_failure_closes_owned_fd_and_socket _______
+tests/safebox/test_unrestored_root_runtime.py:311: in test_maintenance_thread_start_failure_closes_owned_fd_and_socket
+    assert listener._socket is None
+E   assert <socket.socket [closed] fd=-1, family=1, type=1, proto=0> is None
+E    +  where <socket.socket [closed] fd=-1, family=1, type=1, proto=0> = <trader_safebox.gate.server.Listener object at 0x7daf8c2dadd0>._socket
+_ test_retained_import_intake_wipes_both_masters_on_owned_failure[maintenance] _
+tests/safebox/test_unrestored_root_runtime.py:670: in test_retained_import_intake_wipes_both_masters_on_owned_failure
+    bootstrap.main()
+src/trader_safebox/bootstrap.py:184: in main
+    return _start(
+src/trader_safebox/bootstrap.py:148: in _start
+    return sbx.bootstrap_maintenance(
+E   TypeError: test_retained_import_intake_wipes_both_masters_on_owned_failure.<locals>.fail_maintenance() got an unexpected keyword argument 'tls_owner'
+_ test_retained_import_intake_wipes_both_masters_on_owned_failure[owner-close] _
+tests/safebox/test_unrestored_root_runtime.py:671: in test_retained_import_intake_wipes_both_masters_on_owned_failure
+    assert len(observed) == 1
+E   assert 0 == 1
+E    +  where 0 = len([])
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_listener_retained_close_debt.py::test_maintenance_repeated_stop_retains_the_same_uncertain_close_debt
+FAILED tests/safebox/test_unrestored_root_runtime.py::test_maintenance_thread_start_failure_closes_owned_fd_and_socket
+FAILED tests/safebox/test_unrestored_root_runtime.py::test_retained_import_intake_wipes_both_masters_on_owned_failure[maintenance]
+FAILED tests/safebox/test_unrestored_root_runtime.py::test_retained_import_intake_wipes_both_masters_on_owned_failure[owner-close]
+4 failed, 199 passed in 81.70s (0:01:21)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T16:36:41.066650+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 109144, "steps": {"snapshot": {"exit": 0, "seconds": 96.5, "tail": "{\"files\": 3006, \"directories\": 211, \"skipped\": 0}", "files": 3006, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 3.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 83.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 199}, "deselected": 0, "failures": [{"id": "gate/test_listener_retained_close_debt.py::test_maintenance_repeated_stop_retains_the_same_uncertain_close_debt", "kind": "failed", "fingerprint": "6c8cd140d4aa82eaf358e392f85973ca3a566365a77eb8346b0873621388f30e", "lines": ["E   AssertionError: attempted to close uncertain descriptor twice"]}, {"id": "test_unrestored_root_runtime.py::test_maintenance_thread_start_failure_closes_owned_fd_and_socket", "kind": "failed", "fingerprint": "92d81d042e0da86a29d05373b47285eb5adaa3cafc3d93f7060a5f4c97827604", "lines": ["E   assert <socket.socket [closed] fd=-1, family=1, type=1, proto=0> is None", "E    +  where <socket.socket [closed] fd=-1, family=1, type=1, proto=0> = <trader_safebox.gate.server.Listener object at 0x?>._socket"]}, {"id": "test_unrestored_root_runtime.py::test_retained_import_intake_wipes_both_masters_on_owned_failure[maintenance]", "kind": "failed", "fingerprint": "f687013b1d3a6e39c67e2fb31e9ce46bf1fee30061f48cdf7df5b2d969ef72dc", "lines": ["E   TypeError: test_retained_import_intake_wipes_both_masters_on_owned_failure.<locals>.fail_maintenance() got an unexpected keyword argument 'tls_owner'"]}, {"id": "test_unrestored_root_runtime.py::test_retained_import_intake_wipes_both_masters_on_owned_failure[owner-close]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: gate/test_listener_retained_close_debt.py::test_maintenance_repeated_stop_retains_the_same_uncertain_close_debt
+  - failed: test_unrestored_root_runtime.py::test_maintenance_thread_start_failure_closes_owned_fd_and_socket
+  - failed: test_unrestored_root_runtime.py::test_retained_import_intake_wipes_both_masters_on_owned_failure[maintenance]
+  - failed: test_unrestored_root_runtime.py::test_retained_import_intake_wipes_both_masters_on_owned_failure[owner-close]
+RED DIAG-P6-LISTENER-RETIREMENT-AND-DEBT-XB-01A23026: pytest-B: 5 finding(s)

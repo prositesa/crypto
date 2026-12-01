@@ -1,0 +1,153 @@
+{
+  "status": "OWNER_CONTRACT_FACTS_NOT_ACCEPTANCE",
+  "p11_source": "6fa19600a54806c071c3d82cb3c43b51844b4a69",
+  "p6_source": "bb9a717de97538df24e4896fbdda63273d128bad",
+  "p6_preview": "15b8ee34d8db6b9c9d300418427f22fcad6451a0",
+  "first_missing_join": [
+    "production composition of P6-issued current account-position/generation primitives into P11",
+    "P11 state_ver and immutable decision ordinal/event identity",
+    "logical management id to original physical dispatch/attempt",
+    "original monotonic operation horizon and boot identity",
+    "durable admission/CAS before write and confirmed outcome before completion"
+  ],
+  "contracts": {
+    "manager_journal": {
+      "path": "src/trader/positions/manager.py",
+      "line": 345,
+      "fact": "synchronous atomic compare-and-set plus outbox interface; actual durable Store implementation absent"
+    },
+    "execution_port": {
+      "path": "src/trader/positions/manager.py",
+      "line": 362,
+      "fact": "submit(command, GateAnswer) and status(intent_id); same logical id must not create another unproved venue write"
+    },
+    "system_write": {
+      "path": "src/trader/execution/system.py",
+      "line": 127,
+      "signature": "submit_system(SystemWrite, *, family, envelope, origin, trade_id, safety_exit, deadline_ns)",
+      "fact": "FULL original TX1/TX2/once-only dispatch, no Risk evaluation; PRIMARY-only native submit is not this door"
+    },
+    "risk": {
+      "path": "src/trader/risk/intake.py",
+      "lines": [
+        99,
+        118,
+        133
+      ],
+      "fact": "evaluate/latest/recheck bind exact request/answer; replayed evaluate alone is not fresh position/admission proof"
+    },
+    "deadlines": {
+      "management_created_ns": "exchange UTC creation fact, not operation horizon",
+      "prepared_review_deadline": "immutable corrected exchange UTC",
+      "system_deadline_ns": "original monotonic horizon with original boot identity",
+      "dispatch_record": "src/trader_domain/exec_journal.py:226",
+      "forbidden_substitutions": [
+        "UTC as monotonic",
+        "created_ns as deadline",
+        "renewed now+timeout"
+      ],
+      "price_clock_movement": "price or clock movement alone is not a position-generation transition or retry/refusal cause; retain current facts under the original genuine bounds"
+    },
+    "protection": {
+      "path": "src/trader/execution/protection.py",
+      "move_stop_line": 1747,
+      "add_trailing_line": 1853,
+      "fact": "public methods lack a parent-deadline argument; existing internal deadline is newly issued, so original inherited-cap mapping remains unproved",
+      "trailing_activation": "Decimal required by Desk; absent activation is not permission to invent current mark",
+      "ordinary_close": "existing CloseRole covers emergencies/backstops/breach/liquidation/kill, no demonstrated ordinary thesis/time/TP mapping"
+    },
+    "recovery": {
+      "system_report": "RECORDED is a response, not cumulative fill/confirmed cover",
+      "resume_system": "CREATED becomes NOT_SENT; SENT becomes UNKNOWN; does not resend",
+      "physical_NOT_SENT": "permits original machine next physical attempt, preserving logical management identity",
+      "actual_source_bridge": "src/trader/sys/service/paper_protection.py:112",
+      "requirements": [
+        "original query/reconciliation before write",
+        "confirmed stop/trail plus native algo/order/child reconstruction",
+        "exact remaining fills/cover and durable pending/completed identity"
+      ]
+    },
+    "funding": {
+      "cost": "positive debit/negative credit; opposite of CashEvent.amount",
+      "producer": "genuine classification/window/currency conversion, cost=-sum(funding cashflow)",
+      "settled_unrealised": "non-overlapping at same publication; missing None",
+      "wallet_delta": "independent actual isolated-wallet observation, not inferred from budget cost"
+    }
+  },
+  "held_owners": {
+    "P6": [
+      "Store",
+      "recon",
+      "Risk",
+      "OMS",
+      "ProtectionDesk",
+      "service",
+      "durable position/version"
+    ],
+    "P9": [
+      "management codec/runtime/delivery/intake prerequisite"
+    ]
+  },
+  "reuse_existing_packets": [
+    "C:/Users/NSDAA/CRYPTO/.cache/integration/p9-management-20261201/source-contract.json",
+    "C:/Users/NSDAA/CRYPTO/.cache/integration/p9-management-20261201/management-repair-association.json"
+  ],
+  "native_sequence_proposed": [
+    "start real existing bootstrap/runtime/service and observe actual ready Store/public market/clock",
+    "produce genuine protected PAPER fill and owner-issued position/version/event with durable manage action",
+    "apply through accepted Risk/System/Source under original bounds; verify FULL dispatch/outcome, fills/confirmed protection, remaining quantity and durable CAS",
+    "close actual consumers/Writer/SQLite, reopen same databases, recover/query before write, reconstruct with no duplicate action",
+    "cover distinct trailing-active, partial-TP and time/funding-during-outage cuts"
+  ],
+  "reusable_scaffolding_not_phase_evidence": [
+    {
+      "source": "bb9a717de97538df24e4896fbdda63273d128bad",
+      "path": "tests/unit/service/test_native_paper_system_journal.py",
+      "line": 938,
+      "subject": "actual SQLite close/reopen CREATED to NOT_SENT"
+    },
+    {
+      "source": "bb9a717de97538df24e4896fbdda63273d128bad",
+      "path": "tests/integration/service/test_p5_recorded_outage_recovery.py",
+      "line": 340,
+      "subject": "default PAPER outage recovery"
+    }
+  ],
+  "native_execution_performed": false,
+  "production_changed": false,
+  "phase_acceptance": false,
+  "owner_source_refresh": {
+    "kind": "READ_ONLY_BOUNDED_OWNER_SOURCE_NOT_ACCEPTANCE",
+    "p9_current_PR31": "9d7310612d46bf2444e0d52b9073d2fba7e3316f",
+    "old_P9_green_source": "05b781b4225431f8f2d9ee2b34f85f8940de2ac3",
+    "old_P9_green_scope": "B7246/A392 does not qualify new management successors",
+    "ordinary_timing_source": "86b2595a4c4630cd22efae64967a1d5ab477336f",
+    "whole_protection_source": "15b3e88adf6c838bda0dda1ed5041e5b850bb5e9",
+    "whole_in_P6_preview": "197e8700dffcca3dbaf4f840ad54308ebaf13117",
+    "whole_fact": "actual confirmed whole order and positive stop required; quantity UNKNOWN allowed, never inferred",
+    "refusal_delivery_source": "45daf8292a677b8784b2682e01956fc4150c973e",
+    "refusal_fact": "explicit AI_CALL/4 outbox consumption, no recalled output; behavioral review/Linux owner-pending",
+    "recovered_P6_source": "f6edb6ed1314b26e13201d40d5754c27b626ed89",
+    "recovered_path": "src/trader/store/repos/primary_recovery.py",
+    "recovered_facts": {
+      "generation_trade_ref_line": 63,
+      "semantic_version_replay_lines": [
+        112,
+        194
+      ],
+      "evidence_ref_line": 201,
+      "UNKNOWN_invalidation_line": 273,
+      "FULL_transaction_intake_CAS_effect_ACK_line": 323
+    },
+    "available_primitives": "generation/state_ver/evidence invalidation and synchronous FULL-transaction intake CAS/effect/ACK now exist; not global absence",
+    "missing_composition_on_pinned_source": [
+      "production record_account_review_intake caller",
+      "production management_results.drain caller",
+      "ManagementJournal durable implementation",
+      "ManagementExecutionPort adapter",
+      "ReviewApplyPort adapter",
+      "PositionManager Risk/OMS service join"
+    ],
+    "qualification": "owner dirty-source DIAG79/replay5 and other diagnostics do not establish integrated/native acceptance"
+  }
+}

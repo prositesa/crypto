@@ -1,0 +1,19 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/learn/test_adapt.py::test_missing_or_mismatched_capabilities_are_explicitly_refused[WORKING_LIMITS]
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_missing_or_mismatched_capabilities_are_explicitly_refused[WORKING_LIMITS] _
+tests/unit/learn/test_adapt.py:305: in test_missing_or_mismatched_capabilities_are_explicitly_refused
+    with pytest.raises(ValueError, match="capability"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+=========================== short test summary info ============================
+FAILED tests/unit/learn/test_adapt.py::test_missing_or_mismatched_capabilities_are_explicitly_refused[WORKING_LIMITS]
+1 failed in 1.02s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T16:52:07.011879+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 93352, "steps": {"snapshot": {"exit": 0, "seconds": 91.7, "tail": "{\"files\": 2790, \"directories\": 208, \"skipped\": 0}", "files": 2790, "directories": 208, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/learn/test_adapt.py::test_missing_or_mismatched_capabilities_are_explicitly_refused[WORKING_LIMITS]", "kind": "failed", "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17", "lines": ["E   Failed: DID NOT RAISE ValueError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/learn/test_adapt.py::test_missing_or_mismatched_capabilities_are_explicitly_refused[WORKING_LIMITS]
+RED MUT-P10-LE2-LE2-layer-XB: pytest-B: 3 finding(s)

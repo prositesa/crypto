@@ -1,0 +1,39 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-INTENT-BOUND-CALLER-REPAIR-XB-01A23026",
+ "leg": "B",
+ "target": "x86",
+ "router_reason": "",
+ "head": "101df040b02f2bc8d4c6da964e54a13968cd05fd",
+ "status_before": [
+  " M scripts/linux_trade_portal_control.py",
+  " M src/trader_safebox/data/MANIFEST.toml",
+  " M src/trader_safebox/vault/state_binding.py",
+  " M tests/safebox/test_bound_start.py",
+  " M tests/safebox/vault/test_init_owner.py",
+  " M tests/safebox/vault/test_state_binding.py",
+  " M tests/unit/deploy/test_safebox_init_root.py",
+  " M tests/unit/deploy/test_si9_route_b_controls.py",
+  " M tests/unit/service/default_ca_native_inputs.py",
+  " M tests/unit/service/default_ca_native_issuer.py",
+  "?? tests/support/sbox_init_intent.py"
+ ],
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-INTENT-BOUND-CALLER-REPAIR-XB-01A23026: pytest-B"
+ ],
+ "status_after": [
+  " M scripts/linux_trade_portal_control.py",
+  " M src/trader_safebox/data/MANIFEST.toml",
+  " M src/trader_safebox/vault/state_binding.py",
+  " M tests/safebox/test_bound_start.py",
+  " M tests/safebox/vault/test_init_owner.py",
+  " M tests/safebox/vault/test_state_binding.py",
+  " M tests/unit/deploy/test_safebox_init_root.py",
+  " M tests/unit/deploy/test_si9_route_b_controls.py",
+  " M tests/unit/service/default_ca_native_inputs.py",
+  " M tests/unit/service/default_ca_native_issuer.py",
+  "?? tests/support/sbox_init_intent.py"
+ ],
+ "head_after": "101df040b02f2bc8d4c6da964e54a13968cd05fd"
+}

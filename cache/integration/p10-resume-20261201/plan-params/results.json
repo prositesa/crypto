@@ -1,0 +1,110 @@
+{
+ "schema": "p10-plan-params-diagnostic/1",
+ "controller_input": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\run_runtime_diagnostic.py",
+  "blob": "4fbe1ad0f606eb6d9504587d7b1f186440059236",
+  "sha256": "05e27e73bab24543c450df6a77cba6a184bb118849072faf2722f11fe5c4e5ae"
+ },
+ "status": "TERMINAL",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P10-PLAN-PARAMS-XB",
+ "leg": "B",
+ "target": "x86",
+ "head": "4f4ce8df1b8442317b38e54a220d28546a32c1c2",
+ "tree": "79a3deb4cfd783515c3c4d1cb4a36e9557ea0182",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\plan-params\\source",
+ "staging_observation": {
+  "utc": "2026-12-01T17:21:37Z",
+  "head": "4f4ce8df1b8442317b38e54a220d28546a32c1c2",
+  "tree": "79a3deb4cfd783515c3c4d1cb4a36e9557ea0182",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2832,
+  "tracked_index_sha256": "07d06fb39307349bdca77241df30bd583bac7bd6a846b9a0d2640f8ef2c7668e"
+ },
+ "selected_scope": [
+  "tests/unit/trigger/test_plan_params.py"
+ ],
+ "review_association": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\review-plan-params-current.json",
+  "sha256": "bc5c4a664eca86ccf4c28ff05e9e4f5e20e14e792aa9e306f5bc624b2db087b7",
+  "carrier_head": "4f4ce8df1b8442317b38e54a220d28546a32c1c2",
+  "carrier_tree": "79a3deb4cfd783515c3c4d1cb4a36e9557ea0182",
+  "authority": "Root-supplied source/review association; no inferred runtime or phase approval"
+ },
+ "known_open": "Core caller wiring and selected-version qualification/activation, runtime trigger/intake composition, native PAPER order and durable restart/recovery, final qualification and whole-phase acceptance remain OPEN.",
+ "worktree_removed": true,
+ "new_model_or_dependency_acquisition": false,
+ "product_execution_on_windows": false,
+ "before": {
+  "utc": "2026-12-01T17:21:45Z",
+  "head": "4f4ce8df1b8442317b38e54a220d28546a32c1c2",
+  "tree": "79a3deb4cfd783515c3c4d1cb4a36e9557ea0182",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2832,
+  "tracked_index_sha256": "07d06fb39307349bdca77241df30bd583bac7bd6a846b9a0d2640f8ef2c7668e"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P10-PLAN-PARAMS-XB: pytest-B"
+ ],
+ "verdict": "GREEN",
+ "after": {
+  "utc": "2026-12-01T17:24:44Z",
+  "head": "4f4ce8df1b8442317b38e54a220d28546a32c1c2",
+  "tree": "79a3deb4cfd783515c3c4d1cb4a36e9557ea0182",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2832,
+  "tracked_index_sha256": "07d06fb39307349bdca77241df30bd583bac7bd6a846b9a0d2640f8ef2c7668e"
+ },
+ "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "outcomes": {
+  "passed": 14
+ },
+ "failures": [],
+ "fingerprints": [],
+ "skips": {},
+ "skip_ids": {},
+ "deselected": 0,
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 92952,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 131.0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.8
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 5.1
+  }
+ },
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P10-PLAN-PARAMS-XB.zip",
+ "archive_sha256": "9cb49ce4b734f65783f8abe880e8e53f1f869aa56f1bb53f4cf77c69a37f9d59",
+ "archive_crc_and_source_bytes_verified": true,
+ "archive_member_sha256": {
+  "workflow/diagnostic.json": "3420ffb8707f37b49c27970ecb030d4421a5c791e3f2126536f8fafafd8733bb",
+  "workflow/diagnostic.process.json": "ebc866c45014d6af5784e61fc96726e5015a2c79746a711568eeeb1232f66860",
+  "workflow/diagnostic.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "workflow/diagnostic.stdout.txt": "674849e0d3ed1eecd51592df83f1a9ef84a18498b454aea00b08b0d032dd7908",
+  "workflow/selected-scope-association.json": "8d975f1aa3c06a1e1b312cabcde7bf6bad353436269522e930e200972cf8a498",
+  "workflow/terminal-source-observation.json": "abaeec4dddd44209e4ee53dd7141bd79b6a869817c2e90f68a27b3f6b19b86b6",
+  "linux-gate/run-0001/pytest-B.log": "3e0dd5c4d96e4040f649fdb3d4b903851484ca48d1ee64c7eaf5494327d43f10",
+  "linux-gate/run-0001/summary.json": "de4a57b6bcebea66e100c9432ba47e08be8c6b4b7252917e8f84dcfa34b3922a"
+ },
+ "archive_members": 8,
+ "summary_sha256": "de4a57b6bcebea66e100c9432ba47e08be8c6b4b7252917e8f84dcfa34b3922a",
+ "retained_commit_refs": [
+  "refs/heads/codex/p10-l0-current-e4de",
+  "refs/remotes/origin/codex/p10-l0-current-e4de"
+ ],
+ "official_install": "Existing gate project editable install --no-index --no-deps; no dependency/profile changes or downloads",
+ "cleanup_method": "official qualify.cleanup",
+ "worktree_registered_after": false
+}

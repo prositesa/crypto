@@ -1,0 +1,202 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_native_charter_binding_pipeline.py tests/unit/brain/test_native_charter_binding_contracts.py tests/safebox/attestd/test_charter_binding.py tests/unit/brain/test_invocation_runtime.py tests/unit/brain/test_management_native.py tests/unit/brain/test_management_results.py tests/unit/service/test_brain_account_context.py tests/unit/brain/test_attest_client.py tests/unit/brain/test_attest_output.py tests/unit/brain/test_runner.py tests/safebox/attestd/test_protocol.py tests/safebox/attestd/test_execution.py tests/safebox/attestd/test_server.py tests/safebox/attestd/test_reply.py
+.....................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_management_results.py::test_completed_result_replays_after_restart_into_one_durable_intake[HOLD]", "kind": "failed", "fingerprint": "4c1dc8b46f1be6ab0a655d1a5402da19787fad3bdf7decdf4e88b9c3d9585ae1", "lines": ["E   AssertionError: assert <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> is <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'>", "E    +  where <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> = LinkFrame(verb=<LinkVerb.CALL_INVOKE: 'call.invoke.v1'>, body=BrainInvocationV1(context=InvocationMetadataV1(v=1, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_VT4G0FAJ9DM6FWSZR251JKD502', episode_id=None, kind=<InvocationKind.PROBE: 'PROBE'>, probe_only=True,", "E    +  and   <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'> = LinkVerb.CALL_INVOKE_V2"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_management_results.py::test_completed_result_replays_after_restart_into_one_durable_intake[RE_STUDY]", "kind": "failed", "fingerprint": "4c1dc8b46f1be6ab0a655d1a5402da19787fad3bdf7decdf4e88b9c3d9585ae1", "lines": ["E   AssertionError: assert <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> is <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'>", "E    +  where <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> = LinkFrame(verb=<LinkVerb.CALL_INVOKE: 'call.invoke.v1'>, body=BrainInvocationV1(context=InvocationMetadataV1(v=1, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_VT4G0FAJ9DM6FWSZR251JKD502', episode_id=None, kind=<InvocationKind.PROBE: 'PROBE'>, probe_only=True,", "E    +  and   <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'> = LinkVerb.CALL_INVOKE_V2"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_management_results.py::test_cancelled_drain_retains_result_identity_and_retries_durable_intake[False]", "kind": "failed", "fingerprint": "4c1dc8b46f1be6ab0a655d1a5402da19787fad3bdf7decdf4e88b9c3d9585ae1", "lines": ["E   AssertionError: assert <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> is <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'>", "E    +  where <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> = LinkFrame(verb=<LinkVerb.CALL_INVOKE: 'call.invoke.v1'>, body=BrainInvocationV1(context=InvocationMetadataV1(v=1, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_VT4G0FAJ9DM6FWSZR251JKD502', episode_id=None, kind=<InvocationKind.PROBE: 'PROBE'>, probe_only=True,", "E    +  and   <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'> = LinkVerb.CALL_INVOKE_V2"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_management_results.py::test_cancelled_drain_retains_result_identity_and_retries_durable_intake[True]", "kind": "failed", "fingerprint": "4c1dc8b46f1be6ab0a655d1a5402da19787fad3bdf7decdf4e88b9c3d9585ae1", "lines": ["E   AssertionError: assert <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> is <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'>", "E    +  where <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> = LinkFrame(verb=<LinkVerb.CALL_INVOKE: 'call.invoke.v1'>, body=BrainInvocationV1(context=InvocationMetadataV1(v=1, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_VT4G0FAJ9DM6FWSZR251JKD502', episode_id=None, kind=<InvocationKind.PROBE: 'PROBE'>, probe_only=True,", "E    +  and   <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'> = LinkVerb.CALL_INVOKE_V2"]}
+...F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_account_context.py::test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit", "kind": "failed", "fingerprint": "a6c88e10edb1e05d08ac8987d53f604b18b6626c0f2a95818d20c9f8cd03a83b", "lines": ["E   StopIteration", "E   RuntimeError: coroutine raised StopIteration"]}
+........... [ 14%]
+........................................................................ [ 28%]
+........................................................................ [ 43%]
+........................................................................ [ 57%]
+........................................................................ [ 71%]
+........................................................................ [ 86%]
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/attestd/test_reply.py::test_the_closed_pre_spawn_code_set_is_exactly_the_design_list", "kind": "failed", "fingerprint": "05ade3aabc8b64def9f5546305e8aefff8ee8bdb6a02aedd3afc5bedf037ded9", "lines": ["E   AssertionError: assert {'SPAWN_FAILED', 'PROFILE_HELD', 'CHARTER_BINDING_REFUSED', 'SLOT_BUSY', 'SETTINGS_REFUSED', 'NOT_SIGNED_IN', 'PROMPT_TOO_LARGE', 'SIGN_IN_IN_PROGRESS', 'ACCOUNT_METADATA_REFUSED'} == {'PROMPT_TOO_LARGE', 'PROFILE_HELD', 'ACCOUNT_METADATA_REFUSED', 'SIGN_IN_IN_PROGRESS', 'SLOT_BUSY', 'SETTINGS_REFUSED', 'NOT_SIGNED_IN'}", "E", "E     Extra items in the left set:", "E     'SPAWN_FAILED'", "E     'CHARTER_BINDING_REFUSED'", "E", "E     Full diff:", "E       {", "E           'ACCOUNT_METADATA_REFUSED',", "E     +     'CHARTER_BINDING_REFUSED',", "E           'NOT_SIGNED_IN',", "E           'PROFILE_HELD',", "E           'PROMPT_TOO_LARGE',", "E           'SETTINGS_REFUSED',", "E           'SIGN_IN_IN_PROGRESS',", "E           'SLOT_BUSY',", "E     +     'SPAWN_FAILED',", "E       }"]}
+.....................................................................   [100%]Future exception was never retrieved
+future: <Future finished exception=RuntimeRefusedError('CANCEL_REQUESTED')>
+trader.agent.brain.runtime.RuntimeRefusedError: CANCEL_REQUESTED
+Future exception was never retrieved
+future: <Future finished exception=RuntimeRefusedError('CANCEL_REQUESTED')>
+trader.agent.brain.runtime.RuntimeRefusedError: CANCEL_REQUESTED
+
+=================================== FAILURES ===================================
+__ test_completed_result_replays_after_restart_into_one_durable_intake[HOLD] ___
+tests/unit/brain/test_management_results.py:213: in test_completed_result_replays_after_restart_into_one_durable_intake
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_management_results.py:153: in run
+    async with management_runtime(tmp_path, owned_status_files) as rig:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_management_runtime.py:157: in management_runtime
+    frame = await rig.frame()
+            ^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_management_runtime.py:123: in frame
+    assert frame.verb is LinkVerb.CALL_INVOKE_V2
+E   AssertionError: assert <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> is <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'>
+E    +  where <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> = LinkFrame(verb=<LinkVerb.CALL_INVOKE: 'call.invoke.v1'>, body=BrainInvocationV1(context=InvocationMetadataV1(v=1, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_VT4G0FAJ9DM6FWSZR251JKD502', episode_id=None, kind=<InvocationKind.PROBE: 'PROBE'>, probe_only=True, request_sha256='60f291b877fe773143cbeb3a822dbe76392c99dec9eb3680d68147deb0e1c454', dispatch_record_hash='800ea95868a7670f9084780919f1c5e29ff375e410e968f1d85e21e53643ba6c', scope_record_hash=None, issued_utc_ns=1792001200000000000, deadline_utc_ns=1792001210000000000, output_schema_id='brain.canary.v1', schema_sha256='fe95de02a39668c627a5e02221d713821ca36db4be9ff2963253607a9b571930'))).verb
+E    +  and   <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'> = LinkVerb.CALL_INVOKE_V2
+_ test_completed_result_replays_after_restart_into_one_durable_intake[RE_STUDY] _
+tests/unit/brain/test_management_results.py:213: in test_completed_result_replays_after_restart_into_one_durable_intake
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_management_results.py:153: in run
+    async with management_runtime(tmp_path, owned_status_files) as rig:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_management_runtime.py:157: in management_runtime
+    frame = await rig.frame()
+            ^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_management_runtime.py:123: in frame
+    assert frame.verb is LinkVerb.CALL_INVOKE_V2
+E   AssertionError: assert <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> is <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'>
+E    +  where <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> = LinkFrame(verb=<LinkVerb.CALL_INVOKE: 'call.invoke.v1'>, body=BrainInvocationV1(context=InvocationMetadataV1(v=1, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_VT4G0FAJ9DM6FWSZR251JKD502', episode_id=None, kind=<InvocationKind.PROBE: 'PROBE'>, probe_only=True, request_sha256='60f291b877fe773143cbeb3a822dbe76392c99dec9eb3680d68147deb0e1c454', dispatch_record_hash='800ea95868a7670f9084780919f1c5e29ff375e410e968f1d85e21e53643ba6c', scope_record_hash=None, issued_utc_ns=1792001200000000000, deadline_utc_ns=1792001210000000000, output_schema_id='brain.canary.v1', schema_sha256='fe95de02a39668c627a5e02221d713821ca36db4be9ff2963253607a9b571930'))).verb
+E    +  and   <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'> = LinkVerb.CALL_INVOKE_V2
+_ test_cancelled_drain_retains_result_identity_and_retries_durable_intake[False] _
+tests/unit/brain/test_management_results.py:275: in test_cancelled_drain_retains_result_identity_and_retries_durable_intake
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_management_results.py:223: in run
+    async with management_runtime(tmp_path, owned_status_files) as rig:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_management_runtime.py:157: in management_runtime
+    frame = await rig.frame()
+            ^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_management_runtime.py:123: in frame
+    assert frame.verb is LinkVerb.CALL_INVOKE_V2
+E   AssertionError: assert <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> is <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'>
+E    +  where <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> = LinkFrame(verb=<LinkVerb.CALL_INVOKE: 'call.invoke.v1'>, body=BrainInvocationV1(context=InvocationMetadataV1(v=1, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_VT4G0FAJ9DM6FWSZR251JKD502', episode_id=None, kind=<InvocationKind.PROBE: 'PROBE'>, probe_only=True, request_sha256='60f291b877fe773143cbeb3a822dbe76392c99dec9eb3680d68147deb0e1c454', dispatch_record_hash='800ea95868a7670f9084780919f1c5e29ff375e410e968f1d85e21e53643ba6c', scope_record_hash=None, issued_utc_ns=1792001200000000000, deadline_utc_ns=1792001210000000000, output_schema_id='brain.canary.v1', schema_sha256='fe95de02a39668c627a5e02221d713821ca36db4be9ff2963253607a9b571930'))).verb
+E    +  and   <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'> = LinkVerb.CALL_INVOKE_V2
+------------------------------ Captured log call -------------------------------
+ERROR    asyncio:base_events.py:1891 Future exception was never retrieved
+future: <Future finished exception=RuntimeRefusedError('CANCEL_REQUESTED')>
+trader.agent.brain.runtime.RuntimeRefusedError: CANCEL_REQUESTED
+_ test_cancelled_drain_retains_result_identity_and_retries_durable_intake[True] _
+tests/unit/brain/test_management_results.py:275: in test_cancelled_drain_retains_result_identity_and_retries_durable_intake
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_management_results.py:223: in run
+    async with management_runtime(tmp_path, owned_status_files) as rig:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_management_runtime.py:157: in management_runtime
+    frame = await rig.frame()
+            ^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_management_runtime.py:123: in frame
+    assert frame.verb is LinkVerb.CALL_INVOKE_V2
+E   AssertionError: assert <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> is <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'>
+E    +  where <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> = LinkFrame(verb=<LinkVerb.CALL_INVOKE: 'call.invoke.v1'>, body=BrainInvocationV1(context=InvocationMetadataV1(v=1, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_VT4G0FAJ9DM6FWSZR251JKD502', episode_id=None, kind=<InvocationKind.PROBE: 'PROBE'>, probe_only=True, request_sha256='60f291b877fe773143cbeb3a822dbe76392c99dec9eb3680d68147deb0e1c454', dispatch_record_hash='800ea95868a7670f9084780919f1c5e29ff375e410e968f1d85e21e53643ba6c', scope_record_hash=None, issued_utc_ns=1792001200000000000, deadline_utc_ns=1792001210000000000, output_schema_id='brain.canary.v1', schema_sha256='fe95de02a39668c627a5e02221d713821ca36db4be9ff2963253607a9b571930'))).verb
+E    +  and   <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'> = LinkVerb.CALL_INVOKE_V2
+____ test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit ____
+tests/unit/service/test_brain_account_context.py:354: in scenario
+    debit = lineage(journal)[0].record
+            ^^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_context.py:175: in lineage
+    next(entry for entry in entries if type(entry.record) is AiInvocationRecordV3),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   StopIteration
+
+The above exception was the direct cause of the following exception:
+tests/unit/service/test_brain_account_context.py:360: in test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+E   RuntimeError: coroutine raised StopIteration
+------------------------------ Captured log call -------------------------------
+ERROR    asyncio:base_events.py:1891 Future exception was never retrieved
+future: <Future finished exception=RuntimeRefusedError('CANCEL_REQUESTED')>
+trader.agent.brain.runtime.RuntimeRefusedError: CANCEL_REQUESTED
+________ test_the_closed_pre_spawn_code_set_is_exactly_the_design_list _________
+tests/safebox/attestd/test_reply.py:70: in test_the_closed_pre_spawn_code_set_is_exactly_the_design_list
+    assert {code.value for code in PreSpawnCode} == {
+E   AssertionError: assert {'SPAWN_FAILED', 'PROFILE_HELD', 'CHARTER_BINDING_REFUSED', 'SLOT_BUSY', 'SETTINGS_REFUSED', 'NOT_SIGNED_IN', 'PROMPT_TOO_LARGE', 'SIGN_IN_IN_PROGRESS', 'ACCOUNT_METADATA_REFUSED'} == {'PROMPT_TOO_LARGE', 'PROFILE_HELD', 'ACCOUNT_METADATA_REFUSED', 'SIGN_IN_IN_PROGRESS', 'SLOT_BUSY', 'SETTINGS_REFUSED', 'NOT_SIGNED_IN'}
+E     
+E     Extra items in the left set:
+E     'SPAWN_FAILED'
+E     'CHARTER_BINDING_REFUSED'
+E     
+E     Full diff:
+E       {
+E           'ACCOUNT_METADATA_REFUSED',
+E     +     'CHARTER_BINDING_REFUSED',
+E           'NOT_SIGNED_IN',
+E           'PROFILE_HELD',
+E           'PROMPT_TOO_LARGE',
+E           'SETTINGS_REFUSED',
+E           'SIGN_IN_IN_PROGRESS',
+E           'SLOT_BUSY',
+E     +     'SPAWN_FAILED',
+E       }
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_management_results.py::test_completed_result_replays_after_restart_into_one_durable_intake[HOLD]
+FAILED tests/unit/brain/test_management_results.py::test_completed_result_replays_after_restart_into_one_durable_intake[RE_STUDY]
+FAILED tests/unit/brain/test_management_results.py::test_cancelled_drain_retains_result_identity_and_retries_durable_intake[False]
+FAILED tests/unit/brain/test_management_results.py::test_cancelled_drain_retains_result_identity_and_retries_durable_intake[True]
+FAILED tests/unit/service/test_brain_account_context.py::test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit
+FAILED tests/safebox/attestd/test_reply.py::test_the_closed_pre_spawn_code_set_is_exactly_the_design_list
+6 failed, 496 passed in 15.72s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T17:33:06.099813+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142020, "steps": {"snapshot": {"exit": 0, "seconds": 126.2, "tail": "{\"files\": 3005, \"directories\": 214, \"skipped\": 0}", "files": 3005, "directories": 214, "skipped": 0}, "install": {"exit": 0, "seconds": 3.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 18.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 6, "passed": 496}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_management_results.py::test_completed_result_replays_after_restart_into_one_durable_intake[HOLD]", "kind": "failed", "fingerprint": "4c1dc8b46f1be6ab0a655d1a5402da19787fad3bdf7decdf4e88b9c3d9585ae1", "lines": ["E   AssertionError: assert <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> is <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'>", "E    +  where <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> = LinkFrame(verb=<LinkVerb.CALL_INVOKE: 'call.invoke.v1'>, body=BrainInvocationV1(context=InvocationMetadataV1(v=1, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_VT4G0FAJ9DM6FWSZR251JKD502', episode_id=None, kind=<InvocationKind.PROBE: 'PROBE'>, probe_only=True,", "E    +  and   <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'> = LinkVerb.CALL_INVOKE_V2"]}, {"id": "tests/unit/brain/test_management_results.py::test_completed_result_replays_after_restart_into_one_durable_intake[RE_STUDY]", "kind": "failed", "fingerprint": "4c1dc8b46f1be6ab0a655d1a5402da19787fad3bdf7decdf4e88b9c3d9585ae1", "lines": ["E   AssertionError: assert <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> is <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'>", "E    +  where <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> = LinkFrame(verb=<LinkVerb.CALL_INVOKE: 'call.invoke.v1'>, body=BrainInvocationV1(context=InvocationMetadataV1(v=1, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_VT4G0FAJ9DM6FWSZR251JKD502', episode_id=None, kind=<InvocationKind.PROBE: 'PROBE'>, probe_only=True,", "E    +  and   <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'> = LinkVerb.CALL_INVOKE_V2"]}, {"id": "tests/unit/brain/test_management_results.py::test_cancelled_drain_retains_result_identity_and_retries_durable_intake[False]", "kind": "failed", "fingerprint": "4c1dc8b46f1be6ab0a655d1a5402da19787fad3bdf7decdf4e88b9c3d9585ae1", "lines": ["E   AssertionError: assert <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> is <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'>", "E    +  where <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> = LinkFrame(verb=<LinkVerb.CALL_INVOKE: 'call.invoke.v1'>, body=BrainInvocationV1(context=InvocationMetadataV1(v=1, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_VT4G0FAJ9DM6FWSZR251JKD502', episode_id=None, kind=<InvocationKind.PROBE: 'PROBE'>, probe_only=True,", "E    +  and   <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'> = LinkVerb.CALL_INVOKE_V2"]}, {"id": "tests/unit/brain/test_management_results.py::test_cancelled_drain_retains_result_identity_and_retries_durable_intake[True]", "kind": "failed", "fingerprint": "4c1dc8b46f1be6ab0a655d1a5402da19787fad3bdf7decdf4e88b9c3d9585ae1", "lines": ["E   AssertionError: assert <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> is <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'>", "E    +  where <LinkVerb.CALL_INVOKE: 'call.invoke.v1'> = LinkFrame(verb=<LinkVerb.CALL_INVOKE: 'call.invoke.v1'>, body=BrainInvocationV1(context=InvocationMetadataV1(v=1, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_VT4G0FAJ9DM6FWSZR251JKD502', episode_id=None, kind=<InvocationKind.PROBE: 'PROBE'>, probe_only=True,", "E    +  and   <LinkVerb.CALL_INVOKE_V2: 'call.invoke.v2'> = LinkVerb.CALL_INVOKE_V2"]}, {"id": "tests/unit/service/test_brain_account_context.py::test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit", "kind": "failed", "fingerprint": "a6c88e10edb1e05d08ac8987d53f604b18b6626c0f2a95818d20c9f8cd03a83b", "lines": ["E   StopIteration", "E   RuntimeError: coroutine raised StopIteration"]}, {"id": "tests/safebox/attestd/test_reply.py::test_the_closed_pre_spawn_code_set_is_exactly_the_design_list", "kind": "failed", "fingerprint": "05ade3aabc8b64def9f5546305e8aefff8ee8bdb6a02aedd3afc5bedf037ded9", "lines": ["E   AssertionError: assert {'SPAWN_FAILED', 'PROFILE_HELD', 'CHARTER_BINDING_REFUSED', 'SLOT_BUSY', 'SETTINGS_REFUSED', 'NOT_SIGNED_IN', 'PROMPT_TOO_LARGE', 'SIGN_IN_IN_PROGRESS', 'ACCOUNT_METADATA_REFUSED'} == {'PROMPT_TOO_LARGE', 'PROFILE_HELD', 'ACCOUNT_METADATA_REFUSED', 'SIGN_IN_IN_PROGRESS', 'SLOT_BUSY', 'SETTINGS_REFUSED', 'NOT_SIGNED_IN'}", "E", "E     Extra items in the left set:", "E     'SPAWN_FAILED'", "E     'CHARTER_BINDING_REFUSED'", "E", "E     Full diff:", "E       {", "E           'ACCOUNT_METADATA_REFUSED',", "E     +     'CHARTER_BINDING_REFUSED',", "E           'NOT_SIGNED_IN',", "E           'PROFILE_HELD',", "E           'PROMPT_TOO_LARGE',", "E           'SETTINGS_REFUSED',", "E           'SIGN_IN_IN_PROGRESS',", "E           'SLOT_BUSY',", "E     +     'SPAWN_FAILED',", "E       }"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_management_results.py::test_completed_result_replays_after_restart_into_one_durable_intake[HOLD]
+  - failed: tests/unit/brain/test_management_results.py::test_completed_result_replays_after_restart_into_one_durable_intake[RE_STUDY]
+  - failed: tests/unit/brain/test_management_results.py::test_cancelled_drain_retains_result_identity_and_retries_durable_intake[False]
+  - failed: tests/unit/brain/test_management_results.py::test_cancelled_drain_retains_result_identity_and_retries_durable_intake[True]
+  - failed: tests/unit/service/test_brain_account_context.py::test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit
+  - failed: tests/safebox/attestd/test_reply.py::test_the_closed_pre_spawn_code_set_is_exactly_the_design_list
+RED DIAG-P9-NATIVECHARTER-AFCB-FIX-XB: pytest-B: 7 finding(s)

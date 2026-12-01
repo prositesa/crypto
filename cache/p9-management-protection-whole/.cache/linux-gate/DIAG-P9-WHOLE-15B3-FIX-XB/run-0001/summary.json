@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-WHOLE-15B3-FIX-XB",
+ "head": "15b3e88adf6c838bda0dda1ed5041e5b850bb5e9",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T15:41:41.932541+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 109356,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 95.5,
+   "tail": "{\"files\": 3001, \"directories\": 214, \"skipped\": 0}",
+   "files": 3001,
+   "directories": 214,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 10.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 46
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

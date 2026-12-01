@@ -1,0 +1,22 @@
+{
+  "status": "CURRENT_LE2_EVIDENCE_PUBLICATION_UNVERIFIED",
+  "failure": {
+    "round": 566,
+    "operation": "state_round -> build_state_tree -> make_tree -> git write-tree",
+    "message": "git timed out after120s",
+    "up_counter_before_failure": 9109,
+    "deletions_refused": 151630,
+    "conflicts": 0
+  },
+  "current_public_script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+  "counter_caveat": "store_base(interim), report.up and notes precede make_tree/commit/push; up counters and716653253-byte base.json do not prove remote publication.",
+  "responsible_owner": "HANDOFF shared-tool owner Root01a2302b; PR253 only repairs normal retired-WIP status, not this timeout; loaded-watch handoff remains HELD.",
+  "next_owner_facts": "Capture actual make_tree entry count, records/index bytes and update-index/write-tree timing under recorded actual load before proposing a performance repair. No guessed timeout increase.",
+  "preserved": "Official sync retries continue; no force/lock break/process kill/deletion approval/filter change/competing watcher/credential access.",
+  "already_verified_scope": {
+    "state": "7879982fff54d13e07695439d0b5dcbe8c6e8a6e",
+    "scope": "Eight selected earlier FinBERT results/review/owner packets/controllers, exact local/remote blob matches; not new LE2/global claim."
+  },
+  "static_source_path": "make_tree rebuilds all sorted entries into a fresh temporary index with update-index --index-info then write-tree under generic120s Git deadline; no prior cached index/tree seeding. Actual failed input cardinality/index size/phase timings were not recorded.",
+  "timeout_root_cause": "UNMEASURED: the write-tree timeout is observed; actual failed input count/index bytes and update-index/write-tree timings under load are missing. Static complete-index rebuild alone does not prove why this attempt exceeded120s."
+}

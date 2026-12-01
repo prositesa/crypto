@@ -1,0 +1,14 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 25c88a3b759297292a6caab98c306abb8a30df52eec57b848603b4a922b16804
+base 6fa19600a54806c071c3d82cb3c43b51844b4a69 merge-base 6fa19600a, HEAD 2f444a61d, 11 changed files (8 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-2f444a61db-u7cxdmut
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=2f444a61db
+PREGATE-AFFECTED ["tests/architecture", "tests/integration/campaigns/test_crash_days.py", "tests/unit/boundary/test_support.py", "tests/unit/position/test_manage_pack.py", "tests/unit/position/test_manager_exit_order.py", "tests/unit/position/test_manager_recover.py", "tests/unit/position/test_manager_scenarios.py", "tests/unit/scaffold/test_linux_gate_router.py", "tests/unit/scaffold/test_sync_state.py"]
+PREGATE-LEG-A ["tests/unit/scaffold/test_sync_state.py"]
+PREGATE GREEN (static). Focused legs (LEGENDARY-HOME-ROUTER-20261120), GREEN before any full gate:
+  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
+  leg B on the 9 affected paths:
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-B pytest --leg B --label PRE-<label>-B -- tests/architecture tests/integration/campaigns/test_crash_days.py tests/unit/boundary/test_support.py tests/unit/position/test_manage_pack.py tests/unit/position/test_manager_exit_order.py tests/unit/position/test_manager_recover.py tests/unit/position/test_manager_scenarios.py tests/unit/scaffold/test_linux_gate_router.py tests/unit/scaffold/test_sync_state.py
+  leg A as well, on 1 paths, only because these changed files touch text/file I/O: tests/unit/scaffold/test_sync_state.py
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-A pytest --leg A --label PRE-<label>-A -- tests/unit/scaffold/test_sync_state.py

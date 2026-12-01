@@ -1,0 +1,27 @@
+{
+ "id": "LM30",
+ "status": "RESOLVED_REFUSAL_PATH_DIFFERENCE_NOT_MEANINGFUL_ACCEPTANCE_KILL",
+ "control_head": "cde71e9c3e1e31660f92d658356cd321bb45e04d",
+ "head": "3f4e966b0865ef28d89d82a03c753537b37566e4",
+ "tree": "8cd4c431ea691a7684e6944e57022edb58e38851",
+ "original_diagnostic_status": "UNEXPECTED_RESULT_SOURCE_RETAINED",
+ "original_result_sha256": "ec5d6f67a89988ba9da61f173adcb1add517df9a0be37a94fac96aaaf99136c0",
+ "archive_sha256": "5aef537335427eba7beabc255515510822d68aabab25a768a27970439f2c32c2",
+ "fingerprints": [
+  "a723dc43e85230116d2ed1e153f9df8c24bf32f0b9c6a735351b22db98e7938a"
+ ],
+ "reviewer": "/root/p10_integrated_review",
+ "cause": "Removing None from early freeze guard keeps Proposal.freeze=None; every returning path constructs ChangeRecord.freeze:FreezeMode before returning AdaptCandidate. Strict constructor still rejects None. Pure apply_change publishes no external state. Current failure proves changed rejection message/path only.",
+ "decision": "Keep historical KILLED and current unexpected diagnostic with their real identities; do not count this as a new meaningful unsafe-acceptance kill. No rerun or product repair required. Blanket regex mismatch guard remains unchanged.",
+ "before_cleanup": {
+  "utc": "2026-12-01T16:55:41Z",
+  "head": "3f4e966b0865ef28d89d82a03c753537b37566e4",
+  "tree": "8cd4c431ea691a7684e6944e57022edb58e38851",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2789,
+  "tracked_index_sha256": "f12053a7e1386889e278b639e790a5d572ffcc2778e555d1e05d02e8cf751862"
+ },
+ "worktree_removed": true,
+ "cleanup_method": "official qualify.cleanup after independent semantic review; retained mutant ref"
+}

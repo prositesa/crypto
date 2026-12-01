@@ -1,0 +1,97 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/architecture/test_import_contracts.py::test_positions_new_contract_preflights_actual_native_source tests/architecture/test_import_contracts.py::test_positions_accept_only_the_pure_url_codec_directly_or_through_l0 tests/architecture/test_import_contracts.py::test_positions_still_refuse_network_bare_and_mixed_url_imports_through_l0 tests/architecture/test_import_contracts.py::test_positions_keep_unknown_or_incomplete_url_edges_forbidden tests/architecture/test_import_contracts.py::test_positions_codec_filter_does_not_mutate_the_shared_graph tests/architecture/test_import_contracts.py::test_positions_observation_package_stays_forbidden_through_an_owned_helper tests/architecture/test_import_contracts.py::test_positions_indirect_core_import_breaks_the_new_contract tests/architecture/test_import_contracts.py::test_positions_cannot_import_another_core_through_its_own_helper tests/architecture/test_import_contracts.py::test_positions_http_root_forbids_the_native_http_client tests/architecture/test_import_contracts.py::test_positions_contract_is_exactly_own_and_l0_without_capability_exemptions tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_import_contracts.py::test_the_exact_optional_contract_names_only_the_six_owned_future_leaves tests/architecture/test_import_contracts.py::test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugin tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src tests/unit/position/test_manage_pack.py tests/integration/campaigns/test_crash_days.py::test_mutant_manager_reducing_before_protection_is_red tests/integration/campaigns/test_crash_days.py::test_protection_first_has_subjects_in_the_product_replays tests/integration/campaigns/test_crash_days.py::test_recover_reads_the_stop_before_the_reduction_of_its_decision tests/integration/campaigns/test_crash_days.py::test_mutant_manager_recovering_a_reduction_first_is_red tests/unit/position/test_manager_recover.py::test_mutant_resending_without_status_turns_the_duplicate_golden_red tests/unit/position/test_manager_recover.py::test_two_recoveries_never_write_or_reprepare_an_exit_twice tests/unit/position/test_manager_scenarios.py::test_recovery_never_retries_a_request_while_guard_owns_the_symbol tests/unit/position/test_manager_scenarios.py::test_mutant_acting_during_a_guard_emergency_turns_the_recovery_golden_red
+..............FFFFF..................................................... [ 96%]
+...                                                                      [100%]
+=================================== FAILURES ===================================
+_____ test_positions_keep_unknown_or_incomplete_url_edges_forbidden[None] ______
+tests/architecture/test_import_contracts.py:1207: in test_positions_keep_unknown_or_incomplete_url_edges_forbidden
+    assert not _positions_codec_contract().check(graph, verbose=False).kept
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/architecture/test_import_contracts.py:1191: in _positions_codec_contract
+    return PureUrlCodecForbiddenContract(
+/opt/venv/lib/python3.14/site-packages/importlinter/domain/contract.py:20: in __init__
+    self._populate_fields()
+/opt/venv/lib/python3.14/site-packages/importlinter/domain/contract.py:45: in _populate_fields
+    clean_data = field.parse(raw_data)
+                 ^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/importlinter/domain/fields.py:96: in parse
+    if raw_data.lower() == "true":
+       ^^^^^^^^^^^^^^
+E   AttributeError: 'bool' object has no attribute 'lower'
+_______ test_positions_keep_unknown_or_incomplete_url_edges_forbidden[] ________
+tests/architecture/test_import_contracts.py:1207: in test_positions_keep_unknown_or_incomplete_url_edges_forbidden
+    assert not _positions_codec_contract().check(graph, verbose=False).kept
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/architecture/test_import_contracts.py:1191: in _positions_codec_contract
+    return PureUrlCodecForbiddenContract(
+/opt/venv/lib/python3.14/site-packages/importlinter/domain/contract.py:20: in __init__
+    self._populate_fields()
+/opt/venv/lib/python3.14/site-packages/importlinter/domain/contract.py:45: in _populate_fields
+    clean_data = field.parse(raw_data)
+                 ^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/importlinter/domain/fields.py:96: in parse
+    if raw_data.lower() == "true":
+       ^^^^^^^^^^^^^^
+E   AttributeError: 'bool' object has no attribute 'lower'
+_ test_positions_keep_unknown_or_incomplete_url_edges_forbidden[from urllib.parse import (] _
+tests/architecture/test_import_contracts.py:1207: in test_positions_keep_unknown_or_incomplete_url_edges_forbidden
+    assert not _positions_codec_contract().check(graph, verbose=False).kept
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/architecture/test_import_contracts.py:1191: in _positions_codec_contract
+    return PureUrlCodecForbiddenContract(
+/opt/venv/lib/python3.14/site-packages/importlinter/domain/contract.py:20: in __init__
+    self._populate_fields()
+/opt/venv/lib/python3.14/site-packages/importlinter/domain/contract.py:45: in _populate_fields
+    clean_data = field.parse(raw_data)
+                 ^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/importlinter/domain/fields.py:96: in parse
+    if raw_data.lower() == "true":
+       ^^^^^^^^^^^^^^
+E   AttributeError: 'bool' object has no attribute 'lower'
+_ test_positions_keep_unknown_or_incomplete_url_edges_forbidden[from urllib.parse import *] _
+tests/architecture/test_import_contracts.py:1207: in test_positions_keep_unknown_or_incomplete_url_edges_forbidden
+    assert not _positions_codec_contract().check(graph, verbose=False).kept
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/architecture/test_import_contracts.py:1191: in _positions_codec_contract
+    return PureUrlCodecForbiddenContract(
+/opt/venv/lib/python3.14/site-packages/importlinter/domain/contract.py:20: in __init__
+    self._populate_fields()
+/opt/venv/lib/python3.14/site-packages/importlinter/domain/contract.py:45: in _populate_fields
+    clean_data = field.parse(raw_data)
+                 ^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/importlinter/domain/fields.py:96: in parse
+    if raw_data.lower() == "true":
+       ^^^^^^^^^^^^^^
+E   AttributeError: 'bool' object has no attribute 'lower'
+_________ test_positions_codec_filter_does_not_mutate_the_shared_graph _________
+tests/architecture/test_import_contracts.py:1215: in test_positions_codec_filter_does_not_mutate_the_shared_graph
+    assert _positions_codec_contract().check(graph, verbose=False).kept
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/architecture/test_import_contracts.py:1191: in _positions_codec_contract
+    return PureUrlCodecForbiddenContract(
+/opt/venv/lib/python3.14/site-packages/importlinter/domain/contract.py:20: in __init__
+    self._populate_fields()
+/opt/venv/lib/python3.14/site-packages/importlinter/domain/contract.py:45: in _populate_fields
+    clean_data = field.parse(raw_data)
+                 ^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/importlinter/domain/fields.py:96: in parse
+    if raw_data.lower() == "true":
+       ^^^^^^^^^^^^^^
+E   AttributeError: 'bool' object has no attribute 'lower'
+=========================== short test summary info ============================
+FAILED tests/architecture/test_import_contracts.py::test_positions_keep_unknown_or_incomplete_url_edges_forbidden[None]
+FAILED tests/architecture/test_import_contracts.py::test_positions_keep_unknown_or_incomplete_url_edges_forbidden[]
+FAILED tests/architecture/test_import_contracts.py::test_positions_keep_unknown_or_incomplete_url_edges_forbidden[from urllib.parse import (]
+FAILED tests/architecture/test_import_contracts.py::test_positions_keep_unknown_or_incomplete_url_edges_forbidden[from urllib.parse import *]
+FAILED tests/architecture/test_import_contracts.py::test_positions_codec_filter_does_not_mutate_the_shared_graph
+5 failed, 70 passed in 42.88s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T16:00:50.300682+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 131800, "steps": {"snapshot": {"exit": 0, "seconds": 88.1, "tail": "{\"files\": 2836, \"directories\": 215, \"skipped\": 0}", "files": 2836, "directories": 215, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 45.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 70}, "deselected": 0, "failures": [{"id": "tests/architecture/test_import_contracts.py::test_positions_keep_unknown_or_incomplete_url_edges_forbidden[None]", "kind": "failed", "fingerprint": "2881099e4230a6c361d330164b997e4193c41bf9d23d4b48f21bcc099deca0b8", "lines": ["E   AttributeError: 'bool' object has no attribute 'lower'"]}, {"id": "tests/architecture/test_import_contracts.py::test_positions_keep_unknown_or_incomplete_url_edges_forbidden[]", "kind": "failed", "fingerprint": "2881099e4230a6c361d330164b997e4193c41bf9d23d4b48f21bcc099deca0b8", "lines": ["E   AttributeError: 'bool' object has no attribute 'lower'"]}, {"id": "tests/architecture/test_import_contracts.py::test_positions_keep_unknown_or_incomplete_url_edges_forbidden[from urllib.parse import (]", "kind": "failed", "fingerprint": "2881099e4230a6c361d330164b997e4193c41bf9d23d4b48f21bcc099deca0b8", "lines": ["E   AttributeError: 'bool' object has no attribute 'lower'"]}, {"id": "tests/architecture/test_import_contracts.py::test_positions_keep_unknown_or_incomplete_url_edges_forbidden[from urllib.parse import *]", "kind": "failed", "fingerprint": "2881099e4230a6c361d330164b997e4193c41bf9d23d4b48f21bcc099deca0b8", "lines": ["E   AttributeError: 'bool' object has no attribute 'lower'"]}, {"id": "tests/architecture/test_import_contracts.py::test_positions_codec_filter_does_not_mutate_the_shared_graph", "kind": "failed", "fingerprint": "2881099e4230a6c361d330164b997e4193c41bf9d23d4b48f21bcc099deca0b8", "lines": ["E   AttributeError: 'bool' object has no attribute 'lower'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_import_contracts.py::test_positions_keep_unknown_or_incomplete_url_edges_forbidden[None]
+  - failed: tests/architecture/test_import_contracts.py::test_positions_keep_unknown_or_incomplete_url_edges_forbidden[]
+  - failed: tests/architecture/test_import_contracts.py::test_positions_keep_unknown_or_incomplete_url_edges_forbidden[from urllib.parse import (]
+  - failed: tests/architecture/test_import_contracts.py::test_positions_keep_unknown_or_incomplete_url_edges_forbidden[from urllib.parse import *]
+  - failed: tests/architecture/test_import_contracts.py::test_positions_codec_filter_does_not_mutate_the_shared_graph
+RED DIAG-P11-A-REPAIRS-AD1B-B: pytest-B: 6 finding(s)

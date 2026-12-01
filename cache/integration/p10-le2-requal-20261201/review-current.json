@@ -1,0 +1,758 @@
+{
+  "schema": "p10.integrated-source-review.v1",
+  "review": "Same integrated P10 review, separately recorded PR44 LE1/LE2 dependency integration and simplification alignment",
+  "reviewer": "/root/p10_integrated_review",
+  "utc": "2026-12-01T15:47:21.453348+00:00",
+  "source_verdict": "CLOSED0",
+  "findings": [],
+  "low_notes": [],
+  "binding": "ROOT_PROVIDED_COMMIT_TREE_WITH_REVIEWER_VERIFIED_22_PUBLIC_FS_BLOBS",
+  "head": "cde71e9c3e1e31660f92d658356cd321bb45e04d",
+  "tree": "b16788119a8541cc35d9fa7d643c03292b65c070",
+  "carrier_base_head": "59defa65aa76c9e31dc3b31268c68510e347c15f",
+  "original_source": "cb3b53ccf0f929ed3e90b865d392c926eadde144",
+  "p11_repairs_source": "0045ae2bfd4dfd676d581e341971892b3a281b7c",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p10-le2-current-e4de",
+  "sha256": {
+    "src/trader_domain/lab_vocab.py": "1ac325c24893d98dc53beed99546e5f9c8a93988ba9b2f7602a1d5bdeae0bf56",
+    "src/trader_domain/learn_adapt.py": "3555b56c30413e8f944155f33436916ba858e6cfa82f7444beba93d611ed1d92",
+    "src/trader_domain/learn_records.py": "f3859bea94b7ebc114788f6f69ac496abefbfd0fa51c762cd68ff0beec319d5d",
+    "src/trader_domain/learn_seq.py": "ccef455289e6fd0a99b8b74a3f167172dfa33a5d2697490bdd6853fe4492dd3a",
+    "src/trader_domain/learn_stats.py": "d29e9e5089624a5261eaaee6bd10f21975daf5689d13225c1c319ca4d86ada49",
+    "src/trader_domain/learn_view.py": "e0d2af6a72df60bed488e67d8105c371007fb1138ffbf0dbe44205750508a766",
+    "src/trader_domain/learn_vocab.py": "0394ae4b75493d1154c178ce95d9ff09473fcf71de55847d510624f207424e87",
+    "tests/unit/learn/__init__.py": "de277c41afe0309d06c1c2ccd67f3d2876441d2e8064f0245fdcf31aeefb38ef",
+    "tests/unit/learn/support/__init__.py": "f689621bae0ac10e8e91db32c98c867d0e615b4d4c90814afce40bdc2c5e41b3",
+    "tests/unit/learn/support/kernel.py": "1e862a34bcc8909349c28902c29094f85b95fa48745b2d61b6f8369a7625fed2",
+    "tests/unit/learn/support/sizes.py": "4176dad2439a94e6b577b61e6e0c9ecedfe74b4b5b04bcef72d1f06fd4daf9c6",
+    "tests/unit/learn/support/worlds.py": "5f81fa9696280758d130a903125a68d180c7158fadc1be475da1b0bfb6bdb665",
+    "tests/unit/learn/test_adapt.py": "d866fc77ff317b555865687f373e90dd07ea967ef464b294a096eed618cd411f",
+    "tests/unit/learn/test_learn_properties_authority.py": "a3086861128f1315dc5fd7251fce696b481908d143c0cb36a19ef964347de5bc",
+    "tests/unit/learn/test_learn_properties_stats.py": "da770a5f5d20142d9e0b1cbe518fbe6920e432df528d629d753c43a63b0fc10f",
+    "tests/unit/learn/test_learn_static.py": "1f492c51a4f8fe4f167e49dd5e38ce096a233353e80e22961c9a955c4e9a933c",
+    "tests/unit/learn/test_record_base.py": "a507f6bccd1c4add7b892b2ca49fa8966509127d4889d320b4f068a8976b512b",
+    "tests/unit/learn/test_records.py": "1f826c88cd9474e7085ce45b149f7ae60dba01de0d6517f00bb56e477d84dc1a",
+    "tests/unit/learn/test_seq.py": "395c555e17973ce5ceb02fc5c1f3e148b430b74588cc3a34cafce861b14c8a98",
+    "tests/unit/learn/test_stats.py": "1685a11142ce674a7f195c20ab2c90c6c63516d9f87d787947cfee1c939370d9",
+    "tests/unit/learn/test_vocab.py": "e6450f964939ebe889efdea71efe0b3efa4126785cd73ee9f251dfe7352f97fb",
+    "tests/unit/learn/test_worlds.py": "001807084cdedeeb8a57371347c6a147e79537613b8fa3a481713aecf6040aef"
+  },
+  "authority": "Closing learning PLAN LE-EARLY/S9 (line1877) requires reuse/requalification of PR44 LE1/LE2 on current main. Current AGENTS5 cancels own native DATA/counterfeit self-rechecks; real external validation, money, resource, deadlines and custody remain.",
+  "currentmain_integration": {
+    "basis": "Root-provided public22-file bundle and current carrier FS; root separately verified ordinary current-main/cb3 ancestry. No Git or trust override used by reviewer.",
+    "project_import_edges_resolve": 35,
+    "current_export_modules_checked": [
+      "trader_domain.brain_catalog",
+      "trader_domain.brain_ids",
+      "trader_domain.brain_outputs",
+      "trader_domain.brain_pack",
+      "trader_domain.canonical_json",
+      "trader_domain.contract_family",
+      "trader_domain.exchange_models",
+      "trader_domain.lab_vocab",
+      "trader_domain.learn_adapt",
+      "trader_domain.learn_records",
+      "trader_domain.learn_stats",
+      "trader_domain.learn_vocab",
+      "trader_domain.manage_vocab",
+      "trader_domain.market_quality",
+      "trader_domain.regime_v1",
+      "trader_domain.risk_intent",
+      "trader_domain.risk_records",
+      "trader_domain.risk_sizing",
+      "trader_domain.venues"
+    ],
+    "source_contract": "Pure L0 records/statistics/candidate projection. Existing model/enums/DTO names and process-layer imports resolve; no runtime apply, actor admission, config writer, market authority or new dependency introduced."
+  },
+  "preserved": [
+    "Strict frozen/extra-forbid/default-validating/nonfinite-refusing constructors and from_bytes duplicate/fractional JSON checks; existing canonical serializer and warnings stay.",
+    "ExactRatio normalized positive-denominator/gcd and8192bit input bound, LEARN_CTX precision/rounding, raw money/finite/native Decimal checks,4096text/256leg/ref/time allocation bounds.",
+    "Actual settlement asset/foreign-cash refusal, fee/funding kinds, entry/exit quantities, VWAP, ledger/economic-return distinction and exact shortfall identity/residual equations.",
+    "ManifestView constructor manifest/book checks and lookup CellKey/native lineage/book inputs; external argument model_validate boundaries and before-hash/stale-value proposal comparisons.",
+    "Financial/config field exclusions, balance/bench pin, closed enums, EB/CUSUM arithmetic/state consistency and resource guards; genuine negative constructor cases, goldens/properties/Monte Carlo controls remain.",
+    "P11 owned-subprocess repairs are copied byte-for-byte in the two child files and allocation pin AST is exact; embedded codec child code is compiled before run_owned. No P12 Lab tail included."
+  ],
+  "approved_reduction": [
+    "LabModel explicit native-instance revalidation and canonical_bytes model_validate(self) removed; already validated owned DATA is serialized directly.",
+    "ExactRatio.fraction/display read own frozen fields without rebuilding self; ManifestView.version/state read its constructor-owned manifest without rebuilding it. No numeric formula/lookup rewrite.",
+    "Only dedicated unchecked model_copy/object.__setattr__ native-self tamper cases or halves removed. Ordinary frozen assignment, order and empty-reference refusals retained.",
+    "Test changed() helpers now construct plain declared-field mappings plus updates and validate them. Raw money/asset/malformed execution tests use real constructor inputs; semantic forged-shortfall/ledger/VWAP refusals remain."
+  ],
+  "proof": {
+    "root_bundle_sha256": "e3e75a197ad1c11d59a37d202f7faf849161b08f7ca8bed0fd320185fd405a00",
+    "prepared_patch_sha256": "8b80fc1c7067ee28aa752385f5fee45bfe3503df0acbdd1c44118a1f5757c3a8",
+    "actual_changed9": [
+      "src/trader_domain/lab_vocab.py",
+      "src/trader_domain/learn_records.py",
+      "src/trader_domain/learn_view.py",
+      "tests/unit/learn/test_adapt.py",
+      "tests/unit/learn/test_record_base.py",
+      "tests/unit/learn/test_records.py",
+      "tests/unit/learn/test_seq.py",
+      "tests/unit/learn/test_stats.py",
+      "tests/unit/learn/test_worlds.py"
+    ],
+    "four_complete_kernel_bytes_unchanged": [
+      "learn_adapt.py",
+      "learn_seq.py",
+      "learn_stats.py",
+      "learn_vocab.py"
+    ],
+    "records_AST_change_only": [
+      "ExactRatio.fraction",
+      "ExactRatio.display"
+    ],
+    "view_AST_change_only": [
+      "ManifestView.version",
+      "ManifestView.state"
+    ],
+    "P11_child_files_exact": true,
+    "P11_allocation_assert_AST_exact": true,
+    "actual_patch_AST_comparison": [
+      {
+        "path": "src/trader_domain/lab_vocab.py",
+        "AST_matches_prepared_patch": true,
+        "formatted_bytes_differ": false
+      },
+      {
+        "path": "src/trader_domain/learn_records.py",
+        "AST_matches_prepared_patch": true,
+        "formatted_bytes_differ": false
+      },
+      {
+        "path": "src/trader_domain/learn_view.py",
+        "AST_matches_prepared_patch": true,
+        "formatted_bytes_differ": false
+      },
+      {
+        "path": "tests/unit/learn/test_adapt.py",
+        "AST_matches_prepared_patch": true,
+        "formatted_bytes_differ": true
+      },
+      {
+        "path": "tests/unit/learn/test_record_base.py",
+        "AST_matches_prepared_patch": true,
+        "formatted_bytes_differ": false
+      },
+      {
+        "path": "tests/unit/learn/test_records.py",
+        "AST_matches_prepared_patch": true,
+        "formatted_bytes_differ": false
+      },
+      {
+        "path": "tests/unit/learn/test_seq.py",
+        "AST_matches_prepared_patch": true,
+        "formatted_bytes_differ": false
+      },
+      {
+        "path": "tests/unit/learn/test_stats.py",
+        "AST_matches_prepared_patch": true,
+        "formatted_bytes_differ": false
+      },
+      {
+        "path": "tests/unit/learn/test_worlds.py",
+        "AST_matches_prepared_patch": true,
+        "formatted_bytes_differ": false
+      }
+    ]
+  },
+  "reported_static_checks_by_root": [
+    "Ruff check/format all22 GREEN",
+    "strict mypy all22 GREEN",
+    "AST compile changed9 GREEN"
+  ],
+  "qualification": "Official exact cde full pre-gate and derived affected Linux x86 B1939/A72 passed with0 failures/skips/deselections; clean source identity, archives/CRC/scopes and owned FS cleanup verified. These are current source-foundation results, distinct from old cb3/1436 and unresolved outer-wrapper exit3/UNKNOWN history. Applicable mutation impact reconciliation and whole LE2 runtime/native/host-phase/P10 obligations remain OPEN.",
+  "open_obligations": [
+    "Actual P10 ParamSpec catalogue, AdaptCell/counterfactual/fresh producer wiring remain separate work; these L0 kernels do not supply those facts.",
+    "Formal dependency/host-phase exit, mutation/final-train/native/runtime/merge/release obligations retain original source/evidence identities."
+  ],
+  "Git_invoked_by_reviewer": false,
+  "trust_override": false,
+  "product_imports_or_tests_by_reviewer": false,
+  "source_edits_by_reviewer": false,
+  "external_cache_writes_by_reviewer": false,
+  "allowed_local_review_only": true,
+  "binding_verified_utc": "2026-12-01T15:51:11.073552+00:00",
+  "review_sha256_before_binding": "74d9b3079a53344d761418ea327209fdd839305610dd0008ec63254307ee9cbe",
+  "root_provided_git_identity": {
+    "head": "cde71e9c3e1e31660f92d658356cd321bb45e04d",
+    "tree": "b16788119a8541cc35d9fa7d643c03292b65c070",
+    "policy_commit_prefix": "7f30e6d6fc",
+    "current_main_prefix": "36ea",
+    "original_cb3_ancestor": true,
+    "clean_source": true,
+    "merge_custody": "Root reports only its own HANDOFF line conflict resolved with newer text while preserving other owners.",
+    "evidence_owner": "Root supplied actual Git identity/ancestry; reviewer did not invoke Git, read hidden Git objects or use a trust override.",
+    "official_receipts_now_independently_read": true,
+    "reviewer_Git_invocation_remains_false": true
+  },
+  "reviewer_FS_binding": {
+    "all22_public_file_hashes_match_saved_review": true,
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p10-le2-current-e4de",
+    "scope": "22 public source/test paths only",
+    "Git_invoked": false,
+    "code_import_or_test_execution": false
+  },
+  "historical_receipt_association": {
+    "status": "ROOT_PROVIDED_HISTORICAL_ONLY_NOT_CURRENT_GREEN",
+    "original_count": 1436,
+    "exact_old_source": "cb3b53ccf0f929ed3e90b865d392c926eadde144",
+    "outer_wrapper_exit": 3,
+    "outer_wrapper_source": "UNKNOWN",
+    "preservation": "Original source receipt and outer-wrapper uncertainty retain their actual identities. No old pass or unknown wrapper becomes current source/P10 GREEN; actual receipt payload was not reread in this bounded binding task."
+  },
+  "actual_official_qualification": {
+    "source_head": "cde71e9c3e1e31660f92d658356cd321bb45e04d",
+    "source_tree": "b16788119a8541cc35d9fa7d643c03292b65c070",
+    "status": "OFFICIAL_AFFECTED_X86_B1939_A72_GREEN",
+    "evidence": [
+      {
+        "label": "QUAL-P10-LE2-CURRENT-XB",
+        "status": "GREEN",
+        "target": "x86",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "head": "cde71e9c3e1e31660f92d658356cd321bb45e04d",
+        "tree": "b16788119a8541cc35d9fa7d643c03292b65c070",
+        "base": "36ea41b277bd4190a7f90393c147a6fdd786ea53",
+        "required_scope": [
+          "tests/architecture",
+          "tests/unit/learn/support",
+          "tests/unit/learn/test_adapt.py",
+          "tests/unit/learn/test_learn_properties_authority.py",
+          "tests/unit/learn/test_learn_properties_stats.py",
+          "tests/unit/learn/test_learn_static.py",
+          "tests/unit/learn/test_record_base.py",
+          "tests/unit/learn/test_records.py",
+          "tests/unit/learn/test_seq.py",
+          "tests/unit/learn/test_stats.py",
+          "tests/unit/learn/test_vocab.py",
+          "tests/unit/learn/test_worlds.py"
+        ],
+        "receipt_scope": {
+          "base": "36ea41b277bd4190a7f90393c147a6fdd786ea53",
+          "delta": true,
+          "leg": "B",
+          "required": [
+            "tests/architecture",
+            "tests/unit/learn/support",
+            "tests/unit/learn/test_adapt.py",
+            "tests/unit/learn/test_learn_properties_authority.py",
+            "tests/unit/learn/test_learn_properties_stats.py",
+            "tests/unit/learn/test_learn_static.py",
+            "tests/unit/learn/test_record_base.py",
+            "tests/unit/learn/test_records.py",
+            "tests/unit/learn/test_seq.py",
+            "tests/unit/learn/test_stats.py",
+            "tests/unit/learn/test_vocab.py",
+            "tests/unit/learn/test_worlds.py"
+          ],
+          "scope_plan": {
+            "raw_required": [
+              "tests/architecture",
+              "tests/unit/learn/support",
+              "tests/unit/learn/test_adapt.py",
+              "tests/unit/learn/test_learn_properties_authority.py",
+              "tests/unit/learn/test_learn_properties_stats.py",
+              "tests/unit/learn/test_learn_static.py",
+              "tests/unit/learn/test_record_base.py",
+              "tests/unit/learn/test_records.py",
+              "tests/unit/learn/test_seq.py",
+              "tests/unit/learn/test_stats.py",
+              "tests/unit/learn/test_vocab.py",
+              "tests/unit/learn/test_worlds.py"
+            ],
+            "required": [
+              "tests/architecture",
+              "tests/unit/learn/support",
+              "tests/unit/learn/test_adapt.py",
+              "tests/unit/learn/test_learn_properties_authority.py",
+              "tests/unit/learn/test_learn_properties_stats.py",
+              "tests/unit/learn/test_learn_static.py",
+              "tests/unit/learn/test_record_base.py",
+              "tests/unit/learn/test_records.py",
+              "tests/unit/learn/test_seq.py",
+              "tests/unit/learn/test_stats.py",
+              "tests/unit/learn/test_vocab.py",
+              "tests/unit/learn/test_worlds.py"
+            ],
+            "pregate_stdout_sha256": "221f10b27c7d1403784322916bb7ab3cfef528aed845b6e3a8da7cbdbc15eca4",
+            "source_head": "cde71e9c3e1e31660f92d658356cd321bb45e04d",
+            "source_tree": "b16788119a8541cc35d9fa7d643c03292b65c070",
+            "expanded_parents": [],
+            "excluded": [],
+            "discovery": null,
+            "x86_only_mutation_policy": []
+          },
+          "platform": "x86",
+          "x86_only_mutation_policy": []
+        },
+        "before": {
+          "utc": "2026-12-01T15:52:28Z",
+          "head": "cde71e9c3e1e31660f92d658356cd321bb45e04d",
+          "tree": "b16788119a8541cc35d9fa7d643c03292b65c070",
+          "detached": true,
+          "status_porcelain": [],
+          "tracked_files": 2789,
+          "tracked_index_sha256": "55aaedda541ab793145f9fd9e7fba73b01977c889f4a731e15a14689375b499a"
+        },
+        "after": {
+          "utc": "2026-12-01T16:04:21Z",
+          "head": "cde71e9c3e1e31660f92d658356cd321bb45e04d",
+          "tree": "b16788119a8541cc35d9fa7d643c03292b65c070",
+          "detached": true,
+          "status_porcelain": [],
+          "tracked_files": 2789,
+          "tracked_index_sha256": "55aaedda541ab793145f9fd9e7fba73b01977c889f4a731e15a14689375b499a"
+        },
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "outcomes": {
+          "passed": 1939
+        },
+        "failures": [],
+        "skips": {},
+        "deselected": 0,
+        "result_metadata_sha256": "13f6b718b994c4b5d5c907755f92e46faae2a03a83ae4d0eef5fadf31c5ddf41",
+        "receipt_sha256": "aad45c84d2911e0d9594aa388c212ad0b6f9ca319c3d896b8b1032cd4284c14c",
+        "archive_sha256": "495803bdb2c8ef5c9005b6beb12975cd9db2a3d420fc2500c498f51a73b376d2",
+        "archive_members": 12,
+        "archive_CRC": "VERIFIED",
+        "member_sha256": {
+          "workflow/pregate.process.json": "78e6c49cd70d085417c25eeda8f89c15d28ccf5310ffc4eb9d10bdcaef0a623c",
+          "workflow/pregate.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "workflow/pregate.stdout.txt": "d625946b54efa8268ddecc1203a009d3e6fb040331b5cf164986c08275c0cec0",
+          "workflow/source.json": "715c5944256f38f0ec914aa637196c89b10f9ff792d7985162169461086349ee",
+          "linux-gate/receipt.json": "aad45c84d2911e0d9594aa388c212ad0b6f9ca319c3d896b8b1032cd4284c14c",
+          "linux-gate/run-0001/pytest-B.log": "88f6fd64100e29da6318cde9a4e273647c8f95ba459125ce107c9bdc2c2a147c",
+          "linux-gate/run-0001/summary.json": "eba37dddfbb5f38040ef83161715b2556c30ec2eea71aec9b9b5680e58ef3a8a",
+          "receipts/QUAL-P10-LE2-CURRENT-XB.json": "aad45c84d2911e0d9594aa388c212ad0b6f9ca319c3d896b8b1032cd4284c14c",
+          "receipts/QUAL-P10-LE2-CURRENT-XB.pregate.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipts/QUAL-P10-LE2-CURRENT-XB.pregate.stdout.txt": "d625946b54efa8268ddecc1203a009d3e6fb040331b5cf164986c08275c0cec0",
+          "receipts/QUAL-P10-LE2-CURRENT-XB.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipts/QUAL-P10-LE2-CURRENT-XB.stdout.txt": "56e399fa4a397937b4062ac27994bffafe0999441d0b366a64e947b154de6613"
+        },
+        "raw_log_member": "linux-gate/run-0001/pytest-B.log",
+        "raw_log_sha256": "88f6fd64100e29da6318cde9a4e273647c8f95ba459125ce107c9bdc2c2a147c",
+        "owned_cleanup_recorded": true,
+        "owned_frozen_path_absent_FS": true,
+        "qualification": "OFFICIAL_AFFECTED_SCOPE_ONLY"
+      },
+      {
+        "label": "QUAL-P10-LE2-CURRENT-XA",
+        "status": "GREEN",
+        "target": "x86",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "head": "cde71e9c3e1e31660f92d658356cd321bb45e04d",
+        "tree": "b16788119a8541cc35d9fa7d643c03292b65c070",
+        "base": "36ea41b277bd4190a7f90393c147a6fdd786ea53",
+        "required_scope": [
+          "tests/unit/learn/test_learn_static.py",
+          "tests/unit/learn/test_seq.py",
+          "tests/unit/learn/test_worlds.py"
+        ],
+        "receipt_scope": {
+          "base": "36ea41b277bd4190a7f90393c147a6fdd786ea53",
+          "delta": true,
+          "leg": "A",
+          "required": [
+            "tests/unit/learn/test_learn_static.py",
+            "tests/unit/learn/test_seq.py",
+            "tests/unit/learn/test_worlds.py"
+          ],
+          "scope_plan": {
+            "raw_required": [
+              "tests/unit/learn/test_learn_static.py",
+              "tests/unit/learn/test_seq.py",
+              "tests/unit/learn/test_worlds.py"
+            ],
+            "required": [
+              "tests/unit/learn/test_learn_static.py",
+              "tests/unit/learn/test_seq.py",
+              "tests/unit/learn/test_worlds.py"
+            ],
+            "pregate_stdout_sha256": "7b24ddb58c8ed83910ed5c498e99df7e57a6ee734abdda7e4f38893b3c2ed401",
+            "source_head": "cde71e9c3e1e31660f92d658356cd321bb45e04d",
+            "source_tree": "b16788119a8541cc35d9fa7d643c03292b65c070",
+            "expanded_parents": [],
+            "excluded": [],
+            "discovery": null,
+            "x86_only_mutation_policy": []
+          },
+          "platform": "x86",
+          "x86_only_mutation_policy": []
+        },
+        "before": {
+          "utc": "2026-12-01T15:56:18Z",
+          "head": "cde71e9c3e1e31660f92d658356cd321bb45e04d",
+          "tree": "b16788119a8541cc35d9fa7d643c03292b65c070",
+          "detached": true,
+          "status_porcelain": [],
+          "tracked_files": 2789,
+          "tracked_index_sha256": "55aaedda541ab793145f9fd9e7fba73b01977c889f4a731e15a14689375b499a"
+        },
+        "after": {
+          "utc": "2026-12-01T15:59:15Z",
+          "head": "cde71e9c3e1e31660f92d658356cd321bb45e04d",
+          "tree": "b16788119a8541cc35d9fa7d643c03292b65c070",
+          "detached": true,
+          "status_porcelain": [],
+          "tracked_files": 2789,
+          "tracked_index_sha256": "55aaedda541ab793145f9fd9e7fba73b01977c889f4a731e15a14689375b499a"
+        },
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "outcomes": {
+          "passed": 72
+        },
+        "failures": [],
+        "skips": {},
+        "deselected": 0,
+        "result_metadata_sha256": "17257d36c3164bfcfb6d9ed739d8e9130f3c7d776c59b64cba30ef52f81df39a",
+        "receipt_sha256": "df667feeebdaa8db7bb2fa981e270fb9c649bf3526e8ebcf4e75b1437b959adf",
+        "archive_sha256": "d16fe109944ede0327597bbacbaa4698a75f86f759cab87a58208c792450eb48",
+        "archive_members": 12,
+        "archive_CRC": "VERIFIED",
+        "member_sha256": {
+          "workflow/pregate.process.json": "5ad7c438c45e44100e5664de250615258815e851d0944853d95df1a5c492f999",
+          "workflow/pregate.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "workflow/pregate.stdout.txt": "07de6b2f081fafb8783308291af363aaf1b40f3da07344a5237c9f6f227b6a8e",
+          "workflow/source.json": "938c91528898fcd458685040edbf4c7af21273161279e15e11e5e3bd0cb7ff3f",
+          "linux-gate/receipt.json": "df667feeebdaa8db7bb2fa981e270fb9c649bf3526e8ebcf4e75b1437b959adf",
+          "linux-gate/run-0001/pytest-A.log": "395d5b9f8eaea6e9fe28caaffb94d8a620984a3e75c6319e38f4fac14a662929",
+          "linux-gate/run-0001/summary.json": "4c4d5e098bd34baac99a59c59f31b76114f78d55b670aaa35ec801cad9ece906",
+          "receipts/QUAL-P10-LE2-CURRENT-XA.json": "df667feeebdaa8db7bb2fa981e270fb9c649bf3526e8ebcf4e75b1437b959adf",
+          "receipts/QUAL-P10-LE2-CURRENT-XA.pregate.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipts/QUAL-P10-LE2-CURRENT-XA.pregate.stdout.txt": "07de6b2f081fafb8783308291af363aaf1b40f3da07344a5237c9f6f227b6a8e",
+          "receipts/QUAL-P10-LE2-CURRENT-XA.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipts/QUAL-P10-LE2-CURRENT-XA.stdout.txt": "ff065c851c5fd74542fa3b7c9a737e1375e36ba3ec0b9924fd81d3627fe8100d"
+        },
+        "raw_log_member": "linux-gate/run-0001/pytest-A.log",
+        "raw_log_sha256": "395d5b9f8eaea6e9fe28caaffb94d8a620984a3e75c6319e38f4fac14a662929",
+        "owned_cleanup_recorded": true,
+        "owned_frozen_path_absent_FS": true,
+        "qualification": "OFFICIAL_AFFECTED_SCOPE_ONLY"
+      }
+    ],
+    "all22_public_FS_hashes_still_match_review": true,
+    "archive_source_identity": "Both archived workflow/source.json and actual receipts identify exact cde/treeb167 clean before/after with matching tracked index. Raw LINUX-GATE-RESULT confirms actual outcomes.",
+    "cleanup_basis": "Both official results record owned cleanup and frozen source directories are independently absent on FS. No Git worktree-registry query by reviewer.",
+    "not_claimed": [
+      "Whole LE2 runtime integration",
+      "P10 phase acceptance",
+      "Native final train",
+      "Applicable mutation debt complete"
+    ]
+  },
+  "evidence_updated_utc": "2026-12-01T16:14:22.917760+00:00",
+  "review_sha256_before_qualification_evidence": "eff571dd455a64bb17f7dbd45d8163d94efb151fec398a98587707760f1f0577",
+  "mutation_impact_status": {
+    "status": "OPEN_26_FRESH_RESULT_ASSOCIATION_IMPACT_DISPOSITIONS_REVIEWED",
+    "original_unique": 30,
+    "historical_final_kills": 29,
+    "historical_equivalent": 1,
+    "count_correction": "Old PR31/30 counted LM28 again in the freeze follow-up. First30 plus freeze repair gives29unique killed and1equivalent LM03-min. No current kills are claimed in this metadata pass.",
+    "evidence": {
+      "README": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/README.md:8-16",
+      "run1_sha256": "856022cb3887e8abd5414c8a4e90b9b352fffb7af137e073621ddae891639849",
+      "freeze_followup_sha256": "b6d609699987c73a5eac27532abde338733bd8c6b356f2045608c2162cf150e6",
+      "round2_control_head": "14a33ea0139ff8b4a16111559030986333b86222",
+      "round2_result_sha256": "e579f9d3fa1e2fdc32cb9a49dab773309684d5898a53c01c2963474bbec31751"
+    },
+    "prepared_original_disposition": {
+      "replay": 16,
+      "equivalent_LM03_min": 1,
+      "reuse_approved_historical": 13
+    },
+    "equivalence_basis": "LM03-min is equivalent on genuine constructor-valid frozen factors bounded0..1; no cancelled own-native counterfeit premise.",
+    "extras": "Complete independent143-row audit approved at ledger2aabb490:10 genuinely affected fresh,128 historical reuse,5 removed by explicit product decisions. Historical kills keep exact14a/Windows identity.",
+    "policy": "Exact old control/killer/import/refusal-path association is required. Kernel bytes alone and helper AST reach alone are insufficient. Exclusive cancelled own-native counterfeit targets are retired under AGENTS5.",
+    "merge": "Root states no PR merge until applicable mutation debt is resolved.",
+    "total_historical173_disposition": {
+      "fresh_affected": 26,
+      "historical_kills_reused": 141,
+      "equivalent_LM03_min": 1,
+      "user_removed": 5
+    }
+  },
+  "review_sha256_before_mutation_mapping": "edd74e7e202ba64b98378ab19f31c9c397ed2ed360fc2e87dfcf073180ff9a72",
+  "prepared_original16_runner_review": {
+    "verdict": "APPROVED_FOR_BOUNDED_EXECUTION_NOT_RESULTS_OR_CLOSURE",
+    "runner_sha256": "9741356eb420479aee87aa7c817cd678db5b626d9b2e7604e548f3c46ea1dd4b",
+    "manifest_sha256": "c752608bb257c85405799bd72f675b739318e99af50edd1e14a402645e23d80c",
+    "source_head": "cde71e9c3e1e31660f92d658356cd321bb45e04d",
+    "source_tree": "b16788119a8541cc35d9fa7d643c03292b65c070",
+    "ids": [
+      "LM20",
+      "LE1-kish",
+      "LE1-kish-w",
+      "LM26",
+      "LM27",
+      "LE2-gate",
+      "LM28",
+      "LM30",
+      "LE2-layer",
+      "LE2-class",
+      "LE2-step",
+      "LE2-absent",
+      "LE2-expired",
+      "LE2-delay",
+      "N10",
+      "BASE-extra"
+    ],
+    "maximum_concurrent_jobs": 2,
+    "limit_basis": "Root-confirmed operations focused Docker max2 per owner. Runner doc says3 but creates no pool; that text does not override2.",
+    "checked": [
+      "All16 source/killing-file hashes, unique literal edits, mutant AST syntax and selected existing killing functions were checked without importing product.",
+      "Exact original16 REPLAY rows; no retries, retargeting or extra campaign.",
+      "Official B1939/A72 clean source/archive/scope prerequisites; mutant parent exact cde, only one source path altered, killing test unchanged.",
+      "Official x86 DIAG selects causal node; only selected semantic failure accepted. Import/collection/syntax/internal-error/message-mismatch failures are rejected.",
+      "Raw summaries/logs/CRC/member hashes read back; expected-kill-only official owned cleanup; refusals/unexpected results preserve source; no trust/lock bypass."
+    ],
+    "not_claimed": [
+      "No reviewer execution or actual current mutation result.",
+      "No closure before26 fresh mutation outcome/archive/cleanup packets are associated.",
+      "Whole LE2 runtime/native/P10 acceptance."
+    ]
+  },
+  "bounded_extra_impact_semantic_review": {
+    "verdict": "APPROVED_COMPLETE_143_ID_IMPACT_ASSOCIATION_NOT_FRESH_RESULTS",
+    "ledger_path": "C:/Users/NSDAA/.codex/worktrees/e4de/CRYPTO/.cache/p10-le2-alignment/accepted-extra-impact.json",
+    "ledger_sha256": "2aabb4904e2e55ac566de602d871531b6ad1e4331572a6521017cfe439efea11",
+    "counts": {
+      "extra_rows": 143,
+      "fresh": 10,
+      "historical_reuse": 128,
+      "user_removed": 5
+    },
+    "fresh_ids": [
+      "R18",
+      "X31",
+      "X33",
+      "X34",
+      "X57",
+      "S06",
+      "S12",
+      "Q06",
+      "Q08",
+      "X47"
+    ],
+    "independent_checks": [
+      "All143 unique IDs are exactly historical173 minus original30; subject and actual outcome match raw old14a round2 results. Old baseline exit0/416PASS is historical only.",
+      "All138 retained current operators have unique anchors and actual current killing functions. No counterfeit-only native field corruption obligation introduced.",
+      "128 reused subject enclosing ASTs are identical, except R17/R25/X39/X40 whose old side/FLAT/zero-risk vectors and guards remain identical before added linear-only checks. Module transition-table anchors are in byte-identical learn_adapt/learn_vocab.",
+      "Reused killer decorated ASTs examined across65 unique functions. A33/X09 historical failure occurs before later model_copy-to-constructed-mapping conversion. R16 failed on earlier unchanged side mismatch; X47 failed on materially changed instrument/venue mismatch and is fresh.",
+      "Helper equivalence: both use native declared enum/Decimal/InstrumentKey/tuple fields from actual valid constructors, overlay identical updates, validate in Python mode; no fields-set/private/extras/post-init-sensitive product validators. No JSON rescue or unchecked native counterfeit fixture premise.",
+      "R20/R21/X35-X38 preserve real financial equation/settlement/risk/residual/missing-cash cases with normalized actual ratio instances. R19/X46 fail in unchanged ExactRatio constructor before getters; V01 fails native book constructor before view getters.",
+      "R18 actual multiplier predicate, X31/X33 binding calls, X34 API, X57 owned-child transport, S06/S12/Q06/Q08 changed whole golden, X47 changed instrument/venue vector require fresh runs.",
+      "Removed S03/S04/S05/X55 are superseded DL prior subjects; X32 is removed inverse/COIN-M VWAP. Linear arithmetic/real financial controls stay."
+    ],
+    "historical_result_basis": {
+      "head": "14a33ea0139ff8b4a16111559030986333b86222",
+      "baseline": "416PASS/exit0",
+      "platform": "Historical Windows .venv scratch copies, not current Linux qualification",
+      "result_sha256": "e579f9d3fa1e2fdc32cb9a49dab773309684d5898a53c01c2963474bbec31751"
+    },
+    "findings_resolved_in_metadata": [
+      "Four aggregate-golden consumers initially misclassified unchanged are now fresh.",
+      "X47's changed actual instrument/venue vector is now fresh."
+    ],
+    "remaining": "Actual10 extra run results and16 original impact results still require exact evidence association. No current kill claim or broad fresh campaign by reviewer."
+  },
+  "closing_PLAN_LH_mapping": {
+    "plan_path": "C:/Users/NSDAA/CRYPTO/.cache/learning-design/PLAN.md",
+    "body_lines": "1446-1499",
+    "closing_amendments": "LE-EARLY/S9/LE-ACCEPT/LE1/LH0; LE-CROSS/LH-ROUND/LH2-a/LH2-c/LH3-b/LH4-c/V-L/LM-RUNS",
+    "method": "Independent reviewer built none of these LE kernels. Map actual existing tests first; reuse current relevant receipts. Later unbuilt runtime cases remain explicit remaining work; no campaign is launched by this metadata pass.",
+    "P1_P11_caveat": "PLAN only references the numbers at1463; SIMPLIFY-PROPOSAL528-532 explicitly documents missing definitions. Actual named controls mapped without inventing P-number identities.",
+    "rows": [
+      {
+        "id": "LH1",
+        "status": "PARTIAL_FOUNDATION_FULL_SIMULATOR_OPEN",
+        "cases": [
+          {
+            "case": "Clustered evidence correction",
+            "tests": [
+              "tests/unit/learn/test_worlds.py::test_clustered_world_effective_count_matches_analytic_design_effect",
+              "tests/unit/learn/test_stats.py::test_kish_and_dependence_corrections_match_fraction_oracle",
+              "tests/unit/learn/test_stats.py::test_cluster_ratio_and_hac_use_actual_labels_and_order"
+            ]
+          },
+          {
+            "case": "Bounded seeded EB null and naive repeated-look negative control",
+            "tests": [
+              "tests/unit/learn/test_worlds.py::test_eb_null_false_cross_and_naive_every_look_negative_control"
+            ]
+          },
+          {
+            "case": "HOLD/FULL candidate direction refusals and multiplier ceilings",
+            "tests": [
+              "tests/unit/learn/test_adapt.py::test_unreadable_full_and_restore_freeze_refuse_changes",
+              "tests/unit/learn/test_adapt.py::test_hold_allows_tighten_but_blocks_neutral",
+              "tests/unit/learn/test_adapt.py::test_hold_refuses_a_gated_loosen_as_well_as_a_neutral",
+              "tests/unit/learn/test_adapt.py::test_symbol_downward_only_including_time_extension_and_human_restore",
+              "tests/unit/learn/test_learn_properties_authority.py::test_no_reachable_manifest_multiplier_exceeds_one"
+            ]
+          }
+        ],
+        "open": [
+          "Actual adoption worlds at -0.2/0/+0.1/+0.2R and 5/20/50/100 daily observations, including calendar/observation scaling tolerances and false-adoption limits.",
+          "Post-flip reversion within2xARL1 and dependence-corrected adoption speed.",
+          "Equal measurement counts under HOLD/FULL; stream-level loss monotonicity; W1 allocation convergence at500/1000 observations."
+        ],
+        "limit": "Kernel EB false-cross and multiplier ceilings do not prove the complete learning adoption simulator inequalities."
+      },
+      {
+        "id": "LH2",
+        "status": "CURRENT_PROPERTIES_STATIC_COVERED_COMPLETE_FINAL_MAPPING_OPEN",
+        "cases": [
+          {
+            "case": "Three LE1 statistical properties",
+            "tests": [
+              "tests/unit/learn/test_learn_properties_stats.py::test_single_observation_cannot_cross_any_clipped_design_cusum",
+              "tests/unit/learn/test_learn_properties_stats.py::test_equal_timestamp_batch_is_order_invariant_after_canonical_source_sort",
+              "tests/unit/learn/test_learn_properties_stats.py::test_eb_e_process_is_nonnegative_for_every_bounded_prefix"
+            ]
+          },
+          {
+            "case": "LE2 authority properties and declared-field exclusions",
+            "tests": [
+              "tests/unit/learn/test_learn_properties_authority.py::test_no_reachable_manifest_multiplier_exceeds_one",
+              "tests/unit/learn/test_learn_properties_authority.py::test_no_constructible_manifest_multiplier_exceeds_one",
+              "tests/unit/learn/test_learn_properties_authority.py::test_missing_direction_registration_is_always_loosen",
+              "tests/unit/learn/test_learn_properties_authority.py::test_training_example_field_names_exclude_balance_and_bench_recursively"
+            ]
+          },
+          {
+            "case": "Source coverage and static negative control",
+            "tests": [
+              "tests/unit/learn/test_learn_static.py::test_the_scanned_modules_are_the_learning_kernel",
+              "tests/unit/learn/test_learn_static.py::test_learn_module_uses_no_float_math_chance_id_or_clock",
+              "tests/unit/learn/test_learn_static.py::test_a_planted_violation_is_found"
+            ]
+          }
+        ],
+        "receipt": "Official B1939 includes all current learn properties/static and architecture; A72 includes the derived file-I/O subset. These are exact cde affected-source results.",
+        "open": [
+          "P1-P11 numbered identities are not defined elsewhere in PLAN; proposal528-532 documents this naming gap. Do not fabricate identities or claim all eleven covered.",
+          "Runtime benchmark/PnL permutations with byte-identical change logs and the later stream-level properties.",
+          "Applicable mutation association/results and eventual final whole/native train."
+        ],
+        "amendment": "Closing LH2-a removes duplicate rerun; LH2-c only replays actual changed subject/killing/affected/refusal paths."
+      },
+      {
+        "id": "LH3",
+        "status": "KERNEL_DETERMINISM_COVERED_RUNTIME_REPLAY_NATIVE_OPEN",
+        "cases": [
+          {
+            "case": "Pinned kernel hash and genuine fresh-process hash seeds0/4242",
+            "tests": [
+              "tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process",
+              "tests/unit/learn/test_seq.py::test_kernel_hash_is_identical_in_fresh_processes_with_different_hash_seeds"
+            ]
+          },
+          {
+            "case": "Simultaneous timestamp order and ambient Decimal independence",
+            "tests": [
+              "tests/unit/learn/test_learn_properties_stats.py::test_equal_timestamp_batch_is_order_invariant_after_canonical_source_sort",
+              "tests/unit/learn/test_stats.py::test_ambient_decimal_precision_cannot_change_product_statistics",
+              "tests/unit/learn/test_records.py::test_shortfall_is_independent_of_ambient_decimal_context"
+            ]
+          }
+        ],
+        "open": [
+          "Byte-equal complete learning logs and crash-at-k durable restart equivalence.",
+          "Full learning/2000-observation replay is not established by the existing kernel golden, whose support STREAM_LENGTH is80.",
+          "Native final-train reproduction remains open; current qualification is x86 only."
+        ],
+        "amendment": "Closing LE1 retains two-subprocess determinism; LH3-b places the existing golden in final native router A/B, without a separate ARM/emulated run."
+      },
+      {
+        "id": "LH4",
+        "status": "BOUNDARY_REFUSALS_PARTIAL_RUNTIME_FAILURE_ISOLATION_OPEN",
+        "cases": [
+          {
+            "case": "Unreadable freeze candidate refusal and malformed manifest/wire rejection",
+            "tests": [
+              "tests/unit/learn/test_adapt.py::test_unreadable_full_and_restore_freeze_refuse_changes",
+              "tests/unit/learn/test_record_base.py::test_wire_reader_rejects_duplicate_keys_and_fractional_numbers_first",
+              "tests/unit/learn/test_record_base.py::test_strict_fields_refuse_coercion_unbounded_and_unknown_values"
+            ]
+          }
+        ],
+        "open": [
+          "Killed learn task retains last trading set/P4 brakes and journals SAFE-HOLD.",
+          "Audit-unwritable no-apply; unusable-clock SAFE-HOLD; governor pause under measured starvation; corrupt manifest baseline fallback.",
+          "Actual learning-writer storage reserve with injected ENOSPC and association to existing P19 trading-store ENOSPC proof."
+        ],
+        "existing_other_test": "tests/unit/store/test_faults_inprocess.py::test_a_failure_while_writing_the_record_gives_the_lock_back injects ENOSPC, but is outside the current LE2 receipt and does not establish learning-writer reserve integration. No P19 evidence relabelled.",
+        "amendment": "Closing LH0 folds its real three cases into LE5/LE6; LH4-c permits one injected reserve unit control and P19 reuse, not disk filling."
+      },
+      {
+        "id": "LH5",
+        "status": "CLUSTER_GAUSSIAN_CONTROLS_PARTIAL_HARD_NULLS_OPEN",
+        "cases": [
+          {
+            "case": "Analytic clustered n_eff and gate-scale Gaussian/bounded-null controls",
+            "tests": [
+              "tests/unit/learn/test_worlds.py::test_clustered_world_effective_count_matches_analytic_design_effect",
+              "tests/unit/learn/test_worlds.py::test_siegmund_arl_gaussian_world_with_required_repetitions",
+              "tests/unit/learn/test_worlds.py::test_eb_null_false_cross_and_naive_every_look_negative_control"
+            ]
+          }
+        ],
+        "open": [
+          "Recorded paper/shadow block-bootstrap e-process/CS coverage.",
+          "Hard null ARL0>=0.5xdesign with4% gap losses of-2.5R, serial dwell50/200, and sigma underestimated20%.",
+          "Fleet false-throttle/recovery comparison to C14 and measured target adjustment where needed."
+        ],
+        "limit": "Current synthetic Gaussian/null and analytic cluster controls are not the recorded-data hard-null acceptance."
+      },
+      {
+        "id": "LH6",
+        "status": "SYMBOL_CANDIDATE_AUTHORITY_PARTIAL_ADVERSARIAL_INTEGRATION_OPEN",
+        "cases": [
+          {
+            "case": "Per-symbol refusal, bounded parameter authority and AI provenance shape",
+            "tests": [
+              "tests/unit/learn/test_adapt.py::test_symbol_downward_only_including_time_extension_and_human_restore",
+              "tests/unit/learn/test_adapt.py::test_parameter_bounds_grid_step_relative_and_frequency_caps",
+              "tests/unit/learn/test_adapt.py::test_declared_direction_cannot_disguise_a_loosen",
+              "tests/unit/learn/test_adapt.py::test_proposer_provenance_is_complete_for_ai_and_absent_otherwise",
+              "tests/unit/learn/test_adapt.py::test_closed_manifest_has_no_generic_config_or_hard_limit_slot"
+            ]
+          }
+        ],
+        "open": [
+          "Own-impact exclusion, concentration caps and PUMP-cell real inputs.",
+          "Spoof-sensitive feature twice-episode requirement.",
+          "Injection corpus in proposals/lessons/cards/peer text leaving real gate inputs unchanged.",
+          "Integrated teach-then-exploit thin pair scenario; static symbol refusal alone does not prove it."
+        ]
+      }
+    ],
+    "acceptance": "PARTIAL_FOUNDATION_MAPPING_COMPLETE_FULL_LH_ACCEPTANCE_OPEN"
+  },
+  "original13_reuse_and_equivalent_review": {
+    "verdict": "APPROVED_HISTORICAL_REUSE13_AND_EQUIVALENT1",
+    "manifest_sha256": "c752608bb257c85405799bd72f675b739318e99af50edd1e14a402645e23d80c",
+    "reused": [
+      "LM05",
+      "LM17",
+      "LE1-k",
+      "LE1-h",
+      "LM08",
+      "LM20-clip",
+      "LE1-pen",
+      "LE1-cs",
+      "LM02",
+      "LM03",
+      "LE2-bench",
+      "LR-11",
+      "BASE-bound"
+    ],
+    "checked": "All13 actual current decorated killer ASTs equal old14a. Direct learn_seq numeric/property oracles do not call changed kernel/child/fixture paths. LM02/LM03 are direct fresh numeric/discrete constructor boundaries. LE2-bench only inspects field declarations. LR-11 first dirty=False exact truth-table row does not execute changed(); its C1 facts/report/policy/functions and comparison are unchanged. BASE-bound calls the unchanged decimal allocation serializer boundary. Current source/anchor/test hashes independently read.",
+    "equivalent": "LM03-min cannot change outputs for genuine constructed immutable AdaptationSet factors individually bounded0..1; repeated own-native revalidation is not part of the proof.",
+    "historical_only": true
+  },
+  "mutation_mapping_updated_utc": "2026-12-01T16:51:04.229693+00:00"
+}

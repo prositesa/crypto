@@ -1,0 +1,20 @@
+--- a/tests/architecture/rules/plans_static.py
++++ b/tests/architecture/rules/plans_static.py
+@@ -34,6 +34,7 @@
+         "plan_vocab",
+         "arming",
+         "plan_eval",
++        "plan_params",
+         "rule_specs",
+         "scan_vocab",
+         "scan_features",
+--- a/tests/architecture/test_plans_static.py
++++ b/tests/architecture/test_plans_static.py
+@@ -500,6 +500,7 @@
+     retained = {
+         "src/trader_domain/plan_vocab.py",
+         "src/trader_domain/plan_eval.py",
++        "src/trader_domain/plan_params.py",
+         "src/trader_domain/scan_features.py",
+         "src/trader_domain/scan_vocab.py",
+         "src/trader_domain/scan_rank.py",

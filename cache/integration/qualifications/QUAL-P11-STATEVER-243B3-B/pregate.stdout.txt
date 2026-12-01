@@ -1,0 +1,36 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 25c88a3b759297292a6caab98c306abb8a30df52eec57b848603b4a922b16804
+base 64bb3e694034d7947d4bbdbcc5f78245d53942b6 merge-base 64bb3e694, HEAD 243b38d6f, 3 changed files (1 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-243b38d6f1-96kwiqye
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=243b38d6f1
+PREGATE RED:
+ - ruff check --no-cache:
+  368 |
+  369 |     setattr(Mutant, "_submit", FunctionType(code, vars(manager_module), original.__name__))
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  370 |     return Mutant
+      |
+  help: Replace `setattr` with assignment
+      |
+  368 |
+      -     setattr(Mutant, "_submit", FunctionType(code, vars(manager_module), original.__name__))
+  369 +     Mutant._submit = FunctionType(code, vars(manager_module), original.__name__)
+  370 |     return Mutant
+      |
+  
+  Found 1 error.
+  [*] 1 fixable with the `--fix` option.
+ - ruff format --check --no-cache:
+  unformatted: File would be reformatted
+     --> tests\unit\position\test_manager_exit_order.py:344:28
+      |
+  343 |     module = ast.parse(textwrap.dedent("".join(lines)))
+      -     comparison = ast.parse(
+      -         "current.command.state_ver != record.state.state_ver", mode="eval"
+      -     ).body
+  344 +     comparison = ast.parse("current.command.state_ver != record.state.state_ver", mode="eval").body
+  345 |     target = ast.dump(comparison)
+      |
+  
+  1 file would be reformatted

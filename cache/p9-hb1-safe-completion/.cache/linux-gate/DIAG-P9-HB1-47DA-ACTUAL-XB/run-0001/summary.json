@@ -1,0 +1,122 @@
+{
+ "label": "DIAG-P9-HB1-47DA-ACTUAL-XB",
+ "head": "47da6d2ab1bc0aa8662963c2c688325c3d42127a",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_hb1_actual_producers.py::test_actual_cycle_security_completion_preserves_healthy_provider_pool[True]",
+  "failed: tests/unit/brain/test_hb1_actual_producers.py::test_actual_final_publication_retains_its_real_completion_link[True]",
+  "failed: tests/unit/brain/test_hb1_actual_producers.py::test_actual_unknown_final_security_receipt_stays_hidden_after_known_publication",
+  "failed: tests/unit/brain/test_hb1_marker_fault_history.py::test_actual_vaultkey_dot_envelope_is_refused_in_model_text[tvk1.Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-xyz.public]",
+  "failed: tests/unit/brain/test_hb1_marker_fault_history.py::test_native_ok_core_refusal_breaks_the_consecutive_cli_fault_streak[core_security_refusal]"
+ ],
+ "started_utc": "2026-12-01T17:24:24.722882+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 119800,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 162.8,
+   "tail": "{\"files\": 3043, \"directories\": 215, \"skipped\": 0}",
+   "files": 3043,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 24.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 5,
+     "passed": 4
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_hb1_actual_producers.py::test_actual_cycle_security_completion_preserves_healthy_provider_pool[True]",
+      "kind": "failed",
+      "fingerprint": "f596650cc987ed593a899c2d57b5acc3b5b2d4f956feeb5d8f49f681f516954c",
+      "lines": [
+       "E   AssertionError: assert 'POOL_CALL_BINDING_REFUSED' is None",
+       "E    +  where 'POOL_CALL_BINDING_REFUSED' = <trader.agent.brain.pool.ForecastPool object at 0x?>.last_refusal",
+       "E    +    where <trader.agent.brain.pool.ForecastPool object at 0x?> = ProducerWorld(runtime=<trader.agent.brain.runtime.BrainRuntime object at 0x?>, journal=<trader.agent.brain.journal.BrainJournal object at 0x?>, clock=<trader_domain.clock.ManualClock object at 0x?>, observations=Observations(clock=<trader_domain.clock.ManualClock object at 0x?>, offset_ns=0, unavailable=False), pack=EvidencePac"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_hb1_actual_producers.py::test_actual_final_publication_retains_its_real_completion_link[True]",
+      "kind": "failed",
+      "fingerprint": "733fe5c415bd20e897d16fb3adca802e5c6fa0c341b612cf5d591d9e495ca66a",
+      "lines": [
+       "E   AssertionError: assert None == 'c741b3f7988056ae89068b3349b04b1299e63e1ed11fc3768b78b753b1f0907a'",
+       "E    +  where None = DecisionRecordV3(kind=<RecordKind.DECISION: 'DECISION'>, at_utc_ns=1792001200000000000, v=3, decision_id='dec_T0N4VA5DTE7D24TMH8F032NM30', episode_id='epi_H8VRBKF5JR2QNYK66EA7K6PJ5P', cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', mode=<DecisionMode.EARLY: 'EARLY'>, outcome=OutcomeView(pack_ref='pk_72b77c4b01e8c19c', symbol='BTCUSDT', kind=<OutcomeKind.NO_DECISION: 'NO_DECISION'>,"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_hb1_actual_producers.py::test_actual_unknown_final_security_receipt_stays_hidden_after_known_publication",
+      "kind": "failed",
+      "fingerprint": "f8452c6c844bee528abb007e80ca9563d10a80736595cd08dedfa2ea3a0fa148",
+      "lines": [
+       "E   AssertionError: assert (LogRow(cycle_ms=1792000800000, kind=<RecordKind.PREDICTION: 'PREDICTION'>, record=PredictionRecord(kind=<RecordKind.PREDICTION: 'PREDICTION'>, at_utc_ns=1792001200000000000, v=1, prediction_id='prd_SS7PCGE464EQEGR0GPCYJWJS7T', cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', symbol='BTCUSDT', provider=<ProviderId.CLAUDE_CLI: 'claud",
+       "E",
+       "E     Left contains 3 more items, first extra item: LogRow(cycle_ms=1792000800000, kind=<RecordKind.PREDICTION: 'PREDICTION'>, record=PredictionRecord(kind=<RecordKind.PR...ax_hold_min=240, p_tp_first_pct=55)), record_sha256='8b82ae7e38c06fe467a00560589f7ae039e92f1f2908d233d4a7cc8864c502f6')",
+       "E",
+       "E     Full diff:",
+       "E     - ()",
+       "E     + (",
+       "E     +     LogRow(",
+       "E     +         cycle_ms=1792000800000,",
+       "E     +         kind=<RecordKind.PREDICTION: 'PREDICTION'>,",
+       "E     +         record=PredictionRecord(kind=<RecordKind.PREDICTION: 'PREDICTION'>, at_utc_ns=1792001200000000000, v=1, prediction_id='prd_SS7PCGE464EQEGR0GPCYJWJS7T', cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', symbol='BTCUSDT', provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', model_id='claude-sonnet-4-5', rol",
+       "E     +         record_sha256='8b82ae7e38c06fe467a00560589f7ae039e92f1f2908d233d4a7cc8864c502f6',",
+       "E     +     ),",
+       "E     +     LogRow(",
+       "E     +         cycle_ms=1792000800000,",
+       "E     +         kind=<RecordKind.PREDICTION: 'PREDICTION'>,",
+       "E     +         record=PredictionRecord(kind=<RecordKind.PREDICTION: 'PREDICTION'>, at_utc_ns=1792001200000000000, v=1, prediction_id='prd_2F98KY61307B8HW6ZSVR2GMK29', cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', symbol='ETHUSDT', provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', model_id='claude-sonnet-4-5', rol",
+       "E     +         record_sha256='2959968a96efa327ddb7eade16c3f4e7f5fc2809c61bd290523ee346ccb48159',",
+       "E     +     ),",
+       "E     +     LogRow(",
+       "E     +         cycle_ms=1792000800000,",
+       "E     +         kind=<RecordKind.DECISION: 'DECISION'>,",
+       "E     +         record=DecisionRecordV3(kind=<RecordKind.DECISION: 'DECISION'>, at_utc_ns=1792001200000000000, v=3, decision_id='dec_T0N4VA5DTE7D24TMH8F032NM30', episode_id='epi_H8VRBKF5JR2QNYK66EA7K6PJ5P', cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', mode=<DecisionMode.EARLY: 'EARLY'>, outcome=OutcomeView(pack_ref='pk_72b77c4b01e8c19c', symbol='BTCUSDT', kind=<OutcomeKind.NO_DECISION: 'NO_DECISION'",
+       "E     +         record_sha256='571a5a1a197c6797af678f2878aea855f09c85e43be3d1d3bfa07a6e8044e9ab',",
+       "E     +     ),",
+       "E     + )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_hb1_marker_fault_history.py::test_actual_vaultkey_dot_envelope_is_refused_in_model_text[tvk1.Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-xyz.public]",
+      "kind": "failed",
+      "fingerprint": "12365b3f8b8cf214827afb1db4ba070d2fb9999195d0eff3903f73ef99f35b90",
+      "lines": [
+       "E   assert b'tvk1.Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-xyz.public' not in b'{\"prev_hash\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"record\":{\"at_utc_ns\":1792001200000000000,\"kind\":\"DAY_ANCHOR\",\"previous_last_hash\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"previous_records\":0,\"utc_day\":20740,\"v\":1},\"record_hash\":\"e07f92c8cd6006c278273f607d13cbe0",
+       "E    +  where b'tvk1.Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-xyz.public' = <built-in method encode of str object at 0x?>('ascii')",
+       "E    +    where <built-in method encode of str object at 0x?> = 'tvk1.Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-xyz.public'.encode",
+       "E    +  and   b'{\"prev_hash\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"record\":{\"at_utc_ns\":1792001200000000000,\"kind\":\"DAY_ANCHOR\",\"previous_last_hash\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"previous_records\":0,\"utc_day\":20740,\"v\":1},\"record_hash\":\"e07f92c8cd6006c278273f607d13cbe04d3408a68bf85749e25cdeddc5c716ae\"}\\n{\"prev_hash\":\"e07f92c8cd600"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_hb1_marker_fault_history.py::test_native_ok_core_refusal_breaks_the_consecutive_cli_fault_streak[core_security_refusal]",
+      "kind": "failed",
+      "fingerprint": "38a62dd5dc3cd76f63239178c0e551b13c7a778295855eb709bbd2272ce39ccd",
+      "lines": [
+       "E   AssertionError: assert <ProviderBookState.ERROR: 'ERROR'> is not <ProviderBookState.ERROR: 'ERROR'>",
+       "E    +  where <ProviderBookState.ERROR: 'ERROR'> = ProviderStateRecord(kind=<RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>, at_utc_ns=1792001200000000000, v=1, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', previous=<ProviderBookState.CHECKING: 'CHECKING'>, state=<ProviderBookState.ERROR: 'ERROR'>, until_utc_ns=1792002100000000000, disabled_reason=No",
+       "E    +  and   <ProviderBookState.ERROR: 'ERROR'> = ProviderBookState.ERROR"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,43 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/deploy/test_sbox_activation_cleanup.py
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_activation_cleanup.py::test_external_primary_keeps_each_actual_metadata_retirement_error[False]", "kind": "failed", "fingerprint": "b8007b0608a2aaf89a738621e521970737d760162dfafd7975397019f3bc1f03", "lines": ["E   TypeError: original outer operation", "E   SBOX_ACTIVATION_METADATA_RETIREMENT_FAILED", "E   SBOX_ACTIVATION_METADATA_RETIREMENT_FAILED"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_sbox_activation_cleanup.py::test_external_primary_keeps_each_actual_metadata_retirement_error[True]", "kind": "failed", "fingerprint": "0b5bb23bd3e50cc63b1592729829edc322c2cc39ef16007a3840090339efb161", "lines": ["E   TypeError: original outer operation", "E   SBOX_ACTIVATION_METADATA_RETIREMENT_FAILED", "E   SBOX_ACTIVATION_METADATA_RETIREMENT_FAILED", "E   OSError: web retirement debt"]}
+                                                                       [100%]
+=================================== FAILURES ===================================
+___ test_external_primary_keeps_each_actual_metadata_retirement_error[False] ___
+tests/unit/deploy/test_sbox_activation_cleanup.py:46: in test_external_primary_keeps_each_actual_metadata_retirement_error
+    raise primary
+E   TypeError: original outer operation
+E   SBOX_ACTIVATION_METADATA_RETIREMENT_FAILED
+E   SBOX_ACTIVATION_METADATA_RETIREMENT_FAILED
+___ test_external_primary_keeps_each_actual_metadata_retirement_error[True] ____
+tests/unit/deploy/test_sbox_activation_cleanup.py:46: in test_external_primary_keeps_each_actual_metadata_retirement_error
+    raise primary
+E   TypeError: original outer operation
+E   SBOX_ACTIVATION_METADATA_RETIREMENT_FAILED
+E   SBOX_ACTIVATION_METADATA_RETIREMENT_FAILED
+
+During handling of the above exception, another exception occurred:
+tests/unit/deploy/test_sbox_activation_cleanup.py:48: in test_external_primary_keeps_each_actual_metadata_retirement_error
+    activation.close(1)
+deploy/router/sbox_release.py:1367: in close
+    raise failures[0]
+deploy/router/sbox_release.py:1351: in close
+    self.web.close(deadline)
+tests/unit/deploy/test_sbox_activation_cleanup.py:38: in close_web
+    raise web_error
+E   OSError: web retirement debt
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_sbox_activation_cleanup.py::test_external_primary_keeps_each_actual_metadata_retirement_error[False]
+FAILED tests/unit/deploy/test_sbox_activation_cleanup.py::test_external_primary_keeps_each_actual_metadata_retirement_error[True]
+2 failed in 0.35s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T16:05:27.334356+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 76304, "steps": {"snapshot": {"exit": 0, "seconds": 97.6, "tail": "{\"files\": 3002, \"directories\": 211, \"skipped\": 0}", "files": 3002, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_sbox_activation_cleanup.py::test_external_primary_keeps_each_actual_metadata_retirement_error[False]", "kind": "failed", "fingerprint": "b8007b0608a2aaf89a738621e521970737d760162dfafd7975397019f3bc1f03", "lines": ["E   TypeError: original outer operation", "E   SBOX_ACTIVATION_METADATA_RETIREMENT_FAILED", "E   SBOX_ACTIVATION_METADATA_RETIREMENT_FAILED"]}, {"id": "tests/unit/deploy/test_sbox_activation_cleanup.py::test_external_primary_keeps_each_actual_metadata_retirement_error[True]", "kind": "failed", "fingerprint": "0b5bb23bd3e50cc63b1592729829edc322c2cc39ef16007a3840090339efb161", "lines": ["E   TypeError: original outer operation", "E   SBOX_ACTIVATION_METADATA_RETIREMENT_FAILED", "E   SBOX_ACTIVATION_METADATA_RETIREMENT_FAILED", "E   OSError: web retirement debt"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/deploy/test_sbox_activation_cleanup.py::test_external_primary_keeps_each_actual_metadata_retirement_error[False]
+  - failed: tests/unit/deploy/test_sbox_activation_cleanup.py::test_external_primary_keeps_each_actual_metadata_retirement_error[True]
+RED DIAG-P6-ACTIVATION-AMBIENT-PRIMARY-ORIGINAL-XB-01A23026: pytest-B: 4 finding(s)

@@ -238,7 +238,7 @@ Final verdicts: ALREADY_DONE 1, DECIDED 2, KEEP 20, OBSOLETE 2, REMOVE 1, SIMPLI
 
 **BT-P12/6.0-P2: Parallel now P2: Stage 1 manifest for his approval** (plan 746) -> **OBSOLETE**
 - Why: The approval was given and Stage 1 started on 2026-10-15. Later decisions approve all free history.
-- Change: Delete P2. The mirror's manifest under /data/archive/manifests/ is the import input of BT5.
+- Change: Delete P2. The mirror's manifest under /history/archive/manifests/ is the import input of BT5.
 - Protection that remains: Downloads use official public archives only, verified against .CHECKSUM.
 - Evidence: origin/main docs/spec/readme-answers.md:175 ('download what you need', Stage 1 started with mirror.py); MORE-MARKET-DATA-ALL-HISTORY-TO-CODEX-20261124.
 
@@ -389,7 +389,7 @@ Final verdicts: ALREADY_DONE 3, KEEP 59, OBSOLETE 15, REMOVE 1, SIMPLIFY 19
 
 **BT-DESIGN/C1: Candle store: canonical int64 chunk archive, MANIFEST in core.db, zips deleted** (plan 120-129) -> **SIMPLIFY**
 - Why: The chunk archive is still the right read format for many replays on A72 cores, and SW-4 still forbids lab DB access. The rule 'zips deleted after checksum and normalisation' is overtaken: the deployed history worker keeps Binance zips compressed and never deletes archives. AGGTRADES-TOP50-20261124 says 'kept zipped'. Republished files are handled by re-fetch on LastModified (P17 CROSS/LA-3, FN21-f).
-- Change: Keep T0 chunks (1m trade, mark and index klines plus funding) with MANIFEST rows. Treat the router zip mirror under /data/archive as the raw store and delete no zips. Normalise T1 aggTrades only for the windows a test needs (finalists, crash days), cached under the decoded-cache cap. Do not chunk the full top-50 history (about 396 GB zipped).
+- Change: Keep T0 chunks (1m trade, mark and index klines plus funding) with MANIFEST rows. Treat the router zip mirror under /history/archive as the raw store and delete no zips. Normalise T1 aggTrades only for the windows a test needs (finalists, crash days), cached under the decoded-cache cap. Do not chunk the full top-50 history (about 396 GB zipped).
 - Protection that remains: Canonical bytes with a per-chunk sha256, data_manifest_hash in every run, no lab DB access, survivorship epochs.
 - Evidence: origin/main:scripts/public_market_history.py header ('Binance ZIPs remain compressed', 'no ... archive deletion'); readme row 175; AGGTRADES-TOP50-20261124; HISTORY-DAILY-FULLSPEED-20261125.
 
@@ -482,7 +482,7 @@ Final verdicts: ALREADY_DONE 3, KEEP 59, OBSOLETE 15, REMOVE 1, SIMPLIFY 19
 
 **BT-DESIGN/4.2-LABDATA-PLAN: labdata/plan.py: DownloadPlan from S3 listing, user-approved plan hash** (plan 361) -> **OBSOLETE**
 - Why: Downloads are approved (row 175) and done by the deployed mirror/history worker, which already writes the manifest.
-- Change: Drop. The importer reads the existing manifests under /data/archive/manifests.
+- Change: Drop. The importer reads the existing manifests under /history/archive/manifests.
 - Protection that remains: Official source and checksums stay in the deployed worker.
 - Evidence: readme row 175; origin/main:scripts/public_market_history.py (LIST_URL data.binance.vision).
 

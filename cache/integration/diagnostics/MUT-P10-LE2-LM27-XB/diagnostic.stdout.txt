@@ -1,0 +1,20 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/learn/test_adapt.py::test_missing_parameter_register_is_loosen_not_neutral_and_cannot_apply
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_missing_parameter_register_is_loosen_not_neutral_and_cannot_apply ____
+tests/unit/learn/test_adapt.py:540: in test_missing_parameter_register_is_loosen_not_neutral_and_cannot_apply
+    assert classify_change(payload) is Direction.LOOSEN
+E   AssertionError: assert <Direction.NEUTRAL: 'NEUTRAL'> is <Direction.LOOSEN: 'LOOSEN'>
+E    +  where <Direction.NEUTRAL: 'NEUTRAL'> = classify_change(ParamChange(kind='PARAM', rule_version_id='rv_00000000000000000000000000', new_rule_version_id='rv_11111111111111111111111111', new_version_label='v1.1', name='threshold', old=Decimal('10'), new=Decimal('11'), predicted_frequency_before=Decimal('10'), predicted_frequency_after=Decimal('10')))
+E    +  and   <Direction.LOOSEN: 'LOOSEN'> = Direction.LOOSEN
+=========================== short test summary info ============================
+FAILED tests/unit/learn/test_adapt.py::test_missing_parameter_register_is_loosen_not_neutral_and_cannot_apply
+1 failed in 1.19s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T16:44:24.448602+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 93100, "steps": {"snapshot": {"exit": 0, "seconds": 129.1, "tail": "{\"files\": 2790, \"directories\": 208, \"skipped\": 0}", "files": 2790, "directories": 208, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/learn/test_adapt.py::test_missing_parameter_register_is_loosen_not_neutral_and_cannot_apply", "kind": "failed", "fingerprint": "da95fe3900fd1e69e13515253f37f6c07422ee8a7f1a0413c600d22477f94ed9", "lines": ["E   AssertionError: assert <Direction.NEUTRAL: 'NEUTRAL'> is <Direction.LOOSEN: 'LOOSEN'>", "E    +  where <Direction.NEUTRAL: 'NEUTRAL'> = classify_change(ParamChange(kind='PARAM', rule_version_id='rv_00000000000000000000000000', new_rule_version_id='rv_11111111111111111111111111', new_version_label='v1.1', name='threshold', old=Decimal('10'), new=Decimal('11'), predicted_frequency_before=Decimal('10'), predicted_frequency_after=Decimal('10')))", "E    +  and   <Direction.LOOSEN: 'LOOSEN'> = Direction.LOOSEN"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/learn/test_adapt.py::test_missing_parameter_register_is_loosen_not_neutral_and_cannot_apply
+RED MUT-P10-LE2-LM27-XB: pytest-B: 3 finding(s)

@@ -1,0 +1,81 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/safebox/gate/test_sbx_lifetime_witness.py
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "gate/test_sbx_lifetime_witness.py::test_status_reads_actual_attest_retirement_each_time", "kind": "failed", "fingerprint": "9b75fd4249e00d92b8034493ba268cc546773734e22e13e65a16eaa21cc941e3", "lines": ["E   TypeError: 'method' object is not iterable"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "gate/test_sbx_lifetime_witness.py::test_guard_stop_failure_still_stops_actual_venue_io_and_web_stores", "kind": "failed", "fingerprint": "c352abfdd7c8bc970d82796d5326cb3a56a2fdeaff63793d965146c0e5b8922f", "lines": ["E   assert False", "E    +  where False = is_set()", "E    +    where is_set = <threading.Event at 0x?: unset>.is_set"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "gate/test_sbx_lifetime_witness.py::test_runtime_attempts_each_actual_listener_after_one_stop_error", "kind": "failed", "fingerprint": "7091d717af3c3221105f8e0f80cf9feb57d07f216bbb631e73428bbddb30b239", "lines": ["E   AssertionError: assert ['root.sock'] == ['root.sock', 'sbox.sock']", "E", "E     Right contains one more item: 'sbox.sock'", "E", "E     Full diff:", "E       [", "E           'root.sock',", "E     -     'sbox.sock',", "E       ]"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "gate/test_sbx_lifetime_witness.py::test_live_listener_failure_does_not_close_its_actual_web_stores", "kind": "failed", "fingerprint": "66387a9c2c06b395e341ff32c232770bb1e6c0ee32e3956186d84cf134a67272", "lines": ["E   trader_safebox.gate.web.DeviceError: device store unavailable"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "gate/test_sbx_lifetime_witness.py::test_runtime_keeps_outer_cause_and_both_listener_cleanup_errors", "kind": "failed", "fingerprint": "21f882a26ae0d94688142a9e7ba174ceb3a6d4bd1d139836e91bc12a8abcd56c", "lines": ["E   ValueError: runtime primary", "E   OSError: root.sock cleanup debt"]}
+                                                                    [100%]
+=================================== FAILURES ===================================
+_____________ test_status_reads_actual_attest_retirement_each_time _____________
+tests/safebox/gate/test_sbx_lifetime_witness.py:29: in test_status_reads_actual_attest_retirement_each_time
+    before = status(None, {})  # type: ignore[arg-type]  # Status does not inspect the lease.
+             ^^^^^^^^^^^^^^^^
+src/trader_safebox/gate/verbs.py:733: in __call__
+    answer["attest_store"] = dict(self._attest_store)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: 'method' object is not iterable
+______ test_guard_stop_failure_still_stops_actual_venue_io_and_web_stores ______
+tests/safebox/gate/test_sbx_lifetime_witness.py:64: in test_guard_stop_failure_still_stops_actual_venue_io_and_web_stores
+    assert io_stopped.is_set()
+E   assert False
+E    +  where False = is_set()
+E    +    where is_set = <threading.Event at 0x78d3291a2c40: unset>.is_set
+_______ test_runtime_attempts_each_actual_listener_after_one_stop_error ________
+tests/safebox/gate/test_sbx_lifetime_witness.py:116: in test_runtime_attempts_each_actual_listener_after_one_stop_error
+    assert stopped == ["root.sock", "sbox.sock"]
+E   AssertionError: assert ['root.sock'] == ['root.sock', 'sbox.sock']
+E     
+E     Right contains one more item: 'sbox.sock'
+E     
+E     Full diff:
+E       [
+E           'root.sock',
+E     -     'sbox.sock',
+E       ]
+_______ test_live_listener_failure_does_not_close_its_actual_web_stores ________
+tests/safebox/gate/test_sbx_lifetime_witness.py:182: in test_live_listener_failure_does_not_close_its_actual_web_stores
+    assert stores[0].devices.listing(b.clock.now_utc_ns()) == []
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/gate/web.py:142: in listing
+    raise DeviceError("device store unavailable") from None
+E   trader_safebox.gate.web.DeviceError: device store unavailable
+_______ test_runtime_keeps_outer_cause_and_both_listener_cleanup_errors ________
+LookupError: runtime original cause
+
+The above exception was the direct cause of the following exception:
+tests/safebox/gate/test_sbx_lifetime_witness.py:211: in fail_status
+    raise original from previous
+E   ValueError: runtime primary
+
+During handling of the above exception, another exception occurred:
+tests/safebox/gate/test_sbx_lifetime_witness.py:229: in test_runtime_keeps_outer_cause_and_both_listener_cleanup_errors
+    sbx._run(
+src/trader_safebox/sbx.py:958: in _run
+    listener.stop()
+tests/safebox/gate/test_sbx_lifetime_witness.py:203: in fail_after_real_stop
+    raise debts[listener._name]
+E   OSError: root.sock cleanup debt
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_sbx_lifetime_witness.py::test_status_reads_actual_attest_retirement_each_time
+FAILED tests/safebox/gate/test_sbx_lifetime_witness.py::test_guard_stop_failure_still_stops_actual_venue_io_and_web_stores
+FAILED tests/safebox/gate/test_sbx_lifetime_witness.py::test_runtime_attempts_each_actual_listener_after_one_stop_error
+FAILED tests/safebox/gate/test_sbx_lifetime_witness.py::test_live_listener_failure_does_not_close_its_actual_web_stores
+FAILED tests/safebox/gate/test_sbx_lifetime_witness.py::test_runtime_keeps_outer_cause_and_both_listener_cleanup_errors
+5 failed in 6.55s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T17:43:30.197313+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 97240, "steps": {"snapshot": {"exit": 0, "seconds": 108.6, "tail": "{\"files\": 3010, \"directories\": 211, \"skipped\": 0}", "files": 3010, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 4.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 8.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5}, "deselected": 0, "failures": [{"id": "gate/test_sbx_lifetime_witness.py::test_status_reads_actual_attest_retirement_each_time", "kind": "failed", "fingerprint": "9b75fd4249e00d92b8034493ba268cc546773734e22e13e65a16eaa21cc941e3", "lines": ["E   TypeError: 'method' object is not iterable"]}, {"id": "gate/test_sbx_lifetime_witness.py::test_guard_stop_failure_still_stops_actual_venue_io_and_web_stores", "kind": "failed", "fingerprint": "c352abfdd7c8bc970d82796d5326cb3a56a2fdeaff63793d965146c0e5b8922f", "lines": ["E   assert False", "E    +  where False = is_set()", "E    +    where is_set = <threading.Event at 0x?: unset>.is_set"]}, {"id": "gate/test_sbx_lifetime_witness.py::test_runtime_attempts_each_actual_listener_after_one_stop_error", "kind": "failed", "fingerprint": "7091d717af3c3221105f8e0f80cf9feb57d07f216bbb631e73428bbddb30b239", "lines": ["E   AssertionError: assert ['root.sock'] == ['root.sock', 'sbox.sock']", "E", "E     Right contains one more item: 'sbox.sock'", "E", "E     Full diff:", "E       [", "E           'root.sock',", "E     -     'sbox.sock',", "E       ]"]}, {"id": "gate/test_sbx_lifetime_witness.py::test_live_listener_failure_does_not_close_its_actual_web_stores", "kind": "failed", "fingerprint": "66387a9c2c06b395e341ff32c232770bb1e6c0ee32e3956186d84cf134a67272", "lines": ["E   trader_safebox.gate.web.DeviceError: device store unavailable"]}, {"id": "gate/test_sbx_lifetime_witness.py::test_runtime_keeps_outer_cause_and_both_listener_cleanup_errors", "kind": "failed", "fingerprint": "21f882a26ae0d94688142a9e7ba174ceb3a6d4bd1d139836e91bc12a8abcd56c", "lines": ["E   ValueError: runtime primary", "E   OSError: root.sock cleanup debt"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: gate/test_sbx_lifetime_witness.py::test_status_reads_actual_attest_retirement_each_time
+  - failed: gate/test_sbx_lifetime_witness.py::test_guard_stop_failure_still_stops_actual_venue_io_and_web_stores
+  - failed: gate/test_sbx_lifetime_witness.py::test_runtime_attempts_each_actual_listener_after_one_stop_error
+  - failed: gate/test_sbx_lifetime_witness.py::test_live_listener_failure_does_not_close_its_actual_web_stores
+  - failed: gate/test_sbx_lifetime_witness.py::test_runtime_keeps_outer_cause_and_both_listener_cleanup_errors
+RED DIAG-P6-SBX-LIFETIME-BEFORE-XB-01A23026: pytest-B: 7 finding(s)

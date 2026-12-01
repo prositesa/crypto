@@ -1710,7 +1710,7 @@ Readings applied (phase owner confirms at build): E8's fixed holdout and 12/3-mo
 | BT-P12/6-X-MUT | SIMPLIFY | Each listed mutant runs once on x86 when its task lands, and the killing test is recorded. A mutant is re-run only when its subject file, killing test, import-graph affected set or refusal path has changed. Hardening re-runs only those mutants. The restore aft |
 | BT-P12/6.0-EARLY | SIMPLIFY | Keep the early slots for BT0, BT1, BT2, BT3, BT5 and BT7 (their L0 parts already sit on origin/claude/p12-lane). Delete the BT4 slot sentence and point BT4 to its simplified form (see BT4). |
 | BT-P12/6.0-DEPS | SIMPLIFY | Mark these rows. BT16: the user's Stage 1 yes is GIVEN (readme row 175, 2026-10-15). BT12: H-5 is DELIVERED (risk_inputs.py) and the first part of H-1 is delivered (risk_reservations.py); H-2 and the H-3 available_ns/prefix-invariance part remain. BT15: needs  |
-| BT-P12/6.0-P2 | OBSOLETE | Delete P2. The mirror's manifest under /data/archive/manifests/ is the import input of BT5. |
+| BT-P12/6.0-P2 | OBSOLETE | Delete P2. The mirror's manifest under /history/archive/manifests/ is the import input of BT5. |
 | BT-P12/6.0-P3 | SIMPLIFY | Drop the CPU-factor and capacity parts. Measure the remaining facts (bars/s per core, VenueCore cost, nice/SCHED_IDLE F27, memory F04) natively on the test container at the task that consumes each one (BT8 job pacing, BT11 replay throughput, BT20). |
 | BT-P12/6.0-P5 | SIMPLIFY | Status of each hand-off. H-5: done. H-1: first part done. H-3: plan_eval, plan_vocab, regime_v1 and scan_features are on main, while available_ns and prefix invariance are still open (F44). H-8: superseded by the standalone recorder. H-10: moved to P19 FN29-RE |
 | BT-P12/BT0-b | SIMPLIFY | Make each rule a small direct scan with one violating fixture. LAB-1: a fixed banned list (random, secrets, uuid, hash(), id(), math.exp/log/pow/erf, statistics.NormalDist, numpy) in the sealed modules. LAB-3: no def/class with an L0 kernel name. LAB-5: no 'be |
@@ -1727,7 +1727,7 @@ Readings applied (phase owner confirms at build): E8's fixed holdout and 12/3-mo
 | BT-P12/BT15-b | OBSOLETE | Replace the tool.sock verbs with core handling an ExperimentSpec draft (spec hash only) from the brain's structured answer. Core pre-registers it as an AI_PROPOSAL trial and enforces G-05 and the quota. No tool.sock server. |
 | BT-P12/BT16-b | DECIDED | SL-C1..SL-C6 and the 211-card parse report become the lab's first research queue in knowledge-canon order after Phase 12 closes; the exit key 'SL-C1..C6 reports complete' is dropped; T162 and the SL-C1 parity stay in BT16-a. |
 | BT-P12/AM1-SLC7-9 | DECIDED | SL-C7..SL-C9 join the same post-Phase-12 research queue; they are not Phase 12 exits. |
-| BT-DESIGN/C1 | SIMPLIFY | Keep T0 chunks (1m trade, mark and index klines plus funding) with MANIFEST rows. Treat the router zip mirror under /data/archive as the raw store and delete no zips. Normalise T1 aggTrades only for the windows a test needs (finalists, crash days), cached unde |
+| BT-DESIGN/C1 | SIMPLIFY | Keep T0 chunks (1m trade, mark and index klines plus funding) with MANIFEST rows. Treat the router zip mirror under /history/archive as the raw store and delete no zips. Normalise T1 aggTrades only for the windows a test needs (finalists, crash days), cached unde |
 | BT-DESIGN/C5 | SIMPLIFY | Keep both write paths in latency_model: BASE uses the path as built, STRESS uses the fresh-path p99. Take the fresh-path number from the existing RestRttWindow samples, not a new BT17 probe service. Replace the P5 PaperVenue v1 latency by FM2 parameters inside |
 | BT-DESIGN/C8 | SIMPLIFY | Gate numbers are computed once in the lab with the L0 kernel. BundleIngest keeps three checks: the file seal (corruption), trial count equals the registered grid, and refusal of unregistered jobs. Drop the recompute and its test/mutation ('recomputation mismat |
 | BT-DESIGN/C9 | OBSOLETE | Drop the per-stage approval flow and approved-manifest-hash gating. Keep the mirror's manifest (key, size, LastModified) as the data record cited by data_manifest_hash. |
@@ -1742,7 +1742,7 @@ Readings applied (phase owner confirms at build): E8's fixed holdout and 12/3-mo
 | BT-DESIGN/4.2-L0-SPLITS | SIMPLIFY | One E8 walk-forward scheme plus the fixed holdout; CPCV(N,k) with purge/embargo, used with k=1 where purged k-fold was meant. |
 | BT-DESIGN/4.2-L0-HANDOFF-FILES | SIMPLIFY | List only what remains: the H-3 rule specs, feature kernels, intent_of with available_ns and prefix invariance. Use the existing names. |
 | BT-DESIGN/4.2-LAB-BUNDLE | SIMPLIFY | Atomic temp-then-rename write with one RunSeal sha256 over the finished bundle. Drop the bundle-local chain. |
-| BT-DESIGN/4.2-LABDATA-PLAN | OBSOLETE | Drop. The importer reads the existing manifests under /data/archive/manifests. |
+| BT-DESIGN/4.2-LABDATA-PLAN | OBSOLETE | Drop. The importer reads the existing manifests under /history/archive/manifests. |
 | BT-DESIGN/4.2-LABDATA-IMPORTER | SIMPLIFY | Importer = read verified local zips, run the header-driven parse, normalise, chunk, then write the MANIFEST row after an atomic rename. No fetch, no zip deletion. |
 | BT-DESIGN/4.2-LABDATA-SYNC-RECORDER | OBSOLETE | Drop both; consume the deployed workers' files. |
 | BT-DESIGN/4.2-ADAPTERS-FETCH-TO-FILE | REMOVE | Do not add fetch_to_file. |
@@ -1805,3 +1805,7 @@ User2026-11-27 adds a mandatory input barrier for the early Phase12 lab and ever
 ### ADDENDUM PHASES-IN-ORDER-20261127 (user 2026-11-27)
 
 ADDENDUM PHASES-IN-ORDER-20261127 (user 2026-11-27): «موضوع المختبر والمراحل ٧-٩ لا ... امشي فيها كامله بالترتيب والتبسيط وننجز بسرعه خلنا على وضعنا نقفل مرحله مرحله بشكل كامل». LAB-EARLY-20261127 is withdrawn: the backtest lab and the LE12 bridge are built in their own phases (Phase 12 and the learning plan's order), not beside Phase 6; Phases 7-9 are not taken early. Phases are closed one at a time, completely, in order, with the approved simplifications. The early measurement lane LE0-LE6 keeps its earlier approved place (after Phase 5, beside Phase 6).
+
+### ADDENDUM ARCHIVE-ROOT-HISTORY-20261201 (user 2026-12-01)
+
+The lab's raw archive root is `/history/archive` only. Every importer, manifest read and zip source in this plan uses that root. `/data/archive` is not a lab source, not a fallback and not read. This replaces the `/data/archive` wording in BT-P12/6.0-P2, BT-DESIGN/C1, BT-DESIGN/4.2-LABDATA-PLAN and the same three sentences in SIMPLIFY-PROPOSAL-20261126.md. The downloaded zips stay on the history disk; the importer still does not delete them. Live tape stays on `/data/tape`.

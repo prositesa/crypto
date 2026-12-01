@@ -1,0 +1,16 @@
+{
+  "request": "P10 plan-params-static-membership.patch d040891a",
+  "status": "REVIEWED_EXACT_TWO_HUNKS_RELEASED_FOR_P10_ACTUAL_PLAN_PARAMS_CARRIER",
+  "paths": [
+    "tests/architecture/rules/plans_static.py",
+    "tests/architecture/test_plans_static.py"
+  ],
+  "additions": [
+    "plan_params",
+    "src/trader_domain/plan_params.py"
+  ],
+  "preserve": "all existing10P11manageL0leaves andPLNguards/pins; no wholefile replacement",
+  "P11_current_fact": "plan_params.py absent at64bb, so unconditional retained<=files pin would fail onP11without the module",
+  "release": "P10 may apply only the two reviewedhunks onitsownactualmodulecarrier andreturnqualifiedsuccessor; P11 doesnotconsume an absentmodule",
+  "qualification_transferred": false
+}

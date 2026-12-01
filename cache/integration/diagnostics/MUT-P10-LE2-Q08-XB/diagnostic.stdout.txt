@@ -1,0 +1,21 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_kernel_golden_hash_in_this_process ____________________
+tests/unit/learn/test_seq.py:382: in test_kernel_golden_hash_in_this_process
+    assert kernel_fingerprint() == KERNEL_GOLDEN
+E   AssertionError: assert '0b5fff738a925bef2bc535a438009bf644e39748a1e228303eb0d73e5370a117' == '89cbb04e9f7ee3fe27ea1540d40d5906ce7114803d1b87d79e57d8bc9b6d572e'
+E     
+E     - 89cbb04e9f7ee3fe27ea1540d40d5906ce7114803d1b87d79e57d8bc9b6d572e
+E     + 0b5fff738a925bef2bc535a438009bf644e39748a1e228303eb0d73e5370a117
+=========================== short test summary info ============================
+FAILED tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process
+1 failed in 0.68s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T17:44:42.549723+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 74724, "steps": {"snapshot": {"exit": 0, "seconds": 95.4, "tail": "{\"files\": 2790, \"directories\": 208, \"skipped\": 0}", "files": 2790, "directories": 208, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process", "kind": "failed", "fingerprint": "82ac32e69ead63a204bd9e16a8ee3daeeeb1190612579d6a9b6ffe5b60424f6b", "lines": ["E   AssertionError: assert '0b5fff738a925bef2bc535a438009bf644e39748a1e228303eb0d73e5370a117' == '89cbb04e9f7ee3fe27ea1540d40d5906ce7114803d1b87d79e57d8bc9b6d572e'", "E", "E     - 89cbb04e9f7ee3fe27ea1540d40d5906ce7114803d1b87d79e57d8bc9b6d572e", "E     + 0b5fff738a925bef2bc535a438009bf644e39748a1e228303eb0d73e5370a117"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process
+RED MUT-P10-LE2-Q08-XB: pytest-B: 3 finding(s)

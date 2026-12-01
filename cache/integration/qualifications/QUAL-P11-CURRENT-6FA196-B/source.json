@@ -6,10 +6,10 @@
  "target": "x86",
  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\ef34\\CRYPTO",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P11-CURRENT-6FA196-B",
- "status": "LEG_RUNNING",
- "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "status": "RED",
+ "leg_launched": true,
  "owner_pid": 738364,
- "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P11-CURRENT-6FA196-B\\source.json",
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P11-CURRENT-6FA196-B.json",
  "before": {
   "utc": "2026-12-01T15:18:32Z",
   "head": "6fa19600a54806c071c3d82cb3c43b51844b4a69",
@@ -126,5 +126,16 @@
   "tests/unit/position"
  ],
  "scope_platform": "x86",
- "x86_only_mutation_policy": []
+ "x86_only_mutation_policy": [],
+ "gate_exit": 1,
+ "after": {
+  "utc": "2026-12-01T17:01:24Z",
+  "head": "6fa19600a54806c071c3d82cb3c43b51844b4a69",
+  "tree": "d1a440759e202ab649f0191c1a6fc7118440b0a0",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2835,
+  "tracked_index_sha256": "cf3b82a8fecfc44c374fb6e6a333b50d7a557d4dc903d3885bc3e1790e5fe5af"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
 }

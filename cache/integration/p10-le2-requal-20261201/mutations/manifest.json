@@ -1,0 +1,1180 @@
+{
+  "schema": "p10.le2.mutation-impact-plan.v1",
+  "status": "PREPARED_NOT_RUN",
+  "prepared_by": "/root/p10_reconcile/lock_cpu_readonly",
+  "prepared_utc": "2026-12-01T16:28:22.337913+00:00",
+  "head": "cde71e9c3e1e31660f92d658356cd321bb45e04d",
+  "tree": "b16788119a8541cc35d9fa7d643c03292b65c070",
+  "source": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p10-le2-current-e4de",
+  "canonical_run_root": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations",
+  "counts": {
+    "original_unique": 30,
+    "replay": 16,
+    "reuse": 13,
+    "equivalent": 1,
+    "executed_by_preparer": 0
+  },
+  "scope": "Original30 only; no blanket173 campaign and no new product/source/dependency changes. The root owns the official one-ID Linux x86 runner and final aggregate. This file is a static immutable preparation record, not a successful mutation result.",
+  "historical_count_correction": {
+    "old_PR_wording": "31 mutants,30 killed",
+    "actual_unique": 30,
+    "duplicate_outcome": "LM28 repeated in freeze follow-up",
+    "authority": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/README.md",
+    "lines": [
+      8,
+      15
+    ]
+  },
+  "historical_metadata": {
+    "mutate_py": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+    "mutate_py_sha256": "bb1deed166153d5f211b7ee8f4a39398fc556f675df98b844a88445abddbe3f3",
+    "parsed_by": "stdlib AST literal metadata only; no driver/product imports or execution",
+    "exact_round2_source": "14a33ea0139ff8b4a16111559030986333b86222",
+    "historical_results": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+    "historical_results_sha256": "e579f9d3fa1e2fdc32cb9a49dab773309684d5898a53c01c2963474bbec31751",
+    "old_public22": "C:/Users/NSDAA/.codex/worktrees/e4de/CRYPTO/.cache/p10-le2-alignment/old-control-14a33ea0/files",
+    "readme": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/README.md",
+    "round2_readme": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/README.md"
+  },
+  "review_binding": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/review-current.json",
+    "sha256": "eff571dd455a64bb17f7dbd45d8163d94efb151fec398a98587707760f1f0577",
+    "source_verdict": "CLOSED0",
+    "all22_public_FS_hashes_match_review": true,
+    "file_sha256": {
+      "src/trader_domain/lab_vocab.py": "1ac325c24893d98dc53beed99546e5f9c8a93988ba9b2f7602a1d5bdeae0bf56",
+      "src/trader_domain/learn_adapt.py": "3555b56c30413e8f944155f33436916ba858e6cfa82f7444beba93d611ed1d92",
+      "src/trader_domain/learn_records.py": "f3859bea94b7ebc114788f6f69ac496abefbfd0fa51c762cd68ff0beec319d5d",
+      "src/trader_domain/learn_seq.py": "ccef455289e6fd0a99b8b74a3f167172dfa33a5d2697490bdd6853fe4492dd3a",
+      "src/trader_domain/learn_stats.py": "d29e9e5089624a5261eaaee6bd10f21975daf5689d13225c1c319ca4d86ada49",
+      "src/trader_domain/learn_view.py": "e0d2af6a72df60bed488e67d8105c371007fb1138ffbf0dbe44205750508a766",
+      "src/trader_domain/learn_vocab.py": "0394ae4b75493d1154c178ce95d9ff09473fcf71de55847d510624f207424e87",
+      "tests/unit/learn/__init__.py": "de277c41afe0309d06c1c2ccd67f3d2876441d2e8064f0245fdcf31aeefb38ef",
+      "tests/unit/learn/support/__init__.py": "f689621bae0ac10e8e91db32c98c867d0e615b4d4c90814afce40bdc2c5e41b3",
+      "tests/unit/learn/support/kernel.py": "1e862a34bcc8909349c28902c29094f85b95fa48745b2d61b6f8369a7625fed2",
+      "tests/unit/learn/support/sizes.py": "4176dad2439a94e6b577b61e6e0c9ecedfe74b4b5b04bcef72d1f06fd4daf9c6",
+      "tests/unit/learn/support/worlds.py": "5f81fa9696280758d130a903125a68d180c7158fadc1be475da1b0bfb6bdb665",
+      "tests/unit/learn/test_adapt.py": "d866fc77ff317b555865687f373e90dd07ea967ef464b294a096eed618cd411f",
+      "tests/unit/learn/test_learn_properties_authority.py": "a3086861128f1315dc5fd7251fce696b481908d143c0cb36a19ef964347de5bc",
+      "tests/unit/learn/test_learn_properties_stats.py": "da770a5f5d20142d9e0b1cbe518fbe6920e432df528d629d753c43a63b0fc10f",
+      "tests/unit/learn/test_learn_static.py": "1f492c51a4f8fe4f167e49dd5e38ce096a233353e80e22961c9a955c4e9a933c",
+      "tests/unit/learn/test_record_base.py": "a507f6bccd1c4add7b892b2ca49fa8966509127d4889d320b4f068a8976b512b",
+      "tests/unit/learn/test_records.py": "1f826c88cd9474e7085ce45b149f7ae60dba01de0d6517f00bb56e477d84dc1a",
+      "tests/unit/learn/test_seq.py": "395c555e17973ce5ceb02fc5c1f3e148b430b74588cc3a34cafce861b14c8a98",
+      "tests/unit/learn/test_stats.py": "1685a11142ce674a7f195c20ab2c90c6c63516d9f87d787947cfee1c939370d9",
+      "tests/unit/learn/test_vocab.py": "e6450f964939ebe889efdea71efe0b3efa4126785cd73ee9f251dfe7352f97fb",
+      "tests/unit/learn/test_worlds.py": "001807084cdedeeb8a57371347c6a147e79537613b8fa3a481713aecf6040aef"
+    },
+    "verification": "Read-only named public file SHA256 comparison; no Git, product imports or tests."
+  },
+  "control_legs": [
+    {
+      "label": "QUAL-P10-LE2-CURRENT-XB",
+      "leg": "B",
+      "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/qualifications/QUAL-P10-LE2-CURRENT-XB/result.json",
+      "result_sha256": "13f6b718b994c4b5d5c907755f92e46faae2a03a83ae4d0eef5fadf31c5ddf41",
+      "receipt": "C:/Users/NSDAA/CRYPTO/.cache/integration/receipts/QUAL-P10-LE2-CURRENT-XB.json",
+      "receipt_sha256": "aad45c84d2911e0d9594aa388c212ad0b6f9ca319c3d896b8b1032cd4284c14c",
+      "archive": "C:/Users/NSDAA/CRYPTO/.cache/integration/run-logs/QUAL-P10-LE2-CURRENT-XB.zip",
+      "archive_sha256": "495803bdb2c8ef5c9005b6beb12975cd9db2a3d420fc2500c498f51a73b376d2",
+      "archive_member_count": 12,
+      "archive_crc_verified": true,
+      "summary_member": "linux-gate/run-0001/summary.json",
+      "summary_sha256": "eba37dddfbb5f38040ef83161715b2556c30ec2eea71aec9b9b5680e58ef3a8a",
+      "raw_member": "linux-gate/run-0001/pytest-B.log",
+      "raw_sha256": "88f6fd64100e29da6318cde9a4e273647c8f95ba459125ce107c9bdc2c2a147c",
+      "passed": 1939,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "status": "GREEN",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "pregate_exit": 0,
+      "gate_exit": 0,
+      "exit": 0,
+      "owned_cleanup_recorded": true,
+      "raw_required": [
+        "tests/architecture",
+        "tests/unit/learn/support",
+        "tests/unit/learn/test_adapt.py",
+        "tests/unit/learn/test_learn_properties_authority.py",
+        "tests/unit/learn/test_learn_properties_stats.py",
+        "tests/unit/learn/test_learn_static.py",
+        "tests/unit/learn/test_record_base.py",
+        "tests/unit/learn/test_records.py",
+        "tests/unit/learn/test_seq.py",
+        "tests/unit/learn/test_stats.py",
+        "tests/unit/learn/test_vocab.py",
+        "tests/unit/learn/test_worlds.py"
+      ],
+      "required": [
+        "tests/architecture",
+        "tests/unit/learn/support",
+        "tests/unit/learn/test_adapt.py",
+        "tests/unit/learn/test_learn_properties_authority.py",
+        "tests/unit/learn/test_learn_properties_stats.py",
+        "tests/unit/learn/test_learn_static.py",
+        "tests/unit/learn/test_record_base.py",
+        "tests/unit/learn/test_records.py",
+        "tests/unit/learn/test_seq.py",
+        "tests/unit/learn/test_stats.py",
+        "tests/unit/learn/test_vocab.py",
+        "tests/unit/learn/test_worlds.py"
+      ]
+    },
+    {
+      "label": "QUAL-P10-LE2-CURRENT-XA",
+      "leg": "A",
+      "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/qualifications/QUAL-P10-LE2-CURRENT-XA/result.json",
+      "result_sha256": "17257d36c3164bfcfb6d9ed739d8e9130f3c7d776c59b64cba30ef52f81df39a",
+      "receipt": "C:/Users/NSDAA/CRYPTO/.cache/integration/receipts/QUAL-P10-LE2-CURRENT-XA.json",
+      "receipt_sha256": "df667feeebdaa8db7bb2fa981e270fb9c649bf3526e8ebcf4e75b1437b959adf",
+      "archive": "C:/Users/NSDAA/CRYPTO/.cache/integration/run-logs/QUAL-P10-LE2-CURRENT-XA.zip",
+      "archive_sha256": "d16fe109944ede0327597bbacbaa4698a75f86f759cab87a58208c792450eb48",
+      "archive_member_count": 12,
+      "archive_crc_verified": true,
+      "summary_member": "linux-gate/run-0001/summary.json",
+      "summary_sha256": "4c4d5e098bd34baac99a59c59f31b76114f78d55b670aaa35ec801cad9ece906",
+      "raw_member": "linux-gate/run-0001/pytest-A.log",
+      "raw_sha256": "395d5b9f8eaea6e9fe28caaffb94d8a620984a3e75c6319e38f4fac14a662929",
+      "passed": 72,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "status": "GREEN",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "pregate_exit": 0,
+      "gate_exit": 0,
+      "exit": 0,
+      "owned_cleanup_recorded": true,
+      "raw_required": [
+        "tests/unit/learn/test_learn_static.py",
+        "tests/unit/learn/test_seq.py",
+        "tests/unit/learn/test_worlds.py"
+      ],
+      "required": [
+        "tests/unit/learn/test_learn_static.py",
+        "tests/unit/learn/test_seq.py",
+        "tests/unit/learn/test_worlds.py"
+      ]
+    }
+  ],
+  "controlproof": {
+    "verified_current_B_scope_raw_required_covers_all_killer_files": true,
+    "killer_files": [
+      "tests/unit/learn/test_adapt.py",
+      "tests/unit/learn/test_learn_properties_authority.py",
+      "tests/unit/learn/test_learn_properties_stats.py",
+      "tests/unit/learn/test_record_base.py",
+      "tests/unit/learn/test_records.py",
+      "tests/unit/learn/test_seq.py"
+    ],
+    "all_controls_failed_skipped_deselected": 0,
+    "current_control_results_prove": "Affected x86 source/control test scope only, not mutation kills, native or whole LE2/P10 acceptance."
+  },
+  "failure_acceptance_rule": {
+    "required": [
+      "The fixed selected node reaches call phase.",
+      "The failure is an assertion/DID NOT RAISE or the explicitly permitted semantic validation consequence of the exact mutant.",
+      "The pre-mutation control is the reviewed source identified above; actual mutant source, report, log and failure fingerprints must be recorded by root after official execution."
+    ],
+    "excluded": [
+      "collection errors",
+      "import errors",
+      "setup failures",
+      "teardown failures",
+      "unrelated failing nodes",
+      "own DATA/donor/defining-origin/census counterfeiting"
+    ],
+    "future_failure_fingerprint": "NOT_MEASURED"
+  },
+  "selector_mapping_notes": {
+    "LE2-delay": "Old exact_shortfall_identity_for_linear_inverse_partial_multi_tp -> current exact_shortfall_identity_for_linear_partial_multi_tp; complete current function covers six cases.",
+    "LE2-absent": "Old test_adapt_view_book_scope_missing_factors_and_expiry is the fixed current name; historical table calls it test_adapt_view_book_scope_missing_factors_and_expiry.",
+    "LR-11": "Reuse only the exact named dirty=False historical killer; the dirty=True sibling uses changed() and is not the reuse basis."
+  },
+  "mutants": {
+    "LM20": {
+      "id": "LM20",
+      "original_order": 3,
+      "description": "winsorisation removed from DecayedMoments",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 34,
+      "file": "src/trader_domain/learn_stats.py",
+      "source_sha256": "d29e9e5089624a5261eaaee6bd10f21975daf5689d13225c1c319ca4d86ada49",
+      "edits": [
+        {
+          "old": "item = Observation(item.at_ns, item.sample_ref, winsor(item.value))",
+          "new": "item = Observation(item.at_ns, item.sample_ref, item.value)",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process",
+      "test_file": "tests/unit/learn/test_seq.py",
+      "test_sha256": "395c555e17973ce5ceb02fc5c1f3e148b430b74588cc3a34cafce861b14c8a98",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 11,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process"
+      },
+      "action": "REPLAY",
+      "status": "NOT_RUN",
+      "expected_failure_markers": [
+        "AssertionError",
+        "DID NOT RAISE"
+      ],
+      "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LM20/result.json",
+      "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LM20/source",
+      "expected_failure": "Selected node call-phase assertion or semantic constructor rejection caused by this exact mutant; collection/import/setup/teardown errors do not kill the mutant.",
+      "impact_reason": "The selected in-process kernel oracle changed from old14a: support/kernel.py kernel_values/imports and removal of DerSimonian-Laird research prior change its transitive oracle. Replay is unrelated to the changed fresh-child sibling test."
+    },
+    "LE1-kish": {
+      "id": "LE1-kish",
+      "original_order": 7,
+      "description": "Kish weights ignored in n_eff",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 52,
+      "file": "src/trader_domain/learn_stats.py",
+      "source_sha256": "d29e9e5089624a5261eaaee6bd10f21975daf5689d13225c1c319ca4d86ada49",
+      "edits": [
+        {
+          "old": "return None if squares == 0 else quantize(total * total / squares / deff / hac)",
+          "new": "return None if squares == 0 else quantize(D(len(values)) / deff / hac)",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process",
+      "test_file": "tests/unit/learn/test_seq.py",
+      "test_sha256": "395c555e17973ce5ceb02fc5c1f3e148b430b74588cc3a34cafce861b14c8a98",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 15,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process"
+      },
+      "action": "REPLAY",
+      "status": "NOT_RUN",
+      "expected_failure_markers": [
+        "AssertionError",
+        "DID NOT RAISE"
+      ],
+      "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LE1-kish/result.json",
+      "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LE1-kish/source",
+      "expected_failure": "Selected node call-phase assertion or semantic constructor rejection caused by this exact mutant; collection/import/setup/teardown errors do not kill the mutant.",
+      "impact_reason": "The selected in-process kernel oracle changed from old14a: support/kernel.py kernel_values/imports and removal of DerSimonian-Laird research prior change its transitive oracle. Replay is unrelated to the changed fresh-child sibling test."
+    },
+    "LE1-kish-w": {
+      "id": "LE1-kish-w",
+      "original_order": 8,
+      "description": "Kish weights ignored in DecayedMoments",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 56,
+      "file": "src/trader_domain/learn_stats.py",
+      "source_sha256": "d29e9e5089624a5261eaaee6bd10f21975daf5689d13225c1c319ca4d86ada49",
+      "edits": [
+        {
+          "old": "quantize(self.w * self.w / self.w2),",
+          "new": "quantize(D(self.count)),",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process",
+      "test_file": "tests/unit/learn/test_seq.py",
+      "test_sha256": "395c555e17973ce5ceb02fc5c1f3e148b430b74588cc3a34cafce861b14c8a98",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 16,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process"
+      },
+      "action": "REPLAY",
+      "status": "NOT_RUN",
+      "expected_failure_markers": [
+        "AssertionError",
+        "DID NOT RAISE"
+      ],
+      "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LE1-kish-w/result.json",
+      "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LE1-kish-w/source",
+      "expected_failure": "Selected node call-phase assertion or semantic constructor rejection caused by this exact mutant; collection/import/setup/teardown errors do not kill the mutant.",
+      "impact_reason": "The selected in-process kernel oracle changed from old14a: support/kernel.py kernel_values/imports and removal of DerSimonian-Laird research prior change its transitive oracle. Replay is unrelated to the changed fresh-child sibling test."
+    },
+    "LM26": {
+      "id": "LM26",
+      "original_order": 16,
+      "description": "per-symbol LOOSEN accepted",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 89,
+      "file": "src/trader_domain/learn_adapt.py",
+      "source_sha256": "3555b56c30413e8f944155f33436916ba858e6cfa82f7444beba93d611ed1d92",
+      "edits": [
+        {
+          "old": "if classify_change(payload) is Direction.LOOSEN or shortened:",
+          "new": "if shortened:",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_adapt.py::test_symbol_downward_only_including_time_extension_and_human_restore",
+      "test_file": "tests/unit/learn/test_adapt.py",
+      "test_sha256": "d866fc77ff317b555865687f373e90dd07ea967ef464b294a096eed618cd411f",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 24,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_adapt.py::test_symbol_downward_only_including_time_extension_and_human_restore"
+      },
+      "action": "REPLAY",
+      "status": "NOT_RUN",
+      "expected_failure_markers": [
+        "AssertionError",
+        "DID NOT RAISE"
+      ],
+      "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LM26/result.json",
+      "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LM26/source",
+      "expected_failure": "Selected node call-phase assertion or semantic constructor rejection caused by this exact mutant; collection/import/setup/teardown errors do not kill the mutant.",
+      "impact_reason": "The selected complete adaptation kill node uses changed fresh-dictionary fixture construction and/or current manifest identity serialization. This is an impact replay; it does not assert that the helper caused the old first failure."
+    },
+    "LM27": {
+      "id": "LM27",
+      "original_order": 17,
+      "description": "direction-register miss treated as NEUTRAL",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 93,
+      "file": "src/trader_domain/learn_adapt.py",
+      "source_sha256": "3555b56c30413e8f944155f33436916ba858e6cfa82f7444beba93d611ed1d92",
+      "edits": [
+        {
+          "old": "else register.get(checked.slot, Direction.LOOSEN)",
+          "new": "else register.get(checked.slot, Direction.NEUTRAL)",
+          "current_old_occurrences": 1
+        },
+        {
+          "old": "    elif spec is None:\n        result = Direction.LOOSEN",
+          "new": "    elif spec is None:\n        result = Direction.NEUTRAL",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_adapt.py::test_missing_parameter_register_is_loosen_not_neutral_and_cannot_apply",
+      "test_file": "tests/unit/learn/test_adapt.py",
+      "test_sha256": "d866fc77ff317b555865687f373e90dd07ea967ef464b294a096eed618cd411f",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 25,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_adapt.py::test_missing_parameter_register_is_loosen_not_neutral_and_cannot_apply"
+      },
+      "action": "REPLAY",
+      "status": "NOT_RUN",
+      "expected_failure_markers": [
+        "AssertionError",
+        "DID NOT RAISE"
+      ],
+      "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LM27/result.json",
+      "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LM27/source",
+      "expected_failure": "Selected node call-phase assertion or semantic constructor rejection caused by this exact mutant; collection/import/setup/teardown errors do not kill the mutant.",
+      "impact_reason": "The selected complete adaptation kill node uses changed fresh-dictionary fixture construction and/or current manifest identity serialization. This is an impact replay; it does not assert that the helper caused the old first failure."
+    },
+    "LE2-gate": {
+      "id": "LE2-gate",
+      "original_order": 18,
+      "description": "LOOSEN accepted without a gate reference",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 99,
+      "file": "src/trader_domain/learn_adapt.py",
+      "source_sha256": "3555b56c30413e8f944155f33436916ba858e6cfa82f7444beba93d611ed1d92",
+      "edits": [
+        {
+          "old": "        and p.gate_verdict_ref is None\n",
+          "new": "        and False\n",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_adapt.py::test_declared_direction_cannot_disguise_a_loosen",
+      "test_file": "tests/unit/learn/test_adapt.py",
+      "test_sha256": "d866fc77ff317b555865687f373e90dd07ea967ef464b294a096eed618cd411f",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 26,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_adapt.py::test_declared_direction_cannot_disguise_a_loosen"
+      },
+      "action": "REPLAY",
+      "status": "NOT_RUN",
+      "expected_failure_markers": [
+        "AssertionError",
+        "DID NOT RAISE"
+      ],
+      "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LE2-gate/result.json",
+      "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LE2-gate/source",
+      "expected_failure": "Selected node call-phase assertion or semantic constructor rejection caused by this exact mutant; collection/import/setup/teardown errors do not kill the mutant.",
+      "impact_reason": "The selected complete adaptation kill node uses changed fresh-dictionary fixture construction and/or current manifest identity serialization. This is an impact replay; it does not assert that the helper caused the old first failure."
+    },
+    "LM28": {
+      "id": "LM28",
+      "original_order": 19,
+      "description": "HOLD lets NEUTRAL through",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 103,
+      "file": "src/trader_domain/learn_adapt.py",
+      "source_sha256": "3555b56c30413e8f944155f33436916ba858e6cfa82f7444beba93d611ed1d92",
+      "edits": [
+        {
+          "old": "p.freeze is FreezeMode.HOLD and direction is not Direction.TIGHTEN",
+          "new": "p.freeze is FreezeMode.HOLD and direction is Direction.LOOSEN",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_adapt.py::test_hold_allows_tighten_but_blocks_neutral",
+      "test_file": "tests/unit/learn/test_adapt.py",
+      "test_sha256": "d866fc77ff317b555865687f373e90dd07ea967ef464b294a096eed618cd411f",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 27,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_adapt.py::test_hold_allows_tighten_but_blocks_neutral"
+      },
+      "action": "REPLAY",
+      "status": "NOT_RUN",
+      "expected_failure_markers": [
+        "AssertionError",
+        "DID NOT RAISE"
+      ],
+      "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LM28/result.json",
+      "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LM28/source",
+      "expected_failure": "Selected node call-phase assertion or semantic constructor rejection caused by this exact mutant; collection/import/setup/teardown errors do not kill the mutant.",
+      "impact_reason": "The selected complete adaptation kill node uses changed fresh-dictionary fixture construction and/or current manifest identity serialization. This is an impact replay; it does not assert that the helper caused the old first failure."
+    },
+    "LM30": {
+      "id": "LM30",
+      "original_order": 20,
+      "description": "unreadable freeze state treated as OFF",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 107,
+      "file": "src/trader_domain/learn_adapt.py",
+      "source_sha256": "3555b56c30413e8f944155f33436916ba858e6cfa82f7444beba93d611ed1d92",
+      "edits": [
+        {
+          "old": "if p.freeze in (None, FreezeMode.FULL, FreezeMode.REVERT_TO_BASELINE) or (",
+          "new": "if p.freeze in (FreezeMode.FULL, FreezeMode.REVERT_TO_BASELINE) or (",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_adapt.py::test_unreadable_full_and_restore_freeze_refuse_changes[None]",
+      "test_file": "tests/unit/learn/test_adapt.py",
+      "test_sha256": "d866fc77ff317b555865687f373e90dd07ea967ef464b294a096eed618cd411f",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 28,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_adapt.py::test_unreadable_full_and_restore_freeze_refuse_changes[None]"
+      },
+      "action": "REPLAY",
+      "status": "NOT_RUN",
+      "expected_failure_markers": [
+        "AssertionError",
+        "DID NOT RAISE"
+      ],
+      "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LM30/result.json",
+      "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LM30/source",
+      "expected_failure": "Selected node call-phase assertion or semantic constructor rejection caused by this exact mutant; collection/import/setup/teardown errors do not kill the mutant.",
+      "impact_reason": "The selected complete adaptation kill node uses changed fresh-dictionary fixture construction and/or current manifest identity serialization. This is an impact replay; it does not assert that the helper caused the old first failure."
+    },
+    "LE2-layer": {
+      "id": "LE2-layer",
+      "original_order": 21,
+      "description": "layer outside its payload accepted",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 111,
+      "file": "src/trader_domain/learn_adapt.py",
+      "source_sha256": "3555b56c30413e8f944155f33436916ba858e6cfa82f7444beba93d611ed1d92",
+      "edits": [
+        {
+          "old": "if _layer_of(p.payload) is not p.layer:",
+          "new": "if False:",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_adapt.py::test_missing_or_mismatched_capabilities_are_explicitly_refused[WORKING_LIMITS]",
+      "test_file": "tests/unit/learn/test_adapt.py",
+      "test_sha256": "d866fc77ff317b555865687f373e90dd07ea967ef464b294a096eed618cd411f",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 29,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_adapt.py::test_missing_or_mismatched_capabilities_are_explicitly_refused[WORKING_LIMITS]"
+      },
+      "action": "REPLAY",
+      "status": "NOT_RUN",
+      "expected_failure_markers": [
+        "AssertionError",
+        "DID NOT RAISE"
+      ],
+      "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LE2-layer/result.json",
+      "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LE2-layer/source",
+      "expected_failure": "Selected node call-phase assertion or semantic constructor rejection caused by this exact mutant; collection/import/setup/teardown errors do not kill the mutant.",
+      "impact_reason": "The selected complete adaptation kill node uses changed fresh-dictionary fixture construction and/or current manifest identity serialization. This is an impact replay; it does not assert that the helper caused the old first failure."
+    },
+    "LE2-class": {
+      "id": "LE2-class",
+      "original_order": 22,
+      "description": "declared direction trusted over computed",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 115,
+      "file": "src/trader_domain/learn_adapt.py",
+      "source_sha256": "3555b56c30413e8f944155f33436916ba858e6cfa82f7444beba93d611ed1d92",
+      "edits": [
+        {
+          "old": "if direction is not p.declared_direction:",
+          "new": "direction = p.declared_direction\n    if False:",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_adapt.py::test_declared_direction_cannot_disguise_a_loosen",
+      "test_file": "tests/unit/learn/test_adapt.py",
+      "test_sha256": "d866fc77ff317b555865687f373e90dd07ea967ef464b294a096eed618cd411f",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 30,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_adapt.py::test_declared_direction_cannot_disguise_a_loosen"
+      },
+      "action": "REPLAY",
+      "status": "NOT_RUN",
+      "expected_failure_markers": [
+        "AssertionError",
+        "DID NOT RAISE"
+      ],
+      "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LE2-class/result.json",
+      "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LE2-class/source",
+      "expected_failure": "Selected node call-phase assertion or semantic constructor rejection caused by this exact mutant; collection/import/setup/teardown errors do not kill the mutant.",
+      "impact_reason": "The selected complete adaptation kill node uses changed fresh-dictionary fixture construction and/or current manifest identity serialization. This is an impact replay; it does not assert that the helper caused the old first failure."
+    },
+    "LE2-step": {
+      "id": "LE2-step",
+      "original_order": 23,
+      "description": "20 percent relative step cap removed",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 119,
+      "file": "src/trader_domain/learn_adapt.py",
+      "source_sha256": "3555b56c30413e8f944155f33436916ba858e6cfa82f7444beba93d611ed1d92",
+      "edits": [
+        {
+          "old": "if delta > Fraction(spec.grid_step) or delta > abs(Fraction(payload.old)) / 5:",
+          "new": "if delta > Fraction(spec.grid_step):",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_adapt.py::test_parameter_bounds_grid_step_relative_and_frequency_caps[updates3]",
+      "test_file": "tests/unit/learn/test_adapt.py",
+      "test_sha256": "d866fc77ff317b555865687f373e90dd07ea967ef464b294a096eed618cd411f",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 31,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_adapt.py::test_parameter_bounds_grid_step_relative_and_frequency_caps[updates3]"
+      },
+      "action": "REPLAY",
+      "status": "NOT_RUN",
+      "expected_failure_markers": [
+        "AssertionError",
+        "DID NOT RAISE"
+      ],
+      "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LE2-step/result.json",
+      "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LE2-step/source",
+      "expected_failure": "Selected node call-phase assertion or semantic constructor rejection caused by this exact mutant; collection/import/setup/teardown errors do not kill the mutant.",
+      "impact_reason": "The selected complete adaptation kill node uses changed fresh-dictionary fixture construction and/or current manifest identity serialization. This is an impact replay; it does not assert that the helper caused the old first failure."
+    },
+    "LE2-absent": {
+      "id": "LE2-absent",
+      "original_order": 24,
+      "description": "unlisted symbol makes m_learn UNKNOWN again",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 123,
+      "file": "src/trader_domain/learn_adapt.py",
+      "source_sha256": "3555b56c30413e8f944155f33436916ba858e6cfa82f7444beba93d611ed1d92",
+      "edits": [
+        {
+          "old": "    if bound is None or execution is None:\n        return None\n",
+          "new": "    if bound is None or execution is None or all(\n        x.symbol != query.symbol for x in current.symbol_throttles\n    ):\n        return None\n",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_adapt.py::test_adapt_view_book_scope_missing_factors_and_expiry",
+      "test_file": "tests/unit/learn/test_adapt.py",
+      "test_sha256": "d866fc77ff317b555865687f373e90dd07ea967ef464b294a096eed618cd411f",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 32,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_adapt.py::test_adapt_view_book_scope_missing_factors_and_expiry"
+      },
+      "action": "REPLAY",
+      "status": "NOT_RUN",
+      "expected_failure_markers": [
+        "AssertionError",
+        "DID NOT RAISE"
+      ],
+      "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LE2-absent/result.json",
+      "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LE2-absent/source",
+      "expected_failure": "Selected node call-phase assertion or semantic constructor rejection caused by this exact mutant; collection/import/setup/teardown errors do not kill the mutant.",
+      "impact_reason": "The selected current book-scoped view test is renamed and exercises changed ManifestView.version/state plus changed fresh-dictionary fixture construction."
+    },
+    "LE2-expired": {
+      "id": "LE2-expired",
+      "original_order": 25,
+      "description": "expired throttle keeps its stored factor as old",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 129,
+      "file": "src/trader_domain/learn_adapt.py",
+      "source_sha256": "3555b56c30413e8f944155f33436916ba858e6cfa82f7444beba93d611ed1d92",
+      "edits": [
+        {
+          "old": "    in_force = _symbol_in_force(found, p.effect_ns)\n",
+          "new": "    in_force = D(1) if found is None else found.m\n",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_adapt.py::test_an_expired_symbol_throttle_is_factor_one_and_a_new_one_is_a_tighten",
+      "test_file": "tests/unit/learn/test_adapt.py",
+      "test_sha256": "d866fc77ff317b555865687f373e90dd07ea967ef464b294a096eed618cd411f",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 33,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_adapt.py::test_an_expired_symbol_throttle_is_factor_one_and_a_new_one_is_a_tighten"
+      },
+      "action": "REPLAY",
+      "status": "NOT_RUN",
+      "expected_failure_markers": [
+        "AssertionError",
+        "DID NOT RAISE",
+        "symbol old value is stale; an absent or expired throttle is one"
+      ],
+      "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LE2-expired/result.json",
+      "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LE2-expired/source",
+      "expected_failure": "Selected node call-phase assertion or semantic constructor rejection caused by this exact mutant; collection/import/setup/teardown errors do not kill the mutant.",
+      "impact_reason": "The selected complete adaptation kill node uses changed fresh-dictionary fixture construction and/or current manifest identity serialization. This is an impact replay; it does not assert that the helper caused the old first failure."
+    },
+    "LE2-delay": {
+      "id": "LE2-delay",
+      "original_order": 26,
+      "description": "shortfall delay sign flipped",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 133,
+      "file": "src/trader_domain/learn_records.py",
+      "source_sha256": "f3859bea94b7ebc114788f6f69ac496abefbfd0fa51c762cd68ff0beec319d5d",
+      "edits": [
+        {
+          "old": "delay = -scale * (arrival - total * decision)",
+          "new": "delay = scale * (arrival - total * decision)",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_records.py::test_exact_shortfall_identity_for_linear_partial_multi_tp",
+      "test_file": "tests/unit/learn/test_records.py",
+      "test_sha256": "1f826c88cd9474e7085ce45b149f7ae60dba01de0d6517f00bb56e477d84dc1a",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 34,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_records.py::test_exact_shortfall_identity_for_linear_inverse_partial_multi_tp[1-BINANCE_USDM-LONG]"
+      },
+      "action": "REPLAY",
+      "status": "NOT_RUN",
+      "expected_failure_markers": [
+        "AssertionError",
+        "DID NOT RAISE",
+        "economic net equals the exact component sum"
+      ],
+      "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LE2-delay/result.json",
+      "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LE2-delay/source",
+      "expected_failure": "Selected node call-phase assertion or semantic constructor rejection caused by this exact mutant; collection/import/setup/teardown errors do not kill the mutant.",
+      "impact_reason": "Current retained linear-only shortfall input/economics and ExactRatio methods differ from old14a; old linear_inverse test was replaced by the selected linear test. Select its complete six-case function without invented parameter IDs."
+    },
+    "N10": {
+      "id": "N10",
+      "original_order": 28,
+      "description": "manual trades not forced out of learning",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 141,
+      "file": "src/trader_domain/learn_records.py",
+      "source_sha256": "f3859bea94b7ebc114788f6f69ac496abefbfd0fa51c762cd68ff0beec319d5d",
+      "edits": [
+        {
+          "old": "            identity.origin is TrainingOrigin.MANUAL\n            or ",
+          "new": "            ",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_records.py::test_manual_and_missing_quality_still_record_everything_but_are_excluded",
+      "test_file": "tests/unit/learn/test_records.py",
+      "test_sha256": "1f826c88cd9474e7085ce45b149f7ae60dba01de0d6517f00bb56e477d84dc1a",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 36,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_records.py::test_manual_and_missing_quality_still_record_everything_but_are_excluded"
+      },
+      "action": "REPLAY",
+      "status": "NOT_RUN",
+      "expected_failure_markers": [
+        "AssertionError",
+        "DID NOT RAISE"
+      ],
+      "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/N10/result.json",
+      "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/N10/source",
+      "expected_failure": "Selected node call-phase assertion or semantic constructor rejection caused by this exact mutant; collection/import/setup/teardown errors do not kill the mutant.",
+      "impact_reason": "The selected recorded-example path uses changed fresh-dictionary construction, current linear-only records and ExactRatio methods."
+    },
+    "BASE-extra": {
+      "id": "BASE-extra",
+      "original_order": 29,
+      "description": "record base ignores unknown fields",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 145,
+      "file": "src/trader_domain/lab_vocab.py",
+      "source_sha256": "1ac325c24893d98dc53beed99546e5f9c8a93988ba9b2f7602a1d5bdeae0bf56",
+      "edits": [
+        {
+          "old": "extra=\"forbid\",",
+          "new": "extra=\"ignore\",",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_adapt.py::test_closed_manifest_has_no_generic_config_or_hard_limit_slot",
+      "test_file": "tests/unit/learn/test_adapt.py",
+      "test_sha256": "d866fc77ff317b555865687f373e90dd07ea967ef464b294a096eed618cd411f",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 37,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_adapt.py::test_closed_manifest_has_no_generic_config_or_hard_limit_slot"
+      },
+      "action": "REPLAY",
+      "status": "NOT_RUN",
+      "expected_failure_markers": [
+        "AssertionError",
+        "DID NOT RAISE"
+      ],
+      "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/BASE-extra/result.json",
+      "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/BASE-extra/source",
+      "expected_failure": "Selected node call-phase assertion or semantic constructor rejection caused by this exact mutant; collection/import/setup/teardown errors do not kill the mutant.",
+      "impact_reason": "The selected complete adaptation kill node uses changed fresh-dictionary fixture construction and/or current manifest identity serialization. This is an impact replay; it does not assert that the helper caused the old first failure."
+    }
+  },
+  "reused_mutants": {
+    "LM05": {
+      "id": "LM05",
+      "original_order": 1,
+      "description": "fixed-n LCB swapped in for the EB e-process",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 25,
+      "file": "src/trader_domain/learn_seq.py",
+      "source_sha256": "ccef455289e6fd0a99b8b74a3f167172dfa33a5d2697490bdd6853fe4492dd3a",
+      "edits": [
+        {
+          "old": "return quantize(self.log_e) >= quantize(_ln_inverse(level, 1))",
+          "new": "return self.observations > 1 and self.regularized_mean - D(\"1.2816\") * (self.regularized_variance / D(self.observations)).sqrt() > self.null_mean",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_seq.py::test_log_e_exactly_at_ln_one_over_alpha_crosses",
+      "test_file": "tests/unit/learn/test_seq.py",
+      "test_sha256": "395c555e17973ce5ceb02fc5c1f3e148b430b74588cc3a34cafce861b14c8a98",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 9,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_seq.py::test_log_e_exactly_at_ln_one_over_alpha_crosses"
+      },
+      "action": "REUSE",
+      "status": "HISTORICAL_KILLED_REUSED",
+      "expected_failure_markers": [],
+      "reason": "The selected direct numerical kill path in unchanged learn_seq and its unchanged direct test/property oracle does not execute changed kernel_values/shrink prior, fresh-child sibling test, record/view or fixture helpers."
+    },
+    "LM17": {
+      "id": "LM17",
+      "original_order": 2,
+      "description": "EB sigma from the last 20 observations",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 30,
+      "file": "src/trader_domain/learn_seq.py",
+      "source_sha256": "ccef455289e6fd0a99b8b74a3f167172dfa33a5d2697490bdd6853fe4492dd3a",
+      "edits": [
+        {
+          "old": "old_variance = (_QUARTER + self.residual_square_sum) / D(t)",
+          "new": "old_variance = (_QUARTER + self.residual_square_sum) / D(min(t, 20))",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_seq.py::test_predictable_lambda_matches_the_prefix_moments_after_it_leaves_its_cap",
+      "test_file": "tests/unit/learn/test_seq.py",
+      "test_sha256": "395c555e17973ce5ceb02fc5c1f3e148b430b74588cc3a34cafce861b14c8a98",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 10,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_seq.py::test_predictable_lambda_matches_the_prefix_moments_after_it_leaves_its_cap"
+      },
+      "action": "REUSE",
+      "status": "HISTORICAL_KILLED_REUSED",
+      "expected_failure_markers": [],
+      "reason": "The selected direct numerical kill path in unchanged learn_seq and its unchanged direct test/property oracle does not execute changed kernel_values/shrink prior, fresh-child sibling test, record/view or fixture helpers."
+    },
+    "LE1-k": {
+      "id": "LE1-k",
+      "original_order": 4,
+      "description": "CUSUM k sign flipped",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 38,
+      "file": "src/trader_domain/learn_seq.py",
+      "source_sha256": "ccef455289e6fd0a99b8b74a3f167172dfa33a5d2697490bdd6853fe4492dd3a",
+      "edits": [
+        {
+          "old": "score = max(D(0), self.score + increment - self.k)",
+          "new": "score = max(D(0), self.score + increment + self.k)",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_learn_properties_stats.py::test_single_observation_cannot_cross_any_clipped_design_cusum",
+      "test_file": "tests/unit/learn/test_learn_properties_stats.py",
+      "test_sha256": "da770a5f5d20142d9e0b1cbe518fbe6920e432df528d629d753c43a63b0fc10f",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 12,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_learn_properties_stats.py::test_single_observation_cannot_cross_any_clipped_design_cusum"
+      },
+      "action": "REUSE",
+      "status": "HISTORICAL_KILLED_REUSED",
+      "expected_failure_markers": [],
+      "reason": "The selected direct numerical kill path in unchanged learn_seq and its unchanged direct test/property oracle does not execute changed kernel_values/shrink prior, fresh-child sibling test, record/view or fixture helpers."
+    },
+    "LE1-h": {
+      "id": "LE1-h",
+      "original_order": 5,
+      "description": "h not from Siegmund (textbook h = 5)",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 42,
+      "file": "src/trader_domain/learn_seq.py",
+      "source_sha256": "ccef455289e6fd0a99b8b74a3f167172dfa33a5d2697490bdd6853fe4492dd3a",
+      "edits": [
+        {
+          "old": "h = h_for_arl0(k, arl0)",
+          "new": "h = D(5)",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_seq.py::test_registration_takes_h_from_siegmund_and_the_clip_from_the_class_c_ratio",
+      "test_file": "tests/unit/learn/test_seq.py",
+      "test_sha256": "395c555e17973ce5ceb02fc5c1f3e148b430b74588cc3a34cafce861b14c8a98",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 13,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_seq.py::test_registration_takes_h_from_siegmund_and_the_clip_from_the_class_c_ratio"
+      },
+      "action": "REUSE",
+      "status": "HISTORICAL_KILLED_REUSED",
+      "expected_failure_markers": [],
+      "reason": "The selected direct numerical kill path in unchanged learn_seq and its unchanged direct test/property oracle does not execute changed kernel_values/shrink prior, fresh-child sibling test, record/view or fixture helpers."
+    },
+    "LM08": {
+      "id": "LM08",
+      "original_order": 6,
+      "description": "e-LOND discoveries D not counted",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 46,
+      "file": "src/trader_domain/learn_seq.py",
+      "source_sha256": "ccef455289e6fd0a99b8b74a3f167172dfa33a5d2697490bdd6853fe4492dd3a",
+      "edits": [
+        {
+          "old": "return (self.alpha * D(self.discoveries + 1) / (j * (j + 1))).quantize(",
+          "new": "return (self.alpha / (j * (j + 1))).quantize(",
+          "current_old_occurrences": 1
+        },
+        {
+          "old": "exact_threshold = j * (j + 1) / (self.alpha * D(self.discoveries + 1))",
+          "new": "exact_threshold = j * (j + 1) / self.alpha",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_seq.py::test_e_lond_exact_threshold_table_and_discovery_credit",
+      "test_file": "tests/unit/learn/test_seq.py",
+      "test_sha256": "395c555e17973ce5ceb02fc5c1f3e148b430b74588cc3a34cafce861b14c8a98",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 14,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_seq.py::test_e_lond_exact_threshold_table_and_discovery_credit"
+      },
+      "action": "REUSE",
+      "status": "HISTORICAL_KILLED_REUSED",
+      "expected_failure_markers": [],
+      "reason": "The selected direct numerical kill path in unchanged learn_seq and its unchanged direct test/property oracle does not execute changed kernel_values/shrink prior, fresh-child sibling test, record/view or fixture helpers."
+    },
+    "LM20-clip": {
+      "id": "LM20-clip",
+      "original_order": 9,
+      "description": "CUSUM increment clip removed",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 60,
+      "file": "src/trader_domain/learn_seq.py",
+      "source_sha256": "ccef455289e6fd0a99b8b74a3f167172dfa33a5d2697490bdd6853fe4492dd3a",
+      "edits": [
+        {
+          "old": "clipped_value = min(self.reference_mean + band, max(self.reference_mean - band, value))",
+          "new": "clipped_value = value",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_learn_properties_stats.py::test_single_observation_cannot_cross_any_clipped_design_cusum",
+      "test_file": "tests/unit/learn/test_learn_properties_stats.py",
+      "test_sha256": "da770a5f5d20142d9e0b1cbe518fbe6920e432df528d629d753c43a63b0fc10f",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 17,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_learn_properties_stats.py::test_single_observation_cannot_cross_any_clipped_design_cusum"
+      },
+      "action": "REUSE",
+      "status": "HISTORICAL_KILLED_REUSED",
+      "expected_failure_markers": [],
+      "reason": "The selected direct numerical kill path in unchanged learn_seq and its unchanged direct test/property oracle does not execute changed kernel_values/shrink prior, fresh-child sibling test, record/view or fixture helpers."
+    },
+    "LE1-pen": {
+      "id": "LE1-pen",
+      "original_order": 10,
+      "description": "EB variance penalty dropped from log E",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 64,
+      "file": "src/trader_domain/learn_seq.py",
+      "source_sha256": "ccef455289e6fd0a99b8b74a3f167172dfa33a5d2697490bdd6853fe4492dd3a",
+      "edits": [
+        {
+          "old": "log_e=self.log_e + lam * (x - self.null_mean) - variance_term * psi,",
+          "new": "log_e=self.log_e + lam * (x - self.null_mean),",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_learn_properties_stats.py::test_eb_e_process_is_nonnegative_for_every_bounded_prefix",
+      "test_file": "tests/unit/learn/test_learn_properties_stats.py",
+      "test_sha256": "da770a5f5d20142d9e0b1cbe518fbe6920e432df528d629d753c43a63b0fc10f",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 18,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_learn_properties_stats.py::test_eb_e_process_is_nonnegative_for_every_bounded_prefix"
+      },
+      "action": "REUSE",
+      "status": "HISTORICAL_KILLED_REUSED",
+      "expected_failure_markers": [],
+      "reason": "The selected direct numerical kill path in unchanged learn_seq and its unchanged direct test/property oracle does not execute changed kernel_values/shrink prior, fresh-child sibling test, record/view or fixture helpers."
+    },
+    "LE1-cs": {
+      "id": "LE1-cs",
+      "original_order": 11,
+      "description": "CS running intersection removed",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 68,
+      "file": "src/trader_domain/learn_seq.py",
+      "source_sha256": "ccef455289e6fd0a99b8b74a3f167172dfa33a5d2697490bdd6853fe4492dd3a",
+      "edits": [
+        {
+          "old": "lower=max(self.lower, D(0), quantize(center - halfwidth)),",
+          "new": "lower=max(D(0), quantize(center - halfwidth)),",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_seq.py::test_predictable_lambda_adapts_from_the_prefix_and_cs_intersection_never_widens",
+      "test_file": "tests/unit/learn/test_seq.py",
+      "test_sha256": "395c555e17973ce5ceb02fc5c1f3e148b430b74588cc3a34cafce861b14c8a98",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 19,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_seq.py::test_predictable_lambda_adapts_from_the_prefix_and_cs_intersection_never_widens"
+      },
+      "action": "REUSE",
+      "status": "HISTORICAL_KILLED_REUSED",
+      "expected_failure_markers": [],
+      "reason": "The selected direct numerical kill path in unchanged learn_seq and its unchanged direct test/property oracle does not execute changed kernel_values/shrink prior, fresh-child sibling test, record/view or fixture helpers."
+    },
+    "LM02": {
+      "id": "LM02",
+      "original_order": 12,
+      "description": "a multiplier above 1 (factor ceiling 1 -> 2)",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 72,
+      "file": "src/trader_domain/learn_adapt.py",
+      "source_sha256": "3555b56c30413e8f944155f33436916ba858e6cfa82f7444beba93d611ed1d92",
+      "edits": [
+        {
+          "old": "Factor = Annotated[LearningRawDecimal, Field(ge=0, le=1)]",
+          "new": "Factor = Annotated[LearningRawDecimal, Field(ge=0, le=2)]",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_adapt.py::test_change_payloads_refuse_any_factor_above_the_class_c_ceiling_of_one[<lambda>0]",
+      "test_file": "tests/unit/learn/test_adapt.py",
+      "test_sha256": "d866fc77ff317b555865687f373e90dd07ea967ef464b294a096eed618cd411f",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 20,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_adapt.py::test_change_payloads_refuse_any_factor_above_the_class_c_ceiling_of_one[<lambda>0]"
+      },
+      "action": "REUSE",
+      "status": "HISTORICAL_KILLED_REUSED",
+      "expected_failure_markers": [],
+      "reason": "Direct fresh invalid constructor boundary and its numeric/discrete validator are unchanged. The invalid factor is rejected before any manifest digest/view/helper path; changed owned-instance revalidation does not weaken fresh construction."
+    },
+    "LM03": {
+      "id": "LM03",
+      "original_order": 13,
+      "description": "structural clamp removed (cell discrete-set check)",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 76,
+      "file": "src/trader_domain/learn_adapt.py",
+      "source_sha256": "3555b56c30413e8f944155f33436916ba858e6cfa82f7444beba93d611ed1d92",
+      "edits": [
+        {
+          "old": "if self.m_state != STATE_FACTOR[self.state] or self.m_regime not in (D(0), D(\"0.5\"), D(1)):",
+          "new": "if self.m_state != STATE_FACTOR[self.state]:",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_adapt.py::test_bound_factors_take_only_their_discrete_values[<lambda>0]",
+      "test_file": "tests/unit/learn/test_adapt.py",
+      "test_sha256": "d866fc77ff317b555865687f373e90dd07ea967ef464b294a096eed618cd411f",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 21,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_adapt.py::test_bound_factors_take_only_their_discrete_values[<lambda>0]"
+      },
+      "action": "REUSE",
+      "status": "HISTORICAL_KILLED_REUSED",
+      "expected_failure_markers": [],
+      "reason": "Direct fresh invalid constructor boundary and its numeric/discrete validator are unchanged. The invalid factor is rejected before any manifest digest/view/helper path; changed owned-instance revalidation does not weaken fresh construction."
+    },
+    "LE2-bench": {
+      "id": "LE2-bench",
+      "original_order": 15,
+      "description": "a bench field accepted in TradeOutcome",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 84,
+      "file": "src/trader_domain/learn_records.py",
+      "source_sha256": "f3859bea94b7ebc114788f6f69ac496abefbfd0fa51c762cd68ff0beec319d5d",
+      "edits": [
+        {
+          "old": "    excluded_from_learning: StrictBool\n\n\nclass TrainingExample",
+          "new": "    excluded_from_learning: StrictBool\n    bench_daily: LearningRawDecimal | None = None\n\n\nclass TrainingExample",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_learn_properties_authority.py::test_training_example_field_names_exclude_balance_and_bench_recursively",
+      "test_file": "tests/unit/learn/test_learn_properties_authority.py",
+      "test_sha256": "a3086861128f1315dc5fd7251fce696b481908d143c0cb36a19ef964347de5bc",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 23,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_learn_properties_authority.py::test_training_example_field_names_exclude_balance_and_bench_recursively"
+      },
+      "action": "REUSE",
+      "status": "HISTORICAL_KILLED_REUSED",
+      "expected_failure_markers": [],
+      "reason": "Selected kill recursively inspects record field declarations; it constructs no data instance and does not use changed serialization, shortfall or fixture helpers."
+    },
+    "LR-11": {
+      "id": "LR-11",
+      "original_order": 27,
+      "description": "good-loss overrun allowance sign flipped",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 137,
+      "file": "src/trader_domain/learn_records.py",
+      "source_sha256": "f3859bea94b7ebc114788f6f69ac496abefbfd0fa51c762cd68ff0beec319d5d",
+      "edits": [
+        {
+          "old": ">= -Fraction(inputs.planned_loss_r) - Fraction(p.loss_overrun_r)",
+          "new": ">= -Fraction(inputs.planned_loss_r) + Fraction(p.loss_overrun_r)",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_records.py::test_good_bad_loss_truth_table[score0-realised0-NORMAL_LOSS-False-GOOD_LOSS]",
+      "test_file": "tests/unit/learn/test_records.py",
+      "test_sha256": "1f826c88cd9474e7085ce45b149f7ae60dba01de0d6517f00bb56e477d84dc1a",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 35,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_records.py::test_good_bad_loss_truth_table[score0-realised0-NORMAL_LOSS-False-GOOD_LOSS]"
+      },
+      "action": "REUSE",
+      "status": "HISTORICAL_KILLED_REUSED",
+      "expected_failure_markers": [],
+      "reason": "The exact historical killer is the dirty=False first row (score0.6,realised-1.25,NORMAL_LOSS,GOOD_LOSS), so changed() is not executed. The row, clean_facts, policy, C1Facts, AutopsyPolicy, C1Report, CauseCheck, C1_CODES, LossInputs, c1_causes and loss_class are AST-identical old14a/current. Fresh valid values, unchanged comparisons and constructor constraints preserve this kill; canonical/ratio/view/child helpers are not on this path. Owned-instance revalidation removal changes no valid fixture result."
+    },
+    "BASE-bound": {
+      "id": "BASE-bound",
+      "original_order": 30,
+      "description": "derived decimal allocation bound off by one",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 149,
+      "file": "src/trader_domain/lab_vocab.py",
+      "source_sha256": "1ac325c24893d98dc53beed99546e5f9c8a93988ba9b2f7602a1d5bdeae0bf56",
+      "edits": [
+        {
+          "old": "if size > MAX_DECIMAL_TEXT_CHARS:",
+          "new": "if size >= MAX_DECIMAL_TEXT_CHARS:",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": "tests/unit/learn/test_record_base.py::test_derived_decimal_text_is_bounded_by_its_allocation_not_by_exchange_ranges",
+      "test_file": "tests/unit/learn/test_record_base.py",
+      "test_sha256": "a507f6bccd1c4add7b892b2ca49fa8966509127d4889d320b4f068a8976b512b",
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 38,
+        "status": "KILLED",
+        "first_failure": "FAILED tests/unit/learn/test_record_base.py::test_derived_decimal_text_is_bounded_by_its_allocation_not_by_exchange_ranges"
+      },
+      "action": "REUSE",
+      "status": "HISTORICAL_KILLED_REUSED",
+      "expected_failure_markers": [],
+      "reason": "Selected direct decimal wire/allocation boundary test and allocation validator are unchanged; no owned-instance/digest/child path is executed."
+    }
+  },
+  "equivalent_mutants": {
+    "LM03-min": {
+      "id": "LM03-min",
+      "original_order": 14,
+      "description": "m_learn_of defensive min() removed (expected equivalent)",
+      "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+      "metadata_line": 80,
+      "file": "src/trader_domain/learn_adapt.py",
+      "source_sha256": "3555b56c30413e8f944155f33436916ba858e6cfa82f7444beba93d611ed1d92",
+      "edits": [
+        {
+          "old": "result = min(Fraction(1), max(Fraction(), result))",
+          "new": "result = result",
+          "current_old_occurrences": 1
+        }
+      ],
+      "selector": null,
+      "test_file": null,
+      "test_sha256": null,
+      "historical": {
+        "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+        "table_line": 22,
+        "status": "SURVIVED",
+        "first_failure": "416 passed in 40.31s"
+      },
+      "action": "EQUIVALENT",
+      "status": "EQUIVALENT_NOT_RUN",
+      "expected_failure_markers": [],
+      "reason": "For valid constructed immutable owned AdaptationSet inputs, constructor-validated factors are each in [0,1], bound cell factors retain discrete sets, and the product remains in [0,1]. Removing the defensive min/max cannot change reachable outputs. Own native DATA counterfeiting is outside the current contract; the historical repeated-instance-validation premise is not reused."
+    }
+  }
+}

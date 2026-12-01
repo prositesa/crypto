@@ -1,0 +1,587 @@
+{
+ "schema": "p10-le2-accepted-extra-mutation-plan/1",
+ "status": "PREPARED_NOT_RUN_MATRIX_APPROVED_PENDING_RUNNER_REVIEW",
+ "head": "cde71e9c3e1e31660f92d658356cd321bb45e04d",
+ "tree": "b16788119a8541cc35d9fa7d643c03292b65c070",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p10-le2-current-e4de",
+ "canonical_run_root": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations-extra",
+ "counts": {
+  "accepted_extra_rows": 143,
+  "replay": 10,
+  "reuse": 128,
+  "removed_by_user": 5,
+  "executed_by_preparer": 0
+ },
+ "scope": "Only accepted extra impact rows R18/X31/X33/X34/X57/S06/S12/Q06/Q08/X47; original30 and canonical original16 plan remain separate and unchanged.",
+ "max_focused_docker_jobs": 2,
+ "accepted_extra_impact": {
+  "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p10-le2-alignment\\accepted-extra-impact.json",
+  "sha256": "2aabb4904e2e55ac566de602d871531b6ad1e4331572a6521017cfe439efea11",
+  "state": "Root confirmed same independent complete-ledger approval; this runner/manifest still awaits review before execution"
+ },
+ "original16_plan": {
+  "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p10-le2-alignment\\le2-mutations-manifest.json",
+  "sha256": "c752608bb257c85405799bd72f675b739318e99af50edd1e14a402645e23d80c",
+  "scope": "Positive controls/source association reused; no original16 manifest write"
+ },
+ "review_binding": {
+  "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/review-current.json",
+  "sha256": "eff571dd455a64bb17f7dbd45d8163d94efb151fec398a98587707760f1f0577",
+  "source_verdict": "CLOSED0",
+  "all22_public_FS_hashes_match_review": true,
+  "file_sha256": {
+   "src/trader_domain/lab_vocab.py": "1ac325c24893d98dc53beed99546e5f9c8a93988ba9b2f7602a1d5bdeae0bf56",
+   "src/trader_domain/learn_adapt.py": "3555b56c30413e8f944155f33436916ba858e6cfa82f7444beba93d611ed1d92",
+   "src/trader_domain/learn_records.py": "f3859bea94b7ebc114788f6f69ac496abefbfd0fa51c762cd68ff0beec319d5d",
+   "src/trader_domain/learn_seq.py": "ccef455289e6fd0a99b8b74a3f167172dfa33a5d2697490bdd6853fe4492dd3a",
+   "src/trader_domain/learn_stats.py": "d29e9e5089624a5261eaaee6bd10f21975daf5689d13225c1c319ca4d86ada49",
+   "src/trader_domain/learn_view.py": "e0d2af6a72df60bed488e67d8105c371007fb1138ffbf0dbe44205750508a766",
+   "src/trader_domain/learn_vocab.py": "0394ae4b75493d1154c178ce95d9ff09473fcf71de55847d510624f207424e87",
+   "tests/unit/learn/__init__.py": "de277c41afe0309d06c1c2ccd67f3d2876441d2e8064f0245fdcf31aeefb38ef",
+   "tests/unit/learn/support/__init__.py": "f689621bae0ac10e8e91db32c98c867d0e615b4d4c90814afce40bdc2c5e41b3",
+   "tests/unit/learn/support/kernel.py": "1e862a34bcc8909349c28902c29094f85b95fa48745b2d61b6f8369a7625fed2",
+   "tests/unit/learn/support/sizes.py": "4176dad2439a94e6b577b61e6e0c9ecedfe74b4b5b04bcef72d1f06fd4daf9c6",
+   "tests/unit/learn/support/worlds.py": "5f81fa9696280758d130a903125a68d180c7158fadc1be475da1b0bfb6bdb665",
+   "tests/unit/learn/test_adapt.py": "d866fc77ff317b555865687f373e90dd07ea967ef464b294a096eed618cd411f",
+   "tests/unit/learn/test_learn_properties_authority.py": "a3086861128f1315dc5fd7251fce696b481908d143c0cb36a19ef964347de5bc",
+   "tests/unit/learn/test_learn_properties_stats.py": "da770a5f5d20142d9e0b1cbe518fbe6920e432df528d629d753c43a63b0fc10f",
+   "tests/unit/learn/test_learn_static.py": "1f492c51a4f8fe4f167e49dd5e38ce096a233353e80e22961c9a955c4e9a933c",
+   "tests/unit/learn/test_record_base.py": "a507f6bccd1c4add7b892b2ca49fa8966509127d4889d320b4f068a8976b512b",
+   "tests/unit/learn/test_records.py": "1f826c88cd9474e7085ce45b149f7ae60dba01de0d6517f00bb56e477d84dc1a",
+   "tests/unit/learn/test_seq.py": "395c555e17973ce5ceb02fc5c1f3e148b430b74588cc3a34cafce861b14c8a98",
+   "tests/unit/learn/test_stats.py": "1685a11142ce674a7f195c20ab2c90c6c63516d9f87d787947cfee1c939370d9",
+   "tests/unit/learn/test_vocab.py": "e6450f964939ebe889efdea71efe0b3efa4126785cd73ee9f251dfe7352f97fb",
+   "tests/unit/learn/test_worlds.py": "001807084cdedeeb8a57371347c6a147e79537613b8fa3a481713aecf6040aef"
+  },
+  "verification": "Read-only named public file SHA256 comparison; no Git, product imports or tests."
+ },
+ "control_legs": [
+  {
+   "label": "QUAL-P10-LE2-CURRENT-XB",
+   "leg": "B",
+   "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/qualifications/QUAL-P10-LE2-CURRENT-XB/result.json",
+   "result_sha256": "13f6b718b994c4b5d5c907755f92e46faae2a03a83ae4d0eef5fadf31c5ddf41",
+   "receipt": "C:/Users/NSDAA/CRYPTO/.cache/integration/receipts/QUAL-P10-LE2-CURRENT-XB.json",
+   "receipt_sha256": "aad45c84d2911e0d9594aa388c212ad0b6f9ca319c3d896b8b1032cd4284c14c",
+   "archive": "C:/Users/NSDAA/CRYPTO/.cache/integration/run-logs/QUAL-P10-LE2-CURRENT-XB.zip",
+   "archive_sha256": "495803bdb2c8ef5c9005b6beb12975cd9db2a3d420fc2500c498f51a73b376d2",
+   "archive_member_count": 12,
+   "archive_crc_verified": true,
+   "summary_member": "linux-gate/run-0001/summary.json",
+   "summary_sha256": "eba37dddfbb5f38040ef83161715b2556c30ec2eea71aec9b9b5680e58ef3a8a",
+   "raw_member": "linux-gate/run-0001/pytest-B.log",
+   "raw_sha256": "88f6fd64100e29da6318cde9a4e273647c8f95ba459125ce107c9bdc2c2a147c",
+   "passed": 1939,
+   "failed": 0,
+   "skipped": 0,
+   "deselected": 0,
+   "status": "GREEN",
+   "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+   "pregate_exit": 0,
+   "gate_exit": 0,
+   "exit": 0,
+   "owned_cleanup_recorded": true,
+   "raw_required": [
+    "tests/architecture",
+    "tests/unit/learn/support",
+    "tests/unit/learn/test_adapt.py",
+    "tests/unit/learn/test_learn_properties_authority.py",
+    "tests/unit/learn/test_learn_properties_stats.py",
+    "tests/unit/learn/test_learn_static.py",
+    "tests/unit/learn/test_record_base.py",
+    "tests/unit/learn/test_records.py",
+    "tests/unit/learn/test_seq.py",
+    "tests/unit/learn/test_stats.py",
+    "tests/unit/learn/test_vocab.py",
+    "tests/unit/learn/test_worlds.py"
+   ],
+   "required": [
+    "tests/architecture",
+    "tests/unit/learn/support",
+    "tests/unit/learn/test_adapt.py",
+    "tests/unit/learn/test_learn_properties_authority.py",
+    "tests/unit/learn/test_learn_properties_stats.py",
+    "tests/unit/learn/test_learn_static.py",
+    "tests/unit/learn/test_record_base.py",
+    "tests/unit/learn/test_records.py",
+    "tests/unit/learn/test_seq.py",
+    "tests/unit/learn/test_stats.py",
+    "tests/unit/learn/test_vocab.py",
+    "tests/unit/learn/test_worlds.py"
+   ]
+  },
+  {
+   "label": "QUAL-P10-LE2-CURRENT-XA",
+   "leg": "A",
+   "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/qualifications/QUAL-P10-LE2-CURRENT-XA/result.json",
+   "result_sha256": "17257d36c3164bfcfb6d9ed739d8e9130f3c7d776c59b64cba30ef52f81df39a",
+   "receipt": "C:/Users/NSDAA/CRYPTO/.cache/integration/receipts/QUAL-P10-LE2-CURRENT-XA.json",
+   "receipt_sha256": "df667feeebdaa8db7bb2fa981e270fb9c649bf3526e8ebcf4e75b1437b959adf",
+   "archive": "C:/Users/NSDAA/CRYPTO/.cache/integration/run-logs/QUAL-P10-LE2-CURRENT-XA.zip",
+   "archive_sha256": "d16fe109944ede0327597bbacbaa4698a75f86f759cab87a58208c792450eb48",
+   "archive_member_count": 12,
+   "archive_crc_verified": true,
+   "summary_member": "linux-gate/run-0001/summary.json",
+   "summary_sha256": "4c4d5e098bd34baac99a59c59f31b76114f78d55b670aaa35ec801cad9ece906",
+   "raw_member": "linux-gate/run-0001/pytest-A.log",
+   "raw_sha256": "395d5b9f8eaea6e9fe28caaffb94d8a620984a3e75c6319e38f4fac14a662929",
+   "passed": 72,
+   "failed": 0,
+   "skipped": 0,
+   "deselected": 0,
+   "status": "GREEN",
+   "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+   "pregate_exit": 0,
+   "gate_exit": 0,
+   "exit": 0,
+   "owned_cleanup_recorded": true,
+   "raw_required": [
+    "tests/unit/learn/test_learn_static.py",
+    "tests/unit/learn/test_seq.py",
+    "tests/unit/learn/test_worlds.py"
+   ],
+   "required": [
+    "tests/unit/learn/test_learn_static.py",
+    "tests/unit/learn/test_seq.py",
+    "tests/unit/learn/test_worlds.py"
+   ]
+  }
+ ],
+ "failure_acceptance_rule": {
+  "required": [
+   "The fixed selected node reaches call phase.",
+   "The failure is an assertion/DID NOT RAISE or the explicitly permitted semantic validation consequence of the exact mutant.",
+   "The pre-mutation control is the reviewed source identified above; actual mutant source, report, log and failure fingerprints must be recorded by root after official execution."
+  ],
+  "excluded": [
+   "collection errors",
+   "import errors",
+   "setup failures",
+   "teardown failures",
+   "unrelated failing nodes",
+   "own DATA/donor/defining-origin/census counterfeiting"
+  ],
+  "future_failure_fingerprint": "NOT_MEASURED"
+ },
+ "selector_mapping_notes": [
+  "X31/X33 retain historical exact first entry/exit parameter IDs and identical current decorator vectors, independently checked by AST.",
+  "R18 narrows to current retained updates3 multiplier-one case; no irrelevant first parameter can kill it.",
+  "X34 alone authorizes its actual empty-fill ZeroDivisionError semantic case.",
+  "X47 has two with-raises inside one nonparametrized function; its whole function is the smallest existing selector and only second margin refusal is mutated. R16 unchanged side mismatch remains a separate historical reuse.",
+  "Root installs canonical mutations-extra/manifest.json once before up to2 jobs; root alone aggregates actual outcomes after jobs."
+ ],
+ "mutants": {
+  "R18": {
+   "id": "R18",
+   "status": "NOT_RUN",
+   "action": "REPLAY_ACCEPTED_EXTRA_IMPACT",
+   "description": "linear contract multiplier other than one accepted",
+   "association_group": "multiplier_predicate",
+   "file": "src/trader_domain/learn_records.py",
+   "source_sha256": "f3859bea94b7ebc114788f6f69ac496abefbfd0fa51c762cd68ff0beec319d5d",
+   "edits": [
+    {
+     "old": "if self.margin_model is not MarginModel.OKX_SWAP and self.contract_multiplier != 1:",
+     "new": "if False:",
+     "current_old_occurrences": 1
+    }
+   ],
+   "selector": "tests/unit/learn/test_records.py::test_shortfall_input_refuses_flat_zero_risk_wrong_side_stops_multipliers_and_coin_margin[updates3-multiplier one]",
+   "test_file": "tests/unit/learn/test_records.py",
+   "test_sha256": "1f826c88cd9474e7085ce45b149f7ae60dba01de0d6517f00bb56e477d84dc1a",
+   "historical_first_killer": "tests/unit/learn/test_records.py::test_shortfall_input_refuses_flat_zero_risk_wrong_side_stops_and_linear_multipliers[updates3-multiplier one]",
+   "expected_failure_markers": [
+    "AssertionError",
+    "DID NOT RAISE"
+   ],
+   "expected_failure": "Actual selected-node call assertion/refusal failure from this exact operator; no collection/import/setup/teardown errors.",
+   "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations-extra/R18/source",
+   "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations-extra/R18/result.json"
+  },
+  "X31": {
+   "id": "X31",
+   "status": "NOT_RUN",
+   "action": "REPLAY_ACCEPTED_EXTRA_IMPACT",
+   "description": "recorded VWAPs not bound to the legs",
+   "association_group": "linear_vwap_entry_binding",
+   "file": "src/trader_domain/learn_records.py",
+   "source_sha256": "f3859bea94b7ebc114788f6f69ac496abefbfd0fa51c762cd68ff0beec319d5d",
+   "edits": [
+    {
+     "old": "        if self.entry_vwap.fraction() != fill_vwap(",
+     "new": "        if False and self.entry_vwap.fraction() != fill_vwap(",
+     "current_old_occurrences": 1
+    }
+   ],
+   "selector": "tests/unit/learn/test_records.py::test_a_vwap_that_contradicts_the_recorded_legs_is_refused[entry_vwap-value0]",
+   "test_file": "tests/unit/learn/test_records.py",
+   "test_sha256": "1f826c88cd9474e7085ce45b149f7ae60dba01de0d6517f00bb56e477d84dc1a",
+   "historical_first_killer": "tests/unit/learn/test_records.py::test_a_vwap_that_contradicts_the_recorded_legs_is_refused[entry_vwap-value0]",
+   "expected_failure_markers": [
+    "AssertionError",
+    "DID NOT RAISE"
+   ],
+   "expected_failure": "Actual selected-node call assertion/refusal failure from this exact operator; no collection/import/setup/teardown errors.",
+   "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations-extra/X31/source",
+   "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations-extra/X31/result.json"
+  },
+  "X33": {
+   "id": "X33",
+   "status": "NOT_RUN",
+   "action": "REPLAY_ACCEPTED_EXTRA_IMPACT",
+   "description": "exit VWAP not checked",
+   "association_group": "linear_vwap_exit_binding",
+   "file": "src/trader_domain/learn_records.py",
+   "source_sha256": "f3859bea94b7ebc114788f6f69ac496abefbfd0fa51c762cd68ff0beec319d5d",
+   "edits": [
+    {
+     "old": "or self.exit_vwap.fraction() != fill_vwap(data.exits):",
+     "new": "or False:",
+     "current_old_occurrences": 1
+    }
+   ],
+   "selector": "tests/unit/learn/test_records.py::test_a_vwap_that_contradicts_the_recorded_legs_is_refused[exit_vwap-value1]",
+   "test_file": "tests/unit/learn/test_records.py",
+   "test_sha256": "1f826c88cd9474e7085ce45b149f7ae60dba01de0d6517f00bb56e477d84dc1a",
+   "historical_first_killer": "tests/unit/learn/test_records.py::test_a_vwap_that_contradicts_the_recorded_legs_is_refused[exit_vwap-value1]",
+   "expected_failure_markers": [
+    "AssertionError",
+    "DID NOT RAISE"
+   ],
+   "expected_failure": "Actual selected-node call assertion/refusal failure from this exact operator; no collection/import/setup/teardown errors.",
+   "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations-extra/X33/source",
+   "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations-extra/X33/result.json"
+  },
+  "X34": {
+   "id": "X34",
+   "status": "NOT_RUN",
+   "action": "REPLAY_ACCEPTED_EXTRA_IMPACT",
+   "description": "empty-leg VWAP not refused explicitly",
+   "association_group": "empty_vwap_api",
+   "file": "src/trader_domain/learn_records.py",
+   "source_sha256": "f3859bea94b7ebc114788f6f69ac496abefbfd0fa51c762cd68ff0beec319d5d",
+   "edits": [
+    {
+     "old": "    if not legs:\n        raise ValueError(\"a VWAP needs at least one fill\")\n",
+     "new": "",
+     "current_old_occurrences": 1
+    }
+   ],
+   "selector": "tests/unit/learn/test_records.py::test_vwaps_are_the_exact_quantity_weighted_fills_of_the_legs",
+   "test_file": "tests/unit/learn/test_records.py",
+   "test_sha256": "1f826c88cd9474e7085ce45b149f7ae60dba01de0d6517f00bb56e477d84dc1a",
+   "historical_first_killer": "tests/unit/learn/test_records.py::test_vwaps_are_the_exact_fills_of_the_legs_linear_and_inverse",
+   "expected_failure_markers": [
+    "ZeroDivisionError"
+   ],
+   "expected_failure": "Fraction zero division from empty-fill call after deleting the explicit empty-VWAP refusal; selected call phase only.",
+   "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations-extra/X34/source",
+   "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations-extra/X34/result.json"
+  },
+  "X57": {
+   "id": "X57",
+   "status": "NOT_RUN",
+   "action": "REPLAY_ACCEPTED_EXTRA_IMPACT",
+   "description": "world sizes read only the environment variable (round-1 rule)",
+   "association_group": "profile_child_lifetime",
+   "file": "tests/unit/learn/support/sizes.py",
+   "source_sha256": "4176dad2439a94e6b577b61e6e0c9ecedfe74b4b5b04bcef72d1f06fd4daf9c6",
+   "edits": [
+    {
+     "old": "    return world_sizes(settings.get_current_profile_name())",
+     "new": "    return world_sizes(__import__(\"os\").environ.get(\"HYPOTHESIS_PROFILE\"))",
+     "current_old_occurrences": 1
+    }
+   ],
+   "selector": "tests/unit/learn/test_worlds.py::test_the_exit_option_alone_selects_the_thorough_sizes_and_both_off_detectors",
+   "test_file": "tests/unit/learn/test_worlds.py",
+   "test_sha256": "001807084cdedeeb8a57371347c6a147e79537613b8fa3a481713aecf6040aef",
+   "historical_first_killer": "tests/unit/learn/test_worlds.py::test_the_exit_option_alone_selects_the_thorough_sizes_and_both_off_detectors",
+   "expected_failure_markers": [
+    "AssertionError",
+    "DID NOT RAISE"
+   ],
+   "expected_failure": "Actual selected-node call assertion/refusal failure from this exact operator; no collection/import/setup/teardown errors.",
+   "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations-extra/X57/source",
+   "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations-extra/X57/result.json"
+  },
+  "S06": {
+   "id": "S06",
+   "status": "NOT_RUN",
+   "action": "REPLAY_ACCEPTED_EXTRA_IMPACT",
+   "description": "window eviction includes the exact window edge",
+   "association_group": "whole_kernel_golden_consumer_changed",
+   "file": "src/trader_domain/learn_stats.py",
+   "source_sha256": "d29e9e5089624a5261eaaee6bd10f21975daf5689d13225c1c319ca4d86ada49",
+   "edits": [
+    {
+     "old": "while self.queue and self.queue[0].at_ns < now_ns - self.window_ns:",
+     "new": "while self.queue and self.queue[0].at_ns <= now_ns - self.window_ns:",
+     "current_old_occurrences": 1
+    }
+   ],
+   "selector": "tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process",
+   "test_file": "tests/unit/learn/test_seq.py",
+   "test_sha256": "395c555e17973ce5ceb02fc5c1f3e148b430b74588cc3a34cafce861b14c8a98",
+   "historical_first_killer": "tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process",
+   "expected_failure_markers": [
+    "AssertionError",
+    "DID NOT RAISE"
+   ],
+   "expected_failure": "Actual selected-node call assertion/refusal failure from this exact operator; no collection/import/setup/teardown errors.",
+   "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations-extra/S06/source",
+   "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations-extra/S06/result.json"
+  },
+  "S12": {
+   "id": "S12",
+   "status": "NOT_RUN",
+   "action": "REPLAY_ACCEPTED_EXTRA_IMPACT",
+   "description": "long window starts decaying (all-history window)",
+   "association_group": "whole_kernel_golden_consumer_changed",
+   "file": "src/trader_domain/learn_stats.py",
+   "source_sha256": "d29e9e5089624a5261eaaee6bd10f21975daf5689d13225c1c319ca4d86ada49",
+   "edits": [
+    {
+     "old": "factor=D(1) if window.window_ns is None else factor,",
+     "new": "factor=factor,",
+     "current_old_occurrences": 1
+    }
+   ],
+   "selector": "tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process",
+   "test_file": "tests/unit/learn/test_seq.py",
+   "test_sha256": "395c555e17973ce5ceb02fc5c1f3e148b430b74588cc3a34cafce861b14c8a98",
+   "historical_first_killer": "tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process",
+   "expected_failure_markers": [
+    "AssertionError",
+    "DID NOT RAISE"
+   ],
+   "expected_failure": "Actual selected-node call assertion/refusal failure from this exact operator; no collection/import/setup/teardown errors.",
+   "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations-extra/S12/source",
+   "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations-extra/S12/result.json"
+  },
+  "Q06": {
+   "id": "Q06",
+   "status": "NOT_RUN",
+   "action": "REPLAY_ACCEPTED_EXTRA_IMPACT",
+   "description": "e-LOND threshold rounded down (overspends alpha)",
+   "association_group": "whole_kernel_golden_consumer_changed",
+   "file": "src/trader_domain/learn_seq.py",
+   "source_sha256": "ccef455289e6fd0a99b8b74a3f167172dfa33a5d2697490bdd6853fe4492dd3a",
+   "edits": [
+    {
+     "old": "return exact_threshold.quantize(OUTPUT_QUANTUM, rounding=ROUND_CEILING)",
+     "new": "return exact_threshold.quantize(OUTPUT_QUANTUM, rounding=ROUND_FLOOR)",
+     "current_old_occurrences": 1
+    }
+   ],
+   "selector": "tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process",
+   "test_file": "tests/unit/learn/test_seq.py",
+   "test_sha256": "395c555e17973ce5ceb02fc5c1f3e148b430b74588cc3a34cafce861b14c8a98",
+   "historical_first_killer": "tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process",
+   "expected_failure_markers": [
+    "AssertionError",
+    "DID NOT RAISE"
+   ],
+   "expected_failure": "Actual selected-node call assertion/refusal failure from this exact operator; no collection/import/setup/teardown errors.",
+   "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations-extra/Q06/source",
+   "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations-extra/Q06/result.json"
+  },
+  "Q08": {
+   "id": "Q08",
+   "status": "NOT_RUN",
+   "action": "REPLAY_ACCEPTED_EXTRA_IMPACT",
+   "description": "upper CUSUM uses mu_ref instead of mu_bad as reference",
+   "association_group": "whole_kernel_golden_consumer_changed",
+   "file": "src/trader_domain/learn_seq.py",
+   "source_sha256": "ccef455289e6fd0a99b8b74a3f167172dfa33a5d2697490bdd6853fe4492dd3a",
+   "edits": [
+    {
+     "old": "mu_bad if upper else mu_ref, sigma, k, h, upper,",
+     "new": "mu_ref, sigma, k, h, upper,",
+     "current_old_occurrences": 1
+    }
+   ],
+   "selector": "tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process",
+   "test_file": "tests/unit/learn/test_seq.py",
+   "test_sha256": "395c555e17973ce5ceb02fc5c1f3e148b430b74588cc3a34cafce861b14c8a98",
+   "historical_first_killer": "tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process",
+   "expected_failure_markers": [
+    "AssertionError",
+    "DID NOT RAISE"
+   ],
+   "expected_failure": "Actual selected-node call assertion/refusal failure from this exact operator; no collection/import/setup/teardown errors.",
+   "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations-extra/Q08/source",
+   "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations-extra/Q08/result.json"
+  },
+  "X47": {
+   "id": "X47",
+   "status": "NOT_RUN",
+   "action": "REPLAY_ACCEPTED_EXTRA_IMPACT",
+   "description": "TrainingExample instrument margin model unbound (side kept)",
+   "association_group": "instrument_mismatch_actual_vector_changed",
+   "file": "src/trader_domain/learn_records.py",
+   "source_sha256": "f3859bea94b7ebc114788f6f69ac496abefbfd0fa51c762cd68ff0beec319d5d",
+   "edits": [
+    {
+     "old": "            margin_model_of(identity.key.segment) is not data.margin_model\n            or ",
+     "new": "            ",
+     "current_old_occurrences": 1
+    }
+   ],
+   "selector": "tests/unit/learn/test_records.py::test_the_identity_side_and_instrument_bind_the_execution",
+   "test_file": "tests/unit/learn/test_records.py",
+   "test_sha256": "1f826c88cd9474e7085ce45b149f7ae60dba01de0d6517f00bb56e477d84dc1a",
+   "historical_first_killer": "tests/unit/learn/test_records.py::test_the_identity_side_and_instrument_bind_the_execution",
+   "expected_failure_markers": [
+    "DID NOT RAISE"
+   ],
+   "expected_failure": "Second instrument/margin with-raises must stop raising after only the margin predicate is removed; first side mismatch remains protected.",
+   "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations-extra/X47/source",
+   "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations-extra/X47/result.json"
+  }
+ },
+ "removed_extra_rows": {
+  "S03": "fixed n0 replacesDL lowerclamp",
+  "S04": "fixed n0 replacesDL upperclamp",
+  "S05": "fixed n0 replacesDL variancefallback",
+  "X55": "DLprior removed",
+  "X32": "inverse/coinmargin arithmetic removed; linearVWAP stays"
+ },
+ "reused_extra_ids": [
+  "A01",
+  "A02",
+  "A03",
+  "A04",
+  "A05",
+  "A06",
+  "A07",
+  "A08",
+  "A09",
+  "A10",
+  "A11",
+  "A12",
+  "A13",
+  "A14",
+  "A15",
+  "A16",
+  "A17",
+  "A18",
+  "A19",
+  "A20",
+  "A21",
+  "A24",
+  "A25",
+  "A26",
+  "A27",
+  "A28",
+  "A29",
+  "A31",
+  "A32",
+  "A33",
+  "A34",
+  "A35",
+  "A36",
+  "A37",
+  "A38",
+  "V01",
+  "R01",
+  "R02",
+  "R03",
+  "R04",
+  "R05",
+  "R06",
+  "R07",
+  "R08",
+  "R09",
+  "R10",
+  "R11",
+  "R12",
+  "R13",
+  "R14",
+  "R15",
+  "R16",
+  "R17",
+  "R19",
+  "R20",
+  "R21",
+  "R22",
+  "R23",
+  "R24",
+  "R25",
+  "S01",
+  "S02",
+  "S07",
+  "S08",
+  "S09",
+  "S10",
+  "S11",
+  "Q01",
+  "Q02",
+  "Q03",
+  "Q04",
+  "Q05",
+  "Q07",
+  "Q09",
+  "Q10",
+  "Q11",
+  "S13",
+  "X01",
+  "X02",
+  "X03",
+  "X04",
+  "X05",
+  "X06",
+  "X07",
+  "X08",
+  "X09",
+  "X10",
+  "X11",
+  "X12",
+  "X13",
+  "X14",
+  "X15",
+  "X16",
+  "X17",
+  "X18",
+  "X19",
+  "X20",
+  "X21",
+  "X22",
+  "X23",
+  "X24",
+  "X25",
+  "X26",
+  "X27",
+  "X28",
+  "X29",
+  "X35",
+  "X36",
+  "X37",
+  "X38",
+  "X39",
+  "X40",
+  "X41",
+  "X42",
+  "X43",
+  "X44",
+  "X45",
+  "X46",
+  "X48",
+  "X49",
+  "X50",
+  "X51",
+  "X52",
+  "X53",
+  "X54",
+  "X56",
+  "X58",
+  "X59"
+ ],
+ "prepared_effects": {
+  "execution": false,
+  "Git": false,
+  "canonical_writes": false,
+  "source_writes": false,
+  "memory_compile": 10
+ }
+}

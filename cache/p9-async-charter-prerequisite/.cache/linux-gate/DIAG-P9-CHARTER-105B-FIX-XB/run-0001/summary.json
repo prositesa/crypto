@@ -1,0 +1,62 @@
+{
+ "label": "DIAG-P9-CHARTER-105B-FIX-XB",
+ "head": "105b79b64f03aa4190e899db93fd727f0b37150c",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot",
+  "failed: tests/unit/brain/test_management_runtime.py::test_uncertain_charged_management_delivery_is_not_recalled_after_restart"
+ ],
+ "started_utc": "2026-12-01T15:42:27.739215+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 233528,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 96.4,
+   "tail": "{\"files\": 3002, \"directories\": 214, \"skipped\": 0}",
+   "files": 3002,
+   "directories": 214,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 79.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 90
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot",
+      "kind": "failed",
+      "fingerprint": "fd18d48e260016d98c42acc39adb73209469a29b63bcf75413f2821198007e73",
+      "lines": [
+       "E   OSError: synthetic uncertain delivery"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_management_runtime.py::test_uncertain_charged_management_delivery_is_not_recalled_after_restart",
+      "kind": "failed",
+      "fingerprint": "fd18d48e260016d98c42acc39adb73209469a29b63bcf75413f2821198007e73",
+      "lines": [
+       "E   OSError: synthetic uncertain delivery"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

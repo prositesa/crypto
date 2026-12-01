@@ -1,0 +1,65 @@
+{
+  "format": "p8.mutation-reuse-association.v1",
+  "status": "BOUNDED_REUSE_PROVEN",
+  "same_integrated_review": {
+    "reviewer": "/root/p8_integrated_review",
+    "verdict": "CLOSED0"
+  },
+  "current_head": "7f1498a77e1fa106715247f4864584e4968c8ffa",
+  "current_brain_cli_blob": "d17db59eda40afa304fb71c4366c9db8d98a21ef",
+  "historical": {
+    "M68": {
+      "head": "4f06a5b3d10075709015e3d3fb74287268301033",
+      "outcome": "KILLED",
+      "exit": 1,
+      "killing_test_suffix": "test_a_password_prompt_is_always_seen[Password:]",
+      "original_and_restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118"
+    },
+    "RPW1-plural-dropped@linux": {
+      "head": "7c1629f526fe30769be9646127033b062c1fe426",
+      "outcome": "KILLED",
+      "exit": 1,
+      "failed_nodes": 2,
+      "cases": [
+        "agy_cli/l25",
+        "claude_cli/l25"
+      ],
+      "original_and_restored_sha256": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3"
+    }
+  },
+  "association": {
+    "comparison": [
+      "7c1629f526fe30769be9646127033b062c1fe426",
+      "7f1498a77e1fa106715247f4864584e4968c8ffa"
+    ],
+    "extract_login_local_closure_ast_nodes_unchanged": 32,
+    "M68_killing_test_ast_unchanged": true,
+    "M68_anchor_occurrences_at_each_head": 1,
+    "external_spec_nodes_unchanged": [
+      "ProviderSpec",
+      "LoginKind",
+      "CLAUDE_SPEC",
+      "AGY_SPEC",
+      "MAX_URL_CHARS"
+    ],
+    "unchanged_corpus_blob_and_fixture_trees": {
+      "tests/unit/brain/test_login_corpus.py": "f142ccb6f503937359033cb7f326bfbb195392cb",
+      "tests/fixtures/brain/agy_cli/login": "3c5e23cd5af9e6cbc66b334072e74b277627e7a0",
+      "tests/fixtures/brain/claude_cli/login": "34d3594481114e919969865604688e5b1fcb17ce"
+    },
+    "packet_sha256": {
+      "claude-85437152/p7-p10/P78-3/mutations.json": "626169a0d2453b35238203858246afbff36c0bb08f3c1a5b7071fc9068129869",
+      "claude-85437152/p7-p10/P78-3/mutations-linux.json": "63d6ff825177b71ffcfc60edff5eba225897c92ca89da80f8dfc4709c11d8a5e",
+      "claude-85437152/p7-p10/P78-3-r2/mutations.json": "ff48131515cd08bcf1f67a6dc9f91533e3001faf9a7855bf3a3549b51087f6c6",
+      "claude-85437152/p7-p10/P78-3-r2/r2-linux.json": "a344548d0258881ffa82d68788a39a04c21e4b6c30f3ab6a88038e9d8af85184"
+    }
+  },
+  "limits": {
+    "scope": "original Claude/agy L0 login parser only",
+    "historical_results_relabelled": false,
+    "whole_module_identity_claimed": false,
+    "P6_relay_or_new_profiles_covered": false,
+    "new_tests_or_mutants_run": false,
+    "phase_accepted": false
+  }
+}

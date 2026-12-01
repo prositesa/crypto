@@ -1,0 +1,77 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart tests/unit/store/test_account_position_recovery.py::test_account_position_identity_version_flat_and_restart
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart[first]", "kind": "failed", "fingerprint": "28f0fe1034678ba06d006fe9e580b2a8cb0f3217a5c08991de1a071f80dd4b9c", "lines": ["E   AssertionError: completed clock receipts absent from Store", "E   assert ()"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart[time]", "kind": "failed", "fingerprint": "28f0fe1034678ba06d006fe9e580b2a8cb0f3217a5c08991de1a071f80dd4b9c", "lines": ["E   AssertionError: completed clock receipts absent from Store", "E   assert ()"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart[mark]", "kind": "failed", "fingerprint": "28f0fe1034678ba06d006fe9e580b2a8cb0f3217a5c08991de1a071f80dd4b9c", "lines": ["E   AssertionError: completed clock receipts absent from Store", "E   assert ()"]}
+.                                                                     [100%]
+=================================== FAILURES ===================================
+_______ test_owned_position_clock_receipts_survive_store_restart[first] ________
+tests/unit/service/test_lost_primary_native.py:344: in test_owned_position_clock_receipts_survive_store_restart
+    _account_recovery_lifecycle(
+tests/unit/service/test_lost_primary_native.py:790: in _account_recovery_lifecycle
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_lost_primary_native.py:632: in run
+    assert payloads, "completed clock receipts absent from Store"
+E   AssertionError: completed clock receipts absent from Store
+E   assert ()
+________ test_owned_position_clock_receipts_survive_store_restart[time] ________
+tests/unit/service/test_lost_primary_native.py:344: in test_owned_position_clock_receipts_survive_store_restart
+    _account_recovery_lifecycle(
+tests/unit/service/test_lost_primary_native.py:790: in _account_recovery_lifecycle
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_lost_primary_native.py:632: in run
+    assert payloads, "completed clock receipts absent from Store"
+E   AssertionError: completed clock receipts absent from Store
+E   assert ()
+________ test_owned_position_clock_receipts_survive_store_restart[mark] ________
+tests/unit/service/test_lost_primary_native.py:344: in test_owned_position_clock_receipts_survive_store_restart
+    _account_recovery_lifecycle(
+tests/unit/service/test_lost_primary_native.py:790: in _account_recovery_lifecycle
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_lost_primary_native.py:632: in run
+    assert payloads, "completed clock receipts absent from Store"
+E   AssertionError: completed clock receipts absent from Store
+E   assert ()
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart[first]
+FAILED tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart[time]
+FAILED tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart[mark]
+3 failed, 1 passed in 33.66s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T17:07:38.468676+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 236748, "steps": {"snapshot": {"exit": 0, "seconds": 151.9, "tail": "{\"files\": 3012, \"directories\": 211, \"skipped\": 0}", "files": 3012, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 5.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 40.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart[first]", "kind": "failed", "fingerprint": "28f0fe1034678ba06d006fe9e580b2a8cb0f3217a5c08991de1a071f80dd4b9c", "lines": ["E   AssertionError: completed clock receipts absent from Store", "E   assert ()"]}, {"id": "tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart[time]", "kind": "failed", "fingerprint": "28f0fe1034678ba06d006fe9e580b2a8cb0f3217a5c08991de1a071f80dd4b9c", "lines": ["E   AssertionError: completed clock receipts absent from Store", "E   assert ()"]}, {"id": "tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart[mark]", "kind": "failed", "fingerprint": "28f0fe1034678ba06d006fe9e580b2a8cb0f3217a5c08991de1a071f80dd4b9c", "lines": ["E   AssertionError: completed clock receipts absent from Store", "E   assert ()"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart[first]
+  - failed: tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart[time]
+  - failed: tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart[mark]
+RED DIAG-P6-READ-CLOCK-DURABILITY-CORRECTED-XB-01A23026: pytest-B: 4 finding(s)

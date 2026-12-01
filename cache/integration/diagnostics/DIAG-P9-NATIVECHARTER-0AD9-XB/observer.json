@@ -1,0 +1,10 @@
+{
+  "status": "ABORTED_DIAGNOSTIC_NO_COMPLETE_PYTEST_REPORT",
+  "source": "0ad9eef08b6836d45a9618e12ca22bfc71550db6",
+  "reason": "Actual old V1 DECISION fixture is HELD before helper; tests/safebox/attestd/test_execution.py::read_input spins in an asyncio executor thread expecting a helper request that cannot exist. Runner.close waited300s for leaked threads; next cancellation case stayed pending.",
+  "evidence": "Official stdout includes failure-progress CHARTER_BINDING_REFUSED and faulthandler frames read_input168/asyncio.Runner.close; no extra timeout was added.",
+  "action": "Verified exact owned running Docker label+pytest-B step, then docker stop99e0dfb1778f; official parent recorded real exit143/no result line and source unchanged.",
+  "partial_passing_count": "UNKNOWN_NOT_ACCEPTED",
+  "formal_qualification": false,
+  "phase_accepted": false
+}

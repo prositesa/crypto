@@ -1,0 +1,77 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P11-ENTRY-64BB3-B",
+ "label": "QUAL-P11-ENTRY-64BB3-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P11-ENTRY-64BB3-B",
+  "--",
+  "tests/integration/campaigns/test_btc_shock_day.py",
+  "tests/unit/position/test_cluster_binding.py",
+  "tests/unit/position/test_facts_assembly.py",
+  "tests/unit/position/test_position_properties_bound.py"
+ ],
+ "before": {
+  "utc": "2026-12-01T17:16:45Z",
+  "head": "64bb3e694034d7947d4bbdbcc5f78245d53942b6",
+  "tree": "8a44175a8b641b15c0083d5544b49ec6c0426715",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2835,
+  "tracked_index_sha256": "8e886eb6299f4754a7ea5466d08448f43051d1fd5865bc0b1ac40dbcd285ea4b"
+ },
+ "after": {
+  "utc": "2026-12-01T17:18:33Z",
+  "head": "64bb3e694034d7947d4bbdbcc5f78245d53942b6",
+  "tree": "8a44175a8b641b15c0083d5544b49ec6c0426715",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2835,
+  "tracked_index_sha256": "8e886eb6299f4754a7ea5466d08448f43051d1fd5865bc0b1ac40dbcd285ea4b"
+ },
+ "scope": {
+  "base": "2f444a61dbcaedb427c65ab7af87309aafb28a90",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/integration/campaigns/test_btc_shock_day.py",
+   "tests/unit/position/test_cluster_binding.py",
+   "tests/unit/position/test_facts_assembly.py",
+   "tests/unit/position/test_position_properties_bound.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/integration/campaigns/test_btc_shock_day.py",
+    "tests/unit/position/test_cluster_binding.py",
+    "tests/unit/position/test_facts_assembly.py",
+    "tests/unit/position/test_position_properties_bound.py"
+   ],
+   "required": [
+    "tests/integration/campaigns/test_btc_shock_day.py",
+    "tests/unit/position/test_cluster_binding.py",
+    "tests/unit/position/test_facts_assembly.py",
+    "tests/unit/position/test_position_properties_bound.py"
+   ],
+   "pregate_stdout_sha256": "c976e414bc6f596c43ee179ce75b458c9690ccaf3618d1aee052a90bfa14e5c6",
+   "source_head": "64bb3e694034d7947d4bbdbcc5f78245d53942b6",
+   "source_tree": "8a44175a8b641b15c0083d5544b49ec6c0426715",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P11-ENTRY-64BB3-B: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 532796
+}

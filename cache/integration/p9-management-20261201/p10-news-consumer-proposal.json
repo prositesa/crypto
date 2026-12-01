@@ -6,7 +6,26 @@
     "p9_docs_carrier": "52c32986d98bad473e759b0fdca7a645ebc944f7",
     "main": "a74a603c710abe0a0355a9b63c0a5c78fd8a35eb",
     "decision": "098f28384f",
-    "p10_contracts": "uncommitted declarations on 30f39 staging; not frozen or qualified"
+    "p10_contracts": {
+      "source": "eef0a251690f6d62407e8f27e145611a1428fbe3",
+      "paths": [
+        "src/trader_domain/news_sentiment.py",
+        "src/trader_domain/chronos_forecast.py"
+      ],
+      "constructors": [
+        "SentimentEvidence",
+        "NewsAnalystDelivery",
+        "ChronosForecast"
+      ],
+      "state": "COMMITTED_DECLARATIONS_VERIFIED_NOT_RUNTIME_ACCEPTANCE"
+    },
+    "prior_p10_contract_description": "uncommitted declarations on 30f39 staging; not frozen or qualified",
+    "p10_runtime_manifest_contract": {
+      "source": "b229cad592eaf1334a35bed75eb4bfc674868b81",
+      "path": "src/trader_domain/news_sentiment.py",
+      "fields": "LogitObservation.runtime_sha256 -> SentimentEvidence.runtime_sha256 -> to_record; declared producing manifest identity, not native admission/qualification",
+      "state": "COMMITTED_CONTRACT_VERIFIED"
+    }
   },
   "actual_path": [
     "trader.agent.brain.pack.PackBuilder.build",
@@ -61,5 +80,8 @@
     "model acquisition/licence/native memory and enablement remain OPEN"
   ],
   "qualified": false,
-  "phase_accepted": false
+  "phase_accepted": false,
+  "prior_proposal_sha256": "1046cf079bf0270c2aa44441ea09a0a0dc93691dc83740eb76d335db5ed205cb",
+  "owner_return": "Committed declarations and producing runtime manifest identity are verified. Actual source metadata lookup, optional worker profile/native runtime and consumer composition remain OPEN; do not infer admission from a declared hash.",
+  "prior_manifest_contract_proposal_sha256": "ea67867cb53a696f74bcdd13b4683520e8d7401d1441ca2be07c37bb0f9b5289"
 }

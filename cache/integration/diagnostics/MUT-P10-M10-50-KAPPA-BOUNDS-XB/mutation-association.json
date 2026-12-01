@@ -1,0 +1,102 @@
+{
+ "schema": "p10-m10-50-kappa-bounds-mutation/1",
+ "controller_input": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\run_runtime_late_mutation.py",
+  "sha256": "bde5c8575e2c466e0367f4f2c9fc7a5fffdbbfdfc1a447099928f5333dfc8cdc"
+ },
+ "status": "EXPECTED_KILL_OBSERVED",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "MUT-P10-M10-50-KAPPA-BOUNDS-XB",
+ "selector": "tests/unit/trigger/test_plan_params.py::test_binding_refuses_a_different_registration",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\plan-params\\kappa-bounds-mutant-source",
+ "branch": "codex/p10-m10-50-kappa-bounds-mutant-e4de",
+ "control": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\plan-params\\results.json",
+  "sha256": "21b115b10d607b582198ec7c68cc2cb3a9eb7dd45ea92dc1e06fd1f36cfeaca7",
+  "head": "4f4ce8df1b8442317b38e54a220d28546a32c1c2",
+  "tree": "79a3deb4cfd783515c3c4d1cb4a36e9557ea0182",
+  "archive_sha256": "9cb49ce4b734f65783f8abe880e8e53f1f869aa56f1bb53f4cf77c69a37f9d59",
+  "outcomes": {
+   "passed": 14
+  },
+  "case_basis": "Existing five-row registration case in identical14-pass whole-file control; only lo/hi registration refusals are disabled; no whole RuleCatalogue acceptance",
+  "review_association": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\review-plan-params-current.json",
+   "sha256": "bc5c4a664eca86ccf4c28ff05e9e4f5e20e14e792aa9e306f5bc624b2db087b7",
+   "carrier_head": "4f4ce8df1b8442317b38e54a220d28546a32c1c2",
+   "carrier_tree": "79a3deb4cfd783515c3c4d1cb4a36e9557ea0182",
+   "authority": "Root-supplied source/review association; no inferred runtime or phase approval"
+  }
+ },
+ "test_sha256_unchanged": "513ede9f1f185ddb5303c44e41270d647e3a2f5312eb73d50f7632bf76ff3e58",
+ "worktree_removed": false,
+ "mutation_id": "M10-50",
+ "subject_scope": "shared kappa bounds registration only",
+ "whole_rule_catalogue_accepted": false,
+ "head": "2a8ff1fe25057e0df63706c13b69004c3a8ef57b",
+ "tree": "a0fd7f90f5a94847a1e0ed9e75a4523857e4d49b",
+ "before": {
+  "utc": "2026-12-01T17:37:40Z",
+  "head": "2a8ff1fe25057e0df63706c13b69004c3a8ef57b",
+  "tree": "a0fd7f90f5a94847a1e0ed9e75a4523857e4d49b",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2832,
+  "tracked_index_sha256": "1bd998a3a436aad4fa36fe86768669ee5d795e2f82e07ef61aa287ed04a51fd6"
+ },
+ "source_before_sha256": "831ec6065bb15b8a7f70224e0dafdbc738a141ca933c8be6b7dce30f88217463",
+ "source_after_sha256": "1fed13ed7e02bcb7dc92a8234518520875104be830ca501c6a4714dc24705424",
+ "exact_edit": {
+  "before": "    if spec != kappa_spec(frequency_proxy=spec.frequency_proxy):",
+  "after": "    if (spec.grid_step, spec.default, spec.direction_when_raised) != (Decimal(1), DEFAULT_KAPPA, Direction.TIGHTEN):"
+ },
+ "expected_assertion_line": 226,
+ "expected_failure_nodes": [
+  "tests/unit/trigger/test_plan_params.py::test_binding_refuses_a_different_registration[changes0]",
+  "tests/unit/trigger/test_plan_params.py::test_binding_refuses_a_different_registration[changes1]"
+ ],
+ "expected_remaining_rows": "changes2 grid, changes3 default, changes4 direction remain passed",
+ "after": {
+  "utc": "2026-12-01T17:40:18Z",
+  "head": "2a8ff1fe25057e0df63706c13b69004c3a8ef57b",
+  "tree": "a0fd7f90f5a94847a1e0ed9e75a4523857e4d49b",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2832,
+  "tracked_index_sha256": "1bd998a3a436aad4fa36fe86768669ee5d795e2f82e07ef61aa287ed04a51fd6"
+ },
+ "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "actual_exit": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 3
+ },
+ "failures": [
+  {
+   "id": "tests/unit/trigger/test_plan_params.py::test_binding_refuses_a_different_registration[changes0]",
+   "kind": "failed",
+   "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+   "lines": [
+    "E   Failed: DID NOT RAISE ValueError"
+   ]
+  },
+  {
+   "id": "tests/unit/trigger/test_plan_params.py::test_binding_refuses_a_different_registration[changes1]",
+   "kind": "failed",
+   "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+   "lines": [
+    "E   Failed: DID NOT RAISE ValueError"
+   ]
+  }
+ ],
+ "skips": {},
+ "deselected": 0,
+ "actual_failure_fingerprints": [
+  "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+  "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17"
+ ],
+ "raw_log_sha256": "4051cd7d7009eba2cdc5ccd13f4c72bcffed5ab175f3b3d4b04c4f9e389aab74",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 93004
+}

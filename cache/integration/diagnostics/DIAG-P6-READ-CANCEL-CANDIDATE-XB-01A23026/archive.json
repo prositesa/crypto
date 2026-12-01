@@ -1,0 +1,27 @@
+{
+  "label": "DIAG-P6-READ-CANCEL-CANDIDATE-XB-01A23026",
+  "qualifying": false,
+  "scope": "diagnostic only; not exact committed source or phase acceptance",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-read-owned-time-bounded-01a23026",
+  "recorded_head": "d480a92ff6320d78e393e7c8ce3f1149a37eb463",
+  "source_status_before": [
+    " M src/trader/adapters/base/sbox_verbs.py",
+    " M tests/unit/adapters/binance/test_recon_reads.py"
+  ],
+  "source_status_after": [
+    " M src/trader/adapters/base/sbox_verbs.py",
+    " M tests/unit/adapters/binance/test_recon_reads.py"
+  ],
+  "source_dirty_at_run": true,
+  "terminal": true,
+  "exit": 1,
+  "outcomes": {
+    "failed": 1,
+    "passed": 115
+  },
+  "tested_git_binary_diff_sha256": "388a96e8add148ee9f5590976df8883d7c7cae7733fa817f296d3fc44379f0cd",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-READ-CANCEL-CANDIDATE-XB-01A23026.zip",
+  "sha256": "e50523eee84132f2d9d69f802d2447fbfbe7ef7e4589009f891dd8a8b297ac29",
+  "verification": "qualify.archive_logs CRC and byte readback",
+  "failure_fingerprint": "9f7675287d13c848b03eefa3d5f8c384ac778975171fdb8e3daea35b631bb270"
+}

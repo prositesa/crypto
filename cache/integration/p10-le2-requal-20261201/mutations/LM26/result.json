@@ -1,0 +1,124 @@
+{
+ "schema": "p10-le2-impact-mutation/1",
+ "id": "LM26",
+ "status": "KILLED_EXPECTED_ARCHIVED_CLEANED",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "MUT-P10-LE2-LM26-XB",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-le2-requal-20261201\\mutations\\LM26\\source",
+ "branch": "codex/p10-le2-mut-lm26-e4de",
+ "control_head": "cde71e9c3e1e31660f92d658356cd321bb45e04d",
+ "control_tree": "b16788119a8541cc35d9fa7d643c03292b65c070",
+ "controls": [
+  {
+   "label": "QUAL-P10-LE2-CURRENT-XB",
+   "result_sha256": "13f6b718b994c4b5d5c907755f92e46faae2a03a83ae4d0eef5fadf31c5ddf41",
+   "receipt_sha256": "aad45c84d2911e0d9594aa388c212ad0b6f9ca319c3d896b8b1032cd4284c14c",
+   "archive_sha256": "495803bdb2c8ef5c9005b6beb12975cd9db2a3d420fc2500c498f51a73b376d2",
+   "passed": 1939
+  },
+  {
+   "label": "QUAL-P10-LE2-CURRENT-XA",
+   "result_sha256": "17257d36c3164bfcfb6d9ed739d8e9130f3c7d776c59b64cba30ef52f81df39a",
+   "receipt_sha256": "df667feeebdaa8db7bb2fa981e270fb9c649bf3526e8ebcf4e75b1437b959adf",
+   "archive_sha256": "d16fe109944ede0327597bbacbaa4698a75f86f759cab87a58208c792450eb48",
+   "passed": 72
+  }
+ ],
+ "plan_sha256": "c752608bb257c85405799bd72f675b739318e99af50edd1e14a402645e23d80c",
+ "mutation": {
+  "id": "LM26",
+  "original_order": 16,
+  "description": "per-symbol LOOSEN accepted",
+  "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+  "metadata_line": 89,
+  "file": "src/trader_domain/learn_adapt.py",
+  "source_sha256": "3555b56c30413e8f944155f33436916ba858e6cfa82f7444beba93d611ed1d92",
+  "edits": [
+   {
+    "old": "if classify_change(payload) is Direction.LOOSEN or shortened:",
+    "new": "if shortened:",
+    "current_old_occurrences": 1
+   }
+  ],
+  "selector": "tests/unit/learn/test_adapt.py::test_symbol_downward_only_including_time_extension_and_human_restore",
+  "test_file": "tests/unit/learn/test_adapt.py",
+  "test_sha256": "d866fc77ff317b555865687f373e90dd07ea967ef464b294a096eed618cd411f",
+  "historical": {
+   "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+   "table_line": 24,
+   "status": "KILLED",
+   "first_failure": "FAILED tests/unit/learn/test_adapt.py::test_symbol_downward_only_including_time_extension_and_human_restore"
+  },
+  "action": "REPLAY",
+  "status": "NOT_RUN",
+  "expected_failure_markers": [
+   "AssertionError",
+   "DID NOT RAISE"
+  ],
+  "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LM26/result.json",
+  "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LM26/source",
+  "expected_failure": "Selected node call-phase assertion or semantic constructor rejection caused by this exact mutant; collection/import/setup/teardown errors do not kill the mutant.",
+  "impact_reason": "The selected complete adaptation kill node uses changed fresh-dictionary fixture construction and/or current manifest identity serialization. This is an impact replay; it does not assert that the helper caused the old first failure."
+ },
+ "worktree_removed": true,
+ "original30_disposition": "16 impact replays/13 unchanged historical kills/1 legitimate equivalent; old31 counted LM28 twice; no173 campaign",
+ "product_execution_on_windows": false,
+ "head": "bbb10486c6065948825d1087e99457309007ec10",
+ "tree": "10bbe8bdea1eaadcd517c45e315bebb245e1ee82",
+ "before": {
+  "utc": "2026-12-01T16:40:59Z",
+  "head": "bbb10486c6065948825d1087e99457309007ec10",
+  "tree": "10bbe8bdea1eaadcd517c45e315bebb245e1ee82",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2789,
+  "tracked_index_sha256": "031fe73cfa562484545b146ef92bf8974aeda948048b89c817235534c33982f5"
+ },
+ "source_after_sha256": "fbb75d3db85143fa3c97d372c606544bec0d688f2df90e02dd2e1316a1dbdc4c",
+ "actual_exit": 1,
+ "after": {
+  "utc": "2026-12-01T16:42:29Z",
+  "head": "bbb10486c6065948825d1087e99457309007ec10",
+  "tree": "10bbe8bdea1eaadcd517c45e315bebb245e1ee82",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2789,
+  "tracked_index_sha256": "031fe73cfa562484545b146ef92bf8974aeda948048b89c817235534c33982f5"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "outcomes": {
+  "failed": 1
+ },
+ "failures": [
+  {
+   "id": "tests/unit/learn/test_adapt.py::test_symbol_downward_only_including_time_extension_and_human_restore",
+   "kind": "failed",
+   "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+   "lines": [
+    "E   Failed: DID NOT RAISE ValueError"
+   ]
+  }
+ ],
+ "actual_failure_fingerprints": [
+  "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17"
+ ],
+ "skips": {},
+ "deselected": 0,
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 93584,
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\MUT-P10-LE2-LM26-XB.zip",
+ "archive_sha256": "c32f978fb684ae9558bc0b74fb685c4981d97470aa9afbef2bc5ac6c69a6940b",
+ "archive_crc_and_source_bytes_verified": true,
+ "archive_member_sha256": {
+  "workflow/diagnostic.json": "b5e68c18470387291c318dd43231472a97598697764647e3f361f1607854a38a",
+  "workflow/diagnostic.process.json": "2942719b5e918967ac91bc0bcd7a3c39fbd827c77c4bd4a397f68e8e67ea59b3",
+  "workflow/diagnostic.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "workflow/diagnostic.stdout.txt": "d2806d25dc368c07a5e73e8bafbc699fe2fd9bd2f9b1c18d29a62c835bb7f8af",
+  "workflow/mutation-association.json": "be9d03d75ff5348eb48b36317d5430d030947c9efea18649333ef6a80b05e5d1",
+  "linux-gate/run-0001/pytest-B.log": "593ab510619b5ae23cc8c343cfda17d2477845c10c810a3a148e973ce42b86d9",
+  "linux-gate/run-0001/summary.json": "4004cd25cc03a93fd2af04c8e686bff000c0d18cea315b0b7f7d176b219fbf26"
+ },
+ "cleanup_method": "official qualify.cleanup",
+ "retained_commit_ref": "refs/heads/codex/p10-le2-mut-lm26-e4de"
+}

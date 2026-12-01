@@ -1,0 +1,117 @@
+{
+ "schema": "p10-le2-impact-mutation/1",
+ "id": "LM27",
+ "status": "EXPECTED_SELECTED_SEMANTIC_KILL",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "MUT-P10-LE2-LM27-XB",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-le2-requal-20261201\\mutations\\LM27\\source",
+ "branch": "codex/p10-le2-mut-lm27-e4de",
+ "control_head": "cde71e9c3e1e31660f92d658356cd321bb45e04d",
+ "control_tree": "b16788119a8541cc35d9fa7d643c03292b65c070",
+ "controls": [
+  {
+   "label": "QUAL-P10-LE2-CURRENT-XB",
+   "result_sha256": "13f6b718b994c4b5d5c907755f92e46faae2a03a83ae4d0eef5fadf31c5ddf41",
+   "receipt_sha256": "aad45c84d2911e0d9594aa388c212ad0b6f9ca319c3d896b8b1032cd4284c14c",
+   "archive_sha256": "495803bdb2c8ef5c9005b6beb12975cd9db2a3d420fc2500c498f51a73b376d2",
+   "passed": 1939
+  },
+  {
+   "label": "QUAL-P10-LE2-CURRENT-XA",
+   "result_sha256": "17257d36c3164bfcfb6d9ed739d8e9130f3c7d776c59b64cba30ef52f81df39a",
+   "receipt_sha256": "df667feeebdaa8db7bb2fa981e270fb9c649bf3526e8ebcf4e75b1437b959adf",
+   "archive_sha256": "d16fe109944ede0327597bbacbaa4698a75f86f759cab87a58208c792450eb48",
+   "passed": 72
+  }
+ ],
+ "plan_sha256": "c752608bb257c85405799bd72f675b739318e99af50edd1e14a402645e23d80c",
+ "mutation": {
+  "id": "LM27",
+  "original_order": 17,
+  "description": "direction-register miss treated as NEUTRAL",
+  "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+  "metadata_line": 93,
+  "file": "src/trader_domain/learn_adapt.py",
+  "source_sha256": "3555b56c30413e8f944155f33436916ba858e6cfa82f7444beba93d611ed1d92",
+  "edits": [
+   {
+    "old": "else register.get(checked.slot, Direction.LOOSEN)",
+    "new": "else register.get(checked.slot, Direction.NEUTRAL)",
+    "current_old_occurrences": 1
+   },
+   {
+    "old": "    elif spec is None:\n        result = Direction.LOOSEN",
+    "new": "    elif spec is None:\n        result = Direction.NEUTRAL",
+    "current_old_occurrences": 1
+   }
+  ],
+  "selector": "tests/unit/learn/test_adapt.py::test_missing_parameter_register_is_loosen_not_neutral_and_cannot_apply",
+  "test_file": "tests/unit/learn/test_adapt.py",
+  "test_sha256": "d866fc77ff317b555865687f373e90dd07ea967ef464b294a096eed618cd411f",
+  "historical": {
+   "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+   "table_line": 25,
+   "status": "KILLED",
+   "first_failure": "FAILED tests/unit/learn/test_adapt.py::test_missing_parameter_register_is_loosen_not_neutral_and_cannot_apply"
+  },
+  "action": "REPLAY",
+  "status": "NOT_RUN",
+  "expected_failure_markers": [
+   "AssertionError",
+   "DID NOT RAISE"
+  ],
+  "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LM27/result.json",
+  "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LM27/source",
+  "expected_failure": "Selected node call-phase assertion or semantic constructor rejection caused by this exact mutant; collection/import/setup/teardown errors do not kill the mutant.",
+  "impact_reason": "The selected complete adaptation kill node uses changed fresh-dictionary fixture construction and/or current manifest identity serialization. This is an impact replay; it does not assert that the helper caused the old first failure."
+ },
+ "worktree_removed": false,
+ "original30_disposition": "16 impact replays/13 unchanged historical kills/1 legitimate equivalent; old31 counted LM28 twice; no173 campaign",
+ "product_execution_on_windows": false,
+ "head": "ae21bc57611fbed1abe38f364e3bb3d98fc2f59e",
+ "tree": "24a1baa7ab9b5697bd748c9371cab6d76182ea19",
+ "before": {
+  "utc": "2026-12-01T16:43:51Z",
+  "head": "ae21bc57611fbed1abe38f364e3bb3d98fc2f59e",
+  "tree": "24a1baa7ab9b5697bd748c9371cab6d76182ea19",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2789,
+  "tracked_index_sha256": "2b347b02e28535795c314f1b1ada1b3336319cce974eb3c0725dd8f417d63721"
+ },
+ "source_after_sha256": "af6ecb05defc934b2b101f95161f41d1337d2da0bb1882d9babfc9554293bbbf",
+ "actual_exit": 1,
+ "after": {
+  "utc": "2026-12-01T16:46:45Z",
+  "head": "ae21bc57611fbed1abe38f364e3bb3d98fc2f59e",
+  "tree": "24a1baa7ab9b5697bd748c9371cab6d76182ea19",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2789,
+  "tracked_index_sha256": "2b347b02e28535795c314f1b1ada1b3336319cce974eb3c0725dd8f417d63721"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "outcomes": {
+  "failed": 1
+ },
+ "failures": [
+  {
+   "id": "tests/unit/learn/test_adapt.py::test_missing_parameter_register_is_loosen_not_neutral_and_cannot_apply",
+   "kind": "failed",
+   "fingerprint": "da95fe3900fd1e69e13515253f37f6c07422ee8a7f1a0413c600d22477f94ed9",
+   "lines": [
+    "E   AssertionError: assert <Direction.NEUTRAL: 'NEUTRAL'> is <Direction.LOOSEN: 'LOOSEN'>",
+    "E    +  where <Direction.NEUTRAL: 'NEUTRAL'> = classify_change(ParamChange(kind='PARAM', rule_version_id='rv_00000000000000000000000000', new_rule_version_id='rv_11111111111111111111111111', new_version_label='v1.1', name='threshold', old=Decimal('10'), new=Decimal('11'), predicted_frequency_before=Decimal('10'), predicted_frequency_after=Decimal('10')))",
+    "E    +  and   <Direction.LOOSEN: 'LOOSEN'> = Direction.LOOSEN"
+   ]
+  }
+ ],
+ "actual_failure_fingerprints": [
+  "da95fe3900fd1e69e13515253f37f6c07422ee8a7f1a0413c600d22477f94ed9"
+ ],
+ "skips": {},
+ "deselected": 0,
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 93100
+}

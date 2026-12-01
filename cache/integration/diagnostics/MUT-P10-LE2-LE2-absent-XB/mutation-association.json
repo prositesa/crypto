@@ -1,0 +1,116 @@
+{
+ "schema": "p10-le2-impact-mutation/1",
+ "id": "LE2-absent",
+ "status": "EXPECTED_SELECTED_SEMANTIC_KILL",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "MUT-P10-LE2-LE2-absent-XB",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-le2-requal-20261201\\mutations\\LE2-absent\\source",
+ "branch": "codex/p10-le2-mut-le2-absent-e4de",
+ "control_head": "cde71e9c3e1e31660f92d658356cd321bb45e04d",
+ "control_tree": "b16788119a8541cc35d9fa7d643c03292b65c070",
+ "controls": [
+  {
+   "label": "QUAL-P10-LE2-CURRENT-XB",
+   "result_sha256": "13f6b718b994c4b5d5c907755f92e46faae2a03a83ae4d0eef5fadf31c5ddf41",
+   "receipt_sha256": "aad45c84d2911e0d9594aa388c212ad0b6f9ca319c3d896b8b1032cd4284c14c",
+   "archive_sha256": "495803bdb2c8ef5c9005b6beb12975cd9db2a3d420fc2500c498f51a73b376d2",
+   "passed": 1939
+  },
+  {
+   "label": "QUAL-P10-LE2-CURRENT-XA",
+   "result_sha256": "17257d36c3164bfcfb6d9ed739d8e9130f3c7d776c59b64cba30ef52f81df39a",
+   "receipt_sha256": "df667feeebdaa8db7bb2fa981e270fb9c649bf3526e8ebcf4e75b1437b959adf",
+   "archive_sha256": "d16fe109944ede0327597bbacbaa4698a75f86f759cab87a58208c792450eb48",
+   "passed": 72
+  }
+ ],
+ "plan_sha256": "c752608bb257c85405799bd72f675b739318e99af50edd1e14a402645e23d80c",
+ "mutation": {
+  "id": "LE2-absent",
+  "original_order": 24,
+  "description": "unlisted symbol makes m_learn UNKNOWN again",
+  "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+  "metadata_line": 123,
+  "file": "src/trader_domain/learn_adapt.py",
+  "source_sha256": "3555b56c30413e8f944155f33436916ba858e6cfa82f7444beba93d611ed1d92",
+  "edits": [
+   {
+    "old": "    if bound is None or execution is None:\n        return None\n",
+    "new": "    if bound is None or execution is None or all(\n        x.symbol != query.symbol for x in current.symbol_throttles\n    ):\n        return None\n",
+    "current_old_occurrences": 1
+   }
+  ],
+  "selector": "tests/unit/learn/test_adapt.py::test_adapt_view_book_scope_missing_factors_and_expiry",
+  "test_file": "tests/unit/learn/test_adapt.py",
+  "test_sha256": "d866fc77ff317b555865687f373e90dd07ea967ef464b294a096eed618cd411f",
+  "historical": {
+   "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+   "table_line": 32,
+   "status": "KILLED",
+   "first_failure": "FAILED tests/unit/learn/test_adapt.py::test_adapt_view_book_scope_missing_factors_and_expiry"
+  },
+  "action": "REPLAY",
+  "status": "NOT_RUN",
+  "expected_failure_markers": [
+   "AssertionError",
+   "DID NOT RAISE"
+  ],
+  "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LE2-absent/result.json",
+  "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LE2-absent/source",
+  "expected_failure": "Selected node call-phase assertion or semantic constructor rejection caused by this exact mutant; collection/import/setup/teardown errors do not kill the mutant.",
+  "impact_reason": "The selected current book-scoped view test is renamed and exercises changed ManifestView.version/state plus changed fresh-dictionary fixture construction."
+ },
+ "worktree_removed": false,
+ "original30_disposition": "16 impact replays/13 unchanged historical kills/1 legitimate equivalent; old31 counted LM28 twice; no173 campaign",
+ "product_execution_on_windows": false,
+ "head": "15cf868433290bb73e998764237b46bb55672ca1",
+ "tree": "e8c593f32feaecd55ba2e39ec5e99ba0dfc68145",
+ "before": {
+  "utc": "2026-12-01T16:57:59Z",
+  "head": "15cf868433290bb73e998764237b46bb55672ca1",
+  "tree": "e8c593f32feaecd55ba2e39ec5e99ba0dfc68145",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2789,
+  "tracked_index_sha256": "61c160c9af41bc2c86929f164320c780da228c87a4256493e85af1d50a49f5a7"
+ },
+ "source_after_sha256": "80e1f686030011deebbdac320a100b3202c904082490d40c66c313895b314920",
+ "actual_exit": 1,
+ "after": {
+  "utc": "2026-12-01T17:00:08Z",
+  "head": "15cf868433290bb73e998764237b46bb55672ca1",
+  "tree": "e8c593f32feaecd55ba2e39ec5e99ba0dfc68145",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2789,
+  "tracked_index_sha256": "61c160c9af41bc2c86929f164320c780da228c87a4256493e85af1d50a49f5a7"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "outcomes": {
+  "failed": 1
+ },
+ "failures": [
+  {
+   "id": "tests/unit/learn/test_adapt.py::test_adapt_view_book_scope_missing_factors_and_expiry",
+   "kind": "failed",
+   "fingerprint": "a2402991a75117ff3118da57f77d477eba2f4867dc8c40e549435736349311ab",
+   "lines": [
+    "E   AssertionError: assert None == Decimal('0.125')",
+    "E    +  where None = multiplier(CellKey(lineage_id='lineage', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, regime_bucket=<RegimeBucket.RANGE_NORMAL: 'RANGE_NORMAL'>), 'ETHUSDT', <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, 1, now_ns=999)",
+    "E    +    where multiplier = ManifestView(manifest=AdaptationSet(schema_version=1, adapt_set_id='ads_00000000000000000000000000', release_id='release-observed', parent_ads_id=None, champions=(ChampionBinding(lineage_id='lineage', rule_version_id='rv_00000000000000000000000000'),), challengers=(), cells=(CellBinding(cell=CellKey(lineage_id='lineage', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO",
+    "E    +    and   CellKey(lineage_id='lineage', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, regime_bucket=<RegimeBucket.RANGE_NORMAL: 'RANGE_NORMAL'>) = cell()",
+    "E    +    and   <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'> = CellKey(lineage_id='lineage', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, regime_bucket=<RegimeBucket.RANGE_NORMAL: 'RANGE_NORMAL'>).family",
+    "E    +      where CellKey(lineage_id='lineage', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, regime_bucket=<RegimeBucket.RANGE_NORMAL: 'RANGE_NORMAL'>) = cell()",
+    "E    +  and   Decimal('0.125') = D('0.125')"
+   ]
+  }
+ ],
+ "actual_failure_fingerprints": [
+  "a2402991a75117ff3118da57f77d477eba2f4867dc8c40e549435736349311ab"
+ ],
+ "skips": {},
+ "deselected": 0,
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 93256
+}

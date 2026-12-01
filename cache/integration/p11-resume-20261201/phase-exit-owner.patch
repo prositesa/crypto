@@ -1,0 +1,63 @@
+--- a/src/trader/config/keys.py
++++ b/src/trader/config/keys.py
+@@ -189,11 +189,14 @@
+     "user_acceptance_checks",
+ )
+ PHASE_5_EXIT_NAMES: Final = (*PHASE_5_AR_EXIT_NAMES, *PHASE_5_PLAN_EXIT_NAMES)
++# Existing AR-P-11 recorded check names, never Settings defaults or evidence.
++PHASE_11_EXIT_NAMES: Final = ("verify_deadline_breaches", "campaign_runs")
+ PHASE_EXIT_NAMES: Final = MappingProxyType(
+     {
+         1: (*PHASE_1_EXIT_NAMES, *COMMON_EXIT_NAMES),
+         4: (*PHASE_4_EXIT_NAMES, *COMMON_EXIT_NAMES),
+         5: (*PHASE_5_EXIT_NAMES, *COMMON_EXIT_NAMES),
++        11: (*PHASE_11_EXIT_NAMES, *COMMON_EXIT_NAMES),
+     }
+ )
+ # The result an exit check must record for its phase to pass: "= true" in AR-P-01 and AR-P-00. A
+--- a/docs/README.md
++++ b/docs/README.md
+@@ -223,7 +223,7 @@
+ | 8 | Gemini provider and local model | `providers/gemini` for `agy_cli`, a connected provider signed in only through its official login relayed by the portal: spec, parsers and fixtures (B5); pre-call checks, agy settings merge-write, runner wiring, sign-in relay and canary, its only health check (B6); the NOT_ALLOWED terms chip shown as information; Gemini never decides alone. Local model (`providers/local`, Ollama bridge, role limits): here by RD-Q-02, which stays in force; moving it to brain plan B14 inside Phase 9 is proposed and awaits the user's answer. Grok (user decision 2026-11-09, `spec/readme-answers.md` GROK-P8-20261109): `providers/grok` for the official Grok Build CLI of xAI (`grok`), under the same rules as the other providers: official sign-in relayed by the portal, no API key in the main path where that is possible, parsers and fixtures, runner wiring and a canary. Kimi (user decision 2026-11-09, `spec/readme-answers.md` KIMI-P8-20261109): `providers/kimi` for the official Kimi Code CLI of Moonshot AI (`kimi`), under the same rules as Grok; if it uses the Kimi subscription that the user said on 2026-11-09 has ended (KIMI-ENDED-20261109), connecting it needs that subscription renewed, which is the user's act. Phase 8 therefore covers Gemini (`agy_cli`), the local model (Ollama), Grok and Kimi, its formal exit still follows Phase 7's, and the scope of Phases 5 and 6 is unchanged. | ALIGNED 2026-10-29 (ARCHITECTURE AR-P-08): B5 and B6 tests and mutations for `agy_cli`; one repair per answer, abstention and seat fallback; B12 router acceptance: one cycle produces PREDICTION records from Claude, then Gemini. Exit names await the user's approval. SUPERSEDED or VOID: the DISABLED slot and `gemini_enabled_without_prb12` = false (RD-Q-24, superseded 2026-10-15 and 2026-10-23); `prb15_thresholds_met` = true and PRB-14, 15, 16 as gates (void PRB-nn plan) |
+ | 9 | Multi-AI routing and ensemble | `Router`, `Budget`, `ProvMgr`, AAL, ensemble modes, `ProvPerf` recording, first GOVERN cycle | AAL outage scenarios; no decision under AI_NONE; coalescing and TTL. Keys: `aal_scenarios_pass` = all, `invented_decisions` = 0 |
+ | 10 | AI opportunity detection | `OppEngine`, `SCAN_DUE`, ENTRY cycle in OBSERVE, grounding check | Id determinism; replay gives one intent; an invented number is rejected. Keys: `ungrounded_to_intent` = 0, `observe_days` = 7 |
+-| 11 | Position management | MANAGE cycle, POSITION_MANAGER, `modify_protection`, `close_position`, wind-down | `SimExchange` campaigns: deadline, rejected stop, replace gap, INV-04. Keys: `verify_deadline_breaches` = 0, `campaign_runs` = 1000 |
++| 11 | Position management | MANAGE cycle, PositionManager, ProtectionDesk.move_stop, risk-reducing close and wind-down | Fixed-seed OP16/OP18 `SimExchange` campaigns once on x86: deadline, rejected stop and INV-04, with RC-U after each run. Replacement mechanics/evidence reuse P5; Phase 11 calls move_stop. Recorded exit targets: `verify_deadline_breaches` = 0, `campaign_runs` = 1000. Native start/order/durable/recovery and the final train remain required. |
+ | 12 | Backtesting | `LabWorker`, Strategy Spec format, fill model | Known answers; rerun hash; look-ahead probe; `LEAKY_REPLAY` excluded. Key: `leakage_flags` = 0 |
+ | 13 | Paper trading | `PaperBroker`; books OBSERVE, PAPER, SHADOW in separate tables; SHADOW validation path | SHADOW creates no order: a transport spy over the HTTP layer allows only reads, the listen-key calls and `order/test`, and fails on any other method and path; a second scenario with a real position allows only reduce-only or protective requests and cancels by id. Keys: `shadow_order_creating_requests` = 0, `shadow_non_allowlisted_requests` = 0, `paper_soak_days` = 7 |
+ | 14 | Learning engine | `Learn`: journal, autopsies, counterfactuals, patterns, reports, outcome labels, calibration | One autopsy per closed trade; INSUFFICIENT_DATA floor; no write path to live parameters (M§28). Keys: `autopsy_coverage` = 1.0, `live_parameter_write_paths` = 0 |
+--- a/docs/ARCHITECTURE.md
++++ b/docs/ARCHITECTURE.md
+@@ -375,7 +375,7 @@
+ | AR-P-08 | 8 Gemini provider, local model | `providers/gemini` for `agy_cli`: the official Antigravity CLI on the user's own Google subscription, signed in only through its official login (the code from accounts.google.com pasted through the portal relay); a real, connected provider, not a DISABLED slot (decision of 2026-10-23). Spec, parsers and fixtures (B5); the pre-call checks and the agy settings merge-write of `providers/gemini`, runner wiring, PTY sign-in relay and canary (B6, under AMENDMENT 6), the canary being its only health check because agy documents no status command; the terms chip NOT_ALLOWED (a vendor-support fact, `trader_domain.brain_catalog`) shown beside the Enable switch as information, enabling being the user's explicit act; Gemini works with the other brains and never decides alone (readme-answers, 2026-10-15). Local model: see the exit cell. Grok (user decision 2026-11-09, `spec/readme-answers.md` GROK-P8-20261109): `providers/grok` for the official Grok Build CLI of xAI (`grok`), under the same rules as the other providers: official sign-in relayed by the portal, no API key in the main path where that is possible, parsers and fixtures, runner wiring and a canary. Kimi (user decision 2026-11-09, `spec/readme-answers.md` KIMI-P8-20261109): `providers/kimi` for the official Kimi Code CLI of Moonshot AI (`kimi`), under the same rules as Grok; if it uses the Kimi subscription that the user said on 2026-11-09 has ended (KIMI-ENDED-20261109), connecting it needs that subscription renewed, which is the user's act. Phase 8 therefore covers Gemini (`agy_cli`), the local model (Ollama), Grok and Kimi, its formal exit still follows Phase 7's, and the scope of Phases 5 and 6 is unchanged. | B5 and B6 tests and mutations as in AR-P-07, for `agy_cli`; at most one repair call per schema-breaking answer, a failed repair counts as an abstention for that round only and the seat may fall back to the next brain for the role so the opportunity is not lost; no brain decides alone, because the moderator decides after the debate rounds (readme-answers 2026-10-15; brain plan C24); B12 router acceptance: one cycle produces PREDICTION records from Claude, then Gemini | ALIGNED 2026-10-29: the Phase 8 exit names are not registered yet (`keys.PHASE_EXIT_NAMES` has no entry for phase 8); a proposal awaits the user's approval, as in AR-P-07, and the formal exit follows Phase 7's (M§84). Local model (`providers/local`, bridge, D-33 limits; former tests PRB-14, 15, 16 and "AI_LOCAL_ONLY drops risk-increasing tools"): here by RD-Q-02, which stays in force; moving it to brain plan B14 inside Phase 9 is proposed and awaits the user's answer. VOID or SUPERSEDED: the DISABLED Gemini slot and `gemini_enabled_without_prb12` = false (RD-Q-24, superseded on 2026-10-15 and 2026-10-23); `prb15_thresholds_met` = true rests on the void PRB-nn plan |
+ | AR-P-09 | 9 Routing, ensemble | `Router`, `Budget`, `ProvMgr`, AAL, ensemble modes, `ProvPerf` recording, first GOVERN cycle | AAL outage scenarios; no decision under AI_NONE; coalescing, TTL | `aal_scenarios_pass` = all; `invented_decisions` = 0 |
+ | AR-P-10 | 10 AI opportunity detection | Pure L0 scanning and predicates; Intel candidates; PlanBook, ArmingBook, TriggerEngine and FastLane under brain authority | OP0 pure-package contracts and PLN-1..10; deterministic ids, replay, fail-closed authority and risk checks | Full OP0-OP14 and V10 evidence required; Phase 11 and shared hardening remain separately tracked |
+-| AR-P-11 | 11 Position management | ExitEngine and ReviewDue; risk-reducing management, protection and wind-down | MANAGE validation, deterministic exit reasons, deadlines, replacement safety and held-position reviews | Full Phase 11 acceptance remains separate from Phase 10 package reservation |
++| AR-P-11 | 11 Position management | ExitEngine and ReviewDue; risk-reducing management, protection and wind-down | MANAGE validation, deterministic exit reasons, deadlines and held-position reviews; ProtectionDesk.move_stop and P5 replacement evidence | `verify_deadline_breaches` = 0; `campaign_runs` = 1000 in fixed-seed OP16/OP18 SimExchange campaigns once on x86, RC-U after each run. Native start/order/durable/recovery and the final train remain required; Phase 11 acceptance is separate from Phase 10 package reservation. |
+ | AR-P-12 | 12 Backtesting | `LabWorker`, Strategy Spec format, fill model | known answers; rerun hash; look-ahead probe; `LEAKY_REPLAY` excluded | `leakage_flags` = 0 |
+ | AR-P-13 | 13 Paper trading | `PaperBroker`; books OBSERVE, PAPER, SHADOW; separate tables (AR-D-03); SHADOW validation path (local checks, `order/test` where proven) | SHADOW creates no order. A transport spy at the HTTP layer (AR-D-06) over a scenario with `live_authorized` false and no real position or protection permits only `GET` reads, `POST`, `PUT` and `DELETE` on `/fapi/v1/listenKey` (BX-STR-01) and `POST /fapi/v1/order/test` (BX-ORD-10, counted apart), and fails on any other method and path: an allow-list, so a new order endpoint cannot slip through API drift (BX-DC-18). The test names the forbidden set: `POST` and `PUT /fapi/v1/order`, `POST /fapi/v1/batchOrders`, `POST /fapi/v1/algoOrder` (BX-RL-04) and the WebSocket API methods `order.place`, `order.modify`, `algoOrder.place` (BX-ENV-06). A second scenario with a real position (STOP LIVE wind-down, D-16) asserts every request outside the allow-list is a close or protective placement with a reduce-only or protective role (`red`, `cls`, `stp`, `tkp`, `trl`, `emg`, `bkp`, and `brc`, `dmt` of EX-11), or a cancel by id of our own order, and none has role `ent`, `add` or `rpl`. No `paper_*` path to real PnL | `shadow_order_creating_requests` = 0; `shadow_non_allowlisted_requests` = 0; `paper_soak_days` = 7 |
+ | AR-P-14 | 14 Learning engine | `Learn`: journal, autopsies, counterfactuals, patterns, reports, outcome labels, calibration | one autopsy per closed trade; INSUFFICIENT_DATA floor (E-06); no write path to live parameters (M§28) | `autopsy_coverage` = 1.0; `live_parameter_write_paths` = 0 |
+--- a/tests/unit/config/test_posture_and_phase_gate.py
++++ b/tests/unit/config/test_posture_and_phase_gate.py
+@@ -457,3 +457,21 @@
+ @given(st.sets(st.integers(min_value=-2, max_value=25)))
+ def test_the_lock_is_open_exactly_when_all_of_1_to_19_are_present(passed: set[int]) -> None:
+     assert live_lock_open(passed, 19) == all(phase in passed for phase in range(1, 20))
++
++
++def test_phase_11_registers_recorded_checks_without_accepting_missing_evidence() -> None:
++    names = (
++        "verify_deadline_breaches",
++        "campaign_runs",
++        "regression_green",
++        "docs_updated",
++        "user_approval",
++    )
++    assert exit_names(11) == names
++    absent = evaluate_phase_exit(11, {})
++    assert not absent.passed
++    assert absent.missing == names
++    for omitted in names:
++        results = dict.fromkeys(names, True)
++        del results[omitted]
++        assert not evaluate_phase_exit(11, results).passed

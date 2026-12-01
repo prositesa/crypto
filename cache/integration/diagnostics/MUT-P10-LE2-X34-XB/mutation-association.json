@@ -1,0 +1,101 @@
+{
+ "schema": "p10-le2-impact-mutation/1",
+ "id": "X34",
+ "status": "EXPECTED_SELECTED_SEMANTIC_KILL",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "MUT-P10-LE2-X34-XB",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-le2-requal-20261201\\mutations-extra\\X34\\source",
+ "branch": "codex/p10-le2-mut-x34-e4de",
+ "control_head": "cde71e9c3e1e31660f92d658356cd321bb45e04d",
+ "control_tree": "b16788119a8541cc35d9fa7d643c03292b65c070",
+ "controls": [
+  {
+   "label": "QUAL-P10-LE2-CURRENT-XB",
+   "result_sha256": "13f6b718b994c4b5d5c907755f92e46faae2a03a83ae4d0eef5fadf31c5ddf41",
+   "receipt_sha256": "aad45c84d2911e0d9594aa388c212ad0b6f9ca319c3d896b8b1032cd4284c14c",
+   "archive_sha256": "495803bdb2c8ef5c9005b6beb12975cd9db2a3d420fc2500c498f51a73b376d2",
+   "passed": 1939
+  },
+  {
+   "label": "QUAL-P10-LE2-CURRENT-XA",
+   "result_sha256": "17257d36c3164bfcfb6d9ed739d8e9130f3c7d776c59b64cba30ef52f81df39a",
+   "receipt_sha256": "df667feeebdaa8db7bb2fa981e270fb9c649bf3526e8ebcf4e75b1437b959adf",
+   "archive_sha256": "d16fe109944ede0327597bbacbaa4698a75f86f759cab87a58208c792450eb48",
+   "passed": 72
+  }
+ ],
+ "plan_sha256": "43adfc8f1495a48a685762828f31505492f673e97b8074f884ff97321bc1dc5b",
+ "mutation": {
+  "id": "X34",
+  "status": "NOT_RUN",
+  "action": "REPLAY_ACCEPTED_EXTRA_IMPACT",
+  "description": "empty-leg VWAP not refused explicitly",
+  "association_group": "empty_vwap_api",
+  "file": "src/trader_domain/learn_records.py",
+  "source_sha256": "f3859bea94b7ebc114788f6f69ac496abefbfd0fa51c762cd68ff0beec319d5d",
+  "edits": [
+   {
+    "old": "    if not legs:\n        raise ValueError(\"a VWAP needs at least one fill\")\n",
+    "new": "",
+    "current_old_occurrences": 1
+   }
+  ],
+  "selector": "tests/unit/learn/test_records.py::test_vwaps_are_the_exact_quantity_weighted_fills_of_the_legs",
+  "test_file": "tests/unit/learn/test_records.py",
+  "test_sha256": "1f826c88cd9474e7085ce45b149f7ae60dba01de0d6517f00bb56e477d84dc1a",
+  "historical_first_killer": "tests/unit/learn/test_records.py::test_vwaps_are_the_exact_fills_of_the_legs_linear_and_inverse",
+  "expected_failure_markers": [
+   "ZeroDivisionError"
+  ],
+  "expected_failure": "Fraction zero division from empty-fill call after deleting the explicit empty-VWAP refusal; selected call phase only.",
+  "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations-extra/X34/source",
+  "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations-extra/X34/result.json"
+ },
+ "worktree_removed": false,
+ "accepted_extra_disposition": "143 accepted extra rows:10 impact replays/128 historical reuse/5 user-removed; original30 plan remains separate",
+ "product_execution_on_windows": false,
+ "head": "26e34167f5de97df6839cea8caf2cf69cf5b8490",
+ "tree": "900aca23e813a9865528f7d424f87ce58cace954",
+ "before": {
+  "utc": "2026-12-01T17:23:41Z",
+  "head": "26e34167f5de97df6839cea8caf2cf69cf5b8490",
+  "tree": "900aca23e813a9865528f7d424f87ce58cace954",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2789,
+  "tracked_index_sha256": "134d7da12fd04ef659b83627793daaee09ce8fc0fb5e730cbf5f9017ed3d4a74"
+ },
+ "source_after_sha256": "3faa357d20e690ae6cbe04f5e1c1f3a31773465db716c7103301410764306b85",
+ "actual_exit": 1,
+ "after": {
+  "utc": "2026-12-01T17:27:39Z",
+  "head": "26e34167f5de97df6839cea8caf2cf69cf5b8490",
+  "tree": "900aca23e813a9865528f7d424f87ce58cace954",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2789,
+  "tracked_index_sha256": "134d7da12fd04ef659b83627793daaee09ce8fc0fb5e730cbf5f9017ed3d4a74"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "outcomes": {
+  "failed": 1
+ },
+ "failures": [
+  {
+   "id": "tests/unit/learn/test_records.py::test_vwaps_are_the_exact_quantity_weighted_fills_of_the_legs",
+   "kind": "failed",
+   "fingerprint": "a0480aee0ddc83f5a4e90e5ff6be35a14fc5408aadcdb977d881832739a8a769",
+   "lines": [
+    "E   ZeroDivisionError: Fraction(1, 0)"
+   ]
+  }
+ ],
+ "actual_failure_fingerprints": [
+  "a0480aee0ddc83f5a4e90e5ff6be35a14fc5408aadcdb977d881832739a8a769"
+ ],
+ "skips": {},
+ "deselected": 0,
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 91848
+}

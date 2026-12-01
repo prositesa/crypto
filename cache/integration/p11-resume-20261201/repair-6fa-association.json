@@ -1,0 +1,227 @@
+{
+  "kind": "FOCUSED_COMPONENT_REPAIR_NOT_FINAL_TRAIN",
+  "old_source": "6fa19600a54806c071c3d82cb3c43b51844b4a69",
+  "new_source": "64bb3e694034d7947d4bbdbcc5f78245d53942b6",
+  "new_tree": "8a44175a8b641b15c0083d5544b49ec6c0426715",
+  "main_included": "f123098f7c3dcc561f8559f01a92aeddadf34417",
+  "changed_inputs": [
+    "M\tdocs/HANDOFF.md",
+    "M\tdocs/evidence/phase-11/report.md",
+    "M\tdocs/spec/readme-answers.md",
+    "M\tpyproject.toml",
+    "M\tscripts/sync_state.py",
+    "M\tsrc/trader_domain/manage_pack.py",
+    "M\ttests/architecture/rules/contracts.py",
+    "M\ttests/architecture/test_import_contracts.py",
+    "M\ttests/integration/campaigns/test_crash_days.py",
+    "M\ttests/unit/position/test_cluster_binding.py",
+    "M\ttests/unit/position/test_manager_recover.py",
+    "M\ttests/unit/position/test_manager_scenarios.py",
+    "M\ttests/unit/scaffold/test_sync_state.py"
+  ],
+  "old_A": {
+    "label": "QUAL-P11-CURRENT-6FA196-A",
+    "status": "RED",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "archive_sha256": "fddb40fcd60e56ebc97e086090276f0dcf3a3b16c7ff6764393c2c22127a2f1a",
+    "failed_ids": [
+      "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "tests/architecture/test_import_contracts.py::test_positions_contract_is_exactly_own_and_l0_without_capability_exemptions",
+      "tests/architecture/test_import_contracts.py::test_positions_new_contract_preflights_actual_native_source",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "tests/integration/campaigns/test_crash_days.py::test_mutant_manager_reducing_before_protection_is_red",
+      "tests/unit/position/test_manager_recover.py::test_mutant_resending_without_status_turns_the_duplicate_golden_red",
+      "tests/unit/position/test_manager_scenarios.py::test_recovery_never_retries_a_request_while_guard_owns_the_symbol"
+    ],
+    "outcomes": {
+      "failed": 7,
+      "passed": 1159
+    }
+  },
+  "old_B": {
+    "label": "QUAL-P11-CURRENT-6FA196-B",
+    "source": "6fa19600a54806c071c3d82cb3c43b51844b4a69",
+    "tree": "d1a440759e202ab649f0191c1a6fc7118440b0a0",
+    "status": "RED",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "archive_sha256": "fa35d1cb34c891f3325e6727617dee74fef855fb77eee9bbfb349da1909ed096",
+    "owned_frozen_removed": true,
+    "outcomes": {
+      "failed": 8,
+      "passed": 5977
+    },
+    "deselected": 0,
+    "failed_ids": [
+      "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "tests/architecture/test_import_contracts.py::test_positions_contract_is_exactly_own_and_l0_without_capability_exemptions",
+      "tests/architecture/test_import_contracts.py::test_positions_new_contract_preflights_actual_native_source",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "tests/integration/campaigns/test_crash_days.py::test_mutant_manager_reducing_before_protection_is_red",
+      "tests/unit/position/test_cluster_binding.py::test_risk_wire_codes_and_entry_action_boundary_are_explicit",
+      "tests/unit/position/test_manager_recover.py::test_mutant_resending_without_status_turns_the_duplicate_golden_red",
+      "tests/unit/position/test_manager_scenarios.py::test_recovery_never_retries_a_request_while_guard_owns_the_symbol"
+    ],
+    "partial_successes_reused": false,
+    "additional_failure_outside_current_repair_scope": "tests/unit/position/test_cluster_binding.py::test_risk_wire_codes_and_entry_action_boundary_are_explicit"
+  },
+  "accepted_main_dependency": {
+    "PR": 253,
+    "tested_source": "7e5d138cf85ceb2fec0e99d70293175d2edba721",
+    "B": 2116,
+    "A": 259,
+    "review": "CLOSED0",
+    "script_and_test_bytes_identical": true,
+    "runtime_timeouts_locks_privacy_unchanged": true
+  },
+  "P11_repair_source_review": {
+    "head": "ad1b24e20bb28c042b298e4392638a45cfc68864",
+    "status": "CLOSED0",
+    "product_rule_TOML_bytes_unchanged_through_new_source": true
+  },
+  "diagnostic_association": {
+    "ad1b": "70PASS/5fixtureFAIL includes original7A cases and actual CLI capability cases",
+    "522798": "5TIMER fixtureFAIL, preserved",
+    "cd3b": "5PASS with supported isolated native bootstrap",
+    "qualification_transfer_claimed": false
+  },
+  "actual_impact": [
+    "global P11 custom contract type/registry consumers and complete positive/negative boundary fixtures; private graph and native checks preserved",
+    "manage_pack import-time own-enum raise removed; independent ten-string wire/enum golden retained",
+    "three changed campaign/recovery/Guard test fault/observation paths plus their ordinary controls",
+    "accepted current-main sync retirement tool/test input, relevant worktree-lifecycle consumers as officially selected",
+    "all failed and newly introduced tests, actual source/import/config/file-I/O consumers under normal full pre-gate; no optional manual exclusions"
+  ],
+  "phase_acceptance": false,
+  "native_start_order_durable_recovery_proof": "OPEN_P6_OWNER_JOIN",
+  "new_A": {
+    "label": "QUAL-P11-REPAIR-2F444-A",
+    "head": "2f444a61dbcaedb427c65ab7af87309aafb28a90",
+    "status": "GREEN",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "passed": 259,
+    "required": [
+      "tests/unit/scaffold/test_sync_state.py"
+    ],
+    "archive_sha256": "6caea7ec8617d91c063bb844a8791f62a4446f79e1930668fdbdf5014c02090a",
+    "owned_frozen_removed": true
+  },
+  "scope_reason": "The new global P11 contract type/registry and changed controls affect complete architecture loaders/fixtures; normal pre-gate bounds this to9 B paths. H2 is outside this repair scope; its original run remains owned and untouched.",
+  "new_B": {
+    "label": "QUAL-P11-REPAIR-2F444-B",
+    "head": "2f444a61dbcaedb427c65ab7af87309aafb28a90",
+    "tree": "b0ce76e0b649eedf2631ef72bf132e52cf8554ca",
+    "base": "6fa19600a54806c071c3d82cb3c43b51844b4a69",
+    "status": "GREEN",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "passed": 2340,
+    "deselected": 0,
+    "required": [
+      "tests/architecture",
+      "tests/integration/campaigns/test_crash_days.py",
+      "tests/unit/boundary/test_support.py",
+      "tests/unit/position/test_manage_pack.py",
+      "tests/unit/position/test_manager_exit_order.py",
+      "tests/unit/position/test_manager_recover.py",
+      "tests/unit/position/test_manager_scenarios.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_sync_state.py"
+    ],
+    "archive_sha256": "030986f7d4746d0538c2fe814d32754df8bf36ced1edc871daa7d9551372421f",
+    "owned_frozen_removed": true
+  },
+  "extra_repair_B": {
+    "failed_id": "tests/unit/position/test_cluster_binding.py::test_risk_wire_codes_and_entry_action_boundary_are_explicit",
+    "measured_cause": "independent test literal3 omits REPLACE_ENTRY; unchanged defining P4 classifier4 requires LIMIT sizing/protection for replacement",
+    "change": "test literal only, no product/financial validation change",
+    "qualification": "COMPLETE_FAILED_AND_AFFECTED_B",
+    "label": "QUAL-P11-ENTRY-64BB3-B",
+    "head": "64bb3e694034d7947d4bbdbcc5f78245d53942b6",
+    "base": "2f444a61dbcaedb427c65ab7af87309aafb28a90",
+    "B_required": [
+      "tests/integration/campaigns/test_btc_shock_day.py",
+      "tests/unit/position/test_cluster_binding.py",
+      "tests/unit/position/test_facts_assembly.py",
+      "tests/unit/position/test_position_properties_bound.py"
+    ],
+    "A_required": [],
+    "pregate": "GREEN",
+    "status": "GREEN",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "tree": "8a44175a8b641b15c0083d5544b49ec6c0426715",
+    "passed": 87,
+    "deselected": 0,
+    "archive_sha256": "56af745e6c1cc4df58ecc36754e44f8c016c36d3909ce4b21e7b2bb6e35e16cd",
+    "owned_frozen_removed": true,
+    "A_qualification": "NOT_REQUIRED_BY_EXACT_FULL_PREGATE"
+  },
+  "initial_repair_source": "2f444a61dbcaedb427c65ab7af87309aafb28a90",
+  "initial_repair_tree": "b0ce76e0b649eedf2631ef72bf132e52cf8554ca",
+  "between_repair_carriers": {
+    "old": "2f444a61dbcaedb427c65ab7af87309aafb28a90",
+    "new": "64bb3e694034d7947d4bbdbcc5f78245d53942b6",
+    "paths": [
+      "docs/HANDOFF.md",
+      "docs/evidence/phase-11/report.md",
+      "docs/spec/readme-answers.md",
+      "tests/unit/position/test_cluster_binding.py"
+    ],
+    "product_rule_TOML_and_sync_inputs_unchanged": true,
+    "non_test_changes": "coordination/evidence and P7 parallel-continuation decision only",
+    "one_test_change": "independent literal includes existing P4 REPLACE_ENTRY, no financial/runtime change",
+    "affected_B": [
+      "tests/integration/campaigns/test_btc_shock_day.py",
+      "tests/unit/position/test_cluster_binding.py",
+      "tests/unit/position/test_facts_assembly.py",
+      "tests/unit/position/test_position_properties_bound.py"
+    ],
+    "affected_A": []
+  },
+  "coverage_association": {
+    "kind": "X86_FOCUSED_COMPONENT_CHANGE_COVERAGE_ONLY",
+    "original_complete_B": "8FAIL/5977PASS at6fa, no skips/deselections; all failed IDs accounted for",
+    "original_A": "7FAIL/1159PASS at6fa, all failures covered by newB2340",
+    "repair1": "2f44 complete affectedB2340/A259, no skips/deselections",
+    "repair2": "64bb complete affectedB87, no skips/deselections, A not required",
+    "all_original_failed_cases_repaired_and_qualified": true,
+    "unaffected_successes_reused_only_with_unchanged_inputs": true,
+    "test_counts_added_or_relabelled": false,
+    "integrated_evidence_review": "CLOSED0_FOR_CURRENT_X86_REPAIR_CHAIN",
+    "native_component": "UNRUN",
+    "native_genuine_start_order_durable_recovery": "OPEN_P6_P9_COMPOSITION",
+    "whole_phase_final_train": "NOT_STARTED_PENDING_GENUINE_COMPOSITION",
+    "phase_acceptance": false
+  },
+  "added_state_version_mutation": {
+    "head": "243b38d6f1182acf9ad6fe3dc2c6a8e80c5c08da",
+    "base": "64bb3e694034d7947d4bbdbcc5f78245d53942b6",
+    "changed_inputs": [
+      "docs/HANDOFF.md",
+      "docs/evidence/phase-11/report.md",
+      "tests/unit/position/test_manager_exit_order.py"
+    ],
+    "label": "QUAL-P11-STATEVER-243B3-B",
+    "new_ordinary_and_mutant_tests": 2,
+    "causal_test_review": "CLOSED0",
+    "product_source_unchanged": true,
+    "qualification": "TEST_ONLY_STATIC_REPAIR_REQUIRES_CURRENT_SOURCE_PRE_GATE_AND_AFFECTED_B",
+    "native_required_now": false,
+    "native_authority": "closingOP16-ACCEPT3038 nativeproofinthe integratedfinaltrain",
+    "phase_acceptance": false,
+    "pregate_attempts": [
+      {
+        "label": "QUAL-P11-STATEVER-243B3-B",
+        "head": "243b38d6f1182acf9ad6fe3dc2c6a8e80c5c08da",
+        "status": "PREGATE_RED",
+        "pytest_launched": false,
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "archive_sha256": "5b025fc8a91d5fae7c1bd442ae57ef828e017d06fa650cc9b07648a2ce4386f7",
+        "owned_frozen_removed": true,
+        "findings": [
+          "RuffB010 constant setattr; use direct dynamic class construction for realcompiledmethod namespace",
+          "Ruffformat compactoneastparsecall"
+        ],
+        "mypy_diagnostics": 0
+      }
+    ]
+  }
+}

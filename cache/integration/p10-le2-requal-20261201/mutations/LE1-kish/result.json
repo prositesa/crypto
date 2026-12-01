@@ -1,0 +1,127 @@
+{
+ "schema": "p10-le2-impact-mutation/1",
+ "id": "LE1-kish",
+ "status": "KILLED_EXPECTED_ARCHIVED_CLEANED",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "MUT-P10-LE2-LE1-kish-XB",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-le2-requal-20261201\\mutations\\LE1-kish\\source",
+ "branch": "codex/p10-le2-mut-le1-kish-e4de",
+ "control_head": "cde71e9c3e1e31660f92d658356cd321bb45e04d",
+ "control_tree": "b16788119a8541cc35d9fa7d643c03292b65c070",
+ "controls": [
+  {
+   "label": "QUAL-P10-LE2-CURRENT-XB",
+   "result_sha256": "13f6b718b994c4b5d5c907755f92e46faae2a03a83ae4d0eef5fadf31c5ddf41",
+   "receipt_sha256": "aad45c84d2911e0d9594aa388c212ad0b6f9ca319c3d896b8b1032cd4284c14c",
+   "archive_sha256": "495803bdb2c8ef5c9005b6beb12975cd9db2a3d420fc2500c498f51a73b376d2",
+   "passed": 1939
+  },
+  {
+   "label": "QUAL-P10-LE2-CURRENT-XA",
+   "result_sha256": "17257d36c3164bfcfb6d9ed739d8e9130f3c7d776c59b64cba30ef52f81df39a",
+   "receipt_sha256": "df667feeebdaa8db7bb2fa981e270fb9c649bf3526e8ebcf4e75b1437b959adf",
+   "archive_sha256": "d16fe109944ede0327597bbacbaa4698a75f86f759cab87a58208c792450eb48",
+   "passed": 72
+  }
+ ],
+ "plan_sha256": "c752608bb257c85405799bd72f675b739318e99af50edd1e14a402645e23d80c",
+ "mutation": {
+  "id": "LE1-kish",
+  "original_order": 7,
+  "description": "Kish weights ignored in n_eff",
+  "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+  "metadata_line": 52,
+  "file": "src/trader_domain/learn_stats.py",
+  "source_sha256": "d29e9e5089624a5261eaaee6bd10f21975daf5689d13225c1c319ca4d86ada49",
+  "edits": [
+   {
+    "old": "return None if squares == 0 else quantize(total * total / squares / deff / hac)",
+    "new": "return None if squares == 0 else quantize(D(len(values)) / deff / hac)",
+    "current_old_occurrences": 1
+   }
+  ],
+  "selector": "tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process",
+  "test_file": "tests/unit/learn/test_seq.py",
+  "test_sha256": "395c555e17973ce5ceb02fc5c1f3e148b430b74588cc3a34cafce861b14c8a98",
+  "historical": {
+   "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+   "table_line": 15,
+   "status": "KILLED",
+   "first_failure": "FAILED tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process"
+  },
+  "action": "REPLAY",
+  "status": "NOT_RUN",
+  "expected_failure_markers": [
+   "AssertionError",
+   "DID NOT RAISE"
+  ],
+  "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LE1-kish/result.json",
+  "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LE1-kish/source",
+  "expected_failure": "Selected node call-phase assertion or semantic constructor rejection caused by this exact mutant; collection/import/setup/teardown errors do not kill the mutant.",
+  "impact_reason": "The selected in-process kernel oracle changed from old14a: support/kernel.py kernel_values/imports and removal of DerSimonian-Laird research prior change its transitive oracle. Replay is unrelated to the changed fresh-child sibling test."
+ },
+ "worktree_removed": true,
+ "original30_disposition": "16 impact replays/13 unchanged historical kills/1 legitimate equivalent; old31 counted LM28 twice; no173 campaign",
+ "product_execution_on_windows": false,
+ "head": "75c5c33e878ffd369ff98e26cb6b3ddeb96337af",
+ "tree": "bb6558baa602cfa7321a336731c81034be71f482",
+ "before": {
+  "utc": "2026-12-01T16:37:50Z",
+  "head": "75c5c33e878ffd369ff98e26cb6b3ddeb96337af",
+  "tree": "bb6558baa602cfa7321a336731c81034be71f482",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2789,
+  "tracked_index_sha256": "d0b66494199fb913c959706b3634aceb94123d5058df8c9828b61882d7c72696"
+ },
+ "source_after_sha256": "56923d788f98b5a6effe7dec5ace10c0e988c1578a6f8e62af47864e462d337e",
+ "actual_exit": 1,
+ "after": {
+  "utc": "2026-12-01T16:39:34Z",
+  "head": "75c5c33e878ffd369ff98e26cb6b3ddeb96337af",
+  "tree": "bb6558baa602cfa7321a336731c81034be71f482",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2789,
+  "tracked_index_sha256": "d0b66494199fb913c959706b3634aceb94123d5058df8c9828b61882d7c72696"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "outcomes": {
+  "failed": 1
+ },
+ "failures": [
+  {
+   "id": "tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process",
+   "kind": "failed",
+   "fingerprint": "770a022e3f62f285a6136114868352fffec501da214add21a725b96831956fd1",
+   "lines": [
+    "E   AssertionError: assert '90bb1104d777ae493c5d92211de18c3065470822d60fe099a790ba407b63b91e' == '89cbb04e9f7ee3fe27ea1540d40d5906ce7114803d1b87d79e57d8bc9b6d572e'",
+    "E",
+    "E     - 89cbb04e9f7ee3fe27ea1540d40d5906ce7114803d1b87d79e57d8bc9b6d572e",
+    "E     + 90bb1104d777ae493c5d92211de18c3065470822d60fe099a790ba407b63b91e"
+   ]
+  }
+ ],
+ "actual_failure_fingerprints": [
+  "770a022e3f62f285a6136114868352fffec501da214add21a725b96831956fd1"
+ ],
+ "skips": {},
+ "deselected": 0,
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 74940,
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\MUT-P10-LE2-LE1-kish-XB.zip",
+ "archive_sha256": "4ef8c31245681fba7a6d5bede0f0f73f871a06fd707e7edea14c046e26a41224",
+ "archive_crc_and_source_bytes_verified": true,
+ "archive_member_sha256": {
+  "workflow/diagnostic.json": "37ec1214a925e94375d98084ccdc1bfe99466f7d12b3781e7ba8b57cf3fc567d",
+  "workflow/diagnostic.process.json": "77b11eb0e8c40216d44691cf9f338e44e2323f539e0dff03b5952ebc773c3fd2",
+  "workflow/diagnostic.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "workflow/diagnostic.stdout.txt": "b6c1f927c3cf8df45d84cfdbe27cad42953892b14ff2d1e64a83cf8b03630628",
+  "workflow/mutation-association.json": "6737f1f07acc64f1297e8798d08cba5d2d0d15aee45138c07a680a77e1616938",
+  "linux-gate/run-0001/pytest-B.log": "fb91b1201f3c372770146d754f98cff796940c9a0de6db266229505ee5dbea5a",
+  "linux-gate/run-0001/summary.json": "fccde9acbe1a2399db09eaa70ec66fcbb001af79415bf28361bf8258aed1329b"
+ },
+ "cleanup_method": "official qualify.cleanup",
+ "retained_commit_ref": "refs/heads/codex/p10-le2-mut-le1-kish-e4de"
+}

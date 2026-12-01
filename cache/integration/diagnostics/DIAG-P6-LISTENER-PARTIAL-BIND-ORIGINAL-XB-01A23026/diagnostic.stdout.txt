@@ -1,0 +1,31 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/safebox/gate/test_listener_bind_failure.py
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "gate/test_listener_bind_failure.py::test_partial_bind_retires_owned_path_and_preserves_primary[chmod]", "kind": "failed", "fingerprint": "aabe465798cd98e11f17533f1b38b7151eb9df689de76b2bba302a0ed33e66a9", "lines": ["E   AssertionError: assert not True", "E    +  where True = exists()", "E    +    where exists = PosixPath('<tmp>').exists"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "gate/test_listener_bind_failure.py::test_partial_bind_retires_owned_path_and_preserves_primary[listen]", "kind": "failed", "fingerprint": "aabe465798cd98e11f17533f1b38b7151eb9df689de76b2bba302a0ed33e66a9", "lines": ["E   AssertionError: assert not True", "E    +  where True = exists()", "E    +    where exists = PosixPath('<tmp>').exists"]}
+.                                                                      [100%]
+=================================== FAILURES ===================================
+______ test_partial_bind_retires_owned_path_and_preserves_primary[chmod] _______
+tests/safebox/gate/test_listener_bind_failure.py:68: in test_partial_bind_retires_owned_path_and_preserves_primary
+    assert not address.exists()
+E   AssertionError: assert not True
+E    +  where True = exists()
+E    +    where exists = PosixPath('/scratch/basetemp/test_partial_bind_retires_owne0/sbox.sock').exists
+______ test_partial_bind_retires_owned_path_and_preserves_primary[listen] ______
+tests/safebox/gate/test_listener_bind_failure.py:68: in test_partial_bind_retires_owned_path_and_preserves_primary
+    assert not address.exists()
+E   AssertionError: assert not True
+E    +  where True = exists()
+E    +    where exists = PosixPath('/scratch/basetemp/test_partial_bind_retires_owne1/sbox.sock').exists
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_listener_bind_failure.py::test_partial_bind_retires_owned_path_and_preserves_primary[chmod]
+FAILED tests/safebox/gate/test_listener_bind_failure.py::test_partial_bind_retires_owned_path_and_preserves_primary[listen]
+2 failed, 1 passed in 1.79s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T17:09:49.076577+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 73856, "steps": {"snapshot": {"exit": 0, "seconds": 146.6, "tail": "{\"files\": 3007, \"directories\": 211, \"skipped\": 0}", "files": 3007, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 3.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 1}, "deselected": 0, "failures": [{"id": "gate/test_listener_bind_failure.py::test_partial_bind_retires_owned_path_and_preserves_primary[chmod]", "kind": "failed", "fingerprint": "aabe465798cd98e11f17533f1b38b7151eb9df689de76b2bba302a0ed33e66a9", "lines": ["E   AssertionError: assert not True", "E    +  where True = exists()", "E    +    where exists = PosixPath('<tmp>').exists"]}, {"id": "gate/test_listener_bind_failure.py::test_partial_bind_retires_owned_path_and_preserves_primary[listen]", "kind": "failed", "fingerprint": "aabe465798cd98e11f17533f1b38b7151eb9df689de76b2bba302a0ed33e66a9", "lines": ["E   AssertionError: assert not True", "E    +  where True = exists()", "E    +    where exists = PosixPath('<tmp>').exists"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: gate/test_listener_bind_failure.py::test_partial_bind_retires_owned_path_and_preserves_primary[chmod]
+  - failed: gate/test_listener_bind_failure.py::test_partial_bind_retires_owned_path_and_preserves_primary[listen]
+RED DIAG-P6-LISTENER-PARTIAL-BIND-ORIGINAL-XB-01A23026: pytest-B: 3 finding(s)

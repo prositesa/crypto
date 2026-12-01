@@ -55,3 +55,9 @@ Historical external-artifact pins: an incident disposer may need immutable origi
 
 
 Financial-oracle symbolic enum scope (P11-SYMBOLIC-ENUM-PREGATE-FIX-APPROVED-20261201): the financial-only fixture-pin rule distinguishes statically proved plain Enum/StrEnum symbolic text codes from amounts, even when tags live in risk modules or names contain STOP. Numeric members, numeric-looking strings, fees/hard limits, custom enum behavior and independent-oracle controls remain checked. Do not satisfy a valid-work false positive by reviving self-tamper tests or generic exemptions. Current exact source/control identities belong in HANDOFF and the canonical review packet. Reuse the official pre-gate added-line span for AST diagnostics; a whole-file added=None scan can multiply work without contributing qualification evidence.
+
+
+- Grimp external imports are squashed to their package root, and pinned import-linter forbids naming external submodules as forbidden targets. A transitive pure urllib.parse codec edge can therefore be a false network-capability finding. Preserve the root prohibition: distinguish only complete positive import syntax in a private graph clone, retain ambiguous/mixed/network edges and native indirect checks, and prove the shared graph is unchanged. This is a tool-data distinction, never network permission or a source-path/hash waiver. Current owning source and qualification remain in HANDOFF.
+
+
+- Programmatic import-linter checks need raw text field options and the complete real library application bootstrap. Use supported Settings.copy() (its mapping is independent), run configuration.configure on isolated captured settings bindings, and restore both bindings/maps with scoped cleanup. This library TIMER is tooling, separate from genuine UTC/monotonic operation deadlines. Reuse the existing native-contract fixture instead of guessing one adapter at a time.

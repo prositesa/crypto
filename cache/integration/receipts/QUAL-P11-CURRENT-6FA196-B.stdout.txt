@@ -1,0 +1,414 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/architecture tests/hardening tests/integration/campaigns/test_btc_shock_day.py tests/integration/campaigns/test_crash_day_faults.py tests/integration/campaigns/test_crash_days.py tests/integration/campaigns/test_power_cut_day.py tests/security/test_live_unreachable.py tests/unit/adapters/bybit/test_settings_and_table.py tests/unit/adapters/okx/test_scope.py tests/unit/boundary/test_scope_kr_rule.py tests/unit/boundary/test_scope_mv_rule.py tests/unit/boundary/test_scope_paper_rule.py tests/unit/boundary/test_scope_rule.py tests/unit/boundary/test_scope_sim_rule.py tests/unit/boundary/test_support.py tests/unit/brain/test_pack.py tests/unit/brain/test_specs.py tests/unit/ctl/test_market_scope.py tests/unit/learn/support tests/unit/learn/test_adapt.py tests/unit/learn/test_learn_properties_authority.py tests/unit/learn/test_learn_properties_stats.py tests/unit/learn/test_learn_static.py tests/unit/learn/test_record_base.py tests/unit/learn/test_records.py tests/unit/learn/test_seq.py tests/unit/learn/test_stats.py tests/unit/learn/test_vocab.py tests/unit/learn/test_worlds.py tests/unit/position
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+......F................................................................. [  6%]
+.................................................................F...F.. [  7%]
+........................................................................ [  8%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 15%]
+................................F....................................... [ 16%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 24%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+................................................................Timeout (0:02:00)!
+Thread 0x000074bfb1ffb6c0 [child-pipe-read] (most recent call first):
+  File "/work/tests/unit/store/support.py", line 238 in _pump
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000074bfb0ff96c0 [child-pipe-read] (most recent call first):
+  File "/work/tests/unit/store/support.py", line 238 in _pump
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000074bfb17fa6c0 [fake-server-acc] (most recent call first):
+  File "/usr/local/lib/python3.14/socket.py", line 298 in accept
+  File "/work/tests/contract/transport/fake_server.py", line 471 in _accept_loop
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000074c001b96380 [python] (most recent call first):
+  File "/work/tests/unit/store/support.py", line 248 in next_line
+  File "/work/tests/unit/store/support.py", line 297 in read_line
+  File "/work/tests/integration/execution/h2_simulation_campaign.py", line 151 in _kill
+  File "/work/tests/integration/execution/h2_simulation_campaign.py", line 214 in run_original_simulation_campaign
+  File "/work/tests/hardening/h2/test_real_child_kill_loop.py", line 14 in test_two_hundred_actual_child_sigkills_preserve_parent_wire_truth
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+........ [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 34%]
+........................................................................ [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+..........................Timeout (0:02:00)!
+Thread 0x000074c001b96380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/subprocess.py", line 2153 in _communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 1221 in communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 557 in run
+  File "/work/tests/hardening/h5/runner.py", line 244 in run_child
+  File "/work/tests/hardening/h5/runner.py", line 455 in mutation_round
+  File "/work/tests/hardening/h5/test_mutation_round.py", line 79 in test_run_row_is_killed_in_the_call_phase
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.............................................. [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 49%]
+......................F................................................. [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 67%]
+........................................................................ [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 78%]
+........................................................................ [ 79%]
+........................................................................ [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 84%]
+.................................................................F...... [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 90%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+.........................F.............................................. [ 95%]
+..................................................F..................... [ 96%]
+........................................................................ [ 97%]
+........................................................................ [ 98%]
+........................................................................ [ 99%]
+.........                                                                [100%]
+=================================== FAILURES ===================================
+___________________ test_the_real_tree_keeps_every_contract ____________________
+tests/architecture/test_import_contracts.py:179: in test_the_real_tree_keeps_every_contract
+    assert real_tree_run.returncode == 0, real_tree_run.output
+E   AssertionError: IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}
+E     
+E     ---------
+E     Contracts
+E     ---------
+E     
+E     Analyzed 848 files, 9055 dependencies.
+E     --------------------------------------
+E     
+E     AR-R-01: satellite processes never import the process core KEPT
+E     AR-R-01: satellite processes do not import each other KEPT
+E     AR-D-01: trader_domain (L0) imports no other project package KEPT
+E     SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E     AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E     AR-R-01: engines never import adapters KEPT
+E     AR-R-01: SQL lives in the store package only KEPT
+E     AR-B-01: credential backends stay within the admin package KEPT
+E     AR-D-01: core sub-packages form no import cycle KEPT
+E     AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E     AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E     AR-D-06: only the transport package speaks WebSocket KEPT
+E     AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E     AR-P-04: the risk engine imports no other core package and no satellite KEPT
+E     AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E     AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E     AR-MV: the four venue adapters do not import each other KEPT
+E     AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+E     AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+E     AR-SB-01: the safe box imports no trader package KEPT
+E     AR-SB-02: no trader package imports the safe box KEPT
+E     AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E     AR-B-01: cipher and KDF primitives stay in admin KEPT
+E     AR-P-05: dispatch and emergency never reach durable services or engines KEPT
+E     AR-P-05: protection and reconciliation never call the risk engine KEPT
+E     AR-P-05: only the service composes the private Binance faces KEPT
+E     AR-P-05: simulation and paper never reach Binance or a database KEPT
+E     AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT
+E     AR-B-10: the Core brain stays within its declared import boundary KEPT
+E     AR-P-10: intelligence imports only its own package and L0 ports KEPT
+E     AR-P-10: plans import only their own package and L0 ports KEPT
+E     AR-P-10: only the service composes intelligence and plans KEPT
+E     AR-P-11: position management imports only its own package and L0 ports BROKEN
+E     
+E     Contracts: 32 kept, 1 broken.
+E     
+E     
+E     ----------------
+E     Broken contracts
+E     ----------------
+E     
+E     AR-P-11: position management imports only its own package and L0 ports
+E     ----------------------------------------------------------------------
+E     
+E     trader.positions is not allowed to import urllib:
+E     
+E     -   trader.positions.manager -> trader_domain.risk_money (l.63)
+E         trader_domain.risk_money -> trader_domain.risk_inputs (l.104)
+E         trader_domain.risk_inputs -> trader_domain.paper_financial (l.164, l.165, l.2113, l.2355, l.2821)
+E         trader_domain.paper_financial -> trader_domain.paper_ports (l.55)
+E         trader_domain.paper_ports -> trader_domain.user_events (l.28)
+E         trader_domain.user_events -> trader_domain.stream_seam (l.42)
+E         trader_domain.stream_seam -> urllib (l.126)
+E     
+E     
+E     OP16 / AR-P-11: PositionManager takes typed L0 ports; only the composition root supplies risk, execution and journal implementations. No other core or satellite imports, no network, process, SQL, credential or signing capability, no ignored imports.
+E     
+E     LINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "fbdaedd0d017798ce7f1a635cb3502eff6dc57313ac75fd8fba90f8d876d367d"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}
+E     
+E   assert 1 == 0
+E    +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared domain hold no credentials': 'KEPT', 'AR-R-01: engines never import adapters': 'KEPT', 'AR-R-01: SQL lives in the store package only': 'KEPT', 'AR-B-01: credential backends stay within the admin package': 'KEPT', 'AR-D-01: core sub-packages form no import cycle': 'KEPT', 'AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam': 'KEPT', 'AR-D-08: market data imports L0 ports, never adapters, admin or config': 'KEPT', 'AR-D-06: only the transport package speaks WebSocket': 'KEPT', 'AR-T-03: keyring is not used anywhere (CRED-04)': 'KEPT', 'AR-P-04: the risk engine imports no other core package and no satellite': 'KEPT', 'AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam': 'KEPT', 'AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves': 'KEPT', 'AR-MV: the four venue adapters do not import each other': 'KEPT', 'AR-D-06: the Kraken adapter reaches HTTP only through the seam': 'KEPT', 'AR-D-06: the Kraken adapter does not speak WebSocket itself': 'KEPT', 'AR-SB-01: the safe box imports no trader package': 'KEPT', 'AR-SB-02: no trader package imports the safe box': 'KEPT', 'AR-SB-03: outside the safe box nothing signs, seals or mails': 'KEPT', 'AR-B-01: cipher and KDF primitives stay in admin': 'KEPT', 'AR-P-05: dispatch and emergency never reach durable services or engines': 'KEPT', 'AR-P-05: protection and reconciliation never call the risk engine': 'KEPT', 'AR-P-05: only the service composes the private Binance faces': 'KEPT', 'AR-P-05: simulation and paper never reach Binance or a database': 'KEPT', 'AR-P-05: AI-facing code ends at an intent and never reaches execution': 'KEPT', 'AR-B-10: the Core brain stays within its declared import boundary': 'KEPT', 'AR-P-10: intelligence imports only its own package and L0 ports': 'KEPT', 'AR-P-10: plans import only their own package and L0 ports': 'KEPT', 'AR-P-10: only the service composes intelligence and plans': 'KEPT', 'AR-P-11: position management imports only its own package and L0 ports': 'BROKEN'}, files=848, edges=9055, output='IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}\n\n---------\nContracts\n---------\n\nAnalyzed 848 files, 9055 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine KEPT\nAR-P-05: only the service composes the private Binance faces KEPT\nAR-P-05: simulation and paper never reach Binance or a database KEPT\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\nAR-B-10: the Core brain stays within its declared import boundary KEPT\nAR-P-10: intelligence imports only its own package and L0 ports KEPT\nAR-P-10: plans import only their own package and L0 ports KEPT\nAR-P-10: only the service composes intelligence and plans KEPT\nAR-P-11: position management imports only its own package and L0 ports BROKEN\n\nContracts: 32 kept, 1 broken.\n\n\n----------------\nBroken contracts\n----------------\n\nAR-P-11: position management imports only its own package and L0 ports\n----------------------------------------------------------------------\n\ntrader.positions is not allowed to import urllib:\n\n-   trader.positions.manager -> trader_domain.risk_money (l.63)\n    trader_domain.risk_money -> trader_domain.risk_inputs (l.104)\n    trader_domain.risk_inputs -> trader_domain.paper_financial (l.164, l.165, l.2113, l.2355, l.2821)\n    trader_domain.paper_financial -> trader_domain.paper_ports (l.55)\n    trader_domain.paper_ports -> trader_domain.user_events (l.28)\n    trader_domain.user_events -> trader_domain.stream_seam (l.42)\n    trader_domain.stream_seam -> urllib (l.126)\n\n\nOP16 / AR-P-11: PositionManager takes typed L0 ports; only the composition root supplies risk, execution and journal implementations. No other core or satellite imports, no network, process, SQL, credential or signing capability, no ignored imports.\n\nLINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "fbdaedd0d017798ce7f1a635cb3502eff6dc57313ac75fd8fba90f8d876d367d"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}\n').returncode
+_ test_positions_contract_is_exactly_own_and_l0_without_capability_exemptions __
+tests/architecture/test_import_contracts.py:1044: in test_positions_contract_is_exactly_own_and_l0_without_capability_exemptions
+    assert CORE_PACKAGES <= P11_POSITIONS_FORBIDDEN
+E   AssertionError: assert frozenset({'trader.bus', 'trader.adapters', 'trader.risk', 'trader.admin', 'trader.marketdata', 'trader.config', 'trader.tools', 'trader.intel', 'trader.recon', 'trader.agent', 'trader.store', 'trader.plans', 'trader.learn', 'trader.obs', 'trader.sys', 'trader.execution'}) <= frozenset({'websockets', 'trader_harness', 'trader.admin', 'alembic', 'trader_dash', 'trader.tools', 'trader.intel', 'requests', 'sqlite3', 'trader.recon', 'trader.store', 'smtplib', 'trader.plans', 'ssl', '_socket', 'trader_lab', 'win32cred', '_ssl', 'trader.sys', 'trader.execution', 'trader_ctl', 'sqlalchemy', 'apsw', 'socket', 'trader.bus', 'trader.adapters', 'trader.risk', 'trader.marketdata', 'trader.config', 'pty', 'http', 'multiprocessing', 'trader_safebox', 'trader.agent', 'win32crypt', 'cryptography', 'trader.learn', 'urllib', 'trader_shim', 'subprocess', 'httpx2'})
+E     
+E     Extra items in the left set:
+E     'trader.obs'
+_________ test_positions_new_contract_preflights_actual_native_source __________
+tests/architecture/test_import_contracts.py:1118: in test_positions_new_contract_preflights_actual_native_source
+    assert run.returncode == 0, run.output
+E   AssertionError: 
+E     ╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+E     ╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+E      ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+E      ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+E     ╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+E     ╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+E       └──▶║║                    ▲ 
+E           ╚╝────────────────────┘
+E     
+E     
+E     ---------
+E     Contracts
+E     ---------
+E     
+E     Analyzed 848 files, 9055 dependencies.
+E     --------------------------------------
+E     
+E     AR-P-11: position management imports only its own package and L0 ports BROKEN
+E     
+E     Contracts: 0 kept, 1 broken.
+E     
+E     
+E     ----------------
+E     Broken contracts
+E     ----------------
+E     
+E     AR-P-11: position management imports only its own package and L0 ports
+E     ----------------------------------------------------------------------
+E     
+E     trader.positions is not allowed to import urllib:
+E     
+E     -   trader.positions.manager -> trader_domain.risk_ports (l.64)
+E         trader_domain.risk_ports -> trader_domain.risk_ceilings (l.42)
+E         trader_domain.risk_ceilings -> trader_domain.paper_financial (l.1515, l.1524)
+E         trader_domain.paper_financial -> trader_domain.paper_ports (l.55)
+E         trader_domain.paper_ports -> trader_domain.user_events (l.28)
+E         trader_domain.user_events -> trader_domain.stream_seam (l.42)
+E         trader_domain.stream_seam -> urllib (l.126)
+E     
+E     
+E     OP16 / AR-P-11: PositionManager takes typed L0 ports; only the composition root supplies risk, execution and journal implementations. No other core or satellite imports, no network, process, SQL, credential or signing capability, no ignored imports.
+E     
+E     
+E   assert 1 == 0
+E    +  where 1 = LinterRun(returncode=1, verdicts={'AR-P-11: position management imports only its own package and L0 ports': 'BROKEN'}, files=848, edges=9055, output='\n\u2554\u2550\u2550\u2557\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u25b6\u2554\u2557 \u2554\u2557      \u2554\u2557\u25c0\u2500\u2500\u2500\u2510\n\u255a\u2563\u2560\u255d\u25c0\u2500\u2500\u2500\u2500\u2500\u2510  \u2554\u255d\u255a\u2557\u2551\u2551\u2500\u2500\u2500\u2500\u25b6\u2554\u255d\u255a\u2557   \u2502\n \u2551\u2551   \u2554\u2550\u2550\u2566\u2550\u2550\u2566\u2569\u2557\u2554\u255d\u2551\u2551  \u2554\u2566\u2550\u2569\u2557\u2554\u255d\u2554\u2550\u2566\u2550\u2550\u2557\n \u2551\u2551\u2554\u2550\u2550\u2563\u2554\u2557\u2551\u2554\u2557\u2551\u2554\u2563\u2551 \u2551\u2551 \u2554\u256c\u2563\u2554\u2557\u2551\u2551 \u2551\u2502\u2551\u2554\u2550\u255d\n\u2554\u2563\u2560\u2563\u2551\u2551\u2551\u255a\u255d\u2551\u255a\u255d\u2551\u2551\u2551\u255a\u2557\u2551\u255a\u2550\u255d\u2551\u2551\u2551\u2551\u2551\u255a\u2557\u2551\u2550\u2563\u2551\n\u255a\u2550\u2550\u2569\u2569\u2569\u2563\u2554\u2550\u2569\u2550\u2550\u2569\u255d\u255a\u2550\u255d\u255a\u2550\u2550\u2550\u2569\u2569\u255d\u255a\u2569\u2550\u2569\u2569\u2550\u2569\u255d\n  \u2514\u2500\u2500\u25b6\u2551\u2551                    \u25b2 \n      \u255a\u255d\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\n---------\nContracts\n---------\n\nAnalyzed 848 files, 9055 dependencies.\n--------------------------------------\n\nAR-P-11: position management imports only its own package and L0 ports BROKEN\n\nContracts: 0 kept, 1 broken.\n\n\n----------------\nBroken contracts\n----------------\n\nAR-P-11: position management imports only its own package and L0 ports\n----------------------------------------------------------------------\n\ntrader.positions is not allowed to import urllib:\n\n-   trader.positions.manager -> trader_domain.risk_ports (l.64)\n    trader_domain.risk_ports -> trader_domain.risk_ceilings (l.42)\n    trader_domain.risk_ceilings -> trader_domain.paper_financial (l.1515, l.1524)\n    trader_domain.paper_financial -> trader_domain.paper_ports (l.55)\n    trader_domain.paper_ports -> trader_domain.user_events (l.28)\n    trader_domain.user_events -> trader_domain.stream_seam (l.42)\n    trader_domain.stream_seam -> urllib (l.126)\n\n\nOP16 / AR-P-11: PositionManager takes typed L0 ports; only the composition root supplies risk, execution and journal implementations. No other core or satellite imports, no network, process, SQL, credential or signing capability, no ignored imports.\n\n').returncode
+_________ test_no_import_time_side_effect_and_no_mutable_global_in_src _________
+tests/architecture/test_tripwires.py:1333: in test_no_import_time_side_effect_and_no_mutable_global_in_src
+    assert _render(scan_files(scan_import_time_state, SRC_CODE)) == []
+E   AssertionError: assert ['src/trader_domain/manage_pack.py:104 [HYG-1] Raise at module level'] == []
+E     
+E     Left contains one more item: 'src/trader_domain/manage_pack.py:104 [HYG-1] Raise at module level'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'src/trader_domain/manage_pack.py:104 [HYG-1] Raise at module level',
+E     + ]
+____________ test_mutant_manager_reducing_before_protection_is_red _____________
+tests/integration/campaigns/test_crash_days.py:1234: in test_mutant_manager_reducing_before_protection_is_red
+    crash = _red("xm2-long", check_protection_first, r"reduction before protection")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/integration/campaigns/test_crash_days.py:1109: in _red
+    with pytest.raises(AssertionError, match=match):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AssertionError
+_________ test_risk_wire_codes_and_entry_action_boundary_are_explicit __________
+tests/unit/position/test_cluster_binding.py:701: in test_risk_wire_codes_and_entry_action_boundary_are_explicit
+    assert frozenset({"ENTER_LONG", "ENTER_SHORT", "ADD"}) == ENTRY_ACTIONS
+E   AssertionError: assert frozenset({'ENTER_SHORT', 'ENTER_LONG', 'ADD'}) == frozenset({<IntentAction.ENTER_SHORT: 'ENTER_SHORT'>, <IntentAction.ENTER_LONG: 'ENTER_LONG'>, <IntentAction.ADD: 'ADD'>, <IntentAction.REPLACE_ENTRY: 'REPLACE_ENTRY'>})
+E     
+E     Extra items in the right set:
+E     <IntentAction.REPLACE_ENTRY: 'REPLACE_ENTRY'>
+E     
+E     Full diff:
+E       frozenset({
+E     +     'ADD',
+E     +     'ENTER_LONG',
+E     +     'ENTER_SHORT',
+E     -     <IntentAction.ADD: 'ADD'>,
+E     -     <IntentAction.ENTER_LONG: 'ENTER_LONG'>,
+E     -     <IntentAction.ENTER_SHORT: 'ENTER_SHORT'>,
+E     -     <IntentAction.REPLACE_ENTRY: 'REPLACE_ENTRY'>,
+E       })
+_____ test_mutant_resending_without_status_turns_the_duplicate_golden_red ______
+tests/unit/position/test_manager_recover.py:762: in test_mutant_resending_without_status_turns_the_duplicate_golden_red
+    _golden_no_duplicate_across_two_recoveries(_ResentWithoutStatus)
+tests/unit/position/test_manager_recover.py:753: in _golden_no_duplicate_across_two_recoveries
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/position/test_manager_recover.py:733: in scenario
+    with pytest.raises(_TransportError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE _TransportError
+______ test_recovery_never_retries_a_request_while_guard_owns_the_symbol _______
+tests/unit/position/test_manager_scenarios.py:1000: in test_recovery_never_retries_a_request_while_guard_owns_the_symbol
+    _golden_recovery_stands_down_while_guard_owns_the_symbol()
+tests/unit/position/test_manager_scenarios.py:996: in _golden_recovery_stands_down_while_guard_owns_the_symbol
+    _run(scenario)
+tests/unit/position/test_manager_scenarios.py:105: in _run
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/position/test_manager_scenarios.py:994: in scenario
+    assert not done.pending
+E   AssertionError: assert not (PendingAction(command=ManagementRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_01JA0000000000000000000000', target_ref='NONE', trigger_ref='event:0', leg=0, order_kind=None, entry_price=None, time_in_force=None, sizing=None, reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('100.27'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=None, timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1760003600000000000), state_ver=0, step=ManageStep(action=<ManageAction.TIGHTEN_STOP: 'TIGHTEN_STOP'>, reason=<ManageReason.BREAK_EVEN: 'BREAK_EVEN'>, category=None, style=<ExitStyle.STOP_MARKET: 'STOP_MARKET'>, stop=Decimal('100.27'), quantity=Decimal('10.000'), activate_price=None, callback_rate=None), event_ref='event:0', created_ns=1760003600000000000, parent_decision_id='dec_01JA0000000000000000000000', decision_step=0, source='SYSTEM'), state=<DispatchState.NOT_SENT: 'NOT_SENT'>, cumulative_filled=Decimal('0'), progress_sequence=1),)
+E    +  where (PendingAction(command=ManagementRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_01JA0000000000000000000000', target_ref='NONE', trigger_ref='event:0', leg=0, order_kind=None, entry_price=None, time_in_force=None, sizing=None, reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('100.27'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=None, timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1760003600000000000), state_ver=0, step=ManageStep(action=<ManageAction.TIGHTEN_STOP: 'TIGHTEN_STOP'>, reason=<ManageReason.BREAK_EVEN: 'BREAK_EVEN'>, category=None, style=<ExitStyle.STOP_MARKET: 'STOP_MARKET'>, stop=Decimal('100.27'), quantity=Decimal('10.000'), activate_price=None, callback_rate=None), event_ref='event:0', created_ns=1760003600000000000, parent_decision_id='dec_01JA0000000000000000000000', decision_step=0, source='SYSTEM'), state=<DispatchState.NOT_SENT: 'NOT_SENT'>, cumulative_filled=Decimal('0'), progress_sequence=1),) = ManagementRecord(trade=ManagedTrade(trade_ref='trd_01JA0000000000000000000000', entry=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('100'), time_in_force=<TimeInForce.GTC: 'GTC'>, sizing=SizingSpec(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value=Decimal('0.005')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('98'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=Decimal('81000.00'), timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref='dec_01JA0000000000000000000000', authority_kind=<AuthorityKind.PLAN: 'PLAN'>, authority_valid_until_utc_ns=1791622800000000000, authority_scope=AuthorityScope(symbols=('BTCUSDT',), clusters=(), families=(), excluded_symbols=(), sides=(<PositionDirection.LONG: 'LONG'>,)), created_utc_ns=1759999999999999999), profile=ExitProfile(side=<PositionDirection.LONG: 'LONG'>, entry_price=Decimal('100.00'), stop=Decimal('98.00'), quantity=Decimal('10.000'), take_profits=(), break_even=BreakEvenSpec(trigger_r=Decimal('1')), trail=TrailSpec(start_r=Decimal('1.5'), atr_multiple=Decimal('3'), exchange_trail=False), time_stop=TimeStopSpec(hard_hold_ns=14400000000000, soft_fraction=Decimal('0.5'), soft_mfe_r=Decimal('0.5'), expiry_close_ns=None), funding=FundingPolicy(lead_s=600, close_fraction=Decimal('0.10'), hard_fraction=Decimal('0.25')), session=None), funding_model=<FundingModel.DISCRETE: 'DISCRETE'>, filters=ManageFilters(tick=Decimal('0.01'), step=Decimal('0.001'), min_qty=Decimal('0.001'), min_notional=Decimal('5'), contract_size=None), fill_ns=1760000000000000000, entry_client_id='ent-01JB0000000000000000000000'), state=ManageState(quantity=Decimal('10.000'), stop=Decimal('98.00'), best_mark=Decimal('102.5'), best_at_ns=1760003600000000000, worst_mark=Decimal('100.00'), worst_at_ns=1760000000000000000, fill_ns=1760000000000000000, hard_deadline_ns=1760014400000000000, tp_filled=0, exchange_trail_placed=False, state_ver=0), revision=4, event_sequence=2, event_ref='event:2', decision=ManageDecision(steps=(ManageStep(action=<ManageAction.TIGHTEN_STOP: 'TIGHTEN_STOP'>, reason=<ManageReason.BREAK_EVEN: 'BREAK_EVEN'>, category=None, style=<ExitStyle.STOP_MARKET: 'STOP_MARKET'>, stop=Decimal('100.27'), quantity=Decimal('10.000'), activate_price=None, callback_rate=None),), stop_after=Decimal('100.27'), cover_quantity=Decimal('10.000'), hard_deadline_ns=1760014400000000000, notes=(<HoldNote.LIQUIDATION_UNKNOWN: 'LIQUIDATION_UNKNOWN'>,), review=<ReviewOutcome.NONE: 'NONE'>, review_requested=None), pending=(PendingAction(command=ManagementRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_01JA0000000000000000000000', target_ref='NONE', trigger_ref='event:0', leg=0, order_kind=None, entry_price=None, time_in_force=None, sizing=None, reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('100.27'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=None, timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1760003600000000000), state_ver=0, step=ManageStep(action=<ManageAction.TIGHTEN_STOP: 'TIGHTEN_STOP'>, reason=<ManageReason.BREAK_EVEN: 'BREAK_EVEN'>, category=None, style=<ExitStyle.STOP_MARKET: 'STOP_MARKET'>, stop=Decimal('100.27'), quantity=Decimal('10.000'), activate_price=None, callback_rate=None), event_ref='event:0', created_ns=1760003600000000000, parent_decision_id='dec_01JA0000000000000000000000', decision_step=0, source='SYSTEM'), state=<DispatchState.NOT_SENT: 'NOT_SENT'>, cumulative_filled=Decimal('0'), progress_sequence=1),), completed_ids=(), closed=False, wind_down=False, availability=<ExecutionAvailability.ACTIVE: 'ACTIVE'>, last_stop_move_ns=None, last_clock_ns=1760003600000000000).pending
+=========================== short test summary info ============================
+FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+FAILED tests/architecture/test_import_contracts.py::test_positions_contract_is_exactly_own_and_l0_without_capability_exemptions
+FAILED tests/architecture/test_import_contracts.py::test_positions_new_contract_preflights_actual_native_source
+FAILED tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src
+FAILED tests/integration/campaigns/test_crash_days.py::test_mutant_manager_reducing_before_protection_is_red
+FAILED tests/unit/position/test_cluster_binding.py::test_risk_wire_codes_and_entry_action_boundary_are_explicit
+FAILED tests/unit/position/test_manager_recover.py::test_mutant_resending_without_status_turns_the_duplicate_golden_red
+FAILED tests/unit/position/test_manager_scenarios.py::test_recovery_never_retries_a_request_while_guard_owns_the_symbol
+8 failed, 5977 passed in 5921.87s (1:38:41)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T15:21:47.659732+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 538192, "steps": {"snapshot": {"exit": 0, "seconds": 36.2, "tail": "{\"files\": 2836, \"directories\": 212, \"skipped\": 0}", "files": 2836, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5927.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 8, "passed": 5977}, "deselected": 0, "failures": [{"id": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract", "kind": "failed", "fingerprint": "bac48573df4bc0d9118fb82155bab26f571232d4f622b7ef556aad3770c1109e", "lines": ["E   AssertionError: IMPORT_LINTER_ORIGINS {\"tests.architecture.rules.vault_crypto\": \"/work/tests/architecture/rules/vault_crypto.py\", \"trader\": \"/work/src/trader/__init__.py\", \"trader_ctl\": \"/work/src/trader_ctl/__init__.py\", \"trader_dash\": \"/work/src/trader_dash/__init__.py\", \"trader_domain\": \"/work/src/trader_domain/__init__.py\", \"trader_harness\": \"/work/src/trader_harness/__init__.py\", \"trader_", "E", "E     ---------", "E     Contracts", "E     ---------", "E", "E     Analyzed 848 files, 9055 dependencies.", "E     --------------------------------------", "E", "E     AR-R-01: satellite processes never import the process core KEPT", "E     AR-R-01: satellite processes do not import each other KEPT", "E     AR-D-01: trader_domain (L0) imports no other project package KEPT", "E     SW-4: shim, harness, lab and the shared domain never import a database library KEPT", "E     AR-B-01: satellite processes and the shared domain hold no credentials KEPT", "E     AR-R-01: engines never import adapters KEPT", "E     AR-R-01: SQL lives in the store package only KEPT", "E     AR-B-01: credential backends stay within the admin package KEPT", "E     AR-D-01: core sub-packages form no import cycle KEPT", "E     AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT", "E     AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT", "E     AR-D-06: only the transport package speaks WebSocket KEPT", "E     AR-T-03: keyring is not used anywhere (CRED-04) KEPT", "E     AR-P-04: the risk engine imports no other core package and no satellite KEPT", "E     AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT", "E     AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT", "E     AR-MV: the four venue adapters do not import each other KEPT", "E     AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT", "E     AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT", "E     AR-SB-01: the safe box imports no trader package KEPT", "E     AR-SB-02: no trader package imports the safe box KEPT", "E     AR-SB-03: outside the safe box nothing signs, seals or mails KEPT", "E     AR-B-01: cipher and KDF primitives stay in admin KEPT", "E     AR-P-05: dispatch and emergency never reach durable services or engines KEPT", "E     AR-P-05: protection and reconciliation never call the risk engine KEPT", "E     AR-P-05: only the service composes the private Binance faces KEPT", "E     AR-P-05: simulation and paper never reach Binance or a database KEPT", "E     AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT", "E     AR-B-10: the Core brain stays within its declared import boundary KEPT", "E     AR-P-10: intelligence imports only its own package and L0 ports KEPT", "E     AR-P-10: plans import only their own package and L0 ports KEPT", "E     AR-P-10: only the service composes intelligence and plans KEPT", "E     AR-P-11: position management imports only its own package and L0 ports BROKEN", "E", "E     Contracts: 32 kept, 1 broken.", "E", "E", "E     ----------------", "E     Broken contracts", "E     ----------------", "E", "E     AR-P-11: position management imports only its own package and L0 ports", "E     ----------------------------------------------------------------------", "E", "E     trader.positions is not allowed to import urllib:", "E", "E     -   trader.positions.manager -> trader_domain.risk_money (l.63)", "E         trader_domain.risk_money -> trader_domain.risk_inputs (l.104)", "E         trader_domain.risk_inputs -> trader_domain.paper_financial (l.164, l.165, l.2113, l.2355, l.2821)", "E         trader_domain.paper_financial -> trader_domain.paper_ports (l.55)", "E         trader_domain.paper_ports -> trader_domain.user_events (l.28)", "E         trader_domain.user_events -> trader_domain.stream_seam (l.42)", "E         trader_domain.stream_seam -> urllib (l.126)", "E", "E", "E     OP16 / AR-P-11: PositionManager takes typed L0 ports; only the composition root supplies risk, execution and journal implementations. No other core or satellite imports, no network, process, SQL, credential or signing capability, no ignored imports.", "E", "E     LINTER-PROVENANCE {\"plugin\": {\"path\": \"/work/tests/architecture/rules/exec_static.py\", \"sha256\": \"fbdaedd0d017798ce7f1a635cb3502eff6dc57313ac75fd8fba90f8d876d367d\"}, \"pythonpath\": [\"/work/src\", \"/work\"], \"roots\": {\"trader\": {\"locations\": [\"/work/src/trader\"], \"origin\": \"/work/src/trader/__init__.py\", \"sha256\": \"56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559\"}, \"trader_ctl\":", "E", "E   assert 1 == 0", "E    +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared domain"]}, {"id": "tests/architecture/test_import_contracts.py::test_positions_contract_is_exactly_own_and_l0_without_capability_exemptions", "kind": "failed", "fingerprint": "9317c0cbb4948eba997a7bbf8f0d41cf61cc2de5397f1b688c9c7a93e209020a", "lines": ["E   AssertionError: assert frozenset({'trader.bus', 'trader.adapters', 'trader.risk', 'trader.admin', 'trader.marketdata', 'trader.config', 'trader.tools', 'trader.intel', 'trader.recon', 'trader.agent', 'trader.store', 'trader.plans', 'trader.learn', 'trader.obs', 'trader.sys', 'trader.execution'}) <= frozenset({'websockets', 'trader_harness', 'trader.admin', 'alembic', 'trader_dash', 'trader.too", "E", "E     Extra items in the left set:", "E     'trader.obs'"]}, {"id": "tests/architecture/test_import_contracts.py::test_positions_new_contract_preflights_actual_native_source", "kind": "failed", "fingerprint": "eba631692d38cb58283c70e0fb4a9d99f71820cc91f162ab8e735a58886800ca", "lines": ["E   AssertionError:", "E     \u2554\u2550\u2550\u2557\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u25b6\u2554\u2557 \u2554\u2557      \u2554\u2557\u25c0\u2500\u2500\u2500\u2510", "E     \u255a\u2563\u2560\u255d\u25c0\u2500\u2500\u2500\u2500\u2500\u2510  \u2554\u255d\u255a\u2557\u2551\u2551\u2500\u2500\u2500\u2500\u25b6\u2554\u255d\u255a\u2557   \u2502", "E      \u2551\u2551   \u2554\u2550\u2550\u2566\u2550\u2550\u2566\u2569\u2557\u2554\u255d\u2551\u2551  \u2554\u2566\u2550\u2569\u2557\u2554\u255d\u2554\u2550\u2566\u2550\u2550\u2557", "E      \u2551\u2551\u2554\u2550\u2550\u2563\u2554\u2557\u2551\u2554\u2557\u2551\u2554\u2563\u2551 \u2551\u2551 \u2554\u256c\u2563\u2554\u2557\u2551\u2551 \u2551\u2502\u2551\u2554\u2550\u255d", "E     \u2554\u2563\u2560\u2563\u2551\u2551\u2551\u255a\u255d\u2551\u255a\u255d\u2551\u2551\u2551\u255a\u2557\u2551\u255a\u2550\u255d\u2551\u2551\u2551\u2551\u2551\u255a\u2557\u2551\u2550\u2563\u2551", "E     \u255a\u2550\u2550\u2569\u2569\u2569\u2563\u2554\u2550\u2569\u2550\u2550\u2569\u255d\u255a\u2550\u255d\u255a\u2550\u2550\u2550\u2569\u2569\u255d\u255a\u2569\u2550\u2569\u2569\u2550\u2569\u255d", "E       \u2514\u2500\u2500\u25b6\u2551\u2551                    \u25b2", "E           \u255a\u255d\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518", "E", "E", "E     ---------", "E     Contracts", "E     ---------", "E", "E     Analyzed 848 files, 9055 dependencies.", "E     --------------------------------------", "E", "E     AR-P-11: position management imports only its own package and L0 ports BROKEN", "E", "E     Contracts: 0 kept, 1 broken.", "E", "E", "E     ----------------", "E     Broken contracts", "E     ----------------", "E", "E     AR-P-11: position management imports only its own package and L0 ports", "E     ----------------------------------------------------------------------", "E", "E     trader.positions is not allowed to import urllib:", "E", "E     -   trader.positions.manager -> trader_domain.risk_ports (l.64)", "E         trader_domain.risk_ports -> trader_domain.risk_ceilings (l.42)", "E         trader_domain.risk_ceilings -> trader_domain.paper_financial (l.1515, l.1524)", "E         trader_domain.paper_financial -> trader_domain.paper_ports (l.55)", "E         trader_domain.paper_ports -> trader_domain.user_events (l.28)", "E         trader_domain.user_events -> trader_domain.stream_seam (l.42)", "E         trader_domain.stream_seam -> urllib (l.126)", "E", "E", "E     OP16 / AR-P-11: PositionManager takes typed L0 ports; only the composition root supplies risk, execution and journal implementations. No other core or satellite imports, no network, process, SQL, credential or signing capability, no ignored imports.", "E", "E", "E   assert 1 == 0", "E    +  where 1 = LinterRun(returncode=1, verdicts={'AR-P-11: position management imports only its own package and L0 ports': 'BROKEN'}, files=848, edges=9055, output='\\n\\u2554\\u2550\\u2550\\u2557\\u2500\\u2500\\u2500\\u2500\\u2500\\u2500\\u2500\\u2500\\u2500\\u25b6\\u2554\\u2557 \\u2554\\u2557      \\u2554\\u2557\\u25c0\\u2500\\u2500\\u2500\\u2510\\n\\u255a\\u2563\\u2560\\u255d\\u25c0\\u2500\\u2500\\u2500\\u2500\\u2500\\u2510  \\u2"]}, {"id": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src", "kind": "failed", "fingerprint": "6d941af4eabf6c5e27579ae28e13b23ec0dc26a094bce353d164f963943a339a", "lines": ["E   AssertionError: assert ['src/trader_domain/manage_pack.py:N [HYG-1] Raise at module level'] == []", "E", "E     Left contains one more item: 'src/trader_domain/manage_pack.py:N [HYG-1] Raise at module level'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader_domain/manage_pack.py:N [HYG-1] Raise at module level',", "E     + ]"]}, {"id": "tests/integration/campaigns/test_crash_days.py::test_mutant_manager_reducing_before_protection_is_red", "kind": "failed", "fingerprint": "259b95881c0a81a704aa59fb6208082a05ffc98b5356fe088f14b9a893f1615d", "lines": ["E   Failed: DID NOT RAISE AssertionError"]}, {"id": "tests/unit/position/test_cluster_binding.py::test_risk_wire_codes_and_entry_action_boundary_are_explicit", "kind": "failed", "fingerprint": "3db90e312732eb41211f7887c234399714c5846609abca898889e40c79ba5cf0", "lines": ["E   AssertionError: assert frozenset({'ENTER_SHORT', 'ENTER_LONG', 'ADD'}) == frozenset({<IntentAction.ENTER_SHORT: 'ENTER_SHORT'>, <IntentAction.ENTER_LONG: 'ENTER_LONG'>, <IntentAction.ADD: 'ADD'>, <IntentAction.REPLACE_ENTRY: 'REPLACE_ENTRY'>})", "E", "E     Extra items in the right set:", "E     <IntentAction.REPLACE_ENTRY: 'REPLACE_ENTRY'>", "E", "E     Full diff:", "E       frozenset({", "E     +     'ADD',", "E     +     'ENTER_LONG',", "E     +     'ENTER_SHORT',", "E     -     <IntentAction.ADD: 'ADD'>,", "E     -     <IntentAction.ENTER_LONG: 'ENTER_LONG'>,", "E     -     <IntentAction.ENTER_SHORT: 'ENTER_SHORT'>,", "E     -     <IntentAction.REPLACE_ENTRY: 'REPLACE_ENTRY'>,", "E       })"]}, {"id": "tests/unit/position/test_manager_recover.py::test_mutant_resending_without_status_turns_the_duplicate_golden_red", "kind": "failed", "fingerprint": "eb62d07e4f9bafe61125b440bdffd65767c4e787dd67b81fe94635ccf0661790", "lines": ["E   Failed: DID NOT RAISE _TransportError"]}, {"id": "tests/unit/position/test_manager_scenarios.py::test_recovery_never_retries_a_request_while_guard_owns_the_symbol", "kind": "failed", "fingerprint": "6e96e3a25149b0bd81807982c33ef42c1b8615cd04cdb9baaaa4a690fa8bd23b", "lines": ["E   AssertionError: assert not (PendingAction(command=ManagementRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.", "E    +  where (PendingAction(command=ManagementRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: "]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+  - failed: tests/architecture/test_import_contracts.py::test_positions_contract_is_exactly_own_and_l0_without_capability_exemptions
+  - failed: tests/architecture/test_import_contracts.py::test_positions_new_contract_preflights_actual_native_source
+  - failed: tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src
+  - failed: tests/integration/campaigns/test_crash_days.py::test_mutant_manager_reducing_before_protection_is_red
+  - failed: tests/unit/position/test_cluster_binding.py::test_risk_wire_codes_and_entry_action_boundary_are_explicit
+  - failed: tests/unit/position/test_manager_recover.py::test_mutant_resending_without_status_turns_the_duplicate_golden_red
+  - failed: tests/unit/position/test_manager_scenarios.py::test_recovery_never_retries_a_request_while_guard_owns_the_symbol
+RED QUAL-P11-CURRENT-6FA196-B: pytest-B: 9 finding(s)

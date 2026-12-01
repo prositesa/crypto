@@ -1,0 +1,182 @@
+{
+ "schema": "p10-le2-impact-mutation/1",
+ "id": "LE2-delay",
+ "status": "KILLED_EXPECTED_ARCHIVED_CLEANED",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "MUT-P10-LE2-LE2-delay-XB",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-le2-requal-20261201\\mutations\\LE2-delay\\source",
+ "branch": "codex/p10-le2-mut-le2-delay-e4de",
+ "control_head": "cde71e9c3e1e31660f92d658356cd321bb45e04d",
+ "control_tree": "b16788119a8541cc35d9fa7d643c03292b65c070",
+ "controls": [
+  {
+   "label": "QUAL-P10-LE2-CURRENT-XB",
+   "result_sha256": "13f6b718b994c4b5d5c907755f92e46faae2a03a83ae4d0eef5fadf31c5ddf41",
+   "receipt_sha256": "aad45c84d2911e0d9594aa388c212ad0b6f9ca319c3d896b8b1032cd4284c14c",
+   "archive_sha256": "495803bdb2c8ef5c9005b6beb12975cd9db2a3d420fc2500c498f51a73b376d2",
+   "passed": 1939
+  },
+  {
+   "label": "QUAL-P10-LE2-CURRENT-XA",
+   "result_sha256": "17257d36c3164bfcfb6d9ed739d8e9130f3c7d776c59b64cba30ef52f81df39a",
+   "receipt_sha256": "df667feeebdaa8db7bb2fa981e270fb9c649bf3526e8ebcf4e75b1437b959adf",
+   "archive_sha256": "d16fe109944ede0327597bbacbaa4698a75f86f759cab87a58208c792450eb48",
+   "passed": 72
+  }
+ ],
+ "plan_sha256": "c752608bb257c85405799bd72f675b739318e99af50edd1e14a402645e23d80c",
+ "mutation": {
+  "id": "LE2-delay",
+  "original_order": 26,
+  "description": "shortfall delay sign flipped",
+  "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+  "metadata_line": 133,
+  "file": "src/trader_domain/learn_records.py",
+  "source_sha256": "f3859bea94b7ebc114788f6f69ac496abefbfd0fa51c762cd68ff0beec319d5d",
+  "edits": [
+   {
+    "old": "delay = -scale * (arrival - total * decision)",
+    "new": "delay = scale * (arrival - total * decision)",
+    "current_old_occurrences": 1
+   }
+  ],
+  "selector": "tests/unit/learn/test_records.py::test_exact_shortfall_identity_for_linear_partial_multi_tp",
+  "test_file": "tests/unit/learn/test_records.py",
+  "test_sha256": "1f826c88cd9474e7085ce45b149f7ae60dba01de0d6517f00bb56e477d84dc1a",
+  "historical": {
+   "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+   "table_line": 34,
+   "status": "KILLED",
+   "first_failure": "FAILED tests/unit/learn/test_records.py::test_exact_shortfall_identity_for_linear_inverse_partial_multi_tp[1-BINANCE_USDM-LONG]"
+  },
+  "action": "REPLAY",
+  "status": "NOT_RUN",
+  "expected_failure_markers": [
+   "AssertionError",
+   "DID NOT RAISE",
+   "economic net equals the exact component sum"
+  ],
+  "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LE2-delay/result.json",
+  "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LE2-delay/source",
+  "expected_failure": "Selected node call-phase assertion or semantic constructor rejection caused by this exact mutant; collection/import/setup/teardown errors do not kill the mutant.",
+  "impact_reason": "Current retained linear-only shortfall input/economics and ExactRatio methods differ from old14a; old linear_inverse test was replaced by the selected linear test. Select its complete six-case function without invented parameter IDs."
+ },
+ "worktree_removed": true,
+ "original30_disposition": "16 impact replays/13 unchanged historical kills/1 legitimate equivalent; old31 counted LM28 twice; no173 campaign",
+ "product_execution_on_windows": false,
+ "head": "78af5c8ee58f9ab3b2bc744c858981ae9c4d51c2",
+ "tree": "0291db852a857dbd72ce764b381a36fbdbbf7dd1",
+ "before": {
+  "utc": "2026-12-01T17:03:18Z",
+  "head": "78af5c8ee58f9ab3b2bc744c858981ae9c4d51c2",
+  "tree": "0291db852a857dbd72ce764b381a36fbdbbf7dd1",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2789,
+  "tracked_index_sha256": "40b0ca18b34205442006702ad82a6ceadb03ae84cb466d78630755ca5fbef92d"
+ },
+ "source_after_sha256": "d60047c41fa4fdb80949300728b7636cad4b6af27cc4197cbc55988641fc89db",
+ "actual_exit": 1,
+ "after": {
+  "utc": "2026-12-01T17:06:08Z",
+  "head": "78af5c8ee58f9ab3b2bc744c858981ae9c4d51c2",
+  "tree": "0291db852a857dbd72ce764b381a36fbdbbf7dd1",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2789,
+  "tracked_index_sha256": "40b0ca18b34205442006702ad82a6ceadb03ae84cb466d78630755ca5fbef92d"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "outcomes": {
+  "failed": 6
+ },
+ "failures": [
+  {
+   "id": "tests/unit/learn/test_records.py::test_exact_shortfall_identity_for_linear_partial_multi_tp[1-LONG]",
+   "kind": "failed",
+   "fingerprint": "21acf44eba2b79afe0e25455e4de33c0b365c7fa958fa1b2aa9fc44aac6ff172",
+   "lines": [
+    "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for Shortfall",
+    "E     Value error, economic net equals the exact component sum [type=value_error, input_value={'risk_unit': ExactRatio(...rator=0, denominator=1)}, input_type=dict]",
+    "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+   ]
+  },
+  {
+   "id": "tests/unit/learn/test_records.py::test_exact_shortfall_identity_for_linear_partial_multi_tp[1-SHORT]",
+   "kind": "failed",
+   "fingerprint": "9ebed73ca676ccf4591cd830388242567f07517ac053a214b3cfd536bf9a1a89",
+   "lines": [
+    "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for Shortfall",
+    "E     Value error, economic net equals the exact component sum [type=value_error, input_value={'risk_unit': ExactRatio(...rator=9, denominator=5)}, input_type=dict]",
+    "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+   ]
+  },
+  {
+   "id": "tests/unit/learn/test_records.py::test_exact_shortfall_identity_for_linear_partial_multi_tp[2-LONG]",
+   "kind": "failed",
+   "fingerprint": "21acf44eba2b79afe0e25455e4de33c0b365c7fa958fa1b2aa9fc44aac6ff172",
+   "lines": [
+    "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for Shortfall",
+    "E     Value error, economic net equals the exact component sum [type=value_error, input_value={'risk_unit': ExactRatio(...rator=0, denominator=1)}, input_type=dict]",
+    "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+   ]
+  },
+  {
+   "id": "tests/unit/learn/test_records.py::test_exact_shortfall_identity_for_linear_partial_multi_tp[2-SHORT]",
+   "kind": "failed",
+   "fingerprint": "9ebed73ca676ccf4591cd830388242567f07517ac053a214b3cfd536bf9a1a89",
+   "lines": [
+    "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for Shortfall",
+    "E     Value error, economic net equals the exact component sum [type=value_error, input_value={'risk_unit': ExactRatio(...rator=9, denominator=5)}, input_type=dict]",
+    "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+   ]
+  },
+  {
+   "id": "tests/unit/learn/test_records.py::test_exact_shortfall_identity_for_linear_partial_multi_tp[3-LONG]",
+   "kind": "failed",
+   "fingerprint": "21acf44eba2b79afe0e25455e4de33c0b365c7fa958fa1b2aa9fc44aac6ff172",
+   "lines": [
+    "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for Shortfall",
+    "E     Value error, economic net equals the exact component sum [type=value_error, input_value={'risk_unit': ExactRatio(...rator=0, denominator=1)}, input_type=dict]",
+    "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+   ]
+  },
+  {
+   "id": "tests/unit/learn/test_records.py::test_exact_shortfall_identity_for_linear_partial_multi_tp[3-SHORT]",
+   "kind": "failed",
+   "fingerprint": "9ebed73ca676ccf4591cd830388242567f07517ac053a214b3cfd536bf9a1a89",
+   "lines": [
+    "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for Shortfall",
+    "E     Value error, economic net equals the exact component sum [type=value_error, input_value={'risk_unit': ExactRatio(...rator=9, denominator=5)}, input_type=dict]",
+    "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+   ]
+  }
+ ],
+ "actual_failure_fingerprints": [
+  "21acf44eba2b79afe0e25455e4de33c0b365c7fa958fa1b2aa9fc44aac6ff172",
+  "9ebed73ca676ccf4591cd830388242567f07517ac053a214b3cfd536bf9a1a89",
+  "21acf44eba2b79afe0e25455e4de33c0b365c7fa958fa1b2aa9fc44aac6ff172",
+  "9ebed73ca676ccf4591cd830388242567f07517ac053a214b3cfd536bf9a1a89",
+  "21acf44eba2b79afe0e25455e4de33c0b365c7fa958fa1b2aa9fc44aac6ff172",
+  "9ebed73ca676ccf4591cd830388242567f07517ac053a214b3cfd536bf9a1a89"
+ ],
+ "skips": {},
+ "deselected": 0,
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 91584,
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\MUT-P10-LE2-LE2-delay-XB.zip",
+ "archive_sha256": "64f9c5433e48689dbd30b36d77e33f5a5d5288644b71d41f0cc165660d9cb77d",
+ "archive_crc_and_source_bytes_verified": true,
+ "archive_member_sha256": {
+  "workflow/diagnostic.json": "6afe84633edbdfa24972172e567f6385b65a7c8612c3f358f0070cc16897a694",
+  "workflow/diagnostic.process.json": "f9fdb51689b6174330e85f86d06c004ff58a7542447b5abad8b9eda3230de3f1",
+  "workflow/diagnostic.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "workflow/diagnostic.stdout.txt": "b6f7d18c4dbf6e89ec866450cea2aa003ab324fd5c3821aee0da4c08432ef88d",
+  "workflow/mutation-association.json": "829cdff238e2ee78c1b19a5bb47b76c1f3c4dc06b1a66b0dcc60ed3da235a009",
+  "linux-gate/run-0001/pytest-B.log": "7e49bda02e8c2d92dc5d89bf73041e55ed270485bffa221a8a3e3be825e98f56",
+  "linux-gate/run-0001/summary.json": "4a84c5874494197e0f26c70493e0f7cd842b6e9b0f2b8c618db305d92408a381"
+ },
+ "cleanup_method": "official qualify.cleanup",
+ "retained_commit_ref": "refs/heads/codex/p10-le2-mut-le2-delay-e4de"
+}

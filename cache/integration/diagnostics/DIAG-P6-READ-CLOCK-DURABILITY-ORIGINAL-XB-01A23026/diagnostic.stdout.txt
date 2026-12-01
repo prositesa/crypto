@@ -1,0 +1,83 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart tests/unit/store/test_account_position_recovery.py::test_account_position_identity_version_flat_and_restart
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart[first]", "kind": "failed", "fingerprint": "3d3a0fcc855a3edc54ca86ed921711a95cfa1347b4c76a16fe08a2d829796f50", "lines": ["E   pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart[time]", "kind": "failed", "fingerprint": "3d3a0fcc855a3edc54ca86ed921711a95cfa1347b4c76a16fe08a2d829796f50", "lines": ["E   pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart[mark]", "kind": "failed", "fingerprint": "3d3a0fcc855a3edc54ca86ed921711a95cfa1347b4c76a16fe08a2d829796f50", "lines": ["E   pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"]}
+.                                                                     [100%]
+=================================== FAILURES ===================================
+_______ test_owned_position_clock_receipts_survive_store_restart[first] ________
+tests/unit/service/test_lost_primary_native.py:315: in test_owned_position_clock_receipts_survive_store_restart
+    _account_recovery_lifecycle(
+tests/unit/service/test_lost_primary_native.py:750: in _account_recovery_lifecycle
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_lost_primary_native.py:594: in run
+    .dump_json(actual)
+     ^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py:677: in dump_json
+    return self.serializer.to_json(
+E   pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>
+________ test_owned_position_clock_receipts_survive_store_restart[time] ________
+tests/unit/service/test_lost_primary_native.py:315: in test_owned_position_clock_receipts_survive_store_restart
+    _account_recovery_lifecycle(
+tests/unit/service/test_lost_primary_native.py:750: in _account_recovery_lifecycle
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_lost_primary_native.py:594: in run
+    .dump_json(actual)
+     ^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py:677: in dump_json
+    return self.serializer.to_json(
+E   pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>
+________ test_owned_position_clock_receipts_survive_store_restart[mark] ________
+tests/unit/service/test_lost_primary_native.py:315: in test_owned_position_clock_receipts_survive_store_restart
+    _account_recovery_lifecycle(
+tests/unit/service/test_lost_primary_native.py:750: in _account_recovery_lifecycle
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_lost_primary_native.py:594: in run
+    .dump_json(actual)
+     ^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py:677: in dump_json
+    return self.serializer.to_json(
+E   pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart[first]
+FAILED tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart[time]
+FAILED tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart[mark]
+3 failed, 1 passed in 24.80s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T16:35:14.262386+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 236848, "steps": {"snapshot": {"exit": 0, "seconds": 88.9, "tail": "{\"files\": 3012, \"directories\": 211, \"skipped\": 0}", "files": 3012, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 29.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart[first]", "kind": "failed", "fingerprint": "3d3a0fcc855a3edc54ca86ed921711a95cfa1347b4c76a16fe08a2d829796f50", "lines": ["E   pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"]}, {"id": "tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart[time]", "kind": "failed", "fingerprint": "3d3a0fcc855a3edc54ca86ed921711a95cfa1347b4c76a16fe08a2d829796f50", "lines": ["E   pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"]}, {"id": "tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart[mark]", "kind": "failed", "fingerprint": "3d3a0fcc855a3edc54ca86ed921711a95cfa1347b4c76a16fe08a2d829796f50", "lines": ["E   pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart[first]
+  - failed: tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart[time]
+  - failed: tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart[mark]
+RED DIAG-P6-READ-CLOCK-DURABILITY-ORIGINAL-XB-01A23026: pytest-B: 4 finding(s)

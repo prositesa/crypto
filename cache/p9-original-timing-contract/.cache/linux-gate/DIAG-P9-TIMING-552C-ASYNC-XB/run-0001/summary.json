@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-TIMING-552C-ASYNC-XB",
+ "head": "552c817709d74416c29ab854ab27282f82202a81",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T15:54:23.612473+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 118264,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 86.0,
+   "tail": "{\"files\": 3038, \"directories\": 215, \"skipped\": 0}",
+   "files": 3038,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 35.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 134
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

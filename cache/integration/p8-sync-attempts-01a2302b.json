@@ -1,0 +1,145 @@
+{
+  "format": "p8.sync-attempts.v1",
+  "owner": "Root01a2302b/sync_retirement_execution",
+  "attempts": [
+    {
+      "session_id": 28069,
+      "start_observed_utc": null,
+      "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
+      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
+      "exit": 1,
+      "status": "LOCK_HELD",
+      "recorded_utc": "2026-12-01T16:56:00.866440+00:00"
+    },
+    {
+      "session_id": 26513,
+      "start_observed_utc": null,
+      "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
+      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
+      "exit": 1,
+      "status": "LOCK_HELD",
+      "recorded_utc": "2026-12-01T16:56:00.866475+00:00"
+    },
+    {
+      "session_id": 50450,
+      "start_observed_utc": "2026-12-01T16:51:59Z",
+      "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
+      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
+      "exit": 1,
+      "status": "LOCK_HELD",
+      "recorded_utc": "2026-12-01T16:56:00.866483+00:00"
+    },
+    {
+      "session_id": 8421,
+      "start_observed_utc": "2026-12-01T16:56:11Z",
+      "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
+      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
+      "exit": 1,
+      "status": "LOCK_HELD",
+      "recorded_utc": "2026-12-01T17:01:21.971507+00:00"
+    }
+  ],
+  "live_handoff": "HELD",
+  "lock_or_process_changes": false,
+  "live_sync_success_claimed": false,
+  "maintenance": [
+    {
+      "kind": "git multi-pack-index write",
+      "command": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO",
+        "multi-pack-index",
+        "write"
+      ],
+      "authorized_count": 1,
+      "before": {
+        "observed_utc": "2026-12-01T17:50:03.127449+00:00",
+        "pack_metadata_files": 437,
+        "pack_metadata_bytes": 939309274,
+        "pack_metadata_sha256": "fcd2ca3377e4dd7db7f425fd629a1be9cc9e0d9d3238cf7d638a746922956693",
+        "midx_metadata": [
+          {
+            "name": "multi-pack-index",
+            "bytes": 7896968,
+            "mtime_ns": 1794670650390664400,
+            "regular": true,
+            "directory": false
+          }
+        ],
+        "midx_header": {
+          "version": 1,
+          "hash_version": 1,
+          "chunks": 4,
+          "base_layers": 0,
+          "pack_count": 6,
+          "header_bytes_read": 12
+        }
+      },
+      "processes_before": [
+        {
+          "pid": 106160,
+          "image": "python.exe",
+          "created": "2026-12-01T17:01:41.3679460Z"
+        },
+        {
+          "pid": 126688,
+          "image": "pythonw.exe",
+          "created": "2026-11-26T07:02:08.3563220Z"
+        }
+      ],
+      "preflight_writer_locks": [],
+      "preflight_identities_match": true,
+      "executed": true,
+      "started_utc": "2026-12-01T17:50:05.049479+00:00",
+      "status": "TERMINAL",
+      "exit": 0,
+      "elapsed_s": 2.918,
+      "stdout": "",
+      "stderr": "",
+      "after": {
+        "observed_utc": "2026-12-01T17:50:07.975532+00:00",
+        "pack_metadata_files": 437,
+        "pack_metadata_bytes": 939309274,
+        "pack_metadata_sha256": "fcd2ca3377e4dd7db7f425fd629a1be9cc9e0d9d3238cf7d638a746922956693",
+        "midx_metadata": [
+          {
+            "name": "multi-pack-index",
+            "bytes": 9254304,
+            "mtime_ns": 1796147407745389700,
+            "regular": true,
+            "directory": false
+          }
+        ],
+        "midx_header": {
+          "version": 1,
+          "hash_version": 1,
+          "chunks": 4,
+          "base_layers": 0,
+          "pack_count": 215,
+          "header_bytes_read": 12
+        }
+      },
+      "processes_after": [
+        {
+          "pid": 106160,
+          "image": "python.exe",
+          "created": "2026-12-01T17:01:41.3679460Z"
+        },
+        {
+          "pid": 126688,
+          "image": "pythonw.exe",
+          "created": "2026-11-26T07:02:08.3563220Z"
+        }
+      ],
+      "protected_process_identities_unchanged": true,
+      "pack_idx_rev_metadata_unchanged": true,
+      "no_source_or_config_changes_requested": true,
+      "no_speed_or_causal_claim": true
+    }
+  ]
+}

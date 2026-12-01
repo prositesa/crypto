@@ -19,7 +19,7 @@ from contextlib import suppress
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Final, Protocol, cast
+from typing import TYPE_CHECKING, Final, Protocol, TypeVar, cast
 from urllib.parse import urlsplit
 
 from trader.agent.brain.accounts import AccountBook
@@ -125,6 +125,8 @@ if TYPE_CHECKING:
     from trader_domain.brain_pack import EvidencePack
     from trader_domain.clock_service import OwnedExchangeObservation
     from trader_domain.risk_intent import RiskBook
+
+_TaskValue = TypeVar("_TaskValue")
 
 _FAULT_TRIP = 3
 _MODEL_KEY_FIELDS = 2
@@ -381,6 +383,14 @@ class CharterDigestReader(Protocol):
     """The actual Core read port; SafeBox owns the current immutable digest."""
 
     async def charter_digest(self, *, deadline_ns: int) -> CharterDigest: ...
+
+
+@dataclass(slots=True, repr=False)
+class _Admitting:
+    queued: _Queued
+    read_task: asyncio.Task[CharterDigest | None]
+    retiring: bool = False
+    delivered_error: BaseException | None = None
 
 
 @dataclass(slots=True, repr=False)
@@ -765,6 +775,9 @@ class BrainRuntime:
         self._specs, self._models = dict(specs), dict(models)
         self._prompt_guard, self._charter = prompt_guard, charter_hash
         self._charter_reader: CharterDigestReader | None = None
+        self._admitting: _Admitting | None = None
+        self._admission_failure: BaseException | None = None
+        self._closing_task: asyncio.Task[None] | None = None
         self._timing_observer: Callable[[], OwnedExchangeObservation] | None = None
         self._sessions: dict[ProviderId, Session] = {}
         self._reports: dict[ProviderId, ProviderStatusReport] = {}
@@ -2937,6 +2950,101 @@ class BrainRuntime:
         # Revalidate public DATA, retaining both fields of this one actual read.
         return CharterDigest(digest.revision, digest.sha256)
 
+    @staticmethod
+    async def _join_cleanup(
+        task: asyncio.Task[_TaskValue], *, allow_cancelled: bool = False
+    ) -> None:
+        """Finish an owned task even when its waiter is cancelled; retain both failures."""
+        cancellation: asyncio.CancelledError | None = None
+        while not task.done():
+            try:
+                await asyncio.shield(task)
+            except asyncio.CancelledError as error:
+                waiter = asyncio.current_task()
+                if waiter is not None and waiter.cancelling():
+                    cancellation = error
+            except BaseException:  # The terminal task exception is rethrown below.
+                if not task.done():
+                    raise
+        if task.cancelled():
+            if cancellation is not None:
+                raise cancellation
+            if not allow_cancelled:
+                task.result()
+            return
+        try:
+            task.result()
+        except BaseException as error:  # Preserve cleanup failure and caller cancellation.
+            if cancellation is not None:
+                raise BaseExceptionGroup(
+                    "CLEANUP_AND_CANCELLATION", [error, cancellation]
+                ) from None
+            raise
+        if cancellation is not None:
+            raise cancellation
+
+    @staticmethod
+    def _cancel_read(admitting: _Admitting) -> None:
+        task = admitting.read_task
+        if not task.done() and not task.cancelling():
+            task.cancel()
+
+    def _fail_calls(self) -> None:
+        self._broken = True
+        for row in self._queue:
+            self._refuse(row[3], "BRAIN_OWNER_FAILED")
+        for pending in self._pending.values():
+            self._refuse(pending.queued, "BRAIN_OWNER_FAILED")
+
+    async def _owned_charter_read(self, queued: _Queued) -> CharterDigest | None:
+        try:
+            return await self._read_charter(queued)
+        except asyncio.CancelledError:
+            self._refuse(queued, "CORE_STOPPED" if self._closed else "CHARTER_OWNER_UNAVAILABLE")
+            raise
+        except (RuntimeRefusedError, ValueError):
+            raise
+        except (
+            BaseException
+        ) as error:  # Settle the original future before this owned task completes.
+            admitting = self._admitting
+            if not queued.future.done():
+                if admitting is not None:
+                    admitting.delivered_error = error
+                queued.future.set_exception(error)
+            elif admitting is None or not admitting.retiring:
+                self._admission_failure = error
+            self._fail_calls()
+            raise
+
+    async def _admit_charter(self, queued: _Queued) -> CharterDigest | None:
+        if queued.job.request.purpose is not CallPurpose.DECISION or self._charter_reader is None:
+            return None
+        admitting = _Admitting(queued, asyncio.create_task(self._owned_charter_read(queued)))
+        self._admitting = admitting
+
+        def retired(_future: asyncio.Future[CallReceipt]) -> None:
+            self._cancel_read(admitting)
+
+        queued.future.add_done_callback(retired)
+        try:
+            return await asyncio.shield(admitting.read_task)
+        except asyncio.CancelledError:
+            waiter = asyncio.current_task()
+            if waiter is not None and waiter.cancelling():
+                admitting.retiring = True
+                self._cancel_read(admitting)
+                await self._join_cleanup(admitting.read_task, allow_cancelled=True)
+                raise
+            raise RuntimeRefusedError("CHARTER_OWNER_UNAVAILABLE") from None
+        except (RuntimeRefusedError, ValueError):
+            raise
+        except BaseException:  # noqa: BLE001 -- The owned reader retained this failure on the original future or for close.
+            return None
+        finally:
+            queued.future.remove_done_callback(retired)
+            self._admitting = None
+
     def _charter_value(self, digest: CharterDigest | None) -> str:
         if self._charter_reader is not None:
             if digest is None:
@@ -2952,6 +3060,11 @@ class BrainRuntime:
         if self._closed:
             raise RuntimeRefusedError("CORE_STOPPED")
         if self.clock.now_utc_ns() > queued.job.request.deadline_utc_ns:
+            raise RuntimeRefusedError("DEADLINE_ELAPSED")
+        if (
+            queued.charter_deadline_mono_ns is not None
+            and self.clock.monotonic_ns() >= queued.charter_deadline_mono_ns
+        ):
             raise RuntimeRefusedError("DEADLINE_ELAPSED")
 
     def _prepare(
@@ -3100,7 +3213,7 @@ class BrainRuntime:
     async def _one(self, queued: _Queued) -> bool:
         request = queued.job.request
         try:
-            charter = await self._read_charter(queued)
+            charter = await self._admit_charter(queued)
             self._check_queued(queued)
             # Every session/STATUS/model/canary/account fact is reread after I/O.
             # There is no await between this recheck and the durable budget debit.
@@ -3187,22 +3300,32 @@ class BrainRuntime:
                 await self._flush()
                 now = self.clock.now_utc_ns()
                 self._expire(now)
-                retained = []
+                attempted: set[str] = set()
                 queue_retired = False
                 while self._queue:
-                    row = heapq.heappop(self._queue)
+                    index = min(
+                        (index for index, row in enumerate(self._queue) if row[2] not in attempted),
+                        key=lambda index: self._queue[index][:3],
+                        default=None,
+                    )
+                    if index is None:
+                        break
+                    row = self._queue[index]
                     queued = row[3]
+                    attempted.add(row[2])
                     if queued.future.done() or queued.job.request.deadline_utc_ns < now:
                         self._refuse(queued, "DEADLINE_ELAPSED")
                     elif queued.retry_utc_ns > now or not await self._one(queued):
-                        retained.append(row)
                         continue
+                    # New submissions may have changed the heap minimum during I/O.
+                    # The original row remained in this queue until its own retirement.
+                    self._queue.remove(row)
+                    heapq.heapify(self._queue)
                     self._queued.discard(queued.job.request.request_id)
                     queue_retired = True
-                self._queue[:] = retained
-                heapq.heapify(self._queue)
                 if queue_retired and self._canary_event is not None:
                     self._canary_event.set()
+                now = self.clock.now_utc_ns()
                 deadlines = (
                     [row[3].retry_utc_ns for row in self._queue if row[3].retry_utc_ns > now]
                     + [row[3].job.request.deadline_utc_ns + 1 for row in self._queue]
@@ -3221,12 +3344,8 @@ class BrainRuntime:
                         pass
                 else:
                     await self._wake.wait()
-        except (JournalBrokenError, ValueError, RuntimeError):
-            self._broken = True
-            for row in self._queue:
-                self._refuse(row[3], "BRAIN_OWNER_FAILED")
-            for pending in self._pending.values():
-                self._refuse(pending.queued, "BRAIN_OWNER_FAILED")
+        except (JournalBrokenError, ValueError, RuntimeError, BaseExceptionGroup):
+            self._fail_calls()
 
     def _expire(self, now: int) -> None:
         for key, pending in tuple(self._pending.items()):
@@ -3605,6 +3724,16 @@ class BrainRuntime:
             self._canaries.discard((result.provider_id, result.account_id, result.model))
 
     async def cancel(self, request_id: str) -> None:
+        admitting = self._admitting
+        if admitting is not None and admitting.queued.job.request.request_id == request_id:
+            admitting.retiring = True
+            self._refuse(admitting.queued, "CANCEL_REQUESTED")
+            self._cancel_read(admitting)
+            try:
+                await self._join_cleanup(admitting.read_task, allow_cancelled=True)
+            finally:
+                self._wake.set()
+            return
         pending = self._pending.get(request_id)
         if pending is not None:
             await self._send(
@@ -3619,13 +3748,26 @@ class BrainRuntime:
         self._wake.set()
 
     async def close(self) -> None:
-        current_error: BaseException | None = None
+        if self._closing_task is None:
+            current_error: BaseException | None = None
+            try:
+                self._revoke_all_current_statuses()
+            except BaseException as error:  # noqa: BLE001 -- Preserve the original synchronous shutdown prefix.
+                current_error = error
+            retirement_errors = self._retire_account_operations()
+            self._closed = True
+            self._wake.set()
+            self._closing_task = asyncio.create_task(
+                self._finish_close(current_error, retirement_errors)
+            )
+        closing = self._closing_task
+        await self._join_cleanup(closing)
+
+    async def _finish_close(
+        self, current_error: BaseException | None, retirement_errors: list[Exception]
+    ) -> None:
         try:
-            self._revoke_all_current_statuses()
-        except BaseException as error:  # noqa: BLE001 -- Defer the original failure until all existing Runtime cleanup is attempted.
-            current_error = error
-        try:
-            await self._close_runtime()
+            await self._close_runtime(retirement_errors)
         except BaseException as cleanup:
             if current_error is None:
                 raise
@@ -3633,29 +3775,34 @@ class BrainRuntime:
         if current_error is not None:
             raise current_error
 
-    async def _close_runtime(self) -> None:
-        retirement_errors: list[Exception] = []
-        if self._account_operation_retirement is not None:
-            for provider in tuple(self._sessions):
-                try:
-                    self._account_operation_retirement.retire_provider(provider)
-                except Exception as error:  # noqa: BLE001 -- Rethrown after original shutdown cleanup.
-                    retirement_errors.append(error)
-        self._closed = True
-        self._wake.set()
+    async def _stop_admission(self) -> list[BaseException]:
+        errors: list[BaseException] = []
+        admitting = self._admitting
+        if admitting is not None:
+            admitting.retiring = True
+            self._cancel_read(admitting)
         task, self._task = self._task, None
         if task is not None:
             task.cancel()
-            await asyncio.gather(task, return_exceptions=True)
-        cancellations = [self.cancel(key) for key in self._pending]
-        if cancellations:
-            await asyncio.gather(*cancellations, return_exceptions=True)
-        for row in self._queue:
-            self._refuse(row[3], "CORE_STOPPED")
-        for pending in self._pending.values():
-            self._refuse(pending.queued, "CORE_STOPPED")
-        self._queue.clear()
-        self._pending.clear()
+            try:
+                await self._join_cleanup(task, allow_cancelled=True)
+            except BaseException as error:  # noqa: BLE001 -- Finish the read retirement before surfacing failure.
+                if admitting is None or error is not admitting.delivered_error:
+                    errors.append(error)
+        if admitting is not None:
+            try:
+                await self._join_cleanup(admitting.read_task, allow_cancelled=True)
+            except BaseException as error:  # noqa: BLE001 -- The reader remains owned even if the pump handled its failure.
+                if error is not admitting.delivered_error and all(
+                    error is not seen for seen in errors
+                ):
+                    errors.append(error)
+        if self._admission_failure is not None:
+            errors.append(self._admission_failure)
+            self._admission_failure = None
+        return errors
+
+    async def _clear_runtime(self) -> None:
         for view in self._signins.values():
             self._retire_signin(view)
         await self._close_statuses()
@@ -3670,8 +3817,43 @@ class BrainRuntime:
         self.check_context_retirement()
         if self._status_exchanges or self._current_status_exchanges:
             raise RuntimeRefusedError("STATUS_CLEANUP_UNCONFIRMED")
+
+    def _retire_account_operations(self) -> list[Exception]:
+        retirement_errors: list[Exception] = []
+        if self._account_operation_retirement is not None:
+            for provider in tuple(self._sessions):
+                try:
+                    self._account_operation_retirement.retire_provider(provider)
+                except Exception as error:  # noqa: BLE001 -- Rethrown after original shutdown cleanup.
+                    retirement_errors.append(error)
+        return retirement_errors
+
+    async def _close_runtime(self, retirement_errors: list[Exception]) -> None:
+        for row in self._queue:
+            if row[2] not in self._pending:
+                self._refuse(row[3], "CORE_STOPPED")
+        errors = await self._stop_admission()
+        cancellations = [self.cancel(key) for key in self._pending]
+        if cancellations:
+            results = await asyncio.gather(*cancellations, return_exceptions=True)
+            errors.extend(result for result in results if isinstance(result, BaseException))
+        for pending in self._pending.values():
+            self._refuse(pending.queued, "CORE_STOPPED")
+        self._queue.clear()
+        self._queued.clear()
+        self._pending.clear()
+        try:
+            await self._clear_runtime()
+        except BaseException as error:  # noqa: BLE001 -- Keep the original cleanup and read-retirement failures together.
+            errors.append(error)
         if retirement_errors:
-            raise ExceptionGroup("ACCOUNT_OPERATION_RETIREMENT_UNCONFIRMED", retirement_errors)
+            errors.append(
+                ExceptionGroup("ACCOUNT_OPERATION_RETIREMENT_UNCONFIRMED", retirement_errors)
+            )
+        if len(errors) == 1:
+            raise errors[0]
+        if errors:
+            raise BaseExceptionGroup("BRAIN_CLEANUP_FAILED", errors)
 
     def bind_order_decision_consumer(self, consumer: Callable[[AiCallRecord], None]) -> None:
         """Composition-owned non-LIVE journal consumer, not a TOOL or runner verb."""

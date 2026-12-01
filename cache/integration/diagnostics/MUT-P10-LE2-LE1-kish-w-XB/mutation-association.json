@@ -1,0 +1,113 @@
+{
+ "schema": "p10-le2-impact-mutation/1",
+ "id": "LE1-kish-w",
+ "status": "EXPECTED_SELECTED_SEMANTIC_KILL",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "MUT-P10-LE2-LE1-kish-w-XB",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-le2-requal-20261201\\mutations\\LE1-kish-w\\source",
+ "branch": "codex/p10-le2-mut-le1-kish-w-e4de",
+ "control_head": "cde71e9c3e1e31660f92d658356cd321bb45e04d",
+ "control_tree": "b16788119a8541cc35d9fa7d643c03292b65c070",
+ "controls": [
+  {
+   "label": "QUAL-P10-LE2-CURRENT-XB",
+   "result_sha256": "13f6b718b994c4b5d5c907755f92e46faae2a03a83ae4d0eef5fadf31c5ddf41",
+   "receipt_sha256": "aad45c84d2911e0d9594aa388c212ad0b6f9ca319c3d896b8b1032cd4284c14c",
+   "archive_sha256": "495803bdb2c8ef5c9005b6beb12975cd9db2a3d420fc2500c498f51a73b376d2",
+   "passed": 1939
+  },
+  {
+   "label": "QUAL-P10-LE2-CURRENT-XA",
+   "result_sha256": "17257d36c3164bfcfb6d9ed739d8e9130f3c7d776c59b64cba30ef52f81df39a",
+   "receipt_sha256": "df667feeebdaa8db7bb2fa981e270fb9c649bf3526e8ebcf4e75b1437b959adf",
+   "archive_sha256": "d16fe109944ede0327597bbacbaa4698a75f86f759cab87a58208c792450eb48",
+   "passed": 72
+  }
+ ],
+ "plan_sha256": "c752608bb257c85405799bd72f675b739318e99af50edd1e14a402645e23d80c",
+ "mutation": {
+  "id": "LE1-kish-w",
+  "original_order": 8,
+  "description": "Kish weights ignored in DecayedMoments",
+  "metadata_source": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/mutate.py",
+  "metadata_line": 56,
+  "file": "src/trader_domain/learn_stats.py",
+  "source_sha256": "d29e9e5089624a5261eaaee6bd10f21975daf5689d13225c1c319ca4d86ada49",
+  "edits": [
+   {
+    "old": "quantize(self.w * self.w / self.w2),",
+    "new": "quantize(D(self.count)),",
+    "current_old_occurrences": 1
+   }
+  ],
+  "selector": "tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process",
+  "test_file": "tests/unit/learn/test_seq.py",
+  "test_sha256": "395c555e17973ce5ceb02fc5c1f3e148b430b74588cc3a34cafce861b14c8a98",
+  "historical": {
+   "table_path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/LE-0-extract/round2/mutations.md",
+   "table_line": 16,
+   "status": "KILLED",
+   "first_failure": "FAILED tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process"
+  },
+  "action": "REPLAY",
+  "status": "NOT_RUN",
+  "expected_failure_markers": [
+   "AssertionError",
+   "DID NOT RAISE"
+  ],
+  "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LE1-kish-w/result.json",
+  "source": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-le2-requal-20261201/mutations/LE1-kish-w/source",
+  "expected_failure": "Selected node call-phase assertion or semantic constructor rejection caused by this exact mutant; collection/import/setup/teardown errors do not kill the mutant.",
+  "impact_reason": "The selected in-process kernel oracle changed from old14a: support/kernel.py kernel_values/imports and removal of DerSimonian-Laird research prior change its transitive oracle. Replay is unrelated to the changed fresh-child sibling test."
+ },
+ "worktree_removed": false,
+ "original30_disposition": "16 impact replays/13 unchanged historical kills/1 legitimate equivalent; old31 counted LM28 twice; no173 campaign",
+ "product_execution_on_windows": false,
+ "head": "ac24ff3f7eefdbbe0b5a00a0bd189dd166181821",
+ "tree": "893a9a673913708d6c314383a3b9820d07c774cf",
+ "before": {
+  "utc": "2026-12-01T16:40:50Z",
+  "head": "ac24ff3f7eefdbbe0b5a00a0bd189dd166181821",
+  "tree": "893a9a673913708d6c314383a3b9820d07c774cf",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2789,
+  "tracked_index_sha256": "d0948dae429041b2ffa801168c834487e687318ae6023dffc0aa2d664af654c0"
+ },
+ "source_after_sha256": "4bf1a7a725205c605587153a6c861c93363772b8690c01b2541f5a55ddcb04a3",
+ "actual_exit": 1,
+ "after": {
+  "utc": "2026-12-01T16:42:24Z",
+  "head": "ac24ff3f7eefdbbe0b5a00a0bd189dd166181821",
+  "tree": "893a9a673913708d6c314383a3b9820d07c774cf",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2789,
+  "tracked_index_sha256": "d0948dae429041b2ffa801168c834487e687318ae6023dffc0aa2d664af654c0"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "outcomes": {
+  "failed": 1
+ },
+ "failures": [
+  {
+   "id": "tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process",
+   "kind": "failed",
+   "fingerprint": "f650f92dd7b5bd8e9c1cf0c1aa78060fca88067c212e857e4ccef80a0c014e84",
+   "lines": [
+    "E   AssertionError: assert '4ff8bd21537199f1fcb312ba10904261c48be2b8f841ad7815bbaef42c3cfba6' == '89cbb04e9f7ee3fe27ea1540d40d5906ce7114803d1b87d79e57d8bc9b6d572e'",
+    "E",
+    "E     - 89cbb04e9f7ee3fe27ea1540d40d5906ce7114803d1b87d79e57d8bc9b6d572e",
+    "E     + 4ff8bd21537199f1fcb312ba10904261c48be2b8f841ad7815bbaef42c3cfba6"
+   ]
+  }
+ ],
+ "actual_failure_fingerprints": [
+  "f650f92dd7b5bd8e9c1cf0c1aa78060fca88067c212e857e4ccef80a0c014e84"
+ ],
+ "skips": {},
+ "deselected": 0,
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 74844
+}

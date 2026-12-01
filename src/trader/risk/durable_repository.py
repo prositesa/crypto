@@ -609,6 +609,8 @@ class DurableRiskRepository:
         matched = None
         seen: set[str] = set()
         while receipt is not None:
+            if type(receipt.request.intent) is not TradeIntent:
+                raise InvalidCommit("protection provenance requires its original TradeIntent")
             if receipt.answer.protection_approval == approval:
                 matched = receipt
             parent = receipt.records[-1].record_hash

@@ -812,8 +812,6 @@ def seal_stream_members(sealed: Path, sources: list[Path], expected: list[tuple[
 
 def compact_stream_day(root: Path, day: str, venue: str = "binance") -> int:
     """Seal only an owned closed stream day; incomplete retirement is restartable."""
-    if venue not in LIVE_VENUES:
-        raise ValueError("stream compaction venue must be a live venue")
     if dt.date.fromisoformat(day).isoformat() != day or day >= utc_day(now_ms()):
         raise ValueError("only a closed UTC stream day may be compacted")
     folder = root / "trades" / venue / day
@@ -2308,7 +2306,7 @@ class BinancePool:
             LOG.warning("Binance catalogue refresh kept the last set: %s", exc)
             return
         wanted = set(names)
-        if self.allowed and len(self.allowed - wanted) / len(self.allowed) > self.rules().max_drop:
+        if self.allowed and len(self.allowed - wanted) / len(self.allowed) > self.rules().max_drop_fraction:
             LOG.warning("Binance catalogue drop above the limit; kept the last set")
             return
         added = sorted(wanted - self.allowed)
@@ -2484,7 +2482,7 @@ class OkxPool:
             LOG.warning("OKX catalogue refresh kept the last set: %s", exc)
             return
         wanted = set(names)
-        if self.allowed and len(self.allowed - wanted) / len(self.allowed) > self.rules().max_drop:
+        if self.allowed and len(self.allowed - wanted) / len(self.allowed) > self.rules().max_drop_fraction:
             LOG.warning("OKX catalogue drop above the limit; kept the last set")
             return
         added = sorted(wanted - self.allowed)
@@ -2521,6 +2519,8 @@ class OkxPool:
                                 self.flush()
                                 await self._refresh()
                                 continue
+                            if not isinstance(message, str):
+                                raise TypeError("OKX frame must be text")
                             self._take(message)
                             if monotonic_s() - opened >= STABLE_STREAM_S:
                                 backoff = 1
@@ -2783,9 +2783,7 @@ def _venue_job(
     if venue == "bybit" and scope in ("off", "on"):
         # The taker buckets always run. Raw 'on' also writes trades/bybit from the same frames.
         cap = config["bybit"]["args_chars_per_connection"]
-        return bybit_stream(
-            root, bybit_cap or (lambda: cap), rules, raw=scope == "on"
-        )
+        return bybit_stream(root, bybit_cap or (lambda: cap), rules, raw=scope == "on")
     if venue == "okx" and scope == "off":
         return None
     if venue == "okx" and scope == "on":

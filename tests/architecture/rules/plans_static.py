@@ -48,6 +48,7 @@ L0_PLAN_FILES: Final = frozenset(
         "swing_pivots",
         "weis_waves",
         "trading_range",
+        "pattern_context",
     )
 )
 PLAN_ROOT: Final = "src/trader/plans/"
@@ -280,6 +281,22 @@ ENUM_PINS: Final = (
                 "GUARD_BLOCKED",
             )
         ),
+    ),
+    EnumPin("src/trader_domain/scan_vocab.py", "ScanFamily", _same_members(("CRYPTO", "TRADFI"))),
+    EnumPin("src/trader_domain/scan_vocab.py", "OiScope", _same_members(("PERP_ONLY",))),
+    EnumPin("src/trader_domain/scan_vocab.py", "OiBucketStamp", _same_members(("START", "END"))),
+    EnumPin(
+        "src/trader_domain/scan_vocab.py",
+        "OiReadingState",
+        _same_members(("OK", "NO_TRADE", "INSUFFICIENT")),
+    ),
+    EnumPin(
+        "src/trader_domain/scan_vocab.py",
+        "OiChangeClass",
+        _same_members(("RISING", "FALLING", "FLAT")),
+    ),
+    EnumPin(
+        "src/trader_domain/scan_vocab.py", "OiExclusion", _same_members(("NEW_LISTING", "LIQ"))
     ),
     EnumPin("src/trader_domain/manage_vocab.py", "ManageAction", _same_members(_MANAGE_ACTIONS)),
     EnumPin(

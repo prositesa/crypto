@@ -28,8 +28,8 @@ broken by the symbol string; no balance, bench, target or PnL input exists in an
   position, nor a member whose alarm is on (two alarms never evict each other: without this, two
   alarms on a full set swapped every evaluation). Family limits: crypto at least ``crypto_min``
   as a reserve (a non-crypto entrant cannot evict crypto below it), TradFi at most ``tradfi_max``
-  and only while its session is open, COIN-M at most ``coinm_max``, quarterly at most
-  ``quarterly_max``; pins count toward the totals but are never removed for them. Churn: at
+  and only while its session is open; pins count toward the totals but are never removed for
+  them. Cancelled COIN-M and dated contracts have no scan family. Churn: at
   most ``max_adds_per_s`` additions in any 1000 ms, pins first.
   At most ``max_streams`` streams per connection (``max_symbols x streams_per_symbol``, checked on
   the configuration).
@@ -38,7 +38,7 @@ broken by the symbol string; no balance, bench, target or PnL input exists in an
   adds every active family's share first and then serves them by deficit, largest first (ties in
   family order). A family's deficit carries across cycles while it has an admissible candidate at
   the start of the cycle, even when the sector cap of this pack blocks it, and resets to 0 when it
-  has none (so a quarterly behind the crypto perpetuals of its own sector is owed, not dropped).
+  has none (so a TradFi candidate behind crypto of its own sector is owed, not dropped).
   Filters:
   one row per symbol (the best admissible), the TradFi session, a family whose margin asset has no
   available balance consumes no quota, the BTC veto against the side (``btc_vetoes_entry``; UNKNOWN
@@ -265,8 +265,6 @@ class HotConfig:
     alarm_enter: bool = True
     crypto_min: int = 14
     tradfi_max: int = 6
-    coinm_max: int = 2
-    quarterly_max: int = 2
     streams_per_symbol: int = 4
     """bookTicker, depth20@100ms, aggTrade and kline_1m per hot symbol (plan 4.1 tier H)."""
     max_streams: int = 900
@@ -279,10 +277,7 @@ class HotConfig:
             "max_streams",
         ):  # fmt: skip
             _whole(getattr(self, name), name, 1)
-        for name in (
-            "enter_after_ms", "leave_after_ms", "crypto_min", "tradfi_max", "coinm_max",
-            "quarterly_max",
-        ):  # fmt: skip
+        for name in ("enter_after_ms", "leave_after_ms", "crypto_min", "tradfi_max"):
             _whole(getattr(self, name), name)
         if type(self.alarm_enter) is not bool:
             raise ValueError("alarm_enter must be a bool")
@@ -294,13 +289,8 @@ class HotConfig:
             raise ValueError("max_symbols x streams_per_symbol exceeds max_streams")
 
     def family_cap(self, family: ScanFamily | None) -> int | None:
-        """The family maximum (TradFi, COIN-M, quarterly), None for crypto or no family."""
-        caps = {
-            ScanFamily.TRADFI: self.tradfi_max,
-            ScanFamily.COINM: self.coinm_max,
-            ScanFamily.QUARTERLY: self.quarterly_max,
-        }
-        return caps.get(family) if family is not None else None
+        """The TradFi maximum, None for crypto or no family."""
+        return self.tradfi_max if family is ScanFamily.TRADFI else None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -318,6 +308,13 @@ class HotInputs:
     """Symbols with an admitted plan or a position: never removed."""
     tradfi_open: frozenset[str]
     """TradFi symbols whose session is open now."""
+
+    def __post_init__(self) -> None:
+        """Only the current quota families may enter the hot-set evaluator."""
+        for family in self.families.values():
+            value: object = family
+            if not isinstance(value, ScanFamily):
+                raise TypeError("families must contain supported ScanFamily values")
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -522,16 +519,15 @@ def select_hot(
 # ---------------------------------------------------------------------------------------------
 
 
-FAMILY_ORDER: Final = (ScanFamily.CRYPTO, ScanFamily.TRADFI, ScanFamily.COINM, ScanFamily.QUARTERLY)
+FAMILY_ORDER: Final = (ScanFamily.CRYPTO, ScanFamily.TRADFI)
 DEFAULT_FAMILY_WEIGHTS: Final = MappingProxyType(
     {
         ScanFamily.CRYPTO: Fraction(6, 10),
         ScanFamily.TRADFI: Fraction(25, 100),
-        ScanFamily.COINM: Fraction(1, 10),
-        ScanFamily.QUARTERLY: Fraction(5, 100),
     }
 )
-"""OP7: crypto 0.6, TradFi 0.25 (session open), COIN-M 0.1, quarterly 0.05."""
+"""Retained OP7 weights: crypto0.6 and TradFi0.25 (session open), renormalized over active
+families by the existing round-robin. COIN-M-REMOVED/FUTURES-ONLY removes the other shares."""
 MAX_PER_CYCLE: Final = 8
 """OP9: scan.candidates.per_cycle 1..8 (at most ai.early.symbols)."""
 DEFAULT_PER_DAY: Final = 12

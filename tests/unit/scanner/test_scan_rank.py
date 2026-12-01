@@ -5,7 +5,7 @@ oracle's self-test, and their agreement with the Fraction oracle (oracles/ranker
 from collections.abc import Iterable, Mapping
 from decimal import Decimal
 from fractions import Fraction
-from typing import Final
+from typing import Final, cast
 
 import pytest
 
@@ -20,6 +20,7 @@ from trader_domain.scan_features import (
 )
 from trader_domain.scan_rank import (
     DEFAULT_ATTENTION_WEIGHTS,
+    DEFAULT_FAMILY_WEIGHTS,
     AttentionComponent,
     AttentionScore,
     CandidateConfig,
@@ -265,15 +266,15 @@ def test_a_member_leaves_after_exactly_120_s_outside_the_top_60() -> None:
 
 FAMILY2: Final = {
     "BTCUSDT": CRYPTO, "ETHUSDT": CRYPTO, "A": CRYPTO, "B": CRYPTO, "T1": ScanFamily.TRADFI,
-    "T2": ScanFamily.TRADFI, "Q1": ScanFamily.QUARTERLY,
+    "T2": ScanFamily.TRADFI, "T3": ScanFamily.TRADFI,
 }  # fmt: skip
-ORDER2: Final = ("A", "B", "T1", "T2", "Q1")
+ORDER2: Final = ("A", "B", "T1", "T2", "T3")
 
 
 def test_eviction_family_maxima_sessions_and_the_crypto_reserve() -> None:
     """M10-20: the family quota (TradFi at most 1 here)."""
     config = HotConfig(max_symbols=4, max_adds_per_s=100, crypto_min=2, tradfi_max=1)
-    open_ = ("T1", "T2")
+    open_ = ("T1", "T2", "T3")
     state = select_hot(
         HotSetState(), config, 0, world(ORDER2, FAMILY2, FAMILY2, tradfi_open=open_)
     ).state
@@ -309,10 +310,10 @@ def test_eviction_family_maxima_sessions_and_the_crypto_reserve() -> None:
         HotSetState(members=frozenset({"BTCUSDT", "ETHUSDT", "A", "B"})),
         reserve,
         0,
-        world(("A", "B", "Q1"), FAMILY2, FAMILY2, alarms=["Q1"]),
+        world(("A", "B", "T3"), FAMILY2, FAMILY2, alarms=["T3"], tradfi_open=["T3"]),
     )
     assert [(c.symbol, c.reason.value) for c in kept.changes if c.action is SKIPPED] == [
-        ("Q1", "FULL")
+        ("T3", "FULL")
     ]
     assert kept.state.members == {"BTCUSDT", "ETHUSDT", "A", "B"}
 
@@ -466,14 +467,11 @@ def test_a_day_of_hot_set_steps_agrees_with_the_oracle() -> None:
         **FAMILY,
         "T1USDT": ScanFamily.TRADFI,
         "T2USDT": ScanFamily.TRADFI,
-        "PERPUSD": ScanFamily.COINM,
     }
-    pool = [*SYMS, "T1USDT", "T2USDT", "PERPUSD"]
-    config = HotConfig(max_symbols=12, crypto_min=4, tradfi_max=1, coinm_max=1, max_adds_per_s=2)
+    pool = [*SYMS, "T1USDT", "T2USDT"]
+    config = HotConfig(max_symbols=12, crypto_min=4, tradfi_max=1, max_adds_per_s=2)
     state, oracle_state = HotSetState(), ranker.HotState()
-    oracle_config = ranker.HotConfig(
-        max_symbols=12, crypto_min=4, tradfi_max=1, coinm_max=1, max_adds_per_s=2
-    )
+    oracle_config = ranker.HotConfig(max_symbols=12, crypto_min=4, tradfi_max=1, max_adds_per_s=2)
     for step in range(400):
         moment = step * 2_000
         shift = (step * 7) % len(pool)
@@ -529,26 +527,6 @@ def rows() -> list[CandidateRow]:
         )
         for i in range(5)
     ]
-    out.append(
-        CandidateRow(
-            symbol="BTCUSD_PERP",
-            side=SHORT,
-            score=Fraction(10),
-            family=ScanFamily.COINM,
-            sector="PoW",
-            base_asset="BTC",
-        )
-    )
-    out.append(
-        CandidateRow(
-            symbol="BTCUSDT_261225",
-            side=LONG,
-            score=Fraction(9),
-            family=ScanFamily.QUARTERLY,
-            sector="Q",
-            base_asset="BTC",
-        )
-    )
     return out
 
 
@@ -596,7 +574,53 @@ def test_a_simulated_day_fills_every_cycle_and_no_family_starves() -> None:
             counts[row.family] += 1
     assert sum(counts.values()) == 288
     assert all(counts.values())
-    assert abs(Fraction(counts[CRYPTO], 288) - Fraction(6, 10)) <= Fraction(5, 100)
+    # Retained60:25 shares normalize to12:5 while both families are active.
+    assert abs(Fraction(counts[CRYPTO], 288) - Fraction(12, 17)) <= Fraction(5, 100)
+
+
+def test_retained_family_weights_renormalize_without_new_policy_values() -> None:
+    assert dict(DEFAULT_FAMILY_WEIGHTS) == {
+        CRYPTO: Fraction(60, 100),
+        ScanFamily.TRADFI: Fraction(25, 100),
+    }
+    crypto_only = cycle(
+        CandidateState(),
+        0,
+        [r for r in rows() if r.family is CRYPTO],
+        CandidateConfig(per_day=None),
+    )
+    tradfi_only = cycle(
+        CandidateState(),
+        0,
+        [r for r in rows() if r.family is ScanFamily.TRADFI],
+        CandidateConfig(per_day=None),
+    )
+    assert len(crypto_only.picked) == 3
+    assert {r.family for r in crypto_only.picked} == {CRYPTO}
+    # The existing sector cap limits this one-sector fixture to2, despite3 available slots.
+    assert len(tradfi_only.picked) == 2
+    assert {r.family for r in tradfi_only.picked} == {ScanFamily.TRADFI}
+
+
+@pytest.mark.parametrize("removed", ["COINM", "QUARTERLY"])
+def test_cancelled_families_cannot_enter_hot_or_candidate_quota(removed: str) -> None:
+    with pytest.raises(ValueError, match=r"ScanFamily"):
+        ScanFamily(removed)
+    with pytest.raises(TypeError, match=r"ScanFamily"):
+        CandidateRow(
+            symbol="REMOVED",
+            side=LONG,
+            score=Fraction(1),
+            family=cast("ScanFamily", removed),
+            sector="S",
+            base_asset="X",
+        )
+    with pytest.raises(TypeError, match=r"supported ScanFamily"):
+        world(("REMOVED",), {"REMOVED": cast("ScanFamily", removed)}, ("REMOVED",))
+    with pytest.raises(ValueError, match=r"unsupported scan family"):
+        ranker.Row("REMOVED", "LONG", Fraction(1), removed, "S", "X")
+    with pytest.raises(ValueError, match=r"unsupported scan family"):
+        ranker.HotWorld(["REMOVED"], {"REMOVED": removed}, frozenset({"REMOVED"}), frozenset())
 
 
 def test_dedupe_side_flip_sector_cap_and_the_per_cycle_quota() -> None:
@@ -664,10 +688,10 @@ def test_closed_sessions_and_empty_margin_assets_consume_no_quota() -> None:
         0,
         rows(),
         CandidateConfig(per_cycle=8),
-        empty=frozenset({ScanFamily.COINM}),
+        empty=frozenset({ScanFamily.TRADFI}),
     )
-    assert all(r.family is not ScanFamily.COINM for r in empty.picked)
-    assert ("BTCUSD_PERP", SHORT, CandidateSkip.MARGIN_ASSET_EMPTY) in empty.skipped
+    assert all(r.family is not ScanFamily.TRADFI for r in empty.picked)
+    assert ("T0USDT", LONG, CandidateSkip.MARGIN_ASSET_EMPTY) in empty.skipped
 
 
 def test_the_daily_cap_bounds_a_whole_day() -> None:

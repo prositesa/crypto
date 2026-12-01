@@ -6,8 +6,7 @@ in the other files of this package (law L9).
     never hold an excluded or closed-session symbol; the product agrees with the oracle.
   * SP-2: the family maxima hold (pins are crypto here), the crypto reserve is never evicted below
     its minimum by a non-crypto entrant, and no family starves over a simulated day of candidates
-    at the per-cycle quota (with the default daily cap of 12, within four days: a 5 % family is
-    owed 0.6 picks a day).
+    at the per-cycle quota (the retained60:25 weights renormalize over active families).
   * SP-3: determinism and row-permutation invariance (hot set, candidates, ranking).
   * SP-4: a higher rank, all else equal, never removes a symbol (no capacity pressure, no churn
     limit: the setting in which the claim is exact).
@@ -74,11 +73,11 @@ NORMAL_BTC: Final = BtcReading(
 )  # fmt: skip
 CONFIG: Final = HotConfig(
     max_symbols=8, rank_enter=5, rank_leave=9, enter_after_ms=2_000, leave_after_ms=6_000,
-    max_adds_per_s=3, crypto_min=3, tradfi_max=2, coinm_max=1, quarterly_max=1,
+    max_adds_per_s=3, crypto_min=3, tradfi_max=2,
 )  # fmt: skip
 ORACLE_CONFIG: Final = ranker.HotConfig(
     max_symbols=8, rank_enter=5, rank_leave=9, enter_after_ms=2_000, leave_after_ms=6_000,
-    max_adds_per_s=3, crypto_min=3, tradfi_max=2, coinm_max=1, quarterly_max=1,
+    max_adds_per_s=3, crypto_min=3, tradfi_max=2,
 )  # fmt: skip
 
 
@@ -158,7 +157,7 @@ def test_sp1_the_hot_set_holds_eligible_open_symbols_and_agrees_with_the_oracle(
 @given(SEEDS)
 def test_sp2_family_maxima_and_the_crypto_reserve_hold(seed: int) -> None:
     families, steps = hot_world(seed)
-    caps = {ScanFamily.TRADFI: 2, ScanFamily.COINM: 1, ScanFamily.QUARTERLY: 1}
+    caps = {ScanFamily.TRADFI: 2}
     state = HotSetState()
     for moment, inputs in steps:
         before = set(state.members)
@@ -288,7 +287,7 @@ def test_sp4_a_higher_rank_never_removes_the_symbol(seed: int, target: str, lift
     _, steps = hot_world(seed)
     roomy = HotConfig(
         max_symbols=40, rank_enter=5, rank_leave=9, enter_after_ms=2_000, leave_after_ms=6_000,
-        max_adds_per_s=40, crypto_min=0, tradfi_max=40, coinm_max=40, quarterly_max=40,
+        max_adds_per_s=40, crypto_min=0, tradfi_max=40,
     )  # fmt: skip
     plain, raised = HotSetState(), HotSetState()
     for moment, inputs in steps:

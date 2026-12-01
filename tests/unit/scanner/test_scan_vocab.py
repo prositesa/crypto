@@ -89,7 +89,7 @@ def test_the_safe_box_reasons_are_counted_on_live_only() -> None:
 
 def test_the_small_vocabularies_are_pinned() -> None:
     assert [tier.value for tier in Tier] == ["U", "C", "W", "H"]
-    assert [family.value for family in ScanFamily] == ["CRYPTO", "TRADFI", "COINM", "QUARTERLY"]
+    assert [family.value for family in ScanFamily] == ["CRYPTO", "TRADFI"]
     assert [kind.value for kind in SurgeKind] == ["PUMP", "DUMP"]
     assert [outcome.value for outcome in SurgeOutcome] == ["OPEN", "TRADED", "SKIPPED"]
     assert [state.value for state in FeatureState] == [
@@ -105,13 +105,10 @@ def test_the_small_vocabularies_are_pinned() -> None:
 # --- families ------------------------------------------------------------------------------------
 
 
-def test_every_known_contract_family_has_one_scan_family_and_unknown_has_none() -> None:
+def test_only_retained_perpetual_families_have_scan_quota() -> None:
     expected = {
         ContractFamily.CRYPTO_PERPETUAL: ScanFamily.CRYPTO,
         ContractFamily.TRADIFI_PERPETUAL: ScanFamily.TRADFI,
-        ContractFamily.COIN_M_PERPETUAL: ScanFamily.COINM,
-        ContractFamily.COIN_M_DELIVERY: ScanFamily.COINM,
-        ContractFamily.QUARTERLY_DELIVERY: ScanFamily.QUARTERLY,
     }
     for family in ContractFamily:
         assert scan_family_of(family) is expected.get(family)
@@ -141,10 +138,10 @@ def test_scan_families_on_the_captured_exchange_info_are_pinned() -> None:
     counts were wrong, test report SP-8): the 924 USD-M and 30 COIN-M rows of 2026-10-10."""
     usd_m, usd_m_trading = _classified("exchange_rows_fapi.json", ContractVenue.USD_M)
     coin_m, coin_m_trading = _classified("exchange_rows_dapi.json", ContractVenue.COIN_M)
-    assert dict(usd_m) == {"CRYPTO": 703, "TRADFI": 217, "QUARTERLY": 4}
-    assert dict(usd_m_trading) == {"CRYPTO": 568, "TRADFI": 217, "QUARTERLY": 4}
-    assert dict(coin_m) == {"COINM": 30}
-    assert dict(coin_m_trading) == {"COINM": 30}
+    assert dict(usd_m) == {"CRYPTO": 703, "TRADFI": 217, "NONE": 4}
+    assert dict(usd_m_trading) == {"CRYPTO": 568, "TRADFI": 217, "NONE": 4}
+    assert dict(coin_m) == {"NONE": 30}
+    assert dict(coin_m_trading) == {"NONE": 30}
 
 
 # --- ids ------------------------------------------------------------------------------------------

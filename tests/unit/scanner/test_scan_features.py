@@ -38,7 +38,6 @@ from trader_domain.scan_features import (
     TradeFlowImbalance,
     Vpin,
     book_imbalance,
-    coinm_quote_volume,
     ewma_decay,
     market_breadth,
     merge_features,
@@ -475,16 +474,6 @@ def test_ticker_rate_comes_from_the_deltas_of_the_last_trade_id() -> None:
     assert scan.features() is not None
     assert scan.features().trades_per_s is None  # type: ignore[union-attr]
     assert TickerScan().features() is None
-
-
-def test_coin_m_volume_is_converted_from_contracts() -> None:
-    rows: list[list[object]] = fx1()["ticker_rows"]  # type: ignore[assignment]
-    coin_m = [row for row in rows if row[1] == "BTCUSD_PERP"]
-    assert coin_m
-    contracts = Decimal(str(coin_m[0][2]))
-    assert coinm_quote_volume(contracts, Decimal("100.0")) == contracts * Decimal(100)
-    with pytest.raises(ValueError, match="contract_size"):
-        coinm_quote_volume(contracts, Decimal("0.0"))
 
 
 def test_mark_features_basis_funding_and_time_to_funding() -> None:
@@ -955,12 +944,6 @@ def test_binary_float_dimensional_inputs_are_refused(field: str) -> None:
         replace(good, **invalid)
 
 
-def test_exact_quote_products_ignore_ambient_decimal_precision() -> None:
-    with localcontext(Context(prec=4)):
-        got = coinm_quote_volume(Decimal("12345678901234567.89"), Decimal("0.000000001"))
-    assert got == Decimal("12345678.90123456789")
-
-
 def test_quote_flow_totals_keep_sub_double_amounts_at_low_precision() -> None:
     scan = ForcedFlowScan()
     with localcontext(Context(prec=4)):
@@ -979,8 +962,6 @@ RAW_BOUND_CASES: Final[tuple[tuple[str, Callable[[Decimal], object]], ...]] = (
     ("feature_close", lambda value: replace(_row("ALTUSDT", T0, 0.0), close=value)),
     ("closed_bar_close", lambda value: SymbolScan("ALTUSDT").closed_bar(T0, value, Decimal(1))),
     ("closed_bar_quote", lambda value: SymbolScan("ALTUSDT").closed_bar(T0, Decimal(1), value)),
-    ("contract_count", lambda value: coinm_quote_volume(value, Decimal(1))),
-    ("contract_size", lambda value: coinm_quote_volume(Decimal(1), value)),
     (
         "ticker_feature_quote",
         lambda value: TickerFeatures(as_of_ms=T0, quote_volume_24h=value, trades_per_s=None),
@@ -1085,7 +1066,7 @@ def test_oversized_coefficients_and_compact_exponents_never_expand_to_fractions(
 ) -> None:
     guard_unbounded_fraction_conversion(monkeypatch)
     with pytest.raises(ValueError, match="normalized decimal bounds"):
-        coinm_quote_volume(value, Decimal(1))
+        push((T0, T0), Decimal(1), value)
 
 
 @pytest.mark.parametrize(
@@ -1113,7 +1094,6 @@ def test_existing_source_bounds_are_inclusive_and_do_not_round(
 
 
 def test_derived_exact_amounts_are_not_reclassified_as_new_raw_inputs() -> None:
-    assert coinm_quote_volume(Decimal("1E30"), Decimal("1E30")) == Decimal("1E60")
     scan = ForcedFlowScan()
     scan.update(T0, Side.SELL, Decimal("9E30"))
     scan.update(T0 + 1, Side.SELL, Decimal("9E30"))

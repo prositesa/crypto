@@ -4,13 +4,13 @@ and ``shl_`` (L0).
 
 "Which words does the scanner record with, so that a surge, a shortlist change or a missed move
 means the same thing in the scout, in core, in the journal and in a replay?" The answers are
-closed ``StrEnum`` sets; a member is appended, never renamed or removed.
+closed ``StrEnum`` sets. Existing recorded reasons stay append-only; cancelled quota families
+are retired under the later COIN-M-REMOVED/FUTURES-ONLY decisions.
 
 * ``Tier``: the stream tiers of plan section 4.1 (U scout universe, C core universe, W warm, H hot).
-* ``ScanFamily``: the four quota families of the hot set and of the brain candidates (crypto
-  perpetuals, TradFi, COIN-M, quarterlies). ``scan_family_of`` maps the Phase 3
-  ``ContractFamily`` onto them by a total table; ``UNKNOWN`` (and any family appended later that
-  no row names) maps to None: such a contract is never scanned for entry.
+* ``ScanFamily``: the retained quota families of the hot set and brain candidates (crypto and
+  TradFi perpetuals). ``scan_family_of`` maps the Phase 3 ``ContractFamily`` onto them;
+  unknown, coin-margined, dated and any unlisted families map to None and get no entry quota.
 * ``ShortlistAction`` and ``ShortlistReason``: why a symbol entered, left or was kept out of the
   hot set.
 * ``SurgeKind`` (PUMP, DUMP) and ``SurgeOutcome`` (OPEN, TRADED, SKIPPED).
@@ -45,9 +45,8 @@ Owner document: .cache/p10-design/PLAN.md (Phases 10-11, 2026-10-15), section 4.
     OP14), task OP14 (the MissReason table), task OP0 law PLN-8 (pinned and append-only), law L15
     (labels), P10 AMENDMENT 2 (NO_ROUTE) and AMENDMENT 3 (GATE_REFUSED, GUARD_BLOCKED, LIVE only);
     GLOSSARY.md 2.13 (ids).
-Filled in: Phase 10 Lane E (task OP7, L0 part), 2026-10-23. Decision taken here: a COIN-M
-    delivery contract is in the COINM family (its user group is "COIN-M" and its margin asset is
-    the coin), not in QUARTERLY.
+Filled in: Phase 10 Lane E (task OP7, L0 part), 2026-10-23; cancelled COIN-M and quarterly
+    quota paths retired under COIN-M-REMOVED/FUTURES-ONLY-BUILD-20261127.
     OP7-C (S5 producer): ``DonchianToken`` appended, LR-2 and LR-10 item 2(d).
     OP7-C knowledge part 1: the bar primitive enums appended (BATCH-3.md 7.0 A, BATCH-5.md 6.4,
     BATCH-2.md VSA-P0 and HS1-P01, CANON.md E11).
@@ -105,20 +104,16 @@ class ScanFamily(StrEnum):
 
     CRYPTO = "CRYPTO"
     TRADFI = "TRADFI"
-    COINM = "COINM"
-    QUARTERLY = "QUARTERLY"
 
 
 SCAN_FAMILY_OF: Final = MappingProxyType(
     {
         ContractFamily.CRYPTO_PERPETUAL: ScanFamily.CRYPTO,
         ContractFamily.TRADIFI_PERPETUAL: ScanFamily.TRADFI,
-        ContractFamily.COIN_M_PERPETUAL: ScanFamily.COINM,
-        ContractFamily.COIN_M_DELIVERY: ScanFamily.COINM,
-        ContractFamily.QUARTERLY_DELIVERY: ScanFamily.QUARTERLY,
     }
 )
-"""ContractFamily -> ScanFamily. UNKNOWN has no row on purpose (fail closed)."""
+"""ContractFamily -> retained perpetual scan family. Unknown, coin-margined and dated
+contracts have no row (COIN-M-REMOVED-20261127/FUTURES-ONLY-BUILD-20261127)."""
 
 
 def scan_family_of(family: ContractFamily) -> ScanFamily | None:
@@ -166,7 +161,7 @@ class ShortlistReason(StrEnum):
     CHURN = "CHURN"
     """Kept out by the churn cap (``max_adds_per_s`` in any 1000 ms)."""
     FAMILY_MAX = "FAMILY_MAX"
-    """Kept out by its family's maximum (TradFi, COIN-M, quarterly)."""
+    """Kept out by the TradFi family maximum."""
     FULL = "FULL"
     """Kept out: the set is full and no member may be evicted for it."""
 
@@ -358,6 +353,47 @@ class MajorTrend(StrEnum):
     """C[h] < EMA50[h] and EMA50 falling over 3 HTF bars (EMA50[h] < EMA50[h-3])."""
     MAJ_FLAT = "MAJ_FLAT"
     """Neither."""
+
+
+# ---------------------------------------------------------------------------------------------
+# Open-interest context (B4-R04; measurements only, current perpetual-only product scope)
+# ---------------------------------------------------------------------------------------------
+
+
+class OiScope(StrEnum):
+    """The caller declares the series scope before analysis; dated aggregation is not built."""
+
+    PERP_ONLY = "PERP_ONLY"
+
+
+class OiBucketStamp(StrEnum):
+    """The caller's verified meaning of a 5m history stamp; neither meaning is assumed."""
+
+    START = "START"
+    END = "END"
+
+
+class OiReadingState(StrEnum):
+    """A usable DATA reading, an unusable tape, or too little complete reference history."""
+
+    OK = "OK"
+    NO_TRADE = "NO_TRADE"
+    INSUFFICIENT = "INSUFFICIENT"
+
+
+class OiChangeClass(StrEnum):
+    """B4-R04's empirical rank classes; they confer no trading authority."""
+
+    RISING = "RISING"
+    FALLING = "FALLING"
+    FLAT = "FLAT"
+
+
+class OiExclusion(StrEnum):
+    """The current perpetual-only B4-R04 exclusions; tagged values remain measurements."""
+
+    NEW_LISTING = "NEW_LISTING"
+    LIQ = "LIQ"
 
 
 # ---------------------------------------------------------------------------------------------

@@ -44,7 +44,7 @@ COMPONENTS: Final = (
     "OI", "VOLUME", "CORRELATION", "EXPOSURE", "INVALIDATION",
 )  # fmt: skip
 FORBIDDEN: Final = frozenset({"bench", "balance", "target", "goal", "objective", "pnl"})
-FAMILIES: Final = ("CRYPTO", "TRADFI", "COINM", "QUARTERLY")
+FAMILIES: Final = ("CRYPTO", "TRADFI")
 DAY_MS: Final = 86_400_000
 UNRANKED: Final = 10**18
 
@@ -121,8 +121,6 @@ class HotConfig:
     alarm_enter: bool = True
     crypto_min: int = 14
     tradfi_max: int = 6
-    coinm_max: int = 2
-    quarterly_max: int = 2
 
 
 @dataclass
@@ -155,6 +153,10 @@ class HotWorld:
     alarms: frozenset[str] = frozenset()
     engaged: frozenset[str] = frozenset()
     tradfi_open: frozenset[str] = frozenset()
+
+    def __post_init__(self) -> None:
+        if any(family not in FAMILIES for family in self.family.values()):
+            raise ValueError("unsupported scan family")
 
 
 def _timers(
@@ -242,7 +244,7 @@ def _admit(
         return
     fam = world.family.get(symbol)
     is_alarm = cfg.alarm_enter and symbol in world.alarms
-    caps = {"TRADFI": cfg.tradfi_max, "COINM": cfg.coinm_max, "QUARTERLY": cfg.quarterly_max}
+    caps = {"TRADFI": cfg.tradfi_max}
     cap = caps.get(fam) if fam is not None else None
     count = sum(1 for member in st.hot if world.family.get(member) == fam)
     if not is_pin and cap is not None and count >= cap:
@@ -289,8 +291,6 @@ def select_hot_step(st: HotState, cfg: HotConfig, now_ms: int, world: HotWorld) 
 DEFAULT_WEIGHTS: Final = {
     "CRYPTO": Fraction(6, 10),
     "TRADFI": Fraction(25, 100),
-    "COINM": Fraction(1, 10),
-    "QUARTERLY": Fraction(5, 100),
 }
 
 
@@ -304,6 +304,10 @@ class Row:
     family: str
     sector: str
     base: str
+
+    def __post_init__(self) -> None:
+        if self.family not in FAMILIES:
+            raise ValueError("unsupported scan family")
 
 
 @dataclass

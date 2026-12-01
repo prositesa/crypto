@@ -36,8 +36,8 @@ the seconds the ring holds, so a sparse pair or a gap never walks the ring secon
 A feature that cannot be formed (warm-up, a gap, a zero baseline) is None and the snapshot's state
 is INSUFFICIENT_DATA; a None never becomes a number downstream.
 
-From the arrays and polls: ``TickerScan`` (24 h quote volume, COIN-M converted from contracts by
-``coinm_quote_volume``, and trades per second from the deltas of the last trade id ``L``);
+From the arrays and polls: ``TickerScan`` (24 h quote volume and trades per second from the
+deltas of the last trade id ``L``);
 ``MarkScan`` (``basis_bps = (p / i - 1) x 1e4``, the funding rate and its change over one hour,
 the time to funding ``T - now``); ``BookTickerProxy`` (the !bookTicker spread, labelled PROXY and
 never an entry input); ``ForcedFlowScan`` (forceOrder quote volume per order side over 10 s and
@@ -46,6 +46,12 @@ change of the polled open interest over 5 min and 1 h, with the poll's age). The
 changes keep the LAST row of each minute for ``CHANGE_RING_MINUTES`` minutes; the reference is the
 newest kept row at or before ``E - w`` and must lie less than ``CHANGE_SLACK_MS`` before it (one
 missed poll or a quiet minute; an older one gives None, never a change over a longer window).
+
+``open_interest_context`` is the separate exact, zero-weight B4-R04 DATA reading of a caller's
+5m perpetual OI tape. It joins only completed buckets received by the evaluated bar close, keeps
+native listing/quantity identity, ranks changes against the preceding 90 days and labels sampled
+forceOrder exclusions honestly. Its unspecified EMA and history windows are explicit caller DATA,
+with no runtime defaults, polls or authority; the existing ``OpenInterestScan`` stays unchanged.
 
 Clock skew: a reader given a ``now_ms`` earlier than its newest row (the exchange E can lead the
 offset-corrected clock by the offset uncertainty) reads at that row's time, age 0; it never raises,
@@ -159,6 +165,12 @@ from types import MappingProxyType
 from typing import Final
 
 from trader_domain.candles import Candle, CandleKind, Timeframe
+from trader_domain.contract_family import (
+    ContractFamily,
+    ContractRecord,
+    ContractVenue,
+    QuantityUnit,
+)
 from trader_domain.exchange_models import Side, to_decimal
 from trader_domain.regime_v1 import DONCHIAN_BARS
 from trader_domain.scan_vocab import (
@@ -173,6 +185,11 @@ from trader_domain.scan_vocab import (
     FeatureState,
     MajorTrend,
     MarketContext,
+    OiBucketStamp,
+    OiChangeClass,
+    OiExclusion,
+    OiReadingState,
+    OiScope,
     RangeClass,
     SurgeKind,
     ValueLabel,
@@ -861,17 +878,6 @@ class SymbolScan:
 # ---------------------------------------------------------------------------------------------
 
 
-def coinm_quote_volume(volume_contracts: Decimal, contract_size: Decimal) -> Decimal:
-    """A COIN-M 24 h volume in USD: contracts times the contract size in USD (ticker ``v``).
-
-    Raises:
-        ValueError: a value is not a finite Decimal, or the contract size is not above zero.
-    """
-    volume = _source_exact(volume_contracts, "volume_contracts")
-    size = _source_exact(contract_size, "contract_size", positive=True)
-    return _amount_decimal(Fraction(volume) * Fraction(size))
-
-
 @dataclass(frozen=True, slots=True, kw_only=True)
 class TickerFeatures:
     """The ticker-array features of one pair: 24 h quote volume (USD) and trades per second."""
@@ -1206,6 +1212,349 @@ class OpenInterestScan:
             change_5m=changes[0],
             change_1h=changes[1],
         )
+
+
+# ---------------------------------------------------------------------------------------------
+# B4-R04 open-interest context: exact DATA, no score or action mapping
+# ---------------------------------------------------------------------------------------------
+
+OI_CONTEXT_VERSION: Final = "oi-context/1"
+OI_BUCKET_MS: Final = 5 * MINUTE_MS
+"""B4-R04's own 5m tape. Bucket ends are UTC boundaries, not guessed wire stamp meanings."""
+OI_REFERENCE_MS: Final = 90 * 24 * HOUR_MS
+"""B4-R04's trailing distribution; the evaluated bucket itself is excluded."""
+OI_NEW_LISTING_MS: Final = 14 * 24 * HOUR_MS
+OI_RISING_RANK: Final = Fraction(7, 10)
+OI_FALLING_RANK: Final = Fraction(3, 10)
+"""B4-R04: search pairs 0.6/0.4 .. 0.8/0.2 belong to later research, not this reading."""
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class OiSample:
+    """One recorded native-unit OI bucket, with its actual local receipt and listing identity.
+
+    ``stamp_ms`` is interpreted only by the caller's explicit START/END declaration. Quantity
+    is in the native listing's unit: base on USD-M/Bybit/Kraken PF, contracts on OKX linear.
+    """
+
+    symbol: str
+    segment: ContractVenue
+    underlying: str
+    stamp_ms: int
+    receive_ms: int
+    quantity: Decimal
+
+    def __post_init__(self) -> None:
+        _oi_identity(self.symbol, self.segment, self.underlying)
+        _oi_boundary(self.stamp_ms, "stamp_ms")
+        _whole(self.receive_ms, "receive_ms")
+        _source_exact(self.quantity, "quantity")
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class OiLiquidation:
+    """One closed 5m forceOrder quote-notional sum, including explicit zero-flow buckets.
+
+    The producer owns completeness and the actual receipt. This public feed is sampled;
+    missing buckets are never silently treated as zero. ``end_ms`` is a UTC bucket boundary.
+    """
+
+    symbol: str
+    segment: ContractVenue
+    underlying: str
+    end_ms: int
+    receive_ms: int
+    notional: Decimal
+
+    def __post_init__(self) -> None:
+        _oi_identity(self.symbol, self.segment, self.underlying)
+        _oi_boundary(self.end_ms, "end_ms")
+        _whole(self.receive_ms, "receive_ms")
+        _source_exact(self.notional, "notional")
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class OiContextParams:
+    """Explicit DATA windows, not new settings or guessed runtime control durations.
+
+    B4-R04 leaves the EMA period, several-bar slope and minimum reference count unspecified.
+    The caller declares all of them before analysis. EMA runs on exactly ``ema_period +
+    slope_bars`` consecutive buckets, mean-seeded like the existing bar-context EMA. Both
+    reference distributions need ``minimum_history`` complete observations; no backfilled or
+    missing observation counts. A caller must qualify its chosen analysis windows separately.
+    """
+
+    window_buckets: int
+    ema_period: int
+    slope_bars: int
+    minimum_history: int
+
+    def __post_init__(self) -> None:
+        for name in ("window_buckets", "ema_period", "slope_bars", "minimum_history"):
+            _whole(getattr(self, name), name, 1)
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class OpenInterestContext:
+    """Exact arithmetic over recorded OI and sampled forceOrder DATA, never an OI verdict.
+
+    SAMPLE reflects the forceOrder feed, not numerical approximation. No predictive verdict,
+    price/OI quadrant, size modifier or score is produced (B4-R04 needs 6-12 months of our tape
+    before a verdict; B4-R23/T068 and LE2 remain separate). Exclusion tags change no measured
+    value; a consumer must withhold every OI rule while tagged or not OK.
+    """
+
+    as_of_ms: int
+    state: OiReadingState
+    bar_close_ms: int
+    bucket_stamp: OiBucketStamp
+    params: OiContextParams
+    base_quantity: Fraction | None = None
+    change: Fraction | None = None
+    rank: Fraction | None = None
+    change_class: OiChangeClass | None = None
+    ema_level: Fraction | None = None
+    ema_before: Fraction | None = None
+    ema_sign: BarDirection | None = None
+    tags: frozenset[OiExclusion] = frozenset()
+    reference_changes: int = 0
+    reference_liquidations: int = 0
+    scope: OiScope = OiScope.PERP_ONLY
+    version: str = OI_CONTEXT_VERSION
+    label: ValueLabel = ValueLabel.SAMPLE
+
+
+def _oi_identity(symbol: object, segment: object, underlying: object) -> None:
+    _symbol(symbol)
+    _symbol(underlying)
+    if type(segment) is not ContractVenue:
+        raise TypeError("OI requires a native listing segment")
+
+
+def _oi_boundary(value: object, name: str) -> int:
+    moment = _whole(value, name)
+    if moment % OI_BUCKET_MS:
+        raise ValueError(f"{name} must be a 5m UTC bucket boundary")
+    return moment
+
+
+def open_interest_base(listing: ContractRecord, quantity: Decimal) -> Fraction:
+    """Native linear perpetual OI in base units, following ContractRecord.quantity_unit.
+
+    This DATA helper preserves the established four-venue listing interpretation. Universe
+    admission remains its original owner. Inverse, dated, TradFi and unknown families are
+    refused; neither conversion nor a second quote/margin whitelist is built for them.
+    """
+    if type(listing) is not ContractRecord:
+        raise TypeError("OI requires a native ContractRecord")
+    if listing.family is not ContractFamily.CRYPTO_PERPETUAL or listing.is_inverse:
+        raise ValueError("OI context supports linear crypto perpetuals only")
+    value = Fraction(_source_exact(quantity, "quantity"))
+    if listing.quantity_unit is QuantityUnit.CONTRACT_LINEAR:
+        if listing.contract_value is None:
+            raise ValueError("linear contracts need their native contract_value")
+        return value * Fraction(listing.contract_value)
+    return value
+
+
+def open_interest_notional(base_quantity: Fraction, mark: Decimal) -> Fraction:
+    """Exact quote notional for liquidity/ranking only; OI flow rules read base units.
+
+    The mark is explicit caller DATA. Nothing here fetches or substitutes a mark, values a
+    quote currency in USD or authorizes a liquidity gate to count a stale mark as fresh.
+    """
+    if type(base_quantity) is not Fraction or base_quantity < 0:
+        raise ValueError("base_quantity must be a non-negative Fraction")
+    return base_quantity * Fraction(_source_exact(mark, "mark", positive=True))
+
+
+def _oi_hold(
+    points: dict[tuple[int, int], Fraction], end: int, received: int, value: Fraction
+) -> None:
+    """Conflicting visible same-receipt corrections are refused in every input order."""
+    previous = points.get((end, received))
+    if previous is not None and previous != value:
+        raise ValueError("conflicting OI rows share one bucket and receipt")
+    points[end, received] = value
+
+
+def _oi_latest(points: Mapping[tuple[int, int], Fraction]) -> dict[int, Fraction]:
+    latest: dict[int, tuple[int, Fraction]] = {}
+    for (end, received), value in points.items():
+        previous = latest.get(end)
+        if previous is None or previous[0] < received:
+            latest[end] = (received, value)
+    return {end: row[1] for end, row in latest.items()}
+
+
+def _oi_points(
+    samples: Sequence[OiSample], listing: ContractRecord, stamp: OiBucketStamp, at: int, close: int
+) -> dict[int, Fraction]:
+    held: dict[tuple[int, int], Fraction] = {}
+    for sample in samples:
+        if type(sample) is not OiSample:
+            raise TypeError("an OI tape contains OiSample rows only")
+        end = sample.stamp_ms + (OI_BUCKET_MS if stamp is OiBucketStamp.START else 0)
+        if end > at or sample.receive_ms > close:
+            continue
+        if (sample.symbol, sample.segment, sample.underlying) != (
+            listing.symbol,
+            listing.venue,
+            listing.base_asset,
+        ):
+            raise ValueError("OI row belongs to another listing or underlying")
+        _oi_hold(held, end, sample.receive_ms, open_interest_base(listing, sample.quantity))
+    return _oi_latest(held)
+
+
+def _oi_liquidations(
+    samples: Sequence[OiLiquidation], listing: ContractRecord, at: int, close: int
+) -> dict[int, Fraction]:
+    held: dict[tuple[int, int], Fraction] = {}
+    for sample in samples:
+        if type(sample) is not OiLiquidation:
+            raise TypeError("a liquidation tape contains OiLiquidation rows only")
+        if sample.end_ms > at or sample.receive_ms > close:
+            continue
+        if (sample.symbol, sample.segment, sample.underlying) != (
+            listing.symbol,
+            listing.venue,
+            listing.base_asset,
+        ):
+            raise ValueError("liquidation row belongs to another listing or underlying")
+        _oi_hold(held, sample.end_ms, sample.receive_ms, Fraction(sample.notional))
+    return _oi_latest(held)
+
+
+def _oi_continuous(points: Mapping[int, Fraction], first: int, at: int) -> bool:
+    if not points:
+        return False
+    # Only the recording's genuine initial prefix may be shorter. Older visible history
+    # proves that an absent requested lower-bound bucket is a gap, not a later start.
+    required_first = max(first, min(points))
+    ends = sorted(end for end in points if first <= end <= at)
+    return (
+        bool(ends)
+        and ends[0] == required_first
+        and ends[-1] == at
+        and all(newer - older == OI_BUCKET_MS for older, newer in pairwise(ends))
+    )
+
+
+def _oi_class(rank: Fraction) -> OiChangeClass:
+    if rank >= OI_RISING_RANK:
+        return OiChangeClass.RISING
+    if rank <= OI_FALLING_RANK:
+        return OiChangeClass.FALLING
+    return OiChangeClass.FLAT
+
+
+def open_interest_context(  # noqa: PLR0913 - explicit DATA coordinates and outcome cases
+    listing: ContractRecord,
+    samples: Sequence[OiSample],
+    liquidations: Sequence[OiLiquidation],
+    *,
+    scope: OiScope,
+    bucket_stamp: OiBucketStamp,
+    at_ms: int,
+    bar_close_ms: int,
+    params: OiContextParams,
+) -> OpenInterestContext:
+    """B4-R04 at an explicitly chosen completed 5m bucket, as known at the bar close.
+
+    Both the bucket end and receipt must be at/before the close. END means the stamp is that
+    end boundary; START adds exactly one 5m step. This declaration never claims that a live
+    venue's unverified stamp has either meaning. An absent exact current bucket is stale,
+    never rolled forward. Internal gaps in the relevant 90-day reference tape are NO_TRADE;
+    a short initial prefix is INSUFFICIENT until the declared minimum exists. Equal changes
+    take mid-rank (less + equal/2)/n. LIQ compares strictly above the nearest-rank empirical
+    q99 of preceding forceOrder bars over the same 90 days. The current bucket enters neither
+    distribution. First-14-day listing exclusion is [onboard, onboard + 14 days).
+    """
+    if type(scope) is not OiScope or scope is not OiScope.PERP_ONLY:
+        raise ValueError("OI context requires explicit PERP_ONLY scope")
+    if type(bucket_stamp) is not OiBucketStamp or type(params) is not OiContextParams:
+        raise TypeError("OI context requires a declared bucket stamp and DATA parameters")
+    open_interest_base(listing, Decimal(0))
+    at = _oi_boundary(at_ms, "at_ms")
+    close = _whole(bar_close_ms, "bar_close_ms")
+    if at > close:
+        raise ValueError("the evaluated OI bucket has not ended at the bar close")
+    no_trade = OpenInterestContext(
+        as_of_ms=at,
+        state=OiReadingState.NO_TRADE,
+        bar_close_ms=close,
+        bucket_stamp=bucket_stamp,
+        params=params,
+    )
+    points = _oi_points(samples, listing, bucket_stamp, at, close)
+    forced = _oi_liquidations(liquidations, listing, at, close)
+    if (
+        at not in points
+        or at not in forced
+        or listing.onboard_ms is None
+        or at < listing.onboard_ms
+    ):
+        return no_trade
+    window = params.window_buckets * OI_BUCKET_MS
+    history_start = at - OI_REFERENCE_MS
+    required = params.ema_period + params.slope_bars
+    first = max(min(history_start - window, at - (required - 1) * OI_BUCKET_MS), min(points))
+    if not _oi_continuous(points, first, at) or not _oi_continuous(forced, history_start, at):
+        return no_trade
+    prefix = sorted(end for end in points if first <= end <= at)
+    base = points.get(at - window)
+    insufficient = OpenInterestContext(
+        as_of_ms=at,
+        state=OiReadingState.INSUFFICIENT,
+        bar_close_ms=close,
+        bucket_stamp=bucket_stamp,
+        params=params,
+    )
+    if base is None or len(prefix) < required:
+        return insufficient
+    if base == 0:
+        return no_trade
+    change = points[at] / base - 1
+    changes = [
+        points[end] / points[end - window] - 1
+        for end in prefix
+        if history_start <= end < at and end - window in points and points[end - window] > 0
+    ]
+    force_history = sorted(value for end, value in forced.items() if history_start <= end < at)
+    if min(len(changes), len(force_history)) < params.minimum_history:
+        return insufficient
+    rank = Fraction(
+        2 * sum(value < change for value in changes) + sum(value == change for value in changes),
+        2 * len(changes),
+    )
+    levels = _ema_levels([points[end] for end in prefix[-required:]], params.ema_period)
+    level, before = levels[-1], levels[0]
+    sign = BarDirection.UP if level > before else BarDirection.DOWN
+    if level == before:
+        sign = BarDirection.UNCHANGED
+    tags: set[OiExclusion] = set()
+    if at - listing.onboard_ms < OI_NEW_LISTING_MS:
+        tags.add(OiExclusion.NEW_LISTING)
+    if forced[at] > force_history[(99 * len(force_history) + 99) // 100 - 1]:
+        tags.add(OiExclusion.LIQ)
+    return OpenInterestContext(
+        as_of_ms=at,
+        state=OiReadingState.OK,
+        bar_close_ms=close,
+        bucket_stamp=bucket_stamp,
+        params=params,
+        base_quantity=points[at],
+        change=change,
+        rank=rank,
+        change_class=_oi_class(rank),
+        ema_level=level,
+        ema_before=before,
+        ema_sign=sign,
+        tags=frozenset(tags),
+        reference_changes=len(changes),
+        reference_liquidations=len(force_history),
+    )
 
 
 # ---------------------------------------------------------------------------------------------

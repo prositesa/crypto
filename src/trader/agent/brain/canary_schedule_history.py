@@ -23,7 +23,12 @@ from trader_domain.brain_invocation import InvocationKind
 from trader_domain.brain_records import (
     AdminVerb,
     AiCallRecord,
+    AiCallRecordV2,
+    AiCallRecordV3,
+    AiCallRecordV4,
     AiDispatchRecord,
+    AiDispatchRecordV2,
+    AiDispatchRecordV3,
     AiInvocationRecord,
     BrainAdminRecord,
     CanaryVerdict,
@@ -212,8 +217,15 @@ def _idle(
     activity = [
         row
         for row in entries
-        if (type(row.record) is AiDispatchRecord and row.record.provider_id is provider)
-        or (type(row.record) is AiCallRecord and row.record.result.provider_id is provider)
+        if (
+            isinstance(row.record, (AiDispatchRecord, AiDispatchRecordV2, AiDispatchRecordV3))
+            and row.record.provider_id is provider
+        )
+        or (
+            isinstance(row.record, (AiCallRecord, AiCallRecordV2, AiCallRecordV3))
+            and row.record.result.provider_id is provider
+        )
+        or (isinstance(row.record, AiCallRecordV4) and row.record.dispatch.provider_id is provider)
     ]
     if not activity:
         return None

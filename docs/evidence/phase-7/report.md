@@ -151,6 +151,14 @@ giving a rejected quota event priority discarded a later valid answer.
 CURRENT773 and DAB7 native custody on test2 were retired, as recorded at `d7b610564e`
 (cleanup `c48b3a80` and `5444d533`). Prior test2 results remain scoped to their original runs.
 
+The LOGIN timeout fixture at `ed55fd3785` adds a client that keeps its PTY open and waits
+for the helper's timeout. It checks termination of a same-group child and cleanup of the run
+directory. On `081afb101e` the x86 preflight found two stale fixture calls and a formatting
+error. After the repair, `QUAL-P7-LOGIN-TIMEOUT-D1FD92-XB` on `d1fd92f1f8` reported only
+the pending publication of the target decision on `main` (PR244). The preflight stopped
+before pytest. The archive SHA256 is `61e1555a47a34e4bd291003bef14c4df2e4badba488971dbe1db2886eaee6580`.
+The fixture's native execution and the separate composed sign-in expiry check remain open.
+
 ## Required before complete Phase 7 acceptance
 
 - The Phase 6 runner/attestd/helper/sign-in/image chain with real UID and process-boundary

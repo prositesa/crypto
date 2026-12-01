@@ -85,14 +85,13 @@ SOURCE_FILES: Final = (
     "deploy/router/brain_startup_coordinator.py",
     "deploy/router/release_manifest.py",
     "deploy/router/trader_release.py",
+    "deploy/router/portal_tls.py",
     "deploy/router/safebox_state.py",
     "deploy/router/safebox_tls.py",
     "deploy/router/safebox_web.py",
     "deploy/router/sbox_release.py",
     "deploy/router/sbox_tls_control.py",
     "deploy/router/sbox_health.py",
-    "deploy/router/adv12_keyowner.py",
-    "deploy/router/adv12_pins.py",
 )
 BAKED_FILES: Final = {
     "/usr/local/sbin/trader-vps-entrypoint": "deploy/router/entrypoint.sh",
@@ -132,14 +131,13 @@ BAKED_FILES: Final = {
     # The generated context manifest itself (Dockerfile COPY into /opt/trader); its digest is
     # measured from the complete context and is never written back into that manifest.
     "/opt/trader/context-manifest.json": "deploy/router/context-manifest.json",
+    "/usr/local/lib/trader-vps/portal_tls.py": "deploy/router/portal_tls.py",
     "/usr/local/lib/trader-vps/safebox_state.py": "deploy/router/safebox_state.py",
     "/usr/local/lib/trader-vps/safebox_tls.py": "deploy/router/safebox_tls.py",
     "/usr/local/lib/trader-vps/safebox_web.py": "deploy/router/safebox_web.py",
     "/usr/local/lib/trader-vps/sbox_release.py": "deploy/router/sbox_release.py",
     "/usr/local/lib/trader-vps/sbox_tls_control.py": "deploy/router/sbox_tls_control.py",
     "/usr/local/bin/trader-sbox-health": "deploy/router/sbox_health.py",
-    "/usr/local/lib/trader-vps/adv12_keyowner.py": "deploy/router/adv12_keyowner.py",
-    "/usr/local/lib/trader-vps/adv12_pins.py": "deploy/router/adv12_pins.py",
 }
 RUN_LABEL: Final = "crypto.image-controls.run"
 OWNER_LABEL: Final = "crypto.image-controls.source"

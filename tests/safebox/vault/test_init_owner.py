@@ -51,16 +51,7 @@ def canonical(value: object) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":")).encode("ascii")
 
 
-PINS = canonical(
-    {
-        "format": 1,
-        "pins": {
-            "bench": {"container": "trader-workshop", "key": "2b" * 32},
-            "sbgk": {"container": "trader-sbox", "key": "1a" * 32},
-        },
-        "seq": 0,
-    }
-)
+PINS = canonical({"format": 1, "pins": {}, "seq": 1})
 BASIS = canonical(
     {
         "files": {},
@@ -141,7 +132,7 @@ def test_held_records_are_read_and_cross_checked(records: Records) -> None:
     assert held.intent == records.intent
     assert held.intent_sha256 == hashlib.sha256(encode_intent(records.intent)).hexdigest()
     assert (held.pins, held.basis) == (PINS, BASIS)
-    assert set(held.table.pins) == {"sbgk", "bench"}
+    assert dict(held.table.pins) == {}
 
 
 @pytest.mark.parametrize("count", [0, 1, 2, 4])
@@ -202,7 +193,7 @@ def test_a_key_like_pipe_descriptor_is_never_accepted(records: Records) -> None:
 @pytest.mark.parametrize("which", ["pins", "basis"])
 def test_records_not_hashed_by_the_intent_are_refused(tmp_path: Path, which: str) -> None:
     intent = intent_for()
-    pins = PINS if which != "pins" else PINS.replace(b'"seq":0', b'"seq":1')
+    pins = PINS if which != "pins" else PINS.replace(b'"seq":1', b'"seq":2')
     basis = BASIS if which != "basis" else BASIS.replace(b'"source_files":0', b'"source_files":1')
     paths = (
         write_record(tmp_path / "releases" / "INIT_INTENT", encode_intent(intent)),
@@ -221,7 +212,7 @@ def test_records_not_hashed_by_the_intent_are_refused(tmp_path: Path, which: str
 @pytest.mark.parametrize(
     "pins",
     [
-        canonical({"format": 1, "pins": {}, "seq": 0}),
+        b"",
         canonical(
             {
                 "format": 1,
@@ -231,7 +222,7 @@ def test_records_not_hashed_by_the_intent_are_refused(tmp_path: Path, which: str
         ),
     ],
 )
-def test_missing_empty_or_incomplete_pins_refuse_the_init(tmp_path: Path, pins: bytes) -> None:
+def test_missing_or_retired_peer_pins_refuse_the_init(tmp_path: Path, pins: bytes) -> None:
     intent = intent_for(pins=pins)
     paths = (
         write_record(tmp_path / "releases" / "INIT_INTENT", encode_intent(intent)),

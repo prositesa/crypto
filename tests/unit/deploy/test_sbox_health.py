@@ -372,13 +372,12 @@ def test_health_sh_dispatches_sbox_from_the_root_only_image_role_record() -> Non
     # it only chooses the non-authoritative --health-sbox dispatch, whose native guard decides.
     assert "/usr/local/bin/trader-sbox-health" not in text
     assert text.count("--health-sbox ;;") == 1
-    assert text.count("--health-workshop ;;") == 1  # ROOT_BENCH_LEAF_ACK Q-B7 role cofactor
-    assert text.count("exec env -i") == 4
+    assert "--health-workshop" not in text
+    assert text.count("exec env -i") == 3
     brain = text.index("--health-brain")
     sbox = text.index("--health-sbox ;;")
-    workshop = text.index("--health-workshop ;;")
     vps = text.rindex("supervisor_image.py --health\n")
-    assert brain < sbox < workshop < vps
+    assert brain < sbox < vps
     branch = text[text.index("exec env -i", brain + 1) : sbox]
     assert branch.startswith(
         "exec env -i PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 TZ=UTC PYTHONUTF8=1 HOME=/"
@@ -510,8 +509,8 @@ def test_health_sh_execs_the_sbox_word_only_for_the_actual_sbox_role(
 @pytest.mark.parametrize(
     ("role_state", "expected"),
     [
-        ("workshop-live", "workshop 4"),
-        ("workshop-pending", "workshop 4"),  # the native live-role guard decides, not the shell
+        ("workshop-live", "vps"),
+        ("workshop-pending", "vps"),
         ("sbox-live", "sbox"),
         ("vps-live", "vps"),
         ("no-record", "vps"),
@@ -520,7 +519,7 @@ def test_health_sh_execs_the_sbox_word_only_for_the_actual_sbox_role(
         ("unterminated-workshop", "vps"),
     ],
 )
-def test_health_sh_execs_the_workshop_word_only_for_the_actual_workshop_role(
+def test_health_sh_never_dispatches_the_removed_workshop_role(
     tmp_path: Path, role_state: str, expected: str
 ) -> None:
     control, fakes = tmp_path / "control", tmp_path / "bin"

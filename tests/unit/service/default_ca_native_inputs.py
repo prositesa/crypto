@@ -11,18 +11,15 @@ from __future__ import annotations
 import hashlib
 import json
 
-from trader_safebox.gate.peerauth import PEER_AUTH, parse_held_pins, require_init_pins
+from trader_safebox.gate.peerauth import PEER_AUTH, parse_held_pins
 from trader_safebox.vault.init_owner import BASIS_PATH, INTENT_PATH, PINS_PATH
 from trader_safebox.vault.state_binding import InitIntent, encode_intent
 
 STATE_ID = "f1e2d3c4b5a697887766554433221100"
 TEST_PINS = {
     "format": 1,
-    "pins": {
-        "bench": {"container": "trader-workshop", "key": "2b" * 32},
-        "sbgk": {"container": "trader-sbox", "key": "1a" * 32},
-    },
-    "seq": 0,
+    "pins": {},
+    "seq": 1,
 }
 
 
@@ -36,7 +33,7 @@ def declared_public_records(installed_source_basis: bytes) -> dict[str, bytes]:
     if PEER_AUTH != "uid":
         raise ValueError("DEFAULT_CA_NATIVE_PA1_REQUIRED")
     pins = json.dumps(TEST_PINS, sort_keys=True, separators=(",", ":")).encode("ascii")
-    require_init_pins(parse_held_pins(pins))
+    parse_held_pins(pins)
     intent = InitIntent(
         STATE_ID,
         hashlib.sha256(installed_source_basis).hexdigest(),

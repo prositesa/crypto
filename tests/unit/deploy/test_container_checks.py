@@ -245,7 +245,7 @@ def test_manifest_detects_changed_source_and_changed_build_artifact(
     path = pinned_manifest(tmp_path, monkeypatch)
     files, artifacts = checks.manifest(path, IMAGE)
     # All reviewed IMAGE sources, including the original Root CLI installer and web child.
-    assert len(files) == 27
+    assert len(files) == 29
     assert artifacts[0][2] == "BUILD_LOG"
     artifacts[0][0].write_text("changed", encoding="utf-8")
     with pytest.raises(checks.ControlError, match="ARTIFACT_CHANGED"):

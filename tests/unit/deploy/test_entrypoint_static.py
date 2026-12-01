@@ -10,7 +10,6 @@ import hashlib
 import json
 import shlex
 import string
-import subprocess
 import sys
 from pathlib import Path
 
@@ -108,13 +107,12 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
         "entrypoint.sh",
         "sshd_config",
         "profile.sh",
+        "portal_tls.py",
         "supervisor.py",
         "supervisor_image.py",
         "wrappers.sh",
         "health.sh",
         "sbox_health.py",
-        "adv12_keyowner.py",
-        "adv12_pins.py",
         "bootstrap.example.toml",
         "brain_spawn_helper.py",
         "brain_root_policy.py",
@@ -208,7 +206,7 @@ def test_every_router_file_the_dockerfile_copies_is_admitted_by_dockerignore() -
     them; a build that honours .dockerignore stopped at those COPY lines.
     """
     copied = _copy_sources()
-    assert {"brain_account_operations.py", "safebox_state.py", "adv12_pins.py"} <= set(copied)
+    assert {"brain_account_operations.py", "safebox_state.py", "portal_tls.py"} <= set(copied)
     for operand in copied:
         sample = operand.replace("*", "sample")  # the one glob operand: safe-box-wheels/*.whl
         assert not _dockerignore_excludes(sample), operand
@@ -269,27 +267,6 @@ def test_account_factory_modules_have_exact_root_modes_without_expanding_copy_gl
     assert wildcard_sources == ["safe-box-wheels/*.whl"]
 
 
-def test_image_declares_the_bench_1210_user_without_home_or_password() -> None:
-    """ROOT_BENCH_LEAF_ACK S2.2/Q-B6: bench 1210 only, HOME "/", no home, no password."""
-    docker = source("Dockerfile")
-    lines = (
-        "    groupadd --gid 1210 bench; \\",
-        (
-            "    useradd --uid 1210 --gid 1210 --home-dir / --no-create-home"
-            " --shell /usr/sbin/nologin bench; \\"
-        ),
-        "    usermod --password '*' bench; \\",
-    )
-    block = "\n".join(lines) + "\n"
-    assert docker.count(block) == 1
-    assert (docker.count("--uid 1210"), docker.count("--gid 1210")) == (1, 2)  # this block only
-    assert docker.index("usermod --password '*' sbgk;") < docker.index(block)
-    assert docker.index(block) < docker.index("python3 -I -B -m venv --copies")
-    assert "--create-home --shell /usr/sbin/nologin bench" not in docker
-    for uid in (*range(1201, 1207), *range(1211, 1215), *range(1221, 1227)):
-        assert f"--uid {uid}" not in docker  # every other workshop uid belongs to SI14
-
-
 def test_image_retains_original_release_data_at_root_readonly_fixed_leaves() -> None:
     docker = source("Dockerfile")
     rows = [shlex.split(line) for line in docker.splitlines() if line.startswith("COPY ")]
@@ -324,7 +301,17 @@ def test_safebox_web_image_library_and_1012_identity_have_no_home_or_password() 
     docker = source("Dockerfile")
     rows = [shlex.split(line) for line in docker.splitlines() if line.startswith("COPY ")]
     assert [row for row in rows if "safebox_web.py" in row] == [
-        ["COPY", "--chmod=0644", "safebox_state.py", "safebox_web.py", "/usr/local/lib/trader-vps/"]
+        [
+            "COPY",
+            "--chmod=0644",
+            "portal_tls.py",
+            "safebox_state.py",
+            "safebox_tls.py",
+            "safebox_web.py",
+            "sbox_release.py",
+            "sbox_tls_control.py",
+            "/usr/local/lib/trader-vps/",
+        ]
     ]
     assert "    groupadd --gid 1012 sbweb; \\" in docker
     assert (
@@ -334,112 +321,6 @@ def test_safebox_web_image_library_and_1012_identity_have_no_home_or_password() 
     assert "    usermod --password '*' sbweb; \\" in docker
     assert (docker.count("--uid 1012"), docker.count("--gid 1012")) == (1, 2)
     assert not _dockerignore_excludes("safebox_web.py")
-
-
-def _workshop_branch(text: str) -> str:
-    start = text.index('if [ "$ROLE" = workshop ]; then\n')
-    return text[start : text.index('if [ "$ROLE" = sbox ]; then\n')]
-
-
-def test_entrypoint_workshop_branch_refuses_a_vault_key_and_keeps_the_shell_parent() -> None:
-    """S3.1/Q-B4/Q-B5: builtins refuse a vault key first; the serve is backgrounded and waited."""
-    text = source("entrypoint.sh")
-    assert "case $ROLE in vps | brain | sbox | workshop) ;; *) exit 78 ;; esac\n" in text
-    assert text.count('if [ "$ROLE" = workshop ]; then') == 1
-    branch = _workshop_branch(text)
-    assert text.index("case $ROLE in") < text.index(branch)
-    order = [
-        branch.index('if [ -n "${TRADER_VAULT_KEY+x}${TRADER_VAULT_KEY_NEXT+x}" ]; then'),
-        branch.index("unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT"),
-        branch.index("echo WORKSHOP_VAULT_KEY_REFUSED >&2"),
-        branch.index("exit 78"),
-        branch.index("env -i"),  # the first external command
-        branch.index("--prepare-role workshop 3<&- || exit 78"),
-        branch.index("trap _workshop_stop HUP INT TERM QUIT"),
-        branch.index("--serve-workshop 3<&- &\n"),
-        branch.index('if wait "$_workshop_pid"'),
-        branch.index('exit "$_workshop_rc"'),
-    ]
-    assert order == sorted(order)
-    assert "env --default-signal=INT,QUIT -i" in branch
-    for word in (
-        "exec ",
-        "3<<",
-        "mkdir",
-        "chown",
-        "chmod",
-        "/usr/sbin/sshd",
-        "_trader_",
-        "VAULT_KEY-",
-    ):
-        assert word not in branch
-
-
-def _workshop_prefix(tmp_path: Path) -> tuple[str, Path]:
-    text = source("entrypoint.sh")
-    prefix = text[: text.index('if [ "$ROLE" = sbox ]; then\n')] + "exit 0\n"
-    calls = tmp_path / "calls"
-    sentinel = tmp_path / "env"
-    sentinel.write_text(
-        "#!/bin/sh\nprintf '%s\\n' \"$@\" > " + shlex.quote(str(calls)) + "\nexit 73\n",
-        encoding="utf-8",
-    )
-    sentinel.chmod(0o700)
-    return prefix, calls
-
-
-@pytest.mark.parametrize(
-    ("name", "value"),
-    [
-        ("TRADER_VAULT_KEY", ""),
-        ("TRADER_VAULT_KEY", "PUBLIC_CURRENT"),
-        ("TRADER_VAULT_KEY_NEXT", ""),
-        ("TRADER_VAULT_KEY_NEXT", "PUBLIC_NEXT"),
-    ],
-)
-def test_entrypoint_workshop_refuses_any_vault_key_with_builtins_only(
-    tmp_path: Path, name: str, value: str
-) -> None:
-    prefix, calls = _workshop_prefix(tmp_path)
-    result = subprocess.run(
-        ["/bin/dash", "-c", prefix],
-        env={"PATH": str(tmp_path), "ROLE": "workshop", name: value},
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=False,
-    )
-    assert (result.returncode, result.stdout, result.stderr) == (
-        78,
-        "",
-        "WORKSHOP_VAULT_KEY_REFUSED\n",
-    )
-    assert not calls.exists()  # no external command (python, env) was started
-
-
-def test_entrypoint_workshop_without_a_vault_key_prepares_its_role_first(tmp_path: Path) -> None:
-    """Control: the same prefix without a key reaches the fixed --prepare-role workshop step."""
-    prefix, calls = _workshop_prefix(tmp_path)
-    result = subprocess.run(
-        ["/bin/dash", "-c", prefix],
-        env={"PATH": str(tmp_path), "ROLE": "workshop"},
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=False,
-    )
-    assert (result.returncode, result.stderr) == (78, "")  # the sentinel's 73 maps to 78
-    assert calls.read_text(encoding="utf-8").splitlines() == [
-        "-i",
-        "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
-        "HOME=/",
-        "/usr/local/bin/python3",
-        "-I",
-        "-B",
-        "/usr/local/lib/trader-vps/supervisor_image.py",
-        "--prepare-role",
-        "workshop",
-    ]
 
 
 def test_cli_installer_copy_sits_beside_its_by_path_siblings_without_group_or_other_write() -> None:
@@ -678,8 +559,6 @@ def test_entrypoint_static_pins_its_subject_constants() -> None:
     assert build.ROUTER_FILES == (
         ".dockerignore",
         "Dockerfile",
-        "adv12_keyowner.py",
-        "adv12_pins.py",
         "bootstrap.example.toml",
         "brain_account_homes.py",
         "brain_account_operations.py",
@@ -708,3 +587,27 @@ def test_entrypoint_static_pins_its_subject_constants() -> None:
         "trader_release.py",
         "wrappers.sh",
     )
+
+
+def test_part_a_image_excludes_workshop_identities_and_modules() -> None:
+    docker = source("Dockerfile")
+    for uid in (1011, 1210):
+        assert f"--uid {uid}" not in docker
+        assert f"--gid {uid}" not in docker
+    assert "adv12_keyowner.py" not in _copy_sources()
+    assert "adv12_pins.py" not in _copy_sources()
+    assert _dockerignore_excludes("adv12_keyowner.py")
+    assert _dockerignore_excludes("adv12_pins.py")
+    assert "--uid 1010" in docker
+    assert "--uid 1012" in docker
+
+
+def test_entrypoint_refuses_removed_workshop_before_starting_external_commands() -> None:
+    text = source("entrypoint.sh")
+    prefix = text[: text.index('if [ "$ROLE" = sbox ]; then\n')] + "exit 0\n"
+    captured = run_bounded(
+        ["/bin/dash", "-c", prefix], cwd=ROOT, env={"PATH": "", "ROLE": "workshop"}, timeout_s=30
+    )
+    assert captured.returncode == 78
+    assert captured.stdout == ""
+    assert captured.stderr == ""

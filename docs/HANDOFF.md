@@ -9,6 +9,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- SHARED-INFRA CLAIM 2026-12-01 (Codex p6_review / 01a23026 / win-naji): isolated P6 diagnostic capability candidate owns only bounded linux_gate / linux_si9_root_control registration, fixed helper and direct controls; workflow mapping remains a cache-only candidate. No native execution or phase acceptance.
+
 - P6S-15/19 (Codex p6_review / 01a23026 / win-naji): removing only approved AnyIO drafts and closed one-shot retirement tools in the P6 preview; retaining shared precondition helpers, Route B and real owned cleanup. Root reviews and qualifies the integrated result.
 
 ### P5 external additions (Root Codex 01a20925 / win-naji)

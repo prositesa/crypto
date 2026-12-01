@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- P6 identity composition CLAIM 2026-12-02 (Codex 01a23026 / win-naji): isolated 5cb carrier, own bounded app._start_brain, execution_bootstrap and runtime_inputs wiring plus direct tests. Reuse the existing Brain identity reader; bind before first native Recon, preserve None as UNKNOWN and existing lifetimes. Evidence owns recon freshness and Root integrates after its repair.
+- P6 identity composition candidate 2026-12-02 (Codex 01a23026 / win-naji): isolated 5cb carrier, bounded app._start_brain, execution_bootstrap and runtime_inputs wiring with direct actual-Brain/restored-input tests. Reuses the existing reader and preserves None as UNKNOWN. Ruff/format/compile passed; strict mypy on the source exposed only the expected absent 1a8 NativeLocalStateSource binder. Linux direct/first-FULL and integrated review remain OPEN; Root integrates after Evidence freshness repair.
 
 - P6 observation fixture INTEGRATED 2026-12-01 (Codex 01a23026 / win-naji), isolated e5e50945cd carrier: test-only observation startup keeps its actual public peer live; other fixture users retain the quiet path. The e5e join had 516 PASS/1 funding-pair failure with exact old cause UNKNOWN. Controlled real-WRITER/full quiet/live DIAG-P6-OBSERVATION-FULL-PEER-CAUSE-01A23026 passed 2, proving only the bounded fixture mechanism; DIAG-P6-OBSERVATION-LIVE-FIX-XB-01A23026 passed 7 on dirty 3ffc2cf43 with archived source hashes, archive SHA-256 cd0654fedd4e0f952a3d510493223b1262f70f30ad106730d7c05d93bf5ee69e. Non-qualifying DIAG; no product deadline or risk changes. Integrated into the P6 preview; phase acceptance remains OPEN.
 

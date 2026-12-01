@@ -606,23 +606,28 @@ async def _start_brain(
     core: ServerPort,
 ) -> BrainService | None:
     """The started production BrainService, or None (no factory, another port type, refused)."""
-    if ports.brain_factory is None:
-        return None
-    try:
-        brain = ports.brain_factory(settings, ports.clock, ports.log)
-        owned.push_async_callback(brain.close)
-        if type(brain) is BrainService:
-            if ports.bootstrap is not None:
-                brain.bind_charter_reader(ports.bootstrap.reads)
-            bind_market(brain, settings, hub, exchange_time)
-        await brain.start()
-        if type(brain) is BrainService and type(core) is CoreServer and brain.admin is not None:
-            core.bind_brain_admin(brain.admin)
-    except (OSError, ValueError, RuntimeError):
-        # B7 failure is isolated: preserve actual MarketHub/Core/vault state.
-        ports.log.emit("brain", state="REFUSED", reason="OWNER_OR_CONTEXT_UNAVAILABLE")
-        return None
-    return brain if type(brain) is BrainService else None
+    brain = None
+    if ports.brain_factory is not None:
+        try:
+            brain = ports.brain_factory(settings, ports.clock, ports.log)
+            owned.push_async_callback(brain.close)
+            if type(brain) is BrainService:
+                if ports.bootstrap is not None:
+                    brain.bind_charter_reader(ports.bootstrap.reads)
+                bind_market(brain, settings, hub, exchange_time)
+            await brain.start()
+            if type(brain) is BrainService and type(core) is CoreServer and brain.admin is not None:
+                core.bind_brain_admin(brain.admin)
+        except (OSError, ValueError, RuntimeError):
+            # B7 failure is isolated: preserve actual MarketHub/Core/vault state.
+            ports.log.emit("brain", state="REFUSED", reason="OWNER_OR_CONTEXT_UNAVAILABLE")
+            brain = None
+    actual = brain if type(brain) is BrainService else None
+    if ports.bootstrap is not None:
+        ports.bootstrap.bind_context_identity_reader(
+            None if actual is None else actual.context_identity_reader
+        )
+    return actual
 
 
 def ai_health_producer(settings: Settings, brain: BrainService | None) -> AiHealthPort:

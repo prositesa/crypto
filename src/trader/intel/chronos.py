@@ -52,6 +52,7 @@ RUNTIME_PACKAGES: Final = (
     "numpy",
     "einops",
     "pandas",
+    "safetensors",
 )
 _READ_SIZE: Final = 64 * 1024
 _STAT_CONTEXT: Final = Context(prec=80)
@@ -139,7 +140,7 @@ def _verified_file(root: Path, name: str, size: int, digest: str) -> Path:
     return path
 
 
-def verify_local_artifacts(directory: Path, manifest: LocalManifest) -> Path:
+def _verified_artifacts(directory: Path, manifest: LocalManifest) -> tuple[Path, bytes]:
     """Verify only the two named public model files; never inventory/read other local files."""
     if directory.is_symlink() or not directory.is_dir():
         raise ValueError("model directory must be an actual local directory")
@@ -169,7 +170,12 @@ def verify_local_artifacts(directory: Path, manifest: LocalManifest) -> Path:
         or document.get("chronos_pipeline_class") != "ChronosBoltPipeline"
     ):
         raise ValueError("local config is not the pinned Chronos-Bolt Small contract")
-    return root
+    return root, config_bytes
+
+
+def verify_local_artifacts(directory: Path, manifest: LocalManifest) -> Path:
+    """Validate the named public inputs without discovering adjacent model metadata."""
+    return _verified_artifacts(directory, manifest)[0]
 
 
 class Backend(Protocol):
@@ -196,8 +202,20 @@ class _Pipeline(Protocol):
     def predict(self, inputs: _Tensor, **kwargs: object) -> _Tensor: ...
 
 
+class _ConfigurationFactory(Protocol):
+    def from_dict(self, document: dict[str, object]) -> object: ...
+
+
+class _ModelFactory(Protocol):
+    def from_pretrained(self, path: None, **kwargs: object) -> tuple[object, dict[str, object]]: ...
+
+
 class _PipelineFactory(Protocol):
-    def from_pretrained(self, path: str, **kwargs: object) -> _Pipeline: ...
+    def __call__(self, *, model: object) -> _Pipeline: ...
+
+
+class _StateLoader(Protocol):
+    def __call__(self, filename: str, *, device: str) -> object: ...
 
 
 class CpuBackend:
@@ -211,26 +229,44 @@ class CpuBackend:
     def __init__(self, directory: Path, manifest: LocalManifest, *, threads: int) -> None:
         if type(threads) is not int or threads < 1:
             raise ValueError("threads needs the caller's positive worker CPU allocation")
-        root = verify_local_artifacts(directory, manifest)
+        root, config_bytes = _verified_artifacts(directory, manifest)
         for pin in manifest.runtime_wheels:
             if metadata.version(pin.package) != pin.version:
                 raise ValueError(f"installed runtime version differs from manifest: {pin.package}")
         torch_module = import_module("torch")
-        chronos_module = import_module("chronos")
+        transformers_module = import_module("transformers")
+        chronos_module = import_module("chronos.chronos_bolt")
+        safetensors_module = import_module("safetensors.torch")
         set_threads = cast("Callable[[int], None]", torch_module.set_num_threads)
         set_threads(threads)
         self._dtype: object = torch_module.float32
         self._tensor = cast("_TensorFactory", torch_module.tensor)
-        factory = cast("_PipelineFactory", chronos_module.BaseChronosPipeline)
-        self._pipeline = factory.from_pretrained(
-            str(root),
+        configuration = cast("_ConfigurationFactory", transformers_module.T5Config)
+        # These are the same verified config bytes, parsed into the upstream JSON numeric
+        # types. Passing no directory prevents HF's adjacent PEFT/base-model discovery.
+        config = configuration.from_dict(cast("dict[str, object]", json.loads(config_bytes)))
+        load_state = cast("_StateLoader", safetensors_module.load_file)
+        state = load_state(str(root / "model.safetensors"), device="cpu")
+        factory = cast("_ModelFactory", chronos_module.ChronosBoltModelForForecasting)
+        model, information = factory.from_pretrained(
+            None,
+            config=config,
+            state_dict=state,
             device_map="cpu",
             torch_dtype=self._dtype,
             local_files_only=True,
             token=False,
             trust_remote_code=False,
             use_safetensors=True,
+            output_loading_info=True,
         )
+        if any(
+            not isinstance(information.get(name), list) or information[name]
+            for name in ("missing_keys", "unexpected_keys", "mismatched_keys", "error_msgs")
+        ):
+            raise ValueError("Chronos weights did not load completely from the named state")
+        pipeline = cast("_PipelineFactory", chronos_module.ChronosBoltPipeline)
+        self._pipeline = pipeline(model=model)
         self._runtime_sha256 = manifest.sha256
 
     @property

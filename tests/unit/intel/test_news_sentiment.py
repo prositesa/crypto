@@ -7,20 +7,32 @@ active request, including repeated cancellation while retirement is in progress.
 """
 
 import asyncio
+import hashlib
+import json
 from collections.abc import Awaitable, Callable
 from dataclasses import replace
 from decimal import Decimal
-from typing import Final
+from importlib import metadata
+from pathlib import Path
+from types import ModuleType, SimpleNamespace
+from typing import Final, cast
 
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.domain.test_news_sentiment import model, observation
+from trader.intel import news_sentiment
+from trader.intel.chronos import RuntimeWheel
 from trader.intel.news_sentiment import (
+    CpuBackend,
     NewsFilterCancelledError,
     NewsFilterError,
     NewsSentimentPrefilter,
+    SentimentFile,
+    SentimentLocalManifest,
+    verify_sentiment_artifacts,
 )
+from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import ManualClock
 from trader_domain.news_sentiment import (
     ClassificationRequest,
@@ -528,3 +540,237 @@ def test_foreign_backend_result_is_an_error_after_retirement() -> None:
         assert len(backend.retired) == 1
 
     _run(scenario())
+
+
+def _local_assets(
+    directory: Path,
+    *,
+    config_change: dict[str, object] | None = None,
+    tokenizer_change: dict[str, object] | None = None,
+) -> SentimentLocalManifest:
+    # Fixture answers are literal publisher-shaped DATA, independent of the implementation
+    # constants and the model() fixture's capacity/label order. No actual model is represented.
+    config: dict[str, object] = {
+        "architectures": ["BertForSequenceClassification"],
+        "model_type": "bert",
+        "max_position_embeddings": 512,
+        "id2label": {"0": "positive", "1": "negative", "2": "neutral"},
+        "label2id": {"positive": 0, "negative": 1, "neutral": 2},
+    }
+    config.update(config_change or {})
+    special = {
+        "unk_token": "[UNK]",
+        "sep_token": "[SEP]",
+        "pad_token": "[PAD]",
+        "cls_token": "[CLS]",
+        "mask_token": "[MASK]",
+    }
+    tokenizer: dict[str, object] = {
+        **special,
+        "do_lower_case": True,
+        "tokenize_chinese_chars": True,
+        "strip_accents": None,
+        "model_max_length": 512,
+        "name_or_path": "bert-base-uncased",
+    }
+    tokenizer.update(tokenizer_change or {})
+    contents = {
+        "config.json": json.dumps(config).encode(),
+        "model.safetensors": b"public synthetic bytes, not model weights",
+        "special_tokens_map.json": json.dumps(special).encode(),
+        "tokenizer_config.json": json.dumps(tokenizer).encode(),
+        "vocab.txt": b"[PAD]\n[UNK]\n[CLS]\n[SEP]\n[MASK]\nrevenue\n",
+    }
+    files = tuple(
+        SentimentFile(name, len(raw), hashlib.sha256(raw).hexdigest())
+        for name, raw in contents.items()
+    )
+    for name, raw in contents.items():
+        (directory / name).write_bytes(raw)
+    tokenizer_pins = [(pin.name, pin.size, pin.sha256) for pin in files[2:]]
+    return SentimentLocalManifest(
+        model=replace(
+            model(),
+            artifact_sha256=files[1].sha256,
+            tokenizer_sha256=hashlib.sha256(canonical_bytes(tokenizer_pins)).hexdigest(),
+        ),
+        files=files,
+        runtime_wheels=(
+            RuntimeWheel("torch", "2.9.1+cpu", "a" * 64),
+            RuntimeWheel("transformers", "fixture-qualified", "b" * 64),
+            RuntimeWheel("safetensors", "fixture-qualified", "c" * 64),
+            RuntimeWheel("tokenizers", "fixture-qualified", "d" * 64),
+        ),
+    )
+
+
+def test_local_assets_verify_actual_public_bytes_and_publisher_metadata(tmp_path: Path) -> None:
+    manifest = _local_assets(tmp_path)
+    root, options, _config = verify_sentiment_artifacts(tmp_path, manifest)
+    assert root == tmp_path.resolve()
+    assert options["model_max_length"] == 512
+    assert options["do_lower_case"] is True
+    assert options["strip_accents"] is None
+    weight = tmp_path / "model.safetensors"
+    raw = weight.read_bytes()
+    weight.write_bytes(b"X" + raw[1:])
+    with pytest.raises(ValueError, match="hash mismatch"):
+        verify_sentiment_artifacts(tmp_path, manifest)
+    weight.write_bytes(raw + b"X")
+    with pytest.raises(ValueError, match="wrong size"):
+        verify_sentiment_artifacts(tmp_path, manifest)
+    weight.unlink()
+    weight.symlink_to(tmp_path / "vocab.txt")
+    with pytest.raises(ValueError, match="redirected"):
+        verify_sentiment_artifacts(tmp_path, manifest)
+
+
+@pytest.mark.parametrize(
+    ("config_change", "tokenizer_change"),
+    [
+        ({"max_position_embeddings": 513}, {}),
+        ({"model_type": "roberta"}, {}),
+        ({"id2label": {"0": "neutral", "1": "positive", "2": "negative"}}, {}),
+        ({}, {"model_max_length": 513}),
+        ({}, {"strip_accents": 1}),
+        ({}, {"do_basic_tokenize": False}),
+        ({}, {"unk_token": "DIFFERENT"}),
+    ],
+)
+def test_local_metadata_does_not_guess_capacity_label_or_tokenizer_semantics(
+    tmp_path: Path, config_change: dict[str, object], tokenizer_change: dict[str, object]
+) -> None:
+    manifest = _local_assets(
+        tmp_path, config_change=config_change, tokenizer_change=tokenizer_change
+    )
+    with pytest.raises(ValueError, match=r"config differs|metadata"):
+        verify_sentiment_artifacts(tmp_path, manifest)
+
+
+class _TensorFixture:
+    def __init__(self, shape: tuple[int, ...], raw: object) -> None:
+        self.shape, self.raw = shape, raw
+
+    def tolist(self) -> object:
+        return self.raw
+
+
+@pytest.mark.parametrize("invalid", [[[float("nan"), 1, 2]], [[True, 1, 2]], [["0", 1, 2]]])
+def test_cpu_engine_uses_verified_local_only_loader_and_returns_real_port_data(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, invalid: object
+) -> None:
+    manifest = _local_assets(tmp_path)
+    calls: list[tuple[str, object]] = []
+    full_length = 513
+    raw_logits: object = [[0.0, -1.25, 2.5]]
+    inference_active = False
+
+    class InferenceMode:
+        def __enter__(self) -> None:
+            nonlocal inference_active
+            inference_active = True
+
+        def __exit__(self, _kind: object, _error: object, _traceback: object) -> None:
+            nonlocal inference_active
+            inference_active = False
+
+    class Tokenizer:
+        def __init__(self, **options: object) -> None:
+            calls.append(("tokenizer", options))
+
+        def encode(self, text: str, **options: object) -> list[int]:
+            calls.append(("encode", (text, options)))
+            return [1] * full_length
+
+        def __call__(self, text: str, **options: object) -> dict[str, _TensorFixture]:
+            calls.append(("tokens", (text, options)))
+            return {"input_ids": _TensorFixture((1, 512), [[1] * 512])}
+
+    class Classifier:
+        def __init__(self, config: object) -> None:
+            calls.append(("construct", config))
+
+        def to(self, **options: object) -> None:
+            calls.append(("device", options))
+
+        def load_state_dict(self, state: object, *, strict: bool) -> None:
+            calls.append(("state", (state, strict)))
+
+        def eval(self) -> None:
+            calls.append(("eval", True))
+
+        def __call__(self, **inputs: object) -> SimpleNamespace:
+            assert inference_active is True
+            calls.append(("infer", inputs))
+            return SimpleNamespace(logits=_TensorFixture((1, 3), raw_logits))
+
+    def load(path: str, **options: object) -> str:
+        calls.append(("load", (path, options)))
+        return "synthetic-exact-state"
+
+    torch = cast(
+        "ModuleType",
+        SimpleNamespace(
+            set_num_threads=lambda threads: calls.append(("threads", threads)),
+            inference_mode=InferenceMode,
+            float32="synthetic-float32",
+        ),
+    )
+    transformers = cast(
+        "ModuleType",
+        SimpleNamespace(
+            BertTokenizer=Tokenizer,
+            BertConfig=SimpleNamespace(from_dict=lambda config: config),
+            BertForSequenceClassification=Classifier,
+        ),
+    )
+    safetensors = cast("ModuleType", SimpleNamespace(load_file=load))
+    modules = {"torch": torch, "transformers": transformers, "safetensors.torch": safetensors}
+    monkeypatch.setattr(news_sentiment, "import_module", lambda name: modules[name])
+    versions = {pin.package: pin.version for pin in manifest.runtime_wheels}
+    monkeypatch.setattr(metadata, "version", versions.__getitem__)
+    engine = CpuBackend(tmp_path, manifest, threads=2)
+    req = ClassificationRequest(
+        item=_item(1), model=manifest.model, as_of_utc_ns=AS_OF, deadline_ns=DEADLINE
+    )
+    output = engine.classify(req)
+    assert output.logits == (Decimal("0.0"), Decimal("-1.25"), Decimal("2.5"))
+    assert output.tokens_used == 512
+    assert output.truncated is True
+    assert output.request_ref == req.request_ref
+    assert output.artifact_sha256 == manifest.model.artifact_sha256
+    assert output.tokenizer_sha256 == manifest.model.tokenizer_sha256
+    assert engine.runtime_sha256 == manifest.sha256
+    assert ("threads", 2) in calls
+    assert ("device", {"device": "cpu", "dtype": "synthetic-float32"}) in calls
+    assert ("eval", True) in calls
+    assert ("load", (str(tmp_path.resolve() / "model.safetensors"), {"device": "cpu"})) in calls
+    assert ("state", ("synthetic-exact-state", True)) in calls
+    assert inference_active is False
+    full_length = 512
+    assert engine.classify(req).truncated is False
+    raw_logits = invalid
+    with pytest.raises(ValueError, match=r"finite|numbers"):
+        engine.classify(req)
+    assert inference_active is False
+    raw_logits = [[0.0, -1.25, 2.5]]
+    assert engine.classify(req).tokens_used == 512
+    with pytest.raises(ValueError, match="loaded model"):
+        engine.classify(replace(req, model=model()))
+
+
+def test_invalid_assets_and_installed_runtime_are_refused_before_numeric_imports(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manifest = _local_assets(tmp_path)
+
+    def unexpected_import(name: str) -> ModuleType:
+        raise AssertionError(f"numeric module imported before verification: {name}")
+
+    monkeypatch.setattr(news_sentiment, "import_module", unexpected_import)
+    monkeypatch.setattr(metadata, "version", lambda _name: "changed-install")
+    with pytest.raises(ValueError, match="installed classifier runtime"):
+        CpuBackend(tmp_path, manifest, threads=2)
+    (tmp_path / "vocab.txt").write_bytes(b"unverified replacement")
+    with pytest.raises(ValueError, match="wrong size"):
+        CpuBackend(tmp_path, manifest, threads=2)

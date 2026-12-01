@@ -32,8 +32,6 @@ from trader.intel.chronos import (
 from trader_domain.chronos_forecast import (
     LIBRARY_SHA256,
     LIBRARY_VERSION,
-    MAX_CONTEXT,
-    MAX_HORIZON,
     MODEL_BYTES,
     MODEL_SHA256,
     ChronosRequest,
@@ -203,8 +201,8 @@ def test_local_config_contract_is_checked_after_named_artifact_verification(
         "architectures": ["ChronosBoltModelForForecasting"],
         "chronos_pipeline_class": "ChronosBoltPipeline",
         "chronos_config": {
-            "context_length": MAX_CONTEXT,
-            "prediction_length": MAX_HORIZON,
+            "context_length": 2048,
+            "prediction_length": 64,
             "input_patch_size": 16,
             "input_patch_stride": 16,
             "quantiles": [index / 10 for index in range(1, 10)],
@@ -245,15 +243,37 @@ class Tensor:
         return self.values
 
 
-def test_optional_loader_uses_only_pinned_local_cpu_no_token_no_remote_code(
+@pytest.mark.parametrize(
+    "bad_information", [None, "missing_keys", "unexpected_keys", "mismatched_keys", "error_msgs"]
+)
+def test_optional_loader_uses_explicit_verified_config_and_state_without_directory_discovery(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    bad_information: str | None,
 ) -> None:
     item = manifest()
-    calls: list[tuple[str, object]] = []
+    calls: list[tuple[object, object]] = []
     dtype = object()
+    configuration, state, loaded_model = object(), object(), object()
+    # Adjacent metadata must not participate in the model/config/state selection.
+    (tmp_path / "adapter_config.json").write_text(
+        '{"base_model_name_or_path":"unrelated-local-model"}', encoding="utf-8"
+    )
+
+    class Config:
+        @staticmethod
+        def from_dict(document: dict[str, object]) -> object:
+            assert document == {"model_type": "t5"}
+            return configuration
+
+    def load_state(filename: str, *, device: str) -> object:
+        calls.append(("state", (filename, device)))
+        return state
 
     class Pipeline:
+        def __init__(self, *, model: object) -> None:
+            assert model is loaded_model
+
         def predict(self, inputs: object, **kwargs: object) -> Tensor:
             calls.append(("predict", kwargs))
             assert isinstance(inputs, Tensor)
@@ -261,9 +281,18 @@ def test_optional_loader_uses_only_pinned_local_cpu_no_token_no_remote_code(
 
     class Factory:
         @staticmethod
-        def from_pretrained(path: str, **kwargs: object) -> Pipeline:
+        def from_pretrained(path: None, **kwargs: object) -> tuple[object, dict[str, object]]:
+            assert path is None
             calls.append((path, kwargs))
-            return Pipeline()
+            information: dict[str, object] = {
+                "missing_keys": [],
+                "unexpected_keys": [],
+                "mismatched_keys": [],
+                "error_msgs": [],
+            }
+            if bad_information is not None:
+                information[bad_information] = ["unloaded-or-extra-weight"]
+            return loaded_model, information
 
     def tensor(values: object, **kwargs: object) -> Tensor:
         calls.append(("tensor", kwargs))
@@ -274,34 +303,48 @@ def test_optional_loader_uses_only_pinned_local_cpu_no_token_no_remote_code(
 
     def module(name: str) -> ModuleType:
         calls.append(("import", name))
-        value = (
-            SimpleNamespace(float32=dtype, tensor=tensor, set_num_threads=threads)
-            if name == "torch"
-            else SimpleNamespace(BaseChronosPipeline=Factory)
-        )
-        assert name in ("torch", "chronos")
-        return cast("ModuleType", value)
+        modules = {
+            "torch": SimpleNamespace(float32=dtype, tensor=tensor, set_num_threads=threads),
+            "transformers": SimpleNamespace(T5Config=Config),
+            "chronos.chronos_bolt": SimpleNamespace(
+                ChronosBoltModelForForecasting=Factory, ChronosBoltPipeline=Pipeline
+            ),
+            "safetensors.torch": SimpleNamespace(load_file=load_state),
+        }
+        return cast("ModuleType", modules[name])
 
-    monkeypatch.setattr(chronos, "verify_local_artifacts", lambda directory, _: directory.resolve())
+    monkeypatch.setattr(
+        chronos,
+        "_verified_artifacts",
+        lambda directory, _: (directory.resolve(), b'{"model_type":"t5"}'),
+    )
     monkeypatch.setattr(
         metadata,
         "version",
         lambda package: next(pin.version for pin in item.runtime_wheels if pin.package == package),
     )
     monkeypatch.setattr(chronos, "import_module", module)
+    if bad_information is not None:
+        with pytest.raises(ValueError, match=r"did not load completely"):
+            CpuBackend(tmp_path, item, threads=2)
+        return
     backend = CpuBackend(tmp_path, item, threads=2)
     assert backend.runtime_sha256 == item.sha256
     assert (
-        str(tmp_path.resolve()),
+        None,
         {
+            "config": configuration,
+            "state_dict": state,
             "device_map": "cpu",
             "torch_dtype": dtype,
             "local_files_only": True,
             "token": False,
             "trust_remote_code": False,
             "use_safetensors": True,
+            "output_loading_info": True,
         },
     ) in calls
+    assert ("state", (str(tmp_path.resolve() / "model.safetensors"), "cpu")) in calls
     assert ("threads", 2) in calls
     assert backend.predict(request()) == raw()
     assert ("predict", {"prediction_length": 2, "limit_prediction_length": True}) in calls

@@ -265,6 +265,10 @@ ADV12_NAMESPACE = frozenset(
 # refuses. Pure DATA: run_installed_role and its post-fence checks are unchanged.
 ROLE_PRECONDITIONS = types.MappingProxyType(
     {
+        "p6-native-capabilities": (
+            ("container", ("TRADER_TEST",)),
+            ("credentials", ("ROOT",)),
+        ),
         "core-trade-portal": (
             ("caps_drop", ("PRESENT",)),
             ("caps_required", ("PRESENT",)),
@@ -1040,6 +1044,40 @@ class _RoleChildren:
                 failure = failure or error
         return live, failure
 
+    def _wait_retirement(self, timer: int) -> None:
+        """Wait on actual unreaped children or the existing immutable containment timer."""
+        descriptors: list[int] = []
+        primary: BaseException | None = None
+        try:
+            for pid in self.children():
+                if select.select([timer], [], [], 0)[0]:
+                    raise ControlError("SBOX_ROLE_CHILD_RETIREMENT_UNCONFIRMED")  # noqa: TRY301 -- Use the same fixed timer throughout the census.
+                # WNOWAIT retains the native parent/child ownership that keeps this
+                # numeric PID from being reused before its pidfd is acquired.
+                result = os.waitid(os.P_PID, pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+                if result is not None:
+                    return  # The outer owner reaps this already-terminal child.
+                descriptors.append(os.pidfd_open(pid))
+            require(bool(descriptors))
+            ready, _, _ = select.select([timer, *descriptors], [], [])
+            if timer in ready:
+                raise ControlError("SBOX_ROLE_CHILD_RETIREMENT_UNCONFIRMED")  # noqa: TRY301 -- The original timer is never renewed.
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            failures: list[BaseException] = []
+            for fd in descriptors:
+                try:
+                    os.close(fd)
+                except BaseException as error:  # noqa: BLE001 -- Attempt every owned pidfd once.
+                    failures.append(error)
+            if failures:
+                raise BaseExceptionGroup(
+                    "SBOX_ROLE_PIDFD_RETIREMENT_UNCONFIRMED",
+                    ([primary] if primary is not None else []) + failures,
+                ) from None
+
     def retire(self, timer: int) -> None:
         """Always reap direct children; killing their parents adopts deeper descendants."""
         require(self.enabled and os.getpid() == self.pid)
@@ -1061,6 +1099,14 @@ class _RoleChildren:
                 raise ControlError("SBOX_ROLE_CHILD_RETIREMENT_UNCONFIRMED") from failure
             if not live:
                 require(bool(self.children()))
+            try:
+                self._wait_retirement(timer)
+            except BaseException as error:
+                if failure is not None:
+                    raise BaseExceptionGroup(
+                        "SBOX_ROLE_CHILD_RETIREMENT_UNCONFIRMED", [failure, error]
+                    ) from None
+                raise
         if failure is not None:
             raise ControlError("SBOX_ROLE_CHILD_RETIREMENT_UNCONFIRMED") from failure
         require(self.libc.prctl(36, self.previous.value, 0, 0, 0) == 0)
@@ -2023,6 +2069,11 @@ def _role_gate_window_retire(
     return failure
 
 
+def _role_containment_timer() -> int:
+    """The original single bounded native retirement allowance."""
+    return _timer(2)
+
+
 def _role_cleanup(  # noqa: PLR0912 -- Original independent resources plus the fixed Gate DATA-window retirement.
     prefixes: _RolePrefixes | None,
     owner: _RoleChildren | None,
@@ -2036,7 +2087,7 @@ def _role_cleanup(  # noqa: PLR0912 -- Original independent resources plus the f
     removed: list[str] = []
     try:
         try:
-            cleanup = _timer(2)  # ONE containment timer, shared across all owned retirement.
+            cleanup = _role_containment_timer()  # One timer shared across all owned retirement.
         except OSError as error:
             failure = error
         evidence_error = _role_retirement_record(prefixes, descriptors[-1], cleanup)
@@ -2073,6 +2124,77 @@ def _role_cleanup(  # noqa: PLR0912 -- Original independent resources plus the f
     if failure is not None:
         raise ControlError("SBOX_ROLE_CLEANUP_UNCONFIRMED") from failure
     return removed
+
+
+P6_CAPABILITY_MODE = 0o700
+
+
+def run_p6_native_capabilities() -> dict[str, Any]:
+    """Fixed native diagnostic inside the existing protected nonce and timer."""
+    require(sys.platform == "linux" and os.getresuid() == (0, 0, 0))
+    require(os.getresgid() == (0, 0, 0) and os.uname().machine == "aarch64")
+    require(sys.version_info[:3] == (3, 14, 8) and socket.gethostname() == "trader-test")
+    work = Path(__file__).resolve().parent.parent
+    base = work.parent.parent
+    require(base.parent == Path("/scratch/linux-gate-installed-role"))
+    require(work == base / "source/work")
+    require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}", base.name))
+    details = base.lstat()
+    require(stat.S_ISDIR(details.st_mode) and (details.st_uid, details.st_gid) == (0, 0))
+    require(stat.S_IMODE(details.st_mode) == P6_CAPABILITY_MODE)
+    require(
+        _role_source_data(base / "payload/p6-capabilities-case.json")
+        == b'{"case":"p6-native-capabilities"}'
+    )
+    timer = 3
+    require(str(Path("/proc/self/fd/3").readlink()) == "anon_inode:[timerfd]")
+    _role_active(timer)
+    path = work / "scripts/linux_p6_capabilities.py"
+    source = _role_source_data(path)
+    program = compile(source, str(path), "exec", dont_inherit=True)
+    namespace = ModuleType("_governed_p6_native_capabilities")
+    namespace.__file__ = str(path)
+    exec(program, namespace.__dict__)  # noqa: S102 -- Exact captured fixed helper, compiled first.
+    status = Path("/proc/self/status").read_bytes()
+    rows = [
+        line.partition(b":")[2].strip()
+        for line in status.splitlines()
+        if line.startswith(b"CapEff:")
+    ]
+    require(len(rows) == 1 and re.fullmatch(rb"[0-9a-fA-F]{1,16}", rows[0]))
+    pid_ns = Path("/proc/self/ns/pid").stat()
+    mount_ns = Path("/proc/self/ns/mnt").stat()
+    signals = _RoleSignals()
+    try:
+        observations = namespace.run(sys.modules[__name__], timer, signals)
+        require(not signals.interrupted)
+    except BaseException as primary:
+        signals.retiring = True
+        try:
+            signals.close()
+        except BaseException as cleanup:  # noqa: BLE001 -- Both failures remain visible.
+            raise BaseExceptionGroup(
+                "P6 capability signal cleanup failed", [primary, cleanup]
+            ) from None
+        raise
+    else:
+        signals.retiring = True
+        signals.close()
+    require(_role_source_data(path) == source)
+    _role_active(timer)
+    return {
+        "format": "linux-gate.root-control.p6-native-capabilities.v1",
+        "case": "p6-native-capabilities",
+        "source_sha256": hashlib.sha256(source).hexdigest(),
+        "root_uid": list(os.getresuid()),
+        "root_gid": list(os.getresgid()),
+        "machine": os.uname().machine,
+        "python_version": ".".join(str(value) for value in sys.version_info[:3]),
+        "pid_namespace": [pid_ns.st_dev, pid_ns.st_ino],
+        "mount_namespace": [mount_ns.st_dev, mount_ns.st_ino],
+        "cap_eff": rows[0].decode("ascii").lower(),
+        "observations": observations,
+    }
 
 
 def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- One admitted resource lifecycle with distinct fixed purposes.

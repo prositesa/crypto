@@ -2581,6 +2581,10 @@ class RouterJob:
             self.leg != "B" or self.target != "test2"
         ):
             raise UsageError("brain B6 accepts only one closed B job on Phase7 target test2")
+        if self.root_control == "p6-native-capabilities" and (
+            self.leg != "B" or self.target != "test"
+        ):
+            raise UsageError("P6 capability diagnostic requires B on test")
         if self.root_control in {"core-trade", "core-trade-portal"} and (
             self.leg != "B" or self.target != "test"
         ):
@@ -2592,6 +2596,7 @@ class RouterJob:
             self.root_control
             not in {
                 "si9-fd3",
+                "p6-native-capabilities",
                 "sbox-installed-role",
                 "sbox-installed-metadata",
                 "sbox-installed-gate-read",
@@ -2619,6 +2624,7 @@ class RouterJob:
     def step(self) -> str:
         """The name of the job in logs: ``pytest-A``, ``pytest-B``, ``arm64`` or ``legs``."""
         if self.root_control in {
+            "p6-native-capabilities",
             "sbox-installed-role",
             "sbox-installed-metadata",
             "sbox-installed-gate-read",
@@ -3105,6 +3111,7 @@ class _RootRoleFence:
         trade_portal: bool = False,
         brain_cli_approved: bool = False,
         brain_composed: bool = False,
+        capabilities: bool = False,
     ) -> None:
         self.verify(scope)
         try:
@@ -3113,6 +3120,15 @@ class _RootRoleFence:
             pass
         else:
             raise InfraError("installed-role descendants are not proven retired")
+        if capabilities:
+            if scope.directory is None:
+                raise InfraError("P6 capability scope retired")
+            try:
+                os.stat("p6-capabilities-mount", dir_fd=scope.directory, follow_symlinks=False)
+            except FileNotFoundError:
+                pass
+            else:
+                raise InfraError("P6 capability mount cleanup unconfirmed")
         if trade_portal:
             if scope.directory is None:
                 raise InfraError("Trade Portal scope retired")
@@ -3127,7 +3143,7 @@ class _RootRoleFence:
             _cli_control_module().prove_removed(scope.directory)
         for raw in (
             ()
-            if cli or core_trade or trade_portal
+            if cli or core_trade or trade_portal or capabilities
             else (
                 "/usr/local/lib/trader-vps",
                 "/opt/wheels",
@@ -5186,10 +5202,15 @@ def _role_prepare_courier(  # noqa: PLR0913 -- Original courier plus one fixed G
     core_trade: bool = False,
     trade_portal: bool = False,
     gate_write: bool = False,
+    capabilities: bool = False,
 ) -> dict[str, Any]:
     """Fixed source/payload DATA; original builder verification, no install or approval."""
     source, rows = _role_pack_inputs(pack)
-    if trade_portal:
+    if capabilities:
+        artifacts = {
+            "p6-capabilities-case.json": _role_canonical({"case": "p6-native-capabilities"})
+        }
+    elif trade_portal:
         try:
             artifacts = _trade_portal_control_module().fresh_artifacts(
                 source, cache, read=_role_host_artifact
@@ -5240,7 +5261,9 @@ def _role_prepare_courier(  # noqa: PLR0913 -- Original courier plus one fixed G
     if re.fullmatch(r"[0-9a-f]{40}", head) is None:
         raise InfraError("installed-role actual Git identity refused")
     document = {
-        "format": "linux-gate.core-trade-portal-payload.v1"
+        "format": "linux-gate.p6-native-capabilities-payload.v1"
+        if capabilities
+        else "linux-gate.core-trade-portal-payload.v1"
         if trade_portal
         else "linux-gate.core-trade-payload.v1"
         if core_trade
@@ -5275,7 +5298,7 @@ def _role_prepare_courier(  # noqa: PLR0913 -- Original courier plus one fixed G
     encoded = _role_canonical(binding)
     (staging / "binding.json").write_bytes(encoded)
     # This is provenance/count DATA, not tests passed, Root birth or release authority.
-    if cli or core_trade:
+    if cli or core_trade or capabilities:
         return {
             "binding_sha256": hashlib.sha256(encoded).hexdigest(),
             "source_pack_sha256": pack_sha,
@@ -6870,6 +6893,8 @@ def _router_run(  # noqa: C901, PLR0912, PLR0915 -- One original launch/fetch/ow
 
 
 class _InstalledRoleControl(Protocol):
+    def run_p6_native_capabilities(self) -> dict[str, Any]: ...
+
     # The loaded control's own declaration and read-only readers (the S3 precondition census).
     ROLE_PRECONDITIONS: Mapping[str, object]
     ROLE_UID: int
@@ -7030,6 +7055,7 @@ _PRECONDITION_NATIVE_FIELDS: Final = frozenset(
 )
 _ROOT_ROLE_CASES: Final = frozenset(
     {
+        "p6-native-capabilities",
         "sbox-installed-role",
         "sbox-installed-metadata",
         "sbox-installed-gate-read",
@@ -8156,7 +8182,9 @@ def _role_courier_inputs(
     if job.root_control in _PUBLIC_NATIVE_CASES:
         return _release_prepare_courier(staging, pack, sealed, captured, case=job.root_control)
     return (
-        _role_prepare_courier(staging, pack, _root_role_cache(), trade_portal=True)
+        _role_prepare_courier(staging, pack, _root_role_cache(), capabilities=True)
+        if job.root_control == "p6-native-capabilities"
+        else _role_prepare_courier(staging, pack, _root_role_cache(), trade_portal=True)
         if job.root_control == "core-trade-portal"
         else _role_prepare_courier(staging, pack, _root_role_cache(), core_trade=True)
         if job.root_control == "core-trade"
@@ -8181,6 +8209,7 @@ def _router_role_run(  # noqa: PLR0915 -- One original native lifetime plus the 
     check_link(link, job)
     release = job.root_control in _PUBLIC_NATIVE_CASES
     if not release and job.root_control not in {
+        "p6-native-capabilities",
         "sbox-installed-role",
         "sbox-installed-metadata",
         "sbox-installed-gate-read",
@@ -8490,6 +8519,14 @@ def _root_role_case(  # noqa: C901, PLR0912 -- One finite case dispatcher and or
     *,
     app_python: Path | None = None,
 ) -> dict[str, Any]:
+    if case == "p6-native-capabilities":
+        report = module.run_p6_native_capabilities()
+        if report.get("observations", {}).get("cleanup") != "COMPLETE":
+            raise InfraError(
+                "P6 capability cleanup debt: " + str(report.get("observations", {}).get("unmount"))
+            )
+        fence.retire(scope, capabilities=True)
+        return report
     if case == "core-trade-portal":
         report = cast("dict[str, Any]", _trade_portal_control_module().run())
         fence.retire(scope, trade_portal=True)
@@ -8562,6 +8599,7 @@ def router_role_inner_main(run: str) -> int:  # noqa: C901, PLR0912, PLR0915 -- 
     if (
         job.root_control
         not in {
+            "p6-native-capabilities",
             "sbox-installed-role",
             "sbox-installed-metadata",
             "sbox-installed-gate-read",
@@ -8627,15 +8665,20 @@ def router_role_inner_main(run: str) -> int:  # noqa: C901, PLR0912, PLR0915 -- 
             if job.root_control in {"sbox-installed-gate-read", "sbox-installed-gate-write"}
             else _root_role_case(module, job.root_control, fence, scope)
         )
+        snapshot_after = (
+            check_unpacked(ROOT, files)
+            if job.root_control == "p6-native-capabilities"
+            else {"exit": 0, "files": files}
+        )
         result = {
             "machine": os.uname().machine,
             "root_control": report,
             "root_control_source": pins,
-            "complete": True,
+            "complete": snapshot_after["exit"] == 0,
             "steps": {
                 "snapshot": {"exit": 0, "files": files},
                 "root-control": {"exit": 0},
-                "snapshot-after": {"exit": 0, "files": files},
+                "snapshot-after": snapshot_after,
             },
             "router": {"run": run, "stale_lock": lock.stale},
             "precondition_census": census,
@@ -11766,6 +11809,70 @@ def router_findings(job: RouterJob, result: Mapping[str, Any]) -> list[str]:
     return findings + router_leg_findings(steps, job.floors)
 
 
+_NAMESPACE_IDENTITY_FIELDS = 2
+
+
+def p6_native_capabilities_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: PLR0911 -- Explicit finite diagnostic refusals.
+    """The diagnostic never equates partial namespace facts to IMAGE availability."""
+    failure = ["the P6 native capability probe did not establish all requested facts"]
+    report = result.get("root_control")
+    steps = result.get("steps")
+    if (
+        result.get("machine") != ROUTER_MACHINE
+        or result.get("complete") is not True
+        or type(report) is not dict
+        or type(steps) is not dict
+        or set(steps) != {"snapshot", "root-control", "snapshot-after"}
+        or any(
+            type(step) is not dict or type(step.get("exit")) is not int or step["exit"] != 0
+            for step in steps.values()
+        )
+    ):
+        return failure
+    try:
+        pins = {
+            name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
+            for name in ("linux_gate.py", "linux_si9_root_control.py")
+        }
+        helper_sha = hashlib.sha256(
+            (ROOT / "scripts/linux_p6_capabilities.py").read_bytes()
+        ).hexdigest()
+    except OSError:
+        return failure
+    if result.get("root_control_source") != pins:
+        return failure
+    if (
+        report.get("format") != "linux-gate.root-control.p6-native-capabilities.v1"
+        or report.get("case") != "p6-native-capabilities"
+        or report.get("source_sha256") != helper_sha
+        or report.get("root_uid") != [0, 0, 0]
+        or report.get("root_gid") != [0, 0, 0]
+        or report.get("machine") != "aarch64"
+        or report.get("python_version") != "3.14.8"
+        or type(report.get("cap_eff")) is not str
+        or re.fullmatch(r"[0-9a-f]{1,16}", report["cap_eff"]) is None
+    ):
+        return failure
+    if any(
+        type(report.get(name)) is not list
+        or len(report[name]) != _NAMESPACE_IDENTITY_FIELDS
+        or any(type(n) is not int or n <= 0 for n in report[name])
+        for name in ("pid_namespace", "mount_namespace")
+    ):
+        return failure
+    facts = report.get("observations")
+    if type(facts) is not dict or facts.get("cleanup") != "COMPLETE":
+        return failure
+    if (
+        facts.get("mount_namespace") != {"status": "OK", "identity_changed": True}
+        or facts.get("pid_namespace") != {"status": "OK", "child_pid": 1}
+        or facts.get("tmpfs") != {"status": "OK", "sentinel": "RW"}
+        or facts.get("unmount") != {"status": "OK"}
+    ):
+        return failure
+    return []
+
+
 def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None) -> int:
     """A finite component report, never an accepted pytest leg or full phase."""
     link = link or RouterLink.default(job.target)
@@ -11789,7 +11896,9 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
         )
         return EXIT_INFRA
     findings = (
-        _trade_portal_control_module().findings(
+        p6_native_capabilities_findings(result or {})
+        if job.root_control == "p6-native-capabilities"
+        else _trade_portal_control_module().findings(
             result or {},
             counts["role_inputs"],
             {
@@ -11860,7 +11969,9 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
             "qualification": "UNQUALIFIED"
             if findings
             else (
-                "NATIVE_TRADE_PORTAL_CONTROL_ONLY"
+                "DIAGNOSTIC_NOT_QUALIFYING"
+                if job.root_control == "p6-native-capabilities"
+                else "NATIVE_TRADE_PORTAL_CONTROL_ONLY"
                 if job.root_control == "core-trade-portal"
                 else "NATIVE_CORE_TRADE_COMPONENT_ONLY"
                 if job.root_control == "core-trade"
@@ -11891,6 +12002,11 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
             "run": str(Path(ROOT_ROLE_RUNS) / run),
             "target": target_record(link.target),
             "namespace_removed": removed,
+            **(
+                {"head": git_head(), "native_case": "p6-native-capabilities"}
+                if job.root_control == "p6-native-capabilities"
+                else {}
+            ),
             "pytest_leg_accepted": False,
             "phase_accepted": False,
             # Root R2: diagnostic DATA only, never a finding; the verdict above is unchanged.
@@ -11910,6 +12026,7 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
 def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> int:
     """One router job: run it (``_router_run``) and judge its result strictly."""
     if job.root_control in {
+        "p6-native-capabilities",
         "sbox-installed-role",
         "sbox-installed-metadata",
         "sbox-installed-gate-read",
@@ -12014,6 +12131,7 @@ def _parser() -> argparse.ArgumentParser:
         "--root-control",
         choices=(
             "si9-fd3",
+            "p6-native-capabilities",
             "sbox-installed-role",
             "sbox-installed-metadata",
             "sbox-installed-gate-read",

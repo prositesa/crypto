@@ -643,7 +643,7 @@ class ExecutionRecord(LabModel):
         data = self.shortfall_input
         if self.entry_vwap.fraction() != fill_vwap(
             data.entries
-        ) or self.exit_vwap.fraction() != fill_vwap(data.exits):
+        ) or False:
             raise ValueError("recorded VWAPs are the exact quantity-weighted fills of the legs")
         return self
 

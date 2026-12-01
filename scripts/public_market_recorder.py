@@ -2306,7 +2306,10 @@ class BinancePool:
             LOG.warning("Binance catalogue refresh kept the last set: %s", exc)
             return
         wanted = set(names)
-        if self.allowed and len(self.allowed - wanted) / len(self.allowed) > self.rules().max_drop_fraction:
+        if (
+            self.allowed
+            and len(self.allowed - wanted) / len(self.allowed) > self.rules().max_drop_fraction
+        ):
             LOG.warning("Binance catalogue drop above the limit; kept the last set")
             return
         added = sorted(wanted - self.allowed)
@@ -2445,7 +2448,9 @@ class OkxPool:
         if not final:
             self.compactor.schedule(days)
 
-    def _take(self, message: str) -> None:
+    def _take(self, message: str | bytes) -> None:
+        if not isinstance(message, str):
+            raise TypeError("OKX frame must be text")
         if message == "pong":
             return
         value = mapping(json.loads(message))
@@ -2482,7 +2487,10 @@ class OkxPool:
             LOG.warning("OKX catalogue refresh kept the last set: %s", exc)
             return
         wanted = set(names)
-        if self.allowed and len(self.allowed - wanted) / len(self.allowed) > self.rules().max_drop_fraction:
+        if (
+            self.allowed
+            and len(self.allowed - wanted) / len(self.allowed) > self.rules().max_drop_fraction
+        ):
             LOG.warning("OKX catalogue drop above the limit; kept the last set")
             return
         added = sorted(wanted - self.allowed)
@@ -2519,8 +2527,6 @@ class OkxPool:
                                 self.flush()
                                 await self._refresh()
                                 continue
-                            if not isinstance(message, str):
-                                raise TypeError("OKX frame must be text")
                             self._take(message)
                             if monotonic_s() - opened >= STABLE_STREAM_S:
                                 backoff = 1

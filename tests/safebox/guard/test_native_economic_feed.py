@@ -547,6 +547,16 @@ def make_shell(
     return shell
 
 
+def run_history_window(shell: GuardShell, reader: NativeReader) -> None:
+    """Advance one original prefix to completion or hold, with one native read per step."""
+    while True:
+        previous = len(reader.requests)
+        shell._economic_history()
+        assert len(reader.requests) - previous <= 1
+        if reader.venue not in shell._history_work:
+            return
+
+
 def add_deposit(reader: NativeReader, at_ms: int, closed: Fraction) -> None:
     venue = reader.venue
     if venue is Venue.BINANCE:
@@ -635,7 +645,7 @@ def test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
     if deposit:
         add_deposit(reader, support.NOW_NS // MS + 3000, closed)
     shell = make_shell(venue, reader, store, journal, closed, deposit=deposit)
-    shell._economic_history()
+    run_history_window(shell, reader)
     day = support.NOW_NS // 86_400_000_000_000
     expected = (-13 * closed - F(1, 2), -3 - 10 * closed - F(1, 2))
     assert store.day_result(venue, day) == expected
@@ -655,7 +665,7 @@ def test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
         restarted = make_shell(venue, reader, reopened, journal, closed, deposit=deposit)
         assert restarted.runtime.venues[venue].economic_source_pending
         # Exact native closing-time overlap after original carry vanished.
-        restarted._economic_history()
+        run_history_window(restarted, reader)
         assert reopened.day_result(venue, day) == expected
         assert not restarted.runtime.venues[venue].economic_source_pending
         after = reopened.load(venue)
@@ -700,7 +710,7 @@ def test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_r
             row["fee"], row["balChg"] = "-0.6", "-10.6"
         else:
             row["fee"], row["new_balance"] = "0.6", "186.4"
-        shell._economic_history()
+        run_history_window(shell, reader)
         day = support.NOW_NS // 86_400_000_000_000
         assert store.day_result(venue, day) == (F(0), F(0))
         assert shell.runtime.venues[venue].economic_source_pending
@@ -709,7 +719,7 @@ def test_disagreeing_native_cash_holds_before_booking_and_recovers_from_actual_r
         assert snapshot.allocator is not None
         assert not decode_state(dict(snapshot.allocator)).positions
         reader.rows[path][-1] = good
-        shell._economic_history()
+        run_history_window(shell, reader)
         assert store.day_result(venue, day) == (F(-27, 2), F(-27, 2))
         assert not shell.runtime.venues[venue].economic_source_pending
     finally:

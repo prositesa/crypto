@@ -3797,12 +3797,12 @@ class NativePaperFinancialSource:
             machine = repository.machine_snapshot()
             completed.progress.publication_id = machine.publication_id
             completed.progress.order_steps += 1
-            trade_debts: tuple[PaperPrimaryEffectDebt, ...] = ()
-            if applied and event.execution_type == "TRADE":
-                # A replayed TRADE may already be present in the original order
-                # and cash ledger. Act on this publication's actual FULL debt,
-                # not a fresh job's empty set of delivery IDs.
-                trade_debts = tuple(
+            event_debts: tuple[PaperPrimaryEffectDebt, ...] = ()
+            if applied:
+                # Every STREAM event can owe VERIFY_ORDER, including zero-fill
+                # NEW/ACK. A replayed TRADE may already exist in the cash ledger;
+                # consume this publication's actual original FULL debt.
+                event_debts = tuple(
                     debt
                     for debt in await self.primary_effect_debts(
                         completed.operation.actor, deadline_ns=completed.deadline_ns
@@ -3819,7 +3819,7 @@ class NativePaperFinancialSource:
                 and event.trade_id not in completed.progress.fill_ids
                 and any(
                     effect.kind is EffectKind.PROTECT_FILL
-                    for debt in trade_debts
+                    for debt in event_debts
                     for effect in debt.effects
                 )
             ):
@@ -3835,7 +3835,7 @@ class NativePaperFinancialSource:
                 await self._verify_protected_primary_delivery(
                     completed, primary.key, machine.publication_id
                 )
-            elif trade_debts:
+            elif event_debts:
                 # Zero new fill does not erase VERIFY_ORDER or another real
                 # whole-debt obligation; the original QUERY/FULL still closes it.
                 await self._verify_protected_primary_delivery(

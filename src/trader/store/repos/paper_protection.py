@@ -815,7 +815,7 @@ def _check_cover_position(
     orders = {row.order_id: row for row in read_items(writer, engine.orders)}
     if len(orders) != len(engine.orders):
         raise AuditIntegrityError("PAPER_PROTECTION_NATIVE_ORDER_IDS_CHANGED")
-    entries: set[tuple[str, str]] = set()
+    trade_fill_ids: set[tuple[str, str]] = set()
     filled, reduced, net = Fraction(0), Fraction(0), Fraction(0)
     for row in read_items(writer, fills):
         fill = row.fill
@@ -837,7 +837,6 @@ def _check_cover_position(
             if fill.side is not trade.entry_side:
                 raise AuditIntegrityError("PAPER_PROTECTION_ENTRY_FILL_SIDE_CHANGED")
             filled += Fraction(fill.quantity)
-            entries.add((fill.order_id, fill.trade_id))
         else:
             if (
                 fill.side is trade.entry_side
@@ -846,10 +845,11 @@ def _check_cover_position(
             ):
                 raise AuditIntegrityError("PAPER_PROTECTION_REDUCING_FILL_REQUIRED")
             reduced += Fraction(fill.quantity)
+        trade_fill_ids.add((fill.order_id, fill.trade_id))
     if (
         filled != Fraction(trade.filled_quantity)
         or reduced != Fraction(trade.reduced_quantity)
-        or entries != set(read_items(writer, trade.fill_ids))
+        or trade_fill_ids != set(read_items(writer, trade.fill_ids))
         or net != Fraction(engine.quantity)
     ):
         raise AuditIntegrityError("PAPER_PROTECTION_COMPLETE_POSITION_FILL_JOIN_REQUIRED")

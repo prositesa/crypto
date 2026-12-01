@@ -182,6 +182,22 @@ Key = tuple[Venue, str]
 # ---------------------------------------------------------------------------------------------
 
 
+@dataclass(frozen=True, slots=True)
+class StarProof:
+    revision: int
+    price: Decimal | None
+    declared: Decimal | None
+
+
+class StarProofConflictError(ValueError):
+    """A later completed position proof precedes this proposed durable change."""
+
+
+def _same_star_proof(expected: StarProof, current: StarProof) -> None:
+    if expected != current:
+        raise StarProofConflictError("a later position proof already committed")
+
+
 class StarStore(Protocol):
     def get(self, venue: Venue, symbol: str) -> Decimal | None: ...
 
@@ -195,6 +211,20 @@ class StarStore(Protocol):
 
     def known(self) -> tuple[Key, ...]: ...
 
+    def proof(self, venue: Venue, symbol: str) -> StarProof: ...
+
+    def refresh(self, venue: Venue, symbol: str) -> StarProof: ...
+
+    def change(
+        self,
+        venue: Venue,
+        symbol: str,
+        expected: StarProof,
+        *,
+        price: Decimal | None,
+        declared: Decimal | None,
+    ) -> StarProof: ...
+
 
 class MemoryStars:
     """An in-memory s_star table (tests and the emulated layout)."""
@@ -202,25 +232,59 @@ class MemoryStars:
     def __init__(self, rows: Mapping[Key, Decimal] | None = None) -> None:
         self._rows: dict[Key, Decimal] = dict(rows or {})
         self._declared: dict[Key, Decimal] = {}
+        self._revisions: dict[Key, int] = {}
 
     def get(self, venue: Venue, symbol: str) -> Decimal | None:
         return self._rows.get((venue, symbol))
 
     def put(self, venue: Venue, symbol: str, price: Decimal) -> None:
-        self._rows[venue, symbol] = price
+        previous = self.proof(venue, symbol)
+        self.change(venue, symbol, previous, price=price, declared=previous.declared)
 
     def drop(self, venue: Venue, symbol: str) -> None:
-        self._rows.pop((venue, symbol), None)
-        self._declared.pop((venue, symbol), None)
+        self.change(venue, symbol, self.proof(venue, symbol), price=None, declared=None)
 
     def declare(self, venue: Venue, symbol: str, declared: Decimal) -> None:
-        self._declared[venue, symbol] = declared
+        previous = self.proof(venue, symbol)
+        self.change(venue, symbol, previous, price=previous.price, declared=declared)
 
     def declared(self, venue: Venue, symbol: str) -> Decimal | None:
         return self._declared.get((venue, symbol))
 
     def known(self) -> tuple[Key, ...]:
         return tuple(sorted({*self._rows, *self._declared}))
+
+    def proof(self, venue: Venue, symbol: str) -> StarProof:
+        key = venue, symbol
+        return StarProof(self._revisions.get(key, 0), self._rows.get(key), self._declared.get(key))
+
+    def refresh(self, venue: Venue, symbol: str) -> StarProof:
+        return self.proof(venue, symbol)
+
+    def change(
+        self,
+        venue: Venue,
+        symbol: str,
+        expected: StarProof,
+        *,
+        price: Decimal | None,
+        declared: Decimal | None,
+    ) -> StarProof:
+        if self.proof(venue, symbol) != expected:
+            raise StarProofConflictError("position proof changed")
+        key = venue, symbol
+        if (price, declared) == (expected.price, expected.declared):
+            return expected
+        if price is None:
+            self._rows.pop(key, None)
+        else:
+            self._rows[key] = price
+        if declared is None:
+            self._declared.pop(key, None)
+        else:
+            self._declared[key] = declared
+        self._revisions[key] = expected.revision + 1
+        return self.proof(venue, symbol)
 
 
 _STAR_SCHEMA: Final = (
@@ -231,6 +295,10 @@ _OWN_SCHEMA: Final = (
     "CREATE TABLE IF NOT EXISTS own_position (venue TEXT NOT NULL, symbol TEXT NOT NULL, "
     "declared TEXT NOT NULL, PRIMARY KEY (venue, symbol))"
 )
+_STAR_REVISION_SCHEMA: Final = (
+    "CREATE TABLE IF NOT EXISTS star_revision (venue TEXT NOT NULL, symbol TEXT NOT NULL, "
+    "revision INTEGER NOT NULL, PRIMARY KEY (venue, symbol))"
+)
 """Which open positions are OURS and their declared stop: a restart protects them (4.4 rule 5)
 with the s_star row and counts them at the declared stop, never at a tighter S*_pos."""
 
@@ -240,61 +308,126 @@ class SqliteStars:
 
     def __init__(self, path: Path) -> None:
         self._lock = threading.Lock()
+        self._cache_lock = threading.Lock()
         self._db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
         self._db.execute("PRAGMA journal_mode=WAL")
         self._db.execute("PRAGMA synchronous=FULL")
         self._db.execute(_STAR_SCHEMA)
         self._db.execute(_OWN_SCHEMA)
+        self._db.execute(_STAR_REVISION_SCHEMA)
+        rows = self._db.execute(
+            "SELECT venue,symbol FROM s_star UNION SELECT venue,symbol FROM own_position "
+            "UNION SELECT venue,symbol FROM star_revision"
+        ).fetchall()
+        self._proofs = {
+            (Venue(str(v)), str(s)): self._read_proof(Venue(str(v)), str(s)) for v, s in rows
+        }
 
     def close(self) -> None:
         with self._lock:
             self._db.close()
 
     def get(self, venue: Venue, symbol: str) -> Decimal | None:
-        with self._lock:
-            row = self._db.execute(
-                "SELECT price FROM s_star WHERE venue = ? AND symbol = ?", (venue.value, symbol)
-            ).fetchone()
-        return None if row is None else Decimal(str(row[0]))
+        return self.proof(venue, symbol).price
 
     def put(self, venue: Venue, symbol: str, price: Decimal) -> None:
-        with self._lock:
-            self._db.execute(
-                "INSERT INTO s_star (venue, symbol, price) VALUES (?, ?, ?) "
-                "ON CONFLICT (venue, symbol) DO UPDATE SET price = excluded.price",
-                (venue.value, symbol, str(price)),
-            )
+        previous = self.proof(venue, symbol)
+        self.change(venue, symbol, previous, price=price, declared=previous.declared)
 
     def drop(self, venue: Venue, symbol: str) -> None:
-        with self._lock:
-            for table in ("s_star", "own_position"):
-                self._db.execute(
-                    f"DELETE FROM {table} WHERE venue = ? AND symbol = ?",  # noqa: S608 - fixed names
-                    (venue.value, symbol),
-                )
+        self.change(venue, symbol, self.proof(venue, symbol), price=None, declared=None)
 
     def declare(self, venue: Venue, symbol: str, declared: Decimal) -> None:
-        with self._lock:
-            self._db.execute(
-                "INSERT INTO own_position (venue, symbol, declared) VALUES (?, ?, ?) "
-                "ON CONFLICT (venue, symbol) DO UPDATE SET declared = excluded.declared",
-                (venue.value, symbol, str(declared)),
-            )
+        previous = self.proof(venue, symbol)
+        self.change(venue, symbol, previous, price=previous.price, declared=declared)
 
     def declared(self, venue: Venue, symbol: str) -> Decimal | None:
-        with self._lock:
-            row = self._db.execute(
-                "SELECT declared FROM own_position WHERE venue = ? AND symbol = ?",
-                (venue.value, symbol),
-            ).fetchone()
-        return None if row is None else Decimal(str(row[0]))
+        return self.proof(venue, symbol).declared
 
     def known(self) -> tuple[Key, ...]:
+        with self._cache_lock:
+            return tuple(
+                sorted(
+                    key
+                    for key, proof in self._proofs.items()
+                    if proof.price is not None or proof.declared is not None
+                )
+            )
+
+    def proof(self, venue: Venue, symbol: str) -> StarProof:
+        with self._cache_lock:
+            return self._proofs.get((venue, symbol), StarProof(0, None, None))
+
+    def refresh(self, venue: Venue, symbol: str) -> StarProof:
         with self._lock:
-            rows = self._db.execute(
-                "SELECT venue, symbol FROM s_star UNION SELECT venue, symbol FROM own_position"
-            ).fetchall()
-        return tuple(sorted((Venue(str(v)), str(s)) for v, s in rows))
+            proof = self._read_proof(venue, symbol)
+            with self._cache_lock:
+                self._proofs[venue, symbol] = proof
+            return proof
+
+    def _read_proof(self, venue: Venue, symbol: str) -> StarProof:
+        revision, price, declared = self._db.execute(
+            "SELECT (SELECT revision FROM star_revision WHERE venue=?1 AND symbol=?2), "
+            "(SELECT price FROM s_star WHERE venue=?1 AND symbol=?2), "
+            "(SELECT declared FROM own_position WHERE venue=?1 AND symbol=?2)",
+            (venue.value, symbol),
+        ).fetchone()
+        return StarProof(
+            0 if revision is None else int(revision),
+            None if price is None else Decimal(str(price)),
+            None if declared is None else Decimal(str(declared)),
+        )
+
+    def change(
+        self,
+        venue: Venue,
+        symbol: str,
+        expected: StarProof,
+        *,
+        price: Decimal | None,
+        declared: Decimal | None,
+    ) -> StarProof:
+        if (price, declared) == (expected.price, expected.declared):
+            current = self.refresh(venue, symbol)
+            _same_star_proof(expected, current)
+            return current
+        with self._lock:
+            try:
+                self._db.execute("BEGIN IMMEDIATE")
+                current = self._read_proof(venue, symbol)
+                if current != expected:
+                    with self._cache_lock:
+                        self._proofs[venue, symbol] = current
+                _same_star_proof(expected, current)
+                for delete_sql, insert_sql, value in (
+                    (
+                        "DELETE FROM s_star WHERE venue=? AND symbol=?",
+                        "INSERT INTO s_star (venue,symbol,price) VALUES (?,?,?)",
+                        price,
+                    ),
+                    (
+                        "DELETE FROM own_position WHERE venue=? AND symbol=?",
+                        "INSERT INTO own_position (venue,symbol,declared) VALUES (?,?,?)",
+                        declared,
+                    ),
+                ):
+                    self._db.execute(delete_sql, (venue.value, symbol))
+                    if value is not None:
+                        self._db.execute(insert_sql, (venue.value, symbol, str(value)))
+                updated = StarProof(current.revision + 1, price, declared)
+                self._db.execute(
+                    "INSERT INTO star_revision (venue,symbol,revision) VALUES (?,?,?) "
+                    "ON CONFLICT (venue,symbol) DO UPDATE SET revision=excluded.revision",
+                    (venue.value, symbol, updated.revision),
+                )
+                self._db.execute("COMMIT")
+            except BaseException:
+                if self._db.in_transaction:
+                    self._db.execute("ROLLBACK")
+                raise
+            with self._cache_lock:
+                self._proofs[venue, symbol] = updated
+            return updated
 
 
 @dataclass(slots=True)
@@ -401,13 +534,15 @@ class B1Engine:
 
     # --- the event view ------------------------------------------------------------------------
 
-    def track(self, item: Protected) -> None:
+    def track(self, item: Protected, *, persist: bool = True) -> None:
         """An open position of OURS (foreign positions are never tracked, P5 N11). It is
         recorded with its declared stop beside the s_star table, so a restart knows the
         position is ours and where B1 protects it (listen after protect, QR2-09)."""
-        self._positions[item.key] = item
         if self._stars.declared(*item.key) is None:
+            if not persist:
+                raise StarProofConflictError("position declaration has not committed")
             self._stars.declare(*item.key, item.position.declared_stop)
+        self._positions[item.key] = item
 
     def stars(self) -> StarStore:
         return self._stars
@@ -426,10 +561,13 @@ class B1Engine:
         if item is not None:
             item.position = replace(position, s_star=self.star(key))
 
-    def forget(self, key: Key) -> None:
+    def forget(self, key: Key, *, persist: bool = True) -> None:
         """The position is flat: its s_star row goes with it."""
+        if persist:
+            self._stars.drop(*key)
+        elif self._stars.get(*key) is not None or self._stars.declared(*key) is not None:
+            raise StarProofConflictError("flat position proof has not committed")
         self._positions.pop(key, None)
-        self._stars.drop(*key)
 
     def get(self, key: Key) -> Protected | None:
         return self._positions.get(key)
@@ -440,9 +578,12 @@ class B1Engine:
         row = self._stars.get(*key)
         return item.position.declared_stop if row is None else row
 
-    def set_star(self, key: Key, price: Decimal) -> None:
+    def set_star(self, key: Key, price: Decimal, *, persist: bool = True) -> None:
         item = self._positions[key]
-        self._stars.put(*key, price)
+        if persist:
+            self._stars.put(*key, price)
+        elif self._stars.get(*key) != price:
+            raise StarProofConflictError("stop proof has not committed")
         item.position = replace(item.position, s_star=price)
 
     def grew(self, key: Key, position: HeldPosition) -> None:
@@ -552,6 +693,7 @@ class B1Engine:
         end: ReplaceEnd,
         new_stop: Conditional | None,
         now_ns: int,
+        persist_star: bool = True,
     ) -> tuple[Action | ConfirmRead, ...]:
         """The end of a replace that held the position's lock (QR2-08): S*_pos moves to the new
         stop when it was ACKED or adopted with whole cover, -2021 sends the gfl close, and B1
@@ -570,17 +712,38 @@ class B1Engine:
                 gone.add(cancel_client_id)  # its cancel was sent: a late CANCELED never fires
             kept = tuple(o for o in item.position.stops if o.client_id not in gone)
             item.position = replace(item.position, stops=(*kept, new_stop))
-            trigger = new_stop.trigger
-            side = item.position.side
-            if (
-                trigger is not None
-                and trigger > 0
-                and has_whole_cover(item.position, trigger)
-                and at_or_tighter(side, Fraction(trigger), Fraction(item.position.declared_stop))
-            ):
-                self.set_star(key, trigger)
+            trigger = self.replacement_star(
+                key, cancel_client_id=cancel_client_id, end=end, new_stop=new_stop
+            )
+            if trigger is not None:
+                self.set_star(key, trigger, persist=persist_star)
         read = self.replace_ended(key, now_ns)
         return () if read is None else (read,)
+
+    def replacement_star(
+        self, key: Key, *, cancel_client_id: str, end: ReplaceEnd, new_stop: Conditional | None
+    ) -> Decimal | None:
+        """The pure price proof the shell can commit before applying a completed replacement."""
+        item = self._positions.get(key)
+        if (
+            item is None
+            or end not in {ReplaceEnd.NEW_ACKED, ReplaceEnd.ADOPTED}
+            or new_stop is None
+        ):
+            return None
+        gone = {new_stop.client_id}
+        if end is ReplaceEnd.NEW_ACKED:
+            gone.add(cancel_client_id)
+        kept = tuple(order for order in item.position.stops if order.client_id not in gone)
+        position = replace(item.position, stops=(*kept, new_stop))
+        trigger = new_stop.trigger
+        if trigger is None or trigger <= 0 or not has_whole_cover(position, trigger):
+            return None
+        return (
+            trigger
+            if at_or_tighter(position.side, Fraction(trigger), Fraction(position.declared_stop))
+            else None
+        )
 
     def _in_flight(self, item: Protected, now_ns: int) -> bool:
         return item.close_until_ns is not None and now_ns < item.close_until_ns
@@ -592,14 +755,16 @@ class B1Engine:
 
     # --- the confirming read and the action ----------------------------------------------------
 
-    def confirmed(self, key: Key, position: HeldPosition | None, now_ns: int) -> tuple[Action, ...]:
+    def confirmed(
+        self, key: Key, position: HeldPosition | None, now_ns: int, *, persist_star: bool = True
+    ) -> tuple[Action, ...]:
         """The ONE signed read of the position and its open conditionals arrived."""
         item = self._positions.get(key)
         if item is None:
             return ()
         trigger, item.pending = item.pending, None
         if position is None:
-            self.forget(key)
+            self.forget(key, persist=persist_star)
             return ()
         item.position = replace(position, s_star=self.star(key))
         quiet = (
@@ -733,7 +898,7 @@ class B1Engine:
             return ()  # in flight until its deadline; the next confirming read decides
         self._locks.release(key, B1_HOLDER)
         if answer is Answer.ACKED:
-            if close:
+            if close and item.close_until_ns is None:
                 self.close_sent(key, now_ns)
             # A stop stays in flight until a read shows it (or the deadline): no duplicate.
             item.b1b_core = item.b1b_market = False
@@ -781,7 +946,9 @@ class B1Engine:
                 item.close_until_ns = now_ns + VERIFY_DEADLINE_NS
         return action
 
-    def b4_answered(self, key: Key, action: Action, answer: Answer, now_ns: int) -> None:
+    def b4_answered(
+        self, key: Key, action: Action, answer: Answer, now_ns: int, *, persist_star: bool = True
+    ) -> None:
         """The venue's answer to a B4 action: an ACKED stop moves S*_pos to S'."""
         item = self._positions.get(key)
         if item is None or answer is Answer.UNKNOWN:
@@ -791,9 +958,10 @@ class B1Engine:
         item.b4_first_ns = None
         close = action.form in {Form.CLOSE_MARKET, Form.CLOSE_IOC}
         if answer is Answer.ACKED and close:
-            self.close_sent(key, now_ns)
+            if item.close_until_ns is None:
+                self.close_sent(key, now_ns)
         elif answer is Answer.ACKED and action.price is not None:
-            self.set_star(key, action.price)
+            self.set_star(key, action.price, persist=persist_star)
         elif close:
             item.close_until_ns = None
 

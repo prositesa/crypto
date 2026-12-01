@@ -24,7 +24,7 @@ from trader_safebox.guard.economic_state import (
 from trader_safebox.guard.nav import NavLedger
 from trader_safebox.guard.shell import GuardShell
 from trader_safebox.guard.view import parse_equity, parse_positions
-from trader_safebox.ledger import Ledger, LedgerTransaction
+from trader_safebox.ledger import Ledger, LedgerKind, LedgerTransaction
 from trader_safebox.wire import Venue
 
 D = Decimal
@@ -37,6 +37,56 @@ DAY = STAMP // 86_400_000_000_000
 
 def source(name: str, digest: str = "a") -> SourceIdentity:
     return SourceIdentity(stream="native-execution", source_id=name, sha256=digest * 64)
+
+
+def test_original_declared_stop_and_legacy_entry_survive_reopen(tmp_path: Path) -> None:
+    path = tmp_path / "sbox.db"
+    legacy = own_id("ent")
+    current = own_id("ent", 2)
+    segment, symbol = "USD_M", support.SYMBOL
+    ledger = Ledger(path, clock=FakeClock())
+    try:
+        with ledger.transaction() as tx:
+            tx.change(
+                "CREATE TABLE guard_economic_entry (venue TEXT NOT NULL, segment TEXT NOT NULL, "
+                "symbol TEXT NOT NULL, client_id TEXT NOT NULL, arming INTEGER NOT NULL, "
+                "ledger_seq INTEGER NOT NULL, PRIMARY KEY (venue,segment,symbol,client_id))"
+            )
+            seq = tx.record(
+                LedgerKind.GUARD_ENTRY,
+                {
+                    "venue": BN.value,
+                    "segment": segment,
+                    "symbol": symbol,
+                    "client_id": legacy,
+                    "arming": False,
+                },
+            )
+            tx.change(
+                "INSERT INTO guard_economic_entry VALUES (?,?,?,?,?,?)",
+                (BN.value, segment, symbol, legacy, 0, seq),
+            )
+        store = EconomicStore(ledger)
+        store.entry_signing(BN, segment, symbol, current, arming=True, declared_stop=D("91.20"))
+    finally:
+        ledger.close()
+    ledger = Ledger(path, clock=FakeClock())
+    try:
+        store = EconomicStore(ledger)
+        assert store.entry_arming(BN, segment, symbol, legacy) is False
+        assert store.entry_stop(BN, segment, symbol, legacy) is None
+        assert store.entry_arming(BN, segment, symbol, current) is True
+        assert store.entry_stop(BN, segment, symbol, current) == D("91.20")
+        before = ledger.head()
+        store.entry_signing(BN, segment, symbol, legacy, arming=False)
+        store.entry_signing(BN, segment, symbol, current, arming=True, declared_stop=D("91.20"))
+        with pytest.raises(EconomicStateError, match="lineage changed"):
+            store.entry_signing(BN, segment, symbol, current, arming=True, declared_stop=D("90"))
+        with pytest.raises(EconomicStateError, match="lineage changed"):
+            store.entry_signing(BN, segment, symbol, legacy, arming=False, declared_stop=D("90"))
+        assert ledger.head() == before
+    finally:
+        ledger.close()
 
 
 def test_full_commit_retains_exact_result_and_allocator_after_actual_reopen(tmp_path: Path) -> None:

@@ -28,6 +28,7 @@ from trader_safebox.guard.backstops import (
     ProtectionLocks,
     ReplaceEnd,
     SqliteStars,
+    StarProofConflictError,
     StopStatus,
     Trigger,
     b3_actions,
@@ -190,6 +191,46 @@ def test_a_trailing_stop_expiring_with_the_mark_through_s_star_closes_at_once(
     actions = b1.confirmed(key, position(stops=(), s_star="101.5", mark="101.4"), T0 + S)
     assert actions[0].form in {Form.CLOSE_MARKET, Form.CLOSE_IOC}
     assert actions[0].price is None
+
+
+def test_star_refresh_observes_one_committed_snapshot(tmp_path: Path) -> None:
+    path = tmp_path / "sbox.db"
+    key = Venue.BINANCE, SYM
+    writer = SqliteStars(path)
+    try:
+        before = writer.change(*key, writer.proof(*key), price=D("98"), declared=D("95"))
+        reader = SqliteStars(path)
+        try:
+
+            def advance_during_read(statement: str) -> None:
+                if "FROM own_position" in statement:
+                    writer.change(*key, before, price=D("99"), declared=D("96"))
+
+            reader._db.set_trace_callback(advance_during_read)
+            observed = reader.refresh(*key)
+            after = writer.proof(*key)
+            assert after.revision == before.revision + 1
+            assert observed in (before, after)
+        finally:
+            reader.close()
+    finally:
+        writer.close()
+
+
+def test_unchanged_star_request_refuses_newer_durable_revision(tmp_path: Path) -> None:
+    path = tmp_path / "sbox.db"
+    key = Venue.BINANCE, SYM
+    reader = SqliteStars(path)
+    writer = SqliteStars(path)
+    try:
+        original = reader.proof(*key)
+        committed = writer.change(*key, original, price=D("99"), declared=D("96"))
+        with pytest.raises(StarProofConflictError):
+            reader.change(*key, original, price=original.price, declared=original.declared)
+        assert reader.proof(*key) == committed
+    finally:
+        reader.close()
+        writer.close()
 
 
 @pytest.mark.parametrize("venue", FOUR)

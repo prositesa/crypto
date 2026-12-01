@@ -52,6 +52,11 @@ _SCHEMA = (
         "PRIMARY KEY (venue,day))"
     ),
 )
+_ENTRY_RECEIPT = (
+    "SELECT e.arming,l.kind,l.fields FROM guard_economic_entry AS e "
+    "LEFT JOIN ledger AS l ON l.seq=e.ledger_seq "
+    "WHERE e.venue=? AND e.segment=? AND e.symbol=? AND e.client_id=?"
+)
 
 
 class EconomicStateError(ValueError):
@@ -453,32 +458,37 @@ class EconomicStore:
             return _current(tx, venue)
 
     def entry_signing(
-        self, venue: Venue, segment: str, symbol: str, client_id: str, *, arming: bool
+        self,
+        venue: Venue,
+        segment: str,
+        symbol: str,
+        client_id: str,
+        *,
+        arming: bool,
+        declared_stop: Decimal | None = None,
     ) -> None:
         """Persist original entry lineage through the existing guard hook before any signature."""
         if not all((segment, symbol, client_id)):
             raise EconomicStateError("an owned entry needs its original scope and lineage")
+        if declared_stop is not None and (not declared_stop.is_finite() or declared_stop <= 0):
+            raise EconomicStateError("an original declared stop must be positive")
         values = (venue.value, segment, symbol, client_id)
+        fields: dict[str, str | bool] = {
+            "venue": venue.value,
+            "segment": segment,
+            "symbol": symbol,
+            "client_id": client_id,
+            "arming": arming,
+        }
+        if declared_stop is not None:
+            fields["declared_stop"] = str(declared_stop)
         with self._ledger.transaction() as tx:
-            rows = tx.rows(
-                "SELECT arming FROM guard_economic_entry "
-                "WHERE venue=? AND segment=? AND symbol=? AND client_id=?",
-                values,
-            )
+            rows = tx.rows(_ENTRY_RECEIPT, values)
             if rows:
-                if rows[0][0] != int(arming):
+                if rows[0] != (int(arming), LedgerKind.GUARD_ENTRY, _canonical(fields)):
                     raise EconomicStateError("original entry lineage changed")
                 return
-            sequence = tx.record(
-                LedgerKind.GUARD_ENTRY,
-                {
-                    "venue": venue.value,
-                    "segment": segment,
-                    "symbol": symbol,
-                    "client_id": client_id,
-                    "arming": arming,
-                },
-            )
+            sequence = tx.record(LedgerKind.GUARD_ENTRY, fields)
             tx.change(
                 "INSERT INTO guard_economic_entry "
                 "(venue,segment,symbol,client_id,arming,ledger_seq) VALUES (?,?,?,?,?,?)",
@@ -487,13 +497,18 @@ class EconomicStore:
 
     def entry_arming(self, venue: Venue, segment: str, symbol: str, client_id: str) -> bool | None:
         """The original committed entry lineage; a reducer inherits its actual owned inventory."""
+        entry = self._entry_meta(venue, segment, symbol, client_id)
+        return None if entry is None else entry[0]
+
+    def entry_stop(self, venue: Venue, segment: str, symbol: str, client_id: str) -> Decimal | None:
+        entry = self._entry_meta(venue, segment, symbol, client_id)
+        return None if entry is None else entry[1]
+
+    def _entry_meta(
+        self, venue: Venue, segment: str, symbol: str, client_id: str
+    ) -> tuple[bool, Decimal | None] | None:
         with self._ledger.transaction() as tx:
-            rows = tx.rows(
-                "SELECT e.arming,l.kind,l.fields FROM guard_economic_entry AS e "
-                "LEFT JOIN ledger AS l ON l.seq=e.ledger_seq "
-                "WHERE e.venue=? AND e.segment=? AND e.symbol=? AND e.client_id=?",
-                (venue.value, segment, symbol, client_id),
-            )
+            rows = tx.rows(_ENTRY_RECEIPT, (venue.value, segment, symbol, client_id))
         if not rows:
             return None
         arming, kind, fields = rows[0]
@@ -511,9 +526,15 @@ class EconomicStore:
             "client_id": client_id,
             "arming": bool(arming),
         }
-        if _load(fields) != expected:
+        receipt = _load(fields)
+        declared = (
+            _required_decimal(receipt.pop("declared_stop")) if "declared_stop" in receipt else None
+        )
+        if receipt != expected:
             raise EconomicStateError("original entry lineage differs")
-        return bool(arming)
+        if declared is not None and declared <= 0:
+            raise EconomicStateError("original declared stop is unavailable")
+        return bool(arming), declared
 
     def day_result(self, venue: Venue, day: int) -> tuple[Fraction, Fraction]:
         """Exact closed-net and FAST cash; valid only with a known complete checkpoint."""

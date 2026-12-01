@@ -30,6 +30,8 @@ from tests.unit.service import test_default_paper_full_path as full
 from tests.unit.service import test_native_paper_inputs as input_cases
 from tests.unit.service import test_native_paper_operating_recovery as recovery_cases
 from tests.unit.service import test_native_paper_order_records as actor_cases
+from trader.execution.protection import ProtectionStatus
+from trader.execution.settings_writes import SettingsVerdict
 from trader.marketdata.events import MarketEventKind
 from trader.marketdata.feeds import FeedPolicy
 from trader.risk.memory_store import bound_decision_context
@@ -48,6 +50,7 @@ from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import NS_PER_MS, SystemClock
 from trader_domain.exchange_models import OrderStatus, Side
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+from trader_domain.exec_machine import OrderState
 from trader_domain.paper_financial import PaperIntentFinancial, encode_financial
 from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_money import CostTerms, loss_per_unit
@@ -57,6 +60,7 @@ from trader_domain.risk_state import RiskPolicy, StateStatus
 from trader_domain.risk_stats import RATIO_QUANTUM
 from trader_domain.venue_models import CancelRequest, OrderStore
 from trader_domain.venue_ports import DispatchToken
+from trader_domain.venue_write_binding import WriteOperation
 from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
@@ -140,12 +144,17 @@ async def _wait_cut(
         assert cut is not None
         quantity = sum(engine.quantity for state in cut.states for engine in state.engines)
         ready = quantity == 0 and bool(cut.completed_roundtrips) if closed else quantity > 0
-        if ready:
-            return history
         execution = service._execution
         assert execution is not None
         if execution._last_error is not None:
             raise execution._last_error
+        # The financial FULL can precede protection and event acknowledgement.
+        # The service publishes this MARKET only after its receiver finishes.
+        observed = execution._last_market
+        if ready and observed is not None:
+            acknowledged = sum(engine.quantity for engine in observed.transition.state.engines)
+            if acknowledged == quantity:
+                return history
         remaining = deadline_ns - runtime._clock.monotonic_ns()
         assert remaining > 0, "actual native fill/close exceeded its original functional deadline"
         try:
@@ -343,14 +352,26 @@ def test_actual_protective_close_updates_performance_once_across_state_full_and_
                             )
 
                             intent = _actual_new_intent(execution, risk_fraction="0.0003")
+                            settings_deadline = (
+                                rig.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+                            )
+                            prepared = await owner.prepare_paper_settings(
+                                intent, deadline_ns=settings_deadline
+                            )
+                            assert prepared.verdict is SettingsVerdict.READY
+                            assert prepared.code is None
+                            assert WriteOperation.LEVERAGE in prepared.writes
                             deadline = (
                                 rig.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
                             )
                             report = await owner.submit_paper(intent, deadline_ns=deadline)
                             assert report.code is None
+                            assert report.order_state is OrderState.ACKED, report
                             key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
                             record = execution._records.order(key)
                             assert record is not None
+                            assert record.client_id == report.client_id
+                            assert record.order_id is not None
                             held = execution._intake.latest(intent)
                             assert held is not None
                             assert held.answer is not None
@@ -393,9 +414,11 @@ def test_actual_protective_close_updates_performance_once_across_state_full_and_
                                 )
                                 assert opened.financial is not None
                                 assert opened.financial.completed_roundtrips == ()
-                                # Let the actual receiver finish the protection operation
-                                # before asking the external peer to cross its stop.
-                                await execution._financial.quiesce_economic()
+                                desk = runtime.require_native_protection()._owner.desk
+                                assert any(
+                                    cover.status is ProtectionStatus.VERIFIED
+                                    for cover in desk.covers()
+                                )
                                 assert crossing_peer.crossed is not None
                                 crossing_peer.original = crossing_peer.crossed
                                 crossing_peer.crossed = None
@@ -412,7 +435,6 @@ def test_actual_protective_close_updates_performance_once_across_state_full_and_
                                 )
                                 assert closed.financial is not None
                                 assert len(closed.financial.completed_roundtrips or ()) == 1
-                                await execution._financial.quiesce_economic()
                                 repository = runtime.require_started_repository()
                                 actual_root = repository._capture_root()
                                 machine = repository.machine_snapshot()

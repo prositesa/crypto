@@ -26,8 +26,10 @@ construction (``Action``), and core's writes still go through the gate's guard.
 import hashlib
 import json
 import secrets
+import sqlite3
 import threading
-from collections.abc import Callable, Mapping
+from calendar import monthrange
+from collections.abc import Callable, Generator, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
@@ -41,11 +43,20 @@ from trader_safebox.consent.permissions import PermissionBook, classify
 from trader_safebox.gate.clock import ClockError, ExchangeClocks
 from trader_safebox.gate.journal import Journal, JournalError, WriteAction, WriteKey, WriteState
 from trader_safebox.gate.senders import CatalogReader
-from trader_safebox.gate.server import Delivered, Dispatcher, Events, Undelivered, VenueRestore
+from trader_safebox.gate.server import (
+    Delivered,
+    Dispatcher,
+    Events,
+    ProtectError,
+    Undelivered,
+    VenueRestore,
+)
 from trader_safebox.gate.verbs import CANCEL_FOR, Reader
 from trader_safebox.gate.weight import WeightBook
 from trader_safebox.guard.accounting import ArmingDay
 from trader_safebox.guard.backstops import (
+    B1_HOLDER,
+    B4_HOLDER,
     Action,
     Answer,
     Attribution,
@@ -58,9 +69,12 @@ from trader_safebox.guard.backstops import (
     ProtectionLocks,
     ReplaceEnd,
     SqliteStars,
+    StarProof,
+    StarProofConflictError,
     StopStatus,
     Trigger,
     band_edge,
+    replace_holder,
 )
 from trader_safebox.guard.canary import CanaryBook
 from trader_safebox.guard.closed_results import (
@@ -303,6 +317,31 @@ def _native_amount(row: Mapping[str, object], key: str) -> Fraction:
         raise ViewError(f"native economic amount is invalid: {key}") from None
 
 
+def _native_retention_start(venue: Venue, observed_ns: int) -> int | None:
+    """Published calendar retention, anchored to an actual trusted own-read horizon.
+
+    Binance userTrades/income and OKX fills-history/bills-archive expose three months;
+    Bybit execution/list and UTA transaction-log expose two years. Kraken documents no
+    equivalent truncation here. An empty page beyond a published horizon proves no zero.
+    https://developers.binance.com/docs/derivatives/usds-margined-futures/trade/rest-api/Account-Trade-List
+    https://bybit-exchange.github.io/docs/v5/account/transaction-log
+    https://app.okx.com/docs-v5/en/#order-book-trading-trade-get-transaction-details-last-3-months
+    """
+    if venue is Venue.KRAKEN:
+        return None
+    months = 24 if venue is Venue.BYBIT else 3
+    epoch = datetime(1970, 1, 1, tzinfo=UTC)
+    moment = epoch + timedelta(microseconds=observed_ns // 1000)
+    month_index = moment.year * 12 + moment.month - 1 - months
+    year, month_zero = divmod(month_index, 12)
+    month = month_zero + 1
+    boundary = moment.replace(
+        year=year, month=month, day=min(moment.day, monthrange(year, month)[1])
+    )
+    span = boundary - epoch
+    return (span.days * 86_400 + span.seconds) * NS_PER_SECOND + span.microseconds * 1000
+
+
 def _economic_identity(
     events: tuple[ClosedFill | Funding | SessionSettlement, ...],
     origin: tuple[str, ...] = (),
@@ -368,6 +407,7 @@ class NativeBooking:
     events: tuple[ClosedFill | Funding | SessionSettlement, ...]
     origin: tuple[str, ...] = ()
     source_packet: SourceIdentity | None = None
+    declared_stop: Decimal | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -376,6 +416,34 @@ class NativeCashWindow:
     flows: tuple[NativeFlow, ...]
     costs: tuple[dict[str, object], ...]
     bybit_trades: Mapping[tuple[str, str], dict[str, object]]
+
+
+@dataclass(frozen=True, slots=True)
+class ProtectionStamp:
+    item: Protected
+    placing_until_ns: int | None
+    close_until_ns: int | None
+    b4_until_ns: int | None
+    holder: str
+
+
+@dataclass(frozen=True, slots=True)
+class NativeRead:
+    venue: Venue
+    row: ReadRow
+
+
+type EconomicWork[T] = Generator[NativeRead | None, ReadAnswer | None, T]
+
+
+@dataclass(slots=True)
+class HistoryCursor:
+    work: EconomicWork[None]
+    since_ns: int
+    next_read: NativeRead | None = None
+    started: bool = False
+    completed_answer: ReadAnswer | None = None
+    has_answer: bool = False
 
 
 def _cash_binance(row: Mapping[str, object]) -> tuple[Fraction, str]:
@@ -1104,6 +1172,12 @@ class GuardShell:
         self._economic_snapshots: dict[Venue, EconomicSnapshot] = {}
         self._lock = threading.RLock()
         self._confirming: dict[tuple[Venue, str], ConfirmRead] = {}
+        self._star_pending: dict[tuple[Venue, str], int] = {}
+        self._star_active: set[tuple[Venue, str]] = set()
+        self._star_purpose: dict[tuple[Venue, str], str] = {}
+        self._star_sequence = 0
+        self._history_work: dict[Venue, HistoryCursor] = {}
+        self._metadata_work: dict[Venue, HistoryCursor] = {}
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
         publisher.attach()
@@ -1116,7 +1190,12 @@ class GuardShell:
         if store is None:
             raise ValueError("guard economic owner is unavailable")
         store.entry_signing(
-            request.venue, request.segment, entry.symbol, request.client_id, arming=entry.arming
+            request.venue,
+            request.segment,
+            entry.symbol,
+            request.client_id,
+            arming=entry.arming,
+            declared_stop=entry.declared_stop,
         )
 
     def _apply_economic_metadata(self, venue: Venue, body: bytes) -> None:
@@ -1209,6 +1288,12 @@ class GuardShell:
             _native_text(row, "ordId" if venue is Venue.OKX else "orderId"),
             client_id,
         )
+        store = self.economic_store
+        declared_stop = (
+            None
+            if store is None
+            else store.entry_stop(venue, instrument.segment, symbol, client_id)
+        )
         parsed = normalize_fill(
             venue,
             row,
@@ -1223,12 +1308,12 @@ class GuardShell:
             parsed = self._economic_bybit_trade(parsed, row, transaction, client_id)
         known = self._economic_known_group((parsed,), origin)
         if known is not None:
-            return NativeBooking(known, origin)
+            return NativeBooking(known, origin, declared_stop=declared_stop)
         filled = replace(
             parsed,
             arming=self._economic_lineage(instrument, client_id, parsed.signed_qty),
         )
-        return NativeBooking((filled,), origin)
+        return NativeBooking((filled,), origin, declared_stop=declared_stop)
 
     def _economic_bybit_trade(
         self,
@@ -1294,18 +1379,27 @@ class GuardShell:
 
     def _economic_page(
         self, venue: Venue, row: ReadRow
-    ) -> tuple[list[dict[str, object]], str | None]:
-        answer = self.reader.read(venue, row)
-        if answer is None or answer.status not in _OK:
-            self.state.failed_reads += 1
-            raise AllocationHoldError("NATIVE_ECONOMIC_READ_INCOMPLETE")
-        self.state.reads += 1
+    ) -> EconomicWork[tuple[list[dict[str, object]], str | None]]:
+        answer = self._economic_read_answer((yield NativeRead(venue, row)))
+
         document = _economic_json(answer.body)
-        token: object = None
         if venue is Venue.BINANCE:
             if not isinstance(document, list) or any(not isinstance(r, dict) for r in document):
                 raise ViewError("Binance economic read lacks its row list")
             return document, None
+        return self._economic_page_document(venue, row, document, answer.headers)
+
+    def _economic_read_answer(self, answer: ReadAnswer | None) -> ReadAnswer:
+        if answer is None or answer.status not in _OK:
+            self.state.failed_reads += 1
+            raise AllocationHoldError("NATIVE_ECONOMIC_READ_INCOMPLETE")
+        self.state.reads += 1
+        return answer
+
+    def _economic_page_document(
+        self, venue: Venue, row: ReadRow, document: object, headers: Mapping[str, str]
+    ) -> tuple[list[dict[str, object]], str | None]:
+        token: object = None
         if venue is Venue.BYBIT:
             if not isinstance(document, dict) or document.get("retCode") != 0:
                 raise ViewError("Bybit economic read failed")
@@ -1324,7 +1418,7 @@ class GuardShell:
             header = next(
                 (
                     value
-                    for key, value in answer.headers.items()
+                    for key, value in headers.items()
                     if key.lower() == "next-continuation-token"
                 ),
                 None,
@@ -1345,7 +1439,7 @@ class GuardShell:
         *,
         after_key: str | None = None,
         identity_key: str = "billId",
-    ) -> list[dict[str, object]]:
+    ) -> EconomicWork[list[dict[str, object]]]:
         """Drain one bounded complete source window, retaining original native row identities."""
         found: list[dict[str, object]] = []
         token: str | None = None
@@ -1355,7 +1449,7 @@ class GuardShell:
                 if after_key is None:
                     raise ViewError("native source unexpectedly requires pagination")
                 params[after_key] = token
-            rows, following = self._economic_page(venue, replace(row, params=params))
+            rows, following = yield from self._economic_page(venue, replace(row, params=params))
             found.extend(rows)
             if len(found) > HISTORY_WINDOW_ROWS:
                 raise AllocationHoldError("NATIVE_HISTORY_WINDOW_FULL")
@@ -1381,11 +1475,11 @@ class GuardShell:
 
     def _economic_native_rows(
         self, venue: Venue, symbol: str, since_ms: int, until_ms: int
-    ) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
+    ) -> EconomicWork[tuple[list[dict[str, object]], list[dict[str, object]]]]:
         """The independent guard reads actual fills and actual posted costs, never core outcomes."""
         start, end, count = str(since_ms), str(until_ms), str(HISTORY_PAGE_ROWS)
         if venue is Venue.BINANCE:
-            fills = self._economic_pages(
+            fills = yield from self._economic_pages(
                 venue,
                 _row(
                     "USD_M",
@@ -1397,7 +1491,7 @@ class GuardShell:
                 ),
             )
         elif venue is Venue.BYBIT:
-            fills = self._economic_pages(
+            fills = yield from self._economic_pages(
                 venue,
                 _row(
                     "BYBIT_LINEAR",
@@ -1412,7 +1506,7 @@ class GuardShell:
                 after_key="cursor",
             )
         elif venue is Venue.OKX:
-            fills = self._economic_pages(
+            fills = yield from self._economic_pages(
                 venue,
                 _row(
                     "OKX_SWAP",
@@ -1426,7 +1520,7 @@ class GuardShell:
                 after_key="after",
             )
         else:
-            fills = self._economic_pages(
+            fills = yield from self._economic_pages(
                 venue,
                 _row(
                     "KRAKEN_PF",
@@ -1443,55 +1537,63 @@ class GuardShell:
 
     def _economic_cash_rows(
         self, venue: Venue, since_ms: int, until_ms: int
-    ) -> list[dict[str, object]]:
+    ) -> EconomicWork[list[dict[str, object]]]:
         start, end, count = str(since_ms), str(until_ms), str(HISTORY_PAGE_ROWS)
         if venue is Venue.BINANCE:
-            return self._economic_pages(
-                venue,
-                _row(
-                    "USD_M",
-                    "/fapi/v1/income",
-                    startTime=start,
-                    endTime=end,
-                    limit=count,
-                ),
+            return (
+                yield from self._economic_pages(
+                    venue,
+                    _row(
+                        "USD_M",
+                        "/fapi/v1/income",
+                        startTime=start,
+                        endTime=end,
+                        limit=count,
+                    ),
+                )
             )
         if venue is Venue.BYBIT:
-            return self._economic_pages(
-                venue,
-                _row(
-                    "BYBIT_LINEAR",
-                    "/v5/account/transaction-log",
-                    accountType="UNIFIED",
-                    startTime=start,
-                    endTime=end,
-                    limit="50",
-                ),
-                after_key="cursor",
+            return (
+                yield from self._economic_pages(
+                    venue,
+                    _row(
+                        "BYBIT_LINEAR",
+                        "/v5/account/transaction-log",
+                        accountType="UNIFIED",
+                        startTime=start,
+                        endTime=end,
+                        limit="50",
+                    ),
+                    after_key="cursor",
+                )
             )
         if venue is Venue.OKX:
-            return self._economic_pages(
+            return (
+                yield from self._economic_pages(
+                    venue,
+                    _row(
+                        "OKX_SWAP",
+                        "/api/v5/account/bills-archive",
+                        begin=start,
+                        end=end,
+                        limit=count,
+                    ),
+                    after_key="after",
+                )
+            )
+        return (
+            yield from self._economic_pages(
                 venue,
                 _row(
-                    "OKX_SWAP",
-                    "/api/v5/account/bills-archive",
-                    begin=start,
-                    end=end,
-                    limit=count,
+                    "KRAKEN_PF",
+                    "/api/history/v3/account-log",
+                    since=start,
+                    before=end,
+                    sort="asc",
+                    count=count,
                 ),
-                after_key="after",
+                after_key="from",
             )
-        return self._economic_pages(
-            venue,
-            _row(
-                "KRAKEN_PF",
-                "/api/history/v3/account-log",
-                since=start,
-                before=end,
-                sort="asc",
-                count=count,
-            ),
-            after_key="from",
         )
 
     def _economic_flow(self, venue: Venue, row: Mapping[str, object]) -> NativeFlow | None:
@@ -1553,7 +1655,7 @@ class GuardShell:
 
     def _economic_cash_window(
         self, venue: Venue, since_ms: int, until_ms: int, owners: Mapping[str, str]
-    ) -> NativeCashWindow:
+    ) -> EconomicWork[NativeCashWindow]:
         parser = {
             Venue.BINANCE: _cash_binance,
             Venue.BYBIT: _cash_bybit,
@@ -1570,7 +1672,7 @@ class GuardShell:
         flows: list[NativeFlow] = []
         costs: list[dict[str, object]] = []
         trades: dict[tuple[str, str], dict[str, object]] = {}
-        for row in self._economic_cash_rows(venue, since_ms, until_ms):
+        for row in (yield from self._economic_cash_rows(venue, since_ms, until_ms)):
             if not since_ms <= _native_ms(row, stamp) <= until_ms:
                 raise ViewError("native posted cash is outside its requested window")
             amount, kind = parser(row)
@@ -1587,7 +1689,7 @@ class GuardShell:
                 self._economic_instrument(venue, symbol)
                 costs.append(row)
             elif kind == "trade":
-                self._economic_cash_trade(venue, row, owners, trades)
+                (yield from self._economic_cash_trade(venue, row, owners, trades))
         return NativeCashWindow(total, tuple(flows), tuple(costs), MappingProxyType(trades))
 
     def _economic_cash_trade(
@@ -1596,7 +1698,7 @@ class GuardShell:
         row: dict[str, object],
         owners: Mapping[str, str],
         trades: dict[tuple[str, str], dict[str, object]],
-    ) -> None:
+    ) -> EconomicWork[None]:
         if venue is Venue.KRAKEN:
             execution = row.get("execution")
             if type(execution) is str and execution:
@@ -1614,7 +1716,7 @@ class GuardShell:
             key = symbol, _native_text(row, "tradeId")
             if key in trades and trades[key] != row:
                 raise ViewError("Bybit native trade cash identity changed")
-            self._economic_owned(instrument, self._economic_client(venue, row))
+            self._economic_owned(instrument, (yield from self._economic_client(venue, row)))
             trades[key] = row
 
     def _economic_window_cash(
@@ -1659,17 +1761,21 @@ class GuardShell:
         if expected != cash.total:
             raise AllocationHoldError("NATIVE_POSTED_CASH_PREFIX_MISMATCH")
 
-    def _economic_client(self, venue: Venue, row: Mapping[str, object]) -> str:
+    def _economic_client(self, venue: Venue, row: Mapping[str, object]) -> EconomicWork[str]:
         field = {Venue.BYBIT: "orderLinkId", Venue.OKX: "clOrdId"}.get(venue)
         if field is not None and type(row.get(field)) is str and row[field]:
             return str(row[field])
         symbol = _native_text(row, "instId" if venue is Venue.OKX else "symbol")
         order_id = _native_text(row, "ordId" if venue is Venue.OKX else "orderId")
         if venue is Venue.BINANCE:
-            body = self._read(
-                venue, _row("USD_M", "/fapi/v1/order", symbol=symbol, orderId=order_id)
+            answer = self._economic_read_answer(
+                (
+                    yield NativeRead(
+                        venue, _row("USD_M", "/fapi/v1/order", symbol=symbol, orderId=order_id)
+                    )
+                )
             )
-            document = None if body is None else _economic_json(body)
+            document = _economic_json(answer.body)
             if (
                 not isinstance(document, dict)
                 or str(document.get("orderId")) != order_id
@@ -1678,7 +1784,7 @@ class GuardShell:
                 raise ViewError("Binance fill order join is missing")
             return _native_text(document, "clientOrderId")
         if venue is Venue.BYBIT:
-            rows, token = self._economic_page(
+            rows, token = yield from self._economic_page(
                 venue,
                 _row(
                     "BYBIT_LINEAR",
@@ -1688,7 +1794,7 @@ class GuardShell:
                 ),
             )
         else:
-            rows, token = self._economic_page(
+            rows, token = yield from self._economic_page(
                 venue,
                 _row(
                     "OKX_SWAP",
@@ -1703,8 +1809,10 @@ class GuardShell:
             raise ViewError("native fill order join is incomplete")
         return _native_text(matches[0], "orderLinkId" if venue is Venue.BYBIT else "clOrdId")
 
-    def _economic_kraken_owners(self, symbol: str, since_ms: int, until_ms: int) -> dict[str, str]:
-        rows = self._economic_pages(
+    def _economic_kraken_owners(
+        self, symbol: str, since_ms: int, until_ms: int
+    ) -> EconomicWork[dict[str, str]]:
+        rows = yield from self._economic_pages(
             Venue.KRAKEN,
             _row(
                 "KRAKEN_PF",
@@ -1771,12 +1879,20 @@ class GuardShell:
                 replace(part, arming=arming) if isinstance(part, ClosedFill) else part
                 for part in events
             )
-        return NativeBooking(events, origin)
+        store = self.economic_store
+        stop = (
+            None
+            if client is None or store is None
+            else store.entry_stop(Venue.KRAKEN, instrument.segment, instrument.symbol, client)
+        )
+        return NativeBooking(events, origin, declared_stop=stop)
 
-    def _economic_bybit_settlement(self, row: Mapping[str, object]) -> SessionSettlement:
+    def _economic_bybit_settlement(
+        self, row: Mapping[str, object]
+    ) -> EconomicWork[SessionSettlement]:
         symbol = _native_text(row, "symbol")
         instrument = self._economic_instrument(Venue.BYBIT, symbol)
-        positions, token = self._economic_page(
+        positions, token = yield from self._economic_page(
             Venue.BYBIT,
             _row(
                 "BYBIT_LINEAR",
@@ -1804,7 +1920,7 @@ class GuardShell:
 
     def _economic_cost(
         self, venue: Venue, row: Mapping[str, object]
-    ) -> Funding | SessionSettlement | None:
+    ) -> EconomicWork[Funding | SessionSettlement | None]:
         symbol = row.get("instId") if venue is Venue.OKX else row.get("symbol")
         if type(symbol) is not str:
             raise AllocationHoldError("NATIVE_POSTED_COST_INSTRUMENT_MISSING")
@@ -1816,14 +1932,16 @@ class GuardShell:
                 raise AllocationHoldError("NATIVE_CASH_CLASSIFICATION_REQUIRED")
         elif venue is Venue.BYBIT:
             if _native_amount(row, "cashFlow") or _native_amount(row, "fee"):
-                return self._economic_bybit_settlement(row)
+                return (yield from self._economic_bybit_settlement(row))
         elif str(row.get("subType")) not in {"173", "174"}:
             if str(row.get("subType")) in {"3", "4", "5", "6", "100", "101", "102", "103"}:
                 return None  # native fill carries gross close result plus its signed fee
             raise AllocationHoldError("NATIVE_CASH_CLASSIFICATION_REQUIRED")
         return normalize_funding(venue, row, instrument=instrument, usd_price=Fraction(1))
 
-    def _economic_cost_booking(self, venue: Venue, row: Mapping[str, object]) -> NativeBooking:
+    def _economic_cost_booking(
+        self, venue: Venue, row: Mapping[str, object]
+    ) -> EconomicWork[NativeBooking]:
         """Keep original session-basis proof when an old posted cost is replayed after new fills."""
         fields = {
             Venue.BINANCE: ("tranId", "time", "symbol", "asset", "incomeType", "income"),
@@ -1862,7 +1980,7 @@ class GuardShell:
             raise AllocationHoldError("ECONOMIC_OWNER_MISSING")
         if store.seen(venue, identity):
             return NativeBooking(())
-        cost = self._economic_cost(venue, row)
+        cost = yield from self._economic_cost(venue, row)
         return NativeBooking(() if cost is None else (cost,), source_packet=identity)
 
     def _economic_symbols(self, venue: Venue, state: AllocatorState) -> list[str]:
@@ -1877,7 +1995,7 @@ class GuardShell:
 
     def _economic_history_rows(
         self, venue: Venue, state: AllocatorState, since_ms: int, until_ms: int
-    ) -> tuple[list[tuple[int, str, dict[str, object]]], dict[str, str]]:
+    ) -> EconomicWork[tuple[list[tuple[int, str, dict[str, object]]], dict[str, str]]]:
         rows: list[tuple[int, str, dict[str, object]]] = []
         owners: dict[str, str] = {}
         fill_time = {
@@ -1891,12 +2009,12 @@ class GuardShell:
         )
         for symbol in self._economic_symbols(venue, state):
             self._economic_instrument(venue, symbol)
-            fills, costs = self._economic_native_rows(venue, symbol, since_ms, until_ms)
+            fills, costs = yield from self._economic_native_rows(venue, symbol, since_ms, until_ms)
             rows.extend((_native_ms(row, fill_time), "fill", row) for row in fills)
             if cost_time is not None:
                 rows.extend((_native_ms(row, cost_time), "cost", row) for row in costs)
             if venue is Venue.KRAKEN:
-                owners.update(self._economic_kraken_owners(symbol, since_ms, until_ms))
+                owners.update((yield from self._economic_kraken_owners(symbol, since_ms, until_ms)))
             if len(rows) > HISTORY_WINDOW_ROWS:
                 raise AllocationHoldError("NATIVE_HISTORY_WINDOW_FULL")
         if any(at < since_ms or at > until_ms for at, _kind, _row_ in rows):
@@ -1917,7 +2035,7 @@ class GuardShell:
     def _economic_history(self) -> None:
         """A complete own native prefix and matching actual position book can release the hold."""
         store = self.economic_store
-        if store is None:
+        if store is None or not self.runtime.view_clock().trusted():
             return
         for venue, item in self.runtime.venues.items():
             previous = self._economic_snapshots.get(venue)
@@ -1933,18 +2051,59 @@ class GuardShell:
             start = since // NS_PER_MS
             if until < start:
                 continue
+            retention = _native_retention_start(venue, until * NS_PER_MS)
+            if retention is not None and since < retention:
+                self._history_failed(venue, "NATIVE_HISTORY_RETENTION_GAP")
+                continue
             # The native seven-day query limit bounds each interval. Full bounded windows
             # are halved by data range, never by guessed timing or truncated pagination.
             until = min(until, start + 7 * DAY_NS // NS_PER_MS - 1)
-            try:
-                self._economic_window(venue, start, until)
-            except (AllocationHoldError, ViewError) as error:
-                if self.events is not None:
-                    self.events.record(
-                        "VENUE_ECONOMIC_HISTORY_HOLD", {"venue": venue.value, "reason": str(error)}
-                    )
+            cursor = self._history_work.get(venue)
+            if cursor is None:
+                cursor = HistoryCursor(self._economic_window(venue, start, until), since)
+                self._history_work[venue] = cursor
+            self._advance_history(venue, cursor)
 
-    def _economic_window(self, venue: Venue, start: int, until: int) -> None:
+    def _history_failed(self, venue: Venue, reason: str, *, metadata: bool = False) -> None:
+        jobs = self._metadata_work if metadata else self._history_work
+        cursor = jobs.pop(venue, None)
+        if cursor is not None:
+            cursor.work.close()
+        if self.events is not None:
+            self.events.record(
+                "VENUE_ECONOMIC_HISTORY_HOLD", {"venue": venue.value, "reason": reason}
+            )
+
+    def _advance_history(
+        self, venue: Venue, cursor: HistoryCursor, *, metadata: bool = False
+    ) -> None:
+        """One native read or completed FULL result; B1/B4 run between every such step."""
+        if self._stop.is_set():
+            self._history_failed(venue, "NATIVE_HISTORY_CANCELLED", metadata=metadata)
+            return
+        try:
+            if not cursor.started:
+                cursor.next_read = next(cursor.work)
+                cursor.started = True
+            if cursor.next_read is None:
+                cursor.next_read = cursor.work.send(None)
+            else:
+                if not cursor.has_answer:
+                    request = cursor.next_read
+                    cursor.completed_answer = self.reader.read(request.venue, request.row)
+                    cursor.has_answer = True
+                self._service_backstops()
+                cursor.next_read = cursor.work.send(cursor.completed_answer)
+                cursor.completed_answer = None
+                cursor.has_answer = False
+        except StopIteration:
+            jobs = self._metadata_work if metadata else self._history_work
+            jobs.pop(venue, None)
+        except (AllocationHoldError, ViewError) as error:
+            self._history_failed(venue, str(error), metadata=metadata)
+        self._service_backstops()
+
+    def _economic_window(self, venue: Venue, start: int, until: int) -> EconomicWork[None]:
         previous = self._economic_snapshots[venue]
         if previous.allocator is None:
             raise AllocationHoldError("ECONOMIC_CHECKPOINT_MISSING")
@@ -1954,8 +2113,8 @@ class GuardShell:
         cash: NativeCashWindow | None = None
         while True:
             try:
-                rows, owners = self._economic_history_rows(venue, state, start, until)
-                cash = self._economic_cash_window(venue, start, until, owners)
+                rows, owners = yield from self._economic_history_rows(venue, state, start, until)
+                cash = yield from self._economic_cash_window(venue, start, until, owners)
                 self._economic_window_cash(venue, rows, cash)
                 break
             except AllocationHoldError as error:
@@ -1971,30 +2130,40 @@ class GuardShell:
         for _at, kind, row in rows:
             if self._stop.is_set():
                 raise AllocationHoldError("NATIVE_HISTORY_CANCELLED")
-            if venue is Venue.KRAKEN:
-                booking = self._economic_kraken_group(row, owners)
-            elif kind == "fill":
-                transaction = (
-                    cash.bybit_trades.get(
-                        (_native_text(row, "symbol"), _native_text(row, "execId"))
-                    )
-                    if venue is Venue.BYBIT
-                    else None
-                )
-                booking = self._economic_fill(
-                    venue, row, self._economic_client(venue, row), transaction
-                )
-            else:
-                booking = self._economic_cost_booking(venue, row)
+            booking = yield from self._economic_booking(venue, kind, row, owners, cash)
             if booking.events:
                 self._apply_economic_group(
                     booking.events,
                     self._economic_snapshots[venue].cursors,
                     origin=booking.origin,
                     source_packet=booking.source_packet,
+                    declared_stop=booking.declared_stop,
                 )
+                yield None  # the completed source result already survives cancellation/restart
         self._economic_apply_flows(venue, cash.flows)
+        if cash.flows:
+            yield None
         self._economic_complete(venue, until * NS_PER_MS)
+
+    def _economic_booking(
+        self,
+        venue: Venue,
+        kind: str,
+        row: dict[str, object],
+        owners: Mapping[str, str],
+        cash: NativeCashWindow,
+    ) -> EconomicWork[NativeBooking]:
+        if venue is Venue.KRAKEN:
+            return self._economic_kraken_group(row, owners)
+        if kind != "fill":
+            return (yield from self._economic_cost_booking(venue, row))
+        transaction = (
+            cash.bybit_trades.get((_native_text(row, "symbol"), _native_text(row, "execId")))
+            if venue is Venue.BYBIT
+            else None
+        )
+        client = yield from self._economic_client(venue, row)
+        return self._economic_fill(venue, row, client, transaction)
 
     def _economic_apply_flows(self, venue: Venue, flows: tuple[NativeFlow, ...]) -> None:
         store = self.economic_store
@@ -2093,31 +2262,44 @@ class GuardShell:
                 missing = [name for name, meta in item.meta.items() if meta.economic is None]
             if not missing:
                 continue
-            if venue is Venue.BINANCE:
-                body = self._read(venue, _row("USD_M", "/fapi/v1/exchangeInfo"))
-                if body is not None:
-                    self._apply_economic_metadata(venue, body)
-            elif venue is Venue.KRAKEN:
-                body = self._read(venue, GUARD_READS[venue][ReadKind.BRACKETS])
-                if body is not None:
-                    self._apply_economic_metadata(venue, body)
-            else:
-                for name in missing:
-                    row = (
-                        _row(
-                            "BYBIT_LINEAR",
-                            "/v5/market/instruments-info",
-                            category="linear",
-                            symbol=name,
-                        )
-                        if venue is Venue.BYBIT
-                        else _row(
-                            "OKX_SWAP", "/api/v5/public/instruments", instType="SWAP", instId=name
-                        )
-                    )
-                    body = self._read(venue, row)
-                    if body is not None:
-                        self._apply_economic_metadata(venue, body)
+            cursor = self._metadata_work.get(venue)
+            if cursor is None:
+                cursor = HistoryCursor(self._metadata_window(venue), 0)
+                self._metadata_work[venue] = cursor
+            self._advance_history(venue, cursor, metadata=True)
+
+    def _metadata_window(self, venue: Venue) -> EconomicWork[None]:
+        """Reuse a complete native catalog page rather than one request per allowed symbol."""
+        if venue is Venue.BINANCE:
+            query = _row("USD_M", "/fapi/v1/exchangeInfo")
+        elif venue is Venue.KRAKEN:
+            query = GUARD_READS[venue][ReadKind.BRACKETS]
+        elif venue is Venue.OKX:
+            query = _row("OKX_SWAP", "/api/v5/public/instruments", instType="SWAP")
+        else:
+            query = _row(
+                "BYBIT_LINEAR", "/v5/market/instruments-info", category="linear", limit="1000"
+            )
+        token: str | None = None
+        while not self._stop.is_set():
+            params = dict(query.params)
+            if token is not None:
+                params["cursor"] = token
+            answer = self._economic_read_answer(
+                (yield NativeRead(venue, replace(query, params=params)))
+            )
+            self._apply_economic_metadata(venue, answer.body)
+            if venue is not Venue.BYBIT:
+                return
+            document = _economic_json(answer.body)
+            result = document.get("result") if isinstance(document, dict) else None
+            following = result.get("nextPageCursor") if isinstance(result, dict) else None
+            if following in (None, ""):
+                return
+            if type(following) is not str or following == token:
+                raise ViewError("Bybit catalog pagination made no progress")
+            token = following
+        raise AllocationHoldError("NATIVE_HISTORY_CANCELLED")
 
     def _restore_economics(self) -> None:
         store = self.economic_store
@@ -2219,6 +2401,55 @@ class GuardShell:
         """Commit the independent native result before installing its immutable projection."""
         self._apply_economic_group((event,), cursors)
 
+    def _economic_position_origins(
+        self,
+        cursors: Mapping[str, object],
+        before: AllocatorState,
+        after: AllocatorState,
+        events: tuple[ClosedFill | Funding | SessionSettlement, ...],
+        stop: Decimal | None,
+    ) -> dict[str, object]:
+        updated = dict(cursors)
+        raw = updated.get("position_origins", {})
+        if not isinstance(raw, dict):
+            raise AllocationHoldError("OWNED_POSITION_ORIGIN_UNKNOWN")
+        origins = dict(raw)
+        for event in events:
+            if not isinstance(event, ClosedFill):
+                continue
+            symbol = event.instrument.symbol
+            prior = next(
+                (row for row in before.positions if row.instrument == event.instrument), None
+            )
+            current = next(
+                (row for row in after.positions if row.instrument == event.instrument), None
+            )
+            if current is None:
+                origins.pop(symbol, None)
+                continue
+            old_qty = Fraction(0) if prior is None else prior.signed_qty
+            opens = (
+                old_qty == 0
+                or event.signed_qty * old_qty >= 0
+                or abs(event.signed_qty) > abs(old_qty)
+            )
+            if not opens:
+                continue
+            original = origins.get(symbol)
+            keep_epoch = isinstance(original, dict) and old_qty * current.signed_qty > 0
+            epoch = (
+                original.get("epoch")
+                if keep_epoch and isinstance(original, dict)
+                else json.dumps(event.source_key, separators=(",", ":"))
+            )
+            origins[symbol] = {
+                "declared_stop": None if stop is None else str(stop),
+                "grew_at_ns": event.utc_ns,
+                "epoch": epoch,
+            }
+        updated["position_origins"] = origins
+        return updated
+
     def _apply_economic_group(
         self,
         events: tuple[ClosedFill | Funding | SessionSettlement, ...],
@@ -2226,6 +2457,7 @@ class GuardShell:
         *,
         origin: tuple[str, ...] = (),
         source_packet: SourceIdentity | None = None,
+        declared_stop: Decimal | None = None,
     ) -> None:
         """One native booking and all its components share the same FULL transaction."""
         identity = _economic_identity(events, origin)
@@ -2239,7 +2471,11 @@ class GuardShell:
             raise AllocationHoldError("ECONOMIC_CHECKPOINT_MISSING")
         if store.seen(venue, identity):
             return
-        state, closes, fast = _economic_allocate(decode_state(dict(previous.allocator)), events)
+        before_state = decode_state(dict(previous.allocator))
+        state, closes, fast = _economic_allocate(before_state, events)
+        cursors = self._economic_position_origins(
+            cursors, before_state, state, events, declared_stop
+        )
         with self.runtime.locked():
             item = self.runtime.venues[venue]
             day = item.day_index
@@ -2293,26 +2529,32 @@ class GuardShell:
 
     def tick(self) -> Published:
         """Drain the streams, run the due reads, the backstops, then publish GuardFacts."""
-        with self._lock:
-            now = self.now_ns()
-            self._drain_streams(now)
-            for venue in tuple(self.runtime.venues):
-                self._due_reads(venue, now)
-                self._permissions(venue, now)
-            self._sync_b1(now)
-            self._notices(now)
-            self._marks(now)
-            for read in self.b1.poll(now):
-                self._confirming[read.venue, read.symbol] = read
-            self._confirm_all(now)
-            self._b4(now)
+        now = self.now_ns()
+        self._drain_streams(now)
+        self._service_backstops()
+        for venue in tuple(self.runtime.venues):
+            self._due_reads(venue, self.now_ns())
+            self._permissions(venue, self.now_ns())
+            self._service_backstops()
         self._persist_economics()
         if self.economic_store is not None:
             self._economic_metadata()
             self._economic_history()
-        published = self.publisher.publish(now)
-        self.state.published = published
+        published = self.publisher.publish(self.now_ns())
+        with self._lock:
+            self.state.published = published
         return published
+
+    def _service_backstops(self) -> None:
+        self._sync_b1(self.now_ns())
+        with self._lock, self.runtime.locked():
+            now = self.now_ns()
+            self._notices(now)
+            self._marks(now)
+            for read in self.b1.poll(now):
+                self._confirming[read.venue, read.symbol] = read
+        self._b4(self.now_ns())
+        self._confirm_all(self.now_ns())
 
     def public_frame(self, venue: Venue, frame: bytes, recv_ns: int) -> None:
         """One frame of sbox's own public streams: decoded in the market thread."""
@@ -2333,7 +2575,8 @@ class GuardShell:
                     if event is not None and event.read_positions:
                         self.schedule.force(venue, ReadKind.POSITIONS)
                 elif venue is Venue.KRAKEN:
-                    self.runtime.venues[venue].kraken_balances(frame)
+                    with self.runtime.locked():
+                        self.runtime.venues[venue].kraken_balances(frame)
 
     # --- reads ---------------------------------------------------------------------------------
 
@@ -2346,20 +2589,25 @@ class GuardShell:
         return answer.body
 
     def _due_reads(self, venue: Venue, now: int) -> None:
-        item = self.runtime.venues[venue]
-        exposed = bool(item.ours or item.pending)
-        pushed = item.stream_state_at_ns
-        stream_fresh = pushed is not None and now - pushed <= 5 * NS_PER_SECOND
-        for kind in self.schedule.due(venue, now, exposed=exposed, stream_fresh=stream_fresh):
+        with self._lock, self.runtime.locked():
+            item = self.runtime.venues[venue]
+            exposed = bool(item.ours or item.pending)
+            pushed = item.stream_state_at_ns
+            stream_fresh = pushed is not None and now - pushed <= 5 * NS_PER_SECOND
+            due = self.schedule.due(venue, now, exposed=exposed, stream_fresh=stream_fresh)
+        for kind in due:
             self.read_kind(venue, kind, now)
+            self._service_backstops()
 
     def read_kind(self, venue: Venue, kind: ReadKind, now: int) -> bool:
         """One of the guard's own reads, applied to the view; False when it did not land."""
         row = GUARD_READS[venue][kind]
         body = self._read(venue, row)
         if body is None:
-            self.schedule.force(venue, kind)  # a failure asks for the read again
+            with self._lock:
+                self.schedule.force(venue, kind)  # a failure asks for the read again
             return False
+        now = self.now_ns()  # a completed own read is applied against current facts and time
         try:
             with self.runtime.locked():
                 self._apply(venue, kind, body, now)
@@ -2420,7 +2668,7 @@ class GuardShell:
 
     # --- B1 ------------------------------------------------------------------------------------
 
-    def _held(self, venue: Venue) -> dict[str, HeldPosition]:
+    def held_positions(self, venue: Venue) -> dict[str, HeldPosition]:
         """Our positions as B1 sees them. Without the guard's own mark yet (a start before the
         public streams), the read's entry stands in: B1 still protects at S*_pos, and a venue
         answering would-trigger (-2021) turns it into the close."""
@@ -2440,30 +2688,135 @@ class GuardShell:
     def _sync_b1(self, now: int) -> None:
         """Track every position of OURS (never a foreign one) with sbox's own terms."""
         del now
-        seen: set[tuple[Venue, str]] = set()
-        for venue, item in self.runtime.venues.items():
-            for symbol, position in self._held(venue).items():
-                key = (venue, symbol)
-                seen.add(key)
-                if self.b1.get(key) is None:
-                    meta = item.meta.get(symbol)
-                    tick = Decimal("0.01") if meta is None else meta.instrument.tick
-                    self.b1.track(Protected(venue=venue, position=position, tick=tick))
-                else:
+        with self._lock, self.runtime.locked():
+            keys = tuple(
+                (venue, symbol)
+                for venue in self.runtime.venues
+                for symbol in self.held_positions(venue)
+            )
+        for key in keys:
+            self._sync_position(key)
+        with self._lock:
+            tracked = tuple(set(self.b1.tracked_keys()) | set(self._star_pending))
+        for key in tracked:
+            self._forget_flat(key)
+
+    def _star_commit(
+        self,
+        key: tuple[Venue, str],
+        expected: StarProof,
+        *,
+        price: Decimal | None,
+        declared: Decimal | None,
+        purpose: str = "declaration",
+    ) -> tuple[int, StarProof] | None:
+        """Only the existing FULL owner runs during this span; no runtime/B1 lock is held."""
+        with self._lock, self.runtime.locked():
+            if key in self._star_active:
+                return None
+            self._star_sequence += 1
+            sequence = self._star_sequence
+            self._star_pending[key] = sequence
+            self._star_purpose[key] = purpose
+            self._star_active.add(key)
+            self.runtime.venues[key[0]].star_writable = False
+        try:
+            proof = self.b1.stars().change(*key, expected, price=price, declared=declared)
+        except (sqlite3.Error, StarProofConflictError):
+            self._record("GUARD_STAR_PROOF_HOLD", key[0])
+            return None
+        finally:
+            with self._lock:
+                self._star_active.discard(key)
+        return sequence, proof
+
+    def _star_ack(self, key: tuple[Venue, str], receipt: tuple[int, StarProof]) -> bool:
+        sequence, proof = receipt
+        with self._lock, self.runtime.locked():
+            if (
+                key in self._star_active
+                or self._star_pending.get(key) != sequence
+                or self.b1.stars().proof(*key) != proof
+            ):
+                return False
+            self._star_pending.pop(key)
+            self._star_purpose.pop(key, None)
+            self.runtime.venues[key[0]].star_writable = not any(
+                v is key[0] for v, _symbol in self._star_pending
+            )
+            return True
+
+    def _sync_position(self, key: tuple[Venue, str]) -> None:
+        venue, symbol = key
+        with self._lock, self.runtime.locked():
+            position = self.held_positions(venue).get(symbol)
+            if position is None:
+                return
+            if key in self._star_active:
+                if self.b1.get(key) is not None:
                     self.b1.refresh(key, position)
-                item.stars[symbol] = self.b1.star(key)  # S*_pos of the rules (G14, A_v)
-        for key in self.b1.tracked_keys():
-            holder = self.runtime.venues.get(key[0])
-            if key not in seen and (holder is None or key[1] not in holder.ours):
-                self.b1.forget(key)  # flat (or no longer ours): its s_star row goes with it
-                if holder is not None:
-                    holder.stars.pop(key[1], None)
+                return
+            proof = self.b1.stars().proof(*key)
+            needs_proof = proof.declared is None or (
+                key in self._star_pending and self._star_purpose.get(key) != "price"
+            )
+        if needs_proof:
+            proof = self.b1.stars().refresh(*key)
+        receipt = (
+            self._star_commit(
+                key,
+                proof,
+                price=proof.price,
+                declared=position.declared_stop if proof.declared is None else proof.declared,
+            )
+            if needs_proof
+            else None
+        )
+        if needs_proof and receipt is None:
+            return
+        with self._lock, self.runtime.locked():
+            item = self.runtime.venues[venue]
+            current = self.held_positions(venue).get(symbol)
+            if current is None:
+                return
+            if self.b1.get(key) is None:
+                meta = item.meta.get(symbol)
+                tick = Decimal("0.01") if meta is None else meta.instrument.tick
+                self.b1.track(Protected(venue=venue, position=current, tick=tick), persist=False)
+            else:
+                self.b1.refresh(key, current)
+            item.stars[symbol] = self.b1.star(key)
+            if receipt is not None:
+                self._star_ack(key, receipt)
+
+    def _forget_flat(self, key: tuple[Venue, str]) -> bool:
+        with self._lock, self.runtime.locked():
+            item = self.runtime.venues.get(key[0])
+            if item is not None and key[1] in item.ours:
+                return False
+            before = self.b1.get(key)
+            if key in self._star_active:
+                return False
+            if before is None and key not in self._star_pending:
+                return True
+            proof = self.b1.stars().proof(*key)
+        receipt = self._star_commit(key, proof, price=None, declared=None, purpose="forget")
+        if receipt is None:
+            return False
+        with self._lock, self.runtime.locked():
+            item = self.runtime.venues.get(key[0])
+            if self.b1.get(key) is not before or (item is not None and key[1] in item.ours):
+                return False
+            self.b1.forget(key, persist=False)
+            if item is not None:
+                item.stars.pop(key[1], None)
+            return self._star_ack(key, receipt)
 
     def _notices(self, now: int) -> None:
         for notice in self.runtime.drain():
             key = (notice.venue, notice.symbol)
             if notice.kind is NoticeKind.GREW:
-                position = self._held(notice.venue).get(notice.symbol)
+                position = self.held_positions(notice.venue).get(notice.symbol)
                 if position is not None and self.b1.get(key) is not None:
                     self.b1.grew(key, position)
             elif notice.client_id is not None and notice.status is not None:
@@ -2481,25 +2834,65 @@ class GuardShell:
                 self._confirming[key] = read
 
     def _confirm_all(self, now: int) -> None:
-        for key, read in list(self._confirming.items()):
+        with self._lock:
+            pending = tuple(self._confirming.items())
+        for key, read in pending:
             if self._confirm(read, now):
-                del self._confirming[key]
+                with self._lock:
+                    if self._confirming.get(key) is read:
+                        del self._confirming[key]
 
     def _confirm(self, read: ConfirmRead, now: int) -> bool:
         """ONE signed read of the position and its open conditionals, then B1 decides."""
         venue = read.venue
+        key = venue, read.symbol
+        with self._lock:
+            pending = self._confirming.get(key)
+            if pending is not None and pending is not read:
+                return False
+            self._confirming[key] = read
+            price_pending = self._star_purpose.get(key) == "price" and key not in self._star_active
+        proof_checked = not price_pending
+        if price_pending:
+            try:
+                self.b1.stars().refresh(*key)
+                proof_checked = True
+            except sqlite3.Error:
+                self._record("GUARD_STAR_PROOF_HOLD", venue)
         if not (
             self.read_kind(venue, ReadKind.POSITIONS, now)
             and self.read_kind(venue, ReadKind.PROTECT, now)
         ):
             return False  # retried at the next tick (the read is still the one read)
-        position = self._held(venue).get(read.symbol)
-        key = (venue, read.symbol)
-        if position is None and read.symbol in self.runtime.venues[venue].ours:
-            return False  # no mark yet: B1 waits for its own market view
-        for action in self.b1.confirmed(key, position, now):
+        current, position = self._confirmation_position(read)
+        if not current:
+            return False
+        if position is None and not self._forget_flat(key):
+            return False
+        with self._lock, self.runtime.locked():
+            if self._confirming.get(key) is not read:
+                return False
+            position = self.held_positions(venue).get(read.symbol)
+            actions = self.b1.confirmed(key, position, self.now_ns(), persist_star=False)
+            if (
+                proof_checked
+                and key in self._star_pending
+                and self._star_purpose.get(key) == "price"
+                and position is not None
+                and has_whole_cover(position, self.b1.star(key))
+            ):
+                self._star_ack(key, (self._star_pending[key], self.b1.stars().proof(*key)))
+        for action in actions:
             self._execute(action, now, MAX_FOLLOW_UPS)
         return True
+
+    def _confirmation_position(self, read: ConfirmRead) -> tuple[bool, HeldPosition | None]:
+        with self._lock, self.runtime.locked():
+            if self._confirming.get((read.venue, read.symbol)) is not read:
+                return False, None
+            position = self.held_positions(read.venue).get(read.symbol)
+            known = position is not None or read.symbol not in self.runtime.venues[read.venue].ours
+            return known, position
 
     def _priced(self, action: Action, now: int) -> Action | None:
         if action.form is not Form.CLOSE_IOC or action.price is not None:
@@ -2515,7 +2908,14 @@ class GuardShell:
         return self.runtime.ceilings.max_slippage_bps.get(Family.CRYPTO_PERPETUAL, Decimal(50))
 
     def _execute(self, action: Action, now: int, budget: int) -> None:
-        priced = self._priced(action, now)
+        key = action.venue, action.symbol
+        with self._lock, self.runtime.locked():
+            now = self.now_ns()
+            stamp = self._protection_stamp(action, now)
+            if stamp is None:
+                self._recheck_protection(key, now)
+                return
+            priced = self._priced(action, now)
         if priced is None:
             answer: Answer = Answer.FAILED
             cid = None
@@ -2532,32 +2932,106 @@ class GuardShell:
                         reduce_only=True,
                     ),
                 )
-        self.runtime.canary.backstop(action.attribution, now)
-        key = (action.venue, action.symbol)
-        if action.backstop is Backstop.B4:
-            self.b1.b4_answered(key, action, answer, now)
-            return
-        if action.backstop is not Backstop.B1:
-            return
-        for follow in self.b1.answered(key, action, answer, now):
+        with self._lock:
+            self.runtime.canary.backstop(action.attribution, self.now_ns())
+        follow_ups = self._complete_action(action, answer, stamp)
+        for follow in follow_ups:
             if isinstance(follow, ConfirmRead):
-                self._confirming[key] = follow
+                with self._lock:
+                    self._confirming[key] = follow
             elif budget > 0:
-                self._execute(follow, now, budget - 1)
+                self._execute(follow, self.now_ns(), budget - 1)
+
+    def _protection_stamp(self, action: Action, now: int) -> ProtectionStamp | None:
+        key = action.venue, action.symbol
+        item = self.b1.get(key)
+        holder = B4_HOLDER if action.backstop is Backstop.B4 else B1_HOLDER
+        if (
+            item is None
+            or item.position.side is not action.closes
+            or self.b1.locks.holder(key, now) != holder
+        ):
+            return None
+        return ProtectionStamp(
+            item, item.placing_until_ns, item.close_until_ns, item.b4_until_ns, holder
+        )
+
+    def _matching_protection(self, action: Action, stamp: ProtectionStamp, now: int) -> bool:
+        current = self._protection_stamp(action, now)
+        return (
+            current is not None
+            and current.item is stamp.item
+            and (
+                current.placing_until_ns,
+                current.close_until_ns,
+                current.b4_until_ns,
+                current.holder,
+            )
+            == (stamp.placing_until_ns, stamp.close_until_ns, stamp.b4_until_ns, stamp.holder)
+        )
+
+    def _recheck_protection(self, key: tuple[Venue, str], now: int) -> None:
+        if key not in self._confirming:
+            follow = self.b1.replace_ended(key, now)
+            if follow is not None:
+                self._confirming[key] = follow
+
+    def _complete_action(
+        self, action: Action, answer: Answer, stamp: ProtectionStamp
+    ) -> tuple[Action | ConfirmRead, ...]:
+        key = action.venue, action.symbol
+        receipt: tuple[int, StarProof] | None = None
+        with self._lock:
+            if not self._matching_protection(action, stamp, self.now_ns()):
+                self._recheck_protection(key, self.now_ns())
+                return ()
+            proof = self.b1.stars().proof(*key)
+            needs_star = (
+                action.backstop is Backstop.B4
+                and answer is Answer.ACKED
+                and action.price is not None
+                and action.form not in {Form.CLOSE_IOC, Form.CLOSE_MARKET}
+            )
+        if needs_star:
+            receipt = self._star_commit(
+                key, proof, price=action.price, declared=proof.declared, purpose="price"
+            )
+            if receipt is None:
+                with self._lock:
+                    self._recheck_protection(key, self.now_ns())
+                return ()
+        with self._lock:
+            now = self.now_ns()
+            if not self._matching_protection(action, stamp, now) or (
+                receipt is not None
+                and (key in self._star_active or self.b1.stars().proof(*key) != receipt[1])
+            ):
+                self._recheck_protection(key, now)
+                return ()
+            if action.backstop is Backstop.B4:
+                self.b1.b4_answered(key, action, answer, now, persist_star=False)
+                if receipt is not None:
+                    self._star_ack(key, receipt)
+                return ()
+            return self.b1.answered(key, action, answer, now)
 
     # --- B2 and B4 -----------------------------------------------------------------------------
 
     def _b4(self, now: int) -> None:
-        mult = int(self.runtime.ceilings.values[CeilingKey.LIQ_BUFFER_MULT])
-        for key in self.b1.tracked_keys():
-            item = self.runtime.venues[key[0]]
-            read = item.positions.get(key[1])
-            action = self.b1.b4(
-                key,
-                liquidation_price=None if read is None else read.liquidation,
-                buffer_mult=mult,
-                now_ns=now,
-            )
+        with self._lock:
+            keys = self.b1.tracked_keys()
+        for key in keys:
+            with self._lock, self.runtime.locked():
+                now = self.now_ns()
+                mult = int(self.runtime.ceilings.values[CeilingKey.LIQ_BUFFER_MULT])
+                item = self.runtime.venues[key[0]]
+                read = item.positions.get(key[1])
+                action = self.b1.b4(
+                    key,
+                    liquidation_price=None if read is None else read.liquidation,
+                    buffer_mult=mult,
+                    now_ns=now,
+                )
             if action is not None:
                 self._execute(action, now, 0)
 
@@ -2573,18 +3047,62 @@ class GuardShell:
     ) -> None:
         """How a replace ended, before its lock is released: S*_pos moves to an ACKED new stop,
         -2021 sends the gfl close, and B1 re-runs its cover check with ONE read."""
+        end, conditional = self._replace_end(venue, new_stop, placed)
+        key = venue, symbol
         with self._lock:
             now = self.now_ns()
-            end, conditional = self._replace_end(venue, new_stop, placed)
-            key = (venue, symbol)
-            follow_ups = self.b1.replace_finished(
-                key, cancel_client_id=cancel_client_id, end=end, new_stop=conditional, now_ns=now
+            before = self.b1.get(key)
+            expected_holder = replace_holder(cancel_client_id)
+            if self.b1.locks.holder(key, now) != expected_holder:
+                self._recheck_protection(key, now)
+                return
+            target = self.b1.replacement_star(
+                key, cancel_client_id=cancel_client_id, end=end, new_stop=conditional
             )
-            for follow in follow_ups:
-                if isinstance(follow, ConfirmRead):
+            proof = self.b1.stars().proof(*key)
+        receipt = (
+            None
+            if target is None
+            else self._star_commit(
+                key, proof, price=target, declared=proof.declared, purpose="price"
+            )
+        )
+        with self._lock:
+            now = self.now_ns()
+            current_target = self.b1.replacement_star(
+                key, cancel_client_id=cancel_client_id, end=end, new_stop=conditional
+            )
+            if (
+                self.b1.get(key) is not before
+                or self.b1.locks.holder(key, now) != expected_holder
+                or current_target != target
+                or (
+                    target is not None
+                    and (
+                        receipt is None
+                        or key in self._star_active
+                        or self.b1.stars().proof(*key) != receipt[1]
+                    )
+                )
+            ):
+                self._recheck_protection(key, now)
+                return
+            follow_ups = self.b1.replace_finished(
+                key,
+                cancel_client_id=cancel_client_id,
+                end=end,
+                new_stop=conditional,
+                now_ns=now,
+                persist_star=False,
+            )
+            if receipt is not None:
+                self._star_ack(key, receipt)
+        for follow in follow_ups:
+            if isinstance(follow, ConfirmRead):
+                with self._lock:
                     self._confirming[key] = follow
-                else:
-                    self._execute(follow, now, MAX_FOLLOW_UPS)
+            else:
+                self._execute(follow, self.now_ns(), MAX_FOLLOW_UPS)
 
     def _replace_end(
         self, venue: Venue, new_stop: wire.WriteRequest, placed: wire.GateOutcome | None
@@ -2616,18 +3134,48 @@ class GuardShell:
     def sync(self, now: int) -> None:
         self._sync_b1(now)
 
+    def forget_known_flat(self, venue: Venue, symbol: str) -> bool:
+        """Drop a stale startup proof in its FULL owner, then acknowledge only current flatness."""
+        key = venue, symbol
+        with self._lock, self.runtime.locked():
+            if symbol in self.runtime.venues[venue].positions:
+                return False
+            proof = self.b1.stars().proof(*key)
+        receipt = self._star_commit(key, proof, price=None, declared=None, purpose="forget")
+        if receipt is None:
+            return False
+        with self._lock, self.runtime.locked():
+            return symbol not in self.runtime.venues[venue].positions and self._star_ack(
+                key, receipt
+            )
+
     def protect_now(self, read: ConfirmRead, now: int) -> None:
         """Listen after protect: B1's one confirming read and its action, at once."""
-        if not self._confirm(read, now):
+        key = read.venue, read.symbol
+        with self._lock:
             self._confirming[read.venue, read.symbol] = read
+        if self._confirm(read, now):
+            with self._lock:
+                if self._confirming.get(key) is read:
+                    self._confirming.pop(key)
 
-    def covered(self, key: tuple[Venue, str], now: int) -> bool:
-        item = self.b1.get(key)
-        if item is None:
-            return True  # flat: nothing to cover
-        in_flight = item.close_until_ns is not None and now < item.close_until_ns
-        placed = item.placing_until_ns is not None and now < item.placing_until_ns
-        return in_flight or placed or has_whole_cover(item.position, self.b1.star(key))
+    def covered(self, key: tuple[Venue, str], now: int, position: HeldPosition) -> bool:
+        tracked = self.b1.get(key)
+        if tracked is None:
+            return False
+        if has_whole_cover(position, self.b1.star(key)):
+            return True
+        previous = tracked.position
+        same_position = (
+            previous.side is position.side
+            and previous.qty == position.qty
+            and previous.entry == position.entry
+            and previous.grew_at_ns == position.grew_at_ns
+            and previous.declared_stop == position.declared_stop
+        )
+        in_flight = tracked.close_until_ns is not None and now < tracked.close_until_ns
+        placed = tracked.placing_until_ns is not None and now < tracked.placing_until_ns
+        return same_position and (in_flight or placed)
 
     # --- gate.replace_stop's ReplaceBridge (G14 (6), QR2-08) --------------------------------------
 
@@ -2647,7 +3195,7 @@ class GuardShell:
         venue = new_stop.venue
         symbol = new_stop.params.get("symbol", "")
         trigger = new_stop.params.get("triggerPrice")
-        with self._lock:
+        with self._lock, self.runtime.locked():
             read = self.runtime.venues[venue].positions.get(symbol)
             if read is None or trigger is None:
                 return None
@@ -2663,24 +3211,22 @@ class GuardShell:
                 price=Decimal(trigger),
                 attribution=Attribution.MARKET_BACKSTOP,
             )
-            answer, cid = self.writer.place(action)
-            return cid if answer is Answer.ACKED else None
+        answer, cid = self.writer.place(action)
+        return cid if answer is Answer.ACKED else None
 
     def bridge_cancel(self, venue: Venue, symbol: str, client_id: str) -> bool:
-        with self._lock:
-            return self.writer.cancel(venue, symbol, client_id)
+        return self.writer.cancel(venue, symbol, client_id)
 
     def adopt(self, venue: Venue, symbol: str) -> bool:
         """ONE read of the position and its open conditionals: True when one of OUR VALID_STOPs
         gives whole cover at or tighter than S*_pos (or the position is flat)."""
-        with self._lock:
-            now = self.now_ns()
-            if not (
-                self.read_kind(venue, ReadKind.POSITIONS, now)
-                and self.read_kind(venue, ReadKind.PROTECT, now)
-            ):
-                return False
-            held = self._held(venue).get(symbol)
+        if not (
+            self.read_kind(venue, ReadKind.POSITIONS, self.now_ns())
+            and self.read_kind(venue, ReadKind.PROTECT, self.now_ns())
+        ):
+            return False
+        with self._lock, self.runtime.locked():
+            held = self.held_positions(venue).get(symbol)
             if held is None:
                 return symbol not in self.runtime.venues[venue].ours
             key = (venue, symbol)
@@ -2689,7 +3235,7 @@ class GuardShell:
 
     def close_whole(self, venue: Venue, symbol: str) -> bool:
         """A reduce-only close of the whole position at once (gfl; KRAKEN the 6.D ioc)."""
-        with self._lock:
+        with self._lock, self.runtime.locked():
             now = self.now_ns()
             read = self.runtime.venues[venue].positions.get(symbol)
             if read is None:
@@ -2709,11 +3255,23 @@ class GuardShell:
             priced = self._priced(action, now)
             if priced is None:
                 return False
-            answer, _ = self.writer.place(priced)
             key = (venue, symbol)
-            if self.b1.get(key) is not None and answer in {Answer.ACKED, Answer.UNKNOWN}:
+            before = self.b1.get(key)
+            if before is not None:
                 self.b1.close_sent(key, now)
-            return answer is Answer.ACKED
+                reserved = before.close_until_ns
+            else:
+                reserved = None
+        answer, _ = self.writer.place(priced)
+        with self._lock:
+            if (
+                self.b1.get(key) is before
+                and before is not None
+                and before.close_until_ns == reserved
+                and answer not in {Answer.ACKED, Answer.UNKNOWN}
+            ):
+                before.close_until_ns = None
+        return answer is Answer.ACKED
 
     # --- the loop ------------------------------------------------------------------------------
 
@@ -2774,17 +3332,31 @@ class GuardProtectSteps:
             return VenueRestore.UNREACHABLE
         stars = shell.b1.stars()
         item = shell.runtime.venues[venue]
+        known = {symbol for known_venue, symbol in stars.known() if known_venue is venue}
         with shell.runtime.locked():
-            for known_venue, symbol in stars.known():
-                if known_venue is not venue:
+            symbols = known | item.positions.keys()
+        for symbol in sorted(symbols):
+            key = venue, symbol
+            try:
+                proof = stars.refresh(*key)
+            except sqlite3.Error as error:
+                raise ProtectError("the durable position proof could not be read") from error
+            declared = proof.declared or proof.price
+            with shell.locked(), shell.runtime.locked():
+                if stars.proof(*key) != proof:
+                    raise ProtectError("the durable position proof changed during restore")
+                if symbol in item.positions:
+                    if declared is not None:
+                        item.ours.add(symbol)
+                        item.declared[symbol] = declared
+                    elif symbol in known or symbol in item.ours:
+                        raise ProtectError("an open position lost its durable ownership proof")
                     continue
-                if symbol not in item.positions:
-                    stars.drop(venue, symbol)  # flat while sbox was down
-                    continue
-                declared = stars.declared(venue, symbol) or stars.get(venue, symbol)
-                if declared is not None:
-                    item.ours.add(symbol)
-                    item.declared[symbol] = declared
+            if declared is not None and not shell.forget_known_flat(venue, symbol):
+                raise ProtectError("a flat position proof could not be retired")
+        with shell.runtime.locked():
+            if item.positions.keys() - symbols:
+                raise ProtectError("new positions appeared before restore completed")
         return VenueRestore.RESTORED
 
     def resolve(self, key: WriteKey) -> bool | None:
@@ -2811,13 +3383,20 @@ class GuardProtectSteps:
         """Every position of OURS on ``venue`` has whole cover at S*_pos, a B1 placement of
         sbox acknowledged, or a whole-position close in flight; False stops the protect phase."""
         shell = self._shell
-        now = shell.now_ns()
+        shell.sync(shell.now_ns())
         with shell.locked():
-            shell.sync(now)
             keys = [key for key in shell.b1.tracked_keys() if key[0] is venue]
-            for key in keys:
-                shell.protect_now(shell.b1.listen_after_protect(key), now)
-            return all(shell.covered(key, now) for key in keys)
+            reads = tuple(shell.b1.listen_after_protect(key) for key in keys)
+        for read in reads:
+            shell.protect_now(read, shell.now_ns())
+        with shell.locked(), shell.runtime.locked():
+            item = shell.runtime.venues[venue]
+            held = shell.held_positions(venue)
+            now = shell.now_ns()
+            return item.star_writable and all(
+                symbol in held and shell.covered((venue, symbol), now, held[symbol])
+                for symbol in item.ours & item.positions.keys()
+            )
 
     def drawdown_b2(self) -> bool:
         """BLOCK_ONLY has no flatten phase; protecting existing positions completes restore."""

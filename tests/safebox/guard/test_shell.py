@@ -35,6 +35,7 @@ from trader_safebox.guard.backstops import (
     B1Engine,
     B2Flatten,
     Backstop,
+    ConfirmRead,
     Form,
     MemoryStars,
     ProtectionLocks,
@@ -424,6 +425,70 @@ def test_the_gate_books_the_entry_pending_before_signing_and_drops_it_when_refus
 
 
 # --- listen after protect at start (Linux: the real journal) --------------------------------------
+
+
+def test_cover_refuses_open_own_fill_without_a_registered_stop() -> None:
+    w = world()
+    w.rig.fakes[BN].open(SYM, "0.5", "100", leverage=10, liq="90")
+    item = w.rig.runtime.venues[BN]
+    item.filled("ent-1", SYM, grew=True, at_ns=w.rig.clock.now_ns)
+    assert w.shell.read_kind(BN, ReadKind.POSITIONS, w.shell.now_ns())
+    assert SYM in item.ours
+    assert SYM in item.positions
+    assert not GuardProtectSteps(w.shell).cover(BN)
+    assert w.b1.get((BN, SYM)) is None
+
+
+def test_cover_rechecks_owned_positions_after_the_confirming_read(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    w = world()
+    _held(w, stops=True)
+    original = GuardShell.protect_now
+    new_symbol = "ETHUSDT" if SYM != "ETHUSDT" else "BTCUSDT"
+
+    def landed(shell: GuardShell, read: ConfirmRead, now: int) -> None:
+        original(shell, read, now)
+        w.rig.fakes[BN].open(new_symbol, "1", "100", leverage=10, liq="90")
+        item = w.rig.runtime.venues[BN]
+        item.filled("ent-2", new_symbol, grew=True, at_ns=now)
+        item.declared[new_symbol] = D(99)
+        assert shell.read_kind(BN, ReadKind.POSITIONS, now)
+
+    monkeypatch.setattr(GuardShell, "protect_now", landed)
+    assert not GuardProtectSteps(w.shell).cover(BN)
+    assert new_symbol in w.rig.runtime.venues[BN].positions
+    assert w.b1.get((BN, new_symbol)) is None
+
+
+def test_restore_refuses_retired_proof_while_the_position_remains_open(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    path = tmp_path / "sbox.db"
+    reader = SqliteStars(path)
+    reader.declare(BN, SYM, D(99))
+    writer = SqliteStars(path)
+    try:
+        w = world(stars=reader)
+        w.rig.fakes[BN].open(SYM, "0.5", "100", leverage=10, liq="90")
+        original = GuardShell.read_kind
+
+        def landed(shell: GuardShell, venue: Venue, kind: ReadKind, now: int) -> bool:
+            result = original(shell, venue, kind, now)
+            if kind is ReadKind.PROTECT:
+                writer.drop(venue, SYM)
+            return result
+
+        monkeypatch.setattr(GuardShell, "read_kind", landed)
+        gate = make_gate(tmp_path / "journal")
+        with pytest.raises(ProtectError, match="lost its durable ownership proof"):
+            protect(gate.journal, GuardProtectSteps(w.shell))
+        assert SYM in w.rig.runtime.venues[BN].positions
+        assert SYM not in w.rig.runtime.venues[BN].ours
+    finally:
+        reader.close()
+        writer.close()
 
 
 def test_after_a_restart_listen_after_protect_places_at_s_star(tmp_path: Path) -> None:

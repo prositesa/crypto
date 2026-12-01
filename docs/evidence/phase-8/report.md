@@ -16,7 +16,7 @@ results and limitations on the versions that produced them.
 | Scope | Evidence now available | Remaining acceptance |
 |---|---|---|
 | Gemini / agy | Two offline builds of 1.4.10 from the pinned 63,116,831-byte vendor archive matched byte for byte. Each bundle is 62,403,283 bytes, SHA256 `f52be86111957c67a4397be5ea648573fca0bd1717a706a9de8d2786cce61de0`. Canonical receipt `.cache/integration/p8-resume-20261201/agy-two-build.json`, SHA256 `3bf657fcb759df403e231899b3701a7b13fc3fafe8176131e5c5053301f02546`. | Measure the installed tree, bind it to the installer, capture the pinned version and record the Gemini prediction, tile and rollback in B12. |
-| Ollama | The model-store library passed nine native filesystem transactions on test3. The CPU-server bundle has two identical Linux builds and 368 official x86 A passes; B is running. Its v2 installer/parser passed 46 x86 diagnostic cases. Operational approval remains empty. | Finish the common installer admission/IMAGE lifecycle proof and qualification, then install and supervise the actual server under UID 1109 on test3. Verify the third model's prompt handling and measure all three candidates for schema, correctness, latency and resident memory with the bot and CLIs under load. |
+| Ollama | The former catalog's model-store component passed nine native transactions; it does not qualify Gemma. The CPU-server bundle has two identical Linux builds and official x86 A368/B1904 passes. Isolated v2 parser and cleanup/staging diagnostics passed 46 and 50 cases respectively. Operational approval remains empty. | Complete the closed Gemma data contract and its own artefact qualification; finish common installer admission/IMAGE lifecycle proof, then install the server under UID1109 on test3. Verify effective prompt handling and measure the selected Llama/Jackrong/Gemma set under full bot/CLI load. |
 | Kimi | The offline pre-call check verifies all 15 unconditional tool denials, telemetry and update settings for 2.1.1. Prepared spec and parser work uses the pinned package serializer; it grants no execution profile. | Adopt the prepared spec/parser and pre-call check at the P6-owned launch boundary, prove hooks are absent, and qualify the real runner and wire captures at official sign-in. |
 | Codex, Grok and Copilot | The Codex/Grok parsing and fixtures and pinned Copilot package are available. Copilot prep binds both home variables to the leased account and verifies both automatic-update switches. Prepared Copilot metadata/parser work keeps the existing SafeBox execution table unchanged. | Connect the Copilot check at the launch boundary. Adopt the prepared Copilot spec/parser and finish authenticated captures, native installed-tree and runner checks and the canaries. Determine quotas only from observed output. |
 | Shared exit | OpenMausBot's reference comparison is recorded below. The user owns the single end-of-build portal sign-in session. | Complete P6/P7 and the Phase 9 discussion-room dependency for B12, native PAPER order and restart/recovery, applicable mutations and exit rows, the final x86/native qualification, review, verified merge and release. Register and present the actual Phase 8 exit names at closure. |
@@ -27,14 +27,21 @@ B10–B14, its November 26 simplification amendment and November 27 three-model 
 The full verdicts in `.cache/brain-design/SIMPLIFY-PROPOSAL-P6-P8-20261126.md`,
 the Phase 9 routing amendment, the P6–P11 branch audit and the Phase 8 entry in the
 November 30 reconciliation distinguish completed source work from remaining acceptance.
-The three resident models are Qwen3.5-2B, Llama 3.2 3B and the approved Jackrong distilled
-Qwen3.5-4B, subject to native measurement. One model serves a role per cycle. P9 owns
-routing and externally available AI quorum. A read-only check on `trader-test3` returned
+The latest explicit user correction, published by PR247 on main `3c4a900c68`, selects
+**Llama 3.2 3B, original Jackrong/DeepSeek-V4-Pro-Qwen3.5-4B Q4_K_M and Gemma 4 E4B
+(`gemma4:e4b`)**. Qwen3.5-2B is outside the selected set. All three stay loaded
+together; one model serves a role per cycle. P9 owns routing and externally available
+AI quorum. PR246 adds FinBERT in Phase10 and Chronos-Bolt Small in Phase10/12; those
+data-producing components are separate phase obligations, not extra P8 votes.
+A read-only check on `trader-test3` returned
 `memory.max=4294967296` and `memory.high=3758096384`. Its 4 GiB limit is below the plan's
-7–9 GB estimate for the three models. The three authenticated GGUF tensor sections
+old 7–9 GB estimate for the former Qwen/Llama/Jackrong set. Its authenticated GGUF tensor sections
 occupy 6,047,452,672 bytes (5.632 GiB) on disk. Including the two projectors raises the
-total to 7,085,684,224 bytes (6.599 GiB). A native run under representative load is still
-needed to measure resident memory, context buffers and the remaining bot and CLI workload.
+total to 7,085,684,224 bytes (6.599 GiB). Those figures do not describe the new Gemma
+set and cannot qualify it. Gemma's verified small manifest declares a 5,493,439,296-byte
+main model, 991,552,256-byte projector and 98,653,280-byte draft model. No Gemma weights
+have been downloaded or hashed. Measure actual resident memory, context buffers and
+the remaining bot and CLI workload after qualifying its original distribution.
 
 ### Cross-phase requirements checked against the source
 
@@ -65,8 +72,9 @@ needed to measure resident memory, context buffers and the remaining bot and CLI
 
 ### Verified offline artifacts and Linux checks
 
-All five subscription CLI packages, the CPU-server package and all three local-model
-packages were built twice. Each pair matched exactly. The original five CLI encoder
+All five subscription CLI packages, the CPU-server package and the Llama/Jackrong
+packages were built twice; each pair matched exactly. The old Qwen pair remains
+historical unselected evidence. Gemma is not built yet. The original five CLI encoder
 paths remain byte-identical after the added closed Ollama branch.
 
 | Input | Bundle bytes | Bundle SHA256 |
@@ -77,7 +85,7 @@ paths remain byte-identical after the added closed Ollama branch.
 | Codex 0.162.1 | 103,505,147 | `cf8c162b95358d3695f940f92116a1871000bdbf87f92b1795a5cd5fccd3ecc1` |
 | Grok 1.0.52, four-member layout | 117,481,143 | `e360177595b4d60bcff416138c1f4b27e084f19c5ba2fbdf134e7f5c75aca912` |
 | Ollama 0.40.3, CPU files and literal links | 18,631,274 | `2c745dec4cd7f325c838023d439f2037a5fe74bd008e510cbca0fc68e362d8ce` |
-| Qwen3.5-2B Q4_K_M | 1,784,226,740 | `0b1727cc369d5b95a31337f83885608cb179b663107625dc947c9611accaca11` |
+| Qwen3.5-2B Q4_K_M (historical, unselected) | 1,784,226,740 | `0b1727cc369d5b95a31337f83885608cb179b663107625dc947c9611accaca11` |
 | Llama 3.2 3B | 1,985,461,812 | `b007ba36c35f615569cb6c605753b0e77b39b18d3e7c5a46e478c1b5599a41a7` |
 | Jackrong distilled Qwen3.5-4B, mradermacher Q4_K_M | 3,082,646,983 | `b38bcc2bc40ad666f22d8e9e80bcc880541eea6376edecd2e1c26dbb730158f1` |
 
@@ -235,6 +243,28 @@ Receipt `ollama-cpu-two-builds-22787.json` in the canonical P8 cache has SHA256
 `ef4bdc222ac927b43d0ab450c5c2a38ada35aba6e2e5e6719c6c86a25087f625`.
 Both build containers were removed; the ARM server was not executed. The official
 current-main x86 A receipt `QUAL-P8-OLLAMA-BUILDER-FFFC-XA` passed all 368 cases.
+The official x86 B receipt `QUAL-P8-OLLAMA-BUILDER-50C3-XB` passed all 1,904 cases
+with exact-source archive SHA256
+`e84a1f08435d9f3bf865779ec0f961247b428eda7e79a17f56bacccd12d947ca`.
+Only coordination/decision documents differ between `50c3ec1729` and `7615a00dfc`;
+their pre-gate is GREEN with zero affected tests. The latter qualification attempt
+was REFUSED for empty B scope before any leg; it is not an additional GREEN run.
+
+The held-SI5 native B diagnostic on original `f0be7f3e17` completed 2,204 passes,
+without the benchmark. It remains non-qualifying and cannot qualify the later Gemma
+selection. The isolated installer cleanup/0555/staging milestone `e9d7b2b2f0` passed
+50 x86 diagnostic cases; actual v2 publication stays explicitly HELD before directory
+effects until the genuine cold IMAGE/exclusive-DATA admission fact is available.
+
+Gemma's small source-discovery record is
+`model-proof/gemma4-e4b-discovery/DISCOVERY.json`, SHA256
+`7844d5cec3c62aa412037cfd28f71ad313b5c0655054156debe9cc7f84faadd3`.
+Its GGUF/llamacpp child manifest is pinned separately from the MLX child. The
+6,583,656,505 declared layer/config bytes include a draft model and new exact
+vendor fields; the current closed catalog and 3GiB store bound do not accept it.
+Prepare a closed Gemma row with measured pin-specific bounds, preserving the
+Llama/Jackrong bytes and all operational approval checks. No large weight download,
+installed tree, prompt rendering, inference or resident measurement is claimed.
 
 P6 released the existing supervisor producer hunks to carry genuine retained-job
 generation and retirement evidence into common installer admission. The existing

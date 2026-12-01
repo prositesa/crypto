@@ -63,6 +63,7 @@ from decimal import (
     getcontext,
     localcontext,
 )
+from fractions import Fraction
 from itertools import permutations
 from pathlib import Path
 from types import MappingProxyType
@@ -82,7 +83,7 @@ from tests.unit.risk.input_support import (
     make_venue_operating,
     make_working_entry,
 )
-from tests.unit.risk.support import ULID_A, ULID_B, ULID_C
+from tests.unit.risk.support import ULID_A, ULID_B, ULID_C, make_limits
 from trader_domain import risk_evaluate
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.exchange_models import PositionDirection
@@ -92,6 +93,7 @@ from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import evaluate
 from trader_domain.risk_inputs import InstrumentRiskSpec, RiskInputs
 from trader_domain.risk_intent import IntentOrigin, TradeIntent
+from trader_domain.risk_limits import LIMIT_FAMILIES, LimitSetStatus, family_key
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_records import GENESIS_HASH, canonical_json
 from trader_domain.risk_verdict import VerdictDecision, check_record
@@ -176,6 +178,25 @@ def _three_coins(*extra: InstrumentRiskSpec) -> FamilyCase:
         )
         for spec, quantity, identity in ((eth, D(".1"), ULID_B), (xrp, D(".05"), ULID_C))
     )
+    # These tighter limits reproduce this test's clipped arithmetic as an explicitly
+    # USER_SET scenario. The registry defaults remain the current HUMAN ceilings.
+    limits = make_limits(
+        {
+            "risk.limits.max_risk_per_trade_fraction": D(".005"),
+            "risk.limits.max_open_positions": 6,
+            "risk.limits.max_leverage": 5,
+            **{
+                family_key(family, "max_leverage"): (
+                    5
+                    if family
+                    in {ContractFamily.CRYPTO_PERPETUAL, ContractFamily.QUARTERLY_DELIVERY}
+                    else 3
+                )
+                for family in LIMIT_FAMILIES
+            },
+        },
+        status=LimitSetStatus.USER_SET,
+    )
     intent, inputs, limits, state, derived, policy = family_case(
         btc,
         price=D(100),
@@ -192,6 +213,7 @@ def _three_coins(*extra: InstrumentRiskSpec) -> FamilyCase:
             ),
         ),
         positions=held,
+        limits=limits,
     )
     reservations = tuple(
         make_reservation(
@@ -216,6 +238,37 @@ def _three_coins(*extra: InstrumentRiskSpec) -> FamilyCase:
     )
     terms = replace(policy.book_terms, stress_moves=STRESS_MOVES, clusters=CLUSTERS)
     return intent, inputs, limits, state, derived, replace(policy, book_terms=terms)
+
+
+def test_pinned_case_uses_explicit_limits_and_exact_stress_boundary() -> None:
+    """The clipped quantity is independently bounded at the signed 5x scenario."""
+    for build in (golden_case, two_venue_case):
+        case = build()
+        intent, inputs, limits, _state, _derived, policy = case
+        assert limits.status is LimitSetStatus.USER_SET
+        assert limits.max_leverage == 5
+        assert limits.max_open_positions == 6
+        assert limits.max_risk_per_trade_fraction == D(".005")
+        assert policy.guard is not None
+        own = policy.guard.venues[VenueId.BINANCE]
+        assert own.realized_day_net_usd == 0
+        assert own.total_hwm_nav == 1
+        assert not own.entry_blocked
+        assert inputs.now_utc_ns == EVALUATION_UTC_NS
+        assert intent.sizing is not None
+        # min(30%-stress, one-fifth posted margin) is 20 USD/unit at 5x;
+        # the .03 of the 10,000 USD venue budget permits 15 units exactly.
+        budget = Fraction(10_000) * Fraction(".03")
+        unit_stress = min(Fraction(100) * Fraction(".30"), Fraction(100, 5))
+        assert 15 * unit_stress == budget
+        assert Fraction("15.001") * unit_stress > budget
+        answer = evaluate(*case)
+        assert answer.verdict.decision is VerdictDecision.APPROVED_CLIPPED
+        assert answer.verdict.binding_constraint is RiskCode.LIMIT_STRESS_LOSS
+        assert answer.approval is not None
+        assert answer.approval.quantity == D(15)
+        assert answer.approval.target_leverage == 5
+        assert verify_approval(*case, answer)
 
 
 def golden_case() -> FamilyCase:

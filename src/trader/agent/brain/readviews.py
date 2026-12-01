@@ -90,7 +90,11 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import TYPE_CHECKING, Final
 
-from trader.agent.brain.daily_snapshots import DailySnapshotIndex, DailySnapshotRefusedError
+from trader.agent.brain.daily_snapshots import (
+    DailySnapshotIndex,
+    DailySnapshotRefusedError,
+    weight_identity,
+)
 from trader.agent.brain.pool import PoolRefusedError, original_call_plan
 from trader_domain.brain_catalog import Role
 from trader_domain.brain_ensemble import DecisionSource
@@ -375,7 +379,6 @@ class _Journal:
     decision_errors: dict[str, str] = field(default_factory=dict)
     daily: DailySnapshotIndex = field(default_factory=DailySnapshotIndex)
     daily_installed: set[str] = field(default_factory=set)
-    weight_sources: dict[tuple[tuple[str, int, int], int, str], str] = field(default_factory=dict)
     weight_changes: dict[str, WeightChange] = field(default_factory=dict)
 
     def check(self, area: str = "cycles") -> None:
@@ -406,9 +409,6 @@ class _Journal:
         elif isinstance(row, WeightSnapshotRecord):
             pool = (row.snapshot.role.value, row.snapshot.target_version, row.snapshot.horizon_s)
             self.weights.add(pool, row.snapshot.as_of_ms, row.snapshot_sha256, row.snapshot)
-            self.weight_sources.setdefault(
-                (pool, row.snapshot.as_of_ms, row.snapshot_sha256), entry.record_hash
-            )
         elif isinstance(row, CalibrationSnapshotRecord):
             self.calibration.add((), row.snapshot.as_of_ms, row.snapshot_sha256, row.snapshot)
         elif isinstance(row, (PredictionRecord, CandidateRecord, DecisionRecord, DecisionRecordV3)):
@@ -432,25 +432,25 @@ class _Journal:
             else row.boundary_exch_ms
         )
 
-    def _daily_weight(self, entry: JournalEntry, visible_ms: int) -> None:
+    def _daily_weight(
+        self,
+        entry: JournalEntry,
+        visible_ms: int,
+        before: tuple[JournalEntry, WeightSnapshotRecord | WeightSnapshotRecordV2] | None,
+    ) -> None:
         row = entry.record
         if not isinstance(row, WeightSnapshotRecordV2):
             return
         snapshot = row.snapshot
         pool = snapshot.role.value, snapshot.target_version, snapshot.horizon_s
-        before = self.weights.latest(snapshot.as_of_ms - 1).get(pool)
         self.weights.add(
             pool, snapshot.as_of_ms, row.snapshot_sha256, snapshot, visible_ms=visible_ms
         )
-        self.weight_sources.setdefault(
-            (pool, snapshot.as_of_ms, row.snapshot_sha256), entry.record_hash
-        )
         if before is None:
             return
-        previous_asof, previous_sha, previous = before
-        previous_hash = self.weight_sources.get((pool, previous_asof, previous_sha))
-        if previous_hash is None:
-            return
+        previous_entry, previous_row = before
+        previous, previous_sha = previous_row.snapshot, previous_row.snapshot_sha256
+        previous_hash = previous_entry.record_hash
         members = {member.provider: member for member in previous.members}
         for member in snapshot.members:
             old = members.get(member.provider)
@@ -493,10 +493,15 @@ class _Journal:
                 ):
                     continue
                 visible = max(batch.visible_ms, batch.plan.as_of_ms)
+                previous = {
+                    weight_identity(entry.record): (entry, entry.record)
+                    for entry in batch.previous_weights
+                    if isinstance(entry.record, (WeightSnapshotRecord, WeightSnapshotRecordV2))
+                }
                 for entry in batch.outputs:
                     row = entry.record
                     if isinstance(row, WeightSnapshotRecordV2):
-                        self._daily_weight(entry, visible)
+                        self._daily_weight(entry, visible, previous.get(weight_identity(row)))
                     elif isinstance(row, CalibrationSnapshotRecordV2):
                         self.calibration.add(
                             (),

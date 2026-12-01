@@ -64,6 +64,7 @@ class DailyBatch:
     entry: JournalEntry
     plan: DailySnapshotPlannedRecord
     source_count: int
+    previous_weights: tuple[JournalEntry, ...]
     outputs: tuple[JournalEntry, ...]
     complete: bool
     visible_ms: int | None
@@ -74,6 +75,7 @@ def _batch(
     position: int,
     planned: JournalEntry,
     source_count: int,
+    previous_weights: tuple[JournalEntry, ...],
     given: Sequence[tuple[int, JournalEntry]],
 ) -> DailyBatch:
     plan = planned.record
@@ -116,7 +118,9 @@ def _batch(
     else:
         visible = max((value for value in times if value is not None), default=plan.as_of_ms)
         reason = None
-    return DailyBatch(planned, plan, source_count, tuple(outputs), complete, visible, reason)
+    return DailyBatch(
+        planned, plan, source_count, previous_weights, tuple(outputs), complete, visible, reason
+    )
 
 
 class DailySnapshotIndex:
@@ -127,6 +131,8 @@ class DailySnapshotIndex:
         self._days: set[int] = set()
         self._plans: dict[str, tuple[int, JournalEntry, int]] = {}
         self._outputs: dict[str, list[tuple[int, JournalEntry]]] = {}
+        self._legacy_snapshots: list[tuple[int, JournalEntry]] = []
+        self._previous: dict[str, tuple[JournalEntry, ...]] = {}
         self._batches: dict[str, DailyBatch] = {}
         self._error: str | None = None
         self._count = 0
@@ -135,7 +141,9 @@ class DailySnapshotIndex:
     def _fold(self, entry: JournalEntry, position: int) -> None:
         row = entry.record
         plan_hash: str | None = None
-        if isinstance(row, DailySnapshotPlannedRecord):
+        if isinstance(row, (WeightSnapshotRecord, CalibrationSnapshotRecord)):
+            self._legacy_snapshots.append((position, entry))
+        elif isinstance(row, DailySnapshotPlannedRecord):
             if row.utc_day in self._days:
                 raise DailySnapshotRefusedError("DAILY_DAY_CONFLICT")
             source_end = (
@@ -147,6 +155,7 @@ class DailySnapshotIndex:
                 raise DailySnapshotRefusedError("DAILY_SOURCE_PREFIX_REQUIRED")
             self._days.add(row.utc_day)
             plan_hash = entry.record_hash
+            self._previous[plan_hash] = self._previous_weights(source_end + 1, row.as_of_ms)
             self._plans[plan_hash] = position, entry, source_end + 1
             self._outputs[plan_hash] = []
         elif isinstance(row, (WeightSnapshotRecordV2, CalibrationSnapshotRecordV2)):
@@ -157,7 +166,11 @@ class DailySnapshotIndex:
         if plan_hash is not None:
             planned_position, planned, count = self._plans[plan_hash]
             self._batches[plan_hash] = _batch(
-                planned_position, planned, count, self._outputs[plan_hash]
+                planned_position,
+                planned,
+                count,
+                self._previous[plan_hash],
+                self._outputs[plan_hash],
             )
 
     def extend(self, entries: Sequence[JournalEntry]) -> None:
@@ -175,6 +188,43 @@ class DailySnapshotIndex:
             raise DailySnapshotRefusedError(self._error)
         return tuple(self._batches.values())
 
+    def snapshot_entries(
+        self, *, as_of_ms: int, prefix_count: int | None = None
+    ) -> tuple[JournalEntry, ...]:
+        """Select the same complete publications within an actual verified prefix."""
+        end = self._count if prefix_count is None else prefix_count
+        selected = [
+            (position, entry) for position, entry in self._legacy_snapshots if position < end
+        ]
+        for batch in self.batches():
+            positions = self._outputs[batch.entry.record_hash]
+            if (
+                batch.reason is None
+                and batch.visible_ms is not None
+                and max(batch.plan.as_of_ms, batch.visible_ms) <= as_of_ms
+                and self._plans[batch.entry.record_hash][0] < end
+                and all(position < end for position, _ in positions)
+            ):
+                selected.extend(positions)
+        return tuple(entry for _, entry in sorted(selected, key=lambda item: item[0]))
+
+    def _previous_weights(self, source_count: int, as_of_ms: int) -> tuple[JournalEntry, ...]:
+        previous: dict[WeightIdentity, tuple[int, str, JournalEntry]] = {}
+        for entry in self.snapshot_entries(as_of_ms=as_of_ms, prefix_count=source_count):
+            row = entry.record
+            if (
+                not isinstance(row, (WeightSnapshotRecord, WeightSnapshotRecordV2))
+                or row.snapshot.as_of_ms >= as_of_ms
+            ):
+                continue
+            key = weight_identity(row)
+            before = previous.get(key)
+            if before is None or before[0] < row.snapshot.as_of_ms:
+                previous[key] = row.snapshot.as_of_ms, row.snapshot_sha256, entry
+            elif before[0] == row.snapshot.as_of_ms and before[1] != row.snapshot_sha256:
+                raise DailySnapshotRefusedError("DAILY_PREVIOUS_WEIGHT_CONFLICT")
+        return tuple(previous[key][2] for key in sorted(previous))
+
 
 def daily_batches(entries: Sequence[JournalEntry]) -> tuple[DailyBatch, ...]:
     """Validate original references and whole output rosters in this exact prefix."""
@@ -185,20 +235,7 @@ def eligible_snapshot_entries(
     entries: Sequence[JournalEntry], *, as_of_ms: int
 ) -> tuple[JournalEntry, ...]:
     """V1 eligibility is unchanged; V2 requires a complete, known, on-time batch."""
-    allowed = {
-        entry.record_hash
-        for batch in daily_batches(entries)
-        if batch.reason is None
-        and batch.visible_ms is not None
-        and max(batch.plan.as_of_ms, batch.visible_ms) <= as_of_ms
-        for entry in batch.outputs
-    }
-    return tuple(
-        entry
-        for entry in entries
-        if isinstance(entry.record, (WeightSnapshotRecord, CalibrationSnapshotRecord))
-        or entry.record_hash in allowed
-    )
+    return DailySnapshotIndex(entries).snapshot_entries(as_of_ms=as_of_ms)
 
 
 @dataclass(frozen=True, slots=True)
@@ -247,7 +284,7 @@ class DailySnapshots:
         try:
             entries = self.journal.replay()
             batches = daily_batches(entries)
-            existing = next((batch for batch in batches if batch.reason is not None), None)
+            existing = next((batch for batch in batches if not batch.complete), None)
             if existing is None:
                 existing = next((batch for batch in batches if batch.plan.utc_day == day), None)
             if existing is not None and existing.complete:

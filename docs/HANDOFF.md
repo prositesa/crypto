@@ -9,7 +9,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- P9 RESUMED/CLAIM 2026-12-01 (Codex 01a23055 / win-naji, successor to 01a22ec2-8142): continue the same PR31/codex/p9-ensemble at 05b781b422 under P9-CONTINUE-TEST2-20261201. Reuse exact-source x86 B7246/A392 GREEN, archived with verified cleanup. Root owns P9 brain composition/readviews and their direct tests plus phase evidence; P6 runner, journal schema, portal and foreign leases stay held. First bounded implementation is maintained read projections in readviews.py/test_readviews.py; native test2 is shared under the official lock. SHARED NOTICE TO P6: EPISODE_TAKEN reader-revision collision and original dispatch exchange-deadline persistence remain explicit integration dependencies, not waived.
+- P9 RESUMED/CLAIM 2026-12-01 (Codex 01a23055 / win-naji, successor to 01a22ec2-8142): continue the same PR31/codex/p9-ensemble under P9-CONTINUE-TEST2-20261201. Reuse exact-source 05b781 x86 B7246/A392 GREEN with verified archives/cleanup. Root owns P9 brain composition/readviews, scores.py and their direct tests (including test_provperf.py), plus phase evidence; P6 runner, journal schema, portal and foreign leases stay held. Integrated review found the engine's lock across native waits and score successor selection at pack time before its actual receipt; original-source causal score control is added before repair. SHARED NOTICE TO P6: EPISODE_TAKEN reader-revision collision, original dispatch exchange-deadline persistence and M59 vault-path prompt protection remain integration dependencies, not waived.
 
 ### P5 external additions (Root Codex 01a20925 / win-naji)
 

@@ -49,6 +49,7 @@ FUNCTIONAL_NS = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
 @dataclass
 class _PeerInputs:
     predicted: str = "0.00010000"
+    emitting_mark: bool = True
 
 
 @dataclass
@@ -94,6 +95,8 @@ async def _actual_wire(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[_Case]:
         last_mark_ns: list[int | None] = [None]
 
         def external_frame(name: str, now_ms: int, counter: int) -> str | None:
+            if name == "!markPrice@arr@1s" and not inputs.emitting_mark:
+                return None
             if name == "!markPrice@arr@1s":
                 now_mono = rig.clock.monotonic_ns()
                 previous = last_mark_ns[0]

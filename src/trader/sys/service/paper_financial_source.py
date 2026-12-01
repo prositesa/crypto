@@ -6050,9 +6050,7 @@ class NativePaperFinancialSource:
 
 def _validate_current_funding(origin: _SourceOrigin, original: NativePaperFundingCut) -> None:
     """Recheck current source facts without renewing the issued cut or operation deadline."""
-    fresh = origin.funding.capture(max_age_ns=origin.max_age_ns)
-    same_restore_period(original, fresh)
-    origin.funding.validate(fresh, max_age_ns=origin.max_age_ns)
+    origin.funding.validate_current_period(original, max_age_ns=origin.max_age_ns)
 
 
 def _fresh_restore_cut(origin: _SourceOrigin, binding: _RuntimeBinding) -> NativePaperFundingCut:

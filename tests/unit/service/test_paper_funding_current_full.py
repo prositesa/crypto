@@ -189,3 +189,44 @@ def test_actual_genesis_full_uses_current_funding_without_renewing_original_cut(
                     origin.funding.validate(observed["cut"], max_age_ns=origin.max_age_ns)
 
     run_async(scenario())
+
+
+
+def test_current_period_still_requires_fresh_actual_mark(monkeypatch: pytest.MonkeyPatch) -> None:
+    from tests.unit.service.test_paper_funding_cut_currentness import (
+        MAX_AGE_NS,
+        _actual_wire,
+        _cut,
+    )
+    from trader_domain.clock import NS_PER_S
+
+    async def scenario() -> None:
+        async with _actual_wire(monkeypatch) as case:
+            original = _cut(case)
+            case.owner.validate_current_period(original, max_age_ns=MAX_AGE_NS)
+            case.peer_inputs.emitting_mark = False
+            # Actual age is the subject; the peer stops emitting marks while all
+            # production clocks, transport and Source publications remain real.
+            await asyncio.sleep((MAX_AGE_NS + NS_PER_MS) / NS_PER_S)
+            with pytest.raises(PaperFundingUnavailableError, match="PAPER_FUNDING_CURRENT_PAIR_UNAVAILABLE"):
+                case.owner.validate_current_period(original, max_age_ns=MAX_AGE_NS)
+
+    run_async(scenario())
+
+
+def test_current_period_refuses_after_original_owner_close(monkeypatch: pytest.MonkeyPatch) -> None:
+    from tests.unit.service.test_paper_funding_cut_currentness import (
+        MAX_AGE_NS,
+        _actual_wire,
+        _cut,
+    )
+
+    async def scenario() -> None:
+        async with _actual_wire(monkeypatch) as case:
+            original = _cut(case)
+            case.owner.validate_current_period(original, max_age_ns=MAX_AGE_NS)
+            case.owner.close()
+            with pytest.raises(PaperFundingUnavailableError):
+                case.owner.validate_current_period(original, max_age_ns=MAX_AGE_NS)
+
+    run_async(scenario())

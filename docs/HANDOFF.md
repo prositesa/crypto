@@ -10,6 +10,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- SHARED-REGISTRY NOTICE/CLAIM 2026-12-02 Root Codex01a2302b / e4de / win-naji: P6 RELEASED isolated candidate on8af73e8290 for PHASE_8_EXIT_NAMES plus entry8 with unchanged COMMON3 and direct gate controls. Own branch codex/p8-exit-registry-8af-20261202; keys.py hunks only, preserve every existing row, Settings/defaults/LIVE/dependencies/financial/P6 unchanged. Exact names/criteria come from the approved B5/B6/B12/M79/M80 closing contract; no acceptance result. On primary PR205, p8_evidence_audit owns only new test_prepared_runner_boundary.py using existing BrainCallRequest; no runner/policy change. Official x86 workflow only; current scope is preparation and source proof, no runtime admission.
+
 - DECISION 2026-12-02 PHASE-EXIT-DEPENDENCY-ONLY-20261202 (Naji; published on main by P10 Root e4de, source on this branch): formal exit uses the dependency map. Open dependencies are 15 on 12 and 16 on 15; closed 3 and 5 are satisfied. Phase 7 does not wait for Phase 6 and uses test2. Kimi's build package stays with the Phase 8 owner, unmerged, acceptance open. Phase 10 pure L0 contracts are in trader_domain; plans and intel are Core orchestration. LIVE still requires 1-19. No phase GREEN and no new native target.
 
 - SHARED-TOOL CLAIM 2026-12-02 (Root Codex 01a23026 / win-naji): adopt only independently reviewed enum-alias helper cb734ec1 and pregate historical-P5 classifier d991b3cf after matching actual original bytes. Actual measured financial symbolic-code false refusals and immutable historical pin references only; current/numeric/custom/unknown checks and closed P5 records remain. No skipped check, historical record edit or phase acceptance.

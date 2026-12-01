@@ -1,14 +1,16 @@
 # ruff: noqa: INP001 -- Direct controls of the protected IMAGE implementation.
-"""CPU stage/cleanup and helper metadata controls; synthetic DATA grants no root approval."""
+"""CPU private transactions and helper controls; synthetic DATA grants no root approval."""
 
 from __future__ import annotations
 
 import dataclasses
 import hashlib
+import json
 import os
 import stat
 from pathlib import Path
-from typing import TYPE_CHECKING
+from types import SimpleNamespace
+from typing import TYPE_CHECKING, Any, cast
 
 import pytest
 from deploy.router import brain_cli_install as install
@@ -16,7 +18,7 @@ from deploy.router import brain_root_policy as policy
 from deploy.router import brain_spawn_helper as helper
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterator
 
 
 def test_ollama_file_close_failure_ignores_unrelated_outer_exception(
@@ -379,3 +381,378 @@ def test_ollama_public_install_is_held_before_any_directory_effect(
     with pytest.raises(install.CliInstallError) as caught:
         install.install_tree(verified)
     assert caught.value.code == "INSTALL_TRANSITION_HELD"
+
+
+@pytest.fixture
+def private_cpu_tree(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path]]:
+    """Unit-owned Linux DATA with an explicit synthetic custody projection.
+
+    Only custody metadata and the fixed root are injected. The v2 traversal, content
+    hashes, modes, literal links, no-replace rename, fsync and cleanup are real. This
+    neither proves uid0 custody nor admits a production/operational installation.
+    """
+    root = tmp_path / "bin"
+    root.mkdir(mode=0o755)
+    verified = _verified_stage()
+    rows = [
+        [entry.path, entry.kind, entry.mode, len(entry.content), entry.sha256, entry.target]
+        for entry in sorted(verified.ollama_entries, key=lambda entry: entry.path)
+    ]
+    pin = hashlib.sha256(
+        json.dumps(["brain.cli.tree.v2", rows], separators=(",", ":")).encode("ascii")
+    ).hexdigest()
+    row = install.OllamaApprovedBundle(
+        "artifact/ollama-linux-arm64-cpu.tar",
+        "ollama",
+        1,
+        "a" * 64,
+        1,
+        "b" * 64,
+        pin,
+        1,
+        "c" * 64,
+    )
+    real_fstat, real_stat, real_lstat = os.fstat, os.stat, Path.lstat
+
+    def projected(details: os.stat_result) -> os.stat_result:
+        fields = {name: getattr(details, name) for name in dir(details) if name.startswith("st_")}
+        fields.update(st_uid=0, st_gid=0)
+        return cast("os.stat_result", SimpleNamespace(**fields))
+
+    def fstat(descriptor: int) -> os.stat_result:
+        return projected(real_fstat(descriptor))
+
+    def details(*args: Any, **kwargs: Any) -> os.stat_result:
+        return projected(real_stat(*args, **kwargs))
+
+    def lstat(path: Path, **kwargs: Any) -> os.stat_result:
+        return projected(real_lstat(path, **kwargs))
+
+    def directory(path: Path, *, code: str) -> int:
+        assert path == root
+        assert code in {"INSTALL_PARENT", "LIST_PARENT"}
+        return os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+
+    def parents(path: Path) -> None:
+        assert path.parent == root / "ollama"
+
+    monkeypatch.setattr(install, "_BIN_ROOT", root)
+    monkeypatch.setattr(install, "_directory", directory)
+    monkeypatch.setattr(install, "_APPROVED", {("ollama", "0.40.3"): row})
+    monkeypatch.setattr(os, "fstat", fstat)
+    monkeypatch.setattr(os, "stat", details)
+    monkeypatch.setattr(Path, "lstat", lstat)
+    monkeypatch.setattr(helper, "_root_parents", parents)
+    target = root / "ollama/0.40.3"
+    try:
+        yield verified, row, target
+    finally:
+        # Pytest owns this entire synthetic namespace; make its dirs removable at teardown.
+        for directory_name, _dirs, _files in os.walk(root, followlinks=False):
+            Path(directory_name).chmod(0o700)
+
+
+def _publication(error: BaseException) -> str:
+    return next(
+        note.removeprefix("CLI_INSTALL_OLLAMA_PUBLICATION:")
+        for note in error.__notes__
+        if note.startswith("CLI_INSTALL_OLLAMA_PUBLICATION:")
+    )
+
+
+def _completed(error: BaseException) -> dict[str, object] | None:
+    for note in error.__notes__:
+        if note.startswith("CLI_INSTALL_COMPLETED_RESULT:"):
+            value = json.loads(note.removeprefix("CLI_INSTALL_COMPLETED_RESULT:"))
+            assert isinstance(value, dict)
+            return value
+    return None
+
+
+def test_private_cpu_publish_measures_v2_once_then_rechecks_existing_and_lists(
+    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    verified, row, target = private_cpu_tree
+    measure = policy.installed_tree_sha256
+    measured: list[Path] = []
+
+    def record(path: Path, provider: str, version: str) -> str:
+        assert (provider, version) == ("ollama", "0.40.3")
+        measured.append(path)
+        return measure(path, provider, version)
+
+    monkeypatch.setattr(policy, "installed_tree_sha256", record)
+    first = install._tree_transaction(verified, row)
+    assert first["status"] == "CLI_TREE_INSTALLED"
+    assert first["installed_tree_format"] == "brain.cli.tree.v2"
+    assert first["installed_tree_sha256"] == row.installed_tree_sha256
+    assert first["installed_tree_measured"] is True
+    assert first["activated"] is first["executed"] is False
+    assert len(measured) == 1
+    assert measured[0].name.startswith(".staging-0.40.3-")
+    second = install._tree_transaction(verified, row)
+    assert second == {**first, "status": "CLI_TREE_ALREADY_INSTALLED"}
+    assert measured[1] == target
+    listing = install.list_installed()
+    assert listing["rows"] == [
+        {
+            "provider": "ollama",
+            "version": "0.40.3",
+            "target_root": str(target),
+            "state": "INSTALLED",
+            "installed_tree_sha256": row.installed_tree_sha256,
+        }
+    ]
+    assert measured[2] == target
+    assert sorted(path.name for path in target.parent.iterdir()) == ["0.40.3"]
+
+
+def test_private_cpu_publish_preserves_a_different_existing_tree(
+    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
+) -> None:
+    verified, row, target = private_cpu_tree
+    install._tree_transaction(verified, row)
+    binary = target / "bin/ollama"
+    binary.chmod(0o755)
+    binary.write_bytes(b"different synthetic payload")
+    binary.chmod(0o555)
+    with pytest.raises(install.CliInstallError) as caught:
+        install._tree_transaction(verified, row)
+    assert caught.value.code == "INSTALL_TARGET_DIFFERS"
+    assert _publication(caught.value) == "NOT_PUBLISHED"
+    assert binary.read_bytes() == b"different synthetic payload"
+    assert install._listed_ollama(target, row)[0] == "DIFFERS"
+
+
+def test_private_cpu_measurement_mapping_retains_policy_cleanup_debt(
+    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _verified, row, target = private_cpu_tree
+    primary = helper.HelperError("synthetic measurement failure")
+    primary.add_note("OLLAMA_TREE_FD_CLOSE_UNCONFIRMED")
+
+    def fail(_path: Path, _provider: str, _version: str) -> str:
+        raise primary
+
+    monkeypatch.setattr(policy, "installed_tree_sha256", fail)
+    with pytest.raises(install.CliInstallError) as caught:
+        install._measure_ollama(target, row, code="INSTALL_TREE_DIGEST")
+    assert caught.value.code == "INSTALL_TREE_DIGEST"
+    assert caught.value.__notes__ == ["OLLAMA_TREE_FD_CLOSE_UNCONFIRMED"]
+
+
+def test_private_cpu_stage_digest_refusal_cleans_owned_stage(
+    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
+) -> None:
+    verified, row, target = private_cpu_tree
+    with pytest.raises(install.CliInstallError) as caught:
+        install._tree_transaction(
+            verified, dataclasses.replace(row, installed_tree_sha256="f" * 64)
+        )
+    assert caught.value.code == "INSTALL_TREE_DIGEST"
+    assert _publication(caught.value) == "NOT_PUBLISHED"
+    assert list(target.parent.iterdir()) == []
+    assert install._listed_ollama(target, row) == ("ABSENT", None)
+
+
+def test_private_cpu_no_replace_race_preserves_the_other_target(
+    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    verified, row, target = private_cpu_tree
+    rename = install._rename_new
+
+    def race(directory: int, source: str, destination: str) -> None:
+        target.mkdir(mode=0o700)
+        (target / "foreign").write_bytes(b"other transaction")
+        rename(directory, source, destination)
+
+    monkeypatch.setattr(install, "_rename_new", race)
+    with pytest.raises(install.CliInstallError) as caught:
+        install._tree_transaction(verified, row)
+    assert caught.value.code == "INSTALL_TARGET_RACE"
+    assert _publication(caught.value) == "NOT_PUBLISHED"
+    assert (target / "foreign").read_bytes() == b"other transaction"
+    assert list(target.parent.iterdir()) == [target]
+
+
+@pytest.mark.parametrize("failure", ["refusal", "error", "cancel"])
+def test_private_cpu_rename_failure_or_ambiguous_result_keeps_owning_error(
+    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
+    monkeypatch: pytest.MonkeyPatch,
+    failure: str,
+) -> None:
+    verified, row, target = private_cpu_tree
+    rename = install._rename_new
+    primary: BaseException = (
+        install.CliInstallError("INSTALL_IO")
+        if failure == "refusal"
+        else OSError("synthetic post-rename fault")
+        if failure == "error"
+        else KeyboardInterrupt()
+    )
+
+    def fail(directory: int, source: str, destination: str) -> None:
+        if failure != "refusal":
+            rename(directory, source, destination)
+        raise primary
+
+    monkeypatch.setattr(install, "_rename_new", fail)
+    expected = KeyboardInterrupt if failure == "cancel" else install.CliInstallError
+    with pytest.raises(expected) as caught:
+        install._tree_transaction(verified, row)
+    if failure != "error":
+        assert caught.value is primary
+    assert _publication(caught.value) == (
+        "NOT_PUBLISHED" if failure == "refusal" else "RENAME_UNCONFIRMED"
+    )
+    assert target.exists() is (failure != "refusal")
+    assert not any(path.name.startswith(".staging-") for path in target.parent.iterdir())
+    assert _completed(caught.value) is None
+
+
+@pytest.mark.parametrize("failure", ["error", "cancel"])
+@pytest.mark.parametrize("existing", [False, True])
+def test_private_cpu_parent_sync_debt_preserves_tree_and_recheck_can_finish(
+    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
+    monkeypatch: pytest.MonkeyPatch,
+    failure: str,
+    existing: bool,
+) -> None:
+    verified, row, target = private_cpu_tree
+    if existing:
+        install._tree_transaction(verified, row)
+    sync = os.fsync
+    failed = False
+    primary = (
+        OSError("synthetic parent sync failure") if failure == "error" else KeyboardInterrupt()
+    )
+
+    def fail(descriptor: int) -> None:
+        nonlocal failed
+        if target.exists() and not failed:
+            failed = True
+            raise primary
+        sync(descriptor)
+
+    monkeypatch.setattr(os, "fsync", fail)
+    expected = install.CliInstallError if failure == "error" else KeyboardInterrupt
+    with pytest.raises(expected) as caught:
+        install._tree_transaction(verified, row)
+    assert _publication(caught.value) == (
+        "EXISTING_VERIFIED_UNCONFIRMED" if existing else "PUBLISHED_UNCONFIRMED"
+    )
+    assert _completed(caught.value) is None
+    assert target.is_dir()
+    assert policy.installed_tree_sha256(target, "ollama", "0.40.3") == row.installed_tree_sha256
+    assert install._tree_transaction(verified, row)["status"] == "CLI_TREE_ALREADY_INSTALLED"
+
+
+def test_private_cpu_primary_keeps_owned_cleanup_debt_without_removing_unknown_entry(
+    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    verified, row, target = private_cpu_tree
+    primary = install.CliInstallError("INSTALL_IO")
+    stage: Path | None = None
+
+    def fail(_directory: int, source: str, _destination: str) -> None:
+        nonlocal stage
+        stage = target.parent / source
+        stage.chmod(0o700)
+        (stage / "unknown").write_bytes(b"keep unknown DATA")
+        raise primary
+
+    monkeypatch.setattr(install, "_rename_new", fail)
+    with pytest.raises(install.CliInstallError) as caught:
+        install._tree_transaction(verified, row)
+    assert caught.value is primary
+    assert stage is not None
+    assert caught.value.residue == (stage.name,)
+    assert (stage / "unknown").read_bytes() == b"keep unknown DATA"
+    assert not target.exists()
+
+
+def test_private_cpu_primary_survives_cancelled_cleanup_close(
+    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    verified, row, target = private_cpu_tree
+    primary = install.CliInstallError("INSTALL_IO")
+    close = os.close
+    armed = False
+
+    def fail(_directory: int, _source: str, _destination: str) -> None:
+        nonlocal armed
+        armed = True
+        raise primary
+
+    def cancelled_close(descriptor: int) -> None:
+        nonlocal armed
+        close(descriptor)
+        if armed:
+            armed = False
+            raise KeyboardInterrupt
+
+    monkeypatch.setattr(install, "_rename_new", fail)
+    monkeypatch.setattr(os, "close", cancelled_close)
+    with pytest.raises(install.CliInstallError) as caught:
+        install._tree_transaction(verified, row)
+    assert caught.value is primary
+    assert caught.value.residue
+    assert "CLI_INSTALL_REMOVE_FAILED" in caught.value.__notes__
+    assert not target.exists()
+
+
+@pytest.mark.parametrize("failure", ["error", "cancel"])
+def test_private_cpu_completed_result_survives_postpublish_retirement_failure(
+    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
+    monkeypatch: pytest.MonkeyPatch,
+    failure: str,
+) -> None:
+    verified, row, target = private_cpu_tree
+    close = os.close
+    armed = True
+    failed_fds: list[int] = []
+    primary = OSError("synthetic close failure") if failure == "error" else KeyboardInterrupt()
+
+    def fail(descriptor: int) -> None:
+        nonlocal armed
+        close(descriptor)
+        if target.exists() and armed:
+            armed = False
+            failed_fds.append(descriptor)
+            raise primary
+
+    monkeypatch.setattr(os, "close", fail)
+    expected = install.CliInstallError if failure == "error" else KeyboardInterrupt
+    with pytest.raises(expected) as caught:
+        install._tree_transaction(verified, row)
+    assert _publication(caught.value) == "DURABLE"
+    result = _completed(caught.value)
+    assert result is not None
+    assert result["status"] == "CLI_TREE_INSTALLED"
+    assert result["installed_tree_format"] == "brain.cli.tree.v2"
+    assert result["installed_tree_sha256"] == row.installed_tree_sha256
+    assert "CLI_INSTALL_CLOSE_FAILED" in caught.value.__notes__
+    assert target.is_dir()
+    assert failed_fds
+    for descriptor in failed_fds:
+        with pytest.raises(OSError) as closed:  # noqa: PT011 -- Exact errno below.
+            os.fstat(descriptor)
+        assert closed.value.errno == 9
+
+
+def test_private_cpu_mechanics_do_not_weaken_actual_unit_uid_custody(tmp_path: Path) -> None:
+    assert os.geteuid() == 1000
+    target = tmp_path / "tree"
+    target.mkdir(mode=0o555)
+    try:
+        with pytest.raises(helper.HelperError):
+            policy.ollama_tree_sha256(target)
+    finally:
+        target.chmod(0o700)

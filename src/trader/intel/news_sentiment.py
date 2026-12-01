@@ -362,7 +362,7 @@ class NewsSentimentPrefilter:
                     continue
                 attempt = await self._classify(request, cleanup_deadline_ns)
                 if attempt.late_observation is not None:
-                    late_observations.append(attempt.late_observation)
+                    pass
                 if attempt.evidence is not None:
                     result = attempt.evidence
                     completed.append(result)

@@ -564,14 +564,19 @@ class Portal:
 
     @classmethod
     async def start(cls) -> Portal:
-        settings = portal_server.ServerSettings(HOST, PORT, CORE_PATH, TLS_DIRECTORY)
+        settings = portal_server.ServerSettings(HOST, PORT, CORE_PATH)
         policy = PortalRequestPolicy(f"{HOST}:{PORT}", (HOST,))
         application = portal_app.create_app(CORE_PATH, policy)
         mounted = [row.app for row in application.routes if isinstance(row, Mount)]
         assert len(mounted) == 1
         assert isinstance(mounted[0], portal_app._Runtime)
         runtime = mounted[0]
-        server = portal_server.build_server(settings, application)
+        # The native control generates this synthetic pair; production uses inherited FD7.
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
+        context.options |= ssl.OP_NO_COMPRESSION
+        context.load_cert_chain(str(TLS_DIRECTORY / "cert.pem"), str(TLS_DIRECTORY / "key.pem"))
+        server = portal_server.build_server(settings, application, tls_context=context)
         assert server.config.ssl is not None
         assert server.config.ssl.minimum_version == ssl.TLSVersion.TLSv1_2
         assert server.config.proxy_headers is False

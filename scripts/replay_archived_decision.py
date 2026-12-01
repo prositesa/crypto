@@ -88,13 +88,13 @@ def _worker() -> None:
     job = Path(_MOUNT)
     archive = job / "source.zip"
     _validated_bundle(archive.read_bytes())
-    release = (job / "release").read_text(encoding="ascii")
+    release = (job / "release").read_text(encoding="utf-8")
     _require_release(release)
     sys.path.insert(0, f"{archive}/src")
     from trader_domain.risk_records import content_hash  # noqa: PLC0415 -- Only the authenticated historical child imports domain code.
     from trader_domain.risk_replay import decode_decision_context  # noqa: PLC0415
 
-    external = (job / "context-hash").read_text(encoding="ascii")
+    external = (job / "context-hash").read_text(encoding="utf-8")
     raw = (job / "context").read_bytes()
     record = (job / "record").read_bytes()
     context = decode_decision_context(raw, expected_context_hash=external)
@@ -148,8 +148,8 @@ def _host(args: argparse.Namespace) -> int:
         job.mkdir()
         (job / "context").write_bytes(args.context.read_bytes())
         (job / "record").write_bytes(args.record.read_bytes())
-        (job / "context-hash").write_text(args.context_hash, encoding="ascii")
-        (job / "release").write_text(args.release_sha256, encoding="ascii")
+        (job / "context-hash").write_text(args.context_hash, encoding="utf-8")
+        (job / "release").write_text(args.release_sha256, encoding="utf-8")
         (job / "source.zip").write_bytes(package)
         (job / "worker.py").write_bytes(Path(__file__).read_bytes())
         log = root / "replay.log"

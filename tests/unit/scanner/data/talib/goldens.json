@@ -1,0 +1,14 @@
+{
+  "schema": "p10-talib-hand-goldens/1",
+  "origin": "HAND_DERIVED_PENDING_LINUX: rational identities, never claimed captured native output",
+  "ema20_unit_ramp": {"closes_first": 1, "closes_last": 24, "begin": 19, "exact": ["21/2", "23/2", "25/2", "27/2", "29/2"]},
+  "ema50_unit_ramp": {"closes_first": 1, "closes_last": 54, "begin": 49, "exact": ["51/2", "53/2", "55/2", "57/2", "59/2"]},
+  "atr_first_range_30_then_2": {"bars": 16, "close": "100", "first_high": "115", "first_low": "85", "later_high": "101", "later_low": "99", "raw_begin": 14, "raw_exact": ["2", "2"], "bridge_original_begin": 13, "bridge_exact": ["4", "27/7", "365/98"]},
+  "rsi14_up": {"begin": 14, "exact": "100"},
+  "rsi14_down": {"begin": 14, "exact": "0"},
+  "rsi14_flat": {"begin": 14, "native_exact": "0", "product": null},
+  "rsi14_tiny_positive_change": {"closes": "n * 2^-50, n=1..20", "native_exact": "0", "product_exact": "100", "reason": "TA_IS_ZERO uses strict magnitude <1e-14; product keeps exact nonzero gains"},
+  "donchian20": {"prior_highs": "101..120", "prior_lows": "81..100", "high": "120", "low": "81", "equal": "INSIDE", "above": "UP", "below": "DOWN"},
+  "adx14_flat_or_trend": {"native_begin": 27, "product_minimum_bars": 29, "flat": "0", "trend": "100"},
+  "adx14_seed_difference": {"closes": "100, 114 repeated13, 100 repeated15; H=C+2,L=C-2", "native_begin": 27, "native_exact": "100/27", "product_exact": "0", "reason": "C initial13 directional movements are smoothed before transition14; product seeds all14. This is a recorded contract difference, not a repaired native result."}
+}

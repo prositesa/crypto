@@ -612,6 +612,8 @@ async def _start_brain(
         brain = ports.brain_factory(settings, ports.clock, ports.log)
         owned.push_async_callback(brain.close)
         if type(brain) is BrainService:
+            if ports.bootstrap is not None:
+                brain.bind_charter_reader(ports.bootstrap.reads)
             bind_market(brain, settings, hub, exchange_time)
         await brain.start()
         if type(brain) is BrainService and type(core) is CoreServer and brain.admin is not None:

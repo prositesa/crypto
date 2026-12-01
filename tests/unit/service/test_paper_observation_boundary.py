@@ -8,6 +8,7 @@ import pytest
 from tests.unit.risk.engine_support import entry_case
 from tests.unit.risk.support import make_intent
 from tests.unit.risk.test_engine_evaluate import _rig, _world
+from tests.unit.service.test_native_paper_fresh_bootstrap import _note_original_funding_pair_failure
 from tests.unit.service.test_native_paper_initial_state import (
     InitialInputs,
     actual_initial_case,
@@ -98,7 +99,8 @@ def test_actual_paper_repository_observation_preserves_hold_and_other_failures(
                 )
                 assert len(received) == count
 
-    asyncio.run(scenario())
+    with _note_original_funding_pair_failure():
+        asyncio.run(scenario())
 
 
 def test_non_native_paper_repository_never_observes_a_paper_full(

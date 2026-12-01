@@ -297,3 +297,119 @@ def test_error_after_actual_worker_birth_keeps_owner_until_retirement(
             lease.close()
         listener.stop()
     assert listener.connection_count == 0
+
+
+def _contains_failure(error: BaseException, target: BaseException) -> bool:
+    if error is target:
+        return True
+    if isinstance(error, BaseExceptionGroup):
+        return any(_contains_failure(item, target) for item in error.exceptions)
+    return error.__cause__ is not None and _contains_failure(error.__cause__, target)
+
+
+def test_maintenance_partial_accept_start_keeps_owner_until_worker_retires(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tests.safebox.test_unrestored_root_runtime import maintenance  # noqa: PLC0415 -- Existing Root owner fixture.
+
+    path = tmp_path / "root.sock"
+    listener = maintenance(path)
+    entered, release = threading.Event(), threading.Event()
+    client, accepted = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+    worker: list[threading.Thread] = []
+    leases: list[AcceptedConnection] = []
+    primary = OSError("public partial maintenance start")
+    original_start = threading.Thread.start
+
+    def handler(_lease: AcceptedConnection) -> None:
+        entered.set()
+        assert release.wait(_WAIT)
+
+    def fail_after_birth(thread: threading.Thread) -> None:
+        original_start(thread)
+        if thread.name != "sbox-maintenance-root":
+            return
+        listener._handler = handler
+        policy = listener._admission.policy.peers[0]
+        lease = listener._admission._reserve(accepted, policy, os.getpid())
+        leases.append(lease)
+        listener._spawn(lease)
+        worker.append(listener._live[lease])
+        assert entered.wait(_WAIT)
+        raise primary
+
+    monkeypatch.setattr(threading.Thread, "start", fail_after_birth)
+    try:
+        with pytest.raises((OSError, BaseExceptionGroup)) as caught:
+            listener.start_root_maintenance(SystemClock())
+        assert _contains_failure(caught.value, primary)
+        assert len(worker) == 1
+        assert worker[0].is_alive()
+        assert path.is_socket()
+        os.fstat(listener._maintenance_owner.lock)
+    finally:
+        release.set()
+        if worker:
+            join(worker[0])
+        if listener._thread is not None and listener._thread.ident is not None:
+            join(listener._thread)
+        client.close()
+        if leases:
+            if not leases[0].closed:
+                leases[0].close()
+        else:
+            accepted.close()
+        listener.stop()
+    assert not path.exists()
+
+
+def test_maintenance_socket_close_failure_still_retires_its_worker(
+    tmp_path: Path,
+) -> None:
+    from tests.safebox.test_unrestored_root_runtime import maintenance  # noqa: PLC0415 -- Existing Root owner fixture.
+
+    path = tmp_path / "root.sock"
+    listener = maintenance(path)
+    listener.start_root_maintenance(SystemClock())
+    entered = threading.Event()
+    client, accepted = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+    policy = listener._admission.policy.peers[0]
+    lease = listener._admission._reserve(accepted, policy, os.getpid())
+    original_socket = listener._socket
+    assert original_socket is not None
+    primary = OSError("public close uncertainty")
+
+    def handler(real_lease: AcceptedConnection) -> None:
+        entered.set()
+        with suppress(OSError, ValueError):
+            real_lease.receive(1, _WAIT)
+
+    class CloseAfterEffect:
+        def close(self) -> None:
+            original_socket.close()
+            raise primary
+
+    listener._handler = handler
+    worker: threading.Thread | None = None
+    try:
+        listener._spawn(lease)
+        worker = listener._live[lease]
+        assert entered.wait(_WAIT)
+        listener._socket = CloseAfterEffect()  # type: ignore[assignment]  # Only inject after the actual close syscall.
+        with pytest.raises((OSError, BaseExceptionGroup)) as caught:
+            listener.stop()
+        assert _contains_failure(caught.value, primary)
+        assert not worker.is_alive()
+        assert lease.closed
+        assert path.is_socket()
+        os.fstat(listener._maintenance_owner.lock)
+    finally:
+        listener._socket = original_socket
+        lease.shutdown()
+        if worker is not None:
+            join(worker)
+        client.close()
+        if not lease.closed:
+            lease.close()
+        listener.stop()
+    assert not path.exists()

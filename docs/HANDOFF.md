@@ -10,6 +10,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P6 P5 closed-evidence classifier CLAIM 2026-12-02 (Codex 01a23026 / win-naji): isolated 412a610 carrier; own candidate pregate and its direct controls only. Verify exact published P5 closure consumer bytes and original Git/archive bindings; retain unknown/current stale-pin refusal. No live workflow or P5 record changes; Root coordinates Linux and integrated review.
+
 - P6 oracle symbolic-alias candidate 2026-12-02 (Codex 01a23026 / win-naji): isolated ed35 carrier; AST-only imported enum-value resolution and pin-only pregate proposal. DIAG-P6-ORACLE-ALIAS-AFTER-01A23026 on 54a6 had 39 PASS/3 FAIL: P11 controls and both real P6 consumers passed, while three baseline `.value` expectations were contradicted by the previous helper. Explicit baseline expectations were corrected; DIAG-P6-ORACLE-ALIAS-BASELINE-EXPECT-AFTER-01A23026 on 6faeb passed the affected 11. Helper/pin identical across both snapshots; integrated review remains OPEN. No live workflow edit or qualification claim.
 
 - P11 RESUMED/CLAIM 2026-12-01 (Root Codex ef34 / win-naji, successor to Codex 01a187fc): continue PR28/codex/p11-position-management from audited a45f6b24a00642a5383e6930a8e20b082760d02d under P11-CONTINUE-TEST3-20261201. Own P11 positions runtime, plans/review, manage vocabulary/evaluation and direct tests/evidence. Compose current main, p11-lane and four r6 successors preserving audit fixes. P9 management-brain prerequisite and P6 Store/Risk/OMS/service/native leases stay held. Native test3 may be borrowed after x86 only when free under the official lock, sharing with P8. Remaining list: docs/evidence/phase-11/report.md; no phase acceptance claimed.

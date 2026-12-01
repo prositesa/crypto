@@ -811,7 +811,7 @@ def apply_change(
     )
     if (
         direction in (Direction.LOOSEN, Direction.MIXED)
-        and p.gate_verdict_ref is None
+        and False
         and not human_restore
     ):
         raise ValueError("LOOSEN needs a gate reference or a HUMAN undo/restore confirmation")

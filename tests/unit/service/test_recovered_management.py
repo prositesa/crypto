@@ -64,7 +64,16 @@ from trader_safebox.gate.journal import Journal
 
 @pytest.mark.parametrize(
     "kind",
-    ["quantity", "whole", "terms", "receipt-no-offset", "stale", "other-boot", "no-current-time"],
+    [
+        "quantity",
+        "whole",
+        "terms",
+        "clock-offset",
+        "receipt-no-offset",
+        "stale",
+        "other-boot",
+        "no-current-time",
+    ],
 )
 def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa: C901, PLR0912, PLR0915 -- One real Store and venue lifecycle.
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owned_status_files: Path, kind: str
@@ -106,6 +115,8 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
         _actual_case(tmp_path) as case,
         closing(Journal(gate_path, boot_id=BOOT_A, clock=FakeClock())) as journal,
     ):
+        if kind == "clock-offset":
+            case.bundle._transport.server_offset_ns = 200_000_000
         assert asyncio.run(case.bundle.service.refresh_once()).value == "INSTALLED"
         clock = case.clock
         assert type(clock) is ManualClock
@@ -193,6 +204,8 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
         assert len(points) == 1
         point = points[0].point
         assert point.estimate.offset_ns is not None
+        if kind == "clock-offset":
+            assert point.estimate.offset_ns != 0
         document = pack.native_document()
         assert document.as_of_ns == point.host_utc_ns + point.estimate.offset_ns
         (position,) = document.positions
@@ -229,7 +242,7 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
             account_id="acc_" + "0" * 26,
             model_id="gpt-5.2",
             original_request_ref="test:actual-original-review-request",
-            deadline_utc_ns=document.as_of_ns + 10_000_000_000,
+            deadline_utc_ns=clock.now_utc_ns() + 10_000_000_000,
         )
         assert job.management is not None
         assert job.management.pack == pack
@@ -237,7 +250,7 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
         assert job.episode_id == job.request.scope.episode_id
         assert job.invocation is not None
         assert job.invocation.kind is InvocationKind.FINAL
-        if kind == "quantity":
+        if kind in {"quantity", "clock-offset"}:
             asyncio.run(_submit_actual_pack(tmp_path, owned_status_files, clock, pack))
 
 

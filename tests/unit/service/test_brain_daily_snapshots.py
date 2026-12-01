@@ -27,9 +27,11 @@ from trader.config.secret_scan import looks_like_prompt_secret
 from trader.config.settings import build_settings
 from trader.marketdata.events import MarketEvent, MarketEventKind
 from trader.sys.service.brain import BrainService
+from trader.sys.service.brain_account_context import AccountContextPublisher, ContextIdentity
 from trader.sys.service.brain_admin import BrainAdmin, SettingsFile, SettingsRefusedError, snapshot
 from trader.sys.service.brain_packs import PackStore, PackStoreError
 from trader.sys.service.brain_snapshots import daily_score_policy, production_daily_snapshots
+from trader.sys.service.brain_status_listener import BrainStatusListener
 from trader.sys.service.server import BRAIN_PARENT_MODE, BrainServer
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_records import DailySnapshotPlannedRecord
@@ -535,5 +537,62 @@ def test_service_close_joiners_retain_owned_cleanup_and_its_original_error(
                 assert service.runtime._closed
             finally:
                 await retire_close_callers(service, gate, callers, cancelled, failure)
+
+    asyncio.run(run())
+
+
+class IdentityReadData:
+    """Declared read-port DATA, never native identity or charter approval."""
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def measure(self) -> ContextIdentity:
+        self.calls += 1
+        return ContextIdentity("01234567-0123-4567-89ab-0123456789ab", "kernel-global")
+
+
+def test_context_identity_port_returns_same_publisher_reader_without_measuring(
+    tmp_path: Path,
+) -> None:
+    async def run() -> None:
+        absent = tmp_path / "absent"
+        absent.mkdir(mode=0o700)
+        async with service_world(absent) as given:
+            assert given.service.context_identity_reader is None
+        base = build_settings(valid_bootstrap())
+        policy, models = snapshot(base)
+        clock = make_hub().clock
+        directory = tmp_path / "identity-journal"
+        directory.mkdir(mode=0o700)
+        with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
+            runtime = BrainRuntime(
+                journal,
+                clock,
+                policy,
+                {},
+                models,
+                prompt_guard=looks_like_prompt_secret,
+                charter_hash=None,
+            )
+            identity = IdentityReadData()
+            contexts = AccountContextPublisher(journal, clock, identity)
+            runtime.bind_status_contexts(contexts)
+            listener = BrainStatusListener(runtime, contexts, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+            service = BrainService(
+                runtime,
+                BrainServer(runtime, path=tmp_path / "identity.sock", socket_gid=os.getegid()),
+                journal,
+                Log(),
+                status_listener=listener,
+            )
+            try:
+                first, second = service.context_identity_reader, service.context_identity_reader
+                assert first is identity
+                assert second is first
+                assert identity.calls == 0
+                assert journal.replay() == ()
+            finally:
+                await service.close()
 
     asyncio.run(run())

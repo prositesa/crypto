@@ -504,6 +504,26 @@ class EconomicStore:
         entry = self._entry_meta(venue, segment, symbol, client_id)
         return None if entry is None else entry[1]
 
+    def entry_stops(self, venue: Venue, segment: str, symbol: str) -> tuple[Decimal, ...]:
+        """Read retained declarations for this exact account scope, without venue history."""
+        with self._ledger.transaction() as tx:
+            rows = tx.rows(
+                "SELECT e.client_id,e.arming,l.kind,l.fields FROM guard_economic_entry AS e "
+                "LEFT JOIN ledger AS l ON l.seq=e.ledger_seq "
+                "WHERE e.venue=? AND e.segment=? AND e.symbol=?",
+                (venue.value, segment, symbol),
+            )
+        stops: list[Decimal] = []
+        for client_id, arming, kind, fields in rows:
+            if type(client_id) is not str or not client_id:
+                raise EconomicStateError("original entry lineage is unavailable")
+            _, declared = self._validated_entry(
+                venue, segment, symbol, client_id, (arming, kind, fields)
+            )
+            if declared is not None:
+                stops.append(declared)
+        return tuple(stops)
+
     def _entry_meta(
         self, venue: Venue, segment: str, symbol: str, client_id: str
     ) -> tuple[bool, Decimal | None] | None:
@@ -511,7 +531,13 @@ class EconomicStore:
             rows = tx.rows(_ENTRY_RECEIPT, (venue.value, segment, symbol, client_id))
         if not rows:
             return None
-        arming, kind, fields = rows[0]
+        return self._validated_entry(venue, segment, symbol, client_id, rows[0])
+
+    @staticmethod
+    def _validated_entry(
+        venue: Venue, segment: str, symbol: str, client_id: str, row: tuple[object, ...]
+    ) -> tuple[bool, Decimal | None]:
+        arming, kind, fields = row
         if (
             type(arming) is not int
             or arming not in (0, 1)

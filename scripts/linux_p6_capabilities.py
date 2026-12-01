@@ -6,7 +6,10 @@ import ctypes
 import errno
 import json
 import os
+import re
 import select
+import shutil
+import socket
 import stat
 import sys
 from pathlib import Path
@@ -22,6 +25,189 @@ _MS_NODEV = 4
 _MS_NOEXEC = 8
 _MS_REC = 16384
 _MS_PRIVATE = 1 << 18
+_BUILDER_NAMES = ("docker", "buildctl", "buildah", "podman")
+_BUILDER_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+_BUILDER_SOCKETS = {
+    "docker": "/run/docker.sock",
+    "podman": "/run/podman/podman.sock",
+    "buildkit": "/run/buildkit/buildkitd.sock",
+}
+_VERSION_REQUEST = b"GET /version HTTP/1.0\r\nHost: localhost\r\nConnection: close\r\n\r\n"
+_VERSION_NUMBER = re.compile(r"[0-9]+(?:\.[0-9]+){1,3}(?:[-+][A-Za-z0-9.]+)?")
+_API_NUMBER = re.compile(r"[0-9]+\.[0-9]+")
+_VERSION_MAX = 48
+_API_MAX = 16
+
+
+def _builder_wait(timer: int, link: socket.socket, *, writing: bool) -> None:
+    reads = [timer] if writing else [timer, link]
+    ready, _, _ = select.select(reads, [link] if writing else [], [])
+    if timer in ready:
+        raise TimeoutError("capability deadline expired")
+
+
+def _builder_exchange(timer: int, link: socket.socket, path: str) -> bytes:  # noqa: C901, PLR0912 -- Fixed one-request socket lifetime.
+    link.setblocking(False)  # noqa: FBT003 -- Native socket API takes a positional boolean.
+    code = link.connect_ex(path)
+    if code not in (0, errno.EINPROGRESS, errno.EAGAIN, errno.EWOULDBLOCK):
+        raise OSError(code, "local daemon connect")
+    if code:
+        _builder_wait(timer, link, writing=True)
+        code = link.getsockopt(socket.SOL_SOCKET, socket.SO_ERROR)
+        if code:
+            raise OSError(code, "local daemon connect")
+    sent = 0
+    while sent < len(_VERSION_REQUEST):
+        _builder_wait(timer, link, writing=True)
+        try:
+            count = link.send(_VERSION_REQUEST[sent:])
+        except BlockingIOError:
+            continue
+        if count <= 0:
+            raise OSError(errno.EPIPE, "local daemon send")
+        sent += count
+    data = bytearray()
+    while True:
+        _builder_wait(timer, link, writing=False)
+        try:
+            block = link.recv(min(4096, _LIMIT + 1 - len(data)))
+        except BlockingIOError:
+            continue
+        if not block:
+            return bytes(data)
+        data.extend(block)
+        if len(data) > _LIMIT:
+            raise ValueError("local daemon version too large")
+        head, marker, body = data.partition(b"\r\n\r\n")
+        if marker:
+            lines = head.split(b"\r\n")
+            if any(line.lower().startswith(b"transfer-encoding:") for line in lines[1:]):
+                return bytes(data)
+            if not lines[0].startswith((b"HTTP/1.0 200 ", b"HTTP/1.1 200 ")):
+                return bytes(data)
+            lengths = [
+                line.partition(b":")[2].strip()
+                for line in lines[1:]
+                if line.lower().startswith(b"content-length:")
+            ]
+            if len(lengths) == 1 and lengths[0].isdigit():
+                size = int(lengths[0])
+                if size > _LIMIT:
+                    raise ValueError("local daemon version too large")
+                if len(body) >= size:
+                    return bytes(data)
+
+
+def _builder_decode(raw: bytes) -> dict[str, Any]:  # noqa: PLR0911 -- Closed read-only version response.
+    head, marker, body = raw.partition(b"\r\n\r\n")
+    headers = head.split(b"\r\n")
+    if not marker or not headers[0].startswith((b"HTTP/1.0 ", b"HTTP/1.1 ")):
+        return {"status": "MALFORMED"}
+    if not headers[0].startswith((b"HTTP/1.0 200 ", b"HTTP/1.1 200 ")):
+        return {"status": "UNSUPPORTED"}
+    if any(line.lower().startswith(b"transfer-encoding:") for line in headers[1:]):
+        return {"status": "UNSUPPORTED"}
+    lengths = [
+        line.partition(b":")[2].strip()
+        for line in headers[1:]
+        if line.lower().startswith(b"content-length:")
+    ]
+    if len(lengths) > 1 or (lengths and (not lengths[0].isdigit() or int(lengths[0]) != len(body))):
+        return {"status": "MALFORMED"}
+
+    def unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        result: dict[str, Any] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate daemon version field")
+            result[key] = value
+        return result
+
+    document = json.loads(body, object_pairs_hook=unique)
+    if type(document) is not dict:
+        return {"status": "MALFORMED"}
+    version, api = document.get("Version"), document.get("ApiVersion")
+    system, architecture = document.get("Os"), document.get("Arch")
+    if (
+        type(version) is not str
+        or len(version) > _VERSION_MAX
+        or _VERSION_NUMBER.fullmatch(version) is None
+        or type(api) is not str
+        or len(api) > _API_MAX
+        or _API_NUMBER.fullmatch(api) is None
+        or type(system) is not str
+        or type(architecture) is not str
+    ):
+        return {"status": "MALFORMED"}
+    return {
+        "status": "OK",
+        "version": version,
+        "api": api,
+        "os": system if system == "linux" else "OTHER",
+        "arch": architecture
+        if architecture in {"arm64", "aarch64", "amd64", "x86_64"}
+        else "OTHER",
+    }
+
+
+def _builder_version(timer: int, path: str) -> dict[str, Any]:
+    link: socket.socket | None = None
+    primary: BaseException | None = None
+    cleanup: BaseException | None = None
+    result: dict[str, Any] = {"status": "MALFORMED"}
+    try:
+        link = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM | socket.SOCK_CLOEXEC)
+        result = _builder_decode(_builder_exchange(timer, link, path))
+    except TimeoutError as error:
+        primary = error
+    except OSError as error:
+        result = _result_error(error)
+    except (ValueError, UnicodeError):
+        result = {"status": "MALFORMED"}
+    except BaseException as error:  # noqa: BLE001 -- Retire the socket before propagating cancellation.
+        primary = error
+    finally:
+        if link is not None:
+            try:
+                link.close()
+            except BaseException as error:  # noqa: BLE001 -- Preserve both the actual operation and close error.
+                cleanup = error
+    if primary is not None and cleanup is not None:
+        raise BaseExceptionGroup("builder version cleanup", [primary, cleanup]) from None
+    if primary is not None:
+        raise primary
+    if cleanup is not None:
+        raise cleanup
+    return result
+
+
+def _builder_facts(timer: int) -> dict[str, Any]:
+    executables: dict[str, object] = {}
+    for name in _BUILDER_NAMES:
+        path = shutil.which(name, path=_BUILDER_PATH)
+        executables[name] = (
+            {"status": "FOUND", "path": path}
+            if path is not None
+            else {"status": "NOT_FOUND_OR_INACCESSIBLE"}
+        )
+    sockets: dict[str, object] = {}
+    daemons: dict[str, object] = {}
+    for name, path in _BUILDER_SOCKETS.items():
+        try:
+            info = Path(path).lstat()
+        except FileNotFoundError:
+            sockets[name] = {"status": "ABSENT"}
+        except OSError as error:
+            sockets[name] = _result_error(error)
+        else:
+            sockets[name] = {"status": "SOCKET" if stat.S_ISSOCK(info.st_mode) else "OTHER"}
+        if name != "buildkit":
+            daemons[name] = (
+                _builder_version(timer, path)
+                if sockets[name] == {"status": "SOCKET"}
+                else {"status": "NOT_ATTEMPTED"}
+            )
+    return {"executables": executables, "sockets": sockets, "daemons": daemons}
 
 
 def _result_error(error: OSError) -> dict[str, Any]:
@@ -240,6 +426,7 @@ def run(
     signals: Any,  # noqa: ANN401 -- Existing native owner and handlers.
 ) -> dict[str, Any]:
     """The protected Root caller owns this fixed mountpoint, never a caller path."""
+    builder = _builder_facts(timer)
     base = Path(__file__).resolve().parent.parent.parent.parent
     path = base / "p6-capabilities-mount"
     path.mkdir(mode=0o700)
@@ -252,4 +439,5 @@ def run(
         raise RuntimeError("capability directory refused")
     value = _run_owned(control, timer, signals, path, (info.st_dev, info.st_ino))
     _retire_mountpoint(path, info, value)
+    value["builder"] = builder
     return value

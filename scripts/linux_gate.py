@@ -11897,6 +11897,80 @@ def router_findings(job: RouterJob, result: Mapping[str, Any]) -> list[str]:
 
 
 _NAMESPACE_IDENTITY_FIELDS = 2
+_P6_BUILDER_VERSION_MAX = 48
+_P6_BUILDER_API_MAX = 16
+
+
+def _p6_builder_facts_valid(value: object) -> bool:  # noqa: C901, PLR0911, PLR0912 -- Closed diagnostic DATA, never IMAGE acceptance.
+    if type(value) is not dict or set(value) != {"executables", "sockets", "daemons"}:
+        return False
+    executables, sockets, daemons = value["executables"], value["sockets"], value["daemons"]
+    names = {"docker", "buildctl", "buildah", "podman"}
+    directories = {"/usr/local/sbin", "/usr/local/bin", "/usr/sbin", "/usr/bin", "/sbin", "/bin"}
+    if type(executables) is not dict or set(executables) != names:
+        return False
+    for name, item in executables.items():
+        if item == {"status": "NOT_FOUND_OR_INACCESSIBLE"}:
+            continue
+        if (
+            type(item) is not dict
+            or set(item) != {"status", "path"}
+            or item["status"] != "FOUND"
+            or type(item["path"]) is not str
+            or item["path"] not in {directory + "/" + name for directory in directories}
+        ):
+            return False
+    if type(sockets) is not dict or set(sockets) != {"docker", "podman", "buildkit"}:
+        return False
+    for item in sockets.values():
+        if item in ({"status": "ABSENT"}, {"status": "SOCKET"}, {"status": "OTHER"}):
+            continue
+        if (
+            type(item) is not dict
+            or set(item) != {"status", "errno", "name"}
+            or item["status"] != "REFUSED"
+            or type(item["errno"]) is not int
+            or item["errno"] < 0
+            or item["name"] != errno.errorcode.get(item["errno"], "UNKNOWN")
+        ):
+            return False
+    if type(daemons) is not dict or set(daemons) != {"docker", "podman"}:
+        return False
+    for name, item in daemons.items():
+        if sockets[name] != {"status": "SOCKET"}:
+            if item != {"status": "NOT_ATTEMPTED"}:
+                return False
+            continue
+        if item in ({"status": "MALFORMED"}, {"status": "UNSUPPORTED"}):
+            continue
+        if type(item) is not dict:
+            return False
+        if item.get("status") == "REFUSED":
+            if (
+                set(item) != {"status", "errno", "name"}
+                or type(item["errno"]) is not int
+                or item["errno"] < 0
+                or item["name"] != errno.errorcode.get(item["errno"], "UNKNOWN")
+            ):
+                return False
+            continue
+        if (
+            set(item) != {"status", "version", "api", "os", "arch"}
+            or item["status"] != "OK"
+            or type(item["version"]) is not str
+            or len(item["version"]) > _P6_BUILDER_VERSION_MAX
+            or re.fullmatch(r"[0-9]+(?:\.[0-9]+){1,3}(?:[-+][A-Za-z0-9.]+)?", item["version"])
+            is None
+            or type(item["api"]) is not str
+            or len(item["api"]) > _P6_BUILDER_API_MAX
+            or re.fullmatch(r"[0-9]+\.[0-9]+", item["api"]) is None
+            or type(item["os"]) is not str
+            or item["os"] not in {"linux", "OTHER"}
+            or type(item["arch"]) is not str
+            or item["arch"] not in {"arm64", "aarch64", "amd64", "x86_64", "OTHER"}
+        ):
+            return False
+    return True
 
 
 def p6_native_capabilities_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: PLR0911 -- Explicit finite diagnostic refusals.
@@ -11948,7 +12022,11 @@ def p6_native_capabilities_findings(result: Mapping[str, Any]) -> list[str]:  # 
     ):
         return failure
     facts = report.get("observations")
-    if type(facts) is not dict or facts.get("cleanup") != "COMPLETE":
+    if (
+        type(facts) is not dict
+        or facts.get("cleanup") != "COMPLETE"
+        or not _p6_builder_facts_valid(facts.get("builder"))
+    ):
         return failure
     if (
         facts.get("mount_namespace") != {"status": "OK", "identity_changed": True}

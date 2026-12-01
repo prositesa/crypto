@@ -98,6 +98,14 @@ def test_findings_refuse_partial_and_cleanup_debt(
         "tmpfs": {"status": "OK", "sentinel": "RW"},
         "unmount": {"status": "OK"},
         "cleanup": "COMPLETE",
+        "builder": {
+            "executables": {
+                name: {"status": "NOT_FOUND_OR_INACCESSIBLE"}
+                for name in ("docker", "buildctl", "buildah", "podman")
+            },
+            "sockets": {name: {"status": "ABSENT"} for name in ("docker", "podman", "buildkit")},
+            "daemons": {name: {"status": "NOT_ATTEMPTED"} for name in ("docker", "podman")},
+        },
     }
     report = {
         "format": "linux-gate.root-control.p6-native-capabilities.v1",
@@ -122,6 +130,9 @@ def test_findings_refuse_partial_and_cleanup_debt(
         "steps": {name: {"exit": 0} for name in ("snapshot", "root-control", "snapshot-after")},
     }
     assert gate.p6_native_capabilities_findings(result) == []
+    original_builder = facts.pop("builder")
+    assert gate.p6_native_capabilities_findings(result)
+    facts["builder"] = original_builder
     facts["mount_namespace"] = {"status": "REFUSED", "errno": errno.EPERM, "name": "EPERM"}
     assert gate.p6_native_capabilities_findings(result)
     facts["cleanup"] = "DEBT"

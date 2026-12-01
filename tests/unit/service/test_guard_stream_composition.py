@@ -167,6 +167,16 @@ def test_single_native_stream_carries_actual_guard_and_venue(  # noqa: C901, PLR
                     observed, received_mono_ns = source.facts_with_receipt()
                     assert observed == source.facts()
                     assert received_mono_ns == received_at
+                    assert source._subscription is not None
+                    source._subscription.put(StreamItem(StreamItemKind.GAP))
+                    with pytest.raises(GuardUnavailable):
+                        source.facts_with_receipt()
+                    recovered_receipt = shell.tick()
+                    recovered_frame = await guard.get()
+                    assert isinstance(recovered_frame, StreamItem)
+                    assert source.facts_with_receipt()[0] == decode(
+                        GuardFacts, recovered_receipt.raw
+                    )
                     await receipt.wait()
                     numbers_document = consent.consent.ceilings.view_document()["numbers"]
                     assert isinstance(numbers_document, dict)
@@ -230,6 +240,8 @@ def test_single_native_stream_carries_actual_guard_and_venue(  # noqa: C901, PLR
                     assert await guard.get() == HubSignal(opened=False, end=LinkEnd.DISCONNECTED)
                     with pytest.raises(GuardUnavailable):
                         source.facts()
+                    with pytest.raises(GuardUnavailable):
+                        source.facts_with_receipt()
             finally:
                 request_opener.release.set()
                 await source.close()

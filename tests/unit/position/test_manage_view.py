@@ -497,6 +497,66 @@ def test_position_row_refuses_a_mark_that_is_not_an_observed_price(mark: Decimal
         view.position_row(record, mark=mark)
 
 
+@pytest.mark.parametrize("state", [DispatchState.COMPLETED, DispatchState.REJECTED])
+def test_position_row_refuses_terminal_dispatches_in_pending_orders(state: DispatchState) -> None:
+    record = _two_orders()
+    pending = replace(record.pending[0], state=state)
+    contradictory = replace(record, pending=(pending,))
+    with pytest.raises(ValueError, match=r"terminal.*open order"):
+        view.position_row(contradictory)
+
+
+@pytest.mark.parametrize("state", [DispatchState.COMPLETED, DispatchState.REJECTED])
+def test_open_order_row_refuses_terminal_dispatch_states(state: DispatchState) -> None:
+    sample = _order_sample()
+    with pytest.raises(ValueError, match=r"terminal.*open order"):
+        replace(sample, dispatch_state=state.value)
+
+
+def test_not_sent_pending_order_remains_visible_until_recovery_proves_its_status() -> None:
+    record = _two_orders()
+    pending = replace(record.pending[0], state=DispatchState.NOT_SENT)
+    retained = replace(record, pending=(pending,))
+    order = view.position_row(retained).orders[0]
+    assert order.intent_id == pending.command.intent.intent_id
+    assert order.dispatch_state == "NOT_SENT"
+    assert order.cumulative_filled == D(0)
+    assert replace(_order_sample(), dispatch_state="NOT_SENT").dispatch_state == "NOT_SENT"
+
+
+@pytest.mark.parametrize("mark", [None, MARK])
+def test_position_row_refuses_a_contract_size_before_projecting_any_price(mark: Decimal | None) -> None:
+    record = _fresh()
+    trade = replace(record.trade, filters=replace(record.trade.filters, contract_size=D(100)))
+    unsupported = replace(record, trade=trade)
+    with pytest.raises(ValueError, match=r"linear.*contract size"):
+        view.position_row(unsupported, mark=mark)
+
+
+@pytest.mark.parametrize("book", tuple(RiskBook))
+def test_review_row_book_domain_matches_the_actual_review_position(book: RiskBook) -> None:
+    sample = _position_sample()
+    book_row = ReviewBookRow(
+        book=RiskBook.PAPER,
+        reserved_today=0,
+        max_per_day=CAP,
+        batches=(),
+        missed=False,
+        alerts=(),
+    )
+    if book in mv.REVIEW_BOOKS:
+        assert _position(book=book).book is book
+        assert replace(sample, book=book).book is book
+        assert replace(book_row, book=book).book is book
+    else:
+        with pytest.raises(ValueError, match=r"PAPER/LIVE"):
+            _position(book=book)
+        with pytest.raises(ValueError, match=r"PAPER or LIVE"):
+            replace(sample, book=book)
+        with pytest.raises(ValueError, match=r"PAPER or LIVE"):
+            replace(book_row, book=book)
+
+
 def test_projections_refuse_a_foreign_input_and_nonpositive_settings() -> None:
     foreign_record = cast("ManagementRecord", object())
     foreign_state = cast("ReviewQueueState", object())

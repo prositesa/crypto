@@ -928,3 +928,216 @@ def test_mutant_only_rebasing_the_cancel_turns_the_full_close_golden_red() -> No
     stale)."""
     with pytest.raises(AssertionError, match=AFTER_FLAT):
         _golden_fallback_stop_ends_after_a_full_close(_OnlyCancelRebased)
+
+
+# ---------------------------------------------------------------------------------------------
+# External NOT_SENT is a transport observation, not completion of a decided management action.
+# ---------------------------------------------------------------------------------------------
+
+
+class _NotSentVenue(_StrictVenue):
+    """Refuse the selected action without a write, with a monotone observation cursor.
+
+    Every blocked submit returns NOT_SENT until the test explicitly permits it. The separate
+    ``interrupt`` case raises before dispatch so the same observation can arrive through
+    ``PositionManager.progress`` instead of a submit reply. No retry is hidden in this port.
+    """
+
+    def __init__(self, journal: _Journal, *, action: ManageAction) -> None:
+        super().__init__(journal, position=D(10))
+        self.blocked: ManageAction | None = action
+        self.interrupt = False
+        self.sequences: dict[str, int] = {}
+
+    def observation(self, intent_id: str) -> ExecutionProgress:
+        sequence = self.sequences.get(intent_id, -1) + 1
+        self.sequences[intent_id] = sequence
+        return ExecutionProgress(intent_id=intent_id, sequence=sequence, state=DispatchState.NOT_SENT)
+
+    async def submit(self, command: ManagementRequest, answer: GateAnswer) -> ExecutionProgress:
+        intent_id = command.intent.intent_id
+        if command.step.action is self.blocked:
+            assert answer.verdict.intent_id == intent_id
+            pending = next(
+                item
+                for item in self.journal.rows[TRADE_ID].pending
+                if item.command.intent.intent_id == intent_id
+            )
+            self.submits.append(deepcopy(command))
+            self.journalled.append(pending.state)
+            if self.interrupt:
+                self.interrupt = False
+                raise _TransportError(dispatched=False)
+            return self.observation(intent_id)
+        progress = await super().submit(command, answer)
+        observation = self.observation(intent_id)
+        progress = replace(progress, sequence=observation.sequence)
+        self.book[intent_id] = progress
+        return progress
+
+    async def status(self, intent_id: str) -> ExecutionProgress:
+        progress = await super().status(intent_id)
+        return replace(progress, sequence=self.observation(intent_id).sequence)
+
+
+@pytest.mark.parametrize("delivery", ["submit", "progress"])
+@pytest.mark.parametrize("action", [REDUCE, CLOSE, CANCEL_ENTRY])
+def test_external_not_sent_keeps_the_decided_action_for_bounded_recovery(
+    delivery: str, action: ManageAction
+) -> None:
+    """A transient refusal cannot consume a one-off reduction or a closed trade's cancel.
+
+    Persistent NOT_SENT makes one attempt per explicit recovery, retaining the original
+    command and hard deadline. A later successful recovery writes that same id exactly once.
+    These are component ports; no P5 admission or native integration is claimed.
+    """
+
+    async def scenario() -> None:
+        clock, journal = _Clock(), _Journal()
+        risk = _Risk(journal)
+        venue = _NotSentVenue(journal, action=action)
+        manager = PositionManager(
+            clock=clock,
+            risk=risk,
+            execution=venue,
+            journal=journal,
+            stop_interval_ns=INTERVAL_NS,
+        )
+        await manager.open(_cluster_trade() if action is REDUCE else _trade())
+        if action is REDUCE:
+            event = _event(mark="100")
+            event = replace(event, facts=replace(event.facts, cluster_reduce=SHARE))
+        else:
+            clock.now = FILL_NS + HOLD_NS
+            event = (
+                _deadline_with_a_working_entry()
+                if action is CANCEL_ENTRY
+                else _event(kind=EventKind.DEADLINE, mark="100")
+            )
+        if delivery == "progress":
+            venue.interrupt = True
+            with pytest.raises(_TransportError):
+                await manager.handle(event)
+            command = venue.submits[-1]
+            result = await manager.progress(TRADE_ID, venue.observation(command.intent.intent_id))
+        else:
+            result = await manager.handle(event)
+            command = venue.submits[-1]
+        intent_id = command.intent.intent_id
+        assert command.step.action is action
+        assert [item.command.intent.intent_id for item in result.pending] == [intent_id], (
+            "external NOT_SENT lost the decided management action"
+        )
+        assert result.pending[0].state is DispatchState.NOT_SENT
+        assert intent_id not in result.completed_ids
+        assert result.closed is (action is CANCEL_ENTRY)
+        deadline = result.state.hard_deadline_ns
+        original = deepcopy(command)
+        attempts = 1
+        for _ in range(FAILED_RECOVERIES):
+            result = await manager.recover(TRADE_ID)
+            attempts += 1
+            assert Counter(_ids(venue.submits))[intent_id] == attempts, (
+                "persistent NOT_SENT must make one attempt per recovery"
+            )
+            assert result.pending[0].command == original
+            assert result.pending[0].state is DispatchState.NOT_SENT
+            assert intent_id not in result.completed_ids
+            assert result.state.hard_deadline_ns == deadline
+            assert sum(intent.intent_id == intent_id for intent in risk.calls) == attempts
+            assert venue.writes.count(intent_id) == 0
+        venue.blocked = None
+        result = await manager.recover(TRADE_ID)
+        assert result.pending == ()
+        assert result.completed_ids.count(intent_id) == 1
+        assert venue.writes.count(intent_id) == 1
+        assert [item for item in venue.submits if item.intent.intent_id == intent_id] == [
+            original
+        ] * (attempts + 1)
+        assert sum(intent.intent_id == intent_id for intent in risk.calls) == attempts + 1
+        assert result.state.hard_deadline_ns == deadline
+        assert venue.stale == []
+        assert venue.refired == []
+        assert venue.position == (D(7) if action is REDUCE else D(0))
+        if action is CANCEL_ENTRY:
+            assert venue.entry_order is None
+
+    asyncio.run(scenario())
+
+
+class _RestartAfterPartialClose(Exception):
+    """The process stops after the actual partial-fill journal commit, before its stop step."""
+
+
+class _CutBeforeFallback(PositionManager):
+    async def _send_decided(self, record: ManagementRecord, intent_id: str) -> ManagementRecord:
+        pending = next(item for item in record.pending if item.command.intent.intent_id == intent_id)
+        if (
+            pending.command.step.action is TIGHTEN_STOP
+            and pending.command.state_ver != record.state.state_ver
+            and not record.closed
+        ):
+            raise _RestartAfterPartialClose
+        return await super()._send_decided(record, intent_id)
+
+
+def test_recovery_keeps_the_fallback_stop_after_a_partial_close_with_remaining_quantity() -> None:
+    """The uninterrupted handle already has a golden; this stops at its durable fill boundary.
+
+    On restart the old CLOSE remains acknowledged with seven filled and three held. Its stale,
+    never-sent fallback must become a current-version stop for those three, without resending
+    the CLOSE, losing its cumulative result or renewing the trade's hard deadline.
+    """
+
+    async def scenario() -> None:
+        manager, clock, venue, journal = await _opened(_CutBeforeFallback)
+        venue.partial = (CLOSE, PARTIAL_CLOSE)
+        with pytest.raises(_RestartAfterPartialClose):
+            await manager.handle(_deadline_at_one_r())
+        cut = manager.snapshot(TRADE_ID)
+        close, stop = _decided_in_handle(journal, [CLOSE, TIGHTEN_STOP])
+        close_id, stop_id = close.intent.intent_id, stop.intent.intent_id
+        assert [(item.command.step.action, item.cumulative_filled) for item in cut.pending] == [
+            (CLOSE, PARTIAL_CLOSE),
+            (TIGHTEN_STOP, D(0)),
+        ]
+        assert (cut.state.state_ver, cut.remaining_quantity, cut.state.stop) == (1, D(3), D(98))
+        assert venue.writes == [close_id]
+        risk = _Risk(journal)
+        recovered = PositionManager(
+            clock=clock,
+            risk=risk,
+            execution=venue,
+            journal=journal,
+            stop_interval_ns=INTERVAL_NS,
+        )
+        result = await recovered.recover(TRADE_ID)
+        assert result.state.stop == BREAK_EVEN, "restart lost the decided fallback stop"
+        commands = _commands(journal)
+        assert _of(commands, TIGHTEN_STOP)[0] == stop_id
+        (again_id,) = _of(commands, TIGHTEN_STOP)[1:]
+        again = commands[again_id]
+        assert again.state_ver == 1
+        assert again.step == replace(stop.step, quantity=D(3))
+        assert again.event_ref == stop.event_ref
+        assert again.parent_decision_id == stop.parent_decision_id
+        assert [intent.intent_id for intent in risk.calls] == [again_id]
+        assert venue.statuses == [close_id, stop_id]
+        assert _sent(venue) == [(CLOSE, 0), (TIGHTEN_STOP, 1)]
+        assert venue.writes == [close_id, again_id]
+        swap = _first_holding(journal, again_id)
+        assert stop_id in swap.completed_ids
+        assert any(
+            item.command.intent.intent_id == again_id and item.state is PREPARED
+            for item in swap.pending
+        )
+        assert [(item.command.intent.intent_id, item.cumulative_filled) for item in result.pending] == [
+            (close_id, PARTIAL_CLOSE)
+        ]
+        assert result.completed_ids == (stop_id, again_id)
+        assert result.state.hard_deadline_ns == cut.state.hard_deadline_ns
+        assert result.remaining_quantity == venue.position == D(3)
+        assert not result.closed
+        assert venue.stale == venue.refired == []
+
+    asyncio.run(scenario())

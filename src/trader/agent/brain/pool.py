@@ -30,6 +30,7 @@ from trader_domain.brain_records import (
     AiCallPlannedRecord,
     AiCallRecord,
     AiCallRecordV3,
+    AiCallRecordV4,
     AiDispatchRecord,
     AiDispatchRecordV3,
     CalibrationSnapshotRecord,
@@ -145,7 +146,9 @@ def _cycle(
     )
 
 
-def _same_call_scope(call: OrdinaryCall, debit: OrdinaryDispatch) -> bool:
+def _same_call_scope(call: OrdinaryCall | AiCallRecordV4, debit: OrdinaryDispatch) -> bool:
+    if isinstance(call, AiCallRecordV4):
+        return call.dispatch == debit
     names = (
         "request_id",
         "cycle_id",
@@ -169,7 +172,7 @@ def _same_call_scope(call: OrdinaryCall, debit: OrdinaryDispatch) -> bool:
 
 
 def original_call_plan(
-    call: AiCallRecordV3, dispatch: JournalEntry, planned: JournalEntry
+    call: AiCallRecordV3 | AiCallRecordV4, dispatch: JournalEntry, planned: JournalEntry
 ) -> AiCallPlannedRecord:
     """Bind original v3 DATA from actual verified entries, without a clock or eligibility flag.
 

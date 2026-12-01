@@ -171,6 +171,8 @@ from trader_domain.brain_records import (
     AdminVerb,
     AiCallRecord,
     AiCallRecordV3,
+    AiCallRecordV4,
+    AiDispatchRecord,
     AiDispatchRecordV3,
     BrainAdminRecord,
     CheckStatus,
@@ -338,6 +340,9 @@ class CallRow:
     latency: LatencyStats | None
     failures: _Counted
     check_refusals: _Counted
+
+
+type _AuditedCall = OrdinaryCall | AiCallRecordV4
 
 
 @dataclass(frozen=True, slots=True)
@@ -773,18 +778,25 @@ def _latency(values: Sequence[int]) -> LatencyStats | None:
     )
 
 
-def _call_row(calls: Sequence[OrdinaryCall]) -> CallRow:
+def _call_row(calls: Sequence[_AuditedCall]) -> CallRow:
     first = calls[0]
-    answered = [call for call in calls if call.result.outcome is CallOutcome.OK]
+    ordinary = [call for call in calls if not isinstance(call, AiCallRecordV4)]
+    answered = [call for call in ordinary if call.result.outcome is CallOutcome.OK]
     return CallRow(
-        provider=first.result.provider_id,
-        model_id=first.result.model,
-        role=first.role,
+        provider=first.dispatch.provider_id
+        if isinstance(first, AiCallRecordV4)
+        else first.result.provider_id,
+        model_id=first.dispatch.model_id
+        if isinstance(first, AiCallRecordV4)
+        else first.result.model,
+        role=first.dispatch.role if isinstance(first, AiCallRecordV4) else first.role,
         calls=len(calls),
         answered=len(answered),
-        parsed=sum(1 for call in calls if call.check is CheckStatus.PARSED),
+        parsed=sum(1 for call in ordinary if call.check is CheckStatus.PARSED),
         latency=_latency([call.result.latency_ms for call in answered]),
-        failures=_counted(call.result.reason for call in calls if call.result.reason is not None),
+        failures=_counted(
+            call.result.reason for call in ordinary if call.result.reason is not None
+        ),
         check_refusals=_counted(
             call.check_reason for call in calls if call.check_reason is not None
         ),
@@ -802,6 +814,32 @@ def _boundaries(entries: Sequence[JournalEntry]) -> dict[str, int]:
     }
 
 
+def _audited_calls(
+    calls: Sequence[OrdinaryCall],
+    entries: Sequence[JournalEntry],
+    by_hash: Mapping[str, tuple[int, JournalEntry]],
+) -> list[_AuditedCall]:
+    audited: list[_AuditedCall] = list(calls)
+    seen = {call.request_id for call in calls}
+    for index, entry in enumerate(entries):
+        refusal = entry.record
+        if not isinstance(refusal, AiCallRecordV4) or not isinstance(
+            refusal.dispatch, (AiDispatchRecord, AiDispatchRecordV3)
+        ):
+            continue
+        dispatch = by_hash.get(refusal.dispatch_record_hash)
+        if (
+            refusal.request_id in seen
+            or dispatch is None
+            or dispatch[0] >= index
+            or dispatch[1].record != refusal.dispatch
+        ):
+            raise ScoreRefusedError("PROVPERF_CALL_BINDING_REFUSED")
+        seen.add(refusal.request_id)
+        audited.append(refusal)
+    return audited
+
+
 def _call_rows(
     calls: Sequence[OrdinaryCall], entries: Sequence[JournalEntry], as_of_ms: int
 ) -> tuple[CallRow, ...]:
@@ -810,16 +848,20 @@ def _call_rows(
     positions = {
         entry.record.request_id: index
         for index, entry in enumerate(entries)
-        if isinstance(entry.record, (AiCallRecord, AiCallRecordV3))
+        if isinstance(entry.record, (AiCallRecord, AiCallRecordV3, AiCallRecordV4))
     }
-    groups: dict[tuple[str, str, str], list[OrdinaryCall]] = {}
-    for call in calls:
-        if call.purpose is not CallPurpose.DECISION:
+    audited = _audited_calls(calls, entries, by_hash)
+    groups: dict[tuple[str, str, str], list[_AuditedCall]] = {}
+    for call in audited:
+        facts = call.dispatch if isinstance(call, AiCallRecordV4) else call
+        if facts.purpose is not CallPurpose.DECISION:
             continue
-        boundary = boundaries.get(call.cycle_id)
+        boundary = boundaries.get(facts.cycle_id)
         if boundary is None:
             raise ScoreRefusedError("PROVPERF_CYCLE_UNAVAILABLE")
-        if isinstance(call, AiCallRecordV3):
+        if isinstance(call, AiCallRecordV3) or (
+            isinstance(call, AiCallRecordV4) and isinstance(call.dispatch, AiDispatchRecordV3)
+        ):
             dispatch = by_hash.get(call.dispatch_record_hash)
             if dispatch is None or not isinstance(dispatch[1].record, AiDispatchRecordV3):
                 raise ScoreRefusedError("PROVPERF_CALL_BINDING_REFUSED")
@@ -837,16 +879,21 @@ def _call_rows(
                 or not isinstance(start[1].record, CycleStartedRecordV3)
                 or start[0] >= planned[0]
                 or (start[1].record.cycle_id, start[1].record.pack_sha256, start[1].record.pack_ref)
-                != (call.cycle_id, call.pack_sha256, call.pack_ref)
+                != (facts.cycle_id, facts.pack_sha256, facts.pack_ref)
             ):
                 raise ScoreRefusedError("PROVPERF_CALL_BINDING_REFUSED")
-            # Late answers remain performance DATA at their actual Core receipt.
+        if isinstance(call, (AiCallRecordV3, AiCallRecordV4)):
+            # A Core refusal is call DATA only, never an answer/latency estimate.
             # Unknown receipt never borrows the legacy cycle-boundary estimate.
             if call.received.exchange_ms is None or call.received.exchange_ms > as_of_ms:
                 continue
         elif boundary >= as_of_ms:
             continue
-        key = (call.result.provider_id.value, call.result.model, call.role.value)
+        key = (
+            (call.dispatch.provider_id.value, call.dispatch.model_id, call.dispatch.role.value)
+            if isinstance(call, AiCallRecordV4)
+            else (call.result.provider_id.value, call.result.model, call.role.value)
+        )
         groups.setdefault(key, []).append(call)
     return tuple(_call_row(groups[key]) for key in sorted(groups))
 

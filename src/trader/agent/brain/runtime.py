@@ -29,6 +29,7 @@ from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.providers_state import ProviderBook
 from trader.agent.brain.routing import DecisionRoute, ForecastRoute
 from trader.agent.brain.settings import BrainSettings
+from trader.config.secret_scan import brain_output_has_secret
 from trader_domain.brain_canary import CANARY_SCHEMA_ID, canary_schema_bytes
 from trader_domain.brain_catalog import LOCAL_ROLES, UID_OF, ProviderId, Role
 from trader_domain.brain_ensemble import RoleRouting, SeatState
@@ -52,6 +53,7 @@ from trader_domain.brain_records import (
     AiCallRecord,
     AiCallRecordV2,
     AiCallRecordV3,
+    AiCallRecordV4,
     AiDispatchRecord,
     AiDispatchRecordV2,
     AiDispatchRecordV3,
@@ -74,6 +76,7 @@ from trader_domain.brain_records import (
     GateVerdict,
     JournalEntry,
     ManagementReviewRecord,
+    NativeAiCall,
     NativeAiDispatch,
     ProviderBookState,
     ProviderStateRecord,
@@ -2718,6 +2721,12 @@ class BrainRuntime:
             if isinstance(entry.record, ManagementReviewRecord)
             and entry.record.request_id == request.request_id
         ]
+        if not previous and any(
+            isinstance(entry.record, AiCallRecordV4)
+            and entry.record.request_id == request.request_id
+            for entry in entries
+        ):
+            raise RuntimeRefusedError("MANAGEMENT_HISTORY_CONFLICT")
         fields: dict[str, object] = {
             "request_id": request.request_id,
             "provider_id": job.provider_id,
@@ -2747,11 +2756,11 @@ class BrainRuntime:
         completed = [
             entry
             for entry in entries
-            if isinstance(entry.record, AiCallRecordV2)
+            if isinstance(entry.record, (AiCallRecordV2, AiCallRecordV4))
             and entry.record.request_id == request.request_id
         ]
         if completed:
-            return self._completed_management_review(completed, request, prepared)
+            return self._completed_management_review(completed, request, prepared, entries)
         if any(
             isinstance(entry.record, AiDispatchRecordV2)
             and entry.record.request_id == request.request_id
@@ -2761,11 +2770,38 @@ class BrainRuntime:
         return self.submit(replace(job, request=request, management=prepared))
 
     @staticmethod
+    def _management_security_completed(
+        completed: list[JournalEntry],
+        request: ManagementCallRequest,
+        entries: tuple[JournalEntry, ...],
+    ) -> bool:
+        if not any(isinstance(entry.record, AiCallRecordV4) for entry in completed):
+            return False
+        if len(completed) != 1:
+            raise RuntimeRefusedError("MANAGEMENT_HISTORY_CONFLICT")
+        call = completed[0].record
+        if (
+            not isinstance(call, AiCallRecordV4)
+            or not isinstance(call.dispatch, AiDispatchRecordV2)
+            or call.dispatch.scope != request.scope
+            or not any(
+                entry.record_hash == call.dispatch_record_hash and entry.record == call.dispatch
+                for entry in entries
+            )
+        ):
+            raise RuntimeRefusedError("MANAGEMENT_HISTORY_CONFLICT")
+        return True
+
+    @staticmethod
     def _completed_management_review(
         completed: list[JournalEntry],
         request: ManagementCallRequest,
         prepared: PreparedManagementContext,
+        entries: tuple[JournalEntry, ...],
     ) -> asyncio.Future[CallReceipt]:
+        if BrainRuntime._management_security_completed(completed, request, entries):
+            # The outbox retains the refusal/hash; no original text is invented.
+            raise RuntimeRefusedError("MANAGEMENT_OUTPUT_REFUSED")
         if len(completed) != 1:
             raise RuntimeRefusedError("MANAGEMENT_HISTORY_CONFLICT")
         call = completed[0].record
@@ -2788,7 +2824,14 @@ class BrainRuntime:
         if type(event) is not asyncio.Event or self._management_result_event is not None:
             raise RuntimeRefusedError("MANAGEMENT_RESULT_OWNER_REQUIRED")
         self._management_result_event = event
-        if any(isinstance(entry.record, AiCallRecordV2) for entry in self.journal.replay()):
+        if any(
+            isinstance(entry.record, AiCallRecordV2)
+            or (
+                isinstance(entry.record, AiCallRecordV4)
+                and isinstance(entry.record.dispatch, AiDispatchRecordV2)
+            )
+            for entry in self.journal.replay()
+        ):
             event.set()
 
     def _plan_scope(self, plan: AiCallPlannedRecord) -> None:
@@ -3379,6 +3422,7 @@ class BrainRuntime:
                 request_id=native.request_id,
             )
             return None
+        core_received_utc_ns = self.clock.now_utc_ns()
         if (
             native.cli_version != session.hello.cli_version
             or (
@@ -3386,7 +3430,7 @@ class BrainRuntime:
                 and native.model_reported != pending.debit.model_id
             )
             or native.started_utc_ns < pending.debit.at_utc_ns
-            or native.received_utc_ns > self.clock.now_utc_ns()
+            or native.received_utc_ns > core_received_utc_ns
         ):
             self.security(
                 SecurityEventKind.FRAME_REFUSED,
@@ -3396,6 +3440,26 @@ class BrainRuntime:
             )
             self._canaries.discard((native.provider_id, native.account_id, native.model))
             return None
+        if (
+            native.output_json is not None
+            and native.output_sha256 is not None
+            and brain_output_has_secret(native.output_json)
+        ):
+            refused = AiCallRecordV4(
+                at_utc_ns=self.clock.now_utc_ns(),
+                request_id=pending.debit.request_id,
+                dispatch_record_hash=self._debit_record_hash(pending.debit),
+                dispatch=pending.debit,
+                core_received_utc_ns=core_received_utc_ns,
+                received=received,
+                result_started_utc_ns=native.started_utc_ns,
+                result_received_utc_ns=native.received_utc_ns,
+                output_sha256=native.output_sha256,
+                native_result_sha256=canonical_sha256(native.model_dump(mode="python")),
+            )
+            return self._complete_call(
+                pending, native, Abstain(BrainReason.INVALID_OUTPUT, "SECRET_IN_OUTPUT"), refused
+            )
         parsed = None if pending.check is None else pending.check.check(native)
         parsed = self._timed_answer(pending, parsed, received)
         answered = (
@@ -3453,10 +3517,22 @@ class BrainRuntime:
             },
             strict=True,
         )
+        return self._complete_call(pending, native, parsed, record)
+
+    def _complete_call(
+        self,
+        pending: _Pending,
+        native: BrainCallResult,
+        parsed: Parsed | Abstain | None,
+        record: NativeAiCall,
+    ) -> CallReceipt:
         entry = self.journal.append(record)
-        if debit.purpose is CallPurpose.PROBE:
-            accepted = self._probe(pending, native)
-            if debit.output_schema_id == CANARY_SCHEMA_ID:
+        refused = isinstance(record, AiCallRecordV4)
+        if refused:
+            self._canaries.discard((native.provider_id, native.account_id, native.model))
+        if pending.debit.purpose is CallPurpose.PROBE:
+            accepted = False if refused else self._probe(pending, native)
+            if pending.debit.output_schema_id == CANARY_SCHEMA_ID:
                 self._record_canary_verdict(pending, entry, accepted=accepted)
         self._state(native)
         del self._pending[native.request_id]
@@ -3466,7 +3542,9 @@ class BrainRuntime:
         if not pending.queued.future.done():
             pending.queued.future.set_result(receipt)
         self._wake.set()
-        if isinstance(record, AiCallRecordV2):
+        if isinstance(record, AiCallRecordV2) or (
+            isinstance(record, AiCallRecordV4) and isinstance(record.dispatch, AiDispatchRecordV2)
+        ):
             if self._management_result_event is not None:
                 self._management_result_event.set()
         elif isinstance(record, AiCallRecord) and self._order_decision_consumer is not None:
@@ -3607,7 +3685,15 @@ class BrainRuntime:
             ]
             if (
                 len(dispatches) != 1
-                or type(call.record) is not AiCallRecord
+                or not isinstance(call.record, (AiCallRecord, AiCallRecordV4))
+                or (
+                    isinstance(call.record, AiCallRecordV4)
+                    and (
+                        accepted
+                        or call.record.dispatch != pending.debit
+                        or call.record.dispatch_record_hash != dispatches[0].record_hash
+                    )
+                )
                 or call not in entries
                 or call.record.request_id != pending.debit.request_id
                 or any(

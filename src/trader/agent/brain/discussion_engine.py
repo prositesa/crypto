@@ -64,6 +64,7 @@ from trader_domain.brain_records import (
     AiCallPlannedRecord,
     AiCallRecord,
     AiCallRecordV3,
+    AiCallRecordV4,
     AiDispatchRecord,
     AiDispatchRecordV3,
     CalibrationSnapshotRecord,
@@ -146,7 +147,20 @@ class EpisodeLedger:
     answers: tuple[RoleAnswer, ...]
 
 
-def _answer(row: AiCallRecord | AiCallRecordV3) -> RoleAnswer:
+def _answer(row: AiCallRecord | AiCallRecordV3 | AiCallRecordV4) -> RoleAnswer:
+    if isinstance(row, AiCallRecordV4):
+        debit = row.dispatch
+        if debit.pack_ref is None:
+            raise DiscussionRefusedError("DISCUSSION_PACK_REQUIRED")
+        return RoleAnswer(
+            debit.role,
+            debit.provider_id,
+            debit.account_id,
+            row.request_id,
+            debit.pack_ref,
+            None,
+            BrainReason.INVALID_OUTPUT,
+        )
     answer: AdvisorV1 | DecisionV1 | None = None
     reason = row.check_reason or row.result.reason
     # V3's Core check uses its captured receipt. The later journal stamp does
@@ -180,10 +194,12 @@ def _answer(row: AiCallRecord | AiCallRecordV3) -> RoleAnswer:
 
 
 def _binding(
-    call: AiCallRecord | AiCallRecordV3,
+    call: AiCallRecord | AiCallRecordV3 | AiCallRecordV4,
     debit: AiDispatchRecord | AiDispatchRecordV3,
     debit_hash: str | None = None,
 ) -> bool:
+    if isinstance(call, AiCallRecordV4):
+        return call.dispatch == debit and call.dispatch_record_hash == debit_hash
     timed = isinstance(call, AiCallRecordV3)
     return (
         timed == isinstance(debit, AiDispatchRecordV3)
@@ -231,7 +247,7 @@ def _binding(
 def _repair_binding(
     row: AiDispatchRecord | AiDispatchRecordV3,
     previous: list[AiDispatchRecord | AiDispatchRecordV3],
-    answers: dict[str, AiCallRecord | AiCallRecordV3],
+    answers: dict[str, AiCallRecord | AiCallRecordV3 | AiCallRecordV4],
 ) -> None:
     if row.attempt:
         if len(previous) != 1 or previous[0].attempt != 0:
@@ -244,7 +260,11 @@ def _repair_binding(
         ):
             raise DiscussionRefusedError("DISCUSSION_REPAIR_CONTEXT_REFUSED")
         failed = answers.get(original.request_id)
-        if failed is None or failed.check_reason is not BrainReason.INVALID_OUTPUT:
+        if (
+            failed is None
+            or isinstance(failed, AiCallRecordV4)
+            or failed.check_reason is not BrainReason.INVALID_OUTPUT
+        ):
             raise DiscussionRefusedError("DISCUSSION_REPAIR_NOT_INVALID_OUTPUT")
         if row.at_utc_ns < failed.at_utc_ns:
             raise DiscussionRefusedError("DISCUSSION_REPAIR_PRECEDES_RESULT")
@@ -260,18 +280,20 @@ def episode_ledger(entries: Sequence[JournalEntry], episode_id: str) -> EpisodeL
     An INVALID_OUTPUT may have one attempt-1 repair; other retries refuse.
     """
     debits: dict[str, AiDispatchRecord | AiDispatchRecordV3] = {}
-    answers: dict[str, AiCallRecord | AiCallRecordV3] = {}
+    answers: dict[str, AiCallRecord | AiCallRecordV3 | AiCallRecordV4] = {}
     scopes: dict[tuple[int, Role, ProviderId], list[AiDispatchRecord | AiDispatchRecordV3]] = {}
     debit_hashes: dict[str, str] = {}
     for entry in entries:
         row = entry.record
         if not isinstance(
-            row, (AiDispatchRecord, AiDispatchRecordV3, AiCallRecord, AiCallRecordV3)
+            row,
+            (AiDispatchRecord, AiDispatchRecordV3, AiCallRecord, AiCallRecordV3, AiCallRecordV4),
         ):
             continue
-        if row.episode_id != episode_id:
+        facts = row.dispatch if isinstance(row, AiCallRecordV4) else row
+        if facts.episode_id != episode_id:
             continue
-        if row.purpose is not CallPurpose.DECISION or row.role not in _ROLES:
+        if facts.purpose is not CallPurpose.DECISION or facts.role not in _ROLES:
             raise DiscussionRefusedError("DISCUSSION_FOREIGN_RECORD")
         if isinstance(row, (AiDispatchRecord, AiDispatchRecordV3)):
             if row.request_id in debits:
@@ -312,6 +334,21 @@ def _closed_forecasts(
         if selected is None:
             raise DiscussionRefusedError("DISCUSSION_FORECAST_BINDING_REFUSED")
         index, row = selected
+        if isinstance(row, AiCallRecordV4):
+            debit = row.dispatch
+            original_debit = by_hash.get(row.dispatch_record_hash)
+            if (
+                index >= end_index
+                or row.request_id != original.request_id
+                or debit.cycle_id != cycle_id
+                or debit.provider_id is not original.provider_id
+                or debit.role is not Role.FORECASTER
+                or original_debit is None
+                or original_debit[0] >= index
+                or original_debit[1] != debit
+            ):
+                raise DiscussionRefusedError("DISCUSSION_FORECAST_BINDING_REFUSED")
+            continue  # A durable Core refusal contributes no forecast or stance.
         if not isinstance(row, (AiCallRecord, AiCallRecordV3)) or (
             index >= end_index
             or row.at_utc_ns > finish.at_utc_ns
@@ -651,8 +688,12 @@ class DiscussionEngine:
         completed = [
             entry
             for entry in entries
-            if isinstance(entry.record, AiCallRecordV3)
+            if isinstance(entry.record, (AiCallRecordV3, AiCallRecordV4))
             and entry.record.dispatch_record_hash == debits[0].record_hash
+            and (
+                not isinstance(entry.record, AiCallRecordV4)
+                or entry.record.dispatch == debits[0].record
+            )
         ]
         if len(completed) != 1:
             raise DiscussionRefusedError("DISCUSSION_DELIVERY_UNCERTAIN")
@@ -942,6 +983,22 @@ class DiscussionEngine:
             at_utc_ns=self._utc(),
         )
 
+    def _completed_call(
+        self, journal_hash: str, request_id: str
+    ) -> AiCallRecord | AiCallRecordV3 | AiCallRecordV4:
+        entries = {entry.record_hash: entry.record for entry in self._entries()}
+        row = entries.get(journal_hash)
+        if not isinstance(row, (AiCallRecord, AiCallRecordV3, AiCallRecordV4)) or (
+            row.request_id != request_id
+        ):
+            raise DiscussionRefusedError("DISCUSSION_ACTUAL_CALL_REQUIRED")
+        if (
+            isinstance(row, AiCallRecordV4)
+            and entries.get(row.dispatch_record_hash) != row.dispatch
+        ):
+            raise DiscussionRefusedError("DISCUSSION_CALL_BINDING_REFUSED")
+        return row
+
     async def _attempt(
         self,
         issued: _Issued,
@@ -1002,14 +1059,9 @@ class DiscussionEngine:
             except BaseException:  # noqa: BLE001 - original cancellation must remain observable
                 self._debt(request.request_id)
             raise
-        entry = next(
-            (entry for entry in self._entries() if entry.record_hash == receipt.journal_hash), None
-        )
-        if entry is None or not isinstance(entry.record, (AiCallRecord, AiCallRecordV3)):
-            raise DiscussionRefusedError("DISCUSSION_ACTUAL_CALL_REQUIRED")
-        row = entry.record
-        if row.request_id != request.request_id:
-            raise DiscussionRefusedError("DISCUSSION_ACTUAL_CALL_REQUIRED")
+        row = self._completed_call(receipt.journal_hash, request.request_id)
+        if isinstance(row, AiCallRecordV4):
+            return None  # A security refusal cannot schedule a repair/re-call.
         if not isinstance(row, AiCallRecordV3) and self._completion_late(issued, episode):
             return None
         parsed = context.validate_result(row.result)
@@ -1050,7 +1102,7 @@ class DiscussionEngine:
         ids = {
             entry.record.request_id
             for entry in entries
-            if isinstance(entry.record, (AiCallRecord, AiCallRecordV3))
+            if isinstance(entry.record, (AiCallRecord, AiCallRecordV3, AiCallRecordV4))
         }
         final_id = request_id_of(
             episode.episode_id,

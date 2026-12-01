@@ -29,6 +29,7 @@ from trader_domain.brain_records import (
     AbortReason,
     AiCallRecord,
     AiCallRecordV3,
+    AiCallRecordV4,
     AiDispatchRecord,
     AiDispatchRecordV3,
     CheckStatus,
@@ -54,6 +55,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from trader.agent.brain.routing import ForecastPreparer, ForecastRoute
+    from trader_domain.brain_catalog import ProviderId
     from trader_domain.clock import Clock
 
 _CYCLE_PERIOD_MS = 900_000
@@ -289,10 +291,11 @@ class BrainCycleEngine:
     ) -> None:
         if {r.provider_id for r in row.requests if r.attempt == 0} != set(start.providers):
             raise CycleRefusedError("CYCLE_TERMINAL_BINDING_REFUSED")
+        by_hash = {entry.record_hash: entry.record for entry in prefix}
         calls = {
             e.record_hash: e.record
             for e in prefix
-            if isinstance(e.record, (AiCallRecord, AiCallRecordV3))
+            if isinstance(e.record, (AiCallRecord, AiCallRecordV3, AiCallRecordV4))
         }
         debits = {
             e.record.request_id: e.record
@@ -306,20 +309,41 @@ class BrainCycleEngine:
             debit = debits.get(outcome.request_id)
             if outcome.state is CycleRequestState.RESULT_RECORDED:
                 call = calls.get(outcome.result_record_hash or "")
+                declared: (
+                    AiDispatchRecord | AiDispatchRecordV3 | AiCallRecord | AiCallRecordV3 | None
+                )
+                identity: tuple[ProviderId, str, str] | None
+                if isinstance(call, AiCallRecordV4):
+                    if (
+                        call.dispatch != debit
+                        or by_hash.get(call.dispatch_record_hash) != call.dispatch
+                    ):
+                        raise CycleRefusedError("CYCLE_TERMINAL_BINDING_REFUSED")
+                    declared = call.dispatch
+                    identity = (
+                        call.dispatch.provider_id,
+                        call.dispatch.account_id,
+                        call.dispatch.model_id,
+                    )
+                else:
+                    declared = call
+                    identity = (
+                        (call.result.provider_id, call.result.account_id, call.result.model)
+                        if call is not None
+                        else None
+                    )
                 if (
-                    call is None
+                    declared is None
                     or debit is None
-                    or call.request_id != outcome.request_id
-                    or call.cycle_id != start.cycle_id
-                    or call.role is not Role.FORECASTER
-                    or call.purpose is not CallPurpose.DECISION
-                    or call.result.provider_id is not outcome.provider_id
-                    or call.pack_sha256 != start.pack_sha256
-                    or call.pack_ref != start.pack_ref
+                    or declared.request_id != outcome.request_id
+                    or declared.cycle_id != start.cycle_id
+                    or declared.role is not Role.FORECASTER
+                    or declared.purpose is not CallPurpose.DECISION
+                    or declared.pack_sha256 != start.pack_sha256
+                    or declared.pack_ref != start.pack_ref
                     or debit.pack_sha256 != start.pack_sha256
                     or debit.provider_id is not outcome.provider_id
-                    or debit.account_id != call.result.account_id
-                    or debit.model_id != call.result.model
+                    or identity != (outcome.provider_id, debit.account_id, debit.model_id)
                 ):
                     raise CycleRefusedError("CYCLE_TERMINAL_BINDING_REFUSED")
                 result_ids.add(outcome.request_id)
@@ -359,7 +383,10 @@ class BrainCycleEngine:
         debit = None
         for entry in self._entries():
             row = entry.record
-            if isinstance(row, (AiCallRecord, AiCallRecordV3)) and row.request_id == request_id:
+            if (
+                isinstance(row, (AiCallRecord, AiCallRecordV3, AiCallRecordV4))
+                and row.request_id == request_id
+            ):
                 return CycleRequestFinish(
                     provider_id=route.provider_id,
                     request_id=request_id,
@@ -471,12 +498,18 @@ class BrainCycleEngine:
 
     def _actual_call(
         self, digest: str, request_id: str
-    ) -> tuple[JournalEntry, AiCallRecord | AiCallRecordV3]:
+    ) -> tuple[JournalEntry, AiCallRecord | AiCallRecordV3 | AiCallRecordV4]:
         entry = next((entry for entry in self._entries() if entry.record_hash == digest), None)
         if (
             entry is None
-            or not isinstance(entry.record, (AiCallRecord, AiCallRecordV3))
+            or not isinstance(entry.record, (AiCallRecord, AiCallRecordV3, AiCallRecordV4))
             or entry.record.request_id != request_id
+        ):
+            raise CycleRefusedError("ACTUAL_CALL_RECORD_REQUIRED")
+        if isinstance(entry.record, AiCallRecordV4) and not any(
+            original.record_hash == entry.record.dispatch_record_hash
+            and original.record == entry.record.dispatch
+            for original in self._entries()
         ):
             raise CycleRefusedError("ACTUAL_CALL_RECORD_REQUIRED")
         return entry, entry.record
@@ -557,6 +590,21 @@ class BrainCycleEngine:
             async with asyncio.timeout(remaining / NS_PER_S):
                 receipt = await future
             entry, row = self._actual_call(receipt.journal_hash, request_id)
+            if isinstance(row, AiCallRecordV4):
+                self._requests.discard(request_id)
+                return (
+                    CycleRequestFinish(
+                        provider_id=route.provider_id,
+                        request_id=request_id,
+                        attempt=attempt,
+                        state=CycleRequestState.RESULT_RECORDED,
+                        result_record_hash=entry.record_hash,
+                        reason_code=BrainReason.INVALID_OUTPUT.value,
+                    ),
+                    (),
+                    True,
+                    None,
+                )
             parsed = context.validate_result(row.result)
             if isinstance(row, AiCallRecordV3) and row.check is CheckStatus.ABSTAIN:
                 parsed = Abstain(

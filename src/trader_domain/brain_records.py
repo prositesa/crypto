@@ -960,7 +960,7 @@ class AiCallRecordV2(JournalRecord):
 
 
 type NativeAiDispatch = AiDispatchRecord | AiDispatchRecordV2 | AiDispatchRecordV3
-type NativeAiCall = AiCallRecord | AiCallRecordV2 | AiCallRecordV3
+type NativeAiCall = AiCallRecord | AiCallRecordV2 | AiCallRecordV3 | AiCallRecordV4
 
 
 # --- the pool, the gate and the decision ----------------------------------------------------------
@@ -2686,6 +2686,50 @@ class AiCallRecordV3(JournalRecord):
         return self
 
 
+class AiCallRecordV4(JournalRecord):
+    """Core rejected an authenticated answer before its text reached a durable sink.
+
+    This is a completion of the original debit, not a different runner result.
+    The original debit and receipt/digest provenance remain explicit; neither
+    the answer nor a validator's sampled input is retained here.
+    """
+
+    kind: Literal[RecordKind.AI_CALL] = RecordKind.AI_CALL
+    v: Literal[4] = 4
+    request_id: RequestId
+    dispatch_record_hash: Sha256Hex
+    dispatch: AiDispatchRecord | AiDispatchRecordV2 | AiDispatchRecordV3
+    core_received_utc_ns: UtcNs
+    received: ExchangeTimingV1
+    result_started_utc_ns: UtcNs
+    result_received_utc_ns: UtcNs
+    output_sha256: Sha256Hex
+    native_result_sha256: Sha256Hex
+    check: Literal[CheckStatus.ABSTAIN] = CheckStatus.ABSTAIN
+    check_reason: Literal[BrainReason.INVALID_OUTPUT] = BrainReason.INVALID_OUTPUT
+    security_code: Literal["SECRET_IN_OUTPUT"] = "SECRET_IN_OUTPUT"
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_v4(cls, value: object) -> object:
+        if type(value) is not int or value != cls.model_fields["v"].default:
+            raise ValueError("native Core refusal version4 required")
+        return value
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.request_id != self.dispatch.request_id:
+            raise ValueError("Core refusal belongs to its original request")
+        if not (
+            self.dispatch.at_utc_ns
+            <= self.result_started_utc_ns
+            <= self.result_received_utc_ns
+            <= self.core_received_utc_ns
+        ):
+            raise ValueError("Core refusal keeps the original result receipt binding")
+        return self
+
+
 class DecisionRecordV3(JournalRecord):
     """Timed EARLY publication; explicit non-LIVE version2 remains unchanged."""
 
@@ -2746,7 +2790,8 @@ RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyTyp
 RECORD_READER_REVISION: Final = 10
 """Closed-kind reader revision, not a native release/readiness fact.
 
-Revision10 also reads original ordinary timing version3 and opening/planning version1.
+Revision10 also reads original ordinary timing version3, opening/planning version1
+and the explicit Core security-refusal AI_CALL/version4 completion.
 Revision9 also reads explicit MANAGEMENT requests and AI_DISPATCH/AI_CALL/version2.
 Revision8 also reads INSTALLATION_OBSERVATION and VERSION_STATUS_CONSUMPTION/version1.
 Revision7 also reads CANARY_VERDICT/version1, a historical native disposition.
@@ -2770,6 +2815,7 @@ RECORD_PAIRS: Final[Mapping[tuple[RecordKind, int], type[JournalRecord]]] = Mapp
         (RecordKind.CYCLE_STARTED, 3): CycleStartedRecordV3,
         (RecordKind.AI_DISPATCH, 3): AiDispatchRecordV3,
         (RecordKind.AI_CALL, 3): AiCallRecordV3,
+        (RecordKind.AI_CALL, 4): AiCallRecordV4,
         (RecordKind.DECISION, 3): DecisionRecordV3,
     }
 )

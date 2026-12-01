@@ -20,6 +20,8 @@ import re
 from collections.abc import Iterator, Mapping
 from typing import Final
 
+from trader_domain.canonical_json import MAX_NESTING, loads_strict
+
 # SECURITY.md section 12 redaction patterns, plus the shapes of the credentials this project
 # deals with. Case-insensitive.
 _MARKERS: Final = re.compile(
@@ -44,6 +46,17 @@ _LONG_TOKEN: Final = re.compile(rf"[A-Za-z0-9]{{{LONG_TOKEN_MIN_CHARS},}}")
 # sibling components such as vault.toml and vault_analytics are not this path.
 _PROMPT_VAULT_PATH: Final = re.compile(r"(?<![\w./-])(?i:file://)?/data/vault(?=$|/|[^\w./-])")
 
+# Model text is a different sink from legitimate configuration/path values.
+# These public shapes supplement the existing detector; no credential is read.
+_BRAIN_TEXT_SECRET: Final = re.compile(
+    r"\btvk1:"
+    r"|[A-Za-z0-9+/=_-]{64,}"
+    r"|\b[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63}){1,8}\b"
+    r"|\b(?:oauth[ _-]?code|authorization[ _-]?code|device[ _-]?code)\s*[:=]\s*"
+    r"[A-Za-z0-9._~+/-]{4,}",
+    re.IGNORECASE,
+)
+
 # SECURITY.md section 12: a secret renders as three asterisks everywhere.
 REDACTED: Final = "***"
 
@@ -65,7 +78,27 @@ def looks_like_secret(text: str) -> bool:
 
 def looks_like_prompt_secret(text: str) -> bool:
     """Apply the existing detector plus M59's protected path at a prompt sink."""
-    return looks_like_secret(text) or _PROMPT_VAULT_PATH.search(text) is not None
+    return looks_like_brain_secret(text) or _PROMPT_VAULT_PATH.search(text) is not None
+
+
+def looks_like_brain_secret(text: str) -> bool:
+    """Inspect model text with the same detector and the approved HB1 text shapes."""
+    return looks_like_secret(text) or _BRAIN_TEXT_SECRET.search(text) is not None
+
+
+def brain_output_has_secret(text: str) -> bool:
+    """Inspect external answer text and decoded strings before semantic diagnostics.
+
+    Native envelope/provenance hashes are outside this operand. The unchanged
+    strict reader exposes JSON escapes even when a schema/enum is invalid.
+    """
+    if looks_like_brain_secret(text):
+        return True
+    try:
+        tree = loads_strict(text.encode("utf-8"))
+    except ValueError:
+        return False
+    return any(looks_like_brain_secret(part) for part in _strings(tree, max_depth=MAX_NESTING))
 
 
 def redact_name(name: str) -> str:
@@ -81,7 +114,7 @@ def redact_name(name: str) -> str:
     return REDACTED if looks_like_secret(shown) else shown
 
 
-def _strings(node: object) -> Iterator[str]:
+def _strings(node: object, *, max_depth: int = MAX_TREE_DEPTH) -> Iterator[str]:
     """Yield every string in a JSON-like tree: mapping keys, mapping values and sequence items.
 
     Iterative, so the walk cannot exhaust the interpreter stack.
@@ -101,7 +134,7 @@ def _strings(node: object) -> Iterator[str]:
             children = list(current)
         else:
             continue
-        if depth >= MAX_TREE_DEPTH:
+        if depth >= max_depth:
             raise TreeTooDeepError("a value nests containers too deeply")
         pending.extend((child, depth + 1) for child in children)
 

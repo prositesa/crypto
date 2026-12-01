@@ -17,6 +17,7 @@ from trader_domain.brain_records import (
     AiCallRecord,
     AiCallRecordV2,
     AiCallRecordV3,
+    AiCallRecordV4,
     AiDispatchRecord,
     AiDispatchRecordV2,
     AiDispatchRecordV3,
@@ -74,12 +75,22 @@ def _debits(
 ) -> tuple[dict[str, NativeAiDispatch], dict[str, NativeAiCall]]:
     dispatched: dict[str, NativeAiDispatch] = {}
     completed: dict[str, NativeAiCall] = {}
+    dispatch_hashes: dict[str, str] = {}
     for entry in entries:
         record = entry.record
         if isinstance(record, (AiDispatchRecord, AiDispatchRecordV2, AiDispatchRecordV3)):
             if record.request_id in dispatched or record.request_id in completed:
                 raise JournalBrokenError
             dispatched[record.request_id] = record
+            dispatch_hashes[record.request_id] = entry.record_hash
+        elif isinstance(record, AiCallRecordV4):
+            if (
+                record.request_id in completed
+                or dispatched.get(record.request_id) != record.dispatch
+                or dispatch_hashes.get(record.request_id) != record.dispatch_record_hash
+            ):
+                raise JournalBrokenError
+            completed[record.request_id] = record
         elif isinstance(record, (AiCallRecord, AiCallRecordV2, AiCallRecordV3)):
             if record.request_id in completed:
                 raise JournalBrokenError
@@ -131,6 +142,9 @@ def _repair_scope(record: NativeAiDispatch) -> tuple[object, ...]:
 
 
 def _checked_original(debit: NativeAiDispatch, result: NativeAiCall) -> bool:
+    if isinstance(result, AiCallRecordV4):
+        # A completed security refusal grants no automatic repair or new debit.
+        return False
     declared = (
         result.request_id,
         result.cycle_id,
@@ -318,7 +332,9 @@ class CallBudget:
         ) + tuple(
             record.result.started_utc_ns
             for key, record in completed.items()
-            if key not in dispatches and record.result.provider_id is provider
+            if not isinstance(record, AiCallRecordV4)
+            and key not in dispatches
+            and record.result.provider_id is provider
         )
 
     def view(self, provider: ProviderId) -> BudgetView:

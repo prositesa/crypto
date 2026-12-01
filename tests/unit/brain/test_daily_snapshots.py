@@ -20,8 +20,10 @@ from trader.agent.brain.readviews import BrainReadProjection, ReadViewRefusedErr
 from trader.agent.brain.scores import ScorePolicy, WeightBook
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_records import (
+    CalibrationSnapshotRecord,
     CalibrationSnapshotRecordV2,
     DailySnapshotPlannedRecord,
+    WeightSnapshotRecord,
     WeightSnapshotRecordV2,
     read_entry,
 )
@@ -236,6 +238,117 @@ def test_unknown_publication_is_not_repaired_by_retimestamping_it(tmp_path: Path
         projection = BrainReadProjection(journal.replay())
         assert projection.scoreboard_view(as_of_ms=DUE_NS // NS_PER_MS + 1000).weights == ()
         assert projection.calibration_view(as_of_ms=DUE_NS // NS_PER_MS + 1000).snapshot is None
+
+
+def test_old_unknown_publication_does_not_block_the_next_known_daily_plan(tmp_path: Path) -> None:
+    given = source()
+    clock = ManualClock(given.records[0].at_utc_ns)
+    observations = Observations(clock)
+    captures = 0
+
+    def first_day() -> OwnedExchangeObservation:
+        nonlocal captures
+        captures += 1
+        observations.unavailable = captures > 1
+        return observations.observe()
+
+    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+        seed(journal, clock, given, DUE_NS)
+        books = WeightBook(journal, clock, load_pack=given.packs.get, policy=lambda: POLICY)
+        old = DailySnapshots(journal, clock, books=books, observe=first_day).tick()
+        assert old.reason == "DAILY_PUBLICATION_UNKNOWN"
+        old_entries = journal.replay()
+        immutable = tuple(entry.line() for entry in old_entries)
+        clock.advance_ns(DAY_NS)
+        observations.unavailable = False
+        fresh = DailySnapshots(journal, clock, books=books, observe=observations.observe).tick()
+        assert fresh.state == "COMPLETE"
+        assert fresh.plan_record_hash != old.plan_record_hash
+        assert fresh.utc_day == DUE_NS // DAY_NS + 1
+        entries = journal.replay()
+        assert tuple(entry.line() for entry in entries[: len(old_entries)]) == immutable
+        assert eligible_snapshot_entries(entries, as_of_ms=DUE_NS // NS_PER_MS + 1000) == ()
+        eligible = eligible_snapshot_entries(entries, as_of_ms=clock.now_utc_ns() // NS_PER_MS)
+        assert len(eligible) == 3
+        for entry in eligible:
+            assert isinstance(entry.record, (WeightSnapshotRecordV2, CalibrationSnapshotRecordV2))
+            assert entry.record.daily_plan_record_hash == fresh.plan_record_hash
+            assert entry.record.published.exchange_ms is not None
+        assert sum(isinstance(entry.record, DailySnapshotPlannedRecord) for entry in entries) == 2
+
+
+def test_notice_sources_survive_actual_later_v1_publication_and_full_prefix_restore(
+    tmp_path: Path,
+) -> None:
+    given = inputs.world(
+        [
+            inputs.Answer(inputs.A, horizons=inputs.BOTH),
+            inputs.Answer(
+                ProviderId.OLLAMA, model="local-model", cli_version="0.40.3", horizons=inputs.BOTH
+            ),
+        ]
+    )
+    clock = ManualClock(given.records[0].at_utc_ns)
+    observations = Observations(clock)
+    current = [POLICY]
+    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+        seed(journal, clock, given, DUE_NS)
+        books = WeightBook(journal, clock, load_pack=given.packs.get, policy=lambda: current[0])
+        assert books.publish(DUE_NS // NS_PER_MS).reason is None
+        original_refs = {
+            entry.record_hash
+            for entry in journal.replay()
+            if isinstance(entry.record, WeightSnapshotRecord)
+        }
+        projection = BrainReadProjection(journal.replay())
+        cursor = len(journal.replay())
+        clock.advance_ns(DAY_NS // 2)
+        late_asof = clock.now_utc_ns() // NS_PER_MS
+        current[0] = replace(
+            POLICY, weights=replace(POLICY.weights, local_weight_cap=Decimal("0.20"))
+        )
+        delayed = books.prepare_daily(journal.replay(), late_asof)
+        clock.advance_ns(DAY_NS // 2)
+        current[0] = replace(
+            POLICY, weights=replace(POLICY.weights, local_weight_cap=Decimal("0.30"))
+        )
+        daily = DailySnapshots(journal, clock, books=books, observe=observations.observe).tick()
+        assert daily.state == "COMPLETE"
+        projection.extend(journal.replay()[cursor:])
+        cut = clock.now_utc_ns() // NS_PER_MS
+        original_notices = projection.scoreboard_view(as_of_ms=cut).weight_changes
+        assert len(original_notices) == 4
+        assert {notice.previous_record_hash for notice in original_notices} == original_refs
+        cursor = len(journal.replay())
+        clock.advance_ns(60 * NS_PER_S)
+        for row in delayed.weights:
+            journal.append(
+                WeightSnapshotRecord(
+                    at_utc_ns=clock.now_utc_ns(),
+                    snapshot=row.snapshot,
+                    snapshot_sha256=row.snapshot_sha256,
+                )
+            )
+        assert delayed.calibration is not None
+        journal.append(
+            CalibrationSnapshotRecord(
+                at_utc_ns=clock.now_utc_ns(),
+                snapshot=delayed.calibration.snapshot,
+                snapshot_sha256=delayed.calibration.snapshot_sha256,
+            )
+        )
+        late_tail = journal.replay()[cursor:]
+        assert all(entry.record.at_utc_ns == clock.now_utc_ns() for entry in late_tail)
+        projection.extend(late_tail)
+        restored = BrainReadProjection(journal.replay())
+        # V1 retains its original payload-asof visibility after a genuinely later append.
+        legacy = projection.scoreboard_view(as_of_ms=late_asof)
+        assert legacy == restored.scoreboard_view(as_of_ms=late_asof)
+        assert {row.snapshot_sha256 for row in legacy.weights} == {
+            row.snapshot_sha256 for row in delayed.weights
+        }
+        assert projection.scoreboard_view(as_of_ms=cut).weight_changes == original_notices
+        assert restored.scoreboard_view(as_of_ms=cut).weight_changes == original_notices
 
 
 def test_actual_weight_change_notices_have_two_sources_and_strict_threshold(tmp_path: Path) -> None:

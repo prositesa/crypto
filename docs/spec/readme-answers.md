@@ -2694,3 +2694,7 @@ The user confirms that every exchange has its own calculation. Apply daily reali
 ## 2026-12-01 - P7-RESUME-TEST3-20261201
 
 After being told Phase7 was waiting for Phase6, the user directs: «trader-test3 السابعه تكون على هالحاويه ابدا فيها», then clarifies: «الحاويه للاختبارات لكن حاويه النشر معروفه لك». Codex resumes the SAME Phase7 branch/PR204 now; trader-test3 (closed target test3, 172.31.0.5) is its native TEST target only. This supersedes the Phase7 source/check pause pending Phase6 closure and the earlier P7=test2 allocation. It changes no production deployment destination or RouterOS definition. Preserve active/held foreign runs and locks; closed Phase5 retains its original test3 evidence. Phase6 shared source custody and prior-phase acceptance at formal Phase7 exit remain, alongside the approved simplification scope, Linux x86-first official qualification, actual security/recovery/exit evidence, integrated review, verified merge and exact-source release/deploy. Provider sign-ins, credentials, paid requests, LIVE and RouterOS changes remain the user's acts; build readiness does not wait for subscriptions or keys.
+
+## 2026-12-01 - P8-RESUME-TEST3-20261201
+
+The user directs Codex to continue Phase 8 through final closure and to use test3 if a container is needed. Resume PR205 and use trader-test3 for native tests, preserving one active job per target. The existing acceptance order and end-of-build portal session apply.

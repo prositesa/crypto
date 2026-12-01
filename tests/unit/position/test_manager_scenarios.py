@@ -1096,4 +1096,5 @@ def test_mutant_review_applied_without_merge_turns_the_widening_golden_red(
 
 
 def test_kill_switch_wire_reason_is_explicit() -> None:
-    assert RiskCode.KILL_SWITCH_ACTIVE == "RISK.KILL_SWITCH_ACTIVE"
+    expected: str = "RISK.KILL_SWITCH_ACTIVE"
+    assert RiskCode.KILL_SWITCH_ACTIVE == expected

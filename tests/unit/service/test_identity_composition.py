@@ -69,7 +69,10 @@ def test_started_actual_brain_binds_its_existing_identity_to_bootstrap(
                 ):
                     bootstrap.bind_context_identity_reader(publisher._identity)
             finally:
-                await bootstrap.reap()
+                try:
+                    await owned.aclose()
+                finally:
+                    await bootstrap.reap()
 
     try:
         asyncio.run(scenario())
@@ -107,7 +110,10 @@ def test_missing_brain_binds_unknown_once_and_does_not_swallow_binding_error(
                         settings, ports, owned, world.hub, world.bundle.exchange_time, core
                     )
             finally:
-                await bootstrap.reap()
+                try:
+                    await owned.aclose()
+                finally:
+                    await bootstrap.reap()
 
     try:
         asyncio.run(scenario())

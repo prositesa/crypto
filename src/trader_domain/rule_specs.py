@@ -25,8 +25,8 @@ from trader_domain.learn_adapt import ParamSpec, RuleVersion
 from trader_domain.learn_vocab import Direction
 from trader_domain.plan_eval import Tri
 from trader_domain.plan_vocab import PlanSpec
-from trader_domain.scan_features import bar_primitives
-from trader_domain.scan_vocab import BarState
+from trader_domain.scan_features import bar_primitives, donchian_break
+from trader_domain.scan_vocab import BarState, DonchianToken
 
 CRP3_LINEAGE: Final = "crp3_breakout_volume"
 CRP3_LOOKBACKS: Final = (10, 20, 30, 55)
@@ -108,4 +108,4 @@ class Crp3RuleSpec:
         channel = head[-(self.lookback + 1) : -1]
         prior_high = max(Fraction(bar.high) for bar in channel)
         threshold = prior_high + self.k_f * primitives.classes.atr_ref
-        return Tri.TRUE if Fraction(evaluated.close) > threshold else Tri.FALSE
+        return Tri.TRUE if donchian_break(bars, self.timeframe, evaluated_open_ms) is DonchianToken.UP else Tri.FALSE

@@ -147,6 +147,7 @@ def test_single_native_stream_carries_actual_guard_and_venue(  # noqa: PLR0915 -
                 async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
                     assert await guard.get() == HubSignal(opened=True)
                     assert await venue.get() == HubSignal(opened=True)
+                    received_at = gw.clock.monotonic_ns()
                     published = shell.tick()
                     item = await guard.get()
                     assert isinstance(item, StreamItem)
@@ -157,6 +158,9 @@ def test_single_native_stream_carries_actual_guard_and_venue(  # noqa: PLR0915 -
                         "sha256": published.sha256,
                     }
                     assert source.facts() == decode(GuardFacts, published.raw)
+                    observed, received_mono_ns = source.facts_with_receipt()
+                    assert observed == source.facts()
+                    assert received_mono_ns == received_at
                     await receipt.wait()
                     original = consent.consent.ceilings.current()
                     assert source.ceilings() == decode(CeilingView, wire.encode(original))
@@ -200,6 +204,8 @@ def test_single_native_stream_carries_actual_guard_and_venue(  # noqa: PLR0915 -
                     source._subscription.put(StreamItem(StreamItemKind.GAP))
                     with pytest.raises(GuardUnavailable):
                         source.facts()
+                    with pytest.raises(GuardUnavailable):
+                        source.facts_with_receipt()
                     with pytest.raises(GuardUnavailable):
                         source.ceilings()
                     recovered = shell.tick()

@@ -11,6 +11,7 @@ import base64
 import os
 import socket
 import sqlite3
+import threading
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
@@ -20,6 +21,7 @@ import pytest
 from tests.safebox.vault.test_keys import FINGERPRINT, known
 from tests.safebox.vault.test_writer_runtime import World, world
 from tests.safebox.vault.writer_support import ManualClock
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from trader_safebox import wire
 from trader_safebox.approve.keys import ApprovalKeyProducer
 from trader_safebox.attestd.protocol import MAX_CALL_BYTES
@@ -132,6 +134,79 @@ def transfer(
             )
         )
     return results
+
+
+def test_close_during_actual_sqlite_work_returns_debt_and_preserves_completed_record(  # noqa: PLR0915 -- Own both actual transaction and retirement threads.
+    database: Database,
+) -> None:
+    entered, release, closed = threading.Event(), threading.Event(), threading.Event()
+    sql_active = threading.Event()
+    closed_during_sql: list[bool] = []
+    wait = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+    recorded: list[owner.StoredAttestation] = []
+    failures: list[BaseException] = []
+    closing: list[BaseException | None] = []
+    raw = wire.encode(sample_frame())
+
+    def observe_sql(statement: str) -> None:
+        if statement == "BEGIN IMMEDIATE":
+            sql_active.set()
+            entered.set()
+            try:
+                release.wait(wait)
+            finally:
+                sql_active.clear()
+
+    def record() -> None:
+        try:
+            recorded.append(database.store.record(raw, approval_sha256=FINGERPRINT))
+        except BaseException as error:  # noqa: BLE001 -- Retain owned thread failures.
+            failures.append(error)
+
+    def close() -> None:
+        try:
+            database.store.close()
+        except BaseException as error:  # noqa: BLE001 -- Observe visible retirement debt.
+            closing.append(error)
+        else:
+            closing.append(None)
+        finally:
+            closed_during_sql.append(sql_active.is_set())
+            closed.set()
+
+    database.store._db.set_trace_callback(observe_sql)
+    writer = threading.Thread(target=record)
+    closer = threading.Thread(target=close)
+    writer.start()
+    closer_started = False
+    try:
+        assert entered.wait(wait)
+        closer.start()
+        closer_started = True
+        returned_before_io = closed.wait(wait)
+    finally:
+        release.set()
+        writer.join(wait)
+        if closer_started:
+            closer.join(wait)
+    assert not writer.is_alive()
+    assert not closer.is_alive()
+    assert failures == []
+    assert returned_before_io, "close waited behind SQLite work"
+    assert closed_during_sql == [True], "close waited behind an application lock spanning SQLite I/O"
+    assert len(closing) == 1
+    assert isinstance(closing[0], owner.AttestError)
+    assert closing[0].code == "STORE_FAILED"
+    assert len(recorded) == 1
+    assert recorded[0].frame == raw
+    connection = sqlite3.connect(database.path)
+    try:
+        assert connection.execute("SELECT frame FROM attest_v1").fetchone() == (raw,)
+    finally:
+        connection.close()
+    database.store.close()
+    with pytest.raises(owner.AttestError, match="STORE_FAILED"):
+        database.store.lookup("call-1")
 
 
 def test_actual_approval_public_fingerprint_matches_export_spki(database: Database) -> None:

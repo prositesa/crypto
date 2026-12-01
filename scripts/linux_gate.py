@@ -4508,6 +4508,33 @@ def _public_source_metadata(
     return _PublicSource(head, tree, rows, public, index, ignored, omit_bootstrap)
 
 
+def _read_git_batch_blob(stream: IO[bytes], oid: str, remaining: int) -> bytes:
+    """Read one framed public blob; no source selection or process authority is granted."""
+    if re.fullmatch(r"[0-9a-f]{40}", oid) is None or type(remaining) is not int or remaining < 0:
+        raise InfraError("public source batch input refused")
+    header = stream.readline(128)
+    match = re.fullmatch(rb"([0-9a-f]{40}) blob (0|[1-9][0-9]{0,8})\n", header)
+    if match is None or match.group(1).decode("ascii") != oid:
+        raise InfraError("public source batch header refused")
+    size = int(match.group(2))
+    if size > 32 * 1024 * 1024 or size > remaining:
+        raise InfraError("public source content bound refused")
+    contents = bytearray()
+    while len(contents) < size:
+        chunk = stream.read(min(65536, size - len(contents)))
+        if not chunk:
+            raise InfraError("public source batch body truncated")
+        contents.extend(chunk)
+    if stream.read(1) != b"\n":
+        raise InfraError("public source batch delimiter refused")
+    digest = hashlib.sha1(usedforsecurity=False)
+    digest.update(b"blob " + str(size).encode("ascii") + b"\0")
+    digest.update(contents)
+    if digest.hexdigest() != oid:
+        raise InfraError("public source immutable OID changed")
+    return bytes(contents)
+
+
 def _public_source_bytes(sealed: _PublicSource) -> dict[str, bytes]:
     """Only admitted immutable OIDs reach a literal blob loader; no Git pathspec."""
     if _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip() != sealed.head:

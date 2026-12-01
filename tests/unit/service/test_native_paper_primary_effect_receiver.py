@@ -713,9 +713,10 @@ async def _receiver_scenario(
         # These helpers retain the original approval/setting identity and FULL assertions.
         await primary_cases._prepare_original_primary_for_source_error(actual)
         with primary_cases._defer_zero_fill_primary_query(monkeypatch):
-            report, _submit_deadline = await primary_cases._submit_primary_after_setting_as_production(
-                actual
-            )
+            (
+                report,
+                _submit_deadline,
+            ) = await primary_cases._submit_primary_after_setting_as_production(actual)
         assert report.status is ExecStatus.RECORDED, (report.status, report.code)
         assert report.order_state is OrderState.ACKED
         debts = await actual.records.pending_primary_effects(deadline_ns=deadline())

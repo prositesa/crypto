@@ -96,9 +96,10 @@ async def _genuine_query(
             else nullcontext()
         )
         with injection:
-            report, _primary_deadline = (
-                await primary_cases._submit_primary_after_setting_as_production(actual)
-            )
+            (
+                report,
+                _primary_deadline,
+            ) = await primary_cases._submit_primary_after_setting_as_production(actual)
         assert report.status is ExecStatus.RECORDED, (report.status, report.code)
         assert report.order_state is OrderState.ACKED
         key = DispatchKey(actual.original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)

@@ -639,7 +639,8 @@ def test_whole_close_counts_only_after_dispatch_and_for_its_original_deadline(
     tracked = w.shell.b1.get((BN, SYM))
     assert tracked is not None
     deadline = tracked.close_until_ns
-    assert deadline is not None and deadline > w.shell.now_ns()
+    assert deadline is not None
+    assert deadline > w.shell.now_ns()
     assert not w.exchange.account.open_stops
     assert steps.cover(BN) is (status == 200)
     assert w.shell.close_whole(BN, SYM) == (status == 200)

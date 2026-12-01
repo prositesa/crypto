@@ -262,7 +262,7 @@ def test_protected_model_courier_has_only_tiny_fixed_sidecar_without_safebox_whe
     monkeypatch.setattr(gate, "_role_fresh_artifacts", no_wheels)
     monkeypatch.setattr(gate, "_role_git_bytes", lambda *_args: b"a" * 40)
     facts = gate._role_prepare_courier(staging, pack, tmp_path / "unused-cache", model_store=True)
-    document = json.loads((staging / "role-payload.json").read_text(encoding="ascii"))
+    document = json.loads((staging / "role-payload.json").read_text(encoding="utf-8"))
     assert document["format"] == "linux-gate.ollama-model-store-payload.v1"
     assert list(document["artifacts"]) == ["model-store-case.json"]
     raw = b'{"case":"ollama-model-store","transactions":9}'

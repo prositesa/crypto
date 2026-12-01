@@ -638,3 +638,31 @@ class CharterStore:
                 self._replay(transaction, row, _text(row[0], _HASH), _text(row[1], _HASH))
                 for row in rows
             )
+
+
+class CharterGet:
+    """Core/portal read-only digest from the actual verified SafeBox history."""
+
+    def __init__(self, store: CharterStore | None) -> None:
+        if store is not None and type(store) is not CharterStore:
+            raise CharterError
+        self._store = store
+
+    def __call__(
+        self, lease: AcceptedConnection, payload: Mapping[str, object]
+    ) -> Mapping[str, object] | None:
+        lease.require_verb("charter.get")
+        if payload:
+            return None
+        if self._store is None:
+            return {"refused": "CHARTER_UNAVAILABLE"}
+        try:
+            head = self._store.history()[-1]
+        except (CharterError, IndexError):
+            return {"refused": "CHARTER_UNAVAILABLE"}
+        return {
+            "type": "charter.digest",
+            "format": 1,
+            "revision": head.revision,
+            "core_sha256": head.sha256,
+        }

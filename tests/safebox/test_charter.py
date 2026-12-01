@@ -23,6 +23,7 @@ from trader_safebox.consent.charter import (
     PROPOSAL_LIFETIME_NS,
     PROPOSAL_PERIOD_NS,
     CharterError,
+    CharterGet,
     CharterProposal,
     CharterStore,
 )
@@ -106,6 +107,24 @@ def seed_baseline(state: State) -> None:
                 BUNDLE,
             ),
         )
+
+
+def test_sbox_charter_get_reads_only_the_verified_head(state: State) -> None:
+    peer, lease = lease_for("sbox.sock", "core")
+    try:
+        get = CharterGet(state.store)
+        assert get(lease, {}) == {"refused": "CHARTER_UNAVAILABLE"}
+        seed_baseline(state)
+        assert get(lease, {}) == {
+            "type": "charter.digest",
+            "format": 1,
+            "revision": 1,
+            "core_sha256": hashlib.sha256(BASELINE).hexdigest(),
+        }
+        assert get(lease, {"revision": 1}) is None
+    finally:
+        lease.close()
+        peer.close()
 
 
 def proposal(state: State) -> CharterProposal:

@@ -617,3 +617,74 @@ def test_registry_codec_does_not_coerce_proof_hash_or_row_fields(mutation: str) 
     else:
         rows[0]["endpoint_id"] = True
     assert sbox_channel._registry_bytes(canonical_bytes(document) + b"\n") is None
+
+
+def test_charter_digest_uses_existing_read_pool_and_closes_owned_link() -> None:
+    class Link:
+        def __init__(self) -> None:
+            self.sent = b""
+            self.closed = False
+
+        async def send(self, body: bytes) -> None:
+            self.sent = body
+
+        async def receive(self) -> bytes:
+            return canonical_bytes(
+                {
+                    "v": 1,
+                    "verb": "charter.get",
+                    "payload": {
+                        "type": "charter.digest",
+                        "format": 1,
+                        "revision": 2,
+                        "core_sha256": "a" * 64,
+                    },
+                }
+            )
+
+        async def close(self) -> None:
+            self.closed = True
+
+    class Opener:
+        def __init__(self) -> None:
+            self.link = Link()
+
+        async def open(self, *, deadline_ns: int) -> Link:
+            assert deadline_ns > 0
+            return self.link
+
+    async def scenario() -> None:
+        clock = SystemClock()
+        source = Opener()
+        reader = SboxGateReader(source, clock, charter_opener=source)
+        result = await reader.charter_digest(
+            deadline_ns=clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+        )
+        assert result.revision == 2
+        assert result.sha256 == "a" * 64
+        assert source.link.sent == canonical_bytes({"v": 1, "verb": "charter.get", "payload": {}})
+        assert source.link.closed
+        assert reader.connections == 0
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"type": "charter.digest", "format": 1, "revision": True, "core_sha256": "a" * 64},
+        {"type": "charter.digest", "format": 1, "revision": 1, "core_sha256": "A" * 64},
+        {
+            "type": "charter.digest",
+            "format": 1,
+            "revision": 1,
+            "core_sha256": "a" * 64,
+            "text": "refuse",
+        },
+        {"refused": "CHARTER_UNAVAILABLE"},
+    ],
+)
+def test_charter_digest_rejects_malformed_or_held(payload: dict[str, object]) -> None:
+    body = canonical_bytes({"v": 1, "verb": "charter.get", "payload": payload})
+    with pytest.raises(VerbRefusedError):
+        sbox_verbs._decode_charter_digest(body)

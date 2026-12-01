@@ -1108,6 +1108,223 @@ def test_gate_read_without_clock_sample_retains_completed_reply() -> None:
     assert len(opener.frames) == 1
 
 
+def test_cancel_after_frame_retains_reply_and_native_close(  # noqa: PLR0915 -- One receive/close lifecycle.
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A cancelled read keeps its completed receipt while the actual channel retires."""
+    from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS  # noqa: PLC0415
+    from tests.unit.risk.test_owned_clock_source import (  # noqa: PLC0415 -- Actual clock owner.
+        MS,
+        ControlledClock,
+        ControlledSource,
+        _empty,
+        _install,
+    )
+    from trader.adapters.base.sbox_client import ChannelLimits, ImagePeerPin, PeerMode  # noqa: PLC0415
+    from trader.admin.ctl.clock_service import _OwnedExchangeTime  # noqa: PLC0415
+    from trader.sys.service import sbox_channel  # noqa: PLC0415
+
+    clock = ControlledClock()
+    source = ControlledSource(clock)
+    repository = _empty(clock, source)
+    _install(repository)
+    observer = _OwnedExchangeTime(repository.clock_source(), clock)
+    source.forbid = True
+    monkeypatch.setattr(sbox_channel._PurposeLink, "_check", lambda _self: None)
+
+    async def scenario() -> None:
+        entered, release = asyncio.Event(), asyncio.Event()
+
+        class Writer:
+            def close(self) -> None:
+                pass
+
+            async def wait_closed(self) -> None:
+                entered.set()
+                await release.wait()
+
+        class Endpoint:
+            closed = False
+
+            def close(self) -> None:
+                self.closed = True
+
+        owner = sbox_channel.NativeReadOpener(clock, profile_source=None, purpose="gate.read")
+        writer, endpoint = Writer(), Endpoint()
+        policy = sbox_channel._policy_body()
+        frame_ms, cap = policy["frame_deadline_ms"], policy["max_frame_bytes"]
+        assert type(frame_ms) is int
+        assert type(cap) is int
+        deadline = clock.mono + FUNCTIONAL_JOURNAL_WAIT_MS * MS
+        link = sbox_channel._PurposeLink(
+            owner,
+            None,
+            writer,
+            endpoint,
+            ImagePeerPin(PeerMode.UID, 1010),
+            ChannelLimits(frame_ms, frame_ms, cap),
+            deadline,
+        )
+        link._frames = RecordingLink([], [])
+        owner._links.add(link)
+
+        class Opener:
+            async def open(self, *, deadline_ns: int) -> object:
+                assert deadline_ns == deadline
+                return link
+
+        gate = SboxGateReader(Opener(), clock)
+        request = GateReadRequest(
+            "cancel.1", VenueId.BINANCE, "USD_M", "BN-UM-R-OPEN-ALGO-ORDERS", {}
+        )
+        task = asyncio.create_task(
+            gate.read_observed(request, deadline_ns=deadline, observer=observer)
+        )
+        receipt = None
+        try:
+            await asyncio.wait_for(entered.wait(), timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+            task.cancel()
+            await asyncio.sleep(0)
+            assert link._closing is not None
+            if not task.done():
+                assert not link._closing.done()
+                assert gate.connections == 1
+                task.cancel()
+                await asyncio.sleep(0)
+                assert not task.done()
+                assert gate.connections == 1
+                release.set()
+            with pytest.raises(asyncio.CancelledError) as cancelled:
+                await task
+            receipt = getattr(cancelled.value, "receipt", None)
+        finally:
+            release.set()
+            await owner.close()
+        assert endpoint.closed
+        assert owner.release_ready
+        assert receipt is not None
+        assert receipt.request is request
+        assert receipt.outcome.request_id == request.request_id
+        assert receipt.observation is not None
+        assert receipt.observation.source is VenueId.BINANCE
+
+    asyncio.run(scenario())
+
+
+def test_cancel_before_frame_never_invents_a_completed_receipt() -> None:
+    from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS  # noqa: PLC0415
+
+    async def scenario() -> None:
+        clock = ManualClock(1_790_000_000_000_000_000)
+        entered = asyncio.Event()
+
+        class WaitingLink(RecordingLink):
+            closed = False
+
+            async def receive(self) -> bytes:
+                entered.set()
+                await asyncio.Future()
+                raise AssertionError("unreachable")
+
+            async def close(self) -> None:
+                self.closed = True
+
+        link = WaitingLink([], [])
+
+        class Opener:
+            async def open(self, *, deadline_ns: int) -> WaitingLink:
+                assert deadline_ns > clock.monotonic_ns()
+                return link
+
+        gate = SboxGateReader(Opener(), clock)
+        request = GateReadRequest(
+            "cancel-before.1", VenueId.BINANCE, "USD_M", "BN-UM-R-OPEN-ALGO-ORDERS", {}
+        )
+        task = asyncio.create_task(
+            gate.read_observed(
+                request, deadline_ns=clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+            )
+        )
+        await asyncio.wait_for(entered.wait(), timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError) as cancelled:
+            await task
+        assert not hasattr(cancelled.value, "receipt")
+        assert link.closed
+        assert gate.connections == 0
+
+    asyncio.run(scenario())
+
+
+def test_completed_read_does_not_hide_link_close_failure() -> None:
+    class FailingLink(RecordingLink):
+        async def close(self) -> None:
+            raise RuntimeError("DECLARED_CLOSE_FAILURE")
+
+    class Opener(RecordingOpener):
+        async def open(self, *, deadline_ns: int) -> RecordingLink:
+            assert deadline_ns > 0
+            return FailingLink(self.frames, self.answer)
+
+    clock = ManualClock(1_790_000_000_000_000_000)
+    gate = SboxGateReader(Opener([]), clock)
+    request = GateReadRequest(
+        "close-error.1", VenueId.BINANCE, "USD_M", "BN-UM-R-OPEN-ALGO-ORDERS", {}
+    )
+    with pytest.raises(RuntimeError, match="DECLARED_CLOSE_FAILURE"):
+        asyncio.run(gate.read_observed(request, deadline_ns=10**9))
+    assert gate.connections == 0
+
+
+def test_close_self_cancel_is_reported_as_unconfirmed_with_receipt() -> None:
+    """An internally cancelled close is not successful retirement or caller cancellation."""
+    from trader.adapters.base.sbox_verbs import ObservedReadCloseUnconfirmedError  # noqa: PLC0415
+
+    class SelfCancelledLink(RecordingLink):
+        received = False
+        close_started = False
+
+        async def receive(self) -> bytes:
+            answer = await super().receive()
+            self.received = True
+            return answer
+
+        async def close(self) -> None:
+            self.close_started = True
+            raise asyncio.CancelledError
+
+    link = SelfCancelledLink([], [])
+
+    class Opener:
+        async def open(self, *, deadline_ns: int) -> SelfCancelledLink:
+            assert deadline_ns > 0
+            return link
+
+    async def scenario() -> None:
+        clock = ManualClock(1_790_000_000_000_000_000)
+        gate = SboxGateReader(Opener(), clock)
+        request = GateReadRequest(
+            "close-self-cancel.1", VenueId.BINANCE, "USD_M", "BN-UM-R-OPEN-ALGO-ORDERS", {}
+        )
+        try:
+            await gate.read_observed(request, deadline_ns=10**9)
+        except BaseException as error:  # noqa: BLE001 -- Assert the actual cleanup classification.
+            failure = error
+        else:
+            raise AssertionError("self-cancelled close cannot confirm retirement")
+        assert link.received
+        assert link.close_started
+        assert isinstance(failure, ObservedReadCloseUnconfirmedError)
+        assert isinstance(failure.__cause__, RuntimeError)
+        assert str(failure.__cause__) == "SBOX_READ_CLOSE_CANCELLED"
+        receipt = getattr(failure, "receipt", None)
+        assert receipt is not None
+        assert receipt.request is request
+        assert receipt.outcome.request_id == request.request_id
+
+    asyncio.run(scenario())
+
+
 def test_binance_per_key_receipt_points_survive_recon_combination() -> None:
     """Two actual reads keep distinct original request/point/deadline associations."""
     from pydantic import TypeAdapter  # noqa: PLC0415

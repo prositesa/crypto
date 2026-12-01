@@ -39,7 +39,7 @@ from trader_safebox.consent.permissions import FRESH_OFF_NS, Outcome, Permission
 from trader_safebox.guard.facts import FactsPublisher
 from trader_safebox.ledger import LedgerKind
 from trader_safebox.mail.smtp import SmtpTransport
-from trader_safebox.wire import Ladder, LadderScope, PermissionState, Venue, VenueSwitchState
+from trader_safebox.wire import Ladder, PermissionState, Venue, VenueSwitchState
 
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="sbx is the Linux entry point")
 if sys.platform == "linux":
@@ -111,9 +111,9 @@ def test_a_guard_step_up_keeps_live(tmp_path: Path) -> None:
     with book(tmp_path, seed=rig_numbers()) as b:
         sbx.bind_guard(b.consent, SimpleNamespace(runtime=rig.runtime, publisher=rig.publisher))  # type: ignore[arg-type]
         b.consent.go_live(peer="sbweb", active={Venue.BINANCE}, release_sha256=RELEASE)
-        before = rig.runtime.steps.step(LadderScope.GLOBAL, Ladder.FAST)
+        before = rig.runtime.steps.step(Venue.BINANCE, Ladder.FAST)
         rig.runtime.steps = gs.steps_at(fast="0.06")
-        assert rig.runtime.steps.step(LadderScope.GLOBAL, Ladder.FAST) != before
+        assert rig.runtime.steps.step(Venue.BINANCE, Ladder.FAST) != before
         assert b.consent.live_on()
         assert rig.runtime.switches.live_on
         assert rig.publish().facts.live_on

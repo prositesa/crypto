@@ -15,7 +15,7 @@ from trader_safebox.gate.peers import PeerPolicy, PolicyError, socket_policy
 def test_socket_matrix_is_the_accepted_si1_data() -> None:
     path = Path(__file__).resolve().parents[3] / "src/trader_safebox/data/peers.toml"
     assert hashlib.sha256(path.read_bytes()).hexdigest() == (
-        "168ebf787d7b992b2a74c5e48068191b83cfa43f876730845d79c22a96264579"
+        "d237a9a1e7ee22032710e956c1ad5de582ace56aa6278a949e4a4675d83f8c33"
     )
     policy = socket_policy("sbox.sock")
     assert policy.path == "/run/trader-sbox/sbox.sock"

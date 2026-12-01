@@ -101,7 +101,7 @@ def seed_baseline(state: State) -> None:
                 ZERO,
                 "fixture_baseline",
                 "",
-                state.clock.value,
+                state.clock.now_utc_ns(),
                 seq,
                 "CONFIRMED_RELEASE",
                 BUNDLE,

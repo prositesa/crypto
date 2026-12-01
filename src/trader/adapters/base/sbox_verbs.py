@@ -75,6 +75,9 @@ _SEGMENT: Final = re.compile(r"[A-Z][A-Z0-9_]{0,31}", re.ASCII)
 _PARAM_NAME: Final = re.compile(r"[A-Za-z][A-Za-z0-9]{0,63}", re.ASCII)
 _PARAM_VALUE: Final = re.compile(r"[A-Za-z0-9_.:-]{1,128}", re.ASCII)
 _NS_PER_S: Final = 1_000_000_000
+# The same HUMAN limit bounds checked by CeilingStore.check.
+_CHARTER_LIMIT_MIN_BYTES: Final = 1024
+_CHARTER_LIMIT_MAX_BYTES: Final = 16384
 
 
 class VerbRefusedError(ValueError):
@@ -361,7 +364,26 @@ def _ceiling_expected_view(
     if (
         type(numbers) is not dict
         or set(numbers)
-        != {"values", "liquidity", "max_slippage_bps", "allowed_families", "gap_budget"}
+        not in (
+            {"values", "liquidity", "max_slippage_bps", "allowed_families", "gap_budget"},
+            {
+                "values",
+                "liquidity",
+                "max_slippage_bps",
+                "allowed_families",
+                "gap_budget",
+                "brain_charter_max_bytes",
+            },
+        )
+        or (
+            "brain_charter_max_bytes" in numbers
+            and (
+                type(numbers["brain_charter_max_bytes"]) is not int
+                or not _CHARTER_LIMIT_MIN_BYTES
+                <= numbers["brain_charter_max_bytes"]
+                <= _CHARTER_LIMIT_MAX_BYTES
+            )
+        )
         or type(constants) is not dict
         or set(constants) != {"f_v", "slippage_allowance", "m_min", "band_tol"}
     ):

@@ -13,7 +13,8 @@ from trader.risk.memory_store import AdmissionStamp
 from trader_domain.account_position_freshness import AccountPositionFreshnessSnapshot
 from trader_domain.brain_ids import EvidenceRef
 from trader_domain.manage_review import ReviewV2Action
-from trader_domain.manage_vocab import ManageFilters, ManageStep
+from trader_domain.manage_vocab import ManageAction, ManageFilters, ManageStep
+from trader_domain.management_horizon import ManagementOperationHorizonV1
 from trader_domain.recovered_management import (
     RecoveredManagementRequest,
     normalize_recovered_review,
@@ -161,7 +162,30 @@ def _codes(
         or packet.current_evidence_ref != request.scope.evidence_ref
     ):
         return (RiskCode.STALE_INTENT,)
+    if command.action is ManageAction.TIGHTEN_STOP and not _current_algo_receipt(
+        packet, current, horizon
+    ):
+        return (RiskCode.STATE_NOT_RESTORED,)
     return _command_codes(request, current, command, packet.current_filters)
+
+
+def _current_algo_receipt(
+    packet: RecoveredRiskPacket,
+    current: RecoveredAccountPosition,
+    horizon: ManagementOperationHorizonV1,
+) -> bool:
+    """A stop uses its actual account observation in the original native domain."""
+    observed, max_age = packet.account_freshness, packet.account_max_age_ns
+    if observed is None or max_age is None or observed.algo_received_ns is None:
+        return False
+    return (
+        (observed.scope, observed.trade_ref, observed.state_ver)
+        == (current.position.scope, current.trade_ref, current.state_ver)
+        and (observed.receive_boot_id, observed.time_namespace)
+        == (horizon.boot_id, horizon.time_namespace)
+        and max_age > 0
+        and 0 <= packet.monotonic_ns - observed.algo_received_ns <= max_age
+    )
 
 
 def _command_codes(

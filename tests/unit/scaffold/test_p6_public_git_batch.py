@@ -70,7 +70,7 @@ def test_invalid_frames_refuse_and_retire_child(mode: str, monkeypatch: pytest.M
         children.append(child)
         return child
 
-    monkeypatch.setattr(gate.subprocess, "Popen", spawn)
+    monkeypatch.setattr(subprocess, "Popen", spawn)
     with pytest.raises(gate.InfraError):
         gate._public_git_batch((("test", "100644", "a" * 40),))
     assert len(children) == 1
@@ -102,7 +102,7 @@ def test_interruption_retires_the_held_git_process(
         children.append(child)
         return child
 
-    monkeypatch.setattr(gate.subprocess, "Popen", spawn)
+    monkeypatch.setattr(subprocess, "Popen", spawn)
     exception = KeyboardInterrupt if reason == "cancel" else subprocess.TimeoutExpired
     with pytest.raises(exception):
         gate._public_git_batch((("test", "100644", "a" * 40),))
@@ -127,7 +127,7 @@ def test_join_failure_preserves_error_and_still_closes_stderr(
         if thread.name == "public-git-stderr":
             raise RuntimeError("synthetic join failure")
 
-    monkeypatch.setattr(gate.subprocess, "Popen", spawn)
+    monkeypatch.setattr(subprocess, "Popen", spawn)
     monkeypatch.setattr(threading.Thread, "join", failed_join)
     try:
         with pytest.raises(BaseExceptionGroup, match="public Git batch retirement") as caught:

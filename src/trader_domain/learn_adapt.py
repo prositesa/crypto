@@ -883,7 +883,9 @@ def m_learn_of(
     execution = next(
         (x for x in current.m_exec if (x.family, x.tercile) == (query.family, query.tercile)), None
     )
-    if bound is None or execution is None:
+    if bound is None or execution is None or all(
+        x.symbol != query.symbol for x in current.symbol_throttles
+    ):
         return None
     throttle = next((x for x in current.symbol_throttles if x.symbol == query.symbol), None)
     symbol_m = _symbol_in_force(throttle, query.now_ns)

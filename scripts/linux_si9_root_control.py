@@ -265,6 +265,10 @@ ADV12_NAMESPACE = frozenset(
 # refuses. Pure DATA: run_installed_role and its post-fence checks are unchanged.
 ROLE_PRECONDITIONS = types.MappingProxyType(
     {
+        "p6-native-capabilities": (
+            ("container", ("TRADER_TEST",)),
+            ("credentials", ("ROOT",)),
+        ),
         "core-trade-portal": (
             ("caps_drop", ("PRESENT",)),
             ("caps_required", ("PRESENT",)),
@@ -2073,6 +2077,68 @@ def _role_cleanup(  # noqa: PLR0912 -- Original independent resources plus the f
     if failure is not None:
         raise ControlError("SBOX_ROLE_CLEANUP_UNCONFIRMED") from failure
     return removed
+
+
+P6_CAPABILITY_MODE = 0o700
+
+
+def run_p6_native_capabilities() -> dict[str, Any]:
+    """Fixed native diagnostic inside the existing protected nonce and timer."""
+    require(sys.platform == "linux" and os.getresuid() == (0, 0, 0))
+    require(os.getresgid() == (0, 0, 0) and os.uname().machine == "aarch64")
+    require(sys.version_info[:3] == (3, 14, 8) and socket.gethostname() == "trader-test")
+    work = Path(__file__).resolve().parent.parent
+    base = work.parent.parent
+    require(base.parent == Path("/scratch/linux-gate-installed-role"))
+    require(work == base / "source/work")
+    require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}", base.name))
+    details = base.lstat()
+    require(stat.S_ISDIR(details.st_mode) and (details.st_uid, details.st_gid) == (0, 0))
+    require(stat.S_IMODE(details.st_mode) == P6_CAPABILITY_MODE)
+    require(
+        _role_source_data(base / "payload/p6-capabilities-case.json")
+        == b'{"case":"p6-native-capabilities"}'
+    )
+    timer = 3
+    require(str(Path("/proc/self/fd/3").readlink()) == "anon_inode:[timerfd]")
+    _role_active(timer)
+    path = work / "scripts/linux_p6_capabilities.py"
+    source = _role_source_data(path)
+    program = compile(source, str(path), "exec", dont_inherit=True)
+    namespace = ModuleType("_governed_p6_native_capabilities")
+    namespace.__file__ = str(path)
+    exec(program, namespace.__dict__)  # noqa: S102 -- Exact captured fixed helper, compiled first.
+    status = Path("/proc/self/status").read_bytes()
+    rows = [
+        line.partition(b":")[2].strip()
+        for line in status.splitlines()
+        if line.startswith(b"CapEff:")
+    ]
+    require(len(rows) == 1 and re.fullmatch(rb"[0-9a-fA-F]{1,16}", rows[0]))
+    pid_ns = Path("/proc/self/ns/pid").stat()
+    mount_ns = Path("/proc/self/ns/mnt").stat()
+    signals = _RoleSignals()
+    try:
+        observations = namespace.run(sys.modules[__name__], timer, signals)
+        require(not signals.interrupted)
+    finally:
+        signals.retiring = True
+        signals.close()
+    require(_role_source_data(path) == source)
+    _role_active(timer)
+    return {
+        "format": "linux-gate.root-control.p6-native-capabilities.v1",
+        "case": "p6-native-capabilities",
+        "source_sha256": hashlib.sha256(source).hexdigest(),
+        "root_uid": list(os.getresuid()),
+        "root_gid": list(os.getresgid()),
+        "machine": os.uname().machine,
+        "python_version": ".".join(str(value) for value in sys.version_info[:3]),
+        "pid_namespace": [pid_ns.st_dev, pid_ns.st_ino],
+        "mount_namespace": [mount_ns.st_dev, mount_ns.st_ino],
+        "cap_eff": rows[0].decode("ascii").lower(),
+        "observations": observations,
+    }
 
 
 def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- One admitted resource lifecycle with distinct fixed purposes.

@@ -169,7 +169,11 @@ import threading
 import zipfile
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
+<<<<<<< HEAD
 from contextlib import AbstractContextManager, nullcontext
+=======
+from contextlib import suppress
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
@@ -812,6 +816,7 @@ ROUTER_SETUP: Final = ("snapshot", "venv")
 PART_SETUP: Final = ("tree", "install")
 SPOT_STEPS: Final = ("pip-check", "vp08-runtime", "vp08-dev", "ruff-src", "pytest-spot")
 ROUTER_BUSY_EXIT: Final = 75  # EX_TEMPFAIL: another run holds the router lock
+SSH_TRANSPORT_EXIT: Final = 255  # OpenSSH lost transport; never a native test verdict.
 BUSY_MARKER: Final = "LINUX-GATE-ROUTER-BUSY "
 VENV_BUILD_TIMEOUT_S: Final = 2400
 ROUTER_TRANSFER_TIMEOUT_S: Final = 600
@@ -831,7 +836,7 @@ ROUTER_SWEEP_AGE_S: Final = (
 )
 # The only pytest arguments a router run takes besides node ids under tests/ (review finding: an
 # option such as --basetemp, -p, -c, -o or --rootdir could point pytest at the product data).
-ROUTER_PYTEST_FLAGS: Final = frozenset({"-x", "-q", "-v"})
+ROUTER_PYTEST_FLAGS: Final = frozenset({"-x", "-q", "-v", "-rP"})
 ROUTER_PYTEST_VALUED: Final = frozenset({"-k", "-m"})
 # A part's private directory is ``ROUTER_PRIVATE/<part>`` (root makes it for ROUTER_UID under the
 # lock, ``make_private``): its basetemp and reports, and these directories, its HOME and
@@ -2062,6 +2067,16 @@ def _kill(name: str) -> None:
     _docker(["docker", "kill", name])
 
 
+def _echo_output(chunk: bytes) -> bool:
+    """A disconnected observer must not interrupt the original job or its saved log."""
+    try:
+        sys.stdout.buffer.write(chunk)
+        sys.stdout.buffer.flush()
+    except BrokenPipeError:
+        return False
+    return True
+
+
 def _copy_stream(stream: IO[bytes] | None, handle: IO[bytes], *, echo: bool) -> None:
     """Copy a child's output line by line into ``handle`` (and to the terminal if ``echo``)."""
     if stream is None:
@@ -2069,14 +2084,14 @@ def _copy_stream(stream: IO[bytes] | None, handle: IO[bytes], *, echo: bool) -> 
     for chunk in iter(stream.readline, b""):
         handle.write(chunk)
         if echo:
-            sys.stdout.buffer.write(chunk)
-            sys.stdout.buffer.flush()
+            echo = _echo_output(chunk)
 
 
 def run_container(
     spec: ContainerSpec, log: Path, timeout_s: int, *, echo: bool = False
 ) -> ContainerOutcome:
     """Run one container in a slot; its output goes to ``log`` (and the terminal if ``echo``)."""
+    spec = _e18_docker_spec(spec, log)
     name = acquire_slot(spec)
     timed_out = threading.Event()
 
@@ -2190,7 +2205,7 @@ def tools_spec(tag: str, label: str, only: Sequence[str] = ()) -> ContainerSpec:
 def uid_fixture_spec(spec: ContainerSpec, timeout_s: int) -> ContainerSpec:
     """Test-only native UID broker; original inner argv/env runs irrevocably as1000."""
     command = (
-        VENV_PYTHON,
+        ROUTER_PYTHON,
         "-I",
         f"{SOURCE_MOUNT}/{FIXTURE_SCRIPT}",
         f"--lifetime={timeout_s + FIXTURE_GRACE_S}",
@@ -2591,6 +2606,7 @@ class RouterJob:
                 "sbox-installed-role",
                 "sbox-installed-metadata",
                 "sbox-installed-gate-read",
+<<<<<<< HEAD
                 "cli-installed",
                 "core-trade",
                 "core-trade-portal",
@@ -2604,6 +2620,9 @@ class RouterJob:
                 BRAIN_CLI_APPROVED_NATIVE_CASE,
                 BRAIN_COMPOSED_NATIVE_CASE,
                 BRAIN_SIGNIN_TTL_NATIVE_CASE,
+=======
+                "sbox-installed-gate-write",
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
             }
             or self.mode != "pytest"
             or self.args
@@ -2617,6 +2636,7 @@ class RouterJob:
             "sbox-installed-role",
             "sbox-installed-metadata",
             "sbox-installed-gate-read",
+<<<<<<< HEAD
             "cli-installed",
             "core-trade",
             "core-trade-portal",
@@ -2626,6 +2646,9 @@ class RouterJob:
             BRAIN_CLI_APPROVED_NATIVE_CASE,
             BRAIN_COMPOSED_NATIVE_CASE,
             BRAIN_SIGNIN_TTL_NATIVE_CASE,
+=======
+            "sbox-installed-gate-write",
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
         }:
             return "root-control-" + self.root_control
         return f"pytest-{self.leg}" if self.mode == "pytest" else self.mode
@@ -2661,7 +2684,7 @@ class RouterJob:
 
 def validate_router_pytest_args(args: Sequence[object]) -> tuple[str, ...]:
     """The pytest arguments of a router run: node ids under tests/ and ``-k``/``-m`` (with a value
-    that is no option) and ``-x``, ``-q``, ``-v``; everything else is refused (an option such as
+    that is no option) and ``-x``, ``-q``, ``-v``, ``-rP``; everything else is refused (for example,
     ``--basetemp=/data/tape`` would make pytest delete the product data)."""
     checked: list[str] = []
     expect_value = False
@@ -2720,6 +2743,7 @@ def load_job(path: Path) -> tuple[RouterJob, int, str]:
         document = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         raise UsageError(f"the job document {path} cannot be read: {exc}") from exc
+<<<<<<< HEAD
     if not isinstance(document, dict) or document.get("schema") != ROUTER_JOB_SCHEMA:
         raise UsageError(f"{path} is not a {ROUTER_JOB_SCHEMA} document")
     args, files = document.get("args"), document.get("files")
@@ -2742,6 +2766,9 @@ def load_job(path: Path) -> tuple[RouterJob, int, str]:
         document.get("si9b_derivative_json", ""),
     )
     return job, files, validate_venv_key(str(document.get("venv")))
+=======
+    return _loaded_job(document, path)
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
 
 
 # --- the router side (runs there with /usr/local/bin/python3.14, stdlib only) --------------------
@@ -3107,6 +3134,7 @@ class _RootRoleFence:
         ):
             raise InfraError("installed-role uncertainty marker changed")
 
+<<<<<<< HEAD
     def retire(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One native fence/retirement scope for the closed cases.
         self,
         scope: _RootRoleScope,
@@ -3120,6 +3148,10 @@ class _RootRoleFence:
         trade_portal: bool = False,
         brain_cli_approved: bool = False,
         brain_composed: bool = False,
+=======
+    def retire(  # noqa: C901, PLR0912 -- Exact original prefix/owner retirement plus fixed Gate DATA proof.
+        self, scope: _RootRoleScope, *, metadata: bool = False, gate_read: bool = False
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
     ) -> None:
         self.verify(scope)
         try:
@@ -3160,7 +3192,11 @@ class _RootRoleFence:
         if gate_read:
             if scope.directory is None:
                 raise InfraError("installed Gate scope retired")
+<<<<<<< HEAD
             _trade_portal_control_module()._data_module().prove_restored(scope.directory)  # noqa: SLF001 -- Original retained DATA inode restoration witness.
+=======
+            _root_role_module()._role_gate_data().prove_restored(scope.directory)  # noqa: SLF001 -- Same protected finished DATA helper; no Portal framework.
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
             try:
                 Path("/run/trader-sbox").lstat()
             except FileNotFoundError:
@@ -3502,7 +3538,9 @@ def prepare_private(private: Path, job: RouterJob, owner: int) -> None:
     make_private(private, [part for part, _part_job in job.parts()], owner)
 
 
-def clean_scratch(runs: Path, scratch: Path, private: Path, run: str) -> list[str]:
+def clean_scratch(
+    runs: Path, scratch: Path, private: Path, run: str, *, e18_run: str = ""
+) -> list[str]:
     """``router-clean``: remove what runs leave (all of ``private``, the parts' private
     directories, and a killed UID broker's control directory in the root-owned /scratch; a link
     is removed, never followed) while no run holds the lock, which it takes for that (a stale
@@ -3514,6 +3552,8 @@ def clean_scratch(runs: Path, scratch: Path, private: Path, run: str) -> list[st
         return []
     try:
         remove_stale_run(runs, lock.stale, run)
+        if e18_run:
+            _e18_stale_prefix(e18_run)
         left = (private, scratch / ROUTER_CONTROL)
         return [str(path) for path in left if _remove_entry(path)]
     finally:
@@ -3573,6 +3613,8 @@ def router_part_argv(run: str, key: str, job: RouterJob, part: str) -> list[str]
     runs ``router_child_argv``. The broker lives the part's budget plus ``FIXTURE_GRACE_S``."""
     budget = PYTEST_TIMEOUT_S if job.mode == "pytest" else ARM64_TIMEOUT_S
     fixture = f"{ROUTER_RUNS}/{validate_run(run)}/work/{FIXTURE_SCRIPT}"
+    if job.mode == "pytest" and _e18_selected(job.args):
+        fixture = E18_PREFIX + "/inputs/code/" + FIXTURE_SCRIPT
     return [
         ROUTER_PYTHON, "-I", fixture, f"--lifetime={budget + FIXTURE_GRACE_S}", "--",
         *router_child_argv(run, key, job, part),
@@ -3603,15 +3645,31 @@ def _run_child(
     last = b""
     tail: list[bytes] = []
     marker = RESULT_MARKER.encode("ascii")
-    if process.stdout is not None:
-        for line in iter(process.stdout.readline, b""):
-            if line.startswith(marker):
-                last = line
-                continue
-            tail = [*tail[1 - TAIL_LINES :], line]
-            sys.stdout.buffer.write(line)
-            sys.stdout.buffer.flush()
-    code = process.wait()
+    echo = True
+    failure: BaseException | None = None
+    try:
+        if process.stdout is not None:
+            for line in iter(process.stdout.readline, b""):
+                if line.startswith(marker):
+                    last = line
+                    continue
+                tail = [*tail[1 - TAIL_LINES :], line]
+                if echo:
+                    echo = _echo_output(line)
+    except BaseException as error:  # noqa: BLE001 -- Preserve the original interruption for rethrow.
+        failure = error
+    finally:
+        try:
+            if process.stdout is not None:
+                process.stdout.close()
+        except BaseException as error:  # noqa: BLE001 -- Attach close failures without losing the primary.
+            if failure is None:
+                failure = error
+            else:
+                failure.add_note(f"secondary child pipe close: {type(error).__name__}: {error}")
+    if failure is not None:
+        raise failure
+    code = process.wait()  # Explicit cancellation still reaches the original owner cleanup.
     text = b"".join(tail).decode("utf-8", errors="replace")
     try:
         return code, find_result(last.decode("utf-8", errors="replace")), text
@@ -3657,7 +3715,7 @@ def _run_parts(
     return {**about, "steps": steps, "complete": complete}
 
 
-def _router_job(
+def _router_job(  # noqa: PLR0913 -- Preserve original ports plus the fixed protected work path.
     base: Path,
     loaded: tuple[RouterJob, int, str],
     *,
@@ -3666,9 +3724,10 @@ def _router_job(
     build: Callable[[Path, Path, Mapping[str, str]], tuple[int, str]],
     child: ChildRunner,
     keep_fds: Sequence[int] = (),
+    protected_work: Path | None = None,
 ) -> dict[str, Any]:
     job, files, key = loaded
-    work = base / "work"
+    work = protected_work if protected_work is not None else base / "work"
     for name in ("home", "tmp"):
         (base / name).mkdir(mode=0o700, exist_ok=True)
     steps: dict[str, dict[str, Any]] = {"snapshot": check_unpacked(work, files)}
@@ -3711,7 +3770,12 @@ class RouterSide:
     drop: Callable[[int], None] = drop_to_tester
 
 
-def router_inner_main(run: str, side: RouterSide | None = None) -> int:
+def router_inner_main(
+    run: str,
+    side: RouterSide | None = None,
+    *,
+    e18_inputs: tuple[dict[str, bytes], dict[str, bytes], bytes] | None = None,
+) -> int:
     """The router side of a router job (``router-inner --run R``), started as root by the
     router's own Python under ionice and nice: read the job (it names the target the laptop aimed
     at), refuse any machine but that test container (``target`` with the target's own host name,
@@ -3730,7 +3794,11 @@ def router_inner_main(run: str, side: RouterSide | None = None) -> int:
         print(f"router-inner starts as uid {side.uid} (root: the UID broker of each part needs "
               f"it), this is uid {os.getuid()}", flush=True)  # fmt: skip
         return EXIT_INFRA
-    loaded = load_job(base / ROUTER_JOB)  # a read only: nothing is made before the checks
+    loaded = (
+        _loaded_job(json.loads(e18_inputs[2]))
+        if e18_inputs is not None
+        else load_job(base / ROUTER_JOB)
+    )  # a read only: nothing is made before the checks
     problem = scratch_problem(side.scratch, side.uid)
     refused = [*side.target(target_hostname(loaded[0].target)), *([problem] if problem else [])]
     if refused:
@@ -3742,6 +3810,7 @@ def router_inner_main(run: str, side: RouterSide | None = None) -> int:
     except RouterBusyError as busy:
         print(BUSY_MARKER + json.dumps(busy.holder), flush=True)
         return ROUTER_BUSY_EXIT
+    capsule = None
     try:
         if remove_stale_run(side.runs, lock.stale, run):
             print(f"broke the stale lock of run {lock.stale}; removed its directory", flush=True)
@@ -3751,28 +3820,46 @@ def router_inner_main(run: str, side: RouterSide | None = None) -> int:
         if remove_stale_control(side.scratch):
             print(f"removed {side.scratch / ROUTER_CONTROL}, which a killed UID broker left",
                   flush=True)  # fmt: skip
+        if e18_inputs is not None:
+            if lock.stale:
+                _e18_stale_prefix(lock.stale)
+            source, wheels, _captured_job = e18_inputs
+            capsule = _e18_module().e18_prepare(source, wheels, ROUTER_BUDGETS[loaded[0].mode], run)
         prepare_private(side.private, loaded[0], side.tester)
         give_pack(base / ROUTER_PACK, side.tester)
         side.drop(side.tester)
         result = _router_job(
             base, loaded, venvs=side.venvs, private=side.private, build=side.build,
             child=side.child, keep_fds=(lock.fd,),
+            protected_work=Path(E18_PREFIX) / "inputs/code" if capsule is not None else None,
         )  # fmt: skip
         result["router"] |= {"stale_lock": lock.stale, "swept": swept}
     finally:
-        lock.release()
+        try:
+            if capsule is not None:
+                regain_root()
+                try:
+                    capsule.close()
+                finally:
+                    side.drop(side.tester)
+        finally:
+            lock.release()
     _write_json(base / ROUTER_RESULT, result)
-    print("\n" + RESULT_MARKER + json.dumps(result), flush=True)
+    with suppress(BrokenPipeError):
+        print("\n" + RESULT_MARKER + json.dumps(result), flush=True)
     return EXIT_GREEN if result["complete"] else EXIT_INFRA
 
 
-def router_clean_main(
+def router_clean_main(  # noqa: PLR0913 -- Original cleanup ports plus exact expected transport owner/job.
     run: str,
     *,
     runs: Path | None = None,
     scratch: Path | None = None,
     private: Path | None = None,
     grace_s: int = ROUTER_STOP_GRACE_S,
+    e18: bool = False,
+    expected_owner: Mapping[str, int] | None = None,
+    expected_job_sha256: str = "",
 ) -> int:
     """``router-clean``: stop what still runs of a run (its process group, ``stop_group``), then
     remove its directory and, while no run holds the lock, what runs left in /data/s and /scratch
@@ -3782,12 +3869,34 @@ def router_clean_main(
     scratch = scratch or Path(ROUTER_SCRATCH)
     private = private or Path(ROUTER_PRIVATE)
     base = runs / validate_run(run)
+    if expected_owner is not None:
+        current = _read_json_object(base / ROUTER_OWNER)
+        if (
+            set(expected_owner) != {"pgid", "leader_start"}
+            or any(type(v) is not int or v <= 0 for v in expected_owner.values())
+            or expected_owner["pgid"] <= 1
+            or current != dict(expected_owner)
+            or group_alive(current)
+            or re.fullmatch(r"[0-9a-f]{64}", expected_job_sha256) is None
+            or hashlib.sha256((base / ROUTER_JOB).read_bytes()).hexdigest() != expected_job_sha256
+        ):
+            print("original transport completion owner/job is foreign, changing or active")
+            return EXIT_INFRA
     if stop_group(_read_json_object(base / ROUTER_OWNER), grace_s):
         print(f"stopped the processes of run {run}", flush=True)
     shutil.rmtree(base, ignore_errors=True)
-    removed = clean_scratch(runs, scratch, private, run)
+    removed = (
+        clean_scratch(runs, scratch, private, run, e18_run=run)
+        if e18
+        else clean_scratch(runs, scratch, private, run)
+    )
     if removed:
         print(f"removed what runs left: {', '.join(removed)}", flush=True)
+    if e18 and Path(E18_PREFIX).exists():
+        owner = json.loads(_e18_module()._role_source_data(Path(E18_PREFIX) / "owner.json"))  # noqa: SLF001 -- Existing protected resource reader.
+        if owner == {"format": "si5-e18-inputs.v1", "run": run}:
+            print("E18 owned input prefix retirement is unconfirmed", flush=True)
+            return EXIT_INFRA
     if base.exists():
         print(f"{base} could not be removed", flush=True)
         return EXIT_INFRA
@@ -4872,17 +4981,13 @@ def _role_metadata_artifact(source: Mapping[str, bytes]) -> bytes:
 
 
 def _role_fresh_artifacts(  # noqa: C901, PLR0912 -- Closed original packet plus fixed metadata extension.
-    source: Mapping[str, bytes], cache: Path, *, metadata: bool = False
+    source: Mapping[str, bytes], cache: Path, *, metadata: bool = False, packet: Path | None = None
 ) -> dict[str, bytes]:
     """Validate fixed current producer DATA; no installation or approval is inferred."""
-    packet = (
-        cache
-        / "p6-full-closure/sbox-role-installed-cohort-20261106/packet-arm-namespace-current-v1"
-    )
-    if metadata:
-        packet = (
-            cache
-            / "p6-full-closure/sbox-role-installed-cohort-20261106/packet-arm-metadata-current-v1"
+    if packet is None:
+        packet = cache / (
+            "p6-full-closure/sbox-role-installed-cohort-20261106/"
+            + ("packet-arm-metadata-current-v1" if metadata else "packet-arm-namespace-current-v1")
         )
     raw = _role_host_artifact(packet / "ARTIFACT_PACKET.json", 2 * 1024 * 1024)
     record = json.loads(raw, object_pairs_hook=_role_record_pairs)
@@ -4972,6 +5077,101 @@ def _role_fresh_artifacts(  # noqa: C901, PLR0912 -- Closed original packet plus
     return artifacts
 
 
+def _role_gate_current_packet(source: Mapping[str, bytes], cache: Path) -> Path:
+    """Actual current builder verification binds raw82 bytes to this exact source.
+
+    The raw build's head stays82da in its immutable origin. Only after ORIGINAL
+    distribution/source/ARM/metadata validation on the actual current snapshot is
+    a NEW current-producer record published. The original admission guard below
+    still requires exact current HEAD, complete archive, inventory and inputs.
+    """
+    raw = cache / "integration/p5-current-sbox-bootstrap-20261126/raw-build-82da06"
+    origin_raw = _role_host_artifact(raw / "build-result.json", 2 * 1024 * 1024)
+    origin = json.loads(origin_raw, object_pairs_hook=_role_record_pairs)
+    if origin.get("head") != "82da06718ec5bebda3b52beab6e2b6b924910e08":
+        raise InfraError("Gate raw producer origin changed")
+    names = {
+        "safebox.lock",
+        "source.json",
+        "trader_safebox_bootstrap-0-py3-none-any.whl",
+        "core-builder-subsets.json",
+        *_ROLE_ARM_WHEELS,
+    }
+    if type(origin.get("artifacts")) is not dict or set(origin["artifacts"]) != names:
+        raise InfraError("Gate raw producer artifact cohort changed")
+    artifacts: dict[str, bytes] = {}
+    for name in sorted(names):
+        data = _role_host_artifact(raw / name, 32 * 1024 * 1024)
+        row = origin["artifacts"][name]
+        if len(data) != row["bytes"] or hashlib.sha256(data).hexdigest() != row["sha256"]:
+            raise InfraError("Gate raw producer bytes changed")
+        artifacts[name] = data
+    # This invokes the captured public ORIGINAL builder on current source.
+    _role_verify_distributions(
+        source,
+        {name: data for name, data in artifacts.items() if name != "core-builder-subsets.json"},
+    )
+    if artifacts["safebox.lock"] != source["deps/locks/safebox.lock"] or artifacts[
+        "core-builder-subsets.json"
+    ] != _role_metadata_artifact(source):
+        raise InfraError("Gate raw outputs differ from actual current builders")
+    head = _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip()
+    archive = _role_git_bytes("archive", "--format=zip", head)
+    with zipfile.ZipFile(io.BytesIO(archive)) as frozen:
+        original = {
+            member.filename: frozen.read(member)
+            for member in frozen.infolist()
+            if not member.is_dir()
+        }
+    if {name: data for name, data in original.items() if snapshot_refusal(name) is None} != source:
+        raise InfraError("Gate current producer source is not the committed snapshot")
+    inventory = {
+        "head": head,
+        "files": {name: hashlib.sha256(data).hexdigest() for name, data in original.items()},
+        "archive_sha256": hashlib.sha256(archive).hexdigest(),
+    }
+    inputs = {name for name in source if name.startswith("src/trader_safebox/")} | {
+        "scripts/deploy/build_sbox_bootstrap.py",
+        "deploy/router/release_manifest.py",
+        "deps/locks/safebox.lock",
+        "scripts/deploy/build_image_context.py",
+        *[
+            "src/trader/adapters/" + venue + "/trade_endpoints.py"
+            for venue in ("binance", "bybit", "okx")
+        ],
+    }
+    record = {
+        "format": "trader.sbox-role-artifacts.v2",
+        "source_head": head,
+        "source_zip_sha256": inventory["archive_sha256"],
+        "source_inventory_sha256": hashlib.sha256(
+            json.dumps(inventory, indent=2).encode("utf-8")
+        ).hexdigest(),
+        "source_files": len(original),
+        "inputs": {name: hashlib.sha256(source[name]).hexdigest() for name in sorted(inputs)},
+        "target": {"python": "cp314", "platform": "manylinux_2_41_aarch64"},
+        "files": {
+            name: {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+            for name, data in sorted(artifacts.items())
+        },
+    }
+    packet = (
+        cache / "integration/p5-current-sbox-bootstrap-20261126" / ("validated-current-" + head)
+    )
+    if packet.exists():
+        if _role_host_artifact(packet / "ARTIFACT_PACKET.json", 2 * 1024 * 1024) != _role_canonical(
+            record
+        ):
+            raise InfraError("Gate existing current producer record differs")
+        return packet  # Original admission re-reads and verifies every byte.
+    packet.mkdir(parents=True)
+    for name, data in artifacts.items():
+        (packet / name).write_bytes(data)
+    (packet / "RAW-ORIGIN.json").write_bytes(origin_raw)
+    (packet / "ARTIFACT_PACKET.json").write_bytes(_role_canonical(record))
+    return packet
+
+
 def _role_pack_inputs(pack: Path) -> tuple[dict[str, bytes], dict[str, bytes]]:
     """Capture only the exact existing governed pack, including its separate job document."""
     rows: dict[str, bytes] = {}
@@ -5026,19 +5226,28 @@ def _role_canonical(document: Mapping[str, Any]) -> bytes:
     )
 
 
+<<<<<<< HEAD
 def _role_prepare_courier(  # noqa: PLR0913 -- Original courier plus one fixed Gate-read purpose.
+=======
+def _role_prepare_courier(
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
     staging: Path,
     pack: Path,
     cache: Path,
     *,
     metadata: bool = False,
     gate_read: bool = False,
+<<<<<<< HEAD
     cli: bool = False,
     core_trade: bool = False,
     trade_portal: bool = False,
+=======
+    gate_write: bool = False,
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
 ) -> dict[str, Any]:
-    """Fixed source/payload binding DATA, without downloads/builds or approval fields."""
+    """Fixed source/payload DATA; original builder verification, no install or approval."""
     source, rows = _role_pack_inputs(pack)
+<<<<<<< HEAD
     if trade_portal:
         try:
             artifacts = _trade_portal_control_module().fresh_artifacts(
@@ -5064,6 +5273,19 @@ def _role_prepare_courier(  # noqa: PLR0913 -- Original courier plus one fixed G
             if metadata or gate_read
             else _role_fresh_artifacts(source, cache)
         )
+=======
+    artifacts = (
+        _role_fresh_artifacts(
+            source, cache, metadata=True, packet=_role_gate_current_packet(source, cache)
+        )
+        if gate_read or gate_write
+        else (
+            _role_fresh_artifacts(source, cache, metadata=True)
+            if metadata
+            else _role_fresh_artifacts(source, cache)
+        )
+    )
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
     payload = staging / "payload.tar.gz"
     with (
         payload.open("xb") as raw,
@@ -5084,6 +5306,7 @@ def _role_prepare_courier(  # noqa: PLR0913 -- Original courier plus one fixed G
     if re.fullmatch(r"[0-9a-f]{40}", head) is None:
         raise InfraError("installed-role actual Git identity refused")
     document = {
+<<<<<<< HEAD
         "format": "linux-gate.core-trade-portal-payload.v1"
         if trade_portal
         else "linux-gate.core-trade-payload.v1"
@@ -5095,6 +5318,15 @@ def _role_prepare_courier(  # noqa: PLR0913 -- Original courier plus one fixed G
         else "linux-gate.sbox-metadata-payload.v1"
         if metadata
         else "linux-gate.sbox-role-payload.v1",
+=======
+        "format": "linux-gate.sbox-gate-write-payload.v1"
+        if gate_write
+        else "linux-gate.sbox-gate-read-payload.v1"
+        if gate_read or gate_write
+        else (
+            "linux-gate.sbox-metadata-payload.v1" if metadata else "linux-gate.sbox-role-payload.v1"
+        ),
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
         "head": head,
         "source_archive_sha256": pack_sha,
         "source_files": source_sha,
@@ -5137,7 +5369,11 @@ def _role_prepare_courier(  # noqa: PLR0913 -- Original courier plus one fixed G
             "format": "trader.sbox-role-artifacts.v2",
             "source_head": head,
             "input_files": sum(name.startswith("src/trader_safebox/") for name in source)
+<<<<<<< HEAD
             + (7 if metadata or gate_read else 3),
+=======
+            + (7 if metadata or gate_read or gate_write else 3),
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
         },
         "retained_arm_wheel_sha256": dict(_ROLE_ARM_WHEELS),
         "head": head,
@@ -6204,12 +6440,14 @@ def mkrun_command(label: str) -> str:
     return f"exec {' '.join(AS_TESTER)} sh -c {shlex.quote(script)}"
 
 
-def start_command(run: str, mode: str) -> str:
+def start_command(run: str, mode: str, *, e18_sha: str = "") -> str:
     """Unpack the runner's tree as root (the login), so uid 1000 cannot change the files root
     runs (router-inner, each part's UID broker); the pack stays: each part unpacks its own fresh
     tree from it as uid 1000. Then run ``router-inner`` with the router's Python, under coreutils
     ``timeout`` (the job's budget; it leads the process group of the whole run), ``ionice`` and
     ``nice -n 10``; the job itself is in the pack."""
+    if e18_sha:
+        return _e18_command(run, e18_sha, "start", mode)
     base = f"{ROUTER_RUNS}/{validate_run(run)}"
     if mode not in ROUTER_BUDGETS:
         raise UsageError(f"router job {mode!r} must be one of {list(ROUTER_MODES)}")
@@ -6222,11 +6460,26 @@ def start_command(run: str, mode: str) -> str:
     )
 
 
-def clean_command(run: str) -> str:
+def clean_command(
+    run: str, *, expected_owner: Mapping[str, int] | None = None, expected_job_sha256: str = ""
+) -> str:
     """Stop what still runs of the run and remove its directory (``router-clean``; on success, on
     failure and after Ctrl-C); a run that never unpacked its tree has no process to stop."""
     base = f"{ROUTER_RUNS}/{validate_run(run)}"
     script = f"{base}/work/scripts/linux_gate.py"
+    if expected_owner is not None:
+        if (
+            set(expected_owner) != {"pgid", "leader_start"}
+            or any(type(v) is not int or v <= 0 for v in expected_owner.values())
+            or expected_owner["pgid"] <= 1
+            or re.fullmatch(r"[0-9a-f]{64}", expected_job_sha256) is None
+        ):
+            raise UsageError("invalid original completion owner/job")
+        return (
+            f"exec {ROUTER_PYTHON} -I {script} router-clean --run {run} "
+            f"--owner-pgid {expected_owner['pgid']} --owner-start {expected_owner['leader_start']} "
+            f"--job-sha256 {expected_job_sha256}"
+        )
     return (
         f"if [ -f {script} ]; then exec {ROUTER_PYTHON} -I {script} router-clean --run {run}; "
         f"else rm -rf -- {base}; fi"
@@ -6483,9 +6736,29 @@ def _fetch_result(link: RouterLink, run: str, run_dir: Path, output: str) -> dic
         return None
 
 
-def _clean(link: RouterLink, run: str, cwd: Path) -> bool:
+def _clean(
+    link: RouterLink,
+    run: str,
+    cwd: Path,
+    *,
+    e18_sha: str = "",
+    e18_unstarted: bool = False,
+    expected_owner: Mapping[str, int] | None = None,
+    expected_job_sha256: str = "",
+) -> bool:
     try:
-        code, output = link.remote(clean_command(run), cwd=cwd)
+        code, output = link.remote(
+            (
+                _e18_prestart_clean_command(run)
+                if e18_unstarted
+                else _e18_command(run, e18_sha, "clean")
+                if e18_sha
+                else clean_command(
+                    run, expected_owner=expected_owner, expected_job_sha256=expected_job_sha256
+                )
+            ),
+            cwd=cwd,
+        )
     except InfraError as exc:
         code, output = EXIT_INFRA, str(exc)
     if code != 0:
@@ -6493,12 +6766,52 @@ def _clean(link: RouterLink, run: str, cwd: Path) -> bool:
     return code == 0
 
 
-def _router_run(
+def _transport_completion_owner(
+    link: RouterLink,
+    run: str,
+    run_dir: Path,
+    result: Mapping[str, Any] | None,
+    document: Mapping[str, Any],
+    files: int,
+) -> tuple[dict[str, int], str] | None:
+    """One original-run capture, never polling or restarting the original native deadline."""
+    if (
+        not result
+        or result.get("complete") is not True
+        or result.get("machine") != ROUTER_MACHINE
+        or result.get("router", {}).get("run") != run
+    ):
+        return None
+    for name in (ROUTER_JOB, ROUTER_OWNER):
+        code, _ = link.copy(
+            f"{link.target.host}:{ROUTER_RUNS}/{run}/{name}", f"./transport-{name}", cwd=run_dir
+        )
+        if code:
+            return None
+    job_path = run_dir / ("transport-" + ROUTER_JOB)
+    captured = _read_json_object(job_path)
+    owner = _read_json_object(run_dir / ("transport-" + ROUTER_OWNER))
+    if captured != {**document, "files": files}:
+        return None
+    try:
+        _loaded_job(captured, job_path)
+    except UsageError:
+        return None
+    if (
+        set(owner) != {"pgid", "leader_start"}
+        or any(type(v) is not int or v <= 0 for v in owner.values())
+        or owner["pgid"] <= 1
+    ):
+        return None
+    return cast("dict[str, int]", owner), hashlib.sha256(job_path.read_bytes()).hexdigest()
+
+
+def _router_run(  # noqa: C901, PLR0912, PLR0915 -- One original launch/fetch/owned retirement lifetime.
     link: RouterLink, label: str, job: RouterJob, run_dir: Path
 ) -> tuple[str, dict[str, Any] | None, bool, dict[str, Any]]:
-    """Check the target (``check_target``), pack, create the run directory, upload, run, fetch
-    the result and ALWAYS stop the run and remove its directory (also after Ctrl-C); the run's
-    name, its result, whether it was removed and the pack's counts. A run directory whose name
+    """Check, pack, launch once and fetch the original result. Ordinary completion and explicit
+    cancellation use owned cleanup; unresolved network/deadline loss preserves the original run.
+    Return its name, judged result, removal proof and pack counts. A run directory whose name
     never came back is removed by a later run (``sweep_runs``)."""
     check_link(link, job)
     with tempfile.TemporaryDirectory(prefix="linux-gate-router-") as tmp:
@@ -6506,13 +6819,32 @@ def _router_run(
         check_target(link, staging)
         document = job_document(label, job, venv=venv_key(ROOT))
         counts = write_pack(ROOT, snapshot_files(ROOT), staging / ROUTER_PACK, document)
+        e18 = not job.root_control and any(
+            part.mode == "pytest" and _e18_selected(part.args) for _name, part in job.parts()
+        )
+        inputs = _e18_courier(staging, staging / ROUTER_PACK, "aarch64") if e18 else {}
+        if inputs:
+            _write_json(run_dir / "e18-inputs.json", inputs)
         run = ""
         removed = False
+        courier_uploaded = False
+        preserve = False
+        completion_owner: dict[str, int] | None = None
+        completion_job_sha256 = ""
         try:
             run = _make_run(link, label, staging)
             print(f"router {label}: {link.target.host}:{ROUTER_RUNS}/{run}, {counts['files']} "
                   f"files, job {job.step}, {target_note(link.target)}, logs {shown(run_dir)}",
                   flush=True)  # fmt: skip
+            if inputs:
+                code, _output = link.copy(
+                    "./payload.tar.gz",
+                    f"{link.target.host}:/run/si5-e18-input-{run}.tar.gz",
+                    cwd=staging,
+                )
+                if code != 0:
+                    raise InfraError("E18 Root-only input upload failed")
+                courier_uploaded = True
             destination = f"{link.target.host}:{ROUTER_RUNS}/{run}/{ROUTER_PACK}"
             code, output = link.copy(f"./{ROUTER_PACK}", destination, cwd=staging)
             if code != 0:
@@ -6521,36 +6853,116 @@ def _router_run(
                 )
             log = run_dir / f"router-{job.step}.log"
             timeout_s = ROUTER_BUDGETS[job.mode] + ROUTER_MARGIN_S
-            code, output = link.remote(
-                start_command(run, job.mode), cwd=staging, timeout_s=timeout_s, log=log
-            )
+            try:
+                code, output = link.remote(
+                    (
+                        start_command(run, job.mode, e18_sha=str(inputs["sha256"]))
+                        if inputs
+                        else start_command(run, job.mode)
+                    ),
+                    cwd=staging,
+                    timeout_s=timeout_s,
+                    log=log,
+                )
+            except InfraError as error:
+                preserve = True
+                # Preserve any actual bytes that can be fetched, without assigning success
+                # to an exception whose original timeout/exit is not available here.
+                try:
+                    _fetch_result(link, run, run_dir, "")
+                except (KeyboardInterrupt, SystemExit):
+                    preserve = False  # Explicit cancellation still retires our original run.
+                    raise
+                except BaseException as fetch_error:  # noqa: BLE001 -- Attach fetch failure then rethrow the original transport error.
+                    error.add_note(
+                        f"original-run result fetch: {type(fetch_error).__name__}: {fetch_error}"
+                    )
+                raise
             if code == ROUTER_BUSY_EXIT:
                 raise InfraError(
                     f"the router is busy: run {_busy_holder(output)} holds "
                     f"{router_lock(link.target)}; one test run at a time on each test "
                     "container, start again when it has ended or choose another --target"
                 )
+            preserve = code in (SSH_TRANSPORT_EXIT, 124, 137)
             result = _fetch_result(link, run, run_dir, output)
+            if preserve:
+                observed = (
+                    _transport_completion_owner(
+                        link, run, run_dir, result, document, counts["files"]
+                    )
+                    if code == SSH_TRANSPORT_EXIT and not inputs
+                    else None
+                )
+                _write_json(
+                    run_dir / "transport.json",
+                    {
+                        "ssh_exit": code,
+                        "original_run": run,
+                        "target": target_record(link.target),
+                        "result_captured": result is not None,
+                        "matched_original_completion": observed is not None,
+                        "automatic_wait_or_relaunch": False,
+                    },
+                )
+                if observed is not None:
+                    completion_owner, completion_job_sha256 = observed
+                    preserve = False  # guarded cleanup still requires this owner inactive.
+                else:
+                    result = None  # Any captured bytes remain DATA, not a judged completion.
+        except (KeyboardInterrupt, SystemExit):
+            preserve = False  # User cancellation is not a network-disconnect disposition.
+            raise
         finally:
-            if run:
-                removed = _clean(link, run, staging)
+            if run and not preserve:
+                removed = (
+                    _clean(
+                        link,
+                        run,
+                        staging,
+                        e18_sha=str(inputs["sha256"]),
+                        e18_unstarted=not courier_uploaded,
+                    )
+                    if inputs
+                    else _clean(
+                        link,
+                        run,
+                        staging,
+                        expected_owner=completion_owner,
+                        expected_job_sha256=completion_job_sha256,
+                    )
+                )
+            elif run:
+                _echo_output(
+                    (
+                        f"warning: original run {ROUTER_RUNS}/{run} preserved; "
+                        "completion is unproven\n"
+                    ).encode()
+                )
             else:
                 print(f"warning: no run name came back; a later run removes what is left under "
                       f"{ROUTER_RUNS}", flush=True)  # fmt: skip
-    return run, result, removed, counts
+    if completion_owner is not None and not removed:
+        result = None  # Failed terminal/ownership retirement never becomes a judged completion.
+    return run, result, removed, {**counts, **({"e18_inputs": inputs} if inputs else {})}
 
 
 class _InstalledRoleControl(Protocol):
+<<<<<<< HEAD
     # The loaded control's own declaration and read-only readers (the S3 precondition census).
     ROLE_PRECONDITIONS: Mapping[str, object]
     ROLE_UID: int
     ADV12_UIDS: frozenset[int]
     ControlError: type[Exception]
+=======
+    def _role_gate_data(self) -> Any: ...  # noqa: ANN401 -- Same dynamically loaded stdlib resource helper.
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
 
     def run_installed_role(
         self,
         *,
         metadata: bool = False,
+<<<<<<< HEAD
         adv12: bool = False,
         gate_read: bool = False,
         app_python: Path | None = None,
@@ -6575,6 +6987,12 @@ class _InstalledRoleControl(Protocol):
     def run_brain_composed_fixture(self) -> dict[str, Any]: ...
 
     def run_brain_signin_ttl_fixture(self) -> dict[str, Any]: ...
+=======
+        gate_read: bool = False,
+        gate_write: bool = False,
+        app_python: Path | None = None,
+    ) -> dict[str, Any]: ...
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
 
 
 def _root_role_cache() -> Path:
@@ -9066,8 +9484,22 @@ def _router_role_run(  # noqa: PLR0915 -- One original native lifetime plus the 
     staging.mkdir()
     check_target(link, staging)
     pack = staging / ROUTER_PACK
+<<<<<<< HEAD
     counts, sealed, captured = _release_public_pack(
         staging, pack, label, job, all_public=not release
+=======
+    counts = write_pack(
+        ROOT, snapshot_files(ROOT), pack, job_document(label, job, venv=venv_key(ROOT))
+    )
+    inputs = (
+        _role_prepare_courier(staging, pack, _root_role_cache(), gate_write=True)
+        if job.root_control == "sbox-installed-gate-write"
+        else _role_prepare_courier(staging, pack, _root_role_cache(), gate_read=True)
+        if job.root_control == "sbox-installed-gate-read"
+        else _role_prepare_courier(staging, pack, _root_role_cache(), metadata=True)
+        if job.root_control == "sbox-installed-metadata"
+        else _role_prepare_courier(staging, pack, _root_role_cache())
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
     )
     inputs = _role_courier_inputs(staging, pack, job, sealed, captured)
     source, _rows = _role_pack_inputs(pack)
@@ -9348,6 +9780,7 @@ def _root_role_namespace_census(run: str) -> bytes:
         scope.close()
 
 
+<<<<<<< HEAD
 def _root_role_case(  # noqa: C901, PLR0912 -- One finite case dispatcher and original retirement scope.
     module: _InstalledRoleControl,
     case: str,
@@ -9400,6 +9833,8 @@ def _root_role_case(  # noqa: C901, PLR0912 -- One finite case dispatcher and or
     return report
 
 
+=======
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
 def _root_role_cached_app(key: str) -> Path:
     """Only reuse the original complete official App venv; never build/install."""
     if venv_key(ROOT) != key:
@@ -9410,12 +9845,19 @@ def _root_role_cached_app(key: str) -> Path:
     python = home / "bin/python"
     if not python.is_file() or not os.access(python, os.X_OK):
         raise InfraError("Gate cached App interpreter is unavailable")
+<<<<<<< HEAD
     # Root availability is not child access proof: the actual ServiceSpec-dropped
     # exec/import and exact child UID facts are required by this native case.
     return python
 
 
 def router_role_inner_main(run: str) -> int:  # noqa: C901, PLR0912, PLR0915 -- One original native custody/dispatch/cleanup lifetime.
+=======
+    return python
+
+
+def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 -- Original single native owner lifecycle with fixed Gate selection.
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
     """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
     run = validate_root_role_run(run)
     base = Path(ROOT_ROLE_RUNS) / run
@@ -9428,6 +9870,7 @@ def router_role_inner_main(run: str) -> int:  # noqa: C901, PLR0912, PLR0915 -- 
             "sbox-installed-role",
             "sbox-installed-metadata",
             "sbox-installed-gate-read",
+<<<<<<< HEAD
             "cli-installed",
             "core-trade",
             "core-trade-portal",
@@ -9437,6 +9880,9 @@ def router_role_inner_main(run: str) -> int:  # noqa: C901, PLR0912, PLR0915 -- 
             BRAIN_CLI_APPROVED_NATIVE_CASE,
             BRAIN_COMPOSED_NATIVE_CASE,
             BRAIN_SIGNIN_TTL_NATIVE_CASE,
+=======
+            "sbox-installed-gate-write",
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
         }
         or job.mode != "pytest"
         or job.args
@@ -9483,12 +9929,29 @@ def router_role_inner_main(run: str) -> int:  # noqa: C901, PLR0912, PLR0915 -- 
                 (ROOT / "scripts/linux_cli_install_control.py").read_bytes()
             ).hexdigest()
         report = (
+<<<<<<< HEAD
             _root_role_case(
                 module, job.root_control, fence, scope, app_python=_root_role_cached_app(_key)
             )
             if job.root_control == "sbox-installed-gate-read"
             else _root_role_case(module, job.root_control, fence, scope)
         )
+=======
+            module.run_installed_role(gate_write=True, app_python=_root_role_cached_app(_key))
+            if job.root_control == "sbox-installed-gate-write"
+            else module.run_installed_role(gate_read=True, app_python=_root_role_cached_app(_key))
+            if job.root_control == "sbox-installed-gate-read"
+            else module.run_installed_role(metadata=True)
+            if job.root_control == "sbox-installed-metadata"
+            else module.run_installed_role()
+        )
+        if job.root_control in {"sbox-installed-gate-read", "sbox-installed-gate-write"}:
+            fence.retire(scope, gate_read=True)
+        elif job.root_control == "sbox-installed-metadata":
+            fence.retire(scope, metadata=True)
+        else:
+            fence.retire(scope)  # Original native ECHILD and fixed prefix absence.
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
         result = {
             "machine": os.uname().machine,
             "root_control": report,
@@ -9862,13 +10325,124 @@ def root_control_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: C901
     return [] if matches else failure
 
 
+<<<<<<< HEAD
 def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Strict closed grammar.
+=======
+# Actual original external DATA-window receipt grammar constants.
+DATA_ENTRY_LIMIT = 256
+NAMESPACE_ID_FIELDS = 2
+
+
+def _role_gate_valid_data_window(value: object) -> bool:  # noqa: C901, PLR0911, PLR0912 -- Fail closed on each external receipt field.
+    """External receipt grammar only; DATA decoding establishes no live native fact."""
+    if type(value) is not dict or set(value) != {
+        "before",
+        "after",
+        "ownership_window_applied",
+        "entries_preserved",
+        "restored",
+        "ctime_changed",
+    }:
+        return False
+    if value["entries_preserved"] is not True or value["restored"] is not True:
+        return False
+    before, after = value["before"], value["after"]
+    if type(before) is not dict or set(before) != {
+        "stat",
+        "disposition",
+        "xattr_names",
+        "entry_count",
+        "entry_metadata_sha256",
+        "reader_witness",
+    }:
+        return False
+    first = before["stat"]
+    fields = {"dev", "ino", "uid", "gid", "mode", "ctime_ns"}
+    for row in (first, after):
+        if type(row) is not dict or set(row) != fields:
+            return False
+        if any(type(number) is not int or number < 0 for number in row.values()):
+            return False
+    if any(first[key] != after[key] for key in fields - {"ctime_ns"}):
+        return False
+    disposition = before["disposition"]
+    states = {
+        "ROOT_SAFE": (0, 0, stat.S_IFDIR | 0o755),
+        "LEGACY": (1000, 1000, stat.S_IFDIR | 0o750),
+    }
+    if type(disposition) is not str or disposition not in states:
+        return False
+    if (first["uid"], first["gid"], first["mode"]) != states[disposition]:
+        return False
+    if value["ownership_window_applied"] is not (disposition == "LEGACY"):
+        return False
+    if value["ctime_changed"] is not (first["ctime_ns"] != after["ctime_ns"]):
+        return False
+    if type(before["xattr_names"]) is not list or before["xattr_names"]:
+        return False
+    if type(before["entry_count"]) is not int or not 0 <= before["entry_count"] <= DATA_ENTRY_LIMIT:
+        return False
+    pin = before["entry_metadata_sha256"]
+    if type(pin) is not str or re.fullmatch(r"[0-9a-f]{64}", pin) is None:
+        return False
+    reader = before["reader_witness"]
+    if reader is None:
+        return True
+    if type(reader) is not dict or set(reader) != {
+        "pid",
+        "start_ticks",
+        "uid",
+        "gid",
+        "groups",
+        "nnp",
+        "session_owned",
+        "caps",
+        "namespaces",
+    }:
+        return False
+    if any(type(reader[key]) is not int or reader[key] <= 0 for key in ("pid", "start_ticks")):
+        return False
+    if reader["uid"] != [1000] * 4 or reader["gid"] != [1000] * 4 or reader["groups"] != []:
+        return False
+    if type(reader["nnp"]) is not int or reader["nnp"] != 1 or reader["session_owned"] is not True:
+        return False
+    caps = reader["caps"]
+    if type(caps) is not dict or set(caps) != {"CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"}:
+        return False
+    if any(type(number) is not int or number != 0 for number in caps.values()):
+        return False
+    namespaces = reader["namespaces"]
+    if type(namespaces) is not dict or set(namespaces) != {
+        "user",
+        "mnt",
+        "pid",
+        "net",
+        "ipc",
+        "uts",
+        "cgroup",
+    }:
+        return False
+    return all(
+        type(row) is list
+        and len(row) == NAMESPACE_ID_FIELDS
+        and all(type(number) is int and number >= 0 for number in row)
+        for row in namespaces.values()
+    )
+
+
+def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Original strict grammar plus distinct Gate DATA receipt.
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
     result: Mapping[str, Any],
     inputs: Mapping[str, Any],
     *,
     metadata: bool = False,
+<<<<<<< HEAD
     adv12: bool = False,
     gate_read: bool = False,
+=======
+    gate_read: bool = False,
+    gate_write: bool = False,
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
 ) -> list[str]:
     """DATA grammar only; native Source/image/transport custody remains separately required."""
     failure = ["the closed installed ARM control did not provide exact native component evidence"]
@@ -9939,8 +10513,13 @@ def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Strict closed grammar
             "/opt/wheels",
             "/usr/local/lib/trader-vps",
         ]
+<<<<<<< HEAD
     if gate_read:
         if not _trade_portal_control_module().valid_data_window(report.get("data_window")):
+=======
+    if gate_read or gate_write:
+        if not _role_gate_valid_data_window(report.get("data_window")):
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
             return failure
         expected["data_window"] = report["data_window"]
         expected.update(
@@ -9972,6 +10551,7 @@ def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Strict closed grammar
             "/opt/wheels",
             "/usr/local/lib/trader-vps",
         ]
+<<<<<<< HEAD
     if adv12:
         # Route A component only: the exact closed observations of the source-pinned oracle.
         expected.update(
@@ -10160,6 +10740,56 @@ def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Strict closed grammar
             # Uncapped Root after the capped child exited: genuine absence, never an EACCES.
             literal_data_uncapped_after_oracle=["ABSENT", "ABSENT", "ABSENT"],
         )
+=======
+    if gate_write:
+        expected.update(
+            format="linux-gate.root-control.sbox-installed-gate-write.v1",
+            case="sbox-installed-gate-write",
+        )
+        expected.pop("gate_read")
+        expected["gate_write"] = {
+            "server": {"mode": "serve-keyed", "uid": [1010] * 3, "gid": [1010] * 3},
+            "core": {
+                "mode": "core-keyed",
+                "uid": [1001] * 3,
+                "positive": "SENT_200",
+                "software_lock": "SBOX_SOFTWARE_LOCK_MISSING",
+                "attacks": {
+                    "envelope": "GUARD.ALLOWLIST",
+                    "smuggled_auth": "GUARD.ALLOWLIST",
+                    "write_as_read": "GUARD.ALLOWLIST",
+                    "noncanonical_unicode": "CLOSED_NONCANONICAL",
+                    "oversize": "CLOSED_FRAME_CAP",
+                },
+                "vault_read": "EACCES",
+                "process_canary": "ABSENT",
+            },
+            "ordinary": {
+                "mode": "uid-negative",
+                "uid": [1000] * 3,
+                "socket": "CLOSED_AT_ACCEPT",
+                "vault_read": "EACCES",
+                "process_canary": "ABSENT",
+            },
+            "adversary": {
+                "mode": "uid-negative",
+                "uid": [1012] * 3,
+                "socket": "CLOSED_AT_ACCEPT",
+                "vault_read": "EACCES",
+                "process_canary": "ABSENT",
+            },
+            "complete": {
+                "mode": "complete-keyed",
+                "posts": 1,
+                "signed": "VERIFIED",
+                "time": "PROBED",
+                "journal": "SENT",
+                "audit": "VERIFIED",
+                "forbidden_uids": [1000, 1012],
+                "canary": "ABSENT",
+            },
+        }
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
     if _role_canonical(report) != _role_canonical(expected):
         return failure
     steps = result.get("steps")
@@ -12499,6 +13129,7 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
             },
         )
         return EXIT_INFRA
+<<<<<<< HEAD
     findings = (
         _trade_portal_control_module().findings(
             result or {},
@@ -12558,6 +13189,14 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
             gate_read=job.root_control == "sbox-installed-gate-read",
             adv12=job.root_control == "sbox-installed-adv12",
         )
+=======
+    findings = root_role_findings(
+        result or {},
+        counts["role_inputs"],
+        metadata=job.root_control == "sbox-installed-metadata",
+        gate_read=job.root_control == "sbox-installed-gate-read",
+        gate_write=job.root_control == "sbox-installed-gate-write",
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
     )
     if not removed:
         findings.append("the owned namespace was not proven retired")
@@ -12570,6 +13209,7 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
             "qualification": "UNQUALIFIED"
             if findings
             else (
+<<<<<<< HEAD
                 "NATIVE_TRADE_PORTAL_CONTROL_ONLY"
                 if job.root_control == "core-trade-portal"
                 else "NATIVE_CORE_TRADE_COMPONENT_ONLY"
@@ -12586,6 +13226,10 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
                 if job.root_control == BRAIN_CLI_NATIVE_CASE
                 else "NATIVE_RELEASE_PARTIAL_HOLD_COMPONENT_ONLY"
                 if job.root_control == RELEASE_NATIVE_CASE
+=======
+                "NATIVE_GATE_KEYED_WRITE_COMPONENT_ONLY"
+                if job.root_control == "sbox-installed-gate-write"
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
                 else "NATIVE_GATE_READ_PREREQUISITE_ONLY"
                 if job.root_control == "sbox-installed-gate-read"
                 else "INSTALLED_ARM_METADATA_COMPONENT_ONLY"
@@ -12621,6 +13265,7 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
         "sbox-installed-role",
         "sbox-installed-metadata",
         "sbox-installed-gate-read",
+<<<<<<< HEAD
         "cli-installed",
         "core-trade",
         "core-trade-portal",
@@ -12630,6 +13275,9 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
         BRAIN_CLI_APPROVED_NATIVE_CASE,
         BRAIN_COMPOSED_NATIVE_CASE,
         BRAIN_SIGNIN_TTL_NATIVE_CASE,
+=======
+        "sbox-installed-gate-write",
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
     }:
         return router_role_main(label, job, link)
     link = link or RouterLink.default(job.target)
@@ -12724,6 +13372,7 @@ def _parser() -> argparse.ArgumentParser:
             "sbox-installed-role",
             "sbox-installed-metadata",
             "sbox-installed-gate-read",
+<<<<<<< HEAD
             "cli-installed",
             "core-trade",
             "core-trade-portal",
@@ -12737,6 +13386,9 @@ def _parser() -> argparse.ArgumentParser:
             BRAIN_CLI_APPROVED_NATIVE_CASE,
             BRAIN_COMPOSED_NATIVE_CASE,
             BRAIN_SIGNIN_TTL_NATIVE_CASE,
+=======
+            "sbox-installed-gate-write",
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
         ),
         default="",
     )
@@ -12773,6 +13425,7 @@ def _parser() -> argparse.ArgumentParser:
     for name in ("router-inner", "router-clean", "router-role-inner"):
         router_side = commands.add_parser(name, help=argparse.SUPPRESS)
         router_side.add_argument("--run", required=True)
+<<<<<<< HEAD
     retire = commands.add_parser(
         "router-role-retire",
         help="governed disposition of the retained d856 ADV-12 layout (Root-ACKed census only)",
@@ -12792,13 +13445,27 @@ def _parser() -> argparse.ArgumentParser:
     incident.add_argument("--phase", choices=("census", "retire"), required=True)
     incident.add_argument("--evidence", type=Path, required=True)
     incident.add_argument("--root-ack", type=Path, default=None)
+=======
+        if name == "router-clean":
+            router_side.add_argument("--owner-pgid", type=int)
+            router_side.add_argument("--owner-start", type=int)
+            router_side.add_argument("--job-sha256", default="")
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
     return parser
 
 
 # The subcommands that run on the router itself (started by the laptop's remote commands only).
 ROUTER_SIDE: Final[Mapping[str, Callable[[argparse.Namespace], int]]] = {
     "router-inner": lambda args: router_inner_main(args.run),
-    "router-clean": lambda args: router_clean_main(args.run),
+    "router-clean": lambda args: router_clean_main(
+        args.run,
+        expected_owner=(
+            {"pgid": args.owner_pgid, "leader_start": args.owner_start}
+            if args.owner_pgid is not None or args.owner_start is not None or args.job_sha256
+            else None
+        ),
+        expected_job_sha256=args.job_sha256,
+    ),
     "router-role-inner": lambda args: router_role_inner_main(args.run),
 }
 # Laptop subcommands without a label (no gate run of their own).
@@ -12900,6 +13567,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return EXIT_INFRA
 
 
+<<<<<<< HEAD
 def _trade_portal_control_module() -> Any:  # noqa: ANN401 -- Protected fixed workflow helper.
     """One finite three-role test case; no caller module/path/command API."""
     path = ROOT / "scripts/linux_trade_portal_control.py"
@@ -12937,6 +13605,313 @@ def _cli_control_module() -> Any:  # noqa: ANN401 - protected dynamically loaded
     sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
+=======
+E18_TEST: Final = "tests/integration/service/test_socket_linux.py"
+E18_NODE: Final = E18_TEST + "::test_real_uid1000_reaches_core_owned_tool_but_not_core_socket"
+E18_WRAPPER_HEAD_FIELDS: Final = 5
+E18_INPUT_MOUNT: Final = "/run/si5-e18-input"
+E18_PREFIX: Final = "/run/si5-e18-tool-fixture"
+
+
+def _e18_selected(args: Sequence[str]) -> bool:
+    """Resource preparation only; never a change to collection, scope or acceptance."""
+    paths: list[str] = []
+    value = False
+    for argument in args:
+        if value:
+            value = False
+        elif argument in ROUTER_PYTEST_VALUED:
+            value = True
+        elif argument.startswith("tests"):
+            paths.append(argument.rstrip("/"))
+    return not paths or any(
+        path == E18_NODE
+        or ("::" not in path and (path == E18_TEST or E18_TEST.startswith(path + "/")))
+        for path in paths
+    )
+
+
+def _e18_courier(staging: Path, pack: Path, arch: str) -> dict[str, Any]:
+    """Current governed source plus exact locked public wheel DATA, no cache execution."""
+    source, packed = _role_pack_inputs(pack)
+    manifest = json.loads(source["deps/lock-manifest.json"])
+    packages = manifest["locks"]["deps/locks/core.lock"]
+    rows = [
+        wheel
+        for package in packages
+        for wheel in package["wheels"]
+        if wheel["arch"] in {arch, "any"}
+    ]
+    if len(rows) != len(packages):
+        raise InfraError("E18 exact Core wheel architecture closure refused")
+    directory = _root_role_cache() / "p5-e18-native-uid-proof-20261126/core-wheels" / arch
+    wheels: dict[str, bytes] = {}
+    for row in rows:
+        name = row["wheel"]
+        if "/" in name or "\\" in name or not name.endswith(".whl"):
+            raise InfraError("E18 fixed wheel name refused")
+        data = _role_host_artifact(directory / name, 32 * 1024 * 1024)
+        if (
+            hashlib.sha256(data).hexdigest() != row["sha256"]
+            or ("--hash=sha256:" + row["sha256"]).encode("ascii")
+            not in source["deps/locks/core.lock"]
+        ):
+            raise InfraError("E18 approved locked wheel bytes unavailable")
+        wheels[name] = data
+    payload = staging / "payload.tar.gz"
+    with (
+        payload.open("xb") as output,
+        gzip.GzipFile(fileobj=output, mode="wb", mtime=0) as zipped,
+        tarfile.open(fileobj=zipped, mode="w") as archive,
+    ):
+        files = {
+            **{"source/" + name: data for name, data in source.items()},
+            **{"wheels/" + name: data for name, data in wheels.items()},
+            "job.json": packed[ROUTER_JOB],
+        }
+        for name, data in sorted(files.items()):
+            archive.addfile(_tar_member(name, size=len(data)), io.BytesIO(data))
+    digest = _sha256_of(payload)
+    (staging / "payload.sha256").write_text(digest + "\n", encoding="utf-8")
+    evidence = {
+        "purpose": "original C4/E18 input custody only, not native or phase acceptance",
+        "sha256": digest,
+        "arch": arch,
+        "source_pack_sha256": _sha256_of(pack),
+        "core_lock_sha256": hashlib.sha256(source["deps/locks/core.lock"]).hexdigest(),
+        "wheels": {row["wheel"]: row["sha256"] for row in rows},
+    }
+    _write_json(staging / "inputs.json", evidence)
+    return evidence
+
+
+def _e18_docker_spec(spec: ContainerSpec, log: Path) -> ContainerSpec:
+    if (
+        len(spec.command) < E18_WRAPPER_HEAD_FIELDS
+        or spec.command[2] != f"{SOURCE_MOUNT}/{FIXTURE_SCRIPT}"
+    ):
+        return spec
+    original = spec.command[5:]
+    if "pytest" not in original:
+        return spec
+    tail = original[original.index("pytest") + 1 :]
+    if not _e18_selected(tail):
+        return spec
+    staging = log.parent / (log.stem + "-e18-inputs")
+    staging.mkdir()
+    pack = staging / ROUTER_PACK
+    write_pack(ROOT, snapshot_files(ROOT), pack, {"purpose": "e18-docker-source"})
+    _e18_courier(staging, pack, "x86_64")
+    return replace(
+        spec,
+        mounts=(
+            *spec.mounts,
+            Mount(target=E18_INPUT_MOUNT, source=str(staging), kind="bind", readonly=True),
+        ),
+    )
+
+
+def _e18_module() -> ModuleType:
+    # Both callers load these exact bytes from the official readonly/captured source first.
+    return sys.modules["_governed_e18_control"]
+
+
+def _e18_stale_prefix(expected_run: str) -> bool:
+    prefix = Path(E18_PREFIX)
+    if not prefix.exists() and not prefix.is_symlink():
+        return False
+    meta = prefix.lstat()
+    if (
+        not expected_run
+        or not stat.S_ISDIR(meta.st_mode)
+        or (meta.st_uid, meta.st_gid) != (0, 0)
+        or meta.st_mode & 0o022
+    ):
+        raise InfraError("E18 foreign or active input prefix refused")
+    owner = json.loads(_e18_module()._role_source_data(prefix / "owner.json"))  # noqa: SLF001 -- Existing protected Root resource reader.
+    if owner != {"format": "si5-e18-inputs.v1", "run": expected_run}:
+        raise InfraError("E18 prefix does not belong to the retired run")
+    # Caller holds RouterLock after its original real process-group retirement proof.
+    return _remove_entry(prefix)
+
+
+_E18_INPUT_BOOTSTRAP: Final = r"""
+import hashlib, importlib.util, io, os, re, stat, sys, tarfile
+from pathlib import Path
+run, expected, operation = sys.argv[1:]
+if (
+    re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}-\d{8}T\d{6}Z", run) is None
+    or re.fullmatch(r"[0-9a-f]{64}", expected) is None
+    or operation not in {"start", "clean"}
+):
+    raise SystemExit("E18_FIXED_INPUT_REFUSED")
+path = Path('/run') / ('si5-e18-input-' + run + '.tar.gz')
+fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+try:
+    before = os.fstat(fd)
+    if (
+        not stat.S_ISREG(before.st_mode)
+        or (before.st_uid, before.st_gid) != (0,0)
+        or before.st_nlink != 1
+        or before.st_mode & 0o022
+        or not 0 < before.st_size <= 512*1024*1024
+    ):
+        raise SystemExit("E18_ROOT_INPUT_REFUSED")
+    os.fchmod(fd,0o600)
+    with os.fdopen(os.dup(fd),'rb') as stream:
+        raw = stream.read(before.st_size+1)
+    current = os.fstat(fd)
+    named = path.lstat()
+    if (
+        len(raw) != before.st_size
+        or (
+            before.st_dev,before.st_ino,before.st_size,before.st_mtime_ns
+        ) != (
+            current.st_dev,current.st_ino,current.st_size,current.st_mtime_ns
+        )
+        or (current.st_dev,current.st_ino) != (named.st_dev,named.st_ino)
+        or hashlib.sha256(raw).hexdigest() != expected
+    ):
+        raise SystemExit("E18_CAPTURE_CHANGED")
+    with tarfile.open(fileobj=io.BytesIO(raw),mode='r:gz') as archive:
+        member = archive.getmember('source/scripts/linux_si9_root_control.py')
+        if not member.isfile() or member.size > 32*1024*1024:
+            raise SystemExit("E18_HELPER_REFUSED")
+        with archive.extractfile(member) as stream:
+            helper = stream.read(member.size+1)
+    def load(name,data,file):
+        import types
+        module=types.ModuleType(name)
+        module.__file__=file
+        sys.modules[name]=module
+        exec(compile(data,file,'exec'),module.__dict__)
+        return module
+    root='/run/si5-e18-tool-fixture/inputs/code/'
+    control=load('_governed_e18_control',helper,root+'scripts/linux_si9_root_control.py')
+    source,wheels,job=control.e18_courier(raw)
+    gate=load('_governed_e18_gate',source['scripts/linux_gate.py'],root+'scripts/linux_gate.py')
+    if operation == 'start':
+        code=gate.router_inner_main(run,e18_inputs=(source,wheels,job))
+    else:
+        code=gate.router_clean_main(run,e18=True)
+        if code == 0:
+            now=path.lstat()
+            if (now.st_dev,now.st_ino) != (before.st_dev,before.st_ino):
+                raise SystemExit("E18_INPUT_RETIREMENT_REFUSED")
+            path.unlink()
+    raise SystemExit(code)
+finally:
+    os.close(fd)
+"""
+
+
+def _e18_command(run: str, digest: str, operation: str, mode: str = "pytest") -> str:
+    validate_run(run)
+    if re.fullmatch(r"[0-9a-f]{64}", digest) is None or operation not in {"start", "clean"}:
+        raise UsageError("E18 fixed input binding refused")
+    argv = [ROUTER_PYTHON, "-I", "-S", "-B", "-c", _E18_INPUT_BOOTSTRAP, run, digest, operation]
+    if operation == "start":
+        if mode not in ROUTER_BUDGETS:
+            raise UsageError("E18 unknown existing router mode")
+        argv = [
+            "timeout",
+            "-k",
+            str(ROUTER_KILL_GRACE_S),
+            str(ROUTER_BUDGETS[mode]),
+            *ROUTER_IONICE,
+            "nice",
+            "-n",
+            str(ROUTER_NICE),
+            *argv,
+        ]
+    return "exec " + shlex.join(argv)
+
+
+def _loaded_job(
+    document: object, path: Path = Path("<captured E18 job>")
+) -> tuple[RouterJob, int, str]:
+    if not isinstance(document, dict) or document.get("schema") != ROUTER_JOB_SCHEMA:
+        raise UsageError(f"{path} is not a {ROUTER_JOB_SCHEMA} document")
+    args, files = document.get("args"), document.get("files")
+    if not isinstance(args, list) or type(files) is not int or files < 1:
+        raise UsageError(f"{path}: the pytest arguments or the file count are invalid")
+    root_control = document.get("root_control", "")
+    if not isinstance(root_control, str):
+        raise UsageError("invalid Root control")
+    target = validate_target(document.get("target", ROUTER_DEFAULT_TARGET))
+    job = RouterJob(
+        str(document.get("mode")), str(document.get("leg")), tuple(args), root_control, target
+    )
+    return job, files, validate_venv_key(str(document.get("venv")))
+
+
+# One closed cleanup before any native program starts. Uploaded bytes are never consumed here.
+_E18_PRESTART_CLEAN: Final = r"""
+import os, re, stat, sys
+run = sys.argv[1]
+if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}-\d{8}T\d{6}Z", run) is None:
+    raise SystemExit("E18_PRESTART_RUN_REFUSED")
+if os.getresuid() != (0,0,0) or os.getresgid() != (0,0,0):
+    raise SystemExit("E18_PRESTART_ROOT_REFUSED")
+flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+fds = []
+try:
+    parent = os.open('/run', flags)
+    fds.append(parent)
+    info = os.fstat(parent)
+    if (info.st_uid,info.st_gid) != (0,0) or info.st_mode & 0o022:
+        raise SystemExit("E18_PRESTART_PARENT_REFUSED")
+    leaf = 'si5-e18-input-' + run + '.tar.gz'
+    try:
+        fd = os.open(leaf, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
+                     dir_fd=parent)
+    except FileNotFoundError:
+        pass
+    else:
+        fds.append(fd)
+        info = os.fstat(fd)
+        named = os.stat(leaf,dir_fd=parent,follow_symlinks=False)
+        if (not stat.S_ISREG(info.st_mode) or (info.st_uid,info.st_gid) != (0,0)
+                or info.st_nlink != 1 or info.st_mode & 0o022
+                or (info.st_dev,info.st_ino) != (named.st_dev,named.st_ino)):
+            raise SystemExit("E18_PRESTART_INPUT_REFUSED")
+        os.unlink(leaf,dir_fd=parent)
+    # The courier is attempted BEFORE the snapshot upload, so this owned run must be empty.
+    # Held parents/no-follow and rmdir refuse links, replacements and unexpected contents.
+    data = os.open('/data', flags)
+    fds.append(data)
+    runs = os.open('test-runs', flags, dir_fd=data)
+    fds.append(runs)
+    try:
+        directory = os.open(run, flags, dir_fd=runs)
+    except FileNotFoundError:
+        pass
+    else:
+        fds.append(directory)
+        info = os.fstat(directory)
+        named = os.stat(run,dir_fd=runs,follow_symlinks=False)
+        if ((info.st_uid,info.st_gid,stat.S_IMODE(info.st_mode)) != (1000,1000,0o700)
+                or (info.st_dev,info.st_ino) != (named.st_dev,named.st_ino)):
+            raise SystemExit("E18_PRESTART_DIRECTORY_REFUSED")
+        os.rmdir(run,dir_fd=runs)
+finally:
+    # Ambiguous numeric closes are never retried; attempt every independently owned FD.
+    failure = None
+    for fd in reversed(fds):
+        try:
+            os.close(fd)
+        except OSError as error:
+            failure = failure or error
+    if failure is not None:
+        raise failure
+"""
+
+
+def _e18_prestart_clean_command(run: str) -> str:
+    """Exact Root courier leaf plus empty owned run only; no uploaded code or new public API."""
+    validate_run(run)
+    return "exec " + shlex.join((ROUTER_PYTHON, "-I", "-S", "-B", "-c", _E18_PRESTART_CLEAN, run))
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
 
 
 if __name__ == "__main__":

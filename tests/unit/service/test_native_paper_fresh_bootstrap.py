@@ -918,13 +918,13 @@ def test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool( 
                             history = await paper.native_flat_history()
                             assert history.latest == (saved,)
                             # Actual SystemClock/Writer/GR1; expiry must never return a partial cut.
-                            with pytest.raises(
-                                NativePaperPrimaryReadDeadlineError,
-                                match=r"^PAPER_PRIMARY_PHYSICAL_READ_DEADLINE_EXPIRED$",
-                            ):
+                            with pytest.raises(NativePaperPrimaryReadDeadlineError) as refusal_1:
                                 await paper.native_flat_history(
                                     deadline_ns=rig.clock.monotonic_ns() - 1
                                 )
+                            assert refusal_1.value.args == (
+                                "PAPER_PRIMARY_PHYSICAL_READ_DEADLINE_EXPIRED",
+                            )
                             assert paper._trust is None
                             journal = paper._risk
                             assert journal is not None

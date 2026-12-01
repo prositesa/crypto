@@ -23,7 +23,10 @@ from trader.admin.ctl.clock_service import (
 )
 from trader.admin.ctl.market_real_wiring import BinanceMarketWiring, production_market_config
 from trader.admin.ctl.market_source import BinanceMarketSource
-from trader.admin.ctl.paper_clock_binding import native_paper_market_bundle_values
+from trader.admin.ctl.paper_clock_binding import (
+    native_paper_market_bundle_values,
+    native_paper_market_owned_reader,
+)
 from trader.sys.service.paper_clock import NativePaperClockBundle
 from trader.sys.service.paper_funding import NativePaperFunding, PaperFundingUnavailableError
 from trader.sys.service.paper_runtime import NativePaperRuntime
@@ -53,6 +56,7 @@ def test_original_paper_market_borrows_same_clock_root_and_http_lifetime(tmp_pat
                     assert market.hub._rest is bundle.metered_rest
                     assert market.hub._clock_service is bundle.service
                     assert native_paper_market_bundle_values(bundle)["_repository"] is repository
+                    assert native_paper_market_owned_reader(bundle) is bundle._reader._original
                     assert repository._capture_root().market is not None
                     assert repository._digest == before
                     assert not repository.clock_source().capture().snapshot.samples
@@ -78,6 +82,8 @@ def test_closed_original_clock_cannot_reinitialize_its_market_lifetime(tmp_path:
                 bundle.close()
                 with pytest.raises(RuntimeError, match="LIFETIME_CLOSED"):
                     native_paper_market_bundle_values(bundle)
+                with pytest.raises(RuntimeError, match="LIFETIME_CLOSED"):
+                    native_paper_market_owned_reader(bundle)
                 with pytest.raises(TypeError, match="ORIGINAL_CONSTRUCTION_REQUIRED"):
                     NativePaperClockBundle.__init__(bundle, parts=native, runtime=owner)
             finally:

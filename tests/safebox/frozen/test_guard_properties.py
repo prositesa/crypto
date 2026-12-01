@@ -264,7 +264,7 @@ def make_venue(  # noqa: PLR0913 - one argument per GR-1 term the properties var
         equity_adjustment_usd=D(0),
         estimated=False,
         day_start_usd=day_start,
-        nav=NavLedger(units=day_start, hwm_nav=hwm),
+        nav=NavLedger(units=day_start, hwm_nav=hwm, total_hwm_nav=hwm),
         reference_usd=reference,
         arming_day=accounting.ArmingDay(realized_pnl_usd=D(0), fees_usd=D(0), funding_usd=D(0)),
         holdings=holdings,
@@ -281,6 +281,7 @@ def make_venue(  # noqa: PLR0913 - one argument per GR-1 term the properties var
         since=staleness.SignedSince(w_usd=D(0), arming_w_usd=D(0), new_pairs=0),
         gap_snapshot_usd=None,
         journal_pairs=0,
+        realized_day_net_usd=D(0),
     )
 
 
@@ -606,11 +607,11 @@ def test_gp1_an_allowed_order_satisfies_every_ceiling() -> None:
         a_v, held_f = oracle_held(binance)
         e_day = F(binance.day_start_usd)
         daily_step = min(F(1, 5), F(s.state.step(Venue.BINANCE, Ladder.DAILY_LOSS)))
-        daily = daily_step * e_day - max(F(0), e_day - e)
+        daily = daily_step * e_day
         dd = min(F(1, 4), F(s.state.step(Venue.BINANCE, Ladder.DRAWDOWN)))
         drawdown = e - (1 - dd) * F(binance.nav.hwm_nav) * F(binance.nav.units)
         assert a_v + held_f + w + f_next <= min(daily, drawdown)
-        total = e + 500 - F(6, 10) * (F(binance.reference_usd) + 500)
+        total = e - F(6, 10) * F(binance.nav.total_hwm_nav) * F(binance.nav.units)
         assert a_v + held_f + w + f_next <= total
         if s.gap_on:
             assert oracle_gap(binance, s.leverage, size * 100) <= total
@@ -781,7 +782,7 @@ def test_gp4_and_gp9_concurrent_pending_entries_never_jointly_breach_g8_g9_or_g9
         joint = sum((F(p.w_usd) + F(p.f_next_usd) for p in pending), F(0))
         daily = min(F(1, 5), F(state.step(Venue.BINANCE, Ladder.DAILY_LOSS))) * F(e)
         drawdown = F(e) - (1 - min(F(1, 4), F(state.step(Venue.BINANCE, Ladder.DRAWDOWN)))) * F(e)
-        total = F(e) + 300 - F(6, 10) * (F(e) + 300)
+        total = F(e) - F(6, 10) * F(e)
         assert len({p.symbol for p in pending}) <= 10
         assert joint <= min(daily, drawdown) + F(1, 10**9) * len(pending)
         assert joint <= total + F(1, 10**9) * len(pending)

@@ -1,7 +1,13 @@
-"""Real ZIP/gzip/SQLite/filesystem causal reconciliation controls (Linux only)."""
+"""Real ZIP/gzip/SQLite/filesystem causal reconciliation controls (Linux only).
+
+HISTORY-DESIGN 5 and 6.2: reconcile is standalone (no import of public_market_history), uses an
+archive only with a sealed owner-v1 public-history mark or its own sealed source mark, and never
+hashes, writes or creates anything under the history root (RETRY "awaiting owner verification").
+"""
 
 from __future__ import annotations
 
+import ast
 import dataclasses
 import fcntl
 import gzip
@@ -13,21 +19,15 @@ import sys
 import threading
 import zipfile
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from scripts import public_market_history as history
 from scripts import public_market_reconcile as reconcile
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.support.owned_subprocess import run_owned
-from tests.unit.scaffold.test_public_market_history import (
-    Peer,
-    _checksum,
-    _ready,
-    _response,
-    _row,
-    _zip_bytes,
-)
 
 DAY = "2024-01-01"
 STAMP = 1_704_067_200_000
@@ -68,6 +68,59 @@ def _journal(path: Path, rows: list[dict[str, Any]], *, members: bool = False) -
     return path
 
 
+def _indexed(paths: tuple[Path, ...]) -> reconcile.IndexedLive:
+    """Explicit indexed input: sealed snapshots plus every decoded row of these files."""
+    snapshots: list[dict[str, Any]] = []
+    records: list[reconcile.LiveRecord] = []
+    for path in paths:
+        before = reconcile.fingerprint(path)
+        snapshots.append(
+            {
+                "path": str(path),
+                "stat": before,
+                "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                "verified_after_ctime_ns": reconcile.verification_barrier(
+                    path, before, reconcile.continue_job
+                ),
+            }
+        )
+        with gzip.open(path, "rb") as source:
+            for body in reconcile.lines(source):
+                symbol, trade, receive = reconcile.live_record(body)
+                records.append(reconcile.LiveRecord(path, symbol, trade, receive, body))
+    return reconcile.IndexedLive(snapshots, lambda: iter(records))
+
+
+def _seal(path: Path, row: reconcile.Archive) -> Path:
+    """The history owner's sealed mark (owner public-market-history-v1) for these exact bytes."""
+    before = reconcile.fingerprint(path)
+    barrier = reconcile.verification_barrier(path, before, reconcile.continue_job)
+    mark = path.with_name(path.name + ".public-history.ok.json")
+    mark.write_bytes(
+        reconcile.canonical(
+            {
+                "owner": reconcile.HISTORY_OWNER,
+                "archive": row.identity(),
+                "stat": before,
+                "verified_after_ctime_ns": barrier,
+                "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            }
+        )
+    )
+    return mark
+
+
+def _files(folder: Path) -> list[tuple[str, int, int]]:
+    return sorted(
+        (str(item.relative_to(folder)), item.lstat().st_size, item.lstat().st_mtime_ns)
+        for item in folder.rglob("*")
+    )
+
+
+def _with_live(r: reconcile.Request, *paths: Path) -> reconcile.Request:
+    return dataclasses.replace(r, live_paths=paths, indexed_live=_indexed(paths))
+
+
 def _request(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -90,13 +143,19 @@ def _request(
         '"version"',
     )
     monkeypatch.setattr(reconcile, "capacity", lambda *_args: None)
-    digest = hashlib.sha256(source.read_bytes()).hexdigest()
-    monkeypatch.setattr(reconcile, "official_checksum", lambda _row: digest)
+    _seal(source, row)
     live = _journal(
         tmp_path / "live" / DAY / "sealed.jsonl.gz", [_live()] if rows is None else rows
     )
     return reconcile.Request(
-        source, row, (live,), SYMBOL, DAY, tmp_path / "out", STAMP + reconcile.DAY_MS
+        source,
+        row,
+        (live,),
+        SYMBOL,
+        DAY,
+        tmp_path / "out",
+        STAMP + reconcile.DAY_MS,
+        _indexed((live,)),
     )
 
 
@@ -177,7 +236,7 @@ def test_extra_and_outside_day_are_never_silently_discarded(
     assert result["counts"]["extra"] == result["counts"]["outside_day"] == 1
     assert [row["kind"] for row in _artifact(result, "issues")] == ["extra", "outside_day"]
     _journal(r.live_paths[0], [_live(), _live(3, STAMP - 1)])
-    outside = reconcile.reconcile_day(r)
+    outside = reconcile.reconcile_day(_with_live(r, *r.live_paths))
     assert outside["status"] == "REVIEW_REQUIRED"
     assert len(_artifact(outside, "issues")) == 1
 
@@ -192,7 +251,7 @@ def test_unbounded_receive_day_crossover_and_multiple_gzip_members(
     path = _journal(
         tmp_path / "live" / "2024-03-31" / "sealed.jsonl.gz", [_live(), late, _live()], members=True
     )
-    result = reconcile.reconcile_day(dataclasses.replace(r, live_paths=(path,)))
+    result = reconcile.reconcile_day(_with_live(r, path))
     assert result["status"] == "MATCHED"
     assert result["counts"]["receive_day_crossover"] == 1
     assert result["counts"]["duplicates"] == 1
@@ -224,30 +283,12 @@ def test_verified_unchanged_history_receipt_avoids_large_archive_rehash(
 ) -> None:
     r = _request(tmp_path, monkeypatch)
     mark = r.archive_path.with_name(r.archive_path.name + ".public-history.ok.json")
-    before = reconcile.fingerprint(r.archive_path)
-    barrier = reconcile.verification_barrier(r.archive_path, before, reconcile.continue_job)
-    mark.write_bytes(
-        reconcile.canonical(
-            {
-                "owner": reconcile.HISTORY_OWNER,
-                "archive": r.archive.identity(),
-                "stat": before,
-                "verified_after_ctime_ns": barrier,
-                "sha256": hashlib.sha256(r.archive_path.read_bytes()).hexdigest(),
-            }
-        )
-    )
-
-    def no_network(_row: reconcile.Archive) -> str:
-        raise AssertionError("unchanged verified archive must reuse receipt")
-
     original_sha = reconcile.file_sha
 
     def observed_sha(path: Path, check: Any = None) -> str:
         assert path != r.archive_path
         return original_sha(path) if check is None else original_sha(path, check)
 
-    monkeypatch.setattr(reconcile, "official_checksum", no_network)
     monkeypatch.setattr(reconcile, "file_sha", observed_sha)
     result = reconcile.reconcile_day(r)
     assert result["status"] == "MATCHED"
@@ -255,7 +296,7 @@ def test_verified_unchanged_history_receipt_avoids_large_archive_rehash(
     assert reconcile.reconcile_day(r)["receipt"] == result["receipt"]
 
 
-def test_changed_archive_stat_forces_official_sha_and_preserves_bytes(
+def test_changed_archive_stat_waits_for_owner_verification_and_is_never_hashed(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -264,36 +305,58 @@ def test_changed_archive_stat_forces_official_sha_and_preserves_bytes(
     old = r.archive_path.read_bytes()
     changed = old.replace(b"100.2500", b"100.2600")
     r.archive_path.write_bytes(changed)
-    checked: list[str] = []
-    expected = hashlib.sha256(old).hexdigest()
+    hashed: list[Path] = []
+    original = reconcile.file_sha
 
-    def official(row: reconcile.Archive) -> str:
-        checked.append(row.key)
-        return expected
+    def observed(path: Path, check: Any = reconcile.continue_job) -> str:
+        hashed.append(path)
+        return original(path, check)
 
-    monkeypatch.setattr(reconcile, "official_checksum", official)
-    with pytest.raises(reconcile.RefusedError, match="official archive SHA"):
+    monkeypatch.setattr(reconcile, "file_sha", observed)
+    before = _files(r.archive_path.parent)
+    with pytest.raises(reconcile.RetryableError, match="awaiting owner verification"):
         reconcile.reconcile_day(r)
-    assert checked == [r.archive.key]
+    assert r.archive_path not in hashed
+    assert _files(r.archive_path.parent) == before
     assert r.archive_path.read_bytes() == changed
 
 
-@pytest.mark.parametrize("subject", ["zip", "gzip"])
+def test_an_unsealed_source_retries_and_creates_nothing_under_a_read_only_root(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    r = _request(tmp_path, monkeypatch)
+    r.archive_path.with_name(r.archive_path.name + ".public-history.ok.json").unlink()
+    folder = r.archive_path.parent
+    before = _files(folder)
+    folder.chmod(0o555)
+    try:
+        with pytest.raises(reconcile.RetryableError, match="awaiting owner verification"):
+            reconcile.reconcile_day(r)
+    finally:
+        folder.chmod(0o755)
+    assert _files(folder) == before
+    assert not list(r.output_root.rglob("receipt-*.json"))
+
+
+def test_the_owner_v1_mark_and_the_plan_v2_owner_match_the_history_tool() -> None:
+    assert reconcile.HISTORY_OWNER == history.OWNER == "public-market-history-v1"
+    assert reconcile.PLAN_OWNER == history.PLAN_OWNER
+    assert reconcile.PLAN_FORMAT == history.PLAN_FORMAT
+
+
 def test_crc_failure_never_publishes_a_receipt_or_fills(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
-    subject: str,
 ) -> None:
+    # A corrupt live gzip is refused when the scheduler indexes it (reconcile loop tests).
     r = _request(tmp_path, monkeypatch)
-    path = r.archive_path if subject == "zip" else r.live_paths[0]
+    path = r.archive_path
     body = bytearray(path.read_bytes())
-    body[body.index(b"100.2500") if subject == "zip" else -8] ^= 1
+    body[body.index(b"100.2500")] ^= 1
     path.write_bytes(body)
-    if subject == "zip":
-        monkeypatch.setattr(
-            reconcile, "official_checksum", lambda _row: hashlib.sha256(body).hexdigest()
-        )
-    with pytest.raises((reconcile.RefusedError, gzip.BadGzipFile), match=r"CRC|CRC/CSV"):
+    _seal(path, r.archive)  # a seal never makes a CRC-failing ZIP acceptable
+    with pytest.raises(reconcile.RefusedError, match=r"CRC|CRC/CSV"):
         reconcile.reconcile_day(r)
     assert not list(r.output_root.rglob("receipt-*.json"))
     assert not list(r.output_root.rglob("missing-*.jsonl.gz"))
@@ -345,14 +408,14 @@ def test_changed_live_snapshot_is_rechecked_before_receipt(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     r = _request(tmp_path, monkeypatch)
-    load_live = reconcile.load_live
+    load_indexed_live = reconcile.load_indexed_live
 
     def changing(*args: Any) -> Any:
-        result = load_live(*args)
+        result = load_indexed_live(*args)
         _journal(r.live_paths[0], [_live(), _live(2)])
         return result
 
-    monkeypatch.setattr(reconcile, "load_live", changing)
+    monkeypatch.setattr(reconcile, "load_indexed_live", changing)
     with pytest.raises(reconcile.RefusedError, match="snapshot changed"):
         reconcile.reconcile_day(r)
     assert not list(r.output_root.rglob("receipt-*.json"))
@@ -382,23 +445,30 @@ def test_standalone_installed_file_runs_with_python_isolated_help(
         timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
     )
     assert result.returncode == 0, result.stderr
-    assert "--observed-ms" in result.stdout
-    assert "--live" in result.stdout
+    assert "--live-root" in result.stdout
+    assert "--poll-once" in result.stdout
+    assert "--config" in result.stdout
+    assert "--archive-root" not in result.stdout  # The root comes from the config.
+    assert "--observed-ms" not in result.stdout  # The manual single-day mode is gone.
+    assert "--inventory" not in result.stdout  # No symbol list: coverage is the plan's (R1).
 
 
-def test_chunk_content_digest_and_input_symlink_are_real_source_checks(
+def test_input_symlink_is_a_real_source_check(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    # The chunk content digest is checked where the scheduler decodes (reconcile loop tests).
     r = _request(tmp_path, monkeypatch)
-    false_name = r.live_paths[0].with_name("0" * 64 + ".jsonl.gz")
-    r.live_paths[0].rename(false_name)
-    with pytest.raises(reconcile.RefusedError, match="chunk digest differs"):
-        reconcile.reconcile_day(dataclasses.replace(r, live_paths=(false_name,)))
-    symlink = false_name.with_name("linked.jsonl.gz")
-    symlink.symlink_to(false_name)
+    symlink = r.live_paths[0].with_name("linked.jsonl.gz")
+    symlink.symlink_to(r.live_paths[0])
+    snapshot = {**r.indexed_live.snapshots[0], "path": str(symlink)}
+    linked = dataclasses.replace(
+        r,
+        live_paths=(symlink,),
+        indexed_live=reconcile.IndexedLive([snapshot], r.indexed_live.rows),
+    )
     with pytest.raises(reconcile.RefusedError, match="regular source"):
-        reconcile.reconcile_day(dataclasses.replace(r, live_paths=(symlink,)))
+        reconcile.reconcile_day(linked)
 
 
 def test_directory_fsync_failure_after_link_restarts_without_losing_the_artifact(
@@ -511,13 +581,13 @@ def test_collision_reuse_checks_both_full_hashes_with_the_job_callback(tmp_path:
     assert temporary.read_bytes() == body
 
 
-def test_history_barrier_accepts_an_injected_checker_without_changing_history_globals(
+def test_the_live_read_barrier_is_clock_free_bounded_and_joins_shutdown(
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     path = tmp_path / "source"
     path.write_bytes(b"retained")
-    helper = reconcile.history_helpers()
-    stop = helper.STOP
+    before = reconcile.fingerprint(path)
     calls = 0
 
     def checkpoint() -> None:
@@ -526,27 +596,44 @@ def test_history_barrier_accepts_an_injected_checker_without_changing_history_gl
         raise reconcile.PausedError("injected barrier stop")
 
     with pytest.raises(reconcile.PausedError, match="injected barrier stop"):
-        reconcile.verification_barrier(path, reconcile.fingerprint(path), checkpoint)
+        reconcile.verification_barrier(path, before, checkpoint)
     assert calls == 1
-    assert helper.STOP is stop
+    real_fstat = os.fstat
+
+    def stalled(fd: int) -> SimpleNamespace:
+        return SimpleNamespace(st_dev=real_fstat(fd).st_dev, st_ctime_ns=before[-1])
+
+    ticks: list[float | None] = []
+
+    class Ticks(threading.Event):
+        def wait(self, timeout: float | None = None) -> bool:
+            ticks.append(timeout)
+            return False
+
+    monkeypatch.setattr(os, "fstat", stalled)
+    monkeypatch.setattr(reconcile, "STOP", Ticks())
+    with pytest.raises(reconcile.RetryableError, match="ctime did not advance"):
+        reconcile.verification_barrier(path, before, reconcile.continue_job)
+    assert ticks == [reconcile.BARRIER_TICK_S] * reconcile.BARRIER_TICKS
+    stop = threading.Event()
+    stop.set()
+    monkeypatch.setattr(reconcile, "STOP", stop)
+    with pytest.raises(reconcile.PausedError, match="shutdown requested"):
+        reconcile.verification_barrier(path, before, reconcile.continue_job)
     assert path.read_bytes() == b"retained"
 
 
-def test_dynamically_loaded_history_downloads_during_day_without_a_bandwidth_wait(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    _ready(monkeypatch)
-    helper = reconcile.history_helpers()
-    monkeypatch.setattr(helper, "utc_ms", lambda: STAMP + 12 * 3_600_000)
-    monkeypatch.setattr(helper, "STOP", threading.Event())
-    waits: list[float] = []
-    monkeypatch.setattr(helper, "wait", waits.append)
-    body = _zip_bytes()
-    row = _row(body)
-    peer = Peer(small=[_checksum(body, row)], responses=[_response(body, row)])
-    assert helper.Downloader(peer, tmp_path).fetch(row) == "downloaded"
-    assert helper.destination(tmp_path, row).read_bytes() == body
-    assert waits == []
+def test_reconcile_is_standalone_and_loads_no_other_router_script() -> None:
+    tree = ast.parse(Path(reconcile.__file__).read_text(encoding="utf-8"))
+    names: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names.update(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            names.add(node.module)
+    assert not {name for name in names if "public_market" in name or name.startswith("importlib")}
+    assert not hasattr(reconcile, "history_helpers")
+    assert not hasattr(reconcile, "official_checksum")
 
 
 def test_sealed_source_consumer_rejects_physical_same_size_restored_mtime_writes(
@@ -560,6 +647,7 @@ def test_sealed_source_consumer_rejects_physical_same_size_restored_mtime_writes
     observations: list[dict[str, Any]] = []
     for _ in range(32):
         r.archive_path.write_bytes(original)
+        _seal(r.archive_path, r.archive)
         result = reconcile.reconcile_day(r)
         before = r.archive_path.stat()
         assert result["archive_verified_after_ctime_ns"] > before.st_ctime_ns
@@ -567,7 +655,7 @@ def test_sealed_source_consumer_rejects_physical_same_size_restored_mtime_writes
         os.utime(r.archive_path, ns=(before.st_atime_ns, before.st_mtime_ns))
         after = reconcile.fingerprint(r.archive_path)
         observations.append({"before_ctime": before.st_ctime_ns, "after_stat": after})
-        with pytest.raises(reconcile.RefusedError, match="official archive SHA"):
+        with pytest.raises(reconcile.RetryableError, match="awaiting owner verification"):
             reconcile.reconcile_day(r)
     assert all(item["after_stat"][-1] > item["before_ctime"] for item in observations), observations
     assert r.archive_path.read_bytes() == changed

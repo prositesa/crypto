@@ -15,10 +15,10 @@ Nothing here signs, opens a connection or retries a write.
 - Maximum slippage: a risk-increasing entry or ADD is a marketable LIMIT IOC (MARKET is always a
   capped IOC on LIVE and PAPER, so paper measures what live does; there is no switch). The cap is
   exec_plan's reference x (1 +/- bps / 10^4), clipped inside PERCENT_PRICE and marketTakeBound.
-  exec_plan refuses an entry whose best opposite price is beyond the cap; ``check_entry_cap``
-  re-checks every TWAP slice request before it is stored and refuses NTC.EXCESSIVE_SLIPPAGE when
-  its price or the best opposite price is beyond the cap. The cap never applies to reduce-only,
-  protective or emergency closes (``cap_applies``).
+  ``check_entry_cap`` re-checks every TWAP slice request before it is stored and refuses
+  NTC.EXCESSIVE_SLIPPAGE when its limit price is beyond the cap or venue price band. A later
+  quote beyond the limit can leave it unfilled; the limit still bounds every fill. The cap never
+  applies to reduce-only, protective or emergency closes (``cap_applies``).
 - TWAP (books in exec.twap.books only; LIVE is refused by construction): ``TwapRunner`` is the
   ExecEngine's TwapPort. Inside the engine's admission ``plan_twap`` slices a capped IOC entry
   whose quantity exceeds exec.twap.depth_fraction_trigger of the visible depth inside the cap;
@@ -194,7 +194,7 @@ def _band(spec: InstrumentRiskSpec, mark: Decimal) -> tuple[Decimal, Decimal]:
 def check_entry_cap(
     request: OrderRequest, spec: InstrumentRiskSpec, facts: PlanFacts
 ) -> Refusal | None:
-    """Refuse an entry IOC/FOK priced beyond its cap, or whose market is already beyond it.
+    """Refuse an entry IOC/FOK limit priced beyond its cap or venue price band.
 
     None for every request the cap does not apply to, and for a resting GTX/GTD entry (priced
     better than the market, so not price-banded; the venue's PERCENT_PRICE bounds it).
@@ -210,11 +210,11 @@ def check_entry_cap(
         return None
     cap = cap_price(request.side, facts.reference_price, facts.max_slippage_bps, spec)
     lower, upper = _band(spec, facts.mark_price)
-    price, best = request.price, facts.best_opposite
+    price = request.price
     if request.side is Side.BUY:
-        beyond = price > cap or price > upper or best > cap
+        beyond = price > cap or price > upper
     else:
-        beyond = price < cap or price < lower or best < cap
+        beyond = price < cap or price < lower
     return Refusal(RiskCode.EXCESSIVE_SLIPPAGE) if beyond else None
 
 

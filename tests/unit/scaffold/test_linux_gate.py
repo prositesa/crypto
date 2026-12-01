@@ -191,7 +191,7 @@ def test_a_leg_gets_an_ext4_basetemp_volume_and_its_own_hypothesis_volume(leg: s
     assert f"type=volume,source=trader-linux-hyp-{leg},target=/work/.cache/hypothesis" in options
     assert spec.user == "0:0"
     assert spec.command[:5] == (
-        "/opt/venv/bin/python",
+        "/usr/local/bin/python3.14",
         "-I",
         "/src/scripts/linux_uid_peer_fixture.py",
         "--lifetime=21630",  # PYTEST_TIMEOUT_S 21600 + FIXTURE_GRACE_S 30
@@ -1360,12 +1360,21 @@ def test_a_report_that_names_no_skipped_test_cannot_use_the_router_only_reason()
     assert observed_results(observed, {})["skip_ids"] == {"A": {ROUTER_ONLY: [LATENCY]}, "B": {}}
 
 
+<<<<<<< HEAD
 def test_only_the_approved_tests_carry_the_router_only_mark_built_from_the_one_marker(
     pytestconfig: pytest.Config,
 ) -> None:
     """The source side of the allowset: outside the gate's own tests, only test_si5c_system.py
     uses the router-only names, its ROUTER_ONLY is the skip of ``on_router_target`` with the one
     approved reason, and it marks exactly ``ROUTER_ONLY_TESTS``."""
+=======
+def test_only_the_approved_tests_carry_the_router_only_mark_built_from_the_one_marker() -> None:
+    """Only the latency test declares the approved router-only skip marker.
+
+    The explicit, noncollected AUTOSTART trial also reads the target variable to
+    require its native test container; that positive assertion grants no skip.
+    """
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
     users: set[str] = set()
     marked: set[str] = set()
     built: list[str] = []
@@ -1396,7 +1405,7 @@ def test_only_the_approved_tests_carry_the_router_only_mark_built_from_the_one_m
                 "ROUTER_ONLY"
             ]:
                 built.append(ast.unparse(node.value))
-    assert users == {LATENCY_FILE}
+    assert users == {LATENCY_FILE, "tests/support/autostart_boot_trial.py"}
     assert marked == gate.ROUTER_ONLY_TESTS
     assert built == [
         "pytest.mark.skipif(not on_router_target(os.environ), reason=ROUTER_ONLY_REASON)"
@@ -1521,7 +1530,7 @@ def test_uid_fixture_preserves_every_original_spec_field_except_bootstrap() -> N
     wrapped = gate.uid_fixture_spec(original, 5400)
     assert wrapped.user == "0:0"
     assert wrapped.command[:5] == (
-        "/opt/venv/bin/python",
+        "/usr/local/bin/python3.14",
         "-I",
         "/src/scripts/linux_uid_peer_fixture.py",
         "--lifetime=5430",
@@ -1529,6 +1538,15 @@ def test_uid_fixture_preserves_every_original_spec_field_except_bootstrap() -> N
     )
     assert wrapped.command[5:] == original.command
     assert replace(wrapped, command=original.command, user=original.user) == original
+    socket_file = "tests/integration/service/test_socket_linux.py"
+    assert not gate._e18_selected(
+        (f"{socket_file}::test_socketpair_observes_real_kernel_pid_uid_and_gid",)
+    )
+    assert gate._e18_selected((socket_file,))
+    assert gate._e18_selected(("tests/integration/service",))
+    assert gate._e18_selected(
+        (f"{socket_file}::test_real_uid1000_reaches_core_owned_tool_but_not_core_socket",)
+    )
 
 
 def test_uid_fixture_leaves_tools_at_original_uid_and_command() -> None:

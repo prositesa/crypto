@@ -5,7 +5,7 @@ from dataclasses import replace
 from decimal import Decimal
 from fractions import Fraction
 
-from hypothesis import HealthCheck, given, settings
+from hypothesis import given
 from hypothesis import strategies as st
 
 from tests.unit.execution import test_venue_models as native
@@ -226,7 +226,6 @@ def test_matching_native_fill_never_becomes_empty_history(quantity: int) -> None
     assert order.cumulative_quantity == 0
 
 
-@settings(max_examples=12, deadline=None, suppress_health_check=[HealthCheck.too_slow])
 @given(
     scenario=st.sampled_from(("quiet", "stop_hit_in_gap", "own_resting_entry")),
     gap_s=st.integers(min_value=1, max_value=30),

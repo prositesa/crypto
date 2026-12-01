@@ -60,6 +60,7 @@ from trader_safebox.approve.views import ApprovalViews, HeaderView, NumbersView
 from trader_safebox.consent.acts import CeilingsGet, ConsentActs, MailSend, RootActs
 from trader_safebox.consent.ceilings import CeilingError, CeilingStore, image_defaults
 from trader_safebox.consent.live import Consent, GuardPermits, KeyActivation
+from trader_safebox.consent.venues import ACTOR_START, SwitchReason
 from trader_safebox.gate.clock import ExchangeClocks
 from trader_safebox.gate.decoder import settle_heap
 from trader_safebox.gate.http import Origins
@@ -158,6 +159,7 @@ EXIT_OK: Final = 0
 EXIT_FAILED: Final = 1
 EXIT_USAGE: Final = 2
 TRIP_PERMISSION_ON: Final = "SBOX_G2_PERMISSION_ON"
+TRIP_TOTAL_LOSS: Final = "SBOX_VENUE_TOTAL_LOSS"
 """The actor of the human-only trip of a venue whose withdrawal permission G2 read ON."""
 
 
@@ -433,6 +435,8 @@ def _guard_shell(  # noqa: PLR0913 - every part explicit
             events=ledger,
             clock=clock,
             streams=streams,
+            economic_ledger=ledger,
+            catalog_reader=io.catalog_reader,
         )
     )
 
@@ -453,15 +457,23 @@ def bind_guard(consent: Consent, shell: GuardShell) -> None:
     runtime, publisher = shell.runtime, shell.publisher
 
     def push() -> None:
+        ceilings = consent.ceilings.current()
+        state = consent.state()
+        live_on, halted = consent.live_on(), consent.halted
+        records = {venue: consent.switch_record(venue) for venue in runtime.venues}
         with runtime.locked():
-            runtime.ceilings = consent.ceilings.current()
-            runtime.switches.live_on = consent.live_on()
-            runtime.switches.halt = consent.halted
+            runtime.ceilings = ceilings
+            runtime.switches.live_on = live_on
+            runtime.switches.halt = halted
             for venue, item in runtime.venues.items():
-                record = consent.switch_record(venue)
+                record = records[venue]
                 item.switch = record.state
                 item.switch_reason = None if record.reason is None else record.reason.value
-        publisher.consent_id = consent.state().consent_id
+                if record.actor == ACTOR_START:
+                    runtime.note_user_start(venue, record.seq)
+                else:
+                    runtime.cancel_user_start(venue, record.seq)
+        publisher.consent_id = state.consent_id
 
     consent.bind_permits(guard_permits(shell))
     push()
@@ -481,10 +493,40 @@ def trip_on_permission(consent: Consent, shell: GuardShell) -> tuple[Venue, ...]
     return consent.trip_where(read_on, actor=TRIP_PERMISSION_ON)
 
 
+def trip_on_total_loss(consent: Consent, shell: GuardShell) -> tuple[Venue, ...]:
+    """Publish each independent total-loss hold into the existing durable human START path."""
+    runtime = shell.runtime
+
+    def held(venue: Venue) -> bool:
+        with runtime.locked():
+            item = runtime.venues.get(venue)
+            if item is not None and runtime.pending_user_start(venue) > item.economic_start_seq:
+                return False  # the existing explicit START is awaiting fresh durable application
+            latch = runtime.latches.venues.get(venue)
+            return runtime.latches.total or (latch is not None and latch.total)
+
+    return consent.trip_where(held, actor=TRIP_TOTAL_LOSS)
+
+
 def queue_digest(consent: Consent, shell: GuardShell | None) -> bool:
     """The daily digest (C29) once GuardFacts gave a gap exposure (never a made-up figure)."""
     gap = None if shell is None else shell.publisher.gap_exposure_usd
     return gap is not None and consent.queue_digest(gap)
+
+
+def queue_total_loss_notices(consent: Consent, shell: GuardShell) -> None:
+    """Queue the existing selected-venue urgent notice while its durable loss hold remains."""
+    runtime = shell.runtime
+    with runtime.locked():
+        held = tuple(
+            venue
+            for venue, latch in runtime.latches.venues.items()
+            if runtime.latches.total or latch.total
+        )
+    for venue in held:
+        record = consent.switch_record(venue)
+        if record.reason is SwitchReason.HUMAN_ONLY_TRIP:
+            consent.queue_total_loss_notice(venue, record.seq)
 
 
 def compose_consent(ledger: Ledger, clock: Clock, seams: Seams) -> tuple[Consent, Mailer | None]:
@@ -522,6 +564,8 @@ def _consent_tick(consent: Consent, shell: GuardShell | None, mailer: Mailer | N
     """Every 5 s: the G2 trips, the daily digest, then the outbox."""
     if shell is not None:
         trip_on_permission(consent, shell)
+        trip_on_total_loss(consent, shell)
+        queue_total_loss_notices(consent, shell)
     queue_digest(consent, shell)
     _drain(mailer)
 

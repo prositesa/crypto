@@ -8,11 +8,10 @@ from collections.abc import Callable
 from dataclasses import fields, is_dataclass
 from decimal import Decimal
 from types import MappingProxyType
-from typing import Annotated, get_args, get_origin
+from typing import Annotated, Literal, get_args, get_origin
 
 import pytest
-from pydantic import BaseModel, TypeAdapter, ValidationError
-from pydantic_core import core_schema
+from pydantic import BaseModel, TypeAdapter
 
 from tests.unit.risk.test_ceilings import _ceiling, _steps
 from tests.unit.sim import profile as sim_profile
@@ -24,6 +23,7 @@ from trader_domain.clock import ManualClock
 from trader_domain.financial_job_scope import financial_job_scope
 from trader_domain.paper_native_flat import NativeFlatInstrumentGenesis
 from trader_domain.paper_ports import PaperState, PaperTransition
+from trader_domain.risk_ceilings import PaperSteps
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import ReservationLedger
 from trader_domain.venue_core import VenueCore
@@ -80,9 +80,9 @@ def _policy(*, native: bool = True) -> financial.PaperFinancialPolicy:
     )
 
 
-# Verbatim original c48006bc typed codec, with only recursive helper names and
-# unchanged module references made explicit. This is a test comparator, not a
-# second product codec or financial calculation.
+# Original c48006bc typed codec and PaperSteps member set, with recursive helper
+# names and module references made explicit. Later optional members do not belong
+# to this old-wire comparator or create another product financial calculation.
 def _before_model(value: BaseModel | dict[str, object], expected: type[BaseModel]) -> object:
     if type(value) is dict:
         if set(value) != set(expected.model_fields):
@@ -111,9 +111,13 @@ def _before_typed(value: object, annotation: object) -> object:
             raise financial.FinancialError("PAPER_FINANCIAL_NATIVE_CODEC_MODEL_REQUIRED")
         return _before_model(value, expected)
     if isinstance(expected, type) and is_dataclass(expected) and type(value) is expected:
-        return {
-            item.name: _before_typed(getattr(value, item.name), item.type) for item in fields(value)
-        }
+        members = fields(value)
+        if type(value) is PaperSteps:
+            assert not value.fast_by_venue
+            members = tuple(
+                item for item in members if item.name in {"venues", "fast", "pending", "b3"}
+            )
+        return {item.name: _before_typed(getattr(value, item.name), item.type) for item in members}
     raise financial.FinancialError("PAPER_FINANCIAL_UNSUPPORTED_PROXY_CODEC_SHAPE")
 
 
@@ -127,25 +131,16 @@ def test_original_declared_proxy_policy_bytes_remain_exact(native: bool) -> None
     policy = _policy(native=native)
     assert type(policy.steps.venues) is MappingProxyType
     assert financial.encode_financial(policy) == _before_data(policy)
-
-
-def test_proxy_policy_builds_only_required_final_root_adapter(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    policy = _policy()
-    assert type(policy.steps.venues) is MappingProxyType
-    expected = _before_data(policy)
-    annotations: list[object] = []
-
-    def construct(annotation: object) -> TypeAdapter[object]:
-        annotations.append(annotation)
-        return TypeAdapter(annotation)
-
-    monkeypatch.setattr(financial, "TypeAdapter", construct)
-    assert financial.encode_financial(policy) == expected
-    # Root JSON validation is still mandatory on EVERY call. Only already fixed
-    # declared field schemas avoid construction; no validated values are cached.
-    assert annotations == [financial.PaperFinancialPolicy]
+    other = financial.PaperFinancialPolicy(
+        version=policy.version,
+        policy_id="OTHER-PUBLIC-DATA",
+        pools=policy.pools,
+        instruments=policy.instruments,
+        ceilings=policy.ceilings,
+        steps=policy.steps,
+    )
+    assert financial.encode_financial(other) != financial.encode_financial(policy)
+    assert financial.encode_financial(other) == _before_data(other)
 
 
 def _outcome(operation: Callable[[], bytes]) -> bytes | tuple[type[Exception], str]:
@@ -210,107 +205,6 @@ def test_input_codec_bytes_and_new_values_are_not_cached() -> None:
     assert first != second
 
 
-def test_model_rebuild_same_class_uses_fresh_original_schema() -> None:
-    kind = financial.PaperFinancialPolicy
-    names = ("__pydantic_core_schema__", "__pydantic_validator__", "__pydantic_serializer__")
-    original = {name: vars(kind)[name] for name in names}
-    cached = financial._codec_schema_adapter(kind)
-    try:
-        kind.model_rebuild(force=True)
-        fresh = financial._codec_schema_adapter(kind)
-        assert fresh is not cached
-        assert fresh.validator is kind.__pydantic_validator__
-        policy = _policy()
-        assert financial.encode_financial(policy) == _before_data(policy)
-    finally:
-        for name, value in original.items():
-            setattr(kind, name, value)
-
-
-def test_changed_field_annotation_uses_original_fresh_refusal() -> None:
-    policy = _policy()
-    field = financial.PaperFinancialPolicy.model_fields["policy_id"]
-    original = field.annotation
-    try:
-        field.annotation = int
-        expected = _outcome(lambda: _before_data(policy))
-        assert not isinstance(expected, bytes)
-        assert _outcome(lambda: financial._codec_data(policy)) == expected
-    finally:
-        field.annotation = original
-
-
-def test_mutated_existing_annotation_metadata_cannot_reuse_stale_validator() -> None:
-    policy = _policy()
-    field = financial.PaperFinancialPolicy.model_fields["pools"]
-    constraint = next(item for item in field.metadata if hasattr(item, "min_length"))
-    original = constraint.min_length
-    try:
-        object.__setattr__(constraint, "min_length", 2)
-        expected = _outcome(lambda: _before_data(policy))
-        assert not isinstance(expected, bytes)
-        assert _outcome(lambda: financial._codec_data(policy)) == expected
-    finally:
-        object.__setattr__(constraint, "min_length", original)
-
-
-def test_changed_dataclass_declaration_uses_original_fresh_refusal() -> None:
-    policy = _policy()
-    field = type(policy.steps).__dataclass_fields__["fast"]
-    original = field.type
-    try:
-        field.type = int
-        expected = _outcome(lambda: _before_data(policy))
-        assert not isinstance(expected, bytes)
-        assert _outcome(lambda: financial._codec_data(policy)) == expected
-    finally:
-        field.type = original
-
-
-def test_incomplete_declared_metadata_uses_original_fresh_refusal() -> None:
-    policy = _policy()
-    field = financial.PaperFinancialPolicy.model_fields["pools"]
-    constraint = next(item for item in field.metadata if hasattr(item, "min_length"))
-    original = constraint.min_length
-    try:
-        object.__delattr__(constraint, "min_length")
-        expected = _outcome(lambda: _before_data(policy))
-        assert not isinstance(expected, bytes)
-        assert _outcome(lambda: financial._codec_data(policy)) == expected
-    finally:
-        object.__setattr__(constraint, "min_length", original)
-
-
-@pytest.mark.parametrize("descriptor", ["classmethod", "staticmethod"])
-def test_changed_dependent_model_schema_hook_uses_original_fresh_refusal(
-    monkeypatch: pytest.MonkeyPatch,
-    descriptor: str,
-) -> None:
-    policy = _policy()
-    kind = financial.PaperPoolGenesis
-    names = ("__pydantic_core_schema__", "__pydantic_validator__", "__pydantic_serializer__")
-    original = tuple(vars(kind)[name] for name in names)
-
-    def integer_schema(_cls: type, _source: object, _handler: object) -> core_schema.CoreSchema:
-        return core_schema.int_schema()
-
-    def static_integer_schema(_source: object, _handler: object) -> core_schema.CoreSchema:
-        return core_schema.int_schema()
-
-    replacement: object = (
-        classmethod(integer_schema)
-        if descriptor == "classmethod"
-        else staticmethod(static_integer_schema)
-    )
-    monkeypatch.setattr(kind, "__get_pydantic_core_schema__", replacement)
-    assert all(vars(kind)[name] is value for name, value in zip(names, original, strict=True))
-    expected = _outcome(lambda: _before_data(policy))
-    assert not isinstance(expected, bytes)
-    assert expected[0] is ValidationError
-    assert "Input should be a valid integer" in expected[1]
-    assert _outcome(lambda: financial._codec_data(policy)) == expected
-
-
 def test_unknown_mutable_annotation_is_not_registered_or_retained() -> None:
     annotation = Annotated[str, {"foreign": []}]
     before = len(financial._CODEC_SCHEMA_ADAPTERS)
@@ -319,30 +213,6 @@ def test_unknown_mutable_annotation_is_not_registered_or_retained() -> None:
     assert first is not second
     assert first.validate_python("DATA", strict=True) == "DATA"
     assert len(financial._CODEC_SCHEMA_ADAPTERS) == before
-
-
-def test_original_final_strict_json_validation_runs_for_every_encode(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    policy = _policy()
-    observed: list[tuple[bytes, bool]] = []
-
-    class FinalAdapter:
-        def __init__(self, annotation: object) -> None:
-            assert annotation is financial.PaperFinancialPolicy
-            self.original: TypeAdapter[object] = TypeAdapter(annotation)
-
-        def validate_json(self, data: bytes, *, strict: bool) -> object:
-            observed.append((data, strict))
-            return self.original.validate_json(data, strict=strict)
-
-    monkeypatch.setattr(financial, "TypeAdapter", FinalAdapter)
-    first = financial.encode_financial(policy)
-    second = financial.encode_financial(
-        policy.model_copy(update={"policy_id": "OTHER-PUBLIC-DATA"})
-    )
-    assert first != second
-    assert observed == [(first, True), (second, True)]
 
 
 def _genesis_derive_args(
@@ -443,8 +313,47 @@ def test_derive_encodes_its_own_transition_and_policy_once_per_job(
     policy, transition, inputs = _genesis_derive_args(native=True)
     transitions: list[PaperTransition] = []
     roots: list[financial.PaperFinancialCut | financial.PaperFinancialPolicy] = []
+    canonical: list[BaseModel] = []
+    json_reads: list[tuple[object, bool]] = []
+    pool_pairs: list[tuple[object, object]] = []
+
+    class ObservedAdapter:
+        def __init__(self, annotation: object, original: TypeAdapter[object] | None = None) -> None:
+            self.annotation = annotation
+            self.original: TypeAdapter[object] = (
+                TypeAdapter(annotation) if original is None else original
+            )
+
+        def validate_json(self, data: bytes, *, strict: bool) -> object:
+            json_reads.append((self.annotation, strict))
+            return self.original.validate_json(data, strict=strict)
+
+        def validate_python(self, value: object, *, strict: bool) -> object:
+            validated = self.original.validate_python(value, strict=strict)
+            if isinstance(value, tuple) and isinstance(validated, tuple):
+                pool_pairs.extend(
+                    (original, checked)
+                    for original, checked in zip(value, validated, strict=False)
+                    if type(original) is financial.PaperPoolLedger
+                )
+            return validated
+
+        def dump_python(
+            self, value: object, *, mode: Literal["json"], warnings: Literal["error"]
+        ) -> object:
+            return self.original.dump_python(value, mode=mode, warnings=warnings)
+
     full_transition = paper_ports._encode_transition_full
     full_financial = financial._encode_financial_full
+    original_canonical = paper_ports._canonical_model
+    original_schema_adapter = financial._codec_schema_adapter
+
+    def observed_schema_adapter(annotation: object) -> ObservedAdapter:
+        return ObservedAdapter(annotation, original_schema_adapter(annotation))
+
+    def counted_canonical(value: BaseModel) -> bytes:
+        canonical.append(value)
+        return original_canonical(value)
 
     def counted_transition(value: PaperTransition) -> bytes:
         transitions.append(value)
@@ -456,12 +365,40 @@ def test_derive_encodes_its_own_transition_and_policy_once_per_job(
         roots.append(value)
         return full_financial(value)
 
+    monkeypatch.setattr(financial, "TypeAdapter", ObservedAdapter)
+    monkeypatch.setattr(financial, "_codec_schema_adapter", observed_schema_adapter)
+    monkeypatch.setattr(paper_ports, "_canonical_model", counted_canonical)
     monkeypatch.setattr(paper_ports, "_encode_transition_full", counted_transition)
     monkeypatch.setattr(financial, "_encode_financial_full", counted_financial)
     with financial_job_scope():
         cut = financial.derive_financial(policy, None, transition, inputs)
+        saved = paper_ports.PaperSaved(
+            transition=transition, revision=1, sequence=1, audit_sequence=1, event_id="a" * 64
+        )
+        # Wrapping actual typed facts in saved coordinates must retain the job's encoding.
+        assert saved.transition is transition
+        assert paper_ports.encode_transition(saved.transition) == paper_ports.encode_transition(
+            transition
+        )
+        raw = financial.encode_financial(cut)
+        assert financial.encode_financial(cut) == raw
+    # The actual cached adapter still validates; its discarded result reuses only
+    # the exact already-constructed immutable ledger, not a fresh Cut constructor.
+    pool_reuses = tuple(original is checked for original, checked in pool_pairs)
+    assert pool_reuses, "the original derive must reach a real pools-tuple validation"
+    assert all(pool_reuses), pool_reuses
     assert transitions == [transition]
+    assert canonical == [transition]
     policies = [value for value in roots if type(value) is financial.PaperFinancialPolicy]
     assert len(policies) == 1
     assert policies[0] is policy
+    assert sum(type(value) is financial.PaperFinancialCut for value in roots) == 1
     assert financial.encode_financial(cut) == _before_data(cut)
+    # Own serialization does not reparse its output. Real incoming bytes still do.
+    assert json_reads == []
+    assert financial.encode_financial(financial.decode_financial(raw)) == raw
+    assert json_reads == [(financial.PaperFinancialCut, True)]
+    with pytest.raises(
+        financial.FinancialError, match=r"^PAPER_FINANCIAL_CANONICAL_BYTES_REQUIRED$"
+    ):
+        financial.decode_financial(raw + b" ")

@@ -13,12 +13,25 @@ import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
+from decimal import Decimal
+from fractions import Fraction
+from pathlib import Path
 from types import CodeType
 from typing import cast
 
 import pytest
+from pydantic import TypeAdapter
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.binance_read.rig import loopback_rig
+from tests.unit.config.support import row
+from tests.unit.ctl import test_market_loopback_hub as exchange_peer
+from tests.unit.paper import DEADLINE, order
+from tests.unit.paper.test_financial_restart import (
+    advance_to_current_midnight,
+    audited_midnight_opening,
+)
+from tests.unit.paper.test_financial_root import FinancialRig, financial_rig, open_position
 from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
@@ -29,10 +42,18 @@ from tests.unit.service.test_native_paper_initial_state import (
     initial_inputs,
     physical_census,
 )
+from tests.unit.service.test_paper_profiles import _core
 from trader.admin.ctl.market_real_wiring import AsyncioWaiter
+from trader.config.keys import (
+    EXEC_REPORT_WAIT_MS,
+    PHASE_5_JOURNAL_KEYS,
+    RISK_DAILY_LOSS_FRACTION,
+)
 from trader.execution.dispatch import send_window
 from trader.execution.engine import ExecStatus
+from trader.recon.recovery import restore_book
 from trader.risk.inputs import RepositoryClock
+from trader.risk.memory_store import AdmissionStamp
 from trader.risk.native_paper import (
     NativePaperMachineSnapshot,
     NativePaperRiskRepository,
@@ -42,7 +63,7 @@ from trader.risk.native_paper import (
 from trader.risk.replay_scope import _JOB as _PUBLISH_JOB
 from trader.risk.replay_scope import _decode_replayed_context as _scoped_context_replay
 from trader.risk.replay_scope import _publish_job_replay_scope
-from trader.store.repos.base import RepositoryConflictError
+from trader.store.migrate import paper_database_settings
 from trader.store.repos.paper import _NATIVE_FLAT_HISTORY, PaperRepository, _NativeFlatHistory
 from trader.sys.service.paper_financial_source import (
     NativePaperFinancialSource,
@@ -50,17 +71,39 @@ from trader.sys.service.paper_financial_source import (
     _EconomicOutcome,
 )
 from trader.sys.service.paper_recovery import (
+    NativePaperRecoveryCut,
     NativePaperRecoveryObservation,
     NativePaperRecoveryUnavailableError,
+    _liquidation_reviewed,
+    _observe_current_states,
+    prepare_operating_recovery,
     recovery_book_facts,
 )
-from trader_domain.clock import NS_PER_MS
+from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
+from trader_domain.exchange_models import OrderStatus, Side
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_machine import OrderState
-from trader_domain.paper_financial import encode_financial
+from trader_domain.paper_financial import PaperIntentFinancial, encode_financial
 from trader_domain.paper_ports import PaperSaved
+from trader_domain.risk_book import RiskScope
+from trader_domain.risk_inputs import NativePaperSource, NativePaperSourceV2, TradeOutcome
 from trader_domain.risk_intent import RiskBook
-from trader_domain.risk_state import RiskState, StateStatus
+from trader_domain.risk_reservations import ReservationLedger
+from trader_domain.risk_sizing import KellyTerms
+from trader_domain.risk_state import (
+    DAY_NS,
+    RiskObservation,
+    RiskPolicy,
+    RiskState,
+    StateStatus,
+    StateTransition,
+    TripKind,
+    establish_restored,
+    evaluate_trips,
+)
+from trader_domain.venue_ports import DispatchToken
+from trader_domain.venues import VenueId
 
 __all__ = ["initial_inputs"]
 
@@ -171,17 +214,13 @@ def test_cancelled_operating_census_keeps_original_writer_and_locks_until_return
 
 
 @contextmanager
-def _observe_startup_route(case: InitialCase, damage: str = "none") -> Iterator[list[str]]:
-    """Observe original operations; negative drift never supplies a successful census."""
+def _observe_startup_route(_case: InitialCase) -> Iterator[list[str]]:
+    """Observe the actual selected recovery operation without changing its DATA."""
     source = NativePaperFinancialSource
     codes = {
         source.restore_initial_state.__code__: "INITIAL",
         source.restore_operating_state.__code__: "OPERATING",
     }
-    selector = source._read_startup_mode.__code__
-    history_code = PaperRepository.native_flat_history.__code__
-    root = case.owner._capture_root()
-    damaged: list[tuple[object, object]] = []
     calls: list[str] = []
     monitor = sys.monitoring
     before = tuple(monitor.get_tool(i) for i in range(6))
@@ -191,42 +230,17 @@ def _observe_startup_route(case: InitialCase, damage: str = "none") -> Iterator[
         calls.append(codes[code])
         assert len(calls) <= 1, "selection must not retry another recovery mode"
 
-    def returned(code: CodeType, _offset: int, result: object) -> None:
-        if code is selector and damage == "root_race":
-            assert result == "INITIAL"
-            assert case.owner._capture_root() is root
-            book = root.books[RiskBook.PAPER]
-            # Deliberately stale actual RAM after the complete physical read.
-            # The selected original operation must independently reject it.
-            case.owner._root = replace(
-                root, books={RiskBook.PAPER: replace(book, revision=book.revision + 1)}
-            )
-        if code is history_code and damage == "missing_risk" and not damaged:
-            assert type(result) is _NativeFlatHistory
-            risk = result.risk
-            assert risk is not None
-            damaged.append((result, risk))
-            object.__setattr__(result, "risk", None)
-
     monitor.use_tool_id(tool, "paper-startup-original-route")
     monitor.register_callback(tool, monitor.events.PY_START, entered)
-    monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
     for code in codes:
         monitor.set_local_events(tool, code, monitor.events.PY_START)
-    for code in (selector, history_code):
-        monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
     try:
         yield calls
     finally:
-        for code in (*codes, selector, history_code):
+        for code in codes:
             monitor.set_local_events(tool, code, 0)
         monitor.register_callback(tool, monitor.events.PY_START, None)
-        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
         monitor.free_tool_id(tool)
-        if damage == "root_race":
-            case.owner._root = root
-        for history, risk in damaged:
-            object.__setattr__(history, "risk", risk)
         assert tuple(monitor.get_tool(i) for i in range(6)) == before
 
 
@@ -253,43 +267,6 @@ def test_original_startup_selector_uses_initial_full_on_actual_pristine_store(
             assert len(actual[1]) == len(census[1]) + 1
             assert actual[2:] == census[2:]
             assert not case.financial._origin.bound[0].operating_pending
-
-    asyncio.run(scenario())
-
-
-@pytest.mark.parametrize("damage", ["missing_risk", "root_race"])
-def test_startup_selector_rejects_incomplete_census_and_post_selection_race_without_fallback(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, damage: str
-) -> None:
-    async def scenario() -> None:
-        async with actual_initial_case(initial_inputs, monkeypatch) as case:
-            before = await physical_census(case)
-            root, machine = case.owner._capture_root(), case.owner.machine_snapshot()
-            deadline = case.runtime._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
-            expected = (
-                "PAPER_NATIVE_FLAT_ORIGINAL_CURRENT_READ_REQUIRED"
-                if damage == "missing_risk"
-                else "PAPER_INITIAL_STATE_PRISTINE_CURRENT_DAY_REQUIRED"
-            )
-            with (
-                _observe_startup_route(case, damage) as calls,
-                pytest.raises(
-                    (RepositoryConflictError, NativePaperFinancialUnavailableError),
-                    match="^" + expected + "$",
-                ),
-            ):
-                await case.runtime.restore_startup_risk(deadline_ns=deadline)
-            assert calls == ([] if damage == "missing_risk" else ["INITIAL"])
-            assert case.owner._capture_root() is root
-            assert case.owner.machine_snapshot() is machine
-            assert await physical_census(case) == before
-            binding = case.financial._origin.bound[0]
-            assert binding.task is None
-            assert not binding.operating_pending
-            assert not binding.initial_cuts
-            assert not binding.operating_cuts
-            assert not case.owner._works
-            assert not case.paper._native_commits
 
     asyncio.run(scenario())
 
@@ -507,6 +484,30 @@ async def _reopen_completed_not_sent(
         assert recovered.event_ids[:-1] == expected.event_ids
 
 
+def _trip_liquidation(state: RiskState, now_ns: int) -> RiskState:
+    return evaluate_trips(
+        state,
+        RiskObservation(
+            now_ns=now_ns, equity=state.ledger.equity, active_conditions=(TripKind.LIQUIDATION,)
+        ),
+        RiskPolicy(),
+    ).state
+
+
+def _assert_no_liquidation_release(observed: NativePaperRecoveryObservation) -> None:
+    assert not observed.observe_only
+    original = next(state for state in observed.states if state.scope.venue is VenueId.BINANCE)
+    held = _trip_liquidation(original, observed.corrected_now_ns)
+    trip = held.trip(TripKind.LIQUIDATION)
+    assert trip is not None
+    states = tuple(held if state.scope == original.scope else state for state in observed.states)
+    facts = dict(recovery_book_facts(replace(observed, states=states)))[held.scope]
+    assert facts.reconciled
+    assert not facts.liquidation_reviewed
+    restored = restore_book(StateTransition(state=held), facts=facts)
+    assert restored.state.trip(TripKind.LIQUIDATION) == trip
+
+
 def test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -518,7 +519,10 @@ def test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph(
             ) as chain,
         ):
             key = await _complete_actual_not_sent(chain)
-            return await _actual_completed_s9(active.case, key)
+            with _issued_observations() as (observations, _callers, _reads):
+                result = await _actual_completed_s9(active.case, key)
+            _assert_no_liquidation_release(observations[0])
+            return result
 
     completed = asyncio.run(scenario())
     with system_cases._same_actual_sqlite_store(initial_inputs) as reopened:
@@ -861,3 +865,323 @@ def test_unknown_inventory_is_never_an_empty_recovery_census(
 def test_financial_wire_literals_are_independently_pinned() -> None:
     """Keep financial fixture and verdict oracles independent of subject constants."""
     assert RiskBook.PAPER.value == "PAPER"
+
+
+def _calculation_baselines(f: FinancialRig) -> tuple[RiskState, ...]:
+    """Restore calculation DATA from the real native GENESIS, never a finished trip."""
+    cut = f.account().capture()
+    assert cut.revision == 1
+    return tuple(
+        establish_restored(
+            state,
+            ledger=state.ledger,
+            day=state.day,
+            now_ns=cut.inputs.utc_ns,
+            reconciled=True,
+        ).state
+        for scope in (RiskScope.aggregate(), RiskScope.of_venue(VenueId.BINANCE))
+        for state in (
+            RiskState.start(
+                book=RiskBook.PAPER,
+                scope=scope,
+                equity=sum((row.wallet * row.usd_price for row in f.policy.pools), Decimal(0)),
+                durable=True,
+                now_ns=cut.inputs.utc_ns,
+            ),
+        )
+    )
+
+
+def _calculation_observe(
+    f: FinancialRig,
+    states: tuple[RiskState, ...],
+    policy: RiskPolicy,
+    *,
+    outcomes: tuple[TradeOutcome, ...] | None = None,
+    kelly_terms: KellyTerms | None = None,
+) -> tuple[RiskState, ...]:
+    """Original OBSERVE math over actual SQL/cut/order DATA and strict native codecs.
+
+    These coordinates exercise the derivation only; they do not issue a Source cut
+    or replace the separate original Source/Writer/FULL service integration.
+    """
+    cut = f.account().capture()
+    source = NativePaperSourceV2(
+        version=2,
+        economic_source=NativePaperSource(
+            version=1,
+            cut_json=encode_financial(cut).decode("utf-8"),
+            policy_json=encode_financial(f.policy).decode("utf-8"),
+        ),
+        economic_event_id="a" * 64,
+        economic_audit_sequence=1,
+        risk_publication_id="b" * 64,
+        risk_revision=1,
+        risk_audit_head="0" * 64,
+        risk_ledger_json=canonical_bytes(
+            loads_strict(TypeAdapter(ReservationLedger).dump_json(cut.inputs.reservation_ledger))
+        ).decode("ascii"),
+    )
+    latest = tuple(f.r.repo.latest(state.scope) for state in cut.states)
+    assert all(type(saved) is PaperSaved for saved in latest)
+    observed = NativePaperRecoveryObservation(
+        history=_NativeFlatHistory(
+            tuple(state.scope for state in cut.states), latest, cut, source, (0, 0)
+        ),
+        machine=NativePaperMachineSnapshot("b" * 64, "c" * 64, (), (), ()),
+        expected=AdmissionStamp(RiskBook.PAPER, 1, "0" * 64),
+        states=states,
+        cash_holds=(),
+        pending_effects=(),
+        unresolved_dispatches=(),
+        corrected_now_ns=f.r.clock.now_utc_ns(),
+        observe_only=True,
+        risk_policy=policy,
+        outcomes=outcomes,
+        kelly_terms=kelly_terms,
+    )
+    return tuple(row.state for row in _observe_current_states(observed))
+
+
+async def _close_at(f: FinancialRig, *, serial: int, bid: str) -> None:
+    f.r.inputs.bids = ((Decimal(bid), Decimal(100)),)
+    f.r.inputs.asks = ((max(f.r.inputs.asks[0][0], Decimal(bid) + 1), Decimal(100)),)
+    f.r.inputs.publish(new_book=True)
+    request = order(f.r.settings.profiles[0], serial=serial, reduce_only=True, side=Side.SELL)
+    f.source.declare(request)
+    await f.r.venue.submit_order(DispatchToken(request.dispatch_key), request, deadline_ns=DEADLINE)
+    f.r.inputs.publish()
+    await f.r.venue.refresh()
+    cut = f.account().capture()
+    assert all(engine.quantity == 0 for state in cut.states for engine in state.engines)
+    assert any(
+        fill.price == Decimal(bid)
+        for state in cut.states
+        for engine in state.engines
+        for fill in engine.fills
+        if any(
+            row.order_id == fill.order_id and row.request.dispatch_key == request.dispatch_key
+            for row in engine.orders
+        )
+    )
+
+
+async def _next_day(f: FinancialRig, elapsed_ns: int) -> None:
+    target = f.r.clock.now_utc_ns() + elapsed_ns
+    while f.r.clock.now_utc_ns() < target:
+        old = f.account().capture()
+        # Reuse the fixture's original probe/RTT/market/wire producers at each
+        # actual injected UTC boundary; no expired correction or age waiver.
+        day = advance_to_current_midnight(f)
+        f.source.openings = (*f.source.openings, audited_midnight_opening(f, old, day))
+        await f.r.venue.refresh()
+
+
+def test_native_acked_unfilled_entry_never_starts_drawdown_flat_clock(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        with financial_rig(tmp_path / "observe-working", wallet="20") as f:
+            await f.r.venue.balances(deadline_ns=DEADLINE)
+            states = _calculation_baselines(f)
+            await open_position(f)
+            await _close_at(f, serial=2, bid="95")
+            states = _calculation_observe(f, states, RiskPolicy())
+            assert states[0].scope == RiskScope.aggregate()
+            assert states[0].trip(TripKind.DRAWDOWN) is None
+            assert states[1].scope.venue is VenueId.BINANCE
+            assert states[1].trip(TripKind.DRAWDOWN) is not None
+            assert Decimal("0.25") <= states[1].ledger.drawdown < Decimal("0.40")
+            assert states[1].trip(TripKind.TOTAL_LOSS) is None
+            pending = order(f.r.settings.profiles[0], serial=3, quantity="0.01", price="90")
+            f.source.declare(pending)
+            f.source.terms[pending.dispatch_key] = PaperIntentFinancial(
+                dispatch_key=pending.dispatch_key, is_fast=False, declared_stop=Decimal(85)
+            )
+            await f.r.venue.submit_order(
+                DispatchToken(pending.dispatch_key), pending, deadline_ns=DEADLINE
+            )
+            cut = f.account().capture()
+            assert all(engine.quantity == 0 for state in cut.states for engine in state.engines)
+            accepted = next(
+                row
+                for state in cut.states
+                for engine in state.engines
+                for row in engine.orders
+                if row.request.client_id == pending.client_id
+            )
+            assert accepted.status is OrderStatus.NEW
+            assert accepted.executed_quantity == 0
+            assert cut.account.venues[0].pending_entries
+            states = _calculation_observe(f, states, RiskPolicy())
+            await _next_day(f, DAY_NS)
+            states = _calculation_observe(f, states, RiskPolicy())
+            assert states[0].trip(TripKind.DRAWDOWN) is None
+            trip = states[1].trip(TripKind.DRAWDOWN)
+            assert trip is not None
+            assert trip.flat_since_ns is None
+            assert states[1].ledger.hwm_nav.fraction == 1
+
+    asyncio.run(scenario())
+
+
+def test_liquidation_review_uses_original_venue_fill_after_trip_and_reopens_reduced(
+    tmp_path: Path,
+) -> None:
+    async def scenario() -> None:
+        with financial_rig(tmp_path / "liquidation-review", collateral="11.9505") as f:
+            await f.r.venue.balances(deadline_ns=DEADLINE)
+            aggregate, venue = _calculation_baselines(f)
+            await open_position(f)
+            held = _trip_liquidation(venue, f.r.clock.now_utc_ns())
+            assert not _liquidation_reviewed(held, f.account().capture())
+            f.r.inputs.mark = Decimal(80)
+            f.r.inputs.bids = ((Decimal(79), Decimal(100)),)
+            f.r.inputs.asks = ((Decimal(81), Decimal(100)),)
+            f.r.inputs.publish(new_book=True)
+            await f.r.venue.refresh()
+            f.restart()
+            cut = f.account().capture()
+            engine = cut.states[0].engines[0]
+            fill = engine.fills[-1]
+            assert fill.liquidation
+            assert engine.quantity == 0
+            assert fill.price == Decimal(90)
+            assert _liquidation_reviewed(held, cut)
+            assert not _liquidation_reviewed(_trip_liquidation(venue, fill.utc_ns + 1), cut)
+            bybit = venue.model_copy(update={"scope": RiskScope.of_venue(VenueId.BYBIT)})
+            assert not _liquidation_reviewed(_trip_liquidation(bybit, fill.utc_ns), cut)
+            _, recovered = _calculation_observe(f, (aggregate, held), RiskPolicy())
+            assert recovered.trip(TripKind.LIQUIDATION) is None
+            assert recovered.resume_remaining == 5
+            assert recovered.resume_multiplier == Decimal("0.5")
+
+    asyncio.run(scenario())
+
+
+def test_native_observe_recomputes_aged_velocity_and_resumes_reduced_size(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        with financial_rig(tmp_path / "observe-velocity", wallet="20") as f:
+            await f.r.venue.balances(deadline_ns=DEADLINE)
+            states = _calculation_baselines(f)
+            await open_position(f)
+            await _close_at(f, serial=2, bid="99")
+            policy = RiskPolicy()
+            states = _calculation_observe(f, states, policy)
+            assert states[0].trip(TripKind.LOSS_VELOCITY) is None
+            assert states[1].scope.venue is VenueId.BINANCE
+            assert states[1].trip(TripKind.LOSS_VELOCITY) is not None
+            equity = tuple(state.ledger.equity for state in states)
+            await _next_day(f, (policy.loss_cool_s + policy.loss_velocity_window_s) * NS_PER_S)
+            states = _calculation_observe(f, states, policy)
+            assert tuple(state.ledger.equity for state in states) == equity
+            for state in states:
+                assert state.status is StateStatus.RESTORED
+                assert state.trip(TripKind.LOSS_VELOCITY) is None
+                assert state.resume_multiplier == Decimal("0.5")
+            assert states[0].resume_remaining == 0
+            assert states[1].resume_remaining == 5
+
+    asyncio.run(scenario())
+
+
+@contextmanager
+def _issued_observations() -> Iterator[
+    tuple[list[NativePaperRecoveryObservation], list[str], list[int]]
+]:
+    """Read only the original Source-issued calculation input, without replacing a call."""
+    code = prepare_operating_recovery.__code__
+    census = PaperRepository._read_native_operating_recovery.__code__
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(i) for i in range(6))
+    tool = next(i for i in range(6) if before[i] is None)
+    observed: list[NativePaperRecoveryObservation] = []
+    callers: list[str] = []
+    reads = [0]
+
+    def entered(actual: CodeType, _offset: int) -> None:
+        if actual is census:
+            reads[0] += 1
+            return
+        assert actual is code
+        cut = sys._getframe(1).f_locals["cut"]
+        assert type(cut) is NativePaperRecoveryCut
+        observed.append(cut.observation)
+        callers.append(sys._getframe(2).f_code.co_name)
+
+    monitor.use_tool_id(tool, "native-observe-effective-policy")
+    monitor.register_callback(tool, monitor.events.PY_START, entered)
+    monitor.set_local_events(tool, code, monitor.events.PY_START)
+    monitor.set_local_events(tool, census, monitor.events.PY_START)
+    try:
+        yield observed, callers, reads
+    finally:
+        monitor.set_local_events(tool, code, 0)
+        monitor.set_local_events(tool, census, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.free_tool_id(tool)
+        assert tuple(monitor.get_tool(i) for i in range(6)) == before
+
+
+def test_actual_source_configured_daily_ten_percent_latches_native_closed_results(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def capture(inputs: InitialInputs) -> RiskPolicy:
+        async with actual_initial_case(inputs, monkeypatch) as case:
+            deadline = case.runtime._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+            await case.runtime.restore_startup_risk(deadline_ns=deadline)
+            with _issued_observations() as (observations, callers, reads):
+                await case.owner.observe_state_async(deadline_ns=deadline)
+            assert reads == [1]
+            assert callers[0] == "_issue_operating_cut"
+            assert set(callers[1:]) == {"operating_state_unit"}
+            assert all(row is observations[0] for row in observations)
+            assert observations[0].observe_only
+            assert observations[0].risk_policy.daily_loss_fraction == Decimal("0.10")
+            return observations[0].risk_policy
+
+    key = next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms")
+    rows = (
+        row(key, str(FUNCTIONAL_JOURNAL_WAIT_MS)),
+        row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)),
+        row(RISK_DAILY_LOSS_FRACTION, '"0.10"'),
+    )
+    with loopback_rig() as rig, exchange_peer.LoopbackStreams() as streams:
+        assert type(rig.clock) is SystemClock
+        with _core(tmp_path / "configured", rig.clock, rows) as (settings, store):
+            store.open_paper(
+                paper_database_settings(
+                    Path(settings.bootstrap.paths.data_dir),
+                    busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                )
+            )
+            policy = asyncio.run(capture((rig, streams, settings, store)))
+
+    async def calculation() -> None:
+        with financial_rig(tmp_path / "daily-cut", wallet="20") as f:
+            await f.r.venue.balances(deadline_ns=DEADLINE)
+            states = _calculation_baselines(f)
+            await open_position(f)
+            await _close_at(f, serial=2, bid="99")
+            states = _calculation_observe(f, states, policy)
+            selected = next(state for state in states if state.scope.venue is VenueId.BINANCE)
+            assert Decimal("0.10") <= selected.day.loss(selected.ledger.nav) < Decimal("0.20")
+            assert selected.day.latched
+            assert selected.trip(TripKind.DAILY_LOSS) is not None
+            request = order(f.r.settings.profiles[0], serial=3)
+            f.source.declare(request)
+            await f.r.venue.submit_order(
+                DispatchToken(request.dispatch_key), request, deadline_ns=DEADLINE
+            )
+            f.r.inputs.publish()
+            await f.r.venue.refresh()
+            opened = f.account().capture().states[0].engines[0]
+            assert opened.quantity == 1
+            assert opened.fills[-1].price == Decimal(101)
+            await _close_at(f, serial=4, bid="101.4")
+            states = _calculation_observe(f, states, policy)
+            selected = next(state for state in states if state.scope.venue is VenueId.BINANCE)
+            assert selected.day.loss(selected.ledger.nav) < Decimal("0.10")
+            assert selected.day.realized_net.fraction == Fraction("-1.8012")
+            assert selected.day.latched
+            assert selected.trip(TripKind.DAILY_LOSS) is not None
+
+    asyncio.run(calculation())

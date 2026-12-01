@@ -258,7 +258,9 @@ def test_genuine_system_cross_worker_custody_refuses_foreign_execution(
         with _actual_bootstrap_backend_order() as bootstrap_seen:
             async with (
                 read_cases._active_case(initial_inputs, monkeypatch) as active,
-                system_cases._actual_setting_chain(active, initial_inputs) as actual,
+                system_cases._actual_setting_chain(
+                    active, initial_inputs, observe_market=True
+                ) as actual,
             ):
                 original = actual.original
                 deadline = active.case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_NS

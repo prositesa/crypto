@@ -237,6 +237,7 @@ def test_generic_repository_allow_list_names_only_unowned_tables() -> None:
         "dispatch",
         "order",
         "order_event",
+        "order_machine",
         "protection_check",
         "phase_gate",
         "live_authorization",

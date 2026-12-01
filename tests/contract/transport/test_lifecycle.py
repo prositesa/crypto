@@ -902,8 +902,11 @@ def test_anyio_winning_connection_is_closed_if_outer_scope_cancels_before_handof
             httpx2_harness, monkeypatch, cancel_after_connect=cancel_after_connect
         )
     )
+<<<<<<< HEAD
 
 
 def test_lifecycle_pins_its_subject_constants() -> None:
     assert FaultClass.TIMEOUT == "TIMEOUT"
     assert FaultPhase.READ == "READ"
+=======
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3

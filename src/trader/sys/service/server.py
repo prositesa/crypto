@@ -16,7 +16,10 @@ from collections.abc import Awaitable, Callable, Collection
 from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Final, Literal, Protocol, cast
+from typing import TYPE_CHECKING, Final, Literal, Protocol, cast
+
+if TYPE_CHECKING:
+    from trader.sys.service.tool_intake import ToolIntake
 
 from trader.agent.brain.runtime import RUNNER_UID_OF, BrainRuntime, RuntimeRefusedError, Session
 from trader.marketdata.events import EventSubscription, MarketEvent, MarketEventKind
@@ -1255,3 +1258,90 @@ class BrainServer(CoreServer):
                 self._cleanups.discard(cleanup)
         if cancelled:
             raise asyncio.CancelledError
+
+
+TOOL_CORE_UID: Final = 1001
+TOOL_PEER_UID: Final = 1000
+TOOL_PARENT_MODE: Final = 0o711
+TOOL_SOCKET_MODE: Final = 0o666
+
+
+class ToolServer(CoreServer):
+    """Only E18 intent.submit; kernel UID1000 is checked before payload parsing."""
+
+    def __init__(
+        self,
+        hub: PublicMarketHub,
+        health: Callable[[], CoreHealth],
+        *,
+        path: Path,
+        intake: "ToolIntake",
+    ) -> None:
+        super().__init__(
+            hub, health, path=path, socket_gid=os.getegid(), allowed_uids=CORE_PEER_UIDS
+        )
+        self._allowed = frozenset(
+            {TOOL_PEER_UID}
+        )  # Separate TOOL policy; Core policy is unchanged.
+        self._tool_intake = intake
+
+    def _parent(self) -> None:
+        super()._parent()
+        info = self._path.parent.lstat()
+        if info.st_uid != TOOL_CORE_UID or stat.S_IMODE(info.st_mode) != TOOL_PARENT_MODE:
+            raise ValueError("Core-owned searchable TOOL parent required")
+
+    def _configure_endpoint(self) -> None:
+        info = self._path.lstat()
+        if (
+            (info.st_dev, info.st_ino) != self._inode
+            or not stat.S_ISSOCK(info.st_mode)
+            or info.st_uid != TOOL_CORE_UID
+        ):
+            raise ValueError("bound TOOL endpoint changed")
+        self._path.chmod(TOOL_SOCKET_MODE, follow_symlinks=False)
+        after = self._path.lstat()
+        if (
+            (after.st_dev, after.st_ino) != self._inode
+            or after.st_uid != TOOL_CORE_UID
+            or stat.S_IMODE(after.st_mode) != TOOL_SOCKET_MODE
+        ):
+            raise ValueError("bound TOOL endpoint mode changed")
+
+    async def _serve(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        from trader_domain import tool_wire  # noqa: PLC0415 -- Independent closed TOOL codec.
+
+        request_id: str | None = None
+        try:
+            native = cast("PeerSocket", writer.get_extra_info("socket"))
+            identity = peer_identity(native)
+            if identity.uid != TOOL_PEER_UID:
+                return  # No header or payload is read from a foreign native UID.
+            async with asyncio.timeout(REQUEST_TIMEOUT_S):
+                header = await reader.readexactly(FRAME_HEADER_BYTES)
+                size = frame_length(header)
+                request = tool_wire.decode_request(header + await reader.readexactly(size))
+            request_id = request.request_id
+            reply = await self._tool_intake.handle(request)
+            writer.write(tool_wire.encode_reply(reply))
+            async with asyncio.timeout(CLOSE_TIMEOUT_S):
+                await writer.drain()
+        except (tool_wire.ToolWireError, WireError):
+            reply = tool_wire.ToolReply(
+                request_id=request_id,
+                error=tool_wire.ToolErrorCode.BAD_REQUEST,
+                risk=None,
+                execution=None,
+            )
+            writer.write(tool_wire.encode_reply(reply))
+            async with asyncio.timeout(CLOSE_TIMEOUT_S):
+                await writer.drain()
+        except (asyncio.IncompleteReadError, OSError, TimeoutError):
+            pass
+        finally:
+            self._writers.discard(writer)
+            await _close_writer(writer)
+
+    async def close(self) -> None:
+        self._tool_intake.close()
+        await super().close()

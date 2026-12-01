@@ -110,6 +110,13 @@ def venue_guard_facts(*, quiet: bool) -> wire.VenueGuardFacts:
             max_positions_per_venue=2,
         ),
         state_age_ms=840,
+        total_hwm_nav=Decimal("1.0213"),
+        total_latch=False,
+        headroom_total_usd=Decimal("4123.456789"),
+        open_count=0 if quiet else 3,
+        gap_exposure_usd=Decimal("812.5"),
+        headroom_gap_usd=Decimal("3310.956789"),
+        realized_day_net_usd=Decimal("-100.1"),
     )
 
 
@@ -294,9 +301,7 @@ def ladder_steps() -> tuple[wire.LadderStep, ...]:
         wire.LadderStep(
             scope=wire.Venue.BYBIT, ladder=wire.Ladder.RISK_PER_TRADE, step=Decimal("0.0075")
         ),
-        wire.LadderStep(
-            scope=wire.LadderScope.GLOBAL, ladder=wire.Ladder.FAST, step=Decimal("0.04")
-        ),
+        wire.LadderStep(scope=wire.Venue.BINANCE, ladder=wire.Ladder.FAST, step=Decimal("0.04")),
     )
 
 

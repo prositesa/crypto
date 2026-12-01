@@ -770,7 +770,9 @@ def test_n13_finds_a_lost_commit_close_judges_it_and_holds_dispatch_meanwhile() 
     result = rig.full(boot=True)
     assert close.client_id in result.n13_found
     assert held == [frozenset({rig.key})]
-    assert rig.recon.n13_pending == frozenset()
+    # The close is related to its surviving parent; the other serial7 PRIMARY
+    # orphan still has no parent context. Discovering one cannot resolve the other.
+    assert rig.recon.n13_pending == frozenset({rig.key})
     found = [o for p in result.read.segments for o in p.by_id if o.client_id == close.client_id]
     assert len(found) == 1
     snapshot = found[0].result.snapshot
@@ -1048,7 +1050,9 @@ def test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close
         for operation, observed in rig.writes()
         if operation == "submit_order" and observed and observed.startswith("lgu")
     ] == [cid]
-    assert rig.recon.n13_pending == frozenset()
+    # The close is related to its surviving parent; the other serial7 PRIMARY
+    # orphan still has no parent context. Discovering one cannot resolve the other.
+    assert rig.recon.n13_pending == frozenset({rig.key})
 
 
 class _PositionReceiptObserver:

@@ -154,14 +154,14 @@ def test_the_limit_is_the_smaller_unchanged_guard_and_account_age() -> None:
 
 
 def test_the_submit_gives_the_tx1_plan_the_reusing_observation() -> None:
-    """The actual NativePaperExecution._submit scopes the TX1 observation to
+    """The actual NativePaperExecution._submit_result scopes the TX1 observation to
     _observe_market_unless_current while the retry observation stays a fresh one.
     Mutant: drop ``before_tx1`` -> RED."""
     tree = ast.parse(inspect.getsource(paper_execution))
     submits = [
         node
         for node in ast.walk(tree)
-        if isinstance(node, ast.AsyncFunctionDef) and node.name == "_submit"
+        if isinstance(node, ast.AsyncFunctionDef) and node.name == "_submit_result"
     ]
     assert len(submits) == 1
     calls = [

@@ -69,8 +69,11 @@ def _source(ledger: ReservationLedger) -> NativePaperSourceV2:
 
 def _check(ledger: ReservationLedger) -> None:
     machine = NativePaperMachineSnapshot(_PUBLICATION, "c" * 64, (), (), ())
+    checker = SimpleNamespace(
+        _check_unexposed_market_source=NativePaperFinancialSource._check_unexposed_market_source
+    )
     NativePaperFinancialSource._check_flat_market_source(
-        cast("NativePaperFinancialSource", object()), _source(ledger), machine
+        cast("NativePaperFinancialSource", checker), _source(ledger), machine
     )
 
 

@@ -522,11 +522,21 @@ def coin_pool_k(
 # ---------------------------------------------------------------------------------------------
 
 
-def daily_headroom(*, step: Decimal, day_start: Decimal, equity: Decimal) -> Decimal:
-    """D_v = DAILY_step_v x E_v^day - max(0, E_v^day - E_v), rounded down."""
+def daily_headroom(*, step: Decimal, day_start: Decimal, realized_net: Decimal) -> Decimal:
+    """The venue's day limit minus net loss from its closed trades, rounded down.
+
+    The caller supplies the closed result after those trades' fees and funding. Marked
+    equity, deposits and costs belonging to positions still open are never daily PnL.
+    """
     e_day = nonnegative(day_start, "day_start")
-    loss = max(ZERO, e_day - rational(equity, "equity"))
+    loss = max(ZERO, -rational(realized_net, "realized_net"))
     return down(unit_share(step, "daily step") * e_day - loss)
+
+
+def venue_total_headroom(*, equity: Decimal, high_equity: Decimal, total_loss: Decimal) -> Decimal:
+    """One venue's equity above its independent flow-adjusted total-loss floor."""
+    floor = (1 - unit_share(total_loss, "total_loss")) * positive(high_equity, "total high")
+    return down(rational(equity, "equity") - floor)
 
 
 def drawdown_headroom(

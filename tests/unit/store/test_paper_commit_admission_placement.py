@@ -172,8 +172,8 @@ _MUTANTS = {
         "_entry_restriction(entry_admission, work._before, moment)",
     ),
     "current-root-read-from-issued-predecessor": (
-        "                            latest = work._owner._capture_root()  # noqa: SLF001\n",
-        "                            latest = work._before  # noqa: SLF001\n",
+        "                            latest = work._owner._capture_root()\n",
+        "                            latest = work._before\n",
     ),
 }
 

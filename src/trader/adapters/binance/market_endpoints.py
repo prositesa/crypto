@@ -248,16 +248,6 @@ TRADING_SCHEDULE: Final = _row(
     ),
 )
 
-COIN_M_FUNDING_HISTORY: Final = _row(
-    "coin_m_funding_history",
-    "/dapi/v1/fundingRate",
-    host=HostKind.COIN_M,
-    weight=1,
-    source=(
-        "Binance COIN-M Market Data / Funding Rate History, official docs 2026-10-22; "
-        "root funding-official-docs-boundary 8fb7c1e9: weight 1, limit 1000, inclusive window"
-    ),
-)
 
 USD_M_FUNDING_HISTORY: Final = _row(
     "usdm_funding_history",
@@ -327,7 +317,6 @@ MARKET_ENDPOINTS: Final = MappingProxyType(
             PREMIUM_INDEX,
             COIN_M_PREMIUM_INDEX,
             TRADING_SCHEDULE,
-            COIN_M_FUNDING_HISTORY,
             USD_M_FUNDING_HISTORY,
             USD_M_QUOTE_STATISTICS_24H,
             COIN_M_TRADE_TICKERS_24H,
@@ -420,7 +409,6 @@ def premium_index_endpoint(venue: ContractVenue) -> ReadEndpoint:
 __all__ = [
     "COIN_M_BOOK_TICKER",
     "COIN_M_EXCHANGE_INFO",
-    "COIN_M_FUNDING_HISTORY",
     "COIN_M_PREMIUM_INDEX",
     "DEPTH_LIMITS",
     "DEPTH_ROWS",

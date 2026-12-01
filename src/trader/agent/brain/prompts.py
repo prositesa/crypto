@@ -16,6 +16,28 @@ from typing import Final, Literal
 
 from trader_domain.brain_catalog import Role
 from trader_domain.brain_outputs import OutputSchemaId
+from trader_domain.risk_intent import RiskBook
+
+
+def order_decision_instruction(book: RiskBook) -> str:
+    """Core's V2 output instruction, included before request/debit hashing.
+
+    This is an explicit non-LIVE discussion request, not activation of the
+    unrelated BP2 candidate registry or a grant to a tool caller.
+    """
+    if book not in (RiskBook.PAPER, RiskBook.SIMULATION):
+        raise ValueError("non-LIVE decision book required")
+    return (
+        "Return brain.decision.v2 for book " + book.value + ". "
+        "Use only the supplied original evidence pack and the independent role discussion. "
+        "NO_TRADE requires authority=null. ENTER_LONG/ENTER_SHORT requires an explicit "
+        "PLAN authority statement: symbols is exactly this symbol, families is empty, "
+        "sides is exactly LONG/SHORT respectively; provide excluded_symbols and exclude_venues "
+        "explicitly, and an explicit decimal-string size_factor in (0,1]. Never derive "
+        "size_factor from sizing.value or assume it is 1. Set valid_until_utc_ms to the "
+        "original pack as_of_exch_ms + valid_for_min*60000. Do not renew it from wall time. "
+        "The statement grants no LIVE access and never overrides Risk, quorum, veto or limits."
+    )
 
 
 @dataclass(frozen=True, slots=True)

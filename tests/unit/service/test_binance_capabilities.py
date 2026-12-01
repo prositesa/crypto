@@ -322,6 +322,7 @@ def test_plan_spent_metadata_await_cannot_start_market_capture_after_deadline(
                 assert not plans._origins
 
         asyncio.run(scenario())
+<<<<<<< HEAD
 
 
 @pytest.mark.parametrize("replacement", ["approval-copy", "result-after-await"])
@@ -389,3 +390,5 @@ def test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data(
                 assert source._bundle.repository.financial_snapshot() == before
 
         asyncio.run(scenario())
+=======
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3

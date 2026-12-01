@@ -124,7 +124,6 @@ def test_a_decision_work_decodes_its_unit_bytes_once(monkeypatch: pytest.MonkeyP
             return unit
 
     monkeypatch.setattr(native_paper, "_prepared_decision_adapter", _Adapter)
-    monkeypatch.setattr(NativePaperWork, "_issued", lambda _work: None)
     work = object.__new__(NativePaperWork)
     vars(work).update(_kind=NativePaperWorkKind.DECISION, _unit_json=b"U", _unit_decoded=None)
     first: PreparedDecision | DecisionReceipt = work.unit()

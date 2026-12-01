@@ -31,6 +31,7 @@ from tests.unit.service.test_native_paper_financial_source import (
     actual_unstarted_public_source,
     core_census,
 )
+from tests.unit.service.test_paper_profiles import _core
 from trader.adapters.base.transport import (
     HttpTransport,
     Scrubber,
@@ -43,6 +44,7 @@ from trader.adapters.base.transport import (
 from trader.adapters.base.transport.httpx2_transport import _original_paper_funding_transport_state
 from trader.admin.ctl.clock_service import BinanceClockBundle, BinanceNativeClockParts
 from trader.admin.ctl.market_real_wiring import AsyncioWaiter, BinanceMarketWiring
+from trader.admin.ctl.market_source import BinanceMarketSource
 from trader.marketdata.session import MarketHub
 from trader.sys.service import execution_bootstrap as bootstrap_module
 from trader.sys.service.execution_bootstrap import (
@@ -50,8 +52,11 @@ from trader.sys.service.execution_bootstrap import (
     _paper_keys,
 )
 from trader.sys.service.paper_service import NativePaperService
-from trader.sys.service.runtime_inputs import RuntimeInputsUnavailableError
-from trader_domain.clock import SystemClock
+from trader.sys.service.runtime_inputs import (
+    RuntimeInputsPendingError,
+    RuntimeInputsUnavailableError,
+)
+from trader_domain.clock import ManualClock, SystemClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.market_models import Listing
 from trader_domain.venues import InstrumentKey
@@ -64,9 +69,10 @@ if TYPE_CHECKING:
 
     from tests.unit.binance_read.rig import LoopbackRig
     from trader.adapters.binance.settings import BinanceReadSettings
-    from trader.admin.ctl.market_source import BinanceMarketSource
     from trader.admin.ctl.market_wiring import MarketRuntime
+    from trader.store.runtime import ExecutionStoreRuntime
     from trader_domain.clock import Clock
+    from trader_domain.risk_inputs import InstrumentRiskListing
     from trader_domain.stream_seam import StreamTransport
 
 
@@ -115,6 +121,72 @@ def _retain_actual_unstarted_graph(
     owner._paper_public_parts = parts
     owner._paper_budgets = bundle._budgets
     owner._paper_waiter = AsyncioWaiter(owner._clock)
+
+
+async def _join_startup_witness_task[T](
+    task: asyncio.Task[T],
+    failures: list[BaseException],
+    *,
+    cancelled_expected: bool = False,
+) -> None:
+    while not task.done():
+        try:
+            # wait() observes the original Task without propagating caller cancellation to it.
+            await asyncio.wait((task,))
+        except asyncio.CancelledError as error:
+            failures.append(error)  # Always external cancellation of this cleanup caller.
+    if task.cancelled():
+        try:
+            task.result()  # Retrieve the Task's own cancellation separately from our caller's.
+        except asyncio.CancelledError as error:
+            if not cancelled_expected:
+                failures.append(error)
+    else:
+        outcome = task.exception()
+        if outcome is not None:
+            failures.append(outcome)
+
+
+async def _retire_startup_witness[T](
+    owner: ProductionExecutionBootstrap,
+    *,
+    observer: asyncio.Task[T] | None,
+    closing: asyncio.Task[None] | None,
+    primary: BaseException | None,
+    observer_cancelled_expected: bool = False,
+) -> None:
+    failures: list[BaseException] = []
+    if observer is not None:
+        cancelled_here = not observer.done()
+        if cancelled_here:
+            observer.cancel()
+        await _join_startup_witness_task(
+            observer,
+            failures,
+            cancelled_expected=cancelled_here or observer_cancelled_expected,
+        )
+    if closing is not None:
+        await _join_startup_witness_task(closing, failures)
+    retirement = asyncio.create_task(owner.reap())
+    await _join_startup_witness_task(retirement, failures)
+    reaping = owner._reaping
+    if reaping is not None:
+        await _join_startup_witness_task(reaping, failures)  # Same physical owner, even on abort.
+    retained: list[BaseException] = [] if primary is None else [primary]
+    for error in failures:
+        if all(error is not previous for previous in retained):
+            retained.append(error)
+    if len(retained) > (0 if primary is None else 1):
+        raise BaseExceptionGroup("Startup witness or independent retirement failed", retained)
+
+
+def _assert_paper_never_admitted(
+    owner: ProductionExecutionBootstrap, store: ExecutionStoreRuntime
+) -> None:
+    assert owner._paper_service is None
+    assert owner._paper_ready_runtime is None
+    assert owner.inputs is None
+    assert vars(store)["_paper"] is None
 
 
 def test_key_selection_keeps_every_supported_listed_contract_not_reference_or_watch_limit() -> None:
@@ -196,6 +268,8 @@ def test_cancelled_public_observer_keeps_same_original_readiness_until_physical_
                         await entered.wait()
                         retained = owner._paper_startup
                         assert retained is not None
+                        passive = owner._paper_passive_wait
+                        assert passive is not None
                         observer.cancel()
                         with pytest.raises(asyncio.CancelledError):
                             await observer
@@ -213,8 +287,12 @@ def test_cancelled_public_observer_keeps_same_original_readiness_until_physical_
                             clock,
                             False,
                         )
-                        await closing
+                        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                            await closing
                         assert owner.workers_retired
+                        assert owner._paper_passive_wait is None
+                        assert passive.done()
+                        assert passive.cancelled()
                         assert owner._paper_startup is retained
                         assert retained.done()
                         assert retained.result() is None
@@ -224,13 +302,241 @@ def test_cancelled_public_observer_keeps_same_original_readiness_until_physical_
                         )  # Borrowed graph stays with its owner.
                         assert len(calls) == 1
                     finally:
-                        if observer is not None and not observer.done():
-                            observer.cancel()
-                            with pytest.raises(asyncio.CancelledError):
-                                await observer
-                        if closing is None:
-                            closing = asyncio.create_task(owner.reap())
-                        await closing
+                        await _retire_startup_witness(
+                            owner,
+                            observer=observer,
+                            closing=closing,
+                            primary=sys.exception(),
+                            observer_cancelled_expected=True,
+                        )
+
+        run_async(scenario())
+        assert core_census(writer) == before
+
+
+def test_completed_one_shot_public_failure_keeps_same_cause_without_wait_or_ready(
+    tmp_path: Path,
+) -> None:
+    clock = SystemClock()
+    with actual_core(tmp_path, clock) as (settings, store, writer):
+        before = core_census(writer)
+        owner = ProductionExecutionBootstrap(settings, store)
+
+        async def scenario() -> None:
+            async with actual_unstarted_public_source(clock) as source:
+                _retain_actual_unstarted_graph(owner, source)
+                original = RuntimeInputsPendingError("DECLARED_PUBLIC_DATA_UNAVAILABLE")
+
+                async def unavailable() -> InstrumentRiskListing:
+                    raise original
+
+                try:
+                    public_read = asyncio.create_task(unavailable())
+                    owner._paper_public_read = public_read
+                    with pytest.raises(RuntimeInputsPendingError) as failed:
+                        await public_read
+                    assert failed.value is original
+                    with _readiness_entries() as (_entered, calls):
+                        first = None
+                        retained = None
+                        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                            for _ in range(2):
+                                with pytest.raises(RuntimeInputsPendingError) as refused:
+                                    await owner.start_paper()
+                                assert refused.value.args == ("PAPER_PUBLIC_RISK_READ_UNAVAILABLE",)
+                                assert refused.value.__cause__ is original
+                                if first is None:
+                                    first = refused.value
+                                    retained = owner._paper_startup
+                                else:
+                                    assert refused.value is first
+                                    assert owner._paper_startup is retained
+                        assert calls == []
+                        assert owner._paper_public_read is public_read
+                        assert not public_read.cancelled()
+                        assert public_read.exception() is original
+                        _assert_paper_never_admitted(owner, store)
+                finally:
+                    await _retire_startup_witness(
+                        owner, observer=None, closing=None, primary=sys.exception()
+                    )
+                assert owner.workers_retired
+
+        run_async(scenario())
+        assert core_census(writer) == before
+
+
+def test_tool_book_stop_retires_passive_startup_but_retains_pending_public_read(
+    tmp_path: Path,
+) -> None:
+    clock = SystemClock()
+    with actual_core(tmp_path, clock) as (settings, store, writer):
+        before = core_census(writer)
+        owner = ProductionExecutionBootstrap(settings, store)
+
+        async def scenario() -> None:
+            async with actual_unstarted_public_source(clock) as source:
+                _retain_actual_unstarted_graph(owner, source)
+                release = asyncio.Event()
+                original = RuntimeInputsPendingError("DECLARED_PUBLIC_READ_UNAVAILABLE")
+
+                async def pending_read() -> InstrumentRiskListing:
+                    await release.wait()
+                    raise original
+
+                public_read = asyncio.create_task(pending_read())
+                owner._paper_public_read = public_read
+                observer = None
+                closing = None
+                try:
+                    with _readiness_entries() as (entered, calls):
+                        observer = asyncio.create_task(owner.start_paper())
+                        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                            await entered.wait()
+                            retained, passive = owner._paper_startup, owner._paper_passive_wait
+                            assert retained is not None
+                            assert passive is not None
+                            assert not public_read.done()
+                            closing = asyncio.create_task(owner.quiesce_tool_books())
+                            assert await asyncio.shield(retained) is None
+                            assert await observer is None
+                            assert owner._paper_startup is retained
+                            assert owner._paper_passive_wait is None
+                            assert passive.done()
+                            assert passive.cancelled()
+                            assert not owner.closed_now()  # Book-only stop, not a global revoke.
+                            assert not public_read.done()
+                            assert not public_read.cancelled()
+                            # The actual retained read still borrows the graph.
+                            assert not closing.done()
+                            _assert_paper_never_admitted(owner, store)
+                            release.set()
+                            await closing
+                        assert len(calls) == 1
+                        assert public_read.done()
+                        assert not public_read.cancelled()
+                        assert public_read.exception() is original
+                finally:
+                    release.set()
+                    await _retire_startup_witness(
+                        owner, observer=observer, closing=closing, primary=sys.exception()
+                    )
+                assert owner.workers_retired
+
+        run_async(scenario())
+        assert core_census(writer) == before
+
+
+@contextmanager
+def _expire_before_passive_child(
+    owner: ProductionExecutionBootstrap, clock: ManualClock
+) -> Iterator[tuple[list[int], list[CodeType]]]:
+    loop = asyncio.get_running_loop()
+    monitor = sys.monitoring
+    previous = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, value in enumerate(previous) if value is None)
+    admission = ProductionExecutionBootstrap._await_paper_passive.__code__
+    readiness = MarketHub.wait_until_ready.__code__
+    advanced: list[int] = []
+    calls: list[CodeType] = []
+
+    def advance_before_child() -> None:
+        deadline = owner._paper_deadline
+        assert deadline is not None
+        clock.advance_ns(deadline - clock.monotonic_ns() + 1)
+        advanced.append(clock.monotonic_ns())
+
+    def started(code: CodeType, _offset: int) -> None:
+        if code is admission and not advanced:
+            # Queued before consume() is created: the child starts after original expiry.
+            loop.call_soon(advance_before_child)
+        elif code is readiness:
+            calls.append(code)
+            raise AssertionError("readiness admitted after original startup deadline")
+
+    monitor.use_tool_id(tool, "paper-passive-original-deadline")
+    try:
+        monitor.register_callback(tool, monitor.events.PY_START, started)
+        monitor.set_local_events(tool, admission, monitor.events.PY_START)
+        monitor.set_local_events(tool, readiness, monitor.events.PY_START)
+        yield advanced, calls
+    finally:
+        monitor.set_local_events(tool, admission, 0)
+        monitor.set_local_events(tool, readiness, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.free_tool_id(tool)
+        assert tuple(monitor.get_tool(index) for index in range(6)) == previous
+
+
+def test_passive_child_accepts_declared_future_without_replacing_its_outcome(
+    tmp_path: Path,
+) -> None:
+    clock = SystemClock()
+    with actual_core(tmp_path, clock) as (settings, store, writer):
+        before = core_census(writer)
+        owner = ProductionExecutionBootstrap(settings, store)
+
+        async def scenario() -> None:
+            loop = asyncio.get_running_loop()
+            token = object()
+            future: asyncio.Future[object] = loop.create_future()
+            future.set_result(token)  # Awaitable is deliberately not a Coroutine.
+            try:
+                observed = await owner._await_paper_passive(
+                    clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+                    lambda _within: future,
+                )
+                assert observed is token
+                assert not future.cancelled()
+                assert owner._paper_passive_wait is None
+                _assert_paper_never_admitted(owner, store)
+            finally:
+                await _retire_startup_witness(
+                    owner, observer=None, closing=None, primary=sys.exception()
+                )
+            assert owner.workers_retired
+
+        run_async(scenario())
+        assert core_census(writer) == before
+
+
+def test_passive_child_admission_keeps_original_deadline_across_scheduling(
+    tmp_path: Path,
+) -> None:
+    """ManualClock controls this negative schedule, not a native financial proof."""
+    clock = ManualClock(1_800_000_000_000_000_000)
+    with _core(tmp_path, clock) as (settings, store):
+        writer = store.startup_call(lambda actual, _writer: actual)
+        before = core_census(writer)
+        owner = ProductionExecutionBootstrap(settings, store)
+
+        async def scenario() -> None:
+            async with BinanceMarketWiring.production().runtime(clock) as market:
+                source = market.hub._store._source_operations._sink
+                assert type(source) is BinanceMarketSource
+                _retain_actual_unstarted_graph(owner, source)
+                observer = None
+                try:
+                    with _expire_before_passive_child(owner, clock) as (advanced, calls):
+                        observer = asyncio.create_task(owner.start_paper())
+                        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                            assert await observer is None
+                        deadline = owner._paper_deadline
+                        assert deadline is not None
+                        assert advanced == [deadline + 1]
+                        assert calls == []
+                        assert owner._paper_startup is not None
+                        assert owner._paper_startup.done()
+                        assert owner._paper_startup.result() is None
+                        assert owner._paper_deadline == deadline
+                        assert owner._paper_passive_wait is None
+                        _assert_paper_never_admitted(owner, store)
+                        assert not owner.closed_now()
+                finally:
+                    await _retire_startup_witness(
+                        owner, observer=observer, closing=None, primary=sys.exception()
+                    )
+                assert owner.workers_retired
 
         run_async(scenario())
         assert core_census(writer) == before

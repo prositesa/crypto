@@ -4,12 +4,14 @@ These are source-association component controls, not a full ENTRY admission
 certificate, current-source replay, durable restoration or source authentication.
 """
 
+import asyncio
 import sys
 from dataclasses import fields, replace
 from typing import TYPE_CHECKING, Any
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.ctl.market_source_support import BTC, USD, native_world
 from tests.unit.marketdata.support import receipt_at, run_async, top_event
 from tests.unit.risk.test_memory_store import _close, _close_case, _unit
@@ -17,6 +19,7 @@ from trader.marketdata.state import SourceClass
 from trader.risk import market_source as source_module
 from trader.risk.memory_store import Committed, Stale
 from trader_domain import market_source as domain_market_source
+from trader_domain.clock_service import ClockRefreshResult
 from trader_domain.market_source import (
     MarketControlKind,
     MarketSourceFrame,
@@ -72,6 +75,112 @@ def test_actual_financial_clock_and_market_publications_preserve_all_sibling_chi
     invalidated = repo._capture_root()
     assert invalidated.market is observed.market
     assert world.finance() == before
+
+
+@pytest.mark.parametrize("publication", ["book-top", "restrictive-close"])
+def test_clock_probe_keeps_a_genuine_market_only_winner(publication: str) -> None:
+    world = native_world()
+    world.load()
+    committed = world.financial_commit()
+    assert committed.duplicate is False
+    repo = world.bundle.repository
+    original = repo._capture_root()
+    finance = world.finance()
+    requests = len(world.http.requests)
+    wait_s = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+
+    async def scenario() -> None:
+        hold = asyncio.Event()
+        world.http.hold = hold
+        world.http.arrived = asyncio.Event()
+        pending = asyncio.create_task(world.bundle.service.refresh_once())
+        try:
+            await asyncio.wait_for(world.http.arrived.wait(), wait_s)
+            if publication == "book-top":
+                _top(world)
+            else:
+                world.source.writer.close_control(MarketControlKind.LINK_LOST, symbols=(BTC,))
+            winner = repo._capture_root()
+            assert winner is not original
+            assert winner.market is not original.market
+            for child in ("head", "books", "receipts", "contexts", "records", "clock"):
+                assert getattr(winner, child) is getattr(original, child)
+            assert world.finance() == finance
+            hold.set()
+            assert await asyncio.wait_for(pending, wait_s) is ClockRefreshResult.INSTALLED
+            after = repo._capture_root()
+            assert after.market is winner.market
+            assert after.clock is not winner.clock
+            for child in ("head", "books", "receipts", "contexts", "records"):
+                assert getattr(after, child) is getattr(winner, child)
+            assert world.finance() == finance
+            assert len(repo.clock_source().capture().snapshot.samples) == 1
+            if publication == "restrictive-close":
+                assert after.market is not None
+                assert source_module._market_blocked(after.market, _SourceFamily.INSTRUMENT, (BTC,))
+        finally:
+            hold.set()
+            if not pending.done():
+                pending.cancel()
+            outcomes = await asyncio.wait_for(
+                asyncio.gather(pending, return_exceptions=True), wait_s
+            )
+            outcome = outcomes[0]
+            if isinstance(outcome, BaseException) and not isinstance(
+                outcome, asyncio.CancelledError
+            ):
+                raise outcome
+
+    run_async(scenario())
+    assert len(world.http.requests) == requests + 1
+
+
+def test_clock_probe_refuses_a_genuine_financial_and_market_winner() -> None:
+    world = native_world()
+    world.load()
+    repo = world.bundle.repository
+    prepared = _unit(repo, world.case)
+    original = repo._capture_root()
+    requests = len(world.http.requests)
+    wait_s = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+
+    async def scenario() -> None:
+        hold = asyncio.Event()
+        world.http.hold = hold
+        world.http.arrived = asyncio.Event()
+        pending = asyncio.create_task(world.bundle.service.refresh_once())
+        try:
+            await asyncio.wait_for(world.http.arrived.wait(), wait_s)
+            committed = repo.commit(prepared)
+            assert isinstance(committed, Committed)
+            assert committed.duplicate is False
+            _top(world)
+            winner = repo._capture_root()
+            finance = world.finance()
+            assert winner.market is not original.market
+            assert winner.books is not original.books
+            assert winner.clock is original.clock
+            hold.set()
+            assert await asyncio.wait_for(pending, wait_s) is ClockRefreshResult.STALE
+            assert repo._capture_root() is winner
+            assert world.finance() == finance
+            assert repo.lookup(prepared.request) == committed.receipt
+            assert repo.clock_source().capture().snapshot.samples == ()
+        finally:
+            hold.set()
+            if not pending.done():
+                pending.cancel()
+            outcomes = await asyncio.wait_for(
+                asyncio.gather(pending, return_exceptions=True), wait_s
+            )
+            outcome = outcomes[0]
+            if isinstance(outcome, BaseException) and not isinstance(
+                outcome, asyncio.CancelledError
+            ):
+                raise outcome
+
+    run_async(scenario())
+    assert len(world.http.requests) == requests + 1
 
 
 def test_public_inspection_and_fresh_getters_cannot_mint_an_operation_completion(

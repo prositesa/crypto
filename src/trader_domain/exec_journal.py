@@ -486,7 +486,11 @@ def _record_tree(
         return {
             name: _tree(getattr(checked, name), depth + 1) for name in type(checked).model_fields
         }
-    return {field.name: _tree(getattr(value, field.name), depth + 1) for field in fields(value)}
+    return {
+        field.name: _tree(getattr(value, field.name), depth + 1)
+        for field in fields(value)
+        if not (isinstance(value, VenueResult) and field.name == "liquidation_status")
+    }
 
 
 def note_payload(key: DispatchKey, ev: JournalEvidence) -> bytes:

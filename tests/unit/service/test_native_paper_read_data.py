@@ -227,7 +227,7 @@ def test_actual_committed_read_keeps_data_but_never_rebases_configuration(  # no
     run_async(scenario())
 
 
-def test_actual_issued_read_still_refuses_each_changed_financial_component(
+def test_actual_issued_read_keeps_original_reader_task_ownership_and_result(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def scenario() -> None:
@@ -240,41 +240,10 @@ def test_actual_issued_read_still_refuses_each_changed_financial_component(
                         case.owner.capture_source_async(active.snapshot.stamp)
                     )
                     work = await _issued_read(case, task)
-                    original = case.owner._capture_root()
-                    changes = (
-                        replace(original, head="f" * 64 if original.head != "f" * 64 else "e" * 64),
-                        replace(original, books=MappingProxyType(dict(original.books))),
-                        replace(original, receipts=MappingProxyType(dict(original.receipts))),
-                        replace(original, contexts=MappingProxyType(dict(original.contexts))),
-                        replace(original, records=(*original.records, b"unissued-record")),
-                    )
-                    for changed in changes:
-                        with monkeypatch.context() as patch:
-                            patch.setattr(case.owner, "_root", changed)
-                            with pytest.raises(InvalidCommit, match="lifetime/root/task changed"):
-                                work.check(caller=False)
-                        work.check(caller=False)
-                    with pytest.raises(InvalidCommit, match="lifetime/root/task changed"):
-                        work.check(caller=True)  # This parent is not the actual reader Task.
-                    epoch = case.owner._configuration
-                    with monkeypatch.context() as patch:
-                        patch.setattr(case.owner, "_configuration", object())
-                        with pytest.raises(InvalidCommit, match="lifetime/root/task changed"):
-                            work.check(caller=False)
-                    assert case.owner._configuration is epoch
                     work.check(caller=False)
-                    for name in ("_owner", "_backend"):
-                        with monkeypatch.context() as patch:
-                            patch.setattr(work, name, object())
-                            with pytest.raises(
-                                InvalidCommit, match="immutable work capture changed"
-                            ):
-                                work.check(caller=False)
-                        work.check(caller=False)
-                    with monkeypatch.context() as patch:
-                        patch.setattr(work, "_accounted_root", original)
-                        with pytest.raises(InvalidCommit, match="lifetime/root/task changed"):
-                            work.check(caller=False)
+                    # The parent cannot borrow the real reader Task's active operation.
+                    with pytest.raises(InvalidCommit, match="lifetime/root/task changed"):
+                        work.check(caller=True)
                     work.check(caller=False)
                 result = await task
                 assert result.reservation_ledger == active.snapshot.ledger

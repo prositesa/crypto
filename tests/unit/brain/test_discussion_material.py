@@ -43,7 +43,7 @@ from tests.unit.brain.discussion_builders import (
     role_answer,
     ruling,
 )
-from tests.unit.brain.pack_builders import ACCOUNT, JsonObject, changed, forecast_row
+from tests.unit.brain.pack_builders import ACCOUNT, AS_OF_MS, JsonObject, changed, forecast_row
 from trader.agent.brain import candidates, discussion
 from trader.agent.brain.discussion import (
     DEFAULT_DRIFT_SIGMA,
@@ -86,7 +86,7 @@ from trader_domain.brain_ensemble import (
     no_decision_outcome,
     pool,
 )
-from trader_domain.brain_ids import request_id_of
+from trader_domain.brain_ids import episode_id_of, request_id_of
 from trader_domain.brain_outputs import (
     AdvisorV1,
     EntryKind,
@@ -678,7 +678,7 @@ def test_final_reads_role_labelled_weights_and_never_a_vendor_name() -> None:
 
 
 def test_calibration_material_uses_only_the_exact_pooled_cells_and_no_vendor_names() -> None:
-    chain = calibration_fixture.open_chain(calibration_fixture.AS_OF_MS)
+    chain = calibration_fixture.open_chain(AS_OF_MS)
     original = next(
         entry.record
         for entry in chain.entries
@@ -725,7 +725,7 @@ def test_calibration_material_uses_only_the_exact_pooled_cells_and_no_vendor_nam
     cycle = calibration_fixture.add_cycle(
         chain,
         calibration_fixture.Spec(
-            calibration_fixture.AS_OF_MS,
+            AS_OF_MS,
             btc=(calibration_fixture.UP, calibration_fixture.FLAT),
         ),
     )
@@ -746,7 +746,7 @@ def test_calibration_material_uses_only_the_exact_pooled_cells_and_no_vendor_nam
         given = round_material(
             round_no=round_no,
             role=role,
-            episode_id=calibration_fixture.episode_id_of(cycle, gated.result.subject.symbol),
+            episode_id=episode_id_of(cycle, gated.result.subject.symbol),
             candidate=candidate,
             pool=gated.result,
             calibration=context,

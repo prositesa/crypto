@@ -1,7 +1,9 @@
 # Phase 7 plan (current pointer)
 
 Phase 7 continues on PR204 under P7-CLOSURE-TEST2-20261201. Use trader-test2 (`--target test2`)
-for native tests. Phase 6 acceptance is required at formal exit. Owner and state are in
+for native tests. Formal exit follows PHASE-EXIT-DEPENDENCY-ONLY-20261202: Phase 7
+does not wait for Phase 6 or Phase 9 to close. Required component contracts and Phase 7
+acceptance evidence remain necessary. Owner and state are in
 docs/HANDOFF.md.
 
 The plan is `.cache/brain-design/PLAN.md` (shared cache, mirrored through sync-state):
@@ -45,7 +47,10 @@ A measured browser submit/resubscribe race is repaired by retaining the original
 A new-only code_submissions counter now advances at the original ordered runner
 CODE_SUBMITTED event after its actual PTY write. Local Core queue/APPLIED and an old in-flight
 WAITING_USER keep the previous counter; a coalesced genuine retry carries the next counter.
-This source still requires full pre-gate and affected Linux/browser qualification. The actual P9 discussion query API remains absent, not supplied by phase acceptance.
+Core source4d557 passed the full pre-gate for QUAL-P7-COMP-4D557-XB; selected B138 is
+running and required A38 is not yet run. Browser qualification remains open on the separate
+candidate. P9 supplied a maintained discussion kernel, but compatible query/authority
+consumer binding is still absent from this carrier; phase acceptance does not supply it.
 The closed SIGNIN_TTL test reuses the existing test-only clock-unit seam under UID1120, with real monotonic
 expiry/process termination and production 900000/600000 unchanged. Late attestd failures retain
 the original wait error and bounded metadata. These are source changes awaiting Linux checks,
@@ -53,7 +58,10 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
 
 ## Remaining
 
-1. Resolve the measured TLS child-retirement failure from DIAG-P7-REPAIRS-917D-XB through
+1. Finish the frozen4d Linux B/A qualification and repair only measured failures. The first
+   B failure is GATE-SI5-05 BASELINE_RED: Sender.ready/control ACK timed out before accept or
+   Admission; the underlying broker/child cause is still UNKNOWN and no mutant ran.
+   Resolve the separate measured TLS child-retirement failure from DIAG-P7-REPAIRS-917D-XB through
    its actual cleanup exception, keeping the custody latch and original deadlines. Check the
    three released encoding arguments and P5 verifier assertion passed198 x86 diagnostic checks
    on05817. The TLS observer passed1 alone and274 with its preceding cohort onf7f209; the
@@ -76,10 +84,14 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
    and `brain-b6-signin-ttl`, each on B/test2. The approved install requires same-head x86 B
    and required A proofs through `--focused-proof`. Preserve genuine RED/UNKNOWN outcomes
    and capture the late attestd terminal metadata; no component result supplies P6 acceptance.
-2. Phase 6 owner, on PR217: one bundle format, one builder and one verifier/installer for every
-   provider (P6-BRAIN/B10/CLI-BUNDLES), including the rest of P7-S1/S2 in the installer (no
-   inode ledger, no post-rename re-measure), and the P7-S3 root install lifecycle
-   (shared-runtime-integration.md).
+2. Complete the common laptop builder handover with its owner: P8 lane6851d620c1 has no
+   Claude adapter, and this carrier still has the standalone Claude builder/offline verifier.
+   Add only the approved raw-ELF adapter, switch direct consumers to the common builder and
+   existing verifier, preserve independent external negatives, then prove two identical builds.
+   Installed S1/S2 and the explicit Root CLI lifecycle are already present on4d/197e/b6cd;
+   qualify the existing native judge and publish its measured tree pin through original release.
+   Reuse unchanged S1/S2 controls; only changed install_tree needs its narrow extra-hash control
+   if no exact owner successor proof exists (shared-runtime-integration.md).
 3. P7-CLOSURE/ITEM5-CHAIN: prove the actual runner/attestd/spawn-helper composition, original
    S01-S26, environment rebuilding and real isolation/lifetime controls on the composed source.
    The newly implemented static credential/environment rules and single AR-B-11 import contract
@@ -100,9 +112,11 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
    original provider-wide QUOTA fact. Qualify the runner-confirmed causal counter and
    coalesced retry control. The initial113PASS/4FAIL diagnostic measured immediate fixture
    disconnects before intended refusal; fresh keep-open negative fixtures repair that setup,
-   preserving real disconnect priority and all cleanup failures. PR31 currently reserves
-   brain.discussion but refuses it as CAPABILITY_UNAVAILABLE; request a working bounded
-   P9 query contract, without inventing a second ledger. Finish affected UI checks and prove browser
+   preserving real disconnect priority and all cleanup failures. Integrate the supplied P9
+   maintained discussion read contract through compatible existing consumers; proposal293fe2f
+   names the exact ordinary-V3/tail/binding gap. Preserve the current decoder refusal until
+   those consumers are compatible, without inventing a second ledger. Finish affected UI checks
+   and prove browser
    interaction in an approved Linux browser environment. Current Python checks cover backend
    behavior and asset bytes, not execution of browser callbacks. The Arabic M80 recorded
    provider/account chips now use the original five-category display fact, original state time,

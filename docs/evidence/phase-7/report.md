@@ -258,7 +258,8 @@ remain. These changes have static syntax/diff checks only so far; no new Linux/n
 success, source acceptance or phase result is recorded by this section.
 
 P6 acknowledged test2 as P7's current native target. Source checks and component native
-proofs proceed before formal P6 closure; the latter remains required at formal P7 exit.
+proofs proceed independently of formal P6/P9 closure. PHASE-EXIT-DEPENDENCY-ONLY-20261202
+removes those formal waits; actual component contracts and all Phase7 evidence remain required.
 Manual status refresh does not establish live sign-in SSE. Working P9 discussion composition,
 actual approved install/restart/expiry, full phase exits and final release/user acts remain
 in the single remaining-work list, closure-plan.md.
@@ -445,3 +446,44 @@ record admission stays held: this carrier's budget/health/runtime consumers reco
 v1/v2, so decoding v3 alone could silently omit authority facts. No P9 reader/enum/writer
 source has been adopted; P6 must release compatible consumers or a preserved-refusal list
 binding. This source integration dependency remains separate from formal phase acceptance.
+
+
+## Browser continuation and current closure rule (2026-12-02)
+
+User-merged PR257, actual main merge a0025ce7990d35cab3eacebeddd5a8aee039735b,
+sets formal Phase7 dependencies to empty. The corrected test accepts either unregistered
+or registered Phase7 fixtures while refusing missing/false evidence. Source4d557 remains
+frozen for QUAL-P7-COMP-4D557-XB: its full pre-gate passed, selected B138 is running,
+and required A38 remains unrun. Its first failure is GATE-SI5-05 BASELINE_RED:
+Sender.ready/control ACK timed out at its original five-second wait before accept or
+Admission. The underlying broker/child cause is UNKNOWN; the mutant did not run. This
+is separate from the older TLS cause and supplies no kill credit. There is no runtime
+terminal or Phase7 acceptance.
+
+The separate browser carrier includes current main and preserves that frozen source.
+Its closed x86 B case uses a separate Dockerfile/profile, 151 fixed Debian Snapshot
+packages with signed metadata and exact license/hash records, and the unchanged locked
+websockets17.2 client. No default product image, Python lock or ARM profile changes.
+The actual Chromium fixture uses the shipped HTTPS portal/assets, paired original Core
+socket and original sign-in producer. It keeps the sandbox/default seccomp enabled,
+observes held browser/renderer kernel facts, and retains physical process cleanup across
+cancellation. Missing infrastructure facts stay INFRA/UNKNOWN. Static Ruff/format,
+compile and strict normal-import mypy pass on the three browser files and Gate controls;
+the embedded Dockerfile Python compiled before any build. No browser image build or
+callback runtime success has occurred.
+
+The private workflow patch87077ab186cfefa23d1372e9b510f9266d665f01a0172118bfeae030c43f9e8f
+preserves the current native Engine/capabilities, ordinary qualification and recovery
+paths. Independent static review closed the receipt-collision, ordinary directory
+selection and terminal-classification findings. An original child result is retained
+separately from an accepted browser proof after archive/source/cleanup verification.
+Linux private-Git/CLI/receipt controls remain required before owner composition; live
+qualify/run_with_receipt remain bd1d7520/a3dd90e9. Canonical browser proposal and static
+evidence stay under .cache/integration/p7-browser-20261202; closure-plan.md is the one
+remaining-work list.
+
+The current source audit also corrected a stale S1/S2/lifecycle code-gap claim. Those
+subjects and the Root install chain are present on4d/197e/b6cd. Actual remaining B10 code
+is the common-builder Claude adapter/caller handover; the installed-tree pin still needs
+native measurement and original release. Full findings/obligations are in the existing
+shared-runtime-integration.md and closure-plan.md, not a second acceptance list.

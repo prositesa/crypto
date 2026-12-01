@@ -177,6 +177,10 @@ ROOT: Final = Path(__file__).resolve().parent.parent
 DOCKERFILE: Final = ROOT / "scripts" / "linux-runner.Dockerfile"
 LOG_ROOT: Final = ROOT / ".cache" / "linux-gate"
 IMAGE_LOCKS: Final = ("requirements.lock", "requirements-dev.lock")
+PORTAL_BROWSER_NODE: Final = "tests/browser/portal_claude.py::test_real_chromium_claude_callbacks"
+PORTAL_BROWSER_PROFILE: Final = "deps/profiles/portal-browser-amd64.json"
+PORTAL_BROWSER_DOCKERFILE: Final = "scripts/linux-browser-runner.Dockerfile"
+PORTAL_BROWSER_ARTIFACTS: Final = Path("integration/p7-browser-20261202/public-artifacts")
 
 EXIT_GREEN: Final = 0
 EXIT_RED: Final = 1
@@ -2380,8 +2384,294 @@ def single_findings(steps: Mapping[str, Mapping[str, Any]]) -> list[str]:
     return findings
 
 
-def _single(job: str, spec: ContainerSpec, label: str, timeout_s: int) -> int:
-    run_dir = new_run_directory(label)
+@dataclass(frozen=True, slots=True)
+class _BrowserArtifact:
+    directory: str
+    name: str
+    size: int
+    sha256: str
+
+    @classmethod
+    def from_row(cls, directory: str, row: Mapping[str, Any], suffix: str) -> Self:
+        name, size, digest = row["file"], row["bytes"], row["sha256"]
+        if (
+            not isinstance(name, str)
+            or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.+~%-]*", name) is None
+            or not name.endswith(suffix)
+            or type(size) is not int
+            or size <= 0
+            or re.fullmatch(r"[a-f0-9]{64}", str(digest)) is None
+        ):
+            raise ValueError("invalid portal browser artifact")
+        return cls(directory, name, size, str(digest))
+
+
+@dataclass(frozen=True, slots=True)
+class _BrowserProfile:
+    body: bytes
+    dockerfile: bytes
+    parent_tag: str
+    parent_id: str
+    files: tuple[_BrowserArtifact, ...]
+    binaries: dict[str, Any]
+    packages: dict[str, str]
+
+
+def _browser_case_selected(args: Sequence[str], *, leg: str, target: str = "x86") -> bool:
+    """The browser image is available only to the one closed Linux x86 B node."""
+    if target == "x86" and leg == "B" and tuple(args) == (PORTAL_BROWSER_NODE,):
+        return True
+    for argument in args:
+        path = argument.partition("::")[0].replace("\\", "/")
+        path = os.path.normpath(path).replace("\\", "/").casefold()
+        browser_file = PORTAL_BROWSER_NODE.partition("::")[0]
+        if path == browser_file or path.endswith("/" + browser_file):
+            raise UsageError("portal browser requires its exact single x86 leg B node")
+    return False
+
+
+def _browser_profile_artifacts(value: Mapping[str, Any]) -> tuple[_BrowserArtifact, ...]:
+    archives = value["archives"]
+    if set(archives) != {"trixie", "trixie-security"}:
+        raise ValueError("unexpected portal browser archives")
+    files: dict[tuple[str, str], _BrowserArtifact] = {}
+    for suite, archive in archives.items():
+        for entry, suffix in (("inrelease", ".InRelease"), ("packages", ".Packages.xz")):
+            artifact = _BrowserArtifact.from_row("metadata", archive[entry], suffix)
+            if artifact.name != suite + suffix:
+                raise ValueError("unexpected portal browser archive metadata name")
+            files[(artifact.directory, artifact.name)] = artifact
+    package_size = 0
+    for row in value["packages"]:
+        payload = _BrowserArtifact.from_row("payloads", row, ".deb")
+        if (payload.directory, payload.name) in files:
+            raise ValueError("duplicate portal browser package")
+        files[(payload.directory, payload.name)] = payload
+        package_size += payload.size
+        notice = _BrowserArtifact.from_row("licenses", row["license"], ".copyright")
+        if files.setdefault((notice.directory, notice.name), notice) != notice:
+            raise ValueError("conflicting portal browser package notice")
+    if len(value["packages"]) != value["package_count"] or package_size != value["package_bytes"]:
+        raise ValueError("unexpected portal browser package totals")
+    return tuple(files.values())
+
+
+def _browser_profile() -> _BrowserProfile:
+    try:
+        body = (ROOT / PORTAL_BROWSER_PROFILE).read_bytes()
+        value = json.loads(body, object_pairs_hook=_role_record_pairs)
+        dockerfile = (ROOT / PORTAL_BROWSER_DOCKERFILE).read_bytes()
+        parent = value["parent"]
+        tag, key = runner_tag("amd64")
+        if (
+            value["schema"] != "trader.linux-gate.portal-browser-amd64.v1"
+            or value["platform"] != NATIVE_PLATFORM
+            or value["artifact_root"] != ".cache/" + PORTAL_BROWSER_ARTIFACTS.as_posix()
+            or value["source"]["dockerfile"]["path"] != PORTAL_BROWSER_DOCKERFILE
+            or value["source"]["dockerfile"]["sha256"] != hashlib.sha256(dockerfile).hexdigest()
+            or parent["tag"] != tag
+            or parent["runner_key"] != key
+            or parent["upstream_base"] != base_reference("amd64")
+            or re.fullmatch(r"sha256:[a-f0-9]{64}", str(parent["id"])) is None
+            or parent["base_runner_dockerfile_sha256"] != _sha256_of(DOCKERFILE)
+            or parent["requirements_lock_sha256"] != _sha256_of(ROOT / IMAGE_LOCKS[0])
+            or parent["requirements_dev_lock_sha256"] != _sha256_of(ROOT / IMAGE_LOCKS[1])
+        ):
+            raise InfraError("portal browser profile or parent source differs")
+        binaries = value["binaries"]
+        if set(binaries) != {
+            "/usr/lib/chromium/chromium",
+            "/usr/lib/chromium/chrome-sandbox",
+            "/usr/bin/certutil",
+        }:
+            raise InfraError("unexpected portal browser binary closure")
+        packages = {row["name"]: row["version"] for row in value["packages"]}
+        if len(packages) != value["package_count"]:
+            raise InfraError("duplicate portal browser package name")
+        return _BrowserProfile(
+            body,
+            dockerfile,
+            tag,
+            str(parent["id"]),
+            _browser_profile_artifacts(value),
+            binaries,
+            packages,
+        )
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        raise InfraError("portal browser input profile refused") from exc
+
+
+def _browser_reparse(info: os.stat_result) -> bool:
+    return bool(getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+
+
+def _browser_directory_identity(path: Path) -> tuple[tuple[int, int], ...]:
+    names = []
+    for directory in (path, *path.parents):
+        info = directory.lstat()
+        if not stat.S_ISDIR(info.st_mode) or _browser_reparse(info):
+            raise InfraError("portal browser artifact directory is a link or is not a directory")
+        names.append((info.st_dev, info.st_ino))
+    return tuple(names)
+
+
+def _browser_file_identity(info: os.stat_result) -> tuple[int, ...]:
+    return (
+        info.st_dev,
+        info.st_ino,
+        info.st_mode,
+        info.st_nlink,
+        info.st_size,
+        info.st_mtime_ns,
+        info.st_ctime_ns,
+    )
+
+
+def _stage_browser_artifact(source: Path, destination: Path, artifact: _BrowserArtifact) -> None:
+    directories = _browser_directory_identity(source.parent)
+    before = source.lstat()
+    if (
+        not stat.S_ISREG(before.st_mode)
+        or before.st_nlink != 1
+        or _browser_reparse(before)
+        or before.st_size != artifact.size
+    ):
+        raise InfraError(f"portal browser artifact custody refused: {artifact.name}")
+    identity = _browser_file_identity(before)
+    digest = hashlib.sha256()
+    remaining = artifact.size
+    with source.open("rb") as reader, destination.open("xb") as writer:
+        if _browser_file_identity(os.fstat(reader.fileno())) != identity:
+            raise InfraError(f"portal browser artifact changed before capture: {artifact.name}")
+        while remaining:
+            data = reader.read(min(remaining, 1024 * 1024))
+            if not data:
+                break
+            digest.update(data)
+            writer.write(data)
+            remaining -= len(data)
+        after = _browser_file_identity(os.fstat(reader.fileno()))
+    if (
+        remaining
+        or digest.hexdigest() != artifact.sha256
+        or after != identity
+        or _browser_file_identity(source.lstat()) != identity
+        or _browser_directory_identity(source.parent) != directories
+    ):
+        raise InfraError(f"portal browser artifact digest or identity refused: {artifact.name}")
+
+
+def _stage_browser_inputs(profile: _BrowserProfile, context: Path) -> None:
+    source = _root_role_cache() / PORTAL_BROWSER_ARTIFACTS
+    (context / "Dockerfile").write_bytes(profile.dockerfile)
+    (context / "portal-browser-amd64.json").write_bytes(profile.body)
+    for artifact in profile.files:
+        folder = context / artifact.directory
+        folder.mkdir(exist_ok=True)
+        try:
+            _stage_browser_artifact(
+                source / artifact.directory / artifact.name, folder / artifact.name, artifact
+            )
+        except OSError as exc:
+            raise InfraError(f"portal browser artifact unavailable: {artifact.name}") from exc
+
+
+def _browser_image_metadata(reference: str, identity: str) -> dict[str, Any]:
+    fmt = (
+        '{"id":{{json .Id}},"os":{{json .Os}},"arch":{{json .Architecture}},'
+        '"user":{{json .Config.User}},"layers":{{json .RootFS.Layers}}}'
+    )
+    done = _docker(["docker", "image", "inspect", "--format", fmt, reference])
+    try:
+        value = json.loads(done.stdout)
+        if (
+            done.returncode
+            or value["id"] != identity
+            or (value["os"], value["arch"], value["user"]) != ("linux", "amd64", CONTAINER_USER)
+            or not isinstance(value["layers"], list)
+            or not value["layers"]
+            or any(re.fullmatch(r"sha256:[a-f0-9]{64}", str(x)) is None for x in value["layers"])
+        ):
+            raise InfraError("portal browser image identity refused")
+        return cast("dict[str, Any]", value)
+    except (ValueError, KeyError, TypeError) as exc:
+        raise InfraError("portal browser image identity refused") from exc
+
+
+def _ensure_browser_image(log: Path) -> dict[str, object]:
+    profile = _browser_profile()
+    parent_tag = ensure_image("amd64")
+    if parent_tag != profile.parent_tag:
+        raise InfraError("portal browser parent tag differs from the locked runner")
+    parent = _browser_image_metadata(parent_tag, profile.parent_id)
+    key = image_key(profile.dockerfile, (profile.body,), profile.parent_id)
+    tag = f"trader-linux-browser-test:{key}"
+    try:
+        with tempfile.TemporaryDirectory(prefix="linux-browser-runner-") as tmp:
+            context = Path(tmp) / "context"
+            context.mkdir()
+            identity_file = Path(tmp) / "image.id"
+            _stage_browser_inputs(profile, context)
+            command = [
+                "docker", "build", "--platform", NATIVE_PLATFORM,
+                "--network=none", "--pull=false", "--progress=plain",
+                "--build-arg", f"BASE={parent_tag}", "--label", f"{LABEL_KEY}.key={key}",
+                "--iidfile", str(identity_file), "--tag", tag, str(context),
+            ]  # fmt: skip
+            with log.open("xb") as handle:
+                done = subprocess.run(
+                    command,
+                    stdout=handle,
+                    stderr=subprocess.STDOUT,
+                    check=False,
+                    timeout=BUILD_TIMEOUT_S,
+                )
+            if done.returncode:
+                raise InfraError(f"portal browser image build failed; see {shown(log)}")
+            identity = identity_file.read_text(encoding="ascii").strip()
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise InfraError(f"portal browser image preparation failed; see {shown(log)}") from exc
+    if re.fullmatch(r"sha256:[a-f0-9]{64}", identity) is None or identity == profile.parent_id:
+        raise InfraError("portal browser built image ID refused")
+    image = _browser_image_metadata(identity, identity)
+    layers = parent["layers"]
+    if image["layers"][: len(layers)] != layers or len(image["layers"]) <= len(layers):
+        raise InfraError("portal browser image has the wrong base layers")
+    return {
+        "tag": tag,
+        "id": identity,
+        "parent_id": profile.parent_id,
+        "profile_sha256": hashlib.sha256(profile.body).hexdigest(),
+        "binaries": profile.binaries,
+        "packages": profile.packages,
+    }
+
+
+def _browser_infrastructure(result: Mapping[str, Any]) -> bool:
+    report = result.get("steps", {}).get("pytest-B", {}).get("report", {})
+    if not isinstance(report, dict):
+        return False
+    return any(
+        failure.get("id") == PORTAL_BROWSER_NODE
+        and any(
+            isinstance(line, str) and "BrowserInfrastructureError: PORTAL_BROWSER_INFRA" in line
+            for line in failure.get("lines", ())
+        )
+        for failure in report.get("failures", ())
+        if isinstance(failure, dict)
+    )
+
+
+def _single(
+    job: str,
+    spec: ContainerSpec,
+    label: str,
+    timeout_s: int,
+    *,
+    run_dir: Path | None = None,
+    portal_browser: Mapping[str, object] | None = None,
+) -> int:
+    run_dir = run_dir or new_run_directory(label)
     outcome = run_container(spec, run_dir / f"{job}.log", timeout_s, echo=True)
     problems = _infra_problems({job: outcome})
     if problems:
@@ -2391,7 +2681,19 @@ def _single(job: str, spec: ContainerSpec, label: str, timeout_s: int) -> int:
     findings = single_findings(result.get("steps", {}))
     verdict = "RED" if findings else "GREEN"
     document = {"label": label, "head": git_head(), "verdict": verdict, "findings": findings}
-    _write_json(run_dir / "summary.json", {**document, **result})
+    summary = {**document, **result}
+    browser_infra = portal_browser is not None and _browser_infrastructure(result)
+    if portal_browser is not None:
+        summary["portal_browser"] = dict(portal_browser)
+        if browser_infra:
+            summary["verdict"] = "INFRA"
+    _write_json(run_dir / "summary.json", summary)
+    if browser_infra:
+        print(
+            f"RED {label}: infrastructure browser startup or local setup failed; "
+            f"see {shown(run_dir)}"
+        )
+        return EXIT_INFRA
     for finding in findings:
         print(f"  - {finding}")
     if findings:
@@ -2698,6 +3000,7 @@ def validate_router_pytest_args(args: Sequence[object]) -> tuple[str, ...]:
         checked.append(arg)
     if expect_value:
         raise UsageError(f"router pytest option {checked[-1]} needs a value")
+    _browser_case_selected(checked, leg="B", target="native")
     return tuple(checked)
 
 
@@ -12390,6 +12693,15 @@ def _router_job_of(args: argparse.Namespace) -> RouterJob | None:
 
 
 def _dispatch_single(args: argparse.Namespace, label: str) -> int:
+    if args.command == "pytest":
+        extra = _rest(args.rest)
+        if _browser_case_selected(extra, leg=args.leg):
+            run_dir = new_run_directory(label)
+            browser = _ensure_browser_image(run_dir / "browser-image.log")
+            spec = leg_spec(str(browser["id"]), label, "B", extra)
+            return _single(
+                "pytest-B", spec, label, PYTEST_TIMEOUT_S, run_dir=run_dir, portal_browser=browser
+            )
     tag = ensure_image("amd64")
     if args.command == "pytest":
         spec = leg_spec(tag, label, args.leg, _rest(args.rest))

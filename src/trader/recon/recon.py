@@ -1398,7 +1398,17 @@ class Recon:
         collected = _Collected()
         early_positions = full and isinstance(self._async_local, NativeAccountPositionObservation)
         if early_positions:
-            self._modes = await self._read_modes(collected)
+            first_mode_deadline: int | None = None
+            begin_domain = getattr(self._async_local, "begin_account_observation", None)
+            sample_domain = getattr(self._async_local, "sample_account_observation_identity", None)
+            if self._reads and callable(begin_domain):
+                identity = begin_domain()
+                if identity is not None and callable(sample_domain):
+                    first_mode_deadline = self._deadline()
+                    await sample_domain(identity, deadline_ns=first_mode_deadline)
+            self._modes = await self._read_modes(
+                collected, first_position_deadline=first_mode_deadline
+            )
             self._modes_due_ns = started + self._keys.poll_mode_flags_s * NS_PER_SECOND
         segments: list[SegmentReads] = []
         for segment in SEGMENTS_OF[self._venue]:
@@ -2298,7 +2308,9 @@ class Recon:
             )
         return tuple(rows)
 
-    async def _read_modes(self, collected: _Collected) -> AccountModes | None:
+    async def _read_modes(
+        self, collected: _Collected, *, first_position_deadline: int | None = None
+    ) -> AccountModes | None:
         """dualSidePosition, multiAssetsMargin and the API trading lock of every segment; one
         unknown flag leaves that mode unknown (D8, D12: never assumed)."""
         one_way: bool | None = True
@@ -2307,7 +2319,11 @@ class Recon:
         if not self._reads:
             return None
         for reader in self._reads.values():
-            position = await reader.position_mode(deadline_ns=self._deadline())
+            deadline = (
+                self._deadline() if first_position_deadline is None else first_position_deadline
+            )
+            first_position_deadline = None
+            position = await reader.position_mode(deadline_ns=deadline)
             mode_rows = () if position.snapshot is None else (position.snapshot,)
             collected.position_modes[reader.scope] = CapturedRead(
                 reader.scope,

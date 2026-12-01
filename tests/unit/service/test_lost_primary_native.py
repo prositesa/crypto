@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import threading
 from collections.abc import Mapping
 from contextlib import closing
 from dataclasses import replace
@@ -36,11 +37,13 @@ from trader.store.repos.primary_recovery import (
     account_position_clock_receipts,
     account_position_clock_snapshot,
     account_position_evidence_ref,
+    account_position_freshness_snapshot,
     recovered_account_positions,
 )
 from trader.store.repos.recon_runtime import NativeReconRepository
 from trader.store.runtime import ExecutionStoreRuntime
-from trader.sys.service.recon_runtime import NativeLocalStateSource
+from trader.sys.service.brain_account_context import ContextIdentity
+from trader.sys.service.recon_runtime import NativeLocalStateSource, NativeReconHeldError
 from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeReadOpener
 from trader.sys.venues.registry import RetainedAccountReader
 from trader_domain.canonical_json import canonical_bytes
@@ -385,6 +388,20 @@ def test_account_clock_receipts_become_unknown_until_mode_recovers(
     )
 
 
+@pytest.mark.parametrize("domain_probe", ["matching", "changed", "absent", "unavailable"])
+def test_original_account_domain_is_bound_off_loop_around_real_reads(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, domain_probe: str
+) -> None:
+    _account_recovery_lifecycle(
+        tmp_path,
+        monkeypatch,
+        "0.01",
+        retire=False,
+        expect_stop=True,
+        domain_probe=domain_probe,
+    )
+
+
 @pytest.mark.parametrize(
     "failed_action",
     ["execution.account-recovery.position", "execution.account-recovery.clock-receipt.v1"],
@@ -418,6 +435,7 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
     cancel_mode_missing: bool = False,
     clock_durable_refresh: str | None = None,
     rollback_action: str | None = None,
+    domain_probe: str | None = None,
 ) -> None:
     settings = settings_at(tmp_path / "settings")
     directory = tmp_path / "core"
@@ -452,6 +470,7 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
                 or mode_fault
                 or cancel_expired is not None
                 or clock_durable_refresh is not None
+                or domain_probe is not None
             ):
                 stop_settings = {"workingType": "MARK_PRICE"} if expect_stop or mode_fault else {}
                 stopped = venue.handle(
@@ -484,8 +503,29 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
                         await release.wait()
                     await super().close()
 
+            class DomainDelayedFrame(AccountFrame):
+                async def send(self, frame: bytes) -> None:
+                    envelope = json.loads(frame)
+                    self._read_id = envelope["payload"].get("read_id")
+                    await super().send(frame)
+
+                async def close(self) -> None:
+                    if self._read_id in {
+                        "BN-UM-R-POSITION-SIDE-DUAL",
+                        "BN-UM-R-POSITION-RISK",
+                        "BN-UM-R-OPEN-ALGO-ORDERS",
+                    }:
+                        clock.advance_ns(5_000_000)
+                    await super().close()
+
             async def open_model(opener: NativeReadOpener, *, deadline_ns: int) -> AccountFrame:
-                frame = CancelPositionFrame if cancel_expired is not None else AccountFrame
+                frame = (
+                    CancelPositionFrame
+                    if cancel_expired is not None
+                    else DomainDelayedFrame
+                    if domain_probe is not None
+                    else AccountFrame
+                )
                 return frame(exchange, journal, opener._purpose, deadline_ns)
 
             monkeypatch.setattr(NativeReadOpener, "open", open_model)
@@ -495,7 +535,7 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
                 read = NativeReadOpener(clock, profile_source=profile, purpose="gate.read")
                 status = NativeReadOpener(clock, profile_source=profile, purpose="write.status")
                 gate = SboxGateReader(read, clock, status_opener=status)
-                if clock_durable_refresh is not None:
+                if clock_durable_refresh is not None or domain_probe is not None:
                     if clock_durable_refresh == "unknown-offset":
                         risk.durable.repository.clock_source().invalidate()
                     gate.bind_exchange_clock(
@@ -528,6 +568,27 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
                             book=book,
                             venue_id=account,
                         )
+                        domain_threads: list[int] = []
+                        loop_thread = threading.get_ident()
+
+                        class Identity:
+                            def measure(self) -> ContextIdentity:
+                                domain_threads.append(threading.get_ident())
+                                if domain_probe == "unavailable":
+                                    raise OSError("declared unavailable identity")
+                                namespace = (
+                                    "time:[456]"
+                                    if domain_probe == "changed" and len(domain_threads) > 1
+                                    else "time:[123]"
+                                )
+                                return ContextIdentity(current.records._machine.boot_id, namespace)
+
+                        if domain_probe is not None:
+                            binder = getattr(source, "bind_context_identity_reader", None)
+                            assert callable(binder), "the original domain reader is not bound"
+                            binder(None if domain_probe == "absent" else Identity())
+                            with pytest.raises(NativeReconHeldError):
+                                binder(None)
                         recon = Recon(
                             book=book,
                             venue_id=account,
@@ -643,6 +704,64 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
                                 return
                             report = await recon.full("S5_BOOT", boot=True, execute=False)
                             assert report is not None, recon.incidents
+                            if domain_probe is not None:
+                                active = await asyncio.to_thread(
+                                    lambda: risk.runtime.core_writer.call(
+                                        lambda writer: recovered_account_positions(
+                                            AuditLog(writer, risk.runtime.clock)
+                                        )
+                                    )
+                                )
+                                (position,) = active
+                                freshness = await asyncio.to_thread(
+                                    lambda: risk.runtime.core_writer.call(
+                                        lambda writer: account_position_freshness_snapshot(
+                                            AuditLog(writer, risk.runtime.clock), position.trade_ref
+                                        )
+                                    )
+                                )
+                                if domain_probe == "matching":
+                                    assert freshness is not None
+                                    (packet,) = (
+                                        row
+                                        for row in report.read.segments
+                                        if row.scope.segment is ContractVenue.USD_M
+                                    )
+                                    assert packet.positions is not None
+                                    assert packet.position_mode is not None
+                                    assert packet.algos is not None
+                                    (position_receipt,) = packet.positions.result.clock_receipts
+                                    (mode_receipt,) = packet.position_mode.result.clock_receipts
+                                    (algo_receipt,) = packet.algos.result.clock_receipts
+                                    assert position_receipt.observation is not None
+                                    assert mode_receipt.observation is not None
+                                    assert algo_receipt.observation is not None
+                                    assert freshness.time_namespace == "time:[123]"
+                                    assert freshness.position_received_ns == (
+                                        position_receipt.observation.point.monotonic_ns
+                                    )
+                                    assert freshness.mode_received_ns == (
+                                        mode_receipt.observation.point.monotonic_ns
+                                    )
+                                    assert freshness.algo_received_ns == (
+                                        algo_receipt.observation.point.monotonic_ns
+                                    )
+                                    assert freshness.position_received_ns < (
+                                        packet.positions.received_mono_ns
+                                    )
+                                    assert freshness.mode_received_ns < (
+                                        packet.position_mode.received_mono_ns
+                                    )
+                                else:
+                                    assert freshness is None
+                                if domain_probe != "absent":
+                                    assert len(domain_threads) >= (
+                                        1 if domain_probe == "unavailable" else 2
+                                    )
+                                    assert all(thread != loop_thread for thread in domain_threads)
+                                with pytest.raises(NativeReconHeldError):
+                                    source.bind_context_identity_reader(None)
+                                return
                             if clock_durable_refresh is not None:
                                 initial = report
                                 active = await asyncio.to_thread(
@@ -1337,7 +1456,7 @@ def test_full_recovers_real_executions_and_reopened_store_keeps_the_same_origina
         reopened.close()
 
 
-@pytest.mark.parametrize("refresh", ["control", "mark-append", "clock-event"])
+@pytest.mark.parametrize("refresh", ["control", "mark-append", "clock-event", "domain-event"])
 def test_account_mark_audit_append_does_not_change_retained_entry_authority(  # noqa: PLR0915 -- One real risk/Store/venue lifetime.
     tmp_path: Path, refresh: str
 ) -> None:
@@ -1357,7 +1476,10 @@ def test_account_mark_audit_append_does_not_change_retained_entry_authority(  # 
     from trader.execution.engine import ExecStatus  # noqa: PLC0415
     from trader.store.audit_db import AuditHead  # noqa: PLC0415
     from trader.store.connection import WriterConnection  # noqa: PLC0415
-    from trader.store.repos.primary_recovery import record_account_position  # noqa: PLC0415
+    from trader.store.repos.primary_recovery import (  # noqa: PLC0415
+        record_account_position,
+        record_account_position_captured,
+    )
     from trader.sys.service.entry_admission import NativeEntryAdmission  # noqa: PLC0415
     from trader_domain.exec_ids import DispatchKey  # noqa: PLC0415
     from trader_domain.exec_machine import OrderState  # noqa: PLC0415
@@ -1403,13 +1525,13 @@ def test_account_mark_audit_append_does_not_change_retained_entry_authority(  # 
                 return AccountFrame(account_gate, gate_journal, "gate.read", deadline_ns)
 
         native_gate = SboxGateReader(ReadOpener(), clock)
-        if refresh == "clock-event":
+        if refresh in {"clock-event", "domain-event"}:
             native_gate.bind_exchange_clock(
                 _OwnedExchangeTime(risk.durable.repository.clock_source(), clock)
             )
         reader = BinanceReconReads(
             scope,
-            reader=native_gate if refresh == "clock-event" else account_gate,
+            reader=native_gate if refresh in {"clock-event", "domain-event"} else account_gate,
             clock=clock,
             listing=LISTING,
         )
@@ -1421,7 +1543,7 @@ def test_account_mark_audit_append_does_not_change_retained_entry_authority(  # 
             corrected=Corrected(clock),
             local=Belief(),
             keys=ReconKeys(),
-            boot_id="account-mark-audit-impact",
+            boot_id=BOOT_B if refresh == "domain-event" else "account-mark-audit-impact",
             history_start_ms=clock.now_utc_ns() // 1_000_000 - 1000,
         )
 
@@ -1433,7 +1555,20 @@ def test_account_mark_audit_append_does_not_change_retained_entry_authority(  # 
         def save(read: ReadSet) -> tuple[RecoveredAccountPosition, str, AuditHead]:
             def write(writer: WriterConnection) -> tuple[RecoveredAccountPosition, str, AuditHead]:
                 with writer.transaction():
-                    position = record_account_position(writer, clock, read, BTC)
+                    if refresh == "domain-event":
+                        (segment,) = read.segments
+                        position = record_account_position_captured(
+                            writer,
+                            clock,
+                            segment.positions,
+                            segment.position_mode,
+                            BOOT_B,
+                            BTC,
+                            segment.algos,
+                            observation_domain=(BOOT_B, "kernel-global"),
+                        )
+                    else:
+                        position = record_account_position(writer, clock, read, BTC)
                     assert position is not None
                     audit = AuditLog(writer, clock)
                     evidence = account_position_evidence_ref(audit, (position.trade_ref,))
@@ -1448,7 +1583,7 @@ def test_account_mark_audit_append_does_not_change_retained_entry_authority(  # 
                     AuditLog(writer, clock), initial_position.trade_ref
                 )
             )
-            if refresh == "clock-event"
+            if refresh in {"clock-event", "domain-event"}
             else None
         )
         intent = risk.world.intents[0]

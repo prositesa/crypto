@@ -176,3 +176,5 @@ Rule: one short line per real state change, open work only. Finished lines are d
 - Full previous HANDOFF (2026-11-24/25 coordination, P6/P7 lease history, OKX/OI/public-data delivery records, all evidence hashes): `git show abb35b1966:docs/HANDOFF.md`.
 - Open inherited rows: docs/handoff-archive/HANDOFF-history-20261118.md, section Before READING-CORE-12-20261123 (P5 rows are superseded by its final ledger; the P6 owner preserves unfinished rows before deleting the historical file after PR217).
 - Closed Phase 5 evidence: docs/evidence/phase-5/exit-evidence.json; old PR disposition: docs/evidence/phase-5/pr-disposition.md. Rules: AGENTS.md, docs/spec/operations.md, docs/spec/RULES-PRECEDENCE.md.
+
+- P6 public Git batch CLAIM 2026-12-02 (Codex 01a23026 / win-naji): isolated 4c267 candidate only; shared scripts/linux_gate.py public admitted-OID capture and direct tool controls. Preserve exact Git metadata, bounds and cleanup; no live workflow or native run.

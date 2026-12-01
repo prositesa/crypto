@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+from collections.abc import Mapping
 from contextlib import closing
 from dataclasses import replace
 from decimal import Decimal
@@ -33,6 +34,7 @@ from trader.store.connection import ReaderConnection
 from trader.store.repos.order_machine import OrderMachineRepository
 from trader.store.repos.primary_recovery import (
     account_position_clock_receipts,
+    account_position_clock_snapshot,
     account_position_evidence_ref,
     recovered_account_positions,
 )
@@ -73,7 +75,7 @@ def _clock_receipt_evidence(receipt: VenueReadClockReceipt) -> dict[str, object]
     }
 
 
-def _stored_clock_evidence(audit: AuditLog) -> tuple[dict[str, object], ...]:
+def _stored_clock_evidence(audit: AuditLog) -> tuple[Mapping[str, object], ...]:
     """Read the original Store journal, selecting only the closed receipt action."""
     return tuple(
         payload
@@ -802,6 +804,21 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
                                     )
                                 )
                                 assert stored == actual
+                                captured = await asyncio.to_thread(
+                                    lambda: risk.runtime.core_writer.call(
+                                        lambda writer: account_position_clock_snapshot(
+                                            AuditLog(writer, risk.runtime.clock),
+                                            initial_position.trade_ref,
+                                        )
+                                    )
+                                )
+                                assert captured is not None
+                                assert captured.scope == initial_position.position.scope
+                                assert captured.trade_ref == initial_position.trade_ref
+                                assert captured.state_ver == initial_position.state_ver
+                                assert captured.uncertainty_epoch == 0
+                                assert captured.receive_boot_id == current.records._machine.boot_id
+                                assert captured.receipts == actual
                                 if clock_durable_refresh == "mode-unknown":
                                     assert isinstance(exchange, ModeUnavailableGate)
                                     exchange.unavailable = True
@@ -816,11 +833,22 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
                                         )
                                     )
                                     assert unknown is None
+                                    assert (
+                                        await asyncio.to_thread(
+                                            lambda: risk.runtime.core_writer.call(
+                                                lambda writer: account_position_clock_snapshot(
+                                                    AuditLog(writer, risk.runtime.clock),
+                                                    initial_position.trade_ref,
+                                                )
+                                            )
+                                        )
+                                        is None
+                                    )
                                     (venue_stop,) = venue.algos.values()
                                     assert venue_stop.status == "NEW"
                                     exchange.unavailable = False
                                     assert await recon.full("MODE_RESTORED", execute=False)
-                                    restored = await asyncio.to_thread(
+                                    restored_receipts = await asyncio.to_thread(
                                         lambda: risk.runtime.core_writer.call(
                                             lambda writer: account_position_clock_receipts(
                                                 AuditLog(writer, risk.runtime.clock),
@@ -828,16 +856,19 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
                                             )
                                         )
                                     )
-                                    assert restored is not None
-                                    assert restored[0].request_id != actual[0].request_id
+                                    assert restored_receipts is not None
+                                    assert restored_receipts[0].request_id != actual[0].request_id
                                     assert len(venue.algos) == 1
                                     assert (
                                         next(iter(venue.algos.values())).identity
                                         == venue_stop.identity
                                     )
-                                    expected_native_clock_receipts[-1] = restored
+                                    expected_native_clock_receipts[-1] = restored_receipts
                                     expected_clock_receipts[-1] = canonical_bytes(
-                                        [_clock_receipt_evidence(receipt) for receipt in restored]
+                                        [
+                                            _clock_receipt_evidence(receipt)
+                                            for receipt in restored_receipts
+                                        ]
                                     ).decode("ascii")
                                     recovered_payloads = await asyncio.to_thread(
                                         lambda: risk.runtime.core_writer.call(
@@ -847,6 +878,17 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
                                         )
                                     )
                                     assert recovered_payloads[-1]["uncertainty_epoch"] == 1
+                                    recaptured = await asyncio.to_thread(
+                                        lambda: risk.runtime.core_writer.call(
+                                            lambda writer: account_position_clock_snapshot(
+                                                AuditLog(writer, risk.runtime.clock),
+                                                initial_position.trade_ref,
+                                            )
+                                        )
+                                    )
+                                    assert recaptured is not None
+                                    assert recaptured.uncertainty_epoch == 1
+                                    assert recaptured.receipts == restored_receipts
                                 return
                             (usd_m,) = (
                                 row
@@ -1347,6 +1389,7 @@ def test_account_mark_audit_append_does_not_change_retained_entry_authority(  # 
     ):
         clock = risk.runtime.clock
         assert type(clock) is ManualClock
+        manual_clock: ManualClock = clock
         clock.advance_ns(START_MONO)
         clock.step_utc_ns(-START_MONO)
         venue_clock.step_utc_ns(clock.now_utc_ns() - venue_clock.now_utc_ns())
@@ -1432,7 +1475,7 @@ def test_account_mark_audit_append_does_not_change_retained_entry_authority(  # 
                     if refresh == "mark-append":
                         venue.set_prices("fapi", "BTCUSDT", mark="60100", contract="60100")
                     else:
-                        clock.advance_ns(1_000_000)
+                        manual_clock.advance_ns(1_000_000)
                     updated_read = await account_read()
                     position, evidence, head = await asyncio.to_thread(save, updated_read)
                     assert head != before_head

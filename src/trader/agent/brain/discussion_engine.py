@@ -1143,53 +1143,65 @@ class DiscussionEngine:
             return None
         opened = cast("EpisodeOpenedRecord", opening.record)
         by_hash = {entry.record_hash: (index, entry) for index, entry in enumerate(entries)}
-        matches = []
-        for index, entry in enumerate(entries):
-            call = entry.record
-            if not isinstance(call, AiCallRecordV4) or not isinstance(
-                call.dispatch, AiDispatchRecordV3
-            ):
-                continue
-            debit = call.dispatch
-            if (
-                debit.cycle_id,
-                debit.episode_id,
-                debit.symbol,
-                debit.role,
-                debit.pack_sha256,
-                debit.pack_ref,
-            ) != (
-                decision.cycle_id,
-                decision.episode_id,
-                decision.outcome.symbol,
-                Role.FINAL,
-                opened.pack_sha256,
-                opened.pack_ref,
-            ):
-                continue
-            dispatched = by_hash.get(call.dispatch_record_hash)
-            planned = by_hash.get(debit.planned_record_hash)
-            if (
-                dispatched is None
-                or planned is None
-                or not planned[0] < dispatched[0] < index
-                or dispatched[1].record != debit
-            ):
-                raise DiscussionRefusedError("DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED")
-            try:
-                plan = original_call_plan(call, dispatched[1], planned[1])
-            except PoolRefusedError:
-                raise DiscussionRefusedError("DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED") from None
-            if (
-                plan.episode_opened_record_hash != opening.record_hash
-                or opened.started_record_hash != plan.started_record_hash
-                or by_hash[opening.record_hash][0] >= planned[0]
-            ):
-                raise DiscussionRefusedError("DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED")
-            matches.append(entry.record_hash)
-        if len(matches) > 1:
+        plans = [
+            (index, entry)
+            for index, entry in enumerate(entries)
+            if isinstance(entry.record, AiCallPlannedRecord)
+            and entry.record.episode_id == decision.episode_id
+            and entry.record.request.role is Role.FINAL
+        ]
+        if not plans:
+            return None
+        # A hop supersedes the prior issued seat, regardless of result arrival order.
+        planned_index, planned = plans[-1]
+        plan = cast("AiCallPlannedRecord", planned.record)
+        if (
+            plan.request.cycle_id,
+            plan.symbol,
+            plan.request.pack_sha256,
+            plan.request.pack_ref,
+            plan.episode_opened_record_hash,
+            plan.started_record_hash,
+        ) != (
+            decision.cycle_id,
+            decision.outcome.symbol,
+            opened.pack_sha256,
+            opened.pack_ref,
+            opening.record_hash,
+            opened.started_record_hash,
+        ) or by_hash[opening.record_hash][0] >= planned_index:
             raise DiscussionRefusedError("DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED")
-        return matches[0] if matches else None
+        debits = [
+            (index, entry)
+            for index, entry in enumerate(entries)
+            if isinstance(entry.record, AiDispatchRecordV3)
+            and entry.record.planned_record_hash == planned.record_hash
+        ]
+        if not debits:
+            return None
+        if len(debits) != 1:
+            raise DiscussionRefusedError("DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED")
+        dispatched_index, dispatched = debits[0]
+        completed = [
+            (index, entry)
+            for index, entry in enumerate(entries)
+            if isinstance(entry.record, (AiCallRecordV3, AiCallRecordV4))
+            and entry.record.dispatch_record_hash == dispatched.record_hash
+        ]
+        if not completed:
+            return None
+        if len(completed) != 1:
+            raise DiscussionRefusedError("DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED")
+        completed_index, entry = completed[0]
+        call = cast("AiCallRecordV3 | AiCallRecordV4", entry.record)
+        if not planned_index < dispatched_index < completed_index:
+            raise DiscussionRefusedError("DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED")
+        try:
+            original_call_plan(call, dispatched, planned)
+        except PoolRefusedError:
+            raise DiscussionRefusedError("DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED") from None
+        # An absent/ordinary terminal completion cannot borrow an older refusal.
+        return entry.record_hash if isinstance(call, AiCallRecordV4) else None
 
     @staticmethod
     def _final_call_hash(entries: tuple[JournalEntry, ...], decision: DecisionRecord) -> str | None:

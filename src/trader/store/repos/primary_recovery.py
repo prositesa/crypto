@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from hashlib import sha256
 from typing import TYPE_CHECKING
 
@@ -352,9 +352,21 @@ def recovered_account_positions(audit: AuditLog) -> tuple[RecoveredAccountPositi
     )
 
 
-def account_position_clock_receipts(
+@dataclass(frozen=True, slots=True)
+class AccountPositionClockSnapshot:
+    """Original durable receipt and its actual position, boot and epoch association."""
+
+    scope: VenueScope
+    trade_ref: str
+    state_ver: int
+    uncertainty_epoch: int
+    receive_boot_id: str
+    receipts: tuple[VenueReadClockReceipt, ...]
+
+
+def account_position_clock_snapshot(
     audit: AuditLog, trade_ref: str
-) -> tuple[VenueReadClockReceipt, ...] | None:
+) -> AccountPositionClockSnapshot | None:
     """Read the latest original receipt for the active version and uncertainty epoch.
 
     A returned observation is historical DATA. The caller must establish freshness
@@ -368,7 +380,7 @@ def account_position_clock_receipts(
     )
     if active is None:
         return None
-    latest: tuple[VenueReadClockReceipt, ...] | None = None
+    latest: AccountPositionClockSnapshot | None = None
     for action, payload in audit.rows_with_prefix("execution.account-recovery."):
         if action in {_ACCOUNT_UNCERTAIN_ACTION, _ACCOUNT_UNCERTAIN_V2_ACTION}:
             _scope, refs = _uncertain_account_event(payload)
@@ -379,10 +391,27 @@ def account_position_clock_receipts(
             and payload["trade_ref"] == trade_ref
             and payload["state_ver"] == active.state_ver
         ):
-            latest = _decode_account_clock_receipts(
-                payload["clock_receipts_json"], active.position.scope, active.position.key.symbol
+            latest = AccountPositionClockSnapshot(
+                scope=active.position.scope,
+                trade_ref=active.trade_ref,
+                state_ver=active.state_ver,
+                uncertainty_epoch=payload["uncertainty_epoch"],
+                receive_boot_id=payload["receive_boot_id"],
+                receipts=_decode_account_clock_receipts(
+                    payload["clock_receipts_json"],
+                    active.position.scope,
+                    active.position.key.symbol,
+                ),
             )
     return latest
+
+
+def account_position_clock_receipts(
+    audit: AuditLog, trade_ref: str
+) -> tuple[VenueReadClockReceipt, ...] | None:
+    """Compatibility view of the latest original receipt; no freshness authority."""
+    snapshot = account_position_clock_snapshot(audit, trade_ref)
+    return None if snapshot is None else snapshot.receipts
 
 
 def account_position_evidence_ref(audit: AuditLog, trade_refs: tuple[str, ...]) -> str:

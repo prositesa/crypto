@@ -37,7 +37,7 @@ from trader_domain.brain_catalog import Role
 from trader_domain.brain_invocation import InvocationIntent
 from trader_domain.brain_outputs import ForecastV1
 from trader_domain.brain_weights import WeightSnapshot
-from trader_domain.brain_wire import BrainInvocationV1
+from trader_domain.brain_wire import BrainCallRequest, BrainInvocationV1, BrainInvocationV2
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import NS_PER_S, ManualClock
 
@@ -112,7 +112,8 @@ def test_actual_runtime_completion_is_terminal_for_cycle_pool_and_restart(  # no
                 await runtime.start()
                 canary = replace(connected.probe(clock), invocation=InvocationIntent.probe())
                 ready = runtime.submit(canary)
-                await asyncio.wait_for(channel.sent.get(), WAIT_S)
+                probe_frame = await asyncio.wait_for(channel.sent.get(), WAIT_S)
+                assert isinstance(probe_frame.body, BrainInvocationV1)
                 runtime.receive(connected.session, connected.answer(clock, canary))
                 await asyncio.wait_for(ready, WAIT_S)
                 assert len(runtime.forecast_routes()) == 1
@@ -123,18 +124,20 @@ def test_actual_runtime_completion_is_terminal_for_cycle_pool_and_restart(  # no
                 task = asyncio.create_task(engine.run_boundary(packs.AS_OF_MS))
                 try:
                     frame = await asyncio.wait_for(channel.sent.get(), WAIT_S)
-                    assert isinstance(frame.body, BrainInvocationV1)
+                    assert isinstance(frame.body, BrainInvocationV2)
                     request, context = frame.body.request, frame.body.context
+                    assert isinstance(request, BrainCallRequest)
                     assert context.start_nonce == connected.session.hello.start_nonce
                     debit = next(
                         e for e in journal.replay() if e.record_hash == context.dispatch_record_hash
                     )
                     assert isinstance(debit.record, r.AiDispatchRecord)
                     assert debit.record.request_id == request.request_id
+                    assert context.expected_charter_sha256 == debit.record.charter_sha256
                     invoked = next(
                         e.record
                         for e in journal.replay()
-                        if isinstance(e.record, r.AiInvocationRecord)
+                        if isinstance(e.record, r.AiInvocationRecordV3)
                         and e.record.context == context
                     )
                     assert invoked.context.scope_record_hash == context.scope_record_hash

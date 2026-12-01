@@ -70,10 +70,12 @@ def test_the_closed_pre_spawn_code_set_is_exactly_the_design_list() -> None:
     assert {code.value for code in PreSpawnCode} == {
         "NOT_SIGNED_IN",
         "ACCOUNT_METADATA_REFUSED",
+        "CHARTER_BINDING_REFUSED",
         "PROFILE_HELD",
         "SLOT_BUSY",
         "PROMPT_TOO_LARGE",
         "SETTINGS_REFUSED",
+        "SPAWN_FAILED",
         "SIGN_IN_IN_PROGRESS",
     }
     assert {code.value for code in ADMISSION_CODES} == {

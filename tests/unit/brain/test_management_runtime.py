@@ -41,7 +41,7 @@ from trader_domain.brain_outputs import Abstain, Parsed
 from trader_domain.brain_records import (
     AiCallRecordV2,
     AiDispatchRecordV2,
-    AiInvocationRecord,
+    AiInvocationRecordV3,
     CheckStatus,
     ManagementReviewRecord,
     ProviderBookState,
@@ -50,10 +50,13 @@ from trader_domain.brain_specs import CLAUDE_SPEC
 from trader_domain.brain_wire import (
     BrainCallResult,
     BrainInvocationV1,
+    BrainInvocationV2,
     BrainReason,
     CallOutcome,
+    CallPurpose,
     LinkVerb,
     ManagementCallRequest,
+    NativeBrainInvocation,
     request_sha256,
 )
 from trader_domain.clock import NS_PER_S, ManualClock
@@ -118,10 +121,16 @@ class ManagementRig:
     result_event: asyncio.Event
     context_root: Path
 
-    async def frame(self) -> BrainInvocationV1:
+    async def frame(self) -> NativeBrainInvocation:
         frame = await asyncio.wait_for(self.channel.sent.get(), WAIT_S)
-        assert frame.verb is LinkVerb.CALL_INVOKE
-        assert type(frame.body) is BrainInvocationV1
+        assert isinstance(frame.body, (BrainInvocationV1, BrainInvocationV2))
+        if frame.body.request.purpose is CallPurpose.PROBE:
+            assert frame.verb is LinkVerb.CALL_INVOKE
+            assert type(frame.body) is BrainInvocationV1
+        else:
+            assert frame.body.request.purpose is CallPurpose.DECISION
+            assert frame.verb is LinkVerb.CALL_INVOKE_V2
+            assert type(frame.body) is BrainInvocationV2
         return frame.body
 
     def answer(self, job: BrainJob, text: str) -> BrainCallResult:
@@ -187,7 +196,7 @@ def test_native_management_dispatch_result_budget_health_and_event(
             invocation = next(
                 e
                 for e in entries
-                if type(e.record) is AiInvocationRecord
+                if type(e.record) is AiInvocationRecordV3
                 and e.record.request_id == request.request_id
             )
             assert entries.index(original) < entries.index(debit) < entries.index(invocation)

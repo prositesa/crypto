@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from hashlib import sha256
 from typing import TYPE_CHECKING
 
@@ -13,6 +14,7 @@ from trader_domain.canonical_json import canonical_bytes, content_id
 from trader_domain.recovered_primary import (
     PrimaryRecoveryError,
     RecoveredAccountPosition,
+    RecoveredAccountProtection,
     RecoveredPrimary,
     _complete,
     _one_way_packet,
@@ -26,7 +28,7 @@ if TYPE_CHECKING:
     from trader.store.connection import WriterConnection
     from trader_domain.clock import Clock
     from trader_domain.recon_model import CapturedRead, ReadSet
-    from trader_domain.venue_models import VenueFill
+    from trader_domain.venue_models import VenueAlgo, VenueFill
     from trader_domain.venues import InstrumentKey
 
 
@@ -35,6 +37,7 @@ _ACTION = "execution.primary-recovery.observed"
 _RETIRED_ACTION = "execution.primary-recovery.retired"
 _ACCOUNT_ACTION = "execution.account-recovery.position"
 _ACCOUNT_UNCERTAIN_ACTION = "execution.account-recovery.uncertain"
+_ACCOUNT_UNCERTAIN_V2_ACTION = "execution.account-recovery.uncertain.v2"
 _REVIEW_ACTION = "execution.account-review.intake"
 _ACCOUNT_CODEC = TypeAdapter(RecoveredAccountPosition)
 _POSITION_CODEC = TypeAdapter(VenuePosition)
@@ -44,6 +47,17 @@ _ACCOUNT_LEGACY_FIELDS = frozenset({"position_json", "receive_boot_id", "receive
 _ACCOUNT_EVIDENCE_FIELDS = _ACCOUNT_LEGACY_FIELDS | {"mode_json", "mode_received_ns"}
 _SHA256_HEX_LENGTH = 64
 _VERSION_PAIR_LENGTH = 2
+
+
+def _account_semantics(value: RecoveredAccountPosition) -> tuple[object, ...]:
+    protection = value.protection
+    return (
+        value.position.signed_quantity,
+        value.position.entry_price,
+        value.retired,
+        value.stop_price,
+        None if protection is None else protection.semantic_key(),
+    )
 
 
 def _account_trade_ref(
@@ -101,7 +115,7 @@ def _account_rows(  # noqa: C901, PLR0912 -- Replay one ordered position/uncerta
     audit.verify()
     rows: dict[tuple[object, object], list[RecoveredAccountPosition]] = {}
     for action, payload in audit.rows_with_prefix("execution.account-recovery."):
-        if action == _ACCOUNT_UNCERTAIN_ACTION:
+        if action in {_ACCOUNT_UNCERTAIN_ACTION, _ACCOUNT_UNCERTAIN_V2_ACTION}:
             scope, refs = _uncertain_account_event(payload)
             active = {
                 history[-1].trade_ref
@@ -110,6 +124,20 @@ def _account_rows(  # noqa: C901, PLR0912 -- Replay one ordered position/uncerta
             }
             if not set(refs) <= active:
                 raise PrimaryRecoveryError("RECOVERY_ACCOUNT_UNCERTAINTY_AUDIT_CHANGED")
+            if action == _ACCOUNT_UNCERTAIN_V2_ACTION:
+                for history in rows.values():
+                    previous = history[-1]
+                    if previous.trade_ref in refs and (
+                        previous.stop_price is not None or previous.protection is not None
+                    ):
+                        history.append(
+                            replace(
+                                previous,
+                                state_ver=previous.state_ver + 1,
+                                stop_price=None,
+                                protection=None,
+                            )
+                        )
             continue
         if (
             action != _ACCOUNT_ACTION
@@ -154,11 +182,7 @@ def _account_rows(  # noqa: C901, PLR0912 -- Replay one ordered position/uncerta
         else:
             if value.position.signed_quantity * previous.position.signed_quantity < 0:
                 raise PrimaryRecoveryError("RECOVERY_ACCOUNT_REVERSAL_WITHOUT_FLAT")
-            changed = (
-                value.position.signed_quantity != previous.position.signed_quantity
-                or value.position.entry_price != previous.position.entry_price
-                or value.stop_price != previous.stop_price
-            )
+            changed = _account_semantics(value) != _account_semantics(previous)
             if value.trade_ref != previous.trade_ref or value.state_ver != previous.state_ver + int(
                 changed
             ):
@@ -193,7 +217,7 @@ def account_position_evidence_ref(audit: AuditLog, trade_refs: tuple[str, ...]) 
     anchors: dict[str, str] = {}
     epochs: dict[str, int] = {}
     for action, payload in audit.rows_with_prefix("execution.account-recovery."):
-        if action == _ACCOUNT_UNCERTAIN_ACTION:
+        if action in {_ACCOUNT_UNCERTAIN_ACTION, _ACCOUNT_UNCERTAIN_V2_ACTION}:
             _scope, refs = _uncertain_account_event(payload)
             for ref in refs:
                 anchors.pop(ref, None)
@@ -233,7 +257,7 @@ def account_position_evidence_ref(audit: AuditLog, trade_refs: tuple[str, ...]) 
 def _has_account_mode_evidence(audit: AuditLog, value: RecoveredAccountPosition) -> bool:
     has_evidence = False
     for action, payload in audit.rows_with_prefix("execution.account-recovery."):
-        if action == _ACCOUNT_UNCERTAIN_ACTION:
+        if action in {_ACCOUNT_UNCERTAIN_ACTION, _ACCOUNT_UNCERTAIN_V2_ACTION}:
             _scope, refs = _uncertain_account_event(payload)
             if value.trade_ref in refs:
                 has_evidence = False
@@ -284,7 +308,7 @@ def invalidate_account_position_evidence(
     if not refs:
         return
     audit.append_pending(
-        _ACCOUNT_UNCERTAIN_ACTION,
+        _ACCOUNT_UNCERTAIN_V2_ACTION,
         {
             "scope_json": _SCOPE_CODEC.dump_json(scope).decode("ascii"),
             "trade_refs": list(refs),
@@ -432,7 +456,7 @@ def record_account_position(
     """
     packet = _one_way_packet(read, key)
     return record_account_position_captured(
-        writer, clock, packet.positions, packet.position_mode, read.boot_id, key
+        writer, clock, packet.positions, packet.position_mode, read.boot_id, key, packet.algos
     )
 
 
@@ -443,6 +467,7 @@ def record_account_position_captured(
     mode_read: CapturedRead[tuple[VenueConfig, ...]] | None,
     receive_boot_id: str,
     key: InstrumentKey,
+    algos_read: CapturedRead[tuple[VenueAlgo, ...]] | None = None,
 ) -> RecoveredAccountPosition | None:
     """Persist original position/mode receipts; the owning service checks their provenance."""
     require_full(writer)
@@ -466,6 +491,26 @@ def record_account_position_captured(
     position = positions[0]
     if position.scope != positions_read.scope:
         raise PrimaryRecoveryError("RECOVERY_ACCOUNT_POSITION_SCOPE_CHANGED")
+    protection = None
+    if (
+        position.signed_quantity != 0
+        and algos_read is not None
+        and algos_read.scope == positions_read.scope
+        and algos_read.complete
+        and algos_read.result.outcome.data_trustworthy
+        and algos_read.result.snapshot is not None
+    ):
+        candidates = tuple(
+            candidate
+            for row in algos_read.result.snapshot
+            if (
+                candidate := RecoveredAccountProtection(
+                    row, receive_boot_id, algos_read.received_mono_ns
+                )
+            ).covers(position)
+        )
+        if len(candidates) == 1:
+            protection = candidates[0]
     audit = AuditLog(writer, clock)
     history = _account_rows(audit).get((position.scope, position.key), [])
     previous = history[-1] if history else None
@@ -481,21 +526,22 @@ def record_account_position_captured(
             position,
             0,
             retired=False,
+            stop_price=None if protection is None else protection.order.trigger_price,
+            protection=protection,
         )
     else:
         if position.signed_quantity * previous.position.signed_quantity < 0:
             raise PrimaryRecoveryError("RECOVERY_ACCOUNT_REVERSAL_WITHOUT_FLAT")
-        changed = (
-            previous.position.signed_quantity != position.signed_quantity
-            or previous.position.entry_price != position.entry_price
-        )
         value = RecoveredAccountPosition(
             previous.trade_ref,
             position,
-            previous.state_ver + int(changed),
+            previous.state_ver,
             position.signed_quantity == 0,
-            previous.stop_price,
+            None if protection is None else protection.order.trigger_price,
+            protection,
         )
+        changed = _account_semantics(value) != _account_semantics(previous)
+        value = replace(value, state_ver=previous.state_ver + int(changed))
         if value == previous and _has_account_mode_evidence(audit, value):
             return previous
     audit.append_pending(

@@ -55,7 +55,12 @@ calibrated (PLAN OP7, REQ-10-25), never a gate or a trade here.
   tag (the reading: it covers every frozen default below), the symbol, the timeframe, the K pivot
   identities and the establishing bar's open time (``established_at``). A range is never redrawn:
   its record never changes after the close of its establishing bar. The widths of W5P1-11 are
-  ``height_atr = H / A_t`` and ``height_pct = 100 x H / S``.
+  ``height_atr = H / A_t`` and ``height_pct = 100 x H / S``. Unlike A (see ``ATR_WINDOW_BARS``),
+  the zig-zag depends on where its run starts: its origin is the first bar with A in the run, so
+  the pivots, the ranges and ``range_id`` depend on the run start, and a replay that starts at
+  another bar can establish other ranges with other ids. W5P1-09 non-redraw therefore requires
+  the consumer to store each emitted ``TradingRange`` and never re-derive it from a replay with
+  another start.
 * Continuity (as ``swing_pivots`` and W5-P01): a run is closed TRADE bars of the engine's symbol
   and timeframe with a positive low, each opening one bar length after the one before. A forming
   bar or a bar of another symbol, timeframe or kind, or one whose low is at or below zero (a mixed
@@ -119,7 +124,9 @@ ATR_PERIOD: Final = 14
 ATR_WINDOW_BARS: Final = 150
 """Engineering bound, no document id (``scan_features.ATR_WINDOW_BARS`` for the same W5-P04
 ``A``): A runs over the last 150 bars of the run before t, so a replay from the bar store gives
-the same value whatever older history it holds."""
+the same value whatever older history it holds. That holds for A only: the zig-zag origin is the
+first bar with A in the run, so the pivots, the ranges and ``range_id`` depend on the run start
+(W5P1-09 non-redraw: see "W5P1-11 and W5P1-09" in the module text)."""
 K_SET: Final = Fraction("1.5")
 """W5-P03: the zig-zag reversal ``R_set = k_set x A``."""
 PIVOTS_K: Final = 5

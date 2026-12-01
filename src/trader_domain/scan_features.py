@@ -2362,7 +2362,8 @@ class BarContext:
 
     ``state`` is OK when the bar s-1 and its ``CONTEXT_MIN_BARS - 1`` predecessors are clean; then
     ``values`` is set, otherwise it is None. ``clean_bars`` counts the clean bars ending at s-1 in
-    every state. ``major`` is read on its own and has its own state.
+    every state; a bar opening strictly between s-1 and s makes that run unclean. ``major`` is
+    read on its own and has its own state.
     """
 
     open_time_ms: int
@@ -2489,8 +2490,8 @@ def _major_trend(close: Fraction, level: Fraction, before: Fraction) -> MajorTre
 def _major_reading(
     htf_bars: Sequence[Candle], timeframe: Timeframe, evaluated_open_ms: int, symbol: str | None
 ) -> MajorReading:
-    """The major trend of ``symbol`` at s from ``htf_bars``; ``symbol`` is None when the bar s-1
-    is not clean (no symbol to read for)."""
+    """The major trend of ``symbol`` at s from ``htf_bars``, ending at the last completed higher
+    bar h; ``symbol`` is None when the bar s-1 is not clean (no symbol to read for)."""
     higher = MAJOR_TIMEFRAME.get(timeframe)
     if higher is None:
         _series_head(htf_bars, evaluated_open_ms)  # the input checks run on every call
@@ -2556,8 +2557,8 @@ def bar_context(
     holds the edge test of a pattern's own high or low). ATRr is Wilder's ATR(14) of
     ``bar_primitives`` over the last ``CONTEXT_WINDOW_BARS`` clean bars; EMA20 and RSI14 run over
     the same window. State UNKNOWN when s-1 is absent, or it or a bar of the needed run is missing,
-    forming, of another symbol or timeframe, or not a TRADE bar; INSUFFICIENT when the clean run
-    reaches the oldest bar of the input first (warm-up).
+    forming, of another symbol or timeframe, or not a TRADE bar, or when any bar opens strictly
+    between s-1 and s; INSUFFICIENT when the clean run reaches the oldest input bar (warm-up).
 
     From ``htf_bars``, the major trend: the higher timeframe of ``MAJOR_TIMEFRAME``, its last
     completed bar h (the newest one closing before s opens), and the ``MAJOR_MIN_BARS`` clean
@@ -2566,10 +2567,11 @@ def bar_context(
     ``MAJOR_WINDOW_BARS`` of them. A 1d signal (1w bars do not exist here) and a timeframe the card
     does not map read UNKNOWN.
 
-    Never read: the bar s and every bar after it, every bar opening after s-1 (a stray bar between
-    s-1 and s included), and every higher-timeframe bar after h (the forming one, even marked
-    closed, as in a stored backtest series). Both inputs must open in strictly ascending time; any
-    ``Sequence`` is accepted.
+    Never read for values: the bar s and every bar after it, every bar opening after s-1, and
+    every higher-timeframe bar after h (the forming one, even marked closed, as in a stored
+    backtest series). A stray bar strictly between s-1 and s voids the context, consistently with
+    ``bar_primitives`` at s. Both inputs must open in strictly ascending time; any ``Sequence``
+    is accepted.
 
     Seeds and windows (engineering defaults): EMA(n) is seeded with the mean of its first n
     closes, RSI14 with the means of its first 14 gains and losses (the TA-Lib-documented seeds);
@@ -2598,7 +2600,7 @@ def bar_context(
     if type(moment) is not int:
         raise ValueError("evaluated_open_ms must be an int")
     last = evaluated_open_ms - timeframe_value.milliseconds
-    head = _series_head(bars, last)
+    head = _series_head(bars, evaluated_open_ms - 1)
     clean = _clean_run(head, timeframe_value, last)
     symbol = head[-1].symbol if clean else None
     major = _major_reading(htf_bars, timeframe_value, evaluated_open_ms, symbol)

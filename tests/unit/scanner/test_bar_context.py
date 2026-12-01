@@ -855,9 +855,9 @@ def _htf_walk(seed: int) -> list[Candle]:
 
 def test_bars_at_or_after_s_and_htf_bars_after_h_change_nothing() -> None:
     """The leakage canary (BATCH-3.md 7.0 D 11): the reading at s from the bars before s and the
-    4h bars up to h only equals the reading with any later bars, perturbed, forming, foreign, a
-    stray bar inside the hour of s-1, the forming 4h bar holding s (marked closed or not) and later
-    4h bars."""
+    4h bars up to h only equals the reading with any later bars, perturbed, forming or foreign,
+    the forming 4h bar holding s (marked closed or not) and later 4h bars. A stray before s is
+    covered by the separate hygiene control."""
     bars = _signal_walk(3)
     htf = _htf_walk(3)
     for index in (30, 90, 130, 170, 199):
@@ -869,13 +869,11 @@ def test_bars_at_or_after_s_and_htf_bars_after_h_change_nothing() -> None:
         assert expected.state is BarState.OK
         assert (expected.major.state, expected.major.open_time_ms) == (BarState.OK, last_major)
         wild = (Decimal(1), Decimal(9999), Decimal(1), Decimal(9000))
-        stray = _bar(M1, (index - 1) * 60 + 30, _level("5"))
         tails: list[list[Candle]] = [
             [bar for bar in bars if bar.open_time_ms >= moment],
             [_bar(H1, index + offset, wild) for offset in range(4)],
             [replace(_bar(H1, index, wild), closed=False)],
             [replace(_bar(H1, index, wild), symbol="BTCUSDT"), _bar(M1, index * 60 + 1, wild)],
-            [stray, _bar(H1, index, wild)],
         ]
         htf_tails: list[list[Candle]] = [
             [bar for bar in htf if bar.open_time_ms > last_major],
@@ -913,6 +911,30 @@ def test_the_readings_replay_exactly_from_the_declared_windows() -> None:
     assert (major.state, major.clean_bars, major.trend) == (BarState.OK, 320, MajorTrend.MAJ_UP)
     assert _read(bars, htf[-300:]).major == replace(major, clean_bars=300)
     assert _read(bars, htf[-299:]).major.ema50 != major.ema50
+
+
+def test_a_bar_before_s_but_after_its_reference_bar_voids_the_context() -> None:
+    """The extra 1m bar at 79h30 is inside the last 1h interval before s=80h. Ignoring it only
+    for context would let context and bar_primitives disagree on the same dirty series."""
+    bars = [*_flat(80), _bar(M1, 79 * 60 + 30, _level("100")), *_flat(1, first=80)]
+    result = _read(bars, at=80)
+    assert (result.state, result.clean_bars, result.values) == (BarState.UNKNOWN, 0, None)
+    assert bar_primitives(_flat(81), H1, BASE_MS + 80 * HOUR_MS).clean_for_entries
+    assert not bar_primitives(bars, H1, BASE_MS + 80 * HOUR_MS).clean_for_entries
+    assert _row(result) == reference_bar_context(
+        [_ref(bar) for bar in bars], H1.value, BASE_MS + 80 * HOUR_MS, []
+    )
+
+
+def test_major_ema50_is_seeded_by_the_mean_of_fifty_closes() -> None:
+    """50 closes 100..149 seed 124.5; the next three closes are 149. A first-close seed changes
+    both pinned levels, so the control detects that seed regression."""
+    closes = _path("100", ["1"] * 49) + [Decimal(149)] * 3
+    major = _read(_flat(60, first=4), _htf(closes)).major
+    seed = Fraction(249, 2)
+    assert major.state is BarState.OK
+    assert major.ema50_before == seed
+    assert major.ema50 == 149 - (149 - seed) * Fraction(49, 51) ** 3
 
 
 def _ref(bar: Candle) -> RefKline:

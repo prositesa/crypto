@@ -73,6 +73,27 @@ here from the amendment's text, not from the product:
   published in the other one of the two through 10,000 bps = 1, exactly. Any other unit is no
   reading (UNKNOWN). A lower bound stays a lower bound in either unit.
 
+Readings of the coordinates and the state ages (round 5, OP6-R), spelled from the plan's text
+(6.6 at PLAN:1093-1112, LR-2 at PLAN:2620-2631 and LR-4 at PLAN:2662-2675); nothing of the
+product is imported:
+
+* Coordinates: a state is published at a timeframe (``Event.tf``; empty is NONE) and a fact at a
+  timeframe and a window (``Event.window_s``; 0 is none). A predicate reads only the row at its
+  own ``tf`` (and ``window_s``, for a fact); a row at another timeframe or window is no reading
+  of it (UNKNOWN). The guards, the BTC state of G6 and SIGMA_60 are read at NONE (window 0).
+* State ages: 6.6 evaluates every STATE kind at a bar close, never per tick, and LR-2 gives S5
+  one token per closed bar of its tf. LR-4 reads S1 and S2, which are republished at every 1m
+  bar close, for "one 1m bar plus bar_grace_ms 10 s" (70 s), because the generic 2 h state age
+  would trust a stopped publisher. So a state of a timeframe is read for one bar of it plus the
+  same 10 s grace (a 1h token for 3,610,000 ms); S1 and S2 keep 70 s; a state without a
+  timeframe keeps the generic 2 h (LR-4, and LR-2's C6 "inside the 2 h state age"). The
+  numeric state kinds S10 and S11 follow the same rule. Every age is inclusive: a row exactly
+  its max age old is read, one ms older is not.
+* Bar series: the plan gives a bar series no max age (6.6 reads CLOSED bars only), so this
+  oracle reads the newest closed bars however old they are; the product makes a series whose
+  newest closed bar is older than one bar plus the grace UNKNOWN (fail closed), which is not
+  restated here.
+
 One helper differs from the draft: ``ok_guards`` also publishes ``TF_OK`` TRUE, because the
 product fails closed on a missing G10 verdict while this oracle passes it (the draft's lenient
 default).
@@ -179,6 +200,11 @@ SHOCK_LATCHES: Final = {
 }
 """The BTC_STATE tokens this oracle reads, with the latches each holds (D down, U up)."""
 BTC_STATE_MAX_AGE_MS: Final = 70_000
+BTC_STATE_KINDS: Final = ("BTC_SHOCK", "BTC_CALM")
+"""S1 and S2: read for ``BTC_STATE_MAX_AGE_MS`` whatever their timeframe (LR-4)."""
+BAR_GRACE_MS: Final = 10_000
+"""LR-4 (PLAN:2663): the grace after one bar, "one 1m bar plus bar_grace_ms 10 s"; a state of a
+timeframe is read for one bar of it plus this grace."""
 BOUND_ALWAYS: Final = ("LIQ_FLOW",)
 """Facts that are a lower bound of the true value, whatever their event says (a sample)."""
 BOUND_UNLESS_EXACT: Final = ("DEPTH",)
@@ -383,6 +409,8 @@ class Event:
     r: str = ""
     T: int = 0
     tf: str = ""
+    """A bar's timeframe; for a fact or a state, the timeframe it is published at (empty is
+    NONE): a predicate reads only the row at its own ``tf``."""
     open_ms: int = 0
     close_ms: int = 0
     Q: str = ""
@@ -395,6 +423,9 @@ class Event:
     unit: str = ""
     """A fact only: the unit it is published in (one of ``UNITS``); empty is no unit, which no
     predicate reads (LR-7 item 4). SIGMA_60 is read by RETURN in SIGMA whatever its unit."""
+    window_s: int = 0
+    """A fact only: the window it is measured over (0 is none); a predicate reads only the fact
+    at its own ``window_s``."""
 
 
 @dataclass(frozen=True)
@@ -608,6 +639,10 @@ def coverage(  # noqa: C901, PLR0911 - the draft's coverage
 
 GAP: Final = "GAP"
 type Side = int | tuple[str, Side] | None
+type FactKey = tuple[str, str, str, int]
+"""Where a fact is held: (scope, name, tf, window_s)."""
+type StateKey = tuple[str, str, str]
+"""Where a state token or a guard state is held: (scope, name, tf)."""
 
 
 @dataclass
@@ -691,9 +726,11 @@ class Evaluator:
         self.book: dict[str, tuple[int, Fraction, Fraction, bool]] = {}
         self.mark: dict[str, tuple[int, Fraction, Fraction, Fraction, int]] = {}
         self.bars: dict[tuple[str, str], list[_Bar]] = {}
-        self.facts: dict[tuple[str, str], tuple[int, Fraction | str]] = {}
-        self.exact_facts: dict[tuple[str, str], bool] = {}
-        self.fact_units: dict[tuple[str, str], str] = {}
+        self.facts: dict[FactKey, tuple[int, Fraction]] = {}
+        self.exact_facts: dict[FactKey, bool] = {}
+        self.fact_units: dict[FactKey, str] = {}
+        self.states: dict[StateKey, tuple[int, str]] = {}
+        """The state tokens and the guard states (a guard is a state that never ages)."""
         self.log: list[Decision] = []
 
     # ----- inputs -----
@@ -726,11 +763,14 @@ class Evaluator:
                 self.gaps[key] = self.gaps.get(key, 0) + 1
                 self.gap_es.setdefault(key, []).append(ev.E)
             return {ev.symbol}
-        if t in {"fact", "state", "guard"}:
-            value: Fraction | str = dec(ev.value) if t == "fact" else ev.value
-            self.facts[ev.symbol, ev.name] = (ev.E, value)
-            self.exact_facts[ev.symbol, ev.name] = ev.exact
-            self.fact_units[ev.symbol, ev.name] = ev.unit
+        if t == "fact":
+            held = (ev.symbol, ev.name, ev.tf or "NONE", ev.window_s)
+            self.facts[held] = (ev.E, dec(ev.value))
+            self.exact_facts[held] = ev.exact
+            self.fact_units[held] = ev.unit
+            return {"*"} if ev.symbol == "GLOBAL" else {ev.symbol}
+        if t in {"state", "guard"}:
+            self.states[ev.symbol, ev.name, ev.tf or "NONE"] = (ev.E, ev.value)
             return {"*"} if ev.symbol == "GLOBAL" else {ev.symbol}
         if t == "tick":
             return {"*"}
@@ -764,11 +804,32 @@ class Evaluator:
             return TRUE if x <= v else FALSE
         raise ValueError(op)
 
-    def _fact(self, scope: str, name: str, t: int, age_key: str = "FACT") -> Fraction | str | None:
-        f = self.facts.get((scope, name))
-        if f is None or f[0] > t or not self._fresh(f[0], t, age_key):
-            return None
-        return f[1]
+    @staticmethod
+    def _within(e_obs: int, t: int, max_age_ms: int) -> bool:
+        """Known at ``t`` and at most ``max_age_ms`` old (inclusive)."""
+        return e_obs <= t and t - e_obs <= max_age_ms
+
+    def _fact(self, key: FactKey, t: int, max_age_ms: int) -> Fraction | None:
+        """The fact held at exactly ``key`` (scope, name, tf, window_s), if fresh at ``t``."""
+        f = self.facts.get(key)
+        return f[1] if f is not None and self._within(f[0], t, max_age_ms) else None
+
+    def _token(self, key: StateKey, t: int, max_age_ms: int) -> str | None:
+        """The state or guard held at exactly ``key`` (scope, name, tf), if fresh at ``t``."""
+        s = self.states.get(key)
+        return s[1] if s is not None and self._within(s[0], t, max_age_ms) else None
+
+    def _guard(self, scope: str, name: str, t: int) -> str | None:
+        return self._token((scope, name, "NONE"), t, self.max_age["GUARD"])
+
+    def _state_age(self, kind: str, tf: str) -> int:
+        """The max age of a state of ``kind`` read at ``tf`` (module docstring, round 5): S1 and
+        S2 70 s; a state of a timeframe one bar of it plus ``BAR_GRACE_MS``; else 2 h."""
+        if kind in BTC_STATE_KINDS:
+            return self.max_age["BTC"]
+        if tf in TF_MS:
+            return TF_MS[tf] + BAR_GRACE_MS
+        return self.max_age["STATE"]
 
     def _eval(self, plan: Plan, idx: str, p: Pred, t: int, ev: Event) -> str:  # noqa: C901, PLR0911, PLR0912
         k = p.kind
@@ -811,23 +872,24 @@ class Evaluator:
             return TRUE if inside == (p.value == "1") else FALSE
         if KINDS[k][1] == "STATE" or k == "SESSION_STATE":
             scope = "GLOBAL" if k in {"BTC_SHOCK", "BTC_CALM", "BREADTH"} else sym
-            name = "BTC_STATE" if k == "BTC_SHOCK" else k
-            age = "BTC" if k in {"BTC_SHOCK", "BTC_CALM"} else "STATE"
-            st = self._fact(scope, name, t, age)
-            if st is None:
-                return UNKNOWN
+            age = self._state_age(k, p.tf)
             if p.op == "IS":
-                hit = _state_hit(k, p.ref, str(st))
+                name = "BTC_STATE" if k == "BTC_SHOCK" else k
+                st = self._token((scope, name, p.tf), t, age)
+                hit = None if st is None else _state_hit(k, p.ref, st)
                 if hit is None:
                     return UNKNOWN
                 return TRUE if hit == (p.value == "1") else FALSE
-            level = _read_in(k, dec(st), self.fact_units.get((scope, name), ""), p.unit)
+            held = (scope, k, p.tf, p.window_s)
+            num = self._fact(held, t, age)
+            level = None if num is None else _read_in(k, num, self.fact_units[held], p.unit)
             return UNKNOWN if level is None else self._cmp(level, p.op, v)
-        fv = self._fact(sym, k, t)
-        x = None if fv is None else _read_in(k, dec(fv), self.fact_units[sym, k], p.unit)
+        key = (sym, k, p.tf, p.window_s)
+        fv = self._fact(key, t, self.max_age["FACT"])
+        x = None if fv is None else _read_in(k, fv, self.fact_units[key], p.unit)
         if x is None:
             return UNKNOWN
-        if k in BOUND_ALWAYS or (k in BOUND_UNLESS_EXACT and not self.exact_facts[sym, k]):
+        if k in BOUND_ALWAYS or (k in BOUND_UNLESS_EXACT and not self.exact_facts[key]):
             return _from_lower_bound(x, p.op, v)
         return self._cmp(x, p.op, v)
 
@@ -839,10 +901,10 @@ class Evaluator:
         x = o[1] / ref[1]
         if p.unit == "BPS":
             return TRUE if cmp_ln_vs(x, p.op, v / BPS) else FALSE
-        sigma = self._fact(sym, "SIGMA_60", t)
-        if sigma is None or dec(sigma) <= 0:
+        sigma = self._fact((sym, "SIGMA_60", "NONE", 0), t, self.max_age["FACT"])
+        if sigma is None or sigma <= 0:
             return UNKNOWN
-        scaled = v * dec(sigma)
+        scaled = v * sigma
         return TRUE if cmp_ln_vs(x, p.op, scaled, Fraction(p.window_s, 60)) else FALSE
 
     def _eval_bars(self, p: Pred, sym: str, t: int, v: Fraction) -> str:
@@ -961,15 +1023,12 @@ class Evaluator:
         sym = plan.symbol
         entry = plan.action == "ENTRY"
         if entry:
-            data = (
-                self._fact(sym, "DATA_OK", t, "GUARD"),
-                self._fact("GLOBAL", "DATA_OK", t, "GUARD"),
-            )
+            data = (self._guard(sym, "DATA_OK", t), self._guard("GLOBAL", "DATA_OK", t))
             if data != (TRUE, TRUE):
                 return "G1_DATA"
-            if self._fact(sym, "EXEC_OK", t, "GUARD") != TRUE:
+            if self._guard(sym, "EXEC_OK", t) != TRUE:
                 return "G2_EXEC"
-            if self._fact(sym, "FLAT", t, "GUARD") != TRUE:
+            if self._guard(sym, "FLAT", t) != TRUE:
                 return "G3_NOT_FLAT"
         if rx is None:
             return "CLOCK_UNKNOWN"
@@ -977,15 +1036,15 @@ class Evaluator:
             return "G4_MARGIN"
         if not entry:  # plan L3: a reduce waits for nothing else
             return None
-        if self._fact(plan.lineage, "CELL", t, "GUARD") == "OFF":
+        if self._guard(plan.lineage, "CELL", t) == "OFF":
             return "G5_CELL_OFF"
         if sym != "BTCUSDT":
-            shock = self._fact("GLOBAL", "BTC_STATE", t, "BTC")
+            shock = self._token(("GLOBAL", "BTC_STATE", "NONE"), t, self.max_age["BTC"])
             if shock not in SHOCK_LATCHES:
                 return "G6_BTC_UNKNOWN"
             if ("D" if plan.side == "LONG" else "U") in SHOCK_LATCHES[str(shock)]:
                 return "G6_BTC_SHOCK"
-        if self._fact(sym, "LIQ_OK", t, "GUARD") != TRUE:
+        if self._guard(sym, "LIQ_OK", t) != TRUE:
             return "G7_LIQUIDITY"
         c = plan.cost
         if c is not None:
@@ -999,7 +1058,7 @@ class Evaluator:
                 return "G9_" + cov.reason
             if max(t, rx) >= cov.valid_until:
                 return "G9_ARMING_EXPIRED"
-        if self._fact(sym, "TF_OK", t, "GUARD") == FALSE:
+        if self._guard(sym, "TF_OK", t) == FALSE:
             return "G10_TIMEFRAME"
         return None
 

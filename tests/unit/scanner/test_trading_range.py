@@ -3,7 +3,8 @@
 
 The hand goldens hold A at exactly 2: every bar has a wick of 1 on each side of its close and no
 close moves by more than 1, so every true range is 2 and R_set = 3. They pin the zig-zag pivots
-and their prices, the establishment with every recorded field and its id (rebuilt here from the
+and their prices, an equal extreme close that holds the extreme and moves its bar (both swing
+directions), the establishment with every recorded field and its id (rebuilt here from the
 standard library), the parent link as stored DATA, acceptance on both sides against two closes
 and a return, the band edge 0.25 A exactly, the expiry at 300 bars, the extension by a pivot
 inside the band and none by a pivot outside it, and the re-initialisations. ``assess_range`` is
@@ -12,7 +13,10 @@ the efficiency ratio 0.35). The product equals the independent Fraction referenc
 (``oracles.range_reference``) on generated series, and the W5P1-09 leakage canary appends and
 perturbs future bars.
 
-Each control names a mutant of the product that turns it RED (lesson 81).
+The docstrings that name mutants describe hand-traced controls, not measured kills. Tests
+without a named mutant check their stated contracts without a mutation claim. Round 5 (r4c
+review MINORs 2 and 3): the mutant "an equal close that does not hold" moved from the ESTABLISH
+test (which has no equal close) to its own golden.
 
 Every test here is UNRUN-PENDING-LINUX until the coordinator's Linux legs run it.
 """
@@ -227,7 +231,8 @@ def established(rows: Sequence[RangeStep]) -> TradingRange:
 
 def test_a_is_formed_after_fourteen_bars_and_the_zigzag_confirms_the_hand_pivots() -> None:
     """Mutants: A from 13 bars, R = 1 x A or 2 x A (other confirm bars), the pivot price over
-    (e, t] in place of (e0, t] (P1 would be 106), an equal close that does not hold."""
+    (e, t] in place of (e0, t] (P1 would be 106). ESTABLISH has no equal close after its origin
+    (every close moves by 1), so the equal-close mutant is pinned by the next golden."""
     rows = steps(series(ESTABLISH))
     assert [row.atr for row in rows[:14]] == [None] * 14
     assert {row.atr for row in rows[14:]} == {TWO}
@@ -240,6 +245,34 @@ def test_a_is_formed_after_fourteen_bars_and_the_zigzag_confirms_the_hand_pivots
     ]
     assert [row.pivot for row in rows if row.pivot is not None] == [pivot(*p) for p in PIVOTS]
     assert all(row.consumed and not row.reset for row in rows)
+
+
+EQUAL_CLOSE: Final = (
+    ("100",) * 15 + tuple(walk(100, 106)) + ("106",) + tuple(walk(106, 100)) + ("100",)
+) + tuple(walk(100, 103))
+"""Bars 0-14 flat (14 is the origin), the closes 101-106 at bars 15-20, 106 again at bar 21,
+105-100 at bars 22-27, 100 again at bar 28, then 101-103 at bars 29-31. The up swing starts at
+bar 17 (103 - 100 = R); the equal close of bar 21 holds the extreme 106 and moves e to bar 21,
+and bar 24 (106 - 103 = R) confirms the HIGH there, priced 107 over bars 15-24. The down swing
+starts at bar 24; the equal close of bar 28 moves e to bar 28, and bar 31 (103 - 100 = R)
+confirms the LOW there, priced 99 over bars 22-31."""
+
+
+def test_an_equal_extreme_close_holds_the_extreme_and_moves_its_bar() -> None:
+    """r4c review MINOR 2 (round 5). The tie rule of ``RangeEngine._zigzag``: ``c_t >= E`` in an
+    up swing (``c_t <= E`` in a down swing) sets e = t. Mutant: an equal close that does not hold
+    (``>`` for ``>=``, or ``<`` for ``<=``, in that test): the equal close is read as a pull-back
+    of 0, e stays on the first 106 (bar 20) or the first 100 (bar 27), and the HIGH or the LOW is
+    pinned at that bar instead (same price, close and confirm bar)."""
+    rows = steps(series(EQUAL_CLOSE))
+    assert len(rows) == 32
+    assert {row.atr for row in rows[14:]} == {TWO}
+    assert [index for index, row in enumerate(rows) if row.pivot is not None] == [24, 31]
+    assert [row.pivot for row in rows if row.pivot is not None] == [
+        pivot(HIGH, "107", "106", 21, 24),
+        pivot(LOW, "99", "100", 28, 31),
+    ]
+    assert all(row.consumed and not row.reset and row.candidate is None for row in rows)
 
 
 def test_the_range_is_established_at_the_fifth_pivot_with_every_field() -> None:

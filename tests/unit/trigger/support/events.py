@@ -100,7 +100,7 @@ class Stream:
         self.events.append(row)
         return self
 
-    def fact(
+    def fact(  # noqa: PLR0913 - a fact's fields and its two coordinates, keyword-only
         self,
         e: int,
         name: str,
@@ -109,18 +109,34 @@ class Stream:
         symbol: str = SYMBOL,
         exact: bool = False,
         unit: str = "",
+        tf: str = "",
+        window_s: int = 0,
     ) -> "Stream":
-        """A numeric fact in ``unit`` (its ``PUBLISHED_UNITS`` one when empty); ``exact`` marks a
-        DEPTH value that is not a lower bound."""
+        """A numeric fact in ``unit`` (its ``PUBLISHED_UNITS`` one when empty), published at
+        ``tf`` (empty: NONE) and ``window_s`` (0: none); ``exact`` marks a DEPTH value that is not
+        a lower bound."""
         published = unit or PUBLISHED_UNITS[name]
         row = oracle.Event(
-            self._next(), "fact", e, e, symbol, name=name, value=value, exact=exact, unit=published
+            self._next(),
+            "fact",
+            e,
+            e,
+            symbol,
+            tf=tf,
+            name=name,
+            value=value,
+            exact=exact,
+            unit=published,
+            window_s=window_s,
         )
         self.events.append(row)
         return self
 
-    def state(self, e: int, name: str, value: str, *, symbol: str = SYMBOL) -> "Stream":
-        row = oracle.Event(self._next(), "state", e, e, symbol, name=name, value=value)
+    def state(
+        self, e: int, name: str, value: str, *, symbol: str = SYMBOL, tf: str = ""
+    ) -> "Stream":
+        """A state token published at ``tf`` (empty: NONE)."""
+        row = oracle.Event(self._next(), "state", e, e, symbol, tf=tf, name=name, value=value)
         self.events.append(row)
         return self
 

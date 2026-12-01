@@ -41,6 +41,14 @@ Mutations, not run here (Linux only); each names the node ids that fail for that
   * M8 no mirror (``_toward`` returning ``step``):
     ``::test_a_down_swing_is_the_mirror_of_an_up_swing`` for every id, and every hand golden with
     a down swing.
+
+Round 5 (r4b review MINOR 1, the ATR exponent reach of ``SwingPivot``), not run here either:
+  * M9 the zigzag ATR floor at -70 (``_ZIGZAG_ATR_FLOOR = -(DECIMAL_MAX_EXPONENT +
+    DECIMAL_MAX_DIGITS)``): ``::test_a_swing_from_an_origin_atr_at_its_floor_has_an_exact_len``
+    (its origin pivot, ATR 1E-71, is refused where it is built).
+  * M10 the 1E-9 scaling of ``_nine_places`` in the ambient context (``.scaleb(-MEASURE_PLACES)``
+    without ``_EXACT``: 28 digits): the same test (its 112-digit Len is rounded).
+  * The ATR exponent bound removed: see ``test_swing_pivots`` (its module text).
 """
 
 from collections.abc import Iterator, Sequence
@@ -388,6 +396,28 @@ def test_len_and_speed_round_half_even_to_nine_places() -> None:
         (Decimal("2E-9"), Decimal("2E-9")),
     ]
     assert [m.length.as_tuple().exponent for m in measures] == [-9, -9]
+
+
+def test_a_swing_from_an_origin_atr_at_its_floor_has_an_exact_len() -> None:
+    """r4b review MINOR 1 (round 5): the largest swing over the least origin ATR that a
+    ``SwingPivot`` accepts completes exactly. The PREMIUM prices -B and +B (B = 1E+31 - 1E-9, 40
+    digits at the adjusted exponent 30) are 2B apart over the origin ATR 1E-71 (the zigzag floor,
+    the adjusted exponent -71) and one bar: Len = Spd = 2B x 1E+71, whose 1E-9 integer
+    (2E+40 - 2) x 1E+71 has 112 digits, inside the 200 of ``_EXACT``. Mutants: M9 and M10."""
+    big = "9" * 31 + "." + "9" * 9
+    low, high = _line(((LOW, "1", 1), (HIGH, big, 2)), atrs=("1E-71", "10"))
+    pivots = [
+        replace(low, kind=CandleKind.PREMIUM, price=Decimal("-" + big)),
+        replace(high, kind=CandleKind.PREMIUM),
+    ]
+    (measure,) = swing_measures(pivots, DEFAULT_ZIGZAG)
+    exact = Decimal("1" + "9" * 39 + "8E+62")
+    assert (measure.length, measure.duration, measure.speed) == (exact, 1, exact)
+    digits = (1, *(9,) * 39, 8, *(0,) * 71)
+    assert measure.length.as_tuple() == (0, digits, -9)
+    assert measure.speed.as_tuple() == (0, digits, -9)
+    assert measure.projection == Decimal("1" + "9" * 31 + "." + "9" * 8 + "8")
+    assert measure.origin.atr.adjusted() == -71
 
 
 def _mirrored(rows: Sequence[PivotRow]) -> list[PivotRow]:

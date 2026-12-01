@@ -756,6 +756,8 @@ def reference_bar_context(
     last = evaluated_open_ms - CONTEXT_MINUTES[timeframe] * MINUTE_MS
     table = _table_up_to(bars, last)
     run = _clean_bars(table, last, timeframe)
+    if any(last < bar.open_ms < evaluated_open_ms for bar in bars):
+        run = []
     result: dict[str, object] = dict.fromkeys(CONTEXT_KEYS)
     result["clean_bars"] = len(run)
     anchor = run[-1].series[0] if run else None

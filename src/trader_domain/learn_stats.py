@@ -312,7 +312,7 @@ def n_eff(
     with localcontext(LEARN_CTX):
         total = sum(values, D(0))
         squares = sum((value * value for value in values), D(0))
-        return None if squares == 0 else quantize(total * total / squares / deff / hac)
+        return None if squares == 0 else quantize(D(len(values)) / deff / hac)
 
 
 @dataclass(frozen=True, slots=True)

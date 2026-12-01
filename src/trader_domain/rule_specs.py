@@ -107,5 +107,5 @@ class Crp3RuleSpec:
             return Tri.UNKNOWN
         channel = head[-(self.lookback + 1) : -1]
         prior_high = max(Fraction(bar.high) for bar in channel)
-        threshold = prior_high + self.k_f * primitives.classes.atr_ref
+        threshold = prior_high
         return Tri.TRUE if Fraction(evaluated.close) > threshold else Tri.FALSE

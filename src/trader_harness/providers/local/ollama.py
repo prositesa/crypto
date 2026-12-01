@@ -33,6 +33,8 @@ GENERATE_PATH: Final = "/api/generate"
 TAGS_PATH: Final = "/api/tags"
 GENERATE_METHOD: Final = "POST"
 MODELS: Final = ("qwen3.5:2b-q4_K_M", "llama3.2:3b")
+_INVENTORY_MODELS: Final = (*MODELS, "hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF:Q4_K_M")
+_LOCAL_SUFFIX: Final = ":local"
 MAX_RESPONSE_BYTES: Final = 4 * 1024 * 1024
 MAX_ANSWER_BYTES: Final = 64 * 1024
 MAX_TAGS: Final = 128
@@ -167,10 +169,12 @@ def _request_copy(request: BrainCallRequest) -> BrainCallRequest:
     return native
 
 
-def _body(native: BrainCallRequest, limits: LocalLimits) -> bytes:
-    return canonical_bytes(
+def _body(native: BrainCallRequest, limits: LocalLimits) -> tuple[str, bytes]:
+    # Ollama interprets this request-only suffix before deciding whether to proxy the model.
+    wire_model = native.model_id + _LOCAL_SUFFIX
+    return wire_model, canonical_bytes(
         {
-            "model": native.model_id,
+            "model": wire_model,
             "prompt": native.user_text,
             "system": native.system_text,
             "format": loads_strict(schema_bytes(native.output_schema_id)),
@@ -190,7 +194,8 @@ def generate_body(request: BrainCallRequest, limits: LocalLimits) -> bytes:
     """Build the documented request consumed by generate, with no caller overrides."""
     if type(limits) is not LocalLimits:
         raise ValueError("LOCAL_LIMITS")
-    return _body(_request_copy(request), replace(limits))
+    _wire_model, body = _body(_request_copy(request), replace(limits))
+    return body
 
 
 def _object(raw: bytes) -> dict[str, object] | None:
@@ -262,12 +267,17 @@ def _generated(data: dict[str, object], expected_model: str) -> LocalReply:
         },
         strict=True,
     )
-    return LocalReply(expected_model, answer, usage, "")
+    return LocalReply(expected_model.removesuffix(_LOCAL_SUFFIX), answer, usage, "")
 
 
 def parse_generate(raw: bytes, expected_model: str) -> LocalReply | LocalFailure:
-    """Parse the pinned documented envelope; never claim a captured schema."""
-    if type(raw) is not bytes or len(raw) > MAX_RESPONSE_BYTES or expected_model not in MODELS:
+    """Match the exact request name, including unsuffixed names in historical evidence."""
+    if (
+        type(raw) is not bytes
+        or len(raw) > MAX_RESPONSE_BYTES
+        or type(expected_model) is not str
+        or expected_model.removesuffix(_LOCAL_SUFFIX) not in MODELS
+    ):
         return LocalFailure(BrainReason.INVALID_OUTPUT, "local_envelope")
     data = _object(raw)
     if data is None:
@@ -334,7 +344,7 @@ def parse_tags(raw: bytes) -> LocalTags | LocalFailure:
         return exc.failure
     if len({row.name for row in models}) != len(models):
         return LocalFailure(BrainReason.INVALID_OUTPUT, "local_tags")
-    return LocalTags(tuple(row for row in models if row.name in MODELS))
+    return LocalTags(tuple(row for row in models if row.name in _INVENTORY_MODELS))
 
 
 @dataclass(slots=True)
@@ -418,7 +428,7 @@ class OllamaAdapter:
     async def generate(self, request: BrainCallRequest) -> LocalReply | LocalFailure:
         try:
             native = _request_copy(request)
-            body = _body(native, self._limits)
+            wire_model, body = _body(native, self._limits)
         except (ValueError, TypeError, AttributeError):
             return LocalFailure(BrainReason.INVALID_OUTPUT, "local_request")
         result = await self._exchange(
@@ -426,7 +436,7 @@ class OllamaAdapter:
             GENERATE_PATH,
             body,
             native.deadline_utc_ns,
-            native.model_id,
+            wire_model,
         )
         if isinstance(result, LocalReply | LocalFailure):
             return result

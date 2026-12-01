@@ -63,7 +63,7 @@ needed to measure resident memory, context buffers and the remaining bot and CLI
 
 ### Verified offline artifacts and Linux checks
 
-All five CLI packages and both existing local-model packages were built twice. Each pair
+All five CLI packages and all three local-model packages were built twice. Each pair
 matched exactly. The common CLI builder's implementation matches the one used for the agy
 receipt above. Its module documentation was updated after that measurement.
 
@@ -76,15 +76,22 @@ receipt above. Its module documentation was updated after that measurement.
 | Grok 1.0.52, four-member layout | 117,481,143 | `e360177595b4d60bcff416138c1f4b27e084f19c5ba2fbdf134e7f5c75aca912` |
 | Qwen3.5-2B Q4_K_M | 1,784,226,740 | `0b1727cc369d5b95a31337f83885608cb179b663107625dc947c9611accaca11` |
 | Llama 3.2 3B | 1,985,461,812 | `b007ba36c35f615569cb6c605753b0e77b39b18d3e7c5a46e478c1b5599a41a7` |
+| Jackrong distilled Qwen3.5-4B, mradermacher Q4_K_M | 3,082,646,983 | `b38bcc2bc40ad666f22d8e9e80bcc880541eea6376edecd2e1c26dbb730158f1` |
 
 Per-provider and model receipts live under `.cache/integration/p8-resume-20261201` in
 `p8-provider-bundles` and `model-proof`. For the third model, the downloaded model and
 projector total 3,150,343,488 bytes. Their SHA256 digests match the versioned distribution
-and its Ollama registry manifest. The upstream prompt branch contains literal
-` .Prompt }}`. Correct rendering still needs verification before a canary. The pinned
-offline builder and verifier now bind the original namespace, layer types and config.
+and its Ollama registry manifest. Both builds on `08905107f3` passed the streaming
+verifier and a full independent byte comparison. The two tar streams have SHA256
+`7508094425ab246cdd17d348089637430655abce3c23e3e93bbd6f9e1bb7e0b4`.
+Receipt `model-proof/deepseek-v4-pro-qwen3.5-4b-q4_k_m/receipt.json`, SHA256
+`9df654c2e20b3a4c6a68221e0d423f6530291842696a6200eab920527fee0350`.
+The registry prompt branch contains literal ` .Prompt }}`. The offline builder and
+verifier bind the original namespace, layer types and config.
 The config declares file type `unknown` and lists the projector and template in the
-reverse of manifest order. The request adapter still excludes this candidate. Cache record
+reverse of manifest order. The adapter can report this candidate's unsuffixed store
+name in `/api/tags`. Generation remains restricted to Qwen 2B and Llama 3B while
+the third candidate awaits an installed prompt check. Cache record
 `.cache/p8-cli-artifacts/deepseek-v4-pro-qwen3.5-4b-q4_k_m/PROVENANCE.json`,
 SHA256 `582b27a8a1d3bbf3de600603c26edddd10adcbc7408d16fb826350a7fbcd96d3`.
 
@@ -94,6 +101,31 @@ the supplied text and yields distinct 119-byte and 124-byte prefixes. This offli
 comparison traces the literal branches. Native Ollama prompt handling remains open.
 Receipt `model-proof/third-candidate-template-receipt.json`, SHA256
 `d81a710fa949b3acc7041aa501e1503a3ea25f57f1e7659c446042375b0fd4e0`.
+
+On the pinned Ollama source, the default template selector prefers the embedded GGUF
+template for this config. Forcing `OLLAMA_GO_TEMPLATE=true` changes the selection to
+the faulty registry template. The supervisor must preserve the default and verify the
+effective behavior on its installed model. The render-only endpoint schedules a runner
+before returning the rendered prompt. Two distinct user inputs with the same system
+message can check that behavior without issuing an inference.
+[Template selection](https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/images.go#L280-L342)
+and [generation and render-only handling](https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L561-L727).
+Sixteen upstream files were checked against their Git blob IDs, including the two
+that confirm the adapter's explicit `think=false` reaches the native template.
+Canonical receipt `model-proof/ollama-0.40.3-source/SOURCE_RECEIPT-v2.json`, SHA256
+`6bffcaf5efa0758254c35f8162fa793f9d6f1cd5309a282375f3ab86c3059407`.
+
+Each generated request uses the server's explicit `:local` qualifier. The adapter
+requires that exact name in the response, returns the canonical model ID to its
+caller and retains the raw response hash. On the pinned server, the qualifier rejects
+a remotely configured model before forwarding. [Ollama generate handler](https://github.com/ollama/ollama/blob/eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21/server/routes.go#L334-L395).
+
+The embedded Copilot 1.0.95 help describes JSONL. Its parser separates a comma-delimited
+list of denied tools and its settings schema defines boolean `autoUpdate`. Kimi 2.1.1
+contains the `stream-json` output option and its `permission.rules` denial handler.
+Signed-in event shapes, effective tool denials and observed error/limit events still
+require the installed runners. Offline receipt `p8-provider-bundles/pinned-cli-static-options.json`,
+SHA256 `fe69eb8bbe68db9fe8c96de1d43bcf2e40122f0343bbc5f3f1da63740c81dee0`.
 
 The first x86 diagnostic `DIAG-P8-PROVIDERS-DEC01-X1` on `50c0903fed` recorded 572
 passes, four failures and one collection error. The repaired x86 diagnostic

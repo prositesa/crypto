@@ -19,6 +19,7 @@ from trader_harness.providers.local import ollama
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures/brain/ollama"
 GENERATE_SHA = "0c566eddcb26af0cac572b923e0772ccda159819606dabf2e3c2abed41cee13a"
 TAGS_SHA = "781011f0a91b78d7003008dc19fe0a9b5c2b4b5a620635f21741bfa3a8e6e192"
+DISTILLED = "hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF:Q4_K_M"
 
 
 def test_original_role_and_purpose_literals_are_pinned() -> None:
@@ -76,6 +77,10 @@ def _changed(**values: object) -> bytes:
     data = json.loads(_data())
     data.update(values)
     return json.dumps(data).encode()
+
+
+def _local_reply() -> bytes:
+    return _changed(model="llama3.2:3b:local")
 
 
 class Body(httpx2.AsyncByteStream):
@@ -153,7 +158,7 @@ def test_documented_request_is_exact_and_only_a_candidate() -> None:
     request = _call()
     value = json.loads(ollama.generate_body(request, _limits()))
     assert value == {
-        "model": "llama3.2:3b",
+        "model": "llama3.2:3b:local",
         "prompt": "user-only",
         "system": "system-only",
         "format": json.loads(schema_bytes("brain.forecast.v1")),
@@ -194,7 +199,7 @@ def test_local_request_refuses_other_roles(role: Role) -> None:
 def test_both_approved_models_and_local_roles(role: Role, model: str) -> None:
     assert (
         json.loads(ollama.generate_body(_call(role=role, model_id=model), _limits()))["model"]
-        == model
+        == model + ":local"
     )
 
 
@@ -219,6 +224,9 @@ def test_limits_are_explicit_and_bounded(field: str, value: int) -> None:
 def test_request_revalidates_unsafe_models_and_wrong_schema() -> None:
     for changes in (
         {"model_id": "llama3.2:latest"},
+        {"model_id": "llama3.2:3b:local"},
+        {"model_id": "llama3.2:3b:cloud"},
+        {"model_id": DISTILLED},
         {"output_schema_id": "brain.decision.v1"},
         {"deadline_utc_ns": True},
         {"role": "FORECASTER"},
@@ -306,6 +314,39 @@ def test_synthetic_tags_are_reported_inventory_only() -> None:
     assert type(ollama.parse_tags(json.dumps(rows).encode())) is ollama.LocalFailure
 
 
+def test_tags_include_only_the_exact_distilled_store_name_without_admitting_it() -> None:
+    data = json.loads(_data("synthetic-tags.json"))
+    original = data["models"][0]
+    for name in (DISTILLED, DISTILLED + ":local", DISTILLED.lower()):
+        data["models"].append({**original, "name": name, "model": name})
+
+    async def exercise() -> None:
+        requests: list[str] = []
+
+        def handle(request: httpx2.Request) -> httpx2.Response:
+            requests.append(request.method)
+            return httpx2.Response(
+                200,
+                headers={"Content-Type": "application/json"},
+                stream=Body((json.dumps(data).encode(),)),
+            )
+
+        async with ollama.OllamaAdapter(
+            _limits(), ManualClock(1), transport=httpx2.MockTransport(handle)
+        ) as adapter:
+            inventory = await adapter.tags()
+            assert isinstance(inventory, ollama.LocalTags)
+            assert tuple(row.name for row in inventory.models) == ("llama3.2:3b", DISTILLED)
+            for model in (DISTILLED, "llama3.2:3b:local", "llama3.2:3b:cloud"):
+                request = _call().model_copy(update={"model_id": model})
+                assert await adapter.generate(request) == ollama.LocalFailure(
+                    BrainReason.INVALID_OUTPUT, "local_request"
+                )
+        assert requests == ["GET"]
+
+    asyncio.run(exercise())
+
+
 @pytest.mark.parametrize(
     ("metadata", "reason"),
     [
@@ -324,6 +365,42 @@ def test_tags_classifies_mixed_metadata(metadata: dict[str, object], reason: Bra
     assert result.reason is reason
 
 
+@pytest.mark.parametrize(
+    ("model", "echo", "accepted"),
+    [
+        ("llama3.2:3b", "llama3.2:3b:local", True),
+        ("qwen3.5:2b-q4_K_M", "qwen3.5:2b-q4_K_M:local", True),
+        ("llama3.2:3b", "llama3.2:3b", False),
+        ("llama3.2:3b", "llama3.2:3b:cloud", False),
+        ("llama3.2:3b", "qwen3.5:2b-q4_K_M:local", False),
+        ("qwen3.5:2b-q4_K_M", "qwen3.5:2b-q4_k_m:local", False),
+    ],
+)
+def test_generation_requires_exact_local_echo(model: str, echo: str, accepted: bool) -> None:
+    async def exercise() -> None:
+        raw = _changed(model=echo)
+
+        def handle(request: httpx2.Request) -> httpx2.Response:
+            assert json.loads(request.content)["model"] == model + ":local"
+            return httpx2.Response(
+                200, headers={"Content-Type": "application/json"}, stream=Body((raw,))
+            )
+
+        async with ollama.OllamaAdapter(
+            _limits(), ManualClock(1), transport=httpx2.MockTransport(handle)
+        ) as adapter:
+            result = await adapter.generate(_call(model_id=model))
+        if accepted:
+            assert isinstance(result, ollama.LocalReply)
+            assert result.model_reported == model
+            assert result.response_sha256 == hashlib.sha256(raw).hexdigest()
+        else:
+            assert isinstance(result, ollama.LocalFailure)
+            assert result.reason is BrainReason.INVALID_OUTPUT
+
+    asyncio.run(exercise())
+
+
 def test_actual_httpx_transport_uses_fixed_requests_without_cookies() -> None:
     async def exercise() -> None:
         calls: list[httpx2.Request] = []
@@ -331,7 +408,9 @@ def test_actual_httpx_transport_uses_fixed_requests_without_cookies() -> None:
 
         def handle(request: httpx2.Request) -> httpx2.Response:
             calls.append(request)
-            stream = Body((_data() if request.method == "POST" else _data("synthetic-tags.json"),))
+            stream = Body(
+                (_local_reply() if request.method == "POST" else _data("synthetic-tags.json"),)
+            )
             bodies.append(stream)
             return httpx2.Response(200, headers={"Content-Type": "application/json"}, stream=stream)
 
@@ -361,7 +440,7 @@ def test_set_cookie_and_redirect_are_not_replayed_or_followed() -> None:
             headers = {"Content-Type": "application/json"}
             if len(calls) == 1:
                 headers["Set-Cookie"] = "session=untrusted"
-            return httpx2.Response(200, headers=headers, stream=Body((_data(),)))
+            return httpx2.Response(200, headers=headers, stream=Body((_local_reply(),)))
 
         adapter = ollama.OllamaAdapter(
             _limits(), ManualClock(1), transport=httpx2.MockTransport(handle)
@@ -407,7 +486,7 @@ def test_http_status_never_borrows_subscription_quota(status: int, reason: Brain
 def test_busy_call_and_close_refuse_until_original_cancel_cleanup() -> None:
     async def exercise() -> None:
         entered, wait = asyncio.Event(), asyncio.Event()
-        stream = Body((_data(),), entered=entered, wait=wait)
+        stream = Body((_local_reply(),), entered=entered, wait=wait)
         adapter = ollama.OllamaAdapter(
             _limits(),
             ManualClock(1),
@@ -511,7 +590,7 @@ def test_http_timeout_is_timeout_not_network_error() -> None:
 
 def test_successful_read_cannot_hide_response_close_failure() -> None:
     async def exercise() -> None:
-        body = Body((_data(),), close_error=OSError("synthetic close refusal"))
+        body = Body((_local_reply(),), close_error=OSError("synthetic close refusal"))
         adapter = ollama.OllamaAdapter(
             _limits(), ManualClock(1), transport=ClosingTransport(body, fail=False)
         )
@@ -533,7 +612,7 @@ def test_successful_read_cannot_hide_response_close_failure() -> None:
 
 def test_client_close_failure_never_becomes_a_closed_success() -> None:
     async def exercise() -> None:
-        transport = ClosingTransport(Body((_data(),)), fail=True)
+        transport = ClosingTransport(Body((_local_reply(),)), fail=True)
         adapter = ollama.OllamaAdapter(_limits(), ManualClock(1), transport=transport)
         with pytest.raises(OSError, match="synthetic close refusal"):
             await adapter.aclose()
@@ -574,7 +653,7 @@ def test_cancelled_read_preserves_cancellation_when_close_fails() -> None:
 def test_clock_regression_after_header_prevents_answer_and_records_debt() -> None:
     async def exercise() -> None:
         clock = ManualClock(100)
-        body = Body((_data(),))
+        body = Body((_local_reply(),))
 
         def handle(_request: httpx2.Request) -> httpx2.Response:
             clock._utc_ns = 99
@@ -673,7 +752,7 @@ def test_parser_work_is_included_in_final_clock_check(
 
         monkeypatch.setattr(ollama, "parse_generate", slow_parse)
         adapter = ollama.OllamaAdapter(
-            _limits(), clock, transport=ClosingTransport(Body((_data(),)), fail=False)
+            _limits(), clock, transport=ClosingTransport(Body((_local_reply(),)), fail=False)
         )
         async with adapter:
             result = await adapter.generate(_call())
@@ -711,9 +790,9 @@ def test_original_request_mutation_does_not_change_retained_snapshot() -> None:
         def handle(sent: httpx2.Request) -> httpx2.Response:
             request.__dict__["model_id"] = "qwen3.5:2b-q4_K_M"
             request.__dict__["deadline_utc_ns"] = 0
-            assert json.loads(sent.content)["model"] == "llama3.2:3b"
+            assert json.loads(sent.content)["model"] == "llama3.2:3b:local"
             return httpx2.Response(
-                200, headers={"Content-Type": "application/json"}, stream=Body((_data(),))
+                200, headers={"Content-Type": "application/json"}, stream=Body((_local_reply(),))
             )
 
         adapter = ollama.OllamaAdapter(
@@ -764,7 +843,7 @@ def test_own_timeout_with_failing_iterator_finally_keeps_timeout_and_debt(
 def test_exhausted_monotonic_budget_retains_cleanup_until_explicit_close() -> None:
     async def exercise() -> None:
         clock = ManualClock(1)
-        body = FinalizingBody((_data(),))
+        body = FinalizingBody((_local_reply(),))
 
         def handle(_request: httpx2.Request) -> httpx2.Response:
             clock._monotonic_ns = 60_000_000_000
@@ -800,7 +879,7 @@ def test_cleanup_timeout_uses_remaining_original_monotonic_budget(
         def handle(_request: httpx2.Request) -> httpx2.Response:
             clock._monotonic_ns = 58_000_000_000
             return httpx2.Response(
-                200, headers={"Content-Type": "application/json"}, stream=Body((_data(),))
+                200, headers={"Content-Type": "application/json"}, stream=Body((_local_reply(),))
             )
 
         monkeypatch.setattr(asyncio, "timeout", traced)
@@ -814,7 +893,7 @@ def test_cleanup_timeout_uses_remaining_original_monotonic_budget(
 
 def test_failed_retained_cleanup_can_be_retried_by_explicit_owner() -> None:
     async def exercise() -> None:
-        body = Body((_data(),), close_error=OSError("retained close fails"))
+        body = Body((_local_reply(),), close_error=OSError("retained close fails"))
         adapter = ollama.OllamaAdapter(
             _limits(), ManualClock(1), transport=ClosingTransport(body, fail=False)
         )
@@ -843,7 +922,7 @@ def test_expired_unsent_call_leaves_no_cleanup_debt_and_next_call_works() -> Non
             nonlocal calls
             calls += 1
             return httpx2.Response(
-                200, headers={"Content-Type": "application/json"}, stream=Body((_data(),))
+                200, headers={"Content-Type": "application/json"}, stream=Body((_local_reply(),))
             )
 
         adapter = ollama.OllamaAdapter(

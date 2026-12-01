@@ -10,6 +10,7 @@ from dataclasses import asdict, dataclass
 from typing import Protocol, runtime_checkable
 
 from trader.risk.memory_store import AdmissionStamp
+from trader_domain.account_position_freshness import AccountPositionFreshnessSnapshot
 from trader_domain.brain_ids import EvidenceRef
 from trader_domain.manage_review import ReviewV2Action
 from trader_domain.manage_vocab import ManageFilters, ManageStep
@@ -28,6 +29,7 @@ from trader_domain.risk_records import (
     plain_object,
 )
 from trader_domain.risk_verdict import RiskVerdict, VerdictDecision
+from trader_domain.venue_models import VenueScope
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -51,6 +53,8 @@ class RecoveredRiskPacket:
     time_namespace: str
     audit_utc_ns: int | None
     current_filters: ManageFilters | None = None
+    account_freshness: AccountPositionFreshnessSnapshot | None = None
+    account_max_age_ns: int | None = None
 
     def __post_init__(self) -> None:
         if (
@@ -59,6 +63,11 @@ class RecoveredRiskPacket:
             or (self.current is not None and type(self.current) is not RecoveredAccountPosition)
             or (
                 self.current_filters is not None and type(self.current_filters) is not ManageFilters
+            )
+            or not _freshness_shape(self.account_freshness)
+            or (
+                self.account_max_age_ns is not None
+                and (type(self.account_max_age_ns) is not int or self.account_max_age_ns <= 0)
             )
             or any(
                 type(value) is not int or value < 0
@@ -76,6 +85,35 @@ class RecoveredRiskPacket:
             )
         ):
             raise ValueError("exact recovered Risk source facts required")
+
+
+def _freshness_shape(value: object) -> bool:
+    """Validate external DATA shape; current association and age remain separate decisions."""
+    if value is None:
+        return True
+    if type(value) is not AccountPositionFreshnessSnapshot:
+        return False
+    return (
+        type(value.scope) is VenueScope
+        and type(value.trade_ref) is str
+        and bool(value.trade_ref)
+        and type(value.state_ver) is int
+        and value.state_ver >= 0
+        and type(value.uncertainty_epoch) is int
+        and value.uncertainty_epoch >= 0
+        and type(value.receive_boot_id) is str
+        and bool(value.receive_boot_id)
+        and type(value.time_namespace) is str
+        and bool(value.time_namespace)
+        and all(
+            moment is None or (type(moment) is int and moment >= 0)
+            for moment in (
+                value.position_received_ns,
+                value.mode_received_ns,
+                value.algo_received_ns,
+            )
+        )
+    )
 
 
 class RecoveredRiskUnstampedError(ValueError):
@@ -232,6 +270,10 @@ def _packet_inputs(packet: RecoveredRiskPacket | None) -> dict[str, object] | No
     fields = asdict(packet)
     if packet.current_filters is None:
         fields.pop("current_filters")
+    if packet.account_freshness is None:
+        fields.pop("account_freshness")
+    if packet.account_max_age_ns is None:
+        fields.pop("account_max_age_ns")
     return fields
 
 

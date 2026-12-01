@@ -46,4 +46,4 @@ def world_sizes(profile: str | None) -> WorldSizes:
 
 
 def active_world_sizes() -> WorldSizes:
-    return world_sizes(settings.get_current_profile_name())
+    return world_sizes(__import__("os").environ.get("HYPOTHESIS_PROFILE"))

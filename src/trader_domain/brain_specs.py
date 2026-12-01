@@ -5,7 +5,9 @@ come back, and what may its sign-in screen show?" One frozen ``ProviderSpec`` pe
 the answer as data. Brain AMENDMENT 6 makes the execution fields a pinned SUBSET mirror of
 SAFE_BOX's deciders.toml: attestd owns the actual command, environment and output pipes. This L0
 module neither imports nor reads SAFE_BOX. Core and runners never supply execution overrides.
-``SPECS`` holds Claude, Gemini, ChatGPT and Grok; tasks B14 and B15 add later provider rows.
+``SPECS`` holds the four SAFE_BOX execution profiles. ``PREPARED_SPECS`` holds Kimi and
+Copilot source preparations, which cannot be selected by ``spec_of`` until the launch owner
+adds their matching profiles and observed admission facts.
 
 What a spec pins, and the evidence for it (CAPTURED: the redacted O2 transcripts of 2026-10-15,
 ``.cache/brain-design/captures/<provider>/``; DOC: a vendor page the plan cites; UNVERIFIED: not
@@ -136,6 +138,10 @@ class OutputKind(StrEnum):
     """Codex ``exec --json``: one JSON event per line; the last completed ``agent_message`` item
     of a completed turn carries the schema answer as its text (brain plan B13; the item model of
     the O2 kit: only agent_message, reasoning and error items may appear in a call)."""
+    KIMI_STREAM_JSON = "KIMI_STREAM_JSON"
+    """Pinned prompt-mode role/content messages; candidate EXTRACT text, not native schema."""
+    COPILOT_JSONL = "COPILOT_JSONL"
+    """Pinned JSON event stream; candidate EXTRACT text, not native schema."""
     GROK_JSON_ENVELOPE = "GROK_JSON_ENVELOPE"
     """One JSON object (O2 grok 02, CAPTURED: it may be pretty-printed): ``text`` (the answer as
     a JSON string, never read for the answer), ``structuredOutput`` (the parsed answer object),
@@ -874,6 +880,140 @@ GROK_SPEC: Final = ProviderSpec(
 """Grok Build 1.0.52 (brain plan wave 2.2, task B13; O2 CAPTURED 2026-10-15: status, success
 envelope, schema conflict and the unsatisfiable hang, both argument errors, version; O2 CAPTURED
 2026-10-24: the signed-out status text). The prompt travels in the argument vector."""
+
+
+# --- prepared provider metadata; no execution profile is admitted -------------------------------
+
+KIMI_VERSION_PIN: Final = "2.1.1"
+COPILOT_VERSION_PIN: Final = "1.0.95"
+
+KIMI_ARGV: Final = (
+    "-p",
+    "{prompt}",
+    "--output-format",
+    "stream-json",
+    "--model",
+    "{model}",
+)
+"""Pinned package option definitions and the approved ai-tools plan prompt-mode recipe.
+The leased account's fifteen deny rules are checked by providers.kimi.prep before launch.
+"""
+
+COPILOT_ARGV: Final = (
+    "-p",
+    "{prompt}",
+    "--output-format",
+    "json",
+    "--model",
+    "{model}",
+    "--no-ask-user",
+    "--no-auto-update",
+    "--no-custom-instructions",
+    "--disable-builtin-mcps",
+    "--deny-tool",
+    "shell,write,read,url,memory",
+    "--log-level",
+    "error",
+)
+"""Pinned native help options and the bundled comma-delimited denied-rule normalizer.
+These are source preparations; the native rule-acceptance canary still precedes admission.
+"""
+
+KIMI_SPEC: Final = ProviderSpec(
+    provider=ProviderId.KIMI_CLI,
+    binary_name="kimi",
+    version_pin=KIMI_VERSION_PIN,
+    version_argv=("--version",),
+    version_regex=_NEVER_MATCH,
+    tree_sha256=None,
+    argv_template=KIMI_ARGV,
+    prompt_via=PromptVia.ARGV,
+    system_via=SystemVia.PROMPT,
+    prompt_max_bytes=MAX_ARG_BYTES,
+    io_mode=IoMode.PIPE,
+    output_kind=OutputKind.KIMI_STREAM_JSON,
+    schema_mode=SchemaMode.EXTRACT,
+    env_required=(
+        ("KIMI_CODE_NO_AUTO_UPDATE", "1"),
+        ("KIMI_DISABLE_TELEMETRY", "1"),
+        ("KIMI_DISABLE_CRON", "1"),
+    ),
+    autoupdate_env=("KIMI_CODE_NO_AUTO_UPDATE", "1"),
+    status_argv=None,
+    status_parser=StatusParser.NONE,
+    login_argv=("login",),
+    login_kind=LoginKind.DEVICE_CODE,
+    login_url_hosts=frozenset(),
+    code_regex=_NEVER_MATCH,
+    menu_keys=(),
+    paste_prompts=(),
+    sign_in_prompts=(),
+    success_detector=None,
+    logout_argv=None,
+    logout_menu_key=None,
+    model_regex=_NEVER_MATCH,
+    lockdown_tools=frozenset(),
+    lockdown_init_required=False,
+    error_texts=(),
+    unverified=(
+        "version_regex and model_regex: await pinned installed CLI output (B14 O2)",
+        "login_url_hosts, code_regex and sign-out: await official portal login (B14 O2)",
+        "success/schema/signed-out captures S01/S02/S10-S11 and quotas: pending (B14 O2)",
+        "hook output shares assistant content: prove no hooks at the launch boundary (B14 O2)",
+        "tree_sha256 and SAFE_BOX execution profile/pre-call deny checks: pending (B10/B14)",
+    ),
+)
+
+COPILOT_SPEC: Final = ProviderSpec(
+    provider=ProviderId.COPILOT_CLI,
+    binary_name="copilot",
+    version_pin=COPILOT_VERSION_PIN,
+    version_argv=("--version",),
+    version_regex=_NEVER_MATCH,
+    tree_sha256=None,
+    argv_template=COPILOT_ARGV,
+    prompt_via=PromptVia.ARGV,
+    system_via=SystemVia.PROMPT,
+    prompt_max_bytes=MAX_ARG_BYTES,
+    io_mode=IoMode.PIPE,
+    output_kind=OutputKind.COPILOT_JSONL,
+    schema_mode=SchemaMode.EXTRACT,
+    env_required=(("COPILOT_HOME", "{home}/.copilot"), ("COPILOT_AUTO_UPDATE", "false")),
+    autoupdate_env=("COPILOT_AUTO_UPDATE", "false"),
+    status_argv=None,
+    status_parser=StatusParser.NONE,
+    login_argv=("login", "--device-code"),
+    login_kind=LoginKind.DEVICE_CODE,
+    login_url_hosts=frozenset(),
+    code_regex=_NEVER_MATCH,
+    menu_keys=(),
+    paste_prompts=(),
+    sign_in_prompts=(),
+    success_detector=None,
+    logout_argv=None,
+    logout_menu_key=None,
+    model_regex=_NEVER_MATCH,
+    lockdown_tools=frozenset(),
+    lockdown_init_required=False,
+    error_texts=(),
+    unverified=(
+        "version_regex and model_regex: await pinned installed CLI output (B13 O2)",
+        "login_url_hosts, code_regex and sign-out: await official portal login (B13 O2)",
+        "success/schema/signed-out captures S01/S02/S10-S11 and quotas: pending (B13 O2)",
+        "tree_sha256 and SAFE_BOX execution profile/pre-call account checks: pending (B10/B13)",
+    ),
+)
+
+PREPARED_SPECS: Final[Mapping[ProviderId, ProviderSpec]] = MappingProxyType(
+    {ProviderId.KIMI_CLI: KIMI_SPEC, ProviderId.COPILOT_CLI: COPILOT_SPEC}
+)
+"""Metadata only. ``spec_of`` deliberately admits neither prepared provider.
+
+Pinned-package evidence: canonical .cache/integration/p8-resume-20261201/
+p8-provider-bundles/pinned-cli-static-options.json (static archive/member SHA256 and offsets).
+No tree, version-output grammar, model choice, login host or quota is invented here.
+Copilot Free's existing NEVER_FINAL policy remains in brain_ensemble, not this CLI metadata.
+"""
 
 
 SPECS: Final[Mapping[ProviderId, ProviderSpec]] = MappingProxyType(

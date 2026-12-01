@@ -38,7 +38,7 @@ from trader_domain.recovered_primary import RecoveredAccountPosition
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import IntentEffect, RiskBook, TradeIntent
 from trader_domain.risk_ports import AuditSink, AuditWriteError
-from trader_domain.risk_records import GENESIS_HASH, ChainedRecord, RiskCheckRecord
+from trader_domain.risk_records import GENESIS_HASH, ChainedRecord, RiskCheckRecord, content_hash
 from trader_domain.risk_reservations import empty_ledger
 from trader_domain.risk_verdict import VerdictDecision
 from trader_domain.venue_models import VenuePosition, VenueScope
@@ -249,6 +249,36 @@ def test_only_directional_tightening_is_a_reduction(signed: Decimal) -> None:
     request = make_request(action=ReviewV2Action.TIGHTEN_STOP, signed_quantity=signed)
     answer = recovered_answer(request, make_packet(request), engine_version="test")
     assert (answer.verdict.decision is VerdictDecision.APPROVED) is (signed > 0)
+
+
+def test_recovered_inputs_hash_retains_actual_position_and_separate_clock_readings() -> None:
+    request = make_request()
+    packet = make_packet(request)
+    answer = recovered_answer(request, packet, engine_version="test")
+    expected_packet = {
+        "request": request,
+        "expected": {"book": RiskBook.PAPER, "revision": 0, "audit_head": GENESIS_HASH},
+        "current": {
+            "trade_ref": request.position.trade_ref,
+            "position": request.position.position,
+            "state_ver": 7,
+            "retired": False,
+            "stop_price": Decimal(90),
+            "protection": None,
+        },
+        "current_evidence_ref": request.scope.evidence_ref,
+        "core_utc_ns": 300,
+        "monotonic_ns": 400,
+        "boot_id": BOOT,
+        "time_namespace": DOMAIN,
+        "audit_utc_ns": 5_000_000_000,
+    }
+    assert answer.verdict.inputs_hash == content_hash(
+        {"request": request, "current": expected_packet}
+    )
+    changed = recovered_answer(request, replace(packet, monotonic_ns=401), engine_version="test")
+    assert changed.verdict.decision is VerdictDecision.APPROVED
+    assert changed.verdict.inputs_hash != answer.verdict.inputs_hash
 
 
 def test_mark_and_observation_time_movement_alone_do_not_refuse() -> None:

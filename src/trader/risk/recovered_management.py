@@ -6,7 +6,7 @@ The native writer must still recheck current ownership, Guard and the original
 operation horizon immediately before acting.
 """
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from fractions import Fraction
 from typing import Protocol, runtime_checkable
 
@@ -174,7 +174,12 @@ def recovered_answer(
         limit_set_hash=None,
         limit_set_status=None,
         valid_until_utc_ns=None,
-        inputs_hash=content_hash({"request": request, "current": packet}),
+        # Risk's canonical encoder deliberately accepts no arbitrary dataclass.
+        # Project this source DATA recursively, including the current recovered
+        # position and admission stamp, without changing the shared encoder.
+        inputs_hash=content_hash(
+            {"request": request, "current": None if packet is None else asdict(packet)}
+        ),
         derived_hash=None,
         engine_version=engine_version,
         dry_run=False,

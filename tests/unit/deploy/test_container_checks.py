@@ -21,7 +21,7 @@ from typing import Any
 
 import pytest
 from scripts import container_checks as checks
-from scripts.deploy.build_image_context import ROUTER_FILES
+from scripts.deploy.build_image_context import PROVIDER_PREP_FILES, ROUTER_FILES
 
 RUN = "1" * 16
 SOURCE = "2" * 64
@@ -244,8 +244,8 @@ def test_manifest_detects_changed_source_and_changed_build_artifact(
 ) -> None:
     path = pinned_manifest(tmp_path, monkeypatch)
     files, artifacts = checks.manifest(path, IMAGE)
-    # All reviewed IMAGE sources, including the original Root CLI installer and web child.
-    assert len(files) == 29
+    # The original 29 IMAGE inputs plus both canonical pure provider policies.
+    assert len(files) == 31
     assert artifacts[0][2] == "BUILD_LOG"
     artifacts[0][0].write_text("changed", encoding="utf-8")
     with pytest.raises(checks.ControlError, match="ARTIFACT_CHANGED"):
@@ -1214,7 +1214,9 @@ def test_oci_attestation_subject_bound_inline_data_remains_valid(
 
 
 def test_source_identity_covers_every_actual_router_context_input() -> None:
-    assert set(checks.SOURCE_FILES) == {"deploy/router/" + name for name in ROUTER_FILES}
+    assert set(checks.SOURCE_FILES) == (
+        {"deploy/router/" + name for name in ROUTER_FILES} | set(PROVIDER_PREP_FILES.values())
+    )
 
 
 def test_baked_source_identity_covers_actual_docker_copy_destinations_and_aliases() -> None:
@@ -1232,7 +1234,7 @@ def test_baked_source_identity_covers_actual_docker_copy_destinations_and_aliase
         for source in sources:
             path = target + source if target.endswith("/") else target
             assert path not in destinations
-            destinations[path] = "deploy/router/" + source
+            destinations[path] = PROVIDER_PREP_FILES.get(source, "deploy/router/" + source)
     assert destinations == checks.BAKED_FILES
 
 
@@ -1299,8 +1301,9 @@ def test_git_zip_metadata_preserves_dos_variant_and_refuses_unix_link_modes(
 def context_report_data() -> tuple[dict[str, Any], dict[str, str]]:
     """Public schema DATA only; these bytes never qualify a build or native image."""
     pins = dict.fromkeys(checks.SOURCE_FILES, SOURCE)
+    prep_aliases = {source: alias for alias, source in PROVIDER_PREP_FILES.items()}
     files = {
-        name.removeprefix("deploy/router/"): {"sha256": pin, "size": 10}
+        prep_aliases.get(name, name.removeprefix("deploy/router/")): {"sha256": pin, "size": 10}
         for name, pin in pins.items()
     }
     extras = [
@@ -1344,6 +1347,9 @@ def context_report_data() -> tuple[dict[str, Any], dict[str, str]]:
         "alias",
         "head_bool",
         "source",
+        "prep_missing",
+        "prep_unbound",
+        "prep_source_as_alias",
         "extra",
     ],
 )
@@ -1366,15 +1372,29 @@ def test_current_report_cannot_hide_missing_build_inputs_or_copy_aliases(mutatio
         binding["source_head"] = True
     elif mutation == "source":
         binding["files"]["brain_clock_probe.py"]["sha256"] = "f" * 64
+    elif mutation == "prep_missing":
+        del binding["files"]["brain_kimi_prep.py"]
+    elif mutation == "prep_unbound":
+        binding["files"]["brain_copilot_prep.py"]["sha256"] = "f" * 64
+    elif mutation == "prep_source_as_alias":
+        binding["files"]["src/trader_harness/providers/kimi/prep.py"] = binding["files"].pop(
+            "brain_kimi_prep.py"
+        )
     else:
         binding["approved"] = True
     with pytest.raises(checks.ControlError, match="REPORT_CONTEXT"):
         checks._report_context(binding, pins)
 
 
-def test_v2_report_requires_context_while_legacy_receipt_keeps_its_original_scope() -> None:
+@pytest.mark.parametrize(
+    "legacy_sources", [checks.LEGACY_V1_SOURCE_FILES, checks.LEGACY_V1_IMAGE_SOURCE_FILES]
+)
+def test_v2_report_requires_context_while_legacy_receipt_keeps_its_original_scope(
+    legacy_sources: tuple[str, ...],
+) -> None:
+    assert set(legacy_sources).isdisjoint(PROVIDER_PREP_FILES.values())
     report = report_fixture()
-    report["source_pins"] = dict.fromkeys(checks.LEGACY_V1_SOURCE_FILES, SOURCE)
+    report["source_pins"] = dict.fromkeys(legacy_sources, SOURCE)
     assert checks.validate_report(report) == report
     report["v"] = 2
     with pytest.raises(checks.ControlError, match="REPORT_SHAPE"):
@@ -1382,6 +1402,9 @@ def test_v2_report_requires_context_while_legacy_receipt_keeps_its_original_scop
     binding, pins = context_report_data()
     report["context_binding"], report["source_pins"] = binding, pins
     assert checks.validate_report(report) == report
+    report["source_pins"] = dict.fromkeys(legacy_sources, SOURCE)
+    with pytest.raises(checks.ControlError, match="REPORT_SOURCE_PINS"):
+        checks.validate_report(report)
 
 
 def test_legacy_manifest_cannot_start_current_image_controls(
@@ -1411,8 +1434,9 @@ def test_legacy_manifest_cannot_start_current_image_controls(
 def test_copy_census_includes_original_release_and_every_fixed_context_input(mutation: str) -> None:
     """Actual Docker producer with original release artifact DATA; no wheel/build acceptance."""
     root = Path(__file__).resolve().parents[3]
+    prep_aliases = {source: alias for alias, source in PROVIDER_PREP_FILES.items()}
     files = {
-        name.removeprefix("deploy/router/"): b"public source fixture"
+        prep_aliases.get(name, name.removeprefix("deploy/router/")): b"public source fixture"
         for name in checks.SOURCE_FILES
     }
     files["Dockerfile"] = (root / "deploy/router/Dockerfile").read_bytes()

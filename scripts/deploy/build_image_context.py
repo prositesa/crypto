@@ -1,8 +1,9 @@
 """B10 deterministic offline Docker context DATA, never a build/install/deploy tool.
 
-Only a verified frozen tracked inventory, the reviewed router allowlist, and the
-four existing hash-locked SafeBox wheels enter the output. A snapshot is not
-release approval or image/target acceptance. No Git metadata is needed inside it.
+Only a verified frozen tracked inventory, the reviewed router allowlist, the two
+canonical pure provider checks and four hash-locked SafeBox wheels enter the output.
+A snapshot is not release approval or image/target acceptance. No Git metadata is
+needed inside it.
 """
 
 from __future__ import annotations
@@ -78,6 +79,11 @@ ROUTER_FILES: Final = (
     "trader_release.py",
     "wrappers.sh",
 )
+PROVIDER_PREP_FILES: Final = {
+    "brain_kimi_prep.py": "src/trader_harness/providers/kimi/prep.py",
+    "brain_copilot_prep.py": "src/trader_harness/providers/copilot/prep.py",
+}
+"""Canonical pure checks emitted byte-for-byte as fixed, protected IMAGE siblings."""
 MANIFEST: Final = "context-manifest.json"
 CORE_SUBSETS: Final = "core-builder-subsets.json"
 CORE_TABLES: Final = {
@@ -305,16 +311,21 @@ def context_files(
         raise ContextError("frozen source identity required")
     held_source, held_wheels = dict(source), dict(wheels)
     pins = _source_pins(held_source)
-    required = {"deploy/router/" + name for name in ROUTER_FILES} | {
-        SAFEBOX_LOCK,
-        "scripts/deploy/build_sbox_bootstrap.py",
-    }
+    required = (
+        {"deploy/router/" + name for name in ROUTER_FILES}
+        | {
+            SAFEBOX_LOCK,
+            "scripts/deploy/build_sbox_bootstrap.py",
+        }
+        | set(PROVIDER_PREP_FILES.values())
+    )
     if not required <= set(held_source):
         raise ContextError("tracked router input or SafeBox lock missing")
     image_version = _image_version(held_source["deploy/router/Dockerfile"])
     lock = held_source[SAFEBOX_LOCK]
     _locked_wheels(lock, held_wheels, target)
     output = {name: held_source["deploy/router/" + name] for name in ROUTER_FILES}
+    output.update({name: held_source[source] for name, source in PROVIDER_PREP_FILES.items()})
     output["safe-box-wheels/safebox.lock"] = lock
     for name, data in sorted(held_wheels.items()):
         output["safe-box-wheels/" + name] = data

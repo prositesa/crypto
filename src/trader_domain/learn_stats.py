@@ -212,7 +212,7 @@ class DecayedMoments:
             for window in self.windows:
                 window.advance(
                     now_ns=now_ns,
-                    factor=D(1) if window.window_ns is None else factor,
+                    factor=factor,
                     half_life_ns=self.half_life_ns,
                 )
         self.now_ns = now_ns

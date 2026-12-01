@@ -10,7 +10,6 @@ import hashlib
 import os
 import socket
 import sqlite3
-import sys
 import threading
 from contextlib import contextmanager, suppress
 from dataclasses import dataclass
@@ -31,7 +30,6 @@ from trader_safebox.vault.clock import SystemClock
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
-    from types import CodeType
 
     from tests.safebox.vault.test_writer_runtime import World
     from trader_safebox.gate.admission import AcceptedConnection
@@ -151,29 +149,31 @@ def actual_pair(database: Database) -> Iterator[Fixture]:
             store.close()
 
 
+class ObservedCondition(threading.Condition):
+    """The actual Condition wait, with an event while its lock is still owned."""
+
+    def __init__(self, worker: threading.Thread) -> None:
+        super().__init__()
+        self._worker = worker
+        self.observed = threading.Event()
+
+    def wait(self, timeout: float | None = None) -> bool:
+        if threading.get_ident() == self._worker.ident:
+            self.observed.set()
+        return super().wait(timeout)
+
+
 @contextmanager
-def waiting_on_condition(thread: threading.Thread) -> Iterator[threading.Event]:
-    """Observe the real owned worker's Condition.wait without replacing its call."""
-    monitoring = sys.monitoring
-    occupied = tuple(monitoring.get_tool(i) for i in range(6))
-    free = next(i for i, value in enumerate(occupied) if value is None)
-    monitoring.use_tool_id(free, "attest-admission-witness")
-    observed = threading.Event()
-    code: CodeType = threading.Condition.wait.__code__
-
-    def on_start(_code: CodeType, _offset: int) -> None:
-        if threading.get_ident() == thread.ident:
-            observed.set()
-
-    try:
-        monitoring.register_callback(free, monitoring.events.PY_START, on_start)
-        monitoring.set_local_events(free, code, monitoring.events.PY_START)
-        yield observed
-    finally:
-        monitoring.set_local_events(free, code, 0)
-        monitoring.register_callback(free, monitoring.events.PY_START, None)
-        monitoring.free_tool_id(free)
-        assert tuple(monitoring.get_tool(i) for i in range(6)) == occupied
+def waiting_on_condition(thread: threading.Thread, store: AttestStore) -> Iterator[threading.Event]:
+    """Install a test-owned real Condition before either request is in flight."""
+    previous = store._condition
+    observed = ObservedCondition(thread)
+    with previous:
+        assert not store._active
+        assert not store._closing
+        assert not store._closed
+        store._condition = observed
+    yield observed.observed
 
 
 def request_chunk(pair: Pair, result: list[object]) -> threading.Thread:
@@ -209,7 +209,7 @@ def test_two_simultaneous_leases_commit_and_ack_without_refusing_valid_work(
     with actual_pair(database) as h:
         first_reply: list[object] = []
         second_reply: list[object] = []
-        with waiting_on_condition(h.second.thread) as waiting:
+        with waiting_on_condition(h.second.thread, h.store) as waiting:
             first = request_chunk(h.first, first_reply)
             assert h.first_inside_sql.wait(_WAIT)
             second = request_chunk(h.second, second_reply)
@@ -240,7 +240,7 @@ def test_stop_wakes_waiting_lease_without_starting_second_sql(database: Database
         first_reply: list[object] = []
         second_reply: list[object] = []
         stop_errors: list[BaseException] = []
-        with waiting_on_condition(h.second.thread) as waiting:
+        with waiting_on_condition(h.second.thread, h.store) as waiting:
             first = request_chunk(h.first, first_reply)
             assert h.first_inside_sql.wait(_WAIT)
             second = request_chunk(h.second, second_reply)
@@ -273,7 +273,7 @@ def test_wait_uses_the_original_first_byte_deadline(database: Database) -> None:
     with actual_pair(database) as h:
         first_reply: list[object] = []
         second_reply: list[object] = []
-        with waiting_on_condition(h.second.thread) as waiting:
+        with waiting_on_condition(h.second.thread, h.store) as waiting:
             first = request_chunk(h.first, first_reply)
             assert h.first_inside_sql.wait(_WAIT)
             second = request_chunk(h.second, second_reply)
@@ -343,7 +343,7 @@ def test_waiting_lease_rechecks_the_real_synthetic_approval_pair(
     with actual_pair(database) as h:
         first_reply: list[object] = []
         second_reply: list[object] = []
-        with waiting_on_condition(h.second.thread) as waiting:
+        with waiting_on_condition(h.second.thread, h.store) as waiting:
             first = request_chunk(h.first, first_reply)
             assert h.first_inside_sql.wait(_WAIT)
             second = request_chunk(h.second, second_reply)

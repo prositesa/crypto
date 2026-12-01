@@ -32,7 +32,7 @@ from trader.sys.service.brain_admin import BrainAdmin, SettingsFile, SettingsRef
 from trader.sys.service.brain_packs import PackStore, PackStoreError
 from trader.sys.service.brain_snapshots import daily_score_policy, production_daily_snapshots
 from trader.sys.service.brain_status_listener import BrainStatusListener
-from trader.sys.service.server import BRAIN_PARENT_MODE, BrainServer
+from trader.sys.service.server import BRAIN_PARENT_MODE, REQUEST_TIMEOUT_S, BrainServer
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_records import DailySnapshotPlannedRecord
 from trader_domain.brain_weights import DEFAULT_PARENT, WeightPolicy
@@ -314,46 +314,58 @@ def test_owned_market_task_io_failure_survives_service_close_and_all_cleanup(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def run() -> None:
-        async with service_world(tmp_path) as given:
-            service = given.service
-            service.bind_market(
-                given.hub.hub, PackPolicy(COUNTS), given.hub.parts.clock_service.exchange_time
-            )
-            cycle = service._cycle
-            assert cycle is not None
-            failure = OSError("declared market notification IO failure")
-
-            def failed_notification() -> None:
-                raise failure
-
-            # Actual task/broker/lifetimes; only the notification's error is injected.
-            monkeypatch.setattr(cycle, "wake", failed_notification)
-            await service.start()
-            task = service._event_task
-            assert task is not None
-            assert (
-                given.hub.hub._broker.publish(
-                    MarketEvent(
-                        kind=MarketEventKind.INVALIDATED,
-                        as_of_mono_ns=given.hub.clock.monotonic_ns(),
-                        detail="public-daily-service-control",
-                    )
+        failure = OSError("declared market notification IO failure")
+        completed = False
+        repeated: OSError | None = None
+        try:
+            async with service_world(tmp_path) as given:
+                service = given.service
+                service.bind_market(
+                    given.hub.hub, PackPolicy(COUNTS), given.hub.parts.clock_service.exchange_time
                 )
-                == 1
-            )
-            with pytest.raises(
-                OSError, match="declared market notification IO failure"
-            ) as observed:
-                await asyncio.wait_for(asyncio.shield(task), WAIT_S)
-            assert observed.value is failure
-            with pytest.raises(OSError, match="declared market notification IO failure") as closed:
-                await service.close()
-            assert closed.value is failure
-            assert service.server.closing
-            assert service.runtime._closed
-            assert service._packs is not None
-            with pytest.raises(PackStoreError):
-                service._packs.get("f" * 64)
+                cycle = service._cycle
+                assert cycle is not None
+
+                def failed_notification() -> None:
+                    raise failure
+
+                # Actual task/broker/lifetimes; only the notification's error is injected.
+                monkeypatch.setattr(cycle, "wake", failed_notification)
+                await service.start()
+                task = service._event_task
+                assert task is not None
+                assert (
+                    given.hub.hub._broker.publish(
+                        MarketEvent(
+                            kind=MarketEventKind.INVALIDATED,
+                            as_of_mono_ns=given.hub.clock.monotonic_ns(),
+                            detail="public-daily-service-control",
+                        )
+                    )
+                    == 1
+                )
+                with pytest.raises(
+                    OSError, match="declared market notification IO failure"
+                ) as observed:
+                    await asyncio.wait_for(asyncio.shield(task), WAIT_S)
+                assert observed.value is failure
+                with pytest.raises(
+                    OSError, match="declared market notification IO failure"
+                ) as closed:
+                    await service.close()
+                assert closed.value is failure
+                assert service.server.closing
+                assert service.runtime._closed
+                assert service._packs is not None
+                with pytest.raises(PackStoreError):
+                    service._packs.get("f" * 64)
+                completed = True
+        except OSError as retired:
+            if not completed or retired is not failure:
+                raise
+            repeated = retired
+        assert completed
+        assert repeated is failure
 
     asyncio.run(run())
 
@@ -578,7 +590,7 @@ def test_context_identity_port_returns_same_publisher_reader_without_measuring(
             identity = IdentityReadData()
             contexts = AccountContextPublisher(journal, clock, identity)
             runtime.bind_status_contexts(contexts)
-            listener = BrainStatusListener(runtime, contexts, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+            listener = BrainStatusListener(runtime, contexts, timeout_ms=REQUEST_TIMEOUT_S * 1000)
             service = BrainService(
                 runtime,
                 BrainServer(runtime, path=tmp_path / "identity.sock", socket_gid=os.getegid()),

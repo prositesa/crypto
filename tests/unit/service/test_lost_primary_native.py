@@ -26,9 +26,10 @@ from trader.admin.ctl.clock_service import _OwnedExchangeTime
 from trader.config import keys
 from trader.recon.recon import Recon, ReconKeys
 from trader.store import core_database_settings
-from trader.store.audit_db import AuditLog
+from trader.store.audit_db import AuditContext, AuditHead, AuditLog
 from trader.store.repos.order_machine import OrderMachineRepository
 from trader.store.repos.primary_recovery import (
+    account_position_clock_receipts,
     account_position_evidence_ref,
     recovered_account_positions,
 )
@@ -336,7 +337,7 @@ def test_cancel_after_position_receipt_retains_only_within_original_deadline(
     )
 
 
-@pytest.mark.parametrize("refresh", ["first", "time", "mark"])
+@pytest.mark.parametrize("refresh", ["first", "time", "mark", "unknown-offset"])
 def test_owned_position_clock_receipts_survive_store_restart(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, refresh: str
 ) -> None:
@@ -348,6 +349,26 @@ def test_owned_position_clock_receipts_survive_store_restart(
         retire=False,
         expect_stop=True,
         clock_durable_refresh=refresh,
+    )
+
+
+@pytest.mark.parametrize(
+    "failed_action",
+    ["execution.account-recovery.position", "execution.account-recovery.clock-receipt.v1"],
+    ids=["position", "clock-receipt"],
+)
+def test_account_clock_and_position_roll_back_as_one_store_transaction(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failed_action: str
+) -> None:
+    """An error after either real append must leave neither effect committed."""
+    _account_recovery_lifecycle(
+        tmp_path,
+        monkeypatch,
+        "0.01",
+        retire=False,
+        expect_stop=True,
+        clock_durable_refresh="rollback",
+        rollback_action=failed_action,
     )
 
 
@@ -363,6 +384,7 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
     cancel_expired: bool | None = None,
     cancel_mode_missing: bool = False,
     clock_durable_refresh: str | None = None,
+    rollback_action: str | None = None,
 ) -> None:
     settings = settings_at(tmp_path / "settings")
     directory = tmp_path / "core"
@@ -410,6 +432,8 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
             reads: list[str] = []
             position_deadlines: list[int] = []
             expected_clock_receipts: list[str] = []
+            expected_native_clock_receipts: list[tuple[VenueReadClockReceipt, ...]] = []
+            expected_clock_trade_refs: list[str] = []
 
             class CancelPositionFrame(AccountFrame):
                 async def send(self, frame: bytes) -> None:
@@ -439,6 +463,8 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
                 status = NativeReadOpener(clock, profile_source=profile, purpose="write.status")
                 gate = SboxGateReader(read, clock, status_opener=status)
                 if clock_durable_refresh is not None:
+                    if clock_durable_refresh == "unknown-offset":
+                        risk.durable.repository.clock_source().invalidate()
                     gate.bind_exchange_clock(
                         _OwnedExchangeTime(risk.durable.repository.clock_source(), clock)
                     )
@@ -543,6 +569,45 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
                                     assert position.stop_price is None
                                 assert len(venue.algos) == 1
                                 return
+                            if rollback_action is not None:
+                                original_append = AuditLog.append_pending
+
+                                def append_then_fail(
+                                    audit: AuditLog,
+                                    action: str,
+                                    payload: object,
+                                    context: AuditContext,
+                                    **kwargs: str | None,
+                                ) -> AuditHead:
+                                    result = original_append(
+                                        audit, action, payload, context, **kwargs
+                                    )
+                                    if action == rollback_action:
+                                        raise RuntimeError("DECLARED_ACCOUNT_ROLLBACK")
+                                    return result
+
+                                with monkeypatch.context() as patch:
+                                    patch.setattr(AuditLog, "append_pending", append_then_fail)
+                                    with pytest.raises(
+                                        RuntimeError, match="DECLARED_ACCOUNT_ROLLBACK"
+                                    ):
+                                        await recon.full("ROLLBACK", boot=True, execute=False)
+                                active, clock_rows = await asyncio.to_thread(
+                                    lambda: risk.runtime.core_writer.call(
+                                        lambda writer: (
+                                            recovered_account_positions(
+                                                AuditLog(writer, risk.runtime.clock)
+                                            ),
+                                            _stored_clock_evidence(
+                                                AuditLog(writer, risk.runtime.clock)
+                                            ),
+                                        )
+                                    )
+                                )
+                                assert active == ()
+                                assert clock_rows == ()
+                                assert "RECON_PASS_RAISED:FULL" in recon.incidents
+                                return
                             report = await recon.full("S5_BOOT", boot=True, execute=False)
                             assert report is not None, recon.incidents
                             if clock_durable_refresh is not None:
@@ -563,7 +628,7 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
                                         )
                                     )
                                 )
-                                if clock_durable_refresh != "first":
+                                if clock_durable_refresh in {"time", "mark"}:
                                     clock.advance_ns(1_000_000)
                                     if clock_durable_refresh == "mark":
                                         venue.set_prices(
@@ -607,7 +672,13 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
                                 assert len(position_receipts) == len(algo_receipts) == 1
                                 actual = (position_receipts[0], algo_receipts[0])
                                 assert all(receipt.observation is not None for receipt in actual)
-                                if clock_durable_refresh != "first":
+                                if clock_durable_refresh == "unknown-offset":
+                                    assert all(
+                                        receipt.observation is not None
+                                        and receipt.observation.point.estimate.offset_ns is None
+                                        for receipt in actual
+                                    )
+                                if clock_durable_refresh in {"time", "mark"}:
                                     (first_packet,) = (
                                         row
                                         for row in initial.read.segments
@@ -622,6 +693,8 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
                                     [_clock_receipt_evidence(receipt) for receipt in actual]
                                 ).decode("ascii")
                                 expected_clock_receipts.append(encoded)
+                                expected_native_clock_receipts.append(actual)
+                                expected_clock_trade_refs.append(initial_position.trade_ref)
                                 payloads = await asyncio.to_thread(
                                     lambda: risk.runtime.core_writer.call(
                                         lambda writer: _stored_clock_evidence(
@@ -650,6 +723,15 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
                                     payloads[-1]["receive_boot_id"]
                                     == current.records._machine.boot_id
                                 )
+                                stored = await asyncio.to_thread(
+                                    lambda: risk.runtime.core_writer.call(
+                                        lambda writer: account_position_clock_receipts(
+                                            AuditLog(writer, risk.runtime.clock),
+                                            initial_position.trade_ref,
+                                        )
+                                    )
+                                )
+                                assert stored == actual
                                 return
                             (usd_m,) = (
                                 row
@@ -794,7 +876,7 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
     finally:
         journal.close()
 
-    if retire or clock_durable_refresh is not None:
+    if retire or (clock_durable_refresh is not None and rollback_action is None):
         reopened = ExecutionStoreRuntime(ManualClock(stamp), journal_timeout_ms=wait_ms)
         try:
             reopened.open_writer(core_database_settings(directory), wait_for_dead_holder=True)
@@ -814,6 +896,12 @@ def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one act
                     lambda writer: _stored_clock_evidence(AuditLog(writer, reopened.clock))
                 )
                 assert payloads[-1]["clock_receipts_json"] == expected_clock_receipts[-1]
+                stored = reopened.core_writer.call(
+                    lambda writer: account_position_clock_receipts(
+                        AuditLog(writer, reopened.clock), expected_clock_trade_refs[-1]
+                    )
+                )
+                assert stored == expected_native_clock_receipts[-1]
         finally:
             reopened.close()
 

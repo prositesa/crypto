@@ -23,6 +23,7 @@ from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.repos.primary_recovery import (
+    account_position_clock_receipts,
     account_position_evidence_ref,
     record_account_position,
     record_account_review_intake,
@@ -121,6 +122,14 @@ def test_account_position_identity_version_flat_and_restart(  # noqa: PLR0915
                 )
                 if action == "execution.account-recovery.clock-receipt.v1"
             )
+        )
+        assert (
+            writer_owner.call(
+                lambda writer: account_position_clock_receipts(
+                    AuditLog(writer, risk.runtime.clock), first.trade_ref
+                )
+            )
+            is None
         )
         assert save(first_read) == first
         evidence = writer_owner.call(

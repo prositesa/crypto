@@ -146,6 +146,7 @@ from tests.unit.position.support import HOUR_NS, make_facts, make_filters, make_
 from tests.unit.position.test_liquidation_binding import TABLE, B
 from tests.unit.position.test_manager_runtime import INTERVAL_NS, _Journal, _Risk
 from tests.unit.risk.support import CLIENT_ORDER_ID, TRADE_ID, intent_document
+from trader.positions import manager as manager_module
 from trader.positions.manager import (
     DispatchState,
     EventKind,
@@ -164,7 +165,7 @@ from trader_domain.manage_campaign import (
     PathObservation,
     worst_intrabar_path,
 )
-from trader_domain.manage_eval import stop_beyond_liquidation
+from trader_domain.manage_eval import manage_merge, stop_beyond_liquidation
 from trader_domain.manage_liquidation import (
     LiquidationReading,
     MarginInputs,
@@ -178,9 +179,11 @@ from trader_domain.manage_vocab import (
     ManageAction,
     ManageDecision,
     ManageFacts,
+    ManageFilters,
     ManageReason,
     ManageState,
     ManageStep,
+    ReviewDirective,
     TimeStopSpec,
 )
 from trader_domain.risk_intent import TradeIntent
@@ -1227,10 +1230,28 @@ def _reduction_first(
 def test_mutant_manager_reducing_before_protection_is_red(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """X-M2 long: the decision mutant puts the reduction first and its reply is lost, so recover
-    reads it before the break-even stop that was never sent. The same run moves xm2-long off its
-    pinned recover shapes, and its protection subject touches the reduction first."""
-    _patched_decide(monkeypatch, _reduction_first)
+    """X-M2 long: reorder the valid merged review decision, after its reduction exists.
+
+    The reduction's reply is lost, so recover reads it before the unsent break-even stop. The
+    code-only decision has no review reduction; changing it before manage_merge cannot inject
+    this fault. The captured protection-first oracle and recover-shape pins stay unchanged.
+    """
+
+    def reduction_first_merge(
+        code: ManageDecision,
+        review: ReviewDirective | None,
+        *,
+        profile: ExitProfile,
+        state: ManageState,
+        facts: ManageFacts,
+        filters: ManageFilters,
+    ) -> ManageDecision:
+        merged = manage_merge(
+            code, review, profile=profile, state=state, facts=facts, filters=filters
+        )
+        return _reduction_first(merged, profile, state)
+
+    monkeypatch.setattr(manager_module, "manage_merge", reduction_first_merge)
     crash = _red("xm2-long", check_protection_first, r"reduction before protection")
     shapes = _recover_shapes(crash.run)
     assert (ManageAction.REDUCE, ManageAction.TIGHTEN_STOP) in shapes

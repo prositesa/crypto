@@ -73,7 +73,7 @@ from trader_domain.manage_review import (
     PackedPosition,
     ReviewPackIndex,
 )
-from trader_domain.manage_vocab import ExitCategory, ExitProfile, ManageState
+from trader_domain.manage_vocab import ExitProfile, ManageState
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venues import InstrumentKey
 
@@ -98,10 +98,7 @@ M23_EXIT_REASONS: Final = (
     "PORTFOLIO_RISK",
     "EMERGENCY",
 )
-"""Master-prompt M§23, verbatim and in its order; must equal ``ExitCategory`` (checked below)."""
-
-if tuple(category.value for category in ExitCategory) != M23_EXIT_REASONS:
-    raise RuntimeError("manage_pack's M§23 exit reasons differ from manage_vocab.ExitCategory")
+"""Master-prompt M§23, verbatim and in its order; pinned with ExitCategory by the wire golden."""
 
 DOCUMENT_KEYS: Final = ("schema", "book", "as_of_ns", "exit_reasons", "positions")
 POSITION_KEYS: Final = (

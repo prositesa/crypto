@@ -967,11 +967,14 @@ def test_mutant_trail_replacing_the_fixed_stop_turns_the_trail_golden_red(
 
 def _golden_recovery_stands_down_while_guard_owns_the_symbol() -> None:
     async def scenario() -> None:
-        manager, _, risk, execution, _ = await _opened()
+        manager, _, risk, execution, journal = await _opened()
         execution.lost = True
         with pytest.raises(OSError, match="lost response"):
             await manager.handle(_event())
-        intent_id = execution.calls[0].intent.intent_id
+        command = execution.calls[0]
+        intent_id = command.intent.intent_id
+        prepared = journal.rows[TRADE_ID].pending[0]
+        _stop_request(command, reason=ManageReason.BREAK_EVEN, stop=BREAK_EVEN, state_ver=0)
         execution.lost = False
         owned = await manager.handle(_event(sequence=1, kind=EventKind.PROTECTION_MISSING))
         assert owned.availability is ExecutionAvailability.EMERGENCY
@@ -984,14 +987,51 @@ def _golden_recovery_stands_down_while_guard_owns_the_symbol() -> None:
         assert execution.queries == [intent_id]
         assert len(execution.calls) == len(risk.calls) == 1
         assert [p.state for p in held.pending] == [DispatchState.PREPARED]
+        assert held.pending == (prepared,)
+        assert journal.rows[TRADE_ID] == held
         assert held.availability is ExecutionAvailability.EMERGENCY
         # Guard hands the symbol back: the journalled request is retried once, with its own id.
         back = await manager.handle(_event(sequence=2))
         assert back.availability is ExecutionAvailability.ACTIVE
         assert len(execution.calls) == 1
-        done = await manager.recover(TRADE_ID)
-        assert [c.intent.intent_id for c in execution.calls] == [intent_id, intent_id]
-        assert not done.pending
+        current = await manager.recover(TRADE_ID)
+        assert execution.queries == [intent_id, intent_id]
+        assert execution.calls == [command, command]
+        assert risk.calls == [command.intent, command.intent]
+        # The same installed reply also answers submit NOT_SENT. It reports no venue effect,
+        # so the still-useful decided stop remains durable for explicit later recovery.
+        assert current.pending == (
+            replace(
+                prepared,
+                state=DispatchState.NOT_SENT,
+                cumulative_filled=D(0),
+                progress_sequence=1,
+            ),
+        )
+        assert current.completed_ids == ()
+        assert current.state.stop == D(98)
+        assert current.remaining_quantity == D(10)
+        assert not current.closed
+        assert journal.rows[TRADE_ID] == current
+        # A separate confirmed protection observation is completion; NOT_SENT alone is not.
+        confirmed = await manager.progress(
+            TRADE_ID,
+            ExecutionProgress(
+                intent_id=intent_id,
+                sequence=2,
+                state=DispatchState.COMPLETED,
+                confirmed_stop=BREAK_EVEN,
+            ),
+        )
+        assert confirmed.pending == ()
+        assert confirmed.completed_ids == (intent_id,)
+        assert confirmed.state.stop == BREAK_EVEN
+        assert confirmed.state.state_ver == current.state.state_ver + 1
+        assert confirmed.remaining_quantity == D(10)
+        assert not confirmed.closed
+        assert journal.rows[TRADE_ID] == confirmed
+        assert execution.calls == [command, command]
+        assert risk.calls == [command.intent, command.intent]
 
     _run(scenario)
 

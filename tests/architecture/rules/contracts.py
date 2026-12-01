@@ -12,8 +12,14 @@ Two tables:
   that owns it. They are data so that a later phase finds them; none is a test.
 """
 
+import ast
 from collections.abc import Mapping
+from copy import deepcopy
 from dataclasses import dataclass, field
+
+from grimp import ImportGraph
+from importlinter.contracts.forbidden import ForbiddenContract
+from importlinter.domain.contract import ContractCheck
 
 from tests.architecture.rules.imports import PROJECT_PACKAGES
 from tests.architecture.rules.imports import SATELLITES as SATELLITE_PROCESSES
@@ -211,6 +217,7 @@ P11_POSITIONS_FORBIDDEN = frozenset(
         "trader.intel",
         "trader.learn",
         "trader.marketdata",
+        "trader.obs",
         "trader.plans",
         "trader.recon",
         "trader.risk",
@@ -245,6 +252,58 @@ P11_POSITIONS_FORBIDDEN = frozenset(
         "pty",
     }
 )
+
+
+def _only_url_parse_import(source: str) -> bool:
+    """Positive syntax proof for the pure stdlib codec, never the urllib network client.
+
+    External packages are squashed to their root by pinned Grimp. An incomplete statement,
+    a mixed import or a bare urllib import cannot prove that this edge is only urllib.parse.
+    """
+    try:
+        statements = ast.parse(source.strip()).body
+    except SyntaxError:
+        return False
+    if len(statements) != 1:
+        return False
+    statement = statements[0]
+    if isinstance(statement, ast.Import):
+        return bool(statement.names) and all(
+            name.name == "urllib.parse" for name in statement.names
+        )
+    if isinstance(statement, ast.ImportFrom) and statement.level == 0:
+        if statement.module == "urllib.parse":
+            return bool(statement.names) and all(name.name != "*" for name in statement.names)
+        return (
+            statement.module == "urllib"
+            and bool(statement.names)
+            and all(name.name == "parse" for name in statement.names)
+        )
+    return False
+
+
+class PureUrlCodecForbiddenContract(ForbiddenContract):
+    """Native indirect forbidden checks with a semantic distinction for pure urllib.parse.
+
+    Keep urllib forbidden. Only complete recorded codec imports are filtered in a private
+    graph copy; request/error, bare, mixed and unknown edges keep the native prohibition.
+    No source path, source hash or ignored-import waiver is involved.
+    """
+
+    @classmethod
+    def _get_field_names(cls) -> list[str]:
+        # Pinned import-linter 2.15 discovers fields in each class's own __dict__.
+        return ForbiddenContract._get_field_names()
+
+    def check(self, graph: ImportGraph, verbose: bool) -> ContractCheck:
+        # Pinned Grimp implements deepcopy by cloning its Rust graph, including import details.
+        filtered = deepcopy(graph)
+        if "urllib" in graph.modules:
+            for importer in graph.find_modules_that_directly_import("urllib"):
+                details = graph.get_import_details(importer=importer, imported="urllib")
+                if details and all(_only_url_parse_import(row["line_contents"]) for row in details):
+                    filtered.remove_import(importer=importer, imported="urllib")
+        return super().check(filtered, verbose)
 
 
 CONTRACTS: tuple[ContractSpec, ...] = (
@@ -651,7 +710,7 @@ CONTRACTS: tuple[ContractSpec, ...] = (
     ContractSpec(
         contract_id="AR-P-11-POSITIONS",
         name="AR-P-11: position management imports only its own package and L0 ports",
-        kind="forbidden",
+        kind="pure_url_codec_forbidden",
         document="ARCHITECTURE AR-P-11; .cache/p10-design/PLAN.md OP16",
         options={
             "source_modules": frozenset({"trader.positions"}),

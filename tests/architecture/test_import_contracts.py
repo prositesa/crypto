@@ -21,6 +21,7 @@ from typing import Any
 
 import pytest
 from grimp import ImportGraph
+from importlinter.contracts.forbidden import ForbiddenContract
 from importlinter.domain.contract import InvalidContractOptions
 
 from tests.architecture.rules.contracts import (
@@ -38,6 +39,7 @@ from tests.architecture.rules.contracts import (
     ROOT_PACKAGES,
     SATELLITES,
     ContractSpec,
+    PureUrlCodecForbiddenContract,
 )
 from tests.architecture.rules.exec_static import ExactOptionalSourcesForbiddenContract
 from tests.architecture.rules.linter import (
@@ -376,6 +378,10 @@ def test_the_exact_optional_contract_names_only_the_six_owned_future_leaves() ->
             "exact_optional_forbidden: "
             "tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract"
         ),
+        (
+            "pure_url_codec_forbidden: "
+            "tests.architecture.rules.contracts.PureUrlCodecForbiddenContract"
+        ),
     ]
     custom = {
         name
@@ -691,6 +697,10 @@ def test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugi
         (
             "exact_optional_forbidden: "
             "tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract"
+        ),
+        (
+            "pure_url_codec_forbidden: "
+            "tests.architecture.rules.contracts.PureUrlCodecForbiddenContract"
         ),
     ]
     contract = _configured_contracts()[PRIMITIVE_CONTRACT_ID]
@@ -1038,12 +1048,15 @@ def test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier() -> Non
 
 def test_positions_contract_is_exactly_own_and_l0_without_capability_exemptions() -> None:
     item = _configured_contracts()["AR-P-11-POSITIONS"]
-    assert item["type"] == "forbidden"
+    assert item["type"] == "pure_url_codec_forbidden"
     assert set(item["source_modules"]) == {"trader.positions"}
     assert set(item["forbidden_modules"]) == P11_POSITIONS_FORBIDDEN
     assert CORE_PACKAGES <= P11_POSITIONS_FORBIDDEN
     assert SATELLITES <= P11_POSITIONS_FORBIDDEN
     assert "trader_safebox" in P11_POSITIONS_FORBIDDEN
+    assert {"trader.obs", "urllib", "http", "socket", "subprocess", "sqlite3"} <= (
+        P11_POSITIONS_FORBIDDEN
+    )
     assert "trader_domain" not in P11_POSITIONS_FORBIDDEN
     assert "trader.positions" not in P11_POSITIONS_FORBIDDEN
     assert item["allow_indirect_imports"] is False
@@ -1087,6 +1100,145 @@ def test_positions_http_root_forbids_the_native_http_client(tmp_path: Path) -> N
     )
     run = run_import_linter(project)
     assert run.returncode == 1
+    assert run.broken() == {_contract_name("AR-P-11-POSITIONS")}
+
+
+@pytest.mark.parametrize("through_l0", [False, True])
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "from urllib.parse import urlsplit as split\n",
+        "import urllib.parse as codec\n",
+        "from urllib import parse\n",
+    ],
+)
+def test_positions_accept_only_the_pure_url_codec_directly_or_through_l0(
+    tmp_path: Path, statement: str, through_l0: bool
+) -> None:
+    files = (
+        {
+            "trader/positions/codec.py": "from trader_domain import url_codec\n",
+            "trader_domain/url_codec.py": statement,
+        }
+        if through_l0
+        else {"trader/positions/codec.py": statement}
+    )
+    run = run_import_linter(build_fixture_project(tmp_path, files))
+    assert run.returncode == 0, run.output
+    assert run.verdicts[_contract_name("AR-P-11-POSITIONS")] == KEPT
+    assert run.files > 0
+    assert run.edges > 0
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "import urllib.request\n",
+        "import urllib.error\n",
+        "from urllib.request import urlopen\n",
+        "from urllib import request\n",
+        "import urllib\n",
+        "from urllib.parse import urlsplit\nimport urllib.request\n",
+        "import urllib.parse, urllib.request\n",
+    ],
+)
+def test_positions_still_refuse_network_bare_and_mixed_url_imports_through_l0(
+    tmp_path: Path, statement: str
+) -> None:
+    project = build_fixture_project(
+        tmp_path,
+        {
+            "trader/positions/codec.py": "from trader_domain import url_codec\n",
+            "trader_domain/url_codec.py": statement,
+        },
+    )
+    run = run_import_linter(project)
+    assert run.returncode == 1, run.output
+    assert run.broken() == {_contract_name("AR-P-11-POSITIONS")}
+
+
+def _positions_codec_graph(*statements: str | None) -> ImportGraph:
+    graph = ImportGraph()
+    for module in (
+        "trader",
+        "trader.positions",
+        "trader.positions.codec",
+        "trader_domain",
+        "trader_domain.url_codec",
+    ):
+        graph.add_module(module)
+    graph.add_module("urllib", is_squashed=True)
+    graph.add_import(
+        importer="trader.positions.codec",
+        imported="trader_domain.url_codec",
+        line_number=1,
+        line_contents="from trader_domain import url_codec",
+    )
+    for line, statement in enumerate(statements, start=1):
+        if statement is None:
+            graph.add_import(importer="trader_domain.url_codec", imported="urllib")
+        else:
+            graph.add_import(
+                importer="trader_domain.url_codec",
+                imported="urllib",
+                line_number=line,
+                line_contents=statement,
+            )
+    return graph
+
+
+def _positions_codec_contract() -> PureUrlCodecForbiddenContract:
+    return PureUrlCodecForbiddenContract(
+        "url codec distinction",
+        {"root_packages": sorted(ROOT_PACKAGES), "include_external_packages": True},
+        {
+            "source_modules": ["trader.positions"],
+            "forbidden_modules": sorted(P11_POSITIONS_FORBIDDEN),
+            "allow_indirect_imports": False,
+        },
+    )
+
+
+@pytest.mark.parametrize(
+    "statement", [None, "", "from urllib.parse import (", "from urllib.parse import *"]
+)
+def test_positions_keep_unknown_or_incomplete_url_edges_forbidden(statement: str | None) -> None:
+    graph = _positions_codec_graph(statement)
+    assert not _positions_codec_contract().check(graph, verbose=False).kept
+
+
+def test_positions_codec_filter_does_not_mutate_the_shared_graph() -> None:
+    graph = _positions_codec_graph("from urllib.parse import urlsplit")
+    details = graph.get_import_details(importer="trader_domain.url_codec", imported="urllib")
+    modules = set(graph.modules)
+    count = graph.count_imports()
+    assert _positions_codec_contract().check(graph, verbose=False).kept
+    assert graph.modules == modules
+    assert graph.count_imports() == count
+    assert (
+        graph.get_import_details(importer="trader_domain.url_codec", imported="urllib") == details
+    )
+    assert graph.direct_import_exists(importer="trader_domain.url_codec", imported="urllib")
+    native = ForbiddenContract(
+        "unfiltered root",
+        {"root_packages": sorted(ROOT_PACKAGES), "include_external_packages": True},
+        {"source_modules": ["trader.positions"], "forbidden_modules": ["urllib"]},
+    )
+    assert not native.check(graph, verbose=False).kept
+
+
+def test_positions_observation_package_stays_forbidden_through_an_owned_helper(
+    tmp_path: Path,
+) -> None:
+    project = build_fixture_project(
+        tmp_path,
+        {
+            "trader/positions/codec.py": "from trader.positions import bridge\n",
+            "trader/positions/bridge.py": "import trader.obs\n",
+        },
+    )
+    run = run_import_linter(project)
+    assert run.returncode == 1, run.output
     assert run.broken() == {_contract_name("AR-P-11-POSITIONS")}
 
 

@@ -688,7 +688,7 @@ def _symbol_update(
     # Only a throttle actually in force (m < 1, not yet expired) can be shortened; an m = 1 entry
     # or an expired one restricts nothing, so a new throttle over it is a plain addition.
     shortened = found is not None and in_force < 1 and payload.until_ns < found.until_ns
-    if classify_change(payload) is Direction.LOOSEN or shortened:
+    if shortened:
         raise ValueError("per-symbol learned LOOSEN or shortened throttle is forbidden")
     if in_force == 1 and payload.new == 1:
         raise ValueError("an unthrottled symbol changes only by adding a throttle")

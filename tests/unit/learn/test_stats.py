@@ -111,15 +111,11 @@ def test_window_capacity_is_not_silent_pruning_or_a_partial_update() -> None:
     assert state.snapshot()[1].count == 1
 
 
-def test_canonical_time_order_and_native_corruption_are_not_repaired() -> None:
+def test_canonical_time_order_is_not_repaired() -> None:
     state = DecayedMoments(half_life_ns=DAY_NS, max_window_observations=10)
     state.update(Observation(2, "b", D(1)))
     with pytest.raises(ValueError, match="order"):
         state.update(Observation(2, "a", D(2)))
-    bad = Observation(3, "c", D(2))
-    object.__setattr__(bad, "value", 2.0)
-    with pytest.raises(TypeError, match="native Decimal"):
-        state.update(bad)
 
 
 def test_shrinkage_bounds_and_wilson_have_independent_simple_goldens() -> None:

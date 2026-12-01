@@ -51,7 +51,9 @@ BODY = "0" * 26
 
 
 def changed[T: BaseModel](model: T, **values: object) -> T:
-    return type(model).model_validate(model.model_copy(update=values))
+    fields = {name: getattr(model, name) for name in type(model).model_fields}
+    fields.update(values)
+    return type(model).model_validate(fields)
 
 
 def cash(amount: str, *, funding: bool = False, asset: str = "USDT") -> CashEvent:
@@ -199,13 +201,13 @@ def test_shortfall_is_independent_of_ambient_decimal_context() -> None:
 )
 def test_raw_money_rejects_native_coercion_and_unbounded_inputs(corruption: Any) -> None:
     with pytest.raises((TypeError, ValueError)):
-        shortfall(execution().model_copy(update={"planned_entry": corruption}))
+        shortfall(changed(execution(), planned_entry=corruption))
 
 
 @pytest.mark.parametrize(
     "changes",
     [
-        {"fees": (cash("0.1").model_copy(update={"asset": "BTC"}),)},
+        {"fees": (cash("0.1", asset="BTC"),)},
         {"funding": (cash("0.1"),)},
         {"fees": (cash("0.1"), cash("0.1"))},
         {"side": "LONG"},
@@ -219,7 +221,7 @@ def test_raw_money_rejects_native_coercion_and_unbounded_inputs(corruption: Any)
 )
 def test_malformed_or_unbound_execution_facts_fail_closed(changes: dict[str, object]) -> None:
     with pytest.raises((TypeError, ValueError)):
-        shortfall(execution().model_copy(update=changes))
+        shortfall(changed(execution(), **changes))
 
 
 def policy() -> AutopsyPolicy:
@@ -495,14 +497,9 @@ def test_manual_and_missing_quality_still_record_everything_but_are_excluded() -
         changed(example, execution=missing)
 
 
-def test_training_example_revalidates_nested_native_tamper_without_json_rescue() -> None:
-    example = training_example()
-    corrupt = example.execution.shortfall_input.model_copy(update={"side": "LONG"})
-    execution_copy = example.execution.model_copy(update={"shortfall_input": corrupt})
+def test_training_example_requires_a_nonempty_release_reference() -> None:
     with pytest.raises(ValidationError):
-        changed(example, execution=execution_copy)
-    with pytest.raises(ValidationError):
-        changed(example, release_id="")
+        changed(training_example(), release_id="")
 
 
 @pytest.mark.parametrize(

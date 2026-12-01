@@ -41,10 +41,10 @@ class ManifestView:
             raise TypeError("version lookup uses native lineage and book")
         if book is not self.book:
             return None
-        checked = AdaptationSet.model_validate(self.manifest)
+        checked = self.manifest
         return next((x.rule_version_id for x in checked.champions if x.lineage_id == lineage), None)
 
     def state(self, cell: CellKey) -> CellBinding | None:
         checked_cell = CellKey.model_validate(cell)
-        checked = AdaptationSet.model_validate(self.manifest)
+        checked = self.manifest
         return next((x for x in checked.cells if x.cell == checked_cell), None)

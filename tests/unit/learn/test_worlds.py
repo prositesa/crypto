@@ -10,7 +10,6 @@ table in test_seq.py.
 """
 
 import os
-import subprocess
 import sys
 from decimal import Decimal, localcontext
 from itertools import islice
@@ -19,6 +18,7 @@ from pathlib import Path
 import pytest
 
 from tests.conftest import HYPOTHESIS_PROFILE_ENV, PROJECT_ROOT
+from tests.support.owned_subprocess import run_owned
 from tests.unit.learn.support.sizes import (
     GATE_SIZES,
     THOROUGH_SIZES,
@@ -128,18 +128,15 @@ def test_the_exit_option_alone_selects_the_thorough_sizes_and_both_off_detectors
         name: value for name, value in os.environ.items() if name != HYPOTHESIS_PROFILE_ENV
     }
     environment["PYTHONUTF8"] = "1"
-    done = subprocess.run(
+    done = run_owned(
         [
             sys.executable, "-m", "pytest", str(Path(__file__)), "-p", "no:cacheprovider", "-q",
             "--collect-only", "--hypothesis-profile=thorough",
         ],
-        capture_output=True,
-        text=True,
         encoding="utf-8",
-        check=False,
         cwd=PROJECT_ROOT,
         env=environment,
-        timeout=_COLLECT_TIMEOUT_S,
+        timeout_s=_COLLECT_TIMEOUT_S,
     )  # fmt: skip
     assert done.returncode == 0, f"{done.stdout[-3000:]}\n{done.stderr[-2000:]}"
     collected = {line.split("::", 1)[1] for line in done.stdout.splitlines() if "::" in line}

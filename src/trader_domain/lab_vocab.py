@@ -53,21 +53,19 @@ RecordDecimal = Annotated[ExactDecimal, AfterValidator(_record_decimal)]
 
 
 class LabModel(BaseModel):
-    """Strict frozen data, revalidated when reused; one existing canonical JSON encoder."""
+    """Strict frozen data; external inputs validate once and use the canonical JSON encoder."""
 
     model_config = ConfigDict(
         strict=True,
         frozen=True,
         extra="forbid",
         validate_default=True,
-        revalidate_instances="always",
         allow_inf_nan=False,
     )
 
     def canonical_bytes(self) -> bytes:
-        """No serializer repair of a corrupt native model; Decimal stays exact text."""
-        checked = type(self).model_validate(self)
-        return canonical_bytes(plain_object(checked.model_dump(mode="python", warnings="error")))
+        """Serialize validated owned DATA; Decimal stays exact text."""
+        return canonical_bytes(plain_object(self.model_dump(mode="python", warnings="error")))
 
     def digest(self) -> str:
         """Content identity only, not an authenticated source proof."""

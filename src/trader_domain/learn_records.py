@@ -97,14 +97,12 @@ class ExactRatio(LabModel):
         return cls(numerator=value.numerator, denominator=value.denominator)
 
     def fraction(self) -> Fraction:
-        checked = ExactRatio.model_validate(self)
-        return Fraction(checked.numerator, checked.denominator)
+        return Fraction(self.numerator, self.denominator)
 
     def display(self) -> Decimal:
         """Prec34 display only; the residual is recorded separately by shortfall."""
-        checked = ExactRatio.model_validate(self)
         with localcontext(LEARN_CTX):
-            return D(checked.numerator) / D(checked.denominator)
+            return D(self.numerator) / D(self.denominator)
 
 
 class EntryLeg(LabModel):

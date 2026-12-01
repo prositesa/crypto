@@ -1,5 +1,31 @@
 > The master prompt defines the base product. A later explicit user decision amends it. Where decisions conflict, use the latest applicable one and the void tables in [Rules precedence](RULES-PRECEDENCE.md).
 
+## 2026-12-02 — PHASE-EXIT-DEPENDENCY-ONLY-20261202
+
+Owner decision (Naji, 2026-12-02, Asia/Riyadh). A phase's formal exit waits only on the phases whose code or contract that exit uses. It does not wait on every lower-numbered phase. Parallel build is unchanged. This supersedes the formal-exit half of PHASES-PARALLEL-BUILD-SEQUENTIAL-EXIT-20261201, the predecessor sentence in VOID-SOAK-GATES-STRUCK-20261201, the Phase 6 wait in P7-CLAUDE-ONLY-ACCEPTANCE-20261201, PHASES-IN-ORDER-20261127 as a formal-exit rule, and the M§84 sentence "Do not move to the next phase until the previous phase passes its tests" for formal exit. RD-S-06 stays: `LIVE_LOCK_PHASE` remains 19, and `live_lock_open` still requires a passed row for every phase from 1 through `phase.live_requires`. Risk limits and trading behavior are unchanged.
+
+No production path required phase N-1 before phase N. `evaluate_phase_exit` still scores only that phase's own registered checks (phases 1, 4 and 5). `formal_exit_dependencies` in `trader.config.phase_gate` is the check below. It is not consulted by the live lock, `license.py` or order submission. A required phase that is already closed is satisfied.
+
+| Phase | Requires | Why, from the code or the contract |
+|---|---|---|
+| 6 | 5 | ChatGPT and the shared supervisor spawn through `attestd`, the phase 5 safe-box boundary already on main (`trader_safebox/attestd`, `trader_harness/supervisor`). No later phase. |
+| 7 | none | `providers/claude` does not import `providers/chatgpt`. The shared runner and the `claude_cli` attestd profile (`spawn_profile.py`, `answer.py`) are already on main. Claude-only router acceptance does not need phase 6, 8, 9 or 17 closed. |
+| 8 | none | The Gemini, Grok and local plugins do not import the ChatGPT or Claude prep modules. The same supervisor and attestd rows are on main. There is no `providers/kimi` package yet; that gap is phase 8's own work. |
+| 9 | none | `brain_ensemble`, `agent/brain/pool` and `brain_cycle` do not import provider prep. Wiring providers is this phase's own scope. |
+| 10 | none | `trader.plans` and `trader.intel` are L0. The import contract forbids them from importing execution or the brain engine. Brain authority is an input, not phase 9's exit. |
+| 11 | 5 | Position and exit management use the closed phase 5 OMS and risk path. AR-P-11 keeps this exit separate from phase 10. |
+| 12 | 3 | The backtest contract (`trader_lab`, AR-P-12) uses closed phase 3 market data. It does not import the harness. |
+| 13 | 5 | Paper extends phase 5's PaperVenue. The voided soak is not a wait for phase 6 or 12. |
+| 14 | 5 | An autopsy reads the closed phase 5 journal. Refusing a gap-flagged result is this phase's own check, not phase 13's exit. |
+| 15 | 12 | Strategy Lab steps run on phase 12's backtest. `trader.learn` houses phases 14–16; the lab exit still needs the backtest contract. |
+| 16 | 15 | Promo refuses a skipped lab stage (AR-P-16). It does not require phase 13's exit. |
+| 17 | 5 | The dashboard exit is the phase 5 AdminApi and UI contract. `trader_dash` does not import the provider phases. |
+| 18 | none | Secret scan, audit and the harness IPC already on main (`trader_harness/supervisor/link.py`). Not phase 17's exit. |
+| 19 | 5 | The recovery drill is the phase 5 journal and OMS path. It does not wait on phases 6–18. |
+| 20 | 5 | Install and upgrade must preserve the phase 5 store. GO LIVE stays locked until phases 1–19 pass; that lock is not this exit. |
+
+Phases 7, 8 and 9 can close before phase 6. Phase 15 waits on phase 12. Phase 16 waits on phase 15. Every phase still needs its own acceptance evidence. Older sentences in the master prompt, README, GLOSSARY and ARCHITECTURE that say a phase waits for the previous phase number stay historical and yield to this section.
+
 ## 2026-12-01 — RULES-CONFLICTS-RESOLVED-20261201
 
 This reconciliation indexes the applicable owner decisions. The dates of the underlying decisions and their scoped amendments still govern. RD-Q-03 keeps GO LIVE and live writes locked until phases 1–19 pass. The Risk Engine approves intents and only the Execution Engine submits orders. Venue activation remains separate.
@@ -14,13 +40,13 @@ This reconciliation indexes the applicable owner decisions. The dates of the und
 
 5. SHADOW-PARALLEL-PAPER-20261201. SHADOW uses public market data and its own simulated account in parallel. It sends no private account read, order, `order/test` or listenKey request.
 
-6. VOID-SOAK-GATES-STRUCK-20261201. The prior void table removes the old P6 ten-day soak and PRB probe gates, the P13 seven-day soak and the P18 L1–L3 levels and extended GO LIVE package. Real OS isolation and key protection still require their allocated tests. Each formal exit waits for its predecessor (M§84, M§85).
+6. VOID-SOAK-GATES-STRUCK-20261201. The prior void table removes the old P6 ten-day soak and PRB probe gates, the P13 seven-day soak and the P18 L1–L3 levels and extended GO LIVE package. Real OS isolation and key protection still require their allocated tests. Formal exit follows PHASE-EXIT-DEPENDENCY-ONLY-20261202.
 
 7. GOLIVE-ONE-PRESS-20261201. One human button press confirms GO LIVE. The M§77 facts appear beside the button. A typed phrase is outside this confirmation (M§77 amendment of 2026-10-15).
 
-8. P7-CLAUDE-ONLY-ACCEPTANCE-20261201. Claude is the sole provider in Phase 7 router acceptance on test3 (SIMPLIFY-P6-P7-P8, P7-RESUME-TEST3-20261201). Phase 6 acceptance and the other applicable Phase 7 exit rows still precede formal closure.
+8. P7-CLAUDE-ONLY-ACCEPTANCE-20261201. Claude is the sole provider in Phase 7 router acceptance on test3 (SIMPLIFY-P6-P7-P8, P7-RESUME-TEST3-20261201). Phase 7's own exit rows still precede its formal closure. Phase 6's exit does not (PHASE-EXIT-DEPENDENCY-ONLY-20261202).
 
-9. PHASES-PARALLEL-BUILD-SEQUENTIAL-EXIT-20261201. Authorized work can proceed in parallel. P7-RESUME-TEST3-20261201 specifically resumes Phase 7 source work on test3 alongside Phase 6. Other starts follow their recorded phase assignments, including PHASES-IN-ORDER-20261127 and the Phase 12 lab. Formal exits stay sequential (M§84).
+9. PHASES-PARALLEL-BUILD-SEQUENTIAL-EXIT-20261201. Authorized work can proceed in parallel. P7-RESUME-TEST3-20261201 specifically resumes Phase 7 source work on test3 alongside Phase 6. Other starts follow their recorded phase assignments, including PHASES-IN-ORDER-20261127 and the Phase 12 lab. Formal exits follow PHASE-EXIT-DEPENDENCY-ONLY-20261202.
 
 10. LINUX-NO-WINDOWS-LEFTOVERS-20261201. After the Linux/router amendment of 2026-10-15, these are not current product rules: the AR-P-06 "Job Object supervisor" (the supervisor is a Linux process tree), a Windows reading of DEPLOYMENT_DESKTOP.md, and the "off-PC alert" prohibition. Alerts go by e-mail (the decision of 2026-10-21 and DP-12). Windows paragraphs in that file stay historical and authorize nothing.
 

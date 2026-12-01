@@ -149,7 +149,11 @@ class EpisodeLedger:
 def _answer(row: AiCallRecord | AiCallRecordV3) -> RoleAnswer:
     answer: AdvisorV1 | DecisionV1 | None = None
     reason = row.check_reason or row.result.reason
-    if row.at_utc_ns > row.deadline_utc_ns or row.result.received_utc_ns > row.deadline_utc_ns:
+    # V3's Core check uses its captured receipt. The later journal stamp does
+    # not replace that observation; historical v1 keeps its original policy.
+    if not isinstance(row, AiCallRecordV3) and (
+        row.at_utc_ns > row.deadline_utc_ns or row.result.received_utc_ns > row.deadline_utc_ns
+    ):
         reason = BrainReason.LATE
     elif row.check is CheckStatus.PARSED:
         if row.result.output_json is None:

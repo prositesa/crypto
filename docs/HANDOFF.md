@@ -10,6 +10,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- SHARED TOOL NOTICE 2026-12-01 (Codex 01a23026 / win-naji): isolated RootPolicy schema-ID correction admits the existing review.v2 only; closed per-role FINAL tables and P8 renderer/settings stay owned by their existing branches. Root reviews and owns integration.
+
 - P6 observation fixture INTEGRATED 2026-12-01 (Codex 01a23026 / win-naji), isolated e5e50945cd carrier: test-only observation startup keeps its actual public peer live; other fixture users retain the quiet path. The e5e join had 516 PASS/1 funding-pair failure with exact old cause UNKNOWN. Controlled real-WRITER/full quiet/live DIAG-P6-OBSERVATION-FULL-PEER-CAUSE-01A23026 passed 2, proving only the bounded fixture mechanism; DIAG-P6-OBSERVATION-LIVE-FIX-XB-01A23026 passed 7 on dirty 3ffc2cf43 with archived source hashes, archive SHA-256 cd0654fedd4e0f952a3d510493223b1262f70f30ad106730d7c05d93bf5ee69e. Non-qualifying DIAG; no product deadline or risk changes. Integrated into the P6 preview; phase acceptance remains OPEN.
 
 - SHARED-TOOL RESULT 2026-12-01 Root Codex01a2302b / win-naji: PR253 source7e5d on current main bdb0 fixes only initial WIP-status normal retirement after successful ALL registrations plus lstat absence. Baseline76066 RED1; official x86 B2116/A259 GREEN, clean/unchanged, owned frozen removed; same integrated source/evidence review CLOSED0. Existing registered/access/recheck/later errors and NNF remain, with PR207 and timeout/filter/deletion/lock policy preserved. Loaded-watch handoff remains HELD pending actual lock/new-log/exit facts; no live transition or new-sync success claim.

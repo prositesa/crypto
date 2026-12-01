@@ -1,7 +1,7 @@
 """Replay the existing brain journal into the Core-owned management intake.
 
 There is no provider queue, scheduler, position manager or trading authority here.
-AI_CALL v2 is the durable result outbox. The P6 ReviewApplySink adapter owns its
+AI_CALL v2 and explicit Core refusals form the durable result outbox. The P6 adapter owns its
 atomic current-position/version/evidence/deadline check and durable intake ACK.
 Repeated drain after cancellation or restart repeats that same delivery identity,
 never a model call. A completed intake remains the sink's durable responsibility.
@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+from trader_domain.brain_invocation import InvocationKind
 from trader_domain.brain_management import (
     ManagementPack,
     ManagementScopeV1,
@@ -20,16 +21,19 @@ from trader_domain.brain_management_context import management_result_of
 from trader_domain.brain_outputs import Abstain, Parsed
 from trader_domain.brain_records import (
     AiCallRecordV2,
+    AiCallRecordV4,
     AiDispatchRecordV2,
     AiInvocationRecord,
     AiInvocationRecordV3,
     CheckStatus,
     JournalEntry,
     ManagementReviewRecord,
+    ManagementReviewRecordV2,
 )
 from trader_domain.brain_wire import BrainReason
 from trader_domain.canonical_json import content_id
 from trader_domain.manage_review import ReviewV2
+from trader_domain.management_horizon import ManagementOperationHorizonV1
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,6 +55,7 @@ class ManagementReviewDelivery:
     pack_document: bytes
     answer: ReviewV2 | None
     refusal_reason: BrainReason | None
+    operation_horizon: ManagementOperationHorizonV1 | None = None
 
     @property
     def pack(self) -> ManagementPack:
@@ -81,6 +86,78 @@ def _one(
     return matching
 
 
+def _bound_call(
+    call: AiCallRecordV2 | AiCallRecordV4, debit: AiDispatchRecordV2, dispatch_hash: str
+) -> bool:
+    if isinstance(call, AiCallRecordV4):
+        return call.dispatch == debit and call.dispatch_record_hash == dispatch_hash
+    return (
+        call.scope == debit.scope
+        and (call.result.provider_id, call.result.account_id, call.result.model, call.attempt)
+        == (debit.provider_id, debit.account_id, debit.model_id, debit.attempt)
+        and debit.prompt_sha256 == call.prompt_sha256
+        and debit.at_utc_ns
+        <= call.result.started_utc_ns
+        <= call.result.received_utc_ns
+        <= call.at_utc_ns
+    )
+
+
+def _parsed_call(
+    call: AiCallRecordV2 | AiCallRecordV4, request: ManagementReviewRecord
+) -> Parsed | Abstain:
+    if isinstance(call, AiCallRecordV4):
+        return Abstain(BrainReason.INVALID_OUTPUT, "SECRET_IN_OUTPUT")
+    if call.check is CheckStatus.PARSED and call.result.output_json is not None:
+        if call.at_utc_ns > call.deadline_utc_ns:
+            raise JournalBrokenError
+        return management_result_of(
+            management_pack_from_bytes(request.pack_document.encode("ascii")),
+            call.result.output_json,
+        )
+    return Abstain(
+        call.check_reason or call.result.reason or BrainReason.INVALID_OUTPUT,
+        "durable review returned no usable answer",
+    )
+
+
+def _result_index(
+    entries: tuple[JournalEntry, ...],
+) -> dict[tuple[type, str], tuple[int, JournalEntry]]:
+    index: dict[tuple[type, str], tuple[int, JournalEntry]] = {}
+    kind: type
+    for position, entry in enumerate(entries):
+        row = entry.record
+        if isinstance(row, AiCallRecordV4):
+            if not isinstance(row.dispatch, AiDispatchRecordV2):
+                continue
+            kind = AiCallRecordV2  # One completion identity across both native variants.
+        elif isinstance(
+            row,
+            (
+                ManagementReviewRecord,
+                AiDispatchRecordV2,
+                AiInvocationRecord,
+                AiInvocationRecordV3,
+                AiCallRecordV2,
+            ),
+        ):
+            kind = (
+                AiInvocationRecord
+                if isinstance(row, (AiInvocationRecord, AiInvocationRecordV3))
+                else ManagementReviewRecord
+                if isinstance(row, ManagementReviewRecord)
+                else type(row)
+            )
+        else:
+            continue
+        key = (kind, row.request_id)
+        if key in index:
+            raise JournalBrokenError
+        index[key] = (position, entry)
+    return index
+
+
 class ManagementReviewResults:
     """Read-only projection of durable results; no second delivery state store."""
 
@@ -93,30 +170,13 @@ class ManagementReviewResults:
         """Return stable deliveries; only the actual intake can know acknowledged ones."""
         entries = self.journal.replay()
         results: list[ManagementReviewDelivery] = []
-        index: dict[tuple[type, str], tuple[int, JournalEntry]] = {}
-        for position, entry in enumerate(entries):
-            if isinstance(
-                entry.record,
-                (
-                    ManagementReviewRecord,
-                    AiDispatchRecordV2,
-                    AiInvocationRecord,
-                    AiInvocationRecordV3,
-                    AiCallRecordV2,
-                ),
-            ):
-                family = (
-                    AiInvocationRecord
-                    if isinstance(entry.record, (AiInvocationRecord, AiInvocationRecordV3))
-                    else type(entry.record)
-                )
-                key = (family, entry.record.request_id)
-                if key in index:
-                    raise JournalBrokenError
-                index[key] = (position, entry)
+        index = _result_index(entries)
         for completed_index, completed in enumerate(entries):
             call = completed.record
-            if not isinstance(call, AiCallRecordV2):
+            if isinstance(call, AiCallRecordV4):
+                if not isinstance(call.dispatch, AiDispatchRecordV2):
+                    continue
+            elif not isinstance(call, AiCallRecordV2):
                 continue
             original_index, original = _one(index, ManagementReviewRecord, call.request_id)
             dispatched_index, dispatched = _one(index, AiDispatchRecordV2, call.request_id)
@@ -134,39 +194,22 @@ class ManagementReviewResults:
                 raise JournalBrokenError
             if not (
                 original_index < dispatched_index < invoked_index < completed_index
-                and request.scope == debit.scope == call.scope
+                and request.scope == debit.scope
                 and request.request_sha256 == invocation.context.request_sha256
                 and invocation.context.scope_record_hash == original.record_hash
                 and invocation.context.dispatch_record_hash == dispatched.record_hash
                 and invocation.context.episode_id == request.scope.episode_id
+                and invocation.context.provider_id is debit.provider_id
+                and invocation.context.kind is InvocationKind.FINAL
+                and not invocation.context.probe_only
+                and invocation.context.output_schema_id == debit.output_schema_id
+                and invocation.context.deadline_utc_ns == debit.deadline_utc_ns
                 and (request.provider_id, request.account_id, request.model_id, request.attempt)
                 == (debit.provider_id, debit.account_id, debit.model_id, debit.attempt)
-                == (
-                    call.result.provider_id,
-                    call.result.account_id,
-                    call.result.model,
-                    call.attempt,
-                )
-                and debit.prompt_sha256 == call.prompt_sha256
-                and debit.at_utc_ns
-                <= call.result.started_utc_ns
-                <= call.result.received_utc_ns
-                <= call.at_utc_ns
+                and _bound_call(call, debit, dispatched.record_hash)
             ):
                 raise JournalBrokenError
-            parsed: Parsed | Abstain
-            if call.check is CheckStatus.PARSED and call.result.output_json is not None:
-                if call.at_utc_ns > call.deadline_utc_ns:
-                    raise JournalBrokenError
-                parsed = management_result_of(
-                    management_pack_from_bytes(request.pack_document.encode("ascii")),
-                    call.result.output_json,
-                )
-            else:
-                parsed = Abstain(
-                    call.check_reason or call.result.reason or BrainReason.INVALID_OUTPUT,
-                    "durable review returned no usable answer",
-                )
+            parsed = _parsed_call(call, request)
             answer = parsed.answer if isinstance(parsed, Parsed) else None
             if answer is not None and not isinstance(answer, ReviewV2):
                 raise JournalBrokenError
@@ -188,6 +231,11 @@ class ManagementReviewResults:
                     pack_document=request.pack_document.encode("ascii"),
                     answer=answer,
                     refusal_reason=parsed.reason if isinstance(parsed, Abstain) else None,
+                    operation_horizon=(
+                        request.operation_horizon
+                        if isinstance(request, ManagementReviewRecordV2)
+                        else None
+                    ),
                 )
             )
         return tuple(results)

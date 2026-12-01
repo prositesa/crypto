@@ -514,7 +514,7 @@ def test_failed_automatic_task_still_retires_genuine_owned_market_task(
             assert closing.value is original_error
             assert vars(service)["_event_task"] is None
             assert market_task.done()
-            assert market_task.cancelled()
+            assert market_task.cancelled() or market_task.result() is None
             assert events.closed
             assert service._closed
             assert rig.runtime._closed

@@ -181,6 +181,50 @@ def test_policy_parser_requires_exact_eight_field_native_publication_bytes(mutat
     assert "ready" not in sbox_channel._policy_body()
 
 
+def test_session_scope_requires_new_publication_and_preserves_prior_capabilities() -> None:
+    from deploy.router import supervisor_image  # noqa: PLC0415 -- The original Root publisher.
+
+    current = sbox_channel._SESSION_POLICY
+    previous = sbox_channel._EXTENDED_POLICY
+    assert current == supervisor_image._CHANNEL_BYTES
+    assert previous == supervisor_image._EXTENDED_CHANNEL_BYTES
+    assert sbox_channel._policy_bytes(current, purpose="stream.session")
+    for old in (previous, sbox_channel._STATUS_POLICY, sbox_channel._LEGACY_POLICY):
+        assert sbox_channel._policy_bytes(old, purpose="stream.attach")
+        assert not sbox_channel._policy_bytes(old, purpose="stream.session")
+    for retained in ("charter.get", "guard.facts", "guard.leverage_bound", "ceilings.get"):
+        assert sbox_channel._policy_bytes(previous, purpose=retained)
+        assert sbox_channel._policy_bytes(current, purpose=retained)
+
+
+def test_native_profile_exposes_session_scope_only_for_v4(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        clock = SystemClock()
+        metadata = NativeImageChannelProfile(settings_at(tmp_path), clock)
+        try:
+            for raw, guard, session in (
+                (sbox_channel._LEGACY_POLICY, False, False),
+                (sbox_channel._STATUS_POLICY, False, False),
+                (sbox_channel._EXTENDED_POLICY, True, False),
+                (sbox_channel._SESSION_POLICY, True, True),
+            ):
+                monkeypatch.setattr(sbox_channel, "_fixed_policy_read", lambda raw=raw: raw)
+                profile, actual_guard, actual_session = await metadata._profile_and_capabilities(
+                    deadline_ns=clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+                    purpose="stream.attach",
+                )
+                assert profile is not None
+                assert actual_guard is guard
+                assert actual_session is session
+        finally:
+            await metadata.close()
+        assert metadata.release_ready
+
+    asyncio.run(scenario())
+
+
 def test_legacy_native_policy_preserves_read_without_authorizing_status(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

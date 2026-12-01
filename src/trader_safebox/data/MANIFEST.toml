@@ -1180,13 +1180,13 @@ sha256 = "a2ca4421e1e4963ad2cc81047e69961296c45543a9278574d15060afaafb0144"
 [[file]]
 path = "src/trader_safebox/gate/relay.py"
 kind = "FILE"
-sha256 = "9e540c4ddc38d9962d48c17f086c68e870488433679469ccd1f3462c86999531"
+sha256 = "4ea167efccde462b4f58ee3a30471b126bfde7385ab8582e93bbf05c0a450ffd"
 
 
 [[file]]
 path = "src/trader_safebox/gate/websock.py"
 kind = "FILE"
-sha256 = "c75e071012ef83ca35a9c29e674b5ae471c9fa6cbfe7923a8090b746375bc633"
+sha256 = "17fef9ee903a254ba079a3a79b4f504beffb05d5eb4b06b716e58ab408885636"
 
 
 [[file]]
@@ -1217,6 +1217,12 @@ sha256 = "3f9850c73e6b85c88d08e7f0493f09e807d8d1b5c5c327142820f2497d7ffe7d"
 path = "tests/safebox/gate/test_websock.py"
 kind = "FILE"
 sha256 = "05e47293ad820ce3a76a3b09fea30fa2024f9ba30febc9fa34481a963c932877"
+
+
+[[file]]
+path = "tests/safebox/gate/test_relay_session_liveness.py"
+kind = "FILE"
+sha256 = "07e1bcc46e5dc57874b537a9ac922ff3b49c38ab809bab4e9f03517191084e3d"
 
 
 [[file]]
@@ -2316,3 +2322,18 @@ sha256 = "fc1a9c7e48745e2c7aaec7d44a5bc450c2d9388253bf532dd23047aa3100c7a8"
 path = "src/trader_safebox/guard/verbs.py"
 kind = "FILE"
 sha256 = "d2368d304f02b4464bbd8b4cdad22bb51d854d826baacf44931c62783ef2b4f9"
+
+[[file]]
+path = "tests/safebox/consent/test_ceiling_view_wire.py"
+kind = "FILE"
+sha256 = "841e71e597e64d2fe6c43748ba838f408a962a6fab6a6a595b2700f2f3c14b6b"
+
+[[file]]
+path = "tests/safebox/guard/test_guard_fact_channel.py"
+kind = "FILE"
+sha256 = "51444490bb7d48dd239ffc97d4f8e8e4d83c50fd2349d77e0290c0fcbaba3e18"
+
+[[file]]
+path = "tests/safebox/guard/test_guard_fact_stream.py"
+kind = "FILE"
+sha256 = "621049dcd7faff2f32b1d54f39572ff25a738b0822f77274056199394b977a0a"

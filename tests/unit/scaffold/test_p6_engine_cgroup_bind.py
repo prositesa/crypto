@@ -6,6 +6,8 @@ import ctypes
 import errno
 import io
 import os
+import socket
+import tempfile
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from typing import TYPE_CHECKING, Any
@@ -29,6 +31,7 @@ if TYPE_CHECKING:
         "parent_changed",
         "group_changed",
         "reopenwrongfs",
+        "socket",
     ],
 )
 def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C901, PLR0915 -- Exercise the full child transaction.
@@ -43,13 +46,16 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
     (sibling / "sentinel").write_bytes(b"untouched")
     owned_fd = os.open(group, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
     sibling_fd = os.open(sibling, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
-    mountpoint = tmp_path / "private"
+    mountpoint = tmp_path / ("private-" + "x" * 100 if case == "socket" else "private")
     mountpoint.mkdir()
     info = mountpoint.stat()
     states = {probe._NEWNS: 0, probe._NEWNET: 0, probe._NEWCGROUP: 0}
     calls: list[tuple[str, tuple[object, ...]]] = []
     membership_reads = 0
     original_stat, original_open, path_open = Path.stat, os.open, Path.open
+    original_mkdir = Path.mkdir
+    socket_home = tempfile.TemporaryDirectory(prefix="p6sock-")
+    daemon_arguments: list[tuple[str, ...]] = []
     original_fstat, original_os_stat = os.fstat, os.stat
     root_opens = 0
     filesystem_checks = 0
@@ -152,9 +158,32 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
             raise OSError(errno.EBUSY, "synthetic fresh cgroup mount")
 
     def stop_after_verified(_control: Any) -> Any:
+        if case == "socket":
+            return SimpleNamespace(
+                unpack_engine=lambda *_args: None, copy_buildx=lambda *_args: None
+            )
         raise probe.ProbeError("fixture stopped after private cgroup verification")
 
+    def private_mkdir(path: Path, *args: Any, **kwargs: Any) -> None:
+        if str(path) == "/run/p6-engine":
+            path = Path(socket_home.name) / "p6-engine"
+        original_mkdir(path, *args, **kwargs)
+
+    def socket_daemon(_timer: int, _program: Path, arguments: tuple[str, ...], _env: Any) -> Any:
+        daemon_arguments.append(arguments)
+        endpoint = next(
+            arg.removeprefix("--host=unix://") for arg in arguments if arg.startswith("--host=")
+        )
+        target = endpoint
+        if endpoint == "/run/p6-engine/engine.sock":
+            target = str(Path(socket_home.name) / "p6-engine" / "engine.sock")
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
+            listener.bind(target)
+        Path(target).unlink()
+        raise probe.ProbeError("actual socket bind completed")
+
     monkeypatch.setattr(Path, "stat", fake_stat)
+    monkeypatch.setattr(Path, "mkdir", private_mkdir)
     monkeypatch.setattr(Path, "open", fake_path_open)
     monkeypatch.setattr(os, "open", fake_open)
     monkeypatch.setattr(os, "fstat", fake_fstat)
@@ -165,6 +194,8 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
     monkeypatch.setattr(probe, "_egress", lambda: {"state": "RESPONSE", "http_status": 200})
     monkeypatch.setattr(probe, "_cgroup", lambda: {"state": "PRESENT", "controllers": []})
     monkeypatch.setattr(probe, "_load_artifacts", stop_after_verified)
+    if case == "socket":
+        monkeypatch.setattr(probe, "_Daemon", socket_daemon)
     try:
         control = ModuleType("control")
         control.__dict__["_role_active"] = lambda _timer: None
@@ -180,7 +211,13 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
             owned_fd,
             ((), group.name, parent_identity),
         )
-        if case in {"owned", "reopen"}:
+        if case == "socket":
+            assert result.get("private_cgroup") == "CREATED", result.get("failure")
+            assert result["failure"]["message"] == "actual socket bind completed"
+            assert "--host=unix:///run/p6-engine/engine.sock" in daemon_arguments[0]
+            assert "--exec-root=/run/p6-engine/exec" in daemon_arguments[0]
+            assert "--pidfile=/run/p6-engine/daemon.pid" in daemon_arguments[0]
+        elif case in {"owned", "reopen"}:
             assert result.get("private_cgroup") == "CREATED", result.get("failure")
             assert (
                 result["failure"]["message"] == "fixture stopped after private cgroup verification"
@@ -213,3 +250,4 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
     finally:
         os.close(sibling_fd)
         os.close(owned_fd)
+        socket_home.cleanup()

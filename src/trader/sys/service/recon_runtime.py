@@ -30,7 +30,8 @@ from trader.recon.recon import Recon, ReconKeys
 from trader.recon.repairs import RepairExecutor
 from trader.risk.durable_repository import DurableRiskRepository, _issue_native_recon_store
 from trader.risk.inputs import RepositoryClock
-from trader.risk.memory_store import EvaluationRequest, RecheckRequest, Stale
+from trader.risk.memory_store import AdmissionStamp, EvaluationRequest, RecheckRequest, Stale
+from trader.risk.recovered_management import RecoveredRiskPacket
 from trader.risk.virtual_account import _owned_reading
 from trader.store.journal_db import DbJournal
 from trader.store.repos.execution import IntentRepository
@@ -50,6 +51,7 @@ from trader.store.writer_thread import WriterThread
 from trader.sys.service.oms_runtime import AsyncOmsRuntime
 from trader.sys.service.order_records import NativeOrderRecords
 from trader.sys.service.recovered_management import RecoveredManagementPackSource
+from trader.sys.service.recovered_risk_source import read_recovered_risk_snapshot
 from trader.sys.service.retained_job import RetainedJob
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeReadOpener
@@ -80,6 +82,7 @@ from trader_domain.recon_model import (
     ReconLocalState,
     ReconVerdicts,
 )
+from trader_domain.recovered_management import RecoveredManagementRequest
 from trader_domain.recovered_primary import (
     PrimaryRecoveryError,
     RecoveredPrimary,
@@ -122,6 +125,7 @@ if TYPE_CHECKING:
     from trader.sys.service.brain_account_context import ContextIdentityReader
     from trader_domain.exec_machine import OrderRecord
     from trader_domain.exec_publication import PreparedReconPublication
+    from trader_domain.recovered_primary import RecoveredAccountPosition
     from trader_domain.venue_ports import VenueReads
 
 
@@ -182,8 +186,15 @@ class ManagementCaptureReceipt:
 class _ManagementCapture:
     horizon: ManagementOperationHorizonV1
     producer_ref: str
-    bridge: asyncio.Future[str | ReconLocalState | ManagementPack]
+    bridge: asyncio.Future[str | ReconLocalState | ManagementPack | RecoveredRiskPacket]
     expired: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class _RecoveredRiskCapture:
+    request: RecoveredManagementRequest
+    expected: AdmissionStamp
+    bridge: asyncio.Future[str | ReconLocalState | ManagementPack | RecoveredRiskPacket]
 
 
 class NativeLocalStateSource:
@@ -244,9 +255,14 @@ class NativeLocalStateSource:
         self._execution: AsyncOmsRuntime | None = None
         self._settings: Settings | None = None
         self._report_wait_ms: int | None = None
-        self._jobs: RetainedJob[str | ReconLocalState | ManagementPack] | None = None
-        self._owned_jobs: RetainedJob[str | ReconLocalState | ManagementPack] | None = None
+        self._jobs: (
+            RetainedJob[str | ReconLocalState | ManagementPack | RecoveredRiskPacket] | None
+        ) = None
+        self._owned_jobs: (
+            RetainedJob[str | ReconLocalState | ManagementPack | RecoveredRiskPacket] | None
+        ) = None
         self._management_capture: _ManagementCapture | None = None
+        self._recovered_risk_capture: _RecoveredRiskCapture | None = None
         self._job_pool: ThreadPoolExecutor | None = None
         self._job_lock: asyncio.Lock | None = None
         self._last_now = -1
@@ -509,7 +525,9 @@ class NativeLocalStateSource:
         self._owned_desks = tuple(self._desks.items())
         self._desks_frozen = True
         self._settings, self._report_wait_ms = settings, wait
-        self._jobs = RetainedJob[str | ReconLocalState | ManagementPack](self._clock, wait_ms=wait)
+        self._jobs = RetainedJob[str | ReconLocalState | ManagementPack | RecoveredRiskPacket](
+            self._clock, wait_ms=wait
+        )
         self._owned_jobs = self._jobs
         self._job_pool = self._jobs._pool
         self._job_lock = asyncio.Lock()
@@ -639,6 +657,130 @@ class NativeLocalStateSource:
                                 jobs._last_error = type(failure).__name__
                             jobs._forget()
         return self.completed_management_capture(request_ref=request_ref)
+
+    def _read_recovered_risk(
+        self,
+        request: RecoveredManagementRequest,
+        expected: AdmissionStamp,
+        identity: ContextIdentityReader,
+    ) -> RecoveredRiskPacket:
+        """Capture actual scope evidence on this worker and the same Store Writer."""
+        horizon = request.horizon
+        if horizon is None:
+            raise NativeReconHeldError("RECON_RECOVERED_RISK_HORIZON_REQUIRED")
+        before = identity.measure()
+        utc, mono = self._clock.now_utc_ns(), self._clock.monotonic_ns()
+        current = evidence = None
+        if (
+            type(utc) is int
+            and 0 <= utc < horizon.deadline_utc_ns
+            and horizon.remaining_ns(
+                monotonic_ns=mono, boot_id=before.boot_id, time_namespace=before.time_namespace
+            )
+            is not None
+        ):
+            refs = tuple(row.trade_ref for row in request.scope.positions)
+
+            def read(
+                writer: WriterConnection,
+            ) -> tuple[RecoveredAccountPosition | None, str | None]:
+                actual_utc = self._clock.now_utc_ns()
+                if (
+                    type(actual_utc) is not int
+                    or actual_utc < 0
+                    or actual_utc >= horizon.deadline_utc_ns
+                    or horizon.remaining_ns(
+                        monotonic_ns=self._clock.monotonic_ns(),
+                        boot_id=before.boot_id,
+                        time_namespace=before.time_namespace,
+                    )
+                    is None
+                ):
+                    return None, None
+                return read_recovered_risk_snapshot(
+                    writer, self._clock, request.position.trade_ref, refs
+                )
+
+            current, evidence = self._store.core_writer.call(read)
+        after = identity.measure()
+        if after != before:
+            current = evidence = None
+        return RecoveredRiskPacket(
+            request=request,
+            expected=expected,
+            current=current,
+            current_evidence_ref=evidence,
+            core_utc_ns=self._clock.now_utc_ns(),
+            monotonic_ns=self._clock.monotonic_ns(),
+            boot_id=after.boot_id,
+            time_namespace=after.time_namespace,
+            audit_utc_ns=None,
+        )
+
+    async def collect_recovered_risk(
+        self,
+        request: RecoveredManagementRequest,
+        expected: AdmissionStamp,
+        *,
+        identity: ContextIdentityReader | None,
+    ) -> RecoveredRiskPacket:
+        """Use the one retained worker; an interrupted original is never replaced."""
+        self._check()
+        jobs = self._jobs
+        if (
+            self._admission_closed
+            or jobs is None
+            or identity is None
+            or type(request) is not RecoveredManagementRequest
+            or type(expected) is not AdmissionStamp
+            or request.horizon is None
+            or request.book is not self._book
+            or request.position.position.scope.venue_id is not self._venue
+            or request.horizon.boot_id != self._boot_id
+        ):
+            raise NativeReconHeldError("RECON_RECOVERED_RISK_ORIGINAL_UNAVAILABLE")
+        if self._recovered_risk_capture is not None or jobs.uncollected:
+            raise NativeReconHeldError("RECON_RECOVERED_RISK_ORIGINAL_BUSY")
+        jobs.start(
+            partial(self._read_recovered_risk, request, expected, identity),
+            deadline_ns=request.horizon.deadline_mono_ns,
+        )
+        bridge = jobs._bridge
+        if bridge is None:
+            raise NativeReconHeldError("RECON_RECOVERED_RISK_BRIDGE_REQUIRED")
+        capture = _RecoveredRiskCapture(request, expected, bridge)
+        self._recovered_risk_capture = capture
+        try:
+            if not bridge.done():
+                async with asyncio.timeout(jobs._seconds(request.horizon.deadline_mono_ns)):
+                    await asyncio.shield(bridge)
+        finally:
+            if bridge.done():
+                async with jobs._collect_lock:
+                    if jobs._bridge is bridge:
+                        failure = bridge.exception()
+                        if failure is not None:
+                            jobs._last_error = type(failure).__name__
+                        jobs._forget()
+        packet = self.completed_recovered_risk_capture(request, expected)
+        self._recovered_risk_capture = None
+        return packet
+
+    def completed_recovered_risk_capture(
+        self, request: RecoveredManagementRequest, expected: AdmissionStamp
+    ) -> RecoveredRiskPacket:
+        """Inspect a completed original; this observation is not fresh-send authority."""
+        capture = self._recovered_risk_capture
+        if capture is None or capture.request != request or capture.expected != expected:
+            raise NativeReconHeldError("RECON_RECOVERED_RISK_ORIGINAL_UNKNOWN")
+        if capture.bridge.get_loop() is not asyncio.get_running_loop():
+            raise NativeReconHeldError("RECON_RECOVERED_RISK_LOOP_CHANGED")
+        if not capture.bridge.done():
+            raise NativeReconHeldError("RECON_RECOVERED_RISK_ORIGINAL_PENDING")
+        result = capture.bridge.result()
+        if type(result) is not RecoveredRiskPacket:
+            raise NativeReconHeldError("RECON_RECOVERED_RISK_RESULT_REQUIRED")
+        return result
 
     def _checkpoint_deadline(self) -> int:
         self._check()

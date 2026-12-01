@@ -40,12 +40,20 @@ from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import CoreInvocationProducer
 from trader.config.keys import RECON_ACCOUNT_MAX_AGE_MS
 from trader.recon.recon import Recon, ReconKeys
+from trader.risk.recovered_management import (
+    RecoveredRiskPacket,
+    RecoveredRiskUnstampedError,
+    recovered_audit_stamp,
+)
+from trader.store.audit_db import AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.repos.order_machine import OrderMachineRepository
 from trader.store.repos.primary_recovery import (
     invalidate_account_position_evidence,
     record_account_position,
+    recovered_account_positions,
 )
+from trader.sys.service import recon_runtime as recon_native
 from trader.sys.service.brain_account_context import ContextIdentity
 from trader.sys.service.recon_runtime import NativeLocalStateSource, NativeReconHeldError
 from trader.sys.service.recovered_management import (
@@ -67,7 +75,10 @@ from trader_domain.canonical_json import canonical_bytes, content_id
 from trader_domain.clock import ManualClock
 from trader_domain.clock_service import ObservedExchangeTime, OwnedExchangeObservation
 from trader_domain.contract_family import ContractVenue
+from trader_domain.manage_review import ReviewV2Action, ReviewV2Position
+from trader_domain.manage_vocab import ExitCategory
 from trader_domain.management_horizon import ManagementOperationHorizonV1
+from trader_domain.recovered_management import RecoveredManagementRequest
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_models import VenueScope
 from trader_domain.venues import VenueId
@@ -98,6 +109,13 @@ if TYPE_CHECKING:
         "retained-wrong-namespace",
         "retained-utc-expired",
         "recovered-risk-reader",
+        "recovered-risk-packet",
+        "recovered-risk-cancel",
+        "recovered-risk-no-identity",
+        "recovered-risk-no-horizon",
+        "recovered-risk-wrong-namespace",
+        "recovered-risk-writer-expired",
+        "recovered-risk-read-late",
     ],
 )
 def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa: C901, PLR0912, PLR0915 -- One real Store and venue lifecycle.
@@ -262,7 +280,7 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                 return ContextIdentity(
                     boot_id=BOOT_A if kind == "retained-wrong-boot" else BOOT_B,
                     time_namespace="time:[123]"
-                    if kind == "retained-wrong-namespace"
+                    if kind in {"retained-wrong-namespace", "recovered-risk-wrong-namespace"}
                     else "kernel-global",
                 )
 
@@ -277,6 +295,222 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                 boot_id=BOOT_B,
                 time_namespace="kernel-global",
             )
+
+        if kind in {
+            "recovered-risk-packet",
+            "recovered-risk-cancel",
+            "recovered-risk-no-identity",
+            "recovered-risk-no-horizon",
+            "recovered-risk-wrong-namespace",
+            "recovered-risk-writer-expired",
+            "recovered-risk-read-late",
+        }:
+
+            async def exercise_recovered_risk_packet() -> None:  # noqa: C901, PLR0915 -- One request and retained worker lifecycle.
+                source_module = importlib.import_module("trader.sys.service.recovered_risk_source")
+                source_type = getattr(source_module, "NativeRecoveredRiskSource", None)
+                assert callable(source_type), "the native Risk packet source is not bound"
+                horizon = original_horizon(
+                    "test:original-management-request", FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                )
+                pack = producer.capture(producer_ref="test:actual-account-owner")
+                job = recovered_management_job(
+                    pack,
+                    provider_id=ProviderId.CODEX_CLI,
+                    account_id="acc_" + "0" * 26,
+                    model_id="gpt-5.2",
+                    original_request_ref=horizon.original_request_ref,
+                    deadline_utc_ns=horizon.deadline_utc_ns,
+                )
+                call = job.request
+                assert isinstance(call, ManagementCallRequest)
+                (position,) = case.store.core_writer.call(
+                    lambda writer: recovered_account_positions(AuditLog(writer, clock))
+                )
+                action = ReviewV2Position(
+                    position.trade_ref,
+                    position.state_ver,
+                    ReviewV2Action.CLOSE,
+                    None,
+                    None,
+                    None,
+                    ExitCategory.THESIS_INVALIDATED,
+                    (),
+                )
+                request_hash, result_hash = "1" * 64, "4" * 64
+                request = RecoveredManagementRequest(
+                    position=position,
+                    action=action,
+                    scope=call.scope,
+                    delivery_ref=content_id(
+                        "rvd_",
+                        {"request_record_hash": request_hash, "result_record_hash": result_hash},
+                    ),
+                    request_id=call.request_id,
+                    request_record_hash=request_hash,
+                    dispatch_record_hash="2" * 64,
+                    invocation_record_hash="3" * 64,
+                    result_record_hash=result_hash,
+                    horizon=None if kind == "recovered-risk-no-horizon" else horizon,
+                )
+                expected = case.bundle.repository.read(RiskBook.LIVE)
+                assert expected is not None
+                owner = NativeLocalStateSource(
+                    case.store,
+                    case.bundle.financial,
+                    machine,
+                    book=RiskBook.LIVE,
+                    venue_id=VenueId.BINANCE,
+                )
+                await owner.start(case.settings)
+                original_worker = owner._owned_jobs
+                entered, release = threading.Event(), threading.Event()
+                holder: asyncio.Task[None] | None = None
+
+                class WaitingIdentity(Identity):
+                    def measure(self) -> ContextIdentity:
+                        entered.set()
+                        if not release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                            raise TimeoutError("test risk read release")
+                        return super().measure()
+
+                try:
+                    identity = None if kind == "recovered-risk-no-identity" else Identity()
+                    if kind == "recovered-risk-cancel":
+                        identity = WaitingIdentity()
+                    source = source_type(owner=owner, identity=identity)
+                    if kind in {"recovered-risk-no-identity", "recovered-risk-no-horizon"}:
+                        with pytest.raises(NativeReconHeldError, match="ORIGINAL_UNAVAILABLE"):
+                            await source.collect_recovered(request, expected.stamp)
+                        assert original_worker is not None
+                        assert not original_worker.uncollected
+                        return
+                    if kind == "recovered-risk-cancel":
+                        pending = asyncio.create_task(
+                            source.collect_recovered(request, expected.stamp)
+                        )
+                        assert await asyncio.to_thread(
+                            entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                        )
+                        assert original_worker is not None
+                        assert not original_worker._collect_lock.locked()
+                        pending.cancel()
+                        with pytest.raises(asyncio.CancelledError):
+                            await pending
+                        with pytest.raises(NativeReconHeldError, match="ORIGINAL_BUSY"):
+                            await source.collect_recovered(request, expected.stamp)
+                        release.set()
+                        await owner.quiesce()
+                        packet = owner.completed_recovered_risk_capture(request, expected.stamp)
+                    elif kind == "recovered-risk-writer-expired":
+                        writer = case.store.core_writer
+                        holding, queued, release_writer = (
+                            threading.Event(),
+                            threading.Event(),
+                            threading.Event(),
+                        )
+                        snapshot_calls: list[bool] = []
+
+                        def hold_writer(_writer: WriterConnection) -> None:
+                            holding.set()
+                            if not release_writer.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                                raise TimeoutError("test writer release")
+
+                        holder = asyncio.create_task(asyncio.to_thread(writer.call, hold_writer))
+                        assert await asyncio.to_thread(
+                            holding.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                        )
+                        original_submit = writer._submit_work
+                        original_read = recon_native.read_recovered_risk_snapshot
+
+                        def submit(operation: object) -> object:
+                            result = original_submit(operation)
+                            queued.set()
+                            return result
+
+                        def read(*args: object) -> object:
+                            snapshot_calls.append(True)
+                            return original_read(*args)
+
+                        monkeypatch.setattr(writer, "_submit_work", submit)
+                        monkeypatch.setattr(recon_native, "read_recovered_risk_snapshot", read)
+                        try:
+                            pending = asyncio.create_task(
+                                source.collect_recovered(request, expected.stamp)
+                            )
+                            assert await asyncio.to_thread(
+                                queued.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                            )
+                            clock.advance_ns(horizon.deadline_mono_ns - clock.monotonic_ns())
+                        finally:
+                            release_writer.set()
+                        await holder
+                        packet = await pending
+                        assert not snapshot_calls, "the original expired before Writer snapshot I/O"
+                        assert packet.monotonic_ns >= horizon.deadline_mono_ns
+                    elif kind == "recovered-risk-read-late":
+                        snapshot_done = threading.Event()
+                        original_read = recon_native.read_recovered_risk_snapshot
+
+                        def read_then_hold(*args: object) -> object:
+                            result = original_read(*args)
+                            snapshot_done.set()
+                            if not release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                                raise TimeoutError("test completed read release")
+                            return result
+
+                        monkeypatch.setattr(
+                            recon_native, "read_recovered_risk_snapshot", read_then_hold
+                        )
+                        pending = asyncio.create_task(
+                            source.collect_recovered(request, expected.stamp)
+                        )
+                        assert await asyncio.to_thread(
+                            snapshot_done.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                        )
+                        clock.advance_ns(horizon.deadline_mono_ns - clock.monotonic_ns())
+                        release.set()
+                        packet = await pending
+                        assert (
+                            horizon.remaining_ns(
+                                monotonic_ns=packet.monotonic_ns,
+                                boot_id=packet.boot_id,
+                                time_namespace=packet.time_namespace,
+                            )
+                            is None
+                        )
+                    else:
+                        packet = await source.collect_recovered(request, expected.stamp)
+                    assert isinstance(packet, RecoveredRiskPacket)
+                    assert packet.request is request
+                    assert packet.expected == expected.stamp
+                    if kind in {"recovered-risk-wrong-namespace", "recovered-risk-writer-expired"}:
+                        assert packet.current is None
+                        assert packet.current_evidence_ref is None
+                    else:
+                        assert packet.current == position
+                        assert packet.current_evidence_ref == call.scope.evidence_ref
+                    assert packet.core_utc_ns == clock.now_utc_ns()
+                    assert packet.monotonic_ns == clock.monotonic_ns()
+                    assert (packet.boot_id, packet.time_namespace) == (
+                        BOOT_B,
+                        "time:[123]"
+                        if kind == "recovered-risk-wrong-namespace"
+                        else "kernel-global",
+                    )
+                    assert packet.audit_utc_ns is None
+                    with pytest.raises(RecoveredRiskUnstampedError):
+                        recovered_audit_stamp(packet)
+                    assert owner._owned_jobs is original_worker
+                finally:
+                    release.set()
+                    if holder is not None and not holder.done():
+                        release_writer.set()
+                        await holder
+                    await owner.quiesce()
+
+            asyncio.run(exercise_recovered_risk_packet())
+            return
 
         if kind in {
             "retained-horizon",

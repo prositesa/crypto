@@ -142,6 +142,7 @@ import fnmatch
 import gzip
 import hashlib
 import importlib.util
+import inspect
 import io
 import itertools
 import json
@@ -8200,7 +8201,59 @@ def _role_courier_inputs(
     )
 
 
-def _router_role_run(  # noqa: PLR0915 -- One original native lifetime plus the approved-only metadata preflight.
+def _p6_role_lock_probe_source() -> str:
+    """Same lock-owner readers as acquire, without creating or changing its record."""
+    readers = (
+        InfraError, UsageError, validate_root_role_run, _lock_record, _stat_fields,
+        process_start, group_members, group_alive, _RootRoleScope, _root_role_uncertain,
+    )
+    source = (
+        "from __future__ import annotations\n"
+        "import fcntl, json, os, re, stat\nfrom pathlib import Path\n"
+         f"STAT_PGRP={STAT_PGRP!r}\nSTAT_STARTTIME={STAT_STARTTIME!r}\n"
+         f"ROOT_ROLE_FENCE={ROOT_ROLE_FENCE!r}\nROOT_ROLE_MODE={ROOT_ROLE_MODE!r}\n"
+         f"_ROOT_ROLE_RUN_RE=re.compile({_ROOT_ROLE_RUN_RE.pattern!r})\n"
+        + "\n".join(inspect.getsource(reader) for reader in readers)
+        + f"\npath=Path({str(Path(ROUTER_RUNS) / ROUTER_LOCK_NAME)!r})\n"
+        + """
+try:
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+except FileNotFoundError:
+    print("ROOT-ROLE-LOCK-ABSENT")
+else:
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise InfraError("router lock is not a regular file")
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print("ROOT-ROLE-LOCK-BUSY")
+        else:
+            record = _lock_record(fd)
+            print("ROOT-ROLE-LOCK-BUSY" if _root_role_uncertain(record) or group_alive(record)
+                  else "ROOT-ROLE-LOCK-CLEAR")
+    finally:
+        os.close(fd)
+"""
+    )
+    compile(source, "<p6-role-lock-probe>", "exec")
+    return source
+
+
+def _p6_role_lock_preflight(link: RouterLink, staging: Path) -> None:
+    source = _p6_role_lock_probe_source()
+    command = shlex.join(("exec", ROUTER_PYTHON, "-I", "-S", "-B", "-c", source))
+    code, output = link.remote(command, cwd=staging)
+    lines = [line for line in output.splitlines() if line.startswith("ROOT-ROLE-LOCK-")]
+    if code != 0 or len(lines) != 1:
+        raise InfraError("P6 router lock preflight is unconfirmed")
+    if lines[0] == "ROOT-ROLE-LOCK-BUSY":
+        raise InfraError("P6 router lock is busy at preflight")
+    if lines[0] not in {"ROOT-ROLE-LOCK-CLEAR", "ROOT-ROLE-LOCK-ABSENT"}:
+        raise InfraError("P6 router lock preflight response refused")
+
+
+def _router_role_run(  # noqa: C901, PLR0912, PLR0915 -- One native lifetime with owned refusal cleanup.
     link: RouterLink,
     label: str,
     job: RouterJob,
@@ -8228,6 +8281,8 @@ def _router_role_run(  # noqa: PLR0915 -- One original native lifetime plus the 
     staging = run_dir / "courier"
     staging.mkdir()
     check_target(link, staging)
+    if job.root_control == "p6-native-capabilities":
+        _p6_role_lock_preflight(link, staging)
     pack = staging / ROUTER_PACK
     counts, sealed, captured = _release_public_pack(
         staging, pack, label, job, all_public=not release
@@ -8291,7 +8346,20 @@ def _router_role_run(  # noqa: PLR0915 -- One original native lifetime plus the 
             log=run_dir / "root-role.log",
         )
         if code != 0:
-            raise InfraError("installed-role native control failed")
+            failure = InfraError("installed-role native control failed")
+            try:
+                census_code, _ = link.copy(
+                    f"{link.target.host}:{ROOT_ROLE_RUNS}/{run}/namespace-census.json",
+                    "./namespace-census.json",
+                    cwd=run_dir,
+                )
+                if census_code != 0:
+                    raise InfraError("installed-role refusal census unavailable")  # noqa: TRY301 -- Keep both refusal and retrieval failure.
+            except (OSError, InfraError) as cleanup:
+                raise ExceptionGroup(
+                    "native refusal and census retrieval", [failure, cleanup]
+                ) from None
+            raise failure
         result = _root_role_fetch(link, run, run_dir)
     finally:
         cleanup_failure: OSError | InfraError | None = None
@@ -8511,6 +8579,26 @@ def _root_role_namespace_census(run: str) -> bytes:
         scope.close()
 
 
+def _root_role_publish_namespace_census(base: Path, run: str) -> None:
+    encoded = _root_role_namespace_census(run)
+    fd = os.open(
+        base / "namespace-census.json",
+        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+        ROOT_ROLE_FILE_MODE,
+    )
+    try:
+        left = memoryview(encoded)
+        while left:
+            written = os.write(fd, left)
+            if written <= 0:
+                raise InfraError("installed-role namespace census write refused")
+            left = left[written:]
+        os.fchmod(fd, ROOT_ROLE_FILE_MODE)
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
 def _root_role_case(  # noqa: C901, PLR0912 -- One finite case dispatcher and original retirement scope.
     module: _InstalledRoleControl,
     case: str,
@@ -8625,13 +8713,18 @@ def router_role_inner_main(run: str) -> int:  # noqa: C901, PLR0912, PLR0915 -- 
     scope = _RootRoleScope(run)
     lock: RouterLock | None = None
     fence: _RootRoleFence | None = None
+    busy: RouterBusyError | None = None
     result: dict[str, Any] = {}
     try:
         if scope.directory is None:
             raise InfraError("installed-role protected run is absent")
         _root_role_initial_owner(scope.directory, run)
         _root_role_publish_owner(scope.directory, run)
-        lock = RouterLock.acquire(Path(ROUTER_RUNS), run)
+        try:
+            lock = RouterLock.acquire(Path(ROUTER_RUNS), run)
+        except RouterBusyError as error:
+            busy = error
+            raise
         # The pure definitions module loads first, so S3 reads ITS declaration and readers.
         module = _root_role_module()
         if job.root_control not in _ROOT_ROLE_CASES:
@@ -8684,25 +8777,18 @@ def router_role_inner_main(run: str) -> int:  # noqa: C901, PLR0912, PLR0915 -- 
             "precondition_census": census,
         }
     finally:
-        _root_role_inner_retire(fence, lock, scope, run)
+        try:
+            _root_role_inner_retire(fence, lock, scope, run)
+            if busy is not None:
+                _root_role_publish_namespace_census(base, run)
+        except BaseException as cleanup:
+            if busy is not None:
+                raise BaseExceptionGroup(
+                    "router lock refusal and owned retirement", [busy, cleanup]
+                ) from None
+            raise
     _write_json(base / ROUTER_RESULT, result)
-    encoded_census = _root_role_namespace_census(run)
-    fd = os.open(
-        base / "namespace-census.json",
-        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
-        ROOT_ROLE_FILE_MODE,
-    )
-    try:
-        left = memoryview(encoded_census)
-        while left:
-            written = os.write(fd, left)
-            if written <= 0:
-                raise InfraError("installed-role namespace census write refused")
-            left = left[written:]
-        os.fchmod(fd, ROOT_ROLE_FILE_MODE)
-        os.fsync(fd)
-    finally:
-        os.close(fd)
+    _root_role_publish_namespace_census(base, run)
     print(RESULT_MARKER + json.dumps(result), flush=True)
     return EXIT_GREEN
 

@@ -2581,3 +2581,67 @@ def test_precondition_receipt_is_written_once_without_replacing_the_first(tmp_pa
     with pytest.raises(FileExistsError):
         gate._precondition_write(path, {**first, "verdict": "CHANGED"})
     assert path.read_bytes() == original
+
+
+def test_lock_refusal_publishes_census_after_owned_retirement(
+    s3_env: Callable[..., _S3], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    env = s3_env("sbox-installed-role", _module())
+
+    def busy(*_args: object) -> None:
+        env.events.append("busy")
+        raise gate.RouterBusyError({"run": "old"})
+
+    monkeypatch.setattr(gate.RouterLock, "acquire", busy)
+    monkeypatch.setattr(
+        gate, "_root_role_publish_namespace_census", lambda *_args: env.events.append("census")
+    )
+    with pytest.raises(gate.RouterBusyError):
+        gate.router_role_inner_main(env.run)
+    assert env.events == [
+        "owner",
+        "publish",
+        "busy",
+        "inner-retire fence=False lock=False",
+        "census",
+    ]
+
+
+def test_lock_refusal_preserves_cleanup_failure_and_skips_census(
+    s3_env: Callable[..., _S3], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    env = s3_env("sbox-installed-role", _module())
+
+    def busy(*_args: object) -> None:
+        raise gate.RouterBusyError({"run": "old"})
+
+    def broken(*_args: object) -> None:
+        raise gate.InfraError("retirement failed")
+
+    monkeypatch.setattr(gate.RouterLock, "acquire", busy)
+    monkeypatch.setattr(gate, "_root_role_inner_retire", broken)
+    monkeypatch.setattr(
+        gate, "_root_role_publish_namespace_census", lambda *_args: env.events.append("census")
+    )
+    with pytest.raises(BaseExceptionGroup) as failure:
+        gate.router_role_inner_main(env.run)
+    assert any(isinstance(error, gate.RouterBusyError) for error in failure.value.exceptions)
+    assert any(isinstance(error, gate.InfraError) for error in failure.value.exceptions)
+    assert "census" not in env.events
+
+
+def test_p6_busy_preflight_refuses_before_pack_or_remote_creation(
+    s2: _S2, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def busy(*_args: object) -> None:
+        raise gate.InfraError("P6 router lock is busy at preflight")
+
+    def unexpected(*_args: object, **_kwargs: object) -> None:
+        raise AssertionError("pack must not run after busy preflight")
+
+    monkeypatch.setattr(gate, "_p6_role_lock_preflight", busy)
+    monkeypatch.setattr(gate, "_release_public_pack", unexpected)
+    job = RouterJob("pytest", "B", root_control="p6-native-capabilities", target="test")
+    with pytest.raises(gate.InfraError, match="busy at preflight"):
+        gate._router_role_run(s2.link, "P6-PROBE", job, s2.run_dir)
+    assert s2.router.kinds == ["probe"]

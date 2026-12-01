@@ -67,6 +67,7 @@ if TYPE_CHECKING:
 
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from trader.marketdata.events import EventSubscription
+    from trader.risk.memory_store import BookSnapshot, CashHoldView
     from trader.store.repos.paper import _NativeFlatHistory
     from trader.sys.service.paper_execution import NativePaperExecution
     from trader.sys.service.paper_service import NativePaperService
@@ -261,6 +262,13 @@ def _assert_original_r(
     assert outcome.strategy_version_id == original.intent.strategy_version_id
 
 
+def _original_hold(snapshot: BookSnapshot, reservation_id: str) -> CashHoldView:
+    matches = tuple(row for row in snapshot.cash_holds if row.reservation_id == reservation_id)
+    assert len(matches) == 1
+    assert matches[0].native_amount > 0
+    return matches[0]
+
+
 async def _restart_performance(
     initial: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
@@ -268,6 +276,7 @@ async def _restart_performance(
     expected: tuple[object, ...],
     outcomes: tuple[TradeOutcome, ...],
     original: TradeIntent,
+    opening_hold: CashHoldView,
 ) -> None:
     rig, streams, settings, store = initial
     await asyncio.to_thread(store.close)
@@ -292,17 +301,64 @@ async def _restart_performance(
                     assert before is not None
                     assert all(row.status is StateStatus.RESTORED for row in before.states)
                     assert _performance(before.states) == expected
+                    assert _original_hold(before, opening_hold.reservation_id) == opening_hold
                     actual = await _observe_outcome(service, _next_intent(original, service, 3))
                     assert actual == outcomes
                     after = runtime.require_started_repository().read(RiskBook.PAPER)
                     assert after is not None
                     assert _performance(after.states) == expected
+                    assert _original_hold(after, opening_hold.reservation_id) == opening_hold
     finally:
         await asyncio.to_thread(reopened.close)
 
 
-def test_actual_protective_close_updates_performance_once_across_state_full_and_restart(  # noqa: PLR0915 -- Keep original native resources, first deadlines and same-file restart in one causal lifetime.
+def test_actual_protective_close_updates_performance_once_across_state_full_and_restart(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, crossing_peer: market_peer._CrossingPeer
+) -> None:
+    _actual_protective_close(tmp_path, monkeypatch, crossing_peer, split_stop=False)
+
+
+def test_actual_native_stop_matches_two_book_levels_in_one_saved_delivery(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, crossing_peer: market_peer._CrossingPeer
+) -> None:
+    _actual_protective_close(tmp_path, monkeypatch, crossing_peer, split_stop=True)
+
+
+def _split_stop_book(peer: market_peer._CrossingPeer, step: Decimal, entry: OrderRequest) -> None:
+    assert peer.crossed is not None
+    bids = peer.crossed["bids"]
+    assert len(bids) >= 2
+    assert step < entry.quantity
+    peer.crossed["bids"] = ((bids[0][0], str(step)), *bids[1:])
+
+
+def _assert_two_level_child(cut: PaperFinancialCut, entry: OrderRequest, step: Decimal) -> None:
+    (engine,) = (
+        engine
+        for state in cut.states
+        if state.scope == entry.scope
+        for engine in state.engines
+        if engine.profile.key == entry.key
+    )
+    (stop,) = (
+        row for row in engine.algos if row.request.dispatch_key.purpose.value == "PROTECT_STOP"
+    )
+    (child,) = (row for row in engine.orders if row.order_id == stop.child_order_id)
+    assert child.request.dispatch_key == stop.request.dispatch_key
+    assert child.status.value == "FILLED"
+    assert engine.quantity == 0
+    first, last = child.fills
+    assert first.price > last.price
+    assert first.quantity == step
+    assert first.quantity + last.quantity == entry.quantity
+
+
+def _actual_protective_close(  # noqa: PLR0915 -- Keep original native resources, first deadlines and same-file restart in one causal lifetime.
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    crossing_peer: market_peer._CrossingPeer,
+    *,
+    split_stop: bool,
 ) -> None:
     # This changes external peer payloads only. The native clock, market parser,
     # financial producer, protection receiver, Source and Writer stay original.
@@ -352,7 +408,8 @@ def test_actual_protective_close_updates_performance_once_across_state_full_and_
                                 _actual_new_intent,
                             )
 
-                            intent = _actual_new_intent(execution, risk_fraction="0.0003")
+                            risk_fraction = "0.0012" if split_stop else "0.0003"
+                            intent = _actual_new_intent(execution, risk_fraction=risk_fraction)
                             settings_deadline = (
                                 rig.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
                             )
@@ -379,6 +436,10 @@ def test_actual_protective_close_updates_performance_once_across_state_full_and_
                             approval = held.answer.approval
                             assert approval is not None
                             assert approval.entry_price is not None
+                            assert approval.reservation_id is not None
+                            opening = runtime.require_started_repository().read(RiskBook.PAPER)
+                            assert opening is not None
+                            opening_hold = _original_hold(opening, approval.reservation_id)
                             subscription = execution._hub.subscribe_events(
                                 # TOP/MARK are change-only snapshots. HEALTH is the
                                 # existing periodic publisher event that can follow
@@ -428,6 +489,10 @@ def test_actual_protective_close_updates_performance_once_across_state_full_and_
                                     + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
                                 )
                                 crossing_peer.arm(approval.stop.trigger_price, approval.price_tick)
+                                if split_stop:
+                                    _split_stop_book(
+                                        crossing_peer, approval.quantity_step, native_order.request
+                                    )
                                 close_mark.append(
                                     approval.stop.trigger_price - 2 * approval.price_tick
                                 )
@@ -436,6 +501,13 @@ def test_actual_protective_close_updates_performance_once_across_state_full_and_
                                 )
                                 assert closed.financial is not None
                                 assert len(closed.financial.completed_roundtrips or ()) == 1
+                                if split_stop:
+                                    _assert_two_level_child(
+                                        closed.financial,
+                                        native_order.request,
+                                        approval.quantity_step,
+                                    )
+                                    return
                                 repository = runtime.require_started_repository()
                                 actual_root = repository._capture_root()
                                 machine = repository.machine_snapshot()
@@ -485,10 +557,14 @@ def test_actual_protective_close_updates_performance_once_across_state_full_and_
                                 repeated = runtime.require_started_repository().read(RiskBook.PAPER)
                                 assert repeated is not None
                                 assert _performance(repeated.states) == expected
+                                assert (
+                                    _original_hold(repeated, approval.reservation_id)
+                                    == opening_hold
+                                )
                             finally:
                                 subscription.close()
                 await _restart_performance(
-                    initial, monkeypatch, exchange, expected, outcomes, intent
+                    initial, monkeypatch, exchange, expected, outcomes, intent, opening_hold
                 )
 
     run_async(scenario())

@@ -459,6 +459,69 @@ def _nonflat_covers(observed: NativePaperRecoveryObservation) -> tuple[Cover, ..
     return tuple(covers)
 
 
+def _nonflat_native_fills(observed: NativePaperRecoveryObservation, cover: Cover) -> None:
+    """Join the desk's entry-only fills and the trade's full entry/reduction ID ledger."""
+    trade = cover.trade
+    saved = next(
+        (
+            row
+            for row in observed.history.latest
+            if row is not None and row.transition.scope == trade.scope
+        ),
+        None,
+    )
+    if saved is None:
+        raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_ORIGINAL_SAVED_PAIR_REQUIRED")
+    reducing = {
+        order.order_id: order.request
+        for engine in saved.transition.state.engines
+        if engine.profile.key == trade.key
+        for order in engine.orders
+        if order.request.dispatch_key.intent_id == cover.binding.intent_id
+        and order.request.dispatch_key.purpose is not DispatchPurpose.PRIMARY
+        and order.request.reduce_only
+        and order.ownership is Ownership.OWN
+    }
+    entry_fills = tuple(
+        row.fill
+        for row in saved.transition.fills
+        if row.fill.key == trade.key and row.fill.client_id in trade.entry_client_ids
+    )
+    reducing_fills = tuple(
+        row.fill
+        for row in saved.transition.fills
+        if row.fill.key == trade.key and row.fill.order_id in reducing
+    )
+    fill_ids = {(row.order_id, row.trade_id) for row in (*entry_fills, *reducing_fills)}
+    if (
+        not entry_fills
+        or len(fill_ids) != len(entry_fills) + len(reducing_fills)
+        or len(cover.fills) != len(entry_fills)
+        or sorted(cover.fills, key=lambda row: (row.order_id, row.trade_id))
+        != sorted(entry_fills, key=lambda row: (row.order_id, row.trade_id))
+        or set(trade.fill_ids) != fill_ids
+        or any(
+            row.scope != trade.scope
+            or row.ownership is not Ownership.OWN
+            or row.side is not trade.entry_side
+            for row in entry_fills
+        )
+        or any(
+            row.scope != trade.scope
+            or row.ownership is not Ownership.OWN
+            or row.side is trade.entry_side
+            or row.client_id != reducing[row.order_id].client_id
+            or row.side is not reducing[row.order_id].side
+            for row in reducing_fills
+        )
+        or sum((Fraction(row.quantity) for row in entry_fills), Fraction(0))
+        != Fraction(trade.filled_quantity)
+        or sum((Fraction(row.quantity) for row in reducing_fills), Fraction(0))
+        != Fraction(trade.reduced_quantity)
+    ):
+        raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_COMPLETE_NATIVE_FILLS_REQUIRED")
+
+
 def _nonflat_primary_join(
     observed: NativePaperRecoveryObservation, covers: tuple[Cover, ...]
 ) -> None:
@@ -524,30 +587,7 @@ def _nonflat_primary_join(
             raise NativePaperRecoveryUnavailableError(
                 "PAPER_RECOVERY_ORIGINAL_FILLED_RESERVATION_REQUIRED"
             )
-        native = tuple(
-            row.fill
-            for saved in observed.history.latest
-            if saved is not None and saved.transition.scope == trade.scope
-            for row in saved.transition.fills
-            if row.fill.key == trade.key and row.fill.client_id in trade.entry_client_ids
-        )
-        if (
-            not native
-            or len({(row.order_id, row.trade_id) for row in native}) != len(native)
-            or len(cover.fills) != len(native)
-            or sorted(cover.fills, key=lambda row: (row.order_id, row.trade_id))
-            != sorted(native, key=lambda row: (row.order_id, row.trade_id))
-            or set(trade.fill_ids) != {(row.order_id, row.trade_id) for row in native}
-            or any(
-                row.ownership is not Ownership.OWN or row.side is not trade.entry_side
-                for row in native
-            )
-            or sum((Fraction(row.quantity) for row in native), Fraction(0))
-            != Fraction(trade.filled_quantity)
-        ):
-            raise NativePaperRecoveryUnavailableError(
-                "PAPER_RECOVERY_COMPLETE_NATIVE_FILLS_REQUIRED"
-            )
+        _nonflat_native_fills(observed, cover)
         covered.update(key for key, _ in entries)
     filled = {
         key
@@ -662,17 +702,82 @@ def _nonflat_positions(observed: NativePaperRecoveryObservation, covers: tuple[C
         raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_COVER_POSITION_SCOPE_CHANGED")
 
 
+def _retained_cash_exposure(
+    cut: PaperFinancialCut, engine: PaperEngineRecord, cover: Cover, item: ReservationItem
+) -> bool:
+    """Retain a whole hold against current exposure or its proved completed lifetime."""
+    trade = cover.trade
+    if trade.open_quantity > 0:
+        return engine.quantity != 0
+    binding = item.binding
+    if (
+        cover.status is not ProtectionStatus.FLAT
+        or trade.state is not TradeState.CLOSED
+        or trade.reduced_quantity != trade.filled_quantity
+        or item.phase is not ReservationPhase.TERMINAL_PENDING_RECONCILIATION
+        or item.conflicts
+        or item.unfilled_units != 0
+        or item.retained_units != item.known_filled_units
+        or binding is None
+    ):
+        return False
+    completed = tuple(
+        row
+        for row in cut.completed_roundtrips or ()
+        if row.trade_ref == trade.trade_id
+        and row.key == trade.key
+        and row.direction is trade.entry_side
+    )
+    settlements = tuple(
+        row
+        for row in cut.settlements
+        if row.reservation_id == item.spec.original.reservation_id and row.key == trade.key
+    )
+    if len(completed) != 1 or len(settlements) != 1:
+        return False
+    lifetime, settlement = completed[0], settlements[0]
+    legs = tuple(
+        leg
+        for leg in lifetime.opening_legs
+        if leg.client_order_id == binding.client_order_id
+        and leg.dispatch_key.intent_id == cover.binding.intent_id
+    )
+    closed_order_ids = {
+        order_id for order_id, fill_id in trade.fill_ids if fill_id == lifetime.closing_fill_id
+    }
+    entry_order_ids = {
+        fill.order_id for fill in cover.fills if fill.client_id == binding.client_order_id
+    }
+    return (
+        bool(legs)
+        and {leg.dispatch_key for leg in legs} == set(settlement.dispatch_keys)
+        and sum((Fraction(leg.quantity) for leg in legs), Fraction(0)) == item.retained_units
+        and Fraction(settlement.executed) == item.retained_units
+        and settlement.pending == 0
+        and set(settlement.order_ids) == entry_order_ids
+        and any(
+            order.order_id in closed_order_ids
+            and order.ownership is Ownership.OWN
+            and order.request.reduce_only
+            and order.request.dispatch_key.intent_id == cover.binding.intent_id
+            and order.request.dispatch_key.purpose is not DispatchPurpose.PRIMARY
+            and order.request.side is not trade.entry_side
+            for order in engine.orders
+        )
+    )
+
+
 def _nonflat_cash_join(
     observed: NativePaperRecoveryObservation,
     projection: PaperNativeProjection,
     covers: tuple[Cover, ...],
 ) -> None:
-    """Retain whole original cash against the actually joined open exposure.
+    """Retain each whole original cash hold against its authenticated trade lifetime.
 
     Source captured each requirement from its stored receipt/context/record,
     independently of these summaries, after joining that Root to the FULL Store.
     This calculation does not release cash, prorate it, charge it again or grant
-    recovery by itself. Closed/unknown exposure cannot account for a cash hold.
+    recovery by itself. A completed native roundtrip can still retain its original H1 margin.
     """
     holds = cast("tuple[CashHoldView, ...]", observed.cash_holds)
     retained = tuple(
@@ -695,11 +800,7 @@ def _nonflat_cash_join(
     for reservation_id, hold in held.items():
         item, requirement = reservations[reservation_id], originals[reservation_id]
         original, pool = item.spec.original, hold.paying_pool
-        bound = tuple(
-            cover
-            for cover in covers
-            if cover.binding.intent_id == original.intent_id and cover.trade.open_quantity > 0
-        )
+        bound = tuple(cover for cover in covers if cover.binding.intent_id == original.intent_id)
         engines = tuple(
             engine
             for saved in observed.history.latest
@@ -716,7 +817,7 @@ def _nonflat_cash_join(
             len(bound) != 1
             or len(engines) != 1
             or len(actual_pool) != 1
-            or engines[0].quantity == 0
+            or not _retained_cash_exposure(projection.cut, engines[0], bound[0], item)
             or pool.book is not RiskBook.PAPER
             or pool.venue is not original.key.venue
             or pool.segment is not original.key.segment

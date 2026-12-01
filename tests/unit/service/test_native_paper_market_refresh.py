@@ -27,6 +27,7 @@ from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_primary_effect_receiver as diagnostics
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
+from tests.unit.service.native_paper_ack_proof import assert_ack_query_full
 from tests.unit.service.test_native_paper_fresh_bootstrap import BTC
 from tests.unit.service.test_native_paper_initial_state import physical_census
 from tests.unit.service.test_paper_runtime import _started
@@ -360,14 +361,9 @@ def test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protec
             epoch = case.owner._configuration
             # The zero-fill ACK already completed its original QUERY and FULL.
             # The subsequent MARKET owns the distinct fill and protection debt.
-            from tests.unit.service.test_native_paper_ack_query import (  # noqa: PLC0415 -- The ACK witness uses this module's actual primary fixture.
-                _actual_rows,
-                _assert_ack_query_full,
-            )
-
             key = DispatchKey(actual.original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
             assert await actual.records.pending_primary_effects(deadline_ns=_deadline(actual)) == ()
-            _assert_ack_query_full(await _actual_rows(actual), key)
+            await assert_ack_query_full(case.paper, key)
             source = case.financial
             _origin, _binding = defining_source._economic_bound(source)
             requested = case.paper.owner.clock.monotonic_ns() + 2 * _origin.read_wait_ns

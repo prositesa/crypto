@@ -368,7 +368,9 @@ def test_status_clock_mark_and_clock_gate_use_actual_supplied_inputs(
     assert runtime.run_dir.read("status.json", 8192) != first
     clock.advance(25)
     runtime.tick()
-    assert starts == ["sshd", "core", "portal"]
+    assert starts == ["sshd", "core"]
+    # This clock DATA fixture supplies no native TLS owner.
+    assert runtime.services["portal"].state is sup.State.WAITING
     assert runtime.state_dir.read("clock.mark", 8192) == b"1000000000000"
     clock.advance(30)
     runtime.tick()
@@ -1011,7 +1013,9 @@ def test_clock_mark_write_failure_keeps_ssh_and_holds_only_new_product_starts(
     assert state.read("clock.mark", 8192) == b"1061000000000"
     clock.advance(1)
     runtime.tick()
-    assert starts == ["sshd", "core", "portal"]
+    assert starts == ["sshd", "core"]
+    # This clock DATA fixture supplies no native TLS owner.
+    assert runtime.services["portal"].state is sup.State.WAITING
     core = runtime.services["core"]
     running = core.child
     damage(on=True)
@@ -1024,7 +1028,9 @@ def test_clock_mark_write_failure_keeps_ssh_and_holds_only_new_product_starts(
     core.child, core.state, core.retry_at = None, sup.State.BACKOFF, clock.mono
     clock.advance(1)
     runtime.tick()
-    assert starts == ["sshd", "core", "portal"]
+    assert starts == ["sshd", "core"]
+    # This clock DATA fixture supplies no native TLS owner.
+    assert runtime.services["portal"].state is sup.State.WAITING
     assert runtime.services["sshd"].state == sup.State.RUNNING
     _assert_mark_kept(state, outside, fault, b"1061000000000")
 

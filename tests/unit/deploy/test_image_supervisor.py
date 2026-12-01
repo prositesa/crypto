@@ -259,16 +259,9 @@ def test_tls_subprocess_arguments_are_portal_fixed_env_caps_and_private_umask(
     assert env["HOME"] == "/home/portal"
 
 
-def test_tls_configuration_uses_p256_ip_san_atomic_pair_and_fingerprint_only() -> None:
-    text = Path(image.__file__).read_text(encoding="utf-8")
-    assert '"ec_paramgen_curve:P-256"' in text
-    assert '"subjectAltName=IP:172.31.0.2"' in text
-    assert '"-fingerprint"' in text
-    assert '"-sha256"' in text
-    assert "Path(temporary).rename(target)" in text
-    assert "result.stderr" not in text
-    assert "result.stdout" in text
-    assert "HELD_RELEASE_DECLARATION_UNAVAILABLE" in text
+def test_retired_synchronous_tls_bootstrap_requires_the_native_owner() -> None:
+    with pytest.raises(image.ImageError, match="TLS requires its native Root owner"):
+        image.ensure_tls(cast("image.Kernel", object()))
 
 
 @pytest.mark.parametrize("group", ["market", "risk"])

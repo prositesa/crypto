@@ -3717,9 +3717,9 @@ def _role_owner_live(k: Kernel, record: dict[str, object]) -> bool:
 
 
 def _prepare_role(role: str) -> None:
-    k = load_kernel()
-    if role not in {"vps", "brain", "sbox"}:
+    if type(role) is not str or role not in {"vps", "brain", "sbox"}:
         raise ImageError("IMAGE role refused")
+    k = load_kernel()
     if role == "sbox":
         with suppress(OSError, k.SupervisorError):
             k.sbox_mount_observation()  # Still maintenance-only; no private data is created.

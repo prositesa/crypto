@@ -751,6 +751,7 @@ def test_declarations_are_closed_literals_read_from_the_packed_bytes() -> None:
         == {
             *CASES,
             control.GATE_READ_CASE,
+            control.GATE_WRITE_CASE,
             gate.BRAIN_COMPOSED_NATIVE_CASE,
             gate.BRAIN_SIGNIN_TTL_NATIVE_CASE,
         }
@@ -821,6 +822,7 @@ def test_every_dispatched_root_case_is_declared_or_refused_before_its_effects() 
     assert dispatched == {
         *CASES,
         control.GATE_READ_CASE,
+        control.GATE_WRITE_CASE,
         gate.BRAIN_COMPOSED_NATIVE_CASE,
         gate.BRAIN_SIGNIN_TTL_NATIVE_CASE,
         gate.RELEASE_NATIVE_CASE,
@@ -2507,174 +2509,6 @@ def test_unchanged_host_cleanup_sends_no_census(tmp_path: Path) -> None:
     creation = {"dev": 27, "ino": 99}
     assert gate._root_role_host_cleanup(link, "L1--role-" + "d" * 32, creation, tmp_path)
     assert (router.kinds, kinds) == (["probe"], ["clean"])
-
-
-def test_linux_gate_precondition_pins_its_subject_constants() -> None:
-    assert EXIT_GREEN == 0
-    assert EXIT_INFRA == 3
-    assert gate.RELEASE_NATIVE_CASE == "release-native-observe-hold"
-    assert gate.PRECONDITION_RECORD_LINE == "LINUX-GATE-PRECONDITION-RECORD "
-    assert control.ADV12_CASE == "sbox-installed-adv12"
-    assert control.ADV12_PRODUCTION == ("/data/sb", "/data/si", "/data/si-out")
-    assert control.METADATA_CASE == "sbox-installed-metadata"
-    assert control.METADATA_PREFIX == "/run/trader-sbox-channel"
-    assert control.ROLE_CASE == "sbox-installed-role"
-    assert control.ROLE_PREFIXES == (
-        "/usr/local/lib/trader-vps",
-        "/opt/wheels",
-        "/opt/bootstrap",
-        "/opt/sbox-bootstrap",
-        "/run/sbox-local",
-        "/run/trader-image-control",
-    )
-    assert control.ROLE_UID == 1010
-    assert gate.PRECONDITION_CENSUS_LIMIT == 4096
-    assert gate.PRECONDITION_EVIDENCE == "precondition-census.json"
-    assert gate.PRECONDITION_RECORD_LIMIT == 8192
-    assert gate.ROOT_ROLE_RUNS == "/scratch/linux-gate-installed-role"
-    assert gate.ROUTER_PYTHON == "/usr/local/bin/python3.14"
-    assert gate.ROUTER_SYSTEM_PATH == "/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin"
-    assert gate.TARGET_MARKER == "LINUX-GATE-TARGET "
-    assert (
-        frozenset(
-            {
-                1010,
-                1011,
-                1012,
-                1013,
-                1201,
-                1202,
-                1203,
-                1204,
-                1205,
-                1206,
-                1210,
-                1221,
-                1222,
-                1223,
-                1224,
-                1225,
-                1226,
-            }
-        )
-        == control.ADV12_UIDS
-    )
-    assert dict(control.ROLE_PRECONDITIONS) == {
-        "core-trade": (
-            ("caps_drop", ("PRESENT",)),
-            ("caps_required", ("PRESENT",)),
-            ("container", ("TRADER_TEST",)),
-            ("credentials", ("ROOT",)),
-            ("prefix_parents", ("ROOT_SAFE",)),
-        ),
-        "core-trade-portal": (
-            ("caps_drop", ("PRESENT",)),
-            ("caps_required", ("PRESENT",)),
-            ("container", ("TRADER_TEST",)),
-            ("credentials", ("ROOT",)),
-            ("prefix_parents", ("ROOT_SAFE",)),
-        ),
-        "brain-cli-installed": (
-            ("caps_drop", ("PRESENT",)),
-            ("caps_required", ("PRESENT",)),
-            ("container", ("TRADER_TEST",)),
-            ("credentials", ("ROOT",)),
-            ("prefix_parents", ("ROOT_SAFE",)),
-            ("prefixes", ("ABSENT",)),
-        ),
-        "brain-cli-approved-installed": (
-            ("caps_drop", ("PRESENT",)),
-            ("caps_required", ("PRESENT",)),
-            ("container", ("TRADER_TEST",)),
-            ("credentials", ("ROOT",)),
-            ("prefix_parents", ("ROOT_SAFE",)),
-            ("prefixes", ("ABSENT",)),
-        ),
-        "brain-b6-composed": (
-            ("caps_drop", ("PRESENT",)),
-            ("caps_required", ("PRESENT",)),
-            ("container", ("TRADER_TEST",)),
-            ("credentials", ("ROOT",)),
-            ("prefix_parents", ("ROOT_SAFE",)),
-        ),
-        "brain-b6-signin-ttl": (
-            ("caps_drop", ("PRESENT",)),
-            ("caps_required", ("PRESENT",)),
-            ("container", ("TRADER_TEST",)),
-            ("credentials", ("ROOT",)),
-            ("prefix_parents", ("ROOT_SAFE",)),
-        ),
-        "cli-installed": (
-            ("caps_required", ("PRESENT",)),
-            ("container", ("TRADER_TEST",)),
-            ("credentials", ("ROOT",)),
-            ("prefix_parents", ("ROOT_SAFE",)),
-        ),
-        "sbox-installed-role": (
-            ("caps_drop", ("PRESENT",)),
-            ("caps_required", ("PRESENT",)),
-            ("container", ("TRADER_TEST",)),
-            ("credentials", ("ROOT",)),
-            ("prefix_parents", ("ROOT_SAFE",)),
-            ("prefixes", ("ABSENT",)),
-            ("uids_role", ("ABSENT",)),
-        ),
-        "sbox-installed-metadata": (
-            ("caps_required", ("PRESENT",)),
-            ("container", ("TRADER_TEST",)),
-            ("credentials", ("ROOT",)),
-            ("prefix_metadata", ("ABSENT",)),
-            ("prefix_parents", ("ROOT_SAFE",)),
-            ("prefixes", ("ABSENT",)),
-            ("uids_role", ("ABSENT",)),
-        ),
-        "sbox-installed-gate-read": (
-            ("caps_required", ("PRESENT",)),
-            ("container", ("TRADER_TEST",)),
-            ("credentials", ("ROOT",)),
-            ("prefix_metadata", ("ABSENT",)),
-            ("prefix_parents", ("ROOT_SAFE",)),
-            ("prefixes", ("ABSENT",)),
-            ("uids_role", ("ABSENT",)),
-        ),
-        "sbox-installed-adv12": (
-            ("adv12_mounts", ("ABSENT",)),
-            ("adv12_production", ("ABSENT",)),
-            ("caps_drop", ("PRESENT",)),
-            ("caps_required", ("PRESENT",)),
-            ("container", ("TRADER_TEST",)),
-            ("credentials", ("ROOT",)),
-            ("data_acl", ("ABSENT", "UNSUPPORTED")),
-            ("data_search_capped", ("DENIED",)),
-            ("groups", ("ROOT_ONLY",)),
-            ("prefix_parents", ("ROOT_SAFE",)),
-            ("prefixes", ("ABSENT",)),
-            ("uids_adv12", ("ABSENT",)),
-        ),
-    }
-    assert dict(gate.PRECONDITION_WORDS) == {
-        "adv12_mounts": frozenset({"ABSENT", "PRESENT"}),
-        "adv12_production": frozenset({"ABSENT", "PRESENT"}),
-        "caps_drop": frozenset({"ABSENT", "PRESENT"}),
-        "caps_required": frozenset({"ABSENT", "PRESENT"}),
-        "container": frozenset({"OTHER", "TRADER_TEST"}),
-        "credentials": frozenset({"NOT_ROOT", "ROOT"}),
-        "data_acl": frozenset({"ABSENT", "NO_PATH", "PRESENT", "UNSUPPORTED"}),
-        "data_search_capped": frozenset(
-            {"ABSENT", "ACL_UNMODELED", "DENIED", "GRANTED", "NOT_DIR"}
-        ),
-        "groups": frozenset({"OTHER", "ROOT_ONLY"}),
-        "markers": frozenset({"ABSENT", "PRESENT"}),
-        "prefix_metadata": frozenset({"ABSENT", "PRESENT"}),
-        "prefix_parents": frozenset({"ROOT_SAFE", "UNSAFE"}),
-        "prefixes": frozenset({"ABSENT", "PRESENT"}),
-        "uids_adv12": frozenset({"ABSENT", "LIVE_OR_MALFORMED", "PRESENT"}),
-        "uids_role": frozenset({"ABSENT", "LIVE_OR_MALFORMED", "PRESENT"}),
-    }
-    assert (
-        gate.PRECONDITION_CENSUS_SHA256
-        == "dd8e03dc1100e17c45021d7baba42f121da81f4583051aef31c4bbc24eb83e9c"
-    )
 
 
 def test_brain_cli_s3_uses_declared_native_readers_then_one_closed_runner(

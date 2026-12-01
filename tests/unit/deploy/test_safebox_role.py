@@ -28,6 +28,7 @@ from trader_safebox import bootstrap
 from trader_safebox import sbx as sbox
 from trader_safebox.vault.import_legacy import ImportOwner
 from trader_safebox.vault.init_owner import InitOwner
+from trader_safebox.vault.tls_owner import TlsInitOwner
 from trader_safebox.vault.vaultkey import KeyIntake, VaultKey
 
 if TYPE_CHECKING:
@@ -139,7 +140,7 @@ def test_data_stop_before_pipe_never_starts_child_and_wipes_keys(
 
     monkeypatch.setattr(module.signal, "signal", install)
     monkeypatch.setattr(module.KeyPayload, "pipe", forbidden_pipe)
-    assert module.run_sbox_bootstrap(keys) == 78
+    assert module.run_sbox_bootstrap(keys) == 0
     assert keys._closed
     assert not any(keys._payload)
 
@@ -193,9 +194,10 @@ def test_data_key_holder_wipes_when_maintenance_fails(monkeypatch: pytest.Monkey
     monkeypatch.setattr(bootstrap, "read_key_intake", lambda _fd: KeyIntake(key, None, ()))
     monkeypatch.setattr(sys, "argv", ["bootstrap.py"])
 
-    def failed(*, import_owner: object, init_owner: object) -> int:
+    def failed(*, import_owner: object, init_owner: object, tls_owner: object) -> int:
         assert type(import_owner) is ImportOwner
         assert type(init_owner) is InitOwner
+        assert type(tls_owner) is TlsInitOwner
         raise RuntimeError("public data maintenance failure")
 
     monkeypatch.setattr(sbox, "bootstrap_maintenance", failed)

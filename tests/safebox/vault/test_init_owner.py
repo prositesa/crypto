@@ -231,7 +231,8 @@ def test_missing_or_retired_peer_pins_refuse_the_init(tmp_path: Path, pins: byte
     )
     fds = tuple(os.open(path, os.O_RDONLY | os.O_CLOEXEC) for path in paths)
     try:
-        with pytest.raises(InitRefusedError, match=r"^init metadata refused$"):
+        reason = "init descriptor refused" if not pins else "init metadata refused"
+        with pytest.raises(InitRefusedError, match=rf"^{reason}$"):
             held_metadata(fds, owner=OWNER, paths=paths)
     finally:
         for fd in fds:

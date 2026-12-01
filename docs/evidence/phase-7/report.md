@@ -402,3 +402,14 @@ new embedded child before launch. The raw helper SHA256 is
 the only actual current consumer SOURCE16_FIXTURE_SHA256 is paired to that value (one literal,
 no script behavior change). The original917D cause remains UNKNOWN. Qualification and fresh
 runtime measurements are required; metadata visibility is not a cleanup PASS.
+
+
+`QUAL-P7-SSE-EB785-XB` ended PREGATE_RED before any Linux leg. Its clean detached source
+stayed exact eb785/treec026250f and the official tool removed its owned frozen worktree;
+archive SHA256 is `1525be42c4fe19a69b9a0dd0503b43d40ce606aa81e3ad3bdfba78045cd7e6d1`.
+The previous four-file18 type errors did not recur. One owned TLS test imported SupervisorError
+through a helper's non-exported alias; it now imports the original class explicitly. The remaining
+18 errors are in original SafeBox position_risk/shell blobs, identical in197e/a545/eb785.
+P6 released only its ae34..1a150 two-file type successor; apply-check is clean on the candidate,
+preserving its earlier shell relay retirement. Root claims those hunks and the two composed
+MANIFEST rows before source application. No skip-import waiver or inherited phase GREEN.

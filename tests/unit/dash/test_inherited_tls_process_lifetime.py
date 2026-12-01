@@ -12,6 +12,7 @@ import traceback
 from pathlib import Path
 
 import pytest
+from deploy.router.supervisor import SupervisorError
 
 from tests.unit.dash import test_server_inherited_tls as subject
 
@@ -196,7 +197,7 @@ def test_successful_leader_cannot_leave_closed_output_descendant_alive() -> None
     "secondary",
     [
         PermissionError(13, "public-private-looking-secondary-path"),
-        subject.kernel.SupervisorError("helper group proc directory changed"),
+        SupervisorError("helper group proc directory changed"),
     ],
 )
 def test_generated_cleanup_facts_are_visible_on_caught_primary_assertions_only(

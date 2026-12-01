@@ -58,7 +58,7 @@ def test_policy_is_an_immutable_copy_of_data() -> None:
 
 
 def test_release_health_export_and_explicit_key_init_stay_on_the_admitted_root_peer() -> None:
-    added = {"release.health", "release.export", "approval.initialize"}
+    added = {"release.health", "release.export", "approval.initialize", "charter.confirm"}
     assert added <= socket_policy("root.sock").peers[0].verbs
     for name in ("sbox.sock", "sbgk.sock", "attest.sock", "web.sock"):
         assert all(

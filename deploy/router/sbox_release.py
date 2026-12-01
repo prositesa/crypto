@@ -634,6 +634,7 @@ class Activation:
         self.jobs: list[_OwnedJob] = []
         self.began: int | None = None
         self.confirmed = False
+        self.charter_result: dict[str, object] | None = None
         self.exported = False
         self.last_vault_identity: tuple[int, ...] | None = None
         self.operation = secrets.token_hex(16)
@@ -1189,8 +1190,57 @@ class Activation:
             "tries": 0,
         }
         _atomic("STATE", _canonical(self.state))
+        self._confirm_charter(pid, deadline)
         self.confirmed = True
         return health
+
+    def _confirm_charter(self, pid: int, deadline: int) -> None:
+        """Pass this actual confirmed slot to the existing SafeBox state owner."""
+        descriptors: list[int] = []
+        primary: BaseException | None = None
+        try:
+            for path in (
+                ROOT / "STATE",
+                ROOT / self.sv / "release.tar",
+                ROOT / self.sv / "MANIFEST.toml",
+            ):
+                # The list retains each opened descriptor even if a later open fails.
+                descriptors.append(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC))  # noqa: PERF401 -- Retain each opened FD on partial failure.
+            result = _request(
+                "charter.confirm",
+                {
+                    "format": "trader.sbox.charter-confirm-request.v1",
+                    "operation_id": self.operation,
+                },
+                pid,
+                deadline,
+                self.kernel,
+                tuple(descriptors),
+                cancelled=self.is_cancelled,
+            )
+            expected = {"format", "operation_id", "sv", "state", "reason"}
+            if (
+                set(result) != expected
+                or result["format"] != "trader.sbox.charter-confirmed.v1"
+                or result["operation_id"] != self.operation
+                or result["sv"] != self.sv
+                or (result["state"], result["reason"])
+                not in {("READY", "CONFIRMED_SLOT"), ("HELD", "HISTORY_UNAVAILABLE_OR_DIFFERENT")}
+            ):
+                raise SboxReleaseError("SBOX_ACTIVATION_CHARTER_CONFIRM_REFUSED")  # noqa: TRY301 -- Preserve the primary through descriptor retirement.
+            self.charter_result = result
+        except BaseException as error:  # noqa: BLE001 -- Retire every owned descriptor before propagating cancellation.
+            primary = error
+        try:
+            _close_descriptors(descriptors, "SBOX_ACTIVATION_CHARTER_RETIREMENT_FAILED")
+        except BaseException as cleanup:
+            if primary is not None:
+                raise BaseExceptionGroup(
+                    "charter confirmation and descriptor retirement", [primary, cleanup]
+                ) from None
+            raise
+        if primary is not None:
+            raise primary
 
     def _export_current(self, pid: int, health: dict[str, object] | None) -> None:
         if self.exported:

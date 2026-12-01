@@ -700,9 +700,16 @@ class VenueStop:
 
 
 class Status:
-    def __init__(self, stops: Stops, word: Callable[[], str]) -> None:
+    def __init__(
+        self,
+        stops: Stops,
+        word: Callable[[], str],
+        *,
+        charter: Callable[[], Mapping[str, str]] | None = None,
+    ) -> None:
         self._stops = stops
         self._word = word
+        self._charter = charter
 
     def __call__(
         self, lease: AcceptedConnection, payload: Mapping[str, object]
@@ -711,13 +718,16 @@ class Status:
         if payload:
             return None
         suspect = self._stops.release_suspect
-        return {
+        answer: dict[str, object] = {
             "halt": self._stops.halted,
             "release_suspect": None
             if suspect is None
             else {"at_ns": suspect.at_ns, "release_id": suspect.release_id, "trigger": "R3"},
             "word": self._word(),
         }
+        if self._charter is not None:
+            answer["charter"] = dict(self._charter())
+        return answer
 
 
 def release_id_ok(value: object) -> bool:

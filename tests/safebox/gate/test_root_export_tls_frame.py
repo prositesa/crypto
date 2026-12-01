@@ -63,7 +63,7 @@ def read(
     reader = _ImportFrameReader(
         FrameData(verb, payload, descriptors),  # type: ignore[arg-type]  # Deliberate DATA mechanics only.
         Clock(),
-        frozenset({"init", "vault.import_legacy", "release.export"}),
+        frozenset({"init", "vault.import_legacy", "release.export", "charter.confirm"}),
         descriptor_operations=frozenset({("vault", "tls.initialize")}) if tls else frozenset(),
     )
     return reader.request()
@@ -71,6 +71,7 @@ def read(
 
 def test_export_exact_three_reaches_its_composed_descriptor_case() -> None:
     assert read("release.export", {}, FDS).verb == "release.export"
+    assert read("charter.confirm", {}, FDS).verb == "charter.confirm"
 
 
 def test_tls_exact_three_reaches_only_the_explicit_composed_vault_operation() -> None:
@@ -80,7 +81,12 @@ def test_tls_exact_three_reaches_only_the_explicit_composed_vault_operation() ->
 
 
 @pytest.mark.parametrize(
-    ("verb", "payload"), [("release.export", {}), ("vault", {"operation": "tls.initialize"})]
+    ("verb", "payload"),
+    [
+        ("release.export", {}),
+        ("charter.confirm", {}),
+        ("vault", {"operation": "tls.initialize"}),
+    ],
 )
 @pytest.mark.parametrize("count", [0, 1, 2, 4])
 def test_export_and_tls_refuse_every_non_three_descriptor_count(

@@ -57,8 +57,19 @@ def canonical(value: object) -> bytes:
 
 
 PINS = canonical({"format": 1, "pins": {}, "seq": 1})
+CHARTER = (ROOT / "src/trader_safebox/data/BRAIN_CHARTER_V1.txt").read_bytes()
 BASIS = canonical(
-    {"files": {}, "format": "trader.sbox-bootstrap-source.v1", "source_bytes": 0, "source_files": 0}
+    {
+        "files": {
+            "trader_safebox/data/BRAIN_CHARTER_V1.txt": {
+                "sha256": hashlib.sha256(CHARTER).hexdigest(),
+                "size": len(CHARTER),
+            }
+        },
+        "format": "trader.sbox-bootstrap-source.v1",
+        "source_bytes": len(CHARTER),
+        "source_files": 1,
+    }
 )
 
 

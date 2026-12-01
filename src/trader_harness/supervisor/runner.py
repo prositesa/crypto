@@ -268,6 +268,10 @@ class BrainRunner:
                 "prespawn_prompt_too_large",
             ),
             PreSpawnCode.SETTINGS_REFUSED: (BrainReason.DISABLED, "settings_refused"),
+            PreSpawnCode.CHARTER_BINDING_REFUSED: (
+                BrainReason.SANDBOX_UNAVAILABLE,
+                "charter_binding_refused",
+            ),
             PreSpawnCode.SIGN_IN_IN_PROGRESS: (
                 BrainReason.SIGN_IN_IN_PROGRESS,
                 "sign_in_in_progress",

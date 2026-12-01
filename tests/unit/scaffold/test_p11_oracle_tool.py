@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 BEFORE_SHA256 = "5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585"
-CANDIDATE_SHA256 = "25c88a3b759297292a6caab98c306abb8a30df52eec57b848603b4a922b16804"
+CANDIDATE_SHA256 = "cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b"
 MODULES = {
     "trader_domain.risk_control": (
         "from enum import Enum, StrEnum\nfrom decimal import Decimal\n"

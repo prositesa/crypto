@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- P6 oracle symbolic-alias candidate CLAIM 2026-12-01 (Codex 01a23026 / win-naji): isolated ed35da1078 carrier, own candidate helper and its direct AST controls/pin proposal only. Resolve proven imported plain-enum `.value` using source AST, preserve numeric/custom/unresolved safeguards; no live workflow edit. Root coordinates Linux and integrated review.
+- P6 oracle symbolic-alias candidate 2026-12-02 (Codex 01a23026 / win-naji): isolated ed35da1078 carrier; AST-only imported enum-value resolution and pin-only pregate proposal, with P11 controls and actual P6 consumer snapshots. Static compile/Ruff passed; Linux DIAG and integrated independent review remain OPEN. No live workflow edit or qualification claim; Root coordinates adoption.
 
 - P11 RESUMED/CLAIM 2026-12-01 (Root Codex ef34 / win-naji, successor to Codex 01a187fc): continue PR28/codex/p11-position-management from audited a45f6b24a00642a5383e6930a8e20b082760d02d under P11-CONTINUE-TEST3-20261201. Own P11 positions runtime, plans/review, manage vocabulary/evaluation and direct tests/evidence. Compose current main, p11-lane and four r6 successors preserving audit fixes. P9 management-brain prerequisite and P6 Store/Risk/OMS/service/native leases stay held. Native test3 may be borrowed after x86 only when free under the official lock, sharing with P8. Remaining list: docs/evidence/phase-11/report.md; no phase acceptance claimed.
 

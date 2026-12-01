@@ -361,6 +361,7 @@ def test_an_injected_thesis_changes_no_structured_field_and_stays_in_the_quote(
         parsed["data"].keys()
         == clean["data"].keys()
         == {
+            "calibration",
             "candidate_plan",
             "peer_answers",
             "pool",
@@ -373,6 +374,7 @@ def test_an_injected_thesis_changes_no_structured_field_and_stays_in_the_quote(
     )
     assert len(bear["thesis"]) <= 600
     assert parsed["data"]["pool"] == clean["data"]["pool"]
+    assert parsed["data"]["calibration"] == clean["data"]["calibration"] == {"status": "UNKNOWN"}
     assert parsed["instruction"] == PEER_INSTRUCTION
 
 

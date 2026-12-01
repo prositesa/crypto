@@ -2724,3 +2724,7 @@ After being told Phase7 was waiting for Phase6, the user directs: «trader-test3
 ## 2026-12-01 - P8-RESUME-TEST3-20261201
 
 The user directs Codex to continue Phase 8 through final closure and to use test3 if a container is needed. Resume PR205 and use trader-test3 for native tests, preserving one active job per target. The existing acceptance order and end-of-build portal session apply.
+
+## 2026-12-01 - P7-CLOSURE-TEST2-20261201
+
+Continue Phase 7 through final closure on PR204. Use `test2` (`trader-test2`, 172.31.0.4) when native testing is needed. This supersedes the earlier test3 assignment for future P7 runs. Data-tool tests share test2, one job at a time. Evidence remains bound to its recorded source and target. Start Phase 9 as soon as Phase 6 closure is the only remaining blocker for Phase 7. Phase 7 still requires its documented acceptance evidence, including the user's provider sign-in and phase approval.

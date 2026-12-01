@@ -1,4 +1,28 @@
-> **PRECEDENCE (2026-10-10):** `docs/spec/master-prompt.md` (M§1-M§87) is the SOLE product specification. Anything in this file that conflicts with it, or adds a product rule beyond it, is VOID. See `docs/spec/RULES-PRECEDENCE.md`.
+> The master prompt defines the base product. A later explicit user decision amends it. Where decisions conflict, use the latest applicable one and the void tables in [Rules precedence](RULES-PRECEDENCE.md).
+
+## 2026-12-01 — RULES-CONFLICTS-RESOLVED-20261201
+
+This reconciliation indexes the applicable owner decisions. The dates of the underlying decisions and their scoped amendments still govern. RD-Q-03 keeps GO LIVE and live writes locked until phases 1–19 pass. The Risk Engine approves intents and only the Execution Engine submits orders. Venue activation remains separate.
+
+1. RISK-CEILING-INSIDE-USER-20261201. The AI sets its RiskLimitSet only inside a hard ceiling the user sets. It may tighten inside that ceiling and can never exceed or loosen the user's ceiling. This supersedes the reading of UD-17, RD-Q-06 and RD-Q-10 that the AI may loosen with no numeric cap; the RISK_PORTFOLIO RK-01 and RK-08 residuals that a permissive authored set is enforced until STOP LIVE; and any ARCHITECTURE wording of an "AI-authored RiskLimitSet" that let the AI set the ceiling. M§10, M§25 and M§38 stay in force: the ceiling is the user's, the Risk Engine is authoritative, and research does not modify live risk limits. The `risk.limits.*` keys stay class H with AI reach NEVER. Where the engine compares a working value with the user limit, the effective value is the tighter of the two.
+
+2. LIVE-PATH-PAPER-SHADOW-LADDER-20261201. Each version must earn its first-LIVE evidence, including paper and parallel shadow. At USD 1,000 or more, the automatic capital ladder starts at 10%, then rises to 25%, 50% and 100% on the approved criteria. Below USD 1,000 the existing rule permits the full balance after the same evidence and human GO LIVE confirmation (FIRST-LIVE-EVIDENCE-20261113, LIVE-CAPITAL-LADDER-AUTO-20261126).
+
+3. RISK-LIMITS-USER-20261127 and TOTAL-LOSS-PER-VENUE-HWM-20261127 apply per venue. The daily loss limit is 20% on closed trades only. The 25% drawdown blocks new entries and permits automatic recovery under the approved rules. At a 40% loss from that venue's own flow-adjusted equity high, it blocks risk increases until the user resumes it. Open positions retain their stops and risk-reducing management.
+
+4. VENUES-FOUR-FUTURES-DEFAULT-20261201. The trading scope on Binance, OKX, Bybit and Kraken is limited to USDT- and USDC-margined perpetual futures (FUTURES-ONLY-BUILD-20261127). Which venue to enable after Binance remains open (VENUE-AFTER-BINANCE-OPEN-20261201). OKX, Bybit and Kraken trading stay disabled.
+
+5. SHADOW-PARALLEL-PAPER-20261201. SHADOW uses public market data and its own simulated account in parallel. It sends no private account read, order, `order/test` or listenKey request.
+
+6. VOID-SOAK-GATES-STRUCK-20261201. The prior void table removes the old P6 ten-day soak and PRB probe gates, the P13 seven-day soak and the P18 L1–L3 levels and extended GO LIVE package. Real OS isolation and key protection still require their allocated tests. Each formal exit waits for its predecessor (M§84, M§85).
+
+7. GOLIVE-ONE-PRESS-20261201. One human button press confirms GO LIVE. The M§77 facts appear beside the button. A typed phrase is outside this confirmation (M§77 amendment of 2026-10-15).
+
+8. P7-CLAUDE-ONLY-ACCEPTANCE-20261201. Claude is the sole provider in Phase 7 router acceptance on test3 (SIMPLIFY-P6-P7-P8, P7-RESUME-TEST3-20261201). Phase 6 acceptance and the other applicable Phase 7 exit rows still precede formal closure.
+
+9. PHASES-PARALLEL-BUILD-SEQUENTIAL-EXIT-20261201. Authorized work can proceed in parallel. P7-RESUME-TEST3-20261201 specifically resumes Phase 7 source work on test3 alongside Phase 6. Other starts follow their recorded phase assignments, including PHASES-IN-ORDER-20261127 and the Phase 12 lab. Formal exits stay sequential (M§84).
+
+10. LINUX-NO-WINDOWS-LEFTOVERS-20261201. After the Linux/router amendment of 2026-10-15, these are not current product rules: the AR-P-06 "Job Object supervisor" (the supervisor is a Linux process tree), a Windows reading of DEPLOYMENT_DESKTOP.md, and the "off-PC alert" prohibition. Alerts go by e-mail (the decision of 2026-10-21 and DP-12). Windows paragraphs in that file stay historical and authorize nothing.
 
 ## 2026-11-30 - EXTERNAL-CAPABILITIES-ALL-VENUES-20261130
 
@@ -2535,6 +2559,8 @@ Codex asked the conditional choice P5S-13 of SIMPLIFY-P5-CLOSURE-20261127: the o
 
 Codex asked the conditional choice P5S-06 of SIMPLIFY-P5-CLOSURE-20261127: the total journal-loss test showed a LIVE-only case (PAPER keeps its own store): new entries stop, but a position filled before its stop was placed stays unprotected, and after its ownership record is lost it cannot be closed as the bot's on the client-id prefix alone; he recommended moving it to SI9 in Phase 6 as a mandatory GO LIVE blocker. Claude agreed with conditions but proposed that the user decide what to do with such a position. User: «انا مابي اتدخل نهائيا ... كل شي يسويه البوت» (consistent with P4 AMENDMENT 4, one press of GO LIVE, then the bot runs everything). Decision: the case moves out of Phase 5 to SI9/Phase 6 as a mandatory GO LIVE blocker wired into the GO LIVE gate itself (GO LIVE refuses until the fix and its test pass); the current entry block stays. The fix is fully automatic, with no user step: on finding an exchange position its records cannot prove, the bot (1) places a reduce-only exchange-side protective stop at once, (2) treats the position on its own trading account as its own (the account is the bot's), rebuilds its record from the exchange's fills and orders (the exchange is the source of truth, M§20), and (3) manages it like any other position under the normal risk rules (reduce, protect, close); it never asks the user.
 
+2026-12-01 clarification. Phase 6 must close this recovery case before the user enters any exchange key. Its keyless acceptance must cover both a fill whose local record disappears before the exchange stop is placed and a partial fill. Verify that the reduce-only exchange-side stop covers the actual filled position and that its record can be rebuilt from exchange orders and fills after restart. This is an open acceptance requirement.
+
 ## 2026-11-27 — SIMPLIFY-P6-CLOSURE-20261127
 
 The user asked Claude to review the Phase 6 closure path now instead of after Phase 5. Read-only review of the exit checks, the gate-read blocker, SI9/Part B and the merge with PR216 (51 items, each checked by an independent skeptic; .cache/claude-85437152/p6-simplify-20261127/SIMPLIFY-PROPOSAL-P6.md, sha256 8d9ae9a77130d349...). User: «اعتمد الكل مع مراجعه طريق مرحله ٦». Decision: approved as written with the recommended answer to all seven questions (Phase 6 resumes when PR216 merges with Codex 01a20b61 as owner and Claude making the one main merge with the audit fixes on his ACK; audit fixes qualified once on the merged head; Phase 6 closes on the keyless part, keys and recon MATCH in the user's portal session before any order or LIVE; cross-container rows on the real pair after his RouterOS kit and before any key; superseded PRs closed at the P6 merge with containment notes (this narrows the earlier 'keep every PR open'); test3 as a second shard after Phase 5; root-by-hand clean-up of the held test namespaces). Plans: AMENDMENT in .cache/si-design/PLAN.md and .cache/brain-design/PLAN.md.
@@ -2694,6 +2720,10 @@ The user confirms that every exchange has its own calculation. Apply daily reali
 ## 2026-12-01 - P7-RESUME-TEST3-20261201
 
 After being told Phase7 was waiting for Phase6, the user directs: «trader-test3 السابعه تكون على هالحاويه ابدا فيها», then clarifies: «الحاويه للاختبارات لكن حاويه النشر معروفه لك». Codex resumes the SAME Phase7 branch/PR204 now; trader-test3 (closed target test3, 172.31.0.5) is its native TEST target only. This supersedes the Phase7 source/check pause pending Phase6 closure and the earlier P7=test2 allocation. It changes no production deployment destination or RouterOS definition. Preserve active/held foreign runs and locks; closed Phase5 retains its original test3 evidence. Phase6 shared source custody and prior-phase acceptance at formal Phase7 exit remain, alongside the approved simplification scope, Linux x86-first official qualification, actual security/recovery/exit evidence, integrated review, verified merge and exact-source release/deploy. Provider sign-ins, credentials, paid requests, LIVE and RouterOS changes remain the user's acts; build readiness does not wait for subscriptions or keys.
+
+## 2026-12-01 - P8-RESUME-TEST3-20261201
+
+The user directs Codex to continue Phase 8 through final closure and to use test3 if a container is needed. Resume PR205 and use trader-test3 for native tests, preserving one active job per target. The existing acceptance order and end-of-build portal session apply.
 
 ## 2026-12-01 - P7-CLOSURE-TEST2-20261201
 

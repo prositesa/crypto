@@ -33,7 +33,9 @@ class RecoveredRiskPacket:
 
     None evidence means uncertainty, never a successful zero-position read. Core
     UTC judges the original call deadline; exchange-corrected UTC is only the Risk
-    audit moment. The packet carries no entry-only limits, market or strategy facts.
+    audit moment. Only the unsigned source packet may omit that audit stamp; the
+    existing collector supplies it before evaluation. The packet carries no
+    entry-only limits, market or strategy facts.
     """
 
     request: RecoveredManagementRequest
@@ -44,7 +46,7 @@ class RecoveredRiskPacket:
     monotonic_ns: int
     boot_id: str
     time_namespace: str
-    audit_utc_ns: int
+    audit_utc_ns: int | None
 
     def __post_init__(self) -> None:
         if (
@@ -53,7 +55,11 @@ class RecoveredRiskPacket:
             or (self.current is not None and type(self.current) is not RecoveredAccountPosition)
             or any(
                 type(value) is not int or value < 0
-                for value in (self.core_utc_ns, self.monotonic_ns, self.audit_utc_ns)
+                for value in (self.core_utc_ns, self.monotonic_ns)
+            )
+            or (
+                self.audit_utc_ns is not None
+                and (type(self.audit_utc_ns) is not int or self.audit_utc_ns < 0)
             )
             or type(self.boot_id) is not str
             or type(self.time_namespace) is not str
@@ -63,6 +69,18 @@ class RecoveredRiskPacket:
             )
         ):
             raise ValueError("exact recovered Risk source facts required")
+
+
+class RecoveredRiskUnstampedError(ValueError):
+    """Unsigned source DATA reached the evaluator without its collector audit stamp."""
+
+
+def recovered_audit_stamp(packet: RecoveredRiskPacket) -> int:
+    """Require the actual collector stamp; never substitute Core UTC or zero."""
+    stamp = packet.audit_utc_ns
+    if type(stamp) is not int or stamp < 0:
+        raise RecoveredRiskUnstampedError("recovered Risk packet lacks its collector audit stamp")
+    return stamp
 
 
 @runtime_checkable
@@ -145,6 +163,8 @@ def recovered_answer(
     The caller binds the source packet to the request/stamp before reaching here.
     Explicit codes are reserved for engine collection faults and request conflicts.
     """
+    if packet is not None:
+        recovered_audit_stamp(packet)
     reasons = _codes(request, packet) if codes is None and packet is not None else codes
     if reasons is None:
         raise ValueError("a recovered Risk decision requires current facts or fault codes")

@@ -66,7 +66,9 @@ from trader.risk.prepared import PreparedEntry, _issue_prepared_entry, _retire_p
 from trader.risk.recovered_management import (
     RecoveredRiskPacket,
     RecoveredRiskSource,
+    RecoveredRiskUnstampedError,
     recovered_answer,
+    recovered_audit_stamp,
     recovered_check_record,
 )
 from trader.risk.reservations import _reservation_from_replayed
@@ -1356,6 +1358,8 @@ class RiskEngine:
             try:
                 packet = await self._collect_recovered(original, snapshot.stamp)
                 answer = recovered_answer(original, packet, engine_version=self._engine_version)
+            except RecoveredRiskUnstampedError:
+                raise
             except Exception:  # noqa: BLE001 -- Cancellation/BaseException still propagate.
                 answer = recovered_answer(
                     original,
@@ -1367,7 +1371,7 @@ class RiskEngine:
                 original,
                 answer.verdict,
                 prev_hash=snapshot.stamp.audit_head,
-                at_utc_ns=_UNREAD_MOMENT if packet is None else packet.audit_utc_ns,
+                at_utc_ns=_UNREAD_MOMENT if packet is None else recovered_audit_stamp(packet),
             )
             unit = under.unit(snapshot.stamp, answer, (record,), None, None, snapshot.ledger)
             published = await self._publish_reduction(
@@ -1393,6 +1397,7 @@ class RiskEngine:
             and read.expected.book is request.book
             and content_hash(read.request) == content_hash(request)
         )
+        recovered_audit_stamp(read)
         return read
 
     async def recheck(self, intent: TradeIntent, prior: GateAnswer) -> GateAnswer:  # noqa: PLR0911 -- Preserve distinct duplicate/reduction/held-state exits before admission.

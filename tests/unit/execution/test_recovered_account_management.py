@@ -7,6 +7,7 @@ the observed recovered position and its actual working stop.
 """
 
 import asyncio
+from collections.abc import Awaitable
 from dataclasses import dataclass, field, replace
 from decimal import Decimal, localcontext
 
@@ -23,6 +24,7 @@ from tests.unit.risk.test_recovered_management import (
     make_request,
 )
 from trader.execution.protection import (
+    MoveOutcome,
     ProtectionDesk,
     RecoveredProtectionBinding,
 )
@@ -165,6 +167,31 @@ def test_reduction_grid_is_exact_under_low_decimal_precision() -> None:
         context.prec = 2
         order = management_order(request, live)
     assert order.quantity == D("0.530")
+
+
+def test_partial_risk_verdict_never_becomes_a_dust_reduction_or_unreviewed_full_close() -> None:
+    original = make_request(action=ReviewV2Action.REDUCE, signed_quantity=D("1.5"))
+    request = RecoveredManagementRequest.model_validate(
+        original.model_copy(
+            update={"action": replace(original.action, reduce_fraction=D("0.75"))}
+        ).model_dump(mode="python"),
+        strict=True,
+    )
+    actual = current(request)
+    actual = replace(
+        actual,
+        spec=actual.spec.model_copy(update={"market_step": D("0.1"), "market_min_qty": D(1)}),
+    )
+    with pytest.raises(ValueError, match="unplaceable remainder"):
+        management_order(request, actual)
+    source, guard, writer = FreshSource(actual), Guard(), Writer()
+    rig = filled_rig(serial=913)
+    adapter = RecoveredAccountManagement(
+        clock=ManualClock(300, 400), source=source, guard=guard, writer=writer, desk=rig.desk
+    )
+    outcome = asyncio.run(adapter.execute(request, approved(request)))
+    assert outcome.status is RecoveredManagementStatus.HELD
+    assert writer.orders == []
 
 
 def test_short_recovered_position_buys_only_the_requested_reduction() -> None:
@@ -405,5 +432,182 @@ def test_position_centric_planner_needs_no_entry_fills_and_keeps_the_original_ca
         assert plan.trailing is None
         assert plan.stop.close_position or plan.stop.reduce_only
         assert isinstance(plan_protection(context, rig.fills, binding.capabilities), Refusal)
+
+    asyncio.run(scenario())
+
+
+def owner_binding(intent_body: str) -> RecoveredProtectionBinding:
+    """Constructor-valid DATA for Task ownership controls; no venue work is claimed."""
+    request = make_request(action=ReviewV2Action.TIGHTEN_STOP)
+    actual = current(request)
+    return RecoveredProtectionBinding(
+        position=request.position,
+        intent_id="ti_" + intent_body * 26,
+        spec=actual.spec,
+        capabilities=actual.capabilities,
+        envelope=actual.envelope,
+        replacement_deadline_mono_ns=8000,
+    )
+
+
+def test_drain_retires_only_its_captured_job_while_a_new_job_is_admitted(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:  # noqa: PLR0915 -- Keep the ordered race pauses and cleanup in one causal control.
+    """Pause after observing A, admit B, then finish A's actual drain."""
+    request = make_request()
+    writer = Writer()
+    rig = filled_rig(serial=911)
+    desk = ProtectionDesk(clock=ManualClock(300, 400), writer=writer, reads=rig.venue, keys=KEYS)
+    first, second = owner_binding("1"), owner_binding("2")
+
+    async def scenario() -> None:  # noqa: PLR0915 -- One captured-A/admitted-B race and its cleanup.
+        a_started, b_started = asyncio.Event(), asyncio.Event()
+        a_release, b_release = asyncio.Event(), asyncio.Event()
+        captured, observed, drain_release = asyncio.Event(), asyncio.Event(), asyncio.Event()
+        calls: list[str] = []
+        original_gather = asyncio.gather
+        gather_calls = 0
+
+        async def physical(
+            binding: RecoveredProtectionBinding,
+            _trigger: Decimal,
+            *,
+            deadline_ns: int,
+            recheck: object,
+        ) -> MoveOutcome:
+            del recheck
+            assert deadline_ns == 10000
+            calls.append(binding.intent_id)
+            if binding.intent_id == first.intent_id:
+                a_started.set()
+                await a_release.wait()
+            else:
+                b_started.set()
+                await b_release.wait()
+            return MoveOutcome(applied=False, reason="CONTROLLED_PHYSICAL_JOB")
+
+        async def held_gather(
+            *awaitables: Awaitable[object], return_exceptions: bool = False
+        ) -> list[object]:
+            nonlocal gather_calls
+            gather_calls += 1
+            first_drain = gather_calls == 1
+            if first_drain:
+                captured.set()
+            results: list[object] = await original_gather(
+                *awaitables, return_exceptions=return_exceptions
+            )
+            if first_drain:
+                observed.set()
+                await drain_release.wait()
+            return results
+
+        async def recheck() -> RiskCode | None:
+            return None
+
+        owned: list[asyncio.Task[MoveOutcome] | asyncio.Task[None]] = []
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(desk, "_move_recovered_stop", physical)
+                patch.setattr(asyncio, "gather", held_gather)
+                a = asyncio.create_task(
+                    desk.move_recovered_stop(first, D(95), deadline_ns=10000, recheck=recheck)
+                )
+                owned.append(a)
+                await asyncio.wait_for(a_started.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                drain = asyncio.create_task(desk.drain_recovered_moves())
+                owned.append(drain)
+                await asyncio.wait_for(captured.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                a_release.set()
+                await a
+                await asyncio.wait_for(observed.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                b = asyncio.create_task(
+                    desk.move_recovered_stop(second, D(95), deadline_ns=10000, recheck=recheck)
+                )
+                owned.append(b)
+                await asyncio.wait_for(b_started.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                drain_release.set()
+                await drain
+                duplicate = asyncio.create_task(
+                    desk.move_recovered_stop(second, D(95), deadline_ns=10000, recheck=recheck)
+                )
+                owned.append(duplicate)
+                barrier: asyncio.Future[None] = asyncio.get_running_loop().create_future()
+                asyncio.get_running_loop().call_soon(barrier.set_result, None)
+                await barrier
+                assert calls == [first.intent_id, second.intent_id]
+                assert writer.orders == []
+                b_release.set()
+                await original_gather(b, duplicate)
+                await desk.drain_recovered_moves()
+            assert request.position.trade_ref == first.position.trade_ref
+    
+        finally:
+            a_release.set()
+            b_release.set()
+            drain_release.set()
+            await original_gather(*owned, return_exceptions=True)
+            await desk.drain_recovered_moves()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("drainer_count", [1, 2])
+def test_canceled_observer_retains_late_error_until_drains_observe_and_retire_it(
+    monkeypatch: pytest.MonkeyPatch, drainer_count: int
+) -> None:
+    rig = filled_rig(serial=912)
+    desk = ProtectionDesk(clock=ManualClock(300, 400), writer=Writer(), reads=rig.venue, keys=KEYS)
+    first, second = owner_binding("1"), owner_binding("2")
+
+    async def scenario() -> None:
+        started, release = asyncio.Event(), asyncio.Event()
+        failure = RuntimeError("late physical protection failure")
+
+        async def physical(
+            binding: RecoveredProtectionBinding,
+            _trigger: Decimal,
+            *,
+            deadline_ns: int,
+            recheck: object,
+        ) -> MoveOutcome:
+            del deadline_ns, recheck
+            if binding.intent_id == first.intent_id:
+                started.set()
+                await release.wait()
+                raise failure
+            return MoveOutcome(applied=False, reason="NEXT_PHYSICAL_JOB")
+
+        async def recheck() -> RiskCode | None:
+            return None
+
+        monkeypatch.setattr(desk, "_move_recovered_stop", physical)
+        observer = asyncio.create_task(
+            desk.move_recovered_stop(first, D(95), deadline_ns=10000, recheck=recheck)
+        )
+        drains: list[asyncio.Task[None]] = []
+        try:
+            await asyncio.wait_for(started.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+            observer.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await observer
+            drains = [asyncio.create_task(desk.drain_recovered_moves()) for _ in range(drainer_count)]
+            release.set()
+            outcomes = await asyncio.gather(*drains, return_exceptions=True)
+            for outcome in outcomes:
+                assert isinstance(outcome, BaseExceptionGroup)
+                assert outcome.exceptions == (failure,)
+            # Observing the late failure retires only that completed physical job.
+            # A new command remains usable without hiding the original exception.
+            next_result = await desk.move_recovered_stop(
+                second, D(95), deadline_ns=10000, recheck=recheck
+            )
+            assert next_result.reason == "NEXT_PHYSICAL_JOB"
+            await desk.drain_recovered_moves()
+    
+        finally:
+            release.set()
+            await asyncio.gather(observer, *drains, return_exceptions=True)
+            await desk.drain_recovered_moves()
 
     asyncio.run(scenario())

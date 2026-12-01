@@ -161,6 +161,13 @@ def management_order(
         or (action is ReviewV2Action.CLOSE and exact != held)
     ):
         raise ValueError("requested recovered quantity is outside current market filters")
+    remainder = held - exact
+    if (
+        action is ReviewV2Action.REDUCE
+        and remainder > 0
+        and remainder < Fraction(current.spec.market_min_qty)
+    ):
+        raise ValueError("requested reduction leaves an unplaceable remainder")
     # A finite decimal quantum times an integer has an exact finite representation.
     quantum = current.spec.market_step.as_tuple()
     exponent: object = quantum.exponent

@@ -16,7 +16,13 @@ from trader.adapters.sim.scripts import AFTER_EXECUTION, Fault, FaultKind, Fault
 from trader.adapters.sim.settings import SimSettings
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import NS_PER_MS, ManualClock
-from trader_domain.exchange_models import ApiTradingStatus, MarginType, PositionSide, WorkingType
+from trader_domain.exchange_models import (
+    ApiTradingStatus,
+    MarginType,
+    PositionSide,
+    TimeInForce,
+    WorkingType,
+)
 from trader_domain.exec_ids import Ownership
 from trader_domain.guard_wire import (
     FaultPhase,
@@ -347,13 +353,16 @@ class SimExchange:
             quantity=req.quantity,
             trigger_price=req.trigger_price,
             limit_price=req.limit_price,
-            tif=req.tif,
+            tif=TimeInForce.GTC if req.algo_type is AlgoType.STOP_MARKET else req.tif,
             good_till_date_ms=req.good_till_date_ms,
             working_type=WorkingType.MARK_PRICE,
             reduce_only=req.reduce_only,
             close_position=req.close_position,
             update_time_ms=row.updated_ns // NS_PER_MS,
             ownership=Ownership.OWN,
+            price_protect=req.price_protect,
+            position_side=PositionSide.BOTH,
+            empty_child_id_observed=row.child_order_id is None,
         )
 
     def _fill(self, core: VenueCore, row: CoreFill, index: int) -> VenueFill:

@@ -108,6 +108,7 @@ from typing import Final
 
 from trader_domain.clock import NS_PER_S
 from trader_domain.exchange_models import PositionDirection
+from trader_domain.review_admissibility import review_action_refusal
 from trader_domain.manage_vocab import (
     BREAK_EVEN_MIN_R,
     REASON_CATEGORY,
@@ -775,12 +776,25 @@ def _partial_exit(
     minimum."""
     step = Fraction(ctx.filters.step)
     held = Fraction(ctx.state.quantity)
-    smallest = ceil_step(max(Fraction(ctx.filters.min_qty), step), step)
     rounded = (ceil_step if round_up else floor_step)(Fraction(share) * held, step)
+    action, quantity = minimum_remainder_exit(ctx.filters, held, rounded, Fraction(ctx.facts.mark))
+    return _exit_step(action, reason, category, quantity)
+
+
+def minimum_remainder_exit(
+    filters: ManageFilters, held: Fraction, rounded: Fraction, mark: Fraction
+) -> tuple[ManageAction, Decimal]:
+    """The existing partial-exit minimum and dust policy, with no entry profile/R.
+
+    The caller supplies the already rounded requested quantity. The final command
+    is fixed before Risk: a too-small remainder becomes a whole-position CLOSE.
+    """
+    step = Fraction(filters.step)
+    smallest = ceil_step(max(Fraction(filters.min_qty), step), step)
     size = max(rounded, smallest)
-    if size >= held or _below_minimum(ctx.filters, held - size, Fraction(ctx.facts.mark)):
-        return _full_exit(ctx, reason, category)
-    return _exit_step(ManageAction.REDUCE, reason, category, _exact(size))
+    if size >= held or _below_minimum(filters, held - size, mark):
+        return ManageAction.CLOSE, _exact(held)
+    return ManageAction.REDUCE, _exact(size)
 
 
 def _break_even_candidate(
@@ -1014,10 +1028,6 @@ def decide_manage(
     )
 
 
-_CODE_ONLY: Final = frozenset({ManageAction.ADD_TRAIL, ManageAction.CANCEL_ENTRY})
-_EXITS: Final = frozenset({ManageAction.CLOSE, ManageAction.REDUCE})
-
-
 def rule_stop_ceiling(
     profile: ExitProfile, *, mfe_r: Fraction, best: Decimal, facts: ManageFacts, tick: Decimal
 ) -> Fraction | None:
@@ -1059,12 +1069,11 @@ def _review_tightening(
 def _review_step(ctx: _Context, review: ReviewDirective) -> ManageStep | ReviewOutcome | None:
     """The review's own candidate, or why it is refused (``None``: a review that only holds)."""
     action = review.action
+    refusal = review_action_refusal(action, review.category)
+    if refusal is not None:
+        return refusal
     outcome: ManageStep | ReviewOutcome | None = None
-    if action in _CODE_ONLY:
-        outcome = ReviewOutcome.CODE_ONLY
-    elif action in _EXITS and review.category is not ExitCategory.THESIS_INVALIDATED:
-        outcome = ReviewOutcome.NOT_INVALIDATED
-    elif action is ManageAction.CLOSE:
+    if action is ManageAction.CLOSE:
         outcome = _full_exit(ctx, ManageReason.REVIEW_INVALIDATED, review.category)
     elif action is ManageAction.REDUCE and review.reduce_fraction is not None:
         outcome = _partial_exit(

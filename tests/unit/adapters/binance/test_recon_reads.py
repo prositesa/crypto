@@ -1016,6 +1016,175 @@ class RecordingOpener:
         return RecordingLink(self.frames, self.answer)
 
 
+def test_gate_read_keeps_owned_exchange_observation_at_receive_before_close() -> None:
+    """A close that advances the clock must not restamp the earlier read receipt."""
+    from tests.unit.risk.test_owned_clock_source import (  # noqa: PLC0415 -- Real clock owner fixture.
+        MS,
+        ControlledClock,
+        ControlledSource,
+        _empty,
+        _install,
+    )
+    from trader.admin.ctl.clock_service import _OwnedExchangeTime  # noqa: PLC0415
+
+    clock = ControlledClock()
+    source = ControlledSource(clock)
+    repository = _empty(clock, source)
+    _install(repository)
+    owner = repository.clock_source()
+    observer = _OwnedExchangeTime(owner, clock)
+    source.forbid = True
+    received_mono, received_utc = clock.mono, clock.utc
+    expected = owner.capture().snapshot.project(
+        host_utc_ns=received_utc, monotonic_ns=received_mono
+    )
+
+    class AdvancingLink(RecordingLink):
+        async def close(self) -> None:
+            clock.mono += 5 * MS
+            clock.utc += 5 * MS
+
+    class AdvancingOpener(RecordingOpener):
+        async def open(self, *, deadline_ns: int) -> RecordingLink:
+            assert deadline_ns > clock.mono
+            return AdvancingLink(self.frames, self.answer)
+
+    opener = AdvancingOpener([])
+    gate = SboxGateReader(opener, clock)
+    request = GateReadRequest("receipt.1", VenueId.BINANCE, "USD_M", "BN-UM-R-OPEN-ALGO-ORDERS", {})
+
+    async def run_once() -> None:
+        observed_read = getattr(gate, "read_observed", None)
+        if observed_read is None:
+            outcome = await gate.read(request, deadline_ns=clock.mono + 1_000 * MS)
+            observation = observer.observe()
+        else:
+            receipt = await observed_read(
+                request, deadline_ns=clock.mono + 1_000 * MS, observer=observer
+            )
+            outcome, observation = receipt.outcome, receipt.observation
+        assert outcome.request_id == request.request_id
+        assert observation.source is VenueId.BINANCE
+        assert observation.point == expected
+        assert observation.point.monotonic_ns == received_mono
+        assert clock.mono == received_mono + 5 * MS
+        assert gate.connections == 0
+
+    asyncio.run(run_once())
+    assert len(opener.frames) == 1
+
+
+def test_gate_read_without_clock_sample_retains_completed_reply() -> None:
+    """An unavailable offset is an original UNKNOWN point, not a failed read."""
+    from tests.unit.risk.test_owned_clock_source import (  # noqa: PLC0415 -- Real clock owner fixture.
+        MS,
+        ControlledClock,
+        ControlledSource,
+        _empty,
+    )
+    from trader.admin.ctl.clock_service import _OwnedExchangeTime  # noqa: PLC0415
+
+    clock = ControlledClock()
+    source = ControlledSource(clock)
+    observer = _OwnedExchangeTime(_empty(clock, source).clock_source(), clock)
+    source.forbid = True
+    opener = RecordingOpener([])
+    gate = SboxGateReader(opener, clock)
+    request = GateReadRequest("unknown.1", VenueId.BINANCE, "USD_M", "BN-UM-R-POSITION-RISK", {})
+    deadline = clock.mono + 1_000 * MS
+
+    async def run_once() -> None:
+        receipt = await gate.read_observed(request, deadline_ns=deadline, observer=observer)
+        assert receipt.request is request
+        assert receipt.outcome.request_id == request.request_id
+        assert receipt.outcome.sent is not None
+        assert receipt.deadline_ns == deadline
+        assert receipt.observation is not None
+        assert receipt.observation.point.selected_sample is None
+        assert receipt.observation.point.estimate.offset_ns is None
+        assert gate.connections == 0
+
+    asyncio.run(run_once())
+    assert len(opener.frames) == 1
+
+
+def test_binance_per_key_receipt_points_survive_recon_combination() -> None:
+    """Two actual reads keep distinct original request/point/deadline associations."""
+    from pydantic import TypeAdapter  # noqa: PLC0415
+
+    from tests.unit.recon.test_recon_fakebinance import Belief, Corrected  # noqa: PLC0415
+    from tests.unit.risk.test_owned_clock_source import (  # noqa: PLC0415 -- Actual clock owner.
+        MS,
+        ControlledClock,
+        ControlledSource,
+        _empty,
+        _install,
+    )
+    from trader.admin.ctl.clock_service import _OwnedExchangeTime  # noqa: PLC0415
+    from trader.recon.recon import Recon, ReconKeys  # noqa: PLC0415
+    from trader_domain.recon_model import CapturedRead  # noqa: PLC0415
+    from trader_domain.venue_models import VenueAlgo  # noqa: PLC0415
+
+    clock = ControlledClock()
+    source = ControlledSource(clock)
+    repository = _empty(clock, source)
+    _install(repository)
+    observer = _OwnedExchangeTime(repository.clock_source(), clock)
+    source.forbid = True
+
+    class AdvancingLink(RecordingLink):
+        async def close(self) -> None:
+            clock.mono += 5 * MS
+            clock.utc += 5 * MS
+
+    class AdvancingOpener(RecordingOpener):
+        async def open(self, *, deadline_ns: int) -> RecordingLink:
+            assert deadline_ns > clock.mono
+            return AdvancingLink(self.frames, self.answer)
+
+    opener = AdvancingOpener([])
+    gate = SboxGateReader(opener, clock)
+    gate.bind_exchange_clock(observer)
+    reader = BinanceReconReads(scope(UM), reader=gate, clock=clock, listing=LISTING)
+    recon = Recon(
+        book=RiskBook.LIVE,
+        venue_id=VenueId.BINANCE,
+        reads={UM: reader},
+        clock=clock,
+        corrected=Corrected(clock),
+        local=Belief(),
+        keys=ReconKeys(),
+        boot_id="receipt-combination",
+    )
+    started = clock.mono
+    deadline = started + 1_000 * MS
+    eth = InstrumentKey(UM, "ETHUSDT")
+
+    async def collect() -> None:
+        first = await reader.working_algos(BTC_UM, deadline_ns=deadline)
+        second = await reader.working_algos(eth, deadline_ns=deadline)
+        combined = await recon._combined([first, second])
+        captured = CapturedRead(scope(UM), clock.mono, combined, complete=True)
+        first_receipt, second_receipt = captured.result.clock_receipts
+        assert dict(first_receipt.params) == {"symbol": "BTCUSDT"}
+        assert dict(second_receipt.params) == {"symbol": "ETHUSDT"}
+        assert first_receipt.request_id != second_receipt.request_id
+        assert first_receipt.outcome.request_id == first_receipt.request_id
+        assert second_receipt.outcome.request_id == second_receipt.request_id
+        assert first_receipt.deadline_mono_ns == deadline
+        assert second_receipt.deadline_mono_ns == deadline
+        assert first_receipt.observation is not None
+        assert second_receipt.observation is not None
+        assert first_receipt.observation.point.monotonic_ns == started
+        assert second_receipt.observation.point.monotonic_ns == started + 5 * MS
+        legacy = VenueResult(captured.result.outcome, captured.result.snapshot)
+        codec = TypeAdapter(VenueResult[tuple[VenueAlgo, ...]])
+        assert codec.dump_json(captured.result) == codec.dump_json(legacy)
+
+    asyncio.run(collect())
+    assert len(opener.frames) == 2
+
+
 def test_lg6_every_reconciliation_read_is_a_gate_read_frame_and_never_a_write() -> None:
     clock = ManualClock(1_790_000_000_000_000_000)
     opener = RecordingOpener([])

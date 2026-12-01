@@ -224,12 +224,17 @@ def _copy_result[T](value: VenueResult[T]) -> VenueResult[T]:
                 raise TypeError("RECON_SNAPSHOT_TYPE")
             copied_rows.append(_copy_model(row, type(row)))
         result = VenueResult(
-            value.outcome, cast("T", tuple(copied_rows)), native_code=value.native_code
+            value.outcome,
+            cast("T", tuple(copied_rows)),
+            native_code=value.native_code,
+            clock_receipts=value.clock_receipts,
         )
         if not _same_native(value.snapshot, result.snapshot):
             raise ValueError("RECON_NATIVE_COERCION")
         return result
-    result = VenueResult(value.outcome, snapshot, native_code=value.native_code)
+    result = VenueResult(
+        value.outcome, snapshot, native_code=value.native_code, clock_receipts=value.clock_receipts
+    )
     if not _same_native(value.snapshot, result.snapshot):
         raise ValueError("RECON_NATIVE_COERCION")
     return result

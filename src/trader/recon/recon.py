@@ -702,11 +702,13 @@ def _dedupe[T](result: VenueResult[tuple[T, ...]]) -> VenueResult[tuple[T, ...]]
             unique.append(row)
         elif seen != row:
             return VenueResult(
-                ClassifiedOutcome(OutcomeClass.INDETERMINATE, "recon:conflicting-duplicate"), None
+                ClassifiedOutcome(OutcomeClass.INDETERMINATE, "recon:conflicting-duplicate"),
+                None,
+                clock_receipts=result.clock_receipts,
             )
     if len(unique) == len(rows):
         return result
-    return VenueResult(result.outcome, tuple(unique))
+    return VenueResult(result.outcome, tuple(unique), clock_receipts=result.clock_receipts)
 
 
 def _transport(outcome: ClassifiedOutcome) -> bool:
@@ -1959,11 +1961,12 @@ class Recon:
         if not reads:
             return VenueResult(ClassifiedOutcome(OutcomeClass.ACCEPTED, NO_READ_NEEDED), ())
         rows: list[T] = []
+        receipts = tuple(receipt for result in reads for receipt in result.clock_receipts)
         for result in reads:
             if not result.outcome.data_trustworthy or result.snapshot is None:
-                return VenueResult(result.outcome, None)
+                return VenueResult(result.outcome, None, clock_receipts=receipts)
             rows.extend(result.snapshot)
-        return VenueResult(_accepted(), tuple(rows))
+        return VenueResult(_accepted(), tuple(rows), clock_receipts=receipts)
 
     def _lag_horizon_ms(self) -> int:
         """How far back every FULL window re-reads (CURSOR_OVERLAP_MS): at least the resolve

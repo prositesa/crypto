@@ -125,7 +125,7 @@ _TOKEN: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}")
 _PIN: Final = re.compile(r"[0-9a-f]{64}")
 _ENV: Final = re.compile(r"[A-Z][A-Z0-9_]*")
 _SUBSTITUTION: Final = re.compile(r"\{([a-z][a-z0-9_]*)\}")
-_SCHEMA: Final = re.compile(r"brain\.[a-z][a-z0-9_]{0,62}\.v[1-9][0-9]{0,3}")
+_SCHEMA: Final = re.compile(r"(?:brain\.[a-z][a-z0-9_]{0,62}\.v[1-9][0-9]{0,3}|review\.v2)")
 _JSON_STRING: Final = re.compile(r'"(?:[^"\\]++|\\.)*+"', re.DOTALL)
 _FORBIDDEN: Final = frozenset(
     {

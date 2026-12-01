@@ -320,7 +320,7 @@ def test_closed_contract_constants_are_literal_pinned() -> None:
             "54b9cc696d01f53487be59bedb65e79aee30adc9bd79c22b6e185ac28e2e5326"
         ),
         "deploy/router/brain_root_policy.py": (
-            "106f988a48316fc02791077f5e27378b7a736a835bbd46aa1f1718daa60de0ae"
+            "f98eec40d9299a2505e6121ec5e76bd06dfb8aa16c2c5620018791082d233541"
         ),
         "deploy/router/brain_spawn_helper.py": (
             "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1"

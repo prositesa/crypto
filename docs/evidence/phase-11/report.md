@@ -1,0 +1,60 @@
+# Phase 11 continuation and remaining work
+
+Phase 11 is **OPEN**. Its code, component evidence and formal acceptance are distinct.
+The 2026-12-01 continuation/test3 decision permits work now; final merge and closure
+still require Phase 10's closure and the applicable native/runtime evidence.
+
+## Source and authority
+
+- Continue PR28, `codex/p11-position-management`, owned by Root Codex ef34 / win-naji.
+- Audited predecessor: `a45f6b24a00642a5383e6930a8e20b082760d02d`.
+- Current main integrated through `d46ca8b7a5` in `8298b1d817`; published decision
+  `P11-CONTINUE-TEST3-20261201` is already on main at `d46ca8b7a5`.
+- Maintained feature lane `eef5a6b87c88d541ec91bdc3f50f9ee24e0dd0a1`
+  integrated in `8a563d6257`, retaining the audited shared funding model,
+  cancelled self-tamper removals, the exact intent-construction home and the
+  removal of the duplicate learning kernel and COIN-M history.
+- All four saved r6 sources are contained in `ca8cd70790`: handle versions
+  `92b72fc3d16a2f9be2209207841793dfe28b9f93`, review wakes
+  `1bbf4eb65413e24c75312afe75867d700219bc8c`, management projections
+  `aea66755b8c072a13248c3f53df35aaaa185a07d`, BTC-shock controls
+  `0e47d005e3cd0262e24f46823aefbd1ce378ed7f`.
+- Product authority: master prompt sections 20–26 and 47; later user answers;
+  `.cache/p10-design/PLAN.md` OP15–18 and its closing SIMPLIFY amendment/addenda.
+  The amendment supersedes the original new liquidation oracle, replace-gap
+  campaign, 24-hour power-cut day, emulated ARM/container legs and repeated gates.
+- Earlier bounded PR28 audit GREEN belongs to its exact old source. The newer
+  lane and r6 sources had static checks only, **UNRUN-PENDING-LINUX**. Their saved
+  implementation and reviews are reused; their runtime success is not assumed.
+
+## One remaining-work list
+
+| Obligation | Current fact and required completion |
+|---|---|
+| OP15 money/funding binding | Existing liquidation, cluster, facts and entry bindings are composed. Use P4 economics; qualify funding recomputation and retained mutations. Reconcile the NEAR cumulative-funding golden with the latest shared funding contract and the closing amendment before changing its arithmetic. The historical isolated-wallet observation is evidence debt, not a fabricated zero-drift golden. |
+| OP15 parameters | `manage_params` is composed, but its canonical `learn_adapt.ParamSpec`/`learn_vocab` dependency is owned by PR44 `cb3b53ccf0`. No second kernel. Register existing approved Settings/ParamSpecs with their owner; keep range-less values fixed until a real closed range/grid is authorized. Do not guess time values. |
+| OP16 decided exits | Prove and repair external NOT_SENT retention through submit/progress, a bounded same-identity recovery attempt, and useful stale protective successors after a partial close/restart. Preserve filled results, current remaining quantity, Guard ownership and actual state versions. Causal tests are committed at `b4202c524e`; source unchanged at that checkpoint. |
+| OP16 concurrency/lifetimes | Existing per-trade locks span awaited RiskGate/execution calls. Replace that lifetime with actual in-flight ownership and journal CAS, allowing progress callbacks and retaining completed results/cancellation cleanup; prove races before acceptance. Preserve original immutable operation deadlines when binding the native adapter. |
+| OP16 actual journal/execution | Build/consume the genuine manage_action Store repository and ManagementExecutionPort over current P5/P6 `submit_system` and ProtectionDesk, then compose it in the service. `ExecEngine.submit` is entries-only. Current main has no production PositionManager/ManagementRecord consumer. P6 owns active Store/Risk/OMS/service paths; consume its integrated successor without overwriting those leases. |
+| OP16 protection | Use only ProtectionDesk.move_stop; no second replace-gap engine. Current main preserves old protection and refuses a non-coexisting replacement with PROTECTION_MOVE_NEEDS_REPLACE_STOP; actual safe replacement/recovery must be proved, not inferred from a port double. |
+| OP17 runtime | ReviewDue, ReviewV1, MANAGE pack, bridge and restored/deduplicated wakes exist. P9 owns the management-discriminated brain call/budget/health/native delivery prerequisite on the P6 preview. Join its accepted successor, including sparse recovered UNKNOWN facts and RE_STUDY, without a second parser, queue, health owner or manager. Routine 4-hour reviews go local first; FAST/event reviews use external brains; local never counts as ai_available. |
+| OP17 controls | Qualify priority/cap, event give-back, bounded persistent failures, cleared-slot 30-minute dedupe, late/closed-position answers and AI_NONE HOLD/alert. Preserve the accepted lack of extra spacing; no new timer campaign. |
+| OP18 views | r6c projections are composed. Qualify terminal pending-row refusal, NOT_SENT recoverability and linear-only domain. Serve `ctl manage status` and join position/review rows only in the sys composition root, with actual queue Settings/cadence and quota visible even for an otherwise empty queue. P6's active admin/service lease is preserved. |
+| OP18 records/recovery | Bind manage_record to canonical learning records, preserving explicit missing exit_source/partials until produced. Prove protection-first and actual exchange trailing-order reconstruction in three distinct restarts: trailing active, after a partial TP, and a time/funding deadline during outage. |
+| OP18 campaigns | Qualify composed captured crash-day/fault/BTC-shock fixtures and their actual mutations. Reuse P5 TP-D/replace-gap evidence as amended; retain TP-E/TP-F real-kill paths only as applicable through the actual E19 harness. A synthetic cascade stays labelled SYNTHETIC until a real tape case is available. Entry-risk/budget assertions require P10 producers and the current P6 adapter. |
+| Architecture/configuration | Main/P11/P12 frontiers were unioned, preserving obs/private-face protections. Add every new manage L0 leaf to the existing PLN scans and qualify the real contracts. Register the existing phase-exit keys and reconcile README/ARCHITECTURE consistently with the approved amendment; no new acceptance hurdle. |
+| External projects | Hummingbot is REFERENCE_ONLY with the recorded comparison in hummingbot-reference.md. No runtime dependency or order authority is adopted. Preserve any further allocated row discovered in the authoritative plan. |
+| Acceptance/review/release | First exact-source pre-gate and affected B/A, then relevant failures/safety/mutations and router measurements. Use one initial whole x86/native final train, one integrated independent source review, verified exact-head merge, exact-source release/deploy and canonical memory/owned cleanup. Reuse unaffected evidence only with explicit old/new association. No component pass closes this row. |
+
+## Evidence and operational limits
+
+Official qualification owns frozen source, selection, verified logs, receipts and
+cleanup. Native work may borrow test3 only after x86 and while its official lock
+is free, shared with Phase 8: one job per target, at most three router jobs total.
+No tests or manual changes run on trader-vps. Provider sign-ins, credentials,
+paid requests, RouterOS changes and LIVE remain the user's acts.
+
+Canonical detailed records remain in `.cache/claude-85437152/lanes-20261112/results/p11.json`
+and `.cache/integration/project-remaining-reconcile-20261130/reconciliation-all20.json`.
+This report is the current remaining-work list; old maps retain historical evidence,
+not competing current status. Run results are appended here only when terminal.

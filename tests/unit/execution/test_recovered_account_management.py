@@ -1,0 +1,409 @@
+"""Recovered management uses real Risk decisions and ordinary OMS purposes.
+
+Port controls below prove the bounded adapter contract. The separate Desk cases
+use the existing real ExecEngine/SimExchange E19 rig, never native/PAPER evidence.
+The fixture's entry exists only to seed its venue; the new Desk receives solely
+the observed recovered position and its actual working stop.
+"""
+
+import asyncio
+from dataclasses import dataclass, field, replace
+from decimal import Decimal, localcontext
+
+import pytest
+
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.execution.e12_support import KEYS, E12Rig, filled_rig
+from tests.unit.risk.input_support import make_spec
+from tests.unit.risk.test_recovered_management import (
+    BOOT,
+    DOMAIN,
+    Source,
+    make_repository,
+    make_request,
+)
+from trader.execution.protection import (
+    ProtectionDesk,
+    RecoveredProtectionBinding,
+)
+from trader.execution.recovered_account_management import (
+    RecoveredAccountManagement,
+    RecoveredManagementCurrent,
+    RecoveredManagementStatus,
+    management_order,
+)
+from trader.execution.system import SystemReport, SystemStatus, SystemWrite
+from trader.risk.engine import RiskEngine
+from trader_domain.clock import NS_PER_MS, ManualClock
+from trader_domain.contract_family import ContractFamily
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+from trader_domain.exec_plan import RecoveredProtectionContext, Refusal, plan_protection
+from trader_domain.guard_wire import GateEffect, GateEnvelope, GateOrigin
+from trader_domain.manage_review import ReviewV2Action
+from trader_domain.recovered_management import RecoveredManagementRequest
+from trader_domain.recovered_primary import RecoveredAccountPosition, RecoveredAccountProtection
+from trader_domain.risk_codes import RiskCode
+from trader_domain.risk_ports import GateAnswer
+from trader_domain.venue_models import OrderRequest, VenueCapabilities
+
+D = Decimal
+
+
+def current(request: RecoveredManagementRequest) -> RecoveredManagementCurrent:
+    native = request.position.position
+    return RecoveredManagementCurrent(
+        position=request.position,
+        evidence_ref=request.scope.evidence_ref,
+        boot_id=BOOT,
+        time_namespace=DOMAIN,
+        spec=make_spec(),
+        capabilities=VenueCapabilities(scope=native.scope),
+        envelope=GateEnvelope(
+            origin=GateOrigin.SYSTEM,
+            effect=GateEffect.RISK_REDUCING,
+            reference_symbol=native.key.symbol,
+            authority_ref=None,
+            authority_kind=None,
+            declared_stop=request.position.stop_price,
+            worst_entry_price=None,
+            target_leverage=None,
+            margin_type=None,
+            ceiling_set_sha256="0" * 64,
+            guard_facts_sha256=None,
+            facts_seq=None,
+            mark_event_ms=None,
+            bracket_sha256=None,
+        ),
+    )
+
+
+@dataclass
+class FreshSource:
+    value: RecoveredManagementCurrent
+    waits: list[int] = field(default_factory=list)
+    after_read: asyncio.Event | None = None
+    started: asyncio.Event | None = None
+
+    async def current(
+        self, request: RecoveredManagementRequest, *, deadline_ns: int
+    ) -> RecoveredManagementCurrent:
+        self.waits.append(deadline_ns)
+        if self.started is not None:
+            self.started.set()
+        if self.after_read is not None:
+            await self.after_read.wait()
+        if self.value.position is not None:
+            assert request.position.trade_ref == self.value.position.trade_ref
+        return self.value
+
+
+@dataclass
+class Guard:
+    refusal: RiskCode | None = None
+    calls: int = 0
+
+    def check(
+        self, request: RecoveredManagementRequest, actual: RecoveredManagementCurrent
+    ) -> RiskCode | None:
+        assert actual.evidence_ref == request.scope.evidence_ref
+        self.calls += 1
+        return self.refusal
+
+
+@dataclass
+class Writer:
+    orders: list[tuple[SystemWrite, int, bool, str | None]] = field(default_factory=list)
+
+    async def submit_system(
+        self,
+        request: SystemWrite,
+        *,
+        family: ContractFamily,
+        envelope: GateEnvelope | None,
+        origin: GateOrigin,
+        trade_id: str | None,
+        safety_exit: bool,
+        deadline_ns: int,
+    ) -> SystemReport:
+        assert family is ContractFamily.CRYPTO_PERPETUAL
+        assert isinstance(request, OrderRequest)
+        assert envelope is request.envelope
+        assert origin is GateOrigin.SYSTEM
+        self.orders.append((request, deadline_ns, safety_exit, trade_id))
+        return SystemReport(request.dispatch_key, SystemStatus.NOT_SENT)
+
+
+def approved(request: RecoveredManagementRequest) -> GateAnswer:
+    return asyncio.run(RiskEngine(make_repository(), Source()).evaluate_recovered(request))
+
+
+@pytest.mark.parametrize(
+    ("action", "quantity", "purpose", "role"),
+    [
+        (ReviewV2Action.CLOSE, D(2), "MANAGEMENT_CLOSE", "cls"),
+        (ReviewV2Action.REDUCE, D("0.5"), "MANAGEMENT_REDUCE", "red"),
+    ],
+)
+def test_normal_management_does_not_claim_an_emergency_or_entry(
+    action: ReviewV2Action, quantity: Decimal, purpose: str, role: str
+) -> None:
+    request = make_request(action=action)
+    order = management_order(request, current(request))
+    assert order.quantity == quantity
+    assert order.dispatch_key.purpose.value == purpose
+    assert order.client_id[:3] == role
+    assert order.reduce_only is True
+    assert order.side.value == "SELL"
+    assert order.envelope is not None
+    assert order.envelope.origin is GateOrigin.SYSTEM
+
+
+def test_reduction_grid_is_exact_under_low_decimal_precision() -> None:
+    request = make_request(action=ReviewV2Action.REDUCE, signed_quantity=D("2.123456789"))
+    live = current(request)
+    with localcontext() as context:
+        context.prec = 2
+        order = management_order(request, live)
+    assert order.quantity == D("0.530")
+
+
+def test_short_recovered_position_buys_only_the_requested_reduction() -> None:
+    request = make_request(action=ReviewV2Action.REDUCE, signed_quantity=D(-2))
+    order = management_order(request, current(request))
+    assert order.side.value == "BUY"
+    assert order.quantity == D("0.5")
+
+
+@pytest.mark.parametrize("fault", ["version", "evidence", "unknown", "boot", "namespace"])
+def test_action_rechecks_actual_current_source_after_the_risk_decision(fault: str) -> None:
+    request = make_request()
+    answer = approved(request)
+    actual = current(request)
+    if fault == "version":
+        actual = replace(actual, position=replace(request.position, state_ver=8))
+    elif fault == "evidence":
+        actual = replace(actual, evidence_ref="other:evidence")
+    elif fault == "unknown":
+        actual = replace(actual, position=None, evidence_ref=None)
+    elif fault == "boot":
+        actual = replace(actual, boot_id="another-boot")
+    else:
+        actual = replace(actual, time_namespace="another-domain")
+    source, guard, writer = FreshSource(actual), Guard(), Writer()
+    rig = filled_rig(serial=880)
+    adapter = RecoveredAccountManagement(
+        clock=ManualClock(300, 400), source=source, guard=guard, writer=writer, desk=rig.desk
+    )
+    outcome = asyncio.run(adapter.execute(request, answer))
+    assert outcome.status is RecoveredManagementStatus.HELD
+    assert writer.orders == []
+    assert guard.calls == 0
+    assert source.waits == [10000]
+
+
+def test_kernel_guard_runs_at_the_action_after_the_durable_risk_decision() -> None:
+    request, rig = make_request(), filled_rig(serial=881)
+    source, guard, writer = (
+        FreshSource(current(request)),
+        Guard(RiskCode.KILL_SWITCH_ACTIVE),
+        Writer(),
+    )
+    adapter = RecoveredAccountManagement(
+        clock=ManualClock(300, 400), source=source, guard=guard, writer=writer, desk=rig.desk
+    )
+    outcome = asyncio.run(adapter.execute(request, approved(request)))
+    assert outcome.status is RecoveredManagementStatus.HELD
+    assert outcome.code is RiskCode.KILL_SWITCH_ACTIVE
+    assert guard.calls == 1
+    assert writer.orders == []
+
+
+def test_oms_receives_the_same_original_deadline_and_actual_trade_ref() -> None:
+    request, rig = make_request(), filled_rig(serial=882)
+    source, guard, writer = FreshSource(current(request)), Guard(), Writer()
+    adapter = RecoveredAccountManagement(
+        clock=ManualClock(300, 400), source=source, guard=guard, writer=writer, desk=rig.desk
+    )
+    outcome = asyncio.run(adapter.execute(request, approved(request)))
+    assert outcome.status is RecoveredManagementStatus.HANDED_OFF
+    assert outcome.report is not None
+    assert outcome.report.status is SystemStatus.NOT_SENT
+    assert len(writer.orders) == guard.calls == 1
+    _, deadline, safety, trade_ref = writer.orders[0]
+    assert deadline == 10000
+    assert safety is False
+    assert trade_ref == request.position.trade_ref
+
+
+def test_mark_and_receipt_motion_alone_do_not_refuse_the_real_reduction() -> None:
+    request, rig = make_request(), filled_rig(serial=883)
+    value = current(request)
+    moved = request.position.position.model_copy(update={"mark_price": D(101), "update_time_ms": 9})
+    value = replace(value, position=replace(request.position, position=moved))
+    source, guard, writer = FreshSource(value), Guard(), Writer()
+    adapter = RecoveredAccountManagement(
+        clock=ManualClock(300, 400), source=source, guard=guard, writer=writer, desk=rig.desk
+    )
+    assert (
+        asyncio.run(adapter.execute(request, approved(request))).status
+        is RecoveredManagementStatus.HANDED_OFF
+    )
+    assert len(writer.orders) == 1
+
+
+def test_expiry_while_actual_source_is_awaited_never_starts_a_new_timeout() -> None:
+    request, answer, rig = make_request(), approved(make_request()), filled_rig(serial=887)
+    clock = ManualClock(300, 400)
+
+    async def scenario() -> None:
+        release, started = asyncio.Event(), asyncio.Event()
+        source = FreshSource(current(request), after_read=release, started=started)
+        guard, writer = Guard(), Writer()
+        adapter = RecoveredAccountManagement(
+            clock=clock, source=source, guard=guard, writer=writer, desk=rig.desk
+        )
+        task = asyncio.create_task(adapter.execute(request, answer))
+        try:
+            await asyncio.wait_for(started.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+            clock.advance_ns(9600)
+            release.set()
+            outcome = await task
+        finally:
+            release.set()
+            await task
+        assert outcome.status is RecoveredManagementStatus.HELD
+        assert writer.orders == []
+        assert guard.calls == 0
+        assert source.waits == [10000]
+
+    asyncio.run(scenario())
+
+
+async def observed_binding(rig: E12Rig, *, coexistence: bool = True) -> RecoveredProtectionBinding:
+    await rig.desk.protect(rig.binding, rig.fills)
+    cap = rig.clock.monotonic_ns() + KEYS.replace_max_gap_ms * NS_PER_MS
+    read = await rig.venue.positions(rig.binding.trade.key, deadline_ns=cap)
+    algos = await rig.venue.working_algos(rig.binding.trade.key, deadline_ns=cap)
+    assert read.snapshot is not None
+    assert algos.snapshot is not None
+    assert len(read.snapshot) == len(algos.snapshot) == 1
+    native, stop = read.snapshot[0], algos.snapshot[0]
+    recovered = RecoveredAccountPosition(
+        trade_ref="trd_" + "0" * 26,
+        position=native,
+        state_ver=7,
+        retired=False,
+        stop_price=stop.trigger_price,
+        protection=RecoveredAccountProtection(stop, BOOT, rig.clock.monotonic_ns()),
+    )
+    return RecoveredProtectionBinding(
+        position=recovered,
+        intent_id="ti_" + "1" * 26,
+        spec=rig.binding.spec,
+        capabilities=rig.binding.capabilities,
+        envelope=rig.binding.envelope,
+        liquidation_status=read.liquidation_status,
+        coexistence=coexistence,
+        replacement_deadline_mono_ns=cap,
+    )
+
+
+def test_actual_e19_recovered_move_places_verifies_then_cancels_without_entry_binding() -> None:
+    rig = filled_rig(serial=884)
+
+    async def scenario() -> None:
+        binding = await observed_binding(rig)
+        old = binding.position.protection
+        assert old is not None
+        assert binding.position.stop_price is not None
+        cap = binding.replacement_deadline_mono_ns
+        assert cap is not None
+        desk = ProtectionDesk(clock=rig.clock, writer=rig.engine, reads=rig.venue, keys=KEYS)
+        assert desk.covers() == ()
+        calls = 0
+
+        async def recheck() -> RiskCode | None:
+            nonlocal calls
+            calls += 1
+            return None
+
+        outcome = await desk.move_recovered_stop(
+            binding, binding.position.stop_price + D(10), deadline_ns=cap, recheck=recheck
+        )
+        await desk.drain_recovered_moves()
+        assert outcome.applied is True, outcome
+        assert outcome.reason is None
+        assert calls == 2
+        working = await rig.venue.working_algos(rig.binding.trade.key, deadline_ns=cap)
+        assert working.snapshot is not None
+        assert len(working.snapshot) == 1
+        assert working.snapshot[0].trigger_price == binding.position.stop_price + D(10)
+        assert working.snapshot[0].client_id != old.order.client_id
+        assert rig.executed("submit_algo")[-1] == working.snapshot[0].client_id
+        assert rig.executed("cancel_algo")[-1] == old.order.client_id
+        assert all(not record.safety_exit for record in rig.rows(DispatchPurpose.CLEANUP))
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("fault", ["unknown-cap", "expired-cap", "no-coexistence", "guard"])
+def test_recovered_stop_never_removes_real_cover_without_its_original_cap_and_guard(
+    fault: str,
+) -> None:
+    rig = filled_rig(serial=885)
+
+    async def scenario() -> None:
+        binding = await observed_binding(rig, coexistence=fault != "no-coexistence")
+        if fault == "unknown-cap":
+            binding = replace(binding, replacement_deadline_mono_ns=None)
+        elif fault == "expired-cap":
+            binding = replace(binding, replacement_deadline_mono_ns=rig.clock.monotonic_ns())
+        before = tuple(rig.executed("submit_algo"))
+        desk = ProtectionDesk(clock=rig.clock, writer=rig.engine, reads=rig.venue, keys=KEYS)
+        cap = rig.clock.monotonic_ns() + KEYS.replace_max_gap_ms * NS_PER_MS
+
+        async def recheck() -> RiskCode | None:
+            return RiskCode.KILL_SWITCH_ACTIVE if fault == "guard" else None
+
+        assert binding.position.stop_price is not None
+        outcome = await desk.move_recovered_stop(
+            binding, binding.position.stop_price + D(10), deadline_ns=cap, recheck=recheck
+        )
+        await desk.drain_recovered_moves()
+        assert outcome.applied is False
+        assert tuple(rig.executed("submit_algo")) == before
+        assert rig.executed("cancel_algo") == []
+
+    asyncio.run(scenario())
+
+
+def test_position_centric_planner_needs_no_entry_fills_and_keeps_the_original_cap() -> None:
+    rig = filled_rig(serial=886)
+
+    async def scenario() -> None:
+        binding = await observed_binding(rig)
+        assert binding.position.stop_price is not None
+        cap = binding.replacement_deadline_mono_ns
+        assert cap is not None
+        context = RecoveredProtectionContext(
+            recovered=binding.position,
+            position=binding.position.position,
+            trigger=binding.position.stop_price + D(10),
+            revision=0,
+            spec=binding.spec,
+            dispatch_key=DispatchKey(binding.intent_id, DispatchPurpose.PROTECT_STOP, 0, 0),
+            envelope=binding.envelope,
+            now_mono_ns=rig.clock.monotonic_ns(),
+            position_observed_mono_ns=rig.clock.monotonic_ns(),
+            original_deadline_mono_ns=cap,
+            liquidation_status=binding.liquidation_status,
+        )
+        plan = plan_protection(context, (), binding.capabilities)
+        assert not isinstance(plan, Refusal)
+        assert plan.deadline_mono_ns == cap
+        assert plan.take_profits == ()
+        assert plan.trailing is None
+        assert plan.stop.close_position or plan.stop.reduce_only
+        assert isinstance(plan_protection(context, rig.fills, binding.capabilities), Refusal)
+
+    asyncio.run(scenario())

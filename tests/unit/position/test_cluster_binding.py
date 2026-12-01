@@ -698,4 +698,4 @@ def test_risk_wire_codes_and_entry_action_boundary_are_explicit() -> None:
     unavailable: str = "RISK.STATS_UNAVAILABLE"
     assert correlation == RiskCode.LIMIT_CORRELATION
     assert unavailable == RiskCode.STATS_UNAVAILABLE
-    assert frozenset({"ENTER_LONG", "ENTER_SHORT", "ADD"}) == ENTRY_ACTIONS
+    assert frozenset({"ENTER_LONG", "ENTER_SHORT", "ADD", "REPLACE_ENTRY"}) == ENTRY_ACTIONS

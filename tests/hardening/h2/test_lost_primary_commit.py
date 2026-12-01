@@ -129,7 +129,7 @@ def _covered_or_flat(rig: ReconRig, *, new_verification: bool) -> None:
     assert actual.close_position or (actual.quantity is not None and actual.quantity >= quantity)
 
 
-@pytest.mark.parametrize("case", ["filled-stop", "resting"])
+@pytest.mark.parametrize("case", ["filled-stop", "filled-no-stop", "resting"])
 @pytest.mark.usefixtures("_flat_ready_control")
 def test_p5s06_lost_primary_boot_never_reposts_or_abandons_own_exposure(case: str) -> None:  # noqa: PLR0915 -- One restart witness retains all three safety oracles.
     protected = case == "filled-stop"

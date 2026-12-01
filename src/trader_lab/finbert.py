@@ -1,4 +1,4 @@
-"""Synchronous local FinBERT inference for an existing bounded keyless Lab worker.
+"""Synchronous local FinBERT inference for a bounded keyless Lab worker.
 
 Core owns its async ClassificationPort prefilter. This module implements only
 the verified local model/runtime manifest and CPU inference inside the worker;

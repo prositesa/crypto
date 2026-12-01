@@ -12,7 +12,9 @@ is relabelled, and no execution or Risk result is supplied here.
 from __future__ import annotations
 
 import asyncio
-from contextlib import AsyncExitStack, ExitStack, asynccontextmanager
+import hashlib
+import json
+from contextlib import AsyncExitStack, ExitStack, asynccontextmanager, contextmanager
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any
@@ -21,11 +23,16 @@ import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.brain.discussion_builders import full_quorum, ruling
+from tests.unit.brain.pack_builders import CYCLE, call_request, symbol_facts
+from tests.unit.brain.record_builders import ai_call, call_result
+from tests.unit.ctl import test_market_loopback_hub as controlled_peer
 from tests.unit.position import test_native_journal as journal_cases
 from tests.unit.risk.support import STRATEGY_VERSION
 from tests.unit.service import native_paper_market_peer as market_peer
 from tests.unit.service import test_default_paper_execution as execution_cases
-from tests.unit.service import test_paper_brain_authority as authority_cases
+from trader.agent.brain.check import OutputCheck
+from trader.agent.brain.journal import BrainJournal
+from trader.agent.brain.providers_state import provider_state_digest
 from trader.execution.engine import ExecStatus
 from trader.execution.protection import ProtectionStatus, book_letter
 from trader.execution.settings_writes import SettingsVerdict
@@ -43,11 +50,23 @@ from trader.risk.inputs import RepositoryClock
 from trader.risk.memory_store import EvaluationRequest, RecheckRequest
 from trader.sys.service import paper_protection_records
 from trader.sys.service.brain import _CoreContextIdentityReader
+from trader.sys.service.brain_packs import PackStore
+from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
 from trader.sys.service.paper_service import NativePaperService
 from trader_domain.brain_catalog import Role
-from trader_domain.brain_outputs import DecisionV1
-from trader_domain.brain_records import AiCallRecord
-from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.brain_ids import episode_id_of
+from trader_domain.brain_outputs import AdvisorV1, DecisionV1, DecisionV2, Parsed
+from trader_domain.brain_pack import (
+    BarSeries,
+    EvidencePack,
+    FundingSection,
+    SymbolFacts,
+    stat_decimal,
+)
+from trader_domain.brain_records import CheckStatus, DecisionRecordV2
+from trader_domain.brain_specs import SPECS
+from trader_domain.brain_wire import BrainCallRequest, request_sha256
+from trader_domain.canonical_json import canonical_bytes
 from trader_domain.exchange_models import PositionDirection, Side
 from trader_domain.exec_ids import ClientIdRole, DispatchKey, DispatchPurpose, client_id
 from trader_domain.guard_wire import GateOrigin
@@ -77,14 +96,13 @@ from trader_domain.venue_models import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator
+    from collections.abc import AsyncIterator, Iterator
     from pathlib import Path
 
     from trader.config.settings import Settings
     from trader.risk.native_paper import NativePaperRiskRepository
     from trader.store.runtime import ExecutionStoreRuntime
     from trader.store.writer_thread import WriterThread
-    from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
     from trader.sys.service.paper_execution import NativePaperExecution
     from trader_domain.brain_ensemble import RoleAnswer
     from trader_domain.clock import Clock
@@ -123,14 +141,74 @@ class _ScriptedAgent:
             "price": "81600.00",
             "condition": "the scripted post-fill DATA invalidation event is TRUE",
         }
+        document["triggers"] = []
         decision = DecisionV1.model_validate_json(canonical_bytes(document), strict=True)
         return cls(decision, default_values())
 
-    def quorum(self, *args: Any, **kwargs: Any) -> list[RoleAnswer]:
-        return [
-            replace(row, answer=self.decision) if row.role is Role.FINAL else row
-            for row in full_quorum(*args, **kwargs)
+    def quorum(self) -> list[RoleAnswer]:
+        output = []
+        for row in full_quorum():
+            if row.role is Role.FINAL:
+                output.append(replace(row, answer=self.decision))
+                continue
+            assert isinstance(row.answer, AdvisorV1)
+            document = row.answer.model_dump(mode="json")
+            if row.answer.stance.value in {"LONG", "SHORT"}:
+                long = row.answer.stance.value == "LONG"
+                document["target"] = (
+                    self.decision.take_profits[0].price if long else self.decision.stop.price
+                )
+                document["invalidation"] = {
+                    "price": self.decision.stop.price
+                    if long
+                    else self.decision.take_profits[0].price,
+                    "condition": "the original scripted scenario is invalidated",
+                }
+            answer = AdvisorV1.model_validate_json(canonical_bytes(document), strict=True)
+            output.append(replace(row, answer=answer))
+        return output
+
+    def pack(self, as_of_ms: int) -> EvidencePack:
+        """Pack the SAME original external peer mark/index/top DATA, before entry."""
+        mark_wire = controlled_peer.synthetic_frame("!markPrice@arr@1s", as_of_ms, 1)
+        top_wire = controlled_peer.synthetic_frame("!bookTicker", as_of_ms, 1)
+        assert mark_wire is not None
+        assert top_wire is not None
+        mark = next(row for row in json.loads(mark_wire)["data"] if row["s"] == "BTCUSDT")
+        top = json.loads(top_wire)["data"]
+        assert top["s"] == "BTCUSDT"
+        template = symbol_facts("BTCUSDT", mark["p"])
+        document = template.model_dump(mode="json")
+        bid, ask = Decimal(top["b"]), Decimal(top["a"])
+        document["book"] = {
+            "bid": str(bid),
+            "ask": str(ask),
+            "bid_qty": top["B"],
+            "ask_qty": top["A"],
+            "spread_bps": str(stat_decimal((ask - bid) / ((ask + bid) / 2) * 10_000)),
+        }
+        document["mark"]["index"] = mark["i"]
+        # symbol_facts derives the bands from the original 0.95/1.05
+        # multipliers. The authored plan changes no filter or grounding bound.
+        document["funding"] = FundingSection(
+            rate=Decimal(mark["r"]), next_funding_ms=mark["T"]
+        ).model_dump(mode="json")
+        document["bars"] = [
+            BarSeries.model_validate_json(
+                canonical_bytes(
+                    series.model_dump(mode="json")
+                    | {
+                        "first_open_ms": as_of_ms
+                        - as_of_ms % series.timeframe.milliseconds
+                        - len(series.rows) * series.timeframe.milliseconds
+                    }
+                ),
+                strict=True,
+            ).model_dump(mode="json")
+            for series in template.bars
         ]
+        facts = SymbolFacts.model_validate_json(canonical_bytes(document), strict=True)
+        return EvidencePack.seal(as_of_exch_ms=as_of_ms, symbols=(facts,))
 
     def intent(
         self, authorities: BrainOrderAuthorities, decision_id: str, *, created_ns: int
@@ -195,6 +273,104 @@ class _ScriptedAgent:
             ),
             strict=True,
         )
+
+
+@contextmanager
+def _published_scripted_authorities(
+    directory: Path, clock: Clock, script: _ScriptedAgent
+) -> Iterator[tuple[BrainOrderAuthorities, str, _ScriptedAgent, EvidencePack]]:
+    """Publish this original script against its own native-peer-price pack."""
+    directory.mkdir(mode=0o700)
+    journals, packs_path = directory / "journal", directory / "packs"
+    journals.mkdir(mode=0o700)
+    packs_path.mkdir(mode=0o700)
+    pack = script.pack(clock.now_utc_ns() // 1_000_000)
+    original_document = script.decision.model_dump(mode="json")
+    original_document["pack_hash"] = pack.pack_ref
+    published_script = replace(
+        script,
+        decision=DecisionV1.model_validate_json(canonical_bytes(original_document), strict=True),
+    )
+    with (
+        BrainJournal(journals, clock, state_digest=provider_state_digest) as journal,
+        PackStore(packs_path) as packs,
+    ):
+        packs.put(pack)
+        authorities = BrainOrderAuthorities(journal, packs, clock, SPECS)
+        try:
+            for row in published_script.quorum():
+                assert row.answer is not None
+                document = row.answer.model_dump(mode="json")
+                document["pack_hash"] = pack.pack_ref
+                if row.role is Role.FINAL:
+                    document["schema_id"] = "brain.decision.v2"
+                    document["book"] = "PAPER"
+                    document["authority"] = {
+                        "kind": "PLAN",
+                        "symbols": ["BTCUSDT"],
+                        "families": [],
+                        "excluded_symbols": [],
+                        "exclude_venues": [],
+                        "sides": ["LONG"],
+                        "size_factor": "0.4",
+                        "valid_until_utc_ms": pack.as_of_exch_ms + 120 * 60_000,
+                    }
+                schema = str(document["schema_id"])
+                template = call_request(pack, schema, row.role)
+                fields = {name: getattr(template, name) for name in BrainCallRequest.model_fields}
+                fields.update(
+                    request_id=row.request_id, deadline_utc_ns=clock.now_utc_ns() + 60_000_000_000
+                )
+                request = BrainCallRequest.model_validate(fields, strict=True)
+                checker = OutputCheck(
+                    request,
+                    pack,
+                    clock,
+                    provider=row.provider,
+                    symbol="BTCUSDT",
+                    mode=SPECS[row.provider].schema_mode,
+                )
+                body = canonical_bytes(document)
+                now = clock.now_utc_ns()
+                result = call_result(
+                    request_id=request.request_id,
+                    provider_id=row.provider,
+                    account_id=row.account_id,
+                    output_json=body.decode("ascii"),
+                    output_sha256=hashlib.sha256(body).hexdigest(),
+                    started_utc_ns=now,
+                    received_utc_ns=now,
+                    latency_ms=0,
+                )
+                checked = checker.check(result)
+                assert isinstance(checked, Parsed), checked
+                assert isinstance(checked.answer, AdvisorV1 | DecisionV1 | DecisionV2)
+                record = ai_call(
+                    at_utc_ns=now,
+                    request_id=row.request_id,
+                    cycle_id=CYCLE,
+                    episode_id=episode_id_of(CYCLE, "BTCUSDT"),
+                    symbol="BTCUSDT",
+                    role=row.role,
+                    round_no=3 if row.role is Role.FINAL else 1,
+                    output_schema_id=schema,
+                    pack_sha256=pack.content_sha256(),
+                    pack_ref=pack.pack_ref,
+                    prompt_sha256=request_sha256(request),
+                    deadline_utc_ns=request.deadline_utc_ns,
+                    result=result,
+                    check=CheckStatus.PARSED,
+                )
+                journal.append(record)
+                authorities.observe_result(record)
+            (decision,) = (
+                item.record
+                for item in journal.replay()
+                if isinstance(item.record, DecisionRecordV2)
+            )
+            yield authorities, decision.decision_id, published_script, pack
+        finally:
+            authorities.close()
 
 
 class _ExchangeClock:
@@ -292,44 +468,29 @@ def test_original_ai_primary_reaches_ordinary_management_writer(  # noqa: PLR091
     script = _ScriptedAgent.original()
 
     async def scenario() -> None:  # noqa: PLR0915 -- Preserve the single physical original entry/fill/profile/management lifetime.
-        retained: list[tuple[_ScriptedAgent, BrainOrderAuthorities, str, WriterThread]] = []
+        retained: list[
+            tuple[_ScriptedAgent, BrainOrderAuthorities, str, WriterThread, EvidencePack]
+        ] = []
         with ExitStack() as journals, monkeypatch.context() as patch:
-            patch.setattr(authority_cases, "full_quorum", script.quorum)
 
             def service_with_original_authority(
                 settings: Settings, store: ExecutionStoreRuntime, **kwargs: Any
             ) -> NativePaperService:
-                authorities, decision_id = journals.enter_context(
-                    authority_cases.published_authorities(tmp_path / "scripted-orders", store.clock)
+                authorities, decision_id, published_script, pack = journals.enter_context(
+                    _published_scripted_authorities(
+                        tmp_path / "scripted-orders", store.clock, script
+                    )
                 )
-                assert decision_id is not None
-                (final,) = (
-                    item.record
-                    for item in authorities._journal.replay()
-                    if isinstance(item.record, AiCallRecord) and item.record.role is Role.FINAL
-                )
-                assert final.result.output_json is not None
-                final_document = loads_strict(final.result.output_json.encode("ascii"))
-                assert isinstance(final_document, dict)
-                # The publisher adds the current pack/book/authority to the
-                # original scripted V1 output. Retain that exact FINAL geometry;
-                # this V1 DATA view is only the existing profile producer's input.
-                view = dict(final_document)
-                view.pop("book")
-                view.pop("authority")
-                view["schema_id"] = "brain.decision.v1"
-                published_decision = DecisionV1.model_validate_json(
-                    canonical_bytes(view), strict=True
-                )
-                assert published_decision.model_dump(exclude={"pack_hash"}) == (
+                assert published_script.decision.model_dump(exclude={"pack_hash"}) == (
                     script.decision.model_dump(exclude={"pack_hash"})
                 )
                 retained.append(
                     (
-                        replace(script, decision=published_decision),
+                        published_script,
                         authorities,
                         decision_id,
                         store.core_writer,
+                        pack,
                     )
                 )
                 return NativePaperService(
@@ -346,7 +507,18 @@ def test_original_ai_primary_reaches_ordinary_management_writer(  # noqa: PLR091
                 AsyncExitStack() as journal_jobs,
             ):
                 await service.start_execution()
-                (published_script, authorities, decision_id, core_writer) = retained[0]
+                (published_script, authorities, decision_id, core_writer, pack) = retained[0]
+                pack_facts = pack.facts_of("BTCUSDT")
+                assert pack_facts is not None
+                observed = owner._hub.view.symbol("BTCUSDT")
+                assert observed is not None
+                assert observed.mark is not None
+                assert observed.mark.mark == pack_facts.mark.mark
+                assert observed.mark.index == pack_facts.mark.index
+                book = owner._hub.view.book("BTCUSDT", 1)
+                assert book is not None
+                assert book.bids[0][0] == pack_facts.book.bid
+                assert book.asks[0][0] == pack_facts.book.ask
                 entry = published_script.intent(
                     authorities, decision_id, created_ns=owner._clock.now_utc_ns()
                 )

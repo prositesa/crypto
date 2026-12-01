@@ -3,6 +3,7 @@
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
@@ -16,6 +17,9 @@ from trader_safebox.gate.weight import WeightBook
 from trader_safebox.guard.shell import GuardProtectSteps, ShellParts, compose_guard
 from trader_safebox.ledger import Ledger
 from trader_safebox.wire import Venue
+
+if TYPE_CHECKING:
+    from trader_safebox.guard.backstops import SqliteStars
 
 
 def test_external_platform_stop_is_adopted_without_another_write(tmp_path: Path) -> None:
@@ -68,7 +72,7 @@ def test_external_platform_stop_is_adopted_without_another_write(tmp_path: Path)
         assert not exchange.seen
         assert shell.runtime.venues[Venue.BINANCE].economic_pending
     finally:
-        shell.b1.stars().close()
+        cast("SqliteStars", shell.b1.stars()).close()
         gate.journal.close()
         ledger.close()
 
@@ -122,7 +126,7 @@ def test_partial_platform_stop_does_not_block_protection_of_remainder(tmp_path: 
         assert account.open_stops[1]["closePosition"] is True
         assert abs(account.positions[gs.SYMBOL].qty) == Decimal("0.5")
     finally:
-        shell.b1.stars().close()
+        cast("SqliteStars", shell.b1.stars()).close()
         gate.journal.close()
         ledger.close()
 
@@ -175,6 +179,6 @@ def test_unclassifiable_platform_stop_blocks_duplicate_for_its_instrument(tmp_pa
         assert shell.runtime.venues[Venue.BINANCE].uncertain_protect == {gs.SYMBOL}
         assert abs(account.positions[gs.SYMBOL].qty) == Decimal("0.5")
     finally:
-        shell.b1.stars().close()
+        cast("SqliteStars", shell.b1.stars()).close()
         gate.journal.close()
         ledger.close()

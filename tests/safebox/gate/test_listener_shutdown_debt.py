@@ -94,12 +94,12 @@ def test_first_shutdown_error_does_not_skip_second_live_lease(  # noqa: C901, PL
         for _client, lease in owned:
             original(lease)
         for client, lease in owned:
-            worker = next((item[2] for item in pairs if item[1] is lease), None)
-            if worker is None:
-                worker = listener._live.get(lease)
-            if worker is not None and worker.ident is not None:
-                worker.join(_WAIT)
-                assert not worker.is_alive()
+            found_worker = next((item[2] for item in pairs if item[1] is lease), None)
+            if found_worker is None:
+                found_worker = listener._live.get(lease)
+            if found_worker is not None and found_worker.ident is not None:
+                found_worker.join(_WAIT)
+                assert not found_worker.is_alive()
             client.close()
             if not lease.closed:
                 lease.close()

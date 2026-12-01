@@ -1820,11 +1820,10 @@ def _si9b_components(path: str) -> tuple[str, ...]:
 
 
 def _si9b_mount_verdicts(lines: list[str]) -> tuple[bool, bool]:
-    """(workshop, sbox) answers of the IMAGE's two mount observations over one mountinfo table.
+    """Historical workshop and current SafeBox verdicts over one mountinfo table.
 
-    The same whole-table rules as supervisor.workshop_mount_observation and
-    sbox_mount_observation over decoded text (parity-tested); a read-only statvfs flag is not in
-    a table, so only the mount options decide rw here.
+    The SafeBox half is compared to the active sbox_mount_observation. A read-only statvfs
+    flag is not in a table, so only the mount options decide rw for the historical half.
     """
     rows = [fields for fields in (line.split() for line in lines) if len(fields) >= 10]
     found: dict[str, list[list[str]]] = {"/data/si": [], "/data/si-out": []}
@@ -4366,7 +4365,7 @@ class _MountOs:
 
 
 @pytest.mark.skipif(sys.platform != "linux", reason="deploy/router/supervisor.py needs fcntl")
-def test_mount_judge_agrees_with_both_image_mount_observations_on_every_list_table(
+def test_mount_judge_agrees_with_active_sbox_mount_observation_on_every_list_table(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from deploy.router import supervisor  # noqa: PLC0415 -- Linux-only producer (fcntl).
@@ -4392,10 +4391,10 @@ def test_mount_judge_agrees_with_both_image_mount_observations_on_every_list_tab
     for name, lines in tables.items():
         table = ("\n".join(lines) + "\n").encode("ascii")
         monkeypatch.setattr(supervisor, "_ProcCensus", lambda table=table: _ProcCensusData(table))
-        image = (supervisor.workshop_mount_observation(), supervisor.sbox_mount_observation())
-        assert _si9b_mount_verdicts(lines) == image, name
+        image = supervisor.sbox_mount_observation()
+        assert _si9b_mount_verdicts(lines)[1] == image, name
         if name in _SI9B_VERDICTS:
-            assert image == _SI9B_VERDICTS[name], name
+            assert image == _SI9B_VERDICTS[name][1], name
 
 
 def _names(path: Path) -> list[str]:

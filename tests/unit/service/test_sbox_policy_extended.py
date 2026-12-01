@@ -75,9 +75,13 @@ def test_bootstrap_owns_and_retires_its_original_charter_opener(tmp_path: Path) 
     try:
         assert owner.reads._charter_opener is owner._charter_opener
         assert owner._charter_opener._source is owner._profile
-        assert not owner._charter_opener.release_ready
+
+        def opener_ready() -> bool:
+            return owner._charter_opener.release_ready
+
+        assert not opener_ready()
         asyncio.run(owner.reap())
-        assert owner._charter_opener.release_ready
+        assert opener_ready()
         assert owner.workers_retired
     finally:
         store.close()

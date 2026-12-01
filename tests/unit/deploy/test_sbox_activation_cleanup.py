@@ -5,10 +5,12 @@ import errno
 import os
 import socket
 from types import SimpleNamespace
+from typing import cast
 
 import pytest
 from deploy.router import safebox_web
-from tests.unit.deploy.test_sbox_release import kernel, owner
+from deploy.router import sbox_release as owner
+from tests.unit.deploy.test_sbox_release import kernel
 
 
 def leaves(error: BaseException) -> tuple[BaseException, ...]:
@@ -23,7 +25,8 @@ def test_external_primary_keeps_each_actual_metadata_retirement_error(
     monkeypatch: pytest.MonkeyPatch, fail_web: bool, chained_primary: bool
 ) -> None:
     activation = owner.Activation(kernel(), None)
-    descriptors = os.pipe()
+    read_fd, write_fd = os.pipe()
+    descriptors = (read_fd, write_fd, os.dup(read_fd))
     activation.metadata = descriptors
     live = set(descriptors)
     primary = TypeError("original outer operation")
@@ -48,9 +51,13 @@ def test_external_primary_keeps_each_actual_metadata_retirement_error(
     if fail_web:
         # Actual WebOwner cleanup; no child has been started in this unit DATA.
         activation.web = safebox_web.WebOwner(
-            kernel(), 1, SimpleNamespace(pid=None), web_left, ProbeCloseDebt()
+            kernel(),
+            1,
+            SimpleNamespace(pid=None),
+            web_left,
+            cast("safebox_web._Probe", ProbeCloseDebt()),
         )
-    monkeypatch.setattr(owner.os, "close", close)
+    monkeypatch.setattr(os, "close", close)
     try:
         with pytest.raises(TypeError, match="original outer operation") as caught:  # noqa: PT012 -- Exercise the actual active outer exception during finally.
             try:

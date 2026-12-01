@@ -44,6 +44,9 @@ The plan is `.cache/brain-design/PLAN.md` (shared cache, mirrored through sync-s
    rebuild and duplicate AR-B-11 module list retirement. PR217's composed B6 gate still
    pins test2, the assigned target for proving S01-S26 end to end. The shared B6 change also
    owns the credential-read and inherited-environment rules (P6-BRAIN/B6/SCOPE-RULES).
+   PRV-02 remains deferred in `tests/architecture/rules/contracts.py` on current main and
+   PR217. SCOPE-PROVCRED, SCOPE-ENV and the one provider-to-supervisor import contract remain
+   part of that owner-coordinated edit, as scheduled by the approved closing amendment.
 4. P7-CLOSURE/ITEM4-INSTALL and ITEM4-ADMISSION: the approved-vendor case on test2 (baseline,
    install, restart) from a detached frozen worktree, once the pre-gate and focused legs are GREEN
    with a receipt on that head.

@@ -9,6 +9,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P6 CHARTER CLAIM 2026-12-01 (Codex 01a23026 / win-naji): isolated CharterStore production composition, confirmed-slot first baseline, HUMAN default and Core read-only digest; Brain runtime/brain.py remains with P9. Source and native qualification remain open.
+
 
 - P9 RESUMED/CLAIM 2026-12-01 (Codex 01a23055 / win-naji, successor to 01a22ec2-8142): continue the same PR31/codex/p9-ensemble at 05b781b422 under P9-CONTINUE-TEST2-20261201. Reuse exact-source x86 B7246/A392 GREEN, archived with verified cleanup. Root owns P9 brain composition/readviews and their direct tests plus phase evidence; P6 runner, journal schema, portal and foreign leases stay held. First bounded implementation is maintained read projections in readviews.py/test_readviews.py; native test2 is shared under the official lock. SHARED NOTICE TO P6: EPISODE_TAKEN reader-revision collision and original dispatch exchange-deadline persistence remain explicit integration dependencies, not waived.
 

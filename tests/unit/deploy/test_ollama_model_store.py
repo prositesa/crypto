@@ -66,10 +66,11 @@ def test_real_approval_table_empty_and_unapproved_row_refuses_before_io(
         pytest.fail("unapproved input reached filesystem")
 
     monkeypatch.setattr(os, "open", no_open)
-    with pytest.raises(store.ModelStoreError, match=r"^MODEL_NOT_APPROVED$"):
+    with pytest.raises(store.ModelStoreError) as caught_error:
         store.install_model_bundle(
             -1, model="llama3.2:3b", expected=pin, clock=_clock(), deadline_monotonic_ns=100
         )
+    assert caught_error.value.code == "MODEL_NOT_APPROVED"
 
 
 @pytest.mark.parametrize("model", ["llama3.2:3b", "qwen3.5:2b-q4_K_M", fixture.DISTILLED])
@@ -89,10 +90,11 @@ def test_malformed_pin_refuses_before_io(
     _, pin = _prepared(tmp_path, monkeypatch)
     changes: dict[str, Any] = {field: value}
     changed = dataclasses.replace(pin, **changes)
-    with pytest.raises(store.ModelStoreError, match=r"^MODEL_PIN$"):
+    with pytest.raises(store.ModelStoreError) as caught_error:
         store.install_model_bundle(
             -1, model=pin.model, expected=changed, clock=_clock(), deadline_monotonic_ns=100
         )
+    assert caught_error.value.code == "MODEL_PIN"
 
 
 @pytest.mark.parametrize("mode", [os.O_WRONLY, os.O_RDWR])
@@ -103,8 +105,9 @@ def test_source_requires_read_only_descriptor_and_keeps_caller_descriptor(
     fd = os.open(built.bundle, mode)
     run = store._Run()
     try:
-        with pytest.raises(store.ModelStoreError, match=r"^SOURCE$"):
+        with pytest.raises(store.ModelStoreError) as caught_error:
             store._source(fd, pin, run)
+        assert caught_error.value.code == "SOURCE"
         os.fstat(fd)
     finally:
         store._retire(run, None)
@@ -119,8 +122,9 @@ def test_source_rejects_hardlinks_before_staging(
     fd = os.open(built.bundle, os.O_RDONLY)
     run = store._Run()
     try:
-        with pytest.raises(store.ModelStoreError, match=r"^SOURCE$"):
+        with pytest.raises(store.ModelStoreError) as caught_error:
             store._source(fd, pin, run)
+        assert caught_error.value.code == "SOURCE"
     finally:
         store._retire(run, None)
         os.close(fd)
@@ -130,12 +134,14 @@ def test_original_deadline_and_cancellation_refuse_without_renewal() -> None:
     clock = _clock()
     deadline = store._Deadline(clock, 3, None)
     clock.advance_ns(2)
-    with pytest.raises(store.ModelStoreError, match=r"^DEADLINE$"):
+    with pytest.raises(store.ModelStoreError) as caught_error:
         deadline.check()
+    assert caught_error.value.code == "DEADLINE"
     cancelled = Event()
     cancelled.set()
-    with pytest.raises(store.ModelStoreError, match=r"^CANCELLED$"):
+    with pytest.raises(store.ModelStoreError) as caught_error:
         store._Deadline(_clock(), 100, cancelled)
+    assert caught_error.value.code == "CANCELLED"
 
 
 def _native_roots(tmp_path: Path, patch: pytest.MonkeyPatch) -> tuple[Path, Path]:
@@ -218,10 +224,11 @@ def _native_foreign_lease_refuses_without_modifying_it(
     before = marker.read_bytes()
     fd = os.open(built.bundle, os.O_RDONLY)
     try:
-        with pytest.raises(store.ModelStoreError, match=r"^STORE_BUSY$"):
+        with pytest.raises(store.ModelStoreError) as caught_error:
             store.install_model_bundle(
                 fd, model=pin.model, expected=pin, clock=_clock(), deadline_monotonic_ns=100
             )
+        assert caught_error.value.code == "STORE_BUSY"
         assert marker.read_bytes() == before
         assert list(target.iterdir()) == []
         assert list(quarantine.iterdir()) == [lease]
@@ -249,10 +256,11 @@ def _native_cross_filesystem_link_failure_never_publishes_manifest(
     monkeypatch.setattr(os, "link", cross_device)
     fd = os.open(built.bundle, os.O_RDONLY)
     try:
-        with pytest.raises(store.ModelStoreError, match=r"^IO$") as error:
+        with pytest.raises(store.ModelStoreError) as error:
             store.install_model_bundle(
                 fd, model=pin.model, expected=pin, clock=_clock(), deadline_monotonic_ns=100
             )
+        assert error.value.code == "IO"
         assert isinstance(error.value.__cause__, OSError)
         assert not (target / "manifests/registry.ollama.ai/library/llama3.2/3b").exists()
     finally:
@@ -278,10 +286,11 @@ def _native_manifest_fsync_failure_retains_visible_manifest_as_debt(
     monkeypatch.setattr(os, "fsync", fail_after_manifest)
     fd = os.open(built.bundle, os.O_RDONLY)
     try:
-        with pytest.raises(store.ModelStoreError, match=r"^IO$") as error:
+        with pytest.raises(store.ModelStoreError) as error:
             store.install_model_bundle(
                 fd, model=pin.model, expected=pin, clock=_clock(), deadline_monotonic_ns=100
             )
+        assert error.value.code == "IO"
         assert error.value.publication_state == "MANIFEST_VISIBLE_DURABILITY_UNKNOWN"
         assert manifest.read_bytes() == built.vendor
         assert "manifests/registry.ollama.ai/library/llama3.2/3b" in error.value.residue
@@ -352,7 +361,7 @@ def _native_cancellation_in_stream_never_publishes_manifest(
     monkeypatch.setattr(store._QuarantineSink, "write", cancel_on_chunk)
     fd = os.open(built.bundle, os.O_RDONLY)
     try:
-        with pytest.raises(store.ModelStoreError, match=r"^CANCELLED$"):
+        with pytest.raises(store.ModelStoreError) as caught_error:
             store.install_model_bundle(
                 fd,
                 model=pin.model,
@@ -361,6 +370,7 @@ def _native_cancellation_in_stream_never_publishes_manifest(
                 deadline_monotonic_ns=100,
                 cancelled=cancelled,
             )
+        assert caught_error.value.code == "CANCELLED"
         assert not (target / "manifests/registry.ollama.ai/library/llama3.2/3b").exists()
         assert list(quarantine.iterdir()) == []
     finally:
@@ -418,10 +428,11 @@ def _native_lease_setup_failure_cleans_owned_admission(
     monkeypatch.setattr(os, "fsync", fail_once)
     fd = os.open(built.bundle, os.O_RDONLY)
     try:
-        with pytest.raises(store.ModelStoreError, match=r"^IO$"):
+        with pytest.raises(store.ModelStoreError) as caught_error:
             store.install_model_bundle(
                 fd, model=pin.model, expected=pin, clock=_clock(), deadline_monotonic_ns=100
             )
+        assert caught_error.value.code == "IO"
         assert fired
         assert list(target.iterdir()) == []
         assert list(quarantine.iterdir()) == []

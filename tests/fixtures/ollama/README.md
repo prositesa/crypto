@@ -1,5 +1,6 @@
 # B14 Ollama protocol fixtures — SYNTHETIC
 
+These HTTP protocol samples live outside the CLI S01-S26 corpus.
 Neither fixture is a captured provider response or a model inference result.
 They are hand-written data exercising the documented Ollama v0.40.3 envelope.
 The small answer intentionally does not pass the full forecast schema; Core's

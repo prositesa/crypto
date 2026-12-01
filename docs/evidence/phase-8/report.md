@@ -166,8 +166,24 @@ The former local-model-store patches are now actual source at
 Their five superseded patch/README files were retired; Git preserves their review history.
 The supplemental root transactions are still UNRUN and require an official runner entry.
 Installed Ollama rendering additionally needs the pinned server payload under UID1109.
-Neither path is among the current runner's five closed root-control cases. P8 requests
-that bounded integration from the P6 gate/installer owner; no held runner path is changed here.
+These paths were absent from the runner's five closed root-control cases. P6 has now
+released model-store test registration to P8; installed-server payload integration remains
+separate and held until its supported path is provided.
+
+The integrated source review on `97df4d0d08` is CLOSED0. Its Linux diagnostic
+`DIAG-P8-PREPARED97-XB` passed 1,218 and failed 21; all failures came from two raw
+Ollama HTTP JSON samples being discovered by the strict CLI S01-S26 corpus glob.
+The repair moves the byte-identical JSON samples to `tests/fixtures/ollama` and
+updates only the Ollama test consumer, preserving every CLI corpus check. The
+same source's pre-gate stopped before leg A on eleven anchored exception regexes
+that would also search exception notes. Those tests now assert exact `.code`
+values while retaining notes and original causes.
+
+P6's active owner released only the bounded model-store root-control registration
+in `linux_gate.py`/`linux_si9_root_control.py`, P8 helper/direct test and the closed
+canonical qualification option. P8 is implementing that official test3 path and
+will return its exact commit and workflow patch to P6 for ordinary integration.
+P6 retains installer/runtime/prep/profile/keys ownership.
 
 The other B failure, `NEW-P5-RECOVERY-CASH-01`, is BASELINE_RED before mutation:
 the original PAPER entry raises `InvalidCommit("native retained entry governing inputs changed")`

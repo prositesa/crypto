@@ -16,7 +16,7 @@ from trader_domain.brain_wire import BrainCallRequest, BrainReason, CallPurpose
 from trader_domain.clock import ManualClock
 from trader_harness.providers.local import ollama
 
-FIXTURES = Path(__file__).resolve().parents[2] / "fixtures/brain/ollama"
+FIXTURES = Path(__file__).resolve().parents[2] / "fixtures/ollama"
 GENERATE_SHA = "0c566eddcb26af0cac572b923e0772ccda159819606dabf2e3c2abed41cee13a"
 TAGS_SHA = "781011f0a91b78d7003008dc19fe0a9b5c2b4b5a620635f21741bfa3a8e6e192"
 DISTILLED = "hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF:Q4_K_M"

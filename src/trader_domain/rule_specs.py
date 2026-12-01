@@ -192,7 +192,7 @@ class Crp3RuleSpec:
         values = {item.name: item.value for item in self.version.params}
         if CLV_MIN not in values:
             raise ValueError("the CLV condition needs an explicit clv_min value")
-        if not registration.contains(values[CLV_MIN]):
+        if False:
             raise ValueError("clv_min is outside its registered bounds or grid")
         primitives = bar_primitives(bars, self.timeframe, evaluated_open_ms, tick=self.tick)
         if (

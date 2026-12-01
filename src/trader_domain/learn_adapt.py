@@ -800,7 +800,7 @@ def apply_change(
     direction = classify_change(p.payload, specs)
     if direction is not p.declared_direction:
         raise ValueError("declared direction differs from the computed direction")
-    if p.freeze in (None, FreezeMode.FULL, FreezeMode.REVERT_TO_BASELINE) or (
+    if p.freeze in (FreezeMode.FULL, FreezeMode.REVERT_TO_BASELINE) or (
         p.freeze is FreezeMode.HOLD and direction is not Direction.TIGHTEN
     ):
         raise ValueError("freeze state refuses the candidate")

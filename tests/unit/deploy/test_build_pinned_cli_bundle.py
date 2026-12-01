@@ -726,16 +726,20 @@ def test_codex_candidate_matches_the_packaged_decider_profile(
 
 
 def test_copilot_binding_stays_open_until_reviewed() -> None:
-    # Ported. No B5 spec row and no decider profile exist for Copilot on this base (B13 adds
-    # them). RED on purpose when either appears (e.g. a COPILOT_SPEC row added to
-    # brain_specs.SPECS or a copilot_cli profile to deciders.toml): a review must then bind its
-    # version, binary name and install path to PINS["copilot_cli"], as the Codex controls do.
+    # Prepared B13 metadata is bound to the package row, while execution still needs the
+    # matching reviewed decider profile and measured installed tree. Metadata alone never
+    # admits a provider into SPECS or the packaged SAFE_BOX execution table.
     assert ProviderId.COPILOT_CLI.value == "copilot_cli"
     assert ProviderId.COPILOT_CLI not in brain_specs.SPECS
     with pytest.raises(ValueError, match="no provider spec for copilot_cli"):
         brain_specs.spec_of(ProviderId.COPILOT_CLI)
-    assert not hasattr(brain_specs, "COPILOT_SPEC")
-    assert not hasattr(brain_specs, "COPILOT_VERSION_PIN")
+    spec = brain_specs.PREPARED_SPECS[ProviderId.COPILOT_CLI]
+    row = builder.PINS["copilot_cli"]
+    assert spec is brain_specs.COPILOT_SPEC
+    assert spec.version_pin == row.version == brain_specs.COPILOT_VERSION_PIN == "1.0.95"
+    assert spec.binary_name == row.binary_name == "copilot"
+    assert brain_specs.binary_path(spec) == "/data/bin/copilot_cli/1.0.95/bin/copilot"
+    assert spec.tree_sha256 is None
     packaged = Path(trader_safebox.__file__).parent / "attestd/data/deciders.toml"
     table = spawn_profile.load_profiles(packaged.read_bytes())
     assert "copilot_cli" not in [profile.provider for profile in table.profiles]
@@ -1654,9 +1658,26 @@ def _mutant_module(monkeypatch: pytest.MonkeyPatch, mutant: str) -> ModuleType:
     """An executed copy of the real builder text with one named mutant applied in memory."""
     filename = builder.__file__
     source = Path(filename).read_text(encoding="utf-8")
+    subject_name = {
+        "stat-follows-link": "_snapshot",
+        "drop-lstat-regular": "_snapshot",
+    }.get(mutant)
     for old, new in MUTANTS[mutant]:
-        assert source.count(old) == 1, (mutant, old)
-        source = source.replace(old, new)
+        if subject_name is None:
+            assert source.count(old) == 1, (mutant, old)
+            source = source.replace(old, new)
+        else:
+            # Mutate this original boundary, even when another provider has similar code.
+            subject = next(
+                node
+                for node in ast.parse(source).body
+                if isinstance(node, ast.FunctionDef) and node.name == subject_name
+            )
+            lines = source.splitlines(keepends=True)
+            start, stop = subject.lineno - 1, subject.end_lineno
+            original = "".join(lines[start:stop])
+            assert original.count(old) == 1, (mutant, subject_name, old)
+            source = "".join(lines[:start]) + original.replace(old, new, 1) + "".join(lines[stop:])
     name = builder.__name__ + "_mutant"
     module = ModuleType(name)
     module.__file__ = filename

@@ -211,6 +211,17 @@ licenses and eleven literal library links. Real archive builds, installed-tree
 measurement, actual server/render and inference remain OPEN. P6 retains final
 runtime/prep/profile/keys integration and adopts these commits by ordinary history.
 
+The first CPU-builder diagnostic on `22787e650f` passed 363 and failed five stale
+direct-test cases: the older Copilot expectation omitted prepared metadata, and
+four mutation generators counted repeated text across the whole module. Their
+repair binds the prepared package while preserving execution refusal, and targets
+the original `_snapshot` / `_tar_bytes` functions with the unchanged mutations and
+expected boundary outcomes. The same source review is CLOSED0 on `22787e650f`.
+The isolated installer/parser milestone `805309ed9a` (parent `15b8ee34d8`) passed
+all 46 selected Linux x86 diagnostic cases. This is not qualification on the final
+integrated source. Its staging/admission remains unwired while P6 resolves the
+shared legacy flock held across I/O; real installed-tree measurement remains OPEN.
+
 The other B failure, `NEW-P5-RECOVERY-CASH-01`, is BASELINE_RED before mutation:
 the original PAPER entry raises `InvalidCommit("native retained entry governing inputs changed")`
 before its reservation guard. Its financial source remains with P6/P5. The exact

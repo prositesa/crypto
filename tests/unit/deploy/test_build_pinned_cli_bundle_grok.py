@@ -1355,8 +1355,21 @@ def _mutant_module(monkeypatch: pytest.MonkeyPatch, mutant: str) -> ModuleType:
     filename = builder.__file__
     source = Path(filename).read_text(encoding="utf-8")
     for old, new in MUTANTS[mutant]:
-        assert source.count(old) == 1, (mutant, old)
-        source = source.replace(old, new)
+        if mutant != "bundle-gnu-format":
+            assert source.count(old) == 1, (mutant, old)
+            source = source.replace(old, new)
+        else:
+            # The mutation belongs to the shared outer encoder, not a provider's inner tar.
+            subject = next(
+                node
+                for node in ast.parse(source).body
+                if isinstance(node, ast.FunctionDef) and node.name == "_tar_bytes"
+            )
+            lines = source.splitlines(keepends=True)
+            start, stop = subject.lineno - 1, subject.end_lineno
+            original = "".join(lines[start:stop])
+            assert original.count(old) == 1, (mutant, "_tar_bytes", old)
+            source = "".join(lines[:start]) + original.replace(old, new, 1) + "".join(lines[stop:])
     name = builder.__name__ + "_mutant"
     module = ModuleType(name)
     module.__file__ = filename

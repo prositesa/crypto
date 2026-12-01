@@ -94,6 +94,34 @@ def test_account_position_identity_version_flat_and_restart(  # noqa: PLR0915
         assert first is not None
         assert first.state_ver == 0
         assert first.stop_price is None
+        (old_payload,) = writer_owner.call(
+            lambda writer: tuple(
+                payload
+                for action, payload in AuditLog(writer, risk.runtime.clock).rows_with_prefix(
+                    "execution.account-recovery."
+                )
+                if action == "execution.account-recovery.position"
+            )
+        )
+        assert set(old_payload) == {
+            "position_json",
+            "receive_boot_id",
+            "received_ns",
+            "mode_json",
+            "mode_received_ns",
+        }
+        assert old_payload["position_json"] == TypeAdapter(RecoveredAccountPosition).dump_json(
+            first
+        ).decode("ascii")
+        assert not writer_owner.call(
+            lambda writer: tuple(
+                payload
+                for action, payload in AuditLog(writer, risk.runtime.clock).rows_with_prefix(
+                    "execution.account-recovery."
+                )
+                if action == "execution.account-recovery.clock-receipt.v1"
+            )
+        )
         assert save(first_read) == first
         evidence = writer_owner.call(
             lambda writer: account_position_evidence_ref(

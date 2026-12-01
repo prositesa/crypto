@@ -207,8 +207,8 @@ class ReviewAlert:
       still below max_per_day. Every due book a run refuses gets its own alert.
     * ``NO_REVIEW_REPLY``: a reserved call got no answer by its deadline (none, lost or late).
     * ``REVIEW_UNAVAILABLE``: the producer refused the batch with ``ReviewUnavailableError``.
-    * ``REVIEW_PREPARE_FAILED``: preparing the batch raised another error, or its result failed
-      the producer contract checks of ``ReviewDue.run_once``; no call was sent.
+    * ``REVIEW_PREPARE_FAILED``: preparing the batch raised another ``Exception``, or its result
+      failed the producer contract checks of ``ReviewDue.run_once``; no call was sent.
     * ``NO_CURRENT_REVIEW``: the reply named no position still open at its captured version.
     """
 
@@ -222,8 +222,18 @@ class ReviewAlert:
 class _Slot:
     """One open position in the queue.
 
-    ``first_fill_given_back`` records that a failed preparation already gave this position's
-    FIRST_FILL wake back once (``ReviewDue._abandon``); it is never given back again.
+    A reservation that is never prepared gives back the wakes it took from this position
+    (``ReviewDue._abandon``), each kind at most once per position:
+
+    * ``first_fill_given_back``: its FIRST_FILL wake was given back once;
+    * ``event_wakes_given_back``: its event wakes were given back once. They are every other kind
+      it can hold: MFE, MAE, REGIME_FLIP, BTC_SHOCK, FUNDING_ALERT, TIME_STOP_SOON,
+      CORRELATION_DRIFT and LIQUIDATION_BURST (PERIODIC is never queued).
+
+    Neither flag is ever reset, so neither kind comes back a second time for this position, even
+    when new events queue new wakes later. The cadence (``last_review_ns``) the reservation
+    restarted and the time-stop notice it spent (``noticed_deadline_ns``) stay as the reservation
+    left them; a given-back wake keeps ``last_event_ns``, so it opens no new 30-minute dedupe.
     """
 
     position: ReviewPosition
@@ -232,6 +242,7 @@ class _Slot:
     last_event_ns: int | None = None
     noticed_deadline_ns: int | None = None
     first_fill_given_back: bool = False
+    event_wakes_given_back: bool = False
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -307,11 +318,29 @@ class ReviewDue:
     A reserved uncertain call consumes quota and is never automatically repeated.
     FAST_REVIEW is served before MANAGE: a MANAGE batch never takes the last daily units
     while FIRST_FILL entries wait behind their own book's call in flight.
-    A reservation that is never prepared keeps its unit but is journalled as a missed cycle
-    and gives its FIRST_FILL wakes back before the error is re-raised (``_abandon``), at most
-    once per position: a persistent preparation failure spends at most two units on a FAST
-    entry's FIRST_FILL wake (then one per cadence, like any position) and never keeps the FAST
-    entries of the other books from being served.
+
+    A reservation that is never prepared keeps its unit but is journalled as a missed cycle and
+    gives back the wakes it took before the error is re-raised (``_abandon``): the FIRST_FILL
+    wake, and the event wakes (MFE, MAE, REGIME_FLIP, BTC_SHOCK, FUNDING_ALERT, TIME_STOP_SOON,
+    CORRELATION_DRIFT, LIQUIDATION_BURST; TIME_STOP_SOON when the reservation's own run noticed
+    the deadline). Each kind comes back at most once per position (``_Slot``). The two bounds:
+
+    * a persistent preparation failure spends at most one extra unit per position on its
+      FIRST_FILL wake (two units on a FAST entry's FIRST_FILL wake, then one per cadence like any
+      position);
+    * it spends at most one extra unit per position on its event wakes.
+
+    A retry that takes both kinds back at once spends one unit for both. A given-back event wake
+    never outranks a FIRST_FILL wake, so the FAST entries of the other books are still served
+    first. The cadence the reservation restarted is not given back (``last_review_ns`` keeps the
+    reservation time), and the time-stop notice is spent (only its wake comes back).
+
+    Accepted trade-off: the bound has no time spacing. When a second preparation fails right
+    after the first (a run straight after a transient error), the one retry is spent at once:
+    the FAST review then waits for the cadence and is served as MANAGE. Only the book's first
+    REVIEW_PREPARE_FAILED alert signals this, because ``_miss`` latches the book until a delivery.
+
+    A ``ReviewUnavailableError`` refusal gives nothing back (``run_once``).
     """
 
     def __init__(
@@ -590,17 +619,28 @@ class ReviewDue:
 
         The outbox is drained before the reservation: a stuck intake stops the run before any
         quota is spent or wake cleared, so every reservation is prepared in its own run.
-        Any other error of ``producer.prepare``, and a result that fails the producer contract
-        checks (``_bound``), is journalled by ``_abandon`` before it is re-raised unchanged.
+
+        ``ReviewUnavailableError`` from ``producer.prepare`` journals REVIEW_UNAVAILABLE and gives
+        no wake back: until OP10's real producer exists it is the steady state (every batch is
+        refused while the actual ReviewV1 capability is missing), so the reservation keeps the
+        wakes it cleared and the book waits for its cadence or a new event, instead of coming
+        back for a call that is certainly refused again.
+
+        Any other ``Exception`` of ``producer.prepare``, and a result that fails the producer
+        contract checks (``_bound``), is journalled by ``_abandon``, which gives back the wakes
+        the reservation took (``_taken``), before it is re-raised unchanged. A ``BaseException``
+        that is not an ``Exception`` propagates unjournalled: the reservation stays pending until
+        its deadline, and the next run after it records NO_REVIEW_REPLY.
         """
         await self.drain(sink)
         async with self._lock:
             state, expected, now = self._load()
-            first_fills = self._first_fills(state)
+            before = state
             state, batch = self._begin(state, now)
             self._save(state, expected, now)
         if batch is None:
             return None
+        taken = self._taken(before, state, batch, now)
         try:
             prepared = self._bound(batch, producer.prepare(deepcopy(batch)))
         except ReviewUnavailableError:
@@ -619,7 +659,7 @@ class ReviewDue:
                 )
             return deepcopy(batch)
         except Exception:
-            await self._abandon(batch, first_fills)
+            await self._abandon(batch, taken)
             raise
         async with self._lock:
             state, expected, now = self._load()
@@ -666,14 +706,37 @@ class ReviewDue:
         await self.drain(sink)
         return deepcopy(batch)
 
-    @staticmethod
-    def _first_fills(state: ReviewQueueState) -> frozenset[tuple[str, str]]:
-        """The positions whose FIRST_FILL wake is queued before a reservation clears it."""
-        return frozenset(
-            (s.position.book.value, s.position.trade_ref)
-            for s in state.slots
-            if ReviewWake.FIRST_FILL in s.wakes
-        )
+    def _taken(
+        self, before: ReviewQueueState, after: ReviewQueueState, batch: ReviewBatch, now: int
+    ) -> dict[tuple[str, str], frozenset[ReviewWake]]:
+        """The wakes the reservation of ``batch`` cleared, per position of its book.
+
+        ``before`` is the state ``_begin`` started from and ``after`` the state it reserved. The
+        wakes queued in ``before`` are taken (FIRST_FILL included). So is TIME_STOP_SOON when
+        ``_begin`` noticed the position's deadline in this run, which changed the slot's
+        ``noticed_deadline_ns``, and its ``_wake`` queued the wake rather than drop it under the
+        30-minute dedupe. That notice is never repeated for the same deadline.
+        """
+        noticed = {
+            self._key(s.position): s.noticed_deadline_ns
+            for s in after.slots
+            if s.position.book is batch.book
+        }
+        taken: dict[tuple[str, str], frozenset[ReviewWake]] = {}
+        for slot in before.slots:
+            key = self._key(slot.position)
+            if key not in noticed:
+                continue
+            wakes = set(slot.wakes)
+            if (
+                noticed[key] != slot.noticed_deadline_ns
+                and ReviewWake.TIME_STOP_SOON
+                in self._wake(slot, ReviewWake.TIME_STOP_SOON, now).wakes
+            ):
+                wakes.add(ReviewWake.TIME_STOP_SOON)
+            if wakes:
+                taken[key] = frozenset(wakes)
+        return taken
 
     @staticmethod
     def _bound(batch: ReviewBatch, prepared: PreparedReview) -> PreparedReview:
@@ -689,41 +752,63 @@ class ReviewDue:
         return prepared
 
     @staticmethod
-    def _given_back(slot: _Slot) -> _Slot:
-        """``slot`` with its FIRST_FILL wake queued again (the wakes kept in ReviewWake order) and
-        its one give-back spent."""
-        wakes = {*slot.wakes, ReviewWake.FIRST_FILL}
-        return replace(
-            slot, wakes=tuple(w for w in ReviewWake if w in wakes), first_fill_given_back=True
-        )
+    def _requeued(slot: _Slot, wakes: frozenset[ReviewWake]) -> _Slot:
+        """``slot`` with ``wakes`` queued again, kept in ReviewWake order. ``last_event_ns`` is
+        unchanged, so a given-back wake starts no new 30-minute dedupe window."""
+        queued = {*slot.wakes, *wakes}
+        return replace(slot, wakes=tuple(w for w in ReviewWake if w in queued))
 
-    async def _abandon(self, batch: ReviewBatch, first_fills: frozenset[tuple[str, str]]) -> None:
+    async def _abandon(
+        self, batch: ReviewBatch, taken: dict[tuple[str, str], frozenset[ReviewWake]]
+    ) -> None:
         """Journal a reservation that was never prepared; the caller then re-raises its error.
 
-        As on the REVIEW_UNAVAILABLE path the batch leaves pending, so its book is free again,
-        keeps its quota unit (a reserved unit is spent) and records the book's first missed cycle
-        with its alert (REQ-11-12, REVIEW_PREPARE_FAILED). The FIRST_FILL wake of every FAST entry
-        the reservation took is given back once per position, so the FAST review stays at the
-        HEAD of the queue for one retry instead of waiting for the next cadence. A position whose
-        wake was already given back keeps it cleared: it then waits for its cadence like any
-        position, so a persistent failure (a producer defect, or a result that keeps failing the
-        contract checks of ``_bound``) spends at most two units on a FAST entry's FIRST_FILL wake
-        and cannot keep the FAST entries of the other books from being served. No provider call
-        was sent. If this commit fails, its error propagates with the original as its context and
-        the reservation stays pending until its deadline.
+        As on the REVIEW_UNAVAILABLE path, the batch leaves pending, so its book is free again.
+        It keeps its quota unit (a reserved unit is spent) and records the book's first missed
+        cycle with its alert (REQ-11-12, REVIEW_PREPARE_FAILED). Unlike that path, it gives back
+        the wakes the reservation took from each position (``taken``, see ``_taken``), each kind
+        at most once per position:
+
+        * the FIRST_FILL wake, while ``first_fill_given_back`` is unset, so the FAST review stays
+          at the HEAD of the queue for one retry instead of waiting for the next cadence;
+        * the event wakes (every other kind: MFE, MAE, REGIME_FLIP, BTC_SHOCK, FUNDING_ALERT,
+          TIME_STOP_SOON, CORRELATION_DRIFT, LIQUIDATION_BURST), while ``event_wakes_given_back``
+          is unset. An MFE/MAE crossing or a time-stop notice is never observed again, and a
+          notice is not repeated, so without this the review those wakes asked for would be lost.
+
+        The flags are set here and never reset. A position whose kind was already given back
+        keeps it cleared and waits for its cadence like any position. A persistent failure (a
+        producer defect, or a result that keeps failing the contract checks of ``_bound``)
+        therefore spends at most one extra unit per position on its FIRST_FILL wake (two units on
+        a FAST entry's FIRST_FILL wake) and at most one extra unit per position on its event
+        wakes. It cannot keep the FAST entries of the other books from being served, because a
+        FIRST_FILL wake outranks every event wake. The cadence (``last_review_ns``) and the spent
+        time-stop notice (``noticed_deadline_ns``) stay as the reservation set them.
+
+        There is no time spacing (accepted trade-off): a second failure right after the first
+        spends the one retry at once, the FAST review then waits for the cadence as MANAGE, and
+        only the book's first REVIEW_PREPARE_FAILED alert signals it.
+
+        No provider call was sent. If this commit fails, its journal error propagates with the
+        original error as its ``__context__``: nothing is given back, and the reservation stays
+        pending until its deadline, when the next run records NO_REVIEW_REPLY.
         """
-        taken = first_fills & {(batch.book.value, p.trade_ref) for p in batch.positions}
         async with self._lock:
             state, expected, now = self._load()
             state = self._miss(state, batch, "REVIEW_PREPARE_FAILED")
-            slots = tuple(
-                self._given_back(s)
-                if self._key(s.position) in taken and not s.first_fill_given_back
-                else s
-                for s in state.slots
-            )
+            slots: list[_Slot] = []
+            for old in state.slots:
+                slot = old
+                took = taken.get(self._key(slot.position), frozenset())
+                first_fill = took & {ReviewWake.FIRST_FILL}
+                events = took - first_fill
+                if first_fill and not slot.first_fill_given_back:
+                    slot = replace(self._requeued(slot, first_fill), first_fill_given_back=True)
+                if events and not slot.event_wakes_given_back:
+                    slot = replace(self._requeued(slot, events), event_wakes_given_back=True)
+                slots.append(slot)
             pending = tuple(p for p in state.pending if p.batch.batch_ref != batch.batch_ref)
-            self._save(replace(state, slots=slots, pending=pending), expected, now)
+            self._save(replace(state, slots=tuple(slots), pending=pending), expected, now)
 
     def _finish(
         self,

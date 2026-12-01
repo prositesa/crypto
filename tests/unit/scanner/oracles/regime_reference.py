@@ -353,15 +353,16 @@ class Machine:
         return out
 
     def primary(self, *, hour_known: bool = True) -> str:
-        """The first active group in ORDER, else UNKNOWN (while locked or without the 1h
-        indicators only STRESS, EVENT or THIN)."""
-        for group in ORDER:
-            if self.active[group] is not None:
-                if (self.locked_until is not None or not hour_known) and group not in {
-                    "STRESS",
-                    "EVENT",
-                    "THIN",
-                }:
-                    return "UNKNOWN"
-                return group
-        return "UNKNOWN"
+        """The published primary: UNKNOWN for the whole lock (LR-8 (a); what still runs is in
+        ``running``); else the first active group in ORDER (without the 1h indicators only STRESS,
+        EVENT or THIN), else UNKNOWN."""
+        if self.locked_until is not None:
+            return "UNKNOWN"
+        first = next((group for group in ORDER if self.active[group] is not None), "UNKNOWN")
+        if not hour_known and first not in {"STRESS", "EVENT", "THIN"}:
+            return "UNKNOWN"
+        return first
+
+    def running(self) -> frozenset[str]:
+        """The active groups (reported during a lock too: information, never the primary)."""
+        return frozenset(group for group in ORDER if self.active[group] is not None)

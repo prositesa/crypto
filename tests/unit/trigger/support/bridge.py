@@ -5,7 +5,9 @@ The oracle (``oracles/fraction_eval.py``) speaks plain records; the product spea
 both sort the plans alike and their decision rows can be compared byte for byte. ``product_event``
 maps one oracle event onto one product event (a CELL guard keeps its place in the stream as a
 guard of a scope no plan reads, because the product takes the cell from the plan's context).
-``run_both`` replays one stream through both and returns their decision rows.
+``run_both`` replays one stream through both and returns their decision rows. An oracle fact
+carries the unit it is published in (``Event.unit``, PLAN amendment LR-7 item 4) and the product's
+``FactUpdate`` gets that same unit; a fact without one fails the test.
 
 Translations of the oracle's lenient defaults (the product fails closed on each, and the named
 tests in test_plan_eval_goldens.py pin that): an oracle plan without ``cost`` gets a cost that
@@ -74,19 +76,6 @@ from trader_domain.plan_vocab import (
 )
 from trader_domain.risk_intent import AuthorityKind
 
-FACT_UNITS: Final = {
-    "SIGMA_60": PredicateUnit.FRACTION,
-    "HOUR_TO_DATE": PredicateUnit.BPS,
-    "RANGE_POSITION": PredicateUnit.FRACTION,
-    "BOOK_IMBALANCE": PredicateUnit.RATIO,
-    "DEPTH": PredicateUnit.USD,
-    "LIQ_FLOW": PredicateUnit.USD,
-    "OI_CHANGE": PredicateUnit.BPS,
-    "BASIS": PredicateUnit.BPS,
-    "BREADTH": PredicateUnit.FRACTION,
-    "LIQ_CLUSTER_DIST": PredicateUnit.BPS,
-}
-"""The unit each oracle fact is published in (the oracle's facts carry none)."""
 CELL_SCOPE_PREFIX: Final = "CELL:"
 PASSING_COST: Final = CostFacts(Decimal(1), Decimal(0), Decimal(1))
 """An oracle plan without ``cost`` is not cost-gated: no round-trip cost passes G8."""
@@ -169,9 +158,18 @@ def product_sheet(sheet: oracle.Sheet) -> ArmingSheet:
 def _held(event: oracle.Event) -> TriggerEvent:
     head = (event.seq, event.E, event.rx)
     if event.type == "fact":
-        unit = FACT_UNITS[event.name]
+        if not event.unit:
+            pytest.fail(f"the oracle fact {event.name} at seq {event.seq} names no unit")
+        unit = PredicateUnit(event.unit)
         return FactUpdate(
-            *head, event.symbol, FactName(event.name), BarFrame.NONE, 0, Decimal(event.value), unit
+            *head,
+            event.symbol,
+            FactName(event.name),
+            BarFrame.NONE,
+            0,
+            Decimal(event.value),
+            unit,
+            event.exact,
         )
     if event.type == "state":
         kind = PredicateKind.BTC_SHOCK if event.name == "BTC_STATE" else PredicateKind(event.name)
@@ -214,7 +212,8 @@ def product_event(event: oracle.Event) -> TriggerEvent:  # noqa: PLR0911 - one r
 @dataclass(frozen=True)
 class World:
     """What the oracle Evaluator takes besides plans and events, for both sides (the fire margin
-    is the key plans.fire_margin_ms, 500 unless a test says otherwise)."""
+    is the key plans.fire_margin_ms, 500 unless a test says otherwise). ``covered_until_ms``
+    is the end of the event calendar's coverage (None: no calendar was given, so C5 is UNKNOWN)."""
 
     sheets: tuple[oracle.Sheet, ...] = ()
     catalogue: frozenset[str] = frozenset()
@@ -222,6 +221,7 @@ class World:
     clusters: Mapping[str, str] | None = None
     event_windows: tuple[tuple[int, int], ...] = ()
     fire_margin_ms: int = DEFAULT_FIRE_MARGIN_MS
+    covered_until_ms: int | None = None
 
 
 def _cell(plan: oracle.Plan, events: Sequence[oracle.Event]) -> CellState:
@@ -251,7 +251,12 @@ def context_for(plan: oracle.Plan, events: Sequence[oracle.Event], world: World)
     )
     windows = tuple(EventWindow(a, b) for a, b in world.event_windows)
     return PlanContext(
-        AdaptCell(_cell(plan, events), plan.adapt_set_id), cost, coverage, windows, params
+        AdaptCell(_cell(plan, events), plan.adapt_set_id),
+        cost,
+        coverage,
+        windows,
+        params,
+        world.covered_until_ms,
     )
 
 
@@ -265,6 +270,7 @@ def oracle_run(
         families=dict(world.families or {}),
         clusters=dict(world.clusters or {}),
         event_windows=world.event_windows,
+        covered_until=world.covered_until_ms,
         fire_margin_ms=world.fire_margin_ms,
     )
     return evaluator.run(events)

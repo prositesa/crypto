@@ -23,6 +23,20 @@ nothing signed):
 Built by `.cache/claude-85437152/ope6/build_gt01.py` (gzip mtime 0; two builds gave the same sha256
 `5cb4a27c56746c4cb427a68cfb2e6bac25b9e0ef8acf2537c4121ddd41df5a36`).
 
+## `kind_table_lane_e.json` and `kind_table_op6r1.json` (previous kind tables, test data)
+
+The rows of `plan_vocab.KIND_RULES` as `test_plan_vocab._kind_table()` renders them (one row per
+kind, 17 columns), each file the table of an earlier pin, kept so that a re-pin of
+`KIND_TABLE_SHA256` cannot absorb an unintended row (PLAN amendment LR-10 item 8 (a)). Each file's
+own digest (compact JSON, `separators=(",", ":")`) is pinned beside it in `test_plan_vocab.py`.
+
+- `kind_table_lane_e.json`: lane E's table (PR24, digest `53a73559...`). Against it the current
+  table differs in exactly C6, S5 and V6.
+- `kind_table_op6r1.json`: OP6-R part 1's table (V6 GE only and never in an INVALIDATION; digest
+  `d3719796...`), written from `src/trader_domain/plan_vocab.py` at the lane head `8ec06a86a`.
+  Against it the current table (OP6-R part 2a, LR-2) differs in exactly C6's refs and S5's tf, ref
+  and refs.
+
 ## `goldens.json` (expected decisions of the oracle only)
 
 Written by `tests/unit/trigger/support/goldens.py`, which runs ONLY `tests/unit/trigger/oracles/
@@ -42,3 +56,12 @@ at the start of a judged stretch), R-2 (a gap before the first evaluation), R-6 
 every event), R-7 (reduces past G1, G2, G5; the fire margin as the key `plans.fire_margin_ms`,
 500) and the closed state vocabularies changed. Every FX-3, G-T09 and G-T01 decision stayed the
 same; only the `pln_` ids changed, because the plan record no longer carries `fire_margin_ms`.
+
+OP6-R part 2b (PLAN amendment LR-5: a cross side does not age; LR-7 item 4 (a): V7 read between
+BPS and FRACTION) is expected to leave the file unchanged, by reading the streams (the byte-for-byte
+test decides it on Linux): no FX-3 reference plan holds a PRICE_CROSS and no shape publishes a
+fact; G-T09's plans are evaluated only at trades of their own symbol (the cross's own stream is 0
+ms old there) and at the GLOBAL guards at its start (no side known yet), and no plan's side at
+activation is older than 5 s (the seeded walk trades only the five odd-numbered symbols, at most
+147 ms apart); G-T01's two trades before the activation are 168 ms and less old at it, its
+largest gap between trades is 1,391 ms and the 18:53 bar close comes inside that cadence.

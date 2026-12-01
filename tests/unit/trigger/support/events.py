@@ -1,9 +1,26 @@
 """A builder of oracle-schema event streams with increasing ``seq`` (the self-test's style)."""
 
+from typing import Final
+
 from tests.unit.trigger.oracles import fraction_eval as oracle
 from tests.unit.trigger.support.plans import SYMBOL, T0
 
 DEFAULT_LAG_MS = 100
+PUBLISHED_UNITS: Final = {
+    "SIGMA_60": "FRACTION",
+    "HOUR_TO_DATE": "BPS",
+    "RANGE_POSITION": "FRACTION",
+    "BOOK_IMBALANCE": "RATIO",
+    "DEPTH": "USD",
+    "LIQ_FLOW": "USD",
+    "OI_CHANGE": "BPS",
+    "BASIS": "BPS",
+    "BREADTH": "FRACTION",
+    "LIQ_CLUSTER_DIST": "BPS",
+}
+"""The unit a fact is published in when a test names none (PLAN amendment LR-7 item 4: each
+producer publishes its kind's unit; V7 OI_CHANGE, which takes BPS or FRACTION, defaults to
+BPS). The oracle's fact keeps it and the bridge hands it to the product's ``FactUpdate``."""
 
 
 class Stream:
@@ -83,8 +100,22 @@ class Stream:
         self.events.append(row)
         return self
 
-    def fact(self, e: int, name: str, value: str, *, symbol: str = SYMBOL) -> "Stream":
-        row = oracle.Event(self._next(), "fact", e, e, symbol, name=name, value=value)
+    def fact(
+        self,
+        e: int,
+        name: str,
+        value: str,
+        *,
+        symbol: str = SYMBOL,
+        exact: bool = False,
+        unit: str = "",
+    ) -> "Stream":
+        """A numeric fact in ``unit`` (its ``PUBLISHED_UNITS`` one when empty); ``exact`` marks a
+        DEPTH value that is not a lower bound."""
+        published = unit or PUBLISHED_UNITS[name]
+        row = oracle.Event(
+            self._next(), "fact", e, e, symbol, name=name, value=value, exact=exact, unit=published
+        )
         self.events.append(row)
         return self
 

@@ -16,9 +16,20 @@ from trader_domain.scan_vocab import (
     MISS_REASON_GROUP,
     SHORTLIST_ID_PATTERN,
     SURGE_ID_PATTERN,
+    BarDirection,
+    BarState,
+    CandleColour,
+    CandleShape,
+    CandleSize,
+    CloseClass,
+    DonchianToken,
+    ExtensionArm,
     FeatureState,
+    MajorTrend,
+    MarketContext,
     MissGroup,
     MissReason,
+    RangeClass,
     ScanFamily,
     ShortlistAction,
     ShortlistReason,
@@ -192,3 +203,49 @@ def test_ids_refuse_a_value_outside_their_enum() -> None:
         shortlist_change_id_of(1, "ALTUSDT", ShortlistAction.ADDED, "PIN")  # type: ignore[arg-type]
     with pytest.raises(CanonicalJsonError):
         content_id("SRG_", {"v": 1})
+
+
+def test_the_donchian_tokens_are_pinned() -> None:
+    """LR-2 / LR-10 2(d): S5's closed token set {UP, DOWN, INSIDE} plus UNKNOWN."""
+    assert [token.value for token in DonchianToken] == ["UP", "DOWN", "INSIDE", "UNKNOWN"]
+    assert [token.name for token in DonchianToken] == ["UP", "DOWN", "INSIDE", "UNKNOWN"]
+
+
+def test_the_bar_primitive_vocabularies_are_pinned() -> None:
+    """OP7-C knowledge part 1 (NIS-C00 7.0 A, W5-P04): closed, append-only token sets whose
+    names are their values."""
+    assert [m.value for m in BarState] == [m.name for m in BarState] == [
+        "OK", "INSUFFICIENT", "UNKNOWN",
+    ]  # fmt: skip
+    assert [m.value for m in CandleColour] == [m.name for m in CandleColour] == [
+        "WHITE", "BLACK", "NEITHER",
+    ]  # fmt: skip
+    assert [m.value for m in CandleSize] == [m.name for m in CandleSize] == [
+        "DOJI", "SMALL", "LONG", "XLONG",
+    ]  # fmt: skip
+    assert [m.value for m in CandleShape] == [m.name for m in CandleShape] == [
+        "UMBRELLA", "INV_UMBRELLA",
+    ]  # fmt: skip
+    assert [m.value for m in RangeClass] == [m.name for m in RangeClass] == [
+        "NARROW", "NORMAL", "WIDE",
+    ]  # fmt: skip
+    assert [m.value for m in CloseClass] == [m.name for m in CloseClass] == [
+        "LOW", "MID", "HIGH",
+    ]  # fmt: skip
+    assert [m.value for m in BarDirection] == [m.name for m in BarDirection] == [
+        "UP", "DOWN", "UNCHANGED",
+    ]  # fmt: skip
+
+
+def test_the_bar_context_vocabularies_are_pinned() -> None:
+    """OP7-C knowledge part 6 (NIS-C01 7.0 B): closed, append-only token sets whose names are
+    their values."""
+    assert [m.value for m in MarketContext] == [m.name for m in MarketContext] == [
+        "CTX_UP", "CTX_DN", "RANGE", "NEITHER",
+    ]  # fmt: skip
+    assert [m.value for m in ExtensionArm] == [m.name for m in ExtensionArm] == [
+        "RSI", "EMA_GAP",
+    ]  # fmt: skip
+    assert [m.value for m in MajorTrend] == [m.name for m in MajorTrend] == [
+        "MAJ_UP", "MAJ_DN", "MAJ_FLAT",
+    ]  # fmt: skip

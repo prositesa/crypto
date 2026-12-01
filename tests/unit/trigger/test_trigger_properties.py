@@ -1,7 +1,10 @@
 """PROPERTY FILE 1 (plan L8): the L0 properties of the trigger evaluator (task OP6, lane E).
 
 Generated streams of strict trades on two symbols and BTCUSDT (prices on a cent grid around
-100.00, receipt lags up to 300 ms, out-of-order receipts allowed) and generated cross plans:
+100.00, receipt lags up to 300 ms, out-of-order receipts allowed), with optional clock ticks
+before a trade (halfway through its gap, or after a 6 s silence of every symbol: PLAN amendment
+LR-5, an evaluation while every cross side is older than LAST's max age), and generated cross
+plans:
 
 * TP-1 no FIRE at or after valid_until (on the receipt clock, the fire margin included);
 * TP-4 determinism: the same decisions twice, and whatever order the plans are given in;
@@ -33,6 +36,7 @@ from trader_domain.exchange_models import PositionDirection
 from trader_domain.plan_eval import (
     AdaptCell,
     CellState,
+    ClockTick,
     CostFacts,
     CoverageFacts,
     Decision,
@@ -93,18 +97,34 @@ def _guards() -> list[TriggerEvent]:
 GUARDS: Final = tuple(_guards())
 
 
+SILENCE_MS: Final = 6_000
+"""A silence of every symbol longer than LAST's 5 s max age (PLAN amendment LR-5)."""
+HALFWAY_TICK: Final = 1
+SILENT_TICK: Final = 2
+TICK_CHOICES: Final = 3
+"""Before each trade: no clock tick, a tick halfway through its gap, or a 6 s silence of every
+symbol ending in a tick (an evaluation while every side is older than LAST's max age)."""
+
+
 @st.composite
 def streams(draw: st.DrawFn) -> list[TriggerEvent]:
-    """One drawn integer per trade: its gap (0..400 ms), symbol, price step (-3..3 cents) and
-    receipt lag (0..300 ms), so a stream costs few draws."""
-    codes = draw(st.lists(st.integers(0, 401 * 3 * 7 * 301 - 1), min_size=1, max_size=30))
+    """One drawn integer per trade: its gap (0..400 ms), symbol, optional clock tick before it,
+    price step (-3..3 cents) and receipt lag (0..300 ms), so a stream costs few draws."""
+    top = 401 * 3 * TICK_CHOICES * 7 * 301 - 1
+    codes = draw(st.lists(st.integers(0, top), min_size=1, max_size=30))
     events: list[TriggerEvent] = list(GUARDS)
     price = dict.fromkeys(SYMBOLS, 10_000)
     e = T0
     for code in codes:
         rest, dt = divmod(code, 401)
         rest, which = divmod(rest, 3)
+        rest, tick = divmod(rest, TICK_CHOICES)
         lag, step = divmod(rest, 7)
+        if tick == SILENT_TICK:
+            e += SILENCE_MS
+            events.append(ClockTick(len(events), e, e))
+        elif tick == HALFWAY_TICK:
+            events.append(ClockTick(len(events), e + dt // 2, e + dt // 2))
         e += dt
         symbol = SYMBOLS[which]
         price[symbol] += step - 3
@@ -383,6 +403,8 @@ def _oracle_plan(plan: AdmittedPlan) -> oracle.Plan:
 
 
 def _oracle_event(event: TriggerEvent) -> oracle.Event:
+    if isinstance(event, ClockTick):
+        return oracle.Event(event.seq, "tick", event.exch_ms, event.receipt_ms)
     if isinstance(event, LastTrade):
         return oracle.Event(
             event.seq, "trade", event.exch_ms, event.receipt_ms, event.symbol, p=str(event.price)

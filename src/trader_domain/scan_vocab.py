@@ -17,6 +17,19 @@ closed ``StrEnum`` sets; a member is appended, never renamed or removed.
 * ``FeatureState``: OK, INSUFFICIENT_DATA (warm-up), STALE (input older than its age bound),
   MISSING (no input). A value that is not OK never counts as present.
 * ``ValueLabel``: the honesty labels of plan law L15.
+* ``DonchianToken``: the closed token set of the S5 DONCHIAN_BREAK state (LR-2, LR-10 2(d)): UP,
+  DOWN and INSIDE, plus UNKNOWN when the token cannot be formed. The refs of S5 are UP and DOWN
+  only; INSIDE is a known token, never a ref.
+* The closed-bar candle and bar primitives of OP7-C knowledge part 1 (NIS-C00 7.0 A, W5-P04 =
+  VSA-P0 + HS1-P01; zero-weight DATA, measurements only): ``BarState`` (OK, INSUFFICIENT warm-up,
+  UNKNOWN hygiene void), ``CandleColour``, ``CandleSize`` (DOJI, SMALL, LONG, XLONG: predicates, a
+  bar may meet several or none), ``CandleShape`` (UMBRELLA, INV_UMBRELLA), ``RangeClass``
+  (NARROW, NORMAL, WIDE), ``CloseClass`` (LOW, MID, HIGH) and ``BarDirection``. They are this
+  project's classes with the card's numbers, never TradeGuider's (VSA-P0 condition).
+* The bar context of OP7-C knowledge part 6 (NIS-C01 7.0 B, primary T1; zero-weight DATA, read at
+  the evaluated bar s from the closed bars up to s - 1): ``MarketContext`` (CTX_UP, CTX_DN, RANGE,
+  NEITHER), ``ExtensionArm`` (the EXT components measured here: RSI, EMA_GAP) and ``MajorTrend``
+  (MAJ_UP, MAJ_DN, MAJ_FLAT from the last completed higher-timeframe bar).
 * ``MissReason`` and ``MissGroup``: the FULL closed list of task OP14, pinned and append-only from
   this task on (law PLN-8), so every later task records with it. The OP14 table first, in its
   order; then NO_ROUTE (P10 AMENDMENT 2, multi-venue routing at FIRE) and GATE_REFUSED and
@@ -35,6 +48,12 @@ Owner document: .cache/p10-design/PLAN.md (Phases 10-11, 2026-10-15), section 4.
 Filled in: Phase 10 Lane E (task OP7, L0 part), 2026-10-23. Decision taken here: a COIN-M
     delivery contract is in the COINM family (its user group is "COIN-M" and its margin asset is
     the coin), not in QUARTERLY.
+    OP7-C (S5 producer): ``DonchianToken`` appended, LR-2 and LR-10 item 2(d).
+    OP7-C knowledge part 1: the bar primitive enums appended (BATCH-3.md 7.0 A, BATCH-5.md 6.4,
+    BATCH-2.md VSA-P0 and HS1-P01, CANON.md E11).
+    OP7-C knowledge part 6: the NIS-C01 context enums appended (BATCH-3.md 7.0 B); BarState
+    UNKNOWN now says that a bar beside a series bar at the same open time is refused, not voided
+    (review r3b).
 
 Pure L0: no I/O, no clock, no randomness.
 """
@@ -204,6 +223,141 @@ class ValueLabel(StrEnum):
     """A stand-in that is never an entry input (the !bookTicker spread)."""
     UNCALIBRATED = "UNCALIBRATED"
     """A model output before its M§72 calibration (scores, regime memberships)."""
+
+
+# ---------------------------------------------------------------------------------------------
+# State tokens
+# ---------------------------------------------------------------------------------------------
+
+
+class DonchianToken(StrEnum):
+    """The token of S5 DONCHIAN_BREAK for one closed bar of one timeframe (LR-2, LR-10 2(d)).
+
+    Close-based, never wick-based; the channel is the 20 closed bars before the evaluated bar
+    (``regime_v1.DONCHIAN_BARS``), never the evaluated bar itself.
+    """
+
+    UP = "UP"
+    """The close is strictly above the highest high of the channel."""
+    DOWN = "DOWN"
+    """The close is strictly below the lowest low of the channel."""
+    INSIDE = "INSIDE"
+    """Neither: a known token that reads FALSE for both refs."""
+    UNKNOWN = "UNKNOWN"
+    """The token cannot be formed (warm-up, a missing bar, a forming bar, mixed series)."""
+
+
+# ---------------------------------------------------------------------------------------------
+# Closed-bar candle and bar primitives (OP7-C knowledge part 1; zero-weight DATA)
+# ---------------------------------------------------------------------------------------------
+
+
+class BarState(StrEnum):
+    """Whether the primitives of one closed bar could be formed (NIS-C00 7.0 A data hygiene)."""
+
+    OK = "OK"
+    INSUFFICIENT = "INSUFFICIENT"
+    """Warm-up: the input's history starts too late for the reference window."""
+    UNKNOWN = "UNKNOWN"
+    """Void: the evaluated bar is absent, or it or a bar of its reference window is missing (a
+    gap), forming, of another symbol or timeframe, or not a trade bar, where that bar takes the
+    series' slot. A bar of another symbol or kind beside a series bar at the same open time is not
+    voided but refused (ValueError: open times must be strictly ascending; review r3b)."""
+
+
+class CandleColour(StrEnum):
+    """NIS-C00 7.0 A: white if C > O, black if C < O, neither when they are equal."""
+
+    WHITE = "WHITE"
+    BLACK = "BLACK"
+    NEITHER = "NEITHER"
+
+
+class CandleSize(StrEnum):
+    """NIS-C00 7.0 A size classes. Each is a predicate of its own: a bar may meet several (LONG
+    and XLONG) or none."""
+
+    DOJI = "DOJI"
+    SMALL = "SMALL"
+    LONG = "LONG"
+    XLONG = "XLONG"
+
+
+class CandleShape(StrEnum):
+    """NIS-C00 7.0 A shared shapes."""
+
+    UMBRELLA = "UMBRELLA"
+    INV_UMBRELLA = "INV_UMBRELLA"
+
+
+class RangeClass(StrEnum):
+    """W5-P04: the percentile of the bar's true range among the 20 bars before it."""
+
+    NARROW = "NARROW"
+    """At most 0.2."""
+    NORMAL = "NORMAL"
+    WIDE = "WIDE"
+    """At least 0.8."""
+
+
+class CloseClass(StrEnum):
+    """W5-P04: where the bar closes, from the close location in use (CLV_TR on a jump bar, CLV
+    otherwise)."""
+
+    LOW = "LOW"
+    """Close location at most 0.33."""
+    MID = "MID"
+    HIGH = "HIGH"
+    """Close location at least 0.67."""
+
+
+class BarDirection(StrEnum):
+    """W5-P04: the close against the close of the bar before."""
+
+    UP = "UP"
+    DOWN = "DOWN"
+    UNCHANGED = "UNCHANGED"
+
+
+# ---------------------------------------------------------------------------------------------
+# Bar context (OP7-C knowledge part 6, NIS-C01; zero-weight DATA)
+# ---------------------------------------------------------------------------------------------
+
+
+class MarketContext(StrEnum):
+    """NIS-C01 7.0 B, primary T1: the context at the evaluated bar s, from the closed bars up to
+    s - 1 only. CTX_UP and CTX_DN exclude each other; RANGE needs neither of them."""
+
+    CTX_UP = "CTX_UP"
+    """(C[s-1] - C[s-8]) / ATRr >= 1.0 and C[s-1] > EMA20[s-1]."""
+    CTX_DN = "CTX_DN"
+    """(C[s-1] - C[s-8]) / ATRr <= -1.0 and C[s-1] < EMA20[s-1]."""
+    RANGE = "RANGE"
+    """Neither CTX, and the efficiency ratio over 20 bars below 0.30."""
+    NEITHER = "NEITHER"
+    """Neither CTX nor RANGE."""
+
+
+class ExtensionArm(StrEnum):
+    """NIS-C01 7.0 B: the EXT_UP / EXT_DN components measured from the bars up to s - 1. EXT_UP is
+    CTX_UP with at least one of them or the pattern's high at or above the 50-bar high; that last
+    component is the pattern consumer's (no pattern exists in L0). EXT_DN mirrors it."""
+
+    RSI = "RSI"
+    """RSI14 (Wilder) >= 70 on the up side, <= 30 on the down side."""
+    EMA_GAP = "EMA_GAP"
+    """(C[s-1] - EMA20[s-1]) / ATRr >= 2 on the up side, <= -2 on the down side."""
+
+
+class MajorTrend(StrEnum):
+    """NIS-C01 7.0 B: the major trend from the last completed higher-timeframe bar h only."""
+
+    MAJ_UP = "MAJ_UP"
+    """C[h] > EMA50[h] and EMA50 rising over 3 HTF bars (EMA50[h] > EMA50[h-3])."""
+    MAJ_DN = "MAJ_DN"
+    """C[h] < EMA50[h] and EMA50 falling over 3 HTF bars (EMA50[h] < EMA50[h-3])."""
+    MAJ_FLAT = "MAJ_FLAT"
+    """Neither."""
 
 
 # ---------------------------------------------------------------------------------------------

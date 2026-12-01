@@ -6,6 +6,25 @@ the unit a fact was published in, the state token and its NOT, the clock arithme
 against ``datetime``), the certified ``ln`` comparison (checked against the oracle's atanh
 series and a constructed undecidable case), the cross memory around gaps and late observations,
 and the tape's retention.
+
+OP6-R part 1 (PLAN amendment LR-7 items 1 and 4 with LR-10): the calendar's coverage end for C5,
+the lower-bound rule of V5 and V6, the window reference without an age on an illiquid stream, the
+retention's hour of margin and the BTC state age's upper bound.
+
+OP6-R part 2a (LR-1, LR-2): a B2 VOLUME_RATIO migrated to V1 decides like V1 on skewed volume;
+C6 reads its session token within the five session types.
+
+OP6-R part 2a with OP7-C (LR-2, LR-10 item 2 (d)): S5 reads its closed token set UP, DOWN and
+INSIDE (the producer's ``scan_vocab.DonchianToken`` without UNKNOWN): INSIDE is FALSE for both
+refs, UNKNOWN or any other token is UNKNOWN, and a token older than one bar of its timeframe plus
+the grace is UNKNOWN; an INVALIDATION S5 IS DOWN on an INSIDE bar lets the plan live (no
+SUSPEND). The oracle's own reading of the same tokens is checked alone: its state store has no
+timeframe, so paired S5 cases come with a later step.
+
+OP6-R part 2b (LR-5, LR-7 item 4 (a)): a cross side does not age (a slot with a known side reads
+FALSE at a tick 10 s after its observation and fires at the next crossing trade; the same slot
+after a gap is UNKNOWN), V7 OI_CHANGE reads a BPS fact in FRACTION and back through exactly 10,000,
+every other kind reads only its own unit, and a lower bound is decided on the converted value.
 """
 
 import hashlib
@@ -20,14 +39,26 @@ import pytest
 
 from tests.unit.trigger.oracles import fraction_eval as oracle
 from tests.unit.trigger.support.plans import SYMBOL, T0, cross_up, pred, spec
+from trader_domain import plan_eval
 from trader_domain.arming import ArmingParams
+from trader_domain.brain_outputs import BtcState as B2BtcState
+from trader_domain.brain_outputs import (
+    CrossConfirm,
+    CrossDirection,
+    Trigger,
+    TriggerKind,
+    VolumeFrame,
+)
+from trader_domain.brain_outputs import PriceSource as B2Source
 from trader_domain.btc_state import BtcReading, BtcState, btc_vetoes_entry
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.plan_eval import (
     BAR_KEEP,
     BTC_LATCHES,
+    DONCHIAN_TOKENS,
     INITIAL_STATE,
     LN_DIGITS,
+    MAX_BTC_STATE_AGE_MS,
     RETENTION_MS,
     TRIM_BATCH,
     AdaptCell,
@@ -63,10 +94,13 @@ from trader_domain.plan_eval import (
     decisions_digest,
     evaluate,
     ln_vs_scaled_root,
+    run_plans,
     touched_symbols,
 )
 from trader_domain.plan_vocab import (
+    KIND_RULES,
     AdmittedPlan,
+    B2Migration,
     BarFrame,
     Block,
     Predicate,
@@ -74,7 +108,10 @@ from trader_domain.plan_vocab import (
     PredicateOp,
     PredicateUnit,
     PriceSource,
+    admit_plan,
+    migrate_b2_triggers,
 )
+from trader_domain.scan_vocab import DonchianToken
 
 K = PredicateKind
 GE, LE, IS = PredicateOp.GE, PredicateOp.LE, PredicateOp.IS
@@ -151,6 +188,13 @@ class Tape:
         return self.add(
             FactUpdate(len(self.events), e, e, scope, name, frame, window, Decimal(value), unit)
         )
+
+    def exact_fact(self, e: int, name: FactName, value: str, unit: U, *, window: int = 0) -> "Tape":
+        """A fact published as the true value (``exact``), not as a lower bound of it."""
+        row = FactUpdate(
+            len(self.events), e, e, SYMBOL, name, BarFrame.NONE, window, Decimal(value), unit
+        )
+        return self.add(replace(row, exact=True))
 
     def state(
         self,
@@ -331,15 +375,43 @@ def test_volume_ratio_over_the_longest_window_keeps_enough_bars() -> None:
     assert tape.bar(T0 + 299 * 60_000, "2999").value(longest) is Tri.FALSE
 
 
-def test_v1s_median_baseline_and_b2s_mean_answer_differently_on_skewed_volume() -> None:
-    """Why the B2 VOLUME_RATIO migration is refused (B2_SEMANTICS) until the lead decides: 31
-    bars of 1,000 and 29 of 9,000 have a median of 1,000 and a mean of 4,866.67, so a 3,000 bar
-    is 3x the median (V1 TRUE) and 0.62x the mean."""
-    skewed = Tape()
+def _b2_volume_ratio(ratio_min: str) -> Predicate:
+    """The V1 predicate migrated from a B2 VOLUME_RATIO trigger on 1m bars (PLAN amendment LR-1)."""
+    trigger = Trigger(
+        kind=TriggerKind.VOLUME_RATIO,
+        direction=CrossDirection.NONE,
+        level="",
+        price_source=B2Source.NONE,
+        confirm=CrossConfirm.NONE,
+        timeframe=VolumeFrame.M1,
+        ratio_min=ratio_min,
+        btc_state=B2BtcState.NONE,
+        funding_min="",
+        funding_max="",
+        start_min=0,
+        end_min=0,
+    )
+    migrated = migrate_b2_triggers([trigger])
+    assert isinstance(migrated, B2Migration)
+    (volume,) = migrated.predicates
+    return volume
+
+
+def test_a_migrated_b2_trigger_and_v1_decide_alike_on_the_skewed_series() -> None:
+    """LR-1: B2's VOLUME_RATIO means V1's median baseline. 31 bars of 1,000 and 29 of 9,000 have
+    a median of 1,000 and a mean of 4,866.67: a 3,000 bar is 3x the median and 0.62x the mean.
+    The migrated B2 trigger is V1 itself and answers TRUE (a mean baseline would answer FALSE);
+    a 2,999 bar gives FALSE for both."""
+    migrated = _b2_volume_ratio("3")
+    assert migrated == VR3
     volumes = [1000] * 31 + [9000] * 29
-    for i, volume in enumerate(volumes):
-        skewed.bar(T0 + i * 60_000, str(volume))
-    assert skewed.bar(T0 + 60 * 60_000, "3000").value(VR3) is Tri.TRUE
+    for last, expected in (("3000", Tri.TRUE), ("2999", Tri.FALSE), ("27000", Tri.TRUE)):
+        skewed = Tape()
+        for i, volume in enumerate(volumes):
+            skewed.bar(T0 + i * 60_000, str(volume))
+        skewed.bar(T0 + 60 * 60_000, last)
+        assert skewed.value(migrated) is expected, last
+        assert skewed.value(VR3) is expected, last
     mean = Fraction(sum(volumes), len(volumes))
     assert Fraction(3000) / mean < Fraction(1)
 
@@ -451,18 +523,68 @@ def test_the_clock_kinds_agree_with_datetime(day: int) -> None:
         assert (Tape().tick(t).value(close) is Tri.TRUE) is holds, (op, bound)
 
 
+C5_INSIDE: Final = pred(K.EVENT_WINDOW, IS, "1", U.STATE)
+C5_OUTSIDE: Final = pred(K.EVENT_WINDOW, IS, "0", U.STATE)
+HOUR_MS: Final = 3_600_000
+
+
+def _calendar(windows: tuple[EventWindow, ...], covered_until_ms: int | None) -> PlanContext:
+    return replace(CONTEXT, calendar=windows, covered_until_ms=covered_until_ms)
+
+
 def test_the_event_window_is_start_inclusive_end_exclusive() -> None:
-    inside = pred(K.EVENT_WINDOW, IS, "1", U.STATE)
-    outside = pred(K.EVENT_WINDOW, IS, "0", U.STATE)
-    calendar = PlanContext(
-        CONTEXT.cell, CONTEXT.cost, CONTEXT.coverage, (EventWindow(T0, T0 + 10),)
-    )
+    calendar = _calendar((EventWindow(T0, T0 + 10),), T0 + HOUR_MS)
     for t, holds in ((T0 - 1, False), (T0, True), (T0 + 9, True), (T0 + 10, False)):
         tape = Tape().tick(t)
-        assert (tape.value(inside, context=calendar) is Tri.TRUE) is holds
-        assert (tape.value(outside, context=calendar) is Tri.TRUE) is not holds
+        expected = (Tri.TRUE, Tri.FALSE) if holds else (Tri.FALSE, Tri.TRUE)
+        assert tape.value(C5_INSIDE, context=calendar) is expected[0]
+        assert tape.value(C5_OUTSIDE, context=calendar) is expected[1]
     with pytest.raises(ValueError, match="start < end"):
         EventWindow(5, 5)
+
+
+def test_an_empty_calendar_with_future_coverage_is_outside_every_window() -> None:
+    """LR-10 item 7: no window and a coverage end one hour ahead: IS 0 is TRUE, IS 1 FALSE."""
+    tape = Tape().tick(T0)
+    covered = _calendar((), T0 + HOUR_MS)
+    assert tape.value(C5_OUTSIDE, context=covered) is Tri.TRUE
+    assert tape.value(C5_INSIDE, context=covered) is Tri.FALSE
+
+
+def test_c5_is_unknown_for_both_values_at_the_coverage_end_and_one_ms_before_it_is_known() -> None:
+    """The coverage end is exclusive: at it (and after) neither value is known."""
+    window = (EventWindow(T0 - 5, T0 + 5),)
+    for windows in ((), window):
+        for end in (T0, T0 - 1):
+            at_end = _calendar(windows, end)
+            assert Tape().tick(T0).value(C5_OUTSIDE, context=at_end) is Tri.UNKNOWN, (windows, end)
+            assert Tape().tick(T0).value(C5_INSIDE, context=at_end) is Tri.UNKNOWN, (windows, end)
+    last = _calendar((), T0 + 1)
+    assert Tape().tick(T0).value(C5_OUTSIDE, context=last) is Tri.TRUE
+    assert Tape().tick(T0).value(C5_INSIDE, context=last) is Tri.FALSE
+    inside = _calendar(window, T0 + 1)
+    assert Tape().tick(T0).value(C5_INSIDE, context=inside) is Tri.TRUE
+    assert Tape().tick(T0).value(C5_OUTSIDE, context=inside) is Tri.FALSE
+
+
+def test_c5_without_a_coverage_end_is_unknown_for_both_values() -> None:
+    """No calendar was given (the default context), or windows without their coverage end: an
+    empty calendar is never read as "outside every window"."""
+    assert CONTEXT.covered_until_ms is None
+    assert CONTEXT.calendar == ()
+    tape = Tape().tick(T0)
+    assert tape.value(C5_OUTSIDE) is Tri.UNKNOWN
+    assert tape.value(C5_INSIDE) is Tri.UNKNOWN
+    uncovered = _calendar((EventWindow(T0 - 5, T0 + 5),), None)
+    assert tape.value(C5_INSIDE, context=uncovered) is Tri.UNKNOWN
+    assert tape.value(C5_OUTSIDE, context=uncovered) is Tri.UNKNOWN
+
+
+@pytest.mark.parametrize("covered", [-1, 1.5, "1", True])
+def test_a_coverage_end_is_none_or_a_non_negative_int(covered: object) -> None:
+    with pytest.raises(ValueError, match="coverage end"):
+        replace(CONTEXT, covered_until_ms=covered)  # type: ignore[arg-type]
+    assert replace(CONTEXT, covered_until_ms=0).covered_until_ms == 0
 
 
 # --- states and facts ----------------------------------------------------------------------------
@@ -515,7 +637,7 @@ def test_the_btc_states_hold_for_one_minute_bar_plus_the_grace() -> None:
         (pred(K.REGIME_IS, IS, "0", U.STATE, ref="STRESS"), "THIN", Tri.TRUE),
         (pred(K.SURGE_ALARM, IS, "1", U.STATE), "UNKNOWN", Tri.UNKNOWN),
         (pred(K.SURGE_ALARM, IS, "1", U.STATE), "YES", Tri.UNKNOWN),
-        (pred(K.DONCHIAN_BREAK, IS, "1", U.STATE), "FALSE", Tri.FALSE),
+        (pred(K.COMPRESSION, IS, "1", U.STATE, tf=BarFrame.M5), "FALSE", Tri.FALSE),
         (pred(K.TREND_STATE, IS, "1", U.STATE, ref="UP"), "UP", Tri.UNKNOWN),
     ],
     ids=[
@@ -532,7 +654,119 @@ def test_the_btc_states_hold_for_one_minute_bar_plus_the_grace() -> None:
 def test_a_token_outside_its_kinds_vocabulary_is_unknown(
     predicate: Predicate, token: str, expected: Tri
 ) -> None:
-    assert Tape().state(T0, predicate.kind, token).value(predicate) is expected
+    """The token is published at the predicate's own timeframe (``NONE`` for most rows; the
+    boolean FALSE row is S7 COMPRESSION at 5m, a boolean state that really takes a tf)."""
+    tape = Tape().state(T0, predicate.kind, token, frame=predicate.tf)
+    assert tape.value(predicate) is expected
+
+
+def test_c6_reads_its_session_token_and_a_crypto_symbols_c6_is_unknown() -> None:
+    """LR-2 and LR-10 item 9 (c): C6 compares within the five session types; a published
+    UNKNOWN, or a symbol without a session group (crypto: no C6 state at all), reads UNKNOWN."""
+    regular = pred(K.SESSION_STATE, IS, "1", U.STATE, ref="REGULAR")
+    assert Tape().state(T0, K.SESSION_STATE, "REGULAR").value(regular) is Tri.TRUE
+    assert Tape().state(T0, K.SESSION_STATE, "OVERNIGHT").value(regular) is Tri.FALSE
+    assert Tape().state(T0, K.SESSION_STATE, "UNKNOWN").value(regular) is Tri.UNKNOWN
+    assert Tape().state(T0, K.SESSION_STATE, "LUNCH").value(regular) is Tri.UNKNOWN
+    assert Tape().tick(T0).value(regular) is Tri.UNKNOWN
+
+
+# --- S5 DONCHIAN_BREAK (PLAN amendment LR-2 and LR-10 item 2 (d)) --------------------------------
+
+S5_FRAME: Final = BarFrame.M5
+S5_UP: Final = pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, tf=S5_FRAME, ref="UP")
+S5_DOWN: Final = pred(K.DONCHIAN_BREAK, IS, "1", U.STATE, tf=S5_FRAME, ref="DOWN")
+S5_READINGS: Final = [
+    ("UP", Tri.TRUE, Tri.FALSE),
+    ("DOWN", Tri.FALSE, Tri.TRUE),
+    ("INSIDE", Tri.FALSE, Tri.FALSE),
+    ("UNKNOWN", Tri.UNKNOWN, Tri.UNKNOWN),
+    ("BREAK_UP", Tri.UNKNOWN, Tri.UNKNOWN),
+    ("TRUE", Tri.UNKNOWN, Tri.UNKNOWN),
+]
+"""LR-10 item 2 (d), spelled from the amendment: (token, S5 IS UP, S5 IS DOWN). INSIDE is a
+known token, FALSE for both refs; the producer's UNKNOWN, an invented token and a boolean token
+are no reading of S5."""
+S5_READING_IDS: Final = [token for token, _, _ in S5_READINGS]
+
+
+def test_s5s_closed_token_set_is_its_producers_without_unknown() -> None:
+    """The evaluator takes S5's tokens from ``scan_vocab.DonchianToken`` (the producer of
+    ``scan_features.donchian_break``) without its fail-closed UNKNOWN; the refs are a strict part
+    of that set (INSIDE is never a ref)."""
+    assert {"UP", "DOWN", "INSIDE"} == DONCHIAN_TOKENS
+    assert {token.value for token in DonchianToken} - {"UNKNOWN"} == DONCHIAN_TOKENS
+    assert KIND_RULES[K.DONCHIAN_BREAK].refs == {"UP", "DOWN"}
+    assert KIND_RULES[K.DONCHIAN_BREAK].refs < DONCHIAN_TOKENS
+    assert set(S5_READING_IDS) >= DONCHIAN_TOKENS | {"UNKNOWN"}
+
+
+@pytest.mark.parametrize(("token", "up", "down"), S5_READINGS, ids=S5_READING_IDS)
+def test_s5_reads_up_down_and_inside_and_every_other_token_is_unknown(
+    token: str, up: Tri, down: Tri
+) -> None:
+    tape = Tape().state(T0, K.DONCHIAN_BREAK, token, frame=S5_FRAME)
+    assert tape.value(S5_UP) is up
+    assert tape.value(S5_DOWN) is down
+
+
+@pytest.mark.parametrize(("token", "up", "down"), S5_READINGS, ids=S5_READING_IDS)
+def test_the_oracle_reads_the_s5_tokens_alike(token: str, up: Tri, down: Tri) -> None:
+    """The oracle's ``_state_hit`` on its own spelled S5 token set (no product code): the same
+    table as the product's reader. Its state store has no timeframe, so S5's age is the
+    product's alone (the next test)."""
+    hit = {Tri.TRUE: True, Tri.FALSE: False, Tri.UNKNOWN: None}
+    assert oracle._state_hit("DONCHIAN_BREAK", "UP", token) is hit[up]
+    assert oracle._state_hit("DONCHIAN_BREAK", "DOWN", token) is hit[down]
+    assert oracle.STATE_TOKENS["DONCHIAN_BREAK"] == ("DOWN", "INSIDE", "UP")
+
+
+def test_an_s5_token_is_read_for_one_bar_of_its_timeframe_plus_the_grace() -> None:
+    """``TriggerParams.state_age_ms``: a 5m S5 token is fresh for 300 s + ``bar_grace_ms`` (10 s)
+    and UNKNOWN 1 ms later, whatever the token; a token of another timeframe is not this
+    predicate's."""
+    params = TriggerParams()
+    age = params.state_age_ms(K.DONCHIAN_BREAK, S5_FRAME)
+    assert age == S5_FRAME.milliseconds + params.bar_grace_ms == 310_000
+    for token, expected in (("DOWN", Tri.TRUE), ("INSIDE", Tri.FALSE)):
+        tape = Tape().state(T0, K.DONCHIAN_BREAK, token, frame=S5_FRAME)
+        assert tape.tick(T0 + age).value(S5_DOWN) is expected, token
+        assert tape.tick(T0 + age + 1).value(S5_DOWN) is Tri.UNKNOWN, token
+    hourly = Tape().state(T0, K.DONCHIAN_BREAK, "DOWN", frame=BarFrame.H1)
+    assert hourly.value(S5_DOWN) is Tri.UNKNOWN
+
+
+def _s5_invalidation_run(token: str) -> list[str]:
+    """``run_plans`` over a brain plan crossing 2010 whose INVALIDATION is S5 IS DOWN (5m), with
+    ``token`` published before the activation: the kinds of its decisions."""
+    plan = admit_plan(spec((cross_up("2010"),), invalidation=(S5_DOWN,)))
+    assert isinstance(plan, AdmittedPlan), plan
+    tape = _guarded().state(T0 - 1, K.DONCHIAN_BREAK, token, frame=S5_FRAME)
+    tape.trade(T0 + 1_000, "2000").trade(T0 + 2_000, "2011")
+    decisions = run_plans([plan], tape.events, {plan.plan_id: CONTEXT})
+    return [decision.kind.value for decision in decisions]
+
+
+@pytest.mark.parametrize(
+    ("token", "expected"),
+    [
+        ("INSIDE", ["FIRE"]),
+        ("UP", ["FIRE"]),
+        ("DOWN", ["INVALIDATE"]),
+        ("UNKNOWN", ["SUSPEND", "SUSPEND"]),
+    ],
+    ids=["INSIDE", "UP", "DOWN", "UNKNOWN"],
+)
+def test_an_invalidation_s5_is_down_on_an_inside_bar_lets_the_plan_live(
+    token: str, expected: list[str]
+) -> None:
+    """LR-10 item 2 (d) OP7-C test (4): an INVALIDATION S5 IS DOWN with token INSIDE is FALSE,
+    so the plan lives (no SUSPEND) and its cross fires; a DOWN bar kills it and the producer's
+    UNKNOWN suspends it at every evaluation."""
+    inside = Tape().state(T0, K.DONCHIAN_BREAK, "INSIDE", frame=S5_FRAME)
+    reader = _Pass(PLAN, INITIAL_STATE, inside.tape, inside.events[-1], CONTEXT)
+    assert reader.block(Block.INVALIDATION, (S5_DOWN,)) == [Tri.FALSE]
+    assert _s5_invalidation_run(token) == expected
 
 
 @pytest.mark.parametrize(
@@ -621,8 +855,8 @@ def test_numeric_facts_at_their_coordinates_unit_and_age() -> None:
     assert tape.tick(T0 + 60_001).value(oi) is Tri.UNKNOWN
     other_window = Tape().fact(T0, FactName.OI_CHANGE, "0.02", U.FRACTION, window=60)
     assert other_window.value(oi) is Tri.UNKNOWN
-    in_bps = Tape().fact(T0, FactName.OI_CHANGE, "200", U.BPS, window=300)
-    assert in_bps.value(oi) is Tri.UNKNOWN
+    in_ratio = Tape().fact(T0, FactName.OI_CHANGE, "0.02", U.RATIO, window=300)
+    assert in_ratio.value(oi) is Tri.UNKNOWN
     breadth = pred(K.BREADTH, GE, "0.6", U.FRACTION)
     wide = Tape().fact(T0, FactName.BREADTH, "0.7", U.FRACTION, scope="GLOBAL")
     assert wide.tick(T0 + 7_200_000).value(breadth) is Tri.TRUE
@@ -630,6 +864,134 @@ def test_numeric_facts_at_their_coordinates_unit_and_age() -> None:
     newer = Tape().fact(T0 + 5, FactName.OI_CHANGE, "0.03", U.FRACTION, window=300)
     newer.fact(T0, FactName.OI_CHANGE, "0.01", U.FRACTION, window=300)
     assert newer.tick(T0 + 10).value(oi) is Tri.TRUE
+
+
+# --- units of a fact (PLAN amendment LR-7 item 4 (a)) --------------------------------------------
+
+_V7_READINGS: Final = [
+    pytest.param(U.FRACTION, "0.02", GE, U.BPS, "200", Tri.TRUE, id="fraction_ge_bps_at"),
+    pytest.param(U.FRACTION, "0.02", GE, U.BPS, "200.0001", Tri.FALSE, id="fraction_ge_bps_above"),
+    pytest.param(U.FRACTION, "0.02", LE, U.BPS, "200", Tri.TRUE, id="fraction_le_bps_at"),
+    pytest.param(U.FRACTION, "0.02", LE, U.BPS, "199.9999", Tri.FALSE, id="fraction_le_bps_below"),
+    pytest.param(U.FRACTION, "-0.0003", LE, U.BPS, "-3", Tri.TRUE, id="fraction_negative"),
+    pytest.param(U.BPS, "200", GE, U.FRACTION, "0.02", Tri.TRUE, id="bps_ge_fraction_at"),
+    pytest.param(U.BPS, "200", GE, U.FRACTION, "0.0200001", Tri.FALSE, id="bps_ge_fraction_above"),
+    pytest.param(U.BPS, "1.2345", GE, U.FRACTION, "0.00012345", Tri.TRUE, id="bps_exact_at"),
+    pytest.param(U.BPS, "1.2345", GE, U.FRACTION, "0.000123451", Tri.FALSE, id="bps_exact_above"),
+    pytest.param(U.RATIO, "0.02", GE, U.FRACTION, "0.02", Tri.UNKNOWN, id="ratio_no_reading"),
+    pytest.param(U.USD, "200", GE, U.BPS, "200", Tri.UNKNOWN, id="usd_no_reading"),
+]
+"""(published unit, value, op, predicate unit, level, reading) of V7 OI_CHANGE: 10,000 bps make
+one FRACTION, exactly (no rounding at any scale); any unit but those two is no reading."""
+
+
+@pytest.mark.parametrize(("unit", "value", "op", "pred_unit", "level", "expected"), _V7_READINGS)
+def test_v7_reads_bps_and_fraction_through_ten_thousand_and_nothing_else(
+    unit: U, value: str, op: PredicateOp, pred_unit: U, level: str, expected: Tri
+) -> None:
+    oi = pred(K.OI_CHANGE, op, level, pred_unit, window_s=300)
+    assert Tape().fact(T0, FactName.OI_CHANGE, value, unit, window=300).value(oi) is expected
+
+
+def test_a_kind_that_takes_one_unit_reads_a_fact_in_no_other() -> None:
+    """Only a kind whose rule takes both BPS and FRACTION converts: of the kinds read from a
+    fact that is V7 alone (D1 FUNDING takes both too but is read from the mark row). P4 and D4
+    (BPS) never read a FRACTION fact, P5 and S10 (FRACTION) never a BPS one, at the same value."""
+    both = {kind for kind, rule in KIND_RULES.items() if {U.BPS, U.FRACTION} <= rule.units}
+    assert both == {K.OI_CHANGE, K.FUNDING}
+    for kind, name, own, other, scope in (
+        (K.HOUR_TO_DATE, FactName.HOUR_TO_DATE, ("50", U.BPS), ("0.005", U.FRACTION), SYMBOL),
+        (K.BASIS, FactName.BASIS, ("50", U.BPS), ("0.005", U.FRACTION), SYMBOL),
+        (K.RANGE_POSITION, FactName.RANGE_POSITION, ("0.5", U.FRACTION), ("5000", U.BPS), SYMBOL),
+        (K.BREADTH, FactName.BREADTH, ("0.5", U.FRACTION), ("5000", U.BPS), "GLOBAL"),
+    ):
+        level = pred(kind, GE, own[0], own[1])
+        assert Tape().fact(T0, name, *own, scope=scope).value(level) is Tri.TRUE, kind
+        assert Tape().fact(T0, name, *other, scope=scope).value(level) is Tri.UNKNOWN, kind
+
+
+def test_a_lower_bound_is_decided_on_the_converted_value(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No kind is both a lower bound and in two units today; made one (V7 a lower bound unless
+    exact, like V5), a FRACTION fact 0.02 is a bound of 200 bps: GE 200 TRUE and above it
+    UNKNOWN, LE below 200 FALSE and at it UNKNOWN; never decided on 0.02 itself."""
+    kinds = frozenset({K.DEPTH, K.OI_CHANGE})
+    monkeypatch.setattr(plan_eval, "EXACT_OR_LOWER_BOUND_KINDS", kinds)
+    oi = pred(K.OI_CHANGE, GE, "200", U.BPS, window_s=300)
+    tape = Tape().fact(T0, FactName.OI_CHANGE, "0.02", U.FRACTION, window=300)
+    assert tape.value(oi) is Tri.TRUE
+    assert tape.value(replace(oi, value=Decimal("200.0001"))) is Tri.UNKNOWN
+    assert tape.value(replace(oi, op=LE, value=Decimal("199.9999"))) is Tri.FALSE
+    assert tape.value(replace(oi, op=LE)) is Tri.UNKNOWN
+
+
+# --- lower-bound facts (LR-10 item 5) ------------------------------------------------------------
+
+_BOUND_CASES: Final = [
+    (GE, "400000", "400000", Tri.TRUE),
+    (GE, "400001", "400000", Tri.TRUE),
+    (GE, "399999", "400000", Tri.UNKNOWN),
+    (LE, "400001", "400000", Tri.FALSE),
+    (LE, "400000", "400000", Tri.UNKNOWN),
+    (LE, "399999", "400000", Tri.UNKNOWN),
+]
+"""(op, the published bound b, the level x, what b proves): GE x is TRUE when b >= x, LE x is
+FALSE when b > x, and UNKNOWN otherwise."""
+_LEVEL_CASES: Final = [
+    (GE, "400000", "400000", Tri.TRUE),
+    (GE, "399999", "400000", Tri.FALSE),
+    (LE, "400001", "400000", Tri.FALSE),
+    (LE, "400000", "400000", Tri.TRUE),
+    (LE, "399999", "400000", Tri.TRUE),
+]
+
+
+@pytest.mark.parametrize(("op", "bound", "level", "expected"), _BOUND_CASES)
+def test_a_depth_fact_not_published_exact_is_a_lower_bound(
+    op: PredicateOp, bound: str, level: str, expected: Tri
+) -> None:
+    """The default of ``FactUpdate.exact`` is the fail-closed one: an unflagged V5 is a bound."""
+    depth = pred(K.DEPTH, op, level, U.USD)
+    assert Tape().fact(T0, FactName.DEPTH, bound, U.USD).value(depth) is expected
+    row = FactUpdate(1, T0, T0, SYMBOL, FactName.DEPTH, BarFrame.NONE, 0, Decimal(bound), U.USD)
+    assert row.exact is False
+
+
+@pytest.mark.parametrize(("op", "value", "level", "expected"), _LEVEL_CASES)
+def test_a_depth_fact_published_exact_is_read_as_a_level(
+    op: PredicateOp, value: str, level: str, expected: Tri
+) -> None:
+    depth = pred(K.DEPTH, op, level, U.USD)
+    assert Tape().exact_fact(T0, FactName.DEPTH, value, U.USD).value(depth) is expected
+
+
+@pytest.mark.parametrize("exact", [False, True])
+@pytest.mark.parametrize(("op", "bound", "level", "expected"), _BOUND_CASES)
+def test_a_liq_flow_fact_is_a_lower_bound_whatever_its_exact_flag_says(
+    op: PredicateOp, bound: str, level: str, expected: Tri, exact: bool
+) -> None:
+    """V6 is a sample: the reader applies the rule to LE too, though no plan may hold V6 LE."""
+    flow = pred(K.LIQ_FLOW, op, level, U.USD, window_s=60)
+    tape = Tape()
+    publish = tape.exact_fact if exact else tape.fact
+    assert publish(T0, FactName.LIQ_FLOW, bound, U.USD, window=60).value(flow) is expected
+
+
+def test_the_newest_depth_fact_decides_whether_the_depth_is_exact() -> None:
+    depth = pred(K.DEPTH, LE, "400000", U.USD)
+    tape = Tape().exact_fact(T0, FactName.DEPTH, "300000", U.USD)
+    assert tape.value(depth) is Tri.TRUE
+    assert tape.fact(T0 + 1, FactName.DEPTH, "300000", U.USD).value(depth) is Tri.UNKNOWN
+    assert tape.exact_fact(T0 + 2, FactName.DEPTH, "300000", U.USD).value(depth) is Tri.TRUE
+
+
+def test_every_other_fact_stays_a_level_whatever_its_exact_flag_says() -> None:
+    oi = pred(K.OI_CHANGE, GE, "0.02", U.FRACTION, window_s=300)
+    for exact in (False, True):
+        low = Tape()
+        publish = low.exact_fact if exact else low.fact
+        publish(T0, FactName.OI_CHANGE, "0.01", U.FRACTION, window=300)
+        assert low.value(oi) is Tri.FALSE
+        assert low.value(replace(oi, op=LE)) is Tri.TRUE
 
 
 # --- the cross memory ----------------------------------------------------------------------------
@@ -702,6 +1064,25 @@ def test_an_observation_on_the_level_neither_sets_a_side_nor_crosses() -> None:
     assert [d.kind for d in _cross(tape).decisions] == [DecisionKind.FIRE]
 
 
+def test_a_known_side_does_not_age_and_a_gap_still_forgets_it() -> None:
+    """PLAN amendment LR-5: the side from the trade at T0 + 1 s is still known at a tick 10 s
+    later (twice LAST's max age): the cross reads FALSE there, not UNKNOWN, and the next crossing
+    trade fires. A side 10 s old at the activation is a known FALSE too (LR-3 R-1 without
+    "fresh"). After a gap the same tick reads UNKNOWN: no side is known."""
+    tape = _guarded().trade(T0 + 1_000, "2000").tick(T0 + 11_000)
+    silent = _cross(tape)
+    assert silent.state.crosses[0].side == -1
+    assert silent.state.previous is Tri.FALSE
+    tape.trade(T0 + 11_500, "2011")
+    assert [d.kind for d in _cross(tape).decisions] == [DecisionKind.FIRE]
+    at_activation = _guarded().trade(T0 - 10_000, "2000").trade(T0 + 500, "2011")
+    assert [d.kind for d in _cross(at_activation).decisions] == [DecisionKind.FIRE]
+    gapped = _guarded().trade(T0 + 1_000, "2000")
+    last = frozenset({PriceSource.LAST})
+    gapped.add(StreamGap(len(gapped.events), T0 + 5_000, T0 + 5_000, SYMBOL, last))
+    assert _cross(gapped.tick(T0 + 11_000)).state.previous is Tri.UNKNOWN
+
+
 # --- events, parameters, records -----------------------------------------------------------------
 
 
@@ -733,6 +1114,19 @@ def test_events_refuse_impossible_values() -> None:
         )
     with pytest.raises(ValueError, match="finite"):
         FactUpdate(1, T0, T0, SYMBOL, FactName.DEPTH, BarFrame.NONE, 0, Decimal("NaN"), U.USD)
+    with pytest.raises(ValueError, match="exact flag"):
+        FactUpdate(
+            1,
+            T0,
+            T0,
+            SYMBOL,
+            FactName.DEPTH,
+            BarFrame.NONE,
+            0,
+            Decimal(1),
+            U.USD,
+            exact=1,  # type: ignore[arg-type]
+        )
     assert ClockTick(1, T0, None).receipt_ms is None
 
 
@@ -756,6 +1150,13 @@ def test_parameters_refuse_what_their_ranges_forbid() -> None:
         TriggerParams(book_max_age_ms=0)
     with pytest.raises(ValueError, match="positive"):
         TriggerParams(btc_state_max_age_ms=0)
+    assert MAX_BTC_STATE_AGE_MS == 70_000
+    with pytest.raises(ValueError, match="at most 70,000"):
+        TriggerParams(btc_state_max_age_ms=70_001)
+    with pytest.raises(ValueError, match="at most 70,000"):
+        TriggerParams(btc_state_max_age_ms=7_200_000)
+    assert TriggerParams(btc_state_max_age_ms=70_000).btc_state_max_age_ms == 70_000
+    assert TriggerParams(btc_state_max_age_ms=69_999).btc_state_max_age_ms == 69_999
     with pytest.raises(ValueError, match="fire margin"):
         TriggerParams(fire_margin_ms=-1)
     with pytest.raises(ValueError, match="fire margin"):
@@ -819,3 +1220,46 @@ def test_the_tape_trims_old_observations_and_keeps_a_window_reference() -> None:
     assert stream.at_or_before(newest - 14_400_000) is not None
     assert stream.log_total == count
     assert stream.log_from(count - 1) == [(newest, Fraction(1000 + count - 1))]
+
+
+def test_a_late_evaluation_inside_the_hour_of_margin_still_finds_its_4h_reference() -> None:
+    """LR-10 item 8 (b): 6 x 4096 trades one a second at rising prices; a tick 50 minutes behind
+    the newest still reads its 4 h RETURN (the reference is 4 h 50 min behind the newest, inside
+    the 14,400 s window plus the hour of margin that RETENTION_MS keeps)."""
+    assert RETENTION_MS == 14_400_000 + 3_600_000
+    count = 6 * TRIM_BATCH
+    tape = Tape()
+    for i in range(count):
+        tape.add(LastTrade(i, T0 + i * 1_000, T0 + i * 1_000, SYMBOL, Decimal(1000 + i)))
+    newest = T0 + (count - 1) * 1_000
+    stream = tape.tape.stream(SYMBOL, PriceSource.LAST)
+    assert len(stream.es) < count
+    four_hours = pred(K.RETURN, GE, "0", U.BPS, source=PriceSource.LAST, window_s=14_400)
+    assert tape.tick(newest - 50 * 60_000).value(four_hours) is Tri.TRUE
+    falling = replace(four_hours, op=LE)
+    assert tape.value(falling) is Tri.FALSE
+
+
+def test_a_window_reference_has_no_age_on_an_illiquid_stream() -> None:
+    """LR-10 item 4 (d), R-3: the reference of a 300 s RETURN is the last trade at or before
+    t - 300 s, however old: here 20 minutes before it. The answer is TRUE or FALSE, never
+    UNKNOWN, in the product and in the oracle."""
+    t = T0 + 20 * 60_000 + 300_000
+    up = pred(K.RETURN, GE, "0", U.BPS, source=PriceSource.LAST, window_s=300)
+    far = pred(K.RETURN, GE, "100", U.BPS, source=PriceSource.LAST, window_s=300)
+    tape = Tape().trade(T0, "2000").trade(t, "2001")
+    assert tape.value(up) is Tri.TRUE
+    assert tape.value(far) is Tri.FALSE
+    assert tape.value(replace(up, op=LE)) is Tri.FALSE
+    assert tape.value(replace(far, op=LE)) is Tri.TRUE
+    reference = oracle.Evaluator([], validate=False)
+    reference.on_event(oracle.Event(1, "trade", T0, T0, SYMBOL, p="2000"))
+    reference.on_event(oracle.Event(2, "trade", t, t, SYMBOL, p="2001"))
+    for op, value, expected in (
+        ("GE", "0", "TRUE"),
+        ("GE", "100", "FALSE"),
+        ("LE", "0", "FALSE"),
+        ("LE", "100", "TRUE"),
+    ):
+        asked = oracle.Pred("RETURN", op, value, "BPS", source="LAST", window_s=300)
+        assert reference._eval_return(asked, SYMBOL, t, Fraction(value)) == expected, (op, value)

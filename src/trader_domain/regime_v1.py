@@ -45,10 +45,13 @@ labelled UNCALIBRATED (K12: a membership score in [0, 1], called a posterior onl
   them, a normal week of four scheduled events locked a scope). More than 3 flips of one group
   within 7 days lock the scope for 7 days (REGIME_UNSTABLE): the market groups (EXPANSION,
   TREND_DOWN, TREND_UP, RANGE) are deactivated and frozen; the conservative groups (STRESS, EVENT,
-  THIN) keep their hysteresis, so the primary is a conservative group when one is active and
-  UNKNOWN otherwise (the lock never hides a STRESS episode; LE8: the scope "locks to its
-  conservative state"). The lock's own deactivations are not flips; the counts start from zero at
-  the lock and again when it ends.
+  THIN) keep their hysteresis inside the state, so the unlock resumes from the true state. The
+  PUBLISHED primary of a locked scope is always UNKNOWN (LR-8 (a): UNKNOWN is at least as
+  restrictive as any group for every reader, and a classifier that has just shown itself unstable
+  must not fire a "REGIME_IS STRESS / EVENT / THIN" plan); the conservative groups that are active
+  are reported in ``RegimeReading.active`` (information for packs and records, never a trigger
+  input). The lock's own deactivations are not flips; the counts start from zero at the lock and
+  again when it ends.
 * ``classifier_version``: ``rgm_`` + the content id of the formula tag and every parameter. A state
   carries its version and a step with other parameters is refused, so a stored state or transition
   is never relabelled by a later classifier; regime v0 (brain_targets) is untouched.
@@ -68,6 +71,11 @@ Filled in: Phase 10 Lane E (task OP7, L0 part), 2026-10-23. Decisions taken here
     (LE8's "conservative state" read as STRESS, EVENT or THIN when active, else UNKNOWN); the exit
     evidence rule; a context-only label is None when its fact is missing. FORMULA_TAG moved to
     ``regime_v1.labels.2``, so states of the first reading keep their own version.
+    Amendment 2026-10-29 LR-8 (a) and LR-10 8 (c) (task OP7-R): the primary PUBLISHED during a lock
+    is UNKNOWN, never a conservative group (OP7's "locks the scope to UNKNOWN" wins over the round
+    2 reading of LE8); the conservative groups still run and show in ``RegimeReading.active``.
+    FORMULA_TAG moved to ``regime_v1.labels.3``: a new classifier_version, so states of the earlier
+    readings keep their own version and are never relabelled.
 
 Pure L0: no I/O, no clock, no randomness.
 """
@@ -177,7 +185,8 @@ SCORED_GROUPS: Final = (
 """The seven scored groups, in PRIMARY order (the most conservative first)."""
 CONSERVATIVE_GROUPS: Final = (RegimeGroup.STRESS, RegimeGroup.EVENT, RegimeGroup.THIN)
 """The groups that stay visible as the primary while the 1h indicators are missing, and that keep
-running while the scope is locked."""
+running (in the state and in ``RegimeReading.active``, never as the primary) while the scope is
+locked."""
 FLIP_GROUPS: Final = (
     RegimeGroup.STRESS,
     RegimeGroup.EXPANSION,
@@ -262,7 +271,7 @@ class RegimeReason(StrEnum):
 # Constants (the formula; a change of any of them is a new FORMULA_TAG)
 # ---------------------------------------------------------------------------------------------
 
-FORMULA_TAG: Final = "regime_v1.labels.2"
+FORMULA_TAG: Final = "regime_v1.labels.3"
 CLASSIFIER_PREFIX: Final = "rgm_"
 HOUR_MS: Final = 3_600_000
 QUARTER_MS: Final = 900_000
@@ -1081,8 +1090,12 @@ def step_regime(
 
 
 def _primary(state: RegimeState, reason: RegimeReason) -> RegimeGroup:
-    """While locked or while the 1h indicators are missing only a conservative group (STRESS,
-    EVENT, THIN) may show, else UNKNOWN; otherwise the state's primary."""
+    """The PUBLISHED primary: UNKNOWN while the scope is locked (LR-8 (a); the active conservative
+    groups are in ``RegimeReading.active``); while the 1h indicators are missing only a
+    conservative group (STRESS, EVENT, THIN) may show, else UNKNOWN; otherwise the state's
+    primary."""
+    if reason is RegimeReason.REGIME_UNSTABLE:
+        return RegimeGroup.UNKNOWN
     primary = state.primary
     if reason is not RegimeReason.OK and primary not in CONSERVATIVE_GROUPS:
         return RegimeGroup.UNKNOWN

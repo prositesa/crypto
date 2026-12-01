@@ -19,6 +19,7 @@ from tests.unit.scanner.support import candle, fx6_candles
 from trader_domain.btc_state import BtcState
 from trader_domain.candles import CandleKind, Timeframe
 from trader_domain.regime_v1 import (
+    FORMULA_TAG,
     GROUP_TIMEFRAME,
     LABEL_MAP,
     SCORED_GROUPS,
@@ -282,7 +283,8 @@ def _mixed(
 
 def test_a_lock_resets_the_market_groups_and_keeps_a_running_stress_episode() -> None:
     """At the lock the market groups (RANGE here, and TREND_UP) are reset and frozen; STRESS keeps
-    its episode and shows as the primary (LE8: the scope locks to its conservative state)."""
+    its episode inside the state and in ``active``, while the published primary of the locked scope
+    is UNKNOWN (LR-8 (a)); the state's own primary stays STRESS, so the unlock resumes from it."""
     episode = [(HIGH, HIGH)] * 3 + [(LOW, HIGH)] * 4
     plain, seen, steps = _mixed(episode * 4, None)
     lock_at = H0 + 28 * HOUR
@@ -298,12 +300,24 @@ def test_a_lock_resets_the_market_groups_and_keeps_a_running_stress_episode() ->
     stressed, seen, steps = _mixed(episode * 4, HIGH)
     assert (H0 + 45 * 60_000, RegimeChange.ENTER, RegimeGroup.STRESS) in seen
     assert stressed.active == frozenset({RegimeGroup.STRESS})
-    assert steps[-1].reading.primary is RegimeGroup.STRESS
+    assert stressed.primary is RegimeGroup.STRESS
+    assert steps[-1].reading.primary is RegimeGroup.UNKNOWN
+    assert steps[-1].reading.active == frozenset({RegimeGroup.STRESS})
     assert steps[-1].reading.reason is RegimeReason.REGIME_UNSTABLE
+    held = step_regime(
+        stressed, PARAMS, timeframe=Timeframe.M15, close_ms=lock_at + 900_000,
+        memberships={RegimeGroup.STRESS: HIGH},
+    )  # fmt: skip
+    assert (held.reading.primary, held.reading.reason) == (
+        RegimeGroup.UNKNOWN, RegimeReason.REGIME_UNSTABLE,
+    )  # fmt: skip
+    assert held.reading.active == frozenset({RegimeGroup.STRESS})
+    assert held.transitions == ()
     frozen, during, steps = _mixed([(HIGH, HIGH)] * 6, LOW, start=lock_at, state=stressed)
     assert during == [(lock_at + 900_000, RegimeChange.EXIT, RegimeGroup.STRESS)]
     assert frozen.active == frozenset()
     assert steps[-1].reading.primary is RegimeGroup.UNKNOWN
+    assert steps[-1].reading.active == frozenset()
 
 
 def test_the_counts_restart_when_the_lock_ends() -> None:
@@ -496,6 +510,17 @@ def test_the_classifier_version_names_the_formula_and_every_parameter() -> None:
         RegimeParams(flip_window_ms=DAY),
     ]
     assert len({classifier_version(p) for p in variants} | {version}) == len(variants) + 1
+
+
+def test_the_formula_tag_and_default_classifier_are_pinned() -> None:
+    """LR-10 8 (c): the tag and the id of the default classifier are pinned, so a change of the
+    published reading (LR-8 (a): UNKNOWN during a lock) cannot keep the version of the earlier
+    readings (labels.2 was rgm_K8CV2F1AVTWD1WGDGFZZNNCYNB) and relabel their stored states."""
+    assert FORMULA_TAG == "regime_v1.labels.3"
+    assert classifier_version(RegimeParams()) == "rgm_91M37YDM007NG9XYRJEZA1T83A"
+    assert new_regime_state("ALTUSDT", RegimeParams()).classifier_version == (
+        "rgm_91M37YDM007NG9XYRJEZA1T83A"
+    )
 
 
 def test_a_state_is_never_relabelled_by_another_classifier() -> None:

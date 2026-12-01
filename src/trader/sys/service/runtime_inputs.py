@@ -12,7 +12,7 @@ import asyncio
 from dataclasses import dataclass, field
 from decimal import Context, Decimal, localcontext
 from types import MappingProxyType
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 from weakref import WeakKeyDictionary
 
 from pydantic import TypeAdapter
@@ -120,6 +120,7 @@ if TYPE_CHECKING:
     from trader.adapters.base.gate_face import GateFaceCore
     from trader.marketdata.session import MarketHub
     from trader.risk.inputs import LiveAuthorizationSource
+    from trader.sys.service.brain_account_context import ContextIdentityReader
     from trader_domain.contract_family import ContractVenue
     from trader_domain.exec_ids import DispatchKey
     from trader_domain.risk_inputs import GlobalQuality, OperatingFacts
@@ -972,6 +973,9 @@ def _native_working_entries(packet: SegmentReads) -> tuple[WorkingEntry, ...] | 
     return tuple(entries)
 
 
+_UNBOUND_CONTEXT_IDENTITY = object()
+
+
 class RuntimeInputs:
     """One service session's real restored owners, never a readiness DTO.
 
@@ -1100,7 +1104,19 @@ class RuntimeInputs:
         self._starting: asyncio.Task[None] | None = None
         self._retiring: asyncio.Task[None] | None = None
         self._native_sources: list[NativeLocalStateSource] = []
+        self._context_identity_reader: object = _UNBOUND_CONTEXT_IDENTITY
         self._startup_error: BaseException | None = None
+
+    def bind_context_identity_reader(self, reader: ContextIdentityReader | None) -> None:
+        """Retain the existing Brain reader before the first native reconciliation."""
+        if (
+            self._closed
+            or self._starting is not None
+            or self._native_sources
+            or self._context_identity_reader is not _UNBOUND_CONTEXT_IDENTITY
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_ACCOUNT_IDENTITY_BINDING_REFUSED")
+        self._context_identity_reader = reader
 
     def native_binance_projection(
         self, book: RiskBook, reads: Mapping[ContractVenue, BinanceReconReads]
@@ -1326,6 +1342,12 @@ class RuntimeInputs:
                         raise RuntimeInputsUnavailableError("NATIVE_STARTUP_PROJECTION_CHANGED")
                 for desk in desks:
                     source.bind_desk(desk, execution=execution)
+                reader = self._context_identity_reader
+                source.bind_context_identity_reader(
+                    None
+                    if reader is _UNBOUND_CONTEXT_IDENTITY
+                    else cast("ContextIdentityReader | None", reader)
+                )
                 await source.start(self.settings)
         if self._closed:
             raise RuntimeInputsUnavailableError("NATIVE_STARTUP_REVOKED")

@@ -22,6 +22,7 @@ from trader_domain.exec_ids import (
 )
 from trader_domain.exec_machine import TradeRecord
 from trader_domain.guard_wire import AuthorityKind, GateEffect, GateEnvelope, GateOrigin, MarginMode
+from trader_domain.recovered_primary import RecoveredAccountPosition
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import DepthLevel, InstrumentRiskSpec
 from trader_domain.risk_intent import (
@@ -135,6 +136,23 @@ class ProtectionContext:
     max_position_age_ns: int
     remainder_policy: RemainderPolicy
     liquidation_status: LiquidationStatus | None = None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class RecoveredProtectionContext:
+    """A STOP-only plan on an actual recovered position, without entry history."""
+
+    recovered: RecoveredAccountPosition
+    position: VenuePosition
+    trigger: Decimal
+    revision: int
+    spec: InstrumentRiskSpec
+    dispatch_key: DispatchKey
+    envelope: GateEnvelope
+    now_mono_ns: int
+    position_observed_mono_ns: int
+    original_deadline_mono_ns: int
+    liquidation_status: LiquidationStatus | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -695,14 +713,103 @@ def _build_protection(
 
 
 def plan_protection(
-    trade: ProtectionContext,
+    trade: ProtectionContext | RecoveredProtectionContext,
     fills: tuple[VenueFill, ...],
     capabilities: VenueCapabilities,
 ) -> ProtectionPlan | Refusal:
     try:
+        if isinstance(trade, RecoveredProtectionContext):
+            return _build_recovered_protection(trade, fills, capabilities)
         return _build_protection(trade, fills, capabilities)
     except (ValueError, TypeError, AttributeError, ArithmeticError):
         return Refusal(RiskCode.CALC_FAILURE)
+
+
+def _build_recovered_protection(
+    context: RecoveredProtectionContext,
+    fills: tuple[VenueFill, ...],
+    capabilities: VenueCapabilities,
+) -> ProtectionPlan:
+    if fills:
+        raise ValueError("E2_RECOVERED_PROTECTION_HAS_NO_ENTRY_FILLS")
+    recovered, position = context.recovered, context.position
+    if type(recovered) is not RecoveredAccountPosition or recovered.retired:
+        raise ValueError("E2_RECOVERED_POSITION_REQUIRED")
+    position = VenuePosition.model_validate(position, strict=True)
+    spec = InstrumentRiskSpec.model_validate(context.spec, strict=True)
+    if (
+        not all(
+            _uint(value)
+            for value in (
+                context.revision,
+                context.position_observed_mono_ns,
+                context.now_mono_ns,
+                context.original_deadline_mono_ns,
+            )
+        )
+        or (position.scope, position.key, position.family, capabilities.scope)
+        != (
+            recovered.position.scope,
+            recovered.position.key,
+            recovered.position.family,
+            position.scope,
+        )
+        or (spec.key, spec.family) != (position.key, position.family)
+        or position.signed_quantity != recovered.position.signed_quantity
+        or not 0
+        <= context.position_observed_mono_ns
+        <= context.now_mono_ns
+        < context.original_deadline_mono_ns
+        or context.dispatch_key.purpose is not DispatchPurpose.PROTECT_STOP
+        or context.dispatch_key.attempt != context.revision
+        or recovered.stop_price is None
+        or context.envelope.effect is not GateEffect.RISK_REDUCING
+        or context.envelope.declared_stop is None
+    ):
+        raise ValueError("E2_RECOVERED_PROTECTION_BINDING")
+    long = position.signed_quantity > 0
+    trigger = _rounded(context.trigger, spec.tick, up=long)
+    mark, liquidation = position.mark_price, position.liquidation_price
+    status = context.liquidation_status
+    if (
+        position.signed_quantity == 0
+        or mark is None
+        or status not in {None, LiquidationStatus.PRICE, LiquidationStatus.NONE}
+        or (status is LiquidationStatus.PRICE and (liquidation is None or liquidation <= 0))
+        or (status is LiquidationStatus.NONE and liquidation is not None)
+        or (liquidation is None and status is not LiquidationStatus.NONE)
+        or not (
+            recovered.stop_price <= trigger < mark
+            and context.envelope.declared_stop <= trigger
+            and (liquidation is None or liquidation < trigger)
+            if long
+            else mark < trigger <= recovered.stop_price
+            and trigger <= context.envelope.declared_stop
+            and (liquidation is None or trigger < liquidation)
+        )
+    ):
+        raise ValueError("E2_RECOVERED_PROTECTION_TRIGGER")
+    if (
+        position.scope.book is RiskBook.LIVE
+        and _NO_RESTING[position.scope.segment]
+        and not capabilities.algo_params_verified
+    ):
+        raise ValueError("E2_UNVERIFIED_ALGO_PARAMETERS")
+    whole = (
+        position.scope.segment in BINANCE_SEGMENTS
+        and capabilities.close_position_stop is not CapabilityStatus.REFUSED
+    )
+    stop = _stop_request(
+        _StopIdentity(position.scope, position.key, context.dispatch_key, context.revision),
+        context.envelope,
+        trigger,
+        abs(position.signed_quantity),
+        whole=whole,
+        side=Side.SELL if long else Side.BUY,
+    )
+    return ProtectionPlan(
+        stop, (), None, context.original_deadline_mono_ns, RemainderPolicy.CANCEL_AFTER_FIRST_FILL
+    )
 
 
 def system_intent(

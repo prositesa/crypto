@@ -2,6 +2,8 @@
 
 import asyncio
 import hashlib
+import importlib
+import importlib.util
 import json
 import threading
 from contextlib import closing
@@ -38,11 +40,26 @@ from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import CoreInvocationProducer
 from trader.config.keys import RECON_ACCOUNT_MAX_AGE_MS
 from trader.recon.recon import Recon, ReconKeys
+from trader.risk.recovered_management import (
+    RecoveredRiskPacket,
+    RecoveredRiskUnstampedError,
+    recovered_audit_stamp,
+)
+from trader.store.audit_db import AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.repos.order_machine import OrderMachineRepository
-from trader.store.repos.primary_recovery import record_account_position
-from trader.sys.service.brain_account_context import ContextIdentity
-from trader.sys.service.recon_runtime import NativeLocalStateSource, NativeReconHeldError
+from trader.store.repos.primary_recovery import (
+    invalidate_account_position_evidence,
+    record_account_position,
+    recovered_account_positions,
+)
+from trader.sys.service import recon_runtime as recon_native
+from trader.sys.service.brain_account_context import ContextIdentity, ContextIdentityReader
+from trader.sys.service.recon_runtime import (
+    ManagementCaptureReceipt,
+    NativeLocalStateSource,
+    NativeReconHeldError,
+)
 from trader.sys.service.recovered_management import (
     RecoveredManagementPackSource,
     RecoveredManagementUnavailableError,
@@ -57,14 +74,19 @@ from trader_domain.brain_management import (
     ManagementPack,
     ManagementProtectionV1,
 )
-from trader_domain.brain_wire import BrainInvocationV1, ManagementCallRequest
-from trader_domain.canonical_json import canonical_bytes
+from trader_domain.brain_records import JournalEntry, ManagementReviewRecord, ManagementReviewRecordV2
+from trader_domain.brain_wire import BrainInvocationV1, ManagementCallRequest, request_sha256
+from trader_domain.canonical_json import canonical_bytes, content_id
 from trader_domain.clock import ManualClock
 from trader_domain.clock_service import ObservedExchangeTime, OwnedExchangeObservation
 from trader_domain.contract_family import ContractVenue
+from trader_domain.manage_review import ReviewV2Action, ReviewV2Position
+from trader_domain.manage_vocab import ExitCategory
 from trader_domain.management_horizon import ManagementOperationHorizonV1
+from trader_domain.recon_model import CapturedRead
+from trader_domain.recovered_management import RecoveredManagementRequest
 from trader_domain.risk_intent import RiskBook
-from trader_domain.venue_models import VenueScope
+from trader_domain.venue_models import VenueResult, VenueScope
 from trader_domain.venues import VenueId
 from trader_safebox.gate.journal import Journal
 
@@ -88,13 +110,37 @@ if TYPE_CHECKING:
         "retained-timeout",
         "retained-success",
         "retained-error",
+        "retained-bound-identity",
+        "retained-other-identity",
         "retained-horizon",
+        "retained-submit",
+        "retained-legacy",
+        "retained-identity-after-stale",
         "retained-wrong-boot",
         "retained-wrong-namespace",
         "retained-utc-expired",
+        "recovered-risk-reader",
+        "recovered-risk-packet",
+        "recovered-risk-cancel",
+        "recovered-risk-no-identity",
+        "recovered-risk-no-horizon",
+        "recovered-risk-wrong-namespace",
+        "recovered-risk-writer-expired",
+        "recovered-risk-read-late",
+        "recovered-risk-stale",
+        "recovered-risk-legacy",
+        "recovered-risk-missing-mode-receipt",
+        "recovered-risk-missing-algo-receipt",
+        "recovered-risk-identity-after-stale",
+        "producer-legacy-clock-domain",
+        "producer-other-clock-domain",
+        "recovered-risk-other-domain",
+        "recovered-risk-bound-identity",
+        "recovered-risk-other-identity",
+        "mode-receipt-before-close",
     ],
 )
-def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa: C901, PLR0912, PLR0915 -- One real Store and venue lifecycle.
+def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa: C901, PLR0911, PLR0912, PLR0915 -- One real Store and venue lifecycle.
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owned_status_files: Path, kind: str
 ) -> None:
     venue, venue_clock = world()
@@ -164,6 +210,27 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
             book=RiskBook.LIVE, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M
         )
         reader = BinanceReconReads(scope, reader=gate, clock=clock, listing=LISTING)
+        if kind == "mode-receipt-before-close":
+            original_close = AccountFrame.close
+
+            async def delayed_close(frame: AccountFrame) -> None:
+                clock.advance_ns(5_000_000)
+                await original_close(frame)
+
+            with monkeypatch.context() as patch:
+                patch.setattr(AccountFrame, "close", delayed_close)
+                mode = asyncio.run(
+                    reader.position_mode(
+                        deadline_ns=clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                    )
+                )
+            assert mode.snapshot is not None
+            assert len(mode.clock_receipts) == 1
+            (receipt,) = mode.clock_receipts
+            assert receipt.read_id == "BN-UM-R-POSITION-SIDE-DUAL"
+            assert receipt.observation is not None
+            assert clock.monotonic_ns() - receipt.observation.point.monotonic_ns == 5_000_000
+            return
         recon = Recon(
             book=RiskBook.LIVE,
             venue_id=VenueId.BINANCE,
@@ -181,6 +248,28 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
         def retain(writer: WriterConnection) -> None:
             with writer.transaction():
                 assert record_account_position(writer, clock, report.read, BTC) is not None
+                if kind not in {"producer-legacy-clock-domain", "recovered-risk-legacy"}:
+                    from trader.store.repos.primary_recovery import (  # noqa: PLC0415 -- Actual original read transaction.
+                        record_account_position_captured,
+                    )
+
+                    (segment,) = (
+                        row
+                        for row in report.read.segments
+                        if row.scope.segment is ContractVenue.USD_M
+                    )
+                    assert segment.positions is not None
+                    assert segment.position_mode is not None
+                    record_account_position_captured(
+                        writer,
+                        clock,
+                        segment.positions,
+                        segment.position_mode,
+                        BOOT_B,
+                        BTC,
+                        segment.algos,
+                        observation_domain=(BOOT_B, "kernel-global"),
+                    )
 
         case.store.core_writer.call(retain)
         if kind == "receipt-no-offset":
@@ -199,12 +288,67 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
             scope=scope,
         )
 
+        if kind == "recovered-risk-reader":
+            module_name = "trader.sys.service.recovered_risk_source"
+            assert importlib.util.find_spec(module_name) is not None, (
+                "the native recovered Risk source is not bound"
+            )
+            source_module = importlib.import_module(module_name)
+            pack = producer.capture(
+                producer_ref="test:actual-account-owner",
+                observation_domain=(BOOT_B, "kernel-global"),
+            )
+            document = pack.native_document()
+            (position,) = document.positions
+            current, evidence = case.store.core_writer.call(
+                lambda writer: source_module.read_recovered_risk_snapshot(
+                    writer, clock, position.trade_ref, (position.trade_ref,)
+                )
+            )
+            assert current is not None
+            assert current.trade_ref == position.trade_ref
+            assert current.position.key == BTC
+            assert current.position.signed_quantity == Decimal("0.01")
+            assert evidence == document.evidence_ref
+            missing_ref = content_id("trd_", {"test": "another-original-scope-position"})
+            scope_refs = tuple(sorted((position.trade_ref, missing_ref)))
+            still_current, missing_evidence = case.store.core_writer.call(
+                lambda writer: source_module.read_recovered_risk_snapshot(
+                    writer, clock, position.trade_ref, scope_refs
+                )
+            )
+            assert still_current == current
+            assert missing_evidence is None
+
+            def lose_mode(writer: WriterConnection) -> None:
+                with writer.transaction():
+                    invalidate_account_position_evidence(
+                        writer,
+                        clock,
+                        scope=scope,
+                        receive_boot_id=BOOT_B,
+                        received_ns=clock.monotonic_ns(),
+                        reason="MODE_UNKNOWN",
+                    )
+
+            case.store.core_writer.call(lose_mode)
+            uncertain, no_evidence = case.store.core_writer.call(
+                lambda writer: source_module.read_recovered_risk_snapshot(
+                    writer, clock, position.trade_ref, (position.trade_ref,)
+                )
+            )
+            assert uncertain is not None
+            assert uncertain.position.signed_quantity == Decimal("0.01")
+            assert not uncertain.retired
+            assert no_evidence is None
+            return
+
         class Identity:
             def measure(self) -> ContextIdentity:
                 return ContextIdentity(
                     boot_id=BOOT_A if kind == "retained-wrong-boot" else BOOT_B,
                     time_namespace="time:[123]"
-                    if kind == "retained-wrong-namespace"
+                    if kind in {"retained-wrong-namespace", "recovered-risk-wrong-namespace"}
                     else "kernel-global",
                 )
 
@@ -221,7 +365,406 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
             )
 
         if kind in {
+            "recovered-risk-packet",
+            "recovered-risk-cancel",
+            "recovered-risk-no-identity",
+            "recovered-risk-no-horizon",
+            "recovered-risk-wrong-namespace",
+            "recovered-risk-writer-expired",
+            "recovered-risk-read-late",
+            "recovered-risk-stale",
+            "recovered-risk-legacy",
+            "recovered-risk-missing-mode-receipt",
+            "recovered-risk-missing-algo-receipt",
+            "recovered-risk-identity-after-stale",
+            "recovered-risk-other-domain",
+            "recovered-risk-bound-identity",
+            "recovered-risk-other-identity",
+        }:
+
+            async def exercise_recovered_risk_packet() -> None:  # noqa: C901, PLR0912, PLR0915 -- One request and retained worker lifecycle.
+                source_module = importlib.import_module("trader.sys.service.recovered_risk_source")
+                source_type = getattr(source_module, "NativeRecoveredRiskSource", None)
+                assert callable(source_type), "the native Risk packet source is not bound"
+                horizon = original_horizon(
+                    "test:original-management-request", FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                )
+                (account_segment,) = (
+                    row for row in report.read.segments if row.scope.segment is ContractVenue.USD_M
+                )
+                assert account_segment.positions is not None
+                assert account_segment.position_mode is not None
+                mode_read = account_segment.position_mode
+                if kind == "recovered-risk-missing-mode-receipt":
+                    legacy_reader = BinanceReconReads(
+                        scope, reader=account_gate, clock=clock, listing=LISTING
+                    )
+                    legacy_mode = await legacy_reader.position_mode(
+                        deadline_ns=horizon.deadline_mono_ns
+                    )
+                    assert legacy_mode.snapshot is not None
+                    assert not legacy_mode.clock_receipts
+                    mode_read = CapturedRead(
+                        scope,
+                        clock.monotonic_ns(),
+                        VenueResult(legacy_mode.outcome, (legacy_mode.snapshot,)),
+                        complete=True,
+                    )
+
+                def retain_original_domain(writer: WriterConnection) -> None:
+                    with writer.transaction():
+                        from trader.store.repos.primary_recovery import (  # noqa: PLC0415 -- Actual Store fixture.
+                            record_account_position_captured,
+                        )
+
+                        record_account_position_captured(
+                            writer,
+                            clock,
+                            account_segment.positions,
+                            mode_read,
+                            BOOT_B,
+                            BTC,
+                            account_segment.algos,
+                            observation_domain=(
+                                BOOT_B,
+                                "time:[456]"
+                                if kind == "recovered-risk-other-domain"
+                                else "kernel-global",
+                            ),
+                        )
+
+                if kind != "recovered-risk-legacy":
+                    case.store.core_writer.call(retain_original_domain)
+                pack = producer.capture(
+                    producer_ref="test:actual-account-owner",
+                    observation_domain=(BOOT_B, "kernel-global"),
+                )
+                if kind == "recovered-risk-missing-algo-receipt":
+                    legacy_reader = BinanceReconReads(
+                        scope, reader=account_gate, clock=clock, listing=LISTING
+                    )
+                    legacy_algos = await legacy_reader.working_algos(
+                        BTC, deadline_ns=horizon.deadline_mono_ns
+                    )
+                    assert legacy_algos.snapshot is not None
+                    assert not legacy_algos.clock_receipts
+                    algo_read = CapturedRead(
+                        scope, clock.monotonic_ns(), legacy_algos, complete=True
+                    )
+
+                    def retain_without_algo_receipt(writer: WriterConnection) -> None:
+                        from trader.store.repos.primary_recovery import (  # noqa: PLC0415 -- Original Store transaction.
+                            record_account_position_captured,
+                        )
+
+                        with writer.transaction():
+                            record_account_position_captured(
+                                writer,
+                                clock,
+                                account_segment.positions,
+                                mode_read,
+                                BOOT_B,
+                                BTC,
+                                algo_read,
+                                observation_domain=(BOOT_B, "kernel-global"),
+                            )
+
+                    case.store.core_writer.call(retain_without_algo_receipt)
+                job = recovered_management_job(
+                    pack,
+                    provider_id=ProviderId.CODEX_CLI,
+                    account_id="acc_" + "0" * 26,
+                    model_id="gpt-5.2",
+                    original_request_ref=horizon.original_request_ref,
+                    deadline_utc_ns=horizon.deadline_utc_ns,
+                )
+                call = job.request
+                assert isinstance(call, ManagementCallRequest)
+                (position,) = case.store.core_writer.call(
+                    lambda writer: recovered_account_positions(AuditLog(writer, clock))
+                )
+                action = ReviewV2Position(
+                    position.trade_ref,
+                    position.state_ver,
+                    ReviewV2Action.TIGHTEN_STOP
+                    if kind == "recovered-risk-missing-algo-receipt"
+                    else ReviewV2Action.CLOSE,
+                    None,
+                    Decimal(59001) if kind == "recovered-risk-missing-algo-receipt" else None,
+                    None,
+                    ExitCategory.THESIS_INVALIDATED,
+                    (),
+                )
+                request_hash, result_hash = "1" * 64, "4" * 64
+                request = RecoveredManagementRequest(
+                    position=position,
+                    action=action,
+                    scope=call.scope,
+                    delivery_ref=content_id(
+                        "rvd_",
+                        {"request_record_hash": request_hash, "result_record_hash": result_hash},
+                    ),
+                    request_id=call.request_id,
+                    request_record_hash=request_hash,
+                    dispatch_record_hash="2" * 64,
+                    invocation_record_hash="3" * 64,
+                    result_record_hash=result_hash,
+                    horizon=None if kind == "recovered-risk-no-horizon" else horizon,
+                )
+                expected = case.bundle.repository.read(RiskBook.LIVE)
+                assert expected is not None
+                owner = NativeLocalStateSource(
+                    case.store,
+                    case.bundle.financial,
+                    machine,
+                    book=RiskBook.LIVE,
+                    venue_id=VenueId.BINANCE,
+                )
+                await owner.start(case.settings)
+                original_worker = owner._owned_jobs
+                entered, release = threading.Event(), threading.Event()
+                holder: asyncio.Task[None] | None = None
+                captured_freshness: list[object] = []
+                original_snapshot_read = recon_native.read_recovered_risk_snapshot
+
+                def observe_original_snapshot(*args: object) -> object:
+                    result = original_snapshot_read(*args)
+                    captured_freshness.append(result[3])
+                    return result
+
+                monkeypatch.setattr(
+                    recon_native, "read_recovered_risk_snapshot", observe_original_snapshot
+                )
+                bound_identity = Identity()
+                if kind in {"recovered-risk-bound-identity", "recovered-risk-other-identity"}:
+                    owner.bind_context_identity_reader(bound_identity)
+
+                class WaitingIdentity(Identity):
+                    def measure(self) -> ContextIdentity:
+                        entered.set()
+                        if not release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                            raise TimeoutError("test risk read release")
+                        return super().measure()
+
+                class DelayedSecondIdentity(Identity):
+                    calls = 0
+
+                    def measure(self) -> ContextIdentity:
+                        self.calls += 1
+                        if self.calls == 2:
+                            age_ms = case.settings.get(RECON_ACCOUNT_MAX_AGE_MS) + 1
+                            assert age_ms < FUNCTIONAL_JOURNAL_WAIT_MS
+                            clock.advance_ns(age_ms * 1_000_000)
+                        return super().measure()
+
+                try:
+                    identity = None if kind == "recovered-risk-no-identity" else Identity()
+                    if kind == "recovered-risk-bound-identity":
+                        identity = bound_identity
+                    if kind == "recovered-risk-cancel":
+                        identity = WaitingIdentity()
+                    if kind == "recovered-risk-identity-after-stale":
+                        identity = DelayedSecondIdentity()
+                    source = source_type(owner=owner, identity=identity)
+                    if kind == "recovered-risk-stale":
+                        age_ms = case.settings.get(RECON_ACCOUNT_MAX_AGE_MS) + 1
+                        assert age_ms < FUNCTIONAL_JOURNAL_WAIT_MS
+                        clock.advance_ns(age_ms * 1_000_000)
+                    if kind in {
+                        "recovered-risk-no-identity",
+                        "recovered-risk-no-horizon",
+                        "recovered-risk-other-identity",
+                    }:
+                        with pytest.raises(NativeReconHeldError, match="ORIGINAL_UNAVAILABLE"):
+                            await source.collect_recovered(request, expected.stamp)
+                        assert original_worker is not None
+                        assert not original_worker.uncollected
+                        return
+                    if kind == "recovered-risk-cancel":
+                        pending = asyncio.create_task(
+                            source.collect_recovered(request, expected.stamp)
+                        )
+                        assert await asyncio.to_thread(
+                            entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                        )
+                        assert original_worker is not None
+                        assert not original_worker._collect_lock.locked()
+                        pending.cancel()
+                        with pytest.raises(asyncio.CancelledError):
+                            await pending
+                        with pytest.raises(NativeReconHeldError, match="ORIGINAL_BUSY"):
+                            await source.collect_recovered(request, expected.stamp)
+                        release.set()
+                        await owner.quiesce()
+                        packet = owner.completed_recovered_risk_capture(request, expected.stamp)
+                    elif kind == "recovered-risk-writer-expired":
+                        writer = case.store.core_writer
+                        holding, queued, release_writer = (
+                            threading.Event(),
+                            threading.Event(),
+                            threading.Event(),
+                        )
+                        snapshot_calls: list[bool] = []
+
+                        def hold_writer(_writer: WriterConnection) -> None:
+                            holding.set()
+                            if not release_writer.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                                raise TimeoutError("test writer release")
+
+                        holder = asyncio.create_task(asyncio.to_thread(writer.call, hold_writer))
+                        assert await asyncio.to_thread(
+                            holding.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                        )
+                        original_submit = writer._submit_work
+                        original_read = recon_native.read_recovered_risk_snapshot
+
+                        def submit(operation: object) -> object:
+                            result = original_submit(operation)
+                            queued.set()
+                            return result
+
+                        def read(*args: object) -> object:
+                            snapshot_calls.append(True)
+                            return original_read(*args)
+
+                        monkeypatch.setattr(writer, "_submit_work", submit)
+                        monkeypatch.setattr(recon_native, "read_recovered_risk_snapshot", read)
+                        try:
+                            pending = asyncio.create_task(
+                                source.collect_recovered(request, expected.stamp)
+                            )
+                            assert await asyncio.to_thread(
+                                queued.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                            )
+                            clock.advance_ns(horizon.deadline_mono_ns - clock.monotonic_ns())
+                        finally:
+                            release_writer.set()
+                        await holder
+                        packet = await pending
+                        assert not snapshot_calls, "the original expired before Writer snapshot I/O"
+                        assert packet.monotonic_ns >= horizon.deadline_mono_ns
+                    elif kind == "recovered-risk-read-late":
+                        snapshot_done = threading.Event()
+                        original_read = recon_native.read_recovered_risk_snapshot
+
+                        def read_then_hold(*args: object) -> object:
+                            result = original_read(*args)
+                            snapshot_done.set()
+                            if not release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                                raise TimeoutError("test completed read release")
+                            return result
+
+                        monkeypatch.setattr(
+                            recon_native, "read_recovered_risk_snapshot", read_then_hold
+                        )
+                        pending = asyncio.create_task(
+                            source.collect_recovered(request, expected.stamp)
+                        )
+                        assert await asyncio.to_thread(
+                            snapshot_done.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                        )
+                        clock.advance_ns(horizon.deadline_mono_ns - clock.monotonic_ns())
+                        release.set()
+                        packet = await pending
+                        assert (
+                            horizon.remaining_ns(
+                                monotonic_ns=packet.monotonic_ns,
+                                boot_id=packet.boot_id,
+                                time_namespace=packet.time_namespace,
+                            )
+                            is None
+                        )
+                    else:
+                        packet = await source.collect_recovered(request, expected.stamp)
+                    assert isinstance(packet, RecoveredRiskPacket)
+                    assert packet.request is request
+                    assert packet.expected == expected.stamp
+                    assert packet.account_max_age_ns == (
+                        case.settings.get(RECON_ACCOUNT_MAX_AGE_MS) * 1_000_000
+                    )
+                    assert packet.account_freshness == (
+                        captured_freshness[0] if captured_freshness else None
+                    )
+                    if kind == "recovered-risk-legacy":
+                        assert packet.account_freshness is None
+                    elif kind not in {
+                        "recovered-risk-wrong-namespace",
+                        "recovered-risk-writer-expired",
+                    }:
+                        assert packet.account_freshness is not None
+                        assert packet.account_freshness.trade_ref == position.trade_ref
+                        assert packet.account_freshness.state_ver == position.state_ver
+                        assert packet.account_freshness.receive_boot_id == BOOT_B
+                        assert packet.account_freshness.time_namespace == (
+                            "time:[456]"
+                            if kind == "recovered-risk-other-domain"
+                            else "kernel-global"
+                        )
+                        (position_receipt,) = account_segment.positions.result.clock_receipts
+                        assert position_receipt.observation is not None
+                        assert packet.account_freshness.position_received_ns == (
+                            position_receipt.observation.point.monotonic_ns
+                        )
+                        if kind == "recovered-risk-missing-mode-receipt":
+                            assert packet.account_freshness.mode_received_ns is None
+                        else:
+                            (mode_receipt,) = account_segment.position_mode.result.clock_receipts
+                            assert mode_receipt.observation is not None
+                            assert packet.account_freshness.mode_received_ns == (
+                                mode_receipt.observation.point.monotonic_ns
+                            )
+                    if kind == "recovered-risk-missing-algo-receipt":
+                        assert position.stop_price == Decimal(59000)
+                        assert packet.account_freshness is not None
+                        assert packet.account_freshness.position_received_ns is not None
+                        assert packet.account_freshness.mode_received_ns is not None
+                        assert packet.account_freshness.algo_received_ns is None
+                    if kind in {
+                        "recovered-risk-wrong-namespace",
+                        "recovered-risk-writer-expired",
+                    }:
+                        assert packet.current is None
+                        assert packet.current_evidence_ref is None
+                    elif kind in {
+                        "recovered-risk-stale",
+                        "recovered-risk-read-late",
+                        "recovered-risk-legacy",
+                        "recovered-risk-missing-mode-receipt",
+                        "recovered-risk-identity-after-stale",
+                        "recovered-risk-other-domain",
+                    }:
+                        assert packet.current == position
+                        assert packet.current_evidence_ref is None
+                    else:
+                        assert packet.current == position
+                        assert packet.current_evidence_ref == call.scope.evidence_ref
+                    assert packet.core_utc_ns == clock.now_utc_ns()
+                    assert packet.monotonic_ns == clock.monotonic_ns()
+                    assert (packet.boot_id, packet.time_namespace) == (
+                        BOOT_B,
+                        "time:[123]"
+                        if kind == "recovered-risk-wrong-namespace"
+                        else "kernel-global",
+                    )
+                    assert packet.audit_utc_ns is None
+                    with pytest.raises(RecoveredRiskUnstampedError):
+                        recovered_audit_stamp(packet)
+                    assert owner._owned_jobs is original_worker
+                finally:
+                    release.set()
+                    if holder is not None and not holder.done():
+                        release_writer.set()
+                        await holder
+                    await owner.quiesce()
+
+            asyncio.run(exercise_recovered_risk_packet())
+            return
+
+        if kind in {
             "retained-horizon",
+            "retained-submit",
+            "retained-legacy",
+            "retained-identity-after-stale",
             "retained-wrong-boot",
             "retained-wrong-namespace",
             "retained-utc-expired",
@@ -240,13 +783,27 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                     "test:original-management-request", FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
                 )
                 try:
-                    if kind != "retained-horizon":
+                    if kind not in {
+                        "retained-horizon",
+                        "retained-submit",
+                        "retained-legacy",
+                        "retained-identity-after-stale",
+                    }:
                         calls: list[str] = []
                         original = producer.capture
 
-                        def capture(*, producer_ref: str) -> ManagementPack:
+                        def capture(
+                            *,
+                            producer_ref: str,
+                            observation_domain: tuple[str, str] | None = None,
+                            identity: ContextIdentityReader | None = None,
+                        ) -> ManagementPack:
                             calls.append(producer_ref)
-                            return original(producer_ref=producer_ref)
+                            return original(
+                                producer_ref=producer_ref,
+                                observation_domain=observation_domain,
+                                identity=identity,
+                            )
 
                         monkeypatch.setattr(producer, "capture", capture)
                         if kind == "retained-utc-expired":
@@ -260,14 +817,53 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                             )
                         assert not calls
                         return
+
+                    class DelayedIdentity(Identity):
+                        calls = 0
+
+                        def measure(self) -> ContextIdentity:
+                            self.calls += 1
+                            if self.calls == 2:
+                                age_ms = case.settings.get(RECON_ACCOUNT_MAX_AGE_MS) + 1
+                                assert age_ms < FUNCTIONAL_JOURNAL_WAIT_MS
+                                clock.advance_ns(age_ms * 1_000_000)
+                            return super().measure()
+
+                    if kind == "retained-identity-after-stale":
+                        with pytest.raises(
+                            RecoveredManagementUnavailableError,
+                            match="RECOVERED_MANAGEMENT_POSITION_STALE",
+                        ):
+                            await owner.capture_management_pack(
+                                producer=producer,
+                                producer_ref="test:actual-account-owner",
+                                horizon=horizon,
+                                identity=DelayedIdentity(),
+                            )
+                        return
+                    identity_reader = Identity()
+                    if kind in {"retained-submit", "retained-legacy"}:
+                        owner.bind_context_identity_reader(identity_reader)
                     receipt = await owner.capture_management_pack(
                         producer=producer,
                         producer_ref="test:actual-account-owner",
                         horizon=horizon,
-                        identity=Identity(),
+                        identity=identity_reader,
                     )
                     assert receipt.horizon is horizon
                     assert receipt.pack.native_document().positions[0].instrument == BTC
+                    if kind in {"retained-submit", "retained-legacy"}:
+                        monkeypatch.setattr(status_data, "_IdentityData", lambda: identity_reader)
+                        await _submit_actual_pack(
+                            tmp_path,
+                            owned_status_files,
+                            clock,
+                            receipt.pack,
+                            capture=receipt,
+                            capture_owner=owner,
+                            monkeypatch=monkeypatch,
+                            legacy=kind == "retained-legacy",
+                        )
                 finally:
                     await owner.quiesce()
 
@@ -279,6 +875,8 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
             "retained-timeout",
             "retained-success",
             "retained-error",
+            "retained-bound-identity",
+            "retained-other-identity",
         }:
 
             async def exercise_retained_capture() -> None:  # noqa: PLR0915 -- One original request and its complete worker lifecycle.
@@ -290,17 +888,29 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                     venue_id=VenueId.BINANCE,
                 )
                 await owner.start(case.settings)
+                identity_reader = Identity()
+                if kind in {"retained-bound-identity", "retained-other-identity"}:
+                    owner.bind_context_identity_reader(identity_reader)
                 entered, release = threading.Event(), threading.Event()
                 original = producer.capture
                 captured: list[ManagementPack] = []
                 worker_threads: list[int] = []
 
-                def delayed(*, producer_ref: str) -> ManagementPack:
+                def delayed(
+                    *,
+                    producer_ref: str,
+                    observation_domain: tuple[str, str] | None = None,
+                    identity: ContextIdentityReader | None = None,
+                ) -> ManagementPack:
                     worker_threads.append(threading.get_ident())
                     entered.set()
                     if not release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
                         raise TimeoutError("test capture release")
-                    pack = original(producer_ref=producer_ref)
+                    pack = original(
+                        producer_ref=producer_ref,
+                        observation_domain=observation_domain,
+                        identity=identity,
+                    )
                     captured.append(pack)
                     return pack
 
@@ -308,6 +918,20 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                 try:
                     capture = getattr(owner, "capture_management_pack", None)
                     assert callable(capture), "the native retained owner has no capture port"
+                    if kind == "retained-other-identity":
+                        with pytest.raises(NativeReconHeldError, match="PRODUCER_OWNER_REQUIRED"):
+                            await capture(
+                                producer=producer,
+                                producer_ref="test:actual-account-owner",
+                                horizon=original_horizon(
+                                    "test:original-management-request",
+                                    FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+                                ),
+                                identity=Identity(),
+                            )
+                        assert owner._owned_jobs is not None
+                        assert not owner._owned_jobs.uncollected
+                        return
                     # An already-expired positive horizon must start at or after monotonic zero.
                     clock.advance_ns(1)
                     with pytest.raises(TimeoutError, match="DEADLINE_EXPIRED"):
@@ -315,7 +939,7 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                             producer=producer,
                             producer_ref="test:actual-account-owner",
                             horizon=original_horizon("test:expired-original-request", 0),
-                            identity=Identity(),
+                            identity=identity_reader,
                         )
                     assert owner._owned_jobs is not None
                     assert not owner._owned_jobs.uncollected
@@ -330,7 +954,7 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                             producer=producer,
                             producer_ref="test:actual-account-owner",
                             horizon=horizon,
-                            identity=Identity(),
+                            identity=identity_reader,
                         )
                     )
                     assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
@@ -343,7 +967,7 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                             horizon=original_horizon(
                                 "test:other-original-request", wait_ms * 1_000_000
                             ),
-                            identity=Identity(),
+                            identity=identity_reader,
                         )
                     with pytest.raises(NativeReconHeldError, match="ORIGINAL_REQUEST_PENDING"):
                         owner.completed_management_capture(
@@ -354,7 +978,7 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                         release.set()
                         with pytest.raises(TimeoutError):
                             await task
-                    elif kind == "retained-success":
+                    elif kind in {"retained-success", "retained-bound-identity"}:
                         release.set()
                         receipt = await task
                         assert receipt.horizon is horizon
@@ -426,18 +1050,36 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
             return
         if kind == "stale":
             clock.advance_ns((case.settings.get(RECON_ACCOUNT_MAX_AGE_MS) + 1) * 1_000_000)
+        if kind in {"producer-legacy-clock-domain", "producer-other-clock-domain"}:
+            legacy_pack = producer.capture(
+                producer_ref="test:actual-account-owner",
+                observation_domain=(
+                    BOOT_B,
+                    "time:[456]" if kind == "producer-other-clock-domain" else "kernel-global",
+                ),
+            )
+            (legacy_position,) = legacy_pack.native_document().positions
+            assert legacy_position.present.mark_price == UNKNOWN
+            assert legacy_position.present.protection == UNKNOWN
+            return
         if kind == "no-current-time":
             case.bundle.repository.clock_source().invalidate()
             with pytest.raises(
                 RecoveredManagementUnavailableError, match="RECOVERED_MANAGEMENT_TIME_UNKNOWN"
             ):
-                producer.capture(producer_ref="test:actual-account-owner")
+                producer.capture(
+                    producer_ref="test:actual-account-owner",
+                    observation_domain=(BOOT_B, "kernel-global"),
+                )
             return
         if kind in {"stale", "other-boot"}:
             with pytest.raises(
                 RecoveredManagementUnavailableError, match="RECOVERED_MANAGEMENT_POSITION_STALE"
             ):
-                producer.capture(producer_ref="test:actual-account-owner")
+                producer.capture(
+                    producer_ref="test:actual-account-owner",
+                    observation_domain=(BOOT_B, "kernel-global"),
+                )
             return
 
         points: list[OwnedExchangeObservation] = []
@@ -452,7 +1094,10 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
 
         with monkeypatch.context() as patch:
             patch.setattr(clock_type, "observe", observed)
-            pack = producer.capture(producer_ref="test:actual-account-owner")
+            pack = producer.capture(
+                producer_ref="test:actual-account-owner",
+                observation_domain=(BOOT_B, "kernel-global"),
+            )
         assert len(points) == 1
         point = points[0].point
         assert point.estimate.offset_ns is not None
@@ -509,8 +1154,16 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
             asyncio.run(_submit_actual_pack(tmp_path, owned_status_files, clock, pack))
 
 
-async def _submit_actual_pack(
-    tmp_path: Path, status_files: Path, clock: ManualClock, pack: ManagementPack
+async def _submit_actual_pack(  # noqa: PLR0915 -- One real captured review and delivery lifecycle.
+    tmp_path: Path,
+    status_files: Path,
+    clock: ManualClock,
+    pack: ManagementPack,
+    *,
+    capture: ManagementCaptureReceipt | None = None,
+    capture_owner: NativeLocalStateSource | None = None,
+    monkeypatch: pytest.MonkeyPatch | None = None,
+    legacy: bool = False,
 ) -> None:
     """Use the existing journal, authenticated runner and P9 queue with the captured pack."""
     brain_dir = tmp_path / "brain"
@@ -532,24 +1185,61 @@ async def _submit_actual_pack(
             await asyncio.wait_for(channel.sent.get(), WAIT_S)
             runtime.receive(connected.session, connected.answer(clock, canary))
             assert await asyncio.wait_for(probe_future, WAIT_S) is not None
-            deadline = clock.now_utc_ns() + CALL_WINDOW_NS
-            job = recovered_management_job(
-                pack,
-                provider_id=P,
-                account_id=connected.account,
-                model_id=brain_records.MODEL,
-                original_request_ref="test:actual-original-review-request",
-                deadline_utc_ns=deadline,
+            deadline = (
+                clock.now_utc_ns() + CALL_WINDOW_NS
+                if capture is None
+                else capture.horizon.deadline_utc_ns
             )
-            future = submit_recovered_management(
-                runtime,
-                pack,
-                provider_id=P,
-                account_id=connected.account,
-                model_id=brain_records.MODEL,
-                original_request_ref="test:actual-original-review-request",
-                deadline_utc_ns=deadline,
+            request_ref = (
+                "test:actual-original-review-request"
+                if capture is None
+                else capture.horizon.original_request_ref
             )
+            options = {
+                "provider_id": P,
+                "account_id": connected.account,
+                "model_id": brain_records.MODEL,
+                "original_request_ref": request_ref,
+                "deadline_utc_ns": deadline,
+            }
+            if capture is None or legacy:
+                job = recovered_management_job(pack, **options)
+                assert job.management is not None
+                if legacy:
+                    assert capture is not None
+                    assert job.management.operation_horizon is None
+                future = submit_recovered_management(runtime, pack, **options)
+                if legacy:
+                    submission = runtime.management_review_submission(job.request.request_id)
+                    assert submission is not None
+                    assert type(submission.record) is ManagementReviewRecord
+                    assert not isinstance(submission.record, ManagementReviewRecordV2)
+            else:
+                assert capture_owner is not None
+                assert monkeypatch is not None
+                job = recovered_management_job(pack, operation_horizon=capture.horizon, **options)
+                assert job.management is not None
+                assert job.management.operation_horizon == capture.horizon
+                original_read = runtime.management_review_submission
+                observed: list[JournalEntry | None] = []
+
+                def read_submission(request_id: str) -> JournalEntry | None:
+                    assert capture_owner._management_capture is not None
+                    entry = original_read(request_id)
+                    observed.append(entry)
+                    return entry
+
+                monkeypatch.setattr(runtime, "management_review_submission", read_submission)
+                future = capture_owner.submit_captured_management(runtime=runtime, job=job)
+                assert len(observed) == 1
+                assert observed[0] is not None
+                record = observed[0].record
+                assert isinstance(record, ManagementReviewRecordV2)
+                assert record.operation_horizon == capture.horizon
+                assert record.scope == job.request.scope
+                assert record.pack_document.encode("ascii") == capture.pack.document
+                assert record.request_sha256 == request_sha256(job.request)
+                assert capture_owner._management_capture is None
             frame = await asyncio.wait_for(channel.sent.get(), WAIT_S)
             invocation = frame.body
             assert type(invocation) is BrainInvocationV1

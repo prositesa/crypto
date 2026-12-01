@@ -19,8 +19,10 @@ from trader.store.audit_db import AuditLog
 from trader.store.repos.order_machine import OrderMachineRepository
 from trader.store.repos.primary_recovery import (
     AccountPositionClockSnapshot,
+    AccountPositionFreshnessSnapshot,
     account_position_clock_snapshot,
     account_position_evidence_ref,
+    account_position_freshness_snapshot,
     recovered_account_positions,
 )
 from trader.store.runtime import ExecutionStoreRuntime
@@ -45,6 +47,7 @@ from trader_domain.canonical_json import content_id
 from trader_domain.clock_service import ObservedExchangeTime, OwnedExchangeObservation
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import PositionDirection
+from trader_domain.management_horizon import ManagementOperationHorizonV1
 from trader_domain.venue_models import VenueReadClockReceipt, VenueScope
 from trader_domain.venues import VenueId
 
@@ -53,6 +56,7 @@ if TYPE_CHECKING:
 
     from trader.agent.brain.runtime import BrainRuntime, CallReceipt
     from trader.store.connection import WriterConnection
+    from trader.sys.service.brain_account_context import ContextIdentityReader
     from trader_domain.brain_catalog import ProviderId
     from trader_domain.recovered_primary import RecoveredAccountPosition
     from trader_domain.risk_inputs import InstrumentRiskSpec
@@ -66,6 +70,7 @@ class RecoveredManagementUnavailableError(RuntimeError):
 class _PositionEvidence:
     position: RecoveredAccountPosition
     clock: AccountPositionClockSnapshot | None
+    freshness: AccountPositionFreshnessSnapshot | None
     evidence_ref: str
 
 
@@ -84,15 +89,31 @@ def _fresh_receipt(
     read_id: str,
     *,
     boot_id: str,
+    freshness: AccountPositionFreshnessSnapshot | None,
+    observation_domain: tuple[str, str] | None,
     now: OwnedExchangeObservation,
     max_age_ns: int,
 ) -> VenueReadClockReceipt | None:
-    if snapshot is None or snapshot.receive_boot_id != boot_id:
+    if (
+        snapshot is None
+        or freshness is None
+        or observation_domain is None
+        or snapshot.receive_boot_id != boot_id
+        or (freshness.receive_boot_id, freshness.time_namespace) != observation_domain
+        or observation_domain[0] != boot_id
+    ):
         return None
     matches = tuple(row for row in snapshot.receipts if row.read_id == read_id)
     if len(matches) != 1 or matches[0].observation is None:
         return None
     observed = matches[0].observation
+    original_ns = (
+        freshness.position_received_ns
+        if read_id == "BN-UM-R-POSITION-RISK"
+        else freshness.algo_received_ns
+    )
+    if original_ns is None or observed.point.monotonic_ns != original_ns:
+        return None
     elapsed = now.point.monotonic_ns - observed.point.monotonic_ns
     if elapsed < 0 or elapsed > max_age_ns:
         return None
@@ -160,6 +181,7 @@ class RecoveredManagementPackSource:
                 _PositionEvidence(
                     row,
                     account_position_clock_snapshot(audit, row.trade_ref),
+                    account_position_freshness_snapshot(audit, row.trade_ref),
                     account_position_evidence_ref(audit, (row.trade_ref,)),
                 )
                 for row in rows
@@ -167,15 +189,26 @@ class RecoveredManagementPackSource:
             evidence,
         )
 
-    def capture(self, *, producer_ref: str) -> ManagementPack:
+    def capture(
+        self,
+        *,
+        producer_ref: str,
+        observation_domain: tuple[str, str] | None = None,
+        identity: ContextIdentityReader | None = None,
+    ) -> ManagementPack:
         """Read durable facts once and project one actual current owned clock point."""
         rows, evidence = self._store.core_writer.call(self._read)
         specs = tuple(self._instruments.instrument(row.position.position.key) for row in rows)
+        if identity is not None:
+            after = identity.measure()
+            if observation_domain != (after.boot_id, after.time_namespace):
+                raise RecoveredManagementUnavailableError("RECOVERED_MANAGEMENT_DOMAIN_CHANGED")
         now = self._exchange_time.observe()
         if now.source is not VenueId.BINANCE or (as_of := _corrected(now)) is None:
             raise RecoveredManagementUnavailableError("RECOVERED_MANAGEMENT_TIME_UNKNOWN")
         positions = tuple(
-            self._position(item, now, spec) for item, spec in zip(rows, specs, strict=True)
+            self._position(item, now, spec, observation_domain)
+            for item, spec in zip(rows, specs, strict=True)
         )
         return management_pack_of(
             book=self._scope.book,
@@ -190,18 +223,30 @@ class RecoveredManagementPackSource:
         held: _PositionEvidence,
         now: OwnedExchangeObservation,
         spec: InstrumentRiskSpec | None,
+        observation_domain: tuple[str, str] | None,
     ) -> ManagementPositionV1:
         position, snapshot = held.position.position, held.clock
         read = _fresh_receipt(
             snapshot,
             "BN-UM-R-POSITION-RISK",
             boot_id=self._machine.boot_id,
+            freshness=held.freshness,
+            observation_domain=observation_domain,
             now=now,
             max_age_ns=self._max_age_ns,
         )
-        if read is None:
+        if (
+            read is None
+            and held.freshness is not None
+            and observation_domain is not None
+            and (
+                observation_domain
+                == (held.freshness.receive_boot_id, held.freshness.time_namespace)
+                or observation_domain[0] != self._machine.boot_id
+            )
+        ):
             raise RecoveredManagementUnavailableError("RECOVERED_MANAGEMENT_POSITION_STALE")
-        mark_time = _corrected(read.observation)
+        mark_time = None if read is None else _corrected(read.observation)
         current_time = _corrected(now)
         if mark_time is not None and current_time is not None and mark_time > current_time:
             mark_time = None
@@ -218,6 +263,8 @@ class RecoveredManagementPackSource:
             snapshot,
             "BN-UM-R-OPEN-ALGO-ORDERS",
             boot_id=self._machine.boot_id,
+            freshness=held.freshness,
+            observation_domain=observation_domain,
             now=now,
             max_age_ns=self._max_age_ns,
         )
@@ -281,6 +328,7 @@ def recovered_management_job(
     model_id: str,
     original_request_ref: str,
     deadline_utc_ns: int,
+    operation_horizon: ManagementOperationHorizonV1 | None = None,
 ) -> BrainJob:
     """Build the existing management job from an explicit routing/deadline owner."""
     scope = management_scope_of(
@@ -312,7 +360,7 @@ def recovered_management_job(
         pack=None,
         probe_echo=None,
         invocation=InvocationIntent(InvocationKind.FINAL, probe_only=False),
-        management=PreparedManagementContext(request, pack),
+        management=PreparedManagementContext(request, pack, operation_horizon=operation_horizon),
     )
 
 
@@ -325,6 +373,7 @@ def submit_recovered_management(
     model_id: str,
     original_request_ref: str,
     deadline_utc_ns: int,
+    operation_horizon: ManagementOperationHorizonV1 | None = None,
 ) -> Future[CallReceipt]:
     """Use the one existing P9 queue and its durable request/debit lifecycle."""
     return runtime.submit_management_review_job(
@@ -335,5 +384,6 @@ def submit_recovered_management(
             model_id=model_id,
             original_request_ref=original_request_ref,
             deadline_utc_ns=deadline_utc_ns,
+            operation_horizon=operation_horizon,
         )
     )

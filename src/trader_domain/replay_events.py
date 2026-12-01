@@ -20,7 +20,7 @@ from trader_domain.clock import NS_PER_MS, NS_PER_S
 from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import InstrumentSpec, Side
 from trader_domain.lab_vocab import LabModel, Nanoseconds, RawDecimal, Ref
-from trader_domain.manage_vocab import FundingModel
+from trader_domain.risk_money import FundingModel
 from trader_domain.venues import InstrumentKey
 
 STATISTICS_LAG_NS = 900 * NS_PER_S

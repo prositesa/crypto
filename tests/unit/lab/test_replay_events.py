@@ -13,7 +13,6 @@ from tests.unit.lab import FAMILY, KEY, make_candle, make_filters
 from trader_domain.clock import NS_PER_MS, NS_PER_S
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import Side
-from trader_domain.manage_vocab import FundingModel
 from trader_domain.replay_events import (
     AggTradePrint,
     AvailabilityPolicy,
@@ -29,6 +28,7 @@ from trader_domain.replay_events import (
     ordered_events,
     parse_event,
 )
+from trader_domain.risk_money import FundingModel
 from trader_domain.venues import InstrumentKey
 
 

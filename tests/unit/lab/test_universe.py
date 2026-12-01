@@ -90,9 +90,9 @@ def test_delisted_archive_epoch_is_selected_before_end_without_current_status_fi
 
 
 def test_new_listing_boundary_and_other_contract_segment_are_exact() -> None:
-    inverse = _epoch("btc-inverse", "BTCUSDT", 10, 20, ContractVenue.COIN_M)
-    index = UniverseIndex(_manifest(extra=(inverse,)))
-    key = InstrumentKey(ContractVenue.COIN_M, "BTCUSDT")
+    other = _epoch("btc-bybit", "BTCUSDT", 10, 20, ContractVenue.BYBIT_LINEAR)
+    index = UniverseIndex(_manifest(extra=(other,)))
+    key = InstrumentKey(ContractVenue.BYBIT_LINEAR, "BTCUSDT")
     assert index.instrument_at(key, 9).epoch is None
     assert index.instrument_at(key, 10).epoch is not None
     assert index.instrument_at(key, 19).epoch is not None

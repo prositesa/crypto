@@ -137,7 +137,9 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
         if name == "unshare":
             states[int(args[0])] += 1  # type: ignore[call-overload]
         if name == "mount" and args[3] == probe._MS_BIND:
-            fd = int(os.fsdecode(args[0]).rsplit("/", 1)[1])
+            source = args[0]
+            assert isinstance(source, bytes)
+            fd = int(os.fsdecode(source).rsplit("/", 1)[1])
             info = original_fstat(fd)
             bound_identities.append((info.st_dev, info.st_ino))
         if (
@@ -165,7 +167,7 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
     monkeypatch.setattr(probe, "_load_artifacts", stop_after_verified)
     try:
         control = ModuleType("control")
-        control._role_active = lambda _timer: None
+        control.__dict__["_role_active"] = lambda _timer: None
         if case == "parent_changed":
             parent_identity = (parent_identity[0], parent_identity[1] + 1, *parent_identity[2:])
         result = probe.child(

@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- P6 ARM ENGINE CHECKPOINT 2026-12-02 (Root Codex 01a23026 / win-naji): native68 measured writable cgroup2 membership /init; reviewed parent/fence ddfd passed41 x86. Actual ef81 then reached private NET/cgroup ownership but fresh cgroup2 mount failed EBUSY before Docker; owned cgroup removed and cleanup COMPLETE (archive9b0b1a78). Reviewed103ad binds only the held owned subtree in the private mount namespace, verifies inode/filesystem/NOSUID/NODEV/NOEXEC/root membership and retains retirement on failure. BEFORE1RED/AFTER24PASS retain exact archives; no host changes, deadline increase, native success or IMAGE claim. Root source review CLOSED0; original native diagnostic is next.
+- P6 ARM ENGINE CHECKPOINT 2026-12-02 (Root Codex 01a23026 / win-naji): actual9e63 bind failed EINVAL before Docker, clean source and cleanup COMPLETE (archive96806443). Reviewed135d reopens the same owned group after NEWNS via original validated parent/name, checks identities/cgroup2 and binds that new mount view; oldFD keeps original ownership/retirement. Seam BEFORE1RED/AFTER48PASS retain exact sources; Root normal-import strict3 and Ruff pass after two test-only narrowings. Root source review CLOSED0. Actual kernel/daemon, IMAGE/build egress and phase acceptance OPEN; no host changes, fallback, limit or deadline increase.
 
 
 

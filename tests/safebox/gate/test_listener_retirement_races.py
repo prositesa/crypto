@@ -411,5 +411,73 @@ def test_maintenance_socket_close_failure_still_retires_its_worker(
         client.close()
         if not lease.closed:
             lease.close()
+        if listener._listener_close_error is primary:
+            with pytest.raises(OSError, match="public close uncertainty") as repeated:
+                listener.stop()
+            assert repeated.value is primary
+            # This fixture injected the error only after its real socket close.
+            assert original_socket.fileno() == -1
+            listener._maintenance_owner.close()
+        else:
+            listener.stop()
+    assert not path.exists()
+
+
+def test_concurrent_stops_keep_one_actual_maintenance_owner(tmp_path: Path) -> None:
+    from tests.safebox.test_unrestored_root_runtime import maintenance  # noqa: PLC0415 -- Existing Root owner fixture.
+
+    path = tmp_path / "root.sock"
+    listener = maintenance(path)
+    listener.start_root_maintenance(SystemClock())
+    original_socket = listener._socket
+    assert original_socket is not None
+    entered, release, closed = threading.Event(), threading.Event(), threading.Event()
+    client, accepted = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+    policy = listener._admission.policy.peers[0]
+    lease = listener._admission._reserve(accepted, policy, os.getpid())
+    calls: list[int] = []
+    first: list[BaseException | None] = []
+    second: list[BaseException | None] = []
+
+    def handler(_lease: AcceptedConnection) -> None:
+        entered.set()
+        assert release.wait(_WAIT)
+
+    class ObservedClose:
+        def close(self) -> None:
+            calls.append(1)
+            original_socket.close()
+            closed.set()
+
+    listener._handler = handler
+    worker: threading.Thread | None = None
+    stoppers: list[threading.Thread] = []
+    try:
+        listener._spawn(lease)
+        worker = listener._live[lease]
+        assert entered.wait(_WAIT)
+        listener._socket = ObservedClose()  # type: ignore[assignment]  # Real close with a test-owned observation.
+        stoppers.append(stopping(listener, first))
+        assert closed.wait(_WAIT)
+        stoppers.append(stopping(listener, second))
+        for thread in stoppers:
+            join(thread)
+        assert calls == [1]
+        assert len(first) == len(second) == 1
+        assert isinstance(first[0], ServerError)
+        assert isinstance(second[0], ServerError)
+        assert worker.is_alive()
+        assert path.is_socket()
+        os.fstat(listener._maintenance_owner.lock)
+    finally:
+        release.set()
+        if worker is not None:
+            join(worker)
+        for thread in stoppers:
+            join(thread)
+        client.close()
+        if not lease.closed:
+            lease.close()
+        listener._socket = original_socket
         listener.stop()
     assert not path.exists()

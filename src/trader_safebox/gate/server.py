@@ -1017,14 +1017,36 @@ def _clear_stale(address: str) -> None:
 def _bind(address: str, mode: int | None) -> socket.socket:
     _clear_stale(address)
     listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    bound: tuple[int, int] | None = None
     try:
         listener.bind(address)
+        if not address.startswith("\0"):
+            info = Path(address).stat(follow_symlinks=False)
+            if not stat.S_ISSOCK(info.st_mode):
+                raise ServerError("local listener path replacement retained")  # noqa: TRY301 -- Preserve the bound socket's cleanup on refusal.
+            bound = info.st_dev, info.st_ino
         if mode is not None and not address.startswith("\0"):
             Path(address).chmod(mode)
         listener.listen(BACKLOG)
         listener.settimeout(ACCEPT_POLL_S)
-    except BaseException:
-        listener.close()
+    except BaseException as primary:
+        failures: list[BaseException] = []
+        try:
+            listener.close()
+        except BaseException as error:  # noqa: BLE001 -- Preserve both the bind failure and actual descriptor debt.
+            failures.append(error)
+        if bound is not None:
+            path = Path(address)
+            try:
+                current = path.stat(follow_symlinks=False)
+                if stat.S_ISSOCK(current.st_mode) and (current.st_dev, current.st_ino) == bound:
+                    path.unlink()
+            except FileNotFoundError:
+                pass
+            except BaseException as error:  # noqa: BLE001 -- Preserve both independent cleanup failures.
+                failures.append(error)
+        if failures:
+            raise BaseExceptionGroup("listener bind and retirement", [primary, *failures]) from None
         raise
     return listener
 
@@ -1228,6 +1250,15 @@ class _MaintenanceRootOwner:
                 raise failure
 
 
+class _StopTicket:
+    """One actual stop owner and the result seen by concurrent callers."""
+
+    def __init__(self) -> None:
+        self.done = threading.Event()
+        self.error: BaseException | None = None
+        self.retirement_attempted = False
+
+
 class Listener:
     """One AF_UNIX listener of the matrix: admission at accept, one thread per connection."""
 
@@ -1255,6 +1286,10 @@ class Listener:
         self.refusals = AcceptRefusals(socket_name, events, clock)
         self._stopping = threading.Event()
         self._lock = threading.Lock()
+        self._start_done: threading.Event | None = None
+        self._stop_ticket: _StopTicket | None = None
+        self._listener_close_attempted = False
+        self._listener_close_error: BaseException | None = None
         self._live: dict[AcceptedConnection, threading.Thread] = {}
         self._starting: dict[threading.Thread, threading.Event] = {}
         self._handshake_live: dict[socket.socket, threading.Thread] = {}
@@ -1299,14 +1334,30 @@ class Listener:
     def connection_count(self) -> int:
         return self._admission.connection_count
 
+    def _begin_start(self) -> threading.Event:
+        with self._lock:
+            if self._stopping.is_set() or self._start_done is not None:
+                raise ServerError("listener start unavailable")
+            if self._socket is not None:
+                raise ServerError("already listening")
+            done = threading.Event()
+            self._start_done = done
+            return done
+
+    def _finish_start(self, done: threading.Event) -> bool:
+        with self._lock:
+            stopping = self._stopping.is_set()
+            self._start_done = None
+            done.set()
+            return stopping
+
     def start(self, protected: Protected) -> None:
         """Bind and listen; only after the protect phase (4.4 rule 5)."""
         if type(protected) is not Protected:
             raise ProtectError("listen only after protect")
-        if self._socket is not None:
-            raise ServerError("already listening")
-        self._socket = _bind(self._address, self._mode)
+        done = self._begin_start()
         try:
+            self._socket = _bind(self._address, self._mode)
             if not self._address.startswith("\0"):
                 bound = Path(self._address).stat(follow_symlinks=False)
                 self._bound_path = bound.st_dev, bound.st_ino
@@ -1315,6 +1366,9 @@ class Listener:
             )
             self._thread.start()
         except BaseException as primary:
+            self._finish_start(done)
+            if self._socket is None:
+                raise
             try:
                 self.stop()
             except BaseException as cleanup:  # noqa: BLE001 -- Preserve both the primary and retirement debt.
@@ -1322,6 +1376,9 @@ class Listener:
                     "listener start and retirement", [primary, cleanup]
                 ) from None
             raise
+        if self._finish_start(done):
+            self.stop()
+            raise ServerError("listener stopped during start")
 
     def start_root_maintenance(
         self,
@@ -1351,10 +1408,6 @@ class Listener:
             raise ServerError("maintenance init owner refused")
         if import_owner is not None and init_owner is None:
             raise ServerError("maintenance import needs the init owner")
-        if self._socket is not None:
-            raise ServerError("already listening")
-        owner = _MaintenanceRootOwner(self._address)
-        self._maintenance_owner = owner
         if (
             self._name != ROOT_SOCKET
             or self._mode != ROOT_MODE
@@ -1364,33 +1417,40 @@ class Listener:
             or self._stopping.is_set()
         ):
             raise ServerError("maintenance is root.sock only")
-        if init_owner is not None:
-            self._handler = serve_root_init(
-                init_owner.handle,
-                clock,
-                importer=None if import_owner is None else import_owner.handle,
-                tls_initializer=None if tls_owner is None else tls_owner.handle,
-            )
-        else:
-            self._handler = serve_root({}, clock)
+        done = self._begin_start()
         try:
+            owner = _MaintenanceRootOwner(self._address)
+            self._maintenance_owner = owner
+            if init_owner is not None:
+                self._handler = serve_root_init(
+                    init_owner.handle,
+                    clock,
+                    importer=None if import_owner is None else import_owner.handle,
+                    tls_initializer=None if tls_owner is None else tls_owner.handle,
+                )
+            else:
+                self._handler = serve_root({}, clock)
             self._socket = owner.open()
             self._thread = threading.Thread(
                 target=self._accept_loop, name="sbox-maintenance-root", daemon=True
             )
             self._thread.start()
         except BaseException as primary:
+            self._finish_start(done)
             try:
-                self._stop_root_maintenance(owner)
+                self.stop()
             except BaseException as cleanup:  # noqa: BLE001 -- Preserve both the primary and retirement debt.
                 raise BaseExceptionGroup(
                     "maintenance start and retirement", [primary, cleanup]
                 ) from None
             raise
+        if self._finish_start(done):
+            self.stop()
+            raise ServerError("listener stopped during start")
 
-    def _stop_root_maintenance(self, owner: _MaintenanceRootOwner) -> None:
+    def _stop_root_maintenance(self, owner: _MaintenanceRootOwner, deadline: int) -> None:
         # The maintenance pathname and lock remain owned if any worker survives.
-        self._stop_threads()
+        self._stop_threads(deadline)
         owner.close()
 
     def _accept_loop(self) -> None:
@@ -1526,17 +1586,21 @@ class Listener:
             with self._lock:
                 self._live.pop(lease, None)
 
-    def _stop_threads(self) -> None:  # noqa: C901, PLR0912 -- Every owned wake and retirement is attempted independently.
-        self._stopping.set()
+    def _stop_threads(self, deadline: int) -> None:  # noqa: C901, PLR0912, PLR0915 -- Every owned wake and retirement is attempted independently.
         failures: list[BaseException] = []
-        if self._socket is not None:
+        if self._listener_close_error is not None:
+            failures.append(self._listener_close_error)
+        elif self._socket is not None and not self._listener_close_attempted:
+            self._listener_close_attempted = True
             try:
                 self._socket.close()
             except BaseException as error:  # noqa: BLE001 -- A failed close cannot skip the other owned retirements.
+                self._listener_close_error = error
                 failures.append(error)
         if self._thread is not None and self._thread.ident is not None:
             try:
-                self._thread.join(THREAD_JOIN_S)
+                remaining = max(0, deadline - SystemClock().monotonic_ns()) / (1000 * _NS_PER_MS)
+                self._thread.join(min(THREAD_JOIN_S, remaining))
             except BaseException as error:  # noqa: BLE001 -- Keep retiring independent owned workers.
                 failures.append(error)
         with self._lock:
@@ -1585,12 +1649,12 @@ class Listener:
         if failures:
             raise BaseExceptionGroup("listener retirement", failures)
 
-    def stop(self) -> None:
+    def _stop_owned(self, deadline: int) -> None:
         owner = getattr(self, "_maintenance_owner", None)
         if isinstance(owner, _MaintenanceRootOwner):
-            self._stop_root_maintenance(owner)
+            self._stop_root_maintenance(owner, deadline)
             return
-        self._stop_threads()
+        self._stop_threads(deadline)
         if not self._address.startswith("\0"):
             path = Path(self._address)
             try:
@@ -1603,6 +1667,44 @@ class Listener:
             ):
                 raise ServerError("local listener path replacement retained")
             path.unlink()
+
+    def stop(self) -> None:
+        clock = SystemClock()
+        deadline = clock.monotonic_ns() + int(THREAD_JOIN_S * 1000) * _NS_PER_MS
+        while True:
+            with self._lock:
+                self._stopping.set()
+                starting = self._start_done
+                ticket = self._stop_ticket
+                owned = ticket is None
+                if ticket is None:
+                    ticket = _StopTicket()
+                    self._stop_ticket = ticket
+            if owned:
+                break
+            remaining = max(0, deadline - clock.monotonic_ns()) / (1000 * _NS_PER_MS)
+            if not ticket.done.wait(min(THREAD_JOIN_S, remaining)):
+                raise ServerError("listener retirement unconfirmed")
+            if ticket.error is not None:
+                if not ticket.retirement_attempted and clock.monotonic_ns() < deadline:
+                    continue
+                raise ticket.error
+            return
+        try:
+            if starting is not None:
+                remaining = max(0, deadline - clock.monotonic_ns()) / (1000 * _NS_PER_MS)
+                if not starting.wait(min(THREAD_JOIN_S, remaining)):
+                    raise ServerError("listener retirement unconfirmed")  # noqa: TRY301 -- Record this owner's exact failure before waking waiters.
+            ticket.retirement_attempted = True
+            self._stop_owned(deadline)
+        except BaseException as error:
+            with self._lock:
+                ticket.error = error
+            raise
+        finally:
+            with self._lock:
+                self._stop_ticket = None
+                ticket.done.set()
 
 
 def serve_gate(pipeline: GateWrite, clock: Clock) -> ConnectionHandler:

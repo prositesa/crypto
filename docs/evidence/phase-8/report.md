@@ -12,14 +12,17 @@ The ordinary merge `fffc888a24` includes current main `ec3eb9b012`; its conflict
 resolution retains the current P8 row and the new P9 owner/decision unchanged.
 Both PR53 and PR143 heads are in its ancestry. The earlier sections below retain the
 results and limitations on the versions that produced them.
+The later ordinary merge `4ee4a73ec4` includes main `96b7ed5517`. Selected-model
+source `48d506940b` / tree `551b16522433466c090982d83a8473608b1bc163` has completed
+the affected checks recorded below; these component results do not close the phase.
 
 | Scope | Evidence now available | Remaining acceptance |
 |---|---|---|
 | Gemini / agy | Two offline builds of 1.4.10 from the pinned 63,116,831-byte vendor archive matched byte for byte. Each bundle is 62,403,283 bytes, SHA256 `f52be86111957c67a4397be5ea648573fca0bd1717a706a9de8d2786cce61de0`. Canonical receipt `.cache/integration/p8-resume-20261201/agy-two-build.json`, SHA256 `3bf657fcb759df403e231899b3701a7b13fc3fafe8176131e5c5053301f02546`. | Measure the installed tree, bind it to the installer, capture the pinned version and record the Gemini prediction, tile and rollback in B12. |
-| Ollama | The former catalog's model-store component passed nine native transactions; it does not qualify Gemma. The CPU-server bundle has two identical Linux builds and official x86 A368/B1904 passes. Isolated v2 parser and cleanup/staging diagnostics passed 46 and 50 cases respectively. Operational approval remains empty. | Complete the closed Gemma data contract and its own artefact qualification; finish common installer admission/IMAGE lifecycle proof, then install the server under UID1109 on test3. Verify effective prompt handling and measure the selected Llama/Jackrong/Gemma set under full bot/CLI load. |
+| Ollama | CPU-server builds match; official x86 A368/B1904 passed. The selected Gemma contract on `48d506940b` passed x86 A232/B2672 (one allowed router-only skip), native A232 and all nine native filesystem transactions. The native five-file DIAG passed 518; it is non-qualifying. All original Gemma input bytes are verified. Isolated installer diagnostics passed 46/50; operational approval remains empty. | Finish Gemma's two-build artefact proof and common installer admission/IMAGE lifecycle proof, then install the server under UID1109 on test3. Prove effective prompts, role correctness and bounded call/thread behavior; all three models stay resident without eviction with `keep_alive=-1` and `OLLAMA_MAX_LOADED_MODELS=3`. Measure latency and the resident total under full bot/CLI load, raised Ollama `oom_score_adj` and the monitored free-memory floor. |
 | Kimi | The offline pre-call check verifies all 15 unconditional tool denials, telemetry and update settings for 2.1.1. Prepared spec and parser work uses the pinned package serializer; it grants no execution profile. | Adopt the prepared spec/parser and pre-call check at the P6-owned launch boundary, prove hooks are absent, and qualify the real runner and wire captures at official sign-in. |
-| Codex, Grok and Copilot | The Codex/Grok parsing and fixtures and pinned Copilot package are available. Copilot prep binds both home variables to the leased account and verifies both automatic-update switches. Prepared Copilot metadata/parser work keeps the existing SafeBox execution table unchanged. | Connect the Copilot check at the launch boundary. Adopt the prepared Copilot spec/parser and finish authenticated captures, native installed-tree and runner checks and the canaries. Determine quotas only from observed output. |
-| Shared exit | OpenMausBot's reference comparison is recorded below. The user owns the single end-of-build portal sign-in session. | Complete P6/P7 and the Phase 9 discussion-room dependency for B12, native PAPER order and restart/recovery, applicable mutations and exit rows, the final x86/native qualification, review, verified merge and release. Register and present the actual Phase 8 exit names at closure. |
+| Codex, Grok and Copilot | The Codex/Grok parsing and fixtures and pinned Copilot package are available. Copilot prep binds both home variables to the leased account and verifies both automatic-update switches. Prepared Copilot metadata/parser work keeps the existing SafeBox execution table unchanged. | Connect the Copilot check and prepared spec/parser at the launch boundary. Capture the pinned CLIs' S01/S02/S10 or S11 events once at the end-of-build portal session; include exact Codex argv/device-auth/sign-out and musl behavior, authenticated Grok tool rejection and its status consumer. Finish installed-tree/runner checks and canaries. Determine quotas only from naturally observed output. |
+| Shared exit | OpenMausBot is the single allocated P8 external-project row, completed as REFERENCE_ONLY; its comparison is recorded below. The user owns the single end-of-build portal sign-in session. | Complete P6/P7 and the Phase 9 discussion-room dependency for B12, native PAPER order and restart/recovery, applicable mutations and exit rows, the final x86/native qualification, review, verified merge and release. Present and register P8's exact exit names alongside existing COMMON3 with that closure; this creates no extra gate or sign-in session. |
 
 The controlling sources are the master prompt §§79–80 and 84, ARCHITECTURE AR-P-08,
 AI_PROVIDERS, the user decisions in `docs/spec/readme-answers.md`, the brain plan B5/B6 and
@@ -39,8 +42,10 @@ old 7–9 GB estimate for the former Qwen/Llama/Jackrong set. Its authenticated 
 occupy 6,047,452,672 bytes (5.632 GiB) on disk. Including the two projectors raises the
 total to 7,085,684,224 bytes (6.599 GiB). Those figures do not describe the new Gemma
 set and cannot qualify it. Gemma's verified small manifest declares a 5,493,439,296-byte
-main model, 991,552,256-byte projector and 98,653,280-byte draft model. No Gemma weights
-have been downloaded or hashed. Measure actual resident memory, context buffers and
+main model, 991,552,256-byte projector and 98,653,280-byte draft model. All seven
+descriptor files now match their complete original bytes and SHA256 values, totaling
+6,583,656,505 bytes; the separate original child manifest is 1,552 bytes. This is
+source acquisition evidence, not a resident-memory measurement. Measure actual context buffers and
 the remaining bot and CLI workload after qualifying its original distribution.
 
 ### Cross-phase requirements checked against the source
@@ -74,7 +79,8 @@ the remaining bot and CLI workload after qualifying its original distribution.
 
 All five subscription CLI packages, the CPU-server package and the Llama/Jackrong
 packages were built twice; each pair matched exactly. The old Qwen pair remains
-historical unselected evidence. Gemma is not built yet. The original five CLI encoder
+historical unselected evidence. Gemma's verified input receipt is recorded below; its
+two-build result is still separate. The original five CLI encoder
 paths remain byte-identical after the added closed Ollama branch.
 
 | Input | Bundle bytes | Bundle SHA256 |
@@ -150,7 +156,7 @@ pre-gate on `27ef183004` passed and selected nine paths for leg B and one for le
 
 ### December 1 continuation and measured failures
 
-Current main through `de8d013aa9` is incorporated by the ordinary merge `eed8c0c2e6`.
+At that earlier checkpoint, main through `de8d013aa9` was incorporated by `eed8c0c2e6`.
 P7 now uses test2; P8 retains test3. A passive test3 check returned hostname
 `trader-test3`, UID0, no held lslocks and the same 4 GiB memory limit.
 
@@ -206,8 +212,8 @@ transactions and records actual namespace removal. On exact `f0be7f3e17`, base
 The SI5 product source, dependencies, configuration and benchmark are unchanged
 between these two heads. That does not establish a load-related cause. P6 retains
 the measured RED and owns its treatment in the existing unified calibration/train;
-there is no benchmark retry or raised limit. The remaining native B nodes are being
-checked separately as an explicitly non-qualifying diagnostic. They cannot make
+there is no benchmark retry or raised limit. The remaining original native B nodes
+completed separately as an explicitly non-qualifying diagnostic. They cannot make
 the full native leg GREEN.
 
 The canonical qualification tools now support this fixed component alongside P7's
@@ -220,8 +226,8 @@ and Root policy, based on exact PR217 `15b8ee34d8` in an isolated P8 worktree. T
 common builder keeps the original five provider encoders and v1 hashes unchanged,
 the `trader.cli-bundle.v1` envelope and 512 MiB output cap. Only this pinned row
 uses `trader.cli-tree.v2` / `brain.cli.tree.v2`, preserving vendor CPU files, four
-licenses and eleven literal library links. Real archive builds, installed-tree
-measurement, actual server/render and inference remain OPEN. P6 retains final
+licenses and eleven literal library links. Real archive builds are recorded below;
+installed-tree measurement, actual server/render and inference remain OPEN. P6 retains final
 runtime/prep/profile/keys integration and adopts these commits by ordinary history.
 
 The first CPU-builder diagnostic on `22787e650f` passed 363 and failed five stale
@@ -263,15 +269,34 @@ Gemma's small source-discovery record is
 `7844d5cec3c62aa412037cfd28f71ad313b5c0655054156debe9cc7f84faadd3`.
 Its GGUF/llamacpp child manifest is pinned separately from the MLX child. The
 6,583,656,505 declared layer/config bytes include a draft model and new exact
-vendor fields; the current closed catalog and 3GiB store bound do not accept it.
-Prepare a closed Gemma row with measured pin-specific bounds, preserving the
-Llama/Jackrong bytes and all operational approval checks. The source now contains
+vendor fields. The former catalog and 3GiB default did not accept it. The source now contains
 that closed Gemma row and exact vendor schema, with optional draft metadata derived
 from actual streamed GGUF headers. A trusted measured approval must match before
 Gemma may use its exact pin-sized streaming limits; the operational table remains
 empty. The native transaction registration replaces only the former Qwen case with
-Gemma; its new nine-case run and the affected Linux checks are pending. No large weight download,
-installed tree, prompt rendering, inference or resident measurement is claimed.
+Gemma. On exact `48d506940b`, base `50c3ec1729`, official x86 A232/B2672 and native
+A232 passed. B has one allowed router-only SI5 skip. The nine native transactions
+passed with actual source recheck and owned namespace removal; their receipt explicitly
+keeps `pytest_leg_accepted=false` and `phase_accepted=false`. The same integrated
+review is CLOSED0 on `2fe864976b`; its production bytes match `48d506940b`.
+The first diagnostic's three historical test-fixture failures (515 passes) were
+repaired only in the test: original-function mutation targeting and the mutant module's
+own `ModelPin` class. The new direct-file native DIAG passed all 518 on test3.
+It does not turn the held SI5 row or the formal native B leg GREEN.
+
+The canonical association is `gemma-48d5-evidence.json` in the P8 continuation cache.
+Exact-source archives are SHA256 `4269073eccf7f287dd44f3de46bd53aaec803bc3cabaf36bc676646d7b9673de`
+(x86 A), `37218ba29c798add4269a10456b431bea243d9530e652468c81954647d7618b2`
+(x86 B), `c5acacf3e00bb1110eb0632d786d04456889c8010cdfb3ab15d2eae683f8e2e7`
+(native A), `361400b42fd94b1975a7b464785f65973199b63c4742aecc80333a72d6d952e2`
+(native nine) and `3752e2e8d724486544bbb87d1e28c4569530463238d9307f697044daf59592e1`
+(native DIAG). The original Gemma input receipt is
+`.cache/p8-cli-artifacts/gemma4-e4b/PROVENANCE.json`, SHA256
+`863b8b9680bd111d8444c4c03e9da19228ef728c372007420222569b33cd7ee8`.
+Three failed TLS transfers remain recorded. A certificate-verified IPv4 range check
+and the completed full-file hashes establish a working official transport path;
+the old logs cannot establish the precise earlier TLS/address cause. No installed
+tree, prompt rendering, inference or resident measurement is claimed.
 
 P6 released the existing supervisor producer hunks to carry genuine retained-job
 generation and retirement evidence into common installer admission. The existing
@@ -339,7 +364,7 @@ wherever they name a retired tool.
 - No test ran on Windows for this change; the static tools and the pre-gate ran, and the
   focused Linux legs are the next step.
 
-## Current source and evidence, 2026-11-17
+## Historical source checkpoint, 2026-11-17
 
 The reviewed product source is `51bf648831ef15eedf353887a9c1b49bca06bca8` on
 `claude/p08-lane`. It includes Qwen model/projector support (`0b98de831`, merged by
@@ -415,36 +440,19 @@ host preparation do not close these requirements.
 
 OpenMausBot is REFERENCE_ONLY at pinned upstream5e3b992220cb04b02590ab338f5ebd6e8fef81c0. The Phase8 comparison maps its alternate ACP/app-server, quota/reset and permission/egress patterns to our captured agy/Codex/Grok parsers, strict unknown/error classification, tool-lockdown controls and original P6 network ownership. No upstream runtime, code or dependency was adopted; Apache/NOTICE/T3 and enterprise boundaries were retained and rehashed. The useful output is the explicit protocol/capture and coverage matrix in integration/openmausbot-benefit/P8_BENEFIT.json. Own missing official captures, Kimi/Copilot implementation, authenticated Grok tool rejection, native installed-tree/canary and P6/B12 integration remain OPEN; this is a completed source-reference comparison, not operational or full Phase8 acceptance.
 
-The exact comparison record has SHA256 `607c7a04ff840bf1c60184e97af83052242d9c0accc01d95f90a775ddf0a3398`.
-Its reference disposition does not qualify local Qwen/Llama/Ollama inference or replace the
+The exact 79,544-byte comparison record has SHA256 `607c7a04ff840bf1c60184e97af83052242d9c0accc01d95f90a775ddf0a3398`
+and was located under the canonical prefix below. Its reference disposition does not qualify
+selected local-model inference or replace the
 original implementation and native acceptance work.
 
 All relative evidence names above are under canonical
 `.cache/phase8-kimi-assignment-20261106/continuation-20261117/` unless a full project-relative
 path is shown. Original cache records and review/failure receipts are preserved.
 
-## Scope and current provider state
-
-The effective brain plan is `.cache/brain-design/PLAN.md` B10/B13/B14 (SHA256
-`0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216`), with
-GROK-P8-20261109, KIMI-P8-20261109, P8-CODEX-COPILOT-LLAMA-20261112,
-EXIT-NAMES-P7-P8-20261113 and SIGNIN-AT-P7-P8-ACCEPTANCE-20261113. Provider scope is Gemini,
-Grok, Kimi, Codex, Copilot and local Ollama, with Qwen and Meta Llama beside it.
-
-| Provider | Source delivered | Acceptance still open |
-|---|---|---|
-| Gemini (`agy_cli`) | Retained spec/parser/prep/status foundation, pinned qualifier, deterministic builder and read-only verifier; direct CLI import repair `ef7f038250`. | Repaired-entrypoint Linux execution and current double build; installed tree/pin migration, runner/IMAGE/portal, new-version captures and final acceptance. |
-| Grok (`grok_cli`) | Spec/parser/corpus/prep/status, npm qualifier and verifier; reviewed optional decoded four-member bundle with exact ELF pin and candidate trees. Host DATA file is materialized; source review closed. | Actual Linux qualification/build, installed-tree measurement and pin publication, installer/runner join, authenticated tool rejection, quota captures and canary. The bundle remains noninstallable and runtime open. |
-| Kimi (`kimi_cli`) | Pinned 2.1.1 row in the shared CLI producer/verifier; source bundle work exists. | Zero captured wire records; no accepted spec/parser/prep/runtime. Actual double build, key/scope/profile/runner, renewal and official sign-in at acceptance. |
-| Codex (`codex_cli`) | Spec/parser/prep, 28-fixture corpus, L0/L1 report, fake-process replay/M§80 controls, pinned bundle producer/verifier and reviewed stdin/stream corrections. | Current Linux/native qualification, actual double build/tree pin, held spec hunk and runner join, exact-argv/auth/quota captures and canary. |
-| Copilot (`copilot_cli`) | Pinned 1.0.95 row in the shared CLI producer/verifier. | Zero captured wire records; no accepted spec/parser/corpus/prep/status/profile. Actual double build, provider/runtime integration and acceptance. |
-| Local Ollama (Qwen + Meta Llama) | Reviewed Qwen model/projector extension, retained Llama tooling and Ollama 0.40.3 server qualifier. Qwen six blobs and server archive are pin-verified. | Current Linux artifact qualification/builds, response/parser/runtime, service/network/role join, model-store installation, per-model native speed/memory and BR6 selection. |
-
-The user signs in to all providers once through the official portal when Phases 7/8 reach
-acceptance; no early sign-in or Kimi-renewal request is implied. The full current gates, target
-hardware checks, integrated independent review, verified main merges, release/deployment,
-shared memory/HANDOFF and every allocated component obligation are required before closure.
-User-only LIVE or RouterOS actions are not granted by this continuation.
+The single current provider and remaining-work table is at the start of this report.
+The approved B10/B13/B14 plan and its closing amendments govern; the December 1
+selected-model amendment supersedes the older Qwen lists. Provider sign-ins remain
+one official end-of-build portal session. LIVE and RouterOS acts remain the user's.
 
 ## Historical evidence retained below
 

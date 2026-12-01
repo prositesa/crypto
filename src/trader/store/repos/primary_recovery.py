@@ -8,16 +8,164 @@ from pydantic import TypeAdapter
 
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.migrate import require_full
-from trader_domain.recovered_primary import PrimaryRecoveryError, RecoveredPrimary
+from trader_domain.canonical_json import content_id
+from trader_domain.recovered_primary import (
+    PrimaryRecoveryError,
+    RecoveredAccountPosition,
+    RecoveredPrimary,
+    _complete,
+    _one_way_packet,
+)
 
 if TYPE_CHECKING:
     from trader.store.connection import WriterConnection
     from trader_domain.clock import Clock
-    from trader_domain.venue_models import VenueFill
+    from trader_domain.recon_model import ReadSet
+    from trader_domain.venue_models import VenueFill, VenuePosition
+    from trader_domain.venues import InstrumentKey
 
 
 _CODEC = TypeAdapter(RecoveredPrimary)
 _ACTION = "execution.primary-recovery.observed"
+_ACCOUNT_ACTION = "execution.account-recovery.position"
+_ACCOUNT_CODEC = TypeAdapter(RecoveredAccountPosition)
+
+
+def _account_trade_ref(
+    position: VenuePosition, generation: int, receive_boot_id: str, received_ns: int
+) -> str:
+    scope, key = position.scope, position.key
+    return content_id(
+        "trd_",
+        {
+            "origin": "RECOVERED_ACCOUNT",
+            "book": scope.book.value,
+            "venue_id": scope.venue_id.value,
+            "segment": key.segment.value,
+            "symbol": key.symbol,
+            "generation": generation,
+            "receive_boot_id": receive_boot_id,
+            "received_ns": received_ns,
+        },
+    )
+
+
+def _account_generation(history: list[RecoveredAccountPosition]) -> int:
+    return sum(1 for index in range(len(history)) if index == 0 or history[index - 1].retired)
+
+
+def _account_rows(audit: AuditLog) -> dict[tuple[object, object], list[RecoveredAccountPosition]]:
+    audit.verify()
+    rows: dict[tuple[object, object], list[RecoveredAccountPosition]] = {}
+    for action, payload in audit.rows_with_prefix("execution.account-recovery."):
+        if (
+            action != _ACCOUNT_ACTION
+            or set(payload) != {"position_json", "receive_boot_id", "received_ns"}
+            or type(payload["position_json"]) is not str
+            or type(payload["receive_boot_id"]) is not str
+            or not payload["receive_boot_id"]
+            or type(payload["received_ns"]) is not int
+            or payload["received_ns"] < 0
+        ):
+            raise PrimaryRecoveryError("RECOVERY_ACCOUNT_AUDIT_CHANGED")
+        encoded = payload["position_json"]
+        value = _ACCOUNT_CODEC.validate_json(encoded, strict=True)
+        if _ACCOUNT_CODEC.dump_json(value).decode("ascii") != encoded:
+            raise PrimaryRecoveryError("RECOVERY_ACCOUNT_AUDIT_CHANGED")
+        identity = value.position.scope, value.position.key
+        history = rows.setdefault(identity, [])
+        previous = history[-1] if history else None
+        if previous is None or previous.retired:
+            generation = _account_generation(history)
+            if (
+                value.retired
+                or value.state_ver != 0
+                or value.trade_ref
+                != _account_trade_ref(
+                    value.position, generation, payload["receive_boot_id"], payload["received_ns"]
+                )
+            ):
+                raise PrimaryRecoveryError("RECOVERY_ACCOUNT_GENERATION_CHANGED")
+        else:
+            if value.position.signed_quantity * previous.position.signed_quantity < 0:
+                raise PrimaryRecoveryError("RECOVERY_ACCOUNT_REVERSAL_WITHOUT_FLAT")
+            changed = (
+                value.position.signed_quantity != previous.position.signed_quantity
+                or value.position.entry_price != previous.position.entry_price
+                or value.stop_price != previous.stop_price
+            )
+            if value.trade_ref != previous.trade_ref or value.state_ver != previous.state_ver + int(
+                changed
+            ):
+                raise PrimaryRecoveryError("RECOVERY_ACCOUNT_VERSION_CHANGED")
+        history.append(value)
+    return rows
+
+
+def recovered_account_positions(audit: AuditLog) -> tuple[RecoveredAccountPosition, ...]:
+    """Latest active account positions; retirement leaves their audit history intact."""
+    return tuple(
+        history[-1] for history in _account_rows(audit).values() if not history[-1].retired
+    )
+
+
+def record_account_position(
+    writer: WriterConnection, clock: Clock, read: ReadSet, key: InstrumentKey
+) -> RecoveredAccountPosition | None:
+    """Record an actual complete one-way account position in the caller's FULL transaction.
+
+    Missing or untrustworthy position observations never prove flat. This function
+    does not adopt fills, authorize a send, or assert that any stop is working.
+    """
+    require_full(writer)
+    packet = _one_way_packet(read, key)
+    positions = tuple(row for row in _complete(packet.positions) if row.key == key)
+    if len(positions) != 1:
+        raise PrimaryRecoveryError("RECOVERY_ACCOUNT_EXACT_POSITION_REQUIRED")
+    position = positions[0]
+    if position.scope != packet.scope or packet.positions is None:
+        raise PrimaryRecoveryError("RECOVERY_ACCOUNT_POSITION_SCOPE_CHANGED")
+    audit = AuditLog(writer, clock)
+    history = _account_rows(audit).get((position.scope, position.key), [])
+    previous = history[-1] if history else None
+    if previous is None or previous.retired:
+        if position.signed_quantity == 0:
+            return None
+        generation = _account_generation(history)
+        value = RecoveredAccountPosition(
+            _account_trade_ref(
+                position, generation, read.boot_id, packet.positions.received_mono_ns
+            ),
+            position,
+            0,
+            retired=False,
+        )
+    else:
+        if position.signed_quantity * previous.position.signed_quantity < 0:
+            raise PrimaryRecoveryError("RECOVERY_ACCOUNT_REVERSAL_WITHOUT_FLAT")
+        changed = (
+            previous.position.signed_quantity != position.signed_quantity
+            or previous.position.entry_price != position.entry_price
+        )
+        value = RecoveredAccountPosition(
+            previous.trade_ref,
+            position,
+            previous.state_ver + int(changed),
+            position.signed_quantity == 0,
+            previous.stop_price,
+        )
+        if value == previous:
+            return previous
+    audit.append_pending(
+        _ACCOUNT_ACTION,
+        {
+            "position_json": _ACCOUNT_CODEC.dump_json(value).decode("ascii"),
+            "receive_boot_id": read.boot_id,
+            "received_ns": packet.positions.received_mono_ns,
+        },
+        AuditContext("SYSTEM", "execution.oms.recover_account_position", position.scope.book),
+    )
+    return value
 
 
 def recovered_from_audit(audit: AuditLog) -> tuple[RecoveredPrimary, ...]:

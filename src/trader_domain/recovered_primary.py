@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
+from decimal import Decimal
 from fractions import Fraction
 from typing import TYPE_CHECKING, Annotated, Literal
 
 from pydantic import Field
 
-from trader_domain.canonical_json import loads_strict
+from trader_domain.canonical_json import CROCKFORD_ALPHABET, loads_strict
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import AlgoStatus, OrderStatus, PositionSide, Side, WorkingType
 from trader_domain.exec_ids import ClientIdRole, Ownership, classify_client_id
@@ -29,6 +31,43 @@ if TYPE_CHECKING:
 
 class PrimaryRecoveryError(ValueError):
     """The original venue observations cannot establish this open exposure."""
+
+
+@dataclass(frozen=True, slots=True)
+class RecoveredAccountPosition:
+    """Durable account-position identity; it makes no claim about a lost entry intent.
+
+    The Store version currently tracks quantity and entry changes, not mark movement.
+    It is not yet a complete P11 review version: target, stop, deadline and trail
+    producers must be integrated before a review can use it. Historical entry
+    details remain unknown until separately established by their native producers.
+    """
+
+    trade_ref: str
+    position: VenuePosition
+    state_ver: int
+    retired: bool
+    stop_price: Decimal | None = None
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_ref) is not str
+            or re.fullmatch(rf"trd_[{CROCKFORD_ALPHABET}]{{26}}", self.trade_ref) is None
+            or type(self.position) is not VenuePosition
+            or type(self.state_ver) is not int
+            or self.state_ver < 0
+            or type(self.retired) is not bool
+            or self.retired != (self.position.signed_quantity == 0)
+            or (
+                self.stop_price is not None
+                and (
+                    type(self.stop_price) is not Decimal
+                    or not self.stop_price.is_finite()
+                    or self.stop_price <= 0
+                )
+            )
+        ):
+            raise PrimaryRecoveryError("RECOVERY_ACCOUNT_POSITION_INVALID")
 
 
 @dataclass(frozen=True, slots=True)

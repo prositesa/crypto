@@ -1,10 +1,11 @@
 # Phase 8: six providers and local models — acceptance report
 
 Status **OPEN**. Root Codex `01a2302b / e4de / win-naji`, successor to `01a22ec2`, continues PR205 under
-P8-RESUME-TEST3-20261201. Phase 5 is closed. Phase 6 and formal Phase 7 acceptance
-remain dependencies for final closure. Native Phase 8 tests use `test3` when needed.
+P8-RESUME-TEST3-20261201. Phase 5 is closed. Under PHASE-EXIT-DEPENDENCY-ONLY-20261202
+(main PR257, merge a0025ce799), Phase 8 has no formal prior-phase exit dependency.
+Its own source, integration and acceptance evidence remains required. Native Phase 8 tests use `test3` when needed.
 
-## Current work and exit evidence, 2026-12-01
+## Current work and exit evidence, 2026-12-02
 
 PR243 merged the Phase 8 resumption decision into main at `ff69d42420` on December 1.
 PR205 incorporated that merge at `27ef183004` along with the Phase 8 audit fixes at `cc194cf5b8`.
@@ -20,9 +21,9 @@ the affected checks recorded below; these component results do not close the pha
 |---|---|---|
 | Gemini / agy | Two offline builds of 1.4.10 from the pinned 63,116,831-byte vendor archive matched byte for byte. Each bundle is 62,403,283 bytes, SHA256 `f52be86111957c67a4397be5ea648573fca0bd1717a706a9de8d2786cce61de0`. Canonical receipt `.cache/integration/p8-resume-20261201/agy-two-build.json`, SHA256 `3bf657fcb759df403e231899b3701a7b13fc3fafe8176131e5c5053301f02546`. | Measure the installed tree, bind it to the installer, capture the pinned version and record the Gemini prediction, tile and rollback in B12. |
 | Ollama | CPU-server builds match; official x86 A368/B1904 passed. The selected Gemma contract on `48d506940b` passed x86 A232/B2672 (one allowed router-only skip), native A232 and all nine native filesystem transactions. The native five-file DIAG passed 518; it is non-qualifying. Gemma's two 5,880,435,410-byte Linux builds match fully and both streaming verifiers passed. Private v2 transaction source `f512f62e86` is CLOSED0 and passed Linux x86 DIAG A240/B240; its completed shared hunks/direct tests are returned to P6 for ordinary integration from base15b8, and P8 freezes them pending that successor. Operational approval remains empty. | Obtain genuine common installer admission/IMAGE lifecycle proof, then install the server under UID1109 on test3. Prove effective prompts, role correctness and bounded call/thread behavior; all three models stay resident without eviction with `keep_alive=-1` and `OLLAMA_MAX_LOADED_MODELS=3`. Measure latency and the resident total under full bot/CLI load, raised Ollama `oom_score_adj` and the monitored free-memory floor. |
-| Kimi | The prepared pre-call check verifies all 15 unconditional tool denials, telemetry/update settings, original leased HOME/config-home and both configured/plugin hook sources for 2.1.1. Source7f149 passed official x86 B1610 with A NOT_REQUIRED and the same review CLOSED0; the baseline hook bypass remains RED1. It grants no execution profile. | Adopt the prepared spec/parser and pre-call check at the P6-owned launch boundary, prove hooks are absent, and qualify the real runner and wire captures at official sign-in. |
+| Kimi | Two offline builds of the pinned 2.1.1 bundle matched byte for byte; operational acceptance remains open. The prepared pre-call check verifies all 15 unconditional tool denials, telemetry/update settings, original leased HOME/config-home and both configured/plugin hook sources for 2.1.1. Source7f149 passed official x86 B1610 with A NOT_REQUIRED and the same review CLOSED0; the baseline hook bypass remains RED1. It grants no execution profile. | Adopt the prepared spec/parser and pre-call check at the P6-owned launch boundary, prove hooks are absent, and qualify the real runner and wire captures at official sign-in. |
 | Codex, Grok and Copilot | The Codex/Grok parsing and fixtures and pinned Copilot package are available. Copilot prep binds both home variables to the leased account, verifies both automatic-update switches and requires the pinned native disableAllHooks setting to be literal true. Source7c589 passed official x86 B1564 with A NOT_REQUIRED and the same review CLOSED0; the original hook-setting bypass remains RED1. Prepared Copilot metadata/parser work keeps the existing SafeBox execution table unchanged. | Connect the Copilot check and prepared spec/parser at the launch boundary. Capture the pinned CLIs' S01/S02/S10 or S11 events once at the end-of-build portal session; include exact Codex argv/device-auth/sign-out and musl behavior, authenticated Grok tool rejection and its status consumer. Finish installed-tree/runner checks and canaries. Determine quotas only from naturally observed output. |
-| Shared exit | OpenMausBot is the single allocated P8 external-project row, completed as REFERENCE_ONLY; its comparison is recorded below. The user owns the single end-of-build portal sign-in session. | Complete P6/P7 and the Phase 9 discussion-room dependency for B12, native PAPER order and restart/recovery, applicable mutations and exit rows, the final x86/native qualification, review, verified merge and release. Present and register P8's exact exit names alongside existing COMMON3 with that closure; this creates no extra gate or sign-in session. |
+| Shared exit | OpenMausBot is the single allocated P8 external-project row, completed as REFERENCE_ONLY; its comparison is recorded below. The user owns the single end-of-build portal sign-in session. | Complete the actual shared installer/runtime and Claude/discussion/Core B12 integration, native PAPER order and restart/recovery, applicable mutations and exit rows, the final x86/native qualification, review, verified merge and release. Formal P6, P7 and P9 closure is not a predecessor. Present and register P8's exact exit names alongside existing COMMON3 with that closure; this creates no extra gate or sign-in session. |
 
 The names/evidence/mutation mapping in [exit-checks-proposed.md](exit-checks-proposed.md)
 is a proposal only. It records no phase-gate results; exact-name presentation and
@@ -757,12 +758,13 @@ architecture controls), router B51, actual Google artifact-input qualification a
 same-source integrated review CLOSED0. Earlier pending statements above are historical;
 the 09a interruption and all original RED/INFRA receipts remain preserved.
 
-The user subsequently ordered full Phase 6, then full 7, then full 8. This entry
-records a check already running before that change; PR53 stays draft and deferred.
+Historically, the user ordered full Phase 6, then full 7, then full 8. That formal
+sequence is superseded by PHASE-EXIT-DEPENDENCY-ONLY-20261202. This entry records a
+check already running before the historical change; its original draft/deferred status is retained.
 No new feature change, merge, runtime pin, install or provider call is authorized by
 this result. Full Phase 8, including real runtime/Core/portal/target/release acceptance,
-remains OPEN. After phases 6 and 7, qualify their actual dependency changes and exact
-PR source before merge; this retained source gate does not qualify future changed inputs.
+remains OPEN. Qualify actual integrated dependency changes and the exact PR source
+before merge; this retained source gate does not qualify future changed inputs.
 
 ### Historical independent B10 CLI bundle builder, 2026-11-06
 

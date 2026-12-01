@@ -744,11 +744,15 @@ def _refuse_lock(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(recorder, "share_lock", refused)
 
 
-def test_shipped_live_settings_keep_todays_scope_and_pass_check_config(
+def test_shipped_live_settings_record_every_crypto_perpetual(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    assert json.loads(LIVE_JSON.read_bytes()) == LIVE_DEFAULT
-    assert recorder.load_live_config(LIVE_JSON) == LIVE_DEFAULT
+    shipped = _mutated("binance.state", "on")
+    shipped = json.loads(json.dumps(shipped))
+    shipped["bybit"]["raw"] = "on"
+    shipped["okx"]["state"] = "on"
+    assert json.loads(LIVE_JSON.read_bytes()) == shipped
+    assert recorder.load_live_config(LIVE_JSON) == shipped
     _refuse_lock(monkeypatch)
     assert _main(monkeypatch, ["check-config", str(LIVE_JSON)]) == 0
     assert capsys.readouterr().out == f"LIVE CONFIG OK: {LIVE_JSON}\n"
@@ -788,12 +792,9 @@ def test_live_settings_refuse_a_non_object_file(value: object) -> None:
         ("schema", 2, "schema must be 1"),
         ("schema", True, "schema must be 1"),
         ("schema", 1.0, "schema must be 1"),
-        ("binance.state", "measure", 'binance.state must be "pinned"'),
-        ("binance.state", "on", 'binance.state must be "pinned"'),
-        ("bybit.raw", "measure", 'bybit.raw must be "off"'),
-        ("bybit.raw", "on", 'bybit.raw must be "off"'),
-        ("okx.state", "measure", 'okx.state must be "off"'),
-        ("okx.state", "on", 'okx.state must be "off"'),
+        ("binance.state", "measure", 'binance.state must be "pinned" or "on"'),
+        ("bybit.raw", "measure", 'bybit.raw must be "off" or "on"'),
+        ("okx.state", "measure", 'okx.state must be "off" or "on"'),
         ("binance.classes", "crypto", 'binance.classes must be ["crypto"]'),
         ("bybit.classes", [], 'bybit.classes must be ["crypto"]'),
         ("okx.classes", ["crypto", "tradfi"], 'okx.classes must be ["crypto"]'),
@@ -928,14 +929,16 @@ def test_check_config_exit_codes_and_takes_no_lock(
 ) -> None:
     _refuse_lock(monkeypatch)
     valid = _write_live(tmp_path / "valid", LIVE_DEFAULT)
-    invalid = _write_live(tmp_path / "invalid", _mutated("binance.state", "on"))
+    invalid = _write_live(tmp_path / "invalid", _mutated("binance.state", "measure"))
     absent = tmp_path / "absent.json"
     assert _main(monkeypatch, ["check-config", str(valid)]) == 0
     assert capsys.readouterr().out == f"LIVE CONFIG OK: {valid}\n"
     assert _main(monkeypatch, ["check-config", str(invalid)]) == 1
     captured = capsys.readouterr()
     assert captured.out == ""
-    assert captured.err == f'LIVE CONFIG INVALID: {invalid}: binance.state must be "pinned"\n'
+    assert captured.err == (
+        f'LIVE CONFIG INVALID: {invalid}: binance.state must be "pinned" or "on"\n'
+    )
     assert _main(monkeypatch, ["check-config", str(absent)]) == 1
     assert capsys.readouterr().err.startswith(f"LIVE CONFIG INVALID: {absent}: ")
     assert sorted(path.name for path in tmp_path.iterdir()) == ["invalid", "valid"]
@@ -1083,11 +1086,13 @@ def test_venue_worker_with_invalid_settings_refuses_before_its_lock(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     _refuse_lock(monkeypatch)
-    config = _write_live(tmp_path, _mutated("bybit.raw", "on"))
+    config = _write_live(tmp_path, _mutated("bybit.raw", "measure"))
     root = tmp_path / "recording"
     argv = ["live", "--venue", "bybit", "--config", str(config), "--root", str(root)]
     assert _main(monkeypatch, argv) == 1
-    assert capsys.readouterr().err == f'LIVE CONFIG INVALID: {config}: bybit.raw must be "off"\n'
+    assert capsys.readouterr().err == (
+        f'LIVE CONFIG INVALID: {config}: bybit.raw must be "off" or "on"\n'
+    )
     assert not root.exists()
 
 
@@ -1131,8 +1136,8 @@ def test_venue_worker_locks_coexist_but_exclude_the_combined_live_and_their_own_
     ("venue", "dotted", "value", "symbols"),
     [
         ("binance", None, None, None),
-        ("binance", "binance.state", "on", ["BTCUSDT"]),
-        ("bybit", "bybit.raw", "on", None),
+        ("binance", "binance.state", "measure", ["BTCUSDT"]),
+        ("bybit", "bybit.raw", "measure", None),
         ("okx", "okx.state", "measure", None),
     ],
 )
@@ -1153,7 +1158,7 @@ def test_invalid_settings_reread_keeps_the_last_valid_settings(
     bodies = [
         b"{",
         b"",
-        json.dumps(_mutated("okx.state", "on")).encode(),
+        json.dumps(_mutated("okx.state", "measure")).encode(),
         json.dumps(_mutated("binance.extra", 1)).encode(),
     ]
     with caplog.at_level(logging.WARNING, logger="public-market"):
@@ -4328,3 +4333,115 @@ def test_a_connection_a_start_opens_with_only_new_members_saves_its_coverage_fro
         10_000,
         None,
     )
+
+
+def test_on_scope_is_a_recording_job_and_measure_stays_refused(tmp_path: Path) -> None:
+    jobs = []
+    for venue, dotted in (
+        ("binance", "binance.state"),
+        ("bybit", "bybit.raw"),
+        ("okx", "okx.state"),
+    ):
+        job = recorder._venue_job(tmp_path, venue, _mutated(dotted, "on"), ["BTCUSDT"])
+        assert job is not None
+        jobs.append(job)
+    for job in jobs:
+        job.close()
+    assert not list(tmp_path.iterdir())
+
+
+def test_catalogues_keep_crypto_usdt_and_usdc_perpetuals_only() -> None:
+    binance = [
+        {
+            "symbol": "BTCUSDT",
+            "contractType": "PERPETUAL",
+            "status": "TRADING",
+            "quoteAsset": "USDT",
+            "marginAsset": "USDT",
+        },
+        {
+            "symbol": "ETHUSDC",
+            "contractType": "PERPETUAL",
+            "status": "PENDING_TRADING",
+            "quoteAsset": "USDC",
+            "marginAsset": "USDC",
+        },
+        {
+            "symbol": "BTCUSDT_251226",
+            "contractType": "CURRENT_QUARTER",
+            "status": "TRADING",
+            "quoteAsset": "USDT",
+            "marginAsset": "USDT",
+        },
+        {
+            "symbol": "TSLAUSDT",
+            "contractType": "TRADIFI_PERPETUAL",
+            "status": "TRADING",
+            "quoteAsset": "USDT",
+            "marginAsset": "USDT",
+        },
+        {
+            "symbol": "BTCUSD_PERP",
+            "contractType": "PERPETUAL",
+            "status": "TRADING",
+            "quoteAsset": "USD",
+            "marginAsset": "BTC",
+        },
+    ]
+    assert recorder.binance_live_names(binance) == ("BTCUSDT", "ETHUSDC")
+    assert recorder.split_counted(["BBB", "AAA", "CCC"], 2) == {
+        "c00": ["AAA", "BBB"],
+        "c01": ["CCC"],
+    }
+    okx = [
+        {
+            "instId": "BTC-USDT-SWAP",
+            "instType": "SWAP",
+            "instCategory": "1",
+            "ctType": "linear",
+            "state": "live",
+            "settleCcy": "USDT",
+        },
+        {
+            "instId": "ETH-USDC-SWAP",
+            "instType": "SWAP",
+            "instCategory": "1",
+            "ctType": "linear",
+            "state": "preopen",
+            "settleCcy": "USDC",
+        },
+        {
+            "instId": "AAPL-USDT-SWAP",
+            "instType": "SWAP",
+            "instCategory": "3",
+            "ctType": "linear",
+            "state": "live",
+            "settleCcy": "USDT",
+        },
+        {
+            "instId": "BTC-USD-SWAP",
+            "instType": "SWAP",
+            "instCategory": "1",
+            "ctType": "inverse",
+            "state": "live",
+            "settleCcy": "BTC",
+        },
+    ]
+    assert recorder.okx_live_names(okx) == ("BTC-USDT-SWAP", "ETH-USDC-SWAP")
+    batches = recorder.okx_subscribe_batches(["BTC-USDT-SWAP", "ETH-USDT-SWAP"], limit=100)
+    assert [len(batch) for batch in batches] == [1, 1]
+    assert all(
+        len(json.dumps({"op": "subscribe", "args": batch}).encode()) <= 100 for batch in batches
+    )
+
+
+def test_bybit_raw_on_writes_the_public_trade(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _room(monkeypatch)
+    pool = recorder.BybitPool(tmp_path, ["BTCUSDT"], lambda: 15_000, raw=True)
+    pool.plan()
+    pool._frame(pool.connections["c00"], {"topic": "publicTrade.BTCUSDT", "data": []})
+    pool.flush()
+    [path] = (tmp_path / "trades" / "bybit").rglob("*.jsonl.gz")
+    assert b"publicTrade.BTCUSDT" in gzip.decompress(path.read_bytes())

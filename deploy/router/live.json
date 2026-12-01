@@ -3,7 +3,7 @@
   "catalogue_refresh_s": 300,
   "max_drop_fraction": 0.1,
   "binance": {
-    "state": "pinned",
+    "state": "on",
     "classes": ["crypto"],
     "streams_per_connection": 250,
     "subscribe_batch": 200,
@@ -11,12 +11,12 @@
     "overlap_s": 30
   },
   "bybit": {
-    "raw": "off",
+    "raw": "on",
     "classes": ["crypto"],
     "args_chars_per_connection": 15000
   },
   "okx": {
-    "state": "off",
+    "state": "on",
     "classes": ["crypto"],
     "requests_per_hour": 400
   },

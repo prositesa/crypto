@@ -121,9 +121,10 @@ a model or establish native conformance, future-price accuracy or arbitrary
 free-text truth. E10 records Linux preparation results; native conformance remains open.
 
 P6-owned launch/profile/policy adoption and the P6/P9 cadence/role consumer joins
-need their actual owners, but source integration need not wait for formal phase
-closure. Public install/render/inference/residency depend on genuine IMAGE/legacy
-retirement and approved measured pins. The native full-bot memory fact, SI5
-reconciliation, official portal session, P7 Claude/P9 discussion/Core B12 join and
-formal P6/P7 completion remain real acceptance dependencies. No Root-positive
-installation, native B acceptance or phase result is supplied by this proposal.
+need source integration with their actual owners. Under
+PHASE-EXIT-DEPENDENCY-ONLY-20261202, formal P6/P7/P9 closure is not a predecessor.
+Public install/render/inference/residency still need genuine IMAGE/legacy
+retirement, exclusive DATA and approved measured pins. The native full-bot memory
+fact, SI5 reconciliation, official portal session and Claude/discussion/Core B12
+join remain Phase 8 acceptance work. No Root-positive installation, native B
+acceptance or phase result is supplied by this proposal.

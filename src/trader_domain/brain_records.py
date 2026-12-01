@@ -176,7 +176,7 @@ from trader_domain.brain_targets import (
     LabelStatus,
     VoidReason,
 )
-from trader_domain.brain_weights import WeightSnapshot
+from trader_domain.brain_weights import WeightPolicy, WeightSnapshot
 from trader_domain.brain_wire import (
     AccountOperationRequestV1,
     AccountOperationResultV1,
@@ -272,6 +272,7 @@ class RecordKind(StrEnum):
     INSTALLATION_OBSERVATION = "INSTALLATION_OBSERVATION"
     VERSION_STATUS_CONSUMPTION = "VERSION_STATUS_CONSUMPTION"
     MANAGEMENT_REVIEW = "MANAGEMENT_REVIEW"
+    DAILY_SNAPSHOT_PLANNED = "DAILY_SNAPSHOT_PLANNED"
 
 
 class AbortReason(StrEnum):
@@ -2469,6 +2470,112 @@ def _existing_record_rules(record: JournalRecord, model: type[JournalRecord]) ->
     model.model_validate(fields, strict=True)
 
 
+class WeightPolicySnapshotV1(RecordModel):
+    """Every input field of the existing immutable WeightPolicy, without defaults."""
+
+    min_n_eff: StrictInt
+    shrink_n0: StrictInt
+    half_life_days: StrictInt
+    step_cap: Decimal
+    local_weight_cap: Decimal
+    w_clim_initial: Decimal
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        self.to_policy()
+        return self
+
+    def to_policy(self) -> WeightPolicy:
+        return WeightPolicy(
+            min_n_eff=self.min_n_eff,
+            shrink_n0=self.shrink_n0,
+            half_life_days=self.half_life_days,
+            step_cap=self.step_cap,
+            local_weight_cap=self.local_weight_cap,
+            w_clim_initial=self.w_clim_initial,
+        )
+
+
+class ScorePolicySnapshotV1(RecordModel):
+    """The full ScorePolicy constructor input captured by a daily plan."""
+
+    cadence_s: Annotated[StrictInt, Field(ge=1, le=MAX_INT64)]
+    weights: WeightPolicySnapshotV1
+    parent: Annotated[Decimal, Field(allow_inf_nan=False)]
+
+
+class ExpectedWeightSnapshotV1(RecordModel):
+    role: Role
+    target_version: Annotated[StrictInt, Field(ge=1, le=MAX_INT64)]
+    horizon_s: HorizonS
+    snapshot_sha256: Sha256Hex
+
+
+DAILY_UTC_DAY_NS: Final = 86_400_000_000_000
+DAILY_DUE_UTC_NS: Final = 1_800_000_000_000
+
+
+class DailySnapshotPlannedRecord(JournalRecord):
+    """The immutable source prefix, policy and complete expected daily payload roster."""
+
+    kind: Literal[RecordKind.DAILY_SNAPSHOT_PLANNED] = RecordKind.DAILY_SNAPSHOT_PLANNED
+    v: Annotated[Literal[1], BeforeValidator(_native_timing_version)] = 1
+    utc_day: Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
+    observed: ExchangeTimingV1
+    as_of_ms: ExchMs
+    source_tip_hash: Sha256Hex
+    policy: ScorePolicySnapshotV1
+    expected_weights: tuple[ExpectedWeightSnapshotV1, ...]
+    calibration_sha256: Sha256Hex | None
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        observation = self.observed.observation
+        if (
+            observation is None
+            or self.observed.exchange_ms != self.as_of_ms
+            or observation.host_utc_ns // DAILY_UTC_DAY_NS != self.utc_day
+            or observation.host_utc_ns % DAILY_UTC_DAY_NS < DAILY_DUE_UTC_NS
+        ):
+            raise ValueError("daily plan needs its actual due UTC point and exchange correction")
+        keys = tuple(
+            (row.role.value, row.target_version, row.horizon_s) for row in self.expected_weights
+        )
+        if keys != tuple(sorted(set(keys))):
+            raise ValueError("daily weight roster is sorted and has one hash per scope")
+        if self.expected_weights and self.calibration_sha256 is None:
+            raise ValueError("a daily weight batch requires its calibration hash")
+        return self
+
+
+class WeightSnapshotRecordV2(JournalRecord):
+    kind: Literal[RecordKind.WEIGHT_SNAPSHOT] = RecordKind.WEIGHT_SNAPSHOT
+    v: Annotated[Literal[2], BeforeValidator(_native_timing_version)] = 2
+    snapshot: WeightSnapshot
+    snapshot_sha256: Sha256Hex
+    daily_plan_record_hash: Sha256Hex
+    published: ExchangeTimingV1
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        _existing_record_rules(self, WeightSnapshotRecord)
+        return self
+
+
+class CalibrationSnapshotRecordV2(JournalRecord):
+    kind: Literal[RecordKind.CALIBRATION_SNAPSHOT] = RecordKind.CALIBRATION_SNAPSHOT
+    v: Annotated[Literal[2], BeforeValidator(_native_timing_version)] = 2
+    snapshot: CalibrationSnapshot
+    snapshot_sha256: Sha256Hex
+    daily_plan_record_hash: Sha256Hex
+    published: ExchangeTimingV1
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        _existing_record_rules(self, CalibrationSnapshotRecord)
+        return self
+
+
 class CycleStartedRecordV3(JournalRecord):
     kind: Literal[RecordKind.CYCLE_STARTED] = RecordKind.CYCLE_STARTED
     v: TimingVersion3 = 3
@@ -2738,6 +2845,7 @@ RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyTyp
         RecordKind.INSTALLATION_OBSERVATION: InstallationObservationRecordV1,
         RecordKind.VERSION_STATUS_CONSUMPTION: VersionStatusConsumptionRecordV1,
         RecordKind.MANAGEMENT_REVIEW: ManagementReviewRecord,
+        RecordKind.DAILY_SNAPSHOT_PLANNED: DailySnapshotPlannedRecord,
     }
 )
 """The model of every record kind; a kind without a model is a test failure."""
@@ -2771,6 +2879,8 @@ RECORD_PAIRS: Final[Mapping[tuple[RecordKind, int], type[JournalRecord]]] = Mapp
         (RecordKind.AI_DISPATCH, 3): AiDispatchRecordV3,
         (RecordKind.AI_CALL, 3): AiCallRecordV3,
         (RecordKind.DECISION, 3): DecisionRecordV3,
+        (RecordKind.WEIGHT_SNAPSHOT, 2): WeightSnapshotRecordV2,
+        (RecordKind.CALIBRATION_SNAPSHOT, 2): CalibrationSnapshotRecordV2,
     }
 )
 """Exact closed native pairs.

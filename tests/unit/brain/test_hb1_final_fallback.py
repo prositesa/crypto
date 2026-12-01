@@ -41,8 +41,10 @@ from trader.agent.brain.pool import original_call_plan
 from trader.agent.brain.prompts import compile_discussion_call
 from trader.agent.brain.readviews import BrainReadProjection
 from trader.agent.brain.runtime import BrainJob
+from trader.agent.brain.scores import _major
 from trader.config.brain_keys import MIN_GAP_KEYS, MODEL_KEYS, RAMP_KEYS
 from trader_domain import brain_adminwire as aw
+from trader_domain.brain_calibration import calibrate_cell, calibration_snapshot
 from trader_domain.brain_catalog import UID_OF, ProviderId, Role, VendorPlan
 from trader_domain.brain_ensemble import OutcomeKind, RoleRouting
 from trader_domain.brain_ids import episode_id_of, request_id_of
@@ -54,14 +56,19 @@ from trader_domain.brain_records import (
     AiCallRecordV3,
     AiCallRecordV4,
     AiDispatchRecordV3,
+    CalibrationSnapshotRecord,
     CanaryVerdict,
     CanaryVerdictRecordV1,
     CheckStatus,
     DecisionRecordV3,
     RecordKind,
     SwitchReason,
+    WeightSnapshotRecord,
 )
+from trader_domain.brain_scoring import ScoreCell, cell_score
 from trader_domain.brain_specs import GROK_SPEC
+from trader_domain.brain_targets import CLIMATOLOGY_HORIZONS_S, TARGET_VERSION
+from trader_domain.brain_weights import DEFAULT_WEIGHT_POLICY, BrainSkill, weight_snapshot
 from trader_domain.brain_wire import (
     AccountStatusCheckV1,
     AccountStatusReportV1,
@@ -81,6 +88,7 @@ from trader_domain.clock import NS_PER_MS
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from trader_domain.brain_calibration import CellCalibration
     from trader_domain.brain_records import JournalEntry
 
 P = ProviderId.CLAUDE_CLI
@@ -157,6 +165,68 @@ async def accepted_probe(
     )
     assert verdict.verdict is CanaryVerdict.ACCEPTED_CURRENT
     assert verdict.call_record_hash == receipt.journal_hash
+
+
+def snapshots_for_routes(given: ProducerWorld) -> None:
+    """One coherent pre-START snapshot bundle; zero history is declared unit DATA."""
+    assert not any(
+        isinstance(entry.record, (WeightSnapshotRecord, CalibrationSnapshotRecord))
+        for entry in given.journal.replay()
+    )
+    routes = given.runtime.forecast_routes()
+    assert {route.provider_id for route in routes} == {P, Q, R}
+    as_of = given.pack.as_of_exch_ms
+    maps: list[CellCalibration] = []
+    records: list[WeightSnapshotRecord | CalibrationSnapshotRecord] = []
+    for horizon in CLIMATOLOGY_HORIZONS_S:
+        skills = []
+        for route in routes:
+            cell = ScoreCell(
+                provider=route.provider_id,
+                model_id=route.model_id,
+                cli_major=_major(given.sessions[route.provider_id].hello.cli_version),
+                role=Role.FORECASTER,
+                target_version=TARGET_VERSION,
+                horizon_s=horizon,
+            )
+            score = cell_score(
+                cell,
+                (),
+                as_of_ms=as_of,
+                cadence_s=given.runtime.settings.configured_cadence_s,
+                half_life_days=DEFAULT_WEIGHT_POLICY.half_life_days,
+            )
+            skills.append(
+                BrainSkill(cell=cell, all_time=score.skill_all, recent=score.skill_recent)
+            )
+            maps.append(calibrate_cell(cell, (), n_eff=score.skill_all.n_eff, as_of_ms=as_of))
+        weights = weight_snapshot(
+            skills,
+            previous=None,
+            w_clim=DEFAULT_WEIGHT_POLICY.w_clim_initial,
+            as_of_ms=as_of,
+        )
+        assert sum((member.weight for member in weights.members), Decimal(0)) == 1
+        assert {(m.provider, m.model_id, m.cli_major) for m in weights.members} == {
+            (s.cell.provider, s.cell.model_id, s.cell.cli_major) for s in skills
+        }
+        records.append(
+            WeightSnapshotRecord(
+                at_utc_ns=given.clock.now_utc_ns(),
+                snapshot=weights,
+                snapshot_sha256=weights.sha256(),
+            )
+        )
+    calibration = calibration_snapshot(maps, as_of)
+    records.append(
+        CalibrationSnapshotRecord(
+            at_utc_ns=given.clock.now_utc_ns(),
+            snapshot=calibration,
+            snapshot_sha256=calibration.sha256(),
+        )
+    )
+    for record in records:
+        given.journal.append(record)
 
 
 async def connect_grok(given: ProducerWorld, root: Path) -> None:
@@ -269,6 +339,7 @@ async def connect_grok(given: ProducerWorld, root: Path) -> None:
     assert {route.provider_id for route in given.runtime.forecast_routes()} == {P, Q, R}
     assert {route.provider_id for route in given.runtime.decision_routes(Role.FINAL)} >= {P, Q}
     assert {route.provider_id for route in given.runtime.decision_routes(Role.RISK)} >= {R}
+    snapshots_for_routes(given)
 
 
 def absent_native(native: BrainCallResult) -> BrainCallResult:
@@ -401,6 +472,7 @@ def test_actual_final_fallback_uses_the_last_issued_completion(
             mixed=True,
             extra_specs=(replace(GROK_SPEC, tree_sha256=TREE),),
             extra_rows=rows,
+            initial_snapshots=False,
         ) as given:
             await connect_grok(given, owned_status_files)
             prefix = given.journal.replay()

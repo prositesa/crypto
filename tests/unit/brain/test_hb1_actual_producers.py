@@ -159,6 +159,7 @@ async def world(
     mixed: bool = False,
     extra_specs: tuple[ProviderSpec, ...] = (),
     extra_rows: tuple[ConfigRow, ...] = (),
+    initial_snapshots: bool = True,
 ) -> AsyncIterator[ProducerWorld]:
     providers = (P, Q) if mixed else (P,)
     model_rows = [
@@ -258,7 +259,8 @@ async def world(
                 files,
             )
             await activate_probes(given, accounts)
-            snapshots(journal, clock, pack, old.MODEL)
+            if initial_snapshots:
+                snapshots(journal, clock, pack, old.MODEL)
             assert {route.provider_id for route in runtime.forecast_routes()} == set(providers)
             yield given
         finally:

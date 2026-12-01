@@ -11,6 +11,7 @@ from fractions import Fraction
 from typing import Protocol, runtime_checkable
 
 from trader.risk.memory_store import AdmissionStamp
+from trader_domain.account_position_freshness import AccountPositionFreshnessSnapshot
 from trader_domain.brain_ids import EvidenceRef
 from trader_domain.manage_review import ReviewV2Action
 from trader_domain.recovered_management import RecoveredManagementRequest
@@ -47,12 +48,22 @@ class RecoveredRiskPacket:
     boot_id: str
     time_namespace: str
     audit_utc_ns: int | None
+    account_freshness: AccountPositionFreshnessSnapshot | None = None
+    account_max_age_ns: int | None = None
 
     def __post_init__(self) -> None:
         if (
             type(self.request) is not RecoveredManagementRequest
             or type(self.expected) is not AdmissionStamp
             or (self.current is not None and type(self.current) is not RecoveredAccountPosition)
+            or (
+                self.account_freshness is not None
+                and type(self.account_freshness) is not AccountPositionFreshnessSnapshot
+            )
+            or (
+                self.account_max_age_ns is not None
+                and (type(self.account_max_age_ns) is not int or self.account_max_age_ns <= 0)
+            )
             or any(
                 type(value) is not int or value < 0
                 for value in (self.core_utc_ns, self.monotonic_ns)
@@ -151,6 +162,17 @@ def _codes(
     return () if valid else (RiskCode.REDUCE_ONLY_REQUIRED,)
 
 
+def _packet_inputs(packet: RecoveredRiskPacket | None) -> dict[str, object] | None:
+    if packet is None:
+        return None
+    fields = asdict(packet)
+    if packet.account_freshness is None:
+        fields.pop("account_freshness")
+    if packet.account_max_age_ns is None:
+        fields.pop("account_max_age_ns")
+    return fields
+
+
 def recovered_answer(
     request: RecoveredManagementRequest,
     packet: RecoveredRiskPacket | None,
@@ -196,9 +218,7 @@ def recovered_answer(
         # Risk's canonical encoder deliberately accepts no arbitrary dataclass.
         # Project this source DATA recursively, including the current recovered
         # position and admission stamp, without changing the shared encoder.
-        inputs_hash=content_hash(
-            {"request": request, "current": None if packet is None else asdict(packet)}
-        ),
+        inputs_hash=content_hash({"request": request, "current": _packet_inputs(packet)}),
         derived_hash=None,
         engine_version=engine_version,
         dry_run=False,

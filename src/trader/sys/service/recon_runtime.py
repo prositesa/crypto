@@ -126,6 +126,7 @@ if TYPE_CHECKING:
     from trader.risk.memory_store import DecisionReceipt
     from trader.store.connection import WriterConnection
     from trader.sys.service.brain_account_context import ContextIdentityReader
+    from trader_domain.account_position_freshness import AccountPositionFreshnessSnapshot
     from trader_domain.exec_machine import OrderRecord
     from trader_domain.exec_publication import PreparedReconPublication
     from trader_domain.recovered_primary import RecoveredAccountPosition
@@ -760,6 +761,7 @@ class NativeLocalStateSource:
         max_age_ms = settings.get(RECON_ACCOUNT_MAX_AGE_MS)
         current = evidence = None
         original_times: tuple[int, ...] = ()
+        account_freshness: AccountPositionFreshnessSnapshot | None = None
         if (
             type(utc) is int
             and 0 <= utc < horizon.deadline_utc_ns
@@ -772,7 +774,12 @@ class NativeLocalStateSource:
 
             def read(
                 writer: WriterConnection,
-            ) -> tuple[RecoveredAccountPosition | None, str | None, tuple[int, ...]]:
+            ) -> tuple[
+                RecoveredAccountPosition | None,
+                str | None,
+                tuple[int, ...],
+                AccountPositionFreshnessSnapshot | None,
+            ]:
                 actual_utc = self._clock.now_utc_ns()
                 if (
                     type(actual_utc) is not int
@@ -785,7 +792,7 @@ class NativeLocalStateSource:
                     )
                     is None
                 ):
-                    return None, None, ()
+                    return None, None, (), None
                 return read_recovered_risk_snapshot(
                     writer,
                     self._clock,
@@ -795,7 +802,9 @@ class NativeLocalStateSource:
                     max_age_ms,
                 )
 
-            current, evidence, original_times = self._store.core_writer.call(read)
+            current, evidence, original_times, account_freshness = self._store.core_writer.call(
+                read
+            )
         after = identity.measure()
         packet_utc, packet_mono = self._clock.now_utc_ns(), self._clock.monotonic_ns()
         if after != before or any(
@@ -813,6 +822,8 @@ class NativeLocalStateSource:
             boot_id=after.boot_id,
             time_namespace=after.time_namespace,
             audit_utc_ns=None,
+            account_freshness=account_freshness,
+            account_max_age_ns=max_age_ms * 1_000_000,
         )
 
     async def collect_recovered_risk(

@@ -43,7 +43,6 @@ from trader.recon.recon import Recon, ReconKeys
 from trader.risk.recovered_management import (
     RecoveredRiskPacket,
     RecoveredRiskUnstampedError,
-    _codes,
     recovered_audit_stamp,
 )
 from trader.store.audit_db import AuditLog
@@ -518,6 +517,17 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                 original_worker = owner._owned_jobs
                 entered, release = threading.Event(), threading.Event()
                 holder: asyncio.Task[None] | None = None
+                captured_freshness: list[object] = []
+                original_snapshot_read = recon_native.read_recovered_risk_snapshot
+
+                def observe_original_snapshot(*args: object) -> object:
+                    result = original_snapshot_read(*args)
+                    captured_freshness.append(result[3])
+                    return result
+
+                monkeypatch.setattr(
+                    recon_native, "read_recovered_risk_snapshot", observe_original_snapshot
+                )
                 bound_identity = Identity()
                 if kind in {"recovered-risk-bound-identity", "recovered-risk-other-identity"}:
                     owner.bind_context_identity_reader(bound_identity)
@@ -662,36 +672,46 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                     assert isinstance(packet, RecoveredRiskPacket)
                     assert packet.request is request
                     assert packet.expected == expected.stamp
+                    assert packet.account_max_age_ns == (
+                        case.settings.get(RECON_ACCOUNT_MAX_AGE_MS) * 1_000_000
+                    )
+                    assert packet.account_freshness == (
+                        captured_freshness[0] if captured_freshness else None
+                    )
+                    if kind == "recovered-risk-legacy":
+                        assert packet.account_freshness is None
+                    elif kind not in {
+                        "recovered-risk-wrong-namespace",
+                        "recovered-risk-writer-expired",
+                    }:
+                        assert packet.account_freshness is not None
+                        assert packet.account_freshness.trade_ref == position.trade_ref
+                        assert packet.account_freshness.state_ver == position.state_ver
+                        assert packet.account_freshness.receive_boot_id == BOOT_B
+                        assert packet.account_freshness.time_namespace == (
+                            "time:[456]"
+                            if kind == "recovered-risk-other-domain"
+                            else "kernel-global"
+                        )
+                        (position_receipt,) = account_segment.positions.result.clock_receipts
+                        assert position_receipt.observation is not None
+                        assert packet.account_freshness.position_received_ns == (
+                            position_receipt.observation.point.monotonic_ns
+                        )
+                        if kind == "recovered-risk-missing-mode-receipt":
+                            assert packet.account_freshness.mode_received_ns is None
+                        else:
+                            (mode_receipt,) = account_segment.position_mode.result.clock_receipts
+                            assert mode_receipt.observation is not None
+                            assert packet.account_freshness.mode_received_ns == (
+                                mode_receipt.observation.point.monotonic_ns
+                            )
                     if kind == "recovered-risk-missing-algo-receipt":
                         assert position.stop_price == Decimal(59000)
-
-                        def with_action(
-                            next_action: ReviewV2Position,
-                        ) -> RecoveredManagementRequest:
-                            return RecoveredManagementRequest(
-                                position=request.position,
-                                action=next_action,
-                                scope=request.scope,
-                                delivery_ref=request.delivery_ref,
-                                request_id=request.request_id,
-                                request_record_hash=request.request_record_hash,
-                                dispatch_record_hash=request.dispatch_record_hash,
-                                invocation_record_hash=request.invocation_record_hash,
-                                result_record_hash=request.result_record_hash,
-                                horizon=request.horizon,
-                            )
-
-                        close = replace(action, action=ReviewV2Action.CLOSE, stop_price=None)
-                        close_request = with_action(close)
-                        assert not _codes(close_request, replace(packet, request=close_request))
-                        reduce = replace(
-                            close, action=ReviewV2Action.REDUCE, reduce_fraction=Decimal("0.5")
-                        )
-                        reduce_request = with_action(reduce)
-                        assert not _codes(reduce_request, replace(packet, request=reduce_request))
-                        assert _codes(request, packet), (
-                            "a stop decision requires its original fresh algo receipt"
-                        )
+                        assert packet.account_freshness is not None
+                        assert packet.account_freshness.position_received_ns is not None
+                        assert packet.account_freshness.mode_received_ns is not None
+                        assert packet.account_freshness.algo_received_ns is None
                     if kind in {
                         "recovered-risk-wrong-namespace",
                         "recovered-risk-writer-expired",

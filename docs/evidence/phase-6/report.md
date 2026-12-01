@@ -90,6 +90,17 @@ Account sign-ins and real provider canaries are assigned to Phase 7/8. The U13 p
 exercise belongs to Phase 20 DR1. For keyless release, retain AUTOSTART data services and verify
 them after V6. Visit A checks isolation, the keyless read, pairing, mail, U26, health and the real two-container PA-1/H3-G06 operation before key entry.
 
+The lost-PRIMARY witness is retained separately under
+`.cache/integration/p5-to-p6-lost-primary-20261127/MANIFEST.json`. On 2026-12-01 the four
+source files matched their recorded SHA256 values. Its clean x86 diagnostic
+`DIAG-P5-LOST-PRIMARY-3328115-XB` exited 1 at `3328115a05`. In the filled/no-stop
+case the restart held new entries and left the existing position unprotected. The fixture
+contains full-fill and resting cases. The partial-fill case still needs its own witness.
+The RC-FT18 test cancels an unfilled resting order from an old backup. The final SI9 run
+must observe a stop for the filled quantity in each lost-record case, then read the venue
+orders and fills after restart, verify durable ownership and confirm that the original
+entry was sent only once.
+
 ## P6S-25 installed checks and their executors
 
 This map follows the SI9 closing amendment and P6S-18, 21, 22, 25, 27, 28 and 30. P5's

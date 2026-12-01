@@ -8,7 +8,7 @@ import json
 import linecache
 import sys
 import threading
-from contextlib import asynccontextmanager, contextmanager
+from contextlib import asynccontextmanager, contextmanager, suppress
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from functools import partial
@@ -685,20 +685,56 @@ def _declared_quote_statistics_peer(initial: InitialInputs) -> Iterator[None]:
     rig = initial[0]
     path = "/fapi/v1/ticker/24hr"
     previous = rig.futures.routes.get(path)
+    universe = _declared_universe_payloads(rig.futures.server_time_ms())
 
     def statistics(message: Recorded) -> Reply:
         assert message.method == "GET"
-        assert message.query == {"symbol": "BTCUSDT"}
+        assert message.query in ({"symbol": "BTCUSDT"}, {})
         closed = rig.futures.server_time_ms()
-        return json_reply(
-            {
-                "symbol": "BTCUSDT",
-                "quoteVolume": str(827800 * 24 * 60),
-                "lastPrice": str(82750 + closed // 60_000 % 71),
-                "openTime": closed - 24 * 60 * 60 * 1000,
-                "closeTime": closed,
-            }
+        btc: dict[str, object] = {
+            "symbol": "BTCUSDT",
+            "quoteVolume": str(827800 * 24 * 60),
+            "lastPrice": str(82750 + closed // 60_000 % 71),
+            "openTime": closed - 24 * 60 * 60 * 1000,
+            "closeTime": closed,
+        }
+        if message.query:
+            return json_reply(btc)
+        # The optional display owner uses the same public endpoint without a symbol.
+        # Its actual response is an array with the full ticker schema, not the
+        # five-field single-symbol statistics object used by the risk collector.
+        prices = {"BTCUSDT": cast("str", btc["lastPrice"])}
+        prices.update(
+            (symbol, cast("str", mark["p"]))
+            for (symbol, tag), (_top, mark) in universe.items()
+            if tag == 1
         )
+        rows: list[dict[str, object]] = []
+        for symbol, price in prices.items():
+            rows.append(
+                {
+                    **btc,
+                    "symbol": symbol,
+                    "priceChange": "0",
+                    "priceChangePercent": "0",
+                    "weightedAvgPrice": price,
+                    "lastPrice": price,
+                    "lastQty": "10",
+                    "openPrice": price,
+                    "highPrice": price,
+                    "lowPrice": price,
+                    "volume": str(10 * 24 * 60),
+                    "quoteVolume": (
+                        btc["quoteVolume"]
+                        if symbol == "BTCUSDT"
+                        else format(Decimal(price) * (10 * 24 * 60), "f")
+                    ),
+                    "firstId": 1,
+                    "lastId": 24 * 60,
+                    "count": 24 * 60,
+                }
+            )
+        return json_reply(rows)
 
     rig.futures.route(path, statistics)
     try:
@@ -1054,8 +1090,26 @@ def _declared_native_frame(
     return frame
 
 
+@dataclass(slots=True)
+class _DeclaredNativeExchange:
+    """External book DATA survives consumer restarts on the same loopback exchange."""
+
+    universe: dict[tuple[str, int], tuple[dict[str, object], dict[str, object]]]
+    books: dict[tuple[str, int], _DeclaredNativeBook]
+
+
+def _declared_native_exchange(now_ms: int) -> _DeclaredNativeExchange:
+    universe = _declared_universe_payloads(now_ms)
+    return _DeclaredNativeExchange(universe, _declared_watched_books(universe))
+
+
 @contextmanager
-def _declared_native_streams(active: read_cases._Active, initial: InitialInputs) -> Iterator[None]:
+def _declared_native_streams(
+    active: read_cases._Active,
+    initial: InitialInputs,
+    *,
+    exchange: _DeclaredNativeExchange | None = None,
+) -> Iterator[None]:
     """All sixty-one declared contracts through the original socket/parser path.
 
     Every watched key (``_DECLARED_WATCHED``) also gets its own book, diff stream, bookTicker
@@ -1066,13 +1120,15 @@ def _declared_native_streams(active: read_cases._Active, initial: InitialInputs)
     depth_routes = {path: fake.routes[path] for fake, path, _tag in depth_hosts}
     original_frame = controlled_peer.synthetic_frame
     original_frames = controlled_peer.synthetic_frames
-    universe = _declared_universe_payloads(rig.futures.server_time_ms())
+    if exchange is None:
+        exchange = _declared_native_exchange(rig.futures.server_time_ms())
+    universe = exchange.universe
     bulk_routes = {
         (label, kind): fake.routes[f"/{label}/v1/{endpoint}"]
         for fake, label in ((rig.futures, "fapi"), (rig.coin_m, "dapi"))
         for kind, endpoint in (("top", "ticker/bookTicker"), ("mark", "premiumIndex"))
     }
-    books = _declared_watched_books(universe)
+    books = exchange.books
     peer = _DeclaredNativePeer(active, books, universe, original_frames)
     depth = _declared_native_depth_route(
         initial, books, {path: tag for _fake, path, tag in depth_hosts}
@@ -3170,32 +3226,146 @@ def _published_receptions(
 
 
 async def _resume_declared_peer(chain: _ControlledManualChain) -> None:
-    """Resume the quiet declared peer and wait for its next published mark AND book top.
+    """Resume the peer; wait for actual new mark, top and BOTH serving canaries.
 
-    Measured DIAG-NATIVE-RECOVERY-6617792e-B (trader-test): waiting for a mark alone let the
-    observation start while the quiet peer's book connection was still silent (no top frame
-    1.9 s after the resume, 3099 ms of connection silence against MD-01's 3000 ms, no loop block
-    over 500 ms), so the verdict refused CONNECTION_SILENT. A real venue keeps pushing both.
+    Native PRIMARY canary capture measured a 3601 ms aggregate reception gap, already
+    3249 ms before its first resumed aggregate wire was prepared. A new per-symbol
+    book top did not prove the distinct public aggregate canary had resumed. Keep
+    MD-01's real silence limit; wait for the original canary receptions instead.
+    This helper does not require entry gates: negative cases retain their restrictions.
     """
     case = chain.active.case
-    # The plans' owner check encodes the policy; read the actual market source once.
     source = chain.plans._owned().market
     mark_before, top_before = _published_receptions(chain, source)
+    links = source._hub_required()._publisher._links
+    initial_links = links.link_facts()
+    before_canaries = {
+        name: initial_links[name].last_frame_mono_ns
+        for name in ("fstream/public", "fstream/market")
+    }
     case.peer_quiet[0] = False
     case.peer_emitting[0] = True
     clock = case.paper.owner.clock
     cutoff = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
     while True:
         mark, top = _published_receptions(chain, source)
+        current_links = links.link_facts()
+        canaries_arrived = all(
+            (received := current_links[name].last_frame_mono_ns) is not None
+            and (previous is None or received > previous)
+            for name, previous in before_canaries.items()
+        )
         if (
             mark is not None
             and top is not None
             and (mark_before is None or mark > mark_before)
             and (top_before is None or top > top_before)
+            and canaries_arrived
         ):
             return
-        assert clock.monotonic_ns() < cutoff, "the resumed peer published no new mark and top"
+        assert clock.monotonic_ns() < cutoff, (
+            "the resumed peer published no new mark, top and canaries"
+        )
         await asyncio.sleep(0.01)
+
+
+@contextmanager
+def _hold_resume_aggregate_canary(
+    chain: _ControlledManualChain,
+) -> Iterator[tuple[asyncio.Event, Callable[[], None]]]:
+    """Real aggregate DATA stays held while the original symbol/mark sockets advance."""
+    source = chain.plans._owned().market
+    before_mark, before_top = _published_receptions(chain, source)
+    assert before_mark is not None
+    assert before_top is not None
+    original_aggregate = _DeclaredNativePeer.aggregate_tops
+    original_receptions = _published_receptions
+    held = [True]
+    pair_read = asyncio.Event()
+
+    def aggregate(
+        peer: _DeclaredNativePeer,
+        wire: str,
+        now_ms: int,
+        now_mono_ns: int,
+        due: dict[str, int],
+    ) -> list[str]:
+        if held[0]:
+            return []
+        return original_aggregate(peer, wire, now_ms, now_mono_ns, due)
+
+    def receptions(
+        current_chain: _ControlledManualChain,
+        current_source: original_market_source.BinanceMarketSource,
+    ) -> tuple[int | None, int | None]:
+        # Exactly one original call, with original arguments/result/exception.
+        pair = original_receptions(current_chain, current_source)
+        if current_chain is chain and current_source is source:
+            mark, top = pair
+            if mark is not None and top is not None and mark > before_mark and top > before_top:
+                pair_read.set()
+        return pair
+
+    def release() -> None:
+        held[0] = False
+
+    with (
+        patch.object(_DeclaredNativePeer, "aggregate_tops", aggregate),
+        patch.object(sys.modules[__name__], "_published_receptions", receptions),
+    ):
+        try:
+            yield pair_read, release
+        finally:
+            release()
+
+
+def test_manual_peer_resume_waits_for_actual_aggregate_canary_after_new_mark_and_top(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """New real symbol prices cannot stand for the held aggregate canary socket."""
+
+    async def scenario() -> None:
+        async with (
+            read_cases._active_case(initial_inputs, monkeypatch) as active,
+            _controlled_manual_chain(active, initial_inputs) as chain,
+        ):
+            source = chain.plans._owned().market
+            links = source._hub_required()._publisher._links
+            before_links = links.link_facts()
+            before_public = before_links["fstream/public"].last_frame_mono_ns
+            assert before_public is not None
+            subject: asyncio.Task[None] | None = None
+            with _hold_resume_aggregate_canary(chain) as (pair_read, release):
+                try:
+                    async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                        subject = asyncio.create_task(_resume_declared_peer(chain))
+                        await pair_read.wait()
+                        assert (
+                            links.link_facts()["fstream/public"].last_frame_mono_ns == before_public
+                        )
+                        # No await lies between the original pair read and the
+                        # helper's decision; this waiter runs after return/yield.
+                        assert not subject.done(), (
+                            "resume returned before the original aggregate canary advanced"
+                        )
+                        release()
+                        await subject
+                        after_links = links.link_facts()
+                        after_public = after_links["fstream/public"].last_frame_mono_ns
+                        assert after_public is not None
+                        assert after_public > before_public
+                        before_market = before_links["fstream/market"].last_frame_mono_ns
+                        after_market = after_links["fstream/market"].last_frame_mono_ns
+                        assert after_market is not None
+                        assert before_market is None or after_market > before_market
+                finally:
+                    release()
+                    if subject is not None:
+                        subject.cancel()
+                        with suppress(asyncio.CancelledError):
+                            await subject
+
+    asyncio.run(scenario())
 
 
 async def _submit_or_preserve_refusal(

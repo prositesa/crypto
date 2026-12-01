@@ -576,15 +576,6 @@ def _paper_cash_positive(
     return number
 
 
-def _paper_cash_nonnegative(
-    value: PaperNumber, name: str, dimensions: tuple[tuple[str, int], ...]
-) -> Fraction:
-    number = _paper_cash_number(value, name, dimensions)
-    if number < 0:
-        raise ValueError(name + " must be nonnegative")
-    return number
-
-
 def _paper_cash_fraction(value: PaperNumber) -> Fraction:
     return cash_fraction(value)
 
@@ -752,6 +743,9 @@ class PaperVenueAccount:
     daily_latch: bool = False
     fast_latch: bool = False
     drawdown_rest_until_ns: int | None = None
+    realized_day_pnl_usd: PaperNumber | None = None
+    total_hwm_nav: PaperNumber | None = None
+    total_latch: bool = False
 
     def __post_init__(self) -> None:
         if not isinstance(self.venue, VenueId):
@@ -792,6 +786,15 @@ class PaperVenueAccount:
         _paper_cash_number(self.fast_realized_pnl_usd, "fast_realized_pnl_usd", USD)
         _boolean(self.daily_latch, "daily_latch")
         _boolean(self.fast_latch, "fast_latch")
+        _boolean(self.total_latch, "total_latch")
+        if self.realized_day_pnl_usd is not None:
+            _paper_cash_number(self.realized_day_pnl_usd, "realized_day_pnl_usd", USD)
+        if self.total_hwm_nav is not None:
+            _paper_cash_positive(
+                self.total_hwm_nav,
+                "total_hwm_nav",
+                tuple(sorted((("USD", 1), ("nav:" + self.venue.value, -1)))),
+            )
         if self.drawdown_rest_until_ns is not None:
             _integer(self.drawdown_rest_until_ns, "drawdown_rest_until_ns")
 
@@ -837,6 +840,7 @@ class PaperSteps:
     fast: GlobalSteps
     pending: Mapping[VenueId, StepsPending] = field(default_factory=dict)
     b3: Mapping[VenueId, B3Steps] = field(default_factory=dict)
+    fast_by_venue: Mapping[VenueId, GlobalSteps] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if not isinstance(self.fast, GlobalSteps):
@@ -854,8 +858,24 @@ class PaperSteps:
                 for venue, value in values.items()
             ):
                 raise ValueError(f"{name} must refer to known venue steps")
-        for name in ("venues", "pending", "b3"):
+        if not isinstance(self.fast_by_venue, Mapping):
+            raise TypeError("fast_by_venue must be a venue mapping")
+        if self.fast_by_venue and set(self.fast_by_venue) != set(self.venues):
+            raise ValueError("fast_by_venue must exactly cover venue steps")
+        for venue, own_fast in self.fast_by_venue.items():
+            _require_type(venue, VenueId, "fast venue key")
+            _require_type(own_fast, GlobalSteps, "fast venue value")
+            _share(own_fast.fast, "fast venue step")
+            if own_fast.last_up_ns is not None:
+                _integer(own_fast.last_up_ns, "fast venue last_up_ns")
+        for name in ("venues", "pending", "b3", "fast_by_venue"):
             object.__setattr__(self, name, MappingProxyType(dict(getattr(self, name))))
+
+    def fast_for_venue(self, venue: VenueId) -> GlobalSteps:
+        """An empty legacy map explicitly retains the former shared PAPER step."""
+        if venue not in self.venues:
+            raise ValueError("fast step requires a known venue")
+        return self.fast_by_venue[venue] if self.fast_by_venue else self.fast
 
 
 def _label(value: object) -> None:
@@ -1044,6 +1064,11 @@ class _PaperVenueCalculation:
     fast_headroom: Fraction
     fast_latch: bool
     b3: B3Steps
+    total_hwm_equity: Fraction | None
+    total_budget: Fraction | None
+    realized: Fraction | None
+    ready: bool
+    fast_step: Decimal
 
 
 def _paper_venue_calculation(
@@ -1064,18 +1089,41 @@ def _paper_venue_calculation(
         _paper_cash_fraction(account.hwm_nav) * _paper_cash_fraction(account.nav_units), equity
     )
     rest_until = account.drawdown_rest_until_ns
-    if rest_until is not None and rest_until <= now_ns:
+    flat = not account.positions and not account.pending_entries
+    below_drawdown = equity > (1 - drawdown) * hwm_equity
+    if below_drawdown or not flat:
+        rest_until = None
+    elif rest_until is not None and rest_until <= now_ns:
         hwm_equity, rest_until = equity, None
-    daily_budget = daily * day - max(Fraction(0), day - equity)
+    realized = (
+        None
+        if account.realized_day_pnl_usd is None
+        else _paper_cash_fraction(account.realized_day_pnl_usd)
+    )
+    total_hwm_equity = (
+        None
+        if account.total_hwm_nav is None
+        else max(
+            _paper_cash_fraction(account.total_hwm_nav) * _paper_cash_fraction(account.nav_units),
+            equity,
+        )
+    )
+    total_budget = (
+        None
+        if total_hwm_equity is None
+        else equity - (1 - _ceiling_fraction(ceilings, CeilingKey.TOTAL_LOSS)) * total_hwm_equity
+    )
+    daily_budget = Fraction(0) if realized is None else daily * day - max(Fraction(0), -realized)
     drawdown_budget = equity - (1 - drawdown) * hwm_equity
     daily_latch = account.daily_latch or daily_budget <= 0
-    if drawdown_budget <= 0 and rest_until is None:
+    if drawdown_budget <= 0 and rest_until is None and flat:
         seconds = _nonnegative(ceilings.values[CeilingKey.DRAWDOWN_REST_S], "drawdown rest")
         if seconds.denominator != 1:
             raise ValueError("drawdown rest must be a whole count of seconds")
         rest_until = now_ns + int(seconds) * _NS_PER_SECOND
     fast_step = min(
-        Fraction(steps.fast.fast), _ceiling_fraction(ceilings, CeilingKey.FAST_DAILY_LOSS)
+        Fraction(steps.fast_for_venue(account.venue).fast),
+        _ceiling_fraction(ceilings, CeilingKey.FAST_DAILY_LOSS),
     )
     fast_headroom = fast_step * day - amounts.fast_used
     fast_latch = account.fast_latch or fast_headroom <= 0
@@ -1092,6 +1140,11 @@ def _paper_venue_calculation(
         fast_headroom,
         fast_latch,
         b3,
+        total_hwm_equity,
+        total_budget,
+        realized,
+        realized is not None and total_hwm_equity is not None,
+        scalar400_exact(fast_step),
     )
 
 
@@ -1105,9 +1158,15 @@ def _paper_venue_facts(
 ) -> VenueGuardFacts:
     calculation = _paper_venue_calculation(account, amounts, ceilings, steps, now_ns)
     return VenueGuardFacts(
-        entry_blocked=calculation.daily_latch or calculation.rest_until is not None,
+        entry_blocked=(
+            not calculation.ready
+            or calculation.daily_latch
+            or calculation.drawdown_budget <= 0
+            or account.total_latch
+            or (calculation.total_budget is not None and calculation.total_budget <= 0)
+        ),
         block_reasons=(),
-        unrestored=False,
+        unrestored=not calculation.ready,
         stale=False,
         equity_guard_usd=_paper_wire_money(
             calculation.equity, up=False, exact=_paper_has_cash(account)
@@ -1152,6 +1211,44 @@ def _paper_venue_facts(
         ),
         canary=canary,
         state_age_ms=0,
+        total_hwm_nav=(
+            None
+            if calculation.total_hwm_equity is None
+            else _paper_wire_money(
+                calculation.total_hwm_equity / _paper_cash_fraction(account.nav_units),
+                up=True,
+                exact=_paper_has_cash(account),
+            )
+        ),
+        total_latch=account.total_latch
+        or (calculation.total_budget is not None and calculation.total_budget <= 0),
+        headroom_total_usd=(
+            None
+            if calculation.total_budget is None
+            else _paper_wire_money(
+                calculation.total_budget - amounts.at_risk,
+                up=False,
+                exact=_paper_has_cash(account),
+            )
+        ),
+        open_count=len(
+            {item.symbol for item in account.positions}
+            | {item.symbol for item in account.pending_entries}
+        ),
+        gap_exposure_usd=_paper_wire_money(amounts.gap, up=True, exact=_paper_has_cash(account)),
+        headroom_gap_usd=(
+            None
+            if calculation.total_budget is None
+            else _paper_wire_money(
+                calculation.total_budget - amounts.gap, up=False, exact=_paper_has_cash(account)
+            )
+        ),
+        realized_day_net_usd=(
+            None
+            if calculation.realized is None
+            else _paper_wire_money(calculation.realized, up=False, exact=_paper_has_cash(account))
+        ),
+        fast_step=calculation.fast_step,
     )
 
 
@@ -1165,7 +1262,17 @@ def _paper_projection(value: object) -> object:
     if type(value) is PaperCashAmount:
         return value.projection()
     if is_dataclass(value) and not isinstance(value, type):
-        return {item.name: _paper_projection(getattr(value, item.name)) for item in fields(value)}
+        record = {item.name: _paper_projection(getattr(value, item.name)) for item in fields(value)}
+        if isinstance(value, PaperVenueAccount):
+            # Legacy cuts retain their exact projection; absent facts remain UNKNOWN.
+            for name in ("realized_day_pnl_usd", "total_hwm_nav"):
+                if getattr(value, name) is None:
+                    record.pop(name)
+            if not value.total_latch:
+                record.pop("total_latch")
+        if isinstance(value, PaperSteps) and not value.fast_by_venue:
+            record.pop("fast_by_venue")
+        return record
     if isinstance(value, Mapping):
         result: dict[str, object] = {}
         for key, item in value.items():
@@ -1239,6 +1346,7 @@ class _PaperEvaluation:
     fast_headroom: Fraction
     open_max: int
     exact_cash: bool
+    total_latch: bool
 
 
 def _paper_evaluate(
@@ -1250,12 +1358,17 @@ def _paper_evaluate(
     day_equity, fast_used = Fraction(0), Fraction(0)
     pairs: set[tuple[VenueId, str]] = set()
     exact_cash = any(_paper_has_cash(v) for v in virtual_account.venues)
+    total_budget, total_latch = Fraction(0), False
     for account in virtual_account.venues:
         amounts = _paper_amounts(account, ceilings)
         calculation = _paper_venue_calculation(
             account, amounts, ceilings, steps, virtual_account.as_of_ns
         )
         amount_rows[account.venue], venue_rows[account.venue] = amounts, calculation
+        if calculation.total_budget is not None:
+            total_budget += calculation.total_budget
+            total_latch = total_latch or calculation.total_budget <= 0
+        total_latch = total_latch or account.total_latch
         total_equity += calculation.equity
         total_at_risk += _paper_grid_fraction(amounts.at_risk, up=True, exact=exact_cash)
         reference += _paper_cash_fraction(account.reference_capital_usd)
@@ -1264,13 +1377,7 @@ def _paper_evaluate(
         fast_used += _paper_grid_fraction(amounts.fast_used, up=True, exact=exact_cash)
         pairs.update((account.venue, position.symbol) for position in account.positions)
         pairs.update((account.venue, entry.symbol) for entry in account.pending_entries)
-    total_budget = (
-        total_equity - (1 - _ceiling_fraction(ceilings, CeilingKey.TOTAL_LOSS)) * reference
-    )
-    fast_step = min(
-        Fraction(steps.fast.fast), _ceiling_fraction(ceilings, CeilingKey.FAST_DAILY_LOSS)
-    )
-    fast_headroom = fast_step * day_equity - fast_used
+    fast_headroom = sum((row.fast_headroom for row in venue_rows.values()), Fraction(0))
     open_max = _nonnegative(ceilings.values[CeilingKey.OPEN_POSITIONS], "open positions ceiling")
     if open_max.denominator != 1:
         raise ValueError("the open-position ceiling must be a whole number")
@@ -1288,6 +1395,7 @@ def _paper_evaluate(
         fast_headroom,
         int(open_max),
         exact_cash,
+        total_latch,
     )
 
 
@@ -1296,6 +1404,7 @@ class PaperVenueFinancialLatches:
     daily_latch: bool
     fast_latch: bool
     drawdown_rest_until_ns: int | None
+    total_latch: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -1317,12 +1426,18 @@ def paper_financial_latches(
     return PaperFinancialLatches(
         MappingProxyType(
             {
-                v: PaperVenueFinancialLatches(c.daily_latch, c.fast_latch, c.rest_until)
+                v: PaperVenueFinancialLatches(
+                    c.daily_latch,
+                    c.fast_latch,
+                    c.rest_until,
+                    next(row.total_latch for row in virtual_account.venues if row.venue is v)
+                    or (c.total_budget is not None and c.total_budget <= 0),
+                )
                 for v, c in result.venues.items()
             }
         ),
-        virtual_account.total_latch or result.total_budget <= 0,
-        virtual_account.fast_latch_total or result.fast_headroom <= 0,
+        result.total_latch,
+        any(row.fast_latch for row in result.venues.values()),
     )
 
 
@@ -1370,13 +1485,13 @@ def paper_guard_facts(
         venues=MappingProxyType(venue_facts),
         live_on=False,
         halt=False,
-        total_latch=virtual_account.total_latch or evaluation.total_budget <= 0,
+        total_latch=evaluation.total_latch,
         headroom_total_usd=_paper_wire_money(
             evaluation.total_budget - evaluation.total_at_risk,
             up=False,
             exact=evaluation.exact_cash,
         ),
-        fast_latch_total=virtual_account.fast_latch_total or evaluation.fast_headroom <= 0,
+        fast_latch_total=any(row.fast_latch for row in evaluation.venues.values()),
         headroom_fast_total_usd=_paper_wire_money(
             evaluation.fast_headroom, up=False, exact=evaluation.exact_cash
         ),
@@ -1430,6 +1545,14 @@ class _PaperNativeVenueFacts:
     leverage_in_force: Mapping[str, int]
     canary: CanaryFacts
     state_age_ms: int
+    total_hwm_nav: Fraction | None = None
+    total_latch: bool = False
+    headroom_total_usd: Decimal | None = None
+    open_count: int | None = None
+    gap_exposure_usd: Decimal | None = None
+    headroom_gap_usd: Decimal | None = None
+    realized_day_net_usd: Decimal | None = None
+    fast_step: Decimal | None = None
 
 
 type PaperNativeVenueFacts = _PaperNativeVenueFacts
@@ -1445,9 +1568,15 @@ def _native_paper_venue_facts(
 ) -> _PaperNativeVenueFacts:
     calculation = _paper_venue_calculation(account, amounts, ceilings, steps, now_ns)
     return _PaperNativeVenueFacts(
-        entry_blocked=calculation.daily_latch or calculation.rest_until is not None,
+        entry_blocked=(
+            not calculation.ready
+            or calculation.daily_latch
+            or calculation.drawdown_budget <= 0
+            or account.total_latch
+            or (calculation.total_budget is not None and calculation.total_budget <= 0)
+        ),
         block_reasons=(),
-        unrestored=False,
+        unrestored=not calculation.ready,
         stale=False,
         equity_guard_usd=_paper_wire_money(
             calculation.equity, up=False, exact=_paper_has_cash(account)
@@ -1488,6 +1617,40 @@ def _native_paper_venue_facts(
         ),
         canary=canary,
         state_age_ms=0,
+        total_hwm_nav=(
+            None
+            if calculation.total_hwm_equity is None
+            else calculation.total_hwm_equity / _paper_cash_fraction(account.nav_units)
+        ),
+        total_latch=account.total_latch
+        or (calculation.total_budget is not None and calculation.total_budget <= 0),
+        headroom_total_usd=(
+            None
+            if calculation.total_budget is None
+            else _paper_wire_money(
+                calculation.total_budget - amounts.at_risk,
+                up=False,
+                exact=_paper_has_cash(account),
+            )
+        ),
+        open_count=len(
+            {item.symbol for item in account.positions}
+            | {item.symbol for item in account.pending_entries}
+        ),
+        gap_exposure_usd=_paper_wire_money(amounts.gap, up=True, exact=_paper_has_cash(account)),
+        headroom_gap_usd=(
+            None
+            if calculation.total_budget is None
+            else _paper_wire_money(
+                calculation.total_budget - amounts.gap, up=False, exact=_paper_has_cash(account)
+            )
+        ),
+        realized_day_net_usd=(
+            None
+            if calculation.realized is None
+            else _paper_wire_money(calculation.realized, up=False, exact=_paper_has_cash(account))
+        ),
+        fast_step=calculation.fast_step,
     )
 
 
@@ -1565,13 +1728,13 @@ class PaperNativeGuardFacts:
             "venues": MappingProxyType(venues),
             "live_on": False,
             "halt": False,
-            "total_latch": account.total_latch or evaluation.total_budget <= 0,
+            "total_latch": evaluation.total_latch,
             "headroom_total_usd": _paper_wire_money(
                 evaluation.total_budget - evaluation.total_at_risk,
                 up=False,
                 exact=evaluation.exact_cash,
             ),
-            "fast_latch_total": account.fast_latch_total or evaluation.fast_headroom <= 0,
+            "fast_latch_total": any(row.fast_latch for row in evaluation.venues.values()),
             "headroom_fast_total_usd": _paper_wire_money(
                 evaluation.fast_headroom, up=False, exact=evaluation.exact_cash
             ),

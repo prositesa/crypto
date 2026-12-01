@@ -120,7 +120,8 @@ from trader_domain.exec_machine import (
     OrderState,
     apply_evidence,
 )
-from trader_domain.financial_job_scope import once_by_bytes
+from trader_domain.financial_job_scope import financial_job_scope, once_by_bytes
+from trader_domain.guard_wire import GateOrigin, WriteRequest, decode
 from trader_domain.outage_model import classify_boot
 from trader_domain.paper_financial import native_paper_projection
 from trader_domain.paper_ports import (
@@ -144,7 +145,7 @@ from trader_domain.risk_reservations import (
 )
 from trader_domain.risk_state import RiskState
 from trader_domain.user_events import OrderEvent
-from trader_domain.venue_models import VenueOrder, VenueResult
+from trader_domain.venue_models import CancelRequest, OrderStore, VenueOrder, VenueResult
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
@@ -1220,7 +1221,13 @@ def native_paper_system_calculation_type() -> type[PaperSystemCalculation]:
     return PaperSystemCalculation
 
 
-_SYSTEM_ACTOR_OPERATIONS: dict[str, FunctionType] = {}
+def _journal_actor_operations() -> Mapping[str, FunctionType]:
+    """Read the ordinary immutable table already owned by the completed Sys actor."""
+    module = sys.modules.get("trader.sys.service.paper_order_records")
+    issuer: _NativePaperJournalIssuer | None = (
+        getattr(module, "_NATIVE_PAPER_JOURNAL_ISSUER", None) if module is not None else None
+    )
+    return MappingProxyType({}) if issuer is None else issuer.operations
 
 
 def _system_actor_operation(name: str, captured: object = None) -> FunctionType:
@@ -1233,7 +1240,7 @@ def _system_actor_operation(name: str, captured: object = None) -> FunctionType:
         if selected is not None:
             return selected
     try:
-        return _SYSTEM_ACTOR_OPERATIONS[name]
+        return _journal_actor_operations()[name]
     except KeyError as error:
         raise InvalidCommit("PAPER_SYSTEM_ACTOR_OPERATION_UNAVAILABLE") from error
 
@@ -1270,6 +1277,8 @@ def prepare_native_paper_system(  # noqa: C901, PLR0912 -- Keep original SETTING
 
     if protection_actor_operation(captured, "_system_capture_current") is not None:
         return prepare_protection_system(captured, machine, parent=parent)
+    if captured.record.key.purpose is DispatchPurpose.CANCEL_ENTRY:
+        return _prepare_entry_cancel_system(captured, machine)
     record, phase, evidence = captured.record, captured.phase, captured.evidence
     if (
         record.scope.book is not RiskBook.PAPER
@@ -1335,6 +1344,191 @@ def prepare_native_paper_system(  # noqa: C901, PLR0912 -- Keep original SETTING
     )
 
 
+def native_entry_cancel_data(
+    text: str,
+) -> tuple[dict[str, Any], DispatchRecord, OrderRecord, OrderRecord, CancelRequest, DispatchRecord]:
+    """Closed zero-fill cancel DATA; no Task, caller, currentness or FULL authority."""
+    value = loads_strict(text.encode("ascii"))
+    fields = {
+        "format",
+        "phase",
+        "primary_json",
+        "initial_order_json",
+        "current_order_json",
+        "request_json",
+        "record_json",
+        "outcome_json",
+    }
+    if (
+        not isinstance(value, dict)
+        or set(value) != fields
+        or canonical_bytes(value) != text.encode("ascii")
+        or value["format"] != "trader.native-paper-entry-cancel-origin.v1"
+        or value["phase"] not in {"TX1", "TX2", "O2", "PROTECTION_OUTCOME"}
+        or any(type(value[field]) is not str for field in fields - {"outcome_json"})
+        or ((value["phase"] == "PROTECTION_OUTCOME") != (value["outcome_json"] is not None))
+    ):
+        raise InvalidCommit("PAPER_ENTRY_CANCEL_CLOSED_ORIGIN_REQUIRED")
+    for field in fields - {"format", "phase", "outcome_json"}:
+        if canonical_bytes(loads_strict(value[field].encode("ascii"))) != value[field].encode(
+            "ascii"
+        ):
+            raise InvalidCommit("PAPER_ENTRY_CANCEL_CANONICAL_FIELDS_REQUIRED")
+    primary = DispatchRecord.from_body(loads_strict(value["primary_json"].encode("ascii")))
+    initial = TypeAdapter(OrderRecord).validate_json(value["initial_order_json"], strict=True)
+    current = TypeAdapter(OrderRecord).validate_json(value["current_order_json"], strict=True)
+    request = TypeAdapter(CancelRequest).validate_json(value["request_json"], strict=True)
+    record = DispatchRecord.from_body(loads_strict(value["record_json"].encode("ascii")))
+
+    def identity(order: OrderRecord) -> tuple[object, ...]:
+        return (
+            order.scope,
+            order.key,
+            order.family,
+            order.client_id,
+            order.order_id,
+            order.quantity,
+            order.cumulative_quantity,
+        )
+
+    if (
+        primary.key.purpose is not DispatchPurpose.PRIMARY
+        or primary.scope.book is not RiskBook.PAPER
+        or primary.client_id != initial.client_id
+        or initial.scope != primary.scope
+        or initial.key != primary.instrument
+        or initial.family != primary.family
+        or initial.state is not OrderState.ACKED
+        or initial.cumulative_quantity != 0
+        or initial.order_id is None
+        or identity(current) != identity(initial)
+        or current.state
+        is not (OrderState.CANCELED if value["phase"] == "PROTECTION_OUTCOME" else OrderState.ACKED)
+        or record.key != DispatchKey(primary.key.intent_id, DispatchPurpose.CANCEL_ENTRY, 0, 0)
+        or record.scope != primary.scope
+        or record.instrument != primary.instrument
+        or record.family != primary.family
+        or record.origin is not GateOrigin.SYSTEM
+        or record.trade_id is not None
+        or not record.safety_exit
+        or record.reduce_only
+        or any(
+            item is not None
+            for item in (record.kind, record.client_id, record.side, record.quantity)
+        )
+        or request.dispatch_key != record.key
+        or request.scope != primary.scope
+        or request.key != primary.instrument
+        or request.store is not OrderStore.ORDER
+        or request.client_id != primary.client_id
+        or request.venue_order_id is not None
+    ):
+        raise InvalidCommit("PAPER_ENTRY_CANCEL_EXACT_OWN_ZERO_FILL_TARGET_REQUIRED")
+    wire = decode(WriteRequest, record.canonical_request)
+    if (
+        wire.params.get("origClientOrderId") != primary.client_id
+        or wire.params.get("symbol") != primary.instrument.symbol
+        or "orderId" in wire.params
+        or wire.envelope is not None
+    ):
+        raise InvalidCommit("PAPER_ENTRY_CANCEL_CANONICAL_WIRE_REQUIRED")
+    if value["phase"] == "PROTECTION_OUTCOME":
+        text_outcome = value["outcome_json"]
+        if type(text_outcome) is not str:
+            raise InvalidCommit("PAPER_ENTRY_CANCEL_CLOSED_OUTCOME_REQUIRED")
+        outcome = loads_strict(text_outcome.encode("ascii"))
+        if (
+            not isinstance(outcome, dict)
+            or set(outcome)
+            != {
+                "publication_id",
+                "saved_event_id",
+                "saved_sequence",
+                "transition_sha256",
+                "primary_order_json",
+            }
+            or canonical_bytes(outcome) != text_outcome.encode("ascii")
+            or type(outcome["saved_sequence"]) is not int
+            or outcome["saved_sequence"] < 0
+            or outcome["primary_order_json"] != value["current_order_json"]
+            or any(
+                type(outcome[field]) is not str
+                for field in ("publication_id", "saved_event_id", "transition_sha256")
+            )
+        ):
+            raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_OUTCOME_FIELDS_REQUIRED")
+    return value, primary, initial, current, request, record
+
+
+def _prepare_entry_cancel_system(
+    captured: _NativePaperSystemInput,
+    machine: NativePaperMachineSnapshot,
+) -> PaperSystemCalculation:
+    data, primary, _initial, current, _request, record = native_entry_cancel_data(
+        captured.origin_json
+    )
+    if (
+        record != captured.record
+        or data["phase"] != captured.phase.value
+        or dict(machine.dispatches).get(primary.key) != data["primary_json"]
+        or dict(machine.orders).get(primary.key) != data["current_order_json"]
+    ):
+        raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_MACHINE_TARGET_REQUIRED")
+    old = dict(machine.dispatches).get(record.key)
+    state = dict(machine.dispatch_states).get(record.key)
+    if old is not None and old != data["record_json"]:
+        raise InvalidCommit("PAPER_ENTRY_CANCEL_IMMUTABLE_DISPATCH_CHANGED")
+    phase, evidence = captured.phase, captured.evidence
+    if phase is NativePaperSystemPhase.TX1:
+        if evidence is not None or captured.outcome is not None:
+            raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_TX1_REQUIRED")
+        applied = old is None
+    elif phase is NativePaperSystemPhase.TX2:
+        if (
+            old is None
+            or state not in {"CREATED", "SENT"}
+            or type(evidence) is not LocalEvidence
+            or evidence.action is not LocalAction.TX2_COMMITTED
+            or captured.outcome is not None
+        ):
+            raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_TX2_REQUIRED")
+        applied = state == "CREATED"
+    elif phase is NativePaperSystemPhase.O2:
+        if (
+            old is None
+            or state not in {"CREATED", "NOT_SENT"}
+            or type(evidence) is not LocalEvidence
+            or evidence.action is not LocalAction.NOT_SENT
+            or captured.outcome is not None
+        ):
+            raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_O2_REQUIRED")
+        applied = state == "CREATED"
+    else:
+        if (
+            old is None
+            or state not in {"SENT", "OUTCOME"}
+            or evidence is not None
+            or captured.outcome is None
+            or current.state is not OrderState.CANCELED
+        ):
+            raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_QUERY_OUTCOME_REQUIRED")
+        if (
+            _system_actor_operation("_system_outcome_json", captured)(captured)
+            != data["outcome_json"]
+        ):
+            raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_OUTCOME_CHANGED")
+        applied = state == "SENT"
+    return PaperSystemCalculation(
+        before=captured.root,
+        record=captured.record,
+        phase=phase,
+        evidence=evidence,
+        origin_json=captured.origin_json,
+        outcome_json=data["outcome_json"],
+        applied=applied,
+    )
+
+
 NativePaperPublicationResult = (
     NativePaperOperationResult
     | PaperJournalCalculation
@@ -1369,10 +1563,6 @@ class _QueryDisposition:
     markers: tuple[str, ...] = ()
     body_error: BaseException | None = None
     work: NativePaperWork | None = None
-
-
-def _journal_data_originals() -> None:
-    """Compatibility shim until S17 removes the remaining callers."""
 
 
 def native_paper_machine_snapshot_type() -> type[NativePaperMachineSnapshot]:
@@ -2123,6 +2313,7 @@ class NativePaperPhysicalCommit:
     writer: object
     publication_id: str
     digest: str
+    source: NativePaperSourceV2 | None
 
     def __init__(
         self,
@@ -2132,6 +2323,7 @@ class NativePaperPhysicalCommit:
         writer: object,
         publication_id: str,
         *,
+        source: NativePaperSourceV2 | None = None,
         seal: object | None = None,
     ) -> None:
         del seal  # Temporary compatibility keyword; grants no authority.
@@ -2161,6 +2353,7 @@ class NativePaperPhysicalCommit:
             ("writer", writer),
             ("publication_id", publication_id),
             ("digest", body_digest(calculation.step)),
+            ("source", source),
         ):
             object.__setattr__(self, name, value)
 
@@ -2171,10 +2364,14 @@ def _issue_native_paper_commit(
     calculation: NativePaperCalculation,
     writer: object,
     publication_id: str,
+    *,
+    source: NativePaperSourceV2 | None = None,
 ) -> NativePaperPhysicalCommit:
     # ONLY PaperRepository._publish_native_decision after the actual original
     # FULL transaction context returns, before fallible replay/observation.
-    return NativePaperPhysicalCommit(work, capture, calculation, writer, publication_id)
+    return NativePaperPhysicalCommit(
+        work, capture, calculation, writer, publication_id, source=source
+    )
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -2325,10 +2522,6 @@ class NativePaperSystemCommitReceipt:
             raise InvalidCommit("PAPER_SYSTEM_PHYSICAL_JOINS_CHANGED")
 
 
-def _system_receipt_originals() -> None:
-    """Compatibility shim until S17 removes the remaining Store callers."""
-
-
 def native_paper_system_commit_type() -> type[NativePaperSystemCommitReceipt]:
     return NativePaperSystemCommitReceipt
 
@@ -2467,13 +2660,14 @@ class NativePaperBackend:
             raise InvalidCommit("issued native PAPER work required before Writer observation")
         if work._backend is not self or work._owner._store is not self:  # noqa: SLF001 -- Exact registered work/backend joins before any native callback.
             raise InvalidCommit("native PAPER work belongs to another backend")
-        self.check_metadata()
-        work.check(caller=False)
-        self._verify()
-        result = self._publish(work)
-        self._verify()
-        self.check_metadata()
-        return result
+        with financial_job_scope():
+            self.check_metadata()
+            work.check(caller=False)
+            self._verify()
+            result = self._publish(work)
+            self._verify()
+            self.check_metadata()
+            return result
 
 
 _NATIVE_PAPER_BACKEND_LOCK = Lock()
@@ -2546,10 +2740,6 @@ class NativePaperPublisher:
             ("_configuration", configuration),
         ):
             object.__setattr__(self, name, value)
-
-    def check(self, repository: NativePaperRiskRepository) -> None:
-        """Compatibility shim until later slices remove remaining consumers."""
-        del repository
 
 
 def _issue_native_paper_publisher(
@@ -2734,17 +2924,14 @@ def _require_system_execution(captured: object) -> NativePaperWork:
     return work
 
 
-def _make_system_execution_originals() -> tuple[
-    object, Callable[[], None], Callable[[object, str], FunctionType]
-]:
+def _make_system_execution_originals() -> tuple[object, Callable[[object, str], FunctionType]]:
     """The SYSTEM execution operations by name.
 
     SIMPLIFY-SELF-TAMPER-FENCES-20261119 (plan slice W2-S08): the former census of classes,
     MROs, namespaces, Code/globals, closures and stdlib aliases (measured on trader-test,
     DIAG-NATIVE-WATCH-3d04dd4d-B: ~0.5 s event-loop blocks per observation in its genexprs) and
-    the issued-token check are removed. ``check`` stays a no-op shim for its callers and
-    ``require`` a plain lookup; the real owner/Task, deadline and financial-CAS checks live in
-    the operations themselves.
+    the issued-token check are removed. ``require`` is a plain lookup; the real owner/Task,
+    deadline and financial-CAS checks live in the operations themselves.
     """
     namespace = globals()
     operations = {
@@ -2765,15 +2952,10 @@ def _make_system_execution_originals() -> tuple[
             "_leave_system_execution",
             "_require_system_execution",
             "_operating_work_inputs",
-            "_declare_operating_preparation",
-            "_declare_operating_runtime",
             "_operating_runtime_operations",
         )
     }
     token = object()
-
-    def check() -> None:
-        """No-op shim (SIMPLIFY-SELF-TAMPER-FENCES-20261119)."""
 
     def require(candidate: object, name: str) -> FunctionType:
         del candidate  # the former issued-token check is a removed self-tamper fence
@@ -2782,7 +2964,7 @@ def _make_system_execution_originals() -> tuple[
             raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_OPERATION_REQUIRED")
         return result
 
-    return token, check, require
+    return token, require
 
 
 def _operating_work_inputs(cut: object, deadline_ns: object, conflicts: tuple[object, ...]) -> bool:
@@ -2798,14 +2980,6 @@ def _operating_work_inputs(cut: object, deadline_ns: object, conflicts: tuple[ob
     return True
 
 
-def _declare_operating_preparation() -> None:
-    """Compatibility shim for an older preparation EOF consumer."""
-
-
-def _declare_operating_runtime() -> None:
-    """Compatibility shim for an older runtime EOF consumer."""
-
-
 def _operating_runtime_operations() -> tuple[object, ...]:
     from trader.risk.paper_prepared import (  # noqa: PLC0415 -- Existing Risk module cycle completes before operating work.
         _runtime_capture,
@@ -2813,7 +2987,7 @@ def _operating_runtime_operations() -> tuple[object, ...]:
         _RuntimeMetadata,
     )
 
-    return _RuntimeMetadata, _runtime_capture, _runtime_storage, _RuntimeMetadata.check
+    return _RuntimeMetadata, _runtime_capture, _runtime_storage
 
 
 class NativePaperWork:
@@ -3021,9 +3195,6 @@ class NativePaperWork:
             read_deadline_ns=read_deadline_ns,
             deadline_ns=None,
         )
-
-    def _issued(self) -> None:
-        """Compatibility shim until S11 retires the Store expiry caller."""
 
     def arm(self, publisher: NativePaperPublisher, deadline_ns: int) -> None:
         self.check(caller=True)
@@ -3431,6 +3602,17 @@ class NativePaperRiskRepository:
         receipt.capture.backend.verify_physical(work, receipt)
         machine = _read_machine_checkpoint(work, receipt.digest)
         after, before = receipt.calculation.after, receipt.capture.before
+        source = receipt.source
+        source_error = None
+        if source is not None and (
+            source.risk_publication_id != machine.publication_id
+            or source.risk_revision != after.books[RiskBook.PAPER].revision
+            or source.risk_audit_head != after.head
+            or source.reservation_ledger != after.books[RiskBook.PAPER].ledger
+        ):
+            # A source failure cannot erase an already committed financial effect.
+            source_error = InvalidCommit("native PAPER post-FULL source coordinates changed")
+            source = None
         with self._publication:
             latest = self._root
             if (
@@ -3452,8 +3634,12 @@ class NativePaperRiskRepository:
             )
             self._root, self._digest = installed, receipt.digest
             self._machine_snapshot = machine
+            if source is not None:
+                self._source = source
             work._accounted_root = installed  # noqa: SLF001 -- Original issued work/Store receipt custody.
             work._accounted_coordinate = (receipt.digest, machine.publication_id)  # noqa: SLF001 -- Same accounted FULL.
+        if source_error is not None:
+            raise source_error
 
     def _account_economic_physical(self, receipt: object) -> None:
         """Install only an original Store ECONOMIC FULL, without renewing permission."""
@@ -3654,6 +3840,24 @@ class NativePaperRiskRepository:
 
                     _finish_native_paper_entry(work._capture.entry)  # noqa: SLF001
                 del self._works[work]
+            elif isinstance(work._capture.journal, _NativePaperQueryInput):  # noqa: SLF001 -- Actual failed QUERY work held until the physical publisher join.
+                # The original Writer records ROLLED_BACK only after its transaction exits.
+                # This method runs after Runtime joins the actual retained publisher pool.
+                captured = work._capture.journal  # noqa: SLF001 -- Same actual work's captured QUERY loan.
+                cell = self._query_dispositions.get(captured.lease)
+                if cell is None:
+                    continue
+                with cell.lock:
+                    rolled_back = (
+                        cell.work is work
+                        and cell.markers == ("ENTERED", "ROLLED_BACK")
+                        and cell.body_error is not None
+                    )
+                if rolled_back:
+                    # No Store return/receipt was produced: its success-retirement API
+                    # cannot be used for this actual rolled-back transaction.
+                    _finish_native_paper_journal(captured)
+                    del self._works[work]
 
         for configured in self._paper_configurations.values():
             if type(configured) is NativePaperConfigurationOwner:
@@ -4137,6 +4341,23 @@ class NativePaperRiskRepository:
         else:
             return result.result
 
+    async def observe_state_async(self, *, deadline_ns: int) -> tuple[RiskState, ...]:
+        """Refresh loss state through the same original Source/Writer STATE FULL.
+
+        This is called before a decision's admission lease. The Source retains the exact
+        caller deadline, census and cleanup; no synchronous state publication is admitted.
+        """
+        from trader.risk.paper_prepared import _runtime_capture  # noqa: PLC0415 -- Existing native/runtime cycle completes before use.
+
+        runtime, _metadata, _storage, _clock, _wait, _pins, _publisher, _configured = (
+            _runtime_capture(self)
+        )
+        source = runtime._financial_source()  # noqa: SLF001 -- Same original runtime supplies its bound financial Source.
+        result = await source.restore_operating_state(
+            runtime, deadline_ns=deadline_ns, observe_only=True
+        )
+        return cast("tuple[RiskState, ...]", result)
+
     async def _restore_initial_async(self, cut: object) -> StateEventsCommitted:
         """Only the actual Source-issued cut may pass the Store publication boundary."""
         publisher = self._publisher
@@ -4245,10 +4466,6 @@ class _NativePaperIssuer:
     kind: type[object]
     economic: tuple[tuple[str, FunctionType, None, None, bool], ...]
 
-    def canonical(self, *, current: bool = True) -> None:
-        """Former origin check, retained only for compatibility."""
-        del current
-
 
 def _make_native_paper_issuer() -> _NativePaperIssuer:
     module = sys.modules["trader.store.repos.paper"]
@@ -4302,15 +4519,6 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:
     )
 
 
-def _native_paper_issuer() -> _NativePaperIssuer:
-    """Plain compatibility access for recovery's Store callable dispatch."""
-    return _make_native_paper_issuer()
-
-
-def _economic_backend_originals() -> None:
-    """Compatibility shim for recovery; no backend or receipt authentication."""
-
-
 def _native_paper_economic_access(paper: object) -> tuple[object | None, dict[str, FunctionType]]:
     """Closed original Store access for the keyless adapter, with no Sys import."""
     # Generic legacy PaperStore implementations need not load the concrete
@@ -4343,29 +4551,10 @@ def _native_paper_economic_access(paper: object) -> tuple[object | None, dict[st
     return result
 
 
-# S11/S17 removes the adapter's remaining authentication-column consumer.
-_NATIVE_PAPER_ECONOMIC_ACCESS = (_native_paper_economic_access, None, None)
-
-
-def _journal_receipt_originals() -> None:
-    """Compatibility shim until S17 removes remaining Store callers."""
-
-
 @dataclass(frozen=True, slots=True)
 class _NativePaperJournalIssuer:
     actor: type[object]
-    operations: dict[str, FunctionType]
-
-    def check(self) -> None:
-        """Compatibility shim for the actor's former origin validation."""
-
-
-_JOURNAL_ISSUER_CLASS = _NativePaperJournalIssuer
-_JOURNAL_ISSUER_CHECK = _NativePaperJournalIssuer.check
-
-
-def _journal_issuer_definition() -> None:
-    """Compatibility shim until S17 removes remaining actor callers."""
+    operations: Mapping[str, FunctionType]
 
 
 def _complete_native_paper_journal_issuer() -> _NativePaperJournalIssuer:
@@ -4375,7 +4564,6 @@ def _complete_native_paper_journal_issuer() -> _NativePaperJournalIssuer:
         "_journal_capture_current",
         "_owned",
         "_holder_types",
-        "_repository_originals",
         "_engine",
         "_task",
         "_corrected_sample",
@@ -4396,10 +4584,9 @@ def _complete_native_paper_journal_issuer() -> _NativePaperJournalIssuer:
         "_finish_system_capture",
     )
     operations = {name: getattr(module, name) for name in names}
-    _SYSTEM_ACTOR_OPERATIONS.update(operations)
     return _NativePaperJournalIssuer(
         module.NativePaperOrderRecords,
-        operations,
+        MappingProxyType(operations),
     )
 
 
@@ -4791,7 +4978,7 @@ class _NativePaperJournalLoan:
 def _issue_native_paper_journal(
     actor: object, record: DispatchRecord, action: LocalAction, deadline_ns: int | None
 ) -> _NativePaperJournalLoan:
-    captured = _SYSTEM_ACTOR_OPERATIONS["_journal_request"](actor, record, action, deadline_ns)
+    captured = _journal_actor_operations()["_journal_request"](actor, record, action, deadline_ns)
     if type(captured) is not _NativePaperJournalInput:
         raise InvalidCommit("PAPER_JOURNAL_CAPTURE_REQUIRED")
     loan = _NativePaperJournalLoan(captured)
@@ -4814,7 +5001,7 @@ def _check_native_paper_journal(
     if caller and asyncio.current_task() is not captured.task():
         raise InvalidCommit("PAPER_JOURNAL_TASK_CHANGED")
     if current:
-        _SYSTEM_ACTOR_OPERATIONS["_journal_capture_current"](captured, caller=caller)
+        _journal_actor_operations()["_journal_capture_current"](captured, caller=caller)
     return captured
 
 
@@ -4853,11 +5040,6 @@ def _issue_native_paper_journal_commit(
 # Plain compatibility names for the not-yet-cleaned Sys consumer until S17.
 _NATIVE_PAPER_READ_CLASS = NativePaperRiskRepository
 _NATIVE_PAPER_JOURNAL_CLASS = NativePaperRiskRepository
-
-
-def _journal_repository_definition(repository: NativePaperRiskRepository) -> None:
-    """Compatibility shim until S17 removes the remaining Sys/Store callers."""
-    del repository
 
 
 def _account_native_paper_journal(
@@ -4914,7 +5096,5 @@ def _protection_risk_operation(name: str) -> FunctionType:
 
 (
     _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION,
-    _system_execution_originals,
     _require_native_paper_system_execution,
 ) = _make_system_execution_originals()
-del _make_system_execution_originals

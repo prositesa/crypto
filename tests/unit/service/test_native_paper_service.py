@@ -360,7 +360,7 @@ def test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_
                         assert clock.repository is repository
                         values = native_paper_market_bundle_values(clock)
                         assert values["_clock"] is rig.clock
-                        assert values["_transport"] is transport
+                        assert clock._transport is transport
                         market = service.market_runtime
                         assert market is not None
                         assert market.clock is rig.clock
@@ -422,9 +422,16 @@ def test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_
                         await service.start()
 
             run_async(scenario())
-            assert [name for name, _thread in calls.rows] == ["open_paper", "load", "__init__"]
+            assert [name for name, _thread in calls.rows] == [
+                "open_paper",
+                "load_native_flat_financial_source",
+                "__init__",
+            ]
             assert calls.rows[0][1] != calls.rows[2][1]
+            # Execution-owned Tasks drain first. The second Source drain follows
+            # independent preview collection retirement, before borrowed providers.
             assert [name for name, _thread in retirement.rows] == [
+                "quiesce_economic",
                 "quiesce_economic",
                 "stop",
                 "quiesce",

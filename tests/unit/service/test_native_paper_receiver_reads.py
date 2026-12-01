@@ -11,6 +11,7 @@ import sys
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from hashlib import sha256
+from threading import Event as ThreadEvent
 from typing import TYPE_CHECKING, cast
 
 import pytest
@@ -50,19 +51,18 @@ __all__ = ["initial_inputs"]
 
 def test_receiver_reads_refuses_a_foreign_source() -> None:
     source = cast("NativePaperFinancialSource", object())
-    with pytest.raises(
-        NativePaperFinancialUnavailableError,
-        match=r"^PAPER_FINANCIAL_ORIGINAL_CONSTRUCTOR_REQUIRED$",
-    ):
+    with pytest.raises(NativePaperFinancialUnavailableError) as refusal_1:
         defining_reads.receiver_reads(source, object())
-    assert not defining_reads._RECEIVER_QUERIES
+    assert refusal_1.value.args == ("PAPER_FINANCIAL_ORIGINAL_CONSTRUCTOR_REQUIRED",)
+    # No process-global inventory remains; the genuine receiver controls below inspect
+    # the actual lifecycle map before, during and after its issued read.
 
 
 @dataclass
 class _ReceiverObservation:
     source: NativePaperFinancialSource
     loans: list[object] = field(default_factory=list)
-    scopes: list[object] = field(default_factory=list)
+    scopes: list[defining_reads._ReceiverQuery] = field(default_factory=list)
     budgets: list[bool] = field(default_factory=list)
     results: list[object] = field(default_factory=list)
     captures: list[object] = field(default_factory=list)
@@ -101,6 +101,20 @@ class _ReceiverObservation:
         assert scope.reads == 1
         assert loan.venue is venue
         assert loan.method == "order_by_client_id"
+        queries = _key.lifecycle.read_queries
+        assert loan.lifecycle() is _key.lifecycle
+        assert scope.queries is queries
+        assert queries.get(loan) is scope
+        duplicate = defining_reads.receiver_reads(self.source, loan)._binding
+        assert type(duplicate) is defining_reads._ReceiverQuery
+        with pytest.raises(InvalidCommit) as refusal_2:
+            defining_reads._query_enter(duplicate)
+        assert refusal_2.value.args == ("PAPER_PRIMARY_QUERY_ONE_ACTIVE_READ_REQUIRED",)
+        assert queries.get(loan) is scope
+        assert scope.reads == 1
+        assert duplicate.reads == 0
+        assert not duplicate.used
+        assert duplicate.queries is None
         self.loans.append(loan)
         self.scopes.append(scope)
 
@@ -108,7 +122,8 @@ class _ReceiverObservation:
         assert code is PaperRepository.latest.__code__
         if not self.loans:
             return
-        scope = defining_reads._RECEIVER_QUERIES.get(self.loans[-1])
+        queries = self.scopes[-1].queries
+        scope = None if queries is None else queries.get(self.loans[-1])
         if scope is None:
             return
         loan, _key = source_module.NativePaperFinancialSource._require_primary_read_loan(
@@ -183,6 +198,7 @@ def _observe_receiver_read(source: NativePaperFinancialSource) -> Iterator[_Rece
 def test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget(  # noqa: PLR0915 -- Exact leased genuine Source/FULL/accounting lifecycle.
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
     from pydantic import TypeAdapter  # noqa: PLC0415 -- Imports confined to the two leased test functions.
 
     from trader.store.repos.events import OutboxEvent  # noqa: PLC0415 -- Exact two-function lease.
@@ -206,9 +222,12 @@ def test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget(
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
             system_cases._actual_setting_chain(active, initial_inputs) as actual,
+            system_cases._live_setting_peer(actual),
         ):
-            deadline = await primary_cases._prepare_original_primary_for_source_error(actual)
-            report = await actual.engine.submit(actual.original.intent, deadline_ns=deadline)
+            await primary_cases._prepare_original_primary_for_source_error(actual)
+            report, deadline = await primary_cases._submit_primary_after_setting_as_production(
+                actual
+            )
             assert report.status is ExecStatus.RECORDED, (report.status, report.code)
             assert report.order_state is OrderState.ACKED
             key = DispatchKey(actual.original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
@@ -323,16 +342,21 @@ def test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget(
             receiver = source_module.NativePaperPrimaryReceiver(active.case.runtime)
             keys = await receiver.open(deadline_ns=deadline)
             assert key in keys
-            assert not defining_reads._RECEIVER_QUERIES
-            with pytest.raises(InvalidCommit, match=r"^PAPER_PROTECTION_PRIMARY_RECEIVER_ACTIVE$"):
+            _origin, bound = source_module._bound(source)
+            life = bound.primary
+            assert life is not None
+            assert not life.read_queries
+            with pytest.raises(InvalidCommit) as refusal_3:
                 defining_reads._require_receiver_idle(source)
+            assert refusal_3.value.args == ("PAPER_PROTECTION_PRIMARY_RECEIVER_ACTIVE",)
             with _observe_receiver_read(source) as seen:
                 await receiver.verify(key)
             assert len(seen.loans) == len(seen.results) == len(seen.scopes) == 1
             assert seen.budgets
             assert all(seen.budgets)
             assert len(seen.captures) == len(seen.dispositions) == 1
-            assert not defining_reads._RECEIVER_QUERIES
+            assert not life.read_queries
+            assert all(scope.queries is None for scope in seen.scopes)
             assert not active.case.owner._works
             assert not active.case.paper._native_journal_sources
             await _assert_actual_query_publication(
@@ -345,7 +369,11 @@ def test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget(
                 == expected_pending
             )
             terminal = await receiver.finish()
-            assert terminal.state == "HELD"
+            # The independent pre-write debt/Q oracle decides whether any obligation remains.
+            # A fresh verified census is READY exactly when that real pending set is empty.
+            assert terminal.census_fresh
+            assert terminal.reasons == ()
+            assert terminal.state == ("HELD" if expected_pending else "READY")
             assert terminal.remaining == expected_pending
             defining_reads._require_receiver_idle(source)
 
@@ -413,3 +441,268 @@ async def _assert_actual_query_publication(
                     journal._check_journal_binding(changed, query_served=served)
 
     await case.paper.owner.run(read)
+
+
+@dataclass
+class _OwnedReceiverRead:
+    source: NativePaperFinancialSource
+    paper: PaperRepository
+    loop: asyncio.AbstractEventLoop
+    entered: asyncio.Event = field(default_factory=asyncio.Event)
+    quiescing: asyncio.Event = field(default_factory=asyncio.Event)
+    release: ThreadEvent = field(default_factory=ThreadEvent)
+    key: source_module._PrimaryKey | None = None
+    scope: defining_reads._ReceiverQuery | None = None
+    read_error: BaseException | None = None
+    held: bool = False
+
+    def capture(self, frame: FrameType) -> None:
+        assert self.scope is None
+        venue = frame.f_locals["self"]
+        scope = defining_reads.query_current(self.source, venue)
+        assert type(scope) is defining_reads._ReceiverQuery
+        loan, key = self.source._require_primary_read_loan(scope.loan)
+        assert loan.task() is asyncio.current_task() is key.task
+        assert loan.lifecycle() is key.lifecycle
+        assert loan.paper() is self.paper
+        assert key.loan is loan
+        assert scope.queries is key.lifecycle.read_queries
+        assert scope.queries.get(loan) is scope
+        self.key, self.scope = key, scope
+
+    def hold_writer(self, frame: FrameType) -> None:
+        if self.scope is None or self.held:
+            return
+        assert frame.f_locals["self"] is self.paper
+        writer = self.paper.owner._writer
+        assert writer is not None
+        assert self.paper.owner.audit_connection_is_owned(writer)
+        assert writer._read_budget_token is not None
+        self.held = True
+        self.loop.call_soon_threadsafe(self.entered.set)
+        assert self.release.wait(read_cases.FUNCTIONAL_SECONDS), "owned read release unavailable"
+
+    def retiring(self, frame: FrameType) -> None:
+        if frame.f_locals["scope"] is not self.scope:
+            return
+        assert self.read_error is None
+        error = frame.f_locals["error"]
+        assert isinstance(error, BaseException)
+        assert self.scope is not None
+        assert self.scope.queries is not None
+        assert self.scope.queries.get(self.scope.loan) is self.scope
+        assert self.scope.reads == 1
+        self.read_error = error
+
+    def assert_retired(self) -> None:
+        key, scope = self.key, self.scope
+        assert key is not None
+        assert scope is not None
+        assert not key.lifecycle.read_queries
+        assert scope.queries is None
+        assert scope.reads == 0
+        assert key.loan is None
+        assert key.resources_closed
+        assert not key.lifecycle.tasks
+
+
+@contextmanager
+def _hold_owned_receiver_read(
+    source: NativePaperFinancialSource, paper: PaperRepository
+) -> Iterator[_OwnedReceiverRead]:
+    """Hold the real Writer read, not its caller or an injected VenueReads stand-in."""
+    original = (
+        PaperVenue.order_by_client_id,
+        PaperRepository.latest,
+        defining_reads._query_scope_closed,
+        source_module.NativePaperFinancialSource._quiesce_primary_stage,
+    )
+    before = tuple(sys.monitoring.get_tool(index) for index in range(6))
+    tool = next(index for index, owner in enumerate(before) if owner is None)
+    seen = _OwnedReceiverRead(source, paper, asyncio.get_running_loop())
+
+    def started(code: CodeType, _offset: int) -> None:
+        frame = sys._getframe(1)
+        if code is original[0].__code__:
+            seen.capture(frame)
+        elif code is original[1].__code__:
+            seen.hold_writer(frame)
+        elif code is original[2].__code__:
+            seen.retiring(frame)
+        else:
+            assert code is original[3].__code__
+            assert frame.f_locals["self"] is source
+            seen.quiescing.set()
+
+    sys.monitoring.use_tool_id(tool, "genuine-receiver-owned-read-lifetime")
+    try:
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, started)
+        for method in original:
+            sys.monitoring.set_local_events(tool, method.__code__, sys.monitoring.events.PY_START)
+        yield seen
+    finally:
+        seen.release.set()
+        for method in original:
+            sys.monitoring.set_local_events(tool, method.__code__, 0)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
+        sys.monitoring.free_tool_id(tool)
+        assert tuple(sys.monitoring.get_tool(index) for index in range(6)) == before
+        assert original == (
+            PaperVenue.order_by_client_id,
+            PaperRepository.latest,
+            defining_reads._query_scope_closed,
+            source_module.NativePaperFinancialSource._quiesce_primary_stage,
+        )
+
+
+@pytest.mark.parametrize("withdrawal", ["observer-cancel", "source-close", "quiesce"])
+def test_genuine_receiver_owned_read_lifetime(  # noqa: PLR0915 -- Keep one actual loan's observer, Writer and retirement observations together.
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, withdrawal: str
+) -> None:
+    """Real revocation retains physical custody and retires the captured map once."""
+    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
+
+    async def scenario() -> None:  # noqa: PLR0915 -- One actual issued-loan lifetime, including failure/retirement observations.
+        async with (
+            read_cases._active_case(initial_inputs, monkeypatch) as active,
+            system_cases._actual_setting_chain(active, initial_inputs) as actual,
+            system_cases._live_setting_peer(actual),
+        ):
+            await primary_cases._prepare_original_primary_for_source_error(actual)
+            report, deadline = await primary_cases._submit_primary_after_setting_as_production(
+                actual
+            )
+            assert report.status is ExecStatus.RECORDED, (report.status, report.code)
+            assert report.order_state is OrderState.ACKED
+            dispatch = DispatchKey(actual.original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+            case = active.case
+            source = case.financial
+            receiver = source_module.NativePaperPrimaryReceiver(case.runtime)
+
+            async def observe() -> None:
+                # open and verify share the actual observer Task required by the Source.
+                await receiver.open(deadline_ns=deadline)
+                await receiver.verify(dispatch)
+
+            with _hold_owned_receiver_read(source, case.paper) as seen:
+                observer = asyncio.create_task(observe())
+                quiescence: asyncio.Task[None] | None = None
+                try:
+                    await read_cases._stage(
+                        case, seen.entered, cast("asyncio.Task[object]", observer)
+                    )
+                    key, scope = seen.key, seen.scope
+                    assert key is not None
+                    assert scope is not None
+                    loan, life, owned = key.loan, key.lifecycle, key.task
+                    assert loan is not None
+                    assert owned is not None
+                    assert owned is not observer
+                    assert loan.task() is owned
+                    assert life.caller is observer
+                    assert life.tasks == {owned}
+                    assert scope.queries is life.read_queries
+                    assert life.read_queries.get(loan) is scope
+                    assert scope.reads == 1
+                    assert not owned.done()
+                    assert key.resources_started
+                    assert not key.resources_closed
+                    origin, binding = source_module._bound(source)
+                    assert binding.primary is life
+
+                    # Observe real admission failures before revoking the live Source.
+                    assert source.primary_stage_active()
+                    with pytest.raises(InvalidCommit) as refusal_4:
+                        defining_reads._require_receiver_idle(source)
+                    assert refusal_4.value.args == ("PAPER_PROTECTION_PRIMARY_RECEIVER_ACTIVE",)
+                    assert source.primary_stage_protection_only() is None
+                    with pytest.raises(NativePaperFinancialUnavailableError) as refusal_5:
+                        source._primary_admit_s9()
+                    assert refusal_5.value.args == ("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED",)
+                    another = source_module.NativePaperPrimaryReceiver(case.runtime)
+                    with pytest.raises(NativePaperFinancialUnavailableError) as refusal_6:
+                        await another.open(deadline_ns=deadline)
+                    assert refusal_6.value.args == ("PAPER_PRIMARY_STAGE_ORIGINAL_OPEN_REQUIRED",)
+                    assert binding.primary is life
+                    assert life.terminal is None
+
+                    if withdrawal == "observer-cancel":
+                        observer.cancel()
+                        with pytest.raises(asyncio.CancelledError):
+                            await asyncio.wait_for(
+                                asyncio.shield(observer), read_cases.FUNCTIONAL_SECONDS
+                            )
+                    elif withdrawal == "source-close":
+                        source.close()
+                        assert origin.closed[0]
+                        assert origin.bound == [binding]
+                    else:
+                        assert withdrawal == "quiesce"
+                        quiescence = asyncio.create_task(source.quiesce_economic())
+                        await read_cases._stage(
+                            case, seen.quiescing, cast("asyncio.Task[object]", quiescence)
+                        )
+                        assert not quiescence.done()
+                    assert life.revoked
+                    assert key.revoked
+                    assert not owned.done()
+                    assert life.tasks == {owned}
+                    assert life.read_queries.get(loan) is scope
+                    assert scope.queries is life.read_queries
+                    assert scope.reads == 1
+                    assert key.loan is loan
+                    assert not key.resources_closed
+                    assert binding.primary is life
+
+                    seen.release.set()
+                    outcome = await asyncio.wait_for(
+                        asyncio.shield(owned), read_cases.FUNCTIONAL_SECONDS
+                    )
+                    assert isinstance(outcome, source_module._EconomicOutcome)
+                    observed = await asyncio.wait_for(
+                        asyncio.gather(observer, return_exceptions=True),
+                        read_cases.FUNCTIONAL_SECONDS,
+                    )
+                    assert seen.read_error is not None
+                    assert isinstance(seen.read_error, NativePaperFinancialUnavailableError)
+                    expected_error = (
+                        "PAPER_FINANCIAL_SOURCE_CLOSED"
+                        if withdrawal == "source-close"
+                        else "PAPER_PRIMARY_READ_LOAN_CHANGED"
+                    )
+                    assert str(seen.read_error) == expected_error
+                    assert outcome.error is seen.read_error
+                    assert not any(
+                        note.startswith("PAPER_PRIMARY_QUERY_ACTIVE_SCOPE_RETIREMENT:")
+                        for note in getattr(seen.read_error, "__notes__", ())
+                    )
+                    if withdrawal == "observer-cancel":
+                        assert isinstance(observed[0], asyncio.CancelledError)
+                    else:
+                        assert observed[0] is seen.read_error
+                    seen.assert_retired()
+                    assert not case.owner._works
+                    assert life.terminal is None
+                    assert life.errors
+                    assert life.errors[0] is seen.read_error
+                    if quiescence is not None:
+                        await asyncio.wait_for(
+                            asyncio.shield(quiescence), read_cases.FUNCTIONAL_SECONDS
+                        )
+                        assert quiescence.done()
+                finally:
+                    # Join the actual observer/owned worker even if an earlier assertion fails.
+                    seen.release.set()
+                    tasks: list[asyncio.Task[object]] = [cast("asyncio.Task[object]", observer)]
+                    if seen.key is not None and seen.key.task is not None:
+                        tasks.append(seen.key.task)
+                    if quiescence is not None:
+                        tasks.append(cast("asyncio.Task[object]", quiescence))
+                    await asyncio.wait_for(
+                        asyncio.gather(
+                            *(asyncio.shield(task) for task in tasks), return_exceptions=True
+                        ),
+                        read_cases.FUNCTIONAL_SECONDS,
+                    )
+
+    asyncio.run(scenario())

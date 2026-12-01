@@ -41,8 +41,6 @@ from trader_domain.risk_limits import (
     LIMIT_KEYS,
     METHOD_KEYS,
     LimitSetStatus,
-    RiskLimitSet,
-    RiskMethod,
 )
 from trader_domain.venues import InstrumentKey
 
@@ -77,17 +75,16 @@ def _private_selection(owner: PaperConfigurationOwner) -> PaperRiskSelection:
 
 @contextmanager
 def _no_new_source_calls() -> Iterator[None]:
-    """Observe actual original functions, retaining their dispatch and results."""
+    """Refuse new source acquisition, allowing pure validation of copied values.
+
+    RiskLimitSet and RiskMethod factories only reconstruct retained values here;
+    they do not reload settings, refresh clocks or consult an external source.
+    """
     observed: list[str] = []
     codes = {
         native._NativePaperConfiguration.validate.__code__,
         native._NativePaperConfiguration.validate_guard.__code__,
         native._NativePaperConfiguration.finish.__code__,
-        RiskLimitSet.__dict__["from_values"].__func__.__code__,
-        RiskMethod.__dict__["from_values"].__func__.__code__,
-        RiskLimitSet._one_entry_per_family.__code__,
-        RiskLimitSet._no_contradiction.__code__,
-        RiskMethod._lambda_of_the_half_life.__code__,
     }
     previous = sys.getprofile()
 

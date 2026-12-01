@@ -5,7 +5,6 @@ import builtins
 import copy
 import errno
 import hashlib
-import inspect
 import json
 import os
 import select
@@ -16,7 +15,7 @@ import sys
 from collections.abc import Iterator
 from contextlib import suppress
 from pathlib import Path
-from typing import Any, ClassVar
+from typing import Any
 
 import pytest
 from scripts import linux_gate as gate
@@ -906,311 +905,9 @@ def test_role_library_rows_are_exactly_the_image_library_files_with_their_copy_m
     assert {"deploy/router/" + name for name in modes} <= control.ROLE_REQUIRED_SOURCE
 
 
-def _adv12_source_tree() -> ast.Module:
-    return ast.parse((gate.ROOT / control.ADV12_SOURCE).read_text(encoding="utf-8"))
-
-
-def _adv12_oracle_nodes() -> list[ast.FunctionDef]:
-    return [
-        node
-        for node in _adv12_source_tree().body
-        if isinstance(node, ast.FunctionDef) and node.name in control.ADV12_ORACLE_NAMES
-    ]
-
-
 def _ast_digest(nodes: list[ast.FunctionDef]) -> str:
     module = ast.Module(body=list[ast.stmt](nodes), type_ignores=[])
     return hashlib.sha256(ast.dump(module, include_attributes=False).encode()).hexdigest()
-
-
-def test_adv12_oracle_pin_covers_the_complete_native_source_and_old_oracles_stay_exact() -> None:
-    """Static DATA pin of the source-pinned functions; never a native acceptance."""
-    native = {
-        node.name
-        for node in _adv12_source_tree().body
-        if isinstance(node, ast.FunctionDef)
-        and (node.name.startswith("_adv12_") or node.name == "_root_adv12_controls")
-    }
-    assert native == control.ADV12_ORACLE_NAMES  # Every native helper is pinned, none is extra.
-    nodes = _adv12_oracle_nodes()
-    assert len(nodes) == len(control.ADV12_ORACLE_NAMES)
-    assert all(not node.decorator_list for node in nodes)
-    assert _ast_digest(nodes) == control.ADV12_ORACLE_AST_SHA256
-    assert (
-        sum(isinstance(node, ast.Assert) for function in nodes for node in ast.walk(function))
-        == control.ADV12_NATIVE_ASSERTIONS
-    )
-    role_tree = ast.parse(
-        (gate.ROOT / "tests/unit/deploy/test_safebox_role.py").read_text(encoding="utf-8")
-    )
-    role = [
-        node
-        for node in role_tree.body
-        if isinstance(node, ast.FunctionDef) and node.name in {"kernel", "_root_sbox_role"}
-    ]
-    assert _ast_digest(role) == control.ROLE_ORACLE_AST_SHA256
-    assert control.ROLE_NATIVE_ASSERTIONS == 18
-    assert control.METADATA_NATIVE_ASSERTIONS == 15
-    pins = {
-        control.ADV12_ORACLE_AST_SHA256,
-        control.ROLE_ORACLE_AST_SHA256,
-        control.METADATA_ORACLE_AST_SHA256,
-    }
-    assert len(pins) == 3
-    assert control.ADV12_SOURCE in control.ROLE_REQUIRED_SOURCE
-    assert (gate.ROOT / control.ADV12_SOURCE).is_file()
-
-
-def test_adv12_oracle_loads_only_its_closed_namespace_builtins_and_pinned_names() -> None:
-    """Cheap pre-dispatch free-name check of the exact captured code (lessons 23 and 41)."""
-    nodes = _adv12_oracle_nodes()
-    source = "from __future__ import annotations\n" + ast.unparse(
-        ast.Module(body=list[ast.stmt](nodes), type_ignores=[])
-    )
-    loaded: set[str] = set()
-
-    def visit(table: symtable.SymbolTable) -> None:
-        for symbol in table.get_symbols():
-            if symbol.is_referenced() and symbol.is_global():
-                loaded.add(symbol.get_name())
-        for child in table.get_children():
-            visit(child)
-
-    for child in symtable.symtable(source, "adv12-oracle", "exec").get_children():
-        visit(child)
-    allowed = control.ADV12_NAMESPACE | set(dir(builtins)) | control.ADV12_ORACLE_NAMES
-    assert loaded <= allowed, sorted(loaded - allowed)
-    assert {"ROOT", "LAYOUT", "LAYOUT_IDENTITY"} <= loaded  # The supplied layout is consumed.
-    imports = (ast.Import, ast.ImportFrom)
-    assert not any(isinstance(node, imports) for function in nodes for node in ast.walk(function))
-
-
-def test_adv12_variant_never_combines_with_metadata_and_refuses_before_any_effect(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    def forbidden(*_args: object) -> object:
-        pytest.fail("the combined purpose must be refused before any native observation")
-
-    monkeypatch.setattr("scripts.linux_si9_root_control.os.getresuid", forbidden, raising=False)
-    monkeypatch.setattr(control, "_RoleSignals", forbidden)
-    with pytest.raises(control.ControlError, match=r"^SI9_ROOT_CONTROL_REFUSED$"):
-        control.run_installed_role(metadata=True, adv12=True)
-
-
-def test_adv12_preabsence_names_the_closed_live_uid_set_and_the_default_stays_1010() -> None:
-    default = inspect.signature(control._role_uid_preabsence).parameters["uids"].default
-    assert default == frozenset({control.ROLE_UID}) == frozenset({1010})
-    expected = {1010, 1011, 1012, 1013, 1210, *range(1201, 1207), *range(1221, 1227)}
-    assert expected == control.ADV12_UIDS
-    assert 1000 not in control.ADV12_UIDS  # The runner uid is never a preabsence refusal.
-
-
-def _adv12_receipt_body() -> dict[str, Any]:
-    """Codec DATA only: empty observation objects carry no native fact."""
-    return {
-        "format": control.ADV12_RECEIPT_FORMAT,
-        "root_initial_dac_caps": "ABSENT",
-        "observations": {name: {} for name in control.ADV12_CONTROLS},
-    }
-
-
-def test_adv12_receipt_codec_accepts_only_the_closed_canonical_shape() -> None:
-    body = _adv12_receipt_body()
-    assert control._adv12_receipt(_role_bytes(body)) == body
-    body["root_initial_dac_caps"] = "PRESENT"
-    assert control._adv12_receipt(_role_bytes(body)) == body
-
-
-@pytest.mark.parametrize(
-    "change",
-    [
-        "extra-field",
-        "dac-unknown",
-        "dac-bool",
-        "format",
-        "missing-control",
-        "extra-control",
-        "observation-list",
-        "spaced",
-        "duplicate",
-        "oversize",
-        "empty",
-    ],
-)
-def test_adv12_receipt_codec_refuses_every_open_or_noncanonical_case(change: str) -> None:
-    body = _adv12_receipt_body()
-    if change == "extra-field":
-        body["approved"] = True
-    elif change == "dac-unknown":
-        body["root_initial_dac_caps"] = "UNKNOWN"
-    elif change == "dac-bool":
-        body["root_initial_dac_caps"] = True
-    elif change == "format":
-        body["format"] = "linux-gate.adv12-observations.v2"
-    elif change == "missing-control":
-        del body["observations"]["C-WS-ADV12-5"]
-    elif change == "extra-control":
-        body["observations"]["ROOT-INIT-E2E"] = {}
-    elif change == "observation-list":
-        body["observations"]["C-SB-ADV12-1"] = []
-    raw = _role_bytes(body)
-    if change == "spaced":
-        raw = json.dumps(body, sort_keys=True).encode("ascii")
-    elif change == "duplicate":
-        raw = raw[:-1] + b',"format":"' + control.ADV12_RECEIPT_FORMAT.encode("ascii") + b'"}'
-    elif change == "oversize":
-        raw += b" " * control.ADV12_RECEIPT_LIMIT
-    elif change == "empty":
-        raw = b""
-    with pytest.raises(control.ControlError):
-        control._adv12_receipt(raw)
-
-
-def test_adv12_layout_retirement_keeps_a_nonempty_layout_and_removes_an_empty_one(
-    tmp_path: Path,
-) -> None:
-    """Real same-uid local files; no Root, foreign owner or native custody fact."""
-    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
-    timer, writer = os.pipe()  # A never-ready stand-in for the unexpired operation timer.
-    layout = control._OwnedPrefix(parent, control.ADV12_LAYOUT)
-    try:
-        layout.create()
-        staging = tmp_path / control.ADV12_LAYOUT / ".sbgk.new"
-        staging.mkdir()
-        (staging / "sbgk.key").write_bytes(b"PUBLIC DATA, NOT A KEY")
-        with pytest.raises(control.ControlError):
-            control._adv12_layout_retire(layout, timer)
-        assert layout.created
-        assert layout.entries is None  # Never sealed: nothing was walked, hashed or adopted.
-        assert (staging / "sbgk.key").read_bytes() == b"PUBLIC DATA, NOT A KEY"
-        failure = control._adv12_layout_cleanup(layout, None, timer)
-        assert isinstance(failure, control.ControlError)
-        assert (staging / "sbgk.key").exists()  # Retained as uncertainty, never recovered.
-    finally:
-        layout.close()
-    layout = control._OwnedPrefix(parent, "adv12-empty")
-    try:
-        layout.create()
-        control._adv12_layout_retire(layout, timer)
-        assert not layout.created
-        assert not (tmp_path / "adv12-empty").exists()
-    finally:
-        layout.close()
-        for fd in (parent, timer, writer):
-            os.close(fd)
-
-
-class _LiteralProbe:
-    """DATA stand-in for one literal path's lstat outcome; never a native Root observation."""
-
-    outcomes: ClassVar[dict[str, BaseException | None]] = {}
-
-    def __init__(self, raw: str) -> None:
-        self.raw = raw
-
-    def lstat(self) -> object:
-        outcome = self.outcomes[self.raw]
-        if outcome is not None:
-            raise outcome
-        return object()
-
-
-@pytest.mark.parametrize(
-    ("failure", "word"),
-    [
-        (FileNotFoundError(errno.ENOENT, "DATA"), "ABSENT"),
-        (None, "PRESENT"),
-        (PermissionError(errno.EACCES, "DATA"), "EACCES"),
-        (PermissionError(errno.EPERM, "DATA"), "EPERM"),
-        (NotADirectoryError(errno.ENOTDIR, "DATA"), "ENOTDIR"),
-        (OSError(0, "DATA"), "UNKNOWN"),
-    ],
-)
-def test_adv12_uncapped_after_oracle_words_name_only_file_not_found_as_absence(
-    monkeypatch: pytest.MonkeyPatch, failure: BaseException | None, word: str
-) -> None:
-    """Q1/Q3: an errno word (EACCES above all) is never relabeled ABSENT; no other mapping."""
-    assert control.ADV12_PRODUCTION == ("/data/sb", "/data/si", "/data/si-out")
-    outcomes: dict[str, BaseException | None] = {
-        "/data/sb": FileNotFoundError(errno.ENOENT, "DATA"),
-        "/data/si": failure,
-        "/data/si-out": FileNotFoundError(errno.ENOENT, "DATA"),
-    }
-    monkeypatch.setattr(_LiteralProbe, "outcomes", outcomes)
-    monkeypatch.setattr(control, "Path", _LiteralProbe)
-    assert control._adv12_production_words() == ["ABSENT", word, "ABSENT"]
-
-
-def test_adv12_uncapped_after_oracle_words_propagate_a_non_os_error(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    outcomes: dict[str, BaseException | None] = dict.fromkeys(
-        control.ADV12_PRODUCTION, RuntimeError("DATA")
-    )
-    monkeypatch.setattr(_LiteralProbe, "outcomes", outcomes)
-    monkeypatch.setattr(control, "Path", _LiteralProbe)
-    with pytest.raises(RuntimeError):
-        control._adv12_production_words()
-
-
-def test_adv12_layout_record_is_the_canonical_creation_identity_and_refuses_an_unborn_layout(
-    tmp_path: Path,
-) -> None:
-    """Real same-uid local directory; the record carries only the birth (dev, ino)."""
-    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
-    layout = control._OwnedPrefix(parent, control.ADV12_LAYOUT)
-    try:
-        with pytest.raises(control.ControlError, match=r"^SI9_ROOT_CONTROL_REFUSED$"):
-            control._adv12_layout_record(layout)
-        layout.create()
-        assert layout.identity is not None
-        named = (tmp_path / control.ADV12_LAYOUT).lstat()
-        record = control._adv12_layout_record(layout)
-        assert json.loads(record) == {
-            "format": "linux-gate.role-adv12-layout.v1",
-            "dev": named.st_dev,
-            "ino": named.st_ino,
-        }
-        assert control.ADV12_LAYOUT_FORMAT == "linux-gate.role-adv12-layout.v1"
-        canonical = json.dumps(json.loads(record), sort_keys=True, separators=(",", ":"))
-        assert record == canonical.encode("ascii")
-    finally:
-        layout.close()
-        os.close(parent)
-
-
-def _run_installed_role_calls() -> list[str]:
-    """The call names of run_installed_role in source order (static DATA, never executed)."""
-    tree = ast.parse(Path(control.__file__).read_text(encoding="utf-8"))
-    entry = next(
-        node
-        for node in tree.body
-        if isinstance(node, ast.FunctionDef) and node.name == "run_installed_role"
-    )
-    calls = [node for node in ast.walk(entry) if isinstance(node, ast.Call)]
-    calls.sort(key=lambda node: (node.lineno, node.col_offset))
-    return [ast.unparse(node) for node in calls]
-
-
-def test_adv12_harness_records_the_layout_birth_before_the_child_and_checks_absence_after_it() -> (
-    None
-):
-    """Static order: birth record, capped child, uncapped absence, layout retirement, report."""
-    calls = _run_installed_role_calls()
-    record = calls.index(
-        "_role_write(directory, 'adv12-layout.json', _adv12_layout_record(layout), 292, timer)"
-    )
-    oracle = calls.index("_adv12_oracle(work, timer, layout)")
-    after = calls.index("_adv12_production_words()")
-    required = calls.index("require(after_oracle == ['ABSENT', 'ABSENT', 'ABSENT'])")
-    retire = calls.index("_adv12_layout_retire(layout, timer)")
-    assert record < oracle < after < required < retire
-    assert sum(call.startswith("_adv12_production_words(") for call in calls) == 1
-    report = next(call for call in calls if call.startswith("report.update("))
-    assert "literal_data_uncapped_after_oracle=after_oracle" in report
-
-
-# --- Route B (ROOT_ROUTE_B_Q1_Q15_DISPOSITION Q6): static and DATA harness checks only -----------
 
 
 def _route_b_tree() -> ast.Module:
@@ -1268,12 +965,10 @@ def test_route_b_oracle_pin_covers_the_complete_native_source_and_its_assertions
     assert ast.literal_eval(native.args[0]) == set(control.ROUTE_B_ORACLE_NAMES)
     pins = {
         control.ROUTE_B_ORACLE_AST_SHA256,
-        control.ADV12_ORACLE_AST_SHA256,
         control.ROLE_ORACLE_AST_SHA256,
         control.METADATA_ORACLE_AST_SHA256,
     }
-    assert len(pins) == 4
-    assert control.ROUTE_B_SOURCE != control.ADV12_SOURCE
+    assert len(pins) == 3
 
 
 def test_route_b_oracle_loads_only_its_closed_namespace_builtins_and_pinned_names() -> None:
@@ -2040,72 +1735,6 @@ def test_derivative_failed_body_retires_actual_original_child() -> None:
 
 
 def test_linux_si9_root_control_pins_its_subject_constants() -> None:
-    assert control.ADV12_LAYOUT == "adv12"
-    assert control.ADV12_LAYOUT_FORMAT == "linux-gate.role-adv12-layout.v1"
-    assert (
-        frozenset(
-            {
-                "LAYOUT",
-                "LAYOUT_IDENTITY",
-                "Path",
-                "ROOT",
-                "__builtins__",
-                "ctypes",
-                "errno",
-                "importlib",
-                "json",
-                "os",
-                "select",
-                "signal",
-                "stat",
-                "sys",
-                "types",
-            }
-        )
-        == control.ADV12_NAMESPACE
-    )
-    assert control.ADV12_NATIVE_ASSERTIONS == 53
-    assert (
-        control.ADV12_ORACLE_AST_SHA256
-        == "5ffba11f61fba8d0727480fdf39aa2572836665598b3418df3cf070e5ec051a0"
-    )
-    assert (
-        frozenset(
-            {
-                "_adv12_absent",
-                "_adv12_bench",
-                "_adv12_bytes",
-                "_adv12_caps",
-                "_adv12_custody",
-                "_adv12_dac_bits",
-                "_adv12_descriptors",
-                "_adv12_drain",
-                "_adv12_drop_dac",
-                "_adv12_entries",
-                "_adv12_exec",
-                "_adv12_failed",
-                "_adv12_fd7",
-                "_adv12_image",
-                "_adv12_mkdir",
-                "_adv12_mounts",
-                "_adv12_observe",
-                "_adv12_open",
-                "_adv12_owner",
-                "_adv12_parent",
-                "_adv12_paths",
-                "_adv12_public",
-                "_adv12_recorder",
-                "_adv12_retire",
-                "_adv12_sbgk",
-                "_adv12_stat",
-                "_adv12_step",
-                "_adv12_unwind",
-                "_root_adv12_controls",
-            }
-        )
-        == control.ADV12_ORACLE_NAMES
-    )
-    assert control.ADV12_SOURCE == "tests/unit/deploy/test_si9_native_controls.py"
     assert control.CASE == "si9-fd3"
     assert control.DERIVATIVE_CASE == "si9b-nohc-build"
     assert control.DERIVATIVE_FORMAT == "linux-gate.root-control.si9b-nohc-build.v1"
@@ -2208,30 +1837,6 @@ def test_linux_si9_root_control_pins_its_subject_constants() -> None:
     assert control.ROUTE_B_RECEIPT_FORMAT == "linux-gate.si9b-receipt.v1"
     assert control.ROUTE_B_RECEIPT_LIMIT == 262144
     assert control.ROUTE_B_SOURCE == "tests/unit/deploy/test_si9_route_b_controls.py"
-    assert (
-        frozenset(
-            {
-                1010,
-                1011,
-                1012,
-                1013,
-                1201,
-                1202,
-                1203,
-                1204,
-                1205,
-                1206,
-                1210,
-                1221,
-                1222,
-                1223,
-                1224,
-                1225,
-                1226,
-            }
-        )
-        == control.ADV12_UIDS
-    )
     assert (
         frozenset(
             {

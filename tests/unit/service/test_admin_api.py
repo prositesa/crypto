@@ -5,7 +5,7 @@ from collections.abc import Mapping
 
 import pytest
 
-from tests.unit.service.test_admin_wire import REASON, REQUESTS
+from tests.unit.service.test_admin_wire import REASON, REQUESTS, _release_rows
 from trader.admin.api.api import (
     AdminApi,
     AdminApiError,
@@ -120,6 +120,8 @@ def test_a_peer_outside_the_matrix_is_refused_before_any_port(
     request_: AdminRequest, uid: int
 ) -> None:
     ports = Ports()
+    if request_.verb == "release.schemas":
+        ports.read_result = ReadResult(13, _release_rows())
     reply = handle(ports, uid, request_)
     assert reply == RefusedReply(
         v=1, request_id=request_.request_id, verb="refused", code=RefusalCode.PEER_REFUSED

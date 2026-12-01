@@ -7,14 +7,12 @@ import pytest
 
 from trader_domain.notify_model import (
     EVENT_RULES,
-    KEY_COUNTDOWN_DAYS,
     MONEY_FIELDS,
     EventKind,
     EventRule,
     Urgency,
     coalesce,
     delivery_key,
-    key_countdown_due,
     repeat_due,
     rule_for,
     sanitize_fields,
@@ -22,7 +20,7 @@ from trader_domain.notify_model import (
 
 
 def test_every_event_has_one_fixed_template_and_the_plan_urgency() -> None:
-    assert len(EventKind) == 23
+    assert len(EventKind) == 22
     assert set(EVENT_RULES) == set(EventKind)
     assert len({rule.template_id for rule in EVENT_RULES.values()}) == len(EventKind)
     for event in EventKind:
@@ -37,8 +35,6 @@ def test_every_event_has_one_fixed_template_and_the_plan_urgency() -> None:
             EventKind.DISK_LOW,
         }:
             assert rule.urgency is Urgency.URGENT
-        elif event is EventKind.KEY_COUNTDOWN:
-            assert rule.urgency is Urgency.KEY_COUNTDOWN
         elif event in {EventKind.TRADE_SUMMARY, EventKind.DAILY_SUMMARY, EventKind.WEEKLY_SUMMARY}:
             assert rule.urgency is Urgency.SUMMARY
         elif event is EventKind.TEST:
@@ -113,10 +109,8 @@ def test_only_trade_summaries_coalesce_inside_the_window() -> None:
 
 
 def test_delivery_keys_are_bounded_and_separate_thresholds_and_windows() -> None:
-    assert delivery_key(EventKind.KEY_COUNTDOWN, "30") == "KEY_COUNTDOWN:30"
-    assert delivery_key(EventKind.KEY_COUNTDOWN, "14") != delivery_key(
-        EventKind.KEY_COUNTDOWN, "30"
-    )
+    assert delivery_key(EventKind.LADDER_STEP, "30") == "LADDER_STEP:30"
+    assert delivery_key(EventKind.LADDER_STEP, "14") != delivery_key(EventKind.LADDER_STEP, "30")
     assert delivery_key(EventKind.TRADE_SUMMARY, "1000") != delivery_key(
         EventKind.TRADE_SUMMARY, "2000"
     )
@@ -124,22 +118,13 @@ def test_delivery_keys_are_bounded_and_separate_thresholds_and_windows() -> None
         delivery_key(EventKind.TEST, "free text with spaces")
 
 
-def test_key_countdown_is_limited_to_the_plan_thresholds_and_not_repeated() -> None:
-    assert frozenset({30, 14, 7, 3, 1}) == KEY_COUNTDOWN_DAYS
-    for day in (30, 14, 7, 3, 1):
-        assert key_countdown_due(day, already_sent=False)
-        assert not key_countdown_due(day, already_sent=True)
-    for day in (0, 2, 6, 15, 29, 90):
-        assert not key_countdown_due(day, already_sent=False)
-
-
 def test_amount_redaction_removes_every_money_field_and_keeps_safe_facts() -> None:
     money = {
         name: (Decimal(1),) if name == "take_profit_prices" else Decimal(1) for name in MONEY_FIELDS
     }
-    fields = {**money, "symbol": "BTCUSDT", "days_remaining": 30}
+    fields = {**money, "symbol": "BTCUSDT", "trade_count": 30}
     redacted = sanitize_fields(fields, include_amounts=False)
-    assert redacted == {"symbol": "BTCUSDT", "days_remaining": 30}
+    assert redacted == {"symbol": "BTCUSDT", "trade_count": 30}
     assert not set(redacted) & MONEY_FIELDS
     included = sanitize_fields(fields, include_amounts=True)
     assert set(included) == set(fields)
@@ -177,8 +162,8 @@ def test_secret_and_untrusted_fields_are_refused_even_with_amounts_off(name: str
     [
         {"symbol": "BTC USDT"},
         {"symbol": "BTC\nUSDT"},
-        {"days_remaining": True},
-        {"days_remaining": -1},
+        {"trade_count": True},
+        {"trade_count": -1},
         {"net_pnl": 1},
         {"net_pnl": Decimal("NaN")},
         {"net_pnl": Decimal("Infinity")},

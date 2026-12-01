@@ -35,9 +35,9 @@ from trader_domain.clock import SystemClock
 # Two different seeds, as the review asked. Seed 1 is the one that reproduced SWSC-03 on the old
 # oracle; a fixed pair keeps this test itself deterministic.
 SEEDS = (1, 2)
-# Upper bound for one nested pytest run (about 11 s on the development PC): a hung run fails here
-# instead of blocking the gate.
-SEEDED_RUN_TIMEOUT_S = 600
+# Complete native65-module/dev100 runs: 618.273 s and 601.312 s under recorded router load.
+# Twice the measured maximum, rounded up to60 s; session kill/reap bounds stay unchanged.
+SEEDED_RUN_TIMEOUT_S = 1260
 # After a bounded run is killed, how long its output pipes may take to close. The whole session
 # is killed, so they close at once; the bound only keeps a process that left the session (it
 # would have to call setsid itself) from turning the kill into a new wait.

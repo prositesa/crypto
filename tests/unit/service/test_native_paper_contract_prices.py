@@ -23,6 +23,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.binance_market.rest_support import raw_body
 from tests.unit.ctl import test_market_loopback_hub as exchange_peer
 from tests.unit.marketdata.support import run_async
 from tests.unit.service.test_native_paper_initial_state import (
@@ -62,6 +63,7 @@ if TYPE_CHECKING:
 __all__ = ["initial_inputs"]
 BTC = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
 KLINE = "btcusdt@kline_1m"
+BBO = "btcusdt@bookTicker"
 DEPTH = "btcusdt@depth@100ms"
 BOOK_BASE = 10_000
 MINUTE_MS = Timeframe.M1.milliseconds
@@ -450,7 +452,7 @@ async def _fresh(
     raise AssertionError("genuine original raw1m publication did not arrive")
 
 
-async def _series_pass_unbinds_the_served_price(
+async def _series_pass_keeps_the_served_price(
     source: BinanceMarketSource,
     candles: CandleStore,
     prices: NativePaperContractPrices,
@@ -458,14 +460,13 @@ async def _series_pass_unbinds_the_served_price(
     clock: SystemClock,
     closed: PaperContractPrint,
 ) -> None:
-    """A real M1 series pass replaces the Root's row while the served price is still held.
+    """A real M1 series pass keeps an unchanged raw price and its stream lineage.
 
-    The peer resends the held closed bar with another close and the held raw E, so the
-    store replaces (or, after a minute boundary, adds) the bar and publishes the M1 series
-    pass, and its contract-price stage is not newer and installs nothing. The series pass
-    carries the store's held price, which has no serving connection; the held witness is the
-    connection-attributed price the earlier contract publication installed. The Root no longer
-    holds the served price, so nothing is served until a newer price is published.
+    The peer changes the closed decision bar while retaining the raw price's event E.
+    No newer raw scalar is accepted. The pass carries the Store scalar without its
+    connection metadata; _kept_contract_price preserves the installed scalar's actual
+    serving connection when all scalar types, values and Decimal text stay equal.
+    The existing receipt and event time stay unchanged; no freshness is renewed.
     """
     restored = peer.price
     changed = Decimal("82790.0000")
@@ -492,11 +493,39 @@ async def _series_pass_unbinds_the_served_price(
     assert witness is not None
     assert installed is not None
     assert held[0].event_ms == closed.event_ms
-    assert installed is held[0]
-    assert installed.connection is None
-    assert witness[0] is not installed
-    assert witness[0].connection is not None
-    assert prices.latest(BTC) is None
+    assert (
+        installed.key,
+        installed.price.as_tuple(),
+        installed.event_ms,
+        installed.received_mono_ns,
+        installed.received_utc_ns,
+        installed.open_time_ms,
+        installed.closed,
+    ) == (
+        held[0].key,
+        held[0].price.as_tuple(),
+        held[0].event_ms,
+        held[0].received_mono_ns,
+        held[0].received_utc_ns,
+        held[0].open_time_ms,
+        held[0].closed,
+    )
+    assert installed.connection is not None
+    assert installed.generation is not None
+    assert installed.frame_sequence is not None
+    assert (installed.connection, installed.generation, installed.frame_sequence) == (
+        witness[0].connection,
+        witness[0].generation,
+        witness[0].frame_sequence,
+    )
+    served = prices.latest(BTC)
+    assert served is not None
+    assert (served.key, served.price.as_tuple(), served.event_ms, served.received_mono_ns) == (
+        closed.key,
+        closed.price.as_tuple(),
+        closed.event_ms,
+        closed.received_mono_ns,
+    )
 
 
 def _depth_snapshot(now_ms: int) -> dict[str, object]:
@@ -505,6 +534,27 @@ def _depth_snapshot(now_ms: int) -> dict[str, object]:
     asks = [[str(Decimal("82784.40") + Decimal("0.10") * step), "2.000"] for step in range(100)]
     bids[0][1], asks[0][1] = "6.401", "5.654"
     return {"lastUpdateId": BOOK_BASE, "E": now_ms, "T": now_ms, "bids": bids, "asks": asks}
+
+
+def _book_ticker_snapshot(now_ms: int) -> list[dict[str, object]]:
+    """Use the same external synthetic BTC market as depth and stream fixtures.
+
+    The captured BTC update id belongs to another historical sequence. Leaving
+    it here lets a real REST reseed outrun every small-id scripted stream row.
+    The real transport/Store still assign every receipt from their own Clock.
+    """
+    rows: list[dict[str, object]] = json.loads(raw_body("book_tickers_fapi.json"))
+    for row in rows:
+        if row["symbol"] == BTC.symbol:
+            row.update(
+                lastUpdateId=BOOK_BASE,
+                bidPrice="82784.30",
+                bidQty="6.401",
+                askPrice="82784.40",
+                askQty="5.654",
+                time=now_ms,
+            )
+    return rows
 
 
 def _depth_frame(now_ms: int, counter: int) -> str:
@@ -538,7 +588,7 @@ def _align_peer_book_tops(frames: list[str], counters: dict[str, int]) -> list[s
     for raw in frames:
         document = json.loads(raw)
         output = raw
-        if document["stream"] == "!bookTicker":
+        if document["stream"] in ("!bookTicker", BBO):
             document["data"]["u"] = BOOK_BASE + counters[DEPTH]
             output = json.dumps(document)
         aligned.append(output)
@@ -736,6 +786,15 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
                     return peer.frame(now_ms)
                 if name == DEPTH:
                     return _depth_frame(now_ms, counter)
+                if name == BBO:
+                    # The watched symbol uses the original peer's current DATA;
+                    # only its declared stream name differs from the universe row.
+                    raw = original_peer("!bookTicker", now_ms, counter)
+                    if raw is None:
+                        return None
+                    document = json.loads(raw)
+                    document["stream"] = name
+                    return json.dumps(document)
                 return original_peer(name, now_ms, counter)
 
             def external_frames(
@@ -749,6 +808,10 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
                 initial_inputs[0].futures.respond(
                     "/fapi/v1/depth",
                     _depth_snapshot(initial_inputs[0].clock.now_utc_ns() // NS_PER_MS),
+                )
+                initial_inputs[0].futures.respond(
+                    "/fapi/v1/ticker/bookTicker",
+                    _book_ticker_snapshot(initial_inputs[0].clock.now_utc_ns() // NS_PER_MS),
                 )
                 case.peer_quiet[0] = False
                 case.peer_emitting[0] = True
@@ -802,7 +865,7 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
                             peer.mode = "closed"
                             closed = await _fresh(clock, prices)
                             assert closed.price.as_tuple() == Decimal(peer.price).as_tuple()
-                            await _series_pass_unbinds_the_served_price(
+                            await _series_pass_keeps_the_served_price(
                                 source, candles, prices, peer, clock, closed
                             )
                             peer.mode = "forming"
@@ -955,11 +1018,29 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
                         peer.mode = "quiet"
                         await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
                         assert future.event_ms * NS_PER_MS > clock.now_utc_ns()
+                        future_snapshot = runtime.hub.view.symbol(BTC.symbol)
+                        assert future_snapshot is not None
+                        assert future_snapshot.mark is not None
+                        assert future_snapshot.top is not None
+                        future_stamps = (
+                            future_snapshot.mark_received_mono_ns,
+                            future_snapshot.top_received_mono_ns,
+                            future.received_mono_ns,
+                        )
+                        # Capture the owned operation point after reading the actual
+                        # receipts; no Clock, receipt or freshness limit is replaced.
+                        future_clock = market_reader.capture_clock()
+                        assert all(
+                            stamp is not None
+                            and 0 <= future_clock.monotonic_ns() - stamp <= maximum_age
+                            for stamp in future_stamps
+                        ), "future control requires actual current native receipts"
+                        assert future.event_ms * NS_PER_MS > future_clock.now_utc_ns()
                         with pytest.raises(ValueError, match=r"^future native market event$"):
                             market_reader.observation(
                                 prior.profile,
                                 prior,
-                                market_reader.capture_clock(),
+                                future_clock,
                                 max_age_ns=maximum_age,
                             )
                         # Reset the actual lineage through its original history invalidation.

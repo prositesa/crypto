@@ -49,14 +49,27 @@ Each line is one real result. Archives live under `.cache/integration/run-logs/`
 P6S-40 assigns two consumed reference rows to this phase. Reuse their completed comparisons;
 final-source acceptance remains with P6-09.
 
-| Project | Disposition and original source | Consumed evidence |
+| Project | Phase 6 disposition | Evidence or allocated phases |
 |---|---|---|
-| OpenMausBot | REFERENCE_ONLY; `5e3b992220cb04b02590ab338f5ebd6e8fef81c0`, Apache-2.0 outside enterprise; no runtime adoption | OMB-P6-01 and its parser control/mutant above; `.cache/external-components-20261107/current-phase56/p6-openmausbot/P6_REFERENCE_QUALIFICATION.json` (`8a7abf0f8023cf1b7bfb6b0915fa1b57f041e307a42dfd4ce08e1078cc9edee9`). |
-| Cryptofeed | REFERENCE_ONLY prerequisite inherited through P5; `f3e9096d4606656474f9dce6cf730e6ba7bf680e`, AGPL-3.0-or-later metadata; no runtime adoption | `.cache/external-components-20261107/current-phase56/cryptofeed/f3e9096d4606656474f9dce6cf730e6ba7bf680e/PHASE56_CONSUMED_IMPACT.json` (`af85e9bb92b6c33ed1d23a00d594fb5c62b3d925581bbe82bce094121fcac3a9`). |
+| CCXT | Allocated to other phases | 5 adapters/recon, 12 BT5-6 |
+| Cryptofeed | REFERENCE_ONLY | Consumed market-data prerequisite from Phase 5, closed at PR216 (`69fb46ff018b`). AGPL-3.0-or-later. See the [Phase 5 evidence](../phase-5/report.md). Upstream `f3e9096d4606656474f9dce6cf730e6ba7bf680e`. Receipt `.cache/external-components-20261107/current-phase56/cryptofeed/f3e9096d4606656474f9dce6cf730e6ba7bf680e/PHASE56_CONSUMED_IMPACT.json`, SHA256 `af85e9bb92b6c33ed1d23a00d594fb5c62b3d925581bbe82bce094121fcac3a9`. |
+| OpenMausBot | REFERENCE_ONLY | Provider parser OMB-P6-01. The original rejected-rate-limit case killed mutant `ff96806d`. Apache-2.0 outside enterprise. Upstream `5e3b992220cb04b02590ab338f5ebd6e8fef81c0`. Receipt `.cache/external-components-20261107/current-phase56/p6-openmausbot/P6_REFERENCE_QUALIFICATION.json`, SHA256 `8a7abf0f8023cf1b7bfb6b0915fa1b57f041e307a42dfd4ce08e1078cc9edee9`. |
+| TA-Lib Python | Allocated to other phases | 10, 12, 15 |
+| DuckDB | Allocated to other phases | 12, 14-16 |
+| Freqtrade | Allocated to other phases | 12, 13, 15 |
+| VectorBT | Allocated to other phases | 15, 16 |
+| skfolio | Allocated to other phases | 15, 16 |
+| QuantStats | Allocated to other phases | 12, 13, 16, 17 |
+| APScheduler | Allocated to other phases | 14, 15, 17 |
+| Lightweight Charts | Allocated to other phases | 17 |
+| Hummingbot | Allocated to other phases | 5, 10, 11, 12, 13, 15, 16 |
+| Jesse | Allocated to other phases | 12, 13, 14, 15, 16, 17 |
+| TradingAgents | Allocated to other phases | 9, 12, 14-16 |
+| AI Hedge Fund | Allocated to other phases | 9, 12, 15-16 |
+| NautilusTrader | Allocated to other phases | 5, 12, 13, 15, 16 |
+| HKUDS AI-Trader | Allocated to other phases | 9, 14-16, 17 |
 
-The existing allocation matrix (`5f1b121e2f5289ab5170a8bd223261298e9fe34d545a90df8ba7ddc2c7876ddc`)
-keeps CCXT/Hummingbot/NautilusTrader with P5 and the other twelve candidates in their assigned
-later phases. This is no blanket NOT_SELECTED decision and creates no new P6 comparison campaign.
+Allocation matrix SHA256 `5f1b121e2f5289ab5170a8bd223261298e9fe34d545a90df8ba7ddc2c7876ddc`. The integrated review confirms both consumed references against the final source.
 
 ## 2026-11-27 audit changes on this branch
 
@@ -160,19 +173,30 @@ Visit A verifies the retained data services after V6, the real container pair, C
 PAPER, HTTP 200 on `/healthz`, SafeBox READY with KEY_MISSING, and the HUMAN5000 read.
 Pairing, mail, isolation and U26 use the executor map above. Deployment remains open.
 
+## 2026-12-01 verification
+
+Before any native run for PR239, the root read on `test` found the historical `996f67ac`
+environment directory and marker absent. The installed `de24d827` marker matched its own key
+and Python 3.14.8. The target answered `trader-test`. Full metadata and disk usage are in
+`.cache/integration/p6-resume-20261130/P6S01-TEST-MARKER-READ-20261201.json`.
+The first ordinary gate on the integrated source must still precede the installed gate read.
+
+PR239 includes closed-trade fees and funding, real partial fills and venue-specific recovery.
+The R8 Linux diagnostic passed all 465 SafeBox guard, sender and published Phase 5 replay
+tests, including OKX contract units. Archive SHA256
+`4bb5df1b32f6b91b83bd8c09af7f4f6a6daf73c1cf452093ae0d2c1b3c31bd78`.
+The keyless GO LIVE candidate rejected fresh and restored approvals on an unqualified release
+(183 tests passed, `DIAG-P6-GOLIVE-UNQUALIFIED-R2-01A22E-XB`). The Core physical reopen
+diagnostic passed both full and partial lost-PRIMARY cases in a four-test run
+(`DIAG-P6-ORPHAN-CORE-REOPEN-01A22E-XB`). The combined SafeBox-to-Core witness, integrated
+source, installed roles and final train have their own acceptance receipts.
+
 ## Open work
 
 - First prerequisite: PR239 per-venue risk/HUMAN-WAITS on main, then one ordinary main merge
   into PR217 with the existing audit fixes; Codex owns this under P6-ALL-TO-CODEX-20261129,
   without a Claude ACK. Preserve current main source and only the required P6 hunks.
-- PR239 diagnostic evidence: legacy wire repair GREEN282, notices GREEN71, native instrument
-  metadata GREEN56, bounded catalog GREEN41, durable guard GREEN28, actual four-venue native
-  cash/history/publisher GREEN41. FAST/PAPER/recheck packet ad393 passed646/failed9; repair
-  a651 passed169 and repaired all nine, with two new native calculation controls still RED.
-  These exact-source diagnostic results and failures are archived, not phase qualification.
-  Post-FULL Source installation db609 and peak-held-quantity bcb2 are under Linux followup.
-  Actual terminal R/ADD attribution, peak-based reentry and immediate Kelly decreases remain
-  independent-review findings; official x86/native qualification and review closure remain OPEN.
+- Complete the formal PR239 qualification and exact-source review. Earlier failure and repair receipts remain in the diagnostics archive.
 - Requalify the P5 default E2E nodes on the final P6 head; accepted P5 evidence itself is retained.
 - P5-owned HYG findings and the control-fallback note budget failure above.
 - Current startup/schema binding (P6-03), native release observation (P6-07), IMAGE/init/slot and
@@ -200,15 +224,5 @@ Pairing, mail, isolation and U26 use the executor map above. Deployment remains 
 - User-only V0 is complete: product /data/vault ABSENT and vps env names only AUTHORIZED_KEY
   (.cache/integration/p6-resume-20261130/V0-OBSERVATION.json). Follow the keyless route without a
   legacy vault import. The real RouterOS kit and keyless visit(A) still remain before closure.
-- P6C-8 (the undrained security-event backlog in `src/trader_dash/security.py`) and P6C-9 (the
-  route-less `PortalSecurity.revoke_device`) wait for P17 FN2 / FN2-SEC (SECURITY_EVENT on refusal,
-  a device list with revoke).
-- P6C-10 (the unused `_tls_context`/`tls_directory` path in `src/trader_dash/server.py`) and the
-  compose_http_app part of P6C-11 are blocked on `tests/architecture/test_tripwires.py`, which the
-  Phase 5 carrier PR216 also changes; fix them after PR216 merges.
-- After PR216 merges, remove the empty hooks `PortalSecurity._check`, `NativeHistory.check_binding`
-  and `AutomaticCanaryOwner.check_binding` together with their callers: the `self._check()` calls
-  in `src/trader_dash/security.py` and `_HTTP._check` in `src/trader_dash/app.py`, whose call counts
-  `tests/architecture/test_tripwires.py` pins, and the two calls in
-  `src/trader/sys/service/brain.py`.
+- P6S-20 assigns the unused Portal queue, route-less revocation, unused TLS-directory constructor and empty hooks to this merge series. The source candidate passed 123 Linux tests, including the retained pairing, revocation and inherited TLS path. Recheck the installed identities on the integrated source.
 - Provider sign-ins, account and credential acts, RouterOS changes and LIVE stay user-only.

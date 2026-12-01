@@ -4,7 +4,8 @@ Existing HTTP/WS loopback rigs stand in for the public exchange. Recording
 bytes and October10 timestamps remain unchanged; no freshness, account,
 production CoreUID1001 or provider-readiness claim follows. Ordinary gate UID1000
 sends no body and must be refused. ROOT separately invokes this same helper as
-genuine UID0 to prove snapshot and subscribed data. No auth seam or clock is patched.
+genuine UID0 to prove snapshot and subscribed data. The replay Clock is injected into
+both the hub and fake exchange; no auth seam or captured timestamp is patched.
 """
 
 import asyncio
@@ -13,6 +14,7 @@ import logging
 import os
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager, suppress
+from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Final
@@ -35,7 +37,7 @@ from trader.admin.ctl.market_real_wiring import (
 from trader.marketdata.events import MarketEventKind
 from trader.marketdata.feeds import FeedPolicy
 from trader.sys.service.server import CORE_PEER_UIDS, CoreServer, PublicMarketHub
-from trader_domain.clock import SystemClock
+from trader_domain.clock import NS_PER_MS, SystemClock, utc_datetime_from_ns
 from trader_domain.contract_family import ContractVenue
 from trader_domain.health_wire import (
     CoreHealth,
@@ -61,6 +63,24 @@ MAX_UPDATES: Final = 32
 NATIVE_ALLOWED_UIDS: Final = frozenset({0, 1002, 1003})
 type _Hosts = tuple[ScriptedWsServer, ScriptedWsServer]
 type _Subscriptions = dict[ScriptedPeer, list[str]]
+
+
+class _RecordedClock:
+    """Captured UTC epoch; real host monotonic progress still drives every timer."""
+
+    def __init__(self, start_utc_ns: int) -> None:
+        self._base = SystemClock()
+        self._start_mono_ns = self._base.monotonic_ns()
+        self._start_utc_ns = start_utc_ns
+
+    def now_utc_ns(self) -> int:
+        return self._start_utc_ns + self._base.monotonic_ns() - self._start_mono_ns
+
+    def now_utc(self) -> datetime:
+        return utc_datetime_from_ns(self.now_utc_ns())
+
+    def monotonic_ns(self) -> int:
+        return self._base.monotonic_ns()
 
 
 async def _until(predicate: Callable[[], bool], changed: asyncio.Event) -> None:
@@ -290,8 +310,12 @@ async def _run_recorded_market_loopback(socket_dir: Path) -> None:
     assert CORE_PEER_UIDS == NATIVE_ALLOWED_UIDS
     recording = load_recording("weekend").restricted(("BTCUSDT",))
     first, second = _captured_pair(recording)
-    clock = SystemClock()
+    clock = _RecordedClock((recording.origin_utc_ms + first.t_ms) * NS_PER_MS)
     with loopback_rig() as rest:
+        # Default /time replies read each fake's injected Clock at request time.
+        rest.clock = clock
+        for exchange in (rest.futures, rest.spot, rest.coin_m):
+            exchange.clock = clock
         serve_rest(rest)
         # Reuse pre-window REST capture so it cannot supersede the later WS update.
         rest.futures.route(

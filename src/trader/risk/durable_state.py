@@ -497,12 +497,6 @@ def is_step_body(data: bytes) -> bool:
     return type(value) is dict and "step" in value
 
 
-def _step_states(
-    base: tuple[RiskState, ...], proposed: tuple[RiskState, ...]
-) -> tuple[RiskState, ...]:
-    return _step_states_for_book(base, proposed, RiskBook.LIVE)
-
-
 def _step_states_for_book(
     base: tuple[RiskState, ...], proposed: tuple[RiskState, ...], book: RiskBook
 ) -> tuple[RiskState, ...]:

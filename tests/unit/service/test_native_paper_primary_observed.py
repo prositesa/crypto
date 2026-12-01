@@ -2,8 +2,8 @@
 
 The original controlled peer provides declared market DATA. Native P4, settings,
 TX1/TX2, venue reception and financial FULL producers remain original. Nonempty
-effects are deliberately pending debt; these cases never claim protected/ACTIVE
-recovery or effect-owner completion.
+effects remain visible in their scalar observations. The native QUERY and its
+audited FULL discharge the original zero-fill acknowledgement.
 """
 
 from __future__ import annotations
@@ -25,14 +25,16 @@ from pydantic import TypeAdapter
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.oms_normal_inputs import stream_event
 from tests.unit.risk.test_native_paper_journal_kernel import _journal_data
+from tests.unit.service import test_native_paper_fresh_bootstrap as original_bootstrap
 from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
+from tests.unit.service.native_paper_ack_proof import assert_ack_query_full
 from trader.execution.engine import ExecStatus
 from trader.execution.settings_writes import SettingsVerdict
 from trader.risk.engine import retry_observation
 from trader.risk.inputs import RiskCollector
-from trader.risk.memory_store import InvalidCommit
+from trader.risk.memory_store import EvaluationRequest, InvalidCommit, RecheckRequest
 from trader.risk.native_paper import (
     NativePaperMachineSnapshot,
     NativePaperRiskRepository,
@@ -67,6 +69,7 @@ from trader_domain.paper_ports import encode_transition
 from trader_domain.risk_inputs import NativePaperSourceV2
 from trader_domain.risk_intent import IntentOrigin, RiskBook
 from trader_domain.risk_records import canonical_json
+from trader_domain.risk_reservations import ReservationPhase, reservation_views
 from trader_domain.venue_models import OrderRequest, VenueOrder, VenueResult
 from trader_domain.venues import InstrumentKey, VenueId
 
@@ -75,13 +78,15 @@ if TYPE_CHECKING:
     from types import CodeType
 
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
+    from trader.execution.engine import ExecutionReport
     from trader.risk.memory_store import _Root
     from trader.risk.native_paper import PaperPrimaryEffectDebt
     from trader.store.connection import WriterConnection
     from trader.store.repos.paper_risk import PaperRiskEvent
     from trader_domain.exec_journal import DispatchRecord
-    from trader_domain.paper_financial import PaperFinancialCut
     from trader_domain.paper_ports import PaperSaved
+    from trader_domain.risk_reservations import ReservationItem
+    from trader_domain.risk_verdict import ApprovedOrderIntent
 
 initial_inputs = system_cases.initial_inputs
 __all__ = ["initial_inputs"]
@@ -89,24 +94,13 @@ __all__ = ["initial_inputs"]
 
 @dataclass(frozen=True)
 class _CompletedPrimary:
+    key: DispatchKey
+    ack_receipts: tuple[bytes, ...]
     saved: PaperSaved
     financial: bytes
     root: bytes
     machine: NativePaperMachineSnapshot
     debts: tuple[PaperPrimaryEffectDebt, ...]
-
-
-def _completed_primary(
-    saved: PaperSaved,
-    financial: PaperFinancialCut | None,
-    root: bytes,
-    machine: NativePaperMachineSnapshot,
-    debts: tuple[PaperPrimaryEffectDebt, ...],
-    digest: str,
-) -> _CompletedPrimary:
-    assert financial is not None
-    assert machine.risk_digest == digest
-    return _CompletedPrimary(saved, encode_financial(financial), root, machine, debts)
 
 
 def _assert_authoritative_core_projection(
@@ -238,24 +232,6 @@ def _assert_scalar_history(
     return scalar
 
 
-def _assert_effect_debts(
-    debts: tuple[PaperPrimaryEffectDebt, ...],
-    scalar: tuple[tuple[str, PaperRiskEvent, dict[str, Any]], ...],
-    key: DispatchKey,
-) -> None:
-    expected = tuple(
-        (
-            event_id,
-            TypeAdapter(tuple[OrderEffect, ...]).validate_json(origin["effects_json"], strict=True),
-        )
-        for event_id, _value, origin in scalar
-        if loads_strict(origin["effects_json"].encode("ascii"))
-    )
-    assert tuple((debt.publication_id, debt.effects) for debt in debts) == expected
-    assert debts, "real NEW verification effects must remain honest unconsumed debt"
-    assert all(debt.dispatch_key == key for debt in debts)
-
-
 async def _assert_repeat_is_readonly(
     actual: system_cases._ActualSettingChain,
     deadline: int,
@@ -379,17 +355,115 @@ async def _assert_setting_graph_and_publication(
     assert case.owner.machine_snapshot().publication_id == machine.publication_id
 
 
+async def _submit_primary_after_setting_as_production(
+    actual: system_cases._ActualSettingChain,
+) -> tuple[ExecutionReport, int]:
+    """One separate functional submit, with the original production observation boundary."""
+    original, case = actual.original, actual.original.active.case
+    deadline = case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+    latest: dict[str, object] = {}
+    await actor_cases._observe_market_as_production(original, deadline, latest)
+    with retry_observation(
+        partial(actor_cases._observe_market_as_production, original, deadline, latest),
+        before_tx1=partial(
+            actor_cases._observe_market_unless_current_as_production,
+            original,
+            deadline,
+            latest,
+        ),
+    ):
+        replayed = await original.intake.evaluate(
+            original.intent,
+            actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+        )
+        assert replayed.replayed
+        await actor_cases._observe_market_as_production(original, deadline, latest)
+        report = await actual.engine.submit(original.intent, deadline_ns=deadline)
+    return report, deadline
+
+
+def _assert_revoked_primary_reservation(item: ReservationItem, at_utc_ns: int) -> None:
+    assert item.phase is ReservationPhase.EXPIRED
+    assert item.expired_at_ns == at_utc_ns
+    assert item.retained_units == 0
+    assert item.binding is None
+    assert not item.events
+    assert not item.conflicts
+
+
+def _assert_primary_reservation_lineage(
+    actual: system_cases._ActualSettingChain,
+    initial: ApprovedOrderIntent,
+    record: DispatchRecord,
+    order: OrderRecord,
+) -> tuple[ReservationItem, ...]:
+    """Only the committed successor holds units; its revoked predecessors remain history."""
+    original, case = actual.original, actual.original.active.case
+    ledger = case.owner._capture_root().books[RiskBook.PAPER].ledger
+    items = tuple(
+        item for item in ledger.items if item.spec.original.intent_id == record.key.intent_id
+    )
+    receipt = case.owner.lookup(EvaluationRequest(original.intent))
+    assert receipt is not None
+    assert receipt.answer.approval == initial
+    lineage = [receipt]
+    for _item in items:
+        successor = case.owner.lookup(
+            RecheckRequest(original.intent, lineage[-1].records[-1].record_hash)
+        )
+        if successor is None:
+            break
+        lineage.append(successor)
+    approvals = tuple(row.answer.approval for row in lineage)
+    assert all(row is not None and row.reservation_id is not None for row in approvals)
+    identifiers = tuple(row.reservation_id for row in approvals if row is not None)
+    assert len(set(identifiers)) == len(lineage)
+    by_id = {item.spec.original.reservation_id: item for item in items}
+    assert set(by_id) == set(identifiers)
+    for prior, successor in pairwise(lineage):
+        approval = prior.answer.approval
+        assert approval is not None
+        assert approval.reservation_id is not None
+        _assert_revoked_primary_reservation(
+            by_id[approval.reservation_id], successor.records[-1].at_utc_ns
+        )
+    latest = original.intake.latest(original.intent)
+    assert latest is not None
+    assert latest.answer == lineage[-1].answer
+    current = lineage[-1].answer.approval
+    assert current is not None
+    assert current.reservation_id is not None
+    active = by_id[current.reservation_id]
+    assert active.phase is ReservationPhase.DISPATCHED
+    assert active.expired_at_ns is None
+    assert not active.conflicts
+    assert active.binding is not None
+    assert active.binding.client_order_id == record.client_id
+    assert active.binding.book is record.scope.book
+    assert active.binding.key == record.instrument
+    assert active.binding.trade_ref == record.trade_id
+    (held,) = reservation_views(ledger).views
+    assert held.reservation_id == current.reservation_id
+    assert held.dispatched
+    assert held.quantity == current.quantity == order.quantity
+    assert held.margin == active.spec.original.margin
+    assert active.retained_units == Fraction(order.quantity)
+    return (active,)
+
+
 async def _actual_primary_scenario(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> _CompletedPrimary:
     async with (
         read_cases._active_case(initial_inputs, monkeypatch) as active,
         system_cases._actual_setting_chain(active, initial_inputs) as actual,
+        system_cases._live_setting_peer(actual),
     ):
         original = actual.original
         case = active.case
         assert original.intent.origin is IntentOrigin.MANUAL
         deadline = case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+        await actor_cases._observe_market_as_production(original, deadline)
         intake = await original.intake.evaluate(
             original.intent,
             actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
@@ -400,7 +474,7 @@ async def _actual_primary_scenario(
         approval.verify()
         await _complete_original_setting_with_identity_oracles(actual, deadline)
         before = await actor_cases._actual_paper_risk_events(active)
-        report = await actual.engine.submit(original.intent, deadline_ns=deadline)
+        report, deadline = await _submit_primary_after_setting_as_production(actual)
         assert report.status is ExecStatus.RECORDED, (report.status, report.code)
         assert report.order_state is OrderState.ACKED
         key = DispatchKey(original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
@@ -427,12 +501,14 @@ async def _actual_primary_scenario(
             == sha256(encode_transition(saved.transition)).hexdigest()
         )
         debts = await actual.records.pending_primary_effects(deadline_ns=deadline)
-        _assert_effect_debts(debts, scalar, key)
-        ledger = case.owner._capture_root().books[RiskBook.PAPER].ledger
-        reservations = tuple(
-            item for item in ledger.items if item.spec.original.intent_id == key.intent_id
+        assert debts == ()
+        completions = await assert_ack_query_full(case.paper, key)
+        assert tuple((row.publication_id, row.effects_json) for row in completions) == tuple(
+            (event_id, origin["effects_json"])
+            for event_id, _event, origin in scalar
+            if loads_strict(origin["effects_json"].encode("ascii"))
         )
-        assert len(reservations) == 1
+        reservations = _assert_primary_reservation_lineage(actual, approval, record, order)
         assert reservations[0].known_filled_units == order.cumulative_quantity
         machine = case.owner.machine_snapshot()
         assert not case.owner._works
@@ -442,13 +518,16 @@ async def _actual_primary_scenario(
             "the genuine final PRIMARY observation must install its own post-FULL source"
         )
         await _assert_repeat_is_readonly(actual, deadline, machine, events, debts)
-        return _completed_primary(
+        assert history.financial is not None
+        assert machine.risk_digest == case.owner._digest
+        return _CompletedPrimary(
+            key,
+            tuple(receipt.to_bytes() for receipt in completions),
             saved,
-            history.financial,
+            encode_financial(history.financial),
             encode_paper_root(case.owner._capture_root()),
             machine,
             debts,
-            case.owner._digest,
         )
 
 
@@ -471,20 +550,45 @@ async def _assert_primary_reopen(
         debts = await case.paper.owner.run(
             lambda writer: case.paper._native_primary_effects(writer, machine)
         )
-        assert debts == completed.debts
-        assert debts
+        assert debts == completed.debts == ()
+        completions = await assert_ack_query_full(case.paper, completed.key)
+        assert tuple(receipt.to_bytes() for receipt in completions) == completed.ack_receipts
         assert not case.owner._works
         assert not case.paper._native_commits
-        with pytest.raises(
-            NativePaperFinancialUnavailableError,
-            match="PAPER_FINANCIAL_ENTRY_RESTORE_ADAPTER_UNAVAILABLE",
-        ):
-            await case.runtime.restore_initial_risk()
+        before_market = case.public_source._controller._repository._capture_root().market
+        assert before_market is not None
+        before_snapshot = before_market.observations.instruments[original_bootstrap.BTC].snapshot
+        before_mark = before_snapshot.mark_received_mono_ns
+        prior_quiet, prior_emitting = case.peer_quiet[0], case.peer_emitting[0]
+        case.peer_quiet[0], case.peer_emitting[0] = False, True
+        try:
+            # Bootstrap paused synthetic mark DATA; this independent restore needs
+            # a new genuine published reception, with the peer live through its read.
+            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                while True:
+                    market = case.public_source._controller._repository._capture_root().market
+                    assert market is not None
+                    snapshot = market.observations.instruments[original_bootstrap.BTC].snapshot
+                    received = snapshot.mark_received_mono_ns
+                    if received is not None and (before_mark is None or received > before_mark):
+                        _mark, joined_received = original_bootstrap._actual_native_mark(
+                            case.public_source
+                        )
+                        assert joined_received >= received
+                        break
+                    await asyncio.sleep(0.02)
+                with pytest.raises(
+                    NativePaperFinancialUnavailableError,
+                    match=r"^PAPER_FINANCIAL_ENTRY_RESTORE_ADAPTER_UNAVAILABLE$",
+                ):
+                    await case.runtime.restore_initial_risk()
+        finally:
+            case.peer_quiet[0], case.peer_emitting[0] = prior_quiet, prior_emitting
         assert encode_paper_root(case.owner._capture_root()) == completed.root
         assert case.owner.machine_snapshot() is machine
 
 
-def test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt(
+def test_actual_manual_primary_new_receptions_publish_scalar_query_full_and_reopen(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     completed = asyncio.run(_actual_primary_scenario(initial_inputs, monkeypatch))
@@ -619,6 +723,73 @@ def test_model_original_partial_then_terminal_fill_replays_monotone_h1_prefix() 
     assert order.state is OrderState.SENT
 
 
+def test_model_replayed_fill_keeps_zero_delta_and_original_fill_guards() -> None:
+    root, machine, record, order = _model_sent_prefix()
+    evidence, origin = _model_received_scalar(
+        machine, record, order, order.quantity, order.quantity, 0
+    )
+    missing = _primary_observed_data(origin)
+    missing["fill_ids_json"] = "[]"
+    with pytest.raises(InvalidCommit) as missing_fill:
+        prepare_native_paper_observed(
+            root,
+            machine,
+            record,
+            evidence,
+            canonical_bytes(missing).decode("ascii"),
+            parent=machine.risk_digest,
+        )
+    assert missing_fill.value.args == ("PAPER_PRIMARY_ORIGINAL_NATIVE_FILL_FACTS_REQUIRED",)
+    filled = prepare_native_paper_observed(
+        root, machine, record, evidence, origin, parent=machine.risk_digest
+    )
+    assert filled.after is not None
+    assert filled.step is not None
+    filled_machine = replace(
+        machine,
+        publication_id="1" * 64,
+        risk_digest=sha256(filled.step).hexdigest(),
+        orders=(
+            (
+                record.key,
+                canonical_bytes(
+                    loads_strict(TypeAdapter(type(filled.order)).dump_json(filled.order))
+                ).decode("ascii"),
+            ),
+        ),
+    )
+    repeated, repeated_origin = _model_received_scalar(
+        filled_machine, record, filled.order, order.quantity, order.quantity, 1
+    )
+    with pytest.raises(InvalidCommit) as repeated_fill:
+        prepare_native_paper_observed(
+            filled.after,
+            filled_machine,
+            record,
+            repeated,
+            repeated_origin,
+            parent=filled_machine.risk_digest,
+        )
+    assert repeated_fill.value.args == ("PAPER_PRIMARY_FILL_WITHOUT_ORIGINAL_DELTA",)
+    replay = _primary_observed_data(repeated_origin)
+    replay["fill_ids_json"] = "[]"
+    settled = prepare_native_paper_observed(
+        filled.after,
+        filled_machine,
+        record,
+        repeated,
+        canonical_bytes(replay).decode("ascii"),
+        parent=filled_machine.risk_digest,
+    )
+    after = filled.after if settled.after is None else settled.after
+    before_book, after_book = filled.after.books[RiskBook.PAPER], after.books[RiskBook.PAPER]
+    assert settled.order.cumulative_quantity == filled.order.cumulative_quantity
+    assert after_book.ledger.items[0].known_filled_units == Fraction(order.quantity)
+    assert after_book.ledger.items[0].retained_units == before_book.ledger.items[0].retained_units
+    assert after_book.cash_holds == before_book.cash_holds
+    assert root.books[RiskBook.PAPER].ledger.items[0].known_filled_units == 0
+
+
 async def _prepare_original_primary_for_source_error(
     actual: system_cases._ActualSettingChain,
 ) -> int:
@@ -635,7 +806,7 @@ async def _prepare_original_primary_for_source_error(
         assert await case.paper.owner.run(lambda writer: not writer.transaction_active)
         before = await physical_census(case)
         financial_before = case.owner._capture_root()
-        await diagnostics._fresh_actual_manual_funding(actual, case, timeline=timeline)
+        await actor_cases._refresh_reads_as_production(original, deadline)
         timeline.mark("fresh_helper_return")
         assert not case.owner._works
         assert await case.paper.owner.run(lambda writer: not writer.transaction_active)
@@ -660,7 +831,9 @@ async def _prepare_original_primary_for_source_error(
             diagnostics._observe_original_evaluate_fault(
                 timeline=timeline, expected=(original.risk, original.intent, case.owner)
             ),
-            retry_observation(partial(_observe_again_as_production, actual, deadline)),
+            retry_observation(
+                partial(actor_cases._observe_market_as_production, original, deadline)
+            ),
         ):
             timeline.mark("before_intake")
             intake = await original.intake.evaluate(
@@ -682,16 +855,18 @@ def test_genuine_primary_tx2_post_full_source_error_keeps_sent_and_retires_origi
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A source-capture error cannot erase its genuine TX2 or invent a successful source."""
+    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
 
     async def scenario() -> None:
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
             system_cases._actual_setting_chain(active, initial_inputs) as actual,
+            system_cases._live_setting_peer(actual),
         ):
-            deadline = await _prepare_original_primary_for_source_error(actual)
+            await _prepare_original_primary_for_source_error(actual)
             with system_cases._fail_actual_post_full_source(active.case, "journal") as observed:
                 with pytest.raises(system_cases._PostFullSourceError) as caught:
-                    await actual.engine.submit(actual.original.intent, deadline_ns=deadline)
+                    await _submit_primary_after_setting_as_production(actual)
                 await system_cases._assert_failed_full_retirement(observed, caught.value)
             key = DispatchKey(actual.original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
             machine = active.case.owner.machine_snapshot()
@@ -720,17 +895,23 @@ async def _exercise_primary_reception_source_error(
     async with (
         read_cases._active_case(initial_inputs, monkeypatch) as active,
         system_cases._actual_setting_chain(active, initial_inputs) as actual,
+        system_cases._live_setting_peer(actual),
     ):
-        deadline = await _prepare_original_primary_for_source_error(actual)
+        await _prepare_original_primary_for_source_error(actual)
         _origin, binding = defining_source._economic_bound(active.case.financial)
         economic = binding.economic
         assert economic is not None
         with system_cases._fail_actual_post_full_source(
             active.case, "primary_observed"
         ) as observed:
-            with pytest.raises(system_cases._PostFullSourceError) as caught:
-                await actual.engine.submit(actual.original.intent, deadline_ns=deadline)
-            await system_cases._assert_failed_full_retirement(observed, caught.value)
+            # Dispatch classifies the uncertain write as INDETERMINATE; its subsequent
+            # settlement read refuses the closed runtime. The exact original source
+            # error remains in runtime/economic custody, not the public wrapper.
+            with pytest.raises(RuntimeError, match=r"^PAPER_RUNTIME_LIFETIME_CHANGED$"):
+                await _submit_primary_after_setting_as_production(actual)
+            assert active.case.runtime._failure is observed.error
+            assert economic.failures[-1] is observed.error
+            await system_cases._assert_failed_full_retirement(observed, observed.error)
         key = DispatchKey(actual.original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
         machine = active.case.owner.machine_snapshot()
         assert dict(machine.dispatch_states)[key] == "SENT"
@@ -745,7 +926,7 @@ async def _exercise_primary_reception_source_error(
         assert completion.progress.pending is not None
         assert completion.progress.finished is False
         assert economic.primary_results[id(operation)] is completion
-        assert economic.failures[-1] is caught.value
+        assert economic.failures[-1] is observed.error
         assert economic.issued[id(operation)][0] is operation
         events = await actor_cases._actual_paper_risk_events(active)
         assert machine.publication_id == events[-1][0]
@@ -759,6 +940,7 @@ def test_genuine_primary_reception_source_error_keeps_committed_order_and_cursor
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Native work retires; the SAME failed economic cursor remains honest debt."""
+    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
     completed: list[system_cases._PostFullSourceObservation] = []
     with pytest.raises(
         NativePaperFinancialUnavailableError, match=r"^PAPER_ECONOMIC_UNRETIRED_OPERATION_DEBT$"

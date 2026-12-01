@@ -581,24 +581,24 @@ _STRESS: Final = LIMIT_PREFIX + "max_position_stress_fraction"
 HARD_LIMIT_ORDERINGS: Final[tuple[LimitOrdering, ...]] = (
     LimitOrdering(1, LIMIT_PREFIX + "probe_risk_fraction", LIMIT_PREFIX + "initial_risk_fraction"),
     LimitOrdering(1, LIMIT_PREFIX + "initial_risk_fraction", _PER_TRADE),
-    LimitOrdering(2, _PER_TRADE, LIMIT_PREFIX + "max_cluster_risk_fraction"),
     LimitOrdering(
         2, LIMIT_PREFIX + "max_cluster_risk_fraction", LIMIT_PREFIX + "max_open_risk_fraction"
     ),
     LimitOrdering(3, _PER_TRADE, LIMIT_PREFIX + "daily_loss_fraction"),
     LimitOrdering(3, LIMIT_PREFIX + "daily_loss_fraction", LIMIT_PREFIX + "max_drawdown_fraction"),
-    *(LimitOrdering(4, _PER_TRADE, family_key(f, "max_risk_fraction")) for f in LIMIT_FAMILIES),
-    LimitOrdering(5, _PER_TRADE, _STRESS),
     LimitOrdering(5, _STRESS, LIMIT_PREFIX + "max_stress_loss_fraction"),
-    LimitOrdering(6, _PER_TRADE, LIMIT_PREFIX + "max_portfolio_cvar_fraction"),
     LimitOrdering(7, LIMIT_PREFIX + "max_position_notional_fraction", _GROSS),
     LimitOrdering(7, LIMIT_PREFIX + "max_net_exposure_fraction", _GROSS),
     *(LimitOrdering(9, family_key(f, "max_leverage"), _LEVERAGE) for f in LIMIT_FAMILIES),
 )
-"""Rules 1 to 7 and 9 of task R1, over ``risk.limits.*`` keys only: the one definition that the
+"""Applicable R1 orderings over ``risk.limits.*`` keys: the one definition that the
 limit set and the configuration registry (``trader.config.consistency``) both apply. Rule 8 is a
 product (``limit_contradictions``); rule 10 reads keys of other namespaces and stays in the
-registry."""
+registry. P4 AMENDMENT 7 separates the HUMAN per-trade ceiling from the working ladder.
+Independent cluster, family, stress and CVaR caps may be tighter than that ceiling;
+evaluation and independent verification enforce each cap on the actual candidate.
+They are not contradictory settings and are never raised to match a larger ceiling.
+"""
 MARGIN_RULE: Final = 8
 
 

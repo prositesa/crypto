@@ -152,12 +152,6 @@ def _typed(value: object, annotation: object) -> object:
     return value
 
 
-def _clone(value: object) -> object:
-    """The frozen value itself: validate once, never a copy (OQ1)."""
-    # SHIM-UNTIL-S17: candle_store (S04) checks this name through _CONTRACT_VALUE_ROLES.
-    return value
-
-
 def _copy_market_value[T](value: object, kind: type[T]) -> T:
     """The frozen value itself after an exact type check; it checked its fields when built."""
     if type(value) is not kind:

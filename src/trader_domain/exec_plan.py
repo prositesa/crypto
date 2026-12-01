@@ -440,10 +440,7 @@ def _entry_quote_matches(approved: ApprovedOrderIntent, facts: PlanFacts, price:
     )
     if approved.time_in_force is TimeInForce.GTX and approved.order_kind is not OrderKind.MARKET:
         return not crossing
-    if approved.order_kind is OrderKind.MARKET or approved.time_in_force in {
-        TimeInForce.IOC,
-        TimeInForce.FOK,
-    }:
+    if approved.order_kind is OrderKind.MARKET:
         return crossing
     return True
 

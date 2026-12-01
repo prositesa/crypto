@@ -1,35 +1,74 @@
-"""VALIDATE-ONCE-AT-PUBLISH-20261122 for the native PAPER risk publication.
-
-Measured DIAG-DCOMMIT-8cda3c8d-B (trader-test): ``publish_pending`` validated the event it was
-given four times (to_bytes, from_bytes's validation and its to_bytes check, then the payload's
-own to_bytes), 0.34-0.40 s for the round trip alone in a decision commit. It now validates once
-(to_bytes) and reads the checked model and the payload from exactly those canonical bytes; the
-durable row keeps its canonical-bytes decode when it is replayed. RED if a second validation of
-the given event returns, or if the payload stops coming from the validated bytes.
-"""
+"""Strict validated publication bytes survive actual FULL, rollback and replay."""
 
 from __future__ import annotations
 
-import ast
-import inspect
-import textwrap
+from hashlib import sha256
+from typing import TYPE_CHECKING, Any
 
-from trader.store.repos import paper_risk
+import pytest
+from pydantic import ValidationError
 
+from tests.unit.store import test_e4_paper as cases
+from trader.store.repos.paper_risk import PaperRiskEvent, PaperRiskRepository
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 
-def _calls(name: str) -> list[str]:
-    method = getattr(paper_risk.PaperRiskRepository, name)
-    tree = ast.parse(textwrap.dedent(inspect.getsource(method)))
-    return [ast.unparse(node) for node in ast.walk(tree) if isinstance(node, ast.Call)]
+if TYPE_CHECKING:
+    from pathlib import Path
 
-
-def test_publish_pending_validates_the_given_event_once() -> None:
-    calls = _calls("publish_pending")
-    assert calls.count("value.to_bytes()") == 1
-    assert "PaperRiskEvent.model_validate_json(raw, strict=True)" in calls
-    assert "loads_strict(raw)" in calls
-    assert not [call for call in calls if "from_bytes(" in call or "checked.to_bytes()" in call]
+    from trader.store.connection import WriterConnection
+    from trader_domain.paper_financial import PaperFinancialCut
 
 
-def test_the_replayed_durable_row_keeps_its_canonical_decode() -> None:
-    assert "PaperRiskEvent.from_bytes(canonical_bytes(actual.payload))" in _calls("verify")
+def test_publish_pending_preserves_validated_bytes_through_full_and_replay(
+    data_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    publish = PaperRiskRepository.publish_pending
+    actual_rows: list[bytes] = []
+
+    def observed_publish(
+        journal: PaperRiskRepository,
+        writer: WriterConnection,
+        value: PaperRiskEvent,
+        cut: PaperFinancialCut,
+        **kwargs: Any,
+    ) -> str:
+        expected = value.to_bytes()
+        publication_id = publish(
+            journal,
+            writer,
+            value,
+            cut,
+            **kwargs,
+        )
+        rows = writer.query(
+            "SELECT payload_json,audit_seq,payload_hash,kind FROM event_outbox WHERE event_id=?",
+            (publication_id,),
+        )
+        assert len(rows) == 1
+        text, audit_sequence, digest, kind = rows[0]
+        assert isinstance(text, str)
+        raw = text.encode("ascii")
+        assert raw == expected
+        assert digest == sha256(raw).hexdigest()
+        assert kind == "PAPER_RISK_PUBLICATION_V2"
+        assert writer.query(
+            "SELECT action,payload_json FROM audit_log WHERE seq=?", (audit_sequence,)
+        ) == [("PAPER_RISK_PUBLICATION", text)]
+        actual_rows.append(raw)
+        return publication_id
+
+    monkeypatch.setattr(PaperRiskRepository, "publish_pending", observed_publish)
+    # This existing original scenario actually owns paper.db/Writer/FULL. It proves
+    # rollback restores the audit, a real GENESIS commits, and verified restore/source
+    # output agrees with the original risk/economic roots before the Writer closes.
+    cases.test_native_risk_source_is_actual_same_writer_data_and_rollback_cannot_publish(data_dir)
+    assert len(actual_rows) == 2  # Rolled-back attempt, then the actual committed publication.
+    for raw in actual_rows:
+        assert PaperRiskEvent.from_bytes(raw).to_bytes() == raw
+        with pytest.raises(ValueError, match="PAPER_RISK_EVENT_CANONICAL_BYTES_REQUIRED"):
+            PaperRiskEvent.from_bytes(raw + b" ")
+        external = loads_strict(raw)
+        assert isinstance(external, dict)
+        external["economic_audit_sequence"] = 0
+        with pytest.raises(ValidationError, match="economic_audit_sequence"):
+            PaperRiskEvent.from_bytes(canonical_bytes(external))

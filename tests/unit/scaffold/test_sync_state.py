@@ -1223,6 +1223,38 @@ def test_watch_logs_every_round_and_goes_on_after_an_error(world: World) -> None
     assert text.count("error: SyncError: git fetch failed") == 2
 
 
+def test_a_second_watch_loop_ends_at_once_while_one_runs(world: World) -> None:
+    """WATCH-ONE-INSTANCE-20261127: two launchers once ran two loops that fought over the lock;
+    while one loop holds the guard a second one logs, ends with EXIT_OK and syncs nothing."""
+    laptop = world.clone("laptop")
+    with sync.single_watcher(laptop.state_dir) as alone:
+        assert alone is True
+        code, text = laptop.run("watch", "--interval", "0", max_rounds=1)
+        assert code == EXIT_OK
+        assert "another watch loop holds the guard; this one ends" in text
+        assert "[round 1]" not in text
+    code, text = laptop.run("watch", "--interval", "0", max_rounds=1)
+    assert code == EXIT_OK
+    assert "[round 1] sync laptop" in text
+
+
+def test_install_task_removes_a_leftover_startup_entry(world: World, tmp_path: Path) -> None:
+    """When the logon task installs, an earlier Startup folder entry is removed (one launcher)."""
+    laptop = world.clone("laptop")
+    laptop.write("scripts/sync_state.py", "# the script\n")
+    appdata = tmp_path / "AppData" / "Roaming"
+    laptop.env["APPDATA"] = str(appdata)
+    entry = appdata / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup"
+    entry.mkdir(parents=True)
+    entry /= "CRYPTO sync.cmd"
+    entry.write_bytes(b'@echo off\r\nstart "" old\r\n')
+    laptop.runner = FakeRunner(answers=lambda _argv: Done(0, b"SUCCESS"))
+    code, text = laptop.run("install-task", system="Windows")
+    assert code == EXIT_OK, text
+    assert not entry.exists()
+    assert "removed the earlier Startup folder entry" in text
+
+
 def test_watch_log_rotates(tmp_path: Path) -> None:
     log = sync.WatchLog(tmp_path / "watch.log")
     (tmp_path / "watch.log").write_bytes(b"x" * sync.LOG_ROTATE_BYTES)

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import sys
 from dataclasses import dataclass
+from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from trader.risk.memory_store import InvalidCommit
@@ -15,6 +16,7 @@ from trader_domain.exec_machine import LocalAction, LocalEvidence
 from trader_domain.paper_protection import protection_journal_data
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
     from types import FunctionType
 
     from trader.risk.native_paper import (
@@ -27,17 +29,22 @@ if TYPE_CHECKING:
 @dataclass(frozen=True, slots=True)
 class _ProtectionIssuer:
     actor: type[object]
-    operations: dict[str, FunctionType]
+    operations: Mapping[str, FunctionType]
 
     def check(self) -> None:
         """Compatibility shim until later slices remove remaining consumers."""
 
 
-_ACTOR: _ProtectionIssuer | None = None
+def _protection_actor_issuer() -> _ProtectionIssuer | None:
+    """The existing completed actor owns its immutable operation table."""
+    module = sys.modules.get("trader.sys.service.paper_protection_records")
+    issuer: _ProtectionIssuer | None = (
+        getattr(module, "_NATIVE_PAPER_PROTECTION_ISSUER", None) if module is not None else None
+    )
+    return issuer
 
 
 def complete_protection_actor() -> _ProtectionIssuer:
-    global _ACTOR  # noqa: PLW0603 -- Ordinary import-completion registration.
     module = sys.modules["trader.sys.service.paper_protection_records"]
     names = (
         "_owned",
@@ -60,18 +67,18 @@ def complete_protection_actor() -> _ProtectionIssuer:
         "decode_cover",
         "check_reducing_dispatch",
     )
-    _ACTOR = _ProtectionIssuer(
+    return _ProtectionIssuer(
         module.NativePaperProtectionRecords,
-        {name: getattr(module, name) for name in names},
+        MappingProxyType({name: getattr(module, name) for name in names}),
     )
-    return _ACTOR
 
 
 def protection_actor_operation(captured: _NativePaperSystemInput, name: str) -> FunctionType | None:
-    if _ACTOR is None or not isinstance(captured.actor(), _ACTOR.actor):
+    issuer = _protection_actor_issuer()
+    if issuer is None or not isinstance(captured.actor(), issuer.actor):
         return None
     try:
-        return _ACTOR.operations[name]
+        return issuer.operations[name]
     except KeyError as error:
         raise InvalidCommit("PAPER_PROTECTION_OPERATION_UNAVAILABLE") from error
 
@@ -79,9 +86,10 @@ def protection_actor_operation(captured: _NativePaperSystemInput, name: str) -> 
 def protection_data_operation(name: str) -> FunctionType:
     if name not in {"protection_cover_type", "cover_bytes", "decode_cover"}:
         raise InvalidCommit("PAPER_PROTECTION_DATA_OPERATION_ONLY")
-    if _ACTOR is None:
+    issuer = _protection_actor_issuer()
+    if issuer is None:
         raise InvalidCommit("PAPER_PROTECTION_ACTOR_UNAVAILABLE")
-    return _ACTOR.operations[name]
+    return issuer.operations[name]
 
 
 def prepare_protection_system(

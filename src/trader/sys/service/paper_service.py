@@ -28,6 +28,7 @@ from trader.sys.service import (
     paper_clock,
     paper_execution,
     paper_financial_source,
+    paper_recovery,
     paper_runtime,
 )
 from trader.sys.service.paper_financial_source import (
@@ -40,6 +41,7 @@ from trader.sys.service.paper_inputs import (
     construct_native_paper_inputs,
     require_native_paper_inputs,
 )
+from trader.sys.service.paper_processing_waits import paper_processing_wait_ms
 from trader.sys.service.retained_job import RetainedJob
 from trader_domain.ai_health import UnknownAiHealth
 from trader_domain.clock import NS_PER_MS, SystemClock
@@ -57,10 +59,12 @@ if TYPE_CHECKING:
     from trader.execution.intake import IntakeResult
     from trader.execution.settings_writes import SettingsOutcome
     from trader.risk.clock_source import OwnedClockConfig
+    from trader.risk.inputs import AuthoritySource
     from trader.risk.native_paper import NativeQuoteInputs
     from trader.sys.service.paper_clock import NativePaperClockBundle
     from trader.sys.service.paper_execution import NativePaperExecution
     from trader.sys.service.paper_runtime import NativePaperRuntime
+    from trader.sys.service.tool_intake import ToolSubmission
     from trader_domain.ai_health import AiHealthPort
     from trader_domain.risk_intent import TradeIntent
 
@@ -74,7 +78,7 @@ class NativePaperServiceUnavailableError(ValueError):
 
 
 class NativePaperServiceRecoveryHeldError(NativePaperServiceUnavailableError):
-    """The original pristine adapter cannot qualify this persisted history."""
+    """Original persisted obligations keep startup private and unavailable."""
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -88,6 +92,7 @@ class _Inputs:
     clock: SystemClock
     loop: asyncio.AbstractEventLoop
     ai_health: AiHealthPort
+    authorities: AuthoritySource | None
 
 
 def _transport_current(transport: HttpTransport, clock: SystemClock) -> None:
@@ -140,7 +145,7 @@ def _observed[T](task: asyncio.Task[T]) -> None:
 class NativePaperService:
     """One service lifetime over real producers, with retained startup and close."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913 -- Same PAPER owner graph with optional health and authority sources.
         self,
         settings: Settings,
         store: ExecutionStoreRuntime,
@@ -150,6 +155,7 @@ class NativePaperService:
         wiring: BinanceMarketWiring,
         keys: tuple[InstrumentKey, ...],
         ai_health: AiHealthPort | None = None,
+        authorities: AuthoritySource | None = None,
     ) -> None:
         if (
             type(settings) is not Settings
@@ -184,13 +190,15 @@ class NativePaperService:
             clock,
             asyncio.get_running_loop(),
             UnknownAiHealth() if ai_health is None else ai_health,
+            authorities,
         )
         self._configuration = _borrowed_configuration(self._inputs)
         self._report_wait = settings.get(EXEC_REPORT_WAIT_MS)
         if type(self._report_wait) is not int or self._report_wait <= 0:
             raise NativePaperServiceUnavailableError("PAPER_SERVICE_REGISTERED_WAIT_REQUIRED")
+        self._processing_wait = paper_processing_wait_ms(self._report_wait)
         self._preparation: RetainedJob[NativePaperFinancialSource] = RetainedJob(
-            self._inputs.clock, wait_ms=self._report_wait
+            self._inputs.clock, wait_ms=self._processing_wait
         )
         self._financial: NativePaperFinancialSource | None = None
         self._runtime: NativePaperRuntime | None = None
@@ -240,6 +248,7 @@ class NativePaperService:
             inputs.public_source,
             inputs.keys,
             deadline_ns=deadline,
+            authorities=inputs.authorities,
         )
 
     async def _stage_inputs(
@@ -260,6 +269,12 @@ class NativePaperService:
         _quote_source = _market_source(self._staged_market)
         runtime.bind_native_protection(clock_bundle=self._clock, market=_quote_source)
         self._current()
+        # The native PAPER repository is distinct from the earlier public/Core
+        # controller. Publish its own original filters before native collection.
+        await _quote_source._bundle.market.fetch_instrument_risk(  # noqa: SLF001 -- This native source's public client.
+            ContractVenue.USD_M
+        )
+        self._current()
         # Starting/watching the actual native Hub belongs to the production
         # caller's original public-data ordering, not an invented readiness loop.
         _service_quote_inputs(self, repository, _quote_source, runtime)
@@ -273,7 +288,7 @@ class NativePaperService:
         if self._financial is None:
             if not self._preparation.uncollected:
                 self._preparation_deadline = (
-                    inputs.clock.monotonic_ns() + self._report_wait * NS_PER_MS
+                    inputs.clock.monotonic_ns() + self._processing_wait * NS_PER_MS
                 )
                 self._preparation.start(
                     self._prepare,
@@ -308,11 +323,19 @@ class NativePaperService:
         self._current()
         await self._stage_inputs(inputs, runtime, repository)
         self._current()
+        await runtime.record_restart_results()
+        self._current()
         try:
-            deadline = inputs.clock.monotonic_ns() + self._report_wait * NS_PER_MS
+            deadline = inputs.clock.monotonic_ns() + self._processing_wait * NS_PER_MS
             await runtime.restore_startup_risk(deadline_ns=deadline)
-        except NativePaperFinancialUnavailableError as failure:
-            if str(failure) not in _PRISTINE_HOLDS:
+        except (
+            NativePaperFinancialUnavailableError,
+            paper_recovery.NativePaperRecoveryHeldError,
+        ) as failure:
+            if (
+                isinstance(failure, NativePaperFinancialUnavailableError)
+                and str(failure) not in _PRISTINE_HOLDS
+            ):
                 raise
             # Preserve the original refusal and stored history. No alternate
             # restore, GENESIS, reset, synthetic facts or old approval is issued.
@@ -346,7 +369,7 @@ class NativePaperService:
             task.add_done_callback(_observed)
             self._startup = task
         try:
-            async with asyncio.timeout(self._report_wait * NS_PER_MS / 1_000_000_000):
+            async with asyncio.timeout(self._processing_wait * NS_PER_MS / 1_000_000_000):
                 return await asyncio.shield(task)
         except TimeoutError:
             if task.done():
@@ -412,6 +435,10 @@ class NativePaperService:
         """Run one retained original PRIMARY request through this service's actors."""
         owner = _required_service_execution(self)
         return await owner.submit(intent, deadline_ns=deadline_ns)
+
+    async def submit_tool(self, intent: TradeIntent, *, deadline_ns: int) -> ToolSubmission:
+        owner = _required_service_execution(self)
+        return await owner.submit_tool(intent, deadline_ns=deadline_ns)
 
     async def evaluate(self, intent: TradeIntent, *, deadline_ns: int) -> IntakeResult:
         """Collect through the owned intake after an actual paired MARKET observation."""
@@ -538,12 +565,22 @@ def _service_quote_inputs(
             inputs.clock,
             financial.policy,
             inputs.ai_health,
+            local_execution=lambda: _local_paper_execution(owner),
         )
     )
     require_native_paper_inputs(preview, runtime, quotes)
     execution = paper_execution.NativePaperExecution(runtime, preview, clock, financial, market.hub)
     owner._staged_inputs = (quotes, preview, execution)  # noqa: SLF001 -- Private until S9 and activation finish.
     return runtime
+
+
+def _local_paper_execution(owner: NativePaperService) -> NativePaperExecution | None:
+    """Read the actual local write owner, including the same graph staged during startup."""
+    owner._current()  # noqa: SLF001 -- The service owns this resource lifetime.
+    execution = owner._execution  # noqa: SLF001
+    if execution is None and owner._staged_inputs is not None:  # noqa: SLF001
+        execution = owner._staged_inputs[2]  # noqa: SLF001
+    return execution
 
 
 def _staged_service_inputs(
@@ -598,6 +635,7 @@ def _construct_service_child(  # noqa: PLR0913 -- The existing parent owns one c
     wiring: BinanceMarketWiring,
     keys: tuple[InstrumentKey, ...],
     ai_health: AiHealthPort | None = None,
+    authorities: AuthoritySource | None = None,
 ) -> NativePaperService:
     if getattr(parent, "_paper_constructing", False):
         raise NativePaperServiceUnavailableError("PAPER_SERVICE_CHILD_CONSTRUCTION_PENDING")
@@ -614,6 +652,7 @@ def _construct_service_child(  # noqa: PLR0913 -- The existing parent owns one c
             wiring=wiring,
             keys=keys,
             ai_health=ai_health,
+            authorities=authorities,
         )
         state._paper_service = service  # noqa: SLF001
         return service

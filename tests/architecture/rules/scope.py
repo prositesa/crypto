@@ -755,6 +755,9 @@ PHASE_5_PACKAGES = frozenset(
         "trader.adapters.paper", "trader.admin.api", "trader.admin.audit", "trader.sys.control",
     }
 )  # fmt: skip
+# E17/Source17 native original-history composition, no configuration publisher.
+# The admin package remains closed; no sibling or capability is granted.
+PHASE_5_MODULE_HOMES = frozenset({"trader/admin/native_configuration.py"})
 PHASE_5_GRANTS: tuple[Grant, ...] = (
     Grant(
         "src/trader/adapters/binance/trade_endpoints.py",
@@ -1752,7 +1755,12 @@ def names_phase_one(init_source: str) -> bool:
     return names_phase(init_source, 1)
 
 
-def package_content_findings(package_directory: Path, base: Path) -> list[Violation]:
+def package_content_findings(
+    package_directory: Path,
+    base: Path,
+    *,
+    module_homes: frozenset[str] = frozenset(),
+) -> list[Violation]:
     """SCOPE-EMPTY: a package that no Step 1b deliverable fills holds only its docstring.
 
     ``package_directory`` is a directory with an ``__init__.py``. Allowed files: ``py.typed`` and
@@ -1770,6 +1778,6 @@ def package_content_findings(package_directory: Path, base: Path) -> list[Violat
     findings.extend(
         Violation(f"{label_base}/{entry.name}", 1, "SCOPE-EMPTY", "module in an empty package")
         for entry in sorted(package_directory.glob("*.py"))
-        if entry.name != "__init__.py"
+        if entry.name != "__init__.py" and entry.relative_to(base).as_posix() not in module_homes
     )
     return findings

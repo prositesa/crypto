@@ -1739,7 +1739,7 @@ def test_closed_ttl_conversion_restores_on_success_setup_error_and_cancellation(
     monkeypatch: pytest.MonkeyPatch,
     failure: type[BaseException] | None,
 ) -> None:
-    monkeypatch.setattr(signin_controls.os, "getresuid", lambda: (1120, 1120, 1120))
+    monkeypatch.setattr(os, "getresuid", lambda: (1120, 1120, 1120))
     original = signin._MILLISECONDS
 
     def subject() -> None:
@@ -1765,7 +1765,7 @@ def test_other_signin_subjects_cannot_enter_the_short_timing_profile(
 ) -> None:
     from dataclasses import replace  # noqa: PLC0415 -- Fixture-only scenario variant.
 
-    monkeypatch.setattr(signin_controls.os, "getresuid", lambda: (1131, 1131, 1131))
+    monkeypatch.setattr(os, "getresuid", lambda: (1131, 1131, 1131))
     for scenario in signin_controls.SIGNIN_SCENARIOS:
         case = replace(closed_ttl_case, scenario=scenario)
         with signin_controls.signin_timing(case):

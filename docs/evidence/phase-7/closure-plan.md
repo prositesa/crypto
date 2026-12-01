@@ -47,7 +47,10 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
 
 ## Remaining
 
-1. Qualify the current component integration through the official workflow, using baseline
+1. Resolve the measured inherited P6 strict-type blockers from QUAL-P7-COMP-D244-XB by
+   consuming the owner's bounded successor; the two P7 export errors and released inherited
+   runner-format hunk are repaired. No Linux leg launched on that RED attempt. Then qualify
+   the current component integration through the official workflow, using baseline
    a545b4b38b and exact clean source. Include affected importers plus actual assets, pins,
    scripts and dynamic consumers. Then run `brain-cli-approved-installed`, `brain-b6-composed`
    and `brain-b6-signin-ttl`, each on B/test2. The approved install requires same-head x86 B

@@ -263,6 +263,17 @@ Manual status refresh does not establish live sign-in SSE. Working P9 discussion
 actual approved install/restart/expiry, full phase exits and final release/user acts remain
 in the single remaining-work list, closure-plan.md.
 
+The first official attempt, `QUAL-P7-COMP-D244-XB`, stopped at `PREGATE_RED` on
+clean d244812408/tree a499fa5b8c; no Linux leg launched. Source identity stayed unchanged,
+the owned frozen worktree was removed, and archive SHA256 is
+`036f638c9fe2491e58e24e0ea912efd3109f861ba23992a454d89b9e160b2a91`.
+Two new scaffold-test type errors were corrected by patching the existing imported `os`
+module instead of the non-exported helper alias. P6 released the inherited runner format
+hunk: its whole-module AST and generated lock-probe child bytes are unchanged; the child
+compiled with SHA256 `b4c3afaf3870b4a0cf0b0e4499c8f9dbb7742f05cd3e87e14de3df450f080d91`.
+Eighteen inherited strict-type errors in recovered_primary/primary_recovery/recon/recon_runtime
+were sent to P6 for its bounded successor; no type check is suppressed or waived.
+
 ## Required before complete Phase 7 acceptance
 
 - The Phase 6 runner/attestd/helper/sign-in/image chain with real UID and process-boundary

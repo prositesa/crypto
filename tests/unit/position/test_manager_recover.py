@@ -973,8 +973,12 @@ def test_mutant_dropping_the_stale_cancel_turns_the_close_and_cancel_golden_red(
 
 
 def test_mutant_sending_the_cancel_first_turns_the_close_and_cancel_golden_red() -> None:
-    """The order before round 4: the cancel is re-prepared at version 1 and sent before the
-    CLOSE, so a cancel submit that keeps raising holds the CLOSE back."""
+    """The order before round 4. No submit raises in this golden: the actual cause of the RED is
+    that the cancel's successor is journalled and written first, at version 1, before the CLOSE's
+    successor and its fill (which move the version to 2): the successor-order assertion [CLOSE,
+    CANCEL_ENTRY] fails first (the cancel's version would also be 1, not 2). The case where a
+    cancel submit keeps raising and holds the CLOSE back is ``test_manager_exit_order`` section
+    (2)."""
     with pytest.raises(AssertionError):
         _golden_stale_close_and_its_cancel(_CancelBeforeClose)
 

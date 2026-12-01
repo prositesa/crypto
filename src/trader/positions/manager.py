@@ -377,6 +377,17 @@ class ManagementExecutionPort(Protocol):
 _EXIT_ACTIONS: Final = frozenset({ManageAction.REDUCE, ManageAction.CLOSE})
 """The decided exits PP-8 never drops: a recovery re-prepares a stale one (``recover``)."""
 
+_COVERED_BY_CLOSE: Final = frozenset({ManageAction.REDUCE, ManageAction.ADD_TRAIL})
+"""What a pending CLOSE already covers: a lost close is never multiplied into a reduction or the
+trail by a later delivery or a re-prepare (the fallback stop of a CLOSE is not covered)."""
+
+
+def _covered(action: ManageAction, pending: set[ManageAction]) -> bool:
+    """Whether a pending request of one of the ``pending`` actions already covers a request of
+    ``action`` (``_prepare`` and ``_successors``): one request of each action, and a CLOSE covers
+    every reduction and the trail."""
+    return action in pending or (ManageAction.CLOSE in pending and action in _COVERED_BY_CLOSE)
+
 
 class _UnsentFate(StrEnum):
     """What ``recover`` does with a pending request proven NOT_SENT (``_unsent_fate``)."""
@@ -572,23 +583,34 @@ class PositionManager:
             return deepcopy(record)
 
     async def _send_decided(self, record: ManagementRecord, intent_id: str) -> ManagementRecord:
-        """Submit one request ``handle`` just journalled, in its decision's order (PM-8: the CLOSE
-        first, then the cancel of a working entry, then the fallback stop).
+        """Submit one request ``handle`` just journalled, in its decision's order (PM-8: the stop
+        move first, then the reduction, then the trail; with a CLOSE, the CLOSE first, then the
+        cancel of a working entry, then the fallback stop).
 
-        A CANCEL_ENTRY whose state version an earlier step of the same decision moved (a CLOSE's
-        fill bumps it, ``_observed_state``) is never sent stale: P5 refuses a stale ``state_ver``
-        (OP16), and the closed trade is never evaluated again, so the entry order would stay
-        working with nothing managing it. This call journalled it and never submitted it, so it
-        is NOT_SENT: it ends, and its equivalent at the current version is journalled PREPARED in
-        the same commit and submitted (the REPREPARE rule of ``recover``: ``_requeued``). Only
-        this cancel is re-prepared here; every other request is submitted as decided.
+        No step of the decision is ever sent under a state version an earlier step of the same
+        handle moved: P5 refuses a stale ``state_ver`` (OP16), and the decided step would be lost
+        until a later evaluation decides it again (PP-8). Three replies move the version inside a
+        handle: a confirmed stop (``tighten_state_stop``), a reduction's or a close's fill
+        (``after_reduce``, or the close of the record: ``_observed_state``) and a confirmed trail
+        (``trail_placed``). A step journalled at an older version was journalled by this handle
+        and never submitted, so it is NOT_SENT, and ONE commit (``_requeued``) ends it and
+        journals PREPARED its equivalent at the version in force, which is then submitted:
+
+        - a REDUCE or CLOSE re-based on the quantity held (``rebased_exit``);
+        - a TIGHTEN_STOP or ADD_TRAIL unchanged (the same handle and the same facts decided it);
+        - a CANCEL_ENTRY unchanged, also when the CLOSE's fill closed the record: the closed trade
+          is never evaluated again, so an ended cancel would leave the entry order working with
+          nothing managing it.
+
+        On a closed record an exit or a protective step only ends, so nothing is written after
+        flat; nothing is re-prepared that a pending request already covers (``_covered``). A
+        submit that raises leaves the later steps PREPARED for ``recover``, so a failing exit
+        submit delays the cancel and the fallback stop by design (PM-8: the CLOSE first).
+        ``recover`` keeps its own NOT_SENT rules (``_unsent_fate``): there a stale protective step
+        still ends without a successor, and the next evaluation decides it again.
         """
         pending = next(p for p in record.pending if p.command.intent.intent_id == intent_id)
-        command = pending.command
-        if (
-            command.step.action is not ManageAction.CANCEL_ENTRY
-            or command.state_ver == record.state.state_ver
-        ):
+        if pending.command.state_ver == record.state.state_ver:
             return await self._submit(record, intent_id)
         never_sent = ExecutionProgress(
             intent_id=intent_id,
@@ -612,10 +634,7 @@ class PositionManager:
         prepared: list[PendingAction] = []
         for step in decision.steps:
             # A lost close cannot be multiplied by later timer deliveries.
-            if step.action in actions or (
-                ManageAction.CLOSE in actions
-                and step.action in {ManageAction.REDUCE, ManageAction.ADD_TRAIL}
-            ):
+            if _covered(step.action, actions):
                 continue
             if (
                 step.action is ManageAction.TIGHTEN_STOP
@@ -805,12 +824,17 @@ class PositionManager:
         ended or re-prepared before every pending request was read and every exit was resent or
         re-prepared and submitted. A cancel submit that keeps raising (a 429, a lost 503)
         therefore never holds back any exit, wherever the cancel sits in the journal (PP-8:
-        reduce and close are never blocked). Each cancel's fate is then read at the version the
+        reduce and close are never blocked). Conversely, an exit submit that keeps raising
+        delays every cancel of the recovery by design (PM-8: the CLOSE first): the entry order
+        keeps working until the exit went out. Each cancel's fate is then read at the version the
         exits left (``_unsent_fate``): one still current is retried under its own id, and one
         whose version an exit's fill moved, or that was stale already, is ended and re-prepared
         at the version in force in one commit (PM-8: a moved version or a closed record never
         ends it), so it never goes out stale (OP16). An old id proven never sent is never sent
-        again, and no id is submitted twice in one recovery, so no venue write repeats.
+        again, and no id is submitted twice in one recovery, so no venue write repeats. A stale
+        TIGHTEN_STOP or ADD_TRAIL proven NOT_SENT ends here without a successor (``_unsent_fate``;
+        ``handle`` re-prepares one inside its own decision, ``_send_decided``): the stop in force
+        stays, and the next evaluation decides the move again.
         """
         async with self._lock(trade_ref):
             record = self._load(trade_ref)
@@ -875,7 +899,10 @@ class PositionManager:
         the trade under the working entry), and a stale one is re-prepared: the CLOSE it was
         decided with bumps the version by its own fill (``_observed_state``) and the manager then
         never evaluates the closed trade again, so ending it would leave the entry order working
-        with nothing managing it. Any other stale request, or one of a closed record, ends.
+        with nothing managing it. Any other stale request, or one of a closed record, ends: a
+        stale TIGHTEN_STOP or ADD_TRAIL too (unlike ``handle``, which re-prepares one inside its
+        own decision, ``_send_decided``): the stop in force stays and the next evaluation decides
+        the move again.
         """
         action = old.command.step.action
         stale = old.command.state_ver != record.state.state_ver
@@ -893,14 +920,15 @@ class PositionManager:
         """End the stale NOT_SENT requests of one journal step and journal their re-prepared
         equivalents in ONE commit.
 
-        ``group`` is the stale exits of one deciding evaluation (``_by_decision`` in ``recover``)
-        or one cancel of a working entry (``recover``, after every exit was sent, or
-        ``_send_decided``); never both. Returns the journalled record and the new intent ids
-        (``_successors``), each at the state version in force at this commit. Nothing is
-        re-prepared for a request whose observation is old (it stays pending as it was), for an
-        exit of a closed position (it ends as before) or for a request a pending one already
-        covers (the rule of ``_prepare``: one request of each action, and a CLOSE covers every
-        reduction).
+        ``group`` is the stale exits of one deciding evaluation (``_by_decision`` in ``recover``),
+        one cancel of a working entry (``recover``, after every exit was sent), or one stale step
+        of the decision ``handle`` is sending (``_send_decided``: an exit, a protective step or a
+        cancel); never an exit and a cancel together. Returns the journalled record and the new
+        intent ids (``_successors``), each at the state version in force at this commit. Nothing
+        is re-prepared for a request whose observation is old (it stays pending as it was), for an
+        exit or a protective step of a closed position (it ends as before) or for a request a
+        pending one already covers (``_covered``, the rule of ``_prepare``: one request of each
+        action, and a CLOSE covers every reduction and the trail).
         """
         retired = record
         ended: list[PendingAction] = []
@@ -952,25 +980,33 @@ class PositionManager:
     def _successors(
         retired: ManagementRecord, ended: Sequence[PendingAction]
     ) -> list[tuple[PendingAction, ManageStep]]:
-        """The step each ended request is re-prepared as (an exit before a cancel, PM-8, should a
-        group ever hold both). A REDUCE is re-based with the trade's filters (``rebased_exit``: no
-        dust below the minimum quantity, PP-4)."""
+        """The step each ended request is re-prepared as (an exit or a protective step before a
+        cancel, PM-8, should a group ever hold both). A REDUCE or CLOSE is re-based with the
+        trade's filters (``rebased_exit``: no dust below the minimum quantity, PP-4); a
+        TIGHTEN_STOP or ADD_TRAIL (only ``_send_decided`` ends one stale) and a CANCEL_ENTRY are
+        the same decided step. A closed record re-prepares only a cancel. One request per action,
+        and a CLOSE covers every reduction and the trail (``_covered``)."""
         actions = {p.command.step.action for p in retired.pending}
         cancels: list[tuple[PendingAction, ManageStep]] = []
-        exits: list[tuple[PendingAction, ManageStep]] = []
+        others: list[tuple[PendingAction, ManageStep]] = []
         for old in ended:
-            if old.command.step.action is ManageAction.CANCEL_ENTRY:
+            action = old.command.step.action
+            if action is ManageAction.CANCEL_ENTRY:
                 if ManageAction.CANCEL_ENTRY not in actions:
                     cancels.append((old, replace(old.command.step)))
                     actions.add(ManageAction.CANCEL_ENTRY)
                 continue
             if retired.closed:
                 continue
-            step = rebased_exit(old.command.step, retired.state, retired.trade.filters)
-            if step.action not in actions and ManageAction.CLOSE not in actions:
-                exits.append((old, step))
+            step = (
+                rebased_exit(old.command.step, retired.state, retired.trade.filters)
+                if action in _EXIT_ACTIONS
+                else replace(old.command.step)
+            )
+            if not _covered(step.action, actions):
+                others.append((old, step))
                 actions.add(step.action)
-        return [*exits, *cancels]
+        return [*others, *cancels]
 
     async def filled(
         self,

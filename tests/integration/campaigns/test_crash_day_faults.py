@@ -451,9 +451,12 @@ CRASH_LONG_DIRECT = Campaign(
     reduce_share=D("0.3"),
     reduce_at=(1, 2),
 )
-"""The same SYNTHETIC crash with no 429 on the stop: the break-even stop and the reduction go
-out in the same evaluation; the venue applies the reduction and loses its reply (503), and a
-503 burst hits the first status read of the recover that reconciles it."""
+"""The same SYNTHETIC crash with no 429 on the stop: the break-even stop and the reduction are
+decided in the same evaluation. The venue places the stop and confirms it in the submit reply,
+which moves ``state_ver`` inside the handle, so the handle ends the reduction (journalled at the
+old version, never submitted) NOT_SENT and journals it again at the new version in one commit,
+then sends that one (OP16/PP-8, ``_send_decided``); the venue applies it and loses its reply
+(503), and a 503 burst hits the first status read of the recover that reconciles it."""
 
 SQUEEZE_SHORT = Campaign(
     name="squeeze-short",
@@ -671,11 +674,11 @@ def check_exits_accepted(run: CampaignRun) -> None:
 
 def check_decided_exits_reach_venue(run: CampaignRun) -> None:
     """PP-8 for a DECIDED exit: the REDUCE or CLOSE each evaluation journalled (at most one per
-    deciding event; a stale NOT_SENT exit re-prepared by recover keeps its event under a new
-    intent id) filled at the venue under one of its journalled intent ids, or was superseded
-    because the position went flat (a terminal close or the exchange stop) before the next
-    evaluation. A decided exit that a fault or a recover drops while the manager keeps evaluating
-    an open position is blocked."""
+    deciding event; a stale NOT_SENT exit re-prepared by recover or inside its handle keeps its
+    event under a new intent id) filled at the venue under one of its journalled intent ids, or
+    was superseded because the position went flat (a terminal close or the exchange stop) before
+    the next evaluation. A decided exit that a fault or a recover drops while the manager keeps
+    evaluating an open position is blocked."""
     decided: dict[str, list[str]] = {}
     for row in run.journal.writes:
         for p in row.pending:
@@ -858,6 +861,31 @@ def test_crash_long_stranded_reduction_reaches_the_venue_pp8() -> None:
     assert [source for source, *_ in run.port.fills] == ["REDUCE", "STOP"]
 
 
+def _pin_reduction_reprepared_in_its_handle(direct: CampaignRun) -> None:
+    """CRASH_LONG_DIRECT: the stop placed in the handle is confirmed in its reply (state_ver 0 to
+    1) before the reduction decided with it goes out, so the handle ends that reduction NOT_SENT
+    and journals it again at version 1 in one commit, and only that successor reaches the venue,
+    once, in the same handle segment (OP16/PP-8 in handle). Before that fix the one REDUCE id
+    went out at version 0 (one REDUCE id journalled; now two)."""
+    commands = _journalled_commands(direct)
+    decided, sent = (i for i, c in commands.items() if c.step.action is ManageAction.REDUCE)
+    old, new = commands[decided], commands[sent]
+    assert (old.state_ver, new.state_ver) == (0, 1)
+    assert new.step == old.step
+    assert new.event_ref == old.event_ref
+    assert new.intent.leg != old.intent.leg
+    assert decided in direct.record.completed_ids
+    assert not [e for e in direct.port.log if e.intent_id == decided]
+    assert direct.port.writes.count(sent) == 1
+    log = direct.port.log
+    confirmed = _first(log, op="outcome", action=ManageAction.TIGHTEN_STOP)
+    resent = _first(log, op="submit", intent_id=sent)
+    assert log[confirmed].detail == "placed"
+    assert confirmed < resent
+    assert log[confirmed].segment == log[resent].segment
+    assert log[resent].segment_kind == "handle"
+
+
 def test_fault_campaigns_reach_the_intended_situations() -> None:
     """Pins what each SYNTHETIC campaign actually exercised, so a check cannot pass vacuously."""
     crash = _run(CRASH_LONG)
@@ -905,8 +933,7 @@ def test_fault_campaigns_reach_the_intended_situations() -> None:
     assert [(s, q) for s, q, *_ in crash.port.fills] == [("REDUCE", D("3")), ("STOP", D("7"))]
     assert crash.port.stop == D("100.27")
     direct = _run(CRASH_LONG_DIRECT)
-    direct_actions = _journalled_actions(direct)
-    assert [a for a in direct_actions.values() if a is ManageAction.REDUCE] == [ManageAction.REDUCE]
+    _pin_reduction_reprepared_in_its_handle(direct)
     assert direct.port.counts == {"503_lost": 1, "503_status": 2}
     assert [s for s, *_ in direct.port.fills] == ["REDUCE", "STOP"]
     assert direct.port.fills[0][1] == D("3")

@@ -43,8 +43,10 @@ call and fill):
 * X-M1 long: a 429 burst on the break-even stop and a 503 burst on the first status read; a
   cluster reduction after the stop is confirmed; the crash crosses the stop inside the 30 s gap.
 * X-M1 short: -2021 on the first stop placement (the break-even is decided again and placed).
-* X-M2 long: the break-even stop and a cluster reduction in one decision; the reduction's reply
-  is lost (503) and the first status read meets a 503 burst.
+* X-M2 long: the break-even stop and a cluster reduction in one decision; the stop is confirmed
+  in its submit reply, so the handle re-prepares the reduction at the new version before it
+  sends it (OP16/PP-8, ``_send_decided``); that reduction's reply is lost (503) and the first
+  status read meets a 503 burst.
 * X-M2 long, -2021 (``xm2-long-2021``): the same decision; the venue refuses the break-even stop
   with -2021, then the reply is lost (503), so the reduction is still PREPARED behind it.
 * X-M2 long, stop lost (``xm2-long-stop-lost``): the same decision; the venue places the
@@ -66,10 +68,11 @@ Protection first on recover (OP18 "protection comes first on recovery") has its 
 two extra X-M2 long replays (``SUBJECTS``). In both, one evaluation at +1R (10:56:40, the mark
 high of the 10:56 bar) decides the break-even stop and the cluster reduction, the stop first
 (``manage_eval._assemble``); the handle sends the stop, its reply is lost and the reduction stays
-PREPARED, so one recover reads the stop and the reduction together. Measured cause of the two
-paths, from a static trace of ``PositionManager.recover`` (with ``_unsent_fate`` and
+PREPARED, so one recover reads the stop and the reduction together. Traced cause (static, no
+run) of the two paths, read from ``PositionManager.recover`` (with ``_unsent_fate`` and
 ``_requeued``) and ``_FaultPort``: what the stop's status says decides whether the reduction is
-current or stale when recover reads it.
+current or stale when recover reads it. The pins below become the measurement once the Linux
+legs run them.
 
 * REJECTED (``xm2-long-2021``): a refused stop confirms no stop, so ``_confirmed_protection``
   leaves ``state_ver`` where it was; the reduction is NOT_SENT at the current version and goes out
@@ -81,10 +84,10 @@ current or stale when recover reads it.
   stop (``_unsent_fate`` REPREPARE, ``_requeued``; PP-8: the decided reduction still fills).
 
 Every other replay recovers one kind of action only (X-M1 long, X-M2 short and X-M3 long the stop,
-X-M2 long its lost reduction because the stop of the same decision completed inside the handle,
-X-M3 short the CLOSE, which the check exempts; X-M1 short never recovers), so the check has nothing
-to judge there. ``test_protection_first_has_subjects_in_the_product_replays`` pins that the golden
-replays include these two stop-before-reduction subjects;
+X-M2 long its lost reduction, re-prepared inside the handle after the stop of the same decision
+completed there, X-M3 short the CLOSE, which the check exempts; X-M1 short never recovers), so the
+check has nothing to judge there. ``test_protection_first_has_subjects_in_the_product_replays``
+pins that the golden replays include these two stop-before-reduction subjects;
 ``test_recover_reads_the_stop_before_the_reduction_of_its_decision`` pins each order; the manager
 mutant ``_ReductionFirstOnRecover`` turns the check RED on each.
 
@@ -280,8 +283,8 @@ class Replay:
     faults: frozenset[str]
     """The fault kinds that fired (the port's counters)."""
     exits: tuple[ManageAction, ...] = ()
-    """The exits the manager journalled, one per intent id, in order (a stale exit that recover
-    re-prepares adds its successor's id)."""
+    """The exits the manager journalled, one per intent id, in order (a stale exit that recover,
+    or the handle that decided it, re-prepares adds its successor's id)."""
     reasons: frozenset[ManageReason]
     """The reasons of every decided step."""
     recovers: frozenset[tuple[ManageAction, ...]]
@@ -318,7 +321,7 @@ XM2_LONG: Final = Replay(
     ),
     fills=("REDUCE", "STOP"),
     faults=frozenset({"503_lost", "503_status"}),
-    exits=(ManageAction.REDUCE,),
+    exits=(ManageAction.REDUCE, ManageAction.REDUCE),
     reasons=frozenset({ManageReason.BREAK_EVEN, ManageReason.CLUSTER_DRIFT_REDUCE}),
     recovers=frozenset({(ManageAction.REDUCE,)}),
     liquidating=True,
@@ -326,7 +329,10 @@ XM2_LONG: Final = Replay(
 """The X-M2 long. Its position, window and +1R cluster reduction are shared by the two
 protection-first subjects below, which change only the faults and what they pin: the break-even
 stop (39071.70) and the reduction (0.150 of 0.500, leaving 0.350, far above the 0.001 minimum)
-are decided at 10:56:40, and the crash takes the mark through the break-even stop at 11:18:20."""
+are decided at 10:56:40, and the crash takes the mark through the break-even stop at 11:18:20.
+Here the venue confirms the stop in its submit reply, so the handle ends the reduction it
+journalled at the old version NOT_SENT and journals it again at the new one before sending it:
+two REDUCE ids (``exits``), only the second written. Both subjects override ``exits``."""
 
 REPLAYS: Final = {
     replay.name: replay
@@ -387,6 +393,7 @@ REPLAYS: Final = {
                 reject_2021=frozenset({0}),
             ),
             faults=frozenset({"-2021", "503_lost"}),
+            exits=(ManageAction.REDUCE,),
             recovers=frozenset({(ManageAction.TIGHTEN_STOP, ManageAction.REDUCE)}),
             recovered_stop=DispatchState.REJECTED,
         ),
@@ -935,7 +942,8 @@ def test_crash_crosses_the_exchange_stop_inside_the_stream_gap(name: str) -> Non
 def test_protection_first_has_subjects_in_the_product_replays() -> None:
     """The golden replays give ``check_protection_first`` real subjects (module docstring):
     exactly the ``SUBJECTS`` replays recover a protective stop together with a reduction, one with
-    the stop REJECTED and one with it COMPLETED, and each touched its stop before the reduction.
+    the stop REJECTED and one with it COMPLETED (read from each run: the state the venue holds for
+    the first break-even stop the run journalled), and each touched its stop before the reduction.
     The manager mutant ``_ReductionFirstOnRecover`` exercises the same predicates on the same
     replays and turns them false (``test_mutant_manager_recovering_a_reduction_first_is_red``)."""
     subjects = [
@@ -946,10 +954,12 @@ def test_protection_first_has_subjects_in_the_product_replays() -> None:
     ]
     assert [name for name, _ in subjects] == list(SUBJECTS)
     assert all(_stop_before_reduction(shape) for _, shape in subjects)
-    assert {REPLAYS[name].recovered_stop for name in SUBJECTS} == {
-        DispatchState.REJECTED,
-        DispatchState.COMPLETED,
-    }
+    recovered: set[DispatchState] = set()
+    for name in SUBJECTS:
+        run = _golden(name).run
+        first_stop = _ids_of(_journalled_commands(run), ManageAction.TIGHTEN_STOP)[0]
+        recovered.add(run.port.orders[first_stop].state)
+    assert recovered == {DispatchState.REJECTED, DispatchState.COMPLETED}
 
 
 @pytest.mark.parametrize("name", SUBJECTS)

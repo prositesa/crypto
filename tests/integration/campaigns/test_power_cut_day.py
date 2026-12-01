@@ -33,7 +33,12 @@ the others small; reviews every 4 h (manage.review.interval_s 14400), at most 24
 
 The review provider is not back yet after the second reboot (one call with no answer), so the
 outage misses two cycles in a row. No stop and reduction pair is stranded here (the reduction of
-cut-2 was sent; the 429 stranding pattern belongs to test_crash_day_faults).
+cut-2 was sent; the 429 stranding pattern belongs to test_crash_day_faults). The handle's
+re-prepare of a stale later step (``PositionManager._send_decided``) never acts on this day
+(static trace, no run): the venue answers a protective order ACKNOWLEDGED, so no stop or trail
+moves ``state_ver`` inside a handle, and every exit is the last step its decision sends (K2's
+reduction follows its acknowledged stop; K3's reduction and the 20:30 CLOSE decide alone), so K1
+to K4 land on the same durable boundaries.
 
 Each assertion is a plain ``check_*`` function and each has a manager or queue variant below that
 turns that check RED (lesson 81); ``test_power_cut_day_reaches_every_kill_point`` pins which kill
@@ -1167,8 +1172,11 @@ def check_expiry_on_exchange_clock(run: DayRun) -> None:
                 f"{evaluation.tick}, before the deadline"
             )
             closes.append(evaluation)
+    # A precondition of the day's schedule, not an oracle: no variant moves a cut, so nothing
+    # here can turn it RED. ``test_power_cut_day_reaches_every_downtime_event`` pins it; it is
+    # kept only so ``down[0]`` below names the one downtime the deadline elapsed in.
     down = [d for d in run.downtimes if d.start_ns < DEADLINE_NS < d.end_ns]
-    assert len(down) == 1, "the hard deadline did not elapse while the router was down"
+    assert len(down) == 1, "precondition: the hard deadline did not elapse while down"
     found = [(c.tick, c.first_in_boot) for c in closes]
     assert [(c.first_in_boot, c.exchange_ns) for c in closes] == [(True, down[0].end_ns)], (
         f"the time stop that elapsed while down closed at (tick, first evaluation of its boot) "
@@ -1303,7 +1311,8 @@ def test_power_cut_day_reaches_every_kill_point() -> None:
 
 def test_power_cut_day_reaches_every_downtime_event() -> None:
     """Pins the downtime events: the mark-stream gap (D3), a funding time with its whole window
-    (D2) and the hard deadline (D1), each inside a downtime."""
+    (D2) and the hard deadline (D1), each inside a downtime (D1 inside exactly one, the schedule
+    precondition of ``check_expiry_on_exchange_clock``)."""
     run = _day("product")
     assert [(d.after, d.marks) for d in run.downtimes] == [
         ("cut-1", [D("98.80")]),
@@ -1317,6 +1326,8 @@ def test_power_cut_day_reaches_every_downtime_event() -> None:
     assert second.start_ns < FUNDING_TIMES[0] - lead_ns
     assert FUNDING_TIMES[0] < second.end_ns
     assert third.start_ns < DEADLINE_NS < third.end_ns
+    spanning = [d.after for d in run.downtimes if d.start_ns < DEADLINE_NS < d.end_ns]
+    assert spanning == ["cut-3"]
     # The first evaluation of each boot carries the persisted (stale) publication.
     assert [(e.tick, e.funding_ns) for e in run.evaluations if e.first_in_boot] == [
         (1, FUNDING_TIMES[0]),

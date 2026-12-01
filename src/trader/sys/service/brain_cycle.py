@@ -1,8 +1,8 @@
 """B8 privileged composition: actual persisted packs, owned exchange clock and settings.
 
-SI6 charter/context assembly is not implemented here. Its missing production
-preparer stays None and the actual engine records a capability refusal; no call
-or authority is synthesized by the composition.
+The pure compiler is bound only with the owned observation port. Runtime still
+requires the actual charter, provider context and current admission facts; this
+composition grants no readiness or native execution authority.
 """
 
 from __future__ import annotations
@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 from trader.agent.brain.cycle import BrainCycleEngine, CyclePolicy, CycleRefusedError
 from trader.agent.brain.pool import ForecastPool
+from trader.agent.brain.prompts import compile_forecast_call
 from trader.config.brain_keys import (
     AI_EARLY_CYCLE_OFFSET_S,
     AI_EARLY_ENABLED,
@@ -25,6 +26,7 @@ from trader.sys.service.brain_packs import PackStore
 from trader_domain.brain_ensemble import MAX_MIN_OK
 from trader_domain.brain_ids import MAX_INT64
 from trader_domain.clock import NS_PER_MS
+from trader_domain.clock_service import ObservedExchangeTime
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -86,14 +88,18 @@ def production_cycle(
             raise CycleRefusedError("EXCHANGE_CLOCK_READING_REFUSED")
         return reading // NS_PER_MS
 
-    return BrainCycleEngine(
+    observed = isinstance(exchange_time, ObservedExchangeTime)
+    engine = BrainCycleEngine(
         runtime,
         runtime.clock,
         build_pack=build_pack,
         exchange_ms=exchange_ms,
         policy=lambda: cycle_policy(files),
-        prepare=None,
+        prepare=compile_forecast_call if observed else None,
         pool=ForecastPool(
             runtime.journal, runtime.clock, load_pack=packs.get, minimum_ok=minimum_ok
         ),
     )
+    if observed:
+        engine.bind_original_timing()
+    return engine

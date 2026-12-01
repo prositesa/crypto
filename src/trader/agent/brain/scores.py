@@ -51,6 +51,7 @@ from decimal import Decimal
 from fractions import Fraction
 from typing import TYPE_CHECKING, Final
 
+from trader.agent.brain.pool import OrdinaryCall, PoolRefusedError, original_call_plan
 from trader_domain.brain_calibration import (
     CalibrationRow,
     CellCalibration,
@@ -64,8 +65,11 @@ from trader_domain.brain_outputs import ForecastStatus, OutputSchemaId
 from trader_domain.brain_pack import EvidencePack
 from trader_domain.brain_records import (
     AiCallRecord,
+    AiCallRecordV3,
+    AiDispatchRecordV3,
     CalibrationSnapshotRecord,
     CheckStatus,
+    CycleStartedRecordV3,
     JournalEntry,
     LabelKind,
     OutcomeLabelRecord,
@@ -184,7 +188,7 @@ class ScoredRow:
     pack_ref: str
     row: ScoredForecast
     prediction: PredictionRecord
-    call: AiCallRecord
+    call: OrdinaryCall
     stats: SymbolStats
 
 
@@ -195,14 +199,16 @@ class ScoredJoin:
     newest cycle (exchange ms): the cells of the C32 chains, read from ``_seen`` itself."""
 
     rows: tuple[ScoredRow, ...]
-    calls: tuple[AiCallRecord, ...]
+    calls: tuple[OrdinaryCall, ...]
     seen: tuple[tuple[ScoreCell, int], ...]
 
 
 @dataclass(frozen=True, slots=True)
 class _Journal:
     predictions: dict[str, PredictionRecord]
-    calls: dict[str, AiCallRecord]
+    calls: dict[str, OrdinaryCall]
+    by_hash: dict[str, tuple[int, JournalEntry]]
+    call_positions: dict[str, int]
     pools: dict[_SubjectKey, PoolRecord]
     labels: tuple[OutcomeLabelRecord, ...]
     weights: tuple[WeightSnapshotRecord, ...]
@@ -257,9 +263,19 @@ def _journal(entries: Sequence[JournalEntry]) -> _Journal:
             "SCORE_PREDICTION_AMBIGUOUS",
         ),
         calls=_unique(
-            ((row.request_id, row) for row in records if type(row) is AiCallRecord),
+            (
+                (row.request_id, row)
+                for row in records
+                if isinstance(row, (AiCallRecord, AiCallRecordV3))
+            ),
             "SCORE_CALL_AMBIGUOUS",
         ),
+        by_hash={entry.record_hash: (index, entry) for index, entry in enumerate(entries)},
+        call_positions={
+            entry.record.request_id: index
+            for index, entry in enumerate(entries)
+            if isinstance(entry.record, (AiCallRecord, AiCallRecordV3))
+        },
         pools=_unique(
             (
                 ((row.cycle_id, row.pool.symbol, row.pool.horizon_s), row)
@@ -305,8 +321,51 @@ class _Packs:
         return facts.stats
 
 
-def _call_of(prediction: PredictionRecord, calls: dict[str, AiCallRecord]) -> AiCallRecord:
-    call = calls.get(prediction.request_id)
+def _timed_call_holds(
+    prediction: PredictionRecord, call: AiCallRecordV3, journal: _Journal
+) -> None:
+    dispatch = journal.by_hash.get(call.dispatch_record_hash)
+    planned = (
+        journal.by_hash.get(dispatch[1].record.planned_record_hash)
+        if dispatch is not None and isinstance(dispatch[1].record, AiDispatchRecordV3)
+        else None
+    )
+    if (
+        dispatch is None
+        or planned is None
+        or planned[0] >= dispatch[0]
+        or dispatch[0] >= journal.call_positions[call.request_id]
+    ):
+        raise ScoreRefusedError("SCORE_CALL_BINDING_REFUSED")
+    try:
+        plan = original_call_plan(call, dispatch[1], planned[1])
+    except PoolRefusedError:
+        raise ScoreRefusedError("SCORE_CALL_BINDING_REFUSED") from None
+    started = journal.by_hash.get(plan.started_record_hash)
+    if (
+        started is None
+        or not isinstance(started[1].record, CycleStartedRecordV3)
+        or started[0] >= planned[0]
+        or (
+            started[1].record.cycle_id,
+            started[1].record.pack_sha256,
+            started[1].record.pack_ref,
+        )
+        != (call.cycle_id, call.pack_sha256, call.pack_ref)
+    ):
+        raise ScoreRefusedError("SCORE_CALL_BINDING_REFUSED")
+    received = call.received.exchange_ms
+    if (
+        received is None
+        or received != prediction.receipt_exch_ms
+        or received > plan.original_deadline.deadline_exch_ms
+        or call.result.received_utc_ns > call.deadline_utc_ns
+    ):
+        raise ScoreRefusedError("SCORE_CALL_BINDING_REFUSED")
+
+
+def _call_of(prediction: PredictionRecord, journal: _Journal) -> OrdinaryCall:
+    call = journal.calls.get(prediction.request_id)
     if call is None:
         raise ScoreRefusedError("SCORE_CALL_UNAVAILABLE")
     if (
@@ -332,6 +391,8 @@ def _call_of(prediction: PredictionRecord, calls: dict[str, AiCallRecord]) -> Ai
         or call.output_schema_id != OutputSchemaId.FORECAST.value
     ):
         raise ScoreRefusedError("SCORE_CALL_BINDING_REFUSED")
+    if isinstance(call, AiCallRecordV3):
+        _timed_call_holds(prediction, call, journal)
     return call
 
 
@@ -344,7 +405,7 @@ def _scored(label: OutcomeLabelRecord, journal: _Journal, packs: _Packs) -> Scor
         return None
     if label.horizon_s not in (_HOUR, _FOUR_HOURS) or label.direction is None:
         raise ScoreRefusedError("SCORE_HORIZON_UNSUPPORTED")
-    call = _call_of(prediction, journal.calls)
+    call = _call_of(prediction, journal)
     if call.pack_sha256 is None:
         raise ScoreRefusedError("SCORE_CALL_BINDING_REFUSED")
     cell = ScoreCell(
@@ -411,7 +472,7 @@ def _seen(journal: _Journal, by_cell: dict[_CellKey, list[ScoredRow]], as_of_ms:
             or prediction.receipt_exch_ms > as_of_ms
         ):
             continue
-        major = _major(_call_of(prediction, journal.calls).result.cli_version)
+        major = _major(_call_of(prediction, journal).result.cli_version)
         for horizon_s in (_HOUR, _FOUR_HOURS):
             note(
                 ScoreCell(

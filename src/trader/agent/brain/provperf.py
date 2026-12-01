@@ -154,6 +154,7 @@ from typing import TYPE_CHECKING, Final, Literal
 
 from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.journal import JournalBrokenError
+from trader.agent.brain.pool import OrdinaryCall, PoolRefusedError, original_call_plan
 from trader.agent.brain.providers_state import _project
 from trader.agent.brain.scores import ScoredRow, ScorePolicy, ScoreRefusedError, scored_join
 from trader_domain.brain_outputs import PlanSide
@@ -162,10 +163,13 @@ from trader_domain.brain_records import (
     GENESIS_HASH,
     AdminVerb,
     AiCallRecord,
+    AiCallRecordV3,
+    AiDispatchRecordV3,
     BrainAdminRecord,
     CheckStatus,
     CycleStartedRecord,
     CycleStartedRecordV2,
+    CycleStartedRecordV3,
     JournalEntry,
     ProviderBookState,
 )
@@ -662,26 +666,42 @@ def _roster(
     except JournalBrokenError:
         raise ScoreRefusedError("PROVPERF_JOURNAL_BROKEN") from None
     starts = [
-        entry.record
-        for entry in entries
-        if isinstance(entry.record, (CycleStartedRecord, CycleStartedRecordV2))
-        and entry.record.boundary_exch_ms < as_of_ms
+        (index, entry.record)
+        for index, entry in enumerate(entries)
+        if isinstance(
+            entry.record, (CycleStartedRecord, CycleStartedRecordV2, CycleStartedRecordV3)
+        )
+        and (
+            entry.record.started.exchange_ms is not None
+            and entry.record.started.exchange_ms <= as_of_ms
+            if isinstance(entry.record, CycleStartedRecordV3)
+            else entry.record.boundary_exch_ms < as_of_ms
+        )
     ]
     if not starts:
         return (), frozenset()
-    newest = max(starts, key=lambda start: start.boundary_exch_ms)
+    start_index, newest = max(starts, key=lambda item: item[1].boundary_exch_ms)
     if any(
-        start != newest for start in starts if start.boundary_exch_ms == newest.boundary_exch_ms
+        start != newest for _, start in starts if start.boundary_exch_ms == newest.boundary_exch_ms
     ):
         raise ScoreRefusedError("PROVPERF_CYCLE_AMBIGUOUS")
+    # A timed START names its actual durable prefix. Later backdated appends
+    # cannot revise the roster that was available when that cycle opened.
+    source = entries[:start_index] if isinstance(newest, CycleStartedRecordV3) else entries
+    if isinstance(newest, CycleStartedRecordV3):
+        try:
+            histories = _project(source)
+            accounts = AccountBook(source)
+        except JournalBrokenError:
+            raise ScoreRefusedError("PROVPERF_JOURNAL_BROKEN") from None
     switches = [
         entry.record
-        for entry in entries
+        for entry in source
         if isinstance(entry.record, BrainAdminRecord)
         and entry.record.verb in _SWITCHES
         and entry.record.at_utc_ns <= newest.at_utc_ns
     ]
-    named = {provider for start in starts for provider in start.providers}
+    named = {provider for _, start in starts for provider in start.providers}
     stopped = _stopped(histories, accounts, named, newest.at_utc_ns)
     departed = frozenset(
         provider for provider in named if _switched_off(provider, switches) or provider in stopped
@@ -746,7 +766,7 @@ def _latency(values: Sequence[int]) -> LatencyStats | None:
     )
 
 
-def _call_row(calls: Sequence[AiCallRecord]) -> CallRow:
+def _call_row(calls: Sequence[OrdinaryCall]) -> CallRow:
     first = calls[0]
     answered = [call for call in calls if call.result.outcome is CallOutcome.OK]
     return CallRow(
@@ -769,21 +789,54 @@ def _boundaries(entries: Sequence[JournalEntry]) -> dict[str, int]:
     return {
         entry.record.cycle_id: entry.record.boundary_exch_ms
         for entry in entries
-        if isinstance(entry.record, (CycleStartedRecord, CycleStartedRecordV2))
+        if isinstance(
+            entry.record, (CycleStartedRecord, CycleStartedRecordV2, CycleStartedRecordV3)
+        )
     }
 
 
 def _call_rows(
-    calls: Sequence[AiCallRecord], boundaries: dict[str, int], as_of_ms: int
+    calls: Sequence[OrdinaryCall], entries: Sequence[JournalEntry], as_of_ms: int
 ) -> tuple[CallRow, ...]:
-    groups: dict[tuple[str, str, str], list[AiCallRecord]] = {}
+    boundaries = _boundaries(entries)
+    by_hash = {entry.record_hash: (index, entry) for index, entry in enumerate(entries)}
+    positions = {
+        entry.record.request_id: index
+        for index, entry in enumerate(entries)
+        if isinstance(entry.record, (AiCallRecord, AiCallRecordV3))
+    }
+    groups: dict[tuple[str, str, str], list[OrdinaryCall]] = {}
     for call in calls:
         if call.purpose is not CallPurpose.DECISION:
             continue
         boundary = boundaries.get(call.cycle_id)
         if boundary is None:
             raise ScoreRefusedError("PROVPERF_CYCLE_UNAVAILABLE")
-        if boundary >= as_of_ms:
+        if isinstance(call, AiCallRecordV3):
+            dispatch = by_hash.get(call.dispatch_record_hash)
+            if dispatch is None or not isinstance(dispatch[1].record, AiDispatchRecordV3):
+                raise ScoreRefusedError("PROVPERF_CALL_BINDING_REFUSED")
+            planned = by_hash.get(dispatch[1].record.planned_record_hash)
+            completed = positions.get(call.request_id)
+            if planned is None or completed is None or not planned[0] < dispatch[0] < completed:
+                raise ScoreRefusedError("PROVPERF_CALL_BINDING_REFUSED")
+            try:
+                plan = original_call_plan(call, dispatch[1], planned[1])
+            except PoolRefusedError:
+                raise ScoreRefusedError("PROVPERF_CALL_BINDING_REFUSED") from None
+            start = by_hash.get(plan.started_record_hash)
+            if (
+                start is None
+                or not isinstance(start[1].record, CycleStartedRecordV3)
+                or start[0] >= planned[0]
+                or start[1].record.cycle_id != call.cycle_id
+            ):
+                raise ScoreRefusedError("PROVPERF_CALL_BINDING_REFUSED")
+            # Late answers remain performance DATA at their actual Core receipt.
+            # Unknown receipt never borrows the legacy cycle-boundary estimate.
+            if call.received.exchange_ms is None or call.received.exchange_ms > as_of_ms:
+                continue
+        elif boundary >= as_of_ms:
             continue
         key = (call.result.provider_id.value, call.result.model, call.role.value)
         groups.setdefault(key, []).append(call)
@@ -811,7 +864,8 @@ def provider_performance(
     if type(policy) is not ScorePolicy:
         raise ScoreRefusedError("SCORE_POLICY_REQUIRED")
     joined = scored_join(entries, load_pack=load_pack, as_of_ms=as_of_ms)
-    providers, departed = _roster(_chained(entries), as_of_ms)
+    chained = _chained(entries)
+    providers, departed = _roster(chained, as_of_ms)
     groups = _groups(joined.rows)
     rows: list[PerfRow] = []
     members: list[_Member] = []
@@ -829,5 +883,5 @@ def provider_performance(
         providers=providers,
         rows=tuple(rows),
         strongest=_leaders(members, policy, _superseded(joined.seen), departed),
-        calls=_call_rows(joined.calls, _boundaries(entries), as_of_ms),
+        calls=_call_rows(joined.calls, chained, as_of_ms),
     )

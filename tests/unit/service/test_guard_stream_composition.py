@@ -38,7 +38,7 @@ if TYPE_CHECKING:
     from trader_safebox.guard.backstops import SqliteStars
 
 
-def test_single_native_stream_carries_actual_guard_and_venue(  # noqa: PLR0915 -- One actual socket and owner lifetime.
+def test_single_native_stream_carries_actual_guard_and_venue(  # noqa: C901, PLR0915 -- One actual socket and owner lifetime.
     request: pytest.FixtureRequest, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     gw = request.getfixturevalue("gate_fixture")
@@ -134,10 +134,16 @@ def test_single_native_stream_carries_actual_guard_and_venue(  # noqa: PLR0915 -
             timeouts = GateTimeouts.from_settings(settings_at(tmp_path), gw.clock)
             source = NativeGuardFacts(hub, reader=reader, timeouts=timeouts)
             receipt = asyncio.Event()
+            ceiling_errors: list[BaseException] = []
             original_ceiling_view = reader.ceiling_view
 
             async def observe_ceiling(*, deadline_ns: int) -> CeilingView:
-                view = await original_ceiling_view(deadline_ns=deadline_ns)
+                try:
+                    view = await original_ceiling_view(deadline_ns=deadline_ns)
+                except BaseException as error:
+                    ceiling_errors.append(error)
+                    receipt.set()
+                    raise
                 asyncio.get_running_loop().call_soon(receipt.set)
                 return view
 
@@ -162,6 +168,7 @@ def test_single_native_stream_carries_actual_guard_and_venue(  # noqa: PLR0915 -
                     assert observed == source.facts()
                     assert received_mono_ns == received_at
                     await receipt.wait()
+                    assert not ceiling_errors, ceiling_errors
                     original = consent.consent.ceilings.current()
                     assert source.ceilings() == decode(CeilingView, wire.encode(original))
                     gw.clock.advance(1_000_000_000)

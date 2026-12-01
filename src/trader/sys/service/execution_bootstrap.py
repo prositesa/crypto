@@ -744,6 +744,7 @@ class ProductionExecutionBootstrap:
                 restored_publication = native.financial
                 if type(restored_publication) is not DurableRiskPublication:
                     raise RuntimeInputsUnavailableError("NATIVE_METADATA_PUBLICATION_REQUIRED")
+                self.reads.bind_exchange_clock(native.exchange_time)
             bundle = (
                 native
                 if native is not None

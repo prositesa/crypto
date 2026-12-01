@@ -125,6 +125,7 @@ from trader_domain.user_events import (
     TradeLiteHint,
 )
 from trader_domain.venue_models import (
+    CompletedPositionReadCancelled,
     VenueAlgo,
     VenueBalance,
     VenueConfig,
@@ -702,11 +703,13 @@ def _dedupe[T](result: VenueResult[tuple[T, ...]]) -> VenueResult[tuple[T, ...]]
             unique.append(row)
         elif seen != row:
             return VenueResult(
-                ClassifiedOutcome(OutcomeClass.INDETERMINATE, "recon:conflicting-duplicate"), None
+                ClassifiedOutcome(OutcomeClass.INDETERMINATE, "recon:conflicting-duplicate"),
+                None,
+                clock_receipts=result.clock_receipts,
             )
     if len(unique) == len(rows):
         return result
-    return VenueResult(result.outcome, tuple(unique))
+    return VenueResult(result.outcome, tuple(unique), clock_receipts=result.clock_receipts)
 
 
 def _transport(outcome: ClassifiedOutcome) -> bool:
@@ -1959,11 +1962,12 @@ class Recon:
         if not reads:
             return VenueResult(ClassifiedOutcome(OutcomeClass.ACCEPTED, NO_READ_NEEDED), ())
         rows: list[T] = []
+        receipts = tuple(receipt for result in reads for receipt in result.clock_receipts)
         for result in reads:
             if not result.outcome.data_trustworthy or result.snapshot is None:
-                return VenueResult(result.outcome, None)
+                return VenueResult(result.outcome, None, clock_receipts=receipts)
             rows.extend(result.snapshot)
-        return VenueResult(_accepted(), tuple(rows))
+        return VenueResult(_accepted(), tuple(rows), clock_receipts=receipts)
 
     def _lag_horizon_ms(self) -> int:
         """How far back every FULL window re-reads (CURSOR_OVERLAP_MS): at least the resolve
@@ -2016,7 +2020,26 @@ class Recon:
         algos = self._capture(scope, algos_result, collected)
         if full:
             position_deadline = self._deadline()
-            positions_result = await reader.positions(None, deadline_ns=position_deadline)
+            try:
+                positions_result = await reader.positions(None, deadline_ns=position_deadline)
+            except CompletedPositionReadCancelled as cancelled:
+                positions_result = cancelled.result
+                self._capture_position_receipt(reader, positions_result, collected)
+                positions = self._capture(scope, positions_result, collected)
+                source: object = self._async_local
+                if (
+                    isinstance(source, NativeAccountPositionObservation)
+                    and self._now() < position_deadline
+                ):
+                    await source.observe_account_positions(
+                        reader,
+                        positions,
+                        collected.position_modes.get(scope),
+                        algos,
+                        local,
+                        deadline_ns=position_deadline,
+                    )
+                raise
             self._capture_position_receipt(reader, positions_result, collected)
         else:
             original_positions = []

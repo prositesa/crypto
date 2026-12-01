@@ -37,7 +37,8 @@ from typing import Final, Protocol
 
 from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
 from trader_domain.charter import CharterDigest
-from trader_domain.clock import Clock
+from trader_domain.clock import Clock, ClockOffsetUnavailableError
+from trader_domain.clock_service import ObservedExchangeTime, OwnedExchangeObservation
 from trader_domain.exec_ids import OWN_CLIENT_ID_RE
 from trader_domain.guard_wire import GateOutcome, WireError, decode
 from trader_domain.venues import VenueId
@@ -198,6 +199,36 @@ class GateReadRequest:
         object.__setattr__(self, "params", MappingProxyType(dict(sorted(copied.items()))))
 
 
+@dataclass(frozen=True, slots=True)
+class ObservedGateRead:
+    """One original gate.read result and the Core clock point at frame receipt."""
+
+    request: GateReadRequest
+    outcome: GateOutcome
+    observation: OwnedExchangeObservation | None
+    deadline_ns: int
+
+
+class ObservedReadCancelled(asyncio.CancelledError):
+    """Cancellation after a decoded read; the receipt remains available to its caller."""
+
+    def __init__(self, receipt: ObservedGateRead) -> None:
+        super().__init__("SBOX_READ_CANCELLED_AFTER_REPLY")
+        self.receipt = receipt
+
+
+class ObservedReadCloseUnconfirmedError(RuntimeError):
+    """The frame completed but native link retirement did not complete."""
+
+    def __init__(self, receipt: ObservedGateRead) -> None:
+        super().__init__("SBOX_READ_CLOSE_UNCONFIRMED")
+        self.receipt = receipt
+
+
+class _ObservedCloseCancelledError(RuntimeError):
+    """The close operation itself was cancelled, independently of the observer."""
+
+
 def read_request_body(request: GateReadRequest) -> bytes:
     """The canonical gate.read frame body, captured before any I/O."""
     if type(request) is not GateReadRequest:
@@ -322,6 +353,7 @@ class SboxGateReader:
         self._status_opener = status_opener
         self._charter_opener = charter_opener
         self._clock = clock
+        self._exchange_clock: ObservedExchangeTime | None = None
         self._slots = asyncio.Semaphore(max_connections)
         self._open = 0
 
@@ -346,6 +378,65 @@ class SboxGateReader:
             deadline_ns,
             lambda answer: decode_read_answer(answer, request.request_id),
         )
+
+    def bind_exchange_clock(self, observer: ObservedExchangeTime) -> None:
+        """Bind the service's existing Binance clock without changing read authority."""
+        if self._exchange_clock is not None or not isinstance(observer, ObservedExchangeTime):
+            raise ValueError("SBOX_READ_CLOCK_BINDING_REFUSED")
+        self._exchange_clock = observer
+
+    async def read_observed(
+        self,
+        request: GateReadRequest,
+        *,
+        deadline_ns: int,
+        observer: ObservedExchangeTime | None = None,
+    ) -> ObservedGateRead:
+        """Pair a real read with the observed Binance clock, before link retirement."""
+        if type(deadline_ns) is not int or deadline_ns <= 0:
+            raise VerbRefusedError("SBOX_DEADLINE_REFUSED")
+        body = read_request_body(request)
+        selected = observer if observer is not None else self._exchange_clock
+        observed: OwnedExchangeObservation | None = None
+        completed: GateOutcome | None = None
+
+        def receive_point() -> None:
+            nonlocal observed
+            if selected is not None and request.venue is VenueId.BINANCE:
+                try:
+                    point = selected.observe()
+                except ClockOffsetUnavailableError:
+                    return
+                if point.source is VenueId.BINANCE:
+                    observed = point
+
+        def decode_observed(answer: bytes) -> GateOutcome:
+            nonlocal completed
+            completed = decode_read_answer(answer, request.request_id)
+            return completed
+
+        try:
+            outcome = await self._request(
+                self._opener,
+                body,
+                deadline_ns,
+                decode_observed,
+                receive_point,
+                wait_for_close=True,
+            )
+        except _ObservedCloseCancelledError as error:
+            if completed is not None:
+                raise ObservedReadCloseUnconfirmedError(
+                    ObservedGateRead(request, completed, observed, deadline_ns)
+                ) from error
+            raise
+        except asyncio.CancelledError:
+            if completed is not None:
+                raise ObservedReadCancelled(
+                    ObservedGateRead(request, completed, observed, deadline_ns)
+                ) from None
+            raise
+        return ObservedGateRead(request, outcome, observed, deadline_ns)
 
     async def write_status(
         self, client_id: str, tx2_boot_id: str, *, deadline_ns: int
@@ -377,7 +468,14 @@ class SboxGateReader:
         )
 
     async def _request[T](
-        self, opener: LinkOpener, body: bytes, deadline_ns: int, decode_answer: Callable[[bytes], T]
+        self,
+        opener: LinkOpener,
+        body: bytes,
+        deadline_ns: int,
+        decode_answer: Callable[[bytes], T],
+        on_receive: Callable[[], None] | None = None,
+        *,
+        wait_for_close: bool = False,
     ) -> T:
         try:
             async with asyncio.timeout(self._remaining_s(deadline_ns)):
@@ -386,13 +484,22 @@ class SboxGateReader:
             raise LinkFailureError(LinkPhase.CONNECT, "DEADLINE") from None
         self._open += 1
         try:
-            return await self._exchange(opener, body, deadline_ns, decode_answer)
+            return await self._exchange(
+                opener, body, deadline_ns, decode_answer, on_receive, wait_for_close=wait_for_close
+            )
         finally:
             self._open -= 1
             self._slots.release()
 
     async def _exchange[T](
-        self, opener: LinkOpener, body: bytes, deadline_ns: int, decode_answer: Callable[[bytes], T]
+        self,
+        opener: LinkOpener,
+        body: bytes,
+        deadline_ns: int,
+        decode_answer: Callable[[bytes], T],
+        on_receive: Callable[[], None] | None = None,
+        *,
+        wait_for_close: bool = False,
     ) -> T:
         phase = LinkPhase.CONNECT
         reason = "IO"
@@ -404,6 +511,8 @@ class SboxGateReader:
                 await link.send(body)
                 phase = LinkPhase.READ
                 answer = await link.receive()
+                if on_receive is not None:
+                    on_receive()
             return decode_answer(answer)
         except VerbRefusedError:
             reason = "PROTOCOL"
@@ -413,8 +522,29 @@ class SboxGateReader:
             reason = "IO"
         finally:
             if link is not None:
-                await link.close()
+                if wait_for_close:
+                    await _close_observed_link(link)
+                else:
+                    await link.close()
         raise LinkFailureError(phase, reason)
+
+
+async def _close_observed_link(link: FrameLink) -> None:
+    """Retain the original close and pool slot through any observer cancellation."""
+    task = asyncio.create_task(link.close())
+    cancelled: asyncio.CancelledError | None = None
+    while not task.done():
+        try:
+            await asyncio.shield(task)
+        except asyncio.CancelledError as error:
+            if task.cancelled():
+                raise _ObservedCloseCancelledError("SBOX_READ_CLOSE_CANCELLED") from error
+            cancelled = error
+    if task.cancelled():
+        raise _ObservedCloseCancelledError("SBOX_READ_CLOSE_CANCELLED")
+    task.result()
+    if cancelled is not None:
+        raise cancelled
 
 
 # ---------------------------------------------------------------------------------------------

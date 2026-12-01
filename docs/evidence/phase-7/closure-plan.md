@@ -49,10 +49,13 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
 
 1. Resolve the measured TLS child-retirement failure from DIAG-P7-REPAIRS-917D-XB through
    its actual cleanup exception, keeping the custody latch and original deadlines. Check the
-   now-released three encoding arguments and P5 verifier assertion against their real consumers.
-   Resolve the measured inherited P6 strict-type blockers from QUAL-P7-COMP-D244-XB by
-   consuming the owner's bounded successor; the two P7 export errors and released inherited
-   runner-format hunk are repaired. No Linux leg launched on that RED attempt. Then qualify
+   three released encoding arguments and P5 verifier assertion passed198 x86 diagnostic checks
+   on05817. The TLS observer passed1 alone and274 with its preceding cohort onf7f209; the
+   original917D RED cause remains UNKNOWN. P6 released and the candidate adopted the exact
+   ea47347d type adaptation of56e96d7/9c99cc1 in four files; strict mypy with normal imports and
+   Ruff pass. This repairs the measured18 inherited type errors without adopting newer clock/
+   cancellation infrastructure. The two P7 export errors and inherited runner-format hunk are
+   already repaired. No Linux leg launched on the original RED pre-gate attempt. Then qualify
    the current component integration through the official workflow, using baseline
    a545b4b38b and exact clean source. Include affected importers plus actual assets, pins,
    scripts and dynamic consumers. Then run `brain-cli-approved-installed`, `brain-b6-composed`

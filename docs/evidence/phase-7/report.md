@@ -330,3 +330,31 @@ non-qualifying evidence and does not supply any full-phase acceptance.
   names shown at closure (exit-checks-proposed.md) and the user's phase approval.
 
 The report will be updated with actual results and exact source identities as these close.
+
+The released three subprocess UTF-8 arguments and P5 verifier assertion passed the x86
+diagnostic `DIAG-P7-RELEASED-0581-XB` on clean unchanged05817: **198 passed**, no other
+outcomes. Canonical archive SHA256 is
+`cf390ab8097cda6ac387196db81a4a68e371da83b51db3400254a03d164afae1`;
+result-summary SHA256 is `05fe1e060bfc1945a2bca0ebfb8d856516c790045446314c77d2403b2a6823ba`.
+
+The isolated observer sourcef7f209 preserves the original TLS helper and deadlines.
+`DIAG-P7-TLS-RETIREMENT-OBSERVER-XB` passed1 and
+`DIAG-P7-TLS-RETIREMENT-CONTEXT-XB` passed274 including the actual preceding portal cohort.
+Their archive SHA256 values are
+`e2cadb5f5e211a7071cf4c18658f90f885b9fc2e9abfb3ee578058c3da7ab40a` and
+`bd49c26dddd313fd941f3cdc08de8c9944005ba13ed449955a648b3327531d8d`.
+Both remain DIAGNOSTIC_NOT_QUALIFYING; the original917D three failures and UNKNOWN
+retirement cause remain unchanged. These passes prove no TLS repair.
+
+After owner review, P6 released the exact type adaptation patch
+`ea47347d708174b09f13691bfd5578b6a8a5e84fdb232cc6eea7d7b765a5723e`
+of56e96d7976/9c99cc1aaa: 13 hunks in recon, recon_runtime, primary_recovery and
+recovered_primary. All four staged LF hashes match its manifest, and strict mypy with normal
+imports plus Ruff/check-format passed. The adaptation preserves separate deadline protocols,
+original FULL/QUICK capture counts and all external-input guards; it excludes the newer
+cancellation and clock/getter branches. Full integrated pre-gate and affected Linux proof remain
+required. No P6 acceptance is inherited.
+
+Actual sync-state `f66182e084a2b759740acd9539fe0caa28f0b779` byte-matches the five917D
+diagnostic records and both updated canonical memory files. New0581/observer/context records
+await the current official publication round. ZIP suffix and guarded-stdout exclusions remain.

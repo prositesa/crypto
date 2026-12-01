@@ -49,6 +49,7 @@
   "sync-backup/win-naji/codex/oi-stale-negative-never-merge-20261125",
   "sync-backup/win-naji/codex/okx-funding-outcome-ten-negative-never-merge-20261125",
   "sync-backup/win-naji/codex/okx-funding-ten-negative-never-merge-20261125",
+  "sync-backup/win-naji/codex/p240-unfixed-impact-base-20261201",
   "sync-backup/win-naji/codex/p5-53ab-native-repair",
   "sync-backup/win-naji/codex/p5-coordination-20261124",
   "sync-backup/win-naji/codex/p5-cover-old-20261126",
@@ -181,7 +182,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "ca7f0266a72f212370a1769ef2233c65e132f075",
+ "commit": "fb3be7c7104b2a57ce9a93ab2e6fda46e48689e5",
  "conflicts": [],
  "dirty": true,
  "format": 1,
@@ -55685,6 +55686,21 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 620,
+   "path": "cache/integration/diagnostics/DIAG-P6-RESUME-ORACLES-01A22E-XB/diagnostic.json",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 38,
+   "path": "cache/integration/diagnostics/DIAG-P6-RESUME-ORACLES-01A22E-XB/diagnostic.process.json",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/integration/diagnostics/DIAG-P6-RESUME-ORACLES-01A22E-XB/diagnostic.stdout.txt",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
    "bytes": 81,
    "path": "cache/integration/frozen/DIAG-P5-FULL-DIGEST-CLOCK-A39083-NB/.git",
    "reason": "unsafe name"
@@ -95538,11 +95554,6 @@
    "bytes": 11107,
    "path": "cache/integration/receipts/QUAL-HISTORY-FULLSPEED-C50-NATIVE-A.stdout.txt",
    "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 41455,
-   "path": "cache/integration/receipts/QUAL-HISTORY-SUMMARY-E89D31-X86-B.stdout.txt",
-   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 7445,
@@ -280408,297 +280419,9 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "ca7f0266a72f212370a1769ef2233c65e132f075",
+   "commit": "fb3be7c7104b2a57ce9a93ab2e6fda46e48689e5",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
-  },
-  {
-   "branch": "codex/p5-external-capabilities-all-venues",
-   "commit": "4fbc58a2f8eb7c64f4f151e377ac728ee2d04aa8",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO"
-  },
-  {
-   "branch": "codex/autostart-recorder-20261123",
-   "commit": "fc96a2e25522ca596cc0870d88373d392bd4b4a8",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\autostart-recorder-20261123"
-  },
-  {
-   "branch": "codex/data-stack-preview-20261130",
-   "commit": "33a7d867a813ba47c095e1e3a5491cd0db24dcd4",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\data-pr-readiness-20261130\\preview-source"
-  },
-  {
-   "branch": "codex/p5-history-summary-closure-20261201",
-   "commit": "3fbefdf460a396f273330871755c8a229ebd83b5",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\external-capabilities-20261130\\history-summary-source"
-  },
-  {
-   "branch": "codex/p5-coordination-20261124",
-   "commit": "bedd0151dff7a317f22c7aefc0d9d03fc337861e",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\market-data-recorder-20261124"
-  },
-  {
-   "branch": "codex/p5-b670-clock-rebase",
-   "commit": "36b5fb7e679232c39da4df37b29398aab8f806f5",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-b670-native-b2-repair-20261129\\clock-repair-worktree"
-  },
-  {
-   "branch": "codex/p5-economic-cut-20261124",
-   "commit": "31d72b57a02665ab9c1a328dc1d715a5fa151004",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-economic-cut-20261124"
-  },
-  {
-   "branch": "",
-   "commit": "7b34106b581a640509d6e79f4694e9f8624b7b04",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-d9-repair-20261128\\current-7b341-source"
-  },
-  {
-   "branch": "",
-   "commit": "d9b097a9f5962f45f8e48eeaa61e966dc4731180",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-final-d9-repair-20261128\\original-d9-source"
-  },
-  {
-   "branch": "codex/p5-fixture-production-20261124",
-   "commit": "a51a44b99e5859160a6cef1272fcd07147926d6b",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-fixture-production-20261124"
-  },
-  {
-   "branch": "codex/p5-inner-cost-current-e139-20261126",
-   "commit": "0b9ab7458f918d95fcea29d2d3db78c09d08577e",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\current-inner-cost-e139-v1\\probe-worktree"
-  },
-  {
-   "branch": "codex/p5-financial-own-output-parse-mutant-20261126",
-   "commit": "cafe713341da7a62b0df4dce29435584f8b169de",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\financial-codec-own-validation-r1\\mutant-worktree"
-  },
-  {
-   "branch": "codex/p5-historical-target-duplicate-mutant-20261126",
-   "commit": "0396a7cf505d3fdf0432fd289e1c11fcea342e94",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\historical-target-reuse-r1\\mutant-worktree"
-  },
-  {
-   "branch": "",
-   "commit": "3a73d83eb33c0bf6830bd80622b8609e143e8c44",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\verification-cost-current-1003\\probe-worktree"
-  },
-  {
-   "branch": "",
-   "commit": "003fe26a25b5ef77a5b784454f0f7c1caddedec6",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\verification-inner-cost-current-1003\\probe-worktree"
-  },
-  {
-   "branch": "codex/p5-preprimary-market-20261124",
-   "commit": "8f519ea5a0b79ae3ba84a9c2b6377197509c4022",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-preprimary-market-20261124"
-  },
-  {
-   "branch": "codex/p5-primary-facade-20261124",
-   "commit": "51e369e5f6da25544026febd063f760ae6e16540",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-primary-facade-20261124"
-  },
-  {
-   "branch": "codex/p5-consume-partition-20261125",
-   "commit": "ea5e6f0fbee8b991d123dbf9c82956c27e7eacb1",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\consume-diagnostic-20261125"
-  },
-  {
-   "branch": "codex/p5-fill-protection-20261124",
-   "commit": "b6de3da30760ae695fe598418b95d9b6d1ca0b9f",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\core"
-  },
-  {
-   "branch": "codex/p5-guard-cost-current-20261125",
-   "commit": "752ca78836f9b648b33beb37575df144816e53b3",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\guard-cost-current-20261125"
-  },
-  {
-   "branch": "codex/p5-guard-finite-6ed-current-20261125",
-   "commit": "e7de9340eef03e154a6ccf3ef1361cb73f6f5b73",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\guard-finite-6ed-current-20261125"
-  },
-  {
-   "branch": "codex/p5-guard-finite-current-20261125",
-   "commit": "9d2d2c5402a8456d0fbffcb92c61dd109268018d",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\guard-finite-current-20261125"
-  },
-  {
-   "branch": "codex/p5-guard-finite-f934-20261125",
-   "commit": "2c0762be78b85bd2d65c112c2c8c2eb02860e8ea",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\guard-finite-f934-20261125"
-  },
-  {
-   "branch": "codex/p5-guard-inner-current-20261125",
-   "commit": "c577b09972fdd4556b037cb6b9465a3a436f7df0",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\guard-inner-current-20261125"
-  },
-  {
-   "branch": "codex/p5-guard-result-current-20261125",
-   "commit": "0be330347bdc487bbc3a4ca18f8cd1ab8a5a39b8",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\guard-result-current-20261125"
-  },
-  {
-   "branch": "codex/p5-h3-transport-scope-20261124",
-   "commit": "26ec2fa8590aebd5ee2009617cbb8df39c734580",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\h3-transport-scope"
-  },
-  {
-   "branch": "codex/p5-static-inputs-20261124",
-   "commit": "1e4eca2cc501fe289331f4f9f4af0195421197a4",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\inputs"
-  },
-  {
-   "branch": "codex/p5-native-quality-current-20261126",
-   "commit": "e1e57566b28ceac69b20aa3d92248465ee9eaa49",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\native-quality-current-20261126"
-  },
-  {
-   "branch": "codex/p5-native-tail-20261125",
-   "commit": "4525d1481a8e1bc95324b212739ded9bd99248f0",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\native-tail-diagnostic-20261125"
-  },
-  {
-   "branch": "codex/p5-observed-source-reuse-20261125",
-   "commit": "3732f7b55155b0759f173cd35edc8727e2199249",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\observed-source-reuse-20261125"
-  },
-  {
-   "branch": "codex/p5-original-guard-operands-20261126",
-   "commit": "1fe593472819b4f0fbd7d351ab8da0690d9bd7a9",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\original-guard-operands-20261126"
-  },
-  {
-   "branch": "codex/p5-plan-return-verify-20261125",
-   "commit": "a32f7b0085d153d5ae97ddc83d94594805ba6ce8",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\plan-return-verify-20261125"
-  },
-  {
-   "branch": "codex/p5-protection-prelude-20261125",
-   "commit": "965e81cd1d8d9f0efe6f8487d461d3468b263c64",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\protection-prelude-20261125"
-  },
-  {
-   "branch": "codex/p5-public-closure-20261124",
-   "commit": "4a92b03f006da63e7004f0026ac5def77a969fc4",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\public-closure"
-  },
-  {
-   "branch": "codex/p5-recovery-join-observer-20261125",
-   "commit": "6b71ff2abf367cef6274363591c2fd23e9456198",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\recovery-join-current-20261125"
-  },
-  {
-   "branch": "codex/p5-risk-config-cycle-20261124",
-   "commit": "72638511d7c0ecc3c495538a71401456e8b4b499",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\risk-config-cycle"
-  },
-  {
-   "branch": "codex/p5-runtime-retirement-test-20261125",
-   "commit": "3f6ba524418bb6a9eaff404f9d8bcf45ef5b8d91",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125"
-  },
-  {
-   "branch": "codex/p5-static-store-20261124",
-   "commit": "b86d1cd2989fd1ad0da746456a2640144f042faa",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\static-store-20261124"
-  },
-  {
-   "branch": "codex/p5-waveb-store-20261123",
-   "commit": "0fe616f1e3780359d152d714bd9241b41b2b3e56",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\store"
-  },
-  {
-   "branch": "codex/p5-system-source-reuse-20261124",
-   "commit": "3aee1d8b0188b3a6e1691082bf3cb9a5468035f6",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\system-source-reuse"
-  },
-  {
-   "branch": "claude/p07-lane",
-   "commit": "3be66e1e4befdb8e18280974b6cb48ca86edcd5d",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p7-continuation-20261124"
-  },
-  {
-   "branch": "codex/public-data-repair-20261124",
-   "commit": "8fed4d06daf2037ff4693599d911815a80d786c0",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\public-data-repair-20261124"
-  },
-  {
-   "branch": "codex/public-deribit-live-20261124",
-   "commit": "eae32fb8fdd6a4aab9eda875f01c9e0429f2fe9a",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\public-deribit-live-20261124"
-  },
-  {
-   "branch": "codex/public-market-history-20261124",
-   "commit": "28908061fab6a54802908d6b8905299bbfc06f44",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\public-history-20261124"
-  },
-  {
-   "branch": "codex/public-market-reconcile-20261124",
-   "commit": "684cb6c98d85c2330f39d76375377544b51841bb",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\public-market-reconcile-20261124"
-  },
-  {
-   "branch": "codex/public-market-startup-20261124",
-   "commit": "602f68584b4ad4d364be09d50025f3ff8dbba7ec",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\public-market-startup-20261124"
-  },
-  {
-   "branch": "codex/public-native-child-census-20261124",
-   "commit": "e519f807abc2d60b3a6c6988d7cbad5b11a51178",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\public-native-child-census-20261124"
-  },
-  {
-   "branch": "codex/public-process-owner-20261124",
-   "commit": "9d9862c144935b0c5e52b4b0c426d3d808405f76",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\public-process-owner-20261124"
   },
   {
    "branch": "claude/le-audit-fix-20261127",
@@ -280873,6 +280596,12 @@
    "commit": "a651c08a41b155fa85f20c8f5894aba450a2ecbd",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-BOUNDARY-XB"
+  },
+  {
+   "branch": "",
+   "commit": "1794755e84a6e8347d004040011fe2ec9b80de9e",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-COMPLETION-XB"
   },
   {
    "branch": "",
@@ -281440,7 +281169,7 @@
   },
   {
    "branch": "codex/p6-risk-human-waits-20261130",
-   "commit": "e6bfcc4a3d77624deb9d52ccfd79a63a57444e25",
+   "commit": "1794755e84a6e8347d004040011fe2ec9b80de9e",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-risk-human-waits-20261130"
   },

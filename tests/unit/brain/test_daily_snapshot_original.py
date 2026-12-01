@@ -4,6 +4,8 @@ These account-free controls use actual later journal append times, an actual
 append outage and restart. They supply no fabricated publication receipt.
 """
 
+from __future__ import annotations
+
 from dataclasses import replace
 from decimal import Decimal
 from typing import TYPE_CHECKING

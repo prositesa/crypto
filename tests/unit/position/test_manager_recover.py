@@ -308,9 +308,14 @@ class _ExitBeforeProtection(PositionManager):
 
 
 class _ResentWithoutStatus(PositionManager):
-    """Mutant: recover resends every pending request without reading its status first."""
+    """Mutant: after the genuine first recovery loses its successor's reply, resend it unread."""
+
+    _recovered_once = False
 
     async def recover(self, trade_ref: str) -> ManagementRecord:
+        if not self._recovered_once:
+            self._recovered_once = True
+            return await super().recover(trade_ref)
         record = self._load(trade_ref)
         for old in tuple(record.pending):
             record = await self._submit(record, old.command.intent.intent_id)
@@ -740,7 +745,7 @@ def _golden_no_duplicate_across_two_recoveries(manager_type: type[PositionManage
         assert venue.writes == [stop_id, again_id]
         read = len(venue.statuses)
         result = await manager.recover(TRADE_ID)
-        assert venue.statuses[read:] == [again_id]
+        assert venue.statuses[read:] == [again_id], "successor recovery skipped status before retry"
         assert venue.writes == [stop_id, again_id]
         assert _ids(venue.submits).count(again_id) == 1
         assert not venue.refired
@@ -758,7 +763,7 @@ def test_two_recoveries_never_write_or_reprepare_an_exit_twice() -> None:
 
 
 def test_mutant_resending_without_status_turns_the_duplicate_golden_red() -> None:
-    with pytest.raises(AssertionError):
+    with pytest.raises(AssertionError, match="successor recovery skipped status before retry"):
         _golden_no_duplicate_across_two_recoveries(_ResentWithoutStatus)
 
 

@@ -324,6 +324,7 @@ include_external_packages = true
 contract_types = [
   "vault_primitive_imports: tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract",
   "exact_optional_forbidden: tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract",
+  "pure_url_codec_forbidden: tests.architecture.rules.contracts.PureUrlCodecForbiddenContract",
 ]
 
 # BEGIN IMPORT-LINTER CONTRACTS (owner: boundary agent)
@@ -704,8 +705,8 @@ broken_contract_guidance = "OP0: L0 ports and own package only; trader.sys.servi
 [[tool.importlinter.contracts]]
 id = "AR-P-11-POSITIONS"
 name = "AR-P-11: position management imports only its own package and L0 ports"
-type = "forbidden"
+type = "pure_url_codec_forbidden"
 source_modules = ["trader.positions"]
-forbidden_modules = ["trader.adapters", "trader.admin", "trader.agent", "trader.bus", "trader.config", "trader.execution", "trader.intel", "trader.learn", "trader.marketdata", "trader.plans", "trader.recon", "trader.risk", "trader.store", "trader.sys", "trader.tools", "trader_ctl", "trader_dash", "trader_harness", "trader_lab", "trader_safebox", "trader_shim", "cryptography", "smtplib", "sqlite3", "sqlalchemy", "alembic", "apsw", "win32cred", "win32crypt", "socket", "ssl", "_socket", "_ssl", "httpx2", "requests", "urllib", "http", "websockets", "subprocess", "multiprocessing", "pty"]
+forbidden_modules = ["trader.adapters", "trader.admin", "trader.agent", "trader.bus", "trader.config", "trader.execution", "trader.intel", "trader.learn", "trader.marketdata", "trader.obs", "trader.plans", "trader.recon", "trader.risk", "trader.store", "trader.sys", "trader.tools", "trader_ctl", "trader_dash", "trader_harness", "trader_lab", "trader_safebox", "trader_shim", "cryptography", "smtplib", "sqlite3", "sqlalchemy", "alembic", "apsw", "win32cred", "win32crypt", "socket", "ssl", "_socket", "_ssl", "httpx2", "requests", "urllib", "http", "websockets", "subprocess", "multiprocessing", "pty"]
 allow_indirect_imports = false
-broken_contract_guidance = "OP16 / AR-P-11: PositionManager takes typed L0 ports; only the composition root supplies risk, execution and journal implementations. No other core or satellite imports, no network, process, SQL, credential or signing capability, no ignored imports."
+broken_contract_guidance = "OP16 / AR-P-11: PositionManager takes typed L0 ports; only the composition root supplies risk, execution and journal implementations. No other core or satellite imports, no network, process, SQL, credential or signing capability, no ignored imports. Pure urllib.parse codec edges are distinguished from squashed urllib network imports by their recorded syntax."

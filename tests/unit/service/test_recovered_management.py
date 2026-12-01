@@ -7,13 +7,14 @@ from contextlib import closing
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
 from tests.contract.venue.fixtures import algo_request, order_request, request, world
 from tests.safebox.gate.fakes import BOOT_A, BOOT_B, FakeClock
 from tests.unit.adapters.binance.test_recon_reads import LISTING
-from tests.unit.binance_read.scripted import response
+from tests.unit.binance_read.scripted import ScriptedTransport, response
 from tests.unit.brain import record_builders as brain_records
 from tests.unit.brain.test_budget import P
 from tests.unit.brain.test_management_runtime import CALL_WINDOW_NS, WAIT_S, management_owner
@@ -52,14 +53,18 @@ from trader_domain.brain_management import (
     ManagementPack,
     ManagementProtectionV1,
 )
+from trader_domain.brain_wire import BrainInvocationV1, ManagementCallRequest
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import ManualClock
-from trader_domain.clock_service import OwnedExchangeObservation
+from trader_domain.clock_service import ObservedExchangeTime, OwnedExchangeObservation
 from trader_domain.contract_family import ContractVenue
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_models import VenueScope
 from trader_domain.venues import VenueId
 from trader_safebox.gate.journal import Journal
+
+if TYPE_CHECKING:
+    from trader_domain.risk_inputs import InstrumentRiskSpec
 
 
 @pytest.mark.parametrize(
@@ -115,15 +120,19 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
         _actual_case(tmp_path) as case,
         closing(Journal(gate_path, boot_id=BOOT_A, clock=FakeClock())) as journal,
     ):
+        transport = case.bundle._transport
+        assert type(transport) is ScriptedTransport
         if kind == "clock-offset":
-            case.bundle._transport.server_offset_ns = 200_000_000
+            transport.server_offset_ns = 200_000_000
         assert asyncio.run(case.bundle.service.refresh_once()).value == "INSTALLED"
         clock = case.clock
         assert type(clock) is ManualClock
+        listing_spec: InstrumentRiskSpec | None = None
         if kind == "terms":
-            case.bundle._transport.on("/fapi/v1/exchangeInfo", response(_body(ContractVenue.USD_M)))
+            transport.on("/fapi/v1/exchangeInfo", response(_body(ContractVenue.USD_M)))
             listing = asyncio.run(case.bundle.market.fetch_instrument_risk(ContractVenue.USD_M))
-            assert listing.spec("BTCUSDT") is not None
+            listing_spec = listing.spec("BTCUSDT")
+            assert listing_spec is not None
         venue_clock.step_utc_ns(clock.now_utc_ns() - venue_clock.now_utc_ns())
         account_gate = OneWayGate(venue)
 
@@ -134,7 +143,9 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
         gate = SboxGateReader(Opener(), clock)
         if kind == "receipt-no-offset":
             case.bundle.repository.clock_source().invalidate()
-        gate.bind_exchange_clock(case.bundle.exchange_time)
+        exchange_time = case.bundle.exchange_time
+        assert isinstance(exchange_time, ObservedExchangeTime)
+        gate.bind_exchange_clock(exchange_time)
         scope = VenueScope(
             book=RiskBook.LIVE, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M
         )
@@ -190,11 +201,12 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
             return
 
         points: list[OwnedExchangeObservation] = []
-        clock_type = type(case.bundle.exchange_time)
-        original = clock_type.observe
+        clock_type = type(exchange_time)
+        original = exchange_time.observe
 
         def observed(owner: _OwnedExchangeTime) -> OwnedExchangeObservation:
-            value = original(owner)
+            assert owner is exchange_time
+            value = original()
             points.append(value)
             return value
 
@@ -221,7 +233,8 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
         assert position.present.risk == UNKNOWN
         if kind == "terms":
             assert type(position.present.instrument_terms) is ManagementInstrumentTermsV1
-            assert position.present.instrument_terms.tick_size == listing.spec("BTCUSDT").tick
+            assert listing_spec is not None
+            assert position.present.instrument_terms.tick_size == listing_spec.tick
         else:
             assert position.present.instrument_terms == UNKNOWN
         assert not position.present.actionable
@@ -246,8 +259,10 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
         )
         assert job.management is not None
         assert job.management.pack == pack
-        assert job.request.scope.evidence_ref == document.evidence_ref
-        assert job.episode_id == job.request.scope.episode_id
+        actual_request = job.request
+        assert isinstance(actual_request, ManagementCallRequest)
+        assert actual_request.scope.evidence_ref == document.evidence_ref
+        assert job.episode_id == actual_request.scope.episode_id
         assert job.invocation is not None
         assert job.invocation.kind is InvocationKind.FINAL
         if kind in {"quantity", "clock-offset"}:
@@ -277,17 +292,28 @@ async def _submit_actual_pack(
             await asyncio.wait_for(channel.sent.get(), WAIT_S)
             runtime.receive(connected.session, connected.answer(clock, canary))
             assert await asyncio.wait_for(probe_future, WAIT_S) is not None
-            args = {
-                "provider_id": P,
-                "account_id": connected.account,
-                "model_id": brain_records.MODEL,
-                "original_request_ref": "test:actual-original-review-request",
-                "deadline_utc_ns": clock.now_utc_ns() + CALL_WINDOW_NS,
-            }
-            job = recovered_management_job(pack, **args)
-            future = submit_recovered_management(runtime, pack, **args)
+            deadline = clock.now_utc_ns() + CALL_WINDOW_NS
+            job = recovered_management_job(
+                pack,
+                provider_id=P,
+                account_id=connected.account,
+                model_id=brain_records.MODEL,
+                original_request_ref="test:actual-original-review-request",
+                deadline_utc_ns=deadline,
+            )
+            future = submit_recovered_management(
+                runtime,
+                pack,
+                provider_id=P,
+                account_id=connected.account,
+                model_id=brain_records.MODEL,
+                original_request_ref="test:actual-original-review-request",
+                deadline_utc_ns=deadline,
+            )
             frame = await asyncio.wait_for(channel.sent.get(), WAIT_S)
-            assert frame.body.request == job.request
+            invocation = frame.body
+            assert type(invocation) is BrainInvocationV1
+            assert invocation.request == job.request
             (position,) = pack.native_document().positions
             reply = canonical_bytes(
                 {

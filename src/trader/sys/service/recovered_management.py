@@ -34,6 +34,7 @@ from trader_domain.brain_management import (
     ManagementPositionV1,
     ManagementPresentV1,
     ManagementProtectionV1,
+    ManagementUnknown,
     management_pack_of,
     management_scope_of,
     unknown_management_history,
@@ -203,12 +204,15 @@ class RecoveredManagementPackSource:
         current_time = _corrected(now)
         if mark_time is not None and current_time is not None and mark_time > current_time:
             mark_time = None
-        mark = position.mark_price
-        if mark_time is None or type(mark) is not Decimal or mark <= 0:
-            mark, mark_time = UNKNOWN, UNKNOWN
-        stop: ManagementProtectionV1 | str = UNKNOWN
-        stop_price: Decimal | str = UNKNOWN
+        observed_mark = position.mark_price
+        mark: Decimal | ManagementUnknown = UNKNOWN
+        mark_observed: int | ManagementUnknown = UNKNOWN
+        if mark_time is not None and type(observed_mark) is Decimal and observed_mark > 0:
+            mark, mark_observed = observed_mark, mark_time
+        stop: ManagementProtectionV1 | ManagementUnknown = UNKNOWN
+        stop_price: Decimal | ManagementUnknown = UNKNOWN
         protection = held.position.protection
+        stop_trigger = None if protection is None else protection.order.trigger_price
         algo = _fresh_receipt(
             snapshot,
             "BN-UM-R-OPEN-ALGO-ORDERS",
@@ -224,10 +228,11 @@ class RecoveredManagementPackSource:
             and snapshot is not None
             and protection.receive_boot_id == snapshot.receive_boot_id
             and protection.covers(position)
+            and stop_trigger is not None
             and stop_time is not None
         ):
             order = protection.order
-            stop_price = order.trigger_price
+            stop_price = stop_trigger
             stop = ManagementProtectionV1(
                 status="CONFIRMED",
                 evidence_ref=held.evidence_ref,
@@ -237,7 +242,7 @@ class RecoveredManagementPackSource:
                 observed_ns=stop_time,
                 whole=order.close_position,
             )
-        terms: ManagementInstrumentTermsV1 | str = UNKNOWN
+        terms: ManagementInstrumentTermsV1 | ManagementUnknown = UNKNOWN
         if spec is not None and spec.min_notional is not None:
             terms = ManagementInstrumentTermsV1(
                 evidence_ref=content_id("evd_", spec.model_dump(mode="python")),
@@ -259,7 +264,7 @@ class RecoveredManagementPackSource:
             history=unknown_management_history(),
             present=ManagementPresentV1(
                 mark_price=mark,
-                mark_observed_ns=mark_time,
+                mark_observed_ns=mark_observed,
                 protection=stop,
                 instrument_terms=terms,
                 risk=UNKNOWN,

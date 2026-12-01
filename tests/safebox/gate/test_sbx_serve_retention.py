@@ -99,6 +99,14 @@ def test_actual_serve_retains_journal_and_ledger_for_live_listener(  # noqa: C90
     finally:
         for listener in reversed(actual):
             original_stop(listener)
+        retired_stores: set[int] = set()
+        for listener in actual:
+            retained = getattr(listener, "_sbox_run_retention", None)
+            if retained is not None:
+                for store in retained.stores:
+                    if isinstance(store, sbx._WebStores) and id(store) not in retired_stores:
+                        retired_stores.add(id(store))
+                        store.close()
         if resources:
             if "journal" not in closed:
                 original_journal_close(resources[0])  # type: ignore[arg-type]

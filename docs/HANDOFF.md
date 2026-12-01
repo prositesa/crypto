@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- P6 P5 closed-evidence classifier CLAIM 2026-12-02 (Codex 01a23026 / win-naji): isolated 412a610 carrier; own candidate pregate and its direct controls only. Verify exact published P5 closure consumer bytes and original Git/archive bindings; retain unknown/current stale-pin refusal. No live workflow or P5 record changes; Root coordinates Linux and integrated review.
+- P6 P5 closed-evidence classifier 2026-12-02 (Codex 01a23026 / win-naji): isolated 412a610 carrier. BEFORE DIAG-P6-P5-HISTORICAL-PINS-BEFORE-01A23026 on 76e877 had 2 PASS/1 FAIL at published historical source line 504. Candidate binds only the exact published consumer JSON fields, recorded original Git source heads, both matching closure references and resolved baseline JSON pointers; unknown or changed evidence remains refused. AFTER Linux and integrated review remain OPEN; no live workflow or P5 record changes.
 
 - P6 oracle symbolic-alias candidate 2026-12-02 (Codex 01a23026 / win-naji): isolated ed35 carrier; AST-only imported enum-value resolution and pin-only pregate proposal. DIAG-P6-ORACLE-ALIAS-AFTER-01A23026 on 54a6 had 39 PASS/3 FAIL: P11 controls and both real P6 consumers passed, while three baseline `.value` expectations were contradicted by the previous helper. Explicit baseline expectations were corrected; DIAG-P6-ORACLE-ALIAS-BASELINE-EXPECT-AFTER-01A23026 on 6faeb passed the affected 11. Helper/pin identical across both snapshots; integrated review remains OPEN. No live workflow edit or qualification claim.
 

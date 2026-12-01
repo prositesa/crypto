@@ -137,3 +137,13 @@ def test_modified_or_foreign_consumer_and_wrong_historical_objects_never_authori
     altered = dict(objects)
     altered[PUBLICATION, LEDGER] += b" "
     assert guard["verified_p5_ledger_pins"](LEDGER, raw, lambda h, p: read(altered, h, p)) == {}
+    altered = dict(objects)
+    altered[PUBLICATION, EXIT] += b" "
+    result = guard["verified_p5_ledger_pins"](LEDGER, raw, lambda h, p: read(altered, h, p))
+    assert (504, BOOTSTRAP) not in result
+    assert (2516, LEDGER) not in result
+    altered = dict(objects)
+    altered.pop(("9560c5714975be6befa595e8c05f2b9d6312da4e", BOOTSTRAP))
+    result = guard["verified_p5_ledger_pins"](LEDGER, raw, lambda h, p: read(altered, h, p))
+    assert (504, BOOTSTRAP) not in result
+    assert (984, "src/trader/sys/service/paper_recovery.py") in result

@@ -2343,7 +2343,8 @@ class MajorReading:
     (``MAJOR_TIMEFRAME``). ``state`` is OK when h and its ``MAJOR_MIN_BARS - 1`` predecessors are
     clean higher-timeframe TRADE bars of the symbol of the clean bar s-1; then ``close`` (C[h]),
     ``ema50`` (EMA50[h]), ``ema50_before`` (EMA50[h-3]) and ``trend`` are set, otherwise all four
-    are None. ``clean_bars`` counts the clean higher-timeframe bars ending at h.
+    are None. ``clean_bars`` counts the clean higher-timeframe bars ending at h when the signal's
+    clean s-1 bar identifies the same symbol; without that anchor it is zero.
     """
 
     timeframe: Timeframe | None
@@ -2565,7 +2566,9 @@ def bar_context(
     higher-timeframe TRADE bars ending at h, of the symbol of the clean bar s-1: MAJ_UP when C[h] >
     EMA50[h] and EMA50[h] > EMA50[h-3], MAJ_DN mirrored, else MAJ_FLAT; EMA50 runs over the last
     ``MAJOR_WINDOW_BARS`` of them. A 1d signal (1w bars do not exist here) and a timeframe the card
-    does not map read UNKNOWN.
+    does not map read UNKNOWN. Reading major at s is this implementation's interpretation of
+    the card; a consumer deciding at a later bar must read again at that bar, using its then-last
+    completed higher-timeframe bar.
 
     Never read for values: the bar s and every bar after it, every bar opening after s-1, and
     every higher-timeframe bar after h (the forming one, even marked closed, as in a stored

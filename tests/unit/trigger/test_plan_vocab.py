@@ -1005,8 +1005,13 @@ def test_every_trigger_holds_a_data_price_predicate_in_its_all_part() -> None:
         pred(K.HOUR_TO_DATE, GE, "10", U.BPS),
     ):
         assert _codes(spec((price,))) == set(), price.kind
-    assert set(DATA_PRICE_KINDS) == {K.PRICE_CROSS, K.RETURN, K.HOUR_TO_DATE, K.DONCHIAN_BREAK}
-    assert set(oracle.PRICE_DATA) == {kind.value for kind in DATA_PRICE_KINDS}
+    assert set(DATA_PRICE_KINDS) == {
+        "PRICE_CROSS",
+        "RETURN",
+        "HOUR_TO_DATE",
+        "DONCHIAN_BREAK",
+    }
+    assert set(oracle.PRICE_DATA) == {"PRICE_CROSS", "RETURN", "HOUR_TO_DATE", "DONCHIAN_BREAK"}
 
 
 def test_sample_and_estimate_kinds_are_never_the_only_market_condition() -> None:
@@ -1049,10 +1054,10 @@ def test_an_s5_only_trigger_satisfies_the_strict_data_price_predicate(
     mirror = oplan("s5", tuple(_oracle_pred(p) for p in plan.trigger_all))
     assert oracle.validate_plan(mirror) == []
     without = replace(plan, trigger_all=others)
-    expected = {FaultCode.NO_DATA_PRICE_PREDICATE}
+    expected = {"NO_DATA_PRICE_PREDICATE"}
     oracle_expected = [NO_PRICE_ERROR]
     if others:
-        expected.add(FaultCode.ONLY_SAMPLE_OR_ESTIMATE)
+        expected.add("ONLY_SAMPLE_OR_ESTIMATE")
         oracle_expected.append(LABELLED_ONLY_ERROR)
     assert _codes(without) == expected
     assert oracle.validate_plan(replace(mirror, trig_all=mirror.trig_all[1:])) == oracle_expected

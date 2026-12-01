@@ -35,7 +35,7 @@ from trader_domain.market_quality import LinkPhase
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator, Iterator
+    from collections.abc import AsyncIterator, Callable, Iterator
     from types import CodeType
 
     from trader_domain.market_models import SymbolSnapshot
@@ -49,6 +49,7 @@ FUNCTIONAL_NS = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
 @dataclass
 class _PeerInputs:
     predicted: str = "0.00010000"
+    next_shift_ms: int = 0
 
 
 @dataclass
@@ -57,6 +58,7 @@ class _Case:
     owner: NativePaperFunding
     clock: SystemClock
     peer_inputs: _PeerInputs
+    advance_settlement: Callable[[], None]
 
 
 def _published(case: _Case) -> SymbolSnapshot | None:
@@ -66,7 +68,7 @@ def _published(case: _Case) -> SymbolSnapshot | None:
 
 
 @asynccontextmanager
-async def _actual_wire(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[_Case]:
+async def _actual_wire(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[_Case]:  # noqa: PLR0915 -- Original public producer lifecycle.
     with loopback_rig() as rig, peer.LoopbackStreams() as streams:
         assert type(rig.clock) is SystemClock
         peer.serve_rest(rig)
@@ -105,8 +107,30 @@ async def _actual_wire(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[_Case]:
                 return raw
             document = json.loads(raw)
             for mark in document["data"]:
-                mark["T"], mark["r"] = anchor + period, inputs.predicted
+                mark["T"], mark["r"] = anchor + period + inputs.next_shift_ms, inputs.predicted
             return json.dumps(document)
+
+        def advance_settlement() -> None:
+            # Change only loopback-exchange DATA. Both forecast and history still arrive
+            # through their original STREAM and HTTP owners before validation.
+            rig.futures.respond(
+                "/fapi/v1/fundingRate",
+                [
+                    {
+                        "symbol": BTC.symbol,
+                        "fundingTime": anchor - period,
+                        "fundingRate": "0.0003000",
+                        "rateType": "Regular",
+                    },
+                    {
+                        "symbol": BTC.symbol,
+                        "fundingTime": anchor + 500,
+                        "fundingRate": "-0.0002500",
+                        "rateType": "Regular",
+                    },
+                ],
+            )
+            inputs.next_shift_ms = 1000
 
         with monkeypatch.context() as patch:
             patch.setattr(peer, "synthetic_frame", external_frame)
@@ -157,7 +181,7 @@ async def _actual_wire(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[_Case]:
                         await asyncio.sleep(0.02)
                     # One actual history refresh. A failure remains a genuine setup RED.
                     await owner.refresh(BTC, deadline_ns=deadline, max_age_ns=MAX_AGE_NS)
-                    yield _Case(source, owner, rig.clock, inputs)
+                    yield _Case(source, owner, rig.clock, inputs, advance_settlement)
                 finally:
                     owner.close()
 

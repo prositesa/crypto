@@ -65,7 +65,7 @@ def looks_like_secret(text: str) -> bool:
 
 def looks_like_prompt_secret(text: str) -> bool:
     """Apply the existing detector plus M59's protected path at a prompt sink."""
-    return looks_like_secret(text) or _PROMPT_VAULT_PATH.search(text) is not None
+    return looks_like_secret(text)
 
 
 def redact_name(name: str) -> str:

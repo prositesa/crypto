@@ -231,14 +231,18 @@ def original_call_plan(
     return plan
 
 
-def _call_binding(call: OrdinaryCall, debit: OrdinaryDispatch, cycle: _Cycle) -> None:
+def _call_binding(
+    call: OrdinaryCall | AiCallRecordV4, debit: OrdinaryDispatch, cycle: _Cycle
+) -> None:
+    facts = call.dispatch if isinstance(call, AiCallRecordV4) else call
+    received_utc = call.core_received_utc_ns if isinstance(call, AiCallRecordV4) else call.at_utc_ns
     if (
         not _same_call_scope(call, debit)
         or (type(call) is AiCallRecord and call.result.received_utc_ns > call.deadline_utc_ns)
-        or not debit.at_utc_ns <= call.at_utc_ns
+        or not debit.at_utc_ns <= received_utc
     ):
         raise PoolRefusedError("POOL_CALL_BINDING_REFUSED")
-    if (call.cycle_id, call.role, call.purpose, call.pack_sha256, call.pack_ref) != (
+    if (facts.cycle_id, facts.role, facts.purpose, facts.pack_sha256, facts.pack_ref) != (
         cycle.start.cycle_id,
         Role.FORECASTER,
         CallPurpose.DECISION,
@@ -337,17 +341,13 @@ def _parsed(
     return tuple(captured)
 
 
-def _timed_prediction_call(
-    call: OrdinaryCall,
+def _timed_cycle_plan(
+    call: AiCallRecordV3 | AiCallRecordV4,
     debit: OrdinaryDispatch,
     by_hash: dict[str, tuple[int, JournalEntry]],
     debit_index: int,
     cycle: _Cycle,
-) -> bool:
-    if not isinstance(call, AiCallRecordV3):
-        if isinstance(debit, AiDispatchRecordV3):
-            raise PoolRefusedError("POOL_CALL_BINDING_REFUSED")
-        return True
+) -> AiCallPlannedRecord:
     dispatch = by_hash.get(call.dispatch_record_hash)
     planned = (
         by_hash.get(debit.planned_record_hash) if isinstance(debit, AiDispatchRecordV3) else None
@@ -366,6 +366,21 @@ def _timed_prediction_call(
         or plan.original_deadline != cycle.start.forecast_deadline
     ):
         raise PoolRefusedError("POOL_CALL_BINDING_REFUSED")
+    return plan
+
+
+def _timed_prediction_call(
+    call: OrdinaryCall,
+    debit: OrdinaryDispatch,
+    by_hash: dict[str, tuple[int, JournalEntry]],
+    debit_index: int,
+    cycle: _Cycle,
+) -> bool:
+    if not isinstance(call, AiCallRecordV3):
+        if isinstance(debit, AiDispatchRecordV3):
+            raise PoolRefusedError("POOL_CALL_BINDING_REFUSED")
+        return True
+    plan = _timed_cycle_plan(call, debit, by_hash, debit_index, cycle)
     received = call.received.exchange_ms
     return (
         received is not None
@@ -374,12 +389,26 @@ def _timed_prediction_call(
     )
 
 
+def _refused_prediction_call(
+    call: AiCallRecordV4,
+    debit: OrdinaryDispatch,
+    by_hash: dict[str, tuple[int, JournalEntry]],
+    debit_index: int,
+    cycle: _Cycle,
+) -> None:
+    dispatch = by_hash.get(call.dispatch_record_hash)
+    if dispatch is None or dispatch[0] != debit_index or dispatch[1].record != debit:
+        raise PoolRefusedError("POOL_CALL_BINDING_REFUSED")
+    if isinstance(debit, AiDispatchRecordV3):
+        _timed_cycle_plan(call, debit, by_hash, debit_index, cycle)
+
+
 def _predictions(cycle: _Cycle) -> _Predictions:
     entries = cycle.records
     calls = {
         entry.record_hash: (index, entry.record)
         for index, entry in enumerate(entries)
-        if isinstance(entry.record, (AiCallRecord, AiCallRecordV3))
+        if isinstance(entry.record, (AiCallRecord, AiCallRecordV3, AiCallRecordV4))
     }
     debits = {
         entry.record.request_id: (index, entry.record)
@@ -419,10 +448,20 @@ def _predictions(cycle: _Cycle) -> _Predictions:
         if (
             debit_index >= call_index
             or call.request_id != request.request_id
-            or call.result.provider_id is not request.provider_id
+            or (
+                call.dispatch.provider_id
+                if isinstance(call, AiCallRecordV4)
+                else call.result.provider_id
+            )
+            is not request.provider_id
         ):
             raise PoolRefusedError("POOL_CALL_BINDING_REFUSED")
         _call_binding(call, debit, cycle)
+        if isinstance(call, AiCallRecordV4):
+            if given:
+                raise PoolRefusedError("POOL_PREDICTION_BINDING_REFUSED")
+            _refused_prediction_call(call, debit, by_hash, debit_index, cycle)
+            continue  # Preserve this terminal absence and the other providers' forecasts.
         if not _timed_prediction_call(call, debit, by_hash, debit_index, cycle):
             if given:
                 raise PoolRefusedError("POOL_PREDICTION_BINDING_REFUSED")

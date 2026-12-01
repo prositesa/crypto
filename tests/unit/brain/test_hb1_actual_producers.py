@@ -464,7 +464,8 @@ def test_actual_unknown_final_security_receipt_stays_hidden_after_known_publicat
             assert view == BrainReadProjection(entries).log_view(
                 as_of_ms=decision.published.exchange_ms
             )
-            assert view.rows == ()
+            assert all(row.record != decision for row in view.rows)
+            assert any(isinstance(row.record, PredictionRecord) for row in view.rows)
             assert decision.final_call_record_hash == final_hash
             assert CANARY.encode() not in physical_journal(tmp_path / "journal")
 

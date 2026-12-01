@@ -17,7 +17,7 @@ from __future__ import annotations
 import asyncio
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import TYPE_CHECKING, Final, Protocol
+from typing import TYPE_CHECKING, Final, Protocol, cast
 
 from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.candidates import candidate_plan as gate_plan
@@ -34,6 +34,7 @@ from trader.agent.brain.debate import (
 )
 from trader.agent.brain.discussion import CalibrationContext, RoundMaterial
 from trader.agent.brain.discussion import candidate_plan as forecast_plan
+from trader.agent.brain.pool import PoolRefusedError, original_call_plan
 from trader.agent.brain.prompts import CompiledBrainCall
 from trader.agent.brain.runtime import BrainJob, BrainRuntime, RuntimeRefusedError
 from trader.agent.brain.timing import deadline_at_exchange, deadline_within
@@ -1134,10 +1135,67 @@ class DiscussionEngine:
             raise DiscussionRefusedError("DISCUSSION_CLEANUP_UNCONFIRMED")
 
     @staticmethod
+    def _final_refusal_hash(
+        entries: tuple[JournalEntry, ...], decision: DecisionRecord
+    ) -> str | None:
+        opening = DiscussionEngine._opened(entries, decision.episode_id)
+        if opening is None:
+            return None
+        opened = cast("EpisodeOpenedRecord", opening.record)
+        by_hash = {entry.record_hash: (index, entry) for index, entry in enumerate(entries)}
+        matches = []
+        for index, entry in enumerate(entries):
+            call = entry.record
+            if not isinstance(call, AiCallRecordV4) or not isinstance(
+                call.dispatch, AiDispatchRecordV3
+            ):
+                continue
+            debit = call.dispatch
+            if (
+                debit.cycle_id,
+                debit.episode_id,
+                debit.symbol,
+                debit.role,
+                debit.pack_sha256,
+                debit.pack_ref,
+            ) != (
+                decision.cycle_id,
+                decision.episode_id,
+                decision.outcome.symbol,
+                Role.FINAL,
+                opened.pack_sha256,
+                opened.pack_ref,
+            ):
+                continue
+            dispatched = by_hash.get(call.dispatch_record_hash)
+            planned = by_hash.get(debit.planned_record_hash)
+            if (
+                dispatched is None
+                or planned is None
+                or not planned[0] < dispatched[0] < index
+                or dispatched[1].record != debit
+            ):
+                raise DiscussionRefusedError("DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED")
+            try:
+                plan = original_call_plan(call, dispatched[1], planned[1])
+            except PoolRefusedError:
+                raise DiscussionRefusedError("DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED") from None
+            if (
+                plan.episode_opened_record_hash != opening.record_hash
+                or opened.started_record_hash != plan.started_record_hash
+                or by_hash[opening.record_hash][0] >= planned[0]
+            ):
+                raise DiscussionRefusedError("DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED")
+            matches.append(entry.record_hash)
+        if len(matches) > 1:
+            raise DiscussionRefusedError("DISCUSSION_ACTUAL_FINAL_CALL_REQUIRED")
+        return matches[0] if matches else None
+
+    @staticmethod
     def _final_call_hash(entries: tuple[JournalEntry, ...], decision: DecisionRecord) -> str | None:
         vote = decision.outcome.final
         if vote is None:
-            return None
+            return DiscussionEngine._final_refusal_hash(entries, decision)
         matches = []
         for entry in entries:
             row = entry.record

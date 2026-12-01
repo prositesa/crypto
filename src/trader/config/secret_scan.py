@@ -49,7 +49,7 @@ _PROMPT_VAULT_PATH: Final = re.compile(r"(?<![\w./-])(?i:file://)?/data/vault(?=
 # Model text is a different sink from legitimate configuration/path values.
 # These public shapes supplement the existing detector; no credential is read.
 _BRAIN_TEXT_SECRET: Final = re.compile(
-    r"\btvk1:"
+    r"\btvk1[.:]"
     r"|[A-Za-z0-9+/=_-]{64,}"
     r"|\b[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63}){1,8}\b"
     r"|\b(?:oauth[ _-]?code|authorization[ _-]?code|device[ _-]?code)\s*[:=]\s*"

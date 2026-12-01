@@ -3788,6 +3788,13 @@ class BrainRuntime:
             faults = 0
             for entry in reversed(self.journal.replay()):
                 row = entry.record
+                if isinstance(row, AiCallRecordV4) and (
+                    row.dispatch.provider_id,
+                    row.dispatch.account_id,
+                ) == (result.provider_id, result.account_id):
+                    # A V4 completion received native OK text. Its Core refusal
+                    # cannot join separated CLI faults into a consecutive streak.
+                    break
                 if isinstance(row, (AiCallRecord, AiCallRecordV2, AiCallRecordV3)) and (
                     row.result.provider_id,
                     row.result.account_id,

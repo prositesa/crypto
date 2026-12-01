@@ -55,6 +55,7 @@ from trader.sys.service.brain_market import HubFacts
 from trader.sys.service.brain_packs import PackStore
 from trader.sys.service.brain_portal_view import BrainPortalProjection
 from trader.sys.service.brain_status_listener import BrainStatusListener
+from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
 from trader.sys.service.server import BRAIN_PARENT_MODE, REQUEST_TIMEOUT_S, BrainServer
 from trader_domain.brain_ids import MAX_INT64
 from trader_domain.brain_specs import SPECS
@@ -315,7 +316,6 @@ class _InstallationOwner:
         history = self._history
         if type(history) is not NativeHistory:
             raise InstallationHeldError
-        NativeHistory.check_binding(history)
         return history
 
     def _accept_targets(
@@ -485,6 +485,18 @@ class BrainService:
         self.runtime, self.server = runtime, server
         self._journal, self._log = journal, log
         self._packs = packs
+        self.order_authorities = (
+            None
+            if packs is None
+            else BrainOrderAuthorities(
+                journal,
+                packs,
+                runtime.clock,
+                runtime._specs,  # noqa: SLF001 -- The same actual runtime's provider schema modes.
+            )
+        )
+        if self.order_authorities is not None:
+            runtime.bind_order_decision_consumer(self.order_authorities.observe_result)
         self.admin = admin
         self._settings_file = settings_file
         self._status_listener = status_listener
@@ -495,16 +507,14 @@ class BrainService:
                 canary_owner, runtime, settings_file, canary_owner.contexts
             )
         self._canary = canary_owner
-        if canary_schedule is not None:
-            if (
-                type(canary_schedule) is not AutomaticCanaryOwner
-                or canary_schedule.human is not canary_owner
-                or canary_schedule.human.runtime is not runtime
-                or admin is None
-                or admin._canary_event is not canary_schedule.event  # noqa: SLF001 -- Exact same settings notification binding.
-            ):
-                raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
-            AutomaticCanaryOwner.check_binding(canary_schedule)
+        if canary_schedule is not None and (
+            type(canary_schedule) is not AutomaticCanaryOwner
+            or canary_schedule.human is not canary_owner
+            or canary_schedule.human.runtime is not runtime
+            or admin is None
+            or admin._canary_event is not canary_schedule.event  # noqa: SLF001 -- Exact same settings notification binding.
+        ):
+            raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
         self._canary_schedule = canary_schedule
         if current_status_owner is not None:
             if (
@@ -689,6 +699,8 @@ class BrainService:
                 await self._cycle.close()
             await self.runtime.close()
         finally:
+            if self.order_authorities is not None:
+                self.order_authorities.close()
             try:
                 await self.server.close()
             finally:

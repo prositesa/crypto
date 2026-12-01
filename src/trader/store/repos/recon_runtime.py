@@ -16,6 +16,7 @@ from pydantic import TypeAdapter
 from trader.store.audit_db import AuditContext, AuditHead, AuditLog
 from trader.store.journal_db import key_text
 from trader.store.repos.base import RepositoryConflictError, load_row
+from trader.store.repos.events import read_events
 from trader.store.repos.execution import IntentRepository, OwnershipSnapshot
 from trader.store.repos.models import (
     DispatchRow,
@@ -23,6 +24,7 @@ from trader.store.repos.models import (
     GuardJobRow,
     OrderEventRow,
     OrderMachineRow,
+    OrderRow,
     QuarantineRow,
     TradeIntentRow,
 )
@@ -51,6 +53,7 @@ if TYPE_CHECKING:
 
     from trader.store.connection import WriterConnection
     from trader.store.writer_thread import WriterThread
+    from trader_domain.clock import Clock
     from trader_domain.exec_machine import OrderRecord
 
 
@@ -75,6 +78,8 @@ class NativeFillObservation:
     order: OrderRecord
     first_evidence: OrderEvidence
     fills: tuple[FillRow, ...]
+    first_received_mono_ns: int | None = None
+    receive_boot_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -274,7 +279,12 @@ class NativeReconRepository:
                 dispatch = dispatches.get(row.client_id)
                 if dispatch is None:
                     raise RepositoryConflictError("RECON_MACHINE_DISPATCH_REQUIRED")
-                order = self._machine.current_pending(writer, dispatch.key)
+                # Reconciliation observes the verified original history across
+                # boots. This is not the current owner's admission/claim API.
+                _native, _baseline, order = self._machine._stored_history(writer, dispatch.key)  # noqa: SLF001 -- Existing atomic native Writer/history operation.
+                self._machine._order_row(  # noqa: SLF001 -- Existing atomic native Writer/history operation.
+                    load_row(writer, OrderRow, (row.client_id,), self._clock), order
+                )
                 machines.append(row)
                 orders.append(order)
             visible = {
@@ -322,21 +332,22 @@ class NativeReconRepository:
                 tuple(guard_jobs),
             )
 
-    def _fill_observation_owned(
+    def _fill_observation_owned(  # noqa: C901 -- Join native reception times on one retained history.
         self, key: DispatchKey, expected_financial: str
     ) -> NativeFillObservation:
         """Read real native fill/journal lineage to initialize protection once.
 
-        Every timestamp is retained evidence. QUERY-only/foreign-boot or missing
-        reception history is unavailable; no new now/TTL/deadline is substituted.
+        Every timestamp is retained evidence. STREAM uses its original receive
+        time; QUERY uses the native FULL publisher's original fill reception.
+        Neither path replaces that fact with a later now/TTL/deadline.
         """
         if type(key) is not DispatchKey or key.purpose is not DispatchPurpose.PRIMARY:
             raise TypeError("RECON_NATIVE_PRIMARY_FILL_KEY_REQUIRED")
         self._check()
 
-        def read(writer: WriterConnection) -> NativeFillObservation:
+        def read(writer: WriterConnection) -> NativeFillObservation:  # noqa: C901, PLR0912 -- One coherent mixed-evidence read on the same Writer.
             self._check()
-            machine, _baseline, order = self._machine._stored(writer, key)  # noqa: SLF001 -- Original same-writer/boot/native-history verification.
+            machine, _baseline, order = self._machine._stored_history(writer, key)  # noqa: SLF001 -- Read original history across boots, never admission.
             ownership = self._intents.ownership_snapshot(machine.book, expected_financial)
             with writer.transaction():
                 records = tuple(
@@ -396,9 +407,34 @@ class NativeReconRepository:
                     previous = observed.get(fill.trade_id)
                     if previous is None or evidence.observed_mono_ns < previous.observed_mono_ns:
                         observed[fill.trade_id] = evidence
-                if set(observed) != set(known):
-                    raise RepositoryConflictError("RECON_NATIVE_FILL_RECEPTION_REQUIRED")
+                queried = tuple(
+                    _query_fill_reception(writer, self._clock, record, fill)
+                    for identity, fill in known.items()
+                    if identity not in observed
+                )
+                if queried:
+                    # Cross-boot monotonic samples are not comparable. The
+                    # original stream/foreign-boot refusal stays until a real
+                    # query reception covers the complete current fill set.
+                    if observed:
+                        if record.tx2_boot_id != self._machine.boot_id:
+                            raise RepositoryConflictError(
+                                "RECON_NATIVE_FILL_RECEPTION_BOOT_REQUIRED"
+                            )
+                        queried = (
+                            *queried,
+                            *(
+                                (evidence, evidence.observed_mono_ns, self._machine.boot_id)
+                                for evidence in observed.values()
+                            ),
+                        )
+                    if any(boot != self._machine.boot_id for _evidence, _received, boot in queried):
+                        raise RepositoryConflictError("RECON_NATIVE_FILL_RECEPTION_BOOT_REQUIRED")
+                    first, received, boot = min(queried, key=lambda item: item[1])
+                    return NativeFillObservation(record, order, first, fills, received, boot)
                 first = min(observed.values(), key=lambda item: item.observed_mono_ns)
+                if record.tx2_boot_id != self._machine.boot_id:
+                    raise RepositoryConflictError("RECON_NATIVE_FILL_RECEPTION_BOOT_REQUIRED")
                 self._check()
                 return NativeFillObservation(record, order, first, fills)
 
@@ -406,7 +442,7 @@ class NativeReconRepository:
         self._check()
         return result
 
-    def _trade_associations_pending(self, writer: WriterConnection) -> dict[str, str]:
+    def _trade_associations_pending(self, writer: WriterConnection) -> dict[str, str]:  # noqa: C901, PLR0912 -- One native trade/actual-fill association on the same Writer.
         """Validate the one-shot identity index against its actual native originals."""
         audit = AuditLog(writer, self._clock)
         audit.verify()
@@ -458,31 +494,57 @@ class NativeReconRepository:
                 or payload["request_sha256"] != record.request_hash
                 or event.dispatch_key != key_text(record.key)
                 or event.client_id != record.client_id
-                or event.source != EvidenceSource.STREAM.value
-                or evidence.source is not EvidenceSource.STREAM
-                or type(native_event) is not OrderEvent
-                or type(native_event.trade_id) is not str
-                or native_event.last_quantity is None
-                or native_event.last_quantity <= 0
+                or event.source != evidence.source.value
+                or evidence.source not in {EvidenceSource.STREAM, EvidenceSource.QUERY}
             ):
                 raise RepositoryConflictError("RECON_TRADE_ASSOCIATION_BINDING_CHANGED")
-            fill = load_row(
-                writer,
-                FillRow,
-                (
-                    record.scope.venue_id.value,
-                    record.instrument.segment.value,
-                    record.instrument.symbol,
-                    native_event.trade_id,
-                ),
-                self._clock,
-            )
-            if (
-                fill is None
-                or fill.client_id != record.client_id
-                or fill.order_id != native_event.order_id
-            ):
-                raise RepositoryConflictError("RECON_TRADE_ASSOCIATION_FILL_REQUIRED")
+            if evidence.source is EvidenceSource.STREAM:
+                if (
+                    type(native_event) is not OrderEvent
+                    or type(native_event.trade_id) is not str
+                    or native_event.last_quantity is None
+                    or native_event.last_quantity <= 0
+                ):
+                    raise RepositoryConflictError("RECON_TRADE_ASSOCIATION_FILL_REQUIRED")
+                fill = load_row(
+                    writer,
+                    FillRow,
+                    (
+                        record.scope.venue_id.value,
+                        record.instrument.segment.value,
+                        record.instrument.symbol,
+                        native_event.trade_id,
+                    ),
+                    self._clock,
+                )
+                if (
+                    fill is None
+                    or fill.client_id != record.client_id
+                    or fill.order_id != native_event.order_id
+                ):
+                    raise RepositoryConflictError("RECON_TRADE_ASSOCIATION_FILL_REQUIRED")
+            else:
+                rows = tuple(
+                    fill
+                    for fill in self._fills_pending(
+                        writer, record.scope.book, record.scope.venue_id
+                    )
+                    if fill.client_id == record.client_id
+                )
+                matched = False
+                for fill in rows:
+                    kind = _fill_publication_kind(writer, fill)
+                    # Use the original durable outbox kind, not an in-process
+                    # transport class or a census of our payload fields.
+                    # Decode every QUERY even after finding the association.
+                    if kind in {"ORDER_PARTIAL_FILL", "ORDER_FILLED"}:
+                        continue
+                    if kind != "ORDER_FILL_RECONCILED":
+                        raise RepositoryConflictError("RECON_QUERY_FILL_PUBLICATION_REQUIRED")
+                    if _query_fill_reception(writer, self._clock, record, fill)[0] == evidence:
+                        matched = True
+                if not matched:
+                    raise RepositoryConflictError("RECON_TRADE_ASSOCIATION_FILL_REQUIRED")
             trade_id = payload["trade_id"]
             if not isinstance(trade_id, str):
                 raise RepositoryConflictError("RECON_TRADE_ASSOCIATION_BINDING_CHANGED")
@@ -1227,3 +1289,59 @@ def _native_trade_identity(row: TradeIntentRow) -> str:
         if original.trade_ref == NEW_TRADE
         else original.trade_ref
     )
+
+
+def _query_fill_reception(
+    writer: WriterConnection, clock: Clock, record: DispatchRecord, fill: FillRow
+) -> tuple[OrderEvidence, int, str]:
+    """The actual native FULL fill audit, never a later query or invented time."""
+    payload = _fill_publication(writer, clock, fill)
+    query = payload.get("query")
+    if (
+        payload.get("dispatch_key") != key_text(record.key)
+        or not isinstance(query, dict)
+        or set(query) != {"key", "evidence"}
+    ):
+        raise RepositoryConflictError("RECON_QUERY_FILL_PUBLICATION_REQUIRED")
+    evidence = _ORDER_EVIDENCE_CODEC.validate_json(canonical_bytes(query["evidence"]), strict=True)
+    result = evidence.result
+    if (
+        evidence.source is not EvidenceSource.QUERY
+        or note_payload(record.key, evidence) != canonical_bytes(query)
+        or (evidence.scope, evidence.key, evidence.client_id)
+        != (record.scope, record.instrument, record.client_id)
+        or result is None
+        or not result.outcome.data_trustworthy
+        or result.snapshot is None
+        or result.snapshot.order_id != fill.order_id
+        or fill.client_id != record.client_id
+    ):
+        raise RepositoryConflictError("RECON_QUERY_FILL_PUBLICATION_CHANGED")
+    received, boot = payload.get("received_mono_ns"), payload.get("received_boot_id")
+    if type(received) is not int or received < 0 or type(boot) is not str or not boot:
+        raise RepositoryConflictError("RECON_QUERY_FILL_ORIGINAL_TIME_REQUIRED")
+    return evidence, received, boot
+
+
+def _fill_publication(writer: WriterConnection, clock: Clock, fill: FillRow) -> dict[str, object]:
+    key = fill.venue_id.value, fill.venue.value, fill.symbol, fill.trade_id
+    rows = writer.query(
+        "SELECT audit_seq FROM fill WHERE venue_id=? AND venue=? AND symbol=? AND trade_id=?", key
+    )
+    if len(rows) != 1 or type(rows[0][0]) is not int:
+        raise RepositoryConflictError("RECON_QUERY_FILL_PUBLICATION_REQUIRED")
+    return dict(AuditLog(writer, clock).payload(rows[0][0]))
+
+
+def _fill_publication_kind(writer: WriterConnection, fill: FillRow) -> str:
+    rows = writer.query(
+        "SELECT e.seq FROM event_outbox AS e JOIN fill AS f ON e.audit_seq=f.audit_seq "
+        "WHERE f.venue_id=? AND f.venue=? AND f.symbol=? AND f.trade_id=?",
+        (fill.venue_id.value, fill.venue.value, fill.symbol, fill.trade_id),
+    )
+    if len(rows) != 1 or type(rows[0][0]) is not int:
+        raise RepositoryConflictError("RECON_NATIVE_FILL_OUTBOX_REQUIRED")
+    events = read_events(writer, after=rows[0][0] - 1, limit=1)
+    if len(events) != 1 or events[0].sequence != rows[0][0]:
+        raise RepositoryConflictError("RECON_NATIVE_FILL_OUTBOX_REQUIRED")
+    return events[0].kind

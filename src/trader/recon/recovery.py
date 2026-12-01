@@ -38,24 +38,30 @@ time, so a clock jump cannot reorder the record):
 import asyncio
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field, replace
-from decimal import Decimal
+from decimal import Context, Decimal
 from enum import StrEnum
+from fractions import Fraction
 from typing import Final, Protocol
 
 from trader.recon.recon import PassKind, Recon, ReconPass
 from trader.recon.repairs import RepairExecutor, RepairOutcome, working_entries
 from trader_domain.clock import NS_PER_MS, Clock, ClockOffsetState, OffsetEstimate
 from trader_domain.risk_codes import RiskCode
+from trader_domain.risk_inputs import RealizedResult, TradeOutcome
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_state import (
     DAY_NS,
     DayLedger,
     NavLedger,
+    Rational,
+    RiskObservation,
+    RiskPolicy,
     RiskState,
     StateStatus,
     StateTransition,
     TripKind,
     establish_restored,
+    evaluate_trips,
 )
 from trader_domain.venue_models import VenueIncome
 from trader_domain.venues import VenueId
@@ -186,6 +192,16 @@ class BookFacts:
     unrealized_now: Decimal
     unrealized_at_midnight: Decimal | None
     income: tuple[VenueIncome, ...]
+    realized_results: tuple[RealizedResult, ...] | None = None
+    total_hwm_nav: Rational | None = None
+    day_opening_equity: Decimal | None = None
+    positions_open: bool | None = None
+    engine_restart_checked: bool = False
+    reconciliation_corrected: bool = False
+    liquidation_reviewed: bool = False
+    risk_policy: RiskPolicy = field(default_factory=RiskPolicy)
+    outcomes: tuple[TradeOutcome, ...] = ()
+    closed_equity: Decimal | None = None
 
 
 def _income_ns(row: VenueIncome) -> int:
@@ -228,6 +244,70 @@ def _marked_then_flows(ledger: NavLedger, equity: Decimal, rows: list[VenueIncom
     return _flows(ledger.mark(equity - flows), rows)
 
 
+def _realized_restore(
+    state: RiskState, facts: BookFacts, since_save: list[VenueIncome]
+) -> tuple[tuple[str, ...], Rational] | None:
+    results = facts.realized_results
+    if results is None and any(
+        classify_income(row.income_type) is not IncomeClass.FLOW for row in since_save
+    ):
+        # Income alone cannot allocate an open trade's fees/funding to a closed exit.
+        return None
+    results = () if results is None else results
+    if any(result.at_ns > facts.corrected_now_ns for result in results):
+        return None
+    midnight = facts.corrected_now_ns - facts.corrected_now_ns % DAY_NS
+    seen = set(state.realized_seen)
+    same_day = state.day.day_key == facts.corrected_now_ns // DAY_NS
+    realized = state.day.realized_net.fraction if same_day else Fraction(0)
+    for result in results:
+        if result.book is not state.book or result.venue not in state.scope.venues:
+            continue
+        if result.event_id in seen:
+            continue
+        seen.add(result.event_id)
+        if result.at_ns >= midnight:
+            realized += Fraction(result.pnl_net)
+    return tuple(sorted(seen)), Rational.of(realized)
+
+
+def _checked_restore(transition: StateTransition, facts: BookFacts) -> StateTransition:
+    if not (
+        facts.engine_restart_checked or facts.reconciliation_corrected or facts.liquidation_reviewed
+    ):
+        return transition
+    if facts.positions_open is None:
+        return transition
+    state = transition.state
+    checked = {
+        TripKind.ENGINE_FAULT: facts.engine_restart_checked,
+        TripKind.RECON_UNRESOLVED: facts.reconciliation_corrected,
+        TripKind.LIQUIDATION: facts.liquidation_reviewed,
+    }
+    return evaluate_trips(
+        state,
+        RiskObservation(
+            now_ns=facts.corrected_now_ns,
+            equity=facts.equity_now,
+            closed_equity=facts.closed_equity,
+            outcomes=facts.outcomes,
+            positions_open=facts.positions_open,
+            reconciled=facts.reconciled,
+            active_conditions=tuple(
+                trip.kind
+                for trip in state.trips
+                if trip.condition_holds
+                and not checked.get(trip.kind, False)
+                and trip.kind not in {TripKind.DAILY_LOSS, TripKind.DRAWDOWN, TripKind.TOTAL_LOSS}
+            ),
+            engine_restart_checked=facts.engine_restart_checked,
+            reconciliation_corrected=facts.reconciliation_corrected,
+            liquidation_reviewed=facts.liquidation_reviewed,
+        ),
+        facts.risk_policy,
+    )
+
+
 def restore_book(restored: StateTransition, *, facts: BookFacts) -> StateTransition:  # noqa: PLR0911
     """S9 for one durable book: the risk owner's restore of its chained record (R8's
     restore_state: an unreadable or foreign record engages ENGINE_FAULT; a record of an earlier
@@ -243,10 +323,23 @@ def restore_book(restored: StateTransition, *, facts: BookFacts) -> StateTransit
     state = transition.state
     if now < state.last_observed_ns:
         return _unrestored(state)
-    if transition.events or any(trip.kind is TripKind.ENGINE_FAULT for trip in state.trips):
+    if transition.events or (
+        not facts.engine_restart_checked
+        and any(trip.kind is TripKind.ENGINE_FAULT for trip in state.trips)
+    ):
         return transition
     if not facts.reconciled:
         return _unrestored(state)
+    if state.ledger.total_hwm_nav is None:
+        if facts.total_hwm_nav is None:
+            return _unrestored(state)
+        state = state.model_copy(
+            update={
+                "ledger": NavLedger.model_validate(
+                    {**state.ledger.model_dump(), "total_hwm_nav": facts.total_hwm_nav}
+                )
+            }
+        )
     if any(
         classify_income(row.income_type) is IncomeClass.UNKNOWN or row.asset != facts.equity_asset
         for row in facts.income
@@ -255,19 +348,77 @@ def restore_book(restored: StateTransition, *, facts: BookFacts) -> StateTransit
         return _unrestored(state)
     midnight = now - now % DAY_NS
     since_save = [row for row in facts.income if _income_ns(row) >= state.last_observed_ns]
-    flows = [row for row in since_save if classify_income(row.income_type) is IncomeClass.FLOW]
+    flows = [
+        row
+        for row in since_save
+        if classify_income(row.income_type) is IncomeClass.FLOW
+        and row.transaction_id not in state.flow_ids
+    ]
+    realized = _realized_restore(state, facts, since_save)
+    if realized is None:
+        return _unrestored(state)
+    seen, net = realized
+    state = state.model_copy(update={"realized_seen": seen})
     if state.day.day_key == now // DAY_NS:
+        if state.day.start_equity is None:
+            return _unrestored(state)
         ledger = _marked_then_flows(state.ledger, facts.equity_now, flows)
-        return establish_restored(state, ledger=ledger, day=state.day, now_ns=now, reconciled=True)
-    start = day_start_equity(facts)
+        start_equity = max(
+            Fraction(0),
+            Fraction(state.day.start_equity)
+            + sum((Fraction(row.amount) for row in flows), Fraction(0)),
+        )
+        day = DayLedger.model_validate(
+            {
+                **state.day.model_dump(),
+                "realized_net": net,
+                "start_equity": Context(prec=400).divide(
+                    Decimal(start_equity.numerator), Decimal(start_equity.denominator)
+                ),
+            }
+        )
+        return _checked_restore(
+            establish_restored(
+                state.model_copy(
+                    update={"flow_ids": (*state.flow_ids, *(row.transaction_id for row in flows))}
+                ),
+                ledger=ledger,
+                day=day,
+                now_ns=now,
+                reconciled=True,
+            ),
+            facts,
+        )
+    start = facts.day_opening_equity
+    if start is None:
+        start = day_start_equity(facts)
     if start is None or start < 0:
         return _unrestored(state)
     before = [row for row in flows if _income_ns(row) < midnight]
     after = [row for row in flows if _income_ns(row) >= midnight]
     at_midnight = _marked_then_flows(state.ledger, start, before)
-    day = DayLedger.start(now_ns=now, nav=at_midnight.nav)
+    start_terms = max(
+        Fraction(0), Fraction(start) + sum((Fraction(row.amount) for row in after), Fraction(0))
+    )
+    adjusted_start = Context(prec=400).divide(
+        Decimal(start_terms.numerator), Decimal(start_terms.denominator)
+    )
+    day = DayLedger.start(now_ns=now, nav=at_midnight.nav, equity=adjusted_start).model_copy(
+        update={"realized_net": net}
+    )
     ledger = _marked_then_flows(at_midnight, facts.equity_now, after)
-    return establish_restored(state, ledger=ledger, day=day, now_ns=now, reconciled=True)
+    return _checked_restore(
+        establish_restored(
+            state.model_copy(
+                update={"flow_ids": (*state.flow_ids, *(row.transaction_id for row in flows))}
+            ),
+            ledger=ledger,
+            day=day,
+            now_ns=now,
+            reconciled=True,
+        ),
+        facts,
+    )
 
 
 class BookRestore(Protocol):
@@ -686,16 +837,3 @@ __all__ = (
     "day_start_equity",
     "restore_book",
 )
-
-
-# Temporary callable compatibility for remaining recovery composition consumers.
-_NATIVE_PAPER_RECOVERY_MATH_COMPLETION = None
-
-
-def _paper_recovery_math_check(
-    _unused: object,
-) -> tuple[type[BookFacts], Callable[..., StateTransition]]:
-    return BookFacts, restore_book
-
-
-_PAPER_RECOVERY_MATH_CHECK = _paper_recovery_math_check

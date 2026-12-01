@@ -1,7 +1,7 @@
 # Phase 6 evidence and remaining acceptance
 
-Status: **OPEN, RESUMED 2026-11-30**. Owner: Root Codex 01a22ec1 / win-naji, successor to
-Codex d4ff. Phase 5 is formally closed at PR216/69fb46ff018b; the user directs Phase 6
+Status: **OPEN, RESUMED 2026-11-30**. Owner: Root Codex 01a23026 / win-naji, successor to
+Codex 01a22ec1. Phase 5 is formally closed at PR216/69fb46ff018b; the user directs Phase 6
 through final closure (P6-RESUME-TO-FINAL-CLOSURE-20261130). This report states
 only the current position; git history keeps every earlier dated entry. A component pass, a
 diagnostic or a merge is never whole-phase acceptance: each exit needs its own evidence on the
@@ -165,14 +165,23 @@ Pairing, mail, isolation and U26 use the executor map above. Deployment remains 
 - First prerequisite: PR239 per-venue risk/HUMAN-WAITS on main, then one ordinary main merge
   into PR217 with the existing audit fixes; Codex owns this under P6-ALL-TO-CODEX-20261129,
   without a Claude ACK. Preserve current main source and only the required P6 hunks.
-- PR239 diagnostic evidence: legacy wire repair GREEN282, notices GREEN71, native instrument
-  metadata GREEN56, bounded catalog GREEN41, durable guard GREEN28, actual four-venue native
-  cash/history/publisher GREEN41. FAST/PAPER/recheck packet ad393 passed646/failed9; repair
-  a651 passed169 and repaired all nine, with two new native calculation controls still RED.
-  These exact-source diagnostic results and failures are archived, not phase qualification.
-  Post-FULL Source installation db609 and peak-held-quantity bcb2 are under Linux followup.
-  Actual terminal R/ADD attribution, peak-based reentry and immediate Kelly decreases remain
-  independent-review findings; official x86/native qualification and review closure remain OPEN.
+- PR239 exact 52bf72685b20c5be6a90872b6d5e046986bd32c3 has pre-gate GREEN and its selected
+  x86 B QUAL-P6-RISK-52BF72-XB is running; native acceptance remains OPEN. The seven integrated
+  source findings are CLOSED within their recorded limits, including genuine QUERY/FULL ACK
+  completion and rejection of UNKNOWN guard-close receipts as protection. The interrupted EA44
+  B remains terminality-unproven; its missing result is never reused as GREEN. Prior wire282,
+  notices71, metadata56, catalog41, durable guard28, cash/history/publisher41 and repair138
+  diagnostic passes retain their own exact-source archives; they are not phase qualification.
+- Lost-PRIMARY recovery follows P6-ORPHAN-TEMP-PROTECT-BRAIN-REVIEW-20261201, published on main
+  ec3eb9b012ae26e8ef8d391d904056535deb0bd1: immediate temporary exchange-side stop within the
+  approved risk limits, then the brains decide stop/close/re-study. Account adoption, normal
+  manage/reduce/close and restart, genuine startup metadata/mark, protection before an unrelated
+  ENTRY query and durable brain review routing are OPEN. The isolated e324 successor's
+  write.status DIAG104 and guard-fact DIAG231 passes are component evidence only. Linux
+  DIAG-P6-ORPHAN-PROTECT-BEFORE-01A23026 measured three failures/one pass; the refined original
+  GUARD_ENTRY witness DIAG-P6-GUARD-TYPED-ENTRY-BEFORE-01A23026 measured one failure/two passes.
+  Both unknown-type STOP duplicate controls passed; no missing record permits an invented price
+  or automatic close. Keep these RED packets and qualify their actual repairs before native proof.
 - Requalify the P5 default E2E nodes on the final P6 head; accepted P5 evidence itself is retained.
 - P5-owned HYG findings and the control-fallback note budget failure above.
 - Current startup/schema binding (P6-03), native release observation (P6-07), IMAGE/init/slot and
@@ -200,15 +209,15 @@ Pairing, mail, isolation and U26 use the executor map above. Deployment remains 
 - User-only V0 is complete: product /data/vault ABSENT and vps env names only AUTHORIZED_KEY
   (.cache/integration/p6-resume-20261130/V0-OBSERVATION.json). Follow the keyless route without a
   legacy vault import. The real RouterOS kit and keyless visit(A) still remain before closure.
-- P6C-8 (the undrained security-event backlog in `src/trader_dash/security.py`) and P6C-9 (the
-  route-less `PortalSecurity.revoke_device`) wait for P17 FN2 / FN2-SEC (SECURITY_EVENT on refusal,
-  a device list with revoke).
-- P6C-10 (the unused `_tls_context`/`tls_directory` path in `src/trader_dash/server.py`) and the
-  compose_http_app part of P6C-11 are blocked on `tests/architecture/test_tripwires.py`, which the
-  Phase 5 carrier PR216 also changes; fix them after PR216 merges.
-- After PR216 merges, remove the empty hooks `PortalSecurity._check`, `NativeHistory.check_binding`
-  and `AutomaticCanaryOwner.check_binding` together with their callers: the `self._check()` calls
-  in `src/trader_dash/security.py` and `_HTTP._check` in `src/trader_dash/app.py`, whose call counts
-  `tests/architecture/test_tripwires.py` pins, and the two calls in
-  `src/trader/sys/service/brain.py`.
+- P6S-20's approved deletions remain to finish: P6C-8's undrained security-event buffer and
+  P6C-9's route-less `PortalSecurity.revoke_device` retire now; P17 later owns durable refusal
+  events and the actual device-list route. P6C-10's unused `_tls_context`/`tls_directory` and
+  P6C-11's component-only `compose_http_app` retire with their consumers/pins; a test-only
+  composition helper may move to `tests/support`. PR216 is already merged and no longer blocks
+  these changes. Preserve production pairing-server revoke, real TLS admission and session life.
+- The empty `PortalSecurity._check` and its eleven callers plus the HTTP no-op call are removed
+  in the join preview; the real `_HTTP._check` closed-lifetime guard remains. Static Ruff and
+  syntax checks passed; Linux affected checks and review are OPEN. Coordinate removal of
+  `NativeHistory.check_binding` and `AutomaticCanaryOwner.check_binding` with the P9 owner of
+  `src/trader/sys/service/brain.py`, preserving its actual health/ownership checks.
 - Provider sign-ins, account and credential acts, RouterOS changes and LIVE stay user-only.

@@ -272,11 +272,15 @@ def _insert_duplicate(
 
 
 @pytest.mark.parametrize("mode", ["commit", "body_rollback", "budget_cut"])
-def test_actual_query_v2_same_full_visibility_rollback_and_retirement(
+def test_actual_query_v2_same_full_visibility_rollback_and_retirement(  # noqa: PLR0915 -- Preserve actual rollback/commit/physical census and cold-reopen oracles together.
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, mode: str
 ) -> None:
+    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
+
     async def scenario() -> _ColdData | None:
-        async with query_cases._genuine_query(initial_inputs, monkeypatch) as query:
+        async with query_cases._genuine_query(
+            initial_inputs, monkeypatch, defer_zero_fill_ack=True
+        ) as query:
             case, deadline, key = query.case, query.deadline_ns, query.key
             debts = await _pending(case, deadline)
             assert any(
@@ -322,7 +326,10 @@ def test_actual_query_v2_same_full_visibility_rollback_and_retirement(
             )
             assert await physical_census(case) == physical
             terminal = await query.receiver.finish()
-            assert terminal.state == "HELD"  # Actual working UNKNOWN reservation stays held.
+            assert terminal.census_fresh
+            assert terminal.reasons == ()
+            assert terminal.remaining == ()
+            assert terminal.state == "READY"  # Original QUERY completed every eligible ACK debt.
             history = await case.paper.native_flat_history()
             assert len(history.latest) == 1
             assert history.latest[0] is not None

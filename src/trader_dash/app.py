@@ -253,7 +253,6 @@ class _HTTP:
 
     def _check(self) -> None:
         _held(condition=not self._closed)
-        self._security._check()  # noqa: SLF001 -- Same actual custody owner, no callback authentication.
 
     def begin_close(self) -> None:
         self._closed = True

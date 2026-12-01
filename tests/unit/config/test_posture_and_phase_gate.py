@@ -1,6 +1,7 @@
 """Start posture (D-14, D-15) and the phase gate: AR-P-01 exit checks and the software live lock."""
 
 import itertools
+import json
 import re
 
 import pytest
@@ -232,46 +233,129 @@ def test_registering_phase_5_does_not_open_the_live_lock() -> None:
 
 
 PHASE_5_REPORT = PROJECT_ROOT / "docs" / "evidence" / "phase-5" / "report.md"
-EXIT_ROW = re.compile(r"\| `([a-z0-9_]+)` \|([^|]+)\|([^|]+)\|([^|]+)\|")
-# P5 PLAN AMENDMENT 5 widens H1-H5 and V to the safe-box write path. A report row citing plan
-# section 10 alone would let a verifier close the check without that scope.
+PHASE_5_EVIDENCE = PHASE_5_REPORT.with_name("exit-evidence.json")
+EXIT_ROW = re.compile(r"\| ([a-z0-9_]+) \| ([^|\n]+) \|")
+# The approved 51-item closing amendment supersedes the old three-column
+# AMENDMENT 5 narrative. The short report indexes the structured evidence;
+# retained obligations remain explicit without claiming transferred P6 work.
 AMENDMENT_5_SCOPE = {
-    "hardening_h1_pass": ("gate.write", "GUARD.RATE retry racing the original"),
-    "hardening_h2_pass": ("CP-SBX", "CP-PWR", "write.status UNKNOWN across a boot-id change"),
-    "hardening_h3_pass": ("gate adversary", "peer spoofing"),
-    "hardening_h4_pass": ("sbox view differences", "GUARD_BACKSTOP"),
-    "hardening_h5_pass": ("gate mutation",),
-    "verifier_v_pass": (
-        "no signer, no vault and no listenKey in any core module",
-        "core sends no signed or non-GET request to an exchange host",
-    ),
+    "hardening_h1_pass": ("hardening", ("hardening/financial", "approved mutations")),
+    "hardening_h2_pass": ("hardening", ("real-child kill/recovery", "final scope")),
+    "hardening_h3_pass": ("native_h3", ("keyed/OS/egress", "G06")),
+    "hardening_h4_pass": ("hardening", ("D1-D7", "unchanged controls")),
+    "hardening_h5_pass": ("hardening", ("Known mutations", "current coverage", "undefined roles")),
+    "verifier_v_pass": ("root", ("single final whole workflow", "not a second campaign")),
 }
 
 
-def _report_exit_rows() -> dict[str, tuple[str, str]]:
-    """The report's section 1 table: name -> ("Passes when", "Source")."""
+def _report_exit_rows() -> dict[str, str]:
+    """The exact current two-column Exit rows table, without a format fallback."""
     text = PHASE_5_REPORT.read_text(encoding="utf-8")
-    section = text.split("## 1. Exit checks", 1)[1].split("\n## 2.", 1)[0]
-    rows: dict[str, tuple[str, str]] = {}
-    for line in section.splitlines():
+    heading = "\n## Exit rows\n"
+    assert text.count(heading) == 1
+    section = text.split(heading, 1)[1].split("\n## ", 1)[0]
+    table = [line for line in section.splitlines() if line.startswith("|")]
+    assert table[:2] == [
+        "| Exit key | Retained proof and final obligation |",
+        "|---|---|",
+    ]
+    rows: dict[str, str] = {}
+    for line in table[2:]:
         match = EXIT_ROW.fullmatch(line)
-        if match is not None:
-            assert match[1] not in rows
-            rows[match[1]] = (match[2].strip(), match[3].strip())
+        assert match is not None, line
+        assert match[1] not in rows
+        rows[match[1]] = match[2].strip()
     return rows
 
 
+def _report_exit_evidence() -> tuple[dict[str, object], dict[str, dict[str, object]]]:
+    """The v1 authority's explicit obligations and formal flags, never component counts."""
+    evidence: object = json.loads(PHASE_5_EVIDENCE.read_text(encoding="utf-8"))
+    assert isinstance(evidence, dict)
+    assert evidence["schema"] == "phase-exit-evidence/v1"
+    assert evidence["phase"] == 5
+    assert type(evidence["formal_phase_closed"]) is bool
+    raw_rows: object = evidence["rows"]
+    assert isinstance(raw_rows, list)
+    rows: dict[str, dict[str, object]] = {}
+    for row in raw_rows:
+        assert isinstance(row, dict)
+        required = {
+            "key",
+            "status",
+            "established",
+            "remaining",
+            "evidence_group",
+            "formal_phase_pass",
+        }
+        assert required <= set(row)
+        assert set(row) <= required | {"current_receipt", "current_terminal"}
+        for field in ("current_receipt", "current_terminal"):
+            if field in row:
+                _assert_evidence_reference(row[field])
+        name = row["key"]
+        assert isinstance(name, str)
+        assert name not in rows
+        for field in ("status", "established", "evidence_group"):
+            assert isinstance(row[field], str)
+            assert row[field].strip()
+        assert isinstance(row["remaining"], str)
+        assert type(row["formal_phase_pass"]) is bool
+        if not row["formal_phase_pass"]:
+            assert row["remaining"].strip()
+        rows[name] = row
+    return evidence, rows
+
+
+def _assert_evidence_reference(reference: object) -> None:
+    assert isinstance(reference, dict)
+    assert set(reference) == {"path", "sha256"}
+    assert isinstance(reference["path"], str)
+    assert reference["path"].strip()
+    assert isinstance(reference["sha256"], str)
+    assert re.fullmatch(r"[0-9a-f]{64}", reference["sha256"])
+
+
 def test_the_phase_5_report_lists_every_exit_name_in_registry_order() -> None:
-    assert tuple(_report_exit_rows()) == exit_names(5) == PHASE_5_NAMES
+    report = PHASE_5_REPORT.read_text(encoding="utf-8")
+    evidence, rows = _report_exit_evidence()
+    assert tuple(_report_exit_rows()) == tuple(rows) == exit_names(5) == PHASE_5_NAMES
+    assert len(rows) == 18
+    assert "machine-readable authority is `exit-evidence.json`" in report
+    # A retained component GREEN/status/count is not a formal exit result.
+    results = {name: row["formal_phase_pass"] for name, row in rows.items()}
+    verdict = evaluate_phase_exit(5, results)
+    closed = evidence["formal_phase_closed"]
+    assert type(closed) is bool
+    assert verdict.passed is closed
+    status = "CLOSED" if closed else "OPEN"
+    assert f"Status: **{status}**." in report
 
 
 @pytest.mark.parametrize("name", sorted(AMENDMENT_5_SCOPE))
 def test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier(name: str) -> None:
-    passes_when, source = _report_exit_rows()[name]
-    assert "plan section 10" in source
-    assert "AMENDMENT 5" in source
-    for item in AMENDMENT_5_SCOPE[name]:
-        assert item in passes_when
+    """Retain the actual P5 scope under the approved closing amendment and its evidence."""
+    obligation = _report_exit_rows()[name]
+    evidence, rows = _report_exit_evidence()
+    group, required = AMENDMENT_5_SCOPE[name]
+    assert rows[name]["evidence_group"] == group
+    for item in required:
+        assert item in obligation
+    groups = evidence["groups"]
+    assert isinstance(groups, dict)
+    references = groups[group]
+    assert isinstance(references, list)
+    assert references
+    for reference in references:
+        assert isinstance(reference, dict)
+        assert isinstance(reference["path"], str)
+        assert reference["path"].strip()
+        assert isinstance(reference["sha256"], str)
+        assert re.fullmatch(r"[0-9a-f]{64}", reference["sha256"])
+    approved = evidence["approved_simplification"]
+    assert isinstance(approved, dict)
+    assert approved["id"] == "SIMPLIFY-P5-CLOSURE-20261127"
+    assert approved["all_51_items_and_eight_recommended_answers"] is True
 
 
 @pytest.mark.parametrize("name", sorted(PHASE_1_RESULTS))

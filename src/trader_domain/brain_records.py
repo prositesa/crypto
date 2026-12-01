@@ -405,8 +405,8 @@ class JournalRecord(RecordModel):
     """Strict common record data; an exact native kind/model is still required by the owner.
 
     This base has no wire version default. Concrete legacy BrainRecord remains
-    Literal1; only the new terminal record uses Literal2. Capability is a reader
-    compatibility fact, never authentication or rollback approval.
+    Literal1; explicit version2 records use this version-neutral base.
+    Capability is a reader compatibility fact, never authentication or rollback approval.
     """
 
     kind: RecordKind
@@ -1341,6 +1341,49 @@ class DecisionRecord(BrainRecord):
         )
 
 
+class DecisionRecordV2(JournalRecord):
+    """Explicit non-LIVE order decision; legacy EARLY records remain predictions."""
+
+    v: Literal[2] = 2
+    kind: Literal[RecordKind.DECISION] = RecordKind.DECISION
+    decision_id: DecisionId
+    episode_id: EpisodeId
+    cycle_id: CycleId
+    book: Literal["PAPER", "SIMULATION"]
+    outcome: OutcomeView
+    outcome_sha256: Sha256Hex
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.episode_id != episode_id_of(self.cycle_id, self.outcome.symbol):
+            raise ValueError("episode differs from cycle and symbol")
+        if self.decision_id != decision_id_of(self.episode_id):
+            raise ValueError("decision differs from episode")
+        if canonical_sha256(self.outcome.model_dump(mode="python")) != self.outcome_sha256:
+            raise ValueError("outcome digest differs")
+        return self
+
+    @classmethod
+    def of(
+        cls,
+        outcome: DiscussionOutcome,
+        *,
+        cycle_id: str,
+        at_utc_ns: int,
+        book: Literal["PAPER", "SIMULATION"],
+    ) -> Self:
+        episode = episode_id_of(cycle_id, outcome.symbol)
+        return cls(
+            at_utc_ns=at_utc_ns,
+            decision_id=decision_id_of(episode),
+            episode_id=episode,
+            cycle_id=cycle_id,
+            book=book,
+            outcome=OutcomeView.model_validate_json(canonical_bytes(outcome.view())),
+            outcome_sha256=outcome.sha256(),
+        )
+
+
 # --- predictions and labels -------------------------------------------------------------------
 
 
@@ -1973,12 +2016,16 @@ must bind this capability before accepting a release that writes terminals.
 RECORD_PAIRS: Final[Mapping[tuple[RecordKind, int], type[JournalRecord]]] = MappingProxyType(
     {
         **{(kind, model.model_fields["v"].default): model for kind, model in RECORD_MODELS.items()},
+        (RecordKind.DECISION, 2): DecisionRecordV2,
         (RecordKind.CHECKPOINT, TERMINAL_RECORD_VERSION): CheckpointRecordV2,
         (RecordKind.CYCLE_STARTED, TERMINAL_RECORD_VERSION): CycleStartedRecordV2,
         (RecordKind.BRAIN_ADMIN, TERMINAL_RECORD_VERSION): BrainAdminRecordV2,
     }
 )
-"""Exact closed native pairs; only CHECKPOINT, CYCLE_STARTED and BRAIN_ADMIN gain version2."""
+"""Exact closed native pairs.
+
+CHECKPOINT, CYCLE_STARTED, BRAIN_ADMIN and non-LIVE DECISION support version2.
+"""
 
 
 def record_capability_sha256() -> str:

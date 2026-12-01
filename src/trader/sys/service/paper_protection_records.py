@@ -79,6 +79,24 @@ def protection_cover_type() -> type[Cover]:
     return Cover
 
 
+def original_verify_deadline_ms(origin: PaperProtectionOrigin) -> int:
+    """Read the approved durable plan's window without renewing its first-fill time.
+
+    This is DATA only. The caller must obtain the origin through the original
+    retained Store/Source observation; it grants no custody or publication role.
+    """
+    if type(origin) is not PaperProtectionOrigin:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_VERIFY_INTERVAL_REQUIRED")
+    start = origin.facts.now_mono_ns
+    deadline = origin.facts.protection_deadline_mono_ns
+    if type(start) is not int or type(deadline) is not int:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_VERIFY_INTERVAL_REQUIRED")
+    interval = deadline - start
+    if interval <= 0 or interval % 1_000_000:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_VERIFY_INTERVAL_REQUIRED")
+    return interval // 1_000_000
+
+
 def initial_binding(
     origin: PaperProtectionOrigin, *, current_boot_id: str, verify_deadline_ms: int
 ) -> tuple[TradeBinding, tuple[VenueFill, ...]]:
@@ -142,14 +160,10 @@ def initial_binding(
 
 
 def cover_bytes(cover: Cover) -> bytes:
-    """Encode every original cover field and require the exact typed round trip."""
+    """Canonically encode every field of the original owned Cover DATA."""
     if type(cover) is not protection_cover_type():
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_COVER_KIND_REQUIRED")
-    raw = canonical_bytes(loads_strict(_COVER.dump_json(cover)))
-    copied = _COVER.validate_json(raw, strict=True)
-    if canonical_bytes(loads_strict(_COVER.dump_json(copied))) != raw:
-        raise InvalidCommit("PAPER_PROTECTION_COMPLETE_COVER_CODEC_REQUIRED")
-    return raw
+    return canonical_bytes(loads_strict(_COVER.dump_json(cover)))
 
 
 def decode_cover(
@@ -174,7 +188,8 @@ def decode_cover(
         or cover.trade.protection_deadline_mono_ns != binding.trade.protection_deadline_mono_ns
         or cover.deadline_mono_ns != binding.trade.protection_deadline_mono_ns
         or cover.trade.filled_quantity != binding.trade.filled_quantity
-        or cover.trade.fill_ids != binding.trade.fill_ids
+        or not set(binding.trade.fill_ids).issubset(cover.trade.fill_ids)
+        or (cover.trade.fill_ids == binding.trade.fill_ids) != (cover.trade.reduced_quantity == 0)
         or cover.trade.stop != binding.trade.stop
     ):
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_FILL_PLAN_IMAGE_CHANGED")
@@ -205,10 +220,12 @@ def check_reducing_dispatch(
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_REDUCING_SCOPE_REQUIRED")
     envelope = request.envelope if isinstance(request, (AlgoRequest, OrderRequest)) else None
     if isinstance(request, AlgoRequest):
+        # First/replacement stops now carry EX-16 safety_exit=True. Retained
+        # pre-classification FULL rows remain valid with False; neither flag
+        # grants scope, ownership, reducing form or canonical-wire authority.
         if (
             record.key.purpose is not DispatchPurpose.PROTECT_STOP
             or record.kind is not JournalOrderKind.ALGO
-            or record.safety_exit
             or not (request.reduce_only or request.close_position)
         ):
             raise InvalidCommit("PAPER_PROTECTION_EXACT_STOP_ROLE_REQUIRED")
@@ -231,7 +248,6 @@ def check_reducing_dispatch(
     elif (
         record.key.purpose not in {DispatchPurpose.CLEANUP, DispatchPurpose.CANCEL_ENTRY}
         or record.kind is not None
-        or record.safety_exit
     ):
         raise InvalidCommit("PAPER_PROTECTION_EXACT_OWN_CANCEL_ROLE_REQUIRED")
     if isinstance(request, (AlgoRequest, OrderRequest)) and (
@@ -677,7 +693,7 @@ def _system_outcome_json(captured: _NativePaperSystemInput) -> str:
     if type(actor) is not NativePaperProtectionRecords:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_OUTCOME_ACTOR_REQUIRED")
     source, operation = _source_method(_cleanup_owned(actor), "protection_outcome_payload")
-    return cast("str", operation(source, actor, captured.outcome))
+    return cast("str", operation(source, actor, captured.outcome, deadline_ns=captured.deadline_ns))
 
 
 @dataclass(frozen=True, slots=True)

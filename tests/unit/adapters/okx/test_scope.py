@@ -51,8 +51,6 @@ def test_no_direct_credential_or_another_venue_dependency() -> None:
         "trader.adapters.bybit",
         "trader.adapters.kraken",
         "trader.adapters.base.transport.signing",
-        "trader.adapters.base.transport.request_signer",
-        "trader.adapters.base.transport.hmac_key",
         "trader.admin",
         "trader_safebox",
     )

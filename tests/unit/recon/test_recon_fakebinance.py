@@ -500,7 +500,10 @@ def test_actual_native_scoped_repairs_keep_global_order_and_one_venue_lifetime( 
                         scope, original_desk = lane.local._owned_desks[0]
                         lane.local._desks[scope] = root.desks[1]
                         try:
-                            with pytest.raises(NativeReconHeldError, match="DESK_MAP_CHANGED"):
+                            with pytest.raises(
+                                NativeReconHeldError,
+                                match=r"^RECON_COMPLETE_NATIVE_DESKS_REQUIRED$",
+                            ):
                                 lane.local.local_state()
                         finally:
                             lane.local._desks[scope] = original_desk

@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.support.paper_brain_policy import healthy_external_brain
 from tests.unit.binance_read.fake_exchange import Recorded, Reply, json_reply
 from tests.unit.binance_read.rig import loopback_rig
 from tests.unit.ctl import test_market_loopback_hub as peer
@@ -23,16 +24,21 @@ from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service import test_native_paper_service as service_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
+from tests.unit.service.test_default_paper_bootstrap import _join_startup_witness_task
+from trader.config.settings import Settings
 from trader.execution import dispatch as original_dispatch
 from trader.execution.engine import ExecEngine, ExecStatus
 from trader.execution.settings_writes import SettingsVerdict
 from trader.marketdata.session import MarketHub
 from trader.risk.native_paper import NativePaperRiskRepository
 from trader.risk.paper_config import NativePaperConfigurationOwner
+from trader.store import core_database_settings
 from trader.store.audit_db import AuditLog
+from trader.store.migrate import paper_database_settings
 from trader.store.repos.events import read_events
 from trader.store.repos.paper import PaperRepository
 from trader.store.repos.paper_risk import PAPER_RISK_EVENT_KIND, PaperRiskEvent
+from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service import paper_financial_source
 from trader.sys.service.paper_clock import NativePaperClockBundle
 from trader.sys.service.paper_execution import NativePaperExecution, NativePaperExecutionUnavailable
@@ -67,12 +73,18 @@ async def _owner_case(
     *,
     declared: bool = False,
     two_keys: bool = False,
+    healthy_brain: bool = False,
 ) -> AsyncIterator[tuple[NativePaperService, NativePaperExecution]]:
     with loopback_rig() as rig, peer.LoopbackStreams() as streams:
         assert isinstance(rig.clock, SystemClock)
         async with (
             input_cases._offloop_actual_core(tmp_path, rig.clock) as (settings, store, _core),
             service_cases._public(rig, streams, monkeypatch) as (source, parts, wiring),
+            (
+                healthy_external_brain(tmp_path, settings, monkeypatch)
+                if healthy_brain
+                else nullcontext()
+            ) as ai_health,
         ):
             with _extra_key_profile(rig) if two_keys else nullcontext():
                 service = NativePaperService(
@@ -84,31 +96,50 @@ async def _owner_case(
                     keys=(service_cases.BTC, InstrumentKey(ContractVenue.USD_M, "ETHUSDT"))
                     if two_keys
                     else (service_cases.BTC,),
+                    ai_health=ai_health,
                 )
-                try:
-                    with _extra_key_startup_marks(rig, monkeypatch) if two_keys else nullcontext():
-                        runtime = await service.start()
-                        if runtime is None:
-                            startup = service._startup
-                            assert type(startup) is asyncio.Task
-                            runtime = await asyncio.shield(startup)
-                            assert service._startup is startup
-                    assert type(runtime) is NativePaperRuntime
-                    assert service.runtime is runtime
-                    owner = service._execution
-                    assert type(owner) is NativePaperExecution
-                    assert service.preview_inputs is not None
-                    preview = service.preview_inputs
-                    assert preview is not None
-                    assert owner.risk is preview.risk
-                    initial = (rig, streams, settings, store)
-                    with (
-                        _genuine_market_peer(initial, service) if declared else nullcontext(),
-                        _extra_key_market(initial, monkeypatch) if two_keys else nullcontext(),
-                    ):
+                async with AsyncExitStack() as market_peers:
+                    primary: BaseException | None = None
+                    try:
+                        with (
+                            _extra_key_startup_marks(rig, monkeypatch)
+                            if two_keys
+                            else nullcontext()
+                        ):
+                            runtime = await service.start()
+                            if runtime is None:
+                                startup = service._startup
+                                assert type(startup) is asyncio.Task
+                                runtime = await asyncio.shield(startup)
+                                assert service._startup is startup
+                        assert type(runtime) is NativePaperRuntime
+                        assert service.runtime is runtime
+                        owner = service._execution
+                        assert type(owner) is NativePaperExecution
+                        assert service.preview_inputs is not None
+                        preview = service.preview_inputs
+                        assert preview is not None
+                        assert owner.risk is preview.risk
+                        initial = (rig, streams, settings, store)
+                        market_peers.enter_context(
+                            _genuine_market_peer(initial, service) if declared else nullcontext()
+                        )
+                        market_peers.enter_context(
+                            _extra_key_market(initial, monkeypatch) if two_keys else nullcontext()
+                        )
                         yield service, owner
-                finally:
-                    await service.close()
+                    except BaseException as error:
+                        primary = error
+                        raise
+                    finally:
+                        try:
+                            await service.close()
+                        except BaseException as cleanup:
+                            if primary is not None and cleanup is not primary:
+                                raise BaseExceptionGroup(
+                                    "owner body and service retirement", [primary, cleanup]
+                                ) from None
+                            raise
 
 
 @contextmanager
@@ -392,8 +423,14 @@ def _genuine_market_peer(
         yield
 
 
-def _actual_new_intent(owner: NativePaperExecution) -> TradeIntent:
+def _actual_new_intent(
+    owner: NativePaperExecution, *, risk_fraction: str | None = None
+) -> TradeIntent:
     document = plain_object(on_book(entry_case(), RiskBook.PAPER)[0])
+    if risk_fraction is not None:
+        # Native PAPER costs include stop slippage: 1.50 USD buys less than one BTC lot.
+        # Positive callers request 3 USD of risk; the original limits still size the order.
+        document["sizing"] = {"basis": "RISK_FRACTION", "value": risk_fraction}
     document["created_utc_ns"] = owner._clock.now_utc_ns()
     return TradeIntent.model_validate_json(canonical_bytes(document), strict=True)
 
@@ -595,9 +632,14 @@ def test_actual_service_primary_submit_has_original_answer_and_unchanged_parent(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def scenario() -> None:
-        async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
+        async with _owner_case(tmp_path, monkeypatch, declared=True, healthy_brain=True) as (
+            service,
+            owner,
+        ):
             await service.start_execution()
-            intent = _actual_new_intent(owner)
+            intent = _actual_new_intent(owner, risk_fraction="0.0003")
+            initial_risk = owner._repository.read(RiskBook.PAPER)
+            assert initial_risk is not None
             deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
             report = await service.submit(intent, deadline_ns=deadline)
             held = owner._intake.latest(intent)
@@ -608,6 +650,15 @@ def test_actual_service_primary_submit_has_original_answer_and_unchanged_parent(
             held.answer.approval.verify()
             assert report.intent_id == intent.intent_id
             assert report.code is None
+            current_risk = owner._repository.read(RiskBook.PAPER)
+            assert current_risk is not None
+            assert current_risk.stamp.revision > initial_risk.stamp.revision
+            for observed in current_risk.states:
+                assert observed.day.start_equity is not None
+                assert observed.ledger.total_hwm_nav is not None
+                # First opening fees remain attached to the open quantity; a later
+                # partial exit, not this opening, recognizes its actual net result.
+                assert observed.day.realized_net.fraction == 0
             assert owner._engine._plans is owner._plans
             preview = service.preview_inputs
             assert preview is not None
@@ -624,9 +675,12 @@ def test_original_settings_preparation_uses_same_retained_intake_parent(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def scenario() -> None:
-        async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
+        async with _owner_case(tmp_path, monkeypatch, declared=True, healthy_brain=True) as (
+            service,
+            owner,
+        ):
             await service.start_execution()
-            intent = _actual_new_intent(owner)
+            intent = _actual_new_intent(owner, risk_fraction="0.0003")
             deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
             assert owner._engine._system is owner._records.system_ledger()
             key = DispatchKey(intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
@@ -733,17 +787,31 @@ async def _detached_failure_scenario(
             intent = _actual_new_intent(owner)
             deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
             observer = asyncio.create_task(service.evaluate(intent, deadline_ns=deadline))
+            primary: BaseException | None = None
+            observer_retrieved = False
             try:
-                assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                gate_entered = await asyncio.to_thread(
+                    entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                )
+                if not gate_entered and observer.done():
+                    observer_retrieved = True
+                    observer.result()
+                assert gate_entered
                 observer.cancel()
                 with pytest.raises(asyncio.CancelledError):
                     await observer
+                observer_retrieved = True
                 ledger = owner._requests
                 seen_ledger.append(ledger)
                 assert len(ledger) == 1
                 retained = next(iter(ledger))
+            except BaseException as error:
+                primary = error
+                raise
             finally:
                 release.set()
+                if not observer_retrieved:
+                    await _retire_request_observer(observer, primary)
             with pytest.raises(RuntimeError) as actual:
                 await asyncio.shield(retained)
             assert actual.value is failure
@@ -758,9 +826,9 @@ def test_detached_request_failure_remains_until_original_close_consumes_it(
     async def scenario() -> None:
         failure = RuntimeError("actual detached original MARKET failure")
         ledgers: list[set[asyncio.Task[object]]] = []
-        with pytest.raises(BaseExceptionGroup) as closed:
+        with pytest.raises(RuntimeError) as closed:
             await _detached_failure_scenario(tmp_path, monkeypatch, failure, ledgers)
-        assert failure in tuple(_exception_leaves(closed.value))
+        assert closed.value is failure
         assert len(ledgers) == 1
         assert not ledgers[0]
 
@@ -849,6 +917,27 @@ async def _unstarted_recovery_service(
                 yield service
             finally:
                 await service.close()
+
+
+@asynccontextmanager
+async def _reopened_recovery_service(
+    initial: initial_cases.InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> AsyncIterator[NativePaperService]:
+    """Original public graph over the retained Settings and reopened same Core files."""
+    rig, streams, settings, store = initial
+    async with service_cases._public(rig, streams, monkeypatch) as (source, parts, wiring):
+        service = NativePaperService(
+            settings,
+            store,
+            public_source=source,
+            public_parts=parts,
+            wiring=wiring,
+            keys=(service_cases.BTC,),
+        )
+        try:
+            yield service
+        finally:
+            await service.close()
 
 
 @contextmanager
@@ -973,33 +1062,48 @@ def test_original_pre_s9_recovery_keeps_staged_owner_private_until_publication(
 async def _leave_original_restart_row(
     directory: Path, monkeypatch: pytest.MonkeyPatch, state: str, saved: dict[str, object]
 ) -> None:
-    retired: BaseExceptionGroup | None = None
-    try:
-        async with _owner_case(directory, monkeypatch, declared=True) as (service, owner):
-            await service.start_execution()
-            intent = _actual_new_intent(owner)
-            key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
-            deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
-            with (
-                _stop_original_primary_boundary(owner, state) as hits,
-                pytest.raises(asyncio.CancelledError),
-            ):
-                await service.submit(intent, deadline_ns=deadline)
-            assert len(hits) == 1
-            assert owner._records.dispatch_state(key) == state
-            order = owner._records.order(key)
-            assert order is not None
-            assert order.state is (OrderState.CREATED if state == "CREATED" else OrderState.SENT)
-            saved.update(
-                key=key,
-                order=order,
-                owner=owner,
-                record=owner._records.record(key),
-                machine=owner._repository.machine_snapshot(),
-                events=await _actual_system_events(owner),
-            )
-    except BaseExceptionGroup as failure:
-        retired = failure
+    retired: asyncio.CancelledError | None = None
+    async with AsyncExitStack() as contexts:
+        service, owner = await contexts.enter_async_context(
+            _owner_case(directory, monkeypatch, declared=True, healthy_brain=True)
+        )
+        await service.start_execution()
+        intent = _actual_new_intent(owner, risk_fraction="0.0003")
+        key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+        deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+        with (
+            _stop_original_primary_boundary(owner, state) as hits,
+            pytest.raises(asyncio.CancelledError),
+        ):
+            await service.submit(intent, deadline_ns=deadline)
+        assert len(hits) == 1
+        assert owner._records.dispatch_state(key) == state
+        order = owner._records.order(key)
+        assert order is not None
+        assert order.state is (OrderState.CREATED if state == "CREATED" else OrderState.SENT)
+        settings = owner._runtime._settings
+        directory = settings.bootstrap.data_path()
+        files = (
+            core_database_settings(directory).path,
+            paper_database_settings(directory, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).path,
+        )
+        saved.update(
+            settings=settings,
+            database_ids=tuple(
+                (str(path), path.stat().st_dev, path.stat().st_ino) for path in files
+            ),
+            key=key,
+            order=order,
+            owner=owner,
+            record=owner._records.record(key),
+            machine=owner._repository.machine_snapshot(),
+            events=await _actual_system_events(owner),
+        )
+        with _actual_retirement_returns(service, owner) as returned:
+            # Only original Service teardown may report this retained cancellation.
+            with pytest.raises(asyncio.CancelledError) as closed:
+                await contexts.aclose()
+            retired = closed.value
     assert retired is not None
     assert any(isinstance(error, asyncio.CancelledError) for error in _exception_leaves(retired))
     prior_owner = saved["owner"]
@@ -1007,6 +1111,30 @@ async def _leave_original_restart_row(
     assert prior_owner._closing is not None
     assert prior_owner._closing.done()
     assert not prior_owner._requests
+
+    assert [label for label, _value in returned] == [
+        "execution",
+        "hub",
+        "contexts",
+        "clock",
+        "runtime",
+    ]
+    job = service._runtime_job
+    assert type(job) is RetainedJob
+    assert job.physical_reaped
+    errors = prior_owner._closing.result()
+    assert len(errors) == 1
+    assert type(errors[0]) is asyncio.CancelledError
+    assert returned[0][1] is errors
+    retirement = service._retirement
+    assert retirement is not None
+    assert retirement.done()
+    assert retirement.cancelled()
+    # shield cancels its outer Future without consuming the inner Task's error.
+    # This first result() retrieves the exact error; repeated reads need not do so.
+    with pytest.raises(asyncio.CancelledError) as original:
+        retirement.result()
+    assert original.value is errors[0]
 
 
 async def _check_original_recovery_result(
@@ -1043,13 +1171,16 @@ async def _check_original_recovery_result(
 
 
 async def _resume_original_service_files(
-    directory: Path, monkeypatch: pytest.MonkeyPatch, state: str, saved: dict[str, object]
+    initial: initial_cases.InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    state: str,
+    saved: dict[str, object],
 ) -> None:
     failure = (
         pytest.raises(NativePaperServiceRecoveryHeldError) if state == "SENT" else nullcontext()
     )
     with failure:
-        async with _unstarted_recovery_service(directory, monkeypatch) as service:
+        async with _reopened_recovery_service(initial, monkeypatch) as service:
             with _observe_original_recovery_order(service) as rows:
                 if state == "SENT":
                     with pytest.raises(NativePaperServiceRecoveryHeldError):
@@ -1077,7 +1208,29 @@ def test_original_service_recovers_same_file_created_and_holds_sent_before_s9(
 ) -> None:
     saved: dict[str, object] = {}
     run_async(_leave_original_restart_row(tmp_path, monkeypatch, state, saved))
-    run_async(_resume_original_service_files(tmp_path, monkeypatch, state, saved))
+    settings = saved["settings"]
+    assert type(settings) is Settings
+    directory = settings.bootstrap.data_path()
+    files = (
+        core_database_settings(directory).path,
+        paper_database_settings(directory, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).path,
+    )
+    with loopback_rig() as rig, peer.LoopbackStreams() as streams:
+        store = ExecutionStoreRuntime(rig.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        try:
+            # Reopen outside asyncio with no fresh paths, bootstrap writes or configuration seed.
+            store.open_writer(
+                core_database_settings(directory, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS),
+                wait_for_dead_holder=True,
+            )
+            assert (
+                tuple((str(path), path.stat().st_dev, path.stat().st_ino) for path in files)
+                == saved["database_ids"]
+            )
+            initial = rig, streams, settings, store
+            run_async(_resume_original_service_files(initial, monkeypatch, state, saved))
+        finally:
+            store.close()
 
 
 @contextmanager
@@ -1416,3 +1569,18 @@ def test_default_paper_execution_pins_its_subject_constants() -> None:
     assert OrderState.SENT.value == "SENT"
     assert PAPER_RISK_EVENT_KIND == "PAPER_RISK_PUBLICATION_V2"
     assert WriteOperation.LEVERAGE.value == "LEVERAGE"
+
+
+async def _retire_request_observer[T](
+    observer: asyncio.Task[T], primary: BaseException | None
+) -> None:
+    failures: list[BaseException] = []
+    cancelled_here = not observer.done()
+    if cancelled_here:
+        observer.cancel()
+    await _join_startup_witness_task(observer, failures, cancelled_expected=cancelled_here)
+    secondary = [error for error in failures if error is not primary]
+    if secondary:
+        if primary is not None:
+            secondary.insert(0, primary)
+        raise BaseExceptionGroup("request observer cleanup", secondary) from None

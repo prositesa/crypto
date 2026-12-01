@@ -1,6 +1,6 @@
 """Bounded USD-M funding history DATA, without prediction or native ownership.
 
-The original COIN-M history contract stays separate. Arrival order, duplicates,
+Shared scalar representation bounds remain in funding_history. Arrival order, duplicates,
 Decimal representation and opaque rate-type text survive the USD-M projection.
 Neither an observed page nor its samples authorize a current financial cut.
 """

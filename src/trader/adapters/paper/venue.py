@@ -21,10 +21,10 @@ from trader.adapters.paper.state import (
     restore_engine,
 )
 from trader.adapters.paper.wire import PaperWire, WirePlan
-from trader.risk.native_paper import _NATIVE_PAPER_ECONOMIC_ACCESS
+from trader.risk.native_paper import _native_paper_economic_access
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exchange_models import MarginType, PositionSide, WorkingType
-from trader_domain.exec_ids import Ownership
+from trader_domain.exec_ids import DispatchPurpose, Ownership
 from trader_domain.guard_wire import GateOrigin
 from trader_domain.outcomes import (
     HTTP_OK,
@@ -45,7 +45,6 @@ from trader_domain.paper_ports import (
     PaperState,
     PaperStore,
     PaperTransition,
-    decode_state,
     encode_state,
     native_facts,
     project_algo,
@@ -122,8 +121,7 @@ class _NativeGenesisSource(Protocol):
 
 
 def _economic_access(store: object) -> tuple[object | None, dict[str, FunctionType]]:
-    access = _NATIVE_PAPER_ECONOMIC_ACCESS[0]
-    return access(store)
+    return _native_paper_economic_access(store)
 
 
 @asynccontextmanager
@@ -233,7 +231,9 @@ class PaperVenue:
         return self.market.capture_clock()
 
     def _install(self, saved: PaperSaved) -> None:
-        state = decode_state(encode_state(saved.transition.state))
+        # Store has already validated these typed bytes at commit or durable read.
+        # Reuse its immutable state; keep the actual restore/configuration checks below.
+        state = saved.transition.state
         if state.scope != self.scope or {r.profile.key for r in state.engines} != {
             r.key for r in self.settings.profiles
         }:
@@ -625,10 +625,9 @@ class PaperVenue:
             contexts=commit.contexts,
             wire_counter=before.wire_counter + 1,
         )
-        # SAVE-ENCODE-IN-WRITER-20261121 (measured DIAG-NATIVE-WATCH-3d04dd4d-B: this state's
-        # encode/decode round trip held the router's event loop 919 and 880 ms): the store's
-        # commit encodes and decodes the whole transition, this state included, once, in its
-        # Writer job, and refuses anything that is not a lossless canonical record.
+        # Constructors validate these native facts once. The Writer canonically encodes
+        # the transition in its original FULL; durable readers strictly decode actual bytes.
+        # Do not add an own-state encode/decode round trip on the event loop.
         orders, fills = native_facts(state)
         events = self._events(before, cores, clock)
         if plan.fault == "EVENT_DROP":
@@ -898,7 +897,7 @@ class PaperVenue:
             raise ValueError("original provenance changed")
         return before.contexts if existing is not None else (*before.contexts, context)
 
-    async def _write[T: (VenueOrder, VenueAlgo, VenueConfig)](
+    async def _write[T: (VenueOrder, VenueAlgo, VenueConfig)](  # noqa: C901, PLR0912 -- Preserve original physical write body with one narrow existing-entry cancel preparation.
         self,
         operation: Operation,
         token: DispatchToken,
@@ -988,7 +987,17 @@ class PaperVenue:
                 )
                 return self._wire_fault("injected_before_send", TransportPhase.CONNECT)
             try:
-                cores, records = self._prepare(before, clock, plan)
+                if (
+                    operation == "CANCEL_ORDER"
+                    and type(request) is CancelRequest
+                    and request.dispatch_key.purpose is DispatchPurpose.CANCEL_ENTRY
+                ):
+                    # This exit identifies an existing order, not a new quote. Do
+                    # not match a stale/missing frame before cancelling that order.
+                    cores = self._cores(before, clock)
+                    records = {row.profile.key: row for row in before.engines}
+                else:
+                    cores, records = self._prepare(before, clock, plan)
                 contexts = self._context(before, request)
                 snapshot = action(cores[request.key])
                 reply = _model_json(snapshot)

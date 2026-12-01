@@ -72,11 +72,6 @@ from trader_domain.exchange_models import (
     DECIMAL_MAX_EXPONENT,
     ID_MAX_LENGTH,
 )
-from trader_domain.funding_history import (
-    FundingHistoryPage,
-    FundingHistoryRequest,
-    FundingHistoryRow,
-)
 from trader_domain.market_models import (
     MAX_INT64,
     MAX_SAMPLES,
@@ -628,53 +623,6 @@ def parse_trading_schedule(body: object, fetched_utc_ns: int) -> Parsed[TradingS
         sessions=tuple(sessions), fetched_utc_ns=fetched_utc_ns, update_ms=update_ms
     )
     return rejections.result(schedule)
-
-
-def _funding_history_row(value: object) -> FundingHistoryRow:
-    """Read known fields only after every dictionary key has an exact native shape."""
-    if type(value) is not dict:
-        raise ParseFailure("funding_history.row", "expected native object")
-    if any(type(key) is not str for key in value):
-        raise ParseFailure("funding_history.row", "expected native text keys")
-    row = cast("dict[str, object]", value)
-    symbol = _text(required(row, "symbol"), "funding_history.symbol")
-    time_ms = _integer(required(row, "fundingTime"), "funding_history.fundingTime")
-    rate = _decimal(required(row, "fundingRate"), "funding_history.fundingRate", signed=True)
-    price = _decimal(row["markPrice"], "funding_history.markPrice") if "markPrice" in row else None
-    rate_type = row.get("rateType")
-    if "rateType" in row and type(rate_type) is not str:
-        raise ParseFailure("funding_history.rateType", "expected native text")
-    try:
-        return FundingHistoryRow(
-            venue=ContractVenue.COIN_M,
-            symbol=symbol,
-            funding_time_ms=time_ms,
-            funding_rate=rate,
-            mark_price=price,
-            rate_type=cast("str | None", rate_type),
-        )
-    except ValueError:
-        raise ParseFailure("funding_history.row", "invalid known fields") from None
-
-
-def parse_coin_m_funding_history(
-    body: object, *, request: FundingHistoryRequest
-) -> FundingHistoryPage:
-    """Project one bounded decoded history list; ignore extra values, retain all rows.
-
-    One malformed known field refuses the whole page. No sorting, deduplication, clock or
-    Regular/Special interpretation occurs. The existing JSON decoder may already have collapsed
-    duplicate object member keys; this projection makes no raw-byte or key-uniqueness claim.
-    """
-    if type(request) is not FundingHistoryRequest or type(body) is not list:
-        raise ParseFailure("funding_history", "expected native request and list")
-    if len(body) > request.limit:
-        raise ParseFailure("funding_history", "response exceeds requested limit")
-    rows = tuple(_funding_history_row(row) for row in body)
-    try:
-        return FundingHistoryPage(request=request, rows=rows)
-    except ValueError:
-        raise ParseFailure("funding_history", "rows differ from request") from None
 
 
 def _usdm_funding_history_row(value: object) -> UsdFundingHistoryRow:

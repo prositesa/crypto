@@ -139,10 +139,6 @@ class PortalSecurity:
         self._policy = native_policy
         self._events: deque[SecurityEvent] = deque(maxlen=_EVENT_BACKLOG)
         self._dropped_events = 0
-        self._check()
-
-    def _check(self) -> None:
-        """Shared request checkpoint; the custody guards its own closed state."""
 
     def events(self) -> tuple[SecurityEvent, ...]:
         """Redacted pending records; the future HTTP owner must publish/drain them."""
@@ -165,17 +161,9 @@ class PortalSecurity:
         raise AdmissionRefusedError(event)
 
     def _metadata(self, facts: retained.RequestFacts, method: WriteMethod) -> None:
-        try:
-            self._check()
-        except _EXPECTED_SOURCE:
-            self._refuse(AdmissionReason.OWNER_HELD)
         partial = prelude.write_prelude(facts, self._policy, method)
         if partial.stage is PreludeStage.REJECT:
             self._refuse(partial.reason)
-        try:
-            self._check()
-        except _EXPECTED_SOURCE:
-            self._refuse(AdmissionReason.OWNER_HELD)
 
     def _cookie(self, header: object) -> str:
         try:
@@ -239,7 +227,6 @@ class PortalSecurity:
             self._refuse(AdmissionReason.OWNER_HELD)
 
     def _health_current(self, facts: retained.RequestFacts) -> None:
-        self._check()
         if (
             type(facts) is not retained.RequestFacts
             or facts.kind is not retained.RequestKind.HEALTHZ
@@ -249,7 +236,6 @@ class PortalSecurity:
         decision = retained.check_request(native, self._policy, None)
         if decision.reason is not None:
             self._refuse(decision.reason)
-        self._check()
 
     @contextmanager
     def healthz(self, facts: retained.RequestFacts) -> Iterator[None]:
@@ -279,7 +265,6 @@ class PortalSecurity:
             self._refuse(AdmissionReason.OWNER_HELD)
 
     def _static_current(self, facts: retained.RequestFacts) -> None:
-        self._check()
         if (
             type(facts) is not retained.RequestFacts
             or facts.kind is not retained.RequestKind.STATIC
@@ -289,7 +274,6 @@ class PortalSecurity:
         decision = retained.check_request(native, self._policy, None)
         if decision.reason is not None:
             self._refuse(decision.reason)
-        self._check()
 
     @contextmanager
     def static(self, facts: retained.RequestFacts) -> Iterator[None]:
@@ -312,7 +296,6 @@ class PortalSecurity:
             raise CustodyHeldError("PORTAL_STATIC_SOURCE_HELD") from None
 
     def _read_current(self, facts: retained.RequestFacts, cookie: object) -> None:
-        self._check()
         if type(facts) is not retained.RequestFacts or facts.kind is not retained.RequestKind.READ:
             self._refuse(retained.RequestRefusal.MALFORMED)
         native = facts
@@ -353,7 +336,6 @@ class PortalSecurity:
             self._refuse(AdmissionReason.OWNER_HELD)
 
     def _stream_current(self, facts: retained.RequestFacts, cookie: object) -> None:
-        self._check()
         if (
             type(facts) is not retained.RequestFacts
             or facts.kind is not retained.RequestKind.STREAM
@@ -417,13 +399,11 @@ class PortalSecurity:
             self._refuse(retained.RequestRefusal.CSRF_UNPAIRED)
         if self._custody.check_csrf(token, csrf) is not True:
             self._refuse(retained.RequestRefusal.CSRF_MISMATCH)
-        self._check()
         reply = PrivateDeviceReply(
             csrf,
             device_policy.set_cookie_header(token) if include_cookie else None,
             retained.response_headers(retained.ResponseKind.API),
         )
-        self._check()
         if self._custody.lookup(token) is None:
             self._refuse(retained.RequestRefusal.CSRF_UNPAIRED)
         if self._custody.check_csrf(token, csrf) is not True:

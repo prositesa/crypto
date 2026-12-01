@@ -10,11 +10,7 @@ import asyncio
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from trader.config.keys import (
-    EXEC_GATE_READ_TIMEOUT_MS,
-    EXEC_GATE_WRITE_TIMEOUT_MS,
-    EXEC_REPORT_WAIT_MS,
-)
+from trader.config.keys import EXEC_REPORT_WAIT_MS
 from trader.execution.settings_writes import (
     SettingAuditEntry,
     SettingsVerdict,
@@ -23,6 +19,7 @@ from trader.execution.settings_writes import (
 )
 from trader.sys.service.paper_order_records import _owned as _actor_owner
 from trader.sys.service.paper_order_records import _system_stage
+from trader.sys.service.paper_processing_waits import paper_processing_wait_ms
 from trader_domain.exec_plan import _envelope
 from trader_domain.risk_evaluate import check_setting_change
 
@@ -135,14 +132,7 @@ class NativePaperSettings:
             if approval is None:
                 raise NativePaperSettingsUnavailableError("PAPER_SETTINGS_ACTUAL_PARENT_REQUIRED")
             settings = owners.runtime._settings  # noqa: SLF001 -- Immutable runtime settings snapshot.
-            handoff = min(
-                settings.get(key)
-                for key in (
-                    EXEC_GATE_READ_TIMEOUT_MS,
-                    EXEC_GATE_WRITE_TIMEOUT_MS,
-                    EXEC_REPORT_WAIT_MS,
-                )
-            )
+            handoff = paper_processing_wait_ms(settings.get(EXEC_REPORT_WAIT_MS))
             from trader_domain.risk_inputs import best_bracket_table  # noqa: PLC0415 -- Original pure table selector; H5 validates the same actual inputs.
             from trader_domain.venue_write_binding import WriteOperation  # noqa: PLC0415
 
@@ -176,6 +166,7 @@ class NativePaperSettings:
                 check=_SettingCheck(self, inputs),
                 audit=audit,
                 handoff_ms=handoff,
+                deadline_ns=inputs.deadline_ns,
             )
             source = _source(owners)
             async with source.settings_reads(planning.venue):

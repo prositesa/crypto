@@ -1,7 +1,10 @@
 #!/bin/sh
-# Run after every container start (the router's start-trader-vps script calls it): starts the tape
-# recorder, resumes an unfinished archive stage 1 at once, and starts the archive sync loop, each unless
-# it already runs. "Already runs" is read from the flock each process holds for its life, never from
+# Run after every container start (the AUTOSTART entrypoint calls it): starts the tape recorder,
+# the five xv workers and the public-market supervisors, each unless it already runs.
+# restart_tape_recorder.py reuses it after retiring the tape owner. The history tools (mirror,
+# venues, public history, reconcile and the daily rolling-years step) are supervised by
+# start-public-market.sh against the history disk; nothing here starts a writer of /data/archive.
+# "Already runs" is read from the flock each process holds for its life, never from
 # pgrep -f (a pattern can match the shell that runs it).
 PY=/data/recorder/venv/bin/python
 
@@ -26,7 +29,7 @@ else
   if held /data/tape/.lock; then echo "recorder started"; else echo "recorder FAILED to start; see /data/tape/recorder.log"; fi
 fi
 # Five xv workers: three venues and the disjoint Kraken BTC/ETH and other-eleven partitions.
-# Each owns its lock, day files, gzip, summaries and log. Kraken workers share a read-only legacy gate.
+# Each owns its lock, day files, gzip, summaries and log.
 if [ -f /data/recorder/xv_tops.py ]; then
   for v in binance bybit okx kraken-btc-eth kraken-other; do
     if held "/data/tape/.xv-$v.lock"; then
@@ -40,30 +43,7 @@ if [ -f /data/recorder/xv_tops.py ]; then
     fi
   done
 fi
-# archive mirror: an unfinished stage 1 resumes now from its existing manifest (no re-listing); the
-# nightly sync loop (15:30 UTC) re-lists only completed stages
-if [ -f /data/archive/mirror.py ]; then
-  if [ ! -f /data/archive/manifests/stage1.complete ]; then
-    if held /data/archive/.lock; then
-      echo "archive fetch already running"
-    else
-      nohup setsid "$PY" -I /data/archive/mirror.py fetch 1 >> /data/archive/mirror.out 2>&1 < /dev/null &
-      echo "archive stage 1 fetch started (pid $!)"
-    fi
-  fi
-  if held /data/archive/.loop.lock; then
-    echo "archive sync loop already running"
-  else
-    nohup setsid "$PY" -I /data/archive/mirror.py loop >> /data/archive/mirror.out 2>&1 < /dev/null &
-    echo "archive sync loop started"
-  fi
-fi
-# Bybit/OKX history mirror (venues.py): enabled venues from /data/archive/venues.enabled, OKX only without it
-if [ -f /data/archive/start-venues.sh ]; then
-  sh /data/archive/start-venues.sh
-fi
-
-# Public streams, ratios, nightly archives and reconciliation have independent owners.
+# Public streams, ratios, history tools and reconciliation have independent owners.
 if [ -f /data/recorder/start-public-market.sh ]; then
   sh /data/recorder/start-public-market.sh || echo "public-market startup FAILED; see /data/recorder/public-market-run/startup.log"
 fi

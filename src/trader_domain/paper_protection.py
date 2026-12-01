@@ -7,21 +7,25 @@ Its caller must join these bytes to the original committed PRIMARY obligation.
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from typing import Any
+from fractions import Fraction
+from typing import TYPE_CHECKING, Any
 
 from pydantic import TypeAdapter
 
 from trader_domain.binance_write import build_write_request, frame_sha256
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exchange_models import OrderKind as JournalOrderKind
-from trader_domain.exec_ids import DispatchPurpose
+from trader_domain.exchange_models import OrderStatus
+from trader_domain.exec_ids import DispatchPurpose, Ownership
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import TradeRecord
 from trader_domain.exec_plan import PlanFacts
+from trader_domain.financial_job_scope import once_by_bytes
 from trader_domain.guard_wire import GateEffect, GateOrigin, WriteRequest, decode, encode
 from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_verdict import ApprovedOrderIntent
+from trader_domain.user_events import OrderEvent
 from trader_domain.venue_models import (
     AlgoRequest,
     CancelRequest,
@@ -31,7 +35,45 @@ from trader_domain.venue_models import (
 )
 from trader_domain.venue_write_binding import WriteOperation
 
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable
+
+    from trader_domain.paper_ports import PaperDelivery
+    from trader_domain.venue_core import CoreOrder
+    from trader_domain.venue_models import VenueFill
+
 _PUBLICATION_HEX_LENGTH = 64
+
+
+@dataclass(frozen=True, slots=True)
+class PrimaryPlanFields:
+    """Strictly decoded immutable PRIMARY plan DATA, never current origin authority."""
+
+    approval: ApprovedOrderIntent
+    spec: InstrumentRiskSpec
+    facts: PlanFacts
+    request: OrderRequest
+
+
+@dataclass(slots=True)
+class _LastPlanFields:
+    text: str | None = None
+    value: PrimaryPlanFields | None = None
+
+
+def primary_plan_fields(text: str, build: Callable[[], PrimaryPlanFields]) -> PrimaryPlanFields:
+    """Reuse only the last exact plan's immutable fields inside this owned job.
+
+    One constant-key slot replaces its previous value, including during full
+    recovery; it never retains every historical plan. Outside the existing
+    financial job scope each call builds afresh. A failed build installs nothing.
+    """
+    last = once_by_bytes("paper_protection.primary_plan_fields_last", "", _LastPlanFields)
+    if last.text == text and last.value is not None:
+        return last.value
+    value = build()
+    last.text, last.value = text, value
+    return value
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,7 +98,16 @@ def _document(raw: str) -> dict[str, Any]:
     return data
 
 
-def protection_journal_data(text: str) -> ProtectionJournalData:  # noqa: C901, PLR0912, PLR0915 -- One closed schema joins the original plan, cover and immutable SYSTEM wire.
+def protection_journal_data(text: str) -> ProtectionJournalData:
+    """Decode equal immutable protection DATA once inside this synchronous job."""
+    return once_by_bytes(
+        "paper_protection.protection_journal_data",
+        text,
+        lambda: _protection_journal_data_full(text),
+    )
+
+
+def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa: C901, PLR0912, PLR0915 -- One closed schema joins the original plan, cover and immutable SYSTEM wire.
     data = _document(text)
     fields = {
         "format",
@@ -98,13 +149,26 @@ def protection_journal_data(text: str) -> ProtectionJournalData:  # noqa: C901, 
         or plan["format"] != "trader.native-plan-origin.v1"
     ):
         raise ValueError("PAPER_PROTECTION_ORIGINAL_PLAN_REQUIRED")
-    approval = TypeAdapter(ApprovedOrderIntent).validate_json(plan["approval_json"], strict=True)
-    spec = TypeAdapter(InstrumentRiskSpec).validate_json(plan["spec_json"], strict=True)
-    facts = TypeAdapter(PlanFacts).validate_json(plan["facts_json"], strict=True)
-    entry = TypeAdapter(OrderRequest).validate_json(plan["request_json"], strict=True)
+
+    def build_plan() -> PrimaryPlanFields:
+        approval = TypeAdapter(ApprovedOrderIntent).validate_json(
+            plan["approval_json"], strict=True
+        )
+        spec = TypeAdapter(InstrumentRiskSpec).validate_json(plan["spec_json"], strict=True)
+        facts = TypeAdapter(PlanFacts).validate_json(plan["facts_json"], strict=True)
+        entry = TypeAdapter(OrderRequest).validate_json(plan["request_json"], strict=True)
+        approval.verify()
+        return PrimaryPlanFields(approval, spec, facts, entry)
+
+    decoded_plan = primary_plan_fields(data["plan_json"], build_plan)
+    approval, spec, facts, entry = (
+        decoded_plan.approval,
+        decoded_plan.spec,
+        decoded_plan.facts,
+        decoded_plan.request,
+    )
     primary = DispatchRecord.from_body(_document(plan["record_json"]))
     record = DispatchRecord.from_body(_document(data["record_json"]))
-    approval.verify()
     trade = TypeAdapter(TradeRecord).validate_json(canonical_bytes(cover["trade"]), strict=True)
     binding = cover["binding"]
     if type(binding) is not dict or entry.envelope is None:
@@ -162,7 +226,6 @@ def protection_journal_data(text: str) -> ProtectionJournalData:  # noqa: C901, 
             or canonical_bytes(algo["request"]) != data["request_json"].encode("ascii")
             or request.envelope != envelope
             or record.kind is not JournalOrderKind.ALGO
-            or record.safety_exit
             or not (request.reduce_only or request.close_position)
         ):
             raise ValueError("PAPER_PROTECTION_ORIGINAL_STOP_REQUEST_REQUIRED")
@@ -194,7 +257,6 @@ def protection_journal_data(text: str) -> ProtectionJournalData:  # noqa: C901, 
         own.update(client for _store, client in cover.get("extras", ()))
         if (
             record.kind is not None
-            or record.safety_exit
             or record.reduce_only
             or request.client_id not in own
             or request.venue_order_id is not None
@@ -252,3 +314,92 @@ def protection_journal_data(text: str) -> ProtectionJournalData:  # noqa: C901, 
         record,
         data["outcome_json"],
     )
+
+
+def _child_event_matches(event: OrderEvent, child: CoreOrder) -> bool:
+    request = child.request
+    return (
+        (event.stamp.scope, event.key, event.order_id, event.client_id, event.side)
+        == (request.scope, request.key, child.order_id, request.client_id, request.side)
+        and event.original_quantity == request.quantity
+        and event.reduce_only is True
+    )
+
+
+def _child_fill_index(
+    event: OrderEvent, amounts: dict[str, tuple[int, Fraction, VenueFill]]
+) -> int:
+    if (
+        event.status is OrderStatus.NEW
+        and event.trade_id is None
+        and event.cumulative_quantity == 0
+    ):
+        return 0
+    point = None if event.trade_id is None else amounts.get(event.trade_id)
+    if (
+        point is None
+        or event.cumulative_quantity is None
+        or Fraction(event.cumulative_quantity) != point[1]
+        or (event.last_quantity, event.last_price) != (point[2].quantity, point[2].price)
+    ):
+        raise ValueError("PAPER_PROTECTION_CHILD_PROGRESS_FILL_CHANGED")
+    return point[0]
+
+
+def _child_terminal_follows(
+    child: CoreOrder,
+    later: Iterable[PaperDelivery],
+    amounts: dict[str, tuple[int, Fraction, VenueFill]],
+    observed: int,
+) -> bool:
+    for delivery in later:
+        row = delivery.event
+        if not isinstance(row, OrderEvent) or row.order_id != child.order_id:
+            continue
+        if not _child_event_matches(row, child):
+            raise ValueError("PAPER_PROTECTION_CHILD_PROGRESS_IDENTITY_REQUIRED")
+        if row.trade_id is not None or row.status is OrderStatus.NEW:
+            next_index = _child_fill_index(row, amounts)
+            if not observed <= next_index <= observed + 1:
+                raise ValueError("PAPER_PROTECTION_CHILD_PROGRESS_DELIVERY_GAP")
+            observed = next_index
+        if row.status is child.status:
+            return observed == len(amounts) and row.cumulative_quantity == child.executed_quantity
+    return False
+
+
+def terminal_child_fill_prefix(
+    event: OrderEvent,
+    child: CoreOrder,
+    fills: tuple[VenueFill, ...],
+    later: Iterable[PaperDelivery],
+) -> int:
+    """Prove the received prefix and its remaining native events within the same Saved."""
+    request = child.request
+    identity = (request.scope, request.key, child.order_id, request.client_id, request.side)
+    if (
+        child.status not in {OrderStatus.FILLED, OrderStatus.CANCELED, OrderStatus.EXPIRED}
+        or not request.reduce_only
+        or event.status not in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}
+        or child.ownership is not Ownership.OWN
+        or not _child_event_matches(event, child)
+    ):
+        raise ValueError("PAPER_PROTECTION_CHILD_PROGRESS_IDENTITY_REQUIRED")
+    total = Fraction(0)
+    amounts: dict[str, tuple[int, Fraction, VenueFill]] = {}
+    for index, fill in enumerate(fills, start=1):
+        if (
+            (fill.scope, fill.key, fill.order_id, fill.client_id, fill.side) != identity
+            or fill.ownership is not Ownership.OWN
+            or fill.trade_id in amounts
+        ):
+            raise ValueError("PAPER_PROTECTION_CHILD_PROGRESS_FILL_CHANGED")
+        total += Fraction(fill.quantity)
+        amounts[fill.trade_id] = index, total, fill
+    if total != child.executed_quantity:
+        raise ValueError("PAPER_PROTECTION_CHILD_PROGRESS_TOTAL_CHANGED")
+
+    prefix = _child_fill_index(event, amounts)
+    if not _child_terminal_follows(child, later, amounts, prefix):
+        raise ValueError("PAPER_PROTECTION_CHILD_TERMINAL_DELIVERY_REQUIRED")
+    return prefix

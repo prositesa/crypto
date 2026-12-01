@@ -35,6 +35,7 @@ from tests.unit.service.test_native_paper_fresh_bootstrap import (
     FUNCTIONAL_NS,
     _gate_original_history,
     _quiesce_peer_at_original_bootstrap,
+    _resume_peer_at_fresh_restore,
     _start_with_original_peer_drain,
 )
 from tests.unit.store.test_native_configuration import _seed_data
@@ -58,7 +59,8 @@ from trader.risk.engine import RiskEngine
 from trader.risk.inputs import RepositoryClock, RiskCollector
 from trader.risk.native_paper import NativePaperRiskRepository, encode_paper_root
 from trader.store import core_database_settings
-from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
+from trader.store.audit_db import AuditContext, AuditHead, AuditIntegrityError, AuditLog
+from trader.store.grade import SqliteGradeRecord
 from trader.store.migrate import paper_database_settings
 from trader.store.repos import paper as defining_store
 from trader.store.repos.base import RepositoryConflictError
@@ -374,49 +376,82 @@ async def _actual_setting_chain(
     *,
     observe_cost: bool = True,
     observe_pages: bool = False,
+    observe_market: bool = False,
 ) -> AsyncIterator[_ActualSettingChain]:
-    async with actor_cases._controlled_manual_chain(
-        active, initial, observe_cost=observe_cost, observe_pages=observe_pages
-    ) as original:
-        case = active.case
-        records = NativePaperOrderRecords(case.runtime, original.admission)
-        unavailable = actor_cases._NoVenueAcknowledgement()
-        planning = original.plans._owned()
-        engine = ExecEngine(
-            clock=case.paper.owner.clock,
-            journal=records,
-            writes=planning.venue,
-            rows=WRITE_TABLE,
-            admission=original.admission,
-            plans=original.plans,
-            uncertainty=actor_cases._ActualUncertainty(case.clock),
-            orders=records,
-            oms=unavailable,
-            outcomes=unavailable,
-            occupancy=actor_cases._ActualPaperOccupancy(records),
-            intake=original.intake,
-            timing=actor_cases._registered_timing(active),
-            boot_id=read_boot_id(),
-            settlement=records,
-            system=records.system_ledger(),
-        )
-        engine.bind_order_machine(records)
-        records.bind_engine(engine)
-        prices = NativePaperContractPrices(planning.market, clock_bundle=case.clock)
-        try:
-            coordinator = NativePaperSettings(
-                runtime=case.runtime, records=records, plans=original.plans
+    with pytest.MonkeyPatch.context() as lifetime:
+        async with actor_cases._controlled_manual_chain(
+            active, initial, observe_cost=observe_cost, observe_pages=observe_pages
+        ) as original:
+            case = active.case
+            original_close = original.admission.close
+
+            def close() -> None:
+                failure = case.close_error
+                if failure is None:
+                    original_close()
+                    return
+                assert case.runtime._failure is failure
+                assert case.runtime._closed
+                assert case.runtime._retired
+                assert case.runtime._job.physical_reaped
+                with pytest.raises(RuntimeError) as refusal_1:
+                    original_close()
+                assert refusal_1.value.args == ("PAPER_RUNTIME_LIFETIME_CHANGED",)
+
+            lifetime.setattr(original.admission, "close", close)
+            records = NativePaperOrderRecords(case.runtime, original.admission)
+            unavailable = actor_cases._NoVenueAcknowledgement()
+            planning = original.plans._owned()
+            engine = ExecEngine(
+                clock=case.paper.owner.clock,
+                journal=records,
+                writes=planning.venue,
+                rows=WRITE_TABLE,
+                admission=original.admission,
+                plans=original.plans,
+                uncertainty=actor_cases._ActualUncertainty(case.clock),
+                orders=records,
+                oms=unavailable,
+                outcomes=unavailable,
+                occupancy=actor_cases._ActualPaperOccupancy(records),
+                intake=original.intake,
+                timing=actor_cases._registered_timing(active),
+                boot_id=read_boot_id(),
+                settlement=records,
+                system=records.system_ledger(),
             )
+            engine.bind_order_machine(records)
+            records.bind_engine(engine)
+            prices = NativePaperContractPrices(planning.market, clock_bundle=case.clock)
             try:
-                case.financial.bind_entry(records, original.plans, prices)
-                yield _ActualSettingChain(original, records, engine, coordinator)
-            finally:
+                coordinator = NativePaperSettings(
+                    runtime=case.runtime, records=records, plans=original.plans
+                )
                 try:
-                    await case.financial.quiesce_economic()
+                    case.financial.bind_entry(records, original.plans, prices)
+                    if observe_market:
+                        # As NativePaperExecution._prepare_settings: real MARKET before intake.
+                        # Other callers keep ownership of their own observation by default.
+                        try:
+                            await actor_cases._resume_declared_peer(original)
+                            deadline = (
+                                case.paper.owner.clock.monotonic_ns()
+                                + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+                            )
+                            await actor_cases._observe_market_as_production(original, deadline)
+                            yield _ActualSettingChain(original, records, engine, coordinator)
+                        finally:
+                            case.peer_quiet[0] = True
+                            case.peer_emitting[0] = False
+                    else:
+                        yield _ActualSettingChain(original, records, engine, coordinator)
                 finally:
-                    coordinator.close()
-        finally:
-            prices.close()
+                    try:
+                        await case.financial.quiesce_economic()
+                    finally:
+                        coordinator.close()
+            finally:
+                prices.close()
 
 
 @asynccontextmanager
@@ -512,7 +547,7 @@ def test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_on
     async def scenario() -> None:
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
-            _actual_setting_chain(active, initial_inputs) as actual,
+            _actual_setting_chain(active, initial_inputs, observe_market=True) as actual,
         ):
             original = actual.original
             case = active.case
@@ -610,7 +645,7 @@ def test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_deb
     async def scenario() -> None:
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
-            _actual_setting_chain(active, initial_inputs) as actual,
+            _actual_setting_chain(active, initial_inputs, observe_market=True) as actual,
         ):
             original = actual.original
             key = DispatchKey(original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
@@ -738,7 +773,7 @@ def test_genuine_created_system_origin_is_readonly_current_machine_data(
     async def scenario() -> None:
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
-            _actual_setting_chain(active, initial_inputs) as actual,
+            _actual_setting_chain(active, initial_inputs, observe_market=True) as actual,
         ):
             original = actual.original
             assert original.intent.origin is IntentOrigin.MANUAL
@@ -882,7 +917,7 @@ def _original_recovery_timing(case: InitialCase) -> ExecTiming:
         recv_window_write_ms=number("exec.recv_window_write_ms"),
         acceptance_margin_ms=number("exec.acceptance_margin_ms"),
         gate_write_timeout_ms=number("exec.gate.write_timeout_ms"),
-        max_clock_uncertainty_ms=number("time.max_uncertainty_ms"),
+        max_clock_uncertainty_ms=case.clock.service.policy.max_uncertainty_ms,
     )
 
 
@@ -907,10 +942,12 @@ def test_genuine_created_system_closes_and_reopens_same_sqlite_for_original_o2_o
     async def create() -> tuple[DispatchRecord, PaperSaved, tuple[tuple[str, PaperRiskEvent], ...]]:
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
-            _actual_setting_chain(active, initial_inputs) as actual,
+            _actual_setting_chain(active, initial_inputs, observe_market=True) as actual,
         ):
             original = actual.original
             assert original.intent.origin is IntentOrigin.MANUAL
+            before_saved = original.plans._owned().venue._saved
+            assert before_saved is not None
             deadline = (
                 active.case.paper.owner.clock.monotonic_ns()
                 + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
@@ -933,8 +970,7 @@ def test_genuine_created_system_closes_and_reopens_same_sqlite_for_original_o2_o
             assert len(history.latest) == 1
             saved = history.latest[0]
             assert saved is not None
-            assert saved.transition.operation == "GENESIS"
-            assert saved.revision == 1
+            assert saved == before_saved
             assert not active.case.owner._works
             return record, saved, await _original_case_events(active.case)
 
@@ -1123,6 +1159,7 @@ async def _reopen_actual_economic_case(  # noqa: PLR0912, PLR0915 -- Original ge
                     _quiesce_peer_at_original_bootstrap(
                         emitting, bootstrap_entered, response_gate
                     ) as (cuts, entered),
+                    _resume_peer_at_fresh_restore(emitting, source),
                     initial_cases.observe_original_setup_failure(),
                     _observe_economic_restore(financial, runtime, restore_mode),
                 ):
@@ -1240,6 +1277,88 @@ def _observe_economic_restore(financial: object, runtime: object, mode: str) -> 
         assert calls == [True]
 
 
+async def _census_after_required_startup_grade(inputs: InitialInputs, previous: object) -> object:
+    """Verify the actual reopened Writer's required audit before any readonly replay."""
+    assert type(previous) is tuple
+    assert len(previous) == 4
+    old_head = previous[0]
+    assert type(old_head) is AuditHead
+    assert old_head.database_name == "paper.db"
+    owner = inputs[3]._paper
+    assert owner is not None
+
+    def capture(writer: WriterConnection) -> object:
+        head = AuditLog(writer, owner.clock).verify()
+        assert writer.query("SELECT row_hash FROM audit_log WHERE seq=?", (old_head.sequence,)) == [
+            (old_head.row_hash,)
+        ]
+        tail = writer.query(
+            "SELECT seq,database_name,book,actor,component,action,user,ai_provider,ai_model,"
+            "input_ref,decision,risk_result,execution_result,prev_hash,row_hash,payload_json,"
+            "ts_utc_ns,ts_ns,risk_record_hash FROM audit_log WHERE seq>? ORDER BY seq",
+            (old_head.sequence,),
+        )
+        assert len(tail) == 1
+        (
+            sequence,
+            database,
+            book,
+            actor,
+            component,
+            action,
+            user,
+            provider,
+            model,
+            input_ref,
+            decision,
+            risk,
+            execution,
+            previous_hash,
+            row_hash,
+            payload,
+            utc_ns,
+            legacy_ns,
+            risk_record_hash,
+        ) = tail[0]
+        assert (database, book, actor, component, action) == (
+            "paper.db",
+            "PAPER",
+            "SYSTEM",
+            "execution.store.startup",
+            "SQLITE_STARTUP_GRADE",
+        )
+        assert (user, provider, model, input_ref, decision, risk, execution, risk_record_hash) == (
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+        )
+        assert previous_hash == old_head.row_hash
+        assert row_hash == head.row_hash
+        assert sequence == head.sequence
+        assert type(payload) is str
+        grade = SqliteGradeRecord.model_validate_json(payload, strict=True)
+        assert loads_strict(payload.encode("ascii")) == grade.to_audit_payload()
+        assert type(utc_ns) is int
+        assert utc_ns == legacy_ns
+        physical = (
+            head,
+            tuple(
+                writer.query("SELECT seq,kind,event_id,audit_seq FROM event_outbox ORDER BY seq")
+            ),
+            tuple(writer.query("SELECT * FROM paper_order")),
+            tuple(writer.query("SELECT * FROM paper_fill")),
+        )
+        assert physical[1:] == previous[1:]
+        return physical
+
+    return await owner.run(capture)
+
+
 @pytest.mark.parametrize(
     "restore_mode",
     ["none", "intervening_commit"],
@@ -1252,7 +1371,7 @@ def test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history
     async def commit_setting() -> tuple[PaperSaved, bytes, bytes, object, object]:
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
-            _actual_setting_chain(active, initial_inputs) as actual,
+            _actual_setting_chain(active, initial_inputs, observe_market=True) as actual,
         ):
             original = actual.original
             assert original.intent.origin is IntentOrigin.MANUAL
@@ -1286,16 +1405,21 @@ def test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history
             _assert_actual_setting_history(
                 await _original_case_events(active.case), key, result.leverage
             )
-            return (
+            retained = (
                 saved,
                 encode_financial(history.financial),
                 encode_paper_root(active.case.owner._capture_root()),
                 active.case.owner.machine_snapshot(),
-                await initial_cases.physical_census(active.case),
             )
+        # Original fixture teardown has completed before the original Writer/SQLite closes.
+        assert active.case.runtime._job.physical_reaped
+        return (*retained, await initial_cases.physical_census(active.case))
 
     saved, financial, root, machine, physical = asyncio.run(commit_setting())
     with _same_actual_sqlite_store(initial_inputs) as restored_inputs:
+        # Actual open_paper has written its required startup grade. Capture before
+        # loading/replaying retained history, then require ENTIRE census equality.
+        physical = asyncio.run(_census_after_required_startup_grade(restored_inputs, physical))
 
         async def restore() -> None:
             async with _reopen_actual_economic_case(
@@ -1544,6 +1668,10 @@ async def _assert_failed_full_retirement(
     case = observed.case
     assert caught is observed.error
     assert observed.work is not None
+    with pytest.raises(type(caught), match="^" + re.escape(str(caught)) + "$") as closed:
+        await case.runtime.close()
+    assert closed.value is caught
+    case.close_error = caught
     assert observed.accounted == observed.retired == 1
     assert case.runtime._failure is caught
     assert case.runtime._job.physical_reaped
@@ -1555,10 +1683,6 @@ async def _assert_failed_full_retirement(
     assert case.owner._closed
     # Read the unchanged physical files through their SAME original Writer.
     assert await case.paper.owner.run(case.paper._fingerprint) == observed.fingerprint
-    with pytest.raises(type(caught), match="^" + re.escape(str(caught)) + "$") as closed:
-        await case.runtime.close()
-    assert closed.value is caught
-    case.close_error = caught
 
 
 def _functional_system_source_error_inputs(initial_inputs: InitialInputs) -> InitialInputs:
@@ -1591,66 +1715,46 @@ async def _exercise_genuine_system_source_error(
 ) -> None:
     body_error, active = None, None
     observed: _PostFullSourceObservation | None = None
-    body_complete, expected_cleanup, original_close = False, 0, NativePaperEntryAdmission.close
-
-    def close(admission: NativePaperEntryAdmission) -> None:
-        nonlocal expected_cleanup
-        if admission is actual.original.admission and body_complete:
-            assert observed is not None
-            assert expected_cleanup == 0
-            assert actual.original.active.case.close_error is observed.error
-            assert actual.original.active.case.runtime._failure is observed.error
-            with pytest.raises(RuntimeError, match=r"^PAPER_RUNTIME_LIFETIME_CHANGED$") as refused:
-                original_close(admission)
-            assert type(refused.value) is RuntimeError
-            assert refused.value.args == ("PAPER_RUNTIME_LIFETIME_CHANGED",)
-            expected_cleanup += 1
-        else:
-            original_close(admission)
+    body_complete = False
 
     try:
-        with monkeypatch.context() as patch:
-            async with (
-                read_cases._active_case(initial_inputs, monkeypatch) as active,
-                _actual_setting_chain(active, initial_inputs) as actual,
-            ):
-                patch.setattr(NativePaperEntryAdmission, "close", close)
-                try:
-                    original = actual.original
-                    deadline = active.case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_NS
-                    intake = await original.intake.evaluate(
-                        original.intent,
-                        actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
-                    )
-                    assert intake.answer is not None, ("BEFORE_SYSTEM_P4", intake.refusal)
-                    assert intake.answer.approval is not None, intake.answer.verdict
-                    intake.answer.approval.verify()
-                    with _fail_actual_post_full_source(active.case, "system") as observed:
-                        with pytest.raises(_PostFullSourceError) as caught:
-                            await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
-                        await _assert_failed_full_retirement(observed, caught.value)
-                    key = DispatchKey(
-                        original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0
-                    )
-                    machine = active.case.owner.machine_snapshot()
-                    assert dict(machine.dispatch_states)[key] == "CREATED"
-                    assert key not in dict(machine.orders)
-                    events = await actor_cases._actual_paper_risk_events(active)
-                    assert _actual_setting_phases(events) == ("TX1",)
-                    assert machine.publication_id == events[-1][0]
-                except BaseException as primary:
-                    body_error = primary
-                    raise
-                else:
-                    body_complete = True
-        assert (expected_cleanup, actual.original.cycle.phases[-1]) == (1, "COMPLETED")
+        async with (
+            read_cases._active_case(initial_inputs, monkeypatch) as active,
+            _actual_setting_chain(active, initial_inputs, observe_market=True) as actual,
+        ):
+            try:
+                original = actual.original
+                deadline = active.case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_NS
+                intake = await original.intake.evaluate(
+                    original.intent,
+                    actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+                )
+                assert intake.answer is not None, ("BEFORE_SYSTEM_P4", intake.refusal)
+                assert intake.answer.approval is not None, intake.answer.verdict
+                intake.answer.approval.verify()
+                with _fail_actual_post_full_source(active.case, "system") as observed:
+                    with pytest.raises(_PostFullSourceError) as caught:
+                        await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+                    await _assert_failed_full_retirement(observed, caught.value)
+                key = DispatchKey(original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
+                machine = active.case.owner.machine_snapshot()
+                assert dict(machine.dispatch_states)[key] == "CREATED"
+                assert key not in dict(machine.orders)
+                events = await actor_cases._actual_paper_risk_events(active)
+                assert _actual_setting_phases(events) == ("TX1",)
+                assert machine.publication_id == events[-1][0]
+            except BaseException as primary:
+                body_error = primary
+                raise
+            else:
+                body_complete = True
+        assert actual.original.cycle.phases[-1] == "COMPLETED"
     except BaseException as cleanup:
         cleanup.add_note(
             "SYSTEM-SOURCE-ERROR-CONTROL "
             + repr(
                 {
                     "body_complete": body_complete,
-                    "expected_admission_cleanup": expected_cleanup,
                     "body_error_type": None if body_error is None else type(body_error).__name__,
                     "injected_work": observed is not None and observed.work is not None,
                     "accounted": None if observed is None else observed.accounted,

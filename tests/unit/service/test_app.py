@@ -1142,6 +1142,9 @@ def test_native_default_public_reads_survive_missing_execution_without_effect_au
     base = settings_at(tmp_path)
     journal_key = next(k for k in PHASE_5_JOURNAL_KEYS if k.name == "exec.journal.db_timeout_ms")
     settings = build_settings(base.bootstrap, (row(journal_key, str(FUNCTIONAL_JOURNAL_WAIT_MS)),))
+    # This UID1000 Core/public-read case has no installed UID1001 TOOL parent.
+    # E18 tests own that separate endpoint; keep its production custody guards intact.
+    monkeypatch.setattr(type(settings.bootstrap), "tool_socket_path", lambda _config: None)
     with_native_financial = scenario != "fresh_missing"
     cancel_pending = scenario == "live_pending_cancel"
     safety_entered, safety_release = Event(), Event()

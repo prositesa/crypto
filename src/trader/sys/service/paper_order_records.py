@@ -28,8 +28,10 @@ from trader.risk.native_paper import (
     native_paper_system_input_type,
 )
 from trader.risk.paper_prepared import _runtime_capture
+from trader.sys.service import paper_entry_cancel
 from trader.sys.service.paper_entry import NativePaperAdmittedEntry, NativePaperEntryAdmission
 from trader.sys.service.paper_entry import _owner as _admission_owner
+from trader.sys.service.paper_processing_waits import paper_processing_wait_ms
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord
@@ -63,6 +65,9 @@ if TYPE_CHECKING:
 
 @dataclass(slots=True)
 class _ActorState:
+    entry_cancels: dict[asyncio.Task[object], paper_entry_cancel.EntryCancelStage] = field(
+        default_factory=dict
+    )
     engine: weakref.ReferenceType[ExecEngine] | None = None
     plans: object | None = None
     boot_id: str | None = None
@@ -247,6 +252,11 @@ class NativePaperOrderRecords:
         task = asyncio.current_task()
         if task is None:
             raise InvalidCommit("PAPER_SYSTEM_SETTINGS_TASK_REQUIRED")
+        if task in owner.state.entry_cancels:
+            paper_entry_cancel.stage_current(self, task)
+            _enter_task(owner, engine, recovery=False)
+            owner.state.tasks[task] = replace(owner.state.tasks[task], system=True)
+            return
         if task not in owner.state.settings:
             if engine._submitted or task in owner.state.tasks:
                 raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_FRESH_RECOVERY_REQUIRED")
@@ -257,6 +267,23 @@ class NativePaperOrderRecords:
             _system_recovery_task(self, owner, task)
             return
         _system_stage(self, owner, task)
+        _enter_task(owner, engine, recovery=False)
+        owner.state.tasks[task] = replace(owner.state.tasks[task], system=True)
+
+    def enter_entry_cancel_outcome(self, engine: ExecEngine) -> None:
+        """Enter only after the real cancel FULL and original terminal QUERY returned."""
+        owner = _owned(self)
+        port = owner.state.system
+        task = asyncio.current_task()
+        if (
+            task is None
+            or _engine(self, owner) is not engine
+            or port is None
+            or cast("object", engine._system) is not port
+        ):
+            raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_OUTCOME_ENGINE_REQUIRED")
+        _system_ledger_owner(port)
+        paper_entry_cancel.require_outcome_entry(self, task)
         _enter_task(owner, engine, recovery=False)
         owner.state.tasks[task] = replace(owner.state.tasks[task], system=True)
 
@@ -780,11 +807,6 @@ def _journal_capture_current(captured: _NativePaperJournalInput, *, caller: bool
         raise InvalidCommit("PAPER_JOURNAL_CAPTURE_ENGINE_BINDING_CHANGED")
 
 
-def _repository_originals(repository: NativePaperRiskRepository) -> None:
-    """SHIM-UNTIL-S17: the plain native actor registrar still names this helper."""
-    del repository
-
-
 def _setting_plan_methods(owner: _ActorOwner) -> dict[str, FunctionType]:
     from trader.sys.service.paper_plans import NativePaperPlans  # noqa: PLC0415 -- Avoid the actor/plan import cycle.
 
@@ -944,12 +966,14 @@ def _system_stage(
     return stage
 
 
-def _system_request(
+def _system_request(  # noqa: C901, PLR0912 -- Keep old settings body and distinct zero-fill cancellation routing together.
     actor: NativePaperOrderRecords,
     record: DispatchRecord,
     phase: NativePaperSystemPhase,
     deadline_ns: int | None,
 ) -> _NativePaperSystemInput:
+    if record.key.purpose is DispatchPurpose.CANCEL_ENTRY:
+        return paper_entry_cancel.capture(actor, record, phase, deadline_ns)
     owner = _cleanup_owned(actor) if phase is NativePaperSystemPhase.O2 else _owned(actor)
     engine = _engine(actor, owner)
     task, lease = _task(actor, owner, engine)
@@ -966,7 +990,8 @@ def _system_request(
     wait = owner.runtime._settings.get(EXEC_REPORT_WAIT_MS)
     if type(wait) is not int or wait <= 0 or owner.runtime._report_wait != wait:
         raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_REPORT_WAIT_REQUIRED")
-    bound = now + wait * 1_000_000
+    processing_wait = paper_processing_wait_ms(wait)
+    bound = now + processing_wait * 1_000_000
     evidence = None
     if phase is NativePaperSystemPhase.TX1:
         if (
@@ -1059,7 +1084,7 @@ def _system_origin(
     ).decode("ascii")
 
 
-def _system_capture_current(  # noqa: C901 -- Separate issued recovery and send capture; original caller checks remain intact.
+def _system_capture_current(  # noqa: C901, PLR0912 -- Keep original recovery/send checks and distinct zero-fill cancellation capture.
     captured: _NativePaperSystemInput, *, caller: bool, current: bool
 ) -> None:
     kind = native_paper_system_input_type()
@@ -1078,6 +1103,9 @@ def _system_capture_current(  # noqa: C901 -- Separate issued recovery and send 
             _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_require_system_execution"
         )(captured)
     owner = _cleanup_owned(actor) if current else _retiring_owned(actor)
+    if captured.record.key.purpose is DispatchPurpose.CANCEL_ENTRY:
+        paper_entry_cancel.capture_current(captured, caller=caller, current=current)
+        return
     if captured in owner.state.recovery_captures:
         if captured.repository is not owner.repository or (
             caller and asyncio.current_task() is not task
@@ -1128,6 +1156,8 @@ def _system_capture_current(  # noqa: C901 -- Separate issued recovery and send 
 
 
 def _system_outcome_json(captured: _NativePaperSystemInput) -> str:
+    if captured.record.key.purpose is DispatchPurpose.CANCEL_ENTRY:
+        return paper_entry_cancel.outcome_json(captured)
     _system_capture_current(captured, caller=False, current=True)
     actor, task = captured.actor(), captured.task()
     if type(actor) is not NativePaperOrderRecords or task is None:
@@ -1156,6 +1186,9 @@ def _setting_source_method(owner: _ActorOwner, name: str) -> tuple[object, Funct
 
 
 def _finish_system_capture(captured: _NativePaperSystemInput) -> None:
+    if captured.record.key.purpose is DispatchPurpose.CANCEL_ENTRY:
+        paper_entry_cancel.finish_capture(captured)
+        return
     actor, task = captured.actor(), captured.task()
     if type(actor) is not NativePaperOrderRecords or task is None:
         raise InvalidCommit("PAPER_SYSTEM_FINISH_OWNER_REQUIRED")

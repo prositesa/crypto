@@ -633,6 +633,78 @@ def test_fills_join_their_orders_and_classify_native_ownership() -> None:
     }  # fmt: skip
 
 
+def test_native_fake_fill_joins_its_actual_order_through_all_orders() -> None:
+    """Actual placement/fill plus the real adapter join; no golden fill or CID."""
+    venue, clock = world()
+    client = own_id("ent", 1)
+    assert venue.handle(order_request(client_id=client)).status == 200
+    (original,) = tuple(venue.orders.values())
+    clock.advance_ns(1_000_000)
+    venue.fill(original.identity, "0.01", "60000", commission="0.24", commission_asset="USDT")
+    gate = AllowListGate(venue)
+    reader = reads(UM, gate, clock)
+    end = clock.now_utc_ns() // 1_000_000
+    result = run(
+        reader.fills_since(BTC_UM, original.created_ms, until_ms=end, deadline_ns=DEADLINE)
+    )
+    assert result.outcome.outcome_class is OutcomeClass.ACCEPTED
+    assert result.snapshot is not None
+    (fill,) = result.snapshot
+    assert fill.client_id == original.client_id == client
+    assert fill.order_id == str(original.identity)
+    assert fill.trade_id == str(venue.fills[0]["id"])
+    assert fill.ownership is Ownership.OWN
+    assert fill.quantity == Decimal("0.01")
+    assert fill.commission == Decimal("0.24")
+    assert fill.commission_asset == "USDT"
+    assert [request.read_id for request in gate.requests] == [
+        "BN-UM-R-USER-TRADES",
+        "BN-UM-R-ALL-ORDERS",
+    ]
+    assert [request.path for request in gate.built] == ["/fapi/v1/userTrades", "/fapi/v1/allOrders"]
+    assert dict(gate.requests[1].params) == {
+        "symbol": "BTCUSDT",
+        "startTime": str(original.created_ms),
+        "endTime": str(end),
+        "limit": str(ORDER_PAGE),
+    }
+    assert len(venue.orders) == len(venue.fills) == 1
+    assert sum(row.method == "POST" for row in venue.log) == 1
+
+
+def test_fake_fapi_all_orders_uses_retained_creation_window_and_limit() -> None:
+    """Window and page selection never manufacture a different order body."""
+    venue, clock = world()
+    assert venue.handle(order_request(client_id="history-first")).status == 200
+    (first,) = tuple(venue.orders.values())
+    clock.advance_ns(1_000_000)
+    assert venue.handle(order_request(client_id="history-second")).status == 200
+    first, second = tuple(venue.orders.values())
+    cases: tuple[tuple[int, int, int, list[dict[str, object]]], ...] = (
+        (first.created_ms, first.created_ms, 10, [first.body()]),
+        (second.created_ms, second.created_ms, 10, [second.body()]),
+        (first.created_ms, second.created_ms, 1, [first.body()]),
+        (second.created_ms + 1, second.created_ms + 1, 10, []),
+    )
+    before = tuple(order.body() for order in venue.orders.values())
+    for start, end, limit, expected in cases:
+        reply = venue.handle(
+            WireRequest(
+                "GET",
+                "/fapi/v1/allOrders",
+                (
+                    ("symbol", "BTCUSDT"),
+                    ("startTime", str(start)),
+                    ("endTime", str(end)),
+                    ("limit", str(limit)),
+                ),
+            )
+        )
+        assert reply.status == 200
+        assert reply.json() == expected
+    assert tuple(order.body() for order in venue.orders.values()) == before
+
+
 def test_history_windows_over_seven_days_and_full_pages_are_never_short_results() -> None:
     reader = reads(UM, GoldenGate({"BN-UM-R-ALL-ORDERS": ALL_ORDERS * 1}))
     wide = run(reader.orders_since(BTC_UM, 0, until_ms=7 * 86_400_000, deadline_ns=DEADLINE))

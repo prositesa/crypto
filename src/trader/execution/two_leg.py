@@ -285,7 +285,7 @@ class ExecKeys:
     exec.indeterminate.recheck_ms (the query cadence of an UNKNOWN entry), exec.report_wait_ms
     (the bound of one port call) and exec.retry.entry_attempts, which must stay 0 (N3)."""
 
-    verify_deadline_ms: int = 5_000
+    verify_deadline_ms: int = 10_000
     reduce_only_attempts: int = 3
     backoff_ms: tuple[int, ...] = (200, 400, 800)
     recheck_ms: int = 1_000

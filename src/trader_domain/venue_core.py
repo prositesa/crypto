@@ -722,8 +722,12 @@ class VenueCore:
     def cancel(self, order_id: str) -> CoreOrder:
         row = self.orders[order_id]
         if row.status in _ACTIVE:
-            row = replace(row, status=OrderStatus.CANCELED, updated_ns=self._now())
+            now = self._now()
+            if now < self._last_time:
+                raise ValueError("synthetic exchange time cannot move backwards")
+            row = replace(row, status=OrderStatus.CANCELED, updated_ns=now)
             self.orders[order_id] = row
+            self._last_time = now
         return row
 
     def _post_only_crosses(self, request: OrderRequest) -> bool:
@@ -1154,8 +1158,12 @@ class VenueCore:
     def cancel_conditional(self, algo_id: str) -> CoreAlgo:
         row = self.algos[algo_id]
         if row.status is AlgoStatus.NEW:
-            row = replace(row, status=AlgoStatus.CANCELED, updated_ns=self._now())
+            now = self._now()
+            if now < self._last_time:
+                raise ValueError("synthetic exchange time cannot move backwards")
+            row = replace(row, status=AlgoStatus.CANCELED, updated_ns=now)
             self.algos[algo_id] = row
+            self._last_time = now
         return row
 
     def refuse_when_triggered(self, algo_id: str) -> None:

@@ -191,7 +191,7 @@ def test_a_leg_gets_an_ext4_basetemp_volume_and_its_own_hypothesis_volume(leg: s
     assert f"type=volume,source=trader-linux-hyp-{leg},target=/work/.cache/hypothesis" in options
     assert spec.user == "0:0"
     assert spec.command[:5] == (
-        "/opt/venv/bin/python",
+        "/usr/local/bin/python3.14",
         "-I",
         "/src/scripts/linux_uid_peer_fixture.py",
         "--lifetime=21630",  # PYTEST_TIMEOUT_S 21600 + FIXTURE_GRACE_S 30
@@ -1521,7 +1521,7 @@ def test_uid_fixture_preserves_every_original_spec_field_except_bootstrap() -> N
     wrapped = gate.uid_fixture_spec(original, 5400)
     assert wrapped.user == "0:0"
     assert wrapped.command[:5] == (
-        "/opt/venv/bin/python",
+        "/usr/local/bin/python3.14",
         "-I",
         "/src/scripts/linux_uid_peer_fixture.py",
         "--lifetime=5430",
@@ -1529,6 +1529,15 @@ def test_uid_fixture_preserves_every_original_spec_field_except_bootstrap() -> N
     )
     assert wrapped.command[5:] == original.command
     assert replace(wrapped, command=original.command, user=original.user) == original
+    socket_file = "tests/integration/service/test_socket_linux.py"
+    assert not gate._e18_selected(
+        (f"{socket_file}::test_socketpair_observes_real_kernel_pid_uid_and_gid",)
+    )
+    assert gate._e18_selected((socket_file,))
+    assert gate._e18_selected(("tests/integration/service",))
+    assert gate._e18_selected(
+        (f"{socket_file}::test_real_uid1000_reaches_core_owned_tool_but_not_core_socket",)
+    )
 
 
 def test_uid_fixture_leaves_tools_at_original_uid_and_command() -> None:

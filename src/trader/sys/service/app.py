@@ -27,6 +27,8 @@ from trader.config.errors import ConfigError
 from trader.config.keys import (
     AI_AAL_RECOVER_HOLD_S,
     AI_HEALTH_EVIDENCE_MAX_AGE_S,
+    EXEC_INTAKE_AI_MAX_PER_MIN,
+    EXEC_REPORT_WAIT_MS,
     PHASE_5_JOURNAL_KEYS,
     RUNTIME_DB_BUSY_TIMEOUT_MS,
     RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES,
@@ -51,7 +53,8 @@ from trader.sys.service.runtime_inputs import (
     RuntimeInputsPendingError,
     RuntimeInputsUnavailableError,
 )
-from trader.sys.service.server import CoreServer, PublicMarketHub
+from trader.sys.service.server import CoreServer, PublicMarketHub, ToolServer
+from trader.sys.service.tool_intake import ToolIntake
 from trader_domain.ai_health import AiHealthPort, UnknownAiHealth
 from trader_domain.clock import NS_PER_S, Clock, SystemClock
 from trader_domain.clock_service import OwnedExchangeTime
@@ -410,6 +413,7 @@ class _ResourceClose:
     def __init__(self, ports: ServicePorts) -> None:
         self._ports = ports
         self.execution: AsyncOmsRuntime | None = None
+        self.tool: ToolServer | None = None
         self.market = AsyncExitStack()
         self.startup: asyncio.Task[None] | None = None
         self.stopping = False
@@ -445,6 +449,8 @@ class _ResourceClose:
     async def _run(self) -> None:  # noqa: C901, PLR0912, PLR0915 -- One explicit borrower-before-Store/vault retirement chain.
         failures: list[BaseException] = []
         self.stopping = True
+        if self.tool is not None:
+            await self.tool.close()
         bootstrap = self._ports.bootstrap
         if bootstrap is not None:
             if (
@@ -720,7 +726,7 @@ async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/I
             if halted.is_set():
                 return EXIT_OK
 
-            async def start_owned() -> None:  # noqa: C901, PLR0911, PLR0912 -- One owned READ/Brain/execution startup with separate stopping barriers.
+            async def start_owned() -> None:  # noqa: C901, PLR0911, PLR0912, PLR0915 -- One owned READ/Brain/TOOL/execution startup with separate stopping barriers.
                 nonlocal shutdown, brain_owned
                 if ports.bootstrap is not None:
                     actual = await ports.bootstrap.prepare(ports.vault)
@@ -765,7 +771,15 @@ async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/I
                 )
                 if type(server) is CoreServer:
                     brain_owned = AsyncExitStack()
-                    server.before_disposal(brain_owned.aclose)
+
+                    async def close_brain_dependents() -> None:
+                        if resources.tool is not None:
+                            await resources.tool.close()
+                        if ports.bootstrap is not None:
+                            await ports.bootstrap.quiesce_tool_books()
+                        await brain_owned.aclose()
+
+                    server.before_disposal(close_brain_dependents)
                     server.after_quiescence(owned.aclose)
                     shutdown = AsyncExitStack()
                     shutdown.push_async_callback(server.close)
@@ -783,6 +797,23 @@ async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/I
                 if ports.bootstrap is not None:
                     # One producer, bound before PAPER and execution start (AI-HEALTH-PRODUCER).
                     ports.bootstrap.bind_ai_health(ai_health_producer(settings, brain))
+                    ports.bootstrap.bind_tool_authorities(
+                        brain.order_authorities if isinstance(brain, BrainService) else None
+                    )
+                    tool_path = settings.bootstrap.tool_socket_path()
+                    if tool_path is not None:
+                        resources.tool = ToolServer(
+                            runtime.hub,
+                            health.read,
+                            path=tool_path,
+                            intake=ToolIntake(
+                                ports.bootstrap,
+                                ports.clock,
+                                maximum_per_minute=settings.get(EXEC_INTAKE_AI_MAX_PER_MIN),
+                                report_wait_ms=settings.get(EXEC_REPORT_WAIT_MS),
+                            ),
+                        )
+                        await resources.tool.start()
                     # Independent keyless PAPER initialization does not borrow a
                     # missing Core LIVE root or change ExecutionFactory's contract.
                     try:

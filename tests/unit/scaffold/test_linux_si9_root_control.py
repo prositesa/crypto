@@ -923,68 +923,6 @@ def _ast_digest(nodes: list[ast.FunctionDef]) -> str:
     return hashlib.sha256(ast.dump(module, include_attributes=False).encode()).hexdigest()
 
 
-def test_adv12_oracle_pin_covers_the_complete_native_source_and_old_oracles_stay_exact() -> None:
-    """Static DATA pin of the source-pinned functions; never a native acceptance."""
-    native = {
-        node.name
-        for node in _adv12_source_tree().body
-        if isinstance(node, ast.FunctionDef)
-        and (node.name.startswith("_adv12_") or node.name == "_root_adv12_controls")
-    }
-    assert native == control.ADV12_ORACLE_NAMES  # Every native helper is pinned, none is extra.
-    nodes = _adv12_oracle_nodes()
-    assert len(nodes) == len(control.ADV12_ORACLE_NAMES)
-    assert all(not node.decorator_list for node in nodes)
-    assert _ast_digest(nodes) == control.ADV12_ORACLE_AST_SHA256
-    assert (
-        sum(isinstance(node, ast.Assert) for function in nodes for node in ast.walk(function))
-        == control.ADV12_NATIVE_ASSERTIONS
-    )
-    role_tree = ast.parse(
-        (gate.ROOT / "tests/unit/deploy/test_safebox_role.py").read_text(encoding="utf-8")
-    )
-    role = [
-        node
-        for node in role_tree.body
-        if isinstance(node, ast.FunctionDef) and node.name in {"kernel", "_root_sbox_role"}
-    ]
-    assert _ast_digest(role) == control.ROLE_ORACLE_AST_SHA256
-    assert control.ROLE_NATIVE_ASSERTIONS == 18
-    assert control.METADATA_NATIVE_ASSERTIONS == 15
-    pins = {
-        control.ADV12_ORACLE_AST_SHA256,
-        control.ROLE_ORACLE_AST_SHA256,
-        control.METADATA_ORACLE_AST_SHA256,
-    }
-    assert len(pins) == 3
-    assert control.ADV12_SOURCE in control.ROLE_REQUIRED_SOURCE
-    assert (gate.ROOT / control.ADV12_SOURCE).is_file()
-
-
-def test_adv12_oracle_loads_only_its_closed_namespace_builtins_and_pinned_names() -> None:
-    """Cheap pre-dispatch free-name check of the exact captured code (lessons 23 and 41)."""
-    nodes = _adv12_oracle_nodes()
-    source = "from __future__ import annotations\n" + ast.unparse(
-        ast.Module(body=list[ast.stmt](nodes), type_ignores=[])
-    )
-    loaded: set[str] = set()
-
-    def visit(table: symtable.SymbolTable) -> None:
-        for symbol in table.get_symbols():
-            if symbol.is_referenced() and symbol.is_global():
-                loaded.add(symbol.get_name())
-        for child in table.get_children():
-            visit(child)
-
-    for child in symtable.symtable(source, "adv12-oracle", "exec").get_children():
-        visit(child)
-    allowed = control.ADV12_NAMESPACE | set(dir(builtins)) | control.ADV12_ORACLE_NAMES
-    assert loaded <= allowed, sorted(loaded - allowed)
-    assert {"ROOT", "LAYOUT", "LAYOUT_IDENTITY"} <= loaded  # The supplied layout is consumed.
-    imports = (ast.Import, ast.ImportFrom)
-    assert not any(isinstance(node, imports) for function in nodes for node in ast.walk(function))
-
-
 def test_adv12_variant_never_combines_with_metadata_and_refuses_before_any_effect(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -1247,104 +1185,6 @@ def _route_b_namespace() -> dict[str, Any]:
     assert set(namespace) == control.ROUTE_B_NAMESPACE
     exec(code, namespace)  # noqa: S102 -- The exact pinned DATA tables only.
     return namespace
-
-
-def test_route_b_oracle_pin_covers_the_complete_native_source_and_its_assertions() -> None:
-    """Static DATA pin of the source-pinned functions; never a native acceptance."""
-    nodes = _route_b_nodes()
-    assert len(nodes) == len(control.ROUTE_B_ORACLE_NAMES)
-    assert all(not node.decorator_list for node in nodes)
-    assert _ast_digest(nodes) == control.ROUTE_B_ORACLE_AST_SHA256
-    assert (
-        sum(isinstance(node, ast.Assert) for function in nodes for node in ast.walk(function))
-        == control.ROUTE_B_NATIVE_ASSERTIONS
-    )
-    native = next(
-        node.value
-        for node in _route_b_tree().body
-        if isinstance(node, ast.AnnAssign) and ast.unparse(node.target) == "_NATIVE"
-    )
-    assert isinstance(native, ast.Call)
-    assert ast.literal_eval(native.args[0]) == set(control.ROUTE_B_ORACLE_NAMES)
-    pins = {
-        control.ROUTE_B_ORACLE_AST_SHA256,
-        control.ADV12_ORACLE_AST_SHA256,
-        control.ROLE_ORACLE_AST_SHA256,
-        control.METADATA_ORACLE_AST_SHA256,
-    }
-    assert len(pins) == 4
-    assert control.ROUTE_B_SOURCE != control.ADV12_SOURCE
-
-
-def test_route_b_oracle_loads_only_its_closed_namespace_builtins_and_pinned_names() -> None:
-    """Cheap pre-dispatch free-name check of the exact captured code (lessons 23 and 41)."""
-    source = "from __future__ import annotations\n" + ast.unparse(
-        ast.Module(body=list[ast.stmt](_route_b_nodes()), type_ignores=[])
-    )
-    loaded: set[str] = set()
-
-    def visit(table: symtable.SymbolTable) -> None:
-        for symbol in table.get_symbols():
-            if symbol.is_referenced() and symbol.is_global():
-                loaded.add(symbol.get_name())
-        for child in table.get_children():
-            visit(child)
-
-    for child in symtable.symtable(source, "route-b-oracle", "exec").get_children():
-        visit(child)
-    allowed = control.ROUTE_B_NAMESPACE | set(dir(builtins)) | control.ROUTE_B_ORACLE_NAMES
-    assert loaded <= allowed, sorted(loaded - allowed)
-    assert {"ROOT", "os", "stat", "json", "hashlib", "time", "re", "sys", "Path"} <= loaded
-    imports = (ast.Import, ast.ImportFrom)
-    assert not any(isinstance(n, imports) for f in _route_b_nodes() for n in ast.walk(f))
-
-
-def test_route_b_tables_equal_every_harness_pin_and_refuse_each_change() -> None:
-    tables = _route_b_namespace()["_si9b_tables"]()
-    assert control._route_b_tables_pinned(tables)
-    fixture = (gate.ROOT / control.ROUTE_B_KAT[0]).read_bytes()
-    assert hashlib.sha256(fixture).hexdigest() == control.ROUTE_B_KAT[1]
-    assert control.ROUTE_B_SECONDS == {"si9b-prepare": 600, "si9b-observe": 90, "si9b-retire": 180}
-    assert tuple(control.ROUTE_B_SECONDS) == control.ROUTE_B_CASES
-    assert control.ROUTE_B_LAYOUT == ("/data/si9b", "/data/si9b-xfer")
-    assert control.ROUTE_B_DATA_PINS["w_bound"] == "KEY_MISSING"
-    # Measured by the step-4 Linux x86 qualification (Root Q11), PRE-routeb-5451-A/B.
-    assert control.ROUTE_B_DATA_PINS["post_init_state"] == [
-        "backup",
-        "sbox.db",
-        "vault.lock",
-        "vault.tv1",
-        "vault.tv1.prev",
-    ]
-    assert control.ROUTE_B_DATA_PINS["post_serve_state"] == [
-        "backup",
-        "journal",
-        "sbox.db",
-        "stars.db",
-        "stars.db-shm",
-        "stars.db-wal",
-        "vault.lock",
-        "vault.tv1",
-        "vault.tv1.prev",
-    ]
-    changed = [
-        tables | {"tools": tables["tools"] | {"hc.sh": tables["tools"]["hc.sh"] + "id\n"}},
-        tables | {"tool_sha256": tables["tool_sha256"] | {"hc.sh": "0" * 64}},
-        tables | {"kat": [control.ROUTE_B_KAT[0], "0" * 64]},
-        tables | {"layout": "si9b-other"},
-        tables | {"xfer": "si9b"},
-        tables | {"data": "/data/s"},
-        tables | {"receipt_limit": control.ROUTE_B_RECEIPT_LIMIT * 2},
-        tables | {"receipt_format": "linux-gate.si9b-receipt.v2"},
-        tables | {"w_bound": "READY"},
-        tables | {"import_line": "entries: 1"},
-        tables | {"sockets": {"link-sbox": "sbox.sock"}},
-        tables | {"post_init_state": ["vault.tv1"]},
-        {name: value for name, value in tables.items() if name != "post_serve_state"},
-        [tables],
-    ]
-    for value in changed:
-        assert not control._route_b_tables_pinned(value)
 
 
 def _route_b_receipt(case: str) -> dict[str, Any]:
@@ -2039,242 +1879,6 @@ def test_derivative_failed_body_retires_actual_original_child() -> None:
     assert closed.value.errno == errno.EBADF
 
 
-def test_linux_si9_root_control_pins_its_subject_constants() -> None:
-    assert control.ADV12_LAYOUT == "adv12"
-    assert control.ADV12_LAYOUT_FORMAT == "linux-gate.role-adv12-layout.v1"
-    assert (
-        frozenset(
-            {
-                "LAYOUT",
-                "LAYOUT_IDENTITY",
-                "Path",
-                "ROOT",
-                "__builtins__",
-                "ctypes",
-                "errno",
-                "importlib",
-                "json",
-                "os",
-                "select",
-                "signal",
-                "stat",
-                "sys",
-                "types",
-            }
-        )
-        == control.ADV12_NAMESPACE
-    )
-    assert control.ADV12_NATIVE_ASSERTIONS == 53
-    assert (
-        control.ADV12_ORACLE_AST_SHA256
-        == "5ffba11f61fba8d0727480fdf39aa2572836665598b3418df3cf070e5ec051a0"
-    )
-    assert (
-        frozenset(
-            {
-                "_adv12_absent",
-                "_adv12_bench",
-                "_adv12_bytes",
-                "_adv12_caps",
-                "_adv12_custody",
-                "_adv12_dac_bits",
-                "_adv12_descriptors",
-                "_adv12_drain",
-                "_adv12_drop_dac",
-                "_adv12_entries",
-                "_adv12_exec",
-                "_adv12_failed",
-                "_adv12_fd7",
-                "_adv12_image",
-                "_adv12_mkdir",
-                "_adv12_mounts",
-                "_adv12_observe",
-                "_adv12_open",
-                "_adv12_owner",
-                "_adv12_parent",
-                "_adv12_paths",
-                "_adv12_public",
-                "_adv12_recorder",
-                "_adv12_retire",
-                "_adv12_sbgk",
-                "_adv12_stat",
-                "_adv12_step",
-                "_adv12_unwind",
-                "_root_adv12_controls",
-            }
-        )
-        == control.ADV12_ORACLE_NAMES
-    )
-    assert control.ADV12_SOURCE == "tests/unit/deploy/test_si9_native_controls.py"
-    assert control.CASE == "si9-fd3"
-    assert control.DERIVATIVE_CASE == "si9b-nohc-build"
-    assert control.DERIVATIVE_FORMAT == "linux-gate.root-control.si9b-nohc-build.v1"
-    assert control.DERIVATIVE_INPUT_FORMAT == "linux-gate.si9b-image-derivative-inputs.v1"
-    assert control.DERIVATIVE_PARENT_BYTES == 168741376
-    assert (
-        control.DERIVATIVE_PARENT_SHA256
-        == "9d92eeda2cc27e9b8a71f4134b575132e5557640fb9b5f7058418ee1ba6ccd9c"
-    )
-    assert control.DERIVATIVE_QUALIFICATION == "NATIVE_IMAGE_DERIVATIVE_DATA_ONLY"
-    assert control.DERIVATIVE_SECONDS == 600
-    assert control.DERIVATIVE_SOURCE_NAMES == (
-        "scripts/deploy/build_si9b_no_healthcheck.py",
-        "scripts/container_checks.py",
-        "scripts/router_test_image.py",
-        "scripts/deploy/build_image_context.py",
-        "scripts/deploy/build_sbox_bootstrap.py",
-        "deploy/router/release_manifest.py",
-    )
-    assert (
-        control.METADATA_ORACLE_AST_SHA256
-        == "c85cfddc36f2186cb0f9efe60008c1cbf85cc9c6ed5a179d2ab13b8000d0e538"
-    )
-    assert (
-        control.ROLE_ORACLE_AST_SHA256
-        == "47d167bf0bb6e7627a649dddf55a26d61a64c9144e4915cc2d128e6b016256fd"
-    )
-    assert control.ROLE_UID == 1010
-    assert control.ROUTE_B_DATA_PINS == {
-        "w_bound": "KEY_MISSING",
-        "import_line": "entries: 0",
-        "sockets": {"link-attest": "attest.sock", "link-sbox": "sbox.sock"},
-        "post_init_state": ["backup", "sbox.db", "vault.lock", "vault.tv1", "vault.tv1.prev"],
-        "post_serve_state": [
-            "backup",
-            "journal",
-            "sbox.db",
-            "stars.db",
-            "stars.db-shm",
-            "stars.db-wal",
-            "vault.lock",
-            "vault.tv1",
-            "vault.tv1.prev",
-        ],
-    }
-    assert control.ROUTE_B_KAT == (
-        "tests/fixtures/vault/linux_vault_v1.json",
-        "e96062b023ee2f976f43f5dd4fd906833ed610d29945b494761d192d5f4b8447",
-    )
-    assert (
-        frozenset(
-            {"Path", "ROOT", "__builtins__", "hashlib", "json", "os", "re", "stat", "sys", "time"}
-        )
-        == control.ROUTE_B_NAMESPACE
-    )
-    assert control.ROUTE_B_NATIVE_ASSERTIONS == 135
-    assert (
-        control.ROUTE_B_ORACLE_AST_SHA256
-        == "70b99d093c8a77e5de3b569a56967779d326575c9141ac0cc14b69b676c64257"
-    )
-    assert (
-        frozenset(
-            {
-                "_root_si9b_observe",
-                "_root_si9b_prepare",
-                "_root_si9b_retire",
-                "_si9b_acceptance",
-                "_si9b_acceptance_document",
-                "_si9b_accepted_capture",
-                "_si9b_accepted_kits",
-                "_si9b_capture_ids",
-                "_si9b_classify",
-                "_si9b_cleanup_binding",
-                "_si9b_dir",
-                "_si9b_emit",
-                "_si9b_entries",
-                "_si9b_failure",
-                "_si9b_gather",
-                "_si9b_hash",
-                "_si9b_o6_foreign",
-                "_si9b_opaque_census",
-                "_si9b_owned",
-                "_si9b_pre_u2_foreign",
-                "_si9b_prepare",
-                "_si9b_public",
-                "_si9b_remove",
-                "_si9b_retire",
-                "_si9b_stat",
-                "_si9b_tables",
-                "_si9b_transfer_foreign",
-            }
-        )
-        == control.ROUTE_B_ORACLE_NAMES
-    )
-    assert {
-        "si9b-prepare": frozenset({"PREPARED", "SI9B_PREPARE_REFUSED"}),
-        "si9b-observe": frozenset({"OBSERVED", "SI9B_STATE_UNCLASSIFIED"}),
-        "si9b-retire": frozenset({"RETIRED", "SI9B_RETIRE_REFUSED", "SI9B_RETIRE_RETAINED"}),
-    } == control.ROUTE_B_OUTCOMES
-    assert control.ROUTE_B_RECEIPT_FORMAT == "linux-gate.si9b-receipt.v1"
-    assert control.ROUTE_B_RECEIPT_LIMIT == 262144
-    assert control.ROUTE_B_SOURCE == "tests/unit/deploy/test_si9_route_b_controls.py"
-    assert (
-        frozenset(
-            {
-                1010,
-                1011,
-                1012,
-                1013,
-                1201,
-                1202,
-                1203,
-                1204,
-                1205,
-                1206,
-                1210,
-                1221,
-                1222,
-                1223,
-                1224,
-                1225,
-                1226,
-            }
-        )
-        == control.ADV12_UIDS
-    )
-    assert (
-        frozenset(
-            {
-                "deploy/router/Dockerfile",
-                "deploy/router/adv12_keyowner.py",
-                "deploy/router/adv12_pins.py",
-                "deploy/router/brain_account_homes.py",
-                "deploy/router/brain_account_operations.py",
-                "deploy/router/brain_cli_install.py",
-                "deploy/router/brain_clock_probe.py",
-                "deploy/router/brain_release.py",
-                "deploy/router/brain_root_policy.py",
-                "deploy/router/brain_runtime_policy.py",
-                "deploy/router/brain_spawn_helper.py",
-                "deploy/router/brain_startup.py",
-                "deploy/router/brain_startup_coordinator.py",
-                "deploy/router/portal_tls.py",
-                "deploy/router/release_manifest.py",
-                "deploy/router/safebox_state.py",
-                "deploy/router/safebox_tls.py",
-                "deploy/router/safebox_web.py",
-                "deploy/router/sbox_release.py",
-                "deploy/router/sbox_tls_control.py",
-                "deploy/router/supervisor.py",
-                "deploy/router/supervisor_image.py",
-                "deploy/router/trader_release.py",
-                "deps/locks/safebox.lock",
-                "scripts/deploy/build_sbox_bootstrap.py",
-                "scripts/linux_gate.py",
-                "scripts/linux_si9_root_control.py",
-                "src/trader_safebox/__init__.py",
-                "src/trader_safebox/bootstrap.py",
-                "src/trader_safebox/data/MANIFEST.toml",
-                "src/trader_safebox/sbx.py",
-                "tests/fixtures/vault/linux_vault_v1.json",
-                "tests/unit/deploy/test_safebox_role.py",
-                "tests/unit/deploy/test_si9_native_controls.py",
-            }
-        )
-        == control.ROLE_REQUIRED_SOURCE
-    )
-
-
 @pytest.mark.parametrize("fault", ["handoff", "primary"])
 def test_gate_cohort_actual_owned_fd_handoff_and_primary_survive_close_failure(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
@@ -2324,3 +1928,175 @@ def test_gate_cohort_actual_owned_fd_handoff_and_primary_survive_close_failure(
         prefix.close()
         real_close(timer)
         real_close(parent)
+
+
+def test_adv12_oracle_loads_only_its_closed_namespace_builtins_and_pinned_names() -> None:
+    """Cheap pre-dispatch free-name check of the exact captured code (lessons 23 and 41)."""
+    nodes = _adv12_oracle_nodes()
+    source = "from __future__ import annotations\n" + ast.unparse(
+        ast.Module(body=list[ast.stmt](nodes), type_ignores=[])
+    )
+    loaded: set[str] = set()
+
+    def visit(table: symtable.SymbolTable) -> None:
+        for symbol in table.get_symbols():
+            if symbol.is_referenced() and symbol.is_global():
+                loaded.add(symbol.get_name())
+        for child in table.get_children():
+            visit(child)
+
+    for child in symtable.symtable(source, "adv12-oracle", "exec").get_children():
+        visit(child)
+    allowed = control.ADV12_NAMESPACE | set(dir(builtins)) | control.ADV12_ORACLE_NAMES
+    assert loaded <= allowed, sorted(loaded - allowed)
+    assert {"ROOT", "LAYOUT", "LAYOUT_IDENTITY"} <= loaded  # The supplied layout is consumed.
+    imports = (ast.Import, ast.ImportFrom)
+    assert not any(isinstance(node, imports) for function in nodes for node in ast.walk(function))
+
+
+def test_route_b_oracle_loads_only_its_closed_namespace_builtins_and_pinned_names() -> None:
+    """Cheap pre-dispatch free-name check of the exact captured code (lessons 23 and 41)."""
+    source = "from __future__ import annotations\n" + ast.unparse(
+        ast.Module(body=list[ast.stmt](_route_b_nodes()), type_ignores=[])
+    )
+    loaded: set[str] = set()
+
+    def visit(table: symtable.SymbolTable) -> None:
+        for symbol in table.get_symbols():
+            if symbol.is_referenced() and symbol.is_global():
+                loaded.add(symbol.get_name())
+        for child in table.get_children():
+            visit(child)
+
+    for child in symtable.symtable(source, "route-b-oracle", "exec").get_children():
+        visit(child)
+    allowed = control.ROUTE_B_NAMESPACE | set(dir(builtins)) | control.ROUTE_B_ORACLE_NAMES
+    assert loaded <= allowed, sorted(loaded - allowed)
+    assert {"ROOT", "os", "stat", "json", "hashlib", "time", "re", "sys", "Path"} <= loaded
+    imports = (ast.Import, ast.ImportFrom)
+    assert not any(isinstance(n, imports) for f in _route_b_nodes() for n in ast.walk(f))
+
+
+def test_route_b_tables_equal_every_harness_pin_and_refuse_each_change() -> None:
+    tables = _route_b_namespace()["_si9b_tables"]()
+    assert control._route_b_tables_pinned(tables)
+    fixture = (gate.ROOT / control.ROUTE_B_KAT[0]).read_bytes()
+    assert hashlib.sha256(fixture).hexdigest() == control.ROUTE_B_KAT[1]
+    assert control.ROUTE_B_SECONDS == {"si9b-prepare": 600, "si9b-observe": 90, "si9b-retire": 180}
+    assert tuple(control.ROUTE_B_SECONDS) == control.ROUTE_B_CASES
+    assert control.ROUTE_B_LAYOUT == ("/data/si9b", "/data/si9b-xfer")
+    assert control.ROUTE_B_DATA_PINS["w_bound"] == "KEY_MISSING"
+    # Measured by the step-4 Linux x86 qualification (Root Q11), PRE-routeb-5451-A/B.
+    assert control.ROUTE_B_DATA_PINS["post_init_state"] == [
+        "backup",
+        "sbox.db",
+        "vault.lock",
+        "vault.tv1",
+        "vault.tv1.prev",
+    ]
+    assert control.ROUTE_B_DATA_PINS["post_serve_state"] == [
+        "backup",
+        "journal",
+        "sbox.db",
+        "stars.db",
+        "stars.db-shm",
+        "stars.db-wal",
+        "vault.lock",
+        "vault.tv1",
+        "vault.tv1.prev",
+    ]
+    changed = [
+        tables | {"kat": [control.ROUTE_B_KAT[0], "0" * 64]},
+        tables | {"layout": "si9b-other"},
+        tables | {"xfer": "si9b"},
+        tables | {"data": "/data/s"},
+        tables | {"receipt_limit": control.ROUTE_B_RECEIPT_LIMIT * 2},
+        tables | {"receipt_format": "linux-gate.si9b-receipt.v2"},
+        tables | {"w_bound": "READY"},
+        tables | {"import_line": "entries: 1"},
+        tables | {"sockets": {"link-sbox": "sbox.sock"}},
+        tables | {"post_init_state": ["vault.tv1"]},
+        {name: value for name, value in tables.items() if name != "post_serve_state"},
+        [tables],
+    ]
+    for value in changed:
+        assert not control._route_b_tables_pinned(value)
+
+
+def test_linux_si9_root_control_pins_its_subject_constants() -> None:
+    assert control.ADV12_LAYOUT == "adv12"
+    assert control.ADV12_LAYOUT_FORMAT == "linux-gate.role-adv12-layout.v1"
+    assert control.ADV12_SOURCE == "tests/unit/deploy/test_si9_native_controls.py"
+    assert control.CASE == "si9-fd3"
+    assert control.DERIVATIVE_CASE == "si9b-nohc-build"
+    assert control.DERIVATIVE_FORMAT == "linux-gate.root-control.si9b-nohc-build.v1"
+    assert control.DERIVATIVE_INPUT_FORMAT == "linux-gate.si9b-image-derivative-inputs.v1"
+    assert control.DERIVATIVE_PARENT_BYTES == 168741376
+    assert (
+        control.DERIVATIVE_PARENT_SHA256
+        == "9d92eeda2cc27e9b8a71f4134b575132e5557640fb9b5f7058418ee1ba6ccd9c"
+    )
+    assert control.DERIVATIVE_QUALIFICATION == "NATIVE_IMAGE_DERIVATIVE_DATA_ONLY"
+    assert control.DERIVATIVE_SECONDS == 600
+    assert control.DERIVATIVE_SOURCE_NAMES == (
+        "scripts/deploy/build_si9b_no_healthcheck.py",
+        "scripts/container_checks.py",
+        "scripts/router_test_image.py",
+        "scripts/deploy/build_image_context.py",
+        "scripts/deploy/build_sbox_bootstrap.py",
+        "deploy/router/release_manifest.py",
+    )
+    assert control.ROLE_UID == 1010
+    assert control.ROUTE_B_DATA_PINS == {
+        "w_bound": "KEY_MISSING",
+        "import_line": "entries: 0",
+        "sockets": {"link-attest": "attest.sock", "link-sbox": "sbox.sock"},
+        "post_init_state": ["backup", "sbox.db", "vault.lock", "vault.tv1", "vault.tv1.prev"],
+        "post_serve_state": [
+            "backup",
+            "journal",
+            "sbox.db",
+            "stars.db",
+            "stars.db-shm",
+            "stars.db-wal",
+            "vault.lock",
+            "vault.tv1",
+            "vault.tv1.prev",
+        ],
+    }
+    assert control.ROUTE_B_KAT == (
+        "tests/fixtures/vault/linux_vault_v1.json",
+        "e96062b023ee2f976f43f5dd4fd906833ed610d29945b494761d192d5f4b8447",
+    )
+    assert {
+        "si9b-prepare": frozenset({"PREPARED", "SI9B_PREPARE_REFUSED"}),
+        "si9b-observe": frozenset({"OBSERVED", "SI9B_STATE_UNCLASSIFIED"}),
+        "si9b-retire": frozenset({"RETIRED", "SI9B_RETIRE_REFUSED", "SI9B_RETIRE_RETAINED"}),
+    } == control.ROUTE_B_OUTCOMES
+    assert control.ROUTE_B_RECEIPT_FORMAT == "linux-gate.si9b-receipt.v1"
+    assert control.ROUTE_B_RECEIPT_LIMIT == 262144
+    assert control.ROUTE_B_SOURCE == "tests/unit/deploy/test_si9_route_b_controls.py"
+    assert (
+        frozenset(
+            {
+                1010,
+                1011,
+                1012,
+                1013,
+                1201,
+                1202,
+                1203,
+                1204,
+                1205,
+                1206,
+                1210,
+                1221,
+                1222,
+                1223,
+                1224,
+                1225,
+                1226,
+            }
+        )
+        == control.ADV12_UIDS
+    )

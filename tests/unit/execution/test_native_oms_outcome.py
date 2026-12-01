@@ -280,7 +280,9 @@ def test_foreign_real_store_with_matching_native_state_cannot_publish_outcome(
         with pytest.raises(OmsConflictError, match="OMS_NATIVE_SAME_FINANCIAL_WRITER_REQUIRED"):
             NativeOmsPublication(one.fill.oms, two.risk.durable)
         prepared = one.fill.oms.prepare_fill(one.fill.dispatch.key, one.fill.order, partial(one))
-        with pytest.raises(InvalidCommit, match="original writer changed"):
+        with pytest.raises(
+            InvalidCommit, match=r"^native durable outcome writer or Clock binding changed$"
+        ):
             one.risk.durable.repository.commit_fill(prepared, two.publisher._outcome)
         assert one.risk.durable.repository.financial_snapshot() == before_one
         assert two.risk.durable.repository.financial_snapshot() == before_two
@@ -296,7 +298,9 @@ def test_postprepare_replacement_of_actual_oms_writer_is_refused(tmp_path: Path)
         before = one.risk.durable.repository.financial_snapshot()
         try:
             one.fill.oms._owner = two.fill.journal.owner
-            with pytest.raises(InvalidCommit, match="original writer changed"):
+            with pytest.raises(
+                InvalidCommit, match=r"^native durable outcome writer or Clock binding changed$"
+            ):
                 one.risk.durable.repository.commit_fill(prepared, one.publisher._outcome)
         finally:
             one.fill.oms._owner = owner
@@ -808,7 +812,9 @@ def test_foreign_actual_writer_cannot_publish_prepared_native_order_outcome(tmp_
         prepared = one.fill.oms.prepare_order_outcome(
             one.fill.dispatch.key, one.fill.order, evidence
         )
-        with pytest.raises(InvalidCommit, match="original writer changed"):
+        with pytest.raises(
+            InvalidCommit, match=r"^native durable outcome writer or Clock binding changed$"
+        ):
             one.risk.durable.repository.commit_order_outcome(prepared, two.publisher._order_outcome)
         assert one.risk.durable.repository.financial_snapshot() == before_one
         assert two.risk.durable.repository.financial_snapshot() == before_two

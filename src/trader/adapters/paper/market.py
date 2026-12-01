@@ -13,6 +13,10 @@ from trader_domain.venue_core import LiquidityLevel, MarketFrame
 from trader_domain.venue_profile import VenueProfile
 
 
+class PaperMarketUnavailableError(ValueError):
+    """The selected listing or book is actually absent at the original market read."""
+
+
 @dataclass(frozen=True, slots=True)
 class PaperObservation:
     frame: MarketFrame
@@ -40,7 +44,7 @@ class PaperMarket:
             raise ValueError("owned exchange-time correction unavailable")
         return PaperOperationClock(self.exchange_time.corrected_utc_ns(), self.clock.monotonic_ns())
 
-    def observation(
+    def observation(  # noqa: C901 -- Keep the original read boundary; distinguish actual absence from a mismatched listing.
         self,
         profile: VenueProfile,
         prior: PaperEngineRecord,
@@ -52,14 +56,14 @@ class PaperMarket:
         snapshot = self.view.symbol(key.symbol)
         book = self.view.book(key.symbol, None)
         contract = self.contract_prices.latest(key)
-        if (
-            snapshot is None
-            or book is None
-            or snapshot.record.venue is not key.segment
+        if snapshot is not None and (
+            snapshot.record.venue is not key.segment
             or snapshot.record.symbol != key.symbol
             or snapshot.record.family is not profile.family
         ):
             raise ValueError("exact listing snapshot and book are required")
+        if snapshot is None or book is None:
+            raise PaperMarketUnavailableError("exact listing snapshot and book are required")
         if type(contract) is not PaperContractPrint:
             raise ValueError("exact original native contract-price publication required")
         contract = PaperContractPrint.model_validate(dict(vars(contract)), strict=True)
@@ -99,7 +103,7 @@ class PaperMarket:
             raise ValueError("book/top lineage is unavailable or inconsistent")
         verdict = self.view.verdict(key.symbol)
         if (
-            verdict.status is not VerdictStatus.PASS
+            verdict.status not in {VerdictStatus.PASS, VerdictStatus.WARN}
             or verdict.provisional
             or verdict.excluded
             or not verdict.gate_open

@@ -6,7 +6,7 @@ goldens; Phase 4's three property files remain unchanged.
 """
 
 from dataclasses import replace
-from decimal import Decimal, localcontext
+from decimal import Decimal, Inexact, localcontext
 from fractions import Fraction
 from types import MappingProxyType
 from typing import cast
@@ -43,6 +43,7 @@ from trader_domain.risk_ceilings import (
     PaperPosition,
     PaperSteps,
     PaperVenueAccount,
+    _paper_projection,
     fence_form,
     fence_funding,
     fence_gap,
@@ -128,6 +129,8 @@ def _venue() -> PaperVenueAccount:
         nav_units=D(200),
         reference_capital_usd=D(200),
         fast_realized_pnl_usd=D(0),
+        realized_day_pnl_usd=D(0),
+        total_hwm_nav=D(1),
     )
 
 
@@ -637,12 +640,165 @@ def test_virtual_own_daily_and_drawdown_latches_and_rest_rebase() -> None:
         ),
     )
     facts = paper_guard_facts(_paper(venue), _ceiling(), _steps(), None)
-    assert facts.venues[BINANCE].daily_latch
+    assert not facts.venues[BINANCE].daily_latch
     assert facts.venues[BINANCE].drawdown_rest_until_ns == NOW + 86400 * 1_000_000_000
     restored = replace(venue, drawdown_rest_until_ns=NOW)
     after = paper_guard_facts(_paper(restored), _ceiling(), _steps(), None)
     assert after.venues[BINANCE].headroom_drawdown_usd == D("37.5")
     assert after.venues[BINANCE].drawdown_rest_until_ns is None
+    assert after.venues[BINANCE].total_hwm_nav == D(1)
+
+
+def test_daily_realized_loss_is_independent_of_open_marks_and_other_venue_profit() -> None:
+    loss = replace(_venue(), realized_day_pnl_usd=D(-40))
+    profit = replace(_venue(), venue=VenueId.BYBIT, realized_day_pnl_usd=D(100))
+    facts = paper_guard_facts(
+        _paper(loss, profit), _ceiling(), _steps(BINANCE, VenueId.BYBIT), None
+    )
+    assert facts.venues[BINANCE].daily_latch
+    assert facts.venues[BINANCE].headroom_daily_usd == D(0)
+    assert not facts.venues[VenueId.BYBIT].daily_latch
+    assert facts.venues[VenueId.BYBIT].headroom_daily_usd == D(40)
+
+
+def test_total_loss_stops_only_own_venue_from_its_independent_high() -> None:
+    loss = replace(
+        _venue(),
+        hwm_nav=D(".6"),
+        pools=(
+            PaperPool(pool_id="USD", wallet_balance=D(120), margin_balance=D(120), usd_price=D(1)),
+        ),
+    )
+    profit = replace(
+        _venue(),
+        venue=VenueId.BYBIT,
+        pools=(
+            PaperPool(pool_id="USD", wallet_balance=D(400), margin_balance=D(400), usd_price=D(1)),
+        ),
+    )
+    facts = paper_guard_facts(
+        _paper(loss, profit), _ceiling(), _steps(BINANCE, VenueId.BYBIT), None
+    )
+    assert facts.venues[BINANCE].total_latch
+    assert facts.venues[BINANCE].entry_blocked
+    assert facts.venues[BINANCE].headroom_total_usd == D(0)
+    assert not facts.venues[VenueId.BYBIT].total_latch
+    assert not facts.venues[VenueId.BYBIT].entry_blocked
+    assert facts.venues[VenueId.BYBIT].headroom_total_usd == D(160)
+
+
+def test_missing_legacy_realized_or_total_high_remains_unrestored() -> None:
+    for missing in (
+        replace(_venue(), realized_day_pnl_usd=None),
+        replace(_venue(), total_hwm_nav=None),
+    ):
+        facts = paper_guard_facts(_paper(missing), _ceiling(), _steps(), None)
+        assert facts.venues[BINANCE].unrestored
+        assert facts.venues[BINANCE].entry_blocked
+
+
+def test_fast_working_steps_are_owned_and_human_ceiling_is_applied_per_venue() -> None:
+    steps = replace(
+        _steps(BINANCE, VenueId.BYBIT),
+        fast_by_venue={
+            BINANCE: GlobalSteps(fast=D(".025"), last_up_ns=1),
+            VenueId.BYBIT: GlobalSteps(fast=D(".20"), last_up_ns=2),
+        },
+    )
+    account = _paper(
+        replace(_venue(), fast_realized_pnl_usd=D(-6)),
+        replace(_venue(), venue=VenueId.BYBIT, fast_realized_pnl_usd=D(-3)),
+    )
+    with localcontext() as context:
+        context.prec = 2
+        context.traps[Inexact] = True
+        before = paper_guard_facts(account, _ceiling(), steps, None)
+        after = paper_guard_facts(
+            account,
+            _ceiling(),
+            replace(
+                steps,
+                fast_by_venue={
+                    **steps.fast_by_venue,
+                    BINANCE: GlobalSteps(fast=D(".04"), last_up_ns=3),
+                },
+            ),
+            None,
+        )
+    assert before.venues[BINANCE].fast_step == D(".025")
+    assert before.venues[BINANCE].headroom_fast_usd == -1
+    assert before.venues[BINANCE].fast_latch
+    assert after.venues[BINANCE].fast_step == D(".04")
+    assert after.venues[BINANCE].headroom_fast_usd == 2
+    assert not after.venues[BINANCE].fast_latch
+    assert before.venues[VenueId.BYBIT] == after.venues[VenueId.BYBIT]
+    assert before.venues[VenueId.BYBIT].fast_step == D(".10")
+    assert before.venues[VenueId.BYBIT].headroom_fast_usd == 17
+    assert before.headroom_fast_total_usd == 16
+    assert after.headroom_fast_total_usd == 19
+
+
+def test_legacy_shared_fast_map_is_omitted_from_original_semantic_projection() -> None:
+    legacy = _steps()
+    assert legacy.fast_by_venue == {}
+    assert legacy.fast_for_venue(BINANCE) == legacy.fast
+    assert _paper_projection(legacy) == {
+        "venues": {
+            "BINANCE": {
+                "risk_per_trade": D(".10"),
+                "daily_loss": D(".20"),
+                "drawdown": D(".25"),
+                "last_up_ns": None,
+            }
+        },
+        "fast": {"fast": D(".10"), "last_up_ns": None},
+        "pending": {},
+        "b3": {},
+    }
+    owned = {BINANCE: GlobalSteps(fast=D(".02"), last_up_ns=None)}
+    current = replace(legacy, fast_by_venue=owned)
+    owned.clear()
+    assert current.fast_for_venue(BINANCE).fast == D(".02")
+    assert isinstance(current.fast_by_venue, MappingProxyType)
+    with pytest.raises(TypeError):
+        cast("dict[VenueId, GlobalSteps]", current.fast_by_venue)[BINANCE] = legacy.fast
+    with pytest.raises(ValueError, match="known venue"):
+        current.fast_for_venue(VenueId.BYBIT)
+
+
+@pytest.mark.parametrize(
+    "owned",
+    [
+        {BINANCE: GlobalSteps(fast=D(".02"), last_up_ns=None)},
+        {
+            BINANCE: GlobalSteps(fast=D(".02"), last_up_ns=None),
+            VenueId.KRAKEN: GlobalSteps(fast=D(".02"), last_up_ns=None),
+        },
+        {
+            "BINANCE": GlobalSteps(fast=D(".02"), last_up_ns=None),
+            VenueId.BYBIT: GlobalSteps(fast=D(".02"), last_up_ns=None),
+        },
+        {
+            BINANCE: GlobalSteps(fast=D("NaN"), last_up_ns=None),
+            VenueId.BYBIT: GlobalSteps(fast=D(".02"), last_up_ns=None),
+        },
+        {
+            BINANCE: GlobalSteps(fast=D("1.01"), last_up_ns=None),
+            VenueId.BYBIT: GlobalSteps(fast=D(".02"), last_up_ns=None),
+        },
+        {
+            BINANCE: GlobalSteps(fast=D(".02"), last_up_ns=-1),
+            VenueId.BYBIT: GlobalSteps(fast=D(".02"), last_up_ns=None),
+        },
+    ],
+)
+def test_nonempty_fast_map_requires_complete_known_valid_original_venue_steps(
+    owned: object,
+) -> None:
+    with pytest.raises((TypeError, ValueError)):
+        replace(
+            _steps(BINANCE, VenueId.BYBIT), fast_by_venue=cast("dict[VenueId, GlobalSteps]", owned)
+        )
 
 
 @pytest.mark.parametrize(

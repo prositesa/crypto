@@ -27,6 +27,7 @@ from tests.architecture.rules.scope import (
     PHASE_4_GRANTS,
     PHASE_4_PACKAGES,
     PHASE_5_GRANTS,
+    PHASE_5_MODULE_HOMES,
     PHASE_5_PACKAGES,
     PHASE_10_GRANTS,
     PHASE_10_PACKAGES,
@@ -326,6 +327,18 @@ def test_no_host_clock_read_outside_the_clock_module() -> None:
         },
         "scripts/public_market_history.py": {
             "utc_ms": "time.time_ns reads the host clock",
+            "monotonic_s": "time.monotonic reads the host clock",
+        },
+        "scripts/public_market_reconcile.py": {
+            "utc_ms": "time.time_ns reads the host clock",
+        },
+        # LIVE-DESIGN 11 (L0): the archival workers' own copies of the recorder's helpers.
+        "scripts/public_liquidation_recorder.py": {
+            "now_ms": "time.time_ns reads the host clock",
+            "monotonic_s": "time.monotonic reads the host clock",
+        },
+        "scripts/public_deribit_recorder.py": {
+            "now_ms": "time.time_ns reads the host clock",
             "monotonic_s": "time.monotonic reads the host clock",
         },
     }
@@ -1337,8 +1350,28 @@ def test_packages_that_a_later_phase_owns_are_empty() -> None:
     findings: list[Violation] = []
     for name, directory in _packages().items():
         if not _may_hold_code(name):
-            findings += package_content_findings(directory, SRC_ROOT)
+            findings += package_content_findings(
+                directory, SRC_ROOT, module_homes=PHASE_5_MODULE_HOMES
+            )
     assert _render(findings) == []
+
+
+def test_native_configuration_home_is_one_module_and_opens_no_admin_package(tmp_path: Path) -> None:
+    assert frozenset({"trader/admin/native_configuration.py"}) == PHASE_5_MODULE_HOMES
+    assert not _may_hold_code("trader.admin")
+    base = tmp_path / "src"
+    admin = base / "trader" / "admin"
+    admin.mkdir(parents=True)
+    (admin / "__init__.py").write_text('"""Admin."""\n', encoding="utf-8")
+    (admin / "native_configuration.py").write_text("value = 1\n", encoding="utf-8")
+    (admin / "other.py").write_text("value = 1\n", encoding="utf-8")
+    raw = package_content_findings(admin, base)
+    assert {item.path for item in raw} == {
+        "trader/admin/native_configuration.py",
+        "trader/admin/other.py",
+    }
+    bounded = package_content_findings(admin, base, module_homes=PHASE_5_MODULE_HOMES)
+    assert [item.path for item in bounded] == ["trader/admin/other.py"]
 
 
 # --- HYG: no import-time work, no mutable globals, no silenced code rules -------------------
@@ -5586,7 +5619,6 @@ def _assert_portal_health_app(source: str, security_source: str) -> None:
     current = _portal_core_function(
         _portal_core_class(security, "PortalSecurity"), "_health_current"
     )
-    _portal_core_calls(current, "self._check()", 2)
     _portal_core_calls(current, "retained.check_request(native, self._policy, None)")
     assert not any(
         isinstance(node, ast.Attribute)

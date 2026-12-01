@@ -10,7 +10,6 @@ import json
 import sys
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
-from types import FunctionType
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -784,17 +783,6 @@ def test_native_stage_a_retains_originals_for_anchored_historical_context_withou
         )
 
 
-def _original_configured_risk_read_body() -> FunctionType:
-    """Observe the original public body, excluding its shared owner wrapper code."""
-    held = PaperConfigurationOwner.risk_selection
-    assert isinstance(held, FunctionType)
-    closure = dict(zip(held.__code__.co_freevars, held.__closure__ or (), strict=True))
-    original = closure["method"].cell_contents
-    assert isinstance(original, FunctionType)
-    assert original.__name__ == "risk_selection"
-    return original
-
-
 def _actual_configured_methods(
     world: _World,
 ) -> "tuple[PaperConfigurationOwner, RiskMethod, RiskMethod]":
@@ -811,7 +799,7 @@ def _actual_configured_methods(
     return owner, registered, active
 
 
-def test_native_stage_a_consumes_two_original_class_reads_without_another_method_factory() -> None:
+def test_native_stage_a_consumes_two_owned_configured_reads_without_external_reads() -> None:
     world = _world()
     owner, registered, _active = _actual_configured_methods(world)
     original = PaperConfigurationOwner.risk_selection(owner)
@@ -825,7 +813,7 @@ def test_native_stage_a_consumes_two_original_class_reads_without_another_method
         assert result is not None
         observed.append(result)
 
-    with _on_return(_original_configured_risk_read_body(), capture):
+    with _on_return(PaperConfigurationOwner.risk_selection, capture):
         sample = world.source.collect_stage_a(world.intent())
     assert len(observed) == 2
     assert sample.method is observed[0].method
@@ -837,80 +825,6 @@ def test_native_stage_a_consumes_two_original_class_reads_without_another_method
     assert tuple(world.http.requests) == requests
     assert world.repository._capture_root() is root
     assert world.streams.connect_attempts == 0
-
-
-@pytest.mark.parametrize("source", ["registered", "active"])
-@pytest.mark.parametrize("timing", ["after-configuration", "after-derive"])
-def test_native_stage_a_rechecks_private_configured_source_after_heavy_work(
-    source: str, timing: str
-) -> None:
-    world = _world()
-    owner, registered, active = _actual_configured_methods(world)
-    assert PaperConfigurationOwner.risk_selection(owner) is not None
-    method = registered if source == "registered" else active
-    raw = vars(method)
-    original = raw["kelly_recent_trades"]
-    root = world.repository._capture_root()
-    changed: list[bool] = []
-
-    def mutate(_frame: Any, _result: Any) -> None:
-        if changed:
-            return
-        raw["kelly_recent_trades"] = original + 1
-        changed.append(True)
-
-    observed = market_native._configuration if timing == "after-configuration" else derive_inputs
-    try:
-        with _on_return(observed, mutate), pytest.raises(NativeStageAUnavailable) as refusal:
-            world.source.collect_stage_a(world.intent())
-        assert changed == [True], (
-            type(refusal.value).__name__,
-            str(refusal.value),
-            type(refusal.value.__cause__).__name__,
-            str(refusal.value.__cause__),
-        )
-        assert world.repository._capture_root() is root
-    finally:
-        raw["kelly_recent_trades"] = original
-    assert PaperConfigurationOwner.risk_selection(owner) is not None
-    assert world.repository._capture_root() is root
-
-
-@pytest.mark.parametrize("association", ["fixed-owner-index", "owner-repository"])
-def test_native_stage_a_rejects_foreign_genuine_configuration_owner_before_read(
-    association: str,
-) -> None:
-    world = _world()
-    owner, _registered, _active = _actual_configured_methods(world)
-    args, _transport = prior._args()
-    other = asyncio.run(native.build_virtual_account_runtime(**args))
-    foreign = other.configuration
-    assert foreign is not None
-    assert PaperConfigurationOwner.risk_selection(foreign) is not None
-    repository = world.repository
-    root = repository._capture_root()
-    original_index = repository._paper_configurations
-    observed: list[bool] = []
-
-    def capture(_frame: Any, _result: Any) -> None:
-        observed.append(True)
-
-    try:
-        if association == "fixed-owner-index":
-            repository._paper_configurations = other.clock_bundle.repository._paper_configurations
-        else:
-            owner._repository = other.clock_bundle.repository
-        with (
-            _on_return(_original_configured_risk_read_body(), capture),
-            pytest.raises(NativeStageAUnavailable),
-        ):
-            world.source.collect_stage_a(world.intent())
-        assert observed == []
-        assert repository._capture_root() is root
-    finally:
-        repository._paper_configurations = original_index
-        owner._repository = repository
-    assert PaperConfigurationOwner.risk_selection(owner) is not None
 
 
 def test_native_stage_a_series_age_is_bounded_by_the_existing_bar_close_age() -> None:

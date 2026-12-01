@@ -1402,6 +1402,15 @@ def push_refs(git: Git, updates: Sequence[tuple[str, str]]) -> dict[str, PushRes
             results[destination] = PushResult(PushStatus.OK, summary)
         else:
             results[destination] = PushResult(push_status(summary), scrub(summary))
+    rejected = {ref for ref, result in results.items() if result.status is not PushStatus.OK}
+    for destination in rejected:
+        for line in _push_error_lines(done):
+            refs = _push_error_refs(line)
+            if refs is not None and (refs == {destination} or (not refs and len(rejected) == 1)):
+                result = results[destination]
+                detail = scrub(f"{result.detail}; {line}")[:DETAIL_CHARS]
+                results[destination] = PushResult(result.status, detail)
+                break
     if not results and done.code not in {0, TIMEOUT_CODE} and len(updates) > 1:
         for update in updates:
             results.update(push_refs(git, [update]))
@@ -1411,11 +1420,49 @@ def push_refs(git: Git, updates: Sequence[tuple[str, str]]) -> dict[str, PushRes
     return results
 
 
+def _push_error_refs(line: str) -> set[str] | None:
+    """Exact refs with ASCII framing; unknown punctuation has no attribution."""
+    refs: set[str] = set()
+    for word in re.split(r"[ \t\r\n\v\f]+", line):
+        if "refs/" not in word:
+            continue
+        if word.startswith(("'refs/", '"refs/')):
+            ref, closing, suffix = word[1:].partition(word[0])
+            if not closing or any(mark not in ",:;()" for mark in suffix):
+                return None
+            refs.add(ref)
+        elif word.startswith("refs/"):
+            ref = word.removesuffix(":")
+            if re.fullmatch(r"refs/(?:[\w./-]|[^\x00-\x7f])+", ref) is None or ref.endswith("."):
+                return None
+            refs.add(ref)
+        else:
+            return None
+    return refs
+
+
+def _push_error_lines(done: Done) -> Iterator[str]:
+    """Precise errors before context; ASCII framing preserves Unicode ref text."""
+    lines = done.err.decode("utf-8", "surrogateescape").split("\n")
+    for context_only in (False, True):
+        for line in lines:
+            remote_message = line[7:].lstrip(" \t\r\n\v\f") if line.startswith("remote:") else ""
+            remote_error = remote_message.startswith("error:")
+            context = remote_error and remote_message[6:].lstrip(" \t\r\n\v\f").startswith(
+                ("Trace:", "See https://", "See http://")
+            )
+            if (
+                (line.startswith(("error:", "fatal:")) or remote_error)
+                and "failed to push some refs" not in line
+                and context == context_only
+            ):
+                yield line.strip(" \t\r\n\v\f")
+
+
 def push_detail(done: Done) -> str:
-    """Why a whole push failed: git's first error line (the last one only says it failed)."""
-    for line in done.err.decode("utf-8", "replace").splitlines():
-        if line.startswith(("error:", "fatal:")) and "failed to push some refs" not in line:
-            return scrub(line.strip())[:DETAIL_CHARS]
+    """Why a whole push failed: git's first precise error, including remote errors."""
+    for line in _push_error_lines(done):
+        return scrub(line)[:DETAIL_CHARS]
     return done.detail()
 
 

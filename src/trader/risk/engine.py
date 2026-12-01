@@ -63,6 +63,12 @@ from trader.risk.paper_prepared import (
     _runtime_processing_wait_ms,
 )
 from trader.risk.prepared import PreparedEntry, _issue_prepared_entry, _retire_prepared_entry
+from trader.risk.recovered_management import (
+    RecoveredRiskPacket,
+    RecoveredRiskSource,
+    recovered_answer,
+    recovered_check_record,
+)
 from trader.risk.reservations import _reservation_from_replayed
 from trader_domain.candles import parse_timeframe
 from trader_domain.canonical_json import canonical_bytes
@@ -72,6 +78,7 @@ from trader_domain.paper_observation import (
     PaperFinancialUnavailableError,
     PaperObservationHeldError,
 )
+from trader_domain.recovered_management import RecoveredManagementRequest
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_ceilings import (
     PaperNativeGuardFacts,
@@ -331,7 +338,7 @@ class AuditFailure:
     ports keep free of record content).
     """
 
-    intent: TradeIntent
+    intent: TradeIntent | RecoveredManagementRequest
     answer: GateAnswer
     record: RiskCheckRecord | None
     error: str
@@ -1304,6 +1311,90 @@ class RiskEngine:
                 return reduced
         return await self._increase(original)
 
+    async def evaluate_recovered(self, request: RecoveredManagementRequest) -> GateAnswer:
+        """Judge one real recovered position through the ordinary Risk audit/CAS.
+
+        This reduction path takes no entry admission lease and manufactures no
+        strategy, original entry intent or reservation. An unchanged committed
+        request returns its original answer, without renewing its horizon. The
+        native execution owner still rechecks current source/Guard at the write.
+        """
+        if type(request) is not RecoveredManagementRequest:
+            raise TypeError("evaluate_recovered requires an exact recovered management request")
+        try:
+            original = _model(RecoveredManagementRequest, request)
+        except InvalidCommit as exc:
+            raise TypeError(
+                "evaluate_recovered requires a valid recovered management request"
+            ) from exc
+        under = _Under(EvaluationRequest(original))
+        try:
+            known = self._repository.lookup(under.request)
+        except RequestConflict:
+            return recovered_answer(
+                original,
+                None,
+                engine_version=self._engine_version,
+                codes=(RiskCode.DUPLICATE_INTENT, RiskCode.CALC_FAILURE),
+            )
+        if known is not None:
+            return known.answer
+        attempt = 0
+        while True:
+            attempt += 1
+            packet: RecoveredRiskPacket | None = None
+            try:
+                snapshot = _increasing_view(self._repository, original.book)
+            except Exception as exc:  # noqa: BLE001 -- An unavailable book grants no action.
+                answer = recovered_answer(
+                    original,
+                    None,
+                    engine_version=self._engine_version,
+                    codes=(RiskCode.CALC_FAILURE,),
+                )
+                return self._journaled(original, answer, None, _error(exc))
+            try:
+                packet = await self._collect_recovered(original, snapshot.stamp)
+                answer = recovered_answer(original, packet, engine_version=self._engine_version)
+            except Exception:  # noqa: BLE001 -- Cancellation/BaseException still propagate.
+                answer = recovered_answer(
+                    original,
+                    None,
+                    engine_version=self._engine_version,
+                    codes=(RiskCode.CALC_FAILURE,),
+                )
+            record = recovered_check_record(
+                original,
+                answer.verdict,
+                prev_hash=snapshot.stamp.audit_head,
+                at_utc_ns=_UNREAD_MOMENT if packet is None else packet.audit_utc_ns,
+            )
+            unit = under.unit(snapshot.stamp, answer, (record,), None, None, snapshot.ledger)
+            published = await self._publish_reduction(
+                original, _Unit(answer, unit, _Citations(), reducing=True, under=under)
+            )
+            if published is not None:
+                return published
+            if attempt >= _ATTEMPTS:
+                return self._journaled(
+                    original, answer, record, "the publication lost every bounded race"
+                )
+
+    async def _collect_recovered(
+        self, request: RecoveredManagementRequest, expected: AdmissionStamp
+    ) -> RecoveredRiskPacket:
+        source = self._source
+        if not isinstance(source, RecoveredRiskSource):
+            raise TypeError("native recovered position source is unavailable")
+        read = await source.collect_recovered(request, _copied_stamp(expected))
+        _require(
+            type(read) is RecoveredRiskPacket
+            and read.expected == expected
+            and read.expected.book is request.book
+            and content_hash(read.request) == content_hash(request)
+        )
+        return read
+
     async def recheck(self, intent: TradeIntent, prior: GateAnswer) -> GateAnswer:  # noqa: PLR0911 -- Preserve distinct duplicate/reduction/held-state exits before admission.
         """Judge ``intent`` again before dispatch when a governing input of ``prior`` moved
         (RK-13, H5-02; the RiskGate signature).
@@ -1420,7 +1511,7 @@ class RiskEngine:
 
     def _journaled(
         self,
-        intent: TradeIntent,
+        intent: TradeIntent | RecoveredManagementRequest,
         answer: GateAnswer,
         record: RiskCheckRecord | None,
         error: str,
@@ -1493,11 +1584,20 @@ class RiskEngine:
                 return _refused(plain.answer, RiskCode.CALC_FAILURE)
         return _refused(plain.answer, RiskCode.CALC_FAILURE)
 
-    async def _publish_reduction(self, intent: TradeIntent, step: _Unit) -> GateAnswer | None:
+    async def _publish_reduction(
+        self, intent: TradeIntent | RecoveredManagementRequest, step: _Unit
+    ) -> GateAnswer | None:
         """Commit a reducing verdict; None when the book moved (collect again)."""
         try:
             outcome = await self._commit(self._repository, step.unit)
         except RequestConflict:
+            if isinstance(intent, RecoveredManagementRequest):
+                return recovered_answer(
+                    intent,
+                    None,
+                    engine_version=self._engine_version,
+                    codes=(RiskCode.DUPLICATE_INTENT, RiskCode.CALC_FAILURE),
+                )
             return self._duplicate(intent)
         except Exception as exc:  # noqa: BLE001 - INV-20: a failed record never refuses it
             return self._journaled(intent, step.answer, _final(step), _error(exc))

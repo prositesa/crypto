@@ -40,6 +40,7 @@ from trader.risk.memory_store import (
     is_native_repository,
 )
 from trader.risk.paper_config import NativePaperConfigurationOwner, PaperConfigurationUnavailable
+from trader.risk.recovered_management import RecoveredRiskPacket, RecoveredRiskSource
 from trader.risk.stage_a import DecisionBars, StageACapture, capture_stage_a_from_context
 from trader.risk.virtual_account import VirtualGenesisUnavailable, _owned_reading
 from trader_domain.ai_health import AiHealthFacts, AiHealthPort
@@ -67,6 +68,7 @@ from trader_domain.paper_config import (
     PaperFeeSelection,
 )
 from trader_domain.paper_financial import PaperNativeProjection
+from trader_domain.recovered_management import RecoveredManagementRequest
 from trader_domain.risk_aggregate import AggregatePolicy, CoinHolding, FastBudget
 from trader_domain.risk_book import BookTerms, RiskScope
 from trader_domain.risk_ceilings import (
@@ -1505,6 +1507,7 @@ class RiskCollector:
         native_paper: NativePaperReader | None = None,
         operating_guard: Callable[[OperatingReader], None] | None = None,
         ai_health: AiHealthPort | None = None,
+        recovered_source: RecoveredRiskSource | None = None,
     ) -> None:
         """``book_stage_a`` retains the Stage A graph of a whole book (no candidate) for
         ``collect_book``; no producer is wired yet, so without one ``collect_book`` refuses.
@@ -1534,6 +1537,7 @@ class RiskCollector:
             and (settlement is None or _serves(settlement, SettlementReader))
             and (native_paper is None or _serves(native_paper, NativePaperReader))
             and _callable_or_none(operating_guard)
+            and (recovered_source is None or isinstance(recovered_source, RecoveredRiskSource))
         ):
             raise TypeError("the collector's ports are the read ports their slots name")
         self._repository = repository
@@ -1556,6 +1560,7 @@ class RiskCollector:
         self._aggregate_facts = aggregate_facts
         self._settlement = settlement
         self._native_paper_reader = native_paper
+        self._recovered_source = recovered_source
 
     def settlement_view(self, book: RiskBook) -> SettlementSourceView | None:
         """Original FX view for KR12 notices even without a USD account; never an input grant."""
@@ -1566,6 +1571,30 @@ class RiskCollector:
     async def collect(self, intent: TradeIntent, expected: AdmissionStamp) -> "PreviewPacket":
         """The packet of ``intent`` at the engine's stamp ``expected`` (engine.py:56)."""
         return await self._collect(intent, expected)
+
+    async def collect_recovered(
+        self, request: RecoveredManagementRequest, expected: AdmissionStamp
+    ) -> RecoveredRiskPacket:
+        """Read only the current owned recovered position and its original clock domain.
+
+        The service provides its actual account-evidence reader. No source means
+        unknown; ordinary entry sources, their limits and admission are untouched.
+        The audit timestamp alone comes from this collector's owned corrected clock.
+        """
+        if type(request) is not RecoveredManagementRequest or type(expected) is not AdmissionStamp:
+            raise TypeError("collect_recovered requires an exact request and admission stamp")
+        source = self._recovered_source
+        if source is None:
+            raise CollectorUnavailable("no native recovered position source")
+        self._snapshot(request.book, expected)
+        packet = await source.collect_recovered(request, expected)
+        _require(
+            type(packet) is RecoveredRiskPacket
+            and packet.expected == expected
+            and packet.request == request,
+            "recovered source answered another request or stamp",
+        )
+        return replace(packet, audit_utc_ns=self._reduction_moment())
 
     async def collect_preview(
         self, intent: TradeIntent, expected: AdmissionStamp, *, offline_guard: GuardSelection

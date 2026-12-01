@@ -1,0 +1,367 @@
+"""Recovered Risk decisions use the real memory audit/CAS, without invented entry facts."""
+
+import asyncio
+from collections.abc import Callable
+from dataclasses import dataclass, replace
+from decimal import Decimal
+
+import pytest
+
+from tests.unit.brain.management_builders import management_pack, management_request
+from tests.unit.risk.state_support import state
+from tests.unit.risk.test_owned_clock_source import ControlledClock, ControlledSource, _config
+from trader.risk.engine import MemoryEmergencyJournal, PreviewPacket, RiskEngine
+from trader.risk.memory_store import (
+    AdmissionStamp,
+    EvaluationRequest,
+    InvalidCommit,
+    MemoryRiskRepository,
+    PreparedDecision,
+    RecheckRequest,
+    _request,
+)
+from trader.risk.recovered_management import (
+    RecoveredRiskPacket,
+    recovered_answer,
+    recovered_check_record,
+)
+from trader_domain.canonical_json import content_id
+from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit
+from trader_domain.exchange_models import MarginType
+from trader_domain.manage_review import ReviewV2Action, ReviewV2Position
+from trader_domain.manage_vocab import ExitCategory
+from trader_domain.recovered_management import (
+    ManagementOperationHorizonV1,
+    RecoveredManagementRequest,
+)
+from trader_domain.recovered_primary import RecoveredAccountPosition
+from trader_domain.risk_codes import RiskCode
+from trader_domain.risk_intent import IntentEffect, RiskBook, TradeIntent
+from trader_domain.risk_ports import AuditSink, AuditWriteError
+from trader_domain.risk_records import GENESIS_HASH, ChainedRecord, RiskCheckRecord
+from trader_domain.risk_reservations import empty_ledger
+from trader_domain.risk_verdict import VerdictDecision
+from trader_domain.venue_models import VenuePosition, VenueScope
+from trader_domain.venues import InstrumentKey, VenueId
+
+BOOT = "12345678-1234-1234-1234-123456789abc"
+DOMAIN = "time:[123]"
+
+
+def make_request(
+    *,
+    action: ReviewV2Action = ReviewV2Action.CLOSE,
+    signed_quantity: Decimal = Decimal(2),
+    book: RiskBook = RiskBook.PAPER,
+    horizon: bool = True,
+) -> RecoveredManagementRequest:
+    original = management_request(management_pack(book=book))
+    native = VenuePosition(
+        scope=VenueScope(book=book, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M),
+        key=InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
+        family=ContractFamily.CRYPTO_PERPETUAL,
+        signed_quantity=signed_quantity,
+        qty_unit=QuantityUnit.BASE,
+        entry_price=None,
+        mark_price=Decimal(100),
+        liquidation_price=None,
+        leverage=None,
+        margin_type=MarginType.CROSSED,
+        margin_asset="USDT",
+        unrealized_pnl=None,
+        update_time_ms=None,
+    )
+    recovered = RecoveredAccountPosition(
+        trade_ref="trd_" + "0" * 26,
+        position=native,
+        state_ver=7,
+        retired=False,
+        stop_price=Decimal(90),
+    )
+    directive = ReviewV2Position(
+        recovered.trade_ref,
+        recovered.state_ver,
+        action,
+        Decimal("0.25") if action is ReviewV2Action.REDUCE else None,
+        Decimal(95) if action is ReviewV2Action.TIGHTEN_STOP else None,
+        None,
+        ExitCategory.THESIS_INVALIDATED,
+        (),
+    )
+    request_hash, result_hash = "1" * 64, "4" * 64
+    return RecoveredManagementRequest(
+        position=recovered,
+        action=directive,
+        scope=original.scope,
+        delivery_ref=content_id(
+            "rvd_", {"request_record_hash": request_hash, "result_record_hash": result_hash}
+        ),
+        request_id=original.request_id,
+        request_record_hash=request_hash,
+        dispatch_record_hash="2" * 64,
+        invocation_record_hash="3" * 64,
+        result_record_hash=result_hash,
+        horizon=ManagementOperationHorizonV1(
+            original_request_ref=original.scope.original_request_ref,
+            issued_utc_ns=100,
+            deadline_utc_ns=original.scope.deadline_utc_ns,
+            issued_mono_ns=200,
+            deadline_mono_ns=10000,
+            boot_id=BOOT,
+            time_namespace=DOMAIN,
+        )
+        if horizon
+        else None,
+    )
+
+
+def make_packet(
+    request: RecoveredManagementRequest,
+    *,
+    expected: AdmissionStamp | None = None,
+) -> RecoveredRiskPacket:
+    return RecoveredRiskPacket(
+        request=request,
+        expected=AdmissionStamp(request.book, 0, GENESIS_HASH) if expected is None else expected,
+        current=request.position,
+        current_evidence_ref=request.scope.evidence_ref,
+        core_utc_ns=300,
+        monotonic_ns=400,
+        boot_id=BOOT,
+        time_namespace=DOMAIN,
+        # This is a distinct exchange clock; it must not expire a Core call.
+        audit_utc_ns=5_000_000_000,
+    )
+
+
+@dataclass
+class Source:
+    change: Callable[[RecoveredRiskPacket], RecoveredRiskPacket] | None = None
+    error: BaseException | None = None
+    calls: int = 0
+
+    async def collect(self, intent: TradeIntent, expected: AdmissionStamp) -> PreviewPacket:
+        del intent, expected
+        raise AssertionError("recovered reduction traversed the entry collector")
+
+    async def collect_recovered(
+        self, request: RecoveredManagementRequest, expected: AdmissionStamp
+    ) -> RecoveredRiskPacket:
+        self.calls += 1
+        if self.error is not None:
+            raise self.error
+        packet = make_packet(request, expected=expected)
+        return packet if self.change is None else self.change(packet)
+
+
+def make_repository(
+    *, book: RiskBook = RiskBook.PAPER, audit: AuditSink | None = None
+) -> MemoryRiskRepository:
+    clock = ControlledClock()
+    source = ControlledSource(clock)
+    return MemoryRiskRepository(
+        states=(state(book=book, durable=book is RiskBook.LIVE),),
+        ledgers=(empty_ledger(book),),
+        clock_config=_config(clock, source),
+        audit_tap=audit,
+    )
+
+
+@pytest.mark.parametrize(
+    "action", [ReviewV2Action.CLOSE, ReviewV2Action.REDUCE, ReviewV2Action.TIGHTEN_STOP]
+)
+def test_real_recovered_decision_commits_without_entry_facts_or_lease(
+    action: ReviewV2Action, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    request, repository, source = make_request(action=action), make_repository(), Source()
+
+    def no_admission(*_args: object, **_kwargs: object) -> None:
+        raise AssertionError("a recovered reduction took entry admission")
+
+    monkeypatch.setattr(repository, "admission", no_admission)
+    before = repository.read(request.book)
+    answer = asyncio.run(RiskEngine(repository, source).evaluate_recovered(request))
+    receipt = repository.lookup(EvaluationRequest(request))
+    assert before is not None
+    assert receipt is not None
+    assert answer.verdict.decision is VerdictDecision.APPROVED
+    assert answer.verdict.effect is IntentEffect.RISK_REDUCING
+    assert answer.approval is None
+    assert answer.protection_approval is None
+    assert answer.verdict.reservation_id is None
+    assert receipt.ledger_after == before.ledger
+    assert receipt.states_after == before.states
+    assert receipt.context is None
+    assert receipt.cash is None
+    assert len(receipt.records) == source.calls == 1
+    record = receipt.records[0]
+    assert isinstance(record, RiskCheckRecord)
+    assert record.at_utc_ns == 5_000_000_000
+    assert "strategy_version_id" not in record.intent
+    assert record.intent["request_record_hash"] == "1" * 64
+    record.verify()
+
+
+@pytest.mark.parametrize(
+    ("change", "code"),
+    [
+        (lambda p: replace(p, current=None), RiskCode.UNKNOWN_POSITION_STATE),
+        (lambda p: replace(p, current_evidence_ref=None), RiskCode.UNKNOWN_POSITION_STATE),
+        (lambda p: replace(p, current_evidence_ref="position:changed"), RiskCode.STALE_INTENT),
+        (
+            lambda p: replace(p, current=replace(p.request.position, state_ver=8)),
+            RiskCode.STALE_INTENT,
+        ),
+        (lambda p: replace(p, core_utc_ns=10000), RiskCode.STALE_INTENT),
+        (lambda p: replace(p, monotonic_ns=10000), RiskCode.STALE_INTENT),
+        (
+            lambda p: replace(p, boot_id="87654321-1234-1234-1234-123456789abc"),
+            RiskCode.STATE_NOT_RESTORED,
+        ),
+        (lambda p: replace(p, time_namespace="time:[456]"), RiskCode.STATE_NOT_RESTORED),
+    ],
+)
+def test_current_source_or_original_horizon_cannot_be_replaced_by_review_data(
+    change: Callable[[RecoveredRiskPacket], RecoveredRiskPacket], code: RiskCode
+) -> None:
+    request, repository = make_request(), make_repository()
+    answer = asyncio.run(RiskEngine(repository, Source(change)).evaluate_recovered(request))
+    assert answer.verdict.decision is VerdictDecision.REJECTED
+    assert answer.verdict.reason_codes == (code,)
+    assert repository.lookup(EvaluationRequest(request)) is not None
+
+
+def test_historical_missing_horizon_remains_unknown() -> None:
+    request = make_request(horizon=False)
+    answer = asyncio.run(RiskEngine(make_repository(), Source()).evaluate_recovered(request))
+    assert answer.verdict.reason_codes == (RiskCode.STATE_NOT_RESTORED,)
+
+
+@pytest.mark.parametrize("action", [ReviewV2Action.HOLD, ReviewV2Action.RE_STUDY])
+def test_nonfinancial_reply_does_not_become_a_reducing_order(action: ReviewV2Action) -> None:
+    request = make_request(action=action)
+    answer = asyncio.run(RiskEngine(make_repository(), Source()).evaluate_recovered(request))
+    assert answer.verdict.reason_codes == (RiskCode.REDUCE_ONLY_REQUIRED,)
+
+
+@pytest.mark.parametrize("signed", [Decimal(2), Decimal(-2)])
+def test_only_directional_tightening_is_a_reduction(signed: Decimal) -> None:
+    request = make_request(action=ReviewV2Action.TIGHTEN_STOP, signed_quantity=signed)
+    answer = recovered_answer(request, make_packet(request), engine_version="test")
+    assert (answer.verdict.decision is VerdictDecision.APPROVED) is (signed > 0)
+
+
+def test_mark_and_observation_time_movement_alone_do_not_refuse() -> None:
+    request = make_request()
+    current = replace(
+        request.position,
+        position=request.position.position.model_copy(
+            update={"mark_price": Decimal(105), "update_time_ms": 123}
+        ),
+    )
+    source = Source(lambda packet: replace(packet, current=current))
+    answer = asyncio.run(RiskEngine(make_repository(), source).evaluate_recovered(request))
+    assert answer.verdict.decision is VerdictDecision.APPROVED
+    assert source.calls == 1
+
+
+def test_retry_returns_original_audited_answer_without_collecting_or_renewing() -> None:
+    request, repository, source = make_request(), make_repository(), Source()
+    engine = RiskEngine(repository, source)
+    first = asyncio.run(engine.evaluate_recovered(request))
+    source.error = AssertionError("a retry collected facts or renewed a horizon")
+    assert asyncio.run(engine.evaluate_recovered(request)) == first
+    assert source.calls == 1
+    changed = request.model_copy(update={"request_id": "req_" + "1" * 26})
+    duplicate = asyncio.run(engine.evaluate_recovered(changed))
+    assert RiskCode.DUPLICATE_INTENT in duplicate.verdict.reason_codes
+    assert source.calls == 1
+
+
+def test_legacy_entry_api_does_not_accept_recovered_position_data() -> None:
+    request, repository = make_request(), make_repository()
+    with pytest.raises(TypeError, match="TradeIntent"):
+        asyncio.run(RiskEngine(repository, Source()).evaluate(request))  # type: ignore[arg-type]
+    assert repository.lookup(EvaluationRequest(request)) is None
+
+
+def test_ordinary_source_without_current_recovered_facts_records_a_refusal() -> None:
+    class EntryOnlySource:
+        async def collect(self, intent: TradeIntent, expected: AdmissionStamp) -> PreviewPacket:
+            del intent, expected
+            raise AssertionError("a missing recovered source traversed entry collection")
+
+    request, repository = make_request(), make_repository()
+    answer = asyncio.run(RiskEngine(repository, EntryOnlySource()).evaluate_recovered(request))
+    assert answer.verdict.reason_codes == (RiskCode.CALC_FAILURE,)
+    assert repository.lookup(EvaluationRequest(request)) is not None
+
+
+def test_cancellation_does_not_turn_into_a_committed_refusal() -> None:
+    request, repository = make_request(), make_repository()
+    with pytest.raises(asyncio.CancelledError):
+        asyncio.run(
+            RiskEngine(repository, Source(error=asyncio.CancelledError())).evaluate_recovered(
+                request
+            )
+        )
+    assert repository.lookup(EvaluationRequest(request)) is None
+
+
+class RefusingAudit:
+    def head_hash(self) -> str:
+        return GENESIS_HASH
+
+    def append(self, record: ChainedRecord) -> None:
+        del record
+        raise AuditWriteError("audit disk unavailable")
+
+
+def test_inv20_keeps_a_reduction_and_actual_record_in_the_same_emergency_journal() -> None:
+    request, journal = make_request(), MemoryEmergencyJournal()
+    repository = make_repository(audit=RefusingAudit())
+    engine = RiskEngine(repository, Source(), journal=journal)
+    answer = asyncio.run(engine.evaluate_recovered(request))
+    assert answer.verdict.decision is VerdictDecision.APPROVED
+    assert repository.lookup(EvaluationRequest(request)) is None
+    assert engine.audit_failures == len(journal.failures) == 1
+    failure = journal.failures[0]
+    assert failure.intent == request
+    assert failure.answer == answer
+    assert failure.record is not None
+    failure.record.verify()
+
+
+def test_recovered_request_cannot_be_used_as_an_entry_recheck() -> None:
+    request = make_request()
+    with pytest.raises(InvalidCommit):
+        # Deliberately pass the wrong request kind at the public codec boundary.
+        _request(RecheckRequest(request, GENESIS_HASH))  # type: ignore[arg-type]
+
+
+def test_recovered_unit_cannot_change_risk_state() -> None:
+    request, repository = make_request(), make_repository()
+    engine = RiskEngine(repository, Source())
+    asyncio.run(engine.evaluate_recovered(request))
+    receipt = repository.lookup(EvaluationRequest(request))
+    assert receipt is not None
+    # A novel valid request key, carrying a forbidden state update, must be rejected.
+    other = make_request(action=ReviewV2Action.REDUCE)
+    packet = make_packet(other, expected=receipt.after)
+    answer = recovered_answer(other, packet, engine_version="test")
+    record = recovered_check_record(
+        other, answer.verdict, prev_hash=receipt.after.audit_head, at_utc_ns=500
+    )
+    with pytest.raises(InvalidCommit, match="no entry or state effects"):
+        repository.commit(
+            PreparedDecision(
+                EvaluationRequest(other),
+                receipt.after,
+                answer,
+                receipt.states_after,
+                (record,),
+                None,
+                None,
+                receipt.ledger_after,
+            )
+        )

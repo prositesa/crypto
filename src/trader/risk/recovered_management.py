@@ -1,0 +1,211 @@
+"""Position-centred reduction rules and ordinary RiskCheckRecord construction.
+
+These values are collected by the native Risk source and committed by the same
+Risk repository as other decisions. They provide no execution or entry authority.
+The native writer must still recheck current ownership, Guard and the original
+operation horizon immediately before acting.
+"""
+
+from dataclasses import dataclass
+from fractions import Fraction
+from typing import Protocol, runtime_checkable
+
+from trader.risk.memory_store import AdmissionStamp
+from trader_domain.brain_ids import EvidenceRef
+from trader_domain.manage_review import ReviewV2Action
+from trader_domain.recovered_management import RecoveredManagementRequest
+from trader_domain.recovered_primary import RecoveredAccountPosition
+from trader_domain.risk_codes import RiskCode, catalogue_order
+from trader_domain.risk_intent import IntentEffect
+from trader_domain.risk_ports import GateAnswer
+from trader_domain.risk_records import (
+    RecordKind,
+    RiskCheckRecord,
+    content_hash,
+    plain_object,
+)
+from trader_domain.risk_verdict import RiskVerdict, VerdictDecision
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class RecoveredRiskPacket:
+    """Actual current position/evidence and distinct clock readings from one collection.
+
+    None evidence means uncertainty, never a successful zero-position read. Core
+    UTC judges the original call deadline; exchange-corrected UTC is only the Risk
+    audit moment. The packet carries no entry-only limits, market or strategy facts.
+    """
+
+    request: RecoveredManagementRequest
+    expected: AdmissionStamp
+    current: RecoveredAccountPosition | None
+    current_evidence_ref: EvidenceRef | None
+    core_utc_ns: int
+    monotonic_ns: int
+    boot_id: str
+    time_namespace: str
+    audit_utc_ns: int
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.request) is not RecoveredManagementRequest
+            or type(self.expected) is not AdmissionStamp
+            or (self.current is not None and type(self.current) is not RecoveredAccountPosition)
+            or any(
+                type(value) is not int or value < 0
+                for value in (self.core_utc_ns, self.monotonic_ns, self.audit_utc_ns)
+            )
+            or type(self.boot_id) is not str
+            or type(self.time_namespace) is not str
+            or (
+                self.current_evidence_ref is not None
+                and (type(self.current_evidence_ref) is not str or not self.current_evidence_ref)
+            )
+        ):
+            raise ValueError("exact recovered Risk source facts required")
+
+
+@runtime_checkable
+class RecoveredRiskSource(Protocol):
+    """An additional reduction read on the existing native collector."""
+
+    async def collect_recovered(
+        self, request: RecoveredManagementRequest, expected: AdmissionStamp
+    ) -> RecoveredRiskPacket: ...
+
+
+def _semantics(value: RecoveredAccountPosition) -> tuple[object, ...]:
+    """Account-owner semantic fields; mark, receipt and clock movement are excluded."""
+    protection = value.protection
+    return (
+        value.trade_ref,
+        value.state_ver,
+        value.position.scope,
+        value.position.key,
+        value.position.family,
+        value.position.signed_quantity,
+        value.position.entry_price,
+        value.retired,
+        value.stop_price,
+        None if protection is None else protection.semantic_key(),
+    )
+
+
+def _codes(
+    request: RecoveredManagementRequest, packet: RecoveredRiskPacket
+) -> tuple[RiskCode, ...]:
+    horizon = request.horizon
+    if horizon is None or (
+        packet.boot_id,
+        packet.time_namespace,
+    ) != (horizon.boot_id, horizon.time_namespace):
+        return (RiskCode.STATE_NOT_RESTORED,)
+    if (
+        packet.core_utc_ns < horizon.issued_utc_ns
+        or packet.core_utc_ns >= horizon.deadline_utc_ns
+        or horizon.remaining_ns(
+            monotonic_ns=packet.monotonic_ns,
+            boot_id=packet.boot_id,
+            time_namespace=packet.time_namespace,
+        )
+        is None
+    ):
+        return (RiskCode.STALE_INTENT,)
+    current = packet.current
+    if current is None or packet.current_evidence_ref is None:
+        return (RiskCode.UNKNOWN_POSITION_STATE,)
+    if (
+        current.retired
+        or _semantics(current) != _semantics(request.position)
+        or packet.current_evidence_ref != request.scope.evidence_ref
+    ):
+        return (RiskCode.STALE_INTENT,)
+    action = request.action
+    valid = False
+    if action.action is ReviewV2Action.CLOSE:
+        valid = current.position.signed_quantity != 0
+    elif action.action is ReviewV2Action.REDUCE:
+        valid = action.reduce_fraction is not None and 0 < action.reduce_fraction < 1
+    elif action.action is ReviewV2Action.TIGHTEN_STOP:
+        old, new = current.stop_price, action.stop_price
+        # The same signed-distance comparison as classify_effect(MOVE_PROTECTION).
+        sign = 1 if current.position.signed_quantity > 0 else -1
+        valid = old is not None and new is not None and sign * (Fraction(new) - Fraction(old)) >= 0
+    return () if valid else (RiskCode.REDUCE_ONLY_REQUIRED,)
+
+
+def recovered_answer(
+    request: RecoveredManagementRequest,
+    packet: RecoveredRiskPacket | None,
+    *,
+    engine_version: str,
+    codes: tuple[RiskCode, ...] | None = None,
+) -> GateAnswer:
+    """Risk's reduction verdict: no entry size, reservation or executable approval.
+
+    The caller binds the source packet to the request/stamp before reaching here.
+    Explicit codes are reserved for engine collection faults and request conflicts.
+    """
+    reasons = _codes(request, packet) if codes is None and packet is not None else codes
+    if reasons is None:
+        raise ValueError("a recovered Risk decision requires current facts or fault codes")
+    verdict = RiskVerdict(
+        intent_id=request.intent_id,
+        book=request.book,
+        venue=request.position.position.scope.segment,
+        effect=IntentEffect.RISK_REDUCING,
+        decision=VerdictDecision.REJECTED if reasons else VerdictDecision.APPROVED,
+        reason_codes=catalogue_order(reasons),
+        binding_constraint=None,
+        approved_quantity=None,
+        approved_notional_usd=None,
+        approved_notional_fraction=None,
+        effective_leverage=None,
+        margin_type=None,
+        margin_asset=None,
+        max_loss_fraction=None,
+        worst_case_loss_r=None,
+        risk_reward_net=None,
+        liq_price_estimate=None,
+        liq_distance_fraction=None,
+        liq_required_fraction=None,
+        cvar_contribution_fraction=None,
+        utilization=(),
+        limit_set_hash=None,
+        limit_set_status=None,
+        valid_until_utc_ns=None,
+        inputs_hash=content_hash({"request": request, "current": packet}),
+        derived_hash=None,
+        engine_version=engine_version,
+        dry_run=False,
+        reservation_id=None,
+    )
+    return GateAnswer(verdict=verdict, approval=None)
+
+
+def recovered_check_record(
+    request: RecoveredManagementRequest,
+    verdict: RiskVerdict,
+    *,
+    prev_hash: str,
+    at_utc_ns: int,
+) -> RiskCheckRecord:
+    """Seal the real position request in the existing audit record schema."""
+    if (
+        verdict.intent_id != request.intent_id
+        or verdict.book is not request.book
+        or verdict.venue is not request.position.position.scope.segment
+        or verdict.effect is not IntentEffect.RISK_REDUCING
+        or verdict.management_action is not None
+        or verdict.reservation_id is not None
+    ):
+        raise ValueError("the reducing verdict is not about this recovered request")
+    return RiskCheckRecord(
+        record_kind=RecordKind.RISK_CHECK,
+        prev_hash=prev_hash,
+        at_utc_ns=at_utc_ns,
+        book=request.book,
+        intent_id=request.intent_id,
+        intent=plain_object(request),
+        verdict=verdict.to_record(),
+    ).sealed()

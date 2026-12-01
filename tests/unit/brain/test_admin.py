@@ -1043,6 +1043,11 @@ def test_private_v1_file_reads_without_rewrite_then_explicit_v2_write_preserves_
             "episode.timeout_s.advisor",
             "episode.timeout_s.final",
             "routing.mode",
+            "ensemble.pool.w_clim_initial",
+            "ensemble.weights.min_n_eff",
+            "ensemble.weights.shrink_n0",
+            "ensemble.weights.half_life_days",
+            "ensemble.weights.step_cap",
         }
         legacy_base = {k: v for k, v in files.effective_values(()).items() if k not in excluded}
         legacy_after = {**legacy_base, "ai.early.cadence_s": 1200}

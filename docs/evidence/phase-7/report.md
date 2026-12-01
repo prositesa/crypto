@@ -487,3 +487,29 @@ subjects and the Root install chain are present on4d/197e/b6cd. Actual remaining
 is the common-builder Claude adapter/caller handover; the installed-tree pin still needs
 native measurement and original release. Full findings/obligations are in the existing
 shared-runtime-integration.md and closure-plan.md, not a second acceptance list.
+
+
+The released common-builder handover is implemented on codex/p7-common-builder-20261202,
+claim76b9674423e3800ef74d61e5e6c37b0d8e9d435f, preserving browser sourcefe6d. It adds
+Claude raw-ELF handling to exact P8/P6 builder6851/blob724334fb, rebinds seven direct
+consumers/tests to the one builder and existing Root verifier, and retires the two old tools
+after the tracked current-consumer search. It adds no SPECS/admission/RootPolicy/installer
+or financial change. The approved vendor fixture, IMAGE approval and original compressed
+courier identity are unchanged. Raw LF pin report b9d3cfeb6a3d6b4a41aa3b7bf7b8dda16f06f51d55d930bdd4f74757b813ed41
+is under common-builder-proposal/static-76b967 in the canonical browser cache.
+
+Ruff/format/compile pass on11 changed/new Python files. The first strict normal-import
+mypy measured three missing P8-only prepared Copilot constants in an adopted test. Its
+bounded contextual repair preserves actual SPECS absence, spec_of refusal and no packaged
+decider, and checks actual synthetic package row/version/path/modes/runtime-open instead.
+No production getter or ignore was introduced; the failed/affected type check now passes0.
+Independent review confirms the original22 Claude manifest fields, USTAR/gzip/tree contract,
+all19 closed-loader stdlib imports and unaffected existing P8 bodies. The catalog expectation
+adds Claude to ALL only; PROVIDERS/PINS for the four existing rows remain unchanged.
+
+Runtime qualification is still OPEN. The retained public inputs were read-only rechecked:
+ELF250798072B SHA24caa9e6ff13bf227049a2626f1c816fc895023050f0ec3b12dbf14d897367e0,
+raw manifest2093B SHA64f5abe05a43151810acf8c25169872e41293c96d3ae73d6508733a8b336e2b1.
+The changed producer requires one new Linux two-build/Root-verifier comparison; old0eb40
+reproducibility remains historical. Common source retirement does not supply installed-tree,
+native, account/canary, B12 or phase acceptance.

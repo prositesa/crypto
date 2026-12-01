@@ -84,14 +84,15 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
    and `brain-b6-signin-ttl`, each on B/test2. The approved install requires same-head x86 B
    and required A proofs through `--focused-proof`. Preserve genuine RED/UNKNOWN outcomes
    and capture the late attestd terminal metadata; no component result supplies P6 acceptance.
-2. Complete the common laptop builder handover with its owner: P8 lane6851d620c1 has no
-   Claude adapter, and this carrier still has the standalone Claude builder/offline verifier.
-   Add only the approved raw-ELF adapter, switch direct consumers to the common builder and
-   existing verifier, preserve independent external negatives, then prove two identical builds.
-   Installed S1/S2 and the explicit Root CLI lifecycle are already present on4d/197e/b6cd;
-   qualify the existing native judge and publish its measured tree pin through original release.
-   Reuse unchanged S1/S2 controls; only changed install_tree needs its narrow extra-hash control
-   if no exact owner successor proof exists (shared-runtime-integration.md).
+2. Qualify the implemented common-builder handover from released P8/P6 lane6851d620c1:
+   Claude2.1.292 raw-ELF adapter, direct consumers and sole existing Root verifier are now wired;
+   the two standalone tools are retired after the consumer search. Static/source review is C0,
+   not runtime acceptance. Run affected Linux controls and one fresh two-build proof with the
+   unchanged retained vendor bytes/raw JSON; preserve approved manifest/member/mode/hash.
+   Installed S1/S2 and the explicit Root CLI lifecycle are present on4d/197e/b6cd; qualify the
+   existing native judge and publish its measured tree pin through original release. Reuse
+   unchanged S1/S2 controls; only changed install_tree needs its narrow extra-hash control if no
+   exact owner successor proof exists (shared-runtime-integration.md).
 3. P7-CLOSURE/ITEM5-CHAIN: prove the actual runner/attestd/spawn-helper composition, original
    S01-S26, environment rebuilding and real isolation/lifetime controls on the composed source.
    The newly implemented static credential/environment rules and single AR-B-11 import contract

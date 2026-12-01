@@ -1,7 +1,7 @@
 # ruff: noqa: INP001 - standalone deploy-test namespace, no new package marker.
 """IMAGE CLI bundle verifier and tree installer controls (B10).
 
-Synthetic bundles come from the real lane builder scripts/deploy/build_claude_bundle.py,
+Synthetic bundles come from the real lane builder scripts/deploy/build_pinned_cli_bundle.py,
 with its vendor pins moved to a synthetic ELF exactly as test_build_claude_bundle.py does,
 and the IMAGE approval row moved to the identity that builder REPORTS (tar_sha256,
 tar_bytes, candidate installed tree). Every refusal code has a control that changes one
@@ -47,8 +47,7 @@ from deploy.router import brain_cli_install as install
 from deploy.router import brain_root_policy as policy
 from deploy.router import brain_spawn_helper as helper
 from deploy.router import trader_release as release
-from scripts.deploy import build_claude_bundle as builder
-from scripts.deploy import verify_claude_bundle as verifier
+from scripts.deploy import build_pinned_cli_bundle as builder
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -96,9 +95,9 @@ def _build(root: Path, patch: pytest.MonkeyPatch) -> Built:
     """Run the real lane builder on a synthetic ELF and approve exactly what it reports."""
     content = _elf()
     digest = hashlib.sha256(content).hexdigest()
-    patch.setattr(builder, "APPROVED_BYTES", len(content))
-    patch.setattr(builder, "APPROVED_SHA256", digest)
-    assert builder.APPROVED_VERSION == VERSION
+    patch.setattr(builder, "CLAUDE_ARTIFACT_BYTES", len(content))
+    patch.setattr(builder, "CLAUDE_ARTIFACT_SHA256", digest)
+    assert builder.CLAUDE_VERSION == VERSION
     vendor = root / "vendor.json"
     vendor.write_text(
         json.dumps(
@@ -114,7 +113,7 @@ def _build(root: Path, patch: pytest.MonkeyPatch) -> Built:
     artifact = root / "claude"
     artifact.write_bytes(content)
     output = root / "bundle.tar.gz"
-    report = builder.build_bundle(vendor, artifact, output)
+    report = builder.build_bundle(PROVIDER, artifact, output, source_manifest=vendor)
     tar_bytes = report["tar_bytes"]
     tar_sha256 = report["tar_sha256"]
     tree = report["candidate_installed_tree_sha256"]
@@ -122,7 +121,7 @@ def _build(root: Path, patch: pytest.MonkeyPatch) -> Built:
     assert type(tar_sha256) is str
     assert type(tree) is str
     row = install.ApprovedBundle(
-        artifact_member=builder.ARTIFACT_MEMBER,
+        artifact_member=builder.CLAUDE_ARTIFACT_MEMBER,
         binary_name="claude",
         artifact_bytes=len(content),
         artifact_sha256=digest,
@@ -229,7 +228,7 @@ def _header(flg: int = 0, mtime: int = 0, xfl: int = 2, system: int = 255) -> by
 def test_mutation_helpers_are_identities_on_the_built_bundle(built: Built) -> None:
     entries = _unpack(built.archive)
     assert [entry.name for entry, _payload in entries] == [
-        builder.ARTIFACT_MEMBER,
+        builder.CLAUDE_ARTIFACT_MEMBER,
         builder.MANIFEST_MEMBER,
     ]
     assert _pack(entries) == built.archive
@@ -1056,14 +1055,13 @@ def test_bin_root_walk_maps_an_unopenable_root(monkeypatch: pytest.MonkeyPatch) 
 def test_production_row_binds_builder_pins_report_and_decider_profile() -> None:
     assert set(install._APPROVED) == {(PROVIDER, VERSION)}
     row = install._APPROVED[(PROVIDER, VERSION)]
-    assert builder.APPROVED_VERSION == VERSION
-    assert row.artifact_bytes == builder.APPROVED_BYTES == 250_798_072
-    assert row.artifact_sha256 == builder.APPROVED_SHA256
-    assert row.artifact_member == builder.ARTIFACT_MEMBER
+    assert builder.CLAUDE_VERSION == VERSION
+    assert row.artifact_bytes == builder.CLAUDE_ARTIFACT_BYTES == 250_798_072
+    assert row.artifact_sha256 == builder.CLAUDE_ARTIFACT_SHA256
+    assert row.artifact_member == builder.CLAUDE_ARTIFACT_MEMBER
     assert install.MANIFEST_MEMBER == builder.MANIFEST_MEMBER
     assert install.BUNDLE_FORMAT == builder.BUNDLE_FORMAT
     assert install.TREE_FORMAT == builder.INSTALLED_TREE_FORMAT
-    assert install.GZIP_HEADER == verifier.GZIP_HEADER
     # docs/evidence/phase-7/report.md round 2: two byte-identical real builds.
     assert row.tar_bytes == 250_808_320
     assert row.tar_sha256 == "ba65b816a32aa7538de48768295524650b886cb50a55d8c74c52438d0285d576"
@@ -2575,7 +2573,6 @@ def test_original_contract_constants_are_literal_pinned() -> None:
     assert install.TREE_FORMAT == "brain.cli.tree.v1"
     assert builder.INSTALLED_TREE_FORMAT == "brain.cli.tree.v1"
     assert install.GZIP_HEADER == b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff"
-    assert verifier.GZIP_HEADER == b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff"
     assert install.CLI_BUNDLE == "bundle.tar.gz"
     assert release.CLI_BUNDLE == "bundle.tar.gz"
     assert install.CLI_RECORD == "record.json"
@@ -2586,11 +2583,11 @@ def test_original_contract_constants_are_literal_pinned() -> None:
     assert str(release.RELEASES) == "/data/releases"
     assert release.DEPLOY_UID == 1003
     assert release.RELEASE_GROUP == 1004
-    assert builder.ARTIFACT_MEMBER == "artifact/claude_linux_arm64"
+    assert builder.CLAUDE_ARTIFACT_MEMBER == "artifact/claude_linux_arm64"
     assert builder.MANIFEST_MEMBER == "manifest.json"
     assert install.MANIFEST_MEMBER == "manifest.json"
     assert (
-        builder.APPROVED_SHA256
+        builder.CLAUDE_ARTIFACT_SHA256
         == "24caa9e6ff13bf227049a2626f1c816fc895023050f0ec3b12dbf14d897367e0"
     )
     assert builder.BUNDLE_FORMAT == "trader.cli-bundle.v1"

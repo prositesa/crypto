@@ -5199,8 +5199,7 @@ def test_brain_cli_courier_reuses_public_recipe_and_current_source_pins(
         for name in (
             "scripts/linux_gate.py",
             "scripts/linux_si9_root_control.py",
-            "scripts/deploy/build_claude_bundle.py",
-            "scripts/deploy/verify_claude_bundle.py",
+            "scripts/deploy/build_pinned_cli_bundle.py",
             "deps/locks/safebox.lock",
             "deploy/router/supervisor.py",
             "deploy/router/supervisor_image.py",
@@ -5247,7 +5246,7 @@ def test_brain_cli_courier_reuses_public_recipe_and_current_source_pins(
     "missing",
     [
         "deploy/router/brain_account_homes.py",
-        "scripts/deploy/verify_claude_bundle.py",
+        "scripts/deploy/build_pinned_cli_bundle.py",
         "deps/locks/safebox.lock",
     ],
 )

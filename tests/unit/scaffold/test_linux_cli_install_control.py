@@ -37,7 +37,7 @@ def _result() -> tuple[dict[str, object], dict[str, object], dict[str, str]]:
         "source_sha256": inputs["source_sha256"],
         "source_files": 11,
         "payload_files": 5,
-        "fixture_sha256": "8dd9527aa01dc4894f6a93c79f7ce7e58e9d59866eb485bd6cd1783e5fcc632a",
+        "fixture_sha256": "c3c7806302d5ec838a482c1f6264977e980167c366dcdaa409a9ff98ac599bd1",
         "controls": [
             "actual_bin_root_0711_refused_for_install_and_list",
             "actual_provider_directory_0711_refused",
@@ -314,7 +314,7 @@ def test_closed_contract_constants_are_literal_pinned() -> None:
     assert control.FIXTURE == "tests/unit/deploy/test_brain_cli_install.py"
     assert control.SOURCE_PINS == {
         "tests/unit/deploy/test_brain_cli_install.py": (
-            "8dd9527aa01dc4894f6a93c79f7ce7e58e9d59866eb485bd6cd1783e5fcc632a"
+            "c3c7806302d5ec838a482c1f6264977e980167c366dcdaa409a9ff98ac599bd1"
         ),
         "deploy/router/brain_cli_install.py": (
             "54b9cc696d01f53487be59bedb65e79aee30adc9bd79c22b6e185ac28e2e5326"
@@ -334,11 +334,8 @@ def test_closed_contract_constants_are_literal_pinned() -> None:
         "deploy/router/release_manifest.py": (
             "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
         ),
-        "scripts/deploy/build_claude_bundle.py": (
-            "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef"
-        ),
-        "scripts/deploy/verify_claude_bundle.py": (
-            "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a"
+        "scripts/deploy/build_pinned_cli_bundle.py": (
+            "d02fb1dcad2a18e68cf4a1e0a64e6a8b66e8469e2d6d54d9e1a6a103cade3356"
         ),
         "scripts/__init__.py": ("b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"),
         "scripts/deploy/__init__.py": (

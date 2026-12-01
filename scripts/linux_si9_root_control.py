@@ -4941,13 +4941,8 @@ def _brain_cli_fixture(
 ) -> tuple[bytes, dict[str, Any]]:
     """Synthetic approval DATA only; exactly one approval-row value is derived."""
     builder = gate._role_captured_helper(  # noqa: SLF001
-        "scripts/deploy/build_claude_bundle.py",
-        source["scripts/deploy/build_claude_bundle.py"],
-    )
-    verifier = gate._role_captured_helper(  # noqa: SLF001
-        "scripts/deploy/verify_claude_bundle.py",
-        source["scripts/deploy/verify_claude_bundle.py"],
-        dependencies={"scripts.deploy.build_claude_bundle": builder},
+        "scripts/deploy/build_pinned_cli_bundle.py",
+        source["scripts/deploy/build_pinned_cli_bundle.py"],
     )
     content = bytearray(128)
     content[:7] = b"\x7fELF\x02\x01\x01"
@@ -4955,7 +4950,7 @@ def _brain_cli_fixture(
     struct.pack_into("<H", content, 52, 64)
     artifact = bytes(content)
     digest = hashlib.sha256(artifact).hexdigest()
-    builder.APPROVED_BYTES, builder.APPROVED_SHA256 = len(artifact), digest
+    builder.CLAUDE_ARTIFACT_BYTES, builder.CLAUDE_ARTIFACT_SHA256 = len(artifact), digest
     build = trees.prefixes[trees.build]
     vendor = json.dumps(
         {
@@ -4970,10 +4965,12 @@ def _brain_cli_fixture(
     _role_write(build.fd, "fixture-claude", artifact, 0o644, timer)
     path = Path(trees.build)
     report = builder.build_bundle(
-        path / "fixture-vendor.json", path / "fixture-claude", path / "fixture-bundle.tar.gz"
+        "claude_cli",
+        path / "fixture-claude",
+        path / "fixture-bundle.tar.gz",
+        source_manifest=path / "fixture-vendor.json",
     )
-    checked = verifier.verify_bundle(path / "fixture-bundle.tar.gz")
-    require(checked["tar_sha256"] == report["tar_sha256"])
+    # The installed Root job checks the derived fixture approval with the original verifier.
     bundle = _role_source_data(path / "fixture-bundle.tar.gz")
     # This is fixture preparation, not runtime origin/counterfeit authentication.
     original = source["deploy/router/brain_cli_install.py"]

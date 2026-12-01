@@ -46,10 +46,13 @@ then publish the actual measured Claude tree pin through the original release pa
 The current empty decider pin is still refused by RootPolicy/startup; it is not repaired
 by using an offline candidate hash. B12's actual rollback remains separate evidence.
 
-The remaining B10 code gap is the one common laptop CLI builder and retirement of the
-old standalone Claude builder/offline verifier. P8's common builder lane6851d620c1 has no
-Claude adapter; its release and a bounded raw-ELF adapter/caller handover are requested
-from Phase6. Preserve approved Claude2.1.292 manifest/member/USTAR/vendor bytes and modes,
-and reuse existing `verify_bundle` plus independent external-input negatives. Changing
-that builder or its inputs requires one exact-source two-build proof. Neither Phase6 nor
-Phase9 formal closure is a prerequisite under PHASE-EXIT-DEPENDENCY-ONLY-20261202.
+P6 released the common laptop builder6851d620c1/blob724334fb and its direct tests for the
+Claude adapter/caller cutover. That bounded source handover is implemented: one raw-ELF
+row retains the original22 manifest fields, canonical USTAR/member/mode/hash contracts,
+and the existing `verify_bundle` remains the authority. Original standalone Claude builder
+and offline verifier are retired after the current-consumer search; historical pins retain
+their original source. The approved vendor/IMAGE fixture is unchanged. Static/source review
+is C0; actual affected Linux controls and one fresh two-build proof remain required.
+The original public ELF and raw JSON are retained with their previously approved hashes;
+no new download, execution, installation or measured decider pin is claimed. Neither
+Phase6 nor Phase9 formal closure is a prerequisite under PHASE-EXIT-DEPENDENCY-ONLY-20261202.

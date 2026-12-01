@@ -528,8 +528,7 @@ _BRAIN_CLI_REQUIRED_SOURCE: Final = frozenset(
     {
         "scripts/linux_gate.py",
         "scripts/linux_si9_root_control.py",
-        "scripts/deploy/build_claude_bundle.py",
-        "scripts/deploy/verify_claude_bundle.py",
+        "scripts/deploy/build_pinned_cli_bundle.py",
         "deps/locks/safebox.lock",
         *(
             "deploy/router/" + name
@@ -4984,6 +4983,32 @@ def _role_packet_files(
 
 
 _ROLE_HELPER_IMPORTS: Final = {
+    "scripts/deploy/build_pinned_cli_bundle.py": (
+        "_role_cli_bundle_builder",
+        frozenset(
+            {
+                "argparse",
+                "base64",
+                "collections.abc",
+                "dataclasses",
+                "gzip",
+                "hashlib",
+                "importlib",
+                "io",
+                "json",
+                "math",
+                "os",
+                "pathlib",
+                "re",
+                "stat",
+                "struct",
+                "tarfile",
+                "types",
+                "typing",
+                "zlib",
+            }
+        ),
+    ),
     "scripts/deploy/build_bundle.py": (
         "_release_bundle_builder",
         frozenset(

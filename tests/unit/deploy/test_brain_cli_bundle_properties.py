@@ -1,9 +1,8 @@
 # ruff: noqa: INP001 - standalone deploy-test namespace, no new package marker.
 """Bounded byte properties for the IMAGE verifier; synthetic approvals only.
 
-No binary is installed or executed. The root verifier is stricter than the offline
-candidate parser: parity is asserted with the SAME pinned tar identity, never by
-silently approving arbitrary candidate manifests as production IMAGE rows.
+No binary is installed or executed. Codec assertions use an independent stdlib
+decoder and the exact approved synthetic USTAR bytes.
 """
 
 from __future__ import annotations
@@ -23,8 +22,7 @@ import pytest
 from deploy.router import brain_cli_install as install
 from hypothesis import given, settings
 from hypothesis import strategies as st
-from scripts.deploy import build_claude_bundle as builder
-from scripts.deploy import verify_claude_bundle as verifier
+from scripts.deploy import build_pinned_cli_bundle as builder
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -77,8 +75,8 @@ def bundle(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Bundle:
     struct.pack_into("<H", content, 52, 64)
     artifact = bytes(content)
     digest = hashlib.sha256(artifact).hexdigest()
-    monkeypatch.setattr(builder, "APPROVED_BYTES", len(artifact))
-    monkeypatch.setattr(builder, "APPROVED_SHA256", digest)
+    monkeypatch.setattr(builder, "CLAUDE_ARTIFACT_BYTES", len(artifact))
+    monkeypatch.setattr(builder, "CLAUDE_ARTIFACT_SHA256", digest)
     vendor = tmp_path / "vendor.json"
     vendor.write_text(
         json.dumps(
@@ -94,7 +92,7 @@ def bundle(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Bundle:
     binary = tmp_path / "claude"
     binary.write_bytes(artifact)
     path = tmp_path / "bundle.tar.gz"
-    report = builder.build_bundle(vendor, binary, path)
+    report = builder.build_bundle(PROVIDER, binary, path, source_manifest=vendor)
     size, tar_digest, tree = (
         report[key] for key in ("tar_bytes", "tar_sha256", "candidate_installed_tree_sha256")
     )
@@ -102,7 +100,7 @@ def bundle(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Bundle:
     assert type(tar_digest) is str
     assert type(tree) is str
     row = install.ApprovedBundle(
-        builder.ARTIFACT_MEMBER, "claude", len(artifact), digest, size, tar_digest, tree
+        builder.CLAUDE_ARTIFACT_MEMBER, "claude", len(artifact), digest, size, tar_digest, tree
     )
     monkeypatch.setattr(install, "_APPROVED", MappingProxyType({(PROVIDER, VERSION): row}))
     data = path.read_bytes()
@@ -124,12 +122,20 @@ def _root_outcome(data: bytes) -> tuple[str, object]:
     return "REFUSED", code
 
 
-def _offline_accepts(path: Path, row: install.ApprovedBundle) -> bool:
-    try:
-        report = verifier.verify_bundle(path)
-    except builder.QualificationError:
+def _is_exact_gzip_tar(data: bytes, approved_tar: bytes) -> bool:
+    if not data.startswith(b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff"):
         return False
-    return (report["tar_sha256"], report["tar_bytes"]) == (row.tar_sha256, row.tar_bytes)
+    member = zlib.decompressobj(16 + zlib.MAX_WBITS)
+    try:
+        actual = member.decompress(data, len(approved_tar) + 1)
+    except zlib.error:
+        return False
+    return (
+        member.eof
+        and not member.unused_data
+        and not member.unconsumed_tail
+        and actual == approved_tar
+    )
 
 
 def _encode(archive: bytes, level: int) -> bytes:
@@ -208,7 +214,7 @@ def test_property_root_arbitrary_manifest_reaches_json_with_synthetic_pin(
     check()
 
 
-def test_property_root_and_offline_agree_for_the_same_approved_tar(bundle: Bundle) -> None:
+def test_property_root_accepts_the_same_approved_tar_without_suffix(bundle: Bundle) -> None:
     @settings(max_examples=40, deadline=None)
     @given(level=st.integers(min_value=0, max_value=9), suffix=st.binary(max_size=80))
     def check(level: int, suffix: bytes) -> None:
@@ -217,7 +223,9 @@ def test_property_root_and_offline_agree_for_the_same_approved_tar(bundle: Bundl
         path.write_bytes(payload)
         names = sorted(item.name for item in path.parent.iterdir())
         root = _root_outcome(payload)
-        assert (root[0] == "VERIFIED") == _offline_accepts(path, bundle.row) == (not suffix)
+        assert (
+            (root[0] == "VERIFIED") == _is_exact_gzip_tar(payload, bundle.archive) == (not suffix)
+        )
         assert _root_outcome(payload) == root
         assert path.read_bytes() == payload
         assert sorted(item.name for item in path.parent.iterdir()) == names
@@ -225,7 +233,7 @@ def test_property_root_and_offline_agree_for_the_same_approved_tar(bundle: Bundl
     check()
 
 
-def test_property_root_and_offline_refuse_an_edited_approved_bundle(bundle: Bundle) -> None:
+def test_property_root_accepts_edits_only_for_the_same_approved_tar(bundle: Bundle) -> None:
     @settings(max_examples=150, deadline=None)
     @given(index=st.integers(min_value=0), mask=st.integers(min_value=1, max_value=255))
     def check(index: int, mask: int) -> None:
@@ -236,9 +244,9 @@ def test_property_root_and_offline_refuse_an_edited_approved_bundle(bundle: Bund
         path.write_bytes(payload)
         root = _root_outcome(payload)
         assert _root_outcome(payload) == root
-        # Deflate changes may preserve the exact tar; compare both verdicts rather
+        # Deflate changes may preserve the exact tar; compare the approved bytes rather
         # than assuming every compressed bit is semantically significant.
-        assert (root[0] == "VERIFIED") == _offline_accepts(path, bundle.row)
+        assert (root[0] == "VERIFIED") == _is_exact_gzip_tar(payload, bundle.archive)
         assert path.read_bytes() == payload
 
     check()
@@ -246,7 +254,7 @@ def test_property_root_and_offline_refuse_an_edited_approved_bundle(bundle: Bund
 
 def test_original_contract_constants_are_literal_pinned() -> None:
     """Keep fixture values independent of the subject code under test."""
-    assert builder.ARTIFACT_MEMBER == "artifact/claude_linux_arm64"
+    assert builder.CLAUDE_ARTIFACT_MEMBER == "artifact/claude_linux_arm64"
     assert builder.MANIFEST_MEMBER == "manifest.json"
     assert (
         frozenset(

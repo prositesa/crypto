@@ -1828,14 +1828,20 @@ class ProtectionDesk:
 
     async def drain_recovered_moves(self) -> None:
         """Drain retained physical results; cleanup never hides completed errors."""
-        tasks = tuple(item[1] for item in self._recovered_moves.values())
+        captured = tuple(
+            (trade_ref, intent_id, task)
+            for trade_ref, (intent_id, task) in self._recovered_moves.items()
+        )
         results = await asyncio.gather(
-            *(asyncio.shield(task) for task in tasks), return_exceptions=True
+            *(asyncio.shield(task) for _, _, task in captured), return_exceptions=True
         )
         errors = [result for result in results if isinstance(result, BaseException)]
+        for trade_ref, intent_id, task in captured:
+            current = self._recovered_moves.get(trade_ref)
+            if current is not None and current[0] == intent_id and current[1] is task:
+                del self._recovered_moves[trade_ref]
         if errors:
             raise BaseExceptionGroup("recovered protection moves failed", errors)
-        self._recovered_moves.clear()
 
     async def _move_recovered_stop(  # noqa: C901, PLR0911 -- Separate native no-send outcomes.
         self,

@@ -8,7 +8,6 @@ still classifies and checks the reduce-only request itself.
 """
 
 from dataclasses import dataclass
-from decimal import Decimal
 from enum import StrEnum
 from fractions import Fraction
 from typing import Protocol
@@ -26,8 +25,16 @@ from trader_domain.exchange_models import Side
 from trader_domain.exec_ids import ClientIdRole, DispatchKey, DispatchPurpose, client_id
 from trader_domain.guard_wire import GateEffect, GateEnvelope
 from trader_domain.manage_review import ReviewV2Action
-from trader_domain.recovered_management import RecoveredManagementRequest
+from trader_domain.manage_vocab import ExitCategory, ManageAction
+from trader_domain.recovered_management import (
+    RecoveredManagementRequest,
+    normalize_recovered_review,
+)
+from trader_domain.recovered_management import (
+    management_filters_from_spec as management_filters,
+)
 from trader_domain.recovered_primary import RecoveredAccountPosition
+from trader_domain.review_admissibility import review_action_refusal
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import IntentEffect
@@ -42,6 +49,17 @@ from trader_domain.venue_models import (
     VenueCapabilities,
 )
 
+__all__ = (
+    "RecoveredAccountManagement",
+    "RecoveredManagementCurrent",
+    "RecoveredManagementGuard",
+    "RecoveredManagementOutcome",
+    "RecoveredManagementSource",
+    "RecoveredManagementStatus",
+    "management_filters",
+    "management_order",
+)
+
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class RecoveredManagementCurrent:
@@ -51,7 +69,7 @@ class RecoveredManagementCurrent:
     evidence_ref: str | None
     boot_id: str
     time_namespace: str
-    spec: InstrumentRiskSpec
+    spec: InstrumentRiskSpec | None
     capabilities: VenueCapabilities
     envelope: GateEnvelope
     liquidation_status: LiquidationStatus | None = None
@@ -113,6 +131,7 @@ def _bound_current(
     if type(current) is not RecoveredManagementCurrent:
         return False
     position = current.position
+    spec = current.spec
     return (
         type(current) is RecoveredManagementCurrent
         and position is not None
@@ -120,9 +139,13 @@ def _bound_current(
         and not position.retired
         and current.evidence_ref == request.scope.evidence_ref
         and _semantic_key(position) == _semantic_key(request.position)
-        and type(current.spec) is InstrumentRiskSpec
-        and (current.spec.key, current.spec.family)
-        == (position.position.key, position.position.family)
+        and (
+            spec is None
+            or (
+                type(spec) is InstrumentRiskSpec
+                and (spec.key, spec.family) == (position.position.key, position.position.family)
+            )
+        )
         and type(current.capabilities) is VenueCapabilities
         and current.capabilities.scope == position.position.scope
         and type(current.envelope) is GateEnvelope
@@ -130,44 +153,83 @@ def _bound_current(
     )
 
 
+def _review_refusal(request: RecoveredManagementRequest) -> RiskCode | None:
+    action = request.action.action
+    if action in {ReviewV2Action.CLOSE, ReviewV2Action.REDUCE, ReviewV2Action.TIGHTEN_STOP}:
+        if review_action_refusal(ManageAction(action.value), request.action.reason) is not None:
+            return RiskCode.REDUCE_ONLY_REQUIRED
+        if (
+            action is ReviewV2Action.TIGHTEN_STOP
+            and request.action.reason is not ExitCategory.THESIS_INVALIDATED
+        ):
+            # This recovered request carries no original R/profile/MFE/code ceiling.
+            return RiskCode.STATE_NOT_RESTORED
+    return None
+
+
+def _command_is_current(
+    request: RecoveredManagementRequest, current: RecoveredManagementCurrent
+) -> bool:
+    position = current.position
+    if request.final_command is None or position is None:
+        return False
+    normalized = normalize_recovered_review(
+        position,
+        request.action,
+        None if current.spec is None else management_filters(current.spec),
+        mark=position.position.mark_price,
+    )
+    return normalized is not None and normalized == request.final_command
+
+
 def management_order(
     request: RecoveredManagementRequest, current: RecoveredManagementCurrent
 ) -> OrderRequest:
-    """A reducing market order on actual held quantity; no original R is needed.
-
-    Decimal multiplication uses a rational grid, independent of ambient precision.
-    An under-minimum partial reduction is refused for a new decision; it is never
-    silently rounded into a whole close or an increase of the requested fraction.
-    """
+    """Send the exact command finalized and audited before Risk, without re-sizing."""
+    if _review_refusal(request) is not None:
+        raise ValueError("the original review policy refuses this recovered action")
     if not _bound_current(request, current):
         raise ValueError("current recovered management binding required")
+    if not _command_is_current(request, current):
+        raise ValueError("final command changed or would leave an unplaceable remainder")
+    command = request.final_command
+    if command is None or command.quantity is None:
+        raise ValueError("an original finalized management command required")
     position = request.position.position
     held = abs(Fraction(position.signed_quantity))
-    action = request.action.action
-    if action is ReviewV2Action.CLOSE:
-        purpose, role, amount = DispatchPurpose.MANAGEMENT_CLOSE, ClientIdRole.CLS, held
-    elif action is ReviewV2Action.REDUCE and request.action.reduce_fraction is not None:
+    action = command.action
+    if action is ManageAction.CLOSE:
+        purpose, role = DispatchPurpose.MANAGEMENT_CLOSE, ClientIdRole.CLS
+    elif action is ManageAction.REDUCE:
         purpose, role = DispatchPurpose.MANAGEMENT_REDUCE, ClientIdRole.RED
-        amount = held * Fraction(request.action.reduce_fraction)
     else:
         raise ValueError("a close or reduction is required")
-    step = Fraction(current.spec.market_step)
-    units = amount // step
-    exact = units * step
-    if (
-        exact <= 0
-        or exact < Fraction(current.spec.market_min_qty)
-        or exact > Fraction(current.spec.market_max_qty)
-        or (action is ReviewV2Action.CLOSE and exact != held)
-    ):
-        raise ValueError("requested recovered quantity is outside current market filters")
-    # A finite decimal quantum times an integer has an exact finite representation.
-    quantum = current.spec.market_step.as_tuple()
-    exponent: object = quantum.exponent
-    if type(exponent) is not int:
-        raise ValueError("a finite current market step is required")
-    digits = tuple(int(digit) for digit in str(units * int("".join(map(str, quantum.digits)))))
-    quantity = Decimal((quantum.sign, digits, exponent))
+    exact = Fraction(command.quantity)
+    spec = current.spec
+    if spec is None:
+        if (
+            action is not ManageAction.CLOSE
+            or request.action.action is not ReviewV2Action.CLOSE
+            or exact != held
+        ):
+            raise ValueError("actual filters required to finalize this management command")
+    else:
+        step = Fraction(spec.market_step)
+        if (
+            exact <= 0
+            or exact % step != 0
+            or exact < Fraction(spec.market_min_qty)
+            or exact > Fraction(spec.market_max_qty)
+            or (action is ManageAction.CLOSE and exact != held)
+        ):
+            raise ValueError("requested recovered quantity is outside current market filters")
+        remainder = held - exact
+        if (
+            action is ManageAction.REDUCE
+            and remainder > 0
+            and remainder < Fraction(spec.market_min_qty)
+        ):
+            raise ValueError("requested reduction leaves an unplaceable remainder")
     dispatch = DispatchKey(request.intent_id, purpose, 0, 0)
     envelope = system_envelope(current.envelope)
     return OrderRequest(
@@ -182,7 +244,7 @@ def management_order(
         stp=StpMode.EXPIRE_MAKER,
         resp_type=RespType.RESULT,
         order_type=OrderType.MARKET,
-        quantity=quantity,
+        quantity=command.quantity,
         price=None,
         tif=None,
         good_till_date_ms=None,
@@ -205,7 +267,8 @@ class RecoveredAccountManagement:
         self._clock, self._source, self._guard = clock, source, guard
         self._writer, self._desk = writer, desk
 
-    async def execute(  # noqa: C901, PLR0911 -- Keep distinct original/source/Guard no-send gates.
+    # Keep distinct original/source/Guard no-send gates together.
+    async def execute(  # noqa: C901, PLR0911, PLR0912
         self,
         request: RecoveredManagementRequest,
         answer: GateAnswer,
@@ -214,13 +277,15 @@ class RecoveredAccountManagement:
     ) -> RecoveredManagementOutcome:
         if type(request) is not RecoveredManagementRequest or type(answer) is not GateAnswer:
             raise TypeError("actual recovered request and Risk answer required")
+        refusal = _review_refusal(request)
+        if refusal is not None:
+            return RecoveredManagementOutcome(RecoveredManagementStatus.HELD, refusal)
         verdict = answer.verdict
         if (
             verdict.intent_id != request.intent_id
             or verdict.book is not request.book
             or verdict.venue is not request.position.position.scope.segment
             or verdict.effect is not IntentEffect.RISK_REDUCING
-            or verdict.decision is not VerdictDecision.APPROVED
             or verdict.dry_run
             or answer.approval is not None
             or answer.protection_approval is not None
@@ -228,9 +293,19 @@ class RecoveredAccountManagement:
             return RecoveredManagementOutcome(
                 RecoveredManagementStatus.HELD, RiskCode.REDUCE_ONLY_REQUIRED
             )
+        if verdict.decision is not VerdictDecision.APPROVED:
+            code = (
+                verdict.reason_codes[0] if verdict.reason_codes else RiskCode.REDUCE_ONLY_REQUIRED
+            )
+            return RecoveredManagementOutcome(RecoveredManagementStatus.HELD, code)
         action = request.action.action
         if action in {ReviewV2Action.HOLD, ReviewV2Action.RE_STUDY}:
             return RecoveredManagementOutcome(RecoveredManagementStatus.NO_EFFECT)
+        command = request.final_command
+        if command is None:
+            return RecoveredManagementOutcome(
+                RecoveredManagementStatus.HELD, RiskCode.STATE_NOT_RESTORED
+            )
         horizon = request.horizon
         now = self._clock.monotonic_ns()
         if (
@@ -242,6 +317,13 @@ class RecoveredAccountManagement:
         current = await self._source.current(request, deadline_ns=horizon.deadline_mono_ns)
         if type(current) is not RecoveredManagementCurrent or not _bound_current(request, current):
             return RecoveredManagementOutcome(RecoveredManagementStatus.HELD, RiskCode.STALE_INTENT)
+        if not _command_is_current(request, current):
+            return RecoveredManagementOutcome(
+                RecoveredManagementStatus.HELD,
+                RiskCode.STATE_NOT_RESTORED
+                if current.spec is None
+                else RiskCode.SIZE_BELOW_MINIMUM,
+            )
         if (
             horizon.remaining_ns(
                 monotonic_ns=self._clock.monotonic_ns(),
@@ -254,12 +336,13 @@ class RecoveredAccountManagement:
         refused = self._guard.check(request, current)
         if refused is not None:
             return RecoveredManagementOutcome(RecoveredManagementStatus.HELD, refused)
-        if action is ReviewV2Action.TIGHTEN_STOP:
-            trigger = request.action.stop_price
+        if command.action is ManageAction.TIGHTEN_STOP:
+            trigger = command.stop
             if trigger is None:
                 raise ValueError("a tightening requires its actual proposed stop")
             position = current.position
-            if position is None or replacement_deadline_mono_ns is None:
+            spec = current.spec
+            if position is None or spec is None or replacement_deadline_mono_ns is None:
                 return RecoveredManagementOutcome(
                     RecoveredManagementStatus.HELD, RiskCode.STATE_NOT_RESTORED
                 )
@@ -270,6 +353,8 @@ class RecoveredAccountManagement:
                 )
                 if not _bound_current(request, refreshed):
                     return RiskCode.STALE_INTENT
+                if not _command_is_current(request, refreshed):
+                    return RiskCode.SIZE_BELOW_MINIMUM
                 if (
                     horizon.remaining_ns(
                         monotonic_ns=self._clock.monotonic_ns(),
@@ -285,7 +370,7 @@ class RecoveredAccountManagement:
                 RecoveredProtectionBinding(
                     position=position,
                     intent_id=request.intent_id,
-                    spec=current.spec,
+                    spec=spec,
                     capabilities=current.capabilities,
                     envelope=system_envelope(current.envelope),
                     liquidation_status=current.liquidation_status,

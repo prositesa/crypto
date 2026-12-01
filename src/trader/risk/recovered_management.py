@@ -7,13 +7,16 @@ operation horizon immediately before acting.
 """
 
 from dataclasses import asdict, dataclass
-from fractions import Fraction
 from typing import Protocol, runtime_checkable
 
 from trader.risk.memory_store import AdmissionStamp
 from trader_domain.brain_ids import EvidenceRef
 from trader_domain.manage_review import ReviewV2Action
-from trader_domain.recovered_management import RecoveredManagementRequest
+from trader_domain.manage_vocab import ManageFilters, ManageStep
+from trader_domain.recovered_management import (
+    RecoveredManagementRequest,
+    normalize_recovered_review,
+)
 from trader_domain.recovered_primary import RecoveredAccountPosition
 from trader_domain.risk_codes import RiskCode, catalogue_order
 from trader_domain.risk_intent import IntentEffect
@@ -47,12 +50,16 @@ class RecoveredRiskPacket:
     boot_id: str
     time_namespace: str
     audit_utc_ns: int | None
+    current_filters: ManageFilters | None = None
 
     def __post_init__(self) -> None:
         if (
             type(self.request) is not RecoveredManagementRequest
             or type(self.expected) is not AdmissionStamp
             or (self.current is not None and type(self.current) is not RecoveredAccountPosition)
+            or (
+                self.current_filters is not None and type(self.current_filters) is not ManageFilters
+            )
             or any(
                 type(value) is not int or value < 0
                 for value in (self.core_utc_ns, self.monotonic_ns)
@@ -113,10 +120,16 @@ def _codes(
     request: RecoveredManagementRequest, packet: RecoveredRiskPacket
 ) -> tuple[RiskCode, ...]:
     horizon = request.horizon
-    if horizon is None or (
-        packet.boot_id,
-        packet.time_namespace,
-    ) != (horizon.boot_id, horizon.time_namespace):
+    command = request.final_command
+    if (
+        command is None
+        or horizon is None
+        or (
+            packet.boot_id,
+            packet.time_namespace,
+        )
+        != (horizon.boot_id, horizon.time_namespace)
+    ):
         return (RiskCode.STATE_NOT_RESTORED,)
     if (
         packet.core_utc_ns >= horizon.deadline_utc_ns
@@ -137,18 +150,26 @@ def _codes(
         or packet.current_evidence_ref != request.scope.evidence_ref
     ):
         return (RiskCode.STALE_INTENT,)
-    action = request.action
-    valid = False
-    if action.action is ReviewV2Action.CLOSE:
-        valid = current.position.signed_quantity != 0
-    elif action.action is ReviewV2Action.REDUCE:
-        valid = action.reduce_fraction is not None and 0 < action.reduce_fraction < 1
-    elif action.action is ReviewV2Action.TIGHTEN_STOP:
-        old, new = current.stop_price, action.stop_price
-        # The same signed-distance comparison as classify_effect(MOVE_PROTECTION).
-        sign = 1 if current.position.signed_quantity > 0 else -1
-        valid = old is not None and new is not None and sign * (Fraction(new) - Fraction(old)) >= 0
-    return () if valid else (RiskCode.REDUCE_ONLY_REQUIRED,)
+    return _command_codes(request, current, command, packet.current_filters)
+
+
+def _command_codes(
+    request: RecoveredManagementRequest,
+    current: RecoveredAccountPosition,
+    command: ManageStep,
+    filters: ManageFilters | None,
+) -> tuple[RiskCode, ...]:
+    held = current.position.signed_quantity.copy_abs()
+    quantity = command.quantity
+    if quantity is None or not 0 < quantity <= held:
+        return (RiskCode.REDUCE_ONLY_REQUIRED,)
+    mark = current.position.mark_price
+    if request.action.action is not ReviewV2Action.CLOSE and (filters is None or mark is None):
+        return (RiskCode.STATE_NOT_RESTORED,)
+    # Verify the already fixed command against current facts. Never substitute
+    # this result, resize it or promote a REDUCE into a CLOSE after Risk.
+    expected = normalize_recovered_review(current, request.action, filters, mark=mark)
+    return () if expected == command else (RiskCode.REDUCE_ONLY_REQUIRED,)
 
 
 def recovered_answer(
@@ -196,15 +217,22 @@ def recovered_answer(
         # Risk's canonical encoder deliberately accepts no arbitrary dataclass.
         # Project this source DATA recursively, including the current recovered
         # position and admission stamp, without changing the shared encoder.
-        inputs_hash=content_hash(
-            {"request": request, "current": None if packet is None else asdict(packet)}
-        ),
+        inputs_hash=content_hash({"request": request, "current": _packet_inputs(packet)}),
         derived_hash=None,
         engine_version=engine_version,
         dry_run=False,
         reservation_id=None,
     )
     return GateAnswer(verdict=verdict, approval=None)
+
+
+def _packet_inputs(packet: RecoveredRiskPacket | None) -> dict[str, object] | None:
+    if packet is None:
+        return None
+    fields = asdict(packet)
+    if packet.current_filters is None:
+        fields.pop("current_filters")
+    return fields
 
 
 def recovered_check_record(

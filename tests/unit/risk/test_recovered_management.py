@@ -10,6 +10,7 @@ import pytest
 from tests.unit.brain.management_builders import management_pack, management_request
 from tests.unit.risk.engine_support import entry_case
 from tests.unit.risk.fakes import FakeOperatingReader, FixedClock
+from tests.unit.risk.input_support import make_spec
 from tests.unit.risk.state_support import state
 from tests.unit.risk.test_collector import _terms
 from tests.unit.risk.test_owned_clock_source import ControlledClock, ControlledSource, _config
@@ -34,10 +35,12 @@ from trader_domain.canonical_json import content_id
 from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit
 from trader_domain.exchange_models import MarginType
 from trader_domain.manage_review import ReviewV2Action, ReviewV2Position
-from trader_domain.manage_vocab import ExitCategory
+from trader_domain.manage_vocab import ExitCategory, ManageAction, ManageFilters
 from trader_domain.recovered_management import (
     ManagementOperationHorizonV1,
     RecoveredManagementRequest,
+    management_filters_from_spec,
+    normalize_recovered_review,
 )
 from trader_domain.recovered_primary import RecoveredAccountPosition
 from trader_domain.risk_codes import RiskCode
@@ -51,6 +54,19 @@ from trader_domain.venues import InstrumentKey, VenueId
 
 BOOT = "12345678-1234-1234-1234-123456789abc"
 DOMAIN = "time:[123]"
+
+
+def make_filters() -> ManageFilters:
+    return management_filters_from_spec(
+        make_spec(
+            tick=Decimal("0.1"),
+            step=Decimal("0.1"),
+            min_qty=Decimal("0.1"),
+            market_step=Decimal("0.1"),
+            market_min_qty=Decimal("0.1"),
+            min_notional=Decimal(0),
+        )
+    )
 
 
 def make_request(
@@ -106,6 +122,9 @@ def make_request(
         dispatch_record_hash="2" * 64,
         invocation_record_hash="3" * 64,
         result_record_hash=result_hash,
+        final_command=normalize_recovered_review(
+            recovered, directive, make_filters(), mark=native.mark_price
+        ),
         horizon=ManagementOperationHorizonV1(
             original_request_ref=original.scope.original_request_ref,
             issued_utc_ns=100,
@@ -136,6 +155,7 @@ def make_packet(
         time_namespace=DOMAIN,
         # This is a distinct exchange clock; it must not expire a Core call.
         audit_utc_ns=5_000_000_000,
+        current_filters=make_filters(),
     )
 
 
@@ -242,6 +262,102 @@ def test_historical_missing_horizon_remains_unknown() -> None:
     assert answer.verdict.reason_codes == (RiskCode.STATE_NOT_RESTORED,)
 
 
+def test_original_review_without_a_pre_risk_final_command_stays_unknown() -> None:
+    request = make_request().model_copy(update={"final_command": None})
+    repository = make_repository()
+    answer = asyncio.run(RiskEngine(repository, Source()).evaluate_recovered(request))
+    assert answer.verdict.reason_codes == (RiskCode.STATE_NOT_RESTORED,)
+    receipt = repository.lookup(EvaluationRequest(request))
+    assert receipt is not None
+    record = receipt.records[0]
+    assert type(record) is RiskCheckRecord
+    assert "final_command" not in record.intent
+
+
+def test_risk_records_the_pre_normalized_quantity_with_the_original_review() -> None:
+    request, repository = make_request(action=ReviewV2Action.REDUCE), make_repository()
+    command = request.final_command
+    assert command is not None
+    assert command.action is ManageAction.REDUCE
+    assert command.quantity == Decimal("0.5")
+    assert request.action.reduce_fraction == Decimal("0.25")
+    answer = asyncio.run(RiskEngine(repository, Source()).evaluate_recovered(request))
+    assert answer.verdict.decision is VerdictDecision.APPROVED
+    receipt = repository.lookup(EvaluationRequest(request))
+    assert receipt is not None
+    assert type(receipt.request.intent) is RecoveredManagementRequest
+    assert receipt.request.intent.final_command == command
+    assert receipt.request.intent.action == request.action
+
+
+@pytest.mark.parametrize("action", [ReviewV2Action.REDUCE, ReviewV2Action.TIGHTEN_STOP])
+def test_missing_current_filters_cannot_verify_a_partial_or_stop_command(
+    action: ReviewV2Action,
+) -> None:
+    request = make_request(action=action)
+    source = Source(lambda packet: replace(packet, current_filters=None))
+    answer = asyncio.run(RiskEngine(make_repository(), source).evaluate_recovered(request))
+    assert answer.verdict.reason_codes == (RiskCode.STATE_NOT_RESTORED,)
+
+
+def test_original_full_close_needs_no_entry_filters_or_mark() -> None:
+    request = make_request()
+    current = replace(
+        request.position,
+        position=request.position.position.model_copy(update={"mark_price": None}),
+    )
+    source = Source(lambda packet: replace(packet, current=current, current_filters=None))
+    answer = asyncio.run(RiskEngine(make_repository(), source).evaluate_recovered(request))
+    assert answer.verdict.decision is VerdictDecision.APPROVED
+
+
+def test_current_filter_change_refuses_the_command_without_resizing_it() -> None:
+    request = make_request(action=ReviewV2Action.REDUCE)
+    changed = replace(make_filters(), step=Decimal("0.3"))
+    source = Source(lambda packet: replace(packet, current_filters=changed))
+    repository = make_repository()
+    answer = asyncio.run(RiskEngine(repository, source).evaluate_recovered(request))
+    assert answer.verdict.reason_codes == (RiskCode.REDUCE_ONLY_REQUIRED,)
+    receipt = repository.lookup(EvaluationRequest(request))
+    assert receipt is not None
+    assert type(receipt.request.intent) is RecoveredManagementRequest
+    assert receipt.request.intent.final_command == request.final_command
+
+
+def test_risk_does_not_promote_a_partial_command_when_current_remainder_would_be_dust() -> None:
+    request = make_request(action=ReviewV2Action.REDUCE, signed_quantity=Decimal("1.5"))
+    command = request.final_command
+    assert command is not None
+    assert command.action is ManageAction.REDUCE
+    filters = replace(make_filters(), min_qty=Decimal(1))
+    source = Source(lambda packet: replace(packet, current_filters=filters))
+    answer = asyncio.run(RiskEngine(make_repository(), source).evaluate_recovered(request))
+    assert answer.verdict.reason_codes == (RiskCode.REDUCE_ONLY_REQUIRED,)
+    assert request.final_command == command
+
+
+def test_dust_close_is_fixed_before_risk_and_audits_the_original_reduce_advice() -> None:
+    original = make_request(action=ReviewV2Action.REDUCE, signed_quantity=Decimal("1.5"))
+    advice = replace(original.action, reduce_fraction=Decimal("0.75"))
+    filters = replace(make_filters(), min_qty=Decimal(1))
+    command = normalize_recovered_review(
+        original.position, advice, filters, mark=original.position.position.mark_price
+    )
+    assert command is not None
+    assert command.action is ManageAction.CLOSE
+    assert command.quantity == Decimal("1.5")
+    request = original.model_copy(update={"action": advice, "final_command": command})
+    source = Source(lambda packet: replace(packet, current_filters=filters))
+    repository = make_repository()
+    answer = asyncio.run(RiskEngine(repository, source).evaluate_recovered(request))
+    assert answer.verdict.decision is VerdictDecision.APPROVED
+    receipt = repository.lookup(EvaluationRequest(request))
+    assert receipt is not None
+    assert type(receipt.request.intent) is RecoveredManagementRequest
+    assert receipt.request.intent.action.action is ReviewV2Action.REDUCE
+    assert receipt.request.intent.final_command == command
+
+
 def test_core_utc_backstep_keeps_valid_close_inside_original_native_cap() -> None:
     request, repository = make_request(), make_repository()
     horizon = request.horizon
@@ -331,7 +447,7 @@ def test_unsigned_packet_cannot_reach_risk_audit_without_its_collector() -> None
 def test_nonfinancial_reply_does_not_become_a_reducing_order(action: ReviewV2Action) -> None:
     request = make_request(action=action)
     answer = asyncio.run(RiskEngine(make_repository(), Source()).evaluate_recovered(request))
-    assert answer.verdict.reason_codes == (RiskCode.REDUCE_ONLY_REQUIRED,)
+    assert answer.verdict.reason_codes == (RiskCode.STATE_NOT_RESTORED,)
 
 
 @pytest.mark.parametrize("signed", [Decimal(2), Decimal(-2)])
@@ -362,6 +478,13 @@ def test_recovered_inputs_hash_retains_actual_position_and_separate_clock_readin
         "boot_id": BOOT,
         "time_namespace": DOMAIN,
         "audit_utc_ns": 5_000_000_000,
+        "current_filters": {
+            "tick": Decimal("0.1"),
+            "step": Decimal("0.1"),
+            "min_qty": Decimal("0.1"),
+            "min_notional": Decimal(0),
+            "contract_size": None,
+        },
     }
     assert answer.verdict.inputs_hash == content_hash(
         {"request": request, "current": expected_packet}

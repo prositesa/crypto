@@ -2,7 +2,11 @@
 
 import asyncio
 import hashlib
+import threading
+from dataclasses import replace
 from pathlib import Path
+
+import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.brain.management_builders import management_pack, management_request
@@ -78,3 +82,153 @@ def test_original_intake_runs_on_actual_full_writer(tmp_path: Path) -> None:
             )
         )
         assert rows == [("test.management-intake",)]
+
+
+@pytest.mark.parametrize("expire_observation", [False, True])
+def test_cancelled_original_collects_same_full_result_after_retirement(
+    tmp_path: Path, expire_observation: bool
+) -> None:
+    with _actual_case(tmp_path) as case:
+        machine = OrderMachineRepository(
+            case.store.core_writer,
+            boot_id="test-boot",
+            timeout_ms=case.store.journal_timeout_ms,
+            settle_window_ns=SETTLE_NS,
+        )
+        owner = NativeLocalStateSource(
+            case.store, case.bundle.financial, machine, book=RiskBook.LIVE, venue_id=VenueId.BINANCE
+        )
+        delivery = _delivery()
+        entered, release = threading.Event(), threading.Event()
+        calls: list[str] = []
+
+        def operation(writer: WriterConnection) -> str:
+            calls.append(delivery.delivery_ref)
+            with writer.transaction():
+                AuditLog(writer, case.clock).append_pending(
+                    "test.retained-intake",
+                    {"delivery": delivery.delivery_ref},
+                    AuditContext("test", "management"),
+                )
+                entered.set()
+                if not release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                    raise TimeoutError("test release was not signalled")
+            return "APPLIED"
+
+        def forbidden(_writer: WriterConnection) -> str:
+            raise AssertionError("a different callback ran for the original delivery")
+
+        async def run() -> None:
+            await owner.start(case.settings)
+            observer = asyncio.create_task(owner.transact(delivery, operation))
+            try:
+                assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                observer.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await observer
+                other = replace(delivery, delivery_ref=content_id("rvd_", {"test": "another"}))
+                changed = replace(delivery, result_record_hash="a" * 64)
+                assert await owner.transact(other, forbidden) == "BUSY"
+                assert await owner.transact(changed, forbidden) == "BUSY"
+                if expire_observation:
+                    capture = owner._management_intake
+                    assert capture is not None
+                    case.clock.advance_ns(capture.deadline_ns - case.clock.monotonic_ns() + 1)
+                    with pytest.raises(TimeoutError):
+                        await owner.transact(delivery, forbidden)
+                retirement = asyncio.create_task(owner.quiesce())
+                await asyncio.sleep(0)
+                assert not retirement.done()
+                release.set()
+                await asyncio.wait_for(retirement, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                assert await owner.transact(delivery, forbidden) == "APPLIED"
+            finally:
+                release.set()
+                if not owner._closed:
+                    await owner.quiesce()
+
+        asyncio.run(run())
+        assert calls == [delivery.delivery_ref]
+        rows = case.store.core_writer.call(
+            lambda writer: writer.query(
+                "SELECT action FROM audit_log WHERE action = ?", ("test.retained-intake",)
+            )
+        )
+        assert rows == [("test.retained-intake",)]
+
+
+@pytest.mark.parametrize("result", ["APPLIED", "NO_EFFECT", "STALE", "EXPIRED", "DUPLICATE"])
+def test_intake_preserves_each_actual_callback_disposition(tmp_path: Path, result: str) -> None:
+    with _actual_case(tmp_path) as case:
+        machine = OrderMachineRepository(
+            case.store.core_writer,
+            boot_id="test-boot",
+            timeout_ms=case.store.journal_timeout_ms,
+            settle_window_ns=SETTLE_NS,
+        )
+        owner = NativeLocalStateSource(
+            case.store, case.bundle.financial, machine, book=RiskBook.LIVE, venue_id=VenueId.BINANCE
+        )
+
+        def operation(writer: WriterConnection) -> str:
+            with writer.transaction():
+                AuditLog(writer, case.clock).append_pending(
+                    "test.intake-disposition",
+                    {"result": result},
+                    AuditContext("test", "management"),
+                )
+            return result
+
+        async def run() -> None:
+            await owner.start(case.settings)
+            try:
+                assert await owner.transact(_delivery(), operation) == result
+            finally:
+                await owner.quiesce()
+
+        asyncio.run(run())
+
+
+def test_failed_full_intake_retains_original_error_and_rolls_back(tmp_path: Path) -> None:
+    with _actual_case(tmp_path) as case:
+        machine = OrderMachineRepository(
+            case.store.core_writer,
+            boot_id="test-boot",
+            timeout_ms=case.store.journal_timeout_ms,
+            settle_window_ns=SETTLE_NS,
+        )
+        owner = NativeLocalStateSource(
+            case.store, case.bundle.financial, machine, book=RiskBook.LIVE, venue_id=VenueId.BINANCE
+        )
+        delivery = _delivery()
+        failure = ValueError("actual intake callback failed")
+        calls: list[str] = []
+
+        def operation(writer: WriterConnection) -> str:
+            calls.append(delivery.delivery_ref)
+            with writer.transaction():
+                AuditLog(writer, case.clock).append_pending(
+                    "test.intake-rollback", {}, AuditContext("test", "management")
+                )
+                raise failure
+
+        async def run() -> None:
+            await owner.start(case.settings)
+            try:
+                for _ in range(2):
+                    with pytest.raises(ValueError, match="actual intake callback failed") as caught:
+                        await owner.transact(delivery, operation)
+                    assert caught.value is failure
+                other = replace(delivery, delivery_ref=content_id("rvd_", {"test": "another"}))
+                assert await owner.transact(other, operation) == "BUSY"
+            finally:
+                await owner.quiesce()
+
+        asyncio.run(run())
+        assert calls == [delivery.delivery_ref]
+        rows = case.store.core_writer.call(
+            lambda writer: writer.query(
+                "SELECT action FROM audit_log WHERE action = ?", ("test.intake-rollback",)
+            )
+        )
+        assert not rows

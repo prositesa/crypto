@@ -21,6 +21,7 @@ from pydantic import TypeAdapter
 
 from trader.adapters.base.sbox_verbs import SboxGateReader, WriteStatusKind
 from trader.adapters.binance.recon_reads import BinanceReconReads
+from trader.agent.brain.management import ManagementReviewDelivery
 from trader.config.keys import RECON_ACCOUNT_MAX_AGE_MS, REGISTERED_KEYS
 from trader.config.settings import Settings
 from trader.execution.engine import ExecEngine
@@ -111,7 +112,7 @@ from trader_domain.venue_models import (
 from trader_domain.venues import InstrumentKey, VenueId
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
 
     from trader.recon.recon import (
         CorrectedTime,
@@ -209,6 +210,14 @@ class _RecoveredRiskCapture:
     bridge: asyncio.Future[_NativeJobResult]
 
 
+@dataclass(slots=True)
+class _ManagementIntakeCapture:
+    delivery: ManagementReviewDelivery
+    bridge: asyncio.Future[_NativeJobResult]
+    deadline_ns: int
+    observed: bool = False
+
+
 class NativeLocalStateSource:
     """One book/venue bound to the actual opened Store and financial publication.
 
@@ -271,6 +280,7 @@ class NativeLocalStateSource:
         self._owned_jobs: RetainedJob[_NativeJobResult] | None = None
         self._management_capture: _ManagementCapture | None = None
         self._recovered_risk_capture: _RecoveredRiskCapture | None = None
+        self._management_intake: _ManagementIntakeCapture | None = None
         self._context_identity_reader: object = _UNBOUND_CONTEXT_IDENTITY
         self._account_observer: asyncio.Task[object] | None = None
         self._account_domain_before: ContextIdentity | None = None
@@ -805,6 +815,57 @@ class NativeLocalStateSource:
             time_namespace=after.time_namespace,
             audit_utc_ns=None,
         )
+
+    async def transact(  # noqa: C901, PLR0912 -- One original delivery and owned Writer lifetime.
+        self,
+        delivery: ManagementReviewDelivery,
+        operation: Callable[[WriterConnection], str],
+    ) -> str:
+        """Collect one original delivery on this source's existing retained Writer worker."""
+        if type(delivery) is not ManagementReviewDelivery or not callable(operation):
+            raise TypeError("RECON_MANAGEMENT_INTAKE_ORIGINAL_REQUIRED")
+        capture = self._management_intake
+        jobs = self._owned_jobs
+        if jobs is None:
+            raise NativeReconHeldError("RECON_MANAGEMENT_INTAKE_OWNER_UNAVAILABLE")
+        jobs._same_loop()
+        if capture is not None and capture.delivery != delivery:
+            if not capture.observed:
+                return "BUSY"
+            capture = None
+        if capture is None:
+            self._check()
+            if self._admission_closed:
+                raise NativeReconHeldError("RECON_MANAGEMENT_INTAKE_OWNER_UNAVAILABLE")
+            if jobs.uncollected:
+                return "BUSY"
+            deadline = self._checkpoint_deadline()
+            # The Writer call is physically retained: an observer timeout must
+            # not leave a queued Writer transaction behind a finished job.
+            jobs.start(partial(self._writer.call, operation), deadline_ns=deadline)
+            bridge = jobs._bridge
+            if bridge is None:
+                raise NativeReconHeldError("RECON_MANAGEMENT_INTAKE_BRIDGE_REQUIRED")
+            capture = _ManagementIntakeCapture(delivery, bridge, deadline)
+            self._management_intake = capture
+        bridge = capture.bridge
+        try:
+            if not bridge.done():
+                async with asyncio.timeout(jobs._seconds(capture.deadline_ns)):
+                    await asyncio.shield(bridge)
+        finally:
+            if bridge.done():
+                async with jobs._collect_lock:
+                    if jobs._bridge is bridge:
+                        failure = bridge.exception()
+                        if failure is not None:
+                            jobs._last_error = type(failure).__name__
+                        jobs._forget()
+        result = bridge.result()
+        if type(result) is not str:
+            raise NativeReconHeldError("RECON_MANAGEMENT_INTAKE_RESULT_REQUIRED")
+        capture.observed = True
+        return result
 
     async def collect_recovered_risk(
         self,

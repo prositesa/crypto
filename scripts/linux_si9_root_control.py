@@ -1,7 +1,7 @@
-"""One governed test-only Root control; no command, path, descriptor or payload API.
+"""Governed test-only Root controls; no command, path, descriptor or payload API.
 
-This public KAT proves a native UID transition and FIFO custody only. It does not
-initialize a vault or establish any production Role, installation or key authority.
+The SI9 case proves a native UID transition and FIFO custody. The fixed P8 case
+runs nine synthetic model-store transactions. Neither grants production authority.
 """
 
 import __future__
@@ -2059,9 +2059,80 @@ def run() -> dict[str, Any]:
         _retire((read_fd, write_fd, report_read, report_write, timer), pid, reaped=reaped)
 
 
+OLLAMA_MODEL_STORE_CASE = "ollama-model-store"
+OLLAMA_MODEL_STORE_FORMAT = "linux-gate.root-control.ollama-model-store.v1"
+OLLAMA_MODEL_STORE_SOURCE = (
+    "scripts/linux_ollama_model_store_control.py",
+    "scripts/deploy/build_ollama_model_bundle.py",
+    "scripts/deploy/verify_ollama_model_bundle.py",
+    "scripts/deploy/ollama_model_store.py",
+)
+
+
+class _OllamaModelStoreSignals(_RoleSignals):
+    """A second cancellation cannot interrupt this case's owned cleanup."""
+
+    def interrupt(self, _number: int, _frame: object) -> None:
+        if self.interrupted:
+            return
+        self.interrupted = True
+        self.retiring = True
+        raise ControlError("OLLAMA_MODEL_STORE_CONTROL_INTERRUPTED")
+
+
+def run_ollama_model_store() -> dict[str, Any]:
+    """Nine synthetic transactions only, using captured stdlib source as native Root."""
+    require(sys.platform == "linux" and os.getresuid() == (0, 0, 0))
+    require(os.getresgid() == (0, 0, 0) and os.uname().machine == "aarch64")
+    require(sys.version_info[:3] == (3, 14, 8) and socket.gethostname() == "trader-test3")
+    work = Path(__file__).resolve().parent.parent
+    source = {name: _role_source_data(work / name) for name in OLLAMA_MODEL_STORE_SOURCE}
+    program = compile(source[OLLAMA_MODEL_STORE_SOURCE[0]], OLLAMA_MODEL_STORE_SOURCE[0], "exec")
+    name = "_governed_ollama_model_store_control"
+    module = ModuleType(name)
+    module.__file__ = str(work / OLLAMA_MODEL_STORE_SOURCE[0])
+    previous = sys.modules.get(name)
+    timer = _timer(SECONDS)  # Reuse the existing SI9 bounded control budget.
+    signals: _RoleSignals | None = None
+    try:
+        signals = _OllamaModelStoreSignals()
+        sys.modules[name] = module
+        exec(program, module.__dict__)  # noqa: S102 -- Fixed Root-owned source captured and compiled above.
+        transactions = module.run_transactions(source, lambda: _role_active(timer))
+        require(not signals.interrupted)
+        _role_active(timer)
+    finally:
+        if signals is not None:
+            signals.retiring = True
+        try:
+            if signals is not None:
+                signals.close()
+        finally:
+            os.close(timer)
+            if previous is None:
+                sys.modules.pop(name, None)
+            else:
+                sys.modules[name] = previous
+    return {
+        "format": OLLAMA_MODEL_STORE_FORMAT,
+        "case": OLLAMA_MODEL_STORE_CASE,
+        "source": {name: hashlib.sha256(raw).hexdigest() for name, raw in source.items()},
+        "root_uid": list(os.getresuid()),
+        "root_gid": list(os.getresgid()),
+        "machine": os.uname().machine,
+        "python_version": ".".join(str(value) for value in sys.version_info[:3]),
+        "transactions": transactions,
+        "cleanup": "COMPLETE",
+        "operational_approvals": 0,
+        "production_installed": False,
+        "loaded": False,
+        "executed": False,
+    }
+
+
 def main() -> int:
-    require(sys.argv[1:] == [CASE])
-    report = run()
+    require(sys.argv[1:] in ([CASE], [OLLAMA_MODEL_STORE_CASE]))
+    report = run_ollama_model_store() if sys.argv[1:] == [OLLAMA_MODEL_STORE_CASE] else run()
     print(MARKER + json.dumps({"root_control": report}), flush=True)
     return 0
 

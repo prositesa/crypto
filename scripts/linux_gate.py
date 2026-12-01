@@ -2046,6 +2046,7 @@ class RouterJob:
             self.root_control
             not in {
                 "si9-fd3",
+                "ollama-model-store",
                 "sbox-installed-role",
                 "sbox-installed-metadata",
                 "sbox-installed-gate-read",
@@ -2055,11 +2056,16 @@ class RouterJob:
             or self.args
         ):
             raise UsageError("Root control accepts only a closed case, without pytest args")
+        if self.root_control == "ollama-model-store" and (
+            self.leg != "B" or self.target != "test3"
+        ):
+            raise UsageError("Ollama model-store control requires leg B on test3")
 
     @property
     def step(self) -> str:
         """The name of the job in logs: ``pytest-A``, ``pytest-B``, ``arm64`` or ``legs``."""
         if self.root_control in {
+            "ollama-model-store",
             "sbox-installed-role",
             "sbox-installed-metadata",
             "sbox-installed-gate-read",
@@ -5892,6 +5898,76 @@ def _router_root_control(
     }
 
 
+_OLLAMA_MODEL_STORE_SOURCE: Final = (
+    "scripts/linux_ollama_model_store_control.py",
+    "scripts/deploy/build_ollama_model_bundle.py",
+    "scripts/deploy/verify_ollama_model_bundle.py",
+    "scripts/deploy/ollama_model_store.py",
+)
+_OLLAMA_MODEL_STORE_TRANSACTIONS: Final = (
+    "llama-install-idempotent",
+    "qwen-install-idempotent",
+    "distilled-install-idempotent",
+    "foreign-lease-refusal-retry",
+    "lease-sync-failure-cleanup",
+    "cross-device-refusal",
+    "manifest-sync-failure-retains-debt",
+    "stream-cancellation-cleanup",
+    "post-commit-cancellation-result",
+)
+
+
+def ollama_model_store_findings(result: Mapping[str, Any]) -> list[str]:
+    """Finite native storage evidence only; never a pytest or phase acceptance."""
+    failure = ["the closed Ollama model-store control did not provide exact native evidence"]
+    steps = result.get("steps")
+    if (
+        result.get("machine") != ROUTER_MACHINE
+        or result.get("complete") is not True
+        or not isinstance(result.get("root_control"), dict)
+        or not isinstance(steps, dict)
+        or set(steps) != {"snapshot", "root-control", "snapshot-after"}
+        or any(
+            not isinstance(step, dict) or type(step.get("exit")) is not int or step["exit"] != 0
+            for step in steps.values()
+        )
+    ):
+        return failure
+    try:
+        outer_pins = {
+            name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
+            for name in ("linux_gate.py", "linux_si9_root_control.py")
+        }
+        source_pins = {
+            name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+            for name in _OLLAMA_MODEL_STORE_SOURCE
+        }
+    except OSError:
+        return failure
+    expected = {
+        "format": "linux-gate.root-control.ollama-model-store.v1",
+        "case": "ollama-model-store",
+        "source": source_pins,
+        "root_uid": [0, 0, 0],
+        "root_gid": [0, 0, 0],
+        "machine": ROUTER_MACHINE,
+        "python_version": "3.14.8",
+        "transactions": [
+            {"name": name, "result": "PASS"} for name in _OLLAMA_MODEL_STORE_TRANSACTIONS
+        ],
+        "cleanup": "COMPLETE",
+        "operational_approvals": 0,
+        "production_installed": False,
+        "loaded": False,
+        "executed": False,
+    }
+    if result.get("root_control_source") != outer_pins or _role_canonical(
+        result.get("root_control", {})
+    ) != _role_canonical(expected):
+        return failure
+    return []
+
+
 def root_control_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: PLR0911 - closed grammar
     """A separate finite native-control grammar, never a pytest/JUnit result."""
     failure = ["the closed SI9 Root control did not provide exact native evidence"]
@@ -6259,6 +6335,8 @@ def router_findings(job: RouterJob, result: Mapping[str, Any]) -> list[str]:
     if result.get("machine") != ROUTER_MACHINE:
         findings.append(f"the run reports machine {result.get('machine')!r}, not "
                         f"{ROUTER_MACHINE}: it did not run on the router")  # fmt: skip
+    if job.root_control == "ollama-model-store":
+        return findings + ollama_model_store_findings(result)
     if job.root_control:
         return findings + root_control_findings(result)
     if job.mode == "arm64":
@@ -6366,6 +6444,13 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
         "pack": counts,
         "policy": skip_policy(ROUTER_ALLOWED_SKIPS),
     }
+    if job.root_control == "ollama-model-store":
+        summary.update(
+            native_case="ollama-model-store",
+            qualification="UNQUALIFIED",
+            pytest_leg_accepted=False,
+            phase_accepted=False,
+        )
     if result is None or not result.get("complete"):
         steps = (result or {}).get("steps", {})
         problems = [f"step {s} failed with exit {o.get('exit')}: {str(o.get('tail', ''))[-300:]}"
@@ -6374,12 +6459,33 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
         _write_json(run_dir / "summary.json", {**summary, "verdict": "INFRA", "findings": problems})
         for problem in problems:
             print(f"  - {problem}")
-        print(
-            f"RED {label}: router {job.step}: the run could not be judged ({shown(run_dir)}); "
-            f"{target_note(link.target)}"
-        )
+        if job.root_control == "ollama-model-store":
+            print(
+                f"RED {label}: ollama-model-store component only; run unproven; "
+                f"{shown(run_dir)}; {target_note(link.target)}"
+            )
+        else:
+            print(
+                f"RED {label}: router {job.step}: the run could not be judged ({shown(run_dir)}); "
+                f"{target_note(link.target)}"
+            )
         return EXIT_INFRA
     findings = router_findings(job, result)
+    if job.root_control == "ollama-model-store":
+        if not removed:
+            findings.append("the Ollama model-store run was not proven removed")
+        verdict = "RED" if findings else "GREEN"
+        summary["qualification"] = (
+            "UNQUALIFIED" if findings else "NATIVE_OLLAMA_MODEL_STORE_COMPONENT_ONLY"
+        )
+        _write_json(run_dir / "summary.json", {**summary, "verdict": verdict, "findings": findings})
+        for finding in findings:
+            print(f"  - {finding}")
+        print(
+            f"{verdict} {label}: ollama-model-store component only; "
+            f"{shown(run_dir)}; {target_note(link.target)}"
+        )
+        return EXIT_RED if findings else EXIT_GREEN
     if job.mode != "arm64" and not job.root_control:
         observed = observe({"router": {"steps": result.get("steps", {})}})
         about = {"label": label, "run": run_dir.name, "head": summary["head"]}
@@ -6429,6 +6535,7 @@ def _parser() -> argparse.ArgumentParser:
         "--root-control",
         choices=(
             "si9-fd3",
+            "ollama-model-store",
             "sbox-installed-role",
             "sbox-installed-metadata",
             "sbox-installed-gate-read",

@@ -12,6 +12,7 @@ from trader.store.audit_db import AuditLog
 from trader.store.repos.primary_recovery import (
     _has_account_mode_evidence,
     account_position_evidence_ref,
+    account_position_freshness_snapshot,
     recovered_account_positions,
 )
 
@@ -44,6 +45,38 @@ def read_recovered_risk_snapshot(
     ):
         return current, None
     return current, account_position_evidence_ref(audit, scope_refs)
+
+
+def read_fresh_recovered_risk_snapshot(
+    writer: WriterConnection,
+    clock: Clock,
+    trade_ref: str,
+    scope_refs: tuple[str, ...],
+    observation_domain: tuple[str, str],
+    max_age_ms: int,
+) -> tuple[RecoveredAccountPosition | None, str | None]:
+    """Keep position DATA but withhold evidence unless all original reads are fresh."""
+    current, evidence = read_recovered_risk_snapshot(writer, clock, trade_ref, scope_refs)
+    if current is None or evidence is None:
+        return current, None
+    now = clock.monotonic_ns()
+    if type(now) is not int or now < 0 or type(max_age_ms) is not int or max_age_ms <= 0:
+        return current, None
+    audit = AuditLog(writer, clock)
+    for ref in scope_refs:
+        snapshot = account_position_freshness_snapshot(audit, ref)
+        if snapshot is None or (snapshot.receive_boot_id, snapshot.time_namespace) != (
+            observation_domain
+        ):
+            return current, None
+        if snapshot.position_received_ns is None or snapshot.mode_received_ns is None:
+            return current, None
+        if any(
+            age < 0 or age > max_age_ms * 1_000_000
+            for age in (now - snapshot.position_received_ns, now - snapshot.mode_received_ns)
+        ):
+            return current, None
+    return current, evidence
 
 
 class NativeRecoveredRiskSource:

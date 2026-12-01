@@ -3,6 +3,7 @@
 import asyncio
 import json
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
@@ -12,12 +13,15 @@ from pydantic import TypeAdapter
 
 from tests.contract.venue.binance_venue import FakeBinance
 from tests.contract.venue.fixtures import algo_request, order_request, request, world
+from tests.safebox.gate.fakes import BOOT_A, FakeClock
 from tests.unit.adapters.binance.test_recon_reads import LISTING, sent
 from tests.unit.recon.test_primary_recovery import OneWayGate
 from tests.unit.recon.test_recon_fakebinance import BTC, Belief, Corrected
+from tests.unit.service.test_lost_primary_native import AccountFrame
 from tests.unit.store.test_order_machine import native_machine_risk
-from trader.adapters.base.sbox_verbs import GateReadRequest
+from trader.adapters.base.sbox_verbs import GateReadRequest, SboxGateReader
 from trader.adapters.binance.recon_reads import BinanceReconReads
+from trader.admin.ctl.clock_service import _OwnedExchangeTime
 from trader.recon.recon import Recon, ReconKeys
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditLog
@@ -41,6 +45,7 @@ from trader_domain.recovered_primary import PrimaryRecoveryError, RecoveredAccou
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_models import VenueConfig, VenueResult, VenueScope
 from trader_domain.venues import VenueId
+from trader_safebox.gate.journal import Journal
 
 
 def test_original_account_freshness_keeps_legacy_unknown_and_survives_restart(  # noqa: PLR0915 -- One original Store lifecycle.
@@ -58,16 +63,29 @@ def test_original_account_freshness_keeps_legacy_unknown_and_survives_restart(  
     )
     directory = tmp_path / "core-freshness"
     directory.mkdir(mode=0o700)
+    gate_directory = tmp_path / "freshness-gate"
+    gate_directory.mkdir(mode=0o700)
     boot = "99999999-8888-4777-8666-555555555555"
     identity = ContextIdentity(boot_id=boot, time_namespace="time:[123]")
     saved = None
-    with native_machine_risk(directory, requested_leverage=1) as risk:
+    with (
+        native_machine_risk(directory, requested_leverage=1) as risk,
+        closing(Journal(gate_directory, boot_id=BOOT_A, clock=FakeClock())) as journal,
+    ):
         clock = risk.runtime.clock
         assert type(clock) is ManualClock
         scope = VenueScope(
             book=RiskBook.LIVE, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M
         )
-        reader = BinanceReconReads(scope, reader=OneWayGate(venue), clock=clock, listing=LISTING)
+        account_gate = OneWayGate(venue)
+
+        class Opener:
+            async def open(self, *, deadline_ns: int) -> AccountFrame:
+                return AccountFrame(account_gate, journal, "gate.read", deadline_ns)
+
+        gate = SboxGateReader(Opener(), clock)
+        gate.bind_exchange_clock(_OwnedExchangeTime(risk.durable.repository.clock_source(), clock))
+        reader = BinanceReconReads(scope, reader=gate, clock=clock, listing=LISTING)
         recon = Recon(
             book=RiskBook.LIVE,
             venue_id=VenueId.BINANCE,
@@ -141,8 +159,12 @@ def test_original_account_freshness_keeps_legacy_unknown_and_survives_restart(  
         assert saved is not None
         assert saved.receive_boot_id == boot
         assert saved.time_namespace == identity.time_namespace
-        assert saved.position_received_ns == segment.positions.received_mono_ns
-        assert saved.mode_received_ns == segment.position_mode.received_mono_ns
+        (position_receipt,) = segment.positions.result.clock_receipts
+        (mode_receipt,) = segment.position_mode.result.clock_receipts
+        assert position_receipt.observation is not None
+        assert mode_receipt.observation is not None
+        assert saved.position_received_ns == position_receipt.observation.point.monotonic_ns
+        assert saved.mode_received_ns == mode_receipt.observation.point.monotonic_ns
         assert (
             risk.runtime.core_writer.call(
                 lambda writer: account_position_evidence_ref(audit(writer), (original.trade_ref,))

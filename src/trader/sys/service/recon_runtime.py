@@ -15,13 +15,13 @@ from functools import partial
 from hashlib import sha256
 from http import HTTPStatus
 from threading import Lock, RLock, get_ident
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from pydantic import TypeAdapter
 
 from trader.adapters.base.sbox_verbs import SboxGateReader, WriteStatusKind
 from trader.adapters.binance.recon_reads import BinanceReconReads
-from trader.config.keys import REGISTERED_KEYS
+from trader.config.keys import RECON_ACCOUNT_MAX_AGE_MS, REGISTERED_KEYS
 from trader.config.settings import Settings
 from trader.execution.engine import ExecEngine
 from trader.execution.oms import OMS
@@ -48,10 +48,13 @@ from trader.store.repos.recon_runtime import (
 from trader.store.repos.reconciliation import ReconciliationRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterThread
+from trader.sys.service.brain_account_context import ContextIdentity
 from trader.sys.service.oms_runtime import AsyncOmsRuntime
 from trader.sys.service.order_records import NativeOrderRecords
 from trader.sys.service.recovered_management import RecoveredManagementPackSource
-from trader.sys.service.recovered_risk_source import read_recovered_risk_snapshot
+from trader.sys.service.recovered_risk_source import (
+    read_fresh_recovered_risk_snapshot as read_recovered_risk_snapshot,
+)
 from trader.sys.service.retained_job import RetainedJob
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeReadOpener
@@ -133,6 +136,15 @@ class NativeReconHeldError(ValueError):
     """A genuine native prerequisite is unavailable or changed."""
 
 
+type _NativeJobResult = (
+    str | ReconLocalState | ManagementPack | RecoveredRiskPacket | ContextIdentity
+)
+
+_UNBOUND_CONTEXT_IDENTITY = object()
+_STARTED_UNBOUND_CONTEXT_IDENTITY = object()
+_UNKNOWN_CONTEXT_IDENTITY = "RECON_ACCOUNT_CONTEXT_IDENTITY_UNKNOWN"
+
+
 def _native_leverage(value: Decimal | None) -> int | None:
     if value is None:
         return None
@@ -186,7 +198,7 @@ class ManagementCaptureReceipt:
 class _ManagementCapture:
     horizon: ManagementOperationHorizonV1
     producer_ref: str
-    bridge: asyncio.Future[str | ReconLocalState | ManagementPack | RecoveredRiskPacket]
+    bridge: asyncio.Future[_NativeJobResult]
     expired: bool = False
 
 
@@ -194,7 +206,7 @@ class _ManagementCapture:
 class _RecoveredRiskCapture:
     request: RecoveredManagementRequest
     expected: AdmissionStamp
-    bridge: asyncio.Future[str | ReconLocalState | ManagementPack | RecoveredRiskPacket]
+    bridge: asyncio.Future[_NativeJobResult]
 
 
 class NativeLocalStateSource:
@@ -255,14 +267,13 @@ class NativeLocalStateSource:
         self._execution: AsyncOmsRuntime | None = None
         self._settings: Settings | None = None
         self._report_wait_ms: int | None = None
-        self._jobs: (
-            RetainedJob[str | ReconLocalState | ManagementPack | RecoveredRiskPacket] | None
-        ) = None
-        self._owned_jobs: (
-            RetainedJob[str | ReconLocalState | ManagementPack | RecoveredRiskPacket] | None
-        ) = None
+        self._jobs: RetainedJob[_NativeJobResult] | None = None
+        self._owned_jobs: RetainedJob[_NativeJobResult] | None = None
         self._management_capture: _ManagementCapture | None = None
         self._recovered_risk_capture: _RecoveredRiskCapture | None = None
+        self._context_identity_reader: object = _UNBOUND_CONTEXT_IDENTITY
+        self._account_observer: asyncio.Task[object] | None = None
+        self._account_domain_before: ContextIdentity | None = None
         self._job_pool: ThreadPoolExecutor | None = None
         self._job_lock: asyncio.Lock | None = None
         self._last_now = -1
@@ -504,6 +515,72 @@ class NativeLocalStateSource:
         ):
             raise NativeReconHeldError("RECON_NATIVE_SCOPED_DESK_CHANGED")
 
+    def bind_context_identity_reader(self, reader: ContextIdentityReader | None) -> None:
+        """Bind the existing Core identity owner before the first account observation."""
+        self._check()
+        if self._context_identity_reader is not _UNBOUND_CONTEXT_IDENTITY:
+            raise NativeReconHeldError("RECON_ACCOUNT_IDENTITY_BINDING_REFUSED")
+        self._context_identity_reader = reader
+
+    def begin_account_observation(self) -> ContextIdentityReader | None:
+        """Mark the original pass before its first mode read without performing I/O."""
+        self._check()
+        task = asyncio.current_task()
+        if task is None or self._recon is None or task is not self._recon._pass_task:
+            raise NativeReconHeldError("RECON_ACCOUNT_OBSERVATION_OWNER_REQUIRED")
+        if self._context_identity_reader is _UNBOUND_CONTEXT_IDENTITY:
+            self._context_identity_reader = _STARTED_UNBOUND_CONTEXT_IDENTITY
+        self._account_observer = task
+        self._account_domain_before = None
+        reader = self._context_identity_reader
+        if reader is _STARTED_UNBOUND_CONTEXT_IDENTITY or reader is None:
+            return None
+        return cast("ContextIdentityReader", reader)
+
+    async def sample_account_observation_identity(
+        self, reader: ContextIdentityReader, *, deadline_ns: int
+    ) -> ContextIdentity | None:
+        """Measure the bound reader on the existing worker before the original mode read."""
+        self._check()
+        jobs = self._jobs
+        if (
+            jobs is None
+            or reader is not self._context_identity_reader
+            or asyncio.current_task() is not self._account_observer
+            or jobs.uncollected
+        ):
+            raise NativeReconHeldError("RECON_ACCOUNT_IDENTITY_SAMPLE_REFUSED")
+
+        def measure() -> ContextIdentity | str:
+            try:
+                return reader.measure()
+            except (OSError, RuntimeError):
+                return _UNKNOWN_CONTEXT_IDENTITY
+
+        jobs.start(measure, deadline_ns=deadline_ns)
+        bridge = jobs._bridge
+        if bridge is None:
+            raise NativeReconHeldError("RECON_ACCOUNT_IDENTITY_BRIDGE_REQUIRED")
+        try:
+            if not bridge.done():
+                async with asyncio.timeout(jobs._seconds(deadline_ns)):
+                    await asyncio.shield(bridge)
+        finally:
+            if bridge.done():
+                async with jobs._collect_lock:
+                    if jobs._bridge is bridge:
+                        failure = bridge.exception()
+                        if failure is not None:
+                            jobs._last_error = type(failure).__name__
+                        jobs._forget()
+        result = bridge.result()
+        if type(result) is ContextIdentity and result.boot_id == self._boot_id:
+            self._account_domain_before = result
+            return result
+        if self._recon is not None:
+            self._recon.incidents.append("RECON_ACCOUNT_IDENTITY_UNAVAILABLE")
+        return None
+
     async def start(self, settings: Settings) -> None:
         """Own one finite-observer native worker on the actual service loop."""
         self._check()
@@ -525,9 +602,7 @@ class NativeLocalStateSource:
         self._owned_desks = tuple(self._desks.items())
         self._desks_frozen = True
         self._settings, self._report_wait_ms = settings, wait
-        self._jobs = RetainedJob[str | ReconLocalState | ManagementPack | RecoveredRiskPacket](
-            self._clock, wait_ms=wait
-        )
+        self._jobs = RetainedJob[_NativeJobResult](self._clock, wait_ms=wait)
         self._owned_jobs = self._jobs
         self._job_pool = self._jobs._pool
         self._job_lock = asyncio.Lock()
@@ -553,6 +628,11 @@ class NativeLocalStateSource:
             or producer._settings is not self._settings
             or producer._scope.book is not self._book
             or producer._scope.venue_id is not self._venue
+            or (
+                self._context_identity_reader is not _UNBOUND_CONTEXT_IDENTITY
+                and self._context_identity_reader is not _STARTED_UNBOUND_CONTEXT_IDENTITY
+                and identity is not self._context_identity_reader
+            )
         ):
             raise NativeReconHeldError("RECON_MANAGEMENT_PRODUCER_OWNER_REQUIRED")
         if (
@@ -670,6 +750,10 @@ class NativeLocalStateSource:
             raise NativeReconHeldError("RECON_RECOVERED_RISK_HORIZON_REQUIRED")
         before = identity.measure()
         utc, mono = self._clock.now_utc_ns(), self._clock.monotonic_ns()
+        settings = self._settings
+        if settings is None:
+            raise NativeReconHeldError("RECON_NATIVE_LIFECYCLE_NOT_STARTED")
+        max_age_ms = settings.get(RECON_ACCOUNT_MAX_AGE_MS)
         current = evidence = None
         if (
             type(utc) is int
@@ -698,7 +782,12 @@ class NativeLocalStateSource:
                 ):
                     return None, None
                 return read_recovered_risk_snapshot(
-                    writer, self._clock, request.position.trade_ref, refs
+                    writer,
+                    self._clock,
+                    request.position.trade_ref,
+                    refs,
+                    (before.boot_id, before.time_namespace),
+                    max_age_ms,
                 )
 
             current, evidence = self._store.core_writer.call(read)
@@ -737,6 +826,11 @@ class NativeLocalStateSource:
             or request.book is not self._book
             or request.position.position.scope.venue_id is not self._venue
             or request.horizon.boot_id != self._boot_id
+            or (
+                self._context_identity_reader is not _UNBOUND_CONTEXT_IDENTITY
+                and self._context_identity_reader is not _STARTED_UNBOUND_CONTEXT_IDENTITY
+                and identity is not self._context_identity_reader
+            )
         ):
             raise NativeReconHeldError("RECON_RECOVERED_RISK_ORIGINAL_UNAVAILABLE")
         if self._recovered_risk_capture is not None or jobs.uncollected:
@@ -1638,7 +1732,7 @@ class NativeLocalStateSource:
                 return stop
         return None
 
-    async def observe_account_positions(
+    async def observe_account_positions(  # noqa: C901, PLR0915 -- One original observation and its transaction.
         self,
         reader: VenueReads,
         positions: CapturedRead[tuple[VenuePosition, ...]],
@@ -1665,6 +1759,14 @@ class NativeLocalStateSource:
             raise NativeReconHeldError("RECON_ORIGINAL_POSITION_RECEPTION_REQUIRED")
         if self._book is not RiskBook.LIVE or reader.scope.segment is not ContractVenue.USD_M:
             return
+        if self._context_identity_reader is _UNBOUND_CONTEXT_IDENTITY:
+            self._context_identity_reader = _STARTED_UNBOUND_CONTEXT_IDENTITY
+        before_domain = (
+            self._account_domain_before
+            if self._account_observer is asyncio.current_task()
+            else None
+        )
+        context_reader = self._context_identity_reader
         position_ready = (
             positions.complete
             and positions.result.outcome.data_trustworthy
@@ -1714,6 +1816,23 @@ class NativeLocalStateSource:
                 raise TimeoutError("RECON_POSITION_OBSERVATION_DEADLINE_EXPIRED")
 
         def write() -> str:
+            observation_domain: tuple[str, str] | None = None
+            identity_unknown = False
+            if (
+                before_domain is not None
+                and context_reader is not _UNBOUND_CONTEXT_IDENTITY
+                and context_reader is not _STARTED_UNBOUND_CONTEXT_IDENTITY
+                and context_reader is not None
+            ):
+                try:
+                    after = cast("ContextIdentityReader", context_reader).measure()
+                except (OSError, RuntimeError):
+                    after = None
+                if after == before_domain:
+                    observation_domain = (before_domain.boot_id, before_domain.time_namespace)
+                else:
+                    identity_unknown = True
+
             def transaction(writer: WriterConnection) -> str:
                 before_mutation()
                 with writer.transaction():
@@ -1738,16 +1857,34 @@ class NativeLocalStateSource:
                     for key in keys:
                         before_mutation()
                         record_account_position_captured(
-                            writer, self._clock, positions, mode, self._boot_id, key, algos
+                            writer,
+                            self._clock,
+                            positions,
+                            mode,
+                            self._boot_id,
+                            key,
+                            algos,
+                            observation_domain=observation_domain,
                         )
                     before_mutation()
-                return "ACCOUNT_POSITIONS_RETAINED"
+                return (
+                    "ACCOUNT_POSITIONS_RETAINED_IDENTITY_UNKNOWN"
+                    if identity_unknown
+                    else "ACCOUNT_POSITIONS_RETAINED"
+                )
 
             return self._writer.call(transaction)
 
         jobs.start(write, deadline_ns=deadline_ns)
-        result = await jobs.collect(deadline_ns=deadline_ns)
-        if result != "ACCOUNT_POSITIONS_RETAINED":
+        try:
+            result = await jobs.collect(deadline_ns=deadline_ns)
+        finally:
+            if self._account_observer is asyncio.current_task():
+                self._account_observer = None
+                self._account_domain_before = None
+        if result == "ACCOUNT_POSITIONS_RETAINED_IDENTITY_UNKNOWN":
+            recon.incidents.append("RECON_ACCOUNT_IDENTITY_UNAVAILABLE")
+        elif result != "ACCOUNT_POSITIONS_RETAINED":
             raise NativeReconHeldError("RECON_POSITION_OBSERVATION_RESULT_CHANGED")
 
     async def _recover_primary(

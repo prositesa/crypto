@@ -104,6 +104,8 @@ if TYPE_CHECKING:
         "retained-timeout",
         "retained-success",
         "retained-error",
+        "retained-bound-identity",
+        "retained-other-identity",
         "retained-horizon",
         "retained-wrong-boot",
         "retained-wrong-namespace",
@@ -116,9 +118,15 @@ if TYPE_CHECKING:
         "recovered-risk-wrong-namespace",
         "recovered-risk-writer-expired",
         "recovered-risk-read-late",
+        "recovered-risk-stale",
+        "recovered-risk-legacy",
+        "recovered-risk-other-domain",
+        "recovered-risk-bound-identity",
+        "recovered-risk-other-identity",
+        "mode-receipt-before-close",
     ],
 )
-def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa: C901, PLR0912, PLR0915 -- One real Store and venue lifecycle.
+def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa: C901, PLR0911, PLR0912, PLR0915 -- One real Store and venue lifecycle.
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owned_status_files: Path, kind: str
 ) -> None:
     venue, venue_clock = world()
@@ -188,6 +196,27 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
             book=RiskBook.LIVE, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M
         )
         reader = BinanceReconReads(scope, reader=gate, clock=clock, listing=LISTING)
+        if kind == "mode-receipt-before-close":
+            original_close = AccountFrame.close
+
+            async def delayed_close(frame: AccountFrame) -> None:
+                clock.advance_ns(5_000_000)
+                await original_close(frame)
+
+            with monkeypatch.context() as patch:
+                patch.setattr(AccountFrame, "close", delayed_close)
+                mode = asyncio.run(
+                    reader.position_mode(
+                        deadline_ns=clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                    )
+                )
+            assert mode.snapshot is not None
+            assert len(mode.clock_receipts) == 1
+            (receipt,) = mode.clock_receipts
+            assert receipt.read_id == "BN-UM-R-POSITION-SIDE-DUAL"
+            assert receipt.observation is not None
+            assert clock.monotonic_ns() - receipt.observation.point.monotonic_ns == 5_000_000
+            return
         recon = Recon(
             book=RiskBook.LIVE,
             venue_id=VenueId.BINANCE,
@@ -304,15 +333,50 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
             "recovered-risk-wrong-namespace",
             "recovered-risk-writer-expired",
             "recovered-risk-read-late",
+            "recovered-risk-stale",
+            "recovered-risk-legacy",
+            "recovered-risk-other-domain",
+            "recovered-risk-bound-identity",
+            "recovered-risk-other-identity",
         }:
 
-            async def exercise_recovered_risk_packet() -> None:  # noqa: C901, PLR0915 -- One request and retained worker lifecycle.
+            async def exercise_recovered_risk_packet() -> None:  # noqa: C901, PLR0912, PLR0915 -- One request and retained worker lifecycle.
                 source_module = importlib.import_module("trader.sys.service.recovered_risk_source")
                 source_type = getattr(source_module, "NativeRecoveredRiskSource", None)
                 assert callable(source_type), "the native Risk packet source is not bound"
                 horizon = original_horizon(
                     "test:original-management-request", FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
                 )
+                (account_segment,) = (
+                    row for row in report.read.segments if row.scope.segment is ContractVenue.USD_M
+                )
+                assert account_segment.positions is not None
+                assert account_segment.position_mode is not None
+
+                def retain_original_domain(writer: WriterConnection) -> None:
+                    with writer.transaction():
+                        from trader.store.repos.primary_recovery import (  # noqa: PLC0415 -- Actual Store fixture.
+                            record_account_position_captured,
+                        )
+
+                        record_account_position_captured(
+                            writer,
+                            clock,
+                            account_segment.positions,
+                            account_segment.position_mode,
+                            BOOT_B,
+                            BTC,
+                            account_segment.algos,
+                            observation_domain=(
+                                BOOT_B,
+                                "time:[456]"
+                                if kind == "recovered-risk-other-domain"
+                                else "kernel-global",
+                            ),
+                        )
+
+                if kind != "recovered-risk-legacy":
+                    case.store.core_writer.call(retain_original_domain)
                 pack = producer.capture(producer_ref="test:actual-account-owner")
                 job = recovered_management_job(
                     pack,
@@ -366,6 +430,9 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                 original_worker = owner._owned_jobs
                 entered, release = threading.Event(), threading.Event()
                 holder: asyncio.Task[None] | None = None
+                bound_identity = Identity()
+                if kind in {"recovered-risk-bound-identity", "recovered-risk-other-identity"}:
+                    owner.bind_context_identity_reader(bound_identity)
 
                 class WaitingIdentity(Identity):
                     def measure(self) -> ContextIdentity:
@@ -376,10 +443,20 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
 
                 try:
                     identity = None if kind == "recovered-risk-no-identity" else Identity()
+                    if kind == "recovered-risk-bound-identity":
+                        identity = bound_identity
                     if kind == "recovered-risk-cancel":
                         identity = WaitingIdentity()
                     source = source_type(owner=owner, identity=identity)
-                    if kind in {"recovered-risk-no-identity", "recovered-risk-no-horizon"}:
+                    if kind == "recovered-risk-stale":
+                        age_ms = case.settings.get(RECON_ACCOUNT_MAX_AGE_MS) + 1
+                        assert age_ms < FUNCTIONAL_JOURNAL_WAIT_MS
+                        clock.advance_ns(age_ms * 1_000_000)
+                    if kind in {
+                        "recovered-risk-no-identity",
+                        "recovered-risk-no-horizon",
+                        "recovered-risk-other-identity",
+                    }:
                         with pytest.raises(NativeReconHeldError, match="ORIGINAL_UNAVAILABLE"):
                             await source.collect_recovered(request, expected.stamp)
                         assert original_worker is not None
@@ -484,8 +561,18 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                     assert isinstance(packet, RecoveredRiskPacket)
                     assert packet.request is request
                     assert packet.expected == expected.stamp
-                    if kind in {"recovered-risk-wrong-namespace", "recovered-risk-writer-expired"}:
+                    if kind in {
+                        "recovered-risk-wrong-namespace",
+                        "recovered-risk-writer-expired",
+                    }:
                         assert packet.current is None
+                        assert packet.current_evidence_ref is None
+                    elif kind in {
+                        "recovered-risk-stale",
+                        "recovered-risk-legacy",
+                        "recovered-risk-other-domain",
+                    }:
+                        assert packet.current == position
                         assert packet.current_evidence_ref is None
                     else:
                         assert packet.current == position
@@ -571,6 +658,8 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
             "retained-timeout",
             "retained-success",
             "retained-error",
+            "retained-bound-identity",
+            "retained-other-identity",
         }:
 
             async def exercise_retained_capture() -> None:  # noqa: PLR0915 -- One original request and its complete worker lifecycle.
@@ -582,6 +671,9 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                     venue_id=VenueId.BINANCE,
                 )
                 await owner.start(case.settings)
+                identity_reader = Identity()
+                if kind in {"retained-bound-identity", "retained-other-identity"}:
+                    owner.bind_context_identity_reader(identity_reader)
                 entered, release = threading.Event(), threading.Event()
                 original = producer.capture
                 captured: list[ManagementPack] = []
@@ -600,6 +692,20 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                 try:
                     capture = getattr(owner, "capture_management_pack", None)
                     assert callable(capture), "the native retained owner has no capture port"
+                    if kind == "retained-other-identity":
+                        with pytest.raises(NativeReconHeldError, match="PRODUCER_OWNER_REQUIRED"):
+                            await capture(
+                                producer=producer,
+                                producer_ref="test:actual-account-owner",
+                                horizon=original_horizon(
+                                    "test:original-management-request",
+                                    FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+                                ),
+                                identity=Identity(),
+                            )
+                        assert owner._owned_jobs is not None
+                        assert not owner._owned_jobs.uncollected
+                        return
                     # An already-expired positive horizon must start at or after monotonic zero.
                     clock.advance_ns(1)
                     with pytest.raises(TimeoutError, match="DEADLINE_EXPIRED"):
@@ -607,7 +713,7 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                             producer=producer,
                             producer_ref="test:actual-account-owner",
                             horizon=original_horizon("test:expired-original-request", 0),
-                            identity=Identity(),
+                            identity=identity_reader,
                         )
                     assert owner._owned_jobs is not None
                     assert not owner._owned_jobs.uncollected
@@ -622,7 +728,7 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                             producer=producer,
                             producer_ref="test:actual-account-owner",
                             horizon=horizon,
-                            identity=Identity(),
+                            identity=identity_reader,
                         )
                     )
                     assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
@@ -635,7 +741,7 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                             horizon=original_horizon(
                                 "test:other-original-request", wait_ms * 1_000_000
                             ),
-                            identity=Identity(),
+                            identity=identity_reader,
                         )
                     with pytest.raises(NativeReconHeldError, match="ORIGINAL_REQUEST_PENDING"):
                         owner.completed_management_capture(
@@ -646,7 +752,7 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                         release.set()
                         with pytest.raises(TimeoutError):
                             await task
-                    elif kind == "retained-success":
+                    elif kind in {"retained-success", "retained-bound-identity"}:
                         release.set()
                         receipt = await task
                         assert receipt.horizon is horizon

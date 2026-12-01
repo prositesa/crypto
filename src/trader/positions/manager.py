@@ -1190,7 +1190,10 @@ class PositionManager:
             record = await self._reprepared(record, group, **_journal_options(journal_deadline_ns))
         for item in cancels:
             record = await self._resolved(record, item, **_journal_options(journal_deadline_ns))
-        return deepcopy(await self._load_async(trade_ref, journal_deadline_ns=journal_deadline_ns))
+        # All required async work was collected; an extra read can hide a completed FULL.
+        return deepcopy(
+            record if isinstance(self._journal, AsyncManagementJournal) else self._load(trade_ref)
+        )
 
     async def _resolved(
         self,

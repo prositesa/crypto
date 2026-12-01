@@ -1338,24 +1338,35 @@ class Activation:
             )
 
     def close(self, deadline: int) -> None:
-        try:
-            if self.jobs:
-                raise SboxReleaseError("SBOX_ACTIVATION_JOB_RETIREMENT_UNCONFIRMED")  # noqa: TRY301 -- Preserve it with the retained Charter failure.
-            if self.web is not None:
-                self.web.close(deadline)
-                self.web = None
-            if self.lock >= 0:
-                os.close(self.lock)
-                self.lock = -1
-            self._close_metadata()
-        except BaseException as cleanup:
-            if self.charter_error is not None:
-                raise BaseExceptionGroup(
-                    "charter failure and activation retirement", [self.charter_error, cleanup]
-                ) from None
-            raise
+        failures: list[BaseException] = []
         if self.charter_error is not None:
-            raise self.charter_error
+            failures.append(self.charter_error)
+        if self.jobs:
+            failures.append(SboxReleaseError("SBOX_ACTIVATION_JOB_RETIREMENT_UNCONFIRMED"))
+        else:
+            # An unretired web child keeps the admission lock. Independent
+            # metadata is still attempted even when web retirement fails.
+            if self.web is not None:
+                try:
+                    self.web.close(deadline)
+                except BaseException as error:  # noqa: BLE001 -- Retain retirement debt while closing independent FDs.
+                    failures.append(error)
+                else:
+                    self.web = None
+            if self.web is None and self.lock >= 0:
+                descriptor, self.lock = self.lock, -1
+                try:
+                    os.close(descriptor)
+                except BaseException as error:  # noqa: BLE001 -- Attempt independent metadata and preserve both failures.
+                    failures.append(error)
+            try:
+                self._close_metadata()
+            except BaseException as error:  # noqa: BLE001 -- Keep every owned retirement failure visible.
+                failures.append(error)
+        if len(failures) == 1:
+            raise failures[0]
+        if failures:
+            raise BaseExceptionGroup("charter failure and activation retirement", failures)
 
 
 def prepare(kernel: object, *, timing: Timing | None = None) -> Activation:

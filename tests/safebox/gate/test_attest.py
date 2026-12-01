@@ -193,7 +193,9 @@ def test_close_during_actual_sqlite_work_returns_debt_and_preserves_completed_re
     assert not closer.is_alive()
     assert failures == []
     assert returned_before_io, "close waited behind SQLite work"
-    assert closed_during_sql == [True], "close waited behind an application lock spanning SQLite I/O"
+    assert closed_during_sql == [True], (
+        "close waited behind an application lock spanning SQLite I/O"
+    )
     assert len(closing) == 1
     assert isinstance(closing[0], owner.AttestError)
     assert closing[0].code == "STORE_FAILED"

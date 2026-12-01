@@ -1127,7 +1127,7 @@ def test_charter_debt_and_activation_cleanup_failure_both_survive() -> None:
     assert caught.value.exceptions == (primary, cleanup)
 
 
-def test_charter_and_web_cleanup_errors_do_not_leak_owned_metadata_or_lock(tmp_path: Path) -> None:
+def test_charter_web_cleanup_retires_metadata_and_retains_unproved_web_lock(tmp_path: Path) -> None:
     activation = owner.Activation(kernel(), None)
     primary = OSError("charter debt")
     cleanup = OSError("web retirement debt")
@@ -1145,10 +1145,12 @@ def test_charter_and_web_cleanup_errors_do_not_leak_owned_metadata_or_lock(tmp_p
         with pytest.raises(ExceptionGroup) as caught:
             activation.close(1)
         assert caught.value.exceptions == (primary, cleanup)
-        for descriptor in (read_fd, write_fd, lock_fd):
+        for descriptor in (read_fd, write_fd):
             with pytest.raises(OSError, match="Bad file descriptor") as retired:
                 os.fstat(descriptor)
             assert retired.value.errno == errno.EBADF
+        assert activation.lock == lock_fd
+        os.fstat(lock_fd)
     finally:
         for descriptor in (read_fd, write_fd, lock_fd):
             try:

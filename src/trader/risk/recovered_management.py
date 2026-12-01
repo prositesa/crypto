@@ -101,8 +101,7 @@ def _codes(
     ) != (horizon.boot_id, horizon.time_namespace):
         return (RiskCode.STATE_NOT_RESTORED,)
     if (
-        packet.core_utc_ns < horizon.issued_utc_ns
-        or packet.core_utc_ns >= horizon.deadline_utc_ns
+        packet.core_utc_ns >= horizon.deadline_utc_ns
         or horizon.remaining_ns(
             monotonic_ns=packet.monotonic_ns,
             boot_id=packet.boot_id,

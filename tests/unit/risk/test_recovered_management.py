@@ -237,6 +237,26 @@ def test_historical_missing_horizon_remains_unknown() -> None:
     assert answer.verdict.reason_codes == (RiskCode.STATE_NOT_RESTORED,)
 
 
+def test_core_utc_backstep_keeps_valid_close_inside_original_native_cap() -> None:
+    request, repository = make_request(), make_repository()
+    horizon = request.horizon
+    assert horizon is not None
+    source = Source(
+        lambda packet: replace(
+            packet,
+            core_utc_ns=horizon.issued_utc_ns - 1,
+            monotonic_ns=(horizon.issued_mono_ns + horizon.deadline_mono_ns) // 2,
+        )
+    )
+    answer = asyncio.run(RiskEngine(repository, source).evaluate_recovered(request))
+    assert answer.verdict.decision is VerdictDecision.APPROVED
+    assert source.calls == 1
+    receipt = repository.lookup(EvaluationRequest(request))
+    assert receipt is not None
+    assert type(receipt.request.intent) is RecoveredManagementRequest
+    assert receipt.request.intent.horizon == horizon
+
+
 @pytest.mark.parametrize("action", [ReviewV2Action.HOLD, ReviewV2Action.RE_STUDY])
 def test_nonfinancial_reply_does_not_become_a_reducing_order(action: ReviewV2Action) -> None:
     request = make_request(action=action)

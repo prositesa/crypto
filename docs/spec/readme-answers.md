@@ -2,17 +2,17 @@
 
 ## 2026-12-02 — PHASE-EXIT-DEPENDENCY-ONLY-20261202
 
-Owner decision (Naji, 2026-12-02, Asia/Riyadh). A phase's formal exit waits only on the phases whose code or contract that exit uses. It does not wait on every lower-numbered phase. Parallel build is unchanged. This supersedes the formal-exit half of PHASES-PARALLEL-BUILD-SEQUENTIAL-EXIT-20261201, the predecessor sentence in VOID-SOAK-GATES-STRUCK-20261201, the Phase 6 wait in P7-CLAUDE-ONLY-ACCEPTANCE-20261201, PHASES-IN-ORDER-20261127 as a formal-exit rule, and the M§84 sentence "Do not move to the next phase until the previous phase passes its tests" for formal exit. RD-S-06 stays: `LIVE_LOCK_PHASE` remains 19, and `live_lock_open` still requires a passed row for every phase from 1 through `phase.live_requires`. Risk limits and trading behavior are unchanged.
+Owner decision (Naji, 2026-12-02, Asia/Riyadh), published on main by P10 Root e4de and implemented on this branch. A phase's formal exit waits only on the phases whose code or contract that exit uses. It does not wait on every lower-numbered phase. Parallel build is unchanged. This supersedes the formal-exit half of PHASES-PARALLEL-BUILD-SEQUENTIAL-EXIT-20261201, the predecessor sentence in VOID-SOAK-GATES-STRUCK-20261201, the Phase 6 wait in P7-CLAUDE-ONLY-ACCEPTANCE-20261201, PHASES-IN-ORDER-20261127 as a formal-exit rule, and the M§84 sentence "Do not move to the next phase until the previous phase passes its tests" for formal exit. Other build assignments, source ownership, own-phase test requirements and native target leases remain in force. RD-S-06 stays: `LIVE_LOCK_PHASE` remains 19, and `live_lock_open` still requires a passed row for every phase from 1 through `phase.live_requires`. Risk limits, key custody and order authority are unchanged. No phase is accepted or trading enabled by this decision record.
 
-No production path required phase N-1 before phase N. `evaluate_phase_exit` still scores only that phase's own registered checks (phases 1, 4 and 5). `formal_exit_dependencies` in `trader.config.phase_gate` is the check below. It is not consulted by the live lock, `license.py` or order submission. A required phase that is already closed is satisfied.
+No production path required phase N-1 before phase N. `evaluate_phase_exit` still scores only that phase's own registered checks (phases 1, 4 and 5 on this tree; Phase 7 names may already be registered on its branch). `formal_exit_dependencies` in `trader.config.phase_gate` is the check below. It is not consulted by the live lock, `license.py` or order submission. A required phase that is already closed is satisfied. The open-phase dependencies are Phase 15 on Phase 12 and Phase 16 on Phase 15. Dependencies on already closed Phases 3 and 5 are satisfied.
 
 | Phase | Requires | Why, from the code or the contract |
 |---|---|---|
 | 6 | 5 | ChatGPT and the shared supervisor spawn through `attestd`, the phase 5 safe-box boundary already on main (`trader_safebox/attestd`, `trader_harness/supervisor`). No later phase. |
-| 7 | none | `providers/claude` does not import `providers/chatgpt`. The shared runner and the `claude_cli` attestd profile (`spawn_profile.py`, `answer.py`) are already on main. Claude-only router acceptance does not need phase 6, 8, 9 or 17 closed. |
+| 7 | none | `providers/claude` does not import `providers/chatgpt`. The shared runner and the `claude_cli` attestd profile (`spawn_profile.py`, `answer.py`) are already on main. Claude-only router acceptance is on test2 and does not need phase 6, 8, 9 or 17 closed. |
 | 8 | none | The Gemini, Grok and local plugins do not import the ChatGPT or Claude prep modules. The same supervisor and attestd rows are on main. Kimi's build package is with the Phase 8 owner and is not merged on main; operational acceptance is still open. |
 | 9 | none | `brain_ensemble`, `agent/brain/pool` and `brain_cycle` do not import provider prep. Wiring providers is this phase's own scope. |
-| 10 | none | `trader.plans` and `trader.intel` are L0. The import contract forbids them from importing execution or the brain engine. Brain authority is an input, not phase 9's exit. |
+| 10 | none | Pure L0 contracts are in `trader_domain`. `trader.plans` and `trader.intel` are Core orchestration. Brain authority is an input, not phase 9's exit. |
 | 11 | 5 | Position and exit management use the closed phase 5 OMS and risk path. AR-P-11 keeps this exit separate from phase 10. |
 | 12 | 3 | The backtest contract (`trader_lab`, AR-P-12) uses closed phase 3 market data. It does not import the harness. |
 | 13 | 5 | Paper extends phase 5's PaperVenue. The voided soak is not a wait for phase 6 or 12. |
@@ -24,7 +24,7 @@ No production path required phase N-1 before phase N. `evaluate_phase_exit` stil
 | 19 | 5 | The recovery drill is the phase 5 journal and OMS path. It does not wait on phases 6–18. |
 | 20 | 5 | Install and upgrade must preserve the phase 5 store. GO LIVE stays locked until phases 1–19 pass; that lock is not this exit. |
 
-Phases 7, 8 and 9 can close before phase 6. Phase 15 waits on phase 12. Phase 16 waits on phase 15. Every phase still needs its own acceptance evidence. Older sentences in the master prompt, README, GLOSSARY and ARCHITECTURE that say a phase waits for the previous phase number stay historical and yield to this section.
+Phases 7, 8 and 9 can close before phase 6. Phase 15 waits on phase 12. Phase 16 waits on phase 15. Every phase still supplies its own source, integration and acceptance evidence. Missing runtime contracts, implementations or tests remain that phase's own work. Older sentences in the master prompt, README, GLOSSARY and ARCHITECTURE that say a phase waits for the previous phase number stay historical and yield to this section.
 
 ## 2026-12-01 — RULES-CONFLICTS-RESOLVED-20261201
 

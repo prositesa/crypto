@@ -22,6 +22,10 @@ approval, verdict and record hashes changed; inputs, policy and derived hashes r
 An independent old/new JSON leaf comparison and the existing H2 count oracle justified the ten
 updated literals. Original literals stay in Git; assertions below check literal3/6/3 before hashes.
 
+The current scenario explicitly sets the old tighter size/count/leverage limits as USER_SET.
+The current user-approved loss limits and per-venue guard facts change their bound hashes;
+the historical/current full JSON leaves were independently compared before updating these pins.
+
 * D1: repeated evaluations, of one case and of freshly built cases, give byte-identical answers.
 * D2: every set-like tuple and every mapping of the inputs (accounts, venue facts, listing rows of
   one bare symbol on two segments, pools, positions, working entries, reservations, outcomes),
@@ -63,6 +67,7 @@ from decimal import (
     getcontext,
     localcontext,
 )
+from fractions import Fraction
 from itertools import permutations
 from pathlib import Path
 from types import MappingProxyType
@@ -82,7 +87,7 @@ from tests.unit.risk.input_support import (
     make_venue_operating,
     make_working_entry,
 )
-from tests.unit.risk.support import ULID_A, ULID_B, ULID_C
+from tests.unit.risk.support import ULID_A, ULID_B, ULID_C, make_limits
 from trader_domain import risk_evaluate
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.exchange_models import PositionDirection
@@ -92,6 +97,7 @@ from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import evaluate
 from trader_domain.risk_inputs import InstrumentRiskSpec, RiskInputs
 from trader_domain.risk_intent import IntentOrigin, TradeIntent
+from trader_domain.risk_limits import LIMIT_FAMILIES, LimitSetStatus, family_key
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_records import GENESIS_HASH, canonical_json
 from trader_domain.risk_verdict import VerdictDecision, check_record
@@ -129,13 +135,13 @@ EVEN_REF: Final = "trd_01JE0000000000000000000000"
 
 GOLDEN: Final = MappingProxyType(
     {
-        "answer": "5665a5337dc3045fc4913eb3687ecf6c2a81e31f9b4d724e4c1c4da7509e253b",
-        "record": "f9d5f224816032b7e80499557a7969d01754752f189eeaeec13e285d15ff011f",
-        "verdict_hash": "8e1d5f9ac3e430fd76260340f809ae84b771cb1e5387a4b3da7564d837d2aec7",
-        "approval_hash": "b5f13848160acdc7916bd78d6ade268461e6bbc4d19541c039ac5cce399cfa13",
-        "record_hash": "af5c4e69ec5159941b4df9b7ad9cd57a190a803a462ae626369e99f9ac30b2f4",
+        "answer": "4075c8cfc610633845ee6f6982d70c5dd517bd4e94a6bb4737c433fc1146332b",
+        "record": "c365d6d538ba5b911ecec346d4646e4b410378199fb89439e2deb5c3f5850ac3",
+        "verdict_hash": "37b43c372afd77b0dedbddc6f5393cd938f0771fa0619bc3519206a971ce9a32",
+        "approval_hash": "74d96f7c01e16aba463828321878ea2e345bc54ac2c3ce109d710bfb4a1c497f",
+        "record_hash": "aba1028346f5e33e0dad642d6a81eca2cbf172587872a508597ce588fab2f452",
         "inputs_hash": "a5f0fb006d4f729646ad8d954ae7cf1a1890eab889414e00947c42d0f281d071",
-        "policy_hash": "f2b1334d21c2403c7c183bf3a37e7bed747fe44021f7c9819c3030c1acfe49e3",
+        "policy_hash": "8143073b93e4685890138f74c74ac5f42adb1912b7fab329649aec09b1114edb",
         "derived_hash": "bef9d9fd704aee3e8bf5343b9ad4254c02a7f2b9c72617782524411164ef0870",
     }
 )
@@ -143,13 +149,13 @@ GOLDEN: Final = MappingProxyType(
 
 TWO_VENUES: Final = MappingProxyType(
     {
-        "answer": "226357e08e8367c8cb3fd56f4c1df9f44af46126939232d98c38c50e115eff40",
-        "record": "63c1081c001a95b6fb8ad946e9f862da17b4d4b7824414a7437348c12d48b156",
-        "verdict_hash": "3ebdbb7697ac2fbcbd25380332cb59a4122ed4015d2e9a6be83391ffa0fc5b1d",
-        "approval_hash": "4b063c5024fc73ee767d13010abb25f4e004c02c56ede5d60b2f7ab3512f4c58",
-        "record_hash": "470457efabffec466da594ad03c2fd47eed82873a7b1f382715455d1df35e2c9",
+        "answer": "a5206b2e616273947e27577818ab01e3b0d04a0693200f7519ae72eec54ca2fb",
+        "record": "242a3ab0763d15276e2bfb1d99730cf04f33656a0c850e7e4af162247c77c466",
+        "verdict_hash": "6e68d09ed1fc355109d5885d5ec5a416b0ecaa89fd2560c176171588db03fde4",
+        "approval_hash": "08cb394131065f0fe05033af937614878e4f7f76aa4e4ad11572907ba68181cb",
+        "record_hash": "6908bf8d7f77fb7a74729daf9b8e15d6823514fdfa69728e171aa104b6fe1a9d",
         "inputs_hash": "ed296282f2edd44d30ed93a2adc2773a6e1b52b02f7c96ebec08d9a866a5dbff",
-        "policy_hash": "2110ad03b4fdaf2bbb19144ecc7a3f6a2c25e44e4f13d414075c576920cd3467",
+        "policy_hash": "7d5779c9e7946500bd7fcc2f3210cc7c15bfc7593edc6d7912680c3adbde46ff",
         "derived_hash": "e1805c84c8433ff2be22d45c07ca371a12688a2ada505d74088b0479cd6a0d06",
     }
 )
@@ -176,6 +182,25 @@ def _three_coins(*extra: InstrumentRiskSpec) -> FamilyCase:
         )
         for spec, quantity, identity in ((eth, D(".1"), ULID_B), (xrp, D(".05"), ULID_C))
     )
+    # These tighter limits reproduce this test's clipped arithmetic as an explicitly
+    # USER_SET scenario. The registry defaults remain the current HUMAN ceilings.
+    limits = make_limits(
+        {
+            "risk.limits.max_risk_per_trade_fraction": D(".005"),
+            "risk.limits.max_open_positions": 6,
+            "risk.limits.max_leverage": 5,
+            **{
+                family_key(family, "max_leverage"): (
+                    5
+                    if family
+                    in {ContractFamily.CRYPTO_PERPETUAL, ContractFamily.QUARTERLY_DELIVERY}
+                    else 3
+                )
+                for family in LIMIT_FAMILIES
+            },
+        },
+        status=LimitSetStatus.USER_SET,
+    )
     intent, inputs, limits, state, derived, policy = family_case(
         btc,
         price=D(100),
@@ -192,6 +217,7 @@ def _three_coins(*extra: InstrumentRiskSpec) -> FamilyCase:
             ),
         ),
         positions=held,
+        limits=limits,
     )
     reservations = tuple(
         make_reservation(
@@ -216,6 +242,37 @@ def _three_coins(*extra: InstrumentRiskSpec) -> FamilyCase:
     )
     terms = replace(policy.book_terms, stress_moves=STRESS_MOVES, clusters=CLUSTERS)
     return intent, inputs, limits, state, derived, replace(policy, book_terms=terms)
+
+
+def test_pinned_case_uses_explicit_limits_and_exact_stress_boundary() -> None:
+    """The clipped quantity is independently bounded at the signed 5x scenario."""
+    for build in (golden_case, two_venue_case):
+        case = build()
+        intent, inputs, limits, _state, _derived, policy = case
+        assert limits.status is LimitSetStatus.USER_SET
+        assert limits.max_leverage == 5
+        assert limits.max_open_positions == 6
+        assert limits.max_risk_per_trade_fraction == D(".005")
+        assert policy.guard is not None
+        own = policy.guard.venues[VenueId.BINANCE]
+        assert own.realized_day_net_usd == 0
+        assert own.total_hwm_nav == 1
+        assert not own.entry_blocked
+        assert inputs.now_utc_ns == EVALUATION_UTC_NS
+        assert intent.sizing is not None
+        # min(30%-stress, one-fifth posted margin) is 20 USD/unit at 5x;
+        # the .03 of the 10,000 USD venue budget permits 15 units exactly.
+        budget = Fraction(10_000) * Fraction(".03")
+        unit_stress = min(Fraction(100) * Fraction(".30"), Fraction(100, 5))
+        assert 15 * unit_stress == budget
+        assert Fraction("15.001") * unit_stress > budget
+        answer = evaluate(*case)
+        assert answer.verdict.decision is VerdictDecision.APPROVED_CLIPPED
+        assert answer.verdict.binding_constraint is RiskCode.LIMIT_STRESS_LOSS
+        assert answer.approval is not None
+        assert answer.approval.quantity == D(15)
+        assert answer.approval.target_leverage == 5
+        assert verify_approval(*case, answer)
 
 
 def golden_case() -> FamilyCase:

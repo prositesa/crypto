@@ -390,3 +390,15 @@ prompt. Independent source review identified and corrected both enqueue/runner o
 the negative-fixture disconnect cause before qualification. Actual browser execution remains
 OPEN. The P6-released TLS helper metadata proposal is reviewed separately before application;
 the original917D cause is still UNKNOWN.
+
+
+After source review, the released TLS diagnostic patch2eccabdd was adopted and formatted.
+Only generated bounded metadata (original site/type/errno/fixed reason) travels from cleanup
+exceptions to the exact caught primary and the original failing assertion. No free exception
+text/notes are copied; original exception identity, custody, kill, waits, deadlines and debt
+latch remain. Added controls use the original physical process retirement and compile their
+new embedded child before launch. The raw helper SHA256 is
+`c949844cb080a55577bf13da1d4c20f2ac4e9d883eb5d5f97a5440bfd611d358`;
+the only actual current consumer SOURCE16_FIXTURE_SHA256 is paired to that value (one literal,
+no script behavior change). The original917D cause remains UNKNOWN. Qualification and fresh
+runtime measurements are required; metadata visibility is not a cleanup PASS.

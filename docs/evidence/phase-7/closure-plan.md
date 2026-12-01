@@ -57,7 +57,11 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
    its actual cleanup exception, keeping the custody latch and original deadlines. Check the
    three released encoding arguments and P5 verifier assertion passed198 x86 diagnostic checks
    on05817. The TLS observer passed1 alone and274 with its preceding cohort onf7f209; the
-   original917D RED cause remains UNKNOWN. P6 released and the candidate adopted the exact
+   original917D RED cause remains UNKNOWN. The released, independently reviewed TLS metadata
+   repair now exposes only generated site/type/errno/fixed-reason facts on the actual caught
+   primary and failing assertions; it preserves all process/custody/deadline logic and updates
+   only its live SOURCE16 fixture pin. Qualify this measurement-only change with the original
+   failed nodes; no inferred cleanup repair. P6 released and the candidate adopted the exact
    ea47347d type adaptation of56e96d7/9c99cc1 in four files; strict mypy with normal imports and
    Ruff pass. This repairs the measured18 inherited type errors without adopting newer clock/
    cancellation infrastructure. The two P7 export errors and inherited runner-format hunk are

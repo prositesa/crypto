@@ -8,6 +8,7 @@ import selectors
 import subprocess
 import sys
 import threading
+import traceback
 from pathlib import Path
 
 import pytest
@@ -101,12 +102,20 @@ def test_timeout_retires_stdout_holding_descendant_before_external_release() -> 
         assert facts["child"] != facts["leader"]
         # The descendant's private release pipe remains held by this control.
         assert finished.wait(subject.WAIT_S / 10), "capture waited for descendant-held output"
-        assert len(failures) == 1
-        assert isinstance(failures[0], subprocess.TimeoutExpired)
-        assert not Path(f"/proc/{facts['leader']}").exists()
+        assert len(failures) == 1, tuple(
+            fact for failure in failures for fact in subject._tls_failure_facts(failure)
+        )
+        assert isinstance(failures[0], subprocess.TimeoutExpired), subject._tls_failure_facts(
+            failures[0]
+        )
+        assert not Path(f"/proc/{facts['leader']}").exists(), subject._tls_failure_facts(
+            failures[0]
+        )
         child = Path(f"/proc/{facts['child']}/stat")
         if child.exists():
-            assert child.read_text(encoding="utf-8").rsplit(") ", 1)[1].split()[0] == "Z"
+            assert child.read_text(encoding="utf-8").rsplit(") ", 1)[1].split()[0] == "Z", (
+                subject._tls_failure_facts(failures[0])
+            )
     finally:
         # Even the old boundary is safe: release the real descendant, and its
         # own functional bound also prevents a gate-hanging orphan.
@@ -128,14 +137,14 @@ def test_interactive_readiness_body_failure_keeps_primary_and_reaps_real_child()
     ):
         assert json.loads(subject._ready_line(process)) == {"ready": True}
         raise primary
-    assert caught.value is primary
-    assert process.returncode is not None
-    assert process.stdout is not None
-    assert process.stdout.closed
-    assert process.stderr is not None
-    assert process.stderr.closed
-    assert not Path(f"/proc/{process.pid}").exists()
-    assert _fds() == before
+    assert caught.value is primary, subject._tls_failure_facts(caught.value)
+    assert process.returncode is not None, subject._tls_failure_facts(caught.value)
+    assert process.stdout is not None, subject._tls_failure_facts(caught.value)
+    assert process.stdout.closed, subject._tls_failure_facts(caught.value)
+    assert process.stderr is not None, subject._tls_failure_facts(caught.value)
+    assert process.stderr.closed, subject._tls_failure_facts(caught.value)
+    assert not Path(f"/proc/{process.pid}").exists(), subject._tls_failure_facts(caught.value)
+    assert _fds() == before, subject._tls_failure_facts(caught.value)
 
 
 def test_successful_leader_cannot_leave_closed_output_descendant_alive() -> None:
@@ -181,3 +190,99 @@ def test_successful_leader_cannot_leave_closed_output_descendant_alive() -> None
         for descriptor in (ready_r, ready_w, release_r, release_w):
             os.close(descriptor)
     assert _fds() == before
+
+
+@pytest.mark.parametrize(
+    "secondary",
+    [
+        PermissionError(13, "public-private-looking-secondary-path"),
+        subject.kernel.SupervisorError("helper group proc directory changed"),
+    ],
+)
+def test_generated_cleanup_facts_are_visible_on_caught_primary_assertions_only(
+    monkeypatch: pytest.MonkeyPatch,
+    secondary: BaseException,
+) -> None:
+    primary = RuntimeError("public original interaction failure")
+    original_args = secondary.args
+    BaseException.add_note(secondary, "public-private-looking-free-note")
+    original_retire = subject._retire_process
+
+    def retire(process: subprocess.Popen[bytes]) -> list[BaseException]:
+        failures = original_retire(process)
+        assert not failures
+        subject._tls_failure_metadata(secondary, "retire")
+        return [secondary]
+
+    monkeypatch.setattr(subject, "_retire_process", retire)
+    code = "import signal;signal.pause()"
+    compile(code, "<tls-metadata-primary-control>", "exec")
+    with (
+        pytest.raises(RuntimeError) as caught,
+        subject._owned_process([sys.executable, "-I", "-B", "-c", code], pass_fds=()),
+    ):
+        raise primary
+    assert caught.value is primary
+    assert primary.args == ("public original interaction failure",)
+    assert secondary.args == original_args
+    records = subject._tls_failure_facts(primary)
+    cleanup = tuple(record for record in records if record["site"] == "retire")
+    assert len(cleanup) == 1
+    assert set(cleanup[0]) == {"site", "type", "errno", "fixed_reason"}
+    if isinstance(secondary, PermissionError):
+        assert cleanup[0]["type"] == "PermissionError"
+        assert cleanup[0]["errno"] == 13
+        assert cleanup[0]["fixed_reason"] is None
+    else:
+        assert cleanup[0]["type"] == "SupervisorError"
+        assert cleanup[0]["errno"] is None
+        assert cleanup[0]["fixed_reason"] == "helper group proc directory changed"
+    assert subject._tls_failure_facts(secondary)[-1]["site"] == "retire"
+    # Simulate the original /proc assertion failing after it already caught the primary.
+    with pytest.raises(AssertionError) as printed_assertion:
+        assert not cleanup, subject._tls_failure_facts(caught.value)
+    displayed = "".join(traceback.format_exception_only(printed_assertion.value))
+    assert "retire" in displayed
+    assert cleanup[0]["type"] in displayed
+    assert "public-private-looking" not in displayed
+    primary_display = "".join(traceback.format_exception_only(caught.value))
+    assert "retire" in primary_display
+    assert "public-private-looking" not in primary_display
+
+
+def test_unrecognized_error_text_is_not_a_generated_metadata_field() -> None:
+    original = RuntimeError("public-private-looking-unlisted-error")
+    BaseException.add_note(original, "public-private-looking-existing-note")
+    subject._tls_failure_metadata(original, "retire")
+    records = subject._tls_failure_facts(original)
+    assert records == (
+        {"site": "retire", "type": "RuntimeError", "errno": None, "fixed_reason": None},
+    )
+    assert "public-private-looking" not in repr(records)
+    assert subject._tls_failure_facts(RuntimeError("unobserved")) == ()
+
+
+def test_fixed_reason_matching_does_not_compare_an_unknown_exception_argument() -> None:
+    class UnexpectedArgument:
+        __hash__ = object.__hash__
+
+        def __eq__(self, _other: object) -> bool:
+            raise RuntimeError("argument comparison must not replace the primary")
+
+    argument = UnexpectedArgument()
+    primary = RuntimeError(argument)
+    subject._tls_failure_metadata(primary, "retire")
+    assert primary.args[0] is argument
+    assert subject._tls_failure_facts(primary) == (
+        {"site": "retire", "type": "RuntimeError", "errno": None, "fixed_reason": None},
+    )
+
+
+def test_cleanup_fact_transfer_keeps_original_stream_close_site() -> None:
+    source = PermissionError(13, "public-private-looking-close-path")
+    target = RuntimeError("public original primary")
+    subject._tls_failure_metadata(source, "stream_close")
+    subject._tls_transfer_facts(source, target)
+    assert subject._tls_failure_facts(target) == subject._tls_failure_facts(source)
+    assert subject._tls_failure_facts(target)[0]["site"] == "stream_close"
+    assert "public-private-looking" not in repr(subject._tls_failure_facts(target))

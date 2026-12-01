@@ -18,7 +18,7 @@ import subprocess
 import sys
 from contextlib import contextmanager, suppress
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal, TypedDict
 
 from deploy.router import supervisor as kernel
 
@@ -158,6 +158,95 @@ def command(descriptor: int, mode: str, key_path: Path) -> list[str]:
     return list(spec.command())
 
 
+_TLS_FIXED_REASONS = frozenset(
+    {
+        "TLS child group retirement expired",
+        "TLS child group anchor changed",
+        "TLS child anchor consumed before retirement",
+        "TLS child session ownership unconfirmed",
+        "TLS child reap expired",
+        "TLS test child retirement unconfirmed",
+        "TLS child readiness expired",
+        "TLS child readiness framing refused",
+        "helper group proc identity unavailable",
+        "helper group proc directory changed",
+        "helper group requires native procfs",
+        "helper group proc file changed",
+        "helper group proc read changed",
+        "helper group process record refused",
+        "helper group process record incomplete",
+        "helper group process identity refused",
+    }
+)
+_TLS_FAILURE_TYPES: dict[type[BaseException], str] = {
+    OSError: "OSError",
+    PermissionError: "PermissionError",
+    ProcessLookupError: "ProcessLookupError",
+    FileNotFoundError: "FileNotFoundError",
+    ChildProcessError: "ChildProcessError",
+    BlockingIOError: "BlockingIOError",
+    TimeoutError: "TimeoutError",
+    RuntimeError: "RuntimeError",
+    ValueError: "ValueError",
+    subprocess.TimeoutExpired: "TimeoutExpired",
+    kernel.SupervisorError: "SupervisorError",
+}
+
+
+type _TLSFailureSite = Literal["collect", "owned_body", "retire", "stream_close"]
+
+
+class _TLSFailureRecord(TypedDict):
+    site: _TLSFailureSite
+    type: str
+    errno: int | None
+    fixed_reason: str | None
+
+
+def _tls_failure_facts(failure: BaseException) -> tuple[_TLSFailureRecord, ...]:
+    """Only records generated below, never parsed exception text, arguments or free notes."""
+    records: tuple[_TLSFailureRecord, ...] = failure.__dict__.get("_tls_failure_records", ())
+    return records
+
+
+def _tls_failure_metadata(failure: BaseException, site: _TLSFailureSite) -> None:
+    """Attach fixed generated facts while preserving original exception identity and arguments."""
+    number = None
+    if isinstance(failure, OSError) and type(failure) in _TLS_FAILURE_TYPES:
+        native_errno = failure.errno
+        if type(native_errno) is int and 0 <= native_errno <= 4095:
+            number = native_errno
+    reason = None
+    if (
+        type(failure) in (RuntimeError, TimeoutError, kernel.SupervisorError)
+        and len(failure.args) == 1
+    ):
+        native_reason = failure.args[0]
+        if type(native_reason) is str and native_reason in _TLS_FIXED_REASONS:
+            reason = native_reason
+    record: _TLSFailureRecord = {
+        "site": site,
+        "type": _TLS_FAILURE_TYPES.get(type(failure), "OTHER"),
+        "errno": number,
+        "fixed_reason": reason,
+    }
+    failure.__dict__["_tls_failure_records"] = (*_tls_failure_facts(failure), record)
+    BaseException.add_note(
+        failure, "TLS_HELPER_METADATA " + json.dumps(record, sort_keys=True, separators=(",", ":"))
+    )
+
+
+def _tls_transfer_facts(source: BaseException, target: BaseException) -> None:
+    """Transfer only generated typed source facts, preserving their original diagnostic site."""
+    records = _tls_failure_facts(source)
+    target.__dict__["_tls_failure_records"] = (*_tls_failure_facts(target), *records)
+    for record in records:
+        BaseException.add_note(
+            target,
+            "TLS_HELPER_METADATA " + json.dumps(record, sort_keys=True, separators=(",", ":")),
+        )
+
+
 def _collect(process: subprocess.Popen[bytes], timeout_s: float) -> tuple[bytes, bytes, int]:
     """Drain pipes and observe exit with WNOWAIT; never consume the group anchor."""
     assert process.stdout is not None
@@ -242,6 +331,7 @@ def _retire_process(process: subprocess.Popen[bytes]) -> list[BaseException]:
             raise TimeoutError("TLS child reap expired")  # noqa: TRY301
         process.wait(timeout=remaining)
     except BaseException as failure:  # noqa: BLE001 -- Unknown group keeps its actual anchor unreaped.
+        _tls_failure_metadata(failure, "retire")
         failures.append(failure)
         _PROCESS_CLEANUP_DEBT.append(process)
     for stream in (process.stdout, process.stderr):
@@ -249,6 +339,7 @@ def _retire_process(process: subprocess.Popen[bytes]) -> list[BaseException]:
             try:
                 stream.close()
             except BaseException as failure:  # noqa: BLE001 -- Never replace the initiating failure.
+                _tls_failure_metadata(failure, "stream_close")
                 failures.append(failure)
                 _PROCESS_CLEANUP_DEBT.append(stream)
     return failures
@@ -274,6 +365,7 @@ def _owned_process(
     try:
         yield process
     except BaseException as failure:
+        _tls_failure_metadata(failure, "owned_body")
         primary = failure
         raise
     finally:
@@ -282,6 +374,7 @@ def _owned_process(
             first = primary if primary is not None else failures[0]
             for cleanup_failure in failures:
                 if cleanup_failure is not first:
+                    _tls_transfer_facts(cleanup_failure, first)
                     first.add_note("TLS child cleanup: " + type(cleanup_failure).__name__)
             if _PROCESS_CLEANUP_DEBT:
                 first.add_note(
@@ -360,7 +453,11 @@ def _capture(
 ) -> subprocess.CompletedProcess[bytes]:
     """Capture the same binary result within an owned, bounded session lifetime."""
     with _owned_process(arguments, pass_fds=pass_fds) as process:
-        output, errors, code = _collect(process, timeout_s)
+        try:
+            output, errors, code = _collect(process, timeout_s)
+        except BaseException as failure:
+            _tls_failure_metadata(failure, "collect")
+            raise
         return subprocess.CompletedProcess(arguments, code, output, errors)
 
 

@@ -2,6 +2,8 @@
 
 import asyncio
 import hashlib
+import importlib
+import importlib.util
 import json
 import threading
 from contextlib import closing
@@ -40,7 +42,10 @@ from trader.config.keys import RECON_ACCOUNT_MAX_AGE_MS
 from trader.recon.recon import Recon, ReconKeys
 from trader.store.connection import WriterConnection
 from trader.store.repos.order_machine import OrderMachineRepository
-from trader.store.repos.primary_recovery import record_account_position
+from trader.store.repos.primary_recovery import (
+    invalidate_account_position_evidence,
+    record_account_position,
+)
 from trader.sys.service.brain_account_context import ContextIdentity
 from trader.sys.service.recon_runtime import NativeLocalStateSource, NativeReconHeldError
 from trader.sys.service.recovered_management import (
@@ -58,7 +63,7 @@ from trader_domain.brain_management import (
     ManagementProtectionV1,
 )
 from trader_domain.brain_wire import BrainInvocationV1, ManagementCallRequest
-from trader_domain.canonical_json import canonical_bytes
+from trader_domain.canonical_json import canonical_bytes, content_id
 from trader_domain.clock import ManualClock
 from trader_domain.clock_service import ObservedExchangeTime, OwnedExchangeObservation
 from trader_domain.contract_family import ContractVenue
@@ -92,6 +97,7 @@ if TYPE_CHECKING:
         "retained-wrong-boot",
         "retained-wrong-namespace",
         "retained-utc-expired",
+        "recovered-risk-reader",
     ],
 )
 def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa: C901, PLR0912, PLR0915 -- One real Store and venue lifecycle.
@@ -198,6 +204,58 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
             settings=case.settings,
             scope=scope,
         )
+
+        if kind == "recovered-risk-reader":
+            module_name = "trader.sys.service.recovered_risk_source"
+            assert importlib.util.find_spec(module_name) is not None, (
+                "the native recovered Risk source is not bound"
+            )
+            source_module = importlib.import_module(module_name)
+            pack = producer.capture(producer_ref="test:actual-account-owner")
+            document = pack.native_document()
+            (position,) = document.positions
+            current, evidence = case.store.core_writer.call(
+                lambda writer: source_module.read_recovered_risk_snapshot(
+                    writer, clock, position.trade_ref, (position.trade_ref,)
+                )
+            )
+            assert current is not None
+            assert current.trade_ref == position.trade_ref
+            assert current.position.key == BTC
+            assert current.position.signed_quantity == Decimal("0.01")
+            assert evidence == document.evidence_ref
+            missing_ref = content_id("trd_", {"test": "another-original-scope-position"})
+            scope_refs = tuple(sorted((position.trade_ref, missing_ref)))
+            still_current, missing_evidence = case.store.core_writer.call(
+                lambda writer: source_module.read_recovered_risk_snapshot(
+                    writer, clock, position.trade_ref, scope_refs
+                )
+            )
+            assert still_current == current
+            assert missing_evidence is None
+
+            def lose_mode(writer: WriterConnection) -> None:
+                with writer.transaction():
+                    invalidate_account_position_evidence(
+                        writer,
+                        clock,
+                        scope=scope,
+                        receive_boot_id=BOOT_B,
+                        received_ns=clock.monotonic_ns(),
+                        reason="MODE_UNKNOWN",
+                    )
+
+            case.store.core_writer.call(lose_mode)
+            uncertain, no_evidence = case.store.core_writer.call(
+                lambda writer: source_module.read_recovered_risk_snapshot(
+                    writer, clock, position.trade_ref, (position.trade_ref,)
+                )
+            )
+            assert uncertain is not None
+            assert uncertain.position.signed_quantity == Decimal("0.01")
+            assert not uncertain.retired
+            assert no_evidence is None
+            return
 
         class Identity:
             def measure(self) -> ContextIdentity:

@@ -68,6 +68,10 @@ from trader_domain.candles import parse_timeframe
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.financial_job_scope import financial_job_scope
 from trader_domain.paper_financial import native_paper_projection
+from trader_domain.paper_observation import (
+    PaperFinancialUnavailableError,
+    PaperObservationHeldError,
+)
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_ceilings import (
     PaperNativeGuardFacts,
@@ -1120,9 +1124,6 @@ class RiskEngine:
         repository = self._repository
         if type(repository) is not NativePaperRiskRepository:
             return None
-        from trader.sys.service.paper_financial_source import NativePaperFinancialUnavailableError  # noqa: PLC0415 -- Native Source/runtime cycle completes before use.
-        from trader.sys.service.paper_recovery import NativePaperRecoveryHeldError  # noqa: PLC0415 -- Native Source/runtime cycle completes before use.
-
         runtime, _metadata, _storage, clock, _wait, _pins, _publisher, _configured = (
             _runtime_capture(repository)
         )
@@ -1134,9 +1135,9 @@ class RiskEngine:
         try:
             async with asyncio.timeout((deadline_ns - now) / 1_000_000_000):
                 await repository.observe_state_async(deadline_ns=deadline_ns)
-        except NativePaperRecoveryHeldError as exc:
+        except PaperObservationHeldError as exc:
             return str(exc)
-        except NativePaperFinancialUnavailableError as exc:
+        except PaperFinancialUnavailableError as exc:
             if str(exc) != "PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED":
                 raise
             return str(exc)

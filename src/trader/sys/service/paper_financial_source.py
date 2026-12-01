@@ -154,6 +154,7 @@ from trader_domain.paper_financial import (
     policy_hash,
 )
 from trader_domain.paper_native_flat import NativeFlatCapital, NativeFlatInstrumentGenesis
+from trader_domain.paper_observation import PaperFinancialUnavailableError
 from trader_domain.paper_ports import (
     PaperContractPrint,
     PaperDelivery,
@@ -264,7 +265,7 @@ _PRIMARY_CAPTURE_FIELDS = (
 )
 
 
-class NativePaperFinancialUnavailableError(ValueError):
+class NativePaperFinancialUnavailableError(PaperFinancialUnavailableError):
     """Actual provenance/lifetime/current facts unavailable; never an empty fallback."""
 
 
@@ -4352,7 +4353,7 @@ class NativePaperFinancialSource:
         if prepared is None or prepared.proposed is not transition:
             raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_ISSUED_TRANSITION_REQUIRED")
         _core_metadata(origin)
-        origin.funding.validate(prepared.cut, max_age_ns=origin.max_age_ns)
+        _validate_current_funding(origin, prepared.cut)
         operation = _economic_transition_operation(self, transition)
         if operation is not None:
             _physical_operation_current(self, operation.binding.venue)
@@ -5003,7 +5004,7 @@ class NativePaperFinancialSource:
             configured.check_generation(deadline_ns=operation.deadline_ns)
             _economic_worker_current(self, operation, writer)
         _NATIVE_FLAT_CHECK_HISTORY(paper, prepared.history, writer)
-        origin.funding.validate(prepared.cut, max_age_ns=origin.max_age_ns)
+        _validate_current_funding(origin, prepared.cut)
 
     async def after_full(self, proposed: PaperTransition) -> None:
         operation = _economic_transition_operation(self, proposed, allow_closed=True)
@@ -5021,7 +5022,7 @@ class NativePaperFinancialSource:
             )
         # A failed observation here cannot erase the original FULL or accounting.
         await _core_generation(origin)
-        origin.funding.validate(prepared.cut, max_age_ns=origin.max_age_ns)
+        _validate_current_funding(origin, prepared.cut)
 
     def finish_commit(self, proposed: PaperTransition) -> None:
         origin = _CHECK_SOURCE(self, allow_closed=True)
@@ -6045,6 +6046,11 @@ class NativePaperFinancialSource:
         origin.funding.close()
         if not retained:
             origin.bound.clear()
+
+
+def _validate_current_funding(origin: _SourceOrigin, original: NativePaperFundingCut) -> None:
+    """Recheck current source facts without renewing the issued cut or operation deadline."""
+    origin.funding.validate_current_period(original, max_age_ns=origin.max_age_ns)
 
 
 def _fresh_restore_cut(origin: _SourceOrigin, binding: _RuntimeBinding) -> NativePaperFundingCut:

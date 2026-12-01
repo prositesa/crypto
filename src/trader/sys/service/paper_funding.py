@@ -250,6 +250,23 @@ def _age(value: object) -> int:
     return value
 
 
+def _validate_current_period(origin: _Origin, cut: NativePaperFundingCut, age: int) -> _Point:
+    if (
+        type(cut) is not NativePaperFundingCut
+        or tuple(row.key for row in cut.forecasts) != origin.keys
+        or len(cut.periods) != len(origin.keys)
+    ):
+        raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_CUT_REQUIRED")
+    current = _point(origin)
+    # One immutable current Root and its clock point are used together. A later
+    # valid mark publication does not get projected back onto this earlier time.
+    for key in origin.keys:
+        _forecast(origin, key, current, age)
+    if tuple(_period(origin, key) for key in origin.keys) != cut.periods:
+        raise PaperFundingUnavailableError("PAPER_FUNDING_CUT_NO_LONGER_CURRENT")
+    return current
+
+
 class NativePaperFunding:
     """One finite actual public source graph; never a financial or ENTRY grant."""
 
@@ -392,25 +409,13 @@ class NativePaperFunding:
     def validate(self, cut: NativePaperFundingCut, *, max_age_ns: int) -> None:
         origin = self._require_open()
         age = _age(max_age_ns)
-        if (
-            type(cut) is not NativePaperFundingCut
-            or tuple(row.key for row in cut.forecasts) != origin.keys
-            or len(cut.periods) != len(origin.keys)
-        ):
-            raise PaperFundingUnavailableError("PAPER_FUNDING_ORIGINAL_CUT_REQUIRED")
-        current = _point(origin)
-        # The original cut can be young while the settlement boundary has
-        # already passed. Check the pair at NOW too, without refreshing its
-        # original mark/history reception times or rewriting the issued cut.
-        for key in origin.keys:
-            _forecast(origin, key, current, age)
-        # Moved rates, marks or connections never invalidate a cut; its age and
-        # its settlement period (no newer settled print, same next settlement) do.
-        if (
-            not 0 <= current.mono_ns - cut.mono_ns <= age
-            or tuple(_period(origin, key) for key in origin.keys) != cut.periods
-        ):
+        current = _validate_current_period(origin, cut, age)
+        if not 0 <= current.mono_ns - cut.mono_ns <= age:
             raise PaperFundingUnavailableError("PAPER_FUNDING_CUT_NO_LONGER_CURRENT")
+
+    def validate_current_period(self, cut: NativePaperFundingCut, *, max_age_ns: int) -> None:
+        """Recheck actual fresh facts in the issued period without issuing another cut."""
+        _validate_current_period(self._require_open(), cut, _age(max_age_ns))
 
     def close(self) -> None:
         self._closed = True
@@ -434,6 +439,7 @@ _OWNER_METHODS = MappingProxyType(
         "capture": cast("FunctionType", NativePaperFunding.capture),
         "require_source": cast("FunctionType", NativePaperFunding.require_source),
         "validate": cast("FunctionType", NativePaperFunding.validate),
+        "validate_current_period": cast("FunctionType", NativePaperFunding.validate_current_period),
         "close": cast("FunctionType", NativePaperFunding.close),
     }
 )

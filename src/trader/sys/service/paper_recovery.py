@@ -36,6 +36,7 @@ from trader_domain.exec_machine import (
 )
 from trader_domain.paper_cash import cash_scalar
 from trader_domain.paper_financial import native_paper_projection
+from trader_domain.paper_observation import PaperObservationHeldError
 from trader_domain.paper_ports import PaperIntentContext, PaperSaved, encode_state
 from trader_domain.risk_book import RiskScope, _down
 from trader_domain.risk_inputs import (
@@ -90,7 +91,7 @@ class NativePaperRecoveryUnavailableError(RuntimeError):
     """A real recovery input/lineage is missing; existing state stays held."""
 
 
-class NativePaperRecoveryHeldError(NativePaperRecoveryUnavailableError):
+class NativePaperRecoveryHeldError(NativePaperRecoveryUnavailableError, PaperObservationHeldError):
     """A current physical census has outstanding obligations; no S9 is published."""
 
 

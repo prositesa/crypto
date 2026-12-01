@@ -5,8 +5,10 @@ consume the saved object; they never invoke this producer to replace an old hori
 Exchange-corrected pack timestamps are not inputs to this Core call-clock bracket.
 """
 
+from __future__ import annotations
+
 from collections.abc import Callable
-from typing import Annotated, Final, Literal, Protocol, Self
+from typing import TYPE_CHECKING, Annotated, Final, Literal, Protocol, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator, model_validator
 
@@ -18,15 +20,30 @@ from trader.store.repos.primary_recovery import (
     record_account_review_intake,
     recovered_account_positions,
 )
-from trader.sys.service.brain_account_context import ContextIdentityReader
-from trader_domain.brain_management import management_scope_of
+from trader_domain.brain_management import ManagementTime, ManagementTradeRef, management_scope_of
 from trader_domain.canonical_json import canonical_bytes
-from trader_domain.clock import Clock, ClockBracketRead
+from trader_domain.clock import NS_PER_MS, Clock, ClockBracketRead
 from trader_domain.manage_review import ReviewV2Action
+from trader_domain.manage_vocab import ExitCategory, ManageAction
 from trader_domain.recovered_management import (
     ManagementOperationHorizonV1,
     RecoveredManagementRequest,
+    management_filters_from_spec,
+    normalize_recovered_review,
 )
+from trader_domain.review_admissibility import review_action_refusal
+
+if TYPE_CHECKING:
+    from trader.execution.recovered_account_management import (
+        RecoveredAccountManagement,
+        RecoveredManagementOutcome,
+    )
+    from trader.risk.engine import RiskEngine
+    from trader.sys.service.brain_account_context import ContextIdentity, ContextIdentityReader
+    from trader_domain.brain_management import ManagementPack, ManagementScopeV1
+    from trader_domain.manage_review import ReviewV2Position
+    from trader_domain.recovered_primary import RecoveredAccountPosition
+    from trader_domain.risk_ports import InstrumentSource
 
 PENDING_ACTION: Final = "execution.recovered-management.pending.v1"
 
@@ -38,33 +55,113 @@ class ManagementIntakeTransaction(Protocol):
     wait and retained physical completion. It creates no executor, queue or ACK.
     """
 
-    async def transact(self, operation: Callable[[WriterConnection], str]) -> str: ...
+    async def transact(
+        self,
+        delivery: ManagementReviewDelivery,
+        operation: Callable[[WriterConnection], str],
+    ) -> str:
+        """Collect only this retained delivery; another active one returns BUSY.
+
+        The immutable delivery stays paired with the one physical job, including
+        after observer cancellation. Another delivery must never collect its ACK.
+        """
+        ...
 
 
 type StudyTransition = Callable[[WriterConnection, ManagementReviewDelivery], None]
 
 
+class RecoveredManagementIntakeUnavailableError(RuntimeError):
+    """Current command facts/lifecycle owner are unavailable; no durable intake ACK."""
+
+
+class _PendingFactsUnavailableError(ValueError):
+    """Roll back the DB-only callback before returning a retained no-ACK observation."""
+
+
 def _original_horizon(delivery: ManagementReviewDelivery) -> ManagementOperationHorizonV1 | None:
     # Dual-read the pre-horizon delivery shape. An absent historical field is
     # UNKNOWN, never a reason to call issue_management_horizon at result time.
-    original: object = getattr(delivery, "operation_horizon", None)
+    original: object = delivery.operation_horizon
     if original is not None and type(original) is not ManagementOperationHorizonV1:
         raise TypeError("original management horizon required")
     return original
 
 
-def commit_management_delivery(
-    writer: WriterConnection,
-    clock: Clock,
+def _request_from_delivery(
+    position: RecoveredAccountPosition,
+    advice: ReviewV2Position,
     delivery: ManagementReviewDelivery,
-    *,
-    study_transition: StudyTransition | None = None,
-) -> str:
-    """Validate original DATA, then atomically CAS and record pending work + intake.
+    instruments: InstrumentSource | None,
+) -> RecoveredManagementRequest:
+    spec = None if instruments is None else instruments.instrument(position.position.key)
+    if spec is not None and (spec.key, spec.family) != (
+        position.position.key,
+        position.position.family,
+    ):
+        raise ValueError("management instrument differs from the actual position")
+    command = normalize_recovered_review(
+        position,
+        advice,
+        None if spec is None else management_filters_from_spec(spec),
+        mark=position.position.mark_price,
+    )
+    if command is None:
+        raise _PendingFactsUnavailableError("current management command unavailable")
+    return RecoveredManagementRequest(
+        position=position,
+        action=advice,
+        scope=delivery.scope,
+        delivery_ref=delivery.delivery_ref,
+        request_id=delivery.request_id,
+        request_record_hash=delivery.request_record_hash,
+        dispatch_record_hash=delivery.dispatch_record_hash,
+        invocation_record_hash=delivery.invocation_record_hash,
+        result_record_hash=delivery.result_record_hash,
+        horizon=_original_horizon(delivery),
+        final_command=command,
+    )
 
-    The P9 journal producer binds the hashes. This callback rechecks actual Store
-    rows inside FULL; it grants neither Risk approval nor execution authority.
-    """
+
+def _first_replacement_cap(
+    request: RecoveredManagementRequest,
+    clock: Clock,
+    identity: ContextIdentity | None,
+    gap_ms: int | None,
+) -> int:
+    horizon = request.horizon
+    if (
+        horizon is None
+        or identity is None
+        or (identity.boot_id, identity.time_namespace) != (horizon.boot_id, horizon.time_namespace)
+        or type(gap_ms) is not int
+        or gap_ms <= 0
+    ):
+        raise _PendingFactsUnavailableError("original replacement domain unavailable")
+    started = clock.monotonic_ns()
+    if type(started) is not int or not (
+        horizon.issued_mono_ns <= started < horizon.deadline_mono_ns
+    ):
+        raise _PendingFactsUnavailableError("original replacement horizon expired")
+    return min(horizon.deadline_mono_ns, started + gap_ms * NS_PER_MS)
+
+
+def _eligible_advice(advice: ReviewV2Position) -> bool:
+    if advice.action not in {
+        ReviewV2Action.CLOSE,
+        ReviewV2Action.REDUCE,
+        ReviewV2Action.TIGHTEN_STOP,
+    }:
+        return False
+    return review_action_refusal(ManageAction(advice.action.value), advice.reason) is None and (
+        advice.action is not ReviewV2Action.TIGHTEN_STOP
+        or advice.reason is ExitCategory.THESIS_INVALIDATED
+    )
+
+
+def _original_context(
+    delivery: ManagementReviewDelivery,
+) -> tuple[ManagementPack, ManagementScopeV1, ManagementOperationHorizonV1 | None]:
     if type(delivery) is not ManagementReviewDelivery:
         raise TypeError("the original journal-bound management delivery required")
     pack, scope = delivery.pack, delivery.scope
@@ -87,16 +184,29 @@ def commit_management_delivery(
         or horizon.deadline_utc_ns != scope.deadline_utc_ns
     ):
         raise ValueError("management delivery changed the original horizon")
+    return pack, scope, horizon
+
+
+def commit_management_delivery(
+    writer: WriterConnection,
+    clock: Clock,
+    delivery: ManagementReviewDelivery,
+    *,
+    study_transition: StudyTransition | None = None,
+    instruments: InstrumentSource | None = None,
+    context_identity: ContextIdentity | None = None,
+    replacement_gap_ms: int | None = None,
+) -> str:
+    """Validate original DATA, then atomically CAS and record pending work + intake.
+
+    The P9 journal producer binds the hashes. This callback rechecks actual Store
+    rows inside FULL; it grants neither Risk approval nor execution authority.
+    """
+    pack, scope, horizon = _original_context(delivery)
+    answer = delivery.answer
     actions = () if answer is None else answer.positions
-    actionable = tuple(
-        action
-        for action in actions
-        if action.action
-        in {ReviewV2Action.CLOSE, ReviewV2Action.REDUCE, ReviewV2Action.TIGHTEN_STOP}
-    )
+    actionable = tuple(action for action in actions if _eligible_advice(action))
     studies = any(action.action is ReviewV2Action.RE_STUDY for action in actions)
-    if studies and study_transition is None:
-        raise ValueError("original management study lifecycle owner required")
 
     def apply_pending(current: WriterConnection) -> None:
         # This callback executes only after the same FULL transaction's exact
@@ -105,48 +215,64 @@ def commit_management_delivery(
             rows = {
                 row.trade_ref: row for row in recovered_account_positions(AuditLog(current, clock))
             }
-            requests = tuple(
-                RecoveredManagementRequest(
-                    position=rows[action.trade_ref],
-                    action=action,
-                    scope=scope,
-                    delivery_ref=delivery.delivery_ref,
-                    request_id=delivery.request_id,
-                    request_record_hash=delivery.request_record_hash,
-                    dispatch_record_hash=delivery.dispatch_record_hash,
-                    invocation_record_hash=delivery.invocation_record_hash,
-                    result_record_hash=delivery.result_record_hash,
-                    horizon=horizon,
-                )
-                for action in sorted(actionable, key=lambda action: action.trade_ref)
-            )
+            prepared: list[RecoveredManagementRequest] = []
+            replacement_caps: list[tuple[str, int]] = []
+            for action in sorted(actionable, key=lambda action: action.trade_ref):
+                position = rows[action.trade_ref]
+                request = _request_from_delivery(position, action, delivery, instruments)
+                prepared.append(request)
+                if (
+                    request.final_command is not None
+                    and request.final_command.action is ManageAction.TIGHTEN_STOP
+                ):
+                    replacement_caps.append(
+                        (
+                            position.trade_ref,
+                            _first_replacement_cap(
+                                request, clock, context_identity, replacement_gap_ms
+                            ),
+                        )
+                    )
+            requests = tuple(prepared)
             if any(request.book is not pack.native_document().book for request in requests):
                 raise ValueError("management pack differs from the actual position book")
             append_recovered_management_pending(
                 current,
                 clock,
-                RecoveredManagementPendingV1(delivery_ref=delivery.delivery_ref, requests=requests),
+                RecoveredManagementPendingV1(
+                    delivery_ref=delivery.delivery_ref,
+                    requests=requests,
+                    replacement_deadlines_mono_ns=tuple(replacement_caps),
+                ),
             )
-        if studies and study_transition is not None:
+        if studies:
+            if study_transition is None:
+                raise _PendingFactsUnavailableError("original management study owner unavailable")
             study_transition(current, delivery)
 
-    with writer.transaction():
-        return record_account_review_intake(
-            writer,
-            clock,
-            delivery_ref=delivery.delivery_ref,
-            request_id=delivery.request_id,
-            request_record_hash=delivery.request_record_hash,
-            dispatch_record_hash=delivery.dispatch_record_hash,
-            invocation_record_hash=delivery.invocation_record_hash,
-            result_record_hash=delivery.result_record_hash,
-            evidence_ref=scope.evidence_ref,
-            deadline_utc_ns=scope.deadline_utc_ns,
-            versions=tuple((row.trade_ref, row.state_ver) for row in scope.positions),
-            apply_pending=apply_pending
-            if studies or (actionable and horizon is not None)
-            else None,
-        )
+    try:
+        with writer.transaction():
+            return record_account_review_intake(
+                writer,
+                clock,
+                delivery_ref=delivery.delivery_ref,
+                request_id=delivery.request_id,
+                request_record_hash=delivery.request_record_hash,
+                dispatch_record_hash=delivery.dispatch_record_hash,
+                invocation_record_hash=delivery.invocation_record_hash,
+                result_record_hash=delivery.result_record_hash,
+                evidence_ref=scope.evidence_ref,
+                deadline_utc_ns=scope.deadline_utc_ns,
+                versions=tuple((row.trade_ref, row.state_ver) for row in scope.positions),
+                apply_pending=apply_pending
+                if studies or (actionable and horizon is not None)
+                else None,
+            )
+    except _PendingFactsUnavailableError:
+        # The transaction has actually rolled back. The physical retained job
+        # completed normally; the Core observer below reports the unacknowledged
+        # delivery without poisoning that job owner or hiding another DB error.
+        return "UNAVAILABLE"
 
 
 class RecoveredManagementIntake:
@@ -158,16 +284,34 @@ class RecoveredManagementIntake:
         clock: Clock,
         *,
         study_transition: StudyTransition | None = None,
+        instruments: InstrumentSource | None = None,
+        context_identity: ContextIdentity | None = None,
+        replacement_gap_ms: int | None = None,
     ) -> None:
         self._transaction, self._clock = transaction, clock
         self._study_transition = study_transition
+        self._instruments, self._identity = instruments, context_identity
+        self._replacement_gap_ms = replacement_gap_ms
 
     async def deliver(self, delivery: ManagementReviewDelivery) -> None:
-        await self._transaction.transact(
+        result = await self._transaction.transact(
+            delivery,
             lambda writer: commit_management_delivery(
-                writer, self._clock, delivery, study_transition=self._study_transition
-            )
+                writer,
+                self._clock,
+                delivery,
+                study_transition=self._study_transition,
+                instruments=self._instruments,
+                context_identity=self._identity,
+                replacement_gap_ms=self._replacement_gap_ms,
+            ),
         )
+        if result in {"UNAVAILABLE", "BUSY"}:
+            raise RecoveredManagementIntakeUnavailableError(
+                "management delivery remains unacknowledged"
+            )
+        if result not in {"APPLIED", "NO_EFFECT", "STALE", "EXPIRED", "DUPLICATE"}:
+            raise ValueError("a confirmed original FULL intake disposition required")
 
 
 class RecoveredManagementPendingV1(BaseModel):
@@ -182,6 +326,9 @@ class RecoveredManagementPendingV1(BaseModel):
     v: Literal[1] = 1
     delivery_ref: Annotated[StrictStr, Field(pattern=r"^rvd_[0-9A-HJKMNP-TV-Z]{26}$")]
     requests: tuple[RecoveredManagementRequest, ...]
+    replacement_deadlines_mono_ns: tuple[tuple[ManagementTradeRef, ManagementTime], ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
 
     @field_validator("v", mode="before")
     @classmethod
@@ -215,6 +362,20 @@ class RecoveredManagementPendingV1(BaseModel):
                 }
             ):
                 raise ValueError("pending management requires one original executable delivery")
+        cap_refs = tuple(ref for ref, _ in self.replacement_deadlines_mono_ns)
+        if cap_refs != tuple(sorted(set(cap_refs))):
+            raise ValueError("one original replacement cap per position required")
+        requests = {request.position.trade_ref: request for request in self.requests}
+        for ref, cap in self.replacement_deadlines_mono_ns:
+            bound = requests.get(ref)
+            if (
+                bound is None
+                or bound.horizon is None
+                or bound.final_command is None
+                or bound.final_command.action is not ManageAction.TIGHTEN_STOP
+                or not bound.horizon.issued_mono_ns < cap <= bound.horizon.deadline_mono_ns
+            ):
+                raise ValueError("replacement cap differs from its original management command")
         return self
 
 
@@ -242,6 +403,16 @@ def append_recovered_management_pending(
     if not writer.transaction_active or type(pending) is not RecoveredManagementPendingV1:
         raise ValueError("original recovered management FULL transaction required")
     original = pending.requests[0]
+    if any(request.final_command is None for request in pending.requests):
+        raise ValueError("a new pending command requires its final pre-Risk decision")
+    required_caps = {
+        request.position.trade_ref
+        for request in pending.requests
+        if request.final_command is not None
+        and request.final_command.action is ManageAction.TIGHTEN_STOP
+    }
+    if required_caps != {ref for ref, _ in pending.replacement_deadlines_mono_ns}:
+        raise ValueError("a new replacement requires its original persisted cap")
     if any(request.book is not original.book for request in pending.requests):
         raise ValueError("one actual management book required")
     AuditLog(writer, clock).append_pending(
@@ -249,6 +420,32 @@ def append_recovered_management_pending(
         pending.model_dump(mode="json"),
         AuditContext("SYSTEM", "execution.oms.recovered_management", original.book),
     )
+
+
+async def execute_recovered_management_pending(
+    pending: RecoveredManagementPendingV1,
+    *,
+    risk: RiskEngine,
+    execution: RecoveredAccountManagement,
+) -> tuple[RecoveredManagementOutcome, ...]:
+    """Run the saved commands through actual Risk then the existing OMS/Desk path.
+
+    The existing native service owns when to read and run this durable payload.
+    This function adds no scheduler, delivery queue, result ACK or retry attempt.
+    A returned handoff/RECORDED report is not a confirmed fill or protection.
+    """
+    caps = dict(pending.replacement_deadlines_mono_ns)
+    outcomes: list[RecoveredManagementOutcome] = []
+    for request in pending.requests:
+        answer = await risk.evaluate_recovered(request)
+        outcomes.append(
+            await execution.execute(
+                request,
+                answer,
+                replacement_deadline_mono_ns=caps.get(request.position.trade_ref),
+            )
+        )
+    return tuple(outcomes)
 
 
 class ManagementCoreClock(Clock, Protocol):

@@ -354,6 +354,64 @@ def _mkdir_engine_cgroup(parent_fd: int, name: str) -> dict[str, Any] | None:
     return None
 
 
+def _membership_observation(membership: bytes) -> dict[str, Any]:
+    """Report bounded facts from the owner process without changing its cgroup."""
+    result: dict[str, Any] = {}
+    if len(membership) > _LIMIT:
+        result["membership"] = {"status": "OVERSIZE"}
+    else:
+        try:
+            result["membership"] = {"status": "OK", "ascii": membership.decode("ascii")}
+        except UnicodeDecodeError:
+            result["membership"] = {"status": "NON_ASCII"}
+
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+    try:
+        fd = os.open("/sys/fs/cgroup", flags)
+        try:
+            info = os.fstat(fd)
+            vfs = os.fstatvfs(fd)
+            libc = ctypes.CDLL(None, use_errno=True)
+            filesystem = ctypes.create_string_buffer(256)
+            if libc.fstatfs(fd, ctypes.byref(filesystem)) != 0:
+                raise OSError(ctypes.get_errno(), "cgroup fstatfs")
+            result["filesystem"] = {
+                "status": "OK",
+                "magic": ctypes.c_long.from_buffer(filesystem).value,
+                "readonly": bool(vfs.f_flag & os.ST_RDONLY),
+                "device": info.st_dev,
+                "inode": info.st_ino,
+                "mode": info.st_mode,
+                "uid": info.st_uid,
+                "gid": info.st_gid,
+            }
+        finally:
+            os.close(fd)
+    except OSError as error:
+        result["filesystem"] = {"status": "UNAVAILABLE", "errno": error.errno or 0}
+
+    try:
+        with Path("/proc/self/mountinfo").open("rb") as source:
+            raw = source.read(_LIMIT + 1)
+        if len(raw) > _LIMIT:
+            result["mountinfo"] = {"status": "OVERSIZE"}
+        else:
+            lines = raw.decode("ascii").splitlines()
+            relevant = []
+            for line in lines:
+                fields = line.split(maxsplit=5)
+                if len(fields) >= 5 and (  # noqa: PLR2004 -- mountinfo fixed field position.
+                    fields[4] == "/sys/fs/cgroup" or fields[4].startswith("/sys/fs/cgroup/")
+                ):
+                    relevant.append(line)
+            result["mountinfo"] = {"status": "OK", "lines": relevant}
+    except OSError as error:
+        result["mountinfo"] = {"status": "UNAVAILABLE", "errno": error.errno or 0}
+    except UnicodeDecodeError:
+        result["mountinfo"] = {"status": "NON_ASCII"}
+    return result
+
+
 def run_engine(  # noqa: C901, PLR0912, PLR0915 -- One cgroup owner and retirement scope.
     control: Any,  # noqa: ANN401 -- Existing protected Root control.
     timer: int,
@@ -373,7 +431,11 @@ def run_engine(  # noqa: C901, PLR0912, PLR0915 -- One cgroup owner and retireme
         with Path("/proc/self/cgroup").open("rb") as source:
             membership = source.read(_LIMIT + 1)
         if membership != b"0::/\n":
-            return {"cleanup": "COMPLETE", "cgroup_create": {"status": "REFUSED_MEMBERSHIP"}}
+            return {
+                "cleanup": "COMPLETE",
+                "cgroup_create": {"status": "REFUSED_MEMBERSHIP"},
+                "membership_observation": _membership_observation(membership),
+            }
         flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
         base_fd = os.open(base, flags)
         descriptors.append(base_fd)

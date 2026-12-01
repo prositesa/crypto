@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- P6 engine cgroup metadata CLAIM 2026-12-02 (Codex 01a23026 / win-naji): isolated 4c267 carrier; own read-only bounded membership, cgroup filesystem and mount facts inside existing run_engine refusal and direct tests only. No policy, deadline, writer or native run changes; Root coordinates review/diagnostics.
+- P6 engine cgroup metadata CLAIM 2026-12-02 (Codex 01a23026 / win-naji): isolated 4c267 carrier; own read-only bounded membership, cgroup filesystem and mount facts inside existing run_engine refusal and direct tests only. DIAG-P6-ENGINE-MEMBERSHIP-METADATA-01A23026: x86 3 PASS on 2e4aa plus measured dirty source; no native run or qualification. Root coordinates review.
 
 - P6 NATIVE ENGINE REVIEW 2026-12-02 (Root Codex 01a23026 / win-naji): independently inspected dc198b8f93 closed ARM engine prerequisite, fixed public payloads, private namespaces/cgroup and original owner retirement. Actual causal BEFOREs and affected31/4/9 Linux passes retain their own identities; source review CLOSED for this scope. Root claims only the matching qualify/run_with_receipt case allocation for DIAGNOSTIC_NOT_QUALIFYING B/test, preserving all other workflow bytes. Actual native daemon/kernel, full IMAGE build, build egress and phase acceptance remain OPEN; no production or credentials.
 

@@ -9,7 +9,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- CLAIM 2026-12-01 P6 risk fixture repair (Codex 01a23026 / win-naji), isolated carrier from 52bf72685b: shared tests/unit/risk fixture builders and directly affected test-only fixtures/goldens; retain real guards, validation, product defaults and independent oracles. No product source.
+- P6 risk fixture repair (Codex 01a23026 / win-naji), isolated carrier from 52bf72685b: test-only PAPER facts, per-venue limits and independent oracle fixes. Non-qualifying x86 DIAG-P6-RISK-FIXTURE-FIRST-01A23026 had 330 PASS/14 FAIL; DIAG-P6-RISK-FOURTEEN-REPAIR-01A23026 had 107 PASS on dirty dbce9e4015. Determinism historical pins remain OPEN; prepare an explicit USER_SET scenario and independent old/new leaf association. Preserve live guards and product defaults.
 
 ### P5 external additions (Root Codex 01a20925 / win-naji)
 

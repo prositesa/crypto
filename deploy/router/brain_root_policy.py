@@ -25,6 +25,7 @@ import secrets
 import stat
 import sys
 import tomllib
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from pathlib import Path
 from types import MappingProxyType, ModuleType
@@ -83,8 +84,6 @@ else:
     from deploy.router import brain_account_homes as accounts
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
-
     from deploy.router import brain_account_operations as operations
 
 _ACCOUNT_OPERATION_MAX_MS: Final = 300000
@@ -221,6 +220,12 @@ _STATIC_ENV: Final = {
     },
     "agy_cli": {"AGY_CLI_DISABLE_AUTO_UPDATE": "1"},
     "grok_cli": {"GROK_DISABLE_AUTOUPDATER": "1", "GROK_MEMORY": "0"},
+    "kimi_cli": {
+        "KIMI_CODE_NO_AUTO_UPDATE": "1",
+        "KIMI_DISABLE_TELEMETRY": "1",
+        "KIMI_DISABLE_CRON": "1",
+    },
+    "copilot_cli": {"COPILOT_AUTO_UPDATE": "false"},
 }
 
 
@@ -387,6 +392,31 @@ def tree_sha256(root: Path) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+_READONLY_SETTINGS_POLICIES: Final = {
+    "kimi.pre-call.v1": ("kimi_cli", "2.1.1"),
+    "copilot.pre-call.v1": ("copilot_cli", "1.0.95"),
+}
+_PREP_SIBLINGS: Final = {
+    "kimi.pre-call.v1": "brain_kimi_prep.py",
+    "copilot.pre-call.v1": "brain_copilot_prep.py",
+}
+_PREP_MODULES: Final[dict[str, ModuleType]] = {}
+_POLICY_FILES: Final = {
+    ("kimi.pre-call.v1", "config"): (".kimi-code", "config.toml"),
+    ("kimi.pre-call.v1", "plugins"): (".kimi-code", "plugins", "installed.json"),
+    ("copilot.pre-call.v1", "config"): (".copilot", "settings.json"),
+}
+
+
+@dataclass(frozen=True, slots=True)
+class _ReadonlySettingsPolicy:
+    policy: str
+
+    def __post_init__(self) -> None:
+        if self.policy not in _READONLY_SETTINGS_POLICIES:
+            raise helper.HelperError("unknown readonly settings policy")
+
+
 @dataclass(frozen=True, slots=True)
 class _Profile:
     provider: str
@@ -401,7 +431,7 @@ class _Profile:
     prompt_via: str
     account: tuple[helper.AccountEntry, ...]
     commands: tuple[tuple[str, tuple[str, ...]], ...]
-    settings: str | None
+    settings: str | _ReadonlySettingsPolicy | None
 
 
 def _account(value: object) -> tuple[helper.AccountEntry, ...]:
@@ -458,8 +488,13 @@ def _environment(value: object, provider: str) -> tuple[tuple[str, str], ...]:
     expected = {
         "claude_cli": ("CLAUDE_CONFIG_DIR", "{home}/.claude"),
         "codex_cli": ("CODEX_HOME", "{home}/.codex"),
+        "copilot_cli": ("COPILOT_HOME", "{home}/.copilot"),
     }.get(provider)
     if expected is not None and env.get(expected[0]) != expected[1]:
+        raise helper.HelperError("profile config directory refused")
+    if provider == "kimi_cli" and env.get("KIMI_CODE_HOME", "{home}/.kimi-code") != (
+        "{home}/.kimi-code"
+    ):
         raise helper.HelperError("profile config directory refused")
     return tuple(pairs)
 
@@ -545,13 +580,21 @@ def _profile(value: object) -> _Profile:
         _text(row["prompt_via"]),
         _account(row.get("account", [])),
         _commands(row),
-        _settings_row(row.get("settings"), provider),
+        _settings_row(row.get("settings"), provider, version=version),
     )
 
 
-def _settings_row(value: object, provider: str) -> str | None:
+def _settings_row(
+    value: object, provider: str, *, version: str | None = None
+) -> str | _ReadonlySettingsPolicy | None:
     if value is None:
         return None
+    if type(value) is dict and "policy" in value:
+        tagged = _mapping(value, frozenset({"policy"}))
+        tag = _text(tagged["policy"])
+        if _READONLY_SETTINGS_POLICIES.get(tag) != (provider, version):
+            raise helper.HelperError("readonly settings policy provider/version differs")
+        return _ReadonlySettingsPolicy(tag)
     row = _mapping(value, frozenset({"path", "overrides"}))
     if (
         provider != "agy_cli"
@@ -1392,7 +1435,7 @@ class RootPolicy:
         self._current()
         row = self._selected(launch.provider)
         if launch.provider == "agy_cli":
-            if row.settings is None:
+            if not isinstance(row.settings, str):
                 raise helper.HeldError("approved agy settings row absent")
             try:
                 _write_settings(launch, row.settings)
@@ -1424,6 +1467,7 @@ class RootPolicy:
         env = tuple((name, _render(text, values)) for name, text in row.env)
         if launch.mode != "CALL":
             env = tuple((name, "xterm-256color" if name == "TERM" else text) for name, text in env)
+        _prepared_settings(launch, row.settings, env)
         return helper.Invocation(
             tuple(_render(arg, values) for arg in argv),
             env,
@@ -1828,13 +1872,13 @@ def _settings_path_matches(parent: int, name: str, identity: tuple[int, ...]) ->
     return identity == _file_identity(details)
 
 
-def _settings_read(parent: int, name: str, uid: int) -> dict[str, object]:
+def _settings_bytes(parent: int, name: str, uid: int) -> bytes | None:
     try:
         descriptor = os.open(
             name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK, dir_fd=parent
         )
     except FileNotFoundError:
-        return {}
+        return None
     try:
         before = os.fstat(descriptor)
         identity = _file_identity(before)
@@ -1855,9 +1899,147 @@ def _settings_read(parent: int, name: str, uid: int) -> dict[str, object]:
             or len(data) > _MAX_SETTINGS
         ):
             raise helper.HelperError("SETTINGS_REFUSED")
-        return _json_object(data)
+        return data
     finally:
         os.close(descriptor)
+
+
+def _settings_read(parent: int, name: str, uid: int) -> dict[str, object]:
+    data = _settings_bytes(parent, name, uid)
+    return {} if data is None else _json_object(data)
+
+
+def _prepared_module(tag: str) -> ModuleType:
+    """Load the canonical pure policy from a fixed protected IMAGE sibling only."""
+    if tag in _PREP_MODULES:
+        return _PREP_MODULES[tag]
+    name = _PREP_SIBLINGS[tag]
+    path = Path(__file__).absolute().with_name(name)
+    helper._root_file(path)  # noqa: SLF001 - same fixed IMAGE sibling custody as _load_accounts.
+    specification = importlib.util.spec_from_file_location(name.removesuffix(".py"), path)
+    if specification is None or specification.loader is None:
+        raise helper.HeldError("PRECALL_POLICY_UNAVAILABLE")
+    module = importlib.util.module_from_spec(specification)
+    specification.loader.exec_module(module)
+    _PREP_MODULES[tag] = module
+    return module
+
+
+def _policy_identity(parent: int, name: str) -> tuple[int, ...] | None:
+    try:
+        return _file_identity(os.stat(name, dir_fd=parent, follow_symlinks=False))
+    except FileNotFoundError:
+        return None
+
+
+def _policy_document(
+    launch: helper.Launch,
+    tag: str,
+    member: str,
+    owned: list[int],
+    observations: list[tuple[int, str, tuple[int, ...] | None]],
+) -> bytes | None:
+    """Read one fixed source, retaining anchored identities and ENOENT observations."""
+    parts = _POLICY_FILES[tag, member]
+    parent = os.open(launch.home, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    owned.append(parent)
+    _private_directory(parent, launch.cli_uid)
+    for name in parts[:-1]:
+        identity = _policy_identity(parent, name)
+        try:
+            child = os.open(
+                name,
+                os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                dir_fd=parent,
+            )
+        except FileNotFoundError:
+            if identity is not None:
+                raise helper.HeldError("PRECALL_POLICY_CHANGED") from None
+            observations.append((parent, name, None))
+            return None
+        owned.append(child)
+        _private_directory(child, launch.cli_uid)
+        if identity != _file_identity(os.fstat(child)):
+            raise helper.HeldError("PRECALL_POLICY_CHANGED")
+        observations.append((parent, name, identity))
+        parent = child
+    name = parts[-1]
+    identity = _policy_identity(parent, name)
+    data = _settings_bytes(parent, name, launch.cli_uid)
+    if (data is None) != (identity is None) or _policy_identity(parent, name) != identity:
+        raise helper.HeldError("PRECALL_POLICY_CHANGED")
+    observations.append((parent, name, identity))
+    return data
+
+
+def _plugin_projection(raw: dict[str, object]) -> dict[str, object]:
+    if "plugins" not in raw:
+        return {}
+    plugins = raw["plugins"]
+    if not isinstance(plugins, list):
+        return {"plugins": plugins}
+    projected: list[object] = []
+    for entry in plugins:
+        if isinstance(entry, Mapping):
+            projected.append({"enabled": entry["enabled"]} if "enabled" in entry else {})
+        else:
+            projected.append(entry)
+    return {"plugins": projected}
+
+
+def _prepared_settings(
+    launch: helper.Launch,
+    selected: str | _ReadonlySettingsPolicy | None,
+    env: tuple[tuple[str, str], ...],
+) -> None:
+    """Account policy only; no capture, hook-conformance or execution-admission claim."""
+    if launch.provider not in {"kimi_cli", "copilot_cli"}:
+        return
+    # VERSION is the original unbound bootstrap probe. Frozen env is still enforced
+    # by _environment; actual pinned --version behavior remains unqualified.
+    if launch.mode == "CALL" and launch.kind == "VERSION":
+        return
+    if not isinstance(selected, _ReadonlySettingsPolicy):
+        raise helper.HeldError("PRECALL_POLICY_UNAVAILABLE")
+    owned: list[int] = []
+    observations: list[tuple[int, str, tuple[int, ...] | None]] = []
+    try:
+        helper._require_home(launch)  # noqa: SLF001 - reuse actual leased HOME custody.
+        raw = _policy_document(launch, selected.policy, "config", owned, observations)
+        if raw is None:
+            raise helper.HeldError("PRECALL_POLICY_UNAVAILABLE")
+        module = _prepared_module(selected.policy)
+        settings: dict[str, object]
+        if launch.provider == "kimi_cli":
+            loaded = tomllib.loads(raw.decode("utf-8"))
+            settings = {
+                name: loaded[name]
+                for name in ("telemetry", "permission", "hooks")
+                if name in loaded
+            }
+            plugin_raw = _policy_document(launch, selected.policy, "plugins", owned, observations)
+            plugin_store = (
+                {"version": 1, "plugins": []}
+                if plugin_raw is None
+                else _plugin_projection(_json_object(plugin_raw))
+            )
+            refusal: object = module.call_refusal(
+                settings, home=launch.home, plugin_store=plugin_store, env=dict(env)
+            )
+        else:
+            loaded = _json_object(raw)
+            settings = {"autoUpdate": loaded["autoUpdate"]} if "autoUpdate" in loaded else {}
+            refusal = module.call_refusal(launch.home, settings, env=dict(env))
+        if refusal is not None:
+            raise helper.HeldError("PRECALL_POLICY_REFUSED")
+        for parent, name, identity in observations:
+            if _policy_identity(parent, name) != identity:
+                raise helper.HeldError("PRECALL_POLICY_CHANGED")
+        helper._require_home(launch)  # noqa: SLF001 - source absence and custody recheck together.
+    except (OSError, ValueError, RecursionError, helper.HelperError):
+        raise helper.HeldError("PRECALL_POLICY_REFUSED") from None
+    finally:
+        helper._close(owned)  # noqa: SLF001 - existing bounded owned-FD cleanup.
 
 
 def _settings_parent(launch: helper.Launch, relative: str, owned: list[int]) -> int:

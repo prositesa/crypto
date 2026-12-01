@@ -123,7 +123,7 @@ def synthetic(monkeypatch: pytest.MonkeyPatch) -> SyntheticData:
     source[build.SAFEBOX_LOCK] = lock
     source["src/trader_safebox/attestd/data/deciders.toml"] = b"# synthetic table DATA\n"
     source["src/trader_safebox/data/MANIFEST.toml"] = bootstrap_manifest(source)
-    for path in build.CORE_TABLES.values():
+    for path in (*build.CORE_TABLES.values(), *build.PROVIDER_PREP_FILES.values()):
         source[path] = (PROJECT_ROOT / path).read_bytes()
     source["docs/synthetic-tracked-file.md"] = b"tracked DATA, excluded from context\n"
     monkeypatch.setattr(build, "SAFEBOX_LOCK_SHA256", rm.digest(lock))
@@ -167,6 +167,7 @@ def test_pure_context_has_only_reviewed_router_and_exact_locked_arm_wheels(
     output = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
     expected = (
         set(build.ROUTER_FILES)
+        | set(build.PROVIDER_PREP_FILES)
         | {
             build.MANIFEST,
             "safe-box-wheels/safebox.lock",
@@ -1000,3 +1001,26 @@ def test_original_docker_image_installs_context_identity_and_isolated_receiver_n
     )
     assert "COPY --chown=0:0 --chmod=0755 trader_release.py /usr/local/sbin/trader-release" in text
     assert "COPY --chmod=0755 supervisor_image.py /usr/local/sbin/trader-release" not in text
+
+
+def test_prepared_policy_context_reuses_canonical_source_bytes(synthetic: SyntheticData) -> None:
+    output = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
+    manifest = json.loads(output[build.MANIFEST])
+    for emitted, original in build.PROVIDER_PREP_FILES.items():
+        assert (
+            output[emitted] == synthetic.source[original] == (PROJECT_ROOT / original).read_bytes()
+        )
+        assert manifest["files"][emitted] == {
+            "sha256": rm.digest(synthetic.source[original]),
+            "size": len(synthetic.source[original]),
+        }
+
+
+@pytest.mark.parametrize("original", list(build.PROVIDER_PREP_FILES.values()))
+def test_missing_canonical_prepared_policy_cannot_build_context(
+    synthetic: SyntheticData, original: str
+) -> None:
+    source = dict(synthetic.source)
+    del source[original]
+    with pytest.raises(build.ContextError, match="tracked router input"):
+        build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)

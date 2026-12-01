@@ -61,6 +61,8 @@ LEGACY_V1_SOURCE_FILES: Final = (
     "deploy/router/brain_spawn_helper.py",
     "deploy/router/brain_root_policy.py",
     "deploy/router/brain_release.py",
+    "src/trader_harness/providers/kimi/prep.py",
+    "src/trader_harness/providers/copilot/prep.py",
 )
 SOURCE_FILES: Final = (
     "deploy/router/Dockerfile",
@@ -94,6 +96,10 @@ SOURCE_FILES: Final = (
     "deploy/router/sbox_health.py",
 )
 BAKED_FILES: Final = {
+    "/usr/local/lib/trader-vps/brain_kimi_prep.py": "src/trader_harness/providers/kimi/prep.py",
+    "/usr/local/lib/trader-vps/brain_copilot_prep.py": (
+        "src/trader_harness/providers/copilot/prep.py"
+    ),
     "/usr/local/sbin/trader-vps-entrypoint": "deploy/router/entrypoint.sh",
     "/etc/ssh/sshd_config": "deploy/router/sshd_config",
     "/etc/profile.d/trader-vps.sh": "deploy/router/profile.sh",
@@ -583,7 +589,11 @@ def _context_tree(directory: Path) -> dict[str, bytes]:
 
 def _context_baked(files: Mapping[str, bytes]) -> dict[str, str]:
     """Closed COPY census, including every wrapper alias and original release artifacts."""
-    expected = {path: name.removeprefix("deploy/router/") for path, name in BAKED_FILES.items()}
+    prep_aliases = {source: name for name, source in context_builder.PROVIDER_PREP_FILES.items()}
+    expected = {
+        path: prep_aliases.get(name, name.removeprefix("deploy/router/"))
+        for path, name in BAKED_FILES.items()
+    }
     wheels = sorted(
         name for name in files if name.startswith("safe-box-wheels/") and name.endswith(".whl")
     )

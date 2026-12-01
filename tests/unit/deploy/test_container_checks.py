@@ -21,7 +21,7 @@ from typing import Any
 
 import pytest
 from scripts import container_checks as checks
-from scripts.deploy.build_image_context import ROUTER_FILES
+from scripts.deploy.build_image_context import PROVIDER_PREP_FILES, ROUTER_FILES
 
 RUN = "1" * 16
 SOURCE = "2" * 64
@@ -1214,7 +1214,9 @@ def test_oci_attestation_subject_bound_inline_data_remains_valid(
 
 
 def test_source_identity_covers_every_actual_router_context_input() -> None:
-    assert set(checks.SOURCE_FILES) == {"deploy/router/" + name for name in ROUTER_FILES}
+    assert set(checks.SOURCE_FILES) == (
+        {"deploy/router/" + name for name in ROUTER_FILES} | set(PROVIDER_PREP_FILES.values())
+    )
 
 
 def test_baked_source_identity_covers_actual_docker_copy_destinations_and_aliases() -> None:
@@ -1232,7 +1234,7 @@ def test_baked_source_identity_covers_actual_docker_copy_destinations_and_aliase
         for source in sources:
             path = target + source if target.endswith("/") else target
             assert path not in destinations
-            destinations[path] = "deploy/router/" + source
+            destinations[path] = PROVIDER_PREP_FILES.get(source, "deploy/router/" + source)
     assert destinations == checks.BAKED_FILES
 
 

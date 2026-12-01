@@ -740,8 +740,12 @@ class PositionManager:
                     facts=facts,
                     filters=record.trade.filters,
                 )
-                commands = self._prepare(
-                    record, state, event, decision, now, operation_horizon=operation_horizon
+                commands = (
+                    self._prepare(record, state, event, decision, now)
+                    if operation_horizon is None
+                    else self._prepare(
+                        record, state, event, decision, now, operation_horizon=operation_horizon
+                    )
                 )
         record = await self._save_async(
             record,

@@ -116,6 +116,8 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
         "bootstrap.example.toml",
         "brain_spawn_helper.py",
         "brain_root_policy.py",
+        "brain_kimi_prep.py",
+        "brain_copilot_prep.py",
         "brain_cli_install.py",
         "brain_account_homes.py",
         "brain_clock_probe.py",

@@ -136,6 +136,8 @@ class Answer(StrEnum):
     sent again after the next confirming read."""
     UNKNOWN = "UNKNOWN"
     """Indeterminate delivery: stays in flight until its deadline, then a read decides."""
+    UNCONFIRMED = "UNCONFIRMED"
+    """A reply without a placement proof: wait for verification before resending."""
 
 
 class CoreStop(StrEnum):
@@ -473,6 +475,27 @@ def replace_holder(cancel_client_id: str) -> str:
 # ---------------------------------------------------------------------------------------------
 
 
+def same_exposure(original: HeldPosition, current: HeldPosition) -> bool:
+    return (
+        original.symbol == current.symbol
+        and original.side is current.side
+        and original.qty == current.qty
+        and original.entry == current.entry
+        and original.contract_size == current.contract_size
+        and original.grew_at_ns == current.grew_at_ns
+        and original.declared_stop == current.declared_stop
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class ProtectionReceipt:
+    position: HeldPosition
+    action: Action
+    client_id: str
+    answer: Answer
+    until_ns: int
+
+
 @dataclass(slots=True)
 class Protected:
     """One position of ours under B1 and B4 (sbox's own event view)."""
@@ -501,10 +524,57 @@ class Protected:
     b4_until_ns: int | None = None
     """A B4 action in flight until its answer (or B4_LATCH_NS)."""
     adds_blocked: bool = False
+    receipt: ProtectionReceipt | None = None
+    exposure_revision: int = 0
 
     @property
     def key(self) -> Key:
         return (self.venue, self.position.symbol)
+
+    def observe(self, position: HeldPosition) -> None:
+        if not same_exposure(self.position, position):
+            self.exposure_revision += 1
+            self.receipt = None
+        self.position = position
+
+    def dispatched(
+        self, original: HeldPosition, action: Action, answer: Answer, client_id: str | None
+    ) -> None:
+        if client_id is None or not same_exposure(original, self.position):
+            return
+        if action.role is Role.GFL and answer in {Answer.ACKED, Answer.UNKNOWN}:
+            until = self.close_until_ns
+        elif action.backstop is Backstop.B1 and action.role is Role.GPS and answer is Answer.ACKED:
+            until = self.placing_until_ns
+        else:
+            return
+        if until is not None:
+            self.receipt = ProtectionReceipt(original, action, client_id, answer, until)
+
+    def dispatched_cover(self, position: HeldPosition, star: Decimal, now: int) -> bool:
+        receipt = self.receipt
+        if (
+            receipt is None
+            or now >= receipt.until_ns
+            or not same_exposure(receipt.position, position)
+        ):
+            return False
+        action = receipt.action
+        if action.role is Role.GFL:
+            return self.close_until_ns == receipt.until_ns and action.qty == position.qty
+        if (
+            self.placing_until_ns != receipt.until_ns
+            or action.price is None
+            or not at_or_tighter(position.side, Fraction(action.price), Fraction(star))
+            or any(order.client_id == receipt.client_id for order in position.stops)
+        ):
+            return False
+        if action.form is Form.STOP_CLOSE_POSITION:
+            return True
+        observed = cover(position, star)
+        return observed is None or (
+            action.qty is not None and observed + Fraction(action.qty) >= Fraction(position.qty)
+        )
 
 
 def _through(side: Side, mark: Decimal, price: Decimal) -> bool:
@@ -559,7 +629,7 @@ class B1Engine:
         """A fresh read of the position (no growth): its terms, S*_pos kept."""
         item = self._positions.get(key)
         if item is not None:
-            item.position = replace(position, s_star=self.star(key))
+            item.observe(replace(position, s_star=self.star(key)))
 
     def forget(self, key: Key, *, persist: bool = True) -> None:
         """The position is flat: its s_star row goes with it."""
@@ -589,7 +659,7 @@ class B1Engine:
     def grew(self, key: Key, position: HeldPosition) -> None:
         """A fill that grew the position (its first fill, an ADD, a TWAP slice, a partial)."""
         item = self._positions[key]
-        item.position = replace(position, s_star=self.star(key))
+        item.observe(replace(position, s_star=self.star(key)))
         item.core_stop = CoreStop.NONE
         item.tried.clear()
 
@@ -607,6 +677,7 @@ class B1Engine:
 
     def close_sent(self, key: Key, now_ns: int) -> None:
         """A whole-position reduce-only close signed by sbox is in flight."""
+        self._positions[key].receipt = None
         self._positions[key].close_until_ns = now_ns + VERIFY_DEADLINE_NS
 
     def stop_event(
@@ -619,6 +690,10 @@ class B1Engine:
         if item is None or not self.enabled:
             return None
         gives_cover = any(order.client_id == client_id for order in valid_stops(item.position))
+        if item.receipt is not None and item.receipt.client_id == client_id:
+            item.receipt = None
+            item.placing_until_ns = None
+            gives_cover = True
         if not gives_cover:
             return None
         holder = self._locks.holder(key, now_ns)
@@ -766,7 +841,7 @@ class B1Engine:
         if position is None:
             self.forget(key, persist=persist_star)
             return ()
-        item.position = replace(position, s_star=self.star(key))
+        item.observe(replace(position, s_star=self.star(key)))
         quiet = (
             trigger is None
             or not self.enabled
@@ -830,6 +905,7 @@ class B1Engine:
             form, qty = Form.STOP_QUANTITY, self._uncovered(item, star)
         if form in item.tried:
             return None
+        item.receipt = None
         item.placing_until_ns = now_ns + VERIFY_DEADLINE_NS
         self._locks.acquire(item.key, B1_HOLDER, now_ns, hold_ns=VERIFY_DEADLINE_NS)
         return Action(
@@ -851,6 +927,7 @@ class B1Engine:
         """The whole-position reduce-only close, marked in flight as it is created (no second
         close and no B1 firing until its answer or protect.verify_deadline_ms)."""
         kraken = item.venue is Venue.KRAKEN
+        item.receipt = None
         item.close_until_ns = now_ns + VERIFY_DEADLINE_NS
         item.placing_until_ns = None
         self._locks.acquire(item.key, B1_HOLDER, now_ns, hold_ns=VERIFY_DEADLINE_NS)
@@ -894,7 +971,7 @@ class B1Engine:
         if item is None:
             return ()
         close = action.form in {Form.CLOSE_MARKET, Form.CLOSE_IOC}
-        if answer is Answer.UNKNOWN:
+        if answer in {Answer.UNKNOWN, Answer.UNCONFIRMED}:
             return ()  # in flight until its deadline; the next confirming read decides
         self._locks.release(key, B1_HOLDER)
         if answer is Answer.ACKED:
@@ -943,6 +1020,7 @@ class B1Engine:
         if action is not None:
             self._locks.acquire(key, B4_HOLDER, now_ns, hold_ns=VERIFY_DEADLINE_NS)
             if action.role is Role.GFL:
+                item.receipt = None
                 item.close_until_ns = now_ns + VERIFY_DEADLINE_NS
         return action
 
@@ -951,7 +1029,7 @@ class B1Engine:
     ) -> None:
         """The venue's answer to a B4 action: an ACKED stop moves S*_pos to S'."""
         item = self._positions.get(key)
-        if item is None or answer is Answer.UNKNOWN:
+        if item is None or answer in {Answer.UNKNOWN, Answer.UNCONFIRMED}:
             return
         self._locks.release(key, B4_HOLDER)
         item.b4_until_ns = None

@@ -699,6 +699,9 @@ class _Collected:
     transport: int = 0
     banned: bool = False
     positions: dict[InstrumentKey, VenuePosition] = field(default_factory=dict)
+    position_modes: dict[VenueScope, CapturedRead[tuple[VenueConfig, ...]]] = field(
+        default_factory=dict
+    )
     cursors: dict[InstrumentKey, int] = field(default_factory=dict)
     """The history cursors this read proposes; applied only once it is judged and adopted."""
     income_since: dict[ContractVenue, int] = field(default_factory=dict)
@@ -1372,6 +1375,10 @@ class Recon:
         if full or self._modes is None or started >= self._modes_due_ns:
             self._modes = await self._read_modes(collected)
             self._modes_due_ns = started + self._keys.poll_mode_flags_s * NS_PER_SECOND
+            segments = [
+                replace(packet, position_mode=collected.position_modes.get(packet.scope))
+                for packet in segments
+            ]
         if self._permissions is not None and (full or started >= self._permission_due_ns):
             self._permission_value = await self._permissions.permissions()
             self._permission_due_ns = started + self._keys.poll_mode_flags_s * NS_PER_SECOND
@@ -2191,6 +2198,13 @@ class Recon:
             return None
         for reader in self._reads.values():
             position = await reader.position_mode(deadline_ns=self._deadline())
+            mode_rows = () if position.snapshot is None else (position.snapshot,)
+            collected.position_modes[reader.scope] = CapturedRead(
+                reader.scope,
+                self._now(),
+                VenueResult(position.outcome, mode_rows or None),
+                complete=position.outcome.data_trustworthy and position.snapshot is not None,
+            )
             asset = await reader.asset_mode(deadline_ns=self._deadline())
             status = await reader.trading_status(None, deadline_ns=self._deadline())
             for result in (position, asset, status):

@@ -304,6 +304,15 @@ class EquityRead:
     other_assets: frozenset[str]
 
 
+@dataclass(frozen=True, slots=True)
+class AccountValuation:
+    """The guard's own wallet and marked equity in one accepted native read."""
+
+    at_ns: int
+    wallet: Fraction
+    equity: Decimal
+
+
 def _document(body: bytes | str) -> object:
     try:
         return json.loads(body)
@@ -847,6 +856,8 @@ class VenueRuntime:
     economic_tracking: bool = False
     economic_pending: bool = False
     economic_generation: int = 0
+    economic_source_revision: int = 0
+    before_wallet_change: AccountValuation | None = None
     economic_start_seq: int = 0
     economic_genesis_allowed: bool = True
     economic_source_pending: bool = False
@@ -909,23 +920,35 @@ class VenueRuntime:
     # --- reads ---------------------------------------------------------------------------------
 
     def equity_read(self, read: EquityRead, at_ns: int) -> None:
-        before = self._wallet_terms()
-        self.pools, self.flex, self.other_assets = read.pools, read.flex, read.other_assets
-        if (
-            self.economic_tracking
-            and self.equity_at_ns is not None
-            and before != self._wallet_terms()
-        ):
-            self.require_economic_source()
-        self.equity_at_ns = at_ns
+        self.set_equity(read, at_ns)
         self.round_equity_ns = at_ns
         if read.flex is not None:
             self.kraken_margin_at_ns = at_ns
         self._after_fresh(at_ns)
 
+    def set_equity(self, read: EquityRead, at_ns: int) -> None:
+        """Install accepted native balances and invalidate history on wallet changes."""
+        before = self._wallet_terms()
+        previous = (
+            None
+            if self.equity_at_ns is None or not self.economic_tracking
+            else AccountValuation(self.equity_at_ns, self.wallet_total(), self.equity_basis())
+        )
+        self.pools, self.flex, self.other_assets = read.pools, read.flex, read.other_assets
+        if previous is not None and before != self._wallet_terms():
+            self.before_wallet_change = previous
+            self.require_economic_source()
+        self.equity_at_ns = at_ns
+
     def positions_read(self, read: tuple[PositionRead, ...], at_ns: int) -> None:
+        self.set_positions({item.symbol: item for item in read}, at_ns)
+        self.round_positions_ns = at_ns
+        self._after_fresh(at_ns)
+
+    def set_positions(self, positions: dict[str, PositionRead], at_ns: int) -> None:
+        """Install accepted native positions and invalidate history on inventory changes."""
         before = {(name, row.side, row.qty, row.entry) for name, row in self.positions.items()}
-        self.positions = {item.symbol: item for item in read}
+        self.positions = positions
         after = {(name, row.side, row.qty, row.entry) for name, row in self.positions.items()}
         if self.economic_tracking and self.positions_at_ns is not None and before != after:
             self.require_economic_source()
@@ -934,8 +957,6 @@ class VenueRuntime:
                 self.ours.discard(symbol)
                 self.grew_at.pop(symbol, None)
         self.positions_at_ns = at_ns
-        self.round_positions_ns = at_ns
-        self._after_fresh(at_ns)
 
     def protect_read(self, stops: Mapping[str, tuple[Conditional, ...]], at_ns: int) -> None:
         self.stops = dict(stops)
@@ -971,6 +992,7 @@ class VenueRuntime:
 
     def require_economic_source(self) -> None:
         """A real fill, cash or position change awaits its own independent history result."""
+        self.economic_source_revision += 1
         self.economic_source_pending = True
         self.realized_day_net_usd = None
         self.mark_economic()
@@ -1009,7 +1031,7 @@ class VenueRuntime:
             spanned = (
                 previous is not None
                 and not self.unrestored
-                and midnight - previous <= self._fresh_limit_ns()
+                and 0 < midnight - previous <= self._fresh_limit_ns()
                 and at_ns - midnight <= self._fresh_limit_ns()
             )
             self.day_index = day
@@ -1028,7 +1050,9 @@ class VenueRuntime:
                 self.day_start_usd, self.day_unbuilt = self.last_fresh_equity_usd, False
             else:
                 self.day_start_usd, self.day_unbuilt = None, True
-        if not self.day_unbuilt:
+        # A missed midnight keeps that day's base unknown. Its later fresh reads
+        # still provide the original pre-midnight observation for the following day.
+        if self.last_fresh_ns is None or at_ns >= self.last_fresh_ns:
             self.last_fresh_ns, self.last_fresh_equity_usd = at_ns, equity
         if before != (self.nav, self.day_index, self.day_start_usd, self.reference_usd):
             self.mark_economic()
@@ -1145,6 +1169,12 @@ class VenueRuntime:
         if self.flex is not None:
             return min(self.flex.collateral_value, self.flex.margin_equity)
         return venue_equity(self.pools)
+
+    def wallet_total(self) -> Fraction:
+        """Own native cash, independently of unrealized position valuation."""
+        if self.flex is not None:
+            return Fraction(self.flex.balance_value)
+        return sum((Fraction(pool.wallet_usd) for pool in self.pools), Fraction(0))
 
     def flow(self, amount_usd: Decimal) -> None:
         """A classified deposit (+) or withdrawal (-): NAV units, E_v^day and R_v move with it."""
@@ -1693,15 +1723,10 @@ def _binance_account(item: VenueRuntime, document: Mapping[str, object], at_ns: 
     if pooled is None or held is None:
         return
     if balances:
-        item.pools, item.other_assets = pooled
-        item.equity_at_ns = at_ns
+        pools, assets = pooled
+        item.set_equity(EquityRead(pools=pools, flex=item.flex, other_assets=assets), at_ns)
     if positions:
-        item.positions = held
-        for symbol in list(item.ours):
-            if symbol not in held:
-                item.ours.discard(symbol)
-                item.grew_at.pop(symbol, None)
-        item.positions_at_ns = at_ns
+        item.set_positions(held, at_ns)
     if balances or positions:
         item.stream_state(at_ns)
 
@@ -1777,11 +1802,15 @@ def _binance_algo(
     if not (isinstance(client, str) and isinstance(symbol, str) and isinstance(status, str)):
         return
     stops = item.stops.get(symbol, ())
-    if not any(stop.client_id == client for stop in stops):
-        return  # not one of our stops: foreign conditionals are never touched
+    known_stop = any(stop.client_id == client for stop in stops)
+    guard_stop = symbol in item.ours and client.startswith("gps") and _own_client_id(client)
     terminal = ALGO_TERMINAL.get(status)
-    if terminal is None:
+    if terminal is None or not (known_stop or guard_stop):
         return
+    item.order_state(
+        client,
+        OrderRecord(symbol=symbol, state=terminal, risk_increasing_entry=False, reduce_only=True),
+    )
     item.stops[symbol] = tuple(stop for stop in stops if stop.client_id != client)
     notices.append(
         Notice(
@@ -2480,9 +2509,23 @@ class GuardRuntime:
         if not (isinstance(client, str) and isinstance(symbol, str) and isinstance(state, str)):
             return
         known = item.orders.get(client)
-        if known is None and client not in item.pending_signed:
-            return  # not one of ours: foreign orders are never adopted here
         reduce_only = order.get("R") is True or order.get("cp") is True
+        if known is None and client not in item.pending_signed:
+            if (
+                symbol in item.ours
+                and reduce_only
+                and client.startswith("gfl")
+                and _own_client_id(client)
+                and state not in OPEN_ORDER_STATES
+            ):
+                # A terminal private report can arrive before the signed close response.
+                item.order_state(
+                    client,
+                    OrderRecord(
+                        symbol=symbol, state=state, risk_increasing_entry=False, reduce_only=True
+                    ),
+                )
+            return
         record = OrderRecord(
             symbol=symbol,
             state=state,

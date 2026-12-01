@@ -66,22 +66,32 @@ _POLICY_DIRECTORY_MODE: Final = 0o750
 _POLICY_FILE_MODE: Final = 0o440
 
 
-def _policy_body() -> dict[str, object]:
+def _policy_body(*, write_status: bool = True) -> dict[str, object]:
     return {
-        "format": "trader.sbox-channel.policy.v1",
+        "format": "trader.sbox-channel.policy.v2"
+        if write_status
+        else "trader.sbox-channel.policy.v1",
         "peer_mode": "uid",
         "peer_uid": 1010,
         "socket_path": str(_SOCKET),
         "frame_deadline_ms": 1000,
         "max_frame_bytes": FRAME_CAP_BYTES,
         "core_connections": 6,
-        "purposes": ["gate.read", "stream.attach"],
+        "purposes": ["gate.read", "stream.attach", "write.status"]
+        if write_status
+        else ["gate.read", "stream.attach"],
     }
 
 
-def _policy_bytes(raw: bytes) -> bool:
-    # Exact canonical bytes also refuse bool/int aliases and every extra field.
-    return type(raw) is bytes and raw == canonical_bytes(_policy_body()) + b"\n"
+_STATUS_POLICY: Final = canonical_bytes(_policy_body()) + b"\n"
+_LEGACY_POLICY: Final = canonical_bytes(_policy_body(write_status=False)) + b"\n"
+
+
+def _policy_bytes(raw: bytes, *, require_write_status: bool = False) -> bool:
+    # An old protected publication can serve its two original purposes.
+    return type(raw) is bytes and (
+        raw == _STATUS_POLICY or (not require_write_status and raw == _LEGACY_POLICY)
+    )
 
 
 def _fixed_policy_read() -> bytes | None:  # noqa: C901, PLR0912, PLR0915 -- One fixed native FD lifetime with independent cleanup.
@@ -192,7 +202,9 @@ class NativeImageChannelProfile:
     def closed_now(self) -> bool:
         return self._closed
 
-    async def channel_profile(self, *, deadline_ns: int) -> ChannelProfile | None:
+    async def channel_profile(
+        self, *, deadline_ns: int, require_write_status: bool = False
+    ) -> ChannelProfile | None:
         if type(deadline_ns) is not int or deadline_ns <= 0:
             raise VerbRefusedError("SBOX_PROFILE_DEADLINE_REFUSED")
         if self.closed_now():
@@ -215,7 +227,11 @@ class NativeImageChannelProfile:
                     await job.collect(deadline_ns=end)
                 job.start(_fixed_policy_read, deadline_ns=end)
                 raw = await job.collect(deadline_ns=end)
-                if self.closed_now() or raw is None or not _policy_bytes(raw):
+                if (
+                    self.closed_now()
+                    or raw is None
+                    or not _policy_bytes(raw, require_write_status=require_write_status)
+                ):
                     return None
                 return ChannelProfile(
                     ImagePeerPin(PeerMode.UID, 1010), ChannelLimits(duration, 1000, FRAME_CAP_BYTES)
@@ -364,7 +380,11 @@ class NativeReadOpener:
         profile_source: ChannelProfileSource | None,
         purpose: str,
     ) -> None:
-        if type(purpose) is not str or purpose not in {"gate.read", "stream.attach"}:
+        if type(purpose) is not str or purpose not in {
+            "gate.read",
+            "stream.attach",
+            "write.status",
+        }:
             raise VerbRefusedError("SBOX_READ_PURPOSE_REFUSED")
         self._clock, self._source, self._purpose = clock, profile_source, purpose
         self._last = -1
@@ -430,7 +450,14 @@ class NativeReadOpener:
         if sys.platform != "linux" or self._source is None:
             raise VerbRefusedError("SBOX_IMAGE_PROFILE_UNAVAILABLE")
         async with asyncio.timeout(self.remaining(deadline_ns)):
-            profile = await self._source.channel_profile(deadline_ns=deadline_ns)
+            if self._purpose == "write.status":
+                if type(self._source) is not NativeImageChannelProfile:
+                    raise VerbRefusedError("SBOX_IMAGE_PROFILE_UNAVAILABLE")
+                profile = await self._source.channel_profile(
+                    deadline_ns=deadline_ns, require_write_status=True
+                )
+            else:
+                profile = await self._source.channel_profile(deadline_ns=deadline_ns)
         if type(profile) is not ChannelProfile:
             raise VerbRefusedError("SBOX_IMAGE_PROFILE_UNAVAILABLE")
         pin, limits = profile.peer_pin, profile.limits

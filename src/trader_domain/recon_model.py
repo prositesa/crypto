@@ -11,9 +11,9 @@ from dataclasses import dataclass, fields, is_dataclass, replace
 from decimal import Context, Decimal, localcontext
 from enum import Enum, StrEnum
 from itertools import pairwise
-from typing import Final, cast
+from typing import Annotated, Final, cast
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from trader_domain.canonical_json import canonical_sha256
 from trader_domain.contract_family import ContractFamily, ContractVenue
@@ -50,6 +50,7 @@ from trader_domain.exec_machine import (
     apply_evidence,
 )
 from trader_domain.outcomes import OutcomeClass
+from trader_domain.recovered_primary import RecoveredPrimary
 from trader_domain.risk_codes import RiskCode, catalogue_order
 from trader_domain.risk_inputs import (
     AccountModes,
@@ -353,6 +354,9 @@ class SegmentReads:
     all_orders: CapturedRead[tuple[VenueOrder, ...]] | None = None
     balances: CapturedRead[tuple[VenueBalance, ...]] | None = None
     configs: CapturedRead[tuple[VenueConfig, ...]] | None = None
+    position_mode: Annotated[
+        CapturedRead[tuple[VenueConfig, ...]] | None, Field(exclude_if=lambda value: value is None)
+    ] = None
     income: CapturedRead[tuple[VenueIncome, ...]] | None = None
     all_algos: CapturedRead[tuple[VenueAlgo, ...]] | None = None
     """The allAlgoOrders window of a FULL run (7.2 L-E, S5); None when it was not read."""
@@ -382,6 +386,7 @@ class SegmentReads:
             "all_orders",
             "balances",
             "configs",
+            "position_mode",
             "income",
             "all_algos",
             "force_orders",
@@ -399,6 +404,7 @@ class SegmentReads:
                     "all_orders": VenueOrder,
                     "balances": VenueBalance,
                     "configs": VenueConfig,
+                    "position_mode": VenueConfig,
                     "income": VenueIncome,
                     "all_algos": VenueAlgo,
                     "force_orders": VenueFill,
@@ -502,6 +508,7 @@ class ReadSet:
                 "all_orders",
                 "balances",
                 "configs",
+                "position_mode",
                 "income",
                 "all_algos",
                 "force_orders",
@@ -1240,6 +1247,7 @@ class ReconLocalState:
     quarantines: tuple[Quarantine, ...] = ()
     take_profit_requirements: tuple[TakeProfitRequirement, ...] = ()
     intent_exposures: tuple[IntentExposure, ...] = ()
+    recovered: tuple[RecoveredPrimary, ...] = ()
 
     def __post_init__(self) -> None:
         if type(self.book) is not RiskBook or type(self.venue_id) is not VenueId:
@@ -1299,6 +1307,12 @@ class ReconLocalState:
         object.__setattr__(self, "trades", copied_trades)
 
     def _copy_native(self) -> None:
+        if type(self.recovered) is not tuple or any(
+            type(item) is not RecoveredPrimary
+            or (item.order.scope.book, item.order.scope.venue_id) != (self.book, self.venue_id)
+            for item in self.recovered
+        ):
+            raise ValueError("RECON_RECOVERED_EXPOSURE_SCOPE")
         for field_name, model_kind in (
             ("positions", VenuePosition),
             ("expected_pools", PoolBalance),
@@ -1473,6 +1487,23 @@ def ownership(
         raise ValueError("RECON_ACCOUNT_SCOPE")
     if binding in local.journal_clients:
         return ReconOwnership.OWN
+    if any(
+        (item.order.scope, item.order.key, item.order.client_id)
+        == (binding.scope, binding.key, binding.client_id)
+        for item in local.recovered
+    ):
+        return ReconOwnership.OWN
+    if any(
+        item.working_stop is not None
+        and (
+            item.working_stop.row.scope,
+            item.working_stop.row.key,
+            item.working_stop.row.client_id,
+        )
+        == (binding.scope, binding.key, binding.client_id)
+        for item in local.recovered
+    ):
+        return ReconOwnership.GUARD_BACKSTOP
     if (
         binding.role in {ClientIdRole.GPS, ClientIdRole.GFL, ClientIdRole.GFD}
         and binding in read.sbox_sent_cids
@@ -1565,9 +1596,28 @@ def _protection_position(
     if not at_key or at_key[0].signed_quantity == 0:
         return ProtectionKind.FLAT
     position = at_key[0]
+    recovered = [
+        item
+        for item in local.recovered
+        if (
+            item.position.scope,
+            item.position.key,
+            item.position.family,
+            item.position.signed_quantity,
+            item.position.entry_price,
+        )
+        == (
+            position.scope,
+            position.key,
+            position.family,
+            position.signed_quantity,
+            position.entry_price,
+        )
+    ]
     return (
         position
-        if _attributable_trade(local, position) is not None and position.family.is_known
+        if position.family.is_known
+        and (_attributable_trade(local, position) is not None or len(recovered) == 1)
         else ProtectionKind.UNKNOWN
     )
 
@@ -1599,7 +1649,28 @@ def _stop_assessment(
         None,
     )
     if fact is None:
-        return _StopAssessment(incomplete=True)
+        stop = next(
+            (
+                item.working_stop
+                for item in local.recovered
+                if item.working_stop is not None
+                and item.working_stop.row == row
+                and item.working_stop.covers(position)
+            ),
+            None,
+        )
+        if stop is None:
+            return _StopAssessment(incomplete=True)
+        fact = StopFact(
+            row.scope,
+            row.key,
+            identifier,
+            stop.row.trigger_price,
+            stop.row.working_type.value,
+            stop.row.price_protect,
+            stop.row.reduce_only,
+            stop.row.close_position,
+        )
     trigger = row.trigger_price if isinstance(row, VenueAlgo) else fact.trigger_price
     working = row.working_type.value if isinstance(row, VenueAlgo) else fact.working_type
     close_position = row.close_position if isinstance(row, VenueAlgo) else fact.close_position

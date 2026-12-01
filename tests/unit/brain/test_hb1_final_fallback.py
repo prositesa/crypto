@@ -49,9 +49,13 @@ from trader_domain.brain_outputs import Abstain, Parsed
 from trader_domain.brain_records import (
     AdminVerb,
     AiCallPlannedRecord,
+    AiCallRecord,
     AiCallRecordV3,
     AiCallRecordV4,
     AiDispatchRecordV3,
+    CanaryVerdict,
+    CanaryVerdictRecordV1,
+    CheckStatus,
     DecisionRecordV3,
     RecordKind,
     SwitchReason,
@@ -64,6 +68,7 @@ from trader_domain.brain_wire import (
     BrainCallResult,
     BrainReason,
     CallOutcome,
+    CallPurpose,
     LinkFrame,
     LinkVerb,
     RunnerHello,
@@ -224,7 +229,28 @@ async def connect_grok(given: ProducerWorld, root: Path) -> None:
         session, native_answer(given, R, request, json.dumps({"ok": True, "echo": "unit-echo"}))
     )
     assert receipt is await asyncio.wait_for(future, WAIT_S)
-    assert isinstance(receipt.parsed, Parsed)
+    # PROBE uses the separate echo/readiness owner, no OutputCheck.
+    assert (receipt.result.outcome, receipt.result.reason, receipt.parsed) == (
+        CallOutcome.OK,
+        None,
+        None,
+    ), receipt.result.reason
+    entries = given.journal.replay()
+    call = next(entry.record for entry in entries if entry.record_hash == receipt.journal_hash)
+    assert type(call) is AiCallRecord
+    assert (call.purpose, call.check, call.result) == (
+        CallPurpose.PROBE,
+        CheckStatus.NOT_CHECKED,
+        receipt.result,
+    )
+    (verdict,) = (
+        entry.record
+        for entry in entries
+        if type(entry.record) is CanaryVerdictRecordV1
+        and entry.record.request_id == request.request_id
+    )
+    assert verdict.verdict is CanaryVerdict.ACCEPTED_CURRENT
+    assert verdict.call_record_hash == receipt.journal_hash
     assert {route.provider_id for route in given.runtime.forecast_routes()} == {P, Q, R}
     assert {route.provider_id for route in given.runtime.decision_routes(Role.FINAL)} >= {P, Q}
     assert {route.provider_id for route in given.runtime.decision_routes(Role.RISK)} >= {R}

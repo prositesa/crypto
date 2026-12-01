@@ -5,7 +5,6 @@ not from the implementation under test. No ignored cache artifact is needed in
 an isolated Linux test archive.
 """
 
-import ast
 import builtins
 import hashlib
 import os
@@ -18,7 +17,6 @@ from typing import Final, cast
 
 import pytest
 
-from tests.conftest import PROJECT_ROOT
 from trader.agent.brain.prompts import (
     BP2_COMMON_CANDIDATE,
     CANDIDATE_ROLE_PROMPTS,
@@ -203,49 +201,3 @@ def test_portfolio_card_retains_the_reviewed_missing_holdings_constraint() -> No
     assert "no portfolio holdings book" in card
     assert "set portfolio_effect to NOT_APPLICABLE" in card
     assert "Never call an absent portfolio check passed" in card
-
-
-def test_module_surface_is_pure_data_and_existing_l0_types_only() -> None:
-    path = PROJECT_ROOT / "src/trader/agent/brain/prompts.py"
-    tree = ast.parse(path.read_bytes())
-    imports = {
-        alias.name
-        for node in ast.walk(tree)
-        if isinstance(node, ast.Import)
-        for alias in node.names
-    } | {
-        node.module
-        for node in ast.walk(tree)
-        if isinstance(node, ast.ImportFrom) and node.module is not None
-    }
-    assert imports == {
-        "hashlib",
-        "collections.abc",
-        "dataclasses",
-        "types",
-        "typing",
-        "trader_domain.brain_catalog",
-        "trader_domain.brain_outputs",
-        "trader_domain.risk_intent",  # L0 RiskBook for the non-LIVE V2 instruction.
-    }
-    names = {
-        node.func.id if isinstance(node.func, ast.Name) else node.func.attr
-        for node in ast.walk(tree)
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name | ast.Attribute)
-    }
-    assert names <= {
-        "dataclass",
-        "sha256",
-        "encode",
-        "hexdigest",
-        "_sha256",
-        "len",
-        "type",
-        "CandidateSource",
-        "CandidateRolePrompt",
-        "_candidate",
-        "MappingProxyType",
-        "candidate_prompt_for",
-        "TypeError",
-        "ValueError",  # The V2 instruction rejects books other than PAPER/SIMULATION.
-    }

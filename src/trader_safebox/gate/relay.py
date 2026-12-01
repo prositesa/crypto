@@ -24,12 +24,14 @@ stays open. ``serve_sbox`` serves sbox.sock: a connection's first frame makes it
 connection or a stream connection.
 """
 
+import json
 import socket
 import threading
 from collections import deque
 from collections.abc import Callable, Mapping
+from contextlib import suppress
 from types import MappingProxyType
-from typing import Final
+from typing import TYPE_CHECKING, Final
 
 from trader_safebox import wire
 from trader_safebox.gate.admission import AcceptedConnection, AdmissionError
@@ -46,7 +48,11 @@ from trader_safebox.gate.server import ConnectionHandler, GateWrite
 from trader_safebox.vault.clock import Clock
 from trader_safebox.wire import Venue
 
+if TYPE_CHECKING:
+    from trader_safebox.guard.facts import Published
+
 STREAM_VERB: Final = "stream.attach"
+GUARD_VERB: Final = "guard.facts"
 SUBSCRIPTION_PING_S: Final = 30
 """Equal to sbox.sock's subscription_ping_s in peers.toml (tested)."""
 SUBSCRIPTION_QUEUE: Final = 1_024
@@ -63,7 +69,7 @@ class Subscription:
 
     __slots__ = ("_bell", "_lock", "_pending", "venue")
 
-    def __init__(self, venue: Venue, bell: socket.socket | None) -> None:
+    def __init__(self, venue: Venue | None, bell: socket.socket | None) -> None:
         self.venue = venue
         self._bell = bell
         self._lock = threading.Lock()
@@ -96,12 +102,21 @@ class Relay:
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
-        self._subscriptions: dict[Venue, set[Subscription]] = {venue: set() for venue in Venue}
+        self._subscriptions: dict[Venue | None, set[Subscription]] = {
+            **{venue: set() for venue in Venue},
+            None: set(),
+        }
 
     def attach(self, venue: Venue, bell: socket.socket | None = None) -> Subscription:
         subscription = Subscription(venue, bell)
         with self._lock:
             self._subscriptions[venue].add(subscription)
+        return subscription
+
+    def attach_guard(self, bell: socket.socket | None = None) -> Subscription:
+        subscription = Subscription(None, bell)
+        with self._lock:
+            self._subscriptions[None].add(subscription)
         return subscription
 
     def detach(self, subscription: Subscription) -> None:
@@ -112,7 +127,7 @@ class Relay:
         with self._lock:
             return len(self._subscriptions[venue])
 
-    def _offer(self, venue: Venue, frame: str | None) -> None:
+    def _offer(self, venue: Venue | None, frame: str | None) -> None:
         with self._lock:
             subscriptions = tuple(self._subscriptions[venue])
         for subscription in subscriptions:
@@ -123,9 +138,22 @@ class Relay:
         if type(frame) is str:
             self._offer(venue, frame)
 
+    def publish_guard(self, publication: "Published") -> None:
+        """Fan out the exact publication on the existing bounded relay subscriptions."""
+        body = json.dumps(
+            {"facts": json.loads(publication.raw), "sha256": publication.sha256},
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        self._offer(None, body)
+
     def gap(self, venue: Venue) -> None:
         """Frames of ``venue`` may have been lost (a session ended)."""
         self._offer(venue, None)
+
+
+def _guard_subscribe(payload: Mapping[str, object]) -> bool:
+    return set(payload) == {"subscribe"} and payload["subscribe"] is True
 
 
 def _venue_of(payload: Mapping[str, object]) -> Venue | None:
@@ -141,7 +169,11 @@ def _venue_of(payload: Mapping[str, object]) -> Venue | None:
 class _StreamConnection:
     """One core stream connection: one thread waits on core and on the relay doorbell."""
 
-    def __init__(self, lease: AcceptedConnection, relay: Relay, clock: Clock) -> None:
+    def __init__(
+        self, lease: AcceptedConnection, relay: Relay, clock: Clock, *, guard_enabled: bool
+    ) -> None:
+        self._guard_enabled = guard_enabled
+        self._guard: Subscription | None = None
         self._lease = lease
         self._relay = relay
         self._clock = clock
@@ -171,7 +203,7 @@ class _StreamConnection:
                     self._send({"ping": self._pings})
                 if self._lease.wait(WAKE_POLL_S, bell_in):
                     request = read_request(self._lease, clock=self._clock)
-                    if request.verb != STREAM_VERB or not self._attach(request, bell_out):
+                    if not self._attach(request, bell_out):
                         return
                 _drain(bell_in)
         except (FrameError, AdmissionError, OSError):
@@ -179,10 +211,24 @@ class _StreamConnection:
         finally:
             for subscription in self._subscriptions.values():
                 self._relay.detach(subscription)
+            if self._guard is not None:
+                self._relay.detach(self._guard)
             bell_in.close()
             bell_out.close()
 
     def _attach(self, request: Request, bell: socket.socket) -> bool:
+        if request.verb == GUARD_VERB:
+            if not self._guard_enabled or not _guard_subscribe(request.payload):
+                return False
+            self._last_in = self._clock.monotonic_ns()
+            if self._guard is None:
+                self._guard = self._relay.attach_guard(bell)
+                self._write(encode_answer(GUARD_VERB, {"subscribed": True}))
+            else:
+                self._write(encode_answer(GUARD_VERB, {"pong": True}))
+            return True
+        if request.verb != STREAM_VERB:
+            return False
         venue = _venue_of(request.payload)
         if venue is None:
             return False
@@ -200,6 +246,15 @@ class _StreamConnection:
         return self._seq[venue]
 
     def _flush(self) -> None:
+        if self._guard is not None:
+            for item in self._guard.drain():
+                data = None
+                if item is not None:
+                    with suppress(FrameError, ValueError):
+                        data = encode_answer(GUARD_VERB, json.loads(item))
+                if data is None:
+                    data = encode_answer(GUARD_VERB, {"gap": True})
+                self._write(data)
         for venue, subscription in self._subscriptions.items():
             for item in subscription.drain():
                 seq = self._next(venue)
@@ -273,8 +328,11 @@ def serve_sbox(
     def handle(lease: AcceptedConnection) -> None:
         try:
             first = read_any(lease, clock=clock)
-            if isinstance(first, Request) and first.verb == STREAM_VERB:
-                _StreamConnection(lease, relay, clock).run(first)
+            if isinstance(first, Request) and (
+                first.verb == STREAM_VERB
+                or (first.verb == GUARD_VERB and _guard_subscribe(first.payload))
+            ):
+                _StreamConnection(lease, relay, clock, guard_enabled=GUARD_VERB in table).run(first)
             else:
                 _serve_requests(lease, pipeline, table, clock, first)
         except (FrameError, AdmissionError):

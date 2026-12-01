@@ -706,7 +706,7 @@ class Status:
         word: Callable[[], str],
         *,
         charter: Callable[[], Mapping[str, str]] | None = None,
-        attest_store: Mapping[str, str] | None = None,
+        attest_store: Callable[[], Mapping[str, str]] | None = None,
     ) -> None:
         self._stops = stops
         self._word = word
@@ -730,7 +730,7 @@ class Status:
         if self._charter is not None:
             answer["charter"] = dict(self._charter())
         if self._attest_store is not None:
-            answer["attest_store"] = dict(self._attest_store)
+            answer["attest_store"] = dict(self._attest_store())
         return answer
 
 

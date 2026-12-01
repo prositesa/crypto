@@ -39,6 +39,7 @@ from trader_domain.brain_records import (
     AiDispatchRecord,
     AiDispatchRecordV2,
     AiInvocationRecord,
+    AiInvocationRecordV3,
     BrainAdminRecord,
     BrainAdminRecordV2,
     CheckpointRecord,
@@ -49,9 +50,12 @@ from trader_domain.brain_records import (
 )
 from trader_domain.brain_wire import (
     BrainInvocationV1,
+    BrainInvocationV2,
     ManagementCallRequest,
+    NativeBrainInvocation,
     RunnerHello,
     SignInStart,
+    native_invocation,
     request_sha256,
 )
 from trader_domain.canonical_json import canonical_sha256
@@ -150,26 +154,25 @@ class PublishedContext:
     context_sha256: str
 
 
-def raw_call_bytes(frame: BrainInvocationV1) -> bytes:
-    """Independent unchanged six-field encoding from the genuine Core composite."""
-    _require(condition=type(frame) is BrainInvocationV1)
-    native = BrainInvocationV1.model_validate(
-        frame.model_dump(mode="python", warnings="error"), strict=True
-    )
+def raw_call_bytes(frame: NativeBrainInvocation) -> bytes:
+    """Independent exact V1/V2 encoding from the original Core composite."""
+    native = native_invocation(frame)
     body = {"system_text": native.request.system_text, "user_text": native.request.user_text}
     if native.output_schema_json is not None:
         body["schema_id"] = native.request.output_schema_id
         body["schema_json"] = native.output_schema_json
-    return _canonical(
-        {
-            "call_id": native.context.call_id,
-            "episode_id": native.context.episode_id,
-            "kind": native.context.kind.value,
-            "role": native.request.role.value,
-            "model": native.request.model_id,
-            "body": body,
-        }
-    )
+    value: dict[str, object] = {
+        "call_id": native.context.call_id,
+        "episode_id": native.context.episode_id,
+        "kind": native.context.kind.value,
+        "role": native.request.role.value,
+        "model": native.request.model_id,
+        "body": body,
+    }
+    if type(native) is BrainInvocationV2:
+        value["version"] = "2"
+        value["expected_charter_sha256"] = native.context.expected_charter_sha256
+    return _canonical(value)
 
 
 def _canonical(value: Mapping[str, object]) -> bytes:
@@ -1420,14 +1423,11 @@ class AccountContextPublisher:
                     directories.close()
 
     def publish_invocation(
-        self, frame: BrainInvocationV1, dispatch: JournalEntry, invocation: JournalEntry
+        self, frame: NativeBrainInvocation, dispatch: JournalEntry, invocation: JournalEntry
     ) -> None:
         """Called only after actual AiInvocationRecord append/fsync, before transport."""
         try:
-            _require(condition=type(frame) is BrainInvocationV1)
-            frame = BrainInvocationV1.model_validate(
-                frame.model_dump(mode="python", warnings="error"), strict=True
-            )
+            frame = native_invocation(frame)
             body = raw_call_bytes(frame)
             entries = self._entries()
             _require(condition=type(dispatch) is JournalEntry and type(invocation) is JournalEntry)
@@ -1435,8 +1435,17 @@ class AccountContextPublisher:
             debit, record = dispatch.record, invocation.record
             if (
                 type(debit) is not AiDispatchRecord and type(debit) is not AiDispatchRecordV2
-            ) or type(record) is not AiInvocationRecord:
+            ) or not isinstance(record, (AiInvocationRecord, AiInvocationRecordV3)):
                 raise _held()
+            _require(
+                condition=(type(frame), type(record))
+                in (
+                    (BrainInvocationV1, AiInvocationRecord),
+                    (BrainInvocationV2, AiInvocationRecordV3),
+                )
+            )
+            if isinstance(record, AiInvocationRecordV3):
+                _require(condition=record.context.expected_charter_sha256 == debit.charter_sha256)
             context, native = frame.context, frame.request
             _require(
                 condition=entries.index(dispatch) < entries.index(invocation)

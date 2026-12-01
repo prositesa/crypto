@@ -226,6 +226,7 @@ class CallContext:
     request: NativeBrainRequest = field(repr=False)
     schema_json: str | None = field(default=None, repr=False)
     probe_only: bool = False
+    expected_charter_sha256: str | None = None
     _snapshot: str = field(init=False, repr=False)
     _stamp: tuple[object, ...] = field(init=False, repr=False)
 
@@ -238,6 +239,12 @@ class CallContext:
         object.__setattr__(self, "_stamp", self._current_stamp())
 
     def _check_invocation(self) -> None:
+        if self.expected_charter_sha256 is not None and (
+            type(self.expected_charter_sha256) is not str
+            or re.fullmatch(r"[0-9a-f]{64}", self.expected_charter_sha256) is None
+            or self.request.purpose is not CallPurpose.DECISION
+        ):
+            raise ClientHeldError("invalid expected charter binding")
         if type(self.request) is ManagementCallRequest and (
             self.kind is not CallKind.FINAL
             or self.probe_only
@@ -302,6 +309,7 @@ class CallContext:
             self.kind,
             self.schema_json,
             self.probe_only,
+            self.expected_charter_sha256,
         )
 
     def require(self, request: NativeBrainRequest) -> None:
@@ -422,6 +430,9 @@ def encode_call_payload(context: CallContext, request: NativeBrainRequest) -> by
         "model": _token(request.model_id),
         "body": body,
     }
+    if context.expected_charter_sha256 is not None:
+        value["version"] = "2"
+        value["expected_charter_sha256"] = context.expected_charter_sha256
     data = json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode(
         "ascii"
     )

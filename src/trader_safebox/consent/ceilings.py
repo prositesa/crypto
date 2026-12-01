@@ -35,6 +35,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Final
 
+from trader_safebox import wire
 from trader_safebox.guard.accounting import HARD_LEVERAGE_MAX
 from trader_safebox.guard.money import GuardInputError
 from trader_safebox.guard.rules import FUTURES_FAMILIES, CeilingDefaults, parse_ceiling_defaults
@@ -233,9 +234,12 @@ def parse_numbers(values: object, gap_budget: object, document: bytes) -> Ceilin
 
 
 def _numbers(values: object, gap_budget: object, loaded: Mapping[str, object]) -> CeilingSet:
-    charter_limit = loaded.get("brain_charter_max_bytes")
-    if "brain_charter_max_bytes" in loaded and type(charter_limit) is not int:
-        raise CeilingError("brain.charter.max_bytes is a whole number")
+    charter_limit: int | None = None
+    if "brain_charter_max_bytes" in loaded:
+        raw_charter_limit = loaded["brain_charter_max_bytes"]
+        if type(raw_charter_limit) is not int:
+            raise CeilingError("brain.charter.max_bytes is a whole number")
+        charter_limit = raw_charter_limit
     if not isinstance(values, dict) or set(values) != {key.value for key in CeilingKey}:
         raise CeilingError("values holds exactly the ten ceiling keys")
     parsed: dict[CeilingKey, Decimal | MarginMode] = {}
@@ -653,6 +657,26 @@ class CeilingStore:
         (view, numbers), _constants = self._attested()
         del view
         return charter_max_bytes(numbers)
+
+    def view_document(self) -> dict[str, object]:
+        """One original view and the exact ledger-hashed numbers and constants."""
+        view, numbers = self._current
+        band = view.band_tol_bps
+        if type(band) is not BandToleranceRule:
+            raise CeilingError("current ceiling constants unavailable")
+        constants = GuardConstants(
+            f_v=view.f_v,
+            slippage_allowance=view.slippage_allowance,
+            m_min=view.m_min,
+            band_tol=band,
+        )
+        if _set_sha256(constants, numbers) != view.sha256:
+            raise CeilingError("current ceiling hash differs from its original inputs")
+        return {
+            "view": json.loads(wire.encode(view)),
+            "numbers": document_of(numbers),
+            "constants": _constants_document(constants),
+        }
 
     def save(self, tx: LedgerTx, numbers: CeilingSet, *, consent_id: str) -> Saved:
         """His Save inside ``tx`` (consent/live.py's transaction, which also rebinds his consent

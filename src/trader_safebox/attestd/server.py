@@ -40,7 +40,7 @@ from trader_safebox.attestd.account_protocol import (
 from trader_safebox.attestd.answer import extract_answer
 from trader_safebox.attestd.call_fault_execution import ObservedToolFault
 from trader_safebox.attestd.drain import DRAIN_STOPS, Drained
-from trader_safebox.attestd.helper_client import HelperError, now
+from trader_safebox.attestd.helper_client import HelperError, HelperHeldError, now
 from trader_safebox.attestd.live_watch import LiveScan, watch_for
 from trader_safebox.attestd.output import OutputError, seal_output
 from trader_safebox.attestd.output import digest as sha256_hex
@@ -49,6 +49,8 @@ from trader_safebox.attestd.protocol import (
     AttestRequest,
     BoundCall,
     CallRun,
+    CallRunV2,
+    NativeCallRun,
     ProtocolError,
     SignInCancel,
     SignInCode,
@@ -156,6 +158,16 @@ class ExecutionPort(Protocol):
     async def execute(self, call: BoundCall) -> BackendResult: ...
 
 
+async def _bound_execution_result(execution: ExecutionPort, call: BoundCall) -> BackendResult:
+    """Expose only the explicit pre-render binding refusal for this admitted call."""
+    try:
+        return await execution.execute(call)
+    except HelperHeldError as error:
+        if str(error) != "CHARTER_BINDING_REFUSED":
+            raise
+        return PreSpawnRefusal(PreSpawnCode.CHARTER_BINDING_REFUSED)
+
+
 class AttestationPort(Protocol):
     """Return exactly True only after the actual trusted receiver acknowledges these fields."""
 
@@ -207,7 +219,7 @@ def peer_identity(writer: asyncio.StreamWriter) -> PeerIdentity:
     return PeerIdentity(int(uid), int(pid))
 
 
-async def read_call(reader: asyncio.StreamReader, *, frame_timeout_ms: int) -> CallRun:
+async def read_call(reader: asyncio.StreamReader, *, frame_timeout_ms: int) -> NativeCallRun:
     """One timeout covers prefix AND body, so another byte never renews the allowance."""
     async with asyncio.timeout(_seconds(frame_timeout_ms)):
         header = await reader.readexactly(_LENGTH_BYTES)
@@ -521,7 +533,7 @@ class AttestServer:
         if execution is None or attestation is None:
             raise ServiceRefusedError("trusted backend unavailable")
         try:
-            value = await execution.execute(call)
+            value = await _bound_execution_result(execution, call)
             if isinstance(value, ObservedToolFault):
                 if type(value) is not ObservedToolFault:
                     raise ServiceRefusedError("invalid observed result type")
@@ -571,7 +583,7 @@ class AttestServer:
         reader: asyncio.StreamReader,
         writer: asyncio.StreamWriter,
         profile: LaunchProfile,
-        initial: CallRun | None = None,
+        initial: NativeCallRun | None = None,
     ) -> None:
         """Internal path after kernel authentication; unit fixtures use synthetic profiles."""
         timeout_ms = self._ready()
@@ -659,7 +671,7 @@ class AttestServer:
                 await self._account_operation_connection(reader, writer, profile, request)
             elif isinstance(request, (AccountStatusRequestV1, AccountStatusRequestV2)):
                 await self._status_connection(reader, writer, profile, request)
-            elif isinstance(request, CallRun):
+            elif isinstance(request, (CallRun, CallRunV2)):
                 if relay is not None and relay.active(profile.provider):
                     await self._refuse_admission(writer, profile, PreSpawnCode.SIGN_IN_IN_PROGRESS)
                     return

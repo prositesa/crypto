@@ -98,9 +98,9 @@ SB03_SOURCES = (
         "trader.adapters.binance", "trader.adapters.bybit", "trader.adapters.okx",
         "trader.adapters.kraken", "trader.adapters.paper", "trader.adapters.sim",
         "trader.admin.ctl", "trader.admin.audit", "trader.admin.api",
-        # the Phase 11 and Phase 12 packages lie outside CORE_PACKAGES, so they are named here
+        # the Phase 11 package lies outside CORE_PACKAGES, so it is named here
         # and no package of the tree is left unbound by AR-SB-03
-        "trader.positions", "trader.labdata",
+        "trader.positions",
     }
 )  # fmt: skip
 
@@ -200,9 +200,6 @@ class ContractSpec:
 
 
 P11_FRONTIER_SOURCES = frozenset({"trader.positions", "trader.positions.**"})
-# AR-P-12 (BT3): trader.labdata is outside CORE_PACKAGES too, so it joins the AR-P-05-TRADEFACE
-# and AR-P-10-ROOT-ONLY frontiers exactly as the Phase 11 package did.
-P12_FRONTIER_SOURCES = frozenset({"trader.labdata", "trader.labdata.**"})
 P11_POSITIONS_FORBIDDEN = frozenset(
     {
         "trader.adapters",
@@ -246,64 +243,6 @@ P11_POSITIONS_FORBIDDEN = frozenset(
         "subprocess",
         "multiprocessing",
         "pty",
-    }
-)
-
-
-P12_LABDATA_FORBIDDEN = frozenset(
-    {
-        "requests",
-        "apsw",
-        "pty",
-        "selectors",
-        "trader.admin",
-        "trader.config",
-        "trader.agent",
-        "http",
-        "socket",
-        "multiprocessing",
-        "trader.sys",
-        "trader.execution",
-        "trader.adapters",
-        "aiohttp",
-        "trader.recon",
-        "trader_dash",
-        "win32crypt",
-        "urllib",
-        "trader.positions",
-        "urllib3",
-        "trader.tools",
-        "sqlite3",
-        "trader.bus",
-        "subprocess",
-        "trader_safebox",
-        "trader.risk",
-        "trader_harness",
-        "alembic",
-        "ssl",
-        "trio",
-        "httpx2",
-        "wsproto",
-        "trader.marketdata",
-        "trader_ctl",
-        "httpcore2",
-        "trader.learn",
-        "_ssl",
-        "cryptography",
-        "websockets",
-        "trader.intel",
-        "trader.plans",
-        "anyio",
-        "_socket",
-        "sniffio",
-        "sqlalchemy",
-        "win32cred",
-        "h11",
-        "trader.store",
-        "trader_shim",
-        "ctypes",
-        "smtplib",
-        "trader_lab",
     }
 )
 
@@ -612,7 +551,7 @@ CONTRACTS: tuple[ContractSpec, ...] = (
         kind="forbidden",
         document="P5 PLAN 4.1(c), E0; AMENDMENT 5 (request builders, never a core signer)",
         options={
-            "source_modules": (P5_TRADE_FACE_SOURCES) | P11_FRONTIER_SOURCES | P12_FRONTIER_SOURCES,
+            "source_modules": (P5_TRADE_FACE_SOURCES) | P11_FRONTIER_SOURCES,
             "forbidden_modules": P5_TRADE_FACE_MODULES,
         },
         fixture={
@@ -703,7 +642,7 @@ CONTRACTS: tuple[ContractSpec, ...] = (
         kind="forbidden",
         document="ARCHITECTURE AR-P-10; .cache/p10-design/PLAN.md OP0",
         options={
-            "source_modules": (P10_ROOT_ONLY_SOURCES) | P11_FRONTIER_SOURCES | P12_FRONTIER_SOURCES,
+            "source_modules": (P10_ROOT_ONLY_SOURCES) | P11_FRONTIER_SOURCES,
             "forbidden_modules": P10_ENGINE_TARGETS,
         },
         fixture={"trader/agent/leak.py": "import trader.plans\n"},
@@ -719,18 +658,6 @@ CONTRACTS: tuple[ContractSpec, ...] = (
             "forbidden_modules": P11_POSITIONS_FORBIDDEN,
         },
         fixture={"trader/positions/leak.py": "import trader.tools\n"},
-        scalars={"allow_indirect_imports": False},
-    ),
-    ContractSpec(
-        contract_id="AR-P-12-LABDATA",
-        name="AR-P-12: tape ingestion imports only its own package and L0 ports",
-        kind="forbidden",
-        document="ARCHITECTURE AR-P-12; .cache/p12-design/PLAN.md BT3/4.2",
-        options={
-            "source_modules": frozenset({"trader.labdata"}),
-            "forbidden_modules": P12_LABDATA_FORBIDDEN,
-        },
-        fixture={"trader/labdata/leak.py": "import trader.tools\n"},
         scalars={"allow_indirect_imports": False},
     ),
 )

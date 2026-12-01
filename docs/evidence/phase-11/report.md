@@ -19,6 +19,16 @@ still require Phase 10's closure and the applicable native/runtime evidence.
   `1bbf4eb65413e24c75312afe75867d700219bc8c`, management projections
   `aea66755b8c072a13248c3f53df35aaaa185a07d`, BTC-shock controls
   `0e47d005e3cd0262e24f46823aefbd1ce378ed7f`.
+- Main documentation updates through `bdb0b442aa` are ordinarily integrated in
+  `c69639387a`. The historical BT-only source is separately published on
+  [the preserved P12 branch](https://github.com/prositesa/crypto/tree/codex/p12-contained-p11-audits-ef34)
+  at `82ee98bc0b8609bc3bbd83133f4185b4114b4ba8`, parent `4daa53a186`.
+  Independent containment is CLOSED0: all33 public blobs match `0045ae2bfd`,
+  only10 differ from that P12 parent and all1520 other entries are unchanged.
+  PR28 removes the32 BT-only source/test leaves and P12-only architecture rows,
+  retaining the exact canonical PR44 shared `lab_vocab` base
+  `36ef81e734c8f79aad210aee951e0d35dc094286`. This preserves work, with no P12
+  qualification or acceptance transferred.
 - Product authority: master prompt sections 20–26 and 47; later user answers;
   `.cache/p10-design/PLAN.md` OP15–18 and its closing SIMPLIFY amendment/addenda.
   The amendment supersedes the original new liquidation oracle, replace-gap
@@ -42,7 +52,7 @@ still require Phase 10's closure and the applicable native/runtime evidence.
 | OP18 views | r6c projections are composed. Qualify terminal pending-row refusal, NOT_SENT recoverability and linear-only domain. Serve `ctl manage status` and join position/review rows only in the sys composition root, with actual queue Settings/cadence and quota visible even for an otherwise empty queue. P6's active admin/service lease is preserved. |
 | OP18 records/recovery | Bind manage_record to canonical learning records, preserving explicit missing exit_source/partials until produced. Prove protection-first and actual exchange trailing-order reconstruction in three distinct restarts: trailing active, after a partial TP, and a time/funding deadline during outage. |
 | OP18 campaigns | Qualify composed captured crash-day/fault/BTC-shock fixtures and their actual mutations. Reuse P5 TP-D/replace-gap evidence as amended; retain TP-E/TP-F real-kill paths only as applicable through the actual E19 harness. A synthetic cascade stays labelled SYNTHETIC until a real tape case is available. Entry-risk/budget assertions require P10 producers and the current P6 adapter. |
-| Architecture/configuration | Every new manage L0 leaf is in the existing PLN scans. Separate BT-only source and architecture rows after independently verified containment on the owned P12 successor; retain PR44's shared strict lab_vocab base and all P11/obs/private-face protections. Qualify the actual resulting contracts. Register existing phase-exit keys and reconcile README/ARCHITECTURE consistently with the approved amendment; no new acceptance hurdle. |
+| Architecture/configuration | Every new manage L0 leaf is in the existing PLN scans. BT-only source/architecture rows are separated after published, independently verified containment; PR44's strict lab_vocab base and all P11/obs/private-face protections remain. Qualify the actual resulting contracts. Register existing phase-exit keys and reconcile README/ARCHITECTURE consistently with the approved amendment; no new acceptance hurdle. |
 | External projects | Hummingbot is REFERENCE_ONLY with the recorded comparison in hummingbot-reference.md. No runtime dependency or order authority is adopted. Preserve any further allocated row discovered in the authoritative plan. |
 | Acceptance/review/release | First exact-source pre-gate and affected B/A, then relevant failures/safety/mutations and router measurements. Use one initial whole x86/native final train, one integrated independent source review, verified exact-head merge, exact-source release/deploy and canonical memory/owned cleanup. Reuse unaffected evidence only with explicit old/new association. No component pass closes this row. |
 

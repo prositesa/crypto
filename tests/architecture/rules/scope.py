@@ -746,11 +746,6 @@ PHASE_11_GRANTS: tuple[Grant, ...] = ()
 PHASE_19_PACKAGES = frozenset({"trader.sys.power"})
 PHASE_19_GRANTS: tuple[Grant, ...] = ()
 
-# BT3 opens only Core readonly tape ingestion; no LabWorker or restricted operation.
-_PHASE_12 = "ARCHITECTURE AR-P-12"
-PHASE_12_PACKAGES = frozenset({"trader.labdata"})
-PHASE_12_GRANTS: tuple[Grant, ...] = ()
-
 # Phase 5 E0 opens only its named homes. A task must add each actual finding explicitly;
 # opening a package grants no trading, private-stream, credential or network operation.
 _PHASE_5 = "ARCHITECTURE AR-P-05"

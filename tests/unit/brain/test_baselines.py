@@ -436,6 +436,13 @@ def test_publication_data_cannot_make_a_future_model_input_cut_eligible() -> Non
     assert result.reason is BaselineUnavailableReason.MODEL_INPUT_AFTER_CUT
 
 
+def test_known_model_publication_cannot_precede_its_actual_source_availability() -> None:
+    model = fitted((training_row(),))
+    assert model.source.available_exch_ms == CUT
+    with pytest.raises(ValidationError, match="publication"):
+        PublishedMomentumFitV1(fit=model, published_exch_ms=CUT - 1)
+
+
 def test_forecast_retains_the_original_model_publication_point_in_canonical_data() -> None:
     fit = fitted((training_row(),))
     publication = CUT + HOUR_MS

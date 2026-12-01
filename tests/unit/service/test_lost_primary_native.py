@@ -11,6 +11,7 @@ from tests.contract.venue.binance_venue import FakeBinance
 from tests.contract.venue.fixtures import algo_request, order_request, request, world
 from tests.safebox.gate.fakes import BOOT_A, BOOT_B, FakeClock, own_id
 from tests.safebox.guard import support
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.adapters.binance.test_recon_reads import LISTING, sent
 from tests.unit.recon.test_primary_recovery import OneWayGate
 from tests.unit.recon.test_recon_fakebinance import Corrected
@@ -284,7 +285,17 @@ def test_unknown_mode_revokes_prior_position_evidence_without_retiring_position(
     _account_recovery_lifecycle(tmp_path, monkeypatch, "0.01", retire=False, mode_fault=True)
 
 
-def _account_recovery_lifecycle(  # noqa: PLR0915 -- Keep the actual Store, account and restart lifetime together.
+@pytest.mark.parametrize("expired", [False, True], ids=["before-deadline", "after-deadline"])
+def test_cancel_after_position_receipt_retains_only_within_original_deadline(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, expired: bool
+) -> None:
+    """Keep the completed original position on cancellation, never renew its deadline."""
+    _account_recovery_lifecycle(
+        tmp_path, monkeypatch, "0.01", retire=False, expect_stop=True, cancel_expired=expired
+    )
+
+
+def _account_recovery_lifecycle(  # noqa: C901, PLR0913, PLR0915 -- Keep one actual Store and venue lifetime.
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     quantity: str,
@@ -293,6 +304,7 @@ def _account_recovery_lifecycle(  # noqa: PLR0915 -- Keep the actual Store, acco
     history_fault: bool = False,
     mode_fault: bool = False,
     expect_stop: bool = False,
+    cancel_expired: bool | None = None,
 ) -> None:
     settings = settings_at(tmp_path / "settings")
     directory = tmp_path / "core"
@@ -319,7 +331,7 @@ def _account_recovery_lifecycle(  # noqa: PLR0915 -- Keep the actual Store, acco
             assert placed.status == 200
             order_id = json.loads(placed.body)["orderId"]
             venue.fill(order_id, quantity, "60000", commission="0.01", commission_asset="USDT")
-            if history_fault or mode_fault:
+            if history_fault or mode_fault or cancel_expired is not None:
                 stop_settings = {"workingType": "MARK_PRICE"} if expect_stop or mode_fault else {}
                 stopped = venue.handle(
                     algo_request(client_id="external-stop", quantity=quantity, **stop_settings)
@@ -327,8 +339,30 @@ def _account_recovery_lifecycle(  # noqa: PLR0915 -- Keep the actual Store, acco
                 assert stopped.status == 200
             assert journal.status(client, BOOT_A).kind.value == "UNKNOWN"
 
+            close_entered = asyncio.Event()
+            release = asyncio.Event()
+            reads: list[str] = []
+            position_deadlines: list[int] = []
+
+            class CancelPositionFrame(AccountFrame):
+                async def send(self, frame: bytes) -> None:
+                    envelope = json.loads(frame)
+                    if envelope["verb"] == "gate.read":
+                        read_id = envelope["payload"]["read_id"]
+                        reads.append(read_id)
+                        if read_id == "BN-UM-R-POSITION-RISK":
+                            position_deadlines.append(self.deadline)
+                    await super().send(frame)
+
+                async def close(self) -> None:
+                    if self.deadline in position_deadlines and self.answer is not None:
+                        close_entered.set()
+                        await release.wait()
+                    await super().close()
+
             async def open_model(opener: NativeReadOpener, *, deadline_ns: int) -> AccountFrame:
-                return AccountFrame(exchange, journal, opener._purpose, deadline_ns)
+                frame = CancelPositionFrame if cancel_expired is not None else AccountFrame
+                return frame(exchange, journal, opener._purpose, deadline_ns)
 
             monkeypatch.setattr(NativeReadOpener, "open", open_model)
 
@@ -382,6 +416,40 @@ def _account_recovery_lifecycle(  # noqa: PLR0915 -- Keep the actual Store, acco
                             before = await source.read_local_state()
                             assert not before.orders
                             assert not before.journal_clients
+                            if cancel_expired is not None:
+                                operation = asyncio.create_task(
+                                    recon.full("S5_BOOT", boot=True, execute=False)
+                                )
+                                await asyncio.wait_for(
+                                    close_entered.wait(), timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                                )
+                                assert reads.count("BN-UM-R-POSITION-RISK") == 1
+                                assert "BN-UM-R-POSITION-SIDE-DUAL" in reads
+                                assert "BN-UM-R-OPEN-ALGO-ORDERS" in reads
+                                operation.cancel()
+                                await asyncio.sleep(0)
+                                if cancel_expired:
+                                    clock.advance_ns(position_deadlines[0] - clock.monotonic_ns())
+                                release.set()
+                                with pytest.raises(asyncio.CancelledError):
+                                    await operation
+                                assert "RECON_PASS_RAISED:FULL" in recon.incidents
+                                assert reads.count("BN-UM-R-POSITION-RISK") == 1
+                                assert not any(name.endswith("USER-TRADES") for name in reads)
+                                active = await asyncio.to_thread(
+                                    lambda: risk.runtime.core_writer.call(
+                                        lambda writer: recovered_account_positions(
+                                            AuditLog(writer, risk.runtime.clock)
+                                        )
+                                    )
+                                )
+                                if cancel_expired:
+                                    assert active == ()
+                                else:
+                                    (position,) = active
+                                    assert position.position.signed_quantity == Decimal(quantity)
+                                    assert position.stop_price == Decimal(59000)
+                                return
                             if history_fault:
                                 with pytest.raises(
                                     RuntimeError, match="DECLARED_HISTORY_UNAVAILABLE"

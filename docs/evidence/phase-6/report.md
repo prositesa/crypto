@@ -32,6 +32,8 @@ result names are in `exit-checks-proposed.md`.
 
 ## Evidence retained for acceptance
 
+Current diagnostic source reconciliation (2026-12-01) remains separate from acceptance. Native capability f0cd passed on Root/aarch64/Python3.14.8 with private mount, tmpfs read/write/unmount and PID1 child observations; cleanup and source identity are proven, archive `ec58d2ff505927327ee87db888a1783261e34bbaea841b07477e48c5ff9e30d7`. This establishes OS capability, not installed IMAGE or exclusive DATA. The earlier UNKNOWN attempt remains unchanged. The genuine 996f67ac native venv was built through ordinary gate A on ae8e (618 passed, one docstring host-scanner failure); the test-only correction is pending failed/affected checks.
+
 Each line is one real result. Archives live under `.cache/integration/run-logs/` and
 `.cache/integration/diagnostics/`; every one was byte-verified and its owned worktree removed.
 

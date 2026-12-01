@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import os
+import tarfile
 from contextlib import contextmanager
 from typing import TYPE_CHECKING
 
@@ -67,3 +69,76 @@ def test_expired_original_deadline_refuses_without_closing_owner_fd(public_input
         with pytest.raises(control.ControlError, match="SBOX_ROLE_DEADLINE_EXPIRED"):
             artifact.verify_input(control, stream.fileno(), timer, "engine")
         assert os.fstat(stream.fileno()).st_size == public_input.stat().st_size
+
+
+def _fixture_archive(*, symlink: bool = False) -> tuple[bytes, dict[str, bytes]]:
+    members = {"docker": b"client-public" * 1000, "dockerd": b"daemon-public" * 2000}
+    memory = io.BytesIO()
+    with tarfile.open(fileobj=memory, mode="w:gz") as bundle:
+        root = tarfile.TarInfo("docker/")
+        root.type = tarfile.DIRTYPE
+        bundle.addfile(root)
+        for name, data in members.items():
+            entry = tarfile.TarInfo("docker/" + name)
+            if symlink and name == "docker":
+                entry.type = tarfile.SYMTYPE
+                entry.linkname = "../foreign"
+                bundle.addfile(entry)
+            else:
+                entry.size = len(data)
+                bundle.addfile(entry, io.BytesIO(data))
+    return memory.getvalue(), members
+
+
+@pytest.mark.parametrize("symlink", [False, True])
+def test_streamed_engine_unpack_checks_actual_owned_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, symlink: bool
+) -> None:
+    archive, members = _fixture_archive(symlink=symlink)
+    monkeypatch.setattr(
+        artifact, "_PINS", {"engine": (len(archive), hashlib.sha256(archive).hexdigest())}
+    )
+    monkeypatch.setattr(
+        artifact,
+        "_ENGINE_MEMBERS",
+        {name: (len(data), hashlib.sha256(data).hexdigest()) for name, data in members.items()},
+    )
+    source = tmp_path / "archive"
+    source.write_bytes(archive)
+    destination = tmp_path / "owned"
+    destination.mkdir()
+    directory = os.open(destination, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        with source.open("rb") as stream, _deadline() as (timer, _):
+            stream.seek(3)
+            if symlink:
+                with pytest.raises(artifact.ArtifactError, match="member refused"):
+                    artifact.unpack_engine(control, stream.fileno(), timer, directory)
+                assert list(destination.iterdir()) == []
+            else:
+                artifact.unpack_engine(control, stream.fileno(), timer, directory)
+                assert {entry.name for entry in destination.iterdir()} == set(members)
+                for name, expected in members.items():
+                    path = destination / name
+                    assert path.read_bytes() == expected
+                    assert path.stat().st_mode & 0o777 == 0o500
+            assert stream.tell() == 3
+    finally:
+        os.close(directory)
+
+
+def test_streamed_plugin_is_pinned_and_executable(
+    public_input: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    size, pin = artifact._PINS["engine"]
+    monkeypatch.setattr(artifact, "_PINS", {"buildx": (size, pin)})
+    plugin_dir = tmp_path / "plugins"
+    plugin_dir.mkdir()
+    directory = os.open(plugin_dir, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        with public_input.open("rb") as stream, _deadline() as (timer, _):
+            artifact.copy_buildx(control, stream.fileno(), timer, directory)
+            assert (plugin_dir / "docker-buildx").read_bytes() == public_input.read_bytes()
+            assert (plugin_dir / "docker-buildx").stat().st_mode & 0o777 == 0o500
+    finally:
+        os.close(directory)

@@ -187,3 +187,30 @@ def test_production_prompt_refuses_vault_path_before_debit_after_clean_dispatch(
                         future.exception()
 
     asyncio.run(scenario())
+
+
+URI_CLEAN_TEXT = (
+    "public market context: file:///data/vault.toml file:///data/vault_analytics "
+    "file:///data/vaults file:///tmp/data/vault /data/vaults /tmp/data/vault"
+)
+
+
+@pytest.mark.parametrize("field", ["system_text", "user_text"])
+@pytest.mark.parametrize("vault_uri", ["file:///data/vault", "file:///data/vault/unit-entry"])
+def test_production_vault_file_uri_reuses_the_same_causal_control(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    status_files: Path,
+    field: str,
+    vault_uri: str,
+) -> None:
+    # Change only declared prompt DATA; the same factory/STATUS/queue assertions
+    # exercise URI siblings, longer/foreign roots and the measured refusal path.
+    monkeypatch.setattr(f"{__name__}.CLEAN_TEXT", URI_CLEAN_TEXT)
+    test_production_prompt_refuses_vault_path_before_debit_after_clean_dispatch(
+        tmp_path=tmp_path,
+        monkeypatch=monkeypatch,
+        status_files=status_files,
+        field=field,
+        vault_path=vault_uri,
+    )

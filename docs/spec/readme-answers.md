@@ -1,5 +1,31 @@
 > The master prompt defines the base product. A later explicit user decision amends it. Where decisions conflict, use the latest applicable one and the void tables in [Rules precedence](RULES-PRECEDENCE.md).
 
+## 2026-12-02 — PHASE-EXIT-DEPENDENCY-ONLY-20261202
+
+Owner decision (Naji, 2026-12-02, Asia/Riyadh), published on main by P10 Root e4de and implemented on this branch. A phase's formal exit waits only on the phases whose code or contract that exit uses. It does not wait on every lower-numbered phase. Parallel build is unchanged. This supersedes the formal-exit half of PHASES-PARALLEL-BUILD-SEQUENTIAL-EXIT-20261201, the predecessor sentence in VOID-SOAK-GATES-STRUCK-20261201, the Phase 6 wait in P7-CLAUDE-ONLY-ACCEPTANCE-20261201, PHASES-IN-ORDER-20261127 as a formal-exit rule, and the M§84 sentence "Do not move to the next phase until the previous phase passes its tests" for formal exit. Other build assignments, source ownership, own-phase test requirements and native target leases remain in force. RD-S-06 stays: `LIVE_LOCK_PHASE` remains 19, and `live_lock_open` still requires a passed row for every phase from 1 through `phase.live_requires`. Risk limits, key custody and order authority are unchanged. No phase is accepted or trading enabled by this decision record.
+
+No production path required phase N-1 before phase N. `evaluate_phase_exit` still scores only that phase's own registered checks (phases 1, 4 and 5 on this tree; Phase 7 names may already be registered on its branch). `formal_exit_dependencies` in `trader.config.phase_gate` is the check below. It is not consulted by the live lock, `license.py` or order submission. A required phase that is already closed is satisfied. The open-phase dependencies are Phase 15 on Phase 12 and Phase 16 on Phase 15. Dependencies on already closed Phases 3 and 5 are satisfied.
+
+| Phase | Requires | Why, from the code or the contract |
+|---|---|---|
+| 6 | 5 | ChatGPT and the shared supervisor spawn through `attestd`, the phase 5 safe-box boundary already on main (`trader_safebox/attestd`, `trader_harness/supervisor`). No later phase. |
+| 7 | none | `providers/claude` does not import `providers/chatgpt`. The shared runner and the `claude_cli` attestd profile (`spawn_profile.py`, `answer.py`) are already on main. Claude-only router acceptance is on test2 and does not need phase 6, 8, 9 or 17 closed. |
+| 8 | none | The Gemini, Grok and local plugins do not import the ChatGPT or Claude prep modules. The same supervisor and attestd rows are on main. Kimi's build package is with the Phase 8 owner and is not merged on main; operational acceptance is still open. |
+| 9 | none | `brain_ensemble`, `agent/brain/pool` and `brain_cycle` do not import provider prep. Wiring providers is this phase's own scope. |
+| 10 | none | Pure L0 contracts are in `trader_domain`. `trader.plans` and `trader.intel` are Core orchestration. Brain authority is an input, not phase 9's exit. |
+| 11 | 5 | Position and exit management use the closed phase 5 OMS and risk path. AR-P-11 keeps this exit separate from phase 10. |
+| 12 | 3 | The backtest contract (`trader_lab`, AR-P-12) uses closed phase 3 market data. It does not import the harness. |
+| 13 | 5 | Paper extends phase 5's PaperVenue. The voided soak is not a wait for phase 6 or 12. |
+| 14 | 5 | An autopsy reads the closed phase 5 journal. Refusing a gap-flagged result is this phase's own check, not phase 13's exit. |
+| 15 | 12 | Strategy Lab steps run on phase 12's backtest. `trader.learn` houses phases 14–16; the lab exit still needs the backtest contract. |
+| 16 | 15 | Promo refuses a skipped lab stage (AR-P-16). It does not require phase 13's exit. |
+| 17 | 5 | The dashboard exit is the phase 5 AdminApi and UI contract. `trader_dash` does not import the provider phases. |
+| 18 | none | Secret scan, audit and the harness IPC already on main (`trader_harness/supervisor/link.py`). Not phase 17's exit. |
+| 19 | 5 | The recovery drill is the phase 5 journal and OMS path. It does not wait on phases 6–18. |
+| 20 | 5 | Install and upgrade must preserve the phase 5 store. GO LIVE stays locked until phases 1–19 pass; that lock is not this exit. |
+
+Phases 7, 8 and 9 can close before phase 6. Phase 15 waits on phase 12. Phase 16 waits on phase 15. Every phase still supplies its own source, integration and acceptance evidence. Missing runtime contracts, implementations or tests remain that phase's own work. Older sentences in the master prompt, README, GLOSSARY and ARCHITECTURE that say a phase waits for the previous phase number stay historical and yield to this section.
+
 ## 2026-12-01 — RULES-CONFLICTS-RESOLVED-20261201
 
 This reconciliation indexes the applicable owner decisions. The dates of the underlying decisions and their scoped amendments still govern. RD-Q-03 keeps GO LIVE and live writes locked until phases 1–19 pass. The Risk Engine approves intents and only the Execution Engine submits orders. Venue activation remains separate.
@@ -14,13 +40,13 @@ This reconciliation indexes the applicable owner decisions. The dates of the und
 
 5. SHADOW-PARALLEL-PAPER-20261201. SHADOW uses public market data and its own simulated account in parallel. It sends no private account read, order, `order/test` or listenKey request.
 
-6. VOID-SOAK-GATES-STRUCK-20261201. The prior void table removes the old P6 ten-day soak and PRB probe gates, the P13 seven-day soak and the P18 L1–L3 levels and extended GO LIVE package. Real OS isolation and key protection still require their allocated tests. Each formal exit waits for its predecessor (M§84, M§85).
+6. VOID-SOAK-GATES-STRUCK-20261201. The prior void table removes the old P6 ten-day soak and PRB probe gates, the P13 seven-day soak and the P18 L1–L3 levels and extended GO LIVE package. Real OS isolation and key protection still require their allocated tests. Formal exit follows PHASE-EXIT-DEPENDENCY-ONLY-20261202.
 
 7. GOLIVE-ONE-PRESS-20261201. One human button press confirms GO LIVE. The M§77 facts appear beside the button. A typed phrase is outside this confirmation (M§77 amendment of 2026-10-15).
 
-8. P7-CLAUDE-ONLY-ACCEPTANCE-20261201. Claude is the sole provider in Phase 7 router acceptance on test3 (SIMPLIFY-P6-P7-P8, P7-RESUME-TEST3-20261201). Phase 6 acceptance and the other applicable Phase 7 exit rows still precede formal closure.
+8. P7-CLAUDE-ONLY-ACCEPTANCE-20261201. Claude is the sole provider in Phase 7 router acceptance on test2 (SIMPLIFY-P6-P7-P8, P7-CLOSURE-TEST2-20261201). Phase 7's own exit rows still precede its formal closure. Phase 6's exit does not (PHASE-EXIT-DEPENDENCY-ONLY-20261202).
 
-9. PHASES-PARALLEL-BUILD-SEQUENTIAL-EXIT-20261201. Authorized work can proceed in parallel. P7-RESUME-TEST3-20261201 specifically resumes Phase 7 source work on test3 alongside Phase 6. Other starts follow their recorded phase assignments, including PHASES-IN-ORDER-20261127 and the Phase 12 lab. Formal exits stay sequential (M§84).
+9. PHASES-PARALLEL-BUILD-SEQUENTIAL-EXIT-20261201. Authorized work can proceed in parallel. P7-CLOSURE-TEST2-20261201 resumes Phase 7 source work on test2 alongside Phase 6. Other starts follow their recorded phase assignments, including PHASES-IN-ORDER-20261127 and the Phase 12 lab. Formal exits follow PHASE-EXIT-DEPENDENCY-ONLY-20261202.
 
 10. LINUX-NO-WINDOWS-LEFTOVERS-20261201. After the Linux/router amendment of 2026-10-15, these are not current product rules: the AR-P-06 "Job Object supervisor" (the supervisor is a Linux process tree), a Windows reading of DEPLOYMENT_DESKTOP.md, and the "off-PC alert" prohibition. Alerts go by e-mail (the decision of 2026-10-21 and DP-12). Windows paragraphs in that file stay historical and authorize nothing.
 
@@ -2769,6 +2795,14 @@ When the user asks for synchronization, monitor the official workflow and retry 
 ## 2026-12-01 - P11-CONTINUE-TEST3-20261201
 
 The user directs Codex to continue Phase 11 with the latest updates, read its relevant plans/decisions/evidence, and borrow `test3` if needed. Resume PR28/codex/p11-position-management, preserving audit fixes and composing the newer maintained Phase 11 lane and saved repairs. Necessary native checks may use `test3` (`trader-test3`, 172.31.0.5) after Linux x86, sharing with Phase 8 under the official target lock: one job per target and at most three router jobs overall. Preserve active/held runs, source leases and historical evidence. This supersedes the earlier pause on P11 source/check work; formal phase exits retain their dependency order and required evidence. Provider sign-ins, credentials, paid requests, LIVE and RouterOS changes remain the user's acts.
+
+Reaffirmation P11-FULL-CLOSURE-COORDINATION-20261201. Continue Phase 11 through its full documented exit, including genuine P6/P9 integration, required campaigns/verifier/native PAPER durable restart and recovery, final qualification/review/merge/release and owned cleanup. A component pass is progress, not a stopping point. The user explicitly authorizes direct coordination messages with the P6 and P9 owners to implement and hand off the actual integration. Continue the existing official synchronization until the remaining eligible evidence is verifiably published, preserving locks, ownership, conflicts, refusals, privacy and exclusions. Existing formal prerequisite order, real protections, exact-source gates and user-only acts remain binding.
+
+## 2026-12-01 - ARCHIVE-ROOT-HISTORY-20261201
+
+The user required the Phase 12 plan to name the history disk now and to drop the old internal archive path: the lab reads `/history/archive` only. `/data/archive` is not a source, not a fallback and not read. The same three plan sentences in `.cache/p12-design/PLAN.md` and `SIMPLIFY-PROPOSAL-20261126.md` (BT-P12/6.0-P2, BT-DESIGN/C1, BT-DESIGN/4.2-LABDATA-PLAN) now say `/history/archive`. Zips on the history disk stay; the importer does not delete them. Live tape stays on `/data/tape`.
+
+The same instruction orders deletion of the internal archive copy, because the history tools keep verifying and fetching what is missing on `/history`. The deletion is `history_move.py prune-nvme` against the completed move receipt. It deletes a NVMe file only when its `/history` copy still matches the verified move, and it does not touch `/data/tape`. A refusal from that tool is not bypassed.
 
 ## 2026-12-01 - P11-SYMBOLIC-ENUM-PREGATE-FIX-APPROVED-20261201
 

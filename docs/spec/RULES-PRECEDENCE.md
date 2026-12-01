@@ -25,12 +25,12 @@ Where an earlier passage conflicts with a later user decision, the later decisio
 - Isolation levels L1/L2/L3 for the AI process and any GO LIVE condition on them; a second factor, TOTP or passkey.
 - The long GO LIVE "package" lines beyond the items M§77 lists (exchange, account, balance, risk per trade, maximum exposure, leverage, daily loss limit, withdrawal permission) and the typed phrase LIVE TRADING CONFIRMATION.
 - Provider terms gate AP-40 (written vendor replies, recorded risk acceptance); providers follow M§4 and M§80 only: officially supported mechanisms, honest status, the sentence "Subscription integration unavailable through an officially supported mechanism." when a provider does not permit it.
-- Soak requirements (24 h, 48 h, 7-day) and demo-account probe gates as product rules. M§84 and M§85 (do not continue until the previous phase passes its tests) remain the development method.
+- Soak requirements (24 h, 48 h, 7-day) and demo-account probe gates as product rules. M§85 remains the development method inside a phase. Formal exit waits only on the phases that exit uses (PHASE-EXIT-DEPENDENCY-ONLY-20261202), not on the previous phase number.
 - Provider-specific lockdown probes, the probe plan PRB-nn, and every other gate in the architecture documents that the master prompt does not state.
 
 ## Still in force (stated by the master prompt)
 
-Withdrawal permission disabled (M§56); the AI never receives secrets (M§56, M§57); exchange is the source of truth and reconciliation (M§20, M§65, M§66); idempotency (M§21); protective exchange-side orders (M§24); no martingale (M§26); the daily $3,000 and the $1,000,000 as benchmarks only (M§27, M§46, M§83); only the Execution Engine submits orders (M§58); structured JSON only (M§11); NO TRADE and fail-safe (M§15, M§55); no hallucinated data (M§73); the 20 phases and the development rule (M§84, M§85).
+Withdrawal permission disabled (M§56); the AI never receives secrets (M§56, M§57); exchange is the source of truth and reconciliation (M§20, M§65, M§66); idempotency (M§21); protective exchange-side orders (M§24); no martingale (M§26); the daily $3,000 and the $1,000,000 as benchmarks only (M§27, M§46, M§83); only the Execution Engine submits orders (M§58); structured JSON only (M§11); NO TRADE and fail-safe (M§15, M§55); no hallucinated data (M§73); the 20 phases and the development rule (M§84, M§85), with formal exit dependency-only (PHASE-EXIT-DEPENDENCY-ONLY-20261202) and the software live lock of phases 1 to 19 unchanged.
 
 ## Resolved on 2026-10-10
 
@@ -120,3 +120,4 @@ SAFEBOX-BACKSTOPS-M58 (readme-answers PLAN-SIMPLIFY-P6-P7-P8-SI-APPROVED-2026112
 - NO-UPS-20261126: no UPS is bought or supported, and every UPS check, notice and verification row is removed; the known NVMe power-cut behaviour stays recorded.
 - BUILD-ALL-THEN-PORTAL-SIGNIN-20261126: the assistants build everything first, every provider adapter included, and afterwards the user enters every AI subscription and every exchange key himself through the portal; no build waits on a subscription renewal.
 - Plan simplifications of 2026-11-26 (PLAN-SIMPLIFY-P6-P7-P8-SI-APPROVED, PLAN-SIMPLIFY-P9-APPROVED, PLAN-SIMPLIFY-P10-P11-APPROVED with HOT-TAPE-KEPT, PLAN-SIMPLIFY-P12-P16-APPROVED and PLAN-SIMPLIFY-P17-P20-APPROVED, all -20261126): the approved items are applied as the AMENDMENT SIMPLIFY-* block at the end of each plan, which wins over that plan's body.
+- PHASE-EXIT-DEPENDENCY-ONLY-20261202: a phase's formal exit waits only on the phases in the readme-answers map. The software live lock still requires passed rows for phases 1 to 19 before GO LIVE.

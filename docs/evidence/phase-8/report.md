@@ -8,13 +8,15 @@ remain dependencies for final closure. Native Phase 8 tests use `test3` when nee
 
 PR243 merged the Phase 8 resumption decision into main at `ff69d42420` on December 1.
 PR205 incorporated that merge at `27ef183004` along with the Phase 8 audit fixes at `cc194cf5b8`.
+The ordinary merge `fffc888a24` includes current main `ec3eb9b012`; its conflict
+resolution retains the current P8 row and the new P9 owner/decision unchanged.
 Both PR53 and PR143 heads are in its ancestry. The earlier sections below retain the
 results and limitations on the versions that produced them.
 
 | Scope | Evidence now available | Remaining acceptance |
 |---|---|---|
 | Gemini / agy | Two offline builds of 1.4.10 from the pinned 63,116,831-byte vendor archive matched byte for byte. Each bundle is 62,403,283 bytes, SHA256 `f52be86111957c67a4397be5ea648573fca0bd1717a706a9de8d2786cce61de0`. Canonical receipt `.cache/integration/p8-resume-20261201/agy-two-build.json`, SHA256 `3bf657fcb759df403e231899b3701a7b13fc3fafe8176131e5c5053301f02546`. | Measure the installed tree, bind it to the installer, capture the pinned version and record the Gemini prediction, tile and rollback in B12. |
-| Ollama | The loopback adapter has synthetic generate/tags controls. The model-store library passed nine native filesystem transactions on test3. Its operational approval table remains empty. The common CLI builder now has a closed 0.40.3 CPU-server row with explicit v2 inventories; its Linux checks and real builds are pending. | Qualify the CPU bundle and the released v2 installer/policy hunks, then connect the supervised service under UID 1109. Verify the installed server and third model's prompt handling. Measure all three candidates on actual role prompts for schema, correctness, latency and resident memory with the bot and CLIs under load. |
+| Ollama | The model-store library passed nine native filesystem transactions on test3. The CPU-server bundle has two identical Linux builds and 368 official x86 A passes; B is running. Its v2 installer/parser passed 46 x86 diagnostic cases. Operational approval remains empty. | Finish the common installer admission/IMAGE lifecycle proof and qualification, then install and supervise the actual server under UID 1109 on test3. Verify the third model's prompt handling and measure all three candidates for schema, correctness, latency and resident memory with the bot and CLIs under load. |
 | Kimi | The offline pre-call check verifies all 15 unconditional tool denials, telemetry and update settings for 2.1.1. Prepared spec and parser work uses the pinned package serializer; it grants no execution profile. | Adopt the prepared spec/parser and pre-call check at the P6-owned launch boundary, prove hooks are absent, and qualify the real runner and wire captures at official sign-in. |
 | Codex, Grok and Copilot | The Codex/Grok parsing and fixtures and pinned Copilot package are available. Copilot prep binds both home variables to the leased account and verifies both automatic-update switches. Prepared Copilot metadata/parser work keeps the existing SafeBox execution table unchanged. | Connect the Copilot check at the launch boundary. Adopt the prepared Copilot spec/parser and finish authenticated captures, native installed-tree and runner checks and the canaries. Determine quotas only from observed output. |
 | Shared exit | OpenMausBot's reference comparison is recorded below. The user owns the single end-of-build portal sign-in session. | Complete P6/P7 and the Phase 9 discussion-room dependency for B12, native PAPER order and restart/recovery, applicable mutations and exit rows, the final x86/native qualification, review, verified merge and release. Register and present the actual Phase 8 exit names at closure. |
@@ -63,9 +65,9 @@ needed to measure resident memory, context buffers and the remaining bot and CLI
 
 ### Verified offline artifacts and Linux checks
 
-All five CLI packages and all three local-model packages were built twice. Each pair
-matched exactly. The common CLI builder's implementation matches the one used for the agy
-receipt above. Its module documentation was updated after that measurement.
+All five subscription CLI packages, the CPU-server package and all three local-model
+packages were built twice. Each pair matched exactly. The original five CLI encoder
+paths remain byte-identical after the added closed Ollama branch.
 
 | Input | Bundle bytes | Bundle SHA256 |
 |---|---:|---|
@@ -74,6 +76,7 @@ receipt above. Its module documentation was updated after that measurement.
 | Copilot 1.0.95 | 115,727,092 | `95178e0a3605e63130e840275ef20be163066e37cd002ee244cd03c3ce3fc02f` |
 | Codex 0.162.1 | 103,505,147 | `cf8c162b95358d3695f940f92116a1871000bdbf87f92b1795a5cd5fccd3ecc1` |
 | Grok 1.0.52, four-member layout | 117,481,143 | `e360177595b4d60bcff416138c1f4b27e084f19c5ba2fbdf134e7f5c75aca912` |
+| Ollama 0.40.3, CPU files and literal links | 18,631,274 | `2c745dec4cd7f325c838023d439f2037a5fe74bd008e510cbca0fc68e362d8ce` |
 | Qwen3.5-2B Q4_K_M | 1,784,226,740 | `0b1727cc369d5b95a31337f83885608cb179b663107625dc947c9611accaca11` |
 | Llama 3.2 3B | 1,985,461,812 | `b007ba36c35f615569cb6c605753b0e77b39b18d3e7c5a46e478c1b5599a41a7` |
 | Jackrong distilled Qwen3.5-4B, mradermacher Q4_K_M | 3,082,646,983 | `b38bcc2bc40ad666f22d8e9e80bcc880541eea6376edecd2e1c26dbb730158f1` |
@@ -221,6 +224,26 @@ The isolated installer/parser milestone `805309ed9a` (parent `15b8ee34d8`) passe
 all 46 selected Linux x86 diagnostic cases. This is not qualification on the final
 integrated source. Its staging/admission remains unwired while P6 resolves the
 shared legacy flock held across I/O; real installed-tree measurement remains OPEN.
+
+Two actual Linux x86 CPU builds on the byte-stable builder from `22787e650f` match
+fully. The inner CPU tar is 51,118,080 bytes, SHA256
+`3582e4861c827cdf39815ed4f7b917f68a4dd2ed81c28c5e9e4284e088d37f2a`;
+its 38 entries contain 24 vendor files, eleven literal links and three directories.
+The candidate installed v2 hash is
+`7ca8fb9c124681eaa3f44aefe5bec647e63b32682c619f40179bc22c5a81f5bb`.
+Receipt `ollama-cpu-two-builds-22787.json` in the canonical P8 cache has SHA256
+`ef4bdc222ac927b43d0ab450c5c2a38ada35aba6e2e5e6719c6c86a25087f625`.
+Both build containers were removed; the ARM server was not executed. The official
+current-main x86 A receipt `QUAL-P8-OLLAMA-BUILDER-FFFC-XA` passed all 368 cases.
+
+P6 released the existing supervisor producer hunks to carry genuine retained-job
+generation and retirement evidence into common installer admission. The existing
+retained slot excludes only its own jobs. It does not establish retirement or
+unavailability of a direct old Root installer, so an empty slot, hash or brief
+legacy-flock probe cannot become a quiescence claim. That producer fact remains
+the actual next integration blocker; no invented positive proof or blanket v1
+refusal is being substituted for it. Installer cleanup/0555/staging work continues
+independently in the isolated branch.
 
 The other B failure, `NEW-P5-RECOVERY-CASH-01`, is BASELINE_RED before mutation:
 the original PAPER entry raises `InvalidCommit("native retained entry governing inputs changed")`

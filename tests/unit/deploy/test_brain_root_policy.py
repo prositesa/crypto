@@ -328,6 +328,34 @@ def test_render_uses_frozen_rows_and_literal_json_braces(
     assert rendered.prompt == b"actual prompt"
 
 
+def test_actual_final_review_schema_resolves_only_for_approved_kind(
+    installed_table: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    loaded = _table_bound_policy(installed_table, monkeypatch)
+    assert loaded.schemas["FINAL"] == ("brain.decision.v1", "review.v2")
+    launch = loaded.resolve(_table_request(schema_id="review.v2"))
+    assert launch.kind == "FINAL"
+    assert launch.schema == b'{"type":"object","properties":{"ratio":{"minimum":0.5}}}'
+
+    with pytest.raises(helper.HelperError, match="prompt or admitted schema absent"):
+        loaded.resolve(_table_request(kind="ADVISOR", schema_id="review.v2"))
+    with pytest.raises(helper.HelperError, match="prompt or admitted schema absent"):
+        loaded.resolve(_table_request(schema_id="review.v1"))
+
+
+@pytest.mark.parametrize("unapproved", ["review.v1", "review.v20", "reviewxv2", "xreview.v2"])
+def test_unapproved_review_schema_in_installed_table_is_refused(
+    installed_table: tuple[Path, Path], unapproved: str
+) -> None:
+    release, table = installed_table
+    original = table.read_bytes()
+    assert original.count(b'"review.v2"') == 1
+    table.write_bytes(original.replace(b'"review.v2"', f'"{unapproved}"'.encode("ascii")))
+    _receipt(release, table)
+    with pytest.raises(helper.HelperError, match="approved schema rows refused"):
+        policy.RootPolicy.from_paths(release)
+
+
 def test_login_render_uses_pty_term_and_frozen_command(
     installed_table: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

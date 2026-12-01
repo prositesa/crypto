@@ -105,6 +105,45 @@ class PendingReader:
             self.settled.put_nowait(deadline_ns)
 
 
+class InterruptedReader(PendingReader):
+    """Declared read/cleanup failures, after the real blocked-read control is reached."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.exit_error: BaseException | None = None
+        self.cleanup_error: RuntimeError | None = None
+
+    async def charter_digest(self, *, deadline_ns: int) -> CharterDigest:
+        try:
+            digest = await super().charter_digest(deadline_ns=deadline_ns)
+        except asyncio.CancelledError:
+            if self.cleanup_error is not None:
+                raise self.cleanup_error from None
+            raise
+        if self.exit_error is not None:
+            raise self.exit_error
+        return digest
+
+
+def contains_error(error: BaseException, original: BaseException) -> bool:
+    """A wrapped/grouped cleanup failure must remain observable as its actual cause."""
+    pending = [error]
+    seen: set[int] = set()
+    while pending:
+        current = pending.pop()
+        if current is original:
+            return True
+        if id(current) in seen:
+            continue
+        seen.add(id(current))
+        if isinstance(current, BaseExceptionGroup):
+            pending.extend(current.exceptions)
+        pending.extend(
+            cause for cause in (current.__cause__, current.__context__) if cause is not None
+        )
+    return False
+
+
 @dataclass
 class Rig:
     journal: BrainJournal
@@ -167,7 +206,12 @@ class Rig:
 
 @asynccontextmanager
 async def ready(
-    tmp_path: Path, context_root: Path, *, bind_reader: bool = True, min_gap: int = 0
+    tmp_path: Path,
+    context_root: Path,
+    *,
+    bind_reader: bool = True,
+    min_gap: int = 0,
+    reader: PendingReader | None = None,
 ) -> AsyncIterator[Rig]:
     clock = ManualClock(old.AT_NS)
     directory = tmp_path / "journal"
@@ -184,7 +228,7 @@ async def ready(
             prompt_guard=lambda _text: False,
             charter_hash=None,
         )
-        reader = PendingReader()
+        reader = PendingReader() if reader is None else reader
         if bind_reader:
             runtime.bind_charter_reader(reader)
         installation = InstallationData(clock)
@@ -453,5 +497,107 @@ def test_reader_cannot_be_first_bound_after_runtime_activity(
             assert refused.value.code == "CHARTER_OWNER_BINDING_REFUSED"
             assert rig.reader.deadlines == []
             assert rig.runtime.budget.view(P).hour == 1
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize(
+    "interruption",
+    [
+        "cancel",
+        "close",
+        "runtime_error",
+        "reader_cancelled",
+        "cancel_cleanup_error",
+        "close_cleanup_error",
+    ],
+)
+def test_submitted_future_and_read_cleanup_remain_owned_during_admission(
+    tmp_path: Path, owned_status_files: Path, interruption: str
+) -> None:
+    async def run() -> None:
+        reader = InterruptedReader()
+        async with ready(tmp_path, owned_status_files, reader=reader) as rig:
+            job = rig.decision()
+            future = rig.submit(job)
+            await asyncio.wait_for(reader.entered.get(), WAIT_S)
+            rig.no_debit_or_send(job)
+            try:
+                if interruption in {"runtime_error", "reader_cancelled"}:
+                    reader.exit_error = (
+                        RuntimeError("unit reader unexpectedly failed")
+                        if interruption == "runtime_error"
+                        else asyncio.CancelledError("unit reader cancelled itself")
+                    )
+                    reader.release.set()
+                    await asyncio.wait_for(reader.settled.get(), WAIT_S)
+                else:
+                    operation = (
+                        rig.runtime.cancel(job.request.request_id)
+                        if interruption.startswith("cancel")
+                        else rig.runtime.close()
+                    )
+                    if interruption.endswith("cleanup_error"):
+                        failure = RuntimeError("unit charter read cleanup failed")
+                        reader.cleanup_error = failure
+                        with pytest.raises((RuntimeError, BaseExceptionGroup)) as visible:
+                            await asyncio.wait_for(operation, WAIT_S)
+                        assert contains_error(visible.value, failure)
+                    else:
+                        await asyncio.wait_for(operation, WAIT_S)
+                    assert reader.cancelled.is_set(), "the actual pending read was not cancelled"
+                    await asyncio.wait_for(reader.settled.get(), WAIT_S)
+                # Public cancel/close and a completed failing reader have already returned.
+                # This assertion makes a lost future a direct failure, never a timeout proxy.
+                assert future.done(), "the original submitted future lost its admission owner"
+                with pytest.raises((RuntimeError, asyncio.CancelledError)):
+                    await asyncio.wait_for(asyncio.shield(future), WAIT_S)
+                rig.no_debit_or_send(job)
+                if interruption == "cancel":
+                    # Cancelling this read must leave the existing pump usable by another job.
+                    follow = rig.connected.probe(rig.clock, index=1)
+                    accepted = rig.submit(follow)
+                    frame = await asyncio.wait_for(rig.channel.sent.get(), WAIT_S)
+                    assert frame.verb is LinkVerb.PROBE_CANARY
+                    assert frame.body == follow.request
+                    receipt = rig.runtime.receive(
+                        rig.connected.session, rig.connected.answer(rig.clock, follow)
+                    )
+                    assert receipt is await asyncio.wait_for(accepted, WAIT_S)
+            finally:
+                if not future.done():
+                    # Caller cleanup only after the causal assertion; no runtime ACK is minted.
+                    future.cancel()
+
+    asyncio.run(run())
+
+
+def test_post_read_monotonic_expiry_cannot_debit_inside_the_original_utc_deadline(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
+    async def run() -> None:
+        async with ready(tmp_path, owned_status_files) as rig:
+            job = rig.decision()
+            original_utc = job.request.deadline_utc_ns
+            future = rig.submit(job)
+            original_mono = await asyncio.wait_for(rig.reader.entered.get(), WAIT_S)
+            rig.no_debit_or_send(job)
+            divergence = 20 * NS_PER_MS
+            rig.clock.advance_ns(original_utc - rig.clock.now_utc_ns() + divergence // 2)
+            rig.clock.step_utc_ns(-divergence)
+            assert rig.clock.monotonic_ns() > original_mono
+            assert rig.clock.now_utc_ns() < original_utc
+            assert job.request.deadline_utc_ns == original_utc
+            rig.reader.release.set()
+            await asyncio.wait_for(rig.reader.settled.get(), WAIT_S)
+            if rig.dispatches(job):
+                # The buggy source really dispatches. Consume its exact matching unit result
+                # before the refusal assertion, preserving that charged journal history.
+                await rig.complete(job, future)
+            with pytest.raises(RuntimeRefusedError) as refused:
+                await asyncio.wait_for(future, WAIT_S)
+            assert refused.value.code == "DEADLINE_ELAPSED"
+            rig.no_debit_or_send(job)
+            assert rig.reader.deadlines == [original_mono]
 
     asyncio.run(run())

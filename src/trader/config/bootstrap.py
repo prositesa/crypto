@@ -1,8 +1,9 @@
-"""``bootstrap.toml``: the only configuration file (paths, dashboard port, IPC kind, release).
+"""``bootstrap.toml``: the only configuration file (paths, dashboard endpoint, IPC kind, release).
 
 Owner document: DEPLOYMENT_DESKTOP.md section 6 and DP-05 ("read-only ``bootstrap.toml`` plus
     versioned, class-tagged rows in ``core.db``; no ``settings.yaml``"), GLOSSARY.md D-30,
-    research/runtime.md 9.2 (database location), SECURITY.md SC-D11 (1) (loopback only).
+    research/runtime.md 9.2 (database location), SECURITY.md SC-D11 (1) (legacy loopback),
+    Linux plan L9 (the pinned router container address for the HTTPS portal).
 Filled in: Phase 1 (AR-P-01, Step 1b). The Linux port (task L5, 2026-10-15; the user dropped
     Windows, spec/readme-answers.md "Windows dropped") replaced the Windows path and port rules by
     POSIX ones. The router image provides the file (``/etc/trader/bootstrap.toml``, deploy/router);
@@ -205,12 +206,24 @@ class PathsSection(BaseModel):
     run_dir: Directory  # single-instance lock, heartbeat, the core.sock control socket
 
 
+def _dashboard_host(value: str) -> str:
+    if value not in {"127.0.0.1", "172.31.0.2"}:
+        raise ValueError("dashboard host must be a declared local endpoint")
+    return value
+
+
 class DashboardSection(BaseModel):
-    """``[dashboard]``: the port of the local web UI. The host is a code constant (127.0.0.1)."""
+    """Local UI endpoint: legacy loopback or the L9 router container's pinned address.
+
+    L9 supplies host172.31.0.2 in the image bootstrap. Absence retains the old
+    loopback constant; wildcard, foreign and DNS binds are not configuration.
+    This data model neither opens a listener nor establishes portal/TLS readiness.
+    """
 
     model_config = _SECTION
 
     port: Annotated[int, Field(strict=True, ge=DASHBOARD_PORT_MIN, le=DASHBOARD_PORT_MAX)]
+    host: Annotated[str, Field(strict=True), AfterValidator(_dashboard_host)] = "127.0.0.1"
 
 
 class IpcSection(BaseModel):
@@ -272,6 +285,13 @@ class BootstrapConfig(BaseModel):
         if self.ipc.socket_path is not None:
             return Path(self.ipc.socket_path)
         return Path(self.paths.run_dir) / IPC_SOCKET_NAME
+
+    def tool_socket_path(self) -> Path | None:
+        """Dedicated searchable TOOL parent; the private Core endpoint is untouched."""
+        core = self.ipc_socket_path()
+        return (
+            None if core is None else Path(self.paths.run_dir).parent / "trader-tool" / "tool.sock"
+        )
 
 
 # --- cross-field rules -----------------------------------------------------------------------

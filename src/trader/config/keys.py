@@ -20,7 +20,11 @@ Filled in: Phase 1 (AR-P-01, Step 1b); Phase 2 (AR-P-02) added ``PHASE_2_KEYS`` 
     constants ``risk.inv.*`` (class C) and the paper, data, reconciliation and execution keys the
     risk engine reads, all with the proposed defaults of section 5 of the Phase 4 plan; it moved
     ``exec.intent.ttl_s`` and ``exec.risk.max_verdict_age_ms`` here from the deferred table with
-    their documented defaults. The early brain (brain plan task B0, 2026-10-15) added the
+    their documented defaults. Phase 5 E2 registers PHASE_5_ENTRY_KEYS and removes the three
+    promoted entry policy defaults from deferred; MARKET capping remains a fixed invariant.
+    Phase 5 E14 registers PHASE_5_TOOL_KEYS (the four ``exec.twap.*`` keys, C-26).
+    Phase 5 E15 registers PHASE_5_PAPER_KEYS (the five original keyless model defaults).
+    The early brain (brain plan task B0, 2026-10-15) added the
     ``provider.<id>.enabled`` keys of the five new provider ids, refused as true until their
     adapter task or the user's opt-in, and let ``agy_cli`` be enabled; the user's decision of
     2026-10-23 removed one of those ids, and its key, completely. Multi-venue task MV2 added
@@ -56,6 +60,7 @@ from typing import Annotated, Final, Literal
 from pydantic import BeforeValidator, Field
 
 from trader.config.bootstrap import HARNESS_ACCOUNT, HARNESS_HOME, check_directory
+from trader.config.brain_keys import BRAIN_KEYS
 from trader.config.registry import (
     AnyKey,
     Key,
@@ -86,6 +91,7 @@ from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import MarginType
 from trader_domain.key_model import ExchangeKeyModel
 from trader_domain.market_models import StreamHost
+from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_limits import (
     MANUAL_LOCK_SCOPE_KEY,
     ONE_VENUE_PER_UNDERLYING_KEY,
@@ -139,10 +145,55 @@ PHASE_1_EXIT_NAMES: Final = (
 )
 COMMON_EXIT_NAMES: Final = ("regression_green", "docs_updated", "user_approval")
 PHASE_4_EXIT_NAMES: Final = ("invariants_green", "property_cases")
+# AR-P-05, in the order of its exit cell. A name records ``passed`` true only when the measured
+# value is the AR-P-05 target: `duplicate_orders` 0; `unprotected_after_recovery` 0;
+# `live_writes_enabled` false, measured by the transport spy on the PRODUCTION wiring (and, after
+# the safe-box switch-over, at the gate's egress spy): zero non-GET requests to any non-loopback
+# origin (P5 plan E19); `required_sim_contracts` every SIM case of AR-DEMO-02 for this phase. A
+# ``phase_gate`` row is (name, passed), so ``passed`` true for `live_writes_enabled` says the
+# check "live writes are off" passed; it never says that live writes are on.
+PHASE_5_AR_EXIT_NAMES: Final = (
+    "duplicate_orders",
+    "unprotected_after_recovery",
+    "live_writes_enabled",
+    "required_sim_contracts",
+)
+# The Phase 5 plan's own acceptance on top of AR-P-05 (.cache/p5-design/PLAN.md sections 9, 10,
+# 15 and AMENDMENT 5). Registering them makes the gate stricter, never weaker.
+PHASE_5_PLAN_EXIT_NAMES: Final = (
+    # AMENDMENT 5, E19: zero categorical safe-box gate refusals in every campaign.
+    "categorical_gate_refusals",
+    # E2 P-file 1 under 3 s and E11 P-file 2 at or under 3 s at the dev profile; the examples are
+    # never lowered to meet them.
+    "p_file_limits",
+    # The arm64 legs of E4, E5, E7-E9 and E16-E19 run on the router itself, never emulated
+    # (readme-answers 2026-10-29, "Tests on the router itself").
+    "router_arm64_green",
+    # The container checks of E16-E19, C1-C4 re-run with core.sock and tool.sock (H3), and the
+    # safe-box checks C-SB1..C-SB10.
+    "container_checks_green",
+    # Section 10 and AMENDMENT 5: the four adversaries, the mutation round and the read-only
+    # final verifier V, each with AMENDMENT 5's safe-box write-path scope: H1 through
+    # gate.write; H2 with CP-SBX, CP-PWR and write.status UNKNOWN across a boot-id change; H3
+    # with the gate adversary and peer spoofing; H4 with sbox view differences and
+    # GUARD_BACKSTOP; H5 with the gate mutations; V with the scan "no signer, no vault and no
+    # listenKey in any core module; core sends no signed or non-GET request to an exchange
+    # host".
+    "hardening_h1_pass",
+    "hardening_h2_pass",
+    "hardening_h3_pass",
+    "hardening_h4_pass",
+    "hardening_h5_pass",
+    "verifier_v_pass",
+    # Section 15: the user-run acceptance checks after V (the approval itself is user_approval).
+    "user_acceptance_checks",
+)
+PHASE_5_EXIT_NAMES: Final = (*PHASE_5_AR_EXIT_NAMES, *PHASE_5_PLAN_EXIT_NAMES)
 PHASE_EXIT_NAMES: Final = MappingProxyType(
     {
         1: (*PHASE_1_EXIT_NAMES, *COMMON_EXIT_NAMES),
         4: (*PHASE_4_EXIT_NAMES, *COMMON_EXIT_NAMES),
+        5: (*PHASE_5_EXIT_NAMES, *COMMON_EXIT_NAMES),
     }
 )
 # The result an exit check must record for its phase to pass: "= true" in AR-P-01 and AR-P-00. A
@@ -492,6 +543,16 @@ AI_OUTAGE_FLATTEN_AFTER_S: Final = int_key(
     "ai_outage.flatten_after_s",
     default=14_400,
     source="AI_AGENT.md: used only when position_policy is FLATTEN_AFTER",
+)
+AI_AAL_RECOVER_HOLD_S: Final = int_key(
+    "ai.aal.recover_hold_s",
+    default=300,
+    source="AI_AGENT.md AG-14, GL O-01: a brain counts only after it was READY this long",
+)
+AI_HEALTH_EVIDENCE_MAX_AGE_S: Final = int_key(
+    "ai.health.evidence_max_age_s",
+    default=90_000,
+    source="readme-answers AI-HEALTH-PRODUCER-20261121: age limit of a brain's last good answer",
 )
 
 # --- notifications, UI, setup, triggers, exchange --------------------------------------------
@@ -2087,10 +2148,12 @@ RECON_ACCOUNT_MAX_AGE_MS: Final = _positive_int_key(
 )
 EXEC_RISK_MAX_VERDICT_AGE_MS: Final = _positive_int_key(
     "exec.risk.max_verdict_age_ms",
-    default=5000,
+    default=30_000,
     reason=(
-        "Moved unchanged from the deferred table: EX section 13, EX-03 (the report wait stays "
-        "below the shim deadline); a risk verdict is valid this long"
+        "User decision APPROVAL-VALIDITY-30S-20261122 (supersedes APPROVAL-VALIDITY-15S): a "
+        "risk verdict (an approval) is valid this long, 30 s (it moved from the deferred table "
+        "at 5000 ms, EX section 13, EX-03); every other freshness bound, the slippage cap and "
+        "the current-state checks at commit, TX1 and TX2 are unchanged"
     ),
 )
 EXEC_INTENT_TTL_S: Final = _positive_int_key(
@@ -2104,8 +2167,12 @@ EXEC_INTENT_TTL_S: Final = _positive_int_key(
 
 RISK_GUARD_FACTS_MAX_AGE_MS: Final = _positive_int_key(
     "risk.guard.facts_max_age_ms",
-    default=3000,
-    reason="Plan amendment 8: the oldest guard snapshot an entry may cite",
+    default=10_000,
+    reason=(
+        "User decision GUARD-AGE-10S-20261121: the oldest guard snapshot an entry may cite, "
+        "10 s (plan amendment 8 set 3000 ms); every hard limit, every other freshness bound, "
+        "the slippage cap and the current-state checks at commit, TX1 and TX2 are unchanged"
+    ),
 )
 RISK_GUARD_FENCE_MARGIN: Final[Key[Decimal]] = Key(
     name="risk.guard.fence_margin",
@@ -2164,6 +2231,8 @@ STEP_1B_KEYS: Final[tuple[AnyKey, ...]] = (
     *PLAN_CLASS_KEYS,
     AI_OUTAGE_POSITION_POLICY,
     AI_OUTAGE_FLATTEN_AFTER_S,
+    AI_AAL_RECOVER_HOLD_S,
+    AI_HEALTH_EVIDENCE_MAX_AGE_S,
     NOTIFY_TOAST_ENABLED,
     NOTIFY_TELEGRAM_ENABLED,
     NOTIFY_EMAIL_ENABLED,
@@ -2453,6 +2522,504 @@ SETTLEMENT_KEYS: Final[tuple[AnyKey, ...]] = (
 )
 """The keys of the Kraken task KR1, in the order of the plan."""
 
+# --- Phase 5 execution entry planning (E2; EX-32/34, RD-Q-33) -------------------------------
+# MARKET entry capping is a fixed plan invariant (P5 amendment 6); it has no config switch.
+EXEC_ENTRY_RESTING_ALLOWED: Final = bool_key(
+    "exec.entry.resting_allowed",
+    default=True,
+    source="EXECUTION EX-34, RD-Q-33; P5 E2: resting entries allowed in every book",
+)
+EXEC_ENTRY_GTD_S: Final = int_key(
+    "exec.entry.gtd_s",
+    default=900,
+    ge=601,
+    source="EXECUTION EX-34; P5 E2: goodTillDate must exceed now plus 600 seconds",
+)
+EXEC_ENTRY_GTX_TTL_S: Final = int_key(
+    "exec.entry.gtx_ttl_s",
+    default=900,
+    source="P5 E2, C-12/C-13: GTX stays GTX; guard cancels by id after this positive TTL",
+)
+EXEC_ENTRY_REMAINDER_POLICY: Final[Key[str]] = Key(
+    name="exec.entry.remainder_policy",
+    cls=KeyClass.H,
+    annotation=Literal["CANCEL_AFTER_FIRST_FILL", "KEEP_UNTIL_EXPIRY"],
+    type_name="str",
+    default=with_default("CANCEL_AFTER_FIRST_FILL"),
+    source="EXECUTION EX-32; P5 E2: KEEP_UNTIL_EXPIRY requires WHOLE_POSITION stop cover",
+)
+PHASE_5_ENTRY_KEYS: Final[tuple[AnyKey, ...]] = (
+    EXEC_ENTRY_RESTING_ALLOWED,
+    EXEC_ENTRY_GTD_S,
+    EXEC_ENTRY_GTX_TTL_S,
+    EXEC_ENTRY_REMAINDER_POLICY,
+)
+"""The entry policy keys registered by E2; no duplicate defaults remain deferred."""
+
+# E11 promotes the existing EX-03 wait; native publication may finish after a caller timeout.
+EXEC_REPORT_WAIT_MS: Final = int_key(
+    "exec.report_wait_ms",
+    default=8000,
+    source=(
+        "EXECUTION EX-03; P5 E11: report caller wait below shim deadline, not transaction rollback"
+    ),
+)
+PHASE_5_REPORT_KEYS: Final[tuple[AnyKey, ...]] = (EXEC_REPORT_WAIT_MS,)
+
+EXEC_INTAKE_AI_MAX_PER_MIN: Final = int_key(
+    "exec.intake.ai_max_per_min",
+    default=10,
+    source="P5 E18: per-service AI intent intake per minute; HUMAN-owned, AI NEVER",
+)
+PHASE_5_INTAKE_KEYS: Final[tuple[AnyKey, ...]] = (EXEC_INTAKE_AI_MAX_PER_MIN,)
+
+
+# E11/N3-N4: registration alone never authorizes a retry or dispatch.
+_E11: Final = "P5 E11: proposed default, to be calibrated by evidence"
+EXEC_INTENT_MAX_REVISIONS: Final = int_key(
+    "exec.intent.max_revisions", default=3, ge=0, source=f"GL 2.11; {_E11}"
+)
+EXEC_SETTLE_WINDOW_MS: Final = int_key(
+    "exec.settle_window_ms", default=5000, source=f"EXECUTION section 13 BX-CFG-04; {_E11}"
+)
+EXEC_INDETERMINATE_RECHECK_MS: Final = int_key(
+    "exec.indeterminate.recheck_ms", default=1000, source=f"EXECUTION EX-44; {_E11}"
+)
+EXEC_INDETERMINATE_MAX_WAIT_S: Final = int_key(
+    "exec.indeterminate.max_wait_s", default=60, source=f"EXECUTION EX-44; {_E11}"
+)
+EXEC_RETRY_ENTRY_ATTEMPTS: Final = int_key(
+    "exec.retry.entry_attempts",
+    default=0,
+    ge=0,
+    le=0,
+    source="P5 E11/N3: entries never retry automatically; a new entry is a new decision",
+)
+EXEC_RETRY_REDUCE_ONLY_ATTEMPTS: Final = int_key(
+    "exec.retry.reduce_only_attempts",
+    default=3,
+    ge=0,
+    le=99,  # AMEND4 physical client-id attempt is exactly two decimal digits.
+    source=f"EXECUTION EX-42; {_E11}",
+)
+EXEC_RETRY_BACKOFF_MS: Final[Key[tuple[int, ...]]] = Key(
+    name="exec.retry.backoff_ms",
+    cls=KeyClass.H,
+    annotation=Annotated[
+        tuple[Annotated[int, Field(strict=True, ge=1, le=MAX_SAFE_INT)], ...], Field(strict=True)
+    ],
+    type_name="list[int]",
+    default=with_default((200, 400, 800)),
+    source=f"EXECUTION EX-42; {_E11}",
+)
+EXEC_FAULT_UNKNOWN_TRIP_COUNT: Final = int_key(
+    "exec.fault.unknown_trip_count", default=3, source=f"{_E11}; section 8.2(f)"
+)
+EXEC_FAULT_UNKNOWN_TRIP_WINDOW_S: Final = int_key(
+    "exec.fault.unknown_trip_window_s", default=3600, source=f"{_E11}; section 8.2(f)"
+)
+EXEC_MANUAL_SYMBOL_LOCK: Final = bool_key(
+    "exec.manual.symbol_lock", default=True, source="P5 E11: HUMAN rows only, AI reach NEVER"
+)
+PHASE_5_CONTROL_KEYS: Final[tuple[AnyKey, ...]] = (
+    EXEC_INTENT_MAX_REVISIONS,
+    EXEC_SETTLE_WINDOW_MS,
+    EXEC_INDETERMINATE_RECHECK_MS,
+    EXEC_INDETERMINATE_MAX_WAIT_S,
+    EXEC_RETRY_ENTRY_ATTEMPTS,
+    EXEC_RETRY_REDUCE_ONLY_ATTEMPTS,
+    EXEC_RETRY_BACKOFF_MS,
+    EXEC_FAULT_UNKNOWN_TRIP_COUNT,
+    EXEC_FAULT_UNKNOWN_TRIP_WINDOW_S,
+    EXEC_MANUAL_SYMBOL_LOCK,
+)
+
+
+EXEC_GATE_READ_TIMEOUT_MS: Final = int_key(
+    "exec.gate.read_timeout_ms",
+    default=6000,
+    source="P5 AMENDMENT 5 section 6: proposed default, to be calibrated by evidence",
+)
+EXEC_GATE_WRITE_TIMEOUT_MS: Final = int_key(
+    "exec.gate.write_timeout_ms",
+    default=6000,
+    source="P5 AMENDMENT 5 section 6: proposed default, to be calibrated by evidence",
+)
+PHASE_5_GATE_KEYS: Final[tuple[AnyKey, ...]] = (
+    EXEC_GATE_READ_TIMEOUT_MS,
+    EXEC_GATE_WRITE_TIMEOUT_MS,
+)
+
+EXEC_RECV_WINDOW_WRITE_MS: Final = int_key(
+    "exec.recv_window_write_ms",
+    default=3000,
+    source="P5 C-04/E3 section 13: write acceptance window, no longer than exec.recv_window_ms",
+)
+EXEC_ACCEPTANCE_MARGIN_MS: Final = int_key(
+    "exec.acceptance_margin_ms",
+    default=1000,
+    ge=0,
+    source="P5 E3 section 6/13: proposed acceptance margin, to be calibrated by evidence",
+)
+PHASE_5_EXECUTION_TIMING_KEYS: Final[tuple[AnyKey, ...]] = (
+    EXEC_RECV_WINDOW_WRITE_MS,
+    EXEC_ACCEPTANCE_MARGIN_MS,
+)
+
+
+# E5 promotes existing EX-15/16/18 defaults; values remain H, AI reach NEVER.
+PHASE_5_JOURNAL_KEYS: Final[tuple[AnyKey, ...]] = (
+    int_key(
+        "exec.journal.db_timeout_ms",
+        default=500,
+        source="EXECUTION EX-16; P5 E5: caller wait, not SQLite busy timeout",
+    ),
+    int_key(
+        "exec.journal.db_retry_s",
+        default=30,
+        source="EXECUTION EX-16; P5 E5: sticky degraded safety routing",
+    ),
+    int_key(
+        "exec.ejournal.prealloc_mb",
+        default=16,
+        source="EXECUTION EX-15; P5 E5: actual preallocated bytes",
+    ),
+    int_key(
+        "exec.ejournal.spare_files", default=1, ge=0, source="EXECUTION EX-15; P5 E5: spare files"
+    ),
+    int_key(
+        "exec.ejournal.retain_days", default=90, source="EXECUTION EX-18; P5 E5: archive retention"
+    ),
+)
+
+# --- Phase 5 E12 protection, Guard and closes (class H, AI reach NEVER) ------------------------
+_E12: Final = "P5 E12"
+EXEC_STOP_LOOSEN_POLICY: Final[Key[str]] = Key(
+    name="exec.stop.loosen_policy",
+    cls=KeyClass.H,
+    annotation=Literal["REFUSE", "RISK_ENGINE_DECIDES"],
+    type_name="str",
+    default=with_default("REFUSE"),
+    source=f"EXECUTION EX-50; {_E12}: a looser stop is refused or needs the full Risk chain",
+)
+EXEC_TP_KIND: Final[Key[str]] = Key(
+    name="exec.tp.kind",
+    cls=KeyClass.H,
+    annotation=Literal["REDUCE_ONLY_LIMIT", "TAKE_PROFIT_MARKET"],
+    type_name="str",
+    default=with_default("REDUCE_ONLY_LIMIT"),
+    source=f"EXECUTION 5.1; {_E12}: reduce-only LIMIT GTC or a TAKE_PROFIT_MARKET algo",
+)
+EXEC_CLOSE_METHOD_DEFAULT: Final[Key[str]] = Key(
+    name="exec.close.method_default",
+    cls=KeyClass.H,
+    annotation=Literal["MARKET", "LIMIT"],
+    type_name="str",
+    default=with_default("MARKET"),
+    source=f"EXECUTION 13; {_E12}: a normal close; every safety close is a reduce-only MARKET",
+)
+EXEC_CLOSE_LIMIT_TTL_S: Final = int_key(
+    "exec.close.limit_ttl_s",
+    default=30,
+    source=f"EXECUTION 13; {_E12}: a normal LIMIT close falls back to MARKET after this TTL",
+)
+PROTECT_VERIFY_DEADLINE_MS: Final = int_key(
+    "protect.verify_deadline_ms",
+    default=35_000,
+    source=f"EXECUTION 9.2, C-02; {_E12}: verified within this of the first fill, else closed",
+)
+PROTECT_WORKING_TYPE: Final[Key[str]] = Key(
+    name="protect.working_type",
+    cls=KeyClass.H,
+    annotation=Literal["MARK_PRICE"],
+    type_name="str",
+    default=with_default("MARK_PRICE"),
+    source=f"si-design E12; {_E12}: a frozen mirror of the safe-box pin, not a HUMAN setting",
+)
+PROTECT_PRICE_PROTECT: Final = bool_key(
+    "protect.price_protect",
+    default=False,
+    source=f"si-design E12; {_E12}: a frozen mirror of the safe-box pin, not a HUMAN setting",
+    check=_never_true("a frozen mirror of the safe-box pin: changing it is a safe-box change"),
+)
+PROTECT_TRIGGER_STALL_MS: Final = int_key(
+    "protect.trigger_stall_ms",
+    default=3000,
+    source=f"EXECUTION 9.4; {_E12}: a TRIGGERING stall this long escalates to the close",
+)
+PROTECT_BACKSTOP_ENABLED: Final = bool_key(
+    "protect.backstop.enabled",
+    default=True,
+    source=f"EXECUTION 9.4; {_E12}: the local backstop supplements the exchange-side stop",
+)
+PROTECT_BACKSTOP_BREACH_HOLD_S: Final = int_key(
+    "protect.backstop.breach_hold_s",
+    default=5,
+    source=f"EXECUTION 9.4; {_E12}: the mark beyond the trigger this long with no progress",
+)
+PROTECT_REPLACE_MAX_GAP_MS: Final = int_key(
+    "protect.replace.max_gap_ms",
+    default=2000,
+    source=f"EXECUTION 9.4; {_E12}: the verification window of a protection move",
+)
+PROTECT_LIQ_REDUCE_FRACTION: Final = decimal_key(
+    "protect.liq.reduce_fraction",
+    default=Decimal("0.5"),
+    gt=Decimal(0),
+    le=Decimal(1),
+    source=f"RISK H5-07; {_E12} (new): the reduce-only share of a LIQ_REDUCE job",
+)
+RECON_POLL_S_COINM_ALGO: Final = int_key(
+    "recon.poll_s.coinm_algo",
+    default=10,
+    source=f"BX-CFG-11; {_E12} (new): COIN-M protection is polled, not trusted to the stream",
+)
+PHASE_5_PROTECTION_KEYS: Final[tuple[AnyKey, ...]] = (
+    PROTECT_VERIFY_DEADLINE_MS,
+    PROTECT_WORKING_TYPE,
+    PROTECT_PRICE_PROTECT,
+    PROTECT_TRIGGER_STALL_MS,
+    PROTECT_BACKSTOP_ENABLED,
+    PROTECT_BACKSTOP_BREACH_HOLD_S,
+    PROTECT_REPLACE_MAX_GAP_MS,
+    EXEC_STOP_LOOSEN_POLICY,
+    EXEC_TP_KIND,
+    EXEC_CLOSE_METHOD_DEFAULT,
+    EXEC_CLOSE_LIMIT_TTL_S,
+    PROTECT_LIQ_REDUCE_FRACTION,
+    RECON_POLL_S_COINM_ALGO,
+)
+"""The class H keys of P5 E12, in the order of the plan; their deferred rows are removed. The
+inert deadman.* rows stay deferred (no code path reads them, BX-DC-15)."""
+
+# --- Phase 5 execution tools (E14; C-26 TWAP default) ---------------------------------------
+# The slippage caps exec.entry.max_slippage_bps.<family> are not registered here: they are his
+# class-H numbers held by the safe box (si-design CeilingView) and reach core through it.
+TWAP_BOOKS_ALLOWED: Final[tuple[RiskBook, ...]] = (RiskBook.SIMULATION, RiskBook.PAPER)
+
+
+def _twap_books_check(value: object) -> str | None:
+    """No duplicate, and never the LIVE (or BACKTEST) book: C-26, P5 E14 "Must not"."""
+    if not isinstance(value, tuple):
+        return "the books are a list"
+    if len(set(value)) != len(value):
+        return "duplicate entry"
+    if not set(value) <= set(TWAP_BOOKS_ALLOWED):
+        return "TWAP runs in the SIMULATION and PAPER books only"
+    return None
+
+
+_P5_E14: Final = "P5 E14, C-26: proposed default, to be calibrated by evidence"
+EXEC_TWAP_BOOKS: Final[Key[tuple[RiskBook, ...]]] = Key(
+    name="exec.twap.books",
+    cls=KeyClass.H,
+    annotation=Annotated[tuple[RiskBook, ...], Field(strict=True)],
+    type_name="list[enum:RiskBook]",
+    default=with_default(TWAP_BOOKS_ALLOWED),
+    source=f"{_P5_E14}. The books whose capped IOC entries may be sliced; never LIVE",
+    check=_twap_books_check,
+)
+EXEC_TWAP_DEPTH_FRACTION_TRIGGER: Final = decimal_key(
+    "exec.twap.depth_fraction_trigger",
+    default=Decimal("0.10"),
+    gt=Decimal(0),
+    le=Decimal(1),
+    source=(
+        f"{_P5_E14}. An entry is sliced when its quantity exceeds this share of the visible "
+        "depth inside its slippage cap; each slice takes at most this share"
+    ),
+)
+EXEC_TWAP_MAX_SLICES: Final = int_key(
+    "exec.twap.max_slices",
+    default=10,
+    le=100,
+    source=f"{_P5_E14}. The most slices of one entry",
+)
+EXEC_TWAP_INTERVAL_S: Final = int_key(
+    "exec.twap.interval_s",
+    default=10,
+    le=3600,
+    source=f"{_P5_E14}. Seconds between two slices",
+)
+PHASE_5_TOOL_KEYS: Final[tuple[AnyKey, ...]] = (
+    EXEC_TWAP_BOOKS,
+    EXEC_TWAP_DEPTH_FRACTION_TRIGGER,
+    EXEC_TWAP_MAX_SLICES,
+    EXEC_TWAP_INTERVAL_S,
+)
+"""The execution tool keys registered by E14, in the order of the plan."""
+
+# E9: the private user-data stream (class H, AI reach NEVER). sbox owns the session and the key
+# (AMENDMENT 5); core judges silence on every relayed message, keepalive bounds sbox's renewal.
+PHASE_5_STREAM_KEYS: Final[tuple[AnyKey, ...]] = (
+    int_key(
+        "stream.user.keepalive_s",
+        default=1500,
+        le=3599,
+        source="P5 E9, L-G: listenKey keepalive PUT period; the key lapses after 60 minutes",
+    ),
+    int_key(
+        "stream.user.silence_s",
+        default=200,
+        le=3599,
+        source="P5 E9, L-F: no relayed message at all for this long is a stream gap",
+    ),
+)
+
+# --- Phase 5 E13 reconciliation (class H, AI reach NEVER; P5 PLAN E13 "Keys", section 13) ------
+_E13: Final = "P5 E13"
+
+
+def _recon_int(name: str, default: int, why: str, *, ge: int = 1) -> Key[int]:
+    return int_key(name, default=default, ge=ge, source=f"{why}; {_E13} (proposed default)")
+
+
+def _recon_fraction(name: str, default: str, why: str) -> Key[Decimal]:
+    return decimal_key(
+        name,
+        default=Decimal(default),
+        ge=_ZERO,
+        le=_ONE,
+        source=f"{why}; {_E13} (proposed default)",
+    )
+
+
+RECON_MAX_RESOLVE_S: Final[Key[int]] = _recon_int(
+    "recon.max_resolve_s", 120, "PLAN 7.2 L-B: unresolved this long, the venue HALTS"
+)
+RECON_STABLE_READS_REQUIRED: Final[Key[int]] = _recon_int(
+    "recon.stable_reads_required", 2, "PLAN 7.3: agreeing reads that release a freeze"
+)
+RECON_FLAT_READS: Final[Key[int]] = _recon_int(
+    "recon.flat_reads", 2, "PLAN 7.7: flat reads before leftover protection is cancelled"
+)
+RECON_ABSENT_QUARANTINE_S: Final[Key[int]] = _recon_int(
+    "recon.absent.quarantine_s", 60, "N8, Q01: an ABSENT entry holds its symbol this long"
+)
+RECON_ABSENT_RECHECK_S: Final[Key[int]] = _recon_int(
+    "recon.absent.recheck_s", 10, "PLAN 7.2 L-I: the quarantine recheck period"
+)
+RECON_PERIODIC_FULL_S: Final[Key[int]] = _recon_int(
+    "recon.periodic_full_s", 900, "PLAN 7.2 L-E: the periodic FULL run"
+)
+RECON_POLL_S_POSITIONS: Final[Key[int]] = _recon_int(
+    "recon.poll_s.positions", 30, "PLAN 7.2 L-D: positions light poll"
+)
+RECON_POLL_S_WORKING_ORDERS: Final[Key[int]] = _recon_int(
+    "recon.poll_s.working_orders", 30, "PLAN 7.2 L-D: working orders light poll"
+)
+RECON_POLL_S_ALGO_ORDERS: Final[Key[int]] = _recon_int(
+    "recon.poll_s.algo_orders", 30, "PLAN 7.2 L-D: algo orders light poll"
+)
+RECON_POLL_S_BALANCE: Final[Key[int]] = _recon_int(
+    "recon.poll_s.balance", 60, "PLAN 7.2 L-D: balance light poll"
+)
+RECON_POLL_S_SYMBOL_CONFIG: Final[Key[int]] = _recon_int(
+    "recon.poll_s.symbol_config", 600, "PLAN 7.2 L-D: symbolConfig poll"
+)
+RECON_POLL_S_MODE_FLAGS: Final[Key[int]] = _recon_int(
+    "recon.poll_s.mode_flags", 900, "PLAN 7.2 L-D: account mode flags poll"
+)
+RECON_POLL_S_API_TRADING_STATUS: Final[Key[int]] = _recon_int(
+    "recon.poll_s.api_trading_status", 300, "PLAN 7.2 L-D: apiTradingStatus poll"
+)
+RECON_NET_RECOVER_HOLD_S: Final[Key[int]] = _recon_int(
+    "recon.net.recover_hold_s", 30, "PLAN 7.2 L-F, M66: hold after a gap or outage"
+)
+RECON_TOL_QTY_STEPS: Final[Key[int]] = _recon_int(
+    "recon.tol.qty_steps", 0, "PLAN 7.5 D2: position tolerance in steps", ge=0
+)
+RECON_TOL_PRICE_TICKS: Final[Key[int]] = _recon_int(
+    "recon.tol.price_ticks", 1, "PLAN 7.5: price tolerance in ticks", ge=0
+)
+RECON_TOL_BALANCE_FRACTION: Final[Key[Decimal]] = _recon_fraction(
+    "recon.tol.balance_fraction", "0.0005", "PLAN 7.5 D5: of equity"
+)
+RECON_TOL_BALANCE_MIN_UNITS: Final[Key[Decimal]] = decimal_key(
+    "recon.tol.balance_min_units",
+    default=Decimal("0.01"),
+    ge=_ZERO,
+    source=f"PLAN 7.5 D5: the balance tolerance floor in units; {_E13} (proposed default)",
+)
+RECON_TOL_LIQ_PRICE_FRACTION: Final[Key[Decimal]] = _recon_fraction(
+    "recon.tol.liq_price_fraction", "0.005", "PLAN 7.5 D4: liquidation price"
+)
+RECON_UNFILTERED_READS_ABOVE_SYMBOLS: Final[Key[int]] = _recon_int(
+    "recon.unfiltered_reads_above_symbols",
+    8,
+    "PLAN E13: beyond this many held symbols one unfiltered read (weight 40) is cheaper",
+)
+PHASE_5_RECON_KEYS: Final[tuple[AnyKey, ...]] = (
+    RECON_MAX_RESOLVE_S,
+    RECON_STABLE_READS_REQUIRED,
+    RECON_FLAT_READS,
+    RECON_ABSENT_QUARANTINE_S,
+    RECON_ABSENT_RECHECK_S,
+    RECON_PERIODIC_FULL_S,
+    RECON_POLL_S_POSITIONS,
+    RECON_POLL_S_WORKING_ORDERS,
+    RECON_POLL_S_ALGO_ORDERS,
+    RECON_POLL_S_BALANCE,
+    RECON_POLL_S_SYMBOL_CONFIG,
+    RECON_POLL_S_MODE_FLAGS,
+    RECON_POLL_S_API_TRADING_STATUS,
+    RECON_NET_RECOVER_HOLD_S,
+    RECON_TOL_QTY_STEPS,
+    RECON_TOL_PRICE_TICKS,
+    RECON_TOL_BALANCE_FRACTION,
+    RECON_TOL_BALANCE_MIN_UNITS,
+    RECON_TOL_LIQ_PRICE_FRACTION,
+    RECON_UNFILTERED_READS_ABOVE_SYMBOLS,
+)
+"""The class H keys of P5 E13 (recon.account_max_age_ms and recon.poll_s.coinm_algo were
+registered earlier; recon.poll_s.api_permissions and exec.perm.* stay deferred)."""
+
+# --- Phase 5 E15 keyless PAPER model (class H, AI reach NEVER) -----------------------------
+_P5_E15: Final = "P5 E15, PLAN section 8: proposed default, to be calibrated by evidence"
+PAPER_LATENCY_SOURCE: Final[Key[str]] = Key(
+    name="paper.latency.source",
+    cls=KeyClass.H,
+    annotation=Literal["MEASURED_REST_RTT"],
+    type_name="str",
+    default=with_default("MEASURED_REST_RTT"),
+    source=f"{_P5_E15}. Actual per-host measured REST RTT; no zero latency fallback",
+)
+PAPER_IMPACT_COEFFICIENT: Final = decimal_key(
+    "paper.impact.coefficient",
+    default=Decimal(0),
+    ge=_ZERO,
+    le=_ZERO,
+    source=f"{_P5_E15}. PaperSettings v1 implements only zero impact (pure book walk)",
+)
+PAPER_QUEUE_AHEAD_FACTOR: Final = decimal_key(
+    "paper.queue.ahead_factor",
+    default=Decimal("1.0"),
+    ge=_ONE,
+    le=_ONE,
+    source=f"{_P5_E15}. PaperSettings v1 implements only the unit queue factor",
+)
+PAPER_FAULT_RATE: Final = decimal_key(
+    "paper.fault.rate",
+    default=Decimal("0.002"),
+    ge=_ZERO,
+    le=_ONE,
+    source=f"{_P5_E15}. Probability of lost replies and duplicated or delayed events",
+)
+PAPER_SEED: Final = int_key(
+    "paper.seed",
+    default=1,
+    ge=0,
+    source=f"{_P5_E15}. Deterministic keyless fill-model seed",
+)
+PHASE_5_PAPER_KEYS: Final[tuple[AnyKey, ...]] = (
+    PAPER_LATENCY_SOURCE,
+    PAPER_IMPACT_COEFFICIENT,
+    PAPER_QUEUE_AHEAD_FACTOR,
+    PAPER_FAULT_RATE,
+    PAPER_SEED,
+)
+
+
 REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *STEP_1B_KEYS,
     *PHASE_2_KEYS,
@@ -2460,11 +3027,24 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *PHASE_3_HUB_KEYS,
     *PHASE_3_HISTORY_KEYS,
     *PHASE_4_KEYS,
+    *PHASE_5_ENTRY_KEYS,
+    *PHASE_5_REPORT_KEYS,
+    *PHASE_5_INTAKE_KEYS,
+    *PHASE_5_CONTROL_KEYS,
+    *PHASE_5_GATE_KEYS,
+    *PHASE_5_EXECUTION_TIMING_KEYS,
+    *PHASE_5_JOURNAL_KEYS,
+    *PHASE_5_PROTECTION_KEYS,
+    *PHASE_5_TOOL_KEYS,
+    *PHASE_5_PAPER_KEYS,
+    *PHASE_5_STREAM_KEYS,
+    *PHASE_5_RECON_KEYS,
     *MV_KEYS,
     *AGGREGATE_LAYER_KEYS,
     VENUE_KRAKEN_WS_PING_S,
     *SETTLEMENT_KEYS,
     *LINUX_SERVICE_KEYS,
+    *BRAIN_KEYS,
 )
 
 

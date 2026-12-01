@@ -1131,6 +1131,12 @@ def test_a_paste_prompt_is_not_a_password_prompt() -> None:
         ("code 4/0AbCdEfGhIjKlMnOpQrStUvWxYz0123456789abcdEFGH", True),
         ("=" * 60, False),
         ("abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz", False),
+        # A long run is token-shaped only with digits AND lower AND upper case: each of these
+        # 48-50 character runs lacks exactly one of the three classes.
+        ("Code: " + "aB" * 25, False),
+        ("Code: " + "AB12" * 12, False),
+        ("Code: " + "ab12" * 12, False),
+        ("Code: " + "aB1" * 16, True),
         ("https://accounts.google.com/o?state=AbCdEfGhIjKlMnOpQrStUvWxYz0123456789abcdEFGH", False),
         ("Waiting for authentication (timeout 60s)...", False),
     ],

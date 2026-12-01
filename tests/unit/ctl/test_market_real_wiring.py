@@ -33,6 +33,7 @@ from trader.adapters.binance.endpoints import HostKind
 from trader.adapters.binance.market_client import BinanceMarketClient
 from trader.admin.ctl import app
 from trader.admin.ctl import market_real_wiring as wiring_module
+from trader.admin.ctl.clock_service import BinanceClockBundle
 from trader.admin.ctl.exit_codes import EXIT_UNVERIFIED
 from trader.admin.ctl.market_real_wiring import (
     PRODUCTION_COIN_M_STREAM_ORIGIN,
@@ -62,7 +63,14 @@ from trader.config.registry import Key
 from trader.marketdata.history import HistorySettings
 from trader.marketdata.session import HubConfig, MarketHub
 from trader.marketdata.settings import MarketSettings
-from trader_domain.clock import NS_PER_MS, NS_PER_S, ClockOffsetPolicy, ManualClock, SystemClock
+from trader_domain.clock import (
+    NS_PER_MS,
+    NS_PER_S,
+    ClockOffsetPolicy,
+    ClockOffsetUnavailableError,
+    ManualClock,
+    SystemClock,
+)
 from trader_domain.contract_family import ContractVenue
 from trader_domain.market_models import StreamHost
 from trader_domain.market_quality import QualityPolicy
@@ -726,3 +734,35 @@ def test_a_host_that_is_not_a_stream_host_is_refused_and_the_hub_never_defaults(
     config = production_market_config()
     with pytest.raises(ValueError, match="coinm_host"):
         config.with_coinm_host("binance")  # type: ignore[arg-type]
+
+
+def test_runtime_exposes_the_same_read_only_owned_exchange_time_without_installing_samples(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured: list[BinanceClockBundle] = []
+
+    def build(*args: Any, **kwargs: Any) -> BinanceClockBundle:
+        result = BinanceClockBundle(*args, **kwargs)
+        captured.append(result)
+        return result
+
+    monkeypatch.setattr(wiring_module, "BinanceClockBundle", build)
+
+    async def run() -> None:
+        with loopback_rig() as rig:
+            wiring = loopback_wiring(rig)
+            clock = ManualClock(1800000000000000000)
+            async with wiring.runtime(clock) as runtime:
+                assert len(captured) == 1
+                assert runtime.exchange_time is captured[0].service.exchange_time
+                assert runtime.clock is clock
+                assert runtime.policy == wiring.market_settings().policy
+                assert runtime.exchange_time.estimate().offset_ns is None
+                with pytest.raises(ClockOffsetUnavailableError):
+                    runtime.exchange_time.corrected_utc_ns()
+                with pytest.raises(ClockOffsetUnavailableError):
+                    runtime.exchange_time.signing_timestamp_ms()
+            assert rig.futures.requests == []
+            assert rig.coin_m.requests == []
+
+    asyncio.run(run())

@@ -14,6 +14,10 @@ class SlotRefusedError(ValueError):
     """A profile or lease is invalid, or the pinned call capacity is occupied."""
 
 
+class SlotBusyError(SlotRefusedError):
+    """Only the occupied-capacity refusal (P78-2 R2: the runner gets a SLOT_BUSY reply)."""
+
+
 @dataclass(frozen=True, slots=True, eq=False)
 class Lease:
     """An identity-bound receipt; a constructed copy cannot return another call's capacity."""
@@ -65,7 +69,7 @@ class SlotPool:
                 len(self._leases) >= self._host_limit
                 or self._counts[provider] >= self._provider_limit
             ):
-                raise SlotRefusedError("call capacity occupied")
+                raise SlotBusyError("call capacity occupied")
             lease = Lease(provider)
             self._leases[lease] = provider
             self._counts[provider] += 1

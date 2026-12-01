@@ -418,6 +418,8 @@ class AlgoOrder(ExchangeModel):
     created_time_ms: TimeMs | None = None
     update_time_ms: TimeMs | None = None
     trigger_time_ms: TimeMs | None = None
+    good_till_date_ms: TimeMs | None = None
+    """``goodTillDate`` of a GTD algo order; the exchange's 0 means none (BX-ALG-07)."""
 
 
 class WorkingOrders(ExchangeModel):
@@ -477,6 +479,10 @@ class Position(ExchangeModel):
     position_initial_margin: NonNegative | None = None
     open_order_initial_margin: NonNegative | None = None
     adl: NonNegativeInt | None = None
+    leverage: PositiveInt | None = None
+    """COIN-M ``positionRisk`` only (BX-ACC-01); v3 carries none (symbolConfig has it)."""
+    margin_type: MarginTypeField | None = None
+    """COIN-M ``positionRisk`` only (BX-ACC-01); v3 carries none (symbolConfig has it)."""
     update_time_ms: TimeMs
 
     @property

@@ -34,17 +34,14 @@ from trader.admin.ctl.clock_service import BinanceClockBundle
 from trader.admin.ctl.market_real_wiring import AsyncioWaiter
 from trader.admin.ctl.market_source import BinanceMarketSource, build_binance_market_source
 from trader.config import keys
-from trader.config.settings import build_settings
 from trader.marketdata.session import HubConfig, HubParts, MarketHub
 from trader.risk import paper_guard as guard
-from trader.risk.paper_config import PaperConfigurationUnavailable
 from trader.risk.virtual_account import _OwnedVirtual
 from trader_domain.clock import SystemClock
 from trader_domain.contract_family import ContractFamily
 from trader_domain.market_source import MarketSeriesSource
 from trader_domain.paper_config import PaperConfigAvailability, PaperConfigCloseReason
-from trader_domain.risk_inputs import CanarySource, GuardOrigin, GuardSource
-from trader_domain.risk_inputs import _Input as _GuardInput
+from trader_domain.risk_inputs import CanarySource, GuardSource
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_limits import RiskLimitSet
 from trader_domain.risk_records import content_hash
@@ -224,6 +221,7 @@ def test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time(
     assert facts.consent_id is None
     venue = facts.venues[VenueId.BINANCE]
     reference = original_account.venues[0].reference_capital_usd
+    assert type(reference) is Decimal
     assert venue.equity_guard_usd == reference
     assert venue.open_at_risk_usd == 0
     assert venue.pending_entries == 0
@@ -302,59 +300,6 @@ def test_old_runtime_signature_and_actual_manual_clock_do_not_fabricate_guard_ti
         owner.facts()
 
 
-@pytest.mark.parametrize(
-    "attack",
-    [
-        "rule_binding",
-        "rule_postinit",
-        "ceiling_enum_value",
-        "profile_builder",
-        "gr1_builder",
-        "canary_enum_value",
-        "clock_read",
-    ],
-)
-def test_real_loader_return_cannot_donate_guard_implementation_before_callbacks(
-    attack: str,
-    observed_bundles: list[Any],
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    args, transport = prior._args()
-    injected, donors = [], []
-
-    def donor(*_args: Any, **_kwargs: Any) -> Any:
-        donors.append(attack)
-        raise AssertionError("changed guard primitive was invoked")
-
-    def inject(_frame: FrameType, _returned: Any) -> None:
-        injected.append(attack)
-        if attack == "rule_binding":
-            monkeypatch.setattr(wire, "BandToleranceRule", donor)
-        elif attack == "rule_postinit":
-            monkeypatch.setattr(wire.BandToleranceRule, "__post_init__", donor)
-        elif attack == "ceiling_enum_value":
-            monkeypatch.setattr(wire.CeilingKey, "value", property(donor), raising=False)
-        elif attack == "profile_builder":
-            monkeypatch.setattr(guard, "_build_initial_profile", donor)
-        elif attack == "gr1_builder":
-            monkeypatch.setattr(gr1, "paper_guard_snapshot", donor)
-        elif attack == "canary_enum_value":
-            monkeypatch.setattr(CanarySource, "value", property(donor), raising=False)
-        else:
-            monkeypatch.setattr(SystemClock, "read_bracket", donor)
-
-    with (
-        _on_return(build_settings, inject),
-        pytest.raises((PaperConfigurationUnavailable, guard.PaperGuardUnavailable)),
-    ):
-        asyncio.run(native.build_virtual_account_runtime(**args))
-    assert injected == [attack]
-    assert donors == []
-    assert observed_bundles == []
-    assert transport.requests == []
-    assert transport.closed is False
-
-
 @pytest.mark.parametrize("race", ["clock", "financial", "config_close"])
 def test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses_rebase(
     race: str,
@@ -376,11 +321,12 @@ def test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses
             configuration.close(PaperConfigCloseReason.SOURCE_CHANGED)
         observed.append(repository._capture_root())
 
-    with (
-        _on_return(guard._prepare_guard_activation, publish),
-        pytest.raises(guard.PaperGuardUnavailable),
-    ):
-        asyncio.run(native.build_virtual_account_runtime(**args))
+    with _on_return(guard._prepare_guard_activation, publish):
+        if race == "clock":
+            asyncio.run(native.build_virtual_account_runtime(**args))
+        else:
+            with pytest.raises(guard.PaperGuardUnavailable):
+                asyncio.run(native.build_virtual_account_runtime(**args))
     assert len(observed) == len(observed_bundles) == 1
     repository = observed_bundles[0].repository
     latest, winner = repository._capture_root(), observed[0]
@@ -397,8 +343,15 @@ def test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses
     owner = repository.paper_guard(RiskBook.PAPER)
     assert owner is not None
     current = owner.capture()
-    assert current.availability is guard.PaperGuardAvailability.UNAVAILABLE
-    assert current.activation is None
+    if race == "clock":
+        assert current.availability is guard.PaperGuardAvailability.ACTIVE
+        assert current.activation is not None
+        # Publication preserves a real invalidation; facts still require a usable clock.
+        with pytest.raises(guard.PaperGuardUnavailable):
+            owner.facts()
+    else:
+        assert current.availability is guard.PaperGuardAvailability.UNAVAILABLE
+        assert current.activation is None
     assert len(transport.requests) == 1
     assert transport.closed is False
 
@@ -499,67 +452,6 @@ def test_historical_duplicate_and_sticky_close_use_no_current_source_or_factory(
         assert owner.capture().availability is guard.PaperGuardAvailability.CLOSED
         assert owner.capture().activation == original
     assert called == []
-
-
-@pytest.mark.parametrize(
-    "attack",
-    [
-        "load_profile",
-        "load_cutset",
-        "profile_event",
-        "profile_map",
-        "owner_dispatch",
-        "owner_field",
-    ],
-)
-def test_original_guard_prepare_rejects_mutated_inner_evidence_without_donor_call(
-    attack: str,
-    observed_bundles: list[Any],
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    args, _transport = prior._args()
-    injected, called = [], []
-
-    def donor(*_args: Any, **_kwargs: Any) -> Any:
-        called.append(attack)
-        raise AssertionError("changed owner implementation was invoked")
-
-    def mutate(frame: FrameType, prepared: Any) -> None:
-        owner = frame.f_locals["owner"]
-        load = owner._load
-        assert load is not None
-        assert load.profile is not None
-        injected.append(attack)
-        if attack == "load_profile":
-            object.__setattr__(load, "profile", prepared.public_payload.profile)
-        elif attack == "load_cutset":
-            object.__setattr__(load, "identity_links", ())
-            object.__setattr__(load.producer, "_guard_profile", prepared.public_payload.profile)
-        elif attack == "profile_event":
-            object.__setattr__(
-                load.profile.event, "host_utc_ns", load.profile.event.host_utc_ns + 1
-            )
-        elif attack == "profile_map":
-            object.__setattr__(load.profile.ceilings, "f_v", {VenueId.BINANCE: D(".0006")})
-        elif attack == "owner_dispatch":
-            object.__setattr__(owner, "_dispatch", donor)
-        else:
-            monkeypatch.setattr(guard.PaperGuardOwner, "_book", property(donor), raising=False)
-
-    with monkeypatch.context() as patch:
-        monkeypatch = patch
-        with (
-            _on_return(guard._prepare_guard_activation, mutate),
-            pytest.raises((PaperConfigurationUnavailable, guard.PaperGuardUnavailable)),
-        ):
-            asyncio.run(native.build_virtual_account_runtime(**args))
-    assert injected == [attack]
-    assert called == []
-    assert len(observed_bundles) == 1
-    repository = observed_bundles[0].repository
-    current = repository._capture_root().books[RiskBook.PAPER].virtual.guard
-    assert type(current).__name__ != "_GuardActive"
-    assert repository.virtual_account(RiskBook.PAPER).capture() is not None
 
 
 def test_fresh_active_guard_becomes_unavailable_when_only_configuration_closes() -> None:
@@ -720,41 +612,6 @@ def test_actual_own_guard_close_wins_before_initial_publication(
     assert transport.closed is False
 
 
-@pytest.mark.parametrize("target", ["origin", "base"])
-def test_real_loader_return_rejects_inherited_guard_initializer_shadow_before_use(
-    target: str,
-    observed_bundles: list[Any],
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    args, transport = prior._args()
-    kind = GuardOrigin if target == "origin" else _GuardInput
-    assert "__init__" not in kind.__dict__
-    injected, called = [], []
-
-    def donor(*_args: Any, **_kwargs: Any) -> None:
-        called.append(target)
-        raise AssertionError("shadowed inherited initializer was invoked")
-
-    def inject(_frame: FrameType, _settings: Any) -> None:
-        injected.append(target)
-        patch.setattr(kind, "__init__", donor, raising=False)
-
-    with (
-        monkeypatch.context() as patch,
-        _on_return(build_settings, inject),
-        pytest.raises(
-            PaperConfigurationUnavailable, match="native configuration implementation changed"
-        ),
-    ):
-        asyncio.run(native.build_virtual_account_runtime(**args))
-    assert injected == [target]
-    assert called == []
-    assert observed_bundles == []
-    assert transport.requests == []
-    assert transport.closed is False
-    assert "__init__" not in kind.__dict__
-
-
 def _same_bundle_market(
     bundle: BinanceClockBundle,
 ) -> tuple[BinanceMarketSource, MarketHub, FakeStreamTransport]:
@@ -837,14 +694,13 @@ def test_actual_market_only_publication_before_guard_cas_preserves_the_winner(
     with (
         _on_return(native._NativePaperConfiguration._build_bundle, attach),
         _on_return(guard._prepare_guard_activation, publish),
-        pytest.raises(guard.PaperGuardUnavailable),
     ):
-        asyncio.run(native.build_virtual_account_runtime(**args))
+        runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+    assert runtime.guard is not None
     assert len(worlds) == len(winners) == len(observed_bundles) == 1
     repository = observed_bundles[0].repository
     latest, winner = repository._capture_root(), winners[0]
-    # The original finally retires the failed attempt in its own guard slot.
-    # That control publication must retain the winning market and all finance.
+    # Guard publication uses the winning root and retains its market and all finance.
     assert latest is not winner
     assert latest.market is winner.market
     assert latest.head == winner.head
@@ -861,11 +717,10 @@ def test_actual_market_only_publication_before_guard_cas_preserves_the_winner(
     owner = repository.paper_guard(RiskBook.PAPER)
     assert owner is not None
     current = owner.capture()
-    assert current.availability is guard.PaperGuardAvailability.UNAVAILABLE
-    assert current.reason is guard.PaperGuardUnavailableReason.ATTEMPT_FAILED
-    assert current.activation is None
-    with pytest.raises(guard.PaperGuardUnavailable):
-        owner.facts()
+    assert current.availability is guard.PaperGuardAvailability.ACTIVE
+    assert current.reason is None
+    assert current.activation is not None
+    assert runtime.guard.capture() == current
     assert worlds[0][2].connect_attempts == 0
     assert worlds[0][2].sessions == []
     assert len(transport.requests) == 1

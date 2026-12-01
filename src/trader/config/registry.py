@@ -181,6 +181,20 @@ def _h_never(owner: str, *prefixes: str, note: str = "") -> tuple[NamespaceRule,
 # AR-P-00 says the exit keys are "class H, never AI-reachable" and DP section 6 calls the
 # ``setup.*`` keys class H. ``test_documented_names.py`` compares this table with GL 2.14.
 NAMESPACE_RULES: Final[tuple[NamespaceRule, ...]] = (
+    NamespaceRule(
+        "exec.manual.symbol_lock",
+        KeyClass.H,
+        AiReach.NEVER,
+        "EXECUTION",
+        human_rows_only=True,
+    ),
+    NamespaceRule(
+        "exec.gate.",
+        KeyClass.H,
+        AiReach.NEVER,
+        "EXECUTION",
+        human_rows_only=True,
+    ),
     *_h_never("SECURITY", "sec.", "privacy."),
     *_h_never(
         "EXECUTION",

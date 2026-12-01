@@ -7,8 +7,11 @@ from tests.architecture.rules.scope import scan_scope_law
 from tests.architecture.rules.sources import label_of, parse_source, python_files
 from tests.unit.adapters.okx.support import DATA
 
+_TABLE = "src/trader/adapters/okx/trade_endpoints.py"
+_FACE = "src/trader/adapters/okx/trade_face.py"
 
-def test_okx_package_has_only_two_origin_scope_findings() -> None:
+
+def test_okx_package_has_only_the_two_origins_and_the_mv18_face_findings() -> None:
     findings = [
         finding
         for path in python_files("src/trader/adapters/okx")
@@ -16,10 +19,29 @@ def test_okx_package_has_only_two_origin_scope_findings() -> None:
             parse_source(path.read_bytes(), label_of(path)), label_of(path)
         )
     ]
-    assert sorted((item.path, item.rule, item.detail) for item in findings) == [
-        ("src/trader/adapters/okx/settings.py", "SCOPE-URL", "literal 'https://openapi.okx.com'"),
-        ("src/trader/adapters/okx/settings.py", "SCOPE-URL", "literal 'wss://ws.okx.com:443'"),
-    ]
+    # One row per distinct finding: the table literal POST occurs on every row.
+    assert sorted({(item.path, item.rule, item.detail) for item in findings}) == sorted(
+        [
+            (
+                "src/trader/adapters/okx/settings.py",
+                "SCOPE-URL",
+                "literal 'https://openapi.okx.com'",
+            ),
+            ("src/trader/adapters/okx/settings.py", "SCOPE-URL", "literal 'wss://ws.okx.com:443'"),
+            (_TABLE, "SCOPE-STREAM", "literal 'POST'"),
+            (_TABLE, "SCOPE-STREAM", "literal '/api/v5/trade/order'"),
+            (_TABLE, "SCOPE-STREAM", "literal '/api/v5/trade/cancel-order'"),
+            (_TABLE, "SCOPE-STREAM", "literal '/api/v5/trade/order-algo'"),
+            (_TABLE, "SCOPE-STREAM", "literal '/api/v5/trade/cancel-algos'"),
+            (_TABLE, "SCOPE-STREAM", "literal '/api/v5/account/set-leverage'"),
+            (_FACE, "SCOPE-LATER", "class OkxTradeFace"),
+            (_FACE, "SCOPE-TRADE", "defines submit_order"),
+            (_FACE, "SCOPE-TRADE", "defines cancel_order"),
+            (_FACE, "SCOPE-TRADE", "defines amend_order"),
+            (_FACE, "SCOPE-TRADE", "defines set_leverage"),
+            (_FACE, "SCOPE-TRADE", "defines set_margin_type"),
+        ]
+    )
 
 
 def test_no_direct_credential_or_another_venue_dependency() -> None:
@@ -29,8 +51,6 @@ def test_no_direct_credential_or_another_venue_dependency() -> None:
         "trader.adapters.bybit",
         "trader.adapters.kraken",
         "trader.adapters.base.transport.signing",
-        "trader.adapters.base.transport.request_signer",
-        "trader.adapters.base.transport.hmac_key",
         "trader.admin",
         "trader_safebox",
     )

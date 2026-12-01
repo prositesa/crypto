@@ -210,9 +210,9 @@ OTHER_DEFAULTS: Final[Mapping[str, object]] = MappingProxyType(
         "data.max_age_ms.depth_snapshot": 5000,
         "data.max_age_ms.instrument_spec": 3_600_000,
         "recon.account_max_age_ms": 10_000,
-        "exec.risk.max_verdict_age_ms": 5000,  # moved unchanged from the deferred table
+        "exec.risk.max_verdict_age_ms": 30_000,  # user APPROVAL-VALIDITY-30S-20261122 (was 15000)
         "exec.intent.ttl_s": 60,  # moved unchanged from the deferred table
-        "risk.guard.facts_max_age_ms": 3000,  # plan amendment 8
+        "risk.guard.facts_max_age_ms": 10_000,  # user GUARD-AGE-10S-20261121 (was 3000)
         "risk.guard.fence_margin": D("0.02"),
         "risk.guard.authority_margin_ms": 2000,
     }
@@ -975,7 +975,10 @@ def test_k9_the_two_moved_keys_left_the_deferred_table_with_their_defaults(name:
 
 def test_k9_their_deferred_neighbours_stay_deferred() -> None:
     names = {row.name for row in DEFERRED_KEYS}
-    assert {"exec.intent.max_revisions", "exec.report_wait_ms", "paper.fee.*"} <= names
+    assert {"paper.fee.*"} <= names
+    for name, expected in (("exec.intent.max_revisions", 3), ("exec.report_wait_ms", 8000)):
+        assert name not in names
+        assert REGISTRY.resolve(name).default.value == expected
 
 
 # --- K12: the exchange account setup is still never configuration --------------------------------

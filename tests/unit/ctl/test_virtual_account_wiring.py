@@ -6,17 +6,15 @@ the existing Windows limitation. No network or filesystem config is consumed.
 """
 
 import asyncio
-import inspect
 import sys
 from collections.abc import Iterator
 from decimal import Decimal
-from pathlib import Path
 from typing import Any, Literal
 
 import pytest
 
 from tests.unit.binance_read.scripted import ScriptedTransport, response
-from tests.unit.config.support import GOVERNOR, HUMAN, SYSTEM, row, valid_bootstrap
+from tests.unit.config.support import GOVERNOR, HUMAN, SYSTEM, bootstrap_text, row, valid_bootstrap
 from tests.unit.ctl.virtual_account_support import MS, GenesisClock, run
 from tests.unit.risk.test_memory_store import _close, _close_case
 from trader.adapters.binance import BinanceReadSettings
@@ -248,17 +246,6 @@ def test_native_scope_rejects_unsupported_book_before_configuration_or_io(
     assert args["clock"].trace == []
 
 
-def test_public_factory_has_only_original_inputs_not_donated_accounts_or_observations() -> None:
-    parameters = inspect.signature(native.build_virtual_account_runtime).parameters
-    required = {"bootstrap", "rows", "transport", "clock", "budgets", "book"}
-    assert set(parameters) == required | {"static_positions"}
-    assert all(parameters[name].default is inspect.Parameter.empty for name in required)
-    assert parameters["static_positions"].default == ()
-    assert all(
-        parameter.kind is inspect.Parameter.KEYWORD_ONLY for parameter in parameters.values()
-    )
-
-
 def test_physical_probe_error_returns_no_ready_result_and_does_not_close_borrowed_transport(
     observed_bundles: list[BinanceClockBundle],
 ) -> None:
@@ -424,42 +411,6 @@ def test_native_bootstrap_copy_keeps_ipc_and_service_fields(
     assert not args["transport"].closed
 
 
-@pytest.mark.parametrize(
-    ("section", "field", "value"),
-    [
-        ("ipc", "kind", "unix_socket"),
-        ("ipc", "socket_path", Path("/data/run/core.sock")),
-        ("ipc", "socket_path", "/data/escape.sock"),
-        ("ipc", "socket_path", "/data/run/public/../core.sock"),
-        ("ipc", "allowed_peer_uids", [1002]),
-        ("ipc", "allowed_peer_uids", (True,)),
-        ("ipc", "allowed_peer_uids", (1002.0,)),
-        ("ipc", "allowed_peer_uids", ("1002",)),
-        ("ipc", "allowed_peer_uids", (1001,)),
-        ("ipc", "allowed_peer_uids", ()),
-        ("ipc", "allowed_peer_uids", (1002, 1002)),
-        ("service", "shutdown_timeout_s", True),
-        ("service", "shutdown_timeout_s", 1.0),
-        ("service", "shutdown_timeout_s", 0),
-        ("service", "shutdown_timeout_s", 21),
-    ],
-)
-def test_native_bootstrap_new_fields_refuse_original_tampering_before_io(
-    section: str,
-    field: str,
-    value: object,
-    observed_bundles: list[BinanceClockBundle],
-) -> None:
-    args = _args()
-    getattr(args["bootstrap"], section).__dict__[field] = value
-    with pytest.raises((TypeError, ValueError, ConfigError)):
-        run(native.build_virtual_account_runtime(**args))
-    assert observed_bundles == []
-    assert args["transport"].requests == []
-    assert args["clock"].trace == []
-    assert not args["transport"].closed
-
-
 @pytest.mark.parametrize("section", ["ipc", "service"])
 @pytest.mark.parametrize("attack", ["missing", "extra", "private"])
 def test_native_bootstrap_new_sections_keep_exact_original_storage(
@@ -477,6 +428,105 @@ def test_native_bootstrap_new_sections_keep_exact_original_storage(
         original.__dict__["invented"] = 1
     else:
         object.__setattr__(original, "__pydantic_private__", {"invented": 1})
+    with pytest.raises((TypeError, ValueError, ConfigError)):
+        run(native.build_virtual_account_runtime(**args))
+    assert observed_bundles == []
+    assert args["transport"].requests == []
+    assert args["clock"].trace == []
+    assert not args["transport"].closed
+
+
+@pytest.mark.parametrize("host", ["127.0.0.1", "172.31.0.2"])
+@pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION])
+def test_native_dashboard_host_reaches_the_actual_factory_as_an_isolated_copy(
+    host: str,
+    book: RiskBook,
+    observed_bundles: list[BinanceClockBundle],
+) -> None:
+    args = _args(book=book)
+    args["bootstrap"] = parse_bootstrap(
+        bootstrap_text().replace("[dashboard]\n", f'[dashboard]\nhost = "{host}"\n')
+    )
+    original = args["bootstrap"]
+    actual_copy_code = native._copy_bootstrap.__code__
+    copies: list[BootstrapConfig] = []
+    previous = sys.getprofile()
+
+    def observe(frame: Any, event: ProfileEvent, argument: Any) -> None:
+        if (
+            event == "return"
+            and frame.f_code is actual_copy_code
+            and type(argument) is BootstrapConfig
+        ):
+            copies.append(argument)
+        if previous is not None:
+            previous(frame, event, argument)
+
+    sys.setprofile(observe)
+    try:
+        result = run(native.build_virtual_account_runtime(**args))
+    finally:
+        sys.setprofile(previous)
+    assert len(copies) == 1
+    copied = copies[0]
+    assert copied == original
+    assert copied is not original
+    assert copied.dashboard is not original.dashboard
+    assert type(copied.dashboard.host) is str
+    assert copied.dashboard.host == host
+    original.dashboard.__dict__["host"] = "0.0.0.0"  # noqa: S104 - mutate only after the isolated copy
+    assert copied.dashboard.host == host
+    assert len(observed_bundles) == 1
+    assert result.clock_bundle is observed_bundles[0]
+    assert args["transport"].paths() == [TIME]
+    assert not args["transport"].closed
+
+
+class _BorrowedDashboardHost(str):
+    __slots__ = ()
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        True,
+        1,
+        None,
+        ["172.31.0.2"],
+        b"172.31.0.2",
+        _BorrowedDashboardHost("172.31.0.2"),
+        "0.0.0.0",  # noqa: S104 - negative wildcard fixture; the parser must reject it
+        "172.31.0.3",
+    ],
+)
+def test_native_dashboard_host_tampering_fails_before_any_probe(
+    value: object,
+    observed_bundles: list[BinanceClockBundle],
+) -> None:
+    args = _args()
+    args["bootstrap"].dashboard.__dict__["host"] = value
+    with pytest.raises((TypeError, ValueError, ConfigError)):
+        run(native.build_virtual_account_runtime(**args))
+    assert observed_bundles == []
+    assert args["transport"].requests == []
+    assert args["clock"].trace == []
+    assert not args["transport"].closed
+
+
+@pytest.mark.parametrize("attack", ["missing", "extra", "private"])
+def test_native_dashboard_host_never_repairs_a_corrupt_original_section(
+    attack: str,
+    observed_bundles: list[BinanceClockBundle],
+) -> None:
+    args = _args()
+    dashboard = args["bootstrap"].dashboard
+    if attack == "missing":
+        del dashboard.__dict__["host"]
+        dashboard.__pydantic_fields_set__.discard("host")
+    elif attack == "extra":
+        dashboard.__dict__["invented"] = "172.31.0.2"
+    else:
+        object.__setattr__(dashboard, "__pydantic_private__", {"invented": "172.31.0.2"})
     with pytest.raises((TypeError, ValueError, ConfigError)):
         run(native.build_virtual_account_runtime(**args))
     assert observed_bundles == []

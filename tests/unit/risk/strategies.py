@@ -1568,6 +1568,13 @@ def _oracle_row(  # noqa: PLR0913 - the raw facts of one row
     )
 
 
+def _legacy_working_price(entry: object) -> Decimal:
+    """The original oracle reads the original LIMIT-only entry fixture."""
+    if not isinstance(entry, WorkingEntry):
+        raise TypeError("the original oracle requires a legacy working-entry price")
+    return entry.price
+
+
 def oracle_rows(inputs: RiskInputs, *, stale: Collection[VenueId] = ()) -> tuple[OracleRow, ...]:
     """Every bet of ``inputs`` in exact arithmetic, from the raw facts and the plan's formulas
     alone (P4 R7 with zero fees; rule MV-0): a position at its mark, a working entry at its
@@ -1607,7 +1614,7 @@ def oracle_rows(inputs: RiskInputs, *, stale: Collection[VenueId] = ()) -> tuple
                 kind=ExposureKind.WORKING_ENTRY,
                 side=entry.direction,
                 quantity=entry.quantity,
-                price=entry.price,
+                price=_legacy_working_price(entry),
                 stop=entry.stop_price,
                 margin=None,
                 leverage=1,
@@ -1633,11 +1640,21 @@ def oracle_rows(inputs: RiskInputs, *, stale: Collection[VenueId] = ()) -> tuple
     return tuple(rows)
 
 
+def _legacy_decimal(value: object) -> Decimal:
+    """These original fixture/oracle operations accept their original Decimal operands."""
+    if not isinstance(value, Decimal):
+        raise TypeError("the original fixture requires a legacy Decimal balance")
+    return value
+
+
 def oracle_equity(inputs: RiskInputs, venues: Collection[VenueId]) -> Fraction:
     """The sum over ``venues`` of each USDT pool's ``min(wallet, margin balance)`` (USDT at 1)."""
     return sum(
         (
-            min(Fraction(pool.wallet_balance), Fraction(pool.margin_balance))
+            min(
+                Fraction(_legacy_decimal(pool.wallet_balance)),
+                Fraction(_legacy_decimal(pool.margin_balance)),
+            )
             for account in inputs.accounts
             if account.venue_id in venues
             for pool in account.pools

@@ -1,3 +1,4 @@
+# ruff: noqa: SLF001 -- Native repository calls the actual configured fee, risk and guard owners.
 """Phase 4 memory repository; durable recovery belongs to Phase 5.
 
 One injected instance owns the book admission locks and the shared audit head.
@@ -24,23 +25,26 @@ and the tap must stand at the store's head (a refusal is AuditTapRefused).
 It grants no runtime allocation, dispatch or durable restoration authority.
 """
 
+from _thread import LockType
 from asyncio import Lock as AdmissionLock
 from collections import Counter
 from collections.abc import Callable, Mapping
 from contextlib import AbstractAsyncContextManager
-from dataclasses import dataclass, fields, is_dataclass, replace
+from dataclasses import dataclass, field, fields, is_dataclass, replace
 from decimal import Decimal
 from fractions import Fraction
 from math import gcd
 from threading import Lock
-from types import FunctionType, MappingProxyType
-from typing import TYPE_CHECKING, Final, Literal
+from types import MappingProxyType
+from typing import TYPE_CHECKING, Final, Literal, Protocol, TypeGuard
 
 from pydantic import BaseModel, TypeAdapter
 
 from trader.risk.cash import (
+    NativePendingOverlap,
     OpeningCashRequirement,
     PayingPool,
+    native_paper_pending_overlap,
     opening_cash_requirement_from_context,
     rederived_native_amount,
 )
@@ -56,21 +60,22 @@ from trader.risk.clock_source import (
 )
 from trader.risk.market_source import OwnedMarketController, _OwnedMarket
 from trader.risk.paper_config import (
+    NativePaperConfigurationOwner,
     PaperConfigurationOwner,
     _ConfigActive,
-    _NativeIdentityLink,
-    _NativeStorage,
-    _RiskSlotSnapshot,
 )
+from trader.risk.replay_scope import _decode_replayed_context as _scoped_decode_replayed_context
 from trader.risk.reservations import (
     Dispatch,
+    End,
     Fill,
     LifecycleEvent,
     Revoke,
+    Slice,
     Terminal,
     Unknown,
+    _reservation_from_replayed,
     lifecycle_transition,
-    reservation_spec_from_context,
 )
 from trader.risk.virtual_account import (
     VirtualAccount,
@@ -82,10 +87,16 @@ from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import ClockOffsetEstimator, ClockOffsetSnapshot, OffsetEstimate
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.exchange_models import Side as OrderSide
-from trader_domain.paper_config import PaperFeeSelection
+from trader_domain.guard_wire import GuardFacts
+from trader_domain.paper_financial import native_paper_projection
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_inputs import Count, FeeRates, ReservationView
+from trader_domain.risk_inputs import (
+    Count,
+    PaperPoolBalance,
+    ReservationView,
+    pool_fraction,
+)
 from trader_domain.risk_intent import NEW_TRADE, IntentEffect, RiskBook, TradeIntent
 from trader_domain.risk_ports import (
     AuditSink,
@@ -106,7 +117,11 @@ from trader_domain.risk_records import (
     plain_object,
     verify_chain,
 )
-from trader_domain.risk_replay import DecisionContextV2
+from trader_domain.risk_replay import (
+    DecisionContextV2,
+    DecisionContextV3,
+    decode_decision_context,
+)
 from trader_domain.risk_reservations import (
     OrderBinding,
     ReservationConflict,
@@ -129,13 +144,7 @@ if TYPE_CHECKING:
     from trader.risk.paper_guard import (
         PaperGuardOwner,
         _GuardActive,
-        _GuardCommitCutset,
-        _GuardCommitSlots,
     )
-    from trader_domain.guard_wire import CeilingView, GuardFacts
-    from trader_domain.risk_evaluate import EvaluationPolicy
-    from trader_domain.risk_inputs import GuardOrigin
-    from trader_domain.risk_limits import RiskLimitSet
 
 
 type AuditItem = RiskEventRecord | RiskStateRecord | RiskCheckRecord
@@ -216,12 +225,34 @@ class BookSnapshot:
 
 @dataclass(frozen=True, slots=True)
 class ContextBinding:
-    """Supplied references, atomically associated with the final record on commit."""
+    """Supplied references, atomically associated with the final record on commit.
+
+    ``decoded`` is the validated context object the judge built these exact bytes from, kept
+    for later in-process readers (the recheck, TX1, TX2) so none decodes the bytes again on the
+    event loop (DECODE-ONCE-AT-BOUNDARY-20261121; measured DIAG-NATIVE-WATCH-3d04dd4d-B: one
+    recheck decode held the router's loop 3.3 s). It is None for bytes read back from disk,
+    which ``bound_decision_context`` decodes and checks at that boundary. It never takes part
+    in equality, hashing or persistence; the commit still replays the bytes themselves.
+    """
 
     context_bytes: bytes
     context_hash: str
     release_sha256: str
     record_hash: str
+    decoded: DecisionContextV2 | DecisionContextV3 | None = field(
+        default=None, compare=False, repr=False
+    )
+
+
+def bound_decision_context(binding: ContextBinding) -> DecisionContextV2 | DecisionContextV3:
+    """The binding's validated context: the judge's own object for an in-process decision, else
+    the bytes decoded and checked against their hash (a receipt restored from disk)."""
+    decoded = binding.decoded
+    if decoded is not None and decoded.context_hash == binding.context_hash:
+        return decoded
+    return decode_decision_context(
+        binding.context_bytes, expected_context_hash=binding.context_hash
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -261,6 +292,24 @@ class CashPublication:
 
 
 @dataclass(frozen=True, slots=True)
+class PaperCashPublication:
+    """Native PAPER exact cash calculation evidence, never publication authority.
+
+    Raw available cash remains intact. Credits cite uniquely matched pending IM;
+    comparing total against raw plus credits charges max(IM,H) exactly once.
+    """
+
+    before: AdmissionStamp
+    baseline_record_hash: str
+    requirement: OpeningCashRequirement
+    prior_holds: tuple[CashHoldView, ...]
+    available_native: Fraction
+    held_native: Fraction
+    total_native: Fraction
+    pending_overlaps: tuple[NativePendingOverlap, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class DecisionReceipt:
     """The original committed result. Retry never renews its TTL or coordinates."""
 
@@ -273,7 +322,7 @@ class DecisionReceipt:
     context: ContextBinding | None
     states_after: tuple[RiskState, ...]
     ledger_after: ReservationLedger
-    cash: CashPublication | None
+    cash: CashPublication | PaperCashPublication | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -354,7 +403,7 @@ class CashBudgetRejected:
     reason: RiskCode | Literal["SOURCE_CHANGED"]
     detail: str
     paying_pool: PayingPool | None
-    available_native: Decimal | None
+    available_native: Decimal | Fraction | None
     held_native: Fraction | None
     new_native: Decimal | None
     baseline_record_hash: str
@@ -402,6 +451,41 @@ class _Root:
     records: tuple[bytes, ...]
     clock: _OwnedClock
     market: _OwnedMarket | None
+
+
+class NativeRiskRepository(Protocol):
+    """Existing native repository ABI, admitted by exact owner kind at composition."""
+
+    _root: _Root
+    _publication: LockType
+
+    @property
+    def _paper_configurations(
+        self,
+    ) -> Mapping[RiskBook, PaperConfigurationOwner | NativePaperConfigurationOwner]: ...
+    @property
+    def _clock_controller(self) -> "OwnedClockController": ...
+    def clock_source(self) -> "OwnedClockController": ...
+    def market_source(self) -> OwnedMarketController: ...
+    def virtual_account(self, book: RiskBook) -> VirtualAccount | None: ...
+    def paper_configuration(
+        self, book: RiskBook
+    ) -> PaperConfigurationOwner | NativePaperConfigurationOwner | None: ...
+    def paper_guard(self, book: RiskBook) -> "PaperGuardOwner | None": ...
+    def is_durable(self) -> bool: ...
+    def admission(self, book: RiskBook) -> AbstractAsyncContextManager[None]: ...
+    def _capture_root(self) -> _Root: ...
+    @staticmethod
+    def _current(root: _Root, book: RiskBook) -> AdmissionStamp: ...
+    def read(self, book: RiskBook) -> BookSnapshot | None: ...
+    def lookup(self, request: DecisionRequest) -> DecisionReceipt | None: ...
+    def load_context(self, record_hash: str) -> AnchoredDecision | None: ...
+    def commit(self, unit: PreparedDecision) -> Committed | Stale | CashBudgetRejected: ...
+    def apply_lifecycle(
+        self, book: RiskBook, expected: AdmissionStamp, event: LifecycleEvent
+    ) -> LifecycleApplied | Stale: ...
+    def commit_state_events(self, unit: PreparedStateEvents) -> StateEventsCommitted | Stale: ...
+    def expire_due(self, book: RiskBook, now_utc_ns: int) -> LifecycleApplied | None: ...
 
 
 def _same_shape(left: object, right: object) -> bool:
@@ -572,6 +656,15 @@ def _lifecycle(value: LifecycleEvent) -> LifecycleEvent:
         return Terminal(value.reservation_id, _fact(value.event))
     if type(value) is Revoke:
         return Revoke(value.reservation_id, value.now_utc_ns)
+    return _schedule_lifecycle(value)
+
+
+def _schedule_lifecycle(value: LifecycleEvent) -> LifecycleEvent:
+    """Detach a TWAP schedule's Slice or End (P5 E14) like every other exact event."""
+    if type(value) is Slice:
+        return Slice(value.reservation_id, _fact(value.event))
+    if type(value) is End:
+        return End(value.reservation_id, _fact(value.event))
     raise InvalidCommit("exact lifecycle event required")
 
 
@@ -680,6 +773,7 @@ def _context(value: ContextBinding | None) -> ContextBinding | None:
             _HASH.validate_python(value.context_hash, strict=True),
             _HASH.validate_python(value.release_sha256, strict=True),
             _HASH.validate_python(value.record_hash, strict=True),
+            value.decoded,
         )
     except ValueError as exc:
         raise InvalidCommit("invalid context reference") from exc
@@ -722,7 +816,9 @@ def _cash_views(book: _Book) -> tuple[CashHoldView, ...]:
     )
 
 
-def _cash_copy(value: CashPublication | None) -> CashPublication | None:
+def _cash_copy(
+    value: CashPublication | PaperCashPublication | None,
+) -> CashPublication | PaperCashPublication | None:
     if value is None:
         return None
     original = value.requirement
@@ -744,6 +840,66 @@ def _cash_copy(value: CashPublication | None) -> CashPublication | None:
     held, total = _fraction(value.held_native), _fraction(value.total_native)
     if held is None or total is None:
         raise InvalidCommit("cash publication requires exact nonnegative amounts")
+    if isinstance(value, PaperCashPublication):
+        available = _fraction(value.available_native)
+        if available is None or requirement.paying_pool.book is not RiskBook.PAPER:
+            raise InvalidCommit("native cash requires exact nonnegative PAPER cash")
+        context = decode_decision_context(
+            requirement.context_bytes, expected_context_hash=requirement.expected_context_hash
+        )
+        if type(context) is not DecisionContextV3:
+            raise InvalidCommit("native cash requires its original v3 evidence")
+        cut = native_paper_projection(context.payload.native_paper).cut
+        if available != _available_native(
+            context, requirement.paying_pool
+        ) or total != held + Fraction(requirement.native_amount):
+            raise InvalidCommit("native cash budget changed its exact captured operands")
+        identities = [row.reservation_id for row in value.pending_overlaps]
+        if len(set(identities)) != len(identities):
+            raise InvalidCommit("native pending margin cannot be credited twice")
+        copied = []
+        for overlap in value.pending_overlaps:
+            charged = tuple(
+                hold.native_amount
+                for hold in value.prior_holds
+                if hold.reservation_id == overlap.reservation_id
+                and hold.paying_pool == requirement.paying_pool
+            )
+            if charged != (overlap.charged_hold,):
+                raise InvalidCommit("native cash overlap changed its independently proved hold")
+            items = tuple(
+                item
+                for item in cut.inputs.reservation_ledger.items
+                if item.spec.original.reservation_id == overlap.reservation_id
+            )
+            if len(items) != 1:
+                raise InvalidCommit("native cash credit lost its original reservation")
+            credit = native_paper_pending_overlap(
+                context, requirement.paying_pool, items[0], overlap.charged_hold
+            )
+            if credit is None or credit != overlap:
+                raise InvalidCommit("native cash credit changed its original source")
+            copied.append(credit)
+        return PaperCashPublication(
+            _stamp(value.before),
+            value.baseline_record_hash,
+            requirement,
+            tuple(
+                CashHoldView(
+                    hold.reservation_id,
+                    hold.record_hash,
+                    hold.context_hash,
+                    hold.release_sha256,
+                    _pool(hold.paying_pool),
+                    hold.native_amount,
+                )
+                for hold in value.prior_holds
+            ),
+            available,
+            held,
+            total,
+            tuple(copied),
+        )
     return CashPublication(
         _stamp(value.before),
         value.baseline_record_hash,
@@ -765,7 +921,21 @@ def _cash_copy(value: CashPublication | None) -> CashPublication | None:
     )
 
 
-def _receipt(value: DecisionReceipt) -> DecisionReceipt:
+def _receipt(
+    value: DecisionReceipt,
+    *,
+    state_copy: Callable[[RiskState], RiskState] | None = None,
+    shared_cash: bool = False,
+) -> DecisionReceipt:
+    """A distinct copy of ``value``.
+
+    ``shared_cash`` (VALIDATE-AT-BOUNDARY, CASH-ONCE-AT-BOUNDARY-20261121): ``value`` is a
+    receipt of this process's own Root, whose frozen cash publication was validated where it
+    entered (built by ``_cash_for`` at its commit, or restored through ``_checked_receipt``);
+    the copy shares it instead of re-deriving the opening cash requirement, which decodes and
+    replays the whole decision context (measured DIAG-NATIVE-RECHECK-70de31e4-B: 3.2 s of the
+    router's event loop per recheck lookup). Bytes read back from disk keep the full check.
+    """
     request, _, content = _request(value.request)
     return DecisionReceipt(
         request,
@@ -775,9 +945,12 @@ def _receipt(value: DecisionReceipt) -> DecisionReceipt:
         _model(GateAnswer, value.answer),
         tuple(_record(record) for record in value.records),
         _context(value.context),
-        tuple(_state(state) for state in value.states_after),
+        tuple(
+            _state(state) if state_copy is None else state_copy(state)
+            for state in value.states_after
+        ),
         _ledger(value.ledger_after),
-        _cash_copy(value.cash),
+        value.cash if shared_cash else _cash_copy(value.cash),
     )
 
 
@@ -840,12 +1013,16 @@ def _audit(
 
 
 def _states(
-    book: _Book, updates: tuple[RiskState, ...], audited: tuple[AuditItem, ...]
+    book: _Book,
+    updates: tuple[RiskState, ...],
+    audited: tuple[AuditItem, ...],
+    *,
+    state_copy: Callable[[RiskState], RiskState] | None = None,
 ) -> tuple[RiskState, ...]:
     """The book's states with ``updates`` applied, each paired with its one state record among
     ``audited``: a decision's records before its check record, or a state unit's records."""
     _tuple(updates)
-    copied = tuple(_state(state) for state in updates)
+    copied = tuple(_state(state) if state_copy is None else state_copy(state) for state in updates)
     old = {state.scope: state for state in book.states}
     if len({state.scope for state in copied}) != len(copied):
         raise InvalidCommit("duplicate updated scope")
@@ -853,7 +1030,8 @@ def _states(
     for record in audited:
         if isinstance(record, RiskStateRecord):
             try:
-                recorded = _state(RiskState.model_validate(record.state))
+                parsed = RiskState.model_validate(record.state)
+                recorded = _state(parsed) if state_copy is None else state_copy(parsed)
             except (ValueError, TypeError, InvalidCommit) as exc:
                 raise AuditWriteError("invalid recorded state") from exc
             if recorded.scope in state_records:
@@ -1055,51 +1233,91 @@ def _check_context(
     if binding.record_hash != final.record_hash:
         raise InvalidCommit("context association names another final record")
     try:
-        context = DecisionContextV2.from_bytes(
-            binding.context_bytes, expected_context_hash=binding.context_hash
-        )
-        replayed = context.replay(
+        context = _replayed_context(binding, final, answer)
+        if executable:
+            _check_executable_context(context, binding, final, answer, states, ledger, installed)
+    except (ValueError, TypeError) as exc:
+        raise InvalidCommit("invalid full context association or local binding") from exc
+
+
+def _replayed_context(
+    binding: ContextBinding, final: AuditItem, answer: GateAnswer
+) -> DecisionContextV2 | DecisionContextV3:
+    # The original decode of the durable bytes and its checked replay against every external
+    # anchor. Inside one publish job the same exact bytes/anchors are verified once
+    # (REPLAY-ONCE-PER-PUBLISH-20261120); outside a job this is the full original each time.
+    context, replayed = _scoped_decode_replayed_context(
+        binding.context_bytes,
+        expected_context_hash=binding.context_hash,
+        expected_release_sha256=binding.release_sha256,
+        expected_record_bytes=final.to_json().encode("ascii"),
+    )
+    if canonical_bytes(plain_object(replayed.answer)) != canonical_bytes(plain_object(answer)):
+        raise InvalidCommit("context answer differs from candidate")
+    return context
+
+
+def _check_executable_context(
+    context: DecisionContextV2 | DecisionContextV3,
+    binding: ContextBinding,
+    final: AuditItem,
+    answer: GateAnswer,
+    states: tuple[RiskState, ...],
+    ledger: ReservationLedger,
+    installed: ReservationLedger,
+) -> None:
+    if isinstance(context, DecisionContextV3):
+        # Structural, so it precedes every state-dependent rule (pre-state, Phase 4 H1,
+        # reservations): no executable native PAPER context publishes until its native
+        # publication owner exists (the later source-binding refusal stays as well).
+        raise InvalidCommit("native PAPER publication owner is not installed")
+    _executable_context_kernel(context, binding, final, answer, states, ledger, installed)
+
+
+def _executable_context_kernel(
+    context: DecisionContextV2 | DecisionContextV3,
+    binding: ContextBinding,
+    final: AuditItem,
+    answer: GateAnswer,
+    states: tuple[RiskState, ...],
+    ledger: ReservationLedger,
+    installed: ReservationLedger,
+) -> None:
+    data = context.payload.decision
+    local = next((state for state in states if state.scope == data.pre_state.scope), None)
+    if local is None or canonical_bytes(plain_object(local)) != canonical_bytes(
+        plain_object(data.pre_state)
+    ):
+        raise InvalidCommit("context pre-state differs from its local CAS state slot")
+    projection = reservation_views(ledger)
+    if projection.blocks_new_increases:
+        raise InvalidCommit("unresolved H1 commitments block a new risk increase")
+    expected = data.inputs.model_copy(update={"reservations": projection.views})
+    if canonical_bytes(plain_object(data.inputs.canonical_snapshot())) != canonical_bytes(
+        plain_object(expected.canonical_snapshot())
+    ):
+        raise InvalidCommit("context omits or changes the complete base book reservations")
+    if answer.approval is not None:
+        # ONE-EVALUATION-AND-YIELD-20261121: the spec comes from the SAME checked replay of these
+        # exact bytes and anchors that _replayed_context verified in this publish job (measured
+        # DIAG-EVAL-e40aafc8-B: a second, unscoped replay ran here); outside a job it is the
+        # full original replay.
+        replayed_context, replayed = _scoped_decode_replayed_context(
+            binding.context_bytes,
             expected_context_hash=binding.context_hash,
             expected_release_sha256=binding.release_sha256,
             expected_record_bytes=final.to_json().encode("ascii"),
         )
-        if canonical_bytes(plain_object(replayed.answer)) != canonical_bytes(plain_object(answer)):
-            raise InvalidCommit("context answer differs from candidate")
-        if executable:
-            data = context.payload.decision
-            local = next((state for state in states if state.scope == data.pre_state.scope), None)
-            if local is None or canonical_bytes(plain_object(local)) != canonical_bytes(
-                plain_object(data.pre_state)
-            ):
-                raise InvalidCommit("context pre-state differs from its local CAS state slot")
-            projection = reservation_views(ledger)
-            if projection.blocks_new_increases:
-                raise InvalidCommit("unresolved H1 commitments block a new risk increase")
-            expected = data.inputs.model_copy(update={"reservations": projection.views})
-            if canonical_bytes(plain_object(data.inputs.canonical_snapshot())) != canonical_bytes(
-                plain_object(expected.canonical_snapshot())
-            ):
-                raise InvalidCommit("context omits or changes the complete base book reservations")
-            if answer.approval is not None:
-                produced = reservation_spec_from_context(
-                    binding.context_bytes,
-                    expected_context_hash=binding.context_hash,
-                    expected_release_sha256=binding.release_sha256,
-                    expected_record_bytes=final.to_json().encode("ascii"),
-                )
-                # Inspect the detached graph actually prepared for publication;
-                # never re-read the caller's mutable specification after reserve.
-                specs = tuple(
-                    item.spec
-                    for item in installed.items
-                    if item.spec.original.reservation_id == answer.approval.reservation_id
-                )
-                if len(specs) != 1 or specs[0] != produced:
-                    raise InvalidCommit(
-                        "installed reservation differs from full verified entry spec"
-                    )
-    except (ValueError, TypeError) as exc:
-        raise InvalidCommit("invalid full context association or local binding") from exc
+        produced = _reservation_from_replayed(replayed_context, replayed)
+        # Inspect the detached graph actually prepared for publication;
+        # never re-read the caller's mutable specification after reserve.
+        specs = tuple(
+            item.spec
+            for item in installed.items
+            if item.spec.original.reservation_id == answer.approval.reservation_id
+        )
+        if len(specs) != 1 or specs[0] != produced:
+            raise InvalidCommit("installed reservation differs from full verified entry spec")
 
 
 def _owned_requirement(
@@ -1148,7 +1366,9 @@ def _owned_requirement(
     return actual
 
 
-def _available_native(context: DecisionContextV2, pool: PayingPool) -> Decimal:
+def _available_native(
+    context: DecisionContextV2 | DecisionContextV3, pool: PayingPool
+) -> Decimal | Fraction:
     account = context.payload.decision.inputs.account(pool.venue)
     if account is None:
         raise InvalidCommit("cash evidence has no original account")
@@ -1157,7 +1377,14 @@ def _available_native(context: DecisionContextV2, pool: PayingPool) -> Decimal:
     )
     if len(pools) != 1:
         raise InvalidCommit("cash evidence has no unique original paying pool")
-    return pools[0].available_balance
+    selected = pools[0]
+    if isinstance(context, DecisionContextV3):
+        if type(selected) is not PaperPoolBalance or pool.book is not RiskBook.PAPER:
+            raise InvalidCommit("native PAPER cash requires its exact original pool graph")
+        return pool_fraction(selected, "available_balance")
+    if type(selected.available_balance) is not Decimal:
+        raise InvalidCommit("legacy cash requires original native Decimal balance")
+    return selected.available_balance
 
 
 def _cash_for(
@@ -1169,7 +1396,7 @@ def _cash_for(
     installed: ReservationLedger,
     *,
     prior: ReservationLedger | None = None,
-) -> CashPublication | CashBudgetRejected:
+) -> CashPublication | PaperCashPublication | CashBudgetRejected:
     """Mandatory supplemental budget at captured facts; final freshness is NOT proved.
 
     The retained holds are those of ``prior``, the ledger the decision builds on (the stored
@@ -1183,7 +1410,7 @@ def _cash_for(
             expected_release_sha256=binding.release_sha256,
             expected_record_bytes=final.to_json().encode("ascii"),
         )
-        context = DecisionContextV2.from_bytes(
+        context = decode_decision_context(
             binding.context_bytes, expected_context_hash=binding.context_hash
         )
     except (ValueError, TypeError) as exc:
@@ -1212,38 +1439,13 @@ def _cash_for(
 
     book = base.books[expected.book]
     retained = book.ledger if prior is None else prior
-    proven: list[CashHoldView] = []
-    held = Fraction(0)
-    for item in retained.items:
-        if item.retained_units == 0:
-            continue
-        holds = tuple(
-            hold
-            for hold in book.cash_holds
-            if hold.requirement.reservation_spec.original.reservation_id
-            == item.spec.original.reservation_id
-        )
-        if len(holds) != 1:
-            return incompatible("positive reservation lacks unique actual owner cash history")
-        actual = _owned_requirement(base, holds[0], item)
-        if actual is None:
-            return incompatible("positive reservation lacks its full independently bound originals")
-        charged = actual.native_amount
-        if actual.financial_projection != requirement.financial_projection:
-            # Every later read is another epoch (D3). The hold is derived again
-            # at this decision's sources and charged the larger amount, once: a
-            # new read never lowers it. The stored hold itself never changes.
-            try:
-                charged = max(charged, rederived_native_amount(actual, requirement))
-            except (ValueError, TypeError) as exc:
-                return incompatible(f"retained hold cannot be re-derived at this epoch: {exc}")
-        proven.append(replace(_hold_view(holds[0]), native_amount=charged))
-        if actual.paying_pool == pool:
-            # H stays whole while ANY retained native units remain. Native IM
-            # is a separate baseline check and is never charged again here.
-            held += Fraction(charged)
+    try:
+        proven, held, overlaps = _proved_cash_holds(base, retained, requirement, context)
+    except (ValueError, TypeError) as exc:
+        return incompatible(str(exc))
     total = held + Fraction(requirement.native_amount)
-    if total > Fraction(available):
+    credited = sum((row.credited_native for row in overlaps), Fraction(0))
+    if total > Fraction(available) + credited:
         return CashBudgetRejected(
             request,
             expected,
@@ -1256,80 +1458,92 @@ def _cash_for(
             requirement.native_amount,
             final.record_hash,
         )
+    if isinstance(context, DecisionContextV3):
+        return PaperCashPublication(
+            expected,
+            final.record_hash,
+            requirement,
+            tuple(proven),
+            Fraction(available),
+            held,
+            total,
+            tuple(overlaps),
+        )
+    if type(available) is not Decimal:
+        raise InvalidCommit("legacy cash balance type changed")
     return CashPublication(
         expected, final.record_hash, requirement, tuple(proven), available, held, total
     )
 
 
-type _GuardAssociation = tuple[_GuardActive, _GuardCommitCutset, _GuardCommitSlots]
-type _GuardMatch = Callable[
-    [PaperGuardOwner, _Root, CeilingView | None, GuardFacts | None, GuardOrigin | None],
-    _GuardAssociation,
-]
-type _GuardCurrent = Callable[
-    [PaperGuardOwner, _Root, _GuardActive, _GuardCommitCutset, _GuardCommitSlots], bool
-]
-type _GuardOperations = tuple[type[PaperGuardOwner], _GuardMatch, _GuardCurrent]
+def _proved_cash_holds(
+    base: _Root,
+    retained: ReservationLedger,
+    requirement: OpeningCashRequirement,
+    context: DecisionContextV2 | DecisionContextV3,
+) -> tuple[tuple[CashHoldView, ...], Fraction, tuple[NativePendingOverlap, ...]]:
+    book = base.books[requirement.paying_pool.book]
+    pool = requirement.paying_pool
+    proven: list[CashHoldView] = []
+    overlaps: list[NativePendingOverlap] = []
+    held = Fraction(0)
+    for item in retained.items:
+        if item.retained_units == 0:
+            continue
+        holds = tuple(
+            hold
+            for hold in book.cash_holds
+            if hold.requirement.reservation_spec.original.reservation_id
+            == item.spec.original.reservation_id
+        )
+        if len(holds) != 1:
+            raise ValueError("positive reservation lacks unique actual owner cash history")
+        actual = _owned_requirement(base, holds[0], item)
+        if actual is None:
+            raise ValueError("positive reservation lacks its full independently bound originals")
+        charged = actual.native_amount
+        if actual.financial_projection != requirement.financial_projection:
+            # Every later read is another epoch (D3). The hold is derived again
+            # at this decision's sources and charged the larger amount, once: a
+            # new read never lowers it. The stored hold itself never changes.
+            try:
+                charged = max(charged, rederived_native_amount(actual, requirement))
+            except (ValueError, TypeError) as exc:
+                raise ValueError(
+                    f"retained hold cannot be re-derived at this epoch: {exc}"
+                ) from exc
+        proven.append(replace(_hold_view(holds[0]), native_amount=charged))
+        if actual.paying_pool == pool:
+            # H stays whole while ANY retained native units remain. Native IM
+            # is a separate baseline check and is never charged again here.
+            held += Fraction(charged)
+            if isinstance(context, DecisionContextV3):
+                try:
+                    overlap = native_paper_pending_overlap(context, pool, item, charged)
+                except (ValueError, TypeError) as exc:
+                    raise ValueError(f"native pending cash overlap refused: {exc}") from exc
+                if overlap is not None:
+                    overlaps.append(overlap)
+    return tuple(proven), held, tuple(overlaps)
 
 
-def _make_guard_operation_binding() -> tuple[
-    Callable[[type["PaperGuardOwner"], _GuardMatch, _GuardCurrent], None],
-    Callable[[], _GuardOperations],
-]:
-    """Resolve original metadata at runtime owner construction, before source callbacks.
-
-    Imports construct only this empty private cell. Actual guard owners install
-    the same original tuple; repeated identical identities are harmless. A
-    different pre-seeded tuple blocks native owner construction without invoking
-    donor functions. This holds metadata, never guard data or source authority.
-    """
-    binding_lock = Lock()
-    operations: _GuardOperations | None = None
-
-    def bind(kind: type["PaperGuardOwner"], check: _GuardMatch, current: _GuardCurrent) -> None:
-        nonlocal operations
-        with binding_lock:
-            if operations is not None:
-                if operations[0] is kind and operations[1] is check and operations[2] is current:
-                    return
-                raise TypeError("original guard operation metadata is already installed")
-            if type(check) is not FunctionType or type(current) is not FunctionType:
-                raise TypeError("guard operation metadata needs original functions")
-            operations = kind, check, current
-
-    def read() -> _GuardOperations:
-        with binding_lock:
-            if operations is None:
-                raise InvalidCommit("original guard operation metadata is not installed")
-            return operations
-
-    return bind, read
-
-
-_BIND_GUARD_COMMIT_OPERATIONS, _READ_GUARD_COMMIT_OPERATIONS = _make_guard_operation_binding()
+type _GuardAssociation = tuple[_GuardActive, None, tuple[()]]
 
 
 type _RiskAssociation = tuple[
     _ConfigActive,
-    tuple[_RiskSlotSnapshot, ...],
-    tuple[_NativeStorage, ...],
-    tuple[_NativeIdentityLink, ...],
+    tuple[()],
+    tuple[()],
+    tuple[()],
 ]
 
-type _RiskMatch = Callable[
-    [PaperConfigurationOwner, _Root, RiskLimitSet, EvaluationPolicy], _RiskAssociation
-]
 
-type _FeeMatch = Callable[
-    [PaperConfigurationOwner, _Root, PaperFeeSelection, int, tuple[FeeRates, ...]],
-    tuple[_ConfigActive, tuple[_RiskSlotSnapshot, ...]],
-]
 type _FeeCurrent = Callable[
     [
         PaperConfigurationOwner,
         _Root,
         _ConfigActive,
-        tuple[_RiskSlotSnapshot, ...],
+        tuple[()],
         _RiskAssociation,
         PaperGuardOwner,
         _GuardAssociation,
@@ -1337,35 +1551,32 @@ type _FeeCurrent = Callable[
     bool,
 ]
 type _FeeAssociate = Callable[
-    [MemoryRiskRepository, _Root, _Root | None, RequestKey],
+    [NativeRiskRepository, _Root, _Root | None, RequestKey],
     tuple[
         PaperConfigurationOwner,
         _ConfigActive,
-        tuple[_RiskSlotSnapshot, ...],
+        tuple[()],
         _RiskAssociation,
         PaperGuardOwner,
         _GuardAssociation,
     ]
     | None,
 ]
-type _FeeOperation[Result] = Callable[
-    [MemoryRiskRepository, _FeeAssociate, _FeeCurrent, PreparedDecision], Result
+type _FeeOperation[RepositoryT, Result] = Callable[
+    [RepositoryT, _FeeAssociate, _FeeCurrent, PreparedDecision], Result
 ]
 
 
 def _fee_association(
-    repository: "MemoryRiskRepository",
+    repository: "NativeRiskRepository",
     base: _Root,
     candidate: _Root | None,
     key: RequestKey,
-    check_fees: _FeeMatch,
-    check_risk: _RiskMatch,
-    read_guards: Callable[[], _GuardOperations],
 ) -> (
     tuple[
         PaperConfigurationOwner,
         _ConfigActive,
-        tuple[_RiskSlotSnapshot, ...],
+        tuple[()],
         _RiskAssociation,
         "PaperGuardOwner",
         _GuardAssociation,
@@ -1373,7 +1584,7 @@ def _fee_association(
     | None
 ):
     """After full context validation, bind every virtual positive to the actual source."""
-    if candidate is None or repository._capture_root() is not base:  # noqa: SLF001 - winner retained
+    if candidate is None or repository._capture_root() is not base:
         return None
     receipt = candidate.receipts[key]
     answer = receipt.answer
@@ -1385,10 +1596,15 @@ def _fee_association(
     binding = receipt.context
     if binding is None:
         raise InvalidCommit("executable source binding requires its checked v2 context")
-    context = DecisionContextV2.from_bytes(
+    context = decode_decision_context(
         binding.context_bytes, expected_context_hash=binding.context_hash
     )
+    if isinstance(context, DecisionContextV3):
+        raise InvalidCommit("native PAPER publication owner is not installed")
     policy = context.evaluation_policy()
+    legacy_guard = policy.guard
+    if legacy_guard is not None and not isinstance(legacy_guard, GuardFacts):
+        raise InvalidCommit("legacy virtual publication requires its original wire guard")
     selection, effective = policy.paper_fee_selection, policy.paper_fee_effective_at_utc_ns
     book = base.books[key[0]]
     if key[0] not in (RiskBook.PAPER, RiskBook.SIMULATION) or book.virtual is None:
@@ -1396,82 +1612,165 @@ def _fee_association(
             raise InvalidCommit("public configured fees cannot supply a native source")
         return None
     # Pending/lost/closed/unavailable sources never fall back to legacy.
-    owner = repository._paper_configurations.get(key[0])  # noqa: SLF001 - fixed owner index
+    owner = repository._paper_configurations.get(key[0])
     if (
         type(owner) is not PaperConfigurationOwner
-        or owner._repository is not repository  # noqa: SLF001 - exact fixed owner
-        or owner._book is not key[0]  # noqa: SLF001 - exact fixed book
+        or owner._repository is not repository
+        or owner._book is not key[0]
         or selection is None
         or effective is None
     ):
         raise InvalidCommit("virtual risk increase needs its actual configured fees")
     try:
-        risk_association = check_risk(owner, base, context.payload.decision.limits, policy)
-        guard_kind, guard_check, _guard_current = read_guards()
-        guard_owner = repository._paper_guards.get(key[0])  # noqa: SLF001 - fixed actual owner
-        if type(guard_owner) is not guard_kind:
+        risk_association = owner._check_risk_model(base, context.payload.decision.limits, policy)
+        from trader.risk.paper_guard import PaperGuardOwner  # noqa: PLC0415 -- Lazy import preserves the existing owner cycle.
+
+        guard_owner = repository._paper_guards.get(key[0])
+        if not isinstance(guard_owner, PaperGuardOwner):
             raise InvalidCommit("virtual risk increase needs its actual initial guard")
-        guard_association = guard_check(
-            guard_owner, base, policy.ceiling, policy.guard, policy.guard_origin
+        guard_association = guard_owner._check_guard_model(
+            base, policy.ceiling, legacy_guard, policy.guard_origin
         )
-        active, slots = check_fees(
-            owner, base, selection, effective, context.payload.decision.inputs.fees
+        active, slots = owner._check_fee_model(
+            base, selection, effective, context.payload.decision.inputs.fees
         )
     except (ValueError, TypeError, RiskStoreError, GuardUnavailable) as exc:
-        if repository._capture_root() is not base:  # noqa: SLF001 - existing final CAS decides Stale
+        if repository._capture_root() is not base:
             return None
         raise InvalidCommit("configured fees are not this actual source") from exc
     return owner, active, slots, risk_association, guard_owner, guard_association
 
 
-def _hold_fee_operations[Result](
-    operation: _FeeOperation[Result],
-) -> "Callable[[MemoryRiskRepository, PreparedDecision], Result]":
-    """Retain original private operations before callbacks; public commit ABI stays one unit."""
-    check = PaperConfigurationOwner._check_fee_model  # noqa: SLF001 - original private operation
-    fee_current = PaperConfigurationOwner._fee_current  # noqa: SLF001 - original bounded identity check
-    risk_check = PaperConfigurationOwner._check_risk_model  # noqa: SLF001 - held configured matcher
-    risk_current = PaperConfigurationOwner._risk_current  # noqa: SLF001 - held bounded model check
-    original_association = _fee_association
-    read_guards = _READ_GUARD_COMMIT_OPERATIONS
-
-    def associate(
-        repository: "MemoryRiskRepository", base: _Root, candidate: _Root | None, key: RequestKey
-    ) -> (
-        tuple[
-            PaperConfigurationOwner,
-            _ConfigActive,
-            tuple[_RiskSlotSnapshot, ...],
-            _RiskAssociation,
-            "PaperGuardOwner",
-            _GuardAssociation,
-        ]
-        | None
-    ):
-        return original_association(
-            repository, base, candidate, key, check, risk_check, read_guards
-        )
+def _hold_fee_operations[RepositoryT, Result](
+    operation: _FeeOperation[RepositoryT, Result],
+) -> Callable[[RepositoryT, PreparedDecision], Result]:
+    """Preserve the commit ABI while using normal source method calls."""
 
     def current(
         owner: PaperConfigurationOwner,
         root: _Root,
         active: _ConfigActive,
-        slots: tuple[_RiskSlotSnapshot, ...],
+        slots: tuple[()],
         risk: _RiskAssociation,
         guard_owner: "PaperGuardOwner",
         guard: _GuardAssociation,
     ) -> bool:
-        guard_current = read_guards()[2]
         return (
-            fee_current(owner, root, active, slots)
-            and risk_current(owner, root, *risk)
-            and guard_current(guard_owner, root, *guard)
+            owner._fee_current(root, active, slots)
+            and owner._risk_current(root, *risk)
+            and guard_owner._guard_current(root, *guard)
         )
 
-    def invoke(repository: MemoryRiskRepository, unit: PreparedDecision) -> Result:
-        return operation(repository, associate, current, unit)
+    def invoke(repository: RepositoryT, unit: PreparedDecision) -> Result:
+        return operation(repository, _fee_association, current, unit)
 
     return invoke
+
+
+@dataclass(frozen=True, slots=True)
+class _DecisionParts:
+    """Original calculated DATA components; never a prepared lease or permission."""
+
+    book: _Book
+    answer: GateAnswer
+    records: tuple[AuditItem, ...]
+    states: tuple[RiskState, ...]
+    prior: ReservationLedger
+    ledger: ReservationLedger
+    binding: ContextBinding | None
+    request: DecisionRequest
+    key: RequestKey
+    content: bytes
+    expected: AdmissionStamp
+
+
+def _decision_parts(
+    base: _Root,
+    unit: PreparedDecision,
+    request: DecisionRequest,
+    key: RequestKey,
+    content: bytes,
+    expected: AdmissionStamp,
+    *,
+    state_copy: Callable[[RiskState], RiskState] | None = None,
+) -> _DecisionParts:
+    book = base.books[key[0]]
+    answer = _model(GateAnswer, unit.answer)
+    records = _audit(unit.records, request, expected, content, answer, book)
+    states = (
+        _states(book, unit.state_updates, records[:-1])
+        if state_copy is None
+        else _states(book, unit.state_updates, records[:-1], state_copy=state_copy)
+    )
+    prior = _supersession(base, request, content, records[-1].at_utc_ns)
+    ledger = _reserve_for(unit, prior, answer, request)
+    binding = _context(unit.context)
+    return _DecisionParts(
+        book, answer, records, states, prior, ledger, binding, request, key, content, expected
+    )
+
+
+def _decision_candidate(
+    base: _Root,
+    parts: _DecisionParts,
+    *,
+    state_copy: Callable[[RiskState], RiskState] | None = None,
+) -> tuple[_Root | None, Committed | CashBudgetRejected]:
+    book = parts.book
+    answer = parts.answer
+    records = parts.records
+    states = parts.states
+    prior = parts.prior
+    ledger = parts.ledger
+    binding = parts.binding
+    request = parts.request
+    key = parts.key
+    content = parts.content
+    expected = parts.expected
+    after = AdmissionStamp(key[0], expected.revision + 1, records[-1].record_hash)
+    cash = None
+    holds = book.cash_holds
+    if answer.approval is not None:
+        if binding is None:
+            raise InvalidCommit("entry cash requires its full actual context")
+        prepared = _cash_for(base, request, expected, binding, records[-1], ledger, prior=prior)
+        if isinstance(prepared, CashBudgetRejected):
+            return None, prepared
+        cash = prepared
+        holds = (*holds, _CashHold(records[-1].record_hash, cash.requirement, after, key))
+    receipt = DecisionReceipt(
+        request, content, expected, after, answer, records, binding, states, ledger, cash
+    )
+    # Prepare a distinct public copy BEFORE linearization. Returning it
+    # performs no model construction that could fail after publication.
+    returned = Committed(
+        _receipt(receipt, shared_cash=True)
+        if state_copy is None
+        else _receipt(receipt, state_copy=state_copy, shared_cash=True),
+        duplicate=False,
+    )
+    books, receipts, contexts = dict(base.books), dict(base.receipts), dict(base.contexts)
+    books[key[0]] = _Book(after.revision, states, ledger, holds, book.virtual)
+    receipts[key] = receipt
+    if binding is not None:
+        if binding.record_hash in contexts:
+            raise InvalidCommit("context association cannot be overwritten")
+        contexts[binding.record_hash] = AnchoredDecision(
+            binding.context_hash,
+            binding.release_sha256,
+            binding.context_bytes,
+            records[-1].to_json().encode("ascii"),
+        )
+    candidate = _Root(
+        after.audit_head,
+        MappingProxyType(books),
+        MappingProxyType(receipts),
+        MappingProxyType(contexts),
+        (*base.records, *(record.to_json().encode("ascii") for record in records)),
+        base.clock,
+        base.market,
+    )
+    return candidate, returned
 
 
 class MemoryRiskRepository:
@@ -1541,9 +1840,9 @@ class MemoryRiskRepository:
         self._publication = Lock()
         self._audit_tap = audit_tap
         self._admissions = {book: AdmissionLock() for book in books}
-        self._clock_controller = OwnedClockController(self, configured)
-        self._market_controller = OwnedMarketController(self)
-        self._virtual_accounts = MappingProxyType(
+        self._clock_controller: OwnedClockController = OwnedClockController(self, configured)
+        self._market_controller: OwnedMarketController = OwnedMarketController(self)
+        self._virtual_accounts: Mapping[RiskBook, VirtualAccount] = MappingProxyType(
             {book: VirtualAccount(self, book) for book in pending}
         )
         self._paper_configurations: Mapping[RiskBook, PaperConfigurationOwner] = MappingProxyType(
@@ -1583,7 +1882,7 @@ class MemoryRiskRepository:
         if owner is None:
             return None
         root = self._capture_root()
-        return owner if owner._registered_in(root) else None  # noqa: SLF001 - fixed same-root owner
+        return owner if owner._registered_in(root) else None
 
     def paper_guard(self, book: RiskBook) -> "PaperGuardOwner | None":
         """Expose only actual native registration on this book's owned genesis."""
@@ -1593,7 +1892,7 @@ class MemoryRiskRepository:
         if owner is None:
             return None
         root = self._capture_root()
-        return owner if owner._registered_in(root) else None  # noqa: SLF001 - fixed same-root owner
+        return owner if owner._registered_in(root) else None
 
     def is_durable(self) -> Literal[False]:
         """Memory never survives process loss or establishes durable restoration."""
@@ -1633,7 +1932,7 @@ class MemoryRiskRepository:
         _, key, content = _request(request)
         root = self._capture_root()
         receipt = self._find(root, key, content)
-        return None if receipt is None else _receipt(receipt)
+        return None if receipt is None else _receipt(receipt, shared_cash=True)
 
     def load_context(self, record_hash: str) -> AnchoredDecision | None:
         """Read references retained independently in the committed association index."""
@@ -1755,54 +2054,14 @@ class MemoryRiskRepository:
         key: RequestKey,
         content: bytes,
         expected: AdmissionStamp,
+        *,
+        state_copy: Callable[[RiskState], RiskState] | None = None,
     ) -> tuple[_Root | None, Committed | CashBudgetRejected]:
-        book = base.books[key[0]]
-        answer = _model(GateAnswer, unit.answer)
-        records = _audit(unit.records, request, expected, content, answer, book)
-        states = _states(book, unit.state_updates, records[:-1])
-        prior = _supersession(base, request, content, records[-1].at_utc_ns)
-        ledger = _reserve_for(unit, prior, answer, request)
-        binding = _context(unit.context)
-        _check_context(binding, records, answer, states, prior, ledger)
-        after = AdmissionStamp(key[0], expected.revision + 1, records[-1].record_hash)
-        cash = None
-        holds = book.cash_holds
-        if answer.approval is not None:
-            if binding is None:
-                raise InvalidCommit("entry cash requires its full actual context")
-            prepared = _cash_for(base, request, expected, binding, records[-1], ledger, prior=prior)
-            if isinstance(prepared, CashBudgetRejected):
-                return None, prepared
-            cash = prepared
-            holds = (*holds, _CashHold(records[-1].record_hash, cash.requirement, after, key))
-        receipt = DecisionReceipt(
-            request, content, expected, after, answer, records, binding, states, ledger, cash
+        parts = _decision_parts(base, unit, request, key, content, expected, state_copy=state_copy)
+        _check_context(
+            parts.binding, parts.records, parts.answer, parts.states, parts.prior, parts.ledger
         )
-        # Prepare a distinct public copy BEFORE linearization. Returning it
-        # performs no model construction that could fail after publication.
-        returned = Committed(_receipt(receipt), duplicate=False)
-        books, receipts, contexts = dict(base.books), dict(base.receipts), dict(base.contexts)
-        books[key[0]] = _Book(after.revision, states, ledger, holds, book.virtual)
-        receipts[key] = receipt
-        if binding is not None:
-            if binding.record_hash in contexts:
-                raise InvalidCommit("context association cannot be overwritten")
-            contexts[binding.record_hash] = AnchoredDecision(
-                binding.context_hash,
-                binding.release_sha256,
-                binding.context_bytes,
-                records[-1].to_json().encode("ascii"),
-            )
-        candidate = _Root(
-            after.audit_head,
-            MappingProxyType(books),
-            MappingProxyType(receipts),
-            MappingProxyType(contexts),
-            (*base.records, *(record.to_json().encode("ascii") for record in records)),
-            base.clock,
-            base.market,
-        )
-        return candidate, returned
+        return _decision_candidate(base, parts, state_copy=state_copy)
 
     def apply_lifecycle(
         self, book: RiskBook, expected: AdmissionStamp, event: LifecycleEvent
@@ -1942,10 +2201,12 @@ class OwnedClockController:
 
     Obtain the fixed controller from the repository. There is no supported
     standalone construction, imported sample/history or source replacement API.
+    ``_published`` is this controller's latest installed clock publication; it
+    changes only under the repository's publication lock, together with the root.
     """
 
-    def __init__(self, repository: MemoryRiskRepository, config: OwnedClockConfig) -> None:
-        if type(repository) is not MemoryRiskRepository or hasattr(repository, "_clock_controller"):
+    def __init__(self, repository: NativeRiskRepository, config: OwnedClockConfig) -> None:
+        if not is_native_repository(repository) or hasattr(repository, "_clock_controller"):
             raise TypeError("the repository constructs its one fixed clock controller")
         configured = _copy_clock_config(config)
         self._repository = repository
@@ -1954,23 +2215,25 @@ class OwnedClockController:
         self._time_source = configured.time_source
         self._policy = _copy_clock_policy(configured.policy)
         self._prober = ClockOffsetEstimator(self._clock, _copy_clock_policy(self._policy))
+        with repository._publication:
+            self._published: _OwnedClock = repository._root.clock
 
     def capture(self) -> ClockSourceView:
         """Copy a past root capture outside the publication lock, without time reads."""
-        owned = self._repository._capture_root().clock  # noqa: SLF001 - same-root controller
+        owned = self._repository._capture_root().clock
         return ClockSourceView(owned.source, owned.snapshot)
 
     def estimate(self) -> OffsetEstimate:
         """Project captured history using the existing mono-then-UTC read order."""
-        owned = self._repository._capture_root().clock  # noqa: SLF001 - same-root controller
+        owned = self._repository._capture_root().clock
         mono_now = self._clock.monotonic_ns()
         utc_now = self._clock.now_utc_ns()
         return owned.snapshot.project(host_utc_ns=utc_now, monotonic_ns=mono_now).estimate
 
     async def probe_once(self) -> ClockProbeInstalled | ClockInstallStale:
-        """Measure off-lock and install only against the actual whole predecessor."""
+        """Measure off-lock; preserve later market-only publications when installing."""
         repository = self._repository
-        base = repository._capture_root()  # noqa: SLF001 - same-root controller
+        base = repository._capture_root()
         sample = _copy_clock_sample(await self._prober.probe_once_async(self._time_source))
         retained = (*base.clock.snapshot.samples, sample)[-self._policy.sample_count :]
         owned = _OwnedClock(
@@ -1982,13 +2245,36 @@ class OwnedClockController:
         )
         installed = ClockProbeInstalled(sample, ClockSourceView(owned.source, owned.snapshot))
         stale = ClockInstallStale(sample)
-        with repository._publication:  # noqa: SLF001 - same-root controller
-            if repository._root is base:  # noqa: SLF001 - same-root controller
-                repository._root = candidate  # noqa: SLF001 - same-root controller
-                published = True
-            else:
-                published = False
-        return installed if published else stale
+        # The measured history depends on the clock predecessor, not the market.
+        # Rebase only a market-only successor; keep its complete market child,
+        # including restrictions. Changed financial/clock children remain stale.
+        with repository._publication:
+            latest = repository._root
+            if latest is not base:
+                if (
+                    latest.market is base.market
+                    or latest.head is not base.head
+                    or latest.books is not base.books
+                    or latest.receipts is not base.receipts
+                    or latest.contexts is not base.contexts
+                    or latest.records is not base.records
+                    or latest.clock is not base.clock
+                ):
+                    return stale
+                # Only a fixed-field shell is built under the publication lock.
+                # The sample, history and both return values were built off-lock.
+                candidate = _Root(
+                    latest.head,
+                    latest.books,
+                    latest.receipts,
+                    latest.contexts,
+                    latest.records,
+                    owned,
+                    latest.market,
+                )
+            repository._root = candidate
+            self._published = owned
+        return installed
 
     def invalidate(self) -> ClockSourceView:
         """Publish invalidation over latest financial references; never drop control."""
@@ -1998,11 +2284,11 @@ class OwnedClockController:
             _new_clock_snapshot(policy=self._policy, samples=(), invalidated=True),
         )
         returned = ClockSourceView(owned.source, owned.snapshot)
-        with repository._publication:  # noqa: SLF001 - same-root controller
-            latest = repository._root  # noqa: SLF001 - same-root controller
+        with repository._publication:
+            latest = repository._root
             # The only new work here is a fixed-field native root shell. All
             # graph validation, copying and return construction happened above.
-            repository._root = _Root(  # noqa: SLF001 - same-root controller
+            repository._root = _Root(
                 latest.head,
                 latest.books,
                 latest.receipts,
@@ -2011,4 +2297,42 @@ class OwnedClockController:
                 owned,
                 latest.market,
             )
+            self._published = owned
         return returned
+
+
+def is_native_repository(value: object) -> TypeGuard[NativeRiskRepository]:
+    if type(value) is MemoryRiskRepository:
+        return True
+    from trader.risk.durable_repository import DurableRiskRepository  # noqa: PLC0415 - exact native owner cycle
+    from trader.risk.native_paper import NativePaperRiskRepository  # noqa: PLC0415 - exact original paper.db owner cycle
+
+    return type(value) in (DurableRiskRepository, NativePaperRiskRepository)
+
+
+def _bound_clock_controller(controller: object, repository: object) -> OwnedClockController:
+    if type(controller) is not OwnedClockController:
+        raise InvalidCommit("owned Clock exact original controller required")
+    if controller._repository is not repository:
+        raise InvalidCommit("owned Clock original controller owner required")
+    return controller
+
+
+def _require_owned_clock_controller(controller: object, repository: object) -> None:
+    """Refuse unless ``controller`` is the clock controller bound to ``repository``."""
+    _bound_clock_controller(controller, repository)
+
+
+def _require_owned_clock_publication(controller: object, repository: object, owned: object) -> bool:
+    """Whether ``owned`` is the current root clock and was installed by ``controller``.
+
+    The controller must be bound to ``repository`` (else InvalidCommit). Read
+    under the publication lock, so the root and the controller's latest
+    publication are observed together.
+    """
+    native = _bound_clock_controller(controller, repository)
+    if type(owned) is not _OwnedClock:
+        raise InvalidCommit("owned Clock exact original publication required")
+    owner = native._repository
+    with owner._publication:
+        return native._published is owned and owner._root.clock is owned

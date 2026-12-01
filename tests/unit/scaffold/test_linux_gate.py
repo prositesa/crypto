@@ -8,14 +8,18 @@ L1..L5 ledger-only policy tests retire with that feature at L7; report, diagnost
 infrastructure oracles remain, with explicit strict negative controls.
 """
 
+import ast
 import itertools
 import json
 import os
 import re
 import subprocess
 import sys
+import tarfile
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from contextlib import AbstractContextManager
+from dataclasses import replace
 from pathlib import Path, PurePosixPath
 from types import SimpleNamespace
 from typing import Any
@@ -30,6 +34,8 @@ from scripts.linux_gate import (
     EXIT_RED,
     EXIT_USAGE,
     GATE_STEPS,
+    LEG_A_PASSED_FLOOR,
+    LEG_A_TESTS,
     LEG_ENVIRONMENTS,
     PASSED_FLOOR,
     PRUNED_DIRECTORIES,
@@ -68,6 +74,11 @@ from tests.conftest import PROJECT_ROOT
 from tests.unit.scaffold.test_layout import GENERATED_DIRECTORIES
 
 NESTED_TIMEOUT_S = 300
+# The one approved skip of the Docker gate (si-design PLAN 4.4; readme-answers 2026-10-29 "Tests on
+# the router itself, never emulated", 2026-10-31 "SafeBox gate latency target p99 raised to 5 ms").
+ROUTER_ONLY = gate.ROUTER_ONLY_REASON
+LATENCY_FILE = "tests/safebox/gate/test_si5c_system.py"
+LATENCY = f"{LATENCY_FILE}::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
 FP_A = "a" * 64
 FP_B = "b" * 64
 HEX64 = re.compile(r"[0-9a-f]{64}")
@@ -177,7 +188,22 @@ def test_a_leg_gets_an_ext4_basetemp_volume_and_its_own_hypothesis_volume(leg: s
     options = {mount.option() for mount in spec.mounts}
     assert "type=volume,target=/scratch" in options
     assert f"type=volume,source=trader-linux-hyp-{leg},target=/work/.cache/hypothesis" in options
-    parsed = gate._parser().parse_args(list(spec.command[3:]))
+    assert spec.user == "0:0"
+    assert spec.command[:5] == (
+        "/usr/local/bin/python3.14",
+        "-I",
+        "/src/scripts/linux_uid_peer_fixture.py",
+        "--lifetime=21630",  # PYTEST_TIMEOUT_S 21600 + FIXTURE_GRACE_S 30
+        "--",
+    )
+    original = spec.command[5:]
+    assert original[:4] == (
+        "/opt/venv/bin/python",
+        "-I",
+        "/src/scripts/linux_gate.py",
+        "inner",
+    )
+    parsed = gate._parser().parse_args(list(original[3:]))
     assert (parsed.command, parsed.mode, parsed.leg) == ("inner", "pytest", leg)
     assert gate._rest(parsed.rest) == ["-k", "x"]
     assert (gate.LABEL_KEY + ".step", f"pytest-{leg}") in spec.labels
@@ -190,6 +216,7 @@ def test_the_pytest_command_records_every_outcome_and_runs_every_module() -> Non
     assert ("--linux-gate-report", "/scratch/report.json") in _pairs(command)
     assert "--basetemp=/scratch/basetemp" in command
     assert "--continue-on-collection-errors" in command
+    assert [arg for arg in command if arg.startswith("--tb")] == ["--tb=short"]
     assert command[-1] == "tests/unit"
 
 
@@ -206,14 +233,15 @@ def test_the_image_key_covers_the_dockerfile_both_locks_and_the_base_digest() ->
     assert image_key(b"docker", [b"runtime", b"dev!"], BASE_DIGESTS["amd64"]) != base
     assert image_key(b"docker", [b"runtime", b"dev"], BASE_DIGESTS["arm64"]) != base
     assert image_tag("amd64", base) == f"trader-linux-test:{base}"
-    assert image_tag("arm64", base) == f"trader-linux-test-arm64:{base}"
+    with pytest.raises(UsageError, match="never runs an emulated arm64 container"):
+        image_tag("arm64", base)
 
 
 def test_the_build_passes_the_pinned_base_and_the_compile_mode(tmp_path: Path) -> None:
-    args = gate.build_args("arm64", "t:1", "k", tmp_path)
-    assert ("--platform", "linux/arm64") in _pairs(args)
-    assert ("--build-arg", f"BASE=python:3.14-slim-trixie@{BASE_DIGESTS['arm64']}") in _pairs(args)
-    assert ("--build-arg", "PIP_COMPILE=--no-compile") in _pairs(args)
+    args = gate.build_args("amd64", "t:1", "k", tmp_path)
+    assert ("--platform", "linux/amd64") in _pairs(args)
+    assert ("--build-arg", f"BASE=python:3.14-slim-trixie@{BASE_DIGESTS['amd64']}") in _pairs(args)
+    assert ("--build-arg", "PIP_COMPILE=--compile") in _pairs(args)
     assert args[-1] == str(tmp_path)
 
 
@@ -232,9 +260,33 @@ def test_the_runner_dockerfile_installs_both_locks_with_hashes_and_checks_them()
 
 
 def test_the_pinned_base_digests_are_the_targets_of_the_lock_manifest() -> None:
+    """FROM pins and actual resolver runtime targets have different identities.
+
+    The approved x86 R3 resolved in the derived runner b04; the native report
+    identifies the installed router configuration. Neither is a registry FROM.
+    """
     manifest = json.loads((PROJECT_ROOT / "deps" / "lock-manifest.json").read_text("utf-8"))
-    assert manifest["targets"]["x86_64"]["image"] == BASE_DIGESTS["amd64"]
-    assert manifest["targets"]["aarch64"]["image"] == BASE_DIGESTS["arm64"]
+    assert BASE_DIGESTS == {
+        "amd64": "sha256:cfe2e24a75302a15934d37c2d86412893c0aa934dc3a97cbb439d04c01890ca9",
+        "arm64": "sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604",
+    }
+    assert manifest["targets"] == {
+        "x86_64": {
+            "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+            "python": "3.14.8",
+            "pip": "26.2.1",
+            "glibc": "2.41",
+        },
+        "aarch64": {
+            "image": (
+                "routeros-config-sha256:"
+                "f4a9c3f03d727dd705729aacfafead02af33b4f8fa852d17be0f933a43974d47"
+            ),
+            "python": "3.14.8",
+            "pip": "26.2.1",
+            "glibc": "2.41",
+        },
+    }
 
 
 def test_the_arm64_spot_tests_exist() -> None:
@@ -396,9 +448,9 @@ def _green_observed() -> Observed:
     )
 
 
-def test_a_clean_run_is_strict_green_with_no_allowed_skips() -> None:
+def test_a_clean_run_is_strict_green_and_only_the_router_only_skip_is_allowed() -> None:
     assert compare(_green_observed()) == ([], [])
-    assert not gate.ALLOWED_NONWINDOWS_SKIPS
+    assert dict(gate.ALLOWED_NONWINDOWS_SKIPS) == {ROUTER_ONLY: frozenset({LATENCY})}
 
 
 def test_the_kind_and_the_leg_are_part_of_the_key() -> None:
@@ -485,17 +537,34 @@ def test_a_report_whose_exit_status_is_not_the_process_s_is_red() -> None:
 
 
 def test_a_leg_that_passed_fewer_tests_than_the_floor_is_red() -> None:
+    """Leg B runs the whole suite (``PASSED_FLOOR``); leg A only ``LEG_A_TESTS``, with its own
+    floor (LEGENDARY-HOME-ROUTER-20261120). A leg B narrowed to leg A's size is RED."""
+    assert dict(gate.LEG_FLOORS) == {"A": LEG_A_PASSED_FLOOR, "B": PASSED_FLOOR}
+    assert 0 < LEG_A_PASSED_FLOOR < PASSED_FLOOR
     observed = _green_observed()
-    observed.reports["A"] = {**PASSING_REPORT, "outcomes": {"passed": PASSED_FLOOR - 1}}
+    for passed in (PASSED_FLOOR - 1, LEG_A_PASSED_FLOOR):
+        observed.reports["B"] = {**PASSING_REPORT, "outcomes": {"passed": passed}}
+        assert compare(observed)[0] == [
+            (
+                f"step pytest-B passed {passed} tests, fewer than {PASSED_FLOOR}: the suite "
+                "did not run through"
+            )
+        ]
+    observed.reports["B"] = {"exit_status": 0}
     assert compare(observed)[0] == [
-        (
-            f"step pytest-A passed {PASSED_FLOOR - 1} tests, fewer than {PASSED_FLOOR}: the suite "
-            "did not run through"
-        )
+        f"step pytest-B passed 0 tests, fewer than {PASSED_FLOOR}: the suite did not run through"
+    ]
+    observed = _green_observed()
+    observed.reports["A"] = {**PASSING_REPORT, "outcomes": {"passed": LEG_A_PASSED_FLOOR}}
+    assert compare(observed) == ([], [])  # leg A's subset meets its own floor exactly
+    floor = LEG_A_PASSED_FLOOR
+    observed.reports["A"] = {**PASSING_REPORT, "outcomes": {"passed": floor - 1}}
+    assert compare(observed)[0] == [
+        f"step pytest-A passed {floor - 1} tests, fewer than {floor}: the suite did not run through"
     ]
     observed.reports["A"] = {"exit_status": 0}
     assert compare(observed)[0] == [
-        f"step pytest-A passed 0 tests, fewer than {PASSED_FLOOR}: the suite did not run through"
+        f"step pytest-A passed 0 tests, fewer than {floor}: the suite did not run through"
     ]
 
 
@@ -720,7 +789,103 @@ def test_the_plugin_reports_a_real_nested_session(tmp_path: Path) -> None:
     assert any("No module named 'no_such_module_xyz'" in line for line in lines["test_broken.py"])
     assert all(HEX64.fullmatch(f["fingerprint"]) for f in document["failures"])
     assert document["skips"] == {"planted reason": 1}
+    assert document["skip_ids"] == {"planted reason": ["test_planted.py::test_skip"]}
     assert document["exit_status"] == 1
+
+
+def test_the_recorder_names_the_tests_each_skip_reason_skipped() -> None:
+    recorder = PytestRecorder()
+    skipped = {"when": "setup", "outcome": "skipped"}
+    recorder.test_report(_report(**skipped, nodeid="t.py::b", longrepr=("t.py", 1, "Skipped: why")))
+    recorder.test_report(_report(**skipped, nodeid="t.py::a", longrepr=("t.py", 2, "why")))
+    recorder.collect_report(
+        _report(outcome="skipped", nodeid="tests/m.py", longrepr=("m.py", 1, "Skipped: module"))
+    )
+    document = recorder.document(0, 0)
+    assert document["skips"] == {"module": 1, "why": 2}
+    assert document["skip_ids"] == {"module": ["tests/m.py"], "why": ["t.py::a", "t.py::b"]}
+
+
+ROUTER_ONLY_PLANTED = """
+import os
+
+import pytest
+from scripts.linux_gate import ROUTER_ONLY_REASON, on_router_target
+
+
+@pytest.mark.skipif(not on_router_target(os.environ), reason=ROUTER_ONLY_REASON)
+def test_router_only():
+    pass
+"""
+
+
+def _off_router() -> dict[str, str]:
+    """This process's environment without the router run's marker (a router run's scaffold leg
+    has it), as a laptop Docker leg's."""
+    environment = {k: v for k, v in os.environ.items() if k != gate.ROUTER_TARGET_VARIABLE}
+    return {**environment, "PYTHONUTF8": "1"}
+
+
+def _nested_report(
+    report: Path, options: list[str], environment: Mapping[str, str]
+) -> tuple[int, dict[str, Any]]:
+    """A nested pytest with the gate's plugin, as a leg runs it; its exit code and report."""
+    done = subprocess.run(
+        [
+            sys.executable, "-m", "pytest", "-p", "scripts.linux_gate", "--linux-gate-report",
+            str(report), "-q", "-p", "no:cacheprovider", *options,
+        ],
+        capture_output=True, text=True, encoding="utf-8", check=False, cwd=PROJECT_ROOT,
+        env=dict(environment), timeout=NESTED_TIMEOUT_S,
+    )  # fmt: skip
+    assert report.is_file(), done.stdout + done.stderr
+    return done.returncode, json.loads(report.read_text(encoding="utf-8"))
+
+
+def test_a_router_only_test_skips_off_the_router_and_runs_only_with_the_exact_marker(
+    tmp_path: Path,
+) -> None:
+    """The mark as test_si5c_system.py builds it, in a real nested session: skipped with the one
+    reason without the marker or with another value, run with the router run's exact marker; and
+    the Docker gate approves that reason for ROUTER_ONLY_TESTS only, never for this planted test."""
+    (tmp_path / "pytest.ini").write_text("[pytest]\n", encoding="utf-8")
+    (tmp_path / "test_planted_router.py").write_text(ROUTER_ONLY_PLANTED, encoding="utf-8")
+    planted = "test_planted_router.py::test_router_only"
+    options = ["-c", str(tmp_path / "pytest.ini"), "--rootdir", str(tmp_path),
+               "-p", "no:hypothesispytest", str(tmp_path)]  # fmt: skip
+    off = _off_router()
+    variable = gate.ROUTER_TARGET_VARIABLE
+    cases = [
+        (off, {"skipped": 1}, {ROUTER_ONLY: [planted]}),
+        ({**off, variable: "trader-vps"}, {"skipped": 1}, {ROUTER_ONLY: [planted]}),
+        ({**off, variable: "trader-test"}, {"passed": 1}, {}),
+    ]
+    for number, (environment, outcomes, skip_ids) in enumerate(cases):
+        code, document = _nested_report(tmp_path / f"r{number}.json", options, environment)
+        assert (code, document["outcomes"], document["skip_ids"]) == (0, outcomes, skip_ids)
+    observed = _skipping({"A": [planted]})
+    assert compare(observed)[0] == [f"skip {ROUTER_ONLY!r} in leg A: not approved for {planted}"]
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="test_si5c_system.py imports Linux modules")
+def test_off_the_router_the_latency_acceptance_skips_with_the_one_approved_reason(
+    tmp_path: Path,
+) -> None:
+    """The real test, collected as the full gate collects it (pyproject.toml, the tree's root):
+    off the router it skips with exactly the approved reason and node id, which the Docker gate
+    approves and a router run refuses."""
+    options = ["-c", str(PROJECT_ROOT / "pyproject.toml"), "--rootdir", str(PROJECT_ROOT), LATENCY]
+    code, document = _nested_report(tmp_path / "report.json", options, _off_router())
+    assert (code, document["outcomes"]) == (0, {"skipped": 1})
+    assert document["skips"] == {ROUTER_ONLY: 1}
+    assert document["skip_ids"] == {ROUTER_ONLY: [LATENCY]}
+    full = {**document, "outcomes": {"passed": PASSED_FLOOR, "skipped": 1}}
+    observed = observe({f"pytest-{leg}": {"steps": {f"pytest-{leg}": {"exit": 0, "report": full}}}
+                        for leg in gate.LEGS})  # fmt: skip
+    assert gate._skip_findings(observed) == []
+    assert gate._skip_findings(observed, gate.ROUTER_ALLOWED_SKIPS) == [
+        f"skip {ROUTER_ONLY!r} in leg {leg}: 1 unapproved skips" for leg in gate.LEGS
+    ]
 
 
 # --- the host side, without Docker --------------------------------------------------------------
@@ -744,6 +909,27 @@ def test_head_is_read_from_the_git_directory(tmp_path: Path) -> None:
     (git / "HEAD").write_text("c" * 40 + "\n", encoding="utf-8")
     assert git_head(tmp_path) == "c" * 40
     assert git_head(tmp_path / "nowhere") == "unknown"
+
+
+def test_head_is_read_in_a_linked_worktree(tmp_path: Path) -> None:
+    common = tmp_path / "repo" / ".git"
+    gitdir = common / "worktrees" / "w"
+    (common / "refs" / "heads").mkdir(parents=True)
+    gitdir.mkdir(parents=True)
+    (gitdir / "commondir").write_text("../..\n", encoding="utf-8")
+    worktree = tmp_path / "w"
+    worktree.mkdir()
+    (worktree / ".git").write_text(f"gitdir: {gitdir.as_posix()}\n", encoding="utf-8")
+    (gitdir / "HEAD").write_text("d" * 40 + "\n", encoding="utf-8")
+    assert git_head(worktree) == "d" * 40
+    (gitdir / "HEAD").write_text("ref: refs/heads/work\n", encoding="utf-8")
+    (common / "refs" / "heads" / "work").write_text("e" * 40 + "\n", encoding="utf-8")
+    assert git_head(worktree) == "e" * 40
+    (common / "refs" / "heads" / "work").unlink()
+    (common / "packed-refs").write_text(f"{'f' * 40} refs/heads/work\n", encoding="utf-8")
+    assert git_head(worktree) == "f" * 40
+    (worktree / ".git").write_text("not a gitdir line\n", encoding="utf-8")
+    assert git_head(worktree) == "unknown"
 
 
 def _fake_gate(
@@ -773,12 +959,68 @@ def test_the_gate_is_green_only_for_clean_complete_results(
     summary = json.loads((run_dir / "summary.json").read_text("utf-8"))
     assert summary["verdict"] == "GREEN"
     assert summary["counts"]["pytest-A"] == {"passed": PASSED_FLOOR}
-    assert summary["policy"] == {"mode": "strict", "allowed_nonwindows_skips": []}
+    assert summary["policy"] == {"mode": "strict",
+                                 "allowed_nonwindows_skips": {ROUTER_ONLY: [LATENCY]}}  # fmt: skip
     observed = json.loads((run_dir / "observed-results.json").read_text("utf-8"))
     assert observed["pytest"] == observed["mypy"] == []
     assert observed["skips"] == {"A": {}, "B": {}}
     evidence = json.loads((run_dir / "failures.json").read_text("utf-8"))
     assert evidence["failures"] == []
+
+
+def test_the_gate_runs_the_whole_suite_in_leg_b_and_exactly_leg_a_tests_in_leg_a(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """LEGENDARY-HOME-ROUTER-20261120: leg B, the router's environment, runs the FULL suite (no
+    selection at all); leg A, a strict ASCII locale production never uses, runs exactly
+    ``LEG_A_TESTS``. A narrowed leg B or a changed leg A selection is RED here."""
+    _fake_gate(monkeypatch, tmp_path, _strict_results())
+    faked = gate._run_parallel
+    seen: dict[str, tuple[ContainerSpec, int]] = {}
+
+    def record(
+        jobs: dict[str, Any], run_dir: Path
+    ) -> dict[str, gate.ContainerOutcome | gate.InfraError]:
+        seen.update(jobs)
+        return faked(jobs, run_dir)
+
+    monkeypatch.setattr(gate, "_run_parallel", record)
+    assert gate.main(["gate", "--label", "L7"]) == EXIT_GREEN
+    capsys.readouterr()
+    assert list(seen) == ["tools", "pytest-A", "pytest-B"]
+    selections: dict[str, list[str]] = {}
+    for leg in gate.LEGS:
+        spec, timeout = seen[f"pytest-{leg}"]
+        assert timeout == gate.PYTEST_TIMEOUT_S
+        assert spec.command[2] == "/src/scripts/linux_uid_peer_fixture.py"
+        parsed = gate._parser().parse_args(list(spec.command[8:]))
+        assert (parsed.command, parsed.mode, parsed.leg) == ("inner", "pytest", leg)
+        selections[leg] = gate._rest(parsed.rest)
+    assert selections == {"A": list(LEG_A_TESTS), "B": []}
+    run_dir = tmp_path / "logs" / "L7" / "run-0001"
+    summary = json.loads((run_dir / "summary.json").read_text("utf-8"))
+    assert summary["selections"] == {"A": list(LEG_A_TESTS), "B": []}
+    assert summary["floors"] == {"A": LEG_A_PASSED_FLOOR, "B": PASSED_FLOOR}
+
+
+def test_leg_a_tests_are_existing_router_accepted_nodes_and_keep_the_encoding_rules() -> None:
+    """The fixed list runs unchanged on the router (``validate_router_pytest_args``), names only
+    existing files and functions (a missing path ends pytest with exit 4: RED, never a silent
+    shrink), never the whole suite, and keeps tests/architecture, whose ENC rules force an
+    explicit UTF-8 on every text open, decode and text subprocess."""
+    assert gate.validate_router_pytest_args(LEG_A_TESTS) == LEG_A_TESTS
+    assert len(set(LEG_A_TESTS)) == len(LEG_A_TESTS)
+    assert "tests/architecture" in LEG_A_TESTS
+    assert dict(gate.LEG_SELECTIONS) == {"A": LEG_A_TESTS, "B": ()}
+    for node in LEG_A_TESTS:
+        path, _, function = node.partition("::")
+        assert path.rstrip("/") != "tests", node
+        target = PROJECT_ROOT / path
+        assert target.exists(), node
+        if function:
+            tree = ast.parse(target.read_bytes())
+            names = {item.name for item in tree.body if isinstance(item, ast.FunctionDef)}
+            assert function in names, node
 
 
 @pytest.mark.parametrize("fingerprint", [FP_A, FP_B])
@@ -837,23 +1079,31 @@ def test_the_arm64_command_judges_the_report_of_its_spot_tests(
     report: object,
     needle: str,
 ) -> None:
+    """The spot check runs natively on the router now (no emulated container is started)."""
     monkeypatch.setattr(gate, "LOG_ROOT", tmp_path / "logs")
-    monkeypatch.setattr(gate, "ensure_image", lambda arch, **_: f"img-{arch}")
 
-    def run_container(
-        _spec: ContainerSpec, log: Path, _timeout_s: int, *, echo: bool = False
-    ) -> gate.ContainerOutcome:
-        assert echo
-        return gate.ContainerOutcome("slot", 0, log, {"steps": _spot_steps(report)})
+    def no_container(*_args: object, **_kwargs: object) -> object:
+        raise AssertionError("the arm64 spot check must not start a container")
 
-    monkeypatch.setattr(gate, "run_container", run_container)
+    monkeypatch.setattr(gate, "run_container", no_container)
+    monkeypatch.setattr(gate, "ensure_image", no_container)
+    jobs: list[tuple[str, gate.RouterJob]] = []
+    findings: list[str] = []
+
+    def router_main(label: str, job: gate.RouterJob, link: object = None) -> int:
+        del link
+        jobs.append((label, job))
+        steps = {"snapshot": {"exit": 0}, "venv": {"exit": 0}, "install": {"exit": 0}}
+        steps |= {name: {"exit": 0} for name in gate.SPOT_STEPS}
+        steps |= _spot_steps(report)
+        findings.extend(gate.router_findings(job, {"machine": "aarch64", "steps": steps}))
+        return EXIT_RED if findings else EXIT_GREEN
+
+    monkeypatch.setattr(gate, "router_main", router_main)
     assert gate.main(["arm64", "--label", "L1"]) == EXIT_RED
-    output = capsys.readouterr().out
-    assert needle in output
-    summary = json.loads(
-        (tmp_path / "logs" / "L1" / "run-0001" / "summary.json").read_text("utf-8")
-    )
-    assert summary["verdict"] == "RED"
+    assert jobs == [("L1", gate.RouterJob("arm64"))]
+    assert any(needle in finding for finding in findings)
+    assert capsys.readouterr().out == ""
 
 
 def test_usage_errors_exit_2_and_docker_errors_exit_3(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -924,6 +1174,104 @@ def test_an_outcome_skip_without_a_reason_or_expected_failure_cannot_be_silent()
     assert compare(observed)[0] == ["pytest-A: expected-failure skips have no approved reason"]
 
 
+# --- the router-target-only acceptance (si-design PLAN 4.4) -------------------------------------
+def _skipping(
+    ids: Mapping[str, list[str]], *, reason: str = ROUTER_ONLY, count: int | None = None
+) -> Observed:
+    """A clean run whose legs skipped the tests ``ids`` with ``reason`` (``count`` skips; by
+    default one per named test)."""
+    observed = _green_observed()
+    for leg, named in ids.items():
+        skipped = len(named) if count is None else count
+        observed.skips[leg] = Counter({reason: skipped})
+        observed.skip_ids[leg] = {reason: list(named)}
+        outcomes = {"passed": PASSED_FLOOR, "skipped": skipped}
+        observed.reports[leg] = {**PASSING_REPORT, "outcomes": outcomes}
+    return observed
+
+
+def test_the_docker_gate_approves_the_router_only_skip_of_the_latency_acceptance_alone() -> None:
+    assert {LATENCY} == gate.ROUTER_ONLY_TESTS
+    assert compare(_skipping({"A": [LATENCY], "B": [LATENCY]})) == ([], [])
+
+
+@pytest.mark.parametrize(
+    ("ids", "count", "finding"),
+    [
+        (["tests/t.py::test_x"], None, "not approved for tests/t.py::test_x"),
+        ([LATENCY, f"{LATENCY_FILE}::test_peer"], None,
+         f"not approved for {LATENCY_FILE}::test_peer"),
+        ([f"{LATENCY}[1]"], None, f"not approved for {LATENCY}[1]"),
+        ([LATENCY.removeprefix("tests/safebox/")], None,
+         f"not approved for {LATENCY.removeprefix('tests/safebox/')}"),
+        ([], 1, "1 skips name 0 distinct tests"),
+        ([LATENCY, LATENCY], None, "2 skips name 1 distinct tests"),
+        ([LATENCY], 2, "2 skips name 1 distinct tests"),
+    ],
+)  # fmt: skip
+def test_the_router_only_reason_approves_no_other_test_and_no_unnamed_skip(
+    ids: list[str], count: int | None, finding: str
+) -> None:
+    assert compare(_skipping({"B": ids}, count=count))[0] == [
+        f"skip {ROUTER_ONLY!r} in leg B: {finding}"
+    ]
+
+
+@pytest.mark.parametrize(
+    "reason", ["Linux sockets, uids and /proc", f"{ROUTER_ONLY} ", ROUTER_ONLY.upper(), "skipped"]
+)
+def test_the_latency_acceptance_may_skip_only_with_the_one_exact_reason(reason: str) -> None:
+    assert compare(_skipping({"A": [LATENCY]}, reason=reason))[0] == [
+        f"skip {reason!r} in leg A: 1 unapproved skips"
+    ]
+
+
+def test_a_report_that_names_no_skipped_test_cannot_use_the_router_only_reason() -> None:
+    results = _strict_results()
+    report = results["pytest-A"]["steps"]["pytest-A"]["report"]
+    report |= {"outcomes": {"passed": PASSED_FLOOR, "skipped": 1}, "skips": {ROUTER_ONLY: 1}}
+    unnamed = [f"skip {ROUTER_ONLY!r} in leg A: 1 skips name 0 distinct tests"]
+    assert compare(observe(results))[0] == unnamed
+    report["skip_ids"] = {ROUTER_ONLY: LATENCY}  # not a list of node ids
+    assert compare(observe(results))[0] == unnamed
+    report["skip_ids"] = {ROUTER_ONLY: [LATENCY]}
+    observed = observe(results)
+    assert compare(observed) == ([], [])
+    assert observed_results(observed, {})["skip_ids"] == {"A": {ROUTER_ONLY: [LATENCY]}, "B": {}}
+
+
+def test_only_the_approved_tests_carry_the_router_only_mark_built_from_the_one_marker() -> None:
+    """Only the latency test declares the approved router-only skip marker.
+
+    The explicit, noncollected AUTOSTART trial also reads the target variable to
+    require its native test container; that positive assertion grants no skip.
+    """
+    users: set[str] = set()
+    marked: set[str] = set()
+    built: list[str] = []
+    names = ("ROUTER_ONLY", "on_router_target", gate.ROUTER_TARGET_VARIABLE)
+    for path in sorted((PROJECT_ROOT / "tests").rglob("*.py")):
+        relative = path.relative_to(PROJECT_ROOT).as_posix()
+        text = path.read_text(encoding="utf-8")
+        if relative.startswith("tests/unit/scaffold/") or not any(n in text for n in names):
+            continue
+        users.add(relative)
+        for node in ast.walk(ast.parse(text)):
+            if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and any(
+                ast.unparse(decorator) == "ROUTER_ONLY" for decorator in node.decorator_list
+            ):
+                marked.add(f"{relative}::{node.name}")
+            elif isinstance(node, ast.Assign) and [ast.unparse(t) for t in node.targets] == [
+                "ROUTER_ONLY"
+            ]:
+                built.append(ast.unparse(node.value))
+    assert users == {LATENCY_FILE, "tests/support/autostart_boot_trial.py"}
+    assert marked == gate.ROUTER_ONLY_TESTS
+    assert built == [
+        "pytest.mark.skipif(not on_router_target(os.environ), reason=ROUTER_ONLY_REASON)"
+    ]
+
+
 @pytest.mark.parametrize(
     "report", [None, [], {}, {"exit_status": 0}, {"exit_status": 0, "outcomes": {"passed": 0}}]
 )
@@ -963,3 +1311,275 @@ def test_a_legacy_exception_file_cannot_authorise_an_actual_failure(
     _fake_gate(monkeypatch, tmp_path, _strict_results(failure=("tests/t.py::broken", "failed")))
     assert gate.main(["gate", "--label", "L7"]) == EXIT_RED
     assert json.loads(exception_file.read_text(encoding="utf-8"))["pytest"][0]["owner"] == "L99"
+
+
+def test_arm64_spot_list_pins_atomic_batch_keys_and_signers() -> None:
+    expected = (
+        "tests/unit/scaffold/test_lock.py",
+        "tests/unit/store/test_volume.py",
+        "tests/unit/store/test_database_names.py",
+        "tests/unit/store/test_database_aliases.py",
+        "tests/unit/store/test_writer_lock.py",
+        "tests/unit/store/test_fault_kill.py",
+        "tests/unit/transport/test_wire_and_tls.py",
+        "tests/contract/stream/test_ws_transport_live.py",
+        "tests/unit/risk/test_risk_math_golden.py",
+        "tests/unit/risk/test_risk_math_properties.py",
+        "tests/unit/risk/test_determinism.py",
+        "tests/safebox/test_guard_rules.py",
+        "tests/safebox/frozen/test_guard_properties.py",
+        "tests/unit/vault/test_linux_vault_vectors.py",
+        "tests/unit/vault/test_file_vault_io.py",
+        "tests/unit/vault/test_linux_cli.py",
+        "tests/unit/transport/test_signing_rsa.py",
+        "tests/unit/vault/test_process_guard.py",
+        "tests/safebox/vault/test_atomic_file_replace.py",
+        "tests/safebox/vault/test_authenticated_payload.py",
+        "tests/safebox/vault/test_composition.py",
+        "tests/safebox/vault/test_entry_payload.py",
+        "tests/safebox/vault/test_file_header.py",
+        "tests/safebox/vault/test_file_vault_read.py",
+        "tests/safebox/vault/test_held_index_auth.py",
+        "tests/safebox/vault/test_index_codec.py",
+        "tests/safebox/vault/test_key_intake.py",
+        "tests/safebox/vault/test_masker_floor.py",
+        "tests/safebox/vault/test_names.py",
+        "tests/safebox/vault/test_portable_contract.py",
+        "tests/safebox/vault/test_scrub.py",
+        "tests/safebox/vault/test_secret.py",
+        "tests/safebox/vault/test_secret_scan.py",
+        "tests/safebox/vault/test_shared_kat.py",
+        "tests/safebox/vault/test_subkeys.py",
+        "tests/safebox/vault/test_vault_contract.py",
+        "tests/safebox/vault/test_vault_key.py",
+        "tests/safebox/vault/test_writer_runtime.py",
+        "tests/safebox/vault/test_keys.py",
+        "tests/safebox/sign/test_binance.py",
+        "tests/safebox/sign/test_bybit.py",
+        "tests/safebox/sign/test_custody.py",
+        "tests/safebox/sign/test_kraken.py",
+        "tests/safebox/sign/test_okx.py",
+        "tests/safebox/sign/test_wsauth.py",
+        "tests/safebox/vault/test_atomic_batch.py",
+        "tests/safebox/vault/test_intake.py",
+        "tests/unit/execution/test_journal_sink_contract.py",
+        "tests/unit/execution/test_ejournal.py",
+        "tests/unit/execution/test_ej_replay.py",
+        "tests/unit/store/test_e4_journal.py",
+        "tests/unit/store/test_risk_publication.py",
+        "tests/unit/execution/test_native_tx1.py",
+        "tests/unit/execution/test_native_oms_outcome.py",
+        "tests/unit/execution/test_dispatch_runtime.py",
+        "tests/unit/transport/test_sbox_client.py",
+        "tests/unit/adapters/binance/test_trade_face.py",
+    )
+    assert expected == ARM64_SPOT_TESTS
+    assert len(ARM64_SPOT_TESTS) == len(set(ARM64_SPOT_TESTS)) == 57
+    for name in expected:
+        assert (PROJECT_ROOT / name).is_file(), name
+
+
+def test_uid_fixture_preserves_every_original_spec_field_except_bootstrap() -> None:
+    original = ContainerSpec(
+        image="img:1",
+        command=("/opt/venv/bin/python", "-I", "/src/scripts/linux_gate.py", "inner", "arm64"),
+        mounts=(Mount(target="/src", source="fixed", kind="bind", readonly=True),),
+        env=(("LC_ALL", "C"),),
+        labels=(("fixed", "label"),),
+    )
+    wrapped = gate.uid_fixture_spec(original, 5400)
+    assert wrapped.user == "0:0"
+    assert wrapped.command[:5] == (
+        "/usr/local/bin/python3.14",
+        "-I",
+        "/src/scripts/linux_uid_peer_fixture.py",
+        "--lifetime=5430",
+        "--",
+    )
+    assert wrapped.command[5:] == original.command
+    assert replace(wrapped, command=original.command, user=original.user) == original
+    socket_file = "tests/integration/service/test_socket_linux.py"
+    assert not gate._e18_selected(
+        (f"{socket_file}::test_socketpair_observes_real_kernel_pid_uid_and_gid",)
+    )
+    assert gate._e18_selected((socket_file,))
+    assert gate._e18_selected(("tests/integration/service",))
+    assert gate._e18_selected(
+        (f"{socket_file}::test_real_uid1000_reaches_core_owned_tool_but_not_core_socket",)
+    )
+
+
+def test_uid_fixture_leaves_tools_at_original_uid_and_command() -> None:
+    spec = tools_spec("img:1", "L1", ["mypy"])
+    assert spec.user == "1000:1000"
+    assert spec.command[:4] == ("/opt/venv/bin/python", "-I", "/src/scripts/linux_gate.py", "inner")
+    assert "linux_uid_peer_fixture.py" not in " ".join(spec.command)
+    assert spec.network is False
+
+
+@pytest.mark.parametrize(
+    "relative",
+    ["deploy/router/bootstrap.toml", "deploy/router/BOOTSTRAP.TOML", ".env", "config/local.pem"],
+)
+def test_local_snapshot_refuses_names_before_file_join_stat_or_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, relative: str
+) -> None:
+    source, target = tmp_path / "source", tmp_path / "target"
+    source.mkdir()
+    protected = source / relative
+    protected.parent.mkdir(parents=True, exist_ok=True)
+    protected.write_bytes(b"synthetic-name-only fixture\n")
+    (source / "public.txt").write_bytes(b"public\n")
+    protected_parts = protected.parts
+    parent_parts, leaf = protected.parent.parts, protected.name
+    original_join, original_stat = Path.__truediv__, Path.stat
+    original_lstat, original_read = Path.lstat, Path.read_bytes
+
+    def joined(path: Path, name: str | os.PathLike[str]) -> Path:
+        if path.parts == parent_parts and os.fspath(name) == leaf:
+            pytest.fail("refused file name reached Path construction")
+        return original_join(path, name)
+
+    def checked_stat(path: Path, *, follow_symlinks: bool = True) -> os.stat_result:
+        if path.parts == protected_parts:
+            pytest.fail("refused file name reached stat")
+        return original_stat(path, follow_symlinks=follow_symlinks)
+
+    def checked_lstat(path: Path) -> os.stat_result:
+        if path.parts == protected_parts:
+            pytest.fail("refused file name reached lstat")
+        return original_lstat(path)
+
+    def checked_read(path: Path) -> bytes:
+        if path.parts == protected_parts:
+            pytest.fail("refused file name reached read")
+        return original_read(path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "__truediv__", joined)
+        patch.setattr(Path, "stat", checked_stat)
+        patch.setattr(Path, "lstat", checked_lstat)
+        patch.setattr(Path, "read_bytes", checked_read)
+        counts = snapshot(source, target)
+    assert counts["files"] == counts["skipped"] == 1
+    assert not (target / relative).exists()
+    assert (target / "public.txt").read_bytes() == b"public\n"
+
+
+@pytest.mark.parametrize("directory", ["secret", "SeCrEtS"])
+def test_local_snapshot_prunes_secret_directories_before_scandir(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, directory: str
+) -> None:
+    source, target = tmp_path / "source", tmp_path / "target"
+    hidden = source / "pkg" / directory
+    (hidden / "nested").mkdir(parents=True)
+    (hidden / "nested" / "ordinary.txt").write_bytes(b"synthetic fixture\n")
+    (source / "pkg" / "public.py").write_bytes(b"PUBLIC = 1\n")
+    hidden_parts = hidden.parts
+    original_scandir = os.scandir
+
+    def scanned(
+        path: str | os.PathLike[str] = ".",
+    ) -> AbstractContextManager[Iterator[os.DirEntry[str]]]:
+        if Path(path).parts[: len(hidden_parts)] == hidden_parts:
+            pytest.fail("secret directory reached scandir before pruning")
+        return original_scandir(path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "scandir", scanned)
+        counts = snapshot(source, target)
+    assert counts == {"files": 1, "directories": 2, "skipped": 0}
+    assert not (target / "pkg" / directory).exists()
+    assert (target / "pkg" / "public.py").read_bytes() == b"PUBLIC = 1\n"
+
+
+def test_local_and_router_snapshots_agree_on_public_bytes_modes_and_modification_times(
+    tmp_path: Path,
+) -> None:
+    source, target = tmp_path / "source", tmp_path / "target"
+    names = {
+        "src/public.py": b"PUBLIC = 1\n",
+        "tests/test_secret.py": b"def test_public(): pass\n",
+        "deploy/router/bootstrap.toml": b"synthetic fixture\n",
+        "config/.env.local": b"synthetic fixture\n",
+        "config/local.pem": b"synthetic fixture\n",
+        "SeCrEtS/ordinary.txt": b"synthetic fixture\n",
+    }
+    mtime = 1_234_567_890_000_000_000
+    for name, data in names.items():
+        path = source / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        path.chmod(0o777)
+        os.utime(path, ns=(mtime, mtime))
+    counts = snapshot(source, target)
+    pack = tmp_path / "snapshot.tar.gz"
+    packed = gate.write_pack(source, tuple(names), pack, {"schema": gate.ROUTER_JOB_SCHEMA})
+    public = {"src/public.py", "tests/test_secret.py"}
+    assert counts["files"] == packed["files"] == len(public)
+    assert counts["skipped"] == 3  # The secret directory is pruned, never descended into.
+    copied = {p.relative_to(target).as_posix() for p in target.rglob("*") if p.is_file()}
+    assert copied == public
+    with tarfile.open(pack) as archive:
+        regular = {m.name.removeprefix("work/"): m for m in archive if m.isfile()}
+        assert set(regular) == public | {"job.json"}
+        for name in public:
+            copied_file = target / name
+            assert copied_file.read_bytes() == names[name]
+            assert copied_file.stat().st_mode & 0o777 == gate.FILE_MODE
+            assert copied_file.stat().st_mtime_ns == mtime
+            assert copied_file.parent.stat().st_mode & 0o777 == gate.DIRECTORY_MODE
+            member = regular[name]
+            assert member.mode == gate.FILE_MODE
+            assert member.mtime == mtime // gate.NS_PER_S
+            stream = archive.extractfile(member)
+            assert stream is not None
+            assert stream.read() == names[name]
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("", ""),
+        ("boot-token", "boot-token"),
+        (" \tboot-token\r\n", "boot-token"),
+        (" \t\r\n\v\f", ""),
+    ],
+)
+def test_role_boot_id_keeps_ascii_strip_grammar(raw: str, expected: str) -> None:
+    assert gate._root_role_boot_id(raw) == expected
+
+
+@pytest.mark.parametrize("raw", ["\u00a0boot-token", "boot-token\u00a0", "boot-\u00e9"])
+def test_role_boot_id_refuses_nonascii_before_strip(raw: str) -> None:
+    with pytest.raises(
+        gate.InfraError, match=r"^installed-role initial native owner binding refused$"
+    ):
+        gate._root_role_boot_id(raw)
+
+
+def test_the_arm64_command_runs_on_the_chosen_test_container(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The spot check takes the closed router target selector: test (the default), test2, test3."""
+    jobs: list[gate.RouterJob] = []
+
+    def router_main(label: str, job: gate.RouterJob, link: object = None) -> int:
+        del label, link
+        jobs.append(job)
+        return EXIT_GREEN
+
+    monkeypatch.setattr(gate, "router_main", router_main)
+    assert gate.main(["arm64", "--label", "L1"]) == EXIT_GREEN
+    assert gate.main(["arm64", "--label", "L1", "--target", "test3"]) == EXIT_GREEN
+    assert jobs == [gate.RouterJob("arm64"), gate.RouterJob("arm64", target="test3")]
+    assert [job.target for job in jobs] == ["test", "test3"]
+    with pytest.raises(SystemExit) as refused:
+        gate.main(["arm64", "--label", "L1", "--target", "trader-vps"])
+    assert refused.value.code == EXIT_USAGE
+
+
+def test_the_arm64_target_oracles_pin_their_subject_constants() -> None:
+    """Independent literal pins for the exit codes the arm64 target test compares with."""
+    assert EXIT_GREEN == 0
+    assert EXIT_USAGE == 2

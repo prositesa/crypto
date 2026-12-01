@@ -246,6 +246,27 @@ EXTRA_BREAKS: list[tuple[str, str, str, str]] = [
         "AR-P-05-VENUES",
     ),
     ("P5 agent to execution", "trader/agent/leak.py", "import trader.execution\n", "AR-P-05-INV03"),
+    (
+        "P18 obs to the private trade face",
+        "trader/obs/leak.py",
+        "import trader.adapters.binance.trade_face\n",
+        "AR-P-05-TRADEFACE",
+    ),
+    ("P18 obs to intelligence", "trader/obs/leak.py", "import trader.intel\n", "AR-P-10-ROOT-ONLY"),
+    ("P18 obs to plans", "trader/obs/leak.py", "import trader.plans\n", "AR-P-10-ROOT-ONLY"),
+    # trader.obs is a core package (review of PR #27): it is a source of the SQL and credential
+    # contracts, and the pure packages may not import it.
+    ("P18 obs to SQL", "trader/obs/leak.py", "import sqlite3\n", "AR-R-01-SQL"),
+    (
+        "P18 obs to a credential backend",
+        "trader/obs/leak.py",
+        "import win32cred\n",
+        "AR-B-01-VAULT",
+    ),
+    ("P18 risk to obs", "trader/risk/leak.py", "import trader.obs\n", "AR-P-04-RISK"),
+    ("P18 market data to obs", "trader/marketdata/leak.py", "import trader.obs\n", "AR-D-08-MD"),
+    ("P18 intelligence to obs", "trader/intel/leak.py", "import trader.obs\n", "AR-P-10-INTEL"),
+    ("P18 plans to obs", "trader/plans/leak.py", "import trader.obs\n", "AR-P-10-PLANS"),
 ]
 
 
@@ -584,7 +605,10 @@ def test_the_market_data_contracts_close_the_doors_their_first_lists_left_open(
     path: str, source: str, contract_id: str, tmp_path: Path
 ) -> None:
     spec = next(spec for spec in CONTRACTS if spec.contract_id == contract_id)
-    run = run_import_linter(build_fixture_project(tmp_path, {path: source}))
+    files = {path: source}
+    if contract_id == "AR-P-05-TRADEFACE":
+        files["trader/adapters/binance/trade_face.py"] = ""
+    run = run_import_linter(build_fixture_project(tmp_path, files))
     expected = {spec.name}
     # B7 adds a second boundary to this exact retained P5 witness only. Every other
     # EXTRA_BREAKS row still requires its original single contract to be broken.
@@ -646,7 +670,7 @@ def test_the_risk_contract_forbids_every_other_core_package_of_the_layout() -> N
     assert len(core) == 13
     spec = next(spec for spec in CONTRACTS if spec.contract_id == "AR-P-04-RISK")
     assert spec.options["forbidden_modules"] == frozenset(
-        core | satellites | {"trader.plans", "trader.positions"}
+        core | satellites | {"trader.plans", "trader.positions", "trader.obs"}
     )
     assert spec.options["source_modules"] == frozenset({RISK_PACKAGE})
     assert spec.scalars["allow_indirect_imports"] is False
@@ -690,6 +714,7 @@ def test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugi
         "trader.agent",
         "trader.tools",
         "trader.learn",
+        "trader.obs",
     }
     assert set(contract["forbidden_modules"]) == {
         "cryptography.hazmat.primitives.ciphers",
@@ -1184,3 +1209,28 @@ def test_labdata_new_contract_preflights_actual_native_source(tmp_path: Path) ->
     assert run.verdicts == {_contract_name("AR-P-12-LABDATA"): KEPT}, run.output
     assert run.files > 0
     assert run.edges > 0
+
+
+# Review of PR #27, pinned by value (not derived from CORE_PACKAGES): trader.obs is bound by every
+# contract built from the core list. A hand-added entry in three contracts had left it out of
+# the SQL and credential contracts and open to the pure packages.
+P18_OBS_AS_SOURCE = (
+    "AR-R-01-SQL",
+    "AR-B-01-VAULT",
+    "AR-B-01-VAULT-PRIMITIVES",
+    "AR-SB-03",
+    "AR-P-05-TRADEFACE",
+    "AR-P-10-ROOT-ONLY",
+)
+P18_OBS_AS_FORBIDDEN = ("AR-D-08-MD", "AR-P-04-RISK", "AR-P-10-INTEL", "AR-P-10-PLANS")
+
+
+def test_phase_18_obs_is_bound_by_every_contract_of_the_core_list() -> None:
+    assert "trader.obs" in CORE_PACKAGES
+    configured = _configured_contracts()
+    for contract_id in P18_OBS_AS_SOURCE:
+        assert "trader.obs" in configured[contract_id]["source_modules"], contract_id
+    for contract_id in P18_OBS_AS_FORBIDDEN:
+        assert "trader.obs" in configured[contract_id]["forbidden_modules"], contract_id
+    for contract_id in ("AR-P-05-TRADEFACE", "AR-P-10-ROOT-ONLY"):
+        assert "trader.obs.**" in configured[contract_id]["source_modules"], contract_id

@@ -152,11 +152,12 @@ _DIGIT: Final = re.compile(r"[0-9]")
 _LOWER: Final = re.compile(r"[a-z]")
 _UPPER: Final = re.compile(r"[A-Z]")
 _PASSWORD_PROMPT: Final = re.compile(
-    r"(?i)\b(?:password|passphrase)\b"
+    r"(?i)\b(?:password|passphrase)s?\b"
     "|كلمة المرور"
     "|كلمة السر"
 )
-"""English "password" or "passphrase", or the Arabic words for a password (brain plan B6)."""
+"""English "password" or "passphrase" as a whole word (or its plural; "passwordless" is not one),
+or the Arabic words for a password (brain plan B6)."""
 _CODE_CHARS: Final = re.compile(r"[^A-Za-z0-9_.:-]")
 _CODE_START: Final = re.compile(r"^[^A-Za-z0-9]+")
 

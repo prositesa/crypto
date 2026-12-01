@@ -48,7 +48,7 @@ def probe_of(row: DeferredKey) -> str:
 # --- the table itself ----------------------------------------------------------------------------
 def test_the_table_is_not_empty_and_has_no_duplicate_name() -> None:
     names = [row.name for row in DEFERRED_KEYS]
-    assert len(names) > 50
+    assert len(names) == 39  # Original 52 minus E11 eight and E15 five promoted rows.
     assert len(set(names)) == len(names)
 
 
@@ -138,9 +138,16 @@ def test_an_answer_bound_default_is_fixed_whether_the_key_is_deferred_or_registe
 
 def test_resting_entries_are_allowed_by_default_not_the_earlier_false() -> None:
     """RD-Q-33 in plain words: the old default (false) is the wrong answer for this key."""
-    row = by_name()["exec.entry.resting_allowed"]
-    assert row.default is True
-    assert row.answer == "RD-Q-33"
+    registry = default_registry()
+    registered = {key.name: key for key in registry.keys}
+    if "exec.entry.resting_allowed" in registered:
+        key = registered["exec.entry.resting_allowed"]
+        assert key.default.value is True
+        assert "RD-Q-33" in key.source
+    else:
+        row = by_name()["exec.entry.resting_allowed"]
+        assert row.default is True
+        assert row.answer == "RD-Q-33"
 
 
 @pytest.mark.parametrize(("name", "answer"), sorted(ANSWER_OF_ROW.items()))
@@ -158,7 +165,14 @@ def test_the_answer_ids_exist_in_the_recorded_answers(answer: str) -> None:
 
 
 def test_every_row_that_names_an_answer_is_in_the_pinned_set() -> None:
-    assert {row.name: row.answer for row in DEFERRED_KEYS if row.answer} == ANSWER_OF_ROW
+    registered = {key.name: key for key in default_registry().keys}
+    expected_deferred = {
+        name: answer for name, answer in ANSWER_OF_ROW.items() if name not in registered
+    }
+    assert {row.name: row.answer for row in DEFERRED_KEYS if row.answer} == expected_deferred
+    for name, answer in ANSWER_OF_ROW.items():
+        if name in registered:
+            assert answer in registered[name].source
 
 
 # --- the documents cannot gain a key that nothing lists ----------------------------------------

@@ -7,15 +7,20 @@ import stat
 import struct
 from collections.abc import Collection
 from pathlib import Path
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
 from tests.unit.domain.market_support import make_record
+from tests.unit.service.test_brain_account_context import (
+    files as account_context_files,  # noqa: F401 -- Explicit synthetic native-file fixture.
+)
+from trader.agent.brain.runtime import RuntimeRefusedError
 from trader.marketdata.events import EventBroker, EventSubscription, MarketEvent, MarketEventKind
 from trader.marketdata.feeds import FeedPolicy
 from trader.marketdata.health import HubHealth, StoreCounters
 from trader.sys.service import server
+from trader_domain import trade_display as td
 from trader_domain.contract_family import ContractFamily
 from trader_domain.health_wire import (
     CoreHealth,
@@ -40,6 +45,9 @@ from trader_domain.market_quality import (
     excluded_verdict,
 )
 from trader_domain.order_book import BookView
+
+if TYPE_CHECKING:
+    from trader.agent.brain.runtime import Session
 
 
 class PublicView:
@@ -95,6 +103,20 @@ class FakePublicHub:
     ) -> EventSubscription:
         return self.broker.subscribe(kinds, symbols, maxlen, policy)
 
+    def trade_universe(
+        self, *, after: str | None = None, revision: int | None = None, limit: int = 64
+    ) -> td.TradeUniversePage:
+        del after, revision, limit
+        raise AssertionError("legacy public fixture does not provide Trade pages")
+
+    def trade_detail(self, symbol: str) -> td.TradeSymbolDetail | None:
+        del symbol
+        raise AssertionError("legacy public fixture does not provide Trade details")
+
+    def borrow_trade_detail(self, symbol: str) -> server.PublicTradeBorrow:
+        del symbol
+        raise AssertionError("legacy public fixture does not provide Trade borrowing")
+
 
 def health() -> CoreHealth:
     return CoreHealth(
@@ -104,6 +126,8 @@ def health() -> CoreHealth:
         store_state="UNVERIFIED",
         vault_state="KEY_MISSING",
         preflight_state="WARN",
+        non_flat=None,
+        last_protect_verified_ns=None,
     )
 
 
@@ -565,3 +589,127 @@ def test_live_socket_arriving_after_prepare_is_never_unlinked_by_start(
                     path.unlink()
 
     asyncio.run(case())
+
+
+def test_real_brain_socket_dispatches_lookup_metadata_only_after_native_journal_persistence(  # noqa: PLR0915 -- One complete real socket/owner lifecycle.
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    account_context_files: Path,  # noqa: F811 -- Explicit imported pytest fixture.
+) -> None:
+    """Actual AF_UNIX/HELLO/pump/Admin/journal; substituted UIDs are DATA, not role proof."""
+    from tests.unit.brain.test_account_operation_current_rpc import (  # noqa: PLC0415 -- Deferred to avoid existing test helper import cycles.
+        lifecycle_files_data,
+        lookup_completion_data,
+    )
+    from tests.unit.brain.test_admin import owners  # noqa: PLC0415 -- Deferred to avoid existing test helper import cycles.
+    from tests.unit.brain.test_link_server import read_frame  # noqa: PLC0415 -- Deferred to avoid existing test helper import cycles.
+    from trader.sys.service import brain_account_operation as operations  # noqa: PLC0415 -- Deferred to avoid existing test helper import cycles.
+    from trader.sys.service.brain_admin import BrainAdmin  # noqa: PLC0415 -- Deferred to avoid existing test helper import cycles.
+    from trader_domain import brain_adminwire as aw  # noqa: PLC0415 -- Deferred to avoid existing test helper import cycles.
+    from trader_domain import brain_wire as bw  # noqa: PLC0415 -- Deferred to avoid existing test helper import cycles.
+    from trader_domain.brain_records import AccountOperationRecordV1  # noqa: PLC0415 -- Deferred to avoid existing test helper import cycles.
+
+    async def exercise() -> None:  # noqa: PLR0915 -- One actual socket ownership lifecycle.
+        with owners(tmp_path) as (base, clock, journal, runtime, settings_file, _old_admin):
+            owner, pending, _context, _current = lifecycle_files_data(
+                account_context_files, clock, journal, runtime
+            )
+            owner.recover()
+            owner = type(owner)(runtime, owner.contexts)
+            owner.recover()
+            runtime.bind_account_operation_retirement(owner)
+            runtime.detach(runtime.runner_session(pending.action.provider_id))
+            controller = BrainAdmin(base, runtime, settings_file, contexts=owner.contexts)
+            controller.bind_account_operations(owner)
+            endpoint = tmp_path / "lookup-endpoint"
+            endpoint.mkdir(mode=0o710)
+            path = endpoint / "brain.sock"
+            native_peer = server._brain_peer
+
+            def policy_peer(writer: asyncio.StreamWriter) -> tuple[int, int, int, int, int]:
+                measured = native_peer(writer)
+                return measured[0], 1131, measured[2], measured[3], measured[4]
+
+            monkeypatch.setattr(server, "_brain_peer", policy_peer)
+            monkeypatch.setattr(operations, "_ATTESTD_UID", os.geteuid())
+            listener = server.BrainServer(runtime, path=path, socket_gid=os.getegid())
+            await listener.start()
+            await runtime.start()
+            writer: asyncio.StreamWriter | None = None
+            observed = asyncio.Event()
+            actual_observer = owner.observe_lookup_report
+
+            def observe(session: "Session", report: bw.AccountOperationLookupReportV1) -> None:
+                actual_observer(session, report)
+                observed.set()
+
+            monkeypatch.setattr(owner, "observe_lookup_report", observe)
+            try:
+                reader, writer = await asyncio.open_unix_connection(path)
+                # A fresh real wire HELLO may differ from the historical operation nonce.
+                original = pending.session.hello
+                hello = original.model_copy(update={"start_nonce": "f" * 32})
+                hello_frame = bw.encode_frame(bw.LinkFrame(bw.LinkVerb.HELLO, hello))
+                writer.write(hello_frame)
+                await writer.drain()
+                assert await read_frame(reader) == hello_frame
+                before = tuple(entry.line() for entry in journal.replay())
+                reply = controller.handle(pending.action)
+                assert type(reply) is aw.AdminActionStateV2
+                assert reply.state == "DEFERRED"
+                control_frame = bw.decode_frame(
+                    await read_frame(reader), accept=bw.LINK_VERBS_TO_RUNNER
+                )
+                assert type(control_frame.body) is bw.AccountOperationLookupControlV1
+                control = control_frame.body
+                assert control.session_start_nonce == hello.start_nonce
+                assert pending.request is not None
+                assert control.session_start_nonce != pending.request.start_nonce
+                assert tuple(entry.line() for entry in journal.replay()) == before
+                history = owner.history(control.operation_id, control.lookup_nonce)
+                completion = lookup_completion_data(history)
+                left, right = socket.socketpair()
+                try:
+                    ack = owner.complete_lookup(left, completion, completion.nonce)
+                finally:
+                    left.close()
+                    right.close()
+                persisted = tuple(entry.line() for entry in journal.replay())
+                report = bw.AccountOperationLookupReportV1.model_validate(
+                    {
+                        **control.model_dump(mode="python"),
+                        "action": "LOOKUP_RESULT",
+                        "record_hash": ack.record_hash,
+                        "stage": "UNKNOWN",
+                        "result_sha256": ack.result_sha256,
+                    },
+                    strict=True,
+                )
+                # Foreign stale metadata must neither retire this lookup nor close the runner.
+                foreign = report.model_copy(update={"lookup_nonce": "0" * 32})
+                writer.write(bw.encode_frame(bw.LinkFrame(bw.LinkVerb.STATUS_REPORT, foreign)))
+                await writer.drain()
+                await asyncio.wait_for(observed.wait(), 1)
+                assert control.provider_id in owner._lookups
+                observed.clear()
+                writer.write(bw.encode_frame(bw.LinkFrame(bw.LinkVerb.STATUS_REPORT, report)))
+                await writer.drain()
+                await asyncio.wait_for(observed.wait(), 1)
+                assert owner._lookups == {}
+                assert tuple(entry.line() for entry in journal.replay()) == persisted
+                last = journal.replay()[-1].record
+                assert isinstance(last, AccountOperationRecordV1)
+                assert last.stage == "UNKNOWN"
+                assert runtime.runner_session(control.provider_id).hello == hello
+                assert pending.completion is None
+                with pytest.raises(RuntimeRefusedError):
+                    owner.check_provider_idle(control.provider_id)
+            finally:
+                if writer is not None:
+                    writer.close()
+                    await writer.wait_closed()
+                await listener.close()
+                await runtime.close()
+            assert not path.exists()
+
+    asyncio.run(exercise())

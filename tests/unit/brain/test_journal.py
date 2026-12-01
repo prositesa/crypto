@@ -17,16 +17,19 @@ import pytest
 
 from trader.agent.brain import journal
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
-from trader_domain.brain_catalog import ProviderId, TermsStatus
+from trader_domain.brain_catalog import ProviderId, TermsStatus, VendorPlan
 from trader_domain.brain_records import (
     GENESIS_HASH,
     MAX_LINE_BYTES,
+    AccountOperationRecordV1,
     AdminVerb,
     BrainAdminRecord,
-    BrainRecord,
+    BrainAdminRecordV2,
     CheckpointRecord,
+    CheckpointRecordV2,
     DayAnchorRecord,
     JournalEntry,
+    JournalRecord,
     KindCount,
     ProviderBookState,
     ProviderStateRecord,
@@ -331,7 +334,7 @@ def test_corrupt_bytes_missing_links_and_noncanonical_lines_are_preserved_and_re
     assert path.read_bytes() == damaged
 
 
-def reseal(path: Path, records: list[BrainRecord], previous: str) -> None:
+def reseal(path: Path, records: list[JournalRecord], previous: str) -> None:
     result = []
     for record in records:
         sealed = JournalEntry.seal(previous, record)
@@ -593,3 +596,167 @@ owner.append(ProviderStateRecord(
     with pytest.raises(JournalBrokenError):
         BrainJournal.open(tmp_path, clock, state_digest=state_digest)
     assert path.read_bytes() == damaged
+
+
+def operation_intent(clock: ManualClock) -> AccountOperationRecordV1:
+    """Synthetic valid new-kind DATA, not HUMAN admission or native operation authority."""
+    return AccountOperationRecordV1(
+        at_utc_ns=clock.now_utc_ns(),
+        stage="INTENT",
+        provider_id=ProviderId.CLAUDE_CLI,
+        account_id=ACCOUNT,
+        purpose="LOGOUT",
+        request_id="checkpoint-new-kind",
+        operation_id="1" * 64,
+        admin_record_hash="2" * 64,
+        account_add_record_hash="3" * 64,
+        previous_operation_record_hash=None,
+        context_sha256=None,
+        start_nonce=None,
+        request=None,
+        result=None,
+    )
+
+
+def existing_v2_admin(clock: ManualClock) -> BrainAdminRecordV2:
+    return BrainAdminRecordV2.model_validate(
+        {
+            **admin(clock).body(),
+            "v": 2,
+            "verb": AdminVerb.ACCOUNT_ADD,
+            "plan": VendorPlan.CLAUDE_TEAM,
+        },
+        strict=True,
+    )
+
+
+@pytest.mark.parametrize("history", ["legacy-only", "new-v1", "existing-v2", "mixed"])
+def test_public_checkpoint_routes_native_history_and_reopens_exact_prefix(
+    history: str, tmp_path: Path
+) -> None:
+    clock = ManualClock(START_NS)
+    with BrainJournal.open(tmp_path, clock, state_digest=state_digest) as owner:
+        owner.append(transition(clock))
+        if history in {"new-v1", "mixed"}:
+            appended = owner.append(operation_intent(clock))
+            assert appended.record.kind is RecordKind.ACCOUNT_OPERATION
+            assert appended.record.v == 1  # New kind is not rewritten into a new record version.
+        if history in {"existing-v2", "mixed"}:
+            owner.append(existing_v2_admin(clock))
+        prefix = owner.replay()
+        checkpoint = owner.checkpoint()
+        assert type(checkpoint.record) is (
+            CheckpointRecord if history == "legacy-only" else CheckpointRecordV2
+        )
+        assert checkpoint.prev_hash == prefix[-1].record_hash
+        record = checkpoint.record
+        assert isinstance(record, (CheckpointRecord, CheckpointRecordV2))
+        expected_counts = {
+            kind: sum(entry.record.kind is kind for entry in prefix)
+            for kind in {entry.record.kind for entry in prefix}
+        }
+        assert {row.kind: row.count for row in record.kind_counts} == expected_counts
+        assert record.records == len(prefix)
+        assert record.state_sha256 == state_digest(prefix)
+        expected = tuple(entry.line() for entry in owner.replay())
+        tip = owner.tip
+    with BrainJournal.open(tmp_path, clock, state_digest=state_digest) as reopened:
+        assert tuple(entry.line() for entry in reopened.replay()) == expected
+        assert reopened.tip == tip
+        assert tuple(entry.line() for entry in reopened.replay())[:-1] == tuple(
+            entry.line() for entry in prefix
+        )
+
+
+@pytest.mark.parametrize("mixed", [False, True])
+def test_public_day_roll_with_new_v1_kind_preserves_both_daily_checkpoints_and_native_chain(
+    mixed: bool, tmp_path: Path
+) -> None:
+    clock = ManualClock(START_NS)
+    first_path = path_of(tmp_path, clock)
+    with BrainJournal.open(tmp_path, clock, state_digest=state_digest) as owner:
+        owner.append(transition(clock))
+        if mixed:
+            owner.append(existing_v2_admin(clock))
+        owner.append(operation_intent(clock))
+        prior_tip = owner.tip
+        clock.advance_ns(DAY_NS)
+        later = owner.append(transition(clock, ProviderBookState.NEW, ProviderBookState.CHECKING))
+        first_day = native_lines(first_path)
+        checkpoint = first_day[-1]
+        assert type(checkpoint.record) is CheckpointRecordV2
+        assert checkpoint.prev_hash == prior_tip
+        second_path = path_of(tmp_path, clock)
+        second_day = native_lines(second_path)
+        anchor = second_day[0]
+        assert type(anchor.record) is DayAnchorRecord
+        assert anchor.prev_hash == checkpoint.record_hash
+        assert anchor.record.previous_last_hash == checkpoint.record_hash
+        assert anchor.record.previous_records == len(first_day)
+        assert later.prev_hash == anchor.record_hash
+        final = owner.checkpoint()
+        assert type(final.record) is CheckpointRecordV2
+        assert final.prev_hash == later.record_hash
+        record = final.record
+        assert isinstance(record, CheckpointRecordV2)
+        assert record.records == 2
+        assert {row.kind: row.count for row in record.kind_counts} == {
+            RecordKind.DAY_ANCHOR: 1,
+            RecordKind.PROVIDER_STATE: 1,
+        }
+        expected = tuple(entry.line() for entry in owner.replay())
+    with BrainJournal.open(tmp_path, clock, state_digest=state_digest) as reopened:
+        assert tuple(entry.line() for entry in reopened.replay()) == expected
+        assert reopened.tip == final.record_hash
+        assert (
+            tuple(entry.line() for entry in native_lines(first_path)) == expected[: len(first_day)]
+        )
+
+
+@pytest.mark.parametrize("damage", ["counts", "state", "legacy-routing"])
+def test_hash_valid_modern_checkpoint_damage_is_refused_and_preserved_on_actual_reopen(
+    damage: str, tmp_path: Path
+) -> None:
+    clock = ManualClock(START_NS)
+    with BrainJournal.open(tmp_path, clock, state_digest=state_digest) as owner:
+        owner.append(transition(clock))
+        owner.append(operation_intent(clock))
+        prefix = owner.replay()
+        checkpoint = owner.checkpoint()
+    assert type(checkpoint.record) is CheckpointRecordV2
+    value = checkpoint.record.body()
+    if damage == "counts":
+        value["kind_counts"] = tuple(
+            {"kind": kind, "count": count}
+            for kind, count in sorted(
+                {
+                    RecordKind.DAY_ANCHOR: 1,
+                    RecordKind.PROVIDER_STATE: 0,
+                    RecordKind.ACCOUNT_OPERATION: 2,
+                }.items()
+            )
+        )
+    elif damage == "state":
+        value["state_sha256"] = "0" * 64 if value["state_sha256"] != "0" * 64 else "1" * 64
+    else:
+        value.update(
+            v=1,
+            kind_counts=tuple(
+                {"kind": kind, "count": count}
+                for kind, count in sorted(
+                    {RecordKind.DAY_ANCHOR: 1, RecordKind.PROVIDER_STATE: 2}.items()
+                )
+            ),
+        )
+    altered = (
+        CheckpointRecord if damage == "legacy-routing" else CheckpointRecordV2
+    ).model_validate(value, strict=True)
+    sealed = JournalEntry.seal(checkpoint.prev_hash, altered)
+    data = b"".join(entry.line() + b"\n" for entry in (*prefix, sealed))
+    path = path_of(tmp_path, clock)
+    path.write_bytes(data)
+    # Canonical valid hashes alone do not authorize different aggregates, state or format.
+    assert tuple(verify_chain(data.splitlines()))[-1].record_hash == sealed.record_hash
+    with pytest.raises(JournalBrokenError, match="JOURNAL_BROKEN"):
+        BrainJournal.open(tmp_path, clock, state_digest=state_digest)
+    assert path.read_bytes() == data

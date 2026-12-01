@@ -12,14 +12,22 @@ decision's sources (another financial epoch); the caller keeps the larger amount
 from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
+from hashlib import sha256
 from math import gcd
 
-from trader.risk.reservations import reservation_spec_from_context
+from trader.risk.replay_scope import _decode_replayed_context
+from trader.risk.reservations import _reservation_from_replayed
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import (
     DECIMAL_MAX_DIGITS,
     DECIMAL_MAX_EXPONENT,
     PositionDirection,
+)
+from trader_domain.paper_financial import (
+    PaperFinancialCut,
+    PaperReservationSettlement,
+    encode_financial,
+    native_paper_projection,
 )
 from trader_domain.risk_book import (
     STABLE_USD_ASSETS,
@@ -31,9 +39,14 @@ from trader_domain.risk_inputs import RiskInputs
 from trader_domain.risk_intent import OrderKind, RiskBook
 from trader_domain.risk_money import MONEY_QUANTUM
 from trader_domain.risk_records import canonical_json
-from trader_domain.risk_replay import DecisionContextV2
-from trader_domain.risk_reservations import ReservationSpec
+from trader_domain.risk_replay import (
+    DecisionContextV3,
+    decode_decision_context,
+)
+from trader_domain.risk_reservations import ReservationItem, ReservationPhase, ReservationSpec
 from trader_domain.risk_verify import approval_pool_requirement_usd
+from trader_domain.venue_core import CoreOrder
+from trader_domain.venue_models import OrderStatus
 from trader_domain.venues import InstrumentKey, VenueId, venue_of
 
 
@@ -152,18 +165,13 @@ def _derive(
 ) -> _Values:
     if type(data) is not bytes or type(expected_record_bytes) is not bytes:
         raise ValueError("opening cash requires canonical stored bytes")
-    context = DecisionContextV2.from_bytes(data, expected_context_hash=expected_context_hash)
-    result = context.replay(
-        expected_context_hash=expected_context_hash,
-        expected_release_sha256=expected_release_sha256,
-        expected_record_bytes=expected_record_bytes,
-    )
-    reservation = reservation_spec_from_context(
+    context, result = _decode_replayed_context(
         data,
         expected_context_hash=expected_context_hash,
         expected_release_sha256=expected_release_sha256,
         expected_record_bytes=expected_record_bytes,
     )
+    reservation = _reservation_from_replayed(context, result)
     original, approval = context.payload.decision, result.answer.approval
     if approval is None or approval.entry_price is None:
         raise ValueError("opening cash requires an actual admitted ENTRY")
@@ -181,18 +189,19 @@ def _derive(
         pool=pool,
     )
     raw = inputs.model_dump(exclude_computed_fields=True, warnings="error")
-    projection = canonical_json(
-        {
-            "accounts": raw["accounts"],
-            "instruments": raw["instruments"],
-            "markets": raw["markets"],
-            "fees": raw["fees"],
-            "brackets": raw["brackets"],
-            "coin_mappings": raw["coin_mappings"],
-            "book_terms": original.policy.book_terms.model_dump(warnings="error"),
-            "release_sha256": context.payload.release_sha256,
-        }
-    ).encode("ascii")
+    sources = {
+        "accounts": raw["accounts"],
+        "instruments": raw["instruments"],
+        "markets": raw["markets"],
+        "fees": raw["fees"],
+        "brackets": raw["brackets"],
+        "coin_mappings": raw["coin_mappings"],
+        "book_terms": original.policy.book_terms.model_dump(warnings="error"),
+        "release_sha256": context.payload.release_sha256,
+    }
+    if inputs.native_paper is not None:
+        sources["native_paper"] = raw["native_paper"]
+    projection = canonical_json(sources).encode("ascii")
     return reservation, pool, e_usd, v_usd, index, native, projection
 
 
@@ -324,10 +333,10 @@ def rederived_native_amount(held: OpeningCashRequirement, epoch: OpeningCashRequ
         raise ValueError("a hold of another release cannot be re-derived")
     if held.paying_pool.book is not epoch.paying_pool.book:
         raise ValueError("a hold is re-derived only at an epoch of its own book")
-    original = DecisionContextV2.from_bytes(
+    original = decode_decision_context(
         held.context_bytes, expected_context_hash=held.expected_context_hash
     ).payload.decision
-    current = DecisionContextV2.from_bytes(
+    current = decode_decision_context(
         epoch.context_bytes, expected_context_hash=epoch.expected_context_hash
     ).payload.decision
     view = held.reservation_spec.original
@@ -341,3 +350,149 @@ def rederived_native_amount(held: OpeningCashRequirement, epoch: OpeningCashRequ
         order_kind=original.intent.order_kind,
         pool=held.paying_pool,
     )[3]
+
+
+@dataclass(frozen=True, slots=True)
+class NativePendingOverlap:
+    """One exact already-debited native pending order, not source or dispatch authority."""
+
+    reservation_id: str
+    order_id: str
+    pending_units: Fraction
+    native_initial_margin: Fraction
+    charged_hold: Decimal
+    credited_native: Fraction
+    source_utc_ns: int
+    source_cut_sha256: str
+
+
+def native_paper_pending_overlap(
+    context: DecisionContextV3,
+    pool: PayingPool,
+    retained: ReservationItem,
+    charged_hold: Decimal,
+) -> NativePendingOverlap | None:
+    """Overlap only a uniquely matched pending IM with its complete retained H1 hold.
+
+    The owner must separately prove the hold's original context/release/history.
+    Missing/foreign orders keep their full native debit. Ambiguous or stale
+    identity/units/source bindings refuse; posted collateral is never credited.
+    """
+    if type(context) is not DecisionContextV3 or type(retained) is not ReservationItem:
+        raise TypeError("native overlap requires exact context and retained H1 item")
+    if pool.book is not RiskBook.PAPER or type(charged_hold) is not Decimal:
+        raise ValueError("native overlap requires original PAPER native-money units")
+    if not charged_hold.is_finite() or charged_hold < 0:
+        raise ValueError("native overlap requires a nonnegative original charged hold")
+    context = DecisionContextV3.from_bytes(
+        context.to_bytes(), expected_context_hash=context.context_hash
+    )
+    projection = native_paper_projection(context.payload.native_paper)
+    cut = projection.cut
+    view = retained.spec.original
+    if (view.book, view.venue, view.margin_asset) != (pool.book, pool.segment, pool.asset):
+        return None
+    matches = tuple(row for row in cut.settlements if row.reservation_id == view.reservation_id)
+    if not matches:
+        return None
+    if len(matches) != 1:
+        raise ValueError("native pending overlap has ambiguous reservation settlement")
+    settlement = matches[0]
+    originals = tuple(
+        item
+        for item in cut.inputs.reservation_ledger.items
+        if item.spec.original.reservation_id == view.reservation_id
+    )
+    if originals != (retained,) or retained.conflicts:
+        raise ValueError("native pending overlap changes original H1 state or source")
+    if retained.retained_units == 0 or settlement.pending == 0:
+        return None
+    if retained.phase not in {ReservationPhase.DISPATCHED, ReservationPhase.UNKNOWN}:
+        raise ValueError("native pending overlap lacks its original dispatched phase")
+    if retained.binding is None or settlement.key != view.key or len(settlement.order_ids) != 1:
+        raise ValueError("native pending overlap lacks unique native order binding")
+    order = _overlap_order(cut, pool, retained, settlement)
+    remaining = Fraction(settlement.pending)
+    amount = _overlap_margin(cut, pool, view.key, order)
+    if context.payload.decision.inputs.now_utc_ns != cut.inputs.utc_ns:
+        raise ValueError("native pending overlap changes its captured epoch")
+    return NativePendingOverlap(
+        view.reservation_id,
+        order.order_id,
+        remaining,
+        amount,
+        charged_hold,
+        min(amount, Fraction(charged_hold)),
+        cut.inputs.utc_ns,
+        sha256(encode_financial(cut)).hexdigest(),
+    )
+
+
+def _overlap_order(
+    cut: PaperFinancialCut,
+    pool: PayingPool,
+    retained: ReservationItem,
+    settlement: PaperReservationSettlement,
+) -> CoreOrder:
+    view = retained.spec.original
+    found = tuple(
+        (record, order)
+        for state in cut.states
+        for record in state.engines
+        for order in record.orders
+        if order.order_id == settlement.order_ids[0] and record.profile.key == view.key
+    )
+    if len(found) != 1:
+        raise ValueError("native pending overlap has no unique source order")
+    record, order = found[0]
+    binding = retained.binding
+    if binding is None:
+        raise ValueError("native pending overlap lost its source binding")
+    remaining = Fraction(order.request.quantity) - sum(
+        (Fraction(fill.quantity) for fill in order.fills), Fraction(0)
+    )
+    if (
+        binding.book is not pool.book
+        or binding.key != view.key
+        or binding.client_order_id != order.request.client_id
+        or record.profile.margin_asset != pool.asset
+        or order.request.reduce_only
+        or order.request.price is None
+        or order.status not in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}
+        or settlement.dispatch_keys != (order.request.dispatch_key,)
+        or Fraction(settlement.pending) != remaining
+        or remaining != retained.unfilled_units
+        or Fraction(settlement.executed) != retained.known_filled_units
+    ):
+        raise ValueError("native pending overlap changes order, units or paying pool")
+    return order
+
+
+def _overlap_margin(
+    cut: PaperFinancialCut, pool: PayingPool, key: InstrumentKey, order: CoreOrder
+) -> Fraction:
+    pools = tuple(
+        row
+        for row in cut.pools
+        if (row.venue, row.segment, row.asset) == (pool.venue, pool.segment, pool.asset)
+    )
+    if len(pools) != 1:
+        raise ValueError("native pending overlap has no unique original cash pool")
+    parts = tuple(
+        part
+        for part in pools[0].pending_margin_terms.parts
+        if part.component_id == "PENDING:" + key.text + ":" + order.order_id
+    )
+    if len(parts) != 1:
+        raise ValueError("native pending overlap has no unique original margin component")
+    part = parts[0]
+    if (
+        part.source_id != order.order_id
+        or part.source_utc_ns != order.updated_ns
+        or part.prefix_sha256 != cut.transition_sha256
+        or part.unit != pool.asset
+        or part.sign != 1
+        or part.native_amount < 0
+    ):
+        raise ValueError("native pending overlap changes original margin provenance")
+    return Fraction(part.native_amount)

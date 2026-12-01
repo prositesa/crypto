@@ -96,6 +96,25 @@ def test_untrusted_writable_or_special_ancestor_is_refused(mode: int) -> None:
 
 
 @pytest.mark.parametrize(
+    ("owner", "mode"),
+    [
+        (0, 0o1755),
+        (0, 0o2755),
+        (0, 0o4755),
+        (UID, 0o1700),
+        (UID, 0o2700),
+        (UID, 0o4700),
+    ],
+)
+def test_a_special_bit_refuses_a_traversable_ancestor(owner: int, mode: int) -> None:
+    """Sticky, setgid and setuid bits refuse even when the traverse bit the owner needs is set."""
+    traversable = dataclasses.replace(ANCESTOR, uid=owner, mode=mode & ~prep.SPECIAL_MODE_BITS)
+    assert prep.ancestor_refusal(traversable, uid=UID) is None
+    view = dataclasses.replace(ANCESTOR, uid=owner, mode=mode)
+    assert prep.ancestor_refusal(view, uid=UID) == "ancestor_mode"
+
+
+@pytest.mark.parametrize(
     ("view", "reason"),
     [
         (DIRECTORY, None),

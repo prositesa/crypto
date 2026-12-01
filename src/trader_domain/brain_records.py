@@ -74,11 +74,20 @@ from pydantic import (
     StrictInt,
     StrictStr,
     ValidationError,
+    ValidationInfo,
+    field_validator,
     model_validator,
 )
 
 from trader_domain.brain_calibration import CalibrationSnapshot
-from trader_domain.brain_catalog import API_KEY_PROVIDERS, ProviderId, Role, TermsStatus
+from trader_domain.brain_catalog import (
+    API_KEY_PROVIDERS,
+    PLANS_OF,
+    ProviderId,
+    Role,
+    TermsStatus,
+    VendorPlan,
+)
 from trader_domain.brain_ensemble import (
     Candidate,
     DecisionSource,
@@ -143,11 +152,14 @@ from trader_domain.brain_targets import (
 )
 from trader_domain.brain_weights import WeightSnapshot
 from trader_domain.brain_wire import (
+    AccountOperationRequestV1,
+    AccountOperationResultV1,
     BrainCallResult,
     BrainReason,
     CallOutcome,
     CallPurpose,
     Count,
+    InvocationMetadataV1,
     SchemaId,
     UtcNs,
     WireCode,
@@ -159,6 +171,7 @@ from trader_domain.canonical_json import (
     loads_strict,
 )
 
+TERMINAL_RECORD_VERSION: Final = 2
 RECORD_VERSION: Final = 1
 """The ``v`` of every record; a change of a record's shape is a new version."""
 GENESIS_HASH: Final = "0" * 64
@@ -211,6 +224,10 @@ class RecordKind(StrEnum):
     SECURITY_EVENT = "SECURITY_EVENT"
     DAY_ANCHOR = "DAY_ANCHOR"
     CHECKPOINT = "CHECKPOINT"
+    AI_DISPATCH = "AI_DISPATCH"
+    CYCLE_FINISHED = "CYCLE_FINISHED"
+    AI_INVOCATION = "AI_INVOCATION"
+    ACCOUNT_OPERATION = "ACCOUNT_OPERATION"
 
 
 class AbortReason(StrEnum):
@@ -376,16 +393,27 @@ class RecordModel(BaseModel):
     )
 
 
-class BrainRecord(RecordModel):
-    """Base of every journal record: its kind, the record version and when it was written."""
+class JournalRecord(RecordModel):
+    """Strict common record data; an exact native kind/model is still required by the owner.
+
+    This base has no wire version default. Concrete legacy BrainRecord remains
+    Literal1; explicit version2 records use this version-neutral base.
+    Capability is a reader compatibility fact, never authentication or rollback approval.
+    """
 
     kind: RecordKind
-    v: Literal[1] = RECORD_VERSION
     at_utc_ns: UtcNs
+    v: StrictInt
 
     def body(self) -> dict[str, object]:
         """The record as canonical-JSON-ready data (what the chain hashes)."""
         return self.model_dump(mode="python")
+
+
+class BrainRecord(JournalRecord):
+    """The unchanged version1 envelope of all18 accepted legacy concrete kinds."""
+
+    v: Literal[1] = RECORD_VERSION
 
 
 # --- cycles -------------------------------------------------------------------------------------
@@ -412,6 +440,46 @@ class CycleStartedRecord(BrainRecord):
         _sorted_unique([provider.value for provider in self.providers], "providers")
         if any(provider in API_KEY_PROVIDERS for provider in self.providers):
             raise ValueError("a reserved API-key adapter never forecasts")
+        return self
+
+
+class CycleStartedRecordV2(JournalRecord):
+    """Version2 original pool policy; release readers need exact revision3.
+
+    Weight/calibration contents are already durable snapshot records. Selection
+    uses only this START's immutable journal prefix, never later RAM/settings.
+    Historical v1 cycles have no recoverable horizon policy and stay HOLD.
+    """
+
+    kind: Literal[RecordKind.CYCLE_STARTED] = RecordKind.CYCLE_STARTED
+    v: Literal[2] = 2
+    cycle_id: CycleId
+    boundary_exch_ms: ExchMs
+    pack_sha256: Sha256Hex
+    pack_ref: PackRef
+    symbols: Annotated[tuple[PackSymbol, ...], Field(min_length=1, max_length=MAX_PACK_SYMBOLS)]
+    providers: Annotated[tuple[ProviderId, ...], Field(min_length=1)]
+    horizons_s: Annotated[tuple[StrictInt, ...], Field(min_length=1, max_length=2)]
+    pool_min_ok: Annotated[StrictInt, Field(ge=1, le=9)]
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_v2(cls, value: object) -> object:
+        if type(value) is not int or value != TERMINAL_RECORD_VERSION:
+            raise ValueError("cycle policy requires native version2")
+        return value
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        # Reuse v1's native scope/member/pack validators without changing them.
+        CycleStartedRecord.model_validate(
+            {name: getattr(self, name) for name in CycleStartedRecord.model_fields if name != "v"},
+            strict=True,
+        )
+        if tuple(sorted(set(self.horizons_s))) != self.horizons_s or any(
+            h not in (3600, 14400) for h in self.horizons_s
+        ):
+            raise ValueError("pool horizons are a sorted unique subset of native forecast v1")
         return self
 
 
@@ -442,7 +510,176 @@ class CycleAbortedRecord(BrainRecord):
     reason: AbortReason
 
 
+class CycleFinishState(StrEnum):
+    COMPLETE = "COMPLETE"
+    INCOMPLETE = "INCOMPLETE"
+
+
+class CycleRequestState(StrEnum):
+    RESULT_RECORDED = "RESULT_RECORDED"
+    LOCAL_REFUSAL = "LOCAL_REFUSAL"
+    DELIVERY_UNKNOWN = "DELIVERY_UNKNOWN"
+
+
+class CycleRequestFinish(RecordModel):
+    """Actual Core outcome metadata; LOCAL_REFUSAL is never a vendor ABSTAIN."""
+
+    provider_id: ProviderId
+    request_id: RequestId
+    attempt: AttemptNo
+    state: CycleRequestState
+    result_record_hash: Sha256Hex | None
+    reason_code: ReasonCode | None
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.provider_id in API_KEY_PROVIDERS:
+            raise ValueError("a reserved API adapter cannot forecast")
+        if (self.state is CycleRequestState.RESULT_RECORDED) != (
+            self.result_record_hash is not None
+        ):
+            raise ValueError("only an actual result names its durable record hash")
+        if self.state is not CycleRequestState.RESULT_RECORDED and self.reason_code is None:
+            raise ValueError("a missing result has an explicit Core reason")
+        return self
+
+
+class CycleFinishedRecord(JournalRecord):
+    """Version2 terminal orchestration metadata, not provider/risk/readiness authority.
+
+    INCOMPLETE preserves uncertainty; it never claims a delivery, forecast or
+    reconciliation. The producer/replay owner verifies referenced START/AI_CALL/
+    PREDICTION rows against the actual journal before publishing derived state.
+    Older version1 readers reject UNKNOWN_KIND; rollback needs release-owner
+    capability support. No old concrete record is upgraded to version2.
+    """
+
+    kind: Literal[RecordKind.CYCLE_FINISHED] = RecordKind.CYCLE_FINISHED
+    v: Literal[2] = 2
+    cycle_id: CycleId
+    started_record_hash: Sha256Hex
+    pack_sha256: Sha256Hex
+    state: CycleFinishState
+    requests: Annotated[tuple[CycleRequestFinish, ...], Field(max_length=18)]
+    prediction_ids: Annotated[tuple[PredictionId, ...], Field(max_length=72)]
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_v2(cls, value: object) -> object:
+        if type(value) is not int or value != TERMINAL_RECORD_VERSION:
+            raise ValueError("terminal record requires native version2")
+        return value
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        _sorted_unique([row.request_id for row in self.requests], "terminal requests")
+        _sorted_unique(self.prediction_ids, "terminal prediction ids")
+        if self.state is CycleFinishState.COMPLETE and (
+            not self.requests
+            or any(row.state is CycleRequestState.DELIVERY_UNKNOWN for row in self.requests)
+        ):
+            raise ValueError("complete requires known request outcomes")
+        first_attempts = {row.provider_id for row in self.requests if row.attempt == 0}
+        for row in self.requests:
+            if row.attempt and row.provider_id not in first_attempts:
+                raise ValueError("a repair cannot omit its original attempt")
+            if row.request_id != request_id_of(
+                self.cycle_id, Role.FORECASTER, row.provider_id, row.attempt
+            ):
+                raise ValueError("terminal request is not this cycle/provider/attempt")
+        return self
+
+
 # --- calls --------------------------------------------------------------------------------------
+
+
+class AiDispatchRecord(BrainRecord):
+    """Core fsyncs this debit BEFORE sending a v1 request; no prompt/credential bytes.
+
+    A dispatch may have executed when delivery is uncertain. Replay never refunds
+    it or fabricates a completed answer. v1 AI_CALL records and wire stay exact;
+    worker req2 cannot be represented by this record and must be refused.
+    """
+
+    kind: Literal[RecordKind.AI_DISPATCH] = RecordKind.AI_DISPATCH
+    request_id: RequestId
+    cycle_id: CycleId
+    episode_id: EpisodeId | None
+    symbol: PackSymbol | None
+    provider_id: ProviderId
+    account_id: AccountId
+    model_id: ModelId
+    role: Role
+    purpose: CallPurpose
+    round_no: RoundNo
+    attempt: AttemptNo
+    output_schema_id: SchemaId
+    pack_sha256: Sha256Hex | None
+    pack_ref: PackRef | None
+    prompt_sha256: Sha256Hex
+    charter_sha256: Sha256Hex | None
+    context_ref: Annotated[StrictStr, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$")]
+    context_generation: Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
+    context_sha256: Sha256Hex
+    deadline_utc_ns: UtcNs
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        in_episode = self.role in _DISCUSSION_ROLES
+        if in_episode != (self.episode_id is not None) or in_episode != (self.symbol is not None):
+            raise ValueError("dispatch episode scope differs")
+        if (
+            self.episode_id is not None
+            and self.symbol is not None
+            and self.episode_id != episode_id_of(self.cycle_id, self.symbol)
+        ):
+            raise ValueError("dispatch episode differs")
+        if (self.round_no != 0) != in_episode:
+            raise ValueError("dispatch round differs")
+        scope = self.cycle_id if self.episode_id is None else self.episode_id
+        if self.request_id != request_id_of(
+            scope, self.role, self.provider_id, self.attempt, round_no=self.round_no
+        ):
+            raise ValueError("dispatch v1 request differs")
+        decision = self.purpose is CallPurpose.DECISION
+        if decision != (self.pack_sha256 is not None) or decision != (
+            self.charter_sha256 is not None
+        ):
+            raise ValueError("decision needs pack and actual charter binding")
+        if (self.pack_sha256 is None) != (self.pack_ref is None) or (
+            self.pack_sha256 is not None and self.pack_ref != pack_ref_of(self.pack_sha256)
+        ):
+            raise ValueError("dispatch pack differs")
+        if self.deadline_utc_ns < self.at_utc_ns:
+            raise ValueError("dispatch deadline elapsed")
+        return self
+
+
+class AiInvocationRecord(JournalRecord):
+    """P6 invocation context fsynced after its unchanged budget debit, before send.
+
+    New kind/version2 leaves every historical record's bytes and meaning intact.
+    Only metadata/digests are persisted; prompts and schema bytes stay on wire.
+    The producer verifies the referenced native debit and lifecycle entries.
+    """
+
+    kind: Literal[RecordKind.AI_INVOCATION] = RecordKind.AI_INVOCATION
+    v: Literal[2] = TERMINAL_RECORD_VERSION
+    request_id: RequestId
+    context: InvocationMetadataV1
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_v2(cls, value: object) -> object:
+        if type(value) is not int or value != TERMINAL_RECORD_VERSION:
+            raise ValueError("native invocation record version2 required")
+        return value
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if type(self.v) is not int or self.at_utc_ns != self.context.issued_utc_ns:
+            raise ValueError("invocation record envelope differs")
+        return self
 
 
 class AiCallRecord(BrainRecord):
@@ -751,6 +988,49 @@ class DecisionRecord(BrainRecord):
             episode_id=episode,
             cycle_id=cycle_id,
             mode=mode,
+            outcome=OutcomeView.model_validate_json(canonical_bytes(outcome.view())),
+            outcome_sha256=outcome.sha256(),
+        )
+
+
+class DecisionRecordV2(JournalRecord):
+    """Explicit non-LIVE order decision; legacy EARLY records remain predictions."""
+
+    v: Literal[2] = 2
+    kind: Literal[RecordKind.DECISION] = RecordKind.DECISION
+    decision_id: DecisionId
+    episode_id: EpisodeId
+    cycle_id: CycleId
+    book: Literal["PAPER", "SIMULATION"]
+    outcome: OutcomeView
+    outcome_sha256: Sha256Hex
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.episode_id != episode_id_of(self.cycle_id, self.outcome.symbol):
+            raise ValueError("episode differs from cycle and symbol")
+        if self.decision_id != decision_id_of(self.episode_id):
+            raise ValueError("decision differs from episode")
+        if canonical_sha256(self.outcome.model_dump(mode="python")) != self.outcome_sha256:
+            raise ValueError("outcome digest differs")
+        return self
+
+    @classmethod
+    def of(
+        cls,
+        outcome: DiscussionOutcome,
+        *,
+        cycle_id: str,
+        at_utc_ns: int,
+        book: Literal["PAPER", "SIMULATION"],
+    ) -> Self:
+        episode = episode_id_of(cycle_id, outcome.symbol)
+        return cls(
+            at_utc_ns=at_utc_ns,
+            decision_id=decision_id_of(episode),
+            episode_id=episode,
+            cycle_id=cycle_id,
+            book=book,
             outcome=OutcomeView.model_validate_json(canonical_bytes(outcome.view())),
             outcome_sha256=outcome.sha256(),
         )
@@ -1101,6 +1381,54 @@ class BrainAdminRecord(BrainRecord):
         return self
 
 
+class BrainAdminRecordV2(JournalRecord):
+    """Version2 BRAIN_ADMIN: brain.account.add with the account's vendor plan (brain plan B0, B7).
+
+    The vendor plan of each account lives in the brain journal; provider.enable re-reads the
+    register chip of that plan when it is enabled. Only brain.account.add is written at
+    version2; every other verb, and every version1 add written before, stays version1
+    (``BrainAdminRecord``), whose fields and rules this record shares unchanged.
+    """
+
+    kind: Literal[RecordKind.BRAIN_ADMIN] = RecordKind.BRAIN_ADMIN
+    v: Literal[2] = 2
+    verb: AdminVerb
+    actor: Literal["HUMAN"]
+    device_id: DeviceId
+    provider_id: ProviderId | None
+    account_id: AccountId | None
+    before_sha256: Sha256Hex
+    after_sha256: Sha256Hex
+    terms_status: TermsStatus | None
+    switch_reason: SwitchReason | None
+    code_chars: Annotated[StrictInt, Field(ge=CODE_MIN_CHARS, le=CODE_MAX_CHARS)] | None
+    plan: VendorPlan
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_v2(cls, value: object) -> object:
+        if type(value) is not int or value != TERMINAL_RECORD_VERSION:
+            raise ValueError("an account plan requires native version2")
+        return value
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        # Reuse version1's native rules without changing them.
+        BrainAdminRecord.model_validate(
+            {name: getattr(self, name) for name in BrainAdminRecord.model_fields if name != "v"},
+            strict=True,
+        )
+        if self.verb is not AdminVerb.ACCOUNT_ADD:
+            raise ValueError("only brain.account.add records a vendor plan")
+        if (
+            self.provider_id is None
+            or self.account_id is None
+            or self.plan not in PLANS_OF[self.provider_id]
+        ):
+            raise ValueError("the plan is one of the added account's provider plans")
+        return self
+
+
 class SecurityEventRecord(BrainRecord):
     """A security event: what happened, who it concerns, never a value of the event."""
 
@@ -1125,8 +1453,47 @@ class DayAnchorRecord(BrainRecord):
     previous_records: Count
 
 
+LegacyRecordKind = Literal[
+    RecordKind.CYCLE_STARTED,
+    RecordKind.CYCLE_SKIPPED,
+    RecordKind.CYCLE_ABORTED,
+    RecordKind.AI_CALL,
+    RecordKind.POOL,
+    RecordKind.CANDIDATE,
+    RecordKind.DECISION,
+    RecordKind.PREDICTION,
+    RecordKind.OUTCOME_LABEL,
+    RecordKind.SCORE,
+    RecordKind.WEIGHT_SNAPSHOT,
+    RecordKind.CALIBRATION_SNAPSHOT,
+    RecordKind.PROVIDER_STATE,
+    RecordKind.BRAIN_ADMIN,
+    RecordKind.SECURITY_EVENT,
+    RecordKind.DAY_ANCHOR,
+    RecordKind.CHECKPOINT,
+    RecordKind.AI_DISPATCH,
+]
+"""The accepted18 members of checkpointv1, independent of later reader kinds."""
+
+
 class KindCount(RecordModel):
-    """How many records of one kind a checkpoint covers."""
+    """Version1 checkpoint counts; the accepted legacy member set stays closed."""
+
+    kind: LegacyRecordKind
+    count: Count
+
+    @field_validator("kind", mode="before")
+    @classmethod
+    def _native_kind(cls, value: object, info: ValidationInfo) -> object:
+        # Keep version1's strict native Enum boundary. JSON has only strings;
+        # its exact Literal18 validator still owns the accepted member set.
+        if info.mode == "python" and type(value) is not RecordKind:
+            raise ValueError("native version1 record kind required")
+        return value
+
+
+class JournalKindCount(RecordModel):
+    """Version2 checkpoint counts including actual terminal records."""
 
     kind: RecordKind
     count: Count
@@ -1149,7 +1516,112 @@ class CheckpointRecord(BrainRecord):
         return self
 
 
-RECORD_MODELS: Final[Mapping[RecordKind, type[BrainRecord]]] = MappingProxyType(
+class CheckpointRecordV2(JournalRecord):
+    """An explicit version2 checkpoint after actual version2 history begins."""
+
+    kind: Literal[RecordKind.CHECKPOINT] = RecordKind.CHECKPOINT
+    v: Literal[2] = 2
+    utc_day: Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
+    records: Count
+    kind_counts: tuple[JournalKindCount, ...]
+    state_sha256: Sha256Hex
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_v2(cls, value: object) -> object:
+        if type(value) is not int or value != TERMINAL_RECORD_VERSION:
+            raise ValueError("checkpoint requires native version2")
+        return value
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        _sorted_unique([item.kind.value for item in self.kind_counts], "kind_counts")
+        if sum(item.count for item in self.kind_counts) != self.records:
+            raise ValueError("the counts by kind sum to records")
+        return self
+
+
+class AccountOperationRecordV1(BrainRecord):
+    """Separate SYSTEM lifecycle, retaining actual HUMAN ancestor and request identity."""
+
+    kind: Literal[RecordKind.ACCOUNT_OPERATION] = RecordKind.ACCOUNT_OPERATION
+    stage: Literal["INTENT", "PUBLISHED", "DISPATCH_CLAIMED", "REVOKED", "TERMINAL", "UNKNOWN"]
+    provider_id: ProviderId
+    account_id: AccountId
+    purpose: Literal["LOGOUT", "REMOVE"]
+    request_id: Annotated[str, Field(strict=True, pattern=r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")]
+    operation_id: Sha256Hex
+    admin_record_hash: Sha256Hex
+    account_add_record_hash: Sha256Hex
+    previous_operation_record_hash: Sha256Hex | None
+    context_sha256: Sha256Hex | None
+    budget_policy_sha256: Sha256Hex | None = None
+    installation_sha256: Sha256Hex | None = None
+    reason: Literal["CANCELLED", "DEADLINE", "SESSION_ENDED", "ACCOUNT_REVOKED"] | None = None
+    context_retirement: Literal["UNCONFIRMED"] | None = None
+    start_nonce: Annotated[str, Field(strict=True, pattern=r"^[0-9a-f]{32}$")] | None
+    request: AccountOperationRequestV1 | None
+    result: AccountOperationResultV1 | None
+
+    @model_validator(mode="after")
+    def operation_stage(self) -> Self:  # noqa: C901, PLR0912 -- Complete closed stage and lineage rules in one validator.
+        if self.stage == "INTENT":
+            if (
+                self.previous_operation_record_hash is not None
+                or self.request is not None
+                or self.result is not None
+                or self.context_sha256 is not None
+                or self.start_nonce is not None
+                or self.budget_policy_sha256 is not None
+                or self.installation_sha256 is not None
+            ):
+                raise ValueError("intent cannot claim later publication")
+        else:
+            if self.previous_operation_record_hash is None:
+                raise ValueError("operation predecessor required")
+            if self.stage in {"DISPATCH_CLAIMED", "TERMINAL"} and self.request is None:
+                raise ValueError("published request required")
+        if self.stage == "PUBLISHED" and (
+            self.request is not None or self.context_sha256 is None or self.start_nonce is None
+        ):
+            raise ValueError("publication retains preceding context without selfhash cycle")
+        if self.stage == "REVOKED":
+            if self.reason is None or self.context_retirement != "UNCONFIRMED":
+                raise ValueError(
+                    "revocation records intent before native retirement acknowledgement"
+                )
+        elif self.reason is not None or self.context_retirement is not None:
+            raise ValueError("retirement fields only at revocation")
+        if (self.stage == "TERMINAL" and self.result is None) or (
+            self.result is not None and self.stage not in {"TERMINAL", "UNKNOWN"}
+        ):
+            raise ValueError("result only at terminal or late UNKNOWN history")
+        if self.request is not None:
+            for name in (
+                "provider_id",
+                "account_id",
+                "purpose",
+                "request_id",
+                "operation_id",
+                "admin_record_hash",
+            ):
+                if getattr(self.request, name) != getattr(self, name):
+                    raise ValueError("request lineage mismatch")
+        if self.result is not None and self.request is not None:
+            for name in AccountOperationRequestV1.model_fields:
+                if name not in {
+                    "action",
+                    "account_operation_version",
+                    "boot_id",
+                    "time_namespace",
+                    "issued_mono_ns",
+                    "expires_mono_ns",
+                } and getattr(self.request, name) != getattr(self.result, name):
+                    raise ValueError("result lineage mismatch")
+        return self
+
+
+RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyType(
     {
         RecordKind.CYCLE_STARTED: CycleStartedRecord,
         RecordKind.CYCLE_SKIPPED: CycleSkippedRecord,
@@ -1168,9 +1640,49 @@ RECORD_MODELS: Final[Mapping[RecordKind, type[BrainRecord]]] = MappingProxyType(
         RecordKind.SECURITY_EVENT: SecurityEventRecord,
         RecordKind.DAY_ANCHOR: DayAnchorRecord,
         RecordKind.CHECKPOINT: CheckpointRecord,
+        RecordKind.AI_DISPATCH: AiDispatchRecord,
+        RecordKind.CYCLE_FINISHED: CycleFinishedRecord,
+        RecordKind.AI_INVOCATION: AiInvocationRecord,
+        RecordKind.ACCOUNT_OPERATION: AccountOperationRecordV1,
     }
 )
 """The model of every record kind; a kind without a model is a test failure."""
+
+
+RECORD_READER_REVISION: Final = 7
+"""Closed-kind reader revision, not a native release/readiness fact.
+
+Revision5 also reads AI_INVOCATION/version2, the explicit P6 Core context.
+Revision4 also reads BRAIN_ADMIN/version2 (brain.account.add with its vendor plan).
+Revision3 also reads CYCLE_STARTED/version2 with original pool policy.
+Revision2 reads the18old kind/version1 pairs, CYCLE_FINISHED/version2 and CHECKPOINT/version2.
+A revision2 reader refuses BAD_RECORD (unsupported native kind/version pair); rollback is HOLD.
+A revision1 reader refuses UNKNOWN_KIND; real installer/rollback integration
+must bind this capability before accepting a release that writes terminals.
+"""
+RECORD_PAIRS: Final[Mapping[tuple[RecordKind, int], type[JournalRecord]]] = MappingProxyType(
+    {
+        **{(kind, model.model_fields["v"].default): model for kind, model in RECORD_MODELS.items()},
+        (RecordKind.DECISION, 2): DecisionRecordV2,
+        (RecordKind.CHECKPOINT, TERMINAL_RECORD_VERSION): CheckpointRecordV2,
+        (RecordKind.CYCLE_STARTED, TERMINAL_RECORD_VERSION): CycleStartedRecordV2,
+        (RecordKind.BRAIN_ADMIN, TERMINAL_RECORD_VERSION): BrainAdminRecordV2,
+    }
+)
+"""Exact closed native pairs.
+
+CHECKPOINT, CYCLE_STARTED, BRAIN_ADMIN and non-LIVE DECISION support version2.
+"""
+
+
+def record_capability_sha256() -> str:
+    """Identity of compiled closed kind/version pairs; no release/rollback authority."""
+    return canonical_sha256(
+        {
+            "reader_revision": RECORD_READER_REVISION,
+            "kind_versions": tuple(sorted((kind.value, version) for kind, version in RECORD_PAIRS)),
+        }
+    )
 
 
 # --- the chain ----------------------------------------------------------------------------------
@@ -1198,16 +1710,16 @@ class ChainError(ValueError):
         self.fault = fault
 
 
-def chain(prev_hash: str, record: BrainRecord) -> str:
+def chain(prev_hash: str, record: JournalRecord) -> str:
     """The ``record_hash`` of ``record`` after ``prev_hash``: the SHA-256 of the canonical JSON of
     ``{"prev_hash": prev_hash, "record": record}``.
 
     Raises:
         ValueError: ``prev_hash`` is not 64 lower-case hex characters.
-        TypeError: ``record`` is not a ``BrainRecord``.
+        TypeError: ``record`` is not a ``JournalRecord``.
     """
-    if not isinstance(record, BrainRecord):
-        raise TypeError("record must be a BrainRecord")
+    if not isinstance(record, JournalRecord):
+        raise TypeError("record must be a JournalRecord")
     given: object = prev_hash
     if not isinstance(given, str) or _SHA256.fullmatch(given) is None:
         raise ValueError("prev_hash is 64 lower-case hex characters")
@@ -1219,11 +1731,11 @@ class JournalEntry:
     """One line of the journal: the hash before it, the record, and its own hash."""
 
     prev_hash: str
-    record: BrainRecord
+    record: JournalRecord
     record_hash: str
 
     @classmethod
-    def seal(cls, prev_hash: str, record: BrainRecord) -> Self:
+    def seal(cls, prev_hash: str, record: JournalRecord) -> Self:
         """The entry of ``record`` after ``prev_hash``, its hash computed (``chain``)."""
         return cls(prev_hash, record, chain(prev_hash, record))
 
@@ -1238,13 +1750,19 @@ class JournalEntry:
         )
 
 
-def _record_of(tree: object, position: int) -> BrainRecord:
+def _record_of(tree: object, position: int) -> JournalRecord:
     if not isinstance(tree, dict):
         raise ChainError(position, ChainFault.BAD_RECORD, "the record is not an object")
-    kind = tree.get("kind")
-    model = next((RECORD_MODELS[item] for item in RecordKind if item.value == kind), None)
-    if model is None:
+    kind_value = tree.get("kind")
+    kind = next((item for item in RecordKind if item.value == kind_value), None)
+    if kind is None:
         raise ChainError(position, ChainFault.UNKNOWN_KIND, "not a record kind")
+    version = tree.get("v")
+    if type(version) is not int:
+        raise ChainError(position, ChainFault.BAD_RECORD, "native version required")
+    model = RECORD_PAIRS.get((kind, version))
+    if model is None:
+        raise ChainError(position, ChainFault.BAD_RECORD, "unsupported native kind/version pair")
     try:
         return model.model_validate_json(canonical_bytes(tree))
     except ValidationError as exc:

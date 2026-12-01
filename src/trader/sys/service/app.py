@@ -1,8 +1,9 @@
 """Actual Linux Core lifetime: one writer, native vault STATE and public MarketHub.
 
 Owner: Linux port L8. The guarded entry imports this composition after hardening.
-There is no core schema or settings-row repository yet: opening and grading do
-not create tables, and preflight stays UNVERIFIED. No trading owner is invented.
+The real execution Store owns migrations, the single writer and audit startup.
+Observed schema metadata does not complete preflight or grant trading authority.
+Authenticated settings-row composition remains separate from this bootstrap.
 """
 
 import asyncio
@@ -13,24 +14,50 @@ import signal
 import stat
 import sys
 from collections.abc import Callable, Sequence
-from contextlib import AsyncExitStack, suppress
+from contextlib import AsyncExitStack, closing, suppress
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING, Final, Literal, Protocol, TextIO
+from types import TracebackType
+from typing import TYPE_CHECKING, Final, Literal, Protocol, Self, TextIO
 
 from trader.adapters.base.transport import PatternScrubber
-from trader.admin.ctl.market_real_wiring import BinanceMarketWiring
 from trader.admin.ctl.market_wiring import MarketWiring
+from trader.agent.brain.health import BrainJournalHealth
 from trader.config.errors import ConfigError
 from trader.config.keys import (
+    AI_AAL_RECOVER_HOLD_S,
+    AI_HEALTH_EVIDENCE_MAX_AGE_S,
+    EXEC_INTAKE_AI_MAX_PER_MIN,
+    EXEC_REPORT_WAIT_MS,
+    PHASE_5_JOURNAL_KEYS,
     RUNTIME_DB_BUSY_TIMEOUT_MS,
     RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES,
     RUNTIME_HEARTBEAT_INTERVAL_S,
 )
 from trader.config.settings import Settings, load_settings
-from trader.store import DatabaseSettings, SqliteGradeRecord, Store, core_database_settings
-from trader.sys.service.server import CoreServer, PublicMarketHub
-from trader_domain.clock import Clock, SystemClock
+from trader.store import (
+    DatabaseSettings,
+    SqliteGradeRecord,
+    core_database_settings,
+    market_database_settings,
+)
+from trader.store.errors import StoreError
+from trader.store.migrate import MigrationError, SchemaFact
+from trader.store.runtime import ExecutionStoreRuntime
+from trader.sys.control.emergency_mode import FLAG as EMERGENCY_FLAG
+from trader.sys.service.admin_composition import AdminServerFactory, SafetyLifetimeRevokedError
+from trader.sys.service.brain import BrainFactory, BrainService, bind_market, production_brain
+from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
+from trader.sys.service.oms_runtime import AsyncOmsRuntime, ExecutionFactory
+from trader.sys.service.runtime_inputs import (
+    RuntimeInputsPendingError,
+    RuntimeInputsUnavailableError,
+)
+from trader.sys.service.server import CoreServer, PublicMarketHub, ToolServer
+from trader.sys.service.tool_intake import ToolIntake
+from trader_domain.ai_health import AiHealthPort, UnknownAiHealth
+from trader_domain.clock import NS_PER_S, Clock, SystemClock
+from trader_domain.clock_service import OwnedExchangeTime
 from trader_domain.health_wire import CoreHealth
 
 if TYPE_CHECKING:
@@ -41,6 +68,7 @@ EXIT_TEMPORARY: Final = 75
 EXIT_CONFIG: Final = 78
 _FD_MAX: Final = 2**31 - 1
 _OPTION_WORDS: Final = 2
+_PROVISION_WORDS: Final = 3
 HEARTBEAT_NAME: Final = "core.alive"
 _FILE_MODE: Final = 0o600
 _DIRECTORY_FLAGS: Final = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
@@ -51,6 +79,10 @@ class StorePort(Protocol):
     """The real Store lifetime; tests may supply an explicit isolated port."""
 
     def open_writer(self, settings: DatabaseSettings, *, wait_for_dead_holder: bool) -> object: ...
+    def open_market_schema(
+        self, settings: DatabaseSettings, *, wait_for_dead_holder: bool
+    ) -> object: ...
+
     def grade(self) -> SqliteGradeRecord: ...
     def close(self) -> None: ...
 
@@ -63,6 +95,13 @@ class VaultAssessment(Protocol):
 class ServerPort(Protocol):
     async def start(self) -> None: ...
     async def close(self) -> None: ...
+
+
+class ProtectionHeartbeat(Protocol):
+    """P5 E16 heartbeat facts of the composed account; None is unknown (never invented)."""
+
+    def non_flat(self) -> bool | None: ...
+    def last_protect_verified_ns(self) -> int | None: ...
 
 
 class ServerFactory(Protocol):
@@ -161,18 +200,41 @@ class ServicePorts:
     socket_gid: int
     log: JsonLog
     server_factory: ServerFactory = CoreServer
+    brain_factory: BrainFactory | None = None
+    # No exchange account is composed in this L8 service yet: both heartbeat facts are unknown.
+    protection: ProtectionHeartbeat | None = None
+    execution: ExecutionFactory | None = None
+    bootstrap: ProductionExecutionBootstrap | None = None
+
+
+def _journal_timeout_ms(settings: Settings) -> int:
+    keys = tuple(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms")
+    if len(keys) != 1:
+        raise ValueError("execution journal key registration refused")
+    value = settings.get(keys[0])
+    if type(value) is not int or value <= 0:
+        raise ValueError("execution journal wait configuration refused")
+    return value
 
 
 def production_ports(settings: Settings, descriptor: KeyDescriptor, log: JsonLog) -> ServicePorts:
     """Bind actual native owners; no injected policy, fake engine or readiness flag."""
+    timeout_ms = _journal_timeout_ms(settings)
     clock = SystemClock()
+    store = ExecutionStoreRuntime(clock, journal_timeout_ms=timeout_ms)
+    bootstrap = ProductionExecutionBootstrap(settings, store)
     return ServicePorts(
         clock=clock,
-        store=Store(clock),
-        wiring=BinanceMarketWiring.production(settings),
+        store=store,
+        wiring=bootstrap,
         vault=NativeVault(clock, descriptor, log),
         socket_gid=grp.getgrnam("coresock").gr_gid,
         log=log,
+        server_factory=AdminServerFactory(store, settings=settings, bootstrap=bootstrap),
+        execution=bootstrap.factory,
+        protection=bootstrap,
+        bootstrap=bootstrap,
+        brain_factory=production_brain,
     )
 
 
@@ -278,14 +340,39 @@ class HealthState:
     ports: ServicePorts
     service_state: Literal["STARTING", "RUNNING", "STOPPING"] = "STARTING"
 
+    def _protection(self) -> tuple[bool | None, int | None]:
+        """The E16 heartbeat facts; an absent or failing source is unknown, never a guess."""
+        source = self.ports.protection
+        if source is None:
+            return None, None
+        try:
+            raw_flat: object = source.non_flat()
+            raw_verified: object = source.last_protect_verified_ns()
+        except Exception:  # noqa: BLE001 - a failing read is reported as unknown
+            return None, None
+        flat_state = raw_flat if type(raw_flat) is bool else None
+        verified = raw_verified if type(raw_verified) is int and raw_verified >= 0 else None
+        return flat_state, verified
+
     def read(self) -> CoreHealth:
+        non_flat, verified = self._protection()
         return CoreHealth(
             ts_utc_ns=self.ports.clock.now_utc_ns(),
             ts_mono_ns=self.ports.clock.monotonic_ns(),
             service_state=self.service_state,
-            store_state=self.ports.store.grade().grade.value,
-            vault_state=self.ports.vault.state(),
+            # The native default never waits on Writer/key I/O from this loop.
+            # No fresh nonblocking observation means UNKNOWN, not old health.
+            store_state=(
+                "UNKNOWN"
+                if self.ports.bootstrap is not None
+                else self.ports.store.grade().grade.value
+            ),
+            vault_state=(
+                "UNKNOWN" if self.ports.bootstrap is not None else self.ports.vault.state()
+            ),
             preflight_state="UNVERIFIED",
+            non_flat=non_flat,
+            last_protect_verified_ns=verified,
         )
 
 
@@ -317,7 +404,265 @@ async def _pulse(
             continue
 
 
-async def run_service(
+_RESOURCE_SUPERVISION_INTERVAL_S: Final = 60
+
+
+class _ResourceClose:
+    """One retained close owns Store/vault until the exact borrower pools are reaped."""
+
+    def __init__(self, ports: ServicePorts) -> None:
+        self._ports = ports
+        self.execution: AsyncOmsRuntime | None = None
+        self.tool: ToolServer | None = None
+        self.market = AsyncExitStack()
+        self.startup: asyncio.Task[None] | None = None
+        self.stopping = False
+        self._task: asyncio.Task[None] | None = None
+        self._loop: asyncio.AbstractEventLoop | None = None
+        self._supervision: asyncio.TimerHandle | None = None
+        self.closed = False
+
+    def stopping_now(self) -> bool:
+        return self.stopping
+
+    def _supervise(self) -> None:
+        """The live loop owns this exact lifetime, including unresolved close debt.
+
+        This callback observes only. It never repeats reap/close or converts an
+        error into successful retirement. Loop closure ends supervision, not debt.
+        """
+        if self._task is not None and self._task.done() and not self._task.cancelled():
+            self._task.exception()
+        if self.closed:
+            self._release_supervision()
+            return
+        loop = self._loop
+        if loop is None or loop.is_closed():
+            raise RuntimeError("SERVICE_CLEANUP_SUPERVISION_LOOP_UNAVAILABLE")
+        self._supervision = loop.call_later(_RESOURCE_SUPERVISION_INTERVAL_S, self._supervise)
+
+    def _release_supervision(self) -> None:
+        if self._supervision is not None:
+            self._supervision.cancel()
+            self._supervision = None
+
+    async def _run(self) -> None:  # noqa: C901, PLR0912, PLR0915 -- One explicit borrower-before-Store/vault retirement chain.
+        failures: list[BaseException] = []
+        self.stopping = True
+        if self.tool is not None:
+            await self.tool.close()
+        bootstrap = self._ports.bootstrap
+        if bootstrap is not None:
+            if (
+                type(bootstrap) is not ProductionExecutionBootstrap
+                or bootstrap._store is not self._ports.store  # noqa: SLF001 -- Exact native borrowed Store.
+            ):
+                raise TypeError("ACTUAL_INPUT_CLEANUP_OWNER_REQUIRED")
+            bootstrap.revoke()
+        if self.startup is not None:
+            try:
+                await asyncio.shield(self.startup)
+            except BaseException as error:  # noqa: BLE001 -- Retire original startup before borrowed resources.
+                failures.append(error)
+        factory = self._ports.server_factory
+        if type(factory) is AdminServerFactory:
+            # Metadata constructors and native safety void/close borrow this Store.
+            # Never dispose it while an observation has merely timed out/cancelled.
+            await factory.reap()
+        if bootstrap is not None:
+            # Recon can retain a native publication/checkpoint after its async
+            # observer stops. Drain that owner before closing the engine it uses.
+            try:
+                await bootstrap.quiesce_reconciliation()
+            except BaseException as error:  # noqa: BLE001 -- Unretired native source forbids borrower disposal, preserve both failures.
+                failures.append(error)
+                raise BaseExceptionGroup(
+                    "service native source cleanup failures", failures
+                ) from None
+        if self.execution is not None:
+            if (
+                type(self.execution) is not AsyncOmsRuntime
+                or self.execution.borrowed_store is not self._ports.store
+            ):
+                raise TypeError("ACTUAL_EXECUTION_CLEANUP_OWNER_REQUIRED")
+            try:
+                await self.execution.reap()
+            except BaseException as error:  # noqa: BLE001 -- Preserve failure while checking actual physical state.
+                failures.append(error)
+            if not self.execution.disposal_ready:
+                if len(failures) == 1:
+                    raise failures[0]
+                if failures:
+                    raise BaseExceptionGroup("service borrower cleanup failures", failures)
+                raise RuntimeError("EXECUTION_CLEANUP_UNCONFIRMED")
+        # Once borrower retirement is genuine, independent resource cleanup must
+        # still run if either close fails; failure never proves a resource closed.
+        if bootstrap is not None:
+            try:
+                await bootstrap.reap()
+            except BaseException as error:
+                if not bootstrap.workers_retired:
+                    raise
+                failures.append(error)
+        try:
+            await self.market.aclose()
+        except BaseException as error:
+            # Original public-only wiring borrows no native Store. Native wiring
+            # must prove its exact worker/transport retirement before disposal.
+            if bootstrap is not None and not bootstrap.disposal_ready:
+                raise
+            failures.append(error)
+        if bootstrap is not None and not bootstrap.disposal_ready:
+            raise RuntimeError("NATIVE_MARKET_CLEANUP_UNCONFIRMED")
+        resources_closed = True
+        try:
+            await asyncio.to_thread(self._ports.store.close)
+        except BaseException as error:  # noqa: BLE001 -- Preserve every independent retirement failure.
+            resources_closed = False
+            failures.append(error)
+        try:
+            self._ports.vault.close()
+        except BaseException as error:  # noqa: BLE001 -- Store failure must not skip vault retirement.
+            resources_closed = False
+            failures.append(error)
+        self.closed = resources_closed
+        if len(failures) == 1:
+            raise failures[0]
+        if failures:
+            raise BaseExceptionGroup("service resource cleanup failures", failures)
+
+    def _observed(self, task: asyncio.Task[None]) -> None:
+        if not task.cancelled():
+            task.exception()
+        if self.closed:
+            self._release_supervision()
+
+    async def close(self) -> None:
+        loop = asyncio.get_running_loop()
+        if self._loop is not None and self._loop is not loop:
+            raise RuntimeError("SERVICE_CLEANUP_SUPERVISION_LOOP_CHANGED")
+        if self._task is None:
+            self._loop = loop
+            self._supervision = loop.call_later(_RESOURCE_SUPERVISION_INTERVAL_S, self._supervise)
+            self._task = asyncio.create_task(self._run())
+            self._task.add_done_callback(self._observed)
+        await asyncio.shield(self._task)
+
+
+async def _start_execution(
+    settings: Settings, ports: ServicePorts, resources: _ResourceClose
+) -> None:
+    inputs = ports.execution
+    if inputs is None:
+        ports.log.emit(
+            "execution",
+            state="UNCOMPOSED",
+            reason="NATIVE_RISK_INTAKE_PLAN_FACE_ORDER_INPUTS_REQUIRED",
+        )
+        if ports.bootstrap is not None:
+            raise RuntimeInputsPendingError("NATIVE_EXECUTION_PRODUCER_REQUIRED")
+    else:
+        if type(inputs) is not ExecutionFactory or type(ports.store) is not ExecutionStoreRuntime:
+            raise TypeError("ACTUAL_EXECUTION_COMPOSITION_REQUIRED")
+        if ports.bootstrap is not None and ports.bootstrap.metadata_publication() is not None:
+            # This original restored Core LIVE root depends on its native Safety
+            # lifetime. Public READ is already live; no root means this barrier
+            # does not impose LIVE custody on independent lawful PAPER startup.
+            factory = ports.server_factory
+            if type(factory) is not AdminServerFactory:
+                raise TypeError("ACTUAL_NATIVE_SAFETY_FACTORY_REQUIRED")
+            try:
+                safety = await factory.require_execution_safety(ports.bootstrap)
+            except SafetyLifetimeRevokedError:
+                # Only this exact same-owner revocation can be ordinary stop.
+                # Native corruption/constructor/cleanup failures still propagate.
+                if resources.stopping_now():
+                    return
+                raise
+            if resources.stopping_now():
+                return
+            if (
+                ports.bootstrap.closed_now()
+                or safety._closed  # noqa: SLF001 -- Same returned actual native owner; no property/Writer wait.
+                or safety._store is not ports.store  # noqa: SLF001 -- Exact borrowed owner, not approval DATA.
+                or safety._clock is not ports.clock  # noqa: SLF001 -- Same original Clock domain.
+            ):
+                raise RuntimeInputsUnavailableError("NATIVE_EXECUTION_SAFETY_REVOKED")
+        # Transfer lifetime ownership before the first native startup await.
+        execution = inputs.create(settings, ports.store)
+        resources.execution = execution
+        await execution.start()
+        inputs.bind(execution)
+        if ports.bootstrap is not None:
+            await ports.bootstrap.start_execution(execution)
+
+
+async def _start_brain(
+    settings: Settings,
+    ports: ServicePorts,
+    owned: AsyncExitStack,
+    hub: PublicMarketHub,
+    exchange_time: OwnedExchangeTime,
+    core: ServerPort,
+) -> BrainService | None:
+    """The started production BrainService, or None (no factory, another port type, refused)."""
+    if ports.brain_factory is None:
+        return None
+    try:
+        brain = ports.brain_factory(settings, ports.clock, ports.log)
+        owned.push_async_callback(brain.close)
+        if type(brain) is BrainService:
+            bind_market(brain, settings, hub, exchange_time)
+        await brain.start()
+        if type(brain) is BrainService and type(core) is CoreServer and brain.admin is not None:
+            core.bind_brain_admin(brain.admin)
+    except (OSError, ValueError, RuntimeError):
+        # B7 failure is isolated: preserve actual MarketHub/Core/vault state.
+        ports.log.emit("brain", state="REFUSED", reason="OWNER_OR_CONTEXT_UNAVAILABLE")
+        return None
+    return brain if type(brain) is BrainService else None
+
+
+def ai_health_producer(settings: Settings, brain: BrainService | None) -> AiHealthPort:
+    """The service's one AI-health producer: the started brain's journal, else unknown.
+
+    AI-HEALTH-PRODUCER-20261121: measured from the brain's own journal and clock; no brain
+    means unknown, which G07/RK-81 read as failing for every risk-increasing order.
+    """
+    if brain is None:
+        return UnknownAiHealth()
+    return BrainJournalHealth(
+        brain.runtime.journal,
+        brain.runtime.clock,
+        evidence_max_age_ns=settings.get(AI_HEALTH_EVIDENCE_MAX_AGE_S) * NS_PER_S,
+        recover_hold_ns=settings.get(AI_AAL_RECOVER_HOLD_S) * NS_PER_S,
+    )
+
+
+class _ServicePrimary:
+    """Keep an actual service body failure primary through its original shutdown."""
+
+    def __init__(self, body: "_ServicePrimary | None" = None) -> None:
+        self.body = body
+        self.primary: BaseException | None = None
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(
+        self,
+        kind: type[BaseException] | None,
+        error: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        del kind, traceback
+        if self.body is None:
+            self.primary = error
+        elif error is not None and self.body.primary is not None and error is not self.body.primary:
+            raise self.body.primary from error
+
+
+async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/IPC/heartbeat lifetime.
     settings: Settings,
     ports: ServicePorts,
     *,
@@ -327,67 +672,214 @@ async def run_service(
     """Own all supplied lifetimes; test ports are explicit and never production defaults."""
     halted = asyncio.Event() if stop is None else stop
     health = HealthState(ports)
+    if ports.bootstrap is not None and type(ports.server_factory) is AdminServerFactory:
+        ports.server_factory.bind_lifetime(halted)
     owned = AsyncExitStack()
-    owned.callback(ports.vault.close)
-    owned.callback(ports.store.close)
+    shutdown = owned
+    brain_owned = owned
+    resources = _ResourceClose(ports)
+    owned.push_async_callback(resources.close)
     installed: tuple[signal.Signals, ...] = ()
+    primary = _ServicePrimary()
     try:
-        installed = _signals(halted, enabled=install_signals)
-        path = settings.bootstrap.ipc_socket_path()
-        if path is None:
-            raise ValueError("Linux public service requires a Unix socket")
-        ports.store.open_writer(
-            core_database_settings(
-                settings.bootstrap.data_path(),
-                busy_timeout_ms=settings.get(RUNTIME_DB_BUSY_TIMEOUT_MS),
-                wal_autocheckpoint_pages=settings.get(RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES),
-            ),
-            wait_for_dead_holder=True,
-        )
-        initial = health.read()
-        ports.log.emit(
-            "preflight",
-            sqlite_grade=initial.store_state,
-            sqlite_version=ports.store.grade().version,
-            vault_state=initial.vault_state,
-            schema="UNVERIFIED",
-            settings_rows=(
-                "DEFAULTS_VERSION_0" if not any(settings.versions.values()) else "SUPPLIED_ROWS"
-            ),
-        )
-        if initial.store_state == "BLOCKER":
-            raise RuntimeError("SQLite grade refused")
-        if halted.is_set():
+        with primary:
+            installed = _signals(halted, enabled=install_signals)
+            path = settings.bootstrap.ipc_socket_path()
+            if path is None:
+                raise ValueError("Linux public service requires a Unix socket")
+            if ports.bootstrap is None:
+                schema = ports.store.open_writer(
+                    core_database_settings(
+                        settings.bootstrap.data_path(),
+                        busy_timeout_ms=settings.get(RUNTIME_DB_BUSY_TIMEOUT_MS),
+                        wal_autocheckpoint_pages=settings.get(RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES),
+                    ),
+                    wait_for_dead_holder=True,
+                )
+                ports.store.open_market_schema(
+                    market_database_settings(
+                        settings.bootstrap.data_path(),
+                        busy_timeout_ms=settings.get(RUNTIME_DB_BUSY_TIMEOUT_MS),
+                        wal_autocheckpoint_pages=settings.get(RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES),
+                    ),
+                    wait_for_dead_holder=True,
+                )
+                initial = health.read()
+                ports.log.emit(
+                    "preflight",
+                    sqlite_grade=initial.store_state,
+                    sqlite_version=ports.store.grade().version,
+                    vault_state=initial.vault_state,
+                    schema=(
+                        f"{schema.database_name}:v{schema.version}:{schema.checksum}"
+                        if type(schema) is SchemaFact
+                        else "UNVERIFIED"
+                    ),
+                    settings_rows=(
+                        "DEFAULTS_VERSION_0"
+                        if not any(settings.versions.values())
+                        else "SUPPLIED_ROWS"
+                    ),
+                )
+                if initial.store_state == "BLOCKER":
+                    raise RuntimeError("SQLite grade refused")
+            if halted.is_set():
+                return EXIT_OK
+
+            async def start_owned() -> None:  # noqa: C901, PLR0911, PLR0912, PLR0915 -- One owned READ/Brain/TOOL/execution startup with separate stopping barriers.
+                nonlocal shutdown, brain_owned
+                if ports.bootstrap is not None:
+                    actual = await ports.bootstrap.prepare(ports.vault)
+                    if resources.stopping_now():
+                        return
+                    ports.log.emit(
+                        "preflight",
+                        sqlite_grade=actual.grade.grade.value,
+                        sqlite_version=actual.grade.version,
+                        vault_state=actual.vault_state,
+                        schema=f"{actual.schema.database_name}:v{actual.schema.version}:{actual.schema.checksum}",
+                        settings_rows=(
+                            "DEFAULTS_VERSION_0"
+                            if not any(settings.versions.values())
+                            else "SUPPLIED_ROWS"
+                        ),
+                    )
+                    if actual.grade.grade.value == "BLOCKER":
+                        raise RuntimeError("SQLite grade refused")
+                runtime = await resources.market.enter_async_context(
+                    ports.wiring.runtime(ports.clock)
+                )
+                if resources.stopping_now():
+                    return
+                await runtime.hub.start()
+                if resources.stopping_now():
+                    return
+                # Preserve explicit/custom ports' original contract. Production READ
+                # owns a separate authenticated socket lifetime; no effect port or
+                # entry readiness follows from exposing health/public market data.
+                if ports.bootstrap is None:
+                    await _start_execution(settings, ports, resources)
+                    if resources.stopping_now():
+                        return
+                ports.log.emit("clock", state=runtime.hub.diagnostics().clock_estimate.state.value)
+                server = ports.server_factory(
+                    runtime.hub,
+                    health.read,
+                    path=path,
+                    socket_gid=ports.socket_gid,
+                    allowed_uids=frozenset(settings.bootstrap.ipc.allowed_peer_uids),
+                )
+                if type(server) is CoreServer:
+                    brain_owned = AsyncExitStack()
+
+                    async def close_brain_dependents() -> None:
+                        if resources.tool is not None:
+                            await resources.tool.close()
+                        if ports.bootstrap is not None:
+                            await ports.bootstrap.quiesce_tool_books()
+                        await brain_owned.aclose()
+
+                    server.before_disposal(close_brain_dependents)
+                    server.after_quiescence(owned.aclose)
+                    shutdown = AsyncExitStack()
+                    shutdown.push_async_callback(server.close)
+                else:
+                    owned.push_async_callback(server.close)
+                await server.start()
+                if resources.stopping_now():
+                    await server.close()
+                    return
+                brain = await _start_brain(
+                    settings, ports, brain_owned, runtime.hub, runtime.exchange_time, server
+                )
+                if resources.stopping_now():
+                    return
+                if ports.bootstrap is not None:
+                    # One producer, bound before PAPER and execution start (AI-HEALTH-PRODUCER).
+                    ports.bootstrap.bind_ai_health(ai_health_producer(settings, brain))
+                    ports.bootstrap.bind_tool_authorities(
+                        brain.order_authorities if isinstance(brain, BrainService) else None
+                    )
+                    tool_path = settings.bootstrap.tool_socket_path()
+                    if tool_path is not None:
+                        resources.tool = ToolServer(
+                            runtime.hub,
+                            health.read,
+                            path=tool_path,
+                            intake=ToolIntake(
+                                ports.bootstrap,
+                                ports.clock,
+                                maximum_per_minute=settings.get(EXEC_INTAKE_AI_MAX_PER_MIN),
+                                report_wait_ms=settings.get(EXEC_REPORT_WAIT_MS),
+                            ),
+                        )
+                        await resources.tool.start()
+                    # Independent keyless PAPER initialization does not borrow a
+                    # missing Core LIVE root or change ExecutionFactory's contract.
+                    try:
+                        paper_runtime = await ports.bootstrap.start_paper()
+                    except RuntimeInputsPendingError as error:
+                        ports.log.emit(
+                            "paper",
+                            state="UNCOMPOSED",
+                            reason=str(error),
+                            cause=type(error.__cause__).__name__,
+                        )
+                    else:
+                        ports.log.emit(
+                            "paper", state="STARTING" if paper_runtime is None else "INITIALIZED"
+                        )
+                    if resources.stopping_now():
+                        return
+                    try:
+                        await _start_execution(settings, ports, resources)
+                    except RuntimeInputsPendingError:
+                        ports.log.emit(
+                            "execution",
+                            state="UNCOMPOSED",
+                            reason="NATIVE_INPUT_PRODUCER_UNAVAILABLE",
+                        )
+                        return
+                    if resources.stopping_now():
+                        return
+                health.service_state = "RUNNING"
+                ports.log.emit("service", state="RUNNING")
+
+            if ports.bootstrap is None:
+                await start_owned()
+            else:
+                resources.startup = asyncio.create_task(start_owned())
+
+                def startup_observed(task: asyncio.Task[None]) -> None:
+                    if task.cancelled() or task.exception() is not None:
+                        halted.set()
+
+                resources.startup.add_done_callback(startup_observed)
+                health.service_state = "STARTING"
+                try:
+                    async with asyncio.timeout(ports.bootstrap.observation_wait_ms / 1000):
+                        await asyncio.shield(resources.startup)
+                except TimeoutError:
+                    ports.log.emit("execution", state="PENDING", reason="NATIVE_STARTUP_RETAINED")
+            heartbeat = Heartbeat(Path(settings.bootstrap.paths.run_dir))
+            shutdown.callback(heartbeat.close)
+            await _pulse(halted, heartbeat, health, settings.get(RUNTIME_HEARTBEAT_INTERVAL_S))
             return EXIT_OK
-        runtime = await owned.enter_async_context(ports.wiring.runtime(ports.clock))
-        await runtime.hub.start()
-        ports.log.emit("clock", state=runtime.hub.diagnostics().clock_estimate.state.value)
-        server = ports.server_factory(
-            runtime.hub,
-            health.read,
-            path=path,
-            socket_gid=ports.socket_gid,
-            allowed_uids=frozenset(settings.bootstrap.ipc.allowed_peer_uids),
-        )
-        owned.push_async_callback(server.close)
-        await server.start()
-        heartbeat = Heartbeat(Path(settings.bootstrap.paths.run_dir))
-        owned.callback(heartbeat.close)
-        health.service_state = "RUNNING"
-        ports.log.emit("service", state="RUNNING")
-        await _pulse(halted, heartbeat, health, settings.get(RUNTIME_HEARTBEAT_INTERVAL_S))
-        return EXIT_OK
     finally:
-        health.service_state = "STOPPING"
-        try:
-            ports.log.emit("service", state="STOPPING")
-        finally:
+        with _ServicePrimary(primary):
+            resources.stopping = True
+            if type(ports.bootstrap) is ProductionExecutionBootstrap:
+                ports.bootstrap.revoke()
+            health.service_state = "STOPPING"
             try:
-                async with asyncio.timeout(settings.bootstrap.service.shutdown_timeout_s):
-                    await owned.aclose()
+                ports.log.emit("service", state="STOPPING")
             finally:
-                for signum in installed:
-                    asyncio.get_running_loop().remove_signal_handler(signum)
+                try:
+                    async with asyncio.timeout(settings.bootstrap.service.shutdown_timeout_s):
+                        await shutdown.aclose()
+                finally:
+                    for signum in installed:
+                        asyncio.get_running_loop().remove_signal_handler(signum)
 
 
 @dataclass(frozen=True, slots=True)
@@ -422,15 +914,59 @@ def parse_arguments(arguments: Sequence[str]) -> Arguments:
 
 
 def _load_configuration(parsed: Arguments) -> Settings:
-    # Store has no row repository yet: these are real empty rows, not fabricated saved ones.
+    # Empty bootstrap rows are explicit. Generic Store history is not authenticated
+    # HUMAN configuration; its trusted import/composition remains a separate owner.
     settings = load_settings(parsed.bootstrap, ())
     if settings.bootstrap.ipc_socket_path() is None:
         raise ValueError("Linux service requires Unix IPC")
     return settings
 
 
+def _provision_entry(arguments: Sequence[str]) -> int:
+    """Called only after guarded entry; no key descriptor or network is accepted."""
+    from trader.sys.service.safety_boot import provision  # noqa: PLC0415
+
+    words = tuple(arguments)
+    if words[:2] != ("--provision-safety", "--bootstrap") or len(words) != _PROVISION_WORDS:
+        return EXIT_CONFIG
+    log = JsonLog(sys.stdout)
+    try:
+        settings = _load_configuration(parse_arguments(words[1:]))
+        budget = _journal_timeout_ms(settings)
+        with (
+            ExecutionStoreRuntime.startup_refusals(),
+            closing(ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=budget)) as store,
+        ):
+            store.open_writer(
+                core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
+            )
+            provision(settings, store, settings.bootstrap.data_path() / "emergency")
+    except (
+        ConfigError,
+        OSError,
+        ValueError,
+        RuntimeError,
+        StoreError,
+        MigrationError,
+    ):
+        log.emit("service", state="SAFETY_PROVISION_REFUSED")
+        return EXIT_TEMPORARY
+    else:
+        return EXIT_OK
+
+
 def main(arguments: Sequence[str]) -> int:
-    """Called by the already hardened entry; never log source exceptions or master material."""
+    """Called by the already hardened entry; never log source exceptions or master material.
+
+    ``--emergency STOP|CLOSE_ALL --bootstrap PATH`` is P5 E16 emergency mode: it never opens
+    core.db and never starts this service (trader.sys.service.emergency_entry).
+    """
+    if "--provision-safety" in tuple(arguments):
+        return _provision_entry(arguments)
+    if EMERGENCY_FLAG in tuple(arguments):
+        from trader.sys.service.emergency_entry import main as emergency  # noqa: PLC0415
+
+        return emergency(tuple(arguments), JsonLog(sys.stdout))
     log = JsonLog(sys.stdout)
     descriptor = KeyDescriptor(None)
     try:
@@ -438,10 +974,10 @@ def main(arguments: Sequence[str]) -> int:
             parsed = parse_arguments(arguments)
             descriptor.value = parsed.descriptor
             settings = _load_configuration(parsed)
+            ports = production_ports(settings, descriptor, log)
         except (ConfigError, ValueError):
             log.emit("service", state="CONFIGURATION_REFUSED")
             return EXIT_CONFIG
-        ports = production_ports(settings, descriptor, log)
         return asyncio.run(run_service(settings, ports, install_signals=True))
     except Exception:  # noqa: BLE001 -- Native failures cross a fixed, non-echoing boundary.
         with suppress(OSError, ValueError):

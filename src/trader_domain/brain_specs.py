@@ -63,7 +63,7 @@ BIN_ROOT: Final = "/data/bin"
 """Brain plan 3.1: the pinned official CLIs live under ``/data/bin/<id>/<version>/``."""
 BIN_DIR_TEMPLATE: Final = "/data/bin/{provider}/{version}/bin"
 """The directory of a pinned CLI's executables; also the first entry of the child's PATH."""
-DECIDERS_PROFILE_SHA256: Final = "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61"
+DECIDERS_PROFILE_SHA256: Final = "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58"
 """AMENDMENT 6: literal byte pin of attestd/data/deciders.toml, checked by boundary tests.
 
 This is static provenance, never a release signature or an accepted CLI tree hash.
@@ -601,6 +601,16 @@ AGY_SPEC: Final = ProviderSpec(
         "menu_keys: the first-run menu was not captured (B6 login transcript)",
         "quota and model texts: not captured; they classify as CLI_ERROR until O2 sees them",
         "tree_sha256: pinned by the release channel (B10)",
+        (
+            "telemetry: settings.json enableTelemetry is ignored by the current schema; no "
+            "working off-switch is proven for the pinned version (B10 egress allow-list; B12 "
+            "capture)"
+        ),
+        (
+            "auto-update: AGY_CLI_DISABLE_AUTO_UPDATE is not proven for the pinned version (B12 "
+            "capture: tree digest unchanged and no executable under the account home after the "
+            "canary)"
+        ),
     ),
 )
 """Antigravity agy 1.3.5 (brain plan 5.2; O2 CAPTURED help, version, 02-success, 03-schema,

@@ -44,6 +44,7 @@ from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import ClockOffsetPolicy, ManualClock
 from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import PositionDirection
+from trader_domain.guard_wire import GuardFacts
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import evaluate
@@ -51,7 +52,7 @@ from trader_domain.risk_inputs import ReservationView, RiskInputs
 from trader_domain.risk_intent import IntentEffect, RiskBook, TradeIntent
 from trader_domain.risk_ports import AuditWriteError, GateAnswer
 from trader_domain.risk_records import GENESIS_HASH, RiskCheckRecord, plain_object
-from trader_domain.risk_replay import DecisionContextV2
+from trader_domain.risk_replay import DecisionContextV2, decode_decision_context
 from trader_domain.risk_reservations import (
     OrderBinding,
     ReservationEvent,
@@ -135,10 +136,12 @@ def _unit(
         record = to_record(state, at_utc_ns=case[1].now_utc_ns, prev_hash=previous)
         records.append(record)
         previous = record.record_hash
+    legacy_guard = case[5].guard
+    assert legacy_guard is None or isinstance(legacy_guard, GuardFacts)
     context = DecisionContextV2.capture(
         *case,
         original_ceiling=case[5].ceiling,
-        original_guard=case[5].guard,
+        original_guard=legacy_guard,
         expected_answer=answer,
         release_sha256=RELEASE,
         record_prev_hash=previous,
@@ -246,10 +249,12 @@ def _ordinary(
     answer = evaluate(*case)
     binding = None
     if full_context:
+        legacy_guard = case[5].guard
+        assert legacy_guard is None or isinstance(legacy_guard, GuardFacts)
         context = DecisionContextV2.capture(
             *case,
             original_ceiling=case[5].ceiling,
-            original_guard=case[5].guard,
+            original_guard=legacy_guard,
             expected_answer=answer,
             release_sha256=RELEASE,
             record_prev_hash=snapshot.stamp.audit_head,
@@ -345,6 +350,44 @@ def test_executable_increase_cannot_ignore_native_pending_or_conflict_hold(confl
         repo.commit(unit)
     assert _snapshot(repo) == before
     assert repo.lookup(unit.request) is None
+
+
+@pytest.mark.parametrize("conflict", [False, True])
+@pytest.mark.parametrize("path", ["entry", "protection"])
+def test_h1_refusal_still_fires_for_every_executable_non_v3_context(
+    path: str, conflict: bool
+) -> None:
+    """The structural native-PAPER (V3) refusal precedes H1 only for V3: every executable
+    path with a complete V2 context (an entry approval, a protection widening) still meets
+    the Phase 4 H1 block, with its exact message and nothing published."""
+    ledger = _native_ledger(conflict=conflict, units=Fraction(1, 4))
+    assert reservation_views(ledger).blocks_new_increases
+    if path == "entry":
+        case = _case()
+        approved_case(case)
+        repo = _repo(case, ledger)
+        unit = _unit(repo, case)
+        assert unit.answer.approval is not None
+    else:
+        case = management_case()
+        repo = _repo(case, ledger)
+        unit = _ordinary(repo, case, full_context=True)
+        assert unit.answer.approval is None
+        assert unit.answer.protection_approval is not None
+    assert unit.answer.verdict.effect is IntentEffect.RISK_INCREASING
+    assert unit.context is not None
+    decoded = decode_decision_context(
+        unit.context.context_bytes, expected_context_hash=unit.context.context_hash
+    )
+    assert type(decoded) is DecisionContextV2
+    before = _snapshot(repo)
+    with pytest.raises(
+        InvalidCommit, match=r"^unresolved H1 commitments block a new risk increase$"
+    ):
+        repo.commit(unit)
+    assert _snapshot(repo) == before
+    assert repo.lookup(unit.request) is None
+    assert repo.load_context(unit.records[-1].record_hash) is None
 
 
 def test_executable_increase_refuses_nonterminating_native_projection() -> None:
@@ -724,7 +767,7 @@ def test_failure_in_return_copy_before_publication_leaves_every_component_unchan
     unit = _unit(repo, case)
     before = _snapshot(repo)
 
-    def failing_copy(_: object) -> Any:
+    def failing_copy(_: object, **_options: object) -> Any:
         raise RuntimeError("explicit pre-publication copy failure")
 
     monkeypatch.setattr(memory_store, "_receipt", failing_copy)

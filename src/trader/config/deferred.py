@@ -84,85 +84,21 @@ DEFERRED_KEYS: Final[tuple[DeferredKey, ...]] = (
     # --- EXECUTION.md section 13 (class H, AI reach NEVER) ---------------------------------
     # Phase 4 (task R1) registered exec.intent.ttl_s (60) and exec.risk.max_verdict_age_ms (5000)
     # with these defaults and removed their rows (GL 4.1).
-    *_rows(
-        _PHASE_EXEC,
-        f"{_EX13}, GL 2.11",
-        ("exec.intent.max_revisions", 3),
-    ),
-    *_rows(
-        _PHASE_EXEC,
-        f"{_EX13}, EX-03 (the report wait stays below the shim deadline)",
-        ("exec.report_wait_ms", 8000),
-    ),
     *_rows(_PHASE_EXEC, f"{_EX13}, BX-CFG-02", ("exec.http.write_timeout_ms", 10_000)),
     *_rows(
         _PHASE_EXEC,
-        f"{_EX13}, BX-CFG-04",
-        ("exec.settle_window_ms", 5000),
-        ("exec.indeterminate.recheck_ms", 1000),
-        ("exec.indeterminate.max_wait_s", 60),
-    ),
-    *_rows(
-        _PHASE_EXEC,
         f"{_EX13}, BX-CFG-06, BX-CFG-07",
-        ("exec.retry.entry_attempts", 0),
-        ("exec.retry.reduce_only_attempts", 3),
-        ("exec.retry.backoff_ms", (200, 400, 800)),
         ("exec.resp_type.market_ioc_fok", "RESULT"),
     ),
-    DeferredKey(
-        "exec.entry.resting_allowed",
-        _PHASE_EXEC,
-        default=True,
-        source=f"{_EX13}, EX-34",
-        answer="RD-Q-33",
-        note="USER DEPARTURE 2026-10-09: resting limit entries are allowed from the start "
-        "(the earlier default was false)",
-    ),
-    *_rows(
-        _PHASE_EXEC,
-        f"{_EX13}, EX-34 (GTD must exceed 600 s)",
-        ("exec.entry.gtd_s", 900),
-        ("exec.entry.remainder_policy", "CANCEL_AFTER_FIRST_FILL"),
-    ),
-    *_rows(
-        _PHASE_EXEC,
-        f"{_EX13}, EX-50",
-        ("exec.stop.loosen_policy", "REFUSE"),
-        ("exec.tp.kind", "REDUCE_ONLY_LIMIT"),
-        ("exec.close.method_default", "MARKET"),
-        ("exec.close.limit_ttl_s", 30),
-    ),
-    *_rows(
-        _PHASE_EXEC,
-        f"{_EX13}, BX-CFG-12",
-        ("protect.verify_deadline_ms", 3000),
-        ("protect.working_type", "MARK_PRICE"),
-        ("protect.price_protect", False),
-        ("protect.trigger_stall_ms", 3000),
-        ("protect.backstop.enabled", True),
-        ("protect.backstop.breach_hold_s", 5),
-        ("protect.replace.max_gap_ms", 2000),
-    ),
+    # P5 E12 registered exec.stop.loosen_policy, exec.tp.kind, exec.close.* and protect.*
+    # (trader.config.keys.PHASE_5_PROTECTION_KEYS); C-02 made the deadline 5000. The dead-man
+    # rows stay here: no code path reads them (BX-DC-15).
     *_rows(
         _PHASE_EXEC,
         f"{_EX13}, BX-CFG-14 (the dead-man switch stays off, BX-DC-15)",
         ("deadman.enabled", False),
         ("deadman.countdown_ms", 120_000),
         ("deadman.heartbeat_s", 30),
-    ),
-    *_rows(
-        _PHASE_EXEC,
-        f"{_EX13}, EX-16 (the timeout stays far below protect.verify_deadline_ms)",
-        ("exec.journal.db_timeout_ms", 500),
-        ("exec.journal.db_retry_s", 30),
-    ),
-    *_rows(
-        _PHASE_EXEC,
-        f"{_EX13}, EX-15, EX-18",
-        ("exec.ejournal.prealloc_mb", 16),
-        ("exec.ejournal.spare_files", 1),
-        ("exec.ejournal.retain_days", 90),
     ),
     DeferredKey(
         "protect.preplace.enabled",
@@ -190,14 +126,9 @@ DEFERRED_KEYS: Final[tuple[DeferredKey, ...]] = (
     *_rows(
         _PHASE_PAPER,
         f"{_EX13}, section 11",
-        ("paper.latency.*", None),
         ("paper.fee.*", None),
-        ("paper.impact.coefficient", None),
-        ("paper.queue.ahead_factor", None),
-        ("paper.fault.rate", None),
-        ("paper.seed", None),
-        note="the document fixes no literal and marks it UNCALIBRATED (latency measured on this "
-        "PC, fees read from the account, no seed for the rest)",
+        note="open fee-family names beyond the Phase 4 registered PAPER maker/taker rates; "
+        "P5 E15 promotes its five concrete model settings separately",
     ),
     *_rows(
         _PHASE_EXEC,

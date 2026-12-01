@@ -28,12 +28,13 @@ from trader.adapters.base import (
     READ_METHODS,
     ExchangeAdapter,
     ReadOnlyAdapterView,
+    face_context,
     prove_read_only,
     public_surface,
     write_names,
 )
 from trader.adapters.base.transport import HttpMethod
-from trader.adapters.binance import BinanceAdapter
+from trader.adapters.binance import BinanceAdapter, trade_face
 from trader.adapters.binance.budget import Lane
 from trader.adapters.binance.endpoints import READ_ENDPOINTS, HostKind
 from trader.adapters.binance.market_endpoints import MARKET_ENDPOINTS
@@ -78,8 +79,17 @@ MARKET_PATHS = frozenset(
         "/dapi/v1/ticker/bookTicker",
         "/fapi/v1/premiumIndex",  # fallback when the mark heartbeat is dead
         "/dapi/v1/premiumIndex",
-        "/dapi/v1/fundingRate",
+        "/fapi/v1/fundingRate",  # Retained P5 USD-M funding read; exact unsigned route.
         "/fapi/v1/tradingSchedule",  # TradFi sessions
+        # .cache/p5-design/PLAN.md E15 and "Allowed edits to Phase 1-4 files": the ONE additive
+        # public read fetch_mark_price_klines (GET /fapi/v1/markPriceKlines and the dapi twin)
+        "/fapi/v1/markPriceKlines",
+        "/dapi/v1/markPriceKlines",
+        # Phase 6 Trade display: exact unsigned GET routes; writes remain refused.
+        "/fapi/v1/ticker/24hr",
+        "/dapi/v1/ticker/24hr",
+        "/fapi/v1/openInterest",
+        "/dapi/v1/openInterest",
     }
 )
 ALLOWED_PATHS = PHASE_2_PATHS | MARKET_PATHS
@@ -190,14 +200,97 @@ def package_files() -> Iterator[Path]:
     yield from sorted(PACKAGE_DIRECTORY.glob("*.py"))
 
 
+# --- P5 E8: the write face the plan puts in this package, held to its exact plan rows -----------
+# .cache/p5-design/PLAN.md task E8 ("Files: new src/trader/adapters/binance/trade_endpoints.py,
+# trade_face.py, ...") and section 4.1 (a): the SCOPE-TRADE "defines" rows of the seven VenueWrites
+# names live ONLY in adapters/binance/trade_face.py, and the SCOPE-STREAM write-path literals in
+# adapters/binance/trade_endpoints.py (WRITE_TABLE, section 4.4, exact). P5 AMENDMENT 5 E7/E8: the
+# face builds WriteRequests and calls the keyless gate (gate.write); Core's own HTTP transport stays
+# GET-only (test_the_transport_can_only_send_get is unchanged). The two files are NOT exempt: each
+# may hold exactly the findings typed below and nothing else, and every other file of the package
+# stays under the whole read-only law.
+E8_WRITE_FACE_FILES = frozenset({"trade_endpoints.py", "trade_face.py"})
+E8_WRITE_TABLE = (  # PLAN 4.4, typed here on purpose: (method, path) of every WRITE_TABLE row
+    ("POST", "/fapi/v1/order"),
+    ("DELETE", "/fapi/v1/order"),
+    ("PUT", "/fapi/v1/order"),
+    ("POST", "/fapi/v1/algoOrder"),
+    ("DELETE", "/fapi/v1/algoOrder"),
+    ("POST", "/fapi/v1/leverage"),
+    ("POST", "/fapi/v1/marginType"),
+    ("POST", "/dapi/v1/order"),
+    ("DELETE", "/dapi/v1/order"),
+    ("PUT", "/dapi/v1/order"),
+    ("POST", "/dapi/v1/algoOrder"),
+    ("DELETE", "/dapi/v1/algoOrder"),
+    ("POST", "/dapi/v1/leverage"),
+    ("POST", "/dapi/v1/marginType"),
+)
+E8_ALLOWED_FINDINGS = MappingProxyType(
+    {
+        "trade_endpoints.py": tuple(
+            sorted(
+                finding
+                for method, path in E8_WRITE_TABLE
+                for finding in (f"method {method}", f"path {path}")
+            )
+        ),
+        # PLAN E8 / E11 M1: the request parameters (client ids, newOrderRespType) are built
+        # by the shared builder trader_domain.binance_write (PR #52); the face names none.
+        "trade_face.py": (),
+    }
+)
+
+
+def read_side_files() -> Iterator[Path]:
+    """Every source file of the package except the two E8 write-face files (exact paths)."""
+    face = {PACKAGE_DIRECTORY / name for name in E8_WRITE_FACE_FILES}
+    yield from (path for path in package_files() if path not in face)
+
+
 def test_the_package_source_is_found() -> None:
     names = {path.name for path in package_files()}
     assert {"adapter.py", "endpoints.py", "client.py", "budget.py"} <= names
 
 
-@pytest.mark.parametrize("path", list(package_files()), ids=lambda p: p.name)
+def test_only_the_two_e8_write_face_files_are_outside_the_read_side() -> None:
+    every = {path.name for path in package_files()}
+    assert every >= E8_WRITE_FACE_FILES
+    assert every - {path.name for path in read_side_files()} == E8_WRITE_FACE_FILES
+
+
+@pytest.mark.parametrize("path", list(read_side_files()), ids=lambda p: p.name)
 def test_no_file_of_the_package_names_a_write_path_method_or_stream(path: Path) -> None:
     assert scan_source(path.read_text(encoding="utf-8")) == []
+
+
+@pytest.mark.parametrize("name", sorted(E8_WRITE_FACE_FILES))
+def test_each_e8_write_face_file_names_exactly_its_plan_rows_and_nothing_else(name: str) -> None:
+    source = (PACKAGE_DIRECTORY / name).read_text(encoding="utf-8")
+    assert sorted(scan_source(source)) == list(E8_ALLOWED_FINDINGS[name])
+
+
+@pytest.mark.parametrize("name", sorted(E8_WRITE_FACE_FILES))
+@pytest.mark.parametrize(
+    "snippet",
+    [
+        'P = "/fapi/v1/batchOrders"',  # PLAN 4.4 "refused by name (never in any table)"
+        'P = "/fapi/v1/allOpenOrders"',
+        'P = "/fapi/v1/algoOpenOrders"',
+        'P = "/fapi/v1/countdownCancelAll"',
+        'P = "/fapi/v1/positionMargin"',
+        'P = "/fapi/v1/order/test"',
+        'P = "/fapi/v1/listenKey"',
+        'P = "/sapi/v1/capital/withdraw/apply"',
+        'P = "/sapi/v1/asset/transfer"',
+        'M = "PATCH"',
+        "request = HttpRequest(method=HttpMethod.POST)",
+        "def keepalive_listen_key(): ...",
+    ],
+)
+def test_one_more_write_literal_in_an_e8_file_is_flagged(name: str, snippet: str) -> None:
+    source = (PACKAGE_DIRECTORY / name).read_text(encoding="utf-8")
+    assert sorted(scan_source(f"{source}\n{snippet}\n")) != list(E8_ALLOWED_FINDINGS[name])
 
 
 # --- the scanner can fail -----------------------------------------------------------------------
@@ -261,8 +354,14 @@ def test_the_market_table_is_exactly_the_documented_market_list() -> None:
         "/dapi/v1/ticker/bookTicker",
         "/fapi/v1/premiumIndex",
         "/dapi/v1/premiumIndex",
-        "/dapi/v1/fundingRate",
+        "/fapi/v1/fundingRate",  # Retained P5 USD-M funding read; exact unsigned route.
         "/fapi/v1/tradingSchedule",
+        "/fapi/v1/markPriceKlines",  # P5 PLAN E15: the one additive read
+        "/dapi/v1/markPriceKlines",
+        "/fapi/v1/ticker/24hr",  # Phase 6 Trade display, exact public GETs
+        "/dapi/v1/ticker/24hr",
+        "/fapi/v1/openInterest",
+        "/dapi/v1/openInterest",
     }
 
 
@@ -395,9 +494,36 @@ def test_a_read_only_view_of_the_adapter_exposes_only_the_protocol() -> None:
     assert not set(public_surface(view)) & {"position_mode", "commission_rate", "budget_snapshots"}
 
 
+E8_WRITE_CLASSES = MappingProxyType(
+    {
+        # PLAN 4.1 (a) SCOPE-TRADE "defines" in trade_face.py, plus VenueWrites.scope (venue_ports).
+        "trader.adapters.binance.trade_face.BinanceTradeFace": frozenset(
+            {
+                "scope",
+                "bind_native_data",  # Retained P5 native DATA attachment, no additional RPC.
+                "submit_order",
+                "submit_algo",
+                "cancel_order",
+                "cancel_algo",
+                "amend_order",
+                "set_leverage",
+                "set_margin_type",
+            }
+        ),
+    }
+)
+"""The only I/O classes of the package with a write name; each surface is exact, not a subset."""
+
+GATE_WRITER_SURFACE = frozenset({"write"})
+"""AMENDMENT 5 E8 and the E7/SI5 ABI v1: the one RPC the face calls is gate.write. MV17/MV18
+moved GateWriter to the shared face records (trader.adapters.base.face_context), outside this
+package's walk; its surface stays pinned exactly below."""
+
+
 def test_no_class_that_does_io_has_a_write_name() -> None:
     """Every class of the package with a coroutine method (the ones that can touch the network)."""
     checked: list[str] = []
+    exact: list[str] = []
     for info in pkgutil.walk_packages(binance_package.__path__, prefix="trader.adapters.binance."):
         module = importlib.import_module(info.name)
         for _, cls in inspect.getmembers(module, inspect.isclass):
@@ -407,10 +533,24 @@ def test_no_class_that_does_io_has_a_write_name() -> None:
             )
             if cls.__module__ == module.__name__ and does_io:
                 surface = public_surface(cls)
+                qualified = f"{cls.__module__}.{cls.__qualname__}"
+                if qualified in E8_WRITE_CLASSES:
+                    assert set(surface) == E8_WRITE_CLASSES[qualified], qualified
+                    exact.append(qualified)
+                    continue
                 assert not write_names(surface), cls.__qualname__
                 assert independent_write_hits(surface) == [], cls.__qualname__
                 checked.append(cls.__qualname__)
     assert {"BinanceAdapter", "BinanceMarketClient", "ReadClient", "_TimeProbe"} <= set(checked)
+    assert sorted(exact) == sorted(E8_WRITE_CLASSES)
+
+
+def test_the_gate_writer_the_face_calls_has_exactly_the_one_write_rpc() -> None:
+    """The Binance face's GateWriter is the shared face-records class, whose surface is exact."""
+    assert vars(trade_face)["GateWriter"] is face_context.GateWriter
+    assert face_context.GateWriter.__module__ == "trader.adapters.base.face_context"
+    assert set(public_surface(face_context.GateWriter)) == GATE_WRITER_SURFACE
+    assert inspect.iscoroutinefunction(face_context.GateWriter.write)
 
 
 # --- imports and output: the package can neither reach a secret nor print one -------------------
@@ -446,14 +586,19 @@ def imported_roots(source: str) -> set[str]:
     return roots
 
 
+DIGEST_GRANT_FILES = frozenset({"client.py", "user_stream.py"})
+"""client.py hashes an already-bounded response body; user_stream.py (P5 E9) hashes each relayed
+frame for its overlap dedupe. Both take exactly ``from hashlib import sha256``."""
+
+
 def allowed_import_roots_for_source(path: Path, source: str) -> frozenset[str]:
-    """One explicit client import for hashing an already-bounded response body.
+    """One explicit digest import (``DIGEST_GRANT_FILES``) for hashing bounded text.
 
     The original global list stays unchanged. No other path or hashlib import
     form receives this source-specific grant; unrelated forbidden roots remain
     forbidden even next to the permitted digest import.
     """
-    if path != PACKAGE_DIRECTORY / "client.py":
+    if path not in {PACKAGE_DIRECTORY / name for name in DIGEST_GRANT_FILES}:
         return ALLOWED_IMPORT_ROOTS
     hash_imports = [
         node
@@ -476,6 +621,78 @@ def allowed_import_roots_for_source(path: Path, source: str) -> frozenset[str]:
     return ALLOWED_IMPORT_ROOTS
 
 
+E8_FACE_PATH = PACKAGE_DIRECTORY / "trade_face.py"
+E8_FACE_IMPORT_USES = frozenset(
+    {
+        ("asyncio", "timeout"),  # the deadline of the face's pre-RPC preparation, no connection
+        # fractions and hashlib left the face with PR #52: the quantity test and the wire
+        # digest live in the shared builder trader_domain.binance_write.
+    }
+)
+"""The one name the E8 trade face (PLAN task E8) takes from its one root beyond the global list."""
+E8_FACE_EXTRA_ROOTS = frozenset(root for root, _ in E8_FACE_IMPORT_USES)
+
+
+def extra_root_uses(source: str, roots: frozenset[str]) -> set[tuple[str, str]]:
+    """``(root, name)`` for every name ``source`` takes from one of ``roots``.
+
+    ``from root import name`` gives ``(root, name)``; ``import root`` followed by ``root.name``
+    gives ``(root, name)``. Every other form (an alias, a star, a submodule, the bare module used
+    as a value) gives ``(root, <that form>)``, which no grant lists.
+    """
+    tree = ast.parse(source)
+    uses: set[tuple[str, str]] = set()
+    plain: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                root = alias.name.split(".")[0]
+                if root in roots and alias.name == root and alias.asname is None:
+                    plain.add(root)
+                elif root in roots:
+                    uses.add((root, f"import {alias.name} as {alias.asname}"))
+        elif isinstance(node, ast.ImportFrom) and node.module is not None and node.level == 0:
+            root = node.module.split(".")[0]
+            for alias in node.names if root in roots else ():
+                exact = node.module == root and alias.name != "*" and alias.asname is None
+                form = f"from {node.module} import {alias.name} as {alias.asname}"
+                uses.add((root, alias.name if exact else form))
+    attribute_values = {
+        id(node.value) for node in ast.walk(tree) if isinstance(node, ast.Attribute)
+    }
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+            if node.value.id in plain:
+                uses.add((node.value.id, node.attr))
+        elif isinstance(node, ast.Name) and node.id in plain and id(node) not in attribute_values:
+            uses.add((node.id, "<the module object>"))
+    return uses
+
+
+def e8_face_allowed_roots(source: str) -> frozenset[str]:
+    """The global list plus the three E8 roots, only while the face uses exactly the named names."""
+    if extra_root_uses(source, E8_FACE_EXTRA_ROOTS) <= E8_FACE_IMPORT_USES:
+        return ALLOWED_IMPORT_ROOTS | E8_FACE_EXTRA_ROOTS
+    return ALLOWED_IMPORT_ROOTS
+
+
+FUNDING_BUDGET_PATH = PACKAGE_DIRECTORY / "funding_budget.py"
+FUNDING_BUDGET_IMPORT_USES = frozenset({("threading", "Lock"), ("weakref", "WeakKeyDictionary")})
+FUNDING_BUDGET_EXTRA_ROOTS = frozenset(root for root, _ in FUNDING_BUDGET_IMPORT_USES)
+"""Only the retained native shared-budget lock and weak owner index; global roots stay closed."""
+
+
+def allowed_import_roots_for_file(path: Path, source: str) -> frozenset[str]:
+    """The E8 face grant for the exact face path; the client digest grant or the list otherwise."""
+    if path == E8_FACE_PATH:
+        return e8_face_allowed_roots(source)
+    if path == FUNDING_BUDGET_PATH:
+        if extra_root_uses(source, FUNDING_BUDGET_EXTRA_ROOTS) <= FUNDING_BUDGET_IMPORT_USES:
+            return ALLOWED_IMPORT_ROOTS | FUNDING_BUDGET_EXTRA_ROOTS
+        return ALLOWED_IMPORT_ROOTS
+    return allowed_import_roots_for_source(path, source)
+
+
 def printed_calls(source: str) -> list[str]:
     """Calls to ``print``, ``open``, ``input`` or ``eval``-like built-ins in ``source``."""
     banned = {"print", "open", "input", "eval", "exec", "compile", "breakpoint", "__import__"}
@@ -489,7 +706,7 @@ def printed_calls(source: str) -> list[str]:
 @pytest.mark.parametrize("path", list(package_files()), ids=lambda p: p.name)
 def test_the_package_imports_nothing_outside_its_allow_list(path: Path) -> None:
     source = path.read_text(encoding="utf-8")
-    assert imported_roots(source) <= allowed_import_roots_for_source(path, source)
+    assert imported_roots(source) <= allowed_import_roots_for_file(path, source)
 
 
 @pytest.mark.parametrize("path", list(package_files()), ids=lambda p: p.name)
@@ -580,3 +797,120 @@ def test_the_actual_client_uses_the_one_exact_digest_grant_and_no_other_root() -
     allowed = allowed_import_roots_for_source(path, source)
     assert allowed == ALLOWED_IMPORT_ROOTS | {"hashlib"}
     assert imported_roots(source) <= allowed
+
+
+# --- the E8 face grant is exact: three names, one file, nothing hidden beside it -----------------
+
+
+def test_the_actual_face_takes_exactly_its_named_names_and_gets_the_grant() -> None:
+    source = E8_FACE_PATH.read_text(encoding="utf-8")
+    assert not E8_FACE_EXTRA_ROOTS & ALLOWED_IMPORT_ROOTS
+    assert imported_roots(source) - ALLOWED_IMPORT_ROOTS == E8_FACE_EXTRA_ROOTS
+    assert extra_root_uses(source, E8_FACE_EXTRA_ROOTS) == E8_FACE_IMPORT_USES
+    assert allowed_import_roots_for_file(E8_FACE_PATH, source) == (
+        ALLOWED_IMPORT_ROOTS | E8_FACE_EXTRA_ROOTS
+    )
+
+
+@pytest.mark.parametrize(
+    "snippet",
+    [
+        "import asyncio\nasyncio.timeout(1)",
+        "from asyncio import timeout",
+    ],
+)
+def test_the_named_names_receive_the_face_grant(snippet: str) -> None:
+    allowed = allowed_import_roots_for_file(E8_FACE_PATH, snippet)
+    assert allowed == ALLOWED_IMPORT_ROOTS | E8_FACE_EXTRA_ROOTS
+    assert imported_roots(snippet) <= allowed
+
+
+@pytest.mark.parametrize(
+    "snippet",
+    [
+        "import asyncio\nasyncio.open_connection('h', 1)",
+        "import asyncio\nasyncio.start_server(None)",
+        "import asyncio as aio\naio.timeout(1)",
+        "from asyncio import timeout as deadline",
+        "from asyncio import open_connection",
+        "from asyncio import *",
+        "import asyncio.streams",
+        "from asyncio.streams import open_connection",
+        "import asyncio\nloop = asyncio",
+        "import asyncio\nasyncio.timeout(1)\nasyncio.open_connection('h', 1)",
+    ],
+)
+def test_any_other_name_or_form_withdraws_the_face_grant(snippet: str) -> None:
+    allowed = allowed_import_roots_for_file(E8_FACE_PATH, snippet)
+    assert allowed == ALLOWED_IMPORT_ROOTS
+    assert not imported_roots(snippet) <= allowed
+
+
+@pytest.mark.parametrize(
+    "snippet",
+    [
+        "import hashlib\nhashlib.sha256(b'')",
+        "from hashlib import sha256",
+        "from fractions import Fraction",
+        "import asyncio\nimport hashlib\nfrom fractions import Fraction\nasyncio.timeout(1)",
+        "import hashlib\nhashlib.md5(b'')",
+        "from hashlib import pbkdf2_hmac",
+        "import fractions\nfractions.gcd",
+    ],
+)
+def test_the_face_has_no_digest_or_fraction_grant_any_more(snippet: str) -> None:
+    # PR #52: the wire digest and the COIN-M quantity test moved to trader_domain.binance_write,
+    # so hashlib and fractions are outside the face's allowed roots in every form.
+    allowed = allowed_import_roots_for_file(E8_FACE_PATH, snippet)
+    assert not {"hashlib", "fractions"} & allowed
+    assert not imported_roots(snippet) <= allowed
+
+
+@pytest.mark.parametrize(
+    "relative", ["adapter.py", "client.py", "trade_endpoints.py", "nested/trade_face.py"]
+)
+def test_the_face_grant_is_not_a_package_or_basename_exception(relative: str) -> None:
+    snippet = "import asyncio\nasyncio.timeout(1)"
+    allowed = allowed_import_roots_for_file(PACKAGE_DIRECTORY / relative, snippet)
+    assert not allowed & E8_FACE_EXTRA_ROOTS
+    assert not imported_roots(snippet) <= allowed
+
+
+def test_the_face_grant_does_not_hide_an_unrelated_forbidden_import() -> None:
+    snippet = "import asyncio\nasyncio.timeout(1)\nimport socket\nimport os"
+    allowed = allowed_import_roots_for_file(E8_FACE_PATH, snippet)
+    assert allowed == ALLOWED_IMPORT_ROOTS | E8_FACE_EXTRA_ROOTS
+    assert imported_roots(snippet) - allowed == {"os", "socket"}
+
+
+@pytest.mark.parametrize(
+    "snippet",
+    [
+        "import threading\nimport weakref\nthreading.Lock()\nweakref.WeakKeyDictionary()",
+        "from threading import Lock\nfrom weakref import WeakKeyDictionary",
+    ],
+)
+def test_the_shared_funding_budget_grant_is_exactly_its_two_native_names(snippet: str) -> None:
+    allowed = allowed_import_roots_for_file(FUNDING_BUDGET_PATH, snippet)
+    assert allowed == ALLOWED_IMPORT_ROOTS | {"threading", "weakref"}
+    assert imported_roots(snippet) <= allowed
+    assert not imported_roots(snippet) <= allowed_import_roots_for_file(
+        PACKAGE_DIRECTORY / "other.py", snippet
+    )
+
+
+@pytest.mark.parametrize(
+    "snippet",
+    [
+        "import threading\nthreading.Thread()",
+        "import weakref\nweakref.WeakValueDictionary()",
+        "import threading as alias\nalias.Lock()",
+        "import weakref\nopaque = weakref",
+        "from threading import *",
+        "from weakref import WeakKeyDictionary as alias",
+        "import threading.submodule",
+    ],
+)
+def test_the_shared_funding_budget_grant_refuses_every_other_import_form(snippet: str) -> None:
+    assert allowed_import_roots_for_file(FUNDING_BUDGET_PATH, snippet) == ALLOWED_IMPORT_ROOTS
+    assert not imported_roots(snippet) <= ALLOWED_IMPORT_ROOTS

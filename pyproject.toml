@@ -98,6 +98,26 @@ include = ["trader", "trader.*", "trader_*"]
 
 [tool.setuptools.package-data]
 "*" = ["py.typed"]
+"trader.store" = ["migrations/*.sql"]
+"trader_safebox" = [
+  "approve/static/app.css",
+  "approve/static/app.js",
+  "approve/static/index.html",
+  "approve/static/pair.html",
+  "attestd/data/deciders.toml",
+  "data/MANIFEST.toml",
+  "data/allowlist/binance.json",
+  "data/allowlist/bybit.json",
+  "data/allowlist/kraken.json",
+  "data/allowlist/okx.json",
+  "data/ceilings.default.json",
+  "data/egress.toml",
+  "data/ladders.json",
+  "data/numbers.default.json",
+  "data/peers.toml",
+  "mail/data/templates.toml",
+  "si/data/paths.toml",
+]
 
 # ---------------------------------------------------------------------------
 # ruff
@@ -165,7 +185,8 @@ known-first-party = [
 ban-relative-imports = "all"
 
 # The clock rule (CODE RULES, GL 0.5): the host clock is read in exactly one module,
-# src/trader_domain/clock.py. Everything else takes a Clock. No sleeps for synchronisation.
+# src/trader_domain/clock.py; SI3 owns the separate SafeBox native clock seam.
+# Every other module takes a Clock. No sleeps for synchronisation.
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "time.time".msg = "Read the host clock only in trader_domain.clock; take a Clock instead."
 "time.time_ns".msg = "Read the host clock only in trader_domain.clock; take a Clock instead."
@@ -178,7 +199,11 @@ ban-relative-imports = "all"
 "datetime.date.today".msg = "Naive. Use trader_domain.clock."
 
 [tool.ruff.lint.per-file-ignores]
+# IMAGE source is copied 0644 as a library and 0755 as the ForceCommand launcher.
+# Governed test snapshots normalize source modes to 0644; Docker verifies final modes.
+"deploy/router/supervisor_image.py" = ["EXE001"]
 "src/trader_domain/clock.py" = ["TID251"]
+"src/trader_safebox/vault/clock.py" = ["TID251"]
 "tests/**" = [
   "S101",     # assert is the test idiom
   "S105", "S106",  # fake literal values in fixtures (no real secret exists anywhere)
@@ -365,7 +390,7 @@ broken_contract_guidance = "AR-R-01 (spec item M18): exchange specifics live onl
 id = "AR-R-01-SQL"
 name = "AR-R-01: SQL lives in the store package only"
 type = "forbidden"
-source_modules = ["trader.config", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.admin", "trader.plans", "trader.positions"]
+source_modules = ["trader.config", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.admin", "trader.plans", "trader.obs", "trader.positions"]
 forbidden_modules = ["sqlite3", "sqlalchemy", "alembic", "apsw"]
 allow_indirect_imports = true
 broken_contract_guidance = "AR-R-01 / AR-D-07 SW-1: SQL lives in trader.store (and in read-only dash queries); every other core package reaches the database through a Store repository."
@@ -374,7 +399,7 @@ broken_contract_guidance = "AR-R-01 / AR-D-07 SW-1: SQL lives in trader.store (a
 id = "AR-B-01-VAULT"
 name = "AR-B-01: credential backends stay within the admin package"
 type = "forbidden"
-source_modules = ["trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.plans", "trader.positions"]
+source_modules = ["trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.plans", "trader.obs", "trader.positions"]
 forbidden_modules = ["win32cred", "win32crypt"]
 allow_indirect_imports = true
 broken_contract_guidance = "GLOSSARY 2.2 / SECURITY 4 and the Linux/router amendment: native vault custody belongs in trader.admin. This contract retains the legacy win32cred/win32crypt prohibition outside admin; it grants no permission to use a Windows backend. Linux cryptography boundaries are reviewed separately under L6/L7."
@@ -414,7 +439,7 @@ id = "AR-D-08-MD"
 name = "AR-D-08: market data imports L0 ports, never adapters, admin or config"
 type = "forbidden"
 source_modules = ["trader.marketdata"]
-forbidden_modules = ["trader.adapters", "trader.admin", "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.agent", "trader.tools", "trader.learn", "trader.plans", "trader.positions"]
+forbidden_modules = ["trader.adapters", "trader.admin", "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.agent", "trader.tools", "trader.learn", "trader.plans", "trader.obs", "trader.positions"]
 # Indirect imports are checked on purpose (false, and pinned to false by the test): a later engine
 # that imports trader.marketdata must not reach trader.adapters through it, or AR-R-01-ENG would be
 # broken by the back door.
@@ -455,7 +480,7 @@ id = "AR-P-04-RISK"
 name = "AR-P-04: the risk engine imports no other core package and no satellite"
 type = "forbidden"
 source_modules = ["trader.risk"]
-forbidden_modules = ["trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.admin", "trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab", "trader.plans", "trader.positions"]
+forbidden_modules = ["trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.admin", "trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab", "trader.plans", "trader.obs", "trader.positions"]
 # Indirect imports are checked on purpose (false, and pinned to false by the test): trader.risk
 # may not reach another core package through a third module either.
 allow_indirect_imports = false
@@ -567,7 +592,7 @@ broken_contract_guidance = "AR-SB-02 (si-design C28, TW3): nothing in trader* im
 id = "AR-SB-03"
 name = "AR-SB-03: outside the safe box nothing signs, seals or mails"
 type = "forbidden"
-source_modules = ["trader_domain", "trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab", "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.agent", "trader.tools", "trader.learn", "trader.adapters.binance", "trader.adapters.bybit", "trader.adapters.okx", "trader.adapters.kraken", "trader.adapters.paper", "trader.adapters.sim", "trader.admin.ctl", "trader.plans", "trader.positions", "trader.labdata"]
+source_modules = ["trader_domain", "trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab", "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.agent", "trader.tools", "trader.learn", "trader.adapters.binance", "trader.adapters.bybit", "trader.adapters.okx", "trader.adapters.kraken", "trader.adapters.paper", "trader.adapters.sim", "trader.admin.ctl", "trader.obs", "trader.plans", "trader.admin.audit", "trader.admin.api", "trader.positions", "trader.labdata"]
 forbidden_modules = ["cryptography", "smtplib"]
 # Direct imports only: trader.admin.ctl reaches the legacy vault, which imports cryptography until
 # LX L6 moves it into the safe box. import-linter cannot forbid a sub-package of an external
@@ -578,7 +603,7 @@ broken_contract_guidance = "AR-SB-03 (si-design 4.9 TW3; P5 AMENDMENT 5 E0): out
 id = "AR-B-01-VAULT-PRIMITIVES"
 name = "AR-B-01: cipher and KDF primitives stay in admin"
 type = "vault_primitive_imports"
-source_modules = ["trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.plans", "trader.positions"]
+source_modules = ["trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.plans", "trader.obs", "trader.positions"]
 forbidden_modules = [
   "cryptography.hazmat.primitives.ciphers", "cryptography.hazmat.primitives.kdf",
 ]
@@ -608,7 +633,7 @@ broken_contract_guidance = "P5 E0 / P4 H5-06: protective Guard and Recon use the
 id = "AR-P-05-TRADEFACE"
 name = "AR-P-05: only the service composes the private Binance faces"
 type = "forbidden"
-source_modules = ["trader", "trader.config", "trader.store", "trader.bus", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.admin", "trader.config.**", "trader.store.**", "trader.bus.**", "trader.marketdata.**", "trader.intel.**", "trader.risk.**", "trader.execution.**", "trader.recon.**", "trader.adapters.**", "trader.agent.**", "trader.tools.**", "trader.learn.**", "trader.admin.**", "trader.sys", "trader.sys.preflight", "trader.sys.marketcheck", "trader.sys.preflight.**", "trader.sys.marketcheck.**", "trader.sys.control.**", "trader.plans", "trader.plans.**", "trader.positions", "trader.positions.**", "trader.labdata", "trader.labdata.**"]
+source_modules = ["trader", "trader.obs", "trader.obs.**", "trader.config", "trader.store", "trader.bus", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.admin", "trader.config.**", "trader.store.**", "trader.bus.**", "trader.marketdata.**", "trader.intel.**", "trader.risk.**", "trader.execution.**", "trader.recon.**", "trader.adapters.**", "trader.agent.**", "trader.tools.**", "trader.learn.**", "trader.admin.**", "trader.sys", "trader.sys.preflight", "trader.sys.marketcheck", "trader.sys.preflight.**", "trader.sys.marketcheck.**", "trader.sys.control", "trader.sys.control.**", "trader.sys.power", "trader.sys.power.**", "trader.sys.venues", "trader.sys.venues.**", "trader.plans", "trader.plans.**", "trader.positions", "trader.positions.**", "trader.labdata", "trader.labdata.**"]
 forbidden_modules = ["trader.adapters.binance.trade_face", "trader.adapters.binance.trade_endpoints", "trader.adapters.binance.user_stream", "trader.adapters.binance.recon_reads", "trader.adapters.binance.license"]
 allow_indirect_imports = false
 as_packages = false
@@ -653,7 +678,7 @@ id = "AR-P-10-INTEL"
 name = "AR-P-10: intelligence imports only its own package and L0 ports"
 type = "forbidden"
 source_modules = ["trader.intel"]
-forbidden_modules = ["trader.adapters", "trader.admin", "trader.agent", "trader.bus", "trader.config", "trader.execution", "trader.learn", "trader.marketdata", "trader.plans", "trader.recon", "trader.risk", "trader.store", "trader.sys", "trader.tools", "trader_ctl", "trader_dash", "trader_harness", "trader_lab", "trader_shim", "trader.positions"]
+forbidden_modules = ["trader.adapters", "trader.admin", "trader.agent", "trader.bus", "trader.config", "trader.execution", "trader.learn", "trader.marketdata", "trader.obs", "trader.plans", "trader.recon", "trader.risk", "trader.store", "trader.sys", "trader.tools", "trader_ctl", "trader_dash", "trader_harness", "trader_lab", "trader_shim", "trader.positions"]
 allow_indirect_imports = false
 broken_contract_guidance = "OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports."
 
@@ -662,7 +687,7 @@ id = "AR-P-10-PLANS"
 name = "AR-P-10: plans import only their own package and L0 ports"
 type = "forbidden"
 source_modules = ["trader.plans"]
-forbidden_modules = ["trader.adapters", "trader.admin", "trader.agent", "trader.bus", "trader.config", "trader.execution", "trader.intel", "trader.learn", "trader.marketdata", "trader.recon", "trader.risk", "trader.store", "trader.sys", "trader.tools", "trader_ctl", "trader_dash", "trader_harness", "trader_lab", "trader_shim", "trader.positions"]
+forbidden_modules = ["trader.adapters", "trader.admin", "trader.agent", "trader.bus", "trader.config", "trader.execution", "trader.intel", "trader.learn", "trader.marketdata", "trader.obs", "trader.recon", "trader.risk", "trader.store", "trader.sys", "trader.tools", "trader_ctl", "trader_dash", "trader_harness", "trader_lab", "trader_shim", "trader.positions"]
 allow_indirect_imports = false
 broken_contract_guidance = "OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports."
 
@@ -670,7 +695,7 @@ broken_contract_guidance = "OP0: L0 ports and own package only; trader.sys.servi
 id = "AR-P-10-ROOT-ONLY"
 name = "AR-P-10: only the service composes intelligence and plans"
 type = "forbidden"
-source_modules = ["trader", "trader.adapters", "trader.adapters.**", "trader.admin", "trader.admin.**", "trader.agent", "trader.agent.**", "trader.bus", "trader.bus.**", "trader.config", "trader.config.**", "trader.execution", "trader.execution.**", "trader.learn", "trader.learn.**", "trader.marketdata", "trader.marketdata.**", "trader.recon", "trader.recon.**", "trader.risk", "trader.risk.**", "trader.store", "trader.store.**", "trader.sys", "trader.sys.control.**", "trader.sys.marketcheck", "trader.sys.marketcheck.**", "trader.sys.preflight", "trader.sys.preflight.**", "trader.tools", "trader.tools.**", "trader_ctl", "trader_ctl.**", "trader_dash", "trader_dash.**", "trader_harness", "trader_harness.**", "trader_lab", "trader_lab.**", "trader_shim", "trader_shim.**", "trader.positions", "trader.positions.**", "trader.labdata", "trader.labdata.**"]
+source_modules = ["trader", "trader.obs", "trader.obs.**", "trader.adapters", "trader.adapters.**", "trader.admin", "trader.admin.**", "trader.agent", "trader.agent.**", "trader.bus", "trader.bus.**", "trader.config", "trader.config.**", "trader.execution", "trader.execution.**", "trader.learn", "trader.learn.**", "trader.marketdata", "trader.marketdata.**", "trader.recon", "trader.recon.**", "trader.risk", "trader.risk.**", "trader.store", "trader.store.**", "trader.sys", "trader.sys.control", "trader.sys.control.**", "trader.sys.power", "trader.sys.power.**", "trader.sys.marketcheck", "trader.sys.marketcheck.**", "trader.sys.preflight", "trader.sys.preflight.**", "trader.sys.venues", "trader.sys.venues.**", "trader.tools", "trader.tools.**", "trader_ctl", "trader_ctl.**", "trader_dash", "trader_dash.**", "trader_harness", "trader_harness.**", "trader_lab", "trader_lab.**", "trader_shim", "trader_shim.**", "trader.positions", "trader.positions.**", "trader.labdata", "trader.labdata.**"]
 forbidden_modules = ["trader.intel", "trader.intel.**", "trader.plans", "trader.plans.**"]
 allow_indirect_imports = false
 as_packages = false

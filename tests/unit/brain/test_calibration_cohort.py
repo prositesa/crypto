@@ -8,6 +8,7 @@ import hashlib
 import inspect
 import traceback
 import warnings
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import FrozenInstanceError, fields, is_dataclass
 from decimal import Decimal
@@ -41,14 +42,20 @@ from trader_domain.brain_records import (
     BarrierPart,
     BrainRecord,
     CheckpointRecord,
+    CheckpointRecordV2,
     CheckStatus,
+    CycleFinishedRecord,
+    CycleFinishState,
     CycleStartedRecord,
+    CycleStartedRecordV2,
     DayAnchorRecord,
     DecisionMode,
     DecisionRecord,
     DirectionPart,
     ForecastCall,
     JournalEntry,
+    JournalKindCount,
+    JournalRecord,
     KindCount,
     LabelKind,
     OutcomeLabelRecord,
@@ -188,7 +195,7 @@ def cell(*, horizon: int = 3600, major: int = 2, target: int = 1) -> ScoreCell:
     )
 
 
-def chained(records: tuple[BrainRecord, ...]) -> tuple[tuple[bytes, ...], str]:
+def chained(records: tuple[JournalRecord, ...]) -> tuple[tuple[bytes, ...], str]:
     lines, previous = [], GENESIS_HASH
     for record in records:
         entry = JournalEntry.seal(previous, record)
@@ -198,7 +205,7 @@ def chained(records: tuple[BrainRecord, ...]) -> tuple[tuple[bytes, ...], str]:
 
 
 def audit(
-    records: tuple[BrainRecord, ...],
+    records: tuple[JournalRecord, ...],
     packs: tuple[EvidencePack, ...],
     *,
     declared: ScoreCell | None = None,
@@ -973,3 +980,73 @@ def test_known_cell_scope_flags_survive_ambiguous_prediction(
     assert flag in obs.flags
     assert {"TIMING_UNQUALIFIED", "CLI_MAJOR_UNQUALIFIED"} <= set(obs.flags)
     assert obs.facts == ()
+
+
+def test_mixed_revision_metadata_keeps_old_observations_and_all_raw_coverage() -> None:
+    pack, records = source_records()
+    original = audit(records, (pack,))
+    # Contradictory/unverified terminal declarations remain visible metadata.
+    # They cannot complete or erase a prediction/label, nor qualify its timing.
+    finished = CycleFinishedRecord(
+        at_utc_ns=AT + 11,
+        cycle_id=CYCLE,
+        started_record_hash="f" * 64,
+        pack_sha256=pack.content_sha256(),
+        state=CycleFinishState.INCOMPLETE,
+        requests=(),
+        prediction_ids=(),
+    )
+    prefix: tuple[JournalRecord, ...] = (*records, finished)
+    counts = Counter(r.kind for r in prefix)
+    checkpoint = CheckpointRecordV2(
+        at_utc_ns=AT + 12,
+        utc_day=99,
+        records=len(prefix),
+        kind_counts=tuple(JournalKindCount(kind=k, count=counts[k]) for k in sorted(counts)),
+        state_sha256="b" * 64,
+    )
+    previous = GENESIS_HASH
+    lines = []
+    for record in (*prefix, checkpoint):
+        entry = JournalEntry.seal(previous, record)
+        lines.append(entry.line())
+        previous = entry.record_hash
+    mixed = reduce_original_calibration_records(
+        tuple(lines), (pack,), expected_head_sha256=previous, cell=cell(), cutoff_utc_ns=AT + 100
+    )
+    assert mixed.observations == original.observations
+    assert mixed.labels == original.labels
+    assert mixed.call_attempts == original.call_attempts
+    assert mixed.requested_scopes == original.requested_scopes
+    assert mixed.groups == original.groups
+    assert count(mixed, "raw_lines", "all") == 6
+    assert count(mixed, "raw_lines_by_kind", "CYCLE_FINISHED") == 1
+    assert count(mixed, "raw_lines_by_kind", "CHECKPOINT") == 1
+    assert len(mixed.markers) == 2
+    assert all("METADATA_NOT_QUALIFICATION" in marker.flags for marker in mixed.markers)
+    assert dict(mixed.markers[0].facts)["declared_state"] == "INCOMPLETE"
+    assert dict(mixed.markers[0].facts)["started_record_hash"] == "f" * 64
+    declared_counts = dict(mixed.markers[1].facts)["kind_counts"]
+    assert type(declared_counts) is tuple
+    assert ("CYCLE_FINISHED", 1) in declared_counts
+    assert {"TIMING_UNQUALIFIED", "CLI_MAJOR_UNQUALIFIED"} <= set(mixed.observations[0].flags)
+
+
+def test_start_policy_v2_keeps_original_observation_flags_and_raw_context_coverage() -> None:
+    pack, records = source_records()
+    original = audit(records, (pack,))
+    before = records[0]
+    fields = {
+        name: getattr(before, name) for name in CycleStartedRecord.model_fields if name != "v"
+    }
+    start = CycleStartedRecordV2.model_validate(
+        {**fields, "horizons_s": (3600, 14400), "pool_min_ok": 1}, strict=True
+    )
+    result = audit((start, *records[1:]), (pack,))
+    assert result.observations[0].flags == original.observations[0].flags
+    assert result.observations[0].facts == original.observations[0].facts
+    assert {"TIMING_UNQUALIFIED", "CLI_MAJOR_UNQUALIFIED"} <= set(result.observations[0].flags)
+    assert count(result, "raw_lines", "all") == 4
+    assert count(result, "logical_groups", "all") == 4
+    assert len(result.observations[0].cycle_refs) == 1
+    assert dict(result.requested_scopes[0].facts) == dict(original.requested_scopes[0].facts)

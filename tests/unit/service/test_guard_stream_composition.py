@@ -168,6 +168,9 @@ def test_single_native_stream_carries_actual_guard_and_venue(  # noqa: C901, PLR
                     assert observed == source.facts()
                     assert received_mono_ns == received_at
                     await receipt.wait()
+                    numbers_document = consent.consent.ceilings.view_document()["numbers"]
+                    assert isinstance(numbers_document, dict)
+                    assert numbers_document["brain_charter_max_bytes"] == 3072
                     assert not ceiling_errors, ceiling_errors
                     original = consent.consent.ceilings.current()
                     assert source.ceilings() == decode(CeilingView, wire.encode(original))

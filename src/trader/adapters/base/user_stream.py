@@ -29,6 +29,7 @@ does here, for every venue:
 
 from collections import deque
 from collections.abc import AsyncIterator, Iterable
+from contextlib import aclosing
 from dataclasses import dataclass
 from enum import StrEnum
 from hashlib import sha256
@@ -141,6 +142,8 @@ class RelayedUserStream:
         self._clock = clock
         self._epoch = 0
         self._held = True
+        self._session_required = False
+        self._session_connected = False
         self._buffer: deque[_Accepted] = deque()
         self._seen: deque[bytes] = deque()
         self._seen_set: set[bytes] = set()
@@ -174,6 +177,10 @@ class RelayedUserStream:
 
         A release of an older epoch does nothing (a newer gap needs its own FULL run)."""
         if type(epoch) is not int or epoch != self._epoch:
+            return False
+        if self._session_required and (
+            not self._session_connected or not self.delivery_current(self._delivery)
+        ):
             return False
         self._held = False
         if self._subscription is not None:
@@ -283,7 +290,23 @@ class RelayedUserStream:
         in arrival order, before any later one. The hub receives, pings and judges silence in its
         own tasks, so they continue while the consumer is busy with its FULL run. Never ends until
         ``close``; a lost connection is reopened by the hub after its next reconnect pause."""
-        subscription = self._hub.subscribe(self._venue)
+        async with aclosing(self._events(session=False)) as events:
+            async for event in events:
+                yield event
+
+    async def session_events(self) -> AsyncIterator[UserEvent]:
+        """Events gated by this scope's actual private-session liveness."""
+        async with aclosing(self._events(session=True)) as events:
+            async for event in events:
+                yield event
+
+    async def _events(self, *, session: bool) -> AsyncIterator[UserEvent]:
+        self._session_required = session
+        subscription = (
+            self._hub.subscribe_session(self._venue, self._scope.segment)
+            if session
+            else self._hub.subscribe(self._venue)
+        )
         self._subscription = subscription
         self._hub.start()
         try:
@@ -302,6 +325,8 @@ class RelayedUserStream:
     def _on_signal(self, signal: HubSignal) -> tuple[_Delivery, ...]:
         """The connection opened (a new epoch buffers) or was lost (the venue goes STALE)."""
         released = self._drain()
+        if self._session_required:
+            self._session_connected = signal.opened
         if signal.opened:
             self._new_epoch()
             return (
@@ -326,14 +351,14 @@ class RelayedUserStream:
         if not usable or (
             accepted and self._held and len(self._buffer) + len(accepted) > BUFFER_CAP
         ):
-            return self._inline_gap()
+            return self._inline_gap(request_snapshot=True)
         self._remember(accepted)
         if self._held or not accepted:
             self._buffer.extend(accepted if self._held else ())
             return ()
         return (*self._drain(), *((event, token) for event, _, token in accepted))
 
-    def _inline_gap(self) -> tuple[_Delivery, ...]:
+    def _inline_gap(self, *, request_snapshot: bool = False) -> tuple[_Delivery, ...]:
         """A relay GAP (sbox's session ended, the key expired or rotated, or the stream is live
         again: sbox gaps once more after the venue acknowledged every resubscribe, so the last
         FULL run starts with the stream buffering) or a frame that cannot be used: the
@@ -343,6 +368,12 @@ class RelayedUserStream:
         self._counts["gaps"] += 1
         lost = self._state(connected=False, cause=StreamStateCause.DISCONNECTED)
         self._new_epoch()
+        if self._subscription is not None and self._subscription.segment is not None:
+            # A GAP is not proof that the original private session has reopened.
+            self._session_connected = False
+            if request_snapshot:
+                self._hub._request_session(self._venue, self._scope.segment)  # noqa: SLF001 -- Re-observe this same original session.
+            return (*released, self._tag(lost))
         return (
             *released,
             self._tag(lost),

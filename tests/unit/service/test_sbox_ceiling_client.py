@@ -81,11 +81,19 @@ def test_ceiling_decoder_refuses_changed_hash_inputs_and_unrelated_view(
     with book(tmp_path) as consent:
         payload = consent.consent.ceilings.view_document()
         if mutation == "numbers":
-            payload["numbers"]["values"]["TOTAL_LOSS"] = "0.01"
+            numbers = payload["numbers"]
+            assert isinstance(numbers, dict)
+            values = numbers["values"]
+            assert isinstance(values, dict)
+            values["TOTAL_LOSS"] = "0.01"
         elif mutation == "constants":
-            payload["constants"]["m_min"] = "0.5"
+            constants = payload["constants"]
+            assert isinstance(constants, dict)
+            constants["m_min"] = "0.5"
         elif mutation == "view":
-            payload["view"]["gap_budget_on"] = not payload["view"]["gap_budget_on"]
+            view = payload["view"]
+            assert isinstance(view, dict)
+            view["gap_budget_on"] = not view["gap_budget_on"]
         else:
             payload["unrelated"] = True
         body = canonical_bytes({"v": 1, "verb": "ceilings.get", "payload": payload})

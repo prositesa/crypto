@@ -283,6 +283,7 @@ class ProductionExecutionBootstrap:
         self._reaping: asyncio.Task[None] | None = None
         self._closed = False
         self._entered = False
+        self._runtime_failure_port: Callable[[BaseException], None] | None = None
         self._market_closed = False
         self._market_error: BaseException | None = None
         self._http: HttpTransport | None = None
@@ -308,6 +309,18 @@ class ProductionExecutionBootstrap:
         self._tool_authorities: AuthoritySource | None = None
         self._tool_simulation: ConfiguredSimulationJob | None = None
         self._tool_closed = False
+
+    def bind_runtime_failure(self, handler: Callable[[BaseException], None]) -> None:
+        """Bind the service halt owner once before the native runtime starts."""
+        if (
+            self._closed
+            or self._entered
+            or self._preflight_vault is not None
+            or self._runtime_failure_port is not None
+            or not callable(handler)
+        ):
+            raise ValueError("NATIVE_RUNTIME_FAILURE_PORT_REQUIRED")
+        self._runtime_failure_port = handler
 
     def bind_ai_health(self, producer: AiHealthPort) -> None:
         """Bind the service's one AI-health producer; unknown until then, refused twice."""

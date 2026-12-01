@@ -2656,14 +2656,20 @@ def _installed_registry(k: Kernel) -> bytes:  # noqa: C901, PLR0912, PLR0915 -- 
     return result
 
 
-def _channel_bytes(*, write_status: bool, extended: bool = False) -> bytes:
+def _channel_bytes(
+    *, write_status: bool, extended: bool = False, session_liveness: bool = False
+) -> bytes:
     if extended and not write_status:
         raise ValueError("extended policy requires write.status")
+    if session_liveness and not extended:
+        raise ValueError("session liveness requires extended policy")
     return (
         json.dumps(
             {
                 "format": (
-                    "trader.sbox-channel.policy.v3"
+                    "trader.sbox-channel.policy.v4"
+                    if session_liveness
+                    else "trader.sbox-channel.policy.v3"
                     if extended
                     else "trader.sbox-channel.policy.v2"
                     if write_status
@@ -2685,6 +2691,7 @@ def _channel_bytes(*, write_status: bool, extended: bool = False) -> bytes:
                         "guard.leverage_bound",
                         "ceilings.get",
                     ]
+                    + (["stream.session"] if session_liveness else [])
                     if extended
                     else ["gate.read", "stream.attach", "write.status"]
                     if write_status
@@ -2698,7 +2705,8 @@ def _channel_bytes(*, write_status: bool, extended: bool = False) -> bytes:
     )
 
 
-_CHANNEL_BYTES: Final = _channel_bytes(write_status=True, extended=True)
+_CHANNEL_BYTES: Final = _channel_bytes(write_status=True, extended=True, session_liveness=True)
+_EXTENDED_CHANNEL_BYTES: Final = _channel_bytes(write_status=True, extended=True)
 _STATUS_CHANNEL_BYTES: Final = _channel_bytes(write_status=True)
 _LEGACY_CHANNEL_BYTES: Final = _channel_bytes(write_status=False)
 
@@ -3072,7 +3080,13 @@ class _ImageChannelPolicy:
             raw = os.read(fd, MAX_META + 1)
             if (
                 len(raw) > MAX_META
-                or raw not in (_CHANNEL_BYTES, _STATUS_CHANNEL_BYTES, _LEGACY_CHANNEL_BYTES)
+                or raw
+                not in (
+                    _CHANNEL_BYTES,
+                    _EXTENDED_CHANNEL_BYTES,
+                    _STATUS_CHANNEL_BYTES,
+                    _LEGACY_CHANNEL_BYTES,
+                )
                 or identity != _role_stat(os.fstat(fd))
                 or identity
                 != _role_stat(os.stat("policy.json", dir_fd=self.directory, follow_symlinks=False))

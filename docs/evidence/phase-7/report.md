@@ -1,8 +1,27 @@
 # Phase 7: Claude provider — acceptance report
 
-Status: **OPEN**. Owner: ROOT Codex 01a187fc / win-naji (user, 2026-10-29).
-This report records bounded deliveries and the requirements still needed for full acceptance.
+Status **OPEN**. P7-CLOSURE-TEST2-20261201 assigns trader-test2 for new native tests.
+Owner and state are in docs/HANDOFF.md. Remaining work is in [closure-plan.md](closure-plan.md).
+This report records bounded deliveries, current evidence pointers and the open items.
 No Phase 7 phase_gate pass, runtime readiness or router release is claimed.
+
+The root installer, the release-tool cli-install intake, the installer's image census rows and
+the Claude bundle builder that this lane prepared live in open PR217
+(`codex/p6-phase-join-01a20b61`, Phase 6 owner); that PR is their only live source.
+
+Handed over to the PR217 owner (audit 2026-11-27, P7-1/P7-2): this lane dropped its copies of
+`scripts/deploy/build_claude_bundle.py` and `verify_claude_bundle.py` (byte-identical to PR217's
+blobs `933947b3`/`c9a6d4e2`) together with their unit tests, which PR217 does not carry. PR217
+still uses both scripts, so the builder's dedicated tests move to PR217 until the single
+table-driven builder of P6-BRAIN/B10/CLI-BUNDLES replaces it:
+`git show d7b610564e:tests/unit/deploy/test_build_claude_bundle.py` (14 tests, written against
+the same builder blob: symlink, check-to-open swap, nonregular and oversized inputs, malformed
+manifest, no-overwrite, the B5 Claude pin and the safe-box decider profile). The offline
+verifier's refusal cases are in `d7b610564e:tests/unit/deploy/test_verify_claude_bundle.py`;
+PR217's `test_brain_cli_install.py` already covers PAX/GNU, gzip trailing bytes and second
+member, tar checksum/end of archive and member order against the live
+`brain_cli_install.verify_bundle`, so only cases still missing there are ported when the
+offline verifier is retired.
 
 ## Qualified foundation
 
@@ -96,19 +115,154 @@ approved version 2.1.292's vendor byte pin (250798072 bytes; SHA256 `24caa9e6…
 No executable was copied, installed or run and no account/provider call was made.
 This is not a B10 tree pin, root-custody proof, sign-in or runtime acceptance.
 
+## Current evidence pointers (lane claude/p07-lane)
+
+Canonical evidence lives in the shared cache, mirrored by sync-state:
+`.cache/p7-claude-provider/continuation-20261108/`, `continuation-20261117/`,
+`continuation-20261124/` and `.cache/integration/{receipts,run-logs}/`. Each result is reused
+only for its exact source and input scope.
+
+| Item | Result | Source | Receipt or archive | Scope and limit |
+|---|---|---|---|---|
+| Claude bundle builder and offline verifier, affected legs | PRE-lane-p7 A and B 1,521 passed each; ROUTER-lane-p7-B 1,521 passed, DIAGNOSTIC_NOT_QUALIFYING | `0eb40fd6b4` | `continuation-20261117/retained-checks.json` | both scripts now live only on PR217 (identical blobs), where P6-BRAIN/B10/CLI-BUNDLES folds the builder into the one builder and retires the offline verifier; their unit tests are handed over (above) |
+| B10 Linux two-build proof | two builds and verifications agree; tar 250,808,320 B, sha256 `ba65b816a32aa7538de48768295524650b886cb50a55d8c74c52438d0285d576`; candidate installed tree `4e07572b4c67375cb0821c15dd042fcc62e9f2102a02c0113c0e035830725238` | `0eb40fd6b4` | `continuation-20261117/two-build-result.json`, sha256 `79814f83890210d61a7beacb4997f36308038311264c8aeb17d7abbed7827bb0` | binary neither executed nor installed; the candidate digest is not the measured installed-tree pin; rerun only if the builder or its inputs change |
+| P7-S1/S2 simplified source, affected scope | x86 B 2,168 and A 350; native test2 B 2,168 and A 350, all PROVEN_CLEAN_AND_UNCHANGED | `5473b3f73b` | P7-SIMPLIFIED-B2/-A/-NATIVE-B/-NATIVE-A-20261124; archives `c078a697…`, `80bcfbaf…`, `6f828b04…`, `e286538e…` | affected scope, not a whole gate; the source is carried by PR217 |
+| Integrated source review of P7-S1/S2 | CLOSED, 0 findings | `ee23d99ca2` | `continuation-20261124/integrated-review.json`, sha256 `e8681a37954eec4a54a02714f5f94e633e56917fb646c9d4894c2ab25ee69be4` | source review only |
+| New mutation controls | three S1/S2 source mutants killed on x86 B by their intended tests; the quota-precedence mutant `87b6711de6` killed on x86 B by the pre-audit parametrized test | `5473b3f73b`; quota kill `d307a65f38` (pre-audit source) | `continuation-20261124/mutant-results.json`; DIAG-P7-QUOTA-MUTANT-B-20261124 archive `ebbfb27c…` | the quota kill is evidence for `d307a65f38` only: its killing test changed in the audit (P7-11), so it is rerun on the new head (below); inherited full-phase mutation obligations stay open |
+| Quota-precedence control | 2 passed on x86 B (P7-QUOTA-PRECEDENCE-B2-20261124), the pre-audit parametrized test | `d307a65f38` (pre-audit source) | `.cache/integration/receipts/P7-QUOTA-PRECEDENCE-B2-20261124.json` | evidence for `d307a65f38` only; the audit (P7-11) renamed the test and dropped its failed-call parameter, so it is rerun on the new head (below) |
+| Official native installer component | COMPONENT_GREEN: 55 controls on test2/aarch64 as Root, namespace and frozen tree removed | `e0c1066910` | archive `ffd1874660c6446d514a84ea4f41af3206996652ed30deb5b80a8d0f829bd9c8`; x86 B1598/A133 reused | component only; production invocation, installed tree and release channel stay open |
+| Account reader repair | x86 and native test2 B 263 passed each, A empty (QUAL-P7-ACCOUNT-545A8-NATIVE-B-20261125) | `545a8090` | archives `83ca2b74` (x86), `c26c84bd` (native) | account affected scope only |
+| OpenMausBot scoped reference | COMPLETED, REFERENCE_ONLY | `6680ffb9fb` | [openmausbot-reference.md](openmausbot-reference.md); `continuation-20261124/openmausbot-final-disposition/disposition-6680.json`, sha256 `3b4ce84784380b1921ee77d1e67295347c601a0945027eb586f16b1318806553` | reference and comparison only |
+| Native sign-in TTL attempts on test2 (737/e919/a24/e134) | INFRA/UNQUALIFIED: initial attestd readiness failed; e919 recorded PermissionError/errno13 in the credential audit after dropping UID; a24 changed cwd to `/` and its retry reached runner exit 0, then a nonzero final attestd wait before result collection | `7376895`, `e9193b3`, `a24cc8f3db` | archive `9e6b1bfa`, result `d02689b0`; canonical receipt `DIAG-P7-SIGNIN-TTL-E9193B3-TEST2-20261125` | retain the successful cwd repair; capture the late attestd status/cause in the next normal run. No accepted TTL result was collected. |
+
+The x86 B quota baseline passed on `735547fe63` in QUAL-AUDIT-P7-735547-B. On
+`4f93f6fbd8`, retiring the unused Claude prep moved the physical metadata checks to the
+spawn helper and kept the shipped account path and mode checks. The six affected paths
+passed all 532 leg B checks on x86 and all 532 on trader-test3. The pre-gate selected
+an empty leg A. Both receipts identify the exact clean source and verified cleanup:
+`QUAL-P7-CLAUDE-PREP-4F93F6F-XB` (archive SHA256 `e1a24cc7a91d26fd3f47ef4bed03f25004f649886f66c73e3ab6e90f068eac38`)
+and `QUAL-P7-CLAUDE-PREP-4F93F6F-T3B` (`72bcf84b175953da8c8ff093ec8411a3b620ee9bac976e23ab129db897f1c9c4`).
+
+The quota mutation on detached `f892fa2b60` failed the intended assertion at line 35:
+giving a rejected quota event priority discarded a later valid answer.
+`DIAG-P7-QUOTA-MUTANT-4F93F6F-XB` records one expected test failure
+(archive SHA256 `efc04b378c656f0ea97fd24d6cdb0de52ccf4aa763bc51a83a408c0a73517518`).
+
+M68 was rerun because plural password matching changed after the retained original kill.
+On Linux x86 leg B, baseline `18766041e4` passed all 132 selected parser/login-corpus tests.
+Its one-line mutant `50799bf79d` disabled password detection and failed the 16 intended
+password assertions, including both L25 plural fixtures, with 116 other tests passing.
+The unchanged tests/runner blobs, exact mutation, verified archives and removal of both owned
+detached worktrees are recorded in
+`.cache/integration/diagnostics/DIAG-P7-M68-187660-PAIR.json`
+(SHA256 `cd084b99767c911a4ff4942479b04b6d6da3f4bc6eb5a3768760d13bac6279db`).
+This completes the causal M68 control under the approved once-on-x86 mutation rule.
+
+M22 now has its once-on-x86 B causal control. The existing captured-production argv test
+passed on `2e109af0bc`. Its isolated child `3640a525c2` omitted only Claude's `--tools` and
+empty-string pair, then failed the intended argv assertion at the missing pair. Both runs
+collected the intended node without skips, deselections or collection errors. Tests,
+consumers and runner inputs retained their exact Git blobs, workflow tools held their
+recorded hashes, both archives were verified and both owned worktrees were removed.
+The paired diagnostic is `.cache/integration/diagnostics/DIAG-P7-M22-2E109A-PAIR.json`
+(SHA256 `d3a134fee82932130813b604d420048059e4f8d498747634916b459ae38f657a`).
+
+The remaining independent provider-spec controls ran on x86 B with a four-test passing
+baseline at `9dd8bfe2be`. M24 omitted the actual update-off environment entry and failed both
+rendered-environment assertions. M28 added only the forbidden `--bare` argument and failed
+the Claude flag test. M29 allowed only the normalized Claude OAuth environment name through
+the effective predicate and failed its existing denial assertion. All expected nodes were
+collected without errors, skips or deselections, four archives were verified, and the four
+owned worktrees were removed. The group record is
+`.cache/integration/diagnostics/DIAG-P7-M24-M28-M29-9DD8BF-GROUP.json`
+(SHA256 `1cdb89cd1912b85af1e6a6c4311753006d25f9ea58ce303c5a75767ff949d000`).
+
+The relay/drain baseline at `77fc9db099` passed three existing tests. M14 omitted stderr
+reader registration and the stderr-first test reached its bounded TimeoutError. M60 omitted
+the hard sign-in code grammar check and its widened-profile test detected the missing
+refusal. The first M63 variant removed only the inner active TTL and survived because
+`_run` still bounded the whole monitor with its outer timeout. That survivor retains zero
+kill credit in `.cache/integration/diagnostics/DIAG-P7-RELAY-77FC9D-CAUSAL.json`
+(SHA256 `ff944d7bb25f76c59d38820576f3739feefe4754d1f67476edda6bf2e15565c4`).
+
+Corrected M63 `366ab0f5f8` removed both effective active-stream TTL guards while preserving
+bounded startup, idle, EOF wait, cleanup, profile constants and tests. The existing TTL
+test reached its bounded TimeoutError. Its unchanged original baseline was reused, the
+archive was verified and the owned worktree removed. The successor association is
+`.cache/integration/diagnostics/DIAG-P7-M63-366AB0-CAUSAL.json`
+(SHA256 `b394e58372531a0793c2061c48f281219d5d5c1ff602a08be5978a69f917d37f`).
+These records prove the scoped x86 causal controls. The composed native process-group
+expiry, shared helper/image controls and final-source mutation association remain open.
+
+CURRENT773 and DAB7 native custody on test2 were retired, as recorded at `d7b610564e`
+(cleanup `c48b3a80` and `5444d533`). Prior test2 results remain scoped to their original runs.
+
+The supplemental LOGIN timeout fixture at `ed55fd3785` added a client that kept its PTY open and waited
+for the helper's timeout. It asserted termination of a same-group child and cleanup of the run
+directory. On `081afb101e` the x86 preflight found two stale fixture calls and a formatting
+error. After the repair, `QUAL-P7-LOGIN-TIMEOUT-D1FD92-XB` on `d1fd92f1f8` stopped before
+pytest pending publication of the test2 decision (archive SHA256
+`61e1555a47a34e4bd291003bef14c4df2e4badba488971dbe1db2886eaee6580`). PR244 published
+that decision on `main` at `de8d013aa9`.
+
+Four focused pytest runs on `43322935949837e12dde97ba028228ae06f4015f` each passed 89
+tests with zero failures, skips or deselections. Each terminal receipt recorded clean,
+unchanged source. The four archive digests matched the qualification results, and the
+workflow removed all four frozen worktrees.
+
+| Qualification label | Archive SHA256 |
+|---|---|
+| `QUAL-P7-LOGIN-433229-XB` | `753193260a662c62ee24ff53518ab160e56d0fb5780ac73262eaa3bb3a792493` |
+| `QUAL-P7-LOGIN-433229-XA` | `c3feb13d637e2f0647aab3d2a5e8cb6937ab7173106cc3b97a99ce14a58a7192` |
+| `QUAL-P7-LOGIN-433229-T2B` | `b264fc0ef34daf94b0b198786d1785e0dd6c2834ccd8f23c9678b46b33a668c5` |
+| `QUAL-P7-LOGIN-433229-T2A` | `5acaeb89c2766c86f67038f2bd22639a9c6be973911c376d1e0171bda81398fc` |
+
+The x86 and trader-test2 A/B commands ran ordinary pytest. The separate native
+`--root-native-pty` mode was not invoked. Its added timeout variant is retired under the
+approved single composed native expiry requirement. The original helper controls and the
+account mode/owner/symlink/missing-auth checks stay in place. The composed sign-in expiry
+case, the Claude installation and restart, and the account portal require the shared PR217
+runtime.
+
+The supplemental timeout retirement at `9393dd7e65` passed the two affected modules on all
+four required legs, 89 tests per leg with zero failures, skips or deselections. The source
+remained clean and unchanged, all four archives were byte-verified, and the official workflow
+removed its four frozen worktrees. Native jobs ran serially on trader-test2.
+
+| Qualification label | Archive SHA256 |
+|---|---|
+| `QUAL-P7-RETIRE-9393DD-XB` | `e61650ee6060821d91680b11c99f1cc759bf2818595585b9850d675d73c0aa14` |
+| `QUAL-P7-RETIRE-9393DD-XA` | `a6cd1fd4fb94301e061d697b54ec7f81fee2cfe18401d489c3c327518af73073` |
+| `QUAL-P7-RETIRE-9393DD-T2B` | `52a0284e2be1f25c2a3859deebf7ab9cb6c75044a87526a20b50c90a3328fc7c` |
+| `QUAL-P7-RETIRE-9393DD-T2A` | `8cf21982416b92702a46855dce9488dc9f547b0f67c2d7c274411585fe27d6f0` |
+
+The shared workflow now exposes the three existing closed B/test2 native cases, preserves
+ordinary focused qualification, and binds the actual canonical role logs, source, target,
+terminal result and owned cleanup. Its Linux orchestration harness passed 61 assertions with
+a mocked native child. The retained harness source and exact tool hashes are pinned in
+`.cache/integration/P7-NATIVE-CASE-WORKFLOW-HARNESS-20261201.json`
+(SHA256 `40ab8539b0d607af4750495bc814d801188b868ac3f2f35c068291bbd1e3c791`).
+The single integrated independent review of tracked source `9393dd7e65` and both workflow
+tools closed with zero findings in `.cache/integration/REVIEW-P7-9393DD-NATIVE-CASE.json`
+(SHA256 `345f9ea6d01d3339dbbca499a058e5e1849857efbdfe434f771df01e16629b7b`).
+Actual approved-vendor installation and composed native acceptance remain open.
+
 ## Required before complete Phase 7 acceptance
 
-- Kimi's Phase 6 concrete runner/attestd/helper/sign-in/image chain, with real UID and
-  process-boundary controls; S01–S26 end to end, security properties and required mutations.
-- PR31 B7/B8/B9 core-cycle integration; L12/B11 paired portal, provider status/enable/sign-in
-  views and their audited human actions. Preserve Phase 8 ownership; the shared B12 cycle
-  also needs its Gemini producer.
-- Approved official CLI bundle/tree pin, correct account custody and official user sign-in,
-  canary and provider status through the actual call path.
-- Required native target-hardware/container acceptance directly on the router, B12 rollout
-  and read-only prediction-cycle evidence; no emulated arm64 checks.
-- Complete authoritative phase gates, integrated review of the final runtime delivery,
-  verified merges, qualified release/deploy through sync_state.py, current shared handoff
-  and memory, and the existing formal user acceptance requirement.
+- The Phase 6 runner/attestd/helper/sign-in/image chain with real UID and process-boundary
+  controls; S01–S26 end to end, the OS/no-tools/secret controls and the required mutations
+  (P7-CLOSURE/ITEM5-CHAIN, P7-BRAIN/B6-*).
+- PR31 B7/B8/B9 core-cycle integration; the B11 Claude sign-in/account/status/test-canary surface
+  and read-only tiles (P7-BRAIN/B11-*).
+- The approved CLI installation through the Root channel, a measured installed-tree pin and
+  activation (P7-CLOSURE/ITEM4-INSTALL), with the one bundle builder and installer of
+  P6-BRAIN/B10/CLI-BUNDLES on PR217.
+- B12 router acceptance for Claude only (deploy/router/README.md, section "B12 dress rehearsal
+  and rollout runbook"); the Gemini PREDICTION record and tile belong to Phase 8 acceptance.
+- Official sign-in, account check and first canary in the single portal session
+  (SIGNIN-AT-P7-P8-ACCEPTANCE-20261113, BUILD-ALL-THEN-PORTAL-SIGNIN-20261126).
+- Prior Phase 5 and 6 acceptance; the final train (ONE x86 whole gate plus ONE test2 router A/B
+  run), ONE integrated review, verified exact-head merge, official release and deploy, the exit
+  names shown at closure (exit-checks-proposed.md) and the user's phase approval.
 
 The report will be updated with actual results and exact source identities as these close.

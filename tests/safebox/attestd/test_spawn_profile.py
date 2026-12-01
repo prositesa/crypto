@@ -22,7 +22,6 @@ from trader_domain.brain_specs import (
     env_name_forbidden,
 )
 from trader_harness.providers.chatgpt import prep as chatgpt_prep
-from trader_harness.providers.claude import prep as claude_prep
 from trader_harness.providers.gemini import prep as gemini_prep
 from trader_harness.providers.grok import prep as grok_prep
 from trader_safebox import wire
@@ -358,7 +357,6 @@ def test_frozen_commands_are_the_only_status_and_version_argv_and_missing_rows_h
 
 
 ORACLES = {
-    "claude_cli": claude_prep,
     "agy_cli": gemini_prep,
     "codex_cli": chatgpt_prep,
     "grok_cli": grok_prep,
@@ -388,6 +386,13 @@ def test_account_entries_equal_the_service_oracle_constants(provider: str) -> No
         )
     )
     assert shipped(provider).account == tuple(expected)
+
+
+def test_claude_account_entries_match_the_captured_private_paths() -> None:
+    assert shipped("claude_cli").account == (
+        AccountEntry(AccountEntryKind.DIR, ".claude", frozenset({0o700})),
+        AccountEntry(AccountEntryKind.FILE, ".claude/.credentials.json", frozenset({0o400, 0o600})),
+    )
 
 
 GOOD_ACCOUNT = (

@@ -41,6 +41,7 @@ ARGV_PROMPT_REFUSAL_BYTES: Final = 131_072 - 4_096
 SECRET_RUN_CHARS: Final = 64
 _SECRET: Final = re.compile(
     rf"tvk1|-----BEGIN [A-Z0-9 ]+-----|[A-Za-z0-9+/_=-]{{{SECRET_RUN_CHARS},}}"
+    r"|(?<![\w./-])(?i:file://)?/data/vault(?=$|/|[^\w./-])"
 )
 _TREE_DIGEST: Final = re.compile(r"[0-9a-f]{64}")
 _ACCOUNT: Final = TypeAdapter(AccountId)

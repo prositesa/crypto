@@ -975,6 +975,7 @@ FREE_TEXT_FIELDS: Final = {
     "Factor": {"why"},
     "SymbolForecast": {"rationale"},
     "AdvisorV1": {"thesis"},
+    "Critique": {"reason"},
     "AdvisorUse": {"deviation_reason"},
     "SelfCritique": {"assumptions", "contradicting_evidence", "what_makes_it_wrong", "why"},
     "DecisionV1": {
@@ -1149,7 +1150,7 @@ def test_the_grounding_policy_range_is_section_5_4(value: object) -> None:
 
 GOLDEN_SHA256: Final = {
     FORECAST: "eda1676c9a13d929acea4583c4a7eb4d5ecb1adf19f57f9a3c5cfd6e8210acbd",
-    ADVISOR: "f1d59b6be39fcd5901cdd5e246a9d85ab0d8d1c8968d91ccdbc489f227bbc979",
+    ADVISOR: "5ef5578d16fb2ac38d662e3c6eb306c701645a081d31463cddb24d33550bfc46",
     DECISION: "abde08162a4e713fa9932b0dcf842e484ac8ec5073457d045c6b6d4ad5ff58b2",
 }
 PORTABLE_KEYWORDS: Final = frozenset(
@@ -1158,6 +1159,14 @@ PORTABLE_KEYWORDS: Final = frozenset(
         "items", "enum", "minimum", "maximum", "maxLength", "minItems", "maxItems",
     }
 )  # fmt: skip
+APPENDED_DEFAULTS: Final[dict[str, dict[str, object]]] = {
+    FORECAST: {},
+    ADVISOR: {"round": 1, "peer_refs": [], "critiques": []},
+    DECISION: {},
+}
+"""The fields appended after B2 with a model default (brain plan task B9: the advisor critique
+fields), in their order: the model takes an answer without them (a round-1 answer), while the
+portable schema, like every portable property, requires them so a CLI always states them."""
 MODELS: Final[dict[str, type[OutputModel]]] = {
     FORECAST: ForecastV1,
     ADVISOR: AdvisorV1,
@@ -1226,6 +1235,14 @@ def _resolved(node: object, defs: dict[str, Any]) -> object:
 def test_each_portable_schema_is_its_models_structure(schema_id: str) -> None:
     """Same properties, required lists, types, enumerations and bounds as the pydantic model."""
     generated = MODELS[schema_id].model_json_schema()
+    appended = APPENDED_DEFAULTS[schema_id]
+    assert list(generated["properties"])[len(generated["properties"]) - len(appended) :] == list(
+        appended
+    )
+    for name, default in appended.items():
+        assert name not in generated["required"]
+        assert generated["properties"][name].pop("default") == default
+        generated["required"].append(name)
     portable = json.loads(schema_bytes(schema_id))
     del portable["title"], portable["description"]
     assert _resolved(generated, generated.get("$defs", {})) == portable

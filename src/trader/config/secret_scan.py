@@ -40,6 +40,10 @@ _MARKERS: Final = re.compile(
 LONG_TOKEN_MIN_CHARS: Final = 40
 _LONG_TOKEN: Final = re.compile(rf"[A-Za-z0-9]{{{LONG_TOKEN_MIN_CHARS},}}")
 
+# M59 is prompt context only. Configuration may legitimately name this root;
+# sibling components such as vault.toml and vault_analytics are not this path.
+_PROMPT_VAULT_PATH: Final = re.compile(r"(?<![\w./-])(?i:file://)?/data/vault(?=$|/|[^\w./-])")
+
 # SECURITY.md section 12: a secret renders as three asterisks everywhere.
 REDACTED: Final = "***"
 
@@ -57,6 +61,11 @@ class TreeTooDeepError(ValueError):
 def looks_like_secret(text: str) -> bool:
     """Return True when ``text`` matches a secret pattern. The text is never logged."""
     return _MARKERS.search(text) is not None or _LONG_TOKEN.search(text) is not None
+
+
+def looks_like_prompt_secret(text: str) -> bool:
+    """Apply the existing detector plus M59's protected path at a prompt sink."""
+    return looks_like_secret(text) or _PROMPT_VAULT_PATH.search(text) is not None
 
 
 def redact_name(name: str) -> str:

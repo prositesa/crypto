@@ -2014,6 +2014,301 @@ def test_names_at_the_length_limit_round_trip_and_conflict(world: World) -> None
         assert CONFLICT_MARK in copy
 
 
+def _synthetic_push(
+    tmp_path: Path, done: Done, updates: Sequence[tuple[str, str]]
+) -> tuple[dict[str, sync.PushResult], FakeRunner]:
+    """Every git call is answered in memory; this helper never starts a process."""
+    runner = FakeRunner(instead=lambda _argv: done)
+    return sync.push_refs(sync.Git(tmp_path, runner, {}), updates), runner
+
+
+@pytest.mark.parametrize("prefix", ["remote: error:", "remote:error:", "error:", "fatal:"])
+def test_push_detail_keeps_precise_remote_error_before_generic_failure(prefix: str) -> None:
+    message = prefix + " synthetic object publication refused"
+    done = Done(1, b"", (message + "\nerror: failed to push some refs\n").encode())
+    assert sync.push_detail(done) == message
+
+
+def test_push_detail_prefers_actionable_error_over_remote_trace_and_support(
+    tmp_path: Path,
+) -> None:
+    destination = "refs/heads/synthetic-state"
+    summary = "[remote rejected] (pre-receive hook declined)"
+    reason = "remote: error: synthetic publication rule refused this object"
+    err = (
+        "remote: Trace: synthetic standalone context\n"
+        "remote: See https://support.example.invalid for help\n"
+        "remote: error: Trace: synthetic prefixed context\n"
+        "remote:error: See https://support.example.invalid for help\n"
+        + reason
+        + "\nerror: failed to push some refs\n"
+    ).encode()
+    done = Done(1, f"!\ta:{destination}\t{summary}\n".encode(), err)
+    assert sync.push_detail(done) == reason
+    results, runner = _synthetic_push(tmp_path, done, [("a", destination)])
+    assert results[destination] == sync.PushResult(sync.PushStatus.FAILED, summary + "; " + reason)
+    assert "Trace:" not in results[destination].detail
+    assert "support.example.invalid" not in results[destination].detail
+    assert len(runner.calls) == 1
+
+
+def test_push_refs_keeps_its_summary_and_precise_remote_error(tmp_path: Path) -> None:
+    destination = "refs/heads/synthetic-state"
+    summary = "[remote rejected] (pre-receive hook declined)"
+    message = "remote: error: synthetic repository object limit exceeded"
+    done = Done(1, f"!\ta:{destination}\t{summary}\n".encode(), (message + "\n").encode())
+    result, runner = _synthetic_push(tmp_path, done, [("a", destination)])
+    assert result[destination] == sync.PushResult(sync.PushStatus.FAILED, summary + "; " + message)
+    assert len(runner.calls) == 1
+    assert runner.calls[0][-4:] == ["push", "--porcelain", sync.ORIGIN, "a:" + destination]
+    assert runner.timeouts == [sync.NETWORK_TIMEOUT_S]
+
+
+def test_push_refs_maps_errors_to_exact_rejected_refs_and_preserves_success(tmp_path: Path) -> None:
+    first, second, successful = "refs/heads/a", "refs/heads/a-more", "refs/heads/main"
+    first_summary, second_summary = "[rejected] (fetch first)", "[remote rejected] (hook declined)"
+    first_error = f"remote: error: ref '{first}' has synthetic stale ancestry"
+    second_error = f"remote: error: cannot lock ref '{second}': synthetic policy refusal"
+    out = (
+        f"!\ta:{first}\t{first_summary}\n"
+        f"!\tb:{second}\t{second_summary}\n"
+        f"=\tc:{successful}\t[up to date]\n"
+    ).encode()
+    done = Done(1, out, (second_error + "\n" + first_error + "\n").encode())
+    results, runner = _synthetic_push(
+        tmp_path, done, [("a", first), ("b", second), ("c", successful)]
+    )
+    assert results[first] == sync.PushResult(
+        sync.PushStatus.REJECTED, first_summary + "; " + first_error
+    )
+    assert results[second] == sync.PushResult(
+        sync.PushStatus.FAILED, second_summary + "; " + second_error
+    )
+    assert results[successful] == sync.PushResult(sync.PushStatus.OK, "[up to date]")
+    assert len(runner.calls) == 1
+
+
+@pytest.mark.parametrize("other_ref", [False, True])
+def test_push_refs_leaves_ambiguous_or_unrelated_errors_unassigned(
+    tmp_path: Path, other_ref: bool
+) -> None:
+    destinations = ["refs/heads/a"] if other_ref else ["refs/heads/a", "refs/heads/b"]
+    summary = "[remote rejected] (hook declined)"
+    out = "".join(f"!\ta:{ref}\t{summary}\n" for ref in destinations).encode()
+    error = (
+        "remote: error: ref 'refs/heads/not-requested' has a synthetic problem\n"
+        if other_ref
+        else "remote: error: ambiguous synthetic server diagnostic\n"
+    )
+    results, runner = _synthetic_push(
+        tmp_path, Done(1, out, error.encode()), [("a", ref) for ref in destinations]
+    )
+    assert results == {
+        ref: sync.PushResult(sync.PushStatus.FAILED, summary) for ref in destinations
+    }
+    assert len(runner.calls) == 1
+
+
+@pytest.mark.parametrize("punctuation", [";", ",", "(suffix)"])
+@pytest.mark.parametrize("quote", ["'", '"'])
+def test_push_refs_preserves_quoted_valid_ref_punctuation(
+    tmp_path: Path, punctuation: str, quote: str
+) -> None:
+    first = "refs/heads/a"
+    actual = first + punctuation
+    summary = "[remote rejected] (hook declined)"
+    error = f"remote: error: ref {quote}{actual}{quote}: synthetic publication refusal"
+    out = f"!\ta:{first}\t{summary}\n!\tb:{actual}\t{summary}\n".encode()
+    results, runner = _synthetic_push(
+        tmp_path, Done(1, out, error.encode()), [("a", first), ("b", actual)]
+    )
+    assert results[first] == sync.PushResult(sync.PushStatus.FAILED, summary)
+    assert results[actual] == sync.PushResult(sync.PushStatus.FAILED, summary + "; " + error)
+    assert len(runner.calls) == 1
+
+
+@pytest.mark.parametrize("punctuation", [";", ",", "(suffix)"])
+def test_push_refs_quoted_other_ref_blocks_sole_ref_fallback(
+    tmp_path: Path, punctuation: str
+) -> None:
+    requested = "refs/heads/a"
+    actual = requested + punctuation
+    summary = "[remote rejected] (hook declined)"
+    error = f"remote: error: ref '{actual}' has a synthetic problem"
+    out = f"!\ta:{requested}\t{summary}\n".encode()
+    results, runner = _synthetic_push(tmp_path, Done(1, out, error.encode()), [("a", requested)])
+    assert results[requested] == sync.PushResult(sync.PushStatus.FAILED, summary)
+    assert len(runner.calls) == 1
+
+
+@pytest.mark.parametrize("punctuation", [";", ",", "(suffix)"])
+@pytest.mark.parametrize("both_requested", [False, True])
+def test_push_refs_leaves_unquoted_ambiguous_punctuation_unassigned(
+    tmp_path: Path, punctuation: str, both_requested: bool
+) -> None:
+    first = "refs/heads/a"
+    ambiguous = first + punctuation
+    destinations = [first, ambiguous] if both_requested else [first]
+    summary = "[remote rejected] (hook declined)"
+    out = "".join(f"!\ta:{ref}\t{summary}\n" for ref in destinations).encode()
+    error = f"remote: error: ref {ambiguous} has a synthetic problem"
+    results, runner = _synthetic_push(
+        tmp_path, Done(1, out, error.encode()), [("a", ref) for ref in destinations]
+    )
+    assert results == {
+        ref: sync.PushResult(sync.PushStatus.FAILED, summary) for ref in destinations
+    }
+    assert len(runner.calls) == 1
+
+
+def test_push_refs_keeps_exact_unquoted_ref_with_external_colon(tmp_path: Path) -> None:
+    first, second = "refs/heads/a.b", "refs/heads/other"
+    summary = "[remote rejected] (hook declined)"
+    error = f"remote: error: ref {first}: synthetic publication refusal"
+    out = f"!\ta:{first}\t{summary}\n!\tb:{second}\t{summary}\n".encode()
+    results, _runner = _synthetic_push(
+        tmp_path, Done(1, out, error.encode()), [("a", first), ("b", second)]
+    )
+    assert results[first] == sync.PushResult(sync.PushStatus.FAILED, summary + "; " + error)
+    assert results[second] == sync.PushResult(sync.PushStatus.FAILED, summary)
+
+
+@pytest.mark.parametrize("separator", ["\u00a0", "\u2028", "\u0085"])
+@pytest.mark.parametrize("quote", ["", "'", '"'])
+def test_push_error_refs_preserves_unicode_inside_exact_tokens(separator: str, quote: str) -> None:
+    actual = "refs/heads/a" + separator + "b"
+    message = f"remote: error: ref {quote}{actual}{quote} has a synthetic problem"
+    assert sync._push_error_refs(message) == {actual}
+
+
+@pytest.mark.parametrize("separator", ["\u00a0", "\u2028", "\u0085"])
+@pytest.mark.parametrize("quote", ["", "'", '"'])
+def test_push_refs_unicode_other_ref_does_not_alias_ascii_sole_ref(
+    tmp_path: Path, separator: str, quote: str
+) -> None:
+    requested = "refs/heads/a"
+    actual = requested + separator + "b"
+    summary = "[remote rejected] (hook declined)"
+    message = f"remote: error: ref {quote}{actual}{quote} has a synthetic problem"
+    done = Done(1, f"!\ta:{requested}\t{summary}\n".encode(), (message + "\n").encode())
+    results, runner = _synthetic_push(tmp_path, done, [("a", requested)])
+    assert results[requested] == sync.PushResult(sync.PushStatus.FAILED, summary)
+    assert sync.push_detail(done) == message
+    assert len(runner.calls) == 1
+
+
+@pytest.mark.parametrize("separator", ["\u00a0", "\u2028", "\u0085"])
+def test_push_detail_ascii_edges_preserve_trailing_unicode_ref_character(
+    tmp_path: Path, separator: str
+) -> None:
+    requested = "refs/heads/a"
+    actual = requested + separator
+    summary = "[remote rejected] (hook declined)"
+    message = "remote: error: ref " + actual
+    err = (message + " \t\r\nerror: failed to push some refs\n").encode()
+    done = Done(1, f"!\ta:{requested}\t{summary}\n".encode(), err)
+    assert sync.push_detail(done) == message
+    assert sync._push_error_refs(message) == {actual}
+    results, _runner = _synthetic_push(tmp_path, done, [("a", requested)])
+    assert results[requested] == sync.PushResult(sync.PushStatus.FAILED, summary)
+
+
+def test_push_refs_invalid_stderr_utf8_does_not_alias_literal_replacement_character(
+    tmp_path: Path,
+) -> None:
+    requested = "refs/heads/a\ufffdb"
+    summary = "[remote rejected] (hook declined)"
+    done = Done(
+        1,
+        f"!\ta:{requested}\t{summary}\n".encode(),
+        b"remote: error: ref refs/heads/a\x85b has a synthetic problem\n",
+    )
+    results, runner = _synthetic_push(tmp_path, done, [("a", requested)])
+    assert results[requested] == sync.PushResult(sync.PushStatus.FAILED, summary)
+    assert len(runner.calls) == 1
+
+
+def test_push_refs_scrubs_complete_diagnostics_before_bounding(tmp_path: Path) -> None:
+    destination = "refs/heads/synthetic-state"
+    summary = "[remote rejected] (hook declined)"
+    prefix = "remote: error: https://synthetic-user:synthetic-password@example.invalid/denied "
+    padding = "x" * (sync.DETAIL_CHARS - len(summary + "; " + scrub(prefix)) - 12)
+    message = prefix + padding + FAKE_SECRETS["github token"] + " tail" * 100
+    done = Done(1, f"!\ta:{destination}\t{summary}\n".encode(), message.encode())
+    results, _runner = _synthetic_push(tmp_path, done, [("a", destination)])
+    detail = results[destination].detail
+    assert detail.startswith(summary + "; remote: error: https://***@example.invalid/denied ")
+    assert len(detail) == sync.DETAIL_CHARS
+    assert "[redacted]" in detail
+    assert FAKE_SECRETS["github token"] not in detail
+    assert fake("gh", "p_") not in detail
+    assert "synthetic-user" not in detail
+    assert "synthetic-password" not in detail
+
+
+@pytest.mark.parametrize(
+    ("done", "expected"),
+    [
+        (
+            Done(1, b"", b"remote: synthetic progress\nlast synthetic status\n"),
+            "last synthetic status",
+        ),
+        (Done(1, b"", b"error: failed to push some refs\n"), "error: failed to push some refs"),
+        (Done(1), "exit status 1"),
+    ],
+)
+def test_push_detail_preserves_existing_fallback(done: Done, expected: str) -> None:
+    assert sync.push_detail(done) == expected
+
+
+def test_push_refs_preserves_generic_summary_empty_and_success_results(tmp_path: Path) -> None:
+    destination = "refs/heads/synthetic-state"
+    summary = "[remote rejected] (hook declined)"
+    rejected = Done(
+        1,
+        f"!\ta:{destination}\t{summary}\n".encode(),
+        b"error: failed to push some refs\n",
+    )
+    results, runner = _synthetic_push(tmp_path, rejected, [("a", destination)])
+    assert results[destination] == sync.PushResult(sync.PushStatus.FAILED, summary)
+    assert len(runner.calls) == 1
+    results, runner = _synthetic_push(tmp_path, rejected, [])
+    assert results == {}
+    assert runner.calls == []
+    successful = Done(
+        0, f"=\ta:{destination}\t[up to date]\n".encode(), b"remote: error: unrelated warning\n"
+    )
+    results, runner = _synthetic_push(tmp_path, successful, [("a", destination)])
+    assert results[destination] == sync.PushResult(sync.PushStatus.OK, "[up to date]")
+    assert len(runner.calls) == 1
+
+
+def test_push_refs_preserves_batch_fallback_and_timeout_policy(tmp_path: Path) -> None:
+    first, second = "refs/heads/a", "refs/heads/b"
+    summary = "[remote rejected] (hook declined)"
+    error = "remote: error: synthetic publication rule rejected this object"
+    answers = iter(
+        [
+            Done(1, b"", b"fatal: synthetic batch transport failure\n"),
+            Done(0, f"=\ta:{first}\t[up to date]\n".encode()),
+            Done(1, f"!\tb:{second}\t{summary}\n".encode(), error.encode()),
+        ]
+    )
+    runner = FakeRunner(instead=lambda _argv: next(answers))
+    results = sync.push_refs(sync.Git(tmp_path, runner, {}), [("a", first), ("b", second)])
+    assert results[first] == sync.PushResult(sync.PushStatus.OK, "[up to date]")
+    assert results[second] == sync.PushResult(sync.PushStatus.FAILED, summary + "; " + error)
+    assert len(runner.calls) == 3
+    assert runner.timeouts == [sync.NETWORK_TIMEOUT_S] * 3
+    assert all("--force" not in call and "--force-with-lease" not in call for call in runner.calls)
+    timeout = Done(sync.TIMEOUT_CODE, b"", b"synthetic timeout\n")
+    results, runner = _synthetic_push(tmp_path, timeout, [("a", first), ("b", second)])
+    assert len(runner.calls) == 1
+    assert results == {
+        ref: sync.PushResult(sync.PushStatus.FAILED, "synthetic timeout") for ref in [first, second]
+    }
+
+
 def test_a_busy_remote_ref_is_retried_like_a_rejection(world: World) -> None:
     """F13: '[remote rejected] (failed to update ref)' is contention, not a failure."""
     assert sync.push_status("[remote rejected] (failed to update ref)") is sync.PushStatus.BUSY

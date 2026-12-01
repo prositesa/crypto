@@ -21,16 +21,10 @@ import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.domain.test_news_sentiment import model, observation
-from trader.intel import news_sentiment
-from trader.intel.chronos import RuntimeWheel
 from trader.intel.news_sentiment import (
-    CpuBackend,
     NewsFilterCancelledError,
     NewsFilterError,
     NewsSentimentPrefilter,
-    SentimentFile,
-    SentimentLocalManifest,
-    verify_sentiment_artifacts,
 )
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import ManualClock
@@ -43,6 +37,14 @@ from trader_domain.news_sentiment import (
     SeenNews,
     SentimentLabel,
     SentimentUnavailable,
+)
+from trader_lab import finbert
+from trader_lab.chronos import RuntimeWheel
+from trader_lab.finbert import (
+    CpuBackend,
+    SentimentFile,
+    SentimentLocalManifest,
+    verify_sentiment_artifacts,
 )
 
 WAIT_S: Final = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
@@ -726,7 +728,7 @@ def test_cpu_engine_uses_verified_local_only_loader_and_returns_real_port_data(
     )
     safetensors = cast("ModuleType", SimpleNamespace(load_file=load))
     modules = {"torch": torch, "transformers": transformers, "safetensors.torch": safetensors}
-    monkeypatch.setattr(news_sentiment, "import_module", lambda name: modules[name])
+    monkeypatch.setattr(finbert, "import_module", lambda name: modules[name])
     versions = {pin.package: pin.version for pin in manifest.runtime_wheels}
     monkeypatch.setattr(metadata, "version", versions.__getitem__)
     engine = CpuBackend(tmp_path, manifest, threads=2)
@@ -767,7 +769,7 @@ def test_invalid_assets_and_installed_runtime_are_refused_before_numeric_imports
     def unexpected_import(name: str) -> ModuleType:
         raise AssertionError(f"numeric module imported before verification: {name}")
 
-    monkeypatch.setattr(news_sentiment, "import_module", unexpected_import)
+    monkeypatch.setattr(finbert, "import_module", unexpected_import)
     monkeypatch.setattr(metadata, "version", lambda _name: "changed-install")
     with pytest.raises(ValueError, match="installed classifier runtime"):
         CpuBackend(tmp_path, manifest, threads=2)

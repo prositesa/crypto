@@ -1,6 +1,6 @@
 {
   "schema": "p10-talib-c-oracle/1",
-  "status": "SOURCE_PREPARED_EXECUTION_PENDING_LINUX",
+  "status": "PINNED_TEST_ONLY_C_FIXTURES",
   "purpose": "Test-only actual TA-Lib C indicator comparison; no product runtime dependency or trading authority",
   "wrapper": {
     "version": "0.6.8",
@@ -71,7 +71,7 @@
       }
     }
   ],
-  "system_dependencies": "libc.so.6 supplied by the existing pinned Debian13 native/x86 test image; actual loading remains to be proved in official Linux qualification",
+  "system_dependencies": "libc.so.6 supplied by the existing pinned Debian13 native/x86 test image; actual loading/numeric comparisons passed all37 cases in each official x86/test2 A/B leg on sourcee2b102694d; receipt identities are recorded in docs/evidence/phase-10/report.md",
   "reproduction": [
     "Acquire the exact named parent wheels from the PyPI0.6.8 release metadata; verify the recorded size and SHA256 before opening ZIP.",
     "Read only the exact recorded ZIP member. Verify ELF machine, bytes and SHA256; retain its upstream filename under the architecture directory.",

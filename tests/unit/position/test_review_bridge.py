@@ -148,13 +148,19 @@ class _ManagerPort:
         self.calls: list[tuple[str, RiskBook, ReviewedPosition]] = []
         self.records: dict[str, ManagementRecord] = {}
 
-    async def current_state_ver(self, book: RiskBook, trade_ref: str) -> int | None:
+    async def current_state_ver(
+        self, book: RiskBook, trade_ref: str, *, deadline_ns: int
+    ) -> int | None:
+        if self.clock.now >= deadline_ns:
+            raise TimeoutError("review state read deadline reached")
         record = self.manager.snapshot(trade_ref)
         if book is not RiskBook.PAPER or record.closed:
             return None
         return record.state.state_ver
 
-    async def applied(self, delivery_ref: str) -> bool:
+    async def applied(self, delivery_ref: str, *, deadline_ns: int) -> bool:
+        if self.clock.now >= deadline_ns:
+            raise TimeoutError("review delivery read deadline reached")
         return delivery_ref in self.records
 
     async def apply(
@@ -170,7 +176,11 @@ class _ManagerPort:
         if self.clock.now >= deadline_ns:
             return ReviewIntake.LATE
         record = self.manager.snapshot(answer.trade_ref)
-        if book is not RiskBook.PAPER or record.closed or record.state.state_ver != answer.state_ver:
+        if (
+            book is not RiskBook.PAPER
+            or record.closed
+            or record.state.state_ver != answer.state_ver
+        ):
             return ReviewIntake.STALE_VERSION
         self.calls.append((delivery_ref, book, answer))
         self.sequence += 1
@@ -259,12 +269,18 @@ class _FakePort:
         self.calls: list[str] = []
         self.refs: set[str] = set()
 
-    async def current_state_ver(self, book: RiskBook, trade_ref: str) -> int | None:
+    async def current_state_ver(
+        self, book: RiskBook, trade_ref: str, *, deadline_ns: int
+    ) -> int | None:
         assert book is RiskBook.PAPER
         assert trade_ref == TRADE_ID
+        if self.clock.now >= deadline_ns:
+            raise TimeoutError("review state read deadline reached")
         return self.version
 
-    async def applied(self, delivery_ref: str) -> bool:
+    async def applied(self, delivery_ref: str, *, deadline_ns: int) -> bool:
+        if self.clock.now >= deadline_ns:
+            raise TimeoutError("review delivery read deadline reached")
         return delivery_ref in self.refs
 
     async def apply(
@@ -740,9 +756,13 @@ def test_waiting_for_one_apply_does_not_block_an_unrelated_trade() -> None:
         release = asyncio.Event()
 
         class Port(_FakePort):
-            async def current_state_ver(self, book: RiskBook, trade_ref: str) -> int | None:
+            async def current_state_ver(
+                self, book: RiskBook, trade_ref: str, *, deadline_ns: int
+            ) -> int | None:
                 assert book is RiskBook.PAPER
                 assert trade_ref in {TRADE_ID, OTHER_TRADE}
+                if self.clock.now >= deadline_ns:
+                    raise TimeoutError("review state read deadline reached")
                 return self.version
 
             async def apply(
@@ -932,25 +952,25 @@ def test_preliminary_reads_receive_and_enforce_the_original_deadline(
         clock = _Clock()
         entered = asyncio.Event()
         release = asyncio.Event()
-        seen: dict[str, int | None] = {}
+        seen: dict[str, int] = {}
         admitted: list[str] = []
 
-        async def read_admission(name: str, deadline_ns: int | None) -> None:
+        async def read_admission(name: str, deadline_ns: int) -> None:
             seen[name] = deadline_ns
             if name == stage:
                 entered.set()
                 await release.wait()
-            if deadline_ns is not None and clock.now >= deadline_ns:
+            if clock.now >= deadline_ns:
                 raise TimeoutError("the preliminary read reached its original review deadline")
             admitted.append(name)
 
         class Port(_FakePort):
-            async def applied(self, delivery_ref: str, *, deadline_ns: int | None = None) -> bool:
+            async def applied(self, delivery_ref: str, *, deadline_ns: int) -> bool:
                 await read_admission("applied", deadline_ns)
                 return delivery_ref in self.refs
 
             async def current_state_ver(
-                self, book: RiskBook, trade_ref: str, *, deadline_ns: int | None = None
+                self, book: RiskBook, trade_ref: str, *, deadline_ns: int
             ) -> int | None:
                 assert book is RiskBook.PAPER
                 assert trade_ref == TRADE_ID
@@ -980,5 +1000,88 @@ def test_preliminary_reads_receive_and_enforce_the_original_deadline(
             expected_names.remove("current_state_ver")
         assert seen == dict.fromkeys(expected_names, original_deadline)
         assert port.calls == ([] if at_deadline else [delivery.delivery_ref])
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("stage", ["applied", "current_state_ver"])
+def test_a_read_timeout_before_the_prepared_deadline_remains_visible(stage: str) -> None:
+    async def scenario() -> None:
+        clock = _Clock()
+
+        class Port(_FakePort):
+            async def applied(self, delivery_ref: str, *, deadline_ns: int) -> bool:
+                assert deadline_ns == UNIT_DEADLINE
+                if stage == "applied":
+                    raise TimeoutError("transport failed before the review deadline")
+                return await super().applied(delivery_ref, deadline_ns=deadline_ns)
+
+            async def current_state_ver(
+                self, book: RiskBook, trade_ref: str, *, deadline_ns: int
+            ) -> int | None:
+                assert deadline_ns == UNIT_DEADLINE
+                if stage == "current_state_ver":
+                    raise TimeoutError("transport failed before the review deadline")
+                return await super().current_state_ver(book, trade_ref, deadline_ns=deadline_ns)
+
+        port = Port(0, clock=clock)
+        sink = ReviewApplySink(clock=clock, port=port)
+        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+            with pytest.raises(TimeoutError, match="transport failed before the review deadline"):
+                await sink.intake(_unit_delivery())
+        assert port.calls == []
+        assert not sink._pending
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("stage", ["applied", "current_state_ver"])
+def test_cancelled_intake_drains_a_read_at_the_original_deadline(stage: str) -> None:
+    async def scenario() -> None:
+        clock = _Clock()
+        entered = asyncio.Event()
+        release = asyncio.Event()
+        read_deadlines: list[int] = []
+
+        async def read(name: str, deadline_ns: int) -> None:
+            read_deadlines.append(deadline_ns)
+            if name == stage:
+                entered.set()
+                await release.wait()
+            if clock.now >= deadline_ns:
+                raise TimeoutError("the read finished at its original review deadline")
+
+        class Port(_FakePort):
+            async def applied(self, delivery_ref: str, *, deadline_ns: int) -> bool:
+                await read("applied", deadline_ns)
+                return delivery_ref in self.refs
+
+            async def current_state_ver(
+                self, book: RiskBook, trade_ref: str, *, deadline_ns: int
+            ) -> int | None:
+                assert book is RiskBook.PAPER
+                assert trade_ref == TRADE_ID
+                await read("current_state_ver", deadline_ns)
+                return self.version
+
+        port = Port(0, clock=clock)
+        sink = ReviewApplySink(clock=clock, port=port)
+        delivery = _unit_delivery()
+        original_deadline = delivery.prepared.deadline_ns
+        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+            async with asyncio.TaskGroup() as tasks:
+                intake = tasks.create_task(sink.intake(delivery))
+                try:
+                    await entered.wait()
+                    intake.cancel()
+                    clock.now = original_deadline
+                finally:
+                    release.set()
+                with pytest.raises(asyncio.CancelledError):
+                    await intake
+        assert read_deadlines
+        assert set(read_deadlines) == {original_deadline}
+        assert port.calls == []
+        assert not sink._pending
 
     asyncio.run(scenario())

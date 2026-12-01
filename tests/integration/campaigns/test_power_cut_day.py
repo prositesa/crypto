@@ -635,40 +635,38 @@ class _ReductionFirstOnRecover(PositionManager):
     before the stop)."""
 
     async def recover(self, trade_ref: str) -> ManagementRecord:
-        async with self._lock(trade_ref):
-            record = self._load(trade_ref)
-            for old in reversed(record.pending):
-                intent_id = old.command.intent.intent_id
-                progress = await self._execution.status(intent_id)
-                if progress.intent_id != intent_id:
-                    raise ValueError("status answered a different intent")
-                if progress.state is DispatchState.NOT_SENT:
-                    if (
-                        old.state is DispatchState.ACKNOWLEDGED
-                        or old.cumulative_filled
-                        or progress.cumulative_filled
-                        or progress.confirmed_stop is not None
-                        or progress.confirmed_trail
-                    ):
-                        raise ValueError("NOT_SENT contradicts observed effects")
-                    if old.command.state_ver != record.state.state_ver or record.closed:
-                        record = self._apply(record, progress)
-                    elif record.availability is ExecutionAvailability.ACTIVE:
-                        record = await self._submit(record, intent_id)
-                else:
-                    record = self._apply(record, progress, expected_intent_id=intent_id)
-            return deepcopy(record)
+        record = self._load(trade_ref)
+        for old in reversed(record.pending):
+            intent_id = old.command.intent.intent_id
+            progress = await self._execution.status(intent_id)
+            if progress.intent_id != intent_id:
+                raise ValueError("status answered a different intent")
+            if progress.state is DispatchState.NOT_SENT:
+                if (
+                    old.state is DispatchState.ACKNOWLEDGED
+                    or old.cumulative_filled
+                    or progress.cumulative_filled
+                    or progress.confirmed_stop is not None
+                    or progress.confirmed_trail
+                ):
+                    raise ValueError("NOT_SENT contradicts observed effects")
+                if old.command.state_ver != record.state.state_ver or record.closed:
+                    record = self._apply(record, progress)
+                elif record.availability is ExecutionAvailability.ACTIVE:
+                    record = await self._submit(record, intent_id)
+            else:
+                record = self._apply(record, progress, expected_intent_id=intent_id)
+        return deepcopy(record)
 
 
 class _RefireOnRecover(PositionManager):
     """Mutant: recover resends every pending action without reading its status first."""
 
     async def recover(self, trade_ref: str) -> ManagementRecord:
-        async with self._lock(trade_ref):
-            record = self._load(trade_ref)
-            for old in tuple(record.pending):
-                record = await self._submit(record, old.command.intent.intent_id)
-            return deepcopy(record)
+        record = self._load(trade_ref)
+        for old in tuple(record.pending):
+            record = await self._submit(record, old.command.intent.intent_id)
+        return deepcopy(record)
 
 
 class _ReadsHostClock(PositionManager):

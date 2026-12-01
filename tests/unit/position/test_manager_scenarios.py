@@ -1093,3 +1093,7 @@ def test_mutant_review_applied_without_merge_turns_the_widening_golden_red(
     monkeypatch.setattr(manager_module, "manage_merge", unmerged)
     with pytest.raises(AssertionError):
         _golden_review_widening_is_refused_by_the_merge()
+
+
+def test_kill_switch_wire_reason_is_explicit() -> None:
+    assert RiskCode.KILL_SWITCH_ACTIVE == "RISK.KILL_SWITCH_ACTIVE"

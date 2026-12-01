@@ -480,7 +480,9 @@ def test_not_sent_pending_order_remains_visible_until_recovery_proves_its_status
 
 
 @pytest.mark.parametrize("mark", [None, MARK])
-def test_position_row_refuses_a_contract_size_before_projecting_any_price(mark: Decimal | None) -> None:
+def test_position_row_refuses_a_contract_size_before_projecting_any_price(
+    mark: Decimal | None,
+) -> None:
     record = _fresh()
     trade = replace(record.trade, filters=replace(record.trade.filters, contract_size=D(100)))
     unsupported = replace(record, trade=trade)

@@ -361,3 +361,8 @@ def test_decide_manage_holds_at_the_fill_instant(
     )
     late = make_facts(now_ns=placed.hard_deadline_ns, mark=price)
     assert decide_manage(profile, placed, late, filters).steps != ()
+
+
+def test_entry_hold_unit_and_funding_key_match_the_contract() -> None:
+    assert NS_PER_MIN == 60_000_000_000
+    assert KEY_FUNDING_TAU_S == "manage.funding.tau_s"

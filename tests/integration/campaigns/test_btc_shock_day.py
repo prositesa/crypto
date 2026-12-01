@@ -1438,3 +1438,7 @@ def test_mutant_no_shock_notices_turns_the_exercised_check_red() -> None:
     run = _day(MUTANT_DAY, Variant(shock_notices=False))
     with pytest.raises(AssertionError, match=r"^EXERCISED"):
         check_exercised(run)
+
+
+def test_btc_cluster_threshold_matches_the_pm7_contract() -> None:
+    assert manage_eval.MIN_CLUSTER_LONGS == 2

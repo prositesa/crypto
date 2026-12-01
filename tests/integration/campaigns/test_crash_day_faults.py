@@ -1014,30 +1014,28 @@ class _RefireOnRecover(PositionManager):
     """Mutant: recover resends every pending action without reading its status first."""
 
     async def recover(self, trade_ref: str) -> ManagementRecord:
-        async with self._lock(trade_ref):
-            record = self._load(trade_ref)
-            for old in tuple(record.pending):
-                record = await self._submit(record, old.command.intent.intent_id)
-            return deepcopy(record)
+        record = self._load(trade_ref)
+        for old in tuple(record.pending):
+            record = await self._submit(record, old.command.intent.intent_id)
+        return deepcopy(record)
 
 
 class _ReductionFirstOnRecover(PositionManager):
     """Mutant: recover walks the pending actions in reverse (the reduction before the stop)."""
 
     async def recover(self, trade_ref: str) -> ManagementRecord:
-        async with self._lock(trade_ref):
-            record = self._load(trade_ref)
-            for old in reversed(record.pending):
-                intent_id = old.command.intent.intent_id
-                progress = await self._execution.status(intent_id)
-                if progress.state is DispatchState.NOT_SENT:
-                    if old.command.state_ver != record.state.state_ver or record.closed:
-                        record = self._apply(record, progress)
-                    else:
-                        record = await self._submit(record, intent_id)
+        record = self._load(trade_ref)
+        for old in reversed(record.pending):
+            intent_id = old.command.intent.intent_id
+            progress = await self._execution.status(intent_id)
+            if progress.state is DispatchState.NOT_SENT:
+                if old.command.state_ver != record.state.state_ver or record.closed:
+                    record = self._apply(record, progress)
                 else:
-                    record = self._apply(record, progress, expected_intent_id=intent_id)
-            return deepcopy(record)
+                    record = await self._submit(record, intent_id)
+            else:
+                record = self._apply(record, progress, expected_intent_id=intent_id)
+        return deepcopy(record)
 
 
 class _StaleExitDroppedOnRecover(PositionManager):
@@ -1045,19 +1043,18 @@ class _StaleExitDroppedOnRecover(PositionManager):
     and never re-prepares it (the defect db3ad503d recorded)."""
 
     async def recover(self, trade_ref: str) -> ManagementRecord:
-        async with self._lock(trade_ref):
-            record = self._load(trade_ref)
-            for old in tuple(record.pending):
-                intent_id = old.command.intent.intent_id
-                progress = await self._execution.status(intent_id)
-                if progress.state is DispatchState.NOT_SENT:
-                    if old.command.state_ver != record.state.state_ver or record.closed:
-                        record = self._apply(record, progress)
-                    elif record.availability is ExecutionAvailability.ACTIVE:
-                        record = await self._submit(record, intent_id)
-                else:
-                    record = self._apply(record, progress, expected_intent_id=intent_id)
-            return deepcopy(record)
+        record = self._load(trade_ref)
+        for old in tuple(record.pending):
+            intent_id = old.command.intent.intent_id
+            progress = await self._execution.status(intent_id)
+            if progress.state is DispatchState.NOT_SENT:
+                if old.command.state_ver != record.state.state_ver or record.closed:
+                    record = self._apply(record, progress)
+                elif record.availability is ExecutionAvailability.ACTIVE:
+                    record = await self._submit(record, intent_id)
+            else:
+                record = self._apply(record, progress, expected_intent_id=intent_id)
+        return deepcopy(record)
 
 
 def test_mutant_manager_dropping_a_stale_exit_on_recover_is_red() -> None:

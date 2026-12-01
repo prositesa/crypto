@@ -697,6 +697,7 @@ def _assert_same_decision(
     assert again.step == (old.step if quantity is None else replace(old.step, quantity=quantity))
     assert again.event_ref == old.event_ref
     assert again.parent_decision_id == old.parent_decision_id
+    assert again.decision_step == old.decision_step
     assert again.state_ver == version
     assert again.intent.intent_id != old.intent.intent_id
     assert again.intent.leg == version * len(ManageAction) + tuple(ManageAction).index(
@@ -1268,10 +1269,32 @@ class _PauseFirstSubmit(_StrictVenue):
         return await super().submit(command, answer)
 
 
+async def _begin_order_attempt(
+    manager: PositionManager,
+    event: ManagementEvent,
+    blocker: _PauseFirstRisk | _PauseFirstSubmit,
+    venue: _StrictVenue,
+    *,
+    requeue_first: bool,
+) -> asyncio.Task[ManagementRecord]:
+    if requeue_first:
+        # A proven pre-dispatch failure leaves the original decision durable. Moving its state
+        # version makes recovery replace the first id before that actual attempt is paused.
+        blocker.paused = True
+        venue.refuse = 1
+        with pytest.raises(_TransportError):
+            await manager.handle(event)
+        await manager.shorten(TRADE_ID, deadline_ns=SHORTER_NS)
+        blocker.paused = False
+        return asyncio.create_task(manager.recover(TRADE_ID))
+    return asyncio.create_task(manager.handle(event))
+
+
 @pytest.mark.parametrize("phase", ["risk", "submit"])
 @pytest.mark.parametrize("first_action", [CLOSE, TIGHTEN_STOP])
+@pytest.mark.parametrize("requeue_first", [False, True])
 def test_concurrent_recovery_never_sends_a_dependent_step_while_first_attempt_runs(
-    phase: str, first_action: ManageAction
+    phase: str, first_action: ManageAction, *, requeue_first: bool
 ) -> None:
     """Actual concurrent recovery must retain CLOSE→cancel and stop→reduction order.
 
@@ -1306,16 +1329,21 @@ def test_concurrent_recovery_never_sends_a_dependent_step_while_first_attempt_ru
         else:
             event = _one_r_with_a_cluster_share()
             actions = [TIGHTEN_STOP, REDUCE]
-        deciding = asyncio.create_task(manager.handle(event))
+        deciding = await _begin_order_attempt(
+            manager, event, blocker, venue, requeue_first=requeue_first
+        )
         try:
             async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
                 await blocker.entered.wait()
                 before = manager.snapshot(TRADE_ID)
-                assert [item.command.step.action for item in before.pending] == actions
+                assert [
+                    (item.command.step.action, item.command.decision_step)
+                    for item in sorted(before.pending, key=lambda item: item.command.decision_step)
+                ] == list(zip(actions, range(len(actions)), strict=True))
                 recovered = await manager.recover(TRADE_ID)
                 assert venue.writes == [], "dependent step overtook its active prerequisite"
-                assert [item.command.step.action for item in recovered.pending] == actions
-                assert recovered.completed_ids == ()
+                assert recovered.pending == before.pending
+                assert recovered.completed_ids == before.completed_ids
                 blocker.resume.set()
                 result = await deciding
         finally:

@@ -571,3 +571,7 @@ def test_batch_retains_event_routing_cause_after_slot_wakes_are_cleared(
         assert getattr(batch, "external_review_required", None) is (wake is not None)
 
     asyncio.run(scenario())
+
+
+def test_time_stop_notice_remains_the_declared_fifteen_minutes() -> None:
+    assert TIME_STOP_NOTICE_NS == 900_000_000_000

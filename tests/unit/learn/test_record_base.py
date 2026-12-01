@@ -112,3 +112,8 @@ def test_models_are_frozen_and_a_native_tamper_is_revalidated_not_serialised() -
         broken.canonical_bytes()
     with pytest.raises(ValidationError):
         _Probe.model_validate(broken)
+
+
+def test_record_wire_allocation_bounds_are_explicit() -> None:
+    assert MAX_REF_CHARS == 160
+    assert INT64_MAX == 9_223_372_036_854_775_807

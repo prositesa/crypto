@@ -890,3 +890,7 @@ def test_each_refusal_mutant_turns_the_golden_red(mutant: str) -> None:
     run = asyncio.run(_refused_books(_refusal_mutant(mutant)))
     with pytest.raises(AssertionError, match=REFUSAL_MUTANTS[mutant]):
         golden_refused_books(run)
+
+
+def test_time_stop_notice_remains_the_declared_fifteen_minutes() -> None:
+    assert TIME_STOP_NOTICE_NS == 900_000_000_000

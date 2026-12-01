@@ -55,7 +55,7 @@ from trader_domain.manage_vocab import (
 )
 from trader_domain.risk_cash import margin_buffer_ok
 from trader_domain.risk_inputs import BracketBasis, BracketSource, BracketTable, BracketTier
-from trader_domain.risk_money import LiquidationEstimate, LiquidationStatus
+from trader_domain.risk_money import LiquidationEstimate, LiquidationStatus, liquidation_price
 from trader_domain.venues import MarginModel
 
 D = Decimal
@@ -192,7 +192,7 @@ def test_each_funding_settlement_calls_the_actual_p4_function_again(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A real P4 call follows both a payment and a zero-delta settlement."""
-    phase_4 = manage_liquidation.liquidation_price
+    phase_4 = liquidation_price
     wallets: list[Decimal] = []
 
     def recorder(table: BracketTable, **arguments: Any) -> LiquidationEstimate:

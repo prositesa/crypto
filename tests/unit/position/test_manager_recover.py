@@ -1300,6 +1300,7 @@ def _assert_versions_and_rounding(translate: Translate) -> None:
 
 
 def test_management_intent_translates_every_action_through_the_real_validator() -> None:
+    assert NO_TARGET == "NONE"
     _golden_translation(management_intent)
 
 

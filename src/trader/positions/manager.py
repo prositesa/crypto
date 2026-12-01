@@ -241,6 +241,8 @@ class ManagementRequest:
     step.quantity is exact. The finite decimal REDUCE fraction rounds down if its
     rational is repeating; the execution port must never exceed step.quantity and
     must derive the actual step-aligned size using its existing P5 sizing path.
+    decision_step is this command's ordinal in the original deciding evaluation;
+    re-preparation preserves it when the intent id or even an exit action changes.
     """
 
     intent: TradeIntent
@@ -249,11 +251,13 @@ class ManagementRequest:
     event_ref: str
     created_ns: int
     parent_decision_id: str
+    decision_step: int
     source: str = "SYSTEM"
 
     def __post_init__(self) -> None:
         _whole(self.state_ver, "request state version")
         _whole(self.created_ns, "request time")
+        _whole(self.decision_step, "decision step")
         _ref(self.event_ref)
         _ref(self.parent_decision_id)
         object.__setattr__(self, "step", replace(self.step))
@@ -452,9 +456,33 @@ class PositionManager:
         self._execution = execution
         self._journal = journal
         self._stop_interval_ns = stop_interval_ns
-        self._attempts: dict[str, asyncio.Task[object]] = {}
+        self._attempts: dict[str, tuple[asyncio.Task[object], ManagementRequest]] = {}
 
-    def _claim(self, intent_id: str) -> asyncio.Task[object] | None:
+    def _active_predecessor(self, command: ManagementRequest) -> bool:
+        """Same-decision order follows immutable slots, including re-prepared intent ids.
+
+        A cancel also waits for this trade's actual active exits from other decisions (PM-8).
+        This only defers dependent work; independent observations and decisions never wait.
+        """
+        return any(
+            active.intent.trade_ref == command.intent.trade_ref
+            and (
+                (
+                    active.event_ref == command.event_ref
+                    and active.decision_step < command.decision_step
+                )
+                or (
+                    command.step.action is ManageAction.CANCEL_ENTRY
+                    and active.step.action in _EXIT_ACTIONS
+                )
+            )
+            for _, active in self._attempts.values()
+        )
+
+    def _deferred(self, command: ManagementRequest) -> bool:
+        return command.intent.intent_id in self._attempts or self._active_predecessor(command)
+
+    def _claim(self, pending: PendingAction) -> asyncio.Task[object] | None:
         """Own one actual external attempt; journal CAS owns every durable mutation.
 
         There is no await between checking and publishing the owner on the runtime's loop.
@@ -464,13 +492,15 @@ class PositionManager:
         owner = asyncio.current_task()
         if owner is None:
             raise RuntimeError("a management attempt requires its actual Task")
-        if intent_id in self._attempts:
+        command = pending.command
+        if self._deferred(command):
             return None
-        self._attempts[intent_id] = owner
+        self._attempts[command.intent.intent_id] = (owner, command)
         return owner
 
     def _release(self, intent_id: str, owner: asyncio.Task[object]) -> None:
-        if self._attempts.get(intent_id) is not owner:
+        attempt = self._attempts.get(intent_id)
+        if attempt is None or attempt[0] is not owner:
             raise RuntimeError("a management attempt lost its actual owner")
         del self._attempts[intent_id]
 
@@ -641,7 +671,7 @@ class PositionManager:
         pending = self._pending(record, intent_id)
         if (
             pending is None
-            or intent_id in self._attempts
+            or self._deferred(pending.command)
             or record.availability is not ExecutionAvailability.ACTIVE
         ):
             return record
@@ -669,7 +699,7 @@ class PositionManager:
     ) -> list[PendingAction]:
         actions = {p.command.step.action for p in record.pending}
         prepared: list[PendingAction] = []
-        for step in decision.steps:
+        for decision_step, step in enumerate(decision.steps):
             # A lost close cannot be multiplied by later timer deliveries.
             if _covered(step.action, actions):
                 continue
@@ -698,6 +728,7 @@ class PositionManager:
                 step=step,
                 event_ref=event.event_ref,
                 created_ns=now,
+                decision_step=decision_step,
             )
             prepared.append(PendingAction(command=command))
             actions.add(step.action)
@@ -714,7 +745,7 @@ class PositionManager:
         record = self._load(trade_ref)
         pending = self._pending(record, intent_id)
         owner = (
-            self._claim(intent_id)
+            self._claim(pending)
             if pending is not None and record.availability is ExecutionAvailability.ACTIVE
             else None
         )
@@ -732,6 +763,7 @@ class PositionManager:
             if (
                 record.availability is not ExecutionAvailability.ACTIVE
                 or current.command.state_ver != record.state.state_ver
+                or self._active_predecessor(current.command)
             ):
                 return record
             if answer.verdict.decision is VerdictDecision.REJECTED:
@@ -927,14 +959,19 @@ class PositionManager:
         stale protection also receives a current-version successor for the remaining quantity.
         A superseded stop, a trail already placed, or protection after flat ends without a write.
         A submit returning NOT_SENT remains pending for a later explicit recovery; it never
-        loops inside this invocation.
+        loops inside this invocation. A dependent member of an actually active decision is
+        deferred without a wait, including when its predecessor has a successor intent id.
         """
         record = self._load(trade_ref)
         stale: list[_Unsent] = []
         cancels: list[_Unsent] = []
         for old in tuple(record.pending):
             intent_id = old.command.intent.intent_id
-            owner = self._claim(intent_id)
+            record = self._load(trade_ref)
+            current = self._pending(record, intent_id)
+            if current is None:
+                continue
+            owner = self._claim(current)
             if owner is None:
                 continue
             try:
@@ -970,7 +1007,7 @@ class PositionManager:
         old, progress = item
         record = self._load(record.trade.trade_ref)
         current = self._pending(record, old.command.intent.intent_id)
-        if current is None or old.command.intent.intent_id in self._attempts:
+        if current is None or self._deferred(current.command):
             return record
         _check_never_sent(current, progress)
         old = current
@@ -1065,7 +1102,7 @@ class PositionManager:
         retired = record
         ended: list[PendingAction] = []
         for old, progress in group:
-            if old.command.intent.intent_id in self._attempts:
+            if self._deferred(old.command):
                 continue
             after = self._applied(retired, progress, retire_not_sent=True)
             if after is not retired:
@@ -1101,6 +1138,7 @@ class PositionManager:
                         step=step,
                         event_ref=old.command.event_ref,
                         created_ns=now,
+                        decision_step=old.command.decision_step,
                     )
                 )
         journalled = replace(

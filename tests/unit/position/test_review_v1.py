@@ -611,3 +611,7 @@ def test_mutant_accepted_widening_reaches_the_merge_and_turns_the_check_red(
     monkeypatch.setattr(mr, "_tightens", lambda _side, _stop, _captured: True)
     with pytest.raises(AssertionError):
         check_end_to_end()
+
+
+def test_review_schema_position_allocation_is_explicit() -> None:
+    assert mr.MAX_REVIEW_POSITIONS == 64

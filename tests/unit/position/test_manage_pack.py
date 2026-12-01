@@ -525,3 +525,7 @@ def test_context_accepts_only_facts_or_unknown() -> None:
 def test_negative_as_of_is_refused() -> None:
     with pytest.raises(ManagePackError):
         manage_pack_of(BOOK, POSITIONS, as_of_ns=-1)
+
+
+def test_manage_pack_position_allocation_is_explicit() -> None:
+    assert MAX_REVIEW_POSITIONS == 64

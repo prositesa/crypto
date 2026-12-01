@@ -915,3 +915,9 @@ def test_pp9_more_correlated_exposure_never_loosens_a_decision(book: Book) -> No
         assert side_sign(leg.side) * (decision_more.stop_after - decision.stop_after) >= 0
         if decision.review_requested is not None:
             assert decision_more.review_requested is decision.review_requested
+
+
+def test_risk_wire_codes_and_entry_action_boundary_are_explicit() -> None:
+    assert RiskCode.LIMIT_CORRELATION == "RISK.LIMIT_CORRELATION"
+    assert RiskCode.STATS_UNAVAILABLE == "RISK.STATS_UNAVAILABLE"
+    assert frozenset({"ENTER_LONG", "ENTER_SHORT", "ADD"}) == ENTRY_ACTIONS

@@ -71,16 +71,25 @@ class ReviewIntake(StrEnum):
 class ReviewApplyPort(Protocol):
     """The Core owner of the reviewed positions; the production adapter is still owed.
 
-    ``apply`` is the atomic admission authority. Its I/O must be bounded by the original
-    ``deadline_ns``; immediately before the durable effect it checks that deadline, current
-    position version and durable idempotency. A preliminary sink check replaces none of these.
+    Every read and apply receives the same original ``deadline_ns`` and must use it to bound
+    its actual I/O, including owned cancellation/retirement. It must finish that cleanup before
+    returning or raising, and must never renew the deadline. An expired read raises TimeoutError;
+    the sink maps it to LATE only when the original corrected deadline has actually arrived.
+    Other failures remain visible. The production adapter must prove this bounded lifetime;
+    sink post-await checks alone do not bound a stalled read.
+
+    ``apply`` is the atomic admission authority: immediately before the durable effect it checks
+    that deadline, current position version and durable idempotency. A preliminary sink check
+    replaces none of these.
     """
 
-    async def current_state_ver(self, book: RiskBook, trade_ref: str) -> int | None:
+    async def current_state_ver(
+        self, book: RiskBook, trade_ref: str, *, deadline_ns: int
+    ) -> int | None:
         """The current state version of an open owned trade; ``None`` when closed or unknown."""
         ...
 
-    async def applied(self, delivery_ref: str) -> bool:
+    async def applied(self, delivery_ref: str, *, deadline_ns: int) -> bool:
         """True when the durable journal already holds this delivery's effect."""
         ...
 
@@ -199,8 +208,8 @@ class ReviewApplySink:
         self._port = port
         self._pending: dict[str, asyncio.Task[ReviewIntake]] = {}
 
-    async def _already(self, delivery_ref: str) -> bool:
-        seen = await self._port.applied(delivery_ref)
+    async def _already(self, delivery_ref: str, *, deadline_ns: int) -> bool:
+        seen = await self._port.applied(delivery_ref, deadline_ns=deadline_ns)
         if type(seen) is not bool:
             raise TypeError("the apply port must answer a native bool")
         return seen
@@ -221,7 +230,7 @@ class ReviewApplySink:
         joined = task is not None
         if task is None:
             # Registration completes before the operation can run or invoke a reentrant port.
-            task = asyncio.create_task(self._apply(delivery), eager_start=False)
+            task = asyncio.get_running_loop().create_task(self._apply(delivery), eager_start=False)
             self._pending[reference] = task
         if task is asyncio.current_task():
             raise RuntimeError("a review apply task cannot await its own delivery")
@@ -248,21 +257,31 @@ class ReviewApplySink:
         return outcome
 
     async def _apply(self, delivery: ReviewDelivery) -> ReviewIntake:
-        if await self._already(delivery.delivery_ref):
-            return ReviewIntake.DUPLICATE
-        current = await self._port.current_state_ver(delivery.book, delivery.answer.trade_ref)
+        deadline_ns = delivery.prepared.deadline_ns
+        if not _in_time(self._now(), delivery.prepared):
+            return ReviewIntake.LATE
+        try:
+            if await self._already(delivery.delivery_ref, deadline_ns=deadline_ns):
+                return ReviewIntake.DUPLICATE
+            current = await self._port.current_state_ver(
+                delivery.book, delivery.answer.trade_ref, deadline_ns=deadline_ns
+            )
+        except TimeoutError:
+            if not _in_time(self._now(), delivery.prepared):
+                return ReviewIntake.LATE
+            raise
         if current is not None and type(current) is not int:
             raise TypeError("the apply port must answer a native version")
-        if not _same_version(current, delivery.answer):
-            return ReviewIntake.STALE_VERSION
         # Read the clock after the await above. The owner rechecks at its actual commit.
         if not _in_time(self._now(), delivery.prepared):
             return ReviewIntake.LATE
+        if not _same_version(current, delivery.answer):
+            return ReviewIntake.STALE_VERSION
         outcome = await self._port.apply(
             delivery.delivery_ref,
             delivery.book,
             deepcopy(delivery.answer),
-            deadline_ns=delivery.prepared.deadline_ns,
+            deadline_ns=deadline_ns,
         )
         if type(outcome) is not ReviewIntake or outcome not in {
             ReviewIntake.APPLIED,

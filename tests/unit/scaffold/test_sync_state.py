@@ -3310,3 +3310,263 @@ def test_sync_state_pins_its_subject_constants() -> None:
     assert sync.LOCK_PROBE_TIMEOUT_S == 5.0
     assert sync.MISSING_TOOL_CODE == 127
     assert sync.TIMEOUT_CODE == 124
+
+
+# --- retirement between publication's list and initial status ------------------------------------
+def test_normally_retired_worktree_keeps_other_wip_state_and_previous_snapshot(
+    world: World,
+) -> None:
+    """A clean frozen checkout may be removed after publication captured its path."""
+    laptop = world.clone("laptop")
+    linked = world.root / "retired"
+    laptop.git("worktree", "add", "-q", "--detach", str(linked))
+    (linked / "a.txt").write_text("saved before retirement\n", encoding="utf-8")
+    laptop.sync()
+    prior_ref = "sync-wip/laptop/retired"
+    prior = git(world.origin, "rev-parse", prior_ref, env=world.env)
+    git(linked, "restore", "a.txt", env=world.env)
+    laptop.write("a.txt", "other work remains dirty\n")
+    laptop.write(".cache/retirement.txt", "state still published\n")
+    removed = False
+
+    def retire_before_status(argv: Sequence[str]) -> None:
+        nonlocal removed
+        if not removed and "status" in argv and argv[argv.index("-C") + 1] == str(linked):
+            laptop.git("worktree", "remove", str(linked))
+            removed = True
+
+    laptop.runner.before = retire_before_status
+    code, text = laptop.run("sync")
+    assert removed
+    assert code == EXIT_OK, text
+    assert f"retired worktree {linked} after capture; status: git status failed:" in text
+    assert f"failed: wip of {linked}:" not in text
+    assert git(world.origin, "rev-parse", prior_ref, env=world.env) == prior
+    assert (
+        git(world.origin, "show", "sync-wip/laptop/main:a.txt", env=world.env)
+        == "other work remains dirty"
+    )
+    assert (
+        git(world.origin, "show", "sync-state:cache/retirement.txt", env=world.env)
+        == "state still published"
+    )
+
+
+def test_registered_missing_worktree_remains_a_failure(world: World) -> None:
+    laptop = world.clone("laptop")
+    linked = world.root / "still-registered"
+    laptop.git("worktree", "add", "-q", "--detach", str(linked))
+    laptop.write(".cache/retirement.txt", "state still published\n")
+    removed = False
+
+    def remove_only_directory(argv: Sequence[str]) -> None:
+        nonlocal removed
+        if not removed and "status" in argv and argv[argv.index("-C") + 1] == str(linked):
+            shutil.rmtree(linked)
+            removed = True
+
+    laptop.runner.before = remove_only_directory
+    code, text = laptop.run("sync")
+    assert removed
+    assert code == EXIT_FAILED, text
+    assert f"failed: wip of {linked}: git status failed:" in text
+    assert f"retired worktree {linked}" not in text
+    assert str(linked) in laptop.git("worktree", "list", "--porcelain")
+    assert (
+        git(world.origin, "show", "sync-state:cache/retirement.txt", env=world.env)
+        == "state still published"
+    )
+
+
+@pytest.mark.parametrize("replacement", ["directory", "dangling-symlink"])
+def test_existing_unregistered_worktree_path_remains_a_failure(
+    world: World, replacement: str
+) -> None:
+    laptop = world.clone("laptop")
+    linked = world.root / "replaced"
+    laptop.git("worktree", "add", "-q", "--detach", str(linked))
+    removed = False
+
+    def replace_before_status(argv: Sequence[str]) -> None:
+        nonlocal removed
+        if not removed and "status" in argv and argv[argv.index("-C") + 1] == str(linked):
+            laptop.git("worktree", "remove", str(linked))
+            if replacement == "directory":
+                linked.mkdir()
+            else:
+                linked.symlink_to(world.root / "no-target", target_is_directory=True)
+            removed = True
+
+    laptop.runner.before = replace_before_status
+    code, text = laptop.run("sync")
+    assert removed
+    assert code == EXIT_FAILED, text
+    assert f"failed: wip of {linked}: git status failed:" in text
+    assert f"retired worktree {linked}" not in text
+    linked.lstat()
+
+
+@pytest.mark.parametrize("error_number", [errno.EACCES, errno.ENOTDIR, errno.EIO])
+def test_worktree_retirement_lstat_error_preserves_status_failure(
+    world: World, monkeypatch: pytest.MonkeyPatch, error_number: int
+) -> None:
+    laptop = world.clone("laptop")
+    linked = world.root / "denied"
+    laptop.git("worktree", "add", "-q", "--detach", str(linked))
+    original_lstat = Path.lstat
+    removed = False
+
+    def retire_before_status(argv: Sequence[str]) -> None:
+        nonlocal removed
+        if not removed and "status" in argv and argv[argv.index("-C") + 1] == str(linked):
+            laptop.git("worktree", "remove", str(linked))
+            removed = True
+
+    def failed_lstat(path: Path) -> os.stat_result:
+        if path == linked:
+            raise OSError(error_number, "synthetic lstat refusal", str(path))
+        return original_lstat(path)
+
+    def fail_status(argv: Sequence[str]) -> Done | None:
+        if "status" in argv and argv[argv.index("-C") + 1] == str(linked):
+            return Done(128, err=b"original status refusal")
+        return None
+
+    monkeypatch.setattr(Path, "lstat", failed_lstat)
+    laptop.runner.before = retire_before_status
+    laptop.runner.instead = fail_status
+    code, text = laptop.run("sync")
+    assert code == EXIT_FAILED, text
+    assert f"failed: wip of {linked}: git status failed: original status refusal" in text
+    assert "retirement recheck failed:" in text
+    assert "synthetic lstat refusal" in text
+    assert f"retired worktree {linked}" not in text
+
+
+def test_failed_worktree_registration_recheck_preserves_both_errors(world: World) -> None:
+    laptop = world.clone("laptop")
+    linked = world.root / "recheck-failed"
+    laptop.git("worktree", "add", "-q", "--detach", str(linked))
+    removed = False
+
+    def retire_before_status(argv: Sequence[str]) -> None:
+        nonlocal removed
+        if not removed and "status" in argv and argv[argv.index("-C") + 1] == str(linked):
+            laptop.git("worktree", "remove", str(linked))
+            removed = True
+
+    def fail_recheck(argv: Sequence[str]) -> Done | None:
+        if removed and "worktree" in argv and "list" in argv:
+            return Done(128, err=b"registration unavailable")
+        return None
+
+    laptop.runner.before = retire_before_status
+    laptop.runner.instead = fail_recheck
+    code, text = laptop.run("sync")
+    assert removed
+    assert code == EXIT_FAILED, text
+    assert f"failed: wip of {linked}: git status failed:" in text
+    assert "retirement recheck failed: git worktree failed: registration unavailable" in text
+    assert f"retired worktree {linked}" not in text
+
+
+@pytest.mark.parametrize(
+    "records",
+    [
+        b"",
+        b"HEAD abc\0\0",
+        b"worktree /a\0worktree /b\0\0",
+        b"worktree /a\0",
+        b"worktree /a\0\0HEAD abc\0",
+        b"worktree relative-name\0\0",
+        b"worktree /a\0\0worktree /a/../a\0\0",
+    ],
+)
+def test_ambiguous_worktree_registration_never_proves_retirement(
+    world: World, records: bytes
+) -> None:
+    laptop = world.clone("laptop")
+    linked = world.root / "ambiguous"
+    laptop.git("worktree", "add", "-q", "--detach", str(linked))
+    removed = False
+
+    def retire_before_status(argv: Sequence[str]) -> None:
+        nonlocal removed
+        if not removed and "status" in argv and argv[argv.index("-C") + 1] == str(linked):
+            laptop.git("worktree", "remove", str(linked))
+            removed = True
+
+    def ambiguous_recheck(argv: Sequence[str]) -> Done | None:
+        if removed and "worktree" in argv and "list" in argv:
+            return Done(0, records)
+        return None
+
+    laptop.runner.before = retire_before_status
+    laptop.runner.instead = ambiguous_recheck
+    code, text = laptop.run("sync")
+    assert removed
+    assert code == EXIT_FAILED, text
+    assert f"failed: wip of {linked}: git status failed:" in text
+    assert f"retired worktree {linked}" not in text
+
+
+def test_active_worktree_status_failure_is_not_retirement(world: World) -> None:
+    laptop = world.clone("laptop")
+    linked = world.root / "active"
+    laptop.git("worktree", "add", "-q", "--detach", str(linked))
+
+    def fail_status(argv: Sequence[str]) -> Done | None:
+        if "status" in argv and argv[argv.index("-C") + 1] == str(linked):
+            return Done(128, err=b"active status refusal")
+        return None
+
+    laptop.runner.instead = fail_status
+    code, text = laptop.run("sync")
+    assert code == EXIT_FAILED, text
+    assert f"failed: wip of {linked}: git status failed: active status refusal" in text
+    assert f"retired worktree {linked}" not in text
+
+
+def test_later_worktree_snapshot_failure_is_not_retirement(world: World) -> None:
+    laptop = world.clone("laptop")
+    linked = world.root / "later-error"
+    laptop.git("worktree", "add", "-q", "--detach", str(linked))
+    (linked / "a.txt").write_text("dirty\n", encoding="utf-8")
+
+    def fail_tree_read(argv: Sequence[str]) -> Done | None:
+        if "ls-tree" in argv and argv[argv.index("-C") + 1] == str(linked):
+            return Done(128, err=b"later snapshot refusal")
+        return None
+
+    laptop.runner.instead = fail_tree_read
+    code, text = laptop.run("sync")
+    assert code == EXIT_FAILED, text
+    assert f"failed: wip of {linked}: git ls-tree failed: later snapshot refusal" in text
+    assert f"retired worktree {linked}" not in text
+
+
+def test_absolute_registration_alias_of_missing_worktree_remains_a_failure(world: World) -> None:
+    laptop = world.clone("laptop")
+    linked = world.root / "registered-alias"
+    laptop.git("worktree", "add", "-q", "--detach", str(linked))
+    removed = False
+    alias = linked / ".." / linked.name
+
+    def retire_before_status(argv: Sequence[str]) -> None:
+        nonlocal removed
+        if not removed and "status" in argv and argv[argv.index("-C") + 1] == str(linked):
+            laptop.git("worktree", "remove", str(linked))
+            removed = True
+
+    def alias_recheck(argv: Sequence[str]) -> Done | None:
+        if removed and "worktree" in argv and "list" in argv:
+            return Done(0, b"worktree " + sync.encode_path(str(alias)) + b"\0\0")
+        return None
+
+    laptop.runner.before = retire_before_status
+    laptop.runner.instead = alias_recheck
+    code, text = laptop.run("sync")
+    assert removed
+    assert code == EXIT_FAILED, text
+    assert f"failed: wip of {linked}: git status failed:" in text
+    assert f"retired worktree {linked}" not in text

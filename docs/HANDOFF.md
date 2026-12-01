@@ -7,6 +7,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 - Every user decision: docs/spec/readme-answers.md. Receipts: .cache/integration/receipts; archives: .cache/integration/run-logs (canonical C:/Users/NSDAA/CRYPTO). Full evidence hashes stay in the RELEASE files and in git history.
 
 
+- BOUNDED SYNC TAKEOVER 2026-12-01: Root Codex01a2302b/win-naji owns only push_refs/push_detail diagnostic retention and direct synthetic controls in scripts/sync_state.py/test_sync_state.py. Prior owner01a20925 is archived/stopped; actual last turn failed and no later active owner was found, so AGENTS3 requires no ACK. Preserve untouched PR20758a437 privacy/pack changes and all live locks. Candidate v2 pending independent closure/Linux; no live apply, policy/filter/deletion/force or competing watcher change. User reaffirmed continuous official sync/retry alongside independent work; retain failed publication until remote proof.
+
 ## Now
 
 - P10 RESUMED/CLAIM 2026-12-01 (Root Codex e4de / win-naji): PR45 continuation in codex/p10-l0-current-e4de, staging C:/Users/NSDAA/CRYPTO/.claude/worktrees/p10-l0-current-e4de. Exact19c x86 B2788/A251 GREEN; contexts/cancelled families SOURCE CLOSED0 atfcc495, next qualification30f39c8d15. Root owns P10 scanner/trigger L0 and new domain/intel news_sentiment and chronos_forecast/chronos modules with direct tests/evidence. Mandatory FinBERT/Chronos allocation is main098f28384f; build code now, model acquisition/licence/native enablement still unproven. One remaining list: branch docs/evidence/phase-10/report.md. REQUEST TO P6 Root: bounded OP2/OP4 return/release (canonical p10-resume-20261201/op2-owner-contract.json). REQUEST TO P9 Root: versioned NEWS_ANALYST/sch.news consumer and data-only sentiment/forecast pack insertion; actual current pack has neither seam, no brain vote/ai_available change. P6/P9 held sources stay untouched; test2 shares official lock. Native/runtime/final acceptance and sync LOCK_HELD stay OPEN.
@@ -27,7 +29,6 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Cross-phase simplification (Root Codex 01a20925)
 
-- REQUEST 2026-12-01 TO sync-state owner Root01a20925/PR207: P8 measured that push_refs retains the porcelain rejection summary but drops remote stderr; the sync-state push failed and deletion refusals/locks are preserved. Please adopt or release only the bounded scrubbed-stderr diagnostic hunk and synthetic controls once P8 supplies its exact candidate/base hashes. P6 does not transfer your file lease or authorize force, deletion approval, lock breaking or altered mirror policy.
 
 - ALL20 implementation/remaining-work reconciliation is saved at .cache/integration/project-remaining-reconcile-20261130/reconciliation-all20.json. Reuse Claude/Kimi code and existing results; only actual current gaps remain.
 - Seven approved simplification scopes remain PARTIAL_ALREADY_DONE across existing P6-P11/data branches. Follow the post-PR216/PR217 order; preserve product behavior and real protection.

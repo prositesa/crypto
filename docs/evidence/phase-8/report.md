@@ -19,7 +19,7 @@ the affected checks recorded below; these component results do not close the pha
 | Scope | Evidence now available | Remaining acceptance |
 |---|---|---|
 | Gemini / agy | Two offline builds of 1.4.10 from the pinned 63,116,831-byte vendor archive matched byte for byte. Each bundle is 62,403,283 bytes, SHA256 `f52be86111957c67a4397be5ea648573fca0bd1717a706a9de8d2786cce61de0`. Canonical receipt `.cache/integration/p8-resume-20261201/agy-two-build.json`, SHA256 `3bf657fcb759df403e231899b3701a7b13fc3fafe8176131e5c5053301f02546`. | Measure the installed tree, bind it to the installer, capture the pinned version and record the Gemini prediction, tile and rollback in B12. |
-| Ollama | CPU-server builds match; official x86 A368/B1904 passed. The selected Gemma contract on `48d506940b` passed x86 A232/B2672 (one allowed router-only skip), native A232 and all nine native filesystem transactions. The native five-file DIAG passed 518; it is non-qualifying. All original Gemma input bytes are verified. Isolated installer diagnostics passed 46/50; operational approval remains empty. | Finish Gemma's two-build artefact proof and common installer admission/IMAGE lifecycle proof, then install the server under UID1109 on test3. Prove effective prompts, role correctness and bounded call/thread behavior; all three models stay resident without eviction with `keep_alive=-1` and `OLLAMA_MAX_LOADED_MODELS=3`. Measure latency and the resident total under full bot/CLI load, raised Ollama `oom_score_adj` and the monitored free-memory floor. |
+| Ollama | CPU-server builds match; official x86 A368/B1904 passed. The selected Gemma contract on `48d506940b` passed x86 A232/B2672 (one allowed router-only skip), native A232 and all nine native filesystem transactions. The native five-file DIAG passed 518; it is non-qualifying. Gemma's two 5,880,435,410-byte Linux builds match fully and both streaming verifiers passed. Isolated installer diagnostics passed 46/50; operational approval remains empty. | Finish common installer admission/IMAGE lifecycle proof, then install the server under UID1109 on test3. Prove effective prompts, role correctness and bounded call/thread behavior; all three models stay resident without eviction with `keep_alive=-1` and `OLLAMA_MAX_LOADED_MODELS=3`. Measure latency and the resident total under full bot/CLI load, raised Ollama `oom_score_adj` and the monitored free-memory floor. |
 | Kimi | The offline pre-call check verifies all 15 unconditional tool denials, telemetry and update settings for 2.1.1. Prepared spec and parser work uses the pinned package serializer; it grants no execution profile. | Adopt the prepared spec/parser and pre-call check at the P6-owned launch boundary, prove hooks are absent, and qualify the real runner and wire captures at official sign-in. |
 | Codex, Grok and Copilot | The Codex/Grok parsing and fixtures and pinned Copilot package are available. Copilot prep binds both home variables to the leased account and verifies both automatic-update switches. Prepared Copilot metadata/parser work keeps the existing SafeBox execution table unchanged. | Connect the Copilot check and prepared spec/parser at the launch boundary. Capture the pinned CLIs' S01/S02/S10 or S11 events once at the end-of-build portal session; include exact Codex argv/device-auth/sign-out and musl behavior, authenticated Grok tool rejection and its status consumer. Finish installed-tree/runner checks and canaries. Determine quotas only from naturally observed output. |
 | Shared exit | OpenMausBot is the single allocated P8 external-project row, completed as REFERENCE_ONLY; its comparison is recorded below. The user owns the single end-of-build portal sign-in session. | Complete P6/P7 and the Phase 9 discussion-room dependency for B12, native PAPER order and restart/recovery, applicable mutations and exit rows, the final x86/native qualification, review, verified merge and release. Present and register P8's exact exit names alongside existing COMMON3 with that closure; this creates no extra gate or sign-in session. |
@@ -77,10 +77,9 @@ the remaining bot and CLI workload after qualifying its original distribution.
 
 ### Verified offline artifacts and Linux checks
 
-All five subscription CLI packages, the CPU-server package and the Llama/Jackrong
-packages were built twice; each pair matched exactly. The old Qwen pair remains
-historical unselected evidence. Gemma's verified input receipt is recorded below; its
-two-build result is still separate. The original five CLI encoder
+All five subscription CLI packages, the CPU-server package and the three selected
+local-model packages were built twice; each pair matched exactly. The old Qwen pair
+remains historical unselected evidence. The original five CLI encoder
 paths remain byte-identical after the added closed Ollama branch.
 
 | Input | Bundle bytes | Bundle SHA256 |
@@ -94,6 +93,7 @@ paths remain byte-identical after the added closed Ollama branch.
 | Qwen3.5-2B Q4_K_M (historical, unselected) | 1,784,226,740 | `0b1727cc369d5b95a31337f83885608cb179b663107625dc947c9611accaca11` |
 | Llama 3.2 3B | 1,985,461,812 | `b007ba36c35f615569cb6c605753b0e77b39b18d3e7c5a46e478c1b5599a41a7` |
 | Jackrong distilled Qwen3.5-4B, mradermacher Q4_K_M | 3,082,646,983 | `b38bcc2bc40ad666f22d8e9e80bcc880541eea6376edecd2e1c26dbb730158f1` |
+| Gemma 4 E4B, GGUF/llamacpp original child | 5,880,435,410 | `2ec0827abeddd34b85ab9840e850c1d313392cc7f26b91180c376ab27598e8da` |
 
 Per-provider and model receipts live under `.cache/integration/p8-resume-20261201` in
 `p8-provider-bundles` and `model-proof`. For the third model, the downloaded model and
@@ -297,6 +297,21 @@ Three failed TLS transfers remain recorded. A certificate-verified IPv4 range ch
 and the completed full-file hashes establish a working official transport path;
 the old logs cannot establish the precise earlier TLS/address cause. No installed
 tree, prompt rendering, inference or resident measurement is claimed.
+
+Two actual offline Linux x86 builds on the unchanged `48d506940b` builder produced
+the Gemma bundle above. A full byte comparison and independently measured hashes
+of both files match; both original streaming verifiers exited zero. The USTAR
+stream is 6,583,674,880 bytes, SHA256
+`b75c30ddb4618fa372cbbbd2cc62a9810dba2901383a165f3b32d69298d78412`.
+Receipt `model-proof/gemma4-e4b-two-build-48d506/receipt.json` in the canonical P8
+continuation cache has SHA256
+`b00b9f3a622b2328f1a45c1a12cc37c42411ec4a9f40446f83a61ec7f7c78572`.
+The pinned Linux image, source and eight input-file identities stayed unchanged.
+The network was disabled; the owned Docker container was removed. Model weights
+use the dedicated `trader.ollama-model-bundle.v1` format, resolving the earlier
+format-id ambiguity; CLI/server packages keep their common `trader.cli-bundle.v1`
+format and 512 MiB cap. Actual installation, loaded-model behavior and phase
+acceptance remain OPEN.
 
 P6 released the existing supervisor producer hunks to carry genuine retained-job
 generation and retirement evidence into common installer admission. The existing

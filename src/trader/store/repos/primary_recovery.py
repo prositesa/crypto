@@ -16,19 +16,24 @@ from trader_domain.recovered_primary import (
     _complete,
     _one_way_packet,
 )
+from trader_domain.risk_intent import RiskBook
+from trader_domain.venue_models import ConfigKind, VenueConfig, VenuePosition
 
 if TYPE_CHECKING:
     from trader.store.connection import WriterConnection
     from trader_domain.clock import Clock
-    from trader_domain.recon_model import ReadSet
-    from trader_domain.venue_models import VenueFill, VenuePosition
+    from trader_domain.recon_model import CapturedRead, ReadSet
+    from trader_domain.venue_models import VenueFill
     from trader_domain.venues import InstrumentKey
 
 
 _CODEC = TypeAdapter(RecoveredPrimary)
 _ACTION = "execution.primary-recovery.observed"
+_RETIRED_ACTION = "execution.primary-recovery.retired"
 _ACCOUNT_ACTION = "execution.account-recovery.position"
 _ACCOUNT_CODEC = TypeAdapter(RecoveredAccountPosition)
+_POSITION_CODEC = TypeAdapter(VenuePosition)
+_MODE_CODEC = TypeAdapter(VenueConfig)
 
 
 def _account_trade_ref(
@@ -117,24 +122,53 @@ def record_account_position(
     Missing or untrustworthy position observations never prove flat. This function
     does not adopt fills, authorize a send, or assert that any stop is working.
     """
-    require_full(writer)
     packet = _one_way_packet(read, key)
-    positions = tuple(row for row in _complete(packet.positions) if row.key == key)
+    return record_account_position_captured(
+        writer, clock, packet.positions, packet.position_mode, read.boot_id, key
+    )
+
+
+def record_account_position_captured(
+    writer: WriterConnection,
+    clock: Clock,
+    positions_read: CapturedRead[tuple[VenuePosition, ...]] | None,
+    mode_read: CapturedRead[tuple[VenueConfig, ...]] | None,
+    receive_boot_id: str,
+    key: InstrumentKey,
+) -> RecoveredAccountPosition | None:
+    """Persist original position/mode receipts; the owning service checks their provenance."""
+    require_full(writer)
+    if positions_read is None or mode_read is None or positions_read.scope != mode_read.scope:
+        raise PrimaryRecoveryError("RECOVERY_COMPLETE_ORIGINAL_VENUE_READS_REQUIRED")
+    modes = _complete(mode_read)
+    if (
+        len(modes) != 1
+        or modes[0].scope != positions_read.scope
+        or modes[0].kind is not ConfigKind.POSITION_MODE
+        or modes[0].dual_side_position is not False
+        or positions_read.scope.segment is not key.segment
+        or positions_read.scope.book is not RiskBook.LIVE
+        or type(receive_boot_id) is not str
+        or not receive_boot_id
+    ):
+        raise PrimaryRecoveryError("RECOVERY_NATIVE_ONE_WAY_FULL_REQUIRED")
+    positions = tuple(row for row in _complete(positions_read) if row.key == key)
     if len(positions) != 1:
         raise PrimaryRecoveryError("RECOVERY_ACCOUNT_EXACT_POSITION_REQUIRED")
     position = positions[0]
-    if position.scope != packet.scope or packet.positions is None:
+    if position.scope != positions_read.scope:
         raise PrimaryRecoveryError("RECOVERY_ACCOUNT_POSITION_SCOPE_CHANGED")
     audit = AuditLog(writer, clock)
     history = _account_rows(audit).get((position.scope, position.key), [])
     previous = history[-1] if history else None
     if previous is None or previous.retired:
         if position.signed_quantity == 0:
+            _retire_flat_primaries(audit, position, modes[0], receive_boot_id, positions_read)
             return None
         generation = _account_generation(history)
         value = RecoveredAccountPosition(
             _account_trade_ref(
-                position, generation, read.boot_id, packet.positions.received_mono_ns
+                position, generation, receive_boot_id, positions_read.received_mono_ns
             ),
             position,
             0,
@@ -160,17 +194,55 @@ def record_account_position(
         _ACCOUNT_ACTION,
         {
             "position_json": _ACCOUNT_CODEC.dump_json(value).decode("ascii"),
-            "receive_boot_id": read.boot_id,
-            "received_ns": packet.positions.received_mono_ns,
+            "receive_boot_id": receive_boot_id,
+            "received_ns": positions_read.received_mono_ns,
         },
         AuditContext("SYSTEM", "execution.oms.recover_account_position", position.scope.book),
     )
+    if value.retired:
+        _retire_flat_primaries(audit, position, modes[0], receive_boot_id, positions_read)
     return value
 
 
 def recovered_from_audit(audit: AuditLog) -> tuple[RecoveredPrimary, ...]:
     by_order: dict[tuple[object, object, str], RecoveredPrimary] = {}
+    retired: set[tuple[object, object, str]] = set()
     for action, payload in audit.rows_with_prefix("execution.primary-recovery."):
+        if action == _RETIRED_ACTION:
+            fields = {
+                "recovery_json",
+                "position_json",
+                "mode_json",
+                "receive_boot_id",
+                "received_ns",
+            }
+            if (
+                set(payload) != fields
+                or any(type(payload[field]) is not str for field in fields - {"received_ns"})
+                or not payload["receive_boot_id"]
+                or type(payload["received_ns"]) is not int
+                or payload["received_ns"] < 0
+            ):
+                raise PrimaryRecoveryError("RECOVERY_RETIREMENT_AUDIT_CHANGED")
+            value = _CODEC.validate_json(payload["recovery_json"], strict=True)
+            position = _POSITION_CODEC.validate_json(payload["position_json"], strict=True)
+            mode = _MODE_CODEC.validate_json(payload["mode_json"], strict=True)
+            identity = value.order.scope, value.order.key, value.order.order_id
+            if (
+                _CODEC.dump_json(value).decode("ascii") != payload["recovery_json"]
+                or _POSITION_CODEC.dump_json(position).decode("ascii") != payload["position_json"]
+                or _MODE_CODEC.dump_json(mode).decode("ascii") != payload["mode_json"]
+                or by_order.get(identity) != value
+                or (position.scope, position.key) != (value.order.scope, value.order.key)
+                or position.signed_quantity != 0
+                or mode.scope != position.scope
+                or mode.kind is not ConfigKind.POSITION_MODE
+                or mode.dual_side_position is not False
+            ):
+                raise PrimaryRecoveryError("RECOVERY_RETIREMENT_AUDIT_CHANGED")
+            del by_order[identity]
+            retired.add(identity)
+            continue
         if action != _ACTION or set(payload) != {"recovery_json", "receive_boot_id", "received_ns"}:
             raise PrimaryRecoveryError("RECOVERY_AUDIT_CHANGED")
         encoded = payload["recovery_json"]
@@ -180,11 +252,37 @@ def recovered_from_audit(audit: AuditLog) -> tuple[RecoveredPrimary, ...]:
         if _CODEC.dump_json(value).decode("ascii") != encoded:
             raise PrimaryRecoveryError("RECOVERY_AUDIT_CHANGED")
         identity = (value.order.scope, value.order.key, value.order.order_id)
+        if identity in retired:
+            raise PrimaryRecoveryError("RECOVERY_RETIRED_ORDER_REUSED")
         previous = by_order.get(identity)
         if previous is not None:
             _check_successor(previous, value)
         by_order[identity] = value
     return tuple(by_order.values())
+
+
+def _retire_flat_primaries(
+    audit: AuditLog,
+    position: VenuePosition,
+    mode: VenueConfig,
+    receive_boot_id: str,
+    positions_read: CapturedRead[tuple[VenuePosition, ...]],
+) -> None:
+    """Retire old observations, never the venue's still-working protective order."""
+    for recovered in recovered_from_audit(audit):
+        if (recovered.order.scope, recovered.order.key) != (position.scope, position.key):
+            continue
+        audit.append_pending(
+            _RETIRED_ACTION,
+            {
+                "recovery_json": _CODEC.dump_json(recovered).decode("ascii"),
+                "position_json": _POSITION_CODEC.dump_json(position).decode("ascii"),
+                "mode_json": _MODE_CODEC.dump_json(mode).decode("ascii"),
+                "receive_boot_id": receive_boot_id,
+                "received_ns": positions_read.received_mono_ns,
+            },
+            AuditContext("SYSTEM", "execution.oms.retire_recovered", position.scope.book),
+        )
 
 
 def _check_successor(previous: RecoveredPrimary, current: RecoveredPrimary) -> None:

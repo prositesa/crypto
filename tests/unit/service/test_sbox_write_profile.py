@@ -98,7 +98,11 @@ def test_write_budget_uses_same_original_worker_and_keeps_read_policy_exact(
             assert metadata._job is original_job
             assert calls == [None, None]
             assert raw == canonical_bytes(sbox_channel._policy_body()) + b"\n"
-            assert sbox_channel._policy_body()["purposes"] == ["gate.read", "stream.attach"]
+            assert sbox_channel._policy_body()["purposes"] == [
+                "gate.read",
+                "stream.attach",
+                "write.status",
+            ]
             with pytest.raises(VerbRefusedError, match="SBOX_READ_PURPOSE_REFUSED"):
                 NativeReadOpener(clock, profile_source=view, purpose="gate.write")
         finally:

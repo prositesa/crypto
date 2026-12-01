@@ -22,6 +22,7 @@ from trader.store.repos.base import (
 from trader.store.repos.events import read_events
 from trader.store.repos.models import FillRow, OrderEventRow, OrderRow
 from trader.store.repos.order_machine import OrderMachineRepository
+from trader.store.repos.primary_recovery import record_recovered_batch, recovered_from_audit
 from trader.store.repos.reservations import keep_pending, last_snapshot, ledger_from_data
 from trader.store.repos.risk_publication import RiskPublicationRepository
 from trader.store.writer_thread import WriterThread
@@ -64,6 +65,7 @@ from trader_domain.recon_model import (
     ReconPolicy,
     ReconVerdicts,
 )
+from trader_domain.recovered_primary import RecoveredPrimary, recover_primary
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_ports import AuditWriteError
 from trader_domain.risk_records import content_hash, plain, plain_object
@@ -78,12 +80,13 @@ from trader_domain.risk_reservations import (
 )
 from trader_domain.risk_reservations import apply_fill as apply_reservation_fill
 from trader_domain.user_events import OrderEvent
-from trader_domain.venue_models import VenueFill, VenueResult
+from trader_domain.venue_models import VenueFill, VenueResult, VenueScope
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from trader.store.connection import WriterConnection
+    from trader_domain.venues import InstrumentKey
 
 
 class OmsConflictError(ValueError):
@@ -165,6 +168,12 @@ class _FillRequest:
 
 
 type _ReservationContext = tuple[ReservationLedger, ReservationItem, str]
+
+
+@dataclass(frozen=True, slots=True)
+class _ReconExecutions:
+    fills: tuple[VenueFill, ...]
+    recovered: tuple[RecoveredPrimary, ...]
 
 
 class OMS:
@@ -622,6 +631,7 @@ class OMS:
         verdicts: ReconVerdicts,
         fills: tuple[VenueFill, ...],
         financial_before: str,
+        recovered: tuple[RecoveredPrimary, ...] = (),
     ) -> PreparedReconPublication:
         """Prepare actual query executions on the existing FULL financial owner.
 
@@ -632,7 +642,13 @@ class OMS:
         self.verify_native_owner(wait_timeout_ms=timeout)
         data = self._owner.call(
             lambda writer: self._prepare_reconciliation_pending(
-                writer, local, read, policy, verdicts, fills, financial_before
+                writer,
+                local,
+                read,
+                policy,
+                verdicts,
+                _ReconExecutions(fills, recovered),
+                financial_before,
             ),
             wait_timeout_ms=timeout,
         )
@@ -645,9 +661,10 @@ class OMS:
         read: ReadSet,
         policy: ReconPolicy,
         verdicts: ReconVerdicts,
-        fills: tuple[VenueFill, ...],
+        executions: _ReconExecutions,
         financial_before: str,
     ) -> ReconPublicationData:
+        fills, recovered = executions.fills, executions.recovered
         current = RiskPublicationRepository(self._owner)._read(writer)  # noqa: SLF001 -- Existing atomic native Writer/history operation.
         if current is None or current.sha256 != financial_before:
             raise OmsConflictError("OMS_RECON_FINANCIAL_PREDECESSOR_CHANGED")
@@ -662,10 +679,38 @@ class OMS:
         fresh: list[VenueFill] = []
         lifecycle: list[ReconLifecycleData] = []
         previous_by_cid = {order.client_id: order for order in local.orders}
+        recovered_fills: dict[tuple[VenueScope, InstrumentKey, str], VenueFill] = {}
+        durable_recovered = (
+            recovered_from_audit(AuditLog(writer, self._owner.clock)) if recovered else ()
+        )
+        for exposure in recovered:
+            client = exposure.order.client_id
+            prior = next((row for row in durable_recovered if row.order.client_id == client), None)
+            if (
+                client is None
+                or client in previous_by_cid
+                or writer.query("SELECT dk FROM dispatch WHERE client_id=?", (client,))
+                or recover_primary(
+                    read, exposure.order.key, client, exposure.original_response, prior
+                )
+                != replace(exposure, working_stop=None)
+                or (exposure.working_stop is not None and not exposure.working_stop.observed(read))
+            ):
+                raise OmsConflictError("OMS_LOST_PRIMARY_PREDECESSOR_CHANGED")
+            for original in exposure.fills:
+                identity = original.scope, original.key, original.trade_id
+                if original not in fills and prior is not None and original in prior.fills:
+                    continue
+                if identity in recovered_fills or original not in fills:
+                    raise OmsConflictError("OMS_LOST_PRIMARY_RECEIVED_EXECUTIONS_REQUIRED")
+                recovered_fills[identity] = original
         joined_orders = {
             (order.scope, order.key, order.client_id) for order in verdicts.order_updates
         }
         for fill in fills:
+            if recovered_fills.get((fill.scope, fill.key, fill.trade_id)) == fill:
+                fresh.append(fill)
+                continue
             if not _primary_fill_requires_join(writer, fill):
                 # Foreign/exchange and actual reducing/system executions keep
                 # their existing Recon classification and consumers.
@@ -782,6 +827,7 @@ class OMS:
             initial,
             ledger,
             tuple(lifecycle),
+            recovered,
         )
 
     def _recon_current(
@@ -828,11 +874,20 @@ class OMS:
             with writer.transaction():
                 before_mutation()
                 checked = self._prepare_reconciliation_pending(
-                    writer, data.local, data.read, data.policy, data.verdicts, data.fills, before
+                    writer,
+                    data.local,
+                    data.read,
+                    data.policy,
+                    data.verdicts,
+                    _ReconExecutions(data.fills, data.recovered),
+                    before,
                 )
                 if checked != data:
                     raise OmsConflictError("OMS_RECON_PREPARATION_CHANGED")
                 financial = RiskPublicationRepository(self._owner)
+                record_recovered_batch(
+                    writer, self._owner.clock, data.recovered, receive_boot_id, received_fills
+                )
                 for update in data.orders:
                     previous = self._recon_current(writer, update.key, update.before)
                     emitted = self._journal.note_pending(writer, update.key, update.evidence)

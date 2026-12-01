@@ -10,6 +10,7 @@ from typing import cast
 import pytest
 
 from tests.unit.service.test_app import settings_at
+from trader.adapters.base import sbox_verbs
 from trader.adapters.base.sbox_client import (
     ChannelProfile,
     ImagePeerPin,
@@ -174,6 +175,71 @@ def test_policy_parser_requires_exact_eight_field_native_publication_bytes(mutat
     raw = canonical_bytes(body) + (b"" if mutation == "newline" else b"\n")
     assert not sbox_channel._policy_bytes(raw)
     assert "ready" not in sbox_channel._policy_body()
+
+
+def test_legacy_native_policy_preserves_read_without_authorizing_status(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clock = SystemClock()
+    raw = canonical_bytes(sbox_channel._policy_body(write_status=False)) + b"\n"
+    monkeypatch.setattr(sbox_channel, "_fixed_policy_read", lambda: raw)
+    metadata = NativeImageChannelProfile(settings_at(tmp_path), clock)
+    opener = NativeReadOpener(clock, profile_source=metadata, purpose="write.status")
+
+    async def read_profiles() -> None:
+        try:
+            deadline = clock.monotonic_ns() + 5_000_000_000
+            assert await metadata.channel_profile(deadline_ns=deadline) is not None
+            with pytest.raises(VerbRefusedError, match="SBOX_IMAGE_PROFILE_UNAVAILABLE"):
+                await opener.open(deadline_ns=deadline)
+            assert not opener._links
+            assert not opener._opening
+            current = canonical_bytes(sbox_channel._policy_body()) + b"\n"
+            monkeypatch.setattr(sbox_channel, "_fixed_policy_read", lambda: current)
+            assert await metadata.channel_profile(deadline_ns=deadline, require_write_status=True)
+        finally:
+            await opener.close()
+            await metadata.close()
+        assert opener.release_ready
+        assert metadata.release_ready
+
+    asyncio.run(read_profiles())
+
+
+@pytest.mark.parametrize(
+    ("mutation", "value"),
+    [
+        ("client_id", "different"),
+        ("status", True),
+        ("status", 99),
+        ("kind", "UNKNOWN"),
+        ("kind", "NEVER_SENT"),
+        ("kind", "NEW"),
+        ("body", {"orderId": 77}),
+        ("extra", False),
+    ],
+)
+def test_write_status_refuses_foreign_or_malformed_receipt(mutation: str, value: object) -> None:
+    client_id = "entL01" + "0" * 26
+    payload: dict[str, object] = {
+        "client_id": client_id,
+        "status": 200,
+        "body": "{}",
+        "kind": "SENT",
+    }
+    payload[mutation] = value
+    raw = canonical_bytes({"payload": payload, "v": 1, "verb": "write.status"})
+    with pytest.raises(VerbRefusedError, match="SBOX_WRITE_STATUS_ANSWER_REFUSED"):
+        sbox_verbs._decode_write_status(raw, client_id)
+
+
+@pytest.mark.parametrize(
+    ("cid", "boot"),
+    [("foreign", "11111111-2222-4333-8444-555555555555"), ("entL01" + "0" * 26, "wrong-boot")],
+)
+def test_write_status_rejects_invalid_identity_before_opening(cid: str, boot: str) -> None:
+    with pytest.raises(VerbRefusedError, match="SBOX_WRITE_STATUS_REQUEST_REFUSED"):
+        sbox_verbs._write_status_body(cid, boot)
 
 
 def test_profile_native_worker_is_retained_after_bounded_observation(

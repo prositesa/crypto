@@ -16,6 +16,7 @@ import threading
 import tomllib
 from collections import deque
 from collections.abc import AsyncIterator, Iterator
+from contextlib import closing
 from decimal import Decimal
 from pathlib import Path
 from urllib.parse import parse_qsl
@@ -708,10 +709,11 @@ def test_reads_never_hold_more_than_three_connections_so_writes_keep_room() -> N
         SboxGateReader(GatedOpener(), CLOCK, max_connections=4)
 
 
-def test_a_read_that_waits_for_a_slot_past_its_deadline_sends_nothing() -> None:
+@pytest.mark.parametrize("status", [False, True])
+def test_a_read_that_waits_for_a_slot_past_its_deadline_sends_nothing(*, status: bool) -> None:
     async def scenario() -> LinkFailureError:
         opener = GatedOpener()
-        reader = SboxGateReader(opener, CLOCK, max_connections=1)
+        reader = SboxGateReader(opener, CLOCK, max_connections=1, status_opener=opener)
         first = asyncio.ensure_future(
             reader.read(
                 GateReadRequest("r.1", VenueId.BINANCE, "USD_M", "BN-UM-R-OPEN-ORDERS", {}),
@@ -721,10 +723,18 @@ def test_a_read_that_waits_for_a_slot_past_its_deadline_sends_nothing() -> None:
         await asyncio.sleep(0.01)
         try:
             async with asyncio.timeout(0.2):
-                await reader.read(
-                    GateReadRequest("r.2", VenueId.BINANCE, "USD_M", "BN-UM-R-OPEN-ORDERS", {}),
-                    deadline_ns=CLOCK.monotonic_ns() + 50_000_000,
-                )
+                deadline = CLOCK.monotonic_ns() + 50_000_000
+                if status:
+                    await reader.write_status(
+                        "entL01" + "0" * 26,
+                        "11111111-2222-4333-8444-555555555555",
+                        deadline_ns=deadline,
+                    )
+                else:
+                    await reader.read(
+                        GateReadRequest("r.2", VenueId.BINANCE, "USD_M", "BN-UM-R-OPEN-ORDERS", {}),
+                        deadline_ns=deadline,
+                    )
         except LinkFailureError as error:
             opener.go.set()
             await first
@@ -838,6 +848,63 @@ def test_si5_relay_loopback_delivers_fakebinance_frames_and_gaps(
         assert lost.connected is False
         assert isinstance(reopened, StreamState)
         assert reopened.connected is True
+
+
+@linux_only
+@pytest.mark.parametrize(
+    ("known", "same_boot", "expected"),
+    [(True, False, "SENT"), (False, False, "UNKNOWN"), (False, True, "NEVER_SENT")],
+)
+def test_core_status_reads_original_placement_from_reopened_sbox_journal(
+    tmp_path: Path, expected: str, *, known: bool, same_boot: bool
+) -> None:
+    from tests.safebox.gate.fakes import BOOT_A, BOOT_B, FakeClock, make_gate, own_id  # noqa: PLC0415
+    from trader_safebox.gate.journal import Journal, WriteAction, WriteKey, WriteState  # noqa: PLC0415
+    from trader_safebox.gate.relay import Relay, serve_sbox  # noqa: PLC0415
+    from trader_safebox.gate.verbs import WriteStatus  # noqa: PLC0415
+
+    clock = FakeClock()
+    directory = tmp_path / "journal"
+    gate = make_gate(directory, clock=clock)
+    original = own_id("ent")
+    raw = '{"orderId":77, "clientOrderId":"' + original + '"}'
+    key = WriteKey("BINANCE", "USD_M", "BTCUSDT", original)
+    try:
+        gate.journal.record(key, "place", WriteState.INTENT, action=WriteAction.PLACE)
+        gate.journal.record(
+            key, "place", WriteState.SENT, action=WriteAction.PLACE, status=200, body=raw
+        )
+        gate.journal.record(key, "cancel", WriteState.INTENT, action=WriteAction.CANCEL)
+        gate.journal.record(
+            key, "cancel", WriteState.SENT, action=WriteAction.CANCEL, status=400, body="{}"
+        )
+    finally:
+        gate.journal.close()
+    cid = original if known else own_id("ent", 2)
+    with closing(Journal(directory, boot_id=BOOT_B, clock=clock)) as restored:
+        handler = serve_sbox(gate.pipeline, Relay(), clock, {"write.status": WriteStatus(restored)})
+        sbox_end, core_end = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+        with sbox_end, core_end:
+            thread = threading.Thread(target=handler, args=(_lease(sbox_end),), daemon=True)
+            thread.start()
+            try:
+                read_opener = GatedOpener()
+                reader = SboxGateReader(read_opener, CLOCK, status_opener=PairOpener(core_end))
+                receipt = asyncio.run(
+                    reader.write_status(
+                        cid,
+                        BOOT_B if same_boot else BOOT_A,
+                        deadline_ns=CLOCK.monotonic_ns() + 10**10,
+                    )
+                )
+                assert receipt.client_id == cid
+                assert receipt.kind.value == expected
+                assert (receipt.status, receipt.body) == ((200, raw) if known else (None, None))
+                assert reader.connections == read_opener.peak == 0
+            finally:
+                core_end.close()
+                thread.join(5)
+        assert not thread.is_alive()
 
 
 class FakeBinanceReader:

@@ -13,7 +13,6 @@ from tests.safebox.gate.fakes import BOOT_A, BOOT_B, FakeClock, own_id
 from tests.safebox.guard import support
 from tests.safebox.guard.test_shell import world
 from trader_safebox.gate.journal import Journal, WriteAction, WriteKey, WriteState
-from trader_safebox.guard.accounting import PoolBalance
 from trader_safebox.guard.closed_results import (
     AllocatorState,
     Instrument,
@@ -23,7 +22,7 @@ from trader_safebox.guard.closed_results import (
 from trader_safebox.guard.economic_state import EconomicStore, control_of
 from trader_safebox.guard.money import Side, exact_decimal
 from trader_safebox.guard.shell import GuardShell, ReadAnswer, ReadRow
-from trader_safebox.guard.view import PositionRead
+from trader_safebox.guard.view import PositionRead, parse_equity
 from trader_safebox.ledger import Ledger
 from trader_safebox.wire import Family, MarginMode, Venue
 
@@ -485,6 +484,7 @@ def make_shell(
     closed: Fraction,
     *,
     deposit: bool = False,
+    observe_transfer: bool = False,
 ) -> GuardShell:
     rig = support.rig(venue)
     item = rig.runtime.venues[venue]
@@ -519,15 +519,18 @@ def make_shell(
         economic_store=store,
         ownership=journal,
     )
-    rig.clock.advance(3)
-    wallet = exact_decimal(200 - 3 - 10 * closed - F(1, 2) + (50 if deposit else 0))
-    if item.flex is None:
-        item.pools = (PoolBalance(pool_id=asset, wallet_usd=wallet, margin_balance_usd=wallet),)
-    else:
-        item.flex = replace(
-            item.flex, collateral_value=wallet, margin_equity=wallet, balance_value=wallet
-        )
-    item.equity_at_ns = item.positions_at_ns = rig.clock.now_ns
+    rig.clock.advance(4 if deposit else 3)
+    peer = rig.fakes[venue]
+    wallet = exact_decimal(200 - 3 - 10 * closed - F(1, 2))
+    if observe_transfer:
+        # Read the untransferred wallet after the final fill/fee. The transfer occurs
+        # in this native millisecond, followed by a separate funded account reading.
+        peer.balance = wallet
+        item.equity_read(parse_equity(venue, peer.equity_body()), rig.clock.now_ns)
+        rig.clock.advance(0.0002)
+    peer.balance = wallet + (50 if deposit else 0)
+    item.equity_read(parse_equity(venue, peer.equity_body()), rig.clock.now_ns)
+    item.positions_at_ns = rig.clock.now_ns
     item.positions = (
         {}
         if closed == 1
@@ -643,8 +646,10 @@ def test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
     store.entry_signing(venue, segment, symbol, ENTRY, arming=True)
     reader = packets(venue, support.NOW_NS // MS, closed)
     if deposit:
-        add_deposit(reader, support.NOW_NS // MS + 3000, closed)
-    shell = make_shell(venue, reader, store, journal, closed, deposit=deposit)
+        add_deposit(reader, support.NOW_NS // MS + 4000, closed)
+    shell = make_shell(
+        venue, reader, store, journal, closed, deposit=deposit, observe_transfer=deposit
+    )
     run_history_window(shell, reader)
     day = support.NOW_NS // 86_400_000_000_000
     expected = (-13 * closed - F(1, 2), -3 - 10 * closed - F(1, 2))

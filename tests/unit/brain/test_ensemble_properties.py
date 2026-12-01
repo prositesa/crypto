@@ -23,13 +23,16 @@ from decimal import Decimal
 from fractions import Fraction
 from typing import Any, Final
 
+import pytest
 from hypothesis import example, given
 from hypothesis import strategies as st
 
 from tests.unit.brain.discussion_builders import (
     ACCOUNT_2,
     CLIM,
+    EPISODE,
     OLD_PACK_REF,
+    PACK,
     PACK_REF,
     SUBJECT,
     SYMBOL,
@@ -40,20 +43,43 @@ from tests.unit.brain.discussion_builders import (
     role_answer,
     ruling,
 )
-from tests.unit.brain.pack_builders import ACCOUNT
-from trader_domain.brain_catalog import FAMILY_OF, Role
+from tests.unit.brain.pack_builders import ACCOUNT, ADVISOR, CYCLE, DECISION, call_request
+from tests.unit.brain.record_builders import ai_call
+from tests.unit.brain.test_budget import debit
+from tests.unit.brain.test_candidates import Chain, call_result
+from tests.unit.brain.test_debate import AT_NS, HAPPY_KEYS, default_reply, drive
+from tests.unit.brain.test_debate import EPISODE as DEBATE_EPISODE
+from trader.agent.brain.check import OutputCheck
+from trader.agent.brain.debate import decision_record
+from trader.agent.brain.discussion_engine import DiscussionRefusedError, episode_ledger
+from trader_domain.brain_catalog import FAMILY_OF, ProviderId, Role
 from trader_domain.brain_ensemble import (
+    DEFAULT_ROUTING,
     DecisionSource,
     OutcomeKind,
     PoolForecast,
     RoleAnswer,
+    RoleRouting,
     discussion_outcome,
     pool,
 )
-from trader_domain.brain_outputs import AdvisorV1, ObjectionLevel, Stance
+from trader_domain.brain_ids import request_id_of
+from trader_domain.brain_outputs import (
+    Abstain,
+    AdvisorV1,
+    DecisionAction,
+    DecisionV1,
+    ObjectionLevel,
+    Parsed,
+    SchemaMode,
+    Stance,
+    parse_output,
+)
+from trader_domain.brain_records import CheckStatus
 from trader_domain.brain_scoring import Probs
 from trader_domain.brain_wire import BrainReason
 from trader_domain.canonical_json import canonical_bytes
+from trader_domain.clock import ManualClock
 
 POOL_PROVIDERS: Final = (P.CLAUDE_CLI, P.AGY_CLI, P.CODEX_CLI, P.GROK_CLI, P.OLLAMA)
 CLOUD_PROVIDERS: Final = (P.CLAUDE_CLI, P.AGY_CLI, P.CODEX_CLI, P.GROK_CLI)
@@ -319,6 +345,91 @@ def test_e_when_every_answer_abstains_there_is_no_decision(answers: list[RoleAns
         result = discussion_outcome(case, pack_ref=PACK_REF, symbol=SYMBOL)
         assert result.kind is OutcomeKind.NO_DECISION
         assert (result.action, result.direction) == (None, None)
+
+
+@given(
+    seat=st.sampled_from(HAPPY_KEYS),
+    reason=st.sampled_from(
+        (BrainReason.INVALID_OUTPUT, BrainReason.UNGROUNDED_OUTPUT, BrainReason.LATE,
+         BrainReason.STALE_RESPONSE)
+    ),
+)
+def test_a_checked_abstention_in_its_discussion_round_cannot_cast_a_vote(
+    seat: tuple[int, Role, ProviderId], reason: BrainReason
+) -> None:
+    """HB3: a checked call binds its debit, its role/round and the final outcome."""
+    round_no, role, provider = seat
+    schema = DECISION if role is Role.FINAL else ADVISOR
+    original_id = request_id_of(EPISODE, role, provider, 0, round_no=round_no)
+    deadline = 20
+    request = call_request(PACK, schema, role).model_copy(
+        update={"request_id": original_id, "deadline_utc_ns": deadline}
+    )
+    clock = ManualClock(10)
+    checker = OutputCheck(request, PACK, clock, provider=provider, symbol=SYMBOL)
+    answer = ruling("NO_TRADE") if role is Role.FINAL else default_reply(role)
+    if reason is BrainReason.UNGROUNDED_OUTPUT:
+        answer = answer.model_copy(update={"pack_hash": OLD_PACK_REF})
+    raw = "{}" if reason is BrainReason.INVALID_OUTPUT else answer.model_dump_json()
+    received = deadline + 1 if reason is BrainReason.LATE else 12
+    result = call_result(original_id, raw, received).model_copy(
+        update={"provider_id": provider, "model": request.model_id}
+    )
+
+    scope = {
+        "request_id": original_id, "cycle_id": CYCLE, "episode_id": EPISODE, "symbol": SYMBOL,
+        "role": role, "round_no": round_no, "attempt": 0, "purpose": request.purpose,
+        "output_schema_id": schema, "pack_ref": request.pack_ref, "pack_sha256": request.pack_sha256,
+        "prompt_sha256": "a" * 64, "deadline_utc_ns": deadline,
+    }
+    first = debit(clock, **scope, provider_id=provider, model_id=request.model_id,
+                  charter_sha256="c" * 64)
+    # A future runner timestamp is stale until the owner's clock has reached it.
+    if reason is not BrainReason.STALE_RESPONSE:
+        clock.advance_ns(received - clock.now_utc_ns())
+    checked = checker.check(result)
+    assert isinstance(checked, Abstain)
+    assert checked.reason is reason
+    chain = Chain()
+    chain.add(first)
+    chain.add(ai_call(**scope, result=result, at_utc_ns=clock.now_utc_ns(),
+                      check=CheckStatus.ABSTAIN, check_reason=checked.reason,
+                      check_message=checked.message))
+    (absent,) = episode_ledger(chain.entries, EPISODE).answers
+    assert absent.request_id == original_id and absent.reason is reason and absent.answer is None
+
+    if reason is BrainReason.INVALID_OUTPUT:
+        repair_id = request_id_of(EPISODE, role, provider, 1, round_no=round_no)
+        repair = first.model_copy(
+            update={"request_id": repair_id, "attempt": 1, "at_utc_ns": clock.now_utc_ns()}
+        )
+        chain.add(repair)
+        assert episode_ledger(chain.entries, EPISODE).dispatches == (first, repair)
+        chain.add(repair)
+        with pytest.raises(DiscussionRefusedError, match="DISCUSSION_DUPLICATE_DISPATCH"):
+            episode_ledger(chain.entries, EPISODE)
+        with pytest.raises(ValueError, match="attempt must be an integer"):
+            request_id_of(EPISODE, role, provider, 2, round_no=round_no)
+
+    routing = RoleRouting({**DEFAULT_ROUTING.chains, role: (provider,)})
+    trace = drive({seat: absent.reason}, routing=routing)
+    assert seat in trace.keys
+    recorded = decision_record(DEBATE_EPISODE, trace.ended, at_utc_ns=AT_NS).outcome
+    assert all(vote.request_id != original_id for vote in recorded.votes)
+    if role is Role.FINAL:
+        assert (recorded.kind, recorded.action, recorded.final) == (
+            OutcomeKind.NO_DECISION, None, None
+        )
+        positive = parse_output(
+            ruling("NO_TRADE").model_dump_json(), schema, request, PACK,
+            mode=SchemaMode.NATIVE, symbol=SYMBOL,
+        )
+        assert isinstance(positive, Parsed) and isinstance(positive.answer, DecisionV1)
+        final_trace = drive({seat: positive.answer}, routing=routing)
+        decided = decision_record(DEBATE_EPISODE, final_trace.ended, at_utc_ns=AT_NS).outcome
+        assert (decided.kind, decided.action, decided.source) == (
+            OutcomeKind.DECIDED, DecisionAction.NO_TRADE, DecisionSource.FINAL
+        )
 
 
 @given(discussions, st.text(max_size=60))

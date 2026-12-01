@@ -4598,23 +4598,121 @@ def _public_source_metadata(
     return _PublicSource(head, tree, rows, public, index, ignored, omit_bootstrap)
 
 
+def _public_git_batch(  # noqa: C901, PLR0912, PLR0915 -- One process/pipe ownership lifetime.
+    rows: tuple[tuple[str, str, str], ...],
+) -> dict[str, bytes]:
+    """Load one admitted OID at a time from one owned Git process."""
+    argv = ["git", "-C", str(ROOT), "cat-file", "--batch"]
+    try:
+        child = subprocess.Popen(
+            argv,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"},
+        )
+    except OSError as error:
+        raise InfraError("installed-role Git input unavailable") from error
+    stdin = cast("IO[bytes]", child.stdin)
+    stdout = cast("IO[bytes]", child.stdout)
+    stderr = cast("IO[bytes]", child.stderr)
+    diagnostic = bytearray()
+    stderr_failures: list[BaseException] = []
+    file_limit = 32 * 1024 * 1024
+    total_limit = 256 * 1024 * 1024
+
+    def drain_stderr() -> None:
+        try:
+            while chunk := stderr.read(65536):
+                diagnostic.extend(chunk[: max(0, file_limit - len(diagnostic))])
+        except BaseException as error:  # noqa: BLE001 -- Report pipe failures to the owner.
+            stderr_failures.append(error)
+
+    stderr_reader = threading.Thread(target=drain_stderr, name="public-git-stderr")
+    stderr_started = False
+    failure: BaseException | None = None
+    cleanup_failures: list[BaseException] = []
+    source: dict[str, bytes] = {}
+    size = 0
+    try:
+        stderr_reader.start()
+        stderr_started = True
+        for name, _mode, oid in rows:
+            stdin.write(oid.encode("ascii") + b"\n")
+            stdin.flush()
+            # The largest valid header is the OID, type, maximum size, and LF.
+            header_limit = len(oid) + len(b" blob ") + len(str(file_limit)) + 1
+            header = stdout.readline(header_limit + 1)
+            prefix = oid.encode("ascii") + b" blob "
+            count = header.removeprefix(prefix).removesuffix(b"\n")
+            if (
+                not header.startswith(prefix)
+                or not header.endswith(b"\n")
+                or len(header) > header_limit
+                or not count.isdigit()
+            ):
+                raise InfraError("public source Git batch header refused")  # noqa: TRY301
+            length = int(count)
+            size += length
+            if length > file_limit or size > total_limit:
+                raise InfraError("public source content bound refused")  # noqa: TRY301
+            data = stdout.read(length)
+            if len(data) != length or stdout.read(1) != b"\n":
+                raise InfraError("public source Git batch frame refused")  # noqa: TRY301
+            blob = b"blob " + str(len(data)).encode("ascii") + b"\0" + data
+            if hashlib.sha1(blob, usedforsecurity=False).hexdigest() != oid:
+                raise InfraError("public source immutable OID changed")  # noqa: TRY301
+            source[name] = data
+        stdin.close()
+        if stdout.read(1):
+            raise InfraError("public source Git batch trailing output")  # noqa: TRY301
+        if child.wait() != 0:
+            raise subprocess.CalledProcessError(child.returncode, argv)  # noqa: TRY301
+    except BaseException as error:  # noqa: BLE001 -- Cleanup preserves interruption too.
+        failure = error
+    finally:
+        if failure is not None and child.poll() is None:
+            try:
+                child.kill()
+            except BaseException as error:  # noqa: BLE001 -- Continue all retirement steps.
+                cleanup_failures.append(error)
+        for stream in (stdin, stdout):
+            try:
+                stream.close()
+            except BaseException as error:  # noqa: BLE001 -- Continue all retirement steps.
+                cleanup_failures.append(error)
+        try:
+            child.wait()
+        except BaseException as error:  # noqa: BLE001 -- Preserve primary and reap failure.
+            cleanup_failures.append(error)
+        try:
+            if stderr_started:
+                stderr_reader.join()
+            stderr.close()
+        except BaseException as error:  # noqa: BLE001 -- Preserve original failure.
+            cleanup_failures.append(error)
+        cleanup_failures.extend(stderr_failures)
+    if cleanup_failures:
+        raise BaseExceptionGroup(
+            "public Git batch retirement",
+            ([failure] if failure is not None else []) + cleanup_failures,
+        )
+    if isinstance(failure, subprocess.CalledProcessError):
+        failure.stderr = bytes(diagnostic)
+    if isinstance(failure, (OSError, subprocess.CalledProcessError)):
+        raise InfraError("installed-role Git input unavailable") from failure
+    if failure is not None:
+        raise failure
+    return source
+
+
 def _public_source_bytes(sealed: _PublicSource) -> dict[str, bytes]:
     """Only admitted immutable OIDs reach a literal blob loader; no Git pathspec."""
     if _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip() != sealed.head:
         raise InfraError("public source HEAD changed before content capture")
     if _public_source_metadata(omit_bootstrap=sealed.omit_bootstrap) != sealed:
         raise InfraError("public source metadata changed before content capture")
-    source: dict[str, bytes] = {}
-    size = 0
-    for name, _mode, oid in sealed.public:
-        data = _role_git_bytes("cat-file", "blob", oid)
-        size += len(data)
-        if len(data) > 32 * 1024 * 1024 or size > 256 * 1024 * 1024:
-            raise InfraError("public source content bound refused")
-        blob = b"blob " + str(len(data)).encode("ascii") + b"\0" + data
-        if hashlib.sha1(blob, usedforsecurity=False).hexdigest() != oid:
-            raise InfraError("public source immutable OID changed")
-        source[name] = data
+    source = _public_git_batch(sealed.public)
     if _public_source_metadata(omit_bootstrap=sealed.omit_bootstrap) != sealed:
         raise InfraError("public source metadata changed after content capture")
     return source

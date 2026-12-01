@@ -154,6 +154,7 @@ from trader_domain.paper_financial import (
     policy_hash,
 )
 from trader_domain.paper_native_flat import NativeFlatCapital, NativeFlatInstrumentGenesis
+from trader_domain.paper_observation import PaperFinancialUnavailableError
 from trader_domain.paper_ports import (
     PaperContractPrint,
     PaperDelivery,
@@ -264,7 +265,7 @@ _PRIMARY_CAPTURE_FIELDS = (
 )
 
 
-class NativePaperFinancialUnavailableError(ValueError):
+class NativePaperFinancialUnavailableError(PaperFinancialUnavailableError):
     """Actual provenance/lifetime/current facts unavailable; never an empty fallback."""
 
 

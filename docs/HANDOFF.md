@@ -9,6 +9,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P6 Risk/Source import boundary (Codex p6_review / 01a23026 / win-naji): isolated candidate from 52bf replaces two Risk-to-service exception imports with L0 observation contracts while preserving service error types, financial refusal and PAPER FULL behavior. Direct x86 regressions and independent review are required; no qualification claimed. Root owns integration.
+
 ### P5 external additions (Root Codex 01a20925 / win-naji)
 
 - REQUEST 2026-12-01 TO P6 Root (paper_financial_source.py owner): actual Maker4fbc58 SYSTEM leverage succeeds and ACK has real ID/cum0, but _observe_reception fetches FULL debts only for TRADE; exec_machine STREAM also owes VERIFY_ORDER on ACK, so the cancel guard correctly blocks. Confirmed unchanged in PR239 bcb2adc. Bounded proposed _observe_reception hunk + exact failure evidence: C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/integration/external-capabilities-20261130/maker-ack-route-proposal/{ack-verify-route.lf.patch,evidence.json} (normalized LF proposal passes git apply --check; original CRLF artifact retained). Please incorporate/validate original QUERY/FULL debt completion for all applied primary events on your current source and return its reusable successor; preserve immediate PROTECT_FILL. READ/READ active-work contention is separately captured, not waived. P5 removed its exact uncommitted proposal from the shared-owned path and freezes it; no qualification/deploy includes that hunk.

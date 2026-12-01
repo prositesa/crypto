@@ -32,7 +32,7 @@ result names are in `exit-checks-proposed.md`.
 
 ## Evidence retained for acceptance
 
-Current diagnostic source reconciliation (2026-12-01) remains separate from acceptance. Native capability f0cd passed on Root/aarch64/Python3.14.8 with private mount, tmpfs read/write/unmount and PID1 child observations; cleanup and source identity are proven, archive `ec58d2ff505927327ee87db888a1783261e34bbaea841b07477e48c5ff9e30d7`. This establishes OS capability, not installed IMAGE or exclusive DATA. The earlier UNKNOWN attempt remains unchanged. The genuine 996f67ac native venv was built through ordinary gate A on ae8e (618 passed, one docstring host-scanner failure); the test-only correction is pending failed/affected checks.
+Current diagnostic source reconciliation (2026-12-01) remains separate from acceptance. Native capability f0cd passed on Root/aarch64/Python3.14.8 with private mount, tmpfs read/write/unmount and PID1 child observations; cleanup and source identity are proven, archive `ec58d2ff505927327ee87db888a1783261e34bbaea841b07477e48c5ff9e30d7`. This establishes OS capability, not installed IMAGE or exclusive DATA. The earlier UNKNOWN attempt remains unchanged. The genuine 996f67ac native venv was built through ordinary gate A on ae8e (618 passed, one docstring host-scanner failure); the test-only correction31f retained executable-host checks and passed its affected x86/native controls (2 each). This does not qualify the final image.
 
 Each line is one real result. Archives live under `.cache/integration/run-logs/` and
 `.cache/integration/diagnostics/`; every one was byte-verified and its owned worktree removed.
@@ -164,16 +164,22 @@ Pairing, mail, isolation and U26 use the executor map above. Deployment remains 
 
 ## Open work
 
-- First prerequisite: PR239 per-venue risk/HUMAN-WAITS on main, then one ordinary main merge
-  into PR217 with the existing audit fixes; Codex owns this under P6-ALL-TO-CODEX-20261129,
-  without a Claude ACK. Preserve current main source and only the required P6 hunks.
-- PR239 exact 52bf72685b20c5be6a90872b6d5e046986bd32c3 has pre-gate GREEN and its selected
-  x86 B QUAL-P6-RISK-52BF72-XB is running; native acceptance remains OPEN. The seven integrated
-  source findings are CLOSED within their recorded limits, including genuine QUERY/FULL ACK
-  completion and rejection of UNKNOWN guard-close receipts as protection. The interrupted EA44
-  B remains terminality-unproven; its missing result is never reused as GREEN. Prior wire282,
-  notices71, metadata56, catalog41, durable guard28, cash/history/publisher41 and repair138
-  diagnostic passes retain their own exact-source archives; they are not phase qualification.
+- The ordinary integration carrier is `cc7a9986d9` (not an accepted release). It contains
+  PR217/PR239, current main0c38, reviewed TLS/fixture retirement, Root/SafeBox lifetime,
+  atomic original account-clock evidence, the recovered review packet and async/native Charter
+  binding. Core profile/Guard/ceiling/staged startup joins are being integrated separately;
+  callback registration alone does not prove the producer is available.
+- PR239 exact52bf completed its selected x86 B RED: 41912 passed, 371 failed, one error,
+  one native-only skip and one unexplained deselection. Its clean frozen source and archive
+  `1cc1419742ea39f681eab179e27b50e47f4ece5359fee1d92324983aaf99d535` remain original evidence.
+  This is not the final whole P6 train. The funding GENESIS successor bb9 passed its three
+  affected controls; the earlier interleaving repair and unrelated successes keep their own
+  identities. No RED/UNKNOWN receipt is relabelled as GREEN.
+- Current four-file recovery typing checks are strict GREEN after56e/9c99; the existing
+  affected producer/Store/recon diagnostic passed26 (archive
+  `54002a88ccc36b7efd6fa958cc555defb1428fea5f4906c4f010cfb8434acf9a`).
+  Source repairs retain strict decoding, original deadlines and actual Store ownership.
+  This is not formal or native acceptance.
 - Lost-PRIMARY recovery follows P6-ORPHAN-TEMP-PROTECT-BRAIN-REVIEW-20261201, published on main
   ec3eb9b012ae26e8ef8d391d904056535deb0bd1: immediate temporary exchange-side stop within the
   approved risk limits, then the brains decide stop/close/re-study. Account adoption, normal
@@ -218,9 +224,11 @@ Pairing, mail, isolation and U26 use the executor map above. Deployment remains 
   moved to `tests/support/portal_http_app.py`; native launch still uses `create_app` and actual
   TLS/custody. The unused `BoundState.table` payload and the two released empty Brain owner
   definitions/call sites are removed, preserving binding/pins verification and actual health.
-  Static checks passed; this slice still needs focused Linux evidence and the same integrated
-  review continuation. P6C-10 TLS fallback/`tls_directory` remains for its real consumer migration;
-  the currently used bundle scripts and Portal CA issuer are not treated as dead code.
+  The four retired-buffer fixture callers were corrected in3cf and the integrated source review
+  closed that bounded finding. TLS fallback/`tls_directory` is retired in reviewed bff; the native
+  export/fixture repair is in41f. Their component diagnostics keep their original identities;
+  actual FD7/Portal and final-source native qualification remain OPEN. Current bundle scripts
+  and the Portal CA issuer remain live consumers.
 - The empty `PortalSecurity._check` and its eleven callers plus the HTTP no-op call were already
   removed in the earlier join preview; the real `_HTTP._check` closed-lifetime guard remains.
   Its Linux mechanics and independent source review retain their original identities.

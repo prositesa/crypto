@@ -1527,10 +1527,7 @@ def _pty_script(*, expected_reason: str) -> str:
         )
     elif expected_reason == "TIMEOUT":
         prefix += (
-            "grandchild = os.fork()\n"
-            "if grandchild == 0:\n"
-            "    signal.pause()\n"
-            "    sys.exit(0)\n"
+            "grandchild = os.fork()\nif grandchild == 0:\n    signal.pause()\n    sys.exit(0)\n"
         )
     else:
         prefix += "grandchild=0\n"
@@ -2203,7 +2200,9 @@ def _native_cleanup_main() -> None:
     fixture = _root_fixture()
     library = ctypes.CDLL(None, use_errno=True)
     assert library.prctl(36, 1, 0, 0, 0) == 0
-    fixture.binary.write_text(_pty_script(cancel=True), encoding="utf-8", newline="\n")
+    fixture.binary.write_text(
+        _pty_script(expected_reason="CANCELLED"), encoding="utf-8", newline="\n"
+    )
     report_read, report_write = os.pipe2(os.O_CLOEXEC)
     client: int | None = None
     path = fixture.root / "cleanup.sock"
@@ -2465,7 +2464,7 @@ def _native_lifecycle_main() -> None:
     other_home = fixture.root / "home/agy"
     other_home.mkdir(mode=0o700)
     os.chown(other_home, 1102, 1102)
-    script = _pty_script(cancel=True).replace(
+    script = _pty_script(expected_reason="CANCELLED").replace(
         "'uid':os.getuid()", "'worker':os.getppid(),'uid':os.getuid()", 1
     )
     fixture.binary.write_text(script, encoding="utf-8", newline="\n")

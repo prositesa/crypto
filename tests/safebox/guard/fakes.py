@@ -141,6 +141,7 @@ class FakeVenue:
             items = [
                 {
                     "symbol": p.symbol,
+                    "positionIdx": 0,
                     "side": "Buy" if p.qty > 0 else "Sell",
                     "size": str(abs(p.qty)),
                     "avgPrice": str(p.entry),
@@ -151,7 +152,7 @@ class FakeVenue:
                 }
                 for p in rows
             ]
-            return json.dumps({"retCode": 0, "result": {"list": items}})
+            return json.dumps({"retCode": 0, "result": {"list": items, "nextPageCursor": ""}})
         if self.venue is Venue.OKX:
             items = [
                 {

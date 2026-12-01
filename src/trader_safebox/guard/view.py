@@ -375,18 +375,40 @@ def _side(fields: PositionFields, row: Mapping[str, object], qty: Decimal) -> Si
     return fields.sides[text]
 
 
-def parse_positions(venue: Venue, body: bytes | str) -> tuple[PositionRead, ...]:
+def parse_positions(venue: Venue, body: bytes | str) -> tuple[PositionRead, ...]:  # noqa: C901 -- Validate each of the four original venue formats in one complete position read.
     """The open positions of one venue from its own signed read (zero rows dropped)."""
     fields = POSITION_FIELDS[venue]
+    document = _document(body)
+    if venue is Venue.BYBIT:
+        result = _walk(document, ("result",))
+        if not isinstance(result, dict) or result.get("nextPageCursor") != "":
+            raise ViewError("the position read is not a complete native page")
     found: list[PositionRead] = []
-    for row in _rows(_document(body), fields.rows):
+    symbols: set[str] = set()
+    for row in _rows(document, fields.rows):
         symbol = row.get(fields.symbol)
         if not isinstance(symbol, str) or not symbol:
             raise ViewError("a position names its symbol")
+        if venue is Venue.BINANCE and row.get("positionSide") != "BOTH":
+            raise ViewError("the position side is not one-way")
+        if venue is Venue.BYBIT and (
+            type(row.get("positionIdx")) is not int or row["positionIdx"] != 0
+        ):
+            raise ViewError("the position index is not one-way")
+        if venue is Venue.OKX and row.get("posSide") != "net":
+            raise ViewError("the position side is not net")
         qty = _required(row, fields.qty)
+        if fields.side is not None and qty < 0:
+            raise ViewError("a position's unsigned size is negative")
         side = _side(fields, row, qty)
         if qty == 0 or side is None:
             continue
+        if symbol in symbols:
+            raise ViewError("a position read repeats an open symbol")
+        symbols.add(symbol)
+        entry = _required(row, fields.entry)
+        if entry <= 0:
+            raise ViewError("an open position needs a positive entry")
         leverage = _number(row, fields.leverage)
         mode_text = None if fields.margin_mode is None else row.get(fields.margin_mode)
         mode = None
@@ -398,7 +420,7 @@ def parse_positions(venue: Venue, body: bytes | str) -> tuple[PositionRead, ...]
                 symbol=symbol,
                 side=side,
                 qty=abs(qty),
-                entry=_required(row, fields.entry),
+                entry=entry,
                 liquidation=None if liquidation is None or liquidation <= 0 else liquidation,
                 margin_usd=_number(row, fields.margin) or Decimal(0),
                 leverage=None if leverage is None else int(leverage),

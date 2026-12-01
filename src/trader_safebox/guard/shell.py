@@ -3894,7 +3894,7 @@ class GuardProtectSteps:
     def __init__(self, shell: GuardShell) -> None:
         self._shell = shell
 
-    def restore(self, venue: Venue) -> VenueRestore:
+    def restore(self, venue: Venue) -> VenueRestore:  # noqa: C901, PLR0912 -- Keep signed-position restoration and its durable proof checks in one operation.
         shell = self._shell
         now = shell.now_ns()
         landed = all(
@@ -3915,9 +3915,46 @@ class GuardProtectSteps:
             except sqlite3.Error as error:
                 raise ProtectError("the durable position proof could not be read") from error
             declared = proof.declared or proof.price
+            with shell.runtime.locked():
+                original = item.positions.get(symbol)
+                meta = item.meta.get(symbol)
+            if original is not None and meta is None:
+                raise ProtectError("the signed position has no instrument terms")
+            if (
+                declared is None
+                and original is not None
+                and meta is not None
+                and shell.economic_store is not None
+            ):
+                try:
+                    declarations = shell.economic_store.entry_stops(
+                        venue, _segment(venue, symbol), symbol
+                    )
+                except (sqlite3.Error, EconomicStateError) as error:
+                    raise ProtectError(
+                        "the retained entry declarations could not be read"
+                    ) from error
+                # The account is the bot's. A surviving declaration supplies a
+                # price, not ownership; prefer the tightest retained loss-side
+                # stop and let B1's ordinary mark-through rule handle gaps.
+                loss_side = tuple(
+                    price
+                    for price in declarations
+                    if (
+                        price < original.entry
+                        if original.side is Side.LONG
+                        else price > original.entry
+                    )
+                )
+                if loss_side:
+                    declared = max(loss_side) if original.side is Side.LONG else min(loss_side)
             with shell.locked(), shell.runtime.locked():
                 if stars.proof(*key) != proof:
                     raise ProtectError("the durable position proof changed during restore")
+                if item.positions.get(symbol) != original:
+                    raise ProtectError("the signed position changed during restore")
+                if item.meta.get(symbol) != meta:
+                    raise ProtectError("the instrument terms changed during restore")
                 if symbol in item.positions:
                     if declared is not None:
                         item.ours.add(symbol)
@@ -3983,7 +4020,10 @@ class GuardProtectSteps:
                 for symbol, proof in observed.items()
                 if proof.declared is not None or proof.price is not None
             }
-            if owned != item.ours & item.positions.keys():
+            # The trading account belongs to the bot. An unrecognized signed
+            # position cannot disappear from the protect-phase census simply
+            # because its local ownership/protection declaration was lost.
+            if owned != item.positions.keys() or owned != item.ours & item.positions.keys():
                 return False
             held = shell.held_positions(venue)
             now = shell.now_ns()

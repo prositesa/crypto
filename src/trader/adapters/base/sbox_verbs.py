@@ -37,11 +37,16 @@ from typing import Final, Protocol
 
 from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
 from trader_domain.clock import Clock
+from trader_domain.exec_ids import OWN_CLIENT_ID_RE
 from trader_domain.guard_wire import GateOutcome, WireError, decode
 from trader_domain.venues import VenueId
 
 READ_VERB: Final = "gate.read"
 STREAM_VERB: Final = "stream.attach"
+STATUS_VERB: Final = "write.status"
+_BOOT_ID: Final = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", re.ASCII)
+_HTTP_MIN: Final = 100
+_HTTP_MAX: Final = 599
 FRAME_CAP_BYTES: Final = 65_536
 """sbox.sock's frame cap (peers.toml max_frame_bytes; conn.py REPLY_CAP_BYTES)."""
 MAX_PARAMS: Final = 32
@@ -227,6 +232,54 @@ def decode_read_answer(body: bytes, request_id: str) -> GateOutcome:
     return result
 
 
+class WriteStatusKind(StrEnum):
+    SENT = "SENT"
+    NEVER_SENT = "NEVER_SENT"
+    UNKNOWN = "UNKNOWN"
+
+
+@dataclass(frozen=True, slots=True)
+class WriteStatusReceipt:
+    """Original journal response to the client's status lookup."""
+
+    client_id: str
+    kind: WriteStatusKind
+    status: int | None
+    body: str | None
+
+
+def _write_status_body(client_id: str, tx2_boot_id: str) -> bytes:
+    if (
+        type(client_id) is not str
+        or OWN_CLIENT_ID_RE.fullmatch(client_id) is None
+        or type(tx2_boot_id) is not str
+        or _BOOT_ID.fullmatch(tx2_boot_id) is None
+    ):
+        raise VerbRefusedError("SBOX_WRITE_STATUS_REQUEST_REFUSED")
+    return _outer(STATUS_VERB, {"client_id": client_id, "tx2_boot_id": tx2_boot_id})
+
+
+def _decode_write_status(body: bytes, client_id: str) -> WriteStatusReceipt:
+    payload = _payload_of(body, STATUS_VERB) if type(body) is bytes else None
+    if (
+        payload is None
+        or set(payload) != {"body", "client_id", "kind", "status"}
+        or payload["client_id"] != client_id
+    ):
+        raise VerbRefusedError("SBOX_WRITE_STATUS_ANSWER_REFUSED")
+    kind, status, raw = payload["kind"], payload["status"], payload["body"]
+    if (
+        kind == "SENT"
+        and type(status) is int
+        and _HTTP_MIN <= status <= _HTTP_MAX
+        and type(raw) is str
+    ):
+        return WriteStatusReceipt(client_id, WriteStatusKind.SENT, status, raw)
+    if kind in ("UNKNOWN", "NEVER_SENT") and type(kind) is str and status is None and raw is None:
+        return WriteStatusReceipt(client_id, WriteStatusKind(kind), None, None)
+    raise VerbRefusedError("SBOX_WRITE_STATUS_ANSWER_REFUSED")
+
+
 class SboxGateReader:
     """gate.read on a fresh authenticated connection per read, bounded by the caller deadline.
 
@@ -236,11 +289,17 @@ class SboxGateReader:
     past its deadline fails at CONNECT: nothing was sent."""
 
     def __init__(
-        self, opener: LinkOpener, clock: Clock, *, max_connections: int = READ_CONNECTIONS_MAX
+        self,
+        opener: LinkOpener,
+        clock: Clock,
+        *,
+        max_connections: int = READ_CONNECTIONS_MAX,
+        status_opener: LinkOpener | None = None,
     ) -> None:
         if type(max_connections) is not int or not 1 <= max_connections <= READ_CONNECTIONS_MAX:
             raise ValueError("gate.read connections are 1 to READ_CONNECTIONS_MAX")
         self._opener = opener
+        self._status_opener = status_opener
         self._clock = clock
         self._slots = asyncio.Semaphore(max_connections)
         self._open = 0
@@ -260,6 +319,32 @@ class SboxGateReader:
         if type(deadline_ns) is not int or deadline_ns <= 0:
             raise VerbRefusedError("SBOX_DEADLINE_REFUSED")
         body = read_request_body(request)
+        return await self._request(
+            self._opener,
+            body,
+            deadline_ns,
+            lambda answer: decode_read_answer(answer, request.request_id),
+        )
+
+    async def write_status(
+        self, client_id: str, tx2_boot_id: str, *, deadline_ns: int
+    ) -> WriteStatusReceipt:
+        """Read an original placement receipt on the same bounded pool as gate.read."""
+        if type(deadline_ns) is not int or deadline_ns <= 0:
+            raise VerbRefusedError("SBOX_DEADLINE_REFUSED")
+        body = _write_status_body(client_id, tx2_boot_id)
+        if self._status_opener is None:
+            raise LinkFailureError(LinkPhase.CONNECT, "STATUS_UNAVAILABLE")
+        return await self._request(
+            self._status_opener,
+            body,
+            deadline_ns,
+            lambda answer: _decode_write_status(answer, client_id),
+        )
+
+    async def _request[T](
+        self, opener: LinkOpener, body: bytes, deadline_ns: int, decode_answer: Callable[[bytes], T]
+    ) -> T:
         try:
             async with asyncio.timeout(self._remaining_s(deadline_ns)):
                 await self._slots.acquire()
@@ -267,25 +352,25 @@ class SboxGateReader:
             raise LinkFailureError(LinkPhase.CONNECT, "DEADLINE") from None
         self._open += 1
         try:
-            return await self._exchange(request, body, deadline_ns)
+            return await self._exchange(opener, body, deadline_ns, decode_answer)
         finally:
             self._open -= 1
             self._slots.release()
 
-    async def _exchange(
-        self, request: GateReadRequest, body: bytes, deadline_ns: int
-    ) -> GateOutcome:
+    async def _exchange[T](
+        self, opener: LinkOpener, body: bytes, deadline_ns: int, decode_answer: Callable[[bytes], T]
+    ) -> T:
         phase = LinkPhase.CONNECT
         reason = "IO"
         link: FrameLink | None = None
         try:
             async with asyncio.timeout(self._remaining_s(deadline_ns)):
-                link = await self._opener.open(deadline_ns=deadline_ns)
+                link = await opener.open(deadline_ns=deadline_ns)
                 phase = LinkPhase.WRITE
                 await link.send(body)
                 phase = LinkPhase.READ
                 answer = await link.receive()
-            return decode_read_answer(answer, request.request_id)
+            return decode_answer(answer)
         except VerbRefusedError:
             reason = "PROTOCOL"
         except TimeoutError:

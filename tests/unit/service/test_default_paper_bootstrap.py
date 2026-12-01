@@ -727,10 +727,16 @@ async def _retire_failed_test_graph(owner: ProductionExecutionBootstrap) -> None
     assert not owner._paper_public_read.cancelled()
     assert owner._paper_public_read.exception() is None
     await owner.quiesce_reconciliation()
-    owner.streams.close()
+    await owner._guard_facts.close()
+    await owner.streams.reap()
     for registry in owner._registries.values():
         await registry.close()
-    for channel in (owner._stream_opener, owner._read_opener):
+    for channel in (
+        owner._stream_opener,
+        owner._read_opener,
+        owner._status_opener,
+        owner._charter_opener,
+    ):
         await channel.close()
     await owner._profile.close()
     for job in (owner._inputs_job, owner._restore, owner._preflight_job):

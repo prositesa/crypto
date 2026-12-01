@@ -255,7 +255,11 @@ class CeilingsGet:
         self, lease: AcceptedConnection, payload: Mapping[str, object]
     ) -> Mapping[str, object] | None:
         del lease
-        return None if payload else numbers_answer(self._consent)
+        if not payload:
+            return numbers_answer(self._consent)
+        if set(payload) == {"view"} and payload["view"] is True:
+            return self._consent.ceilings.view_document()
+        return None
 
 
 class MailSend:

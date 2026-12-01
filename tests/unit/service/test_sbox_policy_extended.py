@@ -16,7 +16,9 @@ from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import SystemClock
 
 
-@pytest.mark.parametrize("purpose", ["charter.get", "guard.facts", "guard.leverage_bound"])
+@pytest.mark.parametrize(
+    "purpose", ["charter.get", "guard.facts", "guard.leverage_bound", "ceilings.get"]
+)
 def test_new_purpose_requires_explicit_v3_publication(
     purpose: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -34,6 +36,7 @@ def test_new_purpose_requires_explicit_v3_publication(
             "charter.get",
             "guard.facts",
             "guard.leverage_bound",
+            "ceilings.get",
         ],
     }
 
@@ -78,3 +81,37 @@ def test_bootstrap_owns_and_retires_its_original_charter_opener(tmp_path: Path) 
         assert owner.workers_retired
     finally:
         store.close()
+
+
+def test_stream_capability_is_taken_from_same_protected_policy_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clock = SystemClock()
+    owner = NativeImageChannelProfile(settings_at(tmp_path), clock)
+    original_v1 = canonical_bytes(sbox_channel._policy_body(write_status=False)) + b"\n"
+    original_v2 = canonical_bytes(sbox_channel._policy_body()) + b"\n"
+    explicit_v3 = canonical_bytes(sbox_channel._policy_body(extended=True)) + b"\n"
+    publication = [original_v1]
+    calls: list[bytes] = []
+
+    def read() -> bytes:
+        calls.append(publication[0])
+        return publication[0]
+
+    monkeypatch.setattr(sbox_channel, "_fixed_policy_read", read)
+
+    async def scenario() -> None:
+        try:
+            for raw, expected in ((original_v1, False), (original_v2, False), (explicit_v3, True)):
+                publication[0] = raw
+                deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                profile, permitted = await owner._profile_and_guard(
+                    deadline_ns=deadline, purpose="stream.attach"
+                )
+                assert profile is not None
+                assert permitted is expected
+            assert calls == [original_v1, original_v2, explicit_v3]
+        finally:
+            await owner.close()
+
+    asyncio.run(scenario())

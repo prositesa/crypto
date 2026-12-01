@@ -2683,6 +2683,7 @@ def _channel_bytes(*, write_status: bool, extended: bool = False) -> bytes:
                         "charter.get",
                         "guard.facts",
                         "guard.leverage_bound",
+                        "ceilings.get",
                     ]
                     if extended
                     else ["gate.read", "stream.attach", "write.status"]

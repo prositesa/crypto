@@ -35,6 +35,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Final
 
+from trader_safebox import wire
 from trader_safebox.guard.accounting import HARD_LEVERAGE_MAX
 from trader_safebox.guard.money import GuardInputError
 from trader_safebox.guard.rules import FUTURES_FAMILIES, CeilingDefaults, parse_ceiling_defaults
@@ -608,6 +609,26 @@ class CeilingStore:
 
     def numbers(self) -> CeilingSet:
         return self._current[1]
+
+    def view_document(self) -> dict[str, object]:
+        """One original view and the exact ledger-hashed numbers and constants."""
+        view, numbers = self._current
+        band = view.band_tol_bps
+        if type(band) is not BandToleranceRule:
+            raise CeilingError("current ceiling constants unavailable")
+        constants = GuardConstants(
+            f_v=view.f_v,
+            slippage_allowance=view.slippage_allowance,
+            m_min=view.m_min,
+            band_tol=band,
+        )
+        if _set_sha256(constants, numbers) != view.sha256:
+            raise CeilingError("current ceiling hash differs from its original inputs")
+        return {
+            "view": json.loads(wire.encode(view)),
+            "numbers": document_of(numbers),
+            "constants": _constants_document(constants),
+        }
 
     def save(self, tx: LedgerTx, numbers: CeilingSet, *, consent_id: str) -> Saved:
         """His Save inside ``tx`` (consent/live.py's transaction, which also rebinds his consent

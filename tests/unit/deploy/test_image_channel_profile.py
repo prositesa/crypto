@@ -38,6 +38,7 @@ EXPECTED = {
         "charter.get",
         "guard.facts",
         "guard.leverage_bound",
+        "ceilings.get",
     ],
 }
 

@@ -91,6 +91,7 @@ def _policy_body(*, write_status: bool = True, extended: bool = False) -> dict[s
                 "charter.get",
                 "guard.facts",
                 "guard.leverage_bound",
+                "ceilings.get",
             ]
             if extended
             else ["gate.read", "stream.attach", "write.status"]
@@ -109,7 +110,7 @@ def _policy_bytes(
     raw: bytes, *, require_write_status: bool = False, purpose: str | None = None
 ) -> bool:
     # A protected old publication grants only its originally named purposes.
-    if type(raw) is not bytes:
+    if type(raw) is not bytes or (purpose is not None and type(purpose) is not str):
         return False
     if purpose not in {
         None,
@@ -119,9 +120,10 @@ def _policy_bytes(
         "charter.get",
         "guard.facts",
         "guard.leverage_bound",
+        "ceilings.get",
     }:
         return False
-    if purpose in {"charter.get", "guard.facts", "guard.leverage_bound"}:
+    if purpose in {"charter.get", "guard.facts", "guard.leverage_bound", "ceilings.get"}:
         return raw == _EXTENDED_POLICY
     return raw in (_EXTENDED_POLICY, _STATUS_POLICY) or (
         not require_write_status and purpose != "write.status" and raw == _LEGACY_POLICY
@@ -239,10 +241,18 @@ class NativeImageChannelProfile:
     async def channel_profile(
         self, *, deadline_ns: int, require_write_status: bool = False, purpose: str | None = None
     ) -> ChannelProfile | None:
+        profile, _guard = await self._profile_and_guard(
+            deadline_ns=deadline_ns, require_write_status=require_write_status, purpose=purpose
+        )
+        return profile
+
+    async def _profile_and_guard(
+        self, *, deadline_ns: int, require_write_status: bool = False, purpose: str | None = None
+    ) -> tuple[ChannelProfile | None, bool]:
         if type(deadline_ns) is not int or deadline_ns <= 0:
             raise VerbRefusedError("SBOX_PROFILE_DEADLINE_REFUSED")
         if self.closed_now():
-            return None
+            return None, False
         duration = self._settings.get(EXEC_GATE_READ_TIMEOUT_MS)
         end = min(deadline_ns, self._timeouts.read_deadline_ns())
         if self._lock is None:
@@ -250,13 +260,13 @@ class NativeImageChannelProfile:
         async with asyncio.timeout((end - self._clock.monotonic_ns()) / 1_000_000_000):
             async with self._lock:
                 if self.closed_now():
-                    return None
+                    return None, False
                 if self._job is None:
                     self._job = RetainedJob(self._clock, wait_ms=duration)
                 job = self._job
                 if job.uncollected:
                     if job.pending:
-                        return None
+                        return None, False
                     # A late prior read is drained, never donated to this operation.
                     await job.collect(deadline_ns=end)
                 job.start(_fixed_policy_read, deadline_ns=end)
@@ -268,9 +278,13 @@ class NativeImageChannelProfile:
                         raw, require_write_status=require_write_status, purpose=purpose
                     )
                 ):
-                    return None
-                return ChannelProfile(
-                    ImagePeerPin(PeerMode.UID, 1010), ChannelLimits(duration, 1000, FRAME_CAP_BYTES)
+                    return None, False
+                return (
+                    ChannelProfile(
+                        ImagePeerPin(PeerMode.UID, 1010),
+                        ChannelLimits(duration, 1000, FRAME_CAP_BYTES),
+                    ),
+                    raw == _EXTENDED_POLICY,
                 )
 
     async def close(self) -> None:
@@ -423,6 +437,7 @@ class NativeReadOpener:
             "charter.get",
             "guard.facts",
             "guard.leverage_bound",
+            "ceilings.get",
         }:
             raise VerbRefusedError("SBOX_READ_PURPOSE_REFUSED")
         self._clock, self._source, self._purpose = clock, profile_source, purpose
@@ -488,12 +503,18 @@ class NativeReadOpener:
     async def _open(self, *, deadline_ns: int) -> _PurposeLink:
         if sys.platform != "linux" or self._source is None:
             raise VerbRefusedError("SBOX_IMAGE_PROFILE_UNAVAILABLE")
+        guard_allowed = False
         async with asyncio.timeout(self.remaining(deadline_ns)):
-            if self._purpose in {
+            if self._purpose == "stream.attach" and type(self._source) is NativeImageChannelProfile:
+                profile, guard_allowed = await self._source._profile_and_guard(
+                    deadline_ns=deadline_ns, purpose="stream.attach"
+                )
+            elif self._purpose in {
                 "write.status",
                 "charter.get",
                 "guard.facts",
                 "guard.leverage_bound",
+                "ceilings.get",
             }:
                 if type(self._source) is not NativeImageChannelProfile:
                     raise VerbRefusedError("SBOX_IMAGE_PROFILE_UNAVAILABLE")
@@ -522,7 +543,16 @@ class NativeReadOpener:
                 min(self.remaining(deadline_ns), limits.connect_timeout_ms / 1000)
             ):
                 reader, writer = await asyncio.open_unix_connection(str(_SOCKET))
-            link = _PurposeLink(self, reader, writer, endpoint, pin, limits, deadline_ns)
+            link = _PurposeLink(
+                self,
+                reader,
+                writer,
+                endpoint,
+                pin,
+                limits,
+                deadline_ns,
+                guard_facts_allowed=guard_allowed,
+            )
             self._links.add(link)
             _peer(writer, pin)
             endpoint.check()
@@ -576,7 +606,7 @@ class NativeReadOpener:
 
 
 class _PurposeLink:
-    def __init__(
+    def __init__(  # noqa: PLR0913 -- The original link owns these exact profile and transport facts.
         self,
         owner: NativeReadOpener,
         reader: asyncio.StreamReader,
@@ -585,12 +615,19 @@ class _PurposeLink:
         pin: ImagePeerPin,
         limits: ChannelLimits,
         deadline: int,
+        *,
+        guard_facts_allowed: bool,
     ) -> None:
+        self._guard_facts_allowed = guard_facts_allowed
         self._owner, self._writer, self._endpoint = owner, writer, endpoint
         self._pin, self._limits, self._deadline = pin, limits, deadline
         self._frames = StreamLink(reader, writer)
         self._closing: asyncio.Task[None] | None = None
         self._stream_attached = False
+
+    @property
+    def guard_facts_allowed(self) -> bool:
+        return self._guard_facts_allowed
 
     def _check(self) -> None:
         if self._closing is not None:
@@ -612,7 +649,14 @@ class _PurposeLink:
             or set(frame) != {"v", "verb", "payload"}
             or type(frame["v"]) is not int
             or frame["v"] != 1
-            or frame["verb"] != self._owner._purpose
+            or not (
+                frame["verb"] == self._owner._purpose
+                or (
+                    self._owner._purpose == "stream.attach"
+                    and self.guard_facts_allowed
+                    and frame["verb"] == "guard.facts"
+                )
+            )
             or type(frame["payload"]) is not dict
             or canonical_bytes(frame) != body
         ):

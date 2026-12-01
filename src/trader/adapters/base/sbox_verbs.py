@@ -28,7 +28,9 @@ gate.write, so a protective write is never refused at CONNECT because reads used
 
 import asyncio
 import contextlib
+import hashlib
 import re
+import threading
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
@@ -39,11 +41,12 @@ from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, lo
 from trader_domain.charter import CharterDigest
 from trader_domain.clock import Clock
 from trader_domain.exec_ids import OWN_CLIENT_ID_RE
-from trader_domain.guard_wire import GateOutcome, WireError, decode
+from trader_domain.guard_wire import GateOutcome, GuardFacts, WireError, decode
 from trader_domain.venues import VenueId
 
 READ_VERB: Final = "gate.read"
 STREAM_VERB: Final = "stream.attach"
+GUARD_FACTS_VERB: Final = "guard.facts"
 STATUS_VERB: Final = "write.status"
 CHARTER_VERB: Final = "charter.get"
 _BOOT_ID: Final = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", re.ASCII)
@@ -532,34 +535,49 @@ the consumer asked for itself)."""
 class HubSubscription:
     """One consumer of one venue's items on the hub's single connection."""
 
-    def __init__(self, hub: "StreamHub", venue: VenueId) -> None:
+    def __init__(self, hub: "StreamHub", venue: VenueId | None) -> None:
         self.venue = venue
         self._hub = hub
         self._queue: asyncio.Queue[tuple[int, HubItem]] = asyncio.Queue()
         self._lifetime = object()
         self._revision = self._dequeued_revision = 0
+        self._revision_guard = threading.RLock()
+        self._guard_latest: StreamItem | None = None
         self.closed = False
 
     def put(self, item: HubItem) -> None:
         """Queue ``item``; a backlog over the cap becomes one GAP (the last signal is kept)."""
-        if isinstance(item, HubSignal) or (
-            isinstance(item, StreamItem) and item.kind is StreamItemKind.GAP
-        ):
-            self._revision += 1
-        if self._queue.qsize() >= SUBSCRIBER_QUEUE_CAP:
-            self._revision += 1  # Overflow's implicit GAP invalidates pending observations too.
-            last: HubSignal | None = None
-            while not self._queue.empty():
-                _, dropped = self._queue.get_nowait()
-                if isinstance(dropped, HubSignal):
-                    last = dropped
-            self._queue.put_nowait((self._revision, StreamItem(StreamItemKind.GAP)))
-            if last is not None:
-                self._queue.put_nowait((self._revision, last))
-        self._queue.put_nowait((self._revision, item))
+        with self._revision_guard:
+            invalidate = isinstance(item, HubSignal) or (
+                isinstance(item, StreamItem) and item.kind is StreamItemKind.GAP
+            )
+            overflow = self._queue.qsize() >= SUBSCRIBER_QUEUE_CAP
+            if invalidate:
+                self._revision += 1
+            if self.venue is None and (invalidate or overflow):
+                self._guard_latest = None
+            if overflow:
+                self._revision += 1  # Overflow invalidates pending observations too.
+                last: HubSignal | None = None
+                while not self._queue.empty():
+                    _, dropped = self._queue.get_nowait()
+                    if isinstance(dropped, HubSignal):
+                        last = dropped
+                self._queue.put_nowait((self._revision, StreamItem(StreamItemKind.GAP)))
+                if last is not None:
+                    self._queue.put_nowait((self._revision, last))
+            self._queue.put_nowait((self._revision, item))
+            if (
+                self.venue is None
+                and not overflow
+                and isinstance(item, StreamItem)
+                and item.kind is StreamItemKind.FRAME
+            ):
+                self._guard_latest = item
 
     def wake(self) -> None:
-        self._queue.put_nowait((self._revision, None))
+        with self._revision_guard:
+            self._queue.put_nowait((self._revision, None))
 
     @property
     def lifetime(self) -> object:
@@ -567,20 +585,27 @@ class HubSubscription:
 
     @property
     def revision(self) -> int:
-        return self._revision
+        with self._revision_guard:
+            return self._revision
 
     @property
     def dequeued_revision(self) -> int:
-        return self._dequeued_revision
+        with self._revision_guard:
+            return self._dequeued_revision
 
     async def get(self) -> HubItem:
-        self._dequeued_revision, item = await self._queue.get()
+        revision, item = await self._queue.get()
+        with self._revision_guard:
+            self._dequeued_revision = revision
         return item
 
     def close(self) -> None:
-        if not self.closed:
+        with self._revision_guard:
+            if self.closed:
+                return
             self.closed = True
-            self._hub.unsubscribe(self)
+            self._guard_latest = None
+        self._hub.unsubscribe(self)
 
 
 class StreamHub:
@@ -615,11 +640,19 @@ class StreamHub:
         self._ping_s = float(ping_s)
         self._pauses = tuple(float(pause) for pause in reconnect_s)
         self._sleep = sleep
-        self._subscribers: dict[VenueId, list[HubSubscription]] = {}
+        self._subscribers: dict[VenueId | None, list[HubSubscription]] = {}
+        self._guard_attached = False
+        self._guard_publication_lock = threading.RLock()
+        self._guard_latest: GuardFacts | None = None
+        self._guard_latest_item: StreamItem | None = None
+        self._guard_seq = 0
+        self._guard_pending: float | None = None
+        self._guard_supported: bool | None = None
         self._attached: set[VenueId] = set()
         self._pending: dict[VenueId, float] = {}
         self._wake = asyncio.Event()
         self._task: asyncio.Task[None] | None = None
+        self._ended: asyncio.Future[LinkEnd] | None = None
         self._closed = False
         self._last_in = 0.0
         self.connections_opened = 0
@@ -639,6 +672,17 @@ class StreamHub:
         self._wake.set()
         return subscription
 
+    def subscribe_guard(self) -> HubSubscription:
+        """Subscribe to the SafeBox publication on this same multiplexed connection."""
+        subscription = HubSubscription(self, None)
+        self._subscribers.setdefault(None, []).append(subscription)
+        if self._guard_attached:
+            subscription.put(HubSignal(opened=True))
+        elif self._guard_supported is False:
+            subscription.put(HubSignal(opened=False, end=LinkEnd.DISCONNECTED))
+        self._wake.set()
+        return subscription
+
     def unsubscribe(self, subscription: HubSubscription) -> None:
         found = self._subscribers.get(subscription.venue, [])
         if subscription in found:
@@ -652,17 +696,35 @@ class StreamHub:
     def close(self) -> None:
         self._closed = True
         self._wake.set()
-        if self._task is not None and not self._task.done():
-            self._task.cancel()
+        if self._ended is not None:
+            self._finish(self._ended, LinkEnd.DISCONNECTED)
+
+    async def reap(self) -> None:
+        """Retire the one connection and its actual reader/heartbeat children."""
+        self.close()
+        if self._task is not None:
+            try:
+                await asyncio.shield(self._task)
+            except asyncio.CancelledError:
+                current = asyncio.current_task()
+                if current is None or current.cancelling() or not self._task.cancelled():
+                    raise
+
+    @property
+    def release_ready(self) -> bool:
+        return self._closed and (
+            self._task is None
+            or (self._task.done() and (self._task.cancelled() or self._task.exception() is None))
+        )
 
     def _wanted(self) -> list[VenueId]:
-        return [venue for venue, found in self._subscribers.items() if found]
+        return [venue for venue, found in self._subscribers.items() if venue is not None and found]
 
-    def _signal(self, venue: VenueId, signal: HubSignal) -> None:
+    def _signal(self, venue: VenueId | None, signal: HubSignal) -> None:
         for subscription in tuple(self._subscribers.get(venue, ())):
             subscription.put(signal)
 
-    async def run(self) -> None:
+    async def run(self) -> None:  # noqa: C901, PLR0912, PLR0915 -- One multiplexed connection lifecycle.
         """Open, attach, relay; after a loss, pause and open again. Ends only at ``close``."""
         attempt = 0
         loop = asyncio.get_running_loop()
@@ -671,16 +733,25 @@ class StreamHub:
             tasks: list[asyncio.Task[None]] = []
             link: FrameLink | None = None
             ended: asyncio.Future[LinkEnd] = loop.create_future()
+            self._ended = ended
             try:
                 async with asyncio.timeout(OPEN_TIMEOUT_S):
                     link = await self._opener.open(
                         deadline_ns=self._clock.monotonic_ns() + int(OPEN_TIMEOUT_S * _NS_PER_S)
                     )
+                if self._closed:
+                    continue
                 self.connections_opened += 1
                 self._last_in = loop.time()
+                self._guard_supported = getattr(link, "guard_facts_allowed", True) is True
                 for venue in self._wanted():  # attach first: sbox answers ATTACHED to each
                     self._pending[venue] = loop.time() + OPEN_TIMEOUT_S
                     await link.send(attach_body(venue))
+                if self._subscribers.get(None) and self._guard_supported:
+                    self._guard_pending = loop.time() + OPEN_TIMEOUT_S
+                    await link.send(_outer(GUARD_FACTS_VERB, {"subscribe": True}))
+                elif self._subscribers.get(None):
+                    self._signal(None, HubSignal(opened=False, end=LinkEnd.DISCONNECTED))
                 tasks = [
                     loop.create_task(self._read(link, ended)),
                     loop.create_task(self._keep(link, ended)),
@@ -689,8 +760,11 @@ class StreamHub:
             except (LinkFailureError, VerbRefusedError, OSError, EOFError, TimeoutError):
                 end = LinkEnd.DISCONNECTED
             finally:
+                self._invalidate_guard(end)
                 for task in tasks:
                     task.cancel()
+                if tasks:
+                    await asyncio.gather(*tasks, return_exceptions=True)
                 if link is not None:
                     with contextlib.suppress(OSError, LinkFailureError, VerbRefusedError):
                         await link.close()
@@ -699,12 +773,27 @@ class StreamHub:
                     attempt = 0
                 self._attached.clear()
                 self._pending.clear()
+                guard_lost = self._guard_attached or self._guard_pending is not None
+                self._guard_attached = False
+                self._guard_seq = 0
+                self._guard_pending = None
+                self._guard_supported = None
+                self._ended = None
             if self.closed:
                 return
+            if guard_lost:
+                self._signal(None, HubSignal(opened=False, end=end))
             for venue in sorted(set(self._wanted()) | lost):
                 self._signal(venue, HubSignal(opened=False, end=end))
             await self._sleep(self._pauses[min(attempt, len(self._pauses) - 1)])
             attempt += 1
+
+    def _invalidate_guard(self, end: LinkEnd) -> None:
+        with self._guard_publication_lock:
+            self._guard_latest = None
+            self._guard_latest_item = None
+            if self._guard_attached or self._guard_pending is not None:
+                self._signal(None, HubSignal(opened=False, end=end))
 
     @staticmethod
     def _finish(ended: asyncio.Future[LinkEnd], end: LinkEnd) -> None:
@@ -716,12 +805,18 @@ class StreamHub:
         loop = asyncio.get_running_loop()
         try:
             while True:
-                venue, got = decode_relay_item(await link.receive())
+                body = await link.receive()
+                guard = _payload_of(body, GUARD_FACTS_VERB)
                 self._last_in = loop.time()
-                self._dispatch(venue, got)
+                if guard is not None:
+                    self._dispatch_guard(guard)
+                else:
+                    venue, got = decode_relay_item(body)
+                    self._dispatch(venue, got)
         except asyncio.CancelledError:
             raise
         except BaseException:  # noqa: BLE001 - any failure ends this connection
+            self._invalidate_guard(LinkEnd.DISCONNECTED)
             self._finish(ended, LinkEnd.DISCONNECTED)
 
     def _dispatch(self, venue: VenueId | None, item: StreamItem) -> None:
@@ -741,6 +836,41 @@ class StreamHub:
         for subscription in tuple(self._subscribers.get(venue, ())):
             subscription.put(item)
 
+    def _dispatch_guard(self, payload: dict[str, object]) -> None:
+        if payload == {"subscribed": True} and type(payload["subscribed"]) is bool:
+            if self._guard_pending is None:
+                raise VerbRefusedError("SBOX_GUARD_NOT_ASKED")
+            self._guard_pending = None
+            self._guard_attached = True
+            self._signal(None, HubSignal(opened=True))
+            return
+        if not self._guard_attached:
+            raise VerbRefusedError("SBOX_GUARD_NOT_ATTACHED")
+        if payload == {"pong": True} and type(payload["pong"]) is bool:
+            return
+        if payload == {"gap": True} and type(payload["gap"]) is bool:
+            item = StreamItem(StreamItemKind.GAP)
+            facts = None
+        elif set(payload) == {"facts", "sha256"} and type(payload["sha256"]) is str:
+            raw = canonical_bytes(payload["facts"])
+            if hashlib.sha256(raw).hexdigest() != payload["sha256"]:
+                raise VerbRefusedError("SBOX_GUARD_HASH_REFUSED")
+            try:
+                facts = decode(GuardFacts, raw)
+            except WireError:
+                raise VerbRefusedError("SBOX_GUARD_FACTS_REFUSED") from None
+            if facts.facts_seq <= self._guard_seq:
+                raise VerbRefusedError("SBOX_GUARD_SEQUENCE_REFUSED")
+            self._guard_seq = facts.facts_seq
+            item = StreamItem(StreamItemKind.FRAME, text=canonical_bytes(payload).decode("ascii"))
+        else:
+            raise VerbRefusedError("SBOX_GUARD_FACTS_REFUSED")
+        with self._guard_publication_lock:
+            self._guard_latest = facts
+            self._guard_latest_item = item if facts is not None else None
+            for subscription in tuple(self._subscribers.get(None, ())):
+                subscription.put(item)
+
     async def _keep(self, link: FrameLink, ended: asyncio.Future[LinkEnd]) -> None:
         """Attach every wanted venue and ping each attached one every ``ping_s``; silence for
         ``silence_s``, or an ATTACHED answer later than ``OPEN_TIMEOUT_S``, ends the connection."""
@@ -751,11 +881,23 @@ class StreamHub:
                 self._wake.clear()
                 now = loop.time()
                 if now - self._last_in >= self._silence_s:
+                    self._invalidate_guard(LinkEnd.SILENCE)
                     self._finish(ended, LinkEnd.SILENCE)
                     return
-                if any(now >= deadline for deadline in self._pending.values()):
+                if any(now >= deadline for deadline in self._pending.values()) or (
+                    self._guard_pending is not None and now >= self._guard_pending
+                ):
+                    self._invalidate_guard(LinkEnd.DISCONNECTED)
                     self._finish(ended, LinkEnd.DISCONNECTED)
                     return
+                if (
+                    self._subscribers.get(None)
+                    and self._guard_supported is True
+                    and not self._guard_attached
+                    and self._guard_pending is None
+                ):
+                    self._guard_pending = now + OPEN_TIMEOUT_S
+                    await link.send(_outer(GUARD_FACTS_VERB, {"subscribe": True}))
                 for venue in self._wanted():
                     if venue not in self._attached and venue not in self._pending:
                         self._pending[venue] = now + OPEN_TIMEOUT_S
@@ -763,12 +905,18 @@ class StreamHub:
                 if now >= next_ping:
                     for venue in sorted(self._attached):
                         await link.send(attach_body(venue))
+                    if self._guard_attached:
+                        await link.send(_outer(GUARD_FACTS_VERB, {"subscribe": True}))
                     next_ping = now + self._ping_s
-                wait = min(next_ping, self._last_in + self._silence_s, *self._pending.values())
+                pending = () if self._guard_pending is None else (self._guard_pending,)
+                wait = min(
+                    next_ping, self._last_in + self._silence_s, *self._pending.values(), *pending
+                )
                 with contextlib.suppress(TimeoutError):
                     async with asyncio.timeout(max(0.0, wait - now)):
                         await self._wake.wait()
         except asyncio.CancelledError:
             raise
         except BaseException:  # noqa: BLE001 - any failure ends this connection
+            self._invalidate_guard(LinkEnd.DISCONNECTED)
             self._finish(ended, LinkEnd.DISCONNECTED)

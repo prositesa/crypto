@@ -15,13 +15,14 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.brain import test_admin as native
 from tests.unit.brain import test_admin_accounts as accounts
 from tests.unit.brain.record_builders import MODEL
 from tests.unit.brain.test_budget import P
 from tests.unit.brain.test_runtime import Channel, hello
 from trader.agent.brain.accounts import signin_session_id_of
-from trader.agent.brain.runtime import BrainRuntime
+from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
 from trader.sys.service.brain_admin import SignInObservation
 from trader.sys.service.brain_portal_view import BrainPortalProjection
 from trader_domain import brain_adminwire as aw
@@ -806,3 +807,133 @@ def test_flat_signin_observer_never_relabels_another_native_scope(
         assert isinstance(healthy, SignInObservation)
         assert healthy.signin is not None
         assert healthy.signin.session_id == data.sid
+
+
+def test_runner_submission_counter_distinguishes_old_and_coalesced_fresh_prompt(
+    tmp_path: Path,
+) -> None:
+    async def run() -> None:
+        with _signin(tmp_path) as data:
+            data.runtime.signin_event(data.session, accounts.event(data.sid, data.account))
+            data.controller.bind_portal_projection(data.projection)
+            displayed = data.controller.signin_observation(_subscribe(data))
+            assert isinstance(displayed, SignInObservation)
+            assert displayed.code_submissions == 0
+            legacy = private_view_bytes(data.projection.read(data.query()))
+            # Core acceptance only queues; an older native challenge may still arrive next.
+            data.runtime.signin_code(P, data.sid, accounts.CODE)
+            assert data.runtime.signin_code_submissions(P, data.account, data.sid) == 0
+            data.runtime.signin_event(data.session, accounts.event(data.sid, data.account))
+            older_prompt = data.controller.signin_observation(_subscribe(data))
+            assert isinstance(older_prompt, SignInObservation)
+            assert older_prompt.code_submissions == 0
+
+            async def reader() -> SignInObservation:
+                await older_prompt.changed.wait()
+                observed = data.controller.signin_observation(_subscribe(data))
+                assert isinstance(observed, SignInObservation)
+                return observed
+
+            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                pending = asyncio.create_task(reader())
+                try:
+                    # The original runner confirms its actual PTY write before the new challenge.
+                    # No yield lets the consumer miss CODE_SUBMITTED and see only latest WAITING.
+                    data.runtime.signin_event(
+                        data.session,
+                        accounts.event(
+                            data.sid,
+                            data.account,
+                            state=SignInState.CODE_SUBMITTED,
+                            url=None,
+                            needs_paste=False,
+                        ),
+                    )
+                    data.runtime.signin_event(data.session, accounts.event(data.sid, data.account))
+                    observed = await pending
+                finally:
+                    if not pending.done():
+                        pending.cancel()
+                    await asyncio.gather(pending, return_exceptions=True)
+            assert observed.code_submissions == 1
+            assert observed.signin is not None
+            assert observed.signin.state is SignInState.WAITING_USER
+            assert observed.signin.needs_paste
+            assert private_view_bytes(data.projection.read(data.query())) == legacy
+            data.runtime.signin_code(P, data.sid, accounts.CODE)
+            assert data.runtime.signin_code_submissions(P, data.account, data.sid) == 1
+            data.runtime.signin_event(
+                data.session,
+                accounts.event(
+                    data.sid,
+                    data.account,
+                    state=SignInState.CODE_SUBMITTED,
+                    url=None,
+                    needs_paste=False,
+                ),
+            )
+            data.runtime.signin_cancel(P, data.sid)
+            final = data.controller.signin_observation(_subscribe(data))
+            assert isinstance(final, SignInObservation)
+            assert final.terminal
+            assert final.code_submissions == 2
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("invalid", ["code", "session"])
+def test_rejected_code_and_notification_alone_preserve_original_acceptance_count(
+    tmp_path: Path,
+    invalid: str,
+) -> None:
+    with _signin(tmp_path) as data:
+        data.runtime.signin_event(data.session, accounts.event(data.sid, data.account))
+        data.controller.bind_portal_projection(data.projection)
+        initial = data.controller.signin_observation(_subscribe(data))
+        assert isinstance(initial, SignInObservation)
+        other = accounts.add(data.controller)
+        sid = data.sid if invalid == "code" else signin_session_id_of(P, other, data.journal.tip)
+        code = "invalid\ncode" if invalid == "code" else accounts.CODE
+        before = (data.runtime.signin_view(data.sid), tuple(data.runtime._outbox), data.journal.tip)
+        with pytest.raises(RuntimeRefusedError, match="SIGNIN_REFUSED"):
+            data.runtime.signin_code(P, sid, code)
+        assert data.runtime.signin_code_submissions(P, data.account, data.sid) == 0
+        assert before == (
+            data.runtime.signin_view(data.sid),
+            tuple(data.runtime._outbox),
+            data.journal.tip,
+        )
+        wrong_sid = signin_session_id_of(P, other, data.journal.tip)
+        with pytest.raises(RuntimeRefusedError, match="SIGNIN_EVENT_REFUSED"):
+            data.runtime.signin_event(
+                data.session,
+                accounts.event(
+                    wrong_sid,
+                    other,
+                    state=SignInState.CODE_SUBMITTED,
+                    url=None,
+                    needs_paste=False,
+                ),
+            )
+        data.runtime.signin_event(data.session, accounts.event(data.sid, data.account))
+        unchanged = data.controller.signin_observation(_subscribe(data))
+        assert isinstance(unchanged, SignInObservation)
+        assert initial.changed.is_set()
+        assert unchanged.code_submissions == 0
+        assert data.runtime.signin_code_submissions(P, other, data.sid) is None
+
+
+def test_original_relay_refusal_is_not_counted_as_accepted_code(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with _signin(tmp_path) as data:
+        data.runtime.signin_event(data.session, accounts.event(data.sid, data.account))
+
+        def refuse_relay(_runtime: BrainRuntime, _session: Session, _frame: object) -> None:
+            raise RuntimeRefusedError("RUNNER_UNAVAILABLE")
+
+        monkeypatch.setattr(BrainRuntime, "_relay", refuse_relay)
+        with pytest.raises(RuntimeRefusedError, match="RUNNER_UNAVAILABLE"):
+            data.runtime.signin_code(P, data.sid, accounts.CODE)
+        assert data.runtime.signin_code_submissions(P, data.account, data.sid) == 0

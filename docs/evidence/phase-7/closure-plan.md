@@ -42,9 +42,10 @@ terms and honest account/status snapshots now reuse the paired-device/Core comma
 The separate SSE candidate adds a new-only private sign-in stream on the same native socket
 and a coherent provider-wide QUOTA snapshot; its backend runtime checks remain pending.
 A measured browser submit/resubscribe race is repaired by retaining the original stream.
-A causal accepted-code counter is still awaiting the bounded owner release so a coalesced
-fresh WAITING_USER can be distinguished from a queued old challenge. Until then this is draft
-source. The actual P9 discussion query API remains absent, not supplied by phase acceptance.
+A new-only code_submissions counter now advances at the original ordered runner
+CODE_SUBMITTED event after its actual PTY write. Local Core queue/APPLIED and an old in-flight
+WAITING_USER keep the previous counter; a coalesced genuine retry carries the next counter.
+This source still requires full pre-gate and affected Linux/browser qualification. The actual P9 discussion query API remains absent, not supplied by phase acceptance.
 The closed SIGNIN_TTL test reuses the existing test-only clock-unit seam under UID1120, with real monotonic
 expiry/process termination and production 900000/600000 unchanged. Late attestd failures retain
 the original wait error and bounded metadata. These are source changes awaiting Linux checks,
@@ -88,8 +89,10 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
    live SIGNIN_EVENT-to-portal stream and existing B9 read-only discussion integration. The
    draft SSE source reuses the original runtime row event, same core.sock and peer/custody
    checks, with no second producer or queue. Its new-only coherent snapshot includes the
-   original provider-wide QUOTA fact. Qualify the source and finish the causal accepted-code
-   counter before treating coalesced retry prompts as supported. PR31 currently reserves
+   original provider-wide QUOTA fact. Qualify the runner-confirmed causal counter and
+   coalesced retry control. The initial113PASS/4FAIL diagnostic measured immediate fixture
+   disconnects before intended refusal; fresh keep-open negative fixtures repair that setup,
+   preserving real disconnect priority and all cleanup failures. PR31 currently reserves
    brain.discussion but refuses it as CAPABILITY_UNAVAILABLE; request a working bounded
    P9 query contract, without inventing a second ledger. Finish affected UI checks and prove browser
    interaction in an approved Linux browser environment. Current Python checks cover backend

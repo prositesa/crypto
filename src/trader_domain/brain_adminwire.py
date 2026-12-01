@@ -445,6 +445,7 @@ class AdminSignInEventV2(_Wire):
     session_id: SignInSessionId = Field(repr=False)
     sequence: Annotated[int, Field(strict=True, ge=0, le=MAX_INT64)]
     as_of_utc_ns: Annotated[int, Field(strict=True, ge=0, le=MAX_INT64)]
+    code_submissions: Annotated[int, Field(strict=True, ge=0, le=MAX_INT64)]
     signin: PortalSignIn | None = Field(repr=False)
     terminal: StrictBool
 

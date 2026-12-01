@@ -370,3 +370,23 @@ and stale attribute narrowing are repaired. Browser writes now retain the stream
 distinction of a coalesced fresh WAITING_USER remains OPEN pending the bounded accepted-code
 counter release. This draft is not final qualification or a completed browser proof. PR31
 currently refuses the reserved brain.discussion verb and exposes no scoped discussion query.
+
+
+The exact clean draft69e7fca26a x86 diagnostic `DIAG-P7-SSE-69E7-XB` completed113 passed/
+4 failed in41.47s; archive SHA256 is
+`05697d4cb4dee7eb7e8cdd96c13caea406b3e78a6fa3701d9d55ea6e364b8196`.
+All four failures used a request fixture that emitted http.disconnect immediately after its
+body, before the intended native refusal. Fresh keep-open Browser receive hooks correct that
+fixture; real disconnect priority and cleanup failure propagation remain unchanged. This RED
+is retained; its successor must rerun the failed/affected tests.
+
+The source successor adds the P6-released nonsecret code_submissions only to the new event.
+It advances on the original ordered runner CODE_SUBMITTED after actual PTY write, preserving
+legacy/scalar bytes and the existing local queue acknowledgement. Tests distinguish a stale
+in-flight WAITING at count0 from actual runner confirmation then same-turn coalesced retry at
+count1; rejected code/scope and notifications do not advance it. The browser keeps its one
+stream across scalar writes and uses this causal fact, never UTC or APPLIED, to display a fresh
+prompt. Independent source review identified and corrected both enqueue/runner ordering and
+the negative-fixture disconnect cause before qualification. Actual browser execution remains
+OPEN. The P6-released TLS helper metadata proposal is reviewed separately before application;
+the original917D cause is still UNKNOWN.

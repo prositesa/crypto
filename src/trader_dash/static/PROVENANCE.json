@@ -3,7 +3,7 @@
   "asset_freeze": "DEFAULT_TLS_SSE_TRADE_SOURCE_PREPARED_RUNTIME_UNRUN",
   "assets": {
     "index.html": {
-      "sha256": "91adaf3ff1ee62b9acbb49e3768b45669f821a71a1c75064caaf1d0be6f9cd91",
+      "sha256": "5e3488203e8a6c4362c93db71e2b184b18bf7859c0c43134356a32bb78dc4b0b",
       "bytes": 22397,
       "origin": "Original project-authored minimum Arabic portal asset",
       "status": "SOURCE_PREPARED_B11_CLAUDE_RUNTIME_UNRUN"
@@ -15,8 +15,8 @@
       "status": "SOURCE_PREPARED_DEFAULT_TRADE_RUNTIME_UNRUN"
     },
     "app.js": {
-      "sha256": "3707df511fea89abb24927e1cf4828353cc193616c4e63a4ba2fc26e4e362884",
-      "bytes": 71223,
+      "sha256": "8572e5d18c80686b876c17b74919c2fd2690680dd71f775085f51c58e7d53856",
+      "bytes": 71828,
       "origin": "Original project-authored minimum Arabic portal asset",
       "status": "SOURCE_PREPARED_B11_CLAUDE_RUNTIME_UNRUN"
     },
@@ -155,7 +155,8 @@
     "claude_signin": {
       "scope": "Claude only; one scoped private native-backed SSE stream on the existing read route, with manual JSON fallback; explicit start, code and cancel",
       "challenge": "Show the full approved Claude link, explicitly copy it on request, and count down to the reported challenge deadline; clear on close, expiry, cancel, submit or page exit",
-      "code": "Current page memory only; JSON POST with the current paired-device CSRF header"
+      "code": "Current page memory only; JSON POST with the current paired-device CSRF header",
+      "stream_order": "On the same live stream, the Core code-submission count fences stale challenge frames and permits genuine retry prompts"
     },
     "claude_canary": {
       "scope": "Claude only; explicit enable and human-confirmed test of the active account selected by Core using the current settings hash",

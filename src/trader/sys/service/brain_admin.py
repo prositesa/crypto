@@ -701,6 +701,7 @@ class SignInObservation:
     signin: PortalSignIn | None
     changed: asyncio.Event
     terminal: bool
+    code_submissions: int
 
 
 @dataclass(frozen=True)
@@ -779,7 +780,10 @@ class _PortalBinding:
             )
         )
         self.check()
-        if changed is None:
+        code_submissions = self.projection._runtime.signin_code_submissions(  # noqa: SLF001 -- Same exact original row as the synchronous scoped projection.
+            request.provider_id, request.account_id, request.session_id
+        )
+        if changed is None or code_submissions is None:
             raise ActionRefusedError("SIGNIN_REFUSED")
         signin = self.projection.signin_display(view.signin)
         return SignInObservation(
@@ -787,6 +791,7 @@ class _PortalBinding:
             signin,
             changed,
             signin is None or signin.state in SIGNIN_FINAL_STATES,
+            code_submissions,
         )
 
 

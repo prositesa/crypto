@@ -343,6 +343,7 @@ class CoreServer:
                     session_id=request.session_id,
                     sequence=sequence,
                     as_of_utc_ns=observed.as_of_utc_ns,
+                    code_submissions=observed.code_submissions,
                     signin=observed.signin,
                     terminal=observed.terminal,
                 )

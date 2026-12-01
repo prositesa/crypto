@@ -233,9 +233,6 @@ class BrainPortalProjection:
         if type(query) is not PortalRead:
             raise PrivateProjectionRefusedError
         try:
-            query = PortalRead.model_validate(
-                {name: getattr(query, name) for name in PortalRead.model_fields}, strict=True
-            )
             return self._build(query, include_provider_state=True)
         except _KNOWN_SOURCE_REFUSALS:
             raise PrivateProjectionRefusedError from None

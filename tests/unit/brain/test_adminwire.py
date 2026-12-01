@@ -503,12 +503,13 @@ def test_closed_signin_subscribe_and_terminal_clear_have_exact_golden_bytes() ->
         session_id=portal_data.SID,
         sequence=0,
         as_of_utc_ns=1000,
+        code_submissions=0,
         signin=None,
         terminal=True,
     )
     event_body = (
         b'{"account_id":"acc_00000000000000000000000001","as_of_utc_ns":1000,'
-        b'"projection":"private-signin/v1","provider_id":"claude_cli","request_id":"signin-1",'
+        b'"code_submissions":0,"projection":"private-signin/v1","provider_id":"claude_cli","request_id":"signin-1",'
         b'"sequence":0,"session_id":"sgn_11111111111111111111111111","signin":null,'
         b'"terminal":true,"v":2,"verb":"brain.signin.view"}'
     )
@@ -577,7 +578,18 @@ def test_signin_subscribe_rejects_wrong_scope_or_unlisted_fields(field: str, val
 
 
 @pytest.mark.parametrize(
-    "attack", ["account", "session", "provider", "terminal", "stale_challenge", "seq_bool"]
+    "attack",
+    [
+        "account",
+        "session",
+        "provider",
+        "terminal",
+        "stale_challenge",
+        "seq_bool",
+        "code_bool",
+        "code_negative",
+        "code_missing",
+    ],
 )
 def test_signin_events_reject_mixed_scope_or_retained_challenges(attack: str) -> None:
     original = aw.AdminSignInEventV2(
@@ -590,6 +602,7 @@ def test_signin_events_reject_mixed_scope_or_retained_challenges(attack: str) ->
         session_id=portal_data.SID,
         sequence=0,
         as_of_utc_ns=1000,
+        code_submissions=0,
         signin=portal_data._signin(),
         terminal=False,
     )
@@ -604,8 +617,14 @@ def test_signin_events_reject_mixed_scope_or_retained_challenges(attack: str) ->
         body["terminal"] = True
     elif attack == "stale_challenge":
         body["signin"]["state"] = SignInState.CODE_SUBMITTED.value
-    else:
+    elif attack == "seq_bool":
         body["sequence"] = True
+    elif attack == "code_bool":
+        body["code_submissions"] = True
+    elif attack == "code_negative":
+        body["code_submissions"] = -1
+    else:
+        body.pop("code_submissions")
     raw = canonical_bytes(body)
     with pytest.raises(WireError) as refused:
         aw.decode_reply(len(raw).to_bytes(4, "big") + raw)

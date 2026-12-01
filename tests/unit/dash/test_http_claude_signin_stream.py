@@ -75,9 +75,13 @@ def test_live_claude_events_and_scalar_code_cancel_share_original_paired_portal(
                 )
                 assert malformed.status == 400
                 other = session[:-1] + ("1" if session.endswith("0") else "0")
-                wrong_session = await reads.exchange(
-                    value.application, route.replace(session, other), cookie=cookie
-                )
+                async with asyncio.timeout(_WAIT):
+                    wrong_session = await reads.exchange(
+                        value.application,
+                        route.replace(session, other),
+                        cookie=cookie,
+                        delivery=reads.ASGIHooks(receive=Browser().receive),
+                    )
                 assert wrong_session.status == 503
                 assert accounts.ALLOWED_URL.encode() not in wrong_session.body
                 task = asyncio.create_task(
@@ -92,25 +96,46 @@ def test_live_claude_events_and_scalar_code_cancel_share_original_paired_portal(
                     first = await read_event(browser, 0, SignInState.STARTING)
                     assert first["account_id"] == account
                     assert first["session_id"] == session
+                    assert first["code_submissions"] == 0
                     assert task in runtime._stream_operations
                     assert runtime._operation is None
                     native.runtime.signin_event(runner, accounts.event(session, account))
                     prompt = await read_event(browser, 1, SignInState.WAITING_USER)
                     assert prompt["request_id"] == first["request_id"]
                     assert prompt["terminal"] is False
+                    assert prompt["code_submissions"] == 0
                     assert accounts.ALLOWED_URL.encode() in browser.messages[-1]["body"]
 
                     code = json.dumps({"code": accounts.CODE}).encode("ascii")
                     submitted = await write(value, cookie, csrf, f"/signin/{session}/code", code)
                     assert submitted.status == 200
-                    await read_event(browser, 2, SignInState.CODE_SUBMITTED)
+                    submitted_event = await read_event(browser, 2, SignInState.CODE_SUBMITTED)
+                    assert submitted_event["code_submissions"] == 0
+                    # The old runner challenge can still be in flight after the local queue ACK.
                     native.runtime.signin_event(runner, accounts.event(session, account))
-                    retry = await read_event(browser, 3, SignInState.WAITING_USER)
+                    old_prompt = await read_event(browser, 3, SignInState.WAITING_USER)
+                    assert old_prompt["code_submissions"] == 0
+                    native.runtime.signin_event(
+                        runner,
+                        accounts.event(
+                            session,
+                            account,
+                            state=SignInState.CODE_SUBMITTED,
+                            url=None,
+                            needs_paste=False,
+                        ),
+                    )
+                    confirmed = await read_event(browser, 4, SignInState.CODE_SUBMITTED)
+                    assert confirmed["code_submissions"] == 1
+                    native.runtime.signin_event(runner, accounts.event(session, account))
+                    retry = await read_event(browser, 5, SignInState.WAITING_USER)
                     assert retry["terminal"] is False
+                    assert retry["code_submissions"] == 1
                     cancelled = await write(value, cookie, csrf, f"/signin/{session}/cancel")
                     assert cancelled.status == 200
-                    ended = await read_event(browser, 4, SignInState.CANCELLED)
+                    ended = await read_event(browser, 6, SignInState.CANCELLED)
                     assert ended["terminal"] is True
+                    assert ended["code_submissions"] == 1
                     latest = browser.messages[-1]
                     assert latest["more_body"] is False
                     assert accounts.ALLOWED_URL.encode() not in latest["body"]
@@ -327,7 +352,12 @@ def test_first_private_signin_event_refuses_bad_native_boundary_before_sse_heade
                     patch.setattr(service, "_signin_send", wrong_event)
                     if fault == "peer":
                         patch.setattr(core, "_peer", wrong_peer)
-                    refused = await reads.exchange(value.application, route, cookie=cookie)
+                    refused = await reads.exchange(
+                        value.application,
+                        route,
+                        cookie=cookie,
+                        delivery=reads.ASGIHooks(receive=Browser().receive),
+                    )
                 assert refused.status == 503
                 assert refused.body == PUBLIC_REFUSAL
                 assert refused.headers[b"content-type"] == b"application/json"

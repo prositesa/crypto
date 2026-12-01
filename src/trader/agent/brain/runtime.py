@@ -427,6 +427,7 @@ class _SignIn:
     needs_paste: bool = False
     expires_utc_ns: int | None = None
     status_intent: StatusIntent | None = None
+    code_submissions: int = 0
     changed: asyncio.Event = field(default_factory=asyncio.Event, repr=False)
 
 
@@ -2390,6 +2391,15 @@ class BrainRuntime:
         for view in self._signins.values():
             self._notify_signin(view)
 
+    def signin_code_submissions(
+        self, provider: ProviderId, account: str, session_id: str
+    ) -> int | None:
+        """Runner-confirmed submissions on this exact original scoped row, including final rows."""
+        view = self._signins.get(session_id)
+        if view is None or view.provider_id is not provider or view.account_id != account:
+            return None
+        return view.code_submissions
+
     def signin_changed(self, session_id: str) -> asyncio.Event | None:
         """Observation wake only; the original projection still validates scope and availability."""
         view = self._signins.get(session_id)
@@ -2484,6 +2494,8 @@ class BrainRuntime:
             return
         view.state, view.url, view.user_code = native.state, native.url, native.user_code
         view.needs_paste, view.expires_utc_ns = native.needs_paste, native.expires_utc_ns
+        if native.state is SignInState.CODE_SUBMITTED:
+            view.code_submissions += 1
         self._notify_signin(view)
         if native.state is SignInState.VERIFYING:
             self._begin_status(view)

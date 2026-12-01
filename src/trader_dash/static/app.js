@@ -526,7 +526,7 @@
     }
   }
 
-  function showSignin(value, scope, asOf, began) {
+  function showSignin(value, scope, asOf, began, codeSubmissions = null) {
     if (!value || value.provider_id !== CLAUDE || value.account_id !== scope.account
         || value.session_id !== scope.session || !Object.hasOwn(SIGNIN_LABELS, value.state)
         || typeof value.challenge_expired !== "boolean" || typeof value.needs_paste !== "boolean"
@@ -536,9 +536,12 @@
           || !/^[A-Za-z0-9-]{4,32}$/.test(value.user_code)))) throw new RequestRefused();
     clearChallenge();
     scope.final = SIGNIN_FINAL.has(value.state);
-    if (scope.final || (scope.challengeFence === "code" && value.state === "CODE_SUBMITTED")) {
-      scope.challengeFence = null;
-    }
+    const submittedAt = scope.challengeFence?.codeSubmissions;
+    // The Core may coalesce CODE_SUBMITTED into a fresh WAITING_USER.
+    const observedSubmission = codeSubmissions !== null && submittedAt !== undefined
+      && (submittedAt === null || codeSubmissions > submittedAt);
+    scope.codeSubmissions = codeSubmissions;
+    if (scope.final || observedSubmission) scope.challengeFence = null;
     if (scope.challengeFence && value.state === "WAITING_USER") {
       controls();
       return;
@@ -594,8 +597,7 @@
   async function readSignin() {
     const scope = state.signin;
     if (!scope || state.provider !== CLAUDE) throw new RequestRefused();
-    // An explicit manual refresh can recover a coalesced code-submitted transition.
-    // The active stream cannot publish older frames after this separate snapshot.
+    // This explicit fallback aborts the previous reader before requesting a fresh snapshot.
     if (state.signinStream) stopSigninStream();
     const began = performance.now();
     const query = new URLSearchParams({ account_id: scope.account, session_id: scope.session });
@@ -611,11 +613,13 @@
     }
   }
 
-  function streamSigninEvent(scope, payload, sequence, requestId) {
+  function streamSigninEvent(scope, payload, sequence, requestId, codeSubmissions) {
     const event = JSON.parse(payload);
     if (event?.v !== 2 || event.verb !== "brain.signin.view" || event.projection !== "private-signin/v1"
         || event.provider_id !== CLAUDE || event.account_id !== scope.account
         || event.session_id !== scope.session || event.sequence !== sequence
+        || !Number.isSafeInteger(event.code_submissions) || event.code_submissions < 0
+        || (event.signin !== null && codeSubmissions !== null && event.code_submissions < codeSubmissions)
         || typeof event.terminal !== "boolean" || momentLabel(event.as_of_utc_ns) === null
         || typeof event.request_id !== "string" || !/^[a-f0-9]{32}$/.test(event.request_id)
         || (requestId !== null && event.request_id !== requestId)
@@ -636,7 +640,7 @@
         || !response.body) throw new RequestRefused();
     const reader = response.body.getReader(), decoder = new TextDecoder("utf-8", { fatal: true });
     const encoder = new TextEncoder();
-    let buffer = "", sequence = 0, requestId = null;
+    let buffer = "", sequence = 0, requestId = null, codeSubmissions = null;
     try {
       while (true) {
         const part = await reader.read();
@@ -655,11 +659,12 @@
           if (payload.includes("\n") || payload.includes("\r") || encoder.encode(payload).byteLength > FRAME_BYTES) {
             throw new RequestRefused();
           }
-          const event = streamSigninEvent(scope, payload, sequence, requestId);
+          const event = streamSigninEvent(scope, payload, sequence, requestId, codeSubmissions);
           sequence += 1;
           requestId = event.request_id;
           if (event.signin !== null) {
-            showSignin(event.signin, scope, event.as_of_utc_ns, performance.now());
+            codeSubmissions = event.code_submissions;
+            showSignin(event.signin, scope, event.as_of_utc_ns, performance.now(), codeSubmissions);
           } else {
             clearChallenge();
             elements["claude-signin-status"].textContent = "حالة جلسة الدخول غير متاحة.";
@@ -908,13 +913,14 @@
       elements["claude-signin-status"].textContent = "لم يُرسل الرمز. تحقق من الرمز وصلاحية جلسة الدخول.";
       return;
     }
-    scope.challengeFence = "code";
+    const fence = { codeSubmissions: scope.codeSubmissions ?? null };
+    scope.challengeFence = fence;
     clearChallenge();
     elements["claude-signin-status"].textContent = "جارٍ إرسال الرمز.";
     perform(async () => {
       await claudeAction("/signin/" + scope.session + "/code", "brain.signin.code", { code },
         { account: scope.account, session: scope.session });
-      if (state.signin === scope && scope.challengeFence === "code") {
+      if (state.signin === scope && scope.challengeFence === fence) {
         elements["claude-signin-status"].textContent = SIGNIN_LABELS.CODE_SUBMITTED;
       }
       notice("سُجّل إرسال الرمز.");

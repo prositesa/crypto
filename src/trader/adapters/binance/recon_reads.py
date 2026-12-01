@@ -531,6 +531,8 @@ class BinanceReconReads:
             close_position=algo.close_position,
             update_time_ms=algo.update_time_ms or None,
             ownership=native_ownership(algo.client_algo_id),
+            price_protect=algo.price_protect,
+            position_side=algo.position_side,
         )
 
     def _algos(self, raw: object, label: str) -> tuple[VenueAlgo, ...]:

@@ -150,6 +150,9 @@ class Steps:
     def restore(self, venue: Venue) -> VenueRestore:
         return VenueRestore.RESTORED if venue is Venue.BINANCE else VenueRestore.UNREACHABLE
 
+    def cover_early(self, venue: Venue, unresolved: tuple[WriteKey, ...]) -> None:
+        del venue, unresolved
+
     def resolve(self, key: WriteKey) -> bool | None:
         self.resolved.append(key)
         return self.answer

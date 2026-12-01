@@ -169,6 +169,14 @@ class Undelivered:
     phase: FaultPhase
 
 
+class ProtectedPermit(Protocol):
+    """One request-bound guard authorization, consumed on the sender worker."""
+
+    def consume(self, venue: Venue, request: venues.CanonicalRequest) -> bool: ...
+
+    def retire(self) -> None: ...
+
+
 class Dispatcher(Protocol):
     """Signs and sends one canonical request on a single-use connection; never retries."""
 
@@ -183,12 +191,33 @@ class Dispatcher(Protocol):
         protect: bool,
     ) -> Delivered | Undelivered: ...
 
+    def send_protected(
+        self,
+        venue: Venue,
+        request: venues.CanonicalRequest,
+        *,
+        sign_basis_ms: int,
+        permit: ProtectedPermit,
+    ) -> Delivered | Undelivered: ...
+
 
 class NoDispatcher:
     """No signer is composed yet: every write answers NOT_READY(KEY_MISSING)."""
 
     def ready(self, venue: Venue) -> bool:  # noqa: ARG002 - the seam's signature
         return False
+
+    def send_protected(
+        self,
+        venue: Venue,
+        request: venues.CanonicalRequest,
+        *,
+        sign_basis_ms: int,
+        permit: ProtectedPermit,
+    ) -> Delivered | Undelivered:
+        del venue, request, sign_basis_ms
+        permit.retire()
+        return Undelivered(wire.FaultPhase.CONNECT)
 
     def send(
         self,
@@ -856,9 +885,11 @@ class VenueRestore(StrEnum):
 
 
 class ProtectSteps(Protocol):
-    """4.4 rule 5: (i) restore or mark unreachable, (ii) resolve, (iii) cover, (iv) B2."""
+    """Restore, protect eligible positions, resolve, verify cover, then run B2."""
 
     def restore(self, venue: Venue) -> VenueRestore: ...
+
+    def cover_early(self, venue: Venue, unresolved: tuple[WriteKey, ...]) -> None: ...
 
     def resolve(self, key: WriteKey) -> bool | None: ...
 
@@ -874,6 +905,9 @@ class UnreachableVenues:
     def restore(self, venue: Venue) -> VenueRestore:  # noqa: ARG002 - the seam's signature
         return VenueRestore.UNREACHABLE
 
+    def cover_early(self, venue: Venue, unresolved: tuple[WriteKey, ...]) -> None:
+        del venue, unresolved
+
     def resolve(self, key: WriteKey) -> bool | None:  # noqa: ARG002 - the seam's signature
         return None
 
@@ -886,7 +920,12 @@ class UnreachableVenues:
 
 def protect(journal: Journal, steps: ProtectSteps) -> Protected:
     """Run the protect phase; return the proof the listeners need, or ProtectError."""
-    restored = {venue: steps.restore(venue) for venue in Venue}
+    restored = {}
+    for venue in Venue:
+        state = steps.restore(venue)
+        restored[venue] = state
+        if state is VenueRestore.RESTORED:
+            steps.cover_early(venue, journal.unresolved())
     for key in journal.unresolved():
         if restored.get(Venue(key.venue)) is not VenueRestore.RESTORED:
             continue

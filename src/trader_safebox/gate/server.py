@@ -1069,7 +1069,6 @@ class _MaintenanceRootOwner:
         self._node_identity: tuple[int, ...] | None = None
         self._confirmed = False
         self._closed = False
-        self._state = threading.Lock()
 
     @staticmethod
     def _identity(info: os.stat_result) -> tuple[int, ...]:
@@ -1169,85 +1168,83 @@ class _MaintenanceRootOwner:
         self._confirmed = True
 
     def open(self) -> socket.socket:
-        with self._state:
-            if self._closed or self.listener is not None:
-                raise ServerError("maintenance owner already used")
-            parent = self.path.parent
-            if parent.resolve(strict=True) != parent:
-                raise ServerError("maintenance runtime path refused")
-            self.directory = os.open(
-                parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
-            )
-            info = os.fstat(self.directory)
-            if (
-                not stat.S_ISDIR(info.st_mode)
-                or info.st_uid != os.geteuid()
-                or stat.S_IMODE(info.st_mode) != _MAINTENANCE_ROOT_MODE
-            ):
-                raise ServerError("maintenance runtime owner refused")
-            self._parent = self._identity(info)[:5]
-            self.lock = os.open(
-                ".root-maintenance.lock",
-                os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC,
-                0o600,
-                dir_fd=self.directory,
-            )
-            locked = os.fstat(self.lock)
-            if (
-                not stat.S_ISREG(locked.st_mode)
-                or locked.st_uid != os.geteuid()
-                or stat.S_IMODE(locked.st_mode) != _MAINTENANCE_LOCK_MODE
-                or locked.st_nlink != 1
-                or locked.st_size != 0
-            ):
-                raise ServerError("maintenance lock identity refused")
-            self._lock_identity = self._identity(locked)
-            try:
-                fcntl.flock(self.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError:
-                raise ServerError("maintenance owner already active") from None
-            self._check()
-            address = f"/proc/self/fd/{self.directory}/{self.path.name}"
-            self._retire_stale(address)
-            self.listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-            self.listener.bind(address)
-            self.node = os.open(
-                self.path.name, os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=self.directory
-            )
-            node = os.fstat(self.node)
-            if not stat.S_ISSOCK(node.st_mode) or node.st_uid != os.geteuid() or node.st_nlink != 1:
-                raise ServerError("maintenance bound inode refused")
-            self._node_identity = self._identity(node)
-            self.listener.listen(BACKLOG)
-            self.listener.settimeout(ACCEPT_POLL_S)
-            self._prove_native_bind(address)
-            return self.listener
+        if self._closed or self.listener is not None:
+            raise ServerError("maintenance owner already used")
+        parent = self.path.parent
+        if parent.resolve(strict=True) != parent:
+            raise ServerError("maintenance runtime path refused")
+        self.directory = os.open(
+            parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+        )
+        info = os.fstat(self.directory)
+        if (
+            not stat.S_ISDIR(info.st_mode)
+            or info.st_uid != os.geteuid()
+            or stat.S_IMODE(info.st_mode) != _MAINTENANCE_ROOT_MODE
+        ):
+            raise ServerError("maintenance runtime owner refused")
+        self._parent = self._identity(info)[:5]
+        self.lock = os.open(
+            ".root-maintenance.lock",
+            os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC,
+            0o600,
+            dir_fd=self.directory,
+        )
+        locked = os.fstat(self.lock)
+        if (
+            not stat.S_ISREG(locked.st_mode)
+            or locked.st_uid != os.geteuid()
+            or stat.S_IMODE(locked.st_mode) != _MAINTENANCE_LOCK_MODE
+            or locked.st_nlink != 1
+            or locked.st_size != 0
+        ):
+            raise ServerError("maintenance lock identity refused")
+        self._lock_identity = self._identity(locked)
+        try:
+            fcntl.flock(self.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise ServerError("maintenance owner already active") from None
+        self._check()
+        address = f"/proc/self/fd/{self.directory}/{self.path.name}"
+        self._retire_stale(address)
+        self.listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.listener.bind(address)
+        self.node = os.open(
+            self.path.name, os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=self.directory
+        )
+        node = os.fstat(self.node)
+        if not stat.S_ISSOCK(node.st_mode) or node.st_uid != os.geteuid() or node.st_nlink != 1:
+            raise ServerError("maintenance bound inode refused")
+        self._node_identity = self._identity(node)
+        self.listener.listen(BACKLOG)
+        self.listener.settimeout(ACCEPT_POLL_S)
+        self._prove_native_bind(address)
+        return self.listener
 
     def close(self) -> None:
-        with self._state:
-            if self._closed:
-                return
-            self._closed = True
-            failure: OSError | None = None
-            try:
-                if self.listener is not None:
-                    self.listener.close()
-                if self._confirmed and self._leaf_matches():
-                    os.unlink(self.path.name, dir_fd=self.directory)
-            except OSError as error:
-                failure = error
-            finally:
-                for name in ("node", "lock", "directory"):
-                    descriptor = getattr(self, name)
-                    setattr(self, name, -1)
-                    if descriptor >= 0:
-                        try:
-                            os.close(descriptor)
-                        except OSError as error:
-                            if failure is None:
-                                failure = error
-            if failure is not None:
-                raise failure
+        if self._closed:
+            return
+        self._closed = True
+        failure: OSError | None = None
+        try:
+            if self.listener is not None:
+                self.listener.close()
+            if self._confirmed and self._leaf_matches():
+                os.unlink(self.path.name, dir_fd=self.directory)
+        except OSError as error:
+            failure = error
+        finally:
+            for name in ("node", "lock", "directory"):
+                descriptor = getattr(self, name)
+                setattr(self, name, -1)
+                if descriptor >= 0:
+                    try:
+                        os.close(descriptor)
+                    except OSError as error:
+                        if failure is None:
+                            failure = error
+        if failure is not None:
+            raise failure
 
 
 class _StopTicket:

@@ -288,7 +288,7 @@ def _expected_report(built: Built, path: Path | None = None) -> dict[str, object
     )
     return {
         "status": STATUS,
-        "format": "trader.cli-bundle.v1",
+        "format": "trader.ollama-model-bundle.v1",
         "model": "llama3.2:3b",
         "provider": "ollama",
         "version": "3b",
@@ -1241,6 +1241,26 @@ def test_mutation_helpers_are_identities_on_a_built_bundle(
     assert len(built.tar) % RECORD == 0
     framed = _write(built, _gzip(_pack(built.members())))
     assert verifier.verify_bundle(framed) == _expected_report(built, framed)
+
+
+def test_legacy_model_envelope_reports_its_format_and_checks_the_vendor_pin(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    built = _built(tmp_path, monkeypatch)
+    members = dict(built.members())
+    manifest = json.loads(members[MANIFEST_MEMBER])
+    assert manifest["format"] == "trader.ollama-model-bundle.v1"
+    manifest["format"] = "trader.cli-bundle.v1"
+    members[MANIFEST_MEMBER] = _canonical(manifest)
+    legacy = _write(built, _gzip(_pack(sorted(members.items()))))
+    assert verifier.verify_bundle(legacy) == {
+        **_expected_report(built, legacy),
+        "format": "trader.cli-bundle.v1",
+    }
+
+    members[VENDOR_MEMBER] += b"\n"
+    changed = _write(built, _gzip(_pack(sorted(members.items()))), "changed.tar.gz")
+    assert _outcome(verifier, changed) == "MANIFEST_PIN"
 
 
 def test_two_builds_verify_to_one_tar_sha256(

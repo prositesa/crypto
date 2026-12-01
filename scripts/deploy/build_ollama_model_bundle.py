@@ -38,7 +38,7 @@ artifact/blobs/sha256-<hex>. Each blob is re-read, re-hashed and compared with i
 qualified identity while it is copied. The output is created exclusively; a refusal after that
 leaves an incomplete gzip member without its trailer, and it is never reported as built.
 
-The bundle manifest keeps the trader.cli-bundle.v1 envelope keys that apply to a model. It has
+The trader.ollama-model-bundle.v1 manifest describes the pinned registry manifest and blobs. It has
 no platform, binary or CLI-tree keys: the weights are data, and the config's architecture is
 DATA only. It records the candidate model-store layout of install-ai-tools.sh (the OLLAMA_MODELS
 root /data/ollama/models at line 981, manifests/registry.ollama.ai/library/<name>/<tag> at line
@@ -73,7 +73,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import BinaryIO, Final, NoReturn
 
-BUNDLE_FORMAT: Final = "trader.cli-bundle.v1"
+BUNDLE_FORMAT: Final = "trader.ollama-model-bundle.v1"
 ARTIFACT_FORMAT: Final = "ollama-registry-v2"
 QUALIFICATION: Final = "STATIC_ARTIFACT_QUALIFIED_RUNTIME_OPEN"
 OPEN_REASON: Final = "MODEL_STORE_CONTRACT_OPEN"

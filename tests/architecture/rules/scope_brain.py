@@ -1,4 +1,4 @@
-"""The scope table of the early brain (.cache/brain-design/PLAN.md, tasks B6, B7 and B13).
+"""The scope table of the early brain (.cache/brain-design/PLAN.md, tasks B6, B7, B13 and B14).
 
 The early brain connects the official AI provider CLIs under the user's amendment of M§4 and
 M§80 (docs/spec/RULES-PRECEDENCE.md, 2026-10-15). It uses the mechanism of
@@ -12,8 +12,8 @@ one row per provider. This module is created by task B13's Codex slice with the 
 package. The AMENDMENT 6/B6 attestd link owns two SCOPE-NET rows below; B6 brain.sock owns
 two separate named rows:
 each fixed AF_UNIX endpoint checks the kernel peer identity before sending text. The spawner
-remains held; no SCOPE-PROC row or restricted grant is added. No task may add a row it does not
-name. B7 opens only the Core brain subpackage for its journal; all socket ownership stays
+remains held. B14 admits the loopback Ollama transport and its fixed generate method. Each task
+adds only its named rows. B7 opens the Core brain subpackage for its journal; socket ownership stays
 in the service. STATUS and distinct closed ACCOUNTOP messages use only the exact named
 local native endpoints below; neither purpose supplies authority for the other.
 """
@@ -30,13 +30,29 @@ EARLY_BRAIN_PACKAGES = frozenset(
         "trader_harness.providers.claude",
         "trader_harness.providers.gemini",
         "trader_harness.providers.grok",
+        "trader_harness.providers.kimi",
+        "trader_harness.providers.local",
         "trader_harness.supervisor",
     }
 )
 """The packages whose docstring names the brain plan and that may therefore hold code (the plan,
-task B6 opens supervisor, B7 opens only trader.agent.brain; B13 owns the provider rows)."""
+task B6 opens supervisor, B7 opens trader.agent.brain, and B13/B14 add provider rows)."""
 
 EARLY_BRAIN_GRANTS: tuple[Grant, ...] = (
+    Grant(
+        "src/trader_harness/providers/local/ollama.py",
+        "SCOPE-NET",
+        "imports httpx2",
+        BRAIN_PLAN + " B14; HTTP row 423",
+        "Only fixed-loopback Ollama generate and tags requests, with redirects and proxies off.",
+    ),
+    Grant(
+        "src/trader_harness/providers/local/ollama.py",
+        "SCOPE-STREAM",
+        "literal 'POST'",
+        BRAIN_PLAN + " B14; HTTP row 423",
+        "Only POST to the fixed 127.0.0.1:11434/api/generate endpoint.",
+    ),
     Grant(
         "src/trader/sys/service/brain_account_operation.py",
         "SCOPE-NET",
@@ -141,8 +157,9 @@ EARLY_BRAIN_GRANTS: tuple[Grant, ...] = (
         ),
     ),
 )
-"""Exact local attestd/core-link/sign-in/STATUS and distinct ACCOUNTOP rows;
-no process or restricted grants."""
+"""Local attestd, core link, account, status and fixed-loopback Ollama scope rows."""
 
-PINNED_BRAIN_RESTRICTED: tuple[tuple[str, str, str], ...] = ()
-"""The restricted-rule rows of ``EARLY_BRAIN_GRANTS``, as (path, rule, detail). Empty until B6."""
+PINNED_BRAIN_RESTRICTED: tuple[tuple[str, str, str], ...] = (
+    ("src/trader_harness/providers/local/ollama.py", "SCOPE-STREAM", "literal 'POST'"),
+)
+"""The restricted-rule rows of ``EARLY_BRAIN_GRANTS``, as (path, rule, detail)."""

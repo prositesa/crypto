@@ -1,11 +1,34 @@
 # Phase 8: six providers and local models — acceptance report
 
-Status: **OPEN — development active; final acceptance incomplete.** Owner: Root Codex
-`01a1e732-45cb / win-naji`, continuing the released Claude854 p8/8b/8c work under
-P8-FULL-CLOSURE-20261117. The old 2026-11-08 development pause is superseded. Source ownership,
-required gates, integrated review, verified merges and deployment still apply; full Phases 5
-and 6 and formal Phase 7 acceptance remain prerequisites. No whole-phase or main-merge claim
-follows from the component evidence below.
+Status **OPEN**. Root Codex `01a22ec2 / win-naji` resumed PR205 on 2026-12-01 under
+P8-RESUME-TEST3-20261201. Phase 5 is closed. Phase 6 and formal Phase 7 acceptance
+remain dependencies for final closure. Native Phase 8 tests use `test3` when needed.
+
+## Current work and exit evidence, 2026-12-01
+
+The source incorporates main `fb3be7c710` and the Phase 8 audit fixes at `cc194cf5b8`.
+Both PR53 and PR143 heads are in its ancestry. The earlier sections below retain the
+results and limitations on the versions that produced them.
+
+| Scope | Evidence now available | Remaining acceptance |
+|---|---|---|
+| Gemini / agy | Two offline builds of 1.4.10 from the pinned 63,116,831-byte vendor archive matched byte for byte. Each bundle is 62,403,283 bytes, SHA256 `f52be86111957c67a4397be5ea648573fca0bd1717a706a9de8d2786cce61de0`. Canonical receipt `.cache/integration/p8-resume-20261201/agy-two-build.json`, SHA256 `3bf657fcb759df403e231899b3701a7b13fc3fafe8176131e5c5053301f02546`. | Measure the installed tree, bind it to the installer, capture the pinned version and record the Gemini prediction, tile and rollback in B12. |
+| Ollama | The loopback adapter and its synthetic generate/tags controls come from the reviewed local-adapter branch. The model builder emits a dedicated data-bundle format. The same verifier checks the earlier model envelopes against the original pinned contents. | Connect the adapter and supervised service under UID 1109. Verify installation including the third model's original release and pin. Measure the three candidates on actual role prompts for schema, correctness, latency and resident memory with the bot and CLIs under load. |
+| Kimi | The offline pre-call check verifies all 15 unconditional tool denials, telemetry and update settings for 2.1.1. | Connect the check at the actual P6-owned launch boundary, implement the spec/parser and tool-event lockdown, and qualify the real runner and wire captures at official sign-in. |
+| Codex, Grok and Copilot | Reuse the Codex/Grok parsing and fixture work and the pinned Copilot package. The provider-by-provider table below records the original version and capture scope. | Finish missing authenticated captures, native installed-tree and runner checks, the Copilot adapter and the canaries. Determine quotas only from observed output. |
+| Shared exit | OpenMausBot's reference comparison is recorded below. The user owns the single end-of-build portal sign-in session. | Complete P6/P7 and the Phase 9 discussion-room dependency for B12, native PAPER order and restart/recovery, applicable mutations and exit rows, the final x86/native qualification, review, verified merge and release. Register and present the actual Phase 8 exit names at closure. |
+
+The controlling sources are the master prompt §§79–80 and 84, ARCHITECTURE AR-P-08,
+AI_PROVIDERS, the user decisions in `docs/spec/readme-answers.md`, the brain plan B5/B6 and
+B10–B14, its November 26 simplification amendment and November 27 three-model addendum.
+The full verdicts in `.cache/brain-design/SIMPLIFY-PROPOSAL-P6-P8-20261126.md`,
+the Phase 9 routing amendment, the P6–P11 branch audit and the Phase 8 entry in the
+November 30 reconciliation distinguish completed source work from remaining acceptance.
+The three resident models are Qwen3.5-2B, Llama 3.2 3B and the approved Jackrong distilled
+Qwen3.5-4B, subject to native measurement. One model serves a role per cycle. P9 owns
+routing and externally available AI quorum. A read-only check on `trader-test3` returned
+`memory.max=4294967296` and `memory.high=3758096384`. Its 4 GiB limit is below the plan's
+7–9 GB estimate for the three models. Combined residency has not been demonstrated.
 
 ## Audit consolidation, 2026-11-27
 

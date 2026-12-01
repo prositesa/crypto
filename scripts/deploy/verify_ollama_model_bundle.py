@@ -35,7 +35,8 @@ time) must equal the vendor manifest's exact size and SHA256 before it is parsed
 manifest is then parsed by the builder's own parser, every blob's streamed size and SHA256 must
 equal its descriptor, the config facts, the GGUF DATA and the strict params object are re-derived
 through the builder's own functions, and manifest.json must equal, byte for byte, the canonical
-bundle manifest the builder derives from those verified facts.
+bundle manifest the builder derives from those verified facts. Model bundles created before the
+model format was named use trader.cli-bundle.v1 and undergo the same byte checks.
 
 Nothing is extracted, written, installed, loaded or executed, and no signature is verified: the
 registry manifest is unsigned and the pin is the only authority. The model-store plan returned is
@@ -70,6 +71,7 @@ from scripts.deploy import build_ollama_model_bundle as builder
 from scripts.deploy.build_ollama_model_bundle import QualificationError
 
 STATUS: Final = "BUNDLE_VERIFIED_RUNTIME_OPEN"
+_LEGACY_MODEL_FORMAT: Final = "trader.cli-bundle.v1"
 # The largest single read and the largest inflated piece; read at call time.
 CHUNK_BYTES: Final = 1024 * 1024
 BLOCK: Final = tarfile.BLOCKSIZE
@@ -134,6 +136,7 @@ class _Verified:
     vendor_member: str
     vendor: bytes
     blobs: tuple[builder.Blob, ...]
+    bundle_format: str
 
 
 def _identity(info: os.stat_result) -> Identity:
@@ -525,9 +528,13 @@ def _check(records: Mapping[str, _Record]) -> _Verified:
             raise QualificationError("BLOB_DIGEST")
     qualified = _qualified(records, blobs, row)
     expected = builder._bundle_manifest(row, vendor, blobs, qualified)  # noqa: SLF001
+    bundle_format = builder.BUNDLE_FORMAT
+    if data.get("format") == _LEGACY_MODEL_FORMAT:
+        bundle_format = _LEGACY_MODEL_FORMAT
+        expected["format"] = bundle_format
     if builder._canonical(expected) != raw:  # noqa: SLF001
         raise QualificationError("BUNDLE_MANIFEST_MISMATCH")
-    return _Verified(row, vendor_member, vendor, blobs)
+    return _Verified(row, vendor_member, vendor, blobs, bundle_format)
 
 
 def _store_plan(verified: _Verified) -> dict[str, object]:
@@ -567,7 +574,7 @@ def verify_bundle(path: Path) -> dict[str, object]:
     _name, tag = builder._parts(verified.row.model)  # noqa: SLF001
     return {
         "status": STATUS,
-        "format": builder.BUNDLE_FORMAT,
+        "format": verified.bundle_format,
         "model": verified.row.model,
         "provider": verified.row.provider,
         "version": tag,

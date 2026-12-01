@@ -198,7 +198,7 @@ def _expected_manifest(inputs: Inputs) -> dict[str, object]:
     """The bundle manifest the synthetic inputs must produce, written out from test literals."""
     contents = inputs.contents()
     return {
-        "format": "trader.cli-bundle.v1",
+        "format": "trader.ollama-model-bundle.v1",
         "provider": "ollama",
         "version": "3b",
         "model": "llama3.2:3b",
@@ -1152,7 +1152,7 @@ def test_report_states_the_identity_and_no_claims(
     contents = [content for _, content in inputs.contents()]
     assert report == {
         "status": "BUNDLE_BUILT_RUNTIME_OPEN",
-        "format": "trader.cli-bundle.v1",
+        "format": "trader.ollama-model-bundle.v1",
         "provider": "ollama",
         "model": "llama3.2:3b",
         "version": "3b",

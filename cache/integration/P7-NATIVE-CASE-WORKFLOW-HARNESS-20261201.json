@@ -1,0 +1,45 @@
+{
+  "format": "p7-native-case-workflow-harness-v1",
+  "classification": "WORKFLOW_HARNESS_ONLY",
+  "result": "PASS",
+  "command": "docker run --rm --network none --read-only --tmpfs /tmp with the two tools mounted read-only, running Python -B -I from stdin",
+  "image": "python:3.14-slim-trixie",
+  "platform_image": "sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170 linux/amd64",
+  "subprocess": "native linux_gate child mocked on x86",
+  "checks": 61,
+  "covered": [
+    "closed cases and incompatible options; ordinary focused, P5 batch and final delta arguments",
+    "fixed runner argv, frozen-source identity, full pre-gate, label reuse and case-only receipt",
+    "terminal GREEN/RED/INFRA, target, case, source head/tree, qualification and namespace retirement validation",
+    "canonical log archive bytes and digest, retired courier transport files, preserved metadata and foreign files",
+    "same-head x86 B/required A admission, empty A, missing scope, stale archive and duplicate label refusals"
+  ],
+  "source_hashes": {
+    "qualify.py": "6f850a0106ec0b697a8a797685243329b51f880b4dcd9410a9b337df76375093",
+    "run_with_receipt.py": "b2c3a96cfe806f66391547ff184900ae302be34413539f495eee160183d2bdda"
+  },
+  "start_utc": "2026-12-01T06:16:12.6963034Z",
+  "terminal_utc": "2026-12-01T06:16:14.1131856Z",
+  "container": "p7-native-case-workflow-harness-01a230",
+  "container_removed": true,
+  "exit": 0,
+  "output": [
+    "PASS 61 closed-case, receipt, terminal, archive, cleanup and admission assertions"
+  ],
+  "harness_source": {
+    "path": "_wf/claude-85437152/p7_native_case_workflow_harness.py",
+    "sha256": "2dfb2775d46b1dafc6edb066fae0288108c679eaac28cf81d3a397f0973248fa",
+    "bytes": 9689,
+    "invocation": "pipe this file as stdin to the recorded Docker command"
+  },
+  "static_compile": {
+    "result": "PASS",
+    "python": "3.14.6",
+    "files": [
+      "_wf/claude-85437152/p7_native_case_workflow_harness.py",
+      "_wf/claude-85437152/qualify.py",
+      "_wf/claude-85437152/run_with_receipt.py"
+    ],
+    "native_subprocess": "mocked in the retained harness"
+  }
+}

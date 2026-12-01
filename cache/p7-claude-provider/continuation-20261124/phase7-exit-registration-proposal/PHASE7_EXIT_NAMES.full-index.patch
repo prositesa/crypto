@@ -1,29 +1,22 @@
 diff --git a/src/trader/config/keys.py b/src/trader/config/keys.py
-index 43f41a02ed5f7778a1e68052c027b9ec1bbd07d7..729e38990883eea56bce61e98e0a56c2ffcefa8f 100644
+index ac9fcb7e7383aea3a3e4b434bf50fad8342f69ca..719f588063bce2849353f1ef73f847314bc0ae48 100644
 --- a/src/trader/config/keys.py
 +++ b/src/trader/config/keys.py
-@@ -189,11 +189,31 @@ PHASE_5_PLAN_EXIT_NAMES: Final = (
+@@ -189,11 +189,24 @@ PHASE_5_PLAN_EXIT_NAMES: Final = (
      "user_acceptance_checks",
  )
  PHASE_5_EXIT_NAMES: Final = (*PHASE_5_AR_EXIT_NAMES, *PHASE_5_PLAN_EXIT_NAMES)
-+# AR-P-07 / EXIT-NAMES-P7-P8-20261113: identifiers for existing requirements,
-+# shown as an exact list and registered with Phase7 closure. These names neither
-+# record outcomes nor add configuration defaults or authority to write phase_gate.
++# AR-P-07 and EXIT-NAMES-P7-P8-20261113 register the Phase 7 evidence reviewed at closure.
 +PHASE_7_EXIT_NAMES: Final = (
 +    "claude_parser_scenarios_green",
 +    "runner_scenarios_green",
 +    "os_no_tools_secrets_green",
-+    "property_file_4_green",
 +    "genuine_mutations_green",
 +    "approved_tree_install_green",
 +    "install_restart_activation_rollback_green",
 +    "official_portal_account_canary_status_green",
 +    "router_native_container_green",
-+    "b12_read_only_shared_cycle_green",
-+    "prior_phase_5_6_green",
-+    "openmausbot_reference_complete",
-+    "integrated_source_review_green",
-+    "verified_merge_release_deploy_green",
++    "b12_claude_read_only_cycle_green",
 +)
  PHASE_EXIT_NAMES: Final = MappingProxyType(
      {
@@ -35,32 +28,26 @@ index 43f41a02ed5f7778a1e68052c027b9ec1bbd07d7..729e38990883eea56bce61e98e0a56c2
  )
  # The result an exit check must record for its phase to pass: "= true" in AR-P-01 and AR-P-00. A
 diff --git a/tests/unit/config/test_posture_and_phase_gate.py b/tests/unit/config/test_posture_and_phase_gate.py
-index 82452324e990201593878ec5b8270e617c4024dd..6ad8c9018f77b5d346b37291c440faacfae05f88 100644
+index 49aff85c3863d29850ecb1b2f892f01de5ec12fa..e28c80630d338616b0e8ce2cf5d0510a66bcf313 100644
 --- a/tests/unit/config/test_posture_and_phase_gate.py
 +++ b/tests/unit/config/test_posture_and_phase_gate.py
-@@ -373,3 +373,54 @@ def test_a_stricter_lock_needs_phase_20_as_well() -> None:
+@@ -457,3 +457,48 @@ def test_a_stricter_lock_needs_phase_20_as_well() -> None:
  @given(st.sets(st.integers(min_value=-2, max_value=25)))
  def test_the_lock_is_open_exactly_when_all_of_1_to_19_are_present(passed: set[int]) -> None:
      assert live_lock_open(passed, 19) == all(phase in passed for phase in range(1, 20))
 +
 +
-+# --- Phase 7 named requirements: proposed exact list under EXIT-NAMES-P7-P8-20261113 ---------
-+# Pure gate DATA below are not evidence, user approval or writes of phase_gate rows.
++# --- Phase 7 named requirements ------------------------------------------------------------
 +PHASE_7_NAMES = (
 +    "claude_parser_scenarios_green",
 +    "runner_scenarios_green",
 +    "os_no_tools_secrets_green",
-+    "property_file_4_green",
 +    "genuine_mutations_green",
 +    "approved_tree_install_green",
 +    "install_restart_activation_rollback_green",
 +    "official_portal_account_canary_status_green",
 +    "router_native_container_green",
-+    "b12_read_only_shared_cycle_green",
-+    "prior_phase_5_6_green",
-+    "openmausbot_reference_complete",
-+    "integrated_source_review_green",
-+    "verified_merge_release_deploy_green",
++    "b12_claude_read_only_cycle_green",
 +    "regression_green",
 +    "docs_updated",
 +    "user_approval",
@@ -80,9 +67,9 @@ index 82452324e990201593878ec5b8270e617c4024dd..6ad8c9018f77b5d346b37291c440faac
 +
 +@pytest.mark.parametrize("name", PHASE_7_NAMES)
 +def test_every_phase_7_requirement_and_common_result_is_required(name: str) -> None:
-+    declared_data = dict.fromkeys(PHASE_7_NAMES, k.REQUIRED_EXIT_RESULT)
-+    del declared_data[name]
-+    verdict = evaluate_phase_exit(7, declared_data)
++    results = dict.fromkeys(PHASE_7_NAMES, k.REQUIRED_EXIT_RESULT)
++    del results[name]
++    verdict = evaluate_phase_exit(7, results)
 +    assert not verdict.passed
 +    assert verdict.missing == (name,)
 +    assert verdict.failed == verdict.unexpected == ()

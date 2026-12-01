@@ -1,0 +1,48 @@
+{
+  "schema": "p8-native-workflow-candidate-v2",
+  "state": "CANDIDATE_ONLY_V2_UNEXECUTED",
+  "canonical_sources": {
+    "qualify.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py",
+      "sha256": "6f850a0106ec0b697a8a797685243329b51f880b4dcd9410a9b337df76375093",
+      "bytes": 47039,
+      "current_at_candidate_finish_sha256": "6f850a0106ec0b697a8a797685243329b51f880b4dcd9410a9b337df76375093",
+      "still_equal_to_snapshot": true
+    },
+    "run_with_receipt.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+      "sha256": "b2c3a96cfe806f66391547ff184900ae302be34413539f495eee160183d2bdda",
+      "bytes": 34206,
+      "current_at_candidate_finish_sha256": "b2c3a96cfe806f66391547ff184900ae302be34413539f495eee160183d2bdda",
+      "still_equal_to_snapshot": true
+    }
+  },
+  "candidate_files": {
+    "qualify.py": {
+      "sha256": "7c8b1e6c1b287123cb3a26202e7dd1a4f571ff505af97c4d6a640827c95449c6",
+      "bytes": 48090
+    },
+    "run_with_receipt.py": {
+      "sha256": "848823c42825d5fdfa96f4133d5ef35a9eba525f4f1fd870662377b32f25e99e",
+      "bytes": 34774
+    },
+    "control_native_workflow.py": {
+      "sha256": "40946553e7ddf6a8bbfb6677a6f499e4fd197603154b7ac1f46e9785a57dd81c",
+      "bytes": 17607
+    }
+  },
+  "candidate.patch": {
+    "sha256": "36fea1278c6261ee069735b6574f03bbbdc440f4197e3eb29b95e79cf296e229",
+    "bytes": 7795
+  },
+  "static-lint-delta.json": {
+    "sha256": "bfa2cfc01b7d0a85f526b5742b6f091817066d2ad013c34a3884d9bc7fff0dbc",
+    "bytes": 234
+  },
+  "impact": "Ollama terminal cleanup is protected namespace_removed; snapshot/source/receipt/qualification and every P7 policy unchanged.",
+  "prior_linux_evidence": {
+    "label": "DIAG-P8-WF-CONTROLS1",
+    "result": "9/9 GREEN",
+    "association": "v1 only; terminal cleanup is changed in v2"
+  }
+}

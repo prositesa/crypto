@@ -1,0 +1,414 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_final_census_preserves_unknown_reservation_math_and_actual_debts tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement tests/unit/store/test_paper_primary_effect_index.py::test_genuine_primary_prefix_hides_later_synthetic_completions_and_rejects_them_after_restore tests/unit/service/test_native_paper_ack_query.py
+.Timeout (0:02:00)!
+Thread 0x00007f16a0dae6c0 [store-writer_0] (most recent call first):
+  File "/work/src/trader/store/connection.py", line 768 in close
+  File "/work/src/trader/store/store.py", line 264 in close
+  File "/work/src/trader/store/writer_thread.py", line 345 in _close
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007f16a15af6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007f16a1db06c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007f16a25b16c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007f16a2db26c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007f16a35b36c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007f16adb4d380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/work/src/trader/store/writer_thread.py", line 359 in close
+  File "/work/src/trader/store/runtime.py", line 590 in close
+  File "/work/tests/unit/service/test_paper_profiles.py", line 98 in _core
+  File "/usr/local/lib/python3.14/contextlib.py", line 148 in __exit__
+  File "/work/tests/unit/service/test_native_paper_financial_source.py", line 61 in actual_core
+  File "/usr/local/lib/python3.14/contextlib.py", line 148 in __exit__
+  File "/work/tests/unit/service/test_native_paper_initial_state.py", line 407 in initial_inputs
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/fixtures.py", line 1014 in _teardown_yield_fixture
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/fixtures.py", line 1156 in finish
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 568 in teardown_exact
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 199 in pytest_runtest_teardown
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 144 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+..F.......Timeout (0:02:00)!
+Thread 0x00007f1682ffd6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007f16827fc6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007f16a0dae6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/fractions.py", line ??? in _from_coprime_ints
+  <invalid frame>
+
+Thread 0x00007f16a15af6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007f16a25b16c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007f16a35b36c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007f16a2db26c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007f16a3db46c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007f16adb4d380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/store/test_paper_primary_effect_index.py", line 367 in test_genuine_primary_prefix_hides_later_synthetic_completions_and_rejects_them_after_restore
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+..                                                            [100%]
+=================================== FAILURES ===================================
+_ test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate] _
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2681: in test_genuine_volatile_publication_before_full_is_judged_by_content
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2647: in scenario
+    await _first_decision_return(
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2527: in _first_decision_return
+    assert await physical_census(case) == census, risk_writes
+E   AssertionError: [('8cd5b7c899defaee49494fcfa0073ad5292efbf6605ad89f7764f57189d24c93', 'LIFECYCLE', ('publish', 'publish_job', '_work', '_admitted_work', 'run', 'run', ...))]
+E   assert (AuditHead(database_name='paper.db', sequence=16, row_hash='3fe7b860fbfe2e5c17295c682f2311a7e0b1b228a53037389c98bc8e30da1281'), ((1, 'PAPER_TRANSITION_V1', 'bf853f51b3a832268805eb6954096010dd43ebc3bac891f0c9efc02909199db8', 2), (2, 'PAPER_FINANCIAL_V1', '6858df73836a25f217d1c66aec188c6d3224ae09626772a89822fbc4334f9b83', 3), (3, 'PAPER_RISK_PUBLICATION_V2', 'cf745d9925deea9bcd31c1443b28a4ef40953fab0f08c6593e996341c7d1f38e', 4), (4, 'PAPER_RISK_PUBLICATION_V2', '68e0dd4847b2646dbb9d407710a7488ec4616c0983b67cb3f10a416737591957', 7), (5, 'PAPER_CONFIGURATION_ACTIVATION_V1', 'ba91bd1ef3aa8f54fe84793d4ef5d50ca1eff66f1cc6c65329c8f8da249a59aa', 8), (6, 'PAPER_TRANSITION_V1', '20262a4744f084e99c9feebacb12695d222b6a3936942554f6e84a8a1b43ab09', 9), (7, 'PAPER_FINANCIAL_V1', '17dd611be30945e2c1a97a46318eb01982d14b02f60164f4a9794434e787402d', 10), (8, 'PAPER_RISK_PUBLICATION_V2', '6bf3c5bf2c99b239365700433cc36e20f991a061563767326589f8671d5a8f9f', 11), (9, 'PAPER_RISK_PUBLICATION_V2', '8cd5b7c899defaee49494fcfa0073ad5292efbf6605ad89f7764f57189d24c93', 16)), (), ()) == (AuditHead(database_name='paper.db', sequence=13, row_hash='51d85b329c7d9e119b0090ebe3df53fee7e6fc64909b3ef315cad77ac2e41928'), ((1, 'PAPER_TRANSITION_V1', 'bf853f51b3a832268805eb6954096010dd43ebc3bac891f0c9efc02909199db8', 2), (2, 'PAPER_FINANCIAL_V1', '6858df73836a25f217d1c66aec188c6d3224ae09626772a89822fbc4334f9b83', 3), (3, 'PAPER_RISK_PUBLICATION_V2', 'cf745d9925deea9bcd31c1443b28a4ef40953fab0f08c6593e996341c7d1f38e', 4), (4, 'PAPER_RISK_PUBLICATION_V2', '68e0dd4847b2646dbb9d407710a7488ec4616c0983b67cb3f10a416737591957', 7), (5, 'PAPER_CONFIGURATION_ACTIVATION_V1', 'ba91bd1ef3aa8f54fe84793d4ef5d50ca1eff66f1cc6c65329c8f8da249a59aa', 8), (6, 'PAPER_TRANSITION_V1', '20262a4744f084e99c9feebacb12695d222b6a3936942554f6e84a8a1b43ab09', 9), (7, 'PAPER_FINANCIAL_V1', '17dd611be30945e2c1a97a46318eb01982d14b02f60164f4a9794434e787402d', 10), (8, 'PAPER_RISK_PUBLICATION_V2', '6bf3c5bf2c99b239365700433cc36e20f991a061563767326589f8671d5a8f9f', 11)), (), ())
+E     
+E     At index 0 diff: AuditHead(database_name='paper.db', sequence=16, row_hash='3fe7b860fbfe2e5c17295c682f2311a7e0b1b228a53037389c98bc8e30da1281') != AuditHead(database_name='paper.db', sequence=13, row_hash='51d85b329c7d9e119b0090ebe3df53fee7e6fc64909b3ef315cad77ac2e41928')
+E     
+E     Full diff:
+E       (
+E           AuditHead(
+E               database_name='paper.db',
+E     -         sequence=13,
+E     ?                   ^
+E     +         sequence=16,
+E     ?                   ^
+E     -         row_hash='51d85b329c7d9e119b0090ebe3df53fee7e6fc64909b3ef315cad77ac2e41928',
+E     +         row_hash='3fe7b860fbfe2e5c17295c682f2311a7e0b1b228a53037389c98bc8e30da1281',
+E           ),
+E           (
+E               (
+E                   1,
+E                   'PAPER_TRANSITION_V1',
+E                   'bf853f51b3a832268805eb6954096010dd43ebc3bac891f0c9efc02909199db8',
+E                   2,
+E               ),
+E               (
+E                   2,
+E                   'PAPER_FINANCIAL_V1',
+E                   '6858df73836a25f217d1c66aec188c6d3224ae09626772a89822fbc4334f9b83',
+E                   3,
+E               ),
+E               (
+E                   3,
+E                   'PAPER_RISK_PUBLICATION_V2',
+E                   'cf745d9925deea9bcd31c1443b28a4ef40953fab0f08c6593e996341c7d1f38e',
+E                   4,
+E               ),
+E               (
+E                   4,
+E                   'PAPER_RISK_PUBLICATION_V2',
+E                   '68e0dd4847b2646dbb9d407710a7488ec4616c0983b67cb3f10a416737591957',
+E                   7,
+E               ),
+E               (
+E                   5,
+E                   'PAPER_CONFIGURATION_ACTIVATION_V1',
+E                   'ba91bd1ef3aa8f54fe84793d4ef5d50ca1eff66f1cc6c65329c8f8da249a59aa',
+E                   8,
+E               ),
+E               (
+E                   6,
+E                   'PAPER_TRANSITION_V1',
+E                   '20262a4744f084e99c9feebacb12695d222b6a3936942554f6e84a8a1b43ab09',
+E                   9,
+E               ),
+E               (
+E                   7,
+E                   'PAPER_FINANCIAL_V1',
+E                   '17dd611be30945e2c1a97a46318eb01982d14b02f60164f4a9794434e787402d',
+E                   10,
+E               ),
+E               (
+E                   8,
+E                   'PAPER_RISK_PUBLICATION_V2',
+E                   '6bf3c5bf2c99b239365700433cc36e20f991a061563767326589f8671d5a8f9f',
+E                   11,
+E               ),
+E     +         (
+E     +             9,
+E     +             'PAPER_RISK_PUBLICATION_V2',
+E     +             '8cd5b7c899defaee49494fcfa0073ad5292efbf6605ad89f7764f57189d24c93',
+E     +             16,
+E     +         ),
+E           ),
+E           (),
+E           (),
+E       )
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_EVALUATE_FAULT {"observation_failed": false, "overflow": false, "retired": true, "rows": [], "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"}
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": true, "overflow": false, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["refresh_enter", 105416958], ["refresh_return", 105982394], ["fresh_validation_return", 724181384], ["fresh_helper_return", 724191218], ["fault_observer_armed", 2377259392], ["gates_armed", 2377312282], ["before_intake_task", 2377313289], ["original_decide_enter", 2746268301], ["funding_capture_enter", 2804195210], ["funding_capture_enter", 6524550160], ["funding_capture_enter", 6535113670], ["original_decide_enter", 6698000973], ["funding_capture_enter", 6756062554], ["preparation_exit", 8980462081]], "scope": "GENUINE_PREWRITE", "unknown": false}
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x00007f16837fe6c0 [Thread-303] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007f1682ffd6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007f16827fc6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007f16a0dae6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007f16a15af6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007f16a3db46c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007f16a1db06c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007f16a35b36c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007f16a2db26c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007f16adb4d380 [python] (most recent call first):
+  File "/work/src/trader_domain/canonical_json.py", line 159 in canonical_sha256
+  File "/work/src/trader_domain/risk_verify.py", line 208 in _guard_snapshot_sha256
+  File "/work/src/trader_domain/risk_verify.py", line 2434 in _guard_snapshot
+  File "/work/src/trader_domain/risk_verify.py", line 2708 in _fences
+  File "/work/src/trader_domain/risk_verify.py", line 2280 in run
+  File "/work/src/trader_domain/risk_verify.py", line 2938 in verify_approval
+  File "/work/src/trader_domain/risk_evaluate.py", line 3946 in answer
+  File "/work/src/trader_domain/risk_evaluate.py", line 4110 in _entry
+  File "/work/src/trader_domain/risk_evaluate.py", line 1198 in _evaluate_increasing
+  File "/work/src/trader_domain/risk_evaluate.py", line 1004 in evaluate
+  File "/work/src/trader/risk/engine.py", line 1765 in _judge_evaluation
+  File "/work/src/trader/risk/engine.py", line 1720 in _judge
+  File "/work/src/trader/risk/engine.py", line 1698 in _decide
+  File "/work/src/trader/risk/engine.py", line 1597 in _increase
+  File "/work/src/trader/risk/engine.py", line 1304 in evaluate
+  File "/work/src/trader/execution/intake.py", line 160 in _decide
+  File "/work/src/trader/execution/intake.py", line 114 in evaluate
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_primary_effect_receiver.py", line 2681 in test_genuine_volatile_publication_before_full_is_judged_by_content
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]
+1 failed, 12 passed in 645.80s (0:10:45)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T06:06:26.409207+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 393068, "steps": {"snapshot": {"exit": 0, "seconds": 93.5, "tail": "{\"files\": 2794, \"directories\": 207, \"skipped\": 0}", "files": 2794, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 649.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 12}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]", "kind": "failed", "fingerprint": "da0b67b8e5cd10e0cfb45940e1cfd316aa62c2a525502d5c3c27409d94ba9600", "lines": ["E   AssertionError: [('8cd5b7c899defaee49494fcfa0073ad5292efbf6605ad89f7764f57189d24c93', 'LIFECYCLE', ('publish', 'publish_job', '_work', '_admitted_work', 'run', 'run', ...))]", "E   assert (AuditHead(database_name='paper.db', sequence=16, row_hash='3fe7b860fbfe2e5c17295c682f2311a7e0b1b228a53037389c98bc8e30da1281'), ((1, 'PAPER_TRANSITION_V1', 'bf853f51b3a832268805eb6954096010dd43ebc3bac891f0c9efc02909199db8', 2), (2, 'PAPER_FINANCIAL_V1', '6858df73836a25f217d1c66aec188c6d3224ae09626772a89822fbc4334f9b83', 3), (3, 'PAPER_RISK_PUBLICATION_V2', 'cf745d9925deea9bcd31c1443b28a", "E", "E     At index 0 diff: AuditHead(database_name='paper.db', sequence=16, row_hash='3fe7b860fbfe2e5c17295c682f2311a7e0b1b228a53037389c98bc8e30da1281') != AuditHead(database_name='paper.db', sequence=13, row_hash='51d85b329c7d9e119b0090ebe3df53fee7e6fc64909b3ef315cad77ac2e41928')", "E", "E     Full diff:", "E       (", "E           AuditHead(", "E               database_name='paper.db',", "E     -         sequence=13,", "E     ?                   ^", "E     +         sequence=16,", "E     ?                   ^", "E     -         row_hash='51d85b329c7d9e119b0090ebe3df53fee7e6fc64909b3ef315cad77ac2e41928',", "E     +         row_hash='3fe7b860fbfe2e5c17295c682f2311a7e0b1b228a53037389c98bc8e30da1281',", "E           ),", "E           (", "E               (", "E                   1,", "E                   'PAPER_TRANSITION_V1',", "E                   'bf853f51b3a832268805eb6954096010dd43ebc3bac891f0c9efc02909199db8',", "E                   2,", "E               ),", "E               (", "E                   2,", "E                   'PAPER_FINANCIAL_V1',", "E                   '6858df73836a25f217d1c66aec188c6d3224ae09626772a89822fbc4334f9b83',", "E                   3,", "E               ),", "E               (", "E                   3,", "E                   'PAPER_RISK_PUBLICATION_V2',", "E                   'cf745d9925deea9bcd31c1443b28a4ef40953fab0f08c6593e996341c7d1f38e',", "E                   4,", "E               ),", "E               (", "E                   4,", "E                   'PAPER_RISK_PUBLICATION_V2',", "E                   '68e0dd4847b2646dbb9d407710a7488ec4616c0983b67cb3f10a416737591957',", "E                   7,", "E               ),", "E               (", "E                   5,", "E                   'PAPER_CONFIGURATION_ACTIVATION_V1',", "E                   'ba91bd1ef3aa8f54fe84793d4ef5d50ca1eff66f1cc6c65329c8f8da249a59aa',", "E                   8,", "E               ),", "E               (", "E                   6,", "E                   'PAPER_TRANSITION_V1',", "E                   '20262a4744f084e99c9feebacb12695d222b6a3936942554f6e84a8a1b43ab09',", "E                   9,", "E               ),", "E               (", "E                   7,", "E                   'PAPER_FINANCIAL_V1',", "E                   '17dd611be30945e2c1a97a46318eb01982d14b02f60164f4a9794434e787402d',", "E                   10,", "E               ),", "E               (", "E                   8,", "E                   'PAPER_RISK_PUBLICATION_V2',", "E                   '6bf3c5bf2c99b239365700433cc36e20f991a061563767326589f8671d5a8f9f',", "E                   11,", "E               ),", "E     +         (", "E     +             9,", "E     +             'PAPER_RISK_PUBLICATION_V2',", "E     +             '8cd5b7c899defaee49494fcfa0073ad5292efbf6605ad89f7764f57189d24c93',", "E     +             16,", "E     +         ),", "E           ),", "E           (),", "E           (),", "E       )"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]
+RED DIAG-P6-ACK-REPAIR-01A23026-R1: pytest-A: 2 finding(s)

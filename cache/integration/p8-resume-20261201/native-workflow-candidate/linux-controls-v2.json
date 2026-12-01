@@ -1,0 +1,24 @@
+{
+  "label": "DIAG-P8-WF-CONTROLS2",
+  "platform": "x86_64",
+  "python": "3.14.8",
+  "controls": 9,
+  "failures": 0,
+  "errors": 0,
+  "seconds": 0.465,
+  "candidate_only": true,
+  "router_contacted": false,
+  "product_or_native_case_executed": false,
+  "qualification": "WORKFLOW_POLICY_CONTROLS_ONLY",
+  "candidate_hashes": {
+    "qualify.py": "7c8b1e6c1b287123cb3a26202e7dd1a4f571ff505af97c4d6a640827c95449c6",
+    "run_with_receipt.py": "848823c42825d5fdfa96f4133d5ef35a9eba525f4f1fd870662377b32f25e99e",
+    "control_native_workflow.py": "40946553e7ddf6a8bbfb6677a6f499e4fd197603154b7ac1f46e9785a57dd81c",
+    "candidate.patch": "36fea1278c6261ee069735b6574f03bbbdc440f4197e3eb29b95e79cf296e229"
+  },
+  "target_policy": {
+    "P7": "test2 unchanged",
+    "ollama-model-store": "B/test3 only"
+  },
+  "cleanup_authority": "protected namespace_removed, exact head/snapshot/receipt"
+}

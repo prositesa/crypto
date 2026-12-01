@@ -1,0 +1,40 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base ea44ab85fa38a57dd3d61092044da3b53152b294 merge-base ea44ab85f, HEAD 13a92ca85, 10 changed files (8 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-13a92ca858-6hjjhptn
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=13a92ca858
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - ruff check --no-cache:
+      |
+  
+  line-too-long: Line too long (103 > 100)
+     --> tests\unit\service\test_native_paper_primary_effect_receiver.py:716:101
+      |
+  714 |         await primary_cases._prepare_original_primary_for_source_error(actual)
+  715 |         with primary_cases._defer_zero_fill_primary_query(monkeypatch):
+  716 |             report, _submit_deadline = await primary_cases._submit_primary_after_setting_as_production(
+      |                                                                                                     ^^^
+  717 |                 actual
+  718 |             )
+      |
+  
+  Found 2 errors.
+  [*] 1 fixable with the `--fix` option.
+ - ruff format --check --no-cache:
+  unformatted: File would be reformatted
+     --> tests\unit\service\test_native_paper_query_lifecycle.py:99:13
+      |
+  98  |         with injection:
+      -             report, _primary_deadline = (
+      -                 await primary_cases._submit_primary_after_setting_as_production(actual)
+      -             )
+  99  +             (
+  100 +                 report,
+  101 +                 _primary_deadline,
+  102 +             ) = await primary_cases._submit_primary_after_setting_as_production(actual)
+  103 |         assert report.status is ExecStatus.RECORDED, (report.status, report.code)
+      |
+  
+  2 files would be reformatted, 6 files already formatted

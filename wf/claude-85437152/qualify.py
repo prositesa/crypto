@@ -4,7 +4,7 @@
 qualify.py SOURCE LABEL --leg A|B [--target x86|test|test2|test3] [--base SHA]
 qualify.py SOURCE LABEL --leg B --diagnostic -- tests/PATH::NODE
 qualify.py SOURCE LABEL --leg B --target test3 --native-batch READY-MANIFEST.json
-qualify.py SOURCE LABEL --leg B --target test2 --native-case CASE [--focused-proof LABEL ...]
+qualify.py SOURCE LABEL --leg B --target test2|test3 --native-case CASE [--focused-proof LABEL ...]
 Append --join-native-batch to join an already completed pending batch, without tests.
 Native DIAG additionally requires --target test|test2|test3 --router-reason TEXT.
 Use a fresh label for every leg/batch. The explicit approved native batch alone
@@ -54,7 +54,10 @@ def options(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--router-reason", default="")
     parser.add_argument("--native-batch", type=Path, help="approved exact-head Phase 5 final native manifest")
     parser.add_argument("--join-native-batch", action="store_true", help="join a completed native batch to its later whole x86 receipt, without launching tests")
-    parser.add_argument("--native-case", choices=tuple(receipt.NATIVE_CASE_QUALIFICATIONS), help="one closed Phase 7 native component")
+    parser.add_argument(
+        "--native-case", choices=tuple(receipt.NATIVE_CASE_QUALIFICATIONS),
+        help="one closed native component on its assigned target",
+    )
     parser.add_argument("--focused-proof", action="append", default=[], metavar="LABEL", help="same-head x86 focused qualification for the approved vendor install")
     values = list(sys.argv[1:] if argv is None else argv)
     split = values.index("--") if "--" in values else len(values)
@@ -63,7 +66,7 @@ def options(argv: list[str] | None = None) -> argparse.Namespace:
     receipt.valid_label(args.label)
     if args.native_case is not None and (
         args.leg != "B"
-        or args.target != receipt.NATIVE_CASE_TARGET
+        or args.target != receipt.native_case_target(args.native_case)
         or split != len(values)
         or args.diagnostic
         or args.router_reason
@@ -73,7 +76,9 @@ def options(argv: list[str] | None = None) -> argparse.Namespace:
         or args.final_delta
         or args.join_final_delta
     ):
-        parser.error("native case requires a separate closed B/test2 run without pytest args")
+        parser.error(
+            "native case requires a separate closed B/assigned-target run without pytest args"
+        )
     if args.focused_proof and args.native_case != "brain-cli-approved-installed":
         parser.error("focused proof labels apply only to the approved vendor install")
     for label in args.focused_proof:
@@ -302,10 +307,15 @@ def native_case_terminal(run_dir: Path, args: argparse.Namespace, run: dict[str,
     summary = json.loads(raw)
     digest = hashlib.sha256(raw).hexdigest()
     target = summary.get("target", {})
+    expected_target = receipt.native_case_target(args.native_case)
+    expected_hostname, expected_host = {
+        "test2": ("trader-test2", "root@172.31.0.4"),
+        "test3": ("trader-test3", "root@172.31.0.5"),
+    }[expected_target]
     if (
-        target.get("name") != receipt.NATIVE_CASE_TARGET
-        or target.get("hostname") != "trader-test2"
-        or target.get("host") != "root@172.31.0.4"
+        target.get("name") != expected_target
+        or target.get("hostname") != expected_hostname
+        or target.get("host") != expected_host
         or summary.get("pytest_leg_accepted") is not False
         or summary.get("phase_accepted") is not False
     ):
@@ -319,19 +329,34 @@ def native_case_terminal(run_dir: Path, args: argparse.Namespace, run: dict[str,
         return "NATIVE_CASE_INFRA", False, digest
     verdict = "GREEN" if run["exit"] == 0 else "RED"
     control = summary.get("root_control") or {}
-    inputs = summary.get("pack", {}).get("role_inputs", {})
     before = run["before"]
+    if args.native_case == "ollama-model-store":
+        # The protected SI9 snapshot is the source authority. The finite gate judge
+        # validates the report's nine transactions, exact source pins and root/cleanup.
+        snapshot_exit = summary.get("steps", {}).get("snapshot-after", {}).get("exit")
+        source_held = (
+            summary.get("native_case") == args.native_case
+            and summary.get("head") == before["head"]
+            and receipt.unchanged(before, run.get("after", {}))
+            and summary.get("namespace_removed") is True
+            and type(snapshot_exit) is int and snapshot_exit == 0
+        )
+    else:
+        inputs = summary.get("pack", {}).get("role_inputs", {})
+        source_held = (
+            summary.get("namespace_removed") is True
+            and control.get("source_head") == before["head"]
+            and control.get("source_before_after_held") is True
+            and inputs.get("head") == before["head"]
+            and inputs.get("current_producer", {}).get("tree") == before["tree"]
+        )
     if (
         not run.get("result_lines")
         or not run["result_lines"][-1].startswith(f"{verdict} {args.label}: {args.native_case} component only;")
         or summary.get("verdict") != verdict
         or summary.get("complete") is not True
-        or summary.get("namespace_removed") is not True
         or control.get("case") != args.native_case
-        or control.get("source_head") != before["head"]
-        or control.get("source_before_after_held") is not True
-        or inputs.get("head") != before["head"]
-        or inputs.get("current_producer", {}).get("tree") != before["tree"]
+        or not source_held
         or summary.get("qualification") != (
             receipt.NATIVE_CASE_QUALIFICATIONS[args.native_case] if verdict == "GREEN" else "UNQUALIFIED"
         )

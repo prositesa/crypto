@@ -24,11 +24,18 @@ from typing import Any
 CANON = Path("C:/Users/NSDAA/CRYPTO")
 PREGATE = CANON / "_wf/claude-85437152/pregate.py"
 ENV = {**os.environ, "GIT_OPTIONAL_LOCKS": "0"}
-NATIVE_CASE_TARGET = "test2"
+NATIVE_CASE_TARGET = "test2"  # Historical P7 default; dispatch is closed per case below.
+NATIVE_CASE_TARGETS = {
+    "brain-cli-approved-installed": "test2",
+    "brain-b6-composed": "test2",
+    "brain-b6-signin-ttl": "test2",
+    "ollama-model-store": "test3",
+}
 NATIVE_CASE_QUALIFICATIONS = {
     "brain-cli-approved-installed": "NATIVE_APPROVED_BRAIN_CLI_COMPONENT_ONLY",
     "brain-b6-composed": "NATIVE_BRAIN_B6_COMPOSED_REGULAR_CALLS_SECURITY_ONLY",
     "brain-b6-signin-ttl": "NATIVE_BRAIN_B6_SIGNIN_TTL_SUBJECT_ONLY",
+    "ollama-model-store": "NATIVE_OLLAMA_MODEL_STORE_COMPONENT_ONLY",
 }
 
 
@@ -302,10 +309,17 @@ def command_leg(args: list[str]) -> str:
     return leg
 
 
+def native_case_target(case: str) -> str:
+    try:
+        return NATIVE_CASE_TARGETS[case]
+    except KeyError:
+        raise ReceiptRefusedError("NATIVE_CASE: unknown closed native case") from None
+
+
 def native_case_args(label: str, case: str) -> list[str]:
     return [
         "router-pytest", "--leg", "B", "--label", label,
-        "--target", NATIVE_CASE_TARGET, "--root-control", case,
+        "--target", native_case_target(case), "--root-control", case,
     ]
 
 
@@ -471,7 +485,9 @@ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/
             or pre is None
             or expected is None
         ):
-            raise ReceiptRefusedError("NATIVE_CASE: exact frozen pre-gate and closed B/test2 argv required")
+            raise ReceiptRefusedError(
+                "NATIVE_CASE: exact frozen pre-gate and closed B/assigned-target argv required"
+            )
         if present(CANON / ".cache/linux-gate" / label):
             raise ReceiptRefusedError("LABEL_USED: preserve previous native case logs")
     scope = None
@@ -503,7 +519,7 @@ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/
             scope = {
                 "base": against,
                 "leg": leg,
-                "target": NATIVE_CASE_TARGET,
+                "target": native_case_target(native_case),
                 "native_case": native_case,
                 "qualification": "NATIVE_CASE_ONLY",
                 "pytest_leg_accepted": False,

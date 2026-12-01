@@ -1,0 +1,75 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P7-RETIRE-9393DD-T2A",
+ "label": "QUAL-P7-RETIRE-9393DD-T2A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-P7-RETIRE-9393DD-T2A",
+  "--target",
+  "test2",
+  "--",
+  "tests/unit/deploy/test_brain_spawn_helper.py",
+  "tests/unit/deploy/test_brain_status_cancel_native.py"
+ ],
+ "before": {
+  "utc": "2026-12-01T06:20:57Z",
+  "head": "9393dd7e65f9798fff81fae08841c9dc891479c3",
+  "tree": "5a9b233962a4d53de0d6bbd0139a39593f0977c2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2770,
+  "tracked_index_sha256": "a83d06fdc6bff33b6d9c7651bc840507720e3f5a60ab0113184c13648f9bea49"
+ },
+ "after": {
+  "utc": "2026-12-01T06:21:20Z",
+  "head": "9393dd7e65f9798fff81fae08841c9dc891479c3",
+  "tree": "5a9b233962a4d53de0d6bbd0139a39593f0977c2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2770,
+  "tracked_index_sha256": "a83d06fdc6bff33b6d9c7651bc840507720e3f5a60ab0113184c13648f9bea49"
+ },
+ "scope": {
+  "base": "18766041e48895a4926ea62e6d2e846add0c06c7",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/deploy/test_brain_spawn_helper.py",
+   "tests/unit/deploy/test_brain_status_cancel_native.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/deploy/test_brain_spawn_helper.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py"
+   ],
+   "required": [
+    "tests/unit/deploy/test_brain_spawn_helper.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py"
+   ],
+   "pregate_stdout_sha256": "057c46916f6b1c4e191078ebfb60241dce6a27ad7ee5f9246a9f353b5305d7ea",
+   "source_head": "9393dd7e65f9798fff81fae08841c9dc891479c3",
+   "source_tree": "5a9b233962a4d53de0d6bbd0139a39593f0977c2",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": [
+    "tests/hardening/h3/test_tripwire_mutations.py"
+   ]
+  },
+  "platform": "native",
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P7-RETIRE-9393DD-T2A: router pytest-A: strict checks passed; pytest-A {'passed': 89}; .cache/linux-gate/QUAL-P7-RETIRE-9393DD-T2A/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 480196
+}

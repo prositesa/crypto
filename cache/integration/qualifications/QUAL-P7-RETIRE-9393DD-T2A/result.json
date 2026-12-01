@@ -1,0 +1,65 @@
+{
+ "label": "QUAL-P7-RETIRE-9393DD-T2A",
+ "head": "9393dd7e65f9798fff81fae08841c9dc891479c3",
+ "base": "18766041e48895a4926ea62e6d2e846add0c06c7",
+ "leg": "A",
+ "target": "test2",
+ "source": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-01\\test2",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P7-RETIRE-9393DD-T2A",
+ "status": "GREEN",
+ "leg_launched": true,
+ "owner_pid": 414688,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P7-RETIRE-9393DD-T2A.json",
+ "before": {
+  "utc": "2026-12-01T06:19:45Z",
+  "head": "9393dd7e65f9798fff81fae08841c9dc891479c3",
+  "tree": "5a9b233962a4d53de0d6bbd0139a39593f0977c2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2770,
+  "tracked_index_sha256": "a83d06fdc6bff33b6d9c7651bc840507720e3f5a60ab0113184c13648f9bea49"
+ },
+ "pregate_exit": 0,
+ "scope_plan": {
+  "raw_required": [
+   "tests/unit/deploy/test_brain_spawn_helper.py",
+   "tests/unit/deploy/test_brain_status_cancel_native.py"
+  ],
+  "required": [
+   "tests/unit/deploy/test_brain_spawn_helper.py",
+   "tests/unit/deploy/test_brain_status_cancel_native.py"
+  ],
+  "pregate_stdout_sha256": "057c46916f6b1c4e191078ebfb60241dce6a27ad7ee5f9246a9f353b5305d7ea",
+  "source_head": "9393dd7e65f9798fff81fae08841c9dc891479c3",
+  "source_tree": "5a9b233962a4d53de0d6bbd0139a39593f0977c2",
+  "expanded_parents": [],
+  "excluded": [],
+  "discovery": null,
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "required": [
+  "tests/unit/deploy/test_brain_spawn_helper.py",
+  "tests/unit/deploy/test_brain_status_cancel_native.py"
+ ],
+ "scope_platform": "native",
+ "x86_only_mutation_policy": [
+  "tests/hardening/h3/test_tripwire_mutations.py"
+ ],
+ "gate_exit": 0,
+ "after": {
+  "utc": "2026-12-01T06:21:21Z",
+  "head": "9393dd7e65f9798fff81fae08841c9dc891479c3",
+  "tree": "5a9b233962a4d53de0d6bbd0139a39593f0977c2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2770,
+  "tracked_index_sha256": "a83d06fdc6bff33b6d9c7651bc840507720e3f5a60ab0113184c13648f9bea49"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P7-RETIRE-9393DD-T2A.zip",
+ "archive_sha256": "8cf21982416b92702a46855dce9488dc9f547b0f67c2d7c274411585fe27d6f0",
+ "worktree_removed": true,
+ "exit": 0
+}

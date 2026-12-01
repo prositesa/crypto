@@ -1,37 +1,89 @@
 {
-  "format": "p7.phase-exit-registration-source-proposal.v1",
+  "format": "p7.phase-exit-registration-source-proposal.v2",
   "status": "FROZEN_CACHE_EXACT_LIST_DRAFT_FOR_EXISTING_CLOSURE_DECISION_NO_ACCEPTANCE",
-  "base": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "base": "9393dd7e65f9798fff81fae08841c9dc891479c3",
+  "tracked_draft": {
+    "path": "docs/evidence/phase-7/exit-checks-proposed.md",
+    "git_blob": "89fd900ef37add9fc97dd0a85bd7eb2c4200de40",
+    "sha256": "a1b8fa116d1bbd0fdac004e10e58af0b4b4175c9cd3ae9dd1ae1a7bc79ebcce0"
+  },
   "paths": [
     {
       "path": "src/trader/config/keys.py",
-      "sha256": "ca9cf638a0b0360f31d69725a6341e144c5fcbb77379c544a321aa258caff349",
-      "git_blob": "729e38990883eea56bce61e98e0a56c2ffcefa8f"
+      "base_git_blob": "ac9fcb7e7383aea3a3e4b434bf50fad8342f69ca",
+      "base_sha256": "ab03a6b2400b2aa9b03368b764b6ba42844e04fb110a7c17b6e4541fa50e6959",
+      "git_blob": "719f588063bce2849353f1ef73f847314bc0ae48",
+      "sha256": "41a26c0b30e548913a3dbae0a0487e6e5ab172e43b50502b86c780557298f7c7"
     },
     {
       "path": "tests/unit/config/test_posture_and_phase_gate.py",
-      "sha256": "e5e5a2e36efd57e1861ba97b12323365226f3abcddb94e65d4a2660d212888aa",
-      "git_blob": "6ad8c9018f77b5d346b37291c440faacfae05f88"
+      "base_git_blob": "49aff85c3863d29850ecb1b2f892f01de5ec12fa",
+      "base_sha256": "9a9f898e8f907fc68dbcfc83868919b461962aad8852a0d32a6798b40f385dbb",
+      "git_blob": "e28c80630d338616b0e8ce2cf5d0510a66bcf313",
+      "sha256": "1383f1c2dc10c159c285aa0c2a54b3c5828b3700a2a7d8595df83608c086f59b"
     }
   ],
-  "patch_sha256": "f58d8b45d3d148ec4f5706e478e967d9132340db96bfb88b0a9122f2759f0bc9",
-  "inverse_sha256": "1901efdd566b51016bd3207cb2983a2365389c6529e42811a4ca6b195ec1cc77",
-  "names": {
-    "specific": 14,
-    "common_unchanged": 3,
-    "total": 17
+  "unchanged_gate": {
+    "path": "src/trader/config/phase_gate.py",
+    "git_blob": "89a99b3a1bfc988fb5d9346818b14316d3ae3315",
+    "sha256": "4f8de2841b728cf77d2e35e0cbe48ba933d883d7c901d19deb1bfcb931d38b04"
   },
-  "files": {
-    "PROOF.json": "2a945556cc0710d26d7caeda06030b81e68bfc76dedd9abb7587f33d6a88616e",
-    "NAMES.json": "f018c61e97bb32fd76881659e9d325b089d1420a989ac7169ef8786fe06afe8b",
-    "EXITS_PROPOSED.md": "8a8af02e0a890027a7c54ba726000d8cdb78454f86d310ea54c355374be94de0",
-    "EXITS_PROPOSED.json": "10f52c5dcbcb2e477bb00480570a4d9c71cc27c9ae921206b4d9fa290e7e3d37",
-    "ADOPTION_AND_LINUX_CHECKS.md": "a43203847218ca756c890a389ce524a9bfbc9709118b9f73e8f0dcbfc950f4d8",
-    "MYPY.json": "e23802117b3c6a9f76fcb2eb61573a677577671be0f1b331ae44b58f71d10697",
-    "static-result.json": "f05d8248d9990cbd67d99a6351fdd3ab8f640c8d4d329c344e23bb523503db66"
+  "patch": "PHASE7_EXIT_NAMES.full-index.patch",
+  "patch_sha256": "ebe6d7395f8461e9dc2a2f03160e9cd78882c8d7b2cb16e82e9bcaac14fbdb3e",
+  "names": {
+    "specific": 9,
+    "common_unchanged": 3,
+    "total": 12,
+    "phase_specific_names": [
+      "claude_parser_scenarios_green",
+      "runner_scenarios_green",
+      "os_no_tools_secrets_green",
+      "genuine_mutations_green",
+      "approved_tree_install_green",
+      "install_restart_activation_rollback_green",
+      "official_portal_account_canary_status_green",
+      "router_native_container_green",
+      "b12_claude_read_only_cycle_green"
+    ],
+    "common_names": [
+      "regression_green",
+      "docs_updated",
+      "user_approval"
+    ]
+  },
+  "static_validation": {
+    "AST_exact_order_and_other_phase_mappings": "PASS",
+    "existing_production_and_test_bytes_preserved": "PASS",
+    "git_diff_check": "PASS",
+    "git_apply_and_reverse_exact_files_and_index": "PASS",
+    "reverse_command": "git apply --reverse --index PHASE7_EXIT_NAMES.full-index.patch",
+    "added_test_functions": [
+      "test_phase_7_registration_names_every_existing_requirement_without_recording_a_pass",
+      "test_every_phase_7_requirement_and_common_result_is_required",
+      "test_phase_7_registration_adds_no_settings_defaults_and_keeps_the_live_lock"
+    ],
+    "added_parameter_cases": 12
+  },
+  "historical_14_name_proposal": {
+    "base": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+    "archive": "PHASE7_EXIT_REGISTRATION_STATIC.zip",
+    "archive_sha256": "03f8c91cb26016c5781d076d9b84f4371ca3ab06545d73eed36a9c3fca374909",
+    "archived_manifest_sha256": "870c4752cee4de78b99b40ae0e19de8e4bb424e7cefbb0664e2e8d7312307a1e",
+    "archived_patch_sha256": "f58d8b45d3d148ec4f5706e478e967d9132340db96bfb88b0a9122f2759f0bc9",
+    "archived_inverse_sha256": "1901efdd566b51016bd3207cb2983a2365389c6529e42811a4ca6b195ec1cc77",
+    "historical_sidecars": {
+      "PROOF.json": "2a945556cc0710d26d7caeda06030b81e68bfc76dedd9abb7587f33d6a88616e",
+      "NAMES.json": "f018c61e97bb32fd76881659e9d325b089d1420a989ac7169ef8786fe06afe8b",
+      "EXITS_PROPOSED.md": "8a8af02e0a890027a7c54ba726000d8cdb78454f86d310ea54c355374be94de0",
+      "EXITS_PROPOSED.json": "10f52c5dcbcb2e477bb00480570a4d9c71cc27c9ae921206b4d9fa290e7e3d37",
+      "ADOPTION_AND_LINUX_CHECKS.md": "a43203847218ca756c890a389ce524a9bfbc9709118b9f73e8f0dcbfc950f4d8",
+      "MYPY.json": "e23802117b3c6a9f76fcb2eb61573a677577671be0f1b331ae44b58f71d10697",
+      "static-result.json": "f05d8248d9990cbd67d99a6351fdd3ab8f640c8d4d329c344e23bb523503db66"
+    }
   },
   "source_owner_adoption": "PENDING_PROTECTED_KEYS_OWNER",
   "exact_list_presentation": "PENDING_EXISTING_EXIT_NAMES_CLOSURE_STEP",
+  "integrated_source_review": "UNRUN",
   "Linux_runtime": "UNRUN",
   "actual_results_written": false,
   "phase_accepted": false

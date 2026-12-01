@@ -2087,6 +2087,7 @@ def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- One admitted resource
     app_python: Path | None = None,
 ) -> dict[str, Any]:
     """Governed installed ARM maintenance component; activation/final IMAGE stay OPEN."""
+    require(sum((metadata, adv12, gate_read, gate_write)) <= 1)
     require(sys.platform == "linux" and os.getresuid() == (0, 0, 0))
     require(os.getresgid() == (0, 0, 0) and os.getpid() > 0)
     require(sys.version_info[:3] == (3, 14, 8) and os.uname().machine == "aarch64")
@@ -2098,7 +2099,6 @@ def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- One admitted resource
     require(base.parent == Path("/scratch/linux-gate-installed-role"))
     require(work == base / "source/work")
     require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}", base.name))
-    require(sum((metadata, adv12, gate_read, gate_write)) <= 1)
     gate_subject = gate_read or gate_write
     if gate_subject and (app_python is None or not app_python.is_absolute()):
         raise ControlError("SBOX_GATE_APP_INTERPRETER_REQUIRED")

@@ -648,7 +648,7 @@ stateDiagram-v2
 | STOPPED to STARTING | logon task or RUN; single-instance lock acquired | start sequence (1.4 RUN steps 1-5) |
 | STARTING to RECOVERING | preflight passed | reconcile (M§65) |
 | STARTING to HALTED | database integrity, SQLite version or audit-chain failure | notify; no exchange writes |
-| RECOVERING to RUNNING | reconciliation consistent, protection verified for every position, streams live | `live_authorized=false`, ceiling SHADOW; every version keeps its recorded stage (no system mode is set, D-14); LIVE-book trades stay on the LIVE book and their MANAGE cycles resume (BK-03, BK-05); arm triggers |
+| RECOVERING to RUNNING | reconciliation consistent, protection verified for every position, streams live | Memory starts with `live_authorized=false`; after E13 the original valid durable authorization and its permitted ceiling may be restored automatically. Without that authorization, entries remain held. Versions keep their recorded stage; LIVE-book trades stay on LIVE and risk-reducing management resumes (BK-03, BK-05). Arm only eligible triggers; no unconditional second GO LIVE press after a healthy restart. |
 | RECOVERING to DEGRADED | consistent but a failure mode is active | as RUNNING with gates |
 | RECOVERING to HALTED | mismatch not resolved within `recon.max_resolve_s` | freeze symbols, notify |
 | RUNNING or DEGRADED to RECOVERING | resync trigger: stream loss, resume gap, timeout, unknown outcome, API anomaly, modification (M§20, BX-DC-11) | mark state STALE, pause new intents, resync |
@@ -1215,7 +1215,7 @@ Detailed schemas belong to TOOLS.md. This section fixes the names, classes, purp
 
 Role groups: `ADV` = the eight advisor roles (SCREENER, MARKET_ANALYST, NEWS_ANALYST, BULL_ANALYST, BEAR_ANALYST, RISK_ANALYST, EXECUTION_ANALYST, PORTFOLIO_ANALYST); `FD` = FINAL_DECISION; `PM` = POSITION_MANAGER; `TR` = TRADE_REVIEWER; `RA` = RESEARCH_ANALYST; `RG` = RISK_GOVERNOR; `ALL` = every group. The group is the maximum; the `tool_profile` of one episode is the intersection of the group with the cycle type and the lens (TOOLS.md), so an episode sees a short list.
 
-Mode letters: O = OBSERVE, P = PAPER, S = SHADOW, L = LIVE (both tiers). `OPSL` = enabled in all online books. BACKTEST and SIMULATION run no AI episode (2.3), so no tool is enabled there. For TRADE tools the letter also names the effect of a NEW entry on that book: O recorded only (`MODE.RECORDED_ONLY`), P virtual fills on `PaperBroker`, S validated through the real adapter with nothing sent, L real orders. A call that targets an existing trade or order takes that object's book instead (BK-02, rule 8 below).
+Mode letters: O = OBSERVE, P = PAPER, S = SHADOW, L = LIVE (both tiers). `OPSL` = enabled in all online books. BACKTEST and SIMULATION run no AI episode (2.3), so no tool is enabled there. For TRADE tools the letter also names the effect of a NEW entry on that book: O recorded only (`MODE.RECORDED_ONLY`), P virtual fills on `PaperBroker`, S simulated on the isolated parallel PaperBroker ledger using public market data only, L real orders. A call that targets an existing trade or order takes that object's book instead (BK-02, rule 8 below).
 
 Form A roles do not call tools: the facts of the READ and ANALYSIS tools they need are put into the Evidence Pack. The catalogue applies to Form T episodes.
 
@@ -1453,7 +1453,7 @@ A§ sections that duplicate an M§ section follow the M§ owner when the topics 
 | 24 | 18 | INV-01, INV-02, D-25 |
 | 25, 26, 44, 45 | 20 | D-09, INV-05, INV-06, 1.5, 2.14 |
 | 27, 46, 83 | | D-32, INV-17, 0.1 rule 5 |
-| 28-42, 47, 49-52, 75 | 11, 27, 28 | D-11, D-12, 1.7, 2.3, 2.9; M§52 is departed from for the first real money (DEP-07, open conflict C1) |
+| 28-42, 47, 49-52, 75 | 11, 27, 28 | D-11, D-12, 1.7, 2.3, 2.9; former conflict C1 is CLOSED by FIRST-LIVE-EVIDENCE-20261113 and LIVE-CAPITAL-LADDER-AUTO-20261126. |
 | 43 | 40 | 2.2 (`Portfolio`), section 3 (`get_portfolio_state`, `get_correlation_matrix`) |
 | 53 | 21 | D-06, D-07, D-14, 1.4 (RUN), 2.3 (BK-01..BK-06), 2.4; departed from for the first real money by the user's answer RD-Q-29 clarification (DEP-07, 2.3 Rules) |
 | 54, 55 | 41, 42 | D-13, D-16, 2.4, 2.12 (NTC), BK-03 (emergency and `Guard` actions reach the LIVE book) |
@@ -1551,7 +1551,7 @@ Source: `spec/readme-answers.md` (the user's answers of 2026-10-09). Every chang
 | RD-Q-19 (no second factor anywhere) | TOTP, passkey and step-up are NOT_APPLICABLE; class H loosening keeps a separate typed confirmation and loses the second factor | D-03, 1.1 (`core` and ADMIN rows), 1.4, 2.10 (`SECURITY_EVENT`), 2.14 (classes paragraph and `sec.*` row), A-14 |
 | RD-Q-22, RD-Q-23, RD-Q-25 (terms gate accepted from the start; same Claude account; plans) | Acceptance without a second factor; remaining AP-40 constraints restated; plans recorded. AP-40 void since 2026-10-10 (RULES-PRECEDENCE); passages aligned 2026-10-29 | D-05, 1.2 (provider table), 1.4 (package terms-gate), 1.5 item 6 and DEP-05, G-RV-10, A-12, Q-08 |
 | RD-Q-24 (Gemini DISABLED in v1) | User acceptance recorded; PRB-12 not requested. SUPERSEDED on 2026-10-15 (amendment of M§4 and M§80) and 2026-10-23 (`spec/gemini-priority-2026-10-23.md`); passages aligned 2026-10-29 | D-05, 1.2 (`agy_cli` row), 2.5, DEP-04, G-RV-10 |
-| RD-Q-29 and RD-Q-29 clarification (no demo anywhere; real money from the first run; no staged allocation) | No demo; the older first-run full-share reading is superseded. Current per-version evidence and allocation follow FIRST-LIVE-EVIDENCE-20261113 and LIVE-CAPITAL-LADDER-AUTO-20261126. | D-06, D-11, D-25, 1.4 (preconditions, window line, lines paragraph), 1.5 item 9 and DEP-07, 1.6 INV-01 and INV-13 (notes), 1.7 (stage paragraph), 2.3 (CONTROLLED_LIVE row, exchange environment, first-real-money paragraph), G-RV-03, G-RV-11, A-13, spec coverage rows 28-42 and 53 |
+| RD-Q-29 and RD-Q-29 clarification (historical first-run/full-share reading) | D-06, D-11, RUN/GO LIVE, INV-13, INV-19, 1.7, 2.3 and coverage rows | No demo account; the old first-run full-share reading is superseded. Per-version evidence and capital allocation follow FIRST-LIVE-EVIDENCE-20261113 and LIVE-CAPITAL-LADDER-AUTO-20261126. |
 | RD-Q-03 (software live lock stays) | Stated as a GO LIVE precondition | 1.4 (preconditions) |
 | RD-Q-06, RD-Q-10, RD-Q-11 (guardrails, slew cap OFF, confirming episode) | Guardrails become DECIDED; no design change | D-09, Q-04 |
 | RD-Q-14 (HOLD_PROTECTED) | Default confirmed; alert is local | D-13, O-04, Q-09 |

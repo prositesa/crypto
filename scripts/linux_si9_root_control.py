@@ -1044,6 +1044,40 @@ class _RoleChildren:
                 failure = failure or error
         return live, failure
 
+    def _wait_retirement(self, timer: int) -> None:
+        """Wait on actual unreaped children or the existing immutable containment timer."""
+        descriptors: list[int] = []
+        primary: BaseException | None = None
+        try:
+            for pid in self.children():
+                if select.select([timer], [], [], 0)[0]:
+                    raise ControlError("SBOX_ROLE_CHILD_RETIREMENT_UNCONFIRMED")  # noqa: TRY301 -- Use the same fixed timer throughout the census.
+                # WNOWAIT retains the native parent/child ownership that keeps this
+                # numeric PID from being reused before its pidfd is acquired.
+                result = os.waitid(os.P_PID, pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+                if result is not None:
+                    return  # The outer owner reaps this already-terminal child.
+                descriptors.append(os.pidfd_open(pid))
+            require(bool(descriptors))
+            ready, _, _ = select.select([timer, *descriptors], [], [])
+            if timer in ready:
+                raise ControlError("SBOX_ROLE_CHILD_RETIREMENT_UNCONFIRMED")  # noqa: TRY301 -- The original timer is never renewed.
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            failures: list[BaseException] = []
+            for fd in descriptors:
+                try:
+                    os.close(fd)
+                except BaseException as error:  # noqa: BLE001 -- Attempt every owned pidfd once.
+                    failures.append(error)
+            if failures:
+                raise BaseExceptionGroup(
+                    "SBOX_ROLE_PIDFD_RETIREMENT_UNCONFIRMED",
+                    ([primary] if primary is not None else []) + failures,
+                ) from None
+
     def retire(self, timer: int) -> None:
         """Always reap direct children; killing their parents adopts deeper descendants."""
         require(self.enabled and os.getpid() == self.pid)
@@ -1065,6 +1099,14 @@ class _RoleChildren:
                 raise ControlError("SBOX_ROLE_CHILD_RETIREMENT_UNCONFIRMED") from failure
             if not live:
                 require(bool(self.children()))
+            try:
+                self._wait_retirement(timer)
+            except BaseException as error:
+                if failure is not None:
+                    raise BaseExceptionGroup(
+                        "SBOX_ROLE_CHILD_RETIREMENT_UNCONFIRMED", [failure, error]
+                    ) from None
+                raise
         if failure is not None:
             raise ControlError("SBOX_ROLE_CHILD_RETIREMENT_UNCONFIRMED") from failure
         require(self.libc.prctl(36, self.previous.value, 0, 0, 0) == 0)

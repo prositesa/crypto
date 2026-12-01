@@ -12,10 +12,12 @@ absolute path. No host fallback, download, phase cache or skip is used. Ordinary
 `test_talib_comparison.py` runs through the existing official `qualify.py` x86 and
 test2 paths. Windows is static preparation only.
 
-`goldens.json` contains **hand-derived** rational identities, pending actual Linux
-execution. It is not described as a generated or captured TA-Lib result. The
-tests require both the real C result and the product result to satisfy those
-identities and compare varied series using outward binary64 operation bounds.
+`goldens.json` contains **hand-derived** rational identities, verified against
+actual C execution in official Linux x86 A/B and native test2 A/B: all 37 cases
+passed in every leg on source `e2b102694d`. The receipt/archive identities are in
+`docs/evidence/phase-10/report.md`. Expected vectors are not described as captured
+or generated TA-Lib output. Tests compare varied series using outward binary64
+operation bounds and retain explicit product/native policy differences.
 
 Intentional differences are tested explicitly: native ATR consumes the first
 bar, whereas the product includes its high-low range in the first 14 ranges.

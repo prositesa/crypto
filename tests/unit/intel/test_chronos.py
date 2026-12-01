@@ -18,8 +18,16 @@ from typing import Final, cast
 import pytest
 
 from tests.unit.domain.test_chronos_forecast import request
-from trader.intel import chronos
-from trader.intel.chronos import (
+from trader_domain.chronos_forecast import (
+    LIBRARY_SHA256,
+    LIBRARY_VERSION,
+    MODEL_BYTES,
+    MODEL_SHA256,
+    ChronosRequest,
+    ForecastStatus,
+)
+from trader_lab import chronos
+from trader_lab.chronos import (
     CPU_TORCH_VERSION,
     RUNTIME_PACKAGES,
     ChronosAdapter,
@@ -28,14 +36,6 @@ from trader.intel.chronos import (
     RuntimeWheel,
     parse_forecast,
     verify_local_artifacts,
-)
-from trader_domain.chronos_forecast import (
-    LIBRARY_SHA256,
-    LIBRARY_VERSION,
-    MODEL_BYTES,
-    MODEL_SHA256,
-    ChronosRequest,
-    ForecastStatus,
 )
 
 RUNTIME: Final = "a" * 64

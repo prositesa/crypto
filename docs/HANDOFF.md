@@ -2,7 +2,8 @@
 
 Rule: one short line per real state change, open work only. Finished lines are deleted (git keeps the history; no archive files). Each assistant reads the lines addressed to it and its own task row, at the start and the end of each task, and, before editing a file, the board's claim rows (AGENTS rule 3). Keep this file near 200 lines.
 
-- Native test targets (P7-RESUME-TEST3-20261201): P7 and P8 use test3 / trader-test3 (172.31.0.5) serially per their respective resume decisions, P6 = test (172.31.0.3); original P5 acceptance keeps its historical test3 receipts. Existing data-tool test2 authority is unchanged; one native job per target, preserve every active/held foreign run. trader-vps is never a test target; test-target reassignment changes no deployment destination.
+- Native test targets (P7-RESUME-TEST3-20261201): P7 = test3 / trader-test3 (172.31.0.5), P6 = test (172.31.0.3); original P5 acceptance keeps its historical test3 receipts. Existing data-tool test2 authority is unchanged; one native job per target, preserve every active/held foreign run. trader-vps is never a test target; test-target reassignment changes no deployment destination.
+- Phase 8 native tests use test3 when needed (P8-RESUME-TEST3-20261201). Respect the existing runner lock.
 - Every user decision: docs/spec/readme-answers.md. Receipts: .cache/integration/receipts; archives: .cache/integration/run-logs (canonical C:/Users/NSDAA/CRYPTO). Full evidence hashes stay in the RELEASE files and in git history.
 
 

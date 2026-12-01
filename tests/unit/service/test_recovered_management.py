@@ -41,6 +41,7 @@ from trader.recon.recon import Recon, ReconKeys
 from trader.store.connection import WriterConnection
 from trader.store.repos.order_machine import OrderMachineRepository
 from trader.store.repos.primary_recovery import record_account_position
+from trader.sys.service.brain_account_context import ContextIdentity
 from trader.sys.service.recon_runtime import NativeLocalStateSource, NativeReconHeldError
 from trader.sys.service.recovered_management import (
     RecoveredManagementPackSource,
@@ -61,6 +62,7 @@ from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import ManualClock
 from trader_domain.clock_service import ObservedExchangeTime, OwnedExchangeObservation
 from trader_domain.contract_family import ContractVenue
+from trader_domain.management_horizon import ManagementOperationHorizonV1
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_models import VenueScope
 from trader_domain.venues import VenueId
@@ -86,6 +88,10 @@ if TYPE_CHECKING:
         "retained-timeout",
         "retained-success",
         "retained-error",
+        "retained-horizon",
+        "retained-wrong-boot",
+        "retained-wrong-namespace",
+        "retained-utc-expired",
     ],
 )
 def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa: C901, PLR0912, PLR0915 -- One real Store and venue lifecycle.
@@ -192,6 +198,81 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
             settings=case.settings,
             scope=scope,
         )
+
+        class Identity:
+            def measure(self) -> ContextIdentity:
+                return ContextIdentity(
+                    boot_id=BOOT_A if kind == "retained-wrong-boot" else BOOT_B,
+                    time_namespace="time:[123]"
+                    if kind == "retained-wrong-namespace"
+                    else "kernel-global",
+                )
+
+        def original_horizon(request_ref: str, span_ns: int) -> ManagementOperationHorizonV1:
+            now_utc, now_mono = clock.now_utc_ns(), clock.monotonic_ns()
+            return ManagementOperationHorizonV1(
+                original_request_ref=request_ref,
+                issued_utc_ns=now_utc if span_ns else now_utc - 1,
+                deadline_utc_ns=now_utc + span_ns,
+                issued_mono_ns=now_mono if span_ns else now_mono - 1,
+                deadline_mono_ns=now_mono + span_ns,
+                boot_id=BOOT_B,
+                time_namespace="kernel-global",
+            )
+
+        if kind in {
+            "retained-horizon",
+            "retained-wrong-boot",
+            "retained-wrong-namespace",
+            "retained-utc-expired",
+        }:
+
+            async def exercise_original_horizon() -> None:
+                owner = NativeLocalStateSource(
+                    case.store,
+                    case.bundle.financial,
+                    machine,
+                    book=RiskBook.LIVE,
+                    venue_id=VenueId.BINANCE,
+                )
+                await owner.start(case.settings)
+                horizon = original_horizon(
+                    "test:original-management-request", FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                )
+                try:
+                    if kind != "retained-horizon":
+                        calls: list[str] = []
+                        original = producer.capture
+
+                        def capture(*, producer_ref: str) -> ManagementPack:
+                            calls.append(producer_ref)
+                            return original(producer_ref=producer_ref)
+
+                        monkeypatch.setattr(producer, "capture", capture)
+                        if kind == "retained-utc-expired":
+                            clock.step_utc_ns(horizon.deadline_utc_ns - clock.now_utc_ns())
+                        with pytest.raises(NativeReconHeldError, match="ORIGINAL_HORIZON_UNKNOWN"):
+                            await owner.capture_management_pack(
+                                producer=producer,
+                                producer_ref="test:actual-account-owner",
+                                horizon=horizon,
+                                identity=Identity(),
+                            )
+                        assert not calls
+                        return
+                    receipt = await owner.capture_management_pack(
+                        producer=producer,
+                        producer_ref="test:actual-account-owner",
+                        horizon=horizon,
+                        identity=Identity(),
+                    )
+                    assert receipt.horizon is horizon
+                    assert receipt.pack.native_document().positions[0].instrument == BTC
+                finally:
+                    await owner.quiesce()
+
+            asyncio.run(exercise_original_horizon())
+            return
         if kind in {
             "retained-cancel",
             "retained-collect",
@@ -227,24 +308,29 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                 try:
                     capture = getattr(owner, "capture_management_pack", None)
                     assert callable(capture), "the native retained owner has no capture port"
+                    # An already-expired positive horizon must start at or after monotonic zero.
+                    clock.advance_ns(1)
                     with pytest.raises(TimeoutError, match="DEADLINE_EXPIRED"):
                         await capture(
                             producer=producer,
                             producer_ref="test:actual-account-owner",
-                            request_ref="test:expired-original-request",
-                            deadline_ns=clock.monotonic_ns(),
+                            horizon=original_horizon("test:expired-original-request", 0),
+                            identity=Identity(),
                         )
                     assert owner._owned_jobs is not None
                     assert not owner._owned_jobs.uncollected
                     # The timeout subject uses the same 25 ms budget as the retained-job test.
                     wait_ms = 25 if kind == "retained-timeout" else FUNCTIONAL_JOURNAL_WAIT_MS
-                    deadline = clock.monotonic_ns() + wait_ms * 1_000_000
+                    horizon = original_horizon(
+                        "test:original-management-request", wait_ms * 1_000_000
+                    )
+                    deadline = horizon.deadline_mono_ns
                     task = asyncio.create_task(
                         capture(
                             producer=producer,
                             producer_ref="test:actual-account-owner",
-                            request_ref="test:original-management-request",
-                            deadline_ns=deadline,
+                            horizon=horizon,
+                            identity=Identity(),
                         )
                     )
                     assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
@@ -254,8 +340,10 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                         await capture(
                             producer=producer,
                             producer_ref="test:actual-account-owner",
-                            request_ref="test:other-original-request",
-                            deadline_ns=deadline,
+                            horizon=original_horizon(
+                                "test:other-original-request", wait_ms * 1_000_000
+                            ),
+                            identity=Identity(),
                         )
                     with pytest.raises(NativeReconHeldError, match="ORIGINAL_REQUEST_PENDING"):
                         owner.completed_management_capture(
@@ -269,7 +357,7 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                     elif kind == "retained-success":
                         release.set()
                         receipt = await task
-                        assert receipt.request_ref == "test:original-management-request"
+                        assert receipt.horizon is horizon
                         assert receipt.producer_ref == "test:actual-account-owner"
                         assert not receipt.expired
                     elif kind == "retained-error":
@@ -308,13 +396,24 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                     result = owner.completed_management_capture(
                         request_ref="test:original-management-request"
                     )
-                    assert result.request_ref == "test:original-management-request"
-                    assert result.deadline_ns == deadline
+                    assert result.horizon is horizon
                     assert result.expired is (kind == "retained-timeout")
                     assert result.pack == captured[0]
                     assert len(captured) == len(worker_threads) == 1
                     assert worker_threads[0] != threading.get_ident()
                     assert owner._owned_jobs.physical_reaped
+                    if kind == "retained-success":
+                        before_mono = clock.monotonic_ns()
+                        before_utc = clock.now_utc_ns()
+                        clock.step_utc_ns(horizon.deadline_utc_ns - clock.now_utc_ns())
+                        assert owner.completed_management_capture(
+                            request_ref="test:original-management-request"
+                        ).expired
+                        assert clock.monotonic_ns() == before_mono
+                        clock.step_utc_ns(before_utc - clock.now_utc_ns())
+                        assert owner.completed_management_capture(
+                            request_ref="test:original-management-request"
+                        ).expired
                     clock.advance_ns(deadline - clock.monotonic_ns())
                     assert owner.completed_management_capture(
                         request_ref="test:original-management-request"

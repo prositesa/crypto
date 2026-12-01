@@ -501,7 +501,7 @@ def funding_payment(side: PositionDirection, rate: Decimal, notional: Fraction) 
 def continuous_funding_close_due(
     profile: ExitProfile, state: ManageState, facts: ManageFacts, filters: ManageFilters
 ) -> Truth:
-    """KR 4.5 / P10 amendment 4: cumulative adverse cost plus next hourly cost.
+    """KR 4.5 / P10 amendment 4: signed cumulative net cost plus the next adverse hourly cost.
 
     Complete normalized current-publication facts are required. Missing costs,
     the hourly publication, its caps or times are UNKNOWN, never an observed
@@ -514,7 +514,7 @@ def continuous_funding_close_due(
     funding = facts.funding
     if not isinstance(funding, ContinuousFundingFacts):
         return Truth.UNKNOWN
-    paid, unrealised = funding.adverse_paid_since_entry_usd, funding.adverse_unrealised_usd
+    paid, unrealised = funding.paid_since_entry_usd, funding.unrealised_usd
     hourly, caps = funding.hourly, funding.caps
     published, next_publication = funding.published_ns, funding.next_publication_ns
     if (

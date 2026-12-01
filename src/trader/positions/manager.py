@@ -593,8 +593,8 @@ class PositionManager:
                 funding = None
             elif funding is None:
                 funding = ContinuousFundingFacts(
-                    adverse_paid_since_entry_usd=None,
-                    adverse_unrealised_usd=None,
+                    paid_since_entry_usd=None,
+                    unrealised_usd=None,
                     hourly=None,
                     caps=None,
                     published_ns=None,

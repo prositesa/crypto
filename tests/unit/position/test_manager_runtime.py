@@ -1107,8 +1107,8 @@ def test_continuous_funding_publication_dispatches_close_through_real_management
         manager, clock, _, execution, _ = _runtime()
         await manager.open(replace(_trade(), funding_model=FundingModel.CONTINUOUS_HOURLY))
         publication = ContinuousFundingFacts(
-            adverse_paid_since_entry_usd=D("4.9"),
-            adverse_unrealised_usd=D(0),
+            paid_since_entry_usd=D("4.9"),
+            unrealised_usd=D(0),
             hourly=HourlyFunding(
                 relative_rate=D("0.0001"),
                 relative_prediction=D("0.0001"),
@@ -1142,8 +1142,8 @@ def test_missing_continuous_publication_is_unknown_and_other_triggers_do_not_rep
         assert HoldNote.FUNDING_UNKNOWN in result.decision.notes
         assert not execution.calls
         publication = ContinuousFundingFacts(
-            adverse_paid_since_entry_usd=D(10),
-            adverse_unrealised_usd=D(0),
+            paid_since_entry_usd=D(10),
+            unrealised_usd=D(0),
             hourly=HourlyFunding(
                 relative_rate=D("0.0001"),
                 relative_prediction=D("0.0001"),

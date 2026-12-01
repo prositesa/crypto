@@ -1,6 +1,7 @@
 """KR PM6 typed normalized facts, exact Fraction comparisons and UNKNOWN boundaries.
 
-Synthetic normalized USD cost inputs exercise KR PLAN453-461/2347-2353. No wire
+Synthetic normalized net USD costs (positive debit, negative credit) exercise KR
+PLAN453-461/2347-2353. No wire
 read, account authentication, live NEAR replay or venue producer is claimed.
 The existing discrete helpers/goldens remain source-identical outside dispatch.
 The hourly rates and caps are risk_money's HourlyFunding and FundingCaps. A rate
@@ -112,8 +113,8 @@ def _caps(maximum: Decimal = MAX_RATE, minimum: Decimal | None = MIN_RATE) -> Fu
 def _funding(**changes: Any) -> ContinuousFundingFacts:
     return replace(
         ContinuousFundingFacts(
-            adverse_paid_since_entry_usd=D(0),
-            adverse_unrealised_usd=D(0),
+            paid_since_entry_usd=D(0),
+            unrealised_usd=D(0),
             hourly=_hourly(D("0.0001"), D("0.0001")),
             caps=_caps(),
             published_ns=NOW,
@@ -132,34 +133,29 @@ def _reading(funding: ContinuousFundingFacts, *, short: bool = False) -> Truth:
 
 def test_cumulative_cost_and_next_hour_close_at_the_exact_hard_fraction() -> None:
     # N=1000, R_usd=20, hard budget=5; paid4.9 +next0.1 =5 exactly.
-    facts = _funding(adverse_paid_since_entry_usd=D("4.9"))
+    facts = _funding(paid_since_entry_usd=D("4.9"))
     assert Fraction("4.9") + Fraction("0.0001") * 1000 == Fraction(5)
     assert _reading(facts) is Truth.TRUE
     assert (
-        _reading(replace(facts, adverse_paid_since_entry_usd=D("4.899999999999999999999999999999")))
+        _reading(replace(facts, paid_since_entry_usd=D("4.899999999999999999999999999999")))
         is Truth.FALSE
     )
     assert (
-        _reading(replace(facts, adverse_paid_since_entry_usd=D("4.900000000000000000000000000001")))
+        _reading(replace(facts, paid_since_entry_usd=D("4.900000000000000000000000000001")))
         is Truth.TRUE
     )
 
 
 def test_unrealised_adverse_funding_is_part_of_the_budget_before_settlement() -> None:
-    assert (
-        _reading(_funding(adverse_paid_since_entry_usd=D("4.7"), adverse_unrealised_usd=D("0.2")))
-        is Truth.TRUE
-    )
-    assert _reading(_funding(adverse_paid_since_entry_usd=D("4.7"))) is Truth.FALSE
+    assert _reading(_funding(paid_since_entry_usd=D("4.7"), unrealised_usd=D("0.2"))) is Truth.TRUE
+    assert _reading(_funding(paid_since_entry_usd=D("4.7"))) is Truth.FALSE
 
 
 def test_cumulative_hourly_cost_cannot_be_replaced_by_a_single_payment_test() -> None:
-    readings = [
-        _reading(_funding(adverse_paid_since_entry_usd=D("0.245") * hour)) for hour in range(1, 21)
-    ]
+    readings = [_reading(_funding(paid_since_entry_usd=D("0.245") * hour)) for hour in range(1, 21)]
     assert readings[:-1] == [Truth.FALSE] * 19
     assert readings[-1] is Truth.TRUE
-    assert _reading(_funding(adverse_paid_since_entry_usd=D("0.245"))) is Truth.FALSE
+    assert _reading(_funding(paid_since_entry_usd=D("0.245"))) is Truth.FALSE
 
 
 @pytest.mark.parametrize("short", [False, True])
@@ -167,7 +163,7 @@ def test_next_hour_uses_the_larger_adverse_capped_relative_rate(short: bool) -> 
     sign = -1 if short else 1
     rate = D("0.0001") * sign
     predicted = D("0.0003") * sign
-    facts = _funding(hourly=_hourly(rate, predicted), adverse_paid_since_entry_usd=D("4.7"))
+    facts = _funding(hourly=_hourly(rate, predicted), paid_since_entry_usd=D("4.7"))
     assert _reading(facts, short=short) is Truth.TRUE
     assert _reading(replace(facts, hourly=_hourly(rate, rate)), short=short) is Truth.FALSE
 
@@ -176,9 +172,7 @@ def test_next_hour_uses_the_larger_adverse_capped_relative_rate(short: bool) -> 
 def test_a_missing_prediction_uses_the_relative_rate_alone(short: bool) -> None:
     # risk_money's rule: a REST row without the prediction is read by its rate alone.
     sign = -1 if short else 1
-    facts = _funding(
-        hourly=_hourly(D("0.0003") * sign, None), adverse_paid_since_entry_usd=D("4.7")
-    )
+    facts = _funding(hourly=_hourly(D("0.0003") * sign, None), paid_since_entry_usd=D("4.7"))
     assert _reading(facts, short=short) is Truth.TRUE
     slower = replace(facts, hourly=_hourly(D("0.0001") * sign, None))
     assert _reading(slower, short=short) is Truth.FALSE
@@ -191,16 +185,14 @@ def test_instrument_minimum_and_maximum_cap_both_observed_rates(short: bool) -> 
         hourly=_hourly(D("0.1") * sign, D("0.2") * sign), caps=_caps(D("0.0002"), D("-0.0002"))
     )
     assert _reading(facts, short=short) is Truth.FALSE
-    assert (
-        _reading(replace(facts, adverse_paid_since_entry_usd=D("4.8")), short=short) is Truth.TRUE
-    )
+    assert _reading(replace(facts, paid_since_entry_usd=D("4.8")), short=short) is Truth.TRUE
 
 
 def test_a_missing_instrument_minimum_bounds_the_rate_at_minus_the_maximum() -> None:
     # risk_money FundingCaps.lower: only pre-IPO perpetuals publish a minimum.
     facts = _funding(hourly=_hourly(D("-0.1"), D("-0.2")), caps=_caps(D("0.0002"), None))
     assert _reading(facts, short=True) is Truth.FALSE
-    assert _reading(replace(facts, adverse_paid_since_entry_usd=D("4.8")), short=True) is Truth.TRUE
+    assert _reading(replace(facts, paid_since_entry_usd=D("4.8")), short=True) is Truth.TRUE
 
 
 def test_received_funding_is_not_an_adverse_next_hour_cost() -> None:
@@ -211,8 +203,8 @@ def test_received_funding_is_not_an_adverse_next_hour_cost() -> None:
 @pytest.mark.parametrize(
     "field",
     [
-        "adverse_paid_since_entry_usd",
-        "adverse_unrealised_usd",
+        "paid_since_entry_usd",
+        "unrealised_usd",
         "hourly",
         "caps",
         "published_ns",
@@ -220,7 +212,7 @@ def test_received_funding_is_not_an_adverse_next_hour_cost() -> None:
     ],
 )
 def test_every_missing_normalized_member_stays_unknown_and_is_logged(field: str) -> None:
-    funding = replace(_funding(adverse_paid_since_entry_usd=D(10)), **{field: None})
+    funding = replace(_funding(paid_since_entry_usd=D(10)), **{field: None})
     assert _reading(funding) is Truth.UNKNOWN
     profile = make_profile(trail=TrailSpec(exchange_trail=False))
     decision = decide_manage(
@@ -237,7 +229,7 @@ def test_a_future_or_expired_publication_is_unknown(published: int, next_publica
     assert (
         _reading(
             _funding(
-                adverse_paid_since_entry_usd=D(10),
+                paid_since_entry_usd=D(10),
                 published_ns=published,
                 next_publication_ns=next_publication,
             )
@@ -248,8 +240,8 @@ def test_a_future_or_expired_publication_is_unknown(published: int, next_publica
 
 def test_continuous_rule_uses_no_discrete_lead_window_or_soft_hold_fraction() -> None:
     # This publication still has an hour left, well outside the discrete 600s window.
-    assert _reading(_funding(adverse_paid_since_entry_usd=D("4.9"))) is Truth.TRUE
-    assert _reading(_funding(adverse_paid_since_entry_usd=D("2.0"))) is Truth.FALSE
+    assert _reading(_funding(paid_since_entry_usd=D("4.9"))) is Truth.TRUE
+    assert _reading(_funding(paid_since_entry_usd=D("2.0"))) is Truth.FALSE
 
 
 def test_explicit_observed_zero_is_known_and_not_a_missing_cost() -> None:
@@ -272,7 +264,7 @@ def test_explicit_observed_zero_is_known_and_not_a_missing_cost() -> None:
 )
 def test_native_money_rejects_coercion_or_unbounded_input(value: object) -> None:
     with pytest.raises((TypeError, ValueError), match=r"Decimal|range"):
-        _funding(adverse_paid_since_entry_usd=value)
+        _funding(paid_since_entry_usd=value)
 
 
 @pytest.mark.parametrize(
@@ -301,18 +293,39 @@ def test_a_relative_rate_given_as_decimal_text_is_read_as_its_exact_decimal() ->
     hourly = _hourly_input("0.0003", None)
     assert type(hourly.relative_rate) is Decimal
     assert hourly.relative_rate == D("0.0003")
-    assert _reading(_funding(hourly=hourly, adverse_paid_since_entry_usd=D("4.7"))) is Truth.TRUE
+    assert _reading(_funding(hourly=hourly, paid_since_entry_usd=D("4.7"))) is Truth.TRUE
 
 
-@pytest.mark.parametrize("field", ["adverse_paid_since_entry_usd", "adverse_unrealised_usd"])
-def test_normalized_adverse_cost_never_accepts_a_credit_as_negative_cost(field: str) -> None:
-    with pytest.raises(ValueError, match="negative"):
-        _funding(**{field: D("-0.1")})
+@pytest.mark.parametrize("field", ["paid_since_entry_usd", "unrealised_usd"])
+@pytest.mark.parametrize("credit", [D("-0.1"), D("-1e30")])
+def test_signed_net_cost_retains_a_credit_through_the_equal_lower_bound(
+    field: str, credit: Decimal
+) -> None:
+    funding = _funding(**{field: credit})
+    assert getattr(funding, field) == credit
+    assert _reading(funding) is Truth.FALSE
+
+
+@pytest.mark.parametrize("field", ["paid_since_entry_usd", "unrealised_usd"])
+@pytest.mark.parametrize(
+    "credit",
+    [
+        D("-1e31"),
+        D("-1e1000000000"),
+        D("-1e-1000000000"),
+        D("-1.1234567890123456789012345678901234567890"),
+    ],
+)
+def test_signed_net_cost_rejects_credit_beyond_the_existing_allocation_bounds(
+    field: str, credit: Decimal
+) -> None:
+    with pytest.raises(ValueError, match="range"):
+        _funding(**{field: credit})
 
 
 def test_shared_pm6_dispatch_emits_the_existing_close_category_without_widening() -> None:
     profile = make_profile(trail=TrailSpec(exchange_trail=False))
-    facts = make_facts(now_ns=NOW, funding=_funding(adverse_paid_since_entry_usd=D("4.9")))
+    facts = make_facts(now_ns=NOW, funding=_funding(paid_since_entry_usd=D("4.9")))
     decision = decide_manage(profile, make_state(profile), facts, make_filters())
     assert funding_close_due(profile, make_state(profile), facts, make_filters())
     assert decision.steps[0].action is ManageAction.CLOSE
@@ -337,17 +350,17 @@ def test_actual_kr_relative_prediction_numeric_witness_does_not_use_absolute_rat
 
 
 def test_normalized_decimal_input_limits_are_safe_at_the_equal_bounds() -> None:
-    assert _reading(_funding(adverse_paid_since_entry_usd=D("1e30"))) is Truth.TRUE
+    assert _reading(_funding(paid_since_entry_usd=D("1e30"))) is Truth.TRUE
     assert _reading(_funding(hourly=_hourly(D("1e-30"), D("1e-30")))) is Truth.FALSE
     boundary = D("1.123456789012345678901234567890123456789")
     assert len(boundary.as_tuple().digits) == 40
-    assert _reading(_funding(adverse_paid_since_entry_usd=boundary)) is Truth.FALSE
+    assert _reading(_funding(paid_since_entry_usd=boundary)) is Truth.FALSE
 
 
-@pytest.mark.parametrize("field", ["adverse_paid_since_entry_usd", "adverse_unrealised_usd"])
+@pytest.mark.parametrize("field", ["paid_since_entry_usd", "unrealised_usd"])
 def test_signed_net_funding_credit_is_retained_before_the_exit_check(field: str) -> None:
     """Synthetic normalized debits5 and credit0.2 net to4.8, before the next0.1 cost."""
-    changes = {"adverse_paid_since_entry_usd": D(5), "adverse_unrealised_usd": D(5)}
+    changes = {"paid_since_entry_usd": D(5), "unrealised_usd": D(5)}
     changes[field] = D("-0.2")
     funding = _funding(**changes)
     assert getattr(funding, field) == D("-0.2")
@@ -377,8 +390,8 @@ def _check_sampled_near_net_cost() -> None:
             paid = D(net_paid.numerator) / D(net_paid.denominator)
         assert Fraction(paid) == net_paid
         funding = _funding(
-            adverse_paid_since_entry_usd=paid,
-            adverse_unrealised_usd=D(0),
+            paid_since_entry_usd=paid,
+            unrealised_usd=D(0),
             hourly=_hourly(rate, None),
             published_ns=published,
             next_publication_ns=published + HOUR_NS,
@@ -415,9 +428,7 @@ def test_sampled_near_net_cost_golden_kills_per_payment_rule(
         profile: ExitProfile, state: ManageState, facts: ManageFacts, filters: ManageFilters
     ) -> Truth:
         assert isinstance(facts.funding, ContinuousFundingFacts)
-        funding = replace(
-            facts.funding, adverse_paid_since_entry_usd=D(0), adverse_unrealised_usd=D(0)
-        )
+        funding = replace(facts.funding, paid_since_entry_usd=D(0), unrealised_usd=D(0))
         return original(profile, state, replace(facts, funding=funding), filters)
 
     monkeypatch.setattr(management, "continuous_funding_close_due", per_payment)
@@ -438,7 +449,7 @@ def test_capped_absolute_rate_mutation_is_killed_with_known_cost_headroom(
         absolute_rate=D("1.5668"),
         absolute_prediction=D("1.5668"),
     )
-    funding = _funding(hourly=hourly, adverse_paid_since_entry_usd=D("0.01"))
+    funding = _funding(hourly=hourly, paid_since_entry_usd=D("0.01"))
     facts = make_facts(now_ns=NOW, mark=D(49), funding=funding)
     assert Fraction("0.01") + Fraction("0.0000191") * 49 == Fraction("0.0109359")
     assert Fraction("0.01") + Fraction("0.005") * 49 == Fraction("0.255")
@@ -459,10 +470,11 @@ def test_capped_absolute_rate_mutation_is_killed_with_known_cost_headroom(
     ) -> Decimal:
         assert hourly.absolute_rate is not None
         assert hourly.absolute_prediction is not None
-        wrong = replace(
-            hourly,
+        wrong = HourlyFunding(
             relative_rate=hourly.absolute_rate,
             relative_prediction=hourly.absolute_prediction,
+            absolute_rate=hourly.absolute_rate,
+            absolute_prediction=hourly.absolute_prediction,
         )
         return original_rate(side, wrong, caps)
 

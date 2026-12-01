@@ -611,11 +611,13 @@ class FundingFacts:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ContinuousFundingFacts:
-    """Normalized current hourly publication and adverse trade cost, in USD.
+    """Normalized current hourly publication and signed net trade cost, in USD.
 
-    The producer sums adverse account-log funding since entry and supplies the
-    adverse unrealised funding cost separately. Credits never erase adverse
-    cost. The hourly rates and the instrument's caps are risk_money's
+    Positive cost is paid funding; negative cost is received funding. The producer
+    sums settled account-log funding net of credits since entry and supplies the
+    non-overlapping unrealised cost at the same publication separately. Account
+    cash-flow signs are normalized once at that boundary. The hourly rates and
+    the instrument's caps are risk_money's
     ``HourlyFunding`` (RELATIVE rates, never the absolute USD fundingRate) and
     ``FundingCaps``, whose rules apply unchanged: a missing prediction means the
     rate alone and a missing instrument minimum means ``-max_rate``. This DTO
@@ -624,18 +626,18 @@ class ContinuousFundingFacts:
     fallback semantics before here.
     """
 
-    adverse_paid_since_entry_usd: Decimal | None
-    adverse_unrealised_usd: Decimal | None
+    paid_since_entry_usd: Decimal | None
+    unrealised_usd: Decimal | None
     hourly: HourlyFunding | None
     caps: FundingCaps | None
     published_ns: int | None
     next_publication_ns: int | None
 
     def __post_init__(self) -> None:
-        for name in ("adverse_paid_since_entry_usd", "adverse_unrealised_usd"):
+        for name in ("paid_since_entry_usd", "unrealised_usd"):
             value = getattr(self, name)
             if value is not None:
-                to_decimal(_not_negative(value, name))
+                to_decimal(_decimal(value, name))
         if self.hourly is not None:
             if not isinstance(self.hourly, HourlyFunding):
                 raise TypeError("the hourly funding is a risk_money HourlyFunding")

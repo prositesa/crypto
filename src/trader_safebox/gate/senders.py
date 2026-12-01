@@ -33,7 +33,12 @@ from typing import Final, Protocol, cast
 
 from trader_safebox.gate.conn import SPARES_PER_WRITE_HOST
 from trader_safebox.gate.http import ConnectError, Connection
-from trader_safebox.gate.server import RESPONSE_BODY_CAP_BYTES, Delivered, Undelivered
+from trader_safebox.gate.server import (
+    RESPONSE_BODY_CAP_BYTES,
+    Delivered,
+    ProtectedPermit,
+    Undelivered,
+)
 from trader_safebox.sign import SignedRequest, SigningRefusedError, binance, bybit, kraken, okx
 from trader_safebox.vault.clock import Clock
 from trader_safebox.vault.errors import VaultError
@@ -485,13 +490,38 @@ class GateDispatcher:
         except PoolStoppedError:
             return Undelivered(FaultPhase.CONNECT)  # sbox is stopping: nothing left
 
+    def send_protected(
+        self,
+        venue: Venue,
+        request: CanonicalRequest,
+        *,
+        sign_basis_ms: int,
+        permit: ProtectedPermit,
+    ) -> Delivered | Undelivered:
+        """Consume the one-shot authorization on the worker, immediately before signing."""
+        try:
+            return self._pool.run(
+                request.host,
+                protect=True,
+                work=lambda: self._send(
+                    venue, request, sign_basis_ms, protect=True, permit=permit
+                ),
+            )
+        except PoolStoppedError:
+            return Undelivered(FaultPhase.CONNECT)
+        finally:
+            permit.retire()
+
     def _send(
-        self, venue: Venue, request: CanonicalRequest, basis_ms: int, *, protect: bool
+        self, venue: Venue, request: CanonicalRequest, basis_ms: int, *, protect: bool,
+        permit: ProtectedPermit | None = None,
     ) -> Delivered | Undelivered:
         if request.kind is not Kind.WRITE:
             return Undelivered(FaultPhase.CONNECT)
         key = self._keys.key(venue)
         if key is None:
+            return Undelivered(FaultPhase.CONNECT)
+        if permit is not None and not permit.consume(venue, request):
             return Undelivered(FaultPhase.CONNECT)
         try:
             signed = sign_request(venue, request, key, basis_ms=basis_ms, nonces=self._nonces)

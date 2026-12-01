@@ -866,6 +866,10 @@ class Journal:
         )
         return any(placement.key not in recent for placement in rows)
 
+    def placement_exists(self, client_id: str) -> bool:
+        """Whether any placement INTENT for this id exists, including NOT_SENT."""
+        return self._by_client(client_id) is not None
+
     def placement_refused(self, key: WriteKey, *, status: int, body: str) -> bool:
         """True when the last placement row of ``key`` is SENT with exactly this venue answer
         (``status`` and ``body``) and no other placement of its client id stands in any state but

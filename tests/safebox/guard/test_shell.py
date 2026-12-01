@@ -11,8 +11,10 @@ O_NOFOLLOW); the shell-only cases use a journal double that keeps the row order.
 """
 
 import json
+import threading
 from dataclasses import dataclass, field
 from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 
 import pytest
@@ -42,6 +44,7 @@ from trader_safebox.guard.backstops import (
     SqliteStars,
     Trigger,
 )
+from trader_safebox.guard.accounting import Leg, w_exact_legs
 from trader_safebox.guard.money import Side
 from trader_safebox.guard.rules import Role
 from trader_safebox.guard.shell import (
@@ -73,6 +76,9 @@ class JournalDouble:
 
     rows: list[tuple[str, str, WriteAction]] = field(default_factory=list)
 
+    def placement_exists(self, client_id: str) -> bool:
+        return any(cid == client_id and action is WriteAction.PLACE for cid, _, action in self.rows)
+
     def record(self, key: WriteKey, request_id: str, state: WriteState, **kw: object) -> None:
         del request_id
         action = kw.get("action", WriteAction.PLACE)
@@ -92,6 +98,95 @@ class World:
     journal: object
     events: Events
     b1: B1Engine
+
+
+@pytest.mark.parametrize("first_sends", [True, False])
+def test_backstop_writer_never_resends_a_colliding_client_id(
+    tmp_path: Path, first_sends: bool
+) -> None:
+    gate = make_gate(tmp_path / "journal")
+    w = world(journal=gate.journal)
+    clock = FakeClock()
+    client_id = own_id("gps", 77)
+    writer = BackstopWriter(
+        journal=gate.journal, dispatcher=w.exchange, clocks=known_clocks(clock),
+        weights=WeightBook(), events=Events(), clock=clock, codes=CODES,
+        mint=lambda _role: client_id,
+    )
+    action = Action(
+        backstop=Backstop.B1, trigger=Trigger.START, role=Role.GPS, venue=BN,
+        symbol=SYM, closes=Side.LONG, form=Form.STOP_CLOSE_POSITION,
+        qty=None, price=D(99), attribution=Attribution.MARKET_BACKSTOP,
+    )
+    try:
+        first, _ = writer.place(action, authorize=lambda: first_sends)
+        second, _ = writer.place(action, authorize=lambda: True)
+        assert first is (Answer.ACKED if first_sends else Answer.FAILED)
+        assert second is Answer.FAILED
+        assert len(w.exchange.algo_posts()) == int(first_sends)
+    finally:
+        gate.journal.close()
+    reopened = make_gate(tmp_path / "journal")
+    try:
+        after_restart = BackstopWriter(
+            journal=reopened.journal, dispatcher=w.exchange, clocks=known_clocks(clock),
+            weights=WeightBook(), events=Events(), clock=clock, codes=CODES,
+            mint=lambda _role: client_id,
+        )
+        answer, _ = after_restart.place(action, authorize=lambda: True)
+        assert answer is Answer.FAILED
+        assert len(w.exchange.algo_posts()) == int(first_sends)
+    finally:
+        reopened.journal.close()
+
+
+def test_backstop_client_id_claim_excludes_a_concurrent_collision(tmp_path: Path) -> None:
+    gate = make_gate(tmp_path / "journal")
+    w = world(journal=gate.journal)
+    clock = FakeClock()
+    client_id = own_id("gps", 78)
+    entered, release, other_done = threading.Event(), threading.Event(), threading.Event()
+
+    def hold(_request: object, _params: dict[str, str]) -> None:
+        entered.set()
+        release.wait(10)
+
+    w.exchange.before_send = hold
+    writer = BackstopWriter(
+        journal=gate.journal, dispatcher=w.exchange, clocks=known_clocks(clock),
+        weights=WeightBook(), events=Events(), clock=clock, codes=CODES,
+        mint=lambda _role: client_id,
+    )
+    action = Action(
+        backstop=Backstop.B1, trigger=Trigger.START, role=Role.GPS, venue=BN,
+        symbol=SYM, closes=Side.LONG, form=Form.STOP_CLOSE_POSITION,
+        qty=None, price=D(99), attribution=Attribution.MARKET_BACKSTOP,
+    )
+    outcomes: list[Answer] = []
+    first = threading.Thread(target=lambda: outcomes.append(writer.place(action)[0]))
+
+    def collide() -> None:
+        outcomes.append(writer.place(action)[0])
+        other_done.set()
+
+    second = threading.Thread(target=collide)
+    try:
+        first.start()
+        assert entered.wait(5)
+        second.start()
+        assert other_done.wait(5)  # the claim lock is not held across the first send
+        release.set()
+        first.join(10)
+        second.join(10)
+        assert not first.is_alive() and not second.is_alive()
+        assert sorted(outcomes) == sorted([Answer.FAILED, Answer.ACKED])
+        assert len(w.exchange.algo_posts()) == 1
+    finally:
+        release.set()
+        first.join(10)
+        if second.ident is not None:
+            second.join(10)
+        gate.journal.close()
 
 
 def world(
@@ -153,7 +248,8 @@ def _held(w: World, *, stops: bool = False, star: str | None = None) -> str:
         account.open_stops.append(
             {"clientAlgoId": old, "symbol": SYM, "side": "SELL", "orderType": "STOP_MARKET",
              "triggerPrice": "99", "workingType": "MARK_PRICE", "closePosition": True,
-             "reduceOnly": True, "quantity": "0", "priceProtect": False, "positionSide": "BOTH"}
+             "reduceOnly": True, "quantity": "0", "priceProtect": False, "positionSide": "BOTH",
+             "algoId": 11, "algoStatus": "NEW", "actualOrderId": "", "timeInForce": "GTC"}
         )  # fmt: skip
     w.shell.tick()
     if star is not None:
@@ -361,7 +457,8 @@ def test_b1s_stop_winning_the_race_is_adopted_and_no_market_close_is_sent(tmp_pa
     w.rig.fakes[BN].open_stops.append(
         {"clientAlgoId": gps, "symbol": SYM, "side": "SELL", "orderType": "STOP_MARKET",
          "triggerPrice": "99.5", "workingType": "MARK_PRICE", "closePosition": True,
-         "reduceOnly": True, "quantity": "0", "priceProtect": False, "positionSide": "BOTH"}
+         "reduceOnly": True, "quantity": "0", "priceProtect": False, "positionSide": "BOTH",
+         "algoId": 12, "algoStatus": "NEW", "actualOrderId": "", "timeInForce": "GTC"}
     )  # fmt: skip
     answer = _replace(w, tmp_path, "99.5", old)
     assert answer["result"] == "MOVE_NOT_APPLIED"  # adopted, no retry
@@ -478,6 +575,7 @@ def test_restore_refuses_retired_proof_while_the_position_remains_open(
         def landed(shell: GuardShell, venue: Venue, kind: ReadKind, now: int) -> bool:
             result = original(shell, venue, kind, now)
             if kind is ReadKind.PROTECT:
+                writer.refresh(venue, SYM)
                 writer.drop(venue, SYM)
             return result
 
@@ -550,8 +648,10 @@ def test_cover_rechecks_physical_stop_and_ownership_after_dispatch(
         w.exchange.account.open(SYM, "0.5", "100", leverage=10, liq="90")
         steps = GuardProtectSteps(w.shell)
         steps.restore(BN)
+        declared = reader.declared(BN, SYM)
 
         def changed(_request: object, _params: dict[str, str]) -> None:
+            writer.refresh(BN, SYM)
             if retire:
                 writer.drop(BN, SYM)
             else:
@@ -562,7 +662,7 @@ def test_cover_rechecks_physical_stop_and_ownership_after_dispatch(
         assert not steps.cover(BN)
         assert len(w.exchange.algo_posts()) == 1
         assert reader.proof(BN, SYM) == writer.refresh(BN, SYM)
-        assert reader.declared(BN, SYM) == (None if retire else D(99))
+        assert reader.declared(BN, SYM) == (None if retire else declared)
     finally:
         reader.close()
         writer.close()
@@ -699,7 +799,7 @@ def test_unconfirmed_application_response_keeps_the_close_watchdog_without_asser
     assert len(w.exchange.seen) == 1
 
 
-def test_after_a_restart_listen_after_protect_places_at_s_star(tmp_path: Path) -> None:
+def test_after_restart_unlinked_star_gets_risk_bounded_temporary_cover(tmp_path: Path) -> None:
     stars = SqliteStars(tmp_path / "sbox.db")
     stars.declare(BN, SYM, D(99))
     stars.put(BN, SYM, D("99.5"))
@@ -708,9 +808,30 @@ def test_after_a_restart_listen_after_protect_places_at_s_star(tmp_path: Path) -
         w.rig.fakes[BN].open(SYM, "0.5", "100", leverage=10, liq="90")
         gate = make_gate(tmp_path / "j")
         protect(gate.journal, GuardProtectSteps(w.shell))
-        posts = w.exchange.algo_posts()
-        assert [p["triggerPrice"] for p in posts] == ["99.5"]  # S*_pos, not the declared 99
-        assert w.rig.runtime.venues[BN].declared[SYM] == D(99)  # A_v at the declared stop
+        (post,) = w.exchange.algo_posts()
+        item = w.rig.runtime.venues[BN]
+        position = item.positions[SYM]
+        stop = D(post["triggerPrice"])
+        terms = item.protection_terms[SYM]
+        assert position.side is Side.LONG and position.qty == D("0.5")
+        assert post["side"] == "SELL" and post["workingType"] == "MARK_PRICE"
+        assert post["closePosition"] == "true" and stop < position.mark
+        assert stop % terms.tick == 0 and stop != D("99.5")
+        # This fixture opens exactly one leg; use accounting directly to check its bound.
+        risk = w_exact_legs(
+            (Leg(price=position.entry, size=position.qty * terms.quantity_multiplier,
+                 contract_size=None),), stop=stop,
+            f_v=w.rig.runtime.ceilings.f_v[BN], a=w.rig.runtime.ceilings.slippage_allowance,
+        )
+        records = [fields for kind, fields in w.events.rows if kind == "GUARD_TEMP_STOP_RISK"]
+        assert records and risk <= Fraction(str(records[-1]["known_budget_usd"]))
+        assert records[-1]["within_known_budget"] == "UNKNOWN"
+        assert "initial_r" not in records[-1] and "initialR" not in records[-1]
+        assert item.economic_pending and item.economic_source_pending
+        assert "GUARD_TEMP_STOP_W_UNKNOWN" in w.events.kinds()
+        assert len(w.exchange.account.open_stops) == 1
+        assert not [path for method, path, _ in w.exchange.seen
+                    if method == "POST" and path.endswith("/order")]
     finally:
         stars.close()
 
@@ -739,7 +860,8 @@ def test_listen_after_protect_stands_down_when_a_stop_already_covers(tmp_path: P
             {"clientAlgoId": own_id("stp", 5), "symbol": SYM, "side": "SELL",
              "orderType": "STOP_MARKET", "triggerPrice": "99", "workingType": "MARK_PRICE",
              "closePosition": True, "reduceOnly": True, "quantity": "0",
-             "priceProtect": False, "positionSide": "BOTH"}
+             "priceProtect": False, "positionSide": "BOTH", "algoId": 13,
+             "algoStatus": "NEW", "actualOrderId": "", "timeInForce": "GTC"}
         )  # fmt: skip
         gate = make_gate(tmp_path / "j")
         protect(gate.journal, GuardProtectSteps(w.shell))

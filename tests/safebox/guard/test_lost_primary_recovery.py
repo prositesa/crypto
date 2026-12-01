@@ -1,5 +1,6 @@
 """Keyless signed-position protection before reconstruction of a lost PRIMARY."""
 
+import json
 from decimal import Decimal
 from pathlib import Path
 
@@ -11,7 +12,7 @@ from trader_safebox.gate.journal import WriteAction, WriteKey, WriteState
 from trader_safebox.gate.server import ProtectError, protect
 from trader_safebox.guard.backstops import SqliteStars
 from trader_safebox.guard.economic_state import EconomicStore
-from trader_safebox.guard.shell import GuardProtectSteps, GuardShell
+from trader_safebox.guard.shell import GuardProtectSteps, GuardShell, ReadAnswer
 from trader_safebox.ledger import Ledger
 
 
@@ -145,7 +146,7 @@ def test_retained_stop_protects_actual_position_without_primary_or_history(
         assert stop["symbol"] == SYM
         assert stop["side"] == "SELL"
         assert stop["workingType"] == "MARK_PRICE"
-        assert stop["triggerPrice"] == "99"
+        assert Decimal(0) < Decimal(stop["triggerPrice"]) < Decimal(100)
         assert stop["closePosition"] is True
         assert stop["reduceOnly"] is True
         assert abs(w.exchange.account.positions[SYM].qty) == Decimal(filled)
@@ -158,23 +159,89 @@ def test_retained_stop_protects_actual_position_without_primary_or_history(
         gate.journal.close()
 
 
-def test_unregistered_signed_position_cannot_pass_empty_protection_census() -> None:
+def test_unregistered_signed_position_cannot_pass_empty_protection_census(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     w = world()
     w.exchange.account.open(SYM, "0.5", "100", leverage=10, liq="90")
     steps = GuardProtectSteps(w.shell)
-    assert steps.restore(BN).value == "RESTORED"
+    original = w.reader.read
+    monkeypatch.setattr(
+        w.reader, "read", lambda venue, row: (
+            None if getattr(row, "path", "") == "/fapi/v1/exchangeInfo"
+            else original(venue, row)
+        ),
+    )
+    with pytest.raises(ProtectError, match="no instrument terms"):
+        steps.restore(BN)
     assert SYM in w.rig.runtime.venues[BN].positions
     assert not steps.cover(BN)
     assert not w.exchange.account.open_stops
 
 
-def test_retained_stop_is_not_placed_without_instrument_terms(tmp_path: Path) -> None:
+def test_temporary_stop_rechecks_a_moved_signed_mark_before_placement(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stars = SqliteStars(tmp_path / "stars.db")
+    gate = make_gate(tmp_path / "journal")
+    try:
+        w = world(journal=gate.journal, stars=stars)
+        w.exchange.account.open(SYM, "0.5", "100", leverage=10, liq="90")
+        original = w.reader.read
+        positions = 0
+
+        def moving_read(venue: object, row: object) -> object:
+            nonlocal positions
+            path = getattr(row, "path", "")
+            if path == "/fapi/v1/exchangeInfo":
+                catalog = {"symbols": [{
+                    "symbol": SYM, "pair": SYM, "baseAsset": "BTC", "quoteAsset": "USDT",
+                    "marginAsset": "USDT", "status": "TRADING", "contractType": "PERPETUAL",
+                    "underlyingType": "COIN", "filters": [
+                        {"filterType": "PRICE_FILTER", "tickSize": "0.1", "minPrice": "0.1",
+                         "maxPrice": "1000000"},
+                        {"filterType": "LOT_SIZE", "minQty": "0.001"},
+                    ],
+                }]}
+                return ReadAnswer(200, json.dumps(catalog).encode())
+            answer = original(venue, row)  # type: ignore[arg-type]
+            if path == "/fapi/v3/positionRisk":
+                positions += 1
+                if positions > 1:
+                    rows = json.loads(answer.body)
+                    rows[0]["markPrice"] = "98"
+                    w.exchange.mark = Decimal(98)
+                    return ReadAnswer(200, json.dumps(rows).encode())
+            return answer
+
+        monkeypatch.setattr(w.reader, "read", moving_read)
+        protect(gate.journal, GuardProtectSteps(w.shell))
+        (stop,) = w.exchange.account.open_stops
+        assert Decimal(stop["triggerPrice"]) < Decimal(98)
+        assert not [p for method, path, p in w.exchange.seen
+                    if method == "POST" and path == "/fapi/v1/order"]
+        assert abs(w.exchange.account.positions[SYM].qty) == Decimal("0.5")
+    finally:
+        stars.close()
+        gate.journal.close()
+
+
+def test_retained_stop_is_not_placed_without_instrument_terms(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     stars = SqliteStars(tmp_path / "stars.db")
     stars.declare(BN, SYM, Decimal(99))
     try:
         w = world(stars=stars)
         w.exchange.account.open(SYM, "0.5", "100", leverage=10, liq="90")
         w.rig.runtime.venues[BN].meta.clear()
+        original = w.reader.read
+        monkeypatch.setattr(
+            w.reader, "read", lambda venue, row: (
+                None if getattr(row, "path", "") == "/fapi/v1/exchangeInfo"
+                else original(venue, row)
+            ),
+        )
         with pytest.raises(ProtectError, match="no instrument terms"):
             GuardProtectSteps(w.shell).restore(BN)
         assert not w.exchange.algo_posts()
@@ -183,15 +250,15 @@ def test_retained_stop_is_not_placed_without_instrument_terms(tmp_path: Path) ->
 
 
 @pytest.mark.parametrize(
-    ("filled", "prices", "expected", "side"),
+    ("filled", "prices", "side"),
     [
-        ("1", ("96", "99", "104"), "99", "SELL"),
-        ("0.5", ("96", "99", "104"), "99", "SELL"),
-        ("-0.5", ("96", "101", "104"), "101", "BUY"),
+        ("1", ("1", "2", "1000"), "SELL"),
+        ("0.5", ("1", "2", "1000"), "SELL"),
+        ("-0.5", ("1", "200", "300"), "BUY"),
     ],
 )
-def test_signed_position_uses_retained_entry_stop_before_native_history(
-    tmp_path: Path, filled: str, prices: tuple[str, ...], expected: str, side: str
+def test_signed_position_does_not_reuse_unrelated_entry_stops(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, filled: str, prices: tuple[str, ...], side: str
 ) -> None:
     ledger_path = tmp_path / "sbox.db"
     ledger = Ledger(ledger_path, clock=FakeClock())
@@ -204,10 +271,29 @@ def test_signed_position_uses_retained_entry_stop_before_native_history(
     ledger.close()
     ledger = Ledger(ledger_path, clock=FakeClock())
     stars = SqliteStars(tmp_path / "stars.db")
+    # A stale local star has no side or position-generation lineage.
+    stars.declare(BN, SYM, Decimal("300" if filled.startswith("-") else "1"))
     gate = make_gate(tmp_path / "journal")
     try:
         store = EconomicStore(ledger)
         w = world(journal=gate.journal, stars=stars)
+        original_read = w.reader.read
+
+        def read_with_catalog(venue: object, row: object) -> object:
+            if getattr(row, "path", "") != "/fapi/v1/exchangeInfo":
+                return original_read(venue, row)  # type: ignore[arg-type]
+            native = {"symbols": [{
+                "symbol": SYM, "pair": SYM, "baseAsset": "BTC", "quoteAsset": "USDT",
+                "marginAsset": "USDT", "status": "TRADING", "contractType": "PERPETUAL",
+                "underlyingType": "COIN", "filters": [
+                    {"filterType": "PRICE_FILTER", "tickSize": "0.1", "minPrice": "0.1",
+                     "maxPrice": "1000000"},
+                    {"filterType": "LOT_SIZE", "minQty": "0.001"},
+                ],
+            }]}
+            return ReadAnswer(200, json.dumps(native).encode())
+
+        monkeypatch.setattr(w.reader, "read", read_with_catalog)
         shell = GuardShell(
             runtime=w.rig.runtime,
             publisher=w.rig.publisher,
@@ -223,13 +309,13 @@ def test_signed_position_uses_retained_entry_stop_before_native_history(
             SYM, filled, "100", leverage=10, liq="110" if filled.startswith("-") else "90"
         )
         steps = GuardProtectSteps(shell)
-        assert stars.known() == ()
+        assert stars.known() == ((BN, SYM),)
         assert steps.restore(BN).value == "RESTORED"
         assert not w.exchange.account.open_stops
         assert steps.cover(BN)
         (stop,) = w.exchange.account.open_stops
         assert stop["side"] == side
-        assert stop["triggerPrice"] == expected
+        assert stop["triggerPrice"] not in prices
         assert stop["closePosition"] is True
         assert stop["reduceOnly"] is True
         assert abs(w.exchange.account.positions[SYM].qty) == abs(Decimal(filled))

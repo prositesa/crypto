@@ -636,9 +636,15 @@ def test_whole_close_counts_only_after_dispatch_and_for_its_original_deadline(
 
     monkeypatch.setattr(FakeExchange, "_order", pending)
     assert w.shell.close_whole(BN, SYM) == (status == 200)
-    assert steps.cover(BN)
+    tracked = w.shell.b1.get((BN, SYM))
+    assert tracked is not None
+    deadline = tracked.close_until_ns
+    assert deadline is not None and deadline > w.shell.now_ns()
+    assert not w.exchange.account.open_stops
+    assert steps.cover(BN) is (status == 200)
     assert w.shell.close_whole(BN, SYM) == (status == 200)
     assert len(w.exchange.seen) == 1
+    assert tracked.close_until_ns == deadline
     _advance(w, 6)
     position = w.shell.held_positions(BN)[SYM]
     assert not w.shell.covered((BN, SYM), w.shell.now_ns(), position)

@@ -10,6 +10,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P6 engine cgroup metadata CLAIM 2026-12-02 (Codex 01a23026 / win-naji): isolated 4c267 carrier; own read-only bounded membership, cgroup filesystem and mount facts inside existing run_engine refusal and direct tests only. No policy, deadline, writer or native run changes; Root coordinates review/diagnostics.
+
 - P6 NATIVE ENGINE REVIEW 2026-12-02 (Root Codex 01a23026 / win-naji): independently inspected dc198b8f93 closed ARM engine prerequisite, fixed public payloads, private namespaces/cgroup and original owner retirement. Actual causal BEFOREs and affected31/4/9 Linux passes retain their own identities; source review CLOSED for this scope. Root claims only the matching qualify/run_with_receipt case allocation for DIAGNOSTIC_NOT_QUALIFYING B/test, preserving all other workflow bytes. Actual native daemon/kernel, full IMAGE build, build egress and phase acceptance remain OPEN; no production or credentials.
 
 - P6 observation fixture INTEGRATED 2026-12-01 (Codex 01a23026 / win-naji), isolated e5e50945cd carrier: test-only observation startup keeps its actual public peer live; other fixture users retain the quiet path. The e5e join had 516 PASS/1 funding-pair failure with exact old cause UNKNOWN. Controlled real-WRITER/full quiet/live DIAG-P6-OBSERVATION-FULL-PEER-CAUSE-01A23026 passed 2, proving only the bounded fixture mechanism; DIAG-P6-OBSERVATION-LIVE-FIX-XB-01A23026 passed 7 on dirty 3ffc2cf43 with archived source hashes, archive SHA-256 cd0654fedd4e0f952a3d510493223b1262f70f30ad106730d7c05d93bf5ee69e. Non-qualifying DIAG; no product deadline or risk changes. Integrated into the P6 preview; phase acceptance remains OPEN.

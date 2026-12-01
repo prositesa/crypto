@@ -200,15 +200,18 @@ def test_lstat_metadata_preserves_kind_mode_and_owner(
     )
 
 
-def test_scope_adds_only_grok_and_the_exact_local_attestd_link() -> None:
+def test_scope_keeps_the_approved_providers_and_exact_endpoint_grants() -> None:
     assert (
         frozenset(
             {
                 "trader.agent.brain",
                 "trader_harness.providers.chatgpt",
                 "trader_harness.providers.claude",
+                "trader_harness.providers.copilot",
                 "trader_harness.providers.gemini",
                 "trader_harness.providers.grok",
+                "trader_harness.providers.kimi",
+                "trader_harness.providers.local",
                 "trader_harness.supervisor",
             }
         )
@@ -218,6 +221,8 @@ def test_scope_adds_only_grok_and_the_exact_local_attestd_link() -> None:
     assert tuple(
         (grant.path, grant.rule, grant.detail) for grant in scope_brain.EARLY_BRAIN_GRANTS
     ) == (
+        ("src/trader_harness/providers/local/ollama.py", "SCOPE-NET", "imports httpx2"),
+        ("src/trader_harness/providers/local/ollama.py", "SCOPE-STREAM", "literal 'POST'"),
         ("src/trader/sys/service/brain_account_operation.py", "SCOPE-NET", "imports socket"),
         ("src/trader_harness/supervisor/attest_client.py", "SCOPE-NET", "imports socket"),
         (

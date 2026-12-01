@@ -87,8 +87,14 @@ tightest admissible stop move of the same evaluation (a PM-1 restore included) f
 fallback in case the close is refused (reduce-only acceptance in NO_TRADING is UNVERIFIED, so no
 exit plan depends on it) and is dropped once the position is flat; ``stop_after`` names it.
 
-Fail closed: a malformed input raises ``ValueError``. Exact rationals throughout, no float, no I/O,
-no clock read.
+The P4 intent of a step (PLN-5: this module is OP15's ``TradeIntent`` home): ``management_intent``
+translates one step through the real ``TradeIntent`` validator, and ``rebased_exit`` re-bases a decided
+REDUCE or CLOSE that was never sent on the state in force (PP-8: it is re-prepared, never silently
+dropped; PP-4: a REDUCE that would leave less than the minimum quantity becomes a CLOSE).
+``trader.positions.manager`` (OP16) calls them; it builds no intent itself.
+
+Fail closed: a malformed input raises ``ValueError`` or ``TypeError`` at its boundary.
+Exact rationals throughout, no float, no I/O, no clock read.
 """
 
 import math
@@ -107,6 +113,7 @@ from decimal import (
 )
 from fractions import Fraction
 from typing import Final
+
 
 from trader_domain.clock import NS_PER_S
 from trader_domain.contract_family import decimal_text
@@ -1260,3 +1267,32 @@ def management_intent(
             "created_utc_ns": now_ns,
         }
     )
+
+
+def rebased_exit(step: ManageStep, state: ManageState, filters: ManageFilters) -> ManageStep:
+    """A decided REDUCE or CLOSE re-based on the quantity ``state`` holds now (PP-8: an exit that
+    was never sent while the state version moved is re-prepared, never silently dropped).
+
+    A CLOSE covers the whole remaining quantity. A REDUCE keeps its decided quantity while it is
+    a strict part of the remaining quantity that leaves at least ``filters.min_qty`` held. A
+    REDUCE that reaches the whole remaining position (what a reduce-only order of the decided
+    size does at the venue; a REDUCE intent is a strict part of the position), or that would
+    leave less than the minimum quantity (dust, PP-4 and M10-33: the min_qty half of the
+    minimum-remainder rule of ``_partial_exit``), is a CLOSE of the whole remaining position. It
+    never adds and never exceeds the quantity held; the reason and the category stay the
+    decision's. Only the min_notional half of that rule needs the mark of an evaluation; it is
+    left to the next one.
+
+    Raises:
+        ValueError: ``step`` is not a REDUCE or a CLOSE.
+    """
+    closes = step.action is ManageAction.CLOSE
+    if step.action is ManageAction.REDUCE:
+        left = Fraction(state.quantity) - Fraction(_amount(step.quantity))
+        closes = left <= 0 or left < Fraction(filters.min_qty)
+    if closes:
+        close = ManageAction.CLOSE
+        return replace(step, action=close, style=STYLE_OF[close], quantity=state.quantity)
+    if step.action is not ManageAction.REDUCE:
+        raise ValueError("only a decided REDUCE or CLOSE is re-based")
+    return replace(step)

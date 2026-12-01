@@ -115,20 +115,22 @@ class RecoveredAccountPosition:
     ] = None
 
     def __post_init__(self) -> None:
+        protection: object = self.protection
+        retired: object = self.retired
         if (
             type(self.trade_ref) is not str
             or re.fullmatch(rf"trd_[{CROCKFORD_ALPHABET}]{{26}}", self.trade_ref) is None
             or type(self.position) is not VenuePosition
             or type(self.state_ver) is not int
             or self.state_ver < 0
-            or type(self.retired) is not bool
-            or self.retired != (self.position.signed_quantity == 0)
+            or type(retired) is not bool
+            or retired != (self.position.signed_quantity == 0)
             or (
-                self.protection is not None
+                protection is not None
                 and (
-                    type(self.protection) is not RecoveredAccountProtection
-                    or not self.protection.covers(self.position)
-                    or self.stop_price != self.protection.order.trigger_price
+                    type(protection) is not RecoveredAccountProtection
+                    or not protection.covers(self.position)
+                    or self.stop_price != protection.order.trigger_price
                 )
             )
             or (
@@ -250,13 +252,14 @@ class RecoveredPrimary:
         ):
             raise PrimaryRecoveryError("RECOVERY_EXACT_NATIVE_MODELS_REQUIRED")
         order = self.order
-        if self.origin == "RECOVERED_ACCOUNT":
+        origin: object = self.origin
+        if origin == "RECOVERED_ACCOUNT":
             if self.original_response is not None:
                 raise PrimaryRecoveryError("RECOVERY_ACCOUNT_MUST_NOT_CLAIM_SENT")
             if self.working_stop is not None and not self.working_stop.covers(self.position):
                 raise PrimaryRecoveryError("RECOVERY_WORKING_STOP_DOES_NOT_COVER")
             return
-        if self.origin != "ORIGINAL_PRIMARY" or type(self.original_response) is not str:
+        if origin != "ORIGINAL_PRIMARY" or type(self.original_response) is not str:
             raise PrimaryRecoveryError("RECOVERY_ORIGINAL_SENT_RESPONSE_REQUIRED")
         raw = loads_strict(self.original_response.encode("utf-8"))
         if (

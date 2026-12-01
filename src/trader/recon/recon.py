@@ -1523,9 +1523,10 @@ class Recon:
             if recovery_deadline is None:
                 await adoption_source.adopt_native(state, verdicts, read)
             else:
-                if not isinstance(adoption_source, NativePrimaryObservation):
+                primary_source: object = self._async_local
+                if not isinstance(primary_source, NativePrimaryObservation):
                     raise ReconError("RECON_ASYNC_LOCAL_OWNER_REFUSED")
-                await adoption_source.adopt_native(
+                await primary_source.adopt_native(
                     state, verdicts, read, deadline_ns=recovery_deadline
                 )
             for item in discoveries:
@@ -2018,6 +2019,17 @@ class Recon:
             position_deadline = self._deadline()
             positions_result = await reader.positions(None, deadline_ns=position_deadline)
             self._capture_position_receipt(reader, positions_result, collected)
+            positions = self._capture(scope, positions_result, collected)
+            position_source: object = self._async_local
+            if isinstance(position_source, NativeAccountPositionObservation):
+                await position_source.observe_account_positions(
+                    reader,
+                    positions,
+                    collected.position_modes.get(scope),
+                    algos,
+                    local,
+                    deadline_ns=position_deadline,
+                )
         else:
             original_positions = []
             for key in ordered:
@@ -2025,17 +2037,7 @@ class Recon:
                 self._capture_position_receipt(reader, original_result, collected)
                 original_positions.append(original_result)
             positions_result = await self._combined(original_positions)
-        positions = self._capture(scope, positions_result, collected)
-        source: object = self._async_local
-        if full and isinstance(source, NativeAccountPositionObservation):
-            await source.observe_account_positions(
-                reader,
-                positions,
-                collected.position_modes.get(scope),
-                algos,
-                local,
-                deadline_ns=position_deadline,
-            )
+            positions = self._capture(scope, positions_result, collected)
         if positions_result.snapshot is not None and positions_result.outcome.data_trustworthy:
             for row in positions_result.snapshot:
                 collected.positions[row.key] = row

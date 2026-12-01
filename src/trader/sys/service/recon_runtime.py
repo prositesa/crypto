@@ -1399,9 +1399,10 @@ class NativeLocalStateSource:
             and mode.result.snapshot[0].kind is ConfigKind.POSITION_MODE
             and mode.result.snapshot[0].dual_side_position is True
         )
+        local_items: tuple[OrderRecord | TradeRecord, ...] = (*local.orders, *local.trades)
         known = {
             (item.scope, item.key)
-            for item in (*local.orders, *local.trades)
+            for item in local_items
             if item.state not in TERMINAL and item.state is not TradeState.CLOSED
         }
         keys = (

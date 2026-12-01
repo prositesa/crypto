@@ -9,8 +9,10 @@ from pydantic import ValidationError
 from tests.unit.domain import test_brain_portal_view as portal_data
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import ProviderId, VendorPlan
-from trader_domain.brain_portal_view import PortalRead
-from trader_domain.brain_records import AdminVerb, SwitchReason
+from trader_domain.brain_portal_view import PortalLastState, PortalRead
+from trader_domain.brain_records import AdminVerb, ProviderBookState, SwitchReason
+from trader_domain.brain_status import ProviderDisplay
+from trader_domain.brain_wire import SignInState
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.health_wire import MAX_FRAME_BYTES, READ_ONLY_VERBS, WireError
 
@@ -399,7 +401,7 @@ def test_private_projection_request_rejects_mixed_or_coerced_fields(attack: str)
     if attack == "tag_missing":
         del values["projection"]
     elif attack == "tag_wrong":
-        values["projection"] = "private-portal/v2"
+        values["projection"] = "private-portal/unsupported"
     elif attack in {"v1", "bool", "float"}:
         values["v"] = {"v1": 1, "bool": True, "float": 2.0}[attack]
     elif attack == "query_authority":
@@ -467,3 +469,145 @@ def test_private_projection_envelope_cap_refuses_instead_of_truncating_rows() ->
 
 def test_adminwire_pins_its_subject_constants() -> None:
     assert MAX_FRAME_BYTES == 262144
+
+
+def signin_subscribe() -> aw.AdminSignInSubscribeV2:
+    return aw.AdminSignInSubscribeV2(
+        v=2,
+        request_id="signin-1",
+        verb="brain.stream",
+        projection="private-signin/v1",
+        provider_id=ProviderId.CLAUDE_CLI,
+        account_id=portal_data._id(1),
+        session_id=portal_data.SID,
+    )
+
+
+def test_closed_signin_subscribe_and_terminal_clear_have_exact_golden_bytes() -> None:
+    request_body = (
+        b'{"account_id":"acc_00000000000000000000000001","projection":"private-signin/v1",'
+        b'"provider_id":"claude_cli","request_id":"signin-1",'
+        b'"session_id":"sgn_11111111111111111111111111","v":2,"verb":"brain.stream"}'
+    )
+    expected = len(request_body).to_bytes(4, "big") + request_body
+    request = signin_subscribe()
+    assert aw.encode_request(request) == expected
+    assert aw.decode_request(expected) == request
+    terminal = aw.AdminSignInEventV2(
+        v=2,
+        request_id="signin-1",
+        verb="brain.signin.view",
+        projection="private-signin/v1",
+        provider_id=ProviderId.CLAUDE_CLI,
+        account_id=portal_data._id(1),
+        session_id=portal_data.SID,
+        sequence=0,
+        as_of_utc_ns=1000,
+        signin=None,
+        terminal=True,
+    )
+    event_body = (
+        b'{"account_id":"acc_00000000000000000000000001","as_of_utc_ns":1000,'
+        b'"projection":"private-signin/v1","provider_id":"claude_cli","request_id":"signin-1",'
+        b'"sequence":0,"session_id":"sgn_11111111111111111111111111","signin":null,'
+        b'"terminal":true,"v":2,"verb":"brain.signin.view"}'
+    )
+    expected_event = len(event_body).to_bytes(4, "big") + event_body
+    assert aw.encode_reply(terminal) == expected_event
+    assert aw.decode_reply(expected_event) == terminal
+    generic = aw.AdminReadV2(v=2, request_id="signin-1", verb="brain.stream")
+    assert type(aw.decode_request(aw.encode_request(generic))) is aw.AdminReadV2
+
+
+def test_snapshot_v2_preserves_legacy_dates_and_provider_quota() -> None:
+    legacy = portal_reply()
+    read = aw.AdminPortalSnapshotReadV2(
+        v=2,
+        request_id=legacy.request_id,
+        verb="brain.status",
+        projection="private-portal/v2",
+        query=legacy.query,
+    )
+    assert aw.encode_request(read)[4:] == aw.encode_request(portal_read())[4:].replace(
+        b'"private-portal/v1"', b'"private-portal/v2"'
+    )
+    fact = PortalLastState(
+        state=ProviderBookState.QUOTA,
+        display=ProviderDisplay.RATE_LIMITED,
+        at_utc_ns=1000,
+        cause=None,
+        until_utc_ns=None,
+        disabled_reason=None,
+    )
+    reply = aw.AdminPortalSnapshotStateV2(
+        v=2,
+        request_id=read.request_id,
+        verb="brain.reply",
+        projection="private-portal/v2",
+        query=read.query,
+        view=legacy.view,
+        provider_state=fact,
+    )
+    wire = aw.encode_reply(reply)
+    assert aw.decode_reply(wire) == reply
+    assert aw.decode_request(aw.encode_request(read)) == read
+    assert b'"checked_utc":"2026-11-13"' in wire
+    assert b'"provider_state":{"at_utc_ns":1000,"cause":null,"disabled_reason":null,' in wire
+    assert b'"display":"RATE_LIMITED","state":"QUOTA","until_utc_ns":null}' in wire
+    assert aw.decode_reply(aw.encode_reply(legacy)) == legacy
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("provider_id", "agy_cli"),
+        ("session_id", None),
+        ("account_id", None),
+        ("v", True),
+        ("query", {}),
+        ("device_id", "caller-data"),
+    ],
+)
+def test_signin_subscribe_rejects_wrong_scope_or_unlisted_fields(field: str, value: object) -> None:
+    body = json.loads(aw.encode_request(signin_subscribe())[4:])
+    body[field] = value
+    raw = canonical_bytes(body)
+    with pytest.raises(WireError):
+        aw.decode_request(len(raw).to_bytes(4, "big") + raw)
+
+
+@pytest.mark.parametrize(
+    "attack", ["account", "session", "provider", "terminal", "stale_challenge", "seq_bool"]
+)
+def test_signin_events_reject_mixed_scope_or_retained_challenges(attack: str) -> None:
+    original = aw.AdminSignInEventV2(
+        v=2,
+        request_id="signin-1",
+        verb="brain.signin.view",
+        projection="private-signin/v1",
+        provider_id=ProviderId.CLAUDE_CLI,
+        account_id=portal_data._id(1),
+        session_id=portal_data.SID,
+        sequence=0,
+        as_of_utc_ns=1000,
+        signin=portal_data._signin(),
+        terminal=False,
+    )
+    body = json.loads(aw.encode_reply(original)[4:])
+    if attack == "account":
+        body["signin"]["account_id"] = portal_data._id(2)
+    elif attack == "session":
+        body["signin"]["session_id"] = "sgn_" + "2" * 26
+    elif attack == "provider":
+        body["provider_id"] = "agy_cli"
+    elif attack == "terminal":
+        body["terminal"] = True
+    elif attack == "stale_challenge":
+        body["signin"]["state"] = SignInState.CODE_SUBMITTED.value
+    else:
+        body["sequence"] = True
+    raw = canonical_bytes(body)
+    with pytest.raises(WireError) as refused:
+        aw.decode_reply(len(raw).to_bytes(4, "big") + raw)
+    assert portal_data.URL not in str(refused.value)
+    assert portal_data.USER_CODE not in str(refused.value)

@@ -39,8 +39,13 @@ The candidate registers the nine P7 names plus the existing COMMON3, adds the no
 SCOPE-PROVCRED/SCOPE-ENV rules and one providers-to-supervisor import contract, and prepares
 the bounded retirement of the unused chatgpt/grok preparation copies. Claude account actions,
 terms and honest account/status snapshots now reuse the paired-device/Core command path.
-They do not establish a live sign-in event stream or the P9 discussion projection. The closed
-SIGNIN_TTL test reuses the existing test-only clock-unit seam under UID1120, with real monotonic
+The separate SSE candidate adds a new-only private sign-in stream on the same native socket
+and a coherent provider-wide QUOTA snapshot; its backend runtime checks remain pending.
+A measured browser submit/resubscribe race is repaired by retaining the original stream.
+A causal accepted-code counter is still awaiting the bounded owner release so a coalesced
+fresh WAITING_USER can be distinguished from a queued old challenge. Until then this is draft
+source. The actual P9 discussion query API remains absent, not supplied by phase acceptance.
+The closed SIGNIN_TTL test reuses the existing test-only clock-unit seam under UID1120, with real monotonic
 expiry/process termination and production 900000/600000 unchanged. Late attestd failures retain
 the original wait error and bounded metadata. These are source changes awaiting Linux checks,
 not GREEN exits. Full pre-gate, affected B/required A, review and native component proofs remain.
@@ -81,10 +86,12 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
 6. P7-BRAIN/B11: qualify the implemented Claude account/sign-in/code/cancel/activate/signout/
    remove/test/status/terms surface and its behavioral security/EOF tests. Complete the actual
    live SIGNIN_EVENT-to-portal stream and existing B9 read-only discussion integration. The
-   current account snapshot is manual refresh, not a live SSE relay. P6 has no ready live event
-   producer to hand over; define any required owner hook narrowly and reuse the existing queue.
-   Expose the original provider-wide QUOTA fact before switching (the account-only projection
-   omits it), finish failed/affected checks of the measured UI repairs, and prove actual browser
+   draft SSE source reuses the original runtime row event, same core.sock and peer/custody
+   checks, with no second producer or queue. Its new-only coherent snapshot includes the
+   original provider-wide QUOTA fact. Qualify the source and finish the causal accepted-code
+   counter before treating coalesced retry prompts as supported. PR31 currently reserves
+   brain.discussion but refuses it as CAPABILITY_UNAVAILABLE; request a working bounded
+   P9 query contract, without inventing a second ledger. Finish affected UI checks and prove browser
    interaction in an approved Linux browser environment. Current Python checks cover backend
    behavior and asset bytes, not execution of browser callbacks.
 7. B12 as in deploy/router/README.md, section "B12 dress rehearsal and rollout runbook"; Phase 7

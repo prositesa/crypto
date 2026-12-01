@@ -419,8 +419,11 @@ def test_native_reply_family_correlation_and_eof_are_required_before_http_succes
                 _identity: PeerIdentity,
                 _native: PeerSocket,
                 writer: asyncio.StreamWriter,
+                *,
+                reader: asyncio.StreamReader | None = None,
             ) -> bool:
                 """Negative server DATA only; never invoke a replacement HUMAN effect."""
+                del reader
                 message = aw.decode_request(frame)
                 assert type(message) is aw.AdminWriteV2
                 frames.append(message)

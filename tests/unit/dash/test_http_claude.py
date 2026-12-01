@@ -214,9 +214,11 @@ def test_claude_native_valid_reply_without_eof_is_refused_and_retires_the_client
                 identity: PeerIdentity,
                 peer: PeerSocket,
                 writer: asyncio.StreamWriter,
+                *,
+                reader: asyncio.StreamReader | None = None,
             ) -> bool:
                 try:
-                    assert await original_frame(frame, identity, peer, writer)
+                    assert await original_frame(frame, identity, peer, writer, reader=reader)
                     await release.wait()
                     return True
                 finally:

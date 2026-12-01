@@ -11,6 +11,7 @@ import os
 import socket
 import stat
 import struct
+import sys
 from collections import deque
 from collections.abc import Awaitable, Callable, Collection
 from contextlib import suppress
@@ -212,7 +213,13 @@ class CoreServer:
         self._brain_admin = admin
 
     async def _admin_frame(
-        self, frame: bytes, identity: PeerIdentity, native: PeerSocket, writer: asyncio.StreamWriter
+        self,
+        frame: bytes,
+        identity: PeerIdentity,
+        native: PeerSocket,
+        writer: asyncio.StreamWriter,
+        *,
+        reader: asyncio.StreamReader | None = None,
     ) -> bool:
         if not aw.is_brain_frame(frame):
             return False
@@ -221,6 +228,9 @@ class CoreServer:
         if identity.uid != PORTAL_PEER_UID or peer_identity(native) != identity:
             return True
         request = aw.decode_request(frame)
+        if isinstance(request, aw.AdminSignInSubscribeV2) and reader is not None:
+            await self._signin_stream(reader, writer, native, identity, request)
+            return True
         reply: aw.AdminReply
         if self._brain_admin is None:
             if request.v == 1:
@@ -245,6 +255,150 @@ class CoreServer:
         async with asyncio.timeout(WRITE_TIMEOUT_S):
             await writer.drain()
         return True
+
+    def _signin_current(self, native: PeerSocket, identity: PeerIdentity) -> bool:
+        return not self._closing and peer_identity(native) == identity
+
+    async def _signin_send(
+        self,
+        writer: asyncio.StreamWriter,
+        native: PeerSocket,
+        identity: PeerIdentity,
+        reply: aw.AdminSignInEventV2 | aw.AdminRefusedV2,
+    ) -> bool:
+        if not self._signin_current(native, identity):
+            return False
+        writer.write(aw.encode_reply(reply))
+        async with asyncio.timeout(WRITE_TIMEOUT_S):
+            await writer.drain()
+        return self._signin_current(native, identity)
+
+    @staticmethod
+    async def _retire_signin_waits(
+        disconnect: asyncio.Task[bytes],
+        changed: asyncio.Task[bool] | None,
+    ) -> None:
+        owned = (disconnect,) if changed is None else (disconnect, changed)
+        for task in owned:
+            if not task.done():
+                task.cancel()
+        results = await asyncio.gather(*owned, return_exceptions=True)
+        failures = [
+            result
+            for result in results
+            if isinstance(result, BaseException) and not isinstance(result, asyncio.CancelledError)
+        ]
+        if failures:
+            first = failures[0]
+            if len(failures) > 1:
+                first.__cause__ = BaseExceptionGroup(
+                    "Other private sign-in wait errors", failures[1:]
+                )
+            raise first
+
+    async def _signin_stream(
+        self,
+        reader: asyncio.StreamReader,
+        writer: asyncio.StreamWriter,
+        native: PeerSocket,
+        identity: PeerIdentity,
+        request: aw.AdminSignInSubscribeV2,
+    ) -> None:
+        """Latest original sign-in facts; one wake has no queue or scalar command ownership."""
+        disconnect = asyncio.create_task(reader.read(1))
+        changed: asyncio.Task[bool] | None = None
+        sequence = 0
+        try:
+            while not self._closing:
+                if peer_identity(native) != identity:
+                    return
+                if disconnect.done():
+                    disconnect.result()
+                    return
+                admin = self._brain_admin
+                if admin is None:
+                    await self._signin_send(
+                        writer,
+                        native,
+                        identity,
+                        aw.AdminRefusedV2(
+                            v=2,
+                            request_id=request.request_id,
+                            verb="brain.refused",
+                            code="CAPABILITY_UNAVAILABLE",
+                        ),
+                    )
+                    return
+                observed = admin.signin_observation(request)
+                if isinstance(observed, aw.AdminRefusedV2):
+                    await self._signin_send(writer, native, identity, observed)
+                    return
+                event = aw.AdminSignInEventV2(
+                    v=2,
+                    request_id=request.request_id,
+                    verb="brain.signin.view",
+                    projection="private-signin/v1",
+                    provider_id=request.provider_id,
+                    account_id=request.account_id,
+                    session_id=request.session_id,
+                    sequence=sequence,
+                    as_of_utc_ns=observed.as_of_utc_ns,
+                    signin=observed.signin,
+                    terminal=observed.terminal,
+                )
+                wake, terminal = observed.changed, observed.terminal
+                del observed
+                try:
+                    sent = await self._signin_send(writer, native, identity, event)
+                finally:
+                    del event
+                if not sent or terminal:
+                    return
+                sequence += 1
+                changed = asyncio.create_task(wake.wait())
+                del wake
+                done, _pending = await asyncio.wait(
+                    (disconnect, changed), return_when=asyncio.FIRST_COMPLETED
+                )
+                if disconnect in done:
+                    disconnect.result()
+                    return
+                changed.result()
+                changed = None
+        finally:
+            await self._finish_signin_waits(disconnect, changed, sys.exception())
+
+    async def _finish_signin_waits(
+        self,
+        disconnect: asyncio.Task[bytes],
+        changed: asyncio.Task[bool] | None,
+        primary: BaseException | None,
+    ) -> None:
+        """Join completed results even if the caller cancels again during retirement."""
+        cleanup = asyncio.create_task(self._retire_signin_waits(disconnect, changed))
+        cancelled = False
+        try:
+            while not cleanup.done():
+                try:
+                    await asyncio.shield(cleanup)
+                except asyncio.CancelledError:
+                    cancelled = True
+            cleanup.result()
+        except BaseException as error:
+            if primary is None:
+                raise
+            if error is not primary:
+                prior = primary.__cause__
+                primary.__cause__ = (
+                    error
+                    if prior is None
+                    else BaseExceptionGroup(
+                        "Private sign-in cleanup and original cause", [prior, error]
+                    )
+                )
+                primary.add_note("Private sign-in wait cleanup: " + type(error).__name__)
+        if cancelled and primary is None:
+            raise asyncio.CancelledError
 
     def own_shutdown(
         self, callback: Callable[[], None], *, before: Callable[[], None] | None = None
@@ -493,7 +647,7 @@ class CoreServer:
                 header = await reader.readexactly(FRAME_HEADER_BYTES)
                 size = frame_length(header)
                 frame = header + await reader.readexactly(size)
-            if await self._admin_frame(frame, identity, native, writer):
+            if await self._admin_frame(frame, identity, native, writer, reader=reader):
                 return
             try:
                 request = decode_request(frame)

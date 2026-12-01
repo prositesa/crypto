@@ -3,8 +3,8 @@
   "asset_freeze": "DEFAULT_TLS_SSE_TRADE_SOURCE_PREPARED_RUNTIME_UNRUN",
   "assets": {
     "index.html": {
-      "sha256": "c726d568fef9bb7f1d7074744280d56907c697c1b30bca5dd11e4298b4f5e948",
-      "bytes": 22232,
+      "sha256": "91adaf3ff1ee62b9acbb49e3768b45669f821a71a1c75064caaf1d0be6f9cd91",
+      "bytes": 22397,
       "origin": "Original project-authored minimum Arabic portal asset",
       "status": "SOURCE_PREPARED_B11_CLAUDE_RUNTIME_UNRUN"
     },
@@ -15,8 +15,8 @@
       "status": "SOURCE_PREPARED_DEFAULT_TRADE_RUNTIME_UNRUN"
     },
     "app.js": {
-      "sha256": "90092aaba55c6342ff5eb1a7e362742367ea5b75e7dd29a52fb3a31fc3c65d71",
-      "bytes": 63944,
+      "sha256": "3707df511fea89abb24927e1cf4828353cc193616c4e63a4ba2fc26e4e362884",
+      "bytes": 71223,
       "origin": "Original project-authored minimum Arabic portal asset",
       "status": "SOURCE_PREPARED_B11_CLAUDE_RUNTIME_UNRUN"
     },
@@ -129,7 +129,14 @@
         "expected_journal_tip"
       ],
       "body": "none",
-      "response": "Original BrainPortalView schema1; UNKNOWN identity/UNVERIFIED dispatch are retained"
+      "response": "Without projection: original BrainPortalView schema1",
+      "claude_v2_opt_in": {
+        "query_field": "projection",
+        "query_value": "private-portal/v2",
+        "response_fields": ["projection", "view", "provider_state"],
+        "view": "The original BrainPortalView schema1 with current scoped challenge display rules",
+        "provider_state": "Historical provider-wide state or null; dispatch remains UNVERIFIED"
+      }
     },
     "disable": {
       "method": "POST",
@@ -143,10 +150,10 @@
     "claude_accounts": {
       "scope": "Claude only; paired-device JSON add, activate or switch with reason, sign-out and removal",
       "terms": "Read the Core projection's status, source, checked date and stale warning",
-      "effect": "The browser shows request acknowledgement, deferred operations and separately read historical status"
+      "effect": "The browser combines recorded provider and active-account quota in the v2 application view; Core still decides the actual switch and reports its effective time"
     },
     "claude_signin": {
-      "scope": "Claude only; scoped manual JSON status read, explicit start, code and cancel",
+      "scope": "Claude only; one scoped private native-backed SSE stream on the existing read route, with manual JSON fallback; explicit start, code and cancel",
       "challenge": "Show the full approved Claude link, explicitly copy it on request, and count down to the reported challenge deadline; clear on close, expiry, cancel, submit or page exit",
       "code": "Current page memory only; JSON POST with the current paired-device CSRF header"
     },

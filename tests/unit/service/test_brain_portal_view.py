@@ -6,6 +6,7 @@ current identity observation, forges canary readiness or authenticates uid1002.
 
 from __future__ import annotations
 
+import asyncio
 import sys
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -21,6 +22,7 @@ from tests.unit.brain.test_budget import P
 from tests.unit.brain.test_runtime import Channel, hello
 from trader.agent.brain.accounts import signin_session_id_of
 from trader.agent.brain.runtime import BrainRuntime
+from trader.sys.service.brain_admin import SignInObservation
 from trader.sys.service.brain_portal_view import BrainPortalProjection
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import ProviderId
@@ -30,8 +32,8 @@ from trader_domain.brain_portal_view import (
     PrivateProjectionRefusedError,
     private_view_bytes,
 )
-from trader_domain.brain_records import AdminVerb, ProviderBookState
-from trader_domain.brain_wire import SignInState
+from trader_domain.brain_records import AdminVerb, ProviderBookState, ProviderStateRecord
+from trader_domain.brain_wire import BrainReason, SignInState
 from trader_domain.clock import NS_PER_S, ManualClock
 
 if TYPE_CHECKING:
@@ -524,3 +526,283 @@ def test_brain_portal_view_pins_its_subject_constants() -> None:
     assert ProviderId.CODEX_CLI.value == "codex_cli"
     assert SignInState.CANCELLED.value == "CANCELLED"
     assert SignInState.EXPIRED.value == "EXPIRED"
+
+
+def _subscribe(data: _SignInData) -> aw.AdminSignInSubscribeV2:
+    return aw.AdminSignInSubscribeV2(
+        v=2,
+        request_id="a" * 32,
+        verb="brain.stream",
+        projection="private-signin/v1",
+        provider_id=ProviderId.CLAUDE_CLI,
+        account_id=data.account,
+        session_id=data.sid,
+    )
+
+
+def test_original_signin_observation_is_private_read_only_and_keeps_actual_null_expiry(
+    tmp_path: Path,
+) -> None:
+    with _signin(tmp_path) as data:
+        data.runtime.signin_event(data.session, accounts.event(data.sid, data.account))
+        data.controller.bind_portal_projection(data.projection)
+        before = (_disk(tmp_path), data.journal.tip, tuple(data.runtime._outbox))
+        first = data.controller.signin_observation(_subscribe(data))
+        second = data.controller.signin_observation(_subscribe(data))
+        assert isinstance(first, SignInObservation)
+        assert isinstance(second, SignInObservation)
+        assert first.changed is second.changed
+        assert not first.changed.is_set()
+        assert not first.terminal
+        assert first.signin is not None
+        assert first.signin.expires_utc_ns is None
+        assert first.as_of_utc_ns == data.clock.now_utc_ns()
+        assert first.signin.url == accounts.ALLOWED_URL
+        assert accounts.ALLOWED_URL not in repr(first)
+        assert before == (_disk(tmp_path), data.journal.tip, tuple(data.runtime._outbox))
+
+
+def test_capture_before_original_projection_read_preserves_an_in_read_wake(tmp_path: Path) -> None:
+    with _signin(tmp_path) as data:
+        data.controller.bind_portal_projection(data.projection)
+        changed = data.runtime.signin_changed(data.sid)
+        assert changed is not None
+        definition = BrainRuntime.signin_view.__code__
+        previous = sys.getprofile()
+        mutations: list[bool] = []
+
+        def observe(frame: FrameType, event: str, _argument: object) -> None:
+            if event == "call" and frame.f_code is definition and not mutations:
+                mutations.append(True)
+                data.runtime.signin_event(data.session, accounts.event(data.sid, data.account))
+
+        sys.setprofile(observe)
+        try:
+            result = data.controller.signin_observation(_subscribe(data))
+        finally:
+            sys.setprofile(previous)
+        assert isinstance(result, SignInObservation)
+        assert result.changed is changed
+        assert changed.is_set()
+        assert result.signin is not None
+        assert result.signin.expires_utc_ns is None
+        next_result = data.controller.signin_observation(_subscribe(data))
+        assert isinstance(next_result, SignInObservation)
+        assert next_result.changed is not changed
+        assert not next_result.changed.is_set()
+        assert mutations == [True]
+
+
+@pytest.mark.parametrize("transition", ["final", "detach", "refuse", "close", "code"])
+def test_original_signin_transitions_wake_every_scoped_reader(
+    tmp_path: Path,
+    transition: str,
+) -> None:
+    with _signin(tmp_path) as data:
+        data.runtime.signin_event(data.session, accounts.event(data.sid, data.account))
+        data.controller.bind_portal_projection(data.projection)
+        first = data.controller.signin_observation(_subscribe(data))
+        second = data.controller.signin_observation(_subscribe(data))
+        assert isinstance(first, SignInObservation)
+        assert isinstance(second, SignInObservation)
+        assert first.changed is second.changed
+        if transition == "final":
+            data.runtime.signin_event(
+                data.session,
+                accounts.event(
+                    data.sid, data.account, state=SignInState.CANCELLED, url=None, needs_paste=False
+                ),
+            )
+        elif transition == "detach":
+            data.runtime.detach(data.session)
+        elif transition == "refuse":
+            data.runtime.refuse_configuration()
+        elif transition == "close":
+            asyncio.run(data.runtime.close())
+        else:
+            data.runtime.signin_code(P, data.sid, accounts.CODE)
+        assert first.changed.is_set()
+        assert second.changed.is_set()
+        result = data.controller.signin_observation(_subscribe(data))
+        if transition in {"detach", "refuse", "close"}:
+            assert isinstance(result, aw.AdminRefusedV2)
+        else:
+            assert isinstance(result, SignInObservation)
+            assert result.terminal is (transition == "final")
+            assert result.signin is not None
+            if transition == "final":
+                assert (result.signin.url, result.signin.user_code, result.signin.needs_paste) == (
+                    None,
+                    None,
+                    False,
+                )
+            else:
+                assert result.signin.state is SignInState.CODE_SUBMITTED
+                assert (result.signin.url, result.signin.user_code, result.signin.needs_paste) == (
+                    None,
+                    None,
+                    False,
+                )
+
+
+def test_snapshot_v2_uses_the_original_provider_fact_and_keeps_v1_bytes(tmp_path: Path) -> None:
+    with _signin(tmp_path) as data:
+        data.controller.bind_portal_projection(data.projection)
+        query = data.query()
+        legacy_request = aw.AdminPortalReadV2(
+            v=2,
+            request_id="b" * 32,
+            verb="brain.status",
+            projection="private-portal/v1",
+            query=query,
+        )
+        # An original durable provider-wide fact remains factual after a wall-clock step back.
+        data.clock.step_utc_ns(NS_PER_S)
+        recorded = data.clock.now_utc_ns()
+        data.journal.append(
+            ProviderStateRecord(
+                at_utc_ns=recorded,
+                provider_id=P,
+                account_id=None,
+                previous=None,
+                state=ProviderBookState.QUOTA,
+                until_utc_ns=recorded + NS_PER_S,
+                disabled_reason=None,
+                cause=BrainReason.QUOTA_EXHAUSTED,
+                consecutive_faults=0,
+            )
+        )
+        data.clock.step_utc_ns(-NS_PER_S)
+        before = data.controller.handle(legacy_request)
+        assert isinstance(before, aw.AdminPortalStateV2)
+        disk = (_disk(tmp_path), data.journal.tip, tuple(data.runtime._outbox))
+        snapshot = data.controller.handle(
+            aw.AdminPortalSnapshotReadV2(
+                v=2,
+                request_id="c" * 32,
+                verb="brain.status",
+                projection="private-portal/v2",
+                query=query,
+            )
+        )
+        assert isinstance(snapshot, aw.AdminPortalSnapshotStateV2)
+        assert snapshot.view == before.view
+        assert snapshot.provider_state is not None
+        assert snapshot.provider_state.state is ProviderBookState.QUOTA
+        assert snapshot.provider_state.at_utc_ns == recorded > snapshot.view.as_of_utc_ns
+        assert snapshot.view.accounts[0].last_state is not None
+        assert snapshot.view.accounts[0].last_state.state is ProviderBookState.SIGNING_IN
+        assert aw.encode_reply(data.controller.handle(legacy_request)) == aw.encode_reply(before)
+        assert disk == (_disk(tmp_path), data.journal.tip, tuple(data.runtime._outbox))
+
+
+def test_original_snapshot_builder_refuses_a_real_in_read_journal_change(tmp_path: Path) -> None:
+    with _signin(tmp_path) as data:
+        definition = BrainRuntime.signin_view.__code__
+        previous = sys.getprofile()
+        mutations: list[str] = []
+
+        def observe(frame: FrameType, event: str, _argument: object) -> None:
+            if event == "call" and frame.f_code is definition and not mutations:
+                mutations.append("in-progress")
+                mutations[0] = accounts.add(data.controller)
+
+        sys.setprofile(observe)
+        try:
+            with pytest.raises(PrivateProjectionRefusedError):
+                data.projection.read_snapshot(data.query())
+        finally:
+            sys.setprofile(previous)
+        assert len(mutations) == 1
+        healthy, provider = data.projection.read_snapshot(data.query())
+        assert healthy.journal_tip == data.journal.tip
+        assert provider is None
+
+
+def test_original_retirement_failure_wakes_its_reader_and_remains_visible(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with _signin(tmp_path) as data:
+        changed = data.runtime.signin_changed(data.sid)
+        assert changed is not None
+
+        def fail_retirement(_runtime: BrainRuntime, _sid: str) -> None:
+            raise OSError("public synthetic retirement failure")
+
+        monkeypatch.setattr(BrainRuntime, "_retire_status", fail_retirement)
+        with pytest.raises(OSError, match="public synthetic retirement failure"):
+            data.runtime.signin_cancel(P, data.sid)
+        assert changed.is_set()
+        assert data.runtime.signin_view(data.sid) is not None
+
+
+def test_an_old_replaced_session_wakes_and_cannot_retain_its_challenge(tmp_path: Path) -> None:
+    with _signin(tmp_path) as data:
+        data.controller.bind_portal_projection(data.projection)
+        data.runtime.signin_cancel(P, data.sid)
+        final = data.controller.signin_observation(_subscribe(data))
+        assert isinstance(final, SignInObservation)
+        assert final.terminal
+        # Original Admin creates the new SID from its actual durable action lineage.
+        started = accounts.applied(
+            data.controller.handle(
+                native.action(AdminVerb.SIGNIN_START, account=data.account).model_copy(
+                    update={"request_id": "new-scoped-signin-session"}
+                )
+            )
+        )
+        assert started.session_id is not None
+        assert started.session_id != data.sid
+        assert final.changed.is_set()
+        assert isinstance(data.controller.signin_observation(_subscribe(data)), aw.AdminRefusedV2)
+        current = data.runtime.signin_view(started.session_id)
+        assert current is not None
+        assert current.state is SignInState.STARTING
+
+
+def test_new_protocols_clear_submitted_challenge_without_mutating_legacy_or_runtime(
+    tmp_path: Path,
+) -> None:
+    with _signin(tmp_path) as data:
+        data.runtime.signin_event(data.session, accounts.event(data.sid, data.account))
+        data.runtime.signin_code(P, data.sid, accounts.CODE)
+        data.controller.bind_portal_projection(data.projection)
+        native_view = data.runtime.signin_view(data.sid)
+        assert native_view is not None
+        assert native_view.url == accounts.ALLOWED_URL
+        legacy = data.projection.read(data.query())
+        legacy_bytes = private_view_bytes(legacy)
+        assert legacy.signin is not None
+        assert legacy.signin.url == accounts.ALLOWED_URL
+        snapshot, _provider = data.projection.read_snapshot(data.query())
+        observed = data.controller.signin_observation(_subscribe(data))
+        assert isinstance(observed, SignInObservation)
+        for signin in (snapshot.signin, observed.signin):
+            assert signin is not None
+            assert signin.state is SignInState.CODE_SUBMITTED
+            assert (signin.url, signin.user_code, signin.needs_paste) == (None, None, False)
+        assert data.runtime.signin_view(data.sid) == native_view
+        assert private_view_bytes(data.projection.read(data.query())) == legacy_bytes
+
+
+@pytest.mark.parametrize("mismatch", ["account", "session"])
+def test_flat_signin_observer_never_relabels_another_native_scope(
+    tmp_path: Path,
+    mismatch: str,
+) -> None:
+    with _signin(tmp_path) as data:
+        data.controller.bind_portal_projection(data.projection)
+        other = accounts.add(data.controller)
+        fields: dict[str, object] = (
+            {"account_id": other}
+            if mismatch == "account"
+            else {"session_id": signin_session_id_of(P, other, data.journal.tip)}
+        )
+        reply = data.controller.signin_observation(_subscribe(data).model_copy(update=fields))
+        assert isinstance(reply, aw.AdminRefusedV2)
+        assert accounts.ALLOWED_URL not in aw.encode_reply(reply).decode("utf-8")
+        healthy = data.controller.signin_observation(_subscribe(data))
+        assert isinstance(healthy, SignInObservation)
+        assert healthy.signin is not None
+        assert healthy.signin.session_id == data.sid

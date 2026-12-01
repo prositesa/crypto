@@ -335,10 +335,12 @@ def test_actual_client_cancellation_joins_original_owned_cleanup_and_closes_dire
                 identity: server.PeerIdentity,
                 peer: server.PeerSocket,
                 writer: asyncio.StreamWriter,
+                *,
+                reader: asyncio.StreamReader | None = None,
             ) -> bool:
                 entered.set()
                 await release.wait()
-                return await original(frame, identity, peer, writer)
+                return await original(frame, identity, peer, writer, reader=reader)
 
             def observe(endpoint: core._Endpoint) -> None:
                 descriptors = [fd for fd, _identity in endpoint.directories]

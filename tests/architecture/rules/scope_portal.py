@@ -92,8 +92,7 @@ def pinned_portal_http_stream_grants(
 
 
 # L12/B11: private reads and HUMAN writes on the selected Core socket.
-# Identity/count, endpoint, peer-before-bytes, frame/EOF and cleanup guards are
-# mandatory in test_tripwires; the socket import grants no second transport.
+# The native socket, endpoint and peer boundary stay shared by scalar and stream consumers.
 PORTAL_CORE_GRANTS: tuple[Grant, ...] = (
     Grant(
         "src/trader_dash/core.py",
@@ -108,16 +107,11 @@ PORTAL_CORE_GRANTS: tuple[Grant, ...] = (
         "SCOPE-NET",
         "calls open_unix_connection",
         EARLY_PORTAL_PLANS[0] + " L12; " + EARLY_PORTAL_PLANS[1] + " B11",
-        "Exactly five owned callsites to the same selected protected native Core endpoint: "
-        "private-portal/v1 read, one scalar HUMAN exchange for provider.disable and the "
-        "closed Claude B11 command families, one HealthRequest/HealthReply v1 exchange, plus one "
-        "original Subscribe/Subscribed future-market channel for 1..64 symbols only; "
-        "fresh original device/hash-CSRF after peer await, no-await to its fixed frame, "
-        "correlation, EOF for scalar exchanges, peer rechecks and owned cleanup. The market "
-        "channel retains native peer/source/FD ownership, bounded frames, exact ACK and "
-        "sequence/loss continuity. One fifth scalar exchange carries only the closed "
-        "trade.universe/trade.detail v1 display families with page/revision/symbol correlation "
-        "and the same bounded frame/EOF/peer/cleanup; no retry, HTTP auth or write authority.",
+        "The same selected protected core.sock serves private portal reads, closed HUMAN "
+        "writes, public health/trade display, and the owned market and Claude sign-in channels. "
+        "Each exchange retains peer identity, bounded frames and owned cleanup; scalar and "
+        "terminal sign-in replies require exact EOF. No network service or general private "
+        "write capability is granted.",
     ),
 )
 

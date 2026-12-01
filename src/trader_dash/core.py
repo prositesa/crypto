@@ -34,6 +34,7 @@ if TYPE_CHECKING:
     from typing import Self
 
     from trader_domain import trade_display as td
+    from trader_domain.brain_portal_view import PortalLastState
 
 _CORE_UID: Final = 1001
 _PORTAL_UID: Final = 1002
@@ -270,6 +271,7 @@ class PortalCoreClient:
         self._cleanup: asyncio.Task[None] | None = None
         self._operation: asyncio.Task[object] | None = None
         self._market_channel: _MarketChannel | None = None
+        self._signin_channel: _SignInChannel | None = None
 
     async def _finish(self, writer: asyncio.StreamWriter | None, endpoint: _Endpoint) -> None:
         task = asyncio.create_task(_close_exchange(writer, endpoint))
@@ -288,6 +290,18 @@ class PortalCoreClient:
                 self._cleanup = None
 
     async def read(self, query: PortalRead) -> BrainPortalView:
+        view, _provider_state = await self._read_projection(query, snapshot=False)
+        return view
+
+    async def read_snapshot(
+        self, query: PortalRead
+    ) -> tuple[BrainPortalView, PortalLastState | None]:
+        _require(condition=type(query) is PortalRead and query.provider_id is ProviderId.CLAUDE_CLI)
+        return await self._read_projection(query, snapshot=True)
+
+    async def _read_projection(
+        self, query: PortalRead, *, snapshot: bool
+    ) -> tuple[BrainPortalView, PortalLastState | None]:
         _require(
             condition=not self._closed
             and not self._busy
@@ -298,18 +312,30 @@ class PortalCoreClient:
         native_query = PortalRead.model_validate(
             {name: getattr(query, name) for name in PortalRead.model_fields}, strict=True
         )
-        message = aw.AdminPortalReadV2(
-            v=2,
-            request_id=os.urandom(16).hex(),
-            verb="brain.status",
-            projection="private-portal/v1",
-            query=native_query,
-        )
+        request_id = os.urandom(16).hex()
+        message: aw.AdminPortalReadV2 | aw.AdminPortalSnapshotReadV2
+        if snapshot:
+            message = aw.AdminPortalSnapshotReadV2(
+                v=2,
+                request_id=request_id,
+                verb="brain.status",
+                projection="private-portal/v2",
+                query=native_query,
+            )
+        else:
+            message = aw.AdminPortalReadV2(
+                v=2,
+                request_id=request_id,
+                verb="brain.status",
+                projection="private-portal/v1",
+                query=native_query,
+            )
         frame = aw.encode_request(message)
         endpoint = _Endpoint(self._path)
         writer: asyncio.StreamWriter | None = None
         self._busy = True
         self._operation = asyncio.current_task()
+        result: tuple[BrainPortalView, PortalLastState | None]
         try:
             try:
                 async with asyncio.timeout(_TIMEOUT_S):
@@ -325,15 +351,15 @@ class PortalCoreClient:
                     _require(
                         condition=reply.request_id == message.request_id and reply.v == _VERSION
                     )
-                    if type(reply) is aw.AdminRefusedV2:
-                        raise PortalCoreRefusedError
-                    _require(condition=type(reply) is aw.AdminPortalStateV2)
-                    if type(reply) is not aw.AdminPortalStateV2:
+                    if snapshot and isinstance(reply, aw.AdminPortalSnapshotStateV2):
+                        result = (reply.view, reply.provider_state)
+                    elif not snapshot and isinstance(reply, aw.AdminPortalStateV2):
+                        result = (reply.view, None)
+                    else:
                         raise PortalCoreRefusedError
                     _require(condition=reply.query == native_query)
                     _require(condition=await reader.read(1) == b"")
                     _require(condition=_peer(writer, endpoint) == original)
-                    result = reply.view
             except (OSError, TimeoutError, WireError, asyncio.IncompleteReadError):
                 raise PortalCoreRefusedError from None
         except BaseException as primary:
@@ -576,14 +602,26 @@ class PortalCoreClient:
         self._market_channel = channel
         return channel
 
+    def subscribe_signin(self, account_id: str, session_id: str) -> _SignInChannel:
+        _require(condition=not self._closed and self._signin_channel is None)
+        channel = _SignInChannel(self, account_id, session_id)
+        self._signin_channel = channel
+        return channel
+
     async def close(self) -> None:
         self.begin_close()
-        channel = self._market_channel
+        channels = (self._market_channel, self._signin_channel)
 
-        async def close_market() -> None:
-            if channel is None:
-                return
-            await channel.close()
+        async def close_channels() -> None:
+            results = await asyncio.gather(
+                *(channel.close() for channel in channels if channel is not None),
+                return_exceptions=True,
+            )
+            failures = [result for result in results if isinstance(result, BaseException)]
+            if len(failures) > 1:
+                raise BaseExceptionGroup("Portal channel cleanup", failures)
+            if failures:
+                raise failures[0]
 
         try:
             task = self._operation
@@ -608,7 +646,7 @@ class PortalCoreClient:
         finally:
             primary = sys.exception()
             try:
-                await close_market()
+                await close_channels()
             except BaseException as secondary:
                 if primary is not None:
                     raise primary from secondary
@@ -799,3 +837,139 @@ class _MarketChannel:
                     self._parent._market_channel = None  # noqa: SLF001
         if primary is not None:
             raise primary
+
+
+class _SignInChannel:
+    """One private, independently reserved subscription to the original Core session."""
+
+    def __init__(self, parent: PortalCoreClient, account_id: str, session_id: str) -> None:
+        self._parent = parent
+        self._endpoint = _Endpoint(parent._path)  # noqa: SLF001 -- Same protected Core binding.
+        self._request = aw.AdminSignInSubscribeV2(
+            v=2,
+            request_id=os.urandom(16).hex(),
+            verb="brain.stream",
+            projection="private-signin/v1",
+            provider_id=ProviderId.CLAUDE_CLI,
+            account_id=account_id,
+            session_id=session_id,
+        )
+        self._reader: asyncio.StreamReader | None = None
+        self._writer: asyncio.StreamWriter | None = None
+        self._identity: tuple[object, ...] | None = None
+        self._operation: asyncio.Task[object] | None = None
+        self._cleanup: asyncio.Task[None] | None = None
+        self._sequence = 0
+        self._closed = self._terminal = False
+
+    def _current(self) -> None:
+        _require(
+            condition=not self._closed
+            and not self._parent._closed  # noqa: SLF001 -- Reservation belongs to the current parent.
+            and self._parent._signin_channel is self  # noqa: SLF001 -- Exclusive sign-in child.
+            and self._endpoint.path == self._parent._path  # noqa: SLF001 -- Held socket path.
+            and os.geteuid() == _PORTAL_UID
+        )
+        if self._writer is not None:
+            _require(condition=_peer(self._writer, self._endpoint) == self._identity)
+
+    async def _open(self) -> None:
+        self._endpoint.open()
+        self._reader, self._writer = await asyncio.open_unix_connection(
+            self._endpoint.path, limit=hw.MAX_FRAME_BYTES + FRAME_HEADER_BYTES
+        )
+        self._identity = _peer(self._writer, self._endpoint)
+        self._current()
+        self._writer.write(aw.encode_request(self._request))
+        await self._writer.drain()
+        self._current()
+
+    async def _frame(self) -> aw.AdminSignInEventV2:
+        reader = self._reader
+        if reader is None:
+            raise PortalCoreRefusedError
+        first = await reader.readexactly(1)
+        self._current()
+        async with asyncio.timeout(_TIMEOUT_S):
+            header = first + await reader.readexactly(FRAME_HEADER_BYTES - 1)
+            body = await reader.readexactly(frame_length(header))
+            self._current()
+            event = aw.decode_reply(header + body)
+            if not isinstance(event, aw.AdminSignInEventV2):
+                raise PortalCoreRefusedError
+            request = self._request
+            _require(
+                condition=event.request_id == request.request_id
+                and event.account_id == request.account_id
+                and event.session_id == request.session_id
+                and event.sequence == self._sequence
+            )
+            if event.terminal:
+                _require(condition=await reader.read(1) == b"")
+                self._current()
+        self._sequence += 1
+        self._terminal = event.terminal
+        return event
+
+    async def next(self) -> aw.AdminSignInEventV2:
+        self._current()
+        _require(condition=self._operation is None and not self._terminal)
+        self._operation = asyncio.current_task()
+        try:
+            if self._reader is None:
+                async with asyncio.timeout(_TIMEOUT_S):
+                    await self._open()
+                    return await self._frame()
+            return await self._frame()
+        except (OSError, TimeoutError, WireError, asyncio.IncompleteReadError):
+            raise PortalCoreRefusedError from None
+        finally:
+            self._operation = None
+
+    async def _retire(self) -> None:
+        operation = self._operation
+        primary: BaseException | None = None
+        if operation is not None:
+            operation.cancel()
+            results = await asyncio.gather(operation, return_exceptions=True)
+            result = results[0]
+            if isinstance(result, BaseException) and not isinstance(result, asyncio.CancelledError):
+                primary = result
+        try:
+            await _close_exchange(self._writer, self._endpoint)
+        except BaseException as secondary:
+            if primary is not None:
+                raise primary from secondary
+            raise
+        self._writer = self._reader = None
+        self._cleanup = None
+        self._parent._signin_channel = None  # noqa: SLF001 -- Release only after physical cleanup.
+        if primary is not None:
+            raise primary
+
+    async def close(self) -> None:
+        if self._parent._signin_channel is not self:  # noqa: SLF001 -- Already retired.
+            return
+        self._closed = True
+        if self._cleanup is None:
+            self._cleanup = asyncio.create_task(self._retire())
+        cleanup = self._cleanup
+        cancelled: asyncio.CancelledError | None = None
+        while not cleanup.done():
+            try:
+                await asyncio.shield(cleanup)
+            except asyncio.CancelledError as error:
+                if cancelled is None:
+                    cancelled = error
+            except BaseException as error:
+                if cancelled is not None:
+                    raise cancelled from error
+                raise
+        try:
+            cleanup.result()
+        except BaseException as error:
+            if cancelled is not None and cancelled is not error:
+                raise cancelled from error
+            raise
+        if cancelled is not None:
+            raise cancelled

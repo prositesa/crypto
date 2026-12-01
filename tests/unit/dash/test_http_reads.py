@@ -469,10 +469,12 @@ def test_actual_outstanding_read_keeps_metadata_refusals_before_busy_hold(
                 identity: PeerIdentity,
                 peer: PeerSocket,
                 writer: asyncio.StreamWriter,
+                *,
+                reader: asyncio.StreamReader | None = None,
             ) -> bool:
                 entered.set()
                 await release.wait()
-                return await original(frame, identity, peer, writer)
+                return await original(frame, identity, peer, writer, reader=reader)
 
             with monkeypatch.context() as leaf:
                 leaf.setattr(value.native.service, "_admin_frame", pause)

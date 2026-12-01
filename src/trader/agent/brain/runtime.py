@@ -16,7 +16,7 @@ import heapq
 import re
 from collections import deque
 from contextlib import suppress
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, Protocol, cast
@@ -427,6 +427,7 @@ class _SignIn:
     needs_paste: bool = False
     expires_utc_ns: int | None = None
     status_intent: StatusIntent | None = None
+    changed: asyncio.Event = field(default_factory=asyncio.Event, repr=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -1810,9 +1811,13 @@ class BrainRuntime:
                 self._broken = True
 
     def _retire_signin(self, view: _SignIn) -> None:
-        self._signin_delivery.discard(view.session_id)
-        self._retire_status(view.session_id)
-        self._retire_login_context(view.provider_id, view.session_id)
+        try:
+            self._signin_delivery.discard(view.session_id)
+            self._retire_status(view.session_id)
+            self._retire_login_context(view.provider_id, view.session_id)
+        finally:
+            # A failed original retirement remains visible and wakes its scoped reader too.
+            self._notify_signin(view)
 
     def retire_unstarted_signin(self, provider: ProviderId, session_id: str) -> None:
         """Core Admin compensation after its actual bound publisher returned.
@@ -1977,6 +1982,7 @@ class BrainRuntime:
     def refuse_configuration(self) -> None:
         """A detected uncertain projection disables admission; no market owner is touched."""
         self._broken = True
+        self._notify_signins()
         for session_id in tuple(self._status_pending):
             self._retire_status(session_id)
         for operation_id in tuple(self._current_status_pending):
@@ -2296,10 +2302,14 @@ class BrainRuntime:
         frame = LinkFrame(
             LinkVerb.SIGNIN_START, SignInStart(session_id=session_id, account_id=account)
         )
+        previous = tuple(view for view in self._signins.values() if view.provider_id is provider)
         self._signins = {k: v for k, v in self._signins.items() if v.provider_id is not provider}
+        for retired in previous:
+            self._notify_signin(retired)
         self._signins[session_id] = _SignIn(
             session_id, provider, account, session, SignInState.STARTING
         )
+        self._notify_signin(self._signins[session_id])
         self._reports.pop(provider, None)
         self._drop_status_receipts(provider)
         self._canaries = {row for row in self._canaries if row[0] is not provider}
@@ -2340,6 +2350,7 @@ class BrainRuntime:
         view = self._open_signin(provider, session_id)
         frame = LinkFrame(LinkVerb.SIGNIN_CODE, SignInCode(session_id=session_id, code=code))
         view.state, view.needs_paste = SignInState.CODE_SUBMITTED, False
+        self._notify_signin(view)
         self._relay(view.runner, frame)
 
     def signin_account(self, provider: ProviderId, session_id: str) -> str:
@@ -2366,6 +2377,23 @@ class BrainRuntime:
         self._canaries = {row for row in self._canaries if row[:2] != (provider, account)}
         self._set_state(provider, account, ProviderBookState.SIGN_IN_NEEDED)
         self._relay(session, LinkFrame(LinkVerb.SIGNOUT, SignOut(account_id=account)))
+
+    @staticmethod
+    def _notify_signin(view: _SignIn) -> None:
+        """Rotate one nonsecret row event; readers retain the event captured before their read."""
+        changed = view.changed
+        view.changed = asyncio.Event()
+        changed.set()
+
+    def _notify_signins(self) -> None:
+        """Wake each existing original sign-in row after an owner-wide lifecycle mutation."""
+        for view in self._signins.values():
+            self._notify_signin(view)
+
+    def signin_changed(self, session_id: str) -> asyncio.Event | None:
+        """Observation wake only; the original projection still validates scope and availability."""
+        view = self._signins.get(session_id)
+        return None if view is None else view.changed
 
     def signin_view(self, session_id: str) -> SignInView | None:
         view = self._signins.get(session_id)
@@ -2401,6 +2429,7 @@ class BrainRuntime:
             )
             if self._canary_event is not None:
                 self._canary_event.set()
+        self._notify_signin(view)
 
     def signin_event(self, session: Session, event: SignInEvent) -> None:
         """Called only by the native listener for its kernel-checked current runner."""
@@ -2455,6 +2484,7 @@ class BrainRuntime:
             return
         view.state, view.url, view.user_code = native.state, native.url, native.user_code
         view.needs_paste, view.expires_utc_ns = native.needs_paste, native.expires_utc_ns
+        self._notify_signin(view)
         if native.state is SignInState.VERIFYING:
             self._begin_status(view)
 
@@ -3334,6 +3364,7 @@ class BrainRuntime:
                 except Exception as error:  # noqa: BLE001 -- Rethrown after original shutdown cleanup.
                     retirement_errors.append(error)
         self._closed = True
+        self._notify_signins()
         self._wake.set()
         task, self._task = self._task, None
         if task is not None:

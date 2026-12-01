@@ -358,3 +358,15 @@ required. No P6 acceptance is inherited.
 Actual sync-state `f66182e084a2b759740acd9539fe0caa28f0b779` byte-matches the five917D
 diagnostic records and both updated canonical memory files. New0581/observer/context records
 await the current official publication round. ZIP suffix and guarded-stdout exclusions remain.
+
+
+The SSE draft on the isolated follow-up adds only explicit new private projection/event
+families; legacy schema1/scalar bytes stay on their original path. It reuses the original
+runtime row event, same Core socket/current UID/peer, paired HTTP custody, bounded frames,
+terminal EOF and owned cleanup. The coherent snapshot includes original provider-wide QUOTA
+without creating a readiness producer. All19 changed Python files passed strict mypy with
+normal imports and Ruff/check-format before Linux testing. The encoded-query routing mismatch
+and stale attribute narrowing are repaired. Browser writes now retain the stream; causal
+distinction of a coalesced fresh WAITING_USER remains OPEN pending the bounded accepted-code
+counter release. This draft is not final qualification or a completed browser proof. PR31
+currently refuses the reserved brain.discussion verb and exposes no scoped discussion query.

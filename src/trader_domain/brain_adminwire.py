@@ -28,9 +28,14 @@ from pydantic import (
 
 from trader_domain.brain_catalog import ProviderId, VendorPlan
 from trader_domain.brain_ids import MAX_INT64, AccountId, Sha256Hex, SignInSessionId
-from trader_domain.brain_portal_view import BrainPortalView, PortalRead
+from trader_domain.brain_portal_view import (
+    BrainPortalView,
+    PortalLastState,
+    PortalRead,
+    PortalSignIn,
+)
 from trader_domain.brain_records import AdminVerb, DeviceId, SwitchReason
-from trader_domain.brain_wire import PasteCode
+from trader_domain.brain_wire import SIGNIN_FINAL_STATES, PasteCode, SignInState
 from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
 from trader_domain.health_wire import FRAME_HEADER_BYTES, MAX_FRAME_BYTES, WireError, frame_length
 
@@ -330,6 +335,41 @@ class AdminPortalReadV2(_Wire):
     query: PortalRead = Field(repr=False)
 
 
+def _check_portal_scope(query: PortalRead, view: BrainPortalView) -> None:
+    ids = tuple(row.account_id for row in view.accounts)
+    if (
+        view.provider_id is not query.provider_id
+        or ids != tuple(sorted(ids))
+        or len(ids) > query.page_size
+        or (
+            query.expected_journal_tip is not None
+            and view.journal_tip != query.expected_journal_tip
+        )
+        or (
+            query.expected_settings_generation is not None
+            and view.settings.generation != query.expected_settings_generation
+        )
+        or (
+            query.account_id is not None
+            and (ids != (query.account_id,) or view.next_after_account_id is not None)
+        )
+        or (
+            query.after_account_id is not None and any(row <= query.after_account_id for row in ids)
+        )
+        or (view.next_after_account_id is not None and len(ids) != query.page_size)
+        or (query.session_id is None and view.signin is not None)
+        or (
+            query.session_id is not None
+            and (
+                view.signin is None
+                or view.signin.session_id != query.session_id
+                or view.signin.account_id != query.account_id
+            )
+        )
+    ):
+        raise ValueError("PRIVATE_PROJECTION_SCOPE_REFUSED")
+
+
 class AdminPortalStateV2(_Wire):
     """One original query echo and its coherent private display, never general SSE."""
 
@@ -342,40 +382,91 @@ class AdminPortalStateV2(_Wire):
 
     @model_validator(mode="after")
     def exact_scope(self) -> Self:
-        query, view = self.query, self.view
-        ids = tuple(row.account_id for row in view.accounts)
-        if (
-            view.provider_id is not query.provider_id
-            or ids != tuple(sorted(ids))
-            or len(ids) > query.page_size
-            or (
-                query.expected_journal_tip is not None
-                and view.journal_tip != query.expected_journal_tip
-            )
-            or (
-                query.expected_settings_generation is not None
-                and view.settings.generation != query.expected_settings_generation
-            )
-            or (
-                query.account_id is not None
-                and (ids != (query.account_id,) or view.next_after_account_id is not None)
-            )
-            or (
-                query.after_account_id is not None
-                and any(row <= query.after_account_id for row in ids)
-            )
-            or (view.next_after_account_id is not None and len(ids) != query.page_size)
-            or (query.session_id is None and view.signin is not None)
-            or (
-                query.session_id is not None
-                and (
-                    view.signin is None
-                    or view.signin.session_id != query.session_id
-                    or view.signin.account_id != query.account_id
+        _check_portal_scope(self.query, self.view)
+        return self
+
+
+class AdminPortalSnapshotReadV2(_Wire):
+    """Explicit additive projection; legacy private-portal/v1 remains unchanged."""
+
+    model_config = ConfigDict(hide_input_in_errors=True)
+
+    v: Literal[2]
+    request_id: _RequestId
+    verb: Literal["brain.status"]
+    projection: Literal["private-portal/v2"]
+    query: PortalRead = Field(repr=False)
+
+
+class AdminPortalSnapshotStateV2(_Wire):
+    """One coherent original view and its provider-wide historical state."""
+
+    model_config = ConfigDict(hide_input_in_errors=True)
+
+    v: Literal[2]
+    request_id: _RequestId
+    verb: Literal["brain.reply"]
+    projection: Literal["private-portal/v2"]
+    query: PortalRead = Field(repr=False)
+    view: BrainPortalView = Field(repr=False)
+    provider_state: PortalLastState | None = Field(repr=False)
+
+    @model_validator(mode="after")
+    def exact_scope(self) -> Self:
+        _check_portal_scope(self.query, self.view)
+        return self
+
+
+class AdminSignInSubscribeV2(_Wire):
+    """One current Claude sign-in watch, authenticated by the original native portal UID."""
+
+    model_config = ConfigDict(hide_input_in_errors=True)
+
+    v: Literal[2]
+    request_id: _RequestId
+    verb: Literal["brain.stream"]
+    projection: Literal["private-signin/v1"]
+    provider_id: Literal[ProviderId.CLAUDE_CLI]
+    account_id: AccountId = Field(repr=False)
+    session_id: SignInSessionId = Field(repr=False)
+
+
+class AdminSignInEventV2(_Wire):
+    """Scoped latest-state notification, never a replay queue or readiness grant."""
+
+    model_config = ConfigDict(hide_input_in_errors=True)
+
+    v: Literal[2]
+    request_id: _RequestId
+    verb: Literal["brain.signin.view"]
+    projection: Literal["private-signin/v1"]
+    provider_id: Literal[ProviderId.CLAUDE_CLI]
+    account_id: AccountId = Field(repr=False)
+    session_id: SignInSessionId = Field(repr=False)
+    sequence: Annotated[int, Field(strict=True, ge=0, le=MAX_INT64)]
+    as_of_utc_ns: Annotated[int, Field(strict=True, ge=0, le=MAX_INT64)]
+    signin: PortalSignIn | None = Field(repr=False)
+    terminal: StrictBool
+
+    @model_validator(mode="after")
+    def exact_scope(self) -> Self:
+        signin = self.signin
+        if (signin is None and not self.terminal) or (
+            signin is not None
+            and (
+                signin.provider_id is not self.provider_id
+                or signin.account_id != self.account_id
+                or signin.session_id != self.session_id
+                or self.terminal != (signin.state in SIGNIN_FINAL_STATES)
+                or (
+                    signin.state is not SignInState.WAITING_USER
+                    and (
+                        signin.url is not None or signin.user_code is not None or signin.needs_paste
+                    )
                 )
             )
         ):
-            raise ValueError("PRIVATE_PROJECTION_SCOPE_REFUSED")
+            raise ValueError("PRIVATE_SIGNIN_STREAM_SCOPE_REFUSED")
         return self
 
 
@@ -387,6 +478,8 @@ AdminRequest = (
     | AdminActionV2
     | AdminSignInCodeV2
     | AdminPortalReadV2
+    | AdminPortalSnapshotReadV2
+    | AdminSignInSubscribeV2
 )
 AdminReply = (
     AdminState
@@ -395,6 +488,8 @@ AdminReply = (
     | AdminRefusedV2
     | AdminActionStateV2
     | AdminPortalStateV2
+    | AdminPortalSnapshotStateV2
+    | AdminSignInEventV2
 )
 _REQUEST: Final[TypeAdapter[AdminRequest]] = TypeAdapter(AdminRequest)
 _REPLY: Final[TypeAdapter[AdminReply]] = TypeAdapter(AdminReply)
@@ -421,7 +516,14 @@ def _pack(value: _Wire) -> bytes:
 
 def _private_pack(value: _Wire) -> bytes:
     # Only the new family contains JSON dates; legacy _pack remains byte-exact.
-    if type(value) not in (AdminPortalReadV2, AdminPortalStateV2):
+    if type(value) not in (
+        AdminPortalReadV2,
+        AdminPortalStateV2,
+        AdminPortalSnapshotReadV2,
+        AdminPortalSnapshotStateV2,
+        AdminSignInSubscribeV2,
+        AdminSignInEventV2,
+    ):
         return _pack(value)
     payload = canonical_bytes(value.model_dump(mode="json", warnings="error"))
     if not 0 < len(payload) <= MAX_FRAME_BYTES:
@@ -469,6 +571,8 @@ def encode_request(value: AdminRequest) -> bytes:
             AdminActionV2,
             AdminSignInCodeV2,
             AdminPortalReadV2,
+            AdminPortalSnapshotReadV2,
+            AdminSignInSubscribeV2,
         ),
     )
 
@@ -488,6 +592,8 @@ def encode_reply(value: AdminReply) -> bytes:
             AdminRefusedV2,
             AdminActionStateV2,
             AdminPortalStateV2,
+            AdminPortalSnapshotStateV2,
+            AdminSignInEventV2,
         ),
     )
 

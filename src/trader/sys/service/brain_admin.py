@@ -62,7 +62,12 @@ from trader.sys.service.brain_account_operation import AccountOperationOwner
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import API_KEY_PROVIDERS, ProviderId, TermsStatus, terms_of
 from trader_domain.brain_ids import MAX_INT64, Sha256Hex
-from trader_domain.brain_portal_view import PrivateProjectionRefusedError
+from trader_domain.brain_portal_view import (
+    PortalLastState,
+    PortalRead,
+    PortalSignIn,
+    PrivateProjectionRefusedError,
+)
 from trader_domain.brain_records import (
     GENESIS_HASH,
     AdminVerb,
@@ -72,7 +77,7 @@ from trader_domain.brain_records import (
     SwitchReason,
     read_entry,
 )
-from trader_domain.brain_wire import SignInStart
+from trader_domain.brain_wire import SIGNIN_FINAL_STATES, SignInStart
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
 
 if TYPE_CHECKING:
@@ -688,6 +693,16 @@ def _shown_terms(row: AccountRow) -> TermsStatus | None:
     return row.terms_status if register is None else register.status
 
 
+@dataclass(frozen=True, slots=True, repr=False)
+class SignInObservation:
+    """One private projection and its original nonsecret row wake; no browser queue."""
+
+    as_of_utc_ns: int
+    signin: PortalSignIn | None
+    changed: asyncio.Event
+    terminal: bool
+
+
 @dataclass(frozen=True)
 class _PortalBinding:
     projection: BrainPortalProjection
@@ -709,10 +724,16 @@ class _PortalBinding:
     def check(self) -> None:
         self.projection._check()  # noqa: SLF001 -- Preserve actual resource and coherent configuration validation.
 
-    def read(self, request: aw.AdminPortalReadV2) -> aw.AdminPortalStateV2:
+    def read(
+        self, request: aw.AdminPortalReadV2 | aw.AdminPortalSnapshotReadV2
+    ) -> aw.AdminPortalStateV2 | aw.AdminPortalSnapshotStateV2:
         self.check()
+        provider_state: PortalLastState | None = None
         try:
-            view = self.projection.read(request.query)
+            if isinstance(request, aw.AdminPortalSnapshotReadV2):
+                view, provider_state = self.projection.read_snapshot(request.query)
+            else:
+                view = self.projection.read(request.query)
         except BaseException as primary:
             try:
                 self.check()
@@ -727,6 +748,16 @@ class _PortalBinding:
                 BaseException.add_note(primary, "PRIVATE_SOURCE_POSTCHECK_REFUSED")
             raise
         self.check()
+        if isinstance(request, aw.AdminPortalSnapshotReadV2):
+            return aw.AdminPortalSnapshotStateV2(
+                v=2,
+                request_id=request.request_id,
+                verb="brain.reply",
+                projection="private-portal/v2",
+                query=request.query,
+                view=view,
+                provider_state=provider_state,
+            )
         return aw.AdminPortalStateV2(
             v=2,
             request_id=request.request_id,
@@ -734,6 +765,28 @@ class _PortalBinding:
             projection="private-portal/v1",
             query=request.query,
             view=view,
+        )
+
+    def signin_observation(self, request: aw.AdminSignInSubscribeV2) -> SignInObservation:
+        # Capture BEFORE the synchronous source read. Mutation rotates and sets this event.
+        changed = self.projection._runtime.signin_changed(request.session_id)  # noqa: SLF001 -- The bound original runtime owns this scoped wake.
+        self.check()
+        view = self.projection.read(
+            PortalRead(
+                provider_id=request.provider_id,
+                account_id=request.account_id,
+                session_id=request.session_id,
+            )
+        )
+        self.check()
+        if changed is None:
+            raise ActionRefusedError("SIGNIN_REFUSED")
+        signin = self.projection.signin_display(view.signin)
+        return SignInObservation(
+            view.as_of_utc_ns,
+            signin,
+            changed,
+            signin is None or signin.state in SIGNIN_FINAL_STATES,
         )
 
 
@@ -1316,7 +1369,10 @@ class BrainAdmin:
         )
 
     def _dispatch(self, native: aw.AdminRequest) -> aw.AdminReply:
-        if isinstance(native, aw.AdminPortalReadV2):
+        if isinstance(native, aw.AdminSignInSubscribeV2):
+            # Stream lifetime belongs to the native listener, never a scalar admin response.
+            raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
+        if isinstance(native, (aw.AdminPortalReadV2, aw.AdminPortalSnapshotReadV2)):
             if self._portal is None:
                 raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
             return self._portal.read(native)
@@ -1357,6 +1413,34 @@ class BrainAdmin:
         except (OSError, SettingsRefusedError, JournalBrokenError):
             self._runtime.refuse_configuration()
             return self._refused(native.request_id, "PENDING_OR_BROKEN", version=native.v)
+
+    def signin_observation(
+        self, request: aw.AdminSignInSubscribeV2
+    ) -> SignInObservation | aw.AdminRefusedV2:
+        """Fresh original projection checks for the native listener's already-decoded request."""
+        native = request
+        if not isinstance(native, aw.AdminSignInSubscribeV2):
+            raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
+        if self._portal is None:
+            return aw.AdminRefusedV2(
+                v=2,
+                request_id=native.request_id,
+                verb="brain.refused",
+                code="CAPABILITY_UNAVAILABLE",
+            )
+        code: aw.RefusalCodeV2
+        try:
+            return self._portal.signin_observation(native)
+        except ActionRefusedError as error:
+            code = error.code
+        except RuntimeRefusedError as error:
+            code = _RUNTIME_CODES.get(error.code, "ACCOUNT_REFUSED")
+        except (ConfigError, ValueError, TypeError):
+            code = "SETTINGS_REFUSED"
+        except (OSError, SettingsRefusedError, JournalBrokenError):
+            self._runtime.refuse_configuration()
+            code = "PENDING_OR_BROKEN"
+        return aw.AdminRefusedV2(v=2, request_id=native.request_id, verb="brain.refused", code=code)
 
     @staticmethod
     def _refused(

@@ -52,10 +52,43 @@ routing and externally available AI quorum. A read-only check on `trader-test3` 
   uses a canary following the user's official portal sign-in.
 - The saved model-store proposal includes five native filesystem transactions, a stable
   producer before publishing, and measured approval pins. The x86 format tests do not
-  qualify an installation. The original distributor identifies the approved GGUF candidate
+  qualify an installation. The GGUF distributor identifies the approved candidate
   as `hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF:Q4_K_M`.
   [Original model](https://huggingface.co/Jackrong/DeepSeek-V4-Pro-Qwen3.5-4B)
   and [GGUF distribution](https://huggingface.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF).
+
+### Verified offline artifacts and Linux checks
+
+All five CLI packages and both existing local-model packages were built twice. Each pair
+matched exactly. The common CLI builder's implementation matches the one used for the agy
+receipt above. Its module documentation was updated after that measurement.
+
+| Input | Bundle bytes | Bundle SHA256 |
+|---|---:|---|
+| agy 1.4.10 | 62,403,283 | `f52be86111957c67a4397be5ea648573fca0bd1717a706a9de8d2786cce61de0` |
+| Kimi 2.1.1 | 65,003,003 | `1c51d4d1b982f91358aa6e88e2f223cb824d1a0afe4f7e7cf7cfe86bf95ced1c` |
+| Copilot 1.0.95 | 115,727,092 | `95178e0a3605e63130e840275ef20be163066e37cd002ee244cd03c3ce3fc02f` |
+| Codex 0.162.1 | 103,505,147 | `cf8c162b95358d3695f940f92116a1871000bdbf87f92b1795a5cd5fccd3ecc1` |
+| Grok 1.0.52, four-member layout | 117,481,143 | `e360177595b4d60bcff416138c1f4b27e084f19c5ba2fbdf134e7f5c75aca912` |
+| Qwen3.5-2B Q4_K_M | 1,784,226,740 | `0b1727cc369d5b95a31337f83885608cb179b663107625dc947c9611accaca11` |
+| Llama 3.2 3B | 1,985,461,812 | `b007ba36c35f615569cb6c605753b0e77b39b18d3e7c5a46e478c1b5599a41a7` |
+
+Per-provider and model receipts live under `.cache/integration/p8-resume-20261201` in
+`p8-provider-bundles` and `model-proof`. For the third model, the downloaded model and
+projector total 3,150,343,488 bytes. Their SHA256 digests match the versioned distribution
+and its Ollama registry manifest. The upstream prompt branch contains literal
+` .Prompt }}`. Correct rendering still needs verification before a canary. The pinned
+manifest's namespace, layers and config differ from the first two model rows. No production
+row admits this candidate yet. Cache record
+`.cache/p8-cli-artifacts/deepseek-v4-pro-qwen3.5-4b-q4_k_m/PROVENANCE.json`,
+SHA256 `582b27a8a1d3bbf3de600603c26edddd10adcbc7408d16fb826350a7fbcd96d3`.
+
+The first x86 diagnostic `DIAG-P8-PROVIDERS-DEC01-X1` on `50c0903fed` recorded 572
+passes, four failures and one collection error. The repaired x86 diagnostic
+`DIAG-P8-PROVIDERS-DEC01-X2` on `7254d3fb0f` passed all 79 selected cases, including
+the previously uncollected adapter and all four failed cases. Its report recorded zero skips.
+The pre-gate for `QUAL-P8-PROVIDERS-DEC01-XB1` stopped before launching the qualifying leg.
+Its only failure was the pending decision on main (coordination PR243).
 
 ## Audit consolidation, 2026-11-27
 

@@ -207,12 +207,16 @@ PHASE_6_EXIT_NAMES: Final = (
     "final_train_integrated_acceptance_pass",  # P6-10
     "deployment_run_sync_pass",  # P6-11
 )
+# AR-P-09 and README Phase9: measured AAL scenarios=all and invented decisions=0.
+# These names require recorded Boolean results; registering them passes no check.
+PHASE_9_EXIT_NAMES: Final = ("aal_scenarios_pass", "invented_decisions")
 PHASE_EXIT_NAMES: Final = MappingProxyType(
     {
         1: (*PHASE_1_EXIT_NAMES, *COMMON_EXIT_NAMES),
         4: (*PHASE_4_EXIT_NAMES, *COMMON_EXIT_NAMES),
         5: (*PHASE_5_EXIT_NAMES, *COMMON_EXIT_NAMES),
         6: (*PHASE_6_EXIT_NAMES, *COMMON_EXIT_NAMES),
+        9: (*PHASE_9_EXIT_NAMES, *COMMON_EXIT_NAMES),
     }
 )
 # The result an exit check must record for its phase to pass: "= true" in AR-P-01 and AR-P-00. A

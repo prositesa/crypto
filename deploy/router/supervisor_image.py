@@ -2656,22 +2656,40 @@ def _installed_registry(k: Kernel) -> bytes:  # noqa: C901, PLR0912, PLR0915 -- 
     return result
 
 
-def _channel_bytes(*, write_status: bool) -> bytes:
+def _channel_bytes(*, write_status: bool, extended: bool = False) -> bytes:
+    if extended and not write_status:
+        raise ValueError("extended policy requires write.status")
     return (
         json.dumps(
             {
-                "format": "trader.sbox-channel.policy.v2"
-                if write_status
-                else "trader.sbox-channel.policy.v1",
+                "format": (
+                    "trader.sbox-channel.policy.v3"
+                    if extended
+                    else "trader.sbox-channel.policy.v2"
+                    if write_status
+                    else "trader.sbox-channel.policy.v1"
+                ),
                 "peer_mode": "uid",
                 "peer_uid": 1010,
                 "socket_path": "/run/trader-sbox/sbox.sock",
                 "frame_deadline_ms": 1000,
                 "max_frame_bytes": 65536,
                 "core_connections": 6,
-                "purposes": ["gate.read", "stream.attach", "write.status"]
-                if write_status
-                else ["gate.read", "stream.attach"],
+                "purposes": (
+                    [
+                        "gate.read",
+                        "stream.attach",
+                        "write.status",
+                        "charter.get",
+                        "guard.facts",
+                        "guard.leverage_bound",
+                        "ceilings.get",
+                    ]
+                    if extended
+                    else ["gate.read", "stream.attach", "write.status"]
+                    if write_status
+                    else ["gate.read", "stream.attach"]
+                ),
             },
             sort_keys=True,
             separators=(",", ":"),
@@ -2680,7 +2698,8 @@ def _channel_bytes(*, write_status: bool) -> bytes:
     )
 
 
-_CHANNEL_BYTES: Final = _channel_bytes(write_status=True)
+_CHANNEL_BYTES: Final = _channel_bytes(write_status=True, extended=True)
+_STATUS_CHANNEL_BYTES: Final = _channel_bytes(write_status=True)
 _LEGACY_CHANNEL_BYTES: Final = _channel_bytes(write_status=False)
 
 
@@ -3053,7 +3072,7 @@ class _ImageChannelPolicy:
             raw = os.read(fd, MAX_META + 1)
             if (
                 len(raw) > MAX_META
-                or raw not in (_CHANNEL_BYTES, _LEGACY_CHANNEL_BYTES)
+                or raw not in (_CHANNEL_BYTES, _STATUS_CHANNEL_BYTES, _LEGACY_CHANNEL_BYTES)
                 or identity != _role_stat(os.fstat(fd))
                 or identity
                 != _role_stat(os.stat("policy.json", dir_fd=self.directory, follow_symlinks=False))

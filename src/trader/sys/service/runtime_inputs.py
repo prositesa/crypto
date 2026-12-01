@@ -69,7 +69,7 @@ from trader.sys.service.sbox_channel import (
     NativeReadOpener,
 )
 from trader.sys.service.trade_wiring import StoreOccupiedInstruments
-from trader.sys.venues.registry import VenueRegistry
+from trader.sys.venues.registry import RegistryPhase, VenueRegistry
 from trader.sys.venues.start import ReconStartLane, VenueStart
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_MS, Clock
@@ -1135,9 +1135,19 @@ class RuntimeInputs:
         if self._closed:
             raise RuntimeInputsUnavailableError("RUNTIME_INPUT_OWNER_CLOSED")
         registry, startup = self.registry, self._startup
-        if registry is None or not self._venues or type(startup) is not VenueStart:
+        if type(registry) is not VenueRegistry or not self._venues or registry.closed:
             raise RuntimeInputsPendingError("NATIVE_ACCOUNT_READ_GUARD_REGISTRY_BINDINGS_REQUIRED")
-        if startup._registry is not registry or startup._ports.clock is not self.store.clock:
+        if startup is None:
+            if registry.phase is not RegistryPhase.STAGED:
+                raise RuntimeInputsPendingError(
+                    "NATIVE_ACCOUNT_READ_GUARD_REGISTRY_BINDINGS_REQUIRED"
+                )
+        elif (
+            type(startup) is not VenueStart
+            or registry.phase is not RegistryPhase.FINALIZED
+            or startup._registry is not registry
+            or startup._ports.clock is not self.store.clock
+        ):
             raise RuntimeInputsUnavailableError("NATIVE_REGISTRY_STARTUP_OWNER_CHANGED")
         if scope is not None and type(scope) is not VenueScope:
             raise TypeError("NATIVE_EXECUTION_SCOPE_REQUIRED")
@@ -1231,6 +1241,22 @@ class RuntimeInputs:
             )
 
         return ExecutionInputs(self.financial, build)
+
+    def bind_startup(self, startup: VenueStart) -> None:
+        """Attach the same registry's finalized startup once, after its actual finisher."""
+        registry = self.registry
+        if (
+            self._closed
+            or self._startup is not None
+            or type(registry) is not VenueRegistry
+            or registry.closed
+            or registry.phase is not RegistryPhase.FINALIZED
+            or type(startup) is not VenueStart
+            or startup._registry is not registry
+            or startup._ports.clock is not self.store.clock
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_REGISTRY_STARTUP_OWNER_CHANGED")
+        self._startup = startup
 
     async def start_execution(self, execution: AsyncOmsRuntime) -> None:
         """Bind the private actual Engine before native desks and aggregate recovery.

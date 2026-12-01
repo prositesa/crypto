@@ -414,7 +414,7 @@ class AttestStore:
             finally:
                 with self._condition:
                     self._active = False
-                    retire = self._closing and not self._retiring and not self._closed
+                    retire = self._retirement_due()
                     if retire:
                         self._retiring = True
                     self._condition.notify_all()
@@ -424,6 +424,10 @@ class AttestStore:
                         raise cleanup from None
                     if cleanup is not None and not isinstance(cleanup, Exception):
                         raise cleanup
+
+    def _retirement_due(self) -> bool:
+        """Read mutable owner state after the operation relinquishes its lease."""
+        return self._closing and not self._retiring and not self._closed
 
     def _retire(self, primary: BaseException | None = None) -> BaseException | None:
         failure: BaseException | None = None

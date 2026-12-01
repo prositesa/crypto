@@ -43,6 +43,7 @@ from trader_safebox.consent.permissions import PermissionBook, classify
 from trader_safebox.gate.clock import ClockError, ExchangeClocks
 from trader_safebox.gate.decoder import DecodeError, decode_object
 from trader_safebox.gate.journal import Journal, JournalError, WriteAction, WriteKey, WriteState
+from trader_safebox.gate.relay import Relay
 from trader_safebox.gate.senders import CatalogReader
 from trader_safebox.gate.server import (
     Delivered,
@@ -1556,6 +1557,7 @@ class GuardShell:
         self.market = market
         self.streams = dict(streams or {})
         self.state = ShellState()
+        self._facts_relay: Relay | None = None
         self.economic_store = economic_store
         self.ownership = ownership
         self._economic_snapshots: dict[Venue, EconomicSnapshot] = {}
@@ -3261,6 +3263,15 @@ class GuardShell:
         if self.events is not None:
             self.events.record(kind, {} if venue is None else {"venue": venue.value})
 
+    def bind_facts_relay(self, relay: Relay) -> None:
+        """Bind the original in-process relay once before the shell starts."""
+        if type(relay) is not Relay:
+            raise TypeError("guard facts require the actual relay")
+        with self._lock:
+            if self._facts_relay is not None:
+                raise ValueError("guard facts relay already bound")
+            self._facts_relay = relay
+
     # --- time ----------------------------------------------------------------------------------
 
     def now_ns(self) -> int:
@@ -3296,6 +3307,9 @@ class GuardShell:
         published = self.publisher.publish(self.now_ns())
         with self._lock:
             self.state.published = published
+            relay = self._facts_relay
+        if relay is not None:
+            relay.publish_guard(published)
         return published
 
     def _service_backstops(self) -> None:
@@ -3548,9 +3562,15 @@ class GuardShell:
             if self.b1.get(key) is None:
                 meta = item.meta.get(symbol)
                 terms = item.protection_terms.get(symbol)
-                if meta is None and terms is None:
+                tick = (
+                    terms.tick
+                    if terms is not None
+                    else meta.instrument.tick
+                    if meta is not None
+                    else None
+                )
+                if tick is None:
                     return
-                tick = terms.tick if terms is not None else meta.instrument.tick
                 self.b1.track(Protected(venue=venue, position=current, tick=tick), persist=False)
             else:
                 self.b1.refresh(key, current)
@@ -3796,10 +3816,12 @@ class GuardShell:
                 item.declared[read.symbol] = selected.price
                 item.stars[read.symbol] = selected.price
                 held = self.held_positions(read.venue).get(read.symbol)
-                terms = item.protection_terms.get(read.symbol)
-                if held is None or terms is None:
+                replacement_terms = item.protection_terms.get(read.symbol)
+                if held is None or replacement_terms is None:
                     return False
-                replacement = Protected(venue=read.venue, position=held, tick=terms.tick)
+                replacement = Protected(
+                    venue=read.venue, position=held, tick=replacement_terms.tick
+                )
                 replacement.pending = read.trigger
                 self.b1.track(replacement, persist=False)
                 if not self._star_ack(key, receipt):
@@ -4717,6 +4739,13 @@ class GuardProtectSteps:
                 original = item.positions.get(symbol)
                 meta = item.meta.get(symbol)
                 unknown_stop = symbol in item.uncertain_protect
+                version = (
+                    item.position_revision,
+                    item.positions_at_ns,
+                    item.equity_at_ns,
+                    item.protect_at_ns,
+                )
+                observed_stops = item.stops.get(symbol, ())
             if original is not None and unknown_stop:
                 with shell.runtime.locked():
                     # Keep the position in the census, but do not send or adopt a STOP while

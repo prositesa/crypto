@@ -190,7 +190,7 @@ def _seed_initial_in(
     ):
         raise CharterError
     digest = _digest(core)
-    fields = {
+    fields: dict[str, str | int | bool] = {
         "revision": 1,
         "sha256": digest,
         "parent_sha256": _ZERO,

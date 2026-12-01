@@ -14,13 +14,14 @@ import json
 import os
 import sqlite3
 from collections.abc import Iterator
-from contextlib import suppress
+from contextlib import closing, suppress
 from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
 
 from tests.safebox.vault.writer_support import ManualClock
+from tests.support.sbox_init_intent import encode_intent
 from trader_safebox import bootstrap
 from trader_safebox import sbx as sbox
 from trader_safebox.gate.attest import AttestError, AttestStore
@@ -43,7 +44,6 @@ from trader_safebox.vault.state_binding import (
     InitIntent,
     StateBindingError,
     binding_for,
-    encode_intent,
     genesis_fields,
 )
 from trader_safebox.vault.subkeys import derive
@@ -708,11 +708,11 @@ def test_attest_bound_store_refuses_lost_history_without_reseeding(world: World)
     path = world.state / "sbox.db"
     store = AttestStore.from_bound(bound, path, clock=ManualClock(10))
     store.close()
-    with sqlite3.connect(path) as db:
+    with closing(sqlite3.connect(path)) as db, db:
         db.execute("DROP TABLE attest_v1")
     with pytest.raises(AttestError, match="STORE_FAILED"):
         AttestStore.from_bound(bound, path, clock=ManualClock(11))
-    with sqlite3.connect(path) as db:
+    with closing(sqlite3.connect(path)) as db:
         assert (
             db.execute(
                 "SELECT name FROM sqlite_master WHERE type='table' AND name='attest_v1'"

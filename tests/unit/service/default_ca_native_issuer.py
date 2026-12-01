@@ -18,6 +18,7 @@ from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from tests.support.sbox_init_intent import encode_intent
 from trader_safebox import bootstrap, sbx
 from trader_safebox.ledger import Ledger, LedgerKind
 from trader_safebox.vault.clock import SystemClock
@@ -32,7 +33,7 @@ from trader_safebox.vault.init_owner import (
     verify_bound_state,
 )
 from trader_safebox.vault.secret import Secret
-from trader_safebox.vault.state_binding import InitIntent, encode_intent
+from trader_safebox.vault.state_binding import InitIntent
 from trader_safebox.vault.tls_ca import CSR_MAX_BYTES, TlsCa, TlsInitRequest
 from trader_safebox.vault.vaultkey import read_key_intake
 

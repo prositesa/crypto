@@ -4410,12 +4410,13 @@ def _step4_world(base: Path) -> dict[str, Any]:
     x86 DATA preconditions (lesson 22), never the native Root/1010 owners or a router fact.
     """
     from deploy.router import safebox_state  # noqa: PLC0415
+    from tests.support.sbox_init_intent import encode_intent  # noqa: PLC0415
 
     from trader_safebox.vault.clock import SystemClock  # noqa: PLC0415 -- Linux-only (fcntl).
     from trader_safebox.vault.filekeys import derive_intake  # noqa: PLC0415
     from trader_safebox.vault.filevault import FileVault  # noqa: PLC0415
     from trader_safebox.vault.init_owner import held_metadata, initialize, verify_bound_state  # noqa: PLC0415
-    from trader_safebox.vault.state_binding import InitIntent, encode_intent  # noqa: PLC0415
+    from trader_safebox.vault.state_binding import InitIntent  # noqa: PLC0415
     from trader_safebox.vault.vaultkey import KeyIntake, VaultKey  # noqa: PLC0415
 
     tables = _si9b_tables()
@@ -4444,14 +4445,21 @@ def _step4_world(base: Path) -> dict[str, Any]:
     (stage / "vault.tv1").unlink()
     stage.rmdir()
     post_import = _names(state)
-    pins = adv12_pins.pins_bytes(_SBGK, _BENCH)  # the original canonical format-1 producer
+    # Match the approved Root PA-1 publisher.
+    pins = b'{"format":1,"pins":{},"seq":1}'
     safebox_state.parse_init_pins(pins)
+    charter = (ROOT / "src/trader_safebox/data/BRAIN_CHARTER_V1.txt").read_bytes()
     basis = json.dumps(
         {
-            "files": {},
+            "files": {
+                "trader_safebox/data/BRAIN_CHARTER_V1.txt": {
+                    "sha256": hashlib.sha256(charter).hexdigest(),
+                    "size": len(charter),
+                }
+            },
             "format": "trader.sbox-bootstrap-source.v1",
-            "source_bytes": 0,
-            "source_files": 0,
+            "source_bytes": len(charter),
+            "source_files": 1,
         },
         sort_keys=True,
         separators=(",", ":"),
@@ -4798,7 +4806,10 @@ def test_step4_kat_import_and_init_through_the_original_owners(tmp_path: Path) -
     assert world["import_line"] == tables["import_line"]
     assert world["result"].state_id == world["bound"].binding.state_id
     assert world["result"].vault_generation >= 1
-    assert set(world["bound"].table.pins) >= {"bench", "sbgk"}
+    assert (
+        world["bound"].binding.pins_sha256
+        == hashlib.sha256(b'{"format":1,"pins":{},"seq":1}').hexdigest()
+    )
     assert "sbox.db" in world["post_init"]
     assert "sbox.db" not in world["post_import"]
 

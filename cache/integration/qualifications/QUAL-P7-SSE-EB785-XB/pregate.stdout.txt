@@ -1,0 +1,29 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 25c88a3b759297292a6caab98c306abb8a30df52eec57b848603b4a922b16804
+base a545b4b38ba69f6cdd92cc856a6930d650743627 merge-base a545b4b38, HEAD eb785dee4, 56 changed files (45 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-eb785dee44-i1kwpbgk
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=eb785dee44
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - mypy --strict:
+  src\trader_safebox\guard\position_risk.py:97: error: Incompatible types in assignment (expression has type "Any | None", variable has type "list[dict[Any, Any]]")  [assignment]
+  src\trader_safebox\guard\position_risk.py:100: error: Subclass of "list[dict[Any, Any]]" and "dict[Any, Any]" cannot exist: have distinct disjoint bases  [unreachable]
+  src\trader_safebox\guard\position_risk.py:101: error: Right operand of "or" is never evaluated  [unreachable]
+  src\trader_safebox\guard\position_risk.py:101: error: Subclass of "list[dict[Any, Any]]" and "dict[Any, Any]" cannot exist: have distinct disjoint bases  [unreachable]
+  src\trader_safebox\guard\position_risk.py:104: error: Statement is unreachable  [unreachable]
+  src\trader_safebox\guard\position_risk.py:113: error: Incompatible types in assignment (expression has type "None", variable has type "Decimal")  [assignment]
+  src\trader_safebox\guard\position_risk.py:118: error: Incompatible types in assignment (expression has type "None", variable has type "Decimal")  [assignment]
+  src\trader_safebox\guard\position_risk.py:120: error: If condition is always false  [redundant-expr]
+  src\trader_safebox\guard\position_risk.py:122: error: Left operand of "and" is always true  [redundant-expr]
+  src\trader_safebox\guard\position_risk.py:199: error: Left operand of "or" is always false  [redundant-expr]
+  tests\unit\dash\test_inherited_tls_process_lifetime.py:199: error: Module "tests.unit.dash.test_server_inherited_tls" does not explicitly export attribute "kernel"  [attr-defined]
+  src\trader_safebox\guard\shell.py:3553: error: Item "None" of "SymbolMeta | None" has no attribute "instrument"  [union-attr]
+  src\trader_safebox\guard\shell.py:3799: error: Incompatible types in assignment (expression has type "ProtectionTerms | None", variable has type "ProtectionTerms")  [assignment]
+  src\trader_safebox\guard\shell.py:4785: error: Name "version" may be undefined  [possibly-undefined]
+  src\trader_safebox\guard\shell.py:4786: error: Name "observed_stops" may be undefined  [possibly-undefined]
+  src\trader_safebox\guard\shell.py:4807: error: Name "version" may be undefined  [possibly-undefined]
+  src\trader_safebox\guard\shell.py:4807: error: Name "observed_stops" may be undefined  [possibly-undefined]
+  src\trader_safebox\guard\shell.py:4821: error: Name "version" may be undefined  [possibly-undefined]
+  src\trader_safebox\guard\shell.py:4821: error: Name "observed_stops" may be undefined  [possibly-undefined]
+  Found 19 errors in 3 files (checked 45 source files)

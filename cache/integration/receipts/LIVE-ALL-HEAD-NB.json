@@ -25,7 +25,15 @@
   "tracked_files": 2767,
   "tracked_index_sha256": "0d5aa187ac334bf25af64e6baa3e79547a7555f8015fc698ff19a17d2dfc1490"
  },
- "after": null,
+ "after": {
+  "utc": "2026-12-01T21:08:36Z",
+  "head": "650601bfc3d9802470d26c2e12608ec69d299c3c",
+  "tree": "4441d7ee4f2fedcc98a87ed59e9c905fb54fe3f2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2767,
+  "tracked_index_sha256": "0d5aa187ac334bf25af64e6baa3e79547a7555f8015fc698ff19a17d2dfc1490"
+ },
  "scope": {
   "base": "1f8171dffd9570e0c285751a3eeeb6c2eb09ad53",
   "delta": true,
@@ -64,10 +72,12 @@
    "tests/hardening/h3/test_tripwire_mutations.py"
   ]
  },
- "state": "RUNNING",
- "identity": "IDENTITY_UNPROVEN",
- "exit": null,
- "result_lines": [],
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN LIVE-ALL-HEAD-NB: router pytest-B: strict checks passed; pytest-B {'passed': 1844}; .cache/linux-gate/LIVE-ALL-HEAD-NB/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+ ],
  "worktree_lock": "locked",
  "child_pid": 366648
 }

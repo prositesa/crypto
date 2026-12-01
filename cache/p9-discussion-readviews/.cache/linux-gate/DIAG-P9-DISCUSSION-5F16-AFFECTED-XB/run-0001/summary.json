@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-DISCUSSION-5F16-AFFECTED-XB",
+ "head": "5f16e999795c2305d644fd5f9c74f002c0ff7ff9",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T20:44:31.886773+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 101808,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 55.0,
+   "tail": "{\"files\": 3046, \"directories\": 215, \"skipped\": 0}",
+   "files": 3046,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 5.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 3
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

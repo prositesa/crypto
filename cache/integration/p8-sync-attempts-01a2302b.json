@@ -1,54 +1,414 @@
 {
-  "format": "p8.sync-attempts.v1",
-  "owner": "Root01a2302b/sync_retirement_execution",
   "attempts": [
     {
+      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
+      "exit": 1,
+      "recorded_utc": "2026-12-01T16:56:00.866440+00:00",
+      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
       "session_id": 28069,
-      "start_observed_utc": null,
       "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
-      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
-      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
-      "exit": 1,
-      "status": "LOCK_HELD",
-      "recorded_utc": "2026-12-01T16:56:00.866440+00:00"
+      "start_observed_utc": null,
+      "status": "LOCK_HELD"
     },
     {
+      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
+      "exit": 1,
+      "recorded_utc": "2026-12-01T16:56:00.866475+00:00",
+      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
       "session_id": 26513,
+      "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
       "start_observed_utc": null,
-      "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
-      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
-      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
-      "exit": 1,
-      "status": "LOCK_HELD",
-      "recorded_utc": "2026-12-01T16:56:00.866475+00:00"
+      "status": "LOCK_HELD"
     },
     {
+      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
+      "exit": 1,
+      "recorded_utc": "2026-12-01T16:56:00.866483+00:00",
+      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
       "session_id": 50450,
-      "start_observed_utc": "2026-12-01T16:51:59Z",
       "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
-      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
-      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
-      "exit": 1,
-      "status": "LOCK_HELD",
-      "recorded_utc": "2026-12-01T16:56:00.866483+00:00"
+      "start_observed_utc": "2026-12-01T16:51:59Z",
+      "status": "LOCK_HELD"
     },
     {
-      "session_id": 8421,
-      "start_observed_utc": "2026-12-01T16:56:11Z",
-      "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
-      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
       "command": "sync --repo C:/Users/NSDAA/CRYPTO",
       "exit": 1,
+      "recorded_utc": "2026-12-01T17:01:21.971507+00:00",
+      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+      "session_id": 8421,
+      "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
+      "start_observed_utc": "2026-12-01T16:56:11Z",
+      "status": "LOCK_HELD"
+    },
+    {
+      "actual_terminal": {
+        "chunk_id": "0d8281",
+        "exit": 0,
+        "original_token_count": 347,
+        "stdout": "sync win-naji: main at f123098f\r\ncode: integrated origin/main f123098f; pushed nothing; wip 19; backup 221\r\nstate: up 12524, down 0, conflicts 0, skipped 60287\r\nrouter: reachable, drift 11 files\r\nskipped: 37514 excluded suffix, 10224 possible secret (private key), 8298 possible secret (secret assignment), 2825 FileNotFoundError, 881 excluded directory, 396 secret name, 63 unsafe name, 42 extracted archive copy, 16 too large, 14 ChangedWhileReadingError, 2 possible secret (slack token), 2 possible secret (aws key), 2 possible secret (openai key), 2 case collision, 1 symlink, 1 secret directory, 1 possible secret (anthropic key), 1 possible secret (github token), 1 possible secret (google key), 1 possible secret (wireguard key)\r\nretired worktree C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P11-REPAIR-2F444-B after capture; status: git status failed: fatal: cannot change to 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P11-REPAIR-2F444-B': No such file or directory\r\nretired worktree C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-le2-requal-20261201\\mutations\\LE2-delay\\source after capture; status: git status failed: fatal: cannot change to 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-le2-requal-20261201\\mutations\\LE2-delay\\source': No such file or directory\r\nrefused 154436 local deletions (more than 100); run sync --allow-deletions to propagate them\r\n"
+      },
+      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
+      "exit": 0,
+      "pid": 106160,
+      "refused_local_deletions": 154436,
+      "retired_worktree_notes": 2,
+      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+      "session_id": 11348,
+      "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
+      "start_observed_utc": "2026-12-01T17:01:34Z",
+      "state_counts": {
+        "conflicts": 0,
+        "down": 0,
+        "skipped": 60287,
+        "up": 12524
+      },
+      "status": "SUCCESS",
+      "terminal_recorded_utc": "2026-12-01T18:04:11.764010+00:00"
+    },
+    {
+      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
+      "exit": 1,
+      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+      "session_id": 13972,
+      "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
+      "start_observed_utc": "2026-12-01T18:55:15Z",
       "status": "LOCK_HELD",
-      "recorded_utc": "2026-12-01T17:01:21.971507+00:00"
+      "stdout": "sync: the sync lock is held (C:/Users/NSDAA/CRYPTO/.git/sync-state/lock)",
+      "terminal_recorded_utc": "2026-12-01T18:58:00.174111+00:00"
+    },
+    {
+      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
+      "exit": 1,
+      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+      "session_id": 24035,
+      "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
+      "start_observed_utc": "2026-12-01T19:22:00Z",
+      "start_timestamp_precision": "minute observed; exact process creation not recorded",
+      "status": "LOCK_HELD",
+      "stdout": "sync: the sync lock is held (C:/Users/NSDAA/CRYPTO/.git/sync-state/lock)",
+      "terminal_recorded_utc": "2026-12-01T19:25:27.130230+00:00"
+    },
+    {
+      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
+      "exit": 1,
+      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+      "session_id": 7331,
+      "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
+      "start_observed_utc": "2026-12-01T19:29:00Z",
+      "start_timestamp_precision": "minute observed; exact process creation not recorded",
+      "status": "LOCK_HELD",
+      "stdout": "sync: the sync lock is held (C:/Users/NSDAA/CRYPTO/.git/sync-state/lock)",
+      "terminal_recorded_utc": "2026-12-01T19:32:17.705150+00:00"
+    },
+    {
+      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
+      "exit": 1,
+      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+      "session_id": 5770,
+      "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
+      "start_observed_utc": "2026-12-01T19:35:00Z",
+      "start_timestamp_precision": "minute observed; exact process creation not recorded",
+      "status": "LOCK_HELD",
+      "stdout": "sync: the sync lock is held (C:/Users/NSDAA/CRYPTO/.git/sync-state/lock)",
+      "terminal_recorded_utc": "2026-12-01T19:38:56.496141+00:00"
+    },
+    {
+      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
+      "exit": 1,
+      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+      "session_id": 89890,
+      "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
+      "start_observed_utc": "2026-12-01T19:42:00Z",
+      "start_timestamp_precision": "minute observed; exact process creation not recorded",
+      "status": "LOCK_HELD",
+      "stdout": "sync: the sync lock is held (C:/Users/NSDAA/CRYPTO/.git/sync-state/lock)",
+      "terminal_recorded_utc": "2026-12-01T19:45:33.408547+00:00"
+    },
+    {
+      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
+      "exit": 1,
+      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+      "session_id": 38342,
+      "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
+      "start_observed_utc": "2026-12-01T19:48:00Z",
+      "start_timestamp_precision": "minute observed; exact process creation not recorded",
+      "status": "LOCK_HELD",
+      "stdout": "sync: the sync lock is held (C:/Users/NSDAA/CRYPTO/.git/sync-state/lock)",
+      "terminal_recorded_utc": "2026-12-01T19:52:37.300898+00:00"
+    },
+    {
+      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
+      "exit": 1,
+      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+      "session_id": 47838,
+      "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
+      "start_observed_utc": "2026-12-01T19:54:00Z",
+      "start_timestamp_precision": "minute observed; exact process creation not recorded",
+      "status": "LOCK_HELD",
+      "stdout": "sync: the sync lock is held (C:/Users/NSDAA/CRYPTO/.git/sync-state/lock)",
+      "terminal_recorded_utc": "2026-12-01T19:58:58.688381+00:00"
+    },
+    {
+      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
+      "exit": 1,
+      "pid": 219880,
+      "process_created_utc": "2026-12-01T20:00:32.817769Z",
+      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+      "session_id": 62192,
+      "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
+      "start_observed_utc": "2026-12-01T20:00:00Z",
+      "start_timestamp_precision": "minute observed; exact process creation not recorded",
+      "status": "LOCK_HELD",
+      "stdout": "sync: the sync lock is held (C:/Users/NSDAA/CRYPTO/.git/sync-state/lock)",
+      "terminal_recorded_utc": "2026-12-01T20:04:04.231664+00:00"
+    },
+    {
+      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
+      "exit": 1,
+      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+      "session_id": 58600,
+      "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
+      "start_observed_utc": "2026-12-01T20:06:00Z",
+      "start_timestamp_precision": "minute observed; exact process creation not recorded",
+      "status": "LOCK_HELD",
+      "stdout": "sync: the sync lock is held (C:/Users/NSDAA/CRYPTO/.git/sync-state/lock)",
+      "terminal_recorded_utc": "2026-12-01T20:09:39.411241+00:00"
+    },
+    {
+      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
+      "exit": 1,
+      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+      "session_id": 54558,
+      "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
+      "start_observed_utc": "2026-12-01T20:14:00Z",
+      "start_timestamp_precision": "minute observed; exact process creation not recorded",
+      "status": "LOCK_HELD",
+      "stdout": "sync: the sync lock is held (C:/Users/NSDAA/CRYPTO/.git/sync-state/lock)",
+      "terminal_recorded_utc": "2026-12-01T20:18:56.072382+00:00"
+    },
+    {
+      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
+      "exit": 1,
+      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+      "session_id": 41702,
+      "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
+      "start_observed_utc": "2026-12-01T20:21:00Z",
+      "start_timestamp_precision": "minute observed; exact process creation not recorded",
+      "status": "LOCK_HELD",
+      "stdout": "sync: the sync lock is held (C:/Users/NSDAA/CRYPTO/.git/sync-state/lock)",
+      "terminal_recorded_utc": "2026-12-01T20:24:55.916710+00:00"
+    },
+    {
+      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
+      "exit": 1,
+      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+      "session_id": 98318,
+      "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
+      "start_observed_utc": "2026-12-01T20:27:00Z",
+      "start_timestamp_precision": "minute observed; exact process creation not recorded",
+      "status": "LOCK_HELD",
+      "stdout": "sync: the sync lock is held (C:/Users/NSDAA/CRYPTO/.git/sync-state/lock)",
+      "terminal_recorded_utc": "2026-12-01T20:29:45.651892+00:00"
+    },
+    {
+      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
+      "exit": 1,
+      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+      "session_id": 37470,
+      "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
+      "start_observed_utc": "2026-12-01T20:32:00Z",
+      "start_timestamp_precision": "minute observed; exact process creation not recorded",
+      "status": "LOCK_HELD",
+      "stdout": "sync: the sync lock is held (C:/Users/NSDAA/CRYPTO/.git/sync-state/lock)",
+      "terminal_recorded_utc": "2026-12-01T20:35:37.597048+00:00"
+    },
+    {
+      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
+      "exit": 1,
+      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+      "session_id": 84823,
+      "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
+      "start_observed_utc": "2026-12-01T20:37:00Z",
+      "start_timestamp_precision": "minute observed; exact process creation not recorded",
+      "status": "LOCK_HELD",
+      "stdout": "sync: the sync lock is held (C:/Users/NSDAA/CRYPTO/.git/sync-state/lock)",
+      "terminal_recorded_utc": "2026-12-01T20:41:00.300650+00:00"
+    },
+    {
+      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
+      "exit": 1,
+      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+      "session_id": 17965,
+      "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
+      "start_observed_utc": "2026-12-01T20:43:00Z",
+      "start_timestamp_precision": "minute observed; exact process creation not recorded",
+      "status": "LOCK_HELD",
+      "stdout": "sync: the sync lock is held (C:/Users/NSDAA/CRYPTO/.git/sync-state/lock)",
+      "terminal_recorded_utc": "2026-12-01T20:45:18.883645+00:00"
+    },
+    {
+      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
+      "exit": 1,
+      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+      "session_id": 68048,
+      "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
+      "start_observed_utc": "2026-12-01T20:48:00Z",
+      "start_timestamp_precision": "minute observed; exact process creation not recorded",
+      "status": "LOCK_HELD",
+      "stdout": "sync: the sync lock is held (C:/Users/NSDAA/CRYPTO/.git/sync-state/lock)",
+      "terminal_recorded_utc": "2026-12-01T20:50:39.968315+00:00"
+    },
+    {
+      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
+      "exit": 1,
+      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+      "session_id": 52141,
+      "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
+      "start_observed_utc": "2026-12-01T20:52:00Z",
+      "start_timestamp_precision": "minute observed; exact process creation not recorded",
+      "status": "LOCK_HELD",
+      "stdout": "sync: the sync lock is held (C:/Users/NSDAA/CRYPTO/.git/sync-state/lock)",
+      "terminal_recorded_utc": "2026-12-01T20:55:24.227939+00:00"
+    },
+    {
+      "command": "sync --repo C:/Users/NSDAA/CRYPTO",
+      "exit": 1,
+      "script_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+      "session_id": 1668,
+      "source_head": "179ed701a1b2fb3a0faf0c88cc2857b231964a5a",
+      "start_observed_utc": "2026-12-01T20:58:00Z",
+      "start_timestamp_precision": "minute observed; exact process creation not recorded",
+      "status": "LOCK_HELD",
+      "stdout": "sync: the sync lock is held (C:/Users/NSDAA/CRYPTO/.git/sync-state/lock)",
+      "terminal_recorded_utc": "2026-12-01T21:00:53.848446+00:00"
     }
   ],
-  "live_handoff": "HELD",
+  "following_publication_results": "Tool results and Root PR metadata only; this record is not appended after the frozen snapshot.",
+  "format": "p8.sync-attempts.v1",
+  "frozen": true,
+  "frozen_utc": "2026-12-01T21:06:15.669062+00:00",
+  "handoff_observations": [
+    {
+      "end_executed": false,
+      "execution_stage": "pre-CreateProcess",
+      "expected_before": {
+        "arguments": "-I \"C:\\Users\\NSDAA\\CRYPTO\\scripts\\sync_state.py\" watch --repo \"C:\\Users\\NSDAA\\CRYPTO\"",
+        "canonical_source_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+        "end_and_actual_old_exit_deadline": "strictly before original T0+60; never Run if unproven",
+        "executable": "C:/Python314/pythonw.exe",
+        "fresh_event": "monotonic T0 before old EOF then next complete single caught error",
+        "lock": "official held_lock(wait_s=0, break_lock=False)",
+        "old_created_utc": "2026-11-26T07:02:08.3563220Z",
+        "old_engine_pid": 126688,
+        "run_limit": "same registered task once after timely actual old exit and qualified source recheck",
+        "startup_entry_absent_required": true,
+        "task": "\\CRYPTO sync"
+      },
+      "explicit_human_approval_pending": true,
+      "fresh_t0_eof_observation_executed": false,
+      "kind": "same-task-handoff",
+      "plan_sha256": "3fab979c089c0967d899537a750696c9c282dba00d7cab437b2dfb641a636e47",
+      "proposed_script": "C:/Users/NSDAA/.codex/worktrees/e4de/CRYPTO/.cache/integration/p8-sync-continuation-20261201/handoff_once.py",
+      "proposed_script_sha256": "47de630867de987f7af0ac156177a134f79eb4b22f713780cd6750b0933b40cf",
+      "read_only_snapshot": {
+        "canonical_source_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+        "fresh_t0_window_claimed": false,
+        "observed_utc": "2026-12-01T18:30:18.263525+00:00",
+        "scheduler_lifecycle_invoked": false,
+        "startup_entry_absent": true,
+        "task": {
+          "action_count": 1,
+          "arguments_match": true,
+          "enabled": true,
+          "instances": [
+            {
+              "instance": "{895E523F-EA36-4794-B512-BA9E36661E3B}",
+              "pid": 126688
+            }
+          ],
+          "old_process": {
+            "created": "2026-11-26T07:02:08.3563220Z",
+            "image": "pythonw.exe",
+            "pid": 126688
+          },
+          "path_matches": true,
+          "state": 4
+        }
+      },
+      "reason": "Persistent scheduler watcher stop/restart was not explicitly authorized by the user; assistant or Root delegation cannot expand that authority.",
+      "recorded_utc": "2026-12-01T18:27:45.329591+00:00",
+      "reviewed_proposal": {
+        "before_path": "cache/integration/p8-resume-20261201/sync-handoff-proposal/handoff_once.before-47de.py",
+        "before_sha256": "47de630867de987f7af0ac156177a134f79eb4b22f713780cd6750b0933b40cf",
+        "human_lifecycle_authorization": "PENDING",
+        "implementation_executed": false,
+        "implementation_imported": false,
+        "independent_static_reviewer": "/root",
+        "patch_path": "cache/integration/p8-resume-20261201/sync-handoff-proposal/handoff_once.review-v2.patch",
+        "patch_sha256": "d531f3dfb62a50fc2db883539d42293803e2ed2c0693aca4a60076b1d18dd101",
+        "plan_path": "cache/integration/sync-retired-worktree-handoff-01a2302b.md",
+        "plan_sha256": "3fab979c089c0967d899537a750696c9c282dba00d7cab437b2dfb641a636e47",
+        "source_path": "cache/integration/p8-resume-20261201/sync-handoff-proposal/handoff_once.py",
+        "source_sha256": "4231d1ddb1ec32aa4dfe43d5c3b8214750b4701546f07408563846988376350d",
+        "static_verdict": "CLOSED0"
+      },
+      "run_executed": false,
+      "safer_publication_work_continues": true,
+      "status": "AUTO_REVIEW_REJECTED"
+    }
+  ],
+  "live_handoff": "BLOCKED_AUTO_REVIEW_PENDING_EXPLICIT_USER_AUTHORIZATION",
+  "live_sync_success_claimed": true,
   "lock_or_process_changes": false,
-  "live_sync_success_claimed": false,
   "maintenance": [
     {
-      "kind": "git multi-pack-index write",
+      "after": {
+        "midx_header": {
+          "base_layers": 0,
+          "chunks": 4,
+          "hash_version": 1,
+          "header_bytes_read": 12,
+          "pack_count": 215,
+          "version": 1
+        },
+        "midx_metadata": [
+          {
+            "bytes": 9254304,
+            "directory": false,
+            "mtime_ns": 1796147407745389700,
+            "name": "multi-pack-index",
+            "regular": true
+          }
+        ],
+        "observed_utc": "2026-12-01T17:50:07.975532+00:00",
+        "pack_metadata_bytes": 939309274,
+        "pack_metadata_files": 437,
+        "pack_metadata_sha256": "fcd2ca3377e4dd7db7f425fd629a1be9cc9e0d9d3238cf7d638a746922956693"
+      },
+      "authorized_count": 1,
+      "before": {
+        "midx_header": {
+          "base_layers": 0,
+          "chunks": 4,
+          "hash_version": 1,
+          "header_bytes_read": 12,
+          "pack_count": 6,
+          "version": 1
+        },
+        "midx_metadata": [
+          {
+            "bytes": 7896968,
+            "directory": false,
+            "mtime_ns": 1794670650390664400,
+            "name": "multi-pack-index",
+            "regular": true
+          }
+        ],
+        "observed_utc": "2026-12-01T17:50:03.127449+00:00",
+        "pack_metadata_bytes": 939309274,
+        "pack_metadata_files": 437,
+        "pack_metadata_sha256": "fcd2ca3377e4dd7db7f425fd629a1be9cc9e0d9d3238cf7d638a746922956693"
+      },
       "command": [
         "git",
         "-C",
@@ -56,90 +416,46 @@
         "multi-pack-index",
         "write"
       ],
-      "authorized_count": 1,
-      "before": {
-        "observed_utc": "2026-12-01T17:50:03.127449+00:00",
-        "pack_metadata_files": 437,
-        "pack_metadata_bytes": 939309274,
-        "pack_metadata_sha256": "fcd2ca3377e4dd7db7f425fd629a1be9cc9e0d9d3238cf7d638a746922956693",
-        "midx_metadata": [
-          {
-            "name": "multi-pack-index",
-            "bytes": 7896968,
-            "mtime_ns": 1794670650390664400,
-            "regular": true,
-            "directory": false
-          }
-        ],
-        "midx_header": {
-          "version": 1,
-          "hash_version": 1,
-          "chunks": 4,
-          "base_layers": 0,
-          "pack_count": 6,
-          "header_bytes_read": 12
-        }
-      },
-      "processes_before": [
-        {
-          "pid": 106160,
-          "image": "python.exe",
-          "created": "2026-12-01T17:01:41.3679460Z"
-        },
-        {
-          "pid": 126688,
-          "image": "pythonw.exe",
-          "created": "2026-11-26T07:02:08.3563220Z"
-        }
-      ],
-      "preflight_writer_locks": [],
-      "preflight_identities_match": true,
-      "executed": true,
-      "started_utc": "2026-12-01T17:50:05.049479+00:00",
-      "status": "TERMINAL",
-      "exit": 0,
       "elapsed_s": 2.918,
-      "stdout": "",
-      "stderr": "",
-      "after": {
-        "observed_utc": "2026-12-01T17:50:07.975532+00:00",
-        "pack_metadata_files": 437,
-        "pack_metadata_bytes": 939309274,
-        "pack_metadata_sha256": "fcd2ca3377e4dd7db7f425fd629a1be9cc9e0d9d3238cf7d638a746922956693",
-        "midx_metadata": [
-          {
-            "name": "multi-pack-index",
-            "bytes": 9254304,
-            "mtime_ns": 1796147407745389700,
-            "regular": true,
-            "directory": false
-          }
-        ],
-        "midx_header": {
-          "version": 1,
-          "hash_version": 1,
-          "chunks": 4,
-          "base_layers": 0,
-          "pack_count": 215,
-          "header_bytes_read": 12
-        }
-      },
+      "executed": true,
+      "exit": 0,
+      "kind": "git multi-pack-index write",
+      "no_source_or_config_changes_requested": true,
+      "no_speed_or_causal_claim": true,
+      "pack_idx_rev_metadata_unchanged": true,
+      "preflight_identities_match": true,
+      "preflight_writer_locks": [],
       "processes_after": [
         {
-          "pid": 106160,
+          "created": "2026-12-01T17:01:41.3679460Z",
           "image": "python.exe",
-          "created": "2026-12-01T17:01:41.3679460Z"
+          "pid": 106160
         },
         {
-          "pid": 126688,
+          "created": "2026-11-26T07:02:08.3563220Z",
           "image": "pythonw.exe",
-          "created": "2026-11-26T07:02:08.3563220Z"
+          "pid": 126688
+        }
+      ],
+      "processes_before": [
+        {
+          "created": "2026-12-01T17:01:41.3679460Z",
+          "image": "python.exe",
+          "pid": 106160
+        },
+        {
+          "created": "2026-11-26T07:02:08.3563220Z",
+          "image": "pythonw.exe",
+          "pid": 126688
         }
       ],
       "protected_process_identities_unchanged": true,
-      "pack_idx_rev_metadata_unchanged": true,
-      "no_source_or_config_changes_requested": true,
-      "no_speed_or_causal_claim": true
+      "started_utc": "2026-12-01T17:50:05.049479+00:00",
+      "status": "TERMINAL",
+      "stderr": "",
+      "stdout": ""
     }
-  ]
+  ],
+  "owner": "Root01a2302b/sync_retirement_execution",
+  "success_scope": "Actual completed official cycle11348 only; latest P8 publication remains separately inventoried"
 }

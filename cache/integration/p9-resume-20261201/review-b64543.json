@@ -2391,5 +2391,78 @@
     "qualification": "OPEN",
     "phase_accepted": false,
     "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "submission_getter_and_discussion_diagnostic_associations": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "EVIDENCE_ONLY_DIAGNOSTIC_NOT_QUALIFYING",
+    "packet_before_sha256": "0584ea41b4945db02c5c9aeded8c4f74662497c6c7e3b8e9acb092e67ee76937",
+    "task_identity": "Existing20261201 task IDs and original2026-12-01 UTC evidence timestamps are retained; the session's later local calendar date does not rewrite old evidence.",
+    "diagnostics": [
+      {
+        "label": "DIAG-P9-MANAGEMENT-SUBMISSION-DF31-XB",
+        "source": "df31162fe98f25739854ec3fd3efc91c13b0dc92",
+        "verdict": "GREEN",
+        "passed": 7,
+        "step_seconds": 9.2,
+        "archive_sha256": "c7a2711c2bbb4acd3e47293b736403bb530bb7dda65b20a379df8fa5d505376e",
+        "actual_scope": "Complete new six-case test_management_submission.py plus the exact literal canary golden/native-version node",
+        "meaning": "The bounded durable-request getter and existing canary golden pass on the exact source already reviewed CLOSED0; no producer/ACK/native authority is created by this component result."
+      },
+      {
+        "label": "DIAG-P9-DISCUSSION-77D0-AFFECTED-XB",
+        "source": "77d07dfbf45252a32b50ba899b83650f0b581f02",
+        "verdict": "RED",
+        "passed": 94,
+        "failed": 2,
+        "step_seconds": 34.7,
+        "archive_sha256": "25c458ad2cd98c8f18990ea7ecfa7ed162806b13418807662359967659eacba7",
+        "actual_scope": "Full new discussion-readview file, readviews, discussion engine and original discussion timing-publication tests, after known7648 test-only legacy adaptations",
+        "measured_causes": "Mutation helper's generic content-assignment anchor occurs twice after the new discussion fold; the existing verb-set count still expects4 although the registered kernel now has5. Original control/mutation and READ_VERBS subset assertion remain meaningful and are not retired. Preserve this original RED."
+      },
+      {
+        "label": "DIAG-P9-DISCUSSION-5F16-AFFECTED-XB",
+        "source": "5f16e999795c2305d644fd5f9c74f002c0ff7ff9",
+        "verdict": "GREEN",
+        "passed": 3,
+        "step_seconds": 5.1,
+        "archive_sha256": "84612abbf7648f9d1875513bd7d51f3ac1c548865cf5629e59f15b418931aa52",
+        "actual_scope": "The two failed nodes plus unchanged-source mutation-identity control",
+        "test_only_association": "Independent commit diff confirms only three test_readviews.py lines plus HANDOFF: scope the existing start-repeat mutation/replacement to its next started-assignment line and update count4 to5. No source, golden, negative, control or census test is removed; mutation effect and READ_VERBS subset check remain intact."
+      }
+    ],
+    "exact_source_association": "Both discussion diagnostic commits have no src diff from26aff and retain the exact new fourteen-case test file, independently verified. Originaldf311/26aff source CLOSED0 outcomes remain unchanged. Reuse only original unaffected94 successes under77d0 identity; do not add overlapping3 or relabel its RED as GREEN.",
+    "verification": {
+      "existing_root_archives_not_overwritten": true,
+      "destination_pattern": ".cache/integration/run-logs/<exact-label>.zip",
+      "six_official_members_each_crc_archive_sha256_all_original_source_bytes_independently_verified": true,
+      "strict_reports_exact_heads_clean_before_after_parent_terminal_exit_independently_verified": true,
+      "errors_skips_deselections_each": 0,
+      "container_provenance": "Root supplied zero exact-label containers forDF31 at20:36:22UTC and5F16 at20:48:33UTC on the original evidence day. No extra observation is inferred for77d0; reviewer made no Docker/SSH query.",
+      "raw_duplicates_preserved": true,
+      "deletion_or_cleanup_attempted": false
+    },
+    "canonical_proposals": [
+      {
+        "path": ".cache/integration/p9-management-20261201/submission-identity-prerequisite-proposal.json",
+        "observed_sha256": "6b447583a27172734500edda7029f94e82ea320e0c4b229462ab1fca278f7051",
+        "qualified": false,
+        "phase_accepted": false,
+        "scope": "Bounded getter plus literal canary fixture; Root reports authorized P6/P11 handoff, not a native apply/financial result."
+      },
+      {
+        "path": ".cache/integration/p9-resume-20261201/discussion-readview-proposal.json",
+        "observed_sha256": "42f69189f7415f44ae87d98a2640500f367ce416d5bdf4bd6aab71407efb3d5a",
+        "qualified": false,
+        "phase_accepted": false,
+        "scope": "Kernel API/source/render/limits only. Production private binding, P7 wire/size and strict ordinary V3 READ dependencies remain separate."
+      }
+    ],
+    "proposal_bytes_hash_and_false_qualification_flags_independently_verified": true,
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "limits": "No new source review, overlap sum, old-verdict promotion, whole-suite, native/financial custody or phase activation claim. Owner-reported P6/P11 adoptions are separate from P9 acceptance; unpinned union work is not reviewed here.",
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
   }
 }

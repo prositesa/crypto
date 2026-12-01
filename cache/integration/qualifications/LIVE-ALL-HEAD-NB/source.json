@@ -6,10 +6,10 @@
  "target": "test2",
  "source": "C:\\Users\\NSDAA\\CRYPTO",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\LIVE-ALL-HEAD-NB",
- "status": "LEG_RUNNING",
- "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "status": "GREEN",
+ "leg_launched": true,
  "owner_pid": 633196,
- "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\LIVE-ALL-HEAD-NB\\source.json",
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\LIVE-ALL-HEAD-NB.json",
  "before": {
   "utc": "2026-12-01T20:34:22Z",
   "head": "650601bfc3d9802470d26c2e12608ec69d299c3c",
@@ -52,5 +52,16 @@
  "scope_platform": "native",
  "x86_only_mutation_policy": [
   "tests/hardening/h3/test_tripwire_mutations.py"
- ]
+ ],
+ "gate_exit": 0,
+ "after": {
+  "utc": "2026-12-01T21:08:39Z",
+  "head": "650601bfc3d9802470d26c2e12608ec69d299c3c",
+  "tree": "4441d7ee4f2fedcc98a87ed59e9c905fb54fe3f2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2767,
+  "tracked_index_sha256": "0d5aa187ac334bf25af64e6baa3e79547a7555f8015fc698ff19a17d2dfc1490"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
 }

@@ -1,0 +1,29 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-ORIGINAL-MODE-RECEIPT-BEFORE-01A23026",
+ "leg": "B",
+ "target": "x86",
+ "router_reason": "",
+ "head": "9de60e940353119cb22bff734d33dcec3d76ce02",
+ "status_before": [
+  " M src/trader/recon/recon.py",
+  " M src/trader/sys/service/recon_runtime.py",
+  " M src/trader/sys/service/recovered_risk_source.py",
+  " M tests/unit/service/test_lost_primary_native.py",
+  " M tests/unit/service/test_recovered_management.py",
+  " M tests/unit/store/test_account_position_recovery.py"
+ ],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P6-ORIGINAL-MODE-RECEIPT-BEFORE-01A23026: pytest-B: 3 finding(s)"
+ ],
+ "status_after": [
+  " M src/trader/recon/recon.py",
+  " M src/trader/sys/service/recon_runtime.py",
+  " M src/trader/sys/service/recovered_risk_source.py",
+  " M tests/unit/service/test_lost_primary_native.py",
+  " M tests/unit/service/test_recovered_management.py",
+  " M tests/unit/store/test_account_position_recovery.py"
+ ],
+ "head_after": "9de60e940353119cb22bff734d33dcec3d76ce02"
+}

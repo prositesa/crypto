@@ -1,0 +1,39 @@
+{
+  "schema": "p9.submission-identity-prerequisite.v1",
+  "head": "df31162fe98f25739854ec3fd3efc91c13b0dc92",
+  "tree": "336696b7f85405169112cf69781e7cbbe9f97a3d",
+  "base": "764d7b0dc54373164c628ccbb953863994d16d36",
+  "api": "BrainRuntime.management_review_submission(request_id: str) -> JournalEntry | None",
+  "source_path": "src/trader/agent/brain/runtime.py",
+  "source_scope": "one new16-line read-only method; every existing Runtime method and all six horizon-contract source files remain unchanged",
+  "semantics": {
+    "entry": "actual frozen JournalEntry from the same healthy journal's verified fsynced replay; includes original record_hash and ManagementReviewRecord V1/V2",
+    "absent": "None; caller keeps its retained capture HELD",
+    "duplicate_originals": "fixed MANAGEMENT_HISTORY_CONFLICT",
+    "broken_or_closed": "existing JournalBrokenError from healthy replay; no uncertain append is acknowledged",
+    "historical": "readable original identity after restart or expiry without resubmitting, recomputing or renewing its horizon",
+    "authority": "persistence DATA only; no Future acknowledgement, result/effect readiness, queue, clock source, debit refund or provider recall"
+  },
+  "test_only_fix": {
+    "path": "tests/unit/brain/test_canary_verdict_journal.py",
+    "scope": "line119 expected reader9 to10 only, measured on the actual P6 pre-gate; literal golden bytes and negative payloads unchanged"
+  },
+  "new_controls": "tests/unit/brain/test_management_submission.py: actual physical fsynced entry/native scope hash, V1/V2 expiry/reopen, completed duplicate, cancelled waiter, real append-fsync uncertainty and closed owner",
+  "review": {
+    "packet": ".cache/integration/p9-resume-20261201/review-b64543.json",
+    "section": "management_durable_submission_getter_review",
+    "source_result": "CLOSED0"
+  },
+  "evidence": {
+    "label": "DIAG-P9-MANAGEMENT-SUBMISSION-DF31-XB",
+    "passed": 7,
+    "errors_skips_deselections": 0,
+    "source": "exact clean and unchanged df311",
+    "archive_sha256": "c7a2711c2bbb4acd3e47293b736403bb530bb7dda65b20a379df8fa5d505376e"
+  },
+  "reuse": "The unchanged horizon764d source retains its own CLOSED0/38-case evidence. Existing submit's Future API, queue and result delivery are unchanged; no overlapping counts are summed.",
+  "integration": "Consume the bounded getter and literal fix on the actual P6 carrier, which keeps the original packet HELD on absent/uncertain persistence. No whole preview ancestry or file replacement.",
+  "qualified": false,
+  "phase_accepted": false,
+  "production_or_live_changes": false
+}

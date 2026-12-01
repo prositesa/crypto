@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-MANAGEMENT-SUBMISSION-DF31-XB",
+ "head": "df31162fe98f25739854ec3fd3efc91c13b0dc92",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T20:33:21.837089+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 108072,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 94.4,
+   "tail": "{\"files\": 3009, \"directories\": 214, \"skipped\": 0}",
+   "files": 3009,
+   "directories": 214,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 9.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 7
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

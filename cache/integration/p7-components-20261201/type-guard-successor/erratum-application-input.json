@@ -1,0 +1,38 @@
+{
+  "status": "ERRATUM_APPLICATION_INPUT_NOT_QUALIFYING",
+  "original_patch_sha256": "e6f63085270f4a91b3030c7cc2e7e37a07c68c3bf5045a3f30fbdb26cc7ea5cb",
+  "original_manifest_sha256": "d9faf2460856bf9912917420bfb00130bf1c0155cae13654d17077cb9a934011",
+  "cause": "Temporary directory git apply inherited system core.autocrlf=true and rewrote files as CRLF. The proposal incorrectly labelled SHA256 of these temporary CRLF outputs as raw LF hashes. Exact reproduction matches both erroneous hashes; CRLF normalization matches actual applied LF bytes. Patch bytes remain correct.",
+  "reproduction": {
+    "position_risk": {
+      "temporary_bytes": 17610,
+      "crlf_count": 395,
+      "incorrect_sha256": "9fe3a306b89066b4cf65dc14108d53e3baf53cd8c0cc658e7e273fede392cf38"
+    },
+    "shell": {
+      "temporary_bytes": 224594,
+      "crlf_count": 5094,
+      "incorrect_sha256": "ae8f0148e8a5bbcb5ed7783b5077f14fc76e1d7656c6b032f67176f8d4e9dd62"
+    }
+  },
+  "application_rule": "Use actual raw Git LF blobs after exact owner-patch reverse/apply proof. At final audit both current index blobs match the raw LF working bytes; shell retains the existing relay retirement composite and differs from whole owner blob. Do not use temporary reconstructed hashes for MF.",
+  "files": [
+    {
+      "path": "src/trader_safebox/guard/position_risk.py",
+      "actual_working_raw_lf_sha256": "b0fde7fd1e35aca184c62656b490668251486310deb0d69352fc03bca0e6f94f",
+      "actual_working_bytes": 17215,
+      "index_raw_sha256": "b0fde7fd1e35aca184c62656b490668251486310deb0d69352fc03bca0e6f94f",
+      "index_matches_working": true,
+      "committed_owner_raw_sha256": "b0fde7fd1e35aca184c62656b490668251486310deb0d69352fc03bca0e6f94f"
+    },
+    {
+      "path": "src/trader_safebox/guard/shell.py",
+      "actual_working_raw_lf_sha256": "e89d854045715c420e7dea08cd333ba824892cb91c5edbd860566a3d75f58839",
+      "actual_working_bytes": 219500,
+      "index_raw_sha256": "e89d854045715c420e7dea08cd333ba824892cb91c5edbd860566a3d75f58839",
+      "index_matches_working": true,
+      "committed_owner_raw_sha256": "cd7649900287bc12f716bdeb68a5984fc4a47df13b095225086e4f97387951be"
+    }
+  ],
+  "source_index_manifest_mutated_by_audit": false
+}

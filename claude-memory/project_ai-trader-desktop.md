@@ -234,3 +234,13 @@ A caught primary error's notes are invisible when a later assertion fails: expos
 bounded site/type/errno/fixed-reason facts at the actual failing assertion, preserving exact
 exception identity and never copying free messages/notes. Current source/results stay in P7
 HANDOFF/report and its one closure-plan; original917D TLS cause remains UNKNOWN.
+
+**READONLY-DECODER-AUTHORITY-CLOSURE-20261202:** Adding a read-only DTO/query may still change
+financial authority when it registers a global record decoder. On the P7/197e carrier, ordinary
+v3 decode alone would admit history that budget, health and runtime/recovery still filter as
+v1/v2, silently omitting those facts. Check RECORD_PAIRS, RECORD_MODELS, enum/checkpoint counts
+and every authority consumer together; keep the existing decode refusal until the owning
+compatible consumer closure is released. Do not obtain a query by copying a Daily writer or
+adding a second maintained journal owner/queue. Missing legacy timing remains UNKNOWN, and an
+unavailable binding cannot become an empty successful list. Current source handoff is the
+P7/P6 compatibility proposal and HANDOFF, not an inferred phase acceptance.

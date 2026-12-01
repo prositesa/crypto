@@ -1,0 +1,116 @@
+{
+  "schema": "p7.discussion-readview.compatibility-proposal.v1",
+  "state": "READ_ONLY_PROPOSAL_AWAITING_P6_RELEASE",
+  "inspected_heads": {
+    "p7": "36de135e5b363b8e150c55b13fd4ebf098e28d55",
+    "p6": "1a1509bec8c05f32a0001ce392480cf0fc624216",
+    "p9_pre_daily_readviews": "55cb02d49d6b4ba4de8fa59e5db0a4d3ed039976",
+    "p9_query": "26affaa5decccf5ec83acc46ff0cf5c924dacedf",
+    "p9_test_successor": "5f16e999795c2305d644fd5f9c74f002c0ff7ff9"
+  },
+  "upstream": {
+    "path": ".cache/integration/p9-resume-20261201/discussion-readview-proposal.json",
+    "sha256": "42f69189f7415f44ae87d98a2640500f367ce416d5bdf4bd6aab71407efb3d5a"
+  },
+  "plan": {
+    "source": ".cache/brain-design/PLAN.md",
+    "anchors": [
+      1145,
+      1177,
+      1234,
+      1976,
+      2017
+    ],
+    "scope": "P7 builds the paired read-only discussion list at the existing planned GET /api/v1/decisions for B12. The original every-round and raw quoted-peer room is outside this P7 client scope. B12 still needs the actual P9 B7/B8/B9 first-candidate component. Formal phase 9 acceptance is separate."
+  },
+  "requested_hunks": [
+    {
+      "path": "src/trader/agent/brain/readviews.py",
+      "base_blob": "8bf8ab93bad07c3b11594234c1c8fbcecb24d0e4",
+      "source": "55cb pre-Daily file, adding scoped 26aff query changes rather than transplanting its Daily parent",
+      "exact_anchors": [
+        "imports and VIEW_VERBS at 26aff:101â€“168",
+        "DiscussionOpeningFact, DiscussionDecisionFact, DiscussionRow, DiscussionView and _DiscussionState at 26aff:283â€“345",
+        "_Journal.discussions/source_tip_hash and relevant fold branches at 26aff:462â€“488",
+        "_discussion at 26aff:509â€“561",
+        "shared _opening_scope and _decision_time binding at 26aff:674 onward; retain actual attempt-one FINAL binding from 4d2d4293eb33bbee75f534016bc18efb77bedf37",
+        "_discussions and compatibility function at 26aff:816â€“853",
+        "maintained BrainReadProjection.discussion_view at 26aff:1239â€“1241"
+      ],
+      "excludes": [
+        "daily_snapshots imports/state/fold/resolve_daily",
+        "WeightChange, Daily-only snapshot revisions and scheduling",
+        "new status/scoreboard/calibration/log routes"
+      ]
+    },
+    {
+      "path": "src/trader_domain/clock_service.py",
+      "source": "16b79aa647d876b18f4a7a2e762e86e6c3f78c15",
+      "exact_anchors": [
+        "OwnedExchangeObservation at af007:92â€“131 and OffsetObservation/OffsetSample imports"
+      ],
+      "compatibility": "Only the detached DATA type is missing from P7. Current OffsetObservation/OffsetSample and _copy_estimate stay used. Exclude ObservedExchangeTime producer adoption and service/clock writer changes from the query lease."
+    },
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "source": "af0078a72ad0c185a28bfea38a94fe225f7f0b09",
+      "exact_anchors": [
+        "Additive timing type imports at af007:76â€“209",
+        "af007:2176â€“2711 OriginalDeadline, exchange-observation and timing/guard DATA and the ordinary START/OPEN/PLAN/DISPATCH/CALL/DECISION classes",
+        "EPISODE_OPENED and AI_CALL_PLANNED kind/default model mappings",
+        "four ordinary v3 pairs for START, DISPATCH, CALL and DECISION"
+      ],
+      "compatibility": "Preserve every current v1/v2/management record class, pair and bytes. Leave NativeAiDispatch/NativeAiCall widening and final RECORD_READER_REVISION choice under P6/P9 compatible owner change. A partial enum addition without these mappings widens KindCount and fails model coverage. No production change before authority-consumer compatibility."
+    },
+    {
+      "path": "src/trader/agent/brain/pool.py",
+      "source": "52d26e8f8d58d082c5e6b65b4ebee170d6ae0433 as carried in 55cb",
+      "exact_anchors": [
+        "ordinary-only local aliases at 55cb:66â€“67",
+        "_same_call_scope and original_call_plan at 55cb:148â€“228 and their small imports"
+      ],
+      "compatibility": "Use one genuine original hash/debit/request/deadline join. Current v1 pool admission, labels, score/provperf and other run paths stay held."
+    },
+    {
+      "path": "src/trader/agent/brain/journal.py",
+      "source": "existing P7 exact owner _healthy, tip, replay and _published",
+      "exact_anchors": [
+        "P7:169â€“184 new read-only tail_from(cursor) alongside tip/replay; P7:244â€“246 same closed/broken guard",
+        "af007 _needs_modern_checkpoint v>=2 change only if the compatible v3 reader ships"
+      ],
+      "proposed_tail": "Given the existing projection's entry count and source hash, call _healthy, bound a native integer count to 0..len(_entries), compare GENESIS_HASH at zero or _entries[count-1].record_hash, then return tuple(_entries[count:]) and the actual current count and tip from that same synchronous observation. Wrong/stale prefix or unhealthy source refuses. No writer, async work, second cursor, recovery logic, or replay copy per HTTP request."
+    },
+    {
+      "path": "src/trader/sys/service/brain.py and brain_admin.py",
+      "source": "P7:production_brain:794â€“817 and BrainAdmin:798â€“840",
+      "exact_anchors": [
+        "After existing admin.bind_portal_projection(BrainPortalProjection(runtime, settings_file)), optionally bind discussion projection against the exact constructor-held journal",
+        "Seed once from the verified journal at production construction; preserve current callers with absent optional binding",
+        "Admin read extends the original projection from tail_from and binds returned count/tip to its DiscussionView; return existing CAPABILITY_UNAVAILABLE/refusal if absent or broken"
+      ],
+      "compatibility": "No second durable writer, scheduler, queue, reader of journal files, or copied provider owner. One projection owns entry_count/source_tip_hash; add source-tip property if needed so admin stores no parallel cursor."
+    }
+  ],
+  "production_decode_safety": {
+    "current": "P7 budget.py:72â€“102,394â€“398 and health.py:134 accept only ordinary v1/management v2 call and dispatch classes. runtime.py:672,3320 also filter those versions. Ordinary v3 arriving through recovery would otherwise be silently omitted from budgets/health and runtime bindings.",
+    "upstream_compatible_anchors": "P9 e61997731ae9992bf002f3ae89175ac753e4fa74 supplies v3-aware budget/health/runtime consumers, with 55cb:budget.py:79,83,397â€“403 and health.py:135 proving exact relevant filters. These are P6/P9 shared authority hunks. P7 seeks owner disposition and imports only an agreed compatible release.",
+    "hold": "Keep current global v3 decode refusal, RecordKind/RECORD_MODELS/RECORD_PAIRS and NativeAi* aliases until consumer compatibility or an owner-approved preservation of existing refusal. Reader43 union remains P6-owned. An empty or partially registered model table is incompatible.",
+    "safe_progress": "Prepare new optional closed query/client/list and verified-tail binding independently of decoder. A temporary legacy projection can reuse the 9d7310612d46bf2444e0d52b9073d2fba7e3316f pre-V3 kernel and the exact 26aff DecisionRecord/DecisionRecordV2 branch for actual legacy histories, if approved. Keep opening/timing/rounds explicitly unknown and consume only the actual bound journal. Adoption of this subset leaves first-candidate B12 open. Unbound/malformed/unavailable source refuses even when no rows can be shown; actual verified empty journal alone can return an empty history. The exact full 26aff kernel cannot run using only unregistered ordinary v3 classes because EpisodeOpenedRecord/AiCallPlannedRecord bind their default and type to two absent global RecordKind values."
+  },
+  "read_surface": {
+    "native": "New-only closed typed private read/reply with brain.discussion; preserve existing legacy and private Claude status/SSE model bytes. CoreServer already enforces exact portal peer UID and one ordinary request/reply at server.py:215â€“257. Route through existing BrainAdmin dispatch and same core.sock. Canonical 256 KiB native frame bound stays; choose and qualify a bounded practical page, preserve actual visible total/count, and refuse an unencodable row or unavailable source before writing. Do not import the whole raw journal/runner output into the wire.",
+    "dash": "Add exact paired GET /api/v1/decisions branch to app.py _get after no-body and paired_read checks, before provider query grammar. Use original _send per-send pairing recheck. Reuse/refactor PortalCoreClient._read_projection scalar exchange for same _Endpoint/_peer/_busy/frame/version/request/scope/EOF/_finish behavior; add no second socket, gate grant, or public stream.",
+    "browser": "Read-only native summary list through existing scalar request owner and escaped DOM text. Distinguish missing dates/opening/decision from inferred activity; use received source boundary. No new mutation/polling, raw runner payload, readiness flag, compare, or decision-log route."
+  },
+  "test_scope": [
+    "P9 5f16 fixture successor leaves readviews and new test bytes identical to 26aff; fixture blob 1aa30e46d0246ca79f26960824b89750691c1451. Legacy, duplicate/conflicting identity, bounded limit, genesis, and no-refold tails are test_discussion_readviews.py:58â€“211. Its module-level test_discussion_timing_publication import is absent P7; :212â€“272 actual producer test requires the owner's real producer and published fixture. Do not import this exact whole test until those dependencies are present or count its exact 14 as P7 GREEN.",
+    "Use af007 original timing codec/checkpoint tests and scoped timing_records fixture for compatibility. 55cb original timing consumers :109â€“167 exercise readview timing, unknown receipt, bad binding, and restore/tail parity; the file's other label/pool/writer imports belong to their original owners.",
+    "Preserve current real v1/v2/management byte, checkpoint and parser-negative controls. Affected record catalog/manifest/version expectations currently pinned at reader9 in test_canary_verdict_journal.py:119, test_record_v2.py:69 and related installation/record corpus checks need authorized integration, not blanket relaxation.",
+    "On actual composed handoff qualify new native request/reply shape, peer/refusal/correlation/EOF, paired HTTP privacy/no-store, source-tail count/tip mismatch, exact empty/unavailable differentiation, and actual first candidate through B12. Existing P9 DIAG evidence remains scoped to its own exact source."
+  ],
+  "status": {
+    "source_written": false,
+    "tests_run": false,
+    "adoption_approved": false
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "schema": "p9.discussion-readview.v1",
+  "source_head": "26affaa5decccf5ec83acc46ff0cf5c924dacedf",
+  "test_successor": "5f16e999795c2305d644fd5f9c74f002c0ff7ff9",
+  "test_tree": "e77895a99c9aa5463fcdcc5da51e96a6cec46ff8",
+  "source_path": "src/trader/agent/brain/readviews.py",
+  "api": "BrainReadProjection.discussion_view(*, limit=DEFAULT_LOG_ROWS) -> DiscussionView",
+  "compatibility_api": "discussion_view(entries, *, limit=DEFAULT_LOG_ROWS) -> DiscussionView",
+  "view": ["source_entry_count", "source_tip_hash", "rows", "total"],
+  "row": ["episode_id", "cycle_id", "symbol", "pack_ref", "opening | None", "decision | None"],
+  "opening": "actual entry hash/UTC, original ExchangeTiming and OriginalDeadline, START and candidate refs",
+  "decision": "actual entry hash/UTC, version1/2/3, decision ID, original mode/book, structured OutcomeView, optional original publication/opening/FINAL refs",
+  "semantics": [
+    "Actual captured verified-prefix history, not an exchange-as-of or current-activity query",
+    "Same maintained _Journal and tail fold; no read-time journal reconstruction in the maintained API",
+    "Legacy missing timing/opening/deadline stays None/UNKNOWN",
+    "Equal semantic duplicates retain the first physical source and its actual UTC",
+    "Divergent real identities and broken explicit references refuse fixed area-specific errors",
+    "Original FINAL plan/debit/request/receipt/output/deadline joins are preserved",
+    "No raw model text or inferred ACTIVE, readiness, order effect or financial authority"
+  ],
+  "integration_limits": [
+    "Kernel only: P7 owns private codec/admin/source binding and response-size handling",
+    "Bind the same verified journal's one maintained projection/cursor; do not create another queue or query owner",
+    "An unavailable binding is not an empty successful list",
+    "P6 base1a1509 requires the bounded ordinary-V3 read-correlation/types/import closure; the reader43 union is separate ongoing work",
+    "Do not copy the entire Daily candidate or enable its scheduler/services to obtain these query hunks"
+  ],
+  "review": {
+    "packet": ".cache/integration/p9-resume-20261201/review-b64543.json",
+    "section": "discussion_recorded_prefix_projection_review",
+    "source_result": "CLOSED0"
+  },
+  "evidence": [
+    {
+      "label": "DIAG-P9-DISCUSSION-77D0-AFFECTED-XB",
+      "passed": 94,
+      "failed": 2,
+      "all_new14_passed": true,
+      "archive_sha256": "25c458ad2cd98c8f18990ea7ecfa7ed162806b13418807662359967659eacba7"
+    },
+    {
+      "label": "DIAG-P9-DISCUSSION-5F16-AFFECTED-XB",
+      "passed": 3,
+      "failed": 0,
+      "archive_sha256": "84612abbf7648f9d1875513bd7d51f3ac1c548865cf5629e59f15b418931aa52"
+    }
+  ],
+  "association": "Product/new14 bytes remain exact26aff. Exact known7648 legacy test repairs were integrated before77d0. Final test-only successor scopes the start mutation anchor without changing its control/mutant and updates the expected readverb count while keeping subset validation. Preserve the original RED and reuse only unaffected successes without overlapping sums.",
+  "qualified": false,
+  "phase_accepted": false,
+  "production_or_live_changes": false
+}

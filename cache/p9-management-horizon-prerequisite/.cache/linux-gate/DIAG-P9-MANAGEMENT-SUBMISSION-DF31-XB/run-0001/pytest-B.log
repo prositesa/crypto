@@ -1,0 +1,7 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_management_submission.py tests/unit/brain/test_canary_verdict_journal.py::test_new_canary_kind_has_independent_literal_golden_and_exact_native_version
+.......                                                                  [100%]
+7 passed in 6.77s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T20:33:21.837089+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 108072, "steps": {"snapshot": {"exit": 0, "seconds": 94.4, "tail": "{\"files\": 3009, \"directories\": 214, \"skipped\": 0}", "files": 3009, "directories": 214, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 9.2, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 7}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}

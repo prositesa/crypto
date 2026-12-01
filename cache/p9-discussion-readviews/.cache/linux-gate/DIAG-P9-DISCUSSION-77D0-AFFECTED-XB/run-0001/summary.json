@@ -1,0 +1,68 @@
+{
+ "label": "DIAG-P9-DISCUSSION-77D0-AFFECTED-XB",
+ "head": "77d07dfbf45252a32b50ba899b83650f0b581f02",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_readviews.py::test_a_control_holds_and_its_mutant_turns_it_red[start_repeat_by_content]",
+  "failed: tests/unit/brain/test_readviews.py::test_the_views_are_the_admin_read_verbs"
+ ],
+ "started_utc": "2026-12-01T20:37:32.194038+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 124076,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 120.8,
+   "tail": "{\"files\": 3046, \"directories\": 215, \"skipped\": 0}",
+   "files": 3046,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 34.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 94
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_readviews.py::test_a_control_holds_and_its_mutant_turns_it_red[start_repeat_by_content]",
+      "kind": "failed",
+      "fingerprint": "8f72223c897947d7916f2cfce3a2f3a4c1f42e1859dd72266e510aa32d40221c",
+      "lines": [
+       "E   AssertionError: content = _content_sha256(row)",
+       "E   assert 2 == 1",
+       "E    +  where 2 = <built-in method count of str object at 0x?>('content = _content_sha256(row)')",
+       "E    +    where <built-in method count of str object at 0x?> = '\"\"\"B8 read views: the brain.status, brain.scoreboard, brain.calibration and brain.log projections.\\n\\n``status_view``, ``scoreboard_view``, ``calibration_view`` and ``log_view`` are a pure kernel over\\nthe journal\\'s entries (no I/O, no clock, no settings, no socket). The entries are the ones the\\njournal already verified (``BrainJour"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_readviews.py::test_the_views_are_the_admin_read_verbs",
+      "kind": "failed",
+      "fingerprint": "9e5890329ac9031cbc824556f50484367a1e8ea51cbc1807dee444544b0a9f6d",
+      "lines": [
+       "E   AssertionError: assert 5 == 4",
+       "E    +  where 5 = len({'brain.log', 'brain.calibration', 'brain.scoreboard', 'brain.status', 'brain.discussion'})",
+       "E    +    where {'brain.log', 'brain.calibration', 'brain.scoreboard', 'brain.status', 'brain.discussion'} = set(('brain.status', 'brain.scoreboard', 'brain.calibration', 'brain.log', 'brain.discussion'))",
+       "E    +      where ('brain.status', 'brain.scoreboard', 'brain.calibration', 'brain.log', 'brain.discussion') = readviews.VIEW_VERBS"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

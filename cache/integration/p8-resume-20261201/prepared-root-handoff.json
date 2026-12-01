@@ -4,12 +4,12 @@
   "recipient": "P6 Root01a23026",
   "status": "SOURCE_FOR_ORDINARY_INTEGRATION_ONLY_NOT_QUALIFIED",
   "source_branch": "codex/p8-prepared-launch-197e-20261201",
-  "source_head": "6cfa28166ddaefea9fac0ebd0bfe923b97c0590f",
-  "source_tree": "bcacfdaa942dc077ad0cd3abede6f5dd3d1e2c4e",
+  "source_head": "bec2d6b382ac109c2374124e75a5967bea09137d",
+  "source_tree": "4fb3d15ec8dde9eb54d2f18a8d5ca30f3462de8e",
   "product_head": "e0322d61c20c6743b36bd09b6214060197d7bac4",
   "base": "197e8700dffcca3dbaf4f840ad54308ebaf13117",
   "qualification_base": "36bbdca64b040e93bf564dfd2957ec236cfd1112",
-  "included_main": "1f8171dffd9570e0c285751a3eeeb6c2eb09ad53",
+  "included_main": "d87229013f975f64392fae2f49406757d64fe136",
   "source_commits": [
     {
       "commit": "8bc77b3e65f7cb640a2179f702d662e9d798b1cc",
@@ -76,9 +76,15 @@
         "tests/unit/deploy/test_brain_status_cancel_native.py",
         "tests/unit/scaffold/test_linux_cli_install_control.py"
       ]
+    },
+    {
+      "commit": "bec2d6b382ac109c2374124e75a5967bea09137d",
+      "paths": [
+        "tests/unit/brain/test_prep_grok.py"
+      ]
     }
   ],
-  "integration": "ordinary history/by-content hunks; preserve recipient current source, manifests/pins, P7/P9 and typed interfaces; never replace whole existing files",
+  "integration": "ordinary history/by-content hunks; preserve recipient current source, manifests/pins, P7/P9 and typed interfaces; never replace whole existing files; do not restore retired Grok prep/test when adopting P7e90fcfbadd",
   "root_policy_sha256": "f98eec40d9299a2505e6121ec5e76bd06dfb8aa16c2c5620018791082d233541",
   "contract": {
     "prepared": "Kimi/Copilot metadata and standalone strict decoders; SPECS4/public dispatch and operational admission stay held",
@@ -88,7 +94,7 @@
     "schema": "only approved literal review.v2 beside original brain regex; original FINAL membership and STATUS/VERSION remain",
     "current_pins": "four CURRENT RootPolicy consumers use actual composite bytes; historical SI9B/receipts/ledgers not refreshed"
   },
-  "source_review": "same integrated production SOURCE CLOSED0; fixtureinput OPEN1 below",
+  "source_review": "same cumulative production source and owned fixture findings CLOSED0; whole qualification remains RED",
   "evidence": {
     "ownrepair": "DIAG-P8-PREP-D8A4-OWN-REPAIR-B:13PASS/0skip/nonqualifying",
     "schema_owner_before": "DIAG-P6-REVIEW-V2-POLICY-BEFORE-01A23026:1FAIL/4PASS",
@@ -109,25 +115,10 @@
       "archive_sha256": "e7afa068085c079ce0321645ff0065eded728a15e87ce6ddbb16397640da499a"
     },
     "identity": "both PROVEN_CLEAN_AND_UNCHANGED; owned frozen removed; archives independently SHA/CRC verified",
-    "association": "83 A failed IDs all measured parent subset;78 failures removed from85 A (77schema+COPY); B minus A exactly VEN-1/reply/Grok scope expected set",
+    "association": "83 A failed IDs all measured parent subset;78 failures removed from85 A (77schema+COPY); B minus A exactly VEN-1/reply/Grok scope expected set; Grok expected-set debt later closed by exact two-literal BEC2 targeted58/A-not-required; original full6cfa RED unchanged",
     "canonical_review": "p8-resume-20261201/integrated-review-97df4d0d08.json"
   },
   "remaining": [
-    {
-      "owner": "P8 with P6/P7 path release",
-      "status": "OPEN1",
-      "path": "tests/unit/brain/test_prep_grok.py::test_scope_adds_only_grok_and_the_exact_local_attestd_link",
-      "action": "add only two existing package-name literals to expected set; retain unknown-provider and all12 grant/restricted assertions; owner coordination pending because P7 retirement lease",
-      "candidate_patch": {
-        "path": "p8-resume-20261201/prepared-grok-scope-fixture.patch",
-        "sha256": "4c2efb8619361443444be1aab41d6aca5a286ae5fd25b456a70ac4ab42a643d1",
-        "before_sha256": "fbfc5ef162d946a248a5e56d0c659f3da6e9e78a7ee368a9ddf92a08aad7f26d",
-        "after_predicted_sha256": "b61399e7e5069fa151b2289b01efe3f3ab7bbc2f092cd5f493dc3b4d1669349e",
-        "applied": false,
-        "tests_run": false,
-        "ownership": "P6/P7 release pending; original source remains unchanged"
-      }
-    },
     {
       "owner": "P6",
       "status": "OPEN",
@@ -139,5 +130,32 @@
       "action": "actual IMAGE/cold/exclusive DATA/admission, native Root-positive reads/initialization, provider captures/hooks-MCP enforcement, install/server execution/three-model residency and full phase exit"
     }
   ],
-  "acceptance": "no whole package/IMAGE/runtime/phase GREEN; diagnostics/component passes never replace required qualification"
+  "acceptance": "no whole package/IMAGE/runtime/phase GREEN; diagnostics/component passes never replace required qualification",
+  "test_only_repair": {
+    "head": "bec2d6b382ac109c2374124e75a5967bea09137d",
+    "tree": "4fb3d15ec8dde9eb54d2f18a8d5ca30f3462de8e",
+    "base": "6cfa28166ddaefea9fac0ebd0bfe923b97c0590f",
+    "B": {
+      "label": "QUAL-P8-GROK-SCOPE-BEC2-B",
+      "status": "GREEN",
+      "passed": 58,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "scope": [
+        "tests/unit/brain/test_prep_grok.py"
+      ],
+      "archive_sha256": "0a18c5fd6a16d8f70ce6ffbaf101dbcfb7bf4a5ddabfc25f7adbfddffb059c31"
+    },
+    "A": {
+      "label": "QUAL-P8-GROK-SCOPE-BEC2-A",
+      "status": "NOT_REQUIRED",
+      "required": [],
+      "leg_launched": false,
+      "archive_sha256": "7a456f3144654e33bfc9d566eca7c3d127a4c12184899d8f5369a9788bc027af"
+    },
+    "common": "same independent source/evidence review CLOSED0; exact clean unchanged indexe30012b2e21995dd6f3ae4783d6ecc33ab95ebb1dcd7de0584f41d29e31246a6; both owned frozen removed; archive SHA and all CRC independently verified",
+    "scope_limit": "test-only repair delta; no whole-package or native/phase acceptance and no inferred post-fix whole counts",
+    "P7_successor": "e90fcfbadd retires obsolete prep/module/test; preserve deletion at integration and existing architecture scope plus0400/0600 controls"
+  }
 }

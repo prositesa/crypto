@@ -1,0 +1,65 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P8-GROK-SCOPE-BEC2-B",
+ "label": "QUAL-P8-GROK-SCOPE-BEC2-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P8-GROK-SCOPE-BEC2-B",
+  "--",
+  "tests/unit/brain/test_prep_grok.py"
+ ],
+ "before": {
+  "utc": "2026-12-01T20:56:30Z",
+  "head": "bec2d6b382ac109c2374124e75a5967bea09137d",
+  "tree": "4fb3d15ec8dde9eb54d2f18a8d5ca30f3462de8e",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3021,
+  "tracked_index_sha256": "e30012b2e21995dd6f3ae4783d6ecc33ab95ebb1dcd7de0584f41d29e31246a6"
+ },
+ "after": {
+  "utc": "2026-12-01T20:57:15Z",
+  "head": "bec2d6b382ac109c2374124e75a5967bea09137d",
+  "tree": "4fb3d15ec8dde9eb54d2f18a8d5ca30f3462de8e",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3021,
+  "tracked_index_sha256": "e30012b2e21995dd6f3ae4783d6ecc33ab95ebb1dcd7de0584f41d29e31246a6"
+ },
+ "scope": {
+  "base": "6cfa28166ddaefea9fac0ebd0bfe923b97c0590f",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/unit/brain/test_prep_grok.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/brain/test_prep_grok.py"
+   ],
+   "required": [
+    "tests/unit/brain/test_prep_grok.py"
+   ],
+   "pregate_stdout_sha256": "d2238f423123a9fff225cca60e7b418f8be779072bc95d613ccfb1ad6b81feaf",
+   "source_head": "bec2d6b382ac109c2374124e75a5967bea09137d",
+   "source_tree": "4fb3d15ec8dde9eb54d2f18a8d5ca30f3462de8e",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P8-GROK-SCOPE-BEC2-B: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 480412
+}

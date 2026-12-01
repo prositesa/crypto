@@ -1,0 +1,133 @@
+# Phase 7 plan (current pointer)
+
+Phase 7 continues on PR204 under P7-CLOSURE-TEST2-20261201. Use trader-test2 (`--target test2`)
+for native tests. Phase 6 acceptance is required at formal exit. Owner and state are in
+docs/HANDOFF.md.
+
+The plan is `.cache/brain-design/PLAN.md` (shared cache, mirrored through sync-state):
+
+- section "APPROVED P7 PLAN REVISION — SIMPLIFY-ALL-PHASES-BASELINE-20261124" (P7-S1 to P7-S5,
+  approved by the user on 2026-11-24), and
+- section "AMENDMENT SIMPLIFY-P6-P7-P8-20261126", whose rows P7-CLOSURE/*, P7-BRAIN/* and
+  P6-BRAIN/B10/*, P6-BRAIN/B12/* (item verdicts in `.cache/brain-design/SIMPLIFY-PROPOSAL-P7-20261126.md`
+  and `SIMPLIFY-PROPOSAL-P6-P8-20261126.md`) win over the earlier text of each item they name.
+
+## Done, reused and not rerun
+
+| Item | Evidence (details in report.md) |
+|---|---|
+| P7-S1/S2: owned temporary staging; untrusted bundle bytes verified once | delivered at 5473b3f73b with three causal mutants and the quota control. PR217 carries the shared successor; its installer/intake/tests have since changed, so reuse is scoped to each unchanged subject and its consumers before final integration. |
+| B5 parser/spec, S01-S26 with CAPTURED S01, S02, S10/S11 | on main (9956bf270b; merge 9777d0c02) |
+| B10 "bundle builds twice with the same sha256" | Linux two-build proof on 0eb40fd6b4; rerun only if the builder or its inputs change (P7-CLOSURE/B10-TWOBUILD) |
+| Official native installer component (P7-CLOSURE/ITEM3) | 55 controls on test2 at e0c1066910; component evidence only |
+| Unused Claude prep retired and quota precedence verified | 532 affected checks on x86 and 532 on test3 at 4f93f6fbd8. The quota test caught the intended regression on x86. |
+| M68 password-prompt control after plural matching changed | x86 B baseline 132 passed at 18766041e4; one-line mutant 50799bf79d failed all 16 intended password-prompt assertions, including L25. Paired diagnostic and both archives verified. |
+| M22 Claude no-tools argument control | x86 B baseline test passed at 2e109af0bc; isolated 3640a525c2 omitted only the --tools/empty-string pair and failed the intended captured argv assertion. Both archives and worktree cleanup verified. |
+| M24/M28/M29 provider-spec controls | x86 B baseline4 passed at 9dd8bfe2be; update-off omission, forbidden --bare and effective OAuth-env allowance produced their 2/1/1 intended failures. Archives and owned cleanup verified. |
+| M14/M60 and relay M63 controls | x86 B baseline3 passed at 77fc9db099. Stderr-drain and hard code-grammar faults were killed. The first partial M63 survived because the outer deadline remained effective; corrected 366ab0f5f8 removed both active-stream TTL guards and the existing bounded TTL test killed it. Native composed expiry remains open. |
+| Supplemental helper timeout retired | A89/B89 on x86 and A89/B89 on test2 at 9393dd7e65, exact-source receipts and archives verified, four frozen worktrees removed. Original helper and account controls retained. |
+| Official closed native-case entry point | qualify.py and run_with_receipt.py support the existing B/test2 cases with source/target/terminal/archive/cleanup binding. Linux workflow harness passed 61 assertions and integrated review closed0. Actual composed/vendor cases await the shared source. |
+| OpenMausBot scoped reference (P7-CLOSURE/ITEM6) | COMPLETED, REFERENCE_ONLY on 6680ffb9fb (openmausbot-reference.md) |
+
+## Implemented on the current component candidate; qualification open
+
+The isolated `codex/p7-components-20261201` carrier includes released P6 source197e8700df,
+PR2040b52 and main. Baseline `a545b4b38ba69f6cdd92cc856a6930d650743627` binds the integration
+before the new P7 changes; it does not grant acceptance to inherited P6 work.
+
+The candidate registers the nine P7 names plus the existing COMMON3, adds the non-grantable
+SCOPE-PROVCRED/SCOPE-ENV rules and one providers-to-supervisor import contract, and prepares
+the bounded retirement of the unused chatgpt/grok preparation copies. Claude account actions,
+terms and honest account/status snapshots now reuse the paired-device/Core command path.
+The separate SSE candidate adds a new-only private sign-in stream on the same native socket
+and a coherent provider-wide QUOTA snapshot; its backend runtime checks remain pending.
+A measured browser submit/resubscribe race is repaired by retaining the original stream.
+A new-only code_submissions counter now advances at the original ordered runner
+CODE_SUBMITTED event after its actual PTY write. Local Core queue/APPLIED and an old in-flight
+WAITING_USER keep the previous counter; a coalesced genuine retry carries the next counter.
+This source still requires full pre-gate and affected Linux/browser qualification. The actual P9 discussion query API remains absent, not supplied by phase acceptance.
+The closed SIGNIN_TTL test reuses the existing test-only clock-unit seam under UID1120, with real monotonic
+expiry/process termination and production 900000/600000 unchanged. Late attestd failures retain
+the original wait error and bounded metadata. These are source changes awaiting Linux checks,
+not GREEN exits. Full pre-gate, affected B/required A, review and native component proofs remain.
+
+## Remaining
+
+1. Resolve the measured TLS child-retirement failure from DIAG-P7-REPAIRS-917D-XB through
+   its actual cleanup exception, keeping the custody latch and original deadlines. Check the
+   three released encoding arguments and P5 verifier assertion passed198 x86 diagnostic checks
+   on05817. The TLS observer passed1 alone and274 with its preceding cohort onf7f209; the
+   original917D RED cause remains UNKNOWN. The released, independently reviewed TLS metadata
+   repair now exposes only generated site/type/errno/fixed-reason facts on the actual caught
+   primary and failing assertions; it preserves all process/custody/deadline logic and updates
+   only its live SOURCE16 fixture pin. Qualify this measurement-only change with the original
+   failed nodes; no inferred cleanup repair. P6 released and the candidate adopted the exact
+   ea47347d type adaptation of56e96d7/9c99cc1 in four files; strict mypy with normal imports and
+   Ruff pass. This repairs the measured18 inherited type errors without adopting newer clock/
+   cancellation infrastructure. A second full pre-gate on eb785 found18 additional inherited
+   Guard errors plus one owned TLS test import; P6's exact ae34..1a150 two-file successor and
+   explicit SupervisorError import repair these, with strict normal-import mypy GREEN on the
+   three affected files. Only the two composed MANIFEST rows changed; the earlier shell relay
+   retirement stays intact. The two P7 export errors and inherited runner-format hunk are
+   already repaired. Neither RED pre-gate launched Linux. Then qualify
+   the current component integration through the official workflow, using baseline
+   a545b4b38b and exact clean source. Include affected importers plus actual assets, pins,
+   scripts and dynamic consumers. Then run `brain-cli-approved-installed`, `brain-b6-composed`
+   and `brain-b6-signin-ttl`, each on B/test2. The approved install requires same-head x86 B
+   and required A proofs through `--focused-proof`. Preserve genuine RED/UNKNOWN outcomes
+   and capture the late attestd terminal metadata; no component result supplies P6 acceptance.
+2. Phase 6 owner, on PR217: one bundle format, one builder and one verifier/installer for every
+   provider (P6-BRAIN/B10/CLI-BUNDLES), including the rest of P7-S1/S2 in the installer (no
+   inode ledger, no post-rename re-measure), and the P7-S3 root install lifecycle
+   (shared-runtime-integration.md).
+3. P7-CLOSURE/ITEM5-CHAIN: prove the actual runner/attestd/spawn-helper composition, original
+   S01-S26, environment rebuilding and real isolation/lifetime controls on the composed source.
+   The newly implemented static credential/environment rules and single AR-B-11 import contract
+   still need their affected Linux qualification and original mutation/evidence association.
+   P6/P9 service composition remains a real dependency; no duplicate producer or queue is added.
+4. P7-CLOSURE/ITEM4-INSTALL and ITEM4-ADMISSION: the approved-vendor case on test2 (baseline,
+   install, restart) from a detached frozen worktree, once the pre-gate and focused legs are GREEN
+   with a receipt on that head.
+5. P7-CLOSURE/EXIT-TTL900 and P7-BRAIN/CP-TTL900: qualify the new closed 90-second TTL /
+   60-second idle test conversion, heartbeat, Root expectation and strict judge together. It
+   preserves the image values 900000/600000 and original real monotonic/process-group checks;
+   native process termination is still unproved on this candidate. No helper-only PTY exit exists.
+6. P7-BRAIN/B11: qualify the implemented Claude account/sign-in/code/cancel/activate/signout/
+   remove/test/status/terms surface and its behavioral security/EOF tests. Complete the actual
+   live SIGNIN_EVENT-to-portal stream and existing B9 read-only discussion integration. The
+   draft SSE source reuses the original runtime row event, same core.sock and peer/custody
+   checks, with no second producer or queue. Its new-only coherent snapshot includes the
+   original provider-wide QUOTA fact. Qualify the runner-confirmed causal counter and
+   coalesced retry control. The initial113PASS/4FAIL diagnostic measured immediate fixture
+   disconnects before intended refusal; fresh keep-open negative fixtures repair that setup,
+   preserving real disconnect priority and all cleanup failures. PR31 currently reserves
+   brain.discussion but refuses it as CAPABILITY_UNAVAILABLE; request a working bounded
+   P9 query contract, without inventing a second ledger. Finish affected UI checks and prove browser
+   interaction in an approved Linux browser environment. Current Python checks cover backend
+   behavior and asset bytes, not execution of browser callbacks. The Arabic M80 recorded
+   provider/account chips now use the original five-category display fact, original state time,
+   QUOTA reset, terms source/date/stale warning and explicit unknown email; they add no
+   readiness inference. B11 still needs evidence association or one actual x86 kill each for
+   password input, Dash-to-runner bypass and write-without-CSRF controls.
+7. B12 as in deploy/router/README.md, section "B12 dress rehearsal and rollout runbook"; Phase 7
+   acceptance covers Claude only (P7-CLOSURE/B12-GEMINI-HALF). Its discussion-room dependency
+   is the existing Phase 9 B7/B8/B9 protocol (closing amendment, PLAN line 1976).
+8. Mutations: each mutant once on x86 leg B, recorded kills reused (P7-CLOSURE/EXIT-MUTATIONS,
+   P7-BRAIN/B5-MUTATIONS, P7-BRAIN/B6-MUTATIONS). P7 requalifies once wave B removes the
+   self-tamper fences (P7-BRAIN/CP-HYG8-DEBT).
+   Independent M24/M28/M29 provider-spec faults, M14 stderr drain, M60 hard sign-in code
+   grammar and relay-unit M63 expiry now have the paired evidence above. Retained M23 init/lockdown and
+   M58a prompt-secret kills retain their recorded scope. Shared helper/process/image,
+   static credential/environment rules and the changed installer `install_tree` subject
+   need the P6 carrier's exact evidence association. The relay M63 control does not replace
+   the composed native process-group expiry.
+9. Final train: ONE x86 whole gate plus ONE test2 router A/B run on the same frozen commit, ONE
+   integrated review, verified merge, release and deploy; the registered exit names of
+   exit-checks-proposed.md shown at closure (EXIT-NAMES-P7-P8-20261113); the single portal
+   sign-in session (BUILD-ALL-THEN-PORTAL-SIGNIN-20261126).
+
+Dropped by the amendment and no longer next steps: per-step ZIP/parent verifications, per-packet
+SAME reviews, Root ONE decisions, cost pairs whose only subject is test runtime, the unknown-PID
+witnesses, the JSONSTAT successor, the linux_gate same-check witness proposal, the
+fsync-before-rmdir successor, the R5/R6b admission readers and Source0/Source17 certificates,
+the 3 s property target and the real-time 900 s native job.

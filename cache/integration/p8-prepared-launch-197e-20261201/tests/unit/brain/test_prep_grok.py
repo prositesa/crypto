@@ -207,8 +207,10 @@ def test_scope_adds_only_grok_and_the_exact_local_attestd_link() -> None:
                 "trader.agent.brain",
                 "trader_harness.providers.chatgpt",
                 "trader_harness.providers.claude",
+                "trader_harness.providers.copilot",
                 "trader_harness.providers.gemini",
                 "trader_harness.providers.grok",
+                "trader_harness.providers.kimi",
                 "trader_harness.supervisor",
             }
         )

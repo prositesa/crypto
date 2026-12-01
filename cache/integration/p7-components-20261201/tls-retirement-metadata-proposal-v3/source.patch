@@ -1,0 +1,243 @@
+diff --git a/tests/unit/dash/test_server_inherited_tls.py b/tests/unit/dash/test_server_inherited_tls.py
+--- a/tests/unit/dash/test_server_inherited_tls.py
++++ b/tests/unit/dash/test_server_inherited_tls.py
+@@ -18,7 +18,7 @@
+ import sys
+ from contextlib import contextmanager, suppress
+ from pathlib import Path
+-from typing import TYPE_CHECKING
++from typing import TYPE_CHECKING, Literal, TypedDict
+ 
+ from deploy.router import supervisor as kernel
+ 
+@@ -158,6 +158,65 @@
+     return list(spec.command())
+ 
+ 
++_TLS_FIXED_REASONS = frozenset({
++    "TLS child group retirement expired", "TLS child group anchor changed",
++    "TLS child anchor consumed before retirement", "TLS child session ownership unconfirmed",
++    "TLS child reap expired", "TLS test child retirement unconfirmed",
++    "TLS child readiness expired", "TLS child readiness framing refused",
++    "helper group proc identity unavailable", "helper group proc directory changed",
++    "helper group requires native procfs", "helper group proc file changed",
++    "helper group proc read changed", "helper group process record refused",
++    "helper group process record incomplete", "helper group process identity refused",
++})
++_TLS_FAILURE_TYPES: dict[type[BaseException], str] = {
++    OSError: "OSError", PermissionError: "PermissionError", ProcessLookupError: "ProcessLookupError",
++    FileNotFoundError: "FileNotFoundError", ChildProcessError: "ChildProcessError",
++    BlockingIOError: "BlockingIOError", TimeoutError: "TimeoutError", RuntimeError: "RuntimeError",
++    ValueError: "ValueError", subprocess.TimeoutExpired: "TimeoutExpired",
++    kernel.SupervisorError: "SupervisorError",
++}
++
++
++type _TLSFailureSite = Literal["collect", "owned_body", "retire", "stream_close", "owned_cleanup"]
++
++
++class _TLSFailureRecord(TypedDict):
++    site: _TLSFailureSite
++    type: str
++    errno: int | None
++    fixed_reason: str | None
++
++
++def _tls_failure_facts(failure: BaseException) -> tuple[_TLSFailureRecord, ...]:
++    """Only records generated below, never parsed exception text, arguments or free notes."""
++    records: tuple[_TLSFailureRecord, ...] = failure.__dict__.get("_tls_failure_records", ())
++    return records
++
++
++def _tls_failure_metadata(
++    failure: BaseException, site: _TLSFailureSite, *, target: BaseException | None = None
++) -> None:
++    """Attach fixed generated facts while preserving original exception identity and arguments."""
++    number = None
++    if isinstance(failure, OSError) and type(failure) in _TLS_FAILURE_TYPES:
++        native_errno = failure.errno
++        if type(native_errno) is int and 0 <= native_errno <= 4095:
++            number = native_errno
++    reason = None
++    if type(failure) in (RuntimeError, TimeoutError, kernel.SupervisorError):
++        # Match only the original helpers' fixed literals, never copy arbitrary error text.
++        reason = next((fixed for fixed in _TLS_FIXED_REASONS if failure.args == (fixed,)), None)
++    record: _TLSFailureRecord = {
++        "site": site, "type": _TLS_FAILURE_TYPES.get(type(failure), "OTHER"),
++        "errno": number, "fixed_reason": reason,
++    }
++    recipient = failure if target is None else target
++    recipient.__dict__["_tls_failure_records"] = (*_tls_failure_facts(recipient), record)
++    BaseException.add_note(
++        recipient, "TLS_HELPER_METADATA " + json.dumps(record, sort_keys=True, separators=(",", ":"))
++    )
++
++
+ def _collect(process: subprocess.Popen[bytes], timeout_s: float) -> tuple[bytes, bytes, int]:
+     """Drain pipes and observe exit with WNOWAIT; never consume the group anchor."""
+     assert process.stdout is not None
+@@ -242,6 +301,7 @@
+             raise TimeoutError("TLS child reap expired")  # noqa: TRY301
+         process.wait(timeout=remaining)
+     except BaseException as failure:  # noqa: BLE001 -- Unknown group keeps its actual anchor unreaped.
++        _tls_failure_metadata(failure, "retire")
+         failures.append(failure)
+         _PROCESS_CLEANUP_DEBT.append(process)
+     for stream in (process.stdout, process.stderr):
+@@ -249,6 +309,7 @@
+             try:
+                 stream.close()
+             except BaseException as failure:  # noqa: BLE001 -- Never replace the initiating failure.
++                _tls_failure_metadata(failure, "stream_close")
+                 failures.append(failure)
+                 _PROCESS_CLEANUP_DEBT.append(stream)
+     return failures
+@@ -274,6 +335,7 @@
+     try:
+         yield process
+     except BaseException as failure:
++        _tls_failure_metadata(failure, "owned_body")
+         primary = failure
+         raise
+     finally:
+@@ -282,6 +344,7 @@
+             first = primary if primary is not None else failures[0]
+             for cleanup_failure in failures:
+                 if cleanup_failure is not first:
++                    _tls_failure_metadata(cleanup_failure, "owned_cleanup", target=first)
+                     first.add_note("TLS child cleanup: " + type(cleanup_failure).__name__)
+             if _PROCESS_CLEANUP_DEBT:
+                 first.add_note(
+@@ -360,7 +423,11 @@
+ ) -> subprocess.CompletedProcess[bytes]:
+     """Capture the same binary result within an owned, bounded session lifetime."""
+     with _owned_process(arguments, pass_fds=pass_fds) as process:
+-        output, errors, code = _collect(process, timeout_s)
++        try:
++            output, errors, code = _collect(process, timeout_s)
++        except BaseException as failure:
++            _tls_failure_metadata(failure, "collect")
++            raise
+         return subprocess.CompletedProcess(arguments, code, output, errors)
+ 
+ 
+diff --git a/tests/unit/dash/test_inherited_tls_process_lifetime.py b/tests/unit/dash/test_inherited_tls_process_lifetime.py
+--- a/tests/unit/dash/test_inherited_tls_process_lifetime.py
++++ b/tests/unit/dash/test_inherited_tls_process_lifetime.py
+@@ -8,6 +8,7 @@
+ import subprocess
+ import sys
+ import threading
++import traceback
+ from pathlib import Path
+ 
+ import pytest
+@@ -101,12 +102,14 @@
+         assert facts["child"] != facts["leader"]
+         # The descendant's private release pipe remains held by this control.
+         assert finished.wait(subject.WAIT_S / 10), "capture waited for descendant-held output"
+-        assert len(failures) == 1
+-        assert isinstance(failures[0], subprocess.TimeoutExpired)
+-        assert not Path(f"/proc/{facts['leader']}").exists()
++        assert len(failures) == 1, tuple(
++            fact for failure in failures for fact in subject._tls_failure_facts(failure)
++        )
++        assert isinstance(failures[0], subprocess.TimeoutExpired), subject._tls_failure_facts(failures[0])
++        assert not Path(f"/proc/{facts['leader']}").exists(), subject._tls_failure_facts(failures[0])
+         child = Path(f"/proc/{facts['child']}/stat")
+         if child.exists():
+-            assert child.read_text(encoding="utf-8").rsplit(") ", 1)[1].split()[0] == "Z"
++            assert child.read_text(encoding="utf-8").rsplit(") ", 1)[1].split()[0] == "Z", subject._tls_failure_facts(failures[0])
+     finally:
+         # Even the old boundary is safe: release the real descendant, and its
+         # own functional bound also prevents a gate-hanging orphan.
+@@ -128,14 +131,14 @@
+     ):
+         assert json.loads(subject._ready_line(process)) == {"ready": True}
+         raise primary
+-    assert caught.value is primary
+-    assert process.returncode is not None
+-    assert process.stdout is not None
+-    assert process.stdout.closed
+-    assert process.stderr is not None
+-    assert process.stderr.closed
+-    assert not Path(f"/proc/{process.pid}").exists()
+-    assert _fds() == before
++    assert caught.value is primary, subject._tls_failure_facts(caught.value)
++    assert process.returncode is not None, subject._tls_failure_facts(caught.value)
++    assert process.stdout is not None, subject._tls_failure_facts(caught.value)
++    assert process.stdout.closed, subject._tls_failure_facts(caught.value)
++    assert process.stderr is not None, subject._tls_failure_facts(caught.value)
++    assert process.stderr.closed, subject._tls_failure_facts(caught.value)
++    assert not Path(f"/proc/{process.pid}").exists(), subject._tls_failure_facts(caught.value)
++    assert _fds() == before, subject._tls_failure_facts(caught.value)
+ 
+ 
+ def test_successful_leader_cannot_leave_closed_output_descendant_alive() -> None:
+@@ -181,3 +184,66 @@
+         for descriptor in (ready_r, ready_w, release_r, release_w):
+             os.close(descriptor)
+     assert _fds() == before
++
++
++@pytest.mark.parametrize(
++    "secondary",
++    [PermissionError(13, "public-private-looking-secondary-path"),
++     subject.kernel.SupervisorError("helper group proc directory changed")],
++)
++def test_generated_cleanup_facts_are_visible_on_caught_primary_assertions_only(
++    monkeypatch: pytest.MonkeyPatch, secondary: BaseException,
++) -> None:
++    primary = RuntimeError("public original interaction failure")
++    original_args = secondary.args
++    BaseException.add_note(secondary, "public-private-looking-free-note")
++    original_retire = subject._retire_process
++
++    def retire(process: subprocess.Popen[bytes]) -> list[BaseException]:
++        failures = original_retire(process)
++        assert not failures
++        subject._tls_failure_metadata(secondary, "retire")
++        return [secondary]
++
++    monkeypatch.setattr(subject, "_retire_process", retire)
++    with pytest.raises(RuntimeError) as caught:
++        with subject._owned_process(
++            [sys.executable, "-I", "-B", "-c", "import signal;signal.pause()"], pass_fds=()
++        ):
++            raise primary
++    assert caught.value is primary
++    assert primary.args == ("public original interaction failure",)
++    assert secondary.args == original_args
++    records = subject._tls_failure_facts(primary)
++    cleanup = tuple(record for record in records if record["site"] == "owned_cleanup")
++    assert len(cleanup) == 1
++    assert set(cleanup[0]) == {"site", "type", "errno", "fixed_reason"}
++    if isinstance(secondary, PermissionError):
++        assert cleanup[0]["type"] == "PermissionError"
++        assert cleanup[0]["errno"] == 13
++        assert cleanup[0]["fixed_reason"] is None
++    else:
++        assert cleanup[0]["type"] == "SupervisorError"
++        assert cleanup[0]["errno"] is None
++        assert cleanup[0]["fixed_reason"] == "helper group proc directory changed"
++    assert subject._tls_failure_facts(secondary)[-1]["site"] == "retire"
++    # Simulate the original /proc assertion failing after it already caught the primary.
++    with pytest.raises(AssertionError) as printed_assertion:
++        assert not cleanup, subject._tls_failure_facts(caught.value)
++    displayed = "".join(traceback.format_exception_only(printed_assertion.value))
++    assert "owned_cleanup" in displayed
++    assert cleanup[0]["type"] in displayed
++    assert "public-private-looking" not in displayed
++    primary_display = "".join(traceback.format_exception_only(caught.value))
++    assert "owned_cleanup" in primary_display
++    assert "public-private-looking" not in primary_display
++
++
++def test_unrecognized_error_text_is_not_a_generated_metadata_field() -> None:
++    original = RuntimeError("public-private-looking-unlisted-error")
++    BaseException.add_note(original, "public-private-looking-existing-note")
++    subject._tls_failure_metadata(original, "retire")
++    records = subject._tls_failure_facts(original)
++    assert records == ({"site": "retire", "type": "RuntimeError", "errno": None, "fixed_reason": None},)
++    assert "public-private-looking" not in repr(records)
++    assert subject._tls_failure_facts(RuntimeError("unobserved")) == ()

@@ -71,6 +71,7 @@ if TYPE_CHECKING:
     from trader.agent.brain.daily_snapshots import DailySnapshotRun, DailySnapshots
     from trader.config.settings import Settings
     from trader.marketdata.events import EventSubscription
+    from trader.sys.service.brain_account_context import ContextIdentityReader
     from trader_domain.brain_catalog import ProviderId
     from trader_domain.brain_specs import ProviderSpec
     from trader_domain.brain_wire import RunnerHello
@@ -562,6 +563,7 @@ class BrainService:
         self._cycle: BrainCycleEngine | None = None
         self._events: EventSubscription | None = None
         self._event_task: asyncio.Task[None] | None = None
+        self._closing_task: asyncio.Task[None] | None = None
         self._daily: DailySnapshots | None = None
         self._daily_snapshot_result: DailySnapshotRun | None = None
         self._started = False
@@ -575,6 +577,13 @@ class BrainService:
     def daily_snapshot_result(self) -> DailySnapshotRun | None:
         """Last immutable daily-run DATA from the existing market notification owner."""
         return self._daily_snapshot_result
+
+    @property
+    def context_identity_reader(self) -> ContextIdentityReader | None:
+        """The same existing Core identity read port, without a new measurement."""
+        if self._status_listener is None:
+            return None
+        return self._status_listener.publisher._identity  # noqa: SLF001 -- Existing factory-bound publisher's actual reader.
 
     def _bind_installation(self) -> None:
         if self._installation is not None or self._closed:
@@ -681,24 +690,24 @@ class BrainService:
             raise
 
     async def close(self) -> None:
-        if self._closed:
-            return
-        self._closed = True
-        if self._current_status_owner is not None:
-            CurrentStatusOwner.begin_close(self._current_status_owner)
-        if self._canary_schedule is not None:
-            AutomaticCanaryOwner.begin_close(self._canary_schedule)
-        if self._canary is not None:
-            # Admission closes before the first shutdown await.
-            HumanCanaryOwner.close(self._canary)
-        if self._installation is not None:
-            self._installation.begin_close()  # Close admission before the first shutdown await.
-        self.pack_builder = None
-        self._exchange_time = None
-        if self._events is not None:
-            self._events.close()
-        task, self._event_task = self._event_task, None
-        await self._close_after_admission(task)
+        if self._closing_task is None:
+            self._closed = True
+            if self._current_status_owner is not None:
+                CurrentStatusOwner.begin_close(self._current_status_owner)
+            if self._canary_schedule is not None:
+                AutomaticCanaryOwner.begin_close(self._canary_schedule)
+            if self._canary is not None:
+                # Admission closes before the first shutdown await.
+                HumanCanaryOwner.close(self._canary)
+            if self._installation is not None:
+                self._installation.begin_close()  # Close admission before the first shutdown await.
+            self.pack_builder = None
+            self._exchange_time = None
+            if self._events is not None:
+                self._events.close()
+            task, self._event_task = self._event_task, None
+            self._closing_task = asyncio.create_task(self._close_after_admission(task))
+        await BrainRuntime._join_cleanup(self._closing_task)  # noqa: SLF001 -- Reuse the existing owned-cleanup join and terminal error/cancellation contract.
 
     async def _close_after_admission(self, task: asyncio.Task[None] | None) -> None:
         try:

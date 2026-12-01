@@ -1,0 +1,110 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_brain_daily_snapshots.py tests/unit/service/test_brain_current_status.py::test_real_service_preserves_primary_while_current_and_existing_cleanup_all_run tests/unit/service/test_brain_current_status.py::test_original_service_start_primary_is_retained_when_current_close_also_fails tests/unit/service/test_brain_canary_schedule.py::test_failed_automatic_task_still_retires_genuine_owned_market_task tests/unit/service/test_brain_installation_refresh.py::test_close_joins_owned_refresh_and_native_channels_before_journal_close tests/unit/service/test_brain_status_listener.py::test_real_production_factory_same_owner_order_and_all_owners_released_even_on_swap
+.....F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_daily_snapshots.py::test_owned_market_task_io_failure_survives_service_close_and_all_cleanup", "kind": "failed", "fingerprint": "825d056f8be8c49bdf5d56716b699919ad920475a108b55db57edd45a4b96f85", "lines": ["E   OSError: declared market notification IO failure"]}
+....F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_daily_snapshots.py::test_context_identity_port_returns_same_publisher_reader_without_measuring", "kind": "failed", "fingerprint": "1f85bd9e3d4679a0b79be5d4cf4555e4b4bd8852f43f0cdf499cfc3d0d3afd4c", "lines": ["E   ValueError: STATUS_CURRENT_RPC_REFUSED"]}
+...F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_canary_schedule.py::test_failed_automatic_task_still_retires_genuine_owned_market_task", "kind": "failed", "fingerprint": "0d6d4f13809efd526c41563675d1aca3982a3a27c7d67be3dc215f68f8d87ca9", "lines": ["E   AssertionError: assert False", "E    +  where False = <built-in method cancelled of _asyncio.Task object at 0x?>()", "E    +    where <built-in method cancelled of _asyncio.Task object at 0x?> = <Task finished name='Task-118' coro=<BrainService._market_events() done, defined at /work/src/trader/sys/service/brain.py:N> result=None>.cancelled"]}
+..F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_status_listener.py::test_real_production_factory_same_owner_order_and_all_owners_released_even_on_swap[True]", "kind": "failed", "fingerprint": "0aae423fb13ef1bfd0a9a0af154648106ee8a0e0fb3bdc312ae4c8a692ff412e", "lines": ["E   trader.agent.brain.runtime.RuntimeRefusedError: STATUS_CURRENT_LISTENER_UNAVAILABLE"]}
+                                                       [100%]
+=================================== FAILURES ===================================
+___ test_owned_market_task_io_failure_survives_service_close_and_all_cleanup ___
+tests/unit/service/test_brain_daily_snapshots.py:358: in test_owned_market_task_io_failure_survives_service_close_and_all_cleanup
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_daily_snapshots.py:317: in run
+    async with service_world(tmp_path) as given:
+               ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:221: in __aexit__
+    await anext(self.gen)
+tests/unit/service/test_brain_daily_snapshots.py:103: in service_world
+    await service.close()
+src/trader/sys/service/brain.py:710: in close
+    await BrainRuntime._join_cleanup(self._closing_task)  # noqa: SLF001 -- Reuse the existing owned-cleanup join and terminal error/cancellation contract.
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/agent/brain/runtime.py:2977: in _join_cleanup
+    task.result()
+E   OSError: declared market notification IO failure
+__ test_context_identity_port_returns_same_publisher_reader_without_measuring __
+tests/unit/service/test_brain_daily_snapshots.py:598: in test_context_identity_port_returns_same_publisher_reader_without_measuring
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_daily_snapshots.py:581: in run
+    listener = BrainStatusListener(runtime, contexts, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_status_listener.py:59: in __init__
+    self.rpc = StatusCurrentRpc(runtime, self.producer, timeout_ms=timeout_ms)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_status_rpc.py:63: in __init__
+    _require(condition=type(timeout_ms) is int and 0 < timeout_ms <= REQUEST_TIMEOUT_S * 1000)
+src/trader/sys/service/brain_status_query.py:57: in _require
+    raise ValueError("STATUS_CURRENT_RPC_REFUSED")
+E   ValueError: STATUS_CURRENT_RPC_REFUSED
+______ test_failed_automatic_task_still_retires_genuine_owned_market_task ______
+tests/unit/service/test_brain_canary_schedule.py:527: in test_failed_automatic_task_still_retires_genuine_owned_market_task
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_canary_schedule.py:517: in run
+    assert market_task.cancelled()
+E   AssertionError: assert False
+E    +  where False = <built-in method cancelled of _asyncio.Task object at 0x7584286a8670>()
+E    +    where <built-in method cancelled of _asyncio.Task object at 0x7584286a8670> = <Task finished name='Task-118' coro=<BrainService._market_events() done, defined at /work/src/trader/sys/service/brain.py:642> result=None>.cancelled
+_ test_real_production_factory_same_owner_order_and_all_owners_released_even_on_swap[True] _
+tests/unit/service/test_brain_status_listener.py:198: in test_real_production_factory_same_owner_order_and_all_owners_released_even_on_swap
+    asyncio.run(service.close())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/sys/service/brain.py:710: in close
+    await BrainRuntime._join_cleanup(self._closing_task)  # noqa: SLF001 -- Reuse the existing owned-cleanup join and terminal error/cancellation contract.
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/agent/brain/runtime.py:2977: in _join_cleanup
+    task.result()
+E   trader.agent.brain.runtime.RuntimeRefusedError: STATUS_CURRENT_LISTENER_UNAVAILABLE
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_brain_daily_snapshots.py::test_owned_market_task_io_failure_survives_service_close_and_all_cleanup
+FAILED tests/unit/service/test_brain_daily_snapshots.py::test_context_identity_port_returns_same_publisher_reader_without_measuring
+FAILED tests/unit/service/test_brain_canary_schedule.py::test_failed_automatic_task_still_retires_genuine_owned_market_task
+FAILED tests/unit/service/test_brain_status_listener.py::test_real_production_factory_same_owner_order_and_all_owners_released_even_on_swap[True]
+4 failed, 14 passed in 30.38s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T19:57:18.726709+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 243480, "steps": {"snapshot": {"exit": 0, "seconds": 87.9, "tail": "{\"files\": 3045, \"directories\": 215, \"skipped\": 0}", "files": 3045, "directories": 215, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 33.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 14}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_brain_daily_snapshots.py::test_owned_market_task_io_failure_survives_service_close_and_all_cleanup", "kind": "failed", "fingerprint": "825d056f8be8c49bdf5d56716b699919ad920475a108b55db57edd45a4b96f85", "lines": ["E   OSError: declared market notification IO failure"]}, {"id": "tests/unit/service/test_brain_daily_snapshots.py::test_context_identity_port_returns_same_publisher_reader_without_measuring", "kind": "failed", "fingerprint": "1f85bd9e3d4679a0b79be5d4cf4555e4b4bd8852f43f0cdf499cfc3d0d3afd4c", "lines": ["E   ValueError: STATUS_CURRENT_RPC_REFUSED"]}, {"id": "tests/unit/service/test_brain_canary_schedule.py::test_failed_automatic_task_still_retires_genuine_owned_market_task", "kind": "failed", "fingerprint": "0d6d4f13809efd526c41563675d1aca3982a3a27c7d67be3dc215f68f8d87ca9", "lines": ["E   AssertionError: assert False", "E    +  where False = <built-in method cancelled of _asyncio.Task object at 0x?>()", "E    +    where <built-in method cancelled of _asyncio.Task object at 0x?> = <Task finished name='Task-118' coro=<BrainService._market_events() done, defined at /work/src/trader/sys/service/brain.py:N> result=None>.cancelled"]}, {"id": "tests/unit/service/test_brain_status_listener.py::test_real_production_factory_same_owner_order_and_all_owners_released_even_on_swap[True]", "kind": "failed", "fingerprint": "0aae423fb13ef1bfd0a9a0af154648106ee8a0e0fb3bdc312ae4c8a692ff412e", "lines": ["E   trader.agent.brain.runtime.RuntimeRefusedError: STATUS_CURRENT_LISTENER_UNAVAILABLE"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_brain_daily_snapshots.py::test_owned_market_task_io_failure_survives_service_close_and_all_cleanup
+  - failed: tests/unit/service/test_brain_daily_snapshots.py::test_context_identity_port_returns_same_publisher_reader_without_measuring
+  - failed: tests/unit/service/test_brain_canary_schedule.py::test_failed_automatic_task_still_retires_genuine_owned_market_task
+  - failed: tests/unit/service/test_brain_status_listener.py::test_real_production_factory_same_owner_order_and_all_owners_released_even_on_swap[True]
+RED DIAG-P9-DAILY-SERVICE-2E17-CLOSE-FIX-XB: pytest-B: 5 finding(s)

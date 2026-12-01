@@ -1,0 +1,33 @@
+{
+  "format": "p7-tls-metadata-proposal/v2",
+  "status": "PROPOSAL_ONLY_NOT_APPLIED_NOT_QUALIFIED",
+  "source_base": "69e7fca26aba7ba006ce4f1a49395be58064c8ec",
+  "supersedes_proposal_sha256": "322294bcc5f4264afb9601b01b321c4c4a872882eba73ee1f3100588083130d4",
+  "prior_proposal_preserved": true,
+  "patch_sha256": "e5585dfb7319021e7d41d2b71a610be3a435bd28e9bdf01f45b9ee6d72e022c3",
+  "files": [
+    {
+      "path": "tests/unit/dash/test_server_inherited_tls.py",
+      "old_sha256": "c7f2a8ae0ee99834d0f243aa17d8f794893af3070736fb8123f856e92b71dd8b",
+      "new_sha256": "1a6a2c1d880b18c46010c3fd65ffe7843d0e9a4106463bf3ced40fdf7c86fb99"
+    },
+    {
+      "path": "tests/unit/dash/test_inherited_tls_process_lifetime.py",
+      "old_sha256": "f3b92c18d7a5d19cf7b1210e087772567fcf06cfa9b6bffe5ea05d8cd40accaa",
+      "new_sha256": "566816b90187fd1aa3f1774d099d5721ec3c06bbb3f987cd7004df1620f50b60"
+    }
+  ],
+  "change": "Attach bounded secondary source-error metadata directly to actual raised primary under fixed owned_cleanup site; keep secondary self notes and original type note",
+  "preserved": [
+    "original primary identity/args/propagation",
+    "original timers/kill/group/debt behavior",
+    "all original tests and original 917 RED/UNKNOWN"
+  ],
+  "checks": {
+    "compile_in_memory": true,
+    "git_apply_check_exit": 0,
+    "source_bytes_unchanged": true,
+    "runtime_tests_run": false,
+    "qualification_claimed": false
+  }
+}

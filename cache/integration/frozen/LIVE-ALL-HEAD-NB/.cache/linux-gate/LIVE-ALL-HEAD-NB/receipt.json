@@ -1,0 +1,73 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\LIVE-ALL-HEAD-NB",
+ "label": "LIVE-ALL-HEAD-NB",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "LIVE-ALL-HEAD-NB",
+  "--target",
+  "test2",
+  "--",
+  "tests/architecture",
+  "tests/unit/scaffold/test_public_journal_copies.py",
+  "tests/unit/scaffold/test_public_market_recorder.py",
+  "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+ ],
+ "before": {
+  "utc": "2026-12-01T20:37:23Z",
+  "head": "650601bfc3d9802470d26c2e12608ec69d299c3c",
+  "tree": "4441d7ee4f2fedcc98a87ed59e9c905fb54fe3f2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2767,
+  "tracked_index_sha256": "0d5aa187ac334bf25af64e6baa3e79547a7555f8015fc698ff19a17d2dfc1490"
+ },
+ "after": null,
+ "scope": {
+  "base": "1f8171dffd9570e0c285751a3eeeb6c2eb09ad53",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/unit/scaffold/test_public_journal_copies.py",
+   "tests/unit/scaffold/test_public_market_recorder.py",
+   "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/architecture",
+    "tests/unit/scaffold/test_public_journal_copies.py",
+    "tests/unit/scaffold/test_public_market_recorder.py",
+    "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+   ],
+   "required": [
+    "tests/architecture",
+    "tests/unit/scaffold/test_public_journal_copies.py",
+    "tests/unit/scaffold/test_public_market_recorder.py",
+    "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+   ],
+   "pregate_stdout_sha256": "7c940db5f2e486f10e91e3b9c170db063f4dae820f53bd7f19990737476223b6",
+   "source_head": "650601bfc3d9802470d26c2e12608ec69d299c3c",
+   "source_tree": "4441d7ee4f2fedcc98a87ed59e9c905fb54fe3f2",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": [
+    "tests/hardening/h3/test_tripwire_mutations.py"
+   ]
+  },
+  "platform": "native",
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "state": "RUNNING",
+ "identity": "IDENTITY_UNPROVEN",
+ "exit": null,
+ "result_lines": [],
+ "worktree_lock": "locked",
+ "child_pid": 366648
+}

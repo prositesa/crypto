@@ -1,0 +1,73 @@
+{
+  "kind": "P11_RECOVERED_MANAGEMENT_INTEGRATION_OPEN",
+  "phase_acceptance": "OPEN",
+  "remaining_work_authority": "docs/evidence/phase-11/report.md",
+  "root_feature_head": "6dc9657c50ebc4ad9ba015d95fd8111b9039bcef",
+  "root_feature_pr": "https://github.com/prositesa/crypto/pull/28",
+  "candidate_head": "9a23bc0f3cde86ab56ee125b4d95ffd8f910f164",
+  "p6_handoff_head": "1a1509bec8c05f32a0001ce392480cf0fc624216",
+  "p9_horizon_candidate": "26b3583454c2bafd7d7b77af5d14bd6a1280a251",
+  "p9_horizon_consumption": "NOT_APPLIED: check-only three-way conflicts on old8eca management.py/brain_records.py; preserve and integrate current P6 first",
+  "horizon_type": "trader_domain.management_horizon.ManagementOperationHorizonV1",
+  "delivery_field": "operation_horizon",
+  "pending_action": "execution.recovered-management.pending.v1",
+  "durability": "Same existing AuditLog and FULL callback, exact state/evidence CAS plus pending/intake receipt; no alternate repository/ACK/queue",
+  "diagnostics": [
+    {
+      "label": "DIAG-P11-ORIGINAL-HORIZON-31A074-B",
+      "source": "31a074fe4c89e0256ede098f5c108c6782e0893a",
+      "passed": 15,
+      "failed": 0
+    },
+    {
+      "label": "DIAG-P11-RECOVERED-RISK-18150-B",
+      "source": "18150ec0ad1399e6e653799a3e487e56323e3c09",
+      "passed": 23,
+      "failed": 21,
+      "cause": "packet dataclass has no canonical form; engine correctly records CALC_FAILURE"
+    },
+    {
+      "label": "DIAG-P11-RECOVERED-RISK-F385-B",
+      "source": "f38521b66b33a9117c6a575d333a56b45c8712b4",
+      "passed": 30,
+      "failed": 0,
+      "repair": "project dataclass facts before existing hash; no serializer relaxation"
+    },
+    {
+      "label": "DIAG-P11-OP15-MUTANTS-6DC965-B",
+      "source": "6dc9657c50ebc4ad9ba015d95fd8111b9039bcef",
+      "passed": 79,
+      "failed": 0,
+      "limit": "pre-integration DIAG; no final postbinding/native credit or quiet-budget claim"
+    },
+    {
+      "label": "DIAG-P11-RECOVERED-INTAKE-OMS-9A23-B",
+      "source": "9a23bc0f3cde86ab56ee125b4d95ffd8f910f164",
+      "passed": 48,
+      "failed": 6,
+      "runner_findings": 7,
+      "cause": "six actual E19/planner constructors reject incomplete Sim STOP metadata",
+      "included_passes": "31 Risk,4 Store-payload FULL/restart/rollback/retained-entry controls,13 OMS controls; not genuine P9 deliver/native proof"
+    }
+  ],
+  "integrated_review": {
+    "status": "OPEN",
+    "scope": "same independent integrated review",
+    "findings": [
+      "review admissibility before pending and dispatch",
+      "retire only captured completed tasks while retaining new work/errors",
+      "normal minimum remainder policy before final Risk/command"
+    ]
+  },
+  "owned_cleanup": "diagnostic source worktree retained for next exact run; official records remain canonical while phase open",
+  "publication_observation": {
+    "snapshot": "644d5d26c8bec156777cb7f48252dabd8baa9f61",
+    "snapshot_utc": "2026-12-01T19:05:09Z",
+    "old_scope_match": "19/21",
+    "old_scope_pending": [
+      "claude-memory/project_ai-trader-desktop.md",
+      "claude-memory/project_pr-workflow.md"
+    ],
+    "new_record_not_yet_verified_published": true
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "format": "p7-tls-metadata-proposal/v1",
+  "status": "PROPOSAL_ONLY_NOT_APPLIED_NOT_QUALIFIED",
+  "source_base": "69e7fca26aba7ba006ce4f1a49395be58064c8ec",
+  "patch_sha256": "322294bcc5f4264afb9601b01b321c4c4a872882eba73ee1f3100588083130d4",
+  "patch_bytes": 5821,
+  "line_endings": "LF",
+  "files": [
+    {
+      "path": "tests/unit/dash/test_server_inherited_tls.py",
+      "old_sha256": "c7f2a8ae0ee99834d0f243aa17d8f794893af3070736fb8123f856e92b71dd8b",
+      "new_sha256": "d6e92b11c6b15ad74a425f432f7f033ca0b8c6c7c06a1da46212759ae32ef2df"
+    },
+    {
+      "path": "tests/unit/dash/test_inherited_tls_process_lifetime.py",
+      "old_sha256": "f3b92c18d7a5d19cf7b1210e087772567fcf06cfa9b6bffe5ea05d8cd40accaa",
+      "new_sha256": "55cfb35becac20b41a665df1057e7ad7a352c55c41f22aa95ec65f1c674ba555"
+    }
+  ],
+  "emission": "BaseException notes only: fixed collect/owned_body/retire/stream_close site, closed standard type family, bounded errno, exact allowlisted reason; unknown free message omitted",
+  "preserved": [
+    "original exception instances, arguments, propagation and cleanup ordering",
+    "original deadlines, monotonic reads, wait/kill/group ownership and cleanup debt",
+    "all original three TLS lifetime tests and their assertions"
+  ],
+  "checks": {
+    "in_memory_compile": true,
+    "git_apply_check_exit": 0,
+    "source_bytes_unchanged": true,
+    "subject_functions_ast_unchanged": [
+      "_collect",
+      "_quiet_group",
+      "_ready_line",
+      "command",
+      "bundle"
+    ],
+    "kill_wait_clock_debt_calls_ast_unchanged": true,
+    "runtime_tests_run": false,
+    "mypy_run": false,
+    "qualification_claimed": false
+  },
+  "prior_status": "DIAG-P7-REPAIRS-917D-XB original TLS3FAIL remains RED/UNKNOWN; notes do not establish repair or acceptance"
+}

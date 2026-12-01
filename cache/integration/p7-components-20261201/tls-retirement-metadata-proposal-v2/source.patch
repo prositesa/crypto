@@ -1,0 +1,185 @@
+diff --git a/tests/unit/dash/test_server_inherited_tls.py b/tests/unit/dash/test_server_inherited_tls.py
+--- a/tests/unit/dash/test_server_inherited_tls.py
++++ b/tests/unit/dash/test_server_inherited_tls.py
+@@ -18,7 +18,7 @@
+ import sys
+ from contextlib import contextmanager, suppress
+ from pathlib import Path
+-from typing import TYPE_CHECKING
++from typing import TYPE_CHECKING, Literal
+ 
+ from deploy.router import supervisor as kernel
+ 
+@@ -158,6 +158,45 @@
+     return list(spec.command())
+ 
+ 
++_TLS_FIXED_REASONS = frozenset({
++    "TLS child group retirement expired", "TLS child group anchor changed",
++    "TLS child anchor consumed before retirement", "TLS child session ownership unconfirmed",
++    "TLS child reap expired", "TLS test child retirement unconfirmed",
++    "TLS child readiness expired", "TLS child readiness framing refused",
++})
++_TLS_FAILURE_TYPES = {
++    OSError: "OSError", PermissionError: "PermissionError", ProcessLookupError: "ProcessLookupError",
++    FileNotFoundError: "FileNotFoundError", ChildProcessError: "ChildProcessError",
++    BlockingIOError: "BlockingIOError", TimeoutError: "TimeoutError", RuntimeError: "RuntimeError",
++    ValueError: "ValueError", subprocess.TimeoutExpired: "TimeoutExpired",
++}
++
++
++def _tls_failure_metadata(
++    failure: BaseException,
++    site: Literal["collect", "owned_body", "retire", "stream_close", "owned_cleanup"],
++    *, target: BaseException | None = None,
++) -> None:
++    """Attach fixed metadata only; preserve the exact initiating exception and arguments."""
++    number = None
++    if isinstance(failure, OSError) and type(failure) in _TLS_FAILURE_TYPES:
++        native_errno = failure.errno
++        if type(native_errno) is int and 0 <= native_errno <= 4095:
++            number = native_errno
++    reason = None
++    if type(failure) in (RuntimeError, TimeoutError) and len(failure.args) == 1:
++        native_reason = failure.args[0]
++        if type(native_reason) is str and native_reason in _TLS_FIXED_REASONS:
++            reason = native_reason
++    BaseException.add_note(
++        failure if target is None else target,
++        "TLS_HELPER_METADATA " + json.dumps({
++            "site": site, "type": _TLS_FAILURE_TYPES.get(type(failure), "OTHER"),
++            "errno": number, "fixed_reason": reason,
++        }, sort_keys=True, separators=(",", ":")),
++    )
++
++
+ def _collect(process: subprocess.Popen[bytes], timeout_s: float) -> tuple[bytes, bytes, int]:
+     """Drain pipes and observe exit with WNOWAIT; never consume the group anchor."""
+     assert process.stdout is not None
+@@ -242,6 +281,7 @@
+             raise TimeoutError("TLS child reap expired")  # noqa: TRY301
+         process.wait(timeout=remaining)
+     except BaseException as failure:  # noqa: BLE001 -- Unknown group keeps its actual anchor unreaped.
++        _tls_failure_metadata(failure, "retire")
+         failures.append(failure)
+         _PROCESS_CLEANUP_DEBT.append(process)
+     for stream in (process.stdout, process.stderr):
+@@ -249,6 +289,7 @@
+             try:
+                 stream.close()
+             except BaseException as failure:  # noqa: BLE001 -- Never replace the initiating failure.
++                _tls_failure_metadata(failure, "stream_close")
+                 failures.append(failure)
+                 _PROCESS_CLEANUP_DEBT.append(stream)
+     return failures
+@@ -274,6 +315,7 @@
+     try:
+         yield process
+     except BaseException as failure:
++        _tls_failure_metadata(failure, "owned_body")
+         primary = failure
+         raise
+     finally:
+@@ -282,6 +324,7 @@
+             first = primary if primary is not None else failures[0]
+             for cleanup_failure in failures:
+                 if cleanup_failure is not first:
++                    _tls_failure_metadata(cleanup_failure, "owned_cleanup", target=first)
+                     first.add_note("TLS child cleanup: " + type(cleanup_failure).__name__)
+             if _PROCESS_CLEANUP_DEBT:
+                 first.add_note(
+@@ -360,7 +403,11 @@
+ ) -> subprocess.CompletedProcess[bytes]:
+     """Capture the same binary result within an owned, bounded session lifetime."""
+     with _owned_process(arguments, pass_fds=pass_fds) as process:
+-        output, errors, code = _collect(process, timeout_s)
++        try:
++            output, errors, code = _collect(process, timeout_s)
++        except BaseException as failure:
++            _tls_failure_metadata(failure, "collect")
++            raise
+         return subprocess.CompletedProcess(arguments, code, output, errors)
+ 
+ 
+diff --git a/tests/unit/dash/test_inherited_tls_process_lifetime.py b/tests/unit/dash/test_inherited_tls_process_lifetime.py
+--- a/tests/unit/dash/test_inherited_tls_process_lifetime.py
++++ b/tests/unit/dash/test_inherited_tls_process_lifetime.py
+@@ -8,6 +8,7 @@
+ import subprocess
+ import sys
+ import threading
++import traceback
+ from pathlib import Path
+ 
+ import pytest
+@@ -181,3 +182,70 @@
+         for descriptor in (ready_r, ready_w, release_r, release_w):
+             os.close(descriptor)
+     assert _fds() == before
++
++
++@pytest.mark.parametrize(
++    "failure",
++    [PermissionError(13, "public-private-looking-path"), RuntimeError("public-private-looking-message")],
++)
++def test_tls_metadata_keeps_only_fixed_fields_and_preserves_original_error(
++    failure: BaseException,
++) -> None:
++    before = failure.args
++    subject._tls_failure_metadata(failure, "retire")
++    assert failure.args == before
++    raw = failure.__notes__[-1]
++    assert raw.startswith("TLS_HELPER_METADATA ")
++    record = json.loads(raw.removeprefix("TLS_HELPER_METADATA "))
++    assert set(record) == {"site", "type", "errno", "fixed_reason"}
++    assert record["site"] == "retire"
++    assert record["fixed_reason"] is None
++    assert "public-private-looking" not in raw
++    if isinstance(failure, PermissionError):
++        assert record["type"] == "PermissionError"
++        assert record["errno"] == 13
++    else:
++        assert record["type"] == "RuntimeError"
++        assert record["errno"] is None
++
++
++def test_tls_metadata_retains_an_original_allowlisted_reason_only() -> None:
++    original = RuntimeError("TLS child group anchor changed")
++    subject._tls_failure_metadata(original, "retire")
++    record = json.loads(original.__notes__[-1].removeprefix("TLS_HELPER_METADATA "))
++    assert record["fixed_reason"] == "TLS child group anchor changed"
++    assert original.args == ("TLS child group anchor changed",)
++
++
++def test_owned_cleanup_metadata_reaches_the_actual_primary_without_secondary_text(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    primary = RuntimeError("public original interaction failure")
++    secondary = PermissionError(13, "public-private-looking-secondary-path")
++    original_retire = subject._retire_process
++
++    def retire(process: subprocess.Popen[bytes]) -> list[BaseException]:
++        failures = original_retire(process)
++        assert not failures
++        subject._tls_failure_metadata(secondary, "retire")
++        return [secondary]
++
++    monkeypatch.setattr(subject, "_retire_process", retire)
++    with pytest.raises(RuntimeError) as caught:
++        with subject._owned_process(
++            [sys.executable, "-I", "-B", "-c", "import signal;signal.pause()"], pass_fds=()
++        ):
++            raise primary
++    assert caught.value is primary
++    assert primary.args == ("public original interaction failure",)
++    assert secondary.args == (13, "public-private-looking-secondary-path")
++    printed = "".join(traceback.format_exception_only(caught.value))
++    records = [json.loads(note.removeprefix("TLS_HELPER_METADATA "))
++               for note in primary.__notes__ if note.startswith("TLS_HELPER_METADATA ")]
++    cleanup = [record for record in records if record["site"] == "owned_cleanup"]
++    assert cleanup == [{"site": "owned_cleanup", "type": "PermissionError", "errno": 13,
++                        "fixed_reason": None}]
++    assert '"site":"owned_cleanup"' in printed
++    assert '"type":"PermissionError"' in printed
++    assert "public-private-looking-secondary-path" not in printed
++    assert secondary.__notes__[-1].startswith("TLS_HELPER_METADATA ")

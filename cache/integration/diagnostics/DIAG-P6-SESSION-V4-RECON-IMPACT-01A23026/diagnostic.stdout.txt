@@ -1,0 +1,197 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_native_liveness_integration.py tests/unit/service/test_native_venue_stream.py tests/unit/service/test_native_seed_failure_port.py tests/safebox/gate/test_relay_session_liveness.py tests/safebox/gate/test_relay.py tests/safebox/gate/test_websock.py::test_the_binance_user_stream_uses_sbox_own_listen_key_and_sends_no_frame tests/safebox/gate/test_websock.py::test_liveness_waits_for_every_session_of_one_core_stream tests/unit/adapters/binance/test_user_stream.py tests/unit/adapters/bybit/test_user_stream.py tests/unit/adapters/okx/test_user_stream.py tests/unit/service/test_sbox_channel.py tests/unit/service/test_sbox_ceiling_client.py tests/unit/deploy/test_image_channel_profile.py tests/safebox/frozen/test_boundary.py::test_the_safe_box_imports_only_itself_the_stdlib_allow_list_and_its_lock
+.......................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/adapters/binance/test_user_stream.py::test_si5_gate_read_loopback_a_full_page_splits_and_an_over_cap_body_fails_closed[False]", "kind": "failed", "fingerprint": "9b48fcd04cc62b6a5a46876acafc54869b9acba9a11d15f1fd8f3bab2f034670", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call", "  |     result: TResult | None = func()", "  |                              ~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>", "  |     lambda: runtest_hook(item=item, **kwds),", "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     raise exception", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_call", "  |     yield", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     return result.get_result()", "  |            ~~~~~~~~~~~~~~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_result.py\", line N, in get_result", "  |     raise exc.with_traceback(tb)", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     res = yield", "  |           ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     res = hook_impl.function(*args)", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_call", "  |     collect_unraisable(item.config)", "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)", "  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/usr/local/lib/python3.14/asyncio/streams.py\", line N, in __del__", "    |     warnings.warn(\"loop is closed\", ResourceWarning)", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | ResourceWarning: loop is closed", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function StreamWriter.__del__ at 0x?>: None", "    |", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__", "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)", "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=28>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None"]}
+................ [ 34%]
+...............................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_sbox_channel.py::test_native_profile_exposes_session_scope_only_for_v4", "kind": "failed", "fingerprint": "06bc8824f60be000cbfb07bd6f69e46aeb088ea97a6193e8f804b5d90ca617cc", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call", "  |     result: TResult | None = func()", "  |                              ~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>", "  |     lambda: runtest_hook(item=item, **kwds),", "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     raise exception", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_call", "  |     yield", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     return result.get_result()", "  |            ~~~~~~~~~~~~~~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_result.py\", line N, in get_result", "  |     raise exc.with_traceback(tb)", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     res = yield", "  |           ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     res = hook_impl.function(*args)", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_call", "  |     collect_unraisable(item.config)", "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)", "  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/usr/local/lib/python3.14/asyncio/streams.py\", line N, in __del__", "    |     warnings.warn(\"loop is closed\", ResourceWarning)", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | ResourceWarning: loop is closed", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function StreamWriter.__del__ at 0x?>: None", "    |", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py\", line N, in _init_core_attrs", "    |     self.core_schema = _getattr_no_parents(self._type, '__pydantic_core_schema__')", "    |                        ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py\", line N, in _getattr_no_parents", "    |     raise AttributeError(attribute)", "    | AttributeError: __pydantic_core_schema__", "    |", "    | During handling of the above exception, another exception occurred:", "    |", "    | Traceback (most recent call last):", "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__", "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)"]}
+........ [ 69%]
+...............................................................          [100%]
+=================================== FAILURES ===================================
+_ test_si5_gate_read_loopback_a_full_page_splits_and_an_over_cap_body_fails_closed[False] _
+  + Exception Group Traceback (most recent call last):
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361, in from_call
+  |     result: TResult | None = func()
+  |                              ~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250, in <lambda>
+  |     lambda: runtest_hook(item=item, **kwds),
+  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/logging.py", line 865, in pytest_runtest_call
+  |     yield
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/capture.py", line 900, in pytest_runtest_call
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 53, in run_old_style_hookwrapper
+  |     return result.get_result()
+  |            ~~~~~~~~~~~~~~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_result.py", line 103, in get_result
+  |     raise exc.with_traceback(tb)
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 38, in run_old_style_hookwrapper
+  |     res = yield
+  |           ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py", line 268, in pytest_runtest_call
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 183, in pytest_runtest_call
+  |     collect_unraisable(item.config)
+  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 81, in collect_unraisable
+  |     raise ExceptionGroup("multiple unraisable exception warnings", errors)
+  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/streams.py", line 420, in __del__
+    |     warnings.warn("loop is closed", ResourceWarning)
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: loop is closed
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function StreamWriter.__del__ at 0x764f2e055c70>: None
+    | 
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=28>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x764f2f425430>: None
+    | 
+    +------------------------------------
+____________ test_native_profile_exposes_session_scope_only_for_v4 _____________
+  + Exception Group Traceback (most recent call last):
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361, in from_call
+  |     result: TResult | None = func()
+  |                              ~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250, in <lambda>
+  |     lambda: runtest_hook(item=item, **kwds),
+  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/logging.py", line 865, in pytest_runtest_call
+  |     yield
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/capture.py", line 900, in pytest_runtest_call
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 53, in run_old_style_hookwrapper
+  |     return result.get_result()
+  |            ~~~~~~~~~~~~~~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_result.py", line 103, in get_result
+  |     raise exc.with_traceback(tb)
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 38, in run_old_style_hookwrapper
+  |     res = yield
+  |           ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py", line 268, in pytest_runtest_call
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 183, in pytest_runtest_call
+  |     collect_unraisable(item.config)
+  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 81, in collect_unraisable
+  |     raise ExceptionGroup("multiple unraisable exception warnings", errors)
+  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/streams.py", line 420, in __del__
+    |     warnings.warn("loop is closed", ResourceWarning)
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: loop is closed
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function StreamWriter.__del__ at 0x764f2e055c70>: None
+    | 
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 287, in _init_core_attrs
+    |     self.core_schema = _getattr_no_parents(self._type, '__pydantic_core_schema__')
+    |                        ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 56, in _getattr_no_parents
+    |     raise AttributeError(attribute)
+    | AttributeError: __pydantic_core_schema__
+    | 
+    | During handling of the above exception, another exception occurred:
+    | 
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=28>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x764f2f425430>: None
+    | 
+    +------------------------------------
+=========================== short test summary info ============================
+FAILED tests/unit/adapters/binance/test_user_stream.py::test_si5_gate_read_loopback_a_full_page_splits_and_an_over_cap_body_fails_closed[False]
+FAILED tests/unit/service/test_sbox_channel.py::test_native_profile_exposes_session_scope_only_for_v4
+2 failed, 205 passed in 25.63s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T20:13:08.932111+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 256956, "steps": {"snapshot": {"exit": 0, "seconds": 33.4, "tail": "{\"files\": 3028, \"directories\": 211, \"skipped\": 0}", "files": 3028, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 28.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 205}, "deselected": 0, "failures": [{"id": "tests/unit/adapters/binance/test_user_stream.py::test_si5_gate_read_loopback_a_full_page_splits_and_an_over_cap_body_fails_closed[False]", "kind": "failed", "fingerprint": "9b48fcd04cc62b6a5a46876acafc54869b9acba9a11d15f1fd8f3bab2f034670", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call", "  |     result: TResult | None = func()", "  |                              ~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>", "  |     lambda: runtest_hook(item=item, **kwds),", "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     raise exception", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_call", "  |     yield", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     return result.get_result()", "  |            ~~~~~~~~~~~~~~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_result.py\", line N, in get_result", "  |     raise exc.with_traceback(tb)", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     res = yield", "  |           ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     res = hook_impl.function(*args)", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_call", "  |     collect_unraisable(item.config)", "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)", "  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/usr/local/lib/python3.14/asyncio/streams.py\", line N, in __del__", "    |     warnings.warn(\"loop is closed\", ResourceWarning)", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | ResourceWarning: loop is closed", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function StreamWriter.__del__ at 0x?>: None", "    |", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__", "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)", "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=28>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None"]}, {"id": "tests/unit/service/test_sbox_channel.py::test_native_profile_exposes_session_scope_only_for_v4", "kind": "failed", "fingerprint": "06bc8824f60be000cbfb07bd6f69e46aeb088ea97a6193e8f804b5d90ca617cc", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call", "  |     result: TResult | None = func()", "  |                              ~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>", "  |     lambda: runtest_hook(item=item, **kwds),", "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     raise exception", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_call", "  |     yield", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     return result.get_result()", "  |            ~~~~~~~~~~~~~~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_result.py\", line N, in get_result", "  |     raise exc.with_traceback(tb)", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     res = yield", "  |           ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     res = hook_impl.function(*args)", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_call", "  |     collect_unraisable(item.config)", "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)", "  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/usr/local/lib/python3.14/asyncio/streams.py\", line N, in __del__", "    |     warnings.warn(\"loop is closed\", ResourceWarning)", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | ResourceWarning: loop is closed", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function StreamWriter.__del__ at 0x?>: None", "    |", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py\", line N, in _init_core_attrs", "    |     self.core_schema = _getattr_no_parents(self._type, '__pydantic_core_schema__')", "    |                        ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py\", line N, in _getattr_no_parents", "    |     raise AttributeError(attribute)", "    | AttributeError: __pydantic_core_schema__", "    |", "    | During handling of the above exception, another exception occurred:", "    |", "    | Traceback (most recent call last):", "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__", "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/adapters/binance/test_user_stream.py::test_si5_gate_read_loopback_a_full_page_splits_and_an_over_cap_body_fails_closed[False]
+  - failed: tests/unit/service/test_sbox_channel.py::test_native_profile_exposes_session_scope_only_for_v4
+RED DIAG-P6-SESSION-V4-RECON-IMPACT-01A23026: pytest-B: 3 finding(s)

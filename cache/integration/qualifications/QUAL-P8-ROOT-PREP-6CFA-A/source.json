@@ -1,0 +1,63 @@
+{
+ "label": "QUAL-P8-ROOT-PREP-6CFA-A",
+ "head": "6cfa28166ddaefea9fac0ebd0bfe923b97c0590f",
+ "base": "36bbdca64b040e93bf564dfd2957ec236cfd1112",
+ "leg": "A",
+ "target": "x86",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-prepared-launch-197e-20261201",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P8-ROOT-PREP-6CFA-A",
+ "status": "RED",
+ "leg_launched": true,
+ "owner_pid": 664476,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P8-ROOT-PREP-6CFA-A.json",
+ "before": {
+  "utc": "2026-12-01T19:53:41Z",
+  "head": "6cfa28166ddaefea9fac0ebd0bfe923b97c0590f",
+  "tree": "bcacfdaa942dc077ad0cd3abede6f5dd3d1e2c4e",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3021,
+  "tracked_index_sha256": "1ff8f92d1ea55e684fe0c34b9143b5e6046572ddb8622bd2d3af4d561e01f50b"
+ },
+ "pregate_exit": 0,
+ "scope_plan": {
+  "raw_required": [
+   "tests/unit/deploy",
+   "tests/unit/scaffold/test_p6_capability_owned_child.py",
+   "tests/unit/scaffold/test_p6_role_lock_preflight.py",
+   "tests/unit/scaffold/test_role_pidfd_wait.py"
+  ],
+  "required": [
+   "tests/unit/deploy",
+   "tests/unit/scaffold/test_p6_capability_owned_child.py",
+   "tests/unit/scaffold/test_p6_role_lock_preflight.py",
+   "tests/unit/scaffold/test_role_pidfd_wait.py"
+  ],
+  "pregate_stdout_sha256": "658c351d7b995ea7aafc95e68738fc3968eea4258b30d4dfdd1636a66cdc34bf",
+  "source_head": "6cfa28166ddaefea9fac0ebd0bfe923b97c0590f",
+  "source_tree": "bcacfdaa942dc077ad0cd3abede6f5dd3d1e2c4e",
+  "expanded_parents": [],
+  "excluded": [],
+  "discovery": null,
+  "x86_only_mutation_policy": []
+ },
+ "required": [
+  "tests/unit/deploy",
+  "tests/unit/scaffold/test_p6_capability_owned_child.py",
+  "tests/unit/scaffold/test_p6_role_lock_preflight.py",
+  "tests/unit/scaffold/test_role_pidfd_wait.py"
+ ],
+ "scope_platform": "x86",
+ "x86_only_mutation_policy": [],
+ "gate_exit": 1,
+ "after": {
+  "utc": "2026-12-01T20:01:24Z",
+  "head": "6cfa28166ddaefea9fac0ebd0bfe923b97c0590f",
+  "tree": "bcacfdaa942dc077ad0cd3abede6f5dd3d1e2c4e",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3021,
+  "tracked_index_sha256": "1ff8f92d1ea55e684fe0c34b9143b5e6046572ddb8622bd2d3af4d561e01f50b"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

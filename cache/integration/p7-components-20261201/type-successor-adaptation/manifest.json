@@ -1,0 +1,98 @@
+{
+  "format": "p7-type-successor-adaptation/v1",
+  "status": "PROPOSAL_ONLY_NOT_APPLIED_NOT_QUALIFIED",
+  "source_base": "05817b4fc0db5d44469daf412c92007a5b1c696b",
+  "checked_candidate_head": "4904668b059a82b2a2f1e4ad34fd29bfaca23cdd",
+  "owner_commits": [
+    "56e96d7976c0de555729c07660500ce44c48c52a",
+    "9c99cc1aaa422e578c0243e773887ee70cb87778"
+  ],
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\type-successor-adaptation\\source.patch",
+    "sha256": "ea47347d708174b09f13691bfd5578b6a8a5e84fdb232cc6eea7d7b765a5723e",
+    "bytes": 13428,
+    "line_endings": "LF"
+  },
+  "files": [
+    {
+      "path": "src/trader/recon/recon.py",
+      "old_sha256": "313f18fdbce8b2a1eaf11f3885001e1356c1d4f0c18f4f5a26cfd8f40c8e617b",
+      "new_sha256": "e416d23170436803397711a23bd6bdfec42b642e274fd44dae43fef892cc3ac8",
+      "old_git_blob": "b79a97cdae29bcc26e23be12351db7e177eefece"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "old_sha256": "3434d86a98f4c2f678888711e2fc19f01bde5748b85a69f8756d2609791e1355",
+      "new_sha256": "96f2b95dd5f6f8698df814155b8f4865e7dc987eb1d9d243f162f234bc42e380",
+      "old_git_blob": "f353c1ede155955a874178a8580d3c8d5d0da350"
+    },
+    {
+      "path": "src/trader_domain/recovered_primary.py",
+      "old_sha256": "1f794d0b2733c4ef856abdf8b2f1d174d3b49cee2aca84738fc41556d4770ba5",
+      "new_sha256": "65c10030f95d2c48e33011d3f1a555adcdb8df92906d4193e4a13b455c6d151c",
+      "old_git_blob": "7979d6e92fee039dd7da068e66f082579fe934ab"
+    },
+    {
+      "path": "src/trader/store/repos/primary_recovery.py",
+      "old_sha256": "923b333dea025d2d0b5908003d952ca2240342d225b9d15c5e16b859b6d76d14",
+      "new_sha256": "973c243367dee3488adfbd148d916b852d30a2cc20813527d893bf18df387252",
+      "old_git_blob": "8696c19d1c6f039c8cf8db72ef890ab311a1db67"
+    }
+  ],
+  "included": {
+    "src/trader/recon/recon.py": [
+      "exact original-object primary_source recheck",
+      "FULL capture/observe relocated into original full branch",
+      "QUICK capture retained after original combined result"
+    ],
+    "src/trader/sys/service/recon_runtime.py": [
+      "exact owner local_items OrderRecord|TradeRecord tuple union"
+    ],
+    "src/trader_domain/recovered_primary.py": [
+      "two exact owner object-boundary validation hunks; validators retained"
+    ],
+    "src/trader/store/repos/primary_recovery.py": [
+      "Mapping covariance",
+      "scope_json/received_ns/trade_refs local narrowing",
+      "uncertain_previous rename",
+      "ACCOUNT encoded/received locals and original trade-ref use",
+      "two position_json exact-string guards",
+      "three retirement JSON local exact-string guards"
+    ]
+  },
+  "excluded": [
+    "owner cancellation branch absent on source_base",
+    "all clock getter/receipt/snapshot branches and their imports",
+    "ReaderConnection/WriterConnection import relocation",
+    "protocol signature unification",
+    "all recovered_management/test/HANDOFF owner hunks",
+    "all SSE files and other owners files"
+  ],
+  "validation": {
+    "in_memory_compile": [
+      "src/trader/recon/recon.py",
+      "src/trader/sys/service/recon_runtime.py",
+      "src/trader_domain/recovered_primary.py",
+      "src/trader/store/repos/primary_recovery.py"
+    ],
+    "git_apply_check_exit": 0,
+    "git_apply_check_stdout": "",
+    "git_apply_check_stderr": "",
+    "source_bytes_unchanged": true,
+    "deadline_call_count_unchanged": true,
+    "runtime_tests_run": false,
+    "mypy_run": false,
+    "qualification_claimed": false
+  },
+  "measured_error_count": 18,
+  "conflicts_resolved_in_proposal_only": [
+    "recon owner cancellation context is newer than source_base; do not adopt it",
+    "primary_recovery owner has clock/ReaderConnection/WriterConnection infrastructure absent on source_base; preserve base imports and branches"
+  ],
+  "impact": [
+    "recovery dataclass external-input validators",
+    "durable account/retirement audit replay and evidence readers",
+    "Recon FULL/QUICK receipt capture, observation and native adoption dispatch",
+    "NativeLocalStateSource known order/trade identity projection"
+  ]
+}

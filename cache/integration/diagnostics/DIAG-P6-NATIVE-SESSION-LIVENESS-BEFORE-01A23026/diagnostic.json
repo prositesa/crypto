@@ -1,0 +1,27 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-NATIVE-SESSION-LIVENESS-BEFORE-01A23026",
+ "leg": "B",
+ "target": "x86",
+ "router_reason": "",
+ "head": "a2af7f243706cf1e65d9060b357b570b0017be95",
+ "status_before": [
+  " M src/trader/sys/service/execution_bootstrap.py",
+  "?? src/trader/sys/service/native_venue_stream.py",
+  "?? tests/unit/service/test_native_liveness_integration.py",
+  "?? tests/unit/service/test_native_seed_failure_port.py",
+  "?? tests/unit/service/test_native_venue_stream.py"
+ ],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P6-NATIVE-SESSION-LIVENESS-BEFORE-01A23026: pytest-B: 2 finding(s)"
+ ],
+ "status_after": [
+  " M src/trader/sys/service/execution_bootstrap.py",
+  "?? src/trader/sys/service/native_venue_stream.py",
+  "?? tests/unit/service/test_native_liveness_integration.py",
+  "?? tests/unit/service/test_native_seed_failure_port.py",
+  "?? tests/unit/service/test_native_venue_stream.py"
+ ],
+ "head_after": "a2af7f243706cf1e65d9060b357b570b0017be95"
+}

@@ -1,0 +1,38 @@
+{
+  "format": "p7-tls-metadata-proposal/v4",
+  "status": "PROPOSAL_ONLY_NOT_APPLIED_NOT_QUALIFIED",
+  "source_base": "69e7fca26aba7ba006ce4f1a49395be58064c8ec",
+  "previous_proposal_preserved_sha256": "961883bfa10ee9d646298a115d2ac4e4db728d02d00157b0c1181d6e2e555f4a",
+  "patch_sha256": "2eccabdd0d2ae54af9a10cd4eadeb9f2f944331739542f05536fe6b17ff5c623",
+  "files": [
+    {
+      "path": "tests/unit/dash/test_server_inherited_tls.py",
+      "old_sha256": "c7f2a8ae0ee99834d0f243aa17d8f794893af3070736fb8123f856e92b71dd8b",
+      "new_sha256": "be26bd7d24583e79a9f2d3483b7a9fbfd2c3a60808cfdd29a0fa185c4039add0"
+    },
+    {
+      "path": "tests/unit/dash/test_inherited_tls_process_lifetime.py",
+      "old_sha256": "f3b92c18d7a5d19cf7b1210e087772567fcf06cfa9b6bffe5ea05d8cd40accaa",
+      "new_sha256": "51a9f051271de327d8d761ce4464d3b0ed9c4062aecffe29ad614f7fd977f21f"
+    }
+  ],
+  "review_fixes": [
+    "Transfer generated typed records directly, retaining original retire/stream_close sites; no rebuilding source metadata",
+    "Exact one-argument native str check before fixed-set membership; no arbitrary argument equality",
+    "Exact new embedded child string compiled in memory and before original child launch in the control"
+  ],
+  "preserved": [
+    "primary/secondary identity and arguments",
+    "original cleanup propagation, custody, kill, waits, timer/latch/debt behavior",
+    "all original lifetime test subjects and assertion conditions",
+    "original 917 TLS3FAIL RED/UNKNOWN"
+  ],
+  "checks": {
+    "in_memory_compile": true,
+    "embedded_child_compile": true,
+    "git_apply_check_exit": 0,
+    "source_bytes_unchanged": true,
+    "runtime_tests_run": false,
+    "qualification_claimed": false
+  }
+}

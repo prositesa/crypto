@@ -1,0 +1,143 @@
+{
+  "kind": "P8_PREPARED_ROOT_HANDOFF",
+  "owner": "Root Codex01a2302b / win-naji",
+  "recipient": "P6 Root01a23026",
+  "status": "SOURCE_FOR_ORDINARY_INTEGRATION_ONLY_NOT_QUALIFIED",
+  "source_branch": "codex/p8-prepared-launch-197e-20261201",
+  "source_head": "6cfa28166ddaefea9fac0ebd0bfe923b97c0590f",
+  "source_tree": "bcacfdaa942dc077ad0cd3abede6f5dd3d1e2c4e",
+  "product_head": "e0322d61c20c6743b36bd09b6214060197d7bac4",
+  "base": "197e8700dffcca3dbaf4f840ad54308ebaf13117",
+  "qualification_base": "36bbdca64b040e93bf564dfd2957ec236cfd1112",
+  "included_main": "1f8171dffd9570e0c285751a3eeeb6c2eb09ad53",
+  "source_commits": [
+    {
+      "commit": "8bc77b3e65f7cb640a2179f702d662e9d798b1cc",
+      "paths": [
+        "src/trader_domain/brain_cli.py",
+        "src/trader_domain/brain_specs.py",
+        "src/trader_harness/providers/copilot/__init__.py",
+        "src/trader_harness/providers/copilot/prep.py",
+        "src/trader_harness/providers/kimi/__init__.py",
+        "src/trader_harness/providers/kimi/prep.py",
+        "src/trader_harness/supervisor/attest_output.py",
+        "src/trader_harness/supervisor/runner.py",
+        "tests/unit/brain/test_cli_parsers_prepared.py",
+        "tests/unit/brain/test_prep_copilot.py",
+        "tests/unit/brain/test_prep_kimi.py",
+        "tests/unit/brain/test_prepared_runner_boundary.py",
+        "tests/unit/brain/test_specs_prepared.py"
+      ]
+    },
+    {
+      "commit": "7b4c3390b46f0aacc4e26bcae46d01ee48f605ee",
+      "paths": [
+        "deploy/router/.dockerignore",
+        "deploy/router/Dockerfile",
+        "deploy/router/brain_root_policy.py",
+        "scripts/container_checks.py",
+        "scripts/deploy/build_image_context.py",
+        "src/trader_harness/providers/copilot/prep.py",
+        "src/trader_safebox/attestd/spawn_profile.py",
+        "src/trader_safebox/data/MANIFEST.toml",
+        "tests/safebox/attestd/test_prepared_settings_policy.py",
+        "tests/unit/brain/test_prep_copilot.py",
+        "tests/unit/deploy/test_brain_prepared_settings.py",
+        "tests/unit/deploy/test_container_checks.py",
+        "tests/unit/deploy/test_image_context.py"
+      ]
+    },
+    {
+      "commit": "85b9cb68bfacab4d77152e8d9c80c7b30e2494b7",
+      "paths": [
+        "scripts/linux_cli_install_control.py",
+        "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+        "tests/unit/deploy/test_brain_status_cancel_native.py",
+        "tests/unit/scaffold/test_linux_cli_install_control.py"
+      ]
+    },
+    {
+      "commit": "d8a4db504e6cfaaaad2ce2a69d54e6507f025fa5",
+      "paths": [
+        "tests/architecture/rules/scope_brain.py",
+        "tests/unit/deploy/test_entrypoint_static.py",
+        "tests/unit/scaffold/test_p6_capability_owned_child.py",
+        "tests/unit/scaffold/test_p6_role_lock_preflight.py",
+        "tests/unit/scaffold/test_role_pidfd_wait.py"
+      ]
+    },
+    {
+      "commit": "e0322d61c20c6743b36bd09b6214060197d7bac4",
+      "paths": [
+        "deploy/router/brain_root_policy.py",
+        "scripts/linux_cli_install_control.py",
+        "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+        "tests/unit/deploy/test_brain_root_policy.py",
+        "tests/unit/deploy/test_brain_status_cancel_native.py",
+        "tests/unit/scaffold/test_linux_cli_install_control.py"
+      ]
+    }
+  ],
+  "integration": "ordinary history/by-content hunks; preserve recipient current source, manifests/pins, P7/P9 and typed interfaces; never replace whole existing files",
+  "root_policy_sha256": "f98eec40d9299a2505e6121ec5e76bd06dfb8aa16c2c5620018791082d233541",
+  "contract": {
+    "prepared": "Kimi/Copilot metadata and standalone strict decoders; SPECS4/public dispatch and operational admission stay held",
+    "settings": "closed provider/version tags kimi.pre-call.v1 for2.1.1 and copilot.pre-call.v1 for1.0.95; no caller path/override; anchored bounded nofollow policy-only reads",
+    "login_init": "after leased home identity, create-new-only canonical policy via original O_EXCL/fsync/NOREPLACE/custody; never read/copy/hash/rewrite existing credential config; retain cleanup/publish debt",
+    "packaging": "original context_files aliases brain_kimi_prep.py and brain_copilot_prep.py point to exact pure source; root0444 Docker COPY; existing source/baked measurement, V1 old scopes preserved",
+    "schema": "only approved literal review.v2 beside original brain regex; original FINAL membership and STATUS/VERSION remain",
+    "current_pins": "four CURRENT RootPolicy consumers use actual composite bytes; historical SI9B/receipts/ledgers not refreshed"
+  },
+  "source_review": "same integrated production SOURCE CLOSED0; fixtureinput OPEN1 below",
+  "evidence": {
+    "ownrepair": "DIAG-P8-PREP-D8A4-OWN-REPAIR-B:13PASS/0skip/nonqualifying",
+    "schema_owner_before": "DIAG-P6-REVIEW-V2-POLICY-BEFORE-01A23026:1FAIL/4PASS",
+    "schema_owner_after": "DIAG-P6-REVIEW-V2-POLICY-AFTER-01A23026:50PASS/0skip/nonqualifying",
+    "schema_after_archive_sha256": "cd5362757079921d365abbdf069a6575028e86787d8b7bd18e039318dcffca4e",
+    "A": {
+      "label": "QUAL-P8-ROOT-PREP-6CFA-A",
+      "status": "RED",
+      "passed": 3427,
+      "failed": 83,
+      "archive_sha256": "224d1d4d34b6cca9012ea9c07514a1509a1e59f176ea2fb1cd4429eba590f3e9"
+    },
+    "B": {
+      "label": "QUAL-P8-ROOT-PREP-6CFA-B",
+      "status": "RED",
+      "passed": 12525,
+      "failed": 86,
+      "archive_sha256": "e7afa068085c079ce0321645ff0065eded728a15e87ce6ddbb16397640da499a"
+    },
+    "identity": "both PROVEN_CLEAN_AND_UNCHANGED; owned frozen removed; archives independently SHA/CRC verified",
+    "association": "83 A failed IDs all measured parent subset;78 failures removed from85 A (77schema+COPY); B minus A exactly VEN-1/reply/Grok scope expected set",
+    "canonical_review": "p8-resume-20261201/integrated-review-97df4d0d08.json"
+  },
+  "remaining": [
+    {
+      "owner": "P8 with P6/P7 path release",
+      "status": "OPEN1",
+      "path": "tests/unit/brain/test_prep_grok.py::test_scope_adds_only_grok_and_the_exact_local_attestd_link",
+      "action": "add only two existing package-name literals to expected set; retain unknown-provider and all12 grant/restricted assertions; owner coordination pending because P7 retirement lease",
+      "candidate_patch": {
+        "path": "p8-resume-20261201/prepared-grok-scope-fixture.patch",
+        "sha256": "4c2efb8619361443444be1aab41d6aca5a286ae5fd25b456a70ac4ab42a643d1",
+        "before_sha256": "fbfc5ef162d946a248a5e56d0c659f3da6e9e78a7ee368a9ddf92a08aad7f26d",
+        "after_predicted_sha256": "b61399e7e5069fa151b2289b01efe3f3ab7bbc2f092cd5f493dc3b4d1669349e",
+        "applied": false,
+        "tests_run": false,
+        "ownership": "P6/P7 release pending; original source remains unchanged"
+      }
+    },
+    {
+      "owner": "P6",
+      "status": "OPEN",
+      "action": "83 legacy ADV12/workshop/clock/init/SI9 contracts and B VEN-1/reply closed-code integration; no blanket allowance or historical pin refresh"
+    },
+    {
+      "owner": "P6/P8 actual runtime",
+      "status": "OPEN",
+      "action": "actual IMAGE/cold/exclusive DATA/admission, native Root-positive reads/initialization, provider captures/hooks-MCP enforcement, install/server execution/three-model residency and full phase exit"
+    }
+  ],
+  "acceptance": "no whole package/IMAGE/runtime/phase GREEN; diagnostics/component passes never replace required qualification"
+}

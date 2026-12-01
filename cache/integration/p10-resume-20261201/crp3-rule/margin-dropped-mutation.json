@@ -1,0 +1,127 @@
+{
+ "schema": "p10-crp3-named-mutation/1",
+ "controller_input": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\run_surge_params_bounds_mutation.py",
+  "sha256": "5431ccc37016d779f3b3be89236dba1bdae541a38f3a9969060afdcaf857b1a8"
+ },
+ "positive_controller_input": {
+  "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p10-crp3-run\\run_crp3_rule_diagnostic.py",
+  "sha256": "461e9412cb2b71eb0bd5a6ad2252944a659bc7263270af0f786e3faabdd0a191"
+ },
+ "status": "KILLED_EXPECTED_ASSERTION_ARCHIVED_CLEANED",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "MUT-P10-CRP3-MARGIN-DROPPED-XB",
+ "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_s5_up_does_not_replace_the_own_margin_condition",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-rule\\crp3-margin-dropped-mutant-source",
+ "branch": "codex/p10-crp3-margin-dropped-mutant-e4de",
+ "control": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-rule\\results.json",
+  "sha256": "d6344bfd1a2784403492faefb606fb8d4ad09ba02ea6256963aa31fe3dd22579",
+  "head": "16f11b17df4c65783bc2cfe36c1ef8fa9f21b4c7",
+  "tree": "a12da5c7e7102629d3ff327607745f8f04f9b631",
+  "archive_sha256": "16422bad417ce3990ccda615819a8d41158ae05d658e8ab63b32878df37e9efa",
+  "outcomes": {
+   "passed": 43
+  },
+  "pinned_passed": 43,
+  "case_basis": "close101.4 is above plainhigh101 but below101+.25*2 margin; expected TRUE-vs-FALSE at the existing named assertion.",
+  "review_association": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\review-crp3-rule-current.json",
+   "sha256": "11c7cee10d6c3fdba9d228a99b4ab40ea9515112d7c954b1c25709aef493375a",
+   "carrier_head": "16f11b17df4c65783bc2cfe36c1ef8fa9f21b4c7",
+   "carrier_tree": "a12da5c7e7102629d3ff327607745f8f04f9b631",
+   "authority": "Root-supplied source/review association; no inferred runtime or phase approval"
+  }
+ },
+ "test_sha256_unchanged": "d6b8a5c7d51dc75ed30aa8055bd80ae66bf466201f2c750d524464cde38ce710",
+ "worktree_removed": true,
+ "mutation_id": "LR-10/2(a): crp3 margin dropped",
+ "subject_scope": "crp3 own channel/margin clause only",
+ "whole_rule_catalogue_accepted": false,
+ "known_open": "Only the named crp3 clause is under mutation. Model/runtime/caller activation, native PAPER/recovery, other filters/full catalogue and whole-phase acceptance remain OPEN.",
+ "head": "7306e72798175b02a481cc25d9e9531cb7536251",
+ "tree": "ffa98f25a38cbbf2c0693811a5ff616bab138c0b",
+ "before": {
+  "utc": "2026-12-01T19:57:46Z",
+  "head": "7306e72798175b02a481cc25d9e9531cb7536251",
+  "tree": "ffa98f25a38cbbf2c0693811a5ff616bab138c0b",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2838,
+  "tracked_index_sha256": "f21e0b6a624e9f46622d21063507762c227ce36f65b10ab5376dd10119bc4afc"
+ },
+ "source_before_sha256": "a620903bb5158cbee616b7f0577cf525b7a3d13d4a80d7b8b8f9aceca563fa35",
+ "source_after_sha256": "06741fd644d56ec79972802b77c9191a23c9d726d652d070ee813371c194aa27",
+ "exact_edits": [
+  {
+   "before": "        threshold = prior_high + self.k_f * primitives.classes.atr_ref",
+   "after": "        threshold = prior_high"
+  }
+ ],
+ "expected_assertion_line": 135,
+ "expected_failure_nodes": [
+  "tests/unit/rules/test_crp3_rule_spec.py::test_s5_up_does_not_replace_the_own_margin_condition"
+ ],
+ "expected_assertion_source": "rule(version()).evaluate_closed_bar(data, moment) is Tri.FALSE",
+ "expected_assertion_spellings": [
+  "E   AssertionError: assert <Tri.TRUE: 'TRUE'> is <Tri.FALSE: 'FALSE'>",
+  "E   assert <Tri.TRUE: 'TRUE'> is <Tri.FALSE: 'FALSE'>"
+ ],
+ "expected_remaining_rows": "One unchanged existing named test selected; no fixture/test/golden edits",
+ "after": {
+  "utc": "2026-12-01T19:59:50Z",
+  "head": "7306e72798175b02a481cc25d9e9531cb7536251",
+  "tree": "ffa98f25a38cbbf2c0693811a5ff616bab138c0b",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2838,
+  "tracked_index_sha256": "f21e0b6a624e9f46622d21063507762c227ce36f65b10ab5376dd10119bc4afc"
+ },
+ "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "actual_exit": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "failures": [
+  {
+   "id": "tests/unit/rules/test_crp3_rule_spec.py::test_s5_up_does_not_replace_the_own_margin_condition",
+   "kind": "failed",
+   "fingerprint": "5eb20c3b7644bd9f5ab1a6d8116bf9981b2705ae43a38ebd184b1dd8f3036166",
+   "lines": [
+    "E   AssertionError: assert <Tri.TRUE: 'TRUE'> is <Tri.FALSE: 'FALSE'>",
+    "E    +  where <Tri.TRUE: 'TRUE'> = evaluate_closed_bar([Candle(symbol='ETHUSDT', timeframe=<Timeframe.H1: '1h'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=0, close_time_ms=3599999, open=Decimal('100'), high=Decimal('101'), low=Decimal('99'), close=Decimal('100'), volume=Decimal('0'), quote_volume=Decimal('0'), trades=0, taker_buy_volume=Decimal('0'), taker_",
+    "E    +    where evaluate_closed_bar = Crp3RuleSpec(plan=PlanSpec(origin=<PlanOrigin.RULE: 'RULE'>, lineage_id='crp3_breakout_volume', symbol='ETHUSDT', side=<PositionDirection.LONG: 'LONG'>, action=<PlanAction.ENTRY: 'ENTRY'>, authority=<AuthorityKind.ARMING: 'ARMING'>, created_at_ms=1791999960000, activated_at_ms=1791999960000, valid_until_ms=1792000560000, max_entries=1, arm=(), arm_window_s=0, ",
+    "E    +      where Crp3RuleSpec(plan=PlanSpec(origin=<PlanOrigin.RULE: 'RULE'>, lineage_id='crp3_breakout_volume', symbol='ETHUSDT', side=<PositionDirection.LONG: 'LONG'>, action=<PlanAction.ENTRY: 'ENTRY'>, authority=<AuthorityKind.ARMING: 'ARMING'>, created_at_ms=1791999960000, activated_at_ms=1791999960000, valid_until_ms=1792000560000, max_entries=1, arm=(), arm_window_s=0, trigger_all=(Predica",
+    "E    +        where RuleVersion(rule_version_id='rv_00000000000000000000000000', version_label='v1.0', release_id='release-observed', lineage_id='crp3_breakout_volume', parent_rule_version_id=None, change_class='MAJOR', params=(ParamValue(name='k_f', value=Decimal('0.25')), ParamValue(name='n', value=Decimal('20'))), spec_hash='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', obj",
+    "E    +  and   <Tri.FALSE: 'FALSE'> = Tri.FALSE"
+   ]
+  }
+ ],
+ "skips": {},
+ "deselected": 0,
+ "actual_failure_fingerprints": [
+  "5eb20c3b7644bd9f5ab1a6d8116bf9981b2705ae43a38ebd184b1dd8f3036166"
+ ],
+ "raw_log_sha256": "12281b31823fecc1aa4566f1003bcbfbfa70febabd32c7de283d7c7676a206a4",
+ "actual_assertion_location": "tests/unit/rules/test_crp3_rule_spec.py:135: in test_s5_up_does_not_replace_the_own_margin_condition",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 96528,
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\MUT-P10-CRP3-MARGIN-DROPPED-XB.zip",
+ "archive_sha256": "582699b53cbc4ee306d6e5156d9b102d88351454b0cc9fe1dca2599e5dce8397",
+ "archive_crc_and_source_bytes_verified": true,
+ "archive_member_sha256": {
+  "workflow/diagnostic.json": "b0a6f05b508f8a3dd926cf7c791c3103c53274f8abe7eddc2349418ac9a81284",
+  "workflow/diagnostic.process.json": "3ccc51cf262200e519f20330f3823388b0cc3a4ba9c2e22a5e0cea113a9cc6b0",
+  "workflow/diagnostic.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "workflow/diagnostic.stdout.txt": "fbbc4e0cbca768ce8b142a94e1903b2d83ee0401a2ed71e392ac9e241d99735a",
+  "workflow/mutation-association.json": "853ebcbb68a4ce8e8dfac35fe975d37ade58f7dbbdf574cdfa032691ad129b42",
+  "linux-gate/run-0001/pytest-B.log": "12281b31823fecc1aa4566f1003bcbfbfa70febabd32c7de283d7c7676a206a4",
+  "linux-gate/run-0001/summary.json": "af456e0bf03826ab61804b4738ef85fbe70b4d399edfed2147abd0fbd37da0d4"
+ },
+ "expected_failure_fingerprints": [
+  "5eb20c3b7644bd9f5ab1a6d8116bf9981b2705ae43a38ebd184b1dd8f3036166"
+ ],
+ "cleanup_method": "official qualify.cleanup",
+ "retained_commit_ref": "refs/heads/codex/p10-crp3-margin-dropped-mutant-e4de"
+}

@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P8-PREP-D8A4-OWN-REPAIR-B",
+ "head": "d8a4db504e6cfaaaad2ce2a69d54e6507f025fa5",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T19:30:07.373379+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 127800,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 76.2,
+   "tail": "{\"files\": 3022, \"directories\": 213, \"skipped\": 0}",
+   "files": 3022,
+   "directories": 213,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 32.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 13
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

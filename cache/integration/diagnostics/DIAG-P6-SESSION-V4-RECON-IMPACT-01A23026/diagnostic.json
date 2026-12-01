@@ -1,0 +1,49 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-SESSION-V4-RECON-IMPACT-01A23026",
+ "leg": "B",
+ "target": "x86",
+ "router_reason": "",
+ "head": "a2af7f243706cf1e65d9060b357b570b0017be95",
+ "status_before": [
+  " M deploy/router/supervisor_image.py",
+  " M src/trader/adapters/base/sbox_verbs.py",
+  " M src/trader/adapters/base/user_stream.py",
+  " M src/trader/sys/service/execution_bootstrap.py",
+  " M src/trader/sys/service/sbox_channel.py",
+  " M src/trader_safebox/data/MANIFEST.toml",
+  " M src/trader_safebox/gate/relay.py",
+  " M src/trader_safebox/gate/websock.py",
+  " M tests/unit/deploy/test_image_channel_profile.py",
+  " M tests/unit/service/test_sbox_ceiling_client.py",
+  " M tests/unit/service/test_sbox_channel.py",
+  "?? src/trader/sys/service/native_venue_stream.py",
+  "?? tests/safebox/gate/test_relay_session_liveness.py",
+  "?? tests/unit/service/test_native_liveness_integration.py",
+  "?? tests/unit/service/test_native_seed_failure_port.py",
+  "?? tests/unit/service/test_native_venue_stream.py"
+ ],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P6-SESSION-V4-RECON-IMPACT-01A23026: pytest-B: 3 finding(s)"
+ ],
+ "status_after": [
+  " M deploy/router/supervisor_image.py",
+  " M src/trader/adapters/base/sbox_verbs.py",
+  " M src/trader/adapters/base/user_stream.py",
+  " M src/trader/sys/service/execution_bootstrap.py",
+  " M src/trader/sys/service/sbox_channel.py",
+  " M src/trader_safebox/data/MANIFEST.toml",
+  " M src/trader_safebox/gate/relay.py",
+  " M src/trader_safebox/gate/websock.py",
+  " M tests/unit/deploy/test_image_channel_profile.py",
+  " M tests/unit/service/test_sbox_ceiling_client.py",
+  " M tests/unit/service/test_sbox_channel.py",
+  "?? src/trader/sys/service/native_venue_stream.py",
+  "?? tests/safebox/gate/test_relay_session_liveness.py",
+  "?? tests/unit/service/test_native_liveness_integration.py",
+  "?? tests/unit/service/test_native_seed_failure_port.py",
+  "?? tests/unit/service/test_native_venue_stream.py"
+ ],
+ "head_after": "a2af7f243706cf1e65d9060b357b570b0017be95"
+}

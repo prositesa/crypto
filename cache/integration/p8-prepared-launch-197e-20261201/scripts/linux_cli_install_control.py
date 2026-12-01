@@ -43,7 +43,7 @@ SOURCE_PINS = {
         "54b9cc696d01f53487be59bedb65e79aee30adc9bd79c22b6e185ac28e2e5326"
     ),
     "deploy/router/brain_root_policy.py": (
-        "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c"
+        "f98eec40d9299a2505e6121ec5e76bd06dfb8aa16c2c5620018791082d233541"
     ),
     "deploy/router/brain_spawn_helper.py": (
         "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1"

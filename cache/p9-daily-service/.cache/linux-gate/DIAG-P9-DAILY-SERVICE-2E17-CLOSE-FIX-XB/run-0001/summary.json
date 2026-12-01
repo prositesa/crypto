@@ -1,0 +1,82 @@
+{
+ "label": "DIAG-P9-DAILY-SERVICE-2E17-CLOSE-FIX-XB",
+ "head": "2e172c0f840e97e254d4d40a231f272703b843a8",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_brain_daily_snapshots.py::test_owned_market_task_io_failure_survives_service_close_and_all_cleanup",
+  "failed: tests/unit/service/test_brain_daily_snapshots.py::test_context_identity_port_returns_same_publisher_reader_without_measuring",
+  "failed: tests/unit/service/test_brain_canary_schedule.py::test_failed_automatic_task_still_retires_genuine_owned_market_task",
+  "failed: tests/unit/service/test_brain_status_listener.py::test_real_production_factory_same_owner_order_and_all_owners_released_even_on_swap[True]"
+ ],
+ "started_utc": "2026-12-01T19:57:18.726709+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 243480,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 87.9,
+   "tail": "{\"files\": 3045, \"directories\": 215, \"skipped\": 0}",
+   "files": 3045,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 33.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 14
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_brain_daily_snapshots.py::test_owned_market_task_io_failure_survives_service_close_and_all_cleanup",
+      "kind": "failed",
+      "fingerprint": "825d056f8be8c49bdf5d56716b699919ad920475a108b55db57edd45a4b96f85",
+      "lines": [
+       "E   OSError: declared market notification IO failure"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_daily_snapshots.py::test_context_identity_port_returns_same_publisher_reader_without_measuring",
+      "kind": "failed",
+      "fingerprint": "1f85bd9e3d4679a0b79be5d4cf4555e4b4bd8852f43f0cdf499cfc3d0d3afd4c",
+      "lines": [
+       "E   ValueError: STATUS_CURRENT_RPC_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_canary_schedule.py::test_failed_automatic_task_still_retires_genuine_owned_market_task",
+      "kind": "failed",
+      "fingerprint": "0d6d4f13809efd526c41563675d1aca3982a3a27c7d67be3dc215f68f8d87ca9",
+      "lines": [
+       "E   AssertionError: assert False",
+       "E    +  where False = <built-in method cancelled of _asyncio.Task object at 0x?>()",
+       "E    +    where <built-in method cancelled of _asyncio.Task object at 0x?> = <Task finished name='Task-118' coro=<BrainService._market_events() done, defined at /work/src/trader/sys/service/brain.py:N> result=None>.cancelled"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_status_listener.py::test_real_production_factory_same_owner_order_and_all_owners_released_even_on_swap[True]",
+      "kind": "failed",
+      "fingerprint": "0aae423fb13ef1bfd0a9a0af154648106ee8a0e0fb3bdc312ae4c8a692ff412e",
+      "lines": [
+       "E   trader.agent.brain.runtime.RuntimeRefusedError: STATUS_CURRENT_LISTENER_UNAVAILABLE"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

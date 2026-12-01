@@ -1,0 +1,86 @@
+{
+ "label": "DIAG-P9-DAILY-SERVICE-A2B5-CLOSE-OLD-XB",
+ "head": "a2b5a8b193c4fdb7bf882c7cda9bd207909023b1",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_brain_daily_snapshots.py::test_repeated_service_close_retains_the_same_observed_market_error",
+  "failed: tests/unit/service/test_brain_daily_snapshots.py::test_service_close_joiners_retain_owned_cleanup_and_its_original_error[none]",
+  "failed: tests/unit/service/test_brain_daily_snapshots.py::test_service_close_joiners_retain_owned_cleanup_and_its_original_error[initiator]",
+  "failed: tests/unit/service/test_brain_daily_snapshots.py::test_service_close_joiners_retain_owned_cleanup_and_its_original_error[joiner]"
+ ],
+ "started_utc": "2026-12-01T19:43:11.981616+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 224440,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 35.0,
+   "tail": "{\"files\": 3045, \"directories\": 215, \"skipped\": 0}",
+   "files": 3045,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 16.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_brain_daily_snapshots.py::test_repeated_service_close_retains_the_same_observed_market_error",
+      "kind": "failed",
+      "fingerprint": "13dd61ae4eb70b58f4b1debf60bd9f41899013c6a825e8535bc543f0afc68c1e",
+      "lines": [
+       "E   Failed: DID NOT RAISE OSError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_daily_snapshots.py::test_service_close_joiners_retain_owned_cleanup_and_its_original_error[none]",
+      "kind": "failed",
+      "fingerprint": "7ed0bf49d6da620cf14dc5db165c6a72de480613f65764f5540d90921ca92598",
+      "lines": [
+       "E   AssertionError: assert not True",
+       "E    +  where True = <built-in method done of _asyncio.Task object at 0x?>()",
+       "E    +    where <built-in method done of _asyncio.Task object at 0x?> = <Task finished name='Task-14' coro=<test_service_close_joiners_retain_owned_cleanup_and_its_original_error.<locals>.run.<locals>.join_close() done, defined at /work/tests/unit/service/test_brain_daily_snapshots.py:N> result=None>.done"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_daily_snapshots.py::test_service_close_joiners_retain_owned_cleanup_and_its_original_error[initiator]",
+      "kind": "failed",
+      "fingerprint": "b7d9d2c475f0b61b5630bf619a7d95f1aba0f8c9e451dd28a2b0051837b13dff",
+      "lines": [
+       "E   AssertionError: assert not True",
+       "E    +  where True = <built-in method done of _asyncio.Task object at 0x?>()",
+       "E    +    where <built-in method done of _asyncio.Task object at 0x?> = <Task finished name='Task-24' coro=<test_service_close_joiners_retain_owned_cleanup_and_its_original_error.<locals>.run.<locals>.join_close() done, defined at /work/tests/unit/service/test_brain_daily_snapshots.py:N> result=None>.done"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_daily_snapshots.py::test_service_close_joiners_retain_owned_cleanup_and_its_original_error[joiner]",
+      "kind": "failed",
+      "fingerprint": "5a268de13631573f93669aee4f1c5d33145c6e2e1cbb5c7c9dbc30ebd0a43307",
+      "lines": [
+       "E   AssertionError: assert not True",
+       "E    +  where True = <built-in method done of _asyncio.Task object at 0x?>()",
+       "E    +    where <built-in method done of _asyncio.Task object at 0x?> = <Task finished name='Task-34' coro=<test_service_close_joiners_retain_owned_cleanup_and_its_original_error.<locals>.run.<locals>.join_close() done, defined at /work/tests/unit/service/test_brain_daily_snapshots.py:N> result=None>.done"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

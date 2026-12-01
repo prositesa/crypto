@@ -1,0 +1,28 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_management_horizon_pacing.py::test_paced_management_retires_at_original_cap_before_budget_retry tests/unit/brain/test_record_v2.py::test_v2_brain_admin_records_the_plan_of_an_added_account_and_v1_stays_readable tests/unit/domain/test_brain_records_installation.py::test_installation_original_codec_has_independent_bytes_and_chain_goldens
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_management_horizon_pacing.py::test_paced_management_retires_at_original_cap_before_budget_retry", "kind": "failed", "fingerprint": "c5978565385a019a8e266efedc98ed15132503ba432a86bc3e14cc71a89c583f", "lines": ["E   AssertionError: original management cap expired while the real budget retry kept its row open", "E   assert None is not None"]}
+..                                                                      [100%]
+=================================== FAILURES ===================================
+______ test_paced_management_retires_at_original_cap_before_budget_retry _______
+tests/unit/brain/test_management_horizon_pacing.py:181: in test_paced_management_retires_at_original_cap_before_budget_retry
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_management_horizon_pacing.py:176: in run
+    assert observed_refusal is not None, (
+E   AssertionError: original management cap expired while the real budget retry kept its row open
+E   assert None is not None
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_management_horizon_pacing.py::test_paced_management_retires_at_original_cap_before_budget_retry
+1 failed, 2 passed in 92.90s (0:01:32)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T19:57:04.953077+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 113716, "steps": {"snapshot": {"exit": 0, "seconds": 80.7, "tail": "{\"files\": 3008, \"directories\": 214, \"skipped\": 0}", "files": 3008, "directories": 214, "skipped": 0}, "install": {"exit": 0, "seconds": 3.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 95.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_management_horizon_pacing.py::test_paced_management_retires_at_original_cap_before_budget_retry", "kind": "failed", "fingerprint": "c5978565385a019a8e266efedc98ed15132503ba432a86bc3e14cc71a89c583f", "lines": ["E   AssertionError: original management cap expired while the real budget retry kept its row open", "E   assert None is not None"]}], "skips": {}, "skip_ids": {}}}}}

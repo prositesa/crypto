@@ -1,0 +1,37 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-NATIVE-SESSION-LIVENESS-AFTER-01A23026",
+ "leg": "B",
+ "target": "x86",
+ "router_reason": "",
+ "head": "a2af7f243706cf1e65d9060b357b570b0017be95",
+ "status_before": [
+  " M src/trader/adapters/base/sbox_verbs.py",
+  " M src/trader/adapters/base/user_stream.py",
+  " M src/trader/sys/service/execution_bootstrap.py",
+  " M src/trader_safebox/gate/relay.py",
+  " M src/trader_safebox/gate/websock.py",
+  "?? src/trader/sys/service/native_venue_stream.py",
+  "?? tests/safebox/gate/test_relay_session_liveness.py",
+  "?? tests/unit/service/test_native_liveness_integration.py",
+  "?? tests/unit/service/test_native_seed_failure_port.py",
+  "?? tests/unit/service/test_native_venue_stream.py"
+ ],
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-NATIVE-SESSION-LIVENESS-AFTER-01A23026: pytest-B"
+ ],
+ "status_after": [
+  " M src/trader/adapters/base/sbox_verbs.py",
+  " M src/trader/adapters/base/user_stream.py",
+  " M src/trader/sys/service/execution_bootstrap.py",
+  " M src/trader_safebox/gate/relay.py",
+  " M src/trader_safebox/gate/websock.py",
+  "?? src/trader/sys/service/native_venue_stream.py",
+  "?? tests/safebox/gate/test_relay_session_liveness.py",
+  "?? tests/unit/service/test_native_liveness_integration.py",
+  "?? tests/unit/service/test_native_seed_failure_port.py",
+  "?? tests/unit/service/test_native_venue_stream.py"
+ ],
+ "head_after": "a2af7f243706cf1e65d9060b357b570b0017be95"
+}

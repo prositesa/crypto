@@ -1,0 +1,112 @@
+{
+ "schema": "p10-m10-50-crp3-kf-bounds-mutation/1",
+ "controller_input": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\run_surge_params_bounds_mutation.py",
+  "sha256": "5431ccc37016d779f3b3be89236dba1bdae541a38f3a9969060afdcaf857b1a8",
+  "authority": "Root-approved canonical5431 lifecycle, derived only for the new crp3 k_f subject"
+ },
+ "status": "EXPECTED_KILL_OBSERVED",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "MUT-P10-M10-50-CRP3-KF-BOUNDS-XB",
+ "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_k_f_bounds_and_grid_use_the_shared_spec",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-rule\\kf-bounds-mutant-source",
+ "branch": "codex/p10-crp3-kf-bounds-mutant-e4de",
+ "control": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-rule\\results.json",
+  "sha256": "d6344bfd1a2784403492faefb606fb8d4ad09ba02ea6256963aa31fe3dd22579",
+  "head": "16f11b17df4c65783bc2cfe36c1ef8fa9f21b4c7",
+  "tree": "a12da5c7e7102629d3ff327607745f8f04f9b631",
+  "archive_sha256": "16422bad417ce3990ccda615819a8d41158ae05d658e8ab63b32878df37e9efa",
+  "outcomes": {
+   "passed": 43
+  },
+  "case_basis": "Existing three-value k_f bounds/grid case in identical43-pass whole-file control; only this new caller contains refusal disabled; pinned table/n/rv/lineage/side and constructors remain; no whole RuleCatalogue acceptance",
+  "review_association": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\review-crp3-rule-current.json",
+   "sha256": "11c7cee10d6c3fdba9d228a99b4ab40ea9515112d7c954b1c25709aef493375a",
+   "carrier_head": "16f11b17df4c65783bc2cfe36c1ef8fa9f21b4c7",
+   "carrier_tree": "a12da5c7e7102629d3ff327607745f8f04f9b631",
+   "authority": "Root-supplied source/review association; no inferred runtime or phase approval"
+  }
+ },
+ "test_sha256_unchanged": "d6b8a5c7d51dc75ed30aa8055bd80ae66bf466201f2c750d524464cde38ce710",
+ "worktree_removed": false,
+ "mutation_id": "M10-50",
+ "subject_scope": "New crp3 k_f selected-value bounds/grid caller only; model/runtime/native/full RuleCatalogue/phase scope OPEN",
+ "whole_rule_catalogue_accepted": false,
+ "head": "4c1af306cdb4f96552d9748906f8e9d55978ae39",
+ "tree": "ad0e26ceeb0988193d4445b55eb16b4ecefe0cb2",
+ "before": {
+  "utc": "2026-12-01T20:19:38Z",
+  "head": "4c1af306cdb4f96552d9748906f8e9d55978ae39",
+  "tree": "ad0e26ceeb0988193d4445b55eb16b4ecefe0cb2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2838,
+  "tracked_index_sha256": "c1ca7f314e99104b4f51404faa707e6f982025611beacd15815175c9988cc1f2"
+ },
+ "source_before_sha256": "a620903bb5158cbee616b7f0577cf525b7a3d13d4a80d7b8b8f9aceca563fa35",
+ "source_after_sha256": "b2f1ce56a53a7eafc3ff5e42d35edc090bda22abc0da35cb2ad5576586408311",
+ "exact_edit": {
+  "before": "        if not self.registration.contains(values[K_F]):",
+  "after": "        if False:"
+ },
+ "expected_assertion_line": 236,
+ "expected_failure_nodes": [
+  "tests/unit/rules/test_crp3_rule_spec.py::test_k_f_bounds_and_grid_use_the_shared_spec[-0.05]",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_k_f_bounds_and_grid_use_the_shared_spec[0.55]",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_k_f_bounds_and_grid_use_the_shared_spec[0.26]"
+ ],
+ "expected_remaining_rows": "Only existing negative/out-of-range/off-grid k_f rows selected; Fraction accepts all three when this new consumer contains check alone is disabled",
+ "after": {
+  "utc": "2026-12-01T20:21:26Z",
+  "head": "4c1af306cdb4f96552d9748906f8e9d55978ae39",
+  "tree": "ad0e26ceeb0988193d4445b55eb16b4ecefe0cb2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2838,
+  "tracked_index_sha256": "c1ca7f314e99104b4f51404faa707e6f982025611beacd15815175c9988cc1f2"
+ },
+ "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "actual_exit": 1,
+ "outcomes": {
+  "failed": 3
+ },
+ "failures": [
+  {
+   "id": "tests/unit/rules/test_crp3_rule_spec.py::test_k_f_bounds_and_grid_use_the_shared_spec[-0.05]",
+   "kind": "failed",
+   "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+   "lines": [
+    "E   Failed: DID NOT RAISE ValueError"
+   ]
+  },
+  {
+   "id": "tests/unit/rules/test_crp3_rule_spec.py::test_k_f_bounds_and_grid_use_the_shared_spec[0.55]",
+   "kind": "failed",
+   "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+   "lines": [
+    "E   Failed: DID NOT RAISE ValueError"
+   ]
+  },
+  {
+   "id": "tests/unit/rules/test_crp3_rule_spec.py::test_k_f_bounds_and_grid_use_the_shared_spec[0.26]",
+   "kind": "failed",
+   "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+   "lines": [
+    "E   Failed: DID NOT RAISE ValueError"
+   ]
+  }
+ ],
+ "skips": {},
+ "deselected": 0,
+ "actual_failure_fingerprints": [
+  "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+  "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+  "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17"
+ ],
+ "raw_log_sha256": "71cbbb480ac18e7acc2217d866d36d7c6af921a86587209131e356fd6283e0d1",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 96044
+}

@@ -1,0 +1,30 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_native_liveness_integration.py tests/unit/service/test_native_venue_stream.py tests/unit/adapters/binance/test_user_stream.py::test_si5_relay_loopback_delivers_fakebinance_frames_and_gaps tests/unit/adapters/binance/test_user_stream.py::test_si5_gate_read_loopback_a_full_page_splits_and_an_over_cap_body_fails_closed[False] tests/unit/adapters/bybit/test_user_stream.py::test_si5_relay_loopback_delivers_bybit_frames_and_gaps tests/unit/service/test_sbox_channel.py::test_native_profile_exposes_session_scope_only_for_v4 tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256
+..................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files", "kind": "failed", "fingerprint": "8390b872bd32cdbd3af6259bd1c67b3cedff793132f586ec9c2aa0c6594e342c", "lines": ["E   AssertionError: files missing from MANIFEST.toml", "E   assert ['tests/safebox/consent/test_ceiling_view_wire.py', 'tests/safebox/guard/test_guard_fact_channel.py', 'tests/safebox/guard/test_guard_fact_stream.py'] == []", "E", "E     Left contains 3 more items, first extra item: 'tests/safebox/consent/test_ceiling_view_wire.py'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'tests/safebox/consent/test_ceiling_view_wire.py',", "E     +     'tests/safebox/guard/test_guard_fact_channel.py',", "E     +     'tests/safebox/guard/test_guard_fact_stream.py',", "E     + ]"]}
+.                                                     [100%]
+=================================== FAILURES ===================================
+______________ test_the_manifest_lists_exactly_the_safe_box_files ______________
+tests/safebox/frozen/test_boundary.py:239: in test_the_manifest_lists_exactly_the_safe_box_files
+    assert sorted(on_disk - set(rows)) == [], "files missing from MANIFEST.toml"
+E   AssertionError: files missing from MANIFEST.toml
+E   assert ['tests/safebox/consent/test_ceiling_view_wire.py', 'tests/safebox/guard/test_guard_fact_channel.py', 'tests/safebox/guard/test_guard_fact_stream.py'] == []
+E     
+E     Left contains 3 more items, first extra item: 'tests/safebox/consent/test_ceiling_view_wire.py'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'tests/safebox/consent/test_ceiling_view_wire.py',
+E     +     'tests/safebox/guard/test_guard_fact_channel.py',
+E     +     'tests/safebox/guard/test_guard_fact_stream.py',
+E     + ]
+=========================== short test summary info ============================
+FAILED tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files
+1 failed, 19 passed in 11.59s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T20:18:32.499835+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 234796, "steps": {"snapshot": {"exit": 0, "seconds": 31.0, "tail": "{\"files\": 3028, \"directories\": 211, \"skipped\": 0}", "files": 3028, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 14.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 19}, "deselected": 0, "failures": [{"id": "tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files", "kind": "failed", "fingerprint": "8390b872bd32cdbd3af6259bd1c67b3cedff793132f586ec9c2aa0c6594e342c", "lines": ["E   AssertionError: files missing from MANIFEST.toml", "E   assert ['tests/safebox/consent/test_ceiling_view_wire.py', 'tests/safebox/guard/test_guard_fact_channel.py', 'tests/safebox/guard/test_guard_fact_stream.py'] == []", "E", "E     Left contains 3 more items, first extra item: 'tests/safebox/consent/test_ceiling_view_wire.py'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'tests/safebox/consent/test_ceiling_view_wire.py',", "E     +     'tests/safebox/guard/test_guard_fact_channel.py',", "E     +     'tests/safebox/guard/test_guard_fact_stream.py',", "E     + ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files
+RED DIAG-P6-SESSION-V4-RETIRE-AFTER-01A23026: pytest-B: 2 finding(s)

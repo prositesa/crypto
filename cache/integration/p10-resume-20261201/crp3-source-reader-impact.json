@@ -1,0 +1,151 @@
+{
+  "schema": "p10.crp3-source-reader-impact.v1",
+  "review": "Same integrated independent P10 review; bounded impact of added CRP3 leaf on existing static source consumers",
+  "reviewer": "/root/p10_integrated_review",
+  "verdict": "BOUNDED_TEN_NODES_BOTH_LEGS",
+  "source_head": "16f11b17df4c65783bc2cfe36c1ef8fa9f21b4c7",
+  "source_tree": "a12da5c7e7102629d3ff327607745f8f04f9b631",
+  "source_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p10-l0-current-e4de",
+  "git_identity_basis": "Root supplied actual real-owner clean commit/tree; reviewer independently read public filesystem bytes only. No Git/hidden objects/trust override.",
+  "source_review_initial_sha256": "11c7cee10d6c3fdba9d228a99b4ab40ea9515112d7c954b1c25709aef493375a",
+  "initial_source_review_unchanged": true,
+  "sha256": {
+    "src/trader_domain/rule_specs.py": "a620903bb5158cbee616b7f0577cf525b7a3d13d4a80d7b8b8f9aceca563fa35",
+    "tests/unit/rules/test_crp3_rule_spec.py": "d6b8a5c7d51dc75ed30aa8055bd80ae66bf466201f2c750d524464cde38ce710",
+    "tests/unit/rules/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tests/architecture/test_source_text.py": "459e7f3358c16c7e0173e017a3dd6c08168edddc55ac682ace1d027191d17a70",
+    "tests/architecture/test_tripwires.py": "065d30d6da22ad959f6f34436fed36d7973ce3636175a830285c34122fb19fe2",
+    "tests/architecture/test_plans_static.py": "d9cbe547a9244e712eb22b436584b086386af6adab3875dce077050dbf2efb49",
+    "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+    "tests/architecture/rules/plans_static.py": "ef09ef867fe57acdb1fb6e34f6a6d81aadbc4e92337e5f918bf6c0591ff8a4fa",
+    "tests/architecture/rules/mojibake.py": "93ed1c8715d61299db65ca575e6e2627f2f10d0f7a94a0bd0cff412f1cf31804",
+    "tests/architecture/rules/clock.py": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60",
+    "tests/architecture/rules/encoding.py": "c8af4b5134789f055d59804e39a1c71b77ab69548e8398408816a1e862cf6f1e",
+    "tests/architecture/rules/money.py": "7d5138bd07fe3faebddf22a603a6bcf18eaefe1f8d63daa806a127f89459000d",
+    "tests/architecture/rules/hygiene.py": "1307a17cb381f45fa4ab5886de9ffc5baf9da9cbf42286d6dea23afd5ea9bad6",
+    "tests/architecture/rules/scope.py": "7727d46ed3b43574b6fe8c5281111eb82ba3302476456aff0c7082784b259dd9",
+    "tests/conftest.py": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "src/trader/config/keys.py": "ab03a6b2400b2aa9b03368b764b6ba42844e04fb110a7c17b6e4541fa50e6959"
+  },
+  "selectors_exact": [
+    "tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src",
+    "tests/architecture/test_tripwires.py::test_e7_software_live_lock_construction_is_confined_to_its_factory",
+    "tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures"
+  ],
+  "legs": {
+    "B": [
+      "tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page",
+      "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src",
+      "tests/architecture/test_tripwires.py::test_e7_software_live_lock_construction_is_confined_to_its_factory",
+      "tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures"
+    ],
+    "A": [
+      "tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page",
+      "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src",
+      "tests/architecture/test_tripwires.py::test_e7_software_live_lock_construction_is_confined_to_its_factory",
+      "tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures"
+    ]
+  },
+  "B_rationale": "The added product AST and test texts are new actual inputs to these existing real-tree content checks. Synthetic scanner fixtures, enum fixtures, grant tables and unrelated fixed-source fixtures have unchanged inputs under this three-path CRP3 delta.",
+  "A_rationale": "Each selected test reads actual file bytes/text directly or through scan_files/code_texts. sources.py:69 uses path.read_bytes; source_text.py:18 uses UTF-8 read_text; tripwires suppression/live-lock scans use UTF-8 read_text. These are required encoding/file-I/O subjects as well as B content checks.",
+  "consumer_boundaries": [
+    {
+      "test": "tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page",
+      "why": "Local code_texts module fixture reads every Python file below CODE_ROOTS=(src,tests,scripts,tools); scan_mojibake examines each new source/test/init text."
+    },
+    {
+      "tests": [
+        "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+        "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8"
+      ],
+      "why": "ALL_CODE enumerates CODE_ROOTS; new source/test/init bytes reach host-clock and explicit-text-encoding AST scanners."
+    },
+    {
+      "tests": [
+        "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+        "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+        "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+        "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+        "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src",
+        "tests/architecture/test_tripwires.py::test_e7_software_live_lock_construction_is_confined_to_its_factory"
+      ],
+      "why": "SRC_CODE enumerates src; the new rule_specs AST/text reaches money, scope law, private stream, import-time state, suppression and live-lock-construction checks."
+    },
+    {
+      "test": "tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures",
+      "why": "python_files(src) then scan_files reads the new actual module. rule_specs already appears in L0_PLAN_FILES at plans_static.py:38, so its presence now activates the existing PLN checks. No membership edit or new fence is required."
+    }
+  ],
+  "exclusion_proof": [
+    {
+      "selector": "tests/architecture/test_source_text.py::test_the_scan_reads_the_characters_it_guards",
+      "proof": "The changed fixture is read but the assertions are preserved positive witnesses: M§ in fixed unchanged KEYS, and em dash/Arabic letters already literal within unchanged test_source_text.py itself. Adding ASCII CRP3 files cannot remove either within-file witness. Current witness bytes were independently read; no product execution."
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_the_encoding_scan_recognises_real_opens",
+      "proof": "Sums nonnegative independent per-file open counts and asserts total>0. No old file is removed/changed by CRP3; existing positive witness counts cannot decrease by adding files."
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+      "proof": "scope.py:1279-1281 returns grants with no matching finding. With unchanged grants and unchanged old per-file findings, adding a source file cannot remove a prior match or create a newly unused grant."
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_the_scans_look_at_real_files",
+      "proof": "Positive count/set inclusion only: SRC_CODE gains a file, existing required parent names/clock persist, and the src package initializer inventory is unchanged."
+    },
+    {
+      "group": "Package and package-docstring tests, including test_packages_that_a_later_phase_owns_are_empty",
+      "proof": "_packages() discovers only src/**/__init__.py. The new initializer is under tests, not src. rule_specs is in already allowed trader_domain, so no forbidden-package content branch gains this file; existing package initializers/tables/owned other paths are unchanged under the CRP3 delta."
+    },
+    {
+      "selector": "tests/architecture/test_plans_static.py::test_actual_present_l0_sources_are_part_of_the_declared_scan",
+      "proof": "The retained subset omits rule_specs. New-file addition preserves all old retained paths and existing membership. The actual-tree scanner above already reads rule_specs because the existing helper list includes it."
+    },
+    {
+      "group": "Other synthetic/enum/table tests and exact other-source mutation fixtures",
+      "proof": "Their literals, registrations, enumerations and fixed other-source inputs are unchanged by adding these three CRP3 paths. New real-tree source inputs are covered by the ten selected existing nodes; no whole148/194 filename replay follows merely from sharing the file."
+    }
+  ],
+  "historical_evidence_caveats": [
+    {
+      "head": "90dc974290719dfe370064bf433636014e5bdb07",
+      "tree": "a6311dfc9c3c488b1bcc48253cb2dde223439439",
+      "facts": "LE2 global DIAG B194/A194 are original90dc facts. They are not relabelled as16f11, and do not observe the newly present CRP3 AST/text."
+    },
+    {
+      "head": "e078171eca283159758bf998e14a79ff50fa247f",
+      "tree": "d722e93b80803cb2c67f278bbd1d63b7f909b5b0",
+      "facts": "Kappa membership DIAG B148/A148 remain originale078 facts. Unchanged synthetic/guard behavior may be associated as unaffected, but those old actual-tree outcomes do not cover the new CRP3 source input."
+    }
+  ],
+  "scope_limit": "This is CRP3 three-path dynamic-reader impact advice only. Other source changes since historical sources require their own evidence association; no merged-source admission or whole architecture/phase approval is inferred.",
+  "execution_status": "NO_SOURCE_READER_TESTS_EXECUTED_BY_REVIEWER; actual B/A results pending Root official diagnostic runs",
+  "qualification": "DIAGNOSTIC_NOT_QUALIFYING; formal profile/native/RuleBook/full catalogue/production/PAPER-restart/whole-phase remain OPEN",
+  "operations": {
+    "product_imports": false,
+    "tests": false,
+    "Git": false,
+    "source_edits": false,
+    "external_canonical_writes": false,
+    "only_write": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p10-crp3-run\\source-reader-impact.json"
+  }
+}

@@ -1,0 +1,9 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_sbox_policy_extended.py tests/unit/service/test_sbox_channel.py tests/unit/service/test_guard_stream_composition.py tests/unit/service/test_sbox_ceiling_client.py tests/unit/deploy/test_image_channel_profile.py::test_channel_body_is_exact_canonical_transport_data_without_permission_fields tests/unit/deploy/test_image_channel_profile.py::test_previous_extended_channel_bytes_remain_exact
+........................................................................ [ 94%]
+....                                                                     [100%]
+76 passed in 14.25s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T20:23:58.178510+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 236636, "steps": {"snapshot": {"exit": 0, "seconds": 33.2, "tail": "{\"files\": 3028, \"directories\": 211, \"skipped\": 0}", "files": 3028, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 17.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 76}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P6-SESSION-V4-POLICY-COMPAT-01A23026: pytest-B

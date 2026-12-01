@@ -1,0 +1,70 @@
+{
+ "label": "DIAG-P9-DAILY-SERVICE-A435-AFFECTED-XB",
+ "head": "a43544351fc366ed9fe0ed3a1a5acdb212049754",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_brain_daily_snapshots.py::test_context_identity_port_returns_same_publisher_reader_without_measuring",
+  "failed: tests/unit/service/test_brain_canary_schedule.py::test_failed_automatic_task_still_retires_genuine_owned_market_task"
+ ],
+ "started_utc": "2026-12-01T20:14:32.274849+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 226580,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 34.3,
+   "tail": "{\"files\": 3045, \"directories\": 215, \"skipped\": 0}",
+   "files": 3045,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 18.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 3
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_brain_daily_snapshots.py::test_context_identity_port_returns_same_publisher_reader_without_measuring",
+      "kind": "failed",
+      "fingerprint": "e9adc5adc641a15b6850d180536414621ff039afa40d5ebcffa6e4652eed34a7",
+      "lines": [
+       "E   ValueError: BRAIN_SERVER_OWNER_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_canary_schedule.py::test_failed_automatic_task_still_retires_genuine_owned_market_task",
+      "kind": "failed",
+      "fingerprint": "f7d31a5a8f4f9d964d175c2abde6a27666ed17645b789fa87b3f75f35908289a",
+      "lines": [
+       "E   AssertionError: assert ['brain'] == []",
+       "E",
+       "E     Left contains one more item: 'brain'",
+       "E",
+       "E     Full diff:",
+       "E     - []",
+       "E     + [",
+       "E     +     'brain',",
+       "E     + ]"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

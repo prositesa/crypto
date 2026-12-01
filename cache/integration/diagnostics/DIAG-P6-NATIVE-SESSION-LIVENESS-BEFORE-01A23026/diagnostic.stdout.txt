@@ -1,0 +1,38 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_native_liveness_integration.py tests/unit/service/test_native_venue_stream.py tests/unit/service/test_native_seed_failure_port.py
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_native_liveness_integration.py::test_native_s4_never_calls_a_local_attach_a_live_private_session", "kind": "failed", "fingerprint": "853c2079f98ea9c1afc02139bf52416cd9654bada400be4c7ab50482082f358a", "lines": ["E   AssertionError: assert [StreamState(kind='STREAM_STATE', stamp=EventStamp(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=11000000000, received_utc_ns=1800000000000000000, event_time_ms=None, transaction_time_ms=None), connected=True, cause=<StreamStateCause.OPENED: 'OPENED'>, fault_reas", "E", "E     Left contains one more item: StreamState(kind='STREAM_STATE', stamp=EventStamp(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=...ansaction_time_ms=None), connected=True, cause=<StreamStateCause.OPENED: 'OPENED'>, fault_reason=None, close_info=None)", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     StreamState(kind='STREAM_STATE', stamp=EventStamp(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=11000000000, received_utc_ns=1800000000000000000, event_time_ms=None, transaction_time_ms=None), connected=True, cause=<StreamStateCause.OPENED: 'OPENED'>, fault_reason=None, close_i", "E     + ]"]}
+.....                                                                   [100%]
+=================================== FAILURES ===================================
+_______ test_native_s4_never_calls_a_local_attach_a_live_private_session _______
+tests/unit/service/test_native_liveness_integration.py:120: in test_native_s4_never_calls_a_local_attach_a_live_private_session
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_liveness_integration.py:105: in scenario
+    assert premature == []
+E   AssertionError: assert [StreamState(kind='STREAM_STATE', stamp=EventStamp(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=11000000000, received_utc_ns=1800000000000000000, event_time_ms=None, transaction_time_ms=None), connected=True, cause=<StreamStateCause.OPENED: 'OPENED'>, fault_reason=None, close_info=None)] == []
+E     
+E     Left contains one more item: StreamState(kind='STREAM_STATE', stamp=EventStamp(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=...ansaction_time_ms=None), connected=True, cause=<StreamStateCause.OPENED: 'OPENED'>, fault_reason=None, close_info=None)
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     StreamState(kind='STREAM_STATE', stamp=EventStamp(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=11000000000, received_utc_ns=1800000000000000000, event_time_ms=None, transaction_time_ms=None), connected=True, cause=<StreamStateCause.OPENED: 'OPENED'>, fault_reason=None, close_info=None),
+E     + ]
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_liveness_integration.py::test_native_s4_never_calls_a_local_attach_a_live_private_session
+1 failed, 5 passed in 12.89s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T19:47:18.454749+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 228428, "steps": {"snapshot": {"exit": 0, "seconds": 97.4, "tail": "{\"files\": 3027, \"directories\": 211, \"skipped\": 0}", "files": 3027, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 16.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 5}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_liveness_integration.py::test_native_s4_never_calls_a_local_attach_a_live_private_session", "kind": "failed", "fingerprint": "853c2079f98ea9c1afc02139bf52416cd9654bada400be4c7ab50482082f358a", "lines": ["E   AssertionError: assert [StreamState(kind='STREAM_STATE', stamp=EventStamp(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=11000000000, received_utc_ns=1800000000000000000, event_time_ms=None, transaction_time_ms=None), connected=True, cause=<StreamStateCause.OPENED: 'OPENED'>, fault_reas", "E", "E     Left contains one more item: StreamState(kind='STREAM_STATE', stamp=EventStamp(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=...ansaction_time_ms=None), connected=True, cause=<StreamStateCause.OPENED: 'OPENED'>, fault_reason=None, close_info=None)", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     StreamState(kind='STREAM_STATE', stamp=EventStamp(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=11000000000, received_utc_ns=1800000000000000000, event_time_ms=None, transaction_time_ms=None), connected=True, cause=<StreamStateCause.OPENED: 'OPENED'>, fault_reason=None, close_i", "E     + ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_native_liveness_integration.py::test_native_s4_never_calls_a_local_attach_a_live_private_session
+RED DIAG-P6-NATIVE-SESSION-LIVENESS-BEFORE-01A23026: pytest-B: 2 finding(s)

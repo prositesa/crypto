@@ -1,0 +1,270 @@
+diff --git a/src/trader/recon/recon.py b/src/trader/recon/recon.py
+--- a/src/trader/recon/recon.py
++++ b/src/trader/recon/recon.py
+@@ -1523,9 +1523,10 @@
+             if recovery_deadline is None:
+                 await adoption_source.adopt_native(state, verdicts, read)
+             else:
+-                if not isinstance(adoption_source, NativePrimaryObservation):
++                primary_source: object = self._async_local
++                if not isinstance(primary_source, NativePrimaryObservation):
+                     raise ReconError("RECON_ASYNC_LOCAL_OWNER_REFUSED")
+-                await adoption_source.adopt_native(
++                await primary_source.adopt_native(
+                     state, verdicts, read, deadline_ns=recovery_deadline
+                 )
+             for item in discoveries:
+@@ -2018,6 +2019,17 @@
+             position_deadline = self._deadline()
+             positions_result = await reader.positions(None, deadline_ns=position_deadline)
+             self._capture_position_receipt(reader, positions_result, collected)
++            positions = self._capture(scope, positions_result, collected)
++            position_source: object = self._async_local
++            if isinstance(position_source, NativeAccountPositionObservation):
++                await position_source.observe_account_positions(
++                    reader,
++                    positions,
++                    collected.position_modes.get(scope),
++                    algos,
++                    local,
++                    deadline_ns=position_deadline,
++                )
+         else:
+             original_positions = []
+             for key in ordered:
+@@ -2025,17 +2037,7 @@
+                 self._capture_position_receipt(reader, original_result, collected)
+                 original_positions.append(original_result)
+             positions_result = await self._combined(original_positions)
+-        positions = self._capture(scope, positions_result, collected)
+-        source: object = self._async_local
+-        if full and isinstance(source, NativeAccountPositionObservation):
+-            await source.observe_account_positions(
+-                reader,
+-                positions,
+-                collected.position_modes.get(scope),
+-                algos,
+-                local,
+-                deadline_ns=position_deadline,
+-            )
++            positions = self._capture(scope, positions_result, collected)
+         if positions_result.snapshot is not None and positions_result.outcome.data_trustworthy:
+             for row in positions_result.snapshot:
+                 collected.positions[row.key] = row
+diff --git a/src/trader/sys/service/recon_runtime.py b/src/trader/sys/service/recon_runtime.py
+--- a/src/trader/sys/service/recon_runtime.py
++++ b/src/trader/sys/service/recon_runtime.py
+@@ -1399,9 +1399,10 @@
+             and mode.result.snapshot[0].kind is ConfigKind.POSITION_MODE
+             and mode.result.snapshot[0].dual_side_position is True
+         )
++        local_items: tuple[OrderRecord | TradeRecord, ...] = (*local.orders, *local.trades)
+         known = {
+             (item.scope, item.key)
+-            for item in (*local.orders, *local.trades)
++            for item in local_items
+             if item.state not in TERMINAL and item.state is not TradeState.CLOSED
+         }
+         keys = (
+diff --git a/src/trader_domain/recovered_primary.py b/src/trader_domain/recovered_primary.py
+--- a/src/trader_domain/recovered_primary.py
++++ b/src/trader_domain/recovered_primary.py
+@@ -115,20 +115,22 @@
+     ] = None
+ 
+     def __post_init__(self) -> None:
++        protection: object = self.protection
++        retired: object = self.retired
+         if (
+             type(self.trade_ref) is not str
+             or re.fullmatch(rf"trd_[{CROCKFORD_ALPHABET}]{{26}}", self.trade_ref) is None
+             or type(self.position) is not VenuePosition
+             or type(self.state_ver) is not int
+             or self.state_ver < 0
+-            or type(self.retired) is not bool
+-            or self.retired != (self.position.signed_quantity == 0)
++            or type(retired) is not bool
++            or retired != (self.position.signed_quantity == 0)
+             or (
+-                self.protection is not None
++                protection is not None
+                 and (
+-                    type(self.protection) is not RecoveredAccountProtection
+-                    or not self.protection.covers(self.position)
+-                    or self.stop_price != self.protection.order.trigger_price
++                    type(protection) is not RecoveredAccountProtection
++                    or not protection.covers(self.position)
++                    or self.stop_price != protection.order.trigger_price
+                 )
+             )
+             or (
+@@ -250,13 +252,14 @@
+         ):
+             raise PrimaryRecoveryError("RECOVERY_EXACT_NATIVE_MODELS_REQUIRED")
+         order = self.order
+-        if self.origin == "RECOVERED_ACCOUNT":
++        origin: object = self.origin
++        if origin == "RECOVERED_ACCOUNT":
+             if self.original_response is not None:
+                 raise PrimaryRecoveryError("RECOVERY_ACCOUNT_MUST_NOT_CLAIM_SENT")
+             if self.working_stop is not None and not self.working_stop.covers(self.position):
+                 raise PrimaryRecoveryError("RECOVERY_WORKING_STOP_DOES_NOT_COVER")
+             return
+-        if self.origin != "ORIGINAL_PRIMARY" or type(self.original_response) is not str:
++        if origin != "ORIGINAL_PRIMARY" or type(self.original_response) is not str:
+             raise PrimaryRecoveryError("RECOVERY_ORIGINAL_SENT_RESPONSE_REQUIRED")
+         raw = loads_strict(self.original_response.encode("utf-8"))
+         if (
+diff --git a/src/trader/store/repos/primary_recovery.py b/src/trader/store/repos/primary_recovery.py
+--- a/src/trader/store/repos/primary_recovery.py
++++ b/src/trader/store/repos/primary_recovery.py
+@@ -23,7 +23,7 @@
+ from trader_domain.venue_models import ConfigKind, VenueConfig, VenuePosition, VenueScope
+ 
+ if TYPE_CHECKING:
+-    from collections.abc import Callable
++    from collections.abc import Callable, Mapping
+ 
+     from trader.store.connection import WriterConnection
+     from trader_domain.clock import Clock
+@@ -83,25 +83,28 @@
+     return sum(1 for index in range(len(history)) if index == 0 or history[index - 1].retired)
+ 
+ 
+-def _uncertain_account_event(payload: dict[str, object]) -> tuple[VenueScope, tuple[str, ...]]:
++def _uncertain_account_event(payload: Mapping[str, object]) -> tuple[VenueScope, tuple[str, ...]]:
++    scope_json = payload.get("scope_json")
++    received_ns = payload.get("received_ns")
++    refs_data = payload.get("trade_refs")
+     if (
+         set(payload) != {"scope_json", "trade_refs", "receive_boot_id", "received_ns", "reason"}
+-        or type(payload["scope_json"]) is not str
++        or type(scope_json) is not str
+         or type(payload["receive_boot_id"]) is not str
+         or not payload["receive_boot_id"]
+-        or type(payload["received_ns"]) is not int
+-        or payload["received_ns"] < 0
++        or type(received_ns) is not int
++        or received_ns < 0
+         or payload["reason"]
+         not in {"MODE_UNKNOWN", "MODE_UNSUPPORTED", "POSITION_UNKNOWN", "POSITION_ABSENT"}
+-        or type(payload["trade_refs"]) is not list
+-        or not payload["trade_refs"]
+-        or any(type(ref) is not str for ref in payload["trade_refs"])
++        or type(refs_data) is not list
++        or not refs_data
++        or any(type(ref) is not str for ref in refs_data)
+     ):
+         raise PrimaryRecoveryError("RECOVERY_ACCOUNT_UNCERTAINTY_AUDIT_CHANGED")
+-    scope = _SCOPE_CODEC.validate_json(payload["scope_json"], strict=True)
+-    refs = tuple(payload["trade_refs"])
++    scope = _SCOPE_CODEC.validate_json(scope_json, strict=True)
++    refs = tuple(refs_data)
+     if (
+-        _SCOPE_CODEC.dump_json(scope).decode("ascii") != payload["scope_json"]
++        _SCOPE_CODEC.dump_json(scope).decode("ascii") != scope_json
+         or scope.book is not RiskBook.LIVE
+         or tuple(sorted(set(refs))) != refs
+     ):
+@@ -126,30 +129,33 @@
+                 raise PrimaryRecoveryError("RECOVERY_ACCOUNT_UNCERTAINTY_AUDIT_CHANGED")
+             if action == _ACCOUNT_UNCERTAIN_V2_ACTION:
+                 for history in rows.values():
+-                    previous = history[-1]
+-                    if previous.trade_ref in refs and (
+-                        previous.stop_price is not None or previous.protection is not None
++                    uncertain_previous = history[-1]
++                    if uncertain_previous.trade_ref in refs and (
++                        uncertain_previous.stop_price is not None
++                        or uncertain_previous.protection is not None
+                     ):
+                         history.append(
+                             replace(
+-                                previous,
+-                                state_ver=previous.state_ver + 1,
++                                uncertain_previous,
++                                state_ver=uncertain_previous.state_ver + 1,
+                                 stop_price=None,
+                                 protection=None,
+                             )
+                         )
+             continue
++        encoded = payload.get("position_json")
++        received_boot_id = payload.get("receive_boot_id")
++        received_ns = payload.get("received_ns")
+         if (
+             action != _ACCOUNT_ACTION
+             or set(payload) not in (_ACCOUNT_LEGACY_FIELDS, _ACCOUNT_EVIDENCE_FIELDS)
+-            or type(payload["position_json"]) is not str
+-            or type(payload["receive_boot_id"]) is not str
+-            or not payload["receive_boot_id"]
+-            or type(payload["received_ns"]) is not int
+-            or payload["received_ns"] < 0
++            or type(encoded) is not str
++            or type(received_boot_id) is not str
++            or not received_boot_id
++            or type(received_ns) is not int
++            or received_ns < 0
+         ):
+             raise PrimaryRecoveryError("RECOVERY_ACCOUNT_AUDIT_CHANGED")
+-        encoded = payload["position_json"]
+         value = _ACCOUNT_CODEC.validate_json(encoded, strict=True)
+         if _ACCOUNT_CODEC.dump_json(value).decode("ascii") != encoded:
+             raise PrimaryRecoveryError("RECOVERY_ACCOUNT_AUDIT_CHANGED")
+@@ -174,9 +180,7 @@
+                 value.retired
+                 or value.state_ver != 0
+                 or value.trade_ref
+-                != _account_trade_ref(
+-                    value.position, generation, payload["receive_boot_id"], payload["received_ns"]
+-                )
++                != _account_trade_ref(value.position, generation, received_boot_id, received_ns)
+             ):
+                 raise PrimaryRecoveryError("RECOVERY_ACCOUNT_GENERATION_CHANGED")
+         else:
+@@ -225,7 +229,10 @@
+             continue
+         if set(payload) != _ACCOUNT_EVIDENCE_FIELDS:
+             continue
+-        value = _ACCOUNT_CODEC.validate_json(payload["position_json"], strict=True)
++        position_json = payload["position_json"]
++        if type(position_json) is not str:
++            raise PrimaryRecoveryError("RECOVERY_ACCOUNT_AUDIT_CHANGED")
++        value = _ACCOUNT_CODEC.validate_json(position_json, strict=True)
+         current = active.get(value.trade_ref)
+         if current is None or value.state_ver != current.state_ver or value.trade_ref in anchors:
+             continue
+@@ -264,7 +271,10 @@
+             continue
+         if set(payload) != _ACCOUNT_EVIDENCE_FIELDS:
+             continue
+-        captured = _ACCOUNT_CODEC.validate_json(payload["position_json"], strict=True)
++        position_json = payload["position_json"]
++        if type(position_json) is not str:
++            raise PrimaryRecoveryError("RECOVERY_ACCOUNT_AUDIT_CHANGED")
++        captured = _ACCOUNT_CODEC.validate_json(position_json, strict=True)
+         if (captured.trade_ref, captured.state_ver) == (value.trade_ref, value.state_ver):
+             has_evidence = True
+     return has_evidence
+@@ -580,9 +590,18 @@
+                 or payload["received_ns"] < 0
+             ):
+                 raise PrimaryRecoveryError("RECOVERY_RETIREMENT_AUDIT_CHANGED")
+-            value = _CODEC.validate_json(payload["recovery_json"], strict=True)
+-            position = _POSITION_CODEC.validate_json(payload["position_json"], strict=True)
+-            mode = _MODE_CODEC.validate_json(payload["mode_json"], strict=True)
++            recovery_json = payload["recovery_json"]
++            position_json = payload["position_json"]
++            mode_json = payload["mode_json"]
++            if (
++                type(recovery_json) is not str
++                or type(position_json) is not str
++                or type(mode_json) is not str
++            ):
++                raise PrimaryRecoveryError("RECOVERY_RETIREMENT_AUDIT_CHANGED")
++            value = _CODEC.validate_json(recovery_json, strict=True)
++            position = _POSITION_CODEC.validate_json(position_json, strict=True)
++            mode = _MODE_CODEC.validate_json(mode_json, strict=True)
+             identity = value.order.scope, value.order.key, value.order.order_id
+             if (
+                 _CODEC.dump_json(value).decode("ascii") != payload["recovery_json"]

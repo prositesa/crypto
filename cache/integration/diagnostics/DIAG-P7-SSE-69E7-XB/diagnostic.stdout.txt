@@ -1,0 +1,112 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_adminwire.py tests/unit/service/test_brain_portal_view.py tests/unit/dash/test_http_claude_signin_stream.py
+........................................................................ [ 61%]
+...................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/dash/test_http_claude_signin_stream.py::test_live_claude_events_and_scalar_code_cancel_share_original_paired_portal", "kind": "failed", "fingerprint": "a6c88e10edb1e05d08ac8987d53f604b18b6626c0f2a95818d20c9f8cd03a83b", "lines": ["E   StopIteration", "E   RuntimeError: coroutine raised StopIteration"]}
+......F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/dash/test_http_claude_signin_stream.py::test_first_private_signin_event_refuses_bad_native_boundary_before_sse_headers[scope]", "kind": "failed", "fingerprint": "a6c88e10edb1e05d08ac8987d53f604b18b6626c0f2a95818d20c9f8cd03a83b", "lines": ["E   StopIteration", "E   RuntimeError: coroutine raised StopIteration"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/dash/test_http_claude_signin_stream.py::test_first_private_signin_event_refuses_bad_native_boundary_before_sse_headers[sequence]", "kind": "failed", "fingerprint": "a6c88e10edb1e05d08ac8987d53f604b18b6626c0f2a95818d20c9f8cd03a83b", "lines": ["E   StopIteration", "E   RuntimeError: coroutine raised StopIteration"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/dash/test_http_claude_signin_stream.py::test_first_private_signin_event_refuses_bad_native_boundary_before_sse_headers[terminal-trailing-data]", "kind": "failed", "fingerprint": "a6c88e10edb1e05d08ac8987d53f604b18b6626c0f2a95818d20c9f8cd03a83b", "lines": ["E   StopIteration", "E   RuntimeError: coroutine raised StopIteration"]}
+                            [100%]
+=================================== FAILURES ===================================
+_ test_live_claude_events_and_scalar_code_cancel_share_original_paired_portal __
+tests/unit/dash/test_http_claude_signin_stream.py:81: in run
+    assert wrong_session.status == 503
+           ^^^^^^^^^^^^^^^^^^^^
+tests/unit/dash/test_http_reads.py:53: in status
+    value: object = next(
+E   StopIteration
+
+The above exception was the direct cause of the following exception:
+tests/unit/dash/test_http_claude_signin_stream.py:133: in test_live_claude_events_and_scalar_code_cancel_share_original_paired_portal
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+E   RuntimeError: coroutine raised StopIteration
+_ test_first_private_signin_event_refuses_bad_native_boundary_before_sse_headers[scope] _
+tests/unit/dash/test_http_claude_signin_stream.py:331: in run
+    assert refused.status == 503
+           ^^^^^^^^^^^^^^
+tests/unit/dash/test_http_reads.py:53: in status
+    value: object = next(
+E   StopIteration
+
+The above exception was the direct cause of the following exception:
+tests/unit/dash/test_http_claude_signin_stream.py:340: in test_first_private_signin_event_refuses_bad_native_boundary_before_sse_headers
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+E   RuntimeError: coroutine raised StopIteration
+_ test_first_private_signin_event_refuses_bad_native_boundary_before_sse_headers[sequence] _
+tests/unit/dash/test_http_claude_signin_stream.py:331: in run
+    assert refused.status == 503
+           ^^^^^^^^^^^^^^
+tests/unit/dash/test_http_reads.py:53: in status
+    value: object = next(
+E   StopIteration
+
+The above exception was the direct cause of the following exception:
+tests/unit/dash/test_http_claude_signin_stream.py:340: in test_first_private_signin_event_refuses_bad_native_boundary_before_sse_headers
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+E   RuntimeError: coroutine raised StopIteration
+_ test_first_private_signin_event_refuses_bad_native_boundary_before_sse_headers[terminal-trailing-data] _
+tests/unit/dash/test_http_claude_signin_stream.py:331: in run
+    assert refused.status == 503
+           ^^^^^^^^^^^^^^
+tests/unit/dash/test_http_reads.py:53: in status
+    value: object = next(
+E   StopIteration
+
+The above exception was the direct cause of the following exception:
+tests/unit/dash/test_http_claude_signin_stream.py:340: in test_first_private_signin_event_refuses_bad_native_boundary_before_sse_headers
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+E   RuntimeError: coroutine raised StopIteration
+=========================== short test summary info ============================
+FAILED tests/unit/dash/test_http_claude_signin_stream.py::test_live_claude_events_and_scalar_code_cancel_share_original_paired_portal
+FAILED tests/unit/dash/test_http_claude_signin_stream.py::test_first_private_signin_event_refuses_bad_native_boundary_before_sse_headers[scope]
+FAILED tests/unit/dash/test_http_claude_signin_stream.py::test_first_private_signin_event_refuses_bad_native_boundary_before_sse_headers[sequence]
+FAILED tests/unit/dash/test_http_claude_signin_stream.py::test_first_private_signin_event_refuses_bad_native_boundary_before_sse_headers[terminal-trailing-data]
+4 failed, 113 passed in 41.47s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T20:09:38.584610+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 238400, "steps": {"snapshot": {"exit": 0, "seconds": 38.8, "tail": "{\"files\": 3014, \"directories\": 211, \"skipped\": 0}", "files": 3014, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 44.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 113}, "deselected": 0, "failures": [{"id": "tests/unit/dash/test_http_claude_signin_stream.py::test_live_claude_events_and_scalar_code_cancel_share_original_paired_portal", "kind": "failed", "fingerprint": "a6c88e10edb1e05d08ac8987d53f604b18b6626c0f2a95818d20c9f8cd03a83b", "lines": ["E   StopIteration", "E   RuntimeError: coroutine raised StopIteration"]}, {"id": "tests/unit/dash/test_http_claude_signin_stream.py::test_first_private_signin_event_refuses_bad_native_boundary_before_sse_headers[scope]", "kind": "failed", "fingerprint": "a6c88e10edb1e05d08ac8987d53f604b18b6626c0f2a95818d20c9f8cd03a83b", "lines": ["E   StopIteration", "E   RuntimeError: coroutine raised StopIteration"]}, {"id": "tests/unit/dash/test_http_claude_signin_stream.py::test_first_private_signin_event_refuses_bad_native_boundary_before_sse_headers[sequence]", "kind": "failed", "fingerprint": "a6c88e10edb1e05d08ac8987d53f604b18b6626c0f2a95818d20c9f8cd03a83b", "lines": ["E   StopIteration", "E   RuntimeError: coroutine raised StopIteration"]}, {"id": "tests/unit/dash/test_http_claude_signin_stream.py::test_first_private_signin_event_refuses_bad_native_boundary_before_sse_headers[terminal-trailing-data]", "kind": "failed", "fingerprint": "a6c88e10edb1e05d08ac8987d53f604b18b6626c0f2a95818d20c9f8cd03a83b", "lines": ["E   StopIteration", "E   RuntimeError: coroutine raised StopIteration"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/dash/test_http_claude_signin_stream.py::test_live_claude_events_and_scalar_code_cancel_share_original_paired_portal
+  - failed: tests/unit/dash/test_http_claude_signin_stream.py::test_first_private_signin_event_refuses_bad_native_boundary_before_sse_headers[scope]
+  - failed: tests/unit/dash/test_http_claude_signin_stream.py::test_first_private_signin_event_refuses_bad_native_boundary_before_sse_headers[sequence]
+  - failed: tests/unit/dash/test_http_claude_signin_stream.py::test_first_private_signin_event_refuses_bad_native_boundary_before_sse_headers[terminal-trailing-data]
+RED DIAG-P7-SSE-69E7-XB: pytest-B: 5 finding(s)

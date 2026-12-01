@@ -1,0 +1,118 @@
+{
+ "schema": "p10-crp3-named-mutation/1",
+ "controller_input": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\run_surge_params_bounds_mutation.py",
+  "sha256": "5431ccc37016d779f3b3be89236dba1bdae541a38f3a9969060afdcaf857b1a8"
+ },
+ "positive_controller_input": {
+  "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p10-crp3-run\\run_crp3_rule_diagnostic.py",
+  "sha256": "461e9412cb2b71eb0bd5a6ad2252944a659bc7263270af0f786e3faabdd0a191"
+ },
+ "status": "EXPECTED_KILL_OBSERVED",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "MUT-P10-CRP3-S5-ONLY-XB",
+ "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_n55_reads_the_older_channel_high_even_when_s5_is_up",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-rule\\crp3-s5-only-mutant-source",
+ "branch": "codex/p10-crp3-s5-only-mutant-e4de",
+ "control": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-rule\\results.json",
+  "sha256": "d6344bfd1a2784403492faefb606fb8d4ad09ba02ea6256963aa31fe3dd22579",
+  "head": "16f11b17df4c65783bc2cfe36c1ef8fa9f21b4c7",
+  "tree": "a12da5c7e7102629d3ff327607745f8f04f9b631",
+  "archive_sha256": "16422bad417ce3990ccda615819a8d41158ae05d658e8ab63b32878df37e9efa",
+  "outcomes": {
+   "passed": 43
+  },
+  "pinned_passed": 43,
+  "case_basis": "n55 contains olderhigh110 outside S5last20; close102/k_f0 must remainFALSE, not S5UP-derivedTRUE.",
+  "review_association": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\review-crp3-rule-current.json",
+   "sha256": "11c7cee10d6c3fdba9d228a99b4ab40ea9515112d7c954b1c25709aef493375a",
+   "carrier_head": "16f11b17df4c65783bc2cfe36c1ef8fa9f21b4c7",
+   "carrier_tree": "a12da5c7e7102629d3ff327607745f8f04f9b631",
+   "authority": "Root-supplied source/review association; no inferred runtime or phase approval"
+  }
+ },
+ "test_sha256_unchanged": "d6b8a5c7d51dc75ed30aa8055bd80ae66bf466201f2c750d524464cde38ce710",
+ "worktree_removed": false,
+ "mutation_id": "LR-10/2(a): crp3 reads S5 only",
+ "subject_scope": "crp3 own channel/margin clause only",
+ "whole_rule_catalogue_accepted": false,
+ "known_open": "Only the named crp3 clause is under mutation. Model/runtime/caller activation, native PAPER/recovery, other filters/full catalogue and whole-phase acceptance remain OPEN.",
+ "head": "afce7ed238a59e53c5b26ec4a789e3dbb73028eb",
+ "tree": "f4031de46a3cd106db54e07e324482f809ad480c",
+ "before": {
+  "utc": "2026-12-01T19:57:46Z",
+  "head": "afce7ed238a59e53c5b26ec4a789e3dbb73028eb",
+  "tree": "f4031de46a3cd106db54e07e324482f809ad480c",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2838,
+  "tracked_index_sha256": "19745fecd873dc0a8b8070315e8f9b0cff3e50be2f777306dc66f9af5af9177a"
+ },
+ "source_before_sha256": "a620903bb5158cbee616b7f0577cf525b7a3d13d4a80d7b8b8f9aceca563fa35",
+ "source_after_sha256": "ded83c59e63fad4114d56e89790a1ffb9a1548b9d54f1a268c3ce599290dce7e",
+ "exact_edits": [
+  {
+   "before": "from trader_domain.scan_features import bar_primitives",
+   "after": "from trader_domain.scan_features import bar_primitives, donchian_break"
+  },
+  {
+   "before": "from trader_domain.scan_vocab import BarState",
+   "after": "from trader_domain.scan_vocab import BarState, DonchianToken"
+  },
+  {
+   "before": "        return Tri.TRUE if Fraction(evaluated.close) > threshold else Tri.FALSE",
+   "after": "        return Tri.TRUE if donchian_break(bars, self.timeframe, evaluated_open_ms) is DonchianToken.UP else Tri.FALSE"
+  }
+ ],
+ "expected_assertion_line": 151,
+ "expected_failure_nodes": [
+  "tests/unit/rules/test_crp3_rule_spec.py::test_n55_reads_the_older_channel_high_even_when_s5_is_up"
+ ],
+ "expected_assertion_source": "rule(version(n='55', k_f='0')).evaluate_closed_bar(data, moment) is Tri.FALSE",
+ "expected_assertion_spellings": [
+  "E   AssertionError: assert <Tri.TRUE: 'TRUE'> is <Tri.FALSE: 'FALSE'>",
+  "E   assert <Tri.TRUE: 'TRUE'> is <Tri.FALSE: 'FALSE'>"
+ ],
+ "expected_remaining_rows": "One unchanged existing named test selected; no fixture/test/golden edits",
+ "after": {
+  "utc": "2026-12-01T19:59:50Z",
+  "head": "afce7ed238a59e53c5b26ec4a789e3dbb73028eb",
+  "tree": "f4031de46a3cd106db54e07e324482f809ad480c",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2838,
+  "tracked_index_sha256": "19745fecd873dc0a8b8070315e8f9b0cff3e50be2f777306dc66f9af5af9177a"
+ },
+ "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "actual_exit": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "failures": [
+  {
+   "id": "tests/unit/rules/test_crp3_rule_spec.py::test_n55_reads_the_older_channel_high_even_when_s5_is_up",
+   "kind": "failed",
+   "fingerprint": "57e21331bcff6d2210f79f88de691edce42b8fadd7f66f7cbfefcec9ce6aea6a",
+   "lines": [
+    "E   AssertionError: assert <Tri.TRUE: 'TRUE'> is <Tri.FALSE: 'FALSE'>",
+    "E    +  where <Tri.TRUE: 'TRUE'> = evaluate_closed_bar([Candle(symbol='ETHUSDT', timeframe=<Timeframe.H1: '1h'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=0, close_time_ms=3599999, open=Decimal('100'), high=Decimal('101'), low=Decimal('99'), close=Decimal('100'), volume=Decimal('0'), quote_volume=Decimal('0'), trades=0, taker_buy_volume=Decimal('0'), taker_",
+    "E    +    where evaluate_closed_bar = Crp3RuleSpec(plan=PlanSpec(origin=<PlanOrigin.RULE: 'RULE'>, lineage_id='crp3_breakout_volume', symbol='ETHUSDT', side=<PositionDirection.LONG: 'LONG'>, action=<PlanAction.ENTRY: 'ENTRY'>, authority=<AuthorityKind.ARMING: 'ARMING'>, created_at_ms=1791999960000, activated_at_ms=1791999960000, valid_until_ms=1792000560000, max_entries=1, arm=(), arm_window_s=0, ",
+    "E    +      where Crp3RuleSpec(plan=PlanSpec(origin=<PlanOrigin.RULE: 'RULE'>, lineage_id='crp3_breakout_volume', symbol='ETHUSDT', side=<PositionDirection.LONG: 'LONG'>, action=<PlanAction.ENTRY: 'ENTRY'>, authority=<AuthorityKind.ARMING: 'ARMING'>, created_at_ms=1791999960000, activated_at_ms=1791999960000, valid_until_ms=1792000560000, max_entries=1, arm=(), arm_window_s=0, trigger_all=(Predica",
+    "E    +        where RuleVersion(rule_version_id='rv_00000000000000000000000000', version_label='v1.0', release_id='release-observed', lineage_id='crp3_breakout_volume', parent_rule_version_id=None, change_class='MAJOR', params=(ParamValue(name='k_f', value=Decimal('0')), ParamValue(name='n', value=Decimal('55'))), spec_hash='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', object",
+    "E    +  and   <Tri.FALSE: 'FALSE'> = Tri.FALSE"
+   ]
+  }
+ ],
+ "skips": {},
+ "deselected": 0,
+ "actual_failure_fingerprints": [
+  "57e21331bcff6d2210f79f88de691edce42b8fadd7f66f7cbfefcec9ce6aea6a"
+ ],
+ "raw_log_sha256": "79bd1084dd2fccbfa2c80e001a6b9d02f5d2db34e44806d885dc2253324944e5",
+ "actual_assertion_location": "tests/unit/rules/test_crp3_rule_spec.py:151: in test_n55_reads_the_older_channel_high_even_when_s5_is_up",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 96036
+}

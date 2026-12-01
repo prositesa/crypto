@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-DAILY-SERVICE-8622-AFFECTED-XB",
+ "head": "8622bbbc12ca2f4b96e5acc0d09d2bdbf71ca04f",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T20:23:45.896984+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 222780,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 35.2,
+   "tail": "{\"files\": 3045, \"directories\": 215, \"skipped\": 0}",
+   "files": 3045,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 13.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

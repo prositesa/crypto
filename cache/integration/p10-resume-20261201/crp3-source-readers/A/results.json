@@ -1,0 +1,121 @@
+{
+ "schema": "p10-crp3-source-readers-diagnostic/1",
+ "controller_input": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-le2-requal-20261201\\run_le2_merge_global_diagnostic.py",
+  "sha256": "0d2306c7177a01a7e8fa429a56540974666c4c1e367d269c5b3b5589ff6f9aa3",
+  "authority": "Actual root-approved0d global reader controller; identical lifecycle with scoped CRP3 task constants"
+ },
+ "status": "TERMINAL",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P10-CRP3-SOURCE-READERS-XA",
+ "leg": "A",
+ "target": "x86",
+ "head": "16f11b17df4c65783bc2cfe36c1ef8fa9f21b4c7",
+ "tree": "a12da5c7e7102629d3ff327607745f8f04f9b631",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-source-readers\\A\\source",
+ "staging_observation": {
+  "utc": "2026-12-01T20:08:16Z",
+  "head": "16f11b17df4c65783bc2cfe36c1ef8fa9f21b4c7",
+  "tree": "a12da5c7e7102629d3ff327607745f8f04f9b631",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2838,
+  "tracked_index_sha256": "ebf10cb5b6d4abbc035bc82217aa42bf9a46dad26491fa25fba35207e425f159"
+ },
+ "selected_scope": [
+  "tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures",
+  "tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page",
+  "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+  "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+  "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+  "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+  "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+  "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+  "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src",
+  "tests/architecture/test_tripwires.py::test_e7_software_live_lock_construction_is_confined_to_its_factory"
+ ],
+ "review_association": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\review-crp3-rule-current.json",
+  "sha256": "11c7cee10d6c3fdba9d228a99b4ab40ea9515112d7c954b1c25709aef493375a",
+  "carrier_head": "16f11b17df4c65783bc2cfe36c1ef8fa9f21b4c7",
+  "carrier_tree": "a12da5c7e7102629d3ff327607745f8f04f9b631",
+  "authority": "Root-supplied source/review association; no inferred runtime or phase approval"
+ },
+ "known_open": "Only the ten mapped dynamic source readers run here. Prior unchanged fixture/table guards retain their actual old-source evidence. Full source/worker-profile/IPC, native runtime/PAPER/recovery, complete catalogue/RuleBook, final qualification and whole-phase acceptance remain OPEN.",
+ "worktree_removed": true,
+ "new_model_or_dependency_acquisition": false,
+ "product_execution_on_windows": false,
+ "before": {
+  "utc": "2026-12-01T20:08:28Z",
+  "head": "16f11b17df4c65783bc2cfe36c1ef8fa9f21b4c7",
+  "tree": "a12da5c7e7102629d3ff327607745f8f04f9b631",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2838,
+  "tracked_index_sha256": "ebf10cb5b6d4abbc035bc82217aa42bf9a46dad26491fa25fba35207e425f159"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P10-CRP3-SOURCE-READERS-XA: pytest-A"
+ ],
+ "verdict": "GREEN",
+ "after": {
+  "utc": "2026-12-01T20:13:44Z",
+  "head": "16f11b17df4c65783bc2cfe36c1ef8fa9f21b4c7",
+  "tree": "a12da5c7e7102629d3ff327607745f8f04f9b631",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2838,
+  "tracked_index_sha256": "ebf10cb5b6d4abbc035bc82217aa42bf9a46dad26491fa25fba35207e425f159"
+ },
+ "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "outcomes": {
+  "passed": 10
+ },
+ "failures": [],
+ "fingerprints": [],
+ "skips": {},
+ "skip_ids": {},
+ "deselected": 0,
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 131420,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 82.3
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 207.9
+  }
+ },
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P10-CRP3-SOURCE-READERS-XA.zip",
+ "archive_sha256": "3215b682864d4e9e9b0f33aa53e846dabf56d0ad77fb93f2666010c377eba1ea",
+ "archive_crc_and_source_bytes_verified": true,
+ "archive_member_sha256": {
+  "workflow/diagnostic.json": "1e4504fef48a280bd5466c41d66d159be4b992b23d7b384d1b28e5126b167dbd",
+  "workflow/diagnostic.process.json": "1c2e8b01fd3de84e76326849e9d6bbc5ff7686eef8a65f3b2cc3c5a9aab7fd37",
+  "workflow/diagnostic.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "workflow/diagnostic.stdout.txt": "fa963e30c953529bc34ff111198d2f24a838a0565c07f64127a4a5931a4ca0a6",
+  "workflow/selected-scope-association.json": "9f873dbbf2ed47bca5dda1e3f2c023a702ee27a66e18592c77bd1b10a2efb8b4",
+  "workflow/terminal-source-observation.json": "e8c828bad4055fa9ea9a18a953ced0a0a8b2ffff5a06db658a63077778d8dcd2",
+  "linux-gate/run-0001/pytest-A.log": "e77fff3f76fdbfbfb00d26cbbfa20c0b002b43f51aa66d1eb6175a657af9d448",
+  "linux-gate/run-0001/summary.json": "b3cb2e2474a20ce659f5cb56f4b034da537e41fc15e0e915e591a33ca73dd8e6"
+ },
+ "archive_members": 8,
+ "summary_sha256": "b3cb2e2474a20ce659f5cb56f4b034da537e41fc15e0e915e591a33ca73dd8e6",
+ "retained_commit_refs": [
+  "refs/heads/codex/p10-crp3-margin-dropped-mutant-e4de",
+  "refs/heads/codex/p10-crp3-s5-only-mutant-e4de",
+  "refs/heads/codex/p10-l0-current-e4de",
+  "refs/remotes/origin/codex/p10-l0-current-e4de"
+ ],
+ "official_install": "Existing gate project editable install --no-index --no-deps; no dependency/profile changes or downloads",
+ "cleanup_method": "official qualify.cleanup",
+ "worktree_registered_after": false
+}

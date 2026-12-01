@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-MANAGEMENT-HORIZON-764D-PACING-FIX-XB",
+ "head": "764d7b0dc54373164c628ccbb953863994d16d36",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T20:06:32.104971+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 111648,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 29.7,
+   "tail": "{\"files\": 3008, \"directories\": 214, \"skipped\": 0}",
+   "files": 3008,
+   "directories": 214,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 33.7,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 38
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

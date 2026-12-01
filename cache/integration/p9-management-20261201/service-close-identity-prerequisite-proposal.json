@@ -1,0 +1,83 @@
+{
+  "schema": "p9.service-close-identity-prerequisite.v1",
+  "source_head": "2e172c0f840e97e254d4d40a231f272703b843a8",
+  "test_successor": "8622bbbc12ca2f4b96e5acc0d09d2bdbf71ca04f",
+  "test_tree": "b4486f8adbfbbd294812d8b734f03a7afbebd4e8",
+  "source_unchanged_through_test_successor": true,
+  "source_path": "src/trader/sys/service/brain.py",
+  "bounded_hunks": [
+    {
+      "source": "5c60c953dd18f057ede523fb3b671f3df7b40efd",
+      "function": "BrainService._close_after_admission",
+      "effect": "retain the original owned market-task error after the same complete cleanup; expected CancelledError only is excluded"
+    },
+    {
+      "source": "2e172c0f840e97e254d4d40a231f272703b843a8",
+      "base": "a2b5a8b193c4fdb7bf882c7cda9bd207909023b1",
+      "functions": [
+        "BrainService.__init__: retained closing-task field only",
+        "BrainService.close",
+        "BrainService.context_identity_reader",
+        "TYPE_CHECKING import of the existing ContextIdentityReader"
+      ],
+      "effect": "synchronous admission revocation before await; one retained task runs the existing cleanup; every caller joins it using BrainRuntime._join_cleanup and retains exact terminal error/cancellation"
+    }
+  ],
+  "identity_api": {
+    "signature": "BrainService.context_identity_reader -> ContextIdentityReader | None",
+    "source": "same status_listener.publisher._identity object; None without that owner",
+    "authority": "read-only reference port, no new measurement, identity source, readiness or financial authority"
+  },
+  "excluded": [
+    "Daily service/factory and H settings",
+    "other __init__ fields, bind_market, start and market_events",
+    "ordinary Runtime timing-observer composition",
+    "P7 signin_code, code_submissions and watches",
+    "P8 installer/policy/spawn/image paths",
+    "whole preview branch or file replacement"
+  ],
+  "review": {
+    "packet": ".cache/integration/p9-resume-20261201/review-b64543.json",
+    "source_result": "CLOSED0",
+    "source_head": "2e172c0f840e97e254d4d40a231f272703b843a8"
+  },
+  "evidence": [
+    {
+      "label": "DIAG-P9-DAILY-SERVICE-9913-CLOSE-OLD-XB",
+      "passed": 6,
+      "failed": 4,
+      "archive_sha256": "7abb20e3e0e74cdb56ec1aa2f1866aeb98448336a09651879a309201a87f0bca"
+    },
+    {
+      "label": "DIAG-P9-DAILY-SERVICE-A2B5-CLOSE-OLD-XB",
+      "passed": 0,
+      "failed": 4,
+      "archive_sha256": "cf12720fd9a119a12e824d651d8ece9f0bc499bf86524e5e0599180ea20407fd"
+    },
+    {
+      "label": "DIAG-P9-DAILY-SERVICE-2E17-CLOSE-FIX-XB",
+      "passed": 14,
+      "failed": 4,
+      "archive_sha256": "a90db9ea3f0e7dd415de4acb627a3d503bbc503f1dfdb94df97318803ef22bf5",
+      "cause": "four real close causals passed; repeated-error cleanup expectations, constructor test parameters and normal completion expectations required fixture repair"
+    },
+    {
+      "label": "DIAG-P9-DAILY-SERVICE-A435-AFFECTED-XB",
+      "passed": 3,
+      "failed": 2,
+      "archive_sha256": "a604ece6e4ba43c7d141f4dd8eaa3d59100ba5af81c3ad5c17f7d2a6ef9611d9",
+      "cause": "the getter fixture used identity.sock instead of required brain.sock; natural feed close emitted its fixed UNVERIFIED source-ended event"
+    },
+    {
+      "label": "DIAG-P9-DAILY-SERVICE-8622-AFFECTED-XB",
+      "passed": 2,
+      "failed": 0,
+      "archive_sha256": "d0245b88942be6ae8c262220800bc891625fa7fad968f23e4364503570b32b3c"
+    }
+  ],
+  "association": "Retain every original RED and separate source identity; product bytes are exact2e17 through8622. Reuse only successes outside the bounded fixture/function impact. Do not add overlapping counts or relabel any old execution as the new source.",
+  "limits": "Integrated P6 source still needs its own affected qualification. Test helper imports from the Daily candidate are not a prerequisite: consume bounded actual close/getter controls and the original real constructors, not the entire Daily test module.",
+  "qualified": false,
+  "phase_accepted": false,
+  "production_or_live_changes": false
+}

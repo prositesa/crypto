@@ -1,0 +1,75 @@
+{
+  "schema": "p9.original-horizon-prerequisite.v1",
+  "branch": "codex/p9-management-horizon-prerequisite",
+  "head": "764d7b0dc54373164c628ccbb953863994d16d36",
+  "tree": "4a3c9617a197f7d05beac0c93e90a94b514ecb70",
+  "base": "9b436798aa952ba309fa691b0168b2f3563b4ebc",
+  "neutral_type": {
+    "path": "src/trader_domain/management_horizon.py",
+    "name": "ManagementOperationHorizonV1",
+    "source": "b0bd2a9987f94549ffb52ce1537ee6c291d4e3ac",
+    "blob": "826eccae6b83fb85d8ab60d8f8b639641f047498"
+  },
+  "contracts": {
+    "prepared": "PreparedManagementContext(request, pack, *, operation_horizon=None)",
+    "journal": "ManagementReviewRecordV2.operation_horizon; excluded when None; legacy emits V1",
+    "delivery": "ManagementReviewDelivery.operation_horizon; same neutral type; legacy None",
+    "checker": "AccountContextPublisher.check_management_horizon(horizon) -> positive remaining_ns from current measured boot/namespace and the same Core clock",
+    "binding": "original_request_ref and UTC deadline match the management scope; the original scope_record_hash authenticates the persisted horizon through the existing native invocation",
+    "queue": "original cap before retry bypass; expiry retires the original row and settles its future once",
+    "receive": "original pending context is checked synchronously before the semantic OutputCheck clone; delivery retains it for financial recheck",
+    "export": "existing 300000ms maximum clamps the original supplied monotonic cap; no UTC remap or renewal",
+    "audit": "a refused original request may remain durably auditable; no subsequent debit, charter or provider I/O is admitted after its cap refusal"
+  },
+  "source_paths": [
+    "src/trader_domain/management_horizon.py",
+    "src/trader_domain/brain_management_context.py",
+    "src/trader_domain/brain_records.py",
+    "src/trader/agent/brain/runtime.py",
+    "src/trader/agent/brain/management.py",
+    "src/trader/sys/service/brain_account_context.py"
+  ],
+  "review": {
+    "packet": ".cache/integration/p9-resume-20261201/review-b64543.json",
+    "section": "management_horizon_paced_queue_recheck",
+    "source_result": "CLOSED0",
+    "original_finding_preserved": "expired paced row could retain a zero-timeout loop"
+  },
+  "evidence": [
+    {
+      "label": "DIAG-P9-MANAGEMENT-HORIZON-26B3-XB",
+      "head": "26b3583454c2bafd7d7b77af5d14bd6a1280a251",
+      "passed": 377,
+      "failed": 2,
+      "cause": "two historical expected-reader literals still said9 while the actual inherited reader was10",
+      "archive_sha256": "42c9e9d661d6c7f33f06056adfd4a850e0db1aa7477f073c16b8aa0b077d41c6"
+    },
+    {
+      "label": "DIAG-P9-MANAGEMENT-HORIZON-FC3F-PACING-OLD-XB",
+      "head": "fc3f217dd037390d643b471c58114b23a2cc6653",
+      "passed": 2,
+      "failed": 1,
+      "cause": "unchanged real budget pacing retained the row past its original cap; both repaired reader goldens passed",
+      "archive_sha256": "f1b5b2f508ba28176349235769067730c16061d7d0637401fefb54f0475da5ad"
+    },
+    {
+      "label": "DIAG-P9-MANAGEMENT-HORIZON-764D-PACING-FIX-XB",
+      "head": "764d7b0dc54373164c628ccbb953863994d16d36",
+      "passed": 38,
+      "failed": 0,
+      "scope": "new pacing and11 horizon cases, entire async-charter file, two actual Runtime cancellation/duplicate controls",
+      "archive_sha256": "7d66d5ac2d8a0703fc37ae2fc70e87c83030b0d44e12e5c405c8d07b7acedd94"
+    }
+  ],
+  "association": "No overlapping count sum. Reuse26b successes only outside the bounded changed pump/horizon impact; preserve the two FC3F reader results and every original RED. All three official diagnostics prove exact clean source; archives verified and owned containers absent.",
+  "limits": [
+    "P6 actual retained-job capture and persistence before first I/O is still OPEN; this bridge never creates a horizon",
+    "Legacy missing horizon remains UNKNOWN/HOLD without backfill",
+    "This reader10 has native AI_INVOCATION/3 and MANAGEMENT_REVIEW/2; the explicit union with ordinary timing, HB AI_CALL/4 and Daily variants remains OPEN",
+    "Current management AI_CALL/4 consumption requires a real invocation; no nullable or fabricated invocation is accepted",
+    "Consume bounded hunks on the actual integrated source, not this whole preview ancestry"
+  ],
+  "qualified": false,
+  "phase_accepted": false,
+  "production_or_live_changes": false
+}

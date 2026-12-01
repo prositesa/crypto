@@ -1,0 +1,39 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_native_venue_stream.py::test_scoped_gap_remains_stale_until_the_new_session_snapshot_arrives
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_native_venue_stream.py::test_scoped_gap_remains_stale_until_the_new_session_snapshot_arrives", "kind": "failed", "fingerprint": "a8f74b372d0bc35ddb8833ec9d4abf3cb45bde3de244fcf828850170e7d4ce5d", "lines": ["E   AssertionError: assert (<ContractVenue.USD_M: 'USD_M'>,) == ()", "E", "E     Left contains one more item: <ContractVenue.USD_M: 'USD_M'>", "E", "E     Full diff:", "E     - ()", "E     + (", "E     +     <ContractVenue.USD_M: 'USD_M'>,", "E     + )"]}
+                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_scoped_gap_remains_stale_until_the_new_session_snapshot_arrives _____
+tests/unit/service/test_native_venue_stream.py:366: in test_scoped_gap_remains_stale_until_the_new_session_snapshot_arrives
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_venue_stream.py:352: in scenario
+    assert rig.recon.release_streams() == ()
+E   AssertionError: assert (<ContractVenue.USD_M: 'USD_M'>,) == ()
+E     
+E     Left contains one more item: <ContractVenue.USD_M: 'USD_M'>
+E     
+E     Full diff:
+E     - ()
+E     + (
+E     +     <ContractVenue.USD_M: 'USD_M'>,
+E     + )
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_venue_stream.py::test_scoped_gap_remains_stale_until_the_new_session_snapshot_arrives
+1 failed in 3.41s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T20:25:45.097899+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 155820, "steps": {"snapshot": {"exit": 0, "seconds": 33.4, "tail": "{\"files\": 3028, \"directories\": 211, \"skipped\": 0}", "files": 3028, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 4.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_venue_stream.py::test_scoped_gap_remains_stale_until_the_new_session_snapshot_arrives", "kind": "failed", "fingerprint": "a8f74b372d0bc35ddb8833ec9d4abf3cb45bde3de244fcf828850170e7d4ce5d", "lines": ["E   AssertionError: assert (<ContractVenue.USD_M: 'USD_M'>,) == ()", "E", "E     Left contains one more item: <ContractVenue.USD_M: 'USD_M'>", "E", "E     Full diff:", "E     - ()", "E     + (", "E     +     <ContractVenue.USD_M: 'USD_M'>,", "E     + )"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_venue_stream.py::test_scoped_gap_remains_stale_until_the_new_session_snapshot_arrives
+RED DIAG-P6-SCOPED-GAP-RELEASE-BEFORE-01A23026: pytest-B: 3 finding(s)

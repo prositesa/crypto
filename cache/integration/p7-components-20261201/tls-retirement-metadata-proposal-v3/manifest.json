@@ -1,0 +1,34 @@
+{
+  "format": "p7-tls-metadata-proposal/v3",
+  "status": "PROPOSAL_ONLY_NOT_APPLIED_NOT_QUALIFIED",
+  "source_base": "69e7fca26aba7ba006ce4f1a49395be58064c8ec",
+  "previous_proposal_preserved_sha256": "e5585dfb7319021e7d41d2b71a610be3a435bd28e9bdf01f45b9ee6d72e022c3",
+  "patch_sha256": "961883bfa10ee9d646298a115d2ac4e4db728d02d00157b0c1181d6e2e555f4a",
+  "files": [
+    {
+      "path": "tests/unit/dash/test_server_inherited_tls.py",
+      "old_sha256": "c7f2a8ae0ee99834d0f243aa17d8f794893af3070736fb8123f856e92b71dd8b",
+      "new_sha256": "713eb3aae0b04c4526657172ba3834646a4c7f1f37353e0a9c2ea7228a223869"
+    },
+    {
+      "path": "tests/unit/dash/test_inherited_tls_process_lifetime.py",
+      "old_sha256": "f3b92c18d7a5d19cf7b1210e087772567fcf06cfa9b6bffe5ea05d8cd40accaa",
+      "new_sha256": "416a8f8469fca592dd9d73b0404bba0bc2ac665a11e004c83493a8ef9374bbd0"
+    }
+  ],
+  "visibility": "Generated typed tuple attached to exact native exception; accessor does not parse notes/args/messages. First caught TimeoutExpired /proc assertions and analogous caught-primary checks expose only generated fixed records. Secondary metadata reaches actual primary under owned_cleanup; secondary self facts preserved.",
+  "supervisor_reasons": "Only fixed literals raised by original kernel _proc_group_read/_proc_decode_record functions; unknown values remain None.",
+  "preserved": [
+    "exact exception instances/arguments/propagation",
+    "original timer/kill/group/debt behavior",
+    "all original lifetime test subjects/assertion conditions",
+    "original 917 TLS3FAIL RED/UNKNOWN"
+  ],
+  "checks": {
+    "in_memory_compile": true,
+    "git_apply_check_exit": 0,
+    "source_bytes_unchanged": true,
+    "runtime_tests_run": false,
+    "qualification_claimed": false
+  }
+}

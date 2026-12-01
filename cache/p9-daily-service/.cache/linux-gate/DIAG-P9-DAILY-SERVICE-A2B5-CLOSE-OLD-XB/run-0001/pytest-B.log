@@ -1,0 +1,90 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_brain_daily_snapshots.py::test_repeated_service_close_retains_the_same_observed_market_error tests/unit/service/test_brain_daily_snapshots.py::test_service_close_joiners_retain_owned_cleanup_and_its_original_error
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_daily_snapshots.py::test_repeated_service_close_retains_the_same_observed_market_error", "kind": "failed", "fingerprint": "13dd61ae4eb70b58f4b1debf60bd9f41899013c6a825e8535bc543f0afc68c1e", "lines": ["E   Failed: DID NOT RAISE OSError"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_daily_snapshots.py::test_service_close_joiners_retain_owned_cleanup_and_its_original_error[none]", "kind": "failed", "fingerprint": "7ed0bf49d6da620cf14dc5db165c6a72de480613f65764f5540d90921ca92598", "lines": ["E   AssertionError: assert not True", "E    +  where True = <built-in method done of _asyncio.Task object at 0x?>()", "E    +    where <built-in method done of _asyncio.Task object at 0x?> = <Task finished name='Task-14' coro=<test_service_close_joiners_retain_owned_cleanup_and_its_original_error.<locals>.run.<locals>.join_close() done, defined at /work/tests/unit/service/test_brain_daily_snapshots.py:N> result=None>.done"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_daily_snapshots.py::test_service_close_joiners_retain_owned_cleanup_and_its_original_error[initiator]", "kind": "failed", "fingerprint": "b7d9d2c475f0b61b5630bf619a7d95f1aba0f8c9e451dd28a2b0051837b13dff", "lines": ["E   AssertionError: assert not True", "E    +  where True = <built-in method done of _asyncio.Task object at 0x?>()", "E    +    where <built-in method done of _asyncio.Task object at 0x?> = <Task finished name='Task-24' coro=<test_service_close_joiners_retain_owned_cleanup_and_its_original_error.<locals>.run.<locals>.join_close() done, defined at /work/tests/unit/service/test_brain_daily_snapshots.py:N> result=None>.done"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_daily_snapshots.py::test_service_close_joiners_retain_owned_cleanup_and_its_original_error[joiner]", "kind": "failed", "fingerprint": "5a268de13631573f93669aee4f1c5d33145c6e2e1cbb5c7c9dbc30ebd0a43307", "lines": ["E   AssertionError: assert not True", "E    +  where True = <built-in method done of _asyncio.Task object at 0x?>()", "E    +    where <built-in method done of _asyncio.Task object at 0x?> = <Task finished name='Task-34' coro=<test_service_close_joiners_retain_owned_cleanup_and_its_original_error.<locals>.run.<locals>.join_close() done, defined at /work/tests/unit/service/test_brain_daily_snapshots.py:N> result=None>.done"]}
+                                                                     [100%]
+=================================== FAILURES ===================================
+______ test_repeated_service_close_retains_the_same_observed_market_error ______
+tests/unit/service/test_brain_daily_snapshots.py:413: in test_repeated_service_close_retains_the_same_observed_market_error
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_daily_snapshots.py:405: in run
+    with pytest.raises(
+E   Failed: DID NOT RAISE OSError
+_ test_service_close_joiners_retain_owned_cleanup_and_its_original_error[none] _
+tests/unit/service/test_brain_daily_snapshots.py:539: in test_service_close_joiners_retain_owned_cleanup_and_its_original_error
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_daily_snapshots.py:513: in run
+    assert not second.done()  # Acknowledgement cannot precede owned cleanup.
+    ^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: assert not True
+E    +  where True = <built-in method done of _asyncio.Task object at 0x7b9422af9ba0>()
+E    +    where <built-in method done of _asyncio.Task object at 0x7b9422af9ba0> = <Task finished name='Task-14' coro=<test_service_close_joiners_retain_owned_cleanup_and_its_original_error.<locals>.run.<locals>.join_close() done, defined at /work/tests/unit/service/test_brain_daily_snapshots.py:506> result=None>.done
+_ test_service_close_joiners_retain_owned_cleanup_and_its_original_error[initiator] _
+tests/unit/service/test_brain_daily_snapshots.py:539: in test_service_close_joiners_retain_owned_cleanup_and_its_original_error
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_daily_snapshots.py:513: in run
+    assert not second.done()  # Acknowledgement cannot precede owned cleanup.
+    ^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: assert not True
+E    +  where True = <built-in method done of _asyncio.Task object at 0x7b9422bd8e20>()
+E    +    where <built-in method done of _asyncio.Task object at 0x7b9422bd8e20> = <Task finished name='Task-24' coro=<test_service_close_joiners_retain_owned_cleanup_and_its_original_error.<locals>.run.<locals>.join_close() done, defined at /work/tests/unit/service/test_brain_daily_snapshots.py:506> result=None>.done
+_ test_service_close_joiners_retain_owned_cleanup_and_its_original_error[joiner] _
+tests/unit/service/test_brain_daily_snapshots.py:539: in test_service_close_joiners_retain_owned_cleanup_and_its_original_error
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_daily_snapshots.py:513: in run
+    assert not second.done()  # Acknowledgement cannot precede owned cleanup.
+    ^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: assert not True
+E    +  where True = <built-in method done of _asyncio.Task object at 0x7b9422093930>()
+E    +    where <built-in method done of _asyncio.Task object at 0x7b9422093930> = <Task finished name='Task-34' coro=<test_service_close_joiners_retain_owned_cleanup_and_its_original_error.<locals>.run.<locals>.join_close() done, defined at /work/tests/unit/service/test_brain_daily_snapshots.py:506> result=None>.done
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_brain_daily_snapshots.py::test_repeated_service_close_retains_the_same_observed_market_error
+FAILED tests/unit/service/test_brain_daily_snapshots.py::test_service_close_joiners_retain_owned_cleanup_and_its_original_error[none]
+FAILED tests/unit/service/test_brain_daily_snapshots.py::test_service_close_joiners_retain_owned_cleanup_and_its_original_error[initiator]
+FAILED tests/unit/service/test_brain_daily_snapshots.py::test_service_close_joiners_retain_owned_cleanup_and_its_original_error[joiner]
+4 failed in 13.34s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T19:43:11.981616+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 224440, "steps": {"snapshot": {"exit": 0, "seconds": 35.0, "tail": "{\"files\": 3045, \"directories\": 215, \"skipped\": 0}", "files": 3045, "directories": 215, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 16.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_brain_daily_snapshots.py::test_repeated_service_close_retains_the_same_observed_market_error", "kind": "failed", "fingerprint": "13dd61ae4eb70b58f4b1debf60bd9f41899013c6a825e8535bc543f0afc68c1e", "lines": ["E   Failed: DID NOT RAISE OSError"]}, {"id": "tests/unit/service/test_brain_daily_snapshots.py::test_service_close_joiners_retain_owned_cleanup_and_its_original_error[none]", "kind": "failed", "fingerprint": "7ed0bf49d6da620cf14dc5db165c6a72de480613f65764f5540d90921ca92598", "lines": ["E   AssertionError: assert not True", "E    +  where True = <built-in method done of _asyncio.Task object at 0x?>()", "E    +    where <built-in method done of _asyncio.Task object at 0x?> = <Task finished name='Task-14' coro=<test_service_close_joiners_retain_owned_cleanup_and_its_original_error.<locals>.run.<locals>.join_close() done, defined at /work/tests/unit/service/test_brain_daily_snapshots.py:N> result=None>.done"]}, {"id": "tests/unit/service/test_brain_daily_snapshots.py::test_service_close_joiners_retain_owned_cleanup_and_its_original_error[initiator]", "kind": "failed", "fingerprint": "b7d9d2c475f0b61b5630bf619a7d95f1aba0f8c9e451dd28a2b0051837b13dff", "lines": ["E   AssertionError: assert not True", "E    +  where True = <built-in method done of _asyncio.Task object at 0x?>()", "E    +    where <built-in method done of _asyncio.Task object at 0x?> = <Task finished name='Task-24' coro=<test_service_close_joiners_retain_owned_cleanup_and_its_original_error.<locals>.run.<locals>.join_close() done, defined at /work/tests/unit/service/test_brain_daily_snapshots.py:N> result=None>.done"]}, {"id": "tests/unit/service/test_brain_daily_snapshots.py::test_service_close_joiners_retain_owned_cleanup_and_its_original_error[joiner]", "kind": "failed", "fingerprint": "5a268de13631573f93669aee4f1c5d33145c6e2e1cbb5c7c9dbc30ebd0a43307", "lines": ["E   AssertionError: assert not True", "E    +  where True = <built-in method done of _asyncio.Task object at 0x?>()", "E    +    where <built-in method done of _asyncio.Task object at 0x?> = <Task finished name='Task-34' coro=<test_service_close_joiners_retain_owned_cleanup_and_its_original_error.<locals>.run.<locals>.join_close() done, defined at /work/tests/unit/service/test_brain_daily_snapshots.py:N> result=None>.done"]}], "skips": {}, "skip_ids": {}}}}}

@@ -1,0 +1,64 @@
+{
+ "label": "LIVE-ALL-20261201-NA",
+ "head": "650601bfc3d9802470d26c2e12608ec69d299c3c",
+ "base": "1f8171dffd9570e0c285751a3eeeb6c2eb09ad53",
+ "leg": "A",
+ "target": "test2",
+ "source": "C:\\Users\\NSDAA\\CRYPTO",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\LIVE-ALL-20261201-NA",
+ "status": "GREEN",
+ "leg_launched": true,
+ "owner_pid": 4896,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\LIVE-ALL-20261201-NA.json",
+ "before": {
+  "utc": "2026-12-01T20:22:17Z",
+  "head": "650601bfc3d9802470d26c2e12608ec69d299c3c",
+  "tree": "4441d7ee4f2fedcc98a87ed59e9c905fb54fe3f2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2767,
+  "tracked_index_sha256": "0d5aa187ac334bf25af64e6baa3e79547a7555f8015fc698ff19a17d2dfc1490"
+ },
+ "pregate_exit": 0,
+ "scope_plan": {
+  "raw_required": [
+   "tests/unit/scaffold/test_public_journal_copies.py",
+   "tests/unit/scaffold/test_public_market_recorder.py",
+   "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+  ],
+  "required": [
+   "tests/unit/scaffold/test_public_journal_copies.py",
+   "tests/unit/scaffold/test_public_market_recorder.py",
+   "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+  ],
+  "pregate_stdout_sha256": "82286125ee603d5361b1e1b441e984781ee954769faded433c90ea45f75dc069",
+  "source_head": "650601bfc3d9802470d26c2e12608ec69d299c3c",
+  "source_tree": "4441d7ee4f2fedcc98a87ed59e9c905fb54fe3f2",
+  "expanded_parents": [],
+  "excluded": [],
+  "discovery": null,
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "required": [
+  "tests/unit/scaffold/test_public_journal_copies.py",
+  "tests/unit/scaffold/test_public_market_recorder.py",
+  "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+ ],
+ "scope_platform": "native",
+ "x86_only_mutation_policy": [
+  "tests/hardening/h3/test_tripwire_mutations.py"
+ ],
+ "gate_exit": 0,
+ "after": {
+  "utc": "2026-12-01T20:26:11Z",
+  "head": "650601bfc3d9802470d26c2e12608ec69d299c3c",
+  "tree": "4441d7ee4f2fedcc98a87ed59e9c905fb54fe3f2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2767,
+  "tracked_index_sha256": "0d5aa187ac334bf25af64e6baa3e79547a7555f8015fc698ff19a17d2dfc1490"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

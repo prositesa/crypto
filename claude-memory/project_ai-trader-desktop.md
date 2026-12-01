@@ -216,3 +216,21 @@ Phase 5 CLOSED and published on main 62d262d470a7387896c45f2132e5ab33a9e0123b; P
 - Continuous hourly management funding costs use signed net USD: positive debit, negative credit, settled since entry plus non-overlapping accrued funding at the same publication. CashEvent.amount has the opposite cash-flow sign; normalize once in the account producer. Only the next-hour estimate uses P4 adverse capped relative rates. Keep wallet_delta/liquidation recomputation tied to its separate actual margin observation. A captured hourly-rate sequence is a modelled payment witness, never an account log or proof of missing hours. Current source/results remain in HANDOFF.
 
 - PositionManager retains a pending management action across NOT_SENT or a position/Guard change observed during Risk. Reload the current durable row and version after awaits; status proof precedes retry, and decision_step keeps the original decision ordering across requeue identities. ReviewApplyPort receives the original corrected-UTC deadline for every read and durable admission. Native execution needs its separate original monotonic horizon and boot identity; ManagementRequest.created_ns is only a UTC creation fact.
+
+- P11-FULL-CLOSURE-COORDINATION-20261201: continue the whole phase, with direct P6/P9 coordination and official sync until eligible evidence is published; component passes do not close it. PR256/main273829 records the decision. P9 management scope.deadline_utc_ns is Core call UTC; pack.as_of and mark times are exchange-corrected UTC. Never compare those clock domains as one. The original Core UTC/mono/boot/time_namespace horizon is issued before first I/O, saved once and consumed at result/restart; old absent remains UNKNOWN/HOLD. One ManagementOperationHorizonV1 lives in management_horizon.py, re-exported by recovered_management, with no fabricated entry intent/TradeRecord/R. Current recovered integration is still unqualified: native source/Guard/PAPER origin, shared review admissibility, retained jobs and normal status-first attempts must be complete. Current source, exact evidence and the single remaining-work list are in HANDOFF and docs/evidence/phase-11/report.md.
+
+**P7-STREAM-CAUSAL-AND-HTTP-FIXTURE-20261201:** A local Core/APPLIED code acknowledgement only
+queues the original relay. An older WAITING_USER may still be in native IPC. Order the new
+private UI retry epoch by the original runner CODE_SUBMITTED emitted after actual PTY write,
+not queue acceptance, adjustable UTC or browser POST completion; preserve legacy/scalar bytes,
+the one live stream and the original producer. Latest-state observation may coalesce the
+intermediate event, so a same-turn real confirmation plus retry needs an original nonsecret
+counter on the existing row. This is a causal source contract, not readiness or a browser PASS.
+For HTTP stream refusal tests, keep the ASGI connection open until the intended native result:
+the generic scalar receive fixture emits http.disconnect immediately after the body. On
+DIAG-P7-SSE-69E7-XB this produced four no-response failures while real disconnect priority was
+correct; use a fresh existing Browser receive hook per negative request, with bounded cleanup.
+A caught primary error's notes are invisible when a later assertion fails: expose only generated
+bounded site/type/errno/fixed-reason facts at the actual failing assertion, preserving exact
+exception identity and never copying free messages/notes. Current source/results stay in P7
+HANDOFF/report and its one closure-plan; original917D TLS cause remains UNKNOWN.

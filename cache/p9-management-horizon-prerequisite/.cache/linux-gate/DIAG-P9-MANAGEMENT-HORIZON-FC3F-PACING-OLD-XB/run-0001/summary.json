@@ -1,0 +1,54 @@
+{
+ "label": "DIAG-P9-MANAGEMENT-HORIZON-FC3F-PACING-OLD-XB",
+ "head": "fc3f217dd037390d643b471c58114b23a2cc6653",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_management_horizon_pacing.py::test_paced_management_retires_at_original_cap_before_budget_retry"
+ ],
+ "started_utc": "2026-12-01T19:57:04.953077+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 113716,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 80.7,
+   "tail": "{\"files\": 3008, \"directories\": 214, \"skipped\": 0}",
+   "files": 3008,
+   "directories": 214,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 95.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_management_horizon_pacing.py::test_paced_management_retires_at_original_cap_before_budget_retry",
+      "kind": "failed",
+      "fingerprint": "c5978565385a019a8e266efedc98ed15132503ba432a86bc3e14cc71a89c583f",
+      "lines": [
+       "E   AssertionError: original management cap expired while the real budget retry kept its row open",
+       "E   assert None is not None"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

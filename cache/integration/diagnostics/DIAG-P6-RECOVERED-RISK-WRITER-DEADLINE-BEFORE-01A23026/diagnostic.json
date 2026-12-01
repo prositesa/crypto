@@ -1,0 +1,23 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-RECOVERED-RISK-WRITER-DEADLINE-BEFORE-01A23026",
+ "leg": "B",
+ "target": "x86",
+ "router_reason": "",
+ "head": "27e08bef0008b8090e46f31ff5a6376cdde95b5f",
+ "status_before": [
+  " M src/trader/sys/service/recon_runtime.py",
+  " M src/trader/sys/service/recovered_risk_source.py",
+  " M tests/unit/service/test_recovered_management.py"
+ ],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P6-RECOVERED-RISK-WRITER-DEADLINE-BEFORE-01A23026: pytest-B: 3 finding(s)"
+ ],
+ "status_after": [
+  " M src/trader/sys/service/recon_runtime.py",
+  " M src/trader/sys/service/recovered_risk_source.py",
+  " M tests/unit/service/test_recovered_management.py"
+ ],
+ "head_after": "27e08bef0008b8090e46f31ff5a6376cdde95b5f"
+}

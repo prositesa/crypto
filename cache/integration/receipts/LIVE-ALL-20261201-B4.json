@@ -1,0 +1,77 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\LIVE-ALL-20261201-B4",
+ "label": "LIVE-ALL-20261201-B4",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "LIVE-ALL-20261201-B4",
+  "--",
+  "tests/architecture",
+  "tests/unit/scaffold/test_public_journal_copies.py",
+  "tests/unit/scaffold/test_public_market_recorder.py",
+  "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+ ],
+ "before": {
+  "utc": "2026-12-01T19:24:58Z",
+  "head": "38606df5ab4bd1bd2ca51b293f923113452271c4",
+  "tree": "d919bb794a4d7fd7d88042ebc9b4d5e802e8b4cd",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2767,
+  "tracked_index_sha256": "f3a27e72b8278da394d4be7e574553da43eb77350a466e14aa8a00f0f18ae991"
+ },
+ "after": {
+  "utc": "2026-12-01T19:36:51Z",
+  "head": "38606df5ab4bd1bd2ca51b293f923113452271c4",
+  "tree": "d919bb794a4d7fd7d88042ebc9b4d5e802e8b4cd",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2767,
+  "tracked_index_sha256": "f3a27e72b8278da394d4be7e574553da43eb77350a466e14aa8a00f0f18ae991"
+ },
+ "scope": {
+  "base": "56708a4d37c9f5dc9d13cd12c52b0dc48e9be3ed",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/unit/scaffold/test_public_journal_copies.py",
+   "tests/unit/scaffold/test_public_market_recorder.py",
+   "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/architecture",
+    "tests/unit/scaffold/test_public_journal_copies.py",
+    "tests/unit/scaffold/test_public_market_recorder.py",
+    "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+   ],
+   "required": [
+    "tests/architecture",
+    "tests/unit/scaffold/test_public_journal_copies.py",
+    "tests/unit/scaffold/test_public_market_recorder.py",
+    "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+   ],
+   "pregate_stdout_sha256": "36f4e2976d0e0bd08801ed9fb97cd05f56b66dcd40a669cbad3c479430d90305",
+   "source_head": "38606df5ab4bd1bd2ca51b293f923113452271c4",
+   "source_tree": "d919bb794a4d7fd7d88042ebc9b4d5e802e8b4cd",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN LIVE-ALL-20261201-B4: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 253612
+}

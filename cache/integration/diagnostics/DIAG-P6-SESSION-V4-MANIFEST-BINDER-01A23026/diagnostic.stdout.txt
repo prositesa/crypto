@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_native_seed_failure_port.py tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256
+....                                                                     [100%]
+4 passed in 7.81s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T20:21:36.806060+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 209300, "steps": {"snapshot": {"exit": 0, "seconds": 37.5, "tail": "{\"files\": 3028, \"directories\": 211, \"skipped\": 0}", "files": 3028, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 10.8, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 4}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P6-SESSION-V4-MANIFEST-BINDER-01A23026: pytest-B

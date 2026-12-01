@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_recovered_management.py tests/unit/service/test_native_recon_adoption.py::test_native_local_source_reads_own_store_and_refuses_equal_reading_foreign_clock tests/unit/service/test_native_recon_adoption.py::test_native_source_reaps_its_actual_job_after_public_job_reference_is_replaced tests/unit/service/test_native_recon_adoption.py::test_native_async_observation_leaves_service_loop_live_while_writer_is_held
+..........................                                               [100%]
+26 passed in 32.11s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T20:20:52.964874+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 244052, "steps": {"snapshot": {"exit": 0, "seconds": 40.4, "tail": "{\"files\": 3041, \"directories\": 211, \"skipped\": 0}", "files": 3041, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 35.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 26}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P6-RECOVERED-RISK-PACKET-AFTER-01A23026: pytest-B

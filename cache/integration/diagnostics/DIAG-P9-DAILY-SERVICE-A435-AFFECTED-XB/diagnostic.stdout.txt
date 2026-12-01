@@ -1,0 +1,60 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_brain_daily_snapshots.py::test_owned_market_task_io_failure_survives_service_close_and_all_cleanup tests/unit/service/test_brain_daily_snapshots.py::test_context_identity_port_returns_same_publisher_reader_without_measuring tests/unit/service/test_brain_canary_schedule.py::test_failed_automatic_task_still_retires_genuine_owned_market_task tests/unit/service/test_brain_status_listener.py::test_real_production_factory_same_owner_order_and_all_owners_released_even_on_swap
+.F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_daily_snapshots.py::test_context_identity_port_returns_same_publisher_reader_without_measuring", "kind": "failed", "fingerprint": "e9adc5adc641a15b6850d180536414621ff039afa40d5ebcffa6e4652eed34a7", "lines": ["E   ValueError: BRAIN_SERVER_OWNER_REQUIRED"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_canary_schedule.py::test_failed_automatic_task_still_retires_genuine_owned_market_task", "kind": "failed", "fingerprint": "f7d31a5a8f4f9d964d175c2abde6a27666ed17645b789fa87b3f75f35908289a", "lines": ["E   AssertionError: assert ['brain'] == []", "E", "E     Left contains one more item: 'brain'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'brain',", "E     + ]"]}
+..                                                                    [100%]
+=================================== FAILURES ===================================
+__ test_context_identity_port_returns_same_publisher_reader_without_measuring __
+tests/unit/service/test_brain_daily_snapshots.py:610: in test_context_identity_port_returns_same_publisher_reader_without_measuring
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_daily_snapshots.py:596: in run
+    BrainServer(runtime, path=tmp_path / "identity.sock", socket_gid=os.getegid()),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/server.py:949: in __init__
+    raise ValueError("BRAIN_SERVER_OWNER_REQUIRED")
+E   ValueError: BRAIN_SERVER_OWNER_REQUIRED
+______ test_failed_automatic_task_still_retires_genuine_owned_market_task ______
+tests/unit/service/test_brain_canary_schedule.py:527: in test_failed_automatic_task_still_retires_genuine_owned_market_task
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_canary_schedule.py:525: in run
+    assert log.events == []
+E   AssertionError: assert ['brain'] == []
+E     
+E     Left contains one more item: 'brain'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'brain',
+E     + ]
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_brain_daily_snapshots.py::test_context_identity_port_returns_same_publisher_reader_without_measuring
+FAILED tests/unit/service/test_brain_canary_schedule.py::test_failed_automatic_task_still_retires_genuine_owned_market_task
+2 failed, 3 passed in 15.23s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T20:14:32.274849+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 226580, "steps": {"snapshot": {"exit": 0, "seconds": 34.3, "tail": "{\"files\": 3045, \"directories\": 215, \"skipped\": 0}", "files": 3045, "directories": 215, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 18.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_brain_daily_snapshots.py::test_context_identity_port_returns_same_publisher_reader_without_measuring", "kind": "failed", "fingerprint": "e9adc5adc641a15b6850d180536414621ff039afa40d5ebcffa6e4652eed34a7", "lines": ["E   ValueError: BRAIN_SERVER_OWNER_REQUIRED"]}, {"id": "tests/unit/service/test_brain_canary_schedule.py::test_failed_automatic_task_still_retires_genuine_owned_market_task", "kind": "failed", "fingerprint": "f7d31a5a8f4f9d964d175c2abde6a27666ed17645b789fa87b3f75f35908289a", "lines": ["E   AssertionError: assert ['brain'] == []", "E", "E     Left contains one more item: 'brain'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'brain',", "E     + ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_brain_daily_snapshots.py::test_context_identity_port_returns_same_publisher_reader_without_measuring
+  - failed: tests/unit/service/test_brain_canary_schedule.py::test_failed_automatic_task_still_retires_genuine_owned_market_task
+RED DIAG-P9-DAILY-SERVICE-A435-AFFECTED-XB: pytest-B: 3 finding(s)

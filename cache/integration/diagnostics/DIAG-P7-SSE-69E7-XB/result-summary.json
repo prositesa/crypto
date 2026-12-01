@@ -1,0 +1,70 @@
+{
+  "schema": "p7-diagnostic-summary-v1",
+  "label": "DIAG-P7-SSE-69E7-XB",
+  "status": "DIAGNOSTIC_NOT_QUALIFYING",
+  "verdict": "RED",
+  "source_head": "69e7fca26aba7ba006ce4f1a49395be58064c8ec",
+  "source_before_after_clean": true,
+  "source_identity_before": {
+    "utc": "2026-12-01T20:13:09Z",
+    "head": "69e7fca26aba7ba006ce4f1a49395be58064c8ec",
+    "tree": "3d837d17402092f2200c7940c1a4e106838ca308",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 3013,
+    "tracked_index_sha256": "dd5b02ee655e0036833afc2478fe22987c17af474da5862fc390de75b9c345fe"
+  },
+  "source_identity_after": {
+    "utc": "2026-12-01T20:13:09Z",
+    "head": "69e7fca26aba7ba006ce4f1a49395be58064c8ec",
+    "tree": "3d837d17402092f2200c7940c1a4e106838ca308",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 3013,
+    "tracked_index_sha256": "dd5b02ee655e0036833afc2478fe22987c17af474da5862fc390de75b9c345fe"
+  },
+  "leg": "B",
+  "target": "x86",
+  "outcomes": {
+    "failed": 4,
+    "passed": 113
+  },
+  "deselected": 0,
+  "skips": {},
+  "failure_facts": [
+    {
+      "id": "tests/unit/dash/test_http_claude_signin_stream.py::test_live_claude_events_and_scalar_code_cancel_share_original_paired_portal",
+      "kind": "failed",
+      "fingerprint": "a6c88e10edb1e05d08ac8987d53f604b18b6626c0f2a95818d20c9f8cd03a83b"
+    },
+    {
+      "id": "tests/unit/dash/test_http_claude_signin_stream.py::test_first_private_signin_event_refuses_bad_native_boundary_before_sse_headers[scope]",
+      "kind": "failed",
+      "fingerprint": "a6c88e10edb1e05d08ac8987d53f604b18b6626c0f2a95818d20c9f8cd03a83b"
+    },
+    {
+      "id": "tests/unit/dash/test_http_claude_signin_stream.py::test_first_private_signin_event_refuses_bad_native_boundary_before_sse_headers[sequence]",
+      "kind": "failed",
+      "fingerprint": "a6c88e10edb1e05d08ac8987d53f604b18b6626c0f2a95818d20c9f8cd03a83b"
+    },
+    {
+      "id": "tests/unit/dash/test_http_claude_signin_stream.py::test_first_private_signin_event_refuses_bad_native_boundary_before_sse_headers[terminal-trailing-data]",
+      "kind": "failed",
+      "fingerprint": "a6c88e10edb1e05d08ac8987d53f604b18b6626c0f2a95818d20c9f8cd03a83b"
+    }
+  ],
+  "measured_first_symptom": "No ASGI HTTP response start on initial native refusal; status accessor raises StopIteration. Exact lifecycle cause under inspection.",
+  "process": {
+    "pid": 176228,
+    "terminal": true,
+    "exit": 1
+  },
+  "raw_summary_sha256": "d80be4d715cb8b6d813bc566d7f2cbf073cb41214a9765ce2c207c0d61f376bc",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-SSE-69E7-XB.zip",
+  "archive_sha256": "05697d4cb4dee7eb7e8cdd96c13caea406b3e78a6fa3701d9d55ea6e364b8196",
+  "archive_members": 6,
+  "archive_byte_crc_and_source_recheck_verified": true,
+  "phase_accepted": false,
+  "qualification_accepted": false,
+  "measured_cause": "The test HTTP receive fixture emitted http.disconnect immediately after the request body, before intended native refusal was observable; real stream owner correctly prioritizes disconnect. Use a fresh keep-open Browser receive hook for each intended refusal case; production disconnect semantics unchanged."
+}

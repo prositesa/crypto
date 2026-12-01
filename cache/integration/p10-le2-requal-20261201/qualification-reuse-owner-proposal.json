@@ -1,0 +1,76 @@
+{
+  "schema": "p10-qualification-reuse-owner-proposal/1",
+  "status": "PROPOSAL_ONLY_OWNER_ACTION_REQUIRED",
+  "authority": "Current main HANDOFF request to P6 qualification owner; no shared-tool release or execution inferred",
+  "current": {
+    "head": "90dc974290719dfe370064bf433636014e5bdb07",
+    "tree": "a6311dfc9c3c488b1bcc48253cb2dde223439439",
+    "real_base": "cde71e9c3e1e31660f92d658356cd321bb45e04d"
+  },
+  "review": {
+    "path": "cache/integration/p10-le2-requal-20261201/review-current.json",
+    "sha256": "93b84e30bcd71265bb66965fe62733fc7185a60e42e0331f2462a8231afb933a"
+  },
+  "observed_tools": {
+    "qualify.py": "e31befe4069c5c29c6bd80e1b793143320d9ebf3d1ed55d8cf7dd87651b0d53c",
+    "run_with_receipt.py": "26590682d23929983e344128b7267cc5c6f64023b7d0e7b3db2adfa3f2dead15",
+    "pregate.py": "446abb9703fe1f26c11a27aa67d5177540cf7564f50cb5b89b3c0381bfd1f285"
+  },
+  "measured_limitation": {
+    "pregate.py": "728-736 computes ordinary required architecture/importer floor",
+    "qualify.py": "1526-1544 executes floor directly",
+    "run_with_receipt.py": "140-166 only accepts required floor or superset; no general component-reuse representation"
+  },
+  "minimal_api": {
+    "flag": "--reuse-proof FILE.json",
+    "mode": "Ordinary x86 A/B qualification only; exclusive with diagnostic/native/final-delta/manual scope",
+    "proof_type": "reviewed-component-reuse-v1",
+    "proof_fields": [
+      "current head/tree/real base",
+      "pinned review",
+      "reused_groups with actual result/receipt/archive associations",
+      "complete real diff and input/consumer impact classification",
+      "current_scope files only, no node selectors"
+    ],
+    "current_scope": [
+      "tests/architecture/test_source_text.py",
+      "tests/architecture/test_tripwires.py"
+    ],
+    "qualified_baseline_groups": [
+      "CDE exact B1939/A72 unchanged LE2 kernels/tests and bounded consumed inputs",
+      "PR253 exact qualified script/scaffold B2116/A259 and bounded consumed inputs"
+    ],
+    "diagnostic_role": "Existing194B/A are separate observations, never accepted as prior qualification or retagged"
+  },
+  "validation": [
+    "Keep full static pre-gate against real CDE base and raw required scope",
+    "Resolve and verify prior terminal clean unchanged GREEN actual qualified receipts and their scope/source/archive associations; reuse existing unchanged independent archive readback facts",
+    "Compare original Git input closures (source/tests/fixtures/config/locks/runners and actual dynamic consumers) to current head;22 paths alone insufficient",
+    "Expand required directories to real test-file inventory and cover every member via accepted unchanged group or current execution; report uncovered inputs",
+    "Validate once to a shared immutable execution plan then bind the same source/leg/proof hash/pregate/command in official execution and receipt; preserve source-change checks and archive/cleanup"
+  ],
+  "hunks": {
+    "qualify.py": "Parse option; after unchanged full pre-gate use verified shared plan to choose current qualifying file scope in existing frozen lifecycle",
+    "run_with_receipt.py": "Single proof validator/shared plan; bind raw_required/executed_required/reused source coverage in new component-composition receipt without editing old receipts",
+    "pregate.py": "No floor/policy change needed; optional machine-readable impact output only if owner requires"
+  },
+  "causal_controls": [
+    "Valid PR44 representation executes exactly current two-file scope and preserves prior source identities",
+    "Changed shared helper/config invalidates affected reuse group or requires current impact execution",
+    "Any uncovered impacted path/global reader refuses admission with exact cause",
+    "RED/DIAG/nonterminal or mismatched source/scope/archive cannot be reused as qualified",
+    "Changed source/proof between verification and launch refuses; no override or lock break",
+    "Ordinary invocation remains unchanged; exclusive flags reject invalid combinations"
+  ],
+  "owner_decisions": [
+    "Admit actual dynamic/path input classification from93b84e30 that two global readers are current scope",
+    "Adopt new narrowly typed component-composition receipt in PR44 consumer; no native or whole-phase acceptance"
+  ],
+  "not_authorized": [
+    "No source edits to held shared tools",
+    "No fake base",
+    "No P5-only final_delta schema workaround",
+    "No old receipt rewriting",
+    "No test run or current qualifying result claimed"
+  ]
+}

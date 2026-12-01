@@ -1,0 +1,63 @@
+{
+ "label": "DIAG-P9-MANAGEMENT-HORIZON-26B3-XB",
+ "head": "26b3583454c2bafd7d7b77af5d14bd6a1280a251",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_record_v2.py::test_v2_brain_admin_records_the_plan_of_an_added_account_and_v1_stays_readable",
+  "failed: tests/unit/domain/test_brain_records_installation.py::test_installation_original_codec_has_independent_bytes_and_chain_goldens"
+ ],
+ "started_utc": "2026-12-01T19:43:19.130726+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 130668,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 44.9,
+   "tail": "{\"files\": 3007, \"directories\": 214, \"skipped\": 0}",
+   "files": 3007,
+   "directories": 214,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 5.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 89.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 377
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_record_v2.py::test_v2_brain_admin_records_the_plan_of_an_added_account_and_v1_stays_readable",
+      "kind": "failed",
+      "fingerprint": "458a082415a0f11d1d920d6b0820bd87c639c27d08da9e21c203cea556710515",
+      "lines": [
+       "E   assert 10 == 9"
+      ]
+     },
+     {
+      "id": "tests/unit/domain/test_brain_records_installation.py::test_installation_original_codec_has_independent_bytes_and_chain_goldens",
+      "kind": "failed",
+      "fingerprint": "41c45efeb9559f37be118aec0e590ca5991bd14c23f252720c5fca3e4a7c521c",
+      "lines": [
+       "E   assert 10 == 9",
+       "E    +  where 10 = codec.RECORD_READER_REVISION"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P8-PREPARED-8BC77-XB",
+ "head": "8bc77b3e65f7cb640a2179f702d662e9d798b1cc",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T17:25:31.567694+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 121804,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 153.2,
+   "tail": "{\"files\": 3020, \"directories\": 213, \"skipped\": 0}",
+   "files": 3020,
+   "directories": 213,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 7.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 639
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

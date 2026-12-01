@@ -6,10 +6,10 @@
  "target": "test",
  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-native-builder-probe-current-01a23026",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-NATIVE-BUILDER-A028-01A23026",
- "status": "DIAGNOSTIC_RUNNING",
- "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "status": "DIAGNOSTIC_COMPLETE",
+ "leg_launched": true,
  "owner_pid": 435196,
- "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P6-NATIVE-BUILDER-A028-01A23026\\source.json",
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P6-NATIVE-BUILDER-A028-01A23026.json",
  "native_case": "p6-native-capabilities",
  "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
  "pytest_leg_accepted": false,
@@ -24,5 +24,27 @@
   "tracked_files": 3037,
   "tracked_index_sha256": "75bd73b46c9f2d1c522b9a24e479f4b08d897ca76f587fcbd8e98646589c66e3"
  },
- "pregate_status": "NOT_RUN_DIAGNOSTIC"
+ "pregate_status": "NOT_RUN_DIAGNOSTIC",
+ "gate_exit": 0,
+ "native_run": "run-0001",
+ "diagnostic": {
+  "observation": "COMPLETE",
+  "gate_verdict": "GREEN",
+  "namespace_removed": true,
+  "summary_sha256": "a2dc4e9c99a59101378f76cfebe6af71106c3c191ad00542b28d494e992ca01f",
+  "exit": 0,
+  "phase_accepted": false,
+  "pytest_leg_accepted": false
+ },
+ "native_summary_sha256": "a2dc4e9c99a59101378f76cfebe6af71106c3c191ad00542b28d494e992ca01f",
+ "after": {
+  "utc": "2026-12-01T20:03:50Z",
+  "head": "a0281287d3d63021bcedfc1d0ad09cfd19ac352b",
+  "tree": "c18e0612b248be482a89bce991619defbbc66bce",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3037,
+  "tracked_index_sha256": "75bd73b46c9f2d1c522b9a24e479f4b08d897ca76f587fcbd8e98646589c66e3"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
 }

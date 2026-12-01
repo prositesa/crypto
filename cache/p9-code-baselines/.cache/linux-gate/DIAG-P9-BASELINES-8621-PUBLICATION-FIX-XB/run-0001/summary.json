@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-BASELINES-8621-PUBLICATION-FIX-XB",
+ "head": "862116933521b96bf5e835d3166fdc7d41069187",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T19:39:28.894640+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 158672,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 107.2,
+   "tail": "{\"files\": 3041, \"directories\": 215, \"skipped\": 0}",
+   "files": 3041,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 8.7,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 46
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

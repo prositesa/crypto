@@ -1,0 +1,103 @@
+{
+  "schema": "p10.integrated-source-review.v1",
+  "review": "Same integrated P10 review: first LONG CRP3 prior-channel and ATR-margin clause",
+  "reviewer": "/root/p10_integrated_review",
+  "source_verdict": "CLOSED0",
+  "findings": [],
+  "low_notes": [],
+  "head": "16f11b17df4c65783bc2cfe36c1ef8fa9f21b4c7",
+  "tree": "a12da5c7e7102629d3ff327607745f8f04f9b631",
+  "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p10-l0-current-e4de",
+  "binding": "ROOT_PROVIDED_REAL_OWNER_GIT_IDENTITY_WITH_REVIEWER_PUBLIC_FS_SHA256",
+  "root_provided_git_identity": {
+    "head": "16f11b17df4c65783bc2cfe36c1ef8fa9f21b4c7",
+    "tree": "a12da5c7e7102629d3ff327607745f8f04f9b631",
+    "clean": true,
+    "basis": "Root supplied actual real-owner commit/tree/clean source. Reviewer did not invoke Git, read hidden objects, or use a dubious-ownership/trust override."
+  },
+  "sha256": {
+    "src/trader_domain/rule_specs.py": "a620903bb5158cbee616b7f0577cf525b7a3d13d4a80d7b8b8f9aceca563fa35",
+    "tests/unit/rules/test_crp3_rule_spec.py": "d6b8a5c7d51dc75ed30aa8055bd80ae66bf466201f2c750d524464cde38ce710",
+    "tests/unit/rules/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "prior_scratch_association": {
+    "source_sha256": "a620903bb5158cbee616b7f0577cf525b7a3d13d4a80d7b8b8f9aceca563fa35",
+    "test_sha256": "990ea1cc83cd57e358542b714516fff5eb6be421b1537740089dbcb63d4f4a52",
+    "source_bytes_identical": true,
+    "test_AST_equivalent_after_only_import_grouping_and_format": true,
+    "empty_init_identical": true
+  },
+  "authority": [
+    "P10 PLAN1706 and LR10/2(a)2847-2855 retain own prior-n-high plusk_f*ATR14_tf; plain20-bar S5UP does not implement the own lineage margin.",
+    "P10 PLAN1740-1741 approves discrete n{10,20,30,55}, k_f0..0.5/grid0.05/default0.25/TIGHTEN. Existing shared LE2 ParamSpec and exact minor-step/frequency contracts remain.",
+    "Current simplification and AGENTS5 preserve actual input/financial/time/resource validation while cancelling own-native counterfeit/defining-origin/census rechecks."
+  ],
+  "source_assessment": [
+    "Frozen Crp3RuleSpec binds exact supplied plan rv/lineage to selected RuleVersion and exactcrp3_breakout_volume LONG identity. Short mirror is separate. Clause frame is explicitlyM15/H1/H4; PlanSpec has no overall timeframe, so other predicates may use other frames.",
+    "Only k_f has a shared numeric ParamSpec here, with required explicit frequency_proxy and exact approved table. n stays the exact approved discrete choices; no fake regular grid or bypass of the20% minor cap is claimed.",
+    "Public bar_primitives receives full original candle sequence, exact selected timeframe/evaluated_open_ms and explicit price tick. Its state/clean-run rules gate availability, and required n+1clean bars keep the full own channel contiguous. Symbol mismatch/missing/forming/wrong frame/kind/gap are UNKNOWN; existing malformed order/duplicate input refusals remain visible.",
+    "The channel is exactly the n bars before the evaluated closed bar. Exact Fraction(high), k_f and public classes.atr_ref produce the strict close>prior_high+k_f*ATR comparison. S5 token is not used as the decision.",
+    "Future values do not enter either reference; n does not shorten/reseed the public ATR input. No private ATR implementation, loose external ATR, float threshold arithmetic, new ATR warmup/positive-ATR restriction, or own-native revalidation/fence is introduced.",
+    "TRUE is only this one clause's DATA. No plan/instance/order is created or admitted; volume/CLV/regime/tier/authority/RuleBook/catalogue/dispatch are explicitly excluded and remain open."
+  ],
+  "ATR_interpretation": {
+    "provider": "trader_domain.scan_features.bar_primitives(...).classes.atr_ref",
+    "period": 14,
+    "endpoint": "Previous closed prefix through evaluatedbar t-1",
+    "window": "Existing up-to150clean predecessor cap owned by provider, independent of n.",
+    "arithmetic": "Exact rational Wilder: firstTR H-L, mean first14ranges, then(13*ATR+TR)/14. No stop-only50/34digit rounding.",
+    "provenance": "Same public call on the rule's actual bars/frame/evaluated coordinate/tick. BarPrimitives itself stamps only evaluated open/version, so this does not accept a disconnected external classes/ATR object.",
+    "decision_scope": "Explicit engineering alignment to established P10 ATRr semantics; PLAN1706/LR10 does not itself specify t-1/150. This is not represented as a new user decision or risk-stop ATR definition.",
+    "unchanged_provider_controls": "Existing test_bar_primitives excludes evaluatedbar, caps150, and compares same-series rounded value to risk_stats; these unaffected controls are reused rather than rerun/reimplemented."
+  },
+  "test_assessment": {
+    "source_read": "All actual21 test functions read; no execution or pass count inferred.",
+    "meaningful_cases": [
+      "Actual S5UP with close101.4 below independent101.5 own margin is FALSE.",
+      "n55 reads older110 high absent S5's20-window; equalityatthreshold is FALSE.",
+      "Real LE2 k_f0.25->0.30 actual one-grid/exact20% step changes this clauseTRUE->FALSE at101.55.",
+      "Recurring threshold5741/56 straddled by literal Decimal values and hostile globalprecision2; exact Fraction comparison retained.",
+      "Full-history ATR seed remains independent of n10/n55; zeroATR does not gain an unrequested refusal.",
+      "Exact discrete n/k_f table/value boundaries and required version values; LONG/lineage/rv; each declared frame and independent other predicate frame; missing/forming/symbol/frame/kind/gaps, supplier availability, future values/deque and existing sort/duplicate refusal."
+    ],
+    "review_execution": "No product import or tests by reviewer. Actual Linux controls/named margin-S5 mutations remain UNRUN at this source binding."
+  },
+  "reported_static_by_root": [
+    "Ruff check/format3 GREEN",
+    "strict mypy2 GREEN",
+    "compile3 GREEN"
+  ],
+  "documentation_consistency": {
+    "report_path": "docs/evidence/phase-10/report.md",
+    "handoff_path": "docs/HANDOFF.md",
+    "observed": "Own current report/HANDOFF row accurately calls this first LONG closed-bar channel/margin clause, records prior scratchC0/staticGREEN, leaves actual Linux/mutations pending, and keeps volume/CLV/regime/tier/admission/fullcatalogue/RuleBook/runtime/native/phaseOPEN. No component result becomes phaseGREEN."
+  },
+  "qualification": "Source CLOSED0 only for exact16f11/treea12d and three actual blobs. No executed Linux result, qualifying receipt, completeCRP3/RuleCatalogue/RuleBook/production/native/P10 acceptance is claimed.",
+  "open_obligations": [
+    "Actual Linux control and named CRP3 margin/S5 mutations pending; no assumed43-pass result.",
+    "Other CRP3 entry conditions, tier eligibility and lifecycle/template/RuleBook/catalogue composition remain OPEN.",
+    "n full learning representation/binding remains separate from k_f common-grid binding; no broadened n choices or illegal minor transitions claimed.",
+    "Production caller activation/authority/admission/scanner-trigger-intake/learning-CF wiring, fullprofile/nativePAPER/durable restart/finaltrain/phase/release remain OPEN."
+  ],
+  "reviewer_limits": {
+    "Git": false,
+    "trust_override": false,
+    "product_import_or_tests": false,
+    "source_edits": false,
+    "external_cache_writes": false,
+    "allowed_local_review_only": true
+  },
+  "actual_dependency_SHA256": {
+    "src/trader_domain/scan_features.py": "667ef2489a8d6864cce2abc8c096c5e727da92b78013f828c6bdfdf5530d2bbb",
+    "src/trader_domain/candles.py": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+    "src/trader_domain/learn_adapt.py": "3555b56c30413e8f944155f33436916ba858e6cfa82f7444beba93d611ed1d92",
+    "src/trader_domain/plan_eval.py": "43c430ba3bf7655c06ff39a036dae54a6204910e670e30d4f4bccaa6c31cddb0",
+    "src/trader_domain/plan_vocab.py": "a8f84a04dd149abfac45da34b9494ca71b2e8ac897c436557eabcb07e48e452a",
+    "tests/unit/scanner/support.py": "167baecba0d2041589768d1a1b81bc544058c47e7034f6077b7866b5cd37403f"
+  },
+  "documentation_SHA256": {
+    "docs/evidence/phase-10/report.md": "8083949780315d2758970ed52f1627dd80ffb2c29eadcce70d0c4e7dd60e65da",
+    "docs/HANDOFF.md": "f6f4b98cebedc349b745b03ba42063d81ffdcf28e7b582f5d39c651b88d26fbb"
+  },
+  "reviewed_utc": "2026-12-01T19:51:09.068275+00:00"
+}

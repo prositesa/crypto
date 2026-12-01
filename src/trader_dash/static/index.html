@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <title>البوابة الخاصة</title>
   <link rel="stylesheet" href="/static/app.82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7.css">
-  <script src="/static/app.e2f0ddda7f6291bfb56b177c84ec3dec37ae06b72973367f7573dc95ea47c667.js" defer></script>
+  <script src="/static/app.90092aaba55c6342ff5eb1a7e362742367ea5b75e7dd29a52fb3a31fc3c65d71.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
@@ -129,7 +129,7 @@
             </select>
             <button class="button primary" id="claude-add" type="submit">إضافة حساب Claude</button>
             <button class="button" id="claude-enable" type="button">تمكين Claude</button>
-            <button class="button" id="claude-test" type="button">اختبار اتصال Claude</button>
+            <button class="button" id="claude-test" type="button">اختبار اتصال حساب Claude المفعّل</button>
           </div>
         </form>
       </div>
@@ -164,7 +164,7 @@
     <form id="claude-action-form" method="dialog">
       <h2 id="claude-action-title"></h2>
       <p id="claude-action-detail"></p>
-      <p class="muted" id="claude-quota-warning" hidden>قد يخالف تبديل الحساب لمواصلة الاستخدام بعد بلوغ الحصة شروط المزوّد. <span id="claude-quota-reset"></span></p>
+      <p class="muted" id="claude-quota-warning" hidden>قد يخالف تبديل الحساب لمواصلة الاستخدام بعد بلوغ الحصة شروط المزوّد. <span id="claude-quota-reset"></span> <span class="chip neutral" id="claude-quota-terms"></span></p>
       <div id="claude-reason-field" hidden>
         <label class="field-label" for="claude-reason">سبب التفعيل أو تبديل الحساب</label>
         <select id="claude-reason">
@@ -180,8 +180,14 @@
     <h2 id="claude-signin-title">دخول Claude</h2>
     <p id="claude-signin-status" role="status"></p>
     <p id="claude-signin-expiry" class="muted"></p>
-    <p><a id="claude-signin-link" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" hidden>فتح صفحة Claude الرسمية</a></p>
-    <p id="claude-signin-device" dir="ltr" hidden></p>
+    <p class="muted">البرنامج لا يطلب منك كلمة مرور.</p>
+    <p id="claude-signin-url" class="model-label" dir="ltr" hidden></p>
+    <div class="card-actions">
+      <a id="claude-signin-link" class="button primary" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-describedby="claude-signin-url" hidden>فتح صفحة Claude الرسمية</a>
+      <button id="claude-signin-copy" class="button" type="button" hidden>نسخ الرابط</button>
+    </div>
+    <p id="claude-signin-copy-status" class="muted" role="status"></p>
+    <p id="claude-signin-device" class="provider-confirm" dir="ltr" hidden></p>
     <form id="claude-signin-code-form" method="dialog" autocomplete="off" hidden>
       <label class="field-label" for="claude-signin-code">ألصق الرمز من صفحة Claude</label>
       <input id="claude-signin-code" type="text" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" minlength="8" maxlength="2048" required>

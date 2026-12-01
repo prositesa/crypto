@@ -460,7 +460,9 @@ def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hid
     guard read paths of guard/shell.py (4.5 U20, 4.4 rule 5 (ii)), each at its pinned count.
     """
     findings = scan_files(scan_scope_law, SRC_CODE)
-    stream = [finding for finding in findings if finding.rule == "SCOPE-STREAM"]
+    stream = _scope_findings_without_portal_browser_methods(
+        [finding for finding in findings if finding.rule == "SCOPE-STREAM"]
+    )
     _assert_si4_signing_vocabulary_occurrences(stream)
     _assert_si5_gate_stream_occurrences(stream)
     _assert_si7_local_sql_context(
@@ -483,8 +485,7 @@ def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hid
         + pinned_mv_stream_grants()  # MV17/MV18: the write tables' identity-pinned rows
         + pinned_portal_http_stream_grants()  # L12/FN2: exact browser method DATA
     )
-    remaining = _scope_findings_without_portal_browser_methods(stream)
-    assert _render(apply_grants(remaining, allowed)) == []
+    assert _render(apply_grants(stream, allowed)) == []
     actual = {(finding.path, finding.detail) for finding in stream}
     expected = {(grant.path, grant.detail) for grant in allowed}
     assert actual == expected

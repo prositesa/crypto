@@ -155,6 +155,15 @@ def test_claude_scoped_signin_and_single_use_challenge_code_remain_private(  # n
                 assert rejected.status == 403
                 assert rejected.body == PUBLIC_REFUSAL
                 assert native.journal.tip == before
+                for invalid_body in (
+                    b'{"code":"plausible-synthetic","code":"duplicate-synthetic"}',
+                    b'{"code":"bad synthetic value"}',
+                    b'{"code":"plausible-synthetic","account_id":"unexpected"}',
+                ):
+                    invalid = await write(value, cookie, current_csrf, code_path, invalid_body)
+                    assert invalid.status == 400
+                    assert invalid.body == PUBLIC_REFUSAL
+                    assert native.journal.tip == before
                 submitted = await write(value, cookie, current_csrf, code_path, body)
                 assert submitted.status == 200
                 assert json.loads(submitted.body)["action"] == AdminVerb.SIGNIN_CODE

@@ -3,8 +3,8 @@
   "asset_freeze": "DEFAULT_TLS_SSE_TRADE_SOURCE_PREPARED_RUNTIME_UNRUN",
   "assets": {
     "index.html": {
-      "sha256": "81ceb8c410716f677f642e87a3ac17c176342d0ed2d13ac0f80016dabde464df",
-      "bytes": 21699,
+      "sha256": "c726d568fef9bb7f1d7074744280d56907c697c1b30bca5dd11e4298b4f5e948",
+      "bytes": 22232,
       "origin": "Original project-authored minimum Arabic portal asset",
       "status": "SOURCE_PREPARED_B11_CLAUDE_RUNTIME_UNRUN"
     },
@@ -15,8 +15,8 @@
       "status": "SOURCE_PREPARED_DEFAULT_TRADE_RUNTIME_UNRUN"
     },
     "app.js": {
-      "sha256": "e2f0ddda7f6291bfb56b177c84ec3dec37ae06b72973367f7573dc95ea47c667",
-      "bytes": 60413,
+      "sha256": "90092aaba55c6342ff5eb1a7e362742367ea5b75e7dd29a52fb3a31fc3c65d71",
+      "bytes": 63944,
       "origin": "Original project-authored minimum Arabic portal asset",
       "status": "SOURCE_PREPARED_B11_CLAUDE_RUNTIME_UNRUN"
     },
@@ -147,11 +147,11 @@
     },
     "claude_signin": {
       "scope": "Claude only; scoped manual JSON status read, explicit start, code and cancel",
-      "challenge": "Show current approved Claude link and code in the open dialog; clear on close, expiry, submit or page exit",
+      "challenge": "Show the full approved Claude link, explicitly copy it on request, and count down to the reported challenge deadline; clear on close, expiry, cancel, submit or page exit",
       "code": "Current page memory only; JSON POST with the current paired-device CSRF header"
     },
     "claude_canary": {
-      "scope": "Claude only; explicit enable and human-confirmed test using the current settings hash",
+      "scope": "Claude only; explicit enable and human-confirmed test of the active account selected by Core using the current settings hash",
       "effect": "Acknowledgement is shown separately from the account status projection"
     },
     "market_universe": {

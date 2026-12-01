@@ -167,10 +167,10 @@ def exact_asset(reply: reads.Result, route: str, method: str) -> None:
     [
         "/",
         "/static/app.82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7.css",
-        "/static/app.e2f0ddda7f6291bfb56b177c84ec3dec37ae06b72973367f7573dc95ea47c667.js",
+        "/static/app.90092aaba55c6342ff5eb1a7e362742367ea5b75e7dd29a52fb3a31fc3c65d71.js",
         "/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2",
         "/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt",
-        "/static/PROVENANCE.24f897550e7be8774d38b05111983bf0cdfbad2c722350a0990e183e8f675cb0.json",
+        "/static/PROVENANCE.1ca34b7e3c7624da308b3237e8b8f6a2d5cd5c16d703ace271829ad6c7ad865e.json",
     ],
 )
 @pytest.mark.parametrize("method", ["GET", "HEAD"])
@@ -196,10 +196,15 @@ class _ClaudeShell(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
         self.inputs: list[dict[str, str | None]] = []
+        self.controls: dict[str, dict[str, str | None]] = {}
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        values = dict(attrs)
+        key = values.get("id")
+        if key is not None:
+            self.controls[key] = values
         if tag == "input":
-            self.inputs.append(dict(attrs))
+            self.inputs.append(values)
 
 
 def test_claude_shell_offers_a_code_field_and_explains_quota_terms(
@@ -219,6 +224,17 @@ def test_claude_shell_offers_a_code_field_and_explains_quota_terms(
             assert "name" not in code[0]
             assert all(row.get("type") != "password" for row in document.inputs)
             assert "قد يخالف تبديل الحساب لمواصلة الاستخدام بعد بلوغ الحصة شروط المزوّد." in markup
+            assert "البرنامج لا يطلب منك كلمة مرور." in markup
+            assert "اختبار اتصال حساب Claude المفعّل" in markup
+            link = document.controls["claude-signin-link"]
+            assert link["rel"] == "noopener noreferrer"
+            assert link["referrerpolicy"] == "no-referrer"
+            assert "href" not in link
+            assert "hidden" in link
+            assert "hidden" in document.controls["claude-signin-url"]
+            copy = document.controls["claude-signin-copy"]
+            assert copy["type"] == "button"
+            assert "hidden" in copy
 
     asyncio.run(run())
 

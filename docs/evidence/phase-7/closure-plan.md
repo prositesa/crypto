@@ -77,6 +77,10 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
    live SIGNIN_EVENT-to-portal stream and existing B9 read-only discussion integration. The
    current account snapshot is manual refresh, not a live SSE relay. P6 has no ready live event
    producer to hand over; define any required owner hook narrowly and reuse the existing queue.
+   Expose the original provider-wide QUOTA fact before switching (the account-only projection
+   omits it), finish failed/affected checks of the measured UI repairs, and prove actual browser
+   interaction in an approved Linux browser environment. Current Python checks cover backend
+   behavior and asset bytes, not execution of browser callbacks.
 7. B12 as in deploy/router/README.md, section "B12 dress rehearsal and rollout runbook"; Phase 7
    acceptance covers Claude only (P7-CLOSURE/B12-GEMINI-HALF). Its discussion-room dependency
    is the existing Phase 9 B7/B8/B9 protocol (closing amendment, PLAN line 1976).

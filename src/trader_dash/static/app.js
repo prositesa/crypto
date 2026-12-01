@@ -32,11 +32,11 @@
     CANCELLED: "أُلغيت جلسة الدخول.",
   });
   const ACCOUNT_ACTIONS = Object.freeze({
-    activate: ["تفعيل الحساب", "سيُرسل طلب تفعيل الحساب المحدد. قد يؤجل النظام التبديل عند وجود عمل جارٍ."],
+    activate: ["تفعيل الحساب", "قد يؤجل Core تفعيل الحساب بسبب عمل جارٍ أو قيود الحصة. يظهر وقت النفاذ المسجّل بعد قبول الطلب."],
     signout: ["تسجيل الخروج", "سيُرسل طلب تسجيل الخروج من الحساب المحدد."],
     remove: ["إزالة الحساب", "سيُرسل طلب إزالة الحساب المحدد."],
     enable: ["تمكين Claude", "سيُرسل طلب تمكين Claude."],
-    test: ["اختبار اتصال Claude", "يمكن أن يستخدم اختبار الاتصال جزءًا من حصة حساب Claude. ستظهر نتيجته عند تحديث الحالة."],
+    test: ["اختبار اتصال حساب Claude المفعّل", "سيختبر Core الحساب المفعّل وقت التنفيذ، بغض النظر عن الحساب المعروض. قد يستخدم الاختبار جزءًا من الحصة أو تترتب عليه رسوم."],
   });
   const CSRF = /^[A-Za-z0-9_-]{43}$/;
   const FRAME_BYTES = 256 * 1024;
@@ -45,7 +45,7 @@
   const state = {
     provider: "codex_cli", account: "", view: null, csrf: null,
     busy: false, controller: null, disableTarget: null,
-    accountTarget: null, signin: null, signinExpiry: null,
+    accountTarget: null, signin: null, signinExpiry: null, signinDisplayRevision: 0,
   };
   const byId = (id) => document.getElementById(id);
   const elements = Object.fromEntries([
@@ -56,8 +56,10 @@
     "disable-form", "disable-provider", "disable-confirm", "disable-cancel", "disable-submit",
     "claude-controls", "claude-plan", "claude-add-form", "claude-add", "claude-enable", "claude-test",
     "claude-action-dialog", "claude-action-title", "claude-action-detail", "claude-action-form",
-    "claude-action-close", "claude-quota-warning", "claude-quota-reset", "claude-reason-field", "claude-reason",
+    "claude-action-close", "claude-quota-warning", "claude-quota-reset", "claude-quota-terms",
+    "claude-reason-field", "claude-reason",
     "claude-signin-dialog", "claude-signin-status", "claude-signin-expiry", "claude-signin-link",
+    "claude-signin-url", "claude-signin-copy", "claude-signin-copy-status",
     "claude-signin-device", "claude-signin-code-form", "claude-signin-code", "claude-signin-send",
     "claude-signin-refresh", "claude-signin-cancel", "claude-signin-close",
   ].map((id) => [id, byId(id)]));
@@ -170,7 +172,7 @@
   let scalarTail = Promise.resolve();
   function jsonRequest(path, method = "GET", body = null, signal = state.controller?.signal, exact = false) {
     const pending = scalarTail.then(() => jsonRequestNow(path, method, body, signal, exact));
-    scalarTail = pending.catch(() => {});
+    scalarTail = pending.then(() => undefined, () => undefined);
     return pending;
   }
 
@@ -263,7 +265,7 @@
       journalTip: value.journal_tip, nextAfter: value.next_after_account_id,
       asOf: value.as_of_utc_ns, signinState: value.signin?.state ?? null,
       signinScope: state.provider === CLAUDE && signin !== null && !SIGNIN_FINAL.has(signin.state)
-        ? { account: signin.account_id, session: signin.session_id, final: false } : null,
+        ? { account: signin.account_id, session: signin.session_id, final: false, deadline: null, expiryUtc: null } : null,
     };
   }
 
@@ -391,12 +393,13 @@
     reason.value = "";
     reason.required = switching;
     elements["claude-reason-field"].hidden = !switching;
-    const quota = switching && previous?.state === "QUOTA";
+    const quota = switching && previous?.last_state?.state === "QUOTA";
     const warning = elements["claude-quota-warning"];
     warning.hidden = !quota;
-    const reset = quota ? momentLabel(previous.until_utc_ns) : null;
+    const reset = quota ? momentLabel(previous.last_state.until_utc_ns) : null;
     elements["claude-quota-reset"].textContent = quota
-      ? (reset ? "موعد تجدد الحصة المسجّل: " + reset : "موعد تجدد الحصة غير معلوم.") : "";
+      ? (reset ? "موعد تجدد حصة الحساب المسجّل: " + reset : "موعد تجدد حصة الحساب غير معلوم.") : "";
+    elements["claude-quota-terms"].textContent = quota ? "الشروط: " + text(previous.terms.status) : "";
     elements["claude-action-dialog"].showModal();
   }
 
@@ -406,14 +409,14 @@
     const active = state.view.active;
     const previous = state.view.accounts.find((row) => row.account_id === active);
     if (action !== "activate" || !active || previous) {
-      presentClaudeAction(target, previous?.last_state);
+      presentClaudeAction(target, previous);
       return;
     }
     perform(async () => {
       const view = privateView(await jsonRequest(CLAUDE_ROUTE + "?account_id=" + active));
       const old = view.accounts.find((row) => row.account_id === active);
       if (!old || view.active !== active) throw new RequestRefused();
-      presentClaudeAction(target, old.last_state);
+      presentClaudeAction(target, old);
       notice("تمت قراءة آخر حالة للحساب المفعّل.");
     });
   }
@@ -433,11 +436,17 @@
   }
 
   function clearChallenge() {
+    state.signinDisplayRevision += 1;
     window.clearTimeout(state.signinExpiry);
     state.signinExpiry = null;
     const link = elements["claude-signin-link"];
     link.removeAttribute("href");
     link.hidden = true;
+    const url = elements["claude-signin-url"];
+    url.textContent = "";
+    url.hidden = true;
+    elements["claude-signin-copy"].hidden = true;
+    elements["claude-signin-copy-status"].textContent = "";
     const device = elements["claude-signin-device"];
     device.textContent = "";
     device.hidden = true;
@@ -453,7 +462,41 @@
     return url.href;
   }
 
-  function showSignin(value, scope, asOf, elapsed) {
+  function expireSigninChallenge() {
+    clearChallenge();
+    elements["claude-signin-status"].textContent = "انتهت صلاحية رمز الدخول. حدّث حالة الجلسة.";
+    controls();
+  }
+
+  function usableSigninChallenge(scope) {
+    if (!scope || state.signin !== scope || scope.final
+        || !elements["claude-signin-dialog"].open) return false;
+    if (scope.deadline !== null && performance.now() >= scope.deadline) {
+      expireSigninChallenge();
+      return false;
+    }
+    return true;
+  }
+
+  function showSigninCountdown(scope, expiryLabel) {
+    if (!usableSigninChallenge(scope)) return;
+    const remaining = scope.deadline === null ? null : scope.deadline - performance.now();
+    const output = elements["claude-signin-expiry"];
+    if (expiryLabel === null) {
+      output.textContent = "موعد انتهاء صلاحية الدخول غير معلوم.";
+    } else {
+      const seconds = Math.max(0, Math.ceil(remaining / 1000));
+      const countdown = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+      output.textContent = "الوقت المتبقي: " + countdown + " · ينتهي في " + expiryLabel;
+    }
+    if (remaining !== null) {
+      state.signinExpiry = window.setTimeout(
+        () => showSigninCountdown(scope, expiryLabel), Math.min(1000, Math.max(0, remaining)),
+      );
+    }
+  }
+
+  function showSignin(value, scope, asOf, began) {
     if (!value || value.provider_id !== CLAUDE || value.account_id !== scope.account
         || value.session_id !== scope.session || !Object.hasOwn(SIGNIN_LABELS, value.state)
         || typeof value.challenge_expired !== "boolean" || typeof value.needs_paste !== "boolean"
@@ -466,17 +509,29 @@
     const status = elements["claude-signin-status"];
     status.textContent = SIGNIN_LABELS[value.state];
     const expiry = value.expires_utc_ns;
-    const expiryLabel = momentLabel(expiry);
-    const remaining = expiryLabel ? Math.floor((expiry - asOf) / 1000000) - elapsed : null;
-    if (scope.final || value.challenge_expired || (remaining !== null && remaining <= 0)) {
-      if (!scope.final) status.textContent = "انتهت صلاحية رمز الدخول. حدّث حالة الجلسة.";
+    const deadline = expiry === null ? null : began + Math.floor((expiry - asOf) / 1000000);
+    // A refresh of the same native deadline cannot move the existing countdown later.
+    scope.deadline = scope.expiryUtc === expiry && scope.deadline !== null && deadline !== null
+      ? Math.min(scope.deadline, deadline) : deadline;
+    scope.expiryUtc = expiry;
+    if (scope.final) {
       controls();
       return;
     }
+    if (value.challenge_expired) {
+      expireSigninChallenge();
+      return;
+    }
+    if (!usableSigninChallenge(scope)) return;
     if (value.url !== null) {
+      const href = signinLink(value.url);
       const link = elements["claude-signin-link"];
-      link.href = signinLink(value.url);
+      const url = elements["claude-signin-url"];
+      link.href = href;
       link.hidden = false;
+      url.textContent = href;
+      url.hidden = false;
+      elements["claude-signin-copy"].hidden = false;
     }
     if (value.user_code !== null) {
       const device = elements["claude-signin-device"];
@@ -484,15 +539,7 @@
       device.hidden = false;
     }
     elements["claude-signin-code-form"].hidden = !value.needs_paste || value.state !== "WAITING_USER";
-    if (expiryLabel) {
-      elements["claude-signin-expiry"].textContent = "موعد انتهاء صلاحية الدخول: " + expiryLabel;
-      // Core provides the deadline. Expiry clears the browser only; it never sends a write.
-      state.signinExpiry = window.setTimeout(() => {
-        clearChallenge();
-        status.textContent = "انتهت صلاحية رمز الدخول. حدّث حالة الجلسة.";
-        controls();
-      }, Math.min(remaining, 2147483647));
-    }
+    showSigninCountdown(scope, momentLabel(expiry));
     controls();
   }
 
@@ -509,8 +556,9 @@
     const began = performance.now();
     const query = new URLSearchParams({ account_id: scope.account, session_id: scope.session });
     const reply = await jsonRequest(CLAUDE_ROUTE + "?" + query);
+    if (state.signin !== scope || !elements["claude-signin-dialog"].open) return;
     const view = privateView(reply);
-    showSignin(reply.signin, scope, view.asOf, performance.now() - began);
+    showSignin(reply.signin, scope, view.asOf, began);
     elements["signin-state"].textContent = "جلسة الدخول: " + reply.signin.state;
     if (scope.final) {
       await refreshAfterAction("قُرئت الحالة النهائية لجلسة الدخول.");
@@ -529,7 +577,7 @@
     }
     perform(async () => {
       const reply = await claudeAction("/accounts/" + account + "/signin", "brain.signin.start", {}, { account });
-      state.signin = { account, session: reply.session_id, final: false };
+      state.signin = { account, session: reply.session_id, final: false, deadline: null, expiryUtc: null };
       showSigninDialog(SIGNIN_LABELS.STARTING);
       notice("سُجّل طلب بدء تسجيل الدخول.");
     }, true);
@@ -668,20 +716,48 @@
         : await claudeAction(base + "/" + action, "brain.account." + action,
           action === "activate" ? { switch_reason: reason } : {}, { account });
       if (action === "remove" && state.account === account) state.account = "";
-      const message = reply.state === "DEFERRED"
+      let message = reply.state === "DEFERRED"
         ? "سُجّل الطلب وأُجّل تنفيذه. حدّث العرض لمتابعة الحالة."
         : "سُجّل طلب " + ACCOUNT_ACTIONS[action][0] + ".";
+      if (action === "activate" && reply.state === "DEFERRED") {
+        const effective = momentLabel(reply.effective_utc_ns);
+        message = "سُجّل طلب التبديل وأُجّل. " + (effective
+          ? "وقت النفاذ المسجّل: " + effective : "وقت النفاذ غير معلوم.");
+      }
       await refreshAfterAction(message);
     }, true);
   });
   elements["claude-signin-refresh"].addEventListener("click", () => perform(readSignin, false, true));
+  elements["claude-signin-link"].addEventListener("click", (event) => {
+    if (!usableSigninChallenge(state.signin) || event.currentTarget.hidden) event.preventDefault();
+  });
+  function showSigninCopyResult(scope, revision, copied) {
+    if (state.signinDisplayRevision !== revision || !usableSigninChallenge(scope)) return;
+    elements["claude-signin-copy-status"].textContent = copied
+      ? "نُسخ رابط الدخول." : "تعذّر نسخ الرابط. يمكنك تحديد عنوانه الظاهر ونسخه.";
+  }
+
+  elements["claude-signin-copy"].addEventListener("click", () => {
+    const scope = state.signin;
+    if (!usableSigninChallenge(scope) || elements["claude-signin-link"].hidden) return;
+    const revision = state.signinDisplayRevision;
+    try {
+      navigator.clipboard.writeText(elements["claude-signin-link"].href).then(
+        () => showSigninCopyResult(scope, revision, true),
+        () => showSigninCopyResult(scope, revision, false),
+      );
+    } catch {
+      showSigninCopyResult(scope, revision, false);
+    }
+  });
   elements["claude-signin-code-form"].addEventListener("submit", (event) => {
     event.preventDefault();
     const scope = state.signin;
     const input = elements["claude-signin-code"];
     const code = input.value;
     input.value = "";
-    if (!scope || scope.final || elements["claude-signin-code-form"].hidden || !PASTE_CODE.test(code)) {
+    if (!usableSigninChallenge(scope)) return;
+    if (elements["claude-signin-code-form"].hidden || !PASTE_CODE.test(code)) {
       elements["claude-signin-status"].textContent = "لم يُرسل الرمز. تحقق من الرمز وصلاحية جلسة الدخول.";
       return;
     }
@@ -704,9 +780,13 @@
       notice("سُجّل طلب إلغاء تسجيل الدخول.");
     }, true, true);
   });
-  elements["claude-signin-close"].addEventListener("click", () => elements["claude-signin-dialog"].close());
+  elements["claude-signin-close"].addEventListener("click", () => {
+    clearChallenge();
+    elements["claude-signin-dialog"].close();
+  });
   elements["claude-signin-dialog"].addEventListener("cancel", (event) => {
     if (state.busy) event.preventDefault();
+    else clearChallenge();
   });
   elements["claude-signin-dialog"].addEventListener("close", () => {
     clearChallenge();

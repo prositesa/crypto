@@ -570,9 +570,10 @@ MUTANTS: Final = (
     Mutant(
         "MA1-clause",
         "ARCHITECTURE.md",
-        _AR_P_07_VOID,
+        "a proposal awaits the user's approval, as in AR-P-07, and the formal exit follows"
+        " Phase 7's (M§84).",
         "Gates: PRB-01..07, PRB-18 and VP-01 must pass; exit keys `lockdown_violations` = 0 and"
-        " `auth_soak_days` = 14 |",
+        " `auth_soak_days` = 14.",
         "aligned_clause",
     ),
     Mutant(

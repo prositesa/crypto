@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING, Final, NoReturn, cast
 from urllib.parse import parse_qsl
 
 from fastapi import FastAPI
-from pydantic import TypeAdapter
+from pydantic import BaseModel, ConfigDict
 
 from trader_dash.assets import PortalAsset, PortalAssets, PortalAssetsHeldError
 from trader_dash.core import PortalCoreClient, PortalCoreRefusedError, PortalPageChangedError
@@ -63,10 +63,10 @@ _STATIC_ROUTES: Final = frozenset(
     {
         "/",
         "/static/app.82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7.css",
-        "/static/app.e2f0ddda7f6291bfb56b177c84ec3dec37ae06b72973367f7573dc95ea47c667.js",
+        "/static/app.90092aaba55c6342ff5eb1a7e362742367ea5b75e7dd29a52fb3a31fc3c65d71.js",
         "/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2",
         "/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt",
-        "/static/PROVENANCE.24f897550e7be8774d38b05111983bf0cdfbad2c722350a0990e183e8f675cb0.json",
+        "/static/PROVENANCE.1ca34b7e3c7624da308b3237e8b8f6a2d5cd5c16d703ace271829ad6c7ad865e.json",
     }
 )
 _STATIC_OK: Final = 200
@@ -108,7 +108,6 @@ def _held(*, condition: bool) -> None:
 _CLAUDE_PREFIX = "/api/v1/brains/claude_cli/"
 _ACCOUNT_ID = re.compile(ACCOUNT_ID_PATTERN)
 _SIGNIN_ID = re.compile(SIGNIN_SESSION_ID_PATTERN)
-_PASTE_CODE: Final[TypeAdapter[str]] = TypeAdapter(PasteCode)
 # A JSON string may encode each character of the native limit as one Unicode escape.
 _CODE_BODY_BYTES = len(b'{"code":""}') + len(rb"\u0021") * PASTE_CODE_MAX_CHARS
 _SETTINGS_FIELD = "if_settings_sha256"
@@ -129,6 +128,12 @@ _CLAUDE_FIELDS = {
     AdminVerb.PROVIDER_ENABLE: frozenset({_SETTINGS_FIELD}),
     AdminVerb.TEST: frozenset({_SETTINGS_FIELD}),
 }
+
+
+class _ClaudeSignInCodeBody(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid", hide_input_in_errors=True)
+
+    code: PasteCode
 
 
 @dataclass(frozen=True, slots=True)
@@ -600,12 +605,12 @@ class _HTTP:
         if verb is AdminVerb.SIGNIN_CODE:
             body = await _body(receive, _CODE_BODY_BYTES)
             try:
-                raw = loads_strict(body)
-                if type(raw) is dict and raw.keys() == {"code"}:
-                    return {"code": _PASTE_CODE.validate_python(raw["code"], strict=True)}
+                parsed = _ClaudeSignInCodeBody.model_validate(loads_strict(body))
             except ValueError:
                 # A JSON or model error may contain input. Refuse outside the exception scope.
                 pass
+            else:
+                return {"code": parsed.code}
             self._refuse(policy.RequestRefusal.MALFORMED)
 
         body = await _body(receive, MAX_BODY_BYTES)

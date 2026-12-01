@@ -274,6 +274,30 @@ compiled with SHA256 `b4c3afaf3870b4a0cf0b0e4499c8f9dbb7742f05cd3e87e14de3df450f
 Eighteen inherited strict-type errors in recovered_primary/primary_recovery/recon/recon_runtime
 were sent to P6 for its bounded successor; no type check is suppressed or waived.
 
+The first actual Linux diagnostic, DIAG-P7-COMP-603C-XB, ended RED with 4227 passed,
+38 failed and 8 collection errors (1098.56 seconds). It is explicitly non-qualifying;
+source603c stayed clean and unchanged. The verified canonical archive SHA256 is
+`0bc4c3a415b2f0c6630d279200dd924d9eaec1a0b1909637cd9c0fce3f194bb8`;
+its `result-summary.json` SHA256 is `865ce904b65c3d691386ede93bad23b4240a0f4d69e2243df08b44367d9706ff`.
+It measured a collection failure caused by
+standalone `TypeAdapter(PasteCode)` with model-field-only `repr=False` metadata. Missing
+`http_data`/`ASGIHooks` reports were aborted-import cascades, not changed fixture APIs.
+The bounded UI successor validates the original PasteCode inside a strict private model,
+keeps duplicate-key parsing and private refusal, and adds actual HTTP invalid-code cases.
+It also repairs the raw scope comparison to use the same approved-method filter, reanchors
+MA1-clause to a genuinely aligned cell, and removes challenge retention in scalar Promise
+and clipboard settlement paths. Full URL/copy/countdown, password guidance, terms beside
+QUOTA and the ACTIVE-account test label are implemented; browser execution remains unproved.
+
+The inherited SI7 GLOBAL-FAST fixture failure has an existing owner fix in
+`d3ac892610cf6c4628b179124946ebbd92203688`. Only its Venue.BINANCE queries/import cleanup
+and paired MANIFEST row were consumed; actual actors, amounts, gates and guards remain.
+The raw test changes from SHA256 `88d2998c22e469d876c0769e2793592287dd672dea6d888755f7cc62e4e67384`
+to `275f71a89e588e5f0771ffec86f320a3ba4b8034575fb418167e90e92f1d774a`.
+Inherited P6 subprocess encoding failures and the P5 verifier text assertion were reported
+to their owner; no test is deleted or protection weakened to hide them. These are measured
+repairs awaiting failed/affected Linux checks, not diagnostic or phase acceptance.
+
 ## Required before complete Phase 7 acceptance
 
 - The Phase 6 runner/attestd/helper/sign-in/image chain with real UID and process-boundary

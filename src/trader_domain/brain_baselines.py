@@ -250,6 +250,17 @@ class PublishedMomentumFitV1(_Model):
     fit: MomentumFitV1
     published_exch_ms: ExchMs | None
 
+    @model_validator(mode="after")
+    def _publication(self) -> Self:
+        available = self.fit.source.available_exch_ms
+        if (
+            self.published_exch_ms is not None
+            and available is not None
+            and self.published_exch_ms < available
+        ):
+            raise ValueError("baseline publication precedes its actual source availability")
+        return self
+
 
 class BaselineForecastV1(_Model):
     baseline: BaselineId

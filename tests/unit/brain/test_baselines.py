@@ -426,11 +426,19 @@ def test_later_publication_admits_a_new_capture_but_never_rewrites_an_old_foreca
 
 
 def test_publication_data_cannot_make_a_future_model_input_cut_eligible() -> None:
+    model = fit_momentum(
+        (training_row(),),
+        source=source(CUT - 2),
+        symbol="BTCUSDT",
+        horizon_s=3600,
+        input_cut_exch_ms=CUT,
+    )
+    assert isinstance(model, MomentumFitV1)
     result = momentum_forecast(
         feature(CUT - 1),
         source=source(CUT - 1),
         horizon_s=3600,
-        model=PublishedMomentumFitV1(fit=fitted((training_row(),)), published_exch_ms=CUT - 2),
+        model=PublishedMomentumFitV1(fit=model, published_exch_ms=CUT - 2),
     )
     assert isinstance(result, BaselineUnavailable)
     assert result.reason is BaselineUnavailableReason.MODEL_INPUT_AFTER_CUT

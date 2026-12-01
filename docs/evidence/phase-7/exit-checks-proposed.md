@@ -38,10 +38,11 @@ trimmed under row P7-BRAIN/CP-EXIT-NAMES of AMENDMENT SIMPLIFY-P6-P7-P8-20261126
 (readme-answers PLAN-SIMPLIFY-P6-P7-P8-SI-APPROVED-20261126): property_file_4_green
 is folded into runner_scenarios_green, and prior_phase_5_6_green,
 openmausbot_reference_complete, integrated_source_review_green and
-verified_merge_release_deploy_green are no exit rows. Those four stay closure
-conditions under the AGENTS phase-complete rule and COMPONENT-PHASE-EXIT, so
-prior-phase, component, review, merge, release and deploy obligations still block
-closure. The b12 row covers Claude only (row P7-CLOSURE/B12-GEMINI-HALF).
+verified_merge_release_deploy_green are no exit rows. The later
+PHASE-EXIT-DEPENDENCY-ONLY-20261202 sets Phase 7 formal dependencies to empty: Phase 6
+and Phase 9 closure are not prerequisites. Required actual component integration, the
+reference disposition, review, merge, release and deploy remain closure obligations under
+the AGENTS phase-complete rule and COMPONENT-PHASE-EXIT. The b12 row covers Claude only (row P7-CLOSURE/B12-GEMINI-HALF).
 The grouping changes labels, not the scope of any required constituent. A row
 may use already GREEN evidence only for its exact unchanged source/input scope.
 

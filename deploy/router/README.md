@@ -360,10 +360,11 @@ the older B12 text. Decisions are named by their id or title in docs/spec/readme
 ## Binding rules that replace plan text
 
 - Order: Phase 7 source and check work continues under P7-CLOSURE-TEST2-20261201.
-  Formal Phase 7 acceptance still requires prior Phase 6 acceptance. B12 also requires the
-  integrated B7/B8/B9 discussion-room component from PR31. That component is prepared in
-  parallel under P9-CONTINUE-TEST2-20261201; formal phase exits retain their dependency order.
-  Formal closure of Phase 9 is not a prerequisite for closing Phase 7.
+  PHASE-EXIT-DEPENDENCY-ONLY-20261202 gives Phase 7 no formal phase prerequisite.
+  Phase 6 and Phase 9 closure are not prerequisites. B12 still requires the actual B7/B8/Core
+  cycle and the existing bounded B9 read-only discussion-list contract from PR31. Those
+  compatible components are integrated independently of formal phase acceptance; no full
+  discussion-room reconstruction is added to Phase 7.
 - Native only, never emulated (readme-answers "Tests on the router itself, never emulated";
   ROUTER-ONLY-IMAGE-QUALIFICATION-20261112): no part of B12 runs under QEMU or any other arm64
   emulation.

@@ -35,8 +35,12 @@ owned frozen worktree. That run is evidence for `d307a65f38` only. The audit of
 2026-11-27 (P7-11) dropped the failed-call parameter, which repeated main's
 rejected-rate-limit test, and kept the successful case as the plain test
 `test_rejected_quota_preserves_a_valid_answer` with its asserts unchanged.
-OPEN on the audited head: one x86 leg-B run of the changed test file and one rerun
-of the mutant below against it (P7-CLOSURE/EXIT-MUTATIONS), each with a source receipt.
+The audited test and its precedence mutant were subsequently exercised on the 4f93f6fbd8
+carrier: affected x86 B532 passed and mutant f892fa2b60 failed the intended assertion
+(DIAG-P7-QUOTA-MUTANT-4F93F6F-XB, archive SHA256
+efc04b378c656f0ea97fd24d6cdb0de52ccf4aa763bc51a83a408c0a73517518).
+The report records both exact receipts; that bounded rerun is complete, without replacing
+the native composition or other mutation obligations.
 
 Receipt: `.cache/integration/receipts/P7-QUOTA-PRECEDENCE-B2-20261124.json`.
 Archive: `.cache/integration/run-logs/P7-QUOTA-PRECEDENCE-B2-20261124.zip`, SHA256
@@ -47,8 +51,8 @@ SHA256 `acaade009b3c0e7f5ebd55c0e4fcab57cd8dfd05a6c85c015de48fbe081d66cd`.
 Mutant to demonstrate the new control: evaluate structured quota before the
 successful-answer branch in `classify`; the successful case must become RED while
 the failed-call control retains QUOTA_EXHAUSTED. Against the pre-audit parametrized test on `d307a65f38`, mutation `87b6711de60eedf4bf3bc2467d9d25ff0c263639` was killed on Linux x86B:1 failed/1 passed0.49s, `DIAG-P7-QUOTA-MUTANT-B-20261124`; the successful case caught exactly the intended precedence defect. Source identity held; the byte-verified archive SHA256 is `ebbfb27c48446e7d21ce6f4e7460e49b74aac6b3bbb6eec23a3780a8e212b535`, and the owned mutation source worktree was removed.
-That kill is evidence for `d307a65f38` only; its killing test changed in the audit, so the
-rerun against `test_rejected_quota_preserves_a_valid_answer` on x86 leg B stays OPEN.
+That original kill remains evidence for `d307a65f38` only. The later f892fa2b60 kill
+above supplies the changed successful-case control on its own exact carrier.
 The whole P7 component exit is not declared closed by this bounded x86 result.
 
 ## Final current-source reconciliation
@@ -59,14 +63,14 @@ controls match their retained bytes/ASTs. The useful quota comparison delivered 
 saved explicitly SYNTHETIC paired control (2PASS, clean receipt) and its killed
 priority mutant (1 expectedFAIL/1PASS) on that source; both archives and the existing
 integrated review are retained. After the 2026-11-27 audit change of the test, its
-leg-B run and the mutant rerun on the new head are open (above). Exact root Apache-2.0/NOTICE/T3 MIT texts are rehashed;
+leg-B run and mutant rerun were completed by the later 4f93f6fbd8/f892fa2b60 evidence above. Exact root Apache-2.0/NOTICE/T3 MIT texts are rehashed;
 enterprise and upstream runtime/dependencies are not selected. Canonical
 `continuation-20261124/openmausbot-final-disposition/disposition-6680.json` binds the
 current Git blobs, control anchors, license and original receipts. This closes only
 the allocated reference/comparison disposition. Actual native no-tools/lifecycle/
 network/Root-installed-tree/activation/account/canary and all existing whole-phase
-gates, prior5/6, merge/release/deploy/exit obligations remain OPEN in their original
-rows; no test is rerun or new vendor capture implied.
+gates and merge/release/deploy/exit obligations remain OPEN in their original
+rows; formal P6/P9 closure is not required under PHASE-EXIT-DEPENDENCY-ONLY-20261202; no test is rerun or new vendor capture implied.
 
 Disposition JSON SHA256: `3b4ce84784380b1921ee77d1e67295347c601a0945027eb586f16b1318806553`.
 The saved synthetic experiment is reference evidence for the unchanged consumed

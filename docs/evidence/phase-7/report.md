@@ -258,7 +258,8 @@ remain. These changes have static syntax/diff checks only so far; no new Linux/n
 success, source acceptance or phase result is recorded by this section.
 
 P6 acknowledged test2 as P7's current native target. Source checks and component native
-proofs proceed before formal P6 closure; the latter remains required at formal P7 exit.
+proofs proceed independently of formal P6/P9 closure. PHASE-EXIT-DEPENDENCY-ONLY-20261202
+removes those formal waits; actual component contracts and all Phase7 evidence remain required.
 Manual status refresh does not establish live sign-in SSE. Working P9 discussion composition,
 actual approved install/restart/expiry, full phase exits and final release/user acts remain
 in the single remaining-work list, closure-plan.md.

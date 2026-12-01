@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import TYPE_CHECKING, NoReturn, cast
 
+from trader.adapters.paper.venue import PaperVenue
 from trader.admin.ctl import market_source
 from trader.admin.ctl.virtual_account import policy_terms_from_settings, risk_release_sha256
 from trader.config.keys import EXEC_REPORT_WAIT_MS
@@ -31,6 +32,7 @@ from trader.risk.paper_config import NativePaperConfigurationOwner
 from trader.risk.paper_leverage import PaperLeverageBound
 from trader_domain.ai_health import AiHealthPort, UnknownAiHealth
 from trader_domain.clock import NS_PER_MS
+from trader_domain.market_ports import MarketRestError
 from trader_domain.paper_financial import native_paper_projection
 from trader_domain.risk_inputs import (
     DEPTH_BAND_FRACTION,
@@ -48,13 +50,14 @@ from trader_domain.risk_ports import GuardUnavailable
 from trader_domain.venues import InstrumentKey, VenueId
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
 
     from trader.admin.ctl.market_source import _ContractSourceContext
     from trader.config.settings import Settings
     from trader.risk.inputs import MarketQuote, _Read
     from trader.risk.memory_store import AdmissionStamp
     from trader.risk.native_paper import NativePaperRiskRepository, NativeQuoteInputs
+    from trader.sys.service.paper_execution import NativePaperExecution
     from trader.sys.service.paper_financial_source import NativePaperFinancialSource, _SourceOrigin
     from trader.sys.service.paper_funding import NativePaperFunding
     from trader.sys.service.paper_runtime import NativePaperRuntime
@@ -84,6 +87,8 @@ class NativePaperInputParts:
     policy: PaperFinancialPolicy
     ai_health: AiHealthPort = field(default_factory=UnknownAiHealth)
     """The service's one AI-health producer (AI-HEALTH-PRODUCER-20261121); unknown by default."""
+    local_execution: Callable[[], NativePaperExecution | None] | None = None
+    """The owning service's live PAPER execution resource; absent means unknown."""
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -145,6 +150,65 @@ def _known(values: tuple[bool | None, ...]) -> bool | None:
     return False if False in values else True if all(value is True for value in values) else None
 
 
+def _paper_local_operating(
+    parts: NativePaperInputParts, account: PaperAccountState
+) -> VenueOperatingFacts | None:
+    """PAPER-LOCAL-OPERATING-EVIDENCE-20261125: local execution, never venue permissions.
+
+    Only the PAPER collector calls this with its captured PAPER account. The bound
+    write port is the keyless local simulator and the same physical PAPER Store;
+    its health says nothing about an exchange account or a LIVE write route.
+    """
+    execution = None if parts.local_execution is None else parts.local_execution()
+    if execution is None:
+        return None
+    execution._current()  # noqa: SLF001 -- Actual execution lifetime on the owning loop.
+    _source, origin, _funding = _financial_owner(parts)
+    runtime = parts.runtime
+    paper = origin.bound[0].paper()
+    venue = execution._engine._writes  # noqa: SLF001 -- Inspect the actual write destination.
+    if (
+        execution._runtime is not runtime  # noqa: SLF001
+        or execution._financial is not _source  # noqa: SLF001
+        or not isinstance(venue, PaperVenue)
+        or venue.scope.book is not RiskBook.PAPER
+        or venue.scope.venue_id is not account.venue_id
+        or paper is None
+        or paper is not runtime._paper  # noqa: SLF001 -- The runtime owns this physical Store.
+        or venue.store is not paper
+        or venue.financial_store is not paper
+    ):
+        return None
+    snapshot = runtime.require_configuration_store().health_snapshot()
+    if (
+        snapshot is None
+        or snapshot[0] is not parts.clock
+        or snapshot[1] is not origin.core
+        or snapshot[3] is not runtime._writer  # noqa: SLF001 -- Actual PAPER Writer resource.
+        or snapshot[4] is None
+    ):
+        return None
+    healthy = _known((*snapshot[2], *snapshot[4]))
+    events, market = execution._events, execution._market  # noqa: SLF001 -- Retained local feed/observation Tasks.
+    running = execution.started and all(
+        task is not None and not task.done() for task in (events, market)
+    )
+    degraded = None if healthy is None else not healthy or execution.observation_error is not None
+    return VenueOperatingFacts(
+        as_of_utc_ns=account.as_of_utc_ns,
+        venue_id=account.venue_id,
+        network_down=not running,
+        exchange_degraded=degraded,
+        exchange_inconsistent=not account.reconciled,
+        reconciliation=ReconciliationStatus.CLEAN if account.reconciled is True else None,
+        unknown_position_symbols=(),
+        clock_usable=RepositoryClock(runtime.require_started_repository()).now_utc_ns() is not None,
+        # The checked destination is the keyless local PAPER port, not an exchange key.
+        withdrawal_permission_detected=False,
+        live_lock_passed=None,
+    )
+
+
 class _NativePorts:
     _state: NativePaperInputState
 
@@ -183,7 +247,14 @@ class _NativePorts:
             if state.closed[0]:
                 raise CollectorUnavailable("PAPER_INPUTS_LIFETIME_ENDED")
             context = _context(parts)
-            reading = await context.source["_hub"].depth_snapshot(key.symbol, _DEPTH_LIMIT)
+            try:
+                reading = await context.source["_hub"].depth_snapshot(key.symbol, _DEPTH_LIMIT)
+            except MarketRestError:
+                if state.closed[0]:
+                    raise CollectorUnavailable("PAPER_INPUTS_LIFETIME_ENDED") from None
+                _context(parts)
+                depths[key] = None
+                continue
             if state.closed[0]:
                 raise CollectorUnavailable("PAPER_INPUTS_LIFETIME_ENDED")
             _context(parts)
@@ -286,19 +357,7 @@ class _NativePorts:
         account = next((row for row in state.accounts.get() if row.venue_id is venue), None)
         if account is None:
             return None
-        return VenueOperatingFacts(
-            as_of_utc_ns=account.as_of_utc_ns,
-            venue_id=venue,
-            network_down=None,
-            exchange_degraded=None,
-            exchange_inconsistent=None,
-            reconciliation=ReconciliationStatus.CLEAN if account.reconciled is True else None,
-            unknown_position_symbols=(),
-            clock_usable=RepositoryClock(parts.runtime.require_started_repository()).now_utc_ns()
-            is not None,
-            withdrawal_permission_detected=None,
-            live_lock_passed=None,
-        )
+        return _paper_local_operating(parts, account)
 
     def activation(self, _venue: VenueId) -> None:
         state = self._state
@@ -460,6 +519,7 @@ class NativePaperInputs:
         if type(configured) is not NativePaperConfigurationOwner:
             raise CollectorUnavailable("PAPER_INPUTS_CURRENT_NATIVE_CONFIGURATION_REQUIRED")
         operating = _Operating(parts)
+        source, _origin, funding = _financial_owner(parts)
         self.collector = _RefreshingCollector(
             repository,
             venues={
@@ -483,8 +543,8 @@ class NativePaperInputs:
             offline_limits=RiskLimitSet.from_values(parts.settings.values, status=status),
             guards=GuardSources(virtual_leverage={RiskBook.PAPER: bound}),
             stage_a=parts.market.collect_stage_a,
+            outcomes=source,
         )
-        source, _origin, funding = _financial_owner(parts)
         self._state = NativePaperInputState(
             parts,
             repository,

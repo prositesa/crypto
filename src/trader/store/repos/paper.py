@@ -37,6 +37,7 @@ from contextlib import nullcontext
 from contextvars import copy_context
 from dataclasses import dataclass, field
 from decimal import Decimal
+from functools import partial
 from hashlib import sha256
 from threading import Lock
 from typing import TYPE_CHECKING, Any, Final, Protocol, cast
@@ -140,6 +141,7 @@ from trader.store.repos.paper_risk import (
     PaperRiskPublication,
     PaperRiskRepository,
     VerifiedPrimaryQuery,
+    _dispatch_record_from_json,
     _native_system_journal_value,
     _PrimaryQueryFullData,
 )
@@ -155,6 +157,7 @@ from trader_domain.exec_machine import (
     OrderRecord,
     PendingOp,
 )
+from trader_domain.financial_job_scope import financial_job_scope, once_by_bytes
 from trader_domain.paper_config import native_paper_configuration_bytes
 from trader_domain.paper_financial import encode_financial
 from trader_domain.paper_money import PAPER_MONEY_CODEC_FIELD, PaperMoneyCodec
@@ -166,6 +169,14 @@ from trader_domain.paper_ports import (
     PaperTransition,
     decode_transition,
     encode_transition,
+)
+from trader_domain.paper_results import (
+    PAPER_UNREPLAYED_GAP_KIND,
+    PaperResultBatch,
+    PaperUnreplayedGap,
+    eligible_paper_results,
+    restart_gaps,
+    result_batch,
 )
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_inputs import NativePaperSource, NativePaperSourceV2
@@ -440,6 +451,7 @@ class _Known:
     saved: PaperSaved | None = None
     stored: _Stored | None = None
     cut: PaperFinancialCut | None = None
+    checkpoint: tuple[_Trust, int, int, paper_protection.PaperProtectionOrigin, str] | None = None
 
 
 @dataclass(frozen=True, slots=True, weakref_slot=True, eq=False)
@@ -479,6 +491,7 @@ class _NativeEconomicFull:
     backend: NativePaperBackend
     before: object
     machine_before: NativePaperMachineSnapshot
+    transition_sha256: str
 
 
 @dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
@@ -697,13 +710,22 @@ class PaperRepository:
         self._trust: _Trust | None = None
         self._chains: dict[str, _Chain] = {}
         self._after = 0
+        self._result_gaps: list[PaperUnreplayedGap] = []
+        self._result_baseline: tuple[PaperSaved, ...] | None = None
+        self._result_coverage_complete = False
         self._financial_cut: PaperFinancialCut | None = None
+        self._financial_cut_sha256: str | None = None
         self._financial_saved: PaperSaved | None = None
         self._unpublished: dict[int, PaperSaved] = {}
         self._known: dict[str, _Known] = {}
         self._risk: PaperRiskRepository | None = None
         self._risk_publication: PaperRiskPublication | None = None
         self._configuration_publication: PaperConfigurationPublication | None = None
+        self._protection_history: dict[
+            DispatchKey, list[tuple[int, paper_protection._ProtectionHistory]]
+        ] = {}
+        self._protection_history_head: str | None = None
+        self._protection_replay_trust: _Trust | None = None
         self._native_binding_lock = Lock()
         self._primary_query_deliveries: dict[NativePaperWork, _PrimaryQueryDelivery] = {}
         self._native_backend: NativePaperBackend | None = None
@@ -1174,6 +1196,9 @@ class PaperRepository:
             or self._native_machine_commits.get(work, (None, None))[1] is not work._machine_snapshot
             or receipt.calculation.step is None
             or receipt.digest != sha256(receipt.calculation.step).hexdigest()
+            or (source_commit := self._native_journal_sources.get(work)) is None
+            or source_commit[0] is not receipt.source
+            or (receipt.source is None) != (source_commit[1] is not None)
         ):
             raise RepositoryError("PAPER_NATIVE_ACTUAL_FULL_REGISTRY_RECEIPT_REQUIRED")
 
@@ -2053,11 +2078,14 @@ class PaperRepository:
                 or origin.get("outcome_json") != calculated.outcome_json
             ):
                 raise RepositoryConflictError("PAPER_SYSTEM_ORIGINAL_CALCULATION_ORIGIN_CHANGED")
+            protection_checkpoint: tuple[paper_protection.PaperProtectionOrigin, str] | None = None
             if origin.get("format") == "trader.native-paper-protection-origin.v1":
                 with writer.read_budget(
                     paper_protection.read_check(self, writer, captured.deadline_ns)
                 ):
-                    paper_protection.check_system_origin(self, writer, origin_json)
+                    protection_checkpoint = paper_protection.check_system_origin(
+                        self, writer, origin_json
+                    )
             with writer.transaction():
                 work.check(caller=False)
                 if (
@@ -2108,6 +2136,16 @@ class PaperRepository:
                 ):
                     self._trust = _Trust(weakref.ref(writer), after)
                     own_full_source = source
+                    if protection_checkpoint is not None:
+                        with writer.read_budget(
+                            paper_protection.read_check(self, writer, captured.deadline_ns)
+                        ):
+                            self._remember_checkpoint(
+                                journal._event(writer, publication_id),
+                                protection_checkpoint[0],
+                                self._trust,
+                                checkpoint_text=protection_checkpoint[1],
+                            )
                 if paper_protection.system_origin_is_protection(captured.origin_json):
                     with writer.read_budget(
                         paper_protection.read_check(self, writer, captured.deadline_ns)
@@ -2146,6 +2184,8 @@ class PaperRepository:
             except BaseException as error:  # noqa: BLE001 -- Account every committed FULL, then re-raise this same exception.
                 # The FULL already committed: preserve accounting before the same error escapes.
                 post_error = error
+            finally:
+                self._known.pop(publication_id, None)
             receipt = _issue_native_paper_system_commit(
                 work, calculated, owner, publication_id, checkpoint, source=post_source
             )
@@ -2282,7 +2322,6 @@ class PaperRepository:
             admission: tuple[DecisionContextV3, GateAnswer] | None = None
             entry_admission: tuple[DecisionContextV3 | None, GateAnswer] | None = None
             if work._kind is NativePaperWorkKind.EXPIRY:
-                work._issued()
                 expiry = work._capture.expiry
                 if expiry is None:
                     raise RepositoryError("PAPER_NATIVE_ISSUED_EXPIRY_REQUIRED")
@@ -2461,34 +2500,44 @@ class PaperRepository:
                         )
                 except _CommitAdmissionStale:
                     return stale()
-                # Context return proves actual FULL. Issue/account BEFORE any
-                # fallible replay, caller observation, expiry or cancellation.
+                # Context return proves actual FULL. Retain a post-FULL source
+                # failure until the original receipt has accounted committed finance.
+                post_source = None
+                post_error: BaseException | None = None
+                try:
+                    after = self._fingerprint(writer)
+                    if (
+                        trusted is not None
+                        and self._trust is trusted
+                        and trusted.writer() is writer
+                        and trusted.fingerprint == before
+                        and after[1] == before[1]
+                    ):
+                        # This Writer's own FULL append extends the verified prefix;
+                        # unchanged sync verifies every newly committed row once.
+                        self._trust = _Trust(weakref.ref(writer), after)
+                    else:
+                        self._trust = None
+                    self._sync(writer, self._financial_scopes)
+                    if retired is not None:
+                        self._install_retired(retired)
+                    post_cut = self._financial_cut
+                    if post_cut is None:
+                        raise RepositoryError("PAPER_NATIVE_POST_FULL_SOURCE_REQUIRED")  # noqa: TRY301 -- Account the actual FULL before re-raising this same failure.
+                    post_source = journal.capture_source(writer, post_cut)
+                except BaseException as error:  # noqa: BLE001 -- A completed FULL survives replay/read failure and observer loss.
+                    post_error = error
                 receipt = _issue_native_paper_commit(
-                    work, captured, calculated, owner, publication_id
+                    work, captured, calculated, owner, publication_id, source=post_source
                 )
                 self._native_commits[work] = receipt
                 self._native_machine_commits[work] = receipt, checkpoint
+                self._native_journal_sources[work] = post_source, post_error
                 work._machine_snapshot = checkpoint
                 work._physical_commit = receipt
                 captured.owner._account_physical(work, receipt)
-                after = self._fingerprint(writer)
-                if (
-                    trusted is not None
-                    and self._trust is trusted
-                    and trusted.writer() is writer
-                    and trusted.fingerprint == before
-                    and after[1] == before[1]
-                ):
-                    # Only this original Writer's confirmed FULL append extended the verified
-                    # prefix (no other connection committed: data_version unchanged); the
-                    # unchanged sync verifies every new row once instead of replaying the whole
-                    # history again (measured 1063-1077 ms after a decision FULL).
-                    self._trust = _Trust(weakref.ref(writer), after)
-                else:
-                    self._trust = None
-                self._sync(writer, self._financial_scopes)
-                if retired is not None:
-                    self._install_retired(retired)
+                if post_error is not None:
+                    raise post_error
             elif self._fingerprint(writer) != before:
                 raise RepositoryConflictError("PAPER_NATIVE_NO_CHANGE_CAPTURE_CHANGED")
             work._publication, work._cut = self._risk_publication, self._financial_cut
@@ -2646,15 +2695,66 @@ class PaperRepository:
         trust = self._trust
         return trust is not None and trust.writer() is writer and trust.fingerprint == fingerprint
 
+    def _remember_checkpoint(
+        self,
+        event: OutboxEvent,
+        origin: paper_protection.PaperProtectionOrigin,
+        trust: _Trust,
+        *,
+        checkpoint_text: str | None = None,
+    ) -> None:
+        """Plain own-commit DATA, retained only through its post-FULL sync."""
+        text = canonical_json(event.payload)
+        self._known[event.event_id] = _Known(
+            text,
+            checkpoint=(
+                trust,
+                event.sequence,
+                event.audit_sequence,
+                origin,
+                text if checkpoint_text is None else checkpoint_text,
+            ),
+        )
+
+    def _known_checkpoint_origin(
+        self,
+        writer: WriterConnection,
+        event: OutboxEvent,
+        payload: object,
+        current: PaperRiskPublication,
+    ) -> paper_protection.PaperProtectionOrigin | None:
+        known = self._known.get(event.event_id)
+        if known is None or known.checkpoint is None:
+            return None
+        trust, sequence, audit_sequence, origin, checkpoint_text = known.checkpoint
+        if (
+            trust.writer() is not writer
+            or (sequence, audit_sequence) != (event.sequence, event.audit_sequence)
+            or known.text != canonical_json(event.payload)
+            or checkpoint_text != canonical_json(payload)
+            or self._risk is None
+            or current is not self._risk._publication
+            or self._risk._risk_graph is None
+            or current.event_id != origin.current_publication_id
+            or self._fingerprint(writer) != trust.fingerprint
+        ):
+            return None
+        return origin
+
     def _reset(self) -> None:
         self._chains = {}
         self._after = 0
         self._financial_cut = None
+        self._financial_cut_sha256 = None
         self._financial_saved = None
         self._unpublished = {}
         self._known = {}
         self._risk_publication = None
         self._configuration_publication = None
+        self._result_gaps = []
+        self._protection_history = {}
+        self._protection_history_head = None
+        self._protection_replay_trust = None
 
     def _scopes(self, scope: VenueScope) -> tuple[VenueScope, ...]:
         return (scope, *self._financial_scopes)
@@ -2665,7 +2765,13 @@ class PaperRepository:
             self._home(writer)
             requested = {_scope(scope) for scope in scopes}
             fingerprint = self._fingerprint(writer)
+            trusted = self._trust
             incremental = self._trusted(writer, fingerprint)
+            # Only this original incremental prefix may serve predecessor DATA.
+            # A nested sync discards, and never restores, an outer replay mark.
+            self._protection_replay_trust = (
+                trusted if incremental and self._protection_replay_trust is None else None
+            )
             self._trust = None
             audit = AuditLog(writer, self.owner.clock)
             if incremental:
@@ -2691,6 +2797,47 @@ class PaperRepository:
             if self._risk is not None:
                 self._risk.invalidate_primary_effect_index()
             raise
+        finally:
+            self._protection_replay_trust = None
+
+    def _index_protection_history(
+        self, event: OutboxEvent, publication: PaperRiskPublication
+    ) -> None:
+        """Project only after the original physical Risk verifier accepted this row."""
+        value = publication.value
+        if value.dispatch_json is not None:
+            record = _dispatch_record_from_json(value.dispatch_json.encode("ascii"))
+            if record.key.purpose is DispatchPurpose.PRIMARY:
+                rows = self._protection_history.setdefault(record.key, [])
+                before = rows[-1][1] if rows else paper_protection._ProtectionHistory()
+                state = paper_protection._fold_protection_history(before, value)
+                if state != before:
+                    rows.append((event.sequence, state))
+        self._protection_history_head = event.event_id
+
+    def _protection_history_at(
+        self, writer: WriterConnection, key: DispatchKey, limit: int
+    ) -> paper_protection._ProtectionHistory | None:
+        current, journal = self._risk_publication, self._risk
+        trust = self._trust if self._trust is not None else self._protection_replay_trust
+        if (
+            trust is None
+            or current is None
+            or journal is None
+            or current is not journal._publication
+            or current.event_id != self._protection_history_head
+            or self._after < limit
+        ):
+            return None
+        rows = self._protection_history.get(key, ())
+        index = bisect_right(rows, limit, key=lambda row: row[0]) - 1
+        state = rows[index][1] if index >= 0 else paper_protection._ProtectionHistory()
+        if state.error is not None:
+            return None
+        # Autocommit/read_budget does not pin a snapshot. Recheck at the reuse read.
+        if trust.writer() is not writer or trust.fingerprint != self._fingerprint(writer):
+            return None
+        return state
 
     def _configuration_event(self, writer: WriterConnection, event: OutboxEvent) -> None:
         if self._risk is None or self.financial is None or self._financial_cut is None:
@@ -2720,7 +2867,10 @@ class PaperRepository:
         self._verify_native_owner()
         if writer.transaction_active or not self.owner.audit_connection_is_owned(writer):
             raise RepositoryConflictError("PAPER_PROTECTION_ORIGINAL_COMMITTED_WRITER_REQUIRED")
-        with writer.read_budget(paper_protection.read_check(self, writer, deadline_ns)):
+        with (
+            writer.read_budget(paper_protection.read_check(self, writer, deadline_ns)),
+            financial_job_scope(),
+        ):
             self._sync(writer, self._financial_scopes)
             if not isinstance(origin, paper_protection.PaperProtectionOrigin):
                 raise RepositoryConflictError("PAPER_PROTECTION_ORIGIN_REQUIRED")
@@ -2733,7 +2883,10 @@ class PaperRepository:
         data = source.check_protection_delivery(captured, writer)
         if not isinstance(data, paper_protection.ProtectionCheckpointDeliveryData):
             raise RepositoryConflictError("PAPER_PROTECTION_DELIVERY_DATA_REQUIRED")
-        with writer.read_budget(paper_protection.read_check(self, writer, data.deadline_ns)):
+        with (
+            writer.read_budget(paper_protection.read_check(self, writer, data.deadline_ns)),
+            financial_job_scope(),
+        ):
             self._sync(writer, self._financial_scopes)
             if source.check_protection_delivery(captured, writer) != data:
                 raise RepositoryConflictError("PAPER_PROTECTION_DELIVERY_CHANGED")
@@ -2744,7 +2897,10 @@ class PaperRepository:
     ) -> str | None:
         source = paper_protection._checkpoint_source(self)
         data = source.check_protection_delivery(captured, writer)
-        with writer.read_budget(paper_protection.read_check(self, writer, data.deadline_ns)):
+        with (
+            writer.read_budget(paper_protection.read_check(self, writer, data.deadline_ns)),
+            financial_job_scope(),
+        ):
             self._sync(writer, self._financial_scopes)
             if source.check_protection_delivery(captured, writer) != data:
                 raise RepositoryConflictError("PAPER_PROTECTION_DELIVERY_CHANGED")
@@ -2765,7 +2921,8 @@ class PaperRepository:
     def _publish_native_protection_checkpoint(
         self, writer: WriterConnection, captured: object
     ) -> str:
-        return paper_protection.publish_checkpoint(self, writer, captured)
+        with financial_job_scope():
+            return paper_protection.publish_checkpoint(self, writer, captured)
 
     def _read_native_protection_census(
         self, writer: WriterConnection, *, deadline_ns: int
@@ -2792,6 +2949,7 @@ class PaperRepository:
             while events := read_events(writer, after=self._after, limit=_BATCH):
                 for event in events:
                     writer.check_read_budget()
+                    risk_publication: PaperRiskPublication | None = None
                     with (
                         nullcontext()
                         if journal is None
@@ -2799,6 +2957,8 @@ class PaperRepository:
                     ):
                         if event.kind == _KIND:
                             self._transition_event(event)
+                        elif event.kind == PAPER_UNREPLAYED_GAP_KIND:
+                            self._result_gap_event(writer, event)
                         elif event.kind == FINANCIAL_EVENT_KIND and self.financial is not None:
                             self._financial_event(writer, event)
                         elif event.kind == "PAPER_RISK_PUBLICATION_V1":
@@ -2815,9 +2975,9 @@ class PaperRepository:
                                     == "trader.native-paper-protection-origin.v1"
                                 ):
                                     paper_protection.check_system_origin(
-                                        self, writer, protection_text
+                                        self, writer, protection_text, checkpoint=event
                                     )
-                            self._risk_publication = self._risk.verify(
+                            risk_publication = self._risk.verify(
                                 writer,
                                 event,
                                 self._financial_cut,
@@ -2828,6 +2988,7 @@ class PaperRepository:
                                 observed_saved=self._primary_observed_saved(writer, event.payload),
                                 query_served=self._primary_query_saved(writer, event.payload),
                             )
+                            self._risk_publication = risk_publication
                         elif event.kind in {
                             PAPER_PRIMARY_EFFECT_COMPLETION_KIND,
                             PAPER_PRIMARY_EFFECT_COMPLETION_V2_KIND,
@@ -2844,14 +3005,15 @@ class PaperRepository:
                         elif event.kind == PAPER_CONFIGURATION_EVENT_KIND:
                             self._configuration_event(writer, event)
                         self._after = event.sequence
+                    if risk_publication is not None:
+                        self._index_protection_history(event, risk_publication)
             if self._risk is not None:
                 self._risk.check_complete(writer)
             if self.financial is not None and self._unpublished:
                 raise AuditIntegrityError("PAPER_FINANCIAL_NATIVE_HISTORY_NOT_FULLY_PUBLISHED")
             if self._risk_publication is not None and (
                 self._financial_cut is None
-                or self._risk_publication.value.economic_cut_sha256
-                != sha256(encode_financial(self._financial_cut)).hexdigest()
+                or self._risk_publication.value.economic_cut_sha256 != self._financial_cut_sha256
             ):
                 raise AuditIntegrityError("PAPER_ECONOMIC_RISK_PAIR_NOT_FULLY_PUBLISHED")
 
@@ -3046,11 +3208,15 @@ class PaperRepository:
         known = self._known.pop(event.event_id, None)
         if known is not None and known.cut is not None and known.text == canonical_json(payload):
             self._financial_cut = known.cut
+            self._financial_cut_sha256 = cast("str", payload["cut_sha256"])
             self._financial_saved = saved
             return
         self._financial_cut = self.financial.verify(
             writer, payload, saved, self._financial_cut, event.audit_sequence
         )
+        # The original financial verifier established these canonical bytes and digest.
+        # Reuse that verified pair DATA until the next actual financial event or reset.
+        self._financial_cut_sha256 = cast("str", payload["cut_sha256"])
         self._financial_saved = saved
 
     def _replay_mirrors(self, chain: _Chain, transition: PaperTransition) -> None:
@@ -3163,7 +3329,18 @@ class PaperRepository:
             if index >= start:
                 result.append(
                     PaperSaved(
-                        transition=decode_transition(stored.raw),
+                        # Re-read and prove every audit row/digest above. Only the
+                        # target bytes are reused as DATA inside an incremental job;
+                        # full replay adds no retained historical targets here.
+                        transition=(
+                            decode_transition(stored.raw)
+                            if self._trust is None and self._protection_replay_trust is None
+                            else once_by_bytes(
+                                "paper.historical_transition",
+                                stored.raw,
+                                partial(decode_transition, stored.raw),
+                            )
+                        ),
                         revision=index + 1,
                         sequence=revision.sequence,
                         audit_sequence=revision.audit_sequence,
@@ -3390,6 +3567,139 @@ class PaperRepository:
             return tuple(self._rebuild(writer, chain, start, stop))
 
         return self.owner.call(read)
+
+    def _result_gap_event(self, writer: WriterConnection, event: OutboxEvent) -> None:
+        gap = PaperUnreplayedGap.model_validate_json(canonical_bytes(event.payload), strict=True)
+        chain = self._chains.get(_scope(gap.scope))
+        if chain is None or gap.saved_revision > len(chain.revisions):
+            raise AuditIntegrityError("PAPER_RESULT_GAP_ORIGINAL_CUT_MISSING")
+        saved = self._saved_at(writer, chain, gap.saved_revision - 1)
+        if (
+            saved.event_id != gap.saved_event_id
+            or saved.sequence != gap.saved_sequence
+            or saved.sequence >= event.sequence
+            or gap not in restart_gaps(saved, gap.restart_utc_ns)
+        ):
+            raise AuditIntegrityError("PAPER_RESULT_GAP_ORIGINAL_CUT_CHANGED")
+        if gap in self._result_gaps:
+            raise AuditIntegrityError("PAPER_RESULT_GAP_DUPLICATE")
+        self._result_gaps.append(gap)
+
+    def result_baseline(self) -> tuple[PaperSaved, ...]:
+        """Capture original startup cuts before any resumed consumer runs."""
+
+        def read(writer: WriterConnection) -> tuple[PaperSaved, ...]:
+            self._sync(writer, self._financial_scopes)
+            if self._result_baseline is None:
+                self._result_baseline = tuple(chain.latest for chain in self._chains.values())
+            return self._result_baseline
+
+        return self.owner.call(read)
+
+    def record_restart_results(self, restart_utc_ns: int, *, deadline_ns: int) -> None:
+        """One same-Writer FULL annotates actual unprocessed exposure, never money."""
+
+        def write(writer: WriterConnection) -> None:
+            def check() -> None:
+                if self.owner.clock.monotonic_ns() >= deadline_ns:
+                    raise TimeoutError("PAPER_RESULT_GAP_WRITE_DEADLINE")
+
+            check()
+            self._sync(writer, self._financial_scopes)
+            baseline = self._result_baseline
+            if baseline is None:
+                raise RepositoryError("PAPER_RESULT_ORIGINAL_STARTUP_CENSUS_REQUIRED")
+            # A current flat census cannot certify an unproved cumulative
+            # history. Only GENESIS captured before the first consumer covers
+            # that history from its beginning; legacy prefixes stay UNKNOWN.
+            coverage_complete = bool(baseline)
+            proposed: list[PaperUnreplayedGap] = []
+            for saved in baseline:
+                chain = self._chains.get(_scope(saved.transition.scope))
+                if chain is None or saved.revision > len(chain.revisions):
+                    raise RepositoryConflictError("PAPER_RESULT_GAP_ORIGINAL_CUT_MISSING")
+                actual = self._saved_at(writer, chain, saved.revision - 1)
+                if encode_transition(actual.transition) != encode_transition(saved.transition) or (
+                    actual.sequence,
+                    actual.event_id,
+                ) != (saved.sequence, saved.event_id):
+                    raise RepositoryConflictError("PAPER_RESULT_GAP_ORIGINAL_CUT_CHANGED")
+                coverage_complete = coverage_complete and (
+                    actual.revision == 1
+                    and actual.transition.operation == "GENESIS"
+                    and actual.transition.state.wire_counter == 0
+                )
+                proposed.extend(
+                    gap
+                    for gap in restart_gaps(actual, restart_utc_ns)
+                    if gap not in self._result_gaps
+                )
+            if proposed:
+                with writer.transaction():
+                    check()
+                    for gap in proposed:
+                        check()
+                        payload = gap.model_dump(mode="json")
+                        head = AuditLog(writer, self.owner.clock).append_pending(
+                            PAPER_UNREPLAYED_GAP_KIND, payload, self.context
+                        )
+                        outbox_pending(
+                            writer,
+                            self.owner.clock,
+                            self.context,
+                            PAPER_UNREPLAYED_GAP_KIND,
+                            payload,
+                            head.sequence,
+                        )
+                    check()
+                # Verify the new full audit/outbox prefix; do not borrow a stale
+                # financial Root/fingerprint or pretend this was a money FULL.
+                self._sync(writer, self._financial_scopes)
+            check()
+            self._result_coverage_complete = coverage_complete
+
+        # Reuse exact-byte/anchor replay checks only inside this synchronous
+        # Writer job; the metadata FULL and its following audit sync stay real.
+        self.owner.call(_in_job_scope(write))
+
+    def result_batches(
+        self, scope: VenueScope, *, after: int, limit: int
+    ) -> tuple[PaperResultBatch, ...]:
+        """The PAPER result export: quality always travels with the actual cuts."""
+        if (
+            type(after) is not int
+            or after < 0
+            or type(limit) is not int
+            or not 1 <= limit <= _BATCH
+        ):
+            raise RepositoryError("PAPER_BATCH_BOUNDS_REFUSED")
+
+        def read(writer: WriterConnection) -> tuple[PaperResultBatch, ...]:
+            self._sync(writer, self._scopes(scope))
+            chain = self._chains.get(_scope(scope))
+            if chain is None:
+                return ()
+            start = bisect_right(chain.sequences, after)
+            stop = min(start + limit, len(chain.revisions))
+            if start >= stop:
+                return ()
+            return tuple(
+                result_batch(
+                    saved,
+                    from_utc_ns=chain.genesis.transition.utc_ns,
+                    gaps=tuple(self._result_gaps),
+                    coverage_complete=self._result_coverage_complete,
+                )
+                for saved in self._rebuild(writer, chain, start, stop)
+            )
+
+        return self.owner.call(read)
+
+    def learning_batches(
+        self, scope: VenueScope, *, after: int, limit: int
+    ) -> tuple[PaperResultBatch, ...]:
+        """Lab/Learn ingestion must use this shared fail-closed export."""
+        return eligible_paper_results(self.result_batches(scope, after=after, limit=limit))
 
     # -- commit ----------------------------------------------------------------------
 
@@ -3760,12 +4070,11 @@ class PaperRepository:
         )
 
     async def commit(self, transition: PaperTransition) -> PaperSaved:  # noqa: C901, PLR0915 -- Keep the original FULL/accounting algorithm in its original method.
-        # SAVE-ENCODE-IN-WRITER-20261121: the transition's one canonical encode and lossless
-        # decode (the boundary check of its state too) run in a Writer job, off the event loop
-        # (measured DIAG-NATIVE-WATCH-3d04dd4d-B: ~0.9 s loop blocks per MARKET save).
-        proposed = await self.owner.run(
-            _in_job_scope(lambda _writer: decode_transition(encode_transition(transition)))
-        )
+        # The venue already constructed this typed transition. Its canonical/semantic
+        # encoding belongs to _commit_pending's actual Writer job before authored SQL;
+        # do not serialize/decode an in-process copy in another job first. Measured
+        # native original protection: _persist consumed 2.058 s of the same deadline.
+        proposed = transition
         financial_inputs = None
         ports = self._native_flat_ports
         source = cast(
@@ -3838,6 +4147,10 @@ class PaperRepository:
                     backend,
                     previous,
                     previous_machine,
+                    # The financial payload already encoded this exact Saved.transition
+                    # in this Writer job. Carry its cached canonical digest to the
+                    # outcome observer instead of revalidating the FULL on the loop.
+                    sha256(encode_transition(saved.transition)).hexdigest(),
                 )
                 _ECONOMIC_FULLS.setdefault(self, {})[id(economic)] = (economic, full)
             if self._trust is not None:
@@ -3963,7 +4276,10 @@ class PaperRepository:
     ) -> tuple[tuple[PaperPrimaryEffectDebt, ...], tuple[DispatchKey, ...]]:
         if writer.transaction_active:
             raise RepositoryConflictError("PAPER_PRIMARY_STAGE_ORIGINAL_COMMITTED_READER_REQUIRED")
-        with writer.read_budget(self._primary_read_check(writer, deadline_ns)):
+        with (
+            writer.read_budget(self._primary_read_check(writer, deadline_ns)),
+            _publish_job_replay_scope(),
+        ):
             self._sync(writer, self._financial_scopes)
             journal, current = self._risk, self._risk_publication
             repository = self._native_owner

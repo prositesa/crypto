@@ -23,10 +23,14 @@ from tests.unit.service import test_native_paper_primary_observed as primary_cas
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
 from tests.unit.store import test_system_incremental_after_own_full as system_controls
+from trader.execution.engine import ExecEngine, ExecutionReport
 from trader.store.repos import paper
 from trader.store.repos.events import Outbox
 from trader.store.repos.paper_risk import PaperRiskRepository
+from trader.sys.service import paper_plans
+from trader_domain import risk_evaluate
 from trader_domain.canonical_json import canonical_bytes
+from trader_domain.risk_codes import RiskCode
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Coroutine, Iterable, Iterator
@@ -36,7 +40,12 @@ if TYPE_CHECKING:
     from trader.store.connection import WriterConnection
     from trader.store.repos.paper_risk import PaperRiskPublication
     from trader_domain.paper_financial import PaperFinancialCut
-    from trader_domain.risk_inputs import NativePaperSourceV2
+    from trader_domain.risk_inputs import (
+        GlobalQuality,
+        NativePaperSourceV2,
+        RiskInputs,
+        SymbolQuality,
+    )
     from trader_domain.venue_models import VenueScope
 
 initial_inputs = system_controls.initial_inputs
@@ -226,6 +235,25 @@ class _PrimarySourceCauseObserver:
         self.first: dict[str, object] | None = None
         self.faults: list[str] = []
         self.state = "before_asyncio_run"
+        self.refusal_returns: list[dict[str, object]] = []
+        self.quality_rows: list[
+            tuple[
+                bool, RiskInputs, risk_evaluate.EvaluationPolicy, tuple[str, ...], tuple[str, ...]
+            ]
+        ] = []
+        self.refusal_overflow = False
+        self.submitting = False
+        self.return_codes = tuple(
+            function.__code__
+            for function in (
+                ExecEngine._preconditions,
+                ExecEngine._submit,
+                risk_evaluate._GateRun.quality,
+                paper_plans.NativePaperPlans.inputs,
+                paper_plans._build_planned,
+                paper_plans._prices,
+            )
+        )
         scenario = primary_cases._actual_primary_scenario
         self.codes = tuple(
             unwrap(function).__code__
@@ -370,6 +398,20 @@ class _PrimarySourceCauseObserver:
             ),
             "observation_faults": self.faults.copy(),
             "exception_monitor_available": self.armed,
+            "captured_refusal_returns": self.refusal_returns.copy(),
+            "refusal_scope": "same_scenario_task_inside_original_exec_submit",
+            "captured_quality_returns": self._quality_returns(),
+            "refusal_return_cap": 24,
+            "quality_return_cap": 8,
+            "quality_key_cap": 8,
+            "quality_code_cap": 64,
+            "market_cap_per_packet": 8,
+            "refusal_observation_overflow": self.refusal_overflow,
+            "refusal_caveat": (
+                "Original returns and already-collected facts only; no new clock/read, "
+                "freshness decision, observation, retry or deadline. Local return monitoring "
+                "adds unisolated diagnostic overhead; any cap/fault is incomplete."
+            ),
         }
 
     def _emit(self, reason: str) -> None:
@@ -419,6 +461,134 @@ class _PrimarySourceCauseObserver:
             if len(self.faults) < 4:
                 self.faults.append(type(failure).__qualname__)
 
+    @staticmethod
+    def _quality_facts(quality: GlobalQuality | SymbolQuality, now: int) -> dict[str, object]:
+        return {**quality.model_dump(mode="json"), "age_ns": now - quality.as_of_utc_ns}
+
+    def _quality_returns(self) -> list[dict[str, object]]:
+        rows: list[dict[str, object]] = []
+        for recheck, inputs, policy, keys, codes in self.quality_rows:
+            now = inputs.now_utc_ns
+            rows.append(
+                {
+                    "inside_exec_preconditions": recheck,
+                    "judged_instruments": keys,
+                    "codes_after_quality": codes,
+                    "now_utc_ns": now,
+                    "method_verdict_max_age_ns": (policy.method.verdict_max_age_ms * 1_000_000),
+                    "policy_verdict_max_age_ns": policy.verdict_max_age_ns,
+                    "global_quality": self._quality_facts(inputs.global_quality, now),
+                    "markets": [
+                        {
+                            "instrument": str(market.key),
+                            "quality": self._quality_facts(market.quality, now),
+                        }
+                        for market in inputs.markets[:8]
+                    ],
+                    "markets_truncated": len(inputs.markets) > 8,
+                }
+            )
+        return rows
+
+    @staticmethod
+    def _return_locals(frame: FrameType) -> dict[str, object]:
+        values = frame.f_locals
+        facts: dict[str, object] = {
+            name: values[name]
+            for name in (
+                "now_mono",
+                "deadline_ns",
+                "before",
+                "end",
+                "now",
+                "mono_ns",
+                "mark_at",
+                "top_at",
+                "top_age",
+            )
+            if name in values and type(values[name]) is int
+        }
+        facts["valid_until_utc_ns"] = getattr(values.get("approved"), "valid_until_utc_ns", None)
+        facts["max_age_mark_ms"] = getattr(values.get("quality"), "max_age_mark_ms", None)
+        facts["present_values_are_none"] = {
+            name: values[name] is None
+            for name in (
+                "snapshot",
+                "mark",
+                "top",
+                "mark_at",
+                "top_at",
+                "active",
+                "spec",
+                "profile",
+                "cap",
+                "held",
+                "configuration",
+                "planned",
+            )
+            if name in values
+        }
+        return facts
+
+    def _retain_quality(self, frame: FrameType, recheck: bool) -> None:
+        gate = frame.f_locals.get("self")
+        if not isinstance(gate, risk_evaluate._GateRun):
+            raise TypeError("quality return frame unavailable")
+        if len(self.quality_rows) == 8:
+            self.refusal_overflow = True
+            return
+        self.refusal_overflow |= len(gate.keys) > 8 or len(gate.codes) > 64
+        self.quality_rows.append(
+            (
+                recheck,
+                gate.inputs,
+                gate.policy,
+                tuple(str(key) for key in sorted(gate.keys)[:8]),
+                tuple(sorted(code.value for code in gate.codes))[:64],
+            )
+        )
+
+    def _submit_start(self, _code: CodeType, _offset: int) -> None:
+        try:
+            if self.subject is not None and asyncio.current_task() is self.subject:
+                self.submitting = True
+        except RuntimeError as failure:
+            if len(self.faults) < 4:
+                self.faults.append("submit_start:" + type(failure).__qualname__)
+
+    def _returned(self, code: CodeType, offset: int, result: object) -> None:
+        same_subject = False
+        try:
+            same_subject = self.subject is not None and asyncio.current_task() is self.subject
+            if not self.submitting or not same_subject:
+                return
+            if len(self.refusal_returns) == 24:
+                self.refusal_overflow = True
+                return
+            frame = _frame(code)
+            recheck = _frame(ExecEngine._preconditions.__code__) is not None
+            refusal = result.code if isinstance(result, ExecutionReport) else result
+            self.refusal_returns.append(
+                {
+                    "function": code.co_qualname,
+                    "offset": offset,
+                    "return_line": None if frame is None else frame.f_lineno,
+                    "type": type(result).__qualname__,
+                    "is_none": result is None,
+                    "risk_code": refusal.value if isinstance(refusal, RiskCode) else None,
+                    "inside_exec_preconditions": recheck,
+                    "locals": {} if frame is None else self._return_locals(frame),
+                }
+            )
+            if code is risk_evaluate._GateRun.quality.__code__ and frame is not None:
+                self._retain_quality(frame, recheck)
+        except (AttributeError, RuntimeError, TypeError, ValueError) as failure:
+            if len(self.faults) < 4:
+                self.faults.append("refusal_return:" + type(failure).__qualname__)
+        finally:
+            if same_subject and code is ExecEngine._submit.__code__:
+                self.submitting = False
+
     async def watch(
         self, original: Coroutine[object, object, primary_cases._CompletedPrimary]
     ) -> primary_cases._CompletedPrimary:
@@ -451,6 +621,17 @@ class _PrimarySourceCauseObserver:
                 self.monitor.set_events(
                     self.tool, self.monitor.events.EXCEPTION_HANDLED | self.monitor.events.PY_THROW
                 )
+                self.monitor.register_callback(
+                    self.tool, self.monitor.events.PY_RETURN, self._returned
+                )
+                self.monitor.register_callback(
+                    self.tool, self.monitor.events.PY_START, self._submit_start
+                )
+                for code in self.return_codes:
+                    mask = self.monitor.events.PY_RETURN
+                    if code is ExecEngine._submit.__code__:
+                        mask |= self.monitor.events.PY_START
+                    self.monitor.set_local_events(self.tool, code, mask)
                 self.armed = True
             except (RuntimeError, ValueError) as failure:
                 self.faults.append(type(failure).__qualname__)
@@ -469,6 +650,10 @@ class _PrimarySourceCauseObserver:
             try:
                 try:
                     self.monitor.set_events(self.tool, 0)
+                    for code in self.return_codes:
+                        self.monitor.set_local_events(self.tool, code, 0)
+                    self.monitor.register_callback(self.tool, self.monitor.events.PY_RETURN, None)
+                    self.monitor.register_callback(self.tool, self.monitor.events.PY_START, None)
                     self.monitor.register_callback(
                         self.tool, self.monitor.events.EXCEPTION_HANDLED, None
                     )
@@ -484,6 +669,8 @@ class _PrimarySourceCauseObserver:
         finally:
             self.subject = None
             self.known.clear()
+            self.quality_rows.clear()
+            self.submitting = False
             self.watchdog = None
 
 

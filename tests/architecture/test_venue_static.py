@@ -105,7 +105,7 @@ TYPED_MARGIN_MODEL_BRANCHES: Final = MappingProxyType(
     }
 )
 
-# VEN-1: original14 K1 sites, funding-history, and E1 write rejection, all guarded first.
+# VEN-1: original14 K1 sites and E1 write rejection remain after retiring funding-history.
 
 # R17: exact native Binance/PAPER owners and statistics DATA; each has its real early guard.
 NATIVE_PAPER_GUARDED_BRANCHES: Final = frozenset(
@@ -129,7 +129,7 @@ NATIVE_PAPER_GUARDED_BRANCHES: Final = frozenset(
         ("src/trader_domain/usdm_funding_history.py", "_instrument"),
         (
             "src/trader/sys/service/paper_financial_source.py",
-            "NativePaperFinancialSource._check_flat_market_source",
+            "NativePaperFinancialSource._check_unexposed_market_source",
         ),
         ("src/trader_domain/market_models.py", "UsdMQuoteStatistics24h.__post_init__"),
         ("src/trader_domain/market_models.py", "HubQuoteStatistics24hRead.__post_init__"),
@@ -157,7 +157,6 @@ GUARDED_BRANCHES: Final = (
             (_FACTS, "MarketFacts.listing_of"),
             (_FACTS, "MarketFacts.book_of"),
             ("src/trader_domain/market_models.py", "stream_host_for"),
-            ("src/trader_domain/funding_history.py", "_instrument"),
             (_OUTCOMES, "_write_rejection"),
             (_EXEC_MACHINE, "_algo_binance_queries"),
             ("src/trader_domain/binance_write.py", "_number"),
@@ -973,10 +972,10 @@ def test_a_violating_snippet_is_flagged_by_its_rule(label: str, source: str, rul
 CLEAN: list[tuple[str, str, str]] = [
     (
         "funding-history exact operand is guarded before its branch",
-        "src/trader_domain/funding_history.py",
+        "src/trader_domain/usdm_funding_history.py",
         (
             "def _instrument(venue, symbol):\n    require_binance_segment(venue)\n"
-            "    return venue is not ContractVenue.COIN_M\n"
+            "    return venue is not ContractVenue.USD_M\n"
         ),
     ),
     (
@@ -1135,7 +1134,7 @@ def test_the_typed_margin_model_registry_is_exact_and_has_one_native_branch() ->
     assert len(found) == 1
     assert _margin_comparison(next(iter(found)), "model", frozenset({"BYBIT_LINEAR", "OKX_SWAP"}))
     assert (
-        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 20
+        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 19
     )
 
 
@@ -1298,10 +1297,9 @@ def test_e1_write_registration_preserves_all_fifteen_original_guarded_sites() ->
         (_FACTS, "MarketFacts.listing_of"),
         (_FACTS, "MarketFacts.book_of"),
         ("src/trader_domain/market_models.py", "stream_host_for"),
-        ("src/trader_domain/funding_history.py", "_instrument"),
     }
     assert (
-        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 20
+        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 19
     )
     assert {name for label, name in BINANCE_SCOPED_MAPPINGS if label == _OUTCOMES} == {
         "WRITE_REJECTED_EXTRA",
@@ -1405,8 +1403,8 @@ def test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one() ->
         ("src/trader/adapters/binance/parse_market_rest.py", "parse_trade_tickers_24h")
     } == TRADE_DISPLAY_GUARDED_BRANCHES
     assert (
-        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 20
-    )  # original16 sites + E2 algo query + E8 face
+        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 19
+    )  # 15 retained original sites + E2 algo query + three native write helpers
 
 
 def test_the_risk_inputs_branch_on_no_segment() -> None:
@@ -1546,7 +1544,7 @@ _E2_QUERY_SOURCE = (
 )
 
 
-def test_e2_query_registration_preserves_all_sixteen_prior_guarded_sites() -> None:
+def test_e2_query_registration_preserves_all_remaining_prior_guarded_sites() -> None:
     assert (_EXEC_MACHINE, "_algo_binance_queries") in GUARDED_BRANCHES
     assert (
         len(
@@ -1560,7 +1558,7 @@ def test_e2_query_registration_preserves_all_sixteen_prior_guarded_sites() -> No
                 ("src/trader_domain/binance_write.py", "_gate_shape"),
             }
         )
-        == 16
+        == 15
     )
     assert (_OUTCOMES, "_write_rejection") in GUARDED_BRANCHES
     assert scan_branches(ast.parse(_E2_QUERY_SOURCE), _EXEC_MACHINE) == []
@@ -1649,7 +1647,7 @@ _NATIVE_PAPER_GUARD_OPERANDS = MappingProxyType(
         ("src/trader_domain/usdm_funding_history.py", "_instrument"): "venue",
         (
             "src/trader/sys/service/paper_financial_source.py",
-            "NativePaperFinancialSource._check_flat_market_source",
+            "NativePaperFinancialSource._check_unexposed_market_source",
         ): "pool.segment",
         (
             "src/trader_domain/market_models.py",
@@ -1721,7 +1719,7 @@ def test_native_paper_guard_rows_are_exact_and_preserve_the_original_twenty() ->
             ("src/trader_domain/usdm_funding_history.py", "_instrument"),
             (
                 "src/trader/sys/service/paper_financial_source.py",
-                "NativePaperFinancialSource._check_flat_market_source",
+                "NativePaperFinancialSource._check_unexposed_market_source",
             ),
             ("src/trader_domain/market_models.py", "UsdMQuoteStatistics24h.__post_init__"),
             ("src/trader_domain/market_models.py", "HubQuoteStatistics24hRead.__post_init__"),
@@ -1730,7 +1728,7 @@ def test_native_paper_guard_rows_are_exact_and_preserve_the_original_twenty() ->
     assert expected == NATIVE_PAPER_GUARDED_BRANCHES
     assert set(_NATIVE_PAPER_GUARD_OPERANDS) == NATIVE_PAPER_GUARDED_BRANCHES
     assert (
-        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 20
+        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 19
     )
     assert len(NATIVE_PAPER_GUARDED_BRANCHES) == 17
     assert not any(

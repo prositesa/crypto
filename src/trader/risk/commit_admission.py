@@ -28,9 +28,9 @@ cut of a non-delivery contract (``_cost_context``), and the guard facts and guar
 bound (``guard``/``_guard_inputs``). The guard facts' age is also judged at the commit (2d).
 Everything else the decision read is bounded by the verdict's ``valid_until`` (1). The clock
 sample is judged by the owned estimate's own usability at the commit moment (2c). Market
-fences: only the RISK_LISTING closure is a restriction here; a routine QUALITY or SERIES pass
-closes and reopens its own scope, and the published verdicts that survive that window carry the
-data-quality judgement (2a/2b).
+fences: an unresolved instrument invalidation or RISK_LISTING closure restricts its symbol.
+A routine QUALITY or SERIES pass closes and reopens its own scope, and the published verdicts
+that survive that window carry the data-quality judgement (2a/2b).
 
 This module is pure Risk-layer code: it imports only ``trader_domain`` at module level and
 ``trader.risk`` modules lazily (AR-P-04; no Sys or Store import).
@@ -188,6 +188,8 @@ def _quality_refusal(
     if found is None or market is None:
         return "QUALITY_UNAVAILABLE"
     global_now, symbol_now = found
+    if _market_blocked(market, _SourceFamily.INSTRUMENT, (key.symbol,)):
+        return "QUALITY_INVALIDATED"
     invalidation = market.observations.last_invalidation
     refused = _global_refusal(
         global_now, None if invalidation is None else invalidation.at_mono_ns, moment, maximum

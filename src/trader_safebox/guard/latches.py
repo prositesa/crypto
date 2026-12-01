@@ -57,6 +57,8 @@ class VenueLatches:
     daily_until_ns: int | None
     drawdown_until_ns: int | None
     fast_until_ns: int | None
+    total: bool = False
+    drawdown_flat_since_ns: int | None = None
 
 
 OPEN: Final = VenueLatches(daily_until_ns=None, drawdown_until_ns=None, fast_until_ns=None)
@@ -67,11 +69,13 @@ class VenueCondition:
     """A venue's latch terms at a read: D_v, H_v, its fast headroom FAST_step x E^day - F_used,
     whether the read is fresh and whether any term is an estimate (GV-0)."""
 
-    daily_headroom: Decimal
+    daily_headroom: Decimal | None
     drawdown_headroom: Decimal
     fast_headroom: Decimal
     fresh: bool
     estimated: bool
+    total_headroom: Decimal | None = None
+    flat: bool = False
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -113,13 +117,11 @@ class LatchMachine:
     def blocks(self, venue: Venue, *, arming: bool) -> bool:
         """True while a latch blocks a RISK_INCREASING request on ``venue`` (G11)."""
         latches = self._venue(venue)
-        if self.total or self.sbox_unstable:
+        if self.total or latches.total or self.sbox_unstable:
             return True
         if latches.daily_until_ns is not None or latches.drawdown_until_ns is not None:
             return True
-        return arming and (
-            latches.fast_until_ns is not None or self.fast_total_until_ns is not None
-        )
+        return arming and latches.fast_until_ns is not None
 
     def observe(
         self,
@@ -134,6 +136,9 @@ class LatchMachine:
     ) -> tuple["LatchMachine", tuple[Fired, ...]]:
         """Fire every latch whose condition holds on terms it may fire on; already-fired latches
         stay as they are (no second B2). Returns the new machine and the latches that fired."""
+        # The old aggregate parameter is accepted only for call compatibility. A venue's
+        # independent total-loss condition is carried by VenueCondition.total_headroom.
+        del total_headroom, any_without_snapshot, fast_total_headroom, every_venue_fresh
         fired: list[Fired] = []
         venues = dict(self.venues)
         midnight = next_midnight_ns(now_ns)
@@ -142,46 +147,31 @@ class LatchMachine:
             condition, latches = conditions[venue], self._venue(venue)
             if not condition.fresh or condition.estimated:
                 continue
-            latches, events = _venue_firing(venue, condition, latches, midnight, now_ns + rest_ns)
+            if (
+                latches.drawdown_until_ns is not None
+                and not condition.flat
+                and rational(condition.drawdown_headroom, "H_v") > 0
+            ):
+                latches = replace(latches, drawdown_until_ns=None, drawdown_flat_since_ns=None)
+            elif latches.drawdown_until_ns is not None:
+                if condition.flat and latches.drawdown_flat_since_ns is None:
+                    latches = replace(
+                        latches,
+                        drawdown_flat_since_ns=now_ns,
+                        drawdown_until_ns=now_ns + rest_ns,
+                    )
+                elif not condition.flat:
+                    latches = replace(latches, drawdown_flat_since_ns=None)
+            latches, events = _venue_firing(
+                venue, condition, latches, midnight, now_ns + rest_ns, now_ns
+            )
             venues[venue] = latches
             fired.extend(events)
         total, fast_total = self.total, self.fast_total_until_ns
-        if every_venue_fresh and not any(c.estimated for c in conditions.values()):
-            total, fast_total, events = self._global_firing(
-                total_headroom=total_headroom,
-                fast_total_headroom=fast_total_headroom,
-                midnight=midnight,
-                without_snapshot=any_without_snapshot,
-            )
-            fired.extend(events)
         machine = replace(
             self, venues=MappingProxyType(venues), total=total, fast_total_until_ns=fast_total
         )
         return machine, tuple(fired)
-
-    def _global_firing(
-        self,
-        *,
-        total_headroom: Decimal,
-        fast_total_headroom: Decimal,
-        midnight: int,
-        without_snapshot: bool,
-    ) -> tuple[bool, int | None, list[Fired]]:
-        """The total latch (never while a venue counts 0 for want of a snapshot) and the fast
-        total latch: (total, fast_total_until_ns, fired)."""
-        fired: list[Fired] = []
-        total, fast_total = self.total, self.fast_total_until_ns
-        if not total and not without_snapshot and rational(total_headroom, "T") <= 0:
-            total = True
-            fired.append(
-                Fired(kind=LatchKind.TOTAL, venue=None, reset=StopScope.EVERYWHERE, flatten=True)
-            )
-        if fast_total is None and rational(fast_total_headroom, "fast total") <= 0:
-            fast_total = midnight
-            fired.append(
-                Fired(kind=LatchKind.FAST_TOTAL, venue=None, reset=StopScope.FAST, flatten=False)
-            )
-        return total, fast_total, fired
 
     def unstable(self) -> tuple["LatchMachine", tuple[Fired, ...]]:
         """SBOX_UNSTABLE (4.4): every venue blocked; every ladder reset."""
@@ -192,7 +182,12 @@ class LatchMachine:
         )
         return replace(self, sbox_unstable=True), (event,)
 
-    def expire(self, clock: CorrectedClock) -> tuple["LatchMachine", tuple[Venue, ...]]:
+    def expire(
+        self,
+        clock: CorrectedClock,
+        *,
+        conditions: Mapping[Venue, VenueCondition] | None = None,
+    ) -> tuple["LatchMachine", tuple[Venue, ...]]:
         """The timed clears at the exchange-corrected time: the daily and fast latches at 00:00
         UTC, the drawdown latch at the end of its rest. Refused (nothing clears) while the clock
         is not trusted. Returns the venues whose drawdown rest ended (rebase their HWM_g)."""
@@ -202,13 +197,24 @@ class LatchMachine:
         venues: dict[Venue, VenueLatches] = {}
         rebased: list[Venue] = []
         for venue, latches in self.venues.items():
-            rest_over = latches.drawdown_until_ns is not None and latches.drawdown_until_ns <= now
+            condition = None if conditions is None else conditions.get(venue)
+            rest_over = (
+                latches.drawdown_until_ns is not None
+                and latches.drawdown_until_ns <= now
+                and condition is not None
+                and condition.fresh
+                and not condition.estimated
+                and condition.flat
+                and latches.drawdown_flat_since_ns is not None
+            )
             if rest_over:
                 rebased.append(venue)
             venues[venue] = VenueLatches(
                 daily_until_ns=_still(latches.daily_until_ns, now),
-                drawdown_until_ns=_still(latches.drawdown_until_ns, now),
+                drawdown_until_ns=None if rest_over else latches.drawdown_until_ns,
                 fast_until_ns=_still(latches.fast_until_ns, now),
+                total=latches.total,
+                drawdown_flat_since_ns=None if rest_over else latches.drawdown_flat_since_ns,
             )
         machine = replace(
             self,
@@ -217,12 +223,19 @@ class LatchMachine:
         )
         return machine, tuple(rebased)
 
-    def clear_total(self, clock: CorrectedClock) -> tuple["LatchMachine", bool]:
+    def clear_total(self, clock: CorrectedClock, *, venue: Venue) -> tuple["LatchMachine", bool]:
         """His act on the safe-box page clears the total latch; refused while the clock is not
         trusted. Returns the machine and whether the clear was accepted."""
         if not clock.trusted():
             return self, False
-        return replace(self, total=False), True
+        self._venue(venue)
+        # A retained aggregate latch is a legacy hold. Expand it before clearing one venue,
+        # preserving the other venues' existing human-only stops.
+        venues = {
+            key: replace(value, total=(value.total or self.total) and key is not venue)
+            for key, value in self.venues.items()
+        }
+        return replace(self, venues=MappingProxyType(venues), total=False), True
 
 
 def _still(until_ns: int | None, now_ns: int) -> int | None:
@@ -235,16 +248,32 @@ def _venue_firing(
     latches: VenueLatches,
     midnight: int,
     rest_end: int,
+    now_ns: int,
 ) -> tuple[VenueLatches, list[Fired]]:
     fired: list[Fired] = []
-    if latches.daily_until_ns is None and rational(condition.daily_headroom, "D_v") <= 0:
+    if (
+        latches.daily_until_ns is None
+        and condition.daily_headroom is not None
+        and rational(condition.daily_headroom, "D_v") <= 0
+    ):
         latches = replace(latches, daily_until_ns=midnight)
         fired.append(Fired(kind=LatchKind.DAILY, venue=venue, reset=StopScope.VENUE, flatten=False))
     if latches.drawdown_until_ns is None and rational(condition.drawdown_headroom, "H_v") <= 0:
-        latches = replace(latches, drawdown_until_ns=rest_end)
-        fired.append(
-            Fired(kind=LatchKind.DRAWDOWN, venue=venue, reset=StopScope.VENUE, flatten=True)
+        latches = replace(
+            latches,
+            drawdown_until_ns=rest_end,
+            drawdown_flat_since_ns=now_ns if condition.flat else None,
         )
+        fired.append(
+            Fired(kind=LatchKind.DRAWDOWN, venue=venue, reset=StopScope.VENUE, flatten=False)
+        )
+    if (
+        not latches.total
+        and condition.total_headroom is not None
+        and rational(condition.total_headroom, "T_v") <= 0
+    ):
+        latches = replace(latches, total=True)
+        fired.append(Fired(kind=LatchKind.TOTAL, venue=venue, reset=StopScope.VENUE, flatten=False))
     if latches.fast_until_ns is None and rational(condition.fast_headroom, "fast") <= 0:
         latches = replace(latches, fast_until_ns=midnight)
         fired.append(Fired(kind=LatchKind.FAST, venue=venue, reset=StopScope.FAST, flatten=False))

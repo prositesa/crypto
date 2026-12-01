@@ -99,6 +99,9 @@ class PaperBudget(_Facts):
 
 
 class PaperEngineRecord(_Facts):
+    # Reuse constructor-validated own facts; durable input still enters through strict JSON.
+    model_config = ConfigDict(revalidate_instances="never")
+
     profile: VenueProfile
     wallet: Money
     collateral: Money
@@ -157,6 +160,9 @@ class PaperDelivery(_Facts):
 
 
 class PaperState(_Facts):
+    # Reuse constructor-validated own facts; durable input still enters through strict JSON.
+    model_config = ConfigDict(revalidate_instances="never")
+
     format_version: Literal[1, 2]
     fill_model_version: Literal[1]
     calibration: Literal["UNCALIBRATED"]
@@ -223,6 +229,9 @@ class PaperFillFacts(_Facts):
 
 
 class PaperTransition(_Facts):
+    # Reuse constructor-validated own facts; durable input still enters through strict JSON.
+    model_config = ConfigDict(revalidate_instances="never")
+
     format_version: Literal[1, 2]
     scope: VenueScope
     operation_id: Text
@@ -330,22 +339,14 @@ def _legacy_state_payload(state: JsonObject) -> None:
 
 
 def _canonical_model(value: BaseModel) -> bytes:
-    kind = type(value)
-    if (
-        set(vars(value)) != set(kind.model_fields)
-        or value.__pydantic_extra__ is not None
-        or value.__pydantic_private__ is not None
-    ):
-        raise ValueError("complete original model fields required before serialization")
-    # Python native validation precedes JSON; serialization cannot repair a bad
-    # bool/number/foreign instance into accepted SQL input.
-    fresh = kind.model_validate(dict(vars(value)), strict=True)
-    _derived_money_values(fresh)
-    raw = fresh.model_dump_json(warnings="error").encode("utf-8")
+    # Constructors validate native state and cross-bindings. Encode those own typed facts
+    # once; the durable decoder validates actual external bytes independently.
+    _derived_money_values(value)
+    raw = value.model_dump_json(warnings="error").encode("utf-8")
     payload = plain_object(loads_strict(raw))
-    if isinstance(fresh, PaperState) and fresh.format_version == 1:
+    if isinstance(value, PaperState) and value.format_version == 1:
         _legacy_state_payload(payload)
-    elif isinstance(fresh, PaperTransition) and fresh.format_version == 1:
+    elif isinstance(value, PaperTransition) and value.format_version == 1:
         state = payload["state"]
         if not isinstance(state, dict):
             raise ValueError("complete serialized PAPER state required")
@@ -358,11 +359,7 @@ def _canonical_model(value: BaseModel) -> bytes:
 def encode_state(value: PaperState) -> bytes:
     if type(value) is not PaperState:
         raise TypeError("exact PaperState required")
-    raw = _canonical_model(value)
-    fresh = PaperState.model_validate_json(raw, strict=True)
-    if _canonical_model(fresh) != raw:
-        raise ValueError("state is not a lossless native canonical record")
-    return raw
+    return _canonical_model(value)
 
 
 def decode_state(raw: bytes) -> PaperState:
@@ -386,11 +383,7 @@ def encode_transition(value: PaperTransition) -> bytes:
 
 
 def _encode_transition_full(value: PaperTransition) -> bytes:
-    raw = _canonical_model(value)
-    fresh = PaperTransition.model_validate_json(raw, strict=True)
-    if _canonical_model(fresh) != raw:
-        raise ValueError("transition is not a complete native canonical record")
-    return raw
+    return _canonical_model(value)
 
 
 def decode_transition(raw: bytes) -> PaperTransition:

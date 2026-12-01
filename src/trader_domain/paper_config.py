@@ -407,6 +407,15 @@ class NativePaperConfigView:
     publication_id: str | None
 
 
+# These schemas are fixed code metadata. Every call still validates/serializes its
+# actual DATA; a Writer job must not rebuild each schema for every clock sample.
+_NATIVE_ORIGINS_ADAPTER: Final = TypeAdapter(NativePaperConfigOrigins)
+_NATIVE_BRACKET_ADAPTER: Final = TypeAdapter(ClockBracketRead)
+_NATIVE_FINAL_TIME_ADAPTER: Final = TypeAdapter(PaperConfigFinalTime)
+_NATIVE_OFFSET_SAMPLE_ADAPTER: Final = TypeAdapter(OffsetSample)
+_NATIVE_RISK_ROW_ADAPTER: Final = TypeAdapter(PaperRiskRowOrigin)
+
+
 def native_paper_configuration_bytes(value: NativePaperConfigActivation) -> bytes:  # noqa: C901, PLR0912 -- Closed finite DATA validation, not an authority check.
     """Closed canonical DATA encoding; preserve every original legacy codec."""
     if type(value) is not NativePaperConfigActivation or value.book is not RiskBook.PAPER:
@@ -482,19 +491,19 @@ def native_paper_configuration_bytes(value: NativePaperConfigActivation) -> byte
                 "format": value.format,
                 "book": value.book,
                 "origins": loads_strict(
-                    TypeAdapter(NativePaperConfigOrigins).dump_json(origins, warnings="error")
+                    _NATIVE_ORIGINS_ADAPTER.dump_json(origins, warnings="error")
                 ),
                 "selection": paper_fee_selection_record(selection),
                 "risk_selection": native_paper_risk_selection_record(risk),
                 "clock_source": value.clock_source,
                 "clock_snapshot": _native_configuration_clock_record(snapshot),
                 "preparation_read": loads_strict(
-                    TypeAdapter(ClockBracketRead).dump_json(preparation, warnings="error")
+                    _NATIVE_BRACKET_ADAPTER.dump_json(preparation, warnings="error")
                 ),
                 "selected_sample_index": value.selected_sample_index,
                 "selected_offset_ns": value.selected_offset_ns,
                 "final_time": loads_strict(
-                    TypeAdapter(PaperConfigFinalTime).dump_json(final_time, warnings="error")
+                    _NATIVE_FINAL_TIME_ADAPTER.dump_json(final_time, warnings="error")
                 ),
             }
         )
@@ -511,7 +520,7 @@ def native_paper_configuration_from_bytes(raw: bytes) -> NativePaperConfigActiva
     value = NativePaperConfigActivation(
         format=cast('Literal["trader.native-paper-configuration.v1"]', _text(record["format"])),
         book=RiskBook(_text(record["book"])),
-        origins=TypeAdapter(NativePaperConfigOrigins).validate_json(
+        origins=_NATIVE_ORIGINS_ADAPTER.validate_json(
             canonical_bytes(record["origins"]), strict=True
         ),
         selection=paper_fee_selection_from_record(
@@ -520,12 +529,12 @@ def native_paper_configuration_from_bytes(raw: bytes) -> NativePaperConfigActiva
         risk_selection=native_paper_risk_selection_from_record(record["risk_selection"]),
         clock_source=VenueId(_text(record["clock_source"])),
         clock_snapshot=_native_configuration_clock_from_record(record["clock_snapshot"]),
-        preparation_read=TypeAdapter(ClockBracketRead).validate_json(
+        preparation_read=_NATIVE_BRACKET_ADAPTER.validate_json(
             canonical_bytes(record["preparation_read"]), strict=True
         ),
         selected_sample_index=_integer(record["selected_sample_index"], minimum=0),
         selected_offset_ns=cast("int", record["selected_offset_ns"]),
-        final_time=TypeAdapter(PaperConfigFinalTime).validate_json(
+        final_time=_NATIVE_FINAL_TIME_ADAPTER.validate_json(
             canonical_bytes(record["final_time"]), strict=True
         ),
     )
@@ -545,7 +554,7 @@ def _native_configuration_clock_record(snapshot: ClockOffsetSnapshot) -> JsonObj
         {
             "policy": policy,
             "samples": [
-                loads_strict(TypeAdapter(OffsetSample).dump_json(sample, warnings="error"))
+                loads_strict(_NATIVE_OFFSET_SAMPLE_ADAPTER.dump_json(sample, warnings="error"))
                 for sample in original.samples
             ],
             "invalidated": original.invalidated,
@@ -561,7 +570,7 @@ def _native_configuration_clock_from_record(value: object) -> ClockOffsetSnapsho
     policy["degraded_fraction"] = fraction
     original_policy = ClockOffsetPolicy.model_validate(policy, strict=True)
     samples = tuple(
-        TypeAdapter(OffsetSample).validate_json(canonical_bytes(item), strict=True)
+        _NATIVE_OFFSET_SAMPLE_ADAPTER.validate_json(canonical_bytes(item), strict=True)
         for item in _fee_record_rows(record["samples"])
     )
     invalidated = record["invalidated"]
@@ -601,7 +610,7 @@ def native_paper_risk_selection_record(original: PaperRiskSelection) -> JsonObje
         if type(origin.default_value) is Decimal:
             record["default_value"] = str(origin.default_value)
         record["history"] = [
-            loads_strict(TypeAdapter(PaperRiskRowOrigin).dump_json(row, warnings="error"))
+            loads_strict(_NATIVE_RISK_ROW_ADAPTER.dump_json(row, warnings="error"))
             for row in origin.history
         ]
         origins.append(plain_object(record))
@@ -628,7 +637,7 @@ def native_paper_risk_selection_from_record(value: object) -> PaperRiskSelection
         if raw["key_class"] != cls or raw["type_name"] != kind:
             raise ValueError("native risk origin changed its original finite type")
         history = tuple(
-            TypeAdapter(PaperRiskRowOrigin).validate_json(canonical_bytes(row), strict=True)
+            _NATIVE_RISK_ROW_ADAPTER.validate_json(canonical_bytes(row), strict=True)
             for row in _fee_record_rows(raw["history"])
         )
         selected_index = raw["selected_history_index"]

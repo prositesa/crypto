@@ -283,7 +283,9 @@ def test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_origin
     async def scenario() -> None:
         async with (
             read_cases._active_case(source_reuse_inputs, monkeypatch) as active,
-            system_cases._actual_setting_chain(active, source_reuse_inputs) as actual,
+            system_cases._actual_setting_chain(
+                active, source_reuse_inputs, observe_market=True
+            ) as actual,
         ):
             case = active.case
             original = actual.original

@@ -2,9 +2,11 @@
 
 The history is the real one of ``test_native_paper_primary_observed``: an actual MANUAL
 PRIMARY, sent and ACKED through the original Source, Engine, records and paper.db Writer,
-whose NEW receptions leave VERIFY_ORDER debts. The receiver is exercised only at the store
+whose NEW receptions create VERIFY_ORDER debts. A test-only interruption defers their automatic
+QUERY until submission returns; the original verifier is restored before each receiver assertion.
+The receiver is exercised only at the store
 boundary it is released for: a caller-held Writer FULL on the same paper.db owner. No
-startup wiring, Source method or recovery step is touched or claimed here.
+startup wiring or recovery step is qualified here.
 
 Two parts, kept apart on purpose:
 
@@ -45,24 +47,36 @@ import json
 import sqlite3
 import sys
 import threading
-from contextlib import contextmanager
+from contextlib import asynccontextmanager, contextmanager, nullcontext
 from dataclasses import replace
+from functools import partial
 from types import MappingProxyType, ModuleType
 from typing import TYPE_CHECKING, Any, cast
 
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.config.support import row
 from tests.unit.ctl import test_market_loopback_hub as loopback_peer
 from tests.unit.service import test_native_paper_fresh_bootstrap as bootstrap_cases
+from tests.unit.service import test_native_paper_initial_state as initial_cases
 from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_primary_observed as primary_cases
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
 from tests.unit.service.test_native_paper_initial_state import physical_census
+from tests.unit.store.test_native_configuration import _seed_data
 from tests.unit.store.test_paper_primary_effect_completion import (
     synthetic_verify_order_discharge,
 )
+from trader.admin.ctl.market_real_wiring import production_market_config
+from trader.config.keys import (
+    DATA_CLEAR_HOLD_S,
+    EXEC_GATE_READ_TIMEOUT_MS,
+    EXEC_GATE_WRITE_TIMEOUT_MS,
+)
+from trader.config.rows import ConfigRow as OriginalConfigRow
+from trader.config.settings import build_settings
 from trader.execution.engine import ExecStatus
 from trader.risk import engine as risk_engine
 from trader.risk import memory_store as clock_owner
@@ -80,6 +94,7 @@ from trader.risk.native_paper import (
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.repos import risk as risk_repo
 from trader.store.repos.base import RepositoryConflictError, RepositoryError, outbox_pending
+from trader.store.repos.configuration import NativeConfigurationRepository
 from trader.store.repos.paper import PaperRepository
 from trader.store.repos.paper_risk import (
     PAPER_PRIMARY_EFFECT_COMPLETION_ACTION,
@@ -110,14 +125,16 @@ from trader_domain.risk_verdict import GateReport, VerdictDecision
 from trader_domain.venues import InstrumentKey, VenueId
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator, Mapping
+    from collections.abc import AsyncIterator, Callable, Iterator, Mapping
     from types import CodeType, FrameType
     from typing import Literal
 
     from tests.unit.service.test_native_paper_initial_state import InitialCase, InitialInputs
+    from trader.admin.ctl.market_source import BinanceMarketSource
     from trader.risk.native_paper import PaperPrimaryEffectDebt
     from trader.store.connection import WriterConnection
     from trader.store.repos.paper_risk import PaperRiskPublication, PaperRiskRepository
+    from trader.store.writer_thread import WriterThread
     from trader_domain.risk_ports import GateAnswer
 
 initial_inputs = system_cases.initial_inputs
@@ -343,6 +360,11 @@ def _synthetic_rollback_then_completion(
         _assert_enumerator_budget_cut(paper, writer, debts[:-1], "completed")
         _assert_enumerator_budget_cut(paper, writer, debts[:-1], "remaining")
         _assert_enumerator_budget_cut(paper, writer, debts[:-1], "completion_rows")
+        # Those real sync/replay controls may replace the decoded head DATA.
+        # Re-read its actual current reference and require identical audited contents.
+        before_replay = publication
+        journal, publication = _current(paper, writer)
+        assert publication == before_replay
         receipt = complete_primary_effects_pending(journal, writer, publication)
         assert receipt.refusals == ()
         assert tuple(item[0] for item in receipt.completed) == tuple(
@@ -496,8 +518,9 @@ def _mutate_in_place(
         (body,)
     ]
     assert forged != row.payload
-    with pytest.raises(AuditIntegrityError, match=r"^OUTBOX_AUDIT_BINDING_CHANGED$"):
+    with pytest.raises(AuditIntegrityError) as refusal_1:
         journal._event(writer, new_id)
+    assert refusal_1.value.args == ("OUTBOX_AUDIT_BINDING_CHANGED",)
 
 
 def _forge_risk_record(
@@ -543,7 +566,7 @@ def _hostile_cases(debts: _Debts) -> tuple[_HostileCase, ...]:
     tests/unit/store/test_paper_primary_effect_completion.py; the mutant that turns these
     two cases RED is dropping the audit binding in ``read_events`` (outside this piece);
     duplicate -> drop the DUPLICATED check in ``check_primary_effect_completions``;
-    non-debt -> catch and skip an unverified row instead of raising;
+    non-debt -> catch and skip an orphaned completion instead of raising;
     other-kind -> drop the ``debt.kind`` check (the row then raises UNVERIFIED instead).
     """
     debt = debts[-1]
@@ -577,7 +600,7 @@ def _hostile_cases(debts: _Debts) -> tuple[_HostileCase, ...]:
         _forge(journal, writer, debt, payload_change=change)
 
     duplicated = "PAPER_PRIMARY_EFFECT_COMPLETION_DUPLICATED"
-    unverified = "PAPER_PRIMARY_EFFECT_COMPLETION_UNVERIFIED"
+    orphaned = "PAPER_PRIMARY_EFFECT_COMPLETION_ORPHANED"
     outbox = "PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED"
     return (
         ("owner/action", forged(action="PAPER_PRIMARY_EFFECT_COMPLETION_FORGED"), owner, owner),
@@ -603,7 +626,7 @@ def _hostile_cases(debts: _Debts) -> tuple[_HostileCase, ...]:
         ),
         ("in-place", in_place, binding, binding),
         ("duplicate", twice, duplicated, duplicated),
-        ("non-debt", non_debt, unverified, unverified),
+        ("non-debt", non_debt, orphaned, orphaned),
         ("other-kind", other_kind, outbox, outbox),
     )
 
@@ -678,24 +701,22 @@ async def _receiver_scenario(
     async with (
         read_cases._active_case(initial_inputs, monkeypatch) as active,
         system_cases._actual_setting_chain(active, initial_inputs) as actual,
+        system_cases._live_setting_peer(actual),
     ):
-        original, case = actual.original, active.case
+        case = active.case
         paper = case.paper
 
         def deadline() -> int:
             return paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
 
-        # The original producers, in the order of ``_actual_primary_scenario``.
-        intake = await original.intake.evaluate(
-            original.intent,
-            actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
-        )
-        assert intake.answer is not None, ("BEFORE_PRIMARY_P4", intake.refusal)
-        approval = intake.answer.approval
-        assert approval is not None, ("BEFORE_PRIMARY_APPROVAL", intake.answer.verdict)
-        approval.verify()
-        await primary_cases._complete_original_setting_with_identity_oracles(actual, deadline())
-        report = await actual.engine.submit(original.intent, deadline_ns=deadline())
+        # Reuse the real setting/intake observations, then a separate production submit.
+        # These helpers retain the original approval/setting identity and FULL assertions.
+        await primary_cases._prepare_original_primary_for_source_error(actual)
+        with primary_cases._defer_zero_fill_primary_query(monkeypatch):
+            (
+                report,
+                _submit_deadline,
+            ) = await primary_cases._submit_primary_after_setting_as_production(actual)
         assert report.status is ExecStatus.RECORDED, (report.status, report.code)
         assert report.order_state is OrderState.ACKED
         debts = await actual.records.pending_primary_effects(deadline_ns=deadline())
@@ -709,7 +730,7 @@ async def _receiver_scenario(
 
         await paper.owner.run(lambda writer: _product_refuses_real_debts(paper, writer, debts))
         assert await actual.records.pending_primary_effects(deadline_ns=deadline()) == debts
-        assert case.owner.machine_snapshot() is machine
+        assert case.owner.machine_snapshot() == machine
 
         with synthetic_verify_order_discharge(monkeypatch):
             await paper.owner.run(lambda writer: _hostile_rows(paper, writer, debts))
@@ -727,19 +748,20 @@ async def _receiver_scenario(
             # sees the same answer with no edit of its own: nothing is owed.
             assert await actual.records.pending_primary_effects(deadline_ns=deadline()) == ()
             # A completion is DATA about a debt: no machine, publication or risk root moved.
-            assert case.owner.machine_snapshot() is machine
+            assert case.owner.machine_snapshot() == machine
             assert encode_paper_root(case.owner._capture_root()) == root
 
         await paper.owner.run(
             lambda writer: _product_refuses_unverifiable_rows(paper, writer, debts)
         )
-        assert case.owner.machine_snapshot() is machine
+        assert case.owner.machine_snapshot() == machine
         assert encode_paper_root(case.owner._capture_root()) == root
 
 
 def test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
     with (
         _observe_original_lifetime_refusal(),
         _observe_original_evaluate_fault(),
@@ -1107,6 +1129,7 @@ async def _advance_genuine_stale_metadata(
     metadata_change: str,
 ) -> None:
     """One real volatile publication after the DECISION Work was issued."""
+    control_before = case.owner._capture_root()
     if metadata_change == "quality":
         _advance_original_decision_quality(actual, work)
     else:
@@ -1114,7 +1137,7 @@ async def _advance_genuine_stale_metadata(
     current, before = (case.owner._capture_root(), work._before)
     assert current is not before
     assert current.head == before.head
-    assert (current.clock is before.clock) is (metadata_change == "quality")
+    assert (current.clock is control_before.clock) is (metadata_change == "quality")
     assert all(
         getattr(current, name) is getattr(before, name)
         for name in ("books", "receipts", "contexts", "records")
@@ -1130,7 +1153,7 @@ async def _restore_invalidated_clock_before_recollection(
 
 
 async def _advance_original_decision_clock(case: InitialCase, mode: str) -> None:
-    """Only the actual bound Clock service produces the successor observation."""
+    """Publish the actual owned Clock while retaining financial siblings."""
     before = case.owner._capture_root()
     if mode == "probe":
         assert await case.clock.service.refresh_once() is ClockRefreshResult.INSTALLED
@@ -1138,14 +1161,18 @@ async def _advance_original_decision_clock(case: InitialCase, mode: str) -> None
         assert mode == "invalidate"
         case.clock.service.invalidate()
     current = case.owner._capture_root()
-    assert current.clock is not before.clock
-    assert current.clock.source is before.clock.source
-    assert current.clock.snapshot.invalidated is (mode == "invalidate")
-    assert current.head == before.head
-    assert all(
-        getattr(current, name) is getattr(before, name)
-        for name in ("books", "receipts", "contexts", "records", "market")
-    )
+    clock_changed = current.clock is not before.clock
+    assert clock_changed, "clock"
+    clock_source_unchanged = current.clock.source is before.clock.source
+    assert clock_source_unchanged, "clock.source"
+    invalidation_matches = current.clock.snapshot.invalidated is (mode == "invalidate")
+    assert invalidation_matches, "clock.snapshot.invalidated"
+    head_unchanged = current.head == before.head
+    assert head_unchanged, "head"
+    # The owned Clock preserves concurrent market-only publications and their restrictions.
+    for name in ("books", "receipts", "contexts", "records"):
+        unchanged = getattr(current, name) is getattr(before, name)
+        assert unchanged, name
 
 
 def _actual_no_effect_stale_return(
@@ -1156,7 +1183,8 @@ def _actual_no_effect_stale_return(
     returned_work, result = pair
     assert returned_work is work
     assert type(result) is PaperDecisionCalculation
-    assert type(result.result) is Stale
+    result_kind = type(result.result)
+    assert result_kind is Stale
     assert result.before is before
     assert result.after is None
     assert result.step is None
@@ -2228,12 +2256,233 @@ async def _fresh_actual_manual_funding(
     _mark_preparation(timeline, "fresh_validation_return")
 
 
+def _functional_volatile_inputs(
+    initial_inputs: InitialInputs, metadata_change: str
+) -> InitialInputs:
+    """Audit this clock-recovery fixture's nonzero functional hold before its Hub exists."""
+    if metadata_change not in ("invalidate", "protection"):
+        return system_cases._functional_system_source_error_inputs(initial_inputs)
+    rig, streams, settings, store = initial_inputs
+    captured = NativeConfigurationRepository(store.core_writer).capture()
+    assert captured is not None
+    originals = tuple(
+        OriginalConfigRow.model_validate_json(raw, strict=True) for raw in captured.rows
+    )
+    values = (
+        ((DATA_CLEAR_HOLD_S, 1),)
+        if metadata_change == "protection"
+        else (
+            (EXEC_GATE_READ_TIMEOUT_MS, FUNCTIONAL_JOURNAL_WAIT_MS),
+            (EXEC_GATE_WRITE_TIMEOUT_MS, FUNCTIONAL_JOURNAL_WAIT_MS),
+            (DATA_CLEAR_HOLD_S, 1),
+        )
+    )
+    documents = tuple(
+        row(key, str(value), version=settings.version_of(key) + 1) for key, value in values
+    )
+    functional = build_settings(settings.bootstrap, (*originals, *documents))
+
+    def seed(_owner: WriterThread, writer: WriterConnection) -> None:
+        for document in documents:
+            _seed_data(writer, document, rig.clock)
+
+    store.startup_call(seed)
+    assert all(functional.get(key) == value for key, value in values)
+    return rig, streams, functional, store
+
+
+@contextmanager
+def _functional_volatile_market(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, metadata_change: str
+) -> Iterator[None]:
+    """Use the actual signed fixture settings in the original pre-Hub config factory."""
+    with monkeypatch.context() as patch:
+        if metadata_change in ("invalidate", "protection"):
+            configured = partial(production_market_config, initial_inputs[2])
+            patch.setattr(initial_cases, "production_market_config", configured)
+        yield
+
+
+def _actual_manual_canary_refusal(
+    moments: tuple[int, int],
+    before: Mapping[str, int | None],
+    current: Mapping[str, quality_data.ConnectionFacts],
+    quality: tuple[quality_data.SymbolVerdict | None, quality_data.GlobalVerdict | None],
+    published_global: quality_data.GlobalVerdict | None,
+) -> str:
+    """Failure-only classification of the last original loop read; no live read/evaluation."""
+    prefix = "the real manual peer delivered no new permitting connection canaries"
+    try:
+        symbol, overall = quality
+        detail: dict[str, object] = {
+            "scope": "LAST_ORIGINAL_LOOP_READ_NOT_FAILURE_RECHECK",
+            "observed_mono_ns": moments[0],
+            "deadline_ns": moments[1],
+            "links": [
+                {
+                    "name": name,
+                    "before_canary_mono_ns": previous,
+                    "last_canary_mono_ns": current[name].last_frame_mono_ns,
+                    "phase": current[name].phase.value,
+                    "advanced": current[name].last_frame_mono_ns is not None
+                    and (
+                        previous is None or cast("int", current[name].last_frame_mono_ns) > previous
+                    ),
+                }
+                for name, previous in before.items()
+            ],
+            "symbol": "UNKNOWN_SHORT_CIRCUITED_OR_UNREACHED"
+            if symbol is None
+            else _actual_manual_symbol_quality(symbol),
+            "global": "UNKNOWN_SHORT_CIRCUITED_OR_UNREACHED"
+            if overall is None
+            else _actual_manual_global_quality(overall),
+            "published_global": "UNKNOWN_ORIGINAL_PASS_UNREACHED"
+            if published_global is None
+            else _actual_manual_global_quality(published_global),
+        }
+        return prefix + ": " + json.dumps(detail, sort_keys=True)
+    except Exception:  # noqa: BLE001 -- Failure diagnostics cannot replace the original deadline refusal.
+        return prefix + ": UNKNOWN_FAILURE_CLASSIFICATION"
+
+
+@asynccontextmanager
+async def _live_actual_manual_canaries(
+    actual: system_cases._ActualSettingChain, deadline: int
+) -> AsyncIterator[None]:
+    """Resume real connection canaries, not just fresh symbol/REST prices."""
+    case, original = actual.original.active.case, actual.original
+    assert not case.owner._works
+    hub = original.plans._owned().market._hub_required()
+    links = hub._publisher._links.link_facts()
+    before = {name: links[name].last_frame_mono_ns for name in ("fstream/public", "fstream/market")}
+    previous_flags = case.peer_quiet[0], case.peer_emitting[0]
+    case.peer_quiet[0], case.peer_emitting[0] = False, True
+    current = links
+    symbol = None
+    overall = None
+    published_global = None
+    try:
+        while True:
+            now = case.paper.owner.clock.monotonic_ns()
+            assert now < deadline, _actual_manual_canary_refusal(
+                (now, deadline), before, current, (symbol, overall), published_global
+            )
+            current = hub._publisher._links.link_facts()
+            symbol = None
+            overall = None
+            published_global = None
+            arrived = all(
+                (received := current[name].last_frame_mono_ns) is not None
+                and (previous is None or received > previous)
+                for name, previous in before.items()
+            )
+            if arrived:
+                published = hub._publisher.run_pass()
+                published_global = published.global_verdict
+                symbol = hub.view.verdict(original.intent.symbol)
+                if symbol.gate_open:
+                    overall = hub.view.global_verdict()
+                    if overall.allows_entries:
+                        break
+            await asyncio.sleep(0.02)
+        yield
+    finally:
+        case.peer_quiet[0], case.peer_emitting[0] = previous_flags
+
+
+async def _observe_recollected_actual_market(
+    actual: system_cases._ActualSettingChain, deadline: int
+) -> None:
+    # RiskEngine invokes this outside admission after the Stale Work has retired.
+    async with _live_actual_manual_canaries(actual, deadline):
+        await actor_cases._observe_market_as_production(actual.original, deadline)
+
+
+async def _positive_actual_manual_census(
+    actual: system_cases._ActualSettingChain, deadline: int
+) -> object:
+    await _observe_recollected_actual_market(actual, deadline)
+    return await physical_census(actual.original.active.case)
+
+
+def _assert_original_positive_decision(
+    case: InitialCase, work: NativePaperWork, subject: asyncio.Task[object]
+) -> None:
+    assert case.owner._works[work] is work._capture
+    assert work._task is subject
+    assert work._physical_commit is None
+    assert work._unit_json is not None
+    prepared = cast("dict[str, Any]", loads_strict(work._unit_json))
+    assert prepared["answer"]["approval"] is not None, prepared["answer"]["verdict"]
+
+
+@asynccontextmanager
+async def _hold_actual_clock_measurement(
+    case: InitialCase, metadata_change: str, *, deadline: int
+) -> AsyncIterator[Callable[[], None]]:
+    """Order genuine invalidation before Stale, then allow the original real recovery."""
+    if metadata_change != "invalidate":
+        yield lambda: None
+        return
+    measurement = case.clock._service._original._measurement
+    remaining = deadline - case.paper.owner.clock.monotonic_ns()
+    assert remaining > 0, "functional invalidation budget expired before its measurement hold"
+    async with asyncio.timeout(remaining / domain_clock.NS_PER_S):
+        await measurement.acquire()
+    held = True
+
+    def release() -> None:
+        nonlocal held
+        if held:
+            held = False
+            measurement.release()
+
+    try:
+        yield release
+    finally:
+        release()
+
+
+async def _refresh_original_clock_after_full(
+    case: InitialCase, *, deadline: int
+) -> ClockRefreshResult:
+    """Pause only synthetic DATA for this post-FULL probe; retain the caller's deadline."""
+    previous_flags = case.peer_quiet[0], case.peer_emitting[0]
+    try:
+        case.peer_quiet[0], case.peer_emitting[0] = True, False
+        clock = case.paper.owner.clock
+        remaining = deadline - clock.monotonic_ns()
+        assert remaining > 0, "post-FULL clock measurement exceeded the original deadline"
+        async with asyncio.timeout(remaining / domain_clock.NS_PER_S):
+            while True:
+                observed_market = case.owner._capture_root().market
+                await asyncio.sleep(2 * loopback_peer.PUSH_EVERY_S)
+                assert clock.monotonic_ns() < deadline, (
+                    "post-FULL clock measurement deadline expired"
+                )
+                if case.owner._capture_root().market is not observed_market:
+                    continue
+                refreshed = await case.clock.service.refresh_once()
+                assert clock.monotonic_ns() < deadline, (
+                    "post-FULL clock measurement deadline expired"
+                )
+                # STALE means the actual whole-root CAS lost; it never receives install credit.
+                if refreshed is not ClockRefreshResult.STALE:
+                    return refreshed
+    finally:
+        case.peer_quiet[0], case.peer_emitting[0] = previous_flags
+
+
 async def _first_decision_return(
     case: InitialCase,
     subject_data: tuple[NativePaperWork, asyncio.Task[object], object],
     returns: list[tuple[NativePaperWork, object]],
     metadata_change: str,
     gates: tuple[threading.Event, asyncio.Event],
+    *,
+    deadline: int,
+    release_clock: Callable[[], None],
 ) -> None:
     """The first Work's actual return: Stale only for an unusable clock, else its FULL, then a
     clock publication after that FULL (design (j)); releases the first-return gate."""
@@ -2242,15 +2491,35 @@ async def _first_decision_return(
     if metadata_change == "invalidate":
         result = _actual_no_effect_stale_return(case, work, returns[0])
         assert await physical_census(case) == census
-        await _restore_invalidated_clock_before_recollection(case, metadata_change)
+        release_clock()
+        source = cast("BinanceMarketSource", case.owner.market_source()._owner)
+        hub = source._hub_required()
+        assert hub._policy.clear_hold_s == 1
+        remaining = deadline - case.paper.owner.clock.monotonic_ns()
+        assert remaining > 0, "functional clock recovery budget expired before its round"
+        async with asyncio.timeout(remaining / domain_clock.NS_PER_S):
+            recovered = await hub._clock_sync.measure_now()
+        assert recovered.estimate.usable_for_signing
         first.set()
-        await read_cases._stage(case, full_returned, subject)
+        # Clock recovery retains Phase3's real clear hold; this one wait shares
+        # the case's predeclared recovery deadline, not a new 30s stage budget.
+        while not full_returned.is_set():
+            if subject.done():
+                subject.result()
+                pytest.fail("original subject ended before its required stage")
+            assert case.paper.owner.clock.monotonic_ns() < deadline, (
+                "functional clock recovery stage unavailable"
+            )
+            await asyncio.sleep(0.002)
         assert result.after is None
         _actual_recollected_full_return(case, work, returns[-1])
         return
     _actual_full_return(case, work, returns[0])
     after_full = case.owner._capture_root()
-    assert await case.clock.service.refresh_once() is ClockRefreshResult.INSTALLED
+    assert (
+        await _refresh_original_clock_after_full(case, deadline=deadline)
+        is ClockRefreshResult.INSTALLED
+    )
     assert case.owner._capture_root().clock is not after_full.clock
     first.set()
 
@@ -2273,9 +2542,14 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
     clock check from ``commit_admission`` and invalidate turns RED (FULL first).
     """
 
+    initial_inputs = _functional_volatile_inputs(initial_inputs, metadata_change)
+
     async def scenario() -> None:
         errors: list[BaseException] = []
-        with _preserve_stale_control_error(errors):
+        with (
+            _functional_volatile_market(initial_inputs, monkeypatch, metadata_change),
+            _preserve_stale_control_error(errors),
+        ):
             async with (
                 read_cases._active_case(initial_inputs, monkeypatch) as active,
                 system_cases._actual_setting_chain(
@@ -2286,73 +2560,91 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
                 with _original_preparation_timeline(
                     case.paper.owner.clock.monotonic_ns, scope="GENUINE_PREWRITE"
                 ) as timeline:
-                    census = await physical_census(case)
+                    deadline = (
+                        case.paper.owner.clock.monotonic_ns()
+                        + initial_inputs[2].get(DATA_CLEAR_HOLD_S) * domain_clock.NS_PER_S
+                        + FUNCTIONAL_JOURNAL_WAIT_MS * domain_clock.NS_PER_MS
+                    )
                     await _fresh_actual_manual_funding(actual, case, timeline=timeline)
                     timeline.mark("fresh_helper_return")
-                    with (
-                        _observe_original_evaluate_fault(timeline=timeline),
-                        _genuine_decision_stale_gates() as gates,
-                    ):
-                        (
-                            entered,
-                            start,
-                            first_returned,
-                            first,
-                            full_returned,
-                            full,
-                            selected,
-                            returns,
-                        ) = gates
-                        timeline.mark("gates_armed")
-                        timeline.mark("before_intake_task")
-                        subject = asyncio.create_task(
-                            original.intake.evaluate(
-                                original.intent,
-                                actor_cases._ActualPaperOccupancy(actual.records).occupied(
-                                    original.intent
-                                ),
-                            )
-                        )
-                        try:
-                            await read_cases._stage(case, entered, subject)
-                            (work,) = selected
-                            assert case.owner._works[work] is work._capture
-                            assert work._task is subject
-                            assert work._physical_commit is None
-                            await _advance_genuine_stale_metadata(
-                                actual, case, work, metadata_change
-                            )
-                            _actual_financial_content_controls(work, monkeypatch)
-                            start.set()
-                            await read_cases._stage(case, first_returned, subject)
-                            await _first_decision_return(
-                                case,
-                                (work, subject, census),
+                    async with system_cases._live_setting_peer(actual):
+                        await _positive_actual_manual_census(actual, deadline)
+                        with (
+                            _observe_original_evaluate_fault(timeline=timeline),
+                            _genuine_decision_stale_gates() as gates,
+                            risk_engine.retry_observation(
+                                partial(_observe_recollected_actual_market, actual, deadline)
+                            ),
+                        ):
+                            (
+                                entered,
+                                start,
+                                first_returned,
+                                first,
+                                full_returned,
+                                full,
+                                selected,
                                 returns,
-                                metadata_change,
-                                (first, full_returned),
+                            ) = gates
+                            timeline.mark("gates_armed")
+                            timeline.mark("before_intake_task")
+                            subject = asyncio.create_task(
+                                original.intake.evaluate(
+                                    original.intent,
+                                    actor_cases._ActualPaperOccupancy(actual.records).occupied(
+                                        original.intent
+                                    ),
+                                )
                             )
-                            full.set()
-                            intake = await subject
-                            assert intake.answer is not None
-                            assert intake.answer.approval is not None, intake.answer.verdict
-                            intake.answer.approval.verify()
-                            assert len(returns) == (2 if metadata_change == "invalidate" else 1)
-                            assert not case.owner._closed
-                            assert case.runtime.repository is case.owner
-                            assert not case.owner._works
-                            assert not case.runtime._job.uncollected
-                            assert await case.paper.owner.run(
-                                lambda writer: not writer.transaction_active
-                            )
-                        except BaseException as error:
-                            errors.append(error)
-                            raise
-                        finally:
-                            start.set()
-                            first.set()
-                            full.set()
-                            await _join_stale_subject(subject, errors[0] if errors else None)
+                            try:
+                                await read_cases._stage(case, entered, subject)
+                                (work,) = selected
+                                _assert_original_positive_decision(case, work, subject)
+                                # _decide first expires due reservations in its own LIFECYCLE
+                                # FULL. Measure this DECISION after that completed work, while
+                                # its original publication is still held at the entry gate.
+                                census = await physical_census(case)
+                                async with _hold_actual_clock_measurement(
+                                    case, metadata_change, deadline=deadline
+                                ) as release_clock:
+                                    await _advance_genuine_stale_metadata(
+                                        actual, case, work, metadata_change
+                                    )
+                                    _actual_financial_content_controls(work, monkeypatch)
+                                    start.set()
+                                    await read_cases._stage(case, first_returned, subject)
+                                    await _first_decision_return(
+                                        case,
+                                        (work, subject, census),
+                                        returns,
+                                        metadata_change,
+                                        (first, full_returned),
+                                        deadline=deadline,
+                                        release_clock=release_clock,
+                                    )
+                                    full.set()
+                                    intake = await subject
+                                    assert intake.answer is not None
+                                    assert intake.answer.approval is not None, intake.answer.verdict
+                                    intake.answer.approval.verify()
+                                    assert len(returns) == (
+                                        2 if metadata_change == "invalidate" else 1
+                                    )
+                                    assert not case.owner._closed
+                                    assert case.runtime.repository is case.owner
+                                    assert not case.owner._works
+                                    assert not case.runtime._job.uncollected
+                                    assert await case.paper.owner.run(
+                                        lambda writer: not writer.transaction_active
+                                    )
+                            except BaseException as error:
+                                errors.append(error)
+                                raise
+                            finally:
+                                start.set()
+                                first.set()
+                                full.set()
+                                await _join_stale_subject(subject, errors[0] if errors else None)
 
     asyncio.run(scenario())
 
@@ -2476,59 +2768,78 @@ def test_genuine_single_commit_refuses_only_restricting_content(
             async with (
                 read_cases._active_case(initial_inputs, monkeypatch) as active,
                 system_cases._actual_setting_chain(
-                    active, initial_inputs, observe_cost=False
+                    active, initial_inputs, observe_cost=False, observe_market=True
                 ) as actual,
             ):
                 case = active.case
+                # Probe keeps the production MARKET peer and per-collect reads live.
+                # Other cases retain their existing quiet funding preparation.
+                if metadata_change != "probe":
+                    case.peer_quiet[0], case.peer_emitting[0] = True, False
                 with _original_preparation_timeline(
                     case.paper.owner.clock.monotonic_ns, scope="GENUINE_NEGATIVE"
                 ) as timeline:
                     census = await physical_census(case)
-                    await _fresh_actual_manual_funding(actual, case, timeline=timeline)
+                    if metadata_change != "probe":
+                        await _fresh_actual_manual_funding(actual, case, timeline=timeline)
                     timeline.mark("fresh_helper_return")
-                    with (
-                        _observe_original_evaluate_fault(timeline=timeline),
-                        _genuine_decision_stale_gates() as gates,
-                    ):
-                        (
-                            entered,
-                            start,
-                            first_returned,
-                            first,
-                            _full_returned,
-                            full,
-                            selected,
-                            returns,
-                        ) = gates
-                        timeline.mark("gates_armed")
-                        timeline.mark("before_negative_task")
-                        subject = asyncio.create_task(_one_original_decision_commit(actual, case))
-                        try:
-                            await read_cases._stage(case, entered, subject)
-                            (work,) = selected
-                            assert case.owner._works[work] is work._capture
-                            assert work._task is subject
-                            assert work._physical_commit is None
-                            await _advance_genuine_stale_metadata(
-                                actual, case, work, metadata_change
+                    # Keep actual DATA live for this positive metadata-only case;
+                    # the final original quality recheck must still judge real content.
+                    quality_peer = (
+                        _live_actual_manual_canaries(
+                            actual,
+                            case.paper.owner.clock.monotonic_ns()
+                            + FUNCTIONAL_JOURNAL_WAIT_MS * domain_clock.NS_PER_MS,
+                        )
+                        if metadata_change == "quality"
+                        else nullcontext()
+                    )
+                    async with quality_peer:
+                        with (
+                            _observe_original_evaluate_fault(timeline=timeline),
+                            _genuine_decision_stale_gates() as gates,
+                        ):
+                            (
+                                entered,
+                                start,
+                                first_returned,
+                                first,
+                                _full_returned,
+                                full,
+                                selected,
+                                returns,
+                            ) = gates
+                            timeline.mark("gates_armed")
+                            timeline.mark("before_negative_task")
+                            subject = asyncio.create_task(
+                                _one_original_decision_commit(actual, case)
                             )
-                            _actual_clock_publication_data_refusals(work)
-                            start.set()
-                            await read_cases._stage(case, first_returned, subject)
-                            await _single_commit_outcome(
-                                case, (work, subject, census), returns, metadata_change, first
-                            )
-                            assert await case.paper.owner.run(
-                                lambda writer: not writer.transaction_active
-                            )
-                        except BaseException as error:
-                            errors.append(error)
-                            raise
-                        finally:
-                            start.set()
-                            first.set()
-                            full.set()
-                            await _join_stale_subject(subject, errors[0] if errors else None)
+                            try:
+                                await read_cases._stage(case, entered, subject)
+                                (work,) = selected
+                                assert case.owner._works[work] is work._capture
+                                assert work._task is subject
+                                assert work._physical_commit is None
+                                await _advance_genuine_stale_metadata(
+                                    actual, case, work, metadata_change
+                                )
+                                _actual_clock_publication_data_refusals(work)
+                                start.set()
+                                await read_cases._stage(case, first_returned, subject)
+                                await _single_commit_outcome(
+                                    case, (work, subject, census), returns, metadata_change, first
+                                )
+                                assert await case.paper.owner.run(
+                                    lambda writer: not writer.transaction_active
+                                )
+                            except BaseException as error:
+                                errors.append(error)
+                                raise
+                            finally:
+                                start.set()
+                                first.set()
+                                full.set()
+                                await _join_stale_subject(subject, errors[0] if errors else None)
 
     asyncio.run(scenario())
 

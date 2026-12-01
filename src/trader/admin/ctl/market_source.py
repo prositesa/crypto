@@ -169,7 +169,7 @@ _CALLSITES = MappingProxyType(
         "MarketStateStore.attach_book": (_SourceFamily.BOOK, "symbol", False),
         "MarketStateStore.detach_book": (_SourceFamily.BOOK, "symbol", False),
         "MarketStateStore.mark_connection_down": (_SourceFamily.CONNECTION, "symbol", False),
-        "MarketStateStore.invalidate_all": (_SourceFamily.INSTRUMENT, "all", False),
+        "MarketStateStore.invalidate_all": (_SourceFamily.INSTRUMENT, "all", True),
         "MarketStateStore._begin_quality_pass": (_SourceFamily.QUALITY, "pass", True),
         "MarketStateStore.publish_verdicts": (_SourceFamily.QUALITY, "pass", False),
         "VerdictPublisher._produce_native_quality": (_SourceFamily.QUALITY, "native_pass", True),
@@ -802,6 +802,8 @@ class BinanceMarketSource:
         return tuple(rows)
 
     def _instrument_updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
+        if invocation.callsite == "MarketStateStore.invalidate_all":
+            return self._invalidation_updates()
         symbol = invocation.key[0]
         store = self._store()
         snapshot, links = store.snapshot(symbol), store.links(symbol)
@@ -930,21 +932,25 @@ class BinanceMarketSource:
         candidate = store._quality_candidate  # noqa: SLF001 - fixed native producer/controller private protocol
         if candidate is None or store._quality_source_invocation is not invocation:  # noqa: SLF001 - fixed native producer/controller private protocol
             return ()
-        rows: list[_MarketUpdate] = [_prepare_quality_pass(candidate)]
+        return (_prepare_quality_pass(candidate), *self._invalidation_updates())
+
+    def _invalidation_updates(self) -> tuple[_MarketUpdate, ...]:
+        """Copy the Store's actual invalidation receipt; this is never source repair."""
+        store = self._store()
         invalidation = store.last_invalidation
-        if invalidation is not None:
-            rows.append(
-                _InvalidationUpdate(
-                    OwnedInvalidation(
-                        invalidation.reason,
-                        invalidation.at_mono_ns,
-                        invalidation.symbols,
-                        invalidation.epoch,
-                    ),
-                    store.epoch,
-                )
-            )
-        return tuple(rows)
+        if invalidation is None:
+            return ()
+        return (
+            _InvalidationUpdate(
+                OwnedInvalidation(
+                    invalidation.reason,
+                    invalidation.at_mono_ns,
+                    invalidation.symbols,
+                    invalidation.epoch,
+                ),
+                store.epoch,
+            ),
+        )
 
     def _risk_listing_updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
         terminal = self._check_risk_terminal(

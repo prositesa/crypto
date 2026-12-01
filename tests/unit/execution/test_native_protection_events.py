@@ -112,6 +112,61 @@ def test_other_child_or_incomplete_fill_window_cannot_change_cover(changed: str)
     asyncio.run(run())
 
 
+def test_failed_parent_query_preserves_working_child_for_same_delivery_retry() -> None:
+    rig = filled_rig(latency_ns=NS_PER_MS)
+
+    async def run() -> None:
+        assert await rig.desk.protect(rig.binding, rig.fills) is ProtectionStatus.VERIFIED
+        rig.advance_ms(1)
+        rig.mark("81500.00")
+        cover = rig.desk.cover(TRADE_ID)
+        assert cover.algo is not None
+        events = [event async for event in rig.venue.events()]
+        (parent,) = (
+            event
+            for event in events
+            if isinstance(event, AlgoEvent)
+            and event.client_algo_id == cover.algo.client_id
+            and event.status.value == "TRIGGERED"
+        )
+        (order,) = (
+            row
+            for row in rig.venue.cores[parent.key].orders.values()
+            if row.order_id == parent.child_order_id
+        )
+        assert order.status.value == "NEW"
+        (child,) = (
+            event
+            for event in events
+            if isinstance(event, OrderEvent)
+            and event.order_id == order.order_id
+            and event.status.value == "NEW"
+        )
+        writes = tuple(rig.executed("submit_order")), tuple(rig.executed("submit_algo"))
+        # Deliver NEW first so its QUERY observes the parent after the retained STREAM.
+        # The original child is still working when both deliveries are processed.
+        rig.venue.advance_to(rig.clock.now_utc_ns() + NS_PER_MS // 2)
+        assert rig.clock.now_utc_ns() < order.ready_ns
+        await rig.desk.on_native_event(TRADE_ID, child, (), working_child=order.request)
+        assert cover.algo is not None
+        assert cover.algo.last_observed_mono_ns is not None
+        assert parent.stamp.received_mono_ns < cover.algo.last_observed_mono_ns
+        assert cover.status.value == "PENDING"
+        before = cover.trade, cover.algo, cover.status, cover.last_algo_progress_mono_ns
+        rig.faults((FaultKind.CONNECT_FAIL, "algo_by_client_id"))
+        with pytest.raises(ProtectionError, match="PROTECTION_NATIVE_WORKING_CHILD_REQUIRED"):
+            await rig.desk.on_native_event(TRADE_ID, parent, (), working_child=order.request)
+        assert (cover.trade, cover.algo, cover.status, cover.last_algo_progress_mono_ns) == before
+        await rig.desk.on_native_event(TRADE_ID, parent, (), working_child=order.request)
+        assert cover.trade.open_quantity == rig.binding.trade.filled_quantity
+        assert cover.trade.closing_client_id == order.request.client_id
+        assert cover.last_algo_progress_mono_ns == parent.stamp.received_mono_ns
+        assert cover.status.value == "PENDING"
+        assert (tuple(rig.executed("submit_order")), tuple(rig.executed("submit_algo"))) == writes
+
+    asyncio.run(run())
+
+
 def test_failed_actual_flat_read_keeps_the_reductions_but_never_closes() -> None:
     rig = filled_rig()
 
@@ -143,7 +198,9 @@ async def _actual_parent_delivery(rig: E12Rig) -> tuple[AlgoEvent, tuple[VenueFi
         for event in events
         if type(event) is AlgoEvent
         and event.client_algo_id == algo.client_id
-        and event.status is AlgoStatus.FINISHED
+        # SimExchange publishes the native parent trigger; actual child fills below
+        # establish completion independently of the parent's activation status.
+        and event.status is AlgoStatus.TRIGGERED
     )
     assert len(parents) == 1
     event = parents[0]

@@ -89,7 +89,7 @@ from trader_domain.clock import NS_PER_MS, Clock
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.exchange_models import OrderKind as JournalOrderKind
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
-from trader_domain.exec_journal import DispatchRecord, JournalConflictError
+from trader_domain.exec_journal import DispatchRecord, JournalConflictError, SinkFailureError
 from trader_domain.exec_machine import (
     EvidenceSource,
     LocalAction,
@@ -1119,6 +1119,21 @@ class ExecEngine:
         except (DispatchClaimPendingError, DispatchClaimHeldError):
             # A claim may still be owned or refused by held DATA. Neither is a
             # reason to query the writer on-loop or reinterpret it as no-send.
+            return self._unknown(record)
+        except SinkFailureError:
+            # A failed synchronous TX2 claim handed no command to VenueWrites.
+            # It may still have committed late, so only a current CREATED row
+            # can enter the existing joined O2; SENT/missing/unreadable stays held.
+            # An asynchronous native claim retains its own physical job and must
+            # never fall back to this blocking legacy journal read.
+            if self._machine_port is not None:
+                return self._unknown(record)
+            try:
+                state = self._journal.dispatch_state(record.key)
+            except SinkFailureError:
+                return self._unknown(record)
+            if state == "CREATED":
+                return await self._settle_never_sent(record)
             return self._unknown(record)
         except DispatchBindingError:
             # Refused before the venue. O2 applies only while the row never left CREATED.

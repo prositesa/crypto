@@ -41,13 +41,24 @@ FUNCTIONAL_SECONDS = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 def actual_core(
     directory: Path,
     clock: SystemClock,
+    *,
+    production_defaults: bool = False,
 ) -> Iterator[tuple[Settings, ExecutionStoreRuntime, WriterThread]]:
     key = next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms")
     rows = (
-        row(key, str(FUNCTIONAL_JOURNAL_WAIT_MS)),
-        row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)),
+        ()
+        if production_defaults
+        else (
+            row(key, str(FUNCTIONAL_JOURNAL_WAIT_MS)),
+            row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)),
+        )
     )
-    with _core(directory, clock, rows) as (settings, store):
+    journal_timeout_ms = FUNCTIONAL_JOURNAL_WAIT_MS
+    if production_defaults:
+        default_wait = key.default.value
+        assert type(default_wait) is int
+        journal_timeout_ms = default_wait
+    with _core(directory, clock, rows, journal_timeout_ms=journal_timeout_ms) as (settings, store):
         # Capture the actual owner outside its callbacks and the caller loop.
         owner = store.startup_call(lambda actual, _writer: actual)
         yield settings, store, owner

@@ -72,11 +72,15 @@ def _deadline(clock: Clock) -> int:
 
 @contextmanager
 def _core(
-    directory: Path, clock: Clock, rows: tuple[ConfigRow, ...] = ()
+    directory: Path,
+    clock: Clock,
+    rows: tuple[ConfigRow, ...] = (),
+    *,
+    journal_timeout_ms: int = FUNCTIONAL_JOURNAL_WAIT_MS,
 ) -> Iterator[tuple[Settings, ExecutionStoreRuntime]]:
     base = settings_at(directory)
     settings = build_settings(base.bootstrap, rows)
-    store = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    store = ExecutionStoreRuntime(clock, journal_timeout_ms=journal_timeout_ms)
     try:
         store.open_writer(
             core_database_settings(Path(settings.bootstrap.paths.data_dir)),

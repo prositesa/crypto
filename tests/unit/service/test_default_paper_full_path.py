@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.support.paper_brain_policy import healthy_external_brain
 from tests.unit.binance_read.fake_exchange import Recorded, Reply, json_reply
 from tests.unit.binance_read.rig import loopback_rig
 from tests.unit.ctl import test_market_loopback_hub as peer
@@ -22,6 +23,8 @@ from tests.unit.service import test_native_paper_inputs as input_cases
 from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service.test_native_paper_financial_source import actual_unstarted_public_source
+from trader.config.keys import EXEC_REPORT_WAIT_MS, PHASE_5_JOURNAL_KEYS
+from trader.config.settings import DEFAULT_VERSION
 from trader.execution.settings_writes import SettingsVerdict
 from trader.risk.paper_config import NativePaperConfigurationOwner
 from trader.store import core_database_settings
@@ -32,7 +35,8 @@ from trader.sys.service.execution_bootstrap import (
 )
 from trader.sys.service.paper_service import NativePaperService
 from trader_domain.canonical_json import canonical_bytes
-from trader_domain.clock import NS_PER_MS, SystemClock
+from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_records import plain_object
 from trader_domain.risk_state import StateStatus
@@ -45,8 +49,10 @@ if TYPE_CHECKING:
 
     from tests.unit.binance_read.rig import LoopbackRig
     from trader.admin.ctl.market_wiring import MarketRuntime
+    from trader.execution.engine import ExecutionReport
     from trader.risk.native_paper import NativePaperMachineSnapshot
     from trader.store.repos.paper import _NativeFlatHistory
+    from trader_domain.exec_machine import OrderRecord
 
 
 @contextmanager
@@ -106,7 +112,10 @@ def _one_listed_contract(rig: LoopbackRig) -> Iterator[None]:
 
 @contextmanager
 def _actual_primary_peer(
-    initial: initial_cases.InitialInputs, service: NativePaperService
+    initial: initial_cases.InitialInputs,
+    service: NativePaperService,
+    *,
+    exchange: actor_cases._DeclaredNativeExchange | None = None,
 ) -> Iterator[None]:
     runtime = service.runtime
     bundle = service.clock_bundle
@@ -137,7 +146,7 @@ def _actual_primary_peer(
     active = read_cases._Active(case, snapshot, configured)
     with (
         actor_cases._declared_history_peer(initial),
-        actor_cases._declared_native_streams(active, initial),
+        actor_cases._declared_native_streams(active, initial, exchange=exchange),
         actor_cases._declared_quote_statistics_peer(initial),
     ):
         yield
@@ -148,23 +157,44 @@ async def _default_runtime(
     initial: initial_cases.InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> AsyncIterator[tuple[ProductionExecutionBootstrap, MarketRuntime]]:
     rig, streams, settings, store = initial
-    owner = ProductionExecutionBootstrap(settings, store)
-    context = owner.runtime(rig.clock)
-    with bootstrap_cases._declared_peer_inputs(owner, rig, streams, monkeypatch):
-        public = await context.__aenter__()
-        try:
-            await public.hub.start()
-            yield owner, public
-        finally:
-            await context.__aexit__(None, None, None)
-    assert owner.workers_retired
-    assert owner.disposal_ready
+    async with healthy_external_brain(
+        settings.bootstrap.data_path(), settings, monkeypatch
+    ) as ai_health:
+        owner = ProductionExecutionBootstrap(settings, store)
+        owner.bind_ai_health(ai_health)
+        context = owner.runtime(rig.clock)
+        with bootstrap_cases._declared_peer_inputs(owner, rig, streams, monkeypatch):
+            public = await context.__aenter__()
+            primary: BaseException | None = None
+            try:
+                await public.hub.start()
+                yield owner, public
+            except BaseException as error:
+                primary = error
+                raise
+            finally:
+                try:
+                    await context.__aexit__(
+                        None if primary is None else type(primary),
+                        primary,
+                        None if primary is None else primary.__traceback__,
+                    )
+                except BaseException as cleanup:
+                    if primary is not None and cleanup is not primary:
+                        raise BaseExceptionGroup(
+                            "original scenario and runtime retirement", [primary, cleanup]
+                        ) from None
+                    raise
+        assert owner.workers_retired
+        assert owner.disposal_ready
 
 
 @contextmanager
 def _startup_primary_peer(
     owner: ProductionExecutionBootstrap,
     initial: initial_cases.InitialInputs,
+    *,
+    exchange: actor_cases._DeclaredNativeExchange | None = None,
 ) -> Iterator[None]:
     """Attach only external peer DATA after actual Service construction."""
     code = NativePaperService.start_execution.__code__
@@ -177,7 +207,7 @@ def _startup_primary_peer(
         if actual is code and not contexts:
             service = owner.paper_service_for_admin()
             assert service is not None
-            context = _actual_primary_peer(initial, service)
+            context = _actual_primary_peer(initial, service, exchange=exchange)
             context.__enter__()
             contexts.append(context)
 
@@ -201,11 +231,13 @@ async def _restart_same_files(
     monkeypatch: pytest.MonkeyPatch,
     before_close: _NativeFlatHistory,
     machine: NativePaperMachineSnapshot,
+    *,
+    exchange: actor_cases._DeclaredNativeExchange | None = None,
 ) -> None:
     # Same physical files reopen through original Store, not an injected snapshot.
     rig, streams, settings, store = initial
     await asyncio.to_thread(store.close)
-    reopened = ExecutionStoreRuntime(rig.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    reopened = ExecutionStoreRuntime(rig.clock, journal_timeout_ms=store.journal_timeout_ms)
     try:
         await asyncio.to_thread(
             reopened.open_writer,
@@ -221,7 +253,7 @@ async def _restart_same_files(
                 restart,
                 _public,
             ):
-                with _startup_primary_peer(restart, restart_initial):
+                with _startup_primary_peer(restart, restart_initial, exchange=exchange):
                     restored = await restart.start_paper()
                     assert restored is not None
                     paper = restored._paper
@@ -248,24 +280,98 @@ async def _restart_same_files(
         await asyncio.to_thread(reopened.close)
 
 
-def test_default_paper_ioc_expiry_restores_same_physical_terminal_state(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+async def _actual_ioc_terminal(
+    clock: SystemClock,
+    service: NativePaperService,
+    intent: TradeIntent,
+    report: ExecutionReport,
+    deadline_ns: int,
+) -> OrderRecord:
+    # The committed reply is the initial ACK. Actual public-market
+    # arrivals drive the original receiver to its durable terminal state.
+    execution = service._execution
+    assert execution is not None
+    runtime = service.runtime
+    assert runtime is not None
+    runtime.require_started_repository()
+    key = DispatchKey(intent.intent_id, DispatchPurpose("PRIMARY"), 0, 0)
+    initial_order = execution._records.order(key)
+    assert initial_order is not None
+    assert initial_order.client_id == report.client_id
+    assert initial_order.order_id is not None
+    while True:
+        assert clock.monotonic_ns() < deadline_ns, (
+            "IOC terminal state missed the original first deadline"
+        )
+        terminal = execution._records.order(key)
+        assert terminal is not None
+        assert terminal.client_id == initial_order.client_id
+        assert terminal.order_id == initial_order.order_id
+        assert terminal.cumulative_quantity == 0
+        assert terminal.state is not None
+        if terminal.state.value == "EXPIRED":
+            # Same first deadline; read actual whole-debt closure without driving progress.
+            async with asyncio.timeout((deadline_ns - clock.monotonic_ns()) / NS_PER_S):
+                debts = await execution._records.pending_primary_effects(deadline_ns=deadline_ns)
+            if not debts:
+                break
+        else:
+            assert terminal.state.value == "ACKED"
+        await asyncio.sleep(0.01)
+    assert terminal.state.value == "EXPIRED"
+    return terminal
+
+
+def _assert_actual_ioc_terminal_saved(history: _NativeFlatHistory, terminal: OrderRecord) -> None:
+    (saved,) = history.latest
+    assert saved is not None
+    actual = tuple(
+        order
+        for engine in saved.transition.state.engines
+        for order in engine.orders
+        if order.request.client_id == terminal.client_id
+    )
+    assert len(actual) == 1
+    assert actual[0].order_id == terminal.order_id
+    assert actual[0].status.value == "EXPIRED"
+    assert not actual[0].fills
+    assert not saved.transition.fills
+    assert all(not engine.fills for engine in saved.transition.state.engines)
+
+
+def test_default_paper_ioc_expiry_restores_same_physical_terminal_state(  # noqa: PLR0915 -- One physical IOC/restart oracle reused by two explicit settings cases.
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    _production_defaults: bool = False,  # noqa: PT019, PT028 -- Explicit opt-in case; the original collected node keeps its functional defaults.
 ) -> None:
-    async def scenario() -> None:
+    async def scenario() -> None:  # noqa: PLR0915 -- One physical IOC/restart lifetime with explicit default-settings assertions.
         with loopback_rig() as rig, peer.LoopbackStreams() as streams:
             assert isinstance(rig.clock, SystemClock)
             peer.serve_rest(rig)
-            async with input_cases._offloop_actual_core(tmp_path, rig.clock) as (
-                settings,
-                store,
-                _core,
-            ):
-                initial = (rig, streams, settings, store)
+            async with input_cases._offloop_actual_core(
+                tmp_path, rig.clock, production_defaults=_production_defaults
+            ) as (settings, store, _core):
+                if _production_defaults:
+                    journal = next(
+                        key
+                        for key in PHASE_5_JOURNAL_KEYS
+                        if key.name == "exec.journal.db_timeout_ms"
+                    )
+                    assert settings.get(journal) == 500
+                    assert settings.get(EXEC_REPORT_WAIT_MS) == 8000
+                    assert settings.version_of(journal) == DEFAULT_VERSION
+                    assert settings.version_of(EXEC_REPORT_WAIT_MS) == DEFAULT_VERSION
+                    assert store.journal_timeout_ms == 500
+                initial, exchange = (
+                    (rig, streams, settings, store),
+                    actor_cases._declared_native_exchange(rig.futures.server_time_ms()),
+                )
                 with _one_listed_contract(rig):
                     async with _default_runtime(initial, monkeypatch) as (owner, _public):
                         selector = owner.paper_service_selector()
                         assert selector(owner) is None
-                        with _startup_primary_peer(owner, initial):
+                        with _startup_primary_peer(owner, initial, exchange=exchange):
                             runtime = await owner.start_paper()
                             assert runtime is not None
                             service = selector(owner)
@@ -278,29 +384,40 @@ def test_default_paper_ioc_expiry_restores_same_physical_terminal_state(
                             document["created_utc_ns"] = rig.clock.now_utc_ns()
                             # Actual non-marketable IOC expires through the original PaperVenue;
                             # no forced fill, ACK or private recovery mutation is supplied.
+                            # 3 USD risk covers the native costs of one 0.001 BTC lot;
+                            # the unchanged venue min notional is 50 USD (this lot is 82.76).
+                            document["sizing"] = {"basis": "RISK_FRACTION", "value": "0.0003"}
                             document["time_in_force"] = "IOC"
                             intent = TradeIntent.model_validate_json(
                                 canonical_bytes(document), strict=True
                             )
-                            deadline = (
+                            settings_deadline = (
                                 rig.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
                             )
                             settings_result = await owner.prepare_paper_settings(
-                                intent, deadline_ns=deadline
+                                intent, deadline_ns=settings_deadline
                             )
                             assert settings_result.verdict is SettingsVerdict.READY
                             assert settings_result.code is None
                             assert settings_result.leverage is not None
                             assert WriteOperation.LEVERAGE in settings_result.writes
+                            # Each distinct public operation gets its own caller horizon.
+                            deadline = (
+                                rig.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+                            )
                             report = await owner.submit_paper(intent, deadline_ns=deadline)
                             assert report.intent_id == intent.intent_id
                             assert report.code is None
                             assert report.order_state is not None
-                            assert report.order_state.value == "EXPIRED"
+                            assert report.order_state.value == "ACKED"
+                            terminal = await _actual_ioc_terminal(
+                                rig.clock, service, intent, report, deadline
+                            )
                             paper = runtime._paper
                             assert paper is not None
                             before_close = await paper.native_flat_history()
                             assert before_close.financial is not None
+                            _assert_actual_ioc_terminal_saved(before_close, terminal)
                             machine = runtime.require_started_repository().machine_snapshot()
                             assert machine.orders
                             assert machine.dispatches
@@ -308,9 +425,20 @@ def test_default_paper_ioc_expiry_restores_same_physical_terminal_state(
                             assert same_preview is not None
                             assert preview.risk is same_preview.risk
                             assert owner.inputs is None
-                await _restart_same_files(initial, monkeypatch, before_close, machine)
+                await _restart_same_files(
+                    initial, monkeypatch, before_close, machine, exchange=exchange
+                )
 
     run_async(scenario())
+
+
+def test_default_paper_ioc_production_defaults_restores_same_physical_terminal_state(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Same physical IOC/restart with absent rows and the real Core journal default."""
+    test_default_paper_ioc_expiry_restores_same_physical_terminal_state(
+        tmp_path, monkeypatch, _production_defaults=True
+    )
 
 
 def test_default_start_observers_share_first_deadline_without_renewal(tmp_path: Path) -> None:

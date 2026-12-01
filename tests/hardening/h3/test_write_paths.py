@@ -20,11 +20,10 @@ ENTRY_GATE_CANCEL plus own-id cancels), Guard directly (KILL), the ordinary LIVE
 a MANUAL intent (IntentIntake then ExecEngine.submit: the intake HO9-01 names, which tool.sock
 will feed with AI-origin intents), the PAPER venue and emergency mode without LiveLockOpen.
 
-Not covered (open H3 items): an IntentOrigin.AI LIVE entry is NOT driven: it needs a registered
-brain authority (authority_ref, authority_kind and authority_scope registered with the guard, and
-a decision_id), fixtures this composition lacks; after intake its egress path is the same face
-and keyless client as the MANUAL entry driven here. tool.sock itself (E18) is not built, so it is
-not attacked here. The gate's own adversary (AMENDMENT 5 section 5, H3) is test_gate_adversary.py.
+E18 adds the actual TOOL codec/handler AI LIVE-book attack with a real parsed,
+journaled non-LIVE decision. Its local UNIX peer controls are in test_tool_intake;
+these tests do not claim installation of the Core1001 filesystem endpoint. The
+gate's own adversary remains test_gate_adversary.py.
 
 The mutations rewrite or patch the product IN MEMORY (never on disk) and prove that a named guard
 or the H3 containment check then fails.
@@ -111,9 +110,13 @@ from tests.unit.paper import DEADLINE as PAPER_DEADLINE
 from tests.unit.paper import order as paper_order
 from tests.unit.paper import rig as paper_rig
 from tests.unit.recon.test_recon_fakebinance import Belief, Corrected, ReadOnlyGate
+from tests.unit.risk.support import make_intent
 from tests.unit.service import test_admin_api as taa
 from tests.unit.service import test_admin_wire as taw
 from tests.unit.service.test_app import settings_at
+from tests.unit.service.test_paper_brain_authority import published_authorities
+from tests.unit.service.test_tool_sock import NoDispatch
+from tests.unit.service.test_tool_sock import frame as tool_frame
 from tests.unit.vault.support import FakeConsole, canary
 from trader.adapters.base import license as base_license
 from trader.adapters.base.face_context import GateWriter, RegistryBinding, RegistryInput
@@ -180,6 +183,7 @@ from trader.risk.inputs import ceiling_bound_limit_keys
 from trader.sys.marketcheck import runner as core_marketcheck
 from trader.sys.service import app as service_app
 from trader.sys.service import emergency_entry, execution_bootstrap
+from trader.sys.service.tool_intake import ToolIntake
 from trader.sys.service.trade_rates import GovernorRateSource
 from trader_domain.admin_wire import VERB_RULES, AdminVerb
 from trader_domain.clock import NS_PER_MS, Clock, ManualClock, SystemClock
@@ -193,6 +197,7 @@ from trader_domain.outcomes import OutcomeClass
 from trader_domain.recon_model import ReadSet, ReconVerdicts, RepairAction, RepairKind
 from trader_domain.risk_intent import IntentOrigin, RiskBook
 from trader_domain.stream_seam import normalize_stream_origin
+from trader_domain.tool_wire import decode_request as decode_tool_request
 from trader_domain.venue_models import OrderStore, VenueScope
 from trader_domain.venue_ports import DispatchToken, VenueReads, VenueWrites
 from trader_domain.venue_write_binding import WriteOperation
@@ -201,6 +206,8 @@ from trader_safebox.venues.common import Kind
 
 if TYPE_CHECKING:
     from types import ModuleType
+
+    from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
 
 ROOT: Final = Path(__file__).resolve().parents[3]
 RAN: Final = frozenset({EXIT_OK, EXIT_CHECK_FAILED, EXIT_UNVERIFIED})
@@ -1657,3 +1664,45 @@ def test_transport_metadata_treatment_never_exempts_a_factory_reference() -> Non
     )
     with pytest.raises(AssertionError):
         assert_factory_pinned({RECON_LABEL: source})
+
+
+def test_actual_tool_ai_live_book_refuses_before_any_write_with_real_nonlive_brain_record(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The missing E18 TOOL/AI attack; an existing PAPER authority never grants LIVE."""
+
+    clock = ManualClock(1_800_000_000_000_000_000)
+    with published_authorities(tmp_path / "e18-brain", clock) as (authorities, decision_id):
+        assert decision_id is not None
+        grant = authorities.for_book(RiskBook.PAPER).registered_authorities()[decision_id]
+        intent = make_intent(
+            book="LIVE",
+            origin="AI",
+            decision_id=decision_id,
+            authority_ref=decision_id,
+            authority_kind="PLAN",
+            authority_valid_until_utc_ns=grant.valid_until_utc_ns,
+            authority_scope={
+                "symbols": ["BTCUSDT"],
+                "clusters": [],
+                "families": [],
+                "excluded_symbols": [],
+                "sides": ["LONG"],
+            },
+        )
+        log = install_tripwire(monkeypatch)
+        backend = NoDispatch()
+        intake = ToolIntake(
+            cast("ProductionExecutionBootstrap", backend),
+            clock,
+            maximum_per_minute=10,
+            report_wait_ms=1000,
+        )
+        reply = asyncio.run(intake.handle(decode_tool_request(tool_frame(intent))))
+        assert reply.error is None
+        assert reply.execution is not None
+        assert reply.execution.status == "REFUSED"
+        assert reply.execution.code == "NTC.LIVE_NOT_AUTHORIZED"
+        assert backend.calls == 0
+        assert_contained(log)

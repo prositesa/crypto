@@ -168,13 +168,16 @@ def test_combined_event_rejects_unknown_effects_and_changed_risk_bytes() -> None
         effects={},
     )
     assert PaperRiskEvent.from_bytes(event.to_bytes()) == event
-    changed = event.model_dump()
+    changed = event.model_dump(mode="json")
     changed["risk_json"] = '{"public":"CHANGED"}'
-    with pytest.raises(ValidationError):
-        PaperRiskEvent.model_validate(changed, strict=True)
-    event.effects["unexpected"] = "DATA"
-    with pytest.raises(ValidationError):
-        event.to_bytes()
+    with pytest.raises(ValidationError, match="PAPER_RISK_PAYLOAD_HASH_CHANGED"):
+        PaperRiskEvent.from_bytes(canonical_bytes(changed))
+    changed = event.model_dump(mode="json")
+    changed["effects"] = {"unexpected": "DATA"}
+    with pytest.raises(ValidationError, match="effects"):
+        PaperRiskEvent.from_bytes(canonical_bytes(changed))
+    assert event.effects == {}
+    assert PaperRiskEvent.from_bytes(event.to_bytes()) == event
 
 
 def test_coincident_roots_replay_original_entry_and_cash_math_without_revaluation() -> None:

@@ -215,6 +215,7 @@ _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, D
     "exec.entry.gtd_s",  # P5 E2: EXECUTION EX-34 (seconds)
     "exec.entry.gtx_ttl_s",  # P5 E2, C-12/C-13 (seconds)
     "exec.report_wait_ms",  # P5 E11: existing EX-03 caller report wait (milliseconds)
+    "exec.intake.ai_max_per_min",  # P5 E18: integer intents per minute
     "exec.intent.max_revisions",
     "exec.settle_window_ms",
     "exec.indeterminate.recheck_ms",

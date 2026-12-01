@@ -185,8 +185,8 @@ def test_a_genuinely_stale_market_still_refuses_at_tx1() -> None:
 
 
 def test_the_tx1_plan_observes_before_it_pins_the_root_and_before_the_lease() -> None:
-    """The actual NativePaperPlans.inputs awaits observe_before_tx1() right before it takes its
-    read operations and pins the Root and coordinate (the plan precedes the lease-taking entry
+    """The actual NativePaperPlans.inputs awaits observe_before_tx1() right before it
+    pins the Root and coordinate (the plan precedes the lease-taking entry
     preparation). Observing after the plan moved the pinned coordinate (DIAG-PATHNEXT-59873cfa-B).
     Mutant: drop it -> RED."""
     from trader.sys.service import paper_plans  # noqa: PLC0415
@@ -203,7 +203,7 @@ def test_the_tx1_plan_observes_before_it_pins_the_root_and_before_the_lease() ->
         i
         for i, statement in enumerate(body)
         if isinstance(statement, ast.Assign)
-        and ast.unparse(statement.value).startswith("_plan_read_operations(")
+        and ast.unparse(statement.value) == "owner.repository._root_and_coordinate()"
     )
     assert ast.unparse(body[index - 1]) == "await observe_before_tx1()"
     assert "_observe_before_entry_lease" not in inspect.getsource(engine_module)

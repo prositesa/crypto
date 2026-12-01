@@ -11,9 +11,12 @@ import os
 import select
 import signal
 import stat
+<<<<<<< HEAD
 import symtable
 import sys
 from collections.abc import Iterator
+=======
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
 from contextlib import suppress
 from pathlib import Path
 from typing import Any, ClassVar
@@ -881,6 +884,7 @@ def test_role_uid_preabsence_reads_utf8_name_and_rejects_nonascii_uid_line(
     assert reads == [process / "status"]
 
 
+<<<<<<< HEAD
 def test_role_library_rows_are_exactly_the_image_library_files_with_their_copy_modes() -> None:
     """ROOT_BENCH_LEAF_ACK Q-B11: the installed-role courier lays out every IMAGE library file.
 
@@ -2275,6 +2279,8 @@ def test_linux_si9_root_control_pins_its_subject_constants() -> None:
     )
 
 
+=======
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
 @pytest.mark.parametrize("fault", ["handoff", "primary"])
 def test_gate_cohort_actual_owned_fd_handoff_and_primary_survive_close_failure(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str

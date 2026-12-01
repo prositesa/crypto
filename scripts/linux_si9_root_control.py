@@ -32,7 +32,11 @@ from contextlib import suppress
 from pathlib import Path, PurePosixPath
 from threading import Event
 from types import ModuleType
+<<<<<<< HEAD
 from typing import Any, Never, Protocol, cast
+=======
+from typing import TYPE_CHECKING, Any, cast
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
 
 FORMAT = "linux-gate.root-control.si9-fd3.v1"
 CASE = "si9-fd3"
@@ -86,6 +90,27 @@ def protected_hash(path: Path) -> str:
 # This second purpose uses DATA identity, never a provider/account/approval declaration.
 ROLE_CASE = "sbox-installed-role"
 METADATA_CASE = "sbox-installed-metadata"
+<<<<<<< HEAD
+=======
+GATE_WRITE_CASE = "sbox-installed-gate-write"
+GATE_WRITE_FORMAT = "linux-gate.root-control.sbox-installed-gate-write.v1"
+GATE_WRITE_PAYLOAD_FORMAT = "linux-gate.sbox-gate-write-payload.v1"
+GATE_WRITE_HELPER = "tests/unit/service/paper_gate_native_write_controls.py"
+GATE_WRITE_SUPPORT = frozenset(
+    {
+        "tests/contract/__init__.py",
+        "tests/contract/venue/__init__.py",
+        "tests/contract/venue/binance_venue.py",
+        "tests/contract/venue/faults.py",
+        "tests/contract/venue/fixtures.py",
+        "tests/contract/venue/wire_facts.py",
+        "tests/safebox/__init__.py",
+        "tests/safebox/gate/__init__.py",
+        "tests/safebox/gate/fakes.py",
+        "tests/safebox/gate/loopback.py",
+    }
+)
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
 GATE_READ_CASE = "sbox-installed-gate-read"
 GATE_READ_FORMAT = "linux-gate.root-control.sbox-installed-gate-read.v1"
 GATE_READ_PAYLOAD_FORMAT = "linux-gate.sbox-gate-read-payload.v1"
@@ -394,7 +419,11 @@ def _role_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 def role_payload_document(
+<<<<<<< HEAD
     raw: bytes, *, metadata: bool = False, gate_read: bool = False
+=======
+    raw: bytes, *, metadata: bool = False, gate_read: bool = False, gate_write: bool = False
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
 ) -> dict[str, Any]:
     """Strict finite DATA codec; no positive Root/runtime authority is accepted here."""
     require(type(raw) is bytes and 0 < len(raw) <= ROLE_MANIFEST_LIMIT)
@@ -414,11 +443,21 @@ def role_payload_document(
             "artifacts",
         }
     )
+<<<<<<< HEAD
     require(not (metadata and gate_read))
     require(
         body["format"]
         == (
             GATE_READ_PAYLOAD_FORMAT
+=======
+    require(sum((metadata, gate_read, gate_write)) <= 1)
+    require(
+        body["format"]
+        == (
+            GATE_WRITE_PAYLOAD_FORMAT
+            if gate_write
+            else GATE_READ_PAYLOAD_FORMAT
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
             if gate_read
             else (METADATA_PAYLOAD_FORMAT if metadata else ROLE_PAYLOAD_FORMAT)
         )
@@ -427,7 +466,11 @@ def role_payload_document(
     sources, artifacts = body["source_files"], body["artifacts"]
     require(type(sources) is dict and 0 < len(sources) <= ROLE_FILE_COUNT_LIMIT)
     require(set(sources) >= ROLE_REQUIRED_SOURCE)
+<<<<<<< HEAD
     if gate_read:
+=======
+    if gate_read or gate_write:
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
         require(
             {
                 GATE_READ_HELPER,
@@ -440,6 +483,11 @@ def role_payload_document(
             }
             <= set(sources)
         )
+<<<<<<< HEAD
+=======
+    if gate_write:
+        require({GATE_WRITE_HELPER, *GATE_WRITE_SUPPORT} <= set(sources))
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
     require(all(_role_source_name(name) and _role_hex(pin) for name, pin in sources.items()))
     source_bytes = json.dumps(sources, sort_keys=True, separators=(",", ":")).encode("ascii")
     require(body["source_sha256"] == hashlib.sha256(source_bytes).hexdigest())
@@ -448,7 +496,11 @@ def role_payload_document(
         and set(artifacts)
         == (
             ROLE_PAYLOAD_NAMES | {METADATA_ARTIFACT}
+<<<<<<< HEAD
             if metadata or gate_read
+=======
+            if metadata or gate_read or gate_write
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
             else ROLE_PAYLOAD_NAMES
         )
     )
@@ -1249,7 +1301,13 @@ def _role_gate_data() -> ModuleType:
     return module
 
 
+<<<<<<< HEAD
 def _role_gate_cohort(source: dict[str, bytes], prefixes: _RolePrefixes, timer: int) -> None:
+=======
+def _role_gate_cohort(
+    source: dict[str, bytes], prefixes: _RolePrefixes, timer: int, *, gate_write: bool = False
+) -> None:
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
     """Readable Root-owned current source, no pip, venv creation or alternate package."""
     root = prefixes.prefixes["/opt/sbox-bootstrap"]
     selected = {
@@ -1259,6 +1317,10 @@ def _role_gate_cohort(source: dict[str, bytes], prefixes: _RolePrefixes, timer: 
         or name
         in {
             GATE_READ_HELPER,
+<<<<<<< HEAD
+=======
+            *({GATE_WRITE_HELPER, *GATE_WRITE_SUPPORT} if gate_write else set()),
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
             "tests/unit/config/support.py",
             "tests/__init__.py",
             "tests/unit/__init__.py",
@@ -1312,7 +1374,11 @@ def _role_gate_copy(root: _OwnedPrefix, selected: dict[str, bytes], timer: int) 
 
 
 def _gate_read_oracle(
+<<<<<<< HEAD
     work: Path, timer: int, prefix: _OwnedPrefix, app_python: Path
+=======
+    work: Path, timer: int, prefix: _OwnedPrefix, app_python: Path, *, gate_write: bool = False
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
 ) -> dict[str, Any]:
     """Actual original IMAGE/ServiceSpec plus the fixed stdlib native component."""
     _role_active(timer)
@@ -1328,7 +1394,13 @@ def _gate_read_oracle(
     sys.modules[image_name] = image
     try:
         exec(compile(image_raw, str(image_path), "exec"), image.__dict__)  # noqa: S102 -- Actual owned installed IMAGE, same original loader contract.
+<<<<<<< HEAD
         helper_path = Path("/opt/sbox-bootstrap/core-source") / GATE_READ_HELPER
+=======
+        helper_path = Path("/opt/sbox-bootstrap/core-source") / (
+            GATE_WRITE_HELPER if gate_write else GATE_READ_HELPER
+        )
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
         helper_raw = _role_source_data(helper_path)
         helper_spec = importlib.util.spec_from_file_location(helper_name, helper_path)
         if helper_spec is None:
@@ -1941,6 +2013,7 @@ def _role_retirement_record(
     return None
 
 
+<<<<<<< HEAD
 def _adv12_layout_cleanup(
     layout: _OwnedPrefix, owner: _RoleChildren | None, cleanup: int
 ) -> OSError | ControlError | None:
@@ -1960,6 +2033,8 @@ def _adv12_layout_cleanup(
     return failure
 
 
+=======
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
 def _role_gate_window_retire(
     window: Any,  # noqa: ANN401 -- Existing dynamically loaded DATA-window resource.
     descriptors: tuple[int, ...],
@@ -1990,12 +2065,20 @@ def _role_gate_window_retire(
     return failure
 
 
+<<<<<<< HEAD
 def _role_cleanup(  # noqa: PLR0912 -- Original independent resources plus the fixed Gate DATA-window retirement.
     prefixes: _RolePrefixes | None,
     owner: _RoleChildren | None,
     descriptors: tuple[int, ...],
     layout: _OwnedPrefix | None = None,
     window: Any = None,  # noqa: ANN401 -- Existing dynamically loaded DATA-window owner.
+=======
+def _role_cleanup(
+    prefixes: _RolePrefixes | None,
+    owner: _RoleChildren | None,
+    descriptors: tuple[int, ...],
+    window: Any = None,  # noqa: ANN401 -- Same retained original DATA-window owner.
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
 ) -> list[str]:
     cleanup = -1
     failure: BaseException | None = None
@@ -2042,11 +2125,19 @@ def _role_cleanup(  # noqa: PLR0912 -- Original independent resources plus the f
     return removed
 
 
+<<<<<<< HEAD
 def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- One admitted resource lifecycle with distinct fixed purposes.
     *,
     metadata: bool = False,
     adv12: bool = False,
     gate_read: bool = False,
+=======
+def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- Original single admitted resource lifecycle, independent retirement in finally.
+    *,
+    metadata: bool = False,
+    gate_read: bool = False,
+    gate_write: bool = False,
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
     app_python: Path | None = None,
 ) -> dict[str, Any]:
     """Governed installed ARM maintenance component; activation/final IMAGE stay OPEN."""
@@ -2067,6 +2158,12 @@ def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- One admitted resource
     require(base.parent == Path("/scratch/linux-gate-installed-role"))
     require(work == base / "source/work")
     require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}", base.name))
+    require(sum((metadata, gate_read, gate_write)) <= 1)
+    gate_subject = gate_read or gate_write
+    if gate_subject and (app_python is None or not app_python.is_absolute()):
+        raise ControlError("SBOX_GATE_APP_INTERPRETER_REQUIRED")
+    gate_facts: dict[str, Any] = {}
+    window: Any = None
     directory = payload = -1
     prefixes: _RolePrefixes | None = None
     owner: _RoleChildren | None = None
@@ -2086,6 +2183,10 @@ def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- One admitted resource
             _role_file_bytes(directory, "role-payload.json", ROLE_MANIFEST_LIMIT),
             metadata=metadata,
             gate_read=gate_read,
+<<<<<<< HEAD
+=======
+            gate_write=gate_write,
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
         )
         payload = os.open(
             "payload",
@@ -2096,7 +2197,11 @@ def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- One admitted resource
         require((info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) == (0, 0, 0o700))
         payload_names = (
             ROLE_PAYLOAD_NAMES | {METADATA_ARTIFACT}
+<<<<<<< HEAD
             if metadata or gate_read
+=======
+            if metadata or gate_subject
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
             else ROLE_PAYLOAD_NAMES
         )
         require(set(_role_directory_entries(payload)) == payload_names)
@@ -2114,11 +2219,23 @@ def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- One admitted resource
         else:
             _role_uid_preabsence()
         owner = _RoleChildren()
+<<<<<<< HEAD
         prefixes = _RolePrefixes(metadata=metadata, gate_read=gate_read)
         if gate_read:
             data_window_module = _role_gate_data()
             data_window_module.retirement_capabilities()
             _role_uid_preabsence(frozenset({1000, 1001, ROLE_UID}))
+=======
+        prefixes = _RolePrefixes(metadata=metadata, gate_read=gate_subject)
+        if gate_subject:
+            data_window_module = _role_gate_data()
+            data_window_module.retirement_capabilities()
+            # Original P6 required CAP_CHOWN + CAP_KILL; the first is checked above.
+            require(int(data_window_module._proc_fields(os.getpid())["CapEff"], 16) & (1 << 5))  # noqa: SLF001 -- Original fixed native CapEff fact, no Root approval from receipt DATA.
+            _role_uid_preabsence(
+                frozenset({1000, 1001, ROLE_UID, *({1012} if gate_write else set())})
+            )
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
             window = data_window_module.DataWindow.fixed(sys.modules[__name__])
             _role_write(
                 directory,
@@ -2127,7 +2244,13 @@ def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- One admitted resource
                 0o444,
                 timer,
             )
+<<<<<<< HEAD
             _role_uid_preabsence(frozenset({1000, 1001, ROLE_UID}))
+=======
+            _role_uid_preabsence(
+                frozenset({1000, 1001, ROLE_UID, *({1012} if gate_write else set())})
+            )
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
             window.activate()
 
         def record_created(raw: str, prefix: _OwnedPrefix) -> None:
@@ -2158,7 +2281,11 @@ def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- One admitted resource
         _role_write(directory, "prefixes.json", encoded, 0o444, timer)
         os.mkdir("tmp", mode=0o700, dir_fd=directory)
         _role_copy_cohort(source, prefixes, artifacts, timer)
+<<<<<<< HEAD
         if metadata or gate_read:
+=======
+        if metadata or gate_subject:
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
             _role_write(
                 prefixes.prefixes["/opt/sbox-bootstrap"].fd,
                 METADATA_ARTIFACT,
@@ -2166,6 +2293,7 @@ def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- One admitted resource
                 0o444,
                 timer,
             )
+<<<<<<< HEAD
         if gate_read:
             _role_gate_cohort(source, prefixes, timer)
         else:
@@ -2174,6 +2302,20 @@ def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- One admitted resource
         if gate_read:
             gate_facts = _gate_read_oracle(
                 work, timer, prefixes.prefixes[METADATA_PREFIX], cast("Path", app_python)
+=======
+        if gate_subject:
+            _role_gate_cohort(source, prefixes, timer, gate_write=gate_write)
+        else:
+            _role_install(base, prefixes, timer)
+        prefixes.check_parents()
+        if gate_subject:
+            gate_facts = _gate_read_oracle(
+                work,
+                timer,
+                prefixes.prefixes[METADATA_PREFIX],
+                cast("Path", app_python),
+                gate_write=gate_write,
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
             )
         elif metadata:
             _metadata_oracle(work, timer, prefixes.prefixes[METADATA_PREFIX])
@@ -2213,22 +2355,37 @@ def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- One admitted resource
     finally:
         signals.retiring = True
         try:
+<<<<<<< HEAD
             if gate_read:
                 primary = sys.exception()
                 try:
                     removed = _role_cleanup(prefixes, owner, (payload, directory), layout, window)
+=======
+            if gate_subject:
+                primary = sys.exception()
+                try:
+                    removed = _role_cleanup(prefixes, owner, (payload, directory), window)
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
                 except BaseException as cleanup_error:
                     if primary is not None:
                         primary.add_note("SBOX_GATE_RETIREMENT_UNCONFIRMED")
                         raise primary from cleanup_error
                     raise
             else:
+<<<<<<< HEAD
                 removed = _role_cleanup(prefixes, owner, (payload, directory), layout)
+=======
+                removed = _role_cleanup(prefixes, owner, (payload, directory))
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
         finally:
             signals.close()
     require(not signals.interrupted)
     _role_active(timer)  # Original operation expiry wins even after known physical cleanup.
+<<<<<<< HEAD
     report: dict[str, Any] = {
+=======
+    result: dict[str, Any] = {
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
         "format": METADATA_FORMAT if metadata else ROLE_FORMAT,
         "case": METADATA_CASE if metadata else ROLE_CASE,
         "root_uid": list(os.getresuid()),
@@ -2252,6 +2409,7 @@ def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- One admitted resource
         "slot_or_initialization_accepted": False,
         "final_arm_image_accepted": False,
     }
+<<<<<<< HEAD
     if adv12:
         require(layout is not None and not layout.created)
         report.update(
@@ -3525,6 +3683,19 @@ def run_native_release() -> dict[str, Any]:
         "full_native_image_accepted": False,
         "phase_accepted": False,
     }
+=======
+    if gate_subject:
+        require(window is not None)
+        result.update(
+            format=GATE_WRITE_FORMAT if gate_write else GATE_READ_FORMAT,
+            case=GATE_WRITE_CASE if gate_write else GATE_READ_CASE,
+            **({"gate_write": gate_facts} if gate_write else {"gate_read": gate_facts}),
+            data_window=window.report(),
+        )
+        for name in ("oracle_ast_sha256", "oracle_assertions", "oracle_wait_status"):
+            result.pop(name)
+    return result
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3
 
 
 def _child(read_fd: int, report_fd: int) -> None:
@@ -4666,6 +4837,7 @@ if __name__ == "__main__":
     raise SystemExit(main())
 
 
+<<<<<<< HEAD
 def run_cli_install() -> dict[str, Any]:
     """Fixed source-bound test-only installer case; no Root pytest entry point."""
     path = Path(__file__).absolute().with_name("linux_cli_install_control.py")
@@ -5822,3 +5994,335 @@ def run_brain_composed_fixture() -> dict[str, Any]:
 
 def run_brain_signin_ttl_fixture() -> dict[str, Any]:
     return _run_brain_composed_fixture(B6_TTL_CASE)
+=======
+# Original C4/E18 only. This is a fixed input/resource capsule, not a Role or Root command API.
+E18_PREFIX = Path("/run/si5-e18-tool-fixture")
+E18_CODE = E18_PREFIX / "inputs/code"
+E18_SITE = E18_PREFIX / "inputs/venv/lib/python3.14/site-packages"
+E18_MIN_PREPARATION_SECONDS = 30
+E18_COURIER_LIMIT = 512 * 1024 * 1024
+
+
+def e18_courier(raw: bytes) -> tuple[dict[str, bytes], dict[str, bytes], bytes]:
+    """Read the one host-captured DATA package; never extract caller paths."""
+    require(0 < len(raw) <= E18_COURIER_LIMIT)
+    source: dict[str, bytes] = {}
+    wheels: dict[str, bytes] = {}
+    job = b""
+    seen: set[str] = set()
+    with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as archive:
+        for member in archive:
+            name = member.name
+            require(name not in seen and member.isfile() and not member.linkname)
+            require(not member.issparse() and 0 <= member.size <= ROLE_ARTIFACT_LIMIT)
+            require(name.isascii() and "\\" not in name)
+            require(all(part not in {"", ".", ".."} for part in name.split("/")))
+            seen.add(name)
+            stream = archive.extractfile(member)
+            if stream is None:
+                raise ControlError("SI9_ROOT_CONTROL_REFUSED")
+            with stream:
+                data = stream.read(member.size + 1)
+            require(len(data) == member.size)
+            if name.startswith("source/"):
+                source[name.removeprefix("source/")] = data
+            elif name.startswith("wheels/") and name.count("/") == 1:
+                wheels[name.removeprefix("wheels/")] = data
+            else:
+                require(name == "job.json")
+                job = data
+    require(source and wheels and job)
+    return source, wheels, job
+
+
+def _e18_execute(argv: tuple[str, ...], timer: int) -> None:
+    """Same fixed offline installer execution, with its owned child always retired."""
+    _role_active(timer)
+    pid = os.fork()
+    if pid == 0:
+        try:
+            os.close(timer)
+            null = os.open("/dev/null", os.O_RDONLY | os.O_CLOEXEC)
+            os.dup2(null, 0, inheritable=True)
+            if null != 0:
+                os.close(null)
+            os.execve(argv[0], argv, _role_environment(E18_PREFIX))  # noqa: S606 -- Fixed internal offline commands only.
+        finally:
+            os._exit(1)
+    reaped = False
+    try:
+        status = _wait(pid, timer)
+        reaped = True
+        require(status == 0)
+    finally:
+        _retire((), pid, reaped=reaped)
+
+
+class E18Capsule:
+    """Own only this freshly created fixed prefix, its timer and held directory FDs."""
+
+    def __init__(self, prefix: _OwnedPrefix, timer: int) -> None:
+        self.prefix = prefix
+        self.timer = timer
+
+    def close(self) -> None:
+        try:
+            self.prefix.remove()  # Installer and endpoint children have already been reaped.
+        finally:
+            try:
+                self.prefix.close()
+            finally:
+                os.close(self.timer)
+
+
+def e18_prepare(  # noqa: PLR0912, PLR0915 -- One fixed owned install/retirement, no generic installer API.
+    source: dict[str, bytes], wheels: dict[str, bytes], lifetime: int, run: str
+) -> E18Capsule:
+    """One closed Core input capsule, before any tester starts, under the existing job bound."""
+    require(os.getresuid() == os.getresgid() == (0, 0, 0))
+    # Native uses the original ROUTER_BUDGETS; Docker is bounded by bootstrap's broker limit.
+    # This timer does not extend or renew the already running outer job timeout.
+    require(lifetime >= E18_MIN_PREPARATION_SECONDS)
+    require(run == "docker" or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}-\d{8}T\d{6}Z", run))
+    require(sys.executable == "/usr/local/bin/python3.14")
+    manifest = json.loads(source["deps/lock-manifest.json"])
+    arch = os.uname().machine
+    require(arch in {"x86_64", "aarch64"})
+    selected = [
+        wheel
+        for package in manifest["locks"]["deps/locks/core.lock"]
+        for wheel in package["wheels"]
+        if wheel["arch"] in {"any", arch}
+    ]
+    require(len(selected) == len(manifest["locks"]["deps/locks/core.lock"]))
+    require(set(wheels) == {row["wheel"] for row in selected})
+    lock = source["deps/locks/core.lock"]
+    for row in selected:
+        require(hashlib.sha256(wheels[row["wheel"]]).hexdigest() == row["sha256"])
+        require(("--hash=sha256:" + row["sha256"]).encode("ascii") in lock)
+    parent = _role_parent(Path("/run"))
+    prefix = _OwnedPrefix(parent, E18_PREFIX.name)
+    os.close(parent)
+    timer = _timer(lifetime)
+    sealed = False
+    owner: _RoleChildren | None = None
+    try:
+        prefix.create()  # Existing or foreign prefixes are refused, never adopted.
+        os.fchmod(prefix.fd, 0o711)
+        _role_gate_copy(
+            prefix,
+            {
+                **{"inputs/code/" + name: data for name, data in source.items()},
+                **{"inputs/wheels/" + name: data for name, data in wheels.items()},
+                "owner.json": json.dumps({"format": "si5-e18-inputs.v1", "run": run}).encode(
+                    "ascii"
+                ),
+            },
+            timer,
+        )
+        os.mkdir("tmp", 0o700, dir_fd=prefix.fd)
+        tool = str(E18_PREFIX / "tool-venv")
+        target = str(E18_PREFIX / "inputs/venv")
+        owner = _RoleChildren()  # Existing OS child owner only, not a Role/profile.
+        # Original _role_install materialization: trusted stdlib ensurepip, not cached pip.
+        _e18_execute((sys.executable, "-I", "-B", "-m", "venv", "--copies", tool), timer)
+        Path(tool).chmod(0o700)
+        _e18_execute(
+            (sys.executable, "-I", "-B", "-m", "venv", "--copies", "--without-pip", target), timer
+        )
+        _e18_execute(
+            (
+                tool + "/bin/python",
+                "-I",
+                "-B",
+                "-m",
+                "pip",
+                "--isolated",
+                "--disable-pip-version-check",
+                "--no-input",
+                "--python",
+                target,
+                "install",
+                "--no-index",
+                "--no-deps",
+                "--no-compile",
+                "--no-cache-dir",
+                "--require-hashes",
+                "--only-binary=:all:",
+                "--find-links=" + str(E18_PREFIX / "inputs/wheels"),
+                "-r",
+                str(E18_CODE / "deps/locks/core.lock"),
+            ),
+            timer,
+        )
+        owner.retire(timer)
+        owner = None
+        # The same _role_readonly discipline, for this one fixed prefix only.
+        inputs = E18_PREFIX / "inputs"
+        for directory, subdirectories, files in inputs.walk(follow_symlinks=False):
+            _role_active(timer)
+            for name in files:
+                path = directory / name
+                info = path.lstat()
+                require(info.st_uid == 0 and info.st_gid == 0)
+                if not path.is_symlink():
+                    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1)
+                    path.chmod(0o555 if path.parent == Path(target) / "bin" else 0o444)
+            for name in subdirectories:
+                path = directory / name
+                require(path.lstat().st_uid == 0)
+                if not path.is_symlink():
+                    path.chmod(0o555)
+        inputs.chmod(0o555)
+        prefix.seal(lambda: _role_active(timer))
+        sealed = True
+        return E18Capsule(prefix, timer)
+    except BaseException as primary:
+        # Never delete installed inputs while an actual descendant may still hold them.
+        try:
+            if owner is not None and owner.enabled:
+                owner.retire(timer)
+            if prefix.created:
+                if not sealed:
+                    prefix.seal()
+                prefix.remove()
+        except BaseException as cleanup:  # noqa: BLE001 -- Keep primary and real retirement failures.
+            raise BaseExceptionGroup(
+                "E18 preparation and owned retirement", [primary, cleanup]
+            ) from None
+        finally:
+            try:
+                prefix.close()
+            finally:
+                os.close(timer)
+        raise
+
+
+def e18_docker_prepare(lifetime: int) -> E18Capsule | None:
+    """Only the fixed host readonly mount can supply Docker inputs, before tester exec."""
+    incoming = Path("/run/si5-e18-input")
+    if not incoming.exists():
+        return None
+    require(os.statvfs(incoming).f_flag & os.ST_RDONLY)
+    raw = (incoming / "payload.tar.gz").read_bytes()
+    expected = (incoming / "payload.sha256").read_text(encoding="utf-8").strip()
+    require(re.fullmatch(r"[0-9a-f]{64}", expected))
+    require(hashlib.sha256(raw).hexdigest() == expected)
+    source, wheels, _job = e18_courier(raw)
+    return e18_prepare(source, wheels, lifetime, "docker")
+
+
+def e18_core_endpoints(control: socket.socket, ready: int) -> None:
+    """After actual permanent Core drop; only real Core/Tool transports, no backend."""
+    require(os.getresuid() == os.getresgid() == (1001, 1001, 1001))
+    require(os.getgroups() == [1004])
+    import asyncio  # noqa: PLC0415 -- Product imports only after actual Core UID drop.
+
+    from trader.marketdata.events import EventBroker  # noqa: PLC0415
+    from trader.marketdata.health import HubHealth, StoreCounters  # noqa: PLC0415
+    from trader.sys.service.server import CoreServer, PublicMarketHub, ToolServer  # noqa: PLC0415
+
+    if TYPE_CHECKING:
+        from trader.sys.service.tool_intake import ToolIntake  # noqa: PLC0415 -- Static type only after Core drop.
+    from trader_domain.health_wire import CoreHealth  # noqa: PLC0415
+
+    class Hub:
+        def __init__(self) -> None:
+            self.broker = EventBroker()
+            self.health_reads = 0
+            self.view_reads = 0
+
+        @property
+        def view(self) -> object:
+            self.view_reads += 1
+            raise AssertionError("UID transport fixture must not read market data")
+
+        def health(self) -> HubHealth:
+            self.health_reads += 1
+            return HubHealth(
+                as_of_mono_ns=20,
+                connections=(),
+                counters=StoreCounters(),
+                resyncs=(),
+                feeds=self.broker.counters(),
+                rest_pool=None,
+                lag=None,
+                loop_lag=None,
+            )
+
+    def health() -> CoreHealth:
+        return CoreHealth(
+            ts_utc_ns=10,
+            ts_mono_ns=20,
+            service_state="RUNNING",
+            store_state="UNVERIFIED",
+            vault_state="KEY_MISSING",
+            preflight_state="WARN",
+            non_flat=None,
+            last_protect_verified_ns=None,
+        )
+
+    class UnusedIntake:
+        calls = 0
+        closed = False
+
+        async def handle(self, _request: object) -> object:
+            self.calls += 1
+            raise AssertionError("UID/DAC fixture must not reach risk or provider admission")
+
+        def close(self) -> None:
+            self.closed = True
+
+    async def case() -> None:
+        hub, intake = Hub(), UnusedIntake()
+        base = E18_PREFIX / "endpoints"
+        core = CoreServer(
+            cast("PublicMarketHub", hub), health, path=base / "core/core.sock", socket_gid=1004
+        )
+        tool = ToolServer(
+            cast("PublicMarketHub", hub),
+            health,
+            path=base / "tool/tool.sock",
+            intake=cast("ToolIntake", intake),
+        )
+        try:
+            await core.start()
+            await tool.start()
+            for path, uid, gid, mode in (
+                (core.path.parent, 1001, 1004, 0o750),
+                (core.path, 1001, 1004, 0o660),
+                (tool.path.parent, 1001, 1001, 0o711),
+                (tool.path, 1001, 1001, 0o666),
+            ):
+                info = path.lstat()
+                require((info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) == (uid, gid, mode))
+            os.write(ready, b"R")
+            os.close(ready)
+            control.setblocking(False)  # noqa: FBT003 -- Positional-only socket API.
+            require(await asyncio.get_running_loop().sock_recv(control, 1) == b"")
+        finally:
+            try:
+                await tool.close()
+            finally:
+                await core.close()
+        require(core.active_clients == tool.active_clients == 0)
+        require(not core.path.exists())
+        require(not tool.path.exists())
+        require(hub.health_reads == 1)
+        require(hub.view_reads == 0)
+        require(intake.calls == 0)
+        require(intake.closed)
+        control.setblocking(True)  # noqa: FBT003 -- Positional-only socket API.
+        data = json.dumps(
+            {
+                "case": "e18-native-tool-peer",
+                "closed": True,
+                "health_reads": hub.health_reads,
+                "intake_calls": intake.calls,
+                "active_clients": 0,
+            }
+        ).encode("ascii")
+        control.sendall(len(data).to_bytes(4, "big") + data)
+
+    asyncio.run(case())
+>>>>>>> 52bf72685b20c5be6a90872b6d5e046986bd32c3

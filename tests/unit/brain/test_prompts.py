@@ -226,6 +226,7 @@ def test_module_surface_is_pure_data_and_existing_l0_types_only() -> None:
         "typing",
         "trader_domain.brain_catalog",
         "trader_domain.brain_outputs",
+        "trader_domain.risk_intent",  # L0 RiskBook for the non-LIVE V2 instruction.
     }
     names = {
         node.func.id if isinstance(node.func, ast.Name) else node.func.attr
@@ -246,4 +247,5 @@ def test_module_surface_is_pure_data_and_existing_l0_types_only() -> None:
         "MappingProxyType",
         "candidate_prompt_for",
         "TypeError",
+        "ValueError",  # The V2 instruction rejects books other than PAPER/SIMULATION.
     }

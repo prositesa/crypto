@@ -1,7 +1,7 @@
 # Phase 6 evidence and remaining acceptance
 
-Status: **OPEN, RESUMED 2026-11-30**. Owner: Root Codex 01a22ec1 / win-naji, successor to
-Codex d4ff. Phase 5 is formally closed at PR216/69fb46ff018b; the user directs Phase 6
+Status: **OPEN, RESUMED 2026-11-30**. Owner: Root Codex 01a23026 / win-naji, successor to
+Codex 01a22ec1. Phase 5 is formally closed at PR216/69fb46ff018b; the user directs Phase 6
 through final closure (P6-RESUME-TO-FINAL-CLOSURE-20261130). This report states
 only the current position; git history keeps every earlier dated entry. A component pass, a
 diagnostic or a merge is never whole-phase acceptance: each exit needs its own evidence on the
@@ -165,14 +165,23 @@ Pairing, mail, isolation and U26 use the executor map above. Deployment remains 
 - First prerequisite: PR239 per-venue risk/HUMAN-WAITS on main, then one ordinary main merge
   into PR217 with the existing audit fixes; Codex owns this under P6-ALL-TO-CODEX-20261129,
   without a Claude ACK. Preserve current main source and only the required P6 hunks.
-- PR239 diagnostic evidence: legacy wire repair GREEN282, notices GREEN71, native instrument
-  metadata GREEN56, bounded catalog GREEN41, durable guard GREEN28, actual four-venue native
-  cash/history/publisher GREEN41. FAST/PAPER/recheck packet ad393 passed646/failed9; repair
-  a651 passed169 and repaired all nine, with two new native calculation controls still RED.
-  These exact-source diagnostic results and failures are archived, not phase qualification.
-  Post-FULL Source installation db609 and peak-held-quantity bcb2 are under Linux followup.
-  Actual terminal R/ADD attribution, peak-based reentry and immediate Kelly decreases remain
-  independent-review findings; official x86/native qualification and review closure remain OPEN.
+- PR239 exact 52bf72685b20c5be6a90872b6d5e046986bd32c3 has pre-gate GREEN and its selected
+  x86 B QUAL-P6-RISK-52BF72-XB is running; native acceptance remains OPEN. The seven integrated
+  source findings are CLOSED within their recorded limits, including genuine QUERY/FULL ACK
+  completion and rejection of UNKNOWN guard-close receipts as protection. The interrupted EA44
+  B remains terminality-unproven; its missing result is never reused as GREEN. Prior wire282,
+  notices71, metadata56, catalog41, durable guard28, cash/history/publisher41 and repair138
+  diagnostic passes retain their own exact-source archives; they are not phase qualification.
+- Lost-PRIMARY recovery follows P6-ORPHAN-TEMP-PROTECT-BRAIN-REVIEW-20261201, published on main
+  ec3eb9b012ae26e8ef8d391d904056535deb0bd1: immediate temporary exchange-side stop within the
+  approved risk limits, then the brains decide stop/close/re-study. Account adoption, normal
+  manage/reduce/close and restart, genuine startup metadata/mark, protection before an unrelated
+  ENTRY query and durable brain review routing are OPEN. The isolated e324 successor's
+  write.status DIAG104 and guard-fact DIAG231 passes are component evidence only. Linux
+  DIAG-P6-ORPHAN-PROTECT-BEFORE-01A23026 measured three failures/one pass; the refined original
+  GUARD_ENTRY witness DIAG-P6-GUARD-TYPED-ENTRY-BEFORE-01A23026 measured one failure/two passes.
+  Both unknown-type STOP duplicate controls passed; no missing record permits an invented price
+  or automatic close. Keep these RED packets and qualify their actual repairs before native proof.
 - Requalify the P5 default E2E nodes on the final P6 head; accepted P5 evidence itself is retained.
 - P5-owned HYG findings and the control-fallback note budget failure above.
 - Current startup/schema binding (P6-03), native release observation (P6-07), IMAGE/init/slot and

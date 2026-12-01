@@ -19,6 +19,7 @@ CORE_TABLES = {
     "dispatch",
     "order",
     "order_event",
+    "order_machine",
     "fill",
     "protection_check",
     "guard_job",
@@ -85,16 +86,16 @@ def test_actual_schema_is_strict_full_checksummed_and_idempotent(
         )
         assert all(row[5] == 1 for row in tables if row[1] in actual)
         assert first.database_name == database
-        assert first.version == (4 if database == "core.db" else 2)
+        assert first.version == (5 if database == "core.db" else 2)
     with Store(clock) as store:
         observed = observe_schema(store.open_reader(settings), clock)
         assert observed == first
 
 
-def test_unknown_market_schema_is_not_assumed_zero(data_dir: Path, clock: ManualClock) -> None:
+def test_unknown_database_schema_is_not_assumed_zero(data_dir: Path, clock: ManualClock) -> None:
     with Store(clock) as store:
         writer = store.open_writer(
-            DatabaseSettings(path=data_dir / "market.db", synchronous=SynchronousMode.FULL)
+            DatabaseSettings(path=data_dir / "unknown.db", synchronous=SynchronousMode.FULL)
         )
         assert observe_schema(writer, clock) is None
         actual = migrate(writer, clock)

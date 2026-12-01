@@ -57,11 +57,13 @@ from trader.marketdata.session import (
     _require_native_paper_hub_reads,
 )
 from trader.risk.durable_state import decode_state
+from trader.risk.inputs import GuardSources
 from trader.store import SqliteGradeRecord, core_database_settings, market_database_settings
 from trader.store.repos.risk_publication import RiskPublicationRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service import paper_service
 from trader.sys.service.gate_timeouts import GateTimeouts
+from trader.sys.service.guard_stream import NativeGuardFacts
 from trader.sys.service.oms_runtime import AsyncOmsRuntime, ExecutionFactory, ExecutionInputs
 from trader.sys.service.operating_reader import NativeOperatingReader
 from trader.sys.service.paper_processing_waits import paper_startup_wait_ms
@@ -82,6 +84,7 @@ from trader.sys.service.sbox_channel import (
 )
 from trader_domain.ai_health import BoundAiHealth
 from trader_domain.clock import ClockOffsetUnavailableError, SystemClock, TimeSourceError
+from trader_domain.clock_service import ObservedExchangeTime
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.market_models import Listing
 from trader_domain.market_ports import MarketRestError
@@ -227,7 +230,7 @@ class ProductionExecutionBootstrap:
     retained jobs keep borrowed Store/transports until actual worker completion.
     """
 
-    def __init__(self, settings: Settings, store: ExecutionStoreRuntime) -> None:
+    def __init__(self, settings: Settings, store: ExecutionStoreRuntime) -> None:  # noqa: PLR0915 -- One production owner retains its actual ports.
         if type(settings) is not Settings or type(store) is not ExecutionStoreRuntime:
             raise TypeError("NATIVE_EXECUTION_BOOTSTRAP_OWNERS_REQUIRED")
         self._settings, self._store, self._clock = settings, store, store.clock
@@ -253,10 +256,23 @@ class ProductionExecutionBootstrap:
         self._status_opener = NativeReadOpener(
             store.clock, profile_source=self._profile, purpose="write.status"
         )
+        self._charter_opener = NativeReadOpener(
+            store.clock, profile_source=self._profile, purpose="charter.get"
+        )
+        self._ceilings_opener = NativeReadOpener(
+            store.clock, profile_source=self._profile, purpose="ceilings.get"
+        )
         self.reads = SboxGateReader(
-            self._read_opener, store.clock, status_opener=self._status_opener
+            self._read_opener,
+            store.clock,
+            status_opener=self._status_opener,
+            charter_opener=self._charter_opener,
+            ceilings_opener=self._ceilings_opener,
         )
         self.streams = StreamHub(self._stream_opener, store.clock)
+        self._guard_facts = NativeGuardFacts(
+            self.streams, reader=self.reads, timeouts=self._metadata_timeouts
+        )
         self._preflight_job: RetainedJob[NativePreflight] | None = None
         self._preflight_result: NativePreflight | None = None
         self._preflight_vault: _VaultState | None = None
@@ -695,6 +711,7 @@ class ProductionExecutionBootstrap:
         streams = None
         hub = None
         try:
+            self._guard_facts.start()
             http = create_transport(
                 TransportKind.HTTPX2,
                 self._read.transport_settings(allow_plaintext_loopback=False),
@@ -744,7 +761,12 @@ class ProductionExecutionBootstrap:
                 restored_publication = native.financial
                 if type(restored_publication) is not DurableRiskPublication:
                     raise RuntimeInputsUnavailableError("NATIVE_METADATA_PUBLICATION_REQUIRED")
-                self.reads.bind_exchange_clock(native.exchange_time)
+                observed = native.exchange_time
+                if not isinstance(observed, ObservedExchangeTime):
+                    raise RuntimeInputsUnavailableError(
+                        "NATIVE_EXCHANGE_CLOCK_OBSERVATION_REQUIRED"
+                    )
+                self.reads.bind_exchange_clock(observed)
             bundle = (
                 native
                 if native is not None
@@ -904,6 +926,7 @@ class ProductionExecutionBootstrap:
             hub,
             configuration=config,
             registry_metadata=self._registry_inputs,
+            guards=GuardSources(live_facts=self._guard_facts, live_ceilings=self._guard_facts),
             operating=NativeOperatingReader(
                 hub, self._clock, financial.repository, store=self._store, ai=self._ai_health
             ),
@@ -959,7 +982,7 @@ class ProductionExecutionBootstrap:
         if self.inputs is not None:
             self.inputs.revoke()
 
-    async def _reap(self) -> None:  # noqa: C901 -- One owned SIM/PAPER/native retirement retains each independent physical failure.
+    async def _reap(self) -> None:  # noqa: C901, PLR0912 -- One owned SIM/PAPER/native retirement retains each independent physical failure.
         self.revoke()
         failures: list[BaseException] = []
         if self._tool_simulation is not None:
@@ -974,13 +997,26 @@ class ProductionExecutionBootstrap:
             await self.quiesce_reconciliation()
         except BaseException as error:  # noqa: BLE001 -- Retain native lane debt while retiring independent channels.
             failures.append(error)
-        self.streams.close()
+        try:
+            await self._guard_facts.close()
+        except BaseException as error:  # noqa: BLE001 -- Retain the guard consumer's retirement debt.
+            failures.append(error)
+        try:
+            await self.streams.reap()
+        except BaseException as error:  # noqa: BLE001 -- Keep the original stream connection retirement debt.
+            failures.append(error)
         for owner in self._registries.values():
             try:
                 await owner.close()
             except BaseException as error:  # noqa: BLE001 -- Preserve each fixed metadata-reader FD/pool debt.
                 failures.append(error)
-        for channel in (self._stream_opener, self._read_opener, self._status_opener):
+        for channel in (
+            self._stream_opener,
+            self._read_opener,
+            self._status_opener,
+            self._charter_opener,
+            self._ceilings_opener,
+        ):
             try:
                 await channel.close()
             except BaseException as error:  # noqa: BLE001 -- Retain each actual channel debt.
@@ -1028,7 +1064,11 @@ class ProductionExecutionBootstrap:
             )
             and self._read_opener.release_ready
             and self._status_opener.release_ready
+            and self._charter_opener.release_ready
+            and self._ceilings_opener.release_ready
             and self._stream_opener.release_ready
+            and self.streams.release_ready
+            and self._guard_facts.release_ready
             and self._profile.release_ready
             and all(owner.release_ready for owner in self._registries.values())
             and (self.inputs is None or self.inputs.reconciliation_retired)

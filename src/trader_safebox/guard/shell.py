@@ -43,6 +43,7 @@ from trader_safebox.consent.permissions import PermissionBook, classify
 from trader_safebox.gate.clock import ClockError, ExchangeClocks
 from trader_safebox.gate.decoder import DecodeError, decode_object
 from trader_safebox.gate.journal import Journal, JournalError, WriteAction, WriteKey, WriteState
+from trader_safebox.gate.relay import Relay
 from trader_safebox.gate.senders import CatalogReader
 from trader_safebox.gate.server import (
     Delivered,
@@ -1556,6 +1557,7 @@ class GuardShell:
         self.market = market
         self.streams = dict(streams or {})
         self.state = ShellState()
+        self._facts_relay: Relay | None = None
         self.economic_store = economic_store
         self.ownership = ownership
         self._economic_snapshots: dict[Venue, EconomicSnapshot] = {}
@@ -3261,6 +3263,15 @@ class GuardShell:
         if self.events is not None:
             self.events.record(kind, {} if venue is None else {"venue": venue.value})
 
+    def bind_facts_relay(self, relay: Relay) -> None:
+        """Bind the original in-process relay once before the shell starts."""
+        if type(relay) is not Relay:
+            raise TypeError("guard facts require the actual relay")
+        with self._lock:
+            if self._facts_relay is not None:
+                raise ValueError("guard facts relay already bound")
+            self._facts_relay = relay
+
     # --- time ----------------------------------------------------------------------------------
 
     def now_ns(self) -> int:
@@ -3296,6 +3307,9 @@ class GuardShell:
         published = self.publisher.publish(self.now_ns())
         with self._lock:
             self.state.published = published
+            relay = self._facts_relay
+        if relay is not None:
+            relay.publish_guard(published)
         return published
 
     def _service_backstops(self) -> None:

@@ -225,10 +225,19 @@ def test_causal_receipt_content_and_news_only_delivery() -> None:
         replace(delivery, deadline_ns=201)
 
 
-@pytest.mark.parametrize("bad", [Decimal("NaN"), Decimal("Infinity"), Decimal("1e31")])
-def test_invalid_backend_numbers_remain_visible(bad: Decimal) -> None:
-    with pytest.raises(ValueError, match=r"logits|decimal"):
+@pytest.mark.parametrize(
+    ("bad", "message"),
+    [
+        (Decimal("NaN"), "logits must be finite native Decimals"),
+        (Decimal("Infinity"), "logits must be finite native Decimals"),
+        (Decimal("1e31"), "number out of range"),
+    ],
+    ids=("bad0", "bad1", "bad2"),
+)
+def test_invalid_backend_numbers_remain_visible(bad: Decimal, message: str) -> None:
+    with pytest.raises(ValueError, match=message) as failure:
         replace(observation(request()), logits=(bad, ZERO, ZERO))
+    assert failure.value.args == (message,)
 
 
 def test_closed_label_map_native_types_and_explicit_budgets() -> None:

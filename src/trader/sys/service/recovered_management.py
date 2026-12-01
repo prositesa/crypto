@@ -135,6 +135,7 @@ class RecoveredManagementPackSource:
         if type(max_age_ms) is not int or max_age_ms <= 0:
             raise RecoveredManagementUnavailableError("RECOVERED_MANAGEMENT_FRESHNESS_REQUIRED")
         self._store, self._machine, self._scope = store, machine, scope
+        self._financial, self._settings = clock_bundle.financial, settings
         self._exchange_time, self._max_age_ns = exchange_time, max_age_ms * 1_000_000
         self._instruments = OwnedInstruments(clock_bundle.repository.market_source())
 

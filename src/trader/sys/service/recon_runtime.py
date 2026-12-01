@@ -679,7 +679,11 @@ class NativeLocalStateSource:
             is None
         ):
             raise NativeReconHeldError("RECON_MANAGEMENT_ORIGINAL_HORIZON_UNKNOWN")
-        return producer.capture(producer_ref=producer_ref)
+        return producer.capture(
+            producer_ref=producer_ref,
+            observation_domain=(domain.boot_id, domain.time_namespace),
+            identity=identity,
+        )
 
     def completed_management_capture(self, *, request_ref: str) -> ManagementCaptureReceipt:
         """Inspect the retained original, including after its worker was reaped."""
@@ -755,6 +759,7 @@ class NativeLocalStateSource:
             raise NativeReconHeldError("RECON_NATIVE_LIFECYCLE_NOT_STARTED")
         max_age_ms = settings.get(RECON_ACCOUNT_MAX_AGE_MS)
         current = evidence = None
+        original_times: tuple[int, ...] = ()
         if (
             type(utc) is int
             and 0 <= utc < horizon.deadline_utc_ns
@@ -767,7 +772,7 @@ class NativeLocalStateSource:
 
             def read(
                 writer: WriterConnection,
-            ) -> tuple[RecoveredAccountPosition | None, str | None]:
+            ) -> tuple[RecoveredAccountPosition | None, str | None, tuple[int, ...]]:
                 actual_utc = self._clock.now_utc_ns()
                 if (
                     type(actual_utc) is not int
@@ -780,7 +785,7 @@ class NativeLocalStateSource:
                     )
                     is None
                 ):
-                    return None, None
+                    return None, None, ()
                 return read_recovered_risk_snapshot(
                     writer,
                     self._clock,
@@ -790,17 +795,21 @@ class NativeLocalStateSource:
                     max_age_ms,
                 )
 
-            current, evidence = self._store.core_writer.call(read)
+            current, evidence, original_times = self._store.core_writer.call(read)
         after = identity.measure()
-        if after != before:
-            current = evidence = None
+        packet_utc, packet_mono = self._clock.now_utc_ns(), self._clock.monotonic_ns()
+        if after != before or any(
+            age < 0 or age > max_age_ms * 1_000_000
+            for age in (packet_mono - observed for observed in original_times)
+        ):
+            evidence = None
         return RecoveredRiskPacket(
             request=request,
             expected=expected,
             current=current,
             current_evidence_ref=evidence,
-            core_utc_ns=self._clock.now_utc_ns(),
-            monotonic_ns=self._clock.monotonic_ns(),
+            core_utc_ns=packet_utc,
+            monotonic_ns=packet_mono,
             boot_id=after.boot_id,
             time_namespace=after.time_namespace,
             audit_utc_ns=None,

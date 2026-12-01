@@ -55,7 +55,7 @@ from trader.store.repos.primary_recovery import (
     recovered_account_positions,
 )
 from trader.sys.service import recon_runtime as recon_native
-from trader.sys.service.brain_account_context import ContextIdentity
+from trader.sys.service.brain_account_context import ContextIdentity, ContextIdentityReader
 from trader.sys.service.recon_runtime import NativeLocalStateSource, NativeReconHeldError
 from trader.sys.service.recovered_management import (
     RecoveredManagementPackSource,
@@ -109,6 +109,7 @@ if TYPE_CHECKING:
         "retained-bound-identity",
         "retained-other-identity",
         "retained-horizon",
+        "retained-identity-after-stale",
         "retained-wrong-boot",
         "retained-wrong-namespace",
         "retained-utc-expired",
@@ -126,6 +127,7 @@ if TYPE_CHECKING:
         "recovered-risk-missing-algo-receipt",
         "recovered-risk-identity-after-stale",
         "producer-legacy-clock-domain",
+        "producer-other-clock-domain",
         "recovered-risk-other-domain",
         "recovered-risk-bound-identity",
         "recovered-risk-other-identity",
@@ -240,6 +242,28 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
         def retain(writer: WriterConnection) -> None:
             with writer.transaction():
                 assert record_account_position(writer, clock, report.read, BTC) is not None
+                if kind not in {"producer-legacy-clock-domain", "recovered-risk-legacy"}:
+                    from trader.store.repos.primary_recovery import (  # noqa: PLC0415 -- Actual original read transaction.
+                        record_account_position_captured,
+                    )
+
+                    (segment,) = (
+                        row
+                        for row in report.read.segments
+                        if row.scope.segment is ContractVenue.USD_M
+                    )
+                    assert segment.positions is not None
+                    assert segment.position_mode is not None
+                    record_account_position_captured(
+                        writer,
+                        clock,
+                        segment.positions,
+                        segment.position_mode,
+                        BOOT_B,
+                        BTC,
+                        segment.algos,
+                        observation_domain=(BOOT_B, "kernel-global"),
+                    )
 
         case.store.core_writer.call(retain)
         if kind == "receipt-no-offset":
@@ -264,7 +288,10 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                 "the native recovered Risk source is not bound"
             )
             source_module = importlib.import_module(module_name)
-            pack = producer.capture(producer_ref="test:actual-account-owner")
+            pack = producer.capture(
+                producer_ref="test:actual-account-owner",
+                observation_domain=(BOOT_B, "kernel-global"),
+            )
             document = pack.native_document()
             (position,) = document.positions
             current, evidence = case.store.core_writer.call(
@@ -402,7 +429,10 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
 
                 if kind != "recovered-risk-legacy":
                     case.store.core_writer.call(retain_original_domain)
-                pack = producer.capture(producer_ref="test:actual-account-owner")
+                pack = producer.capture(
+                    producer_ref="test:actual-account-owner",
+                    observation_domain=(BOOT_B, "kernel-global"),
+                )
                 if kind == "recovered-risk-missing-algo-receipt":
                     legacy_reader = BinanceReconReads(
                         scope, reader=account_gate, clock=clock, listing=LISTING
@@ -670,6 +700,7 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                         assert packet.current_evidence_ref is None
                     elif kind in {
                         "recovered-risk-stale",
+                        "recovered-risk-read-late",
                         "recovered-risk-legacy",
                         "recovered-risk-missing-mode-receipt",
                         "recovered-risk-identity-after-stale",
@@ -704,6 +735,7 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
 
         if kind in {
             "retained-horizon",
+            "retained-identity-after-stale",
             "retained-wrong-boot",
             "retained-wrong-namespace",
             "retained-utc-expired",
@@ -722,13 +754,22 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                     "test:original-management-request", FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
                 )
                 try:
-                    if kind != "retained-horizon":
+                    if kind not in {"retained-horizon", "retained-identity-after-stale"}:
                         calls: list[str] = []
                         original = producer.capture
 
-                        def capture(*, producer_ref: str) -> ManagementPack:
+                        def capture(
+                            *,
+                            producer_ref: str,
+                            observation_domain: tuple[str, str] | None = None,
+                            identity: ContextIdentityReader | None = None,
+                        ) -> ManagementPack:
                             calls.append(producer_ref)
-                            return original(producer_ref=producer_ref)
+                            return original(
+                                producer_ref=producer_ref,
+                                observation_domain=observation_domain,
+                                identity=identity,
+                            )
 
                         monkeypatch.setattr(producer, "capture", capture)
                         if kind == "retained-utc-expired":
@@ -741,6 +782,30 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                                 identity=Identity(),
                             )
                         assert not calls
+                        return
+
+                    class DelayedIdentity(Identity):
+                        calls = 0
+
+                        def measure(self) -> ContextIdentity:
+                            self.calls += 1
+                            if self.calls == 2:
+                                age_ms = case.settings.get(RECON_ACCOUNT_MAX_AGE_MS) + 1
+                                assert age_ms < FUNCTIONAL_JOURNAL_WAIT_MS
+                                clock.advance_ns(age_ms * 1_000_000)
+                            return super().measure()
+
+                    if kind == "retained-identity-after-stale":
+                        with pytest.raises(
+                            RecoveredManagementUnavailableError,
+                            match="RECOVERED_MANAGEMENT_POSITION_STALE",
+                        ):
+                            await owner.capture_management_pack(
+                                producer=producer,
+                                producer_ref="test:actual-account-owner",
+                                horizon=horizon,
+                                identity=DelayedIdentity(),
+                            )
                         return
                     receipt = await owner.capture_management_pack(
                         producer=producer,
@@ -782,12 +847,21 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                 captured: list[ManagementPack] = []
                 worker_threads: list[int] = []
 
-                def delayed(*, producer_ref: str) -> ManagementPack:
+                def delayed(
+                    *,
+                    producer_ref: str,
+                    observation_domain: tuple[str, str] | None = None,
+                    identity: ContextIdentityReader | None = None,
+                ) -> ManagementPack:
                     worker_threads.append(threading.get_ident())
                     entered.set()
                     if not release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
                         raise TimeoutError("test capture release")
-                    pack = original(producer_ref=producer_ref)
+                    pack = original(
+                        producer_ref=producer_ref,
+                        observation_domain=observation_domain,
+                        identity=identity,
+                    )
                     captured.append(pack)
                     return pack
 
@@ -927,8 +1001,14 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
             return
         if kind == "stale":
             clock.advance_ns((case.settings.get(RECON_ACCOUNT_MAX_AGE_MS) + 1) * 1_000_000)
-        if kind == "producer-legacy-clock-domain":
-            legacy_pack = producer.capture(producer_ref="test:actual-account-owner")
+        if kind in {"producer-legacy-clock-domain", "producer-other-clock-domain"}:
+            legacy_pack = producer.capture(
+                producer_ref="test:actual-account-owner",
+                observation_domain=(
+                    BOOT_B,
+                    "time:[456]" if kind == "producer-other-clock-domain" else "kernel-global",
+                ),
+            )
             (legacy_position,) = legacy_pack.native_document().positions
             assert legacy_position.present.mark_price == UNKNOWN
             assert legacy_position.present.protection == UNKNOWN
@@ -938,13 +1018,19 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
             with pytest.raises(
                 RecoveredManagementUnavailableError, match="RECOVERED_MANAGEMENT_TIME_UNKNOWN"
             ):
-                producer.capture(producer_ref="test:actual-account-owner")
+                producer.capture(
+                    producer_ref="test:actual-account-owner",
+                    observation_domain=(BOOT_B, "kernel-global"),
+                )
             return
         if kind in {"stale", "other-boot"}:
             with pytest.raises(
                 RecoveredManagementUnavailableError, match="RECOVERED_MANAGEMENT_POSITION_STALE"
             ):
-                producer.capture(producer_ref="test:actual-account-owner")
+                producer.capture(
+                    producer_ref="test:actual-account-owner",
+                    observation_domain=(BOOT_B, "kernel-global"),
+                )
             return
 
         points: list[OwnedExchangeObservation] = []
@@ -959,7 +1045,10 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
 
         with monkeypatch.context() as patch:
             patch.setattr(clock_type, "observe", observed)
-            pack = producer.capture(producer_ref="test:actual-account-owner")
+            pack = producer.capture(
+                producer_ref="test:actual-account-owner",
+                observation_domain=(BOOT_B, "kernel-global"),
+            )
         assert len(points) == 1
         point = points[0].point
         assert point.estimate.offset_ns is not None

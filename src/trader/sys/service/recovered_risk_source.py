@@ -54,29 +54,31 @@ def read_fresh_recovered_risk_snapshot(
     scope_refs: tuple[str, ...],
     observation_domain: tuple[str, str],
     max_age_ms: int,
-) -> tuple[RecoveredAccountPosition | None, str | None]:
-    """Keep position DATA but withhold evidence unless all original reads are fresh."""
+) -> tuple[RecoveredAccountPosition | None, str | None, tuple[int, ...]]:
+    """Retain original read times so the worker can recheck at its final stamp."""
     current, evidence = read_recovered_risk_snapshot(writer, clock, trade_ref, scope_refs)
     if current is None or evidence is None:
-        return current, None
+        return current, None, ()
     now = clock.monotonic_ns()
     if type(now) is not int or now < 0 or type(max_age_ms) is not int or max_age_ms <= 0:
-        return current, None
+        return current, None, ()
     audit = AuditLog(writer, clock)
+    original_times: list[int] = []
     for ref in scope_refs:
         snapshot = account_position_freshness_snapshot(audit, ref)
         if snapshot is None or (snapshot.receive_boot_id, snapshot.time_namespace) != (
             observation_domain
         ):
-            return current, None
+            return current, None, ()
         if snapshot.position_received_ns is None or snapshot.mode_received_ns is None:
-            return current, None
+            return current, None, ()
         if any(
             age < 0 or age > max_age_ms * 1_000_000
             for age in (now - snapshot.position_received_ns, now - snapshot.mode_received_ns)
         ):
-            return current, None
-    return current, evidence
+            return current, None, ()
+        original_times.extend((snapshot.position_received_ns, snapshot.mode_received_ns))
+    return current, evidence, tuple(original_times)
 
 
 class NativeRecoveredRiskSource:

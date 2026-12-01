@@ -26,6 +26,7 @@ from typing import Final, cast
 
 import pytest
 
+from tests.unit.brain import test_candidates as calibration_fixture
 from tests.unit.brain.discussion_builders import (
     CLIM,
     OLD_PACK_REF,
@@ -57,6 +58,7 @@ from trader.agent.brain.debate import (
 )
 from trader.agent.brain.discussion import (
     PEER_ANSWERS_FIELD,
+    CalibrationContext,
     late_deadline_ms,
     quote_thesis,
 )
@@ -92,6 +94,7 @@ from trader_domain.brain_outputs import (
     structured_view,
 )
 from trader_domain.brain_pack import PackSession
+from trader_domain.brain_records import CalibrationSnapshotRecord, WeightSnapshotRecord
 from trader_domain.brain_wire import BrainReason
 from trader_domain.market_quality import VerdictStatus
 
@@ -313,12 +316,42 @@ def test_each_call_reads_the_material_of_its_round_and_role() -> None:
         assert all(peer.round_no == 1 and peer.thesis is None for peer in critique.peers or ())
     final = by_key[3, Role.FINAL]
     assert final.pool is not None
+    assert final.calibration is not None
+    assert final.calibration["status"] == "UNKNOWN"
+    assert final.calibration["source"] is None
     assert {(peer.role, peer.round_no) for peer in final.peers or ()} == {
         (Role.BULL, 2),
         (Role.BEAR, 2),
         (Role.RISK, 2),
     }
     assert PEER_ANSWERS_FIELD in cast("dict[str, object]", final.view()["data"])
+
+
+def test_the_episode_calibration_context_reaches_final_and_no_advisor() -> None:
+    chain = calibration_fixture.open_chain(AS_OF_MS)
+    recorded = next(
+        entry for entry in chain.entries if isinstance(entry.record, CalibrationSnapshotRecord)
+    )
+    assert isinstance(recorded.record, CalibrationSnapshotRecord)
+    weights = next(
+        entry.record.snapshot
+        for entry in chain.entries
+        if isinstance(entry.record, WeightSnapshotRecord)
+        and entry.record.snapshot.horizon_s == SUBJECT.horizon_s
+    )
+    context = CalibrationContext(recorded.record_hash, recorded.record, weights)
+    trace = drive(episode=replace(EPISODE, calibration=context))
+    final = next(order.material for order in trace.orders if order.call.role is Role.FINAL)
+    assert final.calibration is not None
+    assert final.calibration["record_hash"] == recorded.record_hash
+    assert final.calibration["snapshot_sha256"] == recorded.record.snapshot_sha256
+    assert final.calibration["status"] == "UNKNOWN"
+    assert all(
+        order.material.calibration is None
+        for order in trace.orders
+        if order.call.role is not Role.FINAL
+    )
+    assert trace.outcome == drive().outcome
 
 
 def test_one_round_goes_from_risk_straight_to_final() -> None:

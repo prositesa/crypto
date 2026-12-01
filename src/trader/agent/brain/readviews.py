@@ -6,10 +6,11 @@ journal already verified (``BrainJournal.replay``): their records are read as th
 re-parsed or re-chained here. ``status_view`` takes its provider tiles from the provider book's
 maintained snapshot (``ProviderBook.snapshot()``) instead of folding the provider rows again. The
 private admin listener (``brain_adminwire`` READ_VERBS) renders the result. Wiring into the
-listener is not here. Still open (P9-CON-1, remaining part): every view folds the whole
-entries tuple on each call; the B8-READVIEWS composition must serve the views from maintained
-projections plus the journal tail, never a full replay per request (brain plan AMENDMENT
-SIMPLIFY-P9-20261126, P9-CORE/B8-READVIEWS); that is not done here.
+listener is not here. ``BrainReadProjection`` restores once from verified entries, then takes
+only the new journal tail through ``extend``. Reads select maintained histories and indexes;
+they never fold the journal again. The stateless functions build that same projection for
+compatibility. A service keeps one projection and supplies the provider book's current snapshot
+on each status read (brain plan AMENDMENT SIMPLIFY-P9-20261126, P9-CORE/B8-READVIEWS).
 
 Every view is taken at ``as_of_ms`` in EXCHANGE time, never the host clock:
 
@@ -78,7 +79,8 @@ CYCLE_STARTED is refused, never placed at a guessed time.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from bisect import bisect_right, insort
+from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import TYPE_CHECKING, Final
 
@@ -254,14 +256,117 @@ class StatusView:
     calibration_as_of_ms: int | None
 
 
-@dataclass(frozen=True, slots=True)
+class _History[K: Hashable, T]:
+    """One content per key/time; indexed history permits both old and backdated reads."""
+
+    def __init__(self, code: str) -> None:
+        self._code = code
+        self._times: dict[K, list[int]] = {}
+        self._values: dict[tuple[K, int], T] = {}
+        self._digests: dict[tuple[K, int], str] = {}
+        self._ambiguous = False
+
+    def add(self, key: K, at: int, digest: str, value: T) -> None:
+        seen = self._digests
+        if seen.setdefault((key, at), digest) != digest:
+            self._ambiguous = True
+        identity = (key, at)
+        if identity not in self._values:
+            insort(self._times.setdefault(key, []), at)
+            self._values[identity] = value
+
+    def latest(self, as_of_ms: int) -> dict[K, tuple[int, str, T]]:
+        if self._ambiguous:
+            raise ReadViewRefusedError(self._code)
+        best: dict[K, tuple[int, str, T]] = {}
+        for key, history in self._times.items():
+            position = bisect_right(history, as_of_ms)
+            if position:
+                at = history[position - 1]
+                best[key] = (at, self._digests[key, at], self._values[key, at])
+        return best
+
+
+@dataclass(slots=True)
 class _Journal:
-    records: tuple[JournalRecord, ...]
-    cycles: dict[str, int]
-    cycle_answered: dict[str, int]
-    """Per cycle the largest ``receipt_exch_ms`` of its PREDICTIONs (every symbol)."""
-    receipts: dict[str, tuple[str, int]]
-    """Per prediction id its cycle and the largest ``receipt_exch_ms`` of that id."""
+    """Maintained facts of verified entries; no second journal or provider-state owner."""
+
+    cycles: dict[str, int] = field(default_factory=dict)
+    started: dict[str, str] = field(default_factory=dict)
+    cycle_answered: dict[str, int] = field(default_factory=dict)
+    receipts: dict[str, tuple[str, int]] = field(default_factory=dict)
+    scores: _History[_CellKey, CellScore] = field(
+        default_factory=lambda: _History("READ_SCORE_AMBIGUOUS")
+    )
+    weights: _History[tuple[str, int, int], WeightSnapshot] = field(
+        default_factory=lambda: _History("READ_WEIGHTS_AMBIGUOUS")
+    )
+    calibration: _History[tuple[()], CalibrationSnapshot] = field(
+        default_factory=lambda: _History("READ_CALIBRATION_AMBIGUOUS")
+    )
+    logs: dict[str, _LogRecord] = field(default_factory=dict)
+    log_hashes: dict[str, str] = field(default_factory=dict)
+    log_ids: dict[tuple[str, ...], str] = field(default_factory=dict)
+    skips: dict[tuple[str, str | None], CycleSkippedRecord] = field(default_factory=dict)
+    skip_hashes: dict[tuple[str, str | None], str] = field(default_factory=dict)
+    ends: dict[
+        type[CycleAbortedRecord | CycleFinishedRecord],
+        dict[str, CycleAbortedRecord | CycleFinishedRecord],
+    ] = field(default_factory=dict)
+    errors: dict[str, str] = field(default_factory=dict)
+
+    def check(self, area: str = "cycles") -> None:
+        if code := self.errors.get(area):
+            raise ReadViewRefusedError(code)
+
+    def fold(self, row: JournalRecord) -> None:
+        if isinstance(row, (CycleStartedRecord, CycleStartedRecordV2)):
+            self._start(row)
+        elif isinstance(row, ScoreRecord):
+            self.scores.add(
+                _cell_key(row.score.cell), row.score.as_of_ms, row.score_sha256, row.score
+            )
+        elif isinstance(row, WeightSnapshotRecord):
+            pool = (row.snapshot.role.value, row.snapshot.target_version, row.snapshot.horizon_s)
+            self.weights.add(pool, row.snapshot.as_of_ms, row.snapshot_sha256, row.snapshot)
+        elif isinstance(row, CalibrationSnapshotRecord):
+            self.calibration.add((), row.snapshot.as_of_ms, row.snapshot_sha256, row.snapshot)
+        elif isinstance(row, (PredictionRecord, CandidateRecord, DecisionRecord)):
+            self._log(row)
+        elif isinstance(row, CycleSkippedRecord):
+            self._skip(row)
+        elif isinstance(row, (CycleAbortedRecord, CycleFinishedRecord)):
+            self.ends.setdefault(type(row), {})[_content_sha256(row)] = row
+
+    def _start(self, row: CycleStartedRecord | CycleStartedRecordV2) -> None:
+        content = _content_sha256(row)
+        started = self.started
+        if started.setdefault(row.cycle_id, content) != content:
+            self.errors["cycles"] = "READ_CYCLE_AMBIGUOUS"
+        self.cycles[row.cycle_id] = row.boundary_exch_ms
+
+    def _log(self, record: _LogRecord) -> None:
+        content = _content_sha256(record)
+        if self.log_ids.setdefault(_log_identity(record), content) != content:
+            self.errors["log"] = "READ_LOG_AMBIGUOUS"
+        shown = self.logs.get(content)
+        if shown is None or record.at_utc_ns < shown.at_utc_ns:
+            self.logs[content] = record
+            self.log_hashes[content] = canonical_sha256(record.body())
+        if isinstance(record, PredictionRecord):
+            received, cycle_id = record.receipt_exch_ms, record.cycle_id
+            cycle_answered = self.cycle_answered
+            cycle_answered[cycle_id] = max(cycle_answered.get(cycle_id, received), received)
+            _, named = self.receipts.get(record.prediction_id, (cycle_id, received))
+            self.receipts[record.prediction_id] = (cycle_id, max(named, received))
+
+    def _skip(self, row: CycleSkippedRecord) -> None:
+        key = (row.cycle_id, row.symbol)
+        digest = _content_sha256(row)
+        seen = self.skip_hashes
+        if seen.setdefault(key, digest) != digest:
+            self.errors["skips"] = "READ_SKIP_AMBIGUOUS"
+        self.skips[key] = row
 
 
 def _as_of(value: object) -> int:
@@ -278,59 +383,14 @@ def _content_sha256(record: JournalRecord) -> str:
     )
 
 
-def _started(records: Sequence[JournalRecord]) -> dict[str, int]:
-    """Each started cycle's boundary; two CYCLE_STARTED of one cycle that differ refuse."""
-    cycles: dict[str, int] = {}
-    started: dict[str, str] = {}
-    for row in records:
-        if type(row) not in {CycleStartedRecord, CycleStartedRecordV2}:
-            continue
-        if not isinstance(row, (CycleStartedRecord, CycleStartedRecordV2)):
-            continue
-        content = _content_sha256(row)
-        if started.setdefault(row.cycle_id, content) != content:
-            raise ReadViewRefusedError("READ_CYCLE_AMBIGUOUS")
-        cycles[row.cycle_id] = row.boundary_exch_ms
-    return cycles
-
-
-def _journal(entries: Sequence[JournalEntry]) -> _Journal:
-    """The records of the journal's verified entries (read as they are, never re-parsed or
-    re-chained), each started cycle's boundary and the receipts."""
+def _entries(entries: Sequence[JournalEntry]) -> tuple[JournalEntry, ...]:
+    """Snapshot and validate a supplied tail before changing any maintained facts."""
     if type(entries) not in {tuple, list}:
         raise ReadViewRefusedError("READ_ENTRIES_REQUIRED")
-    records: list[JournalRecord] = []
-    for entry in entries:
-        if type(entry) is not JournalEntry:
-            raise ReadViewRefusedError("READ_ENTRIES_REQUIRED")
-        records.append(entry.record)
-    cycle_answered: dict[str, int] = {}
-    receipts: dict[str, tuple[str, int]] = {}
-    for row in records:
-        if type(row) is PredictionRecord and isinstance(row, PredictionRecord):
-            received, cycle_id = row.receipt_exch_ms, row.cycle_id
-            cycle_answered[cycle_id] = max(cycle_answered.get(cycle_id, received), received)
-            _, named = receipts.get(row.prediction_id, (cycle_id, received))
-            receipts[row.prediction_id] = (cycle_id, max(named, received))
-    return _Journal(tuple(records), _started(records), cycle_answered, receipts)
-
-
-def _latest[K: Hashable, T](
-    rows: Iterable[tuple[K, int, str, T]], as_of_ms: int, code: str
-) -> dict[K, tuple[int, str, T]]:
-    """Per key the row of the largest as_of at or before ``as_of_ms``; two different rows of one
-    key and one as_of refuse the view (anywhere in the journal, visible or not)."""
-    seen: dict[tuple[K, int], str] = {}
-    best: dict[K, tuple[int, str, T]] = {}
-    for key, at, digest, value in rows:
-        if seen.setdefault((key, at), digest) != digest:
-            raise ReadViewRefusedError(code)
-        if at > as_of_ms:
-            continue
-        current = best.get(key)
-        if current is None or at > current[0]:
-            best[key] = (at, digest, value)
-    return best
+    tail = tuple(entries)
+    if any(type(entry) is not JournalEntry for entry in tail):
+        raise ReadViewRefusedError("READ_ENTRIES_REQUIRED")
+    return tail
 
 
 def _cell_key(cell: ScoreCell) -> _CellKey:
@@ -345,15 +405,7 @@ def _cell_key(cell: ScoreCell) -> _CellKey:
 
 
 def _cells(journal: _Journal, as_of_ms: int) -> tuple[CellRow, ...]:
-    latest = _latest(
-        (
-            (_cell_key(row.score.cell), row.score.as_of_ms, row.score_sha256, row.score)
-            for row in journal.records
-            if type(row) is ScoreRecord
-        ),
-        as_of_ms,
-        "READ_SCORE_AMBIGUOUS",
-    )
+    latest = journal.scores.latest(as_of_ms)
     return tuple(
         CellRow(cell=score.cell, score=score, score_sha256=digest)
         for _, digest, score in (latest[key] for key in sorted(latest))
@@ -410,20 +462,7 @@ def _aggregates(cells: Sequence[CellRow]) -> tuple[ScoreAggregate, ...]:
 
 
 def _weights(journal: _Journal, as_of_ms: int) -> tuple[WeightRow, ...]:
-    latest = _latest(
-        (
-            (
-                (row.snapshot.role.value, row.snapshot.target_version, row.snapshot.horizon_s),
-                row.snapshot.as_of_ms,
-                row.snapshot_sha256,
-                row.snapshot,
-            )
-            for row in journal.records
-            if type(row) is WeightSnapshotRecord
-        ),
-        as_of_ms,
-        "READ_WEIGHTS_AMBIGUOUS",
-    )
+    latest = journal.weights.latest(as_of_ms)
     return tuple(
         WeightRow(snapshot=snapshot, snapshot_sha256=digest)
         for _, digest, snapshot in (latest[key] for key in sorted(latest))
@@ -437,7 +476,10 @@ def scoreboard_view(entries: Sequence[JournalEntry], *, as_of_ms: int) -> Scoreb
         ReadViewRefusedError: an input is missing or refused, or two records contradict.
     """
     as_of = _as_of(as_of_ms)
-    journal = _journal(entries)
+    return BrainReadProjection(entries).scoreboard_view(as_of_ms=as_of)
+
+
+def _scoreboard(journal: _Journal, as_of: int) -> ScoreboardView:
     cells = _cells(journal, as_of)
     return ScoreboardView(
         as_of_ms=as_of,
@@ -448,15 +490,7 @@ def scoreboard_view(entries: Sequence[JournalEntry], *, as_of_ms: int) -> Scoreb
 
 
 def _calibration(journal: _Journal, as_of_ms: int) -> CalibrationView:
-    latest = _latest(
-        (
-            ((), row.snapshot.as_of_ms, row.snapshot_sha256, row.snapshot)
-            for row in journal.records
-            if type(row) is CalibrationSnapshotRecord
-        ),
-        as_of_ms,
-        "READ_CALIBRATION_AMBIGUOUS",
-    )
+    latest = journal.calibration.latest(as_of_ms)
     found = latest.get(())
     if found is None:
         return CalibrationView(as_of_ms=as_of_ms, snapshot=None, snapshot_sha256=None)
@@ -471,7 +505,7 @@ def calibration_view(entries: Sequence[JournalEntry], *, as_of_ms: int) -> Calib
         ReadViewRefusedError: an input is missing or refused, or two snapshots contradict.
     """
     as_of = _as_of(as_of_ms)
-    return _calibration(_journal(entries), as_of)
+    return BrainReadProjection(entries).calibration_view(as_of_ms=as_of)
 
 
 def _log_identity(record: _LogRecord) -> tuple[str, ...]:
@@ -504,29 +538,20 @@ def _visible(record: _LogRecord, as_of_ms: int) -> bool:
 
 def _log_rows(journal: _Journal, as_of_ms: int) -> list[LogRow]:
     """The visible log rows; per content (without ``at_utc_ns``) the earliest written copy."""
-    known: dict[tuple[str, ...], str] = {}
+    journal.check("log")
     rows: dict[str, LogRow] = {}
-    for record in journal.records:
-        if type(record) not in {PredictionRecord, CandidateRecord, DecisionRecord}:
-            continue
-        if not isinstance(record, (PredictionRecord, CandidateRecord, DecisionRecord)):
-            continue
-        content = _content_sha256(record)
-        if known.setdefault(_log_identity(record), content) != content:
-            raise ReadViewRefusedError("READ_LOG_AMBIGUOUS")
+    for content, record in journal.logs.items():
         cycle_ms = journal.cycles.get(record.cycle_id)
         if cycle_ms is None:
             raise ReadViewRefusedError("READ_CYCLE_UNKNOWN")
         if not _visible(record, as_of_ms):
             continue
-        shown = rows.get(content)
-        if shown is None or record.at_utc_ns < shown.record.at_utc_ns:
-            rows[content] = LogRow(
-                cycle_ms=cycle_ms,
-                kind=record.kind,
-                record=record,
-                record_sha256=canonical_sha256(record.body()),
-            )
+        rows[content] = LogRow(
+            cycle_ms=cycle_ms,
+            kind=record.kind,
+            record=record,
+            record_sha256=journal.log_hashes[content],
+        )
     return sorted(rows.values(), key=_log_key)
 
 
@@ -542,8 +567,7 @@ def log_view(
     as_of = _as_of(as_of_ms)
     if type(limit) is not int or not 1 <= limit <= MAX_LOG_ROWS:
         raise ReadViewRefusedError("READ_LIMIT_REFUSED")
-    rows = _log_rows(_journal(entries), as_of)
-    return LogView(as_of_ms=as_of, rows=tuple(rows[-limit:]), visible=len(rows))
+    return BrainReadProjection(entries).log_view(as_of_ms=as_of, limit=limit)
 
 
 def _providers(snapshot: Sequence[ProviderStateRecord]) -> tuple[ProviderTile, ...]:
@@ -576,18 +600,8 @@ def _skips(journal: _Journal, as_of_ms: int) -> set[tuple[str, str | None]]:
     """The distinct (cycle, symbol) skips at or before ``as_of_ms`` (symbol None: the whole
     cycle); two CYCLE_SKIPPED records of one key whose contents (without ``at_utc_ns``) differ
     refuse the view."""
-    seen: dict[tuple[str, str | None], str] = {}
-    found: list[tuple[str, str | None]] = []
-    for row in journal.records:
-        if type(row) is not CycleSkippedRecord or not isinstance(row, CycleSkippedRecord):
-            continue
-        key = (row.cycle_id, row.symbol)
-        digest = _content_sha256(row)
-        if seen.setdefault(key, digest) != digest:
-            raise ReadViewRefusedError("READ_SKIP_AMBIGUOUS")
-        if row.boundary_exch_ms <= as_of_ms:
-            found.append(key)
-    return set(found)
+    journal.check("skips")
+    return {key for key, row in journal.skips.items() if row.boundary_exch_ms <= as_of_ms}
 
 
 def _end_inputs_ms(
@@ -614,9 +628,7 @@ def _ended(
     """The distinct started cycles with a record of ``kind`` whose inputs are at or before
     ``as_of_ms`` (``_end_inputs_ms``); every such record is checked, counted or not."""
     ended: set[str] = set()
-    for row in journal.records:
-        if type(row) is not kind or not isinstance(row, (CycleAbortedRecord, CycleFinishedRecord)):
-            continue
+    for row in journal.ends.get(kind, {}).values():
         cycle_ms = journal.cycles.get(row.cycle_id)
         if cycle_ms is None:
             raise ReadViewRefusedError("READ_CYCLE_END_UNKNOWN")
@@ -638,8 +650,11 @@ def status_view(
         ReadViewRefusedError: an input is missing or refused, or two records contradict.
     """
     as_of = _as_of(as_of_ms)
-    tiles = _providers(providers)
-    journal = _journal(entries)
+    _providers(providers)
+    return BrainReadProjection(entries).status_view(as_of_ms=as_of, providers=providers)
+
+
+def _status(journal: _Journal, as_of: int, tiles: tuple[ProviderTile, ...]) -> StatusView:
     started = {cycle for cycle, boundary in journal.cycles.items() if boundary <= as_of}
     cells = _cells(journal, as_of)
     weights = _weights(journal, as_of)
@@ -662,3 +677,64 @@ def status_view(
             None if calibration.snapshot is None else calibration.snapshot.as_of_ms
         ),
     )
+
+
+class BrainReadProjection:
+    """Read-only materialization owned alongside the Core journal, with no I/O or locks.
+
+    Seed once with the journal's verified restored entries. ``extend`` accepts only new
+    verified entries; the caller retains the journal cursor and its single-writer ownership.
+    Reads do not call back into the journal or inspect an old entry. Histories retain earlier
+    snapshots so a backdated append or an earlier ``as_of_ms`` is reflected correctly.
+
+    An ambiguity stays visible to every read of its affected view, including reads before the
+    conflicting record's exchange time. Other view areas remain independently readable. A
+    restart creates a fresh projection from the journal; no second durable state is written.
+    Provider state always comes from the ProviderBook snapshot supplied to ``status_view``.
+    """
+
+    def __init__(self, entries: Sequence[JournalEntry] = ()) -> None:
+        self._journal = _Journal()
+        self._entry_count = 0
+        self.extend(entries)
+
+    @property
+    def entry_count(self) -> int:
+        """The number of verified entries supplied, including kinds this view does not retain."""
+        return self._entry_count
+
+    def extend(self, entries: Sequence[JournalEntry]) -> None:
+        """Fold a validated tail once; a malformed batch changes no projection or cursor."""
+        tail = _entries(entries)
+        for entry in tail:
+            self._journal.fold(entry.record)
+        self._entry_count += len(tail)
+
+    def _as_of(self, as_of_ms: int) -> int:
+        as_of = _as_of(as_of_ms)
+        self._journal.check()
+        return as_of
+
+    def scoreboard_view(self, *, as_of_ms: int) -> ScoreboardView:
+        """Select each cell and pool's latest snapshot at the requested exchange time."""
+        return _scoreboard(self._journal, self._as_of(as_of_ms))
+
+    def calibration_view(self, *, as_of_ms: int) -> CalibrationView:
+        """Select the latest calibration snapshot at the requested exchange time."""
+        return _calibration(self._journal, self._as_of(as_of_ms))
+
+    def log_view(self, *, as_of_ms: int, limit: int = DEFAULT_LOG_ROWS) -> LogView:
+        """Read the newest visible rows from the maintained log, in content order."""
+        as_of = _as_of(as_of_ms)
+        if type(limit) is not int or not 1 <= limit <= MAX_LOG_ROWS:
+            raise ReadViewRefusedError("READ_LIMIT_REFUSED")
+        self._journal.check()
+        rows = _log_rows(self._journal, as_of)
+        return LogView(as_of_ms=as_of, rows=tuple(rows[-limit:]), visible=len(rows))
+
+    def status_view(self, *, as_of_ms: int, providers: Sequence[ProviderStateRecord]) -> StatusView:
+        """Combine maintained counts and snapshots with the provider book's current tiles."""
+        as_of = _as_of(as_of_ms)
+        tiles = _providers(providers)
+        self._journal.check()
+        return _status(self._journal, as_of, tiles)

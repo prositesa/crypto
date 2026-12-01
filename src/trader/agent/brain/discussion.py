@@ -26,7 +26,8 @@ WHO SEES WHAT (``VISIBILITY``, the table the builder and the validator both read
   entry has no ``thesis`` key, ``Visibility.thesis`` is False), and no pool number (mutation
   "critique round sees the pool before round 1": no pool number reaches an advisor in any round);
 * round 3, FINAL: every counted advisor answer (the latest round of each seat), the candidate
-  plan, the pooled numbers and the weights labelled BY ROLE ("forecaster A", "forecaster B"),
+  plan, the pooled numbers, recorded calibration facts and weights labelled BY ROLE
+  ("forecaster A", "forecaster B"),
   never by vendor: no ``ProviderId`` value may stand outside ``peer_answers`` (brain plan "Must
   NOT: let a vendor name drive a weight in a prompt"; Q15).
 
@@ -97,6 +98,9 @@ from trader_domain.brain_outputs import (
     Stance,
     structured_view,
 )
+from trader_domain.brain_records import CalibrationSnapshotRecord
+from trader_domain.brain_targets import TARGET_VERSION
+from trader_domain.brain_weights import WeightSnapshot
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256
 
 PEER_ANSWERS_FIELD: Final = "peer_answers"
@@ -552,6 +556,94 @@ def pool_numbers(result: PoolResult, candidate: Candidate) -> dict[str, object]:
     }
 
 
+@dataclass(frozen=True, slots=True)
+class CalibrationContext:
+    """The original pool's verified pre-cycle snapshots, for presentation only.
+
+    The engine retains the exact calibration record and its journal hash after the
+    pool owner has validated its prefix. A recorded map is no evidence that FINAL
+    is calibrated, and these facts grant no sizing, routing or readiness authority.
+    """
+
+    record_hash: str
+    record: CalibrationSnapshotRecord
+    weights: WeightSnapshot
+
+
+def calibration_numbers(
+    result: PoolResult, context: CalibrationContext | None
+) -> dict[str, object]:
+    """Recorded maps of the pool members under the pool's own forecaster labels.
+
+    Member identity uses the original weights' model and CLI major version. No
+    provider, account or model name is rendered. Missing evidence remains UNKNOWN;
+    even an existing FITTED map is not a qualified FINAL calibration result.
+    """
+    view: dict[str, object] = {
+        "status": "UNKNOWN",
+        "source": None,
+        "record_hash": None,
+        "snapshot_sha256": None,
+        "as_of_ms": None,
+        "recorded_utc_ns": None,
+        "pool_cells": [],
+    }
+    if context is None:
+        return view
+    record = context.record
+    cells: list[dict[str, object]] = []
+    for index, member in enumerate(result.members):
+        identity = next(
+            (
+                row
+                for row in context.weights.members
+                if row.provider is member.provider and row.model_id in member.models
+            ),
+            None,
+        )
+        matches = [
+            row
+            for row in record.snapshot.cells
+            if identity is not None
+            and row.cell.provider is member.provider
+            and row.cell.model_id == identity.model_id
+            and row.cell.cli_major == identity.cli_major
+            and row.cell.role is Role.FORECASTER
+            and row.cell.target_version == TARGET_VERSION
+            and row.cell.horizon_s == result.subject.horizon_s
+        ]
+        cell: dict[str, object] = {
+            "label": _forecaster_label(index),
+            "role": Role.FORECASTER.value,
+            "target_version": TARGET_VERSION,
+            "horizon_s": result.subject.horizon_s,
+            "source": "UNKNOWN",
+            "as_of_ms": None,
+            "n_eff": None,
+        }
+        if len(matches) == 1 and matches[0].as_of_ms <= record.snapshot.as_of_ms:
+            row = matches[0]
+            cell.update(
+                source=row.source.value,
+                as_of_ms=row.as_of_ms,
+                n_eff=row.n_eff,
+                a=row.a,
+                rows=row.rows,
+                eval_rows=row.eval_rows,
+                gain_nats=row.gain_nats,
+            )
+        cells.append(cell)
+    view.update(
+        source=record.kind.value,
+        record_hash=context.record_hash,
+        snapshot_sha256=record.snapshot_sha256,
+        as_of_ms=record.snapshot.as_of_ms,
+        recorded_utc_ns=record.at_utc_ns,
+        pool_cells=cells,
+    )
+    return view
+
+
 def _strings(value: object) -> list[str]:
     """Every string (keys and values) inside canonical-JSON-ready ``value``."""
     if isinstance(value, str):
@@ -595,6 +687,7 @@ class RoundMaterial:
     peers: tuple[PeerQuote, ...] | None
     plan: CandidatePlan | None
     pool: Mapping[str, object] | None
+    calibration: Mapping[str, object] | None = None
 
     def __post_init__(self) -> None:
         rule = VISIBILITY.get((self.round_no, self.role))
@@ -613,6 +706,8 @@ class RoundMaterial:
             raise ValueError("this role does not read the candidate plan")
         if (self.pool is not None) != rule.pool:
             raise ValueError("the pooled numbers are present for FINAL, and only for it")
+        if self.calibration is not None and not rule.pool:
+            raise ValueError("only FINAL reads calibration facts")
         named = vendor_names_in(self._outside())
         if named:
             raise ValueError(f"a provider name stands outside peer_answers: {', '.join(named)}")
@@ -629,6 +724,9 @@ class RoundMaterial:
             data["candidate_plan"] = None if self.plan is None else self.plan.view()
         if self.pool is not None:
             data["pool"] = dict(self.pool)
+            data["calibration"] = (
+                dict(self.calibration) if self.calibration is not None else {"status": "UNKNOWN"}
+            )
         return data
 
     def _outside(self) -> dict[str, object]:
@@ -668,7 +766,7 @@ class RoundMaterial:
         return canonical_bytes(self._outside())
 
 
-def round_material(
+def round_material(  # noqa: PLR0913 -- Explicit subject, role visibility and original evidence inputs.
     *,
     round_no: int,
     role: Role,
@@ -677,6 +775,7 @@ def round_material(
     answers: Sequence[RoleAnswer] = (),
     plan: CandidatePlan | None = None,
     pool: PoolResult | None = None,
+    calibration: CalibrationContext | None = None,
 ) -> RoundMaterial:
     """The material of ``role`` in ``round_no``: of what the caller has, only what the role reads.
 
@@ -717,6 +816,9 @@ def round_material(
         peers,
         plan if rule.candidate_plan else None,
         numbers,
+        MappingProxyType(calibration_numbers(pool, calibration))
+        if rule.pool and pool is not None
+        else None,
     )
 
 

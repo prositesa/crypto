@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Final
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.brain import test_candidates as fixture
 from tests.unit.brain.discussion_builders import advice
 from tests.unit.brain.pack_builders import ACCOUNT, AS_OF_MS, CYCLE
@@ -23,6 +24,7 @@ from tests.unit.brain.test_runtime import activation, owner
 from trader.agent.brain import candidates
 from trader.agent.brain import discussion_engine as engine
 from trader.agent.brain.debate import Episode, RoleCall
+from trader.agent.brain.discussion import calibration_numbers
 from trader.agent.brain.discussion_engine import (
     DiscussionEngine,
     DiscussionRefusedError,
@@ -32,18 +34,22 @@ from trader.agent.brain.discussion_engine import (
 )
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.providers_state import provider_state_digest
+from trader_domain.brain_calibration import CellCalibration, calibration_snapshot
 from trader_domain.brain_catalog import ProviderId, Role, TermsStatus
+from trader_domain.brain_context import prepare_grounded_context
 from trader_domain.brain_ensemble import Candidate, EnsemblePolicy, OutcomeKind
 from trader_domain.brain_ids import episode_id_of, request_id_of
+from trader_domain.brain_outputs import SchemaMode
 from trader_domain.brain_records import (
     AdminVerb,
     AiCallRecord,
     AiDispatchRecord,
     BrainAdminRecord,
+    CalibrationSnapshotRecord,
     CheckStatus,
     DecisionRecord,
 )
-from trader_domain.brain_wire import BrainReason, CallPurpose
+from trader_domain.brain_wire import BrainCallRequest, BrainReason, CallPurpose
 from trader_domain.canonical_json import canonical_sha256
 from trader_domain.clock import ManualClock
 
@@ -534,6 +540,196 @@ def test_closed_forecasts_ignore_a_post_finish_parsed_contaminant() -> None:
     assert before == after
     assert len(after) == 1
     assert episode_id == episode_id_of(cycle_id, fixture.BTC)
+
+
+def test_episode_keeps_the_pools_original_calibration_after_a_backdated_append(
+    tmp_path: Path,
+) -> None:
+    async def run() -> None:
+        clock = ManualClock(fixture.OWNER_NOW_NS)
+        with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+            chain, cycle = fixture.pooled_journal(
+                journal, clock, fixture.Spec(AS_OF_MS, btc=(fixture.UP, fixture.FLAT))
+            )
+            fixture.gate(chain, cycle, candidates)
+            original = next(
+                entry
+                for entry in journal.replay()
+                if isinstance(entry.record, CalibrationSnapshotRecord)
+            )
+            assert isinstance(original.record, CalibrationSnapshotRecord)
+            later = calibration_snapshot(
+                tuple(
+                    CellCalibration(**{**row.model_dump(mode="python"), "n_eff": Decimal(999)})
+                    for row in original.record.snapshot.cells
+                ),
+                original.record.snapshot.as_of_ms,
+            )
+            journal.append(
+                CalibrationSnapshotRecord(
+                    at_utc_ns=original.record.at_utc_ns,
+                    snapshot=later,
+                    snapshot_sha256=later.sha256(),
+                )
+            )
+            runtime = owner(journal, clock, charter=True)
+            try:
+                instance = DiscussionEngine(
+                    runtime,
+                    clock,
+                    seats=EmptySeats(),
+                    prepare=None,
+                    marks=lambda _symbol: Decimal(67000),
+                    exchange_ms=lambda: AS_OF_MS + 600_000,
+                    load_pack=chain.packs.get,
+                    policy=POLICY,
+                )
+                episode, _pack, _completed = instance._open(
+                    journal.replay(), episode_id_of(cycle, fixture.BTC)
+                )
+                assert episode.calibration is not None
+                assert episode.calibration.record_hash == original.record_hash
+                facts = calibration_numbers(episode.pool, episode.calibration)
+                assert facts["snapshot_sha256"] == original.record.snapshot_sha256
+                assert facts["snapshot_sha256"] != later.sha256()
+                assert facts["status"] == "UNKNOWN"
+                cells = facts["pool_cells"]
+                assert isinstance(cells, list)
+                assert len(cells) == 1
+                assert cells[0]["n_eff"] == Decimal(0)
+                assert cells[0]["horizon_s"] == episode.pool.subject.horizon_s
+            finally:
+                await runtime.close()
+
+    asyncio.run(run())
+
+
+def check_concurrent_episode_is_busy(module: ModuleType, directory: Path) -> None:
+    directory.mkdir(mode=0o700)
+
+    async def run() -> None:
+        clock = ManualClock(fixture.OWNER_NOW_NS)
+        with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
+            chain, cycle = fixture.pooled_journal(
+                journal, clock, fixture.Spec(AS_OF_MS, btc=(fixture.UP, fixture.FLAT))
+            )
+            fixture.gate(chain, cycle, candidates)
+            journal.append(
+                BrainAdminRecord(
+                    at_utc_ns=clock.now_utc_ns(),
+                    verb=AdminVerb.ACCOUNT_ADD,
+                    actor="HUMAN",
+                    device_id="synthetic-device",
+                    provider_id=fixture.A,
+                    account_id=ACCOUNT,
+                    before_sha256="a" * 64,
+                    after_sha256="b" * 64,
+                    terms_status=TermsStatus.ALLOWED,
+                    switch_reason=None,
+                    code_chars=None,
+                )
+            )
+            activation(journal, clock)
+            runtime = owner(journal, clock, charter=True)
+            prepared = asyncio.Event()
+            requests: list[str] = []
+
+            def prepare(  # noqa: PLR0913, PLR0917 -- Original discussion preparer port.
+                route: SeatRoute,
+                episode: Episode,
+                call: RoleCall,
+                material: RoundMaterial,
+                pack: EvidencePack,
+                deadline_utc_ns: int,
+                attempt: int,
+                repair_message: str | None,
+            ) -> PreparedGroundedContext:
+                del material, repair_message
+                native = BrainCallRequest(
+                    request_id=request_id_of(
+                        episode.episode_id,
+                        call.role,
+                        call.provider,
+                        attempt,
+                        round_no=call.round_no,
+                    ),
+                    cycle_id=episode.cycle_id,
+                    role=call.role,
+                    purpose=CallPurpose.DECISION,
+                    output_schema_id="brain.advisor.v1",
+                    account_id=route.account_id,
+                    model_id=route.model_id,
+                    system_text="owned test charter",
+                    user_text="owned test pack",
+                    pack_ref=pack.pack_ref,
+                    pack_sha256=pack.content_sha256(),
+                    deadline_utc_ns=deadline_utc_ns,
+                )
+                context = prepare_grounded_context(
+                    route.provider_id, native, pack, mode=SchemaMode.NATIVE, symbol=episode.symbol
+                )
+                requests.append(native.request_id)
+                prepared.set()
+                return context
+
+            instance = module.DiscussionEngine(
+                runtime,
+                clock,
+                seats=OneSeat(),
+                prepare=prepare,
+                marks=lambda _symbol: Decimal(67000),
+                exchange_ms=lambda: AS_OF_MS + 600_000,
+                load_pack=chain.packs.get,
+                policy=POLICY,
+            )
+            episode_id = episode_id_of(cycle, fixture.BTC)
+            before = journal.replay()
+            # The actual runtime owns the pending queued Future. It is not started,
+            # so no fake provider or synthesized dispatch is needed for this wait.
+            first = asyncio.create_task(instance.run(episode_id))
+            second: asyncio.Task[engine.EpisodeRun] | None = None
+            try:
+                async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                    await prepared.wait()
+                assert not first.done()
+                second = asyncio.create_task(instance.run(episode_id))
+                await asyncio.sleep(0)  # One scheduling turn; no wall-clock wait or advance.
+                assert second.done(), "a concurrent caller waited behind provider I/O"
+                rejected = await second
+                assert rejected.reason == "DISCUSSION_BUSY"
+                assert rejected.decision_hash is None
+                assert len(requests) == 1
+                first.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                        await first
+                assert instance.cleanup_debt == ()
+                after = await instance.run(episode_id)
+                assert after.reason == "DISCUSSION_PENDING_RESTART_UNAVAILABLE"
+                assert len(requests) == 1
+                assert journal.replay() == before
+            finally:
+                tasks = [task for task in (first, second) if task is not None]
+                for task in tasks:
+                    if not task.done():
+                        task.cancel()
+                await asyncio.gather(*tasks, return_exceptions=True)
+                await runtime.close()
+
+    asyncio.run(run())
+
+
+def test_concurrent_episode_refuses_without_waiting_and_cancellation_releases_owner(
+    tmp_path: Path,
+) -> None:
+    check_concurrent_episode_is_busy(engine, tmp_path / "original")
+    subject = mutant(
+        'if self._running:\n            return EpisodeRun(None, "DISCUSSION_BUSY")',
+        'if False:\n            return EpisodeRun(None, "DISCUSSION_BUSY")',
+    )
+    assert killed(
+        lambda module: check_concurrent_episode_is_busy(module, tmp_path / "mutant"), subject
+    )
 
 
 def test_original_exchange_completion_deadline_overrides_unchanged_utc(tmp_path: Path) -> None:

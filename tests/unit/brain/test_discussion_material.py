@@ -23,6 +23,7 @@ from typing import Any, Final, cast
 
 import pytest
 
+from tests.unit.brain import test_candidates as calibration_fixture
 from tests.unit.brain.discussion_builders import (
     CLIM,
     EPISODE,
@@ -43,7 +44,7 @@ from tests.unit.brain.discussion_builders import (
     ruling,
 )
 from tests.unit.brain.pack_builders import ACCOUNT, JsonObject, changed, forecast_row
-from trader.agent.brain import discussion
+from trader.agent.brain import candidates, discussion
 from trader.agent.brain.discussion import (
     DEFAULT_DRIFT_SIGMA,
     LATE_AFTER_NEXT_CYCLE_S,
@@ -51,6 +52,7 @@ from trader.agent.brain.discussion import (
     PEER_INSTRUCTION,
     PEER_THESIS_MAX_CHARS,
     VISIBILITY,
+    CalibrationContext,
     CandidatePlan,
     PeerQuote,
     RoundMaterial,
@@ -69,6 +71,7 @@ from trader.agent.brain.discussion import (
     vendor_names_in,
 )
 from trader_domain import brain_ensemble
+from trader_domain.brain_calibration import CalibrationSource, CellCalibration, calibration_snapshot
 from trader_domain.brain_catalog import ProviderId, Role
 from trader_domain.brain_ensemble import (
     Candidate,
@@ -93,6 +96,8 @@ from trader_domain.brain_outputs import (
     structured_view,
 )
 from trader_domain.brain_pack import PackSession
+from trader_domain.brain_records import CalibrationSnapshotRecord, WeightSnapshotRecord
+from trader_domain.brain_scoring import ScoreCell
 from trader_domain.canonical_json import loads_strict
 from trader_domain.market_quality import VerdictStatus
 
@@ -653,7 +658,7 @@ def test_final_reads_role_labelled_weights_and_never_a_vendor_name() -> None:
     assert _final_names_no_vendor(POOL)
     assert _final_names_no_vendor(wide)
     data = data_of(material(3, Role.FINAL))
-    assert data.keys() == {"candidate_plan", "peer_answers", "pool"}
+    assert data.keys() == {"candidate_plan", "peer_answers", "pool", "calibration"}
     assert [peer["label"] for peer in data["peer_answers"]] == ["BULL A", "BEAR A", "RISK A"]
     weights = data["pool"]["weights"]
     assert [row["label"] for row in weights] == ["forecaster A", "forecaster B"]
@@ -670,6 +675,121 @@ def test_final_reads_role_labelled_weights_and_never_a_vendor_name() -> None:
     rows = cast("list[dict[str, Any]]", pool_numbers(wide, candidate_of(wide))["weights"])
     labels = [row["label"] for row in rows]
     assert labels == [f"forecaster {letter}" for letter in "ABCDE"]
+
+
+def test_calibration_material_uses_only_the_exact_pooled_cells_and_no_vendor_names() -> None:
+    chain = calibration_fixture.open_chain(calibration_fixture.AS_OF_MS)
+    original = next(
+        entry.record
+        for entry in chain.entries
+        if isinstance(entry.record, CalibrationSnapshotRecord)
+    )
+    cells = [
+        CellCalibration(
+            **{
+                **row.model_dump(mode="python"),
+                "source": CalibrationSource.FITTED,
+                "n_eff": Decimal(300),
+                "rows": 400,
+                "eval_rows": 150,
+                "gain_nats": Decimal("0.003"),
+            }
+        )
+        for row in original.snapshot.cells
+    ]
+    basis = cells[0]
+    cells.extend(
+        CellCalibration(
+            **{
+                **basis.model_dump(mode="python"),
+                "cell": ScoreCell(**{**basis.cell.model_dump(mode="python"), **change}),
+                "n_eff": Decimal(999),
+            }
+        )
+        for change in (
+            {"provider": P.OLLAMA},
+            {"model_id": "another-model"},
+            {"cli_major": basis.cell.cli_major + 1},
+            {"role": Role.FINAL},
+            {"target_version": basis.cell.target_version + 1},
+        )
+    )
+    snapshot = calibration_snapshot(cells, original.snapshot.as_of_ms)
+    recorded = chain.add(
+        CalibrationSnapshotRecord(
+            at_utc_ns=original.at_utc_ns,
+            snapshot=snapshot,
+            snapshot_sha256=snapshot.sha256(),
+        )
+    )
+    cycle = calibration_fixture.add_cycle(
+        chain,
+        calibration_fixture.Spec(
+            calibration_fixture.AS_OF_MS,
+            btc=(calibration_fixture.UP, calibration_fixture.FLAT),
+        ),
+    )
+    calibration_fixture.add_pools(chain, cycle)
+    planned = calibration_fixture.gate(chain, cycle, candidates)
+    gated = next(row for row in planned.gated if isinstance(row.verdict, Candidate))
+    candidate = gated.verdict
+    assert isinstance(candidate, Candidate)
+    weight = next(
+        entry.record.snapshot
+        for entry in chain.entries
+        if isinstance(entry.record, WeightSnapshotRecord)
+        and entry.record.snapshot.horizon_s == candidate.subject.horizon_s
+    )
+    assert isinstance(recorded.record, CalibrationSnapshotRecord)
+    context = CalibrationContext(recorded.record_hash, recorded.record, weight)
+    for round_no, role in VISIBILITY:
+        given = round_material(
+            round_no=round_no,
+            role=role,
+            episode_id=calibration_fixture.episode_id_of(cycle, gated.result.subject.symbol),
+            candidate=candidate,
+            pool=gated.result,
+            calibration=context,
+        )
+        if role is not Role.FINAL:
+            assert given.calibration is None
+            assert "calibration" not in data_of(given)
+            continue
+        data = data_of(given)["calibration"]
+        assert data["status"] == "UNKNOWN"  # A fitted map is not FINAL qualification.
+        assert data["source"] == "CALIBRATION_SNAPSHOT"
+        assert data["record_hash"] == recorded.record_hash
+        assert data["snapshot_sha256"] == snapshot.sha256()
+        assert data["as_of_ms"] == snapshot.as_of_ms
+        assert data["recorded_utc_ns"] == recorded.record.at_utc_ns
+        assert data["pool_cells"] == [
+            {
+                "label": "forecaster A",
+                "role": "FORECASTER",
+                "target_version": 1,
+                "horizon_s": 3600,
+                "source": "FITTED",
+                "as_of_ms": basis.as_of_ms,
+                "n_eff": Decimal(300),
+                "a": Decimal(1),
+                "rows": 400,
+                "eval_rows": 150,
+                "gain_nats": Decimal("0.003"),
+            }
+        ]
+        assert vendor_names_in(data) == ()
+        assert "another-model" not in given.canonical().decode("utf-8")
+
+
+def test_final_missing_calibration_is_unknown_and_advisors_cannot_read_it() -> None:
+    given = material(3, Role.FINAL)
+    missing = data_of(given)["calibration"]
+    assert missing["status"] == "UNKNOWN"
+    assert missing["source"] is None
+    assert missing["record_hash"] is None
+    assert missing["pool_cells"] == []
+    with pytest.raises(ValueError, match="only FINAL reads calibration facts"):
+        RoundMaterial(1, Role.BULL, PACK_REF, SYMBOL, None, None, None, missing)
 
 
 def test_a_vendor_name_as_a_forecaster_label_turns_the_control_red(

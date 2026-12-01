@@ -39,6 +39,7 @@ from tests.unit.brain.test_scores import (
     world,
 )
 from trader.agent.brain import readviews, scores
+from trader.agent.brain.journal import BrainJournal
 from trader_domain.brain_adminwire import READ_VERBS
 from trader_domain.brain_ids import cycle_id_of, prediction_id_of
 from trader_domain.brain_records import (
@@ -67,6 +68,7 @@ from trader_domain.brain_scoring import quantised
 from trader_domain.brain_status import ProviderDisplay
 from trader_domain.brain_wire import BrainCallResult, BrainReason, CallOutcome
 from trader_domain.canonical_json import canonical_sha256
+from trader_domain.clock import ManualClock
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -672,7 +674,7 @@ def receipt_bound(kind: str, symbol: str) -> str:
     and hidden without such a PREDICTION. This is the bound the r2 source gave a DECISION and the
     r4a source gave a CANDIDATE."""
     inputs = (
-        "[row.receipt_exch_ms for row in journal.records if type(row) is PredictionRecord"
+        "[row.receipt_exch_ms for row in journal.logs.values() if type(row) is PredictionRecord"
         f" and (row.cycle_id, row.symbol) == (record.cycle_id, record.{symbol})]"
     )
     return (
@@ -685,14 +687,14 @@ CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType], None], str, str], ...]] 
     (
         "score_after_as_of_hidden",
         check_a_score_after_as_of_is_not_shown,
-        "if at > as_of_ms:",
-        "if at > MAX_INT64:",
+        "position = bisect_right(history, as_of_ms)",
+        "position = bisect_right(history, MAX_INT64)",
     ),
     (
         "latest_score_shown",
         check_the_latest_score_of_a_cell_is_shown,
-        "if current is None or at > current[0]:",
-        "if current is None:",
+        "at = history[position - 1]",
+        "at = history[0]",
     ),
     (
         "conflicting_scores_refused",
@@ -754,8 +756,8 @@ CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType], None], str, str], ...]] 
     (
         "skips_without_repeats",
         check_skips_count_distinct_cycles_and_symbols,
-        "return set(found)",
-        "return found",
+        "self.skips[key] = row",
+        "self.skips[(str(len(self.skips)), row.symbol)] = row",
     ),
     (
         "conflicting_skips_refused",
@@ -808,7 +810,7 @@ CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType], None], str, str], ...]] 
     (
         "repeat_shows_earliest_write",
         check_a_repeat_written_later_is_the_same_record,
-        "if shown is None or record.at_utc_ns < shown.record.at_utc_ns:",
+        "if shown is None or record.at_utc_ns < shown.at_utc_ns:",
         "if True:",
     ),
     (
@@ -1028,3 +1030,228 @@ def test_an_aborted_cycle_record_is_the_sample_of_cycle_zero() -> None:
     aborted = sample_records()[RecordKind.CYCLE_ABORTED]
     assert isinstance(aborted, CycleAbortedRecord)
     assert aborted.cycle_id == cycle_id_of(boundary(0))
+
+
+def assert_projection_matches(
+    projection: readviews.BrainReadProjection, entries: Sequence[JournalEntry], as_of_ms: int
+) -> None:
+    """A retained owner and a fresh restoration expose the same existing view contracts."""
+    assert projection.scoreboard_view(as_of_ms=as_of_ms) == readviews.scoreboard_view(
+        entries, as_of_ms=as_of_ms
+    )
+    assert projection.calibration_view(as_of_ms=as_of_ms) == readviews.calibration_view(
+        entries, as_of_ms=as_of_ms
+    )
+    assert projection.log_view(as_of_ms=as_of_ms, limit=3) == readviews.log_view(
+        entries, as_of_ms=as_of_ms, limit=3
+    )
+    assert projection.status_view(as_of_ms=as_of_ms, providers=book_snapshot(entries)) == status_of(
+        readviews, entries, as_of_ms=as_of_ms
+    )
+
+
+@pytest.mark.parametrize("build", [skipping, ending, gated])
+@pytest.mark.parametrize("reverse", [False, True])
+def test_projection_folds_chunked_tails_and_preserves_historical_reads(
+    build: Callable[[], World], *, reverse: bool
+) -> None:
+    given = build()
+    if reverse:
+        given = reordered(given, by_kind_last)
+    entries = given.entries
+    projection = readviews.BrainReadProjection()
+    for entry in entries:
+        projection.extend((entry,))
+    assert projection.entry_count == len(entries)
+    for at in (LAST_SIGNED_MS, AS_OF_A, 0, AS_OF_B):
+        assert_projection_matches(projection, entries, at)
+
+
+def test_projection_queries_do_not_fold_or_hash_the_restored_prefix(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    given = ending()
+    entries = given.entries
+    folded: list[JournalRecord] = []
+    hashed: list[JournalRecord] = []
+    body_hashes: list[Any] = []
+    original_fold = readviews._Journal.fold
+    original_hash = readviews._content_sha256
+    original_body_hash = canonical_sha256
+
+    def fold(owner: Any, record: JournalRecord) -> None:
+        folded.append(record)
+        original_fold(owner, record)
+
+    def digest(record: JournalRecord) -> str:
+        hashed.append(record)
+        return original_hash(record)
+
+    def body_digest(value: Any) -> str:
+        body_hashes.append(value)
+        return original_body_hash(value)
+
+    monkeypatch.setattr(readviews._Journal, "fold", fold)
+    monkeypatch.setattr(readviews, "_content_sha256", digest)
+    monkeypatch.setattr(readviews, "canonical_sha256", body_digest)
+    cut = len(entries) // 2
+    projection = readviews.BrainReadProjection(entries[:cut])
+    projection.extend(entries[cut:])
+    assert len(folded) == len(entries)
+    work = (len(folded), len(hashed), len(body_hashes))
+    for at in (AS_OF_B, AS_OF_A, LAST_SIGNED_MS, AS_OF_A):
+        projection.scoreboard_view(as_of_ms=at)
+        projection.calibration_view(as_of_ms=at)
+        projection.log_view(as_of_ms=at)
+        projection.status_view(as_of_ms=at, providers=book_snapshot(entries))
+    assert (len(folded), len(hashed), len(body_hashes)) == work
+    extra = given.plus(skip(3, None, STALE)).entries[-1:]
+    projection.extend(extra)
+    assert len(folded) == len(entries) + len(extra)
+    assert len(hashed) == work[1] + len(extra)
+    assert (
+        projection.status_view(
+            as_of_ms=boundary(3), providers=book_snapshot(entries)
+        ).cycles_skipped
+        == 1
+    )
+
+
+def test_projection_backdated_snapshots_fill_earlier_reads_without_replacing_later_ones() -> None:
+    given = golden()
+    entries = given.entries
+    older = tuple(entry for entry in entries if entry.record in given.books_a.pending)
+    newer = tuple(entry for entry in entries if entry not in older)
+    assert older
+    projection = readviews.BrainReadProjection(newer)
+    before = projection.scoreboard_view(as_of_ms=AS_OF_A)
+    assert before.cells == ()
+    assert before.weights == ()
+    assert projection.calibration_view(as_of_ms=AS_OF_A).snapshot is None
+    later = projection.scoreboard_view(as_of_ms=AS_OF_B)
+    projection.extend(older)
+    assert_projection_matches(projection, entries, AS_OF_A)
+    assert_projection_matches(projection, entries, AS_OF_B)
+    assert projection.scoreboard_view(as_of_ms=AS_OF_B) == later
+    assert before.cells == ()
+
+
+def test_projection_an_earlier_written_repeat_replaces_only_the_log_copy() -> None:
+    given = golden().journal
+    original = next(row for row in given.records if isinstance(row, PredictionRecord))
+    later = again(original, 1_000)
+    records = tuple(later if row == original else row for row in given.records)
+    base = World(records, given.packs)
+    projection = readviews.BrainReadProjection(base.entries)
+    before = projection.log_view(as_of_ms=AS_OF_B)
+    full = base.plus(original)
+    projection.extend(full.entries[len(base.entries) :])
+    assert_projection_matches(projection, full.entries, AS_OF_B)
+    before_row = next(row for row in before.rows if row.record == later)
+    after_row = next(
+        row for row in projection.log_view(as_of_ms=AS_OF_B).rows if row.record == original
+    )
+    assert before_row.record.at_utc_ns > after_row.record.at_utc_ns
+    assert before_row.record_sha256 != after_row.record_sha256
+    assert before.visible == projection.log_view(as_of_ms=AS_OF_B).visible
+
+
+def test_projection_validates_a_whole_tail_before_advancing_any_fact() -> None:
+    given = golden().journal
+    entries = given.entries
+    cut = len(entries) // 2
+    projection = readviews.BrainReadProjection(entries[:cut])
+    read_before = projection.scoreboard_view(as_of_ms=AS_OF_B)
+    malformed: Any = [entries[cut], object()]
+    with pytest.raises(readviews.ReadViewRefusedError) as caught:
+        projection.extend(malformed)
+    assert caught.value.code == "READ_ENTRIES_REQUIRED"
+    assert projection.entry_count == cut
+    assert projection.scoreboard_view(as_of_ms=AS_OF_B) == read_before
+    projection.extend(entries[cut:])
+    assert_projection_matches(projection, entries, AS_OF_B)
+
+
+def test_projection_ambiguity_is_visible_before_its_time_and_survives_later_tails() -> None:
+    given = golden()
+    original = given.books_b.scores[0]
+    different = original.score.model_copy(update={"n_late": original.score.n_late + 1})
+    conflict = ScoreRecord(at_utc_ns=NOW_NS, score=different, score_sha256=different.sha256())
+    entries = given.entries
+    projection = readviews.BrainReadProjection(entries)
+    conflicted = given.journal.plus(conflict)
+    projection.extend(conflicted.entries[len(entries) :])
+    projection.extend(conflicted.plus(skip(3, None, STALE)).entries[len(conflicted.entries) :])
+    for at in (0, AS_OF_B):
+        for run in (
+            partial(projection.scoreboard_view, as_of_ms=at),
+            partial(projection.status_view, as_of_ms=at, providers=()),
+        ):
+            assert refusal(readviews, run) == "READ_SCORE_AMBIGUOUS"
+        assert projection.log_view(as_of_ms=at) == readviews.log_view(entries, as_of_ms=at)
+        assert projection.calibration_view(as_of_ms=at) == readviews.calibration_view(
+            entries, as_of_ms=at
+        )
+
+
+def test_projection_waiting_cycle_and_prediction_joins_resolve_from_the_tail() -> None:
+    given = ending()
+    entries = given.entries
+    ends = tuple(
+        entry
+        for entry in entries
+        if isinstance(entry.record, (CycleFinishedRecord, CycleAbortedRecord))
+    )
+    rest = tuple(entry for entry in entries if entry not in ends)
+    projection = readviews.BrainReadProjection(ends)
+    read = partial(projection.status_view, as_of_ms=AS_OF_B, providers=())
+    assert refusal(readviews, read) == "READ_CYCLE_END_UNKNOWN"
+    predictions = tuple(entry for entry in rest if isinstance(entry.record, PredictionRecord))
+    projection.extend(tuple(entry for entry in rest if entry not in predictions))
+    assert refusal(readviews, read) == "READ_PREDICTION_UNKNOWN"
+    projection.extend(predictions)
+    assert_projection_matches(projection, entries, AS_OF_B)
+
+
+def test_projection_uses_each_current_provider_snapshot_without_owning_transitions() -> None:
+    entries = golden().entries
+    projection = readviews.BrainReadProjection(entries)
+    shown = projection.status_view(as_of_ms=0, providers=book_snapshot(entries))
+    assert shown.providers
+    absent = projection.status_view(as_of_ms=0, providers=())
+    assert absent.providers == ()
+    assert shown.predictions == absent.predictions
+    assert projection.status_view(as_of_ms=0, providers=book_snapshot(entries)) == shown
+
+
+def test_projection_restores_real_journal_and_extends_after_the_owner_restarts(
+    tmp_path: Path,
+) -> None:
+    """Actual fsynced entries feed the same projection before and after journal restoration."""
+    clock = ManualClock(NOW_NS)
+    given = golden().journal
+
+    def state_digest(entries: tuple[JournalEntry, ...]) -> str:
+        return canonical_sha256([entry.record_hash for entry in entries])
+
+    cut = len(given.records) // 2
+    with BrainJournal.open(tmp_path, clock, state_digest=state_digest) as owner:
+        for record in given.records[:cut]:
+            owner.append(record)
+        prefix = owner.replay()
+        projection = readviews.BrainReadProjection(prefix)
+        early = projection.scoreboard_view(as_of_ms=AS_OF_A)
+    with BrainJournal.open(tmp_path, clock, state_digest=state_digest) as restored:
+        assert restored.replay() == prefix
+        for record in given.records[cut:]:
+            restored.append(record)
+        entries = restored.replay()
+        projection.extend(entries[len(prefix) :])
+        from_recovery = readviews.BrainReadProjection(entries)
+        for at in (AS_OF_A, AS_OF_B):
+            assert_projection_matches(projection, entries, at)
+            assert_projection_matches(from_recovery, entries, at)
+        retained = projection.scoreboard_view(as_of_ms=AS_OF_B)
+        assert early == readviews.scoreboard_view(prefix, as_of_ms=AS_OF_A)
+    assert projection.entry_count == len(entries)
+    assert projection.scoreboard_view(as_of_ms=AS_OF_B) == retained

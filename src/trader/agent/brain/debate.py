@@ -80,6 +80,7 @@ from trader.agent.brain.discussion import (
     ROUND_2,
     ROUND_FINAL,
     VISIBILITY,
+    CalibrationContext,
     CandidatePlan,
     RoundMaterial,
     answer_round,
@@ -197,6 +198,7 @@ class Episode:
     t0_next_ms: int
     policy: EnsemblePolicy = DEFAULT_ENSEMBLE_POLICY
     drift_sigma: Decimal = DEFAULT_DRIFT_SIGMA
+    calibration: CalibrationContext | None = None
 
     def __post_init__(self) -> None:
         episode_id_of(self.cycle_id, self.candidate.subject.symbol)
@@ -499,6 +501,7 @@ def _order(board: _Board, round_no: int, role: Role, provider: ProviderId) -> Ca
         answers=peers,
         plan=episode.plan,
         pool=episode.pool,
+        calibration=episode.calibration,
     )
     return CallOrder(call, material)
 

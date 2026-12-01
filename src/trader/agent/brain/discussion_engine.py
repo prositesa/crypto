@@ -32,7 +32,7 @@ from trader.agent.brain.debate import (
     open_episode,
     step,
 )
-from trader.agent.brain.discussion import RoundMaterial
+from trader.agent.brain.discussion import CalibrationContext, RoundMaterial
 from trader.agent.brain.discussion import candidate_plan as forecast_plan
 from trader.agent.brain.runtime import BrainJob, BrainRuntime, RuntimeRefusedError
 from trader_domain.brain_catalog import ProviderId, Role
@@ -53,6 +53,7 @@ from trader_domain.brain_outputs import Abstain, AdvisorV1, DecisionV1, Forecast
 from trader_domain.brain_records import (
     AiCallRecord,
     AiDispatchRecord,
+    CalibrationSnapshotRecord,
     CandidateRecord,
     CheckStatus,
     CycleFinishedRecord,
@@ -62,7 +63,9 @@ from trader_domain.brain_records import (
     DecisionRecord,
     GateVerdict,
     JournalEntry,
+    WeightSnapshotRecord,
 )
+from trader_domain.brain_targets import TARGET_VERSION
 from trader_domain.brain_wire import BrainCallRequest, BrainReason, CallPurpose
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_S
@@ -357,7 +360,7 @@ class DiscussionEngine:
             policy,
             routing,
         )
-        self._lock = asyncio.Lock()
+        self._running = False
         self._issued: dict[str, _Issued] = {}
         self._local_absences: dict[str, RoleAnswer] = {}
         self.cleanup_debt: tuple[str, ...] = ()
@@ -395,14 +398,14 @@ class DiscussionEngine:
         if len(bound) != 1 or not isinstance(bound[0].verdict, Candidate):
             raise DiscussionRefusedError("DISCUSSION_CANDIDATE_BINDING_REFUSED")
         starts = [
-            entry.record
-            for entry in entries
+            (index, entry.record)
+            for index, entry in enumerate(entries)
             if isinstance(entry.record, (CycleStartedRecord, CycleStartedRecordV2))
             and entry.record.cycle_id == candidate.cycle_id
         ]
         if len(starts) != 1:
             raise DiscussionRefusedError("DISCUSSION_START_REQUIRED")
-        start = starts[0]
+        start_index, start = starts[0]
         pack = self._load(start.pack_sha256)
         if pack is None or pack.content_sha256() != start.pack_sha256:
             raise DiscussionRefusedError("DISCUSSION_PACK_REQUIRED")
@@ -411,6 +414,39 @@ class DiscussionEngine:
         verdict = gated.verdict
         if not isinstance(verdict, Candidate):
             raise DiscussionRefusedError("DISCUSSION_CANDIDATE_BINDING_REFUSED")
+        # gate_plan has already validated this exact pre-START prefix through
+        # the pool owner, including its last snapshots and every member binding.
+        # Project that selection; later snapshots never enter an existing episode.
+        prefix = entries[:start_index]
+        calibration = next(
+            (
+                entry
+                for entry in reversed(prefix)
+                if isinstance(entry.record, CalibrationSnapshotRecord)
+            ),
+            None,
+        )
+        weights = next(
+            (
+                entry.record
+                for entry in reversed(prefix)
+                if isinstance(entry.record, WeightSnapshotRecord)
+                and (
+                    entry.record.snapshot.role,
+                    entry.record.snapshot.target_version,
+                    entry.record.snapshot.horizon_s,
+                )
+                == (Role.FORECASTER, TARGET_VERSION, candidate.horizon_s)
+            ),
+            None,
+        )
+        context = (
+            CalibrationContext(calibration.record_hash, calibration.record, weights.snapshot)
+            if calibration is not None
+            and isinstance(calibration.record, CalibrationSnapshotRecord)
+            and weights is not None
+            else None
+        )
         episode = Episode(
             candidate.cycle_id,
             verdict,
@@ -418,6 +454,7 @@ class DiscussionEngine:
             forecast_plan(forecasts, verdict),
             start.boundary_exch_ms + _PERIOD_MS,
             self._policy,
+            calibration=context,
         )
         decisions = [
             entry
@@ -789,12 +826,17 @@ class DiscussionEngine:
             raise DiscussionRefusedError("DISCUSSION_ACTUAL_CALL_REQUIRED")
 
     async def run(self, episode_id: str) -> EpisodeRun:
-        """Run fresh work, or return an existing decision without another call."""
-        async with self._lock:
+        """Reserve this event-loop owner without waiting behind another episode."""
+        if self._running:
+            return EpisodeRun(None, "DISCUSSION_BUSY")
+        self._running = True
+        try:
             try:
                 return await self._run(episode_id)
             except DiscussionRefusedError as error:
                 return EpisodeRun(None, error.code)
+        finally:
+            self._running = False
 
     def _check_holds(self) -> None:
         if self._submission_holds:
@@ -829,7 +871,7 @@ class DiscussionEngine:
                 marks=Marks(mark, Decimal(facts.mark.mark), Decimal(facts.stats.sigma_1h)),
             )
             if isinstance(current, Ended):
-                # A single owner + lock: no await between final reread and append.
+                # The owner is reserved: no await between final reread and append.
                 latest = self._entries()
                 if any(
                     isinstance(entry.record, DecisionRecord)

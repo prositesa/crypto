@@ -17,7 +17,20 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 
-@pytest.mark.parametrize("case", ["owned", "sibling", "wrongfs", "nonroot", "flags", "reopen"])
+@pytest.mark.parametrize(
+    "case",
+    [
+        "owned",
+        "sibling",
+        "wrongfs",
+        "nonroot",
+        "flags",
+        "reopen",
+        "parent_changed",
+        "group_changed",
+        "reopenwrongfs",
+    ],
+)
 def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C901, PLR0915 -- Exercise the full child transaction.
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str
 ) -> None:
@@ -37,6 +50,12 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
     calls: list[tuple[str, tuple[object, ...]]] = []
     membership_reads = 0
     original_stat, original_open, path_open = Path.stat, os.open, Path.open
+    original_fstat, original_os_stat = os.fstat, os.stat
+    root_opens = 0
+    filesystem_checks = 0
+    bound_identities: list[tuple[int, int]] = []
+    parent_info = tmp_path.stat()
+    parent_identity = (parent_info.st_dev, parent_info.st_ino, parent_info.st_mode, 0, 0)
     original_fstatvfs = os.fstatvfs
 
     class Function:
@@ -50,8 +69,13 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
             return 0 if self.operation is None else self.operation(*args)
 
     def fstatfs(_fd: int, target: Any) -> int:
+        nonlocal filesystem_checks
+        filesystem_checks += 1
         ctypes.cast(target, ctypes.POINTER(ctypes.c_long))[0] = (
-            0 if case == "wrongfs" else 0x63677270
+            0
+            if (case == "wrongfs" and filesystem_checks == 2)
+            or (case == "reopenwrongfs" and filesystem_checks == 1)
+            else 0x63677270
         )
         return 0
 
@@ -70,9 +94,28 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
         return original_stat(path, *args, **kwargs)
 
     def fake_open(path: Any, flags: int, *args: Any, **kwargs: Any) -> int:
+        nonlocal root_opens
         if path == "/sys/fs/cgroup":
+            root_opens += 1
+            assert states[probe._NEWNS] == 1
+            if root_opens == 1:
+                return original_open(tmp_path, flags)
             return os.dup(sibling_fd if case == "sibling" else owned_fd)
+        if path == group.name and case == "group_changed":
+            return os.dup(sibling_fd)
         return original_open(path, flags, *args, **kwargs)
+
+    def root_owned(info: os.stat_result) -> os.stat_result:
+        values = list(info)
+        values[4:6] = [0, 0]
+        return os.stat_result(values)
+
+    def fake_fstat(fd: int) -> os.stat_result:
+        return root_owned(original_fstat(fd))
+
+    def fake_os_stat(path: Any, *args: Any, **kwargs: Any) -> os.stat_result:
+        info = original_os_stat(path, *args, **kwargs)
+        return root_owned(info) if kwargs.get("dir_fd") is not None else info
 
     def fake_path_open(path: Path, *args: Any, **kwargs: Any) -> Any:
         nonlocal membership_reads
@@ -93,6 +136,10 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
         calls.append((name, args))
         if name == "unshare":
             states[int(args[0])] += 1  # type: ignore[call-overload]
+        if name == "mount" and args[3] == probe._MS_BIND:
+            fd = int(os.fsdecode(args[0]).rsplit("/", 1)[1])
+            info = original_fstat(fd)
+            bound_identities.append((info.st_dev, info.st_ino))
         if (
             case == "reopen"
             and name == "mount"
@@ -108,6 +155,8 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
     monkeypatch.setattr(Path, "stat", fake_stat)
     monkeypatch.setattr(Path, "open", fake_path_open)
     monkeypatch.setattr(os, "open", fake_open)
+    monkeypatch.setattr(os, "fstat", fake_fstat)
+    monkeypatch.setattr(os, "stat", fake_os_stat)
     monkeypatch.setattr(os, "fstatvfs", fake_fstatvfs)
     monkeypatch.setattr(ctypes, "CDLL", lambda *_args, **_kwargs: libc)
     monkeypatch.setattr(probe, "_syscall", syscall)
@@ -115,8 +164,19 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
     monkeypatch.setattr(probe, "_cgroup", lambda: {"state": "PRESENT", "controllers": []})
     monkeypatch.setattr(probe, "_load_artifacts", stop_after_verified)
     try:
+        control = ModuleType("control")
+        control._role_active = lambda _timer: None
+        if case == "parent_changed":
+            parent_identity = (parent_identity[0], parent_identity[1] + 1, *parent_identity[2:])
         result = probe.child(
-            ModuleType("control"), 1, mountpoint, (info.st_dev, info.st_ino), -1, -1, owned_fd
+            control,
+            1,
+            mountpoint,
+            (info.st_dev, info.st_ino),
+            -1,
+            -1,
+            owned_fd,
+            ((), group.name, parent_identity),
         )
         if case in {"owned", "reopen"}:
             assert result.get("private_cgroup") == "CREATED", result.get("failure")
@@ -131,12 +191,21 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
                 "wrongfs": "private cgroup bind filesystem differs from cgroup2",
                 "nonroot": "private cgroup root unavailable",
                 "flags": "private cgroup bind mount flags unavailable",
+                "parent_changed": "reopened cgroup parent identity differs",
+                "group_changed": "reopened cgroup identity differs from owned group",
+                "reopenwrongfs": "reopened cgroup filesystem differs from cgroup2",
             }
             assert result["failure"]["message"] == expected[case]
         assert result["engine"] == "NOT_ATTEMPTED"
-        assert result["namespace_cleanup"] == "PENDING_OWNED_DESCENDANT_RETIREMENT"
-        source = os.fsencode(f"/proc/self/fd/{owned_fd}")
-        assert ("mount", (source, b"/sys/fs/cgroup", None, probe._MS_BIND, None)) in calls
+        binds = [args for name, args in calls if name == "mount" and args[3] == probe._MS_BIND]
+        if case in {"parent_changed", "group_changed", "reopenwrongfs"}:
+            assert not binds
+        else:
+            assert result["namespace_cleanup"] == "PENDING_OWNED_DESCENDANT_RETIREMENT"
+            assert len(binds) == 1
+            assert binds[0][0] != os.fsencode(f"/proc/self/fd/{owned_fd}")
+            group_info = group.stat()
+            assert bound_identities == [(group_info.st_dev, group_info.st_ino)]
         assert not any(name == "mount" and args[0] == b"cgroup2" for name, args in calls)
         assert (sibling / "sentinel").read_bytes() == b"untouched"
     finally:

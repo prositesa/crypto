@@ -61,6 +61,62 @@ def _syscall(libc: Any, name: str, *args: object) -> None:  # noqa: ANN401
         raise OSError(ctypes.get_errno(), name)
 
 
+def _reopen_owned_cgroup(
+    control: ModuleType,
+    timer: int,
+    libc: Any,  # noqa: ANN401 -- Native libc.
+    owned_fd: int,
+    view: tuple[tuple[str, ...], str, tuple[int, int, int, int, int]] | None,
+) -> int:
+    """Open the same owned group through the new mount namespace's cgroup view."""
+    if view is None:
+        raise ProbeError("owned cgroup parent binding unavailable")
+    components, name, expected_parent = view
+    if any(not part or part in {".", ".."} or "/" in part for part in (*components, name)):
+        raise ProbeError("owned cgroup parent binding invalid")
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+    parents: list[int] = []
+    group = -1
+    try:
+        parents.append(os.open("/sys/fs/cgroup", flags))
+        for component in components:
+            control._role_active(timer)  # noqa: SLF001 -- Original protected deadline.
+            parents.append(os.open(component, flags, dir_fd=parents[-1]))
+        parent = os.fstat(parents[-1])
+        parent_id = (parent.st_dev, parent.st_ino, parent.st_mode, parent.st_uid, parent.st_gid)
+        if parent_id != expected_parent or not stat.S_ISDIR(parent.st_mode):
+            raise ProbeError("reopened cgroup parent identity differs")  # noqa: TRY301
+        control._role_active(timer)  # noqa: SLF001 -- Original protected deadline.
+        group = os.open(name, flags, dir_fd=parents[-1])
+        found, held = os.fstat(group), os.fstat(owned_fd)
+        named = os.stat(name, dir_fd=parents[-1], follow_symlinks=False)
+
+        def identity(info: os.stat_result) -> tuple[int, int, int, int, int]:
+            return info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid
+
+        if identity(found) != identity(held) or identity(found) != identity(named):
+            raise ProbeError("reopened cgroup identity differs from owned group")  # noqa: TRY301
+        if not stat.S_ISDIR(found.st_mode) or (found.st_uid, found.st_gid) != (0, 0):
+            raise ProbeError("reopened cgroup ownership refused")  # noqa: TRY301
+        filesystem = ctypes.create_string_buffer(256)
+        libc.fstatfs.argtypes = [ctypes.c_int, ctypes.c_void_p]
+        libc.fstatfs.restype = ctypes.c_int
+        ctypes.set_errno(0)
+        if libc.fstatfs(group, ctypes.byref(filesystem)) != 0:
+            raise OSError(ctypes.get_errno(), "reopened cgroup fstatfs")  # noqa: TRY301
+        if ctypes.c_long.from_buffer(filesystem).value != _CGROUP2_MAGIC:
+            raise ProbeError("reopened cgroup filesystem differs from cgroup2")  # noqa: TRY301
+    except BaseException:  # Close all acquired descriptors and retain the primary.
+        _close_fds((*reversed(parents), group), sys.exception())
+        raise
+    try:
+        _close_fds(tuple(reversed(parents)))
+    except BaseException:  # Do not leak the validated group on parent close failure.
+        _close_fds((group,), sys.exception())
+        raise
+    return group
+
+
 def _verify_bound_cgroup(libc: Any, owned_fd: int) -> None:  # noqa: ANN401 -- Native libc.
     """Check the mounted view against the actual held cgroup before starting Docker."""
     flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
@@ -288,7 +344,7 @@ def _load_artifacts(control: ModuleType) -> ModuleType:
     return module
 
 
-def child(  # noqa: C901, PLR0912, PLR0915 -- One owned diagnostic and cleanup lifetime.
+def child(  # noqa: C901, PLR0912, PLR0913, PLR0915, PLR0917 -- One owned diagnostic and cleanup lifetime.
     control: ModuleType,
     timer: int,
     path: Path,
@@ -296,6 +352,7 @@ def child(  # noqa: C901, PLR0912, PLR0915 -- One owned diagnostic and cleanup l
     engine_fd: int,
     buildx_fd: int,
     owned_cgroup_fd: int,
+    engine_view: tuple[tuple[str, ...], str, tuple[int, int, int, int, int]] | None = None,
 ) -> dict[str, Any]:
     """Called only from the original owned native child, before any daemon exists."""
     membership_fd = os.open(
@@ -328,6 +385,7 @@ def child(  # noqa: C901, PLR0912, PLR0915 -- One owned diagnostic and cleanup l
     cgroup_mounted = False
     private_mounts: list[bytes] = []
     daemon: _Daemon | None = None
+    new_view_fd = -1
     try:
         before = Path("/proc/self/ns/mnt").stat()
         _syscall(libc, "unshare", _NEWNS)
@@ -335,6 +393,7 @@ def child(  # noqa: C901, PLR0912, PLR0915 -- One owned diagnostic and cleanup l
         if (before.st_dev, before.st_ino) == (after.st_dev, after.st_ino):
             raise ProbeError("private mount namespace unchanged")  # noqa: TRY301
         _syscall(libc, "mount", None, b"/", None, _MS_REC | _MS_PRIVATE, None)
+        new_view_fd = _reopen_owned_cgroup(control, timer, libc, owned_cgroup_fd, engine_view)
         meta = path.lstat()
         if not stat.S_ISDIR(meta.st_mode) or (meta.st_dev, meta.st_ino) != identity:
             raise ProbeError("owned mountpoint identity changed")  # noqa: TRY301
@@ -376,7 +435,7 @@ def child(  # noqa: C901, PLR0912, PLR0915 -- One owned diagnostic and cleanup l
         _syscall(
             libc,
             "mount",
-            os.fsencode(f"/proc/self/fd/{owned_cgroup_fd}"),
+            os.fsencode(f"/proc/self/fd/{new_view_fd}"),
             b"/sys/fs/cgroup",
             None,
             _MS_BIND,
@@ -535,6 +594,11 @@ def child(  # noqa: C901, PLR0912, PLR0915 -- One owned diagnostic and cleanup l
     finally:
         primary = sys.exception()
         failures: list[BaseException] = []
+        if new_view_fd >= 0:
+            try:
+                os.close(new_view_fd)
+            except BaseException as error:  # noqa: BLE001 -- Retain descriptor cleanup debt.
+                failures.append(error)
         if daemon is not None:
             try:
                 daemon.close()

@@ -160,7 +160,7 @@ def _child(path: Path, identity: tuple[int, int]) -> dict[str, Any]:  # noqa: C9
     return result
 
 
-def _run_owned(  # noqa: C901, PLR0912, PLR0915 -- One child and retirement lifetime.
+def _run_owned(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One child and retirement lifetime.
     control: Any,  # noqa: ANN401 -- Existing protected Root control.
     timer: int,
     signals: Any,  # noqa: ANN401 -- Existing native owner and handlers.
@@ -169,6 +169,7 @@ def _run_owned(  # noqa: C901, PLR0912, PLR0915 -- One child and retirement life
     *,
     engine_fds: tuple[int, int, int] | None = None,
     engine_group: tuple[int, str, tuple[int, int, int, int, int]] | None = None,
+    engine_view: tuple[tuple[str, ...], str, tuple[int, int, int, int, int]] | None = None,
 ) -> dict[str, Any]:
     """The same fork/pipe/pidfd/subreaper transaction; path is owned by its fixed caller."""
     owner = control._RoleChildren()  # noqa: SLF001 -- Original protected subreaper.
@@ -191,7 +192,9 @@ def _run_owned(  # noqa: C901, PLR0912, PLR0915 -- One child and retirement life
                     namespace = ModuleType("_governed_p6_engine_prerequisite")
                     namespace.__file__ = str(helper)
                     exec(program, namespace.__dict__)  # noqa: S102 -- Compiled protected source.
-                    observations = namespace.child(control, timer, path, identity, *engine_fds)
+                    observations = namespace.child(
+                        control, timer, path, identity, *engine_fds, engine_view
+                    )
                 payload = json.dumps(observations, sort_keys=True, separators=(",", ":")).encode(
                     "ascii"
                 )
@@ -592,6 +595,7 @@ def run_engine(  # noqa: C901, PLR0911, PLR0912, PLR0915 -- One cgroup owner and
             (info.st_dev, info.st_ino),
             engine_fds=(engine_fd, buildx_fd, group_fd),
             engine_group=(parent_fd, name, group_id),
+            engine_view=(components, name, parent_id),
         )
         _retire_mountpoint(path, info, value)
     except BaseException as primary:

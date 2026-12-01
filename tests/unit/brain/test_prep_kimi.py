@@ -98,3 +98,12 @@ def test_required_child_env(name: str, reason: str, value: str | None) -> None:
     else:
         env[name] = value
     assert call_refusal(_settings(_deny_rules()), env=env) == reason
+
+
+def test_configured_hook_refuses_despite_all_tool_denials() -> None:
+    # Pinned Kimi2.1.1 HookDefSchema accepts this event/command pair
+    # (sole member kimi, offset130679224; event list offset130678496).
+    # ExternalHooksRunnerService runs hooks independently of the denied tools.
+    settings = _settings(_deny_rules())
+    settings["hooks"] = [{"event": "UserPromptSubmit", "command": "printf hook-output"}]
+    assert call_refusal(settings, env=_ENV) == "hooks_not_disabled"

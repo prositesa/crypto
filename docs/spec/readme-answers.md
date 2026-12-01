@@ -2,23 +2,23 @@
 
 ## 2026-12-01 — RULES-CONFLICTS-RESOLVED-20261201
 
-The owner (Naji) resolved the conflicting rules the same day. Each item is the latest explicit decision and wins over the sources it names. The software live lock stays: GO LIVE and live writes stay refused until `phase_gate` holds passed rows for phases 1 to 19 (RD-Q-03). The AI never sends orders: the Risk Engine approves and the Execution Engine alone sends. This decision opens no venue write path and no VenueLicence gate.
+This reconciliation indexes the applicable owner decisions. The dates of the underlying decisions and their scoped amendments still govern. RD-Q-03 keeps GO LIVE and live writes locked until phases 1–19 pass. The Risk Engine approves intents and only the Execution Engine submits orders. Venue activation remains separate.
 
 1. RISK-CEILING-INSIDE-USER-20261201. The AI sets its RiskLimitSet only inside a hard ceiling the user sets. It may tighten inside that ceiling and can never exceed or loosen the user's ceiling. This supersedes the reading of UD-17, RD-Q-06 and RD-Q-10 that the AI may loosen with no numeric cap; the RISK_PORTFOLIO RK-01 and RK-08 residuals that a permissive authored set is enforced until STOP LIVE; and any ARCHITECTURE wording of an "AI-authored RiskLimitSet" that let the AI set the ceiling. M§10, M§25 and M§38 stay in force: the ceiling is the user's, the Risk Engine is authoritative, and research does not modify live risk limits. The `risk.limits.*` keys stay class H with AI reach NEVER. Where the engine compares a working value with the user limit, the effective value is the tighter of the two.
 
 2. LIVE-PATH-PAPER-SHADOW-LADDER-20261201. Each version must earn its first-LIVE evidence, including paper and parallel shadow. At USD 1,000 or more, the automatic capital ladder starts at 10%, then rises to 25%, 50% and 100% on the approved criteria. Below USD 1,000 the existing rule permits the full balance after the same evidence and human GO LIVE confirmation (FIRST-LIVE-EVIDENCE-20261113, LIVE-CAPITAL-LADDER-AUTO-20261126).
 
-3. RISK-LIMITS-USER-20261127 and TOTAL-LOSS-PER-VENUE-HWM-20261127 apply per venue. The daily loss limit is 20% on closed trades only. The 25% drawdown blocks new entries and permits automatic recovery under the approved rules. At a 40% loss from that venue's own flow-adjusted equity high, it blocks risk increases until the user resumes it. Open positions retain their stops and risk-reducing management. PR242 changes registry defaults. PR239 carries the corresponding accounting and trip behavior and still needs qualification.
+3. RISK-LIMITS-USER-20261127 and TOTAL-LOSS-PER-VENUE-HWM-20261127 apply per venue. The daily loss limit is 20% on closed trades only. The 25% drawdown blocks new entries and permits automatic recovery under the approved rules. At a 40% loss from that venue's own flow-adjusted equity high, it blocks risk increases until the user resumes it. Open positions retain their stops and risk-reducing management.
 
 4. VENUES-FOUR-FUTURES-DEFAULT-20261201. The trading scope on Binance, OKX, Bybit and Kraken is limited to USDT- and USDC-margined perpetual futures (FUTURES-ONLY-BUILD-20261127). Which venue to enable after Binance remains open (VENUE-AFTER-BINANCE-OPEN-20261201). OKX, Bybit and Kraken trading stay disabled.
 
-5. SHADOW-PARALLEL-PAPER-20261201. SHADOW is parallel paper only and never touches the real account. It sends no order, no `order/test` and no listenKey, and it does not read the real account. This fixes AR-P-13 and aligns LEARNING_RESEARCH and the M§53 row in RULES-PRECEDENCE.
+5. SHADOW-PARALLEL-PAPER-20261201. SHADOW uses public market data and its own simulated account in parallel. It sends no private account read, order, `order/test` or listenKey request.
 
-6. VOID-SOAK-GATES-STRUCK-20261201. Struck as product gates, and no longer written as current exit criteria: AR-P-06's 10-day entry-test days (`auth_soak_days`) and lock tests (`lockdown_violations` and the PRB lock probes as gates); AR-P-13's 7 paper soak days (`paper_soak_days`); AR-P-18's L1-L3 isolation levels and the long GO LIVE pack. They were already void as additions (RULES-PRECEDENCE, 2026-10-10). M§84 and M§85 remain: a formal exit still waits until the previous phase's tests pass.
+6. VOID-SOAK-GATES-STRUCK-20261201. The prior void table removes the old P6 ten-day soak and PRB probe gates, the P13 seven-day soak and the P18 L1–L3 levels and extended GO LIVE package. Real OS isolation and key protection still require their allocated tests. Each formal exit waits for its predecessor (M§84, M§85).
 
-7. GOLIVE-ONE-PRESS-20261201. GO LIVE is one press of the button, with no typed phrase. The key facts stay displayed beside the button (the M§77 amendment of 2026-10-15). This fixes AR-P-17. No code or test may require the phrase LIVE TRADING CONFIRMATION.
+7. GOLIVE-ONE-PRESS-20261201. One human button press confirms GO LIVE. The M§77 facts appear beside the button. A typed phrase is outside this confirmation (M§77 amendment of 2026-10-15).
 
-8. P7-CLAUDE-ONLY-ACCEPTANCE-20261201. Phase 7 closes with Claude-only router acceptance (SIMPLIFY-P6-P7-P8). The ARCHITECTURE "AR-P-07 and AR-P-08 alignment" note no longer says the two phases share one B12 cycle of Claude, then Gemini.
+8. P7-CLAUDE-ONLY-ACCEPTANCE-20261201. Claude is the sole provider in Phase 7 router acceptance on test3 (SIMPLIFY-P6-P7-P8, P7-RESUME-TEST3-20261201). Phase 6 acceptance and the other applicable Phase 7 exit rows still precede formal closure.
 
 9. PHASES-PARALLEL-BUILD-SEQUENTIAL-EXIT-20261201. Authorized work can proceed in parallel. P7-RESUME-TEST3-20261201 specifically resumes Phase 7 source work on test3 alongside Phase 6. Other starts follow their recorded phase assignments, including PHASES-IN-ORDER-20261127 and the Phase 12 lab. Formal exits stay sequential (M§84).
 

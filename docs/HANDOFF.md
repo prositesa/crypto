@@ -8,7 +8,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- PR242 audit (Codex e4de / win-naji). PR239 owns the risk engine and its tests. The a382b48c09 + 1794755e84 merge conflicts in HANDOFF and test_paper_guard_wiring.py. P6 must prove lost-record and partial-fill protection before exchange-key entry (main 5e60558ca9). P6 docs cleanup includes RK-L11/L13, the signed SHADOW probe in AR-RV-03 and EXECUTION's adapter description, and the glossary's typed GO LIVE phrase. The next venue remains open.
+- PR242 / TO P6 Root (Codex e4de, win-naji). Prove lost-record and partial-fill protection before any exchange key (main 5e60558ca9). Proposed four-doc cleanup passes `git apply --check` on f82c8510f6: `.cache/integration/pr242-owner-docs/p6-docs.patch` (SHA-256 0a32e846c462685b96b7d5f0808200a4bb1d04790e3401ad8d592317c722ca89). Integration with PR239 1794755e84 conflicts in HANDOFF and test_paper_guard_wiring.py. QUAL-PR242-F82C85-XB stopped at pre-gate on three P5 evidence pins and the branch-only decisions section. The next venue remains open.
 
 
 

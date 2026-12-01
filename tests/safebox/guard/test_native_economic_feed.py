@@ -1,6 +1,7 @@
 """Native guard reads, its actual journal and FULL economics form one independent producer."""
 
 import json
+from contextlib import closing
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -13,7 +14,6 @@ from tests.safebox.gate.fakes import BOOT_A, BOOT_B, FakeClock, own_id
 from tests.safebox.guard import support
 from tests.safebox.guard.test_shell import world
 from trader_safebox.gate.journal import Journal, WriteAction, WriteKey, WriteState
-from trader_safebox.guard.accounting import PoolBalance
 from trader_safebox.guard.closed_results import (
     AllocatorState,
     Instrument,
@@ -21,11 +21,11 @@ from trader_safebox.guard.closed_results import (
     encode_state,
 )
 from trader_safebox.guard.economic_state import EconomicStore, control_of
-from trader_safebox.guard.money import Side, exact_decimal
-from trader_safebox.guard.shell import GuardShell, ReadAnswer, ReadRow
-from trader_safebox.guard.view import PositionRead
+from trader_safebox.guard.money import exact_decimal
+from trader_safebox.guard.shell import GUARD_READS, GuardShell, ReadAnswer, ReadRow
+from trader_safebox.guard.view import ReadKind, parse_equity
 from trader_safebox.ledger import Ledger
-from trader_safebox.wire import Family, MarginMode, Venue
+from trader_safebox.wire import Family, Venue
 
 D = Decimal
 F = Fraction
@@ -50,10 +50,13 @@ class NativeReader:
     rows: dict[str, list[dict[str, object]]]
     orders: dict[str, str] = field(default_factory=lambda: {"o1": ENTRY, "o2": EXIT})
     requests: list[ReadRow] = field(default_factory=list)
+    positions: bytes = b""
 
     def read(self, venue: Venue, row: ReadRow) -> ReadAnswer:
         assert venue is self.venue
         self.requests.append(row)
+        if row.path == GUARD_READS[venue][ReadKind.POSITIONS].path:
+            return ReadAnswer(200, self.positions)
         if row.path == "/fapi/v1/order":
             body: object = {
                 "symbol": row.params["symbol"],
@@ -485,6 +488,7 @@ def make_shell(
     closed: Fraction,
     *,
     deposit: bool = False,
+    observe_transfer: bool = False,
 ) -> GuardShell:
     rig = support.rig(venue)
     item = rig.runtime.venues[venue]
@@ -519,31 +523,22 @@ def make_shell(
         economic_store=store,
         ownership=journal,
     )
-    rig.clock.advance(3)
-    wallet = exact_decimal(200 - 3 - 10 * closed - F(1, 2) + (50 if deposit else 0))
-    if item.flex is None:
-        item.pools = (PoolBalance(pool_id=asset, wallet_usd=wallet, margin_balance_usd=wallet),)
-    else:
-        item.flex = replace(
-            item.flex, collateral_value=wallet, margin_equity=wallet, balance_value=wallet
-        )
-    item.equity_at_ns = item.positions_at_ns = rig.clock.now_ns
-    item.positions = (
-        {}
-        if closed == 1
-        else {
-            symbol: PositionRead(
-                symbol=symbol,
-                side=Side.LONG,
-                qty=exact_decimal(1 - closed),
-                entry=D(100),
-                liquidation=D(90),
-                margin_usd=D(5),
-                leverage=10,
-                margin_mode=MarginMode.ISOLATED,
-            )
-        }
-    )
+    rig.clock.advance(4 if deposit else 3)
+    peer = rig.fakes[venue]
+    wallet = exact_decimal(200 - 3 - 10 * closed - F(1, 2))
+    if observe_transfer:
+        # Read the untransferred wallet after the final fill/fee. The transfer occurs
+        # in this native millisecond, followed by a separate funded account reading.
+        peer.balance = wallet
+        item.equity_read(parse_equity(venue, peer.equity_body()), rig.clock.now_ns)
+        rig.clock.advance(0.0002)
+    peer.balance = wallet + (50 if deposit else 0)
+    item.equity_read(parse_equity(venue, peer.equity_body()), rig.clock.now_ns)
+    if closed != 1:
+        contracts = (1 - closed) / instrument.quantity_multiplier
+        peer.open(symbol, str(exact_decimal(contracts)), "100", leverage=10, liq="90")
+    reader.positions = peer.positions_body().encode("ascii")
+    assert shell.read_kind(venue, ReadKind.POSITIONS, rig.clock.now_ns)
     return shell
 
 
@@ -629,35 +624,37 @@ def test_native_closed_net_fast_cash_and_original_lineage_survive_actual_restart
 ) -> None:
     gate_path = tmp_path / "gate"
     gate_path.mkdir(mode=0o700)
-    journal = Journal(gate_path, boot_id=BOOT_A, clock=FakeClock())
-    segment, symbol, _asset = NATIVE[venue]
-    for client in (ENTRY, EXIT):
-        key = WriteKey(venue.value, segment, symbol, client)
-        journal.record(key, client, WriteState.INTENT, action=WriteAction.PLACE)
-        journal.record(
-            key, client, WriteState.SENT, action=WriteAction.PLACE, status=200, body="{}"
-        )
     path = tmp_path / "sbox.db"
-    ledger = Ledger(path, clock=FakeClock())
-    store = EconomicStore(ledger)
-    store.entry_signing(venue, segment, symbol, ENTRY, arming=True)
-    reader = packets(venue, support.NOW_NS // MS, closed)
-    if deposit:
-        add_deposit(reader, support.NOW_NS // MS + 3000, closed)
-    shell = make_shell(venue, reader, store, journal, closed, deposit=deposit)
-    run_history_window(shell, reader)
-    day = support.NOW_NS // 86_400_000_000_000
-    expected = (-13 * closed - F(1, 2), -3 - 10 * closed - F(1, 2))
-    assert store.day_result(venue, day) == expected
-    assert not shell.runtime.venues[venue].economic_source_pending
-    assert_funded_nav(shell, venue, expected[1], deposit=deposit)
-    item = shell.runtime.venues[venue]
-    before = store.load(venue)
-    assert before is not None
-    assert before.allocator is not None
-    assert len(decode_state(dict(before.allocator)).positions) == (0 if closed == 1 else 1)
-    ledger.close()
-    journal.close()
+    with (
+        closing(Journal(gate_path, boot_id=BOOT_A, clock=FakeClock())) as journal,
+        closing(Ledger(path, clock=FakeClock())) as ledger,
+    ):
+        segment, symbol, _asset = NATIVE[venue]
+        for client in (ENTRY, EXIT):
+            key = WriteKey(venue.value, segment, symbol, client)
+            journal.record(key, client, WriteState.INTENT, action=WriteAction.PLACE)
+            journal.record(
+                key, client, WriteState.SENT, action=WriteAction.PLACE, status=200, body="{}"
+            )
+        store = EconomicStore(ledger)
+        store.entry_signing(venue, segment, symbol, ENTRY, arming=True)
+        reader = packets(venue, support.NOW_NS // MS, closed)
+        if deposit:
+            add_deposit(reader, support.NOW_NS // MS + 4000, closed)
+        shell = make_shell(
+            venue, reader, store, journal, closed, deposit=deposit, observe_transfer=deposit
+        )
+        run_history_window(shell, reader)
+        day = support.NOW_NS // 86_400_000_000_000
+        expected = (-13 * closed - F(1, 2), -3 - 10 * closed - F(1, 2))
+        assert store.day_result(venue, day) == expected
+        assert not shell.runtime.venues[venue].economic_source_pending
+        assert_funded_nav(shell, venue, expected[1], deposit=deposit)
+        item = shell.runtime.venues[venue]
+        before = store.load(venue)
+        assert before is not None
+        assert before.allocator is not None
+        assert len(decode_state(dict(before.allocator)).positions) == (0 if closed == 1 else 1)
     ledger = Ledger(path, clock=FakeClock())
     journal = Journal(gate_path, boot_id=BOOT_B, clock=FakeClock())
     try:

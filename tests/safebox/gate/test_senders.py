@@ -73,6 +73,8 @@ from trader_safebox.gate.server import (
     Undelivered,
 )
 from trader_safebox.gate.weight import RateBook, WeightBook
+from trader_safebox.guard.shell import GUARD_READS, SignedGuardReader
+from trader_safebox.guard.view import ReadKind, parse_kraken_maker_protected
 from trader_safebox.sign import SigningRefusedError
 from trader_safebox.vault.keys import KeyAlgorithm, KeyManager, SigningKey
 from trader_safebox.venues import CanonicalRequest, Kind
@@ -421,6 +423,46 @@ def test_internal_catalog_unknown_or_invalid_byte_budget_sends_nothing(
         assert plain.connections == 0
     finally:
         pool.stop()
+
+
+@pytest.mark.parametrize("extra_byte", [False, True])
+def test_kraken_scheduled_instruments_without_economic_cap_keeps_rpc_limit(
+    certs: Certs, extra_byte: bool
+) -> None:
+    instrument = b'{"symbol":"PF_XBTUSD","tradeable":true,"makerProtectionMillis":100}'
+    catalog = b'{"result":"success","instruments":[' + instrument + b"]}"
+    body = catalog.ljust(32_769, b" ") if extra_byte else catalog
+    request = catalog_request(Venue.KRAKEN)
+    server = HttpsFake(certs, lambda _seen: (200, [], body))
+    pool = read_pool()
+    clock = FakeClock()
+    try:
+        reader = SignedReader(
+            keys=keys(),
+            opener=opener_for(certs, {request.host: server.port}, clock),
+            pool=pool,
+            nonces=Nonces(),
+        )
+        guard = SignedGuardReader(
+            reader=reader,
+            clocks=known_clocks(clock),
+            weights=WeightBook(),
+            clock=clock,
+            catalog_reader=reader,
+        )
+        ordinary = GUARD_READS[Venue.KRAKEN][ReadKind.BRACKETS]
+        assert guard.read(Venue.KRAKEN, replace(ordinary, economic_catalog=True)) is None
+        assert not server.requests()
+        result = guard.read(Venue.KRAKEN, ordinary)
+        assert len(server.requests()) == 1
+        if extra_byte:
+            assert result is None
+        else:
+            assert result is not None
+            assert parse_kraken_maker_protected(result.body) == frozenset({"PF_XBTUSD"})
+    finally:
+        pool.stop()
+        server.stop()
 
 
 def test_catalog_capacity_does_not_raise_write_response_bound(certs: Certs) -> None:

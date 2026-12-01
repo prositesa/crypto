@@ -34,16 +34,16 @@ imported read-only from ``test_crash_day_faults`` with its ``check_*`` functions
 pair becomes the 4 events of ``manage_campaign.worst_intrabar_path``. PM-1's liquidation facts are
 Phase 4's: ``manage_liquidation.liquidation_reading`` of the position's ``MarginInputs`` (the
 SYNTHETIC USD-M table of ``test_liquidation_binding``, ISOLATED, B = 3), read once at entry and
-attached by ``with_liquidation`` (no funding settles inside any window). PM-7's cluster share is
-an explicit SYNTHETIC input, supplied once.
+attached by ``with_liquidation`` (no funding settles inside any window). A thesis-invalidated
+review reduction is an explicit SYNTHETIC input, supplied once through ``ReviewDirective``.
 
 The faults, by replay (every OP18 fault fires on some day; latency and slippage x10 on every port
 call and fill):
 
 * X-M1 long: a 429 burst on the break-even stop and a 503 burst on the first status read; a
-  cluster reduction after the stop is confirmed; the crash crosses the stop inside the 30 s gap.
+  review reduction after the stop is confirmed; the crash crosses the stop inside the 30 s gap.
 * X-M1 short: -2021 on the first stop placement (the break-even is decided again and placed).
-* X-M2 long: the break-even stop and a cluster reduction in one decision; the stop is confirmed
+* X-M2 long: the break-even stop and a review reduction in one decision; the stop is confirmed
   in its submit reply, so the handle re-prepares the reduction at the new version before it
   sends it (OP16/PP-8, ``_send_decided``); that reduction's reply is lost (503) and the first
   status read meets a 503 burst.
@@ -66,7 +66,7 @@ has a mutant below that turns it RED on the real data (lesson 81).
 
 Protection first on recover (OP18 "protection comes first on recovery") has its subjects in the
 two extra X-M2 long replays (``SUBJECTS``). In both, one evaluation at +1R (10:56:40, the mark
-high of the 10:56 bar) decides the break-even stop and the cluster reduction, the stop first
+high of the 10:56 bar) decides the break-even stop and the review reduction, the stop first
 (``manage_eval._assemble``); the handle sends the stop, its reply is lost and the reduction stays
 PREPARED, so one recover reads the stop and the reduction together. Traced cause (static, no
 run) of the two paths, read from ``PositionManager.recover`` (with ``_unsent_fate`` and
@@ -92,7 +92,9 @@ pins that the golden replays include these two stop-before-reduction subjects;
 mutant ``_ReductionFirstOnRecover`` turns the check RED on each.
 
 This is HOST evidence only: no SimExchange, no real ExecEngine or kill harness, no router, and not
-OP18 acceptance. Prices are CAPTURED; positions, faults, ATRs and cluster shares are SYNTHETIC.
+OP18 acceptance. Prices are CAPTURED; positions, faults, ATRs and review reductions are SYNTHETIC.
+K19's review-producer migration retains the old numeric/recovery pins for official Linux
+remeasurement; their values are UNMEASURED on this changed producer until that run completes.
 """
 
 import asyncio
@@ -119,6 +121,7 @@ from tests.integration.campaigns.test_crash_day_faults import (
     CampaignRun,
     FaultPlan,
     VenueFaultError,
+    _evaluation_kinds,
     _ExchangeClock,
     _FaultPort,
     _faults_fired,
@@ -126,6 +129,7 @@ from tests.integration.campaigns.test_crash_day_faults import (
     _journalled_actions,
     _journalled_commands,
     _patched_decide,
+    _reduction_review,
     _ReductionFirstOnRecover,
     _RefireOnRecover,
     _settle,
@@ -157,7 +161,6 @@ from trader_domain.clock import NS_PER_MS, ManualClock, utc_datetime_from_ns
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.manage_campaign import (
     MarkPathEvent,
-    PathLeg,
     PathObservation,
     worst_intrabar_path,
 )
@@ -171,7 +174,6 @@ from trader_domain.manage_liquidation import (
 from trader_domain.manage_vocab import (
     REASON_CATEGORY,
     STYLE_OF,
-    ClusterPolicy,
     ExitProfile,
     ManageAction,
     ManageDecision,
@@ -212,8 +214,8 @@ COST_RT: Final = D("0.0012")
 """The relative spread and the round-trip cost of ``support.make_facts``."""
 HOLD_NS: Final = 24 * HOUR_NS
 """A hard time stop no window reaches (every window is at most 150 bars)."""
-CLUSTER_SHARE: Final = D("0.3")
-"""The SYNTHETIC PM-7 cluster reduction share, supplied once."""
+REVIEW_SHARE: Final = D("0.3")
+"""The SYNTHETIC thesis-invalidated review reduction share, supplied once."""
 
 Rows = tuple[tuple[int, tuple[str, ...]], ...]
 """One day's rows: the open time and the 8 price texts (trade o h l c, mark o h l c)."""
@@ -247,7 +249,7 @@ DAYS: Final = (XM1, XM2, XM3)
 
 
 class ReduceWhen(StrEnum):
-    """When the replay supplies its one SYNTHETIC cluster reduction share."""
+    """When the replay supplies its one SYNTHETIC thesis-invalidated review reduction."""
 
     NEVER = "NEVER"
     AT_ONE_R = "AT_ONE_R"
@@ -321,11 +323,11 @@ XM2_LONG: Final = Replay(
     fills=("REDUCE", "STOP"),
     faults=frozenset({"503_lost", "503_status"}),
     exits=(ManageAction.REDUCE, ManageAction.REDUCE),
-    reasons=frozenset({ManageReason.BREAK_EVEN, ManageReason.CLUSTER_DRIFT_REDUCE}),
+    reasons=frozenset({ManageReason.BREAK_EVEN, ManageReason.REVIEW_INVALIDATED}),
     recovers=frozenset({(ManageAction.REDUCE,)}),
     liquidating=True,
 )
-"""The X-M2 long. Its position, window and +1R cluster reduction are shared by the two
+"""The X-M2 long. Its position, window and +1R review reduction are shared by the two
 protection-first subjects below, which change only the faults and what they pin: the break-even
 stop (39071.70) and the reduction (0.150 of 0.500, leaving 0.350, far above the 0.001 minimum)
 are decided at 10:56:40, and the crash takes the mark through the break-even stop at 11:18:20.
@@ -358,7 +360,7 @@ REPLAYS: Final = {
             fills=("REDUCE", "STOP"),
             faults=frozenset({"429", "503_status"}),
             exits=(ManageAction.REDUCE,),
-            reasons=frozenset({ManageReason.BREAK_EVEN, ManageReason.CLUSTER_DRIFT_REDUCE}),
+            reasons=frozenset({ManageReason.BREAK_EVEN, ManageReason.REVIEW_INVALIDATED}),
             recovers=frozenset({(ManageAction.TIGHTEN_STOP,)}),
             stop_fill_in_gap=True,
             liquidating=True,
@@ -597,7 +599,6 @@ def _managed_trade(replay: Replay, *, fill_ns: int) -> ManagedTrade:
         time_stop=TimeStopSpec(
             hard_hold_ns=replay.hold_ns, soft_fraction=D(1), soft_mfe_r=ZERO, expiry_close_ns=None
         ),
-        cluster=ClusterPolicy(auto_reduce=replay.reduce_when is not ReduceWhen.NEVER),
     )
     return ManagedTrade(
         trade_ref=TRADE_ID,
@@ -610,9 +611,7 @@ def _managed_trade(replay: Replay, *, fill_ns: int) -> ManagedTrade:
     )
 
 
-def _facts(
-    replay: Replay, event: MarkPathEvent, reading: LiquidationReading, share: Decimal | None
-) -> ManageFacts:
+def _facts(replay: Replay, event: MarkPathEvent, reading: LiquidationReading) -> ManageFacts:
     return with_liquidation(
         make_facts(
             now_ns=event.at_ms * NS_PER_MS,
@@ -620,7 +619,6 @@ def _facts(
             atr=replay.atr,
             spread=SPREAD,
             cost_rt=COST_RT,
-            cluster_reduce=share,
         ),
         reading,
     )
@@ -643,7 +641,7 @@ class CrashRun:
     stop_fills_ms: list[int] = field(default_factory=list)
     """The exchange time of every event at which the venue's stop fired."""
     share_at_ms: int | None = None
-    """The exchange time of the event that carried the cluster share."""
+    """The exchange time of the event that delivered the scheduled review reduction."""
 
 
 @dataclass(slots=True, kw_only=True)
@@ -656,10 +654,8 @@ class _Drive:
     sequence: int = 0
 
 
-def _cluster_share(
-    drive: _Drive, event: MarkPathEvent, current: ManagementRecord
-) -> Decimal | None:
-    """The replay's one cluster share, at the event its ``reduce_when`` names."""
+def _review_share(drive: _Drive, event: MarkPathEvent, current: ManagementRecord) -> Decimal | None:
+    """The replay's one review reduction, at the event its ``reduce_when`` names."""
     replay = drive.replay
     if replay.reduce_when is ReduceWhen.NEVER or drive.crash.share_at_ms is not None:
         return None
@@ -670,14 +666,31 @@ def _cluster_share(
         due = current.state.stop != replay.stop
     if not due:
         return None
-    drive.crash.share_at_ms = event.at_ms
-    return CLUSTER_SHARE
+    return REVIEW_SHARE
 
 
 async def _evaluate(drive: _Drive, event: MarkPathEvent, current: ManagementRecord) -> None:
-    """One management evaluation; a venue fault is followed by recover until settled."""
+    """Retain the closed bar, then deliver its scheduled review separately when needed."""
+    share = _review_share(drive, event, current)
+    for kind in _evaluation_kinds(event, share):
+        current = drive.manager.snapshot(TRADE_ID)
+        if current.closed:
+            break
+        if kind is EventKind.REVIEW:
+            drive.crash.share_at_ms = event.at_ms
+        await _evaluate_kind(drive, event, current, kind=kind, share=share)
+
+
+async def _evaluate_kind(
+    drive: _Drive,
+    event: MarkPathEvent,
+    current: ManagementRecord,
+    *,
+    kind: EventKind,
+    share: Decimal | None,
+) -> None:
+    """One supported management event; a venue fault is followed by recovery until settled."""
     replay, port, run = drive.replay, drive.port, drive.crash.run
-    share = _cluster_share(drive, event, current)
     drive.sequence += 1
     sequence = drive.sequence
     ref = f"{replay.name}:{sequence}"
@@ -690,10 +703,13 @@ async def _evaluate(drive: _Drive, event: MarkPathEvent, current: ManagementReco
                 trade_ref=TRADE_ID,
                 sequence=sequence,
                 event_ref=ref,
-                kind=EventKind.CLOSED_BAR if event.leg is PathLeg.CLOSE else EventKind.MARK,
+                kind=kind,
                 expected_state_ver=current.state.state_ver,
-                facts=_facts(replay, event, drive.crash.reading, share),
+                facts=_facts(replay, event, drive.crash.reading),
                 availability=ExecutionAvailability.ACTIVE,
+                review=_reduction_review(share, current.state.state_ver)
+                if kind is EventKind.REVIEW
+                else None,
             )
         )
     except VenueFaultError:
@@ -774,7 +790,6 @@ async def _replay_async(
         bars=(),
         liquidation=reading.facts.price,
         plan=replay.plan,
-        auto_reduce=replay.reduce_when is not ReduceWhen.NEVER,
     )
     run = CampaignRun(campaign=campaign, port=port, journal=journal, record=record)
     crash = CrashRun(replay=replay, run=run, reading=reading, fill_ms=fill_ms)
@@ -963,7 +978,7 @@ def test_protection_first_has_subjects_in_the_product_replays() -> None:
 
 @pytest.mark.parametrize("name", SUBJECTS)
 def test_recover_reads_the_stop_before_the_reduction_of_its_decision(name: str) -> None:
-    """One evaluation at +1R decides the break-even stop and the cluster reduction; the handle
+    """One evaluation at +1R decides the break-even stop and the review reduction; the handle
     sends the stop, the venue answers it and the reply is lost; ONE recover then reads the stop,
     then the reduction, then sends a reduction that fills. REJECTED keeps ``state_ver``, so the
     reduction goes out under its own id; COMPLETED bumps it, so the stale reduction ends and its
@@ -982,7 +997,7 @@ def test_recover_reads_the_stop_before_the_reduction_of_its_decision(name: str) 
     assert commands[stop].state_ver == commands[decided].state_ver == 0
     assert commands[stop].step.stop == D("39071.70")
     assert commands[decided].step.quantity == D("0.150")
-    assert commands[decided].intent.reduce_fraction == CLUSTER_SHARE
+    assert commands[decided].intent.reduce_fraction == REVIEW_SHARE
     # The handle sent the stop only; the venue answered it, then the reply was lost (503).
     lost = _first(log, op="submit", intent_id=stop)
     answered = _first(log, op="outcome", intent_id=stop)

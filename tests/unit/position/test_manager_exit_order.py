@@ -50,12 +50,13 @@ from tests.unit.position.test_manager_recover import (
     SHARE,
     SHORTER_NS,
     _CancelBeforeClose,
-    _cluster_trade,
     _commands,
     _first_completing,
     _first_holding,
     _GroupedRecover,
     _ids,
+    _reduction_trade,
+    _review_reduction,
     _TransportError,
 )
 from tests.unit.position.test_manager_runtime import (
@@ -79,7 +80,7 @@ from trader.positions.manager import (
 )
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.manage_eval import tighten_state_stop
-from trader_domain.manage_vocab import ClusterPolicy, ManageAction
+from trader_domain.manage_vocab import ManageAction
 from trader_domain.risk_intent import IntentAction, TradeIntent
 from trader_domain.risk_ports import GateAnswer
 
@@ -652,12 +653,12 @@ STALE_FALLBACK = "the fallback stop did not reach the port at the version the CL
 AFTER_FLAT = "a request reached the port after the position was flat"
 
 
-def _one_r_with_a_cluster_share() -> ManagementEvent:
-    """A mark at +1.25R one hour after the fill with the PM-7 share 0.3: PM-8 decides the
+def _one_r_with_review_reduction() -> ManagementEvent:
+    """A mark at +1.25R one hour after the fill with a validated review share 0.3: PM-8 decides the
     break-even stop (100.27), then a REDUCE of 3 of the 10 held, then the one trailing order when
     the profile places one and it is not placed yet."""
     event = _event(mark="102.5")
-    return replace(event, facts=replace(event.facts, cluster_reduce=SHARE))
+    return _review_reduction(event)
 
 
 def _deadline_at_one_r() -> ManagementEvent:
@@ -714,9 +715,9 @@ def _golden_reduction_after_a_confirmed_stop(manager_type: type[PositionManager]
 
     async def scenario() -> None:
         manager, clock, venue, journal = await _opened(
-            manager_type, _cluster_trade(), now=ONE_HOUR_IN_NS
+            manager_type, _reduction_trade(), now=ONE_HOUR_IN_NS
         )
-        result = await manager.handle(_one_r_with_a_cluster_share())
+        result = await manager.handle(_one_r_with_review_reduction())
         stop, reduction = _decided_in_handle(journal, [TIGHTEN_STOP, REDUCE])
         assert stop.step.stop == BREAK_EVEN
         assert reduction.step.quantity == D(3)
@@ -778,11 +779,11 @@ def _golden_trail_after_a_partial_reduction(manager_type: type[PositionManager])
     (version 2)."""
 
     async def scenario() -> None:
-        trade = replace(_trade(), profile=make_profile(cluster=ClusterPolicy(auto_reduce=True)))
+        trade = replace(_trade(), profile=make_profile())
         manager, _, venue, journal = await _opened(manager_type, trade, now=ONE_HOUR_IN_NS)
         venue.acknowledge = TIGHTEN_STOP
         venue.partial = (REDUCE, PARTIAL_REDUCTION)
-        result = await manager.handle(_one_r_with_a_cluster_share())
+        result = await manager.handle(_one_r_with_review_reduction())
         stop, reduction, trail = _decided_in_handle(journal, [TIGHTEN_STOP, REDUCE, ADD_TRAIL])
         assert reduction.step.quantity == D(3)
         assert _sent(venue) == [(TIGHTEN_STOP, 0), (REDUCE, 0), (ADD_TRAIL, 1)], STALE_TRAIL
@@ -1003,10 +1004,10 @@ async def _not_sent_runtime(
         journal=journal,
         stop_interval_ns=INTERVAL_NS,
     )
-    await manager.open(_cluster_trade() if action is REDUCE else _trade())
+    await manager.open(_reduction_trade() if action is REDUCE else _trade())
     if action is REDUCE:
         event = _event(mark="100")
-        event = replace(event, facts=replace(event.facts, cluster_reduce=SHARE))
+        event = _review_reduction(event)
     else:
         clock.now = FILL_NS + HOLD_NS
         event = (
@@ -1321,13 +1322,13 @@ def test_concurrent_recovery_never_sends_a_dependent_step_while_first_attempt_ru
             journal=journal,
             stop_interval_ns=INTERVAL_NS,
         )
-        await manager.open(_trade() if first_action is CLOSE else _cluster_trade())
+        await manager.open(_trade() if first_action is CLOSE else _reduction_trade())
         if first_action is CLOSE:
             clock.now = FILL_NS + HOLD_NS
             event = _deadline_with_a_working_entry()
             actions = [CLOSE, CANCEL_ENTRY]
         else:
-            event = _one_r_with_a_cluster_share()
+            event = _one_r_with_review_reduction()
             actions = [TIGHTEN_STOP, REDUCE]
         deciding = await _begin_order_attempt(
             manager, event, blocker, venue, requeue_first=requeue_first

@@ -549,10 +549,7 @@ def _book(holdings: Sequence[Holding]) -> dict[str, ClusterBinding]:
     """The PM-7 binding of each holding in one round-price P4 book of them all."""
     legs = tuple(Leg(holding.coin, BOOK_UNITS, side=holding.side) for holding in holdings)
     metrics = book_of(legs)
-    return {
-        holding.label: bound(metrics, leg, legs)
-        for holding, leg in zip(holdings, legs, strict=True)
-    }
+    return {holding.label: bound(metrics, leg) for holding, leg in zip(holdings, legs, strict=True)}
 
 
 def _bindings(holdings: Sequence[Holding]) -> dict[str, ClusterBinding]:
@@ -561,7 +558,6 @@ def _bindings(holdings: Sequence[Holding]) -> dict[str, ClusterBinding]:
     found |= _book([holding for holding in holdings if holding.role == TWIN])
     for label, binding in found.items():
         assert not binding.cluster_cap_drift, f"fixture: {label} drifted"
-        assert binding.cluster_reduce is None, f"fixture: {label} reduced"
     return found
 
 

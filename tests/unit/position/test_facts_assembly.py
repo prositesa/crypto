@@ -44,7 +44,7 @@ from tests.unit.position.support import (
     make_state,
     reading,
 )
-from tests.unit.position.test_cluster_binding import Leg, book_of, ranks
+from tests.unit.position.test_cluster_binding import Leg, book_of
 from tests.unit.position.test_liquidation_binding import BUFFER, SHORT_STOP, TABLE
 from tests.unit.position.test_liquidation_binding import _inputs as margin_of
 from tests.unit.position.test_manager_runtime import _runtime, _trade
@@ -59,7 +59,6 @@ from trader_domain.manage_cluster import (
     ClusterUnknown,
     ClusterUnknownReason,
     bind_cluster,
-    member_key,
 )
 from trader_domain.manage_eval import decide_manage
 from trader_domain.manage_facts import (
@@ -129,16 +128,12 @@ def observation(**changes: Any) -> MarketObservation:
     return replace(base, **changes)
 
 
-def book(
-    metrics: BookMetrics | None, legs: tuple[Leg, ...] = (), *, auto_reduce: bool = False
-) -> BookInputs:
-    return BookInputs(
-        metrics=metrics, limits=LIMITS, remaining_r=ranks(legs), auto_reduce=auto_reduce
-    )
+def book(metrics: BookMetrics | None) -> BookInputs:
+    return BookInputs(metrics=metrics, limits=LIMITS)
 
 
-def book_with(*legs: Leg, auto_reduce: bool = False) -> BookInputs:
-    return book(book_of(legs), legs, auto_reduce=auto_reduce)
+def book_with(*legs: Leg) -> BookInputs:
+    return book(book_of(legs))
 
 
 def assemble(
@@ -182,7 +177,6 @@ def _golden_long_with_two_cluster_longs() -> None:
     assert facts == make_facts(
         cluster_longs=2,
         cluster_cap_drift=False,
-        cluster_reduce=None,
         liquidation=LiquidationFacts(price=D("90.91"), buffer=BUFFER),
     )
 
@@ -235,35 +229,18 @@ def test_every_market_field_is_the_observations() -> None:
         assert getattr(facts, field.name) == getattr(seen, field.name), field.name
 
 
-def test_a_cap_drift_with_auto_reduce_gives_this_positions_share() -> None:
-    """BTC 20 + ETH 80 + SOL 10 = 110 USD against the cap 100: an excess of 10. BTC's remaining
-    R per unit of contribution (-0.5 / 20) is the worst, so it takes the whole excess: 10 / 20."""
-    legs = (
-        replace(BTC_LONG, remaining_r=D("-0.5")),
-        Leg("ETH", D("8.000"), mark=D("105.00"), remaining_r=D("0.4")),
-        Leg("SOL", D("2.000"), remaining_r=D("0.2")),
-    )
-    inputs = book_with(*legs, auto_reduce=True)
+def test_a_cap_drift_carries_actual_cluster_facts_without_a_reduction_share() -> None:
+    """BTC 20 + ETH 80 + SOL 10 = 110 USD against P4's cap of 100."""
+    legs = (BTC_LONG, Leg("ETH", D("8.000"), mark=D("105.00")), Leg("SOL", D("2.000")))
+    inputs = book_with(*legs)
     facts = _facts(assemble(inputs=inputs))
-    assert (facts.cluster_longs, facts.cluster_cap_drift, facts.cluster_reduce) == (
-        3,
-        True,
-        D("0.5"),
-    )
-    binding = bind_cluster(
-        inputs.metrics,
-        LIMITS,
-        instrument=INSTRUMENT,
-        side=LONG,
-        remaining_r=ranks(legs),
-        auto_reduce=True,
-    )
+    assert (facts.cluster_longs, facts.cluster_cap_drift) == (3, True)
+    binding = bind_cluster(inputs.metrics, LIMITS, instrument=INSTRUMENT, side=LONG)
     assert isinstance(binding, ClusterBinding)
+    assert (binding.used, binding.cap, binding.excess) == (D(110), D(100), D(10))
     assert facts == with_liquidation(
         binding.manage_facts(make_facts()), liquidation_reading(margin_of())
     )
-    without = _facts(assemble(inputs=book_with(*legs)))
-    assert (without.cluster_cap_drift, without.cluster_reduce) == (True, None)
 
 
 # --- every position has a venue liquidation: no margin other than MarginInputs ----------------
@@ -310,8 +287,6 @@ def _cash_open(
         book.limits,
         instrument=instrument,
         side=side,
-        remaining_r=book.remaining_r,
-        auto_reduce=book.auto_reduce,
     )
     assert isinstance(cluster, ClusterBinding)
     return cluster.manage_facts(manage_facts._base(seen))
@@ -381,12 +356,12 @@ def _book_case(case: str | None, side: PositionDirection) -> BookInputs:
     if case is None:
         return book_with(leg)
     if case == "no book":
-        return book(None, (leg,))
+        return book(None)
     if case == "no position":
         return book_with(ETH_AT_1R)
     assert case == "no cluster"
     metrics = book_of((leg,))
-    return book(replace(metrics, clusters={"XAU": D(1)}), (leg,))
+    return book(replace(metrics, clusters={"XAU": D(1)}))
 
 
 def _golden_unknown(
@@ -426,8 +401,6 @@ def _fail_open(
         book.limits,
         instrument=instrument,
         side=side,
-        remaining_r=book.remaining_r,
-        auto_reduce=book.auto_reduce,
     )
     if isinstance(cluster, ClusterBinding):
         facts = cluster.manage_facts(facts)
@@ -466,7 +439,7 @@ def test_an_unknown_without_a_cluster_problem_still_carries_the_binding() -> Non
     result = _unknown(assemble(margin=margin_of(wallet="1000")))
     assert isinstance(result.cluster, ClusterBinding)
     assert result.cluster.cluster_longs == 1
-    no_book = _unknown(assemble(inputs=book(None, (BTC_LONG,))))
+    no_book = _unknown(assemble(inputs=book(None)))
     assert no_book.reasons == (FactsUnknownReason.CLUSTER_BOOK_UNAVAILABLE,)
     assert no_book.liquidation == liquidation_reading(margin_of())
     assert no_book.liquidation.facts is not None  # the reading was made; only the book is missing
@@ -696,17 +669,10 @@ def test_a_funding_settlement_needs_an_isolated_wallet_and_a_finite_change() -> 
 
 def test_book_inputs_and_unknowns_are_checked() -> None:
     inputs = book_with(BTC_LONG)
-    assert inputs.remaining_r == {member_key(INSTRUMENT, LONG): D(0)}
-    with pytest.raises(TypeError):
-        inputs.remaining_r[member_key(INSTRUMENT, LONG)] = D(1)  # type: ignore[index]
-    with pytest.raises(TypeError, match="auto_reduce is a bool"):
-        replace(inputs, auto_reduce=1)  # type: ignore[arg-type]
     with pytest.raises(TypeError, match="P4 RiskLimitSet"):
         replace(inputs, limits=None)  # type: ignore[arg-type]
     with pytest.raises(TypeError, match="P4 BookMetrics or None"):
         replace(inputs, metrics={})  # type: ignore[arg-type]
-    with pytest.raises(TypeError, match="a mapping by member key"):
-        replace(inputs, remaining_r=())  # type: ignore[arg-type]
     binding = ClusterUnknown(ClusterUnknownReason.BOOK_UNAVAILABLE)
     made = liquidation_reading(margin_of())
     valid = FactsUnknown(

@@ -16,7 +16,7 @@ together with the cancellation of a review call that is in flight. A reboot disc
 instances and calls ``recover()`` and ``drain()`` before any new event.
 
 The day runs on the real ``ManualClock`` in 15 min ticks (the exchange clock; nothing waits for
-real time and nothing spins). One PAPER long (entry 100, stop 98, 10 units, cluster auto-reduce on,
+real time and nothing spins). One PAPER long (entry 100, stop 98, 10 units,
 a 20 h hard time stop with the soft one off, the plan's one exchange trailing order); funding every
 8 h from 04:20, whose 04:20 rate is adversely hard (inside its window the manager would close) and
 the others small; reviews every 4 h (manage.review.interval_s 14400), at most 24 a day, with a
@@ -24,11 +24,11 @@ the others small; reviews every 4 h (manage.review.interval_s 14400), at most 24
 
 - cut-1 at 00:15, K1: after the trail's PREPARED commit, before its submit. While down (00:30) the
   mark-stream gap D3: the venue sees a dip to 98.80 that the manager never sees.
-- cut-2 at 04:00, K2 and K4: the break-even stop is ACKNOWLEDGED, the cluster reduction decided in
+- cut-2 at 04:00, K2 and K4: the break-even stop is ACKNOWLEDGED, the review reduction decided in
   the same evaluation is applied by the venue and its reply is lost; the 04:00 review call is
   reserved and in flight, its reply lost. While down (04:15) the funding time D2 of 04:20 passes
   with its whole window.
-- cut-3 at 19:30, K3: a cluster reduction between its progress commits (half filled and journalled;
+- cut-3 at 19:30, K3: a review reduction between its progress commits (half filled and journalled;
   the venue fills the rest while down). While down (19:45-20:15) the hard time stop D1 of 20:00.
 
 The review provider is not back yet after the second reboot (one call with no answer), so the
@@ -49,6 +49,10 @@ with a harmless 04:20 rate reaches the time stop before the deadline (tick 76), 
 only settles at its first post-reboot evaluation closes one evaluation late (tick 83). All numbers
 are SYNTHETIC. Host evidence of the boundaries only: not OP18 acceptance (arm64, container and the
 thorough run stay with the coordinator).
+The reductions at 04:00 and 19:30 are SYNTHETIC thesis-invalidated review deliveries, independent
+of the periodic ReviewDue calls whose loss is tested. K19's producer migration retains the
+numeric boundary pins for official Linux remeasurement; they are UNMEASURED on this changed
+producer until that run completes.
 """
 
 import asyncio
@@ -95,7 +99,6 @@ from trader_domain.clock import NS_PER_S, ManualClock
 from trader_domain.manage_eval import decide_manage
 from trader_domain.manage_params import KEY_TRAIL_MIN_INTERVAL_S, MANAGE_FIXED_NUMBERS
 from trader_domain.manage_vocab import (
-    ClusterPolicy,
     ExitCategory,
     FundingFacts,
     ManageAction,
@@ -140,7 +143,7 @@ K1_TICK, K2_TICK, K3_TICK = 1, 16, 78
 SILENT_BOOT = 3
 """The boot in which the first review call gets no answer (the provider is not back yet)."""
 REDUCE_AT = {16: D("0.3"), 78: D("0.3")}
-"""PM-7 cluster reduction shares, each supplied at exactly one tick."""
+"""SYNTHETIC thesis-invalidated review reductions, each supplied at exactly one tick."""
 
 WAVE = (D("0.40"), D("0.80"), D("1.20"), D("0.90"), D("0.50"), D("1.00"), D("1.40"), D("1.10"))
 SET_MARKS = {
@@ -213,7 +216,6 @@ def _day_trade() -> ManagedTrade:
             soft_mfe_r=D(0),
             expiry_close_ns=None,
         ),
-        cluster=ClusterPolicy(auto_reduce=True),
     )
     return replace(_trade(), entry=entry, profile=profile, fill_ns=DAY_START_NS)
 
@@ -1001,17 +1003,25 @@ class _Day:
             return
         now = _at(tick)
         funding = self._funding(now)
+        share = REDUCE_AT.get(tick)
         self.sequence += 1
         event = ManagementEvent(
             trade_ref=TRADE_ID,
             sequence=self.sequence,
             event_ref=f"pcd:{tick}",
-            kind=EventKind.MARK,
+            kind=EventKind.REVIEW if share is not None else EventKind.MARK,
             expected_state_ver=record.state.state_ver,
-            facts=make_facts(
-                now_ns=now, mark=MARKS[tick], funding=funding, cluster_reduce=REDUCE_AT.get(tick)
-            ),
+            facts=make_facts(now_ns=now, mark=MARKS[tick], funding=funding),
             availability=ExecutionAvailability.ACTIVE,
+            review=ReviewDirective(
+                action=ManageAction.REDUCE,
+                category=ExitCategory.THESIS_INVALIDATED,
+                state_ver=record.state.state_ver,
+                stop=None,
+                reduce_fraction=share,
+            )
+            if share is not None
+            else None,
         )
         trace = self.run.trace
         trace.begin("handle")
@@ -1224,8 +1234,8 @@ def check_first_miss_alerted_once(run: DayRun) -> None:
 
 
 def check_exits_never_wait_for_review(run: DayRun) -> None:
-    """Code exits never wait for a review: every CLOSE or REDUCE is sent in the evaluation that
-    decided it, one of them while a review call was in flight."""
+    """Decided exits never wait for another review: every CLOSE or REDUCE is sent in the
+    evaluation that decided it, one of them while a periodic review call was in flight."""
     actions = _actions(run)
     first = _first_commits(run)
     sent: dict[str, int] = {}
@@ -1234,9 +1244,9 @@ def check_exits_never_wait_for_review(run: DayRun) -> None:
             sent.setdefault(entry.intent_id, entry.segment)
     exits = [i for i, a in actions.items() if a in EXITS]
     waited = [(first[i].tick, actions[i]) for i in exits if sent.get(i) != first[i].segment]
-    assert not waited, f"a code exit waited: not sent in the evaluation that decided it {waited}"
+    assert not waited, f"a decided exit waited: not sent in its deciding evaluation {waited}"
     during = [i for i in exits if first[i].review_in_flight]
-    assert during, "no code exit was decided while a review call was in flight"
+    assert during, "no decided exit was recorded while a periodic review call was in flight"
 
 
 CHECKS: tuple[Callable[[DayRun], None], ...] = (
@@ -1466,4 +1476,4 @@ def test_mutant_alerting_every_missed_cycle_is_red() -> None:
 
 
 def test_mutant_holding_exits_for_a_reserved_review_is_red() -> None:
-    _red("exits-wait", check_exits_never_wait_for_review, r"a code exit waited")
+    _red("exits-wait", check_exits_never_wait_for_review, r"a decided exit waited")

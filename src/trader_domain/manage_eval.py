@@ -55,9 +55,8 @@ since the fill, the current one included; ``R_now = s (mark - P_e) / d_stop``):
   ``funding_entry_cost`` (``E_fund``) and ``funding_entry_wait`` are the entry-side helpers.
 * PM-7 correlated exposure: BTC SHOCK_DOWN with at least two longs in the cluster moves longs at
   ``R_now >= 1`` to break-even; a cluster-cap drift asks for a PORTFOLIO_RISK review and moves
-  positions at ``R_now >= 1`` to break-even; ``cluster_reduce_plan`` orders the automatic
-  reduction (only with ``auto_reduce``) by the worst remaining R per unit of risk contribution,
-  and the reduction is rounded UP to the step (it reduces at least the share asked).
+  positions at ``R_now >= 1`` to break-even. The closing K19 amendment removes automatic
+  cluster reduction; a thesis-invalidated validated review remains a legitimate reducing path.
 * PM-8 ``manage_merge``: the tighter stop wins; CLOSE beats REDUCE (the larger REDUCE wins; a
   REDUCE that leaves less than the minimum becomes a CLOSE); a review never widens, never moves
   the hard deadline and never adds; only for the state version it was written for. AMENDMENT 6:
@@ -122,7 +121,6 @@ from trader_domain.manage_vocab import (
     INTENT_ACTION_OF,
     REASON_CATEGORY,
     STYLE_OF,
-    ClusterMember,
     ContinuousFundingFacts,
     EvidenceKind,
     ExitCategory,
@@ -178,9 +176,6 @@ FUNDING_WAIT_WINDOW_S: Final = 300
 """... from 300 s before ``T_f`` ..."""
 FUNDING_WAIT_AFTER_S: Final = 5
 """... waits until ``T_f + 5 s``."""
-SHARE_QUANTUM: Final = Decimal("1E-12")
-"""Engineering bound, no document id: a cluster reduction share is rounded UP to 1E-12 (it
-reduces at least the exact share)."""
 MIN_CLUSTER_LONGS: Final = 2
 """PM-7: BTC SHOCK_DOWN acts with at least two longs in one cluster."""
 
@@ -603,45 +598,6 @@ def funding_entry_wait(
 
 
 # ---------------------------------------------------------------------------------------------
-# Cluster reduction (PM-7)
-# ---------------------------------------------------------------------------------------------
-
-
-def cluster_reduce_plan(
-    members: Sequence[ClusterMember], excess: Decimal, *, auto_reduce: bool
-) -> tuple[tuple[str, Decimal], ...]:
-    """PM-7: with ``auto_reduce``, the members to reduce and the share of each, worst remaining R
-    per unit of risk contribution first (ties by key), until the reductions cover ``excess`` (the
-    risk contribution above the cluster cap); each share is rounded UP to 1E-12, at most 1.
-
-    Raises:
-        ValueError: two members share a key.
-    """
-    if len({member.key for member in members}) != len(members):
-        raise ValueError("cluster members have distinct keys")
-    left = Fraction(excess)
-    if not auto_reduce or left <= 0:
-        return ()
-    ranked = sorted(
-        members,
-        key=lambda member: (
-            Fraction(member.remaining_r) / Fraction(member.contribution),
-            member.key,
-        ),
-    )
-    plan: list[tuple[str, Decimal]] = []
-    quantum = Fraction(SHARE_QUANTUM)
-    for member in ranked:
-        if left <= 0:
-            break
-        weight = Fraction(member.contribution)
-        share = min(Fraction(1), math.ceil(left / weight / quantum) * quantum)
-        plan.append((member.key, _exact(share)))
-        left -= weight * share
-    return tuple(plan)
-
-
-# ---------------------------------------------------------------------------------------------
 # State transitions (each but ``observe_mark`` bumps ``state_ver``: see ``ManageState``)
 # ---------------------------------------------------------------------------------------------
 
@@ -826,17 +782,13 @@ def _partial_exit(
     reason: ManageReason,
     share: Decimal,
     category: ExitCategory | None,
-    *,
-    round_up: bool,
 ) -> ManageStep:
-    """A REDUCE of ``share`` of the quantity held: on the step (rounded UP when ``round_up``, the
-    automatic cluster reduction, which must reduce at least the share PM-7 asks; DOWN for a
-    review), raised to the smallest placeable quantity; a CLOSE when it would leave less than the
-    minimum."""
+    """A review REDUCE of ``share`` of the quantity held, rounded DOWN to the step and raised
+    to the smallest placeable quantity; a CLOSE when it would leave less than the minimum."""
     step = Fraction(ctx.filters.step)
     held = Fraction(ctx.state.quantity)
     smallest = ceil_step(max(Fraction(ctx.filters.min_qty), step), step)
-    rounded = (ceil_step if round_up else floor_step)(Fraction(share) * held, step)
+    rounded = floor_step(Fraction(share) * held, step)
     size = max(rounded, smallest)
     if size >= held or _below_minimum(ctx.filters, held - size, Fraction(ctx.facts.mark)):
         return _full_exit(ctx, reason, category)
@@ -922,16 +874,6 @@ def _cluster_rules(
         requested = ExitCategory.PORTFOLIO_RISK
         if at_one_r:
             _break_even_candidate(ctx, ManageReason.CLUSTER_DRIFT_TIGHTEN, steps, notes)
-    if facts.cluster_reduce is not None:
-        if ctx.profile.cluster.auto_reduce:
-            reason = ManageReason.CLUSTER_DRIFT_REDUCE
-            steps.append(
-                _partial_exit(
-                    ctx, reason, facts.cluster_reduce, REASON_CATEGORY[reason], round_up=True
-                )
-            )
-        else:
-            notes.add(HoldNote.AUTO_REDUCE_OFF)
     return requested
 
 
@@ -1137,7 +1079,6 @@ def _review_step(ctx: _Context, review: ReviewDirective) -> ManageStep | ReviewO
             ManageReason.REVIEW_INVALIDATED,
             review.reduce_fraction,
             review.category,
-            round_up=False,
         )
     elif action is ManageAction.TIGHTEN_STOP and review.stop is not None:
         outcome = _review_tightening(ctx, review, review.stop)

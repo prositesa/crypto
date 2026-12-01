@@ -79,7 +79,6 @@ from trader_domain.manage_params import (
 )
 from trader_domain.manage_vocab import (
     BreakEvenSpec,
-    ClusterPolicy,
     FundingPolicy,
     ManageReason,
     SessionPolicy,
@@ -255,7 +254,6 @@ def test_the_defaults_build_the_policies_the_position_tests_use() -> None:
     assert funding_policy(values) == profile.funding == FundingPolicy()
     assert time_stop_spec(hard_hold_ns=HOLD_NS, expiry_close_ns=None) == profile.time_stop
     assert session_policy() == SessionPolicy(pre_close_s=900, weekend_hold=False)
-    assert ClusterPolicy().auto_reduce is False
     built = replace(
         profile,
         break_even=break_even_spec(values),

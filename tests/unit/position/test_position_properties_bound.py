@@ -41,7 +41,7 @@ from tests.unit.position.support import (
     make_profile,
     make_state,
 )
-from tests.unit.position.test_cluster_binding import Leg, book_of, ranks
+from tests.unit.position.test_cluster_binding import Leg, book_of
 from tests.unit.position.test_liquidation_binding import TABLE
 from tests.unit.risk.book_support import LIMITS
 from trader_domain import manage_facts
@@ -70,9 +70,7 @@ SHORT = PositionDirection.SHORT
 STEP: Final = D("0.001")
 RATIOS: Final = (D("1.5"), D(2), D(3))
 BOOKS: Final = {
-    side: BookInputs(
-        metrics=book_of((leg,)), limits=LIMITS, remaining_r=ranks((leg,)), auto_reduce=False
-    )
+    side: BookInputs(metrics=book_of((leg,)), limits=LIMITS)
     for side, leg in (
         (LONG, Leg("BTC", D("10.000"), stop=D("98.00"))),
         (SHORT, Leg("BTC", D("10.000"), side=SHORT, stop=D("102.00"))),

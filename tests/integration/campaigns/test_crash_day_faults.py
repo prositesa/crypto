@@ -23,11 +23,13 @@ was RED on PositionManager (the strict xfail ``PP8_DEFECT`` of db3ad503d: recove
 reduction NOT_SENT by version once the confirmed stop bumped ``state_ver``). recover now
 re-prepares that exit at the new version after the stop and sends it, so CRASH_LONG holds every
 check; the old drop survives only as the manager mutant ``_StaleExitDroppedOnRecover``. The
-cluster share is still supplied once, never refed until a fill appears.
+thesis-invalidated review is still supplied once, never refed until a fill appears.
 
 This is HOST evidence only: no SimExchange, no real ExecEngine or kill harness, no router, no
 X-M1..X-M3 data (BLOCKED; nothing is fetched or read from an archive), and not OP18 acceptance.
 All numbers are SYNTHETIC.
+The K19 producer migration uses supported native thesis-invalidated reviews. Existing numeric
+outcome pins remain UNMEASURED on this changed producer until the official Linux run.
 """
 
 import asyncio
@@ -59,6 +61,7 @@ from trader.positions.manager import (
 from trader_domain.clock import NS_PER_MS, ManualClock
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.manage_campaign import (
+    MarkPathEvent,
     PathLeg,
     PathObservation,
     liquidation_path_events,
@@ -68,7 +71,7 @@ from trader_domain.manage_eval import decide_manage
 from trader_domain.manage_vocab import (
     REASON_CATEGORY,
     STYLE_OF,
-    ClusterPolicy,
+    ExitCategory,
     ExitProfile,
     HoldNote,
     LiquidationFacts,
@@ -79,6 +82,7 @@ from trader_domain.manage_vocab import (
     ManageReason,
     ManageState,
     ManageStep,
+    ReviewDirective,
     TrailSpec,
 )
 from trader_domain.risk_intent import IntentAction, TradeIntent
@@ -403,9 +407,8 @@ class Campaign:
     """Mark bars (open, high, low, close); the trade bar is 0.05 above (``_pair``)."""
     liquidation: Decimal
     plan: FaultPlan
-    auto_reduce: bool = False
     reduce_share: Decimal | None = None
-    """PM-7: a cluster-cap reduction share, supplied ONCE, at the event ``reduce_at`` only (no
+    """A SYNTHETIC thesis-invalidated review share, supplied ONCE at ``reduce_at`` only (no
     later refeed conditioned on any venue fill, so a dropped decided reduction stays visible)."""
     reduce_at: tuple[int, int] | None = None
     """(bar, index of the event inside the bar's worst-order path)."""
@@ -426,11 +429,10 @@ CRASH_LONG = Campaign(
         rate_limited=frozenset({(ManageAction.TIGHTEN_STOP, 0)}),
         status_unavailable=frozenset({0}),
     ),
-    auto_reduce=True,
     reduce_share=D("0.3"),
     reduce_at=(1, 2),
 )
-"""SYNTHETIC crash-down long: a rally to +1.3R (break-even and a cluster reduction decided
+"""SYNTHETIC crash-down long: a rally to +1.3R (break-even and a review reduction decided
 together), then a crash through the break-even stop. A 429 burst refuses the stop, which
 strands the reduction behind it; a 503 burst hits the first status read. recover resends and
 confirms the stop first (the confirmation bumps ``state_ver``), then ends the stranded reduction
@@ -447,7 +449,6 @@ CRASH_LONG_DIRECT = Campaign(
         lost_reply=frozenset({(ManageAction.REDUCE, 0)}),
         status_unavailable=frozenset({0}),
     ),
-    auto_reduce=True,
     reduce_share=D("0.3"),
     reduce_at=(1, 2),
 )
@@ -522,8 +523,7 @@ def _short_trade() -> ManagedTrade:
 def _campaign_trade(campaign: Campaign) -> ManagedTrade:
     if campaign.side is SHORT:
         return _short_trade()
-    cluster = ClusterPolicy(auto_reduce=campaign.auto_reduce)
-    return replace(_trade(), profile=make_profile(trail=QUIET, cluster=cluster))
+    return replace(_trade(), profile=make_profile(trail=QUIET))
 
 
 @dataclass(slots=True, kw_only=True)
@@ -553,6 +553,68 @@ async def _settle(manager: PositionManager, port: _FaultPort, run: CampaignRun) 
             continue
         if not record.pending:
             return
+
+
+def _evaluation_kinds(event: MarkPathEvent, share: Decimal | None) -> tuple[EventKind, ...]:
+    """A review cannot consume the closed-bar observation that still drives code protection."""
+    ordinary = EventKind.CLOSED_BAR if event.leg is PathLeg.CLOSE else EventKind.MARK
+    if share is None:
+        return (ordinary,)
+    return (ordinary, EventKind.REVIEW) if event.leg is PathLeg.CLOSE else (EventKind.REVIEW,)
+
+
+def _reduction_review(share: Decimal | None, state_ver: int) -> ReviewDirective:
+    """The scheduled SYNTHETIC review, admitted through the existing native validator."""
+    if share is None:
+        raise ValueError("a scheduled reduction review requires its explicit share")
+    return ReviewDirective(
+        action=ManageAction.REDUCE,
+        category=ExitCategory.THESIS_INVALIDATED,
+        state_ver=state_ver,
+        stop=None,
+        reduce_fraction=share,
+    )
+
+
+async def _campaign_evaluation(
+    manager: PositionManager,
+    run: CampaignRun,
+    event: MarkPathEvent,
+    *,
+    sequence: int,
+    kind: EventKind,
+    share: Decimal | None,
+) -> None:
+    current = manager.snapshot(TRADE_ID)
+    ref = f"{run.campaign.name}:{sequence}"
+    run.port.begin("handle")
+    run.evaluations.append(run.port.segment)
+    run.decided_in[ref] = run.port.segment
+    try:
+        handled = await manager.handle(
+            ManagementEvent(
+                trade_ref=TRADE_ID,
+                sequence=sequence,
+                event_ref=ref,
+                kind=kind,
+                expected_state_ver=current.state.state_ver,
+                facts=make_facts(
+                    now_ns=event.at_ms * NS_PER_MS,
+                    mark=event.mark,
+                    liquidation=LiquidationFacts(price=run.campaign.liquidation, buffer=BUFFER),
+                ),
+                availability=ExecutionAvailability.ACTIVE,
+                review=_reduction_review(share, current.state.state_ver)
+                if kind is EventKind.REVIEW
+                else None,
+            )
+        )
+    except VenueFaultError:
+        run.faults_raised += 1
+        await _settle(manager, run.port, run)
+        handled = manager.snapshot(TRADE_ID)
+    if handled.decision is not None and handled.event_sequence == sequence:
+        run.decisions.append(handled.decision)
 
 
 async def _run_campaign(
@@ -615,33 +677,13 @@ async def _run_campaign(
             if current.closed:
                 continue
             reduce_share = campaign.reduce_share if (minute, index) == campaign.reduce_at else None
-            sequence += 1
-            port.begin("handle")
-            run.evaluations.append(port.segment)
-            run.decided_in[f"{campaign.name}:{sequence}"] = port.segment
-            try:
-                handled = await manager.handle(
-                    ManagementEvent(
-                        trade_ref=TRADE_ID,
-                        sequence=sequence,
-                        event_ref=f"{campaign.name}:{sequence}",
-                        kind=EventKind.CLOSED_BAR if event.leg is PathLeg.CLOSE else EventKind.MARK,
-                        expected_state_ver=current.state.state_ver,
-                        facts=make_facts(
-                            now_ns=event.at_ms * NS_PER_MS,
-                            mark=event.mark,
-                            liquidation=LiquidationFacts(price=campaign.liquidation, buffer=BUFFER),
-                            cluster_reduce=reduce_share,
-                        ),
-                        availability=ExecutionAvailability.ACTIVE,
-                    )
+            for kind in _evaluation_kinds(event, reduce_share):
+                if manager.snapshot(TRADE_ID).closed:
+                    break
+                sequence += 1
+                await _campaign_evaluation(
+                    manager, run, event, sequence=sequence, kind=kind, share=reduce_share
                 )
-            except VenueFaultError:
-                run.faults_raised += 1
-                await _settle(manager, port, run)
-                handled = manager.snapshot(TRADE_ID)
-            if handled.decision is not None and handled.event_sequence == sequence:
-                run.decisions.append(handled.decision)
     if manager.snapshot(TRADE_ID).pending:
         await _settle(manager, port, run)
     run.record = manager.snapshot(TRADE_ID)
@@ -895,7 +937,7 @@ def test_fault_campaigns_reach_the_intended_situations() -> None:
     # through read and resent the stop first (the venue placed it; its confirmation bumped
     # state_ver), then read the stranded reduction (NOT_SENT at the old version), journalled its
     # re-prepared equivalent at the new version under a new intent id and sent it: it filled. The
-    # cluster share was supplied once, so nothing decided it again.
+    # invalidated-thesis review was supplied once, so nothing decided it again.
     reductions = [i for i, a in actions.items() if a is ManageAction.REDUCE]
     assert len(reductions) == 2
     stranded = [i for i in reductions if i not in crash.port.orders]

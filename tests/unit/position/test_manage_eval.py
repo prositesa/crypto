@@ -46,7 +46,6 @@ from trader_domain.exchange_models import PositionDirection
 from trader_domain.manage_eval import (
     after_reduce,
     break_even_level,
-    cluster_reduce_plan,
     decide_manage,
     funding_entry_cost,
     funding_entry_wait,
@@ -64,8 +63,6 @@ from trader_domain.manage_eval import (
 )
 from trader_domain.manage_vocab import (
     BreakEvenSpec,
-    ClusterMember,
-    ClusterPolicy,
     EvidenceKind,
     ExitCategory,
     ExitProfile,
@@ -1004,21 +1001,22 @@ def test_a_cluster_drift_asks_for_a_review_and_moves_one_r_trades_to_break_even(
     assert _decide(profile, facts=replace(facts, mark=D("101.99"))).is_hold
 
 
-def test_the_cluster_reduction_needs_auto_reduce_and_resizes_the_cover() -> None:
+def test_a_validated_review_reduction_resizes_the_cover_only_after_the_fill() -> None:
     """M10-34: once the 2.500 are reduced the protection covers the 7.500 left (``cover``); the
     stop sent in the same decision still covers the 10 held until the reduction fills (a refused
     reduction never leaves 2.500 unprotected)."""
-    facts = make_facts(mark=D("102.50"), cluster_reduce=D("0.25"))
-    off = _decide(facts=facts)
-    assert [s.action for s in off.steps] == [ManageAction.TIGHTEN_STOP]
-    assert HoldNote.AUTO_REDUCE_OFF in off.notes
-    profile = make_profile(cluster=ClusterPolicy(auto_reduce=True))
-    on = _decide(profile, facts=facts)
+    facts = make_facts(mark=D("102.50"))
+    code = _decide(facts=facts)
+    assert [s.action for s in code.steps] == [ManageAction.TIGHTEN_STOP]
+    profile = make_profile()
+    on = _merge(
+        _review(action=ManageAction.REDUCE, reduce_fraction=D("0.25")), profile=profile, facts=facts
+    )
     assert [(s.action, s.quantity) for s in on.steps] == [
         (ManageAction.TIGHTEN_STOP, D("10.000")),
         (ManageAction.REDUCE, D("2.500")),
     ]
-    assert on.steps[1].reason is ManageReason.CLUSTER_DRIFT_REDUCE
+    assert on.steps[1].reason is ManageReason.REVIEW_INVALIDATED
     assert on.cover_quantity == D("7.500")
     after = after_reduce(make_state(profile), quantity=D("2.500"), take_profit=None)
     assert after.quantity == D("7.500")
@@ -1028,11 +1026,8 @@ def test_the_cluster_reduction_needs_auto_reduce_and_resizes_the_cover() -> None
     ]
 
 
-def test_the_cluster_reduction_rounds_up_to_the_step() -> None:
-    """PM-7 reduces "until under the cap": 0.25 of 10.001 is 2.50025, so 2.501 (not 2.500)."""
-    profile = make_profile(quantity=D("10.001"), cluster=ClusterPolicy(auto_reduce=True))
-    decision = _decide(profile, facts=make_facts(cluster_reduce=D("0.25")))
-    assert _only(decision) == (ManageAction.REDUCE, ManageReason.CLUSTER_DRIFT_REDUCE, D("2.501"))
+def test_a_review_reduction_rounds_down_to_the_step() -> None:
+    """A validated review's 0.25 of 10.001 is 2.50025, so it sends 2.500, never 2.501."""
     review = _merge(
         _review(action=ManageAction.REDUCE, reduce_fraction=D("0.25")),
         profile=make_profile(quantity=D("10.001")),
@@ -1041,33 +1036,8 @@ def test_the_cluster_reduction_rounds_up_to_the_step() -> None:
 
 
 def test_a_reduction_that_would_leave_dust_closes_instead() -> None:
-    profile = make_profile(cluster=ClusterPolicy(auto_reduce=True))
-    decision = _decide(profile, facts=make_facts(cluster_reduce=D("0.9999")))
-    assert _only(decision) == (ManageAction.CLOSE, ManageReason.CLUSTER_DRIFT_REDUCE, D("10.000"))
-
-
-def test_the_cluster_plan_reduces_the_worst_r_per_unit_of_risk_first() -> None:
-    members = [
-        ClusterMember(key="BINANCE:AUSDT", remaining_r=D("0.5"), contribution=D(2)),
-        ClusterMember(key="BINANCE:BUSDT", remaining_r=D("-0.5"), contribution=D(1)),
-        ClusterMember(key="BINANCE:CUSDT", remaining_r=D(1), contribution=D(1)),
-    ]
-    plan = cluster_reduce_plan(members, D("1.5"), auto_reduce=True)
-    assert plan == (("BINANCE:BUSDT", D(1)), ("BINANCE:AUSDT", D("0.25")))
-    assert cluster_reduce_plan(members, D("1.5"), auto_reduce=False) == ()
-    assert cluster_reduce_plan(members, D(0), auto_reduce=True) == ()
-    third = cluster_reduce_plan(
-        [ClusterMember(key="x", remaining_r=D(0), contribution=D(3))], D(1), auto_reduce=True
-    )
-    assert third == (("x", D("0.333333333334")),)
-    with pytest.raises(ValueError, match="distinct keys"):
-        cluster_reduce_plan([members[0], members[0]], D(1), auto_reduce=True)
-    per_unit = [
-        ClusterMember(key="A", remaining_r=D("0.5"), contribution=D(2)),
-        ClusterMember(key="B", remaining_r=D("0.4"), contribution=D(1)),
-    ]
-    # Per unit of contribution A (0.25) is worse than B (0.4), though B's R alone is lower.
-    assert cluster_reduce_plan(per_unit, D("0.5"), auto_reduce=True) == (("A", D("0.25")),)
+    decision = _merge(_review(action=ManageAction.REDUCE, reduce_fraction=D("0.9999")))
+    assert _only(decision) == (ManageAction.CLOSE, ManageReason.REVIEW_INVALIDATED, D("10.000"))
 
 
 # --- PM-8 the merge with a brain review -----------------------------------------------------
@@ -1115,26 +1085,6 @@ def test_a_review_close_keeps_the_codes_stop_move_as_the_fallback() -> None:
     assert merged.steps[1].quantity == D("10.000")
     assert merged.stop_after == BE_LEVEL
     assert merged.cover_quantity == 0
-
-
-def test_the_larger_reduction_wins() -> None:
-    profile = make_profile(cluster=ClusterPolicy(auto_reduce=True))
-    facts = make_facts(cluster_reduce=D("0.25"))
-    larger = _merge(
-        _review(action=ManageAction.REDUCE, reduce_fraction=D("0.5")), profile=profile, facts=facts
-    )
-    assert _only(larger)[2] == D("5.000")
-    smaller = _merge(
-        _review(action=ManageAction.REDUCE, reduce_fraction=D("0.1")), profile=profile, facts=facts
-    )
-    assert _only(smaller) == (ManageAction.REDUCE, ManageReason.CLUSTER_DRIFT_REDUCE, D("2.500"))
-    equal = _merge(
-        _review(action=ManageAction.REDUCE, reduce_fraction=D("0.5")),
-        profile=profile,
-        facts=replace(facts, cluster_reduce=D("0.5")),
-    )
-    assert _only(equal) == (ManageAction.REDUCE, ManageReason.REVIEW_INVALIDATED, D("5.000"))
-    assert equal.steps[0].category is ExitCategory.THESIS_INVALIDATED
 
 
 def test_a_review_reduction_is_raised_to_the_minimum_quantity() -> None:

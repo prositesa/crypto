@@ -56,12 +56,13 @@ from trader_domain.manage_eval import (
 from trader_domain.manage_vocab import (
     REASON_CATEGORY,
     STYLE_OF,
-    ClusterPolicy,
+    ExitCategory,
     ManageAction,
     ManageFilters,
     ManageReason,
     ManageState,
     ManageStep,
+    ReviewDirective,
     TrailSpec,
 )
 from trader_domain.risk_intent import NO_TARGET, IntentAction, OrderKind, TradeIntent, WorkingType
@@ -70,7 +71,7 @@ from trader_domain.risk_ports import GateAnswer
 D = Decimal
 QUIET = TrailSpec(exchange_trail=False)
 SHARE = D("0.3")
-"""The cluster-cap share PM-7 reduces: 3 of the 10 units held."""
+"""The thesis-invalidated review reduces this share: 3 of the 10 units held."""
 BREAK_EVEN = D("100.27")
 """PM-2 break-even of the support long (``test_manager_runtime``)."""
 EXITS = frozenset({ManageAction.REDUCE, ManageAction.CLOSE})
@@ -194,10 +195,23 @@ async def _opened(
     return manager, clock, venue, journal
 
 
-def _cluster_trade() -> ManagedTrade:
-    """The support long with automatic cluster reduction on and no exchange trail."""
+def _reduction_trade() -> ManagedTrade:
+    """The support long with no exchange trail; a validated review supplies its reduction."""
+    return replace(_trade(), profile=make_profile(trail=QUIET))
+
+
+def _review_reduction(event: ManagementEvent, share: Decimal = SHARE) -> ManagementEvent:
+    """One supported native review, with the event's actual position version and identity."""
     return replace(
-        _trade(), profile=make_profile(trail=QUIET, cluster=ClusterPolicy(auto_reduce=True))
+        event,
+        kind=EventKind.REVIEW,
+        review=ReviewDirective(
+            action=ManageAction.REDUCE,
+            category=ExitCategory.THESIS_INVALIDATED,
+            state_ver=event.expected_state_ver,
+            stop=None,
+            reduce_fraction=share,
+        ),
     )
 
 
@@ -205,7 +219,7 @@ def _decided(
     sequence: int, mark: str, version: int, *, share: Decimal | None = SHARE
 ) -> ManagementEvent:
     event = _event(sequence=sequence, mark=mark, version=version)
-    return replace(event, facts=replace(event.facts, cluster_reduce=share))
+    return event if share is None else _review_reduction(event, share)
 
 
 async def _stranded(
@@ -393,7 +407,7 @@ def _blind_load(monkeypatch: pytest.MonkeyPatch, **changes: Any) -> None:
 
 def _golden_stop_then_stranded_reduction(manager_type: type[PositionManager]) -> None:
     async def scenario() -> None:
-        manager, clock, venue, journal = await _opened(_cluster_trade(), manager_type)
+        manager, clock, venue, journal = await _opened(_reduction_trade(), manager_type)
         held = await _stranded(manager, venue, _decided(0, "102.5", 0))
         stop, reduction = held.pending
         assert stop.command.step.action is TIGHTEN_STOP
@@ -519,7 +533,7 @@ def _golden_basis_changed(
     external: str, action: ManageAction, quantity: str, fraction: str | None
 ) -> None:
     async def scenario() -> None:
-        manager, _, venue, journal = await _opened(_cluster_trade())
+        manager, _, venue, journal = await _opened(_reduction_trade())
         held = await _stranded(manager, venue, _decided(0, "101", 0))
         (reduction,) = held.pending
         assert reduction.command.step.action is REDUCE
@@ -615,7 +629,7 @@ def _golden_no_dust_on_reprepare() -> None:
     CLOSE of 3.005 instead, and the position ends flat."""
 
     async def scenario() -> None:
-        trade = replace(_cluster_trade(), filters=make_filters(min_qty=DUST_MIN_QTY))
+        trade = replace(_reduction_trade(), filters=make_filters(min_qty=DUST_MIN_QTY))
         manager, _, venue, journal = await _opened(trade)
         held = await _stranded(manager, venue, _decided(0, "101", 0))
         (reduction,) = held.pending
@@ -671,7 +685,7 @@ def test_mutant_ignoring_the_minimum_quantity_turns_the_dust_golden_red(
 
 def _golden_closed_record_ends_the_exit() -> None:
     async def scenario() -> None:
-        manager, _, venue, journal = await _opened(_cluster_trade())
+        manager, _, venue, journal = await _opened(_reduction_trade())
         held = await _stranded(manager, venue, _decided(0, "101", 0))
         (reduction,) = held.pending
         stranded_id = reduction.command.intent.intent_id
@@ -710,7 +724,7 @@ def test_mutant_blind_to_the_closed_flag_turns_the_closed_golden_red(
 
 def _golden_no_duplicate_across_two_recoveries(manager_type: type[PositionManager]) -> None:
     async def scenario() -> None:
-        manager, _, venue, journal = await _opened(_cluster_trade(), manager_type)
+        manager, _, venue, journal = await _opened(_reduction_trade(), manager_type)
         held = await _stranded(manager, venue, _decided(0, "102.5", 0))
         stop, reduction = held.pending
         stop_id = stop.command.intent.intent_id
@@ -756,7 +770,7 @@ def test_mutant_resending_without_status_turns_the_duplicate_golden_red() -> Non
 
 def _golden_protection_first(manager_type: type[PositionManager]) -> None:
     async def scenario() -> None:
-        manager, _, venue, journal = await _opened(_cluster_trade(), manager_type)
+        manager, _, venue, journal = await _opened(_reduction_trade(), manager_type)
         first = await _stranded(manager, venue, _decided(0, "101", 0))
         (reduction,) = first.pending
         stranded_id = reduction.command.intent.intent_id
@@ -801,7 +815,7 @@ def test_mutant_sending_the_exit_before_protection_turns_the_order_golden_red() 
 
 def _golden_guard_holds_the_reprepared_exit() -> None:
     async def scenario() -> None:
-        manager, _, venue, journal = await _opened(_cluster_trade())
+        manager, _, venue, journal = await _opened(_reduction_trade())
         held = await _stranded(manager, venue, _decided(0, "102.5", 0))
         stop, reduction = held.pending
         stop_id = stop.command.intent.intent_id
@@ -1102,7 +1116,7 @@ async def _stranded_reduction_then_close(
 
 def _golden_two_stale_evaluations() -> None:
     async def scenario() -> None:
-        manager, clock, venue, journal = await _opened(_cluster_trade())
+        manager, clock, venue, journal = await _opened(_reduction_trade())
         reduction, close = await _stranded_reduction_then_close(manager, clock, venue)
         reduce_id = reduction.command.intent.intent_id
         close_id = close.command.intent.intent_id
@@ -1192,8 +1206,8 @@ def _steps() -> dict[ManageAction, ManageStep]:
         ),
         REDUCE: _step(
             REDUCE,
-            reason=ManageReason.CLUSTER_DRIFT_REDUCE,
-            category=REASON_CATEGORY[ManageReason.CLUSTER_DRIFT_REDUCE],
+            reason=ManageReason.REVIEW_INVALIDATED,
+            category=REASON_CATEGORY[ManageReason.REVIEW_INVALIDATED],
             quantity=D(3),
         ),
         CLOSE: _step(CLOSE),

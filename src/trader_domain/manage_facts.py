@@ -19,7 +19,7 @@ What is assembled, and from what (nothing is computed again here):
   are the caller's ``MarketObservation``, copied unchanged;
 * the liquidation facts are ``manage_liquidation.liquidation_reading`` of the position's
   ``MarginInputs`` (Phase 4's ``risk_money.liquidation_price``, ISOLATED);
-* the three cluster fields are ``manage_cluster.bind_cluster(...).manage_facts`` of the P4
+* the two cluster fields are ``manage_cluster.bind_cluster(...).manage_facts`` of the P4
   ``BookMetrics`` and ``RiskLimitSet`` of ``BookInputs``.
 
 Fail closed (each only withholds facts, none adds an action):
@@ -46,7 +46,6 @@ force for every later evaluation. The reading of before the settlement is never 
 No I/O, no clock read, no float.
 """
 
-from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
@@ -138,29 +137,18 @@ class MarketObservation:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class BookInputs:
-    """What PM-7 reads: the P4 ``metrics`` of the scope (``None``: the book could not be formed),
-    the P4 ``limits``, the remaining R of the cluster's open positions by
-    ``manage_cluster.member_key`` and ``manage.cluster.auto_reduce``."""
+    """The actual P4 book and limits PM-7 reads; no automatic-reduction inputs."""
 
     metrics: BookMetrics | None
     limits: RiskLimitSet
-    remaining_r: Mapping[str, Decimal]
-    auto_reduce: bool
 
     def __post_init__(self) -> None:
-        """Native types; the remaining R copied into a read-only mapping."""
         metrics: object = self.metrics
         if metrics is not None and not isinstance(metrics, BookMetrics):
             raise TypeError("the book metrics are P4 BookMetrics or None")
         limits: object = self.limits
         if not isinstance(limits, RiskLimitSet):
             raise TypeError("the limits are a P4 RiskLimitSet")
-        remaining: object = self.remaining_r
-        if not isinstance(remaining, Mapping):
-            raise TypeError("the remaining R is a mapping by member key")
-        if not isinstance(self.auto_reduce, bool):
-            raise TypeError("auto_reduce is a bool")
-        object.__setattr__(self, "remaining_r", MappingProxyType(dict(self.remaining_r)))
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -242,7 +230,6 @@ def _base(observation: MarketObservation) -> ManageFacts:
         btc_shock_down=observation.btc_shock_down,
         cluster_longs=0,
         cluster_cap_drift=False,
-        cluster_reduce=None,
         liquidation=None,
         entry_working=observation.entry_working,
     )
@@ -266,8 +253,6 @@ def _assemble(
         book.limits,
         instrument=instrument,
         side=side,
-        remaining_r=book.remaining_r,
-        auto_reduce=book.auto_reduce,
     )
     if reading.facts is None or isinstance(cluster, ClusterUnknown):
         reasons: list[FactsUnknownReason] = []

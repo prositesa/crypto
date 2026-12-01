@@ -64,7 +64,6 @@ from trader_domain.manage_vocab import (
     REASON_CATEGORY,
     STYLE_OF,
     BreakEvenSpec,
-    ClusterPolicy,
     EvidenceKind,
     ExitCategory,
     ExitProfile,
@@ -492,22 +491,20 @@ def test_mutant_accepted_loosening_turns_the_shock_golden_red(
 
 
 # ---------------------------------------------------------------------------------------------
-# (4) Cluster drift: a review request and break-even only, no REDUCE with auto_reduce false
+# (4) K19 cluster drift: a review request and break-even only, no automatic REDUCE
 # ---------------------------------------------------------------------------------------------
 
 
 def _golden_cluster_drift_review_only() -> None:
     async def scenario() -> None:
         trade = _profiled(break_even=LATE_BREAK_EVEN)
-        assert trade.profile.cluster == ClusterPolicy(auto_reduce=False)
         runtime = await _opened(trade)
-        event = _with(_event(mark="102"), cluster_cap_drift=True, cluster_reduce=D("0.5"))
+        event = _with(_event(mark="102"), cluster_cap_drift=True)
         record = await runtime[0].handle(event)
         _journalled(runtime, record, event)
         assert record.decision is not None
         assert record.decision.review_requested is ExitCategory.PORTFOLIO_RISK
         assert record.decision.action_set() == {ManageAction.TIGHTEN_STOP}
-        assert HoldNote.AUTO_REDUCE_OFF in record.decision.notes
         assert record.decision.cover_quantity == D(10)
         assert len(runtime[3].calls) == 1
         _stop_request(
@@ -519,33 +516,18 @@ def _golden_cluster_drift_review_only() -> None:
         assert record.remaining_quantity == D(10)
         # Below +1R the drift asks for the review and moves nothing.
         runtime = await _opened(trade)
-        event = _with(_event(mark="100"), cluster_cap_drift=True, cluster_reduce=D("0.5"))
+        event = _with(_event(mark="100"), cluster_cap_drift=True)
         record = await runtime[0].handle(event)
         _journalled(runtime, record, event)
         _held(record, runtime)
         assert record.decision is not None
         assert record.decision.review_requested is ExitCategory.PORTFOLIO_RISK
-        assert HoldNote.AUTO_REDUCE_OFF in record.decision.notes
 
     _run(scenario)
 
 
 def test_cluster_drift_requests_a_review_and_break_even_without_reducing() -> None:
     _golden_cluster_drift_review_only()
-
-
-def test_mutant_automatic_reduction_turns_the_cluster_golden_red(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    original = manage_eval._cluster_rules
-
-    def reducing(ctx: Any, steps: list[ManageStep], notes: set[HoldNote]) -> ExitCategory | None:
-        forced = replace(ctx.profile, cluster=ClusterPolicy(auto_reduce=True))
-        return original(replace(ctx, profile=forced), steps, notes)
-
-    monkeypatch.setattr(manage_eval, "_cluster_rules", reducing)
-    with pytest.raises(AssertionError):
-        _golden_cluster_drift_review_only()
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1097,4 +1079,4 @@ def test_mutant_review_applied_without_merge_turns_the_widening_golden_red(
 
 def test_kill_switch_wire_reason_is_explicit() -> None:
     expected: str = "RISK.KILL_SWITCH_ACTIVE"
-    assert RiskCode.KILL_SWITCH_ACTIVE == expected
+    assert expected == RiskCode.KILL_SWITCH_ACTIVE

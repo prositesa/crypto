@@ -23,8 +23,8 @@ What is fixed here:
 * The hard time stop ``H`` is the decision's ``horizon.max_hold_min``; a dated contract's
   ``expiry_close_ns`` and the TradFi session policy are the caller's facts about the instrument.
 * The break-even, trailing, time-stop, funding and session values come only through the checked
-  ``manage_params`` builders. The cluster policy retains its non-reducing default; the closing
-  K19 amendment removes the automatic-reduction switch and path.
+  ``manage_params`` builders. The closing K19 amendment removes the automatic-reduction
+  switch and path; cluster drift remains a review and protective-tightening observation.
 
 Refusals are explicit values (``EntryRefusal``), never a repair: a decision that is not an entry,
 a side that is not LONG or SHORT or does not match the decision, a missing price, a stop on the
@@ -56,7 +56,6 @@ from trader_domain.manage_params import (
     trail_spec,
 )
 from trader_domain.manage_vocab import (
-    ClusterPolicy,
     ExitProfile,
     TpKind,
     TpTarget,
@@ -224,6 +223,5 @@ def entry_exit_profile(  # noqa: PLR0913 - the plan's inputs of a profile fixed 
             hard_hold_ns=decision.horizon.max_hold_min * NS_PER_MIN, expiry_close_ns=expiry_close_ns
         ),
         funding=funding,
-        cluster=ClusterPolicy(),
         session=session_policy() if tradfi_session else None,
     )

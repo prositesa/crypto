@@ -180,8 +180,6 @@ class ManageReason(StrEnum):
     """PM-4: a TradFi session close that precedes NO_TRADING."""
     FUNDING_AVOIDANCE = "FUNDING_AVOIDANCE"
     """PM-6: the next funding payment is too large against R."""
-    CLUSTER_DRIFT_REDUCE = "CLUSTER_DRIFT_REDUCE"
-    """PM-7: the automatic cluster reduction (only with ``ClusterPolicy.auto_reduce``)."""
     INVALIDATION_TIGHTEN = "INVALIDATION_TIGHTEN"
     """PM-9: a SAMPLE or ESTIMATE invalidation is TRUE: tighten only."""
     BTC_SHOCK_TIGHTEN = "BTC_SHOCK_TIGHTEN"
@@ -206,7 +204,6 @@ REASON_CATEGORY: Final = MappingProxyType(
         ManageReason.TIME_STOP_HIT: ExitCategory.MOMENTUM_EXHAUSTION,
         ManageReason.TRADFI_SESSION_CLOSE: ExitCategory.LIQUIDITY_CHANGE,
         ManageReason.FUNDING_AVOIDANCE: ExitCategory.RISK_INCREASE,
-        ManageReason.CLUSTER_DRIFT_REDUCE: ExitCategory.PORTFOLIO_RISK,
         ManageReason.INVALIDATION_TIGHTEN: ExitCategory.THESIS_INVALIDATED,
         ManageReason.BTC_SHOCK_TIGHTEN: ExitCategory.RISK_INCREASE,
         ManageReason.CLUSTER_DRIFT_TIGHTEN: ExitCategory.PORTFOLIO_RISK,
@@ -288,8 +285,6 @@ class HoldNote(StrEnum):
     """The chandelier improvement is below ``max(0.25 ATR, 5 ticks)`` (PM-3)."""
     TRAIL_GAP = "TRAIL_GAP"
     """The chandelier stop lies through or too near the mark: the old stop stays."""
-    AUTO_REDUCE_OFF = "AUTO_REDUCE_OFF"
-    """A cluster reduction was asked while ``auto_reduce`` is false (PM-7, Q7)."""
     FUNDING_UNKNOWN = "FUNDING_UNKNOWN"
     """Continuous PM-6 lacks complete current publication or cumulative cost facts."""
 
@@ -505,17 +500,6 @@ class FundingPolicy:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class ClusterPolicy:
-    """PM-7: whether a cluster-cap drift may reduce automatically (Q7, default false)."""
-
-    auto_reduce: bool = False
-
-    def __post_init__(self) -> None:
-        """A bool."""
-        _flag(self.auto_reduce, "auto_reduce")
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
 class SessionPolicy:
     """PM-4, TradFi: close ``pre_close_s`` (``manage.tradfi.pre_close_s``) before a session
     close that precedes NO_TRADING, unless weekend holding is allowed (default false)."""
@@ -534,7 +518,7 @@ class ExitProfile:
     """Everything management needs about one trade, FIXED AT ENTRY (OP15): the side, the average
     entry price ``P_e``, the stop that defines R (``d_stop = |P_e - S_0|``), the entry quantity,
     the take-profit ladder (at most 3, shares summing to at most 1), the break-even and trailing
-    rules, the time stops and the funding, cluster and (TradFi only) session policies."""
+    rules, the time stops and the funding and (TradFi only) session policies."""
 
     side: PositionDirection
     entry_price: Decimal
@@ -545,7 +529,6 @@ class ExitProfile:
     trail: TrailSpec
     time_stop: TimeStopSpec
     funding: FundingPolicy
-    cluster: ClusterPolicy
     session: SessionPolicy | None
 
     def __post_init__(self) -> None:
@@ -577,7 +560,6 @@ class ExitProfile:
         _member(self.trail, TrailSpec, "the trailing rule")
         _member(self.time_stop, TimeStopSpec, "the time stops")
         _member(self.funding, FundingPolicy, "the funding policy")
-        _member(self.cluster, ClusterPolicy, "the cluster policy")
         if self.session is not None:
             _member(self.session, SessionPolicy, "the session policy")
 
@@ -698,8 +680,8 @@ class ManageFacts:
     ``spread`` and ``cost_rt`` are fractions of the price (the relative spread; ``c_rt`` the
     round-trip cost). ``bar_closed`` says that this evaluation runs at the close of a bar of the
     plan's timeframe (the trail moves only then). ``cluster_longs`` counts the open longs of this
-    position's cluster, itself included; ``cluster_reduce`` is the share of this position that
-    the portfolio's cluster reduction asks for (``cluster_reduce_plan``), else ``None``.
+    position's cluster, itself included. A cluster-cap drift asks for a PORTFOLIO_RISK review
+    and permits break-even tightening at +1R; it never creates an automatic reduction (K19).
     ``entry_working`` says that an entry order of the trade still works on the exchange.
     """
 
@@ -716,7 +698,6 @@ class ManageFacts:
     btc_shock_down: bool
     cluster_longs: int
     cluster_cap_drift: bool
-    cluster_reduce: Decimal | None
     liquidation: LiquidationFacts | None
     entry_working: bool
 
@@ -747,8 +728,6 @@ class ManageFacts:
             raise TypeError("the funding facts have a native discrete or continuous model")
         _optional_time(self.session_close_ns, "the session close")
         _integer(self.cluster_longs, 0, "the cluster longs")
-        if self.cluster_reduce is not None:
-            _share(self.cluster_reduce, "the cluster reduction")
         if self.liquidation is not None:
             _member(self.liquidation, LiquidationFacts, "the liquidation facts")
 
@@ -831,24 +810,6 @@ class ReviewDirective:
             and not 0 < _decimal(self.reduce_fraction, "the review fraction") < 1
         ):
             raise ValueError("a review reduces a share in (0, 1)")
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ClusterMember:
-    """One open position of a cluster for the automatic reduction (PM-7): a key (venue and
-    symbol, as the portfolio names it), its remaining R and its risk contribution (> 0)."""
-
-    key: str
-    remaining_r: Decimal
-    contribution: Decimal
-
-    def __post_init__(self) -> None:
-        """A non-empty key, a finite R and a contribution above zero."""
-        key: object = self.key
-        if not isinstance(key, str) or not key:
-            raise ValueError("a cluster member has a key")
-        _decimal(self.remaining_r, "the remaining R")
-        _positive(self.contribution, "the risk contribution")
 
 
 # ---------------------------------------------------------------------------------------------

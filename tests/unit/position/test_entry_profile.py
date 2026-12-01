@@ -35,7 +35,6 @@ from trader_domain.manage_params import (
 )
 from trader_domain.manage_vocab import (
     BreakEvenSpec,
-    ClusterPolicy,
     ExitProfile,
     FundingPolicy,
     ManageAction,
@@ -127,7 +126,6 @@ def _expected(
         funding=FundingPolicy(
             lead_s=600, close_fraction=Decimal("0.10"), hard_fraction=Decimal("0.25")
         ),
-        cluster=ClusterPolicy(),
         session=None,
     )
 
@@ -288,8 +286,6 @@ def test_the_defaults_equal_make_profile_where_they_overlap() -> None:
     assert built.break_even == standard.break_even
     assert built.trail == standard.trail
     assert built.funding == standard.funding
-    assert built.cluster == standard.cluster
-    assert built.cluster.auto_reduce is False
     assert built.session is standard.session is None
     assert replace(built.time_stop, hard_hold_ns=standard.time_stop.hard_hold_ns) == (
         standard.time_stop

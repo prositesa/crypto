@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-READER10-BBFB-JOINT-XB",
+ "head": "bbfbd7adc716efe293ad9f333e573ff32b41319a",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T22:54:48.259403+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 116112,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 86.2,
+   "tail": "{\"files\": 3055, \"directories\": 211, \"skipped\": 0}",
+   "files": 3055,
+   "directories": 211,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 39.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 43
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,82 @@
+{
+  "schema": "p9.exit-registry-prerequisite.v1",
+  "prepared_utc": "2026-12-01T22:49:02.125689+00:00",
+  "candidate": {
+    "head": "33fd18cc68cf9e94c74cf6991ead4f388bc4d3fe",
+    "tree": "09324771e6a1f568e9771affe406bfc3f3dad427",
+    "base": "2a75624c166ece75228aad793e91c829902a28e5",
+    "branch": "codex/p9-exit-registry"
+  },
+  "source": {
+    "path": "src/trader/config/keys.py",
+    "blob": "95efc11aea3de7af74d072dfda254a6a56c4eb75",
+    "git_bytes_sha256": "c4cea10b25a82a19ce8159576f5a0327722ca061bd0ab07d052aa4dd35ac8dd5",
+    "content_patch": "diff --git a/src/trader/config/keys.py b/src/trader/config/keys.py\nindex 99b009c8b1..95efc11aea 100644\n--- a/src/trader/config/keys.py\n+++ b/src/trader/config/keys.py\n@@ -207,12 +207,16 @@ PHASE_6_EXIT_NAMES: Final = (\n     \"final_train_integrated_acceptance_pass\",  # P6-10\n     \"deployment_run_sync_pass\",  # P6-11\n )\n+# AR-P-09 and README Phase9: measured AAL scenarios=all and invented decisions=0.\n+# These names require recorded Boolean results; registering them passes no check.\n+PHASE_9_EXIT_NAMES: Final = (\"aal_scenarios_pass\", \"invented_decisions\")\n PHASE_EXIT_NAMES: Final = MappingProxyType(\n     {\n         1: (*PHASE_1_EXIT_NAMES, *COMMON_EXIT_NAMES),\n         4: (*PHASE_4_EXIT_NAMES, *COMMON_EXIT_NAMES),\n         5: (*PHASE_5_EXIT_NAMES, *COMMON_EXIT_NAMES),\n         6: (*PHASE_6_EXIT_NAMES, *COMMON_EXIT_NAMES),\n+        9: (*PHASE_9_EXIT_NAMES, *COMMON_EXIT_NAMES),\n     }\n )\n # The result an exit check must record for its phase to pass: \"= true\" in AR-P-01 and AR-P-00. A\n"
+  },
+  "test": {
+    "path": "tests/unit/config/test_phase9_exit_gate.py",
+    "blob": "076155f2251514952fe1a2cf7cf4fb8b91e27fd0",
+    "original_function_unchanged": true,
+    "declared_cases": 13
+  },
+  "documented_criteria": {
+    "aal_scenarios_pass": "all",
+    "invented_decisions": 0,
+    "sources": [
+      "docs/ARCHITECTURE.md AR-P-09",
+      "docs/README.md Phase9",
+      ".cache/brain-design/PLAN.md closing amendment row1939"
+    ]
+  },
+  "semantics": "The existing strict gate consumes separately recorded Boolean pass results. Raw all/0 and truthy replacements do not pass. Registration writes no result and defines no Settings key/default.",
+  "preserved": {
+    "phase6_and_actual_common_names": true,
+    "all_old_keys_ast_after_removing_only_two_additions": true,
+    "phase_gate_bytes": true,
+    "financial_defaults": true,
+    "live1_through19": true,
+    "dependency_only_policy": true,
+    "readme_architecture_target_values": true,
+    "safebox_manifest_rows_changed": 0
+  },
+  "source_review": {
+    "status": "CLOSED0_SOURCE_ONLY",
+    "packet": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p9-resume-20261201\\review-b64543.json",
+    "packet_sha256_observed": "fa7c0fa1c9f43f8f1e169465aa508352afe84b307876786ca6075ebc1a3518fe"
+  },
+  "evidence": [
+    {
+      "head": "55879ed1db4c9010b0b9afba877d58331832d69f",
+      "label": "DIAG-P9-EXIT-5587-ORIGINAL-XB",
+      "outcomes": {
+        "failed": 1
+      },
+      "cause": "UNKNOWN_KEY phase.09.exit.<name>",
+      "archive_sha256": "408942cc3fb344513e3b7b54d32b841fee3e6d6e48cb3ec5b26f6360103a6a27"
+    },
+    {
+      "head": "33fd18cc68cf9e94c74cf6991ead4f388bc4d3fe",
+      "label": "DIAG-P9-EXIT-33FD-REPAIR-XB",
+      "outcomes": {
+        "passed": 457
+      },
+      "pytest_seconds": 43.7,
+      "snapshot_seconds": 30.0,
+      "archive_sha256": "cb2f4068877474ea4b160674160506b0ff8eccaec4822175f2bf3c126d90181e",
+      "selectors": [
+        "tests/unit/config/test_phase9_exit_gate.py",
+        "tests/unit/config/test_posture_and_phase_gate.py",
+        "tests/unit/config/test_phase_exit_dependencies.py",
+        "tests/unit/config/test_loader_fail_closed.py",
+        "tests/unit/brain/test_provider_doc_alignment.py"
+      ]
+    }
+  ],
+  "archive_verification": "Both six-member archives CRC/raw readback verified; exact clean source and zero owned label containers observed. Counts retain their source identities without overlapping sums.",
+  "qualified": false,
+  "native_qualified": false,
+  "phase_accepted": false,
+  "passed_rows_written": false,
+  "settings_defaults_added": false,
+  "scope": "Consume only the four-line source content patch and direct test; never replace the whole keys file or merge P6 preview ancestry. No financial or runtime authority is granted."
+}

@@ -1,0 +1,48 @@
+--- a/tests\unit\deploy\test_build_pinned_cli_bundle.py
++++ b/tests\unit\deploy\test_build_pinned_cli_bundle.py
+@@ -727,25 +727,34 @@
+     ]
+ 
+ 
+-def test_copilot_binding_stays_open_until_reviewed() -> None:
+-    # Prepared B13 metadata is bound to the package row, while execution still needs the
+-    # matching reviewed decider profile and measured installed tree. Metadata alone never
+-    # admits a provider into SPECS or the packaged SAFE_BOX execution table.
++def test_copilot_binding_stays_open_until_reviewed(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    # The archive row is available for offline builds. Execution still requires an admitted
++    # spec, a reviewed decider profile and a measured installed tree.
+     assert ProviderId.COPILOT_CLI.value == "copilot_cli"
+     assert ProviderId.COPILOT_CLI not in brain_specs.SPECS
+     with pytest.raises(ValueError, match="no provider spec for copilot_cli"):
+         brain_specs.spec_of(ProviderId.COPILOT_CLI)
+-    spec = brain_specs.PREPARED_SPECS[ProviderId.COPILOT_CLI]
+     row = builder.PINS["copilot_cli"]
+-    assert spec is brain_specs.COPILOT_SPEC
+-    assert spec.version_pin == row.version == brain_specs.COPILOT_VERSION_PIN == "1.0.95"
+-    assert spec.binary_name == row.binary_name == "copilot"
+-    assert brain_specs.binary_path(spec) == "/data/bin/copilot_cli/1.0.95/bin/copilot"
+-    assert spec.tree_sha256 is None
++    assert row.provider == "copilot_cli"
++    assert row.version == "1.0.95"
++    assert row.binary_name == "copilot"
++    report, data, _, _ = _build(tmp_path, monkeypatch, "copilot_cli")
++    assert data["provider"] == row.provider
++    assert data["version"] == row.version
++    assert data["artifact_path"] == "artifact/copilot-linux-arm64.tar.gz"
++    assert data["candidate_installed_tree_inventory"] == [
++        ["bin", "dir", 0o755, 0, None],
++        ["bin/copilot", "file", 0o555, ELF_SIZE, _sha(ELF)],
++    ]
++    assert report["status"] == "BUNDLE_BUILT_RUNTIME_OPEN"
++    assert report["installed_tree_measured"] is data["installed_tree_measured"] is False
++    assert report["installed"] is data["installed"] is False
++    assert report["executed"] is data["executed"] is False
+     packaged = Path(trader_safebox.__file__).parent / "attestd/data/deciders.toml"
+     table = spawn_profile.load_profiles(packaged.read_bytes())
+     assert "copilot_cli" not in [profile.provider for profile in table.profiles]
+-    assert builder.PINS["copilot_cli"].binary_name == "copilot"
+ 
+ 
+ def test_agy_binding_stays_open_until_reviewed() -> None:

@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P8-EXIT-REGISTRY-78F8-XB",
+ "head": "78f8d1c03b0bbcdfa3f878e5ac0cabacd949f7cf",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T23:34:53.126542+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 110508,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 83.9,
+   "tail": "{\"files\": 3062, \"directories\": 211, \"skipped\": 0}",
+   "files": 3062,
+   "directories": 211,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 19.4,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 69
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

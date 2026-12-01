@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-P9-LABELS-8B89-ORIGINAL-XB",
+ "head": "8b898162b76ae8f69d57f9fe5de780efe6494af2",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/marketdata/test_label_klines_snapshot.py::test_actual_label_read_reuses_original_rest_page_and_clock"
+ ],
+ "started_utc": "2026-12-01T22:58:38.717547+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 135784,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 85.0,
+   "tail": "{\"files\": 2770, \"directories\": 206, \"skipped\": 0}",
+   "files": 2770,
+   "directories": 206,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 4.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/marketdata/test_label_klines_snapshot.py::test_actual_label_read_reuses_original_rest_page_and_clock",
+      "kind": "failed",
+      "fingerprint": "dbe9c2e295ea4d4ba426d66ffc89bb65f2da1ae8a34ef639830a4be8e767eea3",
+      "lines": [
+       "E   AttributeError: 'MarketHub' object has no attribute 'label_klines_snapshot'"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

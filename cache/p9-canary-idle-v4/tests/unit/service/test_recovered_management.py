@@ -1,0 +1,347 @@
+"""Recovered review packs from the real Store, clock owner and signed-read codecs."""
+
+import asyncio
+import hashlib
+import json
+from contextlib import closing
+from dataclasses import replace
+from decimal import Decimal
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+import pytest
+
+from tests.contract.venue.fixtures import algo_request, order_request, request, world
+from tests.safebox.gate.fakes import BOOT_A, BOOT_B, FakeClock
+from tests.unit.adapters.binance.test_recon_reads import LISTING
+from tests.unit.binance_read.scripted import ScriptedTransport, response
+from tests.unit.brain import record_builders as brain_records
+from tests.unit.brain.test_budget import P
+from tests.unit.brain.test_management_runtime import CALL_WINDOW_NS, WAIT_S, management_owner
+from tests.unit.brain.test_runtime import Channel
+from tests.unit.ctl.test_risk_instrument_source import _body
+from tests.unit.recon.test_primary_recovery import OneWayGate
+from tests.unit.recon.test_recon_fakebinance import BTC, Belief, Corrected
+from tests.unit.service import brain_status_fixture as status_data
+from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Real STATUS fixture.
+from tests.unit.service.test_lost_primary_native import AccountFrame
+from tests.unit.service.test_native_operating_composition import _actual_case
+from tests.unit.store.test_order_machine import SETTLE_NS
+from trader.adapters.base.sbox_verbs import SboxGateReader
+from trader.adapters.binance.recon_reads import BinanceReconReads
+from trader.admin.ctl.clock_service import _OwnedExchangeTime
+from trader.agent.brain.journal import BrainJournal
+from trader.agent.brain.management import ManagementReviewResults
+from trader.agent.brain.providers_state import provider_state_digest
+from trader.agent.brain.runtime import CoreInvocationProducer
+from trader.config.keys import RECON_ACCOUNT_MAX_AGE_MS
+from trader.recon.recon import Recon, ReconKeys
+from trader.store.connection import WriterConnection
+from trader.store.repos.order_machine import OrderMachineRepository
+from trader.store.repos.primary_recovery import record_account_position
+from trader.sys.service.recovered_management import (
+    RecoveredManagementPackSource,
+    RecoveredManagementUnavailableError,
+    recovered_management_job,
+    submit_recovered_management,
+)
+from trader_domain.brain_catalog import ProviderId
+from trader_domain.brain_invocation import InvocationIntent, InvocationKind
+from trader_domain.brain_management import (
+    UNKNOWN,
+    ManagementInstrumentTermsV1,
+    ManagementPack,
+    ManagementProtectionV1,
+)
+from trader_domain.brain_wire import BrainInvocationV1, ManagementCallRequest
+from trader_domain.canonical_json import canonical_bytes
+from trader_domain.clock import ManualClock
+from trader_domain.clock_service import ObservedExchangeTime, OwnedExchangeObservation
+from trader_domain.contract_family import ContractVenue
+from trader_domain.risk_intent import RiskBook
+from trader_domain.venue_models import VenueScope
+from trader_domain.venues import VenueId
+from trader_safebox.gate.journal import Journal
+
+if TYPE_CHECKING:
+    from trader_domain.risk_inputs import InstrumentRiskSpec
+
+
+@pytest.mark.parametrize(
+    "kind",
+    [
+        "quantity",
+        "whole",
+        "terms",
+        "clock-offset",
+        "receipt-no-offset",
+        "stale",
+        "other-boot",
+        "no-current-time",
+    ],
+)
+def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa: C901, PLR0912, PLR0915 -- One real Store and venue lifecycle.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owned_status_files: Path, kind: str
+) -> None:
+    venue, venue_clock = world()
+    placed = venue.handle(order_request(client_id="account-no-original-intent"))
+    assert placed.status == 200
+    venue.fill(
+        json.loads(placed.body)["orderId"],
+        "0.01",
+        "60000",
+        commission="0.01",
+        commission_asset="USDT",
+    )
+    if kind == "whole":
+        stop = venue.handle(
+            request(
+                "POST",
+                "algoOrder",
+                {
+                    "algoType": "CONDITIONAL",
+                    "symbol": "BTCUSDT",
+                    "side": "SELL",
+                    "type": "STOP_MARKET",
+                    "triggerPrice": "59000",
+                    "workingType": "MARK_PRICE",
+                    "closePosition": "true",
+                    "clientAlgoId": "external-whole-stop",
+                },
+            )
+        )
+    else:
+        stop = venue.handle(algo_request(client_id="external-stop", workingType="MARK_PRICE"))
+    assert stop.status == 200
+    stop_id = str(json.loads(stop.body)["algoId"])
+    gate_path = tmp_path / "gate"
+    gate_path.mkdir(mode=0o700)
+    with (
+        _actual_case(tmp_path) as case,
+        closing(Journal(gate_path, boot_id=BOOT_A, clock=FakeClock())) as journal,
+    ):
+        transport = case.bundle._transport
+        assert type(transport) is ScriptedTransport
+        if kind == "clock-offset":
+            transport.server_offset_ns = 200_000_000
+        assert asyncio.run(case.bundle.service.refresh_once()).value == "INSTALLED"
+        clock = case.clock
+        assert type(clock) is ManualClock
+        listing_spec: InstrumentRiskSpec | None = None
+        if kind == "terms":
+            transport.on("/fapi/v1/exchangeInfo", response(_body(ContractVenue.USD_M)))
+            listing = asyncio.run(case.bundle.market.fetch_instrument_risk(ContractVenue.USD_M))
+            listing_spec = listing.spec("BTCUSDT")
+            assert listing_spec is not None
+        venue_clock.step_utc_ns(clock.now_utc_ns() - venue_clock.now_utc_ns())
+        account_gate = OneWayGate(venue)
+
+        class Opener:
+            async def open(self, *, deadline_ns: int) -> AccountFrame:
+                return AccountFrame(account_gate, journal, "gate.read", deadline_ns)
+
+        gate = SboxGateReader(Opener(), clock)
+        if kind == "receipt-no-offset":
+            case.bundle.repository.clock_source().invalidate()
+        exchange_time = case.bundle.exchange_time
+        assert isinstance(exchange_time, ObservedExchangeTime)
+        gate.bind_exchange_clock(exchange_time)
+        scope = VenueScope(
+            book=RiskBook.LIVE, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M
+        )
+        reader = BinanceReconReads(scope, reader=gate, clock=clock, listing=LISTING)
+        recon = Recon(
+            book=RiskBook.LIVE,
+            venue_id=VenueId.BINANCE,
+            reads={ContractVenue.USD_M: reader},
+            clock=clock,
+            corrected=Corrected(clock),
+            local=Belief(),
+            keys=ReconKeys(),
+            boot_id=BOOT_B,
+            history_start_ms=clock.now_utc_ns() // 1_000_000 - 1000,
+        )
+        report = asyncio.run(recon.full("MANAGEMENT_OBSERVATION", boot=True, execute=False))
+        assert report is not None
+
+        def retain(writer: WriterConnection) -> None:
+            with writer.transaction():
+                assert record_account_position(writer, clock, report.read, BTC) is not None
+
+        case.store.core_writer.call(retain)
+        if kind == "receipt-no-offset":
+            assert asyncio.run(case.bundle.service.refresh_once()).value == "INSTALLED"
+        machine = OrderMachineRepository(
+            case.store.core_writer,
+            boot_id=BOOT_A if kind == "other-boot" else BOOT_B,
+            timeout_ms=case.store.journal_timeout_ms,
+            settle_window_ns=SETTLE_NS,
+        )
+        producer = RecoveredManagementPackSource(
+            store=case.store,
+            clock_bundle=case.bundle,
+            machine=machine,
+            settings=case.settings,
+            scope=scope,
+        )
+        if kind == "stale":
+            clock.advance_ns((case.settings.get(RECON_ACCOUNT_MAX_AGE_MS) + 1) * 1_000_000)
+        if kind == "no-current-time":
+            case.bundle.repository.clock_source().invalidate()
+            with pytest.raises(
+                RecoveredManagementUnavailableError, match="RECOVERED_MANAGEMENT_TIME_UNKNOWN"
+            ):
+                producer.capture(producer_ref="test:actual-account-owner")
+            return
+        if kind in {"stale", "other-boot"}:
+            with pytest.raises(
+                RecoveredManagementUnavailableError, match="RECOVERED_MANAGEMENT_POSITION_STALE"
+            ):
+                producer.capture(producer_ref="test:actual-account-owner")
+            return
+
+        points: list[OwnedExchangeObservation] = []
+        clock_type = type(exchange_time)
+        original = exchange_time.observe
+
+        def observed(owner: _OwnedExchangeTime) -> OwnedExchangeObservation:
+            assert owner is exchange_time
+            value = original()
+            points.append(value)
+            return value
+
+        with monkeypatch.context() as patch:
+            patch.setattr(clock_type, "observe", observed)
+            pack = producer.capture(producer_ref="test:actual-account-owner")
+        assert len(points) == 1
+        point = points[0].point
+        assert point.estimate.offset_ns is not None
+        if kind == "clock-offset":
+            assert point.estimate.offset_ns != 0
+        document = pack.native_document()
+        assert document.as_of_ns == point.host_utc_ns + point.estimate.offset_ns
+        (position,) = document.positions
+        assert position.instrument == BTC
+        assert position.quantity == Decimal("0.01")
+        if kind == "receipt-no-offset":
+            assert position.present.mark_price == UNKNOWN
+            assert position.present.mark_observed_ns == UNKNOWN
+            assert position.present.protection == UNKNOWN
+            assert position.current_stop == UNKNOWN
+        else:
+            assert position.present.mark_price == Decimal(60000)
+        assert position.present.risk == UNKNOWN
+        if kind == "terms":
+            assert type(position.present.instrument_terms) is ManagementInstrumentTermsV1
+            assert listing_spec is not None
+            assert position.present.instrument_terms.tick_size == listing_spec.tick
+        else:
+            assert position.present.instrument_terms == UNKNOWN
+        assert not position.present.actionable
+        assert position.history.initial_stop == UNKNOWN
+        assert position.history.initial_r == UNKNOWN
+        if kind != "receipt-no-offset":
+            assert type(position.present.protection) is ManagementProtectionV1
+            assert position.present.protection.order_ref == stop_id
+            assert position.present.protection.stop_price == Decimal(59000)
+            if kind == "whole":
+                assert position.present.protection.whole is True
+                assert position.present.protection.quantity == UNKNOWN
+            else:
+                assert position.present.protection.quantity == Decimal("0.01")
+        job = recovered_management_job(
+            pack,
+            provider_id=ProviderId.CODEX_CLI,
+            account_id="acc_" + "0" * 26,
+            model_id="gpt-5.2",
+            original_request_ref="test:actual-original-review-request",
+            deadline_utc_ns=clock.now_utc_ns() + 10_000_000_000,
+        )
+        assert job.management is not None
+        assert job.management.pack == pack
+        actual_request = job.request
+        assert isinstance(actual_request, ManagementCallRequest)
+        assert actual_request.scope.evidence_ref == document.evidence_ref
+        assert job.episode_id == actual_request.scope.episode_id
+        assert job.invocation is not None
+        assert job.invocation.kind is InvocationKind.FINAL
+        if kind in {"quantity", "clock-offset"}:
+            asyncio.run(_submit_actual_pack(tmp_path, owned_status_files, clock, pack))
+
+
+async def _submit_actual_pack(
+    tmp_path: Path, status_files: Path, clock: ManualClock, pack: ManagementPack
+) -> None:
+    """Use the existing journal, authenticated runner and P9 queue with the captured pack."""
+    brain_dir = tmp_path / "brain"
+    brain_dir.mkdir(mode=0o700)
+    journal_dir = brain_dir / "journal"
+    journal_dir.mkdir(mode=0o700)
+    with BrainJournal.open(journal_dir, clock, state_digest=provider_state_digest) as journal:
+        runtime = management_owner(journal, clock)
+        async with status_data.owned_runtime(runtime, status_files, brain_dir) as owner:
+            runtime.bind_invocations(
+                CoreInvocationProducer(journal, clock, publisher=owner.publisher)
+            )
+            runtime.bind_management_result_event(asyncio.Event())
+            channel = Channel(journal)
+            connected = await owner.connect(channel)
+            await runtime.start()
+            canary = replace(connected.probe(clock), invocation=InvocationIntent.probe())
+            probe_future = runtime.submit(canary)
+            await asyncio.wait_for(channel.sent.get(), WAIT_S)
+            runtime.receive(connected.session, connected.answer(clock, canary))
+            assert await asyncio.wait_for(probe_future, WAIT_S) is not None
+            deadline = clock.now_utc_ns() + CALL_WINDOW_NS
+            job = recovered_management_job(
+                pack,
+                provider_id=P,
+                account_id=connected.account,
+                model_id=brain_records.MODEL,
+                original_request_ref="test:actual-original-review-request",
+                deadline_utc_ns=deadline,
+            )
+            future = submit_recovered_management(
+                runtime,
+                pack,
+                provider_id=P,
+                account_id=connected.account,
+                model_id=brain_records.MODEL,
+                original_request_ref="test:actual-original-review-request",
+                deadline_utc_ns=deadline,
+            )
+            frame = await asyncio.wait_for(channel.sent.get(), WAIT_S)
+            invocation = frame.body
+            assert type(invocation) is BrainInvocationV1
+            assert invocation.request == job.request
+            (position,) = pack.native_document().positions
+            reply = canonical_bytes(
+                {
+                    "schema": "review.v2",
+                    "pack_ref": pack.pack_ref,
+                    "positions": [
+                        {
+                            "trade_ref": position.trade_ref,
+                            "state_ver": position.state_ver,
+                            "action": "RE_STUDY",
+                            "reduce_fraction": "0",
+                            "stop_price": "NONE",
+                            "trail_callback_pct": "NONE",
+                            "reason": "THESIS_INVALIDATED",
+                            "data_used": [],
+                        }
+                    ],
+                }
+            ).decode("ascii")
+            received = runtime.receive(
+                connected.session,
+                connected.answer(
+                    clock,
+                    job,
+                    output_json=reply,
+                    output_sha256=hashlib.sha256(reply.encode("utf-8")).hexdigest(),
+                ),
+            )
+            assert received is await asyncio.wait_for(future, WAIT_S)
+            (delivery,) = ManagementReviewResults(journal).pending()
+            assert delivery.scope.evidence_ref == pack.native_document().evidence_ref

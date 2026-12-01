@@ -1,0 +1,65 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P8-PREPBOUND-E77-XB",
+ "label": "QUAL-P8-PREPBOUND-E77-XB",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P8-PREPBOUND-E77-XB",
+  "--",
+  "tests/unit/brain/test_prepared_runner_boundary.py"
+ ],
+ "before": {
+  "utc": "2026-12-01T23:30:43Z",
+  "head": "2cc28ea117e79fd6a6b6e6603e29efc0412c7720",
+  "tree": "cc58fae1b48101914649f5f5750d01c1b663c499",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2808,
+  "tracked_index_sha256": "894264d0281aae813693287b37d00797c42cc3550c9f56322240f57dc1173233"
+ },
+ "after": {
+  "utc": "2026-12-01T23:31:31Z",
+  "head": "2cc28ea117e79fd6a6b6e6603e29efc0412c7720",
+  "tree": "cc58fae1b48101914649f5f5750d01c1b663c499",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2808,
+  "tracked_index_sha256": "894264d0281aae813693287b37d00797c42cc3550c9f56322240f57dc1173233"
+ },
+ "scope": {
+  "base": "ceffbdbb1fba8223dabfbd93c02a76a96d8f809f",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/unit/brain/test_prepared_runner_boundary.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/brain/test_prepared_runner_boundary.py"
+   ],
+   "required": [
+    "tests/unit/brain/test_prepared_runner_boundary.py"
+   ],
+   "pregate_stdout_sha256": "05e85de430fc60346eb5004727df453b6f25a8653f0ef0470bedd04f0fd91d7d",
+   "source_head": "2cc28ea117e79fd6a6b6e6603e29efc0412c7720",
+   "source_tree": "cc58fae1b48101914649f5f5750d01c1b663c499",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P8-PREPBOUND-E77-XB: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 654224
+}

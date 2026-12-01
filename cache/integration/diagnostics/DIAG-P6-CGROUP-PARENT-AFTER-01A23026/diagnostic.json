@@ -1,0 +1,25 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-CGROUP-PARENT-AFTER-01A23026",
+ "leg": "B",
+ "target": "x86",
+ "router_reason": "",
+ "head": "2f4a21a1d7562593e838a4912a11f8a714963b87",
+ "status_before": [
+  " M scripts/linux_gate.py",
+  " M scripts/linux_p6_capabilities.py",
+  " M tests/unit/scaffold/test_p6_engine_membership_metadata.py",
+  "?? tests/unit/scaffold/test_p6_engine_cgroup_parent.py"
+ ],
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-CGROUP-PARENT-AFTER-01A23026: pytest-B"
+ ],
+ "status_after": [
+  " M scripts/linux_gate.py",
+  " M scripts/linux_p6_capabilities.py",
+  " M tests/unit/scaffold/test_p6_engine_membership_metadata.py",
+  "?? tests/unit/scaffold/test_p6_engine_cgroup_parent.py"
+ ],
+ "head_after": "2f4a21a1d7562593e838a4912a11f8a714963b87"
+}

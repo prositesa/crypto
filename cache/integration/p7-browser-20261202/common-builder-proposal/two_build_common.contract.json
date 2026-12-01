@@ -1,0 +1,35 @@
+{
+  "status": "PREPARED_UNRUN_BUILD_ONLY_NOT_PHASE_ACCEPTANCE",
+  "required_source_head": "46fbaa276c17cfdb3eafb24f4a56584941f48a55",
+  "helper": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-browser-20261202\\common-builder-proposal\\two_build_common.py",
+  "helper_sha256": "7fef96b37f743e88750b8543a1f2b474920ae878a61b13105466978052da4097",
+  "derived_from": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\two_build.py",
+  "original_helper_sha256": "6e3ba82e5e8499dccaec33b590499da993aac097e8a849efedc5a2c8d93f07c1",
+  "original_unchanged": true,
+  "source_pins": {
+    "scripts/deploy/build_pinned_cli_bundle.py": "d02fb1dcad2a18e68cf4a1e0a64e6a8b66e8469e2d6d54d9e1a6a103cade3356",
+    "deploy/router/brain_cli_install.py": "54b9cc696d01f53487be59bedb65e79aee30adc9bd79c22b6e185ac28e2e5326",
+    "tests/support/journal_wait.py": "411aca1541dcdc15a752a8301eb4e72a28b034f5d3cc428d4bdf3d2df7edc820"
+  },
+  "entry": "Existing run_with_receipt run build-only on detached exact46f after PGGREEN. Existing courier stages the fixed public inputs and this pinned helper; no runner/options/tool changes.",
+  "linux_helper_command": [
+    "python",
+    "-I",
+    "/src/.cache/p7-closure/two_build_common.py"
+  ],
+  "input_directory": "/src/.cache/p7-closure",
+  "input_names": [
+    "manifest.json",
+    "claude-linux-arm64"
+  ],
+  "output_directory": "/scratch/p7-two-build-common",
+  "child_count": 2,
+  "child_wait": "Imported exact source FUNCTIONAL_JOURNAL_WAIT_MS / 1000, 90000ms at46f, per original isolated builder child.",
+  "builder_cli": "python -I /src/scripts/deploy/build_pinned_cli_bundle.py --provider claude_cli --manifest /src/.cache/p7-closure/manifest.json --artifact /src/.cache/p7-closure/claude-linux-arm64 --output /scratch/p7-two-build-common/bundle{1,2}.tar.gz",
+  "verification_api": "Original verify_bundle(data:bytes,provider:str,version:str)->VerifiedBundle(provider,version,tar_sha256,artifact bytes repr=False); summary copies metadata only, never artifact-bearing object.",
+  "historical_gzip": "Actual compressed SHA is compared to aa1cb6... and comparison emitted. Old gzip identity is not rewritten. Same-image new/new compressed equality is required; exact original approved tar and original Root verifier are mandatory.",
+  "results_marker": "P7_LINUX_TWO_BUILD_RESULT",
+  "cleanup": "Root existing receipt/archive/readback/owned cleanup controls scratch output after terminal; helper never installs, executes, downloads, deletes foreign paths or logs artifact bytes.",
+  "runtime_executed": false,
+  "tests_or_native_executed": false
+}

@@ -1,0 +1,68 @@
+unformatted: File would be reformatted
+   --> src\trader\agent\brain\readviews.py:410:17
+    |
+409 |         if state := self.discussions.get(record.episode_id):
+    -             if (
+    -                 (state.row.cycle_id, state.row.symbol, state.row.pack_ref)
+    -                 != (record.cycle_id, symbol, pack_ref)
+    -                 or state.decision_content != content
+    -             ):
+410 +             if (state.row.cycle_id, state.row.symbol, state.row.pack_ref) != (
+411 +                 record.cycle_id,
+412 +                 symbol,
+413 +                 pack_ref,
+414 +             ) or state.decision_content != content:
+415 |                 self.errors["discussion"] = "READ_DISCUSSION_AMBIGUOUS"
+--------------------------------------------------------------------------------
+837 |         return _status(self._journal, as_of, tiles)
+    -
+838 |
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\brain\test_readviews.py:90:16
+    |
+89  |         assert view.source_entry_count == projection.entry_count == len(entries)
+    -         assert view.source_tip_hash == projection.source_tip_hash == journal.tip == entry.record_hash
+90  +         assert (
+91  +             view.source_tip_hash == projection.source_tip_hash == journal.tip == entry.record_hash
+92  +         )
+93  |         assert entry.record_hash != canonical_sha256(entry.record.body())
+94  |         assert view.total == 1
+95  |         (row,) = view.rows
+96  |         assert (row.episode_id, row.cycle_id, row.symbol, row.pack_ref) == (
+    -             record.episode_id, record.cycle_id, record.outcome.symbol, record.outcome.pack_ref
+97  +             record.episode_id,
+98  +             record.cycle_id,
+99  +             record.outcome.symbol,
+100 +             record.outcome.pack_ref,
+101 |         )
+--------------------------------------------------------------------------------
+105 |         assert (decision.source_record_hash, decision.at_utc_ns) == (
+    -             entry.record_hash, record.at_utc_ns
+106 +             entry.record_hash,
+107 +             record.at_utc_ns,
+108 |         )
+109 |         assert (decision.decision_id, decision.version, decision.book) == (
+    -             record.decision_id, record.v, book
+110 +             record.decision_id,
+111 +             record.v,
+112 +             book,
+113 |         )
+--------------------------------------------------------------------------------
+154 |         assert (view.source_entry_count, view.source_tip_hash, view.total) == (
+    -             count, checkpoint.record_hash, 2
+155 +             count,
+156 +             checkpoint.record_hash,
+157 +             2,
+158 |         )
+--------------------------------------------------------------------------------
+178 |         before = projection.discussion_view()
+    -         good = journal.append(
+    -             _legacy_decision("PAPER", cycle_id=cycle_id_of(AS_OF_MS + 600_000))
+    -         )
+179 +         good = journal.append(_legacy_decision("PAPER", cycle_id=cycle_id_of(AS_OF_MS + 600_000)))
+180 |         invalid = cast("Sequence[JournalEntry]", (good, object()))
+    |
+
+2 files would be reformatted

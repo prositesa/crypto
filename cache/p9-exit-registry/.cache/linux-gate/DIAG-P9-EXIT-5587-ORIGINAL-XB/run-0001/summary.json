@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-P9-EXIT-5587-ORIGINAL-XB",
+ "head": "55879ed1db4c9010b0b9afba877d58331832d69f",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/config/test_phase9_exit_gate.py::test_phase9_registers_its_documented_checks_without_passing_an_empty_gate"
+ ],
+ "started_utc": "2026-12-01T22:36:37.051402+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 81828,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 81.2,
+   "tail": "{\"files\": 3061, \"directories\": 211, \"skipped\": 0}",
+   "files": 3061,
+   "directories": 211,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/config/test_phase9_exit_gate.py::test_phase9_registers_its_documented_checks_without_passing_an_empty_gate",
+      "kind": "failed",
+      "fingerprint": "c8a45b958528632c6f9c63599aa7c7f9629c66907053f29fe95c115eaff72b4b",
+      "lines": [
+       "E   trader.config.errors.ConfigError: UNKNOWN_KEY phase.09.exit.<name>: no exit checks are registered for this phase; the phase that owns it adds them"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

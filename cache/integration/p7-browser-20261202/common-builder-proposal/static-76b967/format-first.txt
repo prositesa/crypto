@@ -1,0 +1,44 @@
+unformatted: File would be reformatted
+   --> tests\unit\deploy\test_brain_cli_bundle_properties.py:226:17
+    |
+225 |         root = _root_outcome(payload)
+    -         assert (root[0] == "VERIFIED") == _is_exact_gzip_tar(payload, bundle.archive) == (not suffix)
+226 +         assert (
+227 +             (root[0] == "VERIFIED") == _is_exact_gzip_tar(payload, bundle.archive) == (not suffix)
+228 +         )
+229 |         assert _root_outcome(payload) == root
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\deploy\test_build_claude_bundle.py:209:15
+    |
+208 |     selected.rmdir()
+    -     maximum = builder.CLAUDE_MANIFEST_MAX_BYTES if which == "manifest" else builder.CLAUDE_ARTIFACT_BYTES
+209 +     maximum = (
+210 +         builder.CLAUDE_MANIFEST_MAX_BYTES if which == "manifest" else builder.CLAUDE_ARTIFACT_BYTES
+211 +     )
+212 |     selected.write_bytes(b"x" * (maximum + 1))
+--------------------------------------------------------------------------------
+296 |     args = [
+    -         "--provider", "claude_cli", "--manifest", str(manifest),
+    -         "--artifact", str(artifact), "--output", str(output),
+297 +         "--provider",
+298 +         "claude_cli",
+299 +         "--manifest",
+300 +         str(manifest),
+301 +         "--artifact",
+302 +         str(artifact),
+303 +         "--output",
+304 +         str(output),
+305 |     ]
+--------------------------------------------------------------------------------
+396 |     with pytest.raises(builder.QualificationError, match="INPUT_LAYOUT"):
+    -         builder.build_bundle("claude_cli", missing, output, source_manifest=missing,
+    -                              npm_wrapper=missing)
+397 +         builder.build_bundle(
+398 +             "claude_cli", missing, output, source_manifest=missing, npm_wrapper=missing
+399 +         )
+400 |     with pytest.raises(builder.QualificationError, match="INPUT_LAYOUT"):
+    |
+
+2 files would be reformatted, 9 files already formatted

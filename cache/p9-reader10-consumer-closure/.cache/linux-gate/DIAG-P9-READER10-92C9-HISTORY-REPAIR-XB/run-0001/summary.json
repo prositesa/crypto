@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-READER10-92C9-HISTORY-REPAIR-XB",
+ "head": "92c95342a532f7eac798d7c9b2a257ad03c3b57a",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T22:40:33.176997+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 112828,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 29.2,
+   "tail": "{\"files\": 3053, \"directories\": 211, \"skipped\": 0}",
+   "files": 3053,
+   "directories": 211,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 5.4,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

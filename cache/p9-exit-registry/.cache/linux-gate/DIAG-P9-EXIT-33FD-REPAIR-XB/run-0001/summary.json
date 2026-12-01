@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-EXIT-33FD-REPAIR-XB",
+ "head": "33fd18cc68cf9e94c74cf6991ead4f388bc4d3fe",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T22:43:27.602798+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 121932,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 30.0,
+   "tail": "{\"files\": 3061, \"directories\": 211, \"skipped\": 0}",
+   "files": 3061,
+   "directories": 211,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 43.7,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 457
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

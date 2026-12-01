@@ -1,0 +1,50 @@
+{
+ "label": "DIAG-P6-NATIVE-ENGINE-CURRENT-MOUNTVIEW-01A23026",
+ "head": "2ca9b1a8f0079af25d4108658172790facd80715",
+ "base": null,
+ "leg": "B",
+ "target": "test",
+ "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-native-image-build-01a23026",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-NATIVE-ENGINE-CURRENT-MOUNTVIEW-01A23026",
+ "status": "DIAGNOSTIC_RED",
+ "leg_launched": true,
+ "owner_pid": 102956,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P6-NATIVE-ENGINE-CURRENT-MOUNTVIEW-01A23026.json",
+ "native_case": "p6-native-engine-prerequisite",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "pytest_leg_accepted": false,
+ "phase_accepted": false,
+ "router_reason": "Actual ARM owned-FD bind failed EINVAL; measure reopening the same verified cgroup through the new private mount namespace before daemon execution, preserving original ownership and cleanup",
+ "before": {
+  "utc": "2026-12-01T23:35:00Z",
+  "head": "2ca9b1a8f0079af25d4108658172790facd80715",
+  "tree": "76431b56e8572ed84f22a0abec09f43f66062c1a",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3057,
+  "tracked_index_sha256": "f22f38414e6679a6746c85635579e185b22e81cf8b084b51d176baea214b7f16"
+ },
+ "pregate_status": "NOT_RUN_DIAGNOSTIC",
+ "gate_exit": 1,
+ "native_run": "run-0001",
+ "diagnostic": {
+  "observation": "RED",
+  "gate_verdict": "RED",
+  "namespace_removed": true,
+  "summary_sha256": "42265b6b4b7150a68cf7992123a1a3b6497d0f489abacf2db8a267aeb4450ead",
+  "exit": 1,
+  "phase_accepted": false,
+  "pytest_leg_accepted": false
+ },
+ "native_summary_sha256": "42265b6b4b7150a68cf7992123a1a3b6497d0f489abacf2db8a267aeb4450ead",
+ "after": {
+  "utc": "2026-12-01T23:37:33Z",
+  "head": "2ca9b1a8f0079af25d4108658172790facd80715",
+  "tree": "76431b56e8572ed84f22a0abec09f43f66062c1a",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3057,
+  "tracked_index_sha256": "f22f38414e6679a6746c85635579e185b22e81cf8b084b51d176baea214b7f16"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,65 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/position/test_campaign_paths.py tests/unit/position/test_facts_assembly.py tests/unit/position/test_manager_exit_order.py tests/unit/position/test_manager_recover.py tests/unit/position/test_manager_runtime.py tests/unit/position/test_manager_scenarios.py tests/unit/position/test_manage_view.py tests/unit/position/test_native_journal.py tests/unit/position/test_review_due.py tests/unit/position/test_review_bridge.py tests/integration/campaigns/test_btc_shock_day.py tests/integration/campaigns/test_power_cut_day.py tests/integration/campaigns/test_crash_day_faults.py tests/integration/campaigns/test_crash_days.py
+........................................................................ [ 15%]
+........................................................................ [ 31%]
+.....................................................F.....F............ [ 47%]
+........................................................................ [ 63%]
+........................................................................ [ 79%]
+........................................................................ [ 95%]
+...................                                                      [100%]
+=================================== FAILURES ===================================
+____ test_mutant_forgotten_pending_close_turns_the_invalidation_golden_red _____
+tests/unit/position/test_manager_scenarios.py:606: in test_mutant_forgotten_pending_close_turns_the_invalidation_golden_red
+    _golden_invalidation_once_full_quantity()
+tests/unit/position/test_manager_scenarios.py:587: in _golden_invalidation_once_full_quantity
+    _run(scenario)
+tests/unit/position/test_manager_scenarios.py:105: in _run
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/position/test_manager_scenarios.py:552: in scenario
+    record = await manager.handle(event)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/positions/manager.py:743: in handle
+    commands = self._prepare(
+E   TypeError: test_mutant_forgotten_pending_close_turns_the_invalidation_golden_red.<locals>.forgetful() got an unexpected keyword argument 'operation_horizon'
+______ test_mutant_exit_waiting_for_a_review_turns_the_ai_none_golden_red ______
+tests/unit/position/test_manager_scenarios.py:870: in test_mutant_exit_waiting_for_a_review_turns_the_ai_none_golden_red
+    _golden_code_exits_without_any_review()
+tests/unit/position/test_manager_scenarios.py:847: in _golden_code_exits_without_any_review
+    _run(scenario)
+tests/unit/position/test_manager_scenarios.py:105: in _run
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/position/test_manager_scenarios.py:827: in scenario
+    record = await runtime[0].handle(event)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/positions/manager.py:743: in handle
+    commands = self._prepare(
+E   TypeError: test_mutant_exit_waiting_for_a_review_turns_the_ai_none_golden_red.<locals>.waiting() got an unexpected keyword argument 'operation_horizon'
+=========================== short test summary info ============================
+FAILED tests/unit/position/test_manager_scenarios.py::test_mutant_forgotten_pending_close_turns_the_invalidation_golden_red
+FAILED tests/unit/position/test_manager_scenarios.py::test_mutant_exit_waiting_for_a_review_turns_the_ai_none_golden_red
+2 failed, 449 passed in 39.81s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T22:45:57.902836+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 160244, "steps": {"snapshot": {"exit": 0, "seconds": 92.3, "tail": "{\"files\": 2841, \"directories\": 212, \"skipped\": 0}", "files": 2841, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 42.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 449}, "deselected": 0, "failures": [{"id": "tests/unit/position/test_manager_scenarios.py::test_mutant_forgotten_pending_close_turns_the_invalidation_golden_red", "kind": "failed", "fingerprint": "35368307688c4c6045dbe1f2e8dedfd3d49920410303b628e109e50a8cdfbcb5", "lines": ["E   TypeError: test_mutant_forgotten_pending_close_turns_the_invalidation_golden_red.<locals>.forgetful() got an unexpected keyword argument 'operation_horizon'"]}, {"id": "tests/unit/position/test_manager_scenarios.py::test_mutant_exit_waiting_for_a_review_turns_the_ai_none_golden_red", "kind": "failed", "fingerprint": "7d09faff6ea0157b878fcda796a9111a46ba3cae9c144fe5180e217e60e88f1d", "lines": ["E   TypeError: test_mutant_exit_waiting_for_a_review_turns_the_ai_none_golden_red.<locals>.waiting() got an unexpected keyword argument 'operation_horizon'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/position/test_manager_scenarios.py::test_mutant_forgotten_pending_close_turns_the_invalidation_golden_red
+  - failed: tests/unit/position/test_manager_scenarios.py::test_mutant_exit_waiting_for_a_review_turns_the_ai_none_golden_red
+RED DIAG-P11-ORIGINAL-HORIZON-A389-B: pytest-B: 3 finding(s)

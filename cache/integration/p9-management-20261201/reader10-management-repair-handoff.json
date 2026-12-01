@@ -1,0 +1,594 @@
+{
+  "closed_reader": {
+    "base_already_has_invocation3_in_addition_to_reader9_31": true,
+    "kind_version_pairs": 43,
+    "original_reader9_pairs_preserved": 31,
+    "record_kinds": 28,
+    "revision": 10,
+    "revision11_added": false,
+    "v1_v2_bytes_and_old_class_function_contracts": "Preserved by original scoped codec evidence and bounded source review; this repaired package changes no old schema/wire bytes."
+  },
+  "constructors": {
+    "checker": "AccountContextPublisher.check_management_horizon(horizon: ManagementOperationHorizonV1) -> int",
+    "clock": "BrainRuntime.bind_timing_observer(observer: Callable[[], OwnedExchangeObservation]); observe_timing() -> ExchangeTimingV1",
+    "delivery": "ManagementReviewDelivery(..., operation_horizon: ManagementOperationHorizonV1 | None = None)",
+    "getter": "BrainRuntime.management_review_submission(request_id: str) -> JournalEntry | None",
+    "horizon": "ManagementOperationHorizonV1(*, v=1, original_request_ref, issued_utc_ns, deadline_utc_ns, issued_mono_ns, deadline_mono_ns, boot_id, time_namespace)",
+    "horizon_provenance": {
+      "blob": "826eccae6b83fb85d8ab60d8f8b639641f047498",
+      "commit": "b0bd2a9987f94549ffb52ce1537ee6c291d4e3ac",
+      "path": "src/trader_domain/management_horizon.py"
+    },
+    "outbox": "ManagementReviewResults(journal: BrainJournal).pending() -> tuple[ManagementReviewDelivery, ...]; async drain(sink: ManagementReviewIntake) -> None",
+    "prepared": "PreparedManagementContext(request: ManagementCallRequest, pack: ManagementPack, *, operation_horizon: ManagementOperationHorizonV1 | None = None)",
+    "record": "ManagementReviewRecordV2 extends unchanged Review1 fields; operation_horizon defaultNone/exclude-ifNone; original_request_ref and UTC deadline equal original scope",
+    "submit": "BrainRuntime.submit_management_review_job(job: BrainJob) -> asyncio.Future[CallReceipt]"
+  },
+  "delivery": {
+    "adoption": "Reconcile only these named bounded hunks on the actual recipient source. No whole preview/foreign branch merge, ordinary writer/export or native authority is granted.",
+    "base": "1a1509bec8c05f32a0001ce392480cf0fc624216",
+    "base_tree": "1974772256f4ed9afdfddc55d3421cd7c2619c27",
+    "branch": "codex/p9-reader10-repaired-union",
+    "common_source": "0ff29fed0e83aad2cb6f4b893af645e33cce6caf",
+    "consumer_source": "9e91edf8c4b7d2f79dcdf2289290910319519ced",
+    "consumer_test_only_successor": "92c95342a532f7eac798d7c9b2a257ad03c3b57a",
+    "frozen_clean_source": true,
+    "head": "bbfbd7adc716efe293ad9f333e573ff32b41319a",
+    "normal_merge_assembly": "a8386257993be6cd518efb1da99228746c500c8a",
+    "scanner_source": "736638c01f15c561069c12c44fe79d504cc5131a",
+    "source_path_count": 14,
+    "src_subtree": "c1e16c577077145d5ea9fa0bc8caa8f8bddd51a8",
+    "tree": "ef5f62515478438f537ffa2f5d3a5fd426a794f4",
+    "workspace": "C:/Users/NSDAA/CRYPTO/.cache/p9-reader10-repaired-union"
+  },
+  "evidence": [
+    {
+      "actual_report_outcomes": {
+        "failed": 11,
+        "passed": 765
+      },
+      "archive_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/run-logs/DIAG-P9-READER10-145E-MANAGEMENT-XB.zip",
+      "archive_sha256": "956a4f08e83503984728bfcc29070b4a5b5b14b019551fea44f3c0a9ccb9c2ee",
+      "archive_verification": "Existing Root/reviewer verified6 official members, CRC/SHA and original raw bytes. No archive copied or created by this handoff.",
+      "cleanup_provenance": "Root supplied exact-label zero-container observations; this helper ran no Docker/SSH/cleanup. Raw duplicate files remain under existing decisions.",
+      "deselected": 0,
+      "diagnostic_not_qualifying": true,
+      "diagnostic_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P9-READER10-145E-MANAGEMENT-XB/diagnostic.json",
+      "diagnostic_sha256": "e0199def2ff16341618609b712e216f4dd2bc344209aa03206c72ef172058311",
+      "exact_clean_source_unchanged": true,
+      "exact_label_owned_containers": 0,
+      "head": "145e06ee9931174f8b1f18bd3590eee21216517f",
+      "label": "DIAG-P9-READER10-145E-MANAGEMENT-XB",
+      "parent_terminal_exit": 1,
+      "pytest_step_seconds": 161.5,
+      "skips": {},
+      "snapshot_seconds": 89.2,
+      "summary_path": "C:/Users/NSDAA/CRYPTO/.cache/p9-reader10-management-union/.cache/linux-gate/DIAG-P9-READER10-145E-MANAGEMENT-XB/run-0001/summary.json",
+      "summary_sha256": "4b632939c55633cf153ae579d4cf827decf562308fe726380bab519fc424440d",
+      "tree": "9be824bf982f298313671a49fd15cd47edd98b40",
+      "verdict": "RED"
+    },
+    {
+      "actual_report_outcomes": {
+        "passed": 210
+      },
+      "archive_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/run-logs/DIAG-P9-READER10-0FF2-REPAIR-XB.zip",
+      "archive_sha256": "5e8972f7fa716401cfa6b8eac3b11764df1be824c923db76e726209b49227f80",
+      "archive_verification": "Existing Root/reviewer verified6 official members, CRC/SHA and original raw bytes. No archive copied or created by this handoff.",
+      "cleanup_provenance": "Root supplied exact-label zero-container observations; this helper ran no Docker/SSH/cleanup. Raw duplicate files remain under existing decisions.",
+      "deselected": 0,
+      "diagnostic_not_qualifying": true,
+      "diagnostic_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P9-READER10-0FF2-REPAIR-XB/diagnostic.json",
+      "diagnostic_sha256": "a88a628d763d0d5275aeeb71939cf129f741629d3a3b0a4bac9eae0a98edc6b9",
+      "exact_clean_source_unchanged": true,
+      "exact_label_owned_containers": 0,
+      "head": "0ff29fed0e83aad2cb6f4b893af645e33cce6caf",
+      "label": "DIAG-P9-READER10-0FF2-REPAIR-XB",
+      "parent_terminal_exit": 0,
+      "pytest_step_seconds": 15.5,
+      "skips": {},
+      "snapshot_seconds": 87.1,
+      "summary_path": "C:/Users/NSDAA/CRYPTO/.cache/p9-reader10-management-union/.cache/linux-gate/DIAG-P9-READER10-0FF2-REPAIR-XB/run-0001/summary.json",
+      "summary_sha256": "58da0773de9420bdf5fe778759d130ad762019fd36fef5d40de0b5e807b49ec1",
+      "tree": "7af2a9e66bf335267e6cfebf3b3decba5c2ba696",
+      "verdict": "GREEN"
+    },
+    {
+      "actual_report_outcomes": {
+        "failed": 16,
+        "passed": 11
+      },
+      "archive_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/run-logs/DIAG-P9-HB1-C98D-ESCAPED-ORIGINAL-XB.zip",
+      "archive_sha256": "876e53da298df0ded5759aa48bc535d3ac1de7da2c2d64fb4bf823ce68e61b43",
+      "archive_verification": "Existing Root/reviewer verified6 official members, CRC/SHA and original raw bytes. No archive copied or created by this handoff.",
+      "cleanup_provenance": "Root supplied exact-label zero-container observations; this helper ran no Docker/SSH/cleanup. Raw duplicate files remain under existing decisions.",
+      "deselected": 0,
+      "diagnostic_not_qualifying": true,
+      "diagnostic_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P9-HB1-C98D-ESCAPED-ORIGINAL-XB/diagnostic.json",
+      "diagnostic_sha256": "6c181e30666b0bdec74a1d537e7f6af96c38b92a218e708968b1758526b76a45",
+      "exact_clean_source_unchanged": true,
+      "exact_label_owned_containers": 0,
+      "head": "c98d275a851c1e04400185921074f495acd1e1f7",
+      "label": "DIAG-P9-HB1-C98D-ESCAPED-ORIGINAL-XB",
+      "parent_terminal_exit": 1,
+      "pytest_step_seconds": 49.1,
+      "skips": {},
+      "snapshot_seconds": 156.6,
+      "summary_path": "C:/Users/NSDAA/CRYPTO/.cache/p9-hb1-malformed-escape/.cache/linux-gate/DIAG-P9-HB1-C98D-ESCAPED-ORIGINAL-XB/run-0001/summary.json",
+      "summary_sha256": "98eb74dab55ffc742a95ebfbda0093afa689cfc4d9e57a852c9a9751025cf641",
+      "tree": "549d617ad51fce2ecd17ca5e0c18ff1c5feabb48",
+      "verdict": "RED"
+    },
+    {
+      "actual_report_outcomes": {
+        "passed": 189
+      },
+      "archive_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/run-logs/DIAG-P9-HB1-7366-ESCAPED-REPAIR-XB.zip",
+      "archive_sha256": "59abe17155fac376f2e29883217cbde2c3aa971c71d799859c89182b090d82a8",
+      "archive_verification": "Existing Root/reviewer verified6 official members, CRC/SHA and original raw bytes. No archive copied or created by this handoff.",
+      "cleanup_provenance": "Root supplied exact-label zero-container observations; this helper ran no Docker/SSH/cleanup. Raw duplicate files remain under existing decisions.",
+      "deselected": 0,
+      "diagnostic_not_qualifying": true,
+      "diagnostic_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P9-HB1-7366-ESCAPED-REPAIR-XB/diagnostic.json",
+      "diagnostic_sha256": "abf472f36f763b153c92197f9f2e48aa26ecaa071ab8f11354d036d6d7697b92",
+      "exact_clean_source_unchanged": true,
+      "exact_label_owned_containers": 0,
+      "head": "736638c01f15c561069c12c44fe79d504cc5131a",
+      "label": "DIAG-P9-HB1-7366-ESCAPED-REPAIR-XB",
+      "parent_terminal_exit": 0,
+      "pytest_step_seconds": 49.9,
+      "skips": {},
+      "snapshot_seconds": 47.3,
+      "summary_path": "C:/Users/NSDAA/CRYPTO/.cache/p9-hb1-malformed-escape/.cache/linux-gate/DIAG-P9-HB1-7366-ESCAPED-REPAIR-XB/run-0001/summary.json",
+      "summary_sha256": "61cb31149e8abd3dd7ba3bbddc58e680860358a342f70bd70515e357d6c99c3a",
+      "tree": "f23a8e8ac72ab78cc55a23502f31d9bb013b81fd",
+      "verdict": "GREEN"
+    },
+    {
+      "actual_report_outcomes": {
+        "failed": 3,
+        "passed": 2
+      },
+      "archive_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/run-logs/DIAG-P9-READER10-9377-CONSUMER-ORIGINAL-XB.zip",
+      "archive_sha256": "d7d140756caeaf86c8abf45fbb50d606948c54583d93681f968fd1b988513206",
+      "archive_verification": "Existing Root/reviewer verified6 official members, CRC/SHA and original raw bytes. No archive copied or created by this handoff.",
+      "cleanup_provenance": "Root supplied exact-label zero-container observations; this helper ran no Docker/SSH/cleanup. Raw duplicate files remain under existing decisions.",
+      "deselected": 0,
+      "diagnostic_not_qualifying": true,
+      "diagnostic_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P9-READER10-9377-CONSUMER-ORIGINAL-XB/diagnostic.json",
+      "diagnostic_sha256": "4eb72b00e17aa485f01b0e8cb2246fbc39ae89288f514ece54d911e207b1b901",
+      "exact_clean_source_unchanged": true,
+      "exact_label_owned_containers": 0,
+      "head": "9377dbd301b4b6b88bd599cb9b2b48660b629927",
+      "label": "DIAG-P9-READER10-9377-CONSUMER-ORIGINAL-XB",
+      "parent_terminal_exit": 1,
+      "pytest_step_seconds": 6.6,
+      "skips": {},
+      "snapshot_seconds": 83.2,
+      "summary_path": "C:/Users/NSDAA/CRYPTO/.cache/p9-reader10-consumer-closure/.cache/linux-gate/DIAG-P9-READER10-9377-CONSUMER-ORIGINAL-XB/run-0001/summary.json",
+      "summary_sha256": "90eee8d7960b492304f26fdda12ab47bb2dbc6233961efa84de69331d9faad9e",
+      "tree": "dcdfa7205ce7c56e5bdf45828670ac74e561bbf1",
+      "verdict": "RED"
+    },
+    {
+      "actual_report_outcomes": {
+        "failed": 1,
+        "passed": 70
+      },
+      "archive_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/run-logs/DIAG-P9-READER10-9E91-CONSUMER-REPAIR-XB.zip",
+      "archive_sha256": "00994f51add7ae4eec7ffb58847f0729912de74af482527ea65d727d0977ee56",
+      "archive_verification": "Existing Root/reviewer verified6 official members, CRC/SHA and original raw bytes. No archive copied or created by this handoff.",
+      "cleanup_provenance": "Root supplied exact-label zero-container observations; this helper ran no Docker/SSH/cleanup. Raw duplicate files remain under existing decisions.",
+      "deselected": 0,
+      "diagnostic_not_qualifying": true,
+      "diagnostic_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P9-READER10-9E91-CONSUMER-REPAIR-XB/diagnostic.json",
+      "diagnostic_sha256": "5032e4fcc266d1b53fb92aea5468d8dfe99325744fcc613dffff900cac84fee6",
+      "exact_clean_source_unchanged": true,
+      "exact_label_owned_containers": 0,
+      "head": "9e91edf8c4b7d2f79dcdf2289290910319519ced",
+      "label": "DIAG-P9-READER10-9E91-CONSUMER-REPAIR-XB",
+      "parent_terminal_exit": 1,
+      "pytest_step_seconds": 64.5,
+      "skips": {},
+      "snapshot_seconds": 35.4,
+      "summary_path": "C:/Users/NSDAA/CRYPTO/.cache/p9-reader10-consumer-closure/.cache/linux-gate/DIAG-P9-READER10-9E91-CONSUMER-REPAIR-XB/run-0001/summary.json",
+      "summary_sha256": "f56a78ec5d44c795403fee4c5a9f242969a82cc46d94aa5093593889f492825f",
+      "tree": "2aadd1afa0602977df9fa68b629d526cc693a3f2",
+      "verdict": "RED"
+    },
+    {
+      "actual_report_outcomes": {
+        "passed": 2
+      },
+      "archive_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/run-logs/DIAG-P9-READER10-92C9-HISTORY-REPAIR-XB.zip",
+      "archive_sha256": "7a911c6bc58a7af6798ccc4312854df0dc5941d9be052b91e2da865a1fb483b0",
+      "archive_verification": "Existing Root/reviewer verified6 official members, CRC/SHA and original raw bytes. No archive copied or created by this handoff.",
+      "cleanup_provenance": "Root supplied exact-label zero-container observations; this helper ran no Docker/SSH/cleanup. Raw duplicate files remain under existing decisions.",
+      "deselected": 0,
+      "diagnostic_not_qualifying": true,
+      "diagnostic_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P9-READER10-92C9-HISTORY-REPAIR-XB/diagnostic.json",
+      "diagnostic_sha256": "5ca2ec6e8f88c02c249c4b9e86cd6d28c46023f212ec590ff24c891b035caadc",
+      "exact_clean_source_unchanged": true,
+      "exact_label_owned_containers": 0,
+      "head": "92c95342a532f7eac798d7c9b2a257ad03c3b57a",
+      "label": "DIAG-P9-READER10-92C9-HISTORY-REPAIR-XB",
+      "parent_terminal_exit": 0,
+      "pytest_step_seconds": 5.4,
+      "skips": {},
+      "snapshot_seconds": 29.2,
+      "summary_path": "C:/Users/NSDAA/CRYPTO/.cache/p9-reader10-consumer-closure/.cache/linux-gate/DIAG-P9-READER10-92C9-HISTORY-REPAIR-XB/run-0001/summary.json",
+      "summary_sha256": "c49db96899efbbbbb8374ed069b6b917e5e8ab945919b653604ec8ba9b44ebfe",
+      "tree": "f625248fdeb1227825b6b06b72ce3d2800409fec",
+      "verdict": "GREEN"
+    },
+    {
+      "actual_report_outcomes": {
+        "passed": 43
+      },
+      "archive_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/run-logs/DIAG-P9-READER10-BBFB-JOINT-XB.zip",
+      "archive_sha256": "e8616bee79ec7eb1983d24c07a0e37a77aa78164cfd34e1dead7350e54751a30",
+      "archive_verification": "Existing Root/reviewer verified6 official members, CRC/SHA and original raw bytes. No archive copied or created by this handoff.",
+      "cleanup_provenance": "Root supplied exact-label zero-container observations; this helper ran no Docker/SSH/cleanup. Raw duplicate files remain under existing decisions.",
+      "deselected": 0,
+      "diagnostic_not_qualifying": true,
+      "diagnostic_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P9-READER10-BBFB-JOINT-XB/diagnostic.json",
+      "diagnostic_sha256": "edddd45e81f10d34c92133d232d3e777462c4929404cb3a0aa0e682461dd5c21",
+      "exact_clean_source_unchanged": true,
+      "exact_label_owned_containers": 0,
+      "head": "bbfbd7adc716efe293ad9f333e573ff32b41319a",
+      "label": "DIAG-P9-READER10-BBFB-JOINT-XB",
+      "parent_terminal_exit": 0,
+      "pytest_step_seconds": 39.8,
+      "skips": {},
+      "snapshot_seconds": 86.2,
+      "summary_path": "C:/Users/NSDAA/CRYPTO/.cache/p9-reader10-repaired-union/.cache/linux-gate/DIAG-P9-READER10-BBFB-JOINT-XB/run-0001/summary.json",
+      "summary_sha256": "0f5b3e6cae4b26df023ac9b4d1167c2c81a549594ce9b453c95e82f411539060",
+      "tree": "ef5f62515478438f537ffa2f5d3a5fd426a794f4",
+      "verdict": "GREEN"
+    }
+  ],
+  "evidence_association": {
+    "consumer_scope": "Keep original3FAIL/2PASS, repaired70PASS/1FAIL and corrected affected2PASS under their own sources and stated roster validity limit.",
+    "initial_union_145e": "765PASS/11FAIL fixture groups remain original; exact0ff affected210PASS is separate.",
+    "joint_scope": "Exactbbfb43PASS is NEW joint1 + corrected consumer5 + scanner37, not a whole30-module or native result.",
+    "not_mutation_kill_claim": true,
+    "original_red_verdicts_unchanged": true,
+    "overlapping_counts_are_not_summed": true,
+    "scanner_scope": "189PASS includes37 scanner cases and selected existing consumers;37 is a subset, not a second run to add."
+  },
+  "excluded_scope": [
+    "Registry33",
+    "P11 aliases",
+    "full ordinary live V3 writer/export authority",
+    "DAILY/scores/service activation",
+    "absent Discussion/full private readviews",
+    "service5c60 running-idle binding",
+    "native runner/charter/provider custody",
+    "atomic Risk/OMS apply and PAPER/restart acceptance"
+  ],
+  "financial_apply_authority_granted": false,
+  "finding_histories": [
+    {
+      "actual_first_cause": "16 malformed escaped public secret replies reached an unsafe ordinary completion instead of V4 after actual Runtime/debit/invocation/native hash; setup was reached.",
+      "id": "UNION_EXTERNAL_OUTPUT_MALFORMED_ESCAPED_SECRET",
+      "original_label": "DIAG-P9-HB1-C98D-ESCAPED-ORIGINAL-XB",
+      "repair_source": "736638c01f15c561069c12c44fe79d504cc5131a",
+      "status_in_this_bundle": "CLOSED0_BOUNDED_ONLY",
+      "verification_labels": [
+        "DIAG-P9-HB1-7366-ESCAPED-REPAIR-XB",
+        "DIAG-P9-READER10-BBFB-JOINT-XB"
+      ]
+    },
+    {
+      "actual_first_cause": "Open START3 was ignored by recovery; closed START3 was rejected at Pool type selection.",
+      "id": "UNION_CYCLE_POOL_ADMITTED_V3_HISTORY_NOT_CONSUMED",
+      "original_label": "DIAG-P9-READER10-9377-CONSUMER-ORIGINAL-XB",
+      "repair_source": "9e91edf8c4b7d2f79dcdf2289290910319519ced",
+      "status_in_this_bundle": "CLOSED0_BOUNDED_ONLY",
+      "validity_limit": "Original closed-history DATA also inherited a two-provider START roster but installed one request. Its later POOL_TERMINAL_BINDING_REFUSED was correct protection. Corrected92 binds CLOSED roster to installed plan provider and explicitly requires corrupted-dispatch POOL_CALL_BINDING_REFUSED. Earlier negative PASS did not independently reach/hash-kill that guard. V3 history DATA proves recovery/read only, never a live V3 writer/native custody.",
+      "verification_labels": [
+        "DIAG-P9-READER10-9E91-CONSUMER-REPAIR-XB",
+        "DIAG-P9-READER10-92C9-HISTORY-REPAIR-XB",
+        "DIAG-P9-READER10-BBFB-JOINT-XB"
+      ]
+    },
+    {
+      "actual_first_cause": "Actual Runtime physicalV4 was missed by Cycle actual-call/fallback readers, so the finished cycle was INCOMPLETE instead of terminal COMPLETE.",
+      "id": "UNION_CYCLE_V4_COMPLETION_NOT_TERMINAL",
+      "original_label": "DIAG-P9-READER10-9377-CONSUMER-ORIGINAL-XB",
+      "repair_source": "9e91edf8c4b7d2f79dcdf2289290910319519ced",
+      "status_in_this_bundle": "CLOSED0_BOUNDED_ONLY",
+      "verification_labels": [
+        "DIAG-P9-READER10-9E91-CONSUMER-REPAIR-XB",
+        "DIAG-P9-READER10-BBFB-JOINT-XB"
+      ]
+    }
+  ],
+  "future_evidence_policy": "Publish later results in the existing Root review/evidence workflow or a distinct successor artifact. Do not rewrite this handoff or e892/455.",
+  "immutable": true,
+  "native_qualified": false,
+  "original_immutable_handoffs": {
+    "reader10_union_e892": {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p9-management-20261201/reader10-management-union-proposal.json",
+      "preserved_immutable": true,
+      "sha256": "e89261a5d13dfd889c7ed692566420009a852acfe14b96fd8506dfa8d4eb6270"
+    },
+    "scanner_455": {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p9-management-20261201/hb1-malformed-escape-proposal.json",
+      "preserved_immutable": true,
+      "sha256": "45571d22f6f216605694936d4cdad993b3c912be81de65d2f5ee15737cd19008"
+    }
+  },
+  "phase_accepted": false,
+  "prepared_utc": "2026-12-01T23:06:23.202534+00:00",
+  "production_or_live_changes": false,
+  "qualified": false,
+  "remaining_work_authority": "Existing docs/evidence/phase-9/report.md remains authoritative; this immutable source/evidence handoff is no parallel remaining-work list.",
+  "repair_contract": {
+    "cycle": "Read START1/2/3 and ordinary Call1/3/refused4. Actual V4 completion resolves its physical original debit/hash and remains RESULT_RECORDED with zero predictions and no repair/recall/redebit. Call3 uses captured original Core receipt; no new host or append-time deadline rule.",
+    "horizon": "Exact neutral b0bd ManagementOperationHorizonV1 blob826eccae6b83fb85d8ab60d8f8b639641f047498 is retained. Unknown legacy cap remainsNone; actual boot/namespace/monotonic bracket and original UTC deadline are never renewed or inferred from restart/current settings.",
+    "management": "Actual invocation remains REQUIRED; Review1/2 < debit2 < INV2/3 < Call2/management4 with original scope/evidence/version/request/pack/hash/provider/account/model/cap, INV3 expected-charter equals debit. Outbox4 carries answerNone/refusal INVALID_OUTPUT and original delivery identity/cap; same-ID/restart does not recall or fabricate a native receipt.",
+    "pool": "Keep original complete provider roster/START/FINISH/pack scope. V3 binds physical plan before debit before call, exact hashes and sixteen request fields plus original deadline. Unknown/late receipt cannot supply a prediction. V4 has no result to parse, supplied predictions are refused, other healthy providers remain eligible under existing policy.",
+    "scanner": "Raw/successful strict JSON paths and generic detector remain unchanged. Malformed output uses one transient lowercase-u4hex/eight-simple escape projection without rescanning replacements. Invalid/truncated units remain raw; no encode/log/hash/journal use of transient surrogate text."
+  },
+  "required_binding": {
+    "authenticated_links": [
+      "original scope_record_hash",
+      "original dispatch_record_hash",
+      "request_sha256",
+      "actual provider/account/model/schema/episode and attempt",
+      "INV3 expected_charter_sha256 equals original debit charter_sha256"
+    ],
+    "export": "Actual AccountContextPublisher._measured identity and same Core clock validate supplied native domain; existing _LIFETIME_NS=300000ms clamps the original cap, without UTC remap.",
+    "getter": "Actual journal.replay only; absentNone; duplicate same-ID originals MANAGEMENT_HISTORY_CONFLICT; broken/closed journal refuses. Frozen JournalEntry is DATA, no admission/ACK/recall/cache/renewal.",
+    "human_canary": "Retire only the completed local HUMAN index using matching V4 embedded debit/hash before original deadline. No readiness promotion, automatic recall, additional debit or quota refund.",
+    "invocation_required": true,
+    "original_identity": "original_request_ref, original UTC deadline, actual retained native boot/namespace/monotonic bracket, request SHA, original pack and actual positions remain unchanged.",
+    "outbox": "Normalize existing variants in one replay/outbox path; delivery_ref stays original request/result record hash identity. The actual P6 sink owns atomic current identity/version/evidence/deadline check and durable disposition.",
+    "output_completion": "Call4 is completion of the same charged debit and exact dispatch record hash, with original output SHA/native result SHA and actual receipt facts. It stores no unsafe answer/check_message. No modified native result or invented pre-spawn result/receipt.",
+    "queue": "Check original supplied cap before retry-not-due bypass; no renewed cap on enqueue/result/restart and no new timer/queue.",
+    "request_before_io": "Persist the supplied original Review1/2 scope/pack/request hash before charter/provider I/O. A refused original may remain auditable; no later effect/debit/charter/provider I/O follows cap refusal.",
+    "result_order": "Original Review1/2 < actual debit2 < actual AI_INVOCATION2/3 < Call2 or management Call4. No fabricated/nullable invocation."
+  },
+  "review": {
+    "joint_evidence_append_observed_complete_before_this_immutable_write": true,
+    "joint_evidence_append_pending_at_assignment": true,
+    "packet_sha256_at_final_read": "ce82cbfa1fca42b2180d6e4729e046ee53235ff668cf8094c14923154c9732f0",
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p9-resume-20261201/review-b64543.json",
+    "same_integrated_reviewer": "/root/p9_integrated_review",
+    "sections": [
+      {
+        "section": "reader10_management_native_hb_union_review",
+        "status": "CLOSED0_SOURCE_ONLY"
+      },
+      {
+        "section": "malformed_escaped_output_single_pass_source_recheck",
+        "status": "FINDING1_SOURCE_CLOSED0_AFFECTED_LINUX_PENDING_OTHER2_OPEN"
+      },
+      {
+        "section": "malformed_escaped_output_affected_linux_association",
+        "status": "FINDING1_BOUNDED_SOURCE_AND_AFFECTED_DIAG_VERIFIED_NOT_QUALIFYING"
+      },
+      {
+        "section": "reader10_cycle_pool_bounded_source_recheck",
+        "status": "FINDINGS2_AND3_SOURCE_CLOSED0_AFFECTED_LINUX_PENDING"
+      },
+      {
+        "section": "reader10_cycle_pool_affected_and_history_fixture_association",
+        "status": "EVIDENCE_AND_TEST_ONLY_ASSOCIATION_BOUNDED_REPAIR_VERIFIED_NOT_QUALIFYING"
+      },
+      {
+        "section": "repaired_reader10_union_bounded_composition_review",
+        "status": "CLOSED0_BOUNDED_COMPOSITION_SOURCE_ONLY_JOINT_LINUX_PENDING"
+      },
+      {
+        "section": "repaired_reader10_union_joint_linux_association",
+        "status": "CLOSED0_BOUNDED_COMPOSITION_AND_JOINT_DIAG_NOT_QUALIFYING"
+      }
+    ],
+    "source_or_test_changes_or_test_execution_by_reviewer": false,
+    "source_review_scope": "CLOSED0 for the named bounded repairs/composition only. Original pending-at-source-review sections are historical; the observed joint evidence association is now appended and closes its diagnostic condition."
+  },
+  "schema": "p9.reader10-management-repair-handoff.v1",
+  "source_paths": [
+    {
+      "base_blob": "76bcfa06881ded88d8cb519971e839a8eed4d7a9",
+      "blob": "7dda6948da7f1536a4cd2e2abf18acd4588289c1",
+      "exact_component": "0ff29fed0e83aad2cb6f4b893af645e33cce6caf",
+      "git_blob_bytes_sha256": "3296471b6c0708f1133b5909a514184e8425215a46d375a901e3f61f26fb10d7",
+      "path": "src/trader/agent/brain/budget.py",
+      "targeted_hooks": [
+        "_debits/_checked_original/CallBudget._calls read V3/V4 and original debit/hash; reserve unchanged"
+      ]
+    },
+    {
+      "base_blob": "e74b707fb3503c768aaa35cba58f9c910ff47802",
+      "blob": "fc55cf23fe50e94f7989e65a362c23ea73d937dd",
+      "exact_component": "0ff29fed0e83aad2cb6f4b893af645e33cce6caf",
+      "git_blob_bytes_sha256": "f45c740b627bc3c27c500b5d8300a6ce9d0ad9a8adead869008f2c733bdca62c",
+      "path": "src/trader/agent/brain/canary_history.py",
+      "targeted_hooks": [
+        "_call_facts/_invocation/_project accept actual V4 completion, never ACCEPTED_CURRENT"
+      ]
+    },
+    {
+      "base_blob": "c8def042912f4db05757e1dab7b994f4be35c03b",
+      "blob": "fd983491171eae90bcda1f10a674b6164e7e9369",
+      "exact_component": "9e91edf8c4b7d2f79dcdf2289290910319519ced",
+      "git_blob_bytes_sha256": "94936fabd7f06b937b9e50256cf90f5042791a172ad6c78a253127411cf75b48",
+      "path": "src/trader/agent/brain/cycle.py",
+      "targeted_hooks": [
+        "BrainCycleEngine.recover/_check_repair_origin/_check_finished read START3 and original ordinary3/refused4 terminal records",
+        "_request_end/_actual_call use actual physical completion hash and original embedded debit; V4 returns RESULT_RECORDED before parser/repair/prediction",
+        "_receipt_exchange and recorded V3 check retain captured Core exchange receipt; no new time/append-stamp policy or writer"
+      ]
+    },
+    {
+      "base_blob": "7ec927403b32ad02364b594d6923318e905e72c1",
+      "blob": "6f916940072465c4f444078b4f6a7506f524f1ef",
+      "exact_component": "0ff29fed0e83aad2cb6f4b893af645e33cce6caf",
+      "git_blob_bytes_sha256": "bdc50f7c5458e6a4f2c901867fd4fa3436fea6e2aac1ffedae11d8e2e314550c",
+      "path": "src/trader/agent/brain/health.py",
+      "targeted_hooks": [
+        "_malformed/BrainJournalHealth._fold read original V4 dispatch identity"
+      ]
+    },
+    {
+      "base_blob": "83ec0e0a8c0e8b35244e76489a49ba269cf691af",
+      "blob": "6818dd277f8ace3599efdecbcdff68e0cd71ad8a",
+      "exact_component": "0ff29fed0e83aad2cb6f4b893af645e33cce6caf",
+      "git_blob_bytes_sha256": "af69c8f0247463dcd8fa2dffd24b8f1395c8af0d5779872749b87cee123f4aad",
+      "path": "src/trader/agent/brain/journal.py",
+      "targeted_hooks": [
+        "_needs_modern_checkpoint: record.v >= 2 for legacy-kind V3/V4 before the first modern checkpoint"
+      ]
+    },
+    {
+      "base_blob": "12c3b68010b91709d268166867eb2320d593ea36",
+      "blob": "abefc26d7ea6291c5ed6724630e64c23d144e9ff",
+      "exact_component": "0ff29fed0e83aad2cb6f4b893af645e33cce6caf",
+      "git_blob_bytes_sha256": "95531ade4bb0f9c82082160eee03a9ef00cab99b1d2de843d288428d6fdb5d0f",
+      "path": "src/trader/agent/brain/management.py",
+      "targeted_hooks": [
+        "ManagementReviewDelivery.operation_horizon",
+        "_bound_call/_parsed_call/_result_index and pending normalize original Review1/2, INV2/3, Call2/management4; actual invocation required"
+      ]
+    },
+    {
+      "base_blob": "91917c8905d3c88bde06fb53e18b085224be081b",
+      "blob": "e6455094f0cd357c9ef46abb032579e989966323",
+      "exact_component": "9e91edf8c4b7d2f79dcdf2289290910319519ced",
+      "git_blob_bytes_sha256": "8d65c808e40727aefd52c14fb71a307d103643400fa54a094551f95f9afd2a00",
+      "path": "src/trader/agent/brain/pool.py",
+      "targeted_hooks": [
+        "_cycle accepts recorded START3 and unchanged START/FINISH/pack/provider roster",
+        "_same_call_scope/original_call_plan bind physical plan/debit/call hashes, original sixteen request fields and original cap",
+        "_timed_cycle_plan/_timed_prediction_call preserve known original Core exchange receipt and existing native-UTC deadline predicates",
+        "_refused_prediction_call/_predictions preserve V4 terminal absence without parsing/result fabrication and retain other healthy providers"
+      ]
+    },
+    {
+      "base_blob": "f0af8def8e8c9b56bd1f65b1aac2d33973c84281",
+      "blob": "c529036838ddbb0b74cadede2cb756e28f31dc07",
+      "exact_component": "0ff29fed0e83aad2cb6f4b893af645e33cce6caf",
+      "git_blob_bytes_sha256": "81465650264fdc6e0c6ad4753c020f989718f6d8c643aa0149538674875b224d",
+      "path": "src/trader/agent/brain/runtime.py",
+      "targeted_hooks": [
+        "CoreInvocationProducer._management_scope/check_management_horizon",
+        "management_review_submission; submit_management_review_job/history/event and original-cap queue/receive/export checks",
+        "bind_timing_observer/observe_timing with explicit unavailable default",
+        "receive/_complete_call/_debit_record_hash: secret completion before raw persistence",
+        "_state/_record_canary_verdict: actual V4 completion disposition",
+        "_pump: original management cap before retry-not-due bypass"
+      ]
+    },
+    {
+      "base_blob": "b621776fc3d013ba07eb5424296153dffac19391",
+      "blob": "bd7d871f727f3473885fde17000d64bb613a50d9",
+      "exact_component": "736638c01f15c561069c12c44fe79d504cc5131a",
+      "git_blob_bytes_sha256": "71972ff8b24a4291a6f4f3b12a5a4ee6021bc9ae3e4f8a56fc243e7d381ce4c7",
+      "path": "src/trader/config/secret_scan.py",
+      "targeted_hooks": [
+        "Contextual looks_like_brain_secret/brain_output_has_secret using unchanged generic detector and existing strict decoder/_strings walker",
+        "_json_escape_data/brain_output_has_secret single-pass lexical escape projection only after whole-document strict decode failure; no recursive decoding or second parser/scanner; original generic detector unchanged"
+      ]
+    },
+    {
+      "base_blob": "7190f2119acf1b2d60b9e7090dd5102c04112a74",
+      "blob": "de589dec33a565cc4c1c42c2d9908fecb3e44e2f",
+      "exact_component": "0ff29fed0e83aad2cb6f4b893af645e33cce6caf",
+      "git_blob_bytes_sha256": "d43a124a75ddfe722853c7767a87ecdbaf0e076b804524d49d7829be807555f3",
+      "path": "src/trader/sys/service/brain_account_context.py",
+      "targeted_hooks": [
+        "_management_window/check_management_horizon and publish_invocation original-cap clamp using actual _measured identity"
+      ]
+    },
+    {
+      "base_blob": "41c66ae3aa62a59fd8b267a10c61451943ee4159",
+      "blob": "234699d10aa2075ef6eca0045c3bdf3292e00849",
+      "exact_component": "0ff29fed0e83aad2cb6f4b893af645e33cce6caf",
+      "git_blob_bytes_sha256": "42b1142e4b7035f84d67417e42221445efc9015822d86baa8ce3720df79c8e7e",
+      "path": "src/trader/sys/service/brain_canary.py",
+      "targeted_hooks": [
+        "AiCallRecordV4 import and HumanCanaryOwner._retire_index only, exact dfff blob"
+      ]
+    },
+    {
+      "base_blob": "0654770cbe5c2a4f54e71018697829c7cb4d799e",
+      "blob": "adb6c018e6f3f41c2634cdfe8c1c87e654623e4e",
+      "exact_component": "0ff29fed0e83aad2cb6f4b893af645e33cce6caf",
+      "git_blob_bytes_sha256": "832bd356f7e26debcdc6ad540da1d48f14a81783022254307d63491987906ecb",
+      "path": "src/trader_domain/brain_management_context.py",
+      "targeted_hooks": [
+        "PreparedManagementContext operation_horizon carrier, original scope/deadline match"
+      ]
+    },
+    {
+      "base_blob": "40f2fcecb99bc79b860ef80fe0d5824c88ca1b33",
+      "blob": "eba9939b312ab9a3ef295051fac6165f3216f22e",
+      "exact_component": "0ff29fed0e83aad2cb6f4b893af645e33cce6caf",
+      "git_blob_bytes_sha256": "f6563ee297c7380801e1170274922c8f0bc4bd0e57d16d412904a7470d3ef582",
+      "path": "src/trader_domain/brain_records.py",
+      "targeted_hooks": [
+        "Existing clock observation/deadline DTOs; ordinary/Daily historical record blocks",
+        "AiCallRecordV4; ManagementReviewRecordV2",
+        "NativeAiDispatch/NativeAiCall aliases and explicit RECORD_MODELS/RECORD_PAIRS reader10 union"
+      ]
+    },
+    {
+      "base_blob": null,
+      "blob": "826eccae6b83fb85d8ab60d8f8b639641f047498",
+      "exact_component": "0ff29fed0e83aad2cb6f4b893af645e33cce6caf",
+      "git_blob_bytes_sha256": "17edb7a90ca81c86dbcd5cdbe3b043cf35e38e28b437fdccf380d925f61833c5",
+      "path": "src/trader_domain/management_horizon.py",
+      "targeted_hooks": [
+        "Exact neutral ManagementOperationHorizonV1 from P11 b0bd, no recovered-position dependency"
+      ]
+    }
+  ],
+  "static": {
+    "all14_source_and4_prior_test_blobs_identical_a838": true,
+    "assembled14_source_plus4_new_tests": "Compile/Ruff --no-cache/format/full strict normal imports GREEN18 on a838",
+    "joint_new_test": "Compile/Ruff --no-cache/format/full strict normal imports GREEN1 on bbfb",
+    "source_component_and_test_blob_association_verified": true
+  },
+  "status": "BOUNDED_SOURCE_CLOSED0_AND_JOINT_DIAGNOSTIC_VERIFIED_NOT_QUALIFIED",
+  "tests": {
+    "declared_authority": "Unit ports/clock/learning DATA and real Core journal mechanics; no actual runner/provider/native charter/PAPER/financial effect proof.",
+    "files": [
+      {
+        "blob": "4838975314b3343908e5102574d553ad79d2db3c",
+        "exact_component": "0ff29fed0e83aad2cb6f4b893af645e33cce6caf",
+        "path": "tests/unit/brain/test_reader10_union.py",
+        "sha256": "2a9e7116456d6d73e7d3ec45e82a1303975dfa76793f8836b55c98930f7963b8"
+      },
+      {
+        "blob": "56548e9dc90ccd4fcfa1cb83375051d53420589b",
+        "exact_component": "0ff29fed0e83aad2cb6f4b893af645e33cce6caf",
+        "path": "tests/unit/brain/test_management_v4_union.py",
+        "sha256": "c035b65674d2989e54635a5975e4f347dc0700462200e1279d3e5f43258ac38f"
+      },
+      {
+        "blob": "2c42a184e02754c0f59e11ce9125fe9b34f7edfe",
+        "exact_component": "736638c01f15c561069c12c44fe79d504cc5131a",
+        "path": "tests/unit/brain/test_hb1_malformed_escape.py",
+        "sha256": "4124da6348e4db60658982b988ddda1803642c6e5ee784293e30d94360fb5a06"
+      },
+      {
+        "blob": "87c350fdffb5aa1f18c9f9eb4466ad0a766c6274",
+        "exact_component": "92c95342a532f7eac798d7c9b2a257ad03c3b57a",
+        "path": "tests/unit/brain/test_reader10_consumer_closure.py",
+        "sha256": "a0c5a60bfc2604c91830b38e037c03c82aa0fd6d82ce13fa593d68adbb9cd148"
+      },
+      {
+        "blob": "fb78092f8ca3ffbe5d0a02d8cd8a0066a1194007",
+        "exact_component": "bbfbd7adc716efe293ad9f333e573ff32b41319a",
+        "path": "tests/unit/brain/test_reader10_joint_completion.py",
+        "sha256": "e5f68ba93997705367937a3526e166cd095686636bb1422ffb70a35ddfd29a9f"
+      }
+    ],
+    "joint_producer": "Actual Cycle writes START2/FINISHED; actual owned STATUS/PROBE1 -> DECISION2/INV3 + expected-charter/nonce/debit, malformed singleescaped public sk20 answer -> Runtime safeV4 -> terminal Cycle/Pool -> physical reopen. No scanner.receive_forecast START DATA seed, fake Parsed, second debit/send, prediction or repair.",
+    "joint_selector": "tests/unit/brain/test_reader10_joint_completion.py::test_actual_escaped_output_keeps_one_terminal_cycle_through_reopen",
+    "original27_scanner_prefix_preserved": true
+  }
+}

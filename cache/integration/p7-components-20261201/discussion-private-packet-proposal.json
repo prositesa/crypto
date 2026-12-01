@@ -1,0 +1,169 @@
+{
+  "schema": "p7.discussion-private-packet-proposal.v1",
+  "status": "PROPOSAL_ONLY_AWAITING_PRODUCER_API_ACK",
+  "source_adopted": false,
+  "wire_enabled": false,
+  "runtime_executed": false,
+  "inspected_source": {
+    "candidate_head": "bc1fd899d9888173411f792d22b8155ccb1f1192",
+    "raw_file_sha256": {
+      "src/trader_domain/brain_adminwire.py": "9b117019e70864dbd436585324beef0c435e014eb0e8f919211caa27c40f23c9",
+      "src/trader_domain/brain_portal_view.py": "7bb3742e8c32c7443bc44f388ce56158002d5d061b12943967e4ead8f8bb9ea0",
+      "src/trader/sys/service/brain_portal_view.py": "29220093ddd849e2ff8e1ee12274c44cdac02d5cae4e9eacc2698702136d8ea6",
+      "src/trader/sys/service/brain_admin.py": "6ae2d98ad740eee67a7d406e0bc7e68f4ab4eb0cf6dcfb2c5be4d9764d009ea2",
+      "src/trader/sys/service/server.py": "8ef953460f2f9e2c27f67f34095cdb2168e1295c26bae89fb1425708f2f9c86a",
+      "src/trader_dash/core.py": "34fdca447b7ac0e9f5ceba3b16c6a55f657adddeb5a7cf6b8e78c538056a9227",
+      "src/trader/agent/brain/journal.py": "0bf7a89ff3b4185b7527ec96b03b2e4ccf9b9e31919f02853e3f8aa64db8a902"
+    },
+    "legacy_kernel_head": "9d7310612d46bf2444e0d52b9073d2fba7e3316f",
+    "legacy_kernel_blob": "78bf433db8570069ceec1dba5b69ce23503d0f42",
+    "p9_discussion_head": "26affaa5decccf5ec83acc46ff0cf5c924dacedf",
+    "p9_discussion_blob": "46725da3ec4274b92a9c104d63eee2cb39b0a74a",
+    "compatibility_proposal_sha256": "293fe2fab50a1485484bf5e60e52a076d8b025340de95ceeb36a81b8ef779aba"
+  },
+  "scope": {
+    "record_authority": "Current RecordKind/RECORD_PAIRS/reader revision and global V3 refusal stay byte-exact. No new JournalRecord, Daily writer, pool, timing/clock producer, queue, durable owner, provider request, or readiness decision.",
+    "history": "Actual verified source-prefix history for existing DecisionRecord and DecisionRecordV2 only. No exchange-as-of filter or current wall-clock comparison. A legacy decision is a recorded fact; opening/deadline/publication/rounds cannot be inferred.",
+    "unavailable_is_not_empty": "Absent binding, broken journal, bad prefix, inconsistent producer count/tip or unencodable reply returns original AdminRefusedV2 CAPABILITY_UNAVAILABLE. Only a bound verified source with no eligible legacy decisions returns rows=[] and total=0; source_entry_count may still include anchors/other kinds.",
+    "generic_legacy_request": "Existing AdminRead/AdminReadV2(verb=brain.discussion) keeps its original refusal. Only the new projection-tagged type enables this read."
+  },
+  "producer_ack_required": {
+    "kernel": "Owner successor to BrainReadProjection adds the original 26aff legacy DecisionRecord/DecisionRecordV2 branch of _discussion only, maintaining its actual JournalEntry.record_hash, source position, count/tip, first-physical-source duplicate semantics and conflict refusals. No full 55cb/26aff file adoption.",
+    "api": "BrainReadProjection.entry_count: int; source_tip_hash: str; extend(verified_tail); discussion_view(*, limit: int) -> original P9 DiscussionView. Same one projection owns count/tip; binding owns no second cursor.",
+    "journal_hook": "BrainJournal.tail_from(entry_count: int, source_tip_hash: str) -> (verified_tail, current_entry_count, current_tip_hash), one synchronous _healthy + exact prefix/genesis check against this held journal. No file parse or replay copy per request.",
+    "binding_flow": [
+      "Seed exactly once from the original constructor-held verified journal.replay().",
+      "For a new typed request read projection count/tip; obtain its original journal.tail_from(count,tip); extend that same projection once; read discussion_view(limit=query.limit).",
+      "Require returned DiscussionView.source_entry_count/source_tip_hash equal the actual current count/tip from that same synchronous tail observation. Refuse mismatch, never reset to an empty projection.",
+      "Map original producer facts explicitly to new L0 display DTO values. No request encode/decode, native DATA clone or extra source-authenticity fence in this binding.",
+      "Map known read-source/encoding refusals locally to existing ActionRefusedError(CAPABILITY_UNAVAILABLE), following private portal projection behavior; do not introduce query-side configure/runtime mutations."
+    ],
+    "position_gap": "Actual P9 DiscussionRow fields do NOT expose position. P9 internally orders by _DiscussionState.last_position, then episode_id. This proposal preserves that source ordering but invents no row position, alias, UTC sort or page-index position. If an explicit per-row position on wire is mandatory, owner must first release a real position field/accessor on the same maintained producer; that is a specific unresolved producer API decision."
+  },
+  "new_l0_dto_proposal": {
+    "location": "src/trader_domain/brain_portal_view.py, new additive closed display family; no Core imports into L0.",
+    "existing_imports_to_reuse": {
+      "brain_ids": [
+        "MAX_INT64",
+        "Sha256Hex",
+        "CycleId",
+        "EpisodeId",
+        "DecisionId",
+        "PackRef"
+      ],
+      "brain_pack": [
+        "PackSymbol"
+      ],
+      "brain_records": [
+        "DecisionMode",
+        "OutcomeView"
+      ],
+      "pydantic": [
+        "Field",
+        "model_validator"
+      ]
+    },
+    "DiscussionRead": {
+      "limit": "Strict int 1..MAX_PRIVATE_PAGE_ROWS, default DEFAULT_PRIVATE_PAGE_ROWS. Reuse existing private display bounds 128/64; kernel existing maximum 4096 remains unchanged. These are display limits, never retention or financial limits."
+    },
+    "PortalDiscussionDecision": {
+      "source_record_hash": "Sha256Hex, actual entry.record_hash",
+      "at_utc_ns": "strict int 0..MAX_INT64, original record UTC",
+      "version": "strict int restricted to 1 or 2",
+      "decision_id": "DecisionId",
+      "mode": "DecisionMode | None, actual mode for v1 only",
+      "book": "Literal[PAPER,SIMULATION] | None, actual book for v2 only",
+      "outcome": "existing OutcomeView: structured fields only, no AI_CALL/output_json/raw answer",
+      "published": "None for this legacy-only projection",
+      "episode_opened_record_hash": "None for this legacy-only projection",
+      "final_call_record_hash": "None for this legacy-only projection"
+    },
+    "PortalDiscussionRow": {
+      "episode_id": "EpisodeId",
+      "cycle_id": "CycleId",
+      "symbol": "PackSymbol",
+      "pack_ref": "PackRef",
+      "opening": "None for this legacy-only projection",
+      "decision": "PortalDiscussionDecision | None, exact P9 optional shape; current legacy producer emits actual terminal decisions"
+    },
+    "PortalDiscussionView": {
+      "source_entry_count": "strict int 0..MAX_INT64",
+      "source_tip_hash": "Sha256Hex",
+      "rows": "tuple[PortalDiscussionRow,...], max MAX_PRIVATE_PAGE_ROWS",
+      "total": "strict int 0..MAX_INT64, producer actual total; len(rows)<=total<=source_entry_count"
+    },
+    "constructor_checks": [
+      "Fields are exactly the original P9 DiscussionView/DiscussionRow/DiscussionDecisionFact names; no raw record, readiness, position substitute, fake timing type or record alias.",
+      "Keep existing _Closed frozen/strict/extra-forbid/hide-input policy. Validate version/mode/book consistency from the existing v1/v2 constructors, actual outcome symbol/pack_ref binding, row count and request limit.",
+      "Do not add timestamps from local clocks. None means missing legacy facts; it is not a produced deadline/opening."
+    ]
+  },
+  "new_wire_family_proposal": {
+    "AdminDiscussionReadV2": {
+      "v": 2,
+      "request_id": "existing _RequestId",
+      "verb": "brain.discussion",
+      "projection": "private-discussion/v1",
+      "query": "DiscussionRead"
+    },
+    "AdminDiscussionStateV2": {
+      "v": 2,
+      "request_id": "same request id",
+      "verb": "brain.reply",
+      "projection": "private-discussion/v1",
+      "query": "original query echo",
+      "view": "PortalDiscussionView"
+    },
+    "codec_hunks": [
+      "Add only these two concrete types to AdminRequest/AdminReply and their existing TypeAdapter/encode native-type lists.",
+      "Add only this family to _private_pack JSON-mode dispatch, leaving legacy _pack and old portal/sign-in families byte-exact. No RECORD_READER_REVISION/global journal codec changes.",
+      "Reply constructor checks len(view.rows)<=query.limit and fixed projection. Existing canonical framing and closed external input validation remain."
+    ],
+    "real_frame_bound": {
+      "header_bytes": 4,
+      "max_payload_bytes": 262144,
+      "max_total_frame_bytes": 262148,
+      "source": "health_wire.FRAME_HEADER_BYTES/MAX_FRAME_BYTES; brain_adminwire._private_pack/_decode; CoreServer._admin_frame writer.write(aw.encode_reply(reply))",
+      "rule": "Do not assume 64/128 rows fit. The actual complete constructed reply must encode within 262144 payload bytes before any write. Refuse an unencodable row/page; do not truncate fields or pretend total/empty.",
+      "preferred_server_hunk": "At the existing scalar response boundary encode exactly once to frame before writer.write. For this new typed discussion reply only, catch its WireError and encode the existing AdminRefusedV2(CAPABILITY_UNAVAILABLE) instead. Preserve other error behavior/peer recheck/drain/EOF. No producer-side duplicate encode+decode or native-object revalidation."
+    }
+  },
+  "service_client_hunks": {
+    "production_brain": "After original BrainJournal creation/restoration, bind the optional owner-released maintained projection to the same admin/journal. Existing callers with no binding remain supported and refused for the new query.",
+    "BrainAdmin": "Add optional discussion binding and new typed dispatch before generic AdminRead fallback. Preserve generic brain.discussion refusal and all status/SSE/settings/write behavior.",
+    "CoreServer": "Use original portal UID and peer checks before decode, same core.sock scalar path. No new socket/listener/stream. Preserve post-read peer recheck and bounded drain; apply only the once-encode bound handling described above.",
+    "PortalCoreClient": "Add read_discussions(query: DiscussionRead) -> PortalDiscussionView by refactoring/reusing the existing scalar exchange resources. Fresh request id, original _Endpoint/_peer/_busy/_operation/frame/version/request/projection/query correlation, exact EOF, _finish and cleanup errors. Do not copy another socket owner or read raw journal files.",
+    "paired_http_frontend": "Reserved future GET /api/v1/decisions branch after existing paired_read/no-body admission, same per-send recheck/no-store. Query grammar limited to the actual approved limit selector. Escaped DOM text presents newest source-ordered legacy recorded rows and actual total/count/tip, unknown timing explicitly. No SSE, poller, raw answer/AI_CALL, APPLIED inference, mutation or provider request."
+  },
+  "affected_tests_and_goldens_before_fixtures": {
+    "producer_owner": [
+      "Original P9 legacy actual BrainJournal tests: v1/v2 actual hash/UTC, unknown opening, duplicate first source, conflicts, bounded limit, genesis, restore/tail parity and no-refold. Port only dependencies present; do not import the timing-publication module wholesale or claim all original14 tests.",
+      "Original journal _healthy/bad prefix/count/tip/closed/broken tail tests, checkpoint and legacy decoder negatives remain."
+    ],
+    "existing_modules": [
+      "tests/unit/brain/test_adminwire.py",
+      "tests/unit/domain/test_brain_portal_view.py",
+      "tests/unit/service/test_brain_portal_view.py",
+      "tests/unit/brain/test_admin.py",
+      "tests/unit/service/test_server.py",
+      "tests/unit/dash/test_core.py",
+      "tests/unit/dash/test_http_reads.py"
+    ],
+    "new_golden_cases": [
+      "New-only exact canonical request bytes; verified-empty reply with real source count/tip; actual original v1 and v2 decision rows with all unsupported facts null.",
+      "Missing/extra fields, boolean/coerced version/limit, wrong projection, request/query correlation and reply scope refusal.",
+      "Missing binding versus verified empty, broken/stale prefix and actual frame boundary before write; oversized original valid record/page produces refusal, never partial success.",
+      "Original peer/refusal/EOF/cancellation/cleanup and paired HTTP privacy/no-store/read-only invariants; no credentials/provider/browser operation required."
+    ],
+    "retain_byte_exact": [
+      "All existing legacy admin goldens, private-portal/v1/v2 snapshots and sign-in stream goldens.",
+      "Current v1/v2/management journal records, RecordKind/RECORD_PAIRS/global V3 refusal and existing timing/budget/health authority tests."
+    ],
+    "qualification": "Root official pre-gate derives full affected import scope/B and required A on the clean composed source after producer/wire contract ACK. This cache packet is not a passing test or phase/B12 claim."
+  },
+  "decision_needed": [
+    "Owner ACK for the legacy producer successor and same-owner tail API.",
+    "Whether actual source-position ordering without an exposed position field satisfies the client; otherwise an owner-produced position accessor is required before packet enablement.",
+    "Root/P6 ACK for the proposed new-only DTO names/projection, reused page bounds and scalar once-encode refusal handling."
+  ]
+}

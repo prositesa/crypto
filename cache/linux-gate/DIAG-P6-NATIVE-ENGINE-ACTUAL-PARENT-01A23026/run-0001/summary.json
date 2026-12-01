@@ -1,0 +1,296 @@
+{
+ "machine": "aarch64",
+ "root_control": {
+  "format": "linux-gate.root-control.p6-native-engine-prerequisite.v1",
+  "case": "p6-native-engine-prerequisite",
+  "source_sha256": {
+   "linux_p6_capabilities.py": "8b91db4d5a757b56eca245fa228965de9c64d7ce002d52287e36b886608ce3af",
+   "linux_p6_engine_probe.py": "9715b671c54fd497f49d18affc9601f131e30cb7d4337008e6fe5f99841837b1",
+   "linux_p6_engine_artifacts.py": "c6b5979c0b7b806f8b52756b5035682e7edebca5d05bb7b94101c9e6bb7e4030"
+  },
+  "root_uid": [
+   0,
+   0,
+   0
+  ],
+  "root_gid": [
+   0,
+   0,
+   0
+  ],
+  "machine": "aarch64",
+  "python_version": "3.14.8",
+  "observations": {
+   "bridge": "NOT_ATTEMPTED",
+   "cleanup": "COMPLETE",
+   "egress": {
+    "http_status": 200,
+    "state": "RESPONSE"
+   },
+   "engine": "NOT_ATTEMPTED",
+   "failure": {
+    "message": "[Errno 16] mount",
+    "type": "OSError"
+   },
+   "namespace_cleanup": "RETIRED_AFTER_OWNED_DESCENDANTS",
+   "original_cgroup": {
+    "controllers": [
+     "cpu",
+     "cpuset",
+     "io",
+     "memory",
+     "pids"
+    ],
+    "readonly": false,
+    "state": "PRESENT"
+   },
+   "private_net": "CREATED",
+   "runtime": "NOT_ATTEMPTED",
+   "cgroup_cleanup": {
+    "status": "REMOVED"
+   }
+  }
+ },
+ "root_control_source": {
+  "linux_gate.py": "dd64ef7454b9ad0ba63437494a2a58ec05640d64dab194f1847236f3f0b2fea1",
+  "linux_si9_root_control.py": "b79b613b7071bc52ee3d4a8b016278a8a2d77b07119f645f5eef7be1acc81c09"
+ },
+ "complete": true,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "files": 3056
+  },
+  "root-control": {
+   "exit": 0
+  },
+  "snapshot-after": {
+   "exit": 0,
+   "tail": "unpacked 3056 files and 0 other entries; the pack has 3056 files",
+   "files": 3056,
+   "skipped": 0
+  }
+ },
+ "router": {
+  "run": "DIAG-P6-NATIVE-ENGINE-ACTUAL-PARENT-01A23026--role-507e6be5a1a73c5f91be46eb90149ab6",
+  "stale_lock": ""
+ },
+ "precondition_census": {
+  "format": "linux-gate.precondition-record.v1",
+  "site": "control-before-fence",
+  "purpose": "control",
+  "mode": "RECORD_ONLY",
+  "enforced": [],
+  "run": "DIAG-P6-NATIVE-ENGINE-ACTUAL-PARENT-01A23026--role-507e6be5a1a73c5f91be46eb90149ab6",
+  "case": "p6-native-engine-prerequisite",
+  "program_sha256": "dd8e03dc1100e17c45021d7baba42f121da81f4583051aef31c4bbc24eb83e9c",
+  "linux_gate_sha256": "dd64ef7454b9ad0ba63437494a2a58ec05640d64dab194f1847236f3f0b2fea1",
+  "control_sha256": "b79b613b7071bc52ee3d4a8b016278a8a2d77b07119f645f5eef7be1acc81c09",
+  "declaration_sha256": "098db6f6d852af799e6420d7645ae33497cb6e843025b8a72eb583817bce6603",
+  "declared": {
+   "container": [
+    "TRADER_TEST"
+   ],
+   "credentials": [
+    "ROOT"
+   ]
+  },
+  "native": {
+   "adv12_production": "UNSAMPLED",
+   "prefix_parents": "UNSAMPLED",
+   "uids_adv12": "UNSAMPLED",
+   "uids_role": "UNSAMPLED"
+  },
+  "census_sha256": "cab12461e3fbfb003e2af347bb0c70a49f51a31a6d8c3e38c7c69741e4e5b00d",
+  "census": {
+   "format": "linux-gate.precondition-census.v1",
+   "purpose": "control",
+   "raw": {
+    "adv12": {
+     "mounted": [],
+     "production": [
+      "ABSENT",
+      "ABSENT",
+      "ABSENT"
+     ]
+    },
+    "caps": {
+     "CapAmb": 0,
+     "CapBnd": 274877906943,
+     "CapEff": 274877906943,
+     "CapInh": 0,
+     "CapPrm": 274877906943,
+     "NoNewPrivs": 0
+    },
+    "container": {
+     "boot_id": "f658e479-5167-48c6-a118-237ed5ce84b9",
+     "machine": "aarch64",
+     "namespaces": {
+      "format": "linux-gate.native-namespace-view.v1",
+      "mandatory": {
+       "mnt": {
+        "dev": 4,
+        "ino": 4026533723
+       },
+       "pid": {
+        "dev": 4,
+        "ino": 4026533725
+       },
+       "user": {
+        "dev": 4,
+        "ino": 4026533460
+       }
+      },
+      "time_interface": {
+       "paths": [
+        "ns/time",
+        "ns/time_for_children",
+        "timens_offsets"
+       ],
+       "state": "LSTAT_ABSENT"
+      }
+     },
+     "nodename": "trader-test"
+    },
+    "credentials": {
+     "gid": [
+      0,
+      0,
+      0
+     ],
+     "group_count": 1,
+     "groups": [
+      0
+     ],
+     "uid": [
+      0,
+      0,
+      0
+     ]
+    },
+    "paths": {
+     "/": [
+      "d",
+      0,
+      0,
+      493
+     ],
+     "/data": [
+      "d",
+      1000,
+      1000,
+      488,
+      "ABSENT"
+     ],
+     "/opt": [
+      "d",
+      0,
+      0,
+      493
+     ],
+     "/run": [
+      "d",
+      0,
+      0,
+      493
+     ],
+     "/usr": [
+      "d",
+      0,
+      0,
+      493
+     ],
+     "/usr/local": [
+      "d",
+      0,
+      0,
+      493
+     ],
+     "/usr/local/lib": [
+      "d",
+      0,
+      0,
+      493
+     ]
+    },
+    "prefixes": {
+     "/opt/bootstrap": "ABSENT",
+     "/opt/sbox-bootstrap": "ABSENT",
+     "/opt/wheels": "ABSENT",
+     "/run/sbox-local": "ABSENT",
+     "/run/trader-image-control": "ABSENT",
+     "/run/trader-sbox-channel": "ABSENT",
+     "/usr/local/lib/trader-vps": "ABSENT"
+    },
+    "uids": []
+   },
+   "words": {
+    "adv12_mounts": "ABSENT",
+    "adv12_production": "ABSENT",
+    "caps_drop": "PRESENT",
+    "caps_required": "PRESENT",
+    "container": "TRADER_TEST",
+    "credentials": "ROOT",
+    "data_acl": "ABSENT",
+    "data_search_capped": "DENIED",
+    "groups": "ROOT_ONLY",
+    "prefix_metadata": "ABSENT",
+    "prefix_parents": "ROOT_SAFE",
+    "prefixes": "ABSENT",
+    "uids_adv12": "ABSENT",
+    "uids_role": "ABSENT"
+   }
+  },
+  "refusals": [],
+  "recorded_refusals": [],
+  "verdict": "ADMITTED"
+ },
+ "verdict": "RED",
+ "qualification": "UNQUALIFIED",
+ "findings": [
+  "P6 native engine prerequisite is unconfirmed"
+ ],
+ "pack": {
+  "files": 3056,
+  "directories": 211,
+  "skipped": 0,
+  "refused": {},
+  "role_inputs": {
+   "binding_sha256": "c052428067dda8e6ce39b6f27f2d48a5ba0347c997406d182dd089cd23c1a11c",
+   "source_pack_sha256": "78863cbe6e3abf3a2cab4ba0ceaf619aaede08ffc9db713b6399721573456d49",
+   "payload_pack_sha256": "5f9d92d0d7f061ec3185b71a199767dfee318a21171da30c0c37f1ec2750d34b",
+   "source_files": 3056,
+   "sidecar_files": 3,
+   "head": "ef81a926cb8f0b9587ff7110265a042d9be59d00",
+   "source_sha256": "31f88bde1ddbf8bbcf3c333557ca4a7f18f3c50ebecc8212dffcbfdb89e14472"
+  }
+ },
+ "run": "\\scratch\\linux-gate-installed-role\\DIAG-P6-NATIVE-ENGINE-ACTUAL-PARENT-01A23026--role-507e6be5a1a73c5f91be46eb90149ab6",
+ "target": {
+  "name": "test",
+  "hostname": "trader-test",
+  "host": "root@172.31.0.3",
+  "lock": "root@172.31.0.3:/data/test-runs/.runner.lock"
+ },
+ "namespace_removed": true,
+ "head": "ef81a926cb8f0b9587ff7110265a042d9be59d00",
+ "native_case": "p6-native-engine-prerequisite",
+ "pytest_leg_accepted": false,
+ "phase_accepted": false,
+ "precondition_census_before_mkrun": {
+  "file": "precondition-census.json",
+  "sha256": "52777a4b9509ed8ca62bb1c0811459167a639556567d759800531730f76ed7a6",
+  "mode": "RECORD_ONLY",
+  "verdict": "ADMITTED",
+  "refusals": [],
+  "recorded_refusals": [
+   "MARKER:markers"
+  ]
+ },
+ "precondition_census_comparison": {
+  "state": "UNQUALIFIED",
+  "reasons": [
+   "S2_RECORDED"
+  ]
+ }
+}

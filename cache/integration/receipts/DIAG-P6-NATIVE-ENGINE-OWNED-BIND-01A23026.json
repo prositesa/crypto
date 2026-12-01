@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-NATIVE-ENGINE-OWNED-BIND-01A23026",
+ "label": "DIAG-P6-NATIVE-ENGINE-OWNED-BIND-01A23026",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P6-NATIVE-ENGINE-OWNED-BIND-01A23026",
+  "--target",
+  "test",
+  "--root-control",
+  "p6-native-engine-prerequisite"
+ ],
+ "before": {
+  "utc": "2026-12-01T23:11:17Z",
+  "head": "9e63c95dfb6c5c5bac84f3664dd69e26afdab05c",
+  "tree": "fd937dc8fa35d45d52f60d46f0b0b6e0514a23ac",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3057,
+  "tracked_index_sha256": "6f2ba32f4781c9788db1752e60de21564abb10b27f2baf5eb07502a4baf9c025"
+ },
+ "after": {
+  "utc": "2026-12-01T23:13:49Z",
+  "head": "9e63c95dfb6c5c5bac84f3664dd69e26afdab05c",
+  "tree": "fd937dc8fa35d45d52f60d46f0b0b6e0514a23ac",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3057,
+  "tracked_index_sha256": "6f2ba32f4781c9788db1752e60de21564abb10b27f2baf5eb07502a4baf9c025"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P6-NATIVE-ENGINE-OWNED-BIND-01A23026: p6-native-engine-prerequisite component only; C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P6-NATIVE-ENGINE-OWNED-BIND-01A23026\\run-0001; target test (trader-test at root@172.31.0.3)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 227612
+}

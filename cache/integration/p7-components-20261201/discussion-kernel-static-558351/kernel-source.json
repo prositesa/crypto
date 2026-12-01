@@ -1,0 +1,99 @@
+{
+  "status": "TWO_OWNED_FILES_STATIC_CHECKED_NOT_RUNTIME",
+  "carrier_claim": "558351478c8498728089329f4eba8163a5c4a1ff",
+  "baseline_source": "9d7310612d46bf2444e0d52b9073d2fba7e3316f",
+  "p9_legacy_algorithm_reference": "26affaa5decccf5ec83acc46ff0cf5c924dacedf",
+  "baseline_source_blob": "78bf433db8570069ceec1dba5b69ce23503d0f42",
+  "baseline_score_fixture_test_blob_held": "065fae313c9625727cc765ea8f50b56dbeb62637",
+  "raw_lf_files": {
+    "src/trader/agent/brain/readviews.py": {
+      "sha256": "9b4e4952ea8c7dd4a7caa5e21ae9460da157a63c3326e8dc1f9dcbd2163b094f",
+      "git_blob": "be384d5d9ba4340ce183988fd4488be710f4178b",
+      "bytes": 35900
+    },
+    "tests/unit/brain/test_readviews.py": {
+      "sha256": "55afe88be8ac10eb490a91094892725240676bee247c099da9c9eaf0d1a20e9c",
+      "git_blob": "200d037c3585e3c9281374b7a0e25cb9ab239eb8",
+      "bytes": 9832
+    }
+  },
+  "baseline_existing_methods_changed": [
+    "BrainReadProjection.extend",
+    "_Journal.fold"
+  ],
+  "baseline_fold_branches": "AST-identical",
+  "unchanged": [
+    "scoreboard",
+    "calibration",
+    "exchange-time log",
+    "provider/status",
+    "original current JournalRecord/RecordKind/V3 parser refusal",
+    "BrainJournal, tail registration, Root/admin/native/HTTP/UI source"
+  ],
+  "api": [
+    "BrainReadProjection(entries: Sequence[JournalEntry] = ())",
+    "entry_count: int",
+    "source_tip_hash: str (actual supplied verified entry.record_hash or GENESIS_HASH)",
+    "extend(entries: Sequence[JournalEntry]) -> None",
+    "discussion_view(*, limit: int = DEFAULT_LOG_ROWS) -> DiscussionView"
+  ],
+  "contract": {
+    "view": [
+      "source_entry_count",
+      "source_tip_hash",
+      "rows",
+      "total"
+    ],
+    "row": [
+      "episode_id",
+      "cycle_id",
+      "symbol",
+      "pack_ref",
+      "opening",
+      "decision"
+    ],
+    "decision": [
+      "source_record_hash",
+      "at_utc_ns",
+      "version",
+      "decision_id",
+      "mode",
+      "book",
+      "outcome",
+      "published",
+      "episode_opened_record_hash",
+      "final_call_record_hash"
+    ],
+    "legacy_absence": "opening/published/opening hash/FINAL hash are None; v1 mode, v2 book",
+    "source": "Entry source hash is original JournalEntry.record_hash; semantic repeat identity only uses canonical body excluding UTC",
+    "order": "Newest limit in physical source order, first semantic copy retains its original position",
+    "bounds": "Native integer 1..4096; no real wall-clock evaluation"
+  },
+  "test_nodes_prepared": [
+    "tests/unit/brain/test_readviews.py::test_read_view_verbs_belong_to_the_admin_contract",
+    "tests/unit/brain/test_readviews.py::test_verified_empty_prefix_keeps_genesis_and_existing_empty_views",
+    "tests/unit/brain/test_readviews.py::test_legacy_history_preserves_actual_chain_hash_utc_and_unknown_facts",
+    "tests/unit/brain/test_readviews.py::test_maintained_tail_keeps_physical_order_and_first_semantic_copy",
+    "tests/unit/brain/test_readviews.py::test_non_native_tail_leaves_count_tip_and_discussion_unchanged",
+    "tests/unit/brain/test_readviews.py::test_conflicting_book_does_not_change_existing_exchange_views",
+    "tests/unit/brain/test_readviews.py::test_discussion_limit_requires_a_bounded_native_integer"
+  ],
+  "out_of_scope_original_b8_fixture_dependencies": {
+    "src/trader/agent/brain/scores.py": "074cb8e06c3c01a58580e8517b84bbc289b2d619",
+    "tests/unit/brain/test_scores.py": "6d6b81d66b5e9c5c250787d9fc19f825e3f820fd"
+  },
+  "legacy_coverage": "Original B8 score-fixture test blob remains in its owner branch. This file carries portable actual-journal legacy controls and scope-isolation/empty regressions only.",
+  "defects_measured_and_resolved": [
+    "Required B8 scores and test_scores imports absent on carrier; choose attached legacy-fixture subset by Root explicit scope",
+    "One overlong assertion and Ruff formatting; AST-equivalent reviewed formatting applied"
+  ],
+  "static_report_sha256": {
+    "ruff-first.txt": "74d178e6ea89b46198aea61fecc09986424de84e687bc70c36987dd23f66132d",
+    "format-first.txt": "a47117181384b14f37339d9da0d99d550b6d144ddb6c1aebe8be5030756170b9",
+    "ruff-final.txt": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+    "format-final.txt": "97d85b4b6c185a05396e2d09a3c304ff0f7cc77f8b7b7bb7989ec6cd875b3898",
+    "mypy-final.txt": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+  },
+  "actual_runtime_tests_executed": false,
+  "qualification_scope": "Root official current-source full pre-gate and affected x86 B/tool-required A for actual kernel/binding and importer paths. No historical B8 coverage claim."
+}

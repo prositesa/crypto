@@ -1,0 +1,90 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_canary_idle_v4.py
+.F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_canary_idle_v4.py::test_actual_ordinary_completion_owns_idle_source_after_physical_reopen[True]", "kind": "failed", "fingerprint": "e7ffe08854e33b7cfe489dd323e740b4b53ae092e355dc8fda60d101d4281345", "lines": ["E   AssertionError: assert 'ccf236b752000b0196fc027b33be28f81d67f4245862d0a77a3452e933aeb772' == '77a24554753ea5989773dbe6ab354c781cddba86fd6cc9e2730e0e74da788540'", "E", "E     - 77a24554753ea5989773dbe6ab354c781cddba86fd6cc9e2730e0e74da788540", "E     + ccf236b752000b0196fc027b33be28f81d67f4245862d0a77a3452e933aeb772"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_canary_idle_v4.py::test_automatic_owner_waits_for_v4_completion_idle_due_instead_of_debit_due", "kind": "failed", "fingerprint": "3c414388a541d2de414ac90642bdf55a62dd411c717c8dee7699a6ad27c4b440", "lines": ["E   assert _Issued(job=<trader.agent.brain.runtime.BrainJob object at 0x?>, future=<Future pending cb=[_consume()() at /work/src/trader/sys/service/brain_canary.py:N]>, receipt=None, failure=None) is _Issued(job=<trader.agent.brain.runtime.BrainJob object at 0x?>, future=<Future finished result=<trader.agent...x786f828facc0>>, receipt=<trader.agent.brain.runtime.CallReceipt object at 0x?>, failure"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_canary_idle_v4.py::test_actual_management_v2_completion_owns_idle_source_after_reopen", "kind": "failed", "fingerprint": "f95f247774e275a46f67de9ba4f4625cc943ad1130566509f8cc6a85b7547e0a", "lines": ["E   AssertionError: assert '9aae682cc81dd8e36b5b9118a6a31fff7d14df0073b5774d9c5fc69755a62428' == 'f01cab5daad2a33c0c4821666a873c3285d58f652db121ad8f0d465cbb66075a'", "E", "E     - f01cab5daad2a33c0c4821666a873c3285d58f652db121ad8f0d465cbb66075a", "E     + 9aae682cc81dd8e36b5b9118a6a31fff7d14df0073b5774d9c5fc69755a62428"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_canary_idle_v4.py::test_external_v3_history_completion_owns_idle_source_after_reopen", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}
+                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_actual_ordinary_completion_owns_idle_source_after_physical_reopen[True] _
+tests/unit/brain/test_canary_idle_v4.py:299: in test_actual_ordinary_completion_owns_idle_source_after_physical_reopen
+    clock, account, completed = asyncio.run(run())
+                                ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_canary_idle_v4.py:295: in run
+    assert_idle(rig.journal, data.P, rig.account, completed)
+tests/unit/brain/test_canary_idle_v4.py:280: in assert_idle
+    assert candidate.source.record_hash == completed.record_hash
+E   AssertionError: assert 'ccf236b752000b0196fc027b33be28f81d67f4245862d0a77a3452e933aeb772' == '77a24554753ea5989773dbe6ab354c781cddba86fd6cc9e2730e0e74da788540'
+E     
+E     - 77a24554753ea5989773dbe6ab354c781cddba86fd6cc9e2730e0e74da788540
+E     + ccf236b752000b0196fc027b33be28f81d67f4245862d0a77a3452e933aeb772
+__ test_automatic_owner_waits_for_v4_completion_idle_due_instead_of_debit_due __
+tests/unit/brain/test_canary_idle_v4.py:338: in test_automatic_owner_waits_for_v4_completion_idle_due_instead_of_debit_due
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_canary_idle_v4.py:319: in run
+    assert automatic._calls[data.P] is original
+E   assert _Issued(job=<trader.agent.brain.runtime.BrainJob object at 0x786f827ed850>, future=<Future pending cb=[_consume()() at /work/src/trader/sys/service/brain_canary.py:72]>, receipt=None, failure=None) is _Issued(job=<trader.agent.brain.runtime.BrainJob object at 0x786f8290b610>, future=<Future finished result=<trader.agent...x786f828facc0>>, receipt=<trader.agent.brain.runtime.CallReceipt object at 0x786f828facc0>, failure=None)
+______ test_actual_management_v2_completion_owns_idle_source_after_reopen ______
+tests/unit/brain/test_canary_idle_v4.py:371: in test_actual_management_v2_completion_owns_idle_source_after_reopen
+    clock, account, completed = asyncio.run(run())
+                                ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_canary_idle_v4.py:368: in run
+    assert_idle(rig.journal, debit.record.provider_id, rig.connected.account, completed)
+tests/unit/brain/test_canary_idle_v4.py:280: in assert_idle
+    assert candidate.source.record_hash == completed.record_hash
+E   AssertionError: assert '9aae682cc81dd8e36b5b9118a6a31fff7d14df0073b5774d9c5fc69755a62428' == 'f01cab5daad2a33c0c4821666a873c3285d58f652db121ad8f0d465cbb66075a'
+E     
+E     - f01cab5daad2a33c0c4821666a873c3285d58f652db121ad8f0d465cbb66075a
+E     + 9aae682cc81dd8e36b5b9118a6a31fff7d14df0073b5774d9c5fc69755a62428
+______ test_external_v3_history_completion_owns_idle_source_after_reopen _______
+tests/unit/brain/test_canary_idle_v4.py:428: in test_external_v3_history_completion_owns_idle_source_after_reopen
+    assert_idle(journal, debit.record.provider_id, debit.record.account_id, completed)
+tests/unit/brain/test_canary_idle_v4.py:278: in assert_idle
+    assert candidate is not None
+E   assert None is not None
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_canary_idle_v4.py::test_actual_ordinary_completion_owns_idle_source_after_physical_reopen[True]
+FAILED tests/unit/brain/test_canary_idle_v4.py::test_automatic_owner_waits_for_v4_completion_idle_due_instead_of_debit_due
+FAILED tests/unit/brain/test_canary_idle_v4.py::test_actual_management_v2_completion_owns_idle_source_after_reopen
+FAILED tests/unit/brain/test_canary_idle_v4.py::test_external_v3_history_completion_owns_idle_source_after_reopen
+4 failed, 1 passed in 8.16s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T23:25:38.639251+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 121464, "steps": {"snapshot": {"exit": 0, "seconds": 85.0, "tail": "{\"files\": 3056, \"directories\": 211, \"skipped\": 0}", "files": 3056, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 10.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_canary_idle_v4.py::test_actual_ordinary_completion_owns_idle_source_after_physical_reopen[True]", "kind": "failed", "fingerprint": "e7ffe08854e33b7cfe489dd323e740b4b53ae092e355dc8fda60d101d4281345", "lines": ["E   AssertionError: assert 'ccf236b752000b0196fc027b33be28f81d67f4245862d0a77a3452e933aeb772' == '77a24554753ea5989773dbe6ab354c781cddba86fd6cc9e2730e0e74da788540'", "E", "E     - 77a24554753ea5989773dbe6ab354c781cddba86fd6cc9e2730e0e74da788540", "E     + ccf236b752000b0196fc027b33be28f81d67f4245862d0a77a3452e933aeb772"]}, {"id": "tests/unit/brain/test_canary_idle_v4.py::test_automatic_owner_waits_for_v4_completion_idle_due_instead_of_debit_due", "kind": "failed", "fingerprint": "3c414388a541d2de414ac90642bdf55a62dd411c717c8dee7699a6ad27c4b440", "lines": ["E   assert _Issued(job=<trader.agent.brain.runtime.BrainJob object at 0x?>, future=<Future pending cb=[_consume()() at /work/src/trader/sys/service/brain_canary.py:N]>, receipt=None, failure=None) is _Issued(job=<trader.agent.brain.runtime.BrainJob object at 0x?>, future=<Future finished result=<trader.agent...x786f828facc0>>, receipt=<trader.agent.brain.runtime.CallReceipt object at 0x?>, failure"]}, {"id": "tests/unit/brain/test_canary_idle_v4.py::test_actual_management_v2_completion_owns_idle_source_after_reopen", "kind": "failed", "fingerprint": "f95f247774e275a46f67de9ba4f4625cc943ad1130566509f8cc6a85b7547e0a", "lines": ["E   AssertionError: assert '9aae682cc81dd8e36b5b9118a6a31fff7d14df0073b5774d9c5fc69755a62428' == 'f01cab5daad2a33c0c4821666a873c3285d58f652db121ad8f0d465cbb66075a'", "E", "E     - f01cab5daad2a33c0c4821666a873c3285d58f652db121ad8f0d465cbb66075a", "E     + 9aae682cc81dd8e36b5b9118a6a31fff7d14df0073b5774d9c5fc69755a62428"]}, {"id": "tests/unit/brain/test_canary_idle_v4.py::test_external_v3_history_completion_owns_idle_source_after_reopen", "kind": "failed", "fingerprint": "b099a74982dad803b3e8061d5fcb822fc586b252867bef6842b186e247fd0a5a", "lines": ["E   assert None is not None"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_canary_idle_v4.py::test_actual_ordinary_completion_owns_idle_source_after_physical_reopen[True]
+  - failed: tests/unit/brain/test_canary_idle_v4.py::test_automatic_owner_waits_for_v4_completion_idle_due_instead_of_debit_due
+  - failed: tests/unit/brain/test_canary_idle_v4.py::test_actual_management_v2_completion_owns_idle_source_after_reopen
+  - failed: tests/unit/brain/test_canary_idle_v4.py::test_external_v3_history_completion_owns_idle_source_after_reopen
+RED DIAG-P9-IDLE-E3E4-ORIGINAL-XB: pytest-B: 5 finding(s)

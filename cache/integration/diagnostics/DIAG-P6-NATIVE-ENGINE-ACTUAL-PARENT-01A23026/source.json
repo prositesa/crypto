@@ -1,0 +1,50 @@
+{
+ "label": "DIAG-P6-NATIVE-ENGINE-ACTUAL-PARENT-01A23026",
+ "head": "ef81a926cb8f0b9587ff7110265a042d9be59d00",
+ "base": null,
+ "leg": "B",
+ "target": "test",
+ "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-native-image-build-01a23026",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-NATIVE-ENGINE-ACTUAL-PARENT-01A23026",
+ "status": "DIAGNOSTIC_RED",
+ "leg_launched": true,
+ "owner_pid": 75552,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P6-NATIVE-ENGINE-ACTUAL-PARENT-01A23026.json",
+ "native_case": "p6-native-engine-prerequisite",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "pytest_leg_accepted": false,
+ "phase_accepted": false,
+ "router_reason": "Verify the measured ARM cgroup v2 init parent with original owned Docker prerequisite, private namespaces and complete retirement",
+ "before": {
+  "utc": "2026-12-01T22:51:10Z",
+  "head": "ef81a926cb8f0b9587ff7110265a042d9be59d00",
+  "tree": "ff89a12f9e4394da37088e87324c1a84add8c254",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3056,
+  "tracked_index_sha256": "a87bf57816c308a3373f0c86c38b3d813fdb90986521941147d4a9b85f002d96"
+ },
+ "pregate_status": "NOT_RUN_DIAGNOSTIC",
+ "gate_exit": 1,
+ "native_run": "run-0001",
+ "diagnostic": {
+  "observation": "RED",
+  "gate_verdict": "RED",
+  "namespace_removed": true,
+  "summary_sha256": "bd90ec4b5e33f7043bfc9d416cce91e21f84b86b719b2e64734e10d775d46408",
+  "exit": 1,
+  "phase_accepted": false,
+  "pytest_leg_accepted": false
+ },
+ "native_summary_sha256": "bd90ec4b5e33f7043bfc9d416cce91e21f84b86b719b2e64734e10d775d46408",
+ "after": {
+  "utc": "2026-12-01T22:53:08Z",
+  "head": "ef81a926cb8f0b9587ff7110265a042d9be59d00",
+  "tree": "ff89a12f9e4394da37088e87324c1a84add8c254",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3056,
+  "tracked_index_sha256": "a87bf57816c308a3373f0c86c38b3d813fdb90986521941147d4a9b85f002d96"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -78,7 +78,15 @@
       }
     },
     "static_independent_review": "CLOSED0",
-    "linux_controller_controls": "NOT_RUN",
+    "linux_controller_controls": {
+      "status": "PASS",
+      "seconds": 7.761,
+      "simulated_gate_children": 25,
+      "actual_private_git": true,
+      "product_or_phase_accepted": false,
+      "result": "workflow-controls-linux/result.json",
+      "container_removed": true
+    },
     "owner_adoption": "PENDING"
   },
   "runtime": {
@@ -100,12 +108,15 @@
   "phase_accepted": false,
   "remaining_work_pointer": "docs/evidence/phase-7/closure-plan.md",
   "publication": {
-    "last_proven_eligible_cutoff": {
-      "ref": "377b65988e1d7aa4c96f924342617f130e60a3bd",
-      "count": 32
+    "eligible_browser_wave": {
+      "ref": "9df9df19bd59870be92f20c8efd0bccffd81bf8c",
+      "count": 318,
+      "byte_verified": 318,
+      "settled_round": 601
     },
-    "this_record_and_new_proposal": "PENDING_OFFICIAL_SYNC",
-    "exclusions_and_active_locks": "PRESERVED"
+    "four_declared_public_artifacts": "POLICY_EXCLUDED_RETAINED_LOCAL",
+    "subsequent_controller_common_and_packet_updates": "PENDING_OFFICIAL_SYNC",
+    "later_round602": "git ls-tree timed out120s, cause unmeasured; new owner preserved"
   },
   "impact": {
     "changed_inputs_vs_frozen_4d": [

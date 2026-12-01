@@ -1,0 +1,123 @@
+{
+  "schema": "p9.market-label-read-ports-prerequisite.v1",
+  "immutable": true,
+  "status": "BOUNDED_PORT_SOURCE_CLOSED0_AFFECTED_DIAG_VERIFIED_NOT_QUALIFYING",
+  "branch": "codex/p9-label-market-snapshots",
+  "workspace": "C:/Users/NSDAA/CRYPTO/.cache/p9-label-market-snapshots",
+  "head": "a0edae046eb05f9888d54d5fd9d505cf0cede59c",
+  "tree": "a4edc3a1df7b280273d939b3d585f2f725ff599b",
+  "base": "8cb69aba0b5b0abd66b0f28a7a31944ecd8bfdcf",
+  "base_tree": "41f053b9a7df24d02f708cb75c0984886f609636",
+  "source": {
+    "path": "src/trader/marketdata/session.py",
+    "blob": "b1f45c75b1db6b0d59116758c158e18df178c30e",
+    "sha256": "9d387ccfc0f85ed926814f210022c6222792bf684b1586eabc9eba31f865a0b1"
+  },
+  "bounded_adoption": "Only session.py imports and the two named read methods; use exact Git path hunks, never a whole P9/Root/preview branch transfer.",
+  "api": {
+    "MarketHub.label_klines_snapshot": "async (symbol: str, *, end_ms: int, limit: int) -> tuple[KlinePage, int]",
+    "MarketHub.label_schedule_snapshot": "() -> tuple[TradingSchedule, int] | None"
+  },
+  "contracts": [
+    "Use the original tracker record, one existing MeteredRest/Binance read/parser and the same Hub clock. Return the original KlinePage object plus one immediate post-await monotonic completion reading.",
+    "Limits use the existing kline_weight contract; required end is the adapter's positive native-int/MAX_INT64 non-None branch. Invalid parameters/unlisted/non-TRADING reject before GET. Actual REST errors and cancellation propagate without retry or a renewed timeout.",
+    "Request tuple/open-end bound and existing Candle.from_bar validate returned1m structure. The unchanged adapter owns the actual closed-bar cut; no new current-clock/freshness/alignment/contiguity rule is introduced. Actual empty, short and gapped pages remain DATA.",
+    "Schedule returns only the actual frozen keeper schedule and original retained monotonic observation, orNone before facts. No GET/update/clock read, fabricated spans or new hostUTC-to-exchange mapping.",
+    "Completion mono and fetched_utc_ns are not exchange availability. The caller still needs an actual same-owner exchange observation after its read and real original coverage/session/publication facts; this package does not supply or infer them.",
+    "No CandleStore mutation, Source publication, cache, Hub/clock/DTO/market_models, queue/task/timer, financial authority, private/paid request or producer activation."
+  ],
+  "preservation": {
+    "original_session_blob": "c74a1158c2a420cc9ae76564258dcbce2a1e4165",
+    "all_existing_functions_and_Hub_methods_AST_unchanged": true,
+    "other_product_and_existing_fixture_paths_unchanged": true,
+    "manifest_row_changes": 0,
+    "original_test": {
+      "source": "8b898162b76ae8f69d57f9fe5de780efe6494af2",
+      "tree": "6e5fa176410862317977ee57ec676101c948d11a",
+      "prefix_bytes": 4137,
+      "prefix_sha256": "da55d62edf996e0a09f56a1686c52bff5e42452e93cfacf1d399cb7143e2af75",
+      "exact_prefix": true
+    }
+  },
+  "tests": {
+    "path": "tests/unit/marketdata/test_label_klines_snapshot.py",
+    "blob": "0e166aad8333ea286661cbda046e63b74e1cb8e6",
+    "sha256": "c038ee52974547769bdb7e595ac9f5aaf5b05d51303a5b4eb2396124a35e4ff3",
+    "functions": 8,
+    "original": 1,
+    "appended": 7,
+    "scope": "Real existing Hub/hubrig/clock bundle and one MeteredRest over a scripted public HTTP seam. Actual parser page first, typed direct Hub call; pre-GET admission/bounds, original page/completion/no Source publication, scheduleNone+original tuple, original failure/no retry, pending HTTP cancellation/visible unexpected cleanup errors, external returned DATA binding/structure, actual empty/gapped page retention.",
+    "meaning": "Declared unit DATA only, not native custody, Source publication, historical sessions, label availability or trading authority."
+  },
+  "static": {
+    "compile": "GREEN2",
+    "ruff_no_cache": "GREEN2",
+    "ruff_format_check_no_cache": "GREEN2",
+    "strict_normal_import_mypy": "GREEN2 --strict --follow-imports=normal --no-incremental --cache-dir=nul",
+    "mypy_session": 15412,
+    "diff_check": "GREEN"
+  },
+  "review": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p9-resume-20261201/review-b64543.json",
+    "observed_packet_sha256": "f6b611e742617a20656eaf3db72a2b491728c9647ac55d6d2dd94b5552dc6c08",
+    "source_section": "market_label_original_snapshot_ports_source_review",
+    "evidence_section": "market_label_snapshot_ports_affected_linux_association",
+    "result": "CLOSED0 for these two source read ports; actual affected diagnostic53PASS verified in the same review."
+  },
+  "evidence": [
+    {
+      "label": "DIAG-P9-LABELS-8B89-ORIGINAL-XB",
+      "source": "8b898162b76ae8f69d57f9fe5de780efe6494af2",
+      "verdict": "RED",
+      "outcomes": {
+        "failed": 1
+      },
+      "deselected": 0,
+      "summary_path": "C:/Users/NSDAA/CRYPTO/.cache/p9-label-market-snapshots/.cache/linux-gate/DIAG-P9-LABELS-8B89-ORIGINAL-XB/run-0001/summary.json",
+      "summary_sha256": "0f51131a2400e3768bf8f162837a3bd8d018930a0f69cd4e0dda72da2565dff6",
+      "archive_sha256": "ac05553af38b71c074e465708f15243c7b82da40fbcfb39c46292e48859b7d8a",
+      "diagnostic_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P9-LABELS-8B89-ORIGINAL-XB/diagnostic.json",
+      "terminal": true,
+      "clean_source_unchanged": true,
+      "diagnostic_not_qualifying": true,
+      "archive_verification": "Six official members/CRC/SHA and original raw bytes independently verified; no evidence archive is copied/created here.",
+      "exact_label_containers": 0,
+      "first_cause": "Existing same-MeteredRest/real-parser page succeeds; actual old Hub call raises AttributeError for missing label_klines_snapshot. Assertions after that point were not reached and get no original-run credit."
+    },
+    {
+      "label": "DIAG-P9-LABELS-A0ED-REPAIR-XB",
+      "source": "a0edae046eb05f9888d54d5fd9d505cf0cede59c",
+      "verdict": "GREEN",
+      "outcomes": {
+        "passed": 53
+      },
+      "deselected": 0,
+      "summary_path": "C:/Users/NSDAA/CRYPTO/.cache/p9-label-market-snapshots/.cache/linux-gate/DIAG-P9-LABELS-A0ED-REPAIR-XB/run-0001/summary.json",
+      "summary_sha256": "66418117c6bb4f8e784c238bfbd4204869e4c0371ea05055b827e98265752a45",
+      "archive_sha256": "e0177eb89dd0c0c147895dc8a852d466a1b28fecbbbcc2300004d15cf986cd25",
+      "diagnostic_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P9-LABELS-A0ED-REPAIR-XB/diagnostic.json",
+      "terminal": true,
+      "clean_source_unchanged": true,
+      "diagnostic_not_qualifying": true,
+      "archive_verification": "Six official members/CRC/SHA and original raw bytes independently verified; no evidence archive is copied/created here.",
+      "exact_label_containers": 0,
+      "actual_scope": [
+        "tests/unit/marketdata/test_label_klines_snapshot.py",
+        "tests/unit/marketdata/test_hub_api.py",
+        "tests/unit/marketdata/test_restmeter.py"
+      ],
+      "zero_containers_observed_utc": "23:26:17 UTC"
+    }
+  ],
+  "association": "Keep original one-case RED and repaired53PASS as distinct exact-source diagnostics; do not sum overlapping counts, relabel oldRED or infer full P9/native/financial/label producer acceptance.",
+  "not_supplied": [
+    "BaselineBook/production adapter activation",
+    "actual Source/native publication or historical coverage/session/label availability",
+    "native PAPER order/durable result/restart and full phase acceptance"
+  ],
+  "qualified": false,
+  "native_qualified": false,
+  "label_availability_proven": false,
+  "phase_accepted": false,
+  "future_evidence": "This final handoff is immutable. Append any later observations to the existing review/evidence association, not this file."
+}

@@ -1,0 +1,45 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_original_ai_primary_reaches_ordinary_management_writer __________
+tests/unit/service/test_paper_management_origin.py:561: in test_original_ai_primary_reaches_ordinary_management_writer
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_management_origin.py:343: in scenario
+    execution_cases._owner_case(
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:90: in _owner_case
+    service = NativePaperService(
+tests/unit/service/test_paper_management_origin.py:302: in service_with_original_authority
+    authorities, decision_id = journals.enter_context(
+/usr/local/lib/python3.14/contextlib.py:530: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/service/test_paper_brain_authority.py:153: in published_authorities
+    assert isinstance(checked, Parsed)
+E   AssertionError: assert False
+E    +  where False = isinstance(Abstain(reason=<BrainReason.UNGROUNDED_OUTPUT: 'PROV.UNGROUNDED_OUTPUT'>, message='entry.price_low 82750 is outside the PERCENT_PRICE band 63650..70350'), Parsed)
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+1 failed in 12.97s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T23:42:59.079059+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 245028, "steps": {"snapshot": {"exit": 0, "seconds": 78.6, "tail": "{\"files\": 2843, \"directories\": 212, \"skipped\": 0}", "files": 2843, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 15.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer", "kind": "failed", "fingerprint": "4956e6dd033164f364ec1faf5b398d6c4fc619b2516eee7a9ffc5a780a9a238b", "lines": ["E   AssertionError: assert False", "E    +  where False = isinstance(Abstain(reason=<BrainReason.UNGROUNDED_OUTPUT: 'PROV.UNGROUNDED_OUTPUT'>, message='entry.price_low 82750 is outside the PERCENT_PRICE band 63650..70350'), Parsed)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+RED DIAG-P11-NORMAL-PAPER-BEFORE-18CE-B: pytest-B: 3 finding(s)

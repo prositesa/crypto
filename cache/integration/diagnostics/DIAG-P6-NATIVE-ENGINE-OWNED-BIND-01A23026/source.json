@@ -1,0 +1,50 @@
+{
+ "label": "DIAG-P6-NATIVE-ENGINE-OWNED-BIND-01A23026",
+ "head": "9e63c95dfb6c5c5bac84f3664dd69e26afdab05c",
+ "base": null,
+ "leg": "B",
+ "target": "test",
+ "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-native-image-build-01a23026",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-NATIVE-ENGINE-OWNED-BIND-01A23026",
+ "status": "DIAGNOSTIC_RED",
+ "leg_launched": true,
+ "owner_pid": 164700,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P6-NATIVE-ENGINE-OWNED-BIND-01A23026.json",
+ "native_case": "p6-native-engine-prerequisite",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "pytest_leg_accepted": false,
+ "phase_accepted": false,
+ "router_reason": "Actual ARM cgroup2 mount EBUSY before daemon; verify owned-FD subtree bind and original isolation cleanup on the assigned P6 test kernel",
+ "before": {
+  "utc": "2026-12-01T23:11:16Z",
+  "head": "9e63c95dfb6c5c5bac84f3664dd69e26afdab05c",
+  "tree": "fd937dc8fa35d45d52f60d46f0b0b6e0514a23ac",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3057,
+  "tracked_index_sha256": "6f2ba32f4781c9788db1752e60de21564abb10b27f2baf5eb07502a4baf9c025"
+ },
+ "pregate_status": "NOT_RUN_DIAGNOSTIC",
+ "gate_exit": 1,
+ "native_run": "run-0001",
+ "diagnostic": {
+  "observation": "RED",
+  "gate_verdict": "RED",
+  "namespace_removed": true,
+  "summary_sha256": "35333f51ed1d1b4fca7b86a8b914f6920c745c74731397038d5851585d0c33c5",
+  "exit": 1,
+  "phase_accepted": false,
+  "pytest_leg_accepted": false
+ },
+ "native_summary_sha256": "35333f51ed1d1b4fca7b86a8b914f6920c745c74731397038d5851585d0c33c5",
+ "after": {
+  "utc": "2026-12-01T23:13:51Z",
+  "head": "9e63c95dfb6c5c5bac84f3664dd69e26afdab05c",
+  "tree": "fd937dc8fa35d45d52f60d46f0b0b6e0514a23ac",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3057,
+  "tracked_index_sha256": "6f2ba32f4781c9788db1752e60de21564abb10b27f2baf5eb07502a4baf9c025"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

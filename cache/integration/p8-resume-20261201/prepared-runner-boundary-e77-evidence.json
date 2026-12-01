@@ -1,0 +1,63 @@
+{
+  "kind": "phase8_prepared_runner_boundary_component_evidence",
+  "code_commit": "e77c8c307efe9cf4e5c5b5a6145d907ee9918b01",
+  "source_head": "2cc28ea117e79fd6a6b6e6603e29efc0412c7720",
+  "source_tree": "cc58fae1b48101914649f5f5750d01c1b663c499",
+  "included_main": "2dc40dfe62a24533b61e95fd3a89f275c1477e9f",
+  "base": "ceffbdbb1fba8223dabfbd93c02a76a96d8f809f",
+  "changed_test": "tests/unit/brain/test_prepared_runner_boundary.py",
+  "test_blob": "6e7790be26ddea4de03f5874f5737c58319b045e",
+  "scope": "test-only proof through existing BrainRunner and build_env; no production, profile, policy or runtime-admission change",
+  "native_run": false,
+  "phase_accepted": false,
+  "legs": [
+    {
+      "label": "QUAL-P8-PREPBOUND-E77-XB",
+      "head": "2cc28ea117e79fd6a6b6e6603e29efc0412c7720",
+      "base": "ceffbdbb1fba8223dabfbd93c02a76a96d8f809f",
+      "leg": "B",
+      "target": "x86",
+      "status": "GREEN",
+      "leg_launched": true,
+      "required": [
+        "tests/unit/brain/test_prepared_runner_boundary.py"
+      ],
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-PREPBOUND-E77-XB.zip",
+      "archive_sha256": "82980c08cbfc5dda154c4c66d83d1dd97b4b8c9f6657c718357f667719bcebec",
+      "worktree_removed": true,
+      "exit": 0,
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P8-PREPBOUND-E77-XB\\result.json",
+      "archive_bytes": 7107,
+      "archive_members": 12,
+      "archive_crc_verified": true,
+      "frozen_absent": true,
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P8-PREPBOUND-E77-XB.json",
+      "outcomes": {
+        "passed": 6
+      },
+      "deselected": 0,
+      "skips": {}
+    },
+    {
+      "label": "QUAL-P8-PREPBOUND-E77-XA",
+      "head": "2cc28ea117e79fd6a6b6e6603e29efc0412c7720",
+      "base": "ceffbdbb1fba8223dabfbd93c02a76a96d8f809f",
+      "leg": "A",
+      "target": "x86",
+      "status": "NOT_REQUIRED",
+      "leg_launched": false,
+      "required": [],
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-PREPBOUND-E77-XA.zip",
+      "archive_sha256": "cc04d28b1bfe197dd94652347d21ca26e7bb57159b73fc534fa7c8e9e5351489",
+      "worktree_removed": true,
+      "exit": 0,
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P8-PREPBOUND-E77-XA\\result.json",
+      "archive_bytes": 2008,
+      "archive_members": 4,
+      "archive_crc_verified": true,
+      "frozen_absent": true
+    }
+  ]
+}

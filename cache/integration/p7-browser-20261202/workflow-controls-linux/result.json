@@ -1,0 +1,85 @@
+{
+  "classification": "WORKFLOW_CONTROLLER_ONLY_NOT_PRODUCT_OR_PHASE_QUALIFICATION",
+  "workflow": {
+    "qualify.py": "0228854ddffee5886a488e64d4f7e5ce1089a569ff4e0fce777389c7bc2236fc",
+    "run_with_receipt.py": "0fe704f87faebe3dcdfe6e35750060f3d170bed5c72f7c6fe169087accfc9c0b",
+    "browser_workflow_harness.py": "2c75db088f7e50afb8b4098ca079ab0f0bf86763d0d48e9e0ca4c66c484ff504"
+  },
+  "source_head": "fe6d589f55a4c91d02a5c6a6cc9dcecb32d2d9fc",
+  "inputs": {
+    "deps/profiles/portal-browser-amd64.json": {
+      "bytes": 121903,
+      "sha256": "11ca9756d5746ecd745a32698b67d07c0d6171625203316e4cf740a6fb03ebea"
+    },
+    "scripts/linux-browser-runner.Dockerfile": {
+      "bytes": 5544,
+      "sha256": "b240808a632adaa0dd7dcad6288d37815b91350e18f3ea8c1baa2c369cec1b86"
+    },
+    "tests/browser/portal_claude.py": {
+      "bytes": 22113,
+      "sha256": "80e1bc666d99cf2f15c558550fce1d3e3c3fa34f6c749e876fe328d6b7a626fe"
+    }
+  },
+  "image": "sha256:8115a2d27ad5d3fed6c9a045a9c211ca300af0f0626e59289692a39449a03cce",
+  "command": [
+    "docker",
+    "run",
+    "--name",
+    "p7-browser-workflow-controls-01a23028",
+    "--label",
+    "p7.owner=01a23028",
+    "--label",
+    "p7.scope=workflow-controls",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "--read-only",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges",
+    "--user",
+    "1000:1000",
+    "--memory",
+    "1g",
+    "--cpus",
+    "1",
+    "--tmpfs",
+    "/tmp:rw,nosuid,nodev,mode=1777",
+    "--env",
+    "HOME=/tmp",
+    "--env",
+    "PYTHONUTF8=1",
+    "--env",
+    "LANG=C.UTF-8",
+    "--workdir",
+    "/tmp",
+    "--mount",
+    "type=bind,src=C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-browser-20261202\\workflow-candidate,dst=/wf,readonly",
+    "--mount",
+    "type=bind,src=C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-browser-20261202\\workflow-controls-inputs,dst=/browser-inputs,readonly",
+    "sha256:8115a2d27ad5d3fed6c9a045a9c211ca300af0f0626e59289692a39449a03cce",
+    "/opt/venv/bin/python",
+    "-I",
+    "-B",
+    "/wf/browser_workflow_harness.py",
+    "/browser-inputs"
+  ],
+  "seconds": 7.761,
+  "timeout_ms_from_FUNCTIONAL_JOURNAL_WAIT_MS": 90000,
+  "timed_out": false,
+  "exit": 0,
+  "container": {
+    "id": "4e17f2b1a1243005e7d9b60d98abad3e1361a3da9e963b2d96c6af2330fbd2a0",
+    "running": false,
+    "exit": 0,
+    "owner": "01a23028",
+    "scope": "workflow-controls"
+  },
+  "source_files_changed": false,
+  "canonical_workflow_changed": false,
+  "phase_accepted": false,
+  "container_removed": true,
+  "status": "PASS"
+}

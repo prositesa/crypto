@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-IDLE-9405-REPAIR-XB",
+ "head": "94052632f87edf84577f158c84ab84caeaf961d2",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T23:37:15.906330+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 231500,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 87.5,
+   "tail": "{\"files\": 3056, \"directories\": 211, \"skipped\": 0}",
+   "files": 3056,
+   "directories": 211,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 29.3,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 17
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

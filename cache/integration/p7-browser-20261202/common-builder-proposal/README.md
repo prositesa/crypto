@@ -1,8 +1,12 @@
 # Claude raw-ELF row for the common CLI bundle builder
 
-Status **PROPOSED / UNAPPLIED**. P6 has the bounded release request. No owner source,
-approved artifact, installer, approval table, IMAGE/default ARM path, root phase
-result or protected input has changed. This proposal compiles in memory only.
+Status **ADOPTED IN ISOLATED CANDIDATE / STATIC C0 / RUNTIME OPEN**. P6 explicitly
+released the bounded handover, implemented at bc1fd899d9888173411f792d22b8155ccb1f1192
+and integrated with current main at09721447f57c4b148ebf88680e5c348e48e33582. Original
+proposal patches below retain their source identities; application/raw-LF/contextual-test
+facts are in manifest.json and static-76b967. Installer/approval/IMAGE/default ARM paths
+are unchanged. Runtime, fresh two-build proof, installed measurement and phase acceptance
+remain OPEN; public input hashes alone do not supply them.
 
 ## Exact patch order
 

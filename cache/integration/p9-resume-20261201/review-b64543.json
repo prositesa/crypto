@@ -2464,5 +2464,881 @@
     "qualification": "OPEN",
     "phase_accepted": false,
     "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "reader10_management_native_hb_union_review": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "CLOSED0_SOURCE_ONLY",
+    "source": "145e06ee9931174f8b1f18bd3590eee21216517f",
+    "tree": "9be824bf982f298313671a49fd15cd47edd98b40",
+    "base": "1a1509bec8c05f32a0001ce392480cf0fc624216",
+    "packet_before_sha256": "2044d99f4950d3feaed3f8594fcbab13bd5c68850c5aac36c64900b354cf6c2d",
+    "scope": "Exact nineteen-path frozen delta: twelve source paths, two new reader/management-V4 control files, four bounded previously measured legacy test adaptations and HANDOFF. No native invocation transport, P7 private wire/admin, SafeBox, servicebrain, P8 or financial source changes; no manifest row matches these twelve source paths.",
+    "verified_properties": [
+      "Closed reader revision10 exposes exactly43 kind/version pairs across28 kinds. Static key/model comparison preserves all32 actual base pairs exactly; that base already contains historical reader9's31 plus AI_INVOCATION3. All old record classes/functions remain AST-identical except the three additive RecordKind members; legacy codecs and byte contracts are retained.",
+      "Checkpoint choice uses version>=2 or a non-legacy kind. Both checkpoint constructors keep sorted unique observed kind counts and exact sum, without requiring the expanded enum's full membership; old partial observed-kind checkpoints remain readable. New modern record families require the existing modern durable checkpoint path.",
+      "CallBudget.reserve and CoreInvocationProducer.produce are AST-identical to base. Completion indexing binds V4's embedded original dispatch and exact physical dispatch hash, charges the original debit once and does not make a refused completion eligible for repair/refund.",
+      "AI_CALL4 persists fixed ABSTAIN/INVALID_OUTPUT/SECRET_IN_OUTPUT, original typed dispatch/hash, actual Core UTC and owned exchange observation or explicit UNKNOWN, native timestamps and original output/canonical-native hashes. Raw native output and check_message are screened before B2 or journal persistence and are retained only in the original in-memory receipt.",
+      "Normal management delivery unifies request1/2, invocation2/3 and call2/4 families with exact original order, scope/evidence, provider/account/model/attempt, pack, dispatch hash, actual invocation and original deadline/horizon bindings. INV3 additionally binds the expected charter to the debit. A V4 repeat returns the fixed management refusal without fabricating a NativeCallResult or issuing another call.",
+      "The neutral horizon and prepared-context source bytes match reviewed26b; queued horizon retirement and durable request getter preserve the reviewed764d/df311 behavior. Expiry is checked against the original monotonic cap without renewal and the result checker retains that cap.",
+      "Health treats the refused DECISION as malformed; native-OK refused completions break the matching native fault streak. Human PROBE V4 completion retires its existing local canary index and remains rejected rather than promoting readiness. The entire HumanCanary source blob matches previously reviewed dfff.",
+      "Generic secret scanner functions remain AST-identical to base. The model-output context guard retains the reviewed path/marker boundary, accepts actual provenance hashes in their native envelope fields and refuses protected markers when placed in provider-controlled text; no broad hash exemption, normalization or defining-origin fence is added."
+    ],
+    "controls_source_inspection": {
+      "new_reader_file": "tests/unit/brain/test_reader10_union.py",
+      "new_management_file": "tests/unit/brain/test_management_v4_union.py",
+      "declared_boundaries": "Exact43-pair codec coverage, historical bytes/modern checkpoints/physical restart, external wrong versions and bindings, actual native-V2/INV3 management chain and durable V4 outbox restart, HUMAN PROBE local retirement, domain/expiry refusal and legitimate native provenance versus provider-text secret operands.",
+      "linux": "UNRUN_AT_SOURCE_REVIEW; owner is deriving and running the actual twelve-source-path affected scope separately. Declared controls and source inspection are not execution evidence."
+    },
+    "source_findings": [],
+    "held_dependencies": "This closes only the bounded union source review. Its ordinary timing, DAILY/discussion/private READ and production service composition are not activated by the codec union; the older bind-before-start timing-observer method remains within this package's existing contract and the separate running-idle binding composition is still required where used. Actual P6 producer/original-cap provenance, atomic Risk/OMS result apply, expected native charter custody, PAPER/restart and all own phase acceptance remain separate evidence obligations. Latest formal phase independence does not supply these facts.",
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "reader10_management_union_diagnostic_association": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "EVIDENCE_ONLY_DIAGNOSTIC_NOT_QUALIFYING",
+    "packet_before_sha256": "3283043e5c70ea7aa85a7fa611a4d117427f3e3f04d448a8be2e43a6adcbff6d",
+    "label": "DIAG-P9-READER10-145E-MANAGEMENT-XB",
+    "source": "145e06ee9931174f8b1f18bd3590eee21216517f",
+    "tree": "9be824bf982f298313671a49fd15cd47edd98b40",
+    "source_review": "Existing CLOSED0_SOURCE_ONLY outcome remains unchanged; this association is not a new source review.",
+    "verdict": "RED",
+    "passed": 765,
+    "failed": 11,
+    "pytest_step_seconds": 161.5,
+    "archive_sha256": "956a4f08e83503984728bfcc29070b4a5b5b14b019551fea44f3c0a9ccb9c2ee",
+    "measured_failure_groups": [
+      {
+        "failed": 7,
+        "cause": "SAMPLES omits EPISODE_OPENED, AI_CALL_PLANNED and DAILY_SNAPSHOT_PLANNED: the kind-set assertion fails and the two parameterized sample consumers each raise KeyError for these three kinds. This is missing public fixture coverage, not an unknown record-codec failure."
+      },
+      {
+        "failed": 2,
+        "cause": "The existing management uncertain-delivery and Runtime cancellation tests leave the synthetic send outage active during owned cleanup; the retained-close contract exposes OSError through runtime.close. Traces reach actual cleanup, matching the previously measured60dd fixture class."
+      },
+      {
+        "failed": 2,
+        "cause": "The service canary uncertain-human test has the same synthetic outage at fixture cleanup. The hidden retained-human snapshot helper asserts that the genuine admission row is absent from Runtime._queue, although the current owned admission correctly retains that row across I/O. Original exact failures remain RED pending the owner's test-only successor."
+      }
+    ],
+    "actual_failed_nodes": [
+      "tests/unit/brain/test_records.py::test_every_kind_has_exactly_one_model",
+      "tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[EPISODE_OPENED]",
+      "tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[AI_CALL_PLANNED]",
+      "tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[DAILY_SNAPSHOT_PLANNED]",
+      "tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[EPISODE_OPENED]",
+      "tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[AI_CALL_PLANNED]",
+      "tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[DAILY_SNAPSHOT_PLANNED]",
+      "tests/unit/brain/test_management_runtime.py::test_uncertain_charged_management_delivery_is_not_recalled_after_restart",
+      "tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot",
+      "tests/unit/service/test_brain_canary_schedule.py::test_failed_human_future_keeps_original_debt_ahead_of_automatic_work",
+      "tests/unit/service/test_brain_canary_schedule.py::test_hidden_native_retained_human_queue_still_blocks_unattempted_source"
+    ],
+    "new_control_status": "Owner reports new reader-union, management-V4 and admin controls pass; the verified strict failure list contains no failures in those new control files. Do not invent a separate pass subtotal or add overlapping historical successes.",
+    "verification": {
+      "existing_archive_not_overwritten": true,
+      "six_official_members_crc_sha256_and_every_raw_source_byte_independently_verified": true,
+      "strict_summary_exact_head_clean_before_after_and_parent_terminal_exit_independently_verified": true,
+      "errors_skips_deselections": 0,
+      "container_provenance": "Root supplied exact-label docker ps -a zero rows, exit0, at21:43:13UTC on the original evidence day; reviewer made no Docker/SSH query.",
+      "raw_duplicates_preserved": true,
+      "cleanup_or_deletion_attempted": false
+    },
+    "remaining_composition_note": "Full P9 still requires the separately reviewed5c60 running-but-idle timing-observer binder in the actual service composition. Union source review did not silently adopt that binder or activate DAILY/ordinary timing/private READ, P6 atomic apply, native custody, PAPER/restart or phase acceptance.",
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "reader10_management_union_test_repair_evidence_association": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "TEST_ONLY_AND_EVIDENCE_ASSOCIATION_NOT_QUALIFYING",
+    "packet_before_sha256": "a2c5a57ee3f8bb392850e50bd6adacb489e7217913fa49cd4a21b5763d49618b",
+    "original_source": "145e06ee9931174f8b1f18bd3590eee21216517f",
+    "original_outcome": "Preserve DIAG-P9-READER10-145E-MANAGEMENT-XB RED765PASS/11FAIL and its exact archive/source identity.",
+    "repair_source": "0ff29fed0e83aad2cb6f4b893af645e33cce6caf",
+    "repair_tree": "7af2a9e66bf335267e6cfebf3b3decba5c2ba696",
+    "src_subtree": "bbea9a80cc39521f024baf816806b14104998df2",
+    "test_only_integrity": [
+      "Independent Git comparison confirms the complete src subtree is byte-identical to145e; both NEW union/management-V4 test files are also byte-identical. Only four existing test/helper paths plus HANDOFF change; no product or manifest edits and no test retirement.",
+      "record_builders supplies three missing typed codec DATA variants through the actual public constructors, including explicit unit clock observation/policy/roster values. These samples are not reported as recovered/native producer facts. Existing old-kind samples and strict external unknown-field/float checks remain.",
+      "The two Runtime cleanup assignments end the deliberate synthetic send outage only after the actual uncertain-delivery/debit assertions, preserving no-recall/no-refund behavior and the retained-close error contract. The service outage similarly ends before its actual CancelCall cleanup.",
+      "The retained-human helper now requires exactly the same target Future in the actual owned admission heap, retaining original queued/pending/other-inflight assertions. It no longer asserts the obsolete row absence. No production ownership, deadline, budget or health protection is weakened."
+    ],
+    "diagnostic": {
+      "label": "DIAG-P9-READER10-0FF2-REPAIR-XB",
+      "verdict": "GREEN",
+      "passed": 210,
+      "failed_errors_skips_deselections": 0,
+      "pytest_step_seconds": 15.5,
+      "snapshot_seconds": 87.1,
+      "archive_sha256": "5e8972f7fa716401cfa6b8eac3b11764df1be824c923db76e726209b49227f80",
+      "actual_scope": "Seven selectors: full test_records.py, test_record_v2.py and test_reader10_union.py plus the exact two failed Runtime/management and exact two failed service-canary nodes. Shared sample inputs add only the three new kinds; no thirty-module replay or whole-suite claim.",
+      "verification": "Independently verified six official members, ZIP CRC and SHA256, every archived byte against retained raw evidence, strict report, exact original repair head clean before/after, and parent terminal exit0.",
+      "container_provenance": "Root supplied exact-label docker ps -a zero rows, exit0, at21:56:48UTC on the original evidence day. Reviewer made no Docker/SSH query."
+    },
+    "reuse_limits": "The original145e source CLOSED0 remains unchanged. Preserve its RED and reuse only unaffected successes under their original identity; do not add overlapping210 to765 or promote the old diagnostic. This is an affected test repair association, not another source review, qualification, native or phase closure.",
+    "remaining_composition_note": "The separately reviewed5c60 running-idle timing-observer binder remains pending in full-P9 service composition, alongside actual own acceptance/custody/PAPER/restart obligations.",
+    "raw_duplicates_preserved": true,
+    "cleanup_or_deletion_attempted": false,
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "reader10_management_union_external_output_finding_reopened": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "OPEN_SOURCE_FINDING_PENDING_CAUSAL_RUNTIME_MEASUREMENT",
+    "packet_before_sha256": "3ae498a9dd5aa66e36b07b6ba91654e10ddeebb392cbc40330114b09932f17a9",
+    "source": "0ff29fed0e83aad2cb6f4b893af645e33cce6caf",
+    "product_source_identity": "src subtree bbea9a80cc39521f024baf816806b14104998df2, unchanged from145e06ee9931174f8b1f18bd3590eee21216517f",
+    "finding": {
+      "id": "UNION_EXTERNAL_OUTPUT_MALFORMED_ESCAPED_SECRET",
+      "reported_by": "P6 independent Evidence, relayed by Root; not an independent reviewer runtime execution.",
+      "source_boundary": "src/trader/config/secret_scan.py: brain_output_has_secret; actual BrainRuntime.receive completion persistence",
+      "cause_report": "The decoded-text branch returns False when loads_strict fails. An incoming malformed JSON document with escaped Unicode forming a synthetic sk- marker of20+ characters and no closing delimiter can miss the raw regex, then bypass the decoded scan.",
+      "reported_impact": "Authenticated external model output can reach ordinary AI_CALL.output_json/check_message persistence instead of the fixed no-raw AI_CALL4 refusal. This is an incoming external-output protection boundary, not a cancelled own-code/DATA counterfeit or defining-origin check.",
+      "measurement_state": "P6 reports the scanner-level bypass. The owner is preparing an actual Runtime causal test on unchanged0ff product source before any repair. No Runtime causal result, successor fix or closure is asserted here.",
+      "required_recheck": "Preserve the actual first causal result and exact source/test identity, then recheck the bounded successor in this same integrated review after the original measurement. Until then the current union source review is OPEN."
+    },
+    "history_preservation": "The earlier145e CLOSED0_SOURCE_ONLY outcome and original765PASS/11FAIL RED, subsequent test-only0ff210PASS diagnostic and both exact archives remain unchanged as historical observations. This later externally reported finding reopens the current union source assessment; no old evidence is rewritten or relabelled.",
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "no_actual_secret_or_protected_file_read": true,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "reader10_union_cycle_pool_reported_findings_reopened": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "OPEN3_REPORTED_PENDING_CAUSAL_MEASUREMENT",
+    "packet_before_sha256": "1bcba7b7eb8f811ce25618ad096436a09f351630807dbd15c672a05a9e6c24e8",
+    "source": "0ff29fed0e83aad2cb6f4b893af645e33cce6caf",
+    "reported_by": "Root relaying P6 independent Evidence on exact0ff. Locations and source effects below are reported findings; reviewer did not execute or independently measure the causal Runtime paths.",
+    "new_reported_findings": [
+      {
+        "id": "UNION_CYCLE_POOL_ADMITTED_V3_HISTORY_NOT_CONSUMED",
+        "reported_locations": [
+          "src/trader/agent/brain/cycle.py: recover185..220 and _check_finished263",
+          "src/trader/agent/brain/pool.py: _cycle98..120 and _predictions260"
+        ],
+        "cause_report": "Cycle recovery/finished-history and pool read branches admit the existing V1/V2 families but omit the V3 families that the closed union codec already admits.",
+        "impact_to_measure": "An actual V3 original cycle/history can be omitted or refused by these consumers. Exact live Runtime-to-Cycle/restart and V3-history causal behavior is pending; do not infer a recall or fabricate missing facts.",
+        "measurement": "PENDING_OWNER_CAUSAL_ON_UNCHANGED_0FF_PRODUCT"
+      },
+      {
+        "id": "UNION_CYCLE_V4_COMPLETION_NOT_TERMINAL",
+        "reported_locations": [
+          "src/trader/agent/brain/cycle.py: _actual_call430..439",
+          "src/trader/agent/brain/cycle.py: _request_end326..345"
+        ],
+        "cause_report": "The actual-call reader rejects the V4 completion type and request-end classification then reports DELIVERY_UNKNOWN despite an actual durable CALL4 receipt.",
+        "impact_to_measure": "A genuine no-raw Core refusal may lose its terminal-completion classification in Cycle. No repeat-send/recall has been established; causal Runtime-to-Cycle and restart controls are pending.",
+        "measurement": "PENDING_OWNER_CAUSAL_ON_UNCHANGED_0FF_PRODUCT"
+      }
+    ],
+    "current_open_set": [
+      "UNION_EXTERNAL_OUTPUT_MALFORMED_ESCAPED_SECRET",
+      "UNION_CYCLE_POOL_ADMITTED_V3_HISTORY_NOT_CONSUMED",
+      "UNION_CYCLE_V4_COMPLETION_NOT_TERMINAL"
+    ],
+    "authorized_bounded_repair_scope": "P6 released existing Cycle/Pool READ and V4 terminal-consumer closure. Reconcile is preparing first actual Runtime/Cycle/restart and V3-history controls on an isolated0ff source before fixes. No review of an unpinned repair and no source GREEN is asserted.",
+    "source_composition_boundary": "The0ff base does not contain Discussion/readviews modules; this association invents no new module or those consumers. Existing full-P9 timing552/discussion-refusaldfff hunks require later explicit composition. Root reports its report/HANDOFF097fa records OPEN3.",
+    "history_preservation": "Earlier145e source CLOSED0 scope, old765PASS/11FAIL RED and0ff210PASS diagnostic remain exact historical outcomes with their original identities and archives. These later reported external/cross-version consumer findings reopen the current source assessment without rewriting past bytes or adding overlapping counts.",
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "baseline_production_first_causal_evidence_association": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "EVIDENCE_ONLY_EXISTING_BASELINE_COMPOSITION_GAP_NOT_UNION_OPEN3_REPAIR",
+    "packet_before_sha256": "8924a30865f125813459cf6dce0970d933c967fe5d1762a368a7b53b5b74a9ad",
+    "source": "c7f501f882b4cf06aaee69aab6135b79906efde6",
+    "tree": "56d4dfa3e17efb28628bd184ced378941c2a944d",
+    "product_source_association": "Independent Git object comparison confirms src subtree8b53a52ee5b152613b118fab6266e99b37595b2b equals full-P9 service8622bbbc12ca2f4b96e5acc0d09d2bdbf71ca04f. This is an unchanged-product baseline before a producer implementation, not a pure862 baseline-kernel regression.",
+    "original_control": {
+      "file": "tests/unit/brain/test_baseline_original.py",
+      "git_blob": "6cfe1421594034ce3ac55dbd004a96a46a65a68c",
+      "identity": "New original causal control, exact recorded891 test blob; inspected committed source and matching blob.",
+      "actual_path": "Constructs real production_cycle, actual settings/journal/PackStore/runtime and a public unit exchange observation. Confirms AI is DISABLED, runs the actual boundary, confirms no AI dispatch or CycleStarted, then requires a build and durable baseline cohort. Both engine and Runtime close in finally.",
+      "first_actual_failure": "tests/unit/brain/test_baseline_original.py:161 assert builds, actual builds==[]. The durable-cohort assertion is later and is not separately reached or counted. No setup/fixture/collection failure or fabricated native execution."
+    },
+    "diagnostic": {
+      "label": "DIAG-P9-BASELINE-C7F5-ORIGINAL-XB",
+      "verdict": "RED",
+      "passed": 0,
+      "failed": 1,
+      "errors_skips_deselections": 0,
+      "pytest_step_seconds": 4.3,
+      "snapshot_seconds": 76.8,
+      "archive_sha256": "069b25eb3d4ecd13b3141fb4220b31e083dfdee42684993498aa2339762ead4f",
+      "tool_findings_explanation": "Three tool findings are the failed pytest step, its zero-pass minimum floor and the one actual failed test. These are not three causal cases.",
+      "verification": "Independently verified official six ZIP members, CRC and SHA256, every archived byte against retained raw sources, strict single-case report, exact head clean before/after and parent terminal exit1.",
+      "container_provenance": "Root reports exact-label docker ps -a zero owned containers after terminal. No precise timestamp is minted from the approximate report; reviewer made no Docker/SSH query."
+    },
+    "meaning": "This is first actual full-source evidence that disabled/no-AI production cadence currently performs no baseline pack build, consistent with the already OPEN independent baseline-cohort producer composition. The pure fixed SIGN2/CLIM kernels retain their earlier reviewed source/46-case evidence; this result supplies no native, financial or phase credit.",
+    "priority_and_history": "Baseline product work is paused for the external-output and Cycle/Pool security-consumer closure. The three reported union findings remain OPEN pending their own causal evidence; this record neither repairs them nor creates another integrated review. Preserve every prior verdict/archive and do not add overlapping counts.",
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "raw_duplicates_preserved": true,
+    "cleanup_or_deletion_attempted": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "malformed_escaped_output_original_runtime_causal_association": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "MEASURED_EXTERNAL_OUTPUT_FINDING_OPEN_PENDING_REPAIR",
+    "packet_before_sha256": "e1979e9de3d8ce441bef1ed84e7f45755549a6557c7a39d20add94240fc52bdd",
+    "finding_id": "UNION_EXTERNAL_OUTPUT_MALFORMED_ESCAPED_SECRET",
+    "source": "c98d275a851c1e04400185921074f495acd1e1f7",
+    "tree": "549d617ad51fce2ecd17ca5e0c18ff1c5feabb48",
+    "source_integrity": "Independent Git objects confirm src subtreebbea9a80cc39521f024baf816806b14104998df2 is exact0ff. Only the NEW test_hb1_malformed_escape.py and HANDOFF differ; this is the original product before the bounded lexical repair.",
+    "actual_causal_control": {
+      "file": "tests/unit/brain/test_hb1_malformed_escape.py",
+      "external_input": "Eight public synthetic canary families, each Unicode-escaped in two malformed JSON shapes: unterminated string and missing closing object. No real credential or protected source is supplied.",
+      "reached_path": "Inspected test constructs an ordinary actual Runtime job, observes BrainInvocationV2 and physical original debit plus INV3, verifies expected charter/request/start/scope/hash bindings and the exact native output SHA, receives the authentic unit native frame, awaits that original Future and checks the one completed journal entry, charged budget and no second frame.",
+      "first_failure": "All sixteen cases fail the intended AiCallRecordV4 assertion because the actual completed record is the ordinary AiCallRecord with the answer/semantic diagnostic path. No fixture, import, collection or timeout failure. Later explicit no-raw physical-file assertions are not claimed to have passed in these failing cases.",
+      "successful_controls": "Eight complete escaped-secret cases retain the strict-decode fixed no-raw refusal; two benign malformed cases retain their actual semantic diagnostic; one clean forecast retains native hash provenance and Parsed output. These are the eleven original passes."
+    },
+    "diagnostic": {
+      "label": "DIAG-P9-HB1-C98D-ESCAPED-ORIGINAL-XB",
+      "verdict": "RED",
+      "failed": 16,
+      "passed": 11,
+      "errors_skips_deselections": 0,
+      "pytest_step_seconds": 49.1,
+      "pytest_reported_seconds": 46.68,
+      "snapshot_seconds": 156.6,
+      "archive_sha256": "876e53da298df0ded5759aa48bc535d3ac1de7da2c2d64fb4bf823ce68e61b43",
+      "verification": "Independently verified official six members, CRC/SHA256, every original raw byte, exact source clean before/after, strict outcomes and all sixteen intended V4-boundary failures, and parent terminal exit1.",
+      "container_provenance": "Root supplied exact-label docker ps -a zero rows at22:21:01UTC on the original evidence day. Reviewer made no Docker/SSH query."
+    },
+    "current_assessment": "The first union finding is now actually measured at the Runtime completion boundary and remains OPEN. The admitted-V3 Cycle/Pool history and V4 terminal-classification findings remain reported/pending their own causal measurement; no recall is claimed. Overall union source remains OPEN3.",
+    "repair_and_history": "Root released the single-pass transient lexical repair only after this original RED. No repair source is reviewed or accepted by this evidence association. Historical145e C0 scope,765/11RED,0ff210PASS and the separate baseline-production gap remain unchanged; preserve original counts/archives/identities without overlap sums. The immutablee892 proposal is untouched.",
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "raw_duplicates_preserved": true,
+    "cleanup_or_deletion_attempted": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "malformed_escaped_output_single_pass_source_recheck": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "FINDING1_SOURCE_CLOSED0_AFFECTED_LINUX_PENDING_OTHER2_OPEN",
+    "packet_before_sha256": "fecdb2bfd4e2699e0c0b3d84a8dd627f644ad2eb8da88459011c68884c340699",
+    "finding_id": "UNION_EXTERNAL_OUTPUT_MALFORMED_ESCAPED_SECRET",
+    "source": "736638c01f15c561069c12c44fe79d504cc5131a",
+    "tree": "f23a8e8ac72ab78cc55a23502f31d9bb013b81fd",
+    "original": "c98d275a851c1e04400185921074f495acd1e1f7",
+    "scope": "Three-path pinned clean delta: one product file secret_scan.py, ten appended actual Runtime edge cases and HANDOFF. No Runtime, wire, native envelope, original output/persistence/hash, record codec, budget or queue changes.",
+    "pins": {
+      "src/trader/config/secret_scan.py": "71972ff8b24a4291a6f4f3b12a5a4ee6021bc9ae3e4f8a56fc243e7d381ce4c7",
+      "tests/unit/brain/test_hb1_malformed_escape.py": "4124da6348e4db60658982b988ddda1803642c6e5ee784293e30d94360fb5a06"
+    },
+    "verified_properties": [
+      "Only the existing strict-reader ValueError branch projects valid JSON escape units and applies the same looks_like_brain_secret predicate. The raw predicate and successful loads_strict/_strings scan statements are AST-identical; the original semantic parsing and diagnostic paths remain unchanged.",
+      "The lexical regex consumes complete units left-to-right: lowercase-u followed by exactly four hexadecimal digits, or one of the eight JSON simple escapes. re.sub does not inspect replacement text again, so double-backslash literal escape text is decoded only once. Invalid/truncated or unsupported escape text remains raw.",
+      "The callback maps only those admitted units: chr is bounded by the four-hex domain and each simple escape has a closed mapping. Surrogate code units stay transient regex text and are never UTF-8 encoded, persisted, logged or substituted into the original native answer. Adjacent decoded units expose the same existing marker and whitespace classifier.",
+      "All six old functions/classes other than the intentionally changed brain_output_has_secret, and every old module assignment, are AST-identical. No new secret family, blanket all-malformed refusal, JSON structure parser, generic scanner change or legitimate-envelope hash exemption is added.",
+      "The entire original twenty-seven-case test file is a byte-identical prefix. Ten appended cases use the existing actual Runtime/debit/INV3/native frame/receipt path: double-escaped literals remain ordinary invalid output, invalid/truncated/surrogate siblings do not hide an adjacent real escaped marker, and adjacent Unicode/simple slash/whitespace escape units expose the same marker. No authority/producer origin is patched."
+    ],
+    "original_causal_association": {
+      "label": "DIAG-P9-HB1-C98D-ESCAPED-ORIGINAL-XB",
+      "archive_sha256": "876e53da298df0ded5759aa48bc535d3ac1de7da2c2d64fb4bf823ce68e61b43",
+      "outcome": "Original16 intended V4-boundary FAIL/11PASS remains unchanged; the bounded fix was prepared only after this actual RED."
+    },
+    "review_findings": [],
+    "closure_limits": "The bounded code repair for finding1 is CLOSED0_SOURCE_ONLY, with actual affected Linux repair verification still PENDING. This is not whole-union source GREEN or qualification. The admitted-V3 Cycle/Pool history and V4 terminal-classification findings remain OPEN/report-pending-causal; no closure or recall claim is made for either.",
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "reader10_cycle_pool_original_runtime_causal_association": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "FINDINGS2_AND3_MEASURED_OPEN_PENDING_REPAIR",
+    "packet_before_sha256": "8091456ff393a3e18ca1bfcd42c738c5cb94726de1e3d5a9669e81e4a1e049bb",
+    "source": "9377dbd301b4b6b88bd599cb9b2b48660b629927",
+    "tree": "dcdfa7205ce7c56e5bdf45828670ac74e561bbf1",
+    "source_integrity": "Independent Git objects confirm src subtreebbea9a80cc39521f024baf816806b14104998df2 is exact0ff. Only the NEW test_reader10_consumer_closure.py and HANDOFF differ; there is no product repair in this original source.",
+    "measured_findings": [
+      {
+        "id": "UNION_CYCLE_V4_COMPLETION_NOT_TERMINAL",
+        "actual_failure": "Actual Runtime-produced CALL4 reaches BrainCycleEngine but returns INCOMPLETE instead of COMPLETE at test line167. Original actual debit/INV3/frame/nonce/charter/receipt and V4 embedded original dispatch/hash are asserted before that boundary.",
+        "case_count": 1
+      },
+      {
+        "id": "UNION_CYCLE_POOL_ADMITTED_V3_HISTORY_NOT_CONSUMED",
+        "actual_failures": "Real reopen of a supplied START3 history yields zero CRASH records instead of exactly one; valid closed V3 history is refused with POOL_CLOSED_CYCLE_REQUIRED instead of proceeding.",
+        "case_count": 2,
+        "data_boundary": "V3 histories are explicitly external closed-codec DATA appended/fsynced/reopened through the actual journal. They are not an ordinary V3 production-writer, native invocation, timing or charter-ownership proof."
+      }
+    ],
+    "successful_control_limits": "The healthy actual Core completion case reaches Cycle/Pool and real reopen successfully. The supplied wrong-reference case also safely refuses without writing; its original oracle permits any non-None refusal, so this original pass alone does not prove that the intended dispatch-hash check was the first refusal cause while V3 closed-cycle admission is still missing.",
+    "fixture_integrity": "Inspected the committed original control: current ordinary frame is V2 with actual INV3 and expected-charter/nonce bindings, while the initial PROBE correctly remains V1. Earlierf772 preparation expecting an ordinary V1 frame was never run and supplies no RED credit. No native runner/paid call or production charter is invented.",
+    "diagnostic": {
+      "label": "DIAG-P9-READER10-9377-CONSUMER-ORIGINAL-XB",
+      "verdict": "RED",
+      "failed": 3,
+      "passed": 2,
+      "errors_skips_deselections": 0,
+      "pytest_step_seconds": 6.6,
+      "snapshot_seconds": 83.2,
+      "archive_sha256": "d7d140756caeaf86c8abf45fbb50d606948c54583d93681f968fd1b988513206",
+      "verification": "Independently verified official six members, CRC/SHA256, every raw source byte, exact original source clean before/after, strict three-case failures and parent terminal exit1.",
+      "container_provenance": "Root supplied exact-label docker ps -a zero rows at22:27:01UTC on the original evidence day. Reviewer made no Docker/SSH query."
+    },
+    "current_assessment": "Findings2/3 are now causally measured and remain OPEN pending the bounded existing Cycle/Pool consumer repair. No repeat-send/recall is established. Finding1 has the reviewed7366 bounded code repair but its affected Linux job is still RUNNING as reported by Root; do not infer GREEN or whole-union source/qualification closure.",
+    "release_and_history": "Root released the bounded Cycle/Pool fix only after this original RED. No unpinned source repair is reviewed here. Every earlier original verdict/archive and7366 source-only recheck remains unchanged, with no overlap count sum or second integrated review.",
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "raw_duplicates_preserved": true,
+    "cleanup_or_deletion_attempted": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "malformed_escaped_output_affected_linux_association": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "FINDING1_BOUNDED_SOURCE_AND_AFFECTED_DIAG_VERIFIED_NOT_QUALIFYING",
+    "packet_before_sha256": "dbdcd542283e5e3aeb8439173c978b019ff3be863b7aeffa5736fa03feb21032",
+    "finding_id": "UNION_EXTERNAL_OUTPUT_MALFORMED_ESCAPED_SECRET",
+    "source": "736638c01f15c561069c12c44fe79d504cc5131a",
+    "tree": "f23a8e8ac72ab78cc55a23502f31d9bb013b81fd",
+    "source_review": "Existing bounded finding1 source CLOSED0 is unchanged; this is the actual affected Linux evidence association, not another source review.",
+    "original": {
+      "label": "DIAG-P9-HB1-C98D-ESCAPED-ORIGINAL-XB",
+      "source": "c98d275a851c1e04400185921074f495acd1e1f7",
+      "outcome": "RED16 intended Runtime V4-boundary FAIL/11PASS",
+      "archive_sha256": "876e53da298df0ded5759aa48bc535d3ac1de7da2c2d64fb4bf823ce68e61b43"
+    },
+    "repair": {
+      "label": "DIAG-P9-HB1-7366-ESCAPED-REPAIR-XB",
+      "verdict": "GREEN",
+      "passed": 189,
+      "failed_errors_skips_deselections": 0,
+      "pytest_step_seconds": 49.9,
+      "snapshot_seconds": 47.3,
+      "archive_sha256": "59abe17155fac376f2e29883217cbde2c3aa971c71d799859c89182b090d82a8",
+      "actual_scope": [
+        "tests/unit/brain/test_hb1_malformed_escape.py: all37 original and appended actual Runtime cases",
+        "tests/unit/config/test_secret_names_and_depth.py: actual Core scanner consumers",
+        "tests/unit/brain/test_management_v4_union.py",
+        "tests/unit/brain/test_reader10_union.py"
+      ],
+      "impact_limit": "The Vault twin is not selected: this changed Core consumer imports the Core scanner, not the SafeBox implementation. No scanner implementation outside the exact changed path, whole-suite or native result is claimed.",
+      "verification": "Independently verified six official members, CRC/SHA256, every retained raw source byte, exact original head clean before/after, strict empty findings and parent terminal exit0.",
+      "container_provenance": "Root supplied exact-label docker ps -a zero rows at22:31:28UTC on the original evidence day; reviewer made no Docker/SSH query."
+    },
+    "current_assessment": "Finding1 bounded source repair and affected diagnostic condition are verified. Findings2/3 remain MEASURED_OPEN awaiting their exact source fix/recheck; whole union qualification/native custody/phase acceptance remains OPEN.",
+    "history_and_reuse": "Preserve all original16/11,189,765/11 and210 identities/archives and the immutablee892 proposal. Do not add overlapping case counts or relabel any old RED; no whole-union GREEN or qualified-source receipt is issued here.",
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "raw_duplicates_preserved": true,
+    "cleanup_or_deletion_attempted": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "reader10_cycle_pool_bounded_source_recheck": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "FINDINGS2_AND3_SOURCE_CLOSED0_AFFECTED_LINUX_PENDING",
+    "packet_before_sha256": "ecf0dc4edb59a14661062e3db2e79a2cd4f6aed29e5537d9e86d31a6b83af2b3",
+    "source": "9e91edf8c4b7d2f79dcdf2289290910319519ced",
+    "tree": "2aadd1afa0602977df9fa68b629d526cc693a3f2",
+    "original": "9377dbd301b4b6b88bd599cb9b2b48660b629927",
+    "finding_ids": [
+      "UNION_CYCLE_POOL_ADMITTED_V3_HISTORY_NOT_CONSUMED",
+      "UNION_CYCLE_V4_COMPLETION_NOT_TERMINAL"
+    ],
+    "scope": "Exactly Cycle and Pool READ/terminal consumers plus HANDOFF. No writer, Runtime, service, DAILY, schema, export or other production path change. The original five causal cases are byte-identical Git blob998b5be11bb9e60a7ba9ac03725d358ff0e75277; pinned worktree is clean.",
+    "source_sha256": {
+      "src/trader/agent/brain/cycle.py": "94936fabd7f06b937b9e50256cf90f5042791a172ad6c78a253127411cf75b48",
+      "src/trader/agent/brain/pool.py": "8d65c808e40727aefd52c14fb71a307d103643400fa54a094551f95f9afd2a00"
+    },
+    "verified_properties": [
+      "Cycle recovery recognizes actual START3 in the same durable-start/finish/abort walk, rejects conflicting terminals and appends one CRASH for an open cycle without replaying model calls. Existing already-finished cycles remain closed and recovered pool consumption is retained.",
+      "Cycle actual receipt and fallback terminal readers admit CALL3/CALL4. A V4 completion must resolve its embedded original dispatch/hash; the direct attempt returns RESULT_RECORDED with that actual completion hash before any .result access, semantic parser or repair selection. It emits no PredictionRecord and requests no extra call. V4 is excluded from repair-origin permission.",
+      "For timed ordinary predictions the actual captured Core exchange receipt is used, never a new clock sample. The actual recorded V3 ABSTAIN overrides a permissive reparse, retaining the original Core verdict. Legacy calls retain their old exchange observation/native UTC policy.",
+      "Pool admits START3 while retaining the exact original START/FINISH/pack/provider policy. Its physical cycle slice excludes records before START and after FINISH. Timed calls bind an actual plan before the unique selected debit and debit before completion, exact physical plan/dispatch hashes and all sixteen original request/debit scope fields, plus the full original deadline matching START3.",
+      "V3 prediction eligibility requires known captured exchange receipt within the original exchange cap and native received UTC within the original UTC deadline; the exact same receipt must be bound in each prediction. Unknown/late calls remain terminal readable facts while usable predictions are refused. No current-time restamp or renewed deadline is introduced.",
+      "Pool V4 handling verifies the original embedded debit/hash and, for timed dispatch, the same plan/deadline join, rejects any supplied prediction for that refusal and continues collecting other healthy providers. It never parses or fabricates a V4 .result, fallback answer or prediction.",
+      "Static comparison confirms every changed/new Pool read helper and Cycle recovery/finished/request-end/actual-call/receipt helper is AST-identical to the previously reviewed full dfff implementation. The ordinary _attempt retains its existing legacy producer path with only bounded completion/receipt read branches; all other old methods and production files are unchanged. No origin/census self-tamper fence is added."
+    ],
+    "causal_and_negative_limits": "The actual original9377 three failures/two passes and archived7d140756caeaf86c8abf45fbb50d606948c54583d93681f968fd1b988513206 remain unchanged. The old corrupt-reference control accepted any refusal; this recheck additionally inspected the real original_call_plan hash guard and order/scope path now reached after V3 admission, without claiming an unexecuted new result.",
+    "affected_linux": {
+      "status": "RUNNING_AS_REPORTED_AT_ROOT_ASSIGNMENT_NO_RESULT_INFERRED",
+      "label": "DIAG-P9-READER10-9E91-CONSUMER-REPAIR-XB",
+      "scope": "NEW five-case consumer closure file plus test_cycle, test_cycle_repair, test_cycle_runtime and test_pool_runtime. Root added the actual cycle_runtime importer to the affected list.",
+      "result": "PENDING_AT_SOURCE_REVIEW"
+    },
+    "composition_and_closure_limits": "Only findings2/3 bounded source repairs are CLOSED0_SOURCE_ONLY; actual affected Linux remains required. This isolated candidate still has the original0ff scanner and does not silently contain the reviewed7366 lexical repair. Full-P9552/dfff producers/absent Discussion,5c60 timing-observer binder, native/atomic apply/PAPER/restart and acceptance need explicit later composition/evidence. No whole-union source GREEN, qualification or phase closure is issued.",
+    "review_findings": [],
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "reader10_cycle_pool_affected_and_history_fixture_association": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "EVIDENCE_AND_TEST_ONLY_ASSOCIATION_BOUNDED_REPAIR_VERIFIED_NOT_QUALIFYING",
+    "packet_before_sha256": "bfa097f865c3df706f579606a4c7e3b4af06880b3f1ec74a4507643c9081aada",
+    "original": "Preserve9377 original3FAIL/2PASS and archived7d140756caeaf86c8abf45fbb50d606948c54583d93681f968fd1b988513206. The original closed-history positive had a latent invalid roster and did not then prove a valid closed-roster path or native producer.",
+    "diagnostics": [
+      {
+        "label": "DIAG-P9-READER10-9E91-CONSUMER-REPAIR-XB",
+        "source": "9e91edf8c4b7d2f79dcdf2289290910319519ced",
+        "verdict": "RED",
+        "passed": 70,
+        "failed": 1,
+        "pytest_step_seconds": 64.5,
+        "snapshot_seconds": 35.4,
+        "archive_sha256": "00994f51add7ae4eec7ffb58847f0729912de74af482527ea65d727d0977ee56",
+        "actual_scope": "Five affected files: original new consumer controls and actual cycle, cycle_repair, cycle_runtime and pool_runtime consumers.",
+        "measured_remaining_cause": "Closed-history fixture inherited two providers from the START3 template but supplied exactly one plan/debit/call/terminal request. The correct complete-roster guard now refuses POOL_TERMINAL_BINDING_REFUSED; this is not another source defect. The actual V4 completion and open-V3 recovery causal cases pass.",
+        "container_provenance": "Root supplied exact-label zero owned containers at22:36:59UTC on the original evidence day."
+      },
+      {
+        "label": "DIAG-P9-READER10-92C9-HISTORY-REPAIR-XB",
+        "source": "92c95342a532f7eac798d7c9b2a257ad03c3b57a",
+        "tree": "f625248fdeb1227825b6b06b72ce3d2800409fec",
+        "verdict": "GREEN",
+        "passed": 2,
+        "failed": 0,
+        "pytest_step_seconds": 5.4,
+        "snapshot_seconds": 29.2,
+        "archive_sha256": "7a911c6bc58a7af6798ccc4312854df0dc5941d9be052b91e2da865a1fb483b0",
+        "actual_scope": "Exactly the failed/affected closed-history positive and corrupt-reference counterpart.",
+        "test_only_integrity": "Independent Git comparison confirms complete src subtree109a84ee4b37ebb1555cee157868da8fc0fbf3c8 is exact9e91. Only test_reader10_consumer_closure.py and HANDOFF change: closed fixtures use the actual supplied plan provider; open fixtures retain their old roster; the corrupted-dispatch negative is strengthened to exact POOL_CALL_BINDING_REFUSED. No protection/test is retired.",
+        "container_provenance": "Root supplied exact-label zero owned containers at22:44:06UTC on the original evidence day."
+      }
+    ],
+    "verification": {
+      "each_six_official_members_crc_sha256_and_all_retained_raw_bytes_independently_verified": true,
+      "each_exact_original_head_clean_before_after_parent_terminal_exit_strict_summary_verified": true,
+      "errors_skips_deselections_each": 0,
+      "reviewer_docker_ssh_or_test_execution": false,
+      "raw_duplicates_preserved": true,
+      "cleanup_or_deletion_attempted": false
+    },
+    "assessment": "The reviewed9e91 bounded source repair plus actual fixed history join/V4 terminal/restart controls are supported by affected diagnostics. Preserve original3/2→70/1→2 as distinct identities and reuse unaffected successes only; never add overlapping counts or turn the old RED into GREEN.",
+    "composition_limits": "The separately reviewed7366 scanner and92c9 consumer sources are still isolated. Their joint source/affected integration, full-P9 timing/discussion/service composition, native custody/actual producer/atomic apply/PAPER/restart and acceptance remain OPEN. No new source review, whole-union qualification, native or phase GREEN is issued.",
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "phase9_exit_registry_bounded_source_review": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "CLOSED0_SOURCE_ONLY_AFFECTED_LINUX_PENDING",
+    "packet_before_sha256": "54aaf4c087db7dd18663cc4657fda8ddd647e477c2c068a26d005690dd73c707",
+    "source": "33fd18cc68cf9e94c74cf6991ead4f388bc4d3fe",
+    "tree": "09324771e6a1f568e9771affe406bfc3f3dad427",
+    "base": "2a75624c166ece75228aad793e91c829902a28e5",
+    "original_test_only": "55879ed1db4c9010b0b9afba877d58331832d69f",
+    "scope": "P6-released registry content patch only: four keys.py lines introduce PHASE_9_EXIT_NAMES and map entry9 with existing COMMON_EXIT_NAMES. New direct control file and HANDOFF accompany it. No whole-file ownership, default, financial, LIVE, dependency, recorded-row, README or ARCH target-value change; registry base is distinct from the isolated union parent.",
+    "source_pins_sha256": {
+      "src/trader/config/keys.py": "c4cea10b25a82a19ce8159576f5a0327722ca061bd0ab07d052aa4dd35ac8dd5",
+      "tests/unit/config/test_phase9_exit_gate.py": "9452124e384e8ddd4de25ba26ab3bba56f88f563861114cda23f638c5ab858e8"
+    },
+    "verified_properties": [
+      "docs/ARCHITECTURE.md AR-P-09 and docs/README.md Phase9 define exactly aal_scenarios_pass=all and invented_decisions=0. Registering those existing check names does not alter their targets or supply a measured result.",
+      "The existing gate receives recorded Boolean pass results rather than raw measurements: True for invented_decisions means the zero-invented-decisions check passed, not that the raw count is true. Missing/False/raw all,0,1,None and unexpected names remain rejected by unchanged evaluate_phase_exit.",
+      "Static removal of only the new PHASE_9_EXIT_NAMES assignment and dictionary entry9 restores the entire original55879 keys AST. Every old declaration/function, Phase6 registry entry, actual COMMON_EXIT_NAMES and REQUIRED_EXIT_RESULT is unchanged.",
+      "phase_gate.py bytes are identical to base2a and original55879, preserving independent Phase9 formal dependency metadata and the separate unchanged LIVE1–19 guard. This creates neither a Settings exit default nor a persisted phase_gate pass row.",
+      "The original failing direct test function remains AST-identical. Thirteen declared direct cases cover an empty gate, each missing/false result, raw/truthy non-Booleans, complete/extra evidence, no Settings defaults, Phase6 preservation and no LIVE opening. Candidate pin/tree are clean."
+    ],
+    "original_causal_evidence": {
+      "label": "DIAG-P9-EXIT-5587-ORIGINAL-XB",
+      "verdict": "RED",
+      "passed": 0,
+      "failed": 1,
+      "errors_skips_deselections": 0,
+      "cause": "Actual exit_names(9) raises UNKNOWN_KEY phase.09.exit.<name> before registry insertion.",
+      "archive_sha256": "408942cc3fb344513e3b7b54d32b841fee3e6d6e48cb3ec5b26f6360103a6a27",
+      "verification": "Independently verified six official members, CRC/SHA256, every retained raw byte, strict single-case failure, original head clean before/after and parent terminal exit1. Tool step/zero-pass-floor findings are not additional causal cases."
+    },
+    "affected_linux": "Owner-reported five-file job86002 was RUNNING at assignment; no outcome or GREEN is inferred here.",
+    "review_findings": [],
+    "closure_limits": "This closes the bounded registry source review only. The registry is separate from union composition and does not close any P9 acceptance row, native/PAPER proof, deployment, phase_gate result or user approval. Actual affected Linux remains pending.",
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "phase9_exit_registry_affected_linux_association": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "EVIDENCE_ONLY_BOUNDED_REGISTRY_REPAIR_VERIFIED_NOT_QUALIFYING",
+    "packet_before_sha256": "b407ab7c5a7a73a657c1ae57b2894b93bd4b0611aa078214a74fe1316e919732",
+    "source": "33fd18cc68cf9e94c74cf6991ead4f388bc4d3fe",
+    "tree": "09324771e6a1f568e9771affe406bfc3f3dad427",
+    "source_review": "The preceding bounded content-only registry CLOSED0 remains unchanged; this is its affected Linux association, not a second source review.",
+    "original": {
+      "label": "DIAG-P9-EXIT-5587-ORIGINAL-XB",
+      "outcome": "RED0PASS/1 actual UNKNOWN_KEY phase9 failure",
+      "archive_sha256": "408942cc3fb344513e3b7b54d32b841fee3e6d6e48cb3ec5b26f6360103a6a27"
+    },
+    "repair": {
+      "label": "DIAG-P9-EXIT-33FD-REPAIR-XB",
+      "verdict": "GREEN",
+      "passed": 457,
+      "failed_errors_skips_deselections": 0,
+      "pytest_step_seconds": 43.7,
+      "snapshot_seconds": 30.0,
+      "archive_sha256": "cb2f4068877474ea4b160674160506b0ff8eccaec4822175f2bf3c126d90181e",
+      "actual_scope": [
+        "tests/unit/config/test_phase9_exit_gate.py: thirteen declared direct cases",
+        "test_posture_and_phase_gate",
+        "test_phase_exit_dependencies",
+        "test_loader_fail_closed",
+        "test_provider_doc_alignment"
+      ],
+      "verification": "Independently verified six official members, CRC/SHA256, all archived bytes against retained raw sources, exact head clean before/after, strict empty findings and parent terminal exit0.",
+      "container_provenance": "Root supplied exact-label docker ps -a zero rows at22:45:51UTC on the original evidence day; reviewer made no Docker/SSH query."
+    },
+    "meaning": "The bounded four-line registry source review and affected diagnostic condition are verified. The documented Phase9 checks are now registered and fail closed until their real Boolean passed results arrive. No phase_gate pass rows, Settings defaults, actual acceptance facts, user approval or LIVE authority are supplied.",
+    "history_and_limits": "Original UNKNOWN_KEY RED and the457 diagnostic retain separate identities with no overlap sum or relabelling. Registry content is separate from joint union/full-P9 integration; no qualification, native/PAPER, deployment or formal phase acceptance credit is created.",
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "raw_duplicates_preserved": true,
+    "cleanup_or_deletion_attempted": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "repaired_reader10_union_bounded_composition_review": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "CLOSED0_BOUNDED_COMPOSITION_SOURCE_ONLY_JOINT_LINUX_PENDING",
+    "packet_before_sha256": "fa7c0fa1c9f43f8f1e169465aa508352afe84b307876786ca6075ebc1a3518fe",
+    "assembly": "a8386257993be6cd518efb1da99228746c500c8a",
+    "assembly_tree": "3071a837818ce48ac8979f997f5e0353154136a6",
+    "test_only_candidate": "bbfbd7adc716efe293ad9f333e573ff32b41319a",
+    "candidate_tree": "ef5f62515478438f537ffa2f5d3a5fd426a794f4",
+    "src_subtree": "c1e16c577077145d5ea9fa0bc8caa8f8bddd51a8",
+    "fourteen_sorted_source_git_blob_map_sha256": "7ca139ace1ee371a45613d22be4677b98f698dbc23e0dfa6de5d009346cea0e1",
+    "verified_composition": [
+      "Assembly is a normal merge after the own claim; its only conflict resolution is the existing own P9 HANDOFF row. Relative to0ff, only secret_scan.py, cycle.py and pool.py product bytes differ: scanner exact reviewed7366, Cycle/Pool exact reviewed9e91. Every other production blob is exact0ff; there are14 changed source paths versus base1a15.",
+      "The complete src subtree is identical in a838 and bbfb. All four pre-existing NEW control files are exact component blobs: reader10/managementV4 from0ff, malformed-escape from7366 and corrected consumer history from92c9. No component is silently substituted or refactored.",
+      "Relative to assembly, bbfb adds only the one NEW joint test and updates its own HANDOFF row. Excluding exactly the old/new own P9 row, all HANDOFF bytes are identical to0ff, preserving every foreign row. No registry, P11 alias, DAILY, full ordinary writer or absent Discussion is introduced."
+    ],
+    "joint_test_source_inspection": {
+      "file": "tests/unit/brain/test_reader10_joint_completion.py",
+      "git_blob": "fb78092f8ca3ffbe5d0a02d8cd8a0066a1194007",
+      "sha256": "e5f68ba93997705367937a3526e166cd095686636bb1422ffb70a35ddfd29a9f",
+      "producer_path": "Actual BrainCycleEngine writes START2 and FINISHED; the test does not seed START/terminal or fabricate Parsed. Existing STATUS/HUMAN fixture performs unit ownership, PROBE frameV1 and ordinary frameV2, with actual original debit/INV3/expected-charter/start-nonce/source-scope bindings before receiving malformed single-escaped public sk20 output.",
+      "declared_assertions": "Actual Runtime receipt preserves original native/output hashes and produces one safe V4 with embedded debit/hash, no result/check_message/raw escaped body. Cycle reports COMPLETE and the actual physical completion hash in RESULT_RECORDED; no prediction/repair/second DECISION debit/send occurs. Physical reopen/recover keeps the same completion/terminal/quota and has no routable live account.",
+      "proof_limit": "This is inspected unit kernel-composition source using declared unit ports/clock/snapshot DATA, not an executed result, production factory, ordinary V3 writer, real native charter/provider call, trading or PAPER proof."
+    },
+    "joint_linux": {
+      "label": "DIAG-P9-READER10-BBFB-JOINT-XB",
+      "status": "RUNNING_AS_REPORTED_AT_ASSIGNMENT_RESULT_NOT_INFERRED",
+      "declared_scope": "NEW joint1 plus corrected consumer5 and malformed-escape37, three files/43 expected cases.",
+      "verification": "PENDING_AT_COMPOSITION_REVIEW"
+    },
+    "review_findings": [],
+    "closure_limits": "This is the same integrated reviewer's bounded composition proof for the already reviewed repairs, before joint Linux. Preserve original external-output/Cycle/Pool findings and all RED/repair diagnostic identities without overlap sums. Registry33, P11 aliases, full ordinary/Daily/Discussion/service5c60 composition, actual producer/atomic apply/native/PAPER/restart and own phase acceptance remain separate. No whole-phase, native or qualified-source receipt is claimed.",
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "repaired_reader10_union_joint_linux_association": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "CLOSED0_BOUNDED_COMPOSITION_AND_JOINT_DIAG_NOT_QUALIFYING",
+    "packet_before_sha256": "3ca19f6c637d3c87b95446d295f59edcc1532775524dfa449ed1d293e426f423",
+    "source": "bbfbd7adc716efe293ad9f333e573ff32b41319a",
+    "tree": "ef5f62515478438f537ffa2f5d3a5fd426a794f4",
+    "src_subtree": "c1e16c577077145d5ea9fa0bc8caa8f8bddd51a8",
+    "composition_review": "The prior bounded composition source CLOSED0 remains unchanged; this verifies its pending joint Linux condition, without another source review or product change.",
+    "diagnostic": {
+      "label": "DIAG-P9-READER10-BBFB-JOINT-XB",
+      "verdict": "GREEN",
+      "passed": 43,
+      "failed_errors_skips_deselections": 0,
+      "pytest_step_seconds": 39.8,
+      "snapshot_seconds": 86.2,
+      "archive_sha256": "e8616bee79ec7eb1983d24c07a0e37a77aa78164cfd34e1dead7350e54751a30",
+      "actual_scope": "Three selected files: actual joint completion1, corrected consumer5 and malformed-escape37. This is the bounded joint kernel bundle, not full-P9 or native qualification.",
+      "verification": "Independently verified six official ZIP members, CRC/SHA256, every retained raw source byte, exact clean unchanged original head before/after, strict empty findings and parent terminal exit0.",
+      "container_provenance": "Root supplied exact-label docker ps -a zero rows at22:59:08UTC on the original evidence day; reviewer made no Docker/SSH query."
+    },
+    "closed_findings_in_this_bundle_only": [
+      "UNION_EXTERNAL_OUTPUT_MALFORMED_ESCAPED_SECRET",
+      "UNION_CYCLE_POOL_ADMITTED_V3_HISTORY_NOT_CONSUMED",
+      "UNION_CYCLE_V4_COMPLETION_NOT_TERMINAL"
+    ],
+    "meaning": "The exact assembled source now has the reviewed scanner repair and Cycle/Pool consumer repairs together, with the actual kernel Runtime→safe V4→Cycle terminal→Pool→physical reopen control passing alongside their affected cases. The three reported findings are closed inside this specified bundle; the older buggy0ff source is not retagged.",
+    "history_and_reuse": "All first-failure and repair histories, original fixture/roster validity limits, old REDs, immutable proposals and exact archives remain intact. Reuse only original unaffected results under their original identities; do not add43 to189/70/2 or any earlier overlapping count.",
+    "excluded_scope_unchanged": "No official qualification, production factory/ordinary V3 writer, Registry33, P11 alias, full ordinary/Daily/Discussion/service5c60 composition, native charter/provider custody, atomic Risk/OMS apply, PAPER order/restart or full phase acceptance is proved. The owner is preparing a bounded immutable14-path handoff frombbfb; source and frozen pins remain unchanged.",
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "raw_duplicates_preserved": true,
+    "cleanup_or_deletion_attempted": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "reported_wider_integration_consumer_items_after_bbfb": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "REPORTED_CURRENT_INTEGRATION_ITEMS_OPEN_PENDING_CAUSAL_AND_OWNERSHIP_SCOPE",
+    "packet_before_sha256": "ce82cbfa1fca42b2180d6e4729e046ee53235ff668cf8094c14923154c9732f0",
+    "reported_by": "Root relaying P6 integration evidence and bounded requirements; no reviewer execution or new source recheck is asserted.",
+    "prior_bundle": "bbfbd7adc716efe293ad9f333e573ff32b41319a and its reviewed14-path source/composition plus43-case joint diagnostic remain exact historical scoped outcomes.",
+    "items": [
+      {
+        "id": "CANARY_IDLE_ALL_ADMITTED_ACTIVITY_FAMILIES",
+        "kind": "REPORTED_INTEGRATION_FINDING",
+        "reported_boundary": "canary_schedule_history._idle207..224; AutomaticCanaryOwner._consume_provider/_scheduled",
+        "cause_report": "The current idle projection recognizes dispatch1/call1 only, although the existing provider-wide policy/caller selects latest actual activity by at_utc/order and applies IDLE_NS=24h. Admitted managementV2, ordinaryV3, Core-refusalV4 and their dispatch siblings must participate.",
+        "reported_effect": "Automatic service scheduling must not trigger at debit+24h when the actual later completion has not yet reached completion+24h. No new idle duration or policy is requested.",
+        "measurement_and_scope": "Reconcile is preparing first projection/reopen controls including an actual ordinary CALL4 completion and V1 plus strict V2/V3 history siblings on a new isolated bbfb successor. First causal result and exact source lease are pending; no measured failure or recall claim is made."
+      },
+      {
+        "id": "RELEVANT_UNSUPPORTED_V3_PAPER_AUTHORITY_HOLD",
+        "kind": "P6_REQUESTED_BOUNDED_HOLD_REQUIREMENT",
+        "requirement": "Relevant unsupported V3 PAPER authority must yield explicit HOLD rather than falling back to older authority. Irrelevant history is not declared a blanket refusal.",
+        "measurement_and_scope": "Exact consumer/ownership/relevance and first causal controls are pending. No V3 PAPER authority producer implementation is requested or claimed."
+      },
+      {
+        "id": "RELEVANT_ELIGIBLE_DAILY_V2_POOL_HOLD",
+        "kind": "P6_REQUESTED_BOUNDED_HOLD_REQUIREMENT",
+        "requirement": "Relevant eligible DailyV2 facts unsupported by this Pool composition must yield explicit HOLD rather than an older snapshot fallback. Eligibility/relevance must use the existing contract, not a newly invented policy.",
+        "measurement_and_scope": "Exact consumer/ownership/eligibility and first causal controls are pending. No DailyV2 producer implementation or ordinary writer is requested or claimed."
+      }
+    ],
+    "history_and_limits": "These are wider current integration items outside the prior closed14-path scope, not retrospective failures of its three bounded repairs or43-case diagnostic. All old pins, source CLOSED0 decisions, RED/repair identities, roster limits and archives remain unchanged. Wider Root acceptance/native/phase remains OPEN until its applicable own consumer requirements and evidence are complete.",
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "market_label_original_snapshot_ports_source_review": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "CLOSED0_BOUNDED_SOURCE_ONLY_AFFECTED_LINUX_PENDING",
+    "packet_before_sha256": "fecd1948fc65d85327c2f84ca75c61a85edf89537770a0b92c6281e893b88b9a",
+    "source": "a0edae046eb05f9888d54d5fd9d505cf0cede59c",
+    "tree": "a4edc3a1df7b280273d939b3d585f2f725ff599b",
+    "base": "8cb69aba0b5b0abd66b0f28a7a31944ecd8bfdcf",
+    "original": "8b898162b76ae8f69d57f9fe5de780efe6494af2",
+    "original_session_git_blob": "c74a1158c2a420cc9ae76564258dcbce2a1e4165",
+    "scope": "P6-released session.py path and two read ports only. One product file adds imports and label_klines_snapshot/label_schedule_snapshot; a direct test file and own HANDOFF row accompany it. All95 old functions/methods are AST-identical and the entire original test file is a byte-identical prefix before seven appended controls.",
+    "pins_sha256": {
+      "src/trader/marketdata/session.py": "9d387ccfc0f85ed926814f210022c6222792bf684b1586eabc9eba31f865a0b1",
+      "tests/unit/marketdata/test_label_klines_snapshot.py": "c038ee52974547769bdb7e595ac9f5aaf5b05d51303a5b4eb2396124a35e4ff3"
+    },
+    "verified_properties": [
+      "Kline reads use the actual existing tracker record, same MeteredRest and same Hub clock. The native positive-integer end bounds exactly match the existing Binance _end_time contract; limit/weight validation delegates to existing kline_weight. No unlisted/non-TRADING or invalid request reaches GET.",
+      "The unchanged adapter/parser owns the actual closed-bar cut using its existing exchange observation. The new port neither converts host UTC nor manufactures another clock cut. It returns the original page with one post-await monotonic completion observation, which is DATA rather than exchange availability or a refreshed deadline.",
+      "At the public REST-return boundary the request tuple and original endTime open bound are checked; existing Candle.from_bar owns 1m interval/bar-shape validation. These validate external response contract facts, not implementation origin, donor/class identity or code hashes. Legitimate subclass-compatible pages and actual empty/short/gapped pages remain DATA; no endTime bucket-alignment requirement or invented complete-history claim is added.",
+      "The schedule port returns the original frozen TradingSchedule and its original keeper source monotonic observation in one synchronous read. Before first facts it returns None. It performs no GET, clock read, update or host-to-exchange mapping and asserts no freshness/historical session coverage.",
+      "No store, Hub cache, CandleStore, Source publication, clock policy, DTO, task/timer, retry or renewed timeout is introduced. Original REST exception identity and await cancellation propagate, with no lock held across I/O or extra owner/resource lifecycle.",
+      "Inspected appended controls retain actual existing HTTP/parser/meter/clock mechanics and cover pre-read absence, original page identity/completion after scripted latency, valid bounds and before-GET refusal, original timeout, pending-read cancellation, misrouted/external interval data and actual empty/gapped pages. No old control is retired or defining-origin/census fence added."
+    ],
+    "first_causal_evidence": {
+      "label": "DIAG-P9-LABELS-8B89-ORIGINAL-XB",
+      "verdict": "RED",
+      "passed": 0,
+      "failed": 1,
+      "errors_skips_deselections": 0,
+      "cause": "The actual original MeteredRest/Binance parser page succeeds, then the same Hub has no public label_klines_snapshot method. This is the measured missing API boundary, not fixture/collection failure.",
+      "pytest_step_seconds": 4.6,
+      "snapshot_seconds": 85.0,
+      "archive_sha256": "ac05553af38b71c074e465708f15243c7b82da40fbcfb39c46292e48859b7d8a",
+      "verification": "Independently verified six official members, CRC/SHA256, every retained raw byte, exact original head clean before/after, strict one-case failure and parent terminal exit1.",
+      "container_provenance": "Root reports zero exact-label owned containers; no precise timestamp is invented and reviewer made no Docker/SSH query."
+    },
+    "review_findings": [],
+    "affected_linux": "PENDING_AT_SOURCE_REVIEW; owner proposes the new label-snapshot file plus existing hub_api and restmeter affected consumers. No repaired outcome is inferred.",
+    "closure_limits": "This closes only the two market read-port source changes. Callers still need their actual owned exchange availability and original label/coverage/session facts; no Source/native publication, historical session coverage, label producer, baseline production, native/PAPER or full P9 acceptance is supplied. Wider reported canary/PAPER/Daily consumer items remain unchanged.",
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "market_label_snapshot_ports_affected_linux_association": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "EVIDENCE_ONLY_BOUNDED_MARKET_PORT_REPAIR_VERIFIED_NOT_QUALIFYING",
+    "packet_before_sha256": "79e8a43fc1659a682c656f999cbf789b6a66259603981a75e52f9b25ce67e520",
+    "source": "a0edae046eb05f9888d54d5fd9d505cf0cede59c",
+    "tree": "a4edc3a1df7b280273d939b3d585f2f725ff599b",
+    "source_review": "The preceding bounded two-port source CLOSED0 remains unchanged; this verifies its affected Linux condition without another source review.",
+    "original": {
+      "label": "DIAG-P9-LABELS-8B89-ORIGINAL-XB",
+      "outcome": "RED0PASS/1FAIL: missing public Hub method after the actual original MeteredRest/Binance parser page succeeds.",
+      "archive_sha256": "ac05553af38b71c074e465708f15243c7b82da40fbcfb39c46292e48859b7d8a",
+      "limit": "Assertions after the missing-method failure were not reached and receive no original-run credit; they are credited only through the actual repaired run."
+    },
+    "repair": {
+      "label": "DIAG-P9-LABELS-A0ED-REPAIR-XB",
+      "verdict": "GREEN",
+      "passed": 53,
+      "failed_errors_skips_deselections": 0,
+      "pytest_step_seconds": 17.7,
+      "snapshot_seconds": 83.2,
+      "archive_sha256": "e0177eb89dd0c0c147895dc8a852d466a1b28fecbbbcc2300004d15cf986cd25",
+      "actual_scope": [
+        "tests/unit/marketdata/test_label_klines_snapshot.py: complete eight-function collector scope",
+        "tests/unit/marketdata/test_hub_api.py",
+        "tests/unit/marketdata/test_restmeter.py"
+      ],
+      "verification": "Independently verified six official members, CRC/SHA256, every archived byte against retained raw sources, exact clean unchanged original head before/after, strict empty findings and parent terminal exit0.",
+      "container_provenance": "Root supplied exact-label docker ps -a zero rows at23:26:17UTC on the original evidence day; reviewer made no Docker/SSH query."
+    },
+    "meaning": "The exact bounded market read-port source and affected diagnostic condition are verified. Preserve the original one missing-method case and repaired53 as separate identities without an overlap sum or old-RED relabelling.",
+    "limits": "No BaselineBook is activated; no native Source publication, historical session coverage, label producer, PAPER order/restart, qualification or full phase acceptance is supplied. Wider idle consumer original run and unsupported-HOLD scoping have no result inferred here and remain separate OPEN work.",
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "raw_duplicates_preserved": true,
+    "cleanup_or_deletion_attempted": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "canary_idle_admitted_families_original_causal_association": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "CANARY_IDLE_MEASURED_OPEN_PENDING_BOUNDED_REPAIR",
+    "packet_before_sha256": "f6b611e742617a20656eaf3db72a2b491728c9647ac55d6d2dd94b5552dc6c08",
+    "finding_id": "CANARY_IDLE_ALL_ADMITTED_ACTIVITY_FAMILIES",
+    "source": "e3e42048492548905d3c22d28df12fb7c69e527c",
+    "tree": "1a4ded1260af51d84726420f071d1cf22c705663",
+    "source_integrity": "Independent Git comparison confirms complete src subtreec1e16c577077145d5ea9fa0bc8caa8f8bddd51a8 is exactbbfb. Only NEW test_canary_idle_v4.py and HANDOFF differ; the original consumer is measured before a fix.",
+    "actual_failures": [
+      "An ordinary actual Runtime V4 completion has a later journal at_utc than its debit, but idle projection selects the wrong source record hash.",
+      "At debit.at_utc+IDLE_NS, before actual completion.at_utc+IDLE_NS, AutomaticCanaryOwner replaces the original completed _Issued with a new pending _Issued. This measures the actual premature service scheduling boundary under declared unit time.",
+      "An actual managementV2 completion likewise yields the wrong idle source hash.",
+      "An explicitly external strict V3 history yields idle None rather than its latest provider activity."
+    ],
+    "control_and_proof_limits": "The old ordinary V1 control passes. Inspected actual ordinary controls drive the concrete Runtime/Cycle/AutomaticCanary owners over declared unit STATUS/channel/clock ports, check actual nonce/charter/debit/native receipt and advance only inside the original request window. The existing provider-wide at_utc/physical-order policy and24h duration are unchanged. External V3 history is DATA, not an ordinary V3 producer/native custody proof; any later reopen assertion after a first failed projection is not credited to this original run.",
+    "diagnostic": {
+      "label": "DIAG-P9-IDLE-E3E4-ORIGINAL-XB",
+      "verdict": "RED",
+      "failed": 4,
+      "passed": 1,
+      "errors_skips_deselections": 0,
+      "pytest_step_seconds": 10.4,
+      "snapshot_seconds": 85.0,
+      "archive_sha256": "56360a530675b224e410ec6850b6fcd9a3f3499f8b06a67cf73557e85f6178cb",
+      "verification": "Independently verified six official members, CRC/SHA256, every archived raw byte, exact clean original head before/after, strict four intended source/scheduling failures and parent terminal exit1.",
+      "container_provenance": "Root supplied exact-label docker ps -a zero rows at23:28:45UTC on the original evidence day; reviewer made no Docker/SSH query."
+    },
+    "repair_scope": "After this actual RED, P6/Root released only imports and the existing _idle read predicate to consume the admitted sibling families. No queue, clock,24h policy or ordinary writer change is released; no unpinned fix is reviewed here.",
+    "current_assessment": "The wider idle integration item is now MEASURED_OPEN. Prior14-path source/composition CLOSED0 and joint43 remain historically true within their stated scope. Relevant unsupported V3 PAPER/DailyV2 HOLD items remain pending their own scope/causal evidence; broader integration/native/phase acceptance stays OPEN.",
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "raw_duplicates_preserved": true,
+    "cleanup_or_deletion_attempted": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "canary_idle_admitted_families_bounded_source_recheck": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "CLOSED0_BOUNDED_SOURCE_ONLY_AFFECTED_LINUX_PENDING",
+    "packet_before_sha256": "6faa3df61f9d93bc6a8024a8fc59b1e8652245be08b4aaf90b793a71421d6e37",
+    "finding_id": "CANARY_IDLE_ALL_ADMITTED_ACTIVITY_FAMILIES",
+    "source": "94052632f87edf84577f158c84ab84caeaf961d2",
+    "tree": "76e4212e11f8ad045bbb65e5cd6ecbe7ddfb065b",
+    "original": "e3e42048492548905d3c22d28df12fb7c69e527c",
+    "scope": "Only canary_schedule_history.py imports and the existing _idle family predicate plus own HANDOFF row. No test, other source, clock, queue, timer, policy, backoff, writer, account/admission or budget change. Candidate pin/tree are clean.",
+    "pins": {
+      "source_sha256": "037d9fb5c60e6822ae6e1447e4c2e10f6ded8bd74747d9c2d388d60278be43f5",
+      "original_five_case_test_git_blob": "ead5c19e02384e2d6d3e418ebc0cf53dffe0b90f",
+      "original_test_sha256": "de3662793b9259ddadac616b51c02012dede7e3398aaf9966e25f7cbd90e17bc"
+    },
+    "verified_properties": [
+      "The activity predicate now recognizes dispatch1/2/3 by their actual provider, call1/2/3 by native result.provider and V4 by embedded original dispatch.provider. It never attempts V4.result and does not filter historical activity by the destination account.",
+      "Provider-wide max(record.at_utc_ns, physical order), destination account, due_after and IDLE_NS24h are unchanged. Replacing just the new predicate with the original restores the complete old _idle AST; all twelve other old functions/methods are AST-identical.",
+      "The actual later completion is now eligible as the original idle source rather than the earlier debit, preserving original source hashes and delaying only according to the existing policy. No invented clock observation, renewed deadline, new readiness or health claim is introduced.",
+      "CanaryScheduleHistory.idle is consumed by actual AutomaticCanaryOwner._consume_provider/_scheduled; its constructor also uses the predicate via _scheduled_source to reconstruct durable scheduled PROBE ancestry. The source projection/physical reopen and live caller boundaries therefore both belong in the affected scope.",
+      "All original five causal cases are byte-identical to the measured source, including the old V1 control, actual ordinaryV4/service trigger and managementV2 paths plus explicit externalV3 history. No origin/census fence or producer fact is added."
+    ],
+    "focused_affected_scope_from_actual_importers": [
+      "tests/unit/brain/test_canary_idle_v4.py: entire original five-case control file",
+      "tests/unit/brain/test_canary_schedule_history.py: direct projection/replay and _scheduled_source consumers",
+      "tests/unit/service/test_brain_canary_backoff.py::test_actual_idle_24h_boundary_runs_once_without_catchup_or_cached_status_restore",
+      "tests/unit/service/test_brain_canary_backoff.py::test_genuine_startup_status_resumes_durable_canary_timer_without_a_signin",
+      "tests/unit/service/test_brain_canary_backoff.py::test_owned_timer_close_stops_admission_without_cancelling_or_refunding_original_call",
+      "tests/unit/service/test_brain_canary_backoff.py::test_original_clock_fault_propagates_before_a_future_timer_can_hide_it"
+    ],
+    "scope_limits": "These are reviewer-derived affected/safety selectors for Root to select, not a test execution. Broader schedule/current-STATUS/backoff imports use unchanged caller functions and old variants; no concrete whole-module or whole-train reason is found. Preserve prior unaffected GREEN under original identities.",
+    "original_causal_association": {
+      "label": "DIAG-P9-IDLE-E3E4-ORIGINAL-XB",
+      "outcome": "RED4FAIL/1PASS retained",
+      "archive_sha256": "56360a530675b224e410ec6850b6fcd9a3f3499f8b06a67cf73557e85f6178cb"
+    },
+    "review_findings": [],
+    "closure_limits": "The bounded idle code repair is CLOSED0_SOURCE_ONLY conditional on affected Linux, which is pending. This wider consumer addition does not rewrite prior14-source/joint43 outcomes. Unsupported relevant V3 PAPER/DailyV2 HOLD scoping and wider integration/native/PAPER/full-phase acceptance remain OPEN.",
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "canary_idle_admitted_families_affected_linux_association": {
+    "reviewer": "/root/p9_integrated_review",
+    "same_integrated_review": true,
+    "status": "CLOSED_MEASURED_IDLE_FINDING_IN_COMPONENT_ONLY_NOT_QUALIFYING",
+    "packet_before_sha256": "8f1ba8293c0b14c08dd68e1b2bd1aec9d26697368078c18814f38eba55c84eec",
+    "finding_id": "CANARY_IDLE_ALL_ADMITTED_ACTIVITY_FAMILIES",
+    "source": "94052632f87edf84577f158c84ab84caeaf961d2",
+    "tree": "76e4212e11f8ad045bbb65e5cd6ecbe7ddfb065b",
+    "source_review": "The existing bounded source CLOSED0 remains unchanged; the actual affected and lifetime diagnostics below discharge its pending Linux condition without another source review.",
+    "original": {
+      "label": "DIAG-P9-IDLE-E3E4-ORIGINAL-XB",
+      "outcome": "RED4FAIL/1PASS retained",
+      "archive_sha256": "56360a530675b224e410ec6850b6fcd9a3f3499f8b06a67cf73557e85f6178cb"
+    },
+    "repairs": [
+      {
+        "label": "DIAG-P9-IDLE-9405-REPAIR-XB",
+        "verdict": "GREEN",
+        "passed": 17,
+        "failed_errors_skips_deselections": 0,
+        "pytest_step_seconds": 29.3,
+        "snapshot_seconds": 87.5,
+        "archive_sha256": "f753d6d10c55055fd62771298ca8ebe70c8913d235243e83f46bb69ce9853c62",
+        "actual_scope": "Original NEW five cases plus full test_canary_schedule_history, actual idle24h boundary and genuine startup-status three-parameter caller control."
+      },
+      {
+        "label": "DIAG-P9-IDLE-9405-LIFETIME-XB",
+        "verdict": "GREEN",
+        "passed": 3,
+        "failed_errors_skips_deselections": 0,
+        "pytest_step_seconds": 15.6,
+        "snapshot_seconds": 38.2,
+        "archive_sha256": "543bf07e48a647535866b20c206edc398769e5c1aafcb4aa9233ea2c45aac8e3",
+        "actual_scope": "The two additionally identified existing caller safety nodes: owned timer close without cancelling/refunding its original call, and original clock fault visible before a future timer can hide it; three collected cases."
+      }
+    ],
+    "verification": {
+      "all_three_original_and_repair_archives_sha256_six_members_crc_all_raw_bytes_independently_reverified": true,
+      "each_exact_head_clean_before_after_parent_terminal_exit_and_strict_report_verified": true,
+      "repair_source_unchanged": "Both new diagnostic receipts identify the same frozen9405 source with clean unchanged original heads; no product edit occurs between these results.",
+      "container_provenance": "Root reports zero exact-label owned containers for both repair runs after terminal. No unprovided timestamp is invented; reviewer made no Docker/SSH query.",
+      "raw_duplicates_preserved": true,
+      "cleanup_or_deletion_attempted": false
+    },
+    "meaning": "The provider-wide admitted-family idle read repair is closed in this exact component: the actual later completion controls the existing at_utc/physical-order24h idle due, and projection/reopen/live service plus lifetime/clock checks pass. No policy, queue, ordinary writer, clock or new timer is added.",
+    "history_and_limits": "Preserve the original4/1 and separate17/3 identities without summing or relabelling old RED. This closes only the measured idle finding in the specified component; prior14-path/joint43 scope remains true. Wider relevant unsupported Pool/PAPER HOLD, production/full-P9 composition, actual producer/atomic apply/native/PAPER and phase acceptance remain OPEN. No official qualification receipt or acceptance row is produced.",
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
   }
 }

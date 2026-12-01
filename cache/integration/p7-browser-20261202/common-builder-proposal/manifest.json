@@ -1,5 +1,5 @@
 {
-  "status": "PROPOSED_UNAPPLIED_OWNER_ACK_PENDING",
+  "status": "ADOPTED_IN_ISOLATED_CANDIDATE_STATIC_C0_RUNTIME_OPEN",
   "p8_common_builder_base": "6851d620c1cb0f707706c2c39c8e7510be3f3745",
   "p8_common_builder_blob": "724334fbaf32cc297da733ae228a59bb9449d585",
   "p6_direct_consumer_base": "b6cd1378c8caf11f3ba8ab87b9e88a9e9ecb3c12",
@@ -42,7 +42,11 @@
   },
   "runtime_executed": false,
   "actual_artifact_read_or_executed": false,
-  "source_worktrees_or_canonical_tools_changed": false,
+  "source_worktrees_or_canonical_tools_changed": {
+    "isolated_candidate_source": true,
+    "canonical_workflow": false,
+    "foreign_worktrees": false
+  },
   "inventory_sha256": "b3a882587bfcc15c3446628e7efc04e05d19f5e6bac45a5b252cb3a67b59ec32",
   "owner_retirement_after_verified_affected_cutover": [
     "scripts/deploy/build_claude_bundle.py",
@@ -50,5 +54,69 @@
   ],
   "s2_extra_hash_node": "tests/unit/deploy/test_brain_cli_install.py::test_intake_job_hashes_approved_artifact_once",
   "deployment_authority_changed": false,
-  "handover_test_sha256": "2894dc50c86dc52fb582e05439771d303d8d588669fd11c6972f815c153d7ff5"
+  "handover_test_sha256": "2894dc50c86dc52fb582e05439771d303d8d588669fd11c6972f815c153d7ff5",
+  "application": {
+    "head": "46fbaa276c17cfdb3eafb24f4a56584941f48a55",
+    "tree": "ad12b37f26e2c976f90636aee2c0d858ba9fc59f",
+    "source_commit": "bc1fd899d9888173411f792d22b8155ccb1f1192",
+    "claim": "76b9674423e3800ef74d61e5e6c37b0d8e9d435f",
+    "branch": "codex/p7-common-builder-20261202",
+    "main": "8cb69aba0b5b0abd66b0f28a7a31944ecd8bfdcf",
+    "published": true,
+    "raw_lf_pins": "static-76b967/raw-lf-pins.json",
+    "independent_source_review": "CLOSED0",
+    "statics": {
+      "ruff_format_compile_11": "PASS",
+      "initial_strict_normal_imports": "3_ERRORS_P8_TEST_ONLY",
+      "affected_copilot_context_repair": "PASS_0_ERRORS"
+    },
+    "contextual_test_change": "Only absent prepared Copilot API linkage replaced by real current SPECS/spec_of/decider refusals and common synthetic package contract; no provider spec change",
+    "catalog_test_change": "Claude added to ALL expected rows only; four provider PINS/PROVIDERS unchanged",
+    "full_pregate": {
+      "status": "GREEN_STATIC_ONLY",
+      "result": "static-76b967/pregate-46fbaa27.json",
+      "seconds": 153.362,
+      "prior_red_preserved": "static-76b967/pregate-09721447.json"
+    },
+    "linux_tests": {
+      "qualification": "QUAL-P7-COMMON-46F-XB",
+      "status": "RUNNING_OR_PREPARING_NO_TERMINAL"
+    },
+    "old_tools_retired_after_current_consumer_search": true,
+    "historical_pins": "PRESERVED",
+    "installer_image_specs_root_policy_financial": "UNCHANGED",
+    "browser_source_and_gate_dispatch_bodies": "UNCHANGED",
+    "approved_vendor_inputs_readonly_hash_verified": {
+      "path": ".cache/p7-claude-provider/continuation-20261108/artifact",
+      "claude-linux-arm64": {
+        "bytes": 250798072,
+        "sha256": "24caa9e6ff13bf227049a2626f1c816fc895023050f0ec3b12dbf14d897367e0"
+      },
+      "manifest.json": {
+        "bytes": 2093,
+        "sha256": "64f5abe05a43151810acf8c25169872e41293c96d3ae73d6508733a8b336e2b1"
+      }
+    },
+    "fresh_two_build_proof": "REQUIRED_NOT_RUN",
+    "vendor_executed": false,
+    "vendor_installed": false,
+    "owned_mypy_cache_cleanup": {
+      "initial_attempt": "TOOL_POLICY_REFUSED_BEFORE_EXECUTION",
+      "resolved_target": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-browser-20261202\\common-builder-proposal\\static-76b967\\mypy-cache",
+      "readonly_validation": {
+        "entries": 19,
+        "files": 18,
+        "bytes": 40677605,
+        "links_or_escaped_paths": 0
+      },
+      "safe_literal_powershell_removal": "PASS_TARGET_ABSENT",
+      "sibling_plaintext_reports": "PRESERVED"
+    },
+    "test_only_repair": {
+      "path": "tests/unit/deploy/test_build_claude_bundle.py",
+      "source_commit": "46fbaa276c17cfdb3eafb24f4a56584941f48a55",
+      "sha256": "165102b0fd40a86daba3bd6b38da73da09b64ccf14d93ff11211b6ee3a73a34f",
+      "cause": "Oversized fixture derived from subject constant; replaced by independent original64KiB/128B bounds"
+    }
+  }
 }

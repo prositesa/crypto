@@ -1,0 +1,54 @@
+{
+ "label": "DIAG-P9-READER10-9E91-CONSUMER-REPAIR-XB",
+ "head": "9e91edf8c4b7d2f79dcdf2289290910319519ced",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_reader10_consumer_closure.py::test_real_reopen_reads_closed_v3_history_with_exact_original_hash_join[False]"
+ ],
+ "started_utc": "2026-12-01T22:33:43.178381+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 220724,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 35.4,
+   "tail": "{\"files\": 3053, \"directories\": 211, \"skipped\": 0}",
+   "files": 3053,
+   "directories": 211,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 64.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 70
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_reader10_consumer_closure.py::test_real_reopen_reads_closed_v3_history_with_exact_original_hash_join[False]",
+      "kind": "failed",
+      "fingerprint": "23571065ce5404fbab9470eea36f0bd2aeed2f39791ad8df6f030776e046a42a",
+      "lines": [
+       "E   AssertionError: assert 'POOL_TERMINAL_BINDING_REFUSED' is None",
+       "E    +  where 'POOL_TERMINAL_BINDING_REFUSED' = PoolRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', record_hashes=(), reason='POOL_TERMINAL_BINDING_REFUSED').reason"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

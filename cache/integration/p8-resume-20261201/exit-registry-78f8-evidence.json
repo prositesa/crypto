@@ -1,0 +1,64 @@
+{
+  "kind": "phase8_exit_registry_candidate_source_handoff",
+  "source_head": "78f8d1c03b0bbcdfa3f878e5ac0cabacd949f7cf",
+  "source_tree": "bc8c60cdbd8eba6f7c18c576dc53828a68720c2f",
+  "released_base": "8af73e829098bb6ec0fccdc9bd8713a562c698e1",
+  "source_paths": [
+    "src/trader/config/keys.py",
+    "tests/unit/config/test_phase8_exit_gate.py"
+  ],
+  "source_review": "CLOSED0 by existing integrated reviewer",
+  "source_preservation": "Removing only the added PHASE_8_EXIT_NAMES block and entry8 gives byte-identical original8af keys.py; all other production bytes preserved",
+  "keys_before_sha256": "64a8781a8b98ae87fcee439775fb5d0ad803f9b4c1a19ee981325b6bc62c3de9",
+  "keys_after_sha256": "e2a508162d5a96725457c625cf97cbb0a836c809c7ef0282adfcc2eaf310d205",
+  "test_sha256": "cf99c3e2fad8f04f461c6dc0b43a4f704e475da6f313f0f8bc362fb69e729175",
+  "patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\exit-registry-78f8.patch",
+  "patch_sha256": "08456dfbc1584fb57970acbfbe0a66b39c5285a9dcb4b2dcd3d4b22f2a701263",
+  "static": {
+    "ruff": "GREEN",
+    "format": "GREEN_NO_CACHE",
+    "mypy_strict_files": 2,
+    "mypy": "GREEN",
+    "note": "Optional formatter cache access failed once; identical format checks passed with --no-cache, no source or rule change"
+  },
+  "diagnostic": {
+    "status": "DIAGNOSTIC_NOT_QUALIFYING",
+    "label": "DIAG-P8-EXIT-REGISTRY-78F8-XB",
+    "head": "78f8d1c03b0bbcdfa3f878e5ac0cabacd949f7cf",
+    "passed": 69,
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P8-EXIT-REGISTRY-78F8-XB.zip",
+    "archive_bytes": 3229,
+    "archive_sha256": "1fada188910d2fc5321b3964e43744e86fa05c07bdf9d169e68293ae95e36f20",
+    "all_member_crc_verified": true,
+    "workflow_before_after_head_clean": true,
+    "formal_receipt_created": false,
+    "frozen_worktree_created": false,
+    "docker_label_remaining": 0,
+    "raw_logs_relocated_byte_equal": [
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-EXIT-REGISTRY-78F8-XB\\linux-gate\\run-0001\\summary.json",
+        "sha256": "5cf96aade30c066869a7ce1df9b9680cbbdf1b9957d2c731de52227a933677ad"
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-EXIT-REGISTRY-78F8-XB\\linux-gate\\run-0001\\pytest-B.log",
+        "sha256": "522f7b0842af0b1e3f4bf27dcd09e857a47218baee3bbb2e1a341732ded7d359"
+      }
+    ]
+  },
+  "component_relation": {
+    "prepared_boundary_record": "prepared-runner-boundary-e77-evidence.json",
+    "B": 6,
+    "A": "NOT_REQUIRED",
+    "original_archives_sha_crc_verified_again": true
+  },
+  "acceptance": {
+    "formal_qualification": false,
+    "native_run": false,
+    "phase8_passed": false,
+    "recorded_gate_rows": false,
+    "settings_defaults_changed": false,
+    "live_or_dependencies_changed": false,
+    "operational_admission": false
+  },
+  "integration": "Candidate-only bounded keys addition and direct test; preserve every current row including any later P7/P9 additions; no whole-file replacement. Names are presented finally with real closure evidence; COMMON3 remains required."
+}

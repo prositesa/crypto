@@ -50,8 +50,10 @@ from trader_domain.exec_machine import (
     OrderEvidence,
     OrderRecord,
     PendingOp,
+    TradeFillEvidence,
     TradeRecord,
     TradeState,
+    trade_step,
 )
 from trader_domain.exec_plan import PlanFacts
 from trader_domain.guard_wire import GateOrigin
@@ -61,6 +63,7 @@ from trader_domain.paper_protection import (
     PrimaryPlanFields,
     primary_plan_fields,
     protection_journal_data,
+    terminal_child_fill_prefix,
 )
 from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import RiskBook, WorkingType
@@ -602,6 +605,56 @@ def _capture_protection_origin(
     return origin
 
 
+def _check_checkpoint_reductions(
+    paper: PaperRepository,
+    writer: WriterConnection,
+    checkpoint: OutboxEvent,
+    origin: PaperProtectionOrigin,
+    trade: TradeRecord,
+) -> None:
+    """Replay the recorded reduction IDs against the checkpoint's historical Saved."""
+    entry_ids = {(fill.order_id, fill.trade_id) for fill in origin.fills}
+    if not entry_ids.issubset(trade.fill_ids):
+        raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_ENTRY_FILLS_REQUIRED")
+    reductions = set(trade.fill_ids) - entry_ids
+    if not reductions and trade.reduced_quantity == 0:
+        return
+    saved = _checkpoint_saved(paper, writer, checkpoint, trade.scope)
+    orders = {
+        row.order_id: row
+        for engine in read_items(writer, saved.transition.state.engines)
+        if engine.profile.key == trade.key
+        for row in read_items(writer, engine.orders)
+        if row.request.dispatch_key.intent_id == origin.dispatch.key.intent_id
+        and row.request.dispatch_key.purpose is not DispatchPurpose.PRIMARY
+    }
+    amount = Fraction(0)
+    skipped: set[str] = set()
+    for item in read_items(writer, saved.transition.fills):
+        fill = item.fill
+        if fill.key != trade.key or fill.order_id not in orders:
+            continue
+        identity = fill.order_id, fill.trade_id
+        if identity not in reductions:
+            skipped.add(fill.order_id)
+            continue
+        order = orders[fill.order_id]
+        if (
+            fill.order_id in skipped
+            or fill.scope != trade.scope
+            or fill.ownership is not Ownership.OWN
+            or order.ownership is not Ownership.OWN
+            or not order.request.reduce_only
+            or (fill.client_id, fill.side) != (order.request.client_id, order.request.side)
+            or fill.side is trade.entry_side
+        ):
+            raise AuditIntegrityError("PAPER_PROTECTION_CHECKPOINT_REDUCING_FILL_CHANGED")
+        reductions.remove(identity)
+        amount += Fraction(fill.quantity)
+    if reductions or amount != Fraction(trade.reduced_quantity):
+        raise AuditIntegrityError("PAPER_PROTECTION_CHECKPOINT_REDUCING_FILL_CHANGED")
+
+
 def check_checkpoint(
     paper: PaperRepository,
     writer: WriterConnection,
@@ -692,6 +745,8 @@ def check_checkpoint(
     ):
         raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_FILL_CHECKPOINT_CHANGED")
 
+    if checkpoint is not None:
+        _check_checkpoint_reductions(paper, writer, checkpoint, origin, trade)
     return origin
 
 
@@ -1171,7 +1226,12 @@ def check_delivery_consumption_owner(
 
 
 def _check_working_stop_child(
-    writer: WriterConnection, image: _CheckpointImage, record: DispatchRecord, current: PaperSaved
+    writer: WriterConnection,
+    image: _CheckpointImage,
+    record: DispatchRecord,
+    current: PaperSaved,
+    saved: PaperSaved,
+    event_ordinal: int,
 ) -> None:
     """Consume observed child progress without discharging a PRIMARY protection effect."""
     trade, algo = image.trade, image.algo
@@ -1192,7 +1252,6 @@ def _check_working_stop_child(
     ):
         raise AuditIntegrityError("PAPER_PROTECTION_WORKING_STOP_CHILD_REQUIRED")
     engine = _checkpoint_engine(writer, image, current)
-    _check_cover_position(writer, image, current.transition.fills, engine)
     parents = tuple(row for row in read_items(writer, engine.algos) if row.algo_id == algo.algo_id)
     children = tuple(
         row for row in read_items(writer, engine.orders) if row.order_id == algo.child_order_id
@@ -1200,18 +1259,55 @@ def _check_working_stop_child(
     if len(parents) != 1 or len(children) != 1:
         raise AuditIntegrityError("PAPER_PROTECTION_WORKING_STOP_CHILD_REQUIRED")
     parent, child = parents[0], children[0]
-    open_quantity = Fraction(trade.open_quantity)
+    checkpoint_quantity = Fraction(algo.engine_cumulative_quantity)
+    joined_trade = trade
+    if child.status not in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}:
+        event = _delivery_event(saved, event_ordinal)
+        original = _checkpoint_engine(writer, image, saved)
+        if not isinstance(event, OrderEvent) or child not in read_items(writer, original.orders):
+            raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_CHILD_PREFIX_REQUIRED")
+        fills = tuple(
+            row.fill
+            for row in read_items(writer, saved.transition.fills)
+            if row.fill.key == trade.key and row.fill.order_id == child.order_id
+        )
+        try:
+            prefix = terminal_child_fill_prefix(
+                event,
+                child,
+                fills,
+                read_items(writer, saved.transition.events[event_ordinal + 1 :]),
+            )
+        except ValueError as error:
+            raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_CHILD_PREFIX_REQUIRED") from error
+        if event.cumulative_quantity != checkpoint_quantity:
+            raise AuditIntegrityError("PAPER_PROTECTION_CHILD_PROGRESS_TOTAL_CHANGED")
+        pending_ids = {(fill.order_id, fill.trade_id) for fill in fills[prefix:]}
+        if pending_ids.intersection(trade.fill_ids):
+            raise AuditIntegrityError("PAPER_PROTECTION_CHILD_PROGRESS_ALREADY_APPLIED")
+        # Join the full current position using the genuine retained suffix only for
+        # validation. The checkpoint above still includes only this original receipt.
+        try:
+            joined_trade, _ = trade_step(
+                trade, TradeFillEvidence(fills[prefix:], event.stamp.received_mono_ns)
+            )
+        except ValueError as error:
+            raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_CHILD_PREFIX_REQUIRED") from error
+        checkpoint_quantity = Fraction(child.executed_quantity)
+    _check_cover_position(
+        writer, replace(image, trade=joined_trade), current.transition.fills, engine
+    )
+    open_quantity = Fraction(joined_trade.open_quantity)
     if (
         parent.request != algo.request.model_copy(update={"envelope": None})
         or parent.status is not AlgoStatus.TRIGGERED
         or parent.child_order_id != child.order_id
         or child.ownership is not Ownership.OWN
-        or child.status not in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}
         or child.request.dispatch_key != record.key
         or child.request.client_id != record.client_id
         or not child.request.reduce_only
         or child.request.side is trade.entry_side
-        or child.executed_quantity != algo.engine_cumulative_quantity
+        or child.executed_quantity != checkpoint_quantity
         or Fraction(child.request.quantity) - Fraction(child.executed_quantity) < open_quantity
         or Fraction(engine.quantity)
         != (open_quantity if trade.entry_side is Side.BUY else -open_quantity)
@@ -1235,7 +1331,7 @@ def _check_delivery_owner_data(
         raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_DELIVERY_DISPATCH_CHANGED")
     _check_delivery_parent(writer, image, record, saved, event)
     if image.status == "PENDING" and not image.unsettled:
-        _check_working_stop_child(writer, image, record, current)
+        _check_working_stop_child(writer, image, record, current, saved, event_ordinal)
         return
     if image.unsettled or image.status not in {"VERIFIED", "FLAT"}:
         raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_EFFECTS_STILL_PENDING")

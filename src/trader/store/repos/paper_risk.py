@@ -12,7 +12,7 @@ from copy import deepcopy
 from dataclasses import dataclass, replace
 from fractions import Fraction
 from hashlib import sha256
-from typing import Annotated, Any, Literal, Self
+from typing import TYPE_CHECKING, Annotated, Any, Literal, Self
 
 from pydantic import (
     BaseModel,
@@ -43,9 +43,9 @@ from trader.store.repos.paper_financial import FINANCIAL_EVENT_KIND
 from trader.store.repos.risk import _head, checked_record
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.exchange_models import MarginType
+from trader_domain.exchange_models import AlgoStatus, MarginType
 from trader_domain.exchange_models import OrderKind as JournalOrderKind
-from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
 from trader_domain.exec_journal import DispatchRecord, note_payload
 from trader_domain.exec_machine import (
     EffectKind,
@@ -75,7 +75,14 @@ from trader_domain.paper_financial import (
     decode_financial,
     encode_financial,
 )
-from trader_domain.paper_ports import PaperDelivery, PaperSaved, encode_transition
+from trader_domain.paper_ports import (
+    PaperDelivery,
+    PaperSaved,
+    encode_transition,
+    project_algo,
+    project_order,
+)
+from trader_domain.paper_protection import protection_journal_data
 from trader_domain.risk_evaluate import (
     check_setting_change,
 )
@@ -85,7 +92,7 @@ from trader_domain.risk_inputs import (
     NativePaperSourceV2,
     RiskInputs,
 )
-from trader_domain.risk_intent import RiskBook, TradeIntent
+from trader_domain.risk_intent import OrderKind, RiskBook, TradeIntent
 from trader_domain.risk_limits import RiskLimitSet
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_records import GENESIS_HASH, canonical_json, content_hash, plain_object
@@ -93,6 +100,7 @@ from trader_domain.risk_reservations import ReservationEvent, ReservationEventKi
 from trader_domain.risk_verdict import ApprovedOrderIntent
 from trader_domain.user_events import AccountEvent, OrderEvent, UserEvent
 from trader_domain.venue_models import (
+    AlgoRequest,
     ConfigKind,
     OrderRequest,
     SettingRequest,
@@ -101,6 +109,11 @@ from trader_domain.venue_models import (
     VenueResult,
 )
 from trader_domain.venues import InstrumentKey
+
+if TYPE_CHECKING:
+    from trader_domain.paper_ports import PaperEngineRecord
+    from trader_domain.venue_core import CoreOrder
+
 
 _EVIDENCE: TypeAdapter[Evidence] = TypeAdapter(Evidence)
 _ORDER: TypeAdapter[OrderRecord] = TypeAdapter(OrderRecord)
@@ -2721,6 +2734,101 @@ class PaperRiskRepository:
         ):
             raise AuditIntegrityError("PAPER_NATIVE_SETTING_ORIGINAL_OPERATION_RESULT_CHANGED")
 
+    def _check_protection_core_projection(
+        self,
+        writer: WriterConnection,
+        saved: PaperSaved,
+        engine: "PaperEngineRecord",
+        order: "CoreOrder",
+        body: str,
+    ) -> None:
+        """Join a native reducing order to its own audited SYSTEM dispatch and venue facts."""
+        from trader.store.repos.paper_protection import read_items  # noqa: PLC0415 -- The protection replay module imports this event schema.
+
+        rows = writer.query(
+            "SELECT event_id FROM event_outbox WHERE kind=? "
+            "AND json_extract(payload_json,'$.operation')='JOURNAL' "
+            "AND json_extract(payload_json,'$.dispatch_previous_sha256') IS NULL "
+            "AND json_extract(payload_json,'$.dispatch_json')=? AND seq<? LIMIT 2",
+            (PAPER_RISK_EVENT_KIND, body, saved.sequence),
+        )
+        if len(rows) != 1 or type(rows[0][0]) is not str:
+            raise AuditIntegrityError("PAPER_PROTECTION_CORE_ORIGINAL_DISPATCH_REQUIRED")
+        event = self._event(writer, rows[0][0])
+        if (
+            event.kind != PAPER_RISK_EVENT_KIND
+            or event.audit_sequence >= saved.audit_sequence
+            or AuditLog(writer, self.owner.clock).payload(event.audit_sequence) != event.payload
+        ):
+            raise AuditIntegrityError("PAPER_PROTECTION_CORE_ORIGINAL_DISPATCH_REQUIRED")
+        value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
+        if value.plan_origin_json is None or value.dispatch_json != body:
+            raise AuditIntegrityError("PAPER_PROTECTION_CORE_ORIGINAL_DISPATCH_REQUIRED")
+        data = protection_journal_data(value.plan_origin_json)
+        if data.phase != "TX1" or data.record.key != order.request.dispatch_key:
+            raise AuditIntegrityError("PAPER_PROTECTION_CORE_ORIGINAL_DISPATCH_REQUIRED")
+        request = data.request
+        if isinstance(request, OrderRequest):
+            expected = request.model_copy(update={"envelope": None})
+        elif isinstance(request, AlgoRequest):
+            parents = tuple(
+                row
+                for row in read_items(writer, engine.algos)
+                if row.child_order_id == order.order_id and row.request.dispatch_key == data.record.key
+            )
+            if (
+                len(parents) != 1
+                or parents[0].status is not AlgoStatus.TRIGGERED
+                or parents[0].request != request.model_copy(update={"envelope": None})
+            ):
+                raise AuditIntegrityError("PAPER_PROTECTION_CORE_TRIGGERED_PARENT_REQUIRED")
+            parent = parents[0]
+            facts = tuple(
+                row
+                for row in read_items(writer, saved.transition.orders)
+                if row.context.dispatch_key == data.record.key
+                and row.context.origin == "SYSTEM"
+                and row.normal is not None
+                and row.normal.order_id == order.order_id
+                and row.normal.key == request.key
+            )
+            if (
+                len(facts) != 1
+                or facts[0].normal is None
+                or facts[0].normal != project_order(engine.profile, order)
+                or facts[0].conditional != project_algo(engine.profile, parent)
+            ):
+                raise AuditIntegrityError("PAPER_PROTECTION_CORE_NATIVE_CHILD_REQUIRED")
+            # A whole-position stop carries no quantity until the venue activates it.
+            quantity = facts[0].normal.quantity if request.close_position else request.quantity
+            if quantity is None or quantity <= 0:
+                raise AuditIntegrityError("PAPER_PROTECTION_CORE_NATIVE_CHILD_REQUIRED")
+            expected = OrderRequest(
+                scope=request.scope,
+                key=request.key,
+                dispatch_key=request.dispatch_key,
+                envelope=None,
+                client_id=request.client_id,
+                side=request.side,
+                stp=request.stp,
+                resp_type=request.resp_type,
+                order_type=OrderKind.MARKET if request.limit_price is None else OrderKind.LIMIT,
+                quantity=quantity,
+                price=request.limit_price,
+                tif=request.tif,
+                good_till_date_ms=request.good_till_date_ms,
+                reduce_only=True,
+            )
+        else:
+            raise AuditIntegrityError("PAPER_PROTECTION_CORE_ORIGINAL_DISPATCH_REQUIRED")
+        if (
+            order.ownership is not Ownership.OWN
+            or order.request != expected
+            or canonical_bytes(order.request.model_dump(mode="json"))
+            != canonical_bytes(expected.model_dump(mode="json"))
+        ):
+            raise AuditIntegrityError("PAPER_PROTECTION_CORE_EXACT_PROJECTION_CHANGED")
+
     def check_primary_core_projection(self, writer: WriterConnection, saved: PaperSaved) -> None:
         """Replay the exact Core DATA/full ENTRY wire join, never issue a send."""
         current = self._publication
@@ -2732,6 +2840,9 @@ class PaperRiskRepository:
                 body = dict(current.machine.dispatches).get(order.request.dispatch_key)
                 if body is None:
                     raise AuditIntegrityError("PAPER_PRIMARY_CORE_ORIGINAL_DISPATCH_REQUIRED")
+                if order.request.dispatch_key.purpose is not DispatchPurpose.PRIMARY:
+                    self._check_protection_core_projection(writer, saved, engine, order, body)
+                    continue
                 rows = writer.query(
                     "SELECT event_id FROM event_outbox WHERE kind=? "
                     "AND json_extract(payload_json,'$.operation')='ENTRY' "

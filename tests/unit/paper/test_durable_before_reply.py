@@ -17,12 +17,14 @@ from trader_domain.exchange_models import Side
 from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
 from trader_domain.outcomes import OutcomeClass
 from trader_domain.paper_money import PAPER_MONEY_CODEC_FIELD, PaperMoneyCodec, paper_decimal_text
+from trader_domain.paper_protection import terminal_child_fill_prefix
 from trader_domain.risk_intent import RiskBook
 from trader_domain.user_events import AccountEvent, AlgoEvent, OrderEvent
 from trader_domain.venue_models import (
     AlgoRequest,
     AlgoStatus,
     AlgoType,
+    OrderRequest,
     RespType,
     StpMode,
     WorkingType,
@@ -235,6 +237,90 @@ def test_mark_liquidation_candidate_is_discarded_when_actual_fill_commit_fails(
     asyncio.run(scenario())
 
 
+def _protective_market_stop(req: OrderRequest) -> AlgoRequest:
+    dispatch = DispatchKey("ti_" + "0" * 25 + "2", DispatchPurpose.PROTECT_STOP, 0, 0)
+    return AlgoRequest(
+        scope=req.scope,
+        key=req.key,
+        dispatch_key=dispatch,
+        envelope=None,
+        client_id=client_id(dispatch, ClientIdRole.STP, BookLetter.PAPER, req.key.segment, 0),
+        side=Side.SELL,
+        stp=StpMode.NONE,
+        resp_type=RespType.RESULT,
+        algo_type=AlgoType.STOP_MARKET,
+        quantity=None,
+        trigger_price=Decimal(91),
+        limit_price=None,
+        tif=None,
+        good_till_date_ms=None,
+        working_type=WorkingType.MARK_PRICE,
+        reduce_only=False,
+        close_position=True,
+        price_protect=False,
+        callback_rate=None,
+        activation_price=None,
+    )
+
+
+@pytest.mark.parametrize("expire_remainder", [False, True])
+def test_committed_stop_child_proves_each_fill_prefix_and_its_terminal_sibling(
+    tmp_path: Path, expire_remainder: bool
+) -> None:
+    async def scenario() -> None:
+        with rig(tmp_path / "paper", rtt_ms=0) as r:
+            req = order(r.settings.profiles[0])
+            await r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+            r.inputs.publish()
+            await r.venue.refresh()
+            stop = _protective_market_stop(req)
+            await r.venue.submit_algo(DispatchToken(stop.dispatch_key), stop, deadline_ns=DEADLINE)
+            r.inputs.mark = Decimal(90)
+            r.inputs.bids = ((Decimal(90), Decimal("0.25")),)
+            if not expire_remainder:
+                r.inputs.bids += ((Decimal(89), Decimal("0.25")), (Decimal(88), Decimal("0.5")))
+            r.inputs.publish(new_book=True)
+            await r.venue.refresh()
+            saved = r.repo.latest(r.settings.scope)
+            assert saved is not None
+            (engine,) = saved.transition.state.engines
+            (parent,) = engine.algos
+            (child,) = (row for row in engine.orders if row.order_id == parent.child_order_id)
+            assert child.status.value == ("EXPIRED" if expire_remainder else "FILLED")
+            assert engine.quantity == (Decimal("0.75") if expire_remainder else 0)
+            fills = tuple(
+                row.fill for row in saved.transition.fills if row.fill.order_id == child.order_id
+            )
+            updates = tuple(
+                row
+                for row in saved.transition.events
+                if isinstance(row.event, OrderEvent) and row.event.order_id == child.order_id
+            )
+            first = updates[1].event
+            assert isinstance(first, OrderEvent)
+            assert first.status.value == "PARTIALLY_FILLED"
+            assert first.cumulative_quantity == Decimal("0.25")
+            tail = updates[2:]
+            assert terminal_child_fill_prefix(first, child, fills, tail) == 1
+            assert terminal_child_fill_prefix(first, child, fills, (updates[1], *tail)) == 1
+            with pytest.raises(ValueError, match="CHILD_TERMINAL_DELIVERY_REQUIRED"):
+                terminal_child_fill_prefix(first, child, fills, tail[:-1])
+            terminal = tail[-1].event
+            assert isinstance(terminal, OrderEvent)
+            other = terminal.model_copy(update={"order_id": req.client_id})
+            with pytest.raises(ValueError, match="CHILD_TERMINAL_DELIVERY_REQUIRED"):
+                terminal_child_fill_prefix(
+                    first, child, fills, (*tail[:-1], tail[-1].model_copy(update={"event": other}))
+                )
+            with pytest.raises(ValueError, match="CHILD_PROGRESS_TOTAL_CHANGED"):
+                terminal_child_fill_prefix(first, child, fills[:-1], tail)
+            if not expire_remainder:
+                with pytest.raises(ValueError, match="CHILD_PROGRESS_DELIVERY_GAP"):
+                    terminal_child_fill_prefix(first, child, fills, tail[1:])
+
+    asyncio.run(scenario())
+
+
 def test_triggered_conditional_candidate_rolls_back_then_preserves_child_link(
     tmp_path: Path,
 ) -> None:
@@ -247,29 +333,8 @@ def test_triggered_conditional_candidate_rolls_back_then_preserves_child_link(
             await r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
             r.inputs.publish()
             await r.venue.refresh()
-            dispatch = DispatchKey("ti_" + "0" * 25 + "2", DispatchPurpose.PROTECT_STOP, 0, 0)
-            stop = AlgoRequest(
-                scope=req.scope,
-                key=req.key,
-                dispatch_key=dispatch,
-                envelope=None,
-                client_id=client_id(dispatch, ClientIdRole.STP, BookLetter.PAPER, p.key.segment, 0),
-                side=Side.SELL,
-                stp=StpMode.NONE,
-                resp_type=RespType.RESULT,
-                algo_type=AlgoType.STOP_MARKET,
-                quantity=None,
-                trigger_price=Decimal(91),
-                limit_price=None,
-                tif=None,
-                good_till_date_ms=None,
-                working_type=WorkingType.MARK_PRICE,
-                reduce_only=False,
-                close_position=True,
-                price_protect=False,
-                callback_rate=None,
-                activation_price=None,
-            )
+            stop = _protective_market_stop(req)
+            dispatch = stop.dispatch_key
             placed = await r.venue.submit_algo(DispatchToken(dispatch), stop, deadline_ns=DEADLINE)
             assert placed.snapshot is not None
             before = r.repo.latest(r.settings.scope)

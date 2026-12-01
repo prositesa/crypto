@@ -27,6 +27,7 @@ from trader.sys.service import paper_protection_source as source_module
 from trader.sys.service.paper_protection_records import NativePaperProtectionRecords
 from trader_domain.exchange_models import AlgoStatus, OrderStatus
 from trader_domain.exec_ids import DispatchPurpose
+from trader_domain.paper_protection import terminal_child_fill_prefix
 from trader_domain.user_events import AlgoEvent, OrderEvent
 
 if TYPE_CHECKING:
@@ -44,7 +45,7 @@ if TYPE_CHECKING:
     from trader_domain.risk_intent import TradeIntent
     from trader_domain.risk_ports import GateAnswer
     from trader_domain.risk_verdict import ApprovedOrderIntent
-    from trader_domain.venue_models import OrderRequest
+    from trader_domain.venue_models import OrderRequest, VenueFill
 
 
 class _NoEntry:
@@ -376,8 +377,9 @@ class NativePaperProtection:
                 captured,
                 owner.desk,
             )
+            child, fills = _stop_child_progress(stage, event, fills)
             await owner.desk.on_native_event(
-                stage.origin.trade_id, event, fills, working_child=_working_stop_child(stage, event)
+                stage.origin.trade_id, event, fills, working_child=child
             )
             # Desk's intermediate checkpoints never consume this delivery. The
             # original Source issues its terminal capture only after processing.
@@ -402,33 +404,41 @@ class NativePaperProtection:
             raise InvalidCommit("PAPER_PROTECTION_PHYSICAL_RETIREMENT_DEBT")
 
 
-def _working_stop_child(
-    stage: source_module._ProtectionStage, event: AlgoEvent | OrderEvent
-) -> OrderRequest | None:
-    """The actual saved request of an exchange-triggered child still working at this event."""
+def _stop_child_progress(
+    stage: source_module._ProtectionStage,
+    event: AlgoEvent | OrderEvent,
+    fills: tuple[VenueFill, ...],
+) -> tuple[OrderRequest | None, tuple[VenueFill, ...]]:
+    """Read actual child progress at this ordinal of the original Saved delivery."""
     data = stage.delivery
     if data is None:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_DELIVERY_REQUIRED")
     if isinstance(event, OrderEvent):
         if event.status not in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}:
-            return None
+            return None, fills
         child_id = event.order_id
     else:
         if event.status is not AlgoStatus.TRIGGERED or event.child_order_id is None:
-            return None
+            return None, fills
         child_id = event.child_order_id
-    return next(
-        (
-            order.request
-            for engine in data.saved.transition.state.engines
-            if engine.profile.key == event.key
-            for order in engine.orders
-            if order.order_id == child_id
-            and order.status in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}
-            and order.request.dispatch_key.purpose is DispatchPurpose.PROTECT_STOP
-        ),
-        None,
-    )
+    for engine in data.saved.transition.state.engines:
+        if engine.profile.key != event.key:
+            continue
+        for order in engine.orders:
+            if (
+                order.order_id != child_id
+                or order.request.dispatch_key.purpose is not DispatchPurpose.PROTECT_STOP
+            ):
+                continue
+            if order.status in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}:
+                return order.request, fills
+            if isinstance(event, OrderEvent):
+                prefix = terminal_child_fill_prefix(
+                    event, order, fills, data.saved.transition.events[data.event_ordinal + 1 :]
+                )
+                source_module._stage_current(stage)
+                return order.request, fills[:prefix]
+    return None, fills
 
 
 async def _retire_protection(

@@ -459,6 +459,69 @@ def _nonflat_covers(observed: NativePaperRecoveryObservation) -> tuple[Cover, ..
     return tuple(covers)
 
 
+def _nonflat_native_fills(observed: NativePaperRecoveryObservation, cover: Cover) -> None:
+    """Join the desk's entry-only fills and the trade's full entry/reduction ID ledger."""
+    trade = cover.trade
+    saved = next(
+        (
+            row
+            for row in observed.history.latest
+            if row is not None and row.transition.scope == trade.scope
+        ),
+        None,
+    )
+    if saved is None:
+        raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_ORIGINAL_SAVED_PAIR_REQUIRED")
+    reducing = {
+        order.order_id: order.request
+        for engine in saved.transition.state.engines
+        if engine.profile.key == trade.key
+        for order in engine.orders
+        if order.request.dispatch_key.intent_id == cover.binding.intent_id
+        and order.request.dispatch_key.purpose is not DispatchPurpose.PRIMARY
+        and order.request.reduce_only
+        and order.ownership is Ownership.OWN
+    }
+    entry_fills = tuple(
+        row.fill
+        for row in saved.transition.fills
+        if row.fill.key == trade.key and row.fill.client_id in trade.entry_client_ids
+    )
+    reducing_fills = tuple(
+        row.fill
+        for row in saved.transition.fills
+        if row.fill.key == trade.key and row.fill.order_id in reducing
+    )
+    fill_ids = {(row.order_id, row.trade_id) for row in (*entry_fills, *reducing_fills)}
+    if (
+        not entry_fills
+        or len(fill_ids) != len(entry_fills) + len(reducing_fills)
+        or len(cover.fills) != len(entry_fills)
+        or sorted(cover.fills, key=lambda row: (row.order_id, row.trade_id))
+        != sorted(entry_fills, key=lambda row: (row.order_id, row.trade_id))
+        or set(trade.fill_ids) != fill_ids
+        or any(
+            row.scope != trade.scope
+            or row.ownership is not Ownership.OWN
+            or row.side is not trade.entry_side
+            for row in entry_fills
+        )
+        or any(
+            row.scope != trade.scope
+            or row.ownership is not Ownership.OWN
+            or row.side is trade.entry_side
+            or row.client_id != reducing[row.order_id].client_id
+            or row.side is not reducing[row.order_id].side
+            for row in reducing_fills
+        )
+        or sum((Fraction(row.quantity) for row in entry_fills), Fraction(0))
+        != Fraction(trade.filled_quantity)
+        or sum((Fraction(row.quantity) for row in reducing_fills), Fraction(0))
+        != Fraction(trade.reduced_quantity)
+    ):
+        raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_COMPLETE_NATIVE_FILLS_REQUIRED")
+
+
 def _nonflat_primary_join(
     observed: NativePaperRecoveryObservation, covers: tuple[Cover, ...]
 ) -> None:
@@ -524,30 +587,7 @@ def _nonflat_primary_join(
             raise NativePaperRecoveryUnavailableError(
                 "PAPER_RECOVERY_ORIGINAL_FILLED_RESERVATION_REQUIRED"
             )
-        native = tuple(
-            row.fill
-            for saved in observed.history.latest
-            if saved is not None and saved.transition.scope == trade.scope
-            for row in saved.transition.fills
-            if row.fill.key == trade.key and row.fill.client_id in trade.entry_client_ids
-        )
-        if (
-            not native
-            or len({(row.order_id, row.trade_id) for row in native}) != len(native)
-            or len(cover.fills) != len(native)
-            or sorted(cover.fills, key=lambda row: (row.order_id, row.trade_id))
-            != sorted(native, key=lambda row: (row.order_id, row.trade_id))
-            or set(trade.fill_ids) != {(row.order_id, row.trade_id) for row in native}
-            or any(
-                row.ownership is not Ownership.OWN or row.side is not trade.entry_side
-                for row in native
-            )
-            or sum((Fraction(row.quantity) for row in native), Fraction(0))
-            != Fraction(trade.filled_quantity)
-        ):
-            raise NativePaperRecoveryUnavailableError(
-                "PAPER_RECOVERY_COMPLETE_NATIVE_FILLS_REQUIRED"
-            )
+        _nonflat_native_fills(observed, cover)
         covered.update(key for key, _ in entries)
     filled = {
         key

@@ -1523,16 +1523,20 @@ class ProtectionDesk:
             trade, _trade_effects = trade_step(
                 trade, TradeFillEvidence(fills, event.stamp.received_mono_ns)
             )
+            if working_child is not None:
+                # A refused or interrupted parent query must leave the last checkpoint
+                # available for redelivery of this same original child.
+                candidate = replace(cover, trade=trade, algo=algo)
+                await self._follow_native_stop_child(candidate, working_child, order_id, effects)
+                trade, algo, cover.status = candidate.trade, candidate.algo, candidate.status
             # Validate both machines before changing either one. In particular,
             # VERIFY_POSITION must see the ledger after the real reducing fills.
             cover.trade, cover.algo = trade, algo
-            if type(event) is AlgoEvent:
-                progress = cover.last_algo_progress_mono_ns
-                received = event.stamp.received_mono_ns
-                if progress is None or received > progress:
-                    cover.last_algo_progress_mono_ns = received
+            progress = cover.last_algo_progress_mono_ns
+            received = event.stamp.received_mono_ns
+            if isinstance(event, AlgoEvent) and (progress is None or received > progress):
+                cover.last_algo_progress_mono_ns = received
             if working_child is not None:
-                await self._follow_native_stop_child(cover, working_child, order_id, effects)
                 await self._checkpoint(cover)
                 return
             await self._native_confirm_flat(cover)

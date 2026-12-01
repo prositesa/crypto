@@ -301,8 +301,53 @@ async def _restart_performance(
         await asyncio.to_thread(reopened.close)
 
 
-def test_actual_protective_close_updates_performance_once_across_state_full_and_restart(  # noqa: PLR0915 -- Keep original native resources, first deadlines and same-file restart in one causal lifetime.
+def test_actual_protective_close_updates_performance_once_across_state_full_and_restart(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, crossing_peer: market_peer._CrossingPeer
+) -> None:
+    _actual_protective_close(tmp_path, monkeypatch, crossing_peer, split_stop=False)
+
+
+def test_actual_native_stop_matches_two_book_levels_in_one_saved_delivery(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, crossing_peer: market_peer._CrossingPeer
+) -> None:
+    _actual_protective_close(tmp_path, monkeypatch, crossing_peer, split_stop=True)
+
+
+def _split_stop_book(peer: market_peer._CrossingPeer, step: Decimal, entry: OrderRequest) -> None:
+    assert peer.crossed is not None
+    bids = peer.crossed["bids"]
+    assert len(bids) >= 2
+    assert step < entry.quantity
+    peer.crossed["bids"] = ((bids[0][0], str(step)), *bids[1:])
+
+
+def _assert_two_level_child(cut: PaperFinancialCut, entry: OrderRequest, step: Decimal) -> None:
+    (engine,) = (
+        engine
+        for state in cut.states
+        if state.scope == entry.scope
+        for engine in state.engines
+        if engine.profile.key == entry.key
+    )
+    (stop,) = (
+        row for row in engine.algos if row.request.dispatch_key.purpose.value == "PROTECT_STOP"
+    )
+    (child,) = (row for row in engine.orders if row.order_id == stop.child_order_id)
+    assert child.request.dispatch_key == stop.request.dispatch_key
+    assert child.status.value == "FILLED"
+    assert engine.quantity == 0
+    first, last = child.fills
+    assert first.price > last.price
+    assert first.quantity == step
+    assert first.quantity + last.quantity == entry.quantity
+
+
+def _actual_protective_close(  # noqa: PLR0915 -- Keep original native resources, first deadlines and same-file restart in one causal lifetime.
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    crossing_peer: market_peer._CrossingPeer,
+    *,
+    split_stop: bool,
 ) -> None:
     # This changes external peer payloads only. The native clock, market parser,
     # financial producer, protection receiver, Source and Writer stay original.
@@ -352,7 +397,8 @@ def test_actual_protective_close_updates_performance_once_across_state_full_and_
                                 _actual_new_intent,
                             )
 
-                            intent = _actual_new_intent(execution, risk_fraction="0.0003")
+                            risk_fraction = "0.0012" if split_stop else "0.0003"
+                            intent = _actual_new_intent(execution, risk_fraction=risk_fraction)
                             settings_deadline = (
                                 rig.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
                             )
@@ -428,6 +474,10 @@ def test_actual_protective_close_updates_performance_once_across_state_full_and_
                                     + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
                                 )
                                 crossing_peer.arm(approval.stop.trigger_price, approval.price_tick)
+                                if split_stop:
+                                    _split_stop_book(
+                                        crossing_peer, approval.quantity_step, native_order.request
+                                    )
                                 close_mark.append(
                                     approval.stop.trigger_price - 2 * approval.price_tick
                                 )
@@ -436,6 +486,13 @@ def test_actual_protective_close_updates_performance_once_across_state_full_and_
                                 )
                                 assert closed.financial is not None
                                 assert len(closed.financial.completed_roundtrips or ()) == 1
+                                if split_stop:
+                                    _assert_two_level_child(
+                                        closed.financial,
+                                        native_order.request,
+                                        approval.quantity_step,
+                                    )
+                                    return
                                 repository = runtime.require_started_repository()
                                 actual_root = repository._capture_root()
                                 machine = repository.machine_snapshot()

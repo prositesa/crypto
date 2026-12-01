@@ -31,6 +31,7 @@ from trader_domain.exchange_models import PositionDirection, Side
 from trader_domain.exec_ids import ClientIdRole, DispatchKey, DispatchPurpose, Ownership
 from trader_domain.exec_journal import DispatchRecord, note_payload
 from trader_domain.exec_machine import (
+    TERMINAL,
     EffectKind,
     EvidenceSource,
     LocalEvidence,
@@ -685,6 +686,31 @@ class OMS:
         )
         for exposure in recovered:
             client = exposure.order.client_id
+            same_scope_orders = tuple(
+                row
+                for row in local.orders
+                if (row.scope, row.key, row.client_id)
+                == (exposure.order.scope, exposure.order.key, client)
+            )
+            ambiguous_order = any(
+                row.order_id is None
+                or row.order_id == exposure.order.order_id
+                or row.state not in TERMINAL
+                for row in same_scope_orders
+            )
+            dispatch_collision = False
+            if client is not None:
+                for row in writer.query(
+                    "SELECT record_json FROM dispatch WHERE client_id=?", (client,)
+                ):
+                    if type(row[0]) is not str:
+                        raise OmsConflictError("OMS_RECON_ORIGINAL_DISPATCH_REQUIRED")
+                    dispatch = DispatchRecord.from_body(loads_strict(row[0].encode("ascii")))
+                    if (dispatch.scope, dispatch.instrument) == (
+                        exposure.order.scope,
+                        exposure.order.key,
+                    ) and (not same_scope_orders or ambiguous_order):
+                        dispatch_collision = True
             prior = next(
                 (
                     row
@@ -704,11 +730,8 @@ class OMS:
                 else None
             )
             if (
-                (client is not None and client in previous_by_cid)
-                or (
-                    client is not None
-                    and writer.query("SELECT dk FROM dispatch WHERE client_id=?", (client,))
-                )
+                ambiguous_order
+                or dispatch_collision
                 or joined != replace(exposure, working_stop=None)
                 or (exposure.working_stop is not None and not exposure.working_stop.observed(read))
             ):

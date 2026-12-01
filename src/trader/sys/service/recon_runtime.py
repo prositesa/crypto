@@ -56,6 +56,7 @@ from trader_domain.exchange_models import MarginType, Side
 from trader_domain.exec_ids import ClientIdRole, DispatchPurpose, Ownership
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import (
+    TERMINAL,
     TradeAction,
     TradeCommandEvidence,
     TradeFillEvidence,
@@ -1343,9 +1344,20 @@ class NativeLocalStateSource:
     ) -> tuple[RecoveredPrimary, ...]:
         if read.book is not RiskBook.LIVE or not read.full:
             return ()
-        known = {order.client_id for order in local.orders}
+
+        def belongs_to_local_order(fill: VenueFill) -> bool:
+            return any(
+                (order.scope, order.key, order.client_id) == (fill.scope, fill.key, fill.client_id)
+                and (
+                    order.order_id is None
+                    or order.order_id == fill.order_id
+                    or order.state not in TERMINAL
+                )
+                for order in local.orders
+            )
+
         open_keys = {
-            position.key
+            (position.scope, position.key)
             for packet in read.segments
             if packet.positions is not None
             and packet.positions.complete
@@ -1357,7 +1369,7 @@ class NativeLocalStateSource:
         candidates = {
             (fill.key, fill.order_id, fill.client_id)
             for fill in fills
-            if fill.key in open_keys and (fill.client_id is None or fill.client_id not in known)
+            if (fill.scope, fill.key) in open_keys and not belongs_to_local_order(fill)
         }
         found: list[RecoveredPrimary] = []
         for key, order_id, client in sorted(
@@ -1382,6 +1394,8 @@ class NativeLocalStateSource:
                     for row in fills
                 )
             )
+            # A status keyed only by a reused client id can describe another order.
+            original = original and not any(order.client_id == client for order in local.orders)
             body = (
                 await self._original_status(key, client, deadline)
                 if original

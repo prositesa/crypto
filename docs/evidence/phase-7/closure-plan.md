@@ -21,6 +21,7 @@ The plan is `.cache/brain-design/PLAN.md` (shared cache, mirrored through sync-s
 | B10 "bundle builds twice with the same sha256" | Linux two-build proof on 0eb40fd6b4; rerun only if the builder or its inputs change (P7-CLOSURE/B10-TWOBUILD) |
 | Official native installer component (P7-CLOSURE/ITEM3) | 55 controls on test2 at e0c1066910; component evidence only |
 | Unused Claude prep retired and quota precedence verified | 532 affected checks on x86 and 532 on test3 at 4f93f6fbd8. The quota test caught the intended regression on x86. |
+| M68 password-prompt control after plural matching changed | x86 B baseline 132 passed at 18766041e4; one-line mutant 50799bf79d failed all 16 intended password-prompt assertions, including L25. Paired diagnostic and both archives verified. |
 | OpenMausBot scoped reference (P7-CLOSURE/ITEM6) | COMPLETED, REFERENCE_ONLY on 6680ffb9fb (openmausbot-reference.md) |
 
 ## Remaining
@@ -45,14 +46,17 @@ The plan is `.cache/brain-design/PLAN.md` (shared cache, mirrored through sync-s
    configured 900 s / 600 s values and relay expiry with a fake process. The composed
    `brain-b6-signin-ttl` case on PR217 at `e5c7c9ecaa` still waits for 900 s. Its test profile
    and the corresponding gate expectation must agree on a short deadline before the final
-   native run can prove that expiry terminates the real process group.
+   native run can prove that expiry terminates the real process group. The supplemental
+   helper-only PTY mode has no separate exit requirement.
 6. After the PR217 portal lands, reuse its paired-device routes, Core admin verbs and existing
    provider/account projection for the Claude sign-in, account, status and test-canary surface
    (P7-BRAIN/B11-*). The existing UI already reads accounts and disables a provider. It still
-   needs the Claude account actions, terms source/date and stale warning, and a read-only
-   discussion list from B9. The compare page and decision log belong to Phase 17.
+   needs the Claude account actions and a read-only discussion list from B9. PR217 already
+   projects the terms source/date and stale warning; carry that projection into the Claude
+   surface. The compare page and decision log belong to Phase 17.
 7. B12 as in deploy/router/README.md, section "B12 dress rehearsal and rollout runbook"; Phase 7
-   acceptance covers Claude only (P7-CLOSURE/B12-GEMINI-HALF).
+   acceptance covers Claude only (P7-CLOSURE/B12-GEMINI-HALF). Its discussion-room dependency
+   is the existing Phase 9 B7/B8/B9 protocol (closing amendment, PLAN line 1976).
 8. Mutations: each mutant once on x86 leg B, recorded kills reused (P7-CLOSURE/EXIT-MUTATIONS,
    P7-BRAIN/B5-MUTATIONS, P7-BRAIN/B6-MUTATIONS). P7 requalifies once wave B removes the
    self-tamper fences (P7-BRAIN/CP-HYG8-DEBT).

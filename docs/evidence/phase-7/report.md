@@ -133,7 +133,7 @@ only for its exact source and input scope.
 | Official native installer component | COMPONENT_GREEN: 55 controls on test2/aarch64 as Root, namespace and frozen tree removed | `e0c1066910` | archive `ffd1874660c6446d514a84ea4f41af3206996652ed30deb5b80a8d0f829bd9c8`; x86 B1598/A133 reused | component only; production invocation, installed tree and release channel stay open |
 | Account reader repair | x86 and native test2 B 263 passed each, A empty (QUAL-P7-ACCOUNT-545A8-NATIVE-B-20261125) | `545a8090` | archives `83ca2b74` (x86), `c26c84bd` (native) | account affected scope only |
 | OpenMausBot scoped reference | COMPLETED, REFERENCE_ONLY | `6680ffb9fb` | [openmausbot-reference.md](openmausbot-reference.md); `continuation-20261124/openmausbot-final-disposition/disposition-6680.json`, sha256 `3b4ce84784380b1921ee77d1e67295347c601a0945027eb586f16b1318806553` | reference and comparison only |
-| Native sign-in TTL attempts on test2 (DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125, then a24/e134) | both INFRA/UNQUALIFIED: in the first, attestd's report byte at fixture 3829 was not `L`; in the second, the final attester wait returned nonzero; neither cause was recorded; the runner and the real TTL never started | `7376895` | archive `9e6b1bfa`, result `d02689b0` | the cause is measured in the next normal run; the TTL proof follows P7-CLOSURE/EXIT-TTL900 |
+| Native sign-in TTL attempts on test2 (737/e919/a24/e134) | INFRA/UNQUALIFIED: initial attestd readiness failed; e919 recorded PermissionError/errno13 in the credential audit after dropping UID; a24 changed cwd to `/` and its retry reached runner exit 0, then a nonzero final attestd wait before result collection | `7376895`, `e9193b3`, `a24cc8f3db` | archive `9e6b1bfa`, result `d02689b0`; canonical receipt `DIAG-P7-SIGNIN-TTL-E9193B3-TEST2-20261125` | retain the successful cwd repair; capture the late attestd status/cause in the next normal run. No accepted TTL result was collected. |
 
 The x86 B quota baseline passed on `735547fe63` in QUAL-AUDIT-P7-735547-B. On
 `4f93f6fbd8`, retiring the unused Claude prep moved the physical metadata checks to the
@@ -148,11 +148,21 @@ giving a rejected quota event priority discarded a later valid answer.
 `DIAG-P7-QUOTA-MUTANT-4F93F6F-XB` records one expected test failure
 (archive SHA256 `efc04b378c656f0ea97fd24d6cdb0de52ccf4aa763bc51a83a408c0a73517518`).
 
+M68 was rerun because plural password matching changed after the retained original kill.
+On Linux x86 leg B, baseline `18766041e4` passed all 132 selected parser/login-corpus tests.
+Its one-line mutant `50799bf79d` disabled password detection and failed the 16 intended
+password assertions, including both L25 plural fixtures, with 116 other tests passing.
+The unchanged tests/runner blobs, exact mutation, verified archives and removal of both owned
+detached worktrees are recorded in
+`.cache/integration/diagnostics/DIAG-P7-M68-187660-PAIR.json`
+(SHA256 `cd084b99767c911a4ff4942479b04b6d6da3f4bc6eb5a3768760d13bac6279db`).
+This completes the causal M68 control under the approved once-on-x86 mutation rule.
+
 CURRENT773 and DAB7 native custody on test2 were retired, as recorded at `d7b610564e`
 (cleanup `c48b3a80` and `5444d533`). Prior test2 results remain scoped to their original runs.
 
-The LOGIN timeout fixture at `ed55fd3785` adds a client that keeps its PTY open and waits
-for the helper's timeout. It checks termination of a same-group child and cleanup of the run
+The supplemental LOGIN timeout fixture at `ed55fd3785` added a client that kept its PTY open and waited
+for the helper's timeout. It asserted termination of a same-group child and cleanup of the run
 directory. On `081afb101e` the x86 preflight found two stale fixture calls and a formatting
 error. After the repair, `QUAL-P7-LOGIN-TIMEOUT-D1FD92-XB` on `d1fd92f1f8` stopped before
 pytest pending publication of the test2 decision (archive SHA256
@@ -172,8 +182,11 @@ workflow removed all four frozen worktrees.
 | `QUAL-P7-LOGIN-433229-T2A` | `5acaeb89c2766c86f67038f2bd22639a9c6be973911c376d1e0171bda81398fc` |
 
 The x86 and trader-test2 A/B commands ran ordinary pytest. The separate native
-`--root-native-pty` mode was not invoked. The composed sign-in expiry case, the Claude
-installation and restart, and the account portal still require the shared PR217 runtime.
+`--root-native-pty` mode was not invoked. Its added timeout variant is retired under the
+approved single composed native expiry requirement. The original helper controls and the
+account mode/owner/symlink/missing-auth checks stay in place. The composed sign-in expiry
+case, the Claude installation and restart, and the account portal require the shared PR217
+runtime.
 
 ## Required before complete Phase 7 acceptance
 

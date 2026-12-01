@@ -158,6 +158,15 @@ detached worktrees are recorded in
 (SHA256 `cd084b99767c911a4ff4942479b04b6d6da3f4bc6eb5a3768760d13bac6279db`).
 This completes the causal M68 control under the approved once-on-x86 mutation rule.
 
+M22 now has its once-on-x86 B causal control. The existing captured-production argv test
+passed on `2e109af0bc`. Its isolated child `3640a525c2` omitted only Claude's `--tools` and
+empty-string pair, then failed the intended argv assertion at the missing pair. Both runs
+collected the intended node without skips, deselections or collection errors. Tests,
+consumers and runner inputs retained their exact Git blobs, workflow tools held their
+recorded hashes, both archives were verified and both owned worktrees were removed.
+The paired diagnostic is `.cache/integration/diagnostics/DIAG-P7-M22-2E109A-PAIR.json`
+(SHA256 `d3a134fee82932130813b604d420048059e4f8d498747634916b459ae38f657a`).
+
 CURRENT773 and DAB7 native custody on test2 were retired, as recorded at `d7b610564e`
 (cleanup `c48b3a80` and `5444d533`). Prior test2 results remain scoped to their original runs.
 

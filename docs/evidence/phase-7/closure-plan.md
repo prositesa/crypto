@@ -22,6 +22,7 @@ The plan is `.cache/brain-design/PLAN.md` (shared cache, mirrored through sync-s
 | Official native installer component (P7-CLOSURE/ITEM3) | 55 controls on test2 at e0c1066910; component evidence only |
 | Unused Claude prep retired and quota precedence verified | 532 affected checks on x86 and 532 on test3 at 4f93f6fbd8. The quota test caught the intended regression on x86. |
 | M68 password-prompt control after plural matching changed | x86 B baseline 132 passed at 18766041e4; one-line mutant 50799bf79d failed all 16 intended password-prompt assertions, including L25. Paired diagnostic and both archives verified. |
+| M22 Claude no-tools argument control | x86 B baseline test passed at 2e109af0bc; isolated 3640a525c2 omitted only the --tools/empty-string pair and failed the intended captured argv assertion. Both archives and worktree cleanup verified. |
 | Supplemental helper timeout retired | A89/B89 on x86 and A89/B89 on test2 at 9393dd7e65, exact-source receipts and archives verified, four frozen worktrees removed. Original helper and account controls retained. |
 | Official closed native-case entry point | qualify.py and run_with_receipt.py support the existing B/test2 cases with source/target/terminal/archive/cleanup binding. Linux workflow harness passed 61 assertions and integrated review closed0. Actual composed/vendor cases await the shared source. |
 | OpenMausBot scoped reference (P7-CLOSURE/ITEM6) | COMPLETED, REFERENCE_ONLY on 6680ffb9fb (openmausbot-reference.md) |

@@ -126,6 +126,7 @@ from trader_safebox.guard.shell import (
     compose_guard,
 )
 from trader_safebox.guard.steps import LadderState, parse_ladders
+from trader_safebox.guard.verbs import GuardFactsGet
 from trader_safebox.guard.view import Switches
 from trader_safebox.ledger import Ledger, LedgerError, LedgerKind, observe_existing_ledger
 from trader_safebox.mail import templates as mail_templates
@@ -389,6 +390,8 @@ def _verbs(  # noqa: PLR0913 - every part explicit
         "ceilings.get": CeilingsGet(consent),
         "mail.send": MailSend(consent, ledger),
     }
+    if shell is not None:
+        table["guard.facts"] = GuardFactsGet(shell)
     if seams.portal_ca is not None or seams.portal_issuer is not None:
         table["tls.portal_leaf"] = PortalLeaf(
             seams.portal_ca,

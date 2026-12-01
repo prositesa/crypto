@@ -349,9 +349,25 @@ official final attempt acquired its own lock without `--break-lock`, integrated
 canonical main `034060d2` and recorded 12,094 local state updates, zero downloads
 and zero conflicts. Its remote `sync-state` push was rejected; the summary retains
 only `[remote rejected] (failed)`, so the precise remote cause is not inferred.
-The 134,681 deletion refusals remain intact without `--allow-deletions`. PR205 code
-was pushed separately; cache/workflow/memory publication remains debt. No retry,
-forced push or deployment is being substituted for that failed publication.
+The 134,681 deletion refusals stayed intact without `--allow-deletions`. PR205 code
+was pushed separately; cache/workflow/memory publication remained debt until the
+subsequent official retry below. The original rejection and unknown server cause
+remain preserved.
+
+Persistent official synchronization published `sync-state` commit
+`4920eebe27a7037892fce2cd5a4699c02a3493b0`, observed on GitHub at 12:38:33 UTC.
+An independent metadata-only comparison pinned that commit and matched all 34
+current critical local Git blob OIDs and byte sizes, with zero missing or differing
+records: Gemma's receipts/provenance, qualification results/receipts, integrated
+review, private v2 evidence, current workflows, canonical memory and the durable
+sync preference. The local agreed-state ref matches the same commit. The publishing
+machine receipt identifies its original source as `b5653de059`; the separately
+qualified diagnostic repair (PR251, x86 A562/B2098) was not claimed as its executing
+script. The repaired script's own first retry returned LOCK_HELD before upload.
+The original watcher continues official retries without blocking independent work.
+This closes the bounded P8 metadata-publication debt. Existing archive/size filters
+and deletion protections remain; actual installation, runtime and phase acceptance
+are still open.
 
 ## Audit consolidation, 2026-11-27
 

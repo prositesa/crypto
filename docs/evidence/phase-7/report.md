@@ -1,6 +1,6 @@
 # Phase 7: Claude provider — acceptance report
 
-Status **OPEN**, resumed under P7-RESUME-TEST3-20261201 with trader-test3 for native tests.
+Status **OPEN**. P7-CLOSURE-TEST2-20261201 assigns trader-test2 for new native tests.
 Owner and state are in docs/HANDOFF.md. Remaining work is in [closure-plan.md](closure-plan.md).
 This report records bounded deliveries, current evidence pointers and the open items.
 No Phase 7 phase_gate pass, runtime readiness or router release is claimed.
@@ -165,7 +165,7 @@ CURRENT773 and DAB7 native custody on test2 were retired, as recorded at `d7b610
   and rollout runbook"); the Gemini PREDICTION record and tile belong to Phase 8 acceptance.
 - Official sign-in, account check and first canary in the single portal session
   (SIGNIN-AT-P7-P8-ACCEPTANCE-20261113, BUILD-ALL-THEN-PORTAL-SIGNIN-20261126).
-- Prior Phase 5 and 6 acceptance; the final train (ONE x86 whole gate plus ONE test3 router A/B
+- Prior Phase 5 and 6 acceptance; the final train (ONE x86 whole gate plus ONE test2 router A/B
   run), ONE integrated review, verified exact-head merge, official release and deploy, the exit
   names shown at closure (exit-checks-proposed.md) and the user's phase approval.
 

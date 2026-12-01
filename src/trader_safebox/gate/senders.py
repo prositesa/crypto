@@ -69,6 +69,14 @@ KEY_LABELS: Final = MappingProxyType(
     }
 )
 _NS_PER_S: Final = 1_000_000_000
+_CATALOG_READS: Final = frozenset(
+    {
+        (Venue.BINANCE, "USD_M", "fapi.binance.com", "/fapi/v1/exchangeInfo"),
+        (Venue.BYBIT, "BYBIT_LINEAR", "api.bybit.com", "/v5/market/instruments-info"),
+        (Venue.OKX, "OKX_SWAP", "www.okx.com", "/api/v5/public/instruments"),
+        (Venue.KRAKEN, "KRAKEN_PF", "futures.kraken.com", "/derivatives/api/v3/instruments"),
+    }
+)
 
 VenueKey = SigningKey | HmacSigningKey
 
@@ -84,6 +92,19 @@ class PoolStoppedError(RuntimeError):
 
 class KeySource(Protocol):
     def key(self, venue: Venue) -> VenueKey | None: ...
+
+
+class CatalogReader(Protocol):
+    """The guard's internal catalog read; its measured cap is absent from RPC READ."""
+
+    def read_catalog(
+        self,
+        venue: Venue,
+        request: CanonicalRequest,
+        *,
+        sign_basis_ms: int,
+        body_cap_bytes: int | None,
+    ) -> Delivered | Undelivered: ...
 
 
 class VaultKeys:
@@ -523,8 +544,42 @@ class SignedReader:
         except PoolStoppedError:
             return Undelivered(FaultPhase.CONNECT)
 
+    def read_catalog(
+        self,
+        venue: Venue,
+        request: CanonicalRequest,
+        *,
+        sign_basis_ms: int,
+        body_cap_bytes: int | None,
+    ) -> Delivered | Undelivered:
+        """One internal catalog GET at its measured bound; unknown capacity sends no bytes."""
+        if (
+            type(body_cap_bytes) is not int
+            or body_cap_bytes <= 0
+            or request.kind is not Kind.READ
+            or request.method != "GET"
+            or request.body
+            or (venue, request.segment, request.host, request.path) not in _CATALOG_READS
+        ):
+            return Undelivered(FaultPhase.CONNECT)
+        try:
+            return self._pool.run(
+                request.host,
+                protect=False,
+                work=lambda: self._read(
+                    venue, request, sign_basis_ms, body_cap_bytes=body_cap_bytes
+                ),
+            )
+        except PoolStoppedError:
+            return Undelivered(FaultPhase.CONNECT)
+
     def _read(
-        self, venue: Venue, request: CanonicalRequest, basis_ms: int
+        self,
+        venue: Venue,
+        request: CanonicalRequest,
+        basis_ms: int,
+        *,
+        body_cap_bytes: int | None = None,
     ) -> Delivered | Undelivered:
         key = self._keys.key(venue)
         if key is None:
@@ -534,4 +589,8 @@ class SignedReader:
             connection = self._opener.open(venue, request.host)
         except (SigningRefusedError, VaultError, ConnectError):
             return Undelivered(FaultPhase.CONNECT)
-        return connection.exchange(signed, timeout_s=self._timeout, body_cap=self._cap)
+        return connection.exchange(
+            signed,
+            timeout_s=self._timeout,
+            body_cap=self._cap if body_cap_bytes is None else body_cap_bytes,
+        )

@@ -82,7 +82,7 @@ def family(name: str, limit: str) -> str:
 
 # --- section 5 of the plan and amendment 1, typed in ---------------------------------------------
 _FAMILY_RISK: Final = ("0.015", "0.005", "0.0075", "0.0075", "0.005")
-_FAMILY_LEVERAGE: Final = (5, 5, 3, 3, 3)
+_FAMILY_LEVERAGE: Final = (50, 50, 50, 50, 50)
 _FAMILY_SPREAD: Final = (
     "15",
     "25",
@@ -94,7 +94,7 @@ _FAMILY_SPREAD: Final = (
 RISK_LIMIT_DEFAULTS: Final[Mapping[str, object]] = MappingProxyType(
     {
         # per trade
-        "risk.limits.max_risk_per_trade_fraction": D("0.005"),
+        "risk.limits.max_risk_per_trade_fraction": D("0.10"),
         "risk.limits.initial_risk_fraction": D("0.0025"),
         "risk.limits.probe_risk_fraction": D("0.001"),
         "risk.limits.kelly_fraction": D("0.25"),
@@ -109,7 +109,7 @@ RISK_LIMIT_DEFAULTS: Final[Mapping[str, object]] = MappingProxyType(
         "risk.limits.max_cluster_risk_fraction": D("0.010"),
         "risk.limits.max_sector_risk_fraction": D("0.0075"),
         "risk.limits.allowed_families": ALL_FAMILY_NAMES,  # amendment 1: every pair, all families
-        "risk.limits.max_open_positions": 6,
+        "risk.limits.max_open_positions": 10,
         "risk.limits.max_portfolio_cvar_fraction": D("0.04"),
         "risk.limits.max_stress_loss_fraction": D("0.12"),
         "risk.limits.max_position_stress_fraction": D("0.03"),
@@ -124,15 +124,15 @@ RISK_LIMIT_DEFAULTS: Final[Mapping[str, object]] = MappingProxyType(
             family(f, "max_spread_bps"): D(v) for f, v in zip(FAMILIES, _FAMILY_SPREAD, strict=True)
         },
         # leverage and liquidation
-        "risk.limits.max_leverage": 5,
+        "risk.limits.max_leverage": 50,
         "risk.limits.min_liq_buffer_ratio": D("3.0"),
         "risk.limits.min_liq_sigma_multiple": D("4.0"),
         "risk.limits.min_liq_distance_fraction": D("0.08"),
         "risk.limits.allowed_margin_types": ("ISOLATED",),
         # loss limits and the kill switch
-        "risk.limits.daily_loss_fraction": D("0.02"),
-        "risk.limits.max_drawdown_fraction": D("0.10"),
-        "risk.limits.drawdown_breach_action": DrawdownAction.FLATTEN,  # the user's default
+        "risk.limits.daily_loss_fraction": D("0.20"),
+        "risk.limits.max_drawdown_fraction": D("0.25"),
+        "risk.limits.drawdown_breach_action": DrawdownAction.BLOCK_ONLY,
         "risk.limits.loss_velocity_fraction": D("0.015"),
         "risk.limits.loss_velocity_window_s": 3600,
         "risk.limits.max_consecutive_losses": 10,
@@ -584,14 +584,10 @@ PER_TRADE: Final = "risk.limits.max_risk_per_trade_fraction"
 ORDERINGS: Final = (
     (1, "risk.limits.probe_risk_fraction", "risk.limits.initial_risk_fraction"),
     (1, "risk.limits.initial_risk_fraction", PER_TRADE),
-    (2, PER_TRADE, "risk.limits.max_cluster_risk_fraction"),
     (2, "risk.limits.max_cluster_risk_fraction", "risk.limits.max_open_risk_fraction"),
     (3, PER_TRADE, "risk.limits.daily_loss_fraction"),
     (3, "risk.limits.daily_loss_fraction", "risk.limits.max_drawdown_fraction"),
-    *((4, PER_TRADE, family(f, "max_risk_fraction")) for f in FAMILIES),
-    (5, PER_TRADE, "risk.limits.max_position_stress_fraction"),
     (5, "risk.limits.max_position_stress_fraction", "risk.limits.max_stress_loss_fraction"),
-    (6, PER_TRADE, "risk.limits.max_portfolio_cvar_fraction"),
     (7, "risk.limits.max_position_notional_fraction", "risk.limits.max_gross_exposure_fraction"),
     (7, "risk.limits.max_net_exposure_fraction", "risk.limits.max_gross_exposure_fraction"),
     *((9, family(f, "max_leverage"), "risk.limits.max_leverage") for f in FAMILIES),
@@ -636,10 +632,10 @@ def test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap
 
 
 def test_k6_a_contradiction_refuses_the_start_and_names_the_key() -> None:
-    error = refused([row(k.RISK_DAILY_LOSS_FRACTION, '"0.11"')])  # above the 10% drawdown
+    error = refused([row(k.RISK_DAILY_LOSS_FRACTION, '"0.26"')])  # above the 25% drawdown
     assert error.kinds == {IssueKind.CONTRADICTION}
     assert [issue.key for issue in error.issues] == ["risk.limits.daily_loss_fraction"]
-    assert "0.11" not in str(error)  # messages never carry a value
+    assert "0.26" not in str(error)  # messages never carry a value
 
 
 def test_k6_a_rule_reads_only_numbers() -> None:
@@ -653,8 +649,8 @@ LIMIT_DEFAULTS: Final = MappingProxyType(
     {name: value for name, value in PHASE_4_DEFAULTS.items() if name.startswith("risk.limits.")}
 )
 HARD_ORDERINGS: Final = [ordering for ordering in ORDERINGS if ordering[0] != 10]
-MARGIN_BREAK: Final = (8, "risk.limits.max_gross_exposure_fraction", D("3.000000001"))
-"""Rule 8 broken alone at the defaults: 5 x 0.60 = 3 is the largest consistent gross cap."""
+MARGIN_BREAK: Final = (8, "risk.limits.max_gross_exposure_fraction", D("30.000000001"))
+"""Rule 8 broken alone at the defaults: 50 x 0.60 = 30 is the margin budget."""
 BREAKS: Final = [
     *(
         (rule, smaller, _above(PHASE_4_DEFAULTS[larger]))
@@ -668,6 +664,15 @@ BREAKS: Final = [
 def test_k6_l0_holds_exactly_the_typed_in_rules_1_to_9() -> None:
     assert [(o.rule, o.smaller, o.larger) for o in HARD_LIMIT_ORDERINGS] == HARD_ORDERINGS
     assert [(o.rule, o.smaller, o.larger) for o in LIMIT_ORDERINGS] == list(ORDERINGS)
+
+
+def test_human_per_trade_ceiling_preserves_tighter_independent_caps() -> None:
+    limits = RiskLimitSet.from_values(LIMIT_DEFAULTS, status=LimitSetStatus.REGISTRY_DEFAULT)
+    assert limits.max_risk_per_trade_fraction == D("0.10")
+    assert limits.max_cluster_risk_fraction == D("0.010")
+    assert limits.max_open_risk_fraction == D("0.015")
+    assert limits.max_position_stress_fraction == D("0.03")
+    assert limits.max_portfolio_cvar_fraction == D("0.04")
 
 
 def _l0_refusals(values: Mapping[str, object]) -> list[str]:

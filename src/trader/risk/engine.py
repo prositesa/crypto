@@ -68,6 +68,10 @@ from trader_domain.candles import parse_timeframe
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.financial_job_scope import financial_job_scope
 from trader_domain.paper_financial import native_paper_projection
+from trader_domain.paper_observation import (
+    PaperFinancialUnavailableError,
+    PaperObservationHeldError,
+)
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_ceilings import (
     PaperNativeGuardFacts,
@@ -878,7 +882,7 @@ def _guard_kill(
     if guard is None or not 0 <= now_utc_ns - guard.as_of_ns <= policy.max_guard_age_ns:
         return None
     facts = guard.venues.get(venue_of(intent.venue))
-    if facts is None:
+    if facts is None or (policy.fast and facts.fast_step is None):
         return None
     rest = facts.drawdown_rest_until_ns
     venues: Mapping[VenueId, VenueGuardFacts | PaperNativeVenueFacts] = guard.venues
@@ -889,14 +893,13 @@ def _guard_kill(
         else (origin.book, origin.source, origin.canary_source, origin.canary_other_venues),
         guard.live_on,
         guard.halt,
-        guard.total_latch,
         guard.sbox_unstable,
-        guard.fast_latch_total,
         facts.entry_blocked,
         facts.unrestored,
         facts.stale,
         facts.daily_latch,
         facts.fast_latch,
+        facts.total_latch,
         rest is not None and rest > now_utc_ns,
         facts.venue_switch.state,
         facts.canary.evidence_venue,
@@ -907,16 +910,20 @@ def _guard_kill(
     )
 
 
-def _guard_terms(policy: EvaluationPolicy) -> tuple[object, ...]:
+def _guard_terms(policy: EvaluationPolicy, intent: TradeIntent) -> tuple[object, ...]:
     """The ceiling set and the guard steps (P4:1776), without the facts' time, sequence and
     headroom, which move on every read."""
     guard = policy.guard
     steps = None
     if guard is not None:
         venues: Mapping[VenueId, VenueGuardFacts | PaperNativeVenueFacts] = guard.venues
+        selected = (
+            ((venue_of(intent.venue), venues[venue_of(intent.venue)]),)
+            if venue_of(intent.venue) in venues
+            else ()
+        )
         steps = (
             guard.ceiling_set_sha256,
-            guard.steps.fast,
             tuple(
                 (
                     venue,
@@ -927,11 +934,48 @@ def _guard_terms(policy: EvaluationPolicy) -> tuple[object, ...]:
                     facts.steps_pending.drawdown,
                     facts.b3_steps.daily_loss,
                     facts.b3_steps.drawdown,
+                    facts.fast_step if policy.fast else None,
                 )
-                for venue, facts in sorted(venues.items())
+                for venue, facts in sorted(selected)
             ),
         )
     return _citations(policy).ceiling_set_sha256, steps
+
+
+def _aggregate_governing(
+    aggregate: AggregateContext | None, intent: TradeIntent, *, fast: bool = False
+) -> tuple[object, ...] | None:
+    """Recheck governing facts, separately from the immutable complete replay context.
+
+    A foreign venue's loss latch/ladder and an observed timestamp do not govern this venue.
+    Actual shared account/exposure limits remain judged from fresh inputs at recheck/TX1.
+    """
+    if aggregate is None:
+        return None
+    own = venue_of(intent.venue)
+    relevant = tuple(
+        (state.scope, state.status, _kill_state(state), state.working)
+        for state in aggregate.states
+        if state.scope.venue is own or state.scope.venue is None
+    )
+    return (
+        aggregate.policy.one_venue_per_underlying,
+        aggregate.policy.lock_scope,
+        aggregate.policy.enabled(own),
+        aggregate.venues,
+        relevant,
+        aggregate.manual,
+        aggregate.pause_cleared,
+        None
+        if not fast or aggregate.fast is None
+        else (
+            aggregate.fast.max_trades,
+            sum(row.trades for row in aggregate.fast.uses if row.venue is own),
+        ),
+        # Unknown/restoration state of a connected foreign account still matters to
+        # shared exposure calculation; its financial loss stops do not.
+        tuple((state.scope, state.status) for state in aggregate.states),
+    )
 
 
 def _native_entry_economics_moved(
@@ -1008,15 +1052,17 @@ def _moved(
     return (
         state is None
         or limits.content_hash != prior.answer.verdict.limit_set_hash
-        or decision_policy_hash(then_policy, _bound_scope(packet, snapshot))
-        != prior.answer.verdict.policy_hash
+        or _aggregate_governing(_bound_scope(packet, snapshot), original, fast=policy.fast)
+        != _aggregate_governing(
+            context.payload.aggregate_context(), original, fast=then_policy.fast
+        )
         or policy.gate_codes != then_policy.gate_codes
         or state.working != then.pre_state.working
         or _kill_state(state) != _kill_state(then.pre_state)
         or _guard_kill(policy, original, inputs.now_utc_ns)
         != _guard_kill(then_policy, original, then.inputs.now_utc_ns)
         or _position_of(original, inputs) != _position_of(original, then.inputs)
-        or _guard_terms(policy) != _guard_terms(then_policy)
+        or _guard_terms(policy, original) != _guard_terms(then_policy, original)
         or _instrument_of(original, inputs) != _instrument_of(original, then.inputs)
         or _native_entry_economics_moved(
             original, prior, then.inputs, inputs, snapshot.ledger, receipts
@@ -1072,6 +1118,32 @@ class RiskEngine:
         """Lease only an actual retained PAPER receipt; no new decision or TX1."""
         async with _prepare_native_paper_entry(self, intent) as prepared:
             yield prepared
+
+    async def _observe_native_state(self, *, deadline_ns: int | None = None) -> str | None:
+        """Actual ongoing PAPER state FULL before entry admission; a held census is explicit."""
+        repository = self._repository
+        if type(repository) is not NativePaperRiskRepository:
+            return None
+        runtime, _metadata, _storage, clock, _wait, _pins, _publisher, _configured = (
+            _runtime_capture(repository)
+        )
+        now = clock.monotonic_ns()
+        if deadline_ns is None:
+            deadline_ns = now + _runtime_processing_wait_ms(runtime) * 1_000_000
+        if now >= deadline_ns:
+            return "PAPER_STATE_OBSERVATION_DEADLINE"
+        try:
+            async with asyncio.timeout((deadline_ns - now) / 1_000_000_000):
+                await repository.observe_state_async(deadline_ns=deadline_ns)
+        except PaperObservationHeldError as exc:
+            return str(exc)
+        except PaperFinancialUnavailableError as exc:
+            if str(exc) != "PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED":
+                raise
+            return str(exc)
+        except TimeoutError:
+            return "PAPER_STATE_OBSERVATION_DEADLINE"
+        return None
 
     async def read_paper_setting_inputs(
         self, intent: TradeIntent, *, deadline_ns: int, prior: GateAnswer | None = None
@@ -1177,7 +1249,10 @@ class RiskEngine:
             if _moved_since(repository, original.book, read.seen):
                 continue
             if (
-                known.after != read.snapshot.stamp
+                (
+                    type(repository) is not NativePaperRiskRepository
+                    and known.after != read.snapshot.stamp
+                )
                 or self._due(read.snapshot.ledger, bound[1])
                 or _moved(original, known, read.packet, read.snapshot, read.root.receipts)
             ):
@@ -1229,7 +1304,7 @@ class RiskEngine:
                 return reduced
         return await self._increase(original)
 
-    async def recheck(self, intent: TradeIntent, prior: GateAnswer) -> GateAnswer:
+    async def recheck(self, intent: TradeIntent, prior: GateAnswer) -> GateAnswer:  # noqa: PLR0911 -- Preserve distinct duplicate/reduction/held-state exits before admission.
         """Judge ``intent`` again before dispatch when a governing input of ``prior`` moved
         (RK-13, H5-02; the RiskGate signature).
 
@@ -1283,6 +1358,17 @@ class RiskEngine:
             reduced = await self._reduction(original, under)
             if reduced is not None:
                 return reduced
+        held_state = await self._observe_native_state()
+        if held_state is not None:
+            return _identity_answer(
+                original,
+                (RiskCode.STATE_NOT_RESTORED,),
+                kind="PAPER_STATE_HOLD",
+                label="PAPER_STATE_HOLD",
+                stage=held_state,
+                engine_version=self._engine_version,
+                dry_run=False,
+            )
         lease = self._repository.admission(original.book)
         return await self._recheck_admitted(original, prior, receipt, under, lease)
 
@@ -1484,8 +1570,19 @@ class RiskEngine:
                     original, step.answer, _final(step), "the publication lost every bounded race"
                 )
 
-    async def _increase(self, original: TradeIntent) -> GateAnswer:
+    async def _increase(self, original: TradeIntent) -> GateAnswer:  # noqa: PLR0911 -- Native state observation may hold before the unchanged admitted decision path.
         """RK-12: one risk increase of this book at a time, decided and committed in turn."""
+        held_state = await self._observe_native_state()
+        if held_state is not None:
+            return _identity_answer(
+                original,
+                (RiskCode.STATE_NOT_RESTORED,),
+                kind="PAPER_STATE_HOLD",
+                label="PAPER_STATE_HOLD",
+                stage=held_state,
+                engine_version=self._engine_version,
+                dry_run=False,
+            )
         try:
             lease = self._repository.admission(original.book)
         except InvalidCommit:

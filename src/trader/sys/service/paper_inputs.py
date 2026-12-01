@@ -519,6 +519,7 @@ class NativePaperInputs:
         if type(configured) is not NativePaperConfigurationOwner:
             raise CollectorUnavailable("PAPER_INPUTS_CURRENT_NATIVE_CONFIGURATION_REQUIRED")
         operating = _Operating(parts)
+        source, _origin, funding = _financial_owner(parts)
         self.collector = _RefreshingCollector(
             repository,
             venues={
@@ -542,8 +543,8 @@ class NativePaperInputs:
             offline_limits=RiskLimitSet.from_values(parts.settings.values, status=status),
             guards=GuardSources(virtual_leverage={RiskBook.PAPER: bound}),
             stage_a=parts.market.collect_stage_a,
+            outcomes=source,
         )
-        source, _origin, funding = _financial_owner(parts)
         self._state = NativePaperInputState(
             parts,
             repository,

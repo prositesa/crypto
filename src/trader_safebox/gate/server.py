@@ -1306,13 +1306,22 @@ class Listener:
         if self._socket is not None:
             raise ServerError("already listening")
         self._socket = _bind(self._address, self._mode)
-        if not self._address.startswith("\0"):
-            bound = Path(self._address).stat(follow_symlinks=False)
-            self._bound_path = bound.st_dev, bound.st_ino
-        self._thread = threading.Thread(
-            target=self._accept_loop, name=f"sbox-accept-{self._name}", daemon=True
-        )
-        self._thread.start()
+        try:
+            if not self._address.startswith("\0"):
+                bound = Path(self._address).stat(follow_symlinks=False)
+                self._bound_path = bound.st_dev, bound.st_ino
+            self._thread = threading.Thread(
+                target=self._accept_loop, name=f"sbox-accept-{self._name}", daemon=True
+            )
+            self._thread.start()
+        except BaseException as primary:
+            try:
+                self.stop()
+            except BaseException as cleanup:  # noqa: BLE001 -- Preserve both the primary and retirement debt.
+                raise BaseExceptionGroup(
+                    "listener start and retirement", [primary, cleanup]
+                ) from None
+            raise
 
     def start_root_maintenance(
         self,
@@ -1370,16 +1379,13 @@ class Listener:
                 target=self._accept_loop, name="sbox-maintenance-root", daemon=True
             )
             self._thread.start()
-        except BaseException:
-            self._stopping.set()
+        except BaseException as primary:
             try:
-                owner.close()
-            finally:
-                if self._thread is not None and self._thread.ident is not None:
-                    self._thread.join(THREAD_JOIN_S)
-                self._socket = None
-                if self._thread is None or not self._thread.is_alive():
-                    self._thread = None
+                self._stop_root_maintenance(owner)
+            except BaseException as cleanup:  # noqa: BLE001 -- Preserve both the primary and retirement debt.
+                raise BaseExceptionGroup(
+                    "maintenance start and retirement", [primary, cleanup]
+                ) from None
             raise
 
     def _stop_root_maintenance(self, owner: _MaintenanceRootOwner) -> None:
@@ -1520,31 +1526,51 @@ class Listener:
             with self._lock:
                 self._live.pop(lease, None)
 
-    def _stop_threads(self) -> None:
+    def _stop_threads(self) -> None:  # noqa: C901, PLR0912 -- Every owned wake and retirement is attempted independently.
         self._stopping.set()
+        failures: list[BaseException] = []
         if self._socket is not None:
-            self._socket.close()
-        if self._thread is not None:
-            self._thread.join(THREAD_JOIN_S)
+            try:
+                self._socket.close()
+            except BaseException as error:  # noqa: BLE001 -- A failed close cannot skip the other owned retirements.
+                failures.append(error)
+        if self._thread is not None and self._thread.ident is not None:
+            try:
+                self._thread.join(THREAD_JOIN_S)
+            except BaseException as error:  # noqa: BLE001 -- Keep retiring independent owned workers.
+                failures.append(error)
         with self._lock:
             live = list(self._live.items())
             handshakes = list(self._handshake_live.items())
             starting = dict(self._starting)
         for lease, _thread in live:
-            lease.shutdown()
+            try:
+                lease.shutdown()
+            except BaseException as error:  # noqa: BLE001 -- Wake all other workers even when one shutdown fails.
+                failures.append(error)
         for raw, _thread in handshakes:
-            with suppress(OSError):
-                raw.shutdown(socket.SHUT_RDWR)  # Its actual owner is still joined below.
+            try:
+                with suppress(OSError):
+                    # A concurrent handshake may already have closed it.
+                    raw.shutdown(socket.SHUT_RDWR)
+            except BaseException as error:  # noqa: BLE001 -- Preserve cancellation while attempting the remaining retirements.
+                failures.append(error)
         stop_clock = SystemClock()
         for thread in (*[item[1] for item in live], *[item[1] for item in handshakes]):
-            end = stop_clock.monotonic_ns() + int(THREAD_JOIN_S * 1000) * _NS_PER_MS
-            pending = starting.get(thread)
-            if pending is not None and not pending.wait(THREAD_JOIN_S):
-                continue
-            if thread.ident is not None:
-                remaining = max(0, end - stop_clock.monotonic_ns()) / (1000 * _NS_PER_MS)
-                thread.join(min(THREAD_JOIN_S, remaining))
-        self.refusals.flush(force=True)
+            try:
+                end = stop_clock.monotonic_ns() + int(THREAD_JOIN_S * 1000) * _NS_PER_MS
+                pending = starting.get(thread)
+                if pending is not None and not pending.wait(THREAD_JOIN_S):
+                    continue
+                if thread.ident is not None:
+                    remaining = max(0, end - stop_clock.monotonic_ns()) / (1000 * _NS_PER_MS)
+                    thread.join(min(THREAD_JOIN_S, remaining))
+            except BaseException as error:  # noqa: BLE001 -- Do not abandon other owned threads on failure.
+                failures.append(error)
+        try:
+            self.refusals.flush(force=True)
+        except BaseException as error:  # noqa: BLE001 -- Keep the refusal flush failure and retirement facts.
+            failures.append(error)
         with self._lock:
             unsettled = bool(self._live or self._handshake_live or self._starting)
         if (
@@ -1553,7 +1579,11 @@ class Listener:
             or any(thread.is_alive() for _lease, thread in live)
             or any(thread.is_alive() for _raw, thread in handshakes)
         ):
-            raise ServerError("listener retirement unconfirmed")
+            failures.append(ServerError("listener retirement unconfirmed"))
+        if len(failures) == 1:
+            raise failures[0]
+        if failures:
+            raise BaseExceptionGroup("listener retirement", failures)
 
     def stop(self) -> None:
         owner = getattr(self, "_maintenance_owner", None)

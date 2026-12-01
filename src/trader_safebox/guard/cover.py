@@ -99,6 +99,7 @@ class Conditional:
     expires: bool
     one_way: bool
     acknowledged: bool
+    exchange_id: str | None = None
 
     def __post_init__(self) -> None:
         if self.whole == (self.quantity is not None):

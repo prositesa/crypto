@@ -73,6 +73,7 @@ from trader_safebox.guard.leverage import LeverageBook, LeverageEvent
 from trader_safebox.guard.market import MarketBook
 from trader_safebox.guard.money import GuardInputError, Side, exact_decimal, rational, up, whole
 from trader_safebox.guard.nav import NavLedger
+from trader_safebox.guard.position_risk import ProtectionTerms
 from trader_safebox.guard.rules import (
     GUARD_LANE_MAX,
     WINDOW_MS,
@@ -293,6 +294,7 @@ class PositionRead:
     margin_usd: Decimal
     leverage: int | None
     margin_mode: MarginMode | None
+    mark: Decimal | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -375,7 +377,7 @@ def _side(fields: PositionFields, row: Mapping[str, object], qty: Decimal) -> Si
     return fields.sides[text]
 
 
-def parse_positions(venue: Venue, body: bytes | str) -> tuple[PositionRead, ...]:  # noqa: C901 -- Validate each of the four original venue formats in one complete position read.
+def parse_positions(venue: Venue, body: bytes | str) -> tuple[PositionRead, ...]:  # noqa: C901, PLR0912 -- Validate each of the four original venue formats in one complete position read.
     """The open positions of one venue from its own signed read (zero rows dropped)."""
     fields = POSITION_FIELDS[venue]
     document = _document(body)
@@ -415,6 +417,14 @@ def parse_positions(venue: Venue, body: bytes | str) -> tuple[PositionRead, ...]
         if fields.margin_mode is not None:
             mode = MarginMode.ISOLATED if mode_text == fields.isolated else MarginMode.CROSSED
         liquidation = _number(row, fields.liquidation)
+        mark_field = {
+            Venue.BINANCE: "markPrice",
+            Venue.BYBIT: "markPrice",
+            Venue.OKX: "markPx",
+        }.get(venue)
+        mark = _number(row, mark_field)
+        if mark is not None and mark <= 0:
+            raise ViewError("a position mark is positive")
         found.append(
             PositionRead(
                 symbol=symbol,
@@ -425,6 +435,7 @@ def parse_positions(venue: Venue, body: bytes | str) -> tuple[PositionRead, ...]
                 margin_usd=_number(row, fields.margin) or Decimal(0),
                 leverage=None if leverage is None else int(leverage),
                 margin_mode=mode,
+                mark=mark,
             )
         )
     return tuple(found)
@@ -849,10 +860,12 @@ class VenueRuntime:
     flex: KrakenFlex | None = None
     other_assets: frozenset[str] = frozenset()
     positions: dict[str, PositionRead] = field(default_factory=dict)
+    position_revision: int = 0
     ours: set[str] = field(default_factory=set)
     declared: dict[str, Decimal] = field(default_factory=dict)
     stars: dict[str, Decimal] = field(default_factory=dict)
     stops: dict[str, tuple[Conditional, ...]] = field(default_factory=dict)
+    uncertain_protect: set[str] = field(default_factory=set)
     grew_at: dict[str, int] = field(default_factory=dict)
     arming: set[str] = field(default_factory=set)
     orders: dict[str, OrderRecord] = field(default_factory=dict)
@@ -861,6 +874,7 @@ class VenueRuntime:
     pending_signed: dict[str, Pending] = field(default_factory=dict)
     """Each pending entry as signed (whole quantity); ``pending`` holds its unfilled share."""
     meta: dict[str, SymbolMeta] = field(default_factory=dict)
+    protection_terms: dict[str, ProtectionTerms] = field(default_factory=dict)
     margin_modes: dict[str, MarginMode] = field(default_factory=dict)
     flows: FlowBook = field(default_factory=FlowBook)
     nav: NavLedger | None = None
@@ -972,6 +986,8 @@ class VenueRuntime:
         before = {(name, row.side, row.qty, row.entry) for name, row in self.positions.items()}
         self.positions = positions
         after = {(name, row.side, row.qty, row.entry) for name, row in self.positions.items()}
+        if before != after:
+            self.position_revision += 1
         if self.economic_tracking and self.positions_at_ns is not None and before != after:
             self.require_economic_source()
         for symbol in list(self.ours):

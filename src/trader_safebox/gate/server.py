@@ -167,6 +167,14 @@ class Undelivered:
     phase: FaultPhase
 
 
+class ProtectedPermit(Protocol):
+    """One request-bound guard authorization, consumed on the sender worker."""
+
+    def consume(self, venue: Venue, request: venues.CanonicalRequest) -> bool: ...
+
+    def retire(self) -> None: ...
+
+
 class Dispatcher(Protocol):
     """Signs and sends one canonical request on a single-use connection; never retries."""
 
@@ -181,12 +189,33 @@ class Dispatcher(Protocol):
         protect: bool,
     ) -> Delivered | Undelivered: ...
 
+    def send_protected(
+        self,
+        venue: Venue,
+        request: venues.CanonicalRequest,
+        *,
+        sign_basis_ms: int,
+        permit: ProtectedPermit,
+    ) -> Delivered | Undelivered: ...
+
 
 class NoDispatcher:
     """No signer is composed yet: every write answers NOT_READY(KEY_MISSING)."""
 
     def ready(self, venue: Venue) -> bool:  # noqa: ARG002 - the seam's signature
         return False
+
+    def send_protected(
+        self,
+        venue: Venue,
+        request: venues.CanonicalRequest,
+        *,
+        sign_basis_ms: int,
+        permit: ProtectedPermit,
+    ) -> Delivered | Undelivered:
+        del venue, request, sign_basis_ms
+        permit.retire()
+        return Undelivered(wire.FaultPhase.CONNECT)
 
     def send(
         self,

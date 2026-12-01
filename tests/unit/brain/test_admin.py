@@ -1033,6 +1033,16 @@ def test_private_v1_file_reads_without_rewrite_then_explicit_v2_write_preserves_
             "ai.early.forecast_deadline_s",
             "episode.max_repair",
             "ensemble.pool.min_ok",
+            "ensemble.mode",
+            "ensemble.local.weight_cap",
+            "ensemble.candidate.min_edge",
+            "debate.rounds",
+            "debate.max_per_day",
+            "debate.dedupe_s",
+            "debate.drift_sigma",
+            "episode.timeout_s.advisor",
+            "episode.timeout_s.final",
+            "routing.mode",
         }
         legacy_base = {k: v for k, v in files.effective_values(()).items() if k not in excluded}
         legacy_after = {**legacy_base, "ai.early.cadence_s": 1200}
@@ -1070,7 +1080,7 @@ def test_private_v1_file_reads_without_rewrite_then_explicit_v2_write_preserves_
             current = status(controller)
             assert type(current) is aw.AdminStateV2
             assert current.storage_revision == 1
-            assert current.settings_revision == 2
+            assert current.settings_revision == 3
             assert path.read_bytes() == payload
             prefix = tuple(entry.line() for entry in journal.replay())
             reply = controller.handle(
@@ -1079,12 +1089,12 @@ def test_private_v1_file_reads_without_rewrite_then_explicit_v2_write_preserves_
                 )
             )
             assert type(reply) is aw.AdminStateV2
-            assert reply.storage_revision == 2
+            assert reply.storage_revision == 3
             assert rows(journal)[-1].before_sha256 == canonical_sha256(legacy_after)
             assert tuple(e.line() for e in journal.replay())[: len(prefix)] == prefix
             stored = loads_strict(path.read_bytes())
             assert type(stored) is dict
-            assert stored["v"] == 2
+            assert stored["v"] == 3
             assert stored["journal_base_revision"] == 1
         finally:
             restored.close()

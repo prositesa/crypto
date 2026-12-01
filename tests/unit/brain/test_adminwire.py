@@ -362,7 +362,7 @@ def test_private_projection_golden_is_tagged_and_bare_status_stays_legacy() -> N
     old = b'{"request_id":"portal-read1","v":2,"verb":"brain.status"}'
     assert aw.encode_request(legacy) == len(old).to_bytes(4, "big") + old
     assert type(aw.decode_request(aw.encode_request(legacy))) is aw.AdminReadV2
-    assert aw.PRIVATE_ADMIN_READER_REVISION == 2
+    assert aw.PRIVATE_ADMIN_READER_REVISION == 3
 
 
 def test_private_projection_dates_roundtrip_json_without_changing_legacy_pack() -> None:

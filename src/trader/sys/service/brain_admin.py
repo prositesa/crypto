@@ -22,8 +22,9 @@ import json
 import os
 import stat
 from dataclasses import dataclass
+from decimal import Decimal
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Literal, cast
+from typing import TYPE_CHECKING, Final, Literal, cast
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -49,6 +50,7 @@ from trader.config.brain_keys import (
     EPISODE_MAX_REPAIR,
     MIN_GAP_KEYS,
     MODEL_KEYS,
+    P9_H_KEYS,
     PARALLEL_KEYS,
     RAMP_KEYS,
 )
@@ -74,6 +76,7 @@ from trader_domain.brain_records import (
 )
 from trader_domain.brain_wire import SignInStart
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
+from trader_domain.contract_family import decimal_text
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -92,6 +95,7 @@ _FILE_MODE = 0o600
 _PARENT_MODE = 0o700
 _MAX_BYTES = 64 * 1024
 _NAME = "settings.json"
+_V2_STORAGE_REVISION: Final = 2
 _SUPPORTED = frozenset(
     {
         AdminVerb.CYCLE_SET,
@@ -156,7 +160,7 @@ _LEGACY_CYCLE_KEYS = (
     *PARALLEL_KEYS.values(),
     *RAMP_KEYS.values(),
 )
-_CYCLE_KEYS = (
+_V2_CYCLE_KEYS = (
     *_LEGACY_CYCLE_KEYS,
     AI_EARLY_SYMBOLS,
     AI_EARLY_CYCLE_OFFSET_S,
@@ -165,8 +169,12 @@ _CYCLE_KEYS = (
     EPISODE_MAX_REPAIR,
     ENSEMBLE_POOL_MIN_OK,
 )
+_CYCLE_KEYS = (*_V2_CYCLE_KEYS, *P9_H_KEYS)
 _LEGACY_ALLOWED = MappingProxyType(
     {key.name: key for key in (*_LEGACY_CYCLE_KEYS, *MODEL_KEYS.values(), *PROVIDER_ENABLED_KEYS)}
+)
+_V2_ALLOWED = MappingProxyType(
+    {key.name: key for key in (*_V2_CYCLE_KEYS, *MODEL_KEYS.values(), *PROVIDER_ENABLED_KEYS)}
 )
 _ALLOWED = MappingProxyType(
     {key.name: key for key in (*_CYCLE_KEYS, *MODEL_KEYS.values(), *PROVIDER_ENABLED_KEYS)}
@@ -230,11 +238,41 @@ class _DocumentV2(BaseModel):
     journal_base_revision: int = Field(strict=True, ge=1, le=2)
 
 
+class _DocumentV3(_DocumentV2):
+    """Explicit HUMAN publication of the expanded H scope; no read-time migration."""
+
+    v: int = Field(strict=True, ge=3, le=3)
+    journal_base_revision: int = Field(strict=True, ge=1, le=3)
+
+
+type _Document = _DocumentV1 | _DocumentV2 | _DocumentV3
+
+
+def _value_json(key: AnyKey, value: object, *, registry: Registry) -> str:
+    """Use the existing key serializer: Decimal travels as text, never a float."""
+    if isinstance(value, Decimal):
+        return json.dumps(decimal_text(value))
+    return registry.adapter(key).dump_json(value, warnings="error").decode("utf-8")
+
+
+def _wire_value(key: AnyKey, value: object, *, registry: Registry) -> aw.SettingValueV2:
+    shown = (
+        None
+        if value is None
+        else loads_strict(_value_json(key, value, registry=registry).encode("utf-8"))
+    )
+    # The native codec restores declared JSON arrays as tuples; a strict Python
+    # model validation would instead reject the serializer's decoded lists.
+    return aw.SettingChangeV2.model_validate_json(
+        canonical_bytes({"key": key.name, "value": shown}), strict=True
+    ).value
+
+
 def _value[T](settings: Settings, key: Key[T], *, registry: Registry | None = None) -> T:
     selected = default_registry() if registry is None else registry
     value = settings.get(key)
     # Every read still enters the actual registry's strict native value validator.
-    return cast("T", selected.parse_value(key, json.dumps(value)))
+    return cast("T", selected.parse_value(key, _value_json(key, value, registry=selected)))
 
 
 def snapshot(settings: Settings) -> tuple[BrainSettings, dict[tuple[ProviderId, str], str]]:
@@ -299,19 +337,19 @@ def _snapshot(
 
 
 def _scope(revision: int) -> Mapping[str, AnyKey]:
-    if type(revision) is not int or revision not in {1, 2}:
+    if type(revision) is not int or revision not in {1, 2, 3}:
         raise SettingsRefusedError
-    return _LEGACY_ALLOWED if revision == 1 else _ALLOWED
+    return {1: _LEGACY_ALLOWED, 2: _V2_ALLOWED, 3: _ALLOWED}[revision]
 
 
 def _overrides(
     values: tuple[aw.SettingChange | aw.SettingChangeV2, ...],
     *,
     registry: Registry,
-    revision: int = 2,
-) -> dict[str, aw.SettingValueV2]:
+    revision: int = 3,
+) -> dict[str, object]:
     allowed = _scope(revision)
-    result: dict[str, aw.SettingValueV2] = {}
+    result: dict[str, object] = {}
     for row in values:
         key = allowed.get(row.key)
         if key is None or key.cls is not KeyClass.H:
@@ -322,14 +360,15 @@ def _overrides(
         if row.value is None:
             if key.default.kind is not DefaultKind.OPTIONAL_UNSET:
                 raise SettingsRefusedError
+            native = None
         else:
             native = registry.parse_value(key, json.dumps(row.value))
-            aw.SettingChangeV2.model_validate({"key": row.key, "value": native}, strict=True)
+            _wire_value(key, native, registry=registry)
         # Enable rows are booleans only; the registry check keeps never-true providers
         # false, and BrainAdmin._changes lets only brain.provider.enable write true.
         if key in PROVIDER_ENABLED_KEYS and type(row.value) is not bool:
             raise SettingsRefusedError
-        result[row.key] = row.value
+        result[row.key] = native
     return result
 
 
@@ -368,7 +407,7 @@ def _effective(
     values: tuple[aw.SettingChange | aw.SettingChangeV2, ...],
     *,
     registry: Registry,
-    revision: int = 2,
+    revision: int = 3,
 ) -> dict[str, aw.SettingValueV2]:
     allowed = _scope(revision)
     _overrides(values, registry=registry, revision=revision)
@@ -377,10 +416,8 @@ def _effective(
     for name, key in allowed.items():
         value = merged.get_optional(key)
         if value is not None:
-            value = registry.parse_value(key, json.dumps(value))
-        result[name] = aw.SettingChangeV2.model_validate(
-            {"key": name, "value": value}, strict=True
-        ).value
+            value = registry.parse_value(key, _value_json(key, value, registry=registry))
+        result[name] = _wire_value(key, value, registry=registry)
     return result
 
 
@@ -398,15 +435,17 @@ def _require(*, condition: bool) -> None:
         raise SettingsRefusedError
 
 
-def _load_document(body: bytes, *, registry: Registry) -> _DocumentV1 | _DocumentV2:
+def _load_document(body: bytes, *, registry: Registry) -> _Document:
     raw = loads_strict(body)
     if type(raw) is not dict or type(raw.get("v")) is not int:
         raise SettingsRefusedError
-    document: _DocumentV1 | _DocumentV2
+    document: _Document
     if raw["v"] == 1:
         document = _DocumentV1.model_validate_json(body, strict=True)
-    elif raw["v"] == aw.PRIVATE_ADMIN_READER_REVISION:
+    elif raw["v"] == _V2_STORAGE_REVISION:
         document = _DocumentV2.model_validate_json(body, strict=True)
+    elif raw["v"] == aw.PRIVATE_ADMIN_READER_REVISION:
+        document = _DocumentV3.model_validate_json(body, strict=True)
     else:
         raise SettingsRefusedError
     _require(condition=canonical_bytes(document.model_dump(mode="python")) == body)
@@ -454,15 +493,20 @@ class SettingsFile:
             MappingProxyType(dict(base.values)),
             MappingProxyType(dict(base.versions)),
         )
-        self._base_digest = canonical_sha256(self.effective_values(()))
-        self._legacy_base_digest = canonical_sha256(
-            _effective(self._base, (), registry=self._registry, revision=1)
+        self._base_digests = MappingProxyType(
+            {
+                revision: canonical_sha256(
+                    _effective(self._base, (), registry=self._registry, revision=revision)
+                )
+                for revision in (1, 2, 3)
+            }
         )
-        self._journal_base_revision = 2
+        self._base_digest = self._base_digests[3]
+        self._journal_base_revision = 3
         self._fd: int | None = None
         self._broken = False
         self._sequence = 0
-        self.document: _DocumentV1 | _DocumentV2 | None = None
+        self.document: _Document | None = None
         self._body: bytes | None = None
         self._identity: tuple[int, int] | None = None
         try:
@@ -505,8 +549,10 @@ class SettingsFile:
         return canonical_sha256(self.effective_values(self.values))
 
     @property
-    def storage_revision(self) -> Literal[1, 2]:
-        return 1 if isinstance(self.document, _DocumentV1) else 2
+    def storage_revision(self) -> Literal[1, 2, 3]:
+        if isinstance(self.document, _DocumentV1):
+            return 1
+        return 2 if type(self.document) is _DocumentV2 else 3
 
     @property
     def generation(self) -> int:
@@ -589,9 +635,7 @@ class SettingsFile:
         _abort_check(abort)
         last = None
         count = 0
-        previous = (
-            self._legacy_base_digest if self._journal_base_revision == 1 else self._base_digest
-        )
+        previous = self._base_digests[self._journal_base_revision]
         entries = BrainJournal.replay(self._journal)
         _abort_check(abort)
         for entry in entries:
@@ -612,8 +656,7 @@ class SettingsFile:
                 raise SettingsRefusedError
         elif (
             self.document is None
-            or self.document.base_sha256
-            != (self._legacy_base_digest if self.storage_revision == 1 else self._base_digest)
+            or self.document.base_sha256 != self._base_digests[self.storage_revision]
             or (self.document.record_hash, self.document.generation, self.digest)
             != (last.record_hash, count, previous)
         ):
@@ -625,8 +668,8 @@ class SettingsFile:
     ) -> None:
         """Only BrainAdmin calls this after append. Failures cannot acknowledge effect."""
         fd = self._parent()
-        document = _DocumentV2(
-            v=2,
+        document = _DocumentV3(
+            v=3,
             generation=self.generation + 1,
             record_hash=record_hash,
             base_sha256=self._base_digest,
@@ -821,7 +864,7 @@ class BrainAdmin:
             values=_rows(values),
             dispatch_capability="UNVERIFIED",
             storage_revision=self._files.storage_revision,
-            settings_revision=2,
+            settings_revision=3,
         )
 
     def _changes(

@@ -94,7 +94,7 @@ class PortalSettingsIdentity(_Closed):
     generation: _UInt
     sha256: Sha256Hex
     record_hash: Sha256Hex
-    storage_revision: Literal[1, 2]
+    storage_revision: Literal[1, 2, 3]
 
 
 class PortalTerms(_Closed):

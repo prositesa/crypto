@@ -30,7 +30,6 @@ from tests.unit.safebox.test_tls_initialization import (
 )
 
 from trader_safebox import sbx
-from trader_safebox.gate.peerauth import PinTable
 from trader_safebox.gate.portal import ISSUE_EVERY_NS, Leaf, PortalCaUnavailableError, PortalLeaf
 from trader_safebox.ledger import Ledger, LedgerKind
 from trader_safebox.mail import templates
@@ -116,7 +115,7 @@ def test_default_bound_composes_only_opaque_vault_issuer_without_new_ca(
     store = make_store(tmp_path / "vault", clock)
     binding = read_binding(store.vault)
     assert binding is not None
-    bound = BoundState(store.vault, binding, PinTable({}, 0))
+    bound = BoundState(store.vault, binding)
     captured: list[sbx.Seams] = []
 
     def serve(_layout: sbx.Layout, _clock: Clock, seams: sbx.Seams) -> int:
@@ -336,7 +335,7 @@ def test_actual_bound_default_has_a_vault_owned_portal_issuer(
     store = make_store(tmp_path / "vault", clock)
     binding = read_binding(store.vault)
     assert binding is not None
-    bound = BoundState(store.vault, binding, PinTable({}, 0))
+    bound = BoundState(store.vault, binding)
     captured: list[sbx.Seams] = []
 
     def serve(_layout: sbx.Layout, _clock: Clock, seams: sbx.Seams) -> int:

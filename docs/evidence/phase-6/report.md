@@ -209,16 +209,17 @@ Pairing, mail, isolation and U26 use the executor map above. Deployment remains 
 - User-only V0 is complete: product /data/vault ABSENT and vps env names only AUTHORIZED_KEY
   (.cache/integration/p6-resume-20261130/V0-OBSERVATION.json). Follow the keyless route without a
   legacy vault import. The real RouterOS kit and keyless visit(A) still remain before closure.
-- P6S-20's approved deletions remain to finish: P6C-8's undrained security-event buffer and
-  P6C-9's route-less `PortalSecurity.revoke_device` retire now; P17 later owns durable refusal
-  events and the actual device-list route. P6C-10's unused `_tls_context`/`tls_directory` and
-  P6C-11's component-only `compose_http_app` retire with their consumers/pins; a test-only
-  composition helper may move to `tests/support`. PR216 is already merged and no longer blocks
-  these changes. Preserve production pairing-server revoke, real TLS admission and session life.
-- The empty `PortalSecurity._check` and its eleven callers plus the HTTP no-op call are removed
-  in the join preview; the real `_HTTP._check` closed-lifetime guard remains. Static Ruff and
-  syntax checks and the selected Linux Portal/architecture mechanics passed, with independent
-  source review CLOSED for that delta; formal/native acceptance remains OPEN. Coordinate removal of
-  `NativeHistory.check_binding` and `AutomaticCanaryOwner.check_binding` with the P9 owner of
-  `src/trader/sys/service/brain.py`, preserving its actual health/ownership checks.
+- P6S-20 source slice: the undrained security-event buffer and route-less
+  `PortalSecurity.revoke_device` wrapper are removed. Immediate redacted refusal exceptions,
+  current-cookie/CSRF scopes and the real custody/pairing revoke operations remain. P17 later
+  owns durable refusal events and its actual device-list route. The component-only ASGI helper
+  moved to `tests/support/portal_http_app.py`; native launch still uses `create_app` and actual
+  TLS/custody. The unused `BoundState.table` payload and the two released empty Brain owner
+  definitions/call sites are removed, preserving binding/pins verification and actual health.
+  Static checks passed; this slice still needs focused Linux evidence and the same integrated
+  review continuation. P6C-10 TLS fallback/`tls_directory` remains for its real consumer migration;
+  the currently used bundle scripts and Portal CA issuer are not treated as dead code.
+- The empty `PortalSecurity._check` and its eleven callers plus the HTTP no-op call were already
+  removed in the earlier join preview; the real `_HTTP._check` closed-lifetime guard remains.
+  Its Linux mechanics and independent source review retain their original identities.
 - Provider sign-ins, account and credential acts, RouterOS changes and LIVE stay user-only.

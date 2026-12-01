@@ -144,9 +144,6 @@ class AutomaticCanaryOwner:
         self._next_due: int | None = None
         BrainRuntime.bind_canary_event(human.runtime, self.event)
 
-    def check_binding(self) -> None:
-        """Composition callers keep this hook; the owner holds no in-process binding census."""
-
     def start(self) -> None:
         human = self.human
         if (

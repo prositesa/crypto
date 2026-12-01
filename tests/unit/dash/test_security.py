@@ -69,7 +69,6 @@ def test_actual_pair_hash_and_ordinary_write_scope_without_persistent_seen(tmp_p
         raw = (root / "devices.json").read_bytes()
         assert token.encode() not in raw
         assert csrf.encode() not in raw
-        assert security.events() == ()
 
 
 @pytest.mark.parametrize(
@@ -97,7 +96,6 @@ def test_missing_unpaired_and_real_hash_mismatch_preserve_first_refusal(
         ):
             pytest.fail("rejected write body ran")
         assert refused.value.event.code is code
-        assert len(security.events()) == 1
         assert native._dc_files(tmp_path / "native-custody-DATA") == before
         assert real_csrf not in repr(refused.value)
         assert token not in repr(refused.value)
@@ -128,7 +126,6 @@ def test_metadata_refuses_before_pair_state_or_entropy_changes(
         after = native._dc_files(tmp_path / "native-custody-DATA"), entropy.counter
         assert before == after
         assert refused.value.event.code is code
-        assert len(security.events()) == 1
 
 
 def test_rotation_requires_old_hash_and_keeps_current_browser_token(tmp_path: Path) -> None:
@@ -182,7 +179,6 @@ def test_revocation_inside_actual_scope_is_rechecked_before_private_completion(
             assert custody.revoke(token_digest(token))
         assert custody.lookup(token) is None
         assert refused.value.event.code is original.RequestRefusal.CSRF_UNPAIRED
-        assert len(security.events()) == 1
 
 
 @pytest.mark.parametrize("presented", [None, 3, 1.25, "wrong-DATA", []])
@@ -198,7 +194,6 @@ def test_malformed_bounded_code_values_reach_original_global_attempt_counter(
         after = native._dc_files(tmp_path / "native-custody-DATA")
         assert before != after
         assert refused.value.event.code is AdmissionReason.PAIR_WRONG
-        assert len(security.events()) == 1
 
 
 def test_http_failures_keep_original_global_lockout_across_code_reissue(tmp_path: Path) -> None:
@@ -213,12 +208,10 @@ def test_http_failures_keep_original_global_lockout_across_code_reissue(tmp_path
             security.initial_pair(facts(), PAIR_PATH, json.dumps({"code": fresh.code}).encode())
         assert locked.value.event.code is AdmissionReason.PAIR_LOCKED_OUT
         assert custody.records() == ()
-        assert len(security.events()) == 6
         clock.advance_ns(900_000 * NS_PER_MS)
         cookie, csrf, token = paired(custody, security)
         with security.paired_write(facts(csrf=csrf), cookie, WriteMethod.POST):
             assert custody.lookup(token) is not None
-        assert len(security.events()) == 6
 
 
 @pytest.mark.parametrize("consumed", [False, True])
@@ -238,7 +231,6 @@ def test_pair_expiry_and_replay_remain_original_one_use_policy(
         with pytest.raises(AdmissionRefusedError) as refused:
             security.initial_pair(facts(), PAIR_PATH, body)
         assert refused.value.event.code is expected
-        assert len(security.events()) == 1
         assert issued.code not in repr(refused.value)
 
 
@@ -268,7 +260,6 @@ def test_rotation_has_no_general_write_route_or_body_exemption(
         with pytest.raises(AdmissionRefusedError) as refused:
             security.rotate_csrf(facts(method=method, csrf=csrf), route, cookie, body)
         assert refused.value.event.code is expected
-        assert len(security.events()) == 1
         assert (native._dc_files(tmp_path / "native-custody-DATA"), entropy.counter) == before
         assert custody.check_csrf(token, csrf)
 
@@ -294,7 +285,6 @@ def test_invalid_pair_envelope_never_reaches_original_attempt_state(
         with pytest.raises(AdmissionRefusedError) as refused:
             security.initial_pair(facts(), PAIR_PATH, body)
         assert refused.value.event.code is original.RequestRefusal.MALFORMED
-        assert len(security.events()) == 1
         assert (native._dc_files(tmp_path / "native-custody-DATA"), entropy.counter) == before
 
 
@@ -319,33 +309,37 @@ def test_rotation_and_ordinary_write_reject_actual_inactive_device(
             pytest.fail("inactive device effect ran")
         assert rotation.value.event.code is original.RequestRefusal.CSRF_UNPAIRED
         assert ordinary.value.event.code is original.RequestRefusal.CSRF_UNPAIRED
-        assert len(security.events()) == 2
         assert (native._dc_files(tmp_path / "native-custody-DATA"), entropy.counter) == before
 
 
-def test_revoke_is_protected_and_only_original_target_is_committed(tmp_path: Path) -> None:
+def test_paired_scope_guards_actual_custody_revocation_of_only_the_target(tmp_path: Path) -> None:
     with owners(tmp_path) as (custody, security, _clock, _entropy):
         cookie, csrf, token = paired(custody, security)
         _other_cookie, _other_csrf, other_token = paired(custody, security)
         digest = token_digest(other_token)
-        with pytest.raises(AdmissionRefusedError) as refused:
-            security.revoke_device(facts(), cookie, WriteMethod.POST, digest)
+        with (
+            pytest.raises(AdmissionRefusedError) as refused,
+            security.paired_write(facts(), cookie, WriteMethod.POST),
+        ):
+            custody.revoke(digest)
         assert refused.value.event.code is original.RequestRefusal.CSRF_MISSING
         assert custody.lookup(other_token) is not None
-        assert security.revoke_device(facts(csrf=csrf), cookie, WriteMethod.POST, digest)
+        with security.paired_write(facts(csrf=csrf), cookie, WriteMethod.POST):
+            assert custody.revoke(digest)
         assert custody.lookup(other_token) is None
         assert custody.lookup(token) is not None
-        assert len(security.events()) == 1
 
 
 def test_self_revoke_commits_and_refuses_stale_completion_without_replay(tmp_path: Path) -> None:
     with owners(tmp_path) as (custody, security, _clock, _entropy):
         cookie, csrf, token = paired(custody, security)
-        with pytest.raises(AdmissionRefusedError) as refused:
-            security.revoke_device(facts(csrf=csrf), cookie, WriteMethod.POST, token_digest(token))
+        with (
+            pytest.raises(AdmissionRefusedError) as refused,
+            security.paired_write(facts(csrf=csrf), cookie, WriteMethod.POST),
+        ):
+            assert custody.revoke(token_digest(token))
         assert custody.lookup(token) is None
         assert refused.value.event.code is original.RequestRefusal.CSRF_UNPAIRED
-        assert len(security.events()) == 1
         assert not custody.revoke(token_digest(token))
 
 
@@ -364,30 +358,8 @@ def test_unknown_effect_primary_is_preserved_after_currentness_refusal(
         with pytest.raises(RuntimeError) as captured:
             effect()
         assert captured.value is primary
-        assert len(security.events()) == 1
-        assert security.events()[0].code is original.RequestRefusal.CSRF_UNPAIRED
         assert custody.lookup(token) is None
         assert "PORTAL_ADMISSION_REVOKED_DURING_EFFECT" in primary.__notes__
-
-
-def test_redacted_event_backlog_has_explicit_loss_accounting_and_no_private_payload(
-    tmp_path: Path,
-) -> None:
-    with owners(tmp_path) as (_custody, security, _clock, _entropy):
-        for _ in range(129):
-            with (
-                pytest.raises(AdmissionRefusedError) as refused,
-                security.paired_write(facts(), "private-cookie-DATA", WriteMethod.POST),
-            ):
-                pytest.fail("missing CSRF admitted")
-            assert refused.value.event.code is original.RequestRefusal.CSRF_MISSING
-            assert "private-cookie-DATA" not in repr(refused.value)
-        records = security.drain_events()
-        assert len(records) == 128
-        assert security.dropped_events == 1
-        assert security.events() == ()
-        assert all(record.kind == "SECURITY_EVENT" for record in records)
-        assert "private-cookie-DATA" not in repr(records)
 
 
 @pytest.mark.parametrize("rotation", [False, True])
@@ -444,7 +416,6 @@ def test_actual_revocation_at_private_encoding_refuses_committed_reply_without_r
         assert custody.revision() == before[0] + 2
         assert entropy.counter == before[1] + (1 if rotation else 2)
         assert refused.value.event.code is original.RequestRefusal.CSRF_UNPAIRED
-        assert len(security.events()) == 1
         assert observed[0] not in repr(refused.value)
         assert sys.getprofile() is previous
 
@@ -503,7 +474,6 @@ def test_original_metadata_first_refusal_precedes_effect(
             effects += 1
         assert refused.value.event.code is expected
         assert effects == 0
-        assert len(security.events()) == 1
         assert native._dc_files(tmp_path / "native-custody-DATA") == before
         with security.paired_write(facts(csrf=csrf), cookie, WriteMethod.POST):
             pass
@@ -543,7 +513,6 @@ def test_rotation_requires_actual_old_csrf_before_entropy_hash_revision_or_priva
         assert reply is None
         assert refused is not None
         assert refused.event.code is expected
-        assert len(security.events()) == 1
         assert after == before
         assert old_hash_current
 
@@ -575,9 +544,7 @@ def test_lost_raw_recovery_requires_genuine_operator_one_use_repair_without_cook
         with pytest.raises(AdmissionRefusedError) as replayed:
             security.initial_pair(facts(), PAIR_PATH, json.dumps({"code": issued.code}).encode())
         assert replayed.value.event.code is AdmissionReason.PAIR_REPLAYED
-        assert security.revoke_device(
-            facts(csrf=response.csrf), new_cookie, WriteMethod.POST, token_digest(lost_token)
-        )
+        with security.paired_write(facts(csrf=response.csrf), new_cookie, WriteMethod.POST):
+            assert custody.revoke(token_digest(lost_token))
         assert custody.lookup(lost_token) is None
         assert custody.lookup(new_token) is not None
-        assert len(security.events()) == 2

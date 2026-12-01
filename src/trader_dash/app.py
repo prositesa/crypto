@@ -1,8 +1,8 @@
 """Original paired-device HTTP composition; no TCP listener or launch authority.
 
 create_app requires a selected protected Core path and opens existing native
-custody in its lifespan. compose_http_app is the concrete-owner ASGI component;
-ordinary-UID fixtures of it do not qualify production portal1002/deploy1003.
+custody in its lifespan. Ordinary-UID ASGI fixtures stay in tests/support;
+they do not qualify production portal1002/deploy1003.
 The HTTPS launcher owns TLS; the paired market relay owns its native stream lifetime.
 The original six local assets use their own STATIC admission and lifetime.
 """
@@ -1029,11 +1029,6 @@ def _framework(owner: _HTTP | _Runtime) -> FastAPI:
     )
     application.mount("/", owner)
     return application
-
-
-def compose_http_app(security: PortalSecurity, client: PortalCoreClient) -> FastAPI:
-    """Exact-owner ASGI mechanics component, not production PairUnix admission."""
-    return _framework(_HTTP(security, client))
 
 
 def create_app(

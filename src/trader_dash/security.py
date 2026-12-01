@@ -12,7 +12,6 @@ metadata/unique headers and re-enter admission at its real consumption points.
 from __future__ import annotations
 
 import json
-from collections import deque
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -36,7 +35,6 @@ if TYPE_CHECKING:
 PAIR_PATH: Final = "/api/v1/devices/pair"
 CSRF_PATH: Final = "/api/v1/device/csrf"
 MAX_BODY_BYTES: Final = 1024
-_EVENT_BACKLOG: Final = 128
 
 
 class AdmissionReason(StrEnum):
@@ -137,27 +135,9 @@ class PortalSecurity:
             raise _SourceHeldError from None
         self._custody = custody
         self._policy = native_policy
-        self._events: deque[SecurityEvent] = deque(maxlen=_EVENT_BACKLOG)
-        self._dropped_events = 0
-
-    def events(self) -> tuple[SecurityEvent, ...]:
-        """Redacted pending records; the future HTTP owner must publish/drain them."""
-        return tuple(self._events)
-
-    def drain_events(self) -> tuple[SecurityEvent, ...]:
-        values = self.events()
-        self._events.clear()
-        return values
-
-    @property
-    def dropped_events(self) -> int:
-        return self._dropped_events
 
     def _refuse(self, code: RefusalCode) -> NoReturn:
         event = SecurityEvent(code, _status(code))
-        if len(self._events) == _EVENT_BACKLOG:
-            self._dropped_events += 1
-        self._events.append(event)
         raise AdmissionRefusedError(event)
 
     def _metadata(self, facts: retained.RequestFacts, method: WriteMethod) -> None:
@@ -459,20 +439,3 @@ class PortalSecurity:
         except _EXPECTED_SOURCE:
             self._refuse(AdmissionReason.OWNER_HELD)
         raise AssertionError("unreachable")
-
-    def revoke_device(
-        self,
-        facts: retained.RequestFacts,
-        cookie: object,
-        method: WriteMethod,
-        digest: str,
-    ) -> bool:
-        """Ordinary CSRF-protected effect, never reachable through initial pair or rotation."""
-        with self.paired_write(facts, cookie, method):
-            try:
-                changed = self._custody.revoke(digest)
-                if type(changed) is not bool:
-                    raise _SourceHeldError
-            except _EXPECTED_SOURCE:
-                self._refuse(AdmissionReason.OWNER_HELD)
-        return changed

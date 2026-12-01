@@ -193,9 +193,6 @@ class NativeHistory:
             self._failed = True
             raise
 
-    def check_binding(self) -> None:
-        """Composition callers keep this hook; the owner holds no in-process binding census."""
-
     def _current_prefix(self) -> _Prefix:
         if self._failed:
             raise InstallationHistoryError

@@ -16,11 +16,11 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from tests.support.portal_http_app import compose_http_app
 from tests.unit.brain.test_budget import P
 from tests.unit.dash import test_core as native_core
 from tests.unit.dash import test_devices as device_data
 from tests.unit.dash import test_security as native_security
-from trader_dash import app
 from trader_dash.core import PortalCoreClient
 from trader_dash.security import MAX_BODY_BYTES, PAIR_PATH, AdmissionRefusedError
 from trader_domain.brain_portal_view import BrainPortalView
@@ -185,7 +185,7 @@ class HTTPData:
 async def http_data(tmp_path: Path, patch: pytest.MonkeyPatch) -> AsyncIterator[HTTPData]:
     async with native_core.portal_case(tmp_path, patch) as core:
         with native_security.owners(tmp_path) as (custody, security, clock, entropy):
-            application = app.compose_http_app(security, core.client)
+            application = compose_http_app(security, core.client)
             yield HTTPData(
                 application,
                 core,

@@ -4920,9 +4920,6 @@ def _framework(owner: _HTTP | _Runtime) -> FastAPI:
     application.mount("/", owner)
     return application
 
-def compose_http_app(security: PortalSecurity, client: PortalCoreClient) -> FastAPI:
-    return _framework(_HTTP(security, client))
-
 def create_app(
     core_path: Path,
     request_policy: policy.PortalRequestPolicy = policy.DEFAULT_REQUEST_POLICY

@@ -338,7 +338,6 @@ class BoundState:
 
     vault: FileVault
     binding: StateBinding
-    table: PinTable
 
 
 def verify_bound_state(
@@ -390,7 +389,7 @@ def verify_bound_held(
         binding = bound_state(vault, ledger, held.intent, held.pins)
     finally:
         ledger.close()
-    return BoundState(vault, binding, held.table)
+    return BoundState(vault, binding)
 
 
 class InitOwner:

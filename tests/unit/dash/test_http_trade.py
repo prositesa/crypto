@@ -17,6 +17,7 @@ from pydantic import ValidationError
 
 from tests.contract.transport.tls_material import loopback_names, make_ca, make_server_certificate
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.support.portal_http_app import compose_http_app
 from tests.unit.dash import test_http_reads as reads
 from tests.unit.dash.test_http_market_stream import market_http
 from tests.unit.marketdata import hubrig
@@ -285,7 +286,7 @@ async def _wire_scenario(
             origin = f"https://127.0.0.1:{port}"
             policy = PortalRequestPolicy(f"127.0.0.1:{port}", ("127.0.0.1",))
             security = PortalSecurity(value.custody, policy)
-            application = portal_app.compose_http_app(security, value.native.client)
+            application = compose_http_app(security, value.native.client)
             settings = portal_server.ServerSettings("127.0.0.1", port, value.native.path, tmp_path)
             owner = await _start_wire_listener(settings, application, context, listener)
             async with httpx.AsyncClient(
@@ -306,7 +307,7 @@ async def _wire_scenario(
                 listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
                 listener.setblocking(False)  # noqa: FBT003 -- Native nonblocking socket API.
                 native._listen(listener)
-                application = portal_app.compose_http_app(security, value.native.client)
+                application = compose_http_app(security, value.native.client)
                 owner = await _start_wire_listener(settings, application, context, listener)
                 await _wire_reuse(client, retired_owner, phase)
         finally:

@@ -6,7 +6,7 @@ import asyncio
 import json
 from contextlib import asynccontextmanager
 from dataclasses import replace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
@@ -19,17 +19,20 @@ from tests.unit.dash.test_app import resource_runtime
 from tests.unit.dash.test_http_claude import write
 from tests.unit.dash.test_http_disable import PUBLIC_REFUSAL
 from tests.unit.dash.test_http_market_stream import Browser, _retired
+from tests.unit.service import brain_status_fixture as status_data
 from trader_dash import app, core
 from trader_dash.security import AdmissionRefusedError
 from trader_domain import brain_adminwire as aw
-from trader_domain.brain_records import ProviderBookState, ProviderStateRecord
-from trader_domain.brain_wire import BrainReason, SignInState
+from trader_domain.brain_records import DisabledReason, ProviderBookState, ProviderStateRecord
+from trader_domain.brain_status import ProviderDisplay
+from trader_domain.brain_wire import BrainReason, CallOutcome, LinkVerb, SignInState
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
     from pathlib import Path
 
     from trader.sys.service.server import PeerIdentity, PeerSocket
+    from trader_domain.clock import ManualClock
 
 pytestmark = reads.pytestmark
 _WAIT = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
@@ -366,5 +369,78 @@ def test_first_private_signin_event_refuses_bad_native_boundary_before_sse_heade
                 assert value.native.client._signin_channel is None
                 assert not service._writers
                 await _add_account(value, cookie, csrf)
+
+    asyncio.run(run())
+
+
+def test_paired_private_v2_reports_original_auth_method_result_as_unavailable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def run() -> None:
+        status_root = status_data.provision_owned_status_files(tmp_path, monkeypatch)
+        async with reads.http_data(tmp_path, monkeypatch) as value:
+            native = value.native
+            status_owner, _controller = status_data.bind_owner(
+                native.runtime, accounts.model_base(), native.files, status_root
+            )
+            channel = Channel(native.journal)
+            # portal_case borrows the original ManualClock constructed by native.owners.
+            clock = cast("ManualClock", native.runtime.clock)
+            try:
+                cookie, csrf = await value.pair()
+                connected = await status_owner.connect(channel, account=native.account)
+                await native.runtime.start()
+                job = connected.probe(clock)
+                pending = native.runtime.submit(job)
+                async with asyncio.timeout(_WAIT):
+                    dispatched = await channel.sent.get()
+                    assert dispatched.verb is LinkVerb.PROBE_CANARY
+                    assert dispatched.body == job.request
+                    result = connected.answer(
+                        clock,
+                        job,
+                        outcome=CallOutcome.ABSTAIN,
+                        reason=BrainReason.AUTH_METHOD_REFUSED,
+                        output_json=None,
+                        output_sha256=None,
+                    )
+                    receipt = native.runtime.receive(connected.session, result)
+                    assert receipt is not None
+                    assert receipt is await pending
+                assert receipt.result.reason is BrainReason.AUTH_METHOD_REFUSED
+                state = native.runtime.book.state_record(P, native.account)
+                assert state is not None
+                assert state.state is ProviderBookState.DISABLED
+                assert state.disabled_reason is DisabledReason.AUTH_METHOD
+                assert state.cause is BrainReason.AUTH_METHOD_REFUSED
+                assert any(entry.record == state for entry in native.journal.replay())
+                before = value.observation()
+                reply = await reads.exchange(
+                    value.application,
+                    f"{reads.PATH}?account_id={native.account}&projection=private-portal%2Fv2",
+                    cookie=cookie,
+                )
+                assert reply.status == 200
+                assert reply.headers[b"cache-control"] == b"no-store"
+                envelope = json.loads(reply.body)
+                account = next(
+                    row
+                    for row in envelope["view"]["accounts"]
+                    if row["account_id"] == native.account
+                )
+                assert account["last_state"] == {
+                    "state": state.state,
+                    "display": ProviderDisplay.UNAVAILABLE,
+                    "at_utc_ns": state.at_utc_ns,
+                    "cause": state.cause,
+                    "until_utc_ns": state.until_utc_ns,
+                    "disabled_reason": state.disabled_reason,
+                }
+                assert value.observation() == before
+                assert csrf.encode() not in reply.body
+                assert accounts.CODE.encode() not in reply.body
+                assert accounts.ALLOWED_URL.encode() not in reply.body
+            finally:
+                await native.runtime.close()
 
     asyncio.run(run())

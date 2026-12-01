@@ -413,3 +413,35 @@ through a helper's non-exported alias; it now imports the original class explici
 P6 released only its ae34..1a150 two-file type successor; apply-check is clean on the candidate,
 preserving its earlier shell relay retirement. Root claims those hunks and the two composed
 MANIFEST rows before source application. No skip-import waiver or inherited phase GREEN.
+
+
+The second inherited type set is repaired by the exact released two-file ae34..1a150 patch
+`e6f63085270f4a91b3030c7cc2e7e37a07c68c3bf5045a3f30fbdb26cc7ea5cb`.
+There was no context overlap. The actual position_risk blob equals the owner's result; the
+composed shell differs from that owner only by the earlier14-line relay retirement. Exact
+patch reverse-check and independent financial diff review passed. Only the corresponding two
+MANIFEST rows use actual raw Git SHA256 b0fde7fd... and e89d8540.... Temporary outside-repo
+core.autocrlf had produced incorrect CRLF predicted hashes; the application hash guard stopped
+before MF, and erratum2f406db8 preserves that input mistake. No incorrect MF was committed.
+Strict mypy with normal imports on both Guard files plus the repaired TLS test passed0 issues;
+Ruff/check-format passed. Full integrated pre-gate remains required.
+
+The Arabic Claude tile uses the original PortalLastState.display five-category M80 fact,
+separate last-recorded provider/active-account chips and actual recorded times. It preserves
+original QUOTA reset, exact AUTH_METHOD explanation, active terms provenance/stale warning
+and explicit unknown email. It adds no inferred readiness/weights or provider calls. Source
+syntax and asset pins are checked; actual browser callbacks remain unproved.
+
+
+A new paired AUTH_METHOD control uses the original STATUS owner, dispatch and runtime.receive
+to create the actual durable DISABLED/AUTH_METHOD record, then checks the private-v2 HTTP
+projection, read purity and secret redaction. It appends no manufactured journal fact.
+Strict mypy with normal imports on the final test/app/assets/static-test files passed0 issues;
+the original borrowed ManualClock is retained. Runtime execution remains pending.
+
+P9 delivered a real discussion kernel and its maintained-prefix contract. Compatibility
+proposal293fe2f records the missing ordinary-V3 types/tail/binding on the P7 base. Global V3
+record admission stays held: this carrier's budget/health/runtime consumers recognize only
+v1/v2, so decoding v3 alone could silently omit authority facts. No P9 reader/enum/writer
+source has been adopted; P6 must release compatible consumers or a preserved-refusal list
+binding. This source integration dependency remains separate from formal phase acceptance.

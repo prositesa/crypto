@@ -3548,9 +3548,15 @@ class GuardShell:
             if self.b1.get(key) is None:
                 meta = item.meta.get(symbol)
                 terms = item.protection_terms.get(symbol)
-                if meta is None and terms is None:
+                tick = (
+                    terms.tick
+                    if terms is not None
+                    else meta.instrument.tick
+                    if meta is not None
+                    else None
+                )
+                if tick is None:
                     return
-                tick = terms.tick if terms is not None else meta.instrument.tick
                 self.b1.track(Protected(venue=venue, position=current, tick=tick), persist=False)
             else:
                 self.b1.refresh(key, current)
@@ -3796,10 +3802,12 @@ class GuardShell:
                 item.declared[read.symbol] = selected.price
                 item.stars[read.symbol] = selected.price
                 held = self.held_positions(read.venue).get(read.symbol)
-                terms = item.protection_terms.get(read.symbol)
-                if held is None or terms is None:
+                replacement_terms = item.protection_terms.get(read.symbol)
+                if held is None or replacement_terms is None:
                     return False
-                replacement = Protected(venue=read.venue, position=held, tick=terms.tick)
+                replacement = Protected(
+                    venue=read.venue, position=held, tick=replacement_terms.tick
+                )
                 replacement.pending = read.trigger
                 self.b1.track(replacement, persist=False)
                 if not self._star_ack(key, receipt):
@@ -4717,6 +4725,13 @@ class GuardProtectSteps:
                 original = item.positions.get(symbol)
                 meta = item.meta.get(symbol)
                 unknown_stop = symbol in item.uncertain_protect
+                version = (
+                    item.position_revision,
+                    item.positions_at_ns,
+                    item.equity_at_ns,
+                    item.protect_at_ns,
+                )
+                observed_stops = item.stops.get(symbol, ())
             if original is not None and unknown_stop:
                 with shell.runtime.locked():
                     # Keep the position in the census, but do not send or adopt a STOP while

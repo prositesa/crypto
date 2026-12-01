@@ -79,6 +79,9 @@ def protection_terms(venue: Venue, symbol: str, body: bytes) -> ProtectionTerms:
     row = matches[0]
     instrument = normalize_instrument(venue, row)
     multiplier = exact_decimal(instrument.quantity_multiplier)
+    minimum: Decimal | None
+    low: Decimal | None
+    high: Decimal | None
     if venue is Venue.BINANCE:
         if row.get("status") != "TRADING" or not isinstance(row.get("filters"), list):
             raise GuardInputError("native Binance instrument is not trading")
@@ -94,17 +97,17 @@ def protection_terms(venue: Venue, symbol: str, body: bytes) -> ProtectionTerms:
         low = _decimal(price[0].get("minPrice"), "minPrice")
         high = _decimal(price[0].get("maxPrice"), "maxPrice")
     elif venue is Venue.BYBIT:
-        price, lots = row.get("priceFilter"), row.get("lotSizeFilter")
+        price_terms, lot_terms = row.get("priceFilter"), row.get("lotSizeFilter")
         if (
             row.get("status") != "Trading"
-            or not isinstance(price, dict)
-            or not isinstance(lots, dict)
+            or not isinstance(price_terms, dict)
+            or not isinstance(lot_terms, dict)
         ):
             raise GuardInputError("native Bybit instrument terms are unavailable")
-        tick = _decimal(price.get("tickSize"), "tickSize")
-        minimum = _decimal(lots.get("minOrderQty"), "minOrderQty")
-        low = _decimal(price.get("minPrice"), "minPrice")
-        high = _decimal(price.get("maxPrice"), "maxPrice")
+        tick = _decimal(price_terms.get("tickSize"), "tickSize")
+        minimum = _decimal(lot_terms.get("minOrderQty"), "minOrderQty")
+        low = _decimal(price_terms.get("minPrice"), "minPrice")
+        high = _decimal(price_terms.get("maxPrice"), "maxPrice")
     elif venue is Venue.OKX:
         if row.get("state") != "live":
             raise GuardInputError("native OKX instrument is not live")
@@ -196,7 +199,9 @@ def temporary_stop(facts: PositionRiskFacts) -> TemporaryStop:  # noqa: C901, PL
     """
     if not isinstance(facts.side, Side):
         raise GuardInputError("the signed position side is required")
-    if type(facts.entry_basis_proven) is not bool or type(facts.single_leg_proven) is not bool:
+    entry_basis: object = facts.entry_basis_proven
+    single_leg: object = facts.single_leg_proven
+    if type(entry_basis) is not bool or type(single_leg) is not bool:
         raise GuardInputError("entry basis evidence must be boolean")
     if facts.single_leg_proven and not facts.entry_basis_proven:
         raise GuardInputError("a single leg needs its original entry basis")

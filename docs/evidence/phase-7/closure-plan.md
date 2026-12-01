@@ -64,8 +64,12 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
    failed nodes; no inferred cleanup repair. P6 released and the candidate adopted the exact
    ea47347d type adaptation of56e96d7/9c99cc1 in four files; strict mypy with normal imports and
    Ruff pass. This repairs the measured18 inherited type errors without adopting newer clock/
-   cancellation infrastructure. The two P7 export errors and inherited runner-format hunk are
-   already repaired. No Linux leg launched on the original RED pre-gate attempt. Then qualify
+   cancellation infrastructure. A second full pre-gate on eb785 found18 additional inherited
+   Guard errors plus one owned TLS test import; P6's exact ae34..1a150 two-file successor and
+   explicit SupervisorError import repair these, with strict normal-import mypy GREEN on the
+   three affected files. Only the two composed MANIFEST rows changed; the earlier shell relay
+   retirement stays intact. The two P7 export errors and inherited runner-format hunk are
+   already repaired. Neither RED pre-gate launched Linux. Then qualify
    the current component integration through the official workflow, using baseline
    a545b4b38b and exact clean source. Include affected importers plus actual assets, pins,
    scripts and dynamic consumers. Then run `brain-cli-approved-installed`, `brain-b6-composed`
@@ -100,7 +104,11 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
    brain.discussion but refuses it as CAPABILITY_UNAVAILABLE; request a working bounded
    P9 query contract, without inventing a second ledger. Finish affected UI checks and prove browser
    interaction in an approved Linux browser environment. Current Python checks cover backend
-   behavior and asset bytes, not execution of browser callbacks.
+   behavior and asset bytes, not execution of browser callbacks. The Arabic M80 recorded
+   provider/account chips now use the original five-category display fact, original state time,
+   QUOTA reset, terms source/date/stale warning and explicit unknown email; they add no
+   readiness inference. B11 still needs evidence association or one actual x86 kill each for
+   password input, Dash-to-runner bypass and write-without-CSRF controls.
 7. B12 as in deploy/router/README.md, section "B12 dress rehearsal and rollout runbook"; Phase 7
    acceptance covers Claude only (P7-CLOSURE/B12-GEMINI-HALF). Its discussion-room dependency
    is the existing Phase 9 B7/B8/B9 protocol (closing amendment, PLAN line 1976).

@@ -22,6 +22,13 @@
   const CLAUDE_HOSTS = new Set(["claude.ai", "claude.com"]);
   const CLAUDE_PLANS = new Set(["CLAUDE_FREE", "CLAUDE_PRO", "CLAUDE_MAX", "CLAUDE_TEAM", "CLAUDE_ENTERPRISE"]);
   const SWITCH_REASONS = new Set(["BLOCKED", "SIGNED_OUT", "PLAN_CHANGE", "REPLACED", "OTHER"]);
+  const CLAUDE_DISPLAY_LABELS = Object.freeze({
+    CONNECTED: "متصل",
+    AUTH_REQUIRED: "يلزم تسجيل الدخول",
+    UNAVAILABLE: "غير متاح",
+    RATE_LIMITED: "الحصة منتهية",
+    ERROR: "خطأ مؤقت",
+  });
   const SIGNIN_FINAL = new Set(["DONE_OK", "FAILED", "EXPIRED", "CANCELLED"]);
   const SIGNIN_LABELS = Object.freeze({
     STARTING: "بدأ طلب الدخول. بانتظار تعليمات Claude.",
@@ -288,13 +295,51 @@
       ? new Intl.NumberFormat("en-US").format(value) : "غير متاح";
   }
 
-  function momentLabel(value) {
+  function momentLabel(value, timeZone = "Asia/Riyadh") {
     if (typeof value !== "number" || !Number.isFinite(value) || value < 0) return null;
     const date = new Date(Math.trunc(value / 1000000));
     if (!Number.isFinite(date.getTime())) return null;
     return new Intl.DateTimeFormat("ar-SA-u-nu-latn", {
-      timeZone: "Asia/Riyadh", hour: "2-digit", minute: "2-digit", day: "numeric", month: "short",
+      timeZone, hour: "2-digit", minute: "2-digit", day: "numeric", month: "short",
     }).format(date);
+  }
+
+  function utcMomentLabel(value) {
+    const label = momentLabel(value, "UTC");
+    return label === null ? null : label + " UTC";
+  }
+
+  function claudeRecordedState(fact, scope) {
+    const row = node("span", "", "provider-caption");
+    const label = fact && Object.hasOwn(CLAUDE_DISPLAY_LABELS, fact.display)
+      ? CLAUDE_DISPLAY_LABELS[fact.display] : "غير معلوم";
+    row.append(node("span", scope + ": " + label, "chip neutral"));
+    const recorded = momentLabel(fact?.at_utc_ns);
+    if (recorded !== null) row.append(" · سُجّلت في " + recorded);
+    if (fact?.state === "QUOTA") {
+      const reset = utcMomentLabel(fact.until_utc_ns);
+      row.append(reset === null ? " · موعد تجدد الحصة غير معلوم" : " · موعد التجدد المسجّل: " + reset);
+    }
+    if (fact?.disabled_reason === "AUTH_METHOD") {
+      const explanation = node("span", "Subscription integration unavailable through an officially supported mechanism.", "provider-caption");
+      explanation.dir = "ltr";
+      explanation.lang = "en";
+      row.append(explanation, node("span", "دمج الاشتراك غير متاح عبر آلية مدعومة رسميًا.", "provider-caption"));
+    }
+    return row;
+  }
+
+  function claudeTile(caption, view) {
+    const active = view.accounts.find((account) => account.account_id === view.active);
+    caption.replaceChildren();
+    if (view.providerState !== null || !view.active) {
+      caption.append(claudeRecordedState(view.providerState, "آخر حالة للمزوّد"));
+    }
+    if (view.active) caption.append(claudeRecordedState(active?.last_state, "آخر حالة للحساب المفعّل"));
+    const terms = node("span", "", "provider-caption");
+    if (active) appendClaudeTerms(terms, active);
+    else terms.textContent = "شروط الحساب المفعّل غير معلومة.";
+    caption.append(terms);
   }
 
   function render(view) {
@@ -317,21 +362,16 @@
       heading.dir = "auto";
       const details = node("div", "", "account-meta");
       details.append(node("span", "الخطة: " + (account.plan === null ? "غير مسجّلة" : text(account.plan))));
-      details.append(node("span", "حالة الشروط: " + text(account.terms.status)));
-      if (state.provider === CLAUDE) appendClaudeTerms(details, account);
+      const claude = state.provider === CLAUDE;
+      if (claude) appendClaudeTerms(details, account);
+      else details.append(node("span", "حالة الشروط: " + text(account.terms.status)));
       details.append(node("span", account.account_id === view.active ? "الحساب المفعّل" : "حساب مسجّل"));
       if (account.removed_utc_ns !== null) details.append(node("span", "أُزيل الحساب"));
-      details.append(node("span", "آخر سجل: " + (account.last_state ? text(account.last_state.display) : "لا يوجد")));
-      row.append(heading, details, node("p", "الهوية الحالية غير معلومة؛ آخر سجل لا يثبت الجاهزية.", "muted small"));
-      if (state.provider === CLAUDE) {
-        if (account.last_state?.display === "UNAVAILABLE" && account.last_state.disabled_reason === "AUTH_METHOD") {
-          const explanation = node("p", "Subscription integration unavailable through an officially supported mechanism.", "muted small");
-          explanation.dir = "ltr";
-          explanation.lang = "en";
-          row.append(explanation);
-        }
-        if (account.removed_utc_ns === null) row.append(claudeAccountButtons(account.account_id, view));
-      }
+      if (claude) details.append(claudeRecordedState(account.last_state, "آخر حالة مسجّلة"));
+      else details.append(node("span", "آخر سجل: " + (account.last_state ? text(account.last_state.display) : "لا يوجد")));
+      const identity = claude ? "البريد الإلكتروني: غير معروف" : "الهوية الحالية غير معلومة؛ آخر سجل لا يثبت الجاهزية.";
+      row.append(heading, details, node("p", identity, "muted small"));
+      if (claude && account.removed_utc_ns === null) row.append(claudeAccountButtons(account.account_id, view));
       return row;
     });
     elements["account-select"].replaceChildren(...options);
@@ -341,8 +381,13 @@
     elements["account-page"].textContent = "الحسابات المعروضة: " + count(view.accounts.length)
       + " · الإجمالي: " + count(view.total) + (view.nextAfter ? " · توجد صفحة تالية" : "");
     for (const tile of elements["provider-grid"].querySelectorAll("button")) {
-      tile.querySelector(".provider-caption").textContent = tile.dataset.provider === state.provider
-        ? "قُرئ العرض · الجاهزية غير متحققة" : "لم يُقرأ الآن";
+      const caption = tile.querySelector(".provider-caption");
+      if (tile.dataset.provider === CLAUDE && state.provider === CLAUDE) {
+        claudeTile(caption, view);
+      } else {
+        caption.textContent = tile.dataset.provider === state.provider
+          ? "قُرئ العرض · الجاهزية غير متحققة" : "لم يُقرأ الآن";
+      }
     }
     elements["device-state"].textContent = "قُبلت قراءة الجهاز الحالية";
     controls();
@@ -351,10 +396,11 @@
   function appendClaudeTerms(details, account) {
     const terms = account.terms;
     details.append(
-      node("span", "مصدر الشروط: " + text(terms.source)),
+      node("span", "حالة الشروط: " + text(terms.status), "chip neutral"), " ",
+      node("span", "مصدر الشروط: " + text(terms.source)), " ",
       node("span", "تاريخ مراجعة الشروط: " + text(terms.checked_utc)),
     );
-    if (terms.warn === true) details.append(node("span", "مراجعة الشروط قديمة", "chip neutral"));
+    if (terms.warn === true) details.append(" ", node("span", "مراجعة الشروط قديمة", "chip neutral"));
   }
 
   function claudeButton(label, onClick) {
@@ -416,7 +462,7 @@
     reason.required = switching;
     elements["claude-reason-field"].hidden = !switching;
     const quota = switching && currentView.active ? quotaReset(currentView, previous) : undefined;
-    const reset = momentLabel(quota);
+    const reset = utcMomentLabel(quota);
     elements["claude-quota-warning"].hidden = quota === undefined;
     elements["claude-quota-reset"].textContent = quota === undefined ? ""
       : (reset ? "موعد التجدد المسجّل: " + reset : "موعد التجدد غير معلوم.");

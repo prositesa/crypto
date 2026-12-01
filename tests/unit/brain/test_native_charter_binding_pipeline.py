@@ -21,7 +21,7 @@ from tests.safebox.attestd.test_execution import Pipes
 from tests.safebox.attestd.test_slots import profiles
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.brain import record_builders as old
-from tests.unit.brain.test_budget import P, policy
+from tests.unit.brain.test_budget import P, enabled, policy
 from tests.unit.brain.test_invocation_runtime import dispatch, forecast_job, session
 from tests.unit.brain.test_runtime import Channel
 from tests.unit.service.test_brain_account_context import IdentityData
@@ -107,6 +107,7 @@ class CoreExport:
 
 
 def exported_call(journal: BrainJournal, clock: ManualClock, files: Path) -> CoreExport:
+    enabled(journal, clock)
     journal.append(old.sample_records()[RecordKind.CYCLE_STARTED])
     job = forecast_job()
     row = dispatch(job, clock)

@@ -32,6 +32,7 @@ _SCHEMA = (
         "CREATE TABLE IF NOT EXISTS guard_economic_entry ("
         "venue TEXT NOT NULL, segment TEXT NOT NULL, symbol TEXT NOT NULL, "
         "client_id TEXT NOT NULL, arming INTEGER NOT NULL, ledger_seq INTEGER NOT NULL, "
+        "declared_stop TEXT, "
         "PRIMARY KEY (venue,segment,symbol,client_id))"
     ),
     (
@@ -447,56 +448,71 @@ class EconomicStore:
         with ledger.transaction() as tx:
             for statement in _SCHEMA:
                 tx.change(statement)
+            columns = {row[1] for row in tx.rows("PRAGMA table_info(guard_economic_entry)")}
+            if "declared_stop" not in columns:
+                tx.change("ALTER TABLE guard_economic_entry ADD COLUMN declared_stop TEXT")
 
     def load(self, venue: Venue) -> EconomicSnapshot | None:
         with self._ledger.transaction() as tx:
             return _current(tx, venue)
 
     def entry_signing(
-        self, venue: Venue, segment: str, symbol: str, client_id: str, *, arming: bool
+        self, venue: Venue, segment: str, symbol: str, client_id: str, *, arming: bool,
+        declared_stop: Decimal | None = None,
     ) -> None:
         """Persist original entry lineage through the existing guard hook before any signature."""
         if not all((segment, symbol, client_id)):
             raise EconomicStateError("an owned entry needs its original scope and lineage")
+        if declared_stop is not None and (not declared_stop.is_finite() or declared_stop <= 0):
+            raise EconomicStateError("an original declared stop must be positive")
+        stop = None if declared_stop is None else str(declared_stop)
         values = (venue.value, segment, symbol, client_id)
         with self._ledger.transaction() as tx:
             rows = tx.rows(
-                "SELECT arming FROM guard_economic_entry "
+                "SELECT arming,declared_stop FROM guard_economic_entry "
                 "WHERE venue=? AND segment=? AND symbol=? AND client_id=?",
                 values,
             )
             if rows:
-                if rows[0][0] != int(arming):
+                if rows[0] != (int(arming), stop):
                     raise EconomicStateError("original entry lineage changed")
                 return
-            sequence = tx.record(
-                LedgerKind.GUARD_ENTRY,
-                {
+            fields: dict[str, object] = {
                     "venue": venue.value,
                     "segment": segment,
                     "symbol": symbol,
                     "client_id": client_id,
                     "arming": arming,
-                },
-            )
+                }
+            if stop is not None:
+                fields["declared_stop"] = stop
+            sequence = tx.record(LedgerKind.GUARD_ENTRY, fields)
             tx.change(
                 "INSERT INTO guard_economic_entry "
-                "(venue,segment,symbol,client_id,arming,ledger_seq) VALUES (?,?,?,?,?,?)",
-                (*values, int(arming), sequence),
+                "(venue,segment,symbol,client_id,arming,ledger_seq,declared_stop) VALUES (?,?,?,?,?,?,?)",
+                (*values, int(arming), sequence, stop),
             )
 
     def entry_arming(self, venue: Venue, segment: str, symbol: str, client_id: str) -> bool | None:
         """The original committed entry lineage; a reducer inherits its actual owned inventory."""
+        entry = self._entry_meta(venue, segment, symbol, client_id)
+        return None if entry is None else entry[0]
+
+    def entry_stop(self, venue: Venue, segment: str, symbol: str, client_id: str) -> Decimal | None:
+        entry = self._entry_meta(venue, segment, symbol, client_id)
+        return None if entry is None else entry[1]
+
+    def _entry_meta(self, venue: Venue, segment: str, symbol: str, client_id: str) -> tuple[bool, Decimal | None] | None:
         with self._ledger.transaction() as tx:
             rows = tx.rows(
-                "SELECT e.arming,l.kind,l.fields FROM guard_economic_entry AS e "
+                "SELECT e.arming,l.kind,l.fields,e.declared_stop FROM guard_economic_entry AS e "
                 "LEFT JOIN ledger AS l ON l.seq=e.ledger_seq "
                 "WHERE e.venue=? AND e.segment=? AND e.symbol=? AND e.client_id=?",
                 (venue.value, segment, symbol, client_id),
             )
         if not rows:
             return None
-        arming, kind, fields = rows[0]
+        arming, kind, fields, stop = rows[0]
         if (
             type(arming) is not int
             or arming not in (0, 1)
@@ -511,9 +527,14 @@ class EconomicStore:
             "client_id": client_id,
             "arming": bool(arming),
         }
+        if stop is not None:
+            expected["declared_stop"] = stop
         if _load(fields) != expected:
             raise EconomicStateError("original entry lineage differs")
-        return bool(arming)
+        declared = None if stop is None else _required_decimal(stop)
+        if declared is not None and declared <= 0:
+            raise EconomicStateError("original declared stop is unavailable")
+        return bool(arming), declared
 
     def day_result(self, venue: Venue, day: int) -> tuple[Fraction, Fraction]:
         """Exact closed-net and FAST cash; valid only with a known complete checkpoint."""

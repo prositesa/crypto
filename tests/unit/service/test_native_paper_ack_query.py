@@ -12,7 +12,6 @@ from trader.store.audit_db import AuditLog
 from trader.store.repos.events import OutboxEvent, read_events
 from trader.store.repos.paper_risk import (
     PAPER_PRIMARY_EFFECT_COMPLETION_V2_KIND,
-    PAPER_RISK_EVENT_KIND,
     PaperPrimaryEffectCompletionV2,
     PaperRiskEvent,
 )
@@ -58,7 +57,7 @@ def _assert_ack_query_full(rows: tuple[OutboxEvent, ...], key: DispatchKey) -> N
             completions.append(
                 (row, PaperPrimaryEffectCompletionV2.from_bytes(canonical_bytes(row.payload)))
             )
-        if row.kind != PAPER_RISK_EVENT_KIND:
+        if row.kind != "PAPER_RISK_PUBLICATION_V2":
             continue
         event = PaperRiskEvent.model_validate_json(canonical_bytes(row.payload), strict=True)
         if event.plan_origin_json is None:

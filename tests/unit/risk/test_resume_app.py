@@ -1223,3 +1223,10 @@ def test_the_driver_takes_exact_collaborators_and_ports() -> None:
 def test_resume_conditions_take_exact_values(fields: dict[str, object]) -> None:
     with pytest.raises(TypeError):
         ResumeConditions(**cast("dict[str, Any]", fields))
+
+
+def test_resume_trip_values_and_audit_failure_reason() -> None:
+    assert TripKind.DRAWDOWN.value == "DRAWDOWN"
+    assert TripKind.DATA_OUTAGE.value == "DATA_OUTAGE"
+    assert TripKind.LOSS_VELOCITY.value == "LOSS_VELOCITY"
+    assert AUDIT_FAILED == "the audit write failed; nothing was published"

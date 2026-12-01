@@ -1050,7 +1050,9 @@ def test_a_fast_entry_needs_its_own_concurrent_room_without_foreign_financial_st
     assert answer.verdict.decision in APPROVED
     assert verified(case, answer, foreign)
     own_full = replace(full, uses=(FastUse(venue=BINANCE, trades=2, day_loss_usd=D(0)),))
-    assert codes(judged(case, scope(case, fast=own_full))) == (RiskCode.LIMIT_OPEN_POSITIONS,)
+    assert codes(judged(case, scope(case, fast=own_full))) == (
+        RiskCode("RISK.LIMIT_OPEN_POSITIONS"),
+    )
     lost = replace(full, uses=(FastUse(venue=BYBIT, trades=1, day_loss_usd=D(220)),))
     foreign_loss = scope(case, fast=lost)
     answer = judged(case, foreign_loss)
@@ -1797,3 +1799,7 @@ def test_a_protection_widening_is_judged_on_both_layers() -> None:
     approved = judged(tight, scope(tight))
     assert approved.protection_approval is not None
     assert verified(tight, approved, scope(tight))
+
+
+def test_fast_position_limit_reason_code() -> None:
+    assert RiskCode.LIMIT_OPEN_POSITIONS.value == "RISK.LIMIT_OPEN_POSITIONS"

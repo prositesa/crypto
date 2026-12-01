@@ -60,7 +60,6 @@ from trader_domain.risk_state import RiskPolicy, StateStatus
 from trader_domain.risk_stats import RATIO_QUANTUM
 from trader_domain.venue_models import CancelRequest, OrderStore
 from trader_domain.venue_ports import DispatchToken
-from trader_domain.venue_write_binding import WriteOperation
 from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
@@ -81,11 +80,13 @@ crossing_peer = market_peer.crossing_peer
 __all__ = ["crossing_peer"]
 
 
-def _next_intent(original: TradeIntent, service: NativePaperService, leg: int) -> TradeIntent:
+def _next_intent(
+    original: TradeIntent, service: NativePaperService, observation: int
+) -> TradeIntent:
     assert service.runtime is not None
     document = plain_object(original)
     document["created_utc_ns"] = service.runtime._clock.now_utc_ns()
-    document["leg"] = leg
+    document["trigger_ref"] = f"{original.trigger_ref}-observation-{observation}"
     return TradeIntent.model_validate_json(canonical_bytes(document), strict=True)
 
 
@@ -360,7 +361,7 @@ def test_actual_protective_close_updates_performance_once_across_state_full_and_
                             )
                             assert prepared.verdict is SettingsVerdict.READY
                             assert prepared.code is None
-                            assert WriteOperation.LEVERAGE in prepared.writes
+                            assert "LEVERAGE" in {op.value for op in prepared.writes}
                             deadline = (
                                 rig.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
                             )

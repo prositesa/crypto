@@ -696,3 +696,11 @@ def test_a_fast_summary_from_another_venue_never_creates_an_aggregate_trip() -> 
     mirrored = mirror_guard(bybit, facts, now_ns=NOW).state
     assert mirrored.trip(TripKind.FAST_TOTAL_LOSS, TripSource.GUARD) is None
     assert mirrored.trip(TripKind.FAST_LOSS, TripSource.GUARD) is None
+
+
+def test_kill_switch_trip_values_and_utc_day_length() -> None:
+    assert HumanResumeKind.STOP_LIVE.value == "STOP_LIVE"
+    assert TripKind.ENGINE_FAULT.value == "ENGINE_FAULT"
+    assert TripKind.RECON_UNRESOLVED.value == "RECON_UNRESOLVED"
+    assert TripKind.LIQUIDATION.value == "LIQUIDATION"
+    assert DAY_NS == 86_400_000_000_000

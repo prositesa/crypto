@@ -76,7 +76,7 @@ if TYPE_CHECKING:
     from trader.sys.service.paper_financial_source import NativePaperFinancialSource
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader_domain.clock import Clock
-    from trader_domain.paper_financial import PaperNativeProjection
+    from trader_domain.paper_financial import PaperFinancialCut, PaperNativeProjection
     from trader_domain.paper_ports import PaperEngineRecord
     from trader_domain.risk_records import RiskEventRecord, RiskStateRecord
     from trader_domain.venues import MarginModel
@@ -853,6 +853,18 @@ def _income(observed: NativePaperRecoveryObservation, scope: RiskScope) -> tuple
     return tuple(sorted(rows, key=lambda row: (row.event_time_ms, row.transaction_id)))
 
 
+def _liquidation_reviewed(state: RiskState, financial: PaperFinancialCut) -> bool:
+    liquidation = state.trip(TripKind.LIQUIDATION)
+    return liquidation is not None and any(
+        fill.liquidation and fill.utc_ns >= liquidation.started_ns
+        for row in financial.states
+        for engine in row.engines
+        if engine.quantity == 0
+        and (state.scope.venue is None or engine.profile.key.venue is state.scope.venue)
+        for fill in engine.fills
+    )
+
+
 def recovery_book_facts(
     observed: NativePaperRecoveryObservation,
 ) -> tuple[tuple[RiskScope, BookFacts], ...]:
@@ -921,7 +933,11 @@ def recovery_book_facts(
                     ),
                     engine_restart_checked=True,
                     reconciliation_corrected=True,
-                    liquidation_reviewed=True,
+                    liquidation_reviewed=(
+                        not observed.pending_effects
+                        and not observed.unresolved_dispatches
+                        and _liquidation_reviewed(state, financial)
+                    ),
                     risk_policy=observed.risk_policy,
                     outcomes=observed.outcomes or (),
                     closed_equity=_closed_equity(observed, state.scope),
@@ -1100,18 +1116,7 @@ def _observe_current_states(
             )
         closed = _closed_equity(observed, state.scope)
         state = _kelly_updated(state, observed, closed)
-        liquidation = state.trip(TripKind.LIQUIDATION)
-        reviewed = (
-            reconciled
-            and liquidation is not None
-            and any(
-                fill.liquidation and fill.utc_ns >= liquidation.started_ns and engine.quantity == 0
-                for row in financial.states
-                for engine in row.engines
-                for fill in engine.fills
-                if state.scope.venue is None or engine.profile.key.venue is state.scope.venue
-            )
-        )
+        reviewed = reconciled and _liquidation_reviewed(state, financial)
         transitions.append(
             evaluate_trips(
                 state,

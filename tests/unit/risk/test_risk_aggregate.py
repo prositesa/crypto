@@ -710,7 +710,7 @@ def test_fast_commitments_are_counted_only_on_the_selected_venue() -> None:
     assert refusals(fast, fast=own_full) == (
         AggregateRefusal(AggregateRule.FAST_POSITIONS, (VenueId.OKX,)),
     )
-    assert refusals(fast, fast=own_full)[0].code is RiskCode.LIMIT_OPEN_POSITIONS
+    assert refusals(fast, fast=own_full)[0].code is RiskCode("RISK.LIMIT_OPEN_POSITIONS")
     one = budget(uses=(FastUse(venue=VenueId.BYBIT, trades=1, day_loss_usd=D(0)),))
     assert refusals(fast, fast=one) == ()
     # A plan entry (not fast) is outside the fast budget.
@@ -1220,3 +1220,7 @@ def test_kr12_only_allows_the_exact_pure_named_imports(source: str) -> None:
 )
 def test_kr12_pure_imports_never_hide_money_or_foreign_module_imports(source: str) -> None:
     assert _forbidden_imports(source)
+
+
+def test_fast_position_limit_reason_code() -> None:
+    assert RiskCode.LIMIT_OPEN_POSITIONS.value == "RISK.LIMIT_OPEN_POSITIONS"

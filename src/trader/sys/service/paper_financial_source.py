@@ -7113,11 +7113,12 @@ def _completed_trade_outcomes(
                 )
             record = DispatchRecord.from_body(loads_strict(raw.encode("ascii")))
             if (
-                record.key.purpose is not DispatchPurpose.PRIMARY
+                record.key != leg.dispatch_key
+                or record.key.purpose is not DispatchPurpose.PRIMARY
                 or record.scope.book is not RiskBook.PAPER
                 or record.instrument != row.key
                 or record.client_id != leg.client_order_id
-                or record.trade_id != row.trade_ref
+                or record.trade_id not in {None, row.trade_ref}
                 or record.side is not row.direction
                 or record.quantity is None
                 or record.reduce_only
@@ -7135,11 +7136,18 @@ def _completed_trade_outcomes(
             original = bound_decision_context(binding)
             data = original.payload.decision
             intent = data.intent
+            # A NEW primary is journaled before the trade exists. Its admitted
+            # intent determines the trade ID; an ADD carries that ID explicitly.
+            trade_ref = (
+                "trd_" + intent.intent_id.removeprefix("ti_")
+                if intent.trade_ref == NEW_TRADE
+                else intent.trade_ref
+            )
             if (
                 intent != known.request.intent
                 or original.payload.expected_answer != known.answer
                 or intent.instrument_key != row.key
-                or intent.trade_ref not in {NEW_TRADE, row.trade_ref}
+                or trade_ref != row.trade_ref
                 or (entry_share is None and intent.trade_ref != NEW_TRADE)
                 or approval.side is not row.direction
                 or approval.quantity != verdict.approved_quantity

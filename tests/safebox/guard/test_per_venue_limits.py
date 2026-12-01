@@ -77,7 +77,7 @@ def test_daily_budget_uses_closed_net_and_cannot_be_offset_by_open_profit() -> N
 def test_a_tighter_human_daily_limit_stays_latched_after_same_day_recovery() -> None:
     rig = support.rig()
     runtime, item = rig.runtime, rig.runtime.venues[BN]
-    values = {**runtime.ceilings.values, CeilingKey.DAILY_LOSS: D("0.10")}
+    values = {**runtime.ceilings.values, CeilingKey("DAILY_LOSS"): D("0.10")}
     runtime.ceilings = replace(runtime.ceilings, values=MappingProxyType(values))
     item.record_realized_close(
         RealizedClose(row_id="loss", closed_ns=rig.clock.now_ns, net_usd=D(-20))
@@ -159,7 +159,7 @@ def test_actual_facts_publish_own_fast_step_and_human_clamp_without_foreign_rese
     rig = support.rig(BN, BY)
     runtime = rig.runtime
     runtime.steps = gs.steps_at((BN, BY), fast="0.04")
-    values = {**runtime.ceilings.values, CeilingKey.FAST_DAILY_LOSS: D("0.03")}
+    values = {**runtime.ceilings.values, CeilingKey("FAST_DAILY_LOSS"): D("0.03")}
     runtime.ceilings = replace(runtime.ceilings, values=MappingProxyType(values))
     before = rig.publish().facts
     assert before.venues[BN].fast_step == D("0.03")

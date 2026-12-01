@@ -724,7 +724,7 @@ def test_the_pace_and_the_rest_are_measured_on_the_corrected_clock() -> None:
         now_ns=g.NOW_NS,
         rest_s=86_400,
     )
-    assert [(f.kind, f.flatten) for f in fired] == [(latches.LatchKind.DRAWDOWN, False)]
+    assert [(f.kind.value, f.flatten) for f in fired] == [("DRAWDOWN", False)]
     conditions = {Venue.BINANCE: condition}
     assert machine.expire(g.clock(g.NOW_NS + DAY - SECOND), conditions=conditions)[1] == ()
     assert machine.expire(g.clock(g.NOW_NS + DAY), conditions=conditions)[1] == (Venue.BINANCE,)

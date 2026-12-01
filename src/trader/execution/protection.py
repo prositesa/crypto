@@ -1460,7 +1460,12 @@ class ProtectionDesk:
             await self._checkpoint(cover)
 
     async def on_native_event(
-        self, trade_id: str, event: AlgoEvent | OrderEvent, fills: tuple[VenueFill, ...]
+        self,
+        trade_id: str,
+        event: AlgoEvent | OrderEvent,
+        fills: tuple[VenueFill, ...],
+        *,
+        working_child: OrderRequest | None = None,
     ) -> None:
         """Apply a native owned delivery's actual reductions before reconciliation.
 
@@ -1480,7 +1485,7 @@ class ProtectionDesk:
             if (event.stamp.scope, event.key) != (trade.scope, trade.key):
                 raise ProtectionError("PROTECTION_NATIVE_DELIVERY_SCOPE_CHANGED")
             effects: tuple[AlgoEffect, ...] = ()
-            if type(event) is AlgoEvent:
+            if isinstance(event, AlgoEvent):
                 if algo is None or event.client_algo_id != algo.client_id:
                     raise ProtectionError("PROTECTION_NATIVE_ALGO_OWNER_REQUIRED")
                 algo, effects = apply_algo_evidence(
@@ -1496,7 +1501,7 @@ class ProtectionDesk:
                     ),
                 )
                 order_id = event.child_order_id
-            elif type(event) is OrderEvent:
+            else:
                 order_id = event.order_id
                 if (
                     event.side is trade.entry_side
@@ -1507,8 +1512,6 @@ class ProtectionDesk:
                     raise ProtectionError("PROTECTION_NATIVE_CHILD_FILL_WINDOW_REQUIRED")
                 if cover.closing is None or event.client_id != cover.closing.client_id:
                     algo, effects = await self._native_stop_child(cover, event)
-            else:
-                raise ProtectionError("PROTECTION_NATIVE_DELIVERY_REQUIRED")
             if any(
                 type(fill) is not VenueFill
                 or (fill.scope, fill.key, fill.ownership, fill.order_id)
@@ -1528,11 +1531,72 @@ class ProtectionDesk:
                 received = event.stamp.received_mono_ns
                 if progress is None or received > progress:
                     cover.last_algo_progress_mono_ns = received
+            if working_child is not None:
+                await self._follow_native_stop_child(cover, working_child, order_id, effects)
+                await self._checkpoint(cover)
+                return
             await self._native_confirm_flat(cover)
             await self._act(cover, effects)
             if type(event) is OrderEvent or cover.trade.state is TradeState.CLOSED:
                 await self._verify(cover)
             await self._checkpoint(cover)
+
+    async def _follow_native_stop_child(
+        self,
+        cover: Cover,
+        child: OrderRequest,
+        order_id: str | None,
+        effects: tuple[AlgoEffect, ...],
+    ) -> None:
+        """The exchange is executing the original stop; do not place a replacement."""
+        trade, algo = cover.trade, cover.algo
+        if (
+            algo is None
+            or algo.state is not AlgoState.TRIGGERED
+            or algo.child_order_id != order_id
+            or child.dispatch_key != algo.request.dispatch_key
+            or child.client_id != algo.client_id
+            or not child.reduce_only
+            or child.side is trade.entry_side
+        ):
+            raise ProtectionError("PROTECTION_NATIVE_WORKING_CHILD_REQUIRED")
+        if any(effect.kind is AlgoEffectKind.VERIFY_ALGO for effect in effects):
+            result = await self._reads.algo_by_client_id(
+                algo.key, algo.client_id, deadline_ns=self._deadline()
+            )
+            if (
+                not result.outcome.data_trustworthy
+                or type(result.snapshot) is not VenueAlgo
+                or result.snapshot.status is not AlgoStatus.TRIGGERED
+                or result.snapshot.child_order_id != order_id
+            ):
+                raise ProtectionError("PROTECTION_NATIVE_WORKING_CHILD_REQUIRED")
+            algo, follow = apply_algo_evidence(
+                algo,
+                AlgoEvidence(
+                    EvidenceSource.QUERY,
+                    algo.scope,
+                    algo.key,
+                    algo.family,
+                    algo.client_id,
+                    self._now(),
+                    result=result,
+                    ack_semantics=cover.binding.capabilities.ack_semantics,
+                ),
+            )
+            effects = tuple(e for e in effects if e.kind is not AlgoEffectKind.VERIFY_ALGO) + follow
+        if not effects or any(
+            effect.kind is not AlgoEffectKind.FOLLOW_ENGINE_ORDER or effect.order_id != order_id
+            for effect in effects
+        ):
+            raise ProtectionError("PROTECTION_NATIVE_WORKING_CHILD_REQUIRED")
+        if trade.state is TradeState.OPEN_PROTECTED:
+            trade, _ = trade_step(
+                trade, TradeCommandEvidence(TradeAction.CLOSE, child, self._now(), None)
+            )
+        if trade.state is not TradeState.CLOSING or trade.closing_client_id != child.client_id:
+            raise ProtectionError("PROTECTION_NATIVE_CLOSING_TRADE_REQUIRED")
+        cover.trade, cover.algo, cover.status = trade, algo, ProtectionStatus.PENDING
 
     async def _native_confirm_flat(self, cover: Cover) -> None:
         if cover.trade.open_quantity != 0 or cover.trade.state is TradeState.CLOSED:

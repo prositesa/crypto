@@ -1170,6 +1170,55 @@ def check_delivery_consumption_owner(
     _check_delivery_owner_data(paper, writer, record, saved, event_ordinal, image, current)
 
 
+def _check_working_stop_child(
+    writer: WriterConnection, image: _CheckpointImage, record: DispatchRecord, current: PaperSaved
+) -> None:
+    """Consume observed child progress without discharging a PRIMARY protection effect."""
+    trade, algo = image.trade, image.algo
+    if (
+        algo is None
+        or algo.state is not AlgoState.TRIGGERED
+        or algo.pending_op is not PendingOp.NONE
+        or algo.child_order_id is None
+        or algo.request.dispatch_key != record.key
+        or algo.request.algo_type is not AlgoType.STOP_MARKET
+        or algo.request.working_type is not WorkingType.MARK_PRICE
+        or algo.request.price_protect
+        or algo.request.trigger_price != trade.stop.trigger_price
+        or record.key.purpose is not DispatchPurpose.PROTECT_STOP
+        or trade.state is not TradeState.CLOSING
+        or trade.closing_client_id != record.client_id
+        or trade.open_quantity <= 0
+    ):
+        raise AuditIntegrityError("PAPER_PROTECTION_WORKING_STOP_CHILD_REQUIRED")
+    engine = _checkpoint_engine(writer, image, current)
+    _check_cover_position(writer, image, current.transition.fills, engine)
+    parents = tuple(row for row in read_items(writer, engine.algos) if row.algo_id == algo.algo_id)
+    children = tuple(
+        row for row in read_items(writer, engine.orders) if row.order_id == algo.child_order_id
+    )
+    if len(parents) != 1 or len(children) != 1:
+        raise AuditIntegrityError("PAPER_PROTECTION_WORKING_STOP_CHILD_REQUIRED")
+    parent, child = parents[0], children[0]
+    open_quantity = Fraction(trade.open_quantity)
+    if (
+        parent.request != algo.request.model_copy(update={"envelope": None})
+        or parent.status is not AlgoStatus.TRIGGERED
+        or parent.child_order_id != child.order_id
+        or child.ownership is not Ownership.OWN
+        or child.status not in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}
+        or child.request.dispatch_key != record.key
+        or child.request.client_id != record.client_id
+        or not child.request.reduce_only
+        or child.request.side is trade.entry_side
+        or child.executed_quantity != algo.engine_cumulative_quantity
+        or Fraction(child.request.quantity) - Fraction(child.executed_quantity) < open_quantity
+        or Fraction(engine.quantity)
+        != (open_quantity if trade.entry_side is Side.BUY else -open_quantity)
+    ):
+        raise AuditIntegrityError("PAPER_PROTECTION_WORKING_STOP_CHILD_REQUIRED")
+
+
 def _check_delivery_owner_data(
     paper: PaperRepository,
     writer: WriterConnection,
@@ -1185,6 +1234,9 @@ def _check_delivery_owner_data(
     if record != _delivery_record(paper, writer, key):
         raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_DELIVERY_DISPATCH_CHANGED")
     _check_delivery_parent(writer, image, record, saved, event)
+    if image.status == "PENDING" and not image.unsettled:
+        _check_working_stop_child(writer, image, record, current)
+        return
     if image.unsettled or image.status not in {"VERIFIED", "FLAT"}:
         raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_EFFECTS_STILL_PENDING")
     _check_checkpoint_cover(

@@ -367,3 +367,8 @@ def test_resume_model_is_pure() -> None:
         isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "open"
         for node in ast.walk(tree)
     )
+
+
+def test_human_stop_wire_values() -> None:
+    assert HumanResumeKind.STOP_LIVE.value == "STOP_LIVE"
+    assert HumanResumeKind.TOTAL_LOSS.value == "TOTAL_LOSS"

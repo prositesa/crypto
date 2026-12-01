@@ -51,6 +51,7 @@ from trader.config.keys import (
 )
 from trader.execution.dispatch import send_window
 from trader.execution.engine import ExecStatus
+from trader.recon.recovery import restore_book
 from trader.risk.inputs import RepositoryClock
 from trader.risk.memory_store import AdmissionStamp
 from trader.risk.native_paper import (
@@ -73,6 +74,7 @@ from trader.sys.service.paper_recovery import (
     NativePaperRecoveryCut,
     NativePaperRecoveryObservation,
     NativePaperRecoveryUnavailableError,
+    _liquidation_reviewed,
     _observe_current_states,
     prepare_operating_recovery,
     recovery_book_facts,
@@ -91,11 +93,14 @@ from trader_domain.risk_reservations import ReservationLedger
 from trader_domain.risk_sizing import KellyTerms
 from trader_domain.risk_state import (
     DAY_NS,
+    RiskObservation,
     RiskPolicy,
     RiskState,
     StateStatus,
+    StateTransition,
     TripKind,
     establish_restored,
+    evaluate_trips,
 )
 from trader_domain.venue_ports import DispatchToken
 from trader_domain.venues import VenueId
@@ -479,6 +484,30 @@ async def _reopen_completed_not_sent(
         assert recovered.event_ids[:-1] == expected.event_ids
 
 
+def _trip_liquidation(state: RiskState, now_ns: int) -> RiskState:
+    return evaluate_trips(
+        state,
+        RiskObservation(
+            now_ns=now_ns, equity=state.ledger.equity, active_conditions=(TripKind.LIQUIDATION,)
+        ),
+        RiskPolicy(),
+    ).state
+
+
+def _assert_no_liquidation_release(observed: NativePaperRecoveryObservation) -> None:
+    assert not observed.observe_only
+    original = next(state for state in observed.states if state.scope.venue is VenueId.BINANCE)
+    held = _trip_liquidation(original, observed.corrected_now_ns)
+    trip = held.trip(TripKind.LIQUIDATION)
+    assert trip is not None
+    states = tuple(held if state.scope == original.scope else state for state in observed.states)
+    facts = dict(recovery_book_facts(replace(observed, states=states)))[held.scope]
+    assert facts.reconciled
+    assert not facts.liquidation_reviewed
+    restored = restore_book(StateTransition(state=held), facts=facts)
+    assert restored.state.trip(TripKind.LIQUIDATION) == trip
+
+
 def test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -490,7 +519,10 @@ def test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph(
             ) as chain,
         ):
             key = await _complete_actual_not_sent(chain)
-            return await _actual_completed_s9(active.case, key)
+            with _issued_observations() as (observations, _callers, _reads):
+                result = await _actual_completed_s9(active.case, key)
+            _assert_no_liquidation_release(observations[0])
+            return result
 
     completed = asyncio.run(scenario())
     with system_cases._same_actual_sqlite_store(initial_inputs) as reopened:
@@ -987,6 +1019,40 @@ def test_native_acked_unfilled_entry_never_starts_drawdown_flat_clock(tmp_path: 
             assert trip is not None
             assert trip.flat_since_ns is None
             assert states[1].ledger.hwm_nav.fraction == 1
+
+    asyncio.run(scenario())
+
+
+def test_liquidation_review_uses_original_venue_fill_after_trip_and_reopens_reduced(
+    tmp_path: Path,
+) -> None:
+    async def scenario() -> None:
+        with financial_rig(tmp_path / "liquidation-review", collateral="11.9505") as f:
+            await f.r.venue.balances(deadline_ns=DEADLINE)
+            aggregate, venue = _calculation_baselines(f)
+            await open_position(f)
+            held = _trip_liquidation(venue, f.r.clock.now_utc_ns())
+            assert not _liquidation_reviewed(held, f.account().capture())
+            f.r.inputs.mark = Decimal(80)
+            f.r.inputs.bids = ((Decimal(79), Decimal(100)),)
+            f.r.inputs.asks = ((Decimal(81), Decimal(100)),)
+            f.r.inputs.publish(new_book=True)
+            await f.r.venue.refresh()
+            f.restart()
+            cut = f.account().capture()
+            engine = cut.states[0].engines[0]
+            fill = engine.fills[-1]
+            assert fill.liquidation
+            assert engine.quantity == 0
+            assert fill.price == Decimal(90)
+            assert _liquidation_reviewed(held, cut)
+            assert not _liquidation_reviewed(_trip_liquidation(venue, fill.utc_ns + 1), cut)
+            bybit = venue.model_copy(update={"scope": RiskScope.of_venue(VenueId.BYBIT)})
+            assert not _liquidation_reviewed(_trip_liquidation(bybit, fill.utc_ns), cut)
+            _, recovered = _calculation_observe(f, (aggregate, held), RiskPolicy())
+            assert recovered.trip(TripKind.LIQUIDATION) is None
+            assert recovered.resume_remaining == 5
+            assert recovered.resume_multiplier == Decimal("0.5")
 
     asyncio.run(scenario())
 

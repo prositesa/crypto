@@ -25,6 +25,9 @@ from trader.sys.service import paper_financial_source
 from trader.sys.service import paper_protection_records as records_module
 from trader.sys.service import paper_protection_source as source_module
 from trader.sys.service.paper_protection_records import NativePaperProtectionRecords
+from trader_domain.exchange_models import AlgoStatus, OrderStatus
+from trader_domain.exec_ids import DispatchPurpose
+from trader_domain.user_events import AlgoEvent, OrderEvent
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
@@ -41,6 +44,7 @@ if TYPE_CHECKING:
     from trader_domain.risk_intent import TradeIntent
     from trader_domain.risk_ports import GateAnswer
     from trader_domain.risk_verdict import ApprovedOrderIntent
+    from trader_domain.venue_models import OrderRequest
 
 
 class _NoEntry:
@@ -372,7 +376,9 @@ class NativePaperProtection:
                 captured,
                 owner.desk,
             )
-            await owner.desk.on_native_event(stage.origin.trade_id, event, fills)
+            await owner.desk.on_native_event(
+                stage.origin.trade_id, event, fills, working_child=_working_stop_child(stage, event)
+            )
             # Desk's intermediate checkpoints never consume this delivery. The
             # original Source issues its terminal capture only after processing.
             await source_module.finish_market_stage(stage, captured)
@@ -394,6 +400,35 @@ class NativePaperProtection:
         await source_module.quiesce(owner.binding.source)
         if owner.pending or any(isinstance(result, BaseException) for result in results):
             raise InvalidCommit("PAPER_PROTECTION_PHYSICAL_RETIREMENT_DEBT")
+
+
+def _working_stop_child(
+    stage: source_module._ProtectionStage, event: AlgoEvent | OrderEvent
+) -> OrderRequest | None:
+    """The actual saved request of an exchange-triggered child still working at this event."""
+    data = stage.delivery
+    if data is None:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_DELIVERY_REQUIRED")
+    if isinstance(event, OrderEvent):
+        if event.status not in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}:
+            return None
+        child_id = event.order_id
+    else:
+        if event.status is not AlgoStatus.TRIGGERED or event.child_order_id is None:
+            return None
+        child_id = event.child_order_id
+    return next(
+        (
+            order.request
+            for engine in data.saved.transition.state.engines
+            if engine.profile.key == event.key
+            for order in engine.orders
+            if order.order_id == child_id
+            and order.status in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}
+            and order.request.dispatch_key.purpose is DispatchPurpose.PROTECT_STOP
+        ),
+        None,
+    )
 
 
 async def _retire_protection(

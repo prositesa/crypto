@@ -23,6 +23,7 @@ from trader_domain.clock import ManualClock
 from trader_domain.financial_job_scope import financial_job_scope
 from trader_domain.paper_native_flat import NativeFlatInstrumentGenesis
 from trader_domain.paper_ports import PaperState, PaperTransition
+from trader_domain.risk_ceilings import PaperSteps
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import ReservationLedger
 from trader_domain.venue_core import VenueCore
@@ -111,7 +112,7 @@ def _before_typed(value: object, annotation: object) -> object:
         return _before_model(value, expected)
     if isinstance(expected, type) and is_dataclass(expected) and type(value) is expected:
         members = fields(value)
-        if type(value) is financial.PaperSteps:
+        if type(value) is PaperSteps:
             assert not value.fast_by_venue
             members = tuple(
                 item for item in members if item.name in {"venues", "fast", "pending", "b3"}

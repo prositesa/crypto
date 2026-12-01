@@ -770,7 +770,7 @@ def test_the_selected_venue_total_loss_stop_still_revokes_its_own_approval() -> 
     _policy(rig, guard=_venue_with(rig.world.policy, total_latch=True).guard)
     answer = _recheck(rig, intent, prior)
     assert answer.approval is None
-    assert RiskCode.GUARD_BLOCKED in answer.verdict.reason_codes
+    assert RiskCode("NTC.GUARD_BLOCKED") in answer.verdict.reason_codes
 
 
 def test_selected_fast_step_rechecks_only_the_actual_fast_entry() -> None:
@@ -791,7 +791,7 @@ def test_missing_selected_fast_step_revokes_its_fast_approval() -> None:
     _policy(rig, guard=_venue_with(rig.world.policy, fast_step=None).guard)
     answer = _recheck(rig, intent, prior)
     assert answer.approval is None
-    assert RiskCode.GUARD_BLOCKED in answer.verdict.reason_codes
+    assert RiskCode("NTC.GUARD_BLOCKED") in answer.verdict.reason_codes
 
 
 def test_complete_replay_context_changes_without_foreign_loss_or_clock_becoming_authority() -> None:
@@ -1898,3 +1898,7 @@ def test_the_engine_is_a_risk_gate_and_refuses_malformed_requests() -> None:
         asyncio.run(rig.engine.recheck(plain_object(intent), prior))  # type: ignore[arg-type]
     with pytest.raises(TypeError):
         asyncio.run(rig.engine.recheck(intent, plain_object(prior)))  # type: ignore[arg-type]
+
+
+def test_guard_block_recheck_reason_code() -> None:
+    assert RiskCode.GUARD_BLOCKED.value == "NTC.GUARD_BLOCKED"

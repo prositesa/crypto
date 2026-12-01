@@ -532,9 +532,7 @@ class VenueGuardFacts:
     def __post_init__(self) -> None:
         step = typing.cast("object", self.fast_step)
         if step is not None and (
-            not isinstance(step, Decimal)
-            or not step.is_finite()
-            or not 0 < step <= 1
+            not isinstance(step, Decimal) or not step.is_finite() or not 0 < step <= 1
         ):
             raise WireError("a known venue FAST step lies in (0, 1]")
 

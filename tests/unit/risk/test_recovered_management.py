@@ -8,9 +8,13 @@ from decimal import Decimal
 import pytest
 
 from tests.unit.brain.management_builders import management_pack, management_request
+from tests.unit.risk.engine_support import entry_case
+from tests.unit.risk.fakes import FakeOperatingReader, FixedClock
 from tests.unit.risk.state_support import state
+from tests.unit.risk.test_collector import _terms
 from tests.unit.risk.test_owned_clock_source import ControlledClock, ControlledSource, _config
 from trader.risk.engine import MemoryEmergencyJournal, PreviewPacket, RiskEngine
+from trader.risk.inputs import RiskCollector
 from trader.risk.memory_store import (
     AdmissionStamp,
     EvaluationRequest,
@@ -22,6 +26,7 @@ from trader.risk.memory_store import (
 )
 from trader.risk.recovered_management import (
     RecoveredRiskPacket,
+    RecoveredRiskUnstampedError,
     recovered_answer,
     recovered_check_record,
 )
@@ -255,6 +260,71 @@ def test_core_utc_backstep_keeps_valid_close_inside_original_native_cap() -> Non
     assert receipt is not None
     assert type(receipt.request.intent) is RecoveredManagementRequest
     assert receipt.request.intent.horizon == horizon
+
+
+@pytest.mark.parametrize("audit_time", [987654, 0])
+def test_unsigned_source_packet_gets_actual_collector_stamp_before_risk_audit(
+    audit_time: int,
+) -> None:
+    request, repository = make_request(), make_repository()
+    unsigned = replace(make_packet(request), audit_utc_ns=None)
+    assert unsigned.audit_utc_ns is None
+    source = Source(lambda packet: replace(packet, audit_utc_ns=None))
+    case = entry_case()
+    clock = FixedClock((audit_time,))
+    collector = RiskCollector(
+        repository,
+        venues={},
+        operating=FakeOperatingReader(),
+        clock=clock,
+        terms=_terms(case[5]),
+        offline_limits=case[2],
+        recovered_source=source,
+    )
+    answer = asyncio.run(RiskEngine(repository, collector).evaluate_recovered(request))
+    assert answer.verdict.decision is VerdictDecision.APPROVED
+    assert clock.reads == source.calls == 1
+    receipt = repository.lookup(EvaluationRequest(request))
+    assert receipt is not None
+    assert receipt.records[0].at_utc_ns == audit_time
+    assert receipt.request.intent == request
+    assert unsigned.audit_utc_ns is None
+
+
+def test_unavailable_actual_collector_clock_cannot_be_replaced_with_unread_zero() -> None:
+    request, repository = make_request(), make_repository()
+    before = repository._capture_root()
+    source = Source(lambda packet: replace(packet, audit_utc_ns=None))
+    case, clock = entry_case(), FixedClock((None,))
+    collector = RiskCollector(
+        repository,
+        venues={},
+        operating=FakeOperatingReader(),
+        clock=clock,
+        terms=_terms(case[5]),
+        offline_limits=case[2],
+        recovered_source=source,
+    )
+    with pytest.raises(RecoveredRiskUnstampedError, match="corrected clock is unavailable"):
+        asyncio.run(RiskEngine(repository, collector).evaluate_recovered(request))
+    assert repository._capture_root() is before
+    assert repository.lookup(EvaluationRequest(request)) is None
+    assert clock.reads == source.calls == 1
+
+
+def test_unsigned_packet_cannot_reach_risk_audit_without_its_collector() -> None:
+    request, repository = make_request(), make_repository()
+    before = repository._capture_root()
+    engine = RiskEngine(repository, Source(lambda packet: replace(packet, audit_utc_ns=None)))
+    with pytest.raises(RecoveredRiskUnstampedError, match="collector audit stamp"):
+        asyncio.run(engine.evaluate_recovered(request))
+    assert repository._capture_root() is before
+    assert repository.lookup(EvaluationRequest(request)) is None
+    assert engine.audit_failures == 0
+    with pytest.raises(RecoveredRiskUnstampedError, match="collector audit stamp"):
+        recovered_answer(
+            request, replace(make_packet(request), audit_utc_ns=None), engine_version="test"
+        )
 
 
 @pytest.mark.parametrize("action", [ReviewV2Action.HOLD, ReviewV2Action.RE_STUDY])

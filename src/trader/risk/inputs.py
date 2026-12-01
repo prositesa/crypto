@@ -40,7 +40,12 @@ from trader.risk.memory_store import (
     is_native_repository,
 )
 from trader.risk.paper_config import NativePaperConfigurationOwner, PaperConfigurationUnavailable
-from trader.risk.recovered_management import RecoveredRiskPacket, RecoveredRiskSource
+from trader.risk.recovered_management import (
+    RecoveredRiskPacket,
+    RecoveredRiskSource,
+    RecoveredRiskUnstampedError,
+    recovered_audit_stamp,
+)
 from trader.risk.stage_a import DecisionBars, StageACapture, capture_stage_a_from_context
 from trader.risk.virtual_account import VirtualGenesisUnavailable, _owned_reading
 from trader_domain.ai_health import AiHealthFacts, AiHealthPort
@@ -1594,7 +1599,9 @@ class RiskCollector:
             and packet.request == request,
             "recovered source answered another request or stamp",
         )
-        return replace(packet, audit_utc_ns=self._reduction_moment())
+        stamped = replace(packet, audit_utc_ns=self._reduction_moment(require_actual=True))
+        recovered_audit_stamp(stamped)
+        return stamped
 
     async def collect_preview(
         self, intent: TradeIntent, expected: AdmissionStamp, *, offline_guard: GuardSelection
@@ -1926,12 +1933,27 @@ class RiskCollector:
             raise CollectorUnavailable("no owned exchange-corrected moment")
         return now
 
-    def _reduction_moment(self) -> int:
+    def _reduction_moment(self, *, require_actual: bool = False) -> int:
         """One read of the owned clock, or the unread moment when it has no usable time: L0
         decides a reduction from the position alone and reads no moment (risk_evaluate.py
-        evaluate), so an unusable clock never refuses it (INV-20)."""
-        now = self._clock.now_utc_ns()
-        return now if type(now) is int and now >= 0 else _UNREAD_MOMENT
+        evaluate), so an unusable clock never refuses it (INV-20). The recovered
+        source boundary alone requests an actual stamp and cannot use that unread value.
+        """
+        try:
+            now = self._clock.now_utc_ns()
+        except Exception as exc:
+            if require_actual:
+                raise RecoveredRiskUnstampedError(
+                    "recovered Risk collector corrected clock is unavailable"
+                ) from exc
+            raise
+        if type(now) is int and now >= 0:
+            return now
+        if require_actual:
+            raise RecoveredRiskUnstampedError(
+                "recovered Risk collector corrected clock is unavailable"
+            )
+        return _UNREAD_MOMENT
 
     def _fee_model(self, book: RiskBook) -> tuple[PaperFeeSelection, int] | None:  # noqa: PLR0911 -- Preserve the original legacy reader and add its explicit native branch.
         """The configured paper fee model of a virtual book (P4:1334): the selection its ACTIVE

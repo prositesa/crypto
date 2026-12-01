@@ -1199,7 +1199,7 @@ def test_named_mutant_turns_its_control_red(
 
 def test_the_builder_values_these_controls_rely_on_are_pinned() -> None:
     # RED if a builder value this file copies or bounds by literal moves.
-    assert builder.MODELS == ("llama3.2:3b", "qwen3.5:2b-q4_K_M", DISTILLED)
+    assert builder.MODELS == ("llama3.2:3b", "gemma4:e4b", DISTILLED)
     approved = builder.PINS[MODEL]
     assert (
         approved.model,
@@ -1446,9 +1446,18 @@ def _qwen_built(root: Path, monkeypatch: pytest.MonkeyPatch) -> Built:
         "format": "gguf",
     }
     vendor = json.dumps(data, separators=(",", ":")).encode("ascii")
-    row = dataclasses.replace(
-        builder.PINS[QWEN_MODEL], manifest_bytes=len(vendor), manifest_sha256=_sha(vendor)
+    # Explicit historical codec injection; this name is not publicly selected.
+    row = builder.ModelPin(
+        QWEN_MODEL,
+        "ollama",
+        "https://registry.ollama.ai/v2/library/qwen3.5/manifests/2b-q4_K_M",
+        len(vendor),
+        _sha(vendor),
+        "Apache-2.0",
+        "qwen35",
+        "Q4_K_M",
     )
+    monkeypatch.setattr(builder, "MODELS", (*builder.MODELS, QWEN_MODEL))
     monkeypatch.setattr(builder, "PINS", MappingProxyType({**builder.PINS, QWEN_MODEL: row}))
     blobs = root / "source" / "blobs"
     blobs.mkdir(parents=True)
@@ -1537,11 +1546,16 @@ class _Tee:
         assert hashlib.sha256(raw).hexdigest() == record.sha256
 
 
-@pytest.mark.parametrize("model", ["llama", "qwen", "distilled"])
+@pytest.mark.parametrize("model", ["llama", "gemma", "distilled", "historical-qwen"])
 def test_private_tee_preserves_all_original_payloads_and_read_only_report(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, model: str
 ) -> None:
-    constructors = {"llama": _built, "qwen": _qwen_built, "distilled": _build_distilled}
+    constructors: Mapping[str, Callable[[Path, pytest.MonkeyPatch], Built]] = {
+        "llama": _built,
+        "gemma": _gemma_built,
+        "historical-qwen": _qwen_built,
+        "distilled": _build_distilled,
+    }
     built = constructors[model](tmp_path, monkeypatch)
     before = verifier.verify_bundle(built.bundle)
     tee = _Tee()
@@ -1560,7 +1574,8 @@ def test_private_tee_preserves_all_original_payloads_and_read_only_report(
             checked.row.model
             == {
                 "llama": "llama3.2:3b",
-                "qwen": "qwen3.5:2b-q4_K_M",
+                "gemma": "gemma4:e4b",
+                "historical-qwen": "qwen3.5:2b-q4_K_M",
                 "distilled": DISTILLED,
             }[model]
         )
@@ -1611,3 +1626,205 @@ def test_private_tee_callback_error_prevents_verified_result(
             )
     finally:
         os.close(descriptor)
+
+
+GEMMA = "gemma4:e4b"
+GEMMA_FROM = "gemma4-validation-20260929:e4b-imatrix-attention-q6-q8-draft2"
+GEMMA_CONFIG = (
+    b'{"model_format":"gguf","model_family":"gemma4","model_families":["gemma4"],'
+    b'"model_type":"7.5B","file_type":"Q4_K_M","renderer":"gemma4",'
+    b'"parser":"gemma4","requires":"0.30.9",'
+    b'"draft":{"model_format":"gguf","architecture":"gemma4-assistant"}}\n'
+)
+GEMMA_LAYERS: Final[Layers] = (
+    (MODEL_TYPE, _gguf(tensors=13, values=7)),
+    ("application/vnd.ollama.image.projector", _gguf(tensors=9, values=5)),
+    ("application/vnd.ollama.image.draft", _gguf(tensors=11, values=6)),
+    (TEMPLATE_TYPE, b"{{ .Prompt }}"),
+    (LICENSE_TYPE, b"synthetic Apache-2.0 licence\n"),
+    (PARAMS_TYPE, b'{"draft_num_predict":3,"temperature":1,"top_k":64,"top_p":0.95}\n'),
+)
+
+
+def _gemma_built(
+    root: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    config: bytes = GEMMA_CONFIG,
+    layers: Layers = GEMMA_LAYERS,
+    edit: Callable[[dict[str, Any]], None] | None = None,
+) -> Built:
+    """Original closed Gemma schema, synthetic GGUFs and no public weight download."""
+    data = {
+        "schemaVersion": 2,
+        "mediaType": MANIFEST_TYPE,
+        "config": _descriptor(CONFIG_TYPE, config),
+        "layers": [
+            {**_descriptor(media, body), **({"from": GEMMA_FROM} if index < 5 else {})}
+            for index, (media, body) in enumerate(layers)
+        ],
+        "runner": "llamacpp",
+        "format": "gguf",
+    }
+    if edit is not None:
+        edit(data)
+    vendor = json.dumps(data, separators=(",", ":")).encode("ascii")
+    row = dataclasses.replace(
+        builder.PINS[GEMMA], manifest_bytes=len(vendor), manifest_sha256=_sha(vendor)
+    )
+    monkeypatch.setattr(builder, "PINS", MappingProxyType({**builder.PINS, GEMMA: row}))
+    blobs = root / "source/blobs"
+    blobs.mkdir(parents=True)
+    for body in (config, *(body for _, body in layers)):
+        (blobs / ("sha256-" + _sha(body))).write_bytes(body)
+    manifest = root / "source/vendor.json"
+    manifest.write_bytes(vendor)
+    output = root / "gemma.tar.gz"
+    builder.build_bundle(GEMMA, manifest, blobs, output)
+    return Built(root, output, gzip.decompress(output.read_bytes()), vendor, config, layers)
+
+
+def test_gemma_roundtrip_preserves_all_original_roles_and_false_runtime_flags(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    built = _gemma_built(tmp_path, monkeypatch)
+    report = verifier.verify_bundle(built.bundle)
+    members = dict(built.members())
+    manifest = json.loads(members["manifest.json"])
+    assert report["model"] == "gemma4:e4b"
+    plan = report["model_store_plan"]
+    assert isinstance(plan, dict)
+    assert len(plan["rows"]) == 8
+    assert members["artifact/manifests/registry.ollama.ai/library/gemma4/e4b"] == built.vendor
+    assert all(members[_blob_name(body)] == body for _, body in built.contents())
+    assert manifest["gguf"] == {"version": 3, "tensor_count": 13, "kv_count": 7}
+    assert manifest["projector_gguf"] == {"version": 3, "tensor_count": 9, "kv_count": 5}
+    assert manifest["draft_gguf"] == {"version": 3, "tensor_count": 11, "kv_count": 6}
+    assert manifest["format"] == "trader.ollama-model-bundle.v1"
+    assert all(
+        manifest[key] is False
+        for key in (
+            "installed_layout_measured",
+            "installed",
+            "loaded",
+            "executed",
+            "signature_verified",
+        )
+    )
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "mlx",
+        "format",
+        "from",
+        "missing-draft",
+        "extra-layer",
+        "params-from",
+        "draft-config",
+        "rootfs",
+    ],
+)
+def test_gemma_builder_accepts_only_the_closed_gguf_child_schema(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    change: str,
+) -> None:
+    def edit(data: dict[str, Any]) -> None:
+        if change == "mlx":
+            data["runner"] = "mlx"
+        elif change == "format":
+            data["format"] = "safetensors"
+        elif change == "from":
+            data["layers"][0]["from"] = "other.gguf"
+        elif change == "missing-draft":
+            data["layers"].pop(2)
+        elif change == "extra-layer":
+            data["layers"].append(_descriptor(TEMPLATE_TYPE, b"extra"))
+        elif change == "params-from":
+            data["layers"][-1]["from"] = GEMMA_FROM
+
+    config = json.loads(GEMMA_CONFIG)
+    if change == "draft-config":
+        config["draft"]["model_format"] = "safetensors"
+    elif change == "rootfs":
+        config["rootfs"] = {"type": "layers", "diff_ids": []}
+    expected = (
+        "GEMMA_CONFIG_FACTS"
+        if change in {"draft-config", "rootfs"}
+        else (
+            "MANIFEST_LAYER_COUNT"
+            if change in {"missing-draft", "extra-layer"}
+            else "MANIFEST_SCHEMA"
+        )
+    )
+    with pytest.raises(builder.QualificationError) as caught:
+        _gemma_built(tmp_path, monkeypatch, config=_canonical(config), edit=edit)
+    assert caught.value.args == (expected,)
+
+
+@pytest.mark.parametrize("role", [0, 1, 2])
+def test_gemma_builder_checks_each_main_projector_and_draft_gguf_header(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    role: int,
+) -> None:
+    layers = list(GEMMA_LAYERS)
+    media, body = layers[role]
+    layers[role] = (media, b"BAD!" + body[4:])
+    with pytest.raises(builder.QualificationError) as caught:
+        _gemma_built(tmp_path, monkeypatch, layers=tuple(layers))
+    assert caught.value.args == ("GGUF_MAGIC",)
+
+
+def test_gemma_verifier_rederives_draft_header_instead_of_trusting_bundle_claim(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    built = _gemma_built(tmp_path, monkeypatch)
+    changed = []
+    for name, content in built.members():
+        updated = content
+        if name == "manifest.json":
+            manifest = json.loads(content)
+            manifest["draft_gguf"]["tensor_count"] = 999
+            updated = _canonical(manifest)
+        changed.append((name, updated))
+    built.bundle.write_bytes(_gzip(_pack(changed)))
+    with pytest.raises(builder.QualificationError) as caught:
+        verifier.verify_bundle(built.bundle)
+    assert caught.value.args == ("BUNDLE_MANIFEST_MISMATCH",)
+
+
+@pytest.mark.parametrize("role", [0, 1, 2])
+def test_gemma_verifier_checks_each_whole_gguf_blob_digest(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    role: int,
+) -> None:
+    built = _gemma_built(tmp_path, monkeypatch)
+    member = _blob_name(built.layers[role][1])
+    changed = [
+        (name, body[:-1] + b"X" if name == member else body) for name, body in built.members()
+    ]
+    built.bundle.write_bytes(_gzip(_pack(changed)))
+    with pytest.raises(builder.QualificationError) as caught:
+        verifier.verify_bundle(built.bundle)
+    assert caught.value.args == ("BLOB_DIGEST",)
+
+
+def test_large_pinned_gemma_member_header_keeps_full_64bit_size_and_exact_tar_bound() -> None:
+    """Actual USTAR framing of the declared size, without creating weight bytes."""
+    size = 5_493_439_296
+    name = "artifact/blobs/sha256-" + "a" * 64
+    member = tarfile.TarInfo(name)
+    member.size, member.mode = size, 0o644
+    header = member.tobuf(tarfile.USTAR_FORMAT, "utf-8", "strict")
+    assert verifier._header(header) == (name, size)
+    stream = verifier._TarStream(bounds=verifier._StreamBounds(1, size + 511))
+    with pytest.raises(verifier.StreamAdmissionError) as caught:
+        stream.feed(header)
+    assert caught.value.args == ("TAR_SIZE",)
+    assert builder.MAX_BLOB_BYTES == 8_589_934_591

@@ -569,12 +569,15 @@ def _qualified(
     builder._strict_json(_json_blob(records, params), builder._PARAMS_JSON)  # noqa: SLF001
     projectors = [layer for layer in layers if layer.media_type == builder.PROJECTOR_MEDIA_TYPE]
     projector = builder._gguf(records[_blob_member(projectors[0])].head) if projectors else None  # noqa: SLF001
+    drafts = [layer for layer in layers if layer.media_type == builder.DRAFT_MEDIA_TYPE]
+    draft = builder._gguf(records[_blob_member(drafts[0])].head) if drafts else None  # noqa: SLF001
     identities: dict[str, builder.Identity] = {}
     return builder._Qualified(  # noqa: SLF001
         MappingProxyType(identities),
         MappingProxyType(facts),
         MappingProxyType(gguf),
         MappingProxyType(projector) if projector is not None else None,
+        MappingProxyType(draft) if draft is not None else None,
     )
 
 
@@ -603,7 +606,10 @@ def _check(records: Mapping[str, _Record]) -> _Verified:
     qualified = _qualified(records, blobs, row)
     expected = builder._bundle_manifest(row, vendor, blobs, qualified)  # noqa: SLF001
     bundle_format = builder.BUNDLE_FORMAT
-    if data.get("format") == _LEGACY_MODEL_FORMAT and model != builder.DISTILLED_MODEL:
+    if data.get("format") == _LEGACY_MODEL_FORMAT and model not in {
+        builder.DISTILLED_MODEL,
+        builder.GEMMA_MODEL,
+    }:
         bundle_format = _LEGACY_MODEL_FORMAT
         expected["format"] = bundle_format
     if builder._canonical(expected) != raw:  # noqa: SLF001

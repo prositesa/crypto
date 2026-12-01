@@ -20,6 +20,8 @@ FIXTURES = Path(__file__).resolve().parents[2] / "fixtures/ollama"
 GENERATE_SHA = "0c566eddcb26af0cac572b923e0772ccda159819606dabf2e3c2abed41cee13a"
 TAGS_SHA = "781011f0a91b78d7003008dc19fe0a9b5c2b4b5a620635f21741bfa3a8e6e192"
 DISTILLED = "hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF:Q4_K_M"
+GEMMA = "gemma4:e4b"
+RETIRED_QWEN = "qwen3.5:2b-q4_K_M"
 
 
 def test_original_role_and_purpose_literals_are_pinned() -> None:
@@ -173,7 +175,8 @@ def test_documented_request_is_exact_and_only_a_candidate() -> None:
     assert hashlib.sha256(encoded).hexdigest() == (
         "eda1676c9a13d929acea4583c4a7eb4d5ecb1adf19f57f9a3c5cfd6e8210acbd"
     )
-    assert ollama.MODELS == ("qwen3.5:2b-q4_K_M", "llama3.2:3b")
+    assert ollama.PREPARED_MODELS == ("llama3.2:3b", DISTILLED, GEMMA)
+    assert ollama.MODELS == ("llama3.2:3b",)
     assert (ollama.BASE_URL, ollama.GENERATE_PATH, ollama.TAGS_PATH) == (
         "http://127.0.0.1:11434",
         "/api/generate",
@@ -195,11 +198,10 @@ def test_local_request_refuses_other_roles(role: Role) -> None:
 
 
 @pytest.mark.parametrize("role", [Role.FORECASTER, Role.SCREENER])
-@pytest.mark.parametrize("model", ["qwen3.5:2b-q4_K_M", "llama3.2:3b"])
-def test_both_approved_models_and_local_roles(role: Role, model: str) -> None:
+def test_source_prepared_llama_and_local_roles(role: Role) -> None:
     assert (
-        json.loads(ollama.generate_body(_call(role=role, model_id=model), _limits()))["model"]
-        == model + ":local"
+        json.loads(ollama.generate_body(_call(role=role), _limits()))["model"]
+        == "llama3.2:3b:local"
     )
 
 
@@ -227,6 +229,8 @@ def test_request_revalidates_unsafe_models_and_wrong_schema() -> None:
         {"model_id": "llama3.2:3b:local"},
         {"model_id": "llama3.2:3b:cloud"},
         {"model_id": DISTILLED},
+        {"model_id": GEMMA},
+        {"model_id": RETIRED_QWEN},
         {"output_schema_id": "brain.decision.v1"},
         {"deadline_utc_ns": True},
         {"role": "FORECASTER"},
@@ -314,11 +318,29 @@ def test_synthetic_tags_are_reported_inventory_only() -> None:
     assert type(ollama.parse_tags(json.dumps(rows).encode())) is ollama.LocalFailure
 
 
-def test_tags_include_only_the_exact_distilled_store_name_without_admitting_it() -> None:
+def test_tags_include_exact_selected_inventory_without_admitting_held_models() -> None:
     data = json.loads(_data("synthetic-tags.json"))
-    original = data["models"][0]
-    for name in (DISTILLED, DISTILLED + ":local", DISTILLED.lower()):
-        data["models"].append({**original, "name": name, "model": name})
+    # Synthetic reported inventory, including Gemma's public descriptor total;
+    # these rows do not claim installation, native rendering or inference.
+    for name, size in (
+        (DISTILLED, 123),
+        (GEMMA, 6_583_656_505),
+        (RETIRED_QWEN, 123),
+        (DISTILLED + ":local", 123),
+        (DISTILLED.lower(), 123),
+        (GEMMA + ":local", 123),
+        (GEMMA + ":cloud", 123),
+        (GEMMA.upper(), 123),
+    ):
+        data["models"].append(
+            {
+                "name": name,
+                "model": name,
+                "modified_at": "2026-12-01T00:00:00Z",
+                "size": size,
+                "digest": "b" * 64,
+            }
+        )
 
     async def exercise() -> None:
         requests: list[str] = []
@@ -336,8 +358,20 @@ def test_tags_include_only_the_exact_distilled_store_name_without_admitting_it()
         ) as adapter:
             inventory = await adapter.tags()
             assert isinstance(inventory, ollama.LocalTags)
-            assert tuple(row.name for row in inventory.models) == ("llama3.2:3b", DISTILLED)
-            for model in (DISTILLED, "llama3.2:3b:local", "llama3.2:3b:cloud"):
+            assert tuple(row.name for row in inventory.models) == ("llama3.2:3b", DISTILLED, GEMMA)
+            assert inventory.models[-1].size == 6_583_656_505
+            for model in (
+                DISTILLED,
+                GEMMA,
+                RETIRED_QWEN,
+                DISTILLED + ":local",
+                DISTILLED.lower(),
+                GEMMA + ":local",
+                GEMMA + ":cloud",
+                GEMMA.upper(),
+                "llama3.2:3b:local",
+                "llama3.2:3b:cloud",
+            ):
                 request = _call().model_copy(update={"model_id": model})
                 assert await adapter.generate(request) == ollama.LocalFailure(
                     BrainReason.INVALID_OUTPUT, "local_request"
@@ -345,6 +379,15 @@ def test_tags_include_only_the_exact_distilled_store_name_without_admitting_it()
         assert requests == ["GET"]
 
     asyncio.run(exercise())
+
+
+@pytest.mark.parametrize("model", [DISTILLED, GEMMA, RETIRED_QWEN])
+@pytest.mark.parametrize("suffix", ["", ":local"])
+def test_unprepared_generation_responses_remain_refused(model: str, suffix: str) -> None:
+    expected = model + suffix
+    assert ollama.parse_generate(_changed(model=expected), expected) == ollama.LocalFailure(
+        BrainReason.INVALID_OUTPUT, "local_envelope"
+    )
 
 
 @pytest.mark.parametrize(
@@ -369,11 +412,12 @@ def test_tags_classifies_mixed_metadata(metadata: dict[str, object], reason: Bra
     ("model", "echo", "accepted"),
     [
         ("llama3.2:3b", "llama3.2:3b:local", True),
-        ("qwen3.5:2b-q4_K_M", "qwen3.5:2b-q4_K_M:local", True),
         ("llama3.2:3b", "llama3.2:3b", False),
         ("llama3.2:3b", "llama3.2:3b:cloud", False),
-        ("llama3.2:3b", "qwen3.5:2b-q4_K_M:local", False),
-        ("qwen3.5:2b-q4_K_M", "qwen3.5:2b-q4_k_m:local", False),
+        ("llama3.2:3b", RETIRED_QWEN + ":local", False),
+        ("llama3.2:3b", DISTILLED + ":local", False),
+        ("llama3.2:3b", GEMMA + ":local", False),
+        ("llama3.2:3b", "Llama3.2:3b:local", False),
     ],
 )
 def test_generation_requires_exact_local_echo(model: str, echo: str, accepted: bool) -> None:

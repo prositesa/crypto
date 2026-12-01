@@ -39,7 +39,7 @@ SOURCE_NAMES: Final = (
 )
 TRANSACTIONS: Final = (
     "llama-install-idempotent",
-    "qwen-install-idempotent",
+    "gemma-install-idempotent",
     "distilled-install-idempotent",
     "foreign-lease-refusal-retry",
     "lease-sync-failure-cleanup",
@@ -50,18 +50,19 @@ TRANSACTIONS: Final = (
 )
 _MODELS: Final = (
     "llama3.2:3b",
-    "qwen3.5:2b-q4_K_M",
+    "gemma4:e4b",
     "hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF:Q4_K_M",
 )
 _MANIFESTS: Final = (
     "manifests/registry.ollama.ai/library/llama3.2/3b",
-    "manifests/registry.ollama.ai/library/qwen3.5/2b-q4_K_M",
+    "manifests/registry.ollama.ai/library/gemma4/e4b",
     "manifests/hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF/Q4_K_M",
 )
 _CONFIG_TYPE: Final = "application/vnd.docker.container.image.v1+json"
 _MANIFEST_TYPE: Final = "application/vnd.docker.distribution.manifest.v2+json"
 _MODEL_TYPE: Final = "application/vnd.ollama.image.model"
 _PROJECTOR_TYPE: Final = "application/vnd.ollama.image.projector"
+_DRAFT_TYPE: Final = "application/vnd.ollama.image.draft"
 _TEMPLATE_TYPE: Final = "application/vnd.ollama.image.template"
 _LICENSE_TYPE: Final = "application/vnd.ollama.image.license"
 _PARAMS_TYPE: Final = "application/vnd.ollama.image.params"
@@ -215,8 +216,9 @@ def _synthetic(model_index: int) -> tuple[bytes, tuple[tuple[str, bytes], ...], 
         )
     elif model_index == 1:
         layers = (
-            (_PROJECTOR_TYPE, _gguf(9, 4)),
             (_MODEL_TYPE, _gguf(7, 5)),
+            (_PROJECTOR_TYPE, _gguf(9, 4)),
+            (_DRAFT_TYPE, _gguf(11, 6)),
             (_TEMPLATE_TYPE, template),
             (_LICENSE_TYPE, licence),
             (_PARAMS_TYPE, b'{"temperature":1}'),
@@ -224,13 +226,14 @@ def _synthetic(model_index: int) -> tuple[bytes, tuple[tuple[str, bytes], ...], 
         config = _json(
             {
                 "model_format": "gguf",
-                "model_family": "qwen35",
-                "model_families": ["qwen35"],
-                "model_type": "1.9B",
+                "model_family": "gemma4",
+                "model_families": ["gemma4"],
+                "model_type": "7.5B",
                 "file_type": "Q4_K_M",
-                "renderer": "qwen3.5",
-                "parser": "qwen3.5",
-                "requires": "0.30.0",
+                "renderer": "gemma4",
+                "parser": "gemma4",
+                "requires": "0.30.9",
+                "draft": {"model_format": "gguf", "architecture": "gemma4-assistant"},
             }
         )
     else:
@@ -272,7 +275,8 @@ def _synthetic(model_index: int) -> tuple[bytes, tuple[tuple[str, bytes], ...], 
     }
     if model_index == 1:
         vendor.update(runner="llamacpp", format="gguf")
-        rows[0]["from"], rows[1]["from"] = "mmproj.gguf", "model.gguf"
+        for row in rows[:-1]:
+            row["from"] = "gemma4-validation-20260929:e4b-imatrix-attention-q6-q8-draft2"
     return config, layers, _json(vendor)
 
 

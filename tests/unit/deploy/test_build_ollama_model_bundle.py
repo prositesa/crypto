@@ -1086,7 +1086,7 @@ def test_approved_pin_is_the_measured_download() -> None:
     # RED if any approved value moves: the PROVENANCE.json local-model row of 2026-11-12 and the
     # measured config facts of its config blob.
     distilled = "hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF:Q4_K_M"
-    assert ("llama3.2:3b", "qwen3.5:2b-q4_K_M", distilled) == builder.MODELS
+    assert ("llama3.2:3b", "gemma4:e4b", distilled) == builder.MODELS
     assert {
         "llama3.2:3b": builder.ModelPin(
             model="llama3.2:3b",
@@ -1098,14 +1098,14 @@ def test_approved_pin_is_the_measured_download() -> None:
             model_family="llama",
             file_type="Q4_K_M",
         ),
-        "qwen3.5:2b-q4_K_M": builder.ModelPin(
-            model="qwen3.5:2b-q4_K_M",
+        "gemma4:e4b": builder.ModelPin(
+            model="gemma4:e4b",
             provider="ollama",
-            source_url="https://registry.ollama.ai/v2/library/qwen3.5/manifests/2b-q4_K_M",
-            manifest_bytes=1088,
-            manifest_sha256="1e2d21a4f03ab9e4a9c1976a4b7e88f21de61d65f2c5485d8fde8942be73f1e7",
+            source_url="https://registry.ollama.ai/v2/library/gemma4/manifests/e4b",
+            manifest_bytes=1552,
+            manifest_sha256="dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c",
             licence="Apache-2.0",
-            model_family="qwen35",
+            model_family="gemma4",
             file_type="Q4_K_M",
         ),
         distilled: builder.ModelPin(
@@ -1340,9 +1340,18 @@ def _qwen_inputs(
     if edit is not None:
         edit(data)
     vendor = json.dumps(data, separators=(",", ":")).encode("ascii")
-    row = dataclasses.replace(
-        builder.PINS[QWEN], manifest_bytes=len(vendor), manifest_sha256=_sha(vendor)
+    # Explicit historical codec fixture; Qwen2B is absent from the selected public catalogue.
+    row = builder.ModelPin(
+        QWEN,
+        "ollama",
+        "https://registry.ollama.ai/v2/library/qwen3.5/manifests/2b-q4_K_M",
+        len(vendor),
+        _sha(vendor),
+        "Apache-2.0",
+        "qwen35",
+        "Q4_K_M",
     )
+    monkeypatch.setattr(builder, "MODELS", (*builder.MODELS, QWEN))
     monkeypatch.setattr(builder, "PINS", MappingProxyType({**builder.PINS, QWEN: row}))
     blobs = root / "blobs"
     blobs.mkdir()
@@ -1353,19 +1362,14 @@ def _qwen_inputs(
     return Inputs(root, manifest, blobs, root / "out.tar.gz", vendor, config, layers)
 
 
-def test_qwen_approved_pin_is_the_original_manifest() -> None:
-    """A moved manifest, family, license or exact mixed-case tag turns this literal pin RED."""
+def test_qwen_historical_codec_is_not_a_selected_public_model() -> None:
+    """Historical codec controls do not restore the retired Qwen2B public selection."""
     assert builder.QWEN_MODEL == QWEN == "qwen3.5:2b-q4_K_M"
-    assert builder.PINS[QWEN] == builder.ModelPin(
-        model="qwen3.5:2b-q4_K_M",
-        provider="ollama",
-        source_url="https://registry.ollama.ai/v2/library/qwen3.5/manifests/2b-q4_K_M",
-        manifest_bytes=1088,
-        manifest_sha256="1e2d21a4f03ab9e4a9c1976a4b7e88f21de61d65f2c5485d8fde8942be73f1e7",
-        licence="Apache-2.0",
-        model_family="qwen35",
-        file_type="Q4_K_M",
-    )
+    assert QWEN not in builder.MODELS
+    assert QWEN not in builder.PINS
+    with pytest.raises(builder.QualificationError) as caught:
+        builder._row(QWEN)
+    assert caught.value.args == ("MODEL_UNKNOWN",)
 
 
 def test_qwen_build_keeps_original_vendor_and_both_gguf_heads(
@@ -1500,7 +1504,70 @@ def test_qwen_projector_control_detects_the_removed_check(
         mutant.__dict__,
     )
     row = dataclasses.replace(
-        mutant.PINS[QWEN], manifest_bytes=len(inputs.vendor), manifest_sha256=_sha(inputs.vendor)
+        builder.PINS[QWEN], manifest_bytes=len(inputs.vendor), manifest_sha256=_sha(inputs.vendor)
     )
+    monkeypatch.setattr(mutant, "MODELS", (*mutant.MODELS, QWEN))
     monkeypatch.setattr(mutant, "PINS", MappingProxyType({**mutant.PINS, QWEN: row}))
     assert _outcome(mutant, inputs, QWEN) == "BUILT"
+
+
+# Original small public metadata only; no GGUF weight bytes or cache dependency.
+GEMMA_ORIGINAL_MANIFEST = (
+    b'{"schemaVersion":2,"mediaType":"application/vnd.docker.distribution.manifest.v2+json"'
+    b',"config":{"mediaType":"application/vnd.docker.container.image.v1+json","digest":"sha'
+    b'256:7ca1ae564b24fefd47da34cc579b906b75024860ed4e5bfbfa6d6cbd9777cee5","size":241},"la'
+    b'yers":[{"mediaType":"application/vnd.ollama.image.model","digest":"sha256:370c2879f17'
+    b'648d337b0ab4e208fdce348e24d1060064e93d7645daafd56d39c","size":5493439296,"from":"gemm'
+    b'a4-validation-20260929:e4b-imatrix-attention-q6-q8-draft2"},{"mediaType":"application'
+    b'/vnd.ollama.image.projector","digest":"sha256:4cb21b935cd7e79daed76f3154e82f2f160ad7a'
+    b'9d8d22cb5f14c7b93d5fb38ba","size":991552256,"from":"gemma4-validation-20260929:e4b-im'
+    b'atrix-attention-q6-q8-draft2"},{"mediaType":"application/vnd.ollama.image.draft","dig'
+    b'est":"sha256:05612e54110f8f68bade01dfcc546cdc6914d11dde0b650a65f263f0f87bbbd2","size"'
+    b':98653280,"from":"gemma4-validation-20260929:e4b-imatrix-attention-q6-q8-draft2"},{"m'
+    b'ediaType":"application/vnd.ollama.image.template","digest":"sha256:b507b9c2f6ca642bff'
+    b'cd06665ea7c91f235fd32daeefdf875a0f938db05fb315","size":13,"from":"gemma4-validation-2'
+    b'0260929:e4b-imatrix-attention-q6-q8-draft2"},{"mediaType":"application/vnd.ollama.ima'
+    b'ge.license","digest":"sha256:7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b19'
+    b'3be85cb2","size":11355,"from":"gemma4-validation-20260929:e4b-imatrix-attention-q6-q8'
+    b'-draft2"},{"mediaType":"application/vnd.ollama.image.params","digest":"sha256:2365fbb'
+    b'6d97bf654fdda0353b7505baa2254c662122cff0f153e4b47e6220ded","size":64}],"runner":"llam'
+    b'acpp","format":"gguf"}'
+)
+GEMMA_ORIGINAL_CONFIG = (
+    b'{"model_format":"gguf","model_family":"gemma4","model_families":["gemma4"],"model_typ'
+    b'e":"7.5B","file_type":"Q4_K_M","renderer":"gemma4","parser":"gemma4","requires":"0.30'
+    b'.9","draft":{"model_format":"gguf","architecture":"gemma4-assistant"}}\n'
+)
+
+
+def test_gemma_exact_original_metadata_and_large_descriptors_are_pinned() -> None:
+    assert len(GEMMA_ORIGINAL_MANIFEST) == 1552
+    assert (
+        _sha(GEMMA_ORIGINAL_MANIFEST)
+        == "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c"
+    )
+    assert len(GEMMA_ORIGINAL_CONFIG) == 241
+    assert (
+        _sha(GEMMA_ORIGINAL_CONFIG)
+        == "7ca1ae564b24fefd47da34cc579b906b75024860ed4e5bfbfa6d6cbd9777cee5"
+    )
+    row = builder._row("gemma4:e4b")
+    blobs = builder._model_manifest(GEMMA_ORIGINAL_MANIFEST, row)
+    assert len(blobs) == 7
+    assert sum(blob.size for blob in blobs) == 6_583_656_505
+    assert [blob.size for blob in blobs[1:4]] == [5_493_439_296, 991_552_256, 98_653_280]
+    assert blobs[5].media_type == "application/vnd.ollama.image.license"
+    assert (blobs[5].size, blobs[5].sha256) == (
+        11355,
+        "7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2",
+    )
+    assert row.licence == "Apache-2.0"
+    assert builder._config_facts(GEMMA_ORIGINAL_CONFIG, blobs[1:], row) == {
+        "model_format": "gguf",
+        "model_family": "gemma4",
+        "file_type": "Q4_K_M",
+        "architecture": None,
+        "os": None,
+    }
+    assert "rootfs" not in json.loads(GEMMA_ORIGINAL_CONFIG)
+    assert builder._retained(blobs[3]) == 24

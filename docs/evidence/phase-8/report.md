@@ -101,8 +101,10 @@ The registry prompt branch contains literal ` .Prompt }}`. The offline builder a
 verifier bind the original namespace, layer types and config.
 The config declares file type `unknown` and lists the projector and template in the
 reverse of manifest order. The adapter can report this candidate's unsuffixed store
-name in `/api/tags`. Generation remains restricted to Qwen 2B and Llama 3B while
-the third candidate awaits an installed prompt check. Cache record
+name in `/api/tags`. After the selected-model correction, the prepared inventory
+is Llama/Jackrong/Gemma; the generation gate keeps Llama only while Jackrong and
+Gemma await native prompt and semantic conformance. Qwen2B is no longer selected.
+Cache record
 `.cache/p8-cli-artifacts/deepseek-v4-pro-qwen3.5-4b-q4_k_m/PROVENANCE.json`,
 SHA256 `582b27a8a1d3bbf3de600603c26edddd10adcbc7408d16fb826350a7fbcd96d3`.
 
@@ -263,7 +265,12 @@ Its GGUF/llamacpp child manifest is pinned separately from the MLX child. The
 6,583,656,505 declared layer/config bytes include a draft model and new exact
 vendor fields; the current closed catalog and 3GiB store bound do not accept it.
 Prepare a closed Gemma row with measured pin-specific bounds, preserving the
-Llama/Jackrong bytes and all operational approval checks. No large weight download,
+Llama/Jackrong bytes and all operational approval checks. The source now contains
+that closed Gemma row and exact vendor schema, with optional draft metadata derived
+from actual streamed GGUF headers. A trusted measured approval must match before
+Gemma may use its exact pin-sized streaming limits; the operational table remains
+empty. The native transaction registration replaces only the former Qwen case with
+Gemma; its new nine-case run and the affected Linux checks are pending. No large weight download,
 installed tree, prompt rendering, inference or resident measurement is claimed.
 
 P6 released the existing supervisor producer hunks to carry genuine retained-job

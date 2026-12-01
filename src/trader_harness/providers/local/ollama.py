@@ -32,8 +32,14 @@ BASE_URL: Final = "http://127.0.0.1:11434"
 GENERATE_PATH: Final = "/api/generate"
 TAGS_PATH: Final = "/api/tags"
 GENERATE_METHOD: Final = "POST"
-MODELS: Final = ("qwen3.5:2b-q4_K_M", "llama3.2:3b")
-_INVENTORY_MODELS: Final = (*MODELS, "hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF:Q4_K_M")
+# Existing source-prepared generation gate, not runtime admission. Jackrong and
+# Gemma stay inventory-only until native prompt and semantic conformance is proved.
+MODELS: Final = ("llama3.2:3b",)
+PREPARED_MODELS: Final = (
+    "llama3.2:3b",
+    "hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF:Q4_K_M",
+    "gemma4:e4b",
+)
 _LOCAL_SUFFIX: Final = ":local"
 MAX_RESPONSE_BYTES: Final = 4 * 1024 * 1024
 MAX_ANSWER_BYTES: Final = 64 * 1024
@@ -344,7 +350,7 @@ def parse_tags(raw: bytes) -> LocalTags | LocalFailure:
         return exc.failure
     if len({row.name for row in models}) != len(models):
         return LocalFailure(BrainReason.INVALID_OUTPUT, "local_tags")
-    return LocalTags(tuple(row for row in models if row.name in _INVENTORY_MODELS))
+    return LocalTags(tuple(row for row in models if row.name in PREPARED_MODELS))
 
 
 @dataclass(slots=True)

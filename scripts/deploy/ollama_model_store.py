@@ -155,9 +155,25 @@ def _approved(model: object, expected: object) -> ModelBundlePin:
         or expected.model != model
     ):
         raise ModelStoreError("MODEL_PIN")
+    bundle_limit, tar_limit = _MAX_BUNDLE, _MAX_TAR
+    if model == builder.GEMMA_MODEL:
+        # Only a trusted measured approval supplies Gemma's exact streaming limits.
+        # The operational table stays empty until the actual whole bundle is qualified.
+        measured = _APPROVED_MODEL_BUNDLES.get(model)
+        if measured is None or measured != expected:
+            raise ModelStoreError("MODEL_NOT_APPROVED")
+        if (
+            type(expected.bundle_bytes) is not int
+            or type(expected.tar_bytes) is not int
+            or not 0 < expected.bundle_bytes <= builder.MAX_JSON_INTEGER
+            or not 0 < expected.tar_bytes <= builder.MAX_JSON_INTEGER
+            or expected.tar_bytes % verifier.RECORD
+        ):
+            raise ModelStoreError("MODEL_PIN")
+        bundle_limit, tar_limit = measured.bundle_bytes, measured.tar_bytes
     for size, digest, maximum in (
-        (expected.bundle_bytes, expected.bundle_sha256, _MAX_BUNDLE),
-        (expected.tar_bytes, expected.tar_sha256, _MAX_TAR),
+        (expected.bundle_bytes, expected.bundle_sha256, bundle_limit),
+        (expected.tar_bytes, expected.tar_sha256, tar_limit),
         (expected.vendor_bytes, expected.vendor_sha256, 65536),
     ):
         if (

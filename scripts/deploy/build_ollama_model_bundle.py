@@ -1,12 +1,12 @@
-"""Qualify the approved Ollama registry Llama/Qwen models and build an offline B10/B14 bundle.
+"""Qualify the selected Llama, Jackrong and Gemma models into offline B10/B14 bundles.
 
-Phase 8 (readme-answers P8-CODEX-COPILOT-LLAMA-20261112: the user wants Meta's Llama beside the
-approved Qwen). Brain plan B10 delivers the local model bundle (Ollama plus the model blob) the
-same way as the CLI bundles, in B14; this tool covers the model half for three closed pin rows. The
-manifest size and SHA256 of that row are the values measured at the approved download
-(.cache/p8-cli-artifacts/PROVENANCE.json, local-model row, verdict VERIFIED, 2026-11-12).
-The Qwen 3.5 2b row binds its 2026-11-17 original manifest and preserves its projector and
-model from fields. The Ollama server is a separate artifact; this model tool does not install it.
+Phase 8 follows P8-LOCAL-MODELS-LLAMA-JACKRONG-GEMMA4E4B-20261201. Brain plan B10/B14
+delivers the model data through three closed pin rows. The original Llama/Jackrong provenance
+is retained. Gemma's manifest/config/license pins come from the small public discovery record
+under .cache/integration/p8-resume-20261201/model-proof/gemma4-e4b-discovery; its large weights
+are qualified only when their actual bytes pass the streaming checks.
+The Gemma4 E4B row binds its original llamacpp/GGUF child, including the projector, external
+draft and literal from fields. The Ollama server is separate; this tool does not install it.
 The distilled Qwen 4B row binds the approved Hugging Face registry manifest, including the
 publisher's projector, template and params verbatim. Its candidate store uses the hf.co name.
 
@@ -15,9 +15,9 @@ Qualification, all of it before the output file exists:
   at open and after the read, and a path re-check. Its exact size and SHA256 equal the pin BEFORE
   it is parsed. It is then strict JSON (duplicate keys, NaN/Infinity and out-of-range numbers are
   refused with closed codes), a Docker image manifest v2 whose config is the image-config
-  descriptor and whose layers come only from the closed Ollama model/template/license/params
-  set, with exactly one model and one params layer. The exact Qwen shape additionally requires
-  one projector and its pinned runner/format/from metadata. Every digest is sha256 plus
+  descriptor and whose layers come only from the selected row's closed metadata shape,
+  with exactly one model and one params layer. Gemma additionally binds its original
+  projector/draft and runner/format/from metadata. Every digest is sha256 plus
   64 lowercase hex
   and unique; every size is an integer above zero that a USTAR header can hold.
 - Only the blobs the manifest names are opened, as <blobs-dir>/sha256-<hex>; the directory is
@@ -25,8 +25,8 @@ Qualification, all of it before the output file exists:
   streaming SHA256 equal to its digest; no blob is read whole (the model layer is 2,019,377,376
   bytes).
 - The config blob is strict JSON stating model_format gguf and the pinned family and file type,
-  with rootfs.diff_ids equal to the layer digests in order; its architecture and os are recorded
-  as DATA only (its bytes are already pinned by digest).
+  under that row's original config shape. Architecture and os are recorded as DATA only
+  (the original bytes are already pinned by digest).
 - The model layer starts with the GGUF magic and version 3; its tensor and KV counts are DATA
   (read-only measurement of 2026-11-12: version 3, 255 tensors, 30 KV). The params blob is a
   strict JSON object.
@@ -83,9 +83,11 @@ STATUS_BUILT: Final = "BUNDLE_BUILT_RUNTIME_OPEN"
 # The value of trader_domain.brain_catalog ProviderId.OLLAMA (brain_catalog.py line 48).
 PROVIDER: Final = "ollama"
 QWEN_MODEL: Final = "qwen3.5:2b-q4_K_M"
+GEMMA_MODEL: Final = "gemma4:e4b"
+GEMMA_FROM: Final = "gemma4-validation-20260929:e4b-imatrix-attention-q6-q8-draft2"
 DISTILLED_REPOSITORY: Final = "mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF"
 DISTILLED_MODEL: Final = f"hf.co/{DISTILLED_REPOSITORY}:Q4_K_M"
-MODELS: Final = ("llama3.2:3b", QWEN_MODEL, DISTILLED_MODEL)
+MODELS: Final = ("llama3.2:3b", GEMMA_MODEL, DISTILLED_MODEL)
 REGISTRY: Final = "registry.ollama.ai"
 NAMESPACE: Final = "library"
 MANIFEST_MEMBER: Final = "manifest.json"
@@ -102,6 +104,7 @@ MANIFEST_MEDIA_TYPE: Final = "application/vnd.docker.distribution.manifest.v2+js
 CONFIG_MEDIA_TYPE: Final = "application/vnd.docker.container.image.v1+json"
 MODEL_MEDIA_TYPE: Final = "application/vnd.ollama.image.model"
 PROJECTOR_MEDIA_TYPE: Final = "application/vnd.ollama.image.projector"
+DRAFT_MEDIA_TYPE: Final = "application/vnd.ollama.image.draft"
 TEMPLATE_MEDIA_TYPE: Final = "application/vnd.ollama.image.template"
 LICENSE_MEDIA_TYPE: Final = "application/vnd.ollama.image.license"
 PARAMS_MEDIA_TYPE: Final = "application/vnd.ollama.image.params"
@@ -178,14 +181,16 @@ PINS: Final[Mapping[str, ModelPin]] = MappingProxyType(
             model_family="llama",
             file_type="Q4_K_M",
         ),
-        "qwen3.5:2b-q4_K_M": ModelPin(
-            model="qwen3.5:2b-q4_K_M",
+        # Public metadata discovery 2026-12-01: exact original GGUF child. The three
+        # large GGUF blobs remain unqualified until their bytes are actually streamed.
+        GEMMA_MODEL: ModelPin(
+            model=GEMMA_MODEL,
             provider="ollama",
-            source_url="https://registry.ollama.ai/v2/library/qwen3.5/manifests/2b-q4_K_M",
-            manifest_bytes=1088,
-            manifest_sha256="1e2d21a4f03ab9e4a9c1976a4b7e88f21de61d65f2c5485d8fde8942be73f1e7",
+            source_url="https://registry.ollama.ai/v2/library/gemma4/manifests/e4b",
+            manifest_bytes=1552,
+            manifest_sha256="dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c",
             licence="Apache-2.0",
-            model_family="qwen35",
+            model_family="gemma4",
             file_type="Q4_K_M",
         ),
         # The approved GGUF distribution at 3b746d1e binds the model and projector LFS IDs.
@@ -247,6 +252,7 @@ class _Qualified:
     config: Mapping[str, str | None]
     gguf: Mapping[str, int]
     projector: Mapping[str, int] | None = None
+    draft: Mapping[str, int] | None = None
 
 
 _MANIFEST_CUSTODY: Final = _Codes(
@@ -535,7 +541,52 @@ def _qwen_manifest(content: bytes) -> tuple[Blob, ...]:
     return tuple(blobs)
 
 
+def _gemma_manifest(content: bytes) -> tuple[Blob, ...]:
+    """Only the selected original six-layer llamacpp/GGUF child, never the MLX index."""
+    data = _strict_json(content, _MANIFEST_JSON)
+    if (
+        set(data) != {"schemaVersion", "mediaType", "config", "layers", "runner", "format"}
+        or type(data.get("schemaVersion")) is not int
+        or data["schemaVersion"] != MANIFEST_SCHEMA_VERSION
+        or data.get("mediaType") != MANIFEST_MEDIA_TYPE
+        or data["runner"] != "llamacpp"
+        or data["format"] != "gguf"
+    ):
+        raise QualificationError("MANIFEST_SCHEMA")
+    config = _descriptor(data["config"])
+    if config.media_type != CONFIG_MEDIA_TYPE:
+        raise QualificationError("MANIFEST_CONFIG")
+    kinds = (
+        MODEL_MEDIA_TYPE,
+        PROJECTOR_MEDIA_TYPE,
+        DRAFT_MEDIA_TYPE,
+        TEMPLATE_MEDIA_TYPE,
+        LICENSE_MEDIA_TYPE,
+        PARAMS_MEDIA_TYPE,
+    )
+    layers = data["layers"]
+    if type(layers) is not list or len(layers) != len(kinds):
+        raise QualificationError("MANIFEST_LAYER_COUNT")
+    blobs = [config]
+    for value, kind in zip(layers, kinds, strict=True):
+        keys = DESCRIPTOR_KEYS if kind == PARAMS_MEDIA_TYPE else DESCRIPTOR_KEYS | {"from"}
+        if (
+            type(value) is not dict
+            or set(value) != keys
+            or value.get("mediaType") != kind
+            or (kind != PARAMS_MEDIA_TYPE and value["from"] != GEMMA_FROM)
+        ):
+            raise QualificationError("MANIFEST_SCHEMA")
+        blobs.append(_descriptor({key: value[key] for key in DESCRIPTOR_KEYS}))
+    digests = [blob.sha256 for blob in blobs]
+    if len(digests) != len(set(digests)):
+        raise QualificationError("MANIFEST_DIGEST_DUPLICATE")
+    return tuple(blobs)
+
+
 def _model_manifest(content: bytes, row: ModelPin) -> tuple[Blob, ...]:
+    if row.model == GEMMA_MODEL:
+        return _gemma_manifest(content)
     if row.model == QWEN_MODEL:
         return _qwen_manifest(content)
     return _parse_manifest(content, distilled=row.model == DISTILLED_MODEL)
@@ -553,7 +604,7 @@ def _blobs_directory(path: Path) -> None:
 
 def _retained(blob: Blob) -> int:
     """How many leading bytes the content check of a blob keeps, bounded before any read."""
-    if blob.media_type in {MODEL_MEDIA_TYPE, PROJECTOR_MEDIA_TYPE}:
+    if blob.media_type in {MODEL_MEDIA_TYPE, PROJECTOR_MEDIA_TYPE, DRAFT_MEDIA_TYPE}:
         return GGUF_HEADER.size
     if blob.media_type in JSON_MEDIA_TYPES:
         if blob.size > MAX_JSON_BLOB_BYTES:
@@ -621,6 +672,26 @@ def _distilled_config_facts(
 
 def _config_facts(content: bytes, layers: tuple[Blob, ...], row: ModelPin) -> dict[str, str | None]:
     config = _strict_json(content, _CONFIG_JSON)
+    if row.model == GEMMA_MODEL:
+        if config != {
+            "model_format": "gguf",
+            "model_family": "gemma4",
+            "model_families": ["gemma4"],
+            "model_type": "7.5B",
+            "file_type": "Q4_K_M",
+            "renderer": "gemma4",
+            "parser": "gemma4",
+            "requires": "0.30.9",
+            "draft": {"model_format": "gguf", "architecture": "gemma4-assistant"},
+        }:
+            raise QualificationError("GEMMA_CONFIG_FACTS")
+        return {
+            "model_format": "gguf",
+            "model_family": "gemma4",
+            "file_type": "Q4_K_M",
+            "architecture": None,
+            "os": None,
+        }
     if row.model == DISTILLED_MODEL:
         return _distilled_config_facts(config, layers)
     if row.model == QWEN_MODEL:
@@ -708,11 +779,14 @@ def _qualify(blobs_dir: Path, blobs: tuple[Blob, ...], row: ModelPin) -> _Qualif
     _strict_json(heads[params.sha256], _PARAMS_JSON)
     projectors = [layer for layer in layers if layer.media_type == PROJECTOR_MEDIA_TYPE]
     projector = _gguf(heads[projectors[0].sha256]) if projectors else None
+    drafts = [layer for layer in layers if layer.media_type == DRAFT_MEDIA_TYPE]
+    draft = _gguf(heads[drafts[0].sha256]) if drafts else None
     return _Qualified(
         MappingProxyType(identities),
         MappingProxyType(facts),
         MappingProxyType(gguf),
         MappingProxyType(projector) if projector is not None else None,
+        MappingProxyType(draft) if draft is not None else None,
     )
 
 
@@ -769,6 +843,8 @@ def _bundle_manifest(
     }
     if qualified.projector is not None:
         result["projector_gguf"] = dict(qualified.projector)
+    if qualified.draft is not None:
+        result["draft_gguf"] = dict(qualified.draft)
     return result
 
 

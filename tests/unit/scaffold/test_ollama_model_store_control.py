@@ -41,7 +41,7 @@ def _report() -> dict[str, Any]:
                 {"name": name, "result": "PASS"}
                 for name in (
                     "llama-install-idempotent",
-                    "qwen-install-idempotent",
+                    "gemma-install-idempotent",
                     "distilled-install-idempotent",
                     "foreign-lease-refusal-retry",
                     "lease-sync-failure-cleanup",
@@ -193,7 +193,7 @@ def test_all_three_tiny_inputs_use_actual_builder_and_stream_verifier(
         assert verified["executed"] is False
         expected_manifest = (
             "manifests/registry.ollama.ai/library/llama3.2/3b",
-            "manifests/registry.ollama.ai/library/qwen3.5/2b-q4_K_M",
+            "manifests/registry.ollama.ai/library/gemma4/e4b",
             "manifests/hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF/Q4_K_M",
         )[index]
         assert expected_manifest in expected

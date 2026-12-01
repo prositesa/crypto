@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 from threading import Event
 from types import MappingProxyType
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pytest
 from scripts.deploy import ollama_model_store as store
@@ -15,13 +15,16 @@ from tests.unit.deploy import test_verify_ollama_model_bundle as fixture
 
 from trader_domain.clock import ManualClock
 
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
 
 def _prepared(
     tmp_path: Path, patch: pytest.MonkeyPatch, *, model: str = "llama3.2:3b"
 ) -> tuple[fixture.Built, store.ModelBundlePin]:
-    constructors = {
+    constructors: dict[str, Callable[[Path, pytest.MonkeyPatch], fixture.Built]] = {
         "llama3.2:3b": fixture._built,
-        "qwen3.5:2b-q4_K_M": fixture._qwen_built,
+        "gemma4:e4b": fixture._gemma_built,
         fixture.DISTILLED: fixture._build_distilled,
     }
     built = constructors[model](tmp_path, patch)
@@ -64,12 +67,72 @@ def test_real_approval_table_empty_and_unapproved_row_refuses_before_io(
     assert caught_error.value.code == "MODEL_NOT_APPROVED"
 
 
-@pytest.mark.parametrize("model", ["llama3.2:3b", "qwen3.5:2b-q4_K_M", fixture.DISTILLED])
+@pytest.mark.parametrize("model", ["llama3.2:3b", "gemma4:e4b", fixture.DISTILLED])
 def test_all_three_reviewed_model_names_accept_only_their_explicit_pin(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, model: str
 ) -> None:
     _, pin = _prepared(tmp_path, monkeypatch, model=model)
     assert store._approved(model, pin) == pin
+
+
+def test_gemma_large_limits_come_only_from_exact_trusted_row_not_caller(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Synthetic approval/boundary DATA only; no multi-GiB file or measured bundle claim."""
+    pin = store.ModelBundlePin(
+        "gemma4:e4b",
+        4 * 1024**3 + 1,
+        "a" * 64,
+        10 * 1024**3,
+        "b" * 64,
+        1552,
+        "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c",
+    )
+    assert store._MAX_BUNDLE == store._MAX_TAR == 3 * 1024**3
+    with pytest.raises(store.ModelStoreError) as caught:
+        store._approved(pin.model, pin)
+    assert caught.value.code == "MODEL_NOT_APPROVED"
+    monkeypatch.setattr(store, "_APPROVED_MODEL_BUNDLES", MappingProxyType({pin.model: pin}))
+    assert store._approved(pin.model, pin) == pin
+    changed = dataclasses.replace(pin, tar_bytes=pin.tar_bytes + 10240)
+    with pytest.raises(store.ModelStoreError) as caught:
+        store._approved(pin.model, changed)
+    assert caught.value.code == "MODEL_NOT_APPROVED"
+
+
+@pytest.mark.parametrize(
+    ("field", "value"), [("bundle_bytes", 2**63), ("tar_bytes", 2**63), ("tar_bytes", 10241)]
+)
+def test_gemma_trusted_row_still_requires_integer_and_tar_record_framing(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    field: str,
+    value: int,
+) -> None:
+    _, pin = _prepared(tmp_path, monkeypatch, model="gemma4:e4b")
+    changes: dict[str, Any] = {field: value}
+    malformed = dataclasses.replace(pin, **changes)
+    monkeypatch.setattr(store, "_APPROVED_MODEL_BUNDLES", {pin.model: malformed})
+    with pytest.raises(store.ModelStoreError) as caught:
+        store._approved(pin.model, malformed)
+    assert caught.value.code == "MODEL_PIN"
+
+
+def test_llama_retains_three_gib_bound_and_qwen2b_is_not_currently_approved(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _, pin = _prepared(tmp_path, monkeypatch)
+    oversized = dataclasses.replace(pin, tar_bytes=3 * 1024**3 + 1)
+    monkeypatch.setattr(store, "_APPROVED_MODEL_BUNDLES", {pin.model: oversized})
+    with pytest.raises(store.ModelStoreError) as caught:
+        store._approved(pin.model, oversized)
+    assert caught.value.code == "MODEL_PIN"
+    retired = dataclasses.replace(pin, model="qwen3.5:2b-q4_K_M")
+    monkeypatch.setattr(store, "_APPROVED_MODEL_BUNDLES", {retired.model: retired})
+    with pytest.raises(store.ModelStoreError) as caught:
+        store._approved(retired.model, retired)
+    assert caught.value.code == "MODEL_NOT_APPROVED"
 
 
 @pytest.mark.parametrize(

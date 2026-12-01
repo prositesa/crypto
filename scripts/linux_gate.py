@@ -5954,7 +5954,7 @@ _OLLAMA_MODEL_STORE_SOURCE: Final = (
 )
 _OLLAMA_MODEL_STORE_TRANSACTIONS: Final = (
     "llama-install-idempotent",
-    "qwen-install-idempotent",
+    "gemma-install-idempotent",
     "distilled-install-idempotent",
     "foreign-lease-refusal-retry",
     "lease-sync-failure-cleanup",

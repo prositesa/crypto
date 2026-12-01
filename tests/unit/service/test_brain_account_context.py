@@ -49,6 +49,7 @@ from trader_domain.brain_records import (
 )
 from trader_domain.brain_wire import (
     BrainInvocationV2,
+    CallPurpose,
     LinkVerb,
     NativeBrainInvocation,
     SignInEvent,
@@ -170,10 +171,21 @@ def produced(
 
 def lineage(journal: BrainJournal) -> tuple[JournalEntry, JournalEntry]:
     entries = journal.replay()
-    return (
-        next(entry for entry in entries if type(entry.record) is AiDispatchRecord),
-        next(entry for entry in entries if type(entry.record) is AiInvocationRecordV3),
+    dispatched = next(entry for entry in entries if type(entry.record) is AiDispatchRecord)
+    assert isinstance(dispatched.record, AiDispatchRecord)
+    expected = (
+        AiInvocationRecord
+        if dispatched.record.purpose is CallPurpose.PROBE
+        else AiInvocationRecordV3
     )
+    invoked = next(
+        entry
+        for entry in entries
+        if isinstance(entry.record, (AiInvocationRecord, AiInvocationRecordV3))
+        and type(entry.record) is expected
+        and entry.record.request_id == dispatched.record.request_id
+    )
+    return dispatched, invoked
 
 
 def login_lineage(

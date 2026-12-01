@@ -8,7 +8,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- RULES-CONFLICTS-RESOLVED-20261201 (owner Naji, recorded on this branch): ten conflicts resolved in readme-answers and RULES-PRECEDENCE. VENUE-AFTER-BINANCE-OPEN-20261201 stays open (which of OKX, Bybit, Kraken to enable after Binance). No live trading, no venue write path, no VenueLicence. Numeric loss defaults 20%/25%/BLOCK_ONLY are in the registry here; closed-trade measurement and the non-flatten trip stay on draft PR239 and are not reimplemented here.
+- PR242 audit (Codex e4de / win-naji): owns the branch's documentation corrections for risk rules, benchmarks, phase order and the evidence summary. Merge simulation a382b48c09 + PR239 1794755e84 conflicts in HANDOFF and test_paper_guard_wiring.py. PR239 retains the engine/config/test ownership. P6 must demonstrate recovery of unprotected fills before exchange-key entry, including partial fills and loss of the local record. Next venue activation remains open.
 
 
 

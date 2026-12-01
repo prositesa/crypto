@@ -181,15 +181,15 @@ def test_frozen_defaults_are_the_card_values_and_a_is_the_w5p04_reading() -> Non
     assert FORMULA_TAG == "trading_range.w5p03.1"
     assert RANGE_PREFIX == "rng_"
     assert PIVOTS_K == 5
-    assert Fraction(6) == HEIGHT_MAX_ATR
+    assert HEIGHT_MAX_ATR == Fraction(6)
     assert SPAN_MIN_BARS == 20
     assert Fraction(1, 4) == TOUCH_TOL
-    assert Fraction(7, 20) == EFFICIENCY_MAX
+    assert EFFICIENCY_MAX == Fraction(7, 20)
     assert ACCEPT_CLOSES == 3
     assert EXPIRY_BARS == 300
     assert TOUCHES_MIN == 2
     assert Fraction(3, 2) == K_SET
-    assert Fraction(3, 2) == HEIGHT_MIN_ATR
+    assert HEIGHT_MIN_ATR == Fraction(3, 2)
     assert Fraction(1, 4) == BAND_ATR
     assert ATR_PERIOD == risk_stats.ATR_PERIOD == scan_features.ATR_REFERENCE_PERIOD == 14
     assert ATR_WINDOW_BARS == scan_features.ATR_WINDOW_BARS == 150

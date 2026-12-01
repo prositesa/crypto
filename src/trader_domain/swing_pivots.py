@@ -688,7 +688,14 @@ def _tracker_of(spec: SwingSpec) -> _Zigzag | _Fractal:
 
 
 def _prominence(distance: Decimal, atr: Decimal) -> Decimal:
-    """``distance / atr`` rounded half-even to 1E-9, by exact integer division."""
+    """``distance / atr`` rounded half-even to 1E-9, by exact integer division.
+
+    A fractal's ATR may be far smaller than a zigzag's. With a price distance below 2E+31
+    and a positive reading of at least 1E-1000032, the rounded scaled integer can have up to
+    1,000,073 digits. It is bounded by the input contexts, not by ``_EXACT.prec``. Build the
+    result from its coefficient and fixed exponent: ``scaleb`` would round a large coefficient
+    in that context (or raise ``Inexact``) after the integer division already rounded it.
+    """
     top, bottom = distance.as_integer_ratio()
     atr_top, atr_bottom = atr.as_integer_ratio()
     numerator = top * atr_bottom * _PROMINENCE_SCALE
@@ -696,7 +703,8 @@ def _prominence(distance: Decimal, atr: Decimal) -> Decimal:
     whole, rest = divmod(numerator, denominator)
     if 2 * rest > denominator or (2 * rest == denominator and whole % 2 == 1):
         whole += 1
-    return Decimal(whole).scaleb(-PROMINENCE_PLACES, _EXACT)
+    coefficient = Decimal(whole).as_tuple()
+    return Decimal((coefficient.sign, coefficient.digits, -PROMINENCE_PLACES))
 
 
 # ---------------------------------------------------------------------------------------------

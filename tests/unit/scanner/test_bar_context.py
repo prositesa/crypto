@@ -919,8 +919,8 @@ def test_a_bar_before_s_but_after_its_reference_bar_voids_the_context() -> None:
     bars = [*_flat(80), _bar(M1, 79 * 60 + 30, _level("100")), *_flat(1, first=80)]
     result = _read(bars, at=80)
     assert (result.state, result.clean_bars, result.values) == (BarState.UNKNOWN, 0, None)
-    assert bar_primitives(_flat(81), H1, BASE_MS + 80 * HOUR_MS).clean_for_entries
-    assert not bar_primitives(bars, H1, BASE_MS + 80 * HOUR_MS).clean_for_entries
+    assert bar_primitives(_flat(81), H1, BASE_MS + 80 * HOUR_MS, tick=TICK).clean_for_entries
+    assert not bar_primitives(bars, H1, BASE_MS + 80 * HOUR_MS, tick=TICK).clean_for_entries
     assert _row(result) == reference_bar_context(
         [_ref(bar) for bar in bars], H1.value, BASE_MS + 80 * HOUR_MS, []
     )

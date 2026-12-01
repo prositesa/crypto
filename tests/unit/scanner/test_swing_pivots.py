@@ -80,6 +80,7 @@ from trader_domain.swing_pivots import (
     SwingSpec,
     TrendReading,
     TrendState,
+    _prominence,
     alignment,
     swing_pivots,
     trend_state,
@@ -773,6 +774,51 @@ def test_an_engine_publishes_a_zigzag_atr_at_its_floor() -> None:
     assert pivot.atr == _wilder(candles)
     assert Decimal("6.63E-71") < pivot.atr < Decimal("6.64E-71")
     assert pivot.atr.adjusted() == -71
+
+
+@pytest.mark.parametrize(
+    ("distance", "atr", "expected"),
+    [
+        pytest.param("0", "3E-300", "0.000000000", id="zero"),
+        pytest.param("1", "3", "0.333333333", id="below-half"),
+        pytest.param("1.0000000005", "1", "1.000000000", id="half-even-down"),
+        pytest.param("1.0000000015", "1", "1.000000002", id="half-even-up"),
+        pytest.param("1.0000000006", "1", "1.000000001", id="above-half"),
+    ],
+)
+def test_prominence_rounds_half_even_once(distance: str, atr: str, expected: str) -> None:
+    """Keep the existing 1E-9 rule, including both ties and a zero distance."""
+    assert _prominence(Decimal(distance), Decimal(atr)).as_tuple() == Decimal(expected).as_tuple()
+
+
+def test_a_fractal_publishes_prominence_beyond_the_exact_context_precision() -> None:
+    """Exercise the publication arithmetic with accepted large-N fractal inputs directly.
+
+    This does not replay the long Wilder decay. ``_publish`` receives that already-computed
+    ATR, and its first opposite pair is one price unit apart. 1 / 3E-300 rounded to 1E-9 is a
+    coefficient of 309 threes at exponent -9. The old ``scaleb`` raised ``Inexact`` in the
+    200-digit context; a context widened to 309 would still have a smaller limit than the
+    accepted ATR range. First-pivot None and the normal publication stamps stay unchanged.
+    """
+    n = 10_000
+    spec = SwingSpec(mode=PivotMode.FRACTAL, fractal_bars=n)
+    engine = SwingEngine(spec)
+    low = candle(SYMBOL, H1, _at(n + 1), ("100", "100", "100", "100"))
+    high = candle(SYMBOL, H1, _at(n + 2), ("101", "101", "101", "101"))
+    low_confirm = replace(low, open_time_ms=_at(2 * n + 1), close_time_ms=_at(2 * n + 2) - 1)
+    high_confirm = replace(high, open_time_ms=_at(2 * n + 2), close_time_ms=_at(2 * n + 3) - 1)
+    atr = Decimal("3E-300")
+    first = engine._publish(PivotType.LOW, low, low_confirm, atr, _at(0))
+    second = engine._publish(PivotType.HIGH, high, high_confirm, atr, _at(0))
+    assert first.prominence is None
+    expected = Decimal((0, (3,) * 309, -9))
+    assert second.prominence == expected
+    assert second.prominence.as_tuple() == expected.as_tuple()
+    assert second.atr == atr
+    assert second.spec == spec
+    assert second.pivot_open_ms == high.open_time_ms
+    assert second.confirm_open_ms == high_confirm.open_time_ms
+    assert second.readable_at(high_confirm.open_time_ms)
 
 
 def _four(highs: tuple[str, str], lows: tuple[str, str]) -> list[SwingPivot]:

@@ -897,8 +897,12 @@ def test_a_kind_that_takes_one_unit_reads_a_fact_in_no_other() -> None:
     """Only a kind whose rule takes both BPS and FRACTION converts: of the kinds read from a
     fact that is V7 alone (D1 FUNDING takes both too but is read from the mark row). P4 and D4
     (BPS) never read a FRACTION fact, P5 and S10 (FRACTION) never a BPS one, at the same value."""
-    both = {kind for kind, rule in KIND_RULES.items() if {U.BPS, U.FRACTION} <= rule.units}
-    assert both == {K.OI_CHANGE, K.FUNDING}
+    both = {
+        kind.value
+        for kind, rule in KIND_RULES.items()
+        if {"BPS", "FRACTION"} <= {unit.value for unit in rule.units}
+    }
+    assert both == {"OI_CHANGE", "FUNDING"}
     for kind, name, own, other, scope in (
         (K.HOUR_TO_DATE, FactName.HOUR_TO_DATE, ("50", U.BPS), ("0.005", U.FRACTION), SYMBOL),
         (K.BASIS, FactName.BASIS, ("50", U.BPS), ("0.005", U.FRACTION), SYMBOL),

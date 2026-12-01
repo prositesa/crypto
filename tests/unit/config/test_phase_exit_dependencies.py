@@ -55,9 +55,26 @@ def test_dependencies_are_refused_outside_phases_6_to_20(phase: int) -> None:
     assert caught.value.kinds == {IssueKind.UNKNOWN_KEY}
 
 
-def test_registering_no_new_exit_names_leaves_phase_7_unevaluable() -> None:
-    with pytest.raises(ConfigError):
+def test_missing_phase_7_acceptance_evidence_blocks_the_close(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Missing evidence blocks Phase 7 with its names unregistered and with them registered."""
+    base = {phase: names for phase, names in keys.PHASE_EXIT_NAMES.items() if phase != 7}
+    phase_7_names = ("claude_provider_pass", *keys.COMMON_EXIT_NAMES)
+    assert unmet_formal_exit_dependencies(7, ()) == ()
+
+    monkeypatch.setattr(keys, "PHASE_EXIT_NAMES", base)
+    with pytest.raises(ConfigError) as caught:
         evaluate_phase_exit(7, {})
+    assert caught.value.kinds == {IssueKind.UNKNOWN_KEY}
+
+    monkeypatch.setattr(keys, "PHASE_EXIT_NAMES", {**base, 7: phase_7_names})
+    missing = evaluate_phase_exit(7, {})
+    assert not missing.passed
+    assert missing.missing == phase_7_names
+    refused = evaluate_phase_exit(7, dict.fromkeys(phase_7_names, False))
+    assert not refused.passed
+    assert refused.failed == phase_7_names
 
 
 def test_the_live_lock_still_requires_every_phase_from_1_through_19() -> None:

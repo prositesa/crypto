@@ -10,7 +10,7 @@ No production path required phase N-1 before phase N. `evaluate_phase_exit` stil
 |---|---|---|
 | 6 | 5 | ChatGPT and the shared supervisor spawn through `attestd`, the phase 5 safe-box boundary already on main (`trader_safebox/attestd`, `trader_harness/supervisor`). No later phase. |
 | 7 | none | `providers/claude` does not import `providers/chatgpt`. The shared runner and the `claude_cli` attestd profile (`spawn_profile.py`, `answer.py`) are already on main. Claude-only router acceptance does not need phase 6, 8, 9 or 17 closed. |
-| 8 | none | The Gemini, Grok and local plugins do not import the ChatGPT or Claude prep modules. The same supervisor and attestd rows are on main. There is no `providers/kimi` package yet; that gap is phase 8's own work. |
+| 8 | none | The Gemini, Grok and local plugins do not import the ChatGPT or Claude prep modules. The same supervisor and attestd rows are on main. Kimi's build package is with the Phase 8 owner and is not merged on main; operational acceptance is still open. |
 | 9 | none | `brain_ensemble`, `agent/brain/pool` and `brain_cycle` do not import provider prep. Wiring providers is this phase's own scope. |
 | 10 | none | `trader.plans` and `trader.intel` are L0. The import contract forbids them from importing execution or the brain engine. Brain authority is an input, not phase 9's exit. |
 | 11 | 5 | Position and exit management use the closed phase 5 OMS and risk path. AR-P-11 keeps this exit separate from phase 10. |
@@ -44,9 +44,9 @@ This reconciliation indexes the applicable owner decisions. The dates of the und
 
 7. GOLIVE-ONE-PRESS-20261201. One human button press confirms GO LIVE. The M§77 facts appear beside the button. A typed phrase is outside this confirmation (M§77 amendment of 2026-10-15).
 
-8. P7-CLAUDE-ONLY-ACCEPTANCE-20261201. Claude is the sole provider in Phase 7 router acceptance on test3 (SIMPLIFY-P6-P7-P8, P7-RESUME-TEST3-20261201). Phase 7's own exit rows still precede its formal closure. Phase 6's exit does not (PHASE-EXIT-DEPENDENCY-ONLY-20261202).
+8. P7-CLAUDE-ONLY-ACCEPTANCE-20261201. Claude is the sole provider in Phase 7 router acceptance on test2 (SIMPLIFY-P6-P7-P8, P7-CLOSURE-TEST2-20261201). Phase 7's own exit rows still precede its formal closure. Phase 6's exit does not (PHASE-EXIT-DEPENDENCY-ONLY-20261202).
 
-9. PHASES-PARALLEL-BUILD-SEQUENTIAL-EXIT-20261201. Authorized work can proceed in parallel. P7-RESUME-TEST3-20261201 specifically resumes Phase 7 source work on test3 alongside Phase 6. Other starts follow their recorded phase assignments, including PHASES-IN-ORDER-20261127 and the Phase 12 lab. Formal exits follow PHASE-EXIT-DEPENDENCY-ONLY-20261202.
+9. PHASES-PARALLEL-BUILD-SEQUENTIAL-EXIT-20261201. Authorized work can proceed in parallel. P7-CLOSURE-TEST2-20261201 resumes Phase 7 source work on test2 alongside Phase 6. Other starts follow their recorded phase assignments, including PHASES-IN-ORDER-20261127 and the Phase 12 lab. Formal exits follow PHASE-EXIT-DEPENDENCY-ONLY-20261202.
 
 10. LINUX-NO-WINDOWS-LEFTOVERS-20261201. After the Linux/router amendment of 2026-10-15, these are not current product rules: the AR-P-06 "Job Object supervisor" (the supervisor is a Linux process tree), a Windows reading of DEPLOYMENT_DESKTOP.md, and the "off-PC alert" prohibition. Alerts go by e-mail (the decision of 2026-10-21 and DP-12). Windows paragraphs in that file stay historical and authorize nothing.
 

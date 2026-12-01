@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 from pydantic import TypeAdapter
 
 from trader.store.audit_db import AuditContext, AuditLog
+from trader.store.connection import ReaderConnection
 from trader.store.migrate import require_full
 from trader_domain.canonical_json import canonical_bytes, content_id, loads_strict
 from trader_domain.clock_service import OwnedExchangeObservation
@@ -140,6 +141,8 @@ def _decode_account_clock_receipts(
         point = None
         if raw_point is not None:
             point = _CLOCK_POINT_CODEC.validate_json(canonical_bytes(raw_point), strict=True)
+            if point.source is not scope.venue_id:
+                raise PrimaryRecoveryError("RECOVERY_ACCOUNT_CLOCK_SOURCE_CHANGED")
             if canonical_bytes(
                 loads_strict(_CLOCK_POINT_CODEC.dump_json(point))
             ) != canonical_bytes(raw_point):
@@ -355,8 +358,11 @@ def account_position_clock_receipts(
     """Read the latest original receipt for the active version and uncertainty epoch.
 
     A returned observation is historical DATA. The caller must establish freshness
-    and a current owned clock point before using it in a management review.
+    and a current owned clock point before using it in a management review. A reader
+    connection must hold its original snapshot; a Writer call is already serialized.
     """
+    if isinstance(audit.handle, ReaderConnection) and not audit.handle.snapshot_active:
+        raise PrimaryRecoveryError("RECOVERY_ACCOUNT_CLOCK_SNAPSHOT_REQUIRED")
     active = next(
         (row for row in recovered_account_positions(audit) if row.trade_ref == trade_ref), None
     )

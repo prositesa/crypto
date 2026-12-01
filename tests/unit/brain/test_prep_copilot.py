@@ -19,6 +19,12 @@ def test_accepts_leased_account_with_both_updates_off() -> None:
     assert call_refusal(_HOME, settings, env=_ENV) is None
 
 
+def test_native_hook_setting_must_disable_all_hooks() -> None:
+    # The pinned 1.0.95 native schema accepts this explicit boolean setting.
+    settings = {"autoUpdate": False, "disableAllHooks": False}
+    assert call_refusal(_HOME, settings, env=_ENV) == "hooks_not_disabled"
+
+
 @pytest.mark.parametrize("name", ["HOME", "COPILOT_HOME"])
 def test_each_rendered_home_is_required(name: str) -> None:
     env = _ENV.copy()

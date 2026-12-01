@@ -339,12 +339,12 @@
 "risk.limits.min_liq_distance_fraction" = "0.08"
 # risk.limits.allowed_margin_types: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). A liquidated isolated position loses only its margin; CROSSED lets one wick drain the pool. The user may widen it (readme-answers 'Phase 4 plan and its defaults')
 "risk.limits.allowed_margin_types" = ["ISOLATED"]
-# risk.limits.daily_loss_fraction: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). 4R at full size, 8R at bootstrap; a latch released at 00:00 UTC (plan decision D-06)
-"risk.limits.daily_loss_fraction" = "0.02"
-# risk.limits.max_drawdown_fraction: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Measured from the high-water mark of the marked equity
-"risk.limits.max_drawdown_fraction" = "0.10"
-# risk.limits.drawdown_breach_action: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Survival first; the user may choose BLOCK_ONLY (readme-answers 'Phase 4 plan and its defaults')
-"risk.limits.drawdown_breach_action" = "FLATTEN"
+# risk.limits.daily_loss_fraction: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). RISK-LIMITS-USER-20261127: per-venue closed net results only; UTC-day latch
+"risk.limits.daily_loss_fraction" = "0.20"
+# risk.limits.max_drawdown_fraction: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). RISK-LIMITS-USER-20261127: per-venue flow-adjusted high-water mark
+"risk.limits.max_drawdown_fraction" = "0.25"
+# risk.limits.drawdown_breach_action: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). RISK-LIMITS-USER-20261127: block new risk; retain open positions and their protection
+"risk.limits.drawdown_breach_action" = "BLOCK_ONLY"
 # risk.limits.loss_velocity_fraction: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Within risk.limits.loss_velocity_window_s; catches a cascade before the daily limit
 "risk.limits.loss_velocity_fraction" = "0.015"
 # risk.limits.loss_velocity_window_s: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). The window of the loss velocity trip

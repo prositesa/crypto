@@ -130,9 +130,9 @@ RISK_LIMIT_DEFAULTS: Final[Mapping[str, object]] = MappingProxyType(
         "risk.limits.min_liq_distance_fraction": D("0.08"),
         "risk.limits.allowed_margin_types": ("ISOLATED",),
         # loss limits and the kill switch
-        "risk.limits.daily_loss_fraction": D("0.02"),
-        "risk.limits.max_drawdown_fraction": D("0.10"),
-        "risk.limits.drawdown_breach_action": DrawdownAction.FLATTEN,  # the user's default
+        "risk.limits.daily_loss_fraction": D("0.20"),
+        "risk.limits.max_drawdown_fraction": D("0.25"),
+        "risk.limits.drawdown_breach_action": DrawdownAction.BLOCK_ONLY,
         "risk.limits.loss_velocity_fraction": D("0.015"),
         "risk.limits.loss_velocity_window_s": 3600,
         "risk.limits.max_consecutive_losses": 10,
@@ -636,10 +636,10 @@ def test_k6_rule_8_the_gross_exposure_fits_the_margin_budget_at_the_leverage_cap
 
 
 def test_k6_a_contradiction_refuses_the_start_and_names_the_key() -> None:
-    error = refused([row(k.RISK_DAILY_LOSS_FRACTION, '"0.11"')])  # above the 10% drawdown
+    error = refused([row(k.RISK_DAILY_LOSS_FRACTION, '"0.26"')])  # above the 25% drawdown
     assert error.kinds == {IssueKind.CONTRADICTION}
     assert [issue.key for issue in error.issues] == ["risk.limits.daily_loss_fraction"]
-    assert "0.11" not in str(error)  # messages never carry a value
+    assert "0.26" not in str(error)  # messages never carry a value
 
 
 def test_k6_a_rule_reads_only_numbers() -> None:

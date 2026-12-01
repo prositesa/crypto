@@ -3,6 +3,7 @@
 import itertools
 import json
 import re
+from decimal import Decimal
 
 import pytest
 from hypothesis import given
@@ -21,6 +22,7 @@ from trader.config.posture import (
     verify_start_posture,
 )
 from trader.config.vocab import REAL_MONEY_RUNGS, Rung
+from trader_domain.risk_limits import DrawdownAction
 
 
 # --- posture --------------------------------------------------------------------------------
@@ -457,3 +459,38 @@ def test_a_stricter_lock_needs_phase_20_as_well() -> None:
 @given(st.sets(st.integers(min_value=-2, max_value=25)))
 def test_the_lock_is_open_exactly_when_all_of_1_to_19_are_present(passed: set[int]) -> None:
     assert live_lock_open(passed, 19) == all(phase in passed for phase in range(1, 20))
+
+
+# --- struck gates and the user ceiling (RULES-CONFLICTS-RESOLVED-20261201) --------------------
+_STRUCK_EXIT_NAMES = (
+    "auth_soak_days",
+    "paper_soak_days",
+    "lockdown_violations",
+    "observe_days",
+    "live_trading_confirmation",
+)
+
+
+def test_struck_soak_and_phrase_gates_are_not_phase_exit_criteria() -> None:
+    """VOID-SOAK-GATES-STRUCK-20261201 and GOLIVE-ONE-PRESS-20261201."""
+    registered = {name for names in k.PHASE_EXIT_NAMES.values() for name in names}
+    assert registered.isdisjoint(_STRUCK_EXIT_NAMES)
+    assert k.LIVE_LOCK_PHASE == 19
+
+
+def test_loss_limit_defaults_are_the_user_ceiling() -> None:
+    """RISK-LIMITS-USER-20261127, reconfirmed 2026-12-01."""
+    assert k.RISK_DAILY_LOSS_FRACTION.default.value == Decimal("0.20")
+    assert k.RISK_MAX_DRAWDOWN_FRACTION.default.value == Decimal("0.25")
+    assert k.RISK_DRAWDOWN_BREACH_ACTION.default.value is DrawdownAction.BLOCK_ONLY
+
+
+def test_the_engine_keeps_the_ai_working_set_inside_the_user_ceiling() -> None:
+    """Cheap check of the existing min() clamps. The closed-trade measurement stays on PR239."""
+    evaluate = (PROJECT_ROOT / "src/trader_domain/risk_evaluate.py").read_text(encoding="utf-8")
+    verify = (PROJECT_ROOT / "src/trader_domain/risk_verify.py").read_text(encoding="utf-8")
+    assert "min(limits.daily_loss_fraction, state.working.daily_loss)" in evaluate
+    assert "min(limits.max_drawdown_fraction, state.working.drawdown)" in evaluate
+    assert "min(_f(limits.daily_loss_fraction), _f(state.working.daily_loss))" in verify
+    assert "min(_f(limits.max_drawdown_fraction), _f(state.working.drawdown))" in verify
+    assert "_f(state.working.risk_per_trade)" in verify

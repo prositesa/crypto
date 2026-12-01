@@ -687,14 +687,18 @@ def check_the_member_is_the_brain_that_forecasts_now(module: ModuleType) -> None
     }
     reader_takes(reader, changing, result, as_of, "model-b")
     first_day = world([Answer(A, horizons=BOTH)])
-    result = books(module, first_day, boundary(0))
+    received = min(
+        row.receipt_exch_ms for row in first_day.records if isinstance(row, PredictionRecord)
+    )
+    assert books(module, first_day, received - 1).weights == ()
+    result = books(module, first_day, received)
     assert result.scores == ()
     assert [
         (weights.snapshot.horizon_s, member.model_id, member.n_eff)
         for weights in result.weights
         for member in weights.snapshot.members
     ] == [(HOUR_S, "model-a", 0), (FOUR_HOURS_S, "model-a", 0)]
-    reader_takes(reader, first_day, result, boundary(0), "model-a")
+    reader_takes(reader, first_day, result, received, "model-a")
 
 
 def served_pool(

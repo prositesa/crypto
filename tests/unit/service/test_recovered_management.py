@@ -3,6 +3,7 @@
 import asyncio
 import hashlib
 import json
+import threading
 from contextlib import closing
 from dataclasses import replace
 from decimal import Decimal
@@ -13,6 +14,7 @@ import pytest
 
 from tests.contract.venue.fixtures import algo_request, order_request, request, world
 from tests.safebox.gate.fakes import BOOT_A, BOOT_B, FakeClock
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.adapters.binance.test_recon_reads import LISTING
 from tests.unit.binance_read.scripted import ScriptedTransport, response
 from tests.unit.brain import record_builders as brain_records
@@ -39,6 +41,7 @@ from trader.recon.recon import Recon, ReconKeys
 from trader.store.connection import WriterConnection
 from trader.store.repos.order_machine import OrderMachineRepository
 from trader.store.repos.primary_recovery import record_account_position
+from trader.sys.service.recon_runtime import NativeLocalStateSource, NativeReconHeldError
 from trader.sys.service.recovered_management import (
     RecoveredManagementPackSource,
     RecoveredManagementUnavailableError,
@@ -78,6 +81,11 @@ if TYPE_CHECKING:
         "stale",
         "other-boot",
         "no-current-time",
+        "retained-cancel",
+        "retained-collect",
+        "retained-timeout",
+        "retained-success",
+        "retained-error",
     ],
 )
 def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa: C901, PLR0912, PLR0915 -- One real Store and venue lifecycle.
@@ -184,6 +192,137 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
             settings=case.settings,
             scope=scope,
         )
+        if kind in {
+            "retained-cancel",
+            "retained-collect",
+            "retained-timeout",
+            "retained-success",
+            "retained-error",
+        }:
+
+            async def exercise_retained_capture() -> None:  # noqa: PLR0915 -- One original request and its complete worker lifecycle.
+                owner = NativeLocalStateSource(
+                    case.store,
+                    case.bundle.financial,
+                    machine,
+                    book=RiskBook.LIVE,
+                    venue_id=VenueId.BINANCE,
+                )
+                await owner.start(case.settings)
+                entered, release = threading.Event(), threading.Event()
+                original = producer.capture
+                captured: list[ManagementPack] = []
+                worker_threads: list[int] = []
+
+                def delayed(*, producer_ref: str) -> ManagementPack:
+                    worker_threads.append(threading.get_ident())
+                    entered.set()
+                    if not release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                        raise TimeoutError("test capture release")
+                    pack = original(producer_ref=producer_ref)
+                    captured.append(pack)
+                    return pack
+
+                monkeypatch.setattr(producer, "capture", delayed)
+                try:
+                    capture = getattr(owner, "capture_management_pack", None)
+                    assert callable(capture), "the native retained owner has no capture port"
+                    with pytest.raises(TimeoutError, match="DEADLINE_EXPIRED"):
+                        await capture(
+                            producer=producer,
+                            producer_ref="test:actual-account-owner",
+                            request_ref="test:expired-original-request",
+                            deadline_ns=clock.monotonic_ns(),
+                        )
+                    assert owner._owned_jobs is not None
+                    assert not owner._owned_jobs.uncollected
+                    # The timeout subject uses the same 25 ms budget as the retained-job test.
+                    wait_ms = 25 if kind == "retained-timeout" else FUNCTIONAL_JOURNAL_WAIT_MS
+                    deadline = clock.monotonic_ns() + wait_ms * 1_000_000
+                    task = asyncio.create_task(
+                        capture(
+                            producer=producer,
+                            producer_ref="test:actual-account-owner",
+                            request_ref="test:original-management-request",
+                            deadline_ns=deadline,
+                        )
+                    )
+                    assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    with pytest.raises(NativeReconHeldError, match="ORIGINAL_REQUEST_BUSY"):
+                        await capture(
+                            producer=producer,
+                            producer_ref="test:actual-account-owner",
+                            request_ref="test:other-original-request",
+                            deadline_ns=deadline,
+                        )
+                    with pytest.raises(NativeReconHeldError, match="ORIGINAL_REQUEST_PENDING"):
+                        owner.completed_management_capture(
+                            request_ref="test:original-management-request"
+                        )
+                    if kind == "retained-timeout":
+                        clock.advance_ns(deadline - clock.monotonic_ns())
+                        release.set()
+                        with pytest.raises(TimeoutError):
+                            await task
+                    elif kind == "retained-success":
+                        release.set()
+                        receipt = await task
+                        assert receipt.request_ref == "test:original-management-request"
+                        assert receipt.producer_ref == "test:actual-account-owner"
+                        assert not receipt.expired
+                    elif kind == "retained-error":
+                        case.bundle.repository.clock_source().invalidate()
+                        release.set()
+                        with pytest.raises(
+                            RecoveredManagementUnavailableError, match="TIME_UNKNOWN"
+                        ):
+                            await task
+                    else:
+                        task.cancel()
+                        with pytest.raises(asyncio.CancelledError):
+                            await task
+                    assert owner._owned_jobs is not None
+                    if kind in {"retained-cancel", "retained-collect"}:
+                        assert owner._owned_jobs.uncollected
+                    release.set()
+                    if kind == "retained-collect":
+                        receipt = await owner.collect_management_capture(
+                            request_ref="test:original-management-request"
+                        )
+                        assert not receipt.expired
+                        assert not owner._owned_jobs.uncollected
+                    await owner.quiesce()
+                    if kind == "retained-error":
+                        with pytest.raises(
+                            RecoveredManagementUnavailableError, match="TIME_UNKNOWN"
+                        ):
+                            owner.completed_management_capture(
+                                request_ref="test:original-management-request"
+                            )
+                        assert len(worker_threads) == 1
+                        assert not captured
+                        assert owner._owned_jobs.physical_reaped
+                        return
+                    result = owner.completed_management_capture(
+                        request_ref="test:original-management-request"
+                    )
+                    assert result.request_ref == "test:original-management-request"
+                    assert result.deadline_ns == deadline
+                    assert result.expired is (kind == "retained-timeout")
+                    assert result.pack == captured[0]
+                    assert len(captured) == len(worker_threads) == 1
+                    assert worker_threads[0] != threading.get_ident()
+                    assert owner._owned_jobs.physical_reaped
+                    clock.advance_ns(deadline - clock.monotonic_ns())
+                    assert owner.completed_management_capture(
+                        request_ref="test:original-management-request"
+                    ).expired
+                finally:
+                    release.set()
+                    await owner.quiesce()
+
+            asyncio.run(exercise_retained_capture())
+            return
         if kind == "stale":
             clock.advance_ns((case.settings.get(RECON_ACCOUNT_MAX_AGE_MS) + 1) * 1_000_000)
         if kind == "no-current-time":

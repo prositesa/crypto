@@ -49,11 +49,13 @@ from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterThread
 from trader.sys.service.oms_runtime import AsyncOmsRuntime
 from trader.sys.service.order_records import NativeOrderRecords
+from trader.sys.service.recovered_management import RecoveredManagementPackSource
 from trader.sys.service.retained_job import RetainedJob
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeReadOpener
 from trader.sys.venues.registry import RetainedAccountReader
 from trader.sys.venues.start import ReconStartLane
+from trader_domain.brain_management import ManagementPack
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit
 from trader_domain.exchange_models import MarginType, Side
@@ -164,6 +166,25 @@ class _NativeAdoption:
     recovered: tuple[RecoveredPrimary, ...] = ()
 
 
+@dataclass(frozen=True, slots=True)
+class ManagementCaptureReceipt:
+    """One original request's completed packet; expiration never grants delivery."""
+
+    request_ref: str
+    producer_ref: str
+    deadline_ns: int
+    pack: ManagementPack
+    expired: bool
+
+
+@dataclass(frozen=True, slots=True)
+class _ManagementCapture:
+    request_ref: str
+    producer_ref: str
+    deadline_ns: int
+    bridge: asyncio.Future[str | ReconLocalState | ManagementPack]
+
+
 class NativeLocalStateSource:
     """One book/venue bound to the actual opened Store and financial publication.
 
@@ -222,8 +243,9 @@ class NativeLocalStateSource:
         self._execution: AsyncOmsRuntime | None = None
         self._settings: Settings | None = None
         self._report_wait_ms: int | None = None
-        self._jobs: RetainedJob[str | ReconLocalState] | None = None
-        self._owned_jobs: RetainedJob[str | ReconLocalState] | None = None
+        self._jobs: RetainedJob[str | ReconLocalState | ManagementPack] | None = None
+        self._owned_jobs: RetainedJob[str | ReconLocalState | ManagementPack] | None = None
+        self._management_capture: _ManagementCapture | None = None
         self._job_pool: ThreadPoolExecutor | None = None
         self._job_lock: asyncio.Lock | None = None
         self._last_now = -1
@@ -486,10 +508,102 @@ class NativeLocalStateSource:
         self._owned_desks = tuple(self._desks.items())
         self._desks_frozen = True
         self._settings, self._report_wait_ms = settings, wait
-        self._jobs = RetainedJob[str | ReconLocalState](self._clock, wait_ms=wait)
+        self._jobs = RetainedJob[str | ReconLocalState | ManagementPack](self._clock, wait_ms=wait)
         self._owned_jobs = self._jobs
         self._job_pool = self._jobs._pool
         self._job_lock = asyncio.Lock()
+
+    async def capture_management_pack(
+        self,
+        *,
+        producer: RecoveredManagementPackSource,
+        producer_ref: str,
+        request_ref: str,
+        deadline_ns: int,
+    ) -> ManagementCaptureReceipt:
+        """Capture once on the existing worker under the caller's original deadline."""
+        self._check()
+        jobs = self._jobs
+        if self._admission_closed or jobs is None:
+            raise NativeReconHeldError("RECON_MANAGEMENT_OWNER_UNAVAILABLE")
+        if (
+            type(producer) is not RecoveredManagementPackSource
+            or producer._store is not self._store
+            or producer._financial is not self._financial
+            or producer._machine is not self._machine
+            or producer._settings is not self._settings
+            or producer._scope.book is not self._book
+            or producer._scope.venue_id is not self._venue
+        ):
+            raise NativeReconHeldError("RECON_MANAGEMENT_PRODUCER_OWNER_REQUIRED")
+        if (
+            type(producer_ref) is not str
+            or not producer_ref.strip()
+            or type(request_ref) is not str
+            or not request_ref.strip()
+            or type(deadline_ns) is not int
+        ):
+            raise NativeReconHeldError("RECON_MANAGEMENT_ORIGINAL_REQUEST_REQUIRED")
+        if self._management_capture is not None or jobs.uncollected:
+            raise NativeReconHeldError("RECON_MANAGEMENT_ORIGINAL_REQUEST_BUSY")
+        jobs.start(partial(producer.capture, producer_ref=producer_ref), deadline_ns=deadline_ns)
+        bridge = jobs._bridge
+        if bridge is None:
+            raise NativeReconHeldError("RECON_MANAGEMENT_CAPTURE_BRIDGE_REQUIRED")
+        self._management_capture = _ManagementCapture(
+            request_ref, producer_ref, deadline_ns, bridge
+        )
+        await jobs.collect(deadline_ns=deadline_ns)
+        receipt = self.completed_management_capture(request_ref=request_ref)
+        if receipt.expired:
+            raise TimeoutError("RECON_MANAGEMENT_ORIGINAL_DEADLINE_EXPIRED")
+        return receipt
+
+    def completed_management_capture(self, *, request_ref: str) -> ManagementCaptureReceipt:
+        """Inspect the retained original, including after its worker was reaped."""
+        capture = self._management_capture
+        if capture is None or request_ref != capture.request_ref:
+            raise NativeReconHeldError("RECON_MANAGEMENT_ORIGINAL_REQUEST_UNKNOWN")
+        if capture.bridge.get_loop() is not asyncio.get_running_loop():
+            raise NativeReconHeldError("RECON_MANAGEMENT_LOOP_CHANGED")
+        if not capture.bridge.done():
+            raise NativeReconHeldError("RECON_MANAGEMENT_ORIGINAL_REQUEST_PENDING")
+        result = capture.bridge.result()
+        if type(result) is not ManagementPack:
+            raise NativeReconHeldError("RECON_MANAGEMENT_CAPTURE_RESULT_REQUIRED")
+        with self._time_lock:
+            now = self._clock.monotonic_ns()
+            if type(now) is not int or now < 0 or now < self._last_now:
+                raise NativeReconHeldError("RECON_NATIVE_CLOCK_ROLLBACK")
+            self._last_now = now
+        return ManagementCaptureReceipt(
+            request_ref,
+            capture.producer_ref,
+            capture.deadline_ns,
+            result,
+            now >= capture.deadline_ns,
+        )
+
+    async def collect_management_capture(self, *, request_ref: str) -> ManagementCaptureReceipt:
+        """Drain the original retained worker, retaining its packet and identity."""
+        capture, jobs = self._management_capture, self._owned_jobs
+        if capture is None or request_ref != capture.request_ref:
+            raise NativeReconHeldError("RECON_MANAGEMENT_ORIGINAL_REQUEST_UNKNOWN")
+        if jobs is not None:
+            jobs._same_loop()
+            try:
+                if not capture.bridge.done():
+                    async with asyncio.timeout(jobs._seconds(capture.deadline_ns)):
+                        await asyncio.shield(capture.bridge)
+            finally:
+                if capture.bridge.done():
+                    async with jobs._collect_lock:
+                        if jobs._bridge is capture.bridge:
+                            failure = capture.bridge.exception()
+                            if failure is not None:
+                                jobs._last_error = type(failure).__name__
+                            jobs._forget()
+        return self.completed_management_capture(request_ref=request_ref)
 
     def _checkpoint_deadline(self) -> int:
         self._check()

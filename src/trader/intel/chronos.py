@@ -376,10 +376,10 @@ class ChronosAdapter:
             return ForecastOutcome(
                 status=ForecastStatus.READY
                 if end < request.deadline_monotonic_ns
-                else ForecastStatus.LATE,
+                else ForecastStatus.EXPIRED,
                 request=request,
                 observed_monotonic_ns=end,
-                forecast=forecast,
+                forecast=forecast if end < request.deadline_monotonic_ns else None,
             )
         finally:
             with self._guard:

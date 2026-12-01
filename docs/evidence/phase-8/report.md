@@ -14,7 +14,7 @@ results and limitations on the versions that produced them.
 | Scope | Evidence now available | Remaining acceptance |
 |---|---|---|
 | Gemini / agy | Two offline builds of 1.4.10 from the pinned 63,116,831-byte vendor archive matched byte for byte. Each bundle is 62,403,283 bytes, SHA256 `f52be86111957c67a4397be5ea648573fca0bd1717a706a9de8d2786cce61de0`. Canonical receipt `.cache/integration/p8-resume-20261201/agy-two-build.json`, SHA256 `3bf657fcb759df403e231899b3701a7b13fc3fafe8176131e5c5053301f02546`. | Measure the installed tree, bind it to the installer, capture the pinned version and record the Gemini prediction, tile and rollback in B12. |
-| Ollama | The loopback adapter has synthetic generate/tags controls. The model builder emits a dedicated data-bundle format. The shared streaming verifier now supplies a bounded held-descriptor tee to the actual model-store library. The library keeps original model namespaces, stages before publishing and retains a durable operation lease on uncertain publication; its operational approval table remains empty. | Connect the adapter and supervised service under UID 1109. Verify installation including the third model's original release and pin. Measure the three candidates on actual role prompts for schema, correctness, latency and resident memory with the bot and CLIs under load. |
+| Ollama | The loopback adapter has synthetic generate/tags controls. The model-store library passed nine native filesystem transactions on test3. Its operational approval table remains empty. The common CLI builder now has a closed 0.40.3 CPU-server row with explicit v2 inventories; its Linux checks and real builds are pending. | Qualify the CPU bundle and the released v2 installer/policy hunks, then connect the supervised service under UID 1109. Verify the installed server and third model's prompt handling. Measure all three candidates on actual role prompts for schema, correctness, latency and resident memory with the bot and CLIs under load. |
 | Kimi | The offline pre-call check verifies all 15 unconditional tool denials, telemetry and update settings for 2.1.1. Prepared spec and parser work uses the pinned package serializer; it grants no execution profile. | Adopt the prepared spec/parser and pre-call check at the P6-owned launch boundary, prove hooks are absent, and qualify the real runner and wire captures at official sign-in. |
 | Codex, Grok and Copilot | The Codex/Grok parsing and fixtures and pinned Copilot package are available. Copilot prep binds both home variables to the leased account and verifies both automatic-update switches. Prepared Copilot metadata/parser work keeps the existing SafeBox execution table unchanged. | Connect the Copilot check at the launch boundary. Adopt the prepared Copilot spec/parser and finish authenticated captures, native installed-tree and runner checks and the canaries. Determine quotas only from observed output. |
 | Shared exit | OpenMausBot's reference comparison is recorded below. The user owns the single end-of-build portal sign-in session. | Complete P6/P7 and the Phase 9 discussion-room dependency for B12, native PAPER order and restart/recovery, applicable mutations and exit rows, the final x86/native qualification, review, verified merge and release. Register and present the actual Phase 8 exit names at closure. |
@@ -164,11 +164,9 @@ authentication fact or captured event is invented. Pinned-package shape evidence
 The former local-model-store patches are now actual source at
 `scripts/deploy/ollama_model_store.py` and the existing verifier, with direct tests.
 Their five superseded patch/README files were retired; Git preserves their review history.
-The supplemental root transactions are still UNRUN and require an official runner entry.
-Installed Ollama rendering additionally needs the pinned server payload under UID1109.
-These paths were absent from the runner's five closed root-control cases. P6 has now
-released model-store test registration to P8; installed-server payload integration remains
-separate and held until its supported path is provided.
+The supplemental root transactions are now registered as the closed B/test3
+`ollama-model-store` component. Installed Ollama rendering still needs the pinned
+server payload and its actual UID1109 service.
 
 The integrated source review on `97df4d0d08` is CLOSED0. Its Linux diagnostic
 `DIAG-P8-PREPARED97-XB` passed 1,218 and failed 21; all failures came from two raw
@@ -179,17 +177,48 @@ same source's pre-gate stopped before leg A on eleven anchored exception regexes
 that would also search exception notes. Those tests now assert exact `.code`
 values while retaining notes and original causes.
 
-P6's active owner released only the bounded model-store root-control registration
-in `linux_gate.py`/`linux_si9_root_control.py`, P8 helper/direct test and the closed
-canonical qualification option. P8 is implementing that official test3 path and
-will return its exact commit and workflow patch to P6 for ordinary integration.
-P6 retains installer/runtime/prep/profile/keys ownership.
+The same integrated review is CLOSED0 on source `4edc5b3162`; `f0be7f3e17` changes
+only the direct fixture's text encoding to UTF-8. The protected Root helper uses
+the existing runner lifecycle, holds the real source inputs, checks them after the
+transactions and records actual namespace removal. On exact `f0be7f3e17`, base
+`bfa3bd5995`, the official results are:
+
+| Receipt | Actual result |
+|---|---|
+| `QUAL-P8-MSTORE-F0BE-NATIVE9` | Nine filesystem transactions GREEN on aarch64 test3, exact source and owned cleanup proven. Component evidence only; no pytest-leg or phase acceptance. Archive SHA256 `d7f2a343ec607bd8c39ee56907abd35bb8565778facde0de671678591f88652d`. |
+| `QUAL-P8-MSTORE-F0BE-XA` | 655 passed, one allowed router-only skip. |
+| `QUAL-P8-MSTORE-F0BE-XB` | 2,204 passed, the same allowed router-only skip. |
+| `QUAL-P8-MSTORE-F0BE-TA` | RED: 655 passed; SI5 measured p999=11.141 ms against its existing 10.0 ms bound (3,000 writes, p99=4.174 ms, maximum=13.426 ms). |
+
+The SI5 product source, dependencies, configuration and benchmark are unchanged
+between these two heads. That does not establish a load-related cause. P6 retains
+the measured RED and owns its treatment in the existing unified calibration/train;
+there is no benchmark retry or raised limit. The remaining native B nodes are being
+checked separately as an explicitly non-qualifying diagnostic. They cannot make
+the full native leg GREEN.
+
+The canonical qualification tools now support this fixed component alongside P7's
+unchanged test2 cases. The narrowly reviewed historical-pin correction recognizes
+only the two original P5 publication fields and preserves all thirteen earlier
+fields and negative controls. It changes no historical ledger or active runner pin.
+
+P6 has also released closed Ollama 0.40.3 CPU-layout hunks in its existing installer
+and Root policy, based on exact PR217 `15b8ee34d8` in an isolated P8 worktree. The
+common builder keeps the original five provider encoders and v1 hashes unchanged,
+the `trader.cli-bundle.v1` envelope and 512 MiB output cap. Only this pinned row
+uses `trader.cli-tree.v2` / `brain.cli.tree.v2`, preserving vendor CPU files, four
+licenses and eleven literal library links. Real archive builds, installed-tree
+measurement, actual server/render and inference remain OPEN. P6 retains final
+runtime/prep/profile/keys integration and adopts these commits by ordinary history.
 
 The other B failure, `NEW-P5-RECOVERY-CASH-01`, is BASELINE_RED before mutation:
 the original PAPER entry raises `InvalidCommit("native retained entry governing inputs changed")`
 before its reservation guard. Its financial source remains with P6/P5. The exact
 failure and the original 3,789 successes stay in the canonical LOCAL31 receipt;
-no Phase 8 result waives that failure or relabels the broader RED as GREEN.
+no Phase 8 result waives that failure or relabels the broader RED as GREEN. P6
+reports that the corresponding default baseline passed on PR239 `ea44ab85fa`;
+that newer financial source and the actual mutant still need their own accepted
+integration and evidence association.
 
 The sync-state attempts were refused by the existing `win-naji` lock owned by
 PID126688 (`pythonw.exe`). The lock and all deletion refusals remain untouched.

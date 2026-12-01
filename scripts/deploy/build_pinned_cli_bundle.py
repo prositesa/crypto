@@ -15,6 +15,9 @@ Rows (provider: layout):
   tar.gz holding one executable member, artifact_format tar.gz-single-member (PINS).
 - grok_cli 1.0.52: the two official npm tarballs plus the separately decoded ELF,
   artifact_format npm-tgz (WRAPPER_PIN, PLATFORM_PIN, DECODED_*).
+- ollama 0.40.3: the exact pinned vendor Zstd archive, projected to its original CPU
+  files, literal library symlinks and licenses; artifact_format ollama-cpu-tar. Its
+  two v2 tree inventories bind these entries; old provider rows remain v1.
 
 Single-member rows. The archive size and SHA256 of every row are the approved download pins
 (.cache/ai-tools/install-ai-tools.sh CODEX/COPILOT/KIMI rows; the agy row is the official
@@ -54,7 +57,8 @@ whose deflate bytes depend on the host zlib build.
 Open bindings: the codex_cli row matches brain_specs.CODEX_SPEC and the packaged deciders.toml
 codex_cli profile, and the grok_cli row matches GROK_SPEC and its profile. SPECS and the
 deciders.toml agy_cli profile still pin agy 1.3.5 while the approved archive is 1.4.10; Kimi and
-Copilot have no ProviderSpec or decider profile on this base. Those bindings stay OPEN and none
+Copilot have prepared metadata but no admitted decider profile on this base. Those bindings
+stay OPEN and none
 is invented here; the controls in tests/unit/deploy/test_build_pinned_cli_bundle.py fail when
 they change, so each binding is reviewed against its row then.
 """
@@ -74,9 +78,10 @@ import tarfile
 import zlib
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from importlib import import_module
 from pathlib import Path
 from types import MappingProxyType
-from typing import Final
+from typing import BinaryIO, Final, Protocol, cast
 
 PLATFORM: Final = "linux-arm64"
 BUNDLE_FORMAT: Final = "trader.cli-bundle.v1"
@@ -89,7 +94,7 @@ QUALIFICATION: Final = "STATIC_ARTIFACT_QUALIFIED_RUNTIME_OPEN"
 STATUS_BUILT: Final = "BUNDLE_BUILT_RUNTIME_OPEN"
 PROVIDERS: Final = ("kimi_cli", "codex_cli", "copilot_cli", "agy_cli")
 GROK_PROVIDER: Final = "grok_cli"
-ALL_PROVIDERS: Final = (*PROVIDERS, GROK_PROVIDER)
+ALL_PROVIDERS: Final = (*PROVIDERS, GROK_PROVIDER, "ollama")
 # Mode of the vendor archive member; the installed file is read-only (IMAGE admits 0444/0555).
 ARCHIVE_MEMBER_MODE: Final = 0o755
 INSTALLED_DIR_MODE: Final = 0o755
@@ -958,6 +963,575 @@ def _grok_manifest(
     return record
 
 
+# --- Ollama 0.40.3 CPU server: the same bundle envelope, a closed multi-file row -------------
+
+OLLAMA_PROVIDER: Final = "ollama"
+OLLAMA_ARTIFACT_FORMAT: Final = "ollama-cpu-tar"
+OLLAMA_ARTIFACT_PATH: Final = "artifact/ollama-linux-arm64-cpu.tar"
+OLLAMA_TREE_FORMAT: Final = "trader.cli-tree.v2"
+OLLAMA_INSTALLED_TREE_FORMAT: Final = "brain.cli.tree.v2"
+OLLAMA_MAX_BUNDLE_BYTES: Final = 512 * 1024 * 1024
+OLLAMA_GPU_DIRECTORIES: Final = ("lib/ollama/cuda_v12/", "lib/ollama/cuda_v13/")
+
+OLLAMA_VERSION: Final = "0.40.3"
+
+
+OLLAMA_SOURCE_URL: Final = (
+    "https://github.com/ollama/ollama/releases/download/v0.40.3/ollama-linux-arm64.tar.zst"
+)
+
+
+OLLAMA_ARCHIVE_BYTES: Final = 1_558_419_074
+
+
+OLLAMA_ARCHIVE_SHA256: Final = "5754700747a93ea14db88888f08072386d2da6fbf7dd75be19a684348b9f28b8"
+
+
+OLLAMA_VENDOR_TAR_BYTES: Final = 2_248_079_360
+
+
+OLLAMA_CHUNK_BYTES: Final = 1024 * 1024
+
+
+OLLAMA_WINDOW_LOG_MAX: Final = 23
+
+
+OLLAMA_GNU_MAGIC: Final = b"ustar  \0"
+
+
+@dataclass(frozen=True, slots=True)
+class _OllamaMember:
+    name: str
+    kind: str
+    size: int
+    mode: int
+    link: str
+
+
+OLLAMA_CENSUS: Final = (
+    _OllamaMember("bin/ollama", "0", 27537032, 0o755, ""),
+    _OllamaMember("lib/ollama/CPP_HTTPLIB_LICENSE", "0", 1075, 0o644, ""),
+    _OllamaMember("lib/ollama/GO_LICENSE", "0", 122002, 0o644, ""),
+    _OllamaMember("lib/ollama/LLAMA_CPP_LICENSE", "0", 1078, 0o644, ""),
+    _OllamaMember("lib/ollama/LLAMA_CPP_VENDORS_LICENSE", "0", 7257, 0o644, ""),
+    _OllamaMember("lib/ollama/cuda_v12/", "5", 0, 0o755, ""),
+    _OllamaMember("lib/ollama/cuda_v12/libcudart.so.12", "2", 0, 0o777, "libcudart.so.12.8.90"),
+    _OllamaMember("lib/ollama/cuda_v12/libcublasLt.so.12.8.5.5", "0", 719833184, 0o755, ""),
+    _OllamaMember("lib/ollama/cuda_v12/libcublas.so.12", "2", 0, 0o777, "libcublas.so.12.8.5.5"),
+    _OllamaMember(
+        "lib/ollama/cuda_v12/libcublasLt.so.12", "2", 0, 0o777, "libcublasLt.so.12.8.5.5"
+    ),
+    _OllamaMember("lib/ollama/cuda_v12/libggml-cuda.so", "0", 416305680, 0o755, ""),
+    _OllamaMember("lib/ollama/cuda_v12/libcudart.so.12.8.90", "0", 724096, 0o755, ""),
+    _OllamaMember("lib/ollama/cuda_v12/libcublas.so.12.8.5.5", "0", 115326664, 0o755, ""),
+    _OllamaMember("lib/ollama/cuda_v13/", "5", 0, 0o755, ""),
+    _OllamaMember(
+        "lib/ollama/cuda_v13/libcublasLt.so.13", "2", 0, 0o777, "libcublasLt.so.13.1.1.3"
+    ),
+    _OllamaMember("lib/ollama/cuda_v13/libcudart.so.13.0.96", "0", 707752, 0o755, ""),
+    _OllamaMember("lib/ollama/cuda_v13/libggml-cuda.so", "0", 252203552, 0o755, ""),
+    _OllamaMember("lib/ollama/cuda_v13/libcublasLt.so.13.1.1.3", "0", 629945952, 0o755, ""),
+    _OllamaMember("lib/ollama/cuda_v13/libcublas.so.13.1.1.3", "0", 61910216, 0o755, ""),
+    _OllamaMember("lib/ollama/cuda_v13/libcublas.so.13", "2", 0, 0o777, "libcublas.so.13.1.1.3"),
+    _OllamaMember("lib/ollama/cuda_v13/libcudart.so.13", "2", 0, 0o777, "libcudart.so.13.0.96"),
+    _OllamaMember("lib/ollama/libggml-base.so", "2", 0, 0o777, "libggml-base.so.0"),
+    _OllamaMember("lib/ollama/libggml-base.so.0", "2", 0, 0o777, "libggml-base.so.0.25.3"),
+    _OllamaMember("lib/ollama/libggml-base.so.0.25.3", "0", 858848, 0o755, ""),
+    _OllamaMember("lib/ollama/libggml-cpu-armv8.0_1.so", "0", 923952, 0o644, ""),
+    _OllamaMember("lib/ollama/libggml-cpu-armv8.2_1.so", "0", 923624, 0o644, ""),
+    _OllamaMember("lib/ollama/libggml-cpu-armv8.2_2.so", "0", 923624, 0o644, ""),
+    _OllamaMember("lib/ollama/libggml-cpu-armv8.2_3.so", "0", 923616, 0o644, ""),
+    _OllamaMember("lib/ollama/libggml-cpu-armv8.6_1.so", "0", 989104, 0o644, ""),
+    _OllamaMember("lib/ollama/libggml-cpu-armv8.6_2.so", "0", 989104, 0o644, ""),
+    _OllamaMember("lib/ollama/libggml-cpu-armv9.2_1.so", "0", 989104, 0o644, ""),
+    _OllamaMember("lib/ollama/libggml-cpu-armv9.2_2.so", "0", 989104, 0o644, ""),
+    _OllamaMember("lib/ollama/libggml.so", "2", 0, 0o777, "libggml.so.0"),
+    _OllamaMember("lib/ollama/libggml.so.0", "2", 0, 0o777, "libggml.so.0.25.3"),
+    _OllamaMember("lib/ollama/libggml.so.0.25.3", "0", 266216, 0o755, ""),
+    _OllamaMember("lib/ollama/libgomp.so.1", "2", 0, 0o777, "libgomp.so.1.0.0"),
+    _OllamaMember("lib/ollama/libgomp.so.1.0.0", "0", 271576, 0o755, ""),
+    _OllamaMember("lib/ollama/libllama-common.so", "2", 0, 0o777, "libllama-common.so.0"),
+    _OllamaMember("lib/ollama/libllama-common.so.0", "2", 0, 0o777, "libllama-common.so.0.5.0"),
+    _OllamaMember("lib/ollama/libllama-common.so.0.5.0", "0", 4614416, 0o755, ""),
+    _OllamaMember("lib/ollama/libllama-quantize-impl.so", "0", 68560, 0o755, ""),
+    _OllamaMember("lib/ollama/libllama-server-impl.so", "0", 3168584, 0o755, ""),
+    _OllamaMember("lib/ollama/libllama.so", "2", 0, 0o777, "libllama.so.0"),
+    _OllamaMember("lib/ollama/libllama.so.0", "2", 0, 0o777, "libllama.so.0.5.0"),
+    _OllamaMember("lib/ollama/libllama.so.0.5.0", "0", 3763160, 0o755, ""),
+    _OllamaMember("lib/ollama/libmtmd.so", "2", 0, 0o777, "libmtmd.so.0"),
+    _OllamaMember("lib/ollama/libmtmd.so.0", "2", 0, 0o777, "libmtmd.so.0.5.0"),
+    _OllamaMember("lib/ollama/libmtmd.so.0.5.0", "0", 1385096, 0o755, ""),
+    _OllamaMember("lib/ollama/libomp.so", "0", 1231728, 0o755, ""),
+    _OllamaMember("lib/ollama/llama-quantize", "0", 68384, 0o755, ""),
+    _OllamaMember("lib/ollama/llama-server", "0", 68384, 0o755, ""),
+)
+
+
+def _ollama_identity(info: os.stat_result) -> tuple[int, int, int, int, int, int]:
+    return info.st_dev, info.st_ino, info.st_mode, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+
+def _ollama_path(name: str) -> tuple[str, ...]:
+    if not name or "\\" in name or "\0" in name or ":" in name or not name.isascii():
+        raise QualificationError("MEMBER_PATH")
+    parts = tuple(name.split("/"))
+    if any(part in {"", ".", ".."} for part in parts):
+        raise QualificationError("MEMBER_PATH")
+    if parts != ("bin", "ollama") and parts[:2] != ("lib", "ollama"):
+        raise QualificationError("MEMBER_PATH")
+    return parts
+
+
+def _ollama_link_target(name: str, target: str) -> str:
+    if (
+        not target
+        or target.startswith("/")
+        or "\\" in target
+        or "\0" in target
+        or ":" in target
+        or not target.isascii()
+    ):
+        raise QualificationError("LINK_TARGET")
+    parts = list(_ollama_path(name)[:-1])
+    for part in target.split("/"):
+        if part in {"", "."}:
+            raise QualificationError("LINK_TARGET")
+        if part == "..":
+            if not parts:
+                raise QualificationError("LINK_TARGET")
+            parts.pop()
+        else:
+            parts.append(part)
+    resolved = "/".join(parts)
+    _ollama_path(resolved)
+    return resolved
+
+
+def _ollama_member_name(row: _OllamaMember) -> str:
+    name = row.name[:-1] if row.kind == "5" and row.name.endswith("/") else row.name
+    _ollama_path(name)
+    if row.kind not in {"0", "2", "5"} or row.size < 0:
+        raise QualificationError("MEMBER_KIND")
+    if row.kind != "0" and row.size != 0:
+        raise QualificationError("MEMBER_SIZE")
+    allowed = {"0": {0o644, 0o755}, "2": {0o777}, "5": {0o755}}
+    if row.mode not in allowed[row.kind]:
+        raise QualificationError("MEMBER_MODE")
+    if (row.kind == "2") != bool(row.link):
+        raise QualificationError("LINK_TARGET")
+    return name
+
+
+def _ollama_link_resolves(name: str, row: _OllamaMember, by_name: dict[str, _OllamaMember]) -> None:
+    target = _ollama_link_target(name, row.link)
+    seen = {name}
+    while True:
+        if target in seen:
+            raise QualificationError("LINK_CYCLE")
+        seen.add(target)
+        item = by_name.get(target)
+        if item is None:
+            raise QualificationError("LINK_MISSING")
+        if item.kind == "0":
+            return
+        if item.kind != "2":
+            raise QualificationError("LINK_TARGET")
+        target = _ollama_link_target(target, item.link)
+
+
+def _ollama_validate_members(members: Sequence[_OllamaMember]) -> None:
+    """Validate actual parsed archive metadata, never a census of our own code."""
+    by_name: dict[str, _OllamaMember] = {}
+    for row in members:
+        name = _ollama_member_name(row)
+        if name in by_name:
+            raise QualificationError("CENSUS_DUPLICATE")
+        by_name[name] = row
+    for name, row in by_name.items():
+        parents = _ollama_path(name)[:-1]
+        for count in range(1, len(parents) + 1):
+            parent = by_name.get("/".join(parents[:count]))
+            if parent is not None and parent.kind != "5":
+                raise QualificationError("MEMBER_PARENT")
+        if row.kind == "2":
+            _ollama_link_resolves(name, row, by_name)
+
+
+class _ZstdDecoder(Protocol):
+    @property
+    def eof(self) -> bool: ...
+
+    @property
+    def needs_input(self) -> bool: ...
+
+    @property
+    def unused_data(self) -> bytes: ...
+
+    def decompress(self, data: bytes, max_length: int) -> bytes: ...
+
+
+class _ZstdParameters(Protocol):
+    @property
+    def window_log_max(self) -> int: ...
+
+
+class _ZstdAPI(Protocol):
+    @property
+    def ZstdError(self) -> type[Exception]: ...  # noqa: N802 -- Actual stdlib API name.
+
+    @property
+    def DecompressionParameter(self) -> _ZstdParameters: ...  # noqa: N802 -- Stdlib API name.
+
+    def ZstdDecompressor(  # noqa: N802 -- Actual stdlib constructor name.
+        self, *, options: Mapping[int, int]
+    ) -> _ZstdDecoder: ...
+
+
+def _ollama_zstd() -> _ZstdAPI:
+    """Load the actual Python3.14 stdlib only for this row; no fallback implementation."""
+    return cast("_ZstdAPI", import_module("compression.zstd"))
+
+
+def _ollama_new_decoder() -> _ZstdDecoder:
+    api = _ollama_zstd()
+    try:
+        return api.ZstdDecompressor(
+            options={api.DecompressionParameter.window_log_max: OLLAMA_WINDOW_LOG_MAX}
+        )
+    except api.ZstdError as exc:
+        raise QualificationError("ZSTD_FORMAT") from exc
+
+
+class _OllamaReader:
+    """Bounded zstd frames; exact archive hash binds all compressed frames and bytes."""
+
+    def __init__(self, stream: BinaryIO) -> None:
+        self.stream = stream
+        self._api = _ollama_zstd()
+        self.decoder = _ollama_new_decoder()
+        self.compressed_hash = hashlib.sha256()
+        self.compressed_bytes = 0
+        self.tar_bytes = 0
+        self.tar_hash = hashlib.sha256()
+        self.ended = False
+        self.pending = b""
+
+    def _compressed(self) -> bytes:
+        raw = self.stream.read(
+            min(OLLAMA_CHUNK_BYTES, OLLAMA_ARCHIVE_BYTES - self.compressed_bytes + 1)
+        )
+        self.compressed_bytes += len(raw)
+        self.compressed_hash.update(raw)
+        if self.compressed_bytes > OLLAMA_ARCHIVE_BYTES:
+            raise QualificationError("ARCHIVE_CHANGED")
+        return raw
+
+    def read(self, size: int) -> bytes:
+        if not 0 < size <= OLLAMA_CHUNK_BYTES:
+            raise QualificationError("READ_BOUND")
+        if self.ended:
+            return b""
+        while True:
+            if self.decoder.eof:
+                # Standard zstd concatenated/skippable frames are legal containers; the
+                # exact trusted compressed identity and final tar extent bind all of them.
+                self.pending = self.decoder.unused_data or self._compressed()
+                if not self.pending:
+                    self.ended = True
+                    return b""
+                self.decoder = _ollama_new_decoder()
+            if self.decoder.needs_input:
+                raw = self.pending or self._compressed()
+                self.pending = b""
+                if not raw:
+                    raise QualificationError("ZSTD_TRUNCATED")
+            else:
+                raw = b""
+            try:
+                data = self.decoder.decompress(raw, size)
+            except self._api.ZstdError as exc:
+                raise QualificationError("ZSTD_FORMAT") from exc
+            self.tar_bytes += len(data)
+            self.tar_hash.update(data)
+            if self.tar_bytes > OLLAMA_VENDOR_TAR_BYTES:
+                raise QualificationError("TAR_SIZE")
+            if data:
+                return data
+
+    def exact(self, size: int) -> bytes:
+        if not 0 <= size <= OLLAMA_CHUNK_BYTES:
+            raise QualificationError("READ_BOUND")
+        result = bytearray()
+        while len(result) < size:
+            chunk = self.read(size - len(result))
+            if not chunk:
+                raise QualificationError("TAR_TRUNCATED")
+            result.extend(chunk)
+        return bytes(result)
+
+
+def _ollama_header(raw: bytes, expected: _OllamaMember) -> _OllamaMember:
+    if raw[257:265] != OLLAMA_GNU_MAGIC or raw[:100].split(b"\0", 1)[0] != expected.name.encode(
+        "ascii"
+    ):
+        raise QualificationError("TAR_HEADER")
+    try:
+        member = tarfile.TarInfo.frombuf(raw, "ascii", "strict")
+    except (tarfile.TarError, ValueError, UnicodeError) as exc:
+        raise QualificationError("TAR_HEADER") from exc
+    name = expected.name.rstrip("/") if expected.kind == "5" else expected.name
+    if member.name != name or member.type != expected.kind.encode("ascii"):
+        raise QualificationError("MEMBER_CENSUS")
+    if (
+        member.size != expected.size
+        or member.mode != expected.mode
+        or member.linkname != expected.link
+    ):
+        raise QualificationError("MEMBER_CENSUS")
+    return _OllamaMember(
+        raw[:100].split(b"\0", 1)[0].decode("ascii"),
+        member.type.decode("ascii"),
+        member.size,
+        member.mode,
+        member.linkname,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class _OllamaEntry:
+    path: str
+    kind: str
+    mode: int
+    size: int
+    sha256: str | None
+    target: str | None
+
+
+def _ollama_cpu_rows() -> tuple[_OllamaMember, ...]:
+    rows = tuple(row for row in OLLAMA_CENSUS if not row.name.startswith(OLLAMA_GPU_DIRECTORIES))
+    if sum(row.size for row in rows) > OLLAMA_MAX_BUNDLE_BYTES:
+        raise QualificationError("CPU_TREE_SIZE")
+    return rows
+
+
+def _ollama_inspect(reader: _OllamaReader) -> dict[str, bytes]:
+    """Check all original headers/data/trailer; retain only the closed CPU file bytes."""
+    retained = {row.name for row in _ollama_cpu_rows() if row.kind == "0"}
+    files: dict[str, bytes] = {}
+    parsed: list[_OllamaMember] = []
+    for row in OLLAMA_CENSUS:
+        actual = _ollama_header(reader.exact(TAR_BLOCK_BYTES), row)
+        _ollama_member_name(actual)
+        parsed.append(actual)
+        content = bytearray()
+        remaining = row.size
+        while remaining:
+            chunk = reader.exact(min(remaining, OLLAMA_CHUNK_BYTES))
+            if row.name in retained:
+                content.extend(chunk)
+            remaining -= len(chunk)
+        if reader.exact(-row.size % TAR_BLOCK_BYTES).strip(b"\0"):
+            raise QualificationError("TAR_PADDING")
+        if row.name in retained:
+            files[row.name] = bytes(content)
+            if row.name == "bin/ollama":
+                _elf(files[row.name][:ELF_HEADER_BYTES])
+    _ollama_validate_members(parsed)
+    trailer = 0
+    while chunk := reader.read(OLLAMA_CHUNK_BYTES):
+        if chunk.strip(b"\0"):
+            raise QualificationError("TAR_TRAILER")
+        trailer += len(chunk)
+    if (
+        trailer < TAR_END_BYTES
+        or trailer % TAR_BLOCK_BYTES
+        or reader.tar_bytes != OLLAMA_VENDOR_TAR_BYTES
+    ):
+        raise QualificationError("TAR_TRAILER")
+    if "bin/ollama" not in files:
+        raise QualificationError("BINARY_MISSING")
+    return files
+
+
+def _ollama_qualify(path: Path) -> dict[str, bytes]:
+    """Original pinned archive, two bounded hashes of one held descriptor, no extraction."""
+    before = path.lstat()
+    if not stat.S_ISREG(before.st_mode):
+        raise QualificationError("INPUT_NOT_REGULAR")
+    if before.st_size != OLLAMA_ARCHIVE_BYTES:
+        raise QualificationError("ARCHIVE_SIZE")
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    flags |= getattr(os, "O_NONBLOCK", 0)
+    descriptor = os.open(path, flags)
+    with os.fdopen(descriptor, "rb") as stream:
+        opened = os.fstat(stream.fileno())
+        if _ollama_identity(opened) != _ollama_identity(before):
+            raise QualificationError("ARCHIVE_CHANGED")
+        digest = hashlib.sha256()
+        count = 0
+        while chunk := stream.read(OLLAMA_CHUNK_BYTES):
+            count += len(chunk)
+            if count > OLLAMA_ARCHIVE_BYTES:
+                raise QualificationError("ARCHIVE_CHANGED")
+            digest.update(chunk)
+        if count != OLLAMA_ARCHIVE_BYTES or digest.hexdigest() != OLLAMA_ARCHIVE_SHA256:
+            raise QualificationError("ARCHIVE_SHA256")
+        stream.seek(0)
+        reader = _OllamaReader(stream)
+        files = _ollama_inspect(reader)
+        if (
+            reader.compressed_bytes != OLLAMA_ARCHIVE_BYTES
+            or reader.compressed_hash.hexdigest() != OLLAMA_ARCHIVE_SHA256
+            or _ollama_identity(os.fstat(stream.fileno())) != _ollama_identity(opened)
+            or _ollama_identity(path.lstat()) != _ollama_identity(before)
+        ):
+            raise QualificationError("ARCHIVE_CHANGED")
+    return files
+
+
+def _ollama_entries(files: Mapping[str, bytes]) -> tuple[_OllamaEntry, ...]:
+    cpu = _ollama_cpu_rows()
+    if set(files) != {row.name for row in cpu if row.kind == "0"}:
+        raise QualificationError("CPU_FILE_SET")
+    directories = {"bin", "lib", "lib/ollama"}
+    for row in cpu:
+        parts = row.name.rstrip("/").split("/")
+        directories.update("/".join(parts[:count]) for count in range(1, len(parts)))
+        if row.kind == "5":
+            directories.add(row.name.rstrip("/"))
+    entries = [_OllamaEntry(name, "dir", 0o555, 0, None, None) for name in directories]
+    for row in cpu:
+        if row.kind == "0":
+            content = files[row.name]
+            entries.append(
+                _OllamaEntry(
+                    row.name,
+                    "file",
+                    row.mode & 0o555,
+                    len(content),
+                    hashlib.sha256(content).hexdigest(),
+                    None,
+                )
+            )
+        elif row.kind == "2":
+            entries.append(_OllamaEntry(row.name, "symlink", 0o777, 0, None, row.link))
+    return tuple(sorted(entries, key=lambda entry: entry.path))
+
+
+def _ollama_trees(entries: Sequence[_OllamaEntry]) -> dict[str, object]:
+    inventory = [
+        {
+            "path": row.path,
+            "kind": row.kind,
+            "mode": f"{row.mode:04o}",
+            "bytes": row.size,
+            "sha256": row.sha256,
+            "target": row.target,
+        }
+        for row in entries
+    ]
+    installed = [
+        [row.path, row.kind, row.mode, row.size, row.sha256, row.target] for row in entries
+    ]
+    return {
+        "tree_format": OLLAMA_TREE_FORMAT,
+        "tree_inventory": inventory,
+        "tree_sha256": hashlib.sha256(
+            _canonical({"format": OLLAMA_TREE_FORMAT, "entries": inventory})
+        ).hexdigest(),
+        "installed_tree_format": OLLAMA_INSTALLED_TREE_FORMAT,
+        "candidate_installed_tree_inventory": installed,
+        "candidate_installed_tree_sha256": hashlib.sha256(
+            json.dumps(
+                [OLLAMA_INSTALLED_TREE_FORMAT, installed], ensure_ascii=True, separators=(",", ":")
+            ).encode("ascii")
+        ).hexdigest(),
+    }
+
+
+def _ollama_cpu_tar(entries: Sequence[_OllamaEntry], files: Mapping[str, bytes]) -> bytes:
+    """Canonical CPU artifact: unchanged vendor data/links, closed immutable installed modes."""
+    output = io.BytesIO()
+    with tarfile.open(fileobj=output, mode="w", format=tarfile.USTAR_FORMAT) as archive:
+        for row in entries:
+            entry = tarfile.TarInfo(row.path)
+            entry.type = {
+                "dir": tarfile.DIRTYPE,
+                "file": tarfile.REGTYPE,
+                "symlink": tarfile.SYMTYPE,
+            }[row.kind]
+            entry.size = row.size
+            entry.mode = row.mode
+            entry.linkname = row.target or ""
+            entry.mtime = entry.uid = entry.gid = 0
+            entry.uname = entry.gname = ""
+            archive.addfile(entry, io.BytesIO(files[row.path]) if row.kind == "file" else None)
+    return output.getvalue()
+
+
+def _ollama_manifest(
+    files: Mapping[str, bytes],
+    entries: Sequence[_OllamaEntry],
+    artifact: bytes,
+) -> dict[str, object]:
+    binary = files["bin/ollama"]
+    return {
+        "format": BUNDLE_FORMAT,
+        "provider": OLLAMA_PROVIDER,
+        "version": OLLAMA_VERSION,
+        "platform": PLATFORM,
+        "source_url": OLLAMA_SOURCE_URL,
+        "artifact_path": OLLAMA_ARTIFACT_PATH,
+        "artifact_format": OLLAMA_ARTIFACT_FORMAT,
+        "artifact_bytes": len(artifact),
+        "artifact_sha256": hashlib.sha256(artifact).hexdigest(),
+        "vendor_archive_bytes": OLLAMA_ARCHIVE_BYTES,
+        "vendor_archive_sha256": OLLAMA_ARCHIVE_SHA256,
+        "member_name": "bin/ollama",
+        "binary_bytes": len(binary),
+        "binary_sha256": hashlib.sha256(binary).hexdigest(),
+        **_ollama_trees(entries),
+        "installed_tree_measured": False,
+        "qualification": QUALIFICATION,
+        "signature_verified": False,
+        "executed": False,
+        "installed": False,
+    }
+
+
+def _build_ollama(artifact: Path, output: Path) -> dict[str, object]:
+    files = _ollama_qualify(artifact)
+    entries = _ollama_entries(files)
+    cpu_tar = _ollama_cpu_tar(entries, files)
+    manifest = _ollama_manifest(files, entries, cpu_tar)
+    archive = _tar_bytes(((OLLAMA_ARTIFACT_PATH, cpu_tar), (MANIFEST_MEMBER, _canonical(manifest))))
+    bundle = _gzip(archive)
+    if len(bundle) > OLLAMA_MAX_BUNDLE_BYTES:
+        raise QualificationError("BUNDLE_SIZE")
+    _write_new(output, bundle)
+    return {
+        "status": STATUS_BUILT,
+        "format": BUNDLE_FORMAT,
+        "provider": OLLAMA_PROVIDER,
+        "version": OLLAMA_VERSION,
+        "bundle_bytes": len(bundle),
+        "bundle_sha256": hashlib.sha256(bundle).hexdigest(),
+        "tar_bytes": len(archive),
+        "tar_sha256": hashlib.sha256(archive).hexdigest(),
+        "artifact_bytes": len(cpu_tar),
+        "artifact_sha256": manifest["artifact_sha256"],
+        "vendor_archive_bytes": OLLAMA_ARCHIVE_BYTES,
+        "vendor_archive_sha256": OLLAMA_ARCHIVE_SHA256,
+        "tree_sha256": manifest["tree_sha256"],
+        "installed_tree_format": OLLAMA_INSTALLED_TREE_FORMAT,
+        "candidate_installed_tree_sha256": manifest["candidate_installed_tree_sha256"],
+        "installed_tree_measured": False,
+        "signature_verified": False,
+        "executed": False,
+        "installed": False,
+    }
+
+
 # --- the one producer: canonical tar, fixed gzip envelope, exclusive output -----------------
 
 
@@ -1060,8 +1634,13 @@ def build_bundle(
     """Qualify the fixed inputs of one provider row, then exclusively create its bundle.
 
     ``artifact`` is the vendor archive of a single-member row, or the decoded ELF of grok_cli,
-    whose two npm tarballs are ``npm_wrapper`` and ``npm_platform``; no other row takes them.
+    whose two npm tarballs are ``npm_wrapper`` and ``npm_platform``. For ollama it is the
+    original pinned vendor Zstd archive; no other row takes npm arguments.
     """
+    if provider == OLLAMA_PROVIDER:
+        if npm_wrapper is not None or npm_platform is not None:
+            raise QualificationError("INPUT_LAYOUT")
+        return _build_ollama(artifact, output)
     if provider == GROK_PROVIDER:
         if npm_wrapper is None or npm_platform is None:
             raise QualificationError("INPUT_LAYOUT")

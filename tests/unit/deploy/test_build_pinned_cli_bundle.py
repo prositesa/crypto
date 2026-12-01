@@ -392,6 +392,7 @@ def test_providers_are_the_catalog_provider_ids() -> None:
         "copilot_cli",
         "agy_cli",
         "grok_cli",
+        "ollama",
     )
     assert [ProviderId(provider) for provider in builder.ALL_PROVIDERS] == [
         ProviderId.KIMI_CLI,
@@ -399,6 +400,7 @@ def test_providers_are_the_catalog_provider_ids() -> None:
         ProviderId.COPILOT_CLI,
         ProviderId.AGY_CLI,
         ProviderId.GROK_CLI,
+        ProviderId.OLLAMA,
     ]
 
 

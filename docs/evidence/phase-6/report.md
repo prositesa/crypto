@@ -136,6 +136,8 @@ health and the HUMAN5000 read. The install/release observation
 `release-native-observe-hold` serves P6-07. P6S-21 still needs native calibration before
 the final installed checks can produce a release verdict.
 
+The activation, approval-key initialization and sbweb TLS setup have been implemented. On this source the five production timing constants remain unset. P6S-21 requires cold and warm measurements on `test` with recorded load, including start, build, export, retirement and TLS initialization. The installed first-slot transaction and the keyless visit still need evidence from the qualified image.
+
 ## P6S-45 keyless deployment route
 
 Build the ARM64 image once from the frozen, qualified PR217 commit. Record the commit,

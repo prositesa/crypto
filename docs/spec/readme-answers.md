@@ -1,5 +1,24 @@
 > The master prompt defines the base product. A later explicit user decision amends it. Where decisions conflict, use the latest applicable one and the void tables in [Rules precedence](RULES-PRECEDENCE.md).
 
+## 2026-12-02 — PHASE-EXIT-DEPENDENCY-ONLY-20261202
+
+Naji's explicit decision of 2026-12-02 (Asia/Riyadh) replaces sequential formal exits. Phases 7-20 close on their own required acceptance evidence; an unclosed lower-numbered phase is not itself a blocker. The open-phase dependencies are Phase 15 on Phase 12 and Phase 16 on Phase 15. Existing dependencies on already closed Phases 3 and 5 are satisfied, not new waits.
+
+| Phase | Required formal exits |
+|---|---|
+| 6 | 5 |
+| 7, 8, 9, 10, 18 | none |
+| 11, 13, 14, 17, 19, 20 | 5 |
+| 12 | 3 |
+| 15 | 12 |
+| 16 | 15 |
+
+Every phase still supplies its actual source, integration and acceptance evidence. Missing runtime contracts, implementations or tests remain that phase's real acceptance work, rather than a demand for another open phase's exit row. Phase 10's pure L0 contracts are in trader_domain; its trader.plans and trader.intel packages are Core orchestration. Phase 8's missing Kimi implementation remains Phase 8 work.
+
+The software live lock is unchanged: LIVE_LOCK_PHASE stays 19, all passed phase rows 1-19 are still required before GO LIVE, and risk, key custody and order authority are unchanged. No phase is accepted or trading enabled by this decision record.
+
+This supersedes the sequential formal-exit clauses of PHASES-PARALLEL-BUILD-SEQUENTIAL-EXIT-20261201, VOID-SOAK-GATES-STRUCK-20261201, P7-CLAUDE-ONLY-ACCEPTANCE-20261201, PHASES-IN-ORDER-20261127 and M§84. Other build assignments, source ownership, own-phase test requirements and native target leases remain in force. PR257 proposes the implementation and broader document alignment; this commit publishes the user decision on main before that source is reviewed, qualified and merged. It does not attest the PR's test counts or qualification.
+
 ## 2026-12-01 — RULES-CONFLICTS-RESOLVED-20261201
 
 This reconciliation indexes the applicable owner decisions. The dates of the underlying decisions and their scoped amendments still govern. RD-Q-03 keeps GO LIVE and live writes locked until phases 1–19 pass. The Risk Engine approves intents and only the Execution Engine submits orders. Venue activation remains separate.

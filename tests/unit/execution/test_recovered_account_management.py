@@ -60,6 +60,15 @@ D = Decimal
 HELD_QUANTITY = D(2)
 
 
+def request_with(
+    original: RecoveredManagementRequest, **changes: object
+) -> RecoveredManagementRequest:
+    """Keep native dataclass inputs when exercising the strict Python constructor."""
+    fields = {name: getattr(original, name) for name in RecoveredManagementRequest.model_fields}
+    fields.update(changes)
+    return RecoveredManagementRequest.model_validate(fields, strict=True)
+
+
 def make_request(
     *, action: ReviewV2Action = ReviewV2Action.CLOSE, signed_quantity: Decimal = HELD_QUANTITY
 ) -> RecoveredManagementRequest:
@@ -70,10 +79,7 @@ def make_request(
         management_filters(make_spec()),
         mark=original.position.position.mark_price,
     )
-    return RecoveredManagementRequest.model_validate(
-        original.model_copy(update={"final_command": command}).model_dump(mode="python"),
-        strict=True,
-    )
+    return request_with(original, final_command=command)
 
 
 def current(request: RecoveredManagementRequest) -> RecoveredManagementCurrent:
@@ -212,12 +218,7 @@ def test_partial_risk_verdict_never_becomes_a_dust_reduction_or_unreviewed_full_
     assert command is not None
     assert command.action.value == "REDUCE"
     assert command.quantity == D("1.1")
-    request = RecoveredManagementRequest.model_validate(
-        original.model_copy(update={"action": advice, "final_command": command}).model_dump(
-            mode="python"
-        ),
-        strict=True,
-    )
+    request = request_with(original, action=advice, final_command=command)
     actual = replace(
         actual,
         spec=before.model_copy(update={"market_min_qty": D(1)}),
@@ -265,12 +266,7 @@ def test_dust_close_is_finalized_and_audited_before_risk_with_original_advice_un
     assert command is not None
     assert command.action.value == "CLOSE"
     assert command.quantity == D("1.5")
-    request = RecoveredManagementRequest.model_validate(
-        original.model_copy(update={"action": advice, "final_command": command}).model_dump(
-            mode="python"
-        ),
-        strict=True,
-    )
+    request = request_with(original, action=advice, final_command=command)
     assert request.action.action is ReviewV2Action.REDUCE
     assert request.action.reduce_fraction == D("0.75")
     answer = approved(request)
@@ -353,14 +349,10 @@ def test_non_thesis_advice_with_unknown_original_profile_has_no_source_read_or_w
     action: ReviewV2Action,
 ) -> None:
     original = make_request(action=action)
-    request = RecoveredManagementRequest.model_validate(
-        original.model_copy(
-            update={
-                "action": replace(original.action, reason=ExitCategory.PORTFOLIO_RISK),
-                "final_command": None,
-            }
-        ).model_dump(mode="python"),
-        strict=True,
+    request = request_with(
+        original,
+        action=replace(original.action, reason=ExitCategory.PORTFOLIO_RISK),
+        final_command=None,
     )
     source, guard, writer = FreshSource(current(request)), Guard(), Writer()
     rig = filled_rig(serial=914)

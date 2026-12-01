@@ -93,7 +93,7 @@ from typing import TYPE_CHECKING, Final
 from trader.agent.brain.pool import PoolRefusedError, original_call_plan
 from trader_domain.brain_catalog import Role
 from trader_domain.brain_ensemble import DecisionSource
-from trader_domain.brain_ids import MAX_INT64
+from trader_domain.brain_ids import MAX_INT64, request_id_of
 from trader_domain.brain_outputs import DecisionV1, Parsed, parse_recorded_output, structured_view
 from trader_domain.brain_records import (
     AiCallPlannedRecord,
@@ -463,6 +463,15 @@ class _Journal:
             times.append(call.received.exchange_ms)
             final = decision.outcome.final
             if final is not None:
+                # The board keeps the logical attempt-0 vote. The exact actual
+                # attempt remains bound above by its call hash, plan and debit.
+                logical_request_id = request_id_of(
+                    decision.episode_id,
+                    Role.FINAL,
+                    call.result.provider_id,
+                    0,
+                    round_no=call.round_no,
+                )
                 if call.result.output_json is None:
                     raise ValueError("decision FINAL output missing")
                 answer = parse_recorded_output(
@@ -474,7 +483,7 @@ class _Journal:
                     or not isinstance(answer.answer, DecisionV1)
                     or (final.request_id, final.provider, final.account_id, final.structured_sha256)
                     != (
-                        call.request_id,
+                        logical_request_id,
                         call.result.provider_id,
                         call.result.account_id,
                         canonical_sha256(structured_view(answer.answer)),

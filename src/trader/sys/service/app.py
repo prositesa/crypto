@@ -656,7 +656,7 @@ class _ServicePrimary:
     def __enter__(self) -> Self:
         return self
 
-    def __exit__(
+    def __exit__(  # noqa: C901 -- Preserve the original, prior cause and all actual shutdown debts.
         self,
         kind: type[BaseException] | None,
         error: BaseException | None,
@@ -705,6 +705,10 @@ class _ServicePrimary:
                 else BaseExceptionGroup("service cleanup failures", debts)
             )
             raise primary from cause
+        if error is not None and self.body.primary is not None and error is not primary:
+            # Cleanup may repeat the already-recorded cause. It remains a debt,
+            # but must not replace its original service failure.
+            raise primary
 
 
 def _raise_runtime_failures(errors: Sequence[BaseException]) -> None:

@@ -10,6 +10,7 @@ builder text with the control's one named mutant applied and requires a differen
 synthetic inputs, never read from the builder's constants.
 """
 
+import ast
 import dataclasses
 import gzip
 import hashlib
@@ -1034,13 +1035,28 @@ def _builder_text() -> str:
     return Path(builder.__file__).read_text(encoding="utf-8")
 
 
+def _mutation_subject(source: str, mutant: str) -> tuple[str, str, str]:
+    """Keep the original config-media mutation within its Llama parser boundary."""
+    if mutant != "drop-config-media-type":
+        return "", source, ""
+    subject = next(
+        node
+        for node in ast.parse(source).body
+        if isinstance(node, ast.FunctionDef) and node.name == "_parse_manifest"
+    )
+    lines = source.splitlines(keepends=True)
+    start, stop = subject.lineno - 1, subject.end_lineno
+    return "".join(lines[:start]), "".join(lines[start:stop]), "".join(lines[stop:])
+
+
 def _mutant_module(monkeypatch: pytest.MonkeyPatch, mutant: str) -> ModuleType:
     """An executed copy of the real builder text with one named mutant applied in memory."""
     filename = builder.__file__
     source = _builder_text()
     for old, new in MUTANTS[mutant]:
-        assert source.count(old) == 1, (mutant, old)
-        source = source.replace(old, new)
+        prefix, subject, suffix = _mutation_subject(source, mutant)
+        assert subject.count(old) == 1, (mutant, old)
+        source = prefix + subject.replace(old, new, 1) + suffix
     name = builder.__name__ + "_mutant"
     module = ModuleType(name)
     module.__file__ = filename
@@ -1052,9 +1068,10 @@ def _mutant_module(monkeypatch: pytest.MonkeyPatch, mutant: str) -> ModuleType:
 def test_every_named_mutant_belongs_to_a_control_and_applies_once() -> None:
     source = _builder_text()
     assert {control.mutant for control in CONTROLS.values()} == set(MUTANTS)
-    for edits in MUTANTS.values():
+    for mutant, edits in MUTANTS.items():
+        _, subject, _ = _mutation_subject(source, mutant)
         for old, new in edits:
-            assert source.count(old) == 1, old
+            assert subject.count(old) == 1, old
             assert old != new
 
 
@@ -1503,8 +1520,16 @@ def test_qwen_projector_control_detects_the_removed_check(
         ),
         mutant.__dict__,
     )
-    row = dataclasses.replace(
-        builder.PINS[QWEN], manifest_bytes=len(inputs.vendor), manifest_sha256=_sha(inputs.vendor)
+    historical = builder.PINS[QWEN]
+    row = mutant.ModelPin(
+        model=historical.model,
+        provider=historical.provider,
+        source_url=historical.source_url,
+        manifest_bytes=len(inputs.vendor),
+        manifest_sha256=_sha(inputs.vendor),
+        licence=historical.licence,
+        model_family=historical.model_family,
+        file_type=historical.file_type,
     )
     monkeypatch.setattr(mutant, "MODELS", (*mutant.MODELS, QWEN))
     monkeypatch.setattr(mutant, "PINS", MappingProxyType({**mutant.PINS, QWEN: row}))

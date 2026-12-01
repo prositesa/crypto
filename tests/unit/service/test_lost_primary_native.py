@@ -309,7 +309,7 @@ def _account_recovery_lifecycle(  # noqa: PLR0915 -- Keep the actual Store, acco
             assert placed.status == 200
             order_id = json.loads(placed.body)["orderId"]
             venue.fill(order_id, quantity, "60000", commission="0.01", commission_asset="USDT")
-            if history_fault:
+            if history_fault or mode_fault:
                 stopped = venue.handle(algo_request(client_id="external-stop", quantity=quantity))
                 assert stopped.status == 200
             assert journal.status(client, BOOT_A).kind.value == "UNKNOWN"
@@ -449,6 +449,8 @@ def _account_recovery_lifecycle(  # noqa: PLR0915 -- Keep the actual Store, acco
                                     )
                                 )
                                 assert still_active == active
+                                (venue_stop,) = venue.algos.values()
+                                assert venue_stop.status == "NEW"
                                 with pytest.raises(
                                     PrimaryRecoveryError,
                                     match="RECOVERY_ACCOUNT_MODE_EVIDENCE_UNAVAILABLE",
@@ -457,6 +459,8 @@ def _account_recovery_lifecycle(  # noqa: PLR0915 -- Keep the actual Store, acco
                                 exchange.unavailable = False
                                 assert await recon.full("MODE_RESTORED", execute=False) is not None
                                 assert await evidence() != first_evidence
+                                assert len(venue.algos) == 1
+                                assert next(iter(venue.algos.values())).identity == venue_stop.identity
                                 return
                             if retire:
                                 stop = venue.handle(

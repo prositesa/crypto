@@ -293,8 +293,9 @@ def build_server(
     settings: ServerSettings, application: ASGIApp, *, tls_context: ssl.SSLContext
 ) -> uvicorn.Server:
     """Compose the listener around its explicit server-side TLS context and ASGI owner."""
+    supplied: object = tls_context
     _require(
-        condition=isinstance(tls_context, ssl.SSLContext)
+        condition=isinstance(supplied, ssl.SSLContext)
         and tls_context.protocol == ssl.PROTOCOL_TLS_SERVER
     )
 

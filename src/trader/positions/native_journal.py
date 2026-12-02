@@ -76,6 +76,8 @@ def management_record_bytes(record: ManagementRecord) -> bytes:
     data = _ManagementStateV1(record=record).model_dump(mode="json")
     if record.external_fills is None:
         del data["record"]["external_fills"]
+    elif record.external_fills.owned_entry_quantity is None:
+        del data["record"]["external_fills"]["owned_entry_quantity"]
     return canonical_bytes(data)
 
 

@@ -37,7 +37,8 @@ if TYPE_CHECKING:
 
     from trader.execution.protection import Cover
     from trader.positions.manager import ManagedTrade, ManagementRecord
-    from trader.store.repos.paper_protection import PaperProtectionOrigin
+    from trader.store.repos.paper_protection import PaperManagementCurrentCut, PaperProtectionOrigin
+    from trader.sys.service.management_fill_progress import PaperManagementFillCut
     from trader.sys.service.management_runtime import NativeManagementRuntime
     from trader.sys.service.paper_financial_source import NativePaperFinancialSource
     from trader.sys.service.paper_protection import NativePaperProtection
@@ -407,6 +408,45 @@ def _stored_management_entry(origin: PaperProtectionOrigin) -> NativeManagementE
     return decode_management_entry(image.encode("ascii"))
 
 
+def _management_fill_capture(current: PaperManagementCurrentCut) -> PaperManagementFillCut:
+    from trader.sys.service.management_fill_progress import (  # noqa: PLC0415 -- Load the Core fill consumer only after the original Paper DATA read.
+        PaperManagementFillCut,
+        take_profit_binding_from_bytes,
+    )
+
+    return PaperManagementFillCut(
+        saved=current.saved,
+        trade=current.trade,
+        dispatches=current.dispatches,
+        take_profits=tuple(
+            take_profit_binding_from_bytes(document)
+            for document in current.take_profit_bindings or ()
+        ),
+    )
+
+
+async def observe_management_current_cut(
+    runtime: NativeManagementRuntime,
+    source: NativePaperFinancialSource,
+    trade_ref: str,
+    *,
+    deadline_ns: int,
+) -> ManagementRecord:
+    """After recovery/Paper FULL, ingest actual fills outside all Writer/Exec locks."""
+    from trader.sys.service.paper_financial_source import NativePaperFinancialUnavailableError  # noqa: PLC0415 -- Keep the pre-TX2 entry capture independent of native Source construction.
+
+    current = await source.management_current_cut(trade_ref, deadline_ns=deadline_ns)
+    if current is None:
+        raise NativePaperFinancialUnavailableError(
+            "PAPER_MANAGEMENT_CURRENT_WHOLE_DEBT_CLOSURE_REQUIRED"
+        )
+    return await _management_fill_capture(current).deliver(
+        runtime,
+        trade_ref=trade_ref,
+        journal_deadline_ns=deadline_ns,
+    )
+
+
 async def open_protected_primary(
     runtime: NativeManagementRuntime,
     protection: NativePaperProtection,
@@ -426,7 +466,7 @@ async def open_protected_primary(
     from trader.sys.service import paper_financial_source, paper_protection_records  # noqa: PLC0415 -- Keep pre-TX2 policy capture independent of native Source lifetimes.
 
     unavailable = paper_financial_source.NativePaperFinancialUnavailableError
-    original, binding = paper_financial_source._economic_bound(source)  # noqa: SLF001 -- Actual Source-owned Store binding.
+    original, _binding = paper_financial_source._economic_bound(source)  # noqa: SLF001 -- Actual Source-owned Store binding.
     if runtime._owner._store is not original.store:  # noqa: SLF001 -- The factory borrows the SAME Core Store.
         raise unavailable("PAPER_MANAGEMENT_SAME_CORE_STORE_REQUIRED")
     core = runtime._owner  # noqa: SLF001 -- Same Core owner installed by the service factory.
@@ -453,16 +493,12 @@ async def open_protected_primary(
         ):
             raise unavailable("PAPER_MANAGEMENT_SAVED_CORE_ENTRY_CHANGED")
         await recover_management_entry(runtime, trade_ref, deadline_ns=deadline_ns)
+        await observe_management_current_cut(runtime, source, trade_ref, deadline_ns=deadline_ns)
         return
-    paper = paper_financial_source._paper(binding)  # noqa: SLF001 -- Existing actual PAPER owner, not a new repository.
-    captured = await paper.owner.run(
-        lambda writer: paper._read_native_management_entry_for_trade(  # noqa: SLF001 -- Bounded DATA getter on the original Writer.
-            writer, trade_ref, deadline_ns=deadline_ns
-        )
-    )
+    captured = await source.management_current_cut(trade_ref, deadline_ns=deadline_ns)
     if captured is None:
         raise unavailable("PAPER_MANAGEMENT_CURRENT_WHOLE_DEBT_CLOSURE_REQUIRED")
-    origin, _checkpoint_id, raw = captured
+    origin, raw = captured.origin, captured.cover_json
     entry = _stored_management_entry(origin)
     cover = paper_protection_records.decode_cover(
         raw,
@@ -484,14 +520,16 @@ async def open_protected_primary(
     )
     if isinstance(trade, EntryRefusal):
         raise unavailable("PAPER_MANAGEMENT_ENTRY_PROFILE_UNAVAILABLE")
-    if trade.profile.quantity != cover.trade.open_quantity:
-        # FIRST profile quantity remains frozen. No later cumulative PRIMARY fill
-        # is silently adopted as that quantity and no TP basis is chosen here.
-        raise unavailable("PAPER_MANAGEMENT_CURRENT_QUANTITY_CONTRACT_UNAVAILABLE")
+    # Policy Q/Pe/R are frozen at the actual first fill. Initial current size and
+    # the external cumulative baseline come together from this SAME current cut;
+    # an equal current Q never implies that earlier exits were zero.
+    opening, target = _management_fill_capture(captured).opening(trade)
     await _collect_original_management_call(
         runtime,
-        ("open", trade, deadline_ns),
-        lambda: runtime.open(trade, journal_deadline_ns=deadline_ns),
+        ("open", trade, deadline_ns, opening, target),
+        lambda: runtime.open(
+            trade, journal_deadline_ns=deadline_ns, opening_fills=opening, take_profit=target
+        ),
     )
 
 

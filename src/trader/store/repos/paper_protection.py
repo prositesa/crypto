@@ -281,6 +281,24 @@ class PaperProtectionOrigin:
 
 
 @dataclass(frozen=True, slots=True)
+class PaperManagementCurrentCut:
+    """One current Writer DATA cut, separate from origin.saved's first fill.
+
+    Rule is an observed existing closure proof, never new send authority.
+    None TP bindings means no original durable semantic producer is available.
+    """
+
+    origin: PaperProtectionOrigin
+    checkpoint_event_id: str
+    cover_json: bytes
+    saved: PaperSaved
+    trade: TradeRecord
+    dispatches: tuple[DispatchRecord, ...]
+    take_profit_bindings: tuple[bytes, ...] | None
+    rule: Literal["PROTECTION_CHECKPOINT_VERIFIED", "PROTECTION_CHECKPOINT_FLAT"]
+
+
+@dataclass(frozen=True, slots=True)
 class ProtectionCheckpointClosure:
     """Candidate DATA; the original Store FULL independently proves every field."""
 
@@ -370,7 +388,92 @@ def read_verified_primary_origin(
     publication_id: str,
     event_ordinal: int,
 ) -> tuple[PaperProtectionOrigin, str, bytes] | None:
-    """Original current-cut DATA after whole-debt closure; never new send authority."""
+    """Preserve the existing VERIFIED-only DATA/three-tuple contract."""
+    current = _read_management_current_cut(
+        paper, writer, publication_id, event_ordinal, None, required_status="VERIFIED"
+    )
+    return (
+        None
+        if current is None
+        else (current.origin, current.checkpoint_event_id, current.cover_json)
+    )
+
+
+def read_management_current_cut(
+    paper: PaperRepository,
+    writer: WriterConnection,
+    publication_id: str,
+    event_ordinal: int,
+    checkpoint: OutboxEvent,
+) -> PaperManagementCurrentCut | None:
+    """Read one selected current checkpoint and actual full fill/dispatch cut."""
+    return _read_management_current_cut(
+        paper, writer, publication_id, event_ordinal, checkpoint, required_status=None
+    )
+
+
+def _management_checkpoint_data(
+    paper: PaperRepository,
+    writer: WriterConnection,
+    journal: PaperRiskRepository,
+    origin: PaperProtectionOrigin,
+    checkpoint: OutboxEvent | None,
+    required_status: Literal["VERIFIED"] | None,
+) -> (
+    tuple[
+        OutboxEvent,
+        bytes,
+        _CheckpointImage,
+        Literal["PROTECTION_CHECKPOINT_VERIFIED", "PROTECTION_CHECKPOINT_FLAT"],
+    ]
+    | None
+):
+    if checkpoint is None:
+        rows = tuple(
+            read_items(
+                writer,
+                writer.query(
+                    "SELECT event_id FROM event_outbox WHERE kind=? AND "
+                    "json_extract(payload_json,'$.trade_id')=? ORDER BY seq DESC LIMIT 1",
+                    (PROTECTION_CHECKPOINT_KIND, origin.trade_id),
+                ),
+            )
+        )
+        if not rows:
+            return None
+        if len(rows) != 1 or len(rows[0]) != 1 or type(rows[0][0]) is not str:
+            raise AuditIntegrityError("PAPER_MANAGEMENT_ACTUAL_CHECKPOINT_REQUIRED")
+        checkpoint = journal._event(writer, rows[0][0])
+    if (
+        checkpoint.payload.get("primary_publication_id") != origin.publication_id
+        or checkpoint.payload.get("event_ordinal") != origin.event_ordinal
+    ):
+        raise AuditIntegrityError("PAPER_MANAGEMENT_ORIGINAL_CHECKPOINT_COORDINATES_REQUIRED")
+    _checkpoint_row(paper, writer, checkpoint)
+    raw = _checkpoint_text(checkpoint, "cover_json").encode("ascii")
+    image = _checkpoint_image(paper, writer, raw)
+    if image.unsettled or image.status not in {"VERIFIED", "FLAT"}:
+        return None
+    if required_status is not None and image.status != required_status:
+        return None
+    rule: Literal["PROTECTION_CHECKPOINT_VERIFIED", "PROTECTION_CHECKPOINT_FLAT"] = (
+        "PROTECTION_CHECKPOINT_VERIFIED"
+        if image.status == "VERIFIED"
+        else "PROTECTION_CHECKPOINT_FLAT"
+    )
+    return checkpoint, raw, image, rule
+
+
+def _read_management_current_cut(
+    paper: PaperRepository,
+    writer: WriterConnection,
+    publication_id: str,
+    event_ordinal: int,
+    checkpoint: OutboxEvent | None,
+    *,
+    required_status: Literal["VERIFIED"] | None,
+) -> PaperManagementCurrentCut | None:
+    """One canonical current-pair/whole-debt/checkpoint fold for both DATA readers."""
     paper._verify_native_owner()
     if writer.transaction_active or not paper.owner.audit_connection_is_owned(writer):
         raise RepositoryConflictError("PAPER_MANAGEMENT_ORIGINAL_COMMITTED_WRITER_REQUIRED")
@@ -393,39 +496,35 @@ def read_verified_primary_origin(
         or sha256(encode_transition(saved.transition)).hexdigest() != cut.transition_sha256
     ):
         raise AuditIntegrityError("PAPER_MANAGEMENT_CURRENT_PAIRED_CUT_REQUIRED")
-    rows = tuple(
-        read_items(
-            writer,
-            writer.query(
-                "SELECT event_id FROM event_outbox WHERE kind=? AND "
-                "json_extract(payload_json,'$.trade_id')=? ORDER BY seq DESC LIMIT 1",
-                (PROTECTION_CHECKPOINT_KIND, origin.trade_id),
-            ),
-        )
+    selected = _management_checkpoint_data(
+        paper, writer, journal, origin, checkpoint, required_status
     )
-    if not rows:
+    if selected is None:
         return None
-    if len(rows) != 1 or len(rows[0]) != 1 or type(rows[0][0]) is not str:
-        raise AuditIntegrityError("PAPER_MANAGEMENT_ACTUAL_CHECKPOINT_REQUIRED")
-    checkpoint = journal._event(writer, rows[0][0])
-    if (
-        checkpoint.payload.get("primary_publication_id") != publication_id
-        or checkpoint.payload.get("event_ordinal") != event_ordinal
-    ):
-        raise AuditIntegrityError("PAPER_MANAGEMENT_ORIGINAL_CHECKPOINT_COORDINATES_REQUIRED")
-    _checkpoint_row(paper, writer, checkpoint)
-    raw = _checkpoint_text(checkpoint, "cover_json").encode("ascii")
-    image = _checkpoint_image(paper, writer, raw)
-    if image.status != "VERIFIED" or image.unsettled:
-        return None
+    checkpoint, raw, image, rule = selected
     earlier = _checkpoint_saved(paper, writer, checkpoint, origin.dispatch.scope)
     _saved_ancestor(paper, writer, origin.saved, saved)
     _saved_ancestor(paper, writer, earlier, saved)
-    check_checkpoint_closure(paper, writer, checkpoint, "PROTECTION_CHECKPOINT_VERIFIED", earlier)
+    check_checkpoint_closure(paper, writer, checkpoint, rule, earlier)
     # Recheck the SAME original cover against the complete CURRENT position/stop.
-    _check_checkpoint_cover(paper, writer, image, saved, "PROTECTION_CHECKPOINT_VERIFIED")
+    _check_checkpoint_cover(paper, writer, image, saved, rule)
+    identities = set(read_items(writer, image.trade.fill_ids))
+    clients = {
+        row.fill.client_id
+        for row in read_items(writer, saved.transition.fills)
+        if (row.fill.order_id, row.fill.trade_id) in identities
+    }
+    dispatches: list[DispatchRecord] = []
+    for key, document in read_items(writer, current.machine.dispatches):
+        record = DispatchRecord.from_body(loads_strict(document.encode("ascii")))
+        if record.key != key:
+            raise AuditIntegrityError("PAPER_MANAGEMENT_ORIGINAL_DISPATCH_KEY_CHANGED")
+        if record.kind is not None and record.client_id in clients:
+            dispatches.append(record)
     writer.check_read_budget()
-    return origin, checkpoint.event_id, raw
+    return PaperManagementCurrentCut(
+        origin, checkpoint.event_id, raw, saved, image.trade, tuple(dispatches), None, rule
+    )
 
 
 def _protection_observation_at(

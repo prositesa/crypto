@@ -743,8 +743,11 @@ class BrainService:
                     await AutomaticCanaryOwner.close(self._canary_schedule)
             finally:
                 if task is not None:
-                    task.cancel()
+                    cancel_requested = (
+                        task.cancel() if not task.done() and not task.cancelling() else False
+                    )
                     (retired,) = await asyncio.gather(task, return_exceptions=True)
+                    retired = self._retired_market_error(retired, cancel_requested=cancel_requested)
                     if isinstance(retired, BaseException) and not isinstance(
                         retired, asyncio.CancelledError
                     ):
@@ -753,10 +756,29 @@ class BrainService:
             try:
                 await self._close_admission_components()
             except BaseException as cleanup:
+                if cleanup is primary:
+                    raise
                 raise primary from cleanup
             raise
         else:
             await self._close_admission_components()
+
+    @staticmethod
+    def _retired_market_error(
+        retired: BaseException | None, *, cancel_requested: bool
+    ) -> BaseException | None:
+        """Retain the real fault after this owner's expected cancellation only."""
+        if (
+            cancel_requested
+            and isinstance(retired, BaseExceptionGroup)
+            and retired.message == "CLEANUP_AND_CANCELLATION"
+        ):
+            match retired.exceptions:
+                case (failure, asyncio.CancelledError()) if not isinstance(
+                    failure, asyncio.CancelledError
+                ):
+                    return failure
+        return retired
 
     async def _close_admission_components(self) -> None:
         """Close active STATUS and installation owners before their shared owners."""

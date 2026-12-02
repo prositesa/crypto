@@ -16,7 +16,7 @@ from trader.agent.brain.pack import PackBuild
 from trader.sys.service.brain_cycle import cycle_policy, production_cycle
 from trader.sys.service.brain_packs import PackStore
 from trader_domain import brain_adminwire as aw
-from trader_domain.brain_records import AiDispatchRecord, CycleSkippedRecord
+from trader_domain.brain_records import AiDispatchRecord, BaselineCohortRecord, CycleSkippedRecord
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -43,7 +43,7 @@ class UnitExchangeTime:
         raise RuntimeError("unit facade has no signing authority")
 
 
-def test_actual_settings_and_pack_store_composition_refuses_missing_si6_before_build(
+def test_actual_settings_and_pack_store_composition_refuses_missing_si6_before_ai_dispatch(
     tmp_path: Path,
 ) -> None:
     async def run() -> None:
@@ -81,7 +81,14 @@ def test_actual_settings_and_pack_store_composition_refuses_missing_si6_before_b
                 assert cycle_policy(files).symbols == ("BTCUSDT", "ETHUSDT")
                 before = journal.replay()
                 assert (await engine.run_boundary(packs.AS_OF_MS)).state == "CAPABILITY_UNAVAILABLE"
-                assert not builds
+                assert builds == [(pack.as_of_exch_ms, ("BTCUSDT", "ETHUSDT"))]
+                cohorts = tuple(
+                    e.record
+                    for e in journal.replay()[len(before) :]
+                    if isinstance(e.record, BaselineCohortRecord)
+                )
+                assert len(cohorts) == 1
+                assert cohorts[0].pack_sha256 == pack.content_sha256()
                 assert type(journal.replay()[-1].record) is CycleSkippedRecord
                 assert not any(
                     type(e.record) is AiDispatchRecord for e in journal.replay()[len(before) :]

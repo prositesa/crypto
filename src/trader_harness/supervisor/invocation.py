@@ -289,6 +289,10 @@ class InvocationSession:
         )
         self._active: _Active | None = None
         self._receive: asyncio.Task[LinkFrame] | None = None
+        self._close_task: asyncio.Task[None] | None = None
+        self._close_tasks: tuple[asyncio.Task[object], ...] = ()
+        self._close_results: dict[asyncio.Task[object], object] = {}
+        self._close_error: BaseException | None = None
         self._connected = self._attempted = self._running = self._closed = False
         self.last_refusal: str | None = None
 
@@ -484,35 +488,83 @@ class InvocationSession:
             self.last_refusal = "invocation_task_failed"
 
     async def aclose(self) -> None:
-        if self._closed:
+        if self._close_task is None:
+            self._closed, self._connected = True, False
             if self._local_backend is not None:
-                await self._local_backend.aclose()
-            return
-        self._closed, self._connected = True, False
-        if self._local_backend is not None:
-            self._local_backend.begin_close()
-        tasks: list[asyncio.Task[object]] = []
-        if self._receive is not None:
-            tasks.append(self._receive)
-        if self._active is not None:
-            tasks.append(self._active.task)
-        primary: BaseException | None = None
-        try:
-            for task in tasks:
-                await self._stop(task)
-        except BaseException as error:
-            primary = error
-            raise
-        finally:
+                self._local_backend.begin_close()
+            tasks: list[asyncio.Task[object]] = []
+            if self._receive is not None:
+                tasks.append(self._receive)
+            if self._active is not None:
+                tasks.append(self._active.task)
+            self._close_tasks = tuple(tasks)
+
+            # This child joins receive/work only, never a parent pump awaiting aclose.
+            self._close_task = asyncio.create_task(self._retire_owned())
+        await self._join_close(self._close_task)
+
+    async def _retire_owned(self) -> None:
+        errors: list[BaseException] = []
+        for task in self._close_tasks:
             try:
-                if self._local_backend is not None:
-                    await self._local_backend.retire(primary)
-            finally:
-                try:
-                    async with asyncio.timeout(self._transport.cancel_timeout_ms / _MS):
-                        await self._link.aclose()
-                finally:
-                    self._active = self._receive = None
-                    while not self._controls.empty():
-                        self._controls.get_nowait()
-                    self._controls.put_nowait(None)
+                await self._stop(task)
+            except BaseException as error:  # noqa: BLE001 -- Raised after every owned join.
+                errors.append(error)
+            if task.done():
+                if not task.cancelled():
+                    failure = task.exception()
+                    self._close_results[task] = task.result() if failure is None else failure
+            else:
+                errors.append(InvocationSessionError("invocation retirement unconfirmed"))
+        work_retired = self._active is None or self._active.task.done()
+        if self._local_backend is not None and work_retired:
+            try:
+                await self._local_backend.retire(None)
+            except BaseException as error:  # noqa: BLE001 -- Retain independent backend debt.
+                errors.append(error)
+        try:
+            async with asyncio.timeout(self._transport.cancel_timeout_ms / _MS):
+                await self._link.aclose()
+        except BaseException as error:  # noqa: BLE001 -- Raised with all earlier debt.
+            errors.append(error)
+        if self._receive is not None and self._receive.done():
+            self._receive = None
+        if self._active is not None and self._active.task.done():
+            self._active = None
+        while not self._controls.empty():
+            self._controls.get_nowait()
+        self._controls.put_nowait(None)
+        if errors:
+            self._close_error = (
+                errors[0]
+                if len(errors) == 1
+                else BaseExceptionGroup("invocation retirement", errors)
+            )
+            raise self._close_error
+
+    async def _join_close(self, closing: asyncio.Task[None]) -> None:
+        cancelled: asyncio.CancelledError | None = None
+        while not closing.done():
+            try:
+                await asyncio.shield(closing)
+            except asyncio.CancelledError as error:
+                if closing.cancelled():
+                    if self._close_error is None:
+                        self._close_error = error
+                    break
+                if cancelled is None:
+                    cancelled = error
+            except BaseException as error:  # noqa: BLE001 -- Same owner failure for every waiter.
+                self._close_error = error
+                break
+        if self._close_error is None:
+            try:
+                closing.result()
+            except BaseException as error:  # noqa: BLE001 -- Retain even an owner cancellation.
+                self._close_error = error
+        if self._close_error is not None:
+            if cancelled is not None:
+                raise BaseExceptionGroup("invocation close waiter", [cancelled, self._close_error])
+            raise self._close_error
+        if cancelled is not None:
+            raise cancelled

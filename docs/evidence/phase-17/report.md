@@ -227,10 +227,18 @@ current-main verifier phrase; every existing P6/P7/P12/P14 registration control
 is retained. On that exact clean frozen source, the new whole mypy report has
 three unused-ignore errors in two direct FakeGuardReader consumers out of714
 files; the previous56 errors are absent. The comments became redundant after
-the measured reader return-type repair. The full pre-gate is still running;
-this intermediate report is not GREEN. Canonical report:
-pregate-reports/mypy-aacda9e4a2-jzyw52c9. The frozen source remains unchanged.
+the measured reader return-type repair. Full pre-gate terminated EXIT1; its
+other failures are current TW1 source hashes, three active installer-fixture
+pins, and the three historical P5 classifier rows. FENCE is GREEN/net_new0;
+no other old failure is repeated. Canonical report:
+pregate-reports/mypy-aacda9e4a2-jzyw52c9 and static-aacd-whole.log (4b3cfb12).
+The exact clean owned static prep was verified removed after terminal; all
+reports and original source association remain retained.
 The three redundant ignore comments are removed on the mutable carrier only;
 both affected files pass mypy/Ruff/compile and retain identical executable AST.
 Proof: three-consumer-ignore-repair.json, SHA256c6711f82. No runtime result is
 inferred, and the original frozen714 report keeps its actual EXIT1.
+Current TW1 and installer pins will follow actual committed bytes only, keeping
+their inventory and behavior unchanged. P12's ONE classifier child34c800d1
+passed full static PG83900 and is READY for owner qualification/adoption;
+canonical tools, historical P5 receipts and runtime acceptance remain unchanged.

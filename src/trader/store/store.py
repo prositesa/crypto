@@ -208,7 +208,7 @@ class Store:
             SqliteGradeBlockerError: the grade is BLOCKER; the handle is closed again.
         """
         self._require_open()
-        volume = self._precheck(settings)
+        volume = self._precheck(settings, for_write=False)
         database = resolve_database_file(settings.path, create=False)
         self._require_no_mounted_sqlite_file(database.path)
         reader = ReaderConnection.open(_bound_settings(settings, database))
@@ -289,7 +289,7 @@ class Store:
         if self._closed:
             raise StoreError(StoreRefusal.STORE_CLOSED, "the Store is closed")
 
-    def _precheck(self, settings: DatabaseSettings) -> VolumeAssessment:
+    def _precheck(self, settings: DatabaseSettings, *, for_write: bool = True) -> VolumeAssessment:
         """Refusals that need no file handle: release, path, volume. Returns the volume grade."""
         version_text = measured_sqlite_version()
         parsed = parse_sqlite_version(version_text)
@@ -313,7 +313,7 @@ class Store:
             raise StoreError(StoreRefusal.PATH_INVALID, f"{path} is a directory")
         if not path.parent.is_dir():
             raise StoreError(StoreRefusal.PATH_INVALID, f"directory {path.parent} does not exist")
-        return require_local_disk(path, self._mounts)
+        return require_local_disk(path, self._mounts, for_write=for_write)
 
     def _mounted_sqlite_files(self, database_path: Path) -> list[str]:
         """The ``-wal`` and ``-shm`` names of the database that are mount points of their own."""

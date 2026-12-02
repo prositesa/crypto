@@ -188,3 +188,40 @@ def fresh_transition(*, previous: bool, current: bool) -> bool:
     _bool(previous, "previous")
     _bool(current, "current")
     return not previous and current
+
+
+URGENT_REMINDER_PERIOD_MS: Final = 6 * 60 * 60 * 1000
+"""S14: while WAITING_FOR_YOU, the urgent e-mail repeats every 6 hours."""
+
+
+@dataclass(frozen=True, slots=True)
+class UrgentReminder:
+    """Whether the WAITING_FOR_YOU urgent e-mail is due now, and when the next one is due.
+
+    ``due`` means send it now; ``next_due_utc_ms`` is then six hours after now (the e-mail sent
+    now restarts the period). Otherwise ``next_due_utc_ms`` is six hours after the last one sent.
+    """
+
+    due: bool
+    next_due_utc_ms: int
+
+    def __post_init__(self) -> None:
+        _bool(self.due, "due")
+        _nonnegative(self.next_due_utc_ms, "next_due_utc_ms")
+
+
+def next_urgent_reminder(last_sent_utc_ms: int | None, now_utc_ms: int) -> UrgentReminder:
+    """The S14 reminder schedule: the first urgent e-mail at once, then one every 6 hours.
+
+    ``last_sent_utc_ms`` is the UTC time of the last urgent e-mail sent for this WAITING_FOR_YOU
+    state, or None when none was sent yet. A backwards UTC reading keeps the existing
+    next-due timestamp; it neither refuses recovery nor rebases the reminder. This is
+    a UTC projection: the runtime owns its elapsed cadence on the original Clock.
+    """
+    now = _nonnegative(now_utc_ms, "now_utc_ms")
+    if last_sent_utc_ms is None:
+        return UrgentReminder(due=True, next_due_utc_ms=now + URGENT_REMINDER_PERIOD_MS)
+    last = _nonnegative(last_sent_utc_ms, "last_sent_utc_ms")
+    if now - last >= URGENT_REMINDER_PERIOD_MS:
+        return UrgentReminder(due=True, next_due_utc_ms=now + URGENT_REMINDER_PERIOD_MS)
+    return UrgentReminder(due=False, next_due_utc_ms=last + URGENT_REMINDER_PERIOD_MS)

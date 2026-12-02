@@ -10,7 +10,8 @@ the file (``/proc/self/mountinfo``, proc(5)):
   the RESOLVED path (``os.path.realpath``: a symbolic link into another mount is judged by that
   mount); of several mounts on one point the last one listed is the visible one. The kernel's
   octal escapes (``\\040`` for a space) are decoded;
-* ext4, xfs and btrfs are local disk file systems and are accepted;
+* ext4, xfs and btrfs are local disk file systems; writers additionally reject ro, nobarrier,
+  barrier=0 and data=writeback from either mount or super options (FN23);
 * every other type is refused (``VOLUME_NOT_LOCAL_DISK``): network file systems (nfs, cifs,
   9p, ...), FUSE (``fuse``, ``fuseblk``, ``fuse.*``), memory file systems (tmpfs, ramfs), union
   file systems (overlay: a container's own writable layer) and read-only images (squashfs), and
@@ -54,9 +55,11 @@ from trader.store.constants import (
     MOUNTINFO_ESCAPE,
     MOUNTINFO_FIRST_SEPARATOR_FIELD,
     MOUNTINFO_MOUNT_POINT_FIELD,
+    MOUNTINFO_OPTIONS_FIELD,
     MOUNTINFO_PATH,
     MOUNTINFO_ROOT_FIELD,
     MOUNTINFO_SEPARATOR,
+    MOUNTINFO_SUPER_OPTIONS_FIELD,
     MOUNTINFO_TAIL_FIELDS,
     NETWORK_FILE_SYSTEMS,
     OCTAL_BASE,
@@ -114,6 +117,8 @@ class MountEntry(BaseModel):
     mount_point: str
     file_system: str
     source: str
+    mount_options: tuple[str, ...] = ()
+    super_options: tuple[str, ...] = ()
 
 
 class VolumeGrade(StrEnum):
@@ -154,6 +159,17 @@ def _malformed(number: int, why: str) -> StoreError:
     )
 
 
+def _options(field: bytes, number: int) -> tuple[str, ...]:
+    """Decode each option after splitting the kernel's comma-delimited field."""
+    parts = field.split(b",")
+    if any(not part for part in parts):
+        raise _malformed(number, "an empty mount option")
+    options = tuple(_decode(part) for part in parts)
+    if len({"ro", "rw"}.intersection(options)) != 1:
+        raise _malformed(number, "mount options need exactly one ro or rw mode")
+    return options
+
+
 def parse_mount_table(text: bytes) -> tuple[MountEntry, ...]:
     """Every mount of a ``mountinfo`` text, in the kernel's order.
 
@@ -172,8 +188,8 @@ def parse_mount_table(text: bytes) -> tuple[MountEntry, ...]:
         except ValueError:
             raise _malformed(number, "no separator after the optional fields") from None
         tail = fields[separator + 1 :]
-        if len(tail) < MOUNTINFO_TAIL_FIELDS:
-            raise _malformed(number, "no file system type and source after the separator")
+        if len(tail) != MOUNTINFO_TAIL_FIELDS:
+            raise _malformed(number, "expected type, source and super options after the separator")
         major, colon, minor = fields[MOUNTINFO_DEVICE_FIELD].partition(b":")
         if not (colon and major.isdigit() and minor.isdigit()):
             raise _malformed(number, "the device is not major:minor")
@@ -187,6 +203,8 @@ def parse_mount_table(text: bytes) -> tuple[MountEntry, ...]:
                 mount_point=mount_point,
                 file_system=_decode(tail[0]),
                 source=_decode(tail[1]),
+                mount_options=_options(fields[MOUNTINFO_OPTIONS_FIELD], number),
+                super_options=_options(tail[MOUNTINFO_SUPER_OPTIONS_FIELD], number),
             )
         )
     return tuple(entries)
@@ -314,14 +332,38 @@ def mount_point_problems(paths: Sequence[Path], mounts: MountSource | None = Non
     ]
 
 
-def require_local_disk(path: Path, mounts: MountSource | None = None) -> VolumeAssessment:
-    """Judge the volume of the database file ``path`` (module docstring) and grade it.
+def _require_write_options(entry: MountEntry) -> None:
+    """FN23: writes require a writable mount with durable commit ordering."""
+    options = set(entry.mount_options) | set(entry.super_options)
+    if "ro" in options:
+        raise StoreError(
+            StoreRefusal.STORE_READONLY,
+            f"{entry.mount_point} is mounted read-only; database writes are refused",
+        )
+    unsafe = options & {"nobarrier", "barrier=0", "data=writeback"}
+    if unsafe:
+        raise StoreError(
+            StoreRefusal.VOLUME_NOT_LOCAL_DISK,
+            f"{entry.mount_point} disables durable commit ordering ({', '.join(sorted(unsafe))}); "
+            "database writes are refused (FN23)",
+        )
+
+
+def require_local_disk(
+    path: Path, mounts: MountSource | None = None, *, for_write: bool = True
+) -> VolumeAssessment:
+    """Judge the database volume; writers also require writable, durable mount options.
+
+    ``for_write=False`` is only a volume assessment for the Store's actual mode=ro
+    reader. It does not open a connection or grant permission to write.
 
     Raises:
         StoreError: ``VOLUME_NOT_LOCAL_DISK`` when the file would not be on a local disk, would be
             on a block device attached through USB, or the mount table cannot be read;
             ``PATH_INVALID`` when the path is a mount point itself.
     """
+    if type(for_write) is not bool:
+        raise TypeError("for_write must be a native bool")
     source = SystemMounts() if mounts is None else mounts
     resolved = os.path.realpath(path)
     entry = mount_of(resolved, _mount_entries(source, path))
@@ -344,6 +386,8 @@ def require_local_disk(path: Path, mounts: MountSource | None = None) -> VolumeA
             f"{path} resolves to {resolved} on {entry.file_system} {entry.source} (mounted at "
             f"{entry.mount_point}), {refusal}; {_REFUSAL_CONTEXT}",
         )
+    if for_write:
+        _require_write_options(entry)
     device_path = _device_path(entry, source)
     _require_not_usb(path, resolved, entry, device_path)
     grade, label, reason = _grade(resolved, entry, device_path)

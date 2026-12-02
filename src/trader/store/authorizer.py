@@ -104,6 +104,54 @@ def read_only_authorizer(
     return sqlite3.SQLITE_DENY
 
 
+class SnapshotVacuumAuthorizer:
+    """One fixed VACUUM INTO on a private mode=ro source connection.
+
+    SQLite builds its copy in an internally named attached schema. Its name changes
+    between SQLite releases, so the boundary is the single exact output ATTACH,
+    never a guessed vacuum schema name. The connection and fixed SQL stay inside
+    the Store operation; this object grants no general SQL or source write API.
+    """
+
+    def __init__(self, target: str) -> None:
+        self._target = target
+        self._attached = False
+
+    def __call__(
+        self,
+        action: int,
+        arg1: str | None,
+        arg2: str | None,
+        dbname: str | None,
+        source: str | None,
+    ) -> int:
+        if action == sqlite3.SQLITE_ATTACH:
+            if self._attached or arg1 != self._target:
+                return sqlite3.SQLITE_DENY
+            self._attached = True
+            return sqlite3.SQLITE_OK
+        if action == sqlite3.SQLITE_DETACH:
+            return sqlite3.SQLITE_DENY
+        readonly = read_only_authorizer(action, arg1, arg2, dbname, source)
+        if readonly == sqlite3.SQLITE_OK:
+            return readonly
+        # Only SQLite's attached copy can receive schema/data writes. The source
+        # main database and temp remain denied even during the one copy operation.
+        if (
+            self._attached
+            and dbname not in {None, "main", "temp"}
+            and action
+            in {
+                sqlite3.SQLITE_CREATE_INDEX,
+                sqlite3.SQLITE_CREATE_TABLE,
+                sqlite3.SQLITE_INSERT,
+                sqlite3.SQLITE_UPDATE,
+            }
+        ):
+            return sqlite3.SQLITE_OK
+        return sqlite3.SQLITE_DENY
+
+
 # PRAGMAs that the Store sets itself and reads back at every ``verify_handles``: giving them an
 # argument changes the state that SW-1 depends on.
 _WRITER_GUARDED_PRAGMAS: Final = frozenset(

@@ -126,6 +126,7 @@ def test_an_experiment_from_another_study_grid_or_window_cannot_relabel_candidat
 ) -> None:
     grid = small_grid()
     plan, experiment, context = study_inputs(grid)
+    updates: dict[str, str | TimeWindow]
     if changed == "study":
         updates = {"experiment_ref": "another-study"}
     elif changed == "grid":

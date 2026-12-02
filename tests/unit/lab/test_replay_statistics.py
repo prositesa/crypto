@@ -54,6 +54,7 @@ def request(operands: KernelOperands) -> ReplayStatisticsRequest:
 
 
 def test_real_replay_bars_drive_the_same_production_statistics_and_risk_kernels() -> None:
+    assert MAX_BAR_CAPACITY == 43_200  # Original thirty-day one-minute replay allocation.
     job, event, operands = sample()
     stats = request(operands)
     last_close_ms = event.available_ns // NS_PER_MS

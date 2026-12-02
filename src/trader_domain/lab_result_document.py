@@ -12,9 +12,9 @@ from typing import TYPE_CHECKING, Annotated, Literal, Self
 from pydantic import Field
 
 from trader_domain.lab_ledger import MAX_GRID_POINTS, FailedTrial, TrialDelivery
-from trader_domain.lab_spec import RegistrationSource
+from trader_domain.lab_spec import RegistrationSource  # noqa: TC001 -- Pydantic runtime field.
 from trader_domain.lab_vocab import LabModel, Ref
-from trader_domain.risk_records import Sha256Hex
+from trader_domain.risk_records import Sha256Hex  # noqa: TC001 -- Pydantic runtime fields.
 
 if TYPE_CHECKING:
     from trader_domain.lab_ledger import TrialOutcome

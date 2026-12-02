@@ -66,7 +66,7 @@ def _request(argv: Sequence[str] | None) -> WorkerRequest:
     resources = ResourceAdmission.from_bytes(raw)
     if resources.canonical_bytes() != raw:
         raise ValueError("launcher resource admission uses exact canonical JSON")
-    values = vars(args)
+    values = vars(args)  # fence-guard: REAL Project CLI Namespace into validated WorkerRequest.
     del values["resources_json"]
     values["mode"], values["resources"] = BacktestMode(args.mode), resources
     return WorkerRequest.model_validate(values)

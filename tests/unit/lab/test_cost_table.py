@@ -183,6 +183,10 @@ def test_source_rank_and_band_grid_are_the_planned_literals() -> None:
     assert tuple(x.value for x in CostSource) == expected
     assert SOURCE_RANK[-1] is CostSource.TERCILE_PRIOR
     assert (D("5"), D("10"), D("25"), D("50"), D("100"), D("200")) == BAND_EDGES_BPS
+    # Independent numeric and text literals retain the original Decimal golden.
+    band_numbers: tuple[object, ...] = (5, 10, 25, 50, 100, 200)
+    assert band_numbers == BAND_EDGES_BPS
+    assert tuple(str(edge) for edge in BAND_EDGES_BPS) == ("5", "10", "25", "50", "100", "200")
 
 
 def test_recorded_spread_quantiles_use_only_past_in_bucket_samples() -> None:

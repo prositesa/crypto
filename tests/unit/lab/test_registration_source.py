@@ -5,7 +5,7 @@ import hashlib
 import pytest
 from pydantic import ValidationError
 
-from trader_domain.lab_spec import MAX_REGISTRATION_SOURCE_BYTES, RegistrationSource
+from trader_domain.lab_spec import RegistrationSource
 
 
 def original_source(document: str) -> RegistrationSource:
@@ -65,17 +65,17 @@ def test_changed_document_with_the_original_reference_is_rejected() -> None:
 
 
 def test_the_allocation_bound_accepts_its_exact_canonical_edge_and_refuses_the_next_byte() -> None:
-    exact = '"' + "x" * (MAX_REGISTRATION_SOURCE_BYTES - 2) + '"'
+    exact = '"' + "x" * (1_048_576 - 2) + '"'
     source = original_source(exact)
-    assert len(source.document_json.encode("utf-8")) == MAX_REGISTRATION_SOURCE_BYTES
+    assert len(source.document_json.encode("utf-8")) == 1_048_576
     with pytest.raises(ValidationError):
         original_source(exact[:-1] + 'x"')
 
 
 def test_the_bound_counts_utf8_bytes_before_non_ascii_canonicalization() -> None:
     # Character count fits, but UTF-8 byte count exceeds the independent allocation.
-    document = '"' + "\u0639" * (MAX_REGISTRATION_SOURCE_BYTES // 2) + '"'
-    assert len(document) <= MAX_REGISTRATION_SOURCE_BYTES
-    assert len(document.encode("utf-8")) > MAX_REGISTRATION_SOURCE_BYTES
+    document = '"' + "\u0639" * (1_048_576 // 2) + '"'
+    assert len(document) <= 1_048_576
+    assert len(document.encode("utf-8")) > 1_048_576
     with pytest.raises(ValueError, match="byte allocation"):
         original_source(document)

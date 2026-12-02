@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from concurrent.futures import Future, ThreadPoolExecutor
 from threading import Event, Lock, RLock, get_ident
-from typing import TYPE_CHECKING, Self
+from typing import TYPE_CHECKING, Self, cast
 
 from trader.store import Store
 from trader.store.database_file import DatabaseFile, resolve_database_file
@@ -28,6 +28,7 @@ from trader.store.reader_thread import (
     DurabilitySignal,
     OriginalOwnerBudget,
     OwnerRetirementError,
+    owner_job_error_observed,
     poison_storage_failure,
     raise_owner_errors,
     wait_owner_job,
@@ -253,15 +254,19 @@ class MarketSchemaOwner:
 
         future.add_done_callback(lambda done: self._job_finished(done, cancelled))
         result: SchemaFact | None = None
+        observed = False
         with failures.capture("job result"):
             result = future.result(timeout=budget / 1000)
+            observed = True
             now = clock.monotonic_ns()
             refused = not self._result_current(settings, clock)
         if failures.primary is not None:
             cancelled.set()
             with self._state:
                 self._failed = True
-                if future.done():
+                if observed or owner_job_error_observed(
+                    cast("Future[object]", future), failures.primary
+                ):
                     self._borrowed_jobs.discard(future)
             failures.finish()
         with self._state:
@@ -345,11 +350,17 @@ class MarketSchemaOwner:
         handle: ReaderConnection | WriterConnection | None,
         failures: _Failures,
     ) -> None:
-        attempt = failures.capture(phase)
-        with attempt:
-            store.close()
-        if attempt.error is not None:
-            self._cleanup_debt.append((phase, store, handle, attempt.error))
+        durability = self._retirement_durability
+        try:
+            if durability is None:
+                store.close()
+            else:
+                store.close_for_retirement(durability=durability)
+        except BaseException as error:  # noqa: BLE001 -- Poison at the actual close boundary, before grouping.
+            if durability is not None:
+                poison_storage_failure(error, durability)
+            self._cleanup_debt.append((phase, store, handle, error))
+            failures.record(phase, error)
 
     def _provision_close(self) -> None:
         store, writer = self._provision, self._provision_writer
@@ -455,6 +466,10 @@ class MarketSchemaOwner:
     def _retire(self) -> None:
         self._thread()
         failures = _Failures()
+        for future in tuple(self._borrowed_jobs):
+            with failures.capture("borrowed job result"):
+                future.result()
+            self._borrowed_jobs.discard(future)
         for phase, _store, _handle, error in self._cleanup_debt:
             failures.record(phase, error)
         resources = (
@@ -477,6 +492,16 @@ class MarketSchemaOwner:
         errors: list[BaseException] = [
             error for _phase, _store, _handle, error in self._cleanup_debt
         ]
+        for error in errors:
+            poison_storage_failure(error, durability)
+        errors.extend(self._observe_borrowed_jobs())
+        for error in errors:
+            poison_storage_failure(error, durability)
+        with self._state:
+            pending = bool(self._borrowed_jobs)
+        if pending:
+            raise_owner_errors(errors)
+            raise OwnerRetirementError("ORIGINAL_MARKET_JOB_RETAINED")
         resources = (
             ("_reader_store", "_reader"),
             ("_store", "_writer"),
@@ -497,6 +522,23 @@ class MarketSchemaOwner:
         self._schema = None
         self._retirement_errors.extend(errors)
         raise_owner_errors(errors)
+
+    def _observe_borrowed_jobs(self) -> list[BaseException]:
+        errors: list[BaseException] = []
+        with self._state:
+            jobs = tuple(self._borrowed_jobs)
+        for future in jobs:
+            if not future.done():
+                errors.append(OwnerRetirementError("ORIGINAL_MARKET_JOB_RETAINED"))
+                continue
+            try:
+                future.result()
+            except BaseException as error:  # noqa: BLE001 -- Observe the actual result after physical job retirement.
+                errors.append(error)
+            finally:
+                with self._state:
+                    self._borrowed_jobs.discard(future)
+        return errors
 
     def prepare_retirement(
         self,
@@ -519,17 +561,27 @@ class MarketSchemaOwner:
             raise OwnerRetirementError("ORIGINAL_MARKET_OWNER_MISSING")
         with self._state:
             self._retiring = True
+            previous = self._retirement_durability
             self._retirement_durability = durability
             jobs = tuple(self._borrowed_jobs)
+            debt = tuple(self._cleanup_debt)
+        if previous is not None and previous.failed:
+            durability.poison()
+        for _phase, _store, _handle, error in debt:
+            poison_storage_failure(error, durability)
         errors: list[BaseException] = []
         for future in jobs:
+            observed = False
             try:
                 wait_owner_job(future, budget)
             except BaseException as error:  # noqa: BLE001 -- The actual late job failure stays visible.
                 poison_storage_failure(error, durability)
                 errors.append(error)
+                observed = owner_job_error_observed(cast("Future[object]", future), error)
+            else:
+                observed = True
             finally:
-                if future.done():
+                if observed:
                     with self._state:
                         self._borrowed_jobs.discard(future)
         self._retirement_errors.extend(errors)

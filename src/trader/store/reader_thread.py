@@ -4,6 +4,7 @@ import asyncio
 import errno
 import sqlite3
 from collections.abc import Callable, Iterator
+from concurrent.futures import CancelledError as FutureCancelledError
 from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import contextmanager
 from threading import Event, Lock, Thread, current_thread
@@ -46,19 +47,21 @@ class OwnerRetirementError(RuntimeError):
     """Actual owner/job/cleanup debt remains; no stopped-owner association exists."""
 
 
+def storage_failure(error: BaseException) -> bool:
+    if isinstance(error, BaseExceptionGroup):
+        return any(storage_failure(child) for child in error.exceptions)
+    if isinstance(error, OSError):
+        return error.errno in {errno.EIO, errno.ENOSPC, errno.EDQUOT}
+    if isinstance(error, sqlite3.Error):
+        code = getattr(error, "sqlite_errorcode", None)
+        return type(code) is int and code & 0xFF in {sqlite3.SQLITE_IOERR, sqlite3.SQLITE_FULL}
+    return error.__cause__ is not None and storage_failure(error.__cause__)
+
+
 def poison_storage_failure(error: BaseException, durability: DurabilitySignal) -> None:
     """Latch actual storage failures before another owner cleanup is attempted."""
-    if isinstance(error, BaseExceptionGroup):
-        for child in error.exceptions:
-            poison_storage_failure(child, durability)
-    elif isinstance(error, OSError) and error.errno in {errno.EIO, errno.ENOSPC, errno.EDQUOT}:
+    if storage_failure(error):
         durability.poison()
-    elif isinstance(error, sqlite3.Error):
-        code = getattr(error, "sqlite_errorcode", None)
-        if type(code) is int and code & 0xFF in {sqlite3.SQLITE_IOERR, sqlite3.SQLITE_FULL}:
-            durability.poison()
-    elif error.__cause__ is not None:
-        poison_storage_failure(error.__cause__, durability)
 
 
 def raise_owner_errors(errors: list[BaseException]) -> None:
@@ -73,6 +76,13 @@ def wait_owner_job[T](future: Future[T], budget: OriginalOwnerBudget) -> T:
     if future.done():
         return future.result()
     return future.result(timeout=remaining_owner_wait(budget))
+
+
+def owner_job_error_observed(future: Future[object], error: BaseException) -> bool:
+    """Completion alone cannot consume a failure racing a caller timeout."""
+    if future.cancelled():
+        return isinstance(error, FutureCancelledError)
+    return future.done() and future.exception() is error
 
 
 def remaining_owner_wait(budget: OriginalOwnerBudget) -> float:
@@ -114,6 +124,7 @@ class ReaderThread:
         self._worker: Thread | None = None
         self._owned_worker: Thread | None = None
         self._jobs: set[Future[object]] = set()
+        self._cancelled_callers: set[Future[object]] = set()
         self._retirement_errors: list[BaseException] = []
         self._retirement_durability: DurabilitySignal | None = None
 
@@ -150,14 +161,18 @@ class ReaderThread:
             result, check = await asyncio.shield(wrapped)
         except asyncio.CancelledError:
             cancelled.set()
+            with self._state:
+                self._cancelled_callers.add(cast("Future[object]", future))
             raise
         except BaseException:
             with self._state:
                 self._jobs.discard(cast("Future[object]", future))
+                self._cancelled_callers.discard(cast("Future[object]", future))
             raise
         else:
             with self._state:
                 self._jobs.discard(cast("Future[object]", future))
+                self._cancelled_callers.discard(cast("Future[object]", future))
             check()
             return result
 
@@ -189,10 +204,10 @@ class ReaderThread:
 
         try:
             with self._state:
+                self._owned_worker = current_thread()
                 if self._active is not cancelled or self._failed or cancelled.is_set():
                     raise TimeoutError("ADMIN_READER_UNAVAILABLE")
                 self._worker = current_thread()
-                self._owned_worker = self._worker
             check()
             if self._database.problems():
                 raise ValueError("ADMIN_READER_FILE_CHANGED")
@@ -296,19 +311,28 @@ class ReaderThread:
             if self._owned_worker is current_thread():
                 raise OwnerRetirementError("CANNOT_JOIN_OWN_READER")
             self._retiring = True
+            previous = self._retirement_durability
             self._retirement_durability = durability
             jobs = tuple(self._jobs)
+        if previous is not None and previous.failed:
+            durability.poison()
         errors: list[BaseException] = []
         for future in jobs:
+            observed = False
             try:
                 wait_owner_job(future, budget)
             except BaseException as error:  # noqa: BLE001 -- Retain actual job and cleanup errors.
                 poison_storage_failure(error, durability)
-                errors.append(error)
+                observed = owner_job_error_observed(future, error)
+                if not self._expected_cancel(future, error):
+                    errors.append(error)
+            else:
+                observed = True
             finally:
-                if future.done():
+                if observed:
                     with self._state:
                         self._jobs.discard(future)
+                        self._cancelled_callers.discard(future)
         with self._state:
             pending = bool(self._jobs) or self._active is not None
             self._retirement_errors.extend(errors)
@@ -347,4 +371,40 @@ class ReaderThread:
             self._closed = True
             if self._active is not None:
                 self._active.set()
-        self._executor.shutdown(wait=True, cancel_futures=self._failed)
+                self._cancelled_callers.update(self._jobs)
+        with self._state:
+            jobs = tuple(self._jobs)
+            errors = list(self._retirement_errors)
+            durability = self._retirement_durability
+        try:
+            self._executor.shutdown(wait=True, cancel_futures=self._failed)
+        except BaseException as error:  # noqa: BLE001 -- Preserve physical join debt and finished results.
+            errors.append(error)
+        for future in jobs:
+            if not future.done():
+                errors.append(OwnerRetirementError("ORIGINAL_READER_JOB_RETAINED"))
+                continue
+            try:
+                future.result()
+            except BaseException as error:  # noqa: BLE001 -- Observe late operation AND close failures.
+                if durability is not None:
+                    poison_storage_failure(error, durability)
+                if not self._expected_cancel(future, error):
+                    errors.append(error)
+            finally:
+                with self._state:
+                    self._jobs.discard(future)
+                    self._cancelled_callers.discard(future)
+        with self._state:
+            self._retirement_errors = errors
+        raise_owner_errors(errors)
+
+    def _expected_cancel(self, future: Future[object], error: BaseException) -> bool:
+        # Only the original reader's plain cooperative cancellation is expected.
+        # A grouped body/close fault is always retained in full.
+        with self._state:
+            return (
+                future in self._cancelled_callers
+                and type(error) is TimeoutError
+                and error.args == ("ADMIN_READER_EXPIRED",)
+            )

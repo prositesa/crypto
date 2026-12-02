@@ -69,6 +69,20 @@ _LOCKING_MODE_NORMAL = "normal"
 _CHECKPOINT_RESULT_COLUMNS = 3
 
 
+class _OwnedDurability:
+    """The original handle's irreversible observed storage-failure fact."""
+
+    def __init__(self) -> None:
+        self._failed = False
+
+    @property
+    def failed(self) -> bool:
+        return self._failed
+
+    def poison(self) -> None:
+        self._failed = True
+
+
 class CheckpointMode(StrEnum):
     """Modes of ``PRAGMA wal_checkpoint``. Only the writer may use them (SW-1, SW-2)."""
 
@@ -456,6 +470,7 @@ class WriterConnection:
         self._health_chain_failed = False
         self._health_audit_pending = False
         self._durability_error: sqlite3.Error | None = None
+        self._owned_durability = _OwnedDurability()
         self._retirement_signal: DurabilitySignal | None = None
         self._retirement_close_attempted = False
         self._retirement_lock_attempted = False
@@ -476,6 +491,7 @@ class WriterConnection:
         code = getattr(error, "sqlite_errorcode", None)
         if type(code) is int and code & 0xFF in {sqlite3.SQLITE_IOERR, sqlite3.SQLITE_FULL}:
             self._durability_error = error
+            self._owned_durability.poison()
         if type(code) is int and code & 0xFF in {sqlite3.SQLITE_CORRUPT, sqlite3.SQLITE_NOTADB}:
             with self._health_lock:
                 self._health_integrity = False
@@ -694,6 +710,10 @@ class WriterConnection:
     def _connection(self) -> sqlite3.Connection:
         if self._retirement_signal is not None:
             raise StoreError(StoreRefusal.HANDLE_CLOSED, "original writer is retiring")
+        if self._durability_error is not None:
+            raise StoreError(
+                StoreRefusal.HANDLE_CLOSED, "original writer stopped after a storage failure"
+            ) from self._durability_error
         if self._conn is None:
             raise StoreError(StoreRefusal.HANDLE_CLOSED, f"{self._settings.path} is closed")
         return self._conn
@@ -908,15 +928,8 @@ class WriterConnection:
 
     def close(self) -> None:
         """Close the connection (the last one checkpoints and removes the WAL), then unlock."""
-        if self._retirement_signal is not None:
-            self.close_for_retirement(durability=self._retirement_signal)
-            return
-        conn, self._conn = self._conn, None
-        try:
-            if conn is not None:
-                conn.close()
-        finally:
-            self._lock.release()
+        signal = self._retirement_signal
+        self.close_for_retirement(durability=self._owned_durability if signal is None else signal)
 
     def close_for_retirement(self, *, durability: "DurabilitySignal") -> None:
         """Retire this stopped writer once, retaining real failed-close custody.

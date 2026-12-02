@@ -23,8 +23,10 @@ from trader.store.reader_thread import (
     OriginalOwnerBudget,
     OwnerRetirementError,
     ReaderThread,
+    owner_job_error_observed,
     poison_storage_failure,
     raise_owner_errors,
+    storage_failure,
     wait_owner_job,
 )
 from trader_domain.clock import NS_PER_S
@@ -65,6 +67,7 @@ class WriterThread:
         self._retirement_future: Future[None] | None = None
         self._retirement_durability: DurabilitySignal | None = None
         self._retirement_errors: list[BaseException] = []
+        self._close_errors: list[BaseException] = []
         self._audit_metadata_lock = threading.Lock()
         self._audit_future: Future[object | None] | None = None
         self._audit_started: threading.Event | None = None
@@ -343,7 +346,7 @@ class WriterThread:
         except BaseException as error:
             # A caller TimeoutError racing actual completion has not consumed
             # the job's later error. Keep that exact Future until a real join.
-            if future.done() and future.exception() is error:
+            if owner_job_error_observed(cast("Future[object]", future), error):
                 self._forget_job(future)
             raise
         else:
@@ -386,10 +389,22 @@ class WriterThread:
         return result
 
     def _close(self) -> None:
-        if self._store is not None:
-            self._store.close()
-        self._store = None
-        self._writer = None
+        errors = self._observe_closed_jobs()
+        with self._audit_metadata_lock:
+            pending = bool(self._jobs)
+        if pending:
+            raise_owner_errors(errors)
+            raise OwnerRetirementError("ORIGINAL_WRITER_JOB_RETAINED")
+        if not any(storage_failure(error) for error in errors):
+            try:
+                if self._store is not None:
+                    self._store.close()
+            except BaseException as error:  # noqa: BLE001 -- Preserve actual borrowed and close errors.
+                errors.append(error)
+            else:
+                self._store = None
+                self._writer = None
+        raise_owner_errors(errors)
 
     def _retire_store(self, durability: DurabilitySignal) -> None:
         if threading.get_ident() != self._owner:
@@ -397,13 +412,24 @@ class WriterThread:
         store, writer = self._store, self._writer
         if store is None or writer is None:
             raise OwnerRetirementError("ORIGINAL_WRITER_OWNER_MISSING")
+        errors = self._observe_closed_jobs()
+        for error in errors:
+            poison_storage_failure(error, durability)
+        with self._audit_metadata_lock:
+            pending = bool(self._jobs)
+        if pending:
+            raise_owner_errors(errors)
+            raise OwnerRetirementError("ORIGINAL_WRITER_JOB_RETAINED")
         try:
             store.close_for_retirement(durability=durability)
-        except BaseException as error:
+        except BaseException as error:  # noqa: BLE001 -- Preserve actual job and independent close failures.
             poison_storage_failure(error, durability)
-            raise
-        self._store = None
-        self._writer = self._health_writer = None
+            errors.append(error)
+        else:
+            self._store = None
+            self._writer = self._health_writer = None
+        self._retirement_errors.extend(errors)
+        raise_owner_errors(errors)
 
     def prepare_retirement(
         self,
@@ -427,19 +453,28 @@ class WriterThread:
             raise OwnerRetirementError("ORIGINAL_WRITER_DATABASE_CHANGED")
         with self._audit_metadata_lock:
             self._retiring = True
+            previous = self._retirement_durability
             self._retirement_durability = durability
             jobs = tuple(self._jobs)
             metadata = (self._audit_future, self._config_future)
+        if previous is not None and previous.failed:
+            durability.poison()
+        for error in self._retirement_errors:
+            poison_storage_failure(error, durability)
         self._reader.retire_before(budget, durability=durability)
         errors: list[BaseException] = []
         for future in (*jobs, *(job for job in metadata if job is not None)):
+            observed = False
             try:
                 wait_owner_job(cast("Future[object]", future), budget)
             except BaseException as error:  # noqa: BLE001 -- Borrowed jobs retain actual failures.
                 poison_storage_failure(error, durability)
                 errors.append(error)
+                observed = owner_job_error_observed(cast("Future[object]", future), error)
+            else:
+                observed = True
             finally:
-                if future.done():
+                if observed:
                     with self._audit_metadata_lock:
                         self._jobs.discard(cast("Future[object]", future))
         self._retirement_errors.extend(errors)
@@ -481,20 +516,56 @@ class WriterThread:
 
     def close(self) -> None:
         if self._closed:
+            raise_owner_errors(list(self._close_errors))
             return
         if threading.get_ident() == self._owner or self._reader.owns_current_thread():
             raise WriterClosedError("CANNOT_JOIN_OWN_WRITER")
         self._closed = True
         self._retiring = True
+        errors: list[BaseException] = []
         try:
             try:
                 self._reader.close()
-            finally:
-                if self._retirement_durability is None:
-                    self._executor.submit(self._close).result()
-                elif self._retirement_future is not None:
-                    self._retirement_future.result()
-                else:
-                    self._executor.submit(self._retire_store, self._retirement_durability).result()
+            except BaseException as error:  # noqa: BLE001 -- Preserve reader and writer cleanup failures.
+                errors.append(error)
+            try:
+                self._close_after_reader(errors)
+            except BaseException as error:  # noqa: BLE001 -- The original writer close must remain visible.
+                errors.append(error)
         finally:
-            self._executor.shutdown(wait=True, cancel_futures=False)
+            try:
+                self._executor.shutdown(wait=True, cancel_futures=False)
+            except BaseException as error:  # noqa: BLE001 -- Retain actual executor join debt.
+                errors.append(error)
+        errors.extend(self._observe_closed_jobs())
+        self._close_errors.extend(errors)
+        raise_owner_errors(errors)
+
+    def _close_after_reader(self, errors: list[BaseException]) -> None:
+        worker = self._reader._owned_worker  # noqa: SLF001 -- Original parent joins its actual reader.
+        if worker is not None and worker.is_alive():
+            raise OwnerRetirementError("ORIGINAL_READER_JOB_RETAINED")
+        if self._retirement_durability is None:
+            if any(storage_failure(error) for error in errors):
+                raise OwnerRetirementError("ORIGINAL_READER_STORAGE_FAILURE_RETAINS_WRITER")
+            self._executor.submit(self._close).result()
+        elif self._retirement_future is not None:
+            self._retirement_future.result()
+        else:
+            self._executor.submit(self._retire_store, self._retirement_durability).result()
+
+    def _observe_closed_jobs(self) -> list[BaseException]:
+        with self._audit_metadata_lock:
+            jobs = tuple(self._jobs)
+        errors: list[BaseException] = []
+        for future in jobs:
+            if not future.done():
+                errors.append(OwnerRetirementError("ORIGINAL_WRITER_JOB_RETAINED"))
+                continue
+            try:
+                future.result()
+            except BaseException as error:  # noqa: BLE001 -- A canceled caller never consumed this result.
+                errors.append(error)
+            finally:
+                self._forget_job(future)
+        return errors

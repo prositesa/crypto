@@ -45,7 +45,12 @@ from typing import TYPE_CHECKING, Self
 
 from pydantic import ValidationError
 
-from trader.store.connection import ReaderConnection, WriterConnection, _poison_snapshot_io
+from trader.store.connection import (
+    ReaderConnection,
+    WriterConnection,
+    _OwnedDurability,
+    _poison_snapshot_io,
+)
 from trader.store.constants import MIN_STRICT_RELEASE, SINGLE_WRITER_COUNT
 from trader.store.database_file import DatabaseFile, resolve_database_file, sqlite_sidecar_paths
 from trader.store.errors import SqliteGradeBlockerError, StoreError, StoreRefusal
@@ -135,10 +140,12 @@ class Store:
         self._volumes: dict[tuple[int, int], VolumeAssessment] = {}
         self._closed = False
         self._latest_grade: SqliteGradeRecord | None = None
-        self._native_owner = get_ident()
+        self._handle_owners: dict[ReaderConnection | WriterConnection, int] = {}
+        self._owned_durability = _OwnedDurability()
         self._retirement_signal: DurabilitySignal | None = None
         self._retirement_errors: list[BaseException] = []
         self._retirement_readers: set[ReaderConnection] = set()
+        self._retirement_writers: set[WriterConnection] = set()
         self._retirement_reader_debt: list[tuple[ReaderConnection, sqlite3.Connection]] = []
 
     @property
@@ -199,6 +206,7 @@ class Store:
         except BaseException:
             lock.release()
             raise
+        self._handle_owners[writer] = get_ident()
         self._writers[key] = writer
         try:
             self._enforce_grade()
@@ -221,6 +229,7 @@ class Store:
         database = resolve_database_file(settings.path, create=False)
         self._require_no_mounted_sqlite_file(database.path)
         reader = ReaderConnection.open(_bound_settings(settings, database))
+        self._handle_owners[reader] = get_ident()
         self._readers.append(reader)
         try:
             self._enforce_grade()
@@ -260,27 +269,8 @@ class Store:
 
     def close(self) -> None:
         """Close every reader, then every writer (the last connection removes the WAL)."""
-        if self._retirement_signal is not None:
-            self.close_for_retirement(durability=self._retirement_signal)
-            return
-        if self._closed:
-            return
-        self._closed = True
-        first_error: BaseException | None = None
-        handles: list[ReaderConnection | WriterConnection] = [
-            *self._readers,
-            *self._writers.values(),
-        ]
-        for handle in handles:
-            try:
-                handle.close()
-            except BaseException as exc:  # noqa: BLE001 - close everything, re-raise the first
-                if first_error is None:
-                    first_error = exc
-        self._readers.clear()
-        self._writers.clear()
-        if first_error is not None:
-            raise first_error
+        signal = self._retirement_signal
+        self.close_for_retirement(durability=self._owned_durability if signal is None else signal)
 
     def close_for_retirement(self, *, durability: "DurabilitySignal") -> None:
         """Once-only original handle retirement after the actual owner's jobs joined.
@@ -289,8 +279,7 @@ class Store:
         Store owns every close. Failed reader objects/connections and writer
         leases remain retained as real debt; later calls never retry a close.
         """
-        if get_ident() != self._native_owner:
-            raise StoreError(StoreRefusal.HANDLE_CLOSED, "Store retirement needs its actual owner")
+        self._require_retirement_owner()
         previous = self._retirement_signal
         if previous is not None and previous.failed:
             durability.poison()
@@ -307,6 +296,26 @@ class Store:
             raise errors[0]
         if errors:
             raise BaseExceptionGroup("original Store retirement failures", errors)
+
+    def _require_retirement_owner(self) -> None:
+        # Empty Store construction has no native-thread authority: production
+        # hands that empty container to the original WriterThread factory.
+        handles: list[ReaderConnection | WriterConnection] = [
+            *self._readers,
+            *self._writers.values(),
+        ]
+        live = {handle for handle in handles if not handle.closed}
+        for reader, connection in self._retirement_reader_debt:
+            try:
+                _transaction = connection.in_transaction
+            except sqlite3.ProgrammingError:
+                continue  # Actual SQLite metadata confirms this object physically closed.
+            live.add(reader)
+        current = get_ident()
+        if any(self._handle_owners.get(handle) != current for handle in live):
+            raise StoreError(
+                StoreRefusal.HANDLE_CLOSED, "Store retirement needs actual handle owners"
+            )
 
     def _retire_readers(self, durability: "DurabilitySignal") -> None:
         for reader in tuple(self._readers):
@@ -328,6 +337,9 @@ class Store:
 
     def _retire_writers(self, durability: "DurabilitySignal") -> None:
         for key, writer in tuple(self._writers.items()):
+            if writer in self._retirement_writers:
+                continue
+            self._retirement_writers.add(writer)
             try:
                 writer.close_for_retirement(durability=durability)
             except BaseException as error:  # noqa: BLE001 -- Each original lease keeps its actual errors/debt.

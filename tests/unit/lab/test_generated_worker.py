@@ -309,6 +309,7 @@ def test_actual_generated_archive_channels_reach_worker_once_with_one_live_file_
     assert output.job_verified
     assert output.recipe_verified
     assert output.execution_wire is not None
+    assert output.financial_bundle_wire is None
     execution = TypeAdapter(GeneratedExecution).validate_json(output.execution_wire, strict=True)
     assert execution.replay.events_consumed == len(events)
     assert not execution.replay.cases

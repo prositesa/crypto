@@ -12,6 +12,7 @@ import os
 import resource
 import stat
 from collections.abc import Callable
+from functools import partial
 
 from pydantic import TypeAdapter
 
@@ -30,6 +31,7 @@ from trader_domain.lab_worker import (
     WorkerStatus,
 )
 from trader_lab.finance import ReferenceFinanceSnapshot
+from trader_lab.financial_bundle import GeneratedFinancialBundle
 from trader_lab.generated_driver import (
     GeneratedAllocation,
     GeneratedDriverSnapshot,
@@ -191,6 +193,24 @@ def _execution_wire(execution: RecordedExecution | GeneratedExecution | None) ->
     return recorded_wire(TypeAdapter(GeneratedExecution), execution)
 
 
+def _execute_input(
+    value: ValidatedRecordedJob | GeneratedJobInput, runner: BacktestRunner, request: WorkerRequest
+) -> RecordedExecution | GeneratedExecution:
+    if not isinstance(value, GeneratedJobInput):
+        return execute_recorded_job(value, runner)
+    allocation = _generated_allocation(value, request)
+    bindings = bind_generated_inputs(value, runner, checkpoint=runner.checkpoint)
+    return execute_generated_job(
+        value,
+        runner,
+        bindings,
+        archive_root=configured_event_archive_root(),
+        allocation=allocation,
+        archive_max_file_bytes=value.archive_max_file_bytes,
+        archive_max_line_bytes=value.archive_max_line_bytes,
+    )
+
+
 def run_worker(request: WorkerRequest, clock: Clock, cancelled: Callable[[], bool]) -> WorkerOutput:
     """Execute real sibling kernels and retain actual completed observations on every outcome."""
     observed: ObservedResources | None = None
@@ -199,6 +219,7 @@ def run_worker(request: WorkerRequest, clock: Clock, cancelled: Callable[[], boo
     recorded: RecordedPlanReplay | None = None
     finance: tuple[ReferenceFinanceSnapshot, ...] = ()
     generated: GeneratedDriverSnapshot | None = None
+    financial: GeneratedFinancialBundle | None = None
     runner: BacktestRunner | None = None
     job_verified = recipe_verified = False
     status: WorkerStatus = "INCOMPLETE"
@@ -238,25 +259,21 @@ def run_worker(request: WorkerRequest, clock: Clock, cancelled: Callable[[], boo
             financial_boundary_limit=request.max_financial_boundaries,
         )
         phase = "EXECUTE"
-        if isinstance(value, GeneratedJobInput):
-            allocation = _generated_allocation(value, request)
-            bindings = bind_generated_inputs(value, runner, checkpoint=runner.checkpoint)
-            execution = execute_generated_job(
-                value,
-                runner,
-                bindings,
-                archive_root=configured_event_archive_root(),
-                allocation=allocation,
-                archive_max_file_bytes=value.archive_max_file_bytes,
-                archive_max_line_bytes=value.archive_max_line_bytes,
-            )
+        execution = _execute_input(value, runner, request)
+        if isinstance(execution, GeneratedExecution):
             generated = execution.generated
         else:
-            execution = execute_recorded_job(value, runner)
             recorded = execution.recorded
         completed = execution.replay.cases
         finance = execution.replay.financial
         runner.checkpoint(completed, recorded)
+        if isinstance(value, GeneratedJobInput):
+            financial = GeneratedFinancialBundle(
+                value,
+                max_bytes=request.max_output_bytes,
+                checkpoint=partial(runner.checkpoint, completed, recorded),
+            )
+            financial.build(finance)
     except (RunnerCancelledError, RunnerDeadlineError, RunnerExecutionError) as error:
         status = (
             "CANCELLED"
@@ -299,4 +316,5 @@ def run_worker(request: WorkerRequest, clock: Clock, cancelled: Callable[[], boo
         generated_wire=None
         if generated is None
         else recorded_wire(TypeAdapter(GeneratedDriverSnapshot), generated),
+        financial_bundle_wire=None if financial is None else financial.wire,
     )

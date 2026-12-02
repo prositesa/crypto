@@ -306,7 +306,7 @@ def bind_reference_closure_candidate(
     batch_id: str,
     instrument: InstrumentRiskSpec,
 ) -> BoundReferenceClosureCandidate | None:
-    """Core-only metadata join after its verified spool read; this DATA attests no registration."""
+    """Join original bound job/batch metadata as DATA; this attests no registration."""
     if (
         source.ending_wallet is None
         or not source.exit_fill_indices

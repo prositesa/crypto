@@ -1526,6 +1526,7 @@ _CONTROLS = {
     "MANIFEST_INVALID": "test_manifest_mutation_is_refused_with_its_own_code",
     "MANIFEST_BINDING": "test_manifest_mutation_is_refused_with_its_own_code",
     "INSTALL_NOT_ROOT": "test_install_refuses_nonroot_before_any_filesystem_effect",
+    "INSTALL_TRANSITION_HELD": "test_ollama_public_transition_is_held_before_filesystem",
     "INSTALL_PARENT": "_native_parent_refusals",
     "INSTALL_BUSY": "_native_busy_and_digest",
     "INSTALL_TARGET_DIFFERS": "_native_existing_target",
@@ -1561,6 +1562,25 @@ def _raised_codes() -> set[str]:
                 assert isinstance(value.value, str)
                 codes.add(value.value)
     return codes
+
+
+def test_ollama_public_transition_is_held_before_filesystem(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    verified = install.VerifiedBundle("ollama", "0.40.3", "b" * 64, b"")
+    row = install.OllamaApprovedBundle(
+        "fixture", "ollama", 1, "a" * 64, 1, "b" * 64, "c" * 64, 1, "d" * 64
+    )
+    monkeypatch.setattr(install, "_APPROVED", {("ollama", "0.40.3"): row})
+    monkeypatch.setattr(install, "_root", lambda: None)
+
+    def no_directory(*_args: object, **_kwargs: object) -> int:
+        raise AssertionError("held transition reached the filesystem")
+
+    monkeypatch.setattr(install, "_directory", no_directory)
+    with pytest.raises(install.CliInstallError) as caught:
+        install.install_tree(verified)
+    assert caught.value.code == "INSTALL_TRANSITION_HELD"
 
 
 def test_refusal_codes_are_closed_and_each_has_a_named_control() -> None:

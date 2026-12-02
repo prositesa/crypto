@@ -263,6 +263,7 @@ def test_original_contract_constants_are_literal_pinned() -> None:
                 "TAR_MEMBER_META",
                 "LIST_PARENT",
                 "INSTALL_BUSY",
+                "INSTALL_TRANSITION_HELD",
                 "INSTALL_IO",
                 "INTAKE_PARENT",
                 "TAR_SIZE",

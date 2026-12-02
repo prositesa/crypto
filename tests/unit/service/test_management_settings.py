@@ -1,4 +1,4 @@
-"""P11's six editable management settings must precede their native consumer.
+"""P11 management profile and review settings must precede their native consumer.
 
 The other seven numeric management policies remain L0 default-only. These checks
 exercise the existing registry and Settings loader; they grant no phase result,
@@ -45,13 +45,18 @@ EDITABLE_DEFAULTS: Final[tuple[tuple[str, object, str, tuple[str, ...]], ...]] =
     ("manage.trail.m", Decimal(3), '"3"', ("3", "true", '"3e0"')),
     ("manage.tradfi.weekend_hold", False, "false", ("0", '"false"', "null")),
     ("manage.btc_shock_be", True, "true", ("1", '"true"', "null")),
+    ("manage.review.interval_s", 14400, "14400", ('"14400"', "14400.0", "true")),
+    ("manage.review.max_per_day", 24, "24", ('"24"', "24.0", "true")),
 )
 
 
 @pytest.mark.parametrize(
     ("name", "expected", "wire", "invalid_wires"),
     EDITABLE_DEFAULTS,
-    ids=("be_r", "funding_tau_s", "trail_activate_r", "trail_m", "weekend_hold", "btc_shock_be"),
+    ids=(
+        "be_r", "funding_tau_s", "trail_activate_r", "trail_m",
+        "weekend_hold", "btc_shock_be", "review_interval_s", "review_max_per_day",
+    ),
 )
 def test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access(
     name: str,

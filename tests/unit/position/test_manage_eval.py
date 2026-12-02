@@ -960,6 +960,35 @@ def test_a_ladder_off_the_step_or_past_its_targets_is_refused() -> None:
         _pairs(_ladder_profile(), "10.001")
 
 
+def test_an_empty_ladder_does_not_limit_later_owned_entry_fills() -> None:
+    """No TP orders exist to resize; the first-fill profile remains frozen."""
+    profile = make_profile()
+    assert profile.quantity == D("10.000")
+    assert profile.take_profits == ()
+    assert _triples(profile, "10.001") == []
+    assert profile.quantity == D("10.000")
+
+
+@pytest.mark.parametrize(
+    ("quantity", "message"),
+    [
+        ("0.000", "entry quantity"),
+        ("-0.001", "entry quantity"),
+        ("10.0005", "whole number of steps"),
+    ],
+)
+def test_an_empty_ladder_still_rejects_invalid_remaining_quantity(
+    quantity: str, message: str
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        _pairs(make_profile(), quantity)
+
+
+def test_an_empty_ladder_cannot_consume_an_absent_target() -> None:
+    with pytest.raises(ValueError, match="targets used up"):
+        _pairs(make_profile(), "10.001", filled=1)
+
+
 # --- PM-7 correlated exposure ---------------------------------------------------------------
 
 

@@ -421,13 +421,14 @@ def tp_ladder(
     with the count of targets it uses up (``through``).
 
     Raises:
-        ValueError: a quantity off the step or above the entry quantity, or ``filled`` out of
-            range (the order of the targets is the profile's, checked at entry).
+        ValueError: a nonpositive quantity, a quantity off the step, a nonempty ladder above
+            the entry quantity, or ``filled`` out of range (the order of the targets is the
+            profile's, checked at entry).
     """
     step = Fraction(filters.step)
     held = _on_step(quantity, filters.step, "the remaining quantity")
     whole = _on_step(profile.quantity, filters.step, "the entry quantity")
-    if not 0 < held <= whole:
+    if held <= 0 or (profile.take_profits and held > whole):
         raise ValueError("the remaining quantity lies in (0, the entry quantity]")
     count: object = filled
     if not isinstance(count, int) or not 0 <= filled <= len(profile.take_profits):

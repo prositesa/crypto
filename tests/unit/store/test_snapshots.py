@@ -31,6 +31,7 @@ from trader.store.migrate import SchemaFact, migrate
 from trader.store.settings import DatabaseSettings, core_database_settings
 from trader.store.snapshots import (
     Directory,
+    DurabilityFailure,
     MissingSnapshotHookError,
     SnapshotBudget,
     SnapshotCancelledError,
@@ -61,7 +62,12 @@ class SQLiteFixtureOwner:
         self.damage_schema = damage_schema
 
     def vacuum_into(
-        self, source: DatabaseFile, target: SnapshotTarget, check: Callable[[], None]
+        self,
+        source: DatabaseFile,
+        target: SnapshotTarget,
+        check: Callable[[], None],
+        *,
+        durability: DurabilityFailure,
     ) -> None:
         check()
         raw = sqlite3.connect(source.path.as_uri() + "?mode=ro", uri=True, autocommit=True)
@@ -77,6 +83,9 @@ class SQLiteFixtureOwner:
             raw.set_progress_handler(progress, 1)
             raw.execute("VACUUM main INTO ?", (str(target.path),)).close()
             raw.set_progress_handler(None, 0)
+        except BaseException as error:
+            _poison_storage(error, durability)
+            raise
         finally:
             raw.close()
         if self.damage_schema:
@@ -103,11 +112,21 @@ class SQLiteFixtureOwner:
             raise
 
     def retire_for_restore(
-        self, database: DatabaseFile, lock: WriterLock, check: Callable[[], None]
+        self,
+        database: DatabaseFile,
+        lock: WriterLock,
+        check: Callable[[], None],
+        *,
+        durability: DurabilityFailure,
     ) -> None:
-        check()
-        assert lock.verify_still_held()
-        if any(path.exists() for path in sqlite_sidecar_paths(database.path)):
+        try:
+            check()
+            assert lock.verify_still_held()
+            sidecars = any(path.exists() for path in sqlite_sidecar_paths(database.path))
+        except BaseException as error:
+            _poison_storage(error, durability)
+            raise
+        if sidecars:
             raise MissingSnapshotHookError("fixture requires the original Store already closed")
 
     def release_restore_lock(self, lock: WriterLock, *, durability_failed: bool) -> None:
@@ -128,6 +147,37 @@ def _leaves(error: BaseException) -> list[BaseException]:
     if isinstance(error, BaseExceptionGroup):
         return [leaf for part in error.exceptions for leaf in _leaves(part)]
     return [error]
+
+
+def _poison_storage(error: BaseException, durability: DurabilityFailure) -> None:
+    code = getattr(error, "sqlite_errorcode", None)
+    if (isinstance(error, OSError) and error.errno in {errno.EIO, errno.ENOSPC, errno.EDQUOT}) or (
+        type(code) is int and code & 0xFF in {sqlite3.SQLITE_IOERR, sqlite3.SQLITE_FULL}
+    ):
+        durability.poison()
+
+
+def _hook_sync_close(path: Path, durability: DurabilityFailure) -> None:
+    """An owned hook FD, not the borrowed target FD; poison before its own error grouping."""
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        os.fsync(fd)
+    except BaseException as primary:
+        _poison_storage(primary, durability)
+        try:
+            os.close(fd)
+        except BaseException as cleanup:  # noqa: BLE001 - re-raise both actual I/O and close failures
+            _poison_storage(cleanup, durability)
+            raise BaseExceptionGroup(
+                "hook sync and actual close failed", [primary, cleanup]
+            ) from None
+        raise
+    else:
+        try:
+            os.close(fd)
+        except BaseException as error:
+            _poison_storage(error, durability)
+            raise
 
 
 def _release_fixture_lock_without_record(lock: WriterLock) -> None:
@@ -445,9 +495,15 @@ def test_cancelled_copy_closes_and_removes_only_its_unpublished_file(
 
     class CancelOwner(SQLiteFixtureOwner):
         def vacuum_into(
-            self, source: DatabaseFile, target: SnapshotTarget, check: Callable[[], None]
+            self,
+            source: DatabaseFile,
+            target: SnapshotTarget,
+            check: Callable[[], None],
+            *,
+            durability: DurabilityFailure,
         ) -> None:
             assert source.path.exists()
+            assert not durability.failed
             os.write(target.fd, b"partial")
             budget.cancellation.set()
             check()
@@ -759,3 +815,113 @@ def test_pending_path_swap_inside_actual_link_never_publishes_a_mismatched_compl
         with pytest.raises(OSError, match=os.strerror(errno.EBADF)) as retired:
             os.fstat(descriptor)
         assert retired.value.errno == errno.EBADF
+
+
+def test_storage_latch_has_only_a_readonly_one_way_failure_api() -> None:
+    durability = DurabilityFailure()
+    assert bool(durability.failed) is False
+    durability.poison()
+    durability.poison()
+    assert bool(durability.failed) is True
+    with pytest.raises(AttributeError):
+        durability.failed = False  # type: ignore[misc]
+    assert bool(durability.failed) is True
+
+
+def test_vacuum_hook_sync_close_group_poisons_before_leaf_pending_cleanup(
+    source: tuple[Store, DatabaseSettings, SchemaFact, ManualClock],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class FaultOwner(SQLiteFixtureOwner):
+        latch: DurabilityFailure | None = None
+
+        def vacuum_into(
+            self,
+            source: DatabaseFile,
+            target: SnapshotTarget,
+            check: Callable[[], None],
+            *,
+            durability: DurabilityFailure,
+        ) -> None:
+            super().vacuum_into(source, target, check, durability=durability)
+            self.latch = durability
+            _hook_sync_close(target.path, durability)
+
+    owner = FaultOwner()
+    destination = tmp_path / "daily-hook"
+    with monkeypatch.context() as patch:
+        trace = SyncThenCloseFault(patch, lambda name: name.endswith(".pending"))
+        with pytest.raises(BaseExceptionGroup) as refused:
+            _create(source, destination, owner=owner)
+    assert owner.latch is not None
+    assert owner.latch.failed
+    assert any("primary snapshot sync EIO" in str(error) for error in _leaves(refused.value))
+    assert any("secondary actual-close EIO" in str(error) for error in _leaves(refused.value))
+    assert trace.after_failure == []
+    assert len(list(destination.iterdir())) == 1
+    assert not (destination / marker_name(snapshot_name(SnapshotKind.DAILY, _CREATED_MS))).exists()
+    assert trace.failed_fd is not None
+    with pytest.raises(OSError, match=os.strerror(errno.EBADF)) as retired:
+        os.fstat(trace.failed_fd)
+    assert retired.value.errno == errno.EBADF
+
+
+def test_restore_retirement_hook_group_cannot_lose_failure_or_mutate_old_database(
+    source: tuple[Store, DatabaseSettings, SchemaFact, ManualClock],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    path = _create(source, tmp_path / "daily-retire-hook")
+    store, settings, schema, clock = source
+    store.close()
+    original_bytes = settings.path.read_bytes()
+
+    class FaultOwner(SQLiteFixtureOwner):
+        def __init__(self) -> None:
+            super().__init__()
+            self.latch: DurabilityFailure | None = None
+            self.flags: list[bool] = []
+
+        def retire_for_restore(
+            self,
+            database: DatabaseFile,
+            lock: WriterLock,
+            check: Callable[[], None],
+            *,
+            durability: DurabilityFailure,
+        ) -> None:
+            super().retire_for_restore(database, lock, check, durability=durability)
+            self.latch = durability
+            _hook_sync_close(database.path, durability)
+
+        def release_restore_lock(self, lock: WriterLock, *, durability_failed: bool) -> None:
+            self.flags.append(durability_failed)
+            _release_fixture_lock_without_record(lock)
+            assert not lock.held
+
+    owner = FaultOwner()
+    with monkeypatch.context() as patch:
+        trace = SyncThenCloseFault(patch, lambda name: name == str(settings.path))
+        with pytest.raises(BaseExceptionGroup) as refused:
+            restore_snapshot(
+                directory=path.parent,
+                name=path.name,
+                settings=settings,
+                expected_schema=schema,
+                owner_uid=os.getuid(),
+                budget=_budget(clock),
+                sqlite_owner=owner,
+            )
+    assert owner.latch is not None
+    assert owner.latch.failed
+    assert owner.flags == [True]
+    assert trace.after_failure == []
+    assert settings.path.read_bytes() == original_bytes
+    assert not list(settings.path.parent.glob(".core.restore-*"))
+    assert any("primary snapshot sync EIO" in str(error) for error in _leaves(refused.value))
+    assert any("secondary actual-close EIO" in str(error) for error in _leaves(refused.value))
+    assert trace.failed_fd is not None
+    with pytest.raises(OSError, match=os.strerror(errno.EBADF)) as retired:
+        os.fstat(trace.failed_fd)
+    assert retired.value.errno == errno.EBADF

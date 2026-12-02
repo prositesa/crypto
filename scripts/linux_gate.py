@@ -12585,7 +12585,7 @@ def p6_native_engine_prerequisite_findings(result: Mapping[str, Any]) -> list[st
         or facts.get("bridge") != "CREATED_INTERNAL_AND_REMOVED"
         or facts.get("runtime") != "NATIVE_FIXTURE_EXECUTED_AND_REMOVED"
         or type(driver) is not str
-        or driver.split("/", 1)[0] not in {"overlay2", "overlayfs"}
+        or (driver.split("/", 1)[0] not in {"overlay2", "overlayfs"} and driver != "vfs/cgroupfs/2")
         or type(cgroup) is not dict
         or cgroup.get("state") != "PRESENT"
         or cgroup.get("readonly") is not False

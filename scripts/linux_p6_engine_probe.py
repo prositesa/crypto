@@ -456,7 +456,9 @@ def child(  # noqa: C901, PLR0912, PLR0913, PLR0915, PLR0917 -- One owned diagno
         finally:
             _close_fds((binary, plugins), sys.exception())
         config_file = path / "daemon.json"
-        config_file.write_bytes(b"{}")
+        config_file.write_bytes(
+            b'{"features":{"containerd-snapshotter":false},"storage-driver":"vfs"}'
+        )
         runtime = Path("/run/p6-engine")
         runtime.mkdir(mode=0o700)
         runtime_info = runtime.lstat()

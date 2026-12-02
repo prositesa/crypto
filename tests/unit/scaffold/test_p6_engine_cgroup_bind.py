@@ -5,6 +5,7 @@ from __future__ import annotations
 import ctypes
 import errno
 import io
+import json
 import os
 import socket
 import tempfile
@@ -32,6 +33,7 @@ if TYPE_CHECKING:
         "group_changed",
         "reopenwrongfs",
         "socket",
+        "vfs_config",
         "runtime_exists",
         "runtime_mode",
     ],
@@ -58,6 +60,7 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
     original_mkdir = Path.mkdir
     socket_home = tempfile.TemporaryDirectory(prefix="p6sock-")
     daemon_arguments: list[tuple[str, ...]] = []
+    daemon_configs: list[object] = []
     original_fstat, original_os_stat, original_lstat = os.fstat, os.stat, os.lstat
     root_opens = 0
     filesystem_checks = 0
@@ -167,7 +170,7 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
             raise OSError(errno.EBUSY, "synthetic fresh cgroup mount")
 
     def stop_after_verified(_control: Any) -> Any:
-        if case in {"socket", "runtime_exists", "runtime_mode"}:
+        if case in {"socket", "vfs_config", "runtime_exists", "runtime_mode"}:
             return SimpleNamespace(
                 unpack_engine=lambda *_args: None, copy_buildx=lambda *_args: None
             )
@@ -182,6 +185,13 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
 
     def socket_daemon(_timer: int, _program: Path, arguments: tuple[str, ...], _env: Any) -> Any:
         daemon_arguments.append(arguments)
+        if case == "vfs_config":
+            config = next(
+                arg.removeprefix("--config-file=")
+                for arg in arguments
+                if arg.startswith("--config-file=")
+            )
+            daemon_configs.append(json.loads(Path(config).read_text(encoding="utf-8")))
         endpoint = next(
             arg.removeprefix("--host=unix://") for arg in arguments if arg.startswith("--host=")
         )
@@ -206,7 +216,7 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
     monkeypatch.setattr(probe, "_egress", lambda: {"state": "RESPONSE", "http_status": 200})
     monkeypatch.setattr(probe, "_cgroup", lambda: {"state": "PRESENT", "controllers": []})
     monkeypatch.setattr(probe, "_load_artifacts", stop_after_verified)
-    if case in {"socket", "runtime_exists", "runtime_mode"}:
+    if case in {"socket", "vfs_config", "runtime_exists", "runtime_mode"}:
         monkeypatch.setattr(probe, "_Daemon", socket_daemon)
     if case == "runtime_exists":
         original_mkdir(Path(socket_home.name) / "p6-engine")
@@ -225,13 +235,17 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
             owned_fd,
             ((), group.name, parent_identity),
         )
-        if case in {"socket", "runtime_exists", "runtime_mode"}:
+        if case in {"socket", "vfs_config", "runtime_exists", "runtime_mode"}:
             assert result.get("private_cgroup") == "CREATED", result.get("failure")
-            if case == "socket":
+            if case in {"socket", "vfs_config"}:
                 assert result["failure"]["message"] == "actual socket bind completed"
                 assert "--host=unix:///run/p6-engine/engine.sock" in daemon_arguments[0]
                 assert "--exec-root=/run/p6-engine/exec" in daemon_arguments[0]
                 assert "--pidfile=/run/p6-engine/daemon.pid" in daemon_arguments[0]
+                if case == "vfs_config":
+                    assert daemon_configs == [
+                        {"features": {"containerd-snapshotter": False}, "storage-driver": "vfs"}
+                    ]
             else:
                 assert not daemon_arguments
                 expected_type = "FileExistsError" if case == "runtime_exists" else "ProbeError"

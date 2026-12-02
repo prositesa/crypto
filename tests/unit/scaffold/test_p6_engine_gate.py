@@ -160,11 +160,23 @@ def _result() -> dict[str, Any]:
         ("engine", "REFUSED"),
         ("bridge", "NOT_ATTEMPTED"),
         ("runtime", "NOT_ATTEMPTED"),
-        ("driver", "vfs/cgroupfs/2"),
+        ("driver", "vfs/systemd/2"),
     ],
 )
 def test_incomplete_observations_do_not_become_green(key: str, bad: str) -> None:
     result = _result()
     assert gate.p6_native_engine_prerequisite_findings(result) == []
     result["root_control"]["observations"][key] = bad
+    assert gate.p6_native_engine_prerequisite_findings(result)
+
+
+def test_vfs_is_accepted_only_with_the_original_complete_native_observations() -> None:
+    result = _result()
+    facts = result["root_control"]["observations"]
+    facts["driver"] = "vfs/cgroupfs/2"
+    assert gate.p6_native_engine_prerequisite_findings(result) == []
+    facts["runtime"] = "NOT_ATTEMPTED"
+    assert gate.p6_native_engine_prerequisite_findings(result)
+    facts["runtime"] = "NATIVE_FIXTURE_EXECUTED_AND_REMOVED"
+    facts["driver"] = "vfs/cgroupfs/1"
     assert gate.p6_native_engine_prerequisite_findings(result)

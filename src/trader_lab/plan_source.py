@@ -28,13 +28,17 @@ from trader_domain.plan_eval import (
     PlanStatus,
     TriggerEvent,
     TriggerTape,
+    Tri,
     evaluate,
 )
 from trader_domain.plan_vocab import AdmittedPlan, BarFrame
+from trader_domain.plan_records import RuleRecord, RuleStatus
 from trader_domain.replay_events import AggTradePrint, BarClosed, ReplayEvent, event_order_key
 from trader_domain.replay_facts import ReplayMarketFacts
 from trader_domain.replay_merge import OrderKey, ReplayClock, ReplayLoop
 from trader_domain.risk_intent import RiskBook
+from trader_domain.rule_specs import Crp3RuleSpec
+from trader_domain.scan_features import ATR_WINDOW_BARS
 from trader_domain.venues import InstrumentKey
 
 
@@ -74,11 +78,45 @@ class GeneratedPlanFire:
 
 
 @dataclass(frozen=True, slots=True)
+class PreparedCrp3Binding:
+    """An original prepared RuleRecord and its existing code clause, never a new grammar."""
+
+    key: InstrumentKey
+    record: RuleRecord
+    rule: Crp3RuleSpec
+
+    def __post_init__(self) -> None:
+        if (
+            self.record.request.book is not RiskBook.BACKTEST
+            or self.record.status is not RuleStatus.CANDIDATE
+            or self.rule.plan != self.record.admitted.spec
+            or self.rule.version != self.record.request.version
+            or self.rule.registration not in self.record.request.registrations
+        ):
+            raise ValueError("the original candidate, selected version and code clause stay bound")
+
+
+@dataclass(frozen=True, slots=True)
+class Crp3ClauseObservation:
+    """Actual closed-bar channel DATA; it is not a predicate/guard/financial admission."""
+
+    job_sha256: str
+    record_sha256: str
+    replay_boundary: OrderKey
+    source_event_ref: str
+    source_ref: str
+    evaluated_open_ms: int
+    available_ns: int
+    channel: Tri
+
+
+@dataclass(frozen=True, slots=True)
 class RawPlanReplay:
     projections: tuple[ReplayTriggerProjection, ...]
     decisions: tuple[Decision, ...]
     fires: tuple[GeneratedPlanFire, ...]
     events_consumed: int
+    rule_clauses: tuple[Crp3ClauseObservation, ...] = ()
 
 
 class RawPlanSource:
@@ -97,6 +135,8 @@ class RawPlanSource:
         max_events: int,
         max_projections: int,
         checkpoint: Callable[[], None],
+        prepared_rules: tuple[PreparedCrp3Binding, ...] = (),
+        max_rule_observations: int | None = None,
     ) -> None:
         if (
             job.context.book is not RiskBook.BACKTEST
@@ -121,6 +161,27 @@ class RawPlanSource:
         self.plans = tuple(sorted(plans, key=lambda plan: plan.plan_id))
         self.contexts = MappingProxyType(dict(contexts))
         self.bindings = MappingProxyType({item.key: item.reference_symbol for item in bindings})
+        rules_by_id = {item.record.admitted.plan_id: item for item in prepared_rules}
+        plans_by_id = {plan.plan_id: plan for plan in plans}
+        if len(rules_by_id) != len(prepared_rules) or any(
+            plans_by_id.get(plan_id) != item.record.admitted
+            or self.bindings.get(item.key) != item.rule.plan.symbol
+            or contexts[plan_id].cell.adapt_set_id != item.record.adapt_set_id
+            or item.record.prepared_at_ms * NS_PER_MS > clock.now_utc_ns()
+            for plan_id, item in rules_by_id.items()
+        ):
+            raise ValueError("prepared rules bind the original plans/context/native key at source start")
+        if prepared_rules and (
+            type(max_rule_observations) is not int or max_rule_observations <= 0
+        ):
+            raise ValueError("rule observations have their own positive caller-admitted allocation")
+        if any(
+            (ATR_WINDOW_BARS + 1) * item.rule.timeframe.one_minute_bars > bar_capacity
+            for item in prepared_rules
+        ):
+            raise ValueError("the admitted bar allocation holds the original clause reference window")
+        self.prepared_rules = prepared_rules
+        self.max_rule_observations = max_rule_observations
         self.max_events, self.max_projections, self.checkpoint = (
             max_events,
             max_projections,
@@ -138,6 +199,8 @@ class RawPlanSource:
         self._occurrences: dict[str, int] = {}
         self._events_consumed = 0
         self._last_key: OrderKey | None = None
+        self._rule_clauses: list[Crp3ClauseObservation] = []
+        self._rule_open: dict[str, int] = {}
 
     def snapshot(self) -> RawPlanReplay:
         return RawPlanReplay(
@@ -145,6 +208,7 @@ class RawPlanSource:
             tuple(self._decisions),
             tuple(self._fires),
             self._events_consumed,
+            tuple(self._rule_clauses),
         )
 
     def _project(
@@ -232,6 +296,73 @@ class RawPlanSource:
         if original is not None and original.before_event < key:
             raise ValueError("an original feature publication missed its recorded replay boundary")
 
+    def _prepared_bars(self, event: ReplayEvent) -> None:
+        """Use original aggregation/CRP3 kernels; never publish a synthetic TRUE feature.
+
+        The existing PlanSpec must still contain its actual trigger/guard composition.
+        There is no generic channel predicate in that grammar: the observation records
+        that remaining composer boundary instead of silently granting a CRP3 FIRE.
+        """
+        if not isinstance(event, BarClosed) or event.candle.kind is not CandleKind.TRADE:
+            return
+        for bound in self.prepared_rules:
+            if bound.key != event.key:
+                continue
+            self.checkpoint()
+            bars = self.facts.stamped_candles(
+                bound.key,
+                CandleKind.TRADE,
+                bound.rule.timeframe,
+                ATR_WINDOW_BARS + 1,
+                event.available_ns,
+            )
+            if not bars:
+                continue
+            newest = bars[-1]
+            candle = newest.candle
+            plan_id = bound.record.admitted.plan_id
+            if self._rule_open.get(plan_id) == candle.open_time_ms:
+                continue
+            if (
+                self.max_rule_observations is None
+                or len(self._rule_clauses) >= self.max_rule_observations
+            ):
+                raise ValueError("rule clauses reached their independently admitted allocation")
+            channel = bound.rule.evaluate_closed_bar(
+                tuple(row.candle for row in bars), candle.open_time_ms
+            )
+            self._rule_clauses.append(
+                Crp3ClauseObservation(
+                    self.job_sha256,
+                    bound.record.digest(),
+                    event_order_key(event),
+                    event.digest(),
+                    event.source_ref,
+                    candle.open_time_ms,
+                    newest.available_ns,
+                    channel,
+                )
+            )
+            self._rule_open[plan_id] = candle.open_time_ms
+            self.checkpoint()
+            self._project(
+                event,
+                BarUpdate(
+                    event.seq,
+                    candle.close_time_ms,
+                    newest.available_ns // NS_PER_MS,
+                    bound.rule.plan.symbol,
+                    BarFrame(candle.timeframe.value),
+                    candle.open_time_ms,
+                    candle.close_time_ms,
+                    candle.quote_volume,
+                    candle.taker_buy_quote_volume,
+                    candle.closed,
+                ),
+                None,
+                event.source_ref,
+            )
+
     def step(self, event: ReplayEvent) -> tuple[GeneratedPlanFire, ...]:
         self.checkpoint()
         if self._events_consumed >= self.max_events:
@@ -253,6 +384,7 @@ class RawPlanSource:
         start = len(self._fires)
         self._expire_current(event)
         self._original_features(event)
+        self._prepared_bars(event)
         symbol = self.bindings.get(event.key)
         if symbol is not None and isinstance(event, AggTradePrint):
             self._project(

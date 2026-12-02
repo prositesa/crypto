@@ -196,6 +196,7 @@ if TYPE_CHECKING:
         NativePaperProtectionCensus,
         ProtectionCheckpointDeliveryData,
     )
+    from trader_domain.management_command import ManagementRequest
     from trader_domain.paper_financial import (
         PaperFinancialCut,
         PaperFinancialInputs,
@@ -2077,7 +2078,7 @@ class PaperRepository:
             ):
                 raise RepositoryConflictError("PAPER_SYSTEM_ORIGINAL_CALCULATION_ORIGIN_CHANGED")
             protection_checkpoint: tuple[paper_protection.PaperProtectionOrigin, str] | None = None
-            if origin.get("format") == "trader.native-paper-protection-origin.v1":
+            if paper_protection.system_origin_is_protection(origin_json):
                 with writer.read_budget(
                     paper_protection.read_check(self, writer, captured.deadline_ns)
                 ):
@@ -2870,6 +2871,57 @@ class PaperRepository:
                 raise RepositoryConflictError("PAPER_PROTECTION_ORIGIN_REQUIRED")
             return paper_protection.latest_checkpoint(self, writer, origin)
 
+    def _read_native_management_origin(  # noqa: PLR0913 -- Captured original Core row DATA and exact Risk record remain explicit.
+        self,
+        writer: WriterConnection,
+        command: ManagementRequest,
+        *,
+        risk_record_hash: str,
+        core_record_ref: str,
+        core_record_revision: int,
+        core_record_sha256: str,
+        replacement_deadline_mono_ns: int | None,
+        deadline_ns: int,
+    ) -> paper_protection.PaperProtectionOrigin:
+        self._verify_native_owner()
+        if writer.transaction_active or not self.owner.audit_connection_is_owned(writer):
+            raise RepositoryConflictError("PAPER_MANAGEMENT_ORIGINAL_COMMITTED_WRITER_REQUIRED")
+        with (
+            writer.read_budget(paper_protection.read_check(self, writer, deadline_ns)),
+            _publish_job_replay_scope(),
+        ):
+            self._sync(writer, self._financial_scopes)
+            return paper_protection.capture_management_origin(
+                self,
+                writer,
+                command,
+                risk_record_hash=risk_record_hash,
+                core_record_ref=core_record_ref,
+                core_record_revision=core_record_revision,
+                core_record_sha256=core_record_sha256,
+                replacement_deadline_mono_ns=replacement_deadline_mono_ns,
+            )
+
+    def _read_native_management_status(
+        self,
+        writer: WriterConnection,
+        command: ManagementRequest,
+        operation_id: str,
+        *,
+        deadline_ns: int,
+    ) -> tuple[str | None, int, DispatchRecord | None, PaperSaved | None]:
+        self._verify_native_owner()
+        if writer.transaction_active or not self.owner.audit_connection_is_owned(writer):
+            raise RepositoryConflictError("PAPER_MANAGEMENT_ORIGINAL_COMMITTED_WRITER_REQUIRED")
+        with (
+            writer.read_budget(paper_protection.read_check(self, writer, deadline_ns)),
+            _publish_job_replay_scope(),
+        ):
+            self._sync(writer, self._financial_scopes)
+            return paper_protection.read_management_status(
+                self, writer, command, operation_id, deadline_ns=deadline_ns
+            )
+
     def _read_native_protection_delivery(
         self, writer: WriterConnection, captured: object
     ) -> object:
@@ -2963,10 +3015,10 @@ class PaperRepository:
                             protection_text = event.payload.get("plan_origin_json")
                             if type(protection_text) is str:
                                 protection_origin = loads_strict(protection_text.encode("ascii"))
-                                if (
-                                    type(protection_origin) is dict
-                                    and protection_origin.get("format")
-                                    == "trader.native-paper-protection-origin.v1"
+                                if type(
+                                    protection_origin
+                                ) is dict and paper_protection.system_origin_is_protection(
+                                    protection_text
                                 ):
                                     paper_protection.check_system_origin(
                                         self, writer, protection_text, checkpoint=event

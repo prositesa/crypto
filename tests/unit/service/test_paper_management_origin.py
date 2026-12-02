@@ -1,8 +1,8 @@
 """New scripted AI entry into the original native PAPER management writer.
 
 Provider responses, external health transport, loopback market frames and the
-management predicate/ancillary facts are scripted DATA. The pre-write capture
-port is a declared fixture; the actual Core journal owner and PositionManager,
+management predicate/ancillary facts are scripted DATA. Method observers only
+forward the actual Risk/execution methods; the actual Core journal/runtime and PositionManager,
 output checker/quorum/journal, authority source, Service,
 Risk, PRIMARY, fill, profile producer and protection run. This does not attest
 provider access, native safe-box isolation or phase acceptance. No MANUAL trade
@@ -39,9 +39,8 @@ from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.execution.engine import ExecStatus
 from trader.execution.intake import IntakeResult
-from trader.execution.protection import ProtectionStatus, book_letter
+from trader.execution.protection import ProtectionStatus
 from trader.execution.settings_writes import SettingsVerdict
-from trader.execution.system import SystemStatus
 from trader.positions.manager import (
     EventKind,
     ExecutionAvailability,
@@ -50,7 +49,6 @@ from trader.positions.manager import (
     ManagementEvent,
     PositionManager,
 )
-from trader.positions.native_journal import NativeManagementJournal
 from trader.risk.inputs import RepositoryClock
 from trader.risk.memory_store import EvaluationRequest, RecheckRequest
 from trader.risk.native_paper import NativePaperSystemPhase
@@ -61,10 +59,14 @@ from trader.store.repos.paper_risk import (
     PaperRiskEvent,
     _native_system_journal_value,
 )
-from trader.sys.service import paper_order_records, paper_plans, paper_protection_records
+from trader.sys.service import paper_order_records, paper_plans
 from trader.sys.service.brain import _CoreContextIdentityReader
 from trader.sys.service.brain_packs import PackStore
-from trader.sys.service.management_runtime import NativeManagementJournalOwner
+from trader.sys.service.management_execution import NativePaperManagementExecution
+from trader.sys.service.management_runtime import (
+    NativeManagementJournalOwner,
+    NativeManagementRuntime,
+)
 from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
 from trader.sys.service.paper_inputs import NativePaperInputs
 from trader.sys.service.paper_service import NativePaperService
@@ -82,8 +84,8 @@ from trader_domain.brain_records import CheckStatus, DecisionRecordV2
 from trader_domain.brain_specs import SPECS
 from trader_domain.brain_wire import BrainCallRequest, request_sha256
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.exchange_models import PositionDirection, Side
-from trader_domain.exec_ids import ClientIdRole, DispatchKey, DispatchPurpose, client_id
+from trader_domain.exchange_models import PositionDirection
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.guard_wire import GateOrigin
 from trader_domain.manage_entry import entry_exit_profile
@@ -104,6 +106,7 @@ from trader_domain.manage_vocab import (
 )
 from trader_domain.management_command import ManagementRequest
 from trader_domain.management_horizon import ManagementOperationHorizonV1
+from trader_domain.paper_protection import ProtectionJournalData, protection_journal_data
 from trader_domain.risk_inputs import RiskInputs
 from trader_domain.risk_intent import IntentOrigin, RiskBook, TradeIntent
 from trader_domain.risk_limits import RiskLimitSet
@@ -111,12 +114,6 @@ from trader_domain.risk_money import FundingModel
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_records import RiskCheckRecord, canonical_json, plain_object
 from trader_domain.risk_verdict import VerdictDecision
-from trader_domain.venue_models import (
-    OrderRequest,
-    OrderType,
-    RespType,
-    StpMode,
-)
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -460,10 +457,6 @@ class _ExchangeClock:
         return now
 
 
-class _BeforePhysicalWriteError(RuntimeError):
-    """Deliberate fixture boundary: no physical send or synthetic progress occurred."""
-
-
 class _RecordingRisk:
     """Fixture observer: forward each call unchanged and retain the real returned answer."""
 
@@ -546,7 +539,7 @@ def _record_original_collect(
 
 async def _actual_management_risk_note(
     error: BaseException,
-    manager: PositionManager,
+    manager: PositionManager | NativeManagementRuntime,
     risk: _RecordingRisk,
     repository: NativePaperRiskRepository,
     trade_ref: str,
@@ -604,20 +597,6 @@ async def _actual_management_risk_note(
     error.add_note("P11-MANAGEMENT-RISK-BIND " + json.dumps(note, sort_keys=True))
 
 
-class _CaptureExecution:
-    """Fixture port observes the real manager's durable command and real Risk answer."""
-
-    def __init__(self) -> None:
-        self.calls: list[tuple[ManagementRequest, GateAnswer]] = []
-
-    async def submit(self, command: ManagementRequest, answer: GateAnswer) -> ExecutionProgress:
-        self.calls.append((command, answer))
-        raise _BeforePhysicalWriteError("fixture retained pending before physical write")
-
-    async def status(self, _command: ManagementRequest) -> ExecutionProgress:
-        raise AssertionError("this first-attempt witness performs no transport recovery")
-
-
 async def _actual_setting_tx1(
     owner: NativePaperExecution, entry: TradeIntent
 ) -> dict[str, str | int]:
@@ -663,6 +642,34 @@ async def _actual_setting_tx1(
         raise AssertionError("the actual native SYSTEM TX1 intent row is missing")
 
     return cast("dict[str, str | int]", await paper.owner.run(read))
+
+
+async def _actual_management_tx1(
+    owner: NativePaperExecution, actual: DispatchRecord
+) -> ProtectionJournalData:
+    """Read the same actual command/Risk/Core DATA saved in native SYSTEM FULL."""
+    paper = owner._runtime._paper
+    assert paper is not None
+
+    def read(writer: WriterConnection) -> ProtectionJournalData:
+        audit = AuditLog(writer, owner._clock)
+        audit.verify()
+        for event in read_events(writer, after=0, limit=MAX_EVENT_BATCH):
+            if event.kind != PAPER_RISK_EVENT_KIND:
+                continue
+            value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
+            if value.dispatch_json != canonical_bytes(actual.body()).decode("ascii"):
+                continue
+            assert value.plan_origin_json is not None
+            data = protection_journal_data(value.plan_origin_json)
+            if data.phase != "TX1":
+                continue
+            assert audit.payload(event.audit_sequence) == event.payload
+            assert data.record == actual
+            return data
+        raise AssertionError("the actual native management SYSTEM TX1 row is missing")
+
+    return cast("ProtectionJournalData", await paper.owner.run(read))
 
 
 async def _cross_actual_entry(owner: NativePaperExecution, peer: market_peer._CrossingPeer) -> None:
@@ -826,7 +833,8 @@ def test_original_ai_primary_reaches_ordinary_management_writer(  # noqa: PLR091
                     fill_ns=min(fill.event_time_ms for fill in cover.fills) * 1_000_000,
                     entry_client_id=cover.trade.entry_client_id,
                 )
-                identity = _CoreContextIdentityReader().measure()
+                identity_reader = _CoreContextIdentityReader()
+                identity = identity_reader.measure()
                 issued_utc = owner._clock.now_utc_ns()
                 issued_mono = owner._clock.monotonic_ns()
                 duration = FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
@@ -842,10 +850,10 @@ def test_original_ai_primary_reaches_ordinary_management_writer(  # noqa: PLR091
                 # The actual native owner appends the existing action with
                 # Core revision CAS/FULL. It closes before Service/Store and
                 # never closes their borrowed physical Writer.
-                journal_owner = NativeManagementJournalOwner(native_settings, actual_store)
+                journal_owner = NativeManagementJournalOwner(
+                    native_settings, actual_store, identity=identity_reader
+                )
                 journal_jobs.push_async_callback(journal_owner.close)
-                journal = NativeManagementJournal(journal_owner)
-                capture = _CaptureExecution()
                 recorded_risk = _RecordingRisk(owner.risk)
                 preview = service.preview_inputs
                 assert type(preview) is NativePaperInputs
@@ -853,13 +861,28 @@ def test_original_ai_primary_reaches_ordinary_management_writer(  # noqa: PLR091
                 _record_original_collect(preview, recorded_risk, monkeypatch)
                 exchange_clock = _ExchangeClock(owner._repository)
                 interval = MANAGE_FIXED_NUMBERS[KEY_TRAIL_MIN_INTERVAL_S]
-                manager = PositionManager(
+                execution = NativePaperManagementExecution(
+                    core=journal_owner, protection=protection, risk=owner.risk
+                )
+                manager = NativeManagementRuntime(
+                    journal_owner=journal_owner,
                     clock=exchange_clock,
                     risk=recorded_risk,
-                    execution=capture,
-                    journal=journal,
+                    execution=execution,
                     stop_interval_ns=int(interval * 1_000_000_000),
                 )
+                execution.bind_runtime(manager)
+                journal_jobs.push_async_callback(manager.close)
+                submitted_management: list[tuple[ManagementRequest, GateAnswer]] = []
+                original_submit = execution.submit
+
+                async def observe_submit(
+                    command: ManagementRequest, answer: GateAnswer
+                ) -> ExecutionProgress:
+                    submitted_management.append((command, answer))
+                    return await original_submit(command, answer)
+
+                monkeypatch.setattr(execution, "submit", observe_submit)
                 opened = await manager.open(
                     trade, journal_deadline_ns=owner._clock.monotonic_ns() + duration
                 )
@@ -898,14 +921,12 @@ def test_original_ai_primary_reaches_ordinary_management_writer(  # noqa: PLR091
                 )
                 handle_deadline = owner._clock.monotonic_ns() + duration
                 try:
-                    await manager.handle(
+                    finished = await manager.handle(
                         event,
                         journal_deadline_ns=handle_deadline,
                         operation_horizon=horizon,
                     )
-                except _BeforePhysicalWriteError:
-                    pass
-                except ValueError as error:
+                except Exception as error:
                     await _actual_management_risk_note(
                         error,
                         manager,
@@ -915,36 +936,26 @@ def test_original_ai_primary_reaches_ordinary_management_writer(  # noqa: PLR091
                         handle_deadline,
                     )
                     raise
-                else:
-                    unexpected_return = AssertionError(
-                        "actual management returned before the fixture physical-write boundary"
-                    )
-                    await _actual_management_risk_note(
-                        unexpected_return,
-                        manager,
-                        recorded_risk,
-                        owner._repository,
-                        trade.trade_ref,
-                        handle_deadline,
-                    )
-                    raise unexpected_return
-                (captured_command, answer) = capture.calls[0]
+                (command, original_answer) = submitted_management[0]
                 persisted = await manager.snapshot_async(
                     trade.trade_ref, journal_deadline_ns=owner._clock.monotonic_ns() + duration
                 )
-                (pending,) = persisted.pending
-                command = pending.command
                 assert type(command) is ManagementRequest
-                assert command == captured_command
+                assert finished == persisted
+                assert persisted.closed
+                assert persisted.remaining_quantity == 0
+                assert not persisted.pending
+                assert command.intent.intent_id in persisted.completed_ids
                 assert command.operation_horizon == horizon
                 assert command.parent_decision_id == decision_id
                 assert command.step.action is ManageAction.CLOSE
                 assert command.step.reason is ManageReason.PLAN_INVALIDATED
                 assert command.created_ns >= facts.now_ns
-                assert not manager._attempts
+                assert not manager._manager._attempts
                 assert not journal_owner.uncollected
                 receipt = owner._repository.lookup(EvaluationRequest(command.intent))
                 assert receipt is not None, "actual management Risk FULL receipt is required"
+                assert receipt.answer == original_answer
                 while True:
                     following = owner._repository.lookup(
                         RecheckRequest(command.intent, receipt.records[-1].record_hash)
@@ -952,7 +963,7 @@ def test_original_ai_primary_reaches_ordinary_management_writer(  # noqa: PLR091
                     if following is None:
                         break
                     receipt = following
-                assert receipt.answer == answer
+                answer = receipt.answer
                 check = receipt.records[-1]
                 assert isinstance(check, RiskCheckRecord)
                 check.verify()
@@ -963,67 +974,36 @@ def test_original_ai_primary_reaches_ordinary_management_writer(  # noqa: PLR091
                 assert answer.verdict.intent_id == command.intent.intent_id
                 assert command.step.quantity is not None
                 key = DispatchKey(command.intent.intent_id, DispatchPurpose.MANAGEMENT_CLOSE, 0, 0)
-                request = OrderRequest(
-                    scope=cover.trade.scope,
-                    key=cover.trade.key,
-                    dispatch_key=key,
-                    envelope=cover.binding.envelope,
-                    client_id=client_id(
-                        key, ClientIdRole.CLS, book_letter(cover.trade.scope.book), spec.venue, 0
-                    ),
-                    side=Side.SELL,
-                    stp=StpMode.EXPIRE_MAKER,
-                    resp_type=RespType.ACK,
-                    order_type=OrderType.MARKET,
-                    quantity=command.step.quantity,
-                    price=None,
-                    tif=None,
-                    good_till_date_ms=None,
-                    reduce_only=True,
-                )
-                before = paper_protection_records.cover_bytes(cover)
-                try:
-                    report = await protection._owner.writer.submit_system(
-                        request,
-                        family=cover.trade.family,
-                        envelope=request.envelope,
-                        origin=GateOrigin.SYSTEM,
-                        trade_id=trade.trade_ref,
-                        safety_exit=False,
-                        deadline_ns=horizon.deadline_mono_ns,
-                    )
-                except Exception as error:
-                    assert paper_protection_records.cover_bytes(cover) == before
-                    assert key not in dict(owner._repository.machine_snapshot().dispatches)
-                    error.add_note(
-                        "P11_NORMAL_MANAGEMENT_ORIGINAL_AI_ENTRY_FILLED_PROFILE_CORE_PENDING_FULL_"
-                        "PAPER_RISK_RECEIPT_APPROVED; "
-                        "ordinary MANAGEMENT_CLOSE/CLS safety_exit=False; actual cover preserved"
-                    )
-                    error.add_note(
-                        "P11-NORMAL-MANAGEMENT-RISK "
-                        + json.dumps(
-                            {
-                                "intent_id": command.intent.intent_id,
-                                "trade_ref": command.intent.trade_ref,
-                                "state_ver": command.state_ver,
-                                "core_revision": persisted.revision,
-                                "record_hash": check.record_hash,
-                                "effect": answer.verdict.effect.value,
-                                "decision": answer.verdict.decision.value,
-                                "receipt_answer_matches": receipt.answer == answer,
-                            },
-                            sort_keys=True,
-                        )
-                    )
-                    raise
-                assert report.key == key
-                assert report.status is SystemStatus.RECORDED, report
                 record = protection._owner.records.record(key)
                 assert record is not None
                 assert record.origin is GateOrigin.SYSTEM
                 assert record.key.purpose is DispatchPurpose.MANAGEMENT_CLOSE
                 assert record.safety_exit is False
                 assert protection._owner.records.dispatch_state(key) == "OUTCOME"
+                native_origin = await _actual_management_tx1(owner, record)
+                assert native_origin.management_command == command
+                assert native_origin.management_risk_check == check
+                assert native_origin.core_record_ref is not None
+                assert native_origin.core_record_revision == 1
+                assert native_origin.core_record_sha256 is not None
+                with capfd.disabled():
+                    print(  # noqa: T201 -- Actual committed source/Core/Risk identities and completed native effect.
+                        "P11-NORMAL-MANAGEMENT-EFFECT "
+                        + json.dumps(
+                            {
+                                "intent_id": command.intent.intent_id,
+                                "trade_ref": command.intent.trade_ref,
+                                "risk_check_hash": check.record_hash,
+                                "core_record_ref": native_origin.core_record_ref,
+                                "core_record_sha256": native_origin.core_record_sha256,
+                                "core_final_revision": persisted.revision,
+                                "decision": answer.verdict.decision.value,
+                                "effect": answer.verdict.effect.value,
+                                "dispatch_state": protection._owner.records.dispatch_state(key),
+                                "closed": persisted.closed,
+                            },
+                            sort_keys=True,
+                        )
+                    )
 
     asyncio.run(scenario())

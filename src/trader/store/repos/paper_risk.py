@@ -302,10 +302,10 @@ class PaperRiskEvent(BaseModel):
             ):
                 _native_primary_observed_origin(self, origin)
                 return self
-            if (
-                isinstance(origin, dict)
-                and origin.get("format") == "trader.native-paper-protection-origin.v1"
-            ):
+            if isinstance(origin, dict) and origin.get("format") in {
+                "trader.native-paper-protection-origin.v1",
+                "trader.native-paper-protection-origin.v2",
+            }:
                 from trader.store.repos.paper_protection import validate_protection_event  # noqa: PLC0415 -- Recursive defining event schema completes before its helper import.
 
                 validate_protection_event(self)
@@ -330,11 +330,18 @@ class PaperRiskEvent(BaseModel):
                 "request_json",
                 "record_json",
             }
+            expected.update(
+                {"management_entry_json"}
+                if isinstance(origin, dict)
+                and origin.get("format") == "trader.native-plan-origin.v2"
+                else set()
+            )
             if (
                 not isinstance(origin, dict)
                 or set(origin) != expected
                 or any(type(value) is not str for value in origin.values())
-                or origin["format"] != "trader.native-plan-origin.v1"
+                or origin["format"]
+                not in {"trader.native-plan-origin.v1", "trader.native-plan-origin.v2"}
                 or origin["record_json"] != self.dispatch_json
             ):
                 raise ValueError("PAPER_RISK_ORIGINAL_PLAN_BINDING_REQUIRED")
@@ -943,7 +950,8 @@ def _setting_dispatch_outcome(
         return True
     if (
         isinstance(origin, dict)
-        and origin.get("format") == "trader.native-paper-protection-origin.v1"
+        and origin.get("format")
+        in {"trader.native-paper-protection-origin.v1", "trader.native-paper-protection-origin.v2"}
         and origin.get("phase") == "PROTECTION_OUTCOME"
     ):
         from trader.store.repos.paper_protection import validate_protection_event  # noqa: PLC0415 -- Recursive defining event schema completes before its helper import.
@@ -1026,10 +1034,10 @@ def _native_system_journal_value(
     """Original no-order SYSTEM journal DATA; never an actor or FULL witness."""
     if type(origin_json) is str:
         protection_origin = loads_strict(origin_json.encode("ascii"))
-        if (
-            type(protection_origin) is dict
-            and protection_origin.get("format") == "trader.native-paper-protection-origin.v1"
-        ):
+        if type(protection_origin) is dict and protection_origin.get("format") in {
+            "trader.native-paper-protection-origin.v1",
+            "trader.native-paper-protection-origin.v2",
+        }:
             from trader.store.repos.paper_protection import protection_journal_value  # noqa: PLC0415 -- Recursive defining event schema completes before its helper import.
 
             value = protection_journal_value(
@@ -2748,10 +2756,10 @@ class PaperRiskRepository:
                 value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
                 text = value.plan_origin_json
                 origin = None if text is None else loads_strict(text.encode("ascii"))
-                if (
-                    type(origin) is not dict
-                    or origin.get("format") != "trader.native-plan-origin.v1"
-                ):
+                if type(origin) is not dict or origin.get("format") not in {
+                    "trader.native-plan-origin.v1",
+                    "trader.native-plan-origin.v2",
+                }:
                     raise AuditIntegrityError("PAPER_PRIMARY_CORE_ORIGINAL_PLAN_REQUIRED")
                 full = TypeAdapter(OrderRequest).validate_json(origin["request_json"], strict=True)
                 expected = {name: getattr(full, name) for name in OrderRequest.model_fields}

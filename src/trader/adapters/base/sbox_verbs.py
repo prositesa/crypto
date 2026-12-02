@@ -863,6 +863,7 @@ class HubSubscription:
         self._revision = self._dequeued_revision = 0
         self._revision_guard = threading.RLock()
         self._guard_latest: StreamItem | None = None
+        self._session_snapshot: tuple[int, str | None] | None = None
         self.closed = False
 
     def put(self, item: HubItem) -> None:
@@ -872,6 +873,12 @@ class HubSubscription:
                 isinstance(item, StreamItem) and item.kind is StreamItemKind.GAP
             )
             overflow = self._queue.qsize() >= SUBSCRIBER_QUEUE_CAP
+            if (
+                overflow
+                or (isinstance(item, StreamItem) and item.kind is StreamItemKind.GAP)
+                or (isinstance(item, HubSignal) and not item.opened)
+            ):
+                self._session_snapshot = None
             if invalidate:
                 self._revision += 1
             if self.venue is None and (invalidate or overflow):
@@ -898,6 +905,29 @@ class HubSubscription:
                 and item.kind is StreamItemKind.FRAME
             ):
                 self._guard_latest = item
+
+    def put_session(self, generation: int, state: str | None) -> None:
+        """Deliver a fresh session observation once per subscription and gap epoch."""
+        with self._revision_guard:
+            snapshot = generation, state
+            if self._session_snapshot == snapshot:
+                return
+            overflow = self._queue.qsize() >= SUBSCRIBER_QUEUE_CAP
+            self.put(
+                HubSignal(
+                    opened=state == "LIVE",
+                    end=None if state == "LIVE" else LinkEnd.DISCONNECTED,
+                )
+            )
+            if not overflow:
+                self._session_snapshot = snapshot
+
+    def request_session(self) -> None:
+        """Re-observe this subscription after its own stream became stale."""
+        with self._revision_guard:
+            if self.venue is not None and self.segment is not None:
+                self._session_snapshot = None
+                self._hub._request_session(self.venue, self.segment)  # noqa: SLF001 -- Same original session.
 
     def wake(self) -> None:
         with self._revision_guard:
@@ -1189,12 +1219,7 @@ class StreamHub:
             self._session_generations[scope] = item.generation
             for subscription in tuple(self._subscribers.get(venue, ())):
                 if subscription.segment is item.segment:
-                    subscription.put(
-                        HubSignal(
-                            opened=item.state == "LIVE",
-                            end=None if item.state == "LIVE" else LinkEnd.DISCONNECTED,
-                        )
-                    )
+                    subscription.put_session(item.generation, item.state)
             return
         if item.kind is StreamItemKind.GAP:
             for subscription in tuple(self._subscribers.get(venue, ())):

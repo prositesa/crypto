@@ -157,6 +157,15 @@ def test_actual_intake_refuses_unstarted_registry_before_any_financial_mutation(
         inputs = RuntimeInputs(
             settings_at(tmp_path / "configuration"), current.runtime, bundle, source, hub
         )
+        from trader.sys.service.brain import _CoreContextIdentityReader  # noqa: PLC0415 -- Actual native reader type.
+
+        identity = _CoreContextIdentityReader()
+        inputs.bind_context_identity_reader(identity)
+        assert inputs._context_identity_reader is identity
+        with pytest.raises(
+            RuntimeInputsUnavailableError, match="NATIVE_ACCOUNT_IDENTITY_BINDING_REFUSED"
+        ):
+            inputs.bind_context_identity_reader(identity)
         assert type(inputs.risk) is RiskEngine
         assert inputs.intake._risk_gate is inputs.risk
         assert type(inputs._admission) is NativeEntryAdmission

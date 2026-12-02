@@ -349,6 +349,8 @@ _SYSTEM_PURPOSES: Final = frozenset(
         DispatchPurpose.LIQ_REDUCE,
         # P5 E13, N12 (RC-O11): reconciliation's reduce-only close of exactly an excess, role xsc.
         DispatchPurpose.EXCESS_CLOSE,
+        DispatchPurpose.MANAGEMENT_CLOSE,
+        DispatchPurpose.MANAGEMENT_REDUCE,
     }
 )
 _SETTING_PURPOSES: Final = {

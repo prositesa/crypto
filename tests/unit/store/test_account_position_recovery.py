@@ -3,6 +3,7 @@
 import asyncio
 import json
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
@@ -12,16 +13,20 @@ from pydantic import TypeAdapter
 
 from tests.contract.venue.binance_venue import FakeBinance
 from tests.contract.venue.fixtures import algo_request, order_request, request, world
+from tests.safebox.gate.fakes import BOOT_A, FakeClock
 from tests.unit.adapters.binance.test_recon_reads import LISTING, sent
 from tests.unit.recon.test_primary_recovery import OneWayGate
 from tests.unit.recon.test_recon_fakebinance import BTC, Belief, Corrected
+from tests.unit.service.test_lost_primary_native import AccountFrame
 from tests.unit.store.test_order_machine import native_machine_risk
-from trader.adapters.base.sbox_verbs import GateReadRequest
+from trader.adapters.base.sbox_verbs import GateReadRequest, SboxGateReader
 from trader.adapters.binance.recon_reads import BinanceReconReads
+from trader.admin.ctl.clock_service import _OwnedExchangeTime
 from trader.recon.recon import Recon, ReconKeys
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.connection import WriterConnection
+from trader.store.repos import primary_recovery as recovery
 from trader.store.repos.primary_recovery import (
     account_position_clock_receipts,
     account_position_evidence_ref,
@@ -30,15 +35,180 @@ from trader.store.repos.primary_recovery import (
     recovered_account_positions,
 )
 from trader.store.runtime import ExecutionStoreRuntime
+from trader.sys.service.brain_account_context import ContextIdentity
 from trader_domain.canonical_json import content_id
 from trader_domain.clock import ManualClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.guard_wire import GateOutcome
+from trader_domain.management_horizon import ManagementOperationHorizonV1
 from trader_domain.recon_model import ReadSet
 from trader_domain.recovered_primary import PrimaryRecoveryError, RecoveredAccountPosition
 from trader_domain.risk_intent import RiskBook
-from trader_domain.venue_models import VenueScope
+from trader_domain.venue_models import VenueConfig, VenueResult, VenueScope
 from trader_domain.venues import VenueId
+from trader_safebox.gate.journal import Journal
+
+
+def test_original_account_freshness_keeps_legacy_unknown_and_survives_restart(  # noqa: PLR0915 -- One original Store lifecycle.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    venue, _venue_clock = world()
+    placed = venue.handle(order_request(client_id="freshness-original-entry"))
+    assert placed.status == 200
+    venue.fill(
+        json.loads(placed.body)["orderId"],
+        "0.01",
+        "60000",
+        commission="0.01",
+        commission_asset="USDT",
+    )
+    directory = tmp_path / "core-freshness"
+    directory.mkdir(mode=0o700)
+    gate_directory = tmp_path / "freshness-gate"
+    gate_directory.mkdir(mode=0o700)
+    boot = "99999999-8888-4777-8666-555555555555"
+    identity = ContextIdentity(boot_id=boot, time_namespace="time:[123]")
+    saved = None
+    with (
+        native_machine_risk(directory, requested_leverage=1) as risk,
+        closing(Journal(gate_directory, boot_id=BOOT_A, clock=FakeClock())) as journal,
+    ):
+        clock = risk.runtime.clock
+        assert type(clock) is ManualClock
+        scope = VenueScope(
+            book=RiskBook.LIVE, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M
+        )
+        account_gate = OneWayGate(venue)
+
+        class Opener:
+            async def open(self, *, deadline_ns: int) -> AccountFrame:
+                return AccountFrame(account_gate, journal, "gate.read", deadline_ns)
+
+        gate = SboxGateReader(Opener(), clock)
+        gate.bind_exchange_clock(_OwnedExchangeTime(risk.durable.repository.clock_source(), clock))
+        reader = BinanceReconReads(scope, reader=gate, clock=clock, listing=LISTING)
+        recon = Recon(
+            book=RiskBook.LIVE,
+            venue_id=VenueId.BINANCE,
+            reads={ContractVenue.USD_M: reader},
+            clock=clock,
+            corrected=Corrected(clock),
+            local=Belief(),
+            keys=ReconKeys(),
+            boot_id=boot,
+            history_start_ms=clock.now_utc_ns() // 1_000_000 - 1000,
+        )
+
+        def read_venue() -> ReadSet:
+            report = asyncio.run(recon.full("ACCOUNT_FRESHNESS", boot=True, execute=False))
+            assert report is not None
+            return report.read
+
+        first = read_venue()
+
+        def save_legacy(writer: WriterConnection) -> RecoveredAccountPosition | None:
+            with writer.transaction():
+                return record_account_position(writer, clock, first, BTC)
+
+        original = risk.runtime.core_writer.call(save_legacy)
+        assert original is not None
+        getter = getattr(recovery, "account_position_freshness_snapshot", None)
+        assert callable(getter), "original mode/position freshness is not retained"
+
+        def audit(writer: WriterConnection) -> AuditLog:
+            return AuditLog(writer, clock)
+
+        assert (
+            risk.runtime.core_writer.call(lambda writer: getter(audit(writer), original.trade_ref))
+            is None
+        )
+        anchor = risk.runtime.core_writer.call(
+            lambda writer: account_position_evidence_ref(audit(writer), (original.trade_ref,))
+        )
+        original_mode = reader.position_mode
+
+        async def later_mode(*, deadline_ns: int) -> VenueResult[VenueConfig]:
+            clock.advance_ns(1_000_000)
+            return await original_mode(deadline_ns=deadline_ns)
+
+        monkeypatch.setattr(reader, "position_mode", later_mode)
+        refreshed = read_venue()
+        (segment,) = refreshed.segments
+        assert segment.positions is not None
+        assert segment.position_mode is not None
+        assert segment.positions.received_mono_ns != segment.position_mode.received_mono_ns
+
+        def save_fresh(writer: WriterConnection) -> RecoveredAccountPosition | None:
+            with writer.transaction():
+                return recovery.record_account_position_captured(
+                    writer,
+                    clock,
+                    segment.positions,
+                    segment.position_mode,
+                    boot,
+                    BTC,
+                    segment.algos,
+                    observation_domain=(identity.boot_id, identity.time_namespace),
+                )
+
+        current = risk.runtime.core_writer.call(save_fresh)
+        assert current is not None
+        assert current.state_ver == original.state_ver
+        saved = risk.runtime.core_writer.call(
+            lambda writer: getter(audit(writer), original.trade_ref)
+        )
+        assert saved is not None
+        assert saved.receive_boot_id == boot
+        assert saved.time_namespace == identity.time_namespace
+        (position_receipt,) = segment.positions.result.clock_receipts
+        (mode_receipt,) = segment.position_mode.result.clock_receipts
+        assert position_receipt.observation is not None
+        assert mode_receipt.observation is not None
+        assert saved.position_received_ns == position_receipt.observation.point.monotonic_ns
+        assert saved.mode_received_ns == mode_receipt.observation.point.monotonic_ns
+        assert (
+            risk.runtime.core_writer.call(
+                lambda writer: account_position_evidence_ref(audit(writer), (original.trade_ref,))
+            )
+            == anchor
+        )
+
+        def rollback(writer: WriterConnection) -> None:
+            with writer.transaction():
+                recovery.record_account_position_captured(
+                    writer,
+                    clock,
+                    segment.positions,
+                    segment.position_mode,
+                    boot,
+                    BTC,
+                    segment.algos,
+                    observation_domain=(identity.boot_id, identity.time_namespace),
+                )
+                raise RuntimeError("FRESHNESS_ROLLBACK")
+
+        with pytest.raises(RuntimeError, match="FRESHNESS_ROLLBACK"):
+            risk.runtime.core_writer.call(rollback)
+        assert (
+            risk.runtime.core_writer.call(lambda writer: getter(audit(writer), original.trade_ref))
+            == saved
+        )
+        restart_utc, restart_mono = clock.now_utc_ns(), clock.monotonic_ns()
+        wait_ms = risk.runtime.journal_timeout_ms
+
+    reopened = ExecutionStoreRuntime(
+        ManualClock(restart_utc, restart_mono), journal_timeout_ms=wait_ms
+    )
+    try:
+        reopened.open_writer(core_database_settings(directory), wait_for_dead_holder=True)
+        assert (
+            reopened.core_writer.call(
+                lambda writer: getter(AuditLog(writer, reopened.clock), original.trade_ref)
+            )
+            == saved
+        )
+    finally:
+        reopened.close()
 
 
 def test_account_position_identity_version_flat_and_restart(  # noqa: PLR0915
@@ -544,7 +714,7 @@ def test_working_stop_identity_uncertainty_and_version_survive_restart(  # noqa:
         reopened.close()
 
 
-def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  # noqa: PLR0915
+def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  # noqa: C901, PLR0915 -- One atomic concurrent and retained-deadline lifecycle.
     tmp_path: Path,
 ) -> None:
     """Exercise only the Store CAS seam; no P9 delivery or order authority is claimed."""
@@ -597,6 +767,35 @@ def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  #
             "rvd_", {"request_record_hash": request_hash, "result_record_hash": result_hash}
         )
         deadline = risk.runtime.clock.now_utc_ns() + 10_000_000_000
+        domain = (BOOT_A, "kernel-global")
+
+        def review_horizon(until: int) -> ManagementOperationHorizonV1:
+            now_utc = risk.runtime.clock.now_utc_ns()
+            now_mono = risk.runtime.clock.monotonic_ns()
+            if until <= now_utc:
+                assert type(risk.runtime.clock) is ManualClock
+                risk.runtime.clock.advance_ns(1)
+                now_mono = risk.runtime.clock.monotonic_ns()
+                return ManagementOperationHorizonV1(
+                    original_request_ref="test:original-review",
+                    issued_utc_ns=until - 1,
+                    deadline_utc_ns=until,
+                    issued_mono_ns=now_mono - 1,
+                    deadline_mono_ns=now_mono,
+                    boot_id=domain[0],
+                    time_namespace=domain[1],
+                )
+            return ManagementOperationHorizonV1(
+                original_request_ref="test:original-review",
+                issued_utc_ns=now_utc,
+                deadline_utc_ns=until,
+                issued_mono_ns=now_mono,
+                deadline_mono_ns=now_mono + until - now_utc,
+                boot_id=domain[0],
+                time_namespace=domain[1],
+            )
+
+        original_horizon = review_horizon(deadline)
 
         def effect(writer: WriterConnection) -> None:
             AuditLog(writer, risk.runtime.clock).append_pending(
@@ -618,6 +817,8 @@ def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  #
                     result_record_hash=result_hash,
                     evidence_ref=evidence,
                     deadline_utc_ns=deadline,
+                    horizon=original_horizon,
+                    observation_domain=domain,
                     versions=((position.trade_ref, position.state_ver),),
                     apply_pending=effect,
                 )
@@ -645,6 +846,8 @@ def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  #
                     result_record_hash=result_hash,
                     evidence_ref="evd_different",
                     deadline_utc_ns=deadline,
+                    horizon=original_horizon,
+                    observation_domain=domain,
                     versions=((position.trade_ref, position.state_ver),),
                     apply_pending=None,
                 )
@@ -661,6 +864,8 @@ def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  #
             def never_apply(_writer: WriterConnection) -> None:
                 raise AssertionError("stale or expired intake must not apply")
 
+            original = review_horizon(until)
+
             def operation(writer: WriterConnection) -> str:
                 with writer.transaction():
                     return record_account_review_intake(
@@ -674,6 +879,8 @@ def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  #
                         result_record_hash=result,
                         evidence_ref=evidence_ref,
                         deadline_utc_ns=until,
+                        horizon=original,
+                        observation_domain=domain,
                         versions=((position.trade_ref, version),),
                         apply_pending=never_apply,
                     )
@@ -690,6 +897,7 @@ def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  #
             "rvd_", {"request_record_hash": request_hash, "result_record_hash": late_result}
         )
         late_deadline = stamp_before + 1_000_000_000
+        late_horizon = review_horizon(late_deadline)
 
         def late_effect(writer: WriterConnection) -> None:
             AuditLog(writer, risk.runtime.clock).append_pending(
@@ -713,6 +921,8 @@ def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  #
                     result_record_hash=late_result,
                     evidence_ref=evidence,
                     deadline_utc_ns=late_deadline,
+                    horizon=late_horizon,
+                    observation_domain=domain,
                     versions=((position.trade_ref, position.state_ver),),
                     apply_pending=late_effect,
                 )
@@ -745,6 +955,8 @@ def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  #
                     result_record_hash=result_hash,
                     evidence_ref=evidence,
                     deadline_utc_ns=deadline,
+                    horizon=None,
+                    observation_domain=None,
                     versions=((position.trade_ref, position.state_ver),),
                     apply_pending=None,
                 )

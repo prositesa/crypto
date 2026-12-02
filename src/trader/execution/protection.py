@@ -38,6 +38,7 @@ or position is touched, no bulk cancel is used and no margin is ever added.
 """
 
 import asyncio
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field, replace
 from decimal import ROUND_FLOOR, Decimal
 from enum import StrEnum
@@ -101,16 +102,20 @@ from trader_domain.exec_machine import (
 )
 from trader_domain.exec_plan import (
     ProtectionContext,
+    ProtectionPlan,
+    RecoveredProtectionContext,
     Refusal,
     RemainderPolicy,
     plan_protection,
 )
 from trader_domain.guard_wire import GateEffect, GateEnvelope, GateOrigin, GuardCode
 from trader_domain.outcomes import ClassifiedWriteOutcome, OutcomeClass
+from trader_domain.recovered_primary import RecoveredAccountPosition
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import RiskBook, WorkingType
-from trader_domain.risk_verdict import ApprovedProtectionIntent
+from trader_domain.risk_money import LiquidationStatus
+from trader_domain.risk_verdict import ApprovedProtectionIntent, StopPlan
 from trader_domain.user_events import AlgoEvent, OrderEvent
 from trader_domain.venue_models import (
     AlgoRequest,
@@ -329,6 +334,47 @@ class TradeBinding:
         ):
             raise ProtectionError("PROTECTION_BINDING_REFUSED")
         DispatchKey(self.intent_id, DispatchPurpose.PROTECT_STOP, 0, 0)
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class RecoveredProtectionBinding:
+    """Actual position/protection facts, without a lost entry or TradeRecord."""
+
+    position: RecoveredAccountPosition
+    intent_id: str
+    spec: InstrumentRiskSpec
+    capabilities: VenueCapabilities
+    envelope: GateEnvelope
+    liquidation_status: LiquidationStatus | None = None
+    coexistence: bool = False
+    replacement_deadline_mono_ns: int | None = None
+
+    def __post_init__(self) -> None:
+        position = self.position
+        if (
+            type(position) is not RecoveredAccountPosition
+            or position.retired
+            or type(self.spec) is not InstrumentRiskSpec
+            or (self.spec.key, self.spec.family)
+            != (position.position.key, position.position.family)
+            or type(self.capabilities) is not VenueCapabilities
+            or self.capabilities.scope != position.position.scope
+            or type(self.envelope) is not GateEnvelope
+            or self.envelope.effect is not GateEffect.RISK_REDUCING
+        ):
+            raise ProtectionError("PROTECTION_RECOVERED_BINDING_REFUSED")
+        DispatchKey(self.intent_id, DispatchPurpose.PROTECT_STOP, 0, 0)
+
+
+@dataclass(slots=True)
+class _RecoveredMove:
+    """The current physical move, derived from native facts and one saved request."""
+
+    binding: RecoveredProtectionBinding
+    plan: ProtectionPlan
+    algo: AlgoRecord
+    deadline_ns: int
+    status: ProtectionStatus = ProtectionStatus.PENDING
 
 
 @dataclass(frozen=True, slots=True)
@@ -651,6 +697,7 @@ class ProtectionDesk:
         self._locks: dict[str, asyncio.Lock] = {}
         self._checkpoint_owner: ProtectionCheckpointOwner | None = None
         self._checkpoint_failed = False
+        self._recovered_moves: dict[str, tuple[str, asyncio.Task[MoveOutcome]]] = {}
 
     def _bind_native_checkpoint(self, owner: ProtectionCheckpointOwner) -> None:
         """Bind once; the actual service independently checks this same owner."""
@@ -1744,6 +1791,277 @@ class ProtectionDesk:
             return cover.status
 
     # --- moves, take-profit, trailing -----------------------------------------------------------
+    async def move_recovered_stop(
+        self,
+        binding: RecoveredProtectionBinding,
+        trigger: Decimal,
+        *,
+        deadline_ns: int,
+        recheck: Callable[[], Awaitable[RiskCode | None]],
+    ) -> MoveOutcome:
+        """The position-centric E19 variant; one retained physical job per trade.
+
+        Registration is synchronous. No application lock spans native I/O, and a
+        canceled observer cannot cancel the actual move or erase its exception.
+        The Core lifetime drains these same tasks before retiring this Desk.
+        """
+        if type(binding) is not RecoveredProtectionBinding:
+            raise ProtectionError("PROTECTION_RECOVERED_BINDING_REFUSED")
+        if type(trigger) is not Decimal or not trigger.is_finite() or trigger <= 0:
+            raise ProtectionError("PROTECTION_TRIGGER_REFUSED")
+        if type(deadline_ns) is not int:
+            return MoveOutcome(applied=False, code=RiskCode.STALE_INTENT)
+        trade_ref = binding.position.trade_ref
+        previous = self._recovered_moves.get(trade_ref)
+        if previous is not None:
+            intent_id, physical = previous
+            if intent_id == binding.intent_id:
+                return await asyncio.shield(physical)
+            if not physical.done():
+                return MoveOutcome(applied=False, reason="PROTECTION_MOVE_IN_FLIGHT")
+            physical.result()  # Preserve an earlier physical error before a new operation.
+        if self._now() >= deadline_ns:
+            return MoveOutcome(applied=False, code=RiskCode.STALE_INTENT)
+        physical = asyncio.get_running_loop().create_task(
+            self._move_recovered_stop(binding, trigger, deadline_ns=deadline_ns, recheck=recheck)
+        )
+        self._recovered_moves[trade_ref] = binding.intent_id, physical
+        return await asyncio.shield(physical)
+
+    async def drain_recovered_moves(self) -> None:
+        """Drain retained physical results; cleanup never hides completed errors."""
+        captured = tuple(
+            (trade_ref, intent_id, task)
+            for trade_ref, (intent_id, task) in self._recovered_moves.items()
+        )
+        results = await asyncio.gather(
+            *(asyncio.shield(task) for _, _, task in captured), return_exceptions=True
+        )
+        errors = [result for result in results if isinstance(result, BaseException)]
+        for trade_ref, intent_id, task in captured:
+            current = self._recovered_moves.get(trade_ref)
+            if current is not None and current[0] == intent_id and current[1] is task:
+                del self._recovered_moves[trade_ref]
+        if errors:
+            raise BaseExceptionGroup("recovered protection moves failed", errors)
+
+    async def _move_recovered_stop(  # noqa: C901, PLR0911 -- Separate native no-send outcomes.
+        self,
+        binding: RecoveredProtectionBinding,
+        trigger: Decimal,
+        *,
+        deadline_ns: int,
+        recheck: Callable[[], Awaitable[RiskCode | None]],
+    ) -> MoveOutcome:
+        position = binding.position
+        old = position.stop_price
+        if position.protection is None or old is None:
+            return MoveOutcome(applied=False, code=RiskCode.MISSING_PROTECTION)
+        long = position.position.signed_quantity > 0
+        if loosens(long=long, current=old, proposed=trigger):
+            return MoveOutcome(applied=False, code=RiskCode.STOP_LOOSENING_REFUSED)
+        mark = position.position.mark_price
+        if mark is None:
+            return MoveOutcome(applied=False, code=RiskCode.MISSING_PROTECTION)
+        if stop_breached(long=long, trigger=trigger, mark=mark):
+            return MoveOutcome(applied=False, code=RiskCode.STOP_ALREADY_CROSSED)
+        if not binding.coexistence:
+            return MoveOutcome(applied=False, reason="PROTECTION_MOVE_NEEDS_REPLACE_STOP")
+        old_order = position.protection.order
+        target = old_order.client_id
+        if (
+            old_order.ownership is not Ownership.OWN
+            or target is None
+            or target[:3]
+            in {ClientIdRole.GPS.value, ClientIdRole.GFL.value, ClientIdRole.GFD.value}
+        ):
+            return MoveOutcome(applied=False, reason="PROTECTION_REPLACEMENT_OWNER_REQUIRED")
+        window = binding.replacement_deadline_mono_ns
+        if window is None or type(window) is not int or not self._now() < window <= deadline_ns:
+            return MoveOutcome(applied=False, code=RiskCode.STATE_NOT_RESTORED)
+        read = await self._reads.positions(position.position.key, deadline_ns=window)
+        observed = self._now()
+        rows = read.snapshot
+        if not read.outcome.data_trustworthy or rows is None or len(rows) != 1:
+            return MoveOutcome(applied=False, code=RiskCode.UNKNOWN_POSITION_STATE)
+        planned = plan_protection(
+            RecoveredProtectionContext(
+                recovered=position,
+                position=rows[0],
+                trigger=trigger,
+                revision=0,
+                spec=binding.spec,
+                dispatch_key=DispatchKey(binding.intent_id, DispatchPurpose.PROTECT_STOP, 0, 0),
+                envelope=binding.envelope,
+                now_mono_ns=observed,
+                position_observed_mono_ns=observed,
+                original_deadline_mono_ns=window,
+                liquidation_status=read.liquidation_status,
+            ),
+            (),
+            binding.capabilities,
+        )
+        if isinstance(planned, Refusal):
+            return MoveOutcome(applied=False, code=planned.code)
+        move = _RecoveredMove(
+            binding,
+            planned,
+            AlgoRecord(
+                request=planned.stop,
+                family=position.position.family,
+                protection_deadline_mono_ns=window,
+                trigger_stall_ns=self._keys.trigger_stall_ms * NS_PER_MS,
+                settle_window_ns=self._keys.settle_window_ms * NS_PER_MS,
+            ),
+            window,
+        )
+
+        async def place() -> None:
+            refusal = await recheck()
+            if refusal is not None or self._now() >= window:
+                move.status = ProtectionStatus.UNKNOWN
+                return
+            report = await self._writer.submit_system(
+                planned.stop,
+                family=position.position.family,
+                envelope=planned.stop.envelope,
+                origin=binding.envelope.origin,
+                trade_id=position.trade_ref,
+                safety_exit=False,
+                deadline_ns=window,
+            )
+            if report.status in {SystemStatus.REFUSED, SystemStatus.NOT_SENT} or (
+                report.status is SystemStatus.DUPLICATE and report.row_state == "NOT_SENT"
+            ):
+                move.status = ProtectionStatus.MISSING
+                return
+            move.algo, _ = apply_algo_evidence(
+                move.algo, LocalEvidence(LocalAction.TX1_COMMITTED, self._now())
+            )
+            if report.status is not SystemStatus.DUPLICATE or report.row_state in {
+                "SENT",
+                "OUTCOME",
+            }:
+                move.algo, _ = apply_algo_evidence(
+                    move.algo, LocalEvidence(LocalAction.TX2_COMMITTED, self._now())
+                )
+
+        await self._place_then_verify(
+            place, lambda: self._verify_recovered_move(move), lambda: move.status
+        )
+        if move.status is not ProtectionStatus.VERIFIED:
+            return MoveOutcome(applied=False, reason="PROTECTION_MOVE_VERIFY_PENDING")
+        refusal = await recheck()
+        if refusal is not None or self._now() >= window:
+            return MoveOutcome(applied=True, reason="PROTECTION_MOVE_OLD_CANCEL_PENDING")
+        cancel_key = DispatchKey(binding.intent_id, DispatchPurpose.CLEANUP, 0, 1)
+        cancel = CancelRequest(
+            scope=position.position.scope,
+            key=position.position.key,
+            dispatch_key=cancel_key,
+            store=OrderStore.ALGO,
+            client_id=target,
+            venue_order_id=None,
+        )
+        report = await self._writer.submit_system(
+            cancel,
+            family=position.position.family,
+            envelope=None,
+            origin=GateOrigin.SYSTEM,
+            trade_id=position.trade_ref,
+            safety_exit=False,
+            deadline_ns=window,
+        )
+        if cancel_settled(report) is not True:
+            return MoveOutcome(applied=True, reason="PROTECTION_MOVE_OLD_CANCEL_PENDING")
+        return MoveOutcome(applied=True)
+
+    async def _verify_recovered_move(self, move: _RecoveredMove) -> ProtectionStatus:
+        if self._now() >= move.deadline_ns:
+            move.status = ProtectionStatus.UNKNOWN
+            return move.status
+        binding, request = move.binding, move.plan.stop
+        native = binding.position.position
+        started = self._now()
+        position = await self._reads.positions(native.key, deadline_ns=move.deadline_ns)
+        position_at = self._now()
+        orders = await self._reads.working_orders(native.key, deadline_ns=move.deadline_ns)
+        orders_at = self._now()
+        algos = await self._reads.working_algos(native.key, deadline_ns=move.deadline_ns)
+        algos_at = self._now()
+        rows = position.snapshot
+        if rows is None or len(rows) != 1 or self._now() >= move.deadline_ns:
+            move.status = ProtectionStatus.UNKNOWN
+            return move.status
+        covered = (
+            None
+            if algos.snapshot is None
+            else tuple(row for row in algos.snapshot if row.client_id == request.client_id)
+        )
+        evidence = ProtectionEvidence(
+            position=ReadObservation(
+                native.scope,
+                native.key,
+                native.family,
+                request.client_id,
+                position_at,
+                VenueResult(
+                    position.outcome, rows[0], liquidation_status=position.liquidation_status
+                ),
+            ),
+            orders=ReadObservation(
+                native.scope, native.key, native.family, request.client_id, orders_at, orders
+            ),
+            algos=ReadObservation(
+                native.scope,
+                native.key,
+                native.family,
+                request.client_id,
+                algos_at,
+                VenueResult(algos.outcome, covered),
+            ),
+            ledger_quantity=native.signed_quantity,
+            verification_started_mono_ns=started,
+            observed_mono_ns=self._now(),
+        )
+        trigger = request.trigger_price
+        if trigger is None:
+            raise ProtectionError("PROTECTION_TRIGGER_REFUSED")
+        state, _ = protection_read(
+            evidence,
+            native.scope,
+            native.key,
+            native.family,
+            request.client_id,
+            StopPlan(
+                order_type="STOP_MARKET",
+                trigger_price=trigger,
+                working_type=WorkingType.MARK_PRICE,
+                close_position=request.close_position,
+                quantity=request.quantity,
+            ),
+            0,
+        )
+        move.status = (
+            ProtectionStatus.VERIFIED
+            if state is ProtectionReadState.PROTECTED
+            else ProtectionStatus.UNKNOWN
+        )
+        return move.status
+
+    async def _place_then_verify(
+        self,
+        place: Callable[[], Awaitable[None]],
+        verify: Callable[[], Awaitable[ProtectionStatus]],
+        status: Callable[[], ProtectionStatus],
+    ) -> None:
+        """The shared bounded E19 place/verify sequence; no blind replacement retry."""
+        await place()
+        for _ in range(_IMMEDIATE_RETRIES):
+            if status() is not ProtectionStatus.PENDING:
+                break
+            await verify()
+
     async def move_stop(
         self,
         trade_id: str,
@@ -1769,7 +2087,7 @@ class ProtectionDesk:
         async with self._lock(trade_id):
             return await self._move_stop(cover, trigger, mark, approval, coexistence=coexistence)
 
-    async def _move_stop(  # noqa: C901, PLR0911 - each EX-50/9.4 step returns
+    async def _move_stop(  # noqa: PLR0911 - each EX-50/9.4 step returns
         self,
         cover: Cover,
         trigger: Decimal,
@@ -1807,11 +2125,9 @@ class ProtectionDesk:
             cover.binding = replace(
                 binding, envelope=replace(binding.envelope, declared_stop=trigger)
             )
-        await self._place_stop(cover)
-        for _ in range(_IMMEDIATE_RETRIES):
-            if _status(cover) is not ProtectionStatus.PENDING:
-                break
-            await self._verify(cover)
+        await self._place_then_verify(
+            lambda: self._place_stop(cover), lambda: self._verify(cover), lambda: _status(cover)
+        )
         if _status(cover) is ProtectionStatus.VERIFIED:
             return MoveOutcome(applied=True)
         if _status(cover) in {ProtectionStatus.CLOSING, ProtectionStatus.FLAT}:

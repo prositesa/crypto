@@ -170,11 +170,24 @@ Pairing, mail, isolation and U26 use the executor map above. Deployment remains 
 - The ordinary integration preview contains ffa, reviewed4d stream/type/fixture repairs and
   reviewed d116 verified journal-tail port. It is not an accepted release. Root8af's closed
   ceiling shape and neutral horizon retain Linux46; horizon/submission4053 retains143.
-  The separate c8 recovered-management composition remains under actual clock/retention/
-  rollback review, and the engine dbc0 remains UNQUALIFIED after native cleanup debt.
+  Recovered-management c65/fbe is now composed after bounded source review of actual original
+  clock/retention/rollback repairs; production orchestration and native financial acceptance
+  remain OPEN. Engine dbc0 remains UNQUALIFIED after native cleanup debt.
   Native dbc0 used fixed VFS and its actual report was retained for ownership-qualified
   observation (archive03b832ba1d3043bbd89645751ccf26bfd46b937fea5fd13e2bc3666faab3bb0b).
   No IMAGE, production caller or final phase acceptance follows from these components.
+  Reviewed read-only observation1ae/4bd of the original retained run proves VFS ARM container
+  execution and removal, with namespace descendant retirement reported. It also measures
+  empty cgroup.procs/populated0 and the remaining docker child; no removal or final cleanup
+  is inferred. The original RED/UNQUALIFIED receipt remains unchanged.
+- The c65 late-decision/scope-age production repair passed103 affected source/Risk/durable
+  cases, then test-only physical-once strengthening passed4 on identical production
+  (archives3a6dbfa1/e3724628). fbe FULL rollback passed37 after original four trace failures
+  (archive4bef2f59). These are bounded diagnostic component results, not a whole-phase pass.
+- Four public pinned ARM wheels are staged and pass the original wheel/lock preflight at
+  .cache/integration/p6-image-public-inputs-01a23026-r2/wheels. Provenance/license manifest
+  public-wheels.json SHA5a08f8f5517c0f58b21815164973f18741c959fe57a2da75de88ee01b6a6ac67
+  is outside the flat wheelhouse. Base/apt availability and full source IMAGE remain unknown.
 - Source4d strict mypy12/Ruff and five Git-blob MANIFEST rows pass. Its first diagnostic
   used CRLF working bytes and recorded109PASS/1boundaryFAIL; a real detached4d checkout
   proved Git/checkout/Linux byte equality and passed the failed boundary alone

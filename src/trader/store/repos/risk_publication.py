@@ -707,7 +707,7 @@ class RiskPublicationRepository:
                         raise AuditWriteError("DB_FINANCIAL_TX1_REPLAY_CHANGED")
                     replay = intents.tx1_pending(
                         writer,
-                        intent=receipt.request.intent,
+                        intent=intent,
                         approval=approval,
                         verdict=receipt.answer.verdict,
                         dispatch=record,
@@ -719,7 +719,7 @@ class RiskPublicationRepository:
                     if machine is not None and command is not None:
                         machine.retained_pending(writer, command)
                     return
-                intents.receive_pending(writer, receipt.request.intent)
+                intents.receive_pending(writer, intent)
                 check = receipt.records[-1]
                 if type(check) is not RiskCheckRecord:
                     raise AuditWriteError("DB_FINANCIAL_TX1_RISK_CHECK_REQUIRED")
@@ -730,7 +730,7 @@ class RiskPublicationRepository:
                     raise AuditWriteError("DB_FINANCIAL_TX1_DISPATCH_DISAPPEARED")
                 committed = intents.tx1_pending(
                     writer,
-                    intent=receipt.request.intent,
+                    intent=intent,
                     approval=approval,
                     verdict=receipt.answer.verdict,
                     dispatch=record,

@@ -120,6 +120,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from trader.config.settings import Settings
+    from trader.risk.engine import RiskEngine
     from trader.risk.native_paper import NativePaperRiskRepository
     from trader.store.connection import WriterConnection
     from trader.store.runtime import ExecutionStoreRuntime
@@ -127,6 +128,7 @@ if TYPE_CHECKING:
     from trader_domain.brain_ensemble import RoleAnswer
     from trader_domain.clock import Clock
     from trader_domain.learn_adapt import ParamValue
+    from trader_domain.risk_verdict import FeasibilityAnswer
 
 crossing_peer = market_peer.crossing_peer
 __all__ = ["crossing_peer"]
@@ -458,6 +460,83 @@ class _BeforePhysicalWriteError(RuntimeError):
     """Deliberate fixture boundary: no physical send or synthetic progress occurred."""
 
 
+class _RecordingRisk:
+    """Fixture observer: forward each call unchanged and retain the real returned answer."""
+
+    def __init__(self, original: RiskEngine) -> None:
+        self.original = original
+        self.calls: list[tuple[TradeIntent, GateAnswer]] = []
+
+    async def evaluate(self, intent: TradeIntent) -> GateAnswer:
+        answer = await self.original.evaluate(intent)
+        self.calls.append((intent, answer))
+        return answer
+
+    async def recheck(self, intent: TradeIntent, prior: GateAnswer) -> GateAnswer:
+        return await self.original.recheck(intent, prior)
+
+    async def dry_run(self, intent: TradeIntent) -> GateAnswer:
+        return await self.original.dry_run(intent)
+
+    async def feasibility(self, intent: TradeIntent) -> FeasibilityAnswer:
+        return await self.original.feasibility(intent)
+
+
+async def _actual_management_risk_note(
+    error: ValueError,
+    manager: PositionManager,
+    risk: _RecordingRisk,
+    repository: NativePaperRiskRepository,
+    trade_ref: str,
+    journal_deadline_ns: int,
+) -> None:
+    """Read actual existing state/receipt only, under the original journal-call bound."""
+    note: dict[str, object] = {"evaluate_calls": len(risk.calls)}
+    try:
+        if risk.calls:
+            intent, answer = risk.calls[-1]
+            verdict = answer.verdict
+            receipt = repository.lookup(EvaluationRequest(intent))
+            note.update(
+                returned={
+                    "intent_id": verdict.intent_id,
+                    "book": verdict.book.value,
+                    "venue": verdict.venue.value,
+                    "dry_run": verdict.dry_run,
+                    "effect": verdict.effect.value,
+                    "decision": verdict.decision.value,
+                    "reason_codes": [code.value for code in verdict.reason_codes],
+                    "gate_notes": None if verdict.gates is None else list(verdict.gates.notes),
+                },
+                request={
+                    "intent_id": intent.intent_id,
+                    "book": intent.book.value,
+                    "venue": intent.venue.value,
+                    "action": intent.action.value,
+                },
+                receipt_present=receipt is not None,
+                receipt_record_hash=None if receipt is None else receipt.records[-1].record_hash,
+                receipt_answer_matches=None if receipt is None else receipt.answer == answer,
+            )
+        saved = await manager.snapshot_async(trade_ref, journal_deadline_ns=journal_deadline_ns)
+        note.update(
+            core_revision=saved.revision,
+            pending=[
+                {
+                    "intent_id": item.command.intent.intent_id,
+                    "book": item.command.intent.book.value,
+                    "venue": item.command.intent.venue.value,
+                    "action": item.command.intent.action.value,
+                    "state_ver": item.command.state_ver,
+                }
+                for item in saved.pending
+            ],
+        )
+    except Exception as diagnostic_error:  # noqa: BLE001 -- A read-only diagnostic must never replace the original binding failure.
+        note["diagnostic_error"] = type(diagnostic_error).__name__
+    error.add_note("P11-MANAGEMENT-RISK-BIND " + json.dumps(note, sort_keys=True))
+
+
 class _CaptureExecution:
     """Fixture port observes the real manager's durable command and real Risk answer."""
 
@@ -700,11 +779,12 @@ def test_original_ai_primary_reaches_ordinary_management_writer(  # noqa: PLR091
                 journal_jobs.push_async_callback(journal_owner.close)
                 journal = NativeManagementJournal(journal_owner)
                 capture = _CaptureExecution()
+                recorded_risk = _RecordingRisk(owner.risk)
                 exchange_clock = _ExchangeClock(owner._repository)
                 interval = MANAGE_FIXED_NUMBERS[KEY_TRAIL_MIN_INTERVAL_S]
                 manager = PositionManager(
                     clock=exchange_clock,
-                    risk=owner.risk,
+                    risk=recorded_risk,
                     execution=capture,
                     journal=journal,
                     stop_interval_ns=int(interval * 1_000_000_000),
@@ -745,12 +825,24 @@ def test_original_ai_primary_reaches_ordinary_management_writer(  # noqa: PLR091
                     facts=facts,
                     availability=ExecutionAvailability.ACTIVE,
                 )
-                with pytest.raises(_BeforePhysicalWriteError):
-                    await manager.handle(
-                        event,
-                        journal_deadline_ns=owner._clock.monotonic_ns() + duration,
-                        operation_horizon=horizon,
+                handle_deadline = owner._clock.monotonic_ns() + duration
+                try:
+                    with pytest.raises(_BeforePhysicalWriteError):
+                        await manager.handle(
+                            event,
+                            journal_deadline_ns=handle_deadline,
+                            operation_horizon=horizon,
+                        )
+                except ValueError as error:
+                    await _actual_management_risk_note(
+                        error,
+                        manager,
+                        recorded_risk,
+                        owner._repository,
+                        trade.trade_ref,
+                        handle_deadline,
                     )
+                    raise
                 (captured_command, answer) = capture.calls[0]
                 persisted = await manager.snapshot_async(
                     trade.trade_ref, journal_deadline_ns=owner._clock.monotonic_ns() + duration

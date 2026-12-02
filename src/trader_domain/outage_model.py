@@ -60,13 +60,6 @@ def _optional_ms(value: object, what: str) -> int | None:
     return _ms(value, what)
 
 
-def _revalidated[R: (VenuePosition, VenueFill, VenueIncome)](record: R) -> R:
-    """A fresh validated copy, so an unvalidated (model_construct) record is never trusted."""
-    kind = type(record)
-    fields = {name: getattr(record, name) for name in kind.model_fields}
-    return kind.model_validate(fields, strict=True)
-
-
 class BootClass(StrEnum):
     PROCESS_RESTART = "PROCESS_RESTART"
     HOST_REBOOT = "HOST_REBOOT"
@@ -142,7 +135,7 @@ class PositionState:
     def __post_init__(self) -> None:
         if type(self.position) is not VenuePosition:
             raise ValueError("position must be a VenuePosition snapshot")
-        position = _revalidated(self.position)
+        position = self.position
         if position.signed_quantity == 0:
             raise ValueError("a flat row is not a position; a known empty set is ()")
         entry = position.entry_price
@@ -156,7 +149,6 @@ class PositionState:
             raise ValueError("VERIFIED protection requires verified_at_ms")
         if not verified and self.verified_at_ms is not None:
             raise ValueError("only VERIFIED protection carries verified_at_ms")
-        object.__setattr__(self, "position", position)
 
     @property
     def identity(self) -> tuple[VenueScope, InstrumentKey]:
@@ -216,19 +208,15 @@ class OutageEvent:
         if type(self.kind) is not OutageEventKind:
             raise ValueError("kind must be an OutageEventKind")
         fact = self.fact
-        copied: VenueFill | VenueIncome
         if type(fact) is VenueFill:
             allowed = _FILL_OWNERSHIP.get(self.kind)
             if allowed is None or fact.ownership not in allowed:
                 raise ValueError(f"a {self.kind} event cannot be a fill owned {fact.ownership}")
-            copied = _revalidated(fact)
         elif type(fact) is VenueIncome:
             if self.kind not in _INCOME_KINDS:
                 raise ValueError(f"a {self.kind} event cannot be an income row")
-            copied = _revalidated(fact)
         else:
             raise ValueError("fact must be a VenueFill or a VenueIncome")
-        object.__setattr__(self, "fact", copied)
 
     @property
     def at_exch_ms(self) -> int:

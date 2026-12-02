@@ -2916,3 +2916,12 @@ Reuse the original market publication, its timestamps and the original maximum p
 The user explicitly approved the bounded original Store composition required by the two PAPER publishers, trader.adapters.paper.runtime and trader.adapters.paper.first_live. Only those two leaves may compose the existing Core Store/AuditLog FULL path. Direct SQL remains confined to Store; the whole PAPER package, including both publishers, remains prohibited from reaching Binance. SimExchange, PaperVenue and the other pure PAPER engine/port leaves retain their transitive Store/database isolation. Existing risk, kill, source, deadline, ownership and durability protections remain binding.
 
 Apply the same exact reviewed architecture V2 scope, patch e0d0f038dcb3584f840f250f8172e28d0a7d75a07768caab3aaade6eeba2b431 and metadata 519c8e5017abf16799cffa7b455877fe48044fa73a6a281c9a7ca6494c75ac75. This decision authorizes that specific boundary change; runtime, qualification and complete Phase13 acceptance still require their actual evidence.
+
+
+## 2026-12-03 - P9-INDEPENDENT-NET-EXPECTANCY-20261203
+
+Naji explicitly approved building the independent net-profit expectancy evaluation proposed for the missing Phase 9 B16/B17 Core producer. The evaluation must match a prospectively defined entry, fill, exit and horizon policy with its actual fees, funding, spread/slippage and currency conversion, and explicit NOT_FILLED/VOID handling. Reuse the original execution, outcome, cost and durable source owners; this does not create another financial book, order engine or risk authority.
+
+Direction probabilities, self-rated confidence and a model's stated EV are not substitutes for this evaluation. Preserve their existing forecast/analysis meanings. Bind evaluation inputs and results to the original policy, target, source and known-at-time evidence. Missing or unmatched evidence stays UNKNOWN and cannot become a positive entry EV. Hypothetical estimates remain distinct from executed PAPER or LIVE PnL.
+
+Continue the actual build and connect its accepted result to the existing Phase 9 EV admission path. This decision supplies the missing implementation direction; it grants no evaluation pass, calibration, financial authority or phase closure. Existing HUMAN settings, Risk/Intake/ExecEngine ownership, genuine expiry/freshness, native PAPER durable/restart proof, independent review, qualification and the LIVE gates remain required. Paid requests, sign-ins, credentials and RouterOS changes remain the user's acts.

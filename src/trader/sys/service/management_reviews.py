@@ -22,7 +22,11 @@ from trader.plans.review import (
     ReviewUnavailableError,
 )
 from trader.sys.service.management_review_journal import NativeReviewQueueOwner
-from trader.sys.service.management_runtime import _states
+from trader.sys.service.management_runtime import (
+    NativeManagementBusyError,
+    _states,
+    join_management_original,
+)
 from trader_domain.brain_management_context import PreparedManagementContext
 from trader_domain.brain_records import ManagementReviewRecordV2
 from trader_domain.brain_wire import ManagementCallRequest, request_sha256
@@ -60,6 +64,10 @@ class OwnedManagementReviewContext(Protocol):
 
         The real producer owns any retained facts/context I/O. This is not a
         provider call; only the concrete BrainRuntime submits the same job.
+        Returning OR raising requires that producer's original native work to
+        be collected and its owned workers/pipes reaped. Coroutine completion
+        alone is not physical evidence. Production composition must supply this
+        actual contract; there is no implemented normal producer on this base.
         """
         ...
 
@@ -69,6 +77,18 @@ class _OriginalCall:
     batch: ReviewBatch
     job: BrainJob
     future: asyncio.Future[CallReceipt]
+
+
+@dataclass(frozen=True, slots=True)
+class _ReviewOperation:
+    key: tuple[ManagementOperationHorizonV1 | None, int]
+    caller: asyncio.Task[object]
+    task: asyncio.Task[ReviewBatch | None]
+
+
+def _observe_operation(task: asyncio.Task[ReviewBatch | None]) -> None:
+    if not task.cancelled():
+        task.exception()
 
 
 def _same_position(position: ReviewPosition, record: ManagementRecord) -> bool:
@@ -237,7 +257,12 @@ class NativePaperManagementReviews:
         self.queue = NativeReviewQueueOwner(core=core, clock=exchange_clock, settings=settings)
         self.results = ManagementReviewResults(brain.journal)
         self._original: _OriginalCall | None = None
+        self._operation: _ReviewOperation | None = None
         self._closed = False
+
+    def _admission_closed(self) -> bool:
+        """Read actual lifecycle state again after an await, never a quiescence proof."""
+        return self._closed
 
     def _observe(
         self, due: ReviewDue, state: ReviewQueueState, now: int, writer: WriterConnection
@@ -303,23 +328,61 @@ class NativePaperManagementReviews:
         operation_horizon: ManagementOperationHorizonV1 | None,
         journal_deadline_ns: int,
     ) -> ReviewBatch | None:
-        if self._closed:
+        if self._admission_closed():
             raise RuntimeError("management review owner is closed")
-        original = self._original
-        if original is not None:
-            await self._complete(journal_deadline_ns=journal_deadline_ns)
-            if not original.future.done():
-                return None
-            original.future.result()
-            self._original = None
+        caller = asyncio.current_task()
+        if caller is None:
+            raise RuntimeError("management review requires its actual caller task")
+        key = (operation_horizon, journal_deadline_ns)
+        operation = self._operation
+        if operation is None:
+            task = asyncio.get_running_loop().create_task(
+                self._tick(operation_horizon, journal_deadline_ns), eager_start=False
+            )
+            operation = _ReviewOperation(key, caller, task)
+            self._operation = operation
+            task.add_done_callback(_observe_operation)
+        elif operation.key != key or operation.caller is not caller:
+            raise NativeManagementBusyError("MANAGEMENT_RUNTIME_COMPLETION_UNCOLLECTED")
+        try:
+            result = await asyncio.shield(operation.task)
+        except asyncio.CancelledError:
+            # The SAME owned coroutine keeps preparation/Writer/P9 custody.
+            # close or this original observer can collect it; no task is lost.
+            raise
+        except BaseException:
+            try:
+                await join_management_original(operation.task)
+            finally:
+                self._retire(operation)
+            raise
+        if not self._admission_closed():
+            self._retire(operation)
+        return result
+
+    def _retire(self, operation: _ReviewOperation) -> None:
+        if self._operation is operation:
+            self._operation = None
+
+    async def _tick(
+        self, operation_horizon: ManagementOperationHorizonV1 | None, journal_deadline_ns: int
+    ) -> ReviewBatch | None:
+        if self._admission_closed():
+            return None
         if operation_horizon is None:
             await self._complete(journal_deadline_ns=journal_deadline_ns)
             return None
         batch = await self._reserve(operation_horizon, journal_deadline_ns=journal_deadline_ns)
+        if self._admission_closed():
+            return None
         # The first queue callback above durably captures this original H with
         # its reservation. Intake/context/provider I/O follows that FULL only.
         completed = await self._complete(journal_deadline_ns=journal_deadline_ns)
-        if batch is None or not any(row.batch == batch for row in completed.pending):
+        if (
+            self._admission_closed()
+            or batch is None
+            or not any(row.batch == batch for row in completed.pending)
+        ):
             return None
         return await self._submit(batch, operation_horizon, journal_deadline_ns=journal_deadline_ns)
 
@@ -364,8 +427,12 @@ class NativePaperManagementReviews:
         operation_horizon: ManagementOperationHorizonV1,
         *,
         journal_deadline_ns: int,
-    ) -> ReviewBatch:
+    ) -> ReviewBatch | None:
+        if self._admission_closed():
+            return None
         job = await self.contexts.prepare(batch, operation_horizon)
+        if self._admission_closed():
+            return None
         if job is None or not self.brain.available:
             await self._unavailable(batch, journal_deadline_ns=journal_deadline_ns)
             return batch
@@ -374,6 +441,8 @@ class NativePaperManagementReviews:
         if type(request) is not ManagementCallRequest:
             raise ReviewUnavailableError("actual management request unavailable")
         await self._save_prepared(batch, prepared, journal_deadline_ns=journal_deadline_ns)
+        if self._admission_closed():
+            return None
         # A durable original from a prior lifetime is never resubmitted, even
         # if it had not reached debit. Only the same live Future is collectable.
         existing = self.brain.management_review_submission(prepared.request_ref)
@@ -388,6 +457,8 @@ class NativePaperManagementReviews:
                 raise ReviewUnavailableError("original durable management context unavailable")
             return batch
         future = self.brain.submit_management_review_job(job)
+        # There is no await between actual submission and retaining its Future.
+        # Once submitted it remains this operation's responsibility during close.
         self._original = _OriginalCall(batch, job, future)
         await asyncio.shield(future)
         await self._complete(journal_deadline_ns=journal_deadline_ns)
@@ -445,11 +516,18 @@ class NativePaperManagementReviews:
         )
 
     async def close(self, *, journal_deadline_ns: int) -> None:
-        """Join the actual P9 Future before borrowed brain/Core owners may close."""
+        """Quiesce ONLY this owned coroutine before borrowed owners may close.
+
+        P9 retains physical invocation custody; this method does not close the
+        borrowed Brain/Core or infer physical success from a Future.done flag.
+        The original observation bound is never turned into an AI horizon.
+        """
+        if type(journal_deadline_ns) is not int or journal_deadline_ns <= 0:
+            raise ValueError("original Core observation bound required")
         self._closed = True
-        original = self._original
-        if original is not None:
-            await asyncio.shield(original.future)
-            original.future.result()
-        await self._complete(journal_deadline_ns=journal_deadline_ns)
-        self._original = None
+        operation = self._operation
+        if operation is not None:
+            try:
+                await join_management_original(operation.task)
+            finally:
+                self._retire(operation)

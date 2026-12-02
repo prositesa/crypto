@@ -97,6 +97,24 @@ def _observe[T](task: asyncio.Task[T]) -> None:
         task.exception()
 
 
+async def join_management_original[T](job: asyncio.Task[T]) -> T:
+    """Collect the supplied original child despite repeated observer cancellation.
+
+    No Task, replacement operation or clock bound is created here. The child
+    keeps its original deadline and physical fate. Callers retain their original
+    error and identity-retire only this captured child/key in their own slot.
+    """
+    while not job.done():
+        try:
+            await asyncio.shield(job)
+        except asyncio.CancelledError:
+            continue
+        except BaseException:
+            if not job.done():
+                raise
+    return job.result()
+
+
 def _states(
     writer: WriterConnection, clock: Clock
 ) -> tuple[tuple[AuditHead, bytes, ManagementRecord], ...]:
@@ -725,9 +743,24 @@ class NativeManagementJournalOwner:
         job, key = self._job, self._key
         if job is not None:
             try:
-                await asyncio.shield(job)
+                try:
+                    await asyncio.shield(job)
+                except BaseException as original:
+                    try:
+                        await join_management_original(job)
+                    except BaseException as physical:
+                        if physical is original:
+                            raise
+                        raise BaseExceptionGroup(
+                            "journal drain caller and original Writer operation failed",
+                            [original, physical],
+                        ) from None
+                    raise
             finally:
-                self._retire(job, key)
+                # Repeated cancellation cannot expose a live Writer as free.
+                # A different current child/key remains with its actual owner.
+                if job.done():
+                    self._retire(job, key)
 
     async def drain_original(self) -> None:
         """Lifecycle-only: finish this actual caller's retained Writer operation.

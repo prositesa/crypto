@@ -40,6 +40,22 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   on all lines of both repaired files. No production value or guard changed;
   repaired-source official qualification remains required.
 
+## Current resource hold
+
+P13 currently owns zero Docker jobs, zero SSH sessions and zero native jobs.
+The four official RESUME/REPAIR A/B attempts above ended at PREGATE_RED;
+none launched pytest. Last terminal failure: REPAIR-XA, `2026-12-02T09:22:35Z`,
+on `5da61a8352` (requested x86, never dispatched). Each immutable source was
+clean/unchanged and its owned frozen worktree was removed by the official tool.
+
+P6 coordination reports two active Docker jobs plus its Native81723 run with
+physical retirement UNKNOWN after an SSH reset/banner timeout, so conservative
+capacity is three. Preserve that original run and the held target `test`;
+P13 launches no new Linux/native/SSH test or probe pending P6 capacity
+confirmation. Source and Windows static work remain permitted. Target authority
+is P13-CONTINUE-TEST-20261202 (published `f871a4c1b3`), the user's correction to
+`test`; no use of `test3` is authorized for P13.
+
 ## Measured first gap
 
 The original adapter still enforces `fill_model_version=1`, zero impact and

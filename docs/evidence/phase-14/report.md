@@ -28,6 +28,18 @@ The separate publisher candidate `a8b8c456db` retains the actual completion in t
 checkpoint FULL. Independent delta review found one unresolved same-process retry latch;
 that candidate is not integrated or accepted.
 
+The PAPER page reader now carries a fixed training-table audit cut and the raw continuation
+cursor even after all rows are filtered, while rechecking actual PAPER quality for every row.
+Specific P1 references bind the original committed PASS1_STORED revision and its own audit hash.
+The pagination/P1 implementation is independently reviewed C0 and Linux UNRUN. The added
+original intent/decision references are direct projections and await the final delta review.
+The new closed
+AUTOPSY DTO/adapter uses the original P9 Publication type. Its owner explicitly released
+that neutral class from b8f; the class alone is now adopted with byte/AST provenance and
+without runtime/wire replacement. Static checks cover the actual composed lane. The original
+native owner/queue is not connected and remains explicit HOLD. Linux direct controls and
+whole-lane qualification remain OPEN.
+
 ## Existing source and evidence
 
 The preserved lane is `3caaf9b6c8e40089de0aa5491f795ae11b8402ac`: 39 learning

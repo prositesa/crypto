@@ -32,6 +32,8 @@ def test_projection_keeps_original_identity_net_r_and_unavailable_stress(
     identity = saved.example.identity
     assert observation.example_id == saved.example.example_id
     assert observation.trade_id == identity.trade_id
+    assert observation.trade_intent_id == identity.trade_intent_id
+    assert observation.decision_id == identity.decision_id
     assert observation.lineage_id == identity.lineage_id
     assert observation.plan_id == identity.plan_id
     assert observation.plan_family_id is None
@@ -222,6 +224,10 @@ def test_actual_gap_recheck_excludes_an_old_complete_snapshot(
             )
             assert len(selected) == 1
             assert selected[0].paper_cut.event_id == original.saved.event_id
+            page = reader.paper_observations_page_as_of(
+                book=RiskBook.PAPER, as_of_ns=saved.recorded_ns
+            )
+            assert page.observations == selected
             paper.restart()
             paper.repo.result_baseline()
             paper.clock.advance_ns(NS_PER_S)
@@ -241,5 +247,13 @@ def test_actual_gap_recheck_excludes_an_old_complete_snapshot(
                 )
                 == ()
             )
+            rechecked = reader.paper_observations_page_as_of(
+                book=RiskBook.PAPER,
+                as_of_ns=page.as_of_ns,
+                training_audit_highwater=page.training_audit_highwater,
+            )
+            assert rechecked.observations == ()
+            assert rechecked.scanned_count == 1
+            assert rechecked.next_cursor == saved.example.example_id
 
     asyncio.run(scenario())

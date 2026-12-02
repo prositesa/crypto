@@ -9,7 +9,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from trader_domain.learn_observations import PaperObservation, project_paper_observation
+from trader_domain.learn_observations import (
+    PaperObservation,
+    PaperObservationPage,
+    project_paper_observation,
+)
 from trader_domain.paper_results import eligible_paper_results
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_models import VenueScope
@@ -61,6 +65,37 @@ class PaperObservationReader:
             if observation is not None and self._current_quality(observation):
                 result.append(observation)
         return tuple(result)
+
+    def paper_observations_page_as_of(
+        self,
+        *,
+        book: RiskBook,
+        as_of_ns: int,
+        after_id: str = "",
+        limit: int = 100,
+        training_audit_highwater: int | None = None,
+    ) -> PaperObservationPage:
+        """Recheck each original row's current PAPER quality without losing raw progress."""
+        page = self.repository.training_page_as_of(
+            book=book,
+            as_of_ns=as_of_ns,
+            after_id=after_id,
+            limit=limit,
+            training_audit_highwater=training_audit_highwater,
+        )
+        result = []
+        for row in page.rows:
+            observation = stored_paper_observation(row, as_of_ns=as_of_ns)
+            if observation is not None and self._current_quality(observation):
+                result.append(observation)
+        return PaperObservationPage(
+            observations=tuple(result),
+            next_cursor=page.next_cursor,
+            has_more=page.has_more,
+            scanned_count=page.scanned_count,
+            as_of_ns=page.as_of_ns,
+            training_audit_highwater=page.training_audit_highwater,
+        )
 
     def _current_quality(self, observation: PaperObservation) -> bool:
         scope = VenueScope(

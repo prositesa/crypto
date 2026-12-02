@@ -15,6 +15,7 @@ from trader_domain.lab_retune_ingest import ingest_study_result
 from trader_domain.lab_retune_jobs import jobs_for_grid
 from trader_domain.lab_retune_plan_codec import decode_study_plan
 from trader_domain.lab_spec import RegistrationSource
+from trader_domain.learn_adapt import ParamValue
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -43,9 +44,11 @@ class RetuneRun:
     grid: RetuneGrid
     batch: RegisteredBatch
     committed: IngestResult | None
+    baseline_parameters: tuple[ParamValue, ...] | None = None
 
 
-def prepare_retune_batch(
+# Original baseline and independently admitted registration inputs remain explicit.
+def prepare_retune_batch(  # noqa: PLR0913
     *,
     plan: RetuneStudyPlan,
     grid: RetuneGrid,
@@ -54,12 +57,27 @@ def prepare_retune_batch(
     shard: int,
     statistical_policy: StatisticalPolicy,
     deadline_utc_ns: int,
+    baseline_parameters: tuple[ParamValue, ...] | None = None,
 ) -> RegisteredBatch:
     """Bind real P12 jobs and original plan/grid before the one durable registration."""
-    jobs = jobs_for_grid(plan=plan, grid=grid, experiment=experiment, context=context, shard=shard)
-    document = canonical_bytes(
-        {"format": _SOURCE_FORMAT, "plan": plan.to_payload(), "grid": grid_payload(grid)}
+    jobs = jobs_for_grid(
+        plan=plan,
+        grid=grid,
+        experiment=experiment,
+        context=context,
+        shard=shard,
+        baseline_parameters=baseline_parameters,
     )
+    payload: dict[str, object] = {
+        "format": _SOURCE_FORMAT,
+        "plan": plan.to_payload(),
+        "grid": grid_payload(grid),
+    }
+    if baseline_parameters is not None:
+        payload["baseline_parameters"] = [
+            parameter.model_dump(mode="python") for parameter in baseline_parameters
+        ]
+    document = canonical_bytes(payload)
     source = RegistrationSource(
         kind=_SOURCE_KIND,
         ref=plan.study_id,
@@ -82,6 +100,15 @@ def prepare_retune_batch(
     )
 
 
+def _source_baseline(value: object) -> tuple[ParamValue, ...]:
+    if type(value) is not list:
+        raise RetuneRuntimeError("RETUNE_SOURCE_BASELINE_PARAMETERS_REQUIRED")
+    try:
+        return tuple(ParamValue.from_bytes(canonical_bytes(row)) for row in value)
+    except (TypeError, ValueError) as error:
+        raise RetuneRuntimeError("RETUNE_SOURCE_BASELINE_PARAMETERS_REQUIRED") from error
+
+
 def restore_retune_run(batch: RegisteredBatch, committed: IngestResult | None = None) -> RetuneRun:
     """Restore the original source from the batch JSON, without an in-memory study registry."""
     source = batch.source
@@ -93,7 +120,11 @@ def restore_retune_run(batch: RegisteredBatch, committed: IngestResult | None = 
     payload = loads_strict(source.document_json.encode("utf-8"))
     if (
         type(payload) is not dict
-        or set(payload) != {"format", "plan", "grid"}
+        or set(payload)
+        not in (
+            {"format", "plan", "grid"},
+            {"format", "plan", "grid", "baseline_parameters"},
+        )
         or payload["format"] != _SOURCE_FORMAT
     ):
         raise RetuneRuntimeError("RETUNE_SOURCE_FORMAT_REQUIRED")
@@ -106,18 +137,24 @@ def restore_retune_run(batch: RegisteredBatch, committed: IngestResult | None = 
         ),
         grid_sha256=experiment.grid_sha256,
     )
+    baseline_parameters = (
+        _source_baseline(payload["baseline_parameters"])
+        if "baseline_parameters" in payload
+        else None
+    )
     jobs = jobs_for_grid(
         plan=plan,
         grid=grid,
         experiment=experiment,
         context=batch.jobs[0].context,
         shard=batch.jobs[0].shard,
+        baseline_parameters=baseline_parameters,
     )
     if jobs != batch.jobs:
         raise RetuneRuntimeError("RETUNE_SOURCE_JOB_BINDING_MISMATCH")
     if committed is not None and committed.batch_id != batch.batch_id:
         raise RetuneRuntimeError("RETUNE_COMMITTED_BATCH_MISMATCH")
-    return RetuneRun(plan, grid, batch, committed)
+    return RetuneRun(plan, grid, batch, committed, baseline_parameters)
 
 
 class RetuneStudyRuntime:

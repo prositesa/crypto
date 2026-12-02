@@ -1,0 +1,179 @@
+"""Produce original generated BACKTEST inputs on the existing Core writer.
+
+The P14 definition publication and P16 strategy registrar share one original
+FULL transaction. They retain LAB DATA without installing an AdaptBook or
+changing a current configuration. P12 owns subsequent dispatch and execution.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+from trader.store.repos.learn_adapt import LearnAdaptRepository
+from trader_domain.lab_input import GeneratedJobInput, GeneratedStrategyNamespace
+from trader_domain.lab_spec import RegistrationSource
+from trader_domain.lab_vocab import INT64_MAX
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from trader.learn.promote.strategy_registration import StrategyRegistrationReceipt
+    from trader.store.connection import WriterConnection
+    from trader.store.repos.lab import RegisteredBatch
+    from trader.store.repos.strategy import StrategyRepository
+    from trader_domain.data_manifest import DataManifest, ManifestFile
+    from trader_domain.lab_input import GeneratedMarketBinding
+    from trader_domain.learn_adapt import AdaptationSet, RuleVersion
+    from trader_domain.plan_intent import PlanAuthority
+    from trader_domain.strategy_definition import CodeRuleDefinition
+
+
+class GeneratedInputError(ValueError):
+    """Original registration, input bindings or admitted allocations are missing."""
+
+
+@dataclass(frozen=True, slots=True)
+class ProducedGeneratedJob:
+    batch_id: str
+    recipe: GeneratedJobInput
+    input_bytes: bytes
+    input_sha256: str
+    registration: StrategyRegistrationReceipt
+
+
+class GeneratedInputProducer:
+    """Use the sole native strategy registrar and its existing Core owner."""
+
+    def __init__(self, strategies: StrategyRepository) -> None:
+        self.strategies = strategies
+        self.owner = strategies.owner
+        self.definitions = LearnAdaptRepository(self.owner)
+
+    def _deadline(self, deadline_ns: int) -> None:
+        if type(deadline_ns) is not int or not 0 <= deadline_ns <= INT64_MAX:
+            raise GeneratedInputError("GENERATED_INPUT_ORIGINAL_DEADLINE_REQUIRED")
+        if self.owner.clock.monotonic_ns() >= deadline_ns:
+            raise TimeoutError("GENERATED_INPUT_DEADLINE_EXPIRED")
+
+    async def _run[T](self, operation: Callable[[WriterConnection], T]) -> T:
+        # An admitted FULL may finish during cancellation. Keep its actual job
+        # alive through completion; the immutable native registration is then
+        # recoverable by its original content identity on a later request.
+        task = asyncio.create_task(self.owner.run(operation))
+        cancelled = False
+        while True:
+            try:
+                result = await asyncio.shield(task)
+            except asyncio.CancelledError:
+                if task.cancelled():
+                    raise
+                cancelled = True
+            else:
+                if cancelled:
+                    raise asyncio.CancelledError
+                return result
+
+    async def produce(
+        self,
+        batch: RegisteredBatch,
+        trial_ref: str,
+        *,
+        definition: CodeRuleDefinition,
+        adaptation: AdaptationSet,
+        rule_versions: tuple[RuleVersion, ...],
+        source_ref: str,
+        source_json: bytes,
+        parent_strategy_version_id: str | None,
+        manifest: DataManifest,
+        files: tuple[ManifestFile, ...],
+        markets: tuple[GeneratedMarketBinding, ...],
+        authority: PlanAuthority,
+        economics_json: str,
+        finance_json: str,
+        max_recipe_bytes: int,
+        deadline_ns: int,
+    ) -> ProducedGeneratedJob:
+        """Bind an original batch member to its actual native registration.
+
+        The composition owner starts this batch through LabCoordinator before
+        dispatch. P12's descriptor consumer independently reads that durable
+        registration. No FIRE, financial result or future replay context is an
+        input here. Source documents precede registration and contain no minted
+        strategy identifier, avoiding a circular registration preimage.
+        """
+        self._deadline(deadline_ns)
+        if type(max_recipe_bytes) is not int or not 0 < max_recipe_bytes <= INT64_MAX:
+            raise GeneratedInputError("GENERATED_INPUT_RECIPE_ALLOCATION_REQUIRED")
+        job = next((item for item in batch.jobs if item.trial_ref == trial_ref), None)
+        if job is None:
+            raise GeneratedInputError("GENERATED_INPUT_ORIGINAL_BATCH_MEMBER_REQUIRED")
+
+        def register(writer: WriterConnection) -> tuple[StrategyRegistrationReceipt, RuleVersion]:
+            self._deadline(deadline_ns)
+            with writer.transaction():
+                self.definitions.retain_definition_set_pending(
+                    writer,
+                    adaptation,
+                    rule_versions,
+                    source_ref=source_ref,
+                    source_json=source_json,
+                    deadline_ns=deadline_ns,
+                )
+                receipt = self.strategies.register_pending(
+                    writer,
+                    definition,
+                    adapt_set_id=adaptation.set_id,
+                    parent_strategy_version_id=parent_strategy_version_id,
+                    deadline_ns=deadline_ns,
+                )
+                original = receipt.registration.rule_source
+                provenance = self.definitions.rule_version_provenance_pending(
+                    writer,
+                    set_id=original.adapt_set_id,
+                    rule_id=original.rule_version_id,
+                    deadline_ns=deadline_ns,
+                )
+                if provenance is None:
+                    raise GeneratedInputError("GENERATED_INPUT_ORIGINAL_RULE_UNAVAILABLE")
+                version = RuleVersion.from_bytes(provenance.rule_version_json)
+                self._deadline(deadline_ns)
+            return receipt, version
+
+        receipt, version = await self._run(register)
+        self._deadline(deadline_ns)
+        registration_bytes = receipt.registration.canonical_bytes()
+        namespace = GeneratedStrategyNamespace(
+            strategy_version_id=receipt.registration.strategy_version_id,
+            definition_sha256=receipt.registration.content_sha256,
+            job_sha256=job.digest(),
+            registration=RegistrationSource(
+                kind="STRATEGY_REGISTRATION",
+                ref=receipt.registration.strategy_version_id,
+                document_json=registration_bytes.decode("ascii"),
+                sha256=hashlib.sha256(registration_bytes).hexdigest(),
+            ),
+        )
+        recipe = GeneratedJobInput(
+            job=job,
+            definition=definition,
+            rule_version=version,
+            strategy=namespace,
+            adaptation=adaptation,
+            manifest=manifest,
+            files=files,
+            markets=markets,
+            authority=authority,
+            economics_json=economics_json,
+            finance_json=finance_json,
+            clock_origin_ns=job.experiment.window.start_ns,
+        )
+        data = recipe.canonical_bytes()
+        if len(data) > max_recipe_bytes:
+            raise GeneratedInputError("GENERATED_INPUT_RECIPE_ALLOCATION_EXCEEDED")
+        self._deadline(deadline_ns)
+        return ProducedGeneratedJob(
+            batch.batch_id, recipe, data, hashlib.sha256(data).hexdigest(), receipt
+        )

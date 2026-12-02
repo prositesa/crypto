@@ -390,6 +390,9 @@ def _operational_refusals(computed: GuardFacts, original: GuardFacts) -> GuardFa
         sbox_unstable=computed.sbox_unstable or original.sbox_unstable,
         total_latch=computed.total_latch or original.total_latch,
         fast_latch_total=computed.fast_latch_total or original.fast_latch_total,
+        # Money retains its own current account/FAST cut. Operational facts keep
+        # their actual publication clock for the original P4 freshness check.
+        as_of_ns=original.as_of_ns,
     )
 
 

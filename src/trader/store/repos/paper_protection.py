@@ -506,8 +506,10 @@ def _read_management_current_cut(
     _saved_ancestor(paper, writer, origin.saved, saved)
     _saved_ancestor(paper, writer, earlier, saved)
     check_checkpoint_closure(paper, writer, checkpoint, rule, earlier)
-    # Recheck the SAME original cover against the complete CURRENT position/stop.
-    _check_checkpoint_cover(paper, writer, image, saved, rule)
+    if rule == "PROTECTION_CHECKPOINT_FLAT":
+        _check_management_flat_episode(paper, writer, image, earlier, saved)
+    else:
+        _check_checkpoint_cover(paper, writer, image, saved, rule)
     identities = set(read_items(writer, image.trade.fill_ids))
     clients = {
         row.fill.client_id
@@ -525,6 +527,76 @@ def _read_management_current_cut(
     return PaperManagementCurrentCut(
         origin, checkpoint.event_id, raw, saved, image.trade, tuple(dispatches), None, rule
     )
+
+
+def _check_management_flat_episode(
+    paper: PaperRepository,
+    writer: WriterConnection,
+    image: _CheckpointImage,
+    earlier: PaperSaved,
+    saved: PaperSaved,
+) -> None:
+    """Attribute an already proven flat episode in a later complete native cut.
+
+    The caller proves global flat/cleanup at ``earlier`` with the unchanged
+    checkpoint closure. A later owned episode may now carry the instrument's
+    net position; its existence cannot reopen or erase this episode's fills.
+    """
+    original = _checkpoint_engine(writer, image, earlier)
+    current = _checkpoint_engine(writer, image, saved)
+    records = _management_dispatches(paper, writer, image.trade)
+    _check_cover_position(
+        writer, image, saved.transition.fills, current, management_records=records
+    )
+    management = {record.key for record in records}
+    original_orders = tuple(
+        row
+        for row in read_items(writer, original.orders)
+        if row.request.dispatch_key.intent_id == image.intent_id
+        or row.request.dispatch_key in management
+    )
+    current_orders = tuple(
+        row
+        for row in read_items(writer, current.orders)
+        if row.request.dispatch_key.intent_id == image.intent_id
+        or row.request.dispatch_key in management
+    )
+    original_algos = tuple(
+        row
+        for row in read_items(writer, original.algos)
+        if row.request.dispatch_key.intent_id == image.intent_id
+    )
+    current_algos = tuple(
+        row
+        for row in read_items(writer, current.algos)
+        if row.request.dispatch_key.intent_id == image.intent_id
+    )
+    if (
+        not original_orders
+        or {row.order_id: row.request for row in original_orders}
+        != {row.order_id: row.request for row in current_orders}
+        or {row.algo_id: row.request for row in original_algos}
+        != {row.algo_id: row.request for row in current_algos}
+        or any(
+            row.status in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}
+            for row in current_orders
+        )
+        or any(row.status is AlgoStatus.NEW for row in current_algos)
+    ):
+        raise AuditIntegrityError("PAPER_MANAGEMENT_FLAT_EPISODE_LINEAGE_CHANGED")
+    order_ids = {row.order_id for row in original_orders}
+    original_fills = {
+        (row.fill.order_id, row.fill.trade_id): row
+        for row in read_items(writer, earlier.transition.fills)
+        if row.fill.key == image.trade.key and row.fill.order_id in order_ids
+    }
+    current_fills = {
+        (row.fill.order_id, row.fill.trade_id): row
+        for row in read_items(writer, saved.transition.fills)
+        if row.fill.key == image.trade.key and row.fill.order_id in order_ids
+    }
+    if original_fills != current_fills:
+        raise AuditIntegrityError("PAPER_MANAGEMENT_FLAT_EPISODE_FILLS_CHANGED")
 
 
 def _protection_observation_at(

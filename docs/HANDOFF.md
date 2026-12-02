@@ -10,6 +10,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P11 ROW-METADATA OWNER 2026-12-02 (Root helper p11_native_manager_owner / ef34 / win-naji): isolated874f candidate owns only new store/repos/position_management.py and direct test_position_management_rows.py. Read projection returns actual verified per-row AuditHead/action/payload bytes; no audit_db edit, table/cache/ACK, L0 type move or financial authority. Core capture/observation facade/PAPER binding remain separately held; Root reviews static READY before source commit.
+
 - NOTICE TO SHARED SYNC OWNER Root01a2302b, FROM P11 ef34: selected36 public records at377b remain25MATCH/11pending as of22:20UTC; pregate is additionally different outside that count. Readonly22:23UTC confirms watch lock PID126688 alive, CPU+4.984s/5.356s, WS2.16GB/private3.16GB; latest lock21:56:31 and watch-log21:53:40. Current step/cause UNMEASURED, not a proved census/index issue. Return actual stage/timing or normal publication; preserve original watcher, locks, refusals and deletion limits. No takeover/restart/timeout guess.
 
 - SHARED-INFRA RESULT 2026-12-01 (P11 Root ef34): original6fa A RED7FAIL/1159PASS, B RED8FAIL/5977PASS preserved. Exact2f44 A259/B2340 and extra64bb B87 GREEN, all terminal/clean/archived/owned frozen removed; same independent evidence review CLOSED0 covers all8 original failures. The extra fixture now includes existing P4 REPLACE_ENTRY; Risk source/financial checks unchanged. Reviewed P11 rule retains native indirect/network/process/SQL/Core restrictions and P6 source. Canonical repair-6fa-association.json binds unchanged inputs and distinct source receipts; no native/whole-phase acceptance inferred.

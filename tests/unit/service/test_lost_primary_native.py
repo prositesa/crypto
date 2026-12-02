@@ -8,6 +8,7 @@ from contextlib import closing
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
 
 import pytest
 from pydantic import TypeAdapter
@@ -18,8 +19,10 @@ from tests.safebox.gate.fakes import BOOT_A, BOOT_B, FakeClock, own_id
 from tests.safebox.guard import support
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.adapters.binance.test_recon_reads import LISTING, sent
+from tests.unit.execution.test_reservations_handoff import HandoffRig, HandoffSource, clock_config
 from tests.unit.recon.test_primary_recovery import OneWayGate
 from tests.unit.recon.test_recon_fakebinance import Corrected
+from tests.unit.risk.test_engine_evaluate import RELEASE
 from tests.unit.service.lost_primary_guard_support import GuardExchange, prelisten, signed_baseline
 from tests.unit.service.test_app import settings_at
 from tests.unit.service.test_order_records import commit_created, compose_records
@@ -29,6 +32,7 @@ from trader.adapters.binance.recon_reads import BinanceReconReads
 from trader.admin.ctl.clock_service import _OwnedExchangeTime
 from trader.config import keys
 from trader.recon.recon import Recon, ReconKeys
+from trader.risk.engine import RiskEngine
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditHead, AuditLog
 from trader.store.connection import ReaderConnection
@@ -44,6 +48,7 @@ from trader.store.repos.recon_runtime import NativeReconRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service.brain_account_context import ContextIdentity
 from trader.sys.service.recon_runtime import NativeLocalStateSource, NativeReconHeldError
+from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeReadOpener
 from trader.sys.venues.registry import RetainedAccountReader
 from trader_domain.canonical_json import canonical_bytes
@@ -54,9 +59,14 @@ from trader_domain.guard_wire import GateOutcome, encode
 from trader_domain.recon_model import ReadSet, ReconLocalState, protection_join
 from trader_domain.recovered_primary import PrimaryRecoveryError, RecoveredPrimary
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_reservations import empty_ledger
 from trader_domain.venue_models import VenueFill, VenueReadClockReceipt, VenueScope
-from trader_domain.venues import VenueId
+from trader_domain.venues import InstrumentKey, VenueId
 from trader_safebox.gate.journal import Journal, WriteAction, WriteKey, WriteState
+from trader_safebox.gate.verbs import WriteStatus
+
+if TYPE_CHECKING:
+    from trader_safebox.gate.admission import AcceptedConnection
 
 
 def _clock_receipt_evidence(receipt: VenueReadClockReceipt) -> dict[str, object]:
@@ -111,13 +121,9 @@ class AccountFrame:
             payload = json.loads(encode(result))
         else:
             assert self.purpose == "write.status"
-            status = self.journal.status(payload["client_id"], payload["tx2_boot_id"])
-            payload = {
-                "client_id": payload["client_id"],
-                "kind": status.kind.value,
-                "status": status.status,
-                "body": status.body,
-            }
+            answer = WriteStatus(self.journal)(cast("AcceptedConnection", None), payload)
+            assert answer is not None
+            payload = answer
         self.answer = canonical_bytes({**envelope, "payload": payload})
 
     async def receive(self) -> bytes:
@@ -155,8 +161,9 @@ class ModeUnavailableGate(OneWayGate):
         return await super().read(request, deadline_ns=deadline_ns)
 
 
-def test_account_recovery_keeps_distinct_venue_order_when_client_id_is_reused(  # noqa: PLR0915 -- One native TX1 and independent venue observations.
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("mode", ["account", "scoped-original", "scoped-transition"])
+def test_account_recovery_keeps_distinct_venue_order_when_client_id_is_reused(  # noqa: C901, PLR0915 -- One native TX1, recovery and reopened owner lifecycle.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mode: str
 ) -> None:
     """A durable BTC dispatch cannot hide a different ETH order of the same account."""
     settings = settings_at(tmp_path / "settings")
@@ -167,6 +174,8 @@ def test_account_recovery_keeps_distinct_venue_order_when_client_id_is_reused(  
     exchange = OneWayGate(venue)
     account, book = VenueId("BINANCE"), RiskBook("LIVE")
     journal = Journal(gate_path, boot_id=BOOT_B, clock=FakeClock())
+    expected: list[tuple[str, str]] = []
+    reopen_info: tuple[str, int, int] | None = None
     try:
         with native_machine_risk(directory, requested_leverage=1) as risk:
             clock = risk.runtime.clock
@@ -178,7 +187,7 @@ def test_account_recovery_keeps_distinct_venue_order_when_client_id_is_reused(  
 
             monkeypatch.setattr(NativeReadOpener, "open", open_model)
 
-            async def run() -> None:
+            async def run() -> None:  # noqa: PLR0915 -- One native collision and FULL pass.
                 profile = NativeImageChannelProfile(settings, clock)
                 read = NativeReadOpener(clock, profile_source=profile, purpose="gate.read")
                 status = NativeReadOpener(clock, profile_source=profile, purpose="write.status")
@@ -218,12 +227,33 @@ def test_account_recovery_keeps_distinct_venue_order_when_client_id_is_reused(  
                             )
                         )
                         assert first.status == second.status == 200
+                        if mode in {"scoped-original", "scoped-transition"}:
+                            for symbol, answer in (("ETHUSDT", second), ("BTCUSDT", first)):
+                                journal_key = WriteKey("BINANCE", "USD_M", symbol, client)
+                                journal.record(
+                                    journal_key,
+                                    client,
+                                    WriteState("INTENT"),
+                                    action=WriteAction("PLACE"),
+                                )
+                                journal.record(
+                                    journal_key,
+                                    client,
+                                    WriteState("SENT"),
+                                    action=WriteAction("PLACE"),
+                                    status=answer.status,
+                                    body=answer.body.decode("utf-8"),
+                                )
+                            assert journal.status(client, BOOT_B).body == first.body.decode("utf-8")
                         first_id = json.loads(first.body)["orderId"]
                         second_id = json.loads(second.body)["orderId"]
                         assert first_id != second_id
-                        venue.fill(
-                            second_id, "0.1", "3000", commission="0.01", commission_asset="USDT"
-                        )
+                        expected.append((str(second_id), second.body.decode("utf-8")))
+                        if mode != "scoped-transition":
+                            venue.fill(
+                                second_id, "0.1", "3000", commission="0.01", commission_asset="USDT"
+                            )
+                        original_order_ids = frozenset(venue.orders)
                         source = NativeLocalStateSource(
                             risk.runtime,
                             risk.durable,
@@ -251,6 +281,29 @@ def test_account_recovery_keeps_distinct_venue_order_when_client_id_is_reused(  
                                 row.client_id == client and row.key.segment is ContractVenue.USD_M
                                 for row in before.orders
                             )
+                            eth_key = InstrumentKey(ContractVenue.USD_M, "ETHUSDT")
+                            if mode == "scoped-transition":
+                                first_report = await recon.full("ORPHAN", boot=True, execute=False)
+                                assert first_report is not None, recon.incidents
+                                assert any(
+                                    row.rule.value == "D14"
+                                    and row.kind.value != "MATCH"
+                                    and row.key == eth_key
+                                    and row.client_id == client
+                                    for row in first_report.verdicts.verdicts
+                                )
+                                assert eth_key in recon.n13_pending
+                                venue.fill(
+                                    second_id,
+                                    "0.1",
+                                    "3000",
+                                    commission="0.01",
+                                    commission_asset="USDT",
+                                )
+                                scoped_key = WriteKey("BINANCE", "USD_M", "ETHUSDT", client)
+                                assert journal.status_scoped(scoped_key, BOOT_B).body == (
+                                    second.body.decode("utf-8")
+                                )
                             recover = NativeLocalStateSource._recover_primary
                             observed: list[tuple[RecoveredPrimary, ...]] = []
 
@@ -274,7 +327,30 @@ def test_account_recovery_keeps_distinct_venue_order_when_client_id_is_reused(  
                                 for batch in observed
                                 for item in batch
                             )
+                            if mode in {"scoped-original", "scoped-transition"}:
+                                assert any(
+                                    item.order.order_id == str(second_id)
+                                    and item.origin == "ORIGINAL_PRIMARY"
+                                    and item.original_response == second.body.decode("utf-8")
+                                    for batch in observed
+                                    for item in batch
+                                )
                             assert report is not None, recon.incidents
+                            if mode == "scoped-transition":
+                                assert eth_key not in recon.n13_pending
+                                restored = await source.read_local_state()
+                                assert any(
+                                    item.order.key == eth_key
+                                    and item.order.order_id == str(second_id)
+                                    and item.origin == "ORIGINAL_PRIMARY"
+                                    and item.original_response == second.body.decode("utf-8")
+                                    for item in restored.recovered
+                                )
+                                assert not any(
+                                    action.kind.value == "EMERGENCY_CLOSE" and action.key == eth_key
+                                    for action in report.verdicts.actions
+                                )
+                                assert frozenset(venue.orders) == original_order_ids
                         finally:
                             await source.quiesce()
                 finally:
@@ -283,8 +359,55 @@ def test_account_recovery_keeps_distinct_venue_order_when_client_id_is_reused(  
                     await profile.close()
 
             asyncio.run(run())
+            if mode == "scoped-transition":
+                reopen_info = (
+                    risk.durable.repository._digest,
+                    clock.now_utc_ns(),
+                    risk.runtime.journal_timeout_ms,
+                )
     finally:
         journal.close()
+    if mode == "scoped-transition":
+        assert reopen_info is not None
+        digest, stamp, wait_ms = reopen_info
+        reopened = ExecutionStoreRuntime(ManualClock(stamp), journal_timeout_ms=wait_ms)
+        try:
+            reopened.open_writer(core_database_settings(directory), wait_for_dead_holder=True)
+            world_data = risk.world
+            financial = DurableRiskPublication(
+                reopened.core_writer,
+                states=(world_data.state,),
+                ledgers=(empty_ledger(RiskBook.LIVE),),
+                clock_config=replace(clock_config(world_data), clock=reopened.clock),
+            )
+            assert financial.repository.financial_digest() == digest
+            engine = RiskEngine(
+                financial.repository,
+                HandoffSource(world_data, financial.repository),
+                release_sha256=RELEASE,
+            )
+            resumed = HandoffRig(reopened, financial, engine, world_data)
+
+            async def read_reopened() -> None:
+                async with compose_records(settings, resumed, evaluate=False) as current:
+                    repository = NativeReconRepository(
+                        reopened.intents, current.records._machine, timeout_ms=wait_ms
+                    )
+                    inventory = await asyncio.to_thread(repository.inventory, book, account, digest)
+                    ((order_id, response),) = expected
+                    assert any(
+                        item.order.key == InstrumentKey(ContractVenue.USD_M, "ETHUSDT")
+                        and item.order.order_id == order_id
+                        and item.origin == "ORIGINAL_PRIMARY"
+                        and item.original_response == response
+                        for item in inventory.recovered
+                    )
+
+            asyncio.run(read_reopened())
+            assert financial.is_durable()
+            assert financial.repository.financial_digest() == digest
+        finally:
+            reopened.close()
 
 
 @pytest.mark.parametrize("quantity", ["0.005", "0.01"])

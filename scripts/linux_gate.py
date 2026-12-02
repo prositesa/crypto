@@ -146,6 +146,7 @@ import inspect
 import io
 import itertools
 import json
+import math
 import os
 import re
 import secrets
@@ -166,6 +167,7 @@ from collections.abc import Callable, Mapping, Sequence
 from contextlib import AbstractContextManager, nullcontext, suppress
 from dataclasses import dataclass, field, replace
 from datetime import datetime
+from http import HTTPStatus
 from pathlib import Path
 from types import MappingProxyType, ModuleType
 from typing import IO, TYPE_CHECKING, Any, Final, Protocol, Self, cast
@@ -2582,9 +2584,11 @@ class RouterJob:
             self.leg != "B" or self.target != "test2"
         ):
             raise UsageError("brain B6 accepts only one closed B job on Phase7 target test2")
-        if self.root_control == "p6-native-capabilities" and (
-            self.leg != "B" or self.target != "test"
-        ):
+        if self.root_control in {
+            "p6-native-capabilities",
+            "p6-native-engine-prerequisite",
+            "p6-native-image-build",
+        } and (self.leg != "B" or self.target != "test"):
             raise UsageError("P6 capability diagnostic requires B on test")
         if self.root_control in {"core-trade", "core-trade-portal"} and (
             self.leg != "B" or self.target != "test"
@@ -2598,6 +2602,8 @@ class RouterJob:
             not in {
                 "si9-fd3",
                 "p6-native-capabilities",
+                "p6-native-engine-prerequisite",
+                "p6-native-image-build",
                 "sbox-installed-role",
                 "sbox-installed-metadata",
                 "sbox-installed-gate-read",
@@ -2626,6 +2632,8 @@ class RouterJob:
         """The name of the job in logs: ``pytest-A``, ``pytest-B``, ``arm64`` or ``legs``."""
         if self.root_control in {
             "p6-native-capabilities",
+            "p6-native-engine-prerequisite",
+            "p6-native-image-build",
             "sbox-installed-role",
             "sbox-installed-metadata",
             "sbox-installed-gate-read",
@@ -3030,6 +3038,164 @@ def _root_role_remove_marker(
     os.fsync(directory)
 
 
+_P6_CGROUP_RECORD_LIMIT: Final = 4096
+_P6_CGROUP_ID_FIELDS: Final = 5
+
+
+def _p6_owned_cgroup_absent(parent: int, name: str, expected: tuple[int, ...]) -> None:
+    """An already retired exact child group must remain absent under the held parent."""
+    info = os.fstat(parent)
+    identity = (info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid)
+    if identity != expected:
+        raise InfraError("P6 cgroup parent identity changed")
+    try:
+        os.stat(name, dir_fd=parent, follow_symlinks=False)
+    except FileNotFoundError:
+        return
+    raise InfraError("P6 owned cgroup retirement unproved")
+
+
+def _p6_cgroup_read_record(directory: int, name: str) -> Any:  # noqa: ANN401 -- External JSON.
+    """Read one original bounded record without treating an incomplete file as absence."""
+    try:
+        fd = os.open(
+            name,
+            os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC,
+            dir_fd=directory,
+        )
+    except FileNotFoundError:
+        return None
+    try:
+        info = os.fstat(fd)
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or (info.st_uid, info.st_gid) != (0, 0)
+            or info.st_nlink != 1
+            or info.st_mode & 0o222
+            or not 0 < info.st_size <= _P6_CGROUP_RECORD_LIMIT
+        ):
+            raise InfraError("P6 cgroup owner record refused")
+        chunks = bytearray()
+        while len(chunks) < info.st_size:
+            part = os.read(fd, info.st_size - len(chunks))
+            if not part:
+                raise InfraError("P6 cgroup owner record truncated")
+            chunks.extend(part)
+        raw = bytes(chunks)
+        if _p6_public_identity(os.fstat(fd)) != _p6_public_identity(info) or _p6_public_identity(
+            os.stat(name, dir_fd=directory, follow_symlinks=False)
+        ) != _p6_public_identity(info):
+            raise InfraError("P6 cgroup owner record changed")
+        try:
+            record = json.loads(raw)
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise InfraError("P6 cgroup record malformed") from error
+        if type(record) is not dict or _role_canonical(record) != raw:
+            raise InfraError("P6 cgroup owner record binding refused")
+        return record
+    finally:
+        primary = sys.exception()
+        try:
+            os.close(fd)
+        except BaseException as cleanup:
+            if primary is not None:
+                raise BaseExceptionGroup("P6 cgroup record cleanup", [primary, cleanup]) from None
+            raise
+
+
+def _p6_cgroup_record_components(record: dict[str, Any], run: str, kind: str) -> tuple[str, ...]:
+    """Validate the original v1 root binding or the v2 parent binding."""
+    version = record.get("format")
+    v1 = f"p6.engine-cgroup-{kind}.v1"
+    v2 = f"p6.engine-cgroup-{kind}.v2"
+    keys = {"format", "run", "name", "parent"}
+    if kind == "owner":
+        keys.add("group")
+    if version == v2:
+        keys.add("parent_components")
+    if (
+        type(version) is not str
+        or version not in {v1, v2}
+        or set(record) != keys
+        or record["run"] != run
+        or record["name"] != "p6-engine-" + run[-32:]
+        or type(record["parent"]) is not list
+        or len(record["parent"]) != _P6_CGROUP_ID_FIELDS
+        or any(type(value) is not int for value in record["parent"])
+        or (
+            kind == "owner"
+            and (
+                type(record["group"]) is not list
+                or len(record["group"]) != _P6_CGROUP_ID_FIELDS
+                or any(type(value) is not int for value in record["group"])
+            )
+        )
+    ):
+        raise InfraError("P6 cgroup owner record binding refused")
+    if version == v1:
+        return ()
+    components = record["parent_components"]
+    if type(components) is not list or any(
+        type(part) is not str
+        or part in {"", ".", ".."}
+        or not part.isascii()
+        or not part.isprintable()
+        or "/" in part
+        for part in components
+    ):
+        raise InfraError("P6 cgroup parent path refused")
+    return tuple(components)
+
+
+def _p6_engine_fence_cgroup(directory: int, run: str) -> None:
+    """Prove absence under the recorded actual parent, including intent-only failures."""
+    intent = _p6_cgroup_read_record(directory, "p6-engine-cgroup-intent.json")
+    owner = _p6_cgroup_read_record(directory, "p6-engine-cgroup-owner.json")
+    if intent is None and owner is None:
+        return
+    intent_components = (
+        _p6_cgroup_record_components(intent, run, "intent") if intent is not None else None
+    )
+    owner_components = (
+        _p6_cgroup_record_components(owner, run, "owner") if owner is not None else None
+    )
+    if (
+        intent is not None
+        and owner is not None
+        and (
+            intent_components != owner_components
+            or intent["parent"] != owner["parent"]
+            or intent["format"].rsplit(".", 1)[-1] != owner["format"].rsplit(".", 1)[-1]
+        )
+    ):
+        raise InfraError("P6 cgroup intent and owner disagree")
+    record = cast("dict[str, Any]", owner if owner is not None else intent)
+    components = cast(
+        "tuple[str, ...]", owner_components if owner is not None else intent_components
+    )
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+    held: list[int] = []
+    try:
+        parent = os.open("/sys/fs/cgroup", flags)
+        held.append(parent)
+        for component in components:
+            parent = os.open(component, flags, dir_fd=parent)
+            held.append(parent)
+        _p6_owned_cgroup_absent(parent, record["name"], tuple(record["parent"]))
+    finally:
+        primary = sys.exception()
+        failures: list[BaseException] = []
+        for fd in reversed(held):
+            try:
+                os.close(fd)
+            except BaseException as error:  # noqa: BLE001 -- Attempt every owned close.
+                failures.append(error)
+        if failures:
+            raise BaseExceptionGroup(
+                "P6 cgroup parent cleanup", ([primary] if primary is not None else []) + failures
+            ) from None
+
+
 class _RootRoleFence:
     """One native Root marker, owned before effects and never cleared by a report bool."""
 
@@ -3124,12 +3290,14 @@ class _RootRoleFence:
         if capabilities:
             if scope.directory is None:
                 raise InfraError("P6 capability scope retired")
-            try:
-                os.stat("p6-capabilities-mount", dir_fd=scope.directory, follow_symlinks=False)
-            except FileNotFoundError:
-                pass
-            else:
-                raise InfraError("P6 capability mount cleanup unconfirmed")
+            _p6_engine_fence_cgroup(scope.directory, scope.run)
+            for name in ("p6-capabilities-mount", "p6-engine-prerequisite-mount"):
+                try:
+                    os.stat(name, dir_fd=scope.directory, follow_symlinks=False)
+                except FileNotFoundError:
+                    pass
+                else:
+                    raise InfraError("P6 capability mount cleanup unconfirmed")
         if trade_portal:
             if scope.directory is None:
                 raise InfraError("Trade Portal scope retired")
@@ -4508,23 +4676,124 @@ def _public_source_metadata(
     return _PublicSource(head, tree, rows, public, index, ignored, omit_bootstrap)
 
 
+def _public_git_batch(  # noqa: C901, PLR0912, PLR0915 -- One process/pipe ownership lifetime.
+    rows: tuple[tuple[str, str, str], ...],
+) -> dict[str, bytes]:
+    """Load one admitted OID at a time from one owned Git process."""
+    argv = ["git", "-C", str(ROOT), "cat-file", "--batch"]
+    try:
+        child = subprocess.Popen(
+            argv,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"},
+        )
+    except OSError as error:
+        raise InfraError("installed-role Git input unavailable") from error
+    stdin = cast("IO[bytes]", child.stdin)
+    stdout = cast("IO[bytes]", child.stdout)
+    stderr = cast("IO[bytes]", child.stderr)
+    diagnostic = bytearray()
+    stderr_failures: list[BaseException] = []
+    file_limit = 32 * 1024 * 1024
+    total_limit = 256 * 1024 * 1024
+
+    def drain_stderr() -> None:
+        try:
+            while chunk := stderr.read(65536):
+                diagnostic.extend(chunk[: max(0, file_limit - len(diagnostic))])
+        except BaseException as error:  # noqa: BLE001 -- Report pipe failures to the owner.
+            stderr_failures.append(error)
+
+    stderr_reader = threading.Thread(target=drain_stderr, name="public-git-stderr")
+    stderr_started = False
+    failure: BaseException | None = None
+    cleanup_failures: list[BaseException] = []
+    source: dict[str, bytes] = {}
+    size = 0
+    try:
+        stderr_reader.start()
+        stderr_started = True
+        for name, _mode, oid in rows:
+            stdin.write(oid.encode("ascii") + b"\n")
+            stdin.flush()
+            # The largest valid header is the OID, type, maximum size, and LF.
+            header_limit = len(oid) + len(b" blob ") + len(str(file_limit)) + 1
+            header = stdout.readline(header_limit + 1)
+            prefix = oid.encode("ascii") + b" blob "
+            count = header.removeprefix(prefix).removesuffix(b"\n")
+            if (
+                not header.startswith(prefix)
+                or not header.endswith(b"\n")
+                or len(header) > header_limit
+                or not count.isdigit()
+            ):
+                raise InfraError("public source Git batch header refused")  # noqa: TRY301
+            length = int(count)
+            size += length
+            if length > file_limit or size > total_limit:
+                raise InfraError("public source content bound refused")  # noqa: TRY301
+            data = stdout.read(length)
+            if len(data) != length or stdout.read(1) != b"\n":
+                raise InfraError("public source Git batch frame refused")  # noqa: TRY301
+            blob = b"blob " + str(len(data)).encode("ascii") + b"\0" + data
+            if hashlib.sha1(blob, usedforsecurity=False).hexdigest() != oid:
+                raise InfraError("public source immutable OID changed")  # noqa: TRY301
+            source[name] = data
+        stdin.close()
+        if stdout.read(1):
+            raise InfraError("public source Git batch trailing output")  # noqa: TRY301
+        if child.wait() != 0:
+            raise subprocess.CalledProcessError(child.returncode, argv)  # noqa: TRY301
+    except BaseException as error:  # noqa: BLE001 -- Cleanup preserves interruption too.
+        failure = error
+    finally:
+        if failure is not None and child.poll() is None:
+            try:
+                child.kill()
+            except BaseException as error:  # noqa: BLE001 -- Continue all retirement steps.
+                cleanup_failures.append(error)
+        for stream in (stdin, stdout):
+            try:
+                stream.close()
+            except BaseException as error:  # noqa: BLE001 -- Continue all retirement steps.
+                cleanup_failures.append(error)
+        try:
+            child.wait()
+        except BaseException as error:  # noqa: BLE001 -- Preserve primary and reap failure.
+            cleanup_failures.append(error)
+        try:
+            if stderr_started:
+                stderr_reader.join()
+        except BaseException as error:  # noqa: BLE001 -- Preserve original failure.
+            cleanup_failures.append(error)
+        try:
+            stderr.close()
+        except BaseException as error:  # noqa: BLE001 -- Attempt close even when join failed.
+            cleanup_failures.append(error)
+        cleanup_failures.extend(stderr_failures)
+    if cleanup_failures:
+        raise BaseExceptionGroup(
+            "public Git batch retirement",
+            ([failure] if failure is not None else []) + cleanup_failures,
+        )
+    if isinstance(failure, subprocess.CalledProcessError):
+        failure.stderr = bytes(diagnostic)
+    if isinstance(failure, (OSError, subprocess.CalledProcessError)):
+        raise InfraError("installed-role Git input unavailable") from failure
+    if failure is not None:
+        raise failure
+    return source
+
+
 def _public_source_bytes(sealed: _PublicSource) -> dict[str, bytes]:
     """Only admitted immutable OIDs reach a literal blob loader; no Git pathspec."""
     if _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip() != sealed.head:
         raise InfraError("public source HEAD changed before content capture")
     if _public_source_metadata(omit_bootstrap=sealed.omit_bootstrap) != sealed:
         raise InfraError("public source metadata changed before content capture")
-    source: dict[str, bytes] = {}
-    size = 0
-    for name, _mode, oid in sealed.public:
-        data = _role_git_bytes("cat-file", "blob", oid)
-        size += len(data)
-        if len(data) > 32 * 1024 * 1024 or size > 256 * 1024 * 1024:
-            raise InfraError("public source content bound refused")
-        blob = b"blob " + str(len(data)).encode("ascii") + b"\0" + data
-        if hashlib.sha1(blob, usedforsecurity=False).hexdigest() != oid:
-            raise InfraError("public source immutable OID changed")
-        source[name] = data
+    source = _public_git_batch(sealed.public)
     if _public_source_metadata(omit_bootstrap=sealed.omit_bootstrap) != sealed:
         raise InfraError("public source metadata changed after content capture")
     return source
@@ -5192,6 +5461,299 @@ def _role_canonical(document: Mapping[str, Any]) -> bytes:
     )
 
 
+_P6_ENGINE_PUBLIC: Final = {
+    "docker-29.10.1.tgz": (
+        70_732_729,
+        "a38c8a9ef6d17bce07499bfd3a3688542274769dc3b4f75c06ea2705fe65053e",
+    ),
+    "buildx-v0.39.1.linux-arm64": (
+        63_570_080,
+        "05c88e0f9152825e609a1cdb391faf14d5f94d23d071eaecb87bae69d98da8b8",
+    ),
+}
+
+
+class _P6PublicStream:
+    """One fixed public input, captured while the tar writer reads its held descriptor."""
+
+    def __init__(self, descriptor: int) -> None:
+        self.descriptor = descriptor
+        self.count = 0
+        self.digest = hashlib.sha256()
+
+    def read(self, length: int) -> bytes:
+        chunks = []
+        remaining = length
+        while remaining:
+            data = os.read(self.descriptor, remaining)
+            if not data:
+                break
+            self.count += len(data)
+            self.digest.update(data)
+            chunks.append(data)
+            remaining -= len(data)
+        return b"".join(chunks)
+
+
+def _p6_public_identity(info: os.stat_result) -> tuple[int, ...]:
+    return (
+        info.st_dev,
+        info.st_ino,
+        info.st_mode,
+        info.st_uid,
+        info.st_gid,
+        info.st_nlink,
+        info.st_size,
+        info.st_mtime_ns,
+        info.st_ctime_ns,
+    )
+
+
+def _p6_engine_add_public(  # noqa: C901, PLR0912 -- Existing Windows and POSIX input custody.
+    archive: tarfile.TarFile, cache: Path, name: str, size: int, pin: str
+) -> None:
+    """Apply the existing native artifact identity reader to the exact public release file."""
+    path = cache / "integration/p6-engine-public-01a23026" / name
+    if name not in _P6_ENGINE_PUBLIC or _P6_ENGINE_PUBLIC[name] != (size, pin):
+        raise InfraError("P6 engine public input refused")
+    reader: Any = None
+    if sys.platform == "win32":
+        reader, head = _role_windows_artifact_reader()
+        reader._directory(path.parent)  # noqa: SLF001 -- Existing frozen input directory reader.
+        before_path = reader._windows_stat(path.lstat(), size)  # noqa: SLF001
+        fd = reader._open_read(path)  # noqa: SLF001
+    else:
+        head = ""
+        before_path = path.lstat()
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        if reader is not None:
+            before = reader._windows_identity(fd, size)  # noqa: SLF001
+            if before_path != before[0] or before != reader._windows_path_identity(path, size):  # noqa: SLF001
+                raise InfraError("P6 engine public identity changed")
+            actual_size = before[0][reader._STAT_SIZE]  # noqa: SLF001
+        else:
+            before = os.fstat(fd)
+            if (
+                not stat.S_ISREG(before.st_mode)
+                or before.st_nlink != 1
+                or _p6_public_identity(before) != _p6_public_identity(before_path)
+            ):
+                raise InfraError("P6 engine public identity refused")
+            actual_size = before.st_size
+        if actual_size != size:
+            raise InfraError("P6 engine public size refused")
+        source = _P6PublicStream(fd)
+        member = _tar_member(name, size=size)
+        member.mode = 0o444
+        archive.addfile(member, cast("IO[bytes]", source))  # The tar reader needs only read().
+        if source.count != size or source.digest.hexdigest() != pin:
+            raise InfraError("P6 engine public digest refused")
+        if reader is not None:
+            if before != reader._windows_identity(  # noqa: SLF001
+                fd, size
+            ) or before != reader._windows_path_identity(path, size):  # noqa: SLF001
+                raise InfraError("P6 engine public input changed")
+            if _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip() != head:
+                raise InfraError("P6 engine input reader Git identity changed")
+        elif _p6_public_identity(before) != _p6_public_identity(
+            os.fstat(fd)
+        ) or _p6_public_identity(before) != _p6_public_identity(path.lstat()):
+            raise InfraError("P6 engine public input changed")
+    finally:
+        primary = sys.exception()
+        try:
+            os.close(fd)
+        except BaseException as cleanup:
+            if primary is not None:
+                raise BaseExceptionGroup("P6 public input cleanup", [primary, cleanup]) from None
+            raise
+
+
+def _p6_engine_courier(staging: Path, pack: Path, cache: Path) -> dict[str, Any]:
+    source, rows = _role_pack_inputs(pack)
+    marker = _role_canonical({"case": "p6-native-engine-prerequisite"})
+    payload = staging / "payload.tar.gz"
+    with (
+        payload.open("xb") as raw,
+        gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as zipped,
+        tarfile.open(fileobj=zipped, mode="w", format=tarfile.PAX_FORMAT) as archive,
+    ):
+        for name, (size, pin) in sorted(_P6_ENGINE_PUBLIC.items()):
+            _p6_engine_add_public(archive, cache, name, size, pin)
+        member = _tar_member("p6-engine-case.json", size=len(marker))
+        member.mode = 0o444
+        archive.addfile(member, io.BytesIO(marker))
+    artifact_rows: dict[str, dict[str, object]] = {
+        name: {"size": size, "sha256": pin} for name, (size, pin) in _P6_ENGINE_PUBLIC.items()
+    }
+    artifact_rows["p6-engine-case.json"] = {
+        "size": len(marker),
+        "sha256": hashlib.sha256(marker).hexdigest(),
+    }
+    source_sha = {name: hashlib.sha256(data).hexdigest() for name, data in sorted(source.items())}
+    head = _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip()
+    if re.fullmatch(r"[0-9a-f]{40}", head) is None:
+        raise InfraError("P6 engine source identity refused")
+    pack_sha = hashlib.sha256(pack.read_bytes()).hexdigest()
+    document = {
+        "format": "linux-gate.p6-native-engine-prerequisite-payload.v1",
+        "head": head,
+        "source_archive_sha256": pack_sha,
+        "source_files": source_sha,
+        "source_sha256": hashlib.sha256(_role_canonical(source_sha)).hexdigest(),
+        "artifacts": artifact_rows,
+    }
+    manifest = _role_canonical(document)
+    (staging / "role-payload.json").write_bytes(manifest)
+    with payload.open("rb") as source_file:
+        payload_sha = hashlib.file_digest(source_file, "sha256").hexdigest()
+    binding = {
+        "format": "linux-gate.role-bootstrap-binding.v1",
+        "source": {
+            name: {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+            for name, data in sorted(rows.items())
+        },
+        "payload": artifact_rows,
+        "pack_sha256": pack_sha,
+        "payload_sha256": payload_sha,
+        "role_manifest_sha256": hashlib.sha256(manifest).hexdigest(),
+    }
+    encoded = _role_canonical(binding)
+    (staging / "binding.json").write_bytes(encoded)
+    return {
+        "binding_sha256": hashlib.sha256(encoded).hexdigest(),
+        "source_pack_sha256": pack_sha,
+        "payload_pack_sha256": payload_sha,
+        "source_files": len(source),
+        "sidecar_files": len(artifact_rows),
+        "head": head,
+        "source_sha256": document["source_sha256"],
+    }
+
+
+def _p6_image_courier(
+    staging: Path,
+    pack: Path,
+    cache: Path,
+    sealed: _PublicSource,
+    captured: dict[str, bytes],
+) -> dict[str, Any]:
+    """Bind one public image input cohort; this is not IMAGE or phase acceptance."""
+    source, rows = _role_pack_inputs(pack)
+    if source != captured or _public_source_metadata() != sealed:
+        raise InfraError("P6 image captured source changed")
+    admitted = {name: oid for name, _mode, oid in sealed.public}
+    if set(source) != set(admitted):
+        raise InfraError("P6 image source closure refused")
+    for name, data in source.items():
+        blob = b"blob " + str(len(data)).encode("ascii") + b"\0" + data
+        if hashlib.sha1(blob, usedforsecurity=False).hexdigest() != admitted[name]:
+            raise InfraError("P6 image source Git object changed")
+
+    wheelhouse = cache / "integration/p6-image-public-inputs-01a23026-r2/wheels"
+    before = wheelhouse.lstat()
+    if not stat.S_ISDIR(before.st_mode) or {path.name for path in wheelhouse.iterdir()} != set(
+        _ROLE_ARM_WHEELS
+    ):
+        raise InfraError("P6 image wheelhouse closure refused")
+    wheels = {
+        name: _role_host_artifact(wheelhouse / name, 32 * 1024 * 1024)
+        for name in sorted(_ROLE_ARM_WHEELS)
+    }
+    if _p6_public_identity(before) != _p6_public_identity(wheelhouse.lstat()):
+        raise InfraError("P6 image wheelhouse changed")
+    if any(
+        hashlib.sha256(wheels[name]).hexdigest() != pin for name, pin in _ROLE_ARM_WHEELS.items()
+    ):
+        raise InfraError("P6 image locked wheel changed")
+
+    try:
+        builder = _role_captured_helper(
+            "scripts/deploy/build_sbox_bootstrap.py",
+            source["scripts/deploy/build_sbox_bootstrap.py"],
+        )
+        verifier = _role_captured_helper(
+            "deploy/router/release_manifest.py", source["deploy/router/release_manifest.py"]
+        )
+        context = _role_captured_helper(
+            "scripts/deploy/build_image_context.py",
+            source["scripts/deploy/build_image_context.py"],
+            dependencies={
+                "scripts.deploy.build_sbox_bootstrap": builder,
+                "deploy.router.release_manifest": verifier,
+            },
+        )
+        context._locked_wheels(  # noqa: SLF001 -- The original context's exact closed wheel contract.
+            source["deps/locks/safebox.lock"],
+            wheels,
+            verifier.Target("cp314", "manylinux_2_41_aarch64"),
+        )
+    except (KeyError, ValueError, TypeError) as error:
+        raise InfraError("P6 image locked wheel closure refused") from error
+
+    marker = _role_canonical({"case": "p6-native-image-build"})
+    payload = staging / "payload.tar.gz"
+    with (
+        payload.open("xb") as raw,
+        gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as zipped,
+        tarfile.open(fileobj=zipped, mode="w", format=tarfile.PAX_FORMAT) as archive,
+    ):
+        for name, (size, pin) in sorted(_P6_ENGINE_PUBLIC.items()):
+            _p6_engine_add_public(archive, cache, name, size, pin)
+        for name, data in sorted({**wheels, "p6-image-case.json": marker}.items()):
+            member = _tar_member(name, size=len(data))
+            member.mode = 0o444
+            archive.addfile(member, io.BytesIO(data))
+    artifact_rows: dict[str, dict[str, object]] = {
+        name: {"size": size, "sha256": pin} for name, (size, pin) in _P6_ENGINE_PUBLIC.items()
+    }
+    artifact_rows.update(
+        {
+            name: {"size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+            for name, data in sorted({**wheels, "p6-image-case.json": marker}.items())
+        }
+    )
+    if _public_source_metadata() != sealed:
+        raise InfraError("P6 image source changed during courier")
+    source_sha = {name: hashlib.sha256(data).hexdigest() for name, data in sorted(source.items())}
+    pack_sha = hashlib.sha256(pack.read_bytes()).hexdigest()
+    document = {
+        "format": "linux-gate.p6-native-image-build-payload.v1",
+        "head": sealed.head,
+        "source_archive_sha256": pack_sha,
+        "source_files": source_sha,
+        "source_sha256": hashlib.sha256(_role_canonical(source_sha)).hexdigest(),
+        "artifacts": artifact_rows,
+    }
+    manifest = _role_canonical(document)
+    (staging / "role-payload.json").write_bytes(manifest)
+    with payload.open("rb") as source_file:
+        payload_sha = hashlib.file_digest(source_file, "sha256").hexdigest()
+    binding = {
+        "format": "linux-gate.role-bootstrap-binding.v1",
+        "source": {
+            name: {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+            for name, data in sorted(rows.items())
+        },
+        "payload": artifact_rows,
+        "pack_sha256": pack_sha,
+        "payload_sha256": payload_sha,
+        "role_manifest_sha256": hashlib.sha256(manifest).hexdigest(),
+    }
+    encoded = _role_canonical(binding)
+    (staging / "binding.json").write_bytes(encoded)
+    return {
+        "binding_sha256": hashlib.sha256(encoded).hexdigest(),
+        "source_pack_sha256": pack_sha,
+        "payload_pack_sha256": payload_sha,
+        "source_files": len(source),
+        "sidecar_files": len(artifact_rows),
+        "head": sealed.head,
+        "source_sha256": document["source_sha256"],
+    }
+
+
 def _role_prepare_courier(  # noqa: PLR0913 -- Original courier plus one fixed Gate-read purpose.
     staging: Path,
     pack: Path,
@@ -5763,10 +6325,12 @@ arguments = sys.argv[1:]
 if len(arguments) not in (4, 5):
     raise SystemExit("ROOT_ROLE_SOURCE_REFUSED")
 run, binding_sha, expected_dev, expected_ino = arguments[:4]
-ttl_case = len(arguments) == 5
-if ttl_case and arguments[4] != "brain-b6-signin-ttl":
+purpose = arguments[4] if len(arguments) == 5 else ""
+if purpose not in ("", "brain-b6-signin-ttl", "p6-native-image-build"):
     raise SystemExit("ROOT_ROLE_SOURCE_REFUSED")
-role_seconds = 1200 if ttl_case else 180
+ttl_case = purpose == "brain-b6-signin-ttl"
+image_case = purpose == "p6-native-image-build"
+role_seconds = 5400 if image_case else (1200 if ttl_case else 180)
 if not expected_dev.isdecimal() or not expected_ino.isdecimal():
     raise SystemExit("ROOT_ROLE_SOURCE_REFUSED")
 expected_identity = (int(expected_dev), int(expected_ino))
@@ -5863,7 +6427,66 @@ def approved_payload_rows(binding, body):
         refuse()
     return True
 
-def rows_ok(rows, approved=False):
+def engine_payload_rows(binding, body):
+    if (type(body) is not dict
+            or body.get("format") != "linux-gate.p6-native-engine-prerequisite-payload.v1"):
+        return False
+    expected = {
+        "docker-29.10.1.tgz": {
+            "size": 70732729,
+            "sha256": "a38c8a9ef6d17bce07499bfd3a3688542274769dc3b4f75c06ea2705fe65053e"},
+        "buildx-v0.39.1.linux-arm64": {
+            "size": 63570080,
+            "sha256": "05c88e0f9152825e609a1cdb391faf14d5f94d23d071eaecb87bae69d98da8b8"},
+    }
+    marker = b'{"case":"p6-native-engine-prerequisite"}'
+    expected["p6-engine-case.json"] = {
+        "size": len(marker), "sha256": hashlib.sha256(marker).hexdigest()}
+    if (binding["format"] != "linux-gate.role-bootstrap-binding.v1"
+            or body.get("artifacts") != binding["payload"]
+            or binding["payload"] != expected):
+        refuse()
+    return True
+
+def image_payload_rows(binding, body):
+    if (type(body) is not dict
+            or body.get("format") != "linux-gate.p6-native-image-build-payload.v1"):
+        return False
+    payload = binding.get("payload")
+    wheels = {
+        "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl":
+            "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1",
+        "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl":
+            "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+        "pycparser-3.0-py3-none-any.whl":
+            "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992",
+        "websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl":
+            "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af",
+    }
+    engines = {
+        "docker-29.10.1.tgz": {"size": 70732729,
+            "sha256": "a38c8a9ef6d17bce07499bfd3a3688542274769dc3b4f75c06ea2705fe65053e"},
+        "buildx-v0.39.1.linux-arm64": {"size": 63570080,
+            "sha256": "05c88e0f9152825e609a1cdb391faf14d5f94d23d071eaecb87bae69d98da8b8"},
+    }
+    marker = b'{"case":"p6-native-image-build"}'
+    engines["p6-image-case.json"] = {
+        "size": len(marker), "sha256": hashlib.sha256(marker).hexdigest()}
+    if (binding.get("format") != "linux-gate.role-bootstrap-binding.v1"
+            or type(payload) is not dict or body.get("artifacts") != payload
+            or set(payload) != set(engines) | set(wheels)):
+        refuse()
+    if any(payload[name] != row for name, row in engines.items()):
+        refuse()
+    for name, pin in wheels.items():
+        row = payload[name]
+        if (type(row) is not dict or set(row) != {"size", "sha256"}
+                or type(row["size"]) is not int or not 0 < row["size"] <= 33554432
+                or row["sha256"] != pin):
+            refuse()
+    return True
+
+def rows_ok(rows, approved=False, engine=False):
     if type(rows) is not dict or not rows or len(rows) > 20000:
         refuse()
     for name, row in rows.items():
@@ -5873,8 +6496,9 @@ def rows_ok(rows, approved=False):
                  and row == {"size": 110318926,
                              "sha256": ("aa1cb6e9662c6b91bf9a9ba39195f0d5905f69c61762fa4e7"
                                         "85a3944f5a69568")})
+        engine_large = engine and name in ("docker-29.10.1.tgz", "buildx-v0.39.1.linux-arm64")
         if (type(row["size"]) is not int or row["size"] < 0
-                or (row["size"] > 33554432 and not large)):
+                or (row["size"] > 33554432 and not large and not engine_large)):
             refuse()
         if type(row["sha256"]) is not str or re.fullmatch(r"[0-9a-f]{64}", row["sha256"]) is None:
             refuse()
@@ -5950,6 +6574,86 @@ def unpack(parent, target, packed, rows, mode, approved=False):
                 close_owned(current)
         os.fsync(root)
         close_owned(root)
+
+def open_engine_payload(parent, expected_sha):
+    fd = os.open("payload.tar.gz", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK,
+                 dir_fd=parent)
+    owned.append(fd)
+    before = os.fstat(fd)
+    if (not stat.S_ISREG(before.st_mode) or (before.st_uid, before.st_gid) != (0, 0)
+            or before.st_nlink != 1 or before.st_mode & 0o022
+            or not 0 < before.st_size <= 134217728):
+        refuse()
+    digest = hashlib.sha256()
+    total = 0
+    while chunk := os.read(fd, 65536):
+        check_timer()
+        total += len(chunk)
+        if total > before.st_size:
+            refuse()
+        digest.update(chunk)
+    if total != before.st_size or digest.hexdigest() != expected_sha:
+        refuse()
+    if identity(os.fstat(fd)) != identity(before):
+        refuse()
+    if (identity(os.stat("payload.tar.gz", dir_fd=parent, follow_symlinks=False))
+            != identity(before)):
+        refuse()
+    os.lseek(fd, 0, os.SEEK_SET)
+    return fd, before
+
+def unpack_engine_payload(parent, rows, fd, before):
+    # These exact members were already closed by engine_payload_rows; no general limit is raised.
+    rows_ok(rows, engine=True)
+    os.mkdir("payload", 0o700, dir_fd=parent)
+    root = os.open("payload", flags, dir_fd=parent)
+    owned.append(root)
+    seen = set()
+    with os.fdopen(os.dup(fd), "rb") as packed:
+        with tarfile.open(fileobj=packed, mode="r|gz") as archive:
+            for member in archive:
+                check_timer()
+                if (member.name not in rows or member.name in seen or not member.isfile()
+                        or member.linkname or member.issparse()
+                        or member.size != rows[member.name]["size"]):
+                    refuse()
+                source = archive.extractfile(member)
+                if source is None:
+                    refuse()
+                out = os.open(member.name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW |
+                              os.O_CLOEXEC, 0o444, dir_fd=root)
+                owned.append(out)
+                member_hash = hashlib.sha256()
+                remaining = member.size
+                with source:
+                    while remaining:
+                        check_timer()
+                        chunk = source.read(min(65536, remaining))
+                        if not chunk:
+                            refuse()
+                        member_hash.update(chunk)
+                        remaining -= len(chunk)
+                        left = memoryview(chunk)
+                        while left:
+                            check_timer()
+                            count = os.write(out, left)
+                            if count <= 0:
+                                refuse()
+                            left = left[count:]
+                if member_hash.hexdigest() != rows[member.name]["sha256"]:
+                    refuse()
+                os.fchmod(out, 0o444)
+                os.fsync(out)
+                close_owned(out)
+                seen.add(member.name)
+    if seen != set(rows) or identity(os.fstat(fd)) != identity(before):
+        refuse()
+    if (identity(os.stat("payload.tar.gz", dir_fd=parent, follow_symlinks=False))
+            != identity(before)):
+        refuse()
+    os.fsync(root)
+    close_owned(root)
+    close_owned(fd)
 try:
     timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)
     owned.append(timer)
@@ -6032,17 +6736,27 @@ try:
         refuse()
     manifest_body = json.loads(role_manifest, object_pairs_hook=pairs)
     if (type(manifest_body) is not dict
-            or ttl_case != (manifest_body.get("case") == "brain-b6-signin-ttl")):
+            or ttl_case != (manifest_body.get("case") == "brain-b6-signin-ttl")
+            or image_case != (manifest_body.get("format")
+                              == "linux-gate.p6-native-image-build-payload.v1")):
         refuse()
     source_pack = read(parent, "snapshot.tar.gz", 268435456)
-    payload_pack = read(parent, "payload.tar.gz", 134217728)
     if hashlib.sha256(source_pack).hexdigest() != binding["pack_sha256"]:
         refuse()
-    if hashlib.sha256(payload_pack).hexdigest() != binding["payload_sha256"]:
-        refuse()
+    is_engine = (engine_payload_rows(binding, manifest_body)
+                 or image_payload_rows(binding, manifest_body))
+    if is_engine:
+        engine_fd, engine_before = open_engine_payload(parent, binding["payload_sha256"])
+    else:
+        payload_pack = read(parent, "payload.tar.gz", 134217728)
+        if hashlib.sha256(payload_pack).hexdigest() != binding["payload_sha256"]:
+            refuse()
     unpack(parent, "source", source_pack, binding["source"], 0o644)
-    unpack(parent, "payload", payload_pack, binding["payload"], 0o444,
-           approved=approved_payload_rows(binding, manifest_body))
+    if is_engine:
+        unpack_engine_payload(parent, binding["payload"], engine_fd, engine_before)
+    else:
+        unpack(parent, "payload", payload_pack, binding["payload"], 0o444,
+               approved=approved_payload_rows(binding, manifest_body))
     # The fixed invocation cannot run a caller-supplied command, module or descriptor.
     os.chdir("/scratch/linux-gate-installed-role/" + run + "/source")
     remaining = []
@@ -6077,7 +6791,16 @@ _ROOT_ROLE_CLEAN: Final = (
     _ROOT_NATIVE_NAMESPACE_SOURCE
     + r"""
 import hashlib, json, os, re, select, stat, sys, time
-run, dev, ino, census_sha = sys.argv[1:]
+arguments = sys.argv[1:]
+observe_image = len(arguments) == 5 and arguments[4] == "observe-p6-image"
+observe_prefix = len(arguments) == 5 and arguments[4] == "observe-p6-image-prefix"
+observe_owner = len(arguments) == 5 and arguments[4] == "observe-p6-image-owner"
+if observe_image or observe_prefix or observe_owner:
+    run, dev, ino, census_sha = arguments[:4]
+    if (observe_prefix or observe_owner) and census_sha != "0" * 64:
+        raise SystemExit("ROOT_ROLE_CLEANUP_UNCONFIRMED")
+else:
+    run, dev, ino, census_sha = arguments
 if (os.getresuid() != (0, 0, 0) or os.getresgid() != (0, 0, 0)
         or sys.version_info[:3] != (3, 14, 8)):
     raise SystemExit("ROOT_ROLE_CLEANUP_UNCONFIRMED")
@@ -6090,7 +6813,8 @@ owned = []
 flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
 
 def refuse():
-    raise SystemExit("ROOT_ROLE_CLEANUP_UNCONFIRMED")
+    where = " line=" + str(sys._getframe(1).f_lineno) if observe_owner else ""
+    raise SystemExit("ROOT_ROLE_CLEANUP_UNCONFIRMED" + where)
 
 def identity(meta):
     return (meta.st_dev, meta.st_ino, meta.st_mode, meta.st_uid, meta.st_gid,
@@ -6207,6 +6931,7 @@ try:
     current = os.open("/", flags)
     owned.append(current)
     parent = -1
+    edges = []
     for name in (None, "scratch", "linux-gate-installed-role", run):
         if name is not None:
             parent = current
@@ -6216,6 +6941,8 @@ try:
             named = os.stat(name, dir_fd=parent, follow_symlinks=False)
             if (before.st_dev, before.st_ino) != (named.st_dev, named.st_ino):
                 refuse()
+            if observe_owner:
+                edges.append((parent, name, current, identity(before)))
         meta = os.fstat(current)
         if (not stat.S_ISDIR(meta.st_mode) or (meta.st_uid, meta.st_gid) != (0, 0)
                 or meta.st_mode & 0o022):
@@ -6225,6 +6952,251 @@ try:
     if (meta.st_dev, meta.st_ino) != expected_root:
         refuse()
     base = current
+    if observe_prefix:
+        manifest = json.loads(read_file(base, "role-payload.json", 2097152),
+                              object_pairs_hook=pairs)
+        if (type(manifest) is not dict or manifest.get("format")
+                != "linux-gate.p6-native-image-build-payload.v1"):
+            refuse()
+        logs = {}
+        for name in ("p6-image-build.log", "p6-image-prune.log"):
+            try:
+                fd = os.open(name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
+                             dir_fd=base)
+            except FileNotFoundError:
+                continue
+            owned.append(fd)
+            before = os.fstat(fd)
+            if (not stat.S_ISREG(before.st_mode) or (before.st_uid, before.st_gid) != (0, 0)
+                    or before.st_nlink != 1 or stat.S_IMODE(before.st_mode) not in (0o600, 0o444)
+                    or not 0 <= before.st_size <= 2097152):
+                refuse()
+            digest = hashlib.sha256()
+            size = 0
+            while chunk := os.read(fd, 65536):
+                active()
+                size += len(chunk)
+                if size > before.st_size:
+                    refuse()
+                digest.update(chunk)
+            if (size != before.st_size or identity(os.fstat(fd)) != identity(before)
+                    or identity(os.stat(name, dir_fd=base, follow_symlinks=False))
+                    != identity(before)):
+                refuse()
+            close_owned(fd)
+            logs[name] = {"size": size, "sha256": digest.hexdigest(),
+                          "stat": list(identity(before))}
+        active()
+        record = {"format": "linux-gate.p6-image-prefix-observation.v1", "run": run,
+                  "dev": expected_root[0], "ino": expected_root[1], "logs": logs,
+                  "namespace_removed": "UNPROVEN"}
+        print("P6-IMAGE-PREFIX " + canonical(record).decode("ascii"))
+        raise SystemExit(0)
+    if observe_owner:
+        payload_raw = read_file(base, "role-payload.json", 2097152)
+        manifest = json.loads(payload_raw, object_pairs_hook=pairs)
+        if (type(manifest) is not dict or payload_raw != canonical(manifest)
+                or manifest.get("format") != "linux-gate.p6-native-image-build-payload.v1"
+                or type(manifest.get("head")) is not str
+                or re.fullmatch(r"[0-9a-f]{40}", manifest["head"]) is None):
+            refuse()
+        raw = read_file(base, "bootstrap-owner.json", 4096)
+        bootstrap = json.loads(raw, object_pairs_hook=pairs)
+        keys = {"format", "run", "dev", "ino", "pid", "pgid", "session", "start_ticks",
+                "boot_id", "namespaces"}
+        if (type(bootstrap) is not dict or set(bootstrap) != keys or raw != canonical(bootstrap)
+                or bootstrap["format"] != "linux-gate.role-bootstrap-owner.v1"
+                or bootstrap["run"] != run):
+            refuse()
+        for key in ("dev", "ino", "pid", "pgid", "session", "start_ticks"):
+            if type(bootstrap[key]) is not int or bootstrap[key] < (0 if key == "dev" else 1):
+                refuse()
+        if ((bootstrap["dev"], bootstrap["ino"]) != expected_root
+                or not bootstrap["pid"] == bootstrap["pgid"] == bootstrap["session"]
+                or bootstrap["pid"] == os.getpid()):
+            refuse()
+        with open("/proc/sys/kernel/random/boot_id", encoding="ascii") as stream:
+            boot = stream.read(128).strip()
+        stored_namespaces = bootstrap["namespaces"]
+        if type(stored_namespaces) is not dict:
+            refuse()
+        current_namespaces = _native_namespace_view()
+        boot_matches = bootstrap["boot_id"] == boot
+        namespace_matches = canonical(stored_namespaces) == canonical(current_namespaces)
+        if not boot_matches or not namespace_matches:
+            stored_mandatory = stored_namespaces.get("mandatory")
+            current_mandatory = current_namespaces["mandatory"]
+            comparisons = {}
+            for name in ("pid", "user", "mnt"):
+                comparisons[name] = (stored_mandatory[name] == current_mandatory[name]
+                                     if type(stored_mandatory) is dict
+                                     and name in stored_mandatory else None)
+            comparisons["time"] = (stored_namespaces["time_interface"]
+                                   == current_namespaces["time_interface"]
+                                   if "time_interface" in stored_namespaces else None)
+            for edge_parent, edge_name, edge_fd, before in edges:
+                if (identity(os.fstat(edge_fd)) != before
+                        or identity(os.stat(edge_name, dir_fd=edge_parent, follow_symlinks=False))
+                        != before):
+                    refuse()
+            active()
+            body = {"format": "linux-gate.p6-image-owner-observation.v1", "run": run,
+                    "dev": expected_root[0], "ino": expected_root[1],
+                    "bootstrap": {"pid": bootstrap["pid"], "status": "BOOT_NAMESPACE_MISMATCH"},
+                    "payload_head": manifest["head"],
+                    "payload_sha256": hashlib.sha256(payload_raw).hexdigest(),
+                    "boot_matches": boot_matches, "ns_matches": namespace_matches,
+                    "namespace_components_match": comparisons,
+                    "cgroup_owner": None, "procs": None, "events": None, "children": None,
+                    "namespace_removed": "UNPROVEN", "qualification": "OBSERVATION_ONLY"}
+            print("P6-IMAGE-OWNER " + canonical(body).decode("ascii"))
+            raise SystemExit(0)
+        try:
+            pidfd = os.pidfd_open(bootstrap["pid"])
+        except ProcessLookupError:
+            process_status = "PID_ABSENT"
+        else:
+            owned.append(pidfd)
+            if select.select([pidfd], [], [], 0)[0]:
+                process_status = "PIDFD_READY"
+            else:
+                procname = "/proc/" + str(bootstrap["pid"])
+                procdir = os.open(procname, flags)
+                owned.append(procdir)
+                procidentity = identity(os.fstat(procdir))
+                statfd = os.open("stat", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                                 dir_fd=procdir)
+                owned.append(statfd)
+                data = os.read(statfd, 4097)
+                if len(data) > 4096 or not data or os.read(statfd, 1):
+                    refuse()
+                close_owned(statfd)
+                end = data.rfind(b")")
+                if end < 0 or not data.startswith(str(bootstrap["pid"]).encode("ascii") + b" ("):
+                    refuse()
+                fields = data[end + 1:].split()
+                if len(fields) < 20:
+                    refuse()
+                pgid, session, start_ticks = int(fields[2]), int(fields[3]), int(fields[19])
+                if (identity(os.fstat(procdir)) != procidentity
+                        or identity(os.stat(procname, follow_symlinks=False)) != procidentity
+                        or select.select([pidfd], [], [], 0)[0]):
+                    refuse()
+                close_owned(procdir)
+                process_status = ("MATCHED_ALIVE" if
+                                  (pgid, session, start_ticks) ==
+                                  (bootstrap["pgid"], bootstrap["session"],
+                                   bootstrap["start_ticks"])
+                                  else "PID_IDENTITY_MISMATCH")
+            close_owned(pidfd)
+        bootstrap = {"pid": bootstrap["pid"], "status": process_status}
+        owner = _p6_cgroup_read_record(base, "p6-engine-cgroup-owner.json")
+        intent = _p6_cgroup_read_record(base, "p6-engine-cgroup-intent.json")
+        if owner is None or intent is None:
+            refuse()
+        components = _p6_cgroup_record_components(owner, run, "owner")
+        if (_p6_cgroup_record_components(intent, run, "intent") != components
+                or owner["parent"] != intent["parent"]
+                or owner["format"].rsplit(".", 1)[-1] != intent["format"].rsplit(".", 1)[-1]):
+            refuse()
+        def group_identity(meta):
+            return (meta.st_dev, meta.st_ino, meta.st_mode, meta.st_uid, meta.st_gid)
+        parent = os.open("/sys/fs/cgroup", flags)
+        owned.append(parent)
+        root_identity = group_identity(os.fstat(parent))
+        if group_identity(os.stat("/sys/fs/cgroup", follow_symlinks=False)) != root_identity:
+            refuse()
+        cgroup_edges = [(None, "/sys/fs/cgroup", parent, root_identity)]
+        for component in components:
+            active()
+            edge_parent = parent
+            parent = os.open(component, flags, dir_fd=edge_parent)
+            owned.append(parent)
+            before = group_identity(os.fstat(parent))
+            if (group_identity(os.stat(component, dir_fd=edge_parent, follow_symlinks=False))
+                    != before):
+                refuse()
+            cgroup_edges.append((edge_parent, component, parent, before))
+        if group_identity(os.fstat(parent)) != tuple(owner["parent"]):
+            refuse()
+        name = owner["name"]
+        group = os.open(name, flags, dir_fd=parent)
+        owned.append(group)
+        expected_group = tuple(owner["group"])
+        def verify_group():
+            if (group_identity(os.fstat(parent)) != tuple(owner["parent"])
+                    or group_identity(os.fstat(group)) != expected_group
+                    or group_identity(os.stat(name, dir_fd=parent, follow_symlinks=False))
+                        != expected_group):
+                refuse()
+        verify_group()
+        def read_kernel(name, directory):
+            fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
+            owned.append(fd)
+            before = os.fstat(fd)
+            if not stat.S_ISREG(before.st_mode) or (before.st_uid, before.st_gid) != (0, 0):
+                refuse()
+            data = bytearray()
+            while True:
+                active()
+                chunk = os.read(fd, 4096)
+                if not chunk:
+                    break
+                data.extend(chunk)
+                if len(data) > 4096:
+                    refuse()
+            if (group_identity(os.fstat(fd)) != group_identity(before)
+                    or group_identity(os.stat(name, dir_fd=directory, follow_symlinks=False))
+                        != group_identity(before)):
+                refuse()
+            close_owned(fd)
+            return bytes(data).decode("ascii")
+        def direct_children(directory):
+            children = []
+            size = 0
+            with os.scandir(directory) as entries:
+                for entry in entries:
+                    active()
+                    info = entry.stat(follow_symlinks=False)
+                    if not stat.S_ISDIR(info.st_mode):
+                        continue
+                    if (info.st_uid, info.st_gid) != (0, 0):
+                        refuse()
+                    size += len(os.fsencode(entry.name)) + 128
+                    if size > 4096:
+                        refuse()
+                    children.append({"name": entry.name, "identity": list(group_identity(info))})
+            return children
+        procs = read_kernel("cgroup.procs", group)
+        events = read_kernel("cgroup.events", group)
+        children = direct_children(group)
+        verify_group()
+        for edge_parent, edge_name, edge_fd, before in cgroup_edges:
+            if edge_parent is None:
+                named = os.stat(edge_name, follow_symlinks=False)
+            else:
+                named = os.stat(edge_name, dir_fd=edge_parent, follow_symlinks=False)
+            if group_identity(os.fstat(edge_fd)) != before or group_identity(named) != before:
+                refuse()
+        for edge_parent, edge_name, edge_fd, before in edges:
+            if (identity(os.fstat(edge_fd)) != before
+                    or identity(os.stat(edge_name, dir_fd=edge_parent, follow_symlinks=False))
+                    != before):
+                refuse()
+        active()
+        body = {
+            "format": "linux-gate.p6-image-owner-observation.v1", "run": run,
+            "dev": expected_root[0], "ino": expected_root[1], "cgroup_owner": owner,
+            "bootstrap": bootstrap, "payload_head": manifest["head"],
+            "payload_sha256": hashlib.sha256(payload_raw).hexdigest(),
+            "procs": procs, "events": events, "children": children,
+            "namespace_removed": "UNPROVEN", "qualification": "OBSERVATION_ONLY",
+        }
+        encoded = json.dumps(body, sort_keys=True, separators=(",", ":"))
+        if len(encoded) > 65536:
+            refuse()
+        print("P6-IMAGE-OWNER " + encoded)
+        raise SystemExit(0)
     require_retired_owner(base)
     try:
         os.stat("uncertainty.json", dir_fd=base, follow_symlinks=False)
@@ -6258,6 +7230,55 @@ try:
             refuse()
     if capture(base) != expected:
         refuse()  # Whole preflight before the first unlink; foreign entries remain untouched.
+    if observe_image:
+        manifest = json.loads(read_file(base, "role-payload.json", 2097152),
+                              object_pairs_hook=pairs)
+        if (type(manifest) is not dict or manifest.get("format")
+                != "linux-gate.p6-native-image-build-payload.v1"):
+            refuse()
+        logs = {}
+        for name in ("p6-image-build.log", "p6-image-prune.log"):
+            if name not in expected:
+                continue
+            fd = os.open(name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
+                         dir_fd=base)
+            owned.append(fd)
+            before = os.fstat(fd)
+            if (not stat.S_ISREG(before.st_mode) or (before.st_uid, before.st_gid) != (0, 0)
+                    or before.st_nlink != 1 or stat.S_IMODE(before.st_mode) != 0o444
+                    or not 0 <= before.st_size <= 2097152
+                    or list(identity(before)) != expected[name]["stat"]):
+                refuse()
+            digest = hashlib.sha256()
+            size = 0
+            while chunk := os.read(fd, 65536):
+                active()
+                size += len(chunk)
+                if size > before.st_size:
+                    refuse()
+                digest.update(chunk)
+            if (size != before.st_size or identity(os.fstat(fd)) != identity(before)
+                    or identity(os.stat(name, dir_fd=base, follow_symlinks=False))
+                    != identity(before)):
+                refuse()
+            close_owned(fd)
+            logs[name] = {"size": size, "sha256": digest.hexdigest()}
+        partial = None
+        if "p6-image-output.partial.json" in expected:
+            partial = read_file(base, "p6-image-output.partial.json", 65536).decode("ascii")
+        archive = expected.get("p6-image.tar")
+        if archive is not None:
+            meta = archive["stat"]
+            if (archive["link"] is not None or not stat.S_ISREG(meta[2])
+                    or meta[3:6] != [0, 0, 1] or stat.S_IMODE(meta[2]) != 0o444
+                    or not 0 < meta[6] <= 4294967296):
+                refuse()
+        active()
+        record = {"format": "linux-gate.p6-image-observation.v1", "run": run,
+                  "dev": expected_root[0], "ino": expected_root[1], "logs": logs,
+                  "archive": archive, "partial": partial}
+        print("P6-IMAGE-OBSERVATION " + canonical(record).decode("ascii"))
+        raise SystemExit(0)
     for relative in sorted(expected, key=lambda value: (-value.count("/"), value)):
         active()
         parts = relative.split("/")
@@ -6305,6 +7326,64 @@ finally:
 )
 
 
+def _p6_image_owner_observer_program() -> str:
+    """Use the original cgroup record readers in the fixed read-only courier."""
+    prefix = "\n".join(
+        (
+            "import os, stat, sys, json",
+            "from typing import Any",
+            "from collections.abc import Mapping",
+            "class InfraError(Exception): pass",
+            f"_P6_CGROUP_RECORD_LIMIT = {_P6_CGROUP_RECORD_LIMIT}",
+            f"_P6_CGROUP_ID_FIELDS = {_P6_CGROUP_ID_FIELDS}",
+            *(
+                inspect.getsource(item)
+                for item in (
+                    _role_canonical,
+                    _p6_public_identity,
+                    _p6_cgroup_read_record,
+                    _p6_cgroup_record_components,
+                )
+            ),
+        )
+    )
+    program = prefix + "\n" + _ROOT_ROLE_CLEAN
+    compile(program, "<p6-image-owner-observer>", "exec", dont_inherit=True)
+    return program
+
+
+def root_role_observe_p6_image_owner_command(run: str, dev: int, ino: int) -> str:
+    """Observe the original owner without authorizing cleanup or claiming retirement."""
+    import base64  # noqa: PLC0415 -- Keep this transport local to the observer command.
+    import zlib  # noqa: PLC0415 -- Keep this transport local to the observer command.
+
+    if type(dev) is not int or type(ino) is not int or dev < 0 or ino <= 0:
+        raise UsageError("invalid installed-role creation identity")
+    program = _p6_image_owner_observer_program()
+    encoded = base64.b64encode(zlib.compress(program.encode("utf-8"))).decode("ascii")
+    courier = (
+        "import base64,zlib;exec(compile(zlib.decompress(base64.b64decode("
+        + repr(encoded)
+        + ")), '<p6-image-owner-observer>', 'exec'))"
+    )
+    return shlex.join(
+        (
+            "exec",
+            ROUTER_PYTHON,
+            "-I",
+            "-S",
+            "-B",
+            "-c",
+            courier,
+            validate_root_role_run(run),
+            str(dev),
+            str(ino),
+            "0" * 64,
+            "observe-p6-image-owner",
+        )
+    )
+
+
 def root_role_clean_command(run: str, dev: int, ino: int, census_sha256: str) -> str:
     if type(dev) is not int or type(ino) is not int or dev < 0 or ino <= 0:
         raise UsageError("invalid installed-role creation identity")
@@ -6331,8 +7410,8 @@ def root_role_start_command(
     run: str, binding_sha256: str, dev: int, ino: int, *, case: str = ""
 ) -> str:
     """Only pinned courier bytes and the actual native creation identity reach Root."""
-    if case not in {"", BRAIN_SIGNIN_TTL_NATIVE_CASE}:
-        raise UsageError("only the fixed TTL case may select its distinct subject budget")
+    if case not in {"", BRAIN_SIGNIN_TTL_NATIVE_CASE, "p6-native-image-build"}:
+        raise UsageError("only fixed native cases may select their distinct subject budget")
     if re.fullmatch(r"[0-9a-f]{64}", binding_sha256) is None:
         raise UsageError("invalid installed-role binding hash")
     if type(dev) is not int or type(ino) is not int or dev < 0 or ino <= 0:
@@ -6350,7 +7429,53 @@ def root_role_start_command(
             binding_sha256,
             str(dev),
             str(ino),
-            *((BRAIN_SIGNIN_TTL_NATIVE_CASE,) if case else ()),
+            *((case,) if case else ()),
+        )
+    )
+
+
+def root_role_observe_p6_image_command(run: str, dev: int, ino: int, census_sha256: str) -> str:
+    """Inspect the fixed image outputs through the original retired-owner reader."""
+    if re.fullmatch(r"[0-9a-f]{64}", census_sha256) is None:
+        raise UsageError("invalid installed-role census hash")
+    if type(dev) is not int or type(ino) is not int or dev < 0 or ino <= 0:
+        raise UsageError("invalid installed-role creation identity")
+    return shlex.join(
+        (
+            "exec",
+            ROUTER_PYTHON,
+            "-I",
+            "-S",
+            "-B",
+            "-c",
+            _ROOT_ROLE_CLEAN,
+            validate_root_role_run(run),
+            str(dev),
+            str(ino),
+            census_sha256,
+            "observe-p6-image",
+        )
+    )
+
+
+def root_role_observe_p6_image_prefix_command(run: str, dev: int, ino: int) -> str:
+    """Observe a fixed public log prefix without making a retirement claim."""
+    if type(dev) is not int or type(ino) is not int or dev < 0 or ino <= 0:
+        raise UsageError("invalid installed-role creation identity")
+    return shlex.join(
+        (
+            "exec",
+            ROUTER_PYTHON,
+            "-I",
+            "-S",
+            "-B",
+            "-c",
+            _ROOT_ROLE_CLEAN,
+            validate_root_role_run(run),
+            str(dev),
+            str(ino),
+            "0" * 64,
+            "observe-p6-image-prefix",
         )
     )
 
@@ -6896,6 +8021,10 @@ def _router_run(  # noqa: C901, PLR0912, PLR0915 -- One original launch/fetch/ow
 class _InstalledRoleControl(Protocol):
     def run_p6_native_capabilities(self) -> dict[str, Any]: ...
 
+    def run_p6_native_engine_prerequisite(self) -> dict[str, Any]: ...
+
+    def run_p6_native_image_build(self) -> dict[str, Any]: ...
+
     # The loaded control's own declaration and read-only readers (the S3 precondition census).
     ROLE_PRECONDITIONS: Mapping[str, object]
     ROLE_UID: int
@@ -6997,6 +8126,282 @@ def _root_role_fetch(link: RouterLink, run: str, run_dir: Path) -> dict[str, Any
     return result
 
 
+def _p6_image_local_hash(  # noqa: C901, PLR0912 -- Windows and POSIX native descriptor custody.
+    path: Path, maximum: int
+) -> tuple[str, int]:
+    """Stream one fixed output with the existing native local identity reader."""
+    reader: Any = None
+    if sys.platform == "win32":
+        reader, head = _role_windows_artifact_reader()
+        reader._directory(path.parent)  # noqa: SLF001 -- Existing Windows path custody.
+        before_path = reader._windows_stat(path.lstat(), maximum)  # noqa: SLF001
+        fd = reader._open_read(path)  # noqa: SLF001
+    else:
+        head = ""
+        before_path = path.lstat()
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        if reader is not None:
+            before = reader._windows_identity(fd, maximum)  # noqa: SLF001
+            if before_path != before[0] or before != reader._windows_path_identity(path, maximum):  # noqa: SLF001
+                raise InfraError("P6 image local output identity changed")
+            size = before[0][reader._STAT_SIZE]  # noqa: SLF001
+        else:
+            before = os.fstat(fd)
+            if (
+                not stat.S_ISREG(before.st_mode)
+                or before.st_nlink != 1
+                or not 0 <= before.st_size <= maximum
+                or _p6_public_identity(before) != _p6_public_identity(before_path)
+            ):
+                raise InfraError("P6 image local output identity refused")
+            size = before.st_size
+        digest = hashlib.sha256()
+        count = 0
+        while chunk := os.read(fd, 1024 * 1024):
+            count += len(chunk)
+            if count > size:
+                raise InfraError("P6 image local output grew")
+            digest.update(chunk)
+        if count != size:
+            raise InfraError("P6 image local output truncated")
+        if reader is not None:
+            if before != reader._windows_identity(fd, maximum) or before != (  # noqa: SLF001
+                reader._windows_path_identity(path, maximum)  # noqa: SLF001
+            ):
+                raise InfraError("P6 image local output changed")
+            if _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip() != head:
+                raise InfraError("P6 image local reader source changed")
+        elif _p6_public_identity(before) != _p6_public_identity(
+            os.fstat(fd)
+        ) or _p6_public_identity(before) != _p6_public_identity(path.lstat()):
+            raise InfraError("P6 image local output changed")
+        return digest.hexdigest(), count
+    finally:
+        primary = sys.exception()
+        try:
+            os.close(fd)
+        except BaseException as error:
+            if primary is not None:
+                raise BaseExceptionGroup(
+                    "P6 image local descriptor cleanup", [primary, error]
+                ) from None
+            raise
+
+
+def _p6_image_fetch(  # noqa: C901, PLR0912, PLR0915 -- One original fixed output transaction.
+    link: RouterLink, run: str, creation: Mapping[str, Any], run_dir: Path, head: str
+) -> dict[str, Any]:
+    """Read back only the fixed public IMAGE outputs before original scope CLEAN."""
+    if link.target != router_target(name="test"):
+        raise InfraError("P6 image output target refused")
+    raw_census = _role_host_artifact(run_dir / "namespace-census.json", 16 * 1024 * 1024)
+    census_sha = hashlib.sha256(raw_census).hexdigest()
+    check_target(link, run_dir)
+    command = root_role_observe_p6_image_command(run, creation["dev"], creation["ino"], census_sha)
+    code, text = link.remote(command, cwd=run_dir)
+    prefix = "P6-IMAGE-OBSERVATION "
+    lines = [line.removeprefix(prefix) for line in text.splitlines() if line.startswith(prefix)]
+    if (
+        code != 0
+        or len(lines) != 1
+        or len(lines[0].encode("utf-8")) > _TARGET_PROCESS_WITNESS_LIMIT
+    ):
+        raise InfraError("P6 image output observation unavailable")
+    try:
+        observed = json.loads(lines[0], object_pairs_hook=_strict_json_pairs)
+        if (
+            type(observed) is not dict
+            or set(observed) != {"format", "run", "dev", "ino", "logs", "archive", "partial"}
+            or observed["format"] != "linux-gate.p6-image-observation.v1"
+            or (observed["run"], observed["dev"], observed["ino"])
+            != (run, creation["dev"], creation["ino"])
+            or type(observed["logs"]) is not dict
+            or set(observed["logs"]) - {"p6-image-build.log", "p6-image-prune.log"}
+        ):
+            raise ValueError("P6 image observation shape")  # noqa: TRY301 -- One parse boundary.
+        partial = observed["partial"]
+        archive = observed["archive"]
+        image = None
+        if partial is not None:
+            if type(partial) is not str:
+                raise ValueError("P6 image partial shape")  # noqa: TRY301
+            image = json.loads(partial, object_pairs_hook=_strict_json_pairs)
+            if (
+                type(image) is not dict
+                or set(image) != {"head", "image_id", "archive"}
+                or image["head"] != head
+                or type(image["image_id"]) is not str
+                or re.fullmatch(r"sha256:[0-9a-f]{64}", image["image_id"]) is None
+                or type(image["archive"]) is not dict
+                or set(image["archive"]) != {"name", "sha256", "size"}
+                or image["archive"]["name"] != "p6-image.tar"
+                or type(image["archive"]["size"]) is not int
+                or not 0 < image["archive"]["size"] <= 4 * 1024 * 1024 * 1024
+                or type(image["archive"]["sha256"]) is not str
+                or re.fullmatch(r"[0-9a-f]{64}", image["archive"]["sha256"]) is None
+                or type(archive) is not dict
+                or archive.get("stat", [None] * 7)[6] != image["archive"]["size"]
+            ):
+                raise ValueError("P6 image partial binding")  # noqa: TRY301
+        elif archive is not None:
+            raise ValueError("P6 image output has no completed receipt")  # noqa: TRY301
+        for row in observed["logs"].values():
+            if (
+                type(row) is not dict
+                or set(row) != {"size", "sha256"}
+                or type(row["size"]) is not int
+                or not 0 <= row["size"] <= 2 * 1024 * 1024
+                or type(row["sha256"]) is not str
+                or re.fullmatch(r"[0-9a-f]{64}", row["sha256"]) is None
+            ):
+                raise ValueError("P6 image log observation")  # noqa: TRY301
+    except (KeyError, TypeError, ValueError, IndexError) as error:
+        raise InfraError("P6 image output observation refused") from error
+    result: dict[str, Any] = {
+        "format": "linux-gate.p6-image-transfer.v1",
+        "head": head,
+        "run": run,
+        "logs": observed["logs"],
+        "archive": None,
+    }
+    for name, row in observed["logs"].items():
+        destination = run_dir / name
+        if destination.exists() or destination.is_symlink():
+            raise InfraError("P6 image local log already exists")
+        code, _output = link.copy(
+            f"{link.target.host}:{ROOT_ROLE_RUNS}/{run}/{name}", "./" + name, cwd=run_dir
+        )
+        if code != 0 or _p6_image_local_hash(destination, 2 * 1024 * 1024) != (
+            row["sha256"],
+            row["size"],
+        ):
+            raise InfraError("P6 image log byte readback refused")
+    if image is not None:
+        cache = _root_role_cache()
+        integration = cache / "integration"
+        if sys.platform == "win32":
+            reader, _head = _role_windows_artifact_reader()
+            reader._directory(integration)  # noqa: SLF001 -- Existing canonical directory reader.
+        elif integration.resolve(strict=True) != integration.absolute():
+            raise InfraError("P6 image integration parent refused")
+        parent = integration / "p6-image-results"
+        if not parent.exists() and not parent.is_symlink():
+            parent.mkdir(mode=0o700)
+        if parent.is_symlink() or parent.is_junction() or not parent.is_dir():
+            raise InfraError("P6 image result parent refused")
+        output_dir = parent / validate_root_role_run(run)
+        output_dir.mkdir(mode=0o700)
+        destination = output_dir / "p6-image.tar"
+        code, _output = link.copy(
+            f"{link.target.host}:{ROOT_ROLE_RUNS}/{run}/p6-image.tar",
+            "./p6-image.tar",
+            cwd=output_dir,
+        )
+        expected = image["archive"]
+        if code != 0 or _p6_image_local_hash(destination, 4 * 1024 * 1024 * 1024) != (
+            expected["sha256"],
+            expected["size"],
+        ):
+            raise InfraError("P6 image archive byte readback refused")
+        result["archive"] = {**expected, "path": str(destination), "image_id": image["image_id"]}
+    encoded = _role_canonical(result) + b"\n"
+    receipt = run_dir / "p6-image-transfer.json"
+    _write_exclusive(receipt, encoded)
+    if _role_host_artifact(receipt, _TARGET_PROCESS_WITNESS_LIMIT) != encoded:
+        raise InfraError("P6 image transfer receipt byte readback refused")
+    return result
+
+
+def _p6_image_fetch_prefix(  # noqa: C901 -- One fixed read-only uncertain-output path.
+    link: RouterLink, run: str, creation: Mapping[str, Any], run_dir: Path, head: str
+) -> None:
+    """Copy only stable public log prefixes; never infer owner retirement or cleanup."""
+    if link.target != router_target(name="test"):
+        raise InfraError("P6 image prefix target refused")
+    check_target(link, run_dir)
+    command = root_role_observe_p6_image_prefix_command(run, creation["dev"], creation["ino"])
+
+    def observe() -> dict[str, Any]:
+        code, text = link.remote(command, cwd=run_dir)
+        prefix = "P6-IMAGE-PREFIX "
+        lines = [line.removeprefix(prefix) for line in text.splitlines() if line.startswith(prefix)]
+        if (
+            code != 0
+            or len(lines) != 1
+            or len(lines[0].encode("utf-8")) > _TARGET_PROCESS_WITNESS_LIMIT
+        ):
+            raise InfraError("P6 image prefix observation unavailable")
+        try:
+            body = json.loads(lines[0], object_pairs_hook=_strict_json_pairs)
+            if (
+                type(body) is not dict
+                or set(body) != {"format", "run", "dev", "ino", "logs", "namespace_removed"}
+                or body["format"] != "linux-gate.p6-image-prefix-observation.v1"
+                or (body["run"], body["dev"], body["ino"])
+                != (run, creation["dev"], creation["ino"])
+                or body["namespace_removed"] != "UNPROVEN"
+                or type(body["logs"]) is not dict
+                or set(body["logs"]) - {"p6-image-build.log", "p6-image-prune.log"}
+            ):
+                raise ValueError("P6 image prefix shape")  # noqa: TRY301
+            for row in body["logs"].values():
+                if (
+                    type(row) is not dict
+                    or set(row) != {"size", "sha256", "stat"}
+                    or type(row["size"]) is not int
+                    or not 0 <= row["size"] <= 2 * 1024 * 1024
+                    or type(row["sha256"]) is not str
+                    or re.fullmatch(r"[0-9a-f]{64}", row["sha256"]) is None
+                    or type(row["stat"]) is not list
+                    or len(row["stat"]) != 9  # noqa: PLR2004 -- Original namespace identity arity.
+                    or any(type(value) is not int for value in row["stat"])
+                    or row["stat"][3:6] != [0, 0, 1]
+                    or not stat.S_ISREG(row["stat"][2])
+                    or stat.S_IMODE(row["stat"][2]) not in (0o600, 0o444)
+                    or row["stat"][6] != row["size"]
+                ):
+                    raise ValueError("P6 image prefix metadata")  # noqa: TRY301
+        except (KeyError, TypeError, ValueError) as error:
+            raise InfraError("P6 image prefix observation refused") from error
+        return cast("dict[str, Any]", body)
+
+    before = observe()
+    copies = {}
+    for name, row in before["logs"].items():
+        local_name = "p6-image-prefix-" + name.removeprefix("p6-image-")
+        destination = run_dir / local_name
+        if destination.exists() or destination.is_symlink():
+            raise InfraError("P6 image prefix destination already exists")
+        code, _output = link.copy(
+            f"{link.target.host}:{ROOT_ROLE_RUNS}/{run}/{name}", "./" + local_name, cwd=run_dir
+        )
+        if code != 0 or _p6_image_local_hash(destination, 2 * 1024 * 1024) != (
+            row["sha256"],
+            row["size"],
+        ):
+            raise InfraError("P6 image prefix byte readback refused")
+        copies[name] = {"local": local_name, "sha256": row["sha256"], "size": row["size"]}
+    if observe() != before:
+        raise InfraError("P6 image prefix changed during transfer")
+    encoded = (
+        _role_canonical(
+            {
+                "format": "linux-gate.p6-image-prefix-transfer.v1",
+                "head": head,
+                "run": run,
+                "logs": copies,
+                "namespace_removed": "UNPROVEN",
+            }
+        )
+        + b"\n"
+    )
+    receipt = run_dir / "p6-image-prefix-transfer.json"
+    _write_exclusive(receipt, encoded)
+    if _role_host_artifact(receipt, _TARGET_PROCESS_WITNESS_LIMIT) != encoded:
+        raise InfraError("P6 image prefix receipt byte readback refused")
+
+
 def _root_role_host_cleanup(
     link: RouterLink,
     run: str,
@@ -7057,6 +8462,8 @@ _PRECONDITION_NATIVE_FIELDS: Final = frozenset(
 _ROOT_ROLE_CASES: Final = frozenset(
     {
         "p6-native-capabilities",
+        "p6-native-engine-prerequisite",
+        "p6-native-image-build",
         "sbox-installed-role",
         "sbox-installed-metadata",
         "sbox-installed-gate-read",
@@ -8182,6 +9589,10 @@ def _role_courier_inputs(
     """The closed case's courier binding: the public release courier or the installed role's."""
     if job.root_control in _PUBLIC_NATIVE_CASES:
         return _release_prepare_courier(staging, pack, sealed, captured, case=job.root_control)
+    if job.root_control == "p6-native-engine-prerequisite":
+        return _p6_engine_courier(staging, pack, _root_role_cache())
+    if job.root_control == "p6-native-image-build":
+        return _p6_image_courier(staging, pack, _root_role_cache(), sealed, dict(captured))
     return (
         _role_prepare_courier(staging, pack, _root_role_cache(), capabilities=True)
         if job.root_control == "p6-native-capabilities"
@@ -8272,6 +9683,8 @@ def _router_role_run(  # noqa: C901, PLR0912, PLR0915 -- One native lifetime wit
     release = job.root_control in _PUBLIC_NATIVE_CASES
     if not release and job.root_control not in {
         "p6-native-capabilities",
+        "p6-native-engine-prerequisite",
+        "p6-native-image-build",
         "sbox-installed-role",
         "sbox-installed-metadata",
         "sbox-installed-gate-read",
@@ -8290,7 +9703,11 @@ def _router_role_run(  # noqa: C901, PLR0912, PLR0915 -- One native lifetime wit
     staging = run_dir / "courier"
     staging.mkdir()
     check_target(link, staging)
-    if job.root_control == "p6-native-capabilities":
+    if job.root_control in {
+        "p6-native-capabilities",
+        "p6-native-engine-prerequisite",
+        "p6-native-image-build",
+    }:
         _p6_role_lock_preflight(link, staging)
     pack = staging / ROUTER_PACK
     counts, sealed, captured = _release_public_pack(
@@ -8321,6 +9738,7 @@ def _router_role_run(  # noqa: C901, PLR0912, PLR0915 -- One native lifetime wit
     creation: dict[str, Any] = {}
     result: dict[str, Any] | None = None
     removed = False
+    image_readback = job.root_control != "p6-native-image-build"
     try:
         if (
             _public_source_metadata(
@@ -8341,14 +9759,16 @@ def _router_role_run(  # noqa: C901, PLR0912, PLR0915 -- One native lifetime wit
                 inputs["binding_sha256"],
                 creation["dev"],
                 creation["ino"],
-                case=BRAIN_SIGNIN_TTL_NATIVE_CASE
-                if job.root_control == BRAIN_SIGNIN_TTL_NATIVE_CASE
+                case=job.root_control
+                if job.root_control in {BRAIN_SIGNIN_TTL_NATIVE_CASE, "p6-native-image-build"}
                 else "",
             ),
             cwd=staging,
             timeout_s=(
                 _B6_SIGNIN_TTL_ROOT_SECONDS
                 if job.root_control == BRAIN_SIGNIN_TTL_NATIVE_CASE
+                else BUILD_TIMEOUT_S
+                if job.root_control == "p6-native-image-build"
                 else 180
             )
             + ROUTER_MARGIN_S,
@@ -8364,39 +9784,88 @@ def _router_role_run(  # noqa: C901, PLR0912, PLR0915 -- One native lifetime wit
                 )
                 if census_code != 0:
                     raise InfraError("installed-role refusal census unavailable")  # noqa: TRY301 -- Keep both refusal and retrieval failure.
+                if job.root_control == "p6-native-image-build":
+                    _p6_image_fetch(link, run, creation, run_dir, inputs["head"])
+                    image_readback = True
             except (OSError, InfraError) as cleanup:
                 raise ExceptionGroup(
                     "native refusal and census retrieval", [failure, cleanup]
                 ) from None
+            except BaseException as cleanup:
+                if job.root_control == "p6-native-image-build":
+                    raise BaseExceptionGroup(
+                        "P6 image refusal and output retrieval", [failure, cleanup]
+                    ) from None
+                raise
             raise failure
         result = _root_role_fetch(link, run, run_dir)
+        if job.root_control == "p6-native-image-build":
+            result["p6_image_transfer"] = _p6_image_fetch(
+                link, run, creation, run_dir, inputs["head"]
+            )
+            image_readback = True
     finally:
-        cleanup_failure: OSError | InfraError | None = None
+        original = sys.exception()
+        cleanup_failure: BaseException | None = None
         if creation:
-            try:
-                removed = _root_role_host_cleanup(link, run, creation, run_dir)
-            except (OSError, InfraError) as error:
-                cleanup_failure = error
-        after = _public_source_bytes(sealed)
-        held = (
-            after == source
-            and tuple(snapshot_files(ROOT)) == before_names
-            and _role_git_bytes("ls-files", "--stage", "-z") == before_index
-            and _role_git_bytes("rev-parse", "HEAD") == before_head
-            and hashlib.sha256(pack.read_bytes()).hexdigest() == inputs["source_pack_sha256"]
-        )
-        _write_json(
-            run_dir / "source-guard.json",
-            {
-                "held": held,
-                "head": inputs["head"],
-                "source_pack_sha256": inputs["source_pack_sha256"],
-                "inputs": inputs,
-            },
-        )
+            if job.root_control == "p6-native-image-build" and not image_readback:
+                debt = InfraError("P6 image output readback is unconfirmed")
+                try:
+                    _p6_image_fetch_prefix(link, run, creation, run_dir, inputs["head"])
+                except BaseException as error:  # noqa: BLE001 -- Preserve prefix and original debt.
+                    cleanup_failure = BaseExceptionGroup(
+                        "P6 image output and prefix debt", [debt, error]
+                    )
+                else:
+                    cleanup_failure = debt
+            else:
+                try:
+                    removed = _root_role_host_cleanup(link, run, creation, run_dir)
+                    if job.root_control == "p6-native-image-build" and not removed:
+                        cleanup_failure = InfraError("P6 image namespace retirement is unconfirmed")
+                except (OSError, InfraError) as error:
+                    cleanup_failure = error
+        held = False
+        try:
+            after = _public_source_bytes(sealed)
+            held = (
+                after == source
+                and tuple(snapshot_files(ROOT)) == before_names
+                and _role_git_bytes("ls-files", "--stage", "-z") == before_index
+                and _role_git_bytes("rev-parse", "HEAD") == before_head
+                and hashlib.sha256(pack.read_bytes()).hexdigest() == inputs["source_pack_sha256"]
+            )
+            _write_json(
+                run_dir / "source-guard.json",
+                {
+                    "held": held,
+                    "head": inputs["head"],
+                    "source_pack_sha256": inputs["source_pack_sha256"],
+                    "inputs": inputs,
+                },
+            )
+        except BaseException as error:
+            if job.root_control == "p6-native-image-build":
+                failures = [item for item in (original, cleanup_failure) if item is not None]
+                if failures:
+                    raise BaseExceptionGroup(
+                        "P6 image operation and source check", [*failures, error]
+                    ) from None
+            raise
         if not held:
-            raise InfraError("installed-role input source changed")
+            failure = InfraError("installed-role input source changed")
+            if job.root_control == "p6-native-image-build":
+                failures = [item for item in (original, cleanup_failure) if item is not None]
+                if failures:
+                    raise BaseExceptionGroup(
+                        "P6 image source and operation failure", [*failures, failure]
+                    ) from None
+            raise failure
         if cleanup_failure is not None:
+            if job.root_control == "p6-native-image-build" and original is not None:
+                raise BaseExceptionGroup(
+                    "P6 image operation and cleanup debt", [original, cleanup_failure]
+                ) from None
             raise InfraError(
                 "installed-role namespace retirement is unconfirmed"
             ) from cleanup_failure
@@ -8608,7 +10077,7 @@ def _root_role_publish_namespace_census(base: Path, run: str) -> None:
         os.close(fd)
 
 
-def _root_role_case(  # noqa: C901, PLR0912 -- One finite case dispatcher and original retirement scope.
+def _root_role_case(  # noqa: C901, PLR0911, PLR0912, PLR0915 -- One finite case dispatcher and original retirement scope.
     module: _InstalledRoleControl,
     case: str,
     fence: _RootRoleFence,
@@ -8616,6 +10085,20 @@ def _root_role_case(  # noqa: C901, PLR0912 -- One finite case dispatcher and or
     *,
     app_python: Path | None = None,
 ) -> dict[str, Any]:
+    if case == "p6-native-engine-prerequisite":
+        report = module.run_p6_native_engine_prerequisite()
+        if report.get("observations", {}).get("cleanup") != "COMPLETE":
+            _write_json(ROOT.parent.parent / "p6-engine-prerequisite.partial.json", report)
+            raise InfraError("P6 native engine cleanup debt")
+        fence.retire(scope, capabilities=True)
+        return report
+    if case == "p6-native-image-build":
+        report = module.run_p6_native_image_build()
+        if report.get("observations", {}).get("cleanup") != "COMPLETE":
+            _write_json(ROOT.parent.parent / "p6-image-role.partial.json", report)
+            raise InfraError("P6 native image cleanup debt")
+        fence.retire(scope, capabilities=True)
+        return report
     if case == "p6-native-capabilities":
         report = module.run_p6_native_capabilities()
         if report.get("observations", {}).get("cleanup") != "COMPLETE":
@@ -8697,6 +10180,8 @@ def router_role_inner_main(run: str) -> int:  # noqa: C901, PLR0912, PLR0915 -- 
         job.root_control
         not in {
             "p6-native-capabilities",
+            "p6-native-engine-prerequisite",
+            "p6-native-image-build",
             "sbox-installed-role",
             "sbox-installed-metadata",
             "sbox-installed-gate-read",
@@ -8769,7 +10254,8 @@ def router_role_inner_main(run: str) -> int:  # noqa: C901, PLR0912, PLR0915 -- 
         )
         snapshot_after = (
             check_unpacked(ROOT, files)
-            if job.root_control == "p6-native-capabilities"
+            if job.root_control
+            in {"p6-native-capabilities", "p6-native-engine-prerequisite", "p6-native-image-build"}
             else {"exit": 0, "files": files}
         )
         result = {
@@ -11968,6 +13454,200 @@ def p6_native_capabilities_findings(result: Mapping[str, Any]) -> list[str]:  # 
     return []
 
 
+def p6_native_engine_prerequisite_findings(result: Mapping[str, Any]) -> list[str]:
+    """Judge only the fixed prerequisite; no IMAGE or phase acceptance follows."""
+    failure = ["P6 native engine prerequisite is unconfirmed"]
+    report = result.get("root_control")
+    steps = result.get("steps")
+    if (
+        result.get("machine") != ROUTER_MACHINE
+        or result.get("complete") is not True
+        or type(report) is not dict
+        or type(steps) is not dict
+        or set(steps) != {"snapshot", "root-control", "snapshot-after"}
+        or any(
+            type(step) is not dict or type(step.get("exit")) is not int or step["exit"] != 0
+            for step in steps.values()
+        )
+    ):
+        return failure
+    try:
+        pins = {
+            name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
+            for name in ("linux_gate.py", "linux_si9_root_control.py")
+        }
+        source = {
+            name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
+            for name in (
+                "linux_p6_capabilities.py",
+                "linux_p6_engine_probe.py",
+                "linux_p6_engine_artifacts.py",
+            )
+        }
+    except OSError:
+        return failure
+    if (
+        result.get("root_control_source") != pins
+        or report.get("format") != "linux-gate.root-control.p6-native-engine-prerequisite.v1"
+        or report.get("case") != "p6-native-engine-prerequisite"
+        or report.get("source_sha256") != source
+        or report.get("root_uid") != [0, 0, 0]
+        or report.get("root_gid") != [0, 0, 0]
+        or report.get("machine") != "aarch64"
+        or report.get("python_version") != "3.14.8"
+    ):
+        return failure
+    facts = report.get("observations")
+    if type(facts) is not dict:
+        return failure
+    driver = facts.get("driver")
+    cgroup = facts.get("cgroup")
+    egress = facts.get("egress")
+    if (
+        facts.get("cleanup") != "COMPLETE"
+        or facts.get("namespace_cleanup") != "RETIRED_AFTER_OWNED_DESCENDANTS"
+        or facts.get("private_net") != "CREATED"
+        or facts.get("private_cgroup") != "CREATED"
+        or facts.get("cgroup_cleanup") != {"status": "REMOVED"}
+        or facts.get("engine") != "READY_ARM64"
+        or facts.get("bridge") != "CREATED_INTERNAL_AND_REMOVED"
+        or facts.get("runtime") != "NATIVE_FIXTURE_EXECUTED_AND_REMOVED"
+        or type(driver) is not str
+        or (driver.split("/", 1)[0] not in {"overlay2", "overlayfs"} and driver != "vfs/cgroupfs/2")
+        or type(cgroup) is not dict
+        or cgroup.get("state") != "PRESENT"
+        or cgroup.get("readonly") is not False
+        or type(egress) is not dict
+        or egress.get("state") != "RESPONSE"
+        or egress.get("http_status") != HTTPStatus.OK
+        or "failure" in facts
+    ):
+        return failure
+    return []
+
+
+def p6_native_image_build_findings(result: Mapping[str, Any]) -> list[str]:
+    """Require a fetched, bound IMAGE diagnostic; it never accepts the phase."""
+    failure = ["the P6 native image build or owned output readback is incomplete"]
+    report, steps, transfer = (
+        result.get("root_control"),
+        result.get("steps"),
+        result.get("p6_image_transfer"),
+    )
+    if (
+        result.get("machine") != ROUTER_MACHINE
+        or result.get("complete") is not True
+        or type(report) is not dict
+        or type(steps) is not dict
+        or set(steps) != {"snapshot", "root-control", "snapshot-after"}
+        or any(
+            type(row) is not dict or type(row.get("exit")) is not int or row["exit"] != 0
+            for row in steps.values()
+        )
+        or type(transfer) is not dict
+    ):
+        return failure
+    try:
+        pins = {
+            name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
+            for name in ("linux_gate.py", "linux_si9_root_control.py")
+        }
+        source = {
+            name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
+            for name in (
+                "linux_p6_capabilities.py",
+                "linux_p6_engine_probe.py",
+                "linux_p6_engine_artifacts.py",
+                "linux_p6_image_subject.py",
+            )
+        }
+        facts = report["observations"]
+        image = facts["image"]
+        archive = image["archive"]
+        fetched = transfer["archive"]
+        build = image["build"]
+        logs = transfer["logs"]
+        if type(build) is not dict or set(build) != {"elapsed_ns", "before", "after", "log"}:
+            return failure
+        for point in (build["before"], build["after"]):
+            if (
+                type(point) is not dict
+                or set(point)
+                != {
+                    "load",
+                    "load_scope",
+                    "memory_available_bytes",
+                    "memory_scope",
+                    "disk_available_bytes",
+                    "disk_scope",
+                }
+                or point["load_scope"] != "kernel_getloadavg"
+                or point["memory_scope"] != "proc_meminfo"
+                or point["disk_scope"] != "owned_scratch_statvfs"
+                or type(point["load"]) is not list
+                or len(point["load"]) != 3  # noqa: PLR2004 -- getloadavg returns three intervals.
+                or any(
+                    type(value) not in (int, float) or not math.isfinite(value) or value < 0
+                    for value in point["load"]
+                )
+                or type(point["memory_available_bytes"]) is not int
+                or point["memory_available_bytes"] < 0
+                or type(point["disk_available_bytes"]) is not int
+                or point["disk_available_bytes"] < 0
+            ):
+                return failure
+        if (
+            result["root_control_source"] != pins
+            or report["format"] != "linux-gate.root-control.p6-native-image-build.v1"
+            or report["case"] != "p6-native-image-build"
+            or report["source_sha256"] != source
+            or report["root_uid"] != [0, 0, 0]
+            or report["root_gid"] != [0, 0, 0]
+            or report["machine"] != "aarch64"
+            or report["python_version"] != "3.14.8"
+            or facts["cleanup"] != "COMPLETE"
+            or facts["namespace_cleanup"] != "RETIRED_AFTER_OWNED_DESCENDANTS"
+            or facts["private_net"] != "TEST_CONTAINER_BUILD_ONLY"
+            or facts["private_cgroup"] != "CREATED"
+            or facts["cgroup_cleanup"] != {"status": "REMOVED"}
+            or facts["engine"] != "READY_ARM64"
+            or facts["driver"] != "vfs/cgroupfs/2"
+            or "failure" in facts
+            or type(image) is not dict
+            or set(image)
+            != {"head", "context_sha256", "image_id", "build", "archive", "prune_log_sha256"}
+            or image["head"] != git_head()
+            or re.fullmatch(r"[0-9a-f]{64}", image["context_sha256"]) is None
+            or re.fullmatch(r"sha256:[0-9a-f]{64}", image["image_id"]) is None
+            or type(archive) is not dict
+            or set(archive) != {"name", "size", "sha256"}
+            or archive["name"] != "p6-image.tar"
+            or type(archive["size"]) is not int
+            or not 0 < archive["size"] <= 4 * 1024 * 1024 * 1024
+            or re.fullmatch(r"[0-9a-f]{64}", archive["sha256"]) is None
+            or type(fetched) is not dict
+            or {name: fetched[name] for name in ("name", "size", "sha256")} != archive
+            or fetched["image_id"] != image["image_id"]
+            or type(fetched["path"]) is not str
+            or transfer["format"] != "linux-gate.p6-image-transfer.v1"
+            or transfer["head"] != image["head"]
+            or transfer["run"] != result["router"]["run"]
+            or type(logs) is not dict
+            or set(logs) != {"p6-image-build.log", "p6-image-prune.log"}
+            or type(build["elapsed_ns"]) is not int
+            or build["elapsed_ns"] <= 0
+            or type(build["log"]) is not dict
+            or set(build["log"]) != {"name", "sha256"}
+            or build["log"]["name"] != "p6-image-build.log"
+            or logs["p6-image-build.log"]["sha256"] != build["log"]["sha256"]
+            or logs["p6-image-prune.log"]["sha256"] != image["prune_log_sha256"]
+        ):
+            return failure
+    except (OSError, KeyError, TypeError, ValueError):
+        return failure
+    return []
+
+
 def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None) -> int:
     """A finite component report, never an accepted pytest leg or full phase."""
     link = link or RouterLink.default(job.target)
@@ -11991,7 +13671,11 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
         )
         return EXIT_INFRA
     findings = (
-        p6_native_capabilities_findings(result or {})
+        p6_native_image_build_findings(result or {})
+        if job.root_control == "p6-native-image-build"
+        else p6_native_engine_prerequisite_findings(result or {})
+        if job.root_control == "p6-native-engine-prerequisite"
+        else p6_native_capabilities_findings(result or {})
         if job.root_control == "p6-native-capabilities"
         else _trade_portal_control_module().findings(
             result or {},
@@ -12065,7 +13749,12 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
             if findings
             else (
                 "DIAGNOSTIC_NOT_QUALIFYING"
-                if job.root_control == "p6-native-capabilities"
+                if job.root_control
+                in {
+                    "p6-native-capabilities",
+                    "p6-native-engine-prerequisite",
+                    "p6-native-image-build",
+                }
                 else "NATIVE_TRADE_PORTAL_CONTROL_ONLY"
                 if job.root_control == "core-trade-portal"
                 else "NATIVE_CORE_TRADE_COMPONENT_ONLY"
@@ -12098,8 +13787,13 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
             "target": target_record(link.target),
             "namespace_removed": removed,
             **(
-                {"head": git_head(), "native_case": "p6-native-capabilities"}
-                if job.root_control == "p6-native-capabilities"
+                {"head": git_head(), "native_case": job.root_control}
+                if job.root_control
+                in {
+                    "p6-native-capabilities",
+                    "p6-native-engine-prerequisite",
+                    "p6-native-image-build",
+                }
                 else {}
             ),
             "pytest_leg_accepted": False,
@@ -12122,6 +13816,8 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
     """One router job: run it (``_router_run``) and judge its result strictly."""
     if job.root_control in {
         "p6-native-capabilities",
+        "p6-native-engine-prerequisite",
+        "p6-native-image-build",
         "sbox-installed-role",
         "sbox-installed-metadata",
         "sbox-installed-gate-read",
@@ -12227,6 +13923,8 @@ def _parser() -> argparse.ArgumentParser:
         choices=(
             "si9-fd3",
             "p6-native-capabilities",
+            "p6-native-engine-prerequisite",
+            "p6-native-image-build",
             "sbox-installed-role",
             "sbox-installed-metadata",
             "sbox-installed-gate-read",

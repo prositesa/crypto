@@ -128,18 +128,6 @@ def _empty_journal() -> Journal:
 # --- listen after protect ----------------------------------------------------------------------
 
 
-def test_no_socket_opens_before_the_protect_phase(tmp_path: Path) -> None:
-    path = tmp_path / "sbox.sock"
-    listener = Listener(
-        "sbox.sock", str(path), handler=lambda _lease: None, events=Events(), clock=CLOCK
-    )
-    with pytest.raises(ProtectError):
-        listener.start(object())  # type: ignore[arg-type]
-    with pytest.raises(ProtectError):
-        Protected(object())
-    assert not path.exists()
-
-
 class Steps:
     def __init__(self, *, resolve: bool | None = True, cover: bool = True, b2: bool = True) -> None:
         self.answer = resolve

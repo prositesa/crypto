@@ -39,6 +39,7 @@ from trader_domain.brain_ids import (
 from trader_domain.canonical_json import canonical_bytes, content_id, loads_strict
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.manage_review import ManagementPackedPosition
+from trader_domain.management_horizon import ManagementTime as _ManagementTime
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venues import InstrumentKey
 
@@ -49,7 +50,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
 ManagementUnknown = Literal["UNKNOWN"]
 ManagementVersion = Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
-ManagementTime = Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
+ManagementTime = _ManagementTime
 ManagementTradeRef = Annotated[StrictStr, Field(pattern=r"^trd_[0-9A-HJKMNP-TV-Z]{26}$")]
 
 

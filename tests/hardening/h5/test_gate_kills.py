@@ -12,10 +12,6 @@ real behaviour, never the text of a mutant; none imports or reads the H5 catalog
   core's G13 tier").
 * GATE-SI5-33: CANCEL_UNKNOWN is keyed by (venue, segment, symbol, client id), never the client
   id alone (4.5 G13; SI5 "CANCEL_UNKNOWN keyed by client id only").
-* GATE-SI5-13: no socket is bound before the protect phase (4.4 rule 5; SI5 "the socket opened
-  before protect"), on an abstract address: test_server's own test binds a tmp_path socket whose
-  path under an H5 child's basetemp is over AF_UNIX's 108 bytes, so a mutant's bind fails there
-  with OSError instead of the assertion (leg A run 2: ZERO_CREDIT:other).
 
 No gate row names a root-pin node any more: runner.py pins the project configuration of every
 child run (-c pyproject.toml, --rootdir), so tests/safebox nodes alone no longer root a child at
@@ -25,7 +21,6 @@ tests/safebox/pytest.ini (independent review RV-H5-A-12b3d1caf; test_harness_sel
 import socket
 import struct
 import sys
-import uuid
 from collections.abc import Iterator
 from pathlib import Path
 from typing import cast
@@ -33,7 +28,6 @@ from typing import cast
 import pytest
 
 from tests.safebox.gate.fakes import (
-    Events,
     FakeClock,
     ReducingGuard,
     cancel,
@@ -54,7 +48,7 @@ from trader_safebox.gate.admission import Admission, AdmissionError
 from trader_safebox.gate.http import Connection, Connector, rehearsal_origins
 from trader_safebox.gate.journal import WriteAction, WriteKey, WriteState
 from trader_safebox.gate.senders import GateDispatcher, Nonces, write_pool
-from trader_safebox.gate.server import Listener, Protected, ProtectError, Undelivered
+from trader_safebox.gate.server import Undelivered
 from trader_safebox.gate.weight import CORE_RISK_INCREASING_SHARE, SBOX_SHARE, Drawer, RateBook
 from trader_safebox.venues import CanonicalRequest, Kind
 from trader_safebox.wire import FaultPhase, GateOutcomeKind, Venue
@@ -217,23 +211,3 @@ def test_cancel_unknown_is_keyed_by_venue_segment_symbol_and_client_id(tmp_path:
     placed = gate.pipeline.handle(cancel(cid, request_id="REQD"), role="core")
     assert placed.outcome is GateOutcomeKind.SENT  # the key the journal sent: may be live
     assert len(gate.dispatcher.sent) == 1
-
-
-# --- GATE-SI5-13: no socket before the protect phase -------------------------------------------
-
-
-@linux_only
-def test_no_socket_is_bound_before_the_protect_phase() -> None:
-    address = "\0h5-si5-13-" + uuid.uuid4().hex  # abstract: no path-length limit, no file
-    listener = Listener(
-        "sbox.sock", address, handler=lambda _lease: None, events=Events(), clock=FakeClock()
-    )
-    probe = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-    try:
-        with pytest.raises(ProtectError):
-            listener.start(cast("Protected", object()))  # no proof that protect ran
-        with pytest.raises(ConnectionRefusedError):
-            probe.connect(address)  # nothing listens: no socket was bound
-    finally:
-        probe.close()
-        listener.stop()

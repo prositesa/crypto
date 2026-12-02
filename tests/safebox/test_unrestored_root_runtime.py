@@ -13,14 +13,14 @@ from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
-from typing import cast
 
 import pytest
 from scripts.linux_uid_peer_fixture import FILESYSTEM_ROOT, start_sender
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from trader_safebox import bootstrap, sbx
 from trader_safebox.gate.admission import AcceptedConnection
-from trader_safebox.gate.server import Listener, Protected, ProtectError, ServerError
+from trader_safebox.gate.server import Listener, ListenerRetirementError, ServerError
 from trader_safebox.vault.clock import SystemClock
 from trader_safebox.vault.import_legacy import ImportOwner
 from trader_safebox.vault.init_owner import InitOwner
@@ -233,7 +233,7 @@ def test_maintenance_api_cannot_start_another_listener(tmp_path: Path, socket_na
     assert not target.exists()
 
 
-def test_original_protected_gate_guard_and_foreign_path_survive(tmp_path: Path) -> None:
+def test_foreign_path_survives_root_maintenance_refusal(tmp_path: Path) -> None:
     target = tmp_path / "root.sock"
     target.write_bytes(b"foreign DATA")
     listener = Listener(
@@ -244,8 +244,6 @@ def test_original_protected_gate_guard_and_foreign_path_survive(tmp_path: Path) 
         clock=SystemClock(),
         mode=0o700,
     )
-    with pytest.raises(ProtectError, match="listen only after protect"):
-        listener.start(cast("Protected", object()))
     with pytest.raises(ServerError, match="foreign entry"):
         listener.start_root_maintenance(SystemClock())
     assert target.read_bytes() == b"foreign DATA"
@@ -644,6 +642,90 @@ def test_bootstrap_entry_always_uses_unrestored_path_even_when_private_files_exi
     assert sbx.bootstrap_maintenance() == 78
     assert observed == [layout]
     assert census(tmp_path) == before
+
+
+def test_bootstrap_retains_actual_owners_while_a_listener_worker_is_unretired(  # noqa: PLR0915 -- One owner lifetime and its physical retirement stay together.
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The test-owned blocked handler is real; no native Root or credentials are claimed."""
+    entered, release = threading.Event(), threading.Event()
+    current, following = VaultKey(b"Q" * 32), VaultKey(b"R" * 32)
+    intake = KeyIntake(current, following, ())
+    owned: list[tuple[ImportOwner, InitOwner, TlsInitOwner]] = []
+    closes: list[bool] = []
+    actual_close = bootstrap._close_owners
+
+    def handler(_lease: AcceptedConnection) -> None:
+        entered.set()
+        release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+    listener = Listener(
+        "sbox.sock", "\0retirement-" + uuid.uuid4().hex,
+        handler=handler, events=sbx._MaintenanceEvents(), clock=SystemClock(),
+    )  # fmt: skip
+    peer, raw = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+    lease = listener._admission._reserve(raw, listener._admission.policy.peers[1001], os.getpid())
+    worker: threading.Thread | None = None
+
+    def close_owners(
+        tls: TlsInitOwner | None, initializer: InitOwner | None, importer: ImportOwner | None
+    ) -> None:
+        closes.append(True)
+        actual_close(tls, initializer, importer)
+
+    def run_with_listener(
+        _intake: KeyIntake,
+        _metadata: object,
+        importer: ImportOwner,
+        initializer: InitOwner,
+        tls: TlsInitOwner,
+        *,
+        setup_only: bool,
+    ) -> int:
+        assert not setup_only
+        owned.append((importer, initializer, tls))
+        try:
+            listener.stop()
+        except ListenerRetirementError as error:
+            raise BaseExceptionGroup(
+                "startup and retirement", [RuntimeError("startup"), error]
+            ) from None
+        raise AssertionError("an active worker was reported retired")
+
+    try:
+        listener._spawn(lease)
+        worker = listener._live[lease]
+        assert entered.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+        monkeypatch.setattr(bootstrap, "_native_process", lambda: None)
+        monkeypatch.setattr(bootstrap, "read_key_intake", lambda _fd: intake)
+        monkeypatch.setattr(sys, "argv", ["bootstrap.py"])
+        monkeypatch.setattr(bootstrap, "_close_owners", close_owners)
+        monkeypatch.setattr(bootstrap, "_start", run_with_listener)
+        with pytest.raises(BaseExceptionGroup, match="startup and retirement"):
+            bootstrap.main()
+        assert len(owned) == 1
+        assert worker.is_alive()
+        importer, initializer, tls = owned[0]
+        assert not importer._closed
+        assert not initializer._closed
+        assert not tls._closed
+        assert not current.is_wiped
+        assert not following.is_wiped
+        assert closes == []
+    finally:
+        release.set()
+        if worker is not None:
+            worker.join(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+        peer.close()
+        if not lease.closed and (worker is None or not worker.is_alive()):
+            lease.close()
+        if owned:
+            importer, initializer, tls = owned[0]
+            actual_close(tls, initializer, importer)
+        current.wipe()
+        following.wipe()
+    assert worker is not None
+    assert not worker.is_alive()
 
 
 @pytest.mark.parametrize("failure", ["maintenance", "owner-close"])

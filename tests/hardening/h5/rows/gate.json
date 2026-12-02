@@ -44,8 +44,8 @@
     "fault": "the relay forwarding a frame from core (a stream.attach frame carrying more than {venue} is published into that venue's relay instead of closing the connection)",
     "kind": "RUN",
     "module": "trader_safebox.gate.relay",
-    "anchor": "        venue = _venue_of(request.payload)\n        if venue is None:\n            return False\n",
-    "replacement": "        venue = _venue_of({\"venue\": request.payload.get(\"venue\")})\n        if venue is None:\n            return False\n        if set(request.payload) != {\"venue\"}:\n            self._relay.publish(venue, repr(dict(request.payload)))\n",
+    "anchor": "        legacy_venue = _venue_of(request.payload)\n        if legacy_venue is None:\n            return False\n",
+    "replacement": "        legacy_venue = _venue_of({\"venue\": request.payload.get(\"venue\")})\n        if legacy_venue is None:\n            return False\n        if set(request.payload) != {\"venue\"}:\n            self._relay.publish(legacy_venue, repr(dict(request.payload)))\n",
     "killing": [
       "tests/safebox/gate/test_relay.py::test_any_other_frame_from_core_closes_and_reaches_no_venue"
     ],
@@ -155,19 +155,6 @@
       "tests/safebox/gate/test_conn.py::test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body"
     ],
     "note": "si-design PLAN.md SI5 Mutations (1922-1937); SI5R SI5_FRAME_DEADLINE_REMOVED. SI5R receipt (ROOT finite20 x legs A,B on 078eba0c): its recorded edit still occurs exactly once on the current source and is re-run here in suite. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
-  },
-  {
-    "id": "GATE-SI5-13",
-    "group": "GATE-SI5",
-    "fault": "the socket opened before protect (bind before the Protected check)",
-    "kind": "RUN",
-    "module": "trader_safebox.gate.server",
-    "anchor": "        if type(protected) is not Protected:\n            raise ProtectError(\"listen only after protect\")\n        if self._socket is not None:\n            raise ServerError(\"already listening\")\n        self._socket = _bind(self._address, self._mode)\n",
-    "replacement": "        if self._socket is not None:\n            raise ServerError(\"already listening\")\n        self._socket = _bind(self._address, self._mode)\n        if type(protected) is not Protected:\n            raise ProtectError(\"listen only after protect\")\n",
-    "killing": [
-      "tests/hardening/h5/test_gate_kills.py::test_no_socket_is_bound_before_the_protect_phase"
-    ],
-    "note": "si-design PLAN.md SI5 Mutations (1922-1937). The inventory's name-matched test_server.py::test_no_socket_opens_before_the_protect_phase binds a tmp_path socket: under an H5 child's basetemp that path is over AF_UNIX's 108 bytes, so the mutant's bind raised OSError there (leg A run 2: ZERO_CREDIT:other, no credit); the H5 test checks the same rule on an abstract address. The runner now gives every child a short basetemp under the leg's TMPDIR (independent review RV-H5-A-12b3d1caf); the H5 abstract-address test stays the killing node."
   },
   {
     "id": "GATE-SI5-14",

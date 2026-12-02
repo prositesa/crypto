@@ -4442,6 +4442,18 @@ def _public_git_data(
         raise AssertionError("DATA_UNEXPECTED_GIT_OR_ARCHIVE_DISPATCH")
 
     monkeypatch.setattr(gate, "_role_git_bytes", data)
+
+    def batch(rows: tuple[tuple[str, str, str], ...]) -> dict[str, bytes]:
+        source = {}
+        for name, _mode, oid in rows:
+            content = gate._role_git_bytes("cat-file", "blob", oid)
+            blob = b"blob " + str(len(content)).encode("ascii") + b"\0" + content
+            if hashlib.sha1(blob, usedforsecurity=False).hexdigest() != oid:
+                raise gate.InfraError("public source immutable OID changed")
+            source[name] = content
+        return source
+
+    monkeypatch.setattr(gate, "_public_git_batch", batch)
     return seen, blobs
 
 

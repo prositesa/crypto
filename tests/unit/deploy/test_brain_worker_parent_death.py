@@ -464,10 +464,12 @@ def test_native_worker_parent_death_guard_in_isolated_coordinator(case: str) -> 
 
 def _lost_birth_coordinator() -> dict[str, object]:
     evidence: dict[str, object] = {}
-    with pytest.raises(
-        RuntimeError, match=r"^OWNED_BIRTH_REPORT_LOST_BEFORE_REGISTRATION$"
-    ) as lost:
+    with pytest.raises(RuntimeError) as lost:
         _scenario("alive", lost_birth=True, evidence=evidence)
+    assert (type(lost.value), lost.value.args) == (
+        RuntimeError,
+        ("OWNED_BIRTH_REPORT_LOST_BEFORE_REGISTRATION",),
+    )
     assert evidence.pop("original_error", None) is lost.value
     assert evidence["unregistered_worker"] is True
     adopted = evidence["adopted"]

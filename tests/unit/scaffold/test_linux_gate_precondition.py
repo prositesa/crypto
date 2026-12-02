@@ -753,6 +753,8 @@ def test_declarations_are_closed_literals_read_from_the_packed_bytes() -> None:
             control.GATE_READ_CASE,
             control.GATE_WRITE_CASE,
             "p6-native-capabilities",
+            "p6-native-engine-prerequisite",
+            "p6-native-image-build",
             gate.BRAIN_COMPOSED_NATIVE_CASE,
             gate.BRAIN_SIGNIN_TTL_NATIVE_CASE,
         }
@@ -776,6 +778,8 @@ def test_declarations_are_closed_literals_read_from_the_packed_bytes() -> None:
         "container": {"TRADER_TEST"},
         "credentials": {"ROOT"},
     }
+    for case in ("p6-native-engine-prerequisite", "p6-native-image-build"):
+        assert loaded[case] == {"container": {"TRADER_TEST"}, "credentials": {"ROOT"}}
     assert gate._precondition_declaration_sha256(packed) == gate._precondition_declaration_sha256(
         loaded
     )
@@ -829,6 +833,8 @@ def test_every_dispatched_root_case_is_declared_or_refused_before_its_effects() 
         control.GATE_READ_CASE,
         control.GATE_WRITE_CASE,
         "p6-native-capabilities",
+        "p6-native-engine-prerequisite",
+        "p6-native-image-build",
         gate.BRAIN_COMPOSED_NATIVE_CASE,
         gate.BRAIN_SIGNIN_TTL_NATIVE_CASE,
         gate.RELEASE_NATIVE_CASE,
@@ -994,7 +1000,7 @@ def test_healthy_role_and_control_census_are_read_only_and_closed() -> None:
     assert inner["raw"]["container"] == census["raw"]["container"]
     raw = gate._role_canonical(inner)
     assert gate.precondition_census_problems("control", raw) == inner
-    assert len(raw) <= gate.PRECONDITION_CENSUS_LIMIT
+    assert len(raw) <= 4096
     _closed_once(linux)
 
 
@@ -1465,6 +1471,16 @@ def s2(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> _S2:
             raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
         return git[arguments]
 
+    def git_batch(rows: tuple[tuple[str, str, str], ...]) -> dict[str, bytes]:
+        source = {}
+        for name, _mode, oid in rows:
+            data = git_data("cat-file", "blob", oid)
+            blob = b"blob " + str(len(data)).encode("ascii") + b"\0" + data
+            if hashlib.sha1(blob, usedforsecurity=False).hexdigest() != oid:
+                raise gate.InfraError("public source immutable OID changed")
+            source[name] = data
+        return source
+
     router = _Router((0, "Warning: notice\n" + run_program(FakeLinux())[0]))
 
     def courier(
@@ -1490,6 +1506,7 @@ def s2(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> _S2:
         return True
 
     monkeypatch.setattr(gate, "_role_git_bytes", git_data)
+    monkeypatch.setattr(gate, "_public_git_batch", git_batch)
     monkeypatch.setattr(gate, "snapshot_files", lambda _root: list(PACKED))
     monkeypatch.setattr(gate, "venv_key", lambda _root: KEY)
     monkeypatch.setattr(gate, "_root_role_cache", lambda: tmp_path / "cache")
@@ -1577,7 +1594,7 @@ def _record(s2: _S2) -> dict[str, Any]:
     raw = (s2.run_dir / gate.PRECONDITION_EVIDENCE).read_bytes()
     record = json.loads(raw)
     assert raw == gate._role_canonical(record) + b"\n"
-    assert len(raw) <= gate.PRECONDITION_RECORD_LIMIT
+    assert len(raw) <= 8192
     return dict(record)
 
 
@@ -2035,7 +2052,7 @@ def _printed(capsys: pytest.CaptureFixture[str]) -> dict[str, Any]:
     assert len(lines) == 1
     record = json.loads(lines[0])
     assert lines[0].encode("ascii") == gate._role_canonical(record)
-    assert len(lines[0]) <= gate.PRECONDITION_RECORD_LIMIT
+    assert len(lines[0]) <= 8192
     return dict(record)
 
 

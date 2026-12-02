@@ -22,7 +22,7 @@ from trader_safebox.gate import rootsock
 from trader_safebox.gate.server import ServerError
 from trader_safebox.ledger import Ledger, LedgerError, LedgerKind
 from trader_safebox.vault import init_owner as owner_module
-from trader_safebox.vault.errors import VaultFileAbsentError
+from trader_safebox.vault.errors import VaultUnavailableError
 from trader_safebox.vault.filekeys import FileKeys
 from trader_safebox.vault.filevault import FileVault
 from trader_safebox.vault.init_owner import (
@@ -308,15 +308,70 @@ def test_init_writes_the_genesis_then_the_binding_and_answers_bound(
     assert payload["format"] == "trader.sbox-init-result.v1"
 
 
-def test_a_missing_vault_is_refused_and_nothing_is_created(
+def test_first_empty_state_uses_real_vault_create_genesis_binding_and_restart(
     tmp_path: Path, records: Records
 ) -> None:
     state = tmp_path / "state"
     state.mkdir(mode=0o700)
     state.chmod(0o700)
-    with pytest.raises(VaultFileAbsentError):
+    material = keys()
+    held = held_of(records)
+    first = initialize(held, material, state=state, uid=os.getuid(), clock=ManualClock(7))
+    vault = FileVault.open(
+        str(state), material, expected_uid=os.getuid(), namespace="trader", clock=ManualClock(8)
+    )
+    assert first.vault_generation == vault.generation() == 2
+    assert read_binding(vault) == binding_for(records.intent, first.sbox_db_genesis_sha256)
+    ledger = Ledger(state / "sbox.db", clock=ManualClock(9), create=False)
+    try:
+        row = ledger.first_row()
+        assert row is not None
+        assert row.kind == "SBOX_INIT"
+        assert row.sha256 == first.sbox_db_genesis_sha256
+        assert ledger.head()[0] == 2
+    finally:
+        ledger.close()
+    resumed = initialize(held, material, state=state, uid=os.getuid(), clock=ManualClock(11))
+    assert resumed == first
+    assert vault.generation() == 2
+
+
+@pytest.mark.parametrize("history", ["sbox.db", "sbox.db-wal", "vault.tv1.prev", "partial.tmp"])
+def test_missing_vault_with_state_history_is_never_recreated(
+    tmp_path: Path, records: Records, history: str
+) -> None:
+    state = tmp_path / "state"
+    state.mkdir(mode=0o700)
+    state.chmod(0o700)
+    retained = state / history
+    retained.write_bytes(b"public partial initialization")
+    with pytest.raises(InitRefusedError, match="init absent vault has state history"):
         initialize(held_of(records), keys(), state=state, uid=os.getuid(), clock=ManualClock(7))
-    assert sorted(item.name for item in state.iterdir()) == []
+    assert retained.read_bytes() == b"public partial initialization"
+    assert not (state / "vault.tv1").exists()
+
+
+@pytest.mark.parametrize("damage", ["wrong-key", "corrupt"])
+def test_first_init_never_recreates_existing_unreadable_vault(
+    tmp_path: Path, records: Records, monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    state = tmp_path / "state"
+    material = keys()
+    imported(state, material)
+    if damage == "corrupt":
+        (state / "vault.tv1").write_bytes(b"public malformed ciphertext")
+    else:
+        material = keys(b"W")
+    before = (state / "vault.tv1").read_bytes()
+
+    def forbidden_create(*_args: object, **_kwargs: object) -> None:
+        pytest.fail("existing ciphertext must never be recreated")
+
+    monkeypatch.setattr(FileVault, "create", forbidden_create)
+    with pytest.raises(VaultUnavailableError):
+        initialize(held_of(records), material, state=state, uid=os.getuid(), clock=ManualClock(7))
+    assert (state / "vault.tv1").read_bytes() == before
+    assert not (state / "sbox.db").exists()
 
 
 def test_an_existing_ledger_of_another_genesis_is_never_overwritten(

@@ -906,6 +906,7 @@ class ProductionExecutionBootstrap:
                 waiter=waiter,
                 policy=config.policy,
                 exchange_time=bundle.exchange_time,
+                native_source=source,
             )
         finally:
             # No transport can be released while its native constructor still borrows it.

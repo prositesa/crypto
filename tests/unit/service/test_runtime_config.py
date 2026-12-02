@@ -1,7 +1,9 @@
 """Original native configuration history is DATA, not current LIVE authority."""
 
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Event
 
 import pytest
 
@@ -12,6 +14,7 @@ from tests.unit.service.test_app import settings_at
 from tests.unit.store.test_native_configuration import _seed_data
 from trader.admin.native_configuration import ConfigurationHistoryAbsentError
 from trader.config.keys import EXEC_GATE_READ_TIMEOUT_MS
+from trader.store.connection import WriterConnection
 from trader.store.repos.configuration import ConfigurationUnavailableError
 from trader.sys.service.runtime_config import (
     NativeRuntimeConfiguration,
@@ -91,3 +94,133 @@ def test_configuration_history_cannot_block_the_event_loop(tmp_path: Path) -> No
                 NativeRuntimeConfiguration(settings, current.runtime, current.durable)
 
         asyncio.run(attempt())
+
+
+def test_original_full_configuration_has_a_current_generation_at_startup(tmp_path: Path) -> None:
+    """A current read is DATA only; the fixture is not authenticated HUMAN ingress."""
+    database = tmp_path / "database"
+    database.mkdir(mode=0o700)
+    settings = settings_at(tmp_path / "configuration")
+    document = row(EXEC_GATE_READ_TIMEOUT_MS, "5000")
+    with handoff_rig(database) as current:
+        current.runtime.core_writer.call(
+            lambda writer: _seed_data(writer, document, current.runtime.clock),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
+        before = current.durable.repository.financial_snapshot()
+        config = NativeRuntimeConfiguration(settings, current.runtime, current.durable)
+        try:
+            config.bind(current.durable.repository)
+            root = current.durable.repository._capture_root()
+            deadline = current.runtime.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+            _method, actual = config.read_for(
+                current.durable.repository, root, RiskBook.LIVE, deadline_ns=deadline
+            )
+            assert actual.get(EXEC_GATE_READ_TIMEOUT_MS) == 5000
+            assert actual.versions[EXEC_GATE_READ_TIMEOUT_MS.name] == document.version
+            assert current.durable.repository.financial_snapshot() == before
+        finally:
+            config.close()
+
+
+def test_clock_root_update_alone_keeps_original_configuration_current(tmp_path: Path) -> None:
+    """A changed clock Root is not a configuration mutation or LIVE authorization."""
+    database = tmp_path / "database"
+    database.mkdir(mode=0o700)
+    settings = settings_at(tmp_path / "configuration")
+    document = row(EXEC_GATE_READ_TIMEOUT_MS, "5000")
+    with handoff_rig(database) as current:
+        current.runtime.core_writer.call(
+            lambda writer: _seed_data(writer, document, current.runtime.clock),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
+        config = NativeRuntimeConfiguration(settings, current.runtime, current.durable)
+        try:
+            repository = current.durable.repository
+            config.bind(repository)
+            root = repository._capture_root()
+            repository.clock_source().invalidate()
+            assert repository._capture_root() is not root
+            deadline = current.runtime.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+            _method, actual = config.read_for(repository, root, RiskBook.LIVE, deadline_ns=deadline)
+            assert actual.get(EXEC_GATE_READ_TIMEOUT_MS) == 5000
+        finally:
+            config.close()
+
+
+def test_new_original_config_or_expired_horizon_never_returns_stale_settings(
+    tmp_path: Path,
+) -> None:
+    database = tmp_path / "database"
+    database.mkdir(mode=0o700)
+    settings = settings_at(tmp_path / "configuration")
+    with handoff_rig(database) as current:
+        owner = current.runtime.core_writer
+        document = row(EXEC_GATE_READ_TIMEOUT_MS, "5000")
+        owner.call(
+            lambda writer: _seed_data(writer, document, current.runtime.clock),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
+        config = NativeRuntimeConfiguration(settings, current.runtime, current.durable)
+        try:
+            repository = current.durable.repository
+            config.bind(repository)
+            root = repository._capture_root()
+            now = current.runtime.clock.monotonic_ns()
+            deadline = now + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+            with pytest.raises(
+                ConfigurationUnavailableError, match="CONFIGURATION_CURRENT_GENERATION_UNAVAILABLE"
+            ):
+                config.read_for(repository, root, RiskBook.LIVE, deadline_ns=now)
+            _method, actual = config.read_for(repository, root, RiskBook.LIVE, deadline_ns=deadline)
+            assert actual.get(EXEC_GATE_READ_TIMEOUT_MS) == 5000
+            changed = row(EXEC_GATE_READ_TIMEOUT_MS, "6000", version=2)
+            owner.call(
+                lambda writer: _seed_data(writer, changed, current.runtime.clock),
+                wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            )
+            with pytest.raises(
+                ConfigurationUnavailableError, match="CONFIGURATION_CURRENT_GENERATION_UNAVAILABLE"
+            ):
+                config.read_for(repository, root, RiskBook.LIVE, deadline_ns=deadline)
+        finally:
+            config.close()
+
+
+def test_busy_core_writer_keeps_current_configuration_unavailable(tmp_path: Path) -> None:
+    database = tmp_path / "database"
+    database.mkdir(mode=0o700)
+    settings = settings_at(tmp_path / "configuration")
+    with handoff_rig(database) as current:
+        owner = current.runtime.core_writer
+        document = row(EXEC_GATE_READ_TIMEOUT_MS, "5000")
+        owner.call(
+            lambda writer: _seed_data(writer, document, current.runtime.clock),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
+        config = NativeRuntimeConfiguration(settings, current.runtime, current.durable)
+        entered, release = Event(), Event()
+
+        def hold(_writer: WriterConnection) -> None:
+            entered.set()
+            assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+        try:
+            repository = current.durable.repository
+            config.bind(repository)
+            root = repository._capture_root()
+            deadline = current.runtime.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+            with ThreadPoolExecutor(max_workers=1) as executor:
+                future = executor.submit(owner.call, hold)
+                try:
+                    assert entered.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    with pytest.raises(
+                        ConfigurationUnavailableError,
+                        match="CONFIGURATION_CURRENT_GENERATION_UNAVAILABLE",
+                    ):
+                        config.read_for(repository, root, RiskBook.LIVE, deadline_ns=deadline)
+                finally:
+                    release.set()
+                future.result(timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+        finally:
+            config.close()

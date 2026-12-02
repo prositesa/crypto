@@ -179,7 +179,7 @@ def make_packet(
     )
     return RecoveredRiskPacket(
         request=request,
-        expected=AdmissionStamp(request.book, 0, GENESIS_HASH) if expected is None else expected,
+        expected=AdmissionStamp(request.book, 0, "0" * 64) if expected is None else expected,
         current=request.position,
         current_evidence_ref=request.scope.evidence_ref,
         core_utc_ns=300,
@@ -634,7 +634,7 @@ def test_recovered_inputs_hash_retains_actual_position_and_separate_clock_readin
     assert legacy_answer.verdict.reason_codes == (RiskCode.STATE_NOT_RESTORED,)
     expected_packet = {
         "request": request,
-        "expected": {"book": RiskBook.PAPER, "revision": 0, "audit_head": GENESIS_HASH},
+        "expected": {"book": RiskBook.PAPER, "revision": 0, "audit_head": "0" * 64},
         "current": {
             "trade_ref": request.position.trade_ref,
             "position": request.position.position,
@@ -761,7 +761,7 @@ def test_recovered_request_cannot_be_used_as_an_entry_recheck() -> None:
     request = make_request()
     with pytest.raises(InvalidCommit):
         # Deliberately pass the wrong request kind at the public codec boundary.
-        _request(RecheckRequest(request, GENESIS_HASH))  # type: ignore[arg-type]
+        _request(RecheckRequest(request, "0" * 64))  # type: ignore[arg-type]
 
 
 def test_recovered_unit_cannot_change_risk_state() -> None:

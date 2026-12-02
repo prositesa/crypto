@@ -140,6 +140,27 @@ TRADE_DISPLAY_GUARDED_BRANCHES: Final = frozenset(
     {("src/trader/adapters/binance/parse_market_rest.py", "parse_trade_tickers_24h")}
 )
 
+RECOVERY_GUARDED_BRANCHES: Final = frozenset(
+    {
+        (
+            "src/trader/sys/service/recon_runtime.py",
+            "NativeLocalStateSource.observe_account_positions",
+        ),
+        ("src/trader_domain/recovered_primary.py", "RecoveredAccountProtection.covers"),
+        ("src/trader/store/repos/primary_recovery.py", "_decode_account_clock_receipts"),
+        ("src/trader/store/repos/primary_recovery.py", "_record_account_clock_receipts"),
+        (
+            "src/trader/sys/service/recovered_management.py",
+            "RecoveredManagementPackSource.__init__",
+        ),
+    }
+)
+
+SESSION_STREAM_GUARDED_BRANCHES: Final = frozenset(
+    {("src/trader/adapters/binance/user_stream.py", "_decode_user_frame")}
+)
+
+
 GUARDED_BRANCHES: Final = (
     frozenset(
         {
@@ -166,6 +187,8 @@ GUARDED_BRANCHES: Final = (
     )
     | NATIVE_PAPER_GUARDED_BRANCHES
     | TRADE_DISPLAY_GUARDED_BRANCHES
+    | RECOVERY_GUARDED_BRANCHES
+    | SESSION_STREAM_GUARDED_BRANCHES
 )
 # VEN-2: the vocabulary modules, where a total table may be built by iterating the enum.
 ITERATION_FILES: Final = frozenset(
@@ -1134,7 +1157,14 @@ def test_the_typed_margin_model_registry_is_exact_and_has_one_native_branch() ->
     assert len(found) == 1
     assert _margin_comparison(next(iter(found)), "model", frozenset({"BYBIT_LINEAR", "OKX_SWAP"}))
     assert (
-        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 19
+        len(
+            GUARDED_BRANCHES
+            - NATIVE_PAPER_GUARDED_BRANCHES
+            - TRADE_DISPLAY_GUARDED_BRANCHES
+            - RECOVERY_GUARDED_BRANCHES
+            - SESSION_STREAM_GUARDED_BRANCHES
+        )
+        == 19
     )
 
 
@@ -1276,7 +1306,13 @@ _WRITE_BRANCH_SOURCE = (
 
 
 def test_e1_write_registration_preserves_all_fifteen_original_guarded_sites() -> None:
-    assert (GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) - {
+    assert (
+        GUARDED_BRANCHES
+        - NATIVE_PAPER_GUARDED_BRANCHES
+        - TRADE_DISPLAY_GUARDED_BRANCHES
+        - RECOVERY_GUARDED_BRANCHES
+        - SESSION_STREAM_GUARDED_BRANCHES
+    ) - {
         (_OUTCOMES, "_write_rejection"),
         (_EXEC_MACHINE, "_algo_binance_queries"),
         ("src/trader_domain/binance_write.py", "_number"),
@@ -1299,7 +1335,14 @@ def test_e1_write_registration_preserves_all_fifteen_original_guarded_sites() ->
         ("src/trader_domain/market_models.py", "stream_host_for"),
     }
     assert (
-        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 19
+        len(
+            GUARDED_BRANCHES
+            - NATIVE_PAPER_GUARDED_BRANCHES
+            - TRADE_DISPLAY_GUARDED_BRANCHES
+            - RECOVERY_GUARDED_BRANCHES
+            - SESSION_STREAM_GUARDED_BRANCHES
+        )
+        == 19
     )
     assert {name for label, name in BINANCE_SCOPED_MAPPINGS if label == _OUTCOMES} == {
         "WRITE_REJECTED_EXTRA",
@@ -1400,10 +1443,20 @@ def test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one() ->
         seen.update((label, scope) for scope, _, _ in _branches(tree))
     assert GUARDED_BRANCHES - seen == set()
     assert {
+        ("src/trader/adapters/binance/user_stream.py", "_decode_user_frame")
+    } == SESSION_STREAM_GUARDED_BRANCHES
+    assert {
         ("src/trader/adapters/binance/parse_market_rest.py", "parse_trade_tickers_24h")
     } == TRADE_DISPLAY_GUARDED_BRANCHES
     assert (
-        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 19
+        len(
+            GUARDED_BRANCHES
+            - NATIVE_PAPER_GUARDED_BRANCHES
+            - TRADE_DISPLAY_GUARDED_BRANCHES
+            - RECOVERY_GUARDED_BRANCHES
+            - SESSION_STREAM_GUARDED_BRANCHES
+        )
+        == 19
     )  # 15 retained original sites + E2 algo query + three native write helpers
 
 
@@ -1551,6 +1604,8 @@ def test_e2_query_registration_preserves_all_remaining_prior_guarded_sites() -> 
             GUARDED_BRANCHES
             - NATIVE_PAPER_GUARDED_BRANCHES
             - TRADE_DISPLAY_GUARDED_BRANCHES
+            - RECOVERY_GUARDED_BRANCHES
+            - SESSION_STREAM_GUARDED_BRANCHES
             - {
                 (_EXEC_MACHINE, "_algo_binance_queries"),
                 ("src/trader_domain/binance_write.py", "_number"),
@@ -1728,7 +1783,14 @@ def test_native_paper_guard_rows_are_exact_and_preserve_the_original_twenty() ->
     assert expected == NATIVE_PAPER_GUARDED_BRANCHES
     assert set(_NATIVE_PAPER_GUARD_OPERANDS) == NATIVE_PAPER_GUARDED_BRANCHES
     assert (
-        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 19
+        len(
+            GUARDED_BRANCHES
+            - NATIVE_PAPER_GUARDED_BRANCHES
+            - TRADE_DISPLAY_GUARDED_BRANCHES
+            - RECOVERY_GUARDED_BRANCHES
+            - SESSION_STREAM_GUARDED_BRANCHES
+        )
+        == 19
     )
     assert len(NATIVE_PAPER_GUARDED_BRANCHES) == 17
     assert not any(

@@ -29,8 +29,6 @@ from deploy.router import safebox_state as state
 from deploy.router import supervisor as sup
 from tests.unit.deploy.test_adv12_keyowner import Kernel, OsView
 
-from trader_safebox.gate import peerauth
-
 if TYPE_CHECKING:
     from pathlib import Path
 
@@ -119,24 +117,6 @@ def holds(word: str, *, peer_auth: str = "uid") -> None:
 # --- the bytes ------------------------------------------------------------------------------------
 
 
-def test_bytes_are_the_existing_format1_table_and_complete_for_init() -> None:
-    sbgk, bench = fresh_public(), fresh_public()
-    raw = pins.pins_bytes(sbgk, bench)
-    assert raw == (
-        b'{"format":1,"pins":{"bench":{"container":"trader-workshop","key":"'
-        + bench.encode()
-        + b'"},"sbgk":{"container":"trader-sbox","key":"'
-        + sbgk.encode()
-        + b'"}},"seq":1}'
-    )
-    assert not raw.endswith(b"\n")
-    table = peerauth.parse_held_pins(raw)
-    peerauth.require_init_pins(table)
-    assert peerauth._pins_bytes(table) == raw
-    assert table.seq == 1
-    assert set(state.parse_init_pins(raw)) == {"sbgk", "bench"}
-
-
 @pytest.mark.parametrize(
     ("sbgk", "bench"),
     [("0" * 64, "ab" * 32), ("ab" * 32, "ab" * 32), ("AB" * 32, "cd" * 32), ("ab" * 31, "cd" * 32)],
@@ -180,7 +160,7 @@ def test_pins_sha256_is_over_the_exact_held_bytes_without_lf(
     monkeypatch.setattr(state, "SBOX_UID", os.getuid())
     descriptors: list[int] = []
     try:
-        _releases, _held, intent, _hash, _finished = state._prepare_init(
+        _releases, _mount, _state, _held, intent, _hash, _finished = state._prepare_init(
             BASIS, sup.NativeClock(), descriptors
         )
     finally:

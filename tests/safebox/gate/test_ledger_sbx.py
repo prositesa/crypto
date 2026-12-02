@@ -2,6 +2,7 @@
 
 import dataclasses
 import json
+import socket
 import sqlite3
 import sys
 import tempfile
@@ -25,6 +26,7 @@ from tests.safebox.gate.test_verbs import LooseMove, replace
 from tests.safebox.gate.wirepeer import request_frame, write_frame
 from trader_safebox import sbx, selftest, venues, wire
 from trader_safebox.codes import GuardCode
+from trader_safebox.gate import server as gate_server
 from trader_safebox.gate.clock import ExchangeClocks
 from trader_safebox.gate.journal import Journal, WriteAction, WriteKey, WriteState
 from trader_safebox.gate.server import ProtectError, UnreachableVenues
@@ -261,6 +263,34 @@ class NoB2(UnreachableVenues):
 
     def drawdown_b2(self) -> bool:
         return False
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="Linux sockets and /proc")
+def test_failed_b2_in_actual_serve_prevents_all_listener_binds(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    state, run = tmp_path / "state", tmp_path / "run"
+    state.mkdir()
+    run.mkdir()
+    layout = sbx.Layout(
+        state=state,
+        local_run=run,
+        gate_address="\0si5-peer-" + uuid.uuid4().hex,
+        root_address="\0si5-peer-" + uuid.uuid4().hex,
+    )
+    attempted: list[str] = []
+    actual_bind = gate_server._bind
+
+    def record_bind(address: str, mode: int | None) -> socket.socket:
+        attempted.append(address)
+        return actual_bind(address, mode)
+
+    monkeypatch.setattr(gate_server, "_bind", record_bind)
+    seams = dataclasses.replace(sbx.default_seams(), steps=NoB2())
+    with pytest.raises(ProtectError, match="B2 has not run"):
+        sbx.serve(layout, clock=FakeClock(), boot_id=BOOT_A, stop=threading.Event(), seams=seams)
+    assert attempted == []
+    assert not (run / "status.json").exists()
 
 
 @pytest.mark.skipif(sys.platform != "linux", reason="Linux sockets and /proc")

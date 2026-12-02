@@ -318,6 +318,29 @@ def test_unbound_source16_program_refuses_before_any_courier_effect() -> None:
         linux_trade_portal_control.validate_source({})
 
 
+@pytest.mark.parametrize("changed", [None, "source16", "fixture"])
+def test_current_public_fixture_pins_bind_the_actual_source(changed: str | None) -> None:
+    from scripts import linux_trade_portal_control as control  # noqa: PLC0415 -- Same fixed consumer.
+
+    root = Path(__file__).resolve().parents[3]
+    source = dict.fromkeys(control.EXPORT_SOURCE, b"")
+    for name in (
+        control.SOURCE16_FIXTURE,
+        control.FIXTURE,
+        "scripts/linux_trade_portal_data.py",
+        "deps/locks/dash.lock",
+    ):
+        source[name] = (root / name).read_bytes()
+    if changed is None:
+        control.validate_source(source)
+        return
+    target = control.SOURCE16_FIXTURE if changed == "source16" else control.FIXTURE
+    source[target] += b"\n"
+    with pytest.raises(RuntimeError) as refused:
+        control.validate_source(source)
+    assert refused.value.args == ("TRADE_PORTAL_NATIVE_REFUSED",)
+
+
 def run_native_data_controls(
     directory: Path, data: ModuleType, custody: ModuleType
 ) -> dict[str, int | str]:

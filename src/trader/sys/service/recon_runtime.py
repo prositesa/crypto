@@ -111,7 +111,7 @@ from trader_domain.venue_models import (
     VenueResult,
     VenueScope,
 )
-from trader_domain.venues import InstrumentKey, VenueId
+from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -1862,7 +1862,9 @@ class NativeLocalStateSource:
         ):
             raise NativeReconHeldError("RECON_LOST_PRIMARY_NATIVE_STATUS_CHANNEL_REQUIRED")
         original_profile = actual._source
-        receipt = await gate.write_status(client, self._boot_id, deadline_ns=deadline)
+        receipt = await gate.write_status_scoped(
+            reader.scope, key, client, self._boot_id, deadline_ns=deadline
+        )
         self._check()
         if (
             reader._reader is not gate
@@ -1945,7 +1947,10 @@ class NativeLocalStateSource:
             or (reader.scope.book, reader.scope.venue_id) != (self._book, self._venue)
         ):
             raise NativeReconHeldError("RECON_ORIGINAL_POSITION_RECEPTION_REQUIRED")
-        if self._book is not RiskBook.LIVE or reader.scope.segment is not ContractVenue.USD_M:
+        if self._book is not RiskBook.LIVE or reader.scope.venue_id is not VenueId.BINANCE:
+            return
+        require_binance_segment(reader.scope.segment)
+        if reader.scope.segment is not ContractVenue.USD_M:
             return
         if self._context_identity_reader is _UNBOUND_CONTEXT_IDENTITY:
             self._context_identity_reader = _STARTED_UNBOUND_CONTEXT_IDENTITY
@@ -2130,8 +2135,6 @@ class NativeLocalStateSource:
                     for row in fills
                 )
             )
-            # A status keyed only by a reused client id can describe another order.
-            original = original and not any(order.client_id == client for order in local.orders)
             body = (
                 await self._original_status(key, client, deadline)
                 if original

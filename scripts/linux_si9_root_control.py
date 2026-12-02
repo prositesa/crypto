@@ -269,6 +269,14 @@ ROLE_PRECONDITIONS = types.MappingProxyType(
             ("container", ("TRADER_TEST",)),
             ("credentials", ("ROOT",)),
         ),
+        "p6-native-engine-prerequisite": (
+            ("container", ("TRADER_TEST",)),
+            ("credentials", ("ROOT",)),
+        ),
+        "p6-native-image-build": (
+            ("container", ("TRADER_TEST",)),
+            ("credentials", ("ROOT",)),
+        ),
         "core-trade-portal": (
             ("caps_drop", ("PRESENT",)),
             ("caps_required", ("PRESENT",)),
@@ -2195,6 +2203,96 @@ def run_p6_native_capabilities() -> dict[str, Any]:
         "cap_eff": rows[0].decode("ascii").lower(),
         "observations": observations,
     }
+
+
+def _run_p6_native_engine(case: str) -> dict[str, Any]:  # noqa: PLR0915 -- One owned role lifecycle.
+    """Run one closed engine purpose within the existing Root role lifetime."""
+    require(case in {"p6-native-engine-prerequisite", "p6-native-image-build"})
+    require(sys.platform == "linux" and os.getresuid() == (0, 0, 0))
+    require(os.getresgid() == (0, 0, 0) and os.uname().machine == "aarch64")
+    require(sys.version_info[:3] == (3, 14, 8) and socket.gethostname() == "trader-test")
+    work = Path(__file__).resolve().parent.parent
+    base = work.parent.parent
+    require(base.parent == Path("/scratch/linux-gate-installed-role"))
+    require(work == base / "source/work")
+    require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}", base.name))
+    info = base.lstat()
+    require(stat.S_ISDIR(info.st_mode) and (info.st_uid, info.st_gid) == (0, 0))
+    require(stat.S_IMODE(info.st_mode) == P6_CAPABILITY_MODE)
+    marker = "p6-image-case.json" if case == "p6-native-image-build" else "p6-engine-case.json"
+    expected_marker = json.dumps({"case": case}, sort_keys=True, separators=(",", ":")).encode(
+        "ascii"
+    )
+    require(_role_source_data(base / "payload" / marker) == expected_marker)
+    timer = 3
+    require(str(Path("/proc/self/fd/3").readlink()) == "anon_inode:[timerfd]")
+    paths: tuple[Path, ...] = (
+        work / "scripts/linux_p6_capabilities.py",
+        work / "scripts/linux_p6_engine_probe.py",
+        work / "scripts/linux_p6_engine_artifacts.py",
+    )
+    if case == "p6-native-image-build":
+        paths += (work / "scripts/linux_p6_image_subject.py",)
+    sources = [_role_source_data(path) for path in paths]
+    program = compile(sources[0], str(paths[0]), "exec", dont_inherit=True)
+    namespace = ModuleType("_governed_p6_engine_owner")
+    namespace.__file__ = str(paths[0])
+    exec(program, namespace.__dict__)  # noqa: S102 -- Fixed protected source, compiled first.
+    descriptors: list[int] = []
+    signals = _RoleSignals()
+    try:
+        for name in ("docker-29.10.1.tgz", "buildx-v0.39.1.linux-arm64"):
+            fd = os.open(base / "payload" / name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+            descriptors.append(fd)
+            meta = os.fstat(fd)
+            require(stat.S_ISREG(meta.st_mode) and (meta.st_uid, meta.st_gid) == (0, 0))
+            require(meta.st_nlink == 1 and meta.st_mode & 0o022 == 0)
+        observations = namespace.run_engine(
+            sys.modules[__name__], timer, signals, descriptors[0], descriptors[1], case=case
+        )
+        require(not signals.interrupted)
+        require([_role_source_data(path) for path in paths] == sources)
+        _role_active(timer)
+    finally:
+        primary = sys.exception()
+        signals.retiring = True
+        failures: list[BaseException] = []
+        try:
+            signals.close()
+        except BaseException as error:  # noqa: BLE001 -- Also retire all held public descriptors.
+            failures.append(error)
+        for fd in descriptors:
+            try:
+                os.close(fd)
+            except BaseException as error:  # noqa: BLE001 -- Attempt every held descriptor once.
+                failures.append(error)
+        if failures:
+            raise BaseExceptionGroup(
+                "P6 engine prerequisite cleanup", ([primary] if primary else []) + failures
+            ) from None
+    return {
+        "format": "linux-gate.root-control." + case + ".v1",
+        "case": case,
+        "source_sha256": {
+            path.name: hashlib.sha256(raw).hexdigest()
+            for path, raw in zip(paths, sources, strict=True)
+        },
+        "root_uid": list(os.getresuid()),
+        "root_gid": list(os.getresgid()),
+        "machine": os.uname().machine,
+        "python_version": ".".join(str(value) for value in sys.version_info[:3]),
+        "observations": observations,
+    }
+
+
+def run_p6_native_engine_prerequisite() -> dict[str, Any]:
+    """Fixed native prerequisite, preserving the original case."""
+    return _run_p6_native_engine("p6-native-engine-prerequisite")
+
+
+def run_p6_native_image_build() -> dict[str, Any]:
+    """Fixed IMAGE build diagnostic; never an activation or phase verdict."""
+    return _run_p6_native_engine("p6-native-image-build")
 
 
 def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- One admitted resource lifecycle with distinct fixed purposes.

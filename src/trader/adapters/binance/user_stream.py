@@ -482,24 +482,35 @@ def _segment(decoder: _Decoder, kind: str, frame: Mapping[str, object]) -> Contr
     return None
 
 
-def decode_user_frame(  # noqa: PLR0911 - one answer per decoded kind
+def _decode_user_frame(  # noqa: C901, PLR0911, PLR0912 - one answer per decoded kind
     text: str,
     *,
     scope: VenueScope,
     attribution: Attribution,
     received_mono_ns: int,
     received_utc_ns: int,
+    session_segment: ContractVenue | None,
 ) -> Decoded:
     """One relayed user-data frame as at most one UserEvent of ``scope``'s segment. Pure."""
     try:
+        if session_segment is not None:
+            require_binance_segment(session_segment)
         frame = _obj(decode_json(text.encode("utf-8")), "frame")
         kind = frame.get("e")
         if not isinstance(kind, str):
             return Decoded(DecodedKind.MALFORMED, reason="e")
         decoder = _Decoder(scope, attribution, received_mono_ns, received_utc_ns)
+        if session_segment is not None and (kind in _DECODERS or kind == "MARGIN_CALL"):
+            _symbols_of(kind, frame)  # Preserve the original frame-shape validation.
+            if (
+                kind == "ACCOUNT_CONFIG_UPDATE"
+                and frame.get("ai") is not None
+                and session_segment is not ContractVenue.USD_M
+            ):
+                return Decoded(DecodedKind.MALFORMED, reason="session-segment")
         if kind == "MARGIN_CALL":
             # A scoped wake-up without financial fields; unattributable, it wakes both segments.
-            segment = _segment(decoder, kind, frame)
+            segment = session_segment or _segment(decoder, kind, frame)
             if segment is not None and segment is not scope.segment:
                 return Decoded(DecodedKind.OTHER_SEGMENT)
             return Decoded(
@@ -509,7 +520,7 @@ def decode_user_frame(  # noqa: PLR0911 - one answer per decoded kind
         build = _DECODERS.get(kind)
         if build is None:
             return Decoded(DecodedKind.IGNORED, reason="kind")
-        segment = _segment(decoder, kind, frame)
+        segment = session_segment or _segment(decoder, kind, frame)
         if segment is None:
             if kind == "ACCOUNT_UPDATE" and _symbols_of(kind, frame) is None:
                 return Decoded(DecodedKind.UNATTRIBUTED, reason=BALANCE_ONLY)
@@ -523,6 +534,24 @@ def decode_user_frame(  # noqa: PLR0911 - one answer per decoded kind
         return Decoded(DecodedKind.MALFORMED, reason=str(error)[:32])
     except (ValidationError, ValueError, TypeError):
         return Decoded(DecodedKind.MALFORMED, reason="model")
+
+
+def decode_user_frame(
+    text: str,
+    *,
+    scope: VenueScope,
+    attribution: Attribution,
+    received_mono_ns: int,
+    received_utc_ns: int,
+) -> Decoded:
+    return _decode_user_frame(
+        text,
+        scope=scope,
+        attribution=attribution,
+        received_mono_ns=received_mono_ns,
+        received_utc_ns=received_utc_ns,
+        session_segment=None,
+    )
 
 
 # ---------------------------------------------------------------------------------------------
@@ -558,6 +587,20 @@ class BinanceUserStream(RelayedUserStream):
             attribution=self._attribution,
             received_mono_ns=received_mono_ns,
             received_utc_ns=received_utc_ns,
+        )
+        events = () if decoded.event is None else (decoded.event,)
+        return FrameVerdict(decoded.kind, events, decoded.reason)
+
+    def decode_scoped(
+        self, text: str, *, received_mono_ns: int, received_utc_ns: int
+    ) -> FrameVerdict:
+        decoded = _decode_user_frame(
+            text,
+            scope=self._scope,
+            attribution=self._attribution,
+            received_mono_ns=received_mono_ns,
+            received_utc_ns=received_utc_ns,
+            session_segment=self._scope.segment,
         )
         events = () if decoded.event is None else (decoded.event,)
         return FrameVerdict(decoded.kind, events, decoded.reason)

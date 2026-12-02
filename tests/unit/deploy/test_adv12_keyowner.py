@@ -901,75 +901,6 @@ def test_the_real_declaration_accepts_the_literal_sbgk_row_through_the_owner(wor
     ]
 
 
-# --- review R1: the REAL IMAGE start wiring supervisor_image._sbgk_identity ----------------------
-
-
-def _route_image_modules(monkeypatch: pytest.MonkeyPatch) -> list[tuple[Path, str]]:
-    """Route DATA: the IMAGE loader hands back these very modules (no held bytes executed)."""
-    loaded: list[tuple[Path, str]] = []
-
-    def route(path: Path, name: str) -> object:
-        loaded.append((path, name))
-        return {"_trader_sbox_state": state, "_trader_adv12_keyowner": keyowner}[name]
-
-    monkeypatch.setattr(image, "_image_module", route)
-    return loaded
-
-
-def test_the_start_wiring_creates_the_key_on_the_first_start_and_rederives_after(
-    world: World, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """The real _sbgk_identity and the real owner: ``generate=True`` is the first-start creation."""
-    loaded = _route_image_modules(monkeypatch)
-    first = Kernel()
-    assert image._sbgk_identity(first) is None  # type: ignore[arg-type]  # Ready: no HOLD word.
-    assert loaded == [
-        (image.LIB / "safebox_state.py", "_trader_sbox_state"),
-        (image.ADV12_KEYOWNER, "_trader_adv12_keyowner"),
-    ]
-    assert [(name, kind) for name, kind, _cwd in first.spawned] == [
-        ("sbgk", "keygen"),
-        ("sbgk", "derive"),
-    ]
-    raw = world.key.read_bytes()
-    recorded = keyowner.parse_identity(world.identity.read_bytes(), keyowner.owner("sbgk"))
-    assert recorded == public_of(raw)
-    restart = Kernel()
-    assert image._sbgk_identity(restart) is None  # type: ignore[arg-type]  # The DATA kernel.
-    assert [kind for _name, kind, _cwd in restart.spawned] == ["derive"]
-    assert world.key.read_bytes() == raw
-
-
-class _KernelRefused(Exception):  # noqa: N818 -- The kernel's own refusal type (DATA stand-in).
-    """A kernel SupervisorError outside OSError/ValueError/RuntimeError."""
-
-
-@pytest.mark.parametrize(
-    ("raised", "word"),
-    [
-        *((keyowner.KeyOwnerHold(word), word) for word in sorted(keyowner.WORDS)),
-        (OSError(5, "native text"), keyowner.HELD_CUSTODY),
-        (ValueError("parser text"), keyowner.HELD_CUSTODY),
-        (RuntimeError("probe text"), keyowner.HELD_CUSTODY),
-        (_KernelRefused("kernel text"), keyowner.HELD_CUSTODY),
-    ],
-)
-def test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure(
-    monkeypatch: pytest.MonkeyPatch, raised: Exception, word: str
-) -> None:
-    _route_image_modules(monkeypatch)
-    kernel = SimpleNamespace(SupervisorError=_KernelRefused)
-    calls: list[tuple[object, ...]] = []
-
-    def owner_start(k: object, module: object, peer: str, *, generate: bool) -> str:
-        calls.append((k, module, peer, generate))
-        raise raised
-
-    monkeypatch.setattr(keyowner, "ensure_identity", owner_start)
-    assert image._sbgk_identity(kernel) == word
-    assert calls == [(kernel, state, "sbgk", True)]
-
-
 # --- review R2: a generator that exits 0 with a valid line but leaves bad custody ----------------
 
 
@@ -2127,53 +2058,6 @@ def test_the_workshop_never_lists_si_out_its_parent_or_the_base(
     assert set(listed) == {str(keys), str(keys / "bench")}
 
 
-# --- review: the REAL IMAGE workshop wiring supervisor_image._bench_identity --------------------
-
-
-def test_the_workshop_wiring_exports_on_the_first_start_through_the_real_owner(
-    workshop: Workshop, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    loaded = _route_image_modules(monkeypatch)
-    first = Kernel()
-    assert image._bench_identity(first) is None  # type: ignore[arg-type]  # Exported: no word.
-    assert loaded == [
-        (image.LIB / "safebox_state.py", "_trader_sbox_state"),
-        (image.ADV12_KEYOWNER, "_trader_adv12_keyowner"),
-    ]
-    assert [kind for _name, kind, _cwd in first.spawned] == ["keygen", "derive"]
-    public = keyowner.parse_identity(workshop.export.read_bytes(), keyowner.owner("bench"))
-    assert public == public_of(workshop.key.read_bytes())
-    restart = Kernel()
-    assert image._bench_identity(restart) is None  # type: ignore[arg-type]  # The DATA kernel.
-    assert [kind for _name, kind, _cwd in restart.spawned] == ["derive"]
-
-
-@pytest.mark.parametrize(
-    ("raised", "word"),
-    [
-        *((keyowner.KeyOwnerHold(word), word) for word in sorted(keyowner.WORDS)),
-        (OSError(5, "native text"), keyowner.HELD_CUSTODY),
-        (ValueError("parser text"), keyowner.HELD_CUSTODY),
-        (RuntimeError("probe text"), keyowner.HELD_CUSTODY),
-        (_KernelRefused("kernel text"), keyowner.HELD_CUSTODY),
-    ],
-)
-def test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure(
-    monkeypatch: pytest.MonkeyPatch, raised: Exception, word: str
-) -> None:
-    _route_image_modules(monkeypatch)
-    kernel = SimpleNamespace(SupervisorError=_KernelRefused)
-    calls: list[tuple[object, ...]] = []
-
-    def owner_start(k: object, module: object) -> str:
-        calls.append((k, module))
-        raise raised
-
-    monkeypatch.setattr(keyowner, "workshop_first_start", owner_start)
-    assert image._bench_identity(kernel) == word
-    assert calls == [(kernel, state)]
-
-
 def test_the_export_words_are_fixed_closed_words() -> None:
     assert keyowner.HELD_EXPORT_TRANSPORT == "HELD_EXPORT_TRANSPORT_REFUSED"
     assert keyowner.HELD_EXPORT_CUSTODY == "HELD_EXPORT_CUSTODY_REFUSED"
@@ -2327,4 +2211,3 @@ def test_adv12_keyowner_pins_its_subject_constants() -> None:
     assert sup.NS == 1000000000
     assert sup.SBOX_METADATA_FDS == (4, 5, 6)
     assert Path("/usr/local/lib/trader-vps") == image.LIB
-    assert Path("/usr/local/lib/trader-vps/adv12_keyowner.py") == image.ADV12_KEYOWNER

@@ -92,6 +92,7 @@ from trader_safebox.gate.server import (
     GateWrite,
     Guard,
     Listener,
+    ListenerRetirementError,
     NoDispatcher,
     NoView,
     OrderView,
@@ -320,6 +321,26 @@ class _RunRetention:
     stores: tuple[object, ...]
 
 
+def bootstrap_retirement_unconfirmed(error: BaseException) -> bool:
+    """Whether a live listener may still be using a bootstrap owner or key intake."""
+    if isinstance(error, ListenerRetirementError):
+        return True
+    if isinstance(error, BaseExceptionGroup) and any(
+        bootstrap_retirement_unconfirmed(child) for child in error.exceptions
+    ):
+        return True
+    retention = getattr(error, "_sbox_run_retention", None)
+    return isinstance(retention, _RunRetention) and any(
+        isinstance(owner, Listener) for owner in retention.owners
+    )
+
+
+def _require_bound_ledger(ledger: Ledger, bound: BoundState) -> None:
+    first = ledger.first_row()
+    if first is None or first.sha256 != bound.binding.sbox_db_genesis_sha256:
+        raise LedgerError("SBOX_START_GENESIS_REFUSED")
+
+
 def serve(  # noqa: C901, PLR0912, PLR0915 -- Keep the actual run, retention and retirement in one owner.
     layout: Layout, *, clock: Clock, boot_id: str, stop: threading.Event, seams: Seams
 ) -> int:
@@ -330,8 +351,12 @@ def serve(  # noqa: C901, PLR0912, PLR0915 -- Keep the actual run, retention and
     if not report.ok:
         sys.stderr.write("SELFTEST_FAILED " + " ".join(report.failures) + "\n")
         return EXIT_FAILED
-    (layout.state / "journal").mkdir(mode=0o700, exist_ok=True)
-    ledger = Ledger(layout.state / "sbox.db", clock=clock, create=seams.bound_state is None)
+    journal_dir = layout.state / "journal"
+    bound = seams.bound_state
+    if bound is None:
+        journal_dir.mkdir(mode=0o700, exist_ok=True)
+    ledger = Ledger(layout.state / "sbox.db", clock=clock, create=bound is None)
+    start_attempted = False
     clean = False
     journal: Journal | None = None
     primary: BaseException | None = None
@@ -340,8 +365,12 @@ def serve(  # noqa: C901, PLR0912, PLR0915 -- Keep the actual run, retention and
     failures: list[BaseException] = []
     code = EXIT_FAILED
     try:
+        if bound is not None:
+            _require_bound_ledger(ledger, bound)
+            journal_dir.mkdir(mode=0o700, exist_ok=True)
+        start_attempted = True
         ledger.start_run(boot_id=boot_id)
-        journal = Journal(layout.state / "journal", boot_id=boot_id, clock=clock)
+        journal = Journal(journal_dir, boot_id=boot_id, clock=clock)
         if journal.tail_cut is not None:
             cut = journal.tail_cut
             ledger.record(
@@ -374,11 +403,12 @@ def serve(  # noqa: C901, PLR0912, PLR0915 -- Keep the actual run, retention and
                 journal.close()
             except BaseException as error:  # noqa: BLE001 -- Continue ledger retirement with this debt visible.
                 failures.append(error)
-        try:
-            # An exception is unclean and counts towards SBOX_UNSTABLE.
-            ledger.stop_run(clean=clean)
-        except BaseException as error:  # noqa: BLE001 -- Closing the independent descriptor is still required.
-            failures.append(error)
+        if start_attempted:
+            try:
+                # An exception is unclean and counts towards SBOX_UNSTABLE.
+                ledger.stop_run(clean=clean)
+            except BaseException as error:  # noqa: BLE001 -- Closing the independent descriptor is still required.
+                failures.append(error)
         try:
             ledger.close()
         except BaseException as error:  # noqa: BLE001 -- Preserve every retirement failure.
@@ -1125,19 +1155,28 @@ def serve_unrestored(
         clock=clock,
         mode=ROOT_MODE,
     )
+    if init_owner is not None:
+        listener.start_root_maintenance(
+            clock, import_owner=import_owner, init_owner=init_owner, tls_owner=tls_owner
+        )
+    else:
+        listener.start_root_maintenance(clock)
     try:
-        if init_owner is not None:
-            listener.start_root_maintenance(
-                clock, import_owner=import_owner, init_owner=init_owner, tls_owner=tls_owner
-            )
-        else:
-            listener.start_root_maintenance(clock)
         _write_status(layout, "UNRESTORED", clock)
         while not stop.wait(FLUSH_EVERY_S):
             listener.refusals.flush()
             _write_status(layout, "UNRESTORED", clock)
-    finally:
-        listener.stop()
+    except BaseException as primary:
+        try:
+            listener.stop()
+        except ListenerRetirementError as cleanup:
+            raise ListenerRetirementError(
+                "maintenance run and retirement", [primary, cleanup]
+            ) from None
+        except BaseException as cleanup:  # noqa: BLE001 -- Retain the run error and cleanup error.
+            raise BaseExceptionGroup("maintenance run and retirement", [primary, cleanup]) from None
+        raise
+    listener.stop()
     return 78
 
 

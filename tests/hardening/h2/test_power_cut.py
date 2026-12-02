@@ -51,6 +51,7 @@ from trader_domain.contract_family import ContractVenue
 from trader_domain.outage_model import BootClass, classify_boot
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_codes import RiskCode
+from trader_domain.risk_inputs import RealizedResult
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_state import (
     DAY_NS,
@@ -218,8 +219,14 @@ def _income(kind: str, amount: str, at_ns: int, tx: str) -> VenueIncome:
     )
 
 
-def check_midnight_outage() -> None:
-    """The saved state is of 23:50 on day D; the exchange-corrected clock says 00:20 on D+1."""
+def check_midnight_outage(*, omit_closed_result: bool = False) -> None:
+    """Restore a declared closed quantity across midnight, with its original net-result fact.
+
+    This fixture's single quantity closes at 00:10: its funding -2 at 23:55, realised PnL
+    -30 at 00:00 and commission -1 at 00:10 all belong to that quantity. Income windows
+    rebuild marked equity; the immutable closed-result fact separately debits today's -33.
+    Omitting that fact must leave the book UNRESTORED rather than infer its allocation.
+    """
     rig = recon_rig(restart=True)
     started = boot(rig)
     host_now = rig.clock.now_utc_ns()
@@ -243,6 +250,13 @@ def check_midnight_outage() -> None:
         _income("REALIZED_PNL", "-30", midnight, "p-1"),  # exactly 00:00:00.000 of D+1
         _income("COMMISSION", "-1", midnight + 10 * MINUTE_NS, "c-1"),
     )
+    closed_result = RealizedResult(
+        event_id="h2-midnight:closed-quantity-1",
+        book=RiskBook.SIMULATION,
+        venue=VenueId.BINANCE,
+        at_ns=midnight + 10 * MINUTE_NS,
+        pnl_net=D(-33),
+    )
     committed: list[StateTransition] = []
 
     async def facts(at: int) -> BookFacts:
@@ -254,6 +268,7 @@ def check_midnight_outage() -> None:
             unrealized_now=D(-10),
             unrealized_at_midnight=D(5),
             income=rows,
+            realized_results=None if omit_closed_result else (closed_result,),
         )
 
     def load(at: int) -> StateTransition:
@@ -269,6 +284,12 @@ def check_midnight_outage() -> None:
     assert ports.clock.now_utc_ns() < midnight <= corrected()
     sequence = RecoverySequence(ports)
     report = asyncio.run(sequence.run())
+    if omit_closed_result:
+        assert report.restored == {RiskBook.SIMULATION: StateStatus.UNRESTORED}, report.steps
+        assert committed[-1].state.status is StateStatus.UNRESTORED
+        assert committed[-1].state.realized_seen == ()
+        assert sequence.entry_refusal(*SIM_BINANCE) is RiskCode.STATE_NOT_RESTORED
+        return
     assert report.restored == {RiskBook.SIMULATION: StateStatus.RESTORED}, report.steps
     state = committed[-1].state
     assert state.status is StateStatus.RESTORED
@@ -277,8 +298,14 @@ def check_midnight_outage() -> None:
     # The day start is 1003 (wallet 998 at 00:00 plus 5 unrealised): the loss booked at
     # exactly 00:00 counts against today's limit and never vanishes into a new baseline.
     assert state.day.loss(state.ledger.nav) == Fraction(46, 1003)
+    assert state.day.realized_net.fraction == Fraction(-33)
+    assert state.realized_seen == ("h2-midnight:closed-quantity-1",)
     assert report.state is StartState.RUNNING, (report.reasons, not_match(rig.recon.last))
 
 
 def test_a_midnight_spanning_outage_takes_the_day_from_the_corrected_clock() -> None:
     check_midnight_outage()
+
+
+def test_midnight_income_without_its_closed_result_keeps_the_book_unrestored() -> None:
+    check_midnight_outage(omit_closed_result=True)

@@ -2,10 +2,19 @@
 
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictInt,
+    StrictStr,
+    field_validator,
+    model_validator,
+)
 
-from trader_domain.brain_ids import EvidenceRef
-from trader_domain.brain_management import ManagementTime
+from trader_domain.brain_ids import MAX_INT64, EvidenceRef
+
+ManagementTime = Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
 
 _BOOT_PATTERN = r"^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
 _TIME_DOMAIN_PATTERN = r"^(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)$"

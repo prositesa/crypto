@@ -48,7 +48,7 @@ from trader_domain.clock_service import ObservedExchangeTime, OwnedExchangeObser
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.venue_models import VenueReadClockReceipt, VenueScope
-from trader_domain.venues import VenueId
+from trader_domain.venues import VenueId, require_binance_segment
 
 if TYPE_CHECKING:
     from asyncio import Future
@@ -136,13 +136,14 @@ class RecoveredManagementPackSource:
         settings: Settings,
         scope: VenueScope,
     ) -> None:
+        if type(scope) is not VenueScope or scope.venue_id is not VenueId.BINANCE:
+            raise RecoveredManagementUnavailableError("RECOVERED_MANAGEMENT_OWNER_REQUIRED")
+        require_binance_segment(scope.segment)
         if (
             type(store) is not ExecutionStoreRuntime
             or type(clock_bundle) is not DurableBinanceClockBundle
             or type(machine) is not OrderMachineRepository
             or type(settings) is not Settings
-            or type(scope) is not VenueScope
-            or scope.venue_id is not VenueId.BINANCE
             or scope.segment is not ContractVenue.USD_M
             or machine.owner is not store.core_writer
             or machine.clock is not store.clock

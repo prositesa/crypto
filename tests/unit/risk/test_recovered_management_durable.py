@@ -96,7 +96,7 @@ def test_actual_full_restart_keeps_original_horizon_and_ordinary_request_bytes(
         )
         try:
             later.open_writer(
-                core_database_settings(tmp_path, busy_timeout_ms=500),
+                core_database_settings(tmp_path, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS),
                 wait_for_dead_holder=True,
             )
             restored = DurableRiskPublication(

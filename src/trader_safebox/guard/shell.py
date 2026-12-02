@@ -28,7 +28,7 @@ import json
 import secrets
 import sqlite3
 import threading
-from collections.abc import Callable, Generator, Mapping
+from collections.abc import Callable, Generator, Mapping, Sequence
 from contextlib import suppress
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
@@ -43,7 +43,7 @@ from trader_safebox.consent.permissions import PermissionBook, classify
 from trader_safebox.gate.clock import ClockError, ExchangeClocks
 from trader_safebox.gate.decoder import DecodeError, decode_object
 from trader_safebox.gate.journal import Journal, JournalError, WriteAction, WriteKey, WriteState
-from trader_safebox.gate.relay import Relay
+from trader_safebox.gate.relay import Relay, ScopedFrame, SessionStatus
 from trader_safebox.gate.senders import CatalogReader
 from trader_safebox.gate.server import (
     Delivered,
@@ -1512,7 +1512,7 @@ class Writer(Protocol):
 class Stream(Protocol):
     """A relay subscription (gate/relay.Subscription): drained frames, None for a gap."""
 
-    def drain(self) -> list[str | None]: ...
+    def drain(self) -> Sequence[str | ScopedFrame | SessionStatus | None]: ...
 
 
 @dataclass(slots=True)
@@ -3335,8 +3335,8 @@ class GuardShell:
     def _drain_streams(self, now: int) -> None:
         for venue, stream in self.streams.items():
             for frame in stream.drain():
-                if frame is None:
-                    continue  # a gap: the states keep their own ages (G3 fails closed)
+                if frame is None or isinstance(frame, SessionStatus | ScopedFrame):
+                    continue  # A gap or relay metadata does not refresh Guard's data age.
                 if venue is Venue.BINANCE:
                     event = self.runtime.binance_event(frame, now)
                     if event is not None and event.read_positions:

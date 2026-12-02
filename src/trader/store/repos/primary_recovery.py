@@ -36,7 +36,7 @@ from trader_domain.venue_models import (
     VenueReadClockReceipt,
     VenueScope,
 )
-from trader_domain.venues import VenueId
+from trader_domain.venues import VenueId, require_binance_segment
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -155,9 +155,11 @@ def _decode_account_clock_receipts(
         if type(item) is not dict or set(item) != _CLOCK_RECEIPT_FIELDS:
             raise PrimaryRecoveryError("RECOVERY_ACCOUNT_CLOCK_RECEIPT_CHANGED")
         params = item["params"]
+        if scope.venue_id is not VenueId.BINANCE:
+            raise PrimaryRecoveryError("RECOVERY_ACCOUNT_CLOCK_RECEIPT_CHANGED")
+        require_binance_segment(scope.segment)
         if (
-            scope.venue_id is not VenueId.BINANCE
-            or scope.segment is not ContractVenue.USD_M
+            scope.segment is not ContractVenue.USD_M
             or item["venue"] != scope.venue_id.value
             or item["segment"] != scope.segment.value
             or item["read_id"]
@@ -671,10 +673,10 @@ def _record_account_clock_receipts(
     algos_read: CapturedRead[tuple[VenueAlgo, ...]] | None,
     observation_domain: tuple[str, str] | None,
 ) -> None:
-    if (
-        value.position.scope.venue_id is not VenueId.BINANCE
-        or value.position.scope.segment is not ContractVenue.USD_M
-    ):
+    if value.position.scope.venue_id is not VenueId.BINANCE:
+        return
+    require_binance_segment(value.position.scope.segment)
+    if value.position.scope.segment is not ContractVenue.USD_M:
         return
     if any(
         row.read_id != "BN-UM-R-POSITION-RISK" for row in positions_read.result.clock_receipts

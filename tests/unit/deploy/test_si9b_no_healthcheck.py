@@ -336,8 +336,14 @@ def test_export_registration_cannot_adopt_same_byte_replacement(tmp_path: Path) 
 def expected_source_inputs() -> dict[str, str]:
     return {
         name: hashlib.sha256((subject.ROOT / name).read_bytes()).hexdigest()
-        for name in (*subject.READER_PINS, subject.SCRIPT_PATH)
+        for name in (*subject.READER_PATHS, subject.SCRIPT_PATH)
     }
+
+
+def test_current_public_readers_bind_to_exact_per_operation_hashes() -> None:
+    expected = expected_source_inputs()
+    with subject.Budget.start() as budget:
+        assert subject.source_inputs(expected, budget) == expected
 
 
 def pin_fixture(parent: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, bytes]:
@@ -434,7 +440,7 @@ def test_original_source_data_mismatch_refuses_before_output(
 ) -> None:
     root = tmp_path / "public-source"
     root.mkdir()
-    names = [*subject.READER_PINS, subject.SCRIPT_PATH]
+    names = [*subject.READER_PATHS, subject.SCRIPT_PATH]
     actual = {}
     for name in names:
         path = root / name
@@ -442,7 +448,6 @@ def test_original_source_data_mismatch_refuses_before_output(
         path.write_text(name, encoding="utf-8")
         actual[name] = hashlib.sha256(path.read_bytes()).hexdigest()
     monkeypatch.setattr(subject, "ROOT", root)
-    monkeypatch.setattr(subject, "READER_PINS", {name: actual[name] for name in names[:-1]})
     with subject.Budget.start() as budget:
         assert subject.source_inputs(actual, budget) == actual
     proposed = dict(actual)
@@ -726,21 +731,11 @@ def test_si9b_no_healthcheck_pins_its_subject_constants() -> None:
     assert checks.OCI_MANIFEST == "application/vnd.oci.image.manifest.v1+json"
     assert subject.BUILD_SECONDS == 600
     assert subject.LAYER_COUNT == 31
-    assert subject.READER_PINS == {
-        "scripts/container_checks.py": (
-            "b971a451d041970f469243b2a8a851cc84ecd648e501ac85e8cbf26ccc540d33"
-        ),
-        "scripts/router_test_image.py": (
-            "c59f724005ffc32374ff5da3ebea2792d19a105749cb84ea628797b0157c2525"
-        ),
-        "scripts/deploy/build_image_context.py": (
-            "15a4e2e0b994434c31a40fd6c1c18df6a747ae106f9b530b88ad9cbafe98ee00"
-        ),
-        "scripts/deploy/build_sbox_bootstrap.py": (
-            "9a540000757c914623cb0e55022f30c524186c27ff6efda1d69d5b6d05b06cc3"
-        ),
-        "deploy/router/release_manifest.py": (
-            "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
-        ),
-    }
+    assert subject.READER_PATHS == (
+        "scripts/container_checks.py",
+        "scripts/router_test_image.py",
+        "scripts/deploy/build_image_context.py",
+        "scripts/deploy/build_sbox_bootstrap.py",
+        "deploy/router/release_manifest.py",
+    )
     assert subject.SCRIPT_PATH == "scripts/deploy/build_si9b_no_healthcheck.py"

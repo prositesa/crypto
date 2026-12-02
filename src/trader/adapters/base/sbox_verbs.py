@@ -45,7 +45,9 @@ from trader_domain.clock_service import ObservedExchangeTime, OwnedExchangeObser
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exec_ids import OWN_CLIENT_ID_RE
 from trader_domain.guard_wire import CeilingView, GateOutcome, GuardFacts, WireError, decode
-from trader_domain.venues import VenueId, venue_of
+from trader_domain.risk_intent import RiskBook
+from trader_domain.venue_models import VenueScope
+from trader_domain.venues import InstrumentKey, VenueId, venue_of
 
 READ_VERB: Final = "gate.read"
 STREAM_VERB: Final = "stream.attach"
@@ -75,6 +77,9 @@ _SEGMENT: Final = re.compile(r"[A-Z][A-Z0-9_]{0,31}", re.ASCII)
 _PARAM_NAME: Final = re.compile(r"[A-Za-z][A-Za-z0-9]{0,63}", re.ASCII)
 _PARAM_VALUE: Final = re.compile(r"[A-Za-z0-9_.:-]{1,128}", re.ASCII)
 _NS_PER_S: Final = 1_000_000_000
+# The same HUMAN limit bounds checked by CeilingStore.check.
+_CHARTER_LIMIT_MIN_BYTES: Final = 1024
+_CHARTER_LIMIT_MAX_BYTES: Final = 16384
 
 
 class VerbRefusedError(ValueError):
@@ -320,6 +325,20 @@ def _decode_write_status(body: bytes, client_id: str) -> WriteStatusReceipt:
     raise VerbRefusedError("SBOX_WRITE_STATUS_ANSWER_REFUSED")
 
 
+def _decode_scoped_write_status(
+    body: bytes, client_id: str, venue: str, segment: str, symbol: str
+) -> WriteStatusReceipt:
+    payload = _payload_of(body, STATUS_VERB) if type(body) is bytes else None
+    if (
+        payload is None
+        or set(payload) != {"body", "client_id", "kind", "status", "venue", "segment", "symbol"}
+        or (payload["venue"], payload["segment"], payload["symbol"]) != (venue, segment, symbol)
+    ):
+        raise VerbRefusedError("SBOX_SCOPED_WRITE_STATUS_ANSWER_REFUSED")
+    legacy = {name: payload[name] for name in ("body", "client_id", "kind", "status")}
+    return _decode_write_status(_outer(STATUS_VERB, legacy), client_id)
+
+
 def _decode_charter_digest(body: bytes) -> CharterDigest:
     payload = _payload_of(body, CHARTER_VERB)
     if (
@@ -361,7 +380,26 @@ def _ceiling_expected_view(
     if (
         type(numbers) is not dict
         or set(numbers)
-        != {"values", "liquidity", "max_slippage_bps", "allowed_families", "gap_budget"}
+        not in (
+            {"values", "liquidity", "max_slippage_bps", "allowed_families", "gap_budget"},
+            {
+                "values",
+                "liquidity",
+                "max_slippage_bps",
+                "allowed_families",
+                "gap_budget",
+                "brain_charter_max_bytes",
+            },
+        )
+        or (
+            "brain_charter_max_bytes" in numbers
+            and (
+                type(numbers["brain_charter_max_bytes"]) is not int
+                or not _CHARTER_LIMIT_MIN_BYTES
+                <= numbers["brain_charter_max_bytes"]
+                <= _CHARTER_LIMIT_MAX_BYTES
+            )
+        )
         or type(constants) is not dict
         or set(constants) != {"f_v", "slippage_allowance", "m_min", "band_tol"}
     ):
@@ -566,6 +604,43 @@ class SboxGateReader:
             lambda answer: _decode_write_status(answer, client_id),
         )
 
+    async def write_status_scoped(
+        self,
+        scope: VenueScope,
+        key: InstrumentKey,
+        client_id: str,
+        tx2_boot_id: str,
+        *,
+        deadline_ns: int,
+    ) -> WriteStatusReceipt:
+        """Read the original journal placement using its exact venue instrument key."""
+        if type(deadline_ns) is not int or deadline_ns <= 0:
+            raise VerbRefusedError("SBOX_DEADLINE_REFUSED")
+        if type(scope) is not VenueScope or type(key) is not InstrumentKey:
+            raise VerbRefusedError("SBOX_SCOPED_WRITE_STATUS_REQUEST_REFUSED")
+        if scope.book is not RiskBook.LIVE or scope.segment is not key.segment:
+            raise VerbRefusedError("SBOX_SCOPED_WRITE_STATUS_REQUEST_REFUSED")
+        _write_status_body(client_id, tx2_boot_id)
+        venue, segment, symbol = scope.venue_id.value, key.segment.value, key.symbol
+        body = _outer(
+            STATUS_VERB,
+            {
+                "client_id": client_id,
+                "tx2_boot_id": tx2_boot_id,
+                "venue": venue,
+                "segment": segment,
+                "symbol": symbol,
+            },
+        )
+        if self._status_opener is None:
+            raise LinkFailureError(LinkPhase.CONNECT, "STATUS_UNAVAILABLE")
+        return await self._request(
+            self._status_opener,
+            body,
+            deadline_ns,
+            lambda answer: _decode_scoped_write_status(answer, client_id, venue, segment, symbol),
+        )
+
     async def charter_digest(self, *, deadline_ns: int) -> CharterDigest:
         """Read the actual SafeBox charter head on the existing bounded read pool."""
         if type(deadline_ns) is not int or deadline_ns <= 0:
@@ -686,6 +761,7 @@ class StreamItemKind(StrEnum):
     GAP = "GAP"
     PING = "PING"
     SESSION = "SESSION"
+    SCOPED = "SCOPED"
 
 
 @dataclass(frozen=True, slots=True)
@@ -716,6 +792,12 @@ def session_attach_body(venue: VenueId, segment: ContractVenue) -> bytes:
     return _outer(STREAM_VERB, {"venue": venue.value, "segment": segment.value})
 
 
+def scoped_frames_body(venue: VenueId) -> bytes:
+    if type(venue) is not VenueId:
+        raise VerbRefusedError("SBOX_ATTACH_REFUSED")
+    return _outer(STREAM_VERB, {"venue": venue.value, "scoped_frames": True})
+
+
 def _seq(value: object) -> int | None:
     return value if type(value) is int and value > 0 else None
 
@@ -729,7 +811,7 @@ def _venue_named(value: object) -> VenueId | None:
         return None
 
 
-def decode_relay_item(body: bytes) -> tuple[VenueId | None, StreamItem]:
+def decode_relay_item(body: bytes) -> tuple[VenueId | None, StreamItem]:  # noqa: C901, PLR0912 -- One closed relay grammar.
     """One item of a stream connection that carries any venues' subscriptions, with the venue
     it belongs to (None for sbox's connection-wide ping); anything else is refused."""
     payload = _payload_of(body, STREAM_VERB) if type(body) is bytes else None
@@ -738,6 +820,8 @@ def decode_relay_item(body: bytes) -> tuple[VenueId | None, StreamItem]:
         keys = frozenset(payload)
         if keys == {"attached"} and (venue := _venue_named(payload["attached"])) is not None:
             found = venue, StreamItem(StreamItemKind.ATTACHED)
+        elif keys == {"scoped"} and (venue := _venue_named(payload["scoped"])) is not None:
+            found = venue, StreamItem(StreamItemKind.SCOPED)
         elif keys == {"pong"} and (venue := _venue_named(payload["pong"])) is not None:
             found = venue, StreamItem(StreamItemKind.PONG)
         elif keys == {"ping"} and _seq(payload["ping"]) is not None:
@@ -773,6 +857,31 @@ def decode_relay_item(body: bytes) -> tuple[VenueId | None, StreamItem]:
                     seq=_seq(payload["seq"]),
                     segment=segment,
                     state=payload["state"],
+                    generation=payload["generation"],
+                ),
+            )
+        elif (
+            keys == {"frame", "seq", "venue", "segment", "generation"}
+            and (venue := _venue_named(payload["venue"])) is not None
+            and type(payload["frame"]) is str
+            and type(payload["segment"]) is str
+            and type(payload["generation"]) is int
+            and payload["generation"] > 0
+            and _seq(payload["seq"]) is not None
+        ):
+            try:
+                segment = ContractVenue(payload["segment"])
+            except ValueError:
+                raise VerbRefusedError("SBOX_SESSION_SCOPE_REFUSED") from None
+            if venue_of(segment) is not venue:
+                raise VerbRefusedError("SBOX_SESSION_SCOPE_REFUSED")
+            found = (
+                venue,
+                StreamItem(
+                    StreamItemKind.FRAME,
+                    seq=_seq(payload["seq"]),
+                    text=payload["frame"],
+                    segment=segment,
                     generation=payload["generation"],
                 ),
             )
@@ -841,6 +950,7 @@ class HubSubscription:
         self._revision = self._dequeued_revision = 0
         self._revision_guard = threading.RLock()
         self._guard_latest: StreamItem | None = None
+        self._session_snapshot: tuple[int, str | None] | None = None
         self.closed = False
 
     def put(self, item: HubItem) -> None:
@@ -850,6 +960,12 @@ class HubSubscription:
                 isinstance(item, StreamItem) and item.kind is StreamItemKind.GAP
             )
             overflow = self._queue.qsize() >= SUBSCRIBER_QUEUE_CAP
+            if (
+                overflow
+                or (isinstance(item, StreamItem) and item.kind is StreamItemKind.GAP)
+                or (isinstance(item, HubSignal) and not item.opened)
+            ):
+                self._session_snapshot = None
             if invalidate:
                 self._revision += 1
             if self.venue is None and (invalidate or overflow):
@@ -876,6 +992,29 @@ class HubSubscription:
                 and item.kind is StreamItemKind.FRAME
             ):
                 self._guard_latest = item
+
+    def put_session(self, generation: int, state: str | None) -> None:
+        """Deliver a fresh session observation once per subscription and gap epoch."""
+        with self._revision_guard:
+            snapshot = generation, state
+            if self._session_snapshot == snapshot:
+                return
+            overflow = self._queue.qsize() >= SUBSCRIBER_QUEUE_CAP
+            self.put(
+                HubSignal(
+                    opened=state == "LIVE",
+                    end=None if state == "LIVE" else LinkEnd.DISCONNECTED,
+                )
+            )
+            if not overflow:
+                self._session_snapshot = snapshot
+
+    def request_session(self) -> None:
+        """Re-observe this subscription after its own stream became stale."""
+        with self._revision_guard:
+            if self.venue is not None and self.segment is not None:
+                self._session_snapshot = None
+                self._hub._request_session(self.venue, self.segment)  # noqa: SLF001 -- Same original session.
 
     def wake(self) -> None:
         with self._revision_guard:
@@ -953,6 +1092,10 @@ class StreamHub:
         self._attached: set[VenueId] = set()
         self._session_requested: set[tuple[VenueId, ContractVenue]] = set()
         self._session_generations: dict[tuple[VenueId, ContractVenue], int] = {}
+        self._session_states: dict[tuple[VenueId, ContractVenue], str | None] = {}
+        self._scoped_requested: dict[VenueId, float] = {}
+        self._scoped_attached: set[VenueId] = set()
+        self._relay_seq: dict[VenueId, int] = {}
         self._session_supported = False
         self._pending: dict[VenueId, float] = {}
         self._wake = asyncio.Event()
@@ -1095,6 +1238,10 @@ class StreamHub:
                 self._pending.clear()
                 self._session_requested.clear()
                 self._session_generations.clear()
+                self._session_states.clear()
+                self._scoped_requested.clear()
+                self._scoped_attached.clear()
+                self._relay_seq.clear()
                 self._session_supported = False
                 guard_lost = self._guard_attached or self._guard_pending is not None
                 self._guard_attached = False
@@ -1142,7 +1289,7 @@ class StreamHub:
             self._invalidate_guard(LinkEnd.DISCONNECTED)
             self._finish(ended, LinkEnd.DISCONNECTED)
 
-    def _dispatch(self, venue: VenueId | None, item: StreamItem) -> None:  # noqa: C901, PLR0912 -- One ordered multiplexed stream.
+    def _dispatch(self, venue: VenueId | None, item: StreamItem) -> None:  # noqa: C901, PLR0912, PLR0915 -- One ordered multiplexed stream.
         if item.kind in {StreamItemKind.PING, StreamItemKind.PONG}:
             return  # liveness only
         if venue is None:
@@ -1152,11 +1299,33 @@ class StreamHub:
                 raise VerbRefusedError("SBOX_STREAM_NOT_ASKED")
             del self._pending[venue]
             self._attached.add(venue)
+            self._relay_seq[venue] = 0
             self._signal(venue, HubSignal(opened=True))
             self._wake.set()
             return
         if venue not in self._attached:
             raise VerbRefusedError("SBOX_STREAM_NOT_ATTACHED")
+        if item.seq is not None:
+            prior_seq = self._relay_seq.get(venue, 0)
+            self._relay_seq[venue] = item.seq
+            if venue in self._scoped_attached and item.seq != prior_seq + 1:
+                for subscription in tuple(self._subscribers.get(venue, ())):
+                    subscription.put(StreamItem(StreamItemKind.GAP, seq=item.seq))
+                    if subscription.segment is not None:
+                        self._session_states.pop((venue, subscription.segment), None)
+                        self._request_session(venue, subscription.segment)
+                return
+        if item.kind is StreamItemKind.SCOPED:
+            deadline = self._scoped_requested.get(venue)
+            if (
+                deadline is None
+                or venue in self._scoped_attached
+                or asyncio.get_running_loop().time() >= deadline
+            ):
+                raise VerbRefusedError("SBOX_SCOPED_NOT_ASKED")
+            self._scoped_attached.add(venue)
+            self._wake.set()
+            return
         if item.kind is StreamItemKind.SESSION:
             if item.segment is None or item.generation is None:
                 raise VerbRefusedError("SBOX_SESSION_SCOPE_REFUSED")
@@ -1165,18 +1334,33 @@ class StreamHub:
             if scope not in self._session_requested or item.generation < prior:
                 raise VerbRefusedError("SBOX_SESSION_GENERATION_REFUSED")
             self._session_generations[scope] = item.generation
+            self._session_states[scope] = item.state
             for subscription in tuple(self._subscribers.get(venue, ())):
                 if subscription.segment is item.segment:
-                    subscription.put(
-                        HubSignal(
-                            opened=item.state == "LIVE",
-                            end=None if item.state == "LIVE" else LinkEnd.DISCONNECTED,
-                        )
-                    )
+                    subscription.put_session(item.generation, item.state)
+            return
+        if item.kind is StreamItemKind.FRAME:
+            frame_scope = (venue, item.segment) if item.segment is not None else None
+            valid = (
+                frame_scope is not None
+                and venue in self._scoped_attached
+                and self._session_states.get(frame_scope) == "LIVE"
+                and self._session_generations.get(frame_scope) == item.generation
+            )
+            for subscription in tuple(self._subscribers.get(venue, ())):
+                if subscription.segment is None:
+                    subscription.put(StreamItem(StreamItemKind.FRAME, seq=item.seq, text=item.text))
+                elif valid and subscription.segment is item.segment:
+                    subscription.put(item)
+                elif item.segment is None or subscription.segment is item.segment:
+                    self._session_states.pop((venue, subscription.segment), None)
+                    subscription.put(StreamItem(StreamItemKind.GAP, seq=item.seq))
+                    self._request_session(venue, subscription.segment)
             return
         if item.kind is StreamItemKind.GAP:
             for subscription in tuple(self._subscribers.get(venue, ())):
                 if subscription.segment is not None:
+                    self._session_states.pop((venue, subscription.segment), None)
                     self._request_session(venue, subscription.segment)
         for subscription in tuple(self._subscribers.get(venue, ())):
             subscription.put(item)
@@ -1229,8 +1413,14 @@ class StreamHub:
                     self._invalidate_guard(LinkEnd.SILENCE)
                     self._finish(ended, LinkEnd.SILENCE)
                     return
-                if any(now >= deadline for deadline in self._pending.values()) or (
-                    self._guard_pending is not None and now >= self._guard_pending
+                if (
+                    any(now >= deadline for deadline in self._pending.values())
+                    or any(
+                        now >= deadline
+                        for venue, deadline in self._scoped_requested.items()
+                        if venue not in self._scoped_attached
+                    )
+                    or (self._guard_pending is not None and now >= self._guard_pending)
                 ):
                     self._invalidate_guard(LinkEnd.DISCONNECTED)
                     self._finish(ended, LinkEnd.DISCONNECTED)
@@ -1248,6 +1438,15 @@ class StreamHub:
                         self._pending[venue] = now + OPEN_TIMEOUT_S
                         await link.send(attach_body(venue))
                     if venue in self._attached and self._session_supported:
+                        if (
+                            any(s.segment is not None for s in self._subscribers.get(venue, ()))
+                            and venue not in self._scoped_requested
+                        ):
+                            self._scoped_requested[venue] = now + OPEN_TIMEOUT_S
+                            async with asyncio.timeout_at(self._scoped_requested[venue]):
+                                await link.send(scoped_frames_body(venue))
+                        if venue not in self._scoped_attached:
+                            continue
                         for subscription in tuple(self._subscribers.get(venue, ())):
                             segment = subscription.segment
                             if (
@@ -1262,12 +1461,19 @@ class StreamHub:
                     if self._guard_attached:
                         await link.send(_outer(GUARD_FACTS_VERB, {"subscribe": True}))
                     next_ping = now + self._ping_s
-                pending = () if self._guard_pending is None else (self._guard_pending,)
+                pending: tuple[float, ...] = (
+                    () if self._guard_pending is None else (self._guard_pending,)
+                )
+                pending += tuple(
+                    deadline
+                    for venue, deadline in self._scoped_requested.items()
+                    if venue not in self._scoped_attached
+                )
                 wait = min(
                     next_ping, self._last_in + self._silence_s, *self._pending.values(), *pending
                 )
                 with contextlib.suppress(TimeoutError):
-                    async with asyncio.timeout(max(0.0, wait - now)):
+                    async with asyncio.timeout_at(wait):
                         await self._wake.wait()
         except asyncio.CancelledError:
             raise

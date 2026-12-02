@@ -9,6 +9,10 @@ final source, and the phase closes only through the final train of AMENDMENT
 SIMPLIFY-P6-P7-P8-20261126 (pre-gate plus focused legs per change, then ONE x86 whole gate and
 ONE router A/B run on the Phase 6 test container, one integrated review).
 
+Current checkpoint (2026-12-02): N13 now binds original PRIMARY status to the existing (venue, segment, symbol, client-id) journal key. The collision witness, pending-to-resolved FULL and original-owner Store reopen passed x86 DIAG on681cf. PR217 remains pinned to9174 while its full official pre-gate is GREEN and derived B130 is RUNNING; there is no terminal runtime result yet. The old81723 IMAGE attempt was interrupted after the user confirmed restarting/recreating test. Its evidence remains retained and unaccepted; no process cleanup or successful IMAGE build is inferred.
+
+The independent receiving branch preserves that frozen source. Its four-path timer/first-empty-vault/scoped-stream repair composition was source-reviewed atf605 and passed the official impact pre-gate on2357 (B23/A9, both runtime UNRUN). Later current H5 anchors and removal of the cancelled internal Protected counterfeit marker have separate source/static checks and still need affected Linux qualification. The actual protect/restore/cover/B2 order and OS/UID/peer/lock boundaries remain. A closed native activation-calibration cycle is being built on the original Root/Init/TLS/Activation owners, with cold and warm operation/physical-retirement evidence and matching storage/load required; all five production timing values remain None.
+
 ## Exit status
 
 The eleven effective requirements come from the retained audit
@@ -32,10 +36,15 @@ result names are in `exit-checks-proposed.md`.
 
 ## Evidence retained for acceptance
 
+N13 keeps its original run identities: 9aa3 BEFORE measured account PASS/original scoped recovery FAIL; c729 affected DIAG measured317PASS/6FAIL;96ae measured30PASS/1FAIL after the six fixture repairs;681cf passed the remaining original-owner reopen witness. These overlapping runs are not summed. Receiving2357 static-only output is retained under canonical `p6-resume-20261130/n13-after-9174-23579760` (stdout SHA2563859624b3252deaa5055ee54dc7bf24446d1901a48caf7dcdc08cd1fbd2bf5e2); this is not a runtime receipt or phase acceptance.
+
+The native engine fixture remains proven separately: reviewed cbadb completed original fixed-owner recovery after dbc0 cleanup debt; a fresh bce ARM runtime/engine diagnostic then passed with complete owned cleanup and unchanged source (archive fc35741113e5224b5f8e2f5a92344ee247ba013f3bdfdcf4e77cfe2bad124ff6). The earlier dbc0 and81723 results remain unqualified. This proves neither a current IMAGE nor production calibration.
+
 Current diagnostic source reconciliation (2026-12-01) remains separate from acceptance. Native capability f0cd passed on Root/aarch64/Python3.14.8 with private mount, tmpfs read/write/unmount and PID1 child observations; cleanup and source identity are proven, archive `ec58d2ff505927327ee87db888a1783261e34bbaea841b07477e48c5ff9e30d7`. This establishes OS capability, not installed IMAGE or exclusive DATA. The earlier UNKNOWN attempt remains unchanged. The genuine 996f67ac native venv was built through ordinary gate A on ae8e (618 passed, one docstring host-scanner failure); the test-only correction31f retained executable-host checks and passed its affected x86/native controls (2 each). This does not qualify the final image.
 
 Each line is one real result. Archives live under `.cache/integration/run-logs/` and
-`.cache/integration/diagnostics/`; every one was byte-verified and its owned worktree removed.
+`.cache/integration/diagnostics/`; source/cleanup disposition remains attached to each original run.
+A retained source is removed only through its verified original cleanup owner.
 
 - Native builder discovery `a0281287d3d63021bcedfc1d0ad09cfd19ac352b` on `test` completed as a non-qualifying component diagnostic with clean unchanged source and owned retirement (archive `12e468202f1ef25848e5e5890f4684c2a2ae381d78a657986e7a3946ec27a56a`). Mount/tmpfs/PID observations passed; the fixed search found no accessible Docker/buildctl/buildah/podman executable or local daemon socket. This proves neither an IMAGE build nor installed container checks. The actual ARM builder and its existing-role lifecycle are in implementation.
 - Full static pre-gate on joined source `1a1509bec8c05f32a0001ce392480cf0fc624216` completed RED before Linux tests. The saved report contains 92 type diagnostics in 41 files, formatting, missing SafeBox test manifest rows, current/historical pin classification and child/encoding findings. Repairs preserve historical records and real input/lifetime checks; this result is not the initial final train.
@@ -167,11 +176,38 @@ Pairing, mail, isolation and U26 use the executor map above. Deployment remains 
 
 ## Open work
 
-- The ordinary integration carrier includes bf7 fixture repairs and the reviewed app5cc source (not an accepted release). It contains
-  PR217/PR239, current main0c38, reviewed TLS/fixture retirement, Root/SafeBox lifetime,
-  atomic original account-clock evidence, the recovered review packet and async/native Charter
-  binding. Core profile/Guard/ceiling/staged startup joins are being integrated separately;
-  callback registration alone does not prove the producer is available.
+- The ordinary integration preview contains ffa, reviewed4d stream/type/fixture repairs and
+  reviewed d116 verified journal-tail port. It is not an accepted release. Root8af's closed
+  ceiling shape and neutral horizon retain Linux46; horizon/submission4053 retains143.
+  Recovered-management c65/fbe is now composed after bounded source review of actual original
+  clock/retention/rollback repairs; production orchestration and native financial acceptance
+  remain OPEN. Engine dbc0 remains UNQUALIFIED after native cleanup debt.
+  Native dbc0 used fixed VFS and its actual report was retained for ownership-qualified
+  observation (archive03b832ba1d3043bbd89645751ccf26bfd46b937fea5fd13e2bc3666faab3bb0b).
+  No IMAGE, production caller or final phase acceptance follows from these components.
+  Reviewed read-only observation1ae/4bd of the original retained run proves VFS ARM container
+  execution and removal, with namespace descendant retirement reported. It also measures
+  empty cgroup.procs/populated0 and the then-remaining docker child. Reviewed cbadb later
+  completed actual fixed-owner recovery; bce then passed a fresh ARM engine/runtime component
+  with owned cleanup. The original RED/UNQUALIFIED receipt remains unchanged.
+- The c65 late-decision/scope-age production repair passed103 affected source/Risk/durable
+  cases, then test-only physical-once strengthening passed4 on identical production
+  (archives3a6dbfa1/e3724628). fbe FULL rollback passed37 after original four trace failures
+  (archive4bef2f59). These are bounded diagnostic component results, not a whole-phase pass.
+- Four public pinned ARM wheels are staged and pass the original wheel/lock preflight at
+  .cache/integration/p6-image-public-inputs-01a23026-r2/wheels. Provenance/license manifest
+  public-wheels.json SHA5a08f8f5517c0f58b21815164973f18741c959fe57a2da75de88ee01b6a6ac67
+  is outside the flat wheelhouse. Base/apt availability and full source IMAGE remain unknown.
+- Source4d strict mypy12/Ruff and five Git-blob MANIFEST rows pass. Its first diagnostic
+  used CRLF working bytes and recorded109PASS/1boundaryFAIL; a real detached4d checkout
+  proved Git/checkout/Linux byte equality and passed the failed boundary alone
+  (archive8fa8fc2c25042b5069758f7ad42a142efd0bedb9bcf6090ea3a2671b0fee36aa).
+  The temporary94d manifest edit is not adopted. Original109 successes retain their own
+  transport identity and are not relabelled as an exact-source whole pass.
+- The original journal tail port d116 passed51 direct Linux cases
+  (archivef1d28b497554797981d9ab8c7710e50cb5b380f1effe14c8cb1801998d5c2e22).
+  It checks the same healthy physical prefix/hash and creates no queue or cursor.
+  One maintained projection production binding and actual private response remain OPEN.
 - PR239 exact52bf completed its selected x86 B RED: 41912 passed, 371 failed, one error,
   one native-only skip and one unexplained deselection. Its clean frozen source and archive
   `1cc1419742ea39f681eab179e27b50e47f4ece5359fee1d92324983aaf99d535` remain original evidence.
@@ -193,9 +229,50 @@ Pairing, mail, isolation and U26 use the executor map above. Deployment remains 
   GUARD_ENTRY witness DIAG-P6-GUARD-TYPED-ENTRY-BEFORE-01A23026 measured one failure/two passes.
   Both unknown-type STOP duplicate controls passed; no missing record permits an invented price
   or automatic close. Keep these RED packets and qualify their actual repairs before native proof.
-- The native engine prerequisite on clean4c267 completed RED before Docker: cgroup_create=REFUSED_MEMBERSHIP, cleanup COMPLETE, exact source unchanged, owned courier/namespace removed (archive86aae4ea19ebaa15698dcc4454d060633ae524b342de5d77d1310a3aaa14517c). Actual membership/filesystem facts are still required before deciding whether the native environment or the diagnostic assumption is unsupported. Public Engine/Buildx inputs and owned cleanup were independently reviewed; full IMAGE build/build egress remain OPEN. The workflow allocation stays diagnostic-only.
+- The native engine prerequisite is implemented and actual bce ARM runtime/cleanup passed
+  (archive fc35741113e5224b5f8e2f5a92344ee247ba013f3bdfdcf4e77cfe2bad124ff6).
+  The earlier membership, EBUSY, EINVAL and dbc0 cleanup failures retain their own identities;
+  cbadb recovery does not relabel them. Reviewed engine join1029 preserves the exact bce
+  runtime scripts; ef3 repairs only three measured annotation/test typing errors. Its full
+  static pre-gate is GREEN and direct Linux107 is diagnostic only. Official affected B on
+  clean ef3 against988 ended3241PASS/39FAIL/one approved native-only skip, archive342ae73e0524c10047baa61deef64cd94d26991e02e2b3ae1f5a0314b8608599;
+  frozen cleanup completed and A is unrun. The bounded Git-batch/case/TLS/export repair a1b6
+  passed189 DIAG and Root review CLOSED0; current VEN repair14492 preserves original scope
+  guards and exact Fraction math, with qualifying affected B/A still pending. UID reply
+  content remains UNKNOWN. No accepted whole train follows. IMAGE6e63 source/output/lifetime
+  and test-container build-network wiring is reviewed CLOSED0 within the closed diagnostic:
+  259 x86 cases passed (archive394ae288), and its workflow controls passed7 plus27 subtests
+  (archive84e47fc2). Canonical20153/bf337 adds only that B/test diagnostic; actual ARM build,
+  output readback and current-source acceptance are still OPEN. The existing5400s ceiling is
+  for one bounded calibration, not a measured runtime recommendation.
+- Core ceiling decoder now accepts only the original legacy shape or that shape plus the actual brain_charter_max_bytes field, with its original strict bounds and complete numbers digest. The measured default-document READ_PROTOCOL failure is retained; upstream affected17 passed. Root bounded adoption and the identical ManagementTime alias move pass strict mypy4/Ruff/format. Actual composed Linux46 passed on clean8af73e8290, with no failures/skips/deselections and archive8cc0f920491f23ea4ba440bb7124cb66187246d21045d39ef6dd482639ad2456; this is diagnostic, not phase acceptance. No default or limit changed.
 - App runtime HALT and cleanup repair5cc passed its nine failed/affected Linux controls; source review is closed for that delta and Root strict mypy3/Ruff passed after fixture42 integration. Actual seed/session/registry wiring and native service lifetime are still unfinished.
 - Root4053 small horizon/submission join passed143 actual Linux diagnostic cases with exact clean unchanged source (archive55051deacc5f2a0f942f8c716471f302c1ed3748f4103ef11917bd508e4017f8). This includes original deadline persistence, no renewed pacing cap, durable submission identity and current phase-dependency tests. Actual producer transfer and financial FULL/CAS/Risk/OMS remain OPEN.
+- Default production-settings PAPER first failed before FULL because the durable note serializer
+  included supplementary clock_receipts that its typed JSON serializer deliberately excludes.
+  The adopted88f change aligns the original journal note with its pre-receipt schema and keeps
+  the original receipt on its result; every PaperRiskEvent validator remains unchanged. The
+  same failed order/durable/reopen path plus journal, QUERY, schema/financial/dispatch negatives
+  and the original Store clock-receipt restart control passed147 in x86 DIAG, archive
+  e76f42c25a6ffab835b3280fe4c6d1a0f22950ddc7a9565e77ffe262a0f19aa0
+  (2b9da3c plus source442f507b/testa3e90afe). The earlier validator workaround e94a81fe remains
+  superseded/RED. Separate app/bootstrap witnesses7baae122/e5dfcb7e keep actual PAPER alive
+  with the original Store while synthetic UNRESTORED LIVE stays uncomposed. The existing
+  MarketRuntime field now returns that same native_source in518efdbc; original missing-port
+  witnessb4614823 and affected3PASS11c121b0 retain separate identities. These are component
+  facts; native PAPER and final-source E2E remain open.
+- Current scoped stream source closure is built and reviewed: the original PrivateSession endpoint scope now survives the same opted-in Relay/Hub subscription, with the original ACK deadline and prebind task. Legacy/Guard bytes and financial authority stay unchanged. The isolated5e9 public-listing prototype remains unadopted; actual native configured custody and final-source qualification remain OPEN. Original prebind and unread-segment witnesses
+  failed2 on5e9 plus recorded test bytes (archive1a35cbb9cf7de66d9627a9567a46ff556d030e0ffc1281c69a3f0f18fca3bd3f).
+  The bounded e02b actual-read-segment cut passed58 (archive675e74fd10f99d9e49084fcd4e8a5037c4d5cef4ae7856c7be3ee4988a0a64f4),
+  retaining actor/epoch and RC-02 UNKNOWN. A present failed/partial packet remains unmeasured;
+  no global consistency or flat/entry permission is inferred. Prebind must retain the same
+  observer/task and preserve K1 before signed reads; actual configured custody is still missing.
+- Full normal static pre-gate a00f on main176/toolaa32 passed, including strict mypy624.
+  The actual23-selector repair DIAG then passed500 and failed1 new test fixture: its public
+  EXPORT_SOURCE inventory omitted two required courier-input keys. Archive88441f4e20e87d101f773fa89f9d8138194d9f03663f41879e3a41dbd5016ab7
+  and clean source remain original. Test-only f883 fills those two actual public inputs;
+  failed/affected followup and its full pre-gate are pending. Formal B129/A134, ARM IMAGE,
+  native PAPER and phase acceptance remain OPEN. Unchanged IMAGE259/workflow7+27 keep their own identities.
 - Requalify the P5 default E2E nodes on the final P6 head; accepted P5 evidence itself is retained.
 - P5-owned HYG findings and the control-fallback note budget failure above.
 - Current startup/schema binding (P6-03), native release observation (P6-07), IMAGE/init/slot and

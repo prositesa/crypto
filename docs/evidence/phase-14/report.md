@@ -61,6 +61,14 @@ context, policy, C1 facts, P9 owner or code catalogue stays explicit HOLD. The s
 hook is not composed. Runtime and the owner-released four exit names plus COMMON are source-C0;
 registration writes no measured result or approval, and these new controls are Linux UNRUN.
 
+The page APIs now require the caller's original monotonic deadline. The actual Core writer,
+SQLite progress, audit replay and row decoders enforce it. The owner-released generic PAPER
+result reader receives the same optional horizon without adding a financial-only capability;
+legacy tuple APIs retain their existing contract. A public pending RuleVersion provenance
+reader binds original bytes and the specific set audit inside the registrar's current FULL.
+It never opens another job or transaction, and preserves any original caller read lease.
+These seven paths are reviewed C0; the new deadline/provenance controls are Linux UNRUN.
+
 ## Existing source and evidence
 
 The preserved lane is `3caaf9b6c8e40089de0aa5491f795ae11b8402ac`: 39 learning

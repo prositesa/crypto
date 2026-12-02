@@ -64,6 +64,17 @@ def _revision(value: int) -> int:
     return value
 
 
+def _page_cut(
+    book: RiskBook, as_of_ns: int, limit: int, after_id: str, highwater: int | None
+) -> None:
+    if book is not RiskBook.PAPER or type(as_of_ns) is not int or as_of_ns < 0:
+        raise RepositoryError("TRAINING_BOOK_OR_CUT_REFUSED")
+    if type(limit) is not int or not 1 <= limit <= _MAX_BATCH or type(after_id) is not str:
+        raise RepositoryError("TRAINING_BATCH_REFUSED")
+    if highwater is not None and (type(highwater) is not int or highwater < 0):
+        raise RepositoryError("TRAINING_AUDIT_HIGHWATER_REFUSED")
+
+
 @dataclass(frozen=True, slots=True)
 class StoredTraining:
     example: TrainingExample
@@ -212,7 +223,15 @@ class LearnTrainingRepository:
 
         return self.owner.call(write)
 
-    def _training(self, writer: WriterConnection, example_id: str) -> StoredTraining | None:
+    def _training(
+        self,
+        writer: WriterConnection,
+        example_id: str,
+        *,
+        abort_check: Callable[[], None] | None = None,
+    ) -> StoredTraining | None:
+        check = writer.check_read_budget if abort_check is None else abort_check
+        check()
         rows = writer.query(
             "SELECT example_json,source_event_id,source_sha256,source_json,quality_json,"
             "exclusions_json,recorded_ns,closed_utc_ns,audit_seq FROM training_example "
@@ -234,10 +253,11 @@ class LearnTrainingRepository:
         if type(recorded) is not int or type(closed) is not int or type(sequence) is not int:
             raise AuditIntegrityError("TRAINING_ROW_INVALID")
         example = TrainingExample.from_bytes(body.encode("ascii"))
+        check()
         exclusions = loads_strict(reasons.encode("ascii"))
         if not isinstance(exclusions, list) or any(type(v) is not str for v in exclusions):
             raise AuditIntegrityError("TRAINING_EXCLUSIONS_INVALID")
-        audit = AuditLog(writer, self.clock).payload(sequence)
+        audit = AuditLog(writer, self.clock, abort_check=check).payload(sequence)
         expected = {
             "example": loads_strict(body.encode("ascii")),
             "source_event_id": event_id,
@@ -253,6 +273,7 @@ class LearnTrainingRepository:
             or hashlib.sha256(source.encode("ascii")).hexdigest() != digest
         ):
             raise AuditIntegrityError("TRAINING_ORIGINAL_AUDIT_MISMATCH")
+        check()
         return StoredTraining(
             example,
             event_id,
@@ -313,6 +334,7 @@ class LearnTrainingRepository:
         *,
         book: RiskBook,
         as_of_ns: int,
+        deadline_ns: int,
         after_id: str = "",
         limit: int = 100,
         training_audit_highwater: int | None = None,
@@ -320,21 +342,23 @@ class LearnTrainingRepository:
         """Read original rows before filtering, at one training-table audit highwater.
 
         ``has_more`` describes this bounded raw query, never full market history or
-        current PAPER quality. Reuse both the returned as-of and highwater on resume.
+        current PAPER quality. Reuse the original deadline, as-of and highwater on resume.
         """
-        if book is not RiskBook.PAPER or type(as_of_ns) is not int or as_of_ns < 0:
-            raise RepositoryError("TRAINING_BOOK_OR_CUT_REFUSED")
-        if type(limit) is not int or not 1 <= limit <= _MAX_BATCH or type(after_id) is not str:
-            raise RepositoryError("TRAINING_BATCH_REFUSED")
-        if training_audit_highwater is not None and (
-            type(training_audit_highwater) is not int or training_audit_highwater < 0
-        ):
-            raise RepositoryError("TRAINING_AUDIT_HIGHWATER_REFUSED")
+        _page_cut(book, as_of_ns, limit, after_id, training_audit_highwater)
+        self._deadline(deadline_ns)
 
-        def read(writer: WriterConnection) -> StoredTrainingPage:
+        def bounded(writer: WriterConnection) -> StoredTrainingPage:
             if writer.transaction_active:
                 raise RepositoryError("TRAINING_COMMITTED_PAGE_REQUIRED")
-            AuditLog(writer, self.clock).verify_new()
+
+            def check() -> None:
+                self._deadline(deadline_ns)
+
+            with writer.read_budget(check):
+                return read(writer, check)
+
+        def read(writer: WriterConnection, check: Callable[[], None]) -> StoredTrainingPage:
+            AuditLog(writer, self.clock, abort_check=check).verify_new()
             highwater = training_audit_highwater
             if highwater is None:
                 observed = writer.query(
@@ -353,9 +377,10 @@ class LearnTrainingRepository:
             selected = rows[:limit]
             result: list[StoredTraining] = []
             for (example_id,) in selected:
+                check()
                 if type(example_id) is not str:
                     raise AuditIntegrityError("TRAINING_ROW_INVALID")
-                value = self._training(writer, example_id)
+                value = self._training(writer, example_id, abort_check=check)
                 if value is None:
                     raise AuditIntegrityError("TRAINING_ORIGINAL_ROW_MISSING")
                 result.append(value)
@@ -368,13 +393,14 @@ class LearnTrainingRepository:
                 training_audit_highwater=highwater,
             )
 
-        return self.owner.call(read)
+        return self.owner.call(bounded)
 
     def paper_observations_page_as_of(
         self,
         *,
         book: RiskBook,
         as_of_ns: int,
+        deadline_ns: int,
         after_id: str = "",
         limit: int = 100,
         training_audit_highwater: int | None = None,
@@ -383,12 +409,14 @@ class LearnTrainingRepository:
         page = self.training_page_as_of(
             book=book,
             as_of_ns=as_of_ns,
+            deadline_ns=deadline_ns,
             after_id=after_id,
             limit=limit,
             training_audit_highwater=training_audit_highwater,
         )
         observations = []
         for row in page.rows:
+            self._deadline(deadline_ns)
             value = project_paper_observation(
                 row.example,
                 source_event_id=row.source_event_id,
@@ -401,6 +429,7 @@ class LearnTrainingRepository:
             )
             if value is not None:
                 observations.append(value)
+        self._deadline(deadline_ns)
         return PaperObservationPage(
             observations=tuple(observations),
             next_cursor=page.next_cursor,

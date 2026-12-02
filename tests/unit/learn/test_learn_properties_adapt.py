@@ -432,6 +432,8 @@ def _verdict_log_e(pairs: list[tuple[Decimal, Decimal]]) -> Decimal:
             change_point=None,
             estimate_share=D(0),
         ),
+        prereg_hash="ce" * 32,
+        variant_ref="rv_" + "1" * 26,
     )
     assert verdict.alpha_j == _ALPHA_1
     return verdict.log_e
@@ -466,7 +468,10 @@ _MT1_UNSPLIT: Final = "lm08-unsplit"
 def _mt1(rule: str) -> tuple[Decimal, int]:
     """Family-wise false up-step rate over _FAMILIES families, and the EB updates spent.
 
-    split: the real e-LOND path, cell j at alpha_j and judged by ``advance``. Mutants: the level
+    split: the real e-LOND path, cell j at alpha_j and judged by ``advance``. Since round 6 the
+    S1 verdict decides ``discovered`` by the same test (learn_gate.elond_log_threshold:
+    quantize(log E) >= quantize(ln next_threshold), test_learn_gate checks j = 1..5), so this
+    judgement is also the one evaluate_study reports, not only the budget's. Mutants: the level
     not decayed (tests never counted, so every cell meets alpha_1 and threshold 1/alpha_1), and
     LM08, every cell at the unsplit FDR alpha."""
     false_families = updates = 0

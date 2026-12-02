@@ -6,10 +6,12 @@ doubled evidence of an ESTIMATE-carried LOOSEN), 5.7 (quarantine by vector hash)
 a deterministic function of caller-supplied typed facts and a caller-owned policy. No clock,
 entropy, I/O, storage, configuration default or trader import. A verdict is DATA; it applies,
 journals and authenticates nothing. Core binds the real history, journal order and sources.
-Until the verdict-identity binding lands, Core (ChangeGate) also binds the StudyVerdict, the
-``lab_pair_ref`` and a pair's joint frequency prediction to the candidate they are offered for:
-nothing here proves that the study measured this candidate's change, that the Lab validated
-this pair or that the joint prediction is the Lab's. Core (ChangeGate) also binds ``budget`` to
+The StudyVerdict names the variant it measured: its ``variant_ref`` must be the
+``new_rule_version_id`` of every ParamChange member (the version PreRegistration ties to a
+registered variant), else the verdict is a DATA error. Core (ChangeGate) still binds the
+verdict's ``prereg_hash`` to this candidate's registration in the trial ledger, the
+``lab_pair_ref`` to the Lab record of this exact pair and a pair's joint frequency prediction
+to that record: nothing here proves those three. Core (ChangeGate) also binds ``budget`` to
 the candidate lineage's journaled pre-advance e-LOND state for its 90-day epoch (the state the
 study was registered against). Nothing in this kernel proves that identity: a fresh
 ELondBudget on every call keeps every test at j = 1, so alpha would never be split. This kernel
@@ -23,8 +25,8 @@ Rules (each one its own refusal, reported in the canonical order of ``AdmissionR
   each member and for a pair as a whole. A pair is always judged by the product of its member
   ratios (two +50% members compose to +125%). When it also carries an explicit typed joint
   prediction (``pair_frequency_before/after``), that prediction is judged against the cap too.
-  Until Core binds the joint prediction to the Lab record (the verdict-identity binding), the
-  pair fails closed: either bound above the cap refuses, and a joint prediction never replaces
+  Nothing here binds the joint prediction to the Lab record, so the pair fails closed (an owner
+  decision): either bound above the cap refuses, and a joint prediction never replaces
   the composition. Equal member predictions are two independent predictions, never read as a
   joint one. The members of one base rule version predict from one base frequency, and a joint
   prediction starts from it: a candidate that disagrees with its own base is a DATA error;
@@ -44,9 +46,11 @@ Rules (each one its own refusal, reported in the canonical order of ``AdmissionR
   estimate share implies under ``gate``, its N_EFF_BELOW_FLOOR and NO_DISCOVERY refusals must
   agree with its measured n_eff and e-value, and its n_eff never exceeds its own count n. It is
   bound to the lineage e-LOND budget (LM08, the split alpha): alpha_j must be the budget's next
-  level, j its next test number, threshold its next threshold and log_threshold ln(1/alpha_j)
-  as ``learn_gate.evaluate_study`` writes it, so E >= 1/alpha_j is read against the split
-  level, never a level the verdict names itself. The budget is rebuilt through its constructor
+  level, j its next test number, threshold its next threshold and log_threshold
+  ``learn_gate.elond_log_threshold`` of the budget (quantize(ln(next_threshold)), the one
+  threshold source evaluate_study and ELondBudget.advance share), so E >= 1/alpha_j is read
+  against the split level, never a level the verdict names itself. It is bound to the
+  candidate's variant (above). The budget is rebuilt through its constructor
   first, so a budget mutated past its invariants (more discoveries than tests) is refused,
   never read. An inconsistent verdict is a DATA error.
 * the quarantine verdict is re-derived from its measured rollback count; a flag that disagrees
@@ -59,7 +63,7 @@ Fail closed: a fact the rule needs that is absent (None) refuses that rule and i
 """
 
 from collections.abc import Sequence
-from decimal import Decimal, localcontext
+from decimal import Decimal
 from enum import StrEnum
 from fractions import Fraction
 from typing import Annotated, Final, Literal, Self
@@ -86,6 +90,7 @@ from trader_domain.learn_gate import (
     OpenShare,
     PositiveShare,
     StudyVerdict,
+    elond_log_threshold,
     next_variants,
 )
 from trader_domain.learn_records import LearningRawDecimal, LearningRecordDecimal, Share
@@ -95,7 +100,7 @@ from trader_domain.learn_rollback import (
     QuarantineVerdict,
 )
 from trader_domain.learn_seq import ELondBudget
-from trader_domain.learn_stats import LEARN_CTX, quantize
+from trader_domain.learn_stats import quantize
 from trader_domain.learn_vocab import Direction
 from trader_domain.risk_records import Sha256Hex
 
@@ -407,9 +412,9 @@ def _pair_frequency(
     """A pair moves one trade frequency: the product of every member ratio must stay within
     the cap (10 -> 15 twice composes to +125%, 10 -> 13 twice to +69%; a single member's
     product is its own ratio). An explicit joint prediction is judged against the cap as well.
-    It is fail closed: either bound above the cap refuses, because nothing binds the joint
-    prediction to the Lab record before the verdict-identity binding lands in Core. Once it
-    does, letting the Lab's joint prediction govern the pair is an owner decision."""
+    It is fail closed (an owner decision): either bound above the cap refuses, because nothing
+    here binds the joint prediction to the Lab record (Core binds ``lab_pair_ref``). Letting the
+    Lab's joint prediction govern the pair once Core binds it is the owner's decision too."""
     product = Fraction(1)
     for before, after in predictions:
         product *= after / before
@@ -642,10 +647,10 @@ def _lineage_budget(budget: ELondBudget, gate: GatePolicy) -> ELondBudget:
     return rebuilt
 
 
-def _log_threshold(alpha_j: Decimal) -> Decimal:
-    """ln(1/alpha_j) in LEARN_CTX, quantized exactly as learn_gate.evaluate_study writes it."""
-    with localcontext(LEARN_CTX):
-        return quantize((1 / alpha_j).ln())
+def _log_threshold(budget: ELondBudget) -> Decimal:
+    """The one e-LOND threshold source, learn_gate.elond_log_threshold: quantize(ln(the
+    budget's next threshold)), the very test ELondBudget.advance and evaluate_study apply."""
+    return elond_log_threshold(budget)
 
 
 def _tested_at_next_level(study: StudyVerdict, budget: ELondBudget) -> None:
@@ -661,8 +666,17 @@ def _tested_at_next_level(study: StudyVerdict, budget: ELondBudget) -> None:
         raise ValueError("the S1 verdict j is not the lineage's next e-LOND test number")
     if study.threshold != budget.next_threshold:
         raise ValueError("the S1 verdict threshold is not the lineage's next e-LOND threshold")
-    if study.log_threshold != _log_threshold(study.alpha_j):
-        raise ValueError("the S1 verdict log threshold is not ln(1/alpha_j)")
+    if study.log_threshold != _log_threshold(budget):
+        raise ValueError("the S1 verdict log threshold is not ln(next_threshold) of the budget")
+
+
+def _study_of_another_variant(study: StudyVerdict, candidate: AdmissionCandidate) -> bool:
+    """The study measured another variant than the new rule version of some ParamChange member
+    (PreRegistration ties that version to a registered variant); SymbolChanges name none."""
+    return any(
+        isinstance(change, ParamChange) and change.new_rule_version_id != study.variant_ref
+        for change in candidate.changes
+    )
 
 
 def _n_eff_above_n(study: StudyVerdict) -> bool:
@@ -671,13 +685,19 @@ def _n_eff_above_n(study: StudyVerdict) -> bool:
 
 
 def _study(
-    study: StudyVerdict | None, gate: GatePolicy, budget: ELondBudget, now_ns: int
+    study: StudyVerdict | None,
+    candidate: AdmissionCandidate,
+    gate: GatePolicy,
+    budget: ELondBudget,
+    now_ns: int,
 ) -> StudyVerdict | None:
     if study is None:
         return None
     checked = StudyVerdict.model_validate(study)
     if checked.policy_hash != gate.policy_hash:
         raise ValueError("the S1 verdict was made under another gate policy")
+    if _study_of_another_variant(checked, candidate):
+        raise ValueError("the S1 verdict measured another variant than the candidate's version")
     if checked.window_end_ns > now_ns:
         raise ValueError("the S1 verdict holds evidence after now")
     _tested_at_next_level(checked, budget)
@@ -747,7 +767,8 @@ def evaluate_admission(  # noqa: PLR0913 - every fact, policy and verdict input 
 
     ``specs`` are the declared ParamSpecs (unique names) of the changed parameters, ``gate``
     the gate policy the step cap and the episode floor come from, ``study`` the candidate's S1
-    verdict (required for a LOOSEN), ``budget`` the lineage's e-LOND budget the study was
+    verdict (required for a LOOSEN; its variant_ref is the new rule version of every parameter
+    member, else a DATA error), ``budget`` the lineage's e-LOND budget the study was
     registered against (the same native learn_seq.ELondBudget ``number_variants`` numbers
     from; it is rebuilt through its constructor and only read, never advanced) and
     ``quarantine`` the learn_rollback verdict of the candidate's vector hash at now (required
@@ -772,7 +793,7 @@ def evaluate_admission(  # noqa: PLR0913 - every fact, policy and verdict input 
         AdmissionRefusal.STEP_CAP: _step_cap(checked, spec_list, gate_policy),
         AdmissionRefusal.FREQUENCY_INCREASE: _frequency(checked, spec_list, rules, direction),
     }
-    evidence = _study(study, gate_policy, lineage_budget, known.now_ns)
+    evidence = _study(study, checked, gate_policy, lineage_budget, known.now_ns)
     if direction is Direction.LOOSEN:
         outcomes |= _loosen_rules(
             checked,

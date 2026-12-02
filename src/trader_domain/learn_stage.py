@@ -8,8 +8,9 @@ publishes, persists and authenticates nothing. Core (ChangeGate) must still bind
 ledger, journal order, evidence source and the actual backtest result file before any effect.
 
 Fail closed: a missing measurement (None) never passes, every step needs the previous stage's
-passed verdict bound to the SAME pre-registration hash, pairing key and policy hash, no stage is
-skipped, and HYPOTHETICAL or PAPER evidence never carries a LIVE up-move (LM18).
+passed verdict bound to the SAME pre-registration hash, pairing key and policy hash, an S1 or S2
+verdict also to the SAME registered variant the state tracks, no stage is skipped, and
+HYPOTHETICAL or PAPER evidence never carries a LIVE up-move (LM18).
 """
 
 from decimal import Decimal
@@ -65,6 +66,7 @@ class StageRefusal(StrEnum):
     STAGE_SKIP = "STAGE_SKIP"
     WRONG_EVIDENCE_STAGE = "WRONG_EVIDENCE_STAGE"
     PREREG_MISMATCH = "PREREG_MISMATCH"
+    VARIANT_MISMATCH = "VARIANT_MISMATCH"
     PAIRING_KEY_MISMATCH = "PAIRING_KEY_MISMATCH"
     POLICY_MISMATCH = "POLICY_MISMATCH"
     HYPOTHETICAL_OR_PAPER_FOR_LIVE = "HYPOTHETICAL_OR_PAPER_FOR_LIVE"
@@ -352,8 +354,11 @@ type StageVerdict = Annotated[
 class StageEvidence(LabModel):
     """A verdict bound to its registration, pairing key and the book its rows came from.
 
-    StudyVerdict and PaperVerdict carry no registration of their own; this binding is the
-    caller's claim, which Core must authenticate against the trial ledger."""
+    Every verdict also names its own registration (``prereg_hash``), and an S1 StudyVerdict or
+    S2 PaperVerdict its registered variant (``variant_ref``); advance refuses a verdict whose
+    hash is not the registration's or whose variant is not the state's. Both are still the
+    caller's DATA: Core must authenticate the hash, this binding and the evidence rows against
+    the trial ledger."""
 
     prereg_hash: Sha256Hex
     pairing_key: PairingKey
@@ -376,13 +381,15 @@ def _one_evidence_per_step(stage: Stage, evidence_digests: tuple[str, ...]) -> b
 
 
 class StageState(LabModel):
-    """Where one pre-registered variant stands. ``m_state`` is None before S3 (no book
-    presence), the PROBATION factor at S3 and the ACTIVE factor at S4. ``evidence_digests``
-    holds the digest of each passed step's evidence; ``window_end_ns`` the end of the last
-    evidence window, which the next stage's evidence must follow."""
+    """Where one pre-registered variant stands. ``variant_ref`` is the registered variant the
+    state tracks. ``m_state`` is None before S3 (no book presence), the PROBATION factor at S3
+    and the ACTIVE factor at S4. ``evidence_digests`` holds the digest of each passed step's
+    evidence; ``window_end_ns`` the end of the last evidence window, which the next stage's
+    evidence must follow."""
 
     prereg_hash: Sha256Hex
     policy_hash: Sha256Hex
+    variant_ref: Ref
     stage: Stage
     m_state: Factor | None
     entered_ns: Nanoseconds
@@ -398,17 +405,28 @@ class StageState(LabModel):
         return self
 
 
-def register(prereg: PreRegistration, *, policy: StagePolicy) -> StageState:
-    """S0 PROPOSED: the registration enters the ladder at its own registration time."""
+def _check_variant_registered(registration: PreRegistration, variant_ref: str) -> None:
+    """A state tracks one of its registration's own variants (named so a mutant can delete it)."""
+    if variant_ref not in registration.variants:
+        raise StageRefusedError(
+            StageRefusal.VARIANT_MISMATCH, "the variant is not one the registration names"
+        )
+
+
+def register(prereg: PreRegistration, *, policy: StagePolicy, variant_ref: str) -> StageState:
+    """S0 PROPOSED: the registration enters the ladder at its own registration time, tracking
+    ``variant_ref``, which must be one of its registered variants (required, no default)."""
     registration = PreRegistration.model_validate(prereg)
     stage_policy = StagePolicy.model_validate(policy)
     if stage_policy.policy_hash != registration.policy_hash:
         raise StageRefusedError(
             StageRefusal.POLICY_MISMATCH, "the policy is not the registered one"
         )
+    _check_variant_registered(registration, variant_ref)
     return StageState(
         prereg_hash=registration.prereg_hash,
         policy_hash=registration.policy_hash,
+        variant_ref=variant_ref,
         stage=Stage.S0_PROPOSED,
         m_state=None,
         entered_ns=registration.registered_ns,
@@ -443,6 +461,26 @@ def _check_source(current: Stage, book: str, source: EvidenceBook) -> None:
             StageRefusal.HYPOTHETICAL_OR_PAPER_FOR_LIVE, f"{source} rows for a LIVE up-move"
         )
     raise StageRefusedError(StageRefusal.SOURCE_MISMATCH, f"{current.value} reads {expected} rows")
+
+
+def _check_verdict_registration(verdict: StageVerdict, registration: PreRegistration) -> None:
+    """Every verdict names its own registration; one of another registration is refused, the
+    S1 and S2 verdicts included (named so a mutant can delete it)."""
+    if verdict.prereg_hash != registration.prereg_hash:
+        raise StageRefusedError(
+            StageRefusal.PREREG_MISMATCH, "the verdict names another registration"
+        )
+
+
+def _check_variant(state: StageState, verdict: StageVerdict) -> None:
+    """An S1 or S2 verdict measured the variant the state tracks: a passed S1 of variant A never
+    carries variant B to S2, nor do the paper trades of A carry B to S3 (named for a mutant)."""
+    if not isinstance(verdict, StudyVerdict | PaperVerdict):
+        return
+    if verdict.variant_ref != state.variant_ref:
+        raise StageRefusedError(
+            StageRefusal.VARIANT_MISMATCH, "the verdict measured another variant"
+        )
 
 
 def _holds_under(verdict: StageVerdict, policy: StagePolicy) -> bool:
@@ -503,7 +541,8 @@ def advance(
 
     S0 -> S1 needs a passed replay screen, S1 -> S2 a passed StudyVerdict, S2 -> S3 a passed
     PaperVerdict and S3 -> S4 a passed probation exit, each bound to the same registration
-    hash, pairing key and policy hash. The S3 -> S4 step is one up-level (m_state 0.5 to 1)."""
+    hash, pairing key and policy hash; the S1 and S2 verdicts also to the registered variant the
+    state tracks. The S3 -> S4 step is one up-level (m_state 0.5 to 1)."""
     current = StageState.model_validate(state)
     registration = PreRegistration.model_validate(prereg)
     stage_policy = StagePolicy.model_validate(policy)
@@ -515,6 +554,7 @@ def advance(
         raise StageRefusedError(
             StageRefusal.PREREG_MISMATCH, "the state follows another registration"
         )
+    _check_variant_registered(registration, current.variant_ref)
     _check_next(current.stage, target)
     verdict = bound.verdict
     if verdict.stage != current.stage.value:
@@ -522,13 +562,8 @@ def advance(
             StageRefusal.WRONG_EVIDENCE_STAGE, f"{current.stage.value} needs its own verdict"
         )
     _bind(registration, stage_policy, key=bound.pairing_key, digest=bound.prereg_hash)
-    if (
-        isinstance(verdict, ReplayScreenVerdict | ProbationVerdict)
-        and verdict.prereg_hash != registration.prereg_hash
-    ):
-        raise StageRefusedError(
-            StageRefusal.PREREG_MISMATCH, "the verdict names another registration"
-        )
+    _check_verdict_registration(verdict, registration)
+    _check_variant(current, verdict)
     if verdict.policy_hash != registration.policy_hash or current.policy_hash != (
         registration.policy_hash
     ):
@@ -543,6 +578,7 @@ def advance(
     return StageState(
         prereg_hash=current.prereg_hash,
         policy_hash=current.policy_hash,
+        variant_ref=current.variant_ref,
         stage=target,
         m_state=_m_state(target),
         entered_ns=at_ns,

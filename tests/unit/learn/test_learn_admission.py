@@ -12,8 +12,15 @@ golden that the healthy code admits. LM08 (alpha not split): a verdict whose alp
 threshold or log threshold is not the lineage e-LOND budget's next one is refused, and the
 mutant without that binding admits it. A budget mutated past its own invariant (more
 discoveries than tests, so a level of 0.30 at j = 1) is refused by the constructor rebuild;
-the mutant without the rebuild admits a verdict bound to it. A verdict exactly at
-log E = ln(1/alpha_j) is a discovery; the '>' mutant reads it as inconsistent DATA.
+the mutant without the rebuild admits a verdict bound to it. A verdict exactly at its log
+threshold (ln 20 at j = 1) is a discovery; the '>' mutant reads it as inconsistent DATA.
+
+Round 6: the log threshold is learn_gate.elond_log_threshold of the budget,
+quantize(ln(next_threshold)), the test ELondBudget.advance applies. At j = 2 it is ln 60 =
+4.094344562222 while ln(1/alpha_2) of the floored level is 4.094344562262; a verdict whose
+log E lies between the two is a discovery and is admitted, and the mutant restoring
+ln(1/alpha_j) refuses it as DATA. A study whose variant is not the new rule version of every
+parameter member is a DATA error; the mutant without that binding evaluates it.
 
 The frequency cap is 1 + min(1/2, policy): a tighter policy (+20%) refuses +30%, a looser one
 (+100%) still meets the 1/2 ceiling, and the mutants that drop the policy term, read max for
@@ -53,7 +60,16 @@ import pytest
 from pydantic import ValidationError
 
 from tests.unit.learn import test_adapt as adapt_fixtures
-from tests.unit.learn.test_learn_gate import POLICY_VALUES, policy, study, verdict
+from tests.unit.learn.test_learn_gate import (
+    LN_60,
+    LN_INVERSE_FLOORED_LEVEL_2,
+    OTHER_VARIANT,
+    POLICY_VALUES,
+    VARIANT,
+    policy,
+    study,
+    verdict,
+)
 from tests.unit.learn.test_learn_static import learn_modules
 from trader_domain import learn_adapt, learn_admission
 from trader_domain.brain_pack import RegimeBucket
@@ -102,7 +118,9 @@ RANGE: Final = RegimeBucket.RANGE_NORMAL
 PERP: Final = ContractFamily.CRYPTO_PERPETUAL
 SCOPE: Final = AdmissionScope(lineage_id=LINEAGE, family=PERP, regime_bucket=UP)
 RULE: Final = "rv_" + "0" * 26
-NEW_RULE: Final = "rv_" + "1" * 26
+NEW_RULE: Final = VARIANT
+"""The new rule version every parameter member creates: the variant test_learn_gate's studies
+measured (``verdict`` names it by default)."""
 GATE: Final = GatePolicy(**POLICY_VALUES)
 POLICY: Final = AdmissionPolicy(
     policy_hash="cd" * 32,
@@ -133,6 +151,12 @@ BUDGET: Final = ELondBudget(alpha=D("0.10"))
 """The lineage budget the producer's studies were tested against (test_learn_gate.verdict)."""
 SPENT: Final = ELondBudget(alpha=D("0.10"), tests=1_000_000)
 """alpha x 1/(j(j+1)) with j = 1000001 floors to 0 at 1e-12: no testable level is left."""
+SECOND_BUDGET: Final = ELondBudget(alpha=D("0.10"), tests=1)
+"""The lineage budget at j = 2: alpha_2 floors 0.10/6 to 0.016666666666 while next_threshold is
+exactly 60, so ln(next_threshold) and ln(1/alpha_2) quantize 40 quanta apart (LN_60 and
+LN_INVERSE_FLOORED_LEVEL_2, derived from LEARN_CTX and OUTPUT_QUANTUM)."""
+BETWEEN_THRESHOLDS: Final = D("4.094344562242")
+"""A log E between LN_60 and LN_INVERSE_FLOORED_LEVEL_2."""
 
 
 def _overspent_budget() -> ELondBudget:
@@ -171,10 +195,11 @@ def param(
     name: str = "entry.z_min",
     before: Decimal | None = FREQ_BEFORE,
     after: Decimal | None = FREQ_AFTER,
+    new_rule: str = NEW_RULE,
 ) -> ParamChange:
     return ParamChange(
         rule_version_id=RULE,
-        new_rule_version_id=NEW_RULE,
+        new_rule_version_id=new_rule,
         new_version_label="v1.1",
         name=name,
         old=D(old),
@@ -242,9 +267,19 @@ def undiscovered_study() -> StudyVerdict:
 
 @cache
 def study_at_threshold() -> StudyVerdict:
-    """The healthy verdict with log E exactly its own log threshold ln(1/alpha_j) = ln 20: still
-    a discovery under the producer's crossing rule (EbEProcess.crossed: log E >= ln(1/alpha))."""
+    """The healthy verdict with log E exactly its own log threshold ln(next_threshold) = ln 20
+    (= ln(1/alpha_1) at j = 1): still a discovery under the budget's advance rule
+    (quantize(log E) >= quantize(ln next_threshold)), which the producer shares."""
     return study_with(log_e=healthy_study().log_threshold)
+
+
+@cache
+def study_between_thresholds() -> StudyVerdict:
+    """The producer's healthy verdict at j = 2 (SECOND_BUDGET) with log E moved between
+    ln(next_threshold) and ln(1/alpha_2): a discovery by the budget's own advance test, not by
+    the floored level's."""
+    produced = verdict(study(), budget=SECOND_BUDGET)
+    return StudyVerdict.model_validate(produced.model_dump() | {"log_e": BETWEEN_THRESHOLDS})
 
 
 def scope(lineage: str = LINEAGE, family: Any = PERP, regime: Any = UP) -> AdmissionScope:
@@ -259,10 +294,12 @@ def setback(kind: Any, ref: str, at_ns: int, where: AdmissionScope = SCOPE) -> S
     return Setback(kind=kind, change_ref=ref, scope=where, at_ns=at_ns)
 
 
-def log_threshold(alpha_j: Decimal) -> Decimal:
-    """ln(1/alpha_j) as learn_gate.evaluate_study writes it (LEARN_CTX, then quantize)."""
+def log_threshold(threshold: Decimal | None) -> Decimal:
+    """ln(next_threshold) as learn_gate.evaluate_study and ELondBudget.advance read it (LEARN_CTX,
+    then quantize)."""
+    assert threshold is not None
     with localcontext(LEARN_CTX):
-        return quantize((1 / alpha_j).ln())
+        return quantize(threshold.ln())
 
 
 QUARANTINE_CLEAR: Final = quarantine_after_rollbacks((), VECTOR, NOW)
@@ -303,7 +340,7 @@ JOINT_WITHIN_CAP_MEMBERS_ABOVE: Final = candidate(
 UNSPLIT: Final[dict[str, Any]] = {
     "alpha_j": D("0.10"),
     "threshold": D(10),
-    "log_threshold": log_threshold(D("0.10")),
+    "log_threshold": log_threshold(D(10)),
 }
 """A verdict claiming the whole FDR alpha as its level, consistently with itself (LM08)."""
 
@@ -716,6 +753,10 @@ def _boundaries() -> list[Any]:
             id="itself_in_flight",
         ),
         pytest.param({"s1": study_at_threshold()}, id="log_e_exactly_at_log_threshold"),
+        pytest.param(
+            {"s1": study_between_thresholds(), "budget": SECOND_BUDGET},
+            id="log_e_between_the_advance_threshold_and_the_floored_level",
+        ),
         pytest.param({"s1": verdict(study(), estimate_share=D("0.5"))}, id="estimate_exactly_half"),
         pytest.param(
             {"s1": estimate_study(60), "gate": policy(s1_min_obs=60)},
@@ -1161,9 +1202,10 @@ def _strictly_above(evidence: StudyVerdict) -> bool:
 
 
 def test_e_exactly_at_one_over_alpha_j_is_a_discovery(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A verdict at log E = ln(1/alpha_j) is a discovery (PLAN 'E_t >= 1/alpha_j', the
-    producer's EbEProcess.crossed rule) and is admitted; the '>' mutant of _reached reads that
-    genuine producer verdict as inconsistent DATA."""
+    """A verdict at log E = its log threshold (ln 20 = ln(1/alpha_1) at j = 1) is a discovery
+    (PLAN 'E_t >= 1/alpha_j', the ELondBudget.advance rule the producer shares) and is
+    admitted; the '>' mutant of _reached reads that genuine producer verdict as inconsistent
+    DATA."""
     at = study_at_threshold()
     assert (at.log_e, at.discovered, at.passed, at.refusals) == (
         healthy_study().log_threshold,
@@ -1177,6 +1219,69 @@ def test_e_exactly_at_one_over_alpha_j_is_a_discovery(monkeypatch: pytest.Monkey
     monkeypatch.setattr(learn_admission, "_reached", _strictly_above)
     with pytest.raises(ValueError, match=r"discovery is inconsistent"):
         admit(s1=at)
+
+
+def _floored_level_log_threshold(budget: ELondBudget) -> Decimal:
+    """Mutant (the round-5 binding): ln(1/alpha_j) of the floored level, not ln(next_threshold)."""
+    with localcontext(LEARN_CTX):
+        return quantize((1 / budget.next_level).ln())
+
+
+def test_admission_reads_the_threshold_the_e_lond_advance_reads(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Review r2c [3]: one threshold source. A verdict at j = 2 whose log E lies between
+    ln(next_threshold) and ln(1/alpha_2) passes the budget's own advance test and is admitted;
+    the mutant restoring ln(1/alpha_j) refuses that genuine producer verdict as DATA."""
+    between = study_between_thresholds()
+    assert (between.j, between.alpha_j, between.threshold) == (2, D("0.016666666666"), D(60))
+    assert (SECOND_BUDGET.next_level, SECOND_BUDGET.next_threshold) == (
+        between.alpha_j,
+        between.threshold,
+    )
+    assert between.log_threshold == LN_60 == log_threshold(SECOND_BUDGET.next_threshold)
+    assert _floored_level_log_threshold(SECOND_BUDGET) == LN_INVERSE_FLOORED_LEVEL_2
+    assert LN_60 < between.log_e < LN_INVERSE_FLOORED_LEVEL_2
+    assert (between.discovered, between.passed) == (True, True)
+    assert SECOND_BUDGET.advance(log_e_value=between.log_e)[1] is True
+    result = admit(s1=between, budget=SECOND_BUDGET)
+    assert (result.admitted, result.refusals, result.unknown) == (True, (), ())
+    monkeypatch.setattr(learn_admission, "_log_threshold", _floored_level_log_threshold)
+    with pytest.raises(ValueError, match=r"log threshold is not ln\(next_threshold\)"):
+        admit(s1=between, budget=SECOND_BUDGET)
+
+
+VARIANT_ROWS: Final = [
+    pytest.param(
+        candidate,
+        verdict(study(), variant_ref=OTHER_VARIANT),
+        (),
+        id="study_of_another_variant",
+    ),
+    pytest.param(
+        lambda: candidate(param(), param(name="exit.z_max", new_rule=OTHER_VARIANT), pair="lab-1"),
+        healthy_study(),
+        (R.STEP_NOT_ONE_PARAMETER,),
+        id="pair_member_of_another_version",
+    ),
+]
+
+
+@pytest.mark.parametrize(("build", "s1", "mutated"), VARIANT_ROWS)
+def test_a_study_of_another_variant_is_a_data_error(
+    monkeypatch: pytest.MonkeyPatch,
+    build: Callable[[], AdmissionCandidate],
+    s1: StudyVerdict,
+    mutated: tuple[AdmissionRefusal, ...],
+) -> None:
+    """Review r3b [4]: a passed study admits only the candidate whose every parameter member
+    creates the variant it measured. The mutant without that binding evaluates the candidate
+    (the lone member admitted; the mixed pair refused only by the one-parameter rule)."""
+    assert s1.passed is True
+    with pytest.raises(ValueError, match=r"measured another variant than the candidate's version"):
+        admit(build(), s1=s1)
+    monkeypatch.setattr(learn_admission, "_study_of_another_variant", lambda *_: False)
+    assert admit(build(), s1=s1).refusals == mutated
 
 
 # --- the frequency cap is learn_adapt's apply-time cap ----------------------------------------
@@ -1400,7 +1505,7 @@ def test_the_forged_study_fixtures_start_from_measured_verdicts() -> None:
     assert small.refusals == (GateRefusal.NO_DISCOVERY,)
     assert (small.alpha_j, small.j, small.threshold) == (D("0.05"), 1, D(20))
     assert (BUDGET.next_level, BUDGET.next_threshold) == (D("0.05"), D(20))
-    assert small.log_threshold == log_threshold(D("0.05"))
+    assert small.log_threshold == log_threshold(D(20))
     assert D("0.5") < small.log_e < small.log_threshold
     assert UNSPLIT["log_threshold"] < D("2.4") < healthy_study().log_threshold
     assert SPENT.next_level == 0
@@ -1416,7 +1521,8 @@ def test_the_forged_study_fixtures_start_from_measured_verdicts() -> None:
     )
     assert FORGED_BUDGET.next_level == D("0.3")
     assert FORGED_BUDGET.next_level > GATE.fdr_alpha / 2
-    assert healthy_study().log_e > log_threshold(FORGED_BUDGET.next_level)
+    assert FORGED_BUDGET.next_threshold == D("3.333333333334")  # 2/0.6, rounded up
+    assert healthy_study().log_e > log_threshold(FORGED_BUDGET.next_threshold)
 
 
 def _forged(
@@ -1475,7 +1581,7 @@ FORGED_STUDIES: Final = [
         {"log_threshold": D("0.5"), "discovered": True, "passed": True, "refusals": ()},
         "_tested_at_next_level",
         lambda *_: None,
-        r"log threshold is not ln\(1/alpha_j\)",
+        r"log threshold is not ln\(next_threshold\) of the budget",
         base=undiscovered_study,
     ),
     _forged(
@@ -1498,7 +1604,7 @@ FORGED_STUDIES: Final = [
         {
             "alpha_j": FORGED_BUDGET.next_level,
             "threshold": FORGED_BUDGET.next_threshold,
-            "log_threshold": log_threshold(FORGED_BUDGET.next_level),
+            "log_threshold": log_threshold(FORGED_BUDGET.next_threshold),
         },
         "_rebuilt_budget",
         lambda budget: budget,

@@ -15,6 +15,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P11 ENTRY CAPTURE/CLAIM 2026-12-03 (p11_native_manager_owner / Codex ef34 / win-naji): isolated codex/p11-entry-capture-leaf-ef34 from Root4a6 owns new service/management_entry_capture.py, only unchanged DATA extraction/reexports in management_entry.py and one existing test_management_entry control. Preserve the actual single class/codec, Settings selection and V2/V3 provenance; no firstfill/current-cut/recovery/collector or paper_plans behavior change. Static only, no tests/Linux/SSH/native or new packets; Root handles SAME review and P9's actual accepted-prefix/current-settings factory remains OPEN.
+
 - LIVE-RECORDER RELEASE 2026-12-02: head b1cb32e991 is on main via PR278. Shared manifest installs start-public-market.sh and live.json before the reload that retires combined live and starts live-binance, live-bybit, and live-okx. trader-vps is not stopped.
 
 - P18 DECISION/CLAIM 2026-12-02 Root Codex01a2376f-1d38 / phase18-closure / win-naji: P18-RESUME-TEST6-20261202 resumes claude/p18-lane through final closure. Own obs/P18 direct security leaves, new audit verification helpers and phase18 evidence; preserve P6 service/Store/config/image/MANIFEST and P7/P17 portal/frontend/assets. Native test6 shares P16 physical one-job lock after x86 and official capacity admission; actual jobs0. Direct phase-conversation coordination authorized. Saved bf9069 source composed with main; acceptance OPEN. One remaining list: lane docs/evidence/phase-18/report.md.

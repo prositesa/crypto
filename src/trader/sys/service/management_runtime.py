@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, cast, overload
 from pydantic import TypeAdapter
 
 from trader.config.keys import PHASE_5_JOURNAL_KEYS
-from trader.positions.manager import ExecutionAvailability, PositionManager
+from trader.positions.manager import EventKind, ExecutionAvailability, PositionManager
 from trader.positions.native_journal import (
     MANAGEMENT_STATE_ACTION,
     ManagementJournalConflictError,
@@ -35,10 +35,12 @@ from trader_domain.risk_intent import TradeRef
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
+    from decimal import Decimal
 
     from trader.config.settings import Settings
     from trader.positions.manager import (
         ExchangeClock,
+        ExecutionProgress,
         ManagedTrade,
         ManagementEvent,
         ManagementExecutionPort,
@@ -48,6 +50,7 @@ if TYPE_CHECKING:
     from trader.store.runtime import ExecutionStoreRuntime
     from trader.sys.service.brain_account_context import ContextIdentity, ContextIdentityReader
     from trader_domain.clock import Clock
+    from trader_domain.manage_vocab import TpSlice
     from trader_domain.management_command import ManagementRequest
     from trader_domain.management_horizon import ManagementOperationHorizonV1
     from trader_domain.risk_ports import RiskGate
@@ -452,12 +455,15 @@ class NativeManagementJournalOwner:
 
 
 class NativeManagementRuntime:
-    """Retain one complete call of the single actual PositionManager.
+    """Retain one financial call and one observation of the same PositionManager.
 
     This runtime takes ownership of the supplied journal owner. The composition
     root must stop using that owner's public journal methods directly. Physical
     draining additionally checks the actual initiating Task, so an unrelated
     caller's completion is never collected as this logical operation's outcome.
+    Different observation delivery is BUSY, without an in-memory queue: its
+    actual durable source retains it for explicit redelivery. Native shortening
+    still requires an actual durable source/advice identity before an API exists.
     """
 
     def __init__(
@@ -482,8 +488,14 @@ class NativeManagementRuntime:
         )
         self._job: asyncio.Task[ManagementRecord] | None = None
         self._key: tuple[object, ...] | None = None
+        self._observation_job: asyncio.Task[ManagementRecord] | None = None
+        self._observation_key: tuple[object, ...] | None = None
         self._closed = False
         self._cleanup: asyncio.Task[None] | None = None
+
+    async def _finish_original(self) -> None:
+        if self._owner._job is None or self._owner._caller is asyncio.current_task():
+            await self._owner.drain_original()
 
     async def _invoke(
         self, operation: Callable[[], Awaitable[ManagementRecord]]
@@ -492,7 +504,7 @@ class NativeManagementRuntime:
             result = await operation()
         except BaseException as original:
             try:
-                await self._owner.drain_original()
+                await self._finish_original()
             except BaseException as physical:
                 if physical is original:
                     raise
@@ -501,12 +513,28 @@ class NativeManagementRuntime:
                 ) from None
             raise
         else:
-            await self._owner.drain_original()
+            await self._finish_original()
             return result
 
     def _retire(self, job: asyncio.Task[ManagementRecord], key: tuple[object, ...] | None) -> None:
         if self._job is job and self._key == key:
             self._job = self._key = None
+
+    def _retire_observation(
+        self, job: asyncio.Task[ManagementRecord], key: tuple[object, ...] | None
+    ) -> None:
+        if self._observation_job is job and self._observation_key == key:
+            self._observation_job = self._observation_key = None
+
+    def original_journal_deadline_ns(self) -> int:
+        """Actual active financial call metadata, without new timing authority."""
+        self._owner._same_loop()
+        if asyncio.current_task() is not self._job or self._key is None:
+            raise RuntimeError("MANAGEMENT_ORIGINAL_CALL_CONTEXT_UNAVAILABLE")
+        deadline = self._key[2]
+        if type(deadline) is not int or deadline <= 0:
+            raise ValueError("MANAGEMENT_ORIGINAL_JOURNAL_DEADLINE_REQUIRED")
+        return deadline
 
     async def _call(
         self,
@@ -538,6 +566,39 @@ class NativeManagementRuntime:
             return job.result()
         finally:
             self._retire(job, captured_key)
+
+    async def _observe_call(
+        self,
+        key: tuple[object, ...],
+        operation: Callable[[], Awaitable[ManagementRecord]],
+        journal_deadline_ns: int,
+    ) -> ManagementRecord:
+        self._owner._same_loop()
+        if type(journal_deadline_ns) is not int or journal_deadline_ns <= 0:
+            raise ValueError("MANAGEMENT_ORIGINAL_JOURNAL_DEADLINE_REQUIRED")
+        if self._closed:
+            raise RuntimeError("MANAGEMENT_RUNTIME_CLOSED")
+        if self._observation_job is None:
+            self._owner._admit(journal_deadline_ns)
+            self._observation_key = key
+            self._observation_job = self._owner._loop.create_task(
+                self._invoke(operation), eager_start=False
+            )
+            self._observation_job.add_done_callback(_observe)
+        elif self._observation_key != key:
+            raise RuntimeError("MANAGEMENT_OBSERVATION_COMPLETION_UNCOLLECTED")
+        job, captured_key = self._observation_job, self._observation_key
+        if not job.done():
+            async with asyncio.timeout(self._owner._remaining(journal_deadline_ns)):
+                try:
+                    await asyncio.shield(job)
+                except Exception:
+                    if not job.done():
+                        raise
+        try:
+            return job.result()
+        finally:
+            self._retire_observation(job, captured_key)
 
     async def open(self, trade: ManagedTrade, *, journal_deadline_ns: int) -> ManagementRecord:
         captured = deepcopy(trade)
@@ -572,26 +633,91 @@ class NativeManagementRuntime:
             journal_deadline_ns,
         )
 
+    async def filled(
+        self,
+        trade_ref: str,
+        *,
+        sequence: int,
+        event_ref: str,
+        quantity: Decimal,
+        take_profit: TpSlice | None = None,
+        journal_deadline_ns: int,
+    ) -> ManagementRecord:
+        """Apply the original owned fill; BUSY requires durable source redelivery."""
+        return await self._observe_call(
+            ("filled", trade_ref, sequence, event_ref, quantity, take_profit, journal_deadline_ns),
+            lambda: self._manager.filled(
+                trade_ref,
+                sequence=sequence,
+                event_ref=event_ref,
+                quantity=quantity,
+                take_profit=take_profit,
+                journal_deadline_ns=journal_deadline_ns,
+            ),
+            journal_deadline_ns,
+        )
+
+    async def progress(
+        self, trade_ref: str, progress: ExecutionProgress, *, journal_deadline_ns: int
+    ) -> ManagementRecord:
+        captured = deepcopy(progress)
+        return await self._observe_call(
+            ("progress", trade_ref, captured, journal_deadline_ns),
+            lambda: self._manager.progress(
+                trade_ref, captured, journal_deadline_ns=journal_deadline_ns
+            ),
+            journal_deadline_ns,
+        )
+
+    async def snapshot_async(self, trade_ref: str, *, journal_deadline_ns: int) -> ManagementRecord:
+        """Read the actual saved state; a snapshot grants no state transition."""
+        return await self._observe_call(
+            ("snapshot", trade_ref, journal_deadline_ns),
+            lambda: self._manager.snapshot_async(
+                trade_ref, journal_deadline_ns=journal_deadline_ns
+            ),
+            journal_deadline_ns,
+        )
+
+    async def observe_guard(
+        self, event: ManagementEvent, *, journal_deadline_ns: int
+    ) -> ManagementRecord:
+        if event.availability is ExecutionAvailability.ACTIVE and event.kind not in {
+            EventKind.PROTECTION_MISSING,
+            EventKind.STOP_TRIGGERED,
+        }:
+            raise ValueError("MANAGEMENT_OBSERVATION_MAY_DISPATCH")
+        captured = deepcopy(event)
+        return await self._observe_call(
+            ("guard", captured, journal_deadline_ns),
+            lambda: self._manager.handle(captured, journal_deadline_ns=journal_deadline_ns),
+            journal_deadline_ns,
+        )
+
     async def _drain_close(self) -> None:
         job, key = self._job, self._key
+        observation, observation_key = self._observation_job, self._observation_key
+        jobs = tuple(item for item in (job, observation) if item is not None)
+        errors: list[BaseException] = []
         try:
-            if job is not None:
-                await asyncio.shield(job)
-        except BaseException as original:
+            outcomes = await asyncio.gather(*jobs, return_exceptions=True)
+            for outcome in outcomes:
+                if isinstance(outcome, BaseException) and all(outcome is not old for old in errors):
+                    errors.append(outcome)
             try:
                 await self._owner.close()
-            except BaseException as cleanup:
-                if cleanup is original:
-                    raise
-                raise BaseExceptionGroup(
-                    "management call and journal cleanup failed", [original, cleanup]
-                ) from None
-            raise
-        else:
-            await self._owner.close()
+            except BaseException as cleanup:  # noqa: BLE001 -- Preserve independent physical cleanup failure.
+                if all(cleanup is not old for old in errors):
+                    errors.append(cleanup)
         finally:
             if job is not None:
                 self._retire(job, key)
+            if observation is not None:
+                self._retire_observation(observation, observation_key)
+        if len(errors) == 1:
+            raise errors[0]
+        if errors:
+            raise BaseExceptionGroup("management calls and journal cleanup failed", errors)
 
     async def close(self) -> None:
         self._owner._same_loop()
@@ -603,17 +729,20 @@ class NativeManagementRuntime:
 
     @property
     def uncollected(self) -> bool:
-        return self._job is not None
+        return self._job is not None or self._observation_job is not None
 
     @property
     def pending(self) -> bool:
-        return self._job is not None and not self._job.done()
+        return (self._job is not None and not self._job.done()) or (
+            self._observation_job is not None and not self._observation_job.done()
+        )
 
     @property
     def release_ready(self) -> bool:
         return (
             self._closed
             and self._job is None
+            and self._observation_job is None
             and self._cleanup is not None
             and self._cleanup.done()
             and self._owner.release_ready

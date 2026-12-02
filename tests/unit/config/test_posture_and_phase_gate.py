@@ -244,7 +244,14 @@ AMENDMENT_5_SCOPE = {
     "hardening_h3_pass": ("native_h3", ("keyed/OS/egress", "G06")),
     "hardening_h4_pass": ("hardening", ("D1-D7", "unchanged controls")),
     "hardening_h5_pass": ("hardening", ("Known mutations", "current coverage", "undefined roles")),
-    "verifier_v_pass": ("root", ("original whole", "current delta", "no relabelled whole run")),
+    "verifier_v_pass": (
+        "root",
+        (
+            "Shared validator joins original whole",
+            "current delta",
+            "no relabelled whole run",
+        ),
+    ),
 }
 
 

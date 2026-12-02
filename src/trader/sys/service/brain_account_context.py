@@ -26,7 +26,6 @@ from trader.agent.brain.accounts import AccountBook, signin_session_id_of
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.runtime import (
     CurrentStatusIntent,
-    InvocationPublication,
     RuntimeRefusedError,
     Session,
     StatusContextIOError,
@@ -34,6 +33,11 @@ from trader.agent.brain.runtime import (
 )
 from trader_domain.brain_catalog import UID_OF, ProviderId
 from trader_domain.brain_ids import CurrentStatusOperationData, current_status_operation_id_of
+from trader_domain.brain_invocation import (
+    InvocationPublication,
+    call_export_bytes,
+    read_call_export,
+)
 from trader_domain.brain_records import (
     GENESIS_HASH,
     AdminVerb,
@@ -49,6 +53,7 @@ from trader_domain.brain_records import (
     JournalEntry,
     ManagementReviewRecord,
     ManagementReviewRecordV2,
+    management_call_export,
     read_entry,
 )
 from trader_domain.brain_wire import (
@@ -61,7 +66,11 @@ from trader_domain.brain_wire import (
     native_invocation,
     request_sha256,
 )
+from trader_domain.brain_wire import (
+    raw_call_bytes as raw_call_bytes,  # noqa: PLC0414 -- Preserve the public exact-encoder alias.
+)
 from trader_domain.canonical_json import canonical_sha256
+from trader_domain.clock import ClockBracketRead
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -157,27 +166,6 @@ class ContextIdentityReader(Protocol):
 class PublishedContext:
     context_ref: str
     context_sha256: str
-
-
-def raw_call_bytes(frame: NativeBrainInvocation) -> bytes:
-    """Independent exact V1/V2 encoding from the original Core composite."""
-    native = native_invocation(frame)
-    body = {"system_text": native.request.system_text, "user_text": native.request.user_text}
-    if native.output_schema_json is not None:
-        body["schema_id"] = native.request.output_schema_id
-        body["schema_json"] = native.output_schema_json
-    value: dict[str, object] = {
-        "call_id": native.context.call_id,
-        "episode_id": native.context.episode_id,
-        "kind": native.context.kind.value,
-        "role": native.request.role.value,
-        "model": native.request.model_id,
-        "body": body,
-    }
-    if type(native) is BrainInvocationV2:
-        value["version"] = "2"
-        value["expected_charter_sha256"] = native.context.expected_charter_sha256
-    return _canonical(value)
 
 
 def _canonical(value: Mapping[str, object]) -> bytes:
@@ -711,6 +699,61 @@ class AccountContextPublisher:
         identity.__post_init__()
         return identity
 
+    def capture_completion_clock(self) -> tuple[ClockBracketRead, str, str] | None:
+        """Capture actual receipt before audit I/O; missing observations remain unknown."""
+        reader = getattr(self.clock, "read_bracket", None)
+        if not callable(reader):
+            return None
+        try:
+            identity = self._measured()
+            bracket = reader()
+            if type(bracket) is not ClockBracketRead or self._measured() != identity:
+                return None
+        except (OSError, RuntimeError, ValueError):
+            return None
+        else:
+            return bracket, identity.boot_id, identity.time_namespace
+
+    def read_original_call_export(
+        self, original: JournalEntry, dispatch: JournalEntry, invocation: JournalEntry
+    ) -> InvocationPublication | None:
+        """Read one original locator, never scan or grant execution/Parsed authority.
+
+        Called outside Core's loop. All journal inputs are the frozen original
+        prefix; this read touches neither live journal, clock nor Runtime state.
+        The existing directory owner still checks mount/file custody and closes
+        every descriptor. A bounded file size is not a latency guarantee.
+        """
+        record = invocation.record
+        if not isinstance(record, AiInvocationRecordV3) or record.call_payload_sha256 is None:
+            return None
+        name = f"{record.context.call_id}.{record.call_payload_sha256}.json"
+        directories = _Directories("calls")
+        try:
+            found = directories.read(name)
+            if found is None:
+                return None
+            raw = found[0]
+            value = read_call_export(raw)
+            publication = InvocationPublication(
+                context_ref=f"calls/{name}",
+                context_sha256=hashlib.sha256(raw).hexdigest(),
+                call_payload_sha256=record.call_payload_sha256,
+                dispatch_record_hash=dispatch.record_hash,
+                invocation_record_hash=invocation.record_hash,
+                issued_mono_ns=cast("int", value["issued_mono_ns"]),
+                expires_mono_ns=cast("int", value["expires_mono_ns"]),
+                boot_id=cast("str", value["boot_id"]),
+                time_namespace=cast("str", value["time_namespace"]),
+            )
+            _require(
+                condition=management_call_export(original, dispatch, invocation, publication)
+                == value
+            )
+            return publication
+        finally:
+            directories.close()
+
     def _management_window(
         self, horizon: ManagementOperationHorizonV1
     ) -> tuple[int, int, ContextIdentity]:
@@ -1066,7 +1109,7 @@ class AccountContextPublisher:
         return None if previous is None else current
 
     def _publish(self, category: str, name: str, value: dict[str, object]) -> PublishedContext:
-        body = _canonical(value) + b"\n"
+        body = call_export_bytes(value) if category == "calls" else _canonical(value) + b"\n"
         _require(condition=0 < len(body) <= _CAP and not self._failed)
         identity = self._measured()
         previous = cast("int", value["issued_mono_ns"]) if category == "operations" else None
@@ -1564,6 +1607,11 @@ class AccountContextPublisher:
             else:
                 issued, expires, identity = self._management_window(horizon)
             digest = hashlib.sha256(body).hexdigest()
+            if horizon is not None:
+                _require(
+                    condition=isinstance(record, AiInvocationRecordV3)
+                    and record.call_payload_sha256 == digest
+                )
             published = self._publish(
                 "calls",
                 f"{context.call_id}.{digest}.json",

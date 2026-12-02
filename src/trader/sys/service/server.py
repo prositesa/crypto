@@ -1208,7 +1208,10 @@ class BrainServer(CoreServer):
                     or getattr(frame.body, "provider_id", None) is not session.provider_id
                 ):
                     raise RuntimeRefusedError("APPLICATION_BINDING_REFUSED")
-                self._application(session, frame.body)
+                if type(frame.body) is bw.BrainCallResult:
+                    await self.runtime.receive_completion(session, frame.body)
+                else:
+                    self._application(session, frame.body)
         except (
             ValueError,
             RuntimeError,

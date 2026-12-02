@@ -811,6 +811,27 @@ class BrainInvocationV2(WireModel):
 type NativeBrainInvocation = BrainInvocationV1 | BrainInvocationV2
 
 
+def raw_call_bytes(frame: NativeBrainInvocation) -> bytes:
+    """Exact existing native call payload; independent of the later invocation hash."""
+    native = native_invocation(frame)
+    body = {"system_text": native.request.system_text, "user_text": native.request.user_text}
+    if native.output_schema_json is not None:
+        body["schema_id"] = native.request.output_schema_id
+        body["schema_json"] = native.output_schema_json
+    value: dict[str, object] = {
+        "call_id": native.context.call_id,
+        "episode_id": native.context.episode_id,
+        "kind": native.context.kind.value,
+        "role": native.request.role.value,
+        "model": native.request.model_id,
+        "body": body,
+    }
+    if type(native) is BrainInvocationV2:
+        value["version"] = "2"
+        value["expected_charter_sha256"] = native.context.expected_charter_sha256
+    return canonical_bytes(value)
+
+
 def native_invocation(value: object) -> NativeBrainInvocation:
     """Revalidate the exact closed composite variant without changing its version."""
     if type(value) not in (BrainInvocationV1, BrainInvocationV2):

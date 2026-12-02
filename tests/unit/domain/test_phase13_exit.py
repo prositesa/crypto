@@ -35,18 +35,20 @@ UNKNOWN: Final = ReadinessStatus.UNKNOWN
 _ORDER: Final = (
     "paper_non_get_requests",
     "shadow_order_creating_requests",
+    "shadow_non_allowlisted_requests",
     "paper_to_account_paths",
     "twin_collisions",
     "gap_replay_goldens_green",
     "calibration_labels_present",
     "void_soak_absent",
 )
-_COUNT_KEYS: Final = _ORDER[:4]
+_COUNT_KEYS: Final = _ORDER[:5]
 _BOOL_KEYS: Final = ("gap_replay_goldens_green", "void_soak_absent")
 
 _ALL_PASS: Final = Phase13ExitFacts(
     paper_non_get_requests=0,
     shadow_order_creating_requests=0,
+    shadow_non_allowlisted_requests=0,
     paper_to_account_paths=0,
     twin_collisions=0,
     gap_replay_goldens_green=True,
@@ -54,7 +56,7 @@ _ALL_PASS: Final = Phase13ExitFacts(
     paper_rows_total=10,
     paper_rows_unlabelled=0,
 )
-_NONE: Final = Phase13ExitFacts(*([None] * 8))
+_NONE: Final = Phase13ExitFacts(*([None] * 9))
 
 
 def _with(field: str, *, value: object) -> Phase13ExitFacts:
@@ -301,3 +303,10 @@ def test_mutant_is_caught(
     check()
     install(monkeypatch, owner, "__post_init__", old, new)
     assert_bites(check)
+
+
+def test_legacy_fact_constructor_leaves_new_policy_metric_unknown() -> None:
+    facts = Phase13ExitFacts(*(0, 0, 0, 0, True, True, 1, 0))
+    assert facts.shadow_non_allowlisted_requests is None
+    assert _only(facts, "shadow_non_allowlisted_requests") == (UNKNOWN, ExitReason.NOT_MEASURED)
+    assert evaluate_exit(facts).overall is UNKNOWN

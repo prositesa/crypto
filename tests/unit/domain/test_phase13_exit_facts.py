@@ -13,6 +13,7 @@ passes on the real product, then must fail with an AssertionError on the mutant.
 """
 
 from collections.abc import Callable
+from dataclasses import replace
 from functools import partial
 from typing import Any, Final
 
@@ -41,11 +42,13 @@ LIVE: Final = CalibrationLabel.CALIBRATED_LIVE
 PRELIVE: Final = CalibrationLabel.CALIBRATED_PRELIVE
 UNCALIBRATED: Final = CalibrationLabel.UNCALIBRATED
 
-_NOTHING_MEASURED: Final = Phase13ExitFacts(*([None] * 8))
+_NOTHING_MEASURED: Final = Phase13ExitFacts(*([None] * 9))
 
 
-def _req(origin: RequestOrigin, method: str, path: str) -> SpyRequest:
-    return SpyRequest(origin=origin, method=method, path=path)
+def _req(
+    origin: RequestOrigin, method: str, path: str, *, policy_allowed: bool | None = None
+) -> SpyRequest:
+    return SpyRequest(origin=origin, method=method, path=path, policy_allowed=policy_allowed)
 
 
 def _healthy[T](call: Callable[[], T]) -> T:
@@ -74,9 +77,13 @@ def _counts(audit: RequestAudit, origin: RequestOrigin) -> tuple[int, int, int]:
 
 
 def _read_session() -> list[SpyRequest]:
-    """Every READ endpoint, as GET, from every origin: what a clean session may send."""
+    """Explicit unit policy observations for a declared clean three-origin session.
+
+    These True values are input DATA for the counter, not a native allow-list policy,
+    a fallback for missing verdicts or a claim that a real source permitted these requests.
+    """
     return [
-        _req(origin, "GET", endpoint.path)
+        _req(origin, "GET", endpoint.path, policy_allowed=True)
         for origin in RequestOrigin
         for endpoint in READ_ENDPOINTS.values()
     ]
@@ -184,6 +191,7 @@ def check_every_origin_counts_toward_paper_non_get() -> None:
 
 _NON_GET: Final = "paper_non_get_requests"
 _SHADOW_CREATING: Final = "shadow_order_creating_requests"
+_SHADOW_POLICY: Final = "shadow_non_allowlisted_requests"
 
 
 def _request_pair(facts: Phase13ExitFacts) -> tuple[int | None, int | None]:
@@ -194,13 +202,19 @@ def check_an_empty_session_is_unknown() -> None:
     """A session that recorded nothing is no evidence of zero writes: UNKNOWN, never a PASS."""
     facts = _healthy(partial(_assemble, audit=_audit()))
     assert _request_pair(facts) == (None, None)
-    assert _not_passing(facts) == {_NON_GET: "UNKNOWN", _SHADOW_CREATING: "UNKNOWN"}
+    assert _not_passing(facts) == {
+        _NON_GET: "UNKNOWN",
+        _SHADOW_CREATING: "UNKNOWN",
+        _SHADOW_POLICY: "UNKNOWN",
+    }
     verdict = evaluate_exit(facts)
     assert verdict.overall.value == "UNKNOWN"
     reasons = [
-        item.reason for item in verdict.items if item.key.value in {_NON_GET, _SHADOW_CREATING}
+        item.reason
+        for item in verdict.items
+        if item.key.value in {_NON_GET, _SHADOW_CREATING, _SHADOW_POLICY}
     ]
-    assert reasons == [ExitReason.NOT_MEASURED, ExitReason.NOT_MEASURED]
+    assert reasons == [ExitReason.NOT_MEASURED, ExitReason.NOT_MEASURED, ExitReason.NOT_MEASURED]
 
 
 def check_an_unobserved_origin_makes_its_request_keys_unknown() -> None:
@@ -209,7 +223,10 @@ def check_an_unobserved_origin_makes_its_request_keys_unknown() -> None:
     order-creating fact unknown."""
     expected = {
         PAPER: ((None, 0), {_NON_GET: "UNKNOWN"}),
-        SHADOW: ((None, None), {_NON_GET: "UNKNOWN", _SHADOW_CREATING: "UNKNOWN"}),
+        SHADOW: (
+            (None, None),
+            {_NON_GET: "UNKNOWN", _SHADOW_CREATING: "UNKNOWN", _SHADOW_POLICY: "UNKNOWN"},
+        ),
         CALIBRATION: ((None, 0), {_NON_GET: "UNKNOWN"}),
     }
     for missing, (request_facts, not_passing) in expected.items():
@@ -231,19 +248,23 @@ def check_an_observed_non_get_fails_beside_an_unobserved_origin() -> None:
     assert _counts(audit, SHADOW) == (0, 0, 0)
     facts = _healthy(partial(_assemble, audit=audit))
     assert _request_pair(facts) == (1, None)
-    assert _not_passing(facts) == {_NON_GET: "FAIL", _SHADOW_CREATING: "UNKNOWN"}
+    assert _not_passing(facts) == {
+        _NON_GET: "FAIL",
+        _SHADOW_CREATING: "UNKNOWN",
+        _SHADOW_POLICY: "UNKNOWN",
+    }
     assert evaluate_exit(facts).overall.value == "FAIL"
 
 
 def check_a_batch_order_write_fails_the_non_get_key() -> None:
     """An incomplete order table cannot hide a write from the independent non-GET count."""
     rows = [row for row in WRITE_TABLE if "batchorders" not in row.path.lower()]
-    session = [*_read_session(), _req(SHADOW, "POST", "/fapi/v1/batchOrders")]
+    session = [*_read_session(), _req(SHADOW, "POST", "/fapi/v1/batchOrders", policy_allowed=False)]
     audit = _healthy(lambda: facts_module.audit_requests(session, rows))
     assert _counts(audit, SHADOW) == (len(READ_ENDPOINTS) + 1, 1, 0)
     facts = _healthy(partial(_assemble, audit=audit))
     assert _request_pair(facts) == (1, 0)
-    assert _not_passing(facts) == {_NON_GET: "FAIL"}
+    assert _not_passing(facts) == {_NON_GET: "FAIL", _SHADOW_POLICY: "FAIL"}
     assert evaluate_exit(facts).overall.value == "FAIL"
 
 
@@ -277,7 +298,36 @@ def check_void_soak() -> None:
     assert _healthy(lambda: facts_module.void_soak_absent(["risk.presoaked"])) is True
 
 
+def check_unknown_shadow_policy_cannot_be_zero() -> None:
+    audit = _audit(
+        _req(PAPER, "GET", "/fapi/v1/time", policy_allowed=True),
+        _req(CALIBRATION, "GET", "/fapi/v1/time", policy_allowed=True),
+        _req(SHADOW, "GET", "/fapi/v1/time", policy_allowed=True),
+        _req(SHADOW, "GET", "/fapi/v1/exchangeInfo"),
+    )
+    assert audit.for_origin(SHADOW).non_allowlisted is None
+    facts = _assemble(audit=audit)
+    assert facts.shadow_non_allowlisted_requests is None
+    assert _not_passing(facts) == {_SHADOW_POLICY: "UNKNOWN"}
+
+
+def check_denied_shadow_policy_stays_fail_with_unknown_requests() -> None:
+    audit = _audit(
+        _req(PAPER, "GET", "/fapi/v1/time", policy_allowed=True),
+        _req(CALIBRATION, "GET", "/fapi/v1/time", policy_allowed=True),
+        _req(SHADOW, "GET", "/fapi/v1/time", policy_allowed=False),
+        _req(SHADOW, "GET", "/fapi/v1/exchangeInfo"),
+    )
+    assert audit.for_origin(SHADOW).non_allowlisted == 1
+    facts = _assemble(audit=audit)
+    assert facts.paper_non_get_requests == 0
+    assert facts.shadow_non_allowlisted_requests == 1
+    assert _not_passing(facts) == {_SHADOW_POLICY: "FAIL"}
+
+
 _CHECKS: Final = (
+    check_unknown_shadow_policy_cannot_be_zero,
+    check_denied_shadow_policy_stays_fail_with_unknown_requests,
     check_test_order_endpoints_are_creating,
     check_get_is_a_read_and_leverage_is_not_creating,
     check_order_path_boundary_is_a_segment,
@@ -535,6 +585,7 @@ def test_a_clean_session_passes_every_exit_key() -> None:
     assert facts == Phase13ExitFacts(
         paper_non_get_requests=0,
         shadow_order_creating_requests=0,
+        shadow_non_allowlisted_requests=0,
         paper_to_account_paths=0,
         twin_collisions=0,
         gap_replay_goldens_green=True,
@@ -548,12 +599,13 @@ def test_a_clean_session_passes_every_exit_key() -> None:
 
 
 def test_a_shadow_test_order_fails_both_request_keys() -> None:
-    session = [*_read_session(), _req(SHADOW, "POST", "/fapi/v1/order/test")]
+    session = [*_read_session(), _req(SHADOW, "POST", "/fapi/v1/order/test", policy_allowed=False)]
     facts = _assemble(audit=facts_module.audit_requests(session, WRITE_TABLE))
     assert (facts.paper_non_get_requests, facts.shadow_order_creating_requests) == (1, 1)
     assert _not_passing(facts) == {
         "paper_non_get_requests": "FAIL",
         "shadow_order_creating_requests": "FAIL",
+        "shadow_non_allowlisted_requests": "FAIL",
     }
     assert evaluate_exit(facts).overall.value == "FAIL"
 
@@ -565,10 +617,13 @@ def test_a_paper_test_order_fails_only_the_non_get_key() -> None:
 
 
 def test_a_shadow_leverage_write_is_non_get_but_not_creating() -> None:
-    session = [*_read_session(), _req(SHADOW, "POST", "/fapi/v1/leverage")]
+    session = [*_read_session(), _req(SHADOW, "POST", "/fapi/v1/leverage", policy_allowed=False)]
     facts = _assemble(audit=facts_module.audit_requests(session, WRITE_TABLE))
     assert (facts.paper_non_get_requests, facts.shadow_order_creating_requests) == (1, 0)
-    assert _not_passing(facts) == {"paper_non_get_requests": "FAIL"}
+    assert _not_passing(facts) == {
+        "paper_non_get_requests": "FAIL",
+        "shadow_non_allowlisted_requests": "FAIL",
+    }
 
 
 def test_a_twin_collision_fails_its_key() -> None:
@@ -601,7 +656,14 @@ def test_the_void_soak_key_fails_when_a_setting_names_it() -> None:
 @pytest.mark.parametrize(
     ("source", "keys"),
     [
-        ("audit", {"paper_non_get_requests", "shadow_order_creating_requests"}),
+        (
+            "audit",
+            {
+                "paper_non_get_requests",
+                "shadow_order_creating_requests",
+                "shadow_non_allowlisted_requests",
+            },
+        ),
         ("twin_collisions", {"twin_collisions"}),
         ("labels", {"calibration_labels_present"}),
         ("setting_keys", {"void_soak_absent"}),
@@ -703,8 +765,8 @@ _MUTANTS: Final = [
     ),
     pytest.param(
         "_request_facts",
-        "return None, None",
-        "return 0, 0",
+        "return None, None, None",
+        "return 0, 0, 0",
         check_none_sources_stay_unknown,
         id="unmeasured-requests-as-zero",
     ),
@@ -799,6 +861,27 @@ _MUTANTS: Final = [
         check_void_soak,
         id="soak-scan-case-sensitive",
     ),
+    pytest.param(
+        "_policy_denials",
+        "unknown == 0",
+        "unknown >= 0",
+        check_unknown_shadow_policy_cannot_be_zero,
+        id="unknown-policy-as-allowed",
+    ),
+    pytest.param(
+        "_policy_denials",
+        "if denied > 0:",
+        "if False:",
+        check_denied_shadow_policy_stays_fail_with_unknown_requests,
+        id="measured-policy-denial-hidden-as-unknown",
+    ),
+    pytest.param(
+        "audit_requests",
+        "if request.policy_allowed is False:",
+        "if False:",
+        check_denied_shadow_policy_stays_fail_with_unknown_requests,
+        id="original-policy-denial-not-counted",
+    ),
 ]
 
 
@@ -837,3 +920,90 @@ def test_a_fully_case_insensitive_get_is_caught(monkeypatch: pytest.MonkeyPatch)
 def test_a_missing_anchor_never_passes_for_a_bite() -> None:
     with pytest.raises(MutantNotAppliedError):
         mutant(facts_module, "_creating", "no such text in _creating", "x")
+
+
+def test_legacy_requests_do_not_invent_original_policy_verdicts() -> None:
+    session = [_req(origin, "GET", "/fapi/v1/time") for origin in RequestOrigin]
+    audit = _audit(*session)
+    assert all(row.policy_allowed is None for row in session)
+    assert all(row.non_allowlisted is None for row in audit.counts)
+    facts = _assemble(audit=audit)
+    assert facts.paper_non_get_requests == 0
+    assert facts.shadow_order_creating_requests == 0
+    assert facts.shadow_non_allowlisted_requests is None
+    assert _not_passing(facts) == {_SHADOW_POLICY: "UNKNOWN"}
+
+
+@pytest.mark.parametrize(
+    "policies", [(True,), (True, True), (None,), (True, None), (False,), (False, None)]
+)
+def test_shadow_policy_counter_requires_observed_known_allowed_requests(
+    policies: tuple[bool | None, ...],
+) -> None:
+    session = [
+        _req(PAPER, "GET", "/fapi/v1/time", policy_allowed=True),
+        _req(CALIBRATION, "GET", "/fapi/v1/time", policy_allowed=True),
+        *[_req(SHADOW, "GET", "/fapi/v1/time", policy_allowed=verdict) for verdict in policies],
+    ]
+    expected = {
+        (True,): 0,
+        (True, True): 0,
+        (None,): None,
+        (True, None): None,
+        (False,): 1,
+        (False, None): 1,
+    }[policies]
+    audit = _audit(*session)
+    assert audit.for_origin(SHADOW).non_allowlisted == expected
+    assert _assemble(audit=audit).shadow_non_allowlisted_requests == expected
+    assert facts_module.audit_requests(reversed(session), WRITE_TABLE) == audit
+
+
+def test_other_origins_policy_denials_cannot_substitute_for_shadow_observation() -> None:
+    absent = _audit(
+        _req(PAPER, "GET", "/fapi/v1/time", policy_allowed=False),
+        _req(CALIBRATION, "GET", "/fapi/v1/time", policy_allowed=False),
+    )
+    assert absent.for_origin(PAPER).non_allowlisted == 1
+    assert absent.for_origin(CALIBRATION).non_allowlisted == 1
+    assert absent.for_origin(SHADOW).non_allowlisted is None
+    assert _assemble(audit=absent).shadow_non_allowlisted_requests is None
+    present = _audit(
+        _req(PAPER, "GET", "/fapi/v1/time", policy_allowed=False),
+        _req(SHADOW, "GET", "/fapi/v1/time", policy_allowed=True),
+        _req(CALIBRATION, "GET", "/fapi/v1/time"),
+    )
+    assert _assemble(audit=present).shadow_non_allowlisted_requests == 0
+
+
+def test_empty_shadow_counter_is_unobserved_even_when_its_numeric_count_is_zero() -> None:
+    audit = RequestAudit(tuple(OriginCounts(origin, 0, 0, 0, 0) for origin in RequestOrigin))
+    assert _assemble(audit=audit).shadow_non_allowlisted_requests is None
+
+
+@pytest.mark.parametrize("value", [0, 1, "true", [], object()])
+def test_original_policy_verdict_refuses_non_boolean_standins(value: object) -> None:
+    changes: dict[str, Any] = {"policy_allowed": value}
+    with pytest.raises(ValueError, match="policy_allowed"):
+        replace(_req(SHADOW, "GET", "/fapi/v1/time"), **changes)
+
+
+@pytest.mark.parametrize("value", [-1, True, 2])
+def test_policy_denial_count_retains_native_bounds(value: object) -> None:
+    counts = OriginCounts(SHADOW, 1, 0, 0)
+    changes: dict[str, Any] = {"non_allowlisted": value}
+    with pytest.raises(ValueError, match="non_allowlisted"):
+        replace(counts, **changes)
+
+
+def test_observed_policy_denial_stays_fail_beside_unobserved_origins() -> None:
+    facts = _assemble(
+        audit=_audit(
+            _req(SHADOW, "GET", "/fapi/v1/time", policy_allowed=False),
+            _req(SHADOW, "GET", "/fapi/v1/exchangeInfo"),
+        )
+    )
+    assert facts.paper_non_get_requests is None
+    assert facts.shadow_non_allowlisted_requests == 1
+    assert _not_passing(facts) == {_NON_GET: "UNKNOWN", _SHADOW_POLICY: "FAIL"}
+    assert evaluate_exit(facts).overall.value == "FAIL"

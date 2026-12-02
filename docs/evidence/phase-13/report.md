@@ -250,6 +250,15 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   CLOSED0 and Ruff/format/compile/mypy2 pass. Tests and full wrapper/phase
   qualification remain UNRUN/OPEN.
 
+- The missing eighth exit metric, shadow_non_allowlisted_requests, is now
+  implemented from each original recorded policy verdict. Unmeasured legacy
+  requests remain UNKNOWN; zero requires observed SHADOW requests and known
+  allowed verdicts for every request. A recorded denial remains FAIL beside
+  unknown/unobserved sources. Existing seven checks keep their semantics and
+  order. Same integrated source review CLOSED0, Ruff/format/compile/mypy4 pass;
+  direct controls and affected mutations are UNRUN. Actual runtime collection,
+  P6 phase13 registry binding and native session evidence remain OPEN.
+
 ## Current resource hold
 
 P13 owns zero Linux/Docker/SSH/native jobs. B58 on clean source720feb is
@@ -304,7 +313,7 @@ producer, test, exact source and accepted evidence are linked here.
 | Capital ladder | Runtime/journal, six Risk consumers and actual original SYSTEM/FULL/CAS publisher/same-cut Policy+Inputs are built, source C0/static only; all new controls UNRUN. Original 1000/950 band, four rungs, immediate down, true drawdown release/restart10 and AI tighten-only remain. Bind genuine StepFacts/review supplier, resolve legacy concurrent ENTRY Stale seam and prove native durable activation/recovery; no memory ACK. |
 | BT22 session | One short virtual-clock session covering each new path: BASE/STRESS fills, queue, adverse funding boundary, shadow thinning, calibration update, restart/gap replay. Prove native start -> PAPER order -> durable result -> restart/recovery. |
 | Protection/spy | Zero prohibited transport requests; SHADOW with a real position permits only protection/reduction. Preserve money/risk/kill/freshness/slippage/deadline/concurrency/isolation safety. |
-| Exit registry/report | Register only current approved exit names through their owner; no seven-day soak/readiness gate; do not convert empty/unknown values to passes. Pump report consumes P10 records when delivered. |
+| Exit registry/report | Eight approved L0 metrics including shadow_non_allowlisted_requests are built, source C0/static only. P6 registry currently accepts phases1/4/5 and must add13 plus unchanged COMMON checks; actual same-session metric collector/publication is required. No readiness/soak or empty/unknown PASS. Pump report consumes P10 records when delivered. |
 | External components | Close every allocated phase/project comparison or licensed adoption row, preserving the approved default REFERENCE_ONLY and any measured-gap-only adoption. No silent NOT_SELECTED decision. |
 | Qualification | Full pre-gate, affected Linux B and required encoding/file-I/O A, relevant safety, required mutations once per changed subject; one initial whole x86/native final train, then impact-based repairs with explicit old/new association. |
 | Closure | One integrated independent source/evidence review, exact-head PR merge/tree verification, applicable authorized release/deploy, sync and owned cleanup. LIVE and RouterOS remain user acts. |

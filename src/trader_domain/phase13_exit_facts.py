@@ -128,12 +128,16 @@ class SpyRequest:
     origin: RequestOrigin
     method: str
     path: str
+    policy_allowed: bool | None = None
+    """The recorded original policy verdict, not an inferred endpoint classification."""
 
     def __post_init__(self) -> None:
         if type(self.origin) is not RequestOrigin:
             raise ValueError("origin must be a RequestOrigin")
         _method(self.method)
         _request_path(self.path)
+        if self.policy_allowed is not None and type(self.policy_allowed) is not bool:
+            raise ValueError("policy_allowed must be a bool or None")
 
 
 _COUNT_FIELDS: Final = ("requests", "non_get", "order_creating")
@@ -146,12 +150,17 @@ def _count(value: object, name: str) -> None:
 
 @dataclass(frozen=True, slots=True)
 class OriginCounts:
-    """What the spy recorded for one origin: requests, non-GET and order-creating requests."""
+    """Recorded per-origin requests, writes, order creation and original policy denials.
+
+    A missing policy observation stays None; a denial stays measured even beside
+    unknown decisions. Zero requires a nonempty fully known allowed observation.
+    """
 
     origin: RequestOrigin
     requests: int
     non_get: int
     order_creating: int
+    non_allowlisted: int | None = None
 
     def __post_init__(self) -> None:
         if type(self.origin) is not RequestOrigin:
@@ -160,6 +169,10 @@ class OriginCounts:
             _count(getattr(self, name), name)
         if not self.order_creating <= self.non_get <= self.requests:
             raise ValueError("counts must keep order_creating <= non_get <= requests")
+        if self.non_allowlisted is not None:
+            _count(self.non_allowlisted, "non_allowlisted")
+            if self.non_allowlisted > self.requests:
+                raise ValueError("non_allowlisted must not exceed requests")
 
 
 @dataclass(frozen=True, slots=True)
@@ -209,11 +222,21 @@ def _creating(request: SpyRequest, bases: frozenset[str]) -> bool:
     return any(path == base or path.startswith(base + _SEPARATOR) for base in bases)
 
 
+def _policy_denials(requests: int, denied: int, unknown: int) -> int | None:
+    # A real denial cannot be undone by an unknown request or an unobserved origin.
+    if denied > 0:
+        return denied
+    return 0 if requests > 0 and unknown == 0 else None
+
+
 def audit_requests(requests: Iterable[SpyRequest], write_rows: Iterable[WriteRow]) -> RequestAudit:
     """Count the recorded requests per origin; the result does not depend on any order.
 
     A request is non-GET when its method is not exactly ``GET``; it is order-creating when it is
     non-GET and its path equals, or lies under, the path of an order-creating ``WriteRow``.
+    Original per-request policy decisions are counted independently: observed False stays a
+    denial, all observed True decisions permit zero, and any missing decision leaves that
+    origin unknown unless a denial was actually observed. No endpoint policy is recreated here.
 
     Raises:
         TypeError: an element is not a ``SpyRequest``, or a row is not a ``WriteRow``.
@@ -224,10 +247,16 @@ def audit_requests(requests: Iterable[SpyRequest], write_rows: Iterable[WriteRow
     totals = dict.fromkeys(_ORIGINS, 0)
     non_get = dict.fromkeys(_ORIGINS, 0)
     creating = dict.fromkeys(_ORIGINS, 0)
+    denied = dict.fromkeys(_ORIGINS, 0)
+    unknown_policy = dict.fromkeys(_ORIGINS, 0)
     for request in requests:
         if type(request) is not SpyRequest:
             raise TypeError("requests must hold SpyRequest records")
         totals[request.origin] += 1
+        if request.policy_allowed is False:
+            denied[request.origin] += 1
+        elif request.policy_allowed is None:
+            unknown_policy[request.origin] += 1
         if _is_non_get(request.method):
             non_get[request.origin] += 1
         if _creating(request, bases):
@@ -239,6 +268,9 @@ def audit_requests(requests: Iterable[SpyRequest], write_rows: Iterable[WriteRow
                 requests=totals[origin],
                 non_get=non_get[origin],
                 order_creating=creating[origin],
+                non_allowlisted=_policy_denials(
+                    totals[origin], denied[origin], unknown_policy[origin]
+                ),
             )
             for origin in _ORIGINS
         )
@@ -319,11 +351,22 @@ def _shadow_creating_fact(audit: RequestAudit) -> int | None:
     return shadow.order_creating
 
 
-def _request_facts(audit: RequestAudit | None) -> tuple[int | None, int | None]:
+def _shadow_non_allowlisted_fact(audit: RequestAudit) -> int | None:
+    shadow = audit.for_origin(RequestOrigin.SHADOW)
+    if shadow.requests == 0:
+        return None
+    return shadow.non_allowlisted
+
+
+def _request_facts(audit: RequestAudit | None) -> tuple[int | None, int | None, int | None]:
     if audit is None:
-        return None, None
+        return None, None, None
     checked = _checked(audit)
-    return _non_get_fact(checked), _shadow_creating_fact(checked)
+    return (
+        _non_get_fact(checked),
+        _shadow_creating_fact(checked),
+        _shadow_non_allowlisted_fact(checked),
+    )
 
 
 def assemble_exit_facts(
@@ -342,6 +385,8 @@ def assemble_exit_facts(
       (unobserved, never a vacuous 0);
     * ``shadow_order_creating_requests``: the order-creating requests of SHADOW, as complete as
       the rows ``audit`` was judged against; ``None`` when SHADOW recorded no request;
+    * ``shadow_non_allowlisted_requests``: original SHADOW policy denials; unknown unless
+      SHADOW was observed and every verdict was known, except that observed denials stay FAIL;
     * ``twin_collisions``: the existing client-ID evidence fact, not a new collision campaign;
     * ``paper_rows_total`` and ``paper_rows_unlabelled``: ``label_census`` over ``labels``;
     * ``void_soak_absent``: ``void_soak_absent`` over ``setting_keys``;
@@ -353,12 +398,13 @@ def assemble_exit_facts(
         TypeError: a source holds a foreign type.
         ValueError: a source or a pass-through fact fails its validation.
     """
-    non_get, shadow_creating = _request_facts(audit)
+    non_get, shadow_creating, shadow_non_allowlisted = _request_facts(audit)
     rows: tuple[int | None, int | None] = (None, None) if labels is None else label_census(labels)
     soak_absent = None if setting_keys is None else void_soak_absent(setting_keys)
     return Phase13ExitFacts(
         paper_non_get_requests=non_get,
         shadow_order_creating_requests=shadow_creating,
+        shadow_non_allowlisted_requests=shadow_non_allowlisted,
         paper_to_account_paths=paper_to_account_paths,
         twin_collisions=twin_collisions,
         gap_replay_goldens_green=gap_replay_goldens_green,

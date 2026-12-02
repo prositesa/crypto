@@ -9,6 +9,7 @@ The keys, in their fixed order (plan BT22):
 
 * ``paper_non_get_requests`` = 0;
 * ``shadow_order_creating_requests`` = 0;
+* ``shadow_non_allowlisted_requests`` = 0, from observed original policy decisions;
 * ``paper_to_account_paths`` = 0;
 * ``twin_collisions`` = 0, from the existing client-ID evidence;
 * gap_replay goldens green, from the accepted recovery evidence;
@@ -36,6 +37,7 @@ class ExitKey(StrEnum):
 
     PAPER_NON_GET_REQUESTS = "paper_non_get_requests"
     SHADOW_ORDER_CREATING_REQUESTS = "shadow_order_creating_requests"
+    SHADOW_NON_ALLOWLISTED_REQUESTS = "shadow_non_allowlisted_requests"
     PAPER_TO_ACCOUNT_PATHS = "paper_to_account_paths"
     TWIN_COLLISIONS = "twin_collisions"
     GAP_REPLAY_GOLDENS_GREEN = "gap_replay_goldens_green"
@@ -64,6 +66,7 @@ _ALLOWED_REASONS: Final = {
 _COUNT_FIELDS: Final = (
     "paper_non_get_requests",
     "shadow_order_creating_requests",
+    "shadow_non_allowlisted_requests",
     "paper_to_account_paths",
     "twin_collisions",
     "paper_rows_total",
@@ -97,6 +100,8 @@ class Phase13ExitFacts:
     paper_rows_total: int | None
     paper_rows_unlabelled: int | None
     """Paper rows without a calibration label; at most ``paper_rows_total``."""
+    shadow_non_allowlisted_requests: int | None = None
+    """Observed SHADOW policy denials; absent legacy observations stay UNKNOWN."""
 
     def __post_init__(self) -> None:
         for name in _COUNT_FIELDS:
@@ -206,6 +211,7 @@ def evaluate_exit(facts: Phase13ExitFacts) -> Phase13ExitVerdict:
     outcomes: dict[ExitKey, _Outcome] = {
         ExitKey.PAPER_NON_GET_REQUESTS: _zero(facts.paper_non_get_requests),
         ExitKey.SHADOW_ORDER_CREATING_REQUESTS: _zero(facts.shadow_order_creating_requests),
+        ExitKey.SHADOW_NON_ALLOWLISTED_REQUESTS: _zero(facts.shadow_non_allowlisted_requests),
         ExitKey.PAPER_TO_ACCOUNT_PATHS: _zero(facts.paper_to_account_paths),
         ExitKey.TWIN_COLLISIONS: _zero(facts.twin_collisions),
         ExitKey.GAP_REPLAY_GOLDENS_GREEN: _true(flag=facts.gap_replay_goldens_green),

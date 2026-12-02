@@ -236,6 +236,8 @@ class ReferenceFinancialBoundary:
     income_count: int
     quantity: Decimal
     error_type: str | None
+    wallet_before: Decimal
+    wallet_after: Decimal
 
 
 @dataclass(frozen=True, slots=True)
@@ -362,6 +364,7 @@ class ReferenceFinance:
         if len(row.boundaries) >= self.boundary_limit:
             raise ValueError("actual financial prefix reached its caller-admitted allocation")
         event, error_type = row.current_event, None
+        wallet_before = row.engine.wallet
         try:
             return call()
         except BaseException as error:
@@ -386,6 +389,8 @@ class ReferenceFinance:
                     income_count=len(row.engine.income),
                     quantity=row.engine.quantity,
                     error_type=error_type,
+                    wallet_before=wallet_before,
+                    wallet_after=row.engine.wallet,
                 )
             )
 

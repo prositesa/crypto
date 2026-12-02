@@ -40,7 +40,7 @@ SOURCE_PINS = {
         "6f94ebff59d31370f7eff64b9483166bf601136c24bce2510ff38e091bfef81d"
     ),
     "deploy/router/brain_cli_install.py": (
-        "b690a7db08d294b0ee89b2031408d0b8d41df98d7d903b5bf373de4ea334b55b"
+        "4efdea218b2a42ffa306762dfefbc7720aec40bff7195997c00dc10bd2e37ff6"
     ),
     "deploy/router/brain_root_policy.py": (
         "0a81e99c49d2a44d6f0caf16b2dbd0a6200131893c4e7d2a507edd82c7c94413"

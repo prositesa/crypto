@@ -1,9 +1,9 @@
 {
-  "status": "R2_COMPOSED_SOURCE_STATIC_ONLY_LINUX_UNRUN_NOT_QUALIFICATION",
+  "status": "R3_COMPOSED_SOURCE_STATIC_ONLY_LINUX_UNRUN_NOT_QUALIFICATION",
   "subject": {
     "file": "pregate.py.txt",
-    "sha256": "cce22c686eeec6f7c6a211f47434c5061b39e80d4a032a2351541dc534cab084",
-    "bytes": 59430
+    "sha256": "8ff51d878c88a54c7768ded64bfd84551561e19f7b53f4019228487cbde216aa",
+    "bytes": 59936
   },
   "controls": {
     "file": "p5_adopted_pin_controls.py.txt",
@@ -12,22 +12,27 @@
   },
   "pack": {
     "file": "public-git.pack",
-    "sha256": "37f910bd072cfe2105e4a7cc2e5ac3007c0399f5a64546589a2b509ded2fce19",
-    "bytes": 635341,
+    "sha256": "14c3987a3ba91486b5260b582e9844c74fe7ccb058e5b84b21810529b215985e",
+    "bytes": 649549,
     "format_version": 2,
-    "objects": 97,
+    "objects": 99,
     "deltas": 0,
     "thin": false,
     "external_deltas": false,
     "added_objects": [
       {
-        "oid": "b6b116f20db44782fdb7e4020f0c715f1867c978",
+        "oid": "7c54f39ede7d196261f00b89d6a6031eba8a44aa",
         "type": "blob",
-        "bytes": 34086
+        "bytes": 37211
+      },
+      {
+        "oid": "40a5fb2eacd8ea4e31549b0052dd772187e20968",
+        "type": "blob",
+        "bytes": 29490
       }
     ],
-    "preserved_parent_objects": 96,
-    "selection": "Exact original96 public object IDs plus only explicitly provided paper_plans source blob; no recursive rev/tree traversal or protected content read"
+    "preserved_parent_objects": 97,
+    "selection": "Exact frozen34c8 parent97 public objects preserved; only the explicitly referenced original paper_runtime and paper_service blobs appended when absent. No recursive history/protected reads."
   },
   "control_base_head": "b8801cd439a21e760bb7e251aecea3eaeb9e7397",
   "objects": [
@@ -140,6 +145,11 @@
       "type": "tree"
     },
     {
+      "oid": "40a5fb2eacd8ea4e31549b0052dd772187e20968",
+      "type": "blob",
+      "bytes": 29490
+    },
+    {
       "oid": "432d5f3f5b32317b86354f35bff7c482151ae2d0",
       "type": "blob"
     },
@@ -238,6 +248,11 @@
     {
       "oid": "7baab8e5dafd4a3e3f8e28250541f42361eaa47f",
       "type": "tree"
+    },
+    {
+      "oid": "7c54f39ede7d196261f00b89d6a6031eba8a44aa",
+      "type": "blob",
+      "bytes": 37211
     },
     {
       "oid": "7d0e107a32995e75a437e0d8274097f561dadc99",
@@ -616,18 +631,28 @@
       "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
       "path": "src/trader/sys/service/paper_plans.py",
       "blob": "b6b116f20db44782fdb7e4020f0c715f1867c978"
+    },
+    {
+      "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "blob": "7c54f39ede7d196261f00b89d6a6031eba8a44aa"
+    },
+    {
+      "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+      "path": "src/trader/sys/service/paper_service.py",
+      "blob": "40a5fb2eacd8ea4e31549b0052dd772187e20968"
     }
   ],
   "counts": {
-    "read_pairs": 39,
+    "read_pairs": 41,
     "heads": 7,
     "objects": {
-      "blob": 38,
+      "blob": 40,
       "tree": 52,
       "commit": 7
     },
     "uncompressed_git_payload_bytes": {
-      "blob": 2508187,
+      "blob": 2574888,
       "tree": 55566,
       "commit": 2956
     }
@@ -651,8 +676,8 @@
       "--depth=0",
       "--threads=1"
     ],
-    "verification": "Parent 96 public object identities preserved, only original public paper_plans blob added; pack header/trailer and explicit original Git bytes checked without executing controls. R2 behavioral controls UNRUN.",
-    "subject_freeze": "R2 child adds exactly three historical paper_plans tuples to a907/b45f; helper pins unchanged. Parent queued source unchanged. Runtime UNRUN.",
+    "verification": "Exact frozen34c8 parent97 objects/compressed payload preserved; only two original public source blobs appended when absent. Pack IDs/types/sizes/header/trailer checked by pure data parsing and explicit source/ledger Git reads; no behavioral controls executed.",
+    "subject_freeze": "R3 adds only published paper_runtime1609/1647 and paper_service1610/1648 tuples on immutable34c8; all prior historical contexts/helper pins retained. Runtime UNRUN.",
     "composed_oracle_sha256": "69232669e399a60df26188faa4f3efd6b22ca3c0aa69d21a4f59a93572f3b8bc",
     "composed_fence_sha256": "125c7b190c67997d469b63fee3ae524f7e4f6d28620d74c9d5ce7f5dc44634e6",
     "historical_pin_child": {
@@ -708,11 +733,103 @@
       ],
       "source_review": "P17 source C0; R2 association review pending",
       "parent_subject_git_path": "tests/fixtures/p18_workflow_pins/pregate.py.txt"
+    },
+    "paper_runtime_child": {
+      "parent_git_head": "34c800d1ec4930e31626389ebabf22b7e1f521f1",
+      "parent_subject_git_path": "tests/fixtures/p18_workflow_pins/pregate.py.txt",
+      "parent_controls_git_path": "tests/fixtures/p18_workflow_pins/historical_pin_child_controls.py.txt",
+      "parent_pack_git_path": "tests/fixtures/p18_workflow_pins/public-git.pack",
+      "patch_sha256": "54c91244cfc658f1760ea24e72cbb3a7ebe1b27e19fe8ba66d95770e750ed9c2",
+      "source_review": "P14 offered two-tuple source C0; composed R3 association review pending",
+      "original_product": {
+        "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+        "path": "src/trader/sys/service/paper_runtime.py",
+        "blob": "7c54f39ede7d196261f00b89d6a6031eba8a44aa",
+        "sha256": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad",
+        "bytes": 37211
+      },
+      "published_ledger": {
+        "head": "62d262d470a7387896c45f2132e5ab33a9e0123b",
+        "path": "docs/evidence/phase-5/exit-evidence.json",
+        "sha256": "ce6595ab96d97576c86e869a402f28d11edf8b1433e72fd61eaf7d15a60e21b1",
+        "mutated": false
+      },
+      "contexts": [
+        {
+          "line": 1609,
+          "fields": [
+            "current_time_calibration",
+            "static",
+            "source_sha256"
+          ],
+          "target": "src/trader/sys/service/paper_runtime.py",
+          "leaf": null,
+          "value": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad"
+        },
+        {
+          "line": 1647,
+          "fields": [
+            "current_time_calibration",
+            "source_review",
+            "product_and_test_hashes"
+          ],
+          "target": "src/trader/sys/service/paper_runtime.py",
+          "leaf": null,
+          "value": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad"
+        }
+      ],
+      "runtime_controls": "UNRUN",
+      "owner_standalone_candidate_sha256": "a55147798d519103b1d3667d158163476d93062c84605dfd8c1bb673906a0424",
+      "prior_controls_preservation": "Original34c8 controls AST restored exactly after removing only the new runtime helper/constants/call and restoring current subject pin/success label; parent f37 control bytes unchanged."
+    },
+    "extension_build": "Retain exact parent non-delta payload; append one standard zlib blob object if absent; update pack object count and SHA1 trailer.",
+    "paper_service_child": {
+      "parent_git_head": "34c800d1ec4930e31626389ebabf22b7e1f521f1",
+      "parent_subject_git_path": "tests/fixtures/p18_workflow_pins/pregate.py.txt",
+      "original_product": {
+        "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+        "path": "src/trader/sys/service/paper_service.py",
+        "blob": "40a5fb2eacd8ea4e31549b0052dd772187e20968",
+        "sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51",
+        "bytes": 29490
+      },
+      "published_ledger": {
+        "head": "62d262d470a7387896c45f2132e5ab33a9e0123b",
+        "path": "docs/evidence/phase-5/exit-evidence.json",
+        "sha256": "ce6595ab96d97576c86e869a402f28d11edf8b1433e72fd61eaf7d15a60e21b1",
+        "mutated": false
+      },
+      "contexts": [
+        {
+          "line": 1610,
+          "fields": [
+            "current_time_calibration",
+            "static",
+            "source_sha256"
+          ],
+          "target": "src/trader/sys/service/paper_service.py",
+          "leaf": null,
+          "value": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51"
+        },
+        {
+          "line": 1648,
+          "fields": [
+            "current_time_calibration",
+            "source_review",
+            "product_and_test_hashes"
+          ],
+          "target": "src/trader/sys/service/paper_service.py",
+          "leaf": null,
+          "value": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51"
+        }
+      ],
+      "source_review": "P6 released exact two historical omissions; R3 association review pending",
+      "runtime_controls": "UNRUN"
     }
   },
   "child_controls": {
     "file": "historical_pin_child_controls.py.txt",
-    "sha256": "9d250c70cdbac5db728116751a423a903f9a18310a0da4834d307cfd179dc4a5",
-    "bytes": 5432
+    "sha256": "3ff495d7e35ba5b4574cd6a2d5b5fe0b962a568ef665aadd4ecd050fca971a86",
+    "bytes": 9567
   }
 }

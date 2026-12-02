@@ -501,7 +501,7 @@ def _record_original_collect(
         note: dict[str, object] = {"same_source": risk.original._source is preview}
         risk.collection.append(note)
         try:
-            return await original_collect(intent, expected)
+            packet = await original_collect(intent, expected)
         except BaseException as error:
             message = str(error)
             note["error_type"] = type(error).__name__
@@ -526,6 +526,17 @@ def _record_original_collect(
                 else None
             )
             raise
+        else:
+            note["input_positions"] = [
+                {
+                    "symbol": position.symbol,
+                    "venue": position.venue.value,
+                    "trade_ref": position.trade_ref,
+                }
+                for account in packet.inputs.accounts
+                for position in account.positions
+            ]
+            return packet
         finally:
             note["same_task"] = asyncio.current_task() is caller
 
@@ -534,7 +545,7 @@ def _record_original_collect(
 
 
 async def _actual_management_risk_note(
-    error: ValueError,
+    error: BaseException,
     manager: PositionManager,
     risk: _RecordingRisk,
     repository: NativePaperRiskRepository,
@@ -568,6 +579,7 @@ async def _actual_management_risk_note(
                     "book": intent.book.value,
                     "venue": intent.venue.value,
                     "action": intent.action.value,
+                    "trade_ref": intent.trade_ref,
                 },
                 receipt_present=receipt is not None,
                 receipt_record_hash=None if receipt is None else receipt.records[-1].record_hash,
@@ -886,12 +898,13 @@ def test_original_ai_primary_reaches_ordinary_management_writer(  # noqa: PLR091
                 )
                 handle_deadline = owner._clock.monotonic_ns() + duration
                 try:
-                    with pytest.raises(_BeforePhysicalWriteError):
-                        await manager.handle(
-                            event,
-                            journal_deadline_ns=handle_deadline,
-                            operation_horizon=horizon,
-                        )
+                    await manager.handle(
+                        event,
+                        journal_deadline_ns=handle_deadline,
+                        operation_horizon=horizon,
+                    )
+                except _BeforePhysicalWriteError:
+                    pass
                 except ValueError as error:
                     await _actual_management_risk_note(
                         error,
@@ -902,6 +915,19 @@ def test_original_ai_primary_reaches_ordinary_management_writer(  # noqa: PLR091
                         handle_deadline,
                     )
                     raise
+                else:
+                    unexpected_return = AssertionError(
+                        "actual management returned before the fixture physical-write boundary"
+                    )
+                    await _actual_management_risk_note(
+                        unexpected_return,
+                        manager,
+                        recorded_risk,
+                        owner._repository,
+                        trade.trade_ref,
+                        handle_deadline,
+                    )
+                    raise unexpected_return
                 (captured_command, answer) = capture.calls[0]
                 persisted = await manager.snapshot_async(
                     trade.trade_ref, journal_deadline_ns=owner._clock.monotonic_ns() + duration

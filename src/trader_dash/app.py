@@ -52,6 +52,9 @@ from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import SystemClock
 from trader_domain.portal_devices import device_cookie_from_header
 from trader_domain.portal_http_prelude import WriteMethod
+from trader_harness.supervisor.runner import BrainRunner as _BrainRunner
+
+del _BrainRunner
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Awaitable, Sequence

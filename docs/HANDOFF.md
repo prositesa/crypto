@@ -16,7 +16,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- P6 ACTIVATION CALIBRATION GATE CLAIM 2026-12-02 (Root Codex 01a23026 / helper p6_calibration_gate / win-naji): isolated child of23579760 owns only candidate scripts/linux_gate.py and NEW tests/unit/scaffold/test_p6_activation_calibration_gate.py for the closed B/test DIAG calibration dispatch and exact report/nonce-absence consumer. Helper p6_startup_resume owns run_installed_role/calibration/storage/retirement; frozen9174/N13 and all existing cases remain untouched. Windows static development only; no Linux/Docker/SSH/probe/sync job or native cleanup authority.
+- P6 ACTIVATION CALIBRATION GATE SOURCE 2026-12-02 (Root Codex 01a23026 / helper p6_calibration_gate / win-naji): isolated23579760 child builds only candidate scripts/linux_gate.py and NEW tests/unit/scaffold/test_p6_activation_calibration_gate.py: closed B/test DIAG dispatch, same Role180, strict same-window COLD/WARM/TLS report and nofollow nonce-absence check before original fence retirement. Ruff/format/strict mypy2 PASS; 9 direct controller functions/45 literal cases are UNRUN. All3 embedded Role programs plus census source are byte-identical/compile PASS; 344 existing top-level definitions unchanged. Helper p6_startup_resume owns actual CapEff0/5/21 enforcement, run_installed_role/calibration/storage/retirement; combined source review/qualification remain OPEN. Frozen9174/N13, existing cases and live canonical tools stay untouched; no Linux/Docker/SSH/probe/signal/sync job or native cleanup authority was used.
 
 
 

@@ -211,21 +211,42 @@ def test_partial_transport_requires_one_bound_original_record(
 
 
 @pytest.mark.parametrize(
-    "case", ["ok", "parent_changed", "group_changed", "intent_changed", "owner_symlink", "oversize"]
+    "case",
+    [
+        "ok",
+        "parent_changed",
+        "group_changed",
+        "intent_changed",
+        "owner_symlink",
+        "oversize",
+        "docker_ok",
+        "docker_nested",
+        "docker_changed",
+        "docker_symlink",
+    ],
 )
-def test_cgroup_observer_reuses_owner_record_and_real_open_fds(  # noqa: C901, PLR0915 -- One real FD lifetime.
+def test_cgroup_observer_reuses_owner_record_and_real_open_fds(  # noqa: C901, PLR0912, PLR0915 -- One real FD lifetime.
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], case: str
 ) -> None:
     root = tmp_path / "root"
-    run = root / "scratch" / "linux-gate-installed-role" / _RUN
+    run_name = gate._P6_RETAINED_ENGINE_RUN if case.startswith("docker_") else _RUN
+    run = root / "scratch" / "linux-gate-installed-role" / run_name
     run.mkdir(parents=True, mode=0o700)
     run.parent.chmod(0o700)
     cgroot = tmp_path / "cgroup"
     parent = cgroot / "delegated"
-    name = "p6-engine-" + _RUN[-32:]
+    name = "p6-engine-" + run_name[-32:]
     group = parent / name
     group.mkdir(parents=True)
     (group / "child.scope").mkdir()
+    docker = group / "docker"
+    if case.startswith("docker_"):
+        group.chmod(0o700)
+        docker.mkdir(mode=0o755)
+        (docker / "cgroup.procs").write_bytes(b"")
+        (docker / "cgroup.events").write_bytes(b"populated 0\nfrozen 0\n")
+        if case == "docker_nested":
+            (docker / "nested.scope").mkdir()
     (group / "cgroup.procs").write_text("12\n34\n", encoding="ascii")
     (group / "cgroup.events").write_text("populated 1\nfrozen 0\n", encoding="ascii")
     if case == "oversize":
@@ -233,11 +254,13 @@ def test_cgroup_observer_reuses_owner_record_and_real_open_fds(  # noqa: C901, P
 
     def ident(path: Path) -> list[int]:
         info = path.stat()
+        if case.startswith("docker_") and path == group:
+            return [15, 419, 16832, 0, 0]
         return [info.st_dev, info.st_ino, info.st_mode, 0, 0]
 
     owner: dict[str, Any] = {
         "format": "p6.engine-cgroup-owner.v2",
-        "run": _RUN,
+        "run": run_name,
         "name": name,
         "parent": ident(parent),
         "parent_components": ["delegated"],
@@ -245,7 +268,7 @@ def test_cgroup_observer_reuses_owner_record_and_real_open_fds(  # noqa: C901, P
     }
     intent: dict[str, Any] = {
         "format": "p6.engine-cgroup-intent.v2",
-        "run": _RUN,
+        "run": run_name,
         "name": name,
         "parent": ident(parent),
         "parent_components": ["delegated"],
@@ -269,8 +292,19 @@ def test_cgroup_observer_reuses_owner_record_and_real_open_fds(  # noqa: C901, P
         moved = tmp_path / "outside-owner"
         path.rename(moved)
         path.symlink_to(moved)
+    if case == "docker_symlink":
+        original_docker = group / "original-docker"
+        docker.rename(original_docker)
+        docker.symlink_to(original_docker)
 
     run_info = run.stat()
+    run_real = (run_info.st_dev, run_info.st_ino)
+    group_info = group.stat()
+    group_real = (group_info.st_dev, group_info.st_ino)
+    docker_real = None
+    if case.startswith("docker_") and case != "docker_symlink":
+        info = docker.stat()
+        docker_real = (info.st_dev, info.st_ino)
     real_open, real_fstat, real_stat, real_scandir = os.open, os.fstat, os.stat, os.scandir
 
     def scoped_open(path: Any, flags: int, *args: Any, **kwargs: Any) -> int:
@@ -281,11 +315,27 @@ def test_cgroup_observer_reuses_owner_record_and_real_open_fds(  # noqa: C901, P
             **kwargs,
         )
 
+    def adapted(value: os.stat_result) -> Any:
+        result = _stat_root(value)
+        if case.startswith("docker_"):
+            actual = (value.st_dev, value.st_ino)
+            if actual == run_real:
+                result.st_dev, result.st_ino = 19, 46665460
+            elif actual == group_real:
+                result.st_dev, result.st_ino, result.st_mode = 15, 419, 16832
+            elif actual == docker_real:
+                result.st_dev, result.st_ino, result.st_mode = (
+                    15,
+                    432 if case == "docker_changed" else 431,
+                    16877,
+                )
+        return result
+
     def fstat_root(fd: int) -> Any:
-        return _stat_root(real_fstat(fd))
+        return adapted(real_fstat(fd))
 
     def stat_root(path: Any, *args: Any, **kwargs: Any) -> Any:
-        return _stat_root(real_stat(path, *args, **kwargs))
+        return adapted(real_stat(path, *args, **kwargs))
 
     class Entry:
         def __init__(self, wrapped: Any) -> None:
@@ -293,7 +343,7 @@ def test_cgroup_observer_reuses_owner_record_and_real_open_fds(  # noqa: C901, P
             self.name = wrapped.name
 
         def stat(self, *, follow_symlinks: bool) -> Any:
-            return _stat_root(self.wrapped.stat(follow_symlinks=follow_symlinks))
+            return adapted(self.wrapped.stat(follow_symlinks=follow_symlinks))
 
     class Scandir:
         def __init__(self, directory: Any) -> None:
@@ -326,25 +376,35 @@ def test_cgroup_observer_reuses_owner_record_and_real_open_fds(  # noqa: C901, P
             "argv",
             [
                 "control",
-                _RUN,
-                str(run_info.st_dev),
-                str(run_info.st_ino),
+                run_name,
+                "19" if case.startswith("docker_") else str(run_info.st_dev),
+                "46665460" if case.startswith("docker_") else str(run_info.st_ino),
                 "0" * 64,
-                "observe-p6-cgroup",
+                "observe-p6-docker" if case.startswith("docker_") else "observe-p6-cgroup",
             ],
         )
         with pytest.raises((SystemExit, OSError)) as ended:
             exec(program, {})  # noqa: S102 -- Existing custody program compiled above.
     assert {entry.name for entry in Path("/proc/self/fd").iterdir()} == descriptors_before
     output = capsys.readouterr().out
-    if case == "ok":
+    if case in {"ok", "docker_ok", "docker_nested"}:
         assert isinstance(ended.value, SystemExit)
         assert ended.value.code == 0
-        body = json.loads(output.removeprefix("P6-ENGINE-CGROUP "))
+        marker = "P6-ENGINE-DOCKER " if case.startswith("docker_") else "P6-ENGINE-CGROUP "
+        body = json.loads(output.removeprefix(marker))
         assert body["owner"] == owner
         assert body["procs"] == "12\n34\n"
         assert body["events"] == "populated 1\nfrozen 0\n"
-        assert [entry["name"] for entry in body["children"]] == ["child.scope"]
+        names = {entry["name"] for entry in body["children"]}
+        assert names == (
+            {"child.scope", "docker"} if case.startswith("docker_") else {"child.scope"}
+        )
+        if case.startswith("docker_"):
+            assert body["docker"]["identity"] == [15, 431, 16877, 0, 0]
+            assert body["docker"]["procs"] == ""
+            assert body["docker"]["events"] == "populated 0\nfrozen 0\n"
+            children = [entry["name"] for entry in body["docker"]["children"]]
+            assert children == (["nested.scope"] if case == "docker_nested" else [])
         assert body["qualification"] == "OBSERVATION_ONLY"
     else:
         assert not output
@@ -357,6 +417,66 @@ def test_cgroup_command_requires_original_engine_identity() -> None:
     for run, dev, ino in (("OTHER--role-" + "a" * 32, 19, 42), (_RUN, True, 42), (_RUN, 19, 0)):
         with pytest.raises(gate.UsageError):
             gate.root_role_observe_p6_cgroup_command(run, dev, ino)
+
+
+def test_docker_command_is_fixed_to_measured_retained_run() -> None:
+    command = gate.root_role_observe_p6_docker_command()
+    assert gate._P6_RETAINED_ENGINE_RUN in command
+    assert "46665460" in command
+    assert "observe-p6-docker" in command
+
+
+@pytest.mark.parametrize("case", ["valid", "wrong-owner", "wrong-docker", "duplicate", "exit"])
+def test_docker_transport_is_bound_to_measured_identity(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str
+) -> None:
+    owner = {
+        "format": "p6.engine-cgroup-owner.v2",
+        "run": gate._P6_RETAINED_ENGINE_RUN,
+        "name": "p6-engine-" + gate._P6_RETAINED_ENGINE_RUN[-32:],
+        "parent": [15, 263, 16877, 0, 0],
+        "parent_components": ["delegated"],
+        "group": [15, 420 if case == "wrong-owner" else 419, 16832, 0, 0],
+    }
+    body = {
+        "format": "linux-gate.p6-engine-cgroup-observation.v1",
+        "run": gate._P6_RETAINED_ENGINE_RUN,
+        "dev": 19,
+        "ino": 46665460,
+        "owner": owner,
+        "procs": "",
+        "events": "populated 0\nfrozen 0\n",
+        "children": [],
+        "docker": {
+            "identity": [15, 432 if case == "wrong-docker" else 431, 16877, 0, 0],
+            "procs": "",
+            "events": "populated 0\nfrozen 0\n",
+            "children": [],
+        },
+        "namespace_removed": "UNPROVEN",
+        "qualification": "OBSERVATION_ONLY",
+    }
+    line = "P6-ENGINE-DOCKER " + json.dumps(body)
+    output = line + "\n" + (line + "\n" if case == "duplicate" else "")
+    target = SimpleNamespace(name="test")
+
+    class Link:
+        def __init__(self) -> None:
+            self.target = target
+
+        def remote(self, command: str, *, cwd: Path) -> tuple[int, str]:
+            assert "observe-p6-docker" in command
+            assert cwd == tmp_path
+            return (1 if case == "exit" else 0), output
+
+    monkeypatch.setattr(gate, "router_target", lambda **_kwargs: target)
+    monkeypatch.setattr(gate, "check_target", lambda _link, _cwd: None)
+    link = cast("gate.RouterLink", Link())
+    if case == "valid":
+        assert gate.observe_p6_retained_docker(link, cwd=tmp_path) == body
+    else:
+        with pytest.raises(gate.InfraError):
+            gate.observe_p6_retained_docker(link, cwd=tmp_path)
 
 
 @pytest.mark.parametrize("case", ["valid", "duplicate", "exit", "wrong-target", "wrong-run"])

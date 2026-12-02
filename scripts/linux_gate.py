@@ -6623,7 +6623,7 @@ _ROOT_ROLE_CLEAN: Final = (
 import hashlib, json, os, re, select, stat, sys, time
 arguments = sys.argv[1:]
 observe_mode = arguments[4] if len(arguments) == 5 else ""
-observe = observe_mode in ("observe-p6-engine", "observe-p6-cgroup")
+observe = observe_mode in ("observe-p6-engine", "observe-p6-cgroup", "observe-p6-docker")
 if observe:
     run, dev, ino, census_sha = arguments[:4]
     if not run.startswith("DIAG-P6-NATIVE-ENGINE-") or census_sha != "0" * 64:
@@ -6638,6 +6638,10 @@ if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}", run) is N
 if not dev.isdecimal() or not ino.isdecimal() or re.fullmatch(r"[0-9a-f]{64}", census_sha) is None:
     raise SystemExit("ROOT_ROLE_CLEANUP_UNCONFIRMED")
 expected_root = (int(dev), int(ino))
+if (observe_mode == "observe-p6-docker"
+        and (run != "DIAG-P6-NATIVE-ENGINE-VFS-01A23026--role-3e349cf7e08dbc229a2eca15e1346ab4"
+             or expected_root != (19, 46665460))):
+    raise SystemExit("ROOT_ROLE_CLEANUP_UNCONFIRMED")
 owned = []
 edges = []
 flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
@@ -6784,7 +6788,7 @@ try:
     if (meta.st_dev, meta.st_ino) != expected_root:
         refuse()
     base = current
-    if observe_mode == "observe-p6-cgroup":
+    if observe_mode in ("observe-p6-cgroup", "observe-p6-docker"):
         owner = _p6_cgroup_read_record(base, "p6-engine-cgroup-owner.json")
         intent = _p6_cgroup_read_record(base, "p6-engine-cgroup-intent.json")
         if owner is None or intent is None:
@@ -6808,6 +6812,8 @@ try:
         group = os.open(name, flags, dir_fd=parent)
         owned.append(group)
         expected_group = tuple(owner["group"])
+        if observe_mode == "observe-p6-docker" and expected_group != (15, 419, 16832, 0, 0):
+            refuse()
         def verify_group():
             if (group_identity(os.fstat(parent)) != tuple(owner["parent"])
                     or group_identity(os.fstat(group)) != expected_group
@@ -6815,8 +6821,8 @@ try:
                         != expected_group):
                 refuse()
         verify_group()
-        def read_kernel(name):
-            fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=group)
+        def read_kernel(name, directory):
+            fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
             owned.append(fd)
             before = os.fstat(fd)
             if not stat.S_ISREG(before.st_mode) or (before.st_uid, before.st_gid) != (0, 0):
@@ -6831,27 +6837,48 @@ try:
                 if len(data) > 4096:
                     refuse()
             if (group_identity(os.fstat(fd)) != group_identity(before)
-                    or group_identity(os.stat(name, dir_fd=group, follow_symlinks=False))
+                    or group_identity(os.stat(name, dir_fd=directory, follow_symlinks=False))
                         != group_identity(before)):
                 refuse()
             close_owned(fd)
             return bytes(data).decode("ascii")
-        procs = read_kernel("cgroup.procs")
-        events = read_kernel("cgroup.events")
-        children = []
-        size = 0
-        with os.scandir(group) as entries:
-            for entry in entries:
-                active()
-                info = entry.stat(follow_symlinks=False)
-                if not stat.S_ISDIR(info.st_mode):
-                    continue
-                if (info.st_uid, info.st_gid) != (0, 0):
+        def direct_children(directory):
+            children = []
+            size = 0
+            with os.scandir(directory) as entries:
+                for entry in entries:
+                    active()
+                    info = entry.stat(follow_symlinks=False)
+                    if not stat.S_ISDIR(info.st_mode):
+                        continue
+                    if (info.st_uid, info.st_gid) != (0, 0):
+                        refuse()
+                    size += len(os.fsencode(entry.name)) + 128
+                    if size > 4096:
+                        refuse()
+                    children.append({"name": entry.name, "identity": list(group_identity(info))})
+            return children
+        procs = read_kernel("cgroup.procs", group)
+        events = read_kernel("cgroup.events", group)
+        children = direct_children(group)
+        docker_observation = None
+        if observe_mode == "observe-p6-docker":
+            docker = os.open("docker", flags, dir_fd=group)
+            owned.append(docker)
+            expected_docker = (15, 431, 16877, 0, 0)
+            def verify_docker():
+                if (group_identity(os.fstat(docker)) != expected_docker
+                        or group_identity(os.stat("docker", dir_fd=group, follow_symlinks=False))
+                            != expected_docker):
                     refuse()
-                size += len(os.fsencode(entry.name)) + 128
-                if size > 4096:
-                    refuse()
-                children.append({"name": entry.name, "identity": list(group_identity(info))})
+            verify_docker()
+            docker_observation = {
+                "identity": list(expected_docker),
+                "procs": read_kernel("cgroup.procs", docker),
+                "events": read_kernel("cgroup.events", docker),
+                "children": direct_children(docker),
+            }
+            verify_docker()
         verify_group()
         for edge_parent, edge_name, edge_fd, before in edges:
             if (identity(os.fstat(edge_fd)) != before
@@ -6859,15 +6886,19 @@ try:
                     != before):
                 refuse()
         active()
-        encoded = json.dumps({
+        body = {
             "format": "linux-gate.p6-engine-cgroup-observation.v1", "run": run,
             "dev": expected_root[0], "ino": expected_root[1], "owner": owner,
             "procs": procs, "events": events, "children": children,
             "namespace_removed": "UNPROVEN", "qualification": "OBSERVATION_ONLY",
-        }, sort_keys=True, separators=(",", ":"))
+        }
+        if docker_observation is not None:
+            body["docker"] = docker_observation
+        encoded = json.dumps(body, sort_keys=True, separators=(",", ":"))
         if len(encoded) > 65536:
             refuse()
-        print("P6-ENGINE-CGROUP " + encoded)
+        print(("P6-ENGINE-DOCKER " if docker_observation is not None
+               else "P6-ENGINE-CGROUP ") + encoded)
         raise SystemExit(0)
     if observe:
         raw = read_file(base, "p6-engine-prerequisite.partial.json", 65536, owner_writable=True)
@@ -7073,6 +7104,32 @@ def root_role_observe_p6_cgroup_command(run: str, dev: int, ino: int) -> str:
             str(ino),
             "0" * 64,
             "observe-p6-cgroup",
+        )
+    )
+
+
+_P6_RETAINED_ENGINE_RUN: Final = (
+    "DIAG-P6-NATIVE-ENGINE-VFS-01A23026--role-3e349cf7e08dbc229a2eca15e1346ab4"
+)
+_P6_RETAINED_ENGINE_CREATION: Final = (19, 46665460)
+
+
+def root_role_observe_p6_docker_command() -> str:
+    """Only the previously observed docker cgroup of the original retained VFS run."""
+    return shlex.join(
+        (
+            "exec",
+            ROUTER_PYTHON,
+            "-I",
+            "-S",
+            "-B",
+            "-c",
+            _p6_engine_cgroup_observer_program(),
+            _P6_RETAINED_ENGINE_RUN,
+            str(_P6_RETAINED_ENGINE_CREATION[0]),
+            str(_P6_RETAINED_ENGINE_CREATION[1]),
+            "0" * 64,
+            "observe-p6-docker",
         )
     )
 
@@ -7376,6 +7433,71 @@ def observe_p6_engine_cgroup(
         _p6_cgroup_record_components(body["owner"], run, "owner")
     except (ValueError, TypeError, KeyError, UnicodeError) as error:
         raise InfraError("P6 engine cgroup observation refused") from error
+    return body
+
+
+def observe_p6_retained_docker(link: RouterLink, *, cwd: Path) -> dict[str, Any]:
+    """Observe the one measured docker child without changing its cgroup."""
+    if link.target != router_target(name="test"):
+        raise UsageError("P6 engine observation requires its test container")
+    command = root_role_observe_p6_docker_command()
+    check_target(link, cwd)
+    code, output = link.remote(command, cwd=cwd)
+    marker = "P6-ENGINE-DOCKER "
+    lines = [line.removeprefix(marker) for line in output.splitlines() if line.startswith(marker)]
+    if code != 0 or len(lines) != 1 or len(lines[0].encode()) > _TARGET_PROCESS_WITNESS_LIMIT:
+        raise InfraError("P6 retained docker observation unavailable")
+    try:
+        body = json.loads(lines[0], object_pairs_hook=_strict_json_pairs)
+        if (
+            type(body) is not dict
+            or set(body)
+            != {
+                "format",
+                "run",
+                "dev",
+                "ino",
+                "owner",
+                "procs",
+                "events",
+                "children",
+                "docker",
+                "namespace_removed",
+                "qualification",
+            }
+            or body["format"] != "linux-gate.p6-engine-cgroup-observation.v1"
+            or body["run"] != _P6_RETAINED_ENGINE_RUN
+            or type(body["dev"]) is not int
+            or body["dev"] != _P6_RETAINED_ENGINE_CREATION[0]
+            or type(body["ino"]) is not int
+            or body["ino"] != _P6_RETAINED_ENGINE_CREATION[1]
+            or body["namespace_removed"] != "UNPROVEN"
+            or body["qualification"] != "OBSERVATION_ONLY"
+            or type(body["owner"]) is not dict
+            or body["owner"].get("group") != [15, 419, 16832, 0, 0]
+            or type(body["procs"]) is not str
+            or type(body["events"]) is not str
+            or type(body["children"]) is not list
+            or type(body["docker"]) is not dict
+            or set(body["docker"]) != {"identity", "procs", "events", "children"}
+            or body["docker"]["identity"] != [15, 431, 16877, 0, 0]
+            or type(body["docker"]["procs"]) is not str
+            or type(body["docker"]["events"]) is not str
+            or type(body["docker"]["children"]) is not list
+            or any(
+                type(child) is not dict
+                or set(child) != {"name", "identity"}
+                or type(child["name"]) is not str
+                or type(child["identity"]) is not list
+                or len(child["identity"]) != _P6_CGROUP_ID_FIELDS
+                or any(type(value) is not int for value in child["identity"])
+                for child in body["children"] + body["docker"]["children"]
+            )
+        ):
+            raise ValueError("P6 retained docker observation binding")  # noqa: TRY301
+        _p6_cgroup_record_components(body["owner"], _P6_RETAINED_ENGINE_RUN, "owner")
+    except (ValueError, TypeError, KeyError, UnicodeError) as error:
+        raise InfraError("P6 retained docker observation refused") from error
     return body
 
 
@@ -13228,6 +13350,9 @@ def _parser() -> argparse.ArgumentParser:  # noqa: PLR0915 -- Closed CLI surface
     cgroup.add_argument("--run", required=True)
     cgroup.add_argument("--creation-dev", type=int, required=True)
     cgroup.add_argument("--creation-ino", type=int, required=True)
+    commands.add_parser(
+        "p6-engine-observe-retained-docker", help="read the measured retained docker cgroup"
+    )
     lock = commands.add_parser("lock", help="withdrawn: its aarch64 resolution was emulated")
     lock.add_argument("--uploaded-prior-to", metavar="UTC_INSTANT")
     run = commands.add_parser("run", help="one command with network, no secrets")
@@ -13287,6 +13412,10 @@ def _dispatch(args: argparse.Namespace) -> int:  # noqa: PLR0911 -- Closed publi
         result = observe_p6_engine_cgroup(
             RouterLink.default("test"), args.run, args.creation_dev, args.creation_ino, cwd=ROOT
         )
+        print(json.dumps(result, sort_keys=True, separators=(",", ":")))
+        return EXIT_GREEN
+    if args.command == "p6-engine-observe-retained-docker":
+        result = observe_p6_retained_docker(RouterLink.default("test"), cwd=ROOT)
         print(json.dumps(result, sort_keys=True, separators=(",", ":")))
         return EXIT_GREEN
     if args.command == "image":

@@ -167,11 +167,24 @@ Pairing, mail, isolation and U26 use the executor map above. Deployment remains 
 
 ## Open work
 
-- The ordinary integration carrier includes bf7 fixture repairs and the reviewed app5cc source (not an accepted release). It contains
-  PR217/PR239, main through a0025ce799/PR257, reviewed TLS/fixture retirement, Root/SafeBox lifetime,
-  atomic original account-clock evidence, the recovered review packet and async/native Charter
-  binding. Core profile/Guard/ceiling/staged startup joins are being integrated separately;
-  callback registration alone does not prove the producer is available.
+- The ordinary integration preview contains ffa, reviewed4d stream/type/fixture repairs and
+  reviewed d116 verified journal-tail port. It is not an accepted release. Root8af's closed
+  ceiling shape and neutral horizon retain Linux46; horizon/submission4053 retains143.
+  The separate c8 recovered-management composition remains under actual clock/retention/
+  rollback review, and the engine dbc0 remains UNQUALIFIED after native cleanup debt.
+  Native dbc0 used fixed VFS and its actual report was retained for ownership-qualified
+  observation (archive03b832ba1d3043bbd89645751ccf26bfd46b937fea5fd13e2bc3666faab3bb0b).
+  No IMAGE, production caller or final phase acceptance follows from these components.
+- Source4d strict mypy12/Ruff and five Git-blob MANIFEST rows pass. Its first diagnostic
+  used CRLF working bytes and recorded109PASS/1boundaryFAIL; a real detached4d checkout
+  proved Git/checkout/Linux byte equality and passed the failed boundary alone
+  (archive8fa8fc2c25042b5069758f7ad42a142efd0bedb9bcf6090ea3a2671b0fee36aa).
+  The temporary94d manifest edit is not adopted. Original109 successes retain their own
+  transport identity and are not relabelled as an exact-source whole pass.
+- The original journal tail port d116 passed51 direct Linux cases
+  (archivef1d28b497554797981d9ab8c7710e50cb5b380f1effe14c8cb1801998d5c2e22).
+  It checks the same healthy physical prefix/hash and creates no queue or cursor.
+  One maintained projection production binding and actual private response remain OPEN.
 - PR239 exact52bf completed its selected x86 B RED: 41912 passed, 371 failed, one error,
   one native-only skip and one unexplained deselection. Its clean frozen source and archive
   `1cc1419742ea39f681eab179e27b50e47f4ece5359fee1d92324983aaf99d535` remain original evidence.

@@ -345,6 +345,70 @@ def capture_protection_origin(
     return _capture_protection_origin(paper, writer, publication_id, event_ordinal)
 
 
+def read_verified_primary_origin(
+    paper: PaperRepository,
+    writer: WriterConnection,
+    publication_id: str,
+    event_ordinal: int,
+) -> tuple[PaperProtectionOrigin, str, bytes] | None:
+    """Original current-cut DATA after whole-debt closure; never new send authority."""
+    paper._verify_native_owner()
+    if writer.transaction_active or not paper.owner.audit_connection_is_owned(writer):
+        raise RepositoryConflictError("PAPER_MANAGEMENT_ORIGINAL_COMMITTED_WRITER_REQUIRED")
+    if type(publication_id) is not str or type(event_ordinal) is not int or event_ordinal < 0:
+        raise RepositoryConflictError("PAPER_MANAGEMENT_ORIGINAL_COORDINATES_REQUIRED")
+    journal, current = paper._risk, paper._risk_publication
+    cut, saved = paper._financial_cut, paper._financial_saved
+    if journal is None or current is None or cut is None or saved is None:
+        return None
+    origin = _protection_origin_at(paper, writer, publication_id, event_ordinal, current)
+    if any(read_items(writer, journal.primary_effect_pending(writer, current, publication_id))):
+        return None
+    if saved.transition.scope != origin.dispatch.scope:
+        raise AuditIntegrityError("PAPER_MANAGEMENT_CURRENT_SCOPE_REQUIRED")
+    # The existing canonical source selector verifies the actual current risk/economic pair.
+    source = journal.capture_source(writer, cut)
+    if (
+        source.risk_publication_id != current.event_id
+        or sha256(encode_financial(cut)).hexdigest() != current.value.economic_cut_sha256
+        or sha256(encode_transition(saved.transition)).hexdigest() != cut.transition_sha256
+    ):
+        raise AuditIntegrityError("PAPER_MANAGEMENT_CURRENT_PAIRED_CUT_REQUIRED")
+    rows = tuple(
+        read_items(
+            writer,
+            writer.query(
+                "SELECT event_id FROM event_outbox WHERE kind=? AND "
+                "json_extract(payload_json,'$.trade_id')=? ORDER BY seq DESC LIMIT 1",
+                (PROTECTION_CHECKPOINT_KIND, origin.trade_id),
+            ),
+        )
+    )
+    if not rows:
+        return None
+    if len(rows) != 1 or len(rows[0]) != 1 or type(rows[0][0]) is not str:
+        raise AuditIntegrityError("PAPER_MANAGEMENT_ACTUAL_CHECKPOINT_REQUIRED")
+    checkpoint = journal._event(writer, rows[0][0])
+    if (
+        checkpoint.payload.get("primary_publication_id") != publication_id
+        or checkpoint.payload.get("event_ordinal") != event_ordinal
+    ):
+        raise AuditIntegrityError("PAPER_MANAGEMENT_ORIGINAL_CHECKPOINT_COORDINATES_REQUIRED")
+    _checkpoint_row(paper, writer, checkpoint)
+    raw = _checkpoint_text(checkpoint, "cover_json").encode("ascii")
+    image = _checkpoint_image(paper, writer, raw)
+    if image.status != "VERIFIED" or image.unsettled:
+        return None
+    earlier = _checkpoint_saved(paper, writer, checkpoint, origin.dispatch.scope)
+    _saved_ancestor(paper, writer, origin.saved, saved)
+    _saved_ancestor(paper, writer, earlier, saved)
+    check_checkpoint_closure(paper, writer, checkpoint, "PROTECTION_CHECKPOINT_VERIFIED", earlier)
+    # Recheck the SAME original cover against the complete CURRENT position/stop.
+    _check_checkpoint_cover(writer, image, saved, "PROTECTION_CHECKPOINT_VERIFIED")
+    writer.check_read_budget()
+    return origin, checkpoint.event_id, raw
+
+
 def _protection_observation_at(
     writer: WriterConnection,
     event: OutboxEvent,

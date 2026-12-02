@@ -6,9 +6,11 @@ Its bytes belong in the original PRIMARY FULL, before TX2; calling this builder
 with Settings DATA alone proves no production capture or execution permission.
 """
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Final, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Final, Protocol, runtime_checkable
 
 from pydantic import TypeAdapter
 
@@ -18,12 +20,23 @@ from trader_domain.brain_ids import Sha256Hex
 from trader_domain.brain_outputs import DecisionAction, DecisionV2, structured_view
 from trader_domain.brain_records import AiCallRecord, DecisionRecordV2, JournalEntry, chain
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
-from trader_domain.exchange_models import PositionDirection
+from trader_domain.clock import NS_PER_MS
+from trader_domain.contract_family import ContractVenue
+from trader_domain.exchange_models import PositionDirection, Side
+from trader_domain.exec_ids import DispatchPurpose, Ownership
 from trader_domain.learn_adapt import ParamValue
 from trader_domain.manage_entry import EntryRefusal, entry_exit_profile
 from trader_domain.manage_params import checked_values
-from trader_domain.manage_vocab import ExitProfile
+from trader_domain.manage_vocab import ExitProfile, ManageFilters
 from trader_domain.risk_intent import IntentAction, RiskBook, TradeIntent
+from trader_domain.risk_money import FundingModel, funding_model_of
+
+if TYPE_CHECKING:
+    from trader.execution.protection import Cover
+    from trader.positions.manager import ManagedTrade
+    from trader.store.repos.paper_protection import PaperProtectionOrigin
+    from trader_domain.paper_ports import PaperFillFacts, PaperSaved
+    from trader_domain.venue_models import OrderRequest, VenueFill
 
 _FORMAT: Final = "trader.native-management-entry-origin.v1"
 _ACCEPTED_ENTRY_FIELDS: Final = 3
@@ -225,3 +238,118 @@ def decode_management_entry(raw: bytes) -> NativeManagementEntryOrigin:
     if management_entry_bytes(origin) != raw:
         raise ValueError("management entry origin spelling differs")
     return origin
+
+
+def _first_primary_fill(
+    saved: PaperSaved, request: OrderRequest, fills: tuple[VenueFill, ...]
+) -> PaperFillFacts:
+    """The saved native tuple preserves Core fill order and its exact UTC ns."""
+    rows = tuple(row for row in saved.transition.fills if row.fill.client_id == request.client_id)
+    if not rows:
+        raise ValueError("MANAGEMENT_FIRST_FILL_ORIGINAL_SAVED_FACT_REQUIRED")
+    first = rows[0]
+    fill = first.fill
+    if (
+        fill.scope != request.scope
+        or fill.key != request.key
+        or fill.side is not request.side
+        or fill.ownership is not Ownership.OWN
+        or fill not in fills
+        or first.utc_ns // NS_PER_MS != fill.event_time_ms
+    ):
+        raise ValueError("MANAGEMENT_FIRST_FILL_NATIVE_IDENTITY_CHANGED")
+    return first
+
+
+def protected_primary_trade(
+    entry: NativeManagementEntryOrigin,
+    origin: PaperProtectionOrigin,
+    cover: Cover,
+    *,
+    funding_model: FundingModel,
+    expiry_close_ns: int | None,
+    tradfi_session: bool,
+    exchange_trail: bool,
+) -> ManagedTrade | EntryRefusal:
+    """Build initial management DATA from the saved policy and first own fill.
+
+    The Store/Source must supply its verified current checkpoint. This pure
+    agreement check grants no ownership, freshness, send or completion authority.
+    Later cumulative PRIMARY quantity remains in origin/cover; it does not
+    replace the immutable first-fill quantity, entry price or initial risk.
+    """
+    from trader.execution.protection import Cover, ProtectionStatus  # noqa: PLC0415 -- Load concrete checkpoint models only at the first-fill boundary.
+    from trader.positions.manager import ManagedTrade  # noqa: PLC0415 -- Avoid loading manager/runtime dependencies during pre-TX2 entry capture.
+    from trader.store.repos.paper_protection import PaperProtectionOrigin  # noqa: PLC0415 -- The Store does not import this Core leaf.
+
+    if (
+        type(entry) is not NativeManagementEntryOrigin
+        or type(origin) is not PaperProtectionOrigin
+        or type(cover) is not Cover
+        or type(funding_model) is not FundingModel
+    ):
+        raise TypeError("native saved entry, protection origin, cover and funding model required")
+    document = loads_strict(origin.plan_json.encode("ascii"))
+    if (
+        type(document) is not dict
+        or document.get("format") != "trader.native-plan-origin.v2"
+        or document.get("management_entry_json") != management_entry_bytes(entry).decode("ascii")
+        or canonical_bytes(document) != origin.plan_json.encode("ascii")
+    ):
+        raise ValueError("MANAGEMENT_FIRST_FILL_SAVED_ENTRY_REQUIRED")
+    spec = origin.spec
+    if (
+        origin.dispatch.key.purpose is not DispatchPurpose.PRIMARY
+        or origin.dispatch.scope.book is not RiskBook.PAPER
+        or spec.venue is not ContractVenue.USD_M
+        or spec.min_notional is None
+        or funding_model is not funding_model_of(spec.margin_model)
+    ):
+        raise ValueError("MANAGEMENT_FIRST_FILL_ORIGINAL_INSTRUMENT_REQUIRED")
+    if (
+        cover.status is not ProtectionStatus.VERIFIED
+        or cover.trade.trade_id != origin.trade_id
+        or cover.binding.intent_id != entry.intent.intent_id
+        or origin.dispatch.key.intent_id != entry.intent.intent_id
+        or entry.intent.instrument_key != origin.dispatch.instrument
+        or cover.trade.scope != origin.dispatch.scope
+        or cover.trade.key != spec.key
+        or cover.trade.entry_client_ids != (origin.order.client_id,)
+        or cover.binding.spec != spec
+        or cover.binding.capabilities != origin.facts.capabilities
+        or cover.trade.stop != origin.approval.stop
+        or cover.fills != origin.fills
+    ):
+        raise ValueError("MANAGEMENT_FIRST_FILL_PROTECTED_ORIGIN_CHANGED")
+    first = _first_primary_fill(origin.saved, origin.request, origin.fills)
+    if first.fill.order_id != origin.order.order_id:
+        raise ValueError("MANAGEMENT_FIRST_FILL_NATIVE_ORDER_CHANGED")
+    profile = entry.entry_profile(
+        fill_price=first.fill.price,
+        fill_quantity=first.fill.quantity,
+        fill_side=PositionDirection.LONG
+        if first.fill.side is Side.BUY
+        else PositionDirection.SHORT,
+        expiry_close_ns=expiry_close_ns,
+        tradfi_session=tradfi_session,
+        exchange_trail=exchange_trail,
+    )
+    if isinstance(profile, EntryRefusal):
+        return profile
+    if profile.stop != origin.approval.stop.trigger_price:
+        raise ValueError("MANAGEMENT_FIRST_FILL_ORIGINAL_STOP_CHANGED")
+    return ManagedTrade(
+        trade_ref=origin.trade_id,
+        entry=entry.intent,
+        profile=profile,
+        funding_model=funding_model,
+        filters=ManageFilters(
+            tick=spec.tick,
+            step=spec.market_step,
+            min_qty=spec.market_min_qty,
+            min_notional=spec.min_notional,
+            contract_size=spec.contract_size,
+        ),
+        fill_ns=first.utc_ns,
+        entry_client_id=origin.order.client_id,
+    )

@@ -62,12 +62,14 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
+from hashlib import sha256
 from types import MappingProxyType
-from typing import Annotated, Final, Literal, Self
+from typing import Annotated, Final, Literal, Self, cast
 
 from pydantic import (
     AfterValidator,
     BaseModel,
+    BeforeValidator,
     ConfigDict,
     Field,
     StrictBool,
@@ -83,19 +85,23 @@ from trader_domain.brain_calibration import CalibrationSnapshot
 from trader_domain.brain_catalog import (
     API_KEY_PROVIDERS,
     PLANS_OF,
+    UID_OF,
     ProviderId,
     Role,
     TermsStatus,
     VendorPlan,
 )
+from trader_domain.brain_context import prepare_grounded_context
 from trader_domain.brain_ensemble import (
     Candidate,
     DecisionSource,
     DiscussionOutcome,
     Diversity,
+    EnsemblePolicy,
     NoDecisionReason,
     OutcomeKind,
     PoolResult,
+    RoleRouting,
     Skip,
     SkipReason,
     grid_value,
@@ -105,43 +111,65 @@ from trader_domain.brain_ids import (
     MAX_INT64,
     SHA256_PATTERN,
     AccountId,
+    CurrentStatusOperationData,
     CycleId,
     DecisionId,
     EpisodeId,
     LabelId,
+    ManagementPackRef,
+    ManagementReviewId,
     ModelId,
     PackRef,
     PredictionId,
     RequestId,
     Sha256Hex,
+    current_status_operation_id_of,
     cycle_id_of,
     decision_id_of,
     episode_id_of,
     label_id_of,
+    management_request_id_of,
     pack_ref_of,
     prediction_id_of,
     request_id_of,
+)
+from trader_domain.brain_invocation import (
+    InvocationKind,
+    InvocationPublication,
+    call_export_bytes,
+    publication_data,
+)
+from trader_domain.brain_management import (
+    ManagementScopeV1,
+    check_management_scope,
+    management_pack_from_bytes,
 )
 from trader_domain.brain_outputs import (
     AbstainReason,
     DecisionAction,
     ForecastPlan,
     ForecastStatus,
+    GroundingPolicy,
     ObjectionLevel,
     PlanSide,
     RegimeView,
+    SchemaMode,
     Stance,
     SymbolForecast,
     Triplet,
 )
 from trader_domain.brain_pack import (
+    MAX_PACK_BYTES,
     MAX_PACK_SYMBOLS,
     STAT_QUANTUM,
+    EvidencePack,
     MessageText,
     OutcomeClass,
     PackSymbol,
+    pack_bytes,
 )
 from trader_domain.brain_scoring import CellScore
+from trader_domain.brain_specs import SPECS
 from trader_domain.brain_targets import (
     TARGET_VERSION,
     BarrierLabel,
@@ -150,19 +178,25 @@ from trader_domain.brain_targets import (
     LabelStatus,
     VoidReason,
 )
-from trader_domain.brain_weights import WeightSnapshot
+from trader_domain.brain_weights import (
+    WeightPolicy,
+    WeightSnapshot,
+)
 from trader_domain.brain_wire import (
     AccountOperationRequestV1,
     AccountOperationResultV1,
+    BrainCallRequest,
     BrainCallResult,
     BrainReason,
     CallOutcome,
     CallPurpose,
     Count,
     InvocationMetadataV1,
+    InvocationMetadataV2,
     SchemaId,
     UtcNs,
     WireCode,
+    request_sha256,
 )
 from trader_domain.canonical_json import (
     CanonicalJsonError,
@@ -170,8 +204,21 @@ from trader_domain.canonical_json import (
     canonical_sha256,
     loads_strict,
 )
+from trader_domain.clock import (
+    NS_PER_MS,
+    ClockBracketRead,
+    ClockOffsetState,
+    OffsetEstimate,
+    OffsetObservation,
+    OffsetReason,
+    OffsetSample,
+)
+from trader_domain.clock_service import OwnedExchangeObservation
+from trader_domain.management_horizon import ManagementOperationHorizonV1
+from trader_domain.venues import VenueId
 
 TERMINAL_RECORD_VERSION: Final = 2
+CHARTER_INVOCATION_RECORD_VERSION: Final = 3
 RECORD_VERSION: Final = 1
 """The ``v`` of every record; a change of a record's shape is a new version."""
 GENESIS_HASH: Final = "0" * 64
@@ -208,6 +255,8 @@ class RecordKind(StrEnum):
     """The kinds of journal record (brain plan task B4)."""
 
     CYCLE_STARTED = "CYCLE_STARTED"
+    EPISODE_OPENED = "EPISODE_OPENED"
+    AI_CALL_PLANNED = "AI_CALL_PLANNED"
     CYCLE_SKIPPED = "CYCLE_SKIPPED"
     CYCLE_ABORTED = "CYCLE_ABORTED"
     AI_CALL = "AI_CALL"
@@ -228,6 +277,11 @@ class RecordKind(StrEnum):
     CYCLE_FINISHED = "CYCLE_FINISHED"
     AI_INVOCATION = "AI_INVOCATION"
     ACCOUNT_OPERATION = "ACCOUNT_OPERATION"
+    CANARY_VERDICT = "CANARY_VERDICT"
+    INSTALLATION_OBSERVATION = "INSTALLATION_OBSERVATION"
+    VERSION_STATUS_CONSUMPTION = "VERSION_STATUS_CONSUMPTION"
+    MANAGEMENT_REVIEW = "MANAGEMENT_REVIEW"
+    DAILY_SNAPSHOT_PLANNED = "DAILY_SNAPSHOT_PLANNED"
 
 
 class AbortReason(StrEnum):
@@ -625,6 +679,8 @@ class AiDispatchRecord(BrainRecord):
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
+        if self.output_schema_id == "review.v2":
+            raise ValueError("management dispatch requires its version2 codec")
         in_episode = self.role in _DISCUSSION_ROLES
         if in_episode != (self.episode_id is not None) or in_episode != (self.symbol is not None):
             raise ValueError("dispatch episode scope differs")
@@ -682,6 +738,41 @@ class AiInvocationRecord(JournalRecord):
         return self
 
 
+class AiInvocationRecordV3(JournalRecord):
+    """Original debit-bound expected charter, fsynced before native delivery."""
+
+    kind: Literal[RecordKind.AI_INVOCATION] = RecordKind.AI_INVOCATION
+    v: Literal[3] = 3
+    request_id: RequestId
+    context: InvocationMetadataV2
+    call_payload_sha256: Sha256Hex | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_v3(cls, value: object) -> object:
+        if type(value) is not int or value != CHARTER_INVOCATION_RECORD_VERSION:
+            raise ValueError("native invocation record version3 required")
+        return value
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if type(self.v) is not int or self.at_utc_ns != self.context.issued_utc_ns:
+            raise ValueError("invocation record envelope differs")
+        if self.call_payload_sha256 is not None and (
+            self.context.scope_record_hash is None
+            or self.context.probe_only
+            or self.context.output_schema_id != "review.v2"
+            or self.context.kind is not InvocationKind.FINAL
+        ):
+            raise ValueError("original payload locator is MANAGEMENT only")
+        return self
+
+
+type NativeAiInvocation = AiInvocationRecord | AiInvocationRecordV3
+
+
 class AiCallRecord(BrainRecord):
     """One call to one brain: the request's facts, the runner's result and core's check of it.
 
@@ -710,6 +801,8 @@ class AiCallRecord(BrainRecord):
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
+        if self.output_schema_id == "review.v2":
+            raise ValueError("management result requires its version2 codec")
         if self.result.request_id != self.request_id:
             raise ValueError("the result belongs to another request")
         self._scope_holds()
@@ -751,7 +844,600 @@ class AiCallRecord(BrainRecord):
             raise ValueError("only a check that abstains has a reason and a message")
 
 
+class ManagementReviewRecord(JournalRecord):
+    """The original durable MANAGEMENT request scope, never a completed result.
+
+    The canonical pack is retained for result replay after a Core restart. Prompt
+    bytes remain outside the journal; their complete request digest is bound here.
+    """
+
+    kind: Literal[RecordKind.MANAGEMENT_REVIEW] = RecordKind.MANAGEMENT_REVIEW
+    v: Literal[1] = 1
+    request_id: RequestId
+    provider_id: ProviderId
+    account_id: AccountId
+    model_id: ModelId
+    attempt: AttemptNo
+    scope: ManagementScopeV1
+    pack_document: Annotated[StrictStr, Field(max_length=96 * 1024)]
+    request_sha256: Sha256Hex
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if type(self.v) is not int:
+            raise ValueError("native management request version required")
+        try:
+            pack = management_pack_from_bytes(self.pack_document.encode("ascii"))
+        except (ValueError, UnicodeError):
+            raise ValueError("canonical management request pack required") from None
+        check_management_scope(self.scope, pack)
+        if (
+            self.request_id
+            != management_request_id_of(self.scope.review_id, self.provider_id, self.attempt)
+            or not self.at_utc_ns < self.scope.deadline_utc_ns
+        ):
+            raise ValueError("management original request binding differs")
+        return self
+
+
+def _management_call_scope(  # noqa: PLR0913 -- Bind each original native identity field explicitly.
+    scope: ManagementScopeV1,
+    *,
+    request_id: str,
+    provider: ProviderId,
+    attempt: int,
+    review_id: str,
+    episode_id: str,
+    pack_ref: str,
+    pack_sha256: str,
+    deadline_utc_ns: int,
+) -> None:
+    if (
+        review_id != scope.review_id
+        or episode_id != scope.episode_id
+        or request_id != management_request_id_of(review_id, provider, attempt)
+        or pack_ref != scope.pack_ref
+        or pack_sha256 != scope.pack_sha256
+        or deadline_utc_ns != scope.deadline_utc_ns
+    ):
+        raise ValueError("management call and original scope differ")
+
+
+class AiDispatchRecordV2(JournalRecord):
+    """Explicit MANAGEMENT debit on the existing provider budget ledger."""
+
+    kind: Literal[RecordKind.AI_DISPATCH] = RecordKind.AI_DISPATCH
+    v: Literal[2] = 2
+    request_id: RequestId
+    cycle_id: ManagementReviewId
+    episode_id: EpisodeId
+    symbol: None
+    provider_id: ProviderId
+    account_id: AccountId
+    model_id: ModelId
+    role: Literal[Role.FINAL]
+    purpose: Literal[CallPurpose.DECISION]
+    round_no: Literal[0]
+    attempt: AttemptNo
+    output_schema_id: Literal["review.v2"]
+    pack_sha256: Sha256Hex
+    pack_ref: ManagementPackRef
+    prompt_sha256: Sha256Hex
+    charter_sha256: Sha256Hex
+    context_ref: Annotated[StrictStr, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$")]
+    context_generation: Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
+    context_sha256: Sha256Hex
+    deadline_utc_ns: UtcNs
+    scope_kind: Literal["MANAGEMENT"]
+    scope: ManagementScopeV1
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if type(self.v) is not int or type(self.round_no) is not int:
+            raise ValueError("native management version/round required")
+        _management_call_scope(
+            self.scope,
+            request_id=self.request_id,
+            provider=self.provider_id,
+            attempt=self.attempt,
+            review_id=self.cycle_id,
+            episode_id=self.episode_id,
+            pack_ref=self.pack_ref,
+            pack_sha256=self.pack_sha256,
+            deadline_utc_ns=self.deadline_utc_ns,
+        )
+        if self.deadline_utc_ns < self.at_utc_ns:
+            raise ValueError("management dispatch deadline elapsed")
+        return self
+
+
+class ManagementCompletionReceiptV1(RecordModel):
+    """Actual Core receive bracket and original successful export, including late facts.
+
+    These public DATA fields are not independently an authentication or timeliness
+    grant. Consumers bind them to the physical original request/debit/invocation.
+    """
+
+    v: Literal[1] = 1
+    publication: InvocationPublication
+    received: ClockBracketRead
+    boot_id: Annotated[StrictStr, Field(pattern=r"^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$")]
+    time_namespace: Annotated[
+        StrictStr, Field(pattern=r"^(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)$")
+    ]
+    native_result_sha256: Sha256Hex
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_version(cls, value: object) -> object:
+        if type(value) is not int or value != 1:
+            raise ValueError("native completion receipt version1 required")
+        return value
+
+    @field_validator("publication", mode="before")
+    @classmethod
+    def _publication(cls, value: object) -> InvocationPublication:
+        return publication_data(value)
+
+    @field_validator("received", mode="before")
+    @classmethod
+    def _bracket(cls, value: object) -> ClockBracketRead:
+        original = value if isinstance(value, ClockBracketRead) else None
+        data = (
+            {
+                "monotonic_before_ns": original.monotonic_before_ns,
+                "host_utc_ns": original.host_utc_ns,
+                "monotonic_after_ns": original.monotonic_after_ns,
+            }
+            if original is not None
+            else value
+        )
+        if (
+            type(data) is not dict
+            or set(data) != {"monotonic_before_ns", "host_utc_ns", "monotonic_after_ns"}
+            or any(type(item) is not int or not 0 <= item <= MAX_INT64 for item in data.values())
+        ):
+            raise ValueError("actual ordered Core receipt bracket required")
+        before, utc, after = (
+            data[key] for key in ("monotonic_before_ns", "host_utc_ns", "monotonic_after_ns")
+        )
+        if before > after:
+            raise ValueError("actual ordered Core receipt bracket required")
+        return (
+            original
+            if original is not None
+            else ClockBracketRead(
+                monotonic_before_ns=before, host_utc_ns=utc, monotonic_after_ns=after
+            )
+        )
+
+
+def management_completion_time_reason(
+    receipt: ManagementCompletionReceiptV1,
+) -> BrainReason | None:
+    """Classify the captured original native window; never read processing time."""
+    publication, bracket = receipt.publication, receipt.received
+    if (receipt.boot_id, receipt.time_namespace) != (
+        publication.boot_id,
+        publication.time_namespace,
+    ) or bracket.monotonic_before_ns < publication.issued_mono_ns:
+        return BrainReason.STALE_RESPONSE
+    if bracket.monotonic_after_ns >= publication.expires_mono_ns:
+        return BrainReason.LATE
+    return None
+
+
+class AiCallRecordV2(JournalRecord):
+    """Durable checked MANAGEMENT result; no entry or execution authority."""
+
+    kind: Literal[RecordKind.AI_CALL] = RecordKind.AI_CALL
+    v: Literal[2] = 2
+    request_id: RequestId
+    cycle_id: ManagementReviewId
+    episode_id: EpisodeId
+    symbol: None
+    role: Literal[Role.FINAL]
+    purpose: Literal[CallPurpose.DECISION]
+    round_no: Literal[0]
+    attempt: AttemptNo
+    output_schema_id: Literal["review.v2"]
+    pack_sha256: Sha256Hex
+    pack_ref: ManagementPackRef
+    prompt_sha256: Sha256Hex
+    deadline_utc_ns: UtcNs
+    result: BrainCallResult
+    check: CheckStatus
+    check_reason: BrainReason | None
+    check_message: MessageText | None
+    scope_kind: Literal["MANAGEMENT"]
+    scope: ManagementScopeV1
+    completion_receipt: ManagementCompletionReceiptV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if type(self.v) is not int or type(self.round_no) is not int:
+            raise ValueError("native management version/round required")
+        if self.result.request_id != self.request_id:
+            raise ValueError("management result belongs to another request")
+        _management_call_scope(
+            self.scope,
+            request_id=self.request_id,
+            provider=self.result.provider_id,
+            attempt=self.attempt,
+            review_id=self.cycle_id,
+            episode_id=self.episode_id,
+            pack_ref=self.pack_ref,
+            pack_sha256=self.pack_sha256,
+            deadline_utc_ns=self.deadline_utc_ns,
+        )
+        answered = self.result.outcome is CallOutcome.OK
+        if (self.check is CheckStatus.NOT_CHECKED) == answered:
+            raise ValueError("management answers require an actual semantic check")
+        if self.check is CheckStatus.ABSTAIN:
+            if self.check_reason is None:
+                raise ValueError("management check refusal needs its reason")
+        elif self.check_reason is not None or self.check_message is not None:
+            raise ValueError("only management check refusal has a reason/message")
+        if self.completion_receipt is not None:
+            if self.completion_receipt.native_result_sha256 != canonical_sha256(
+                self.result.model_dump(mode="python")
+            ):
+                raise ValueError("completion receipt belongs to another native result")
+            if (
+                self.check is CheckStatus.PARSED
+                and management_completion_time_reason(self.completion_receipt) is not None
+            ):
+                raise ValueError("unproven completion cannot carry a parsed answer")
+        return self
+
+
+type NativeAiDispatch = AiDispatchRecord | AiDispatchRecordV2 | AiDispatchRecordV3
+type NativeAiCall = AiCallRecord | AiCallRecordV2 | AiCallRecordV3 | AiCallRecordV4
+
+
 # --- the pool, the gate and the decision ----------------------------------------------------------
+
+
+class CanaryVerdict(StrEnum):
+    """The original native completion branch, never persistent call permission."""
+
+    ACCEPTED_CURRENT = "ACCEPTED_CURRENT"
+    REJECTED = "REJECTED"
+
+
+class CanaryVerdictRecordV1(JournalRecord):
+    """A native canary disposition joined to its original debit and completed call.
+
+    Missing history is unknown. Replaying this fact restores neither readiness
+    nor STATUS, and generation0 acceptance never grants DECISION permission.
+    """
+
+    kind: Literal[RecordKind.CANARY_VERDICT] = RecordKind.CANARY_VERDICT
+    v: Literal[1] = 1
+    request_id: RequestId
+    dispatch_record_hash: Sha256Hex
+    call_record_hash: Sha256Hex
+    verdict: CanaryVerdict
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_v1(cls, value: object) -> object:
+        if type(value) is not int or value != 1:
+            raise ValueError("native canary verdict version1 required")
+        return value
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class InstallationSourceData:
+    """Closed historical public source facts; never native admission authority."""
+
+    stable_sha256: str
+    cli_version: str
+    boot_id: str
+    time_namespace: str
+
+
+_INSTALLATION_SOURCE_MAX_BYTES: Final = 65536
+_INSTALLATION_ROW_MAX_BYTES: Final = 4096
+_INSTALLATION_PROJECTION_FIELDS: Final = frozenset(
+    {
+        "format",
+        "boot_id",
+        "time_namespace",
+        "published_mono_ns",
+        "observation_max_age_ms",
+        "release",
+        "observations",
+    }
+)
+_INSTALLATION_RELEASE_FIELDS: Final = frozenset(
+    {
+        "sv",
+        "seq",
+        "bundle_sha256",
+        "table_sha256",
+        "receipt_sha256",
+    }
+)
+_INSTALLATION_OBSERVATION_FIELDS: Final = frozenset(
+    {
+        "format",
+        "provider_id",
+        "runner_uid",
+        "cli_uid",
+        "sv",
+        "seq",
+        "bundle_sha256",
+        "table_sha256",
+        "receipt_sha256",
+        "tree_pin_sha256",
+        "tree_sha256",
+        "cli_version",
+        "stdout_sha256",
+        "stderr_sha256",
+        "measured_mono_ns",
+    }
+)
+
+
+def _installation_object(value: object, fields: frozenset[str]) -> dict[str, object]:
+    if type(value) is not dict or set(value) != fields:
+        raise ValueError("closed public installation object required")
+    return cast("dict[str, object]", value)
+
+
+def _installation_text(value: object, pattern: str) -> str:
+    if type(value) is not str or re.fullmatch(pattern, value) is None:
+        raise ValueError("closed installation native text required")
+    return value
+
+
+def _installation_int(value: object, *, positive: bool = False) -> int:
+    if type(value) is not int or not int(positive) <= value <= MAX_INT64:
+        raise ValueError("closed installation native integer required")
+    return value
+
+
+def _installation_release(value: object) -> dict[str, object]:
+    release = _installation_object(value, _INSTALLATION_RELEASE_FIELDS)
+    _installation_text(release["sv"], r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
+    _installation_int(release["seq"], positive=True)
+    for name in _INSTALLATION_RELEASE_FIELDS - {"sv", "seq"}:
+        _installation_text(release[name], SHA256_PATTERN)
+    return release
+
+
+def _installation_row(value: object, release: dict[str, object]) -> dict[str, object]:
+    row = _installation_object(value, _INSTALLATION_OBSERVATION_FIELDS)
+    if len(canonical_bytes(row)) > _INSTALLATION_ROW_MAX_BYTES:
+        raise ValueError("bounded historical observation required")
+    provider_text = _installation_text(row["provider_id"], r"[a-z][a-z0-9_]*")
+    provider = ProviderId(provider_text)
+    if (
+        provider not in SPECS
+        or row["format"] != "brain.startup.v1"
+        or _installation_int(row["runner_uid"]) != UID_OF[provider] + 30
+        or _installation_int(row["cli_uid"]) != UID_OF[provider]
+        or any(type(row[k]) is not type(v) or row[k] != v for k, v in release.items())
+    ):
+        raise ValueError("installation provider/release relation required")
+    _installation_text(row["cli_version"], r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
+    for name in ("tree_pin_sha256", "tree_sha256", "stdout_sha256", "stderr_sha256"):
+        _installation_text(row[name], SHA256_PATTERN)
+    _installation_int(row["measured_mono_ns"])
+    if row["tree_pin_sha256"] != row["tree_sha256"]:
+        raise ValueError("installation measured tree differs")
+    return row
+
+
+def installation_source_data(source_json: str, provider: ProviderId) -> InstallationSourceData:
+    """Validate historical public structure; never current Clock or compiled approval."""
+    if type(source_json) is not str or type(provider) is not ProviderId:
+        raise ValueError("native historical source DATA required")
+    data = source_json.encode("utf-8")
+    if not 0 < len(data) <= _INSTALLATION_SOURCE_MAX_BYTES:
+        raise ValueError("bounded installation source required")
+    value = _installation_object(loads_strict(data), _INSTALLATION_PROJECTION_FIELDS)
+    if canonical_bytes(value) + b"\n" != data or value["format"] != "brain.installation.v1":
+        raise ValueError("closed canonical installation source required")
+    boot = _installation_text(value["boot_id"], r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+    domain = _installation_text(
+        value["time_namespace"], r"(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)"
+    )
+    published = _installation_int(value["published_mono_ns"])
+    age_ms = _installation_int(value["observation_max_age_ms"], positive=True)
+    release = _installation_release(value["release"])
+    rows = value["observations"]
+    if type(rows) is not list or not 0 < len(rows) <= len(SPECS):
+        raise ValueError("installation observations required")
+    observed = [_installation_row(row, release) for row in rows]
+    names = [cast("str", row["provider_id"]) for row in observed]
+    if names != sorted(set(names)):
+        raise ValueError("sorted unique installation observations required")
+    if any(
+        not 0 <= published - cast("int", row["measured_mono_ns"]) <= age_ms * 1000000
+        for row in observed
+    ):
+        raise ValueError("historical observation publication relation differs")
+    selected = [row for row in observed if row["provider_id"] == provider.value]
+    if len(selected) != 1:
+        raise ValueError("one installation provider required")
+    row = selected[0]
+    return InstallationSourceData(
+        canonical_sha256(
+            {
+                "format": "brain.current-status-installation/v1",
+                "release": release,
+                "provider_id": provider.value,
+                "runner_uid": row["runner_uid"],
+                "cli_version": row["cli_version"],
+                "tree_sha256": row["tree_sha256"],
+            }
+        ),
+        cast("str", row["cli_version"]),
+        boot,
+        domain,
+    )
+
+
+class InstallationObservationRecordV1(JournalRecord):
+    """Native owner fact, recorded only after genuine held commit or clean retirement."""
+
+    kind: Literal[RecordKind.INSTALLATION_OBSERVATION] = RecordKind.INSTALLATION_OBSERVATION
+    v: Literal[1] = 1
+    provider_id: ProviderId
+    stage: Literal["ACCEPTED", "RETIRED"]
+    source_json: StrictStr | None = Field(repr=False)
+    source_sha256: Sha256Hex | None
+    previous_accepted_record_hash: Sha256Hex | None
+    accepted_record_hash: Sha256Hex | None
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_v1(cls, value: object) -> object:
+        if type(value) is not int or value != 1:
+            raise ValueError("native installation observation version1 required")
+        return value
+
+    @model_validator(mode="after")
+    def _relation(self) -> Self:
+        if self.stage == "ACCEPTED":
+            if self.source_json is None or self.accepted_record_hash is not None:
+                raise ValueError("accepted exact source required")
+            if sha256(self.source_json.encode("utf-8")).hexdigest() != self.source_sha256:
+                raise ValueError("installation source hash differs")
+            installation_source_data(self.source_json, self.provider_id)
+        elif (
+            self.source_json is not None
+            or self.source_sha256 is not None
+            or self.previous_accepted_record_hash is not None
+            or self.accepted_record_hash is None
+        ):
+            raise ValueError("retired exact accepted reference required")
+        return self
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class VersionTransitionData:
+    """Three earlier same-prefix witnesses; constructing DATA grants nothing."""
+
+    provider_id: ProviderId
+    previous_installation_sha256: str
+    stable_installation_sha256: str
+    old_accepted_record_hash: str
+    old_retired_record_hash: str
+    new_accepted_record_hash: str
+
+    def event_id(self) -> str:
+        if type(self) is not VersionTransitionData or type(self.provider_id) is not ProviderId:
+            raise ValueError("native version transition DATA required")
+        fields = {
+            "format": "brain.current-status-version-event/v1",
+            "provider_id": self.provider_id.value,
+        }
+        for name in (
+            "previous_installation_sha256",
+            "stable_installation_sha256",
+            "old_accepted_record_hash",
+            "old_retired_record_hash",
+            "new_accepted_record_hash",
+        ):
+            value = getattr(self, name)
+            if type(value) is not str or _SHA256.fullmatch(value) is None:
+                raise ValueError("native version transition hash required")
+            fields[name] = value
+        return canonical_sha256(fields)
+
+
+class VersionStatusConsumptionRecordV1(JournalRecord):
+    """Permanent reserved/possibly unknown event; no refund, readiness or success."""
+
+    kind: Literal[RecordKind.VERSION_STATUS_CONSUMPTION] = RecordKind.VERSION_STATUS_CONSUMPTION
+    v: Literal[1] = 1
+    provider_id: ProviderId
+    source_event_id: Sha256Hex
+    previous_installation_sha256: Sha256Hex
+    stable_installation_sha256: Sha256Hex
+    old_accepted_record_hash: Sha256Hex
+    old_retired_record_hash: Sha256Hex
+    new_accepted_record_hash: Sha256Hex
+    purpose: Literal["VERIFIED_VERSION"]
+    account_id: AccountId
+    account_add_record_hash: Sha256Hex
+    activation_record_hash: Sha256Hex
+    context_generation: Annotated[StrictInt, Field(ge=1, le=MAX_INT64)]
+    start_nonce: Annotated[StrictStr, Field(pattern=r"^[0-9a-f]{32}$")]
+    boot_id: StrictStr
+    time_namespace: StrictStr
+    operation_id: Sha256Hex
+    context_ref: StrictStr
+    context_sha256: Sha256Hex
+    observed_installation_sha256: Sha256Hex
+    issued_mono_ns: Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
+    expires_mono_ns: Annotated[StrictInt, Field(ge=1, le=MAX_INT64)]
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_v1(cls, value: object) -> object:
+        if type(value) is not int or value != 1:
+            raise ValueError("native version consumption version1 required")
+        return value
+
+    @model_validator(mode="after")
+    def _relation(self) -> Self:
+        operation = CurrentStatusOperationData(
+            purpose=self.purpose,
+            provider=self.provider_id,
+            account_id=self.account_id,
+            account_add_record_hash=self.account_add_record_hash,
+            activation_record_hash=self.activation_record_hash,
+            context_generation=self.context_generation,
+            start_nonce=self.start_nonce,
+            boot_id=self.boot_id,
+            time_namespace=self.time_namespace,
+            stable_installation_sha256=self.stable_installation_sha256,
+        )
+        if current_status_operation_id_of(operation) != self.operation_id:
+            raise ValueError("current operation hash differs")
+        transition = VersionTransitionData(
+            self.provider_id,
+            self.previous_installation_sha256,
+            self.stable_installation_sha256,
+            self.old_accepted_record_hash,
+            self.old_retired_record_hash,
+            self.new_accepted_record_hash,
+        )
+        if self.source_event_id != transition.event_id():
+            raise ValueError("original version event hash differs")
+        if (
+            self.context_ref != f"status/{self.provider_id.value}.json"
+            or not self.issued_mono_ns < self.expires_mono_ns
+            or self.expires_mono_ns - self.issued_mono_ns > 300000 * 1000000
+        ):
+            raise ValueError("current context reference/window differs")
+        document = {
+            "format": "brain.account-current-status-context.v1",
+            "purpose": self.purpose,
+            "provider_id": self.provider_id.value,
+            "runner_uid": UID_OF[self.provider_id] + 30,
+            "account_id": self.account_id,
+            "account_add_record_hash": self.account_add_record_hash,
+            "activation_record_hash": self.activation_record_hash,
+            "context_generation": self.context_generation,
+            "start_nonce": self.start_nonce,
+            "boot_id": self.boot_id,
+            "time_namespace": self.time_namespace,
+            "issued_mono_ns": self.issued_mono_ns,
+            "expires_mono_ns": self.expires_mono_ns,
+            "stable_installation_sha256": self.stable_installation_sha256,
+            "observed_installation_sha256": self.observed_installation_sha256,
+            "operation_id": self.operation_id,
+        }
+        if sha256(canonical_bytes(document) + b"\n").hexdigest() != self.context_sha256:
+            raise ValueError("returned current context hash differs")
+        return self
 
 
 class PoolMemberView(RecordModel):
@@ -1621,6 +2307,725 @@ class AccountOperationRecordV1(BrainRecord):
         return self
 
 
+def _native_timing_version(value: object) -> object:
+    if type(value) is not int:
+        raise ValueError("timing record version is a native integer")
+    return value
+
+
+TimingVersion1 = Annotated[Literal[1], BeforeValidator(_native_timing_version)]
+
+TimingVersion3 = Annotated[Literal[3], BeforeValidator(_native_timing_version)]
+
+TimingUnavailableReason = Literal["SOURCE_UNAVAILABLE", "OFFSET_UNAVAILABLE"]
+
+
+class ClockSampleV1(RecordModel):
+    """Exact supplied sample DATA; no measurement, installation or source authority."""
+
+    offset_ns: StrictInt
+    rtt_ns: StrictInt
+    uncertainty_ns: StrictInt
+    anchor_utc_ns: StrictInt
+    anchor_mono_ns: StrictInt
+    server_time_ms: StrictInt
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        self.to_sample()
+        return self
+
+    @classmethod
+    def from_sample(cls, sample: OffsetSample) -> Self:
+        return cls(
+            offset_ns=sample.offset_ns,
+            rtt_ns=sample.rtt_ns,
+            uncertainty_ns=sample.uncertainty_ns,
+            anchor_utc_ns=sample.anchor_utc_ns,
+            anchor_mono_ns=sample.anchor_mono_ns,
+            server_time_ms=sample.server_time_ms,
+        )
+
+    def to_sample(self) -> OffsetSample:
+        return OffsetSample(
+            self.offset_ns,
+            self.rtt_ns,
+            self.uncertainty_ns,
+            self.anchor_utc_ns,
+            self.anchor_mono_ns,
+            self.server_time_ms,
+        )
+
+
+class ClockEstimateV1(RecordModel):
+    """The existing estimate fields, including unavailable values and original reasons."""
+
+    state: ClockOffsetState
+    reasons: tuple[OffsetReason, ...]
+    offset_ns: StrictInt | None
+    uncertainty_ns: Annotated[StrictInt, Field(ge=0)] | None
+    rtt_ns: Annotated[StrictInt, Field(ge=0)] | None
+    sample_age_ns: StrictInt | None
+    samples_usable: Annotated[StrictInt, Field(ge=0)]
+    samples_held: Annotated[StrictInt, Field(ge=0)]
+
+    @classmethod
+    def from_estimate(cls, estimate: OffsetEstimate) -> Self:
+        return cls(
+            state=estimate.state,
+            reasons=estimate.reasons,
+            offset_ns=estimate.offset_ns,
+            uncertainty_ns=estimate.uncertainty_ns,
+            rtt_ns=estimate.rtt_ns,
+            sample_age_ns=estimate.sample_age_ns,
+            samples_usable=estimate.samples_usable,
+            samples_held=estimate.samples_held,
+        )
+
+    def to_estimate(self) -> OffsetEstimate:
+        return OffsetEstimate(
+            self.state,
+            self.reasons,
+            self.offset_ns,
+            self.uncertainty_ns,
+            self.rtt_ns,
+            self.sample_age_ns,
+            self.samples_usable,
+            self.samples_held,
+        )
+
+
+class ExchangeObservationV1(RecordModel):
+    """A detached copy of one actual owner capture, never simultaneous-read proof."""
+
+    source: VenueId
+    host_utc_ns: StrictInt
+    monotonic_ns: StrictInt
+    selected_sample: ClockSampleV1 | None
+    estimate: ClockEstimateV1
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        self.to_owned()
+        return self
+
+    @classmethod
+    def from_owned(cls, observed: OwnedExchangeObservation) -> Self:
+        point = observed.point
+        return cls(
+            source=observed.source,
+            host_utc_ns=point.host_utc_ns,
+            monotonic_ns=point.monotonic_ns,
+            selected_sample=None
+            if point.selected_sample is None
+            else ClockSampleV1.from_sample(point.selected_sample),
+            estimate=ClockEstimateV1.from_estimate(point.estimate),
+        )
+
+    def to_owned(self) -> OwnedExchangeObservation:
+        return OwnedExchangeObservation(
+            self.source,
+            OffsetObservation(
+                self.host_utc_ns,
+                self.monotonic_ns,
+                None if self.selected_sample is None else self.selected_sample.to_sample(),
+                self.estimate.to_estimate(),
+            ),
+        )
+
+
+class ExchangeTimingV1(RecordModel):
+    """One captured point's correction or explicit missing timing; no host fallback."""
+
+    observation: ExchangeObservationV1 | None
+    exchange_ms: ExchMs | None
+    unavailable_reason: TimingUnavailableReason | None
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.observation is None:
+            if self.exchange_ms is not None or self.unavailable_reason != "SOURCE_UNAVAILABLE":
+                raise ValueError("missing observation needs explicit source unavailability")
+            return self
+        estimate = self.observation.estimate.to_estimate()
+        if not estimate.usable_for_signing or estimate.offset_ns is None:
+            if self.exchange_ms is not None or self.unavailable_reason != "OFFSET_UNAVAILABLE":
+                raise ValueError("unavailable correction keeps its original observation")
+            return self
+        expected = (self.observation.host_utc_ns + estimate.offset_ns) // NS_PER_MS
+        if self.exchange_ms != expected or self.unavailable_reason is not None:
+            raise ValueError("exchange time differs from its captured correction")
+        return self
+
+    @classmethod
+    def from_owned(cls, observed: OwnedExchangeObservation) -> Self:
+        snapshot = ExchangeObservationV1.from_owned(observed)
+        estimate = snapshot.estimate.to_estimate()
+        if not estimate.usable_for_signing or estimate.offset_ns is None:
+            return cls(
+                observation=snapshot, exchange_ms=None, unavailable_reason="OFFSET_UNAVAILABLE"
+            )
+        return cls(
+            observation=snapshot,
+            exchange_ms=(snapshot.host_utc_ns + estimate.offset_ns) // NS_PER_MS,
+            unavailable_reason=None,
+        )
+
+    @classmethod
+    def unavailable(
+        cls,
+        reason: TimingUnavailableReason,
+        *,
+        observation: ExchangeObservationV1 | None = None,
+    ) -> Self:
+        return cls(observation=observation, exchange_ms=None, unavailable_reason=reason)
+
+
+class OriginalDeadlineV1(RecordModel):
+    """Producer-supplied original pair; this codec never projects or renews a deadline."""
+
+    deadline_utc_ns: UtcNs
+    deadline_exch_ms: ExchMs
+    origin: ExchangeTimingV1
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.origin.exchange_ms is None:
+            raise ValueError("an original deadline pair needs its actual known origin")
+        return self
+
+
+class CyclePolicySnapshotV1(RecordModel):
+    """Original CyclePolicy DATA; bounds are the existing B8 policy bounds."""
+
+    enabled: StrictBool
+    symbols: Annotated[tuple[PackSymbol, ...], Field(min_length=1, max_length=MAX_PACK_SYMBOLS)]
+    cycle_offset_s: Annotated[StrictInt, Field(ge=5, le=120)]
+    forecast_deadline_s: Annotated[StrictInt, Field(ge=120, le=600)]
+    horizons_s: Annotated[tuple[StrictInt, ...], Field(min_length=1)]
+    max_repair: AttemptNo
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if len(self.symbols) != len(set(self.symbols)):
+            raise ValueError("cycle policy symbols are unique")
+        if self.horizons_s != tuple(sorted(set(self.horizons_s))) or not set(self.horizons_s) <= {
+            900,
+            3600,
+            14400,
+        }:
+            raise ValueError("cycle policy horizons differ from the existing B8 policy")
+        return self
+
+
+class EnsemblePolicySnapshotV1(RecordModel):
+    min_ok: StrictInt
+    min_edge: Decimal
+    local_weight_cap: Decimal
+    debate_max_per_day: StrictInt
+    debate_dedupe_s: StrictInt
+    debate_rounds: StrictInt
+    forecast_deadline_s: StrictInt
+    advisor_timeout_s: StrictInt
+    final_timeout_s: StrictInt
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        self.to_policy()
+        return self
+
+    @classmethod
+    def from_policy(cls, policy: EnsemblePolicy) -> Self:
+        return cls(
+            min_ok=policy.min_ok,
+            min_edge=policy.min_edge,
+            local_weight_cap=policy.local_weight_cap,
+            debate_max_per_day=policy.debate_max_per_day,
+            debate_dedupe_s=policy.debate_dedupe_s,
+            debate_rounds=policy.debate_rounds,
+            forecast_deadline_s=policy.forecast_deadline_s,
+            advisor_timeout_s=policy.advisor_timeout_s,
+            final_timeout_s=policy.final_timeout_s,
+        )
+
+    def to_policy(self) -> EnsemblePolicy:
+        return EnsemblePolicy(
+            self.min_ok,
+            self.min_edge,
+            self.local_weight_cap,
+            self.debate_max_per_day,
+            self.debate_dedupe_s,
+            self.debate_rounds,
+            self.forecast_deadline_s,
+            self.advisor_timeout_s,
+            self.final_timeout_s,
+        )
+
+
+class RoleChainV1(RecordModel):
+    role: Role
+    providers: tuple[ProviderId, ...]
+
+
+class RoutingSnapshotV1(RecordModel):
+    chains: tuple[RoleChainV1, ...]
+    forecasters: tuple[ProviderId, ...] | None
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        _sorted_unique([row.role.value for row in self.chains], "routing roles")
+        if self.forecasters is not None:
+            _sorted_unique([provider.value for provider in self.forecasters], "forecasters")
+        self.to_routing()
+        return self
+
+    @classmethod
+    def from_routing(cls, routing: RoleRouting) -> Self:
+        return cls(
+            chains=tuple(
+                RoleChainV1(role=role, providers=providers)
+                for role, providers in sorted(routing.chains.items(), key=lambda row: row[0].value)
+            ),
+            forecasters=None
+            if routing.forecasters is None
+            else tuple(sorted(routing.forecasters, key=lambda provider: provider.value)),
+        )
+
+    def to_routing(self) -> RoleRouting:
+        return RoleRouting(
+            {row.role: row.providers for row in self.chains},
+            None if self.forecasters is None else frozenset(self.forecasters),
+        )
+
+
+def _existing_record_rules(record: JournalRecord, model: type[JournalRecord]) -> None:
+    """Reuse accepted field rules without changing or emitting a legacy record."""
+    fields = {name: getattr(record, name) for name in model.model_fields if name != "v"}
+    fields["v"] = model.model_fields["v"].default
+    model.model_validate(fields, strict=True)
+
+
+class WeightPolicySnapshotV1(RecordModel):
+    """Every input field of the existing immutable WeightPolicy, without defaults."""
+
+    min_n_eff: StrictInt
+    shrink_n0: StrictInt
+    half_life_days: StrictInt
+    step_cap: Decimal
+    local_weight_cap: Decimal
+    w_clim_initial: Decimal
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        self.to_policy()
+        return self
+
+    def to_policy(self) -> WeightPolicy:
+        return WeightPolicy(
+            min_n_eff=self.min_n_eff,
+            shrink_n0=self.shrink_n0,
+            half_life_days=self.half_life_days,
+            step_cap=self.step_cap,
+            local_weight_cap=self.local_weight_cap,
+            w_clim_initial=self.w_clim_initial,
+        )
+
+
+class ScorePolicySnapshotV1(RecordModel):
+    """The full ScorePolicy constructor input captured by a daily plan."""
+
+    cadence_s: Annotated[StrictInt, Field(ge=1, le=MAX_INT64)]
+    weights: WeightPolicySnapshotV1
+    parent: Annotated[Decimal, Field(allow_inf_nan=False)]
+
+
+class ExpectedWeightSnapshotV1(RecordModel):
+    role: Role
+    target_version: Annotated[StrictInt, Field(ge=1, le=MAX_INT64)]
+    horizon_s: HorizonS
+    snapshot_sha256: Sha256Hex
+
+
+DAILY_UTC_DAY_NS: Final = 86_400_000_000_000
+
+DAILY_DUE_UTC_NS: Final = 1_800_000_000_000
+
+
+class DailySnapshotPlannedRecord(JournalRecord):
+    """The immutable source prefix, policy and complete expected daily payload roster."""
+
+    kind: Literal[RecordKind.DAILY_SNAPSHOT_PLANNED] = RecordKind.DAILY_SNAPSHOT_PLANNED
+    v: Annotated[Literal[1], BeforeValidator(_native_timing_version)] = 1
+    utc_day: Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
+    observed: ExchangeTimingV1
+    as_of_ms: ExchMs
+    source_tip_hash: Sha256Hex
+    policy: ScorePolicySnapshotV1
+    expected_weights: tuple[ExpectedWeightSnapshotV1, ...]
+    calibration_sha256: Sha256Hex | None
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        observation = self.observed.observation
+        if (
+            observation is None
+            or self.observed.exchange_ms != self.as_of_ms
+            or observation.host_utc_ns // DAILY_UTC_DAY_NS != self.utc_day
+            or observation.host_utc_ns % DAILY_UTC_DAY_NS < DAILY_DUE_UTC_NS
+        ):
+            raise ValueError("daily plan needs its actual due UTC point and exchange correction")
+        keys = tuple(
+            (row.role.value, row.target_version, row.horizon_s) for row in self.expected_weights
+        )
+        if keys != tuple(sorted(set(keys))):
+            raise ValueError("daily weight roster is sorted and has one hash per scope")
+        if self.expected_weights and self.calibration_sha256 is None:
+            raise ValueError("a daily weight batch requires its calibration hash")
+        return self
+
+
+class WeightSnapshotRecordV2(JournalRecord):
+    kind: Literal[RecordKind.WEIGHT_SNAPSHOT] = RecordKind.WEIGHT_SNAPSHOT
+    v: Annotated[Literal[2], BeforeValidator(_native_timing_version)] = 2
+    snapshot: WeightSnapshot
+    snapshot_sha256: Sha256Hex
+    daily_plan_record_hash: Sha256Hex
+    published: ExchangeTimingV1
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        _existing_record_rules(self, WeightSnapshotRecord)
+        return self
+
+
+class CalibrationSnapshotRecordV2(JournalRecord):
+    kind: Literal[RecordKind.CALIBRATION_SNAPSHOT] = RecordKind.CALIBRATION_SNAPSHOT
+    v: Annotated[Literal[2], BeforeValidator(_native_timing_version)] = 2
+    snapshot: CalibrationSnapshot
+    snapshot_sha256: Sha256Hex
+    daily_plan_record_hash: Sha256Hex
+    published: ExchangeTimingV1
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        _existing_record_rules(self, CalibrationSnapshotRecord)
+        return self
+
+
+class CycleStartedRecordV3(JournalRecord):
+    kind: Literal[RecordKind.CYCLE_STARTED] = RecordKind.CYCLE_STARTED
+    v: TimingVersion3 = 3
+    cycle_id: CycleId
+    boundary_exch_ms: ExchMs
+    pack_sha256: Sha256Hex
+    pack_ref: PackRef
+    symbols: Annotated[tuple[PackSymbol, ...], Field(min_length=1, max_length=MAX_PACK_SYMBOLS)]
+    providers: Annotated[tuple[ProviderId, ...], Field(min_length=1)]
+    horizons_s: Annotated[tuple[StrictInt, ...], Field(min_length=1, max_length=2)]
+    pool_min_ok: Annotated[StrictInt, Field(ge=1, le=9)]
+    started: ExchangeTimingV1
+    forecast_deadline: OriginalDeadlineV1
+    original_cycle_policy: CyclePolicySnapshotV1
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        _existing_record_rules(self, CycleStartedRecordV2)
+        policy = self.original_cycle_policy
+        if (
+            not policy.enabled
+            or self.horizons_s != policy.horizons_s
+            or not set(self.symbols) <= set(policy.symbols)
+        ):
+            raise ValueError("cycle start differs from its original policy")
+        return self
+
+
+class EpisodeOpenedRecord(JournalRecord):
+    """Actual ordinary episode opening; a candidate alone is not this event."""
+
+    kind: Literal[RecordKind.EPISODE_OPENED] = RecordKind.EPISODE_OPENED
+    v: TimingVersion1 = 1
+    cycle_id: CycleId
+    episode_id: EpisodeId
+    symbol: PackSymbol
+    pack_sha256: Sha256Hex
+    pack_ref: PackRef
+    started_record_hash: Sha256Hex
+    candidate_record_hash: Sha256Hex
+    t0_next_ms: ExchMs
+    deadline: OriginalDeadlineV1
+    opened: ExchangeTimingV1
+    original_ensemble_policy: EnsemblePolicySnapshotV1
+    original_routing: RoutingSnapshotV1
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.episode_id != episode_id_of(self.cycle_id, self.symbol):
+            raise ValueError("opened episode differs from cycle and symbol")
+        if self.pack_ref != pack_ref_of(self.pack_sha256):
+            raise ValueError("opened episode pack differs")
+        return self
+
+
+def _canonical_document(document: str, maximum: int) -> bytes:
+    raw = document.encode("utf-8")
+    if not 0 < len(raw) <= maximum or canonical_bytes(loads_strict(raw)) != raw:
+        raise ValueError("original document is not exact bounded canonical JSON")
+    return raw
+
+
+class AiCallPlannedRecord(JournalRecord):
+    """Original guarded request DATA before queue insertion; never a debit or send."""
+
+    kind: Literal[RecordKind.AI_CALL_PLANNED] = RecordKind.AI_CALL_PLANNED
+    v: TimingVersion1 = 1
+    provider_id: ProviderId
+    request: BrainCallRequest
+    request_sha256: Sha256Hex
+    prompt_sha256: Sha256Hex
+    episode_id: EpisodeId | None
+    symbol: PackSymbol | None
+    round_no: RoundNo
+    attempt: AttemptNo
+    started_record_hash: Sha256Hex
+    episode_opened_record_hash: Sha256Hex | None
+    original_deadline: OriginalDeadlineV1
+    pack_document: StrictStr
+    pack_document_sha256: Sha256Hex
+    material_document: StrictStr | None
+    material_sha256: Sha256Hex | None
+    schema_mode: SchemaMode
+    max_entry_deviation: Decimal
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        request = self.request
+        if request.purpose is not CallPurpose.DECISION or self.request_sha256 != request_sha256(
+            request
+        ):
+            raise ValueError("planned request differs from its original native decision request")
+        if self.prompt_sha256 != canonical_sha256((request.system_text, request.user_text)):
+            raise ValueError("planned prompt differs")
+        if self.original_deadline.deadline_utc_ns != request.deadline_utc_ns:
+            raise ValueError("planned original deadline differs from request")
+        scope = request.cycle_id if self.episode_id is None else self.episode_id
+        if request.request_id != request_id_of(
+            scope, request.role, self.provider_id, self.attempt, round_no=self.round_no
+        ):
+            raise ValueError("planned request scope differs")
+        in_episode = request.role in _DISCUSSION_ROLES
+        if (
+            in_episode != (self.episode_id is not None)
+            or in_episode != (self.symbol is not None)
+            or in_episode != (self.episode_opened_record_hash is not None)
+            or in_episode != (self.round_no != 0)
+        ):
+            raise ValueError("planned episode binding differs")
+        if (
+            self.episode_id is not None
+            and self.symbol is not None
+            and self.episode_id != episode_id_of(request.cycle_id, self.symbol)
+        ):
+            raise ValueError("planned episode differs from cycle and symbol")
+        raw_pack = _canonical_document(self.pack_document, MAX_PACK_BYTES)
+        pack = EvidencePack.model_validate_json(raw_pack, strict=True)
+        if (
+            pack_bytes(pack) != raw_pack
+            or self.pack_document_sha256 != sha256(raw_pack).hexdigest()
+            or (request.pack_sha256, request.pack_ref) != (pack.content_sha256(), pack.pack_ref)
+        ):
+            raise ValueError("planned original pack differs")
+        self._material_holds(pack, in_episode=in_episode)
+        prepare_grounded_context(
+            self.provider_id,
+            request,
+            pack,
+            mode=self.schema_mode,
+            symbol=self.symbol,
+            policy=GroundingPolicy(self.max_entry_deviation),
+        )
+        return self
+
+    def _material_holds(self, pack: EvidencePack, *, in_episode: bool) -> None:
+        if (self.material_document is None) != (self.material_sha256 is None) or in_episode != (
+            self.material_document is not None
+        ):
+            raise ValueError("planned original material presence differs")
+        if self.material_document is None:
+            return
+        raw_material = _canonical_document(self.material_document, MAX_LINE_BYTES)
+        material = loads_strict(raw_material)
+        if self.material_sha256 != sha256(raw_material).hexdigest() or not isinstance(
+            material, dict
+        ):
+            raise ValueError("planned original material differs")
+        if (
+            material.get("role"),
+            material.get("round"),
+            material.get("pack_ref"),
+            material.get("symbol"),
+        ) != (self.request.role.value, self.round_no, pack.pack_ref, self.symbol):
+            raise ValueError("planned material subject differs")
+
+
+class AiDispatchRecordV3(JournalRecord):
+    kind: Literal[RecordKind.AI_DISPATCH] = RecordKind.AI_DISPATCH
+    v: TimingVersion3 = 3
+    request_id: RequestId
+    cycle_id: CycleId
+    episode_id: EpisodeId | None
+    symbol: PackSymbol | None
+    provider_id: ProviderId
+    account_id: AccountId
+    model_id: ModelId
+    role: Role
+    purpose: Literal[CallPurpose.DECISION]
+    round_no: RoundNo
+    attempt: AttemptNo
+    output_schema_id: SchemaId
+    pack_sha256: Sha256Hex
+    pack_ref: PackRef
+    prompt_sha256: Sha256Hex
+    charter_sha256: Sha256Hex
+    context_ref: Annotated[StrictStr, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$")]
+    context_generation: Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
+    context_sha256: Sha256Hex
+    deadline_utc_ns: UtcNs
+    planned_record_hash: Sha256Hex
+    dispatched: ExchangeTimingV1
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        _existing_record_rules(self, AiDispatchRecord)
+        return self
+
+
+class AiCallRecordV3(JournalRecord):
+    kind: Literal[RecordKind.AI_CALL] = RecordKind.AI_CALL
+    v: TimingVersion3 = 3
+    request_id: RequestId
+    cycle_id: CycleId
+    episode_id: EpisodeId | None
+    symbol: PackSymbol | None
+    role: Role
+    purpose: Literal[CallPurpose.DECISION]
+    round_no: RoundNo
+    attempt: AttemptNo
+    output_schema_id: SchemaId
+    pack_sha256: Sha256Hex
+    pack_ref: PackRef
+    prompt_sha256: Sha256Hex
+    deadline_utc_ns: UtcNs
+    result: BrainCallResult
+    check: CheckStatus
+    check_reason: BrainReason | None
+    check_message: MessageText | None
+    dispatch_record_hash: Sha256Hex
+    received: ExchangeTimingV1
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        _existing_record_rules(self, AiCallRecord)
+        return self
+
+
+class DecisionRecordV3(JournalRecord):
+    """Timed EARLY publication; explicit non-LIVE version2 remains unchanged."""
+
+    kind: Literal[RecordKind.DECISION] = RecordKind.DECISION
+    v: TimingVersion3 = 3
+    decision_id: DecisionId
+    episode_id: EpisodeId
+    cycle_id: CycleId
+    mode: DecisionMode
+    outcome: OutcomeView
+    outcome_sha256: Sha256Hex
+    episode_opened_record_hash: Sha256Hex
+    final_call_record_hash: Sha256Hex | None
+    published: ExchangeTimingV1
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        _existing_record_rules(self, DecisionRecord)
+        if self.outcome.final is not None and self.final_call_record_hash is None:
+            raise ValueError("a timed FINAL outcome needs its original result reference")
+        return self
+
+
+class AiCallRecordV4(JournalRecord):
+    """Core rejected an authenticated answer before its text reached a durable sink.
+
+    This is a completion of the original debit, not a different runner result.
+    The original debit and receipt/digest provenance remain explicit; neither
+    the answer nor a validator's sampled input is retained here.
+    """
+
+    kind: Literal[RecordKind.AI_CALL] = RecordKind.AI_CALL
+    v: Literal[4] = 4
+    request_id: RequestId
+    dispatch_record_hash: Sha256Hex
+    dispatch: AiDispatchRecord | AiDispatchRecordV2 | AiDispatchRecordV3
+    core_received_utc_ns: UtcNs
+    received: ExchangeTimingV1
+    result_started_utc_ns: UtcNs
+    result_received_utc_ns: UtcNs
+    output_sha256: Sha256Hex
+    native_result_sha256: Sha256Hex
+    check: Literal[CheckStatus.ABSTAIN] = CheckStatus.ABSTAIN
+    check_reason: Literal[BrainReason.INVALID_OUTPUT] = BrainReason.INVALID_OUTPUT
+    security_code: Literal["SECRET_IN_OUTPUT"] = "SECRET_IN_OUTPUT"
+    completion_receipt: ManagementCompletionReceiptV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_v4(cls, value: object) -> object:
+        if type(value) is not int or value != cls.model_fields["v"].default:
+            raise ValueError("native Core refusal version4 required")
+        return value
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.request_id != self.dispatch.request_id:
+            raise ValueError("Core refusal belongs to its original request")
+        if not (
+            self.dispatch.at_utc_ns <= self.result_started_utc_ns <= self.result_received_utc_ns
+        ):
+            raise ValueError("Core refusal keeps the original result receipt binding")
+        receipt = self.completion_receipt
+        if receipt is None:
+            if self.result_received_utc_ns > self.core_received_utc_ns:
+                raise ValueError("Core refusal keeps the original result receipt binding")
+        elif (
+            not isinstance(self.dispatch, AiDispatchRecordV2)
+            or receipt.native_result_sha256 != self.native_result_sha256
+            or receipt.publication.dispatch_record_hash != self.dispatch_record_hash
+            or receipt.received.host_utc_ns != self.core_received_utc_ns
+        ):
+            raise ValueError("management completion receipt differs from its refusal")
+        return self
+
+
+class ManagementReviewRecordV2(ManagementReviewRecord):
+    """An original request carrying its producer's retained native operation cap."""
+
+    v: Literal[2] = 2  # type: ignore[assignment]
+    operation_horizon: ManagementOperationHorizonV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def _original_horizon(self) -> Self:
+        horizon = self.operation_horizon
+        if horizon is not None and (
+            horizon.original_request_ref != self.scope.original_request_ref
+            or horizon.deadline_utc_ns != self.scope.deadline_utc_ns
+        ):
+            raise ValueError("management horizon and original request differ")
+        return self
+
+
 RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyType(
     {
         RecordKind.CYCLE_STARTED: CycleStartedRecord,
@@ -1644,14 +3049,28 @@ RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyTyp
         RecordKind.CYCLE_FINISHED: CycleFinishedRecord,
         RecordKind.AI_INVOCATION: AiInvocationRecord,
         RecordKind.ACCOUNT_OPERATION: AccountOperationRecordV1,
+        RecordKind.CANARY_VERDICT: CanaryVerdictRecordV1,
+        RecordKind.INSTALLATION_OBSERVATION: InstallationObservationRecordV1,
+        RecordKind.VERSION_STATUS_CONSUMPTION: VersionStatusConsumptionRecordV1,
+        RecordKind.MANAGEMENT_REVIEW: ManagementReviewRecord,
+        RecordKind.EPISODE_OPENED: EpisodeOpenedRecord,
+        RecordKind.AI_CALL_PLANNED: AiCallPlannedRecord,
+        RecordKind.DAILY_SNAPSHOT_PLANNED: DailySnapshotPlannedRecord,
     }
 )
 """The model of every record kind; a kind without a model is a test failure."""
 
 
-RECORD_READER_REVISION: Final = 7
+RECORD_READER_REVISION: Final = 10
 """Closed-kind reader revision, not a native release/readiness fact.
 
+Revision10 is the explicit43-pair union: original timing, Daily publication, Core output refusal,
+native expected charter binding and the original MANAGEMENT operation horizon.
+All prior reader8/9 pairs remain supported; the ordinal alone is not native admission proof.
+Its exact closed pair capability must be combined with the released ordinary timing pairs.
+Revision9 also reads explicit MANAGEMENT requests and AI_DISPATCH/AI_CALL/version2.
+Revision8 also reads INSTALLATION_OBSERVATION and VERSION_STATUS_CONSUMPTION/version1.
+Revision7 also reads CANARY_VERDICT/version1, a historical native disposition.
 Revision5 also reads AI_INVOCATION/version2, the explicit P6 Core context.
 Revision4 also reads BRAIN_ADMIN/version2 (brain.account.add with its vendor plan).
 Revision3 also reads CYCLE_STARTED/version2 with original pool policy.
@@ -1667,6 +3086,17 @@ RECORD_PAIRS: Final[Mapping[tuple[RecordKind, int], type[JournalRecord]]] = Mapp
         (RecordKind.CHECKPOINT, TERMINAL_RECORD_VERSION): CheckpointRecordV2,
         (RecordKind.CYCLE_STARTED, TERMINAL_RECORD_VERSION): CycleStartedRecordV2,
         (RecordKind.BRAIN_ADMIN, TERMINAL_RECORD_VERSION): BrainAdminRecordV2,
+        (RecordKind.AI_DISPATCH, 2): AiDispatchRecordV2,
+        (RecordKind.AI_CALL, 2): AiCallRecordV2,
+        (RecordKind.AI_INVOCATION, 3): AiInvocationRecordV3,
+        (RecordKind.CYCLE_STARTED, 3): CycleStartedRecordV3,
+        (RecordKind.AI_DISPATCH, 3): AiDispatchRecordV3,
+        (RecordKind.AI_CALL, 3): AiCallRecordV3,
+        (RecordKind.DECISION, 3): DecisionRecordV3,
+        (RecordKind.WEIGHT_SNAPSHOT, 2): WeightSnapshotRecordV2,
+        (RecordKind.CALIBRATION_SNAPSHOT, 2): CalibrationSnapshotRecordV2,
+        (RecordKind.AI_CALL, 4): AiCallRecordV4,
+        (RecordKind.MANAGEMENT_REVIEW, 2): ManagementReviewRecordV2,
     }
 )
 """Exact closed native pairs.
@@ -1748,6 +3178,80 @@ class JournalEntry:
                 "record_hash": self.record_hash,
             }
         )
+
+
+def management_call_export(
+    original: JournalEntry,
+    dispatched: JournalEntry,
+    invoked: JournalEntry,
+    publication: InvocationPublication,
+) -> dict[str, object]:
+    """Bind original export DATA to the original durable MANAGEMENT prefix.
+
+    Physical prefix order and filesystem custody are checked by each owner at its
+    boundary. No request text, nonce, window or publication is recreated here.
+    """
+    request, debit, invocation = original.record, dispatched.record, invoked.record
+    if not (
+        isinstance(request, ManagementReviewRecordV2)
+        and isinstance(debit, AiDispatchRecordV2)
+        and isinstance(invocation, AiInvocationRecordV3)
+        and request.operation_horizon is not None
+        and invocation.call_payload_sha256 is not None
+    ):
+        raise ValueError("MANAGEMENT_COMPLETION_BINDING_REFUSED")
+    context, horizon = invocation.context, request.operation_horizon
+    if not (
+        request.request_id == debit.request_id == invocation.request_id
+        and request.scope == debit.scope
+        and (request.provider_id, request.account_id, request.model_id, request.attempt)
+        == (debit.provider_id, debit.account_id, debit.model_id, debit.attempt)
+        and request.request_sha256 == context.request_sha256
+        and context.scope_record_hash == original.record_hash
+        and context.dispatch_record_hash == dispatched.record_hash
+        and context.expected_charter_sha256 == debit.charter_sha256
+        and context.provider_id is debit.provider_id
+        and context.runner_uid == UID_OF[debit.provider_id] + 30
+        and context.episode_id == debit.episode_id
+        and context.output_schema_id == debit.output_schema_id == "review.v2"
+        and context.kind is InvocationKind.FINAL
+        and context.deadline_utc_ns == debit.deadline_utc_ns == horizon.deadline_utc_ns
+        and not context.probe_only
+        and publication.dispatch_record_hash == dispatched.record_hash
+        and publication.invocation_record_hash == invoked.record_hash
+        and publication.call_payload_sha256 == invocation.call_payload_sha256
+        and (publication.boot_id, publication.time_namespace)
+        == (horizon.boot_id, horizon.time_namespace)
+        and horizon.issued_mono_ns
+        <= publication.issued_mono_ns
+        < publication.expires_mono_ns
+        <= horizon.deadline_mono_ns
+        and publication.context_ref
+        == f"calls/{context.call_id}.{invocation.call_payload_sha256}.json"
+    ):
+        raise ValueError("MANAGEMENT_COMPLETION_BINDING_REFUSED")
+    document: dict[str, object] = {
+        "format": "brain.account-call-context.v1",
+        "call_id": context.call_id,
+        "call_payload_sha256": invocation.call_payload_sha256,
+        "provider_id": context.provider_id.value,
+        "runner_uid": context.runner_uid,
+        "account_id": debit.account_id,
+        "kind": context.kind.value,
+        "model": debit.model_id,
+        "episode_id": context.episode_id,
+        "boot_id": publication.boot_id,
+        "time_namespace": publication.time_namespace,
+        "issued_mono_ns": publication.issued_mono_ns,
+        "expires_mono_ns": publication.expires_mono_ns,
+        "start_nonce": context.start_nonce,
+        "request_sha256": context.request_sha256,
+        "dispatch_record_hash": dispatched.record_hash,
+        "invocation_record_hash": invoked.record_hash,
+    }
+    if sha256(call_export_bytes(document)).hexdigest() != publication.context_sha256:
+        raise ValueError("MANAGEMENT_COMPLETION_BINDING_REFUSED")
+    return document
 
 
 def _record_of(tree: object, position: int) -> JournalRecord:

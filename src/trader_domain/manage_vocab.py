@@ -58,10 +58,13 @@ from enum import StrEnum
 from fractions import Fraction
 from itertools import pairwise
 from types import MappingProxyType
-from typing import Final
+from typing import Annotated, Final
 
-from trader_domain.exchange_models import PositionDirection
+from pydantic import Field
+
+from trader_domain.exchange_models import PositionDirection, to_decimal
 from trader_domain.risk_intent import MAX_TAKE_PROFITS, IntentAction
+from trader_domain.risk_money import FundingCaps, HourlyFunding
 
 # ---------------------------------------------------------------------------------------------
 # Plan constants (OP15; the formulas are the rules designer's)
@@ -165,7 +168,8 @@ class ExitCategory(StrEnum):
 
 class ManageReason(StrEnum):
     """Why management acts, in PRECEDENCE order: when two candidates tie (two closes, or two
-    stops at the same price), the one defined first names the step. Pinned and append-only."""
+    stops at the same price), the one defined first names the step. The approved K19 retirement
+    removes the unused automatic-reduction reason; historical P5 wire values remain intact."""
 
     LIQUIDATION_BUFFER = "LIQUIDATION_BUFFER"
     """PM-1: the stop no longer lies beyond the liquidation price plus the P4 buffer."""
@@ -179,8 +183,6 @@ class ManageReason(StrEnum):
     """PM-4: a TradFi session close that precedes NO_TRADING."""
     FUNDING_AVOIDANCE = "FUNDING_AVOIDANCE"
     """PM-6: the next funding payment is too large against R."""
-    CLUSTER_DRIFT_REDUCE = "CLUSTER_DRIFT_REDUCE"
-    """PM-7: the automatic cluster reduction (only with ``ClusterPolicy.auto_reduce``)."""
     INVALIDATION_TIGHTEN = "INVALIDATION_TIGHTEN"
     """PM-9: a SAMPLE or ESTIMATE invalidation is TRUE: tighten only."""
     BTC_SHOCK_TIGHTEN = "BTC_SHOCK_TIGHTEN"
@@ -205,7 +207,6 @@ REASON_CATEGORY: Final = MappingProxyType(
         ManageReason.TIME_STOP_HIT: ExitCategory.MOMENTUM_EXHAUSTION,
         ManageReason.TRADFI_SESSION_CLOSE: ExitCategory.LIQUIDITY_CHANGE,
         ManageReason.FUNDING_AVOIDANCE: ExitCategory.RISK_INCREASE,
-        ManageReason.CLUSTER_DRIFT_REDUCE: ExitCategory.PORTFOLIO_RISK,
         ManageReason.INVALIDATION_TIGHTEN: ExitCategory.THESIS_INVALIDATED,
         ManageReason.BTC_SHOCK_TIGHTEN: ExitCategory.RISK_INCREASE,
         ManageReason.CLUSTER_DRIFT_TIGHTEN: ExitCategory.PORTFOLIO_RISK,
@@ -287,8 +288,8 @@ class HoldNote(StrEnum):
     """The chandelier improvement is below ``max(0.25 ATR, 5 ticks)`` (PM-3)."""
     TRAIL_GAP = "TRAIL_GAP"
     """The chandelier stop lies through or too near the mark: the old stop stays."""
-    AUTO_REDUCE_OFF = "AUTO_REDUCE_OFF"
-    """A cluster reduction was asked while ``auto_reduce`` is false (PM-7, Q7)."""
+    FUNDING_UNKNOWN = "FUNDING_UNKNOWN"
+    """Continuous PM-6 lacks complete current publication or cumulative cost facts."""
 
 
 class ReviewOutcome(StrEnum):
@@ -502,17 +503,6 @@ class FundingPolicy:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class ClusterPolicy:
-    """PM-7: whether a cluster-cap drift may reduce automatically (Q7, default false)."""
-
-    auto_reduce: bool = False
-
-    def __post_init__(self) -> None:
-        """A bool."""
-        _flag(self.auto_reduce, "auto_reduce")
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
 class SessionPolicy:
     """PM-4, TradFi: close ``pre_close_s`` (``manage.tradfi.pre_close_s``) before a session
     close that precedes NO_TRADING, unless weekend holding is allowed (default false)."""
@@ -526,12 +516,17 @@ class SessionPolicy:
         _flag(self.weekend_hold, "weekend_hold")
 
 
+def _default_btc_shock_be(value: object) -> bool:
+    """Omit only the newly explicit default, preserving the original profile wire."""
+    return value is True
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ExitProfile:
     """Everything management needs about one trade, FIXED AT ENTRY (OP15): the side, the average
     entry price ``P_e``, the stop that defines R (``d_stop = |P_e - S_0|``), the entry quantity,
     the take-profit ladder (at most 3, shares summing to at most 1), the break-even and trailing
-    rules, the time stops and the funding, cluster and (TradFi only) session policies."""
+    rules, the time stops and the funding and (TradFi only) session policies."""
 
     side: PositionDirection
     entry_price: Decimal
@@ -542,8 +537,8 @@ class ExitProfile:
     trail: TrailSpec
     time_stop: TimeStopSpec
     funding: FundingPolicy
-    cluster: ClusterPolicy
     session: SessionPolicy | None
+    btc_shock_be: Annotated[bool, Field(strict=True, exclude_if=_default_btc_shock_be)] = True
 
     def __post_init__(self) -> None:
         """A trading side, the stop on the loss side of the entry, a ladder within the position
@@ -574,9 +569,9 @@ class ExitProfile:
         _member(self.trail, TrailSpec, "the trailing rule")
         _member(self.time_stop, TimeStopSpec, "the time stops")
         _member(self.funding, FundingPolicy, "the funding policy")
-        _member(self.cluster, ClusterPolicy, "the cluster policy")
         if self.session is not None:
             _member(self.session, SessionPolicy, "the session policy")
+        _flag(self.btc_shock_be, "btc_shock_be")
 
     def _reach(self, target: TpTarget) -> Fraction:
         """How far beyond the entry, on the profit side, the target's anchor lies (its R price, or
@@ -624,6 +619,59 @@ class FundingFacts:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class ContinuousFundingFacts:
+    """Normalized current hourly publication and signed net trade cost, in USD.
+
+    Positive cost is paid funding; negative cost is received funding. The producer
+    sums settled account-log funding net of credits since entry and supplies the
+    non-overlapping unrealised cost at the same publication separately. Account
+    cash-flow signs are normalized once at that boundary. The hourly rates and
+    the instrument's caps are risk_money's
+    ``HourlyFunding`` (RELATIVE rates, never the absolute USD fundingRate) and
+    ``FundingCaps``, whose rules apply unchanged: a missing prediction means the
+    rate alone and a missing instrument minimum means ``-max_rate``. This DTO
+    authenticates no feed. A missing read stays None; zero is an explicit
+    observed value. The market producer resolves documented wire omission and
+    fallback semantics before here.
+    """
+
+    paid_since_entry_usd: Decimal | None
+    unrealised_usd: Decimal | None
+    hourly: HourlyFunding | None
+    caps: FundingCaps | None
+    published_ns: int | None
+    next_publication_ns: int | None
+
+    def __post_init__(self) -> None:
+        for name in ("paid_since_entry_usd", "unrealised_usd"):
+            value = getattr(self, name)
+            if value is not None:
+                to_decimal(_decimal(value, name))
+        if self.hourly is not None:
+            if not isinstance(self.hourly, HourlyFunding):
+                raise TypeError("the hourly funding is a risk_money HourlyFunding")
+            to_decimal(self.hourly.relative_rate)
+            if self.hourly.relative_prediction is not None:
+                to_decimal(self.hourly.relative_prediction)
+        if self.caps is not None:
+            if not isinstance(self.caps, FundingCaps):
+                raise TypeError("the funding caps are a risk_money FundingCaps")
+            to_decimal(self.caps.max_rate)
+            if self.caps.min_rate is not None:
+                to_decimal(self.caps.min_rate)
+        for name in ("published_ns", "next_publication_ns"):
+            value = getattr(self, name)
+            if value is not None:
+                _integer(value, 0, name)
+        if (
+            self.published_ns is not None
+            and self.next_publication_ns is not None
+            and self.published_ns >= self.next_publication_ns
+        ):
+            raise ValueError("next funding publication must follow this publication")
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class LiquidationFacts:
     """PM-1 input until the P4 binding: the position's liquidation price and the P4 buffer (a
     price distance) the stop must keep beyond it."""
@@ -644,8 +692,8 @@ class ManageFacts:
     ``spread`` and ``cost_rt`` are fractions of the price (the relative spread; ``c_rt`` the
     round-trip cost). ``bar_closed`` says that this evaluation runs at the close of a bar of the
     plan's timeframe (the trail moves only then). ``cluster_longs`` counts the open longs of this
-    position's cluster, itself included; ``cluster_reduce`` is the share of this position that
-    the portfolio's cluster reduction asks for (``cluster_reduce_plan``), else ``None``.
+    position's cluster, itself included. A cluster-cap drift asks for a PORTFOLIO_RISK review
+    and permits break-even tightening at +1R; it never creates an automatic reduction (K19).
     ``entry_working`` says that an entry order of the trade still works on the exchange.
     """
 
@@ -656,13 +704,12 @@ class ManageFacts:
     cost_rt: Decimal
     bar_closed: bool
     invalidation: tuple[InvalidationReading, ...]
-    funding: FundingFacts | None
+    funding: FundingFacts | ContinuousFundingFacts | None
     session_close_ns: int | None
     session_close_weekend: bool
     btc_shock_down: bool
     cluster_longs: int
     cluster_cap_drift: bool
-    cluster_reduce: Decimal | None
     liquidation: LiquidationFacts | None
     entry_working: bool
 
@@ -687,12 +734,12 @@ class ManageFacts:
             raise TypeError("the invalidation readings are a tuple")
         for reading in self.invalidation:
             _member(reading, InvalidationReading, "an invalidation reading")
-        if self.funding is not None:
-            _member(self.funding, FundingFacts, "the funding facts")
+        if self.funding is not None and not isinstance(
+            self.funding, FundingFacts | ContinuousFundingFacts
+        ):
+            raise TypeError("the funding facts have a native discrete or continuous model")
         _optional_time(self.session_close_ns, "the session close")
         _integer(self.cluster_longs, 0, "the cluster longs")
-        if self.cluster_reduce is not None:
-            _share(self.cluster_reduce, "the cluster reduction")
         if self.liquidation is not None:
             _member(self.liquidation, LiquidationFacts, "the liquidation facts")
 
@@ -775,24 +822,6 @@ class ReviewDirective:
             and not 0 < _decimal(self.reduce_fraction, "the review fraction") < 1
         ):
             raise ValueError("a review reduces a share in (0, 1)")
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ClusterMember:
-    """One open position of a cluster for the automatic reduction (PM-7): a key (venue and
-    symbol, as the portfolio names it), its remaining R and its risk contribution (> 0)."""
-
-    key: str
-    remaining_r: Decimal
-    contribution: Decimal
-
-    def __post_init__(self) -> None:
-        """A non-empty key, a finite R and a contribution above zero."""
-        key: object = self.key
-        if not isinstance(key, str) or not key:
-            raise ValueError("a cluster member has a key")
-        _decimal(self.remaining_r, "the remaining R")
-        _positive(self.contribution, "the risk contribution")
 
 
 # ---------------------------------------------------------------------------------------------

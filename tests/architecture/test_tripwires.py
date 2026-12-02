@@ -3181,15 +3181,20 @@ def test_relocated_marketcheck_keeps_the_phase_3_capability_boundary() -> None:
     assert "trader.sys.marketcheck" in PHASE_3_PACKAGES
 
 
-def test_phase_10_opens_exactly_its_pure_packages_and_phase_11_adds_none() -> None:
+def test_phase_10_and_11_open_exactly_their_pure_packages() -> None:
     assert {"trader.intel", "trader.plans"} == PHASE_10_PACKAGES
-    assert frozenset() == PHASE_11_PACKAGES
+    assert {"trader.positions"} == PHASE_11_PACKAGES
     assert not PHASE_10_PACKAGES & BEFORE_PHASE_10_PACKAGES
     assert not PHASE_11_PACKAGES & (BEFORE_PHASE_10_PACKAGES | PHASE_10_PACKAGES)
-    assert set(_packages()) >= PHASE_10_PACKAGES
+    assert set(_packages()) >= PHASE_10_PACKAGES | PHASE_11_PACKAGES
     for name in PHASE_10_PACKAGES:
         source = (_packages()[name] / "__init__.py").read_text(encoding="utf-8")
         assert names_phase(source, 10), name
+        assert _may_hold_code(name), name
+    for name in PHASE_11_PACKAGES:
+        source = (_packages()[name] / "__init__.py").read_text(encoding="utf-8")
+        assert names_phase(source, 11), name
+        assert "AR-P-11" in source, name
         assert _may_hold_code(name), name
 
 

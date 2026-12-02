@@ -29,6 +29,7 @@ from trader_domain.brain_wire import (
     InvocationReplayGuard,
     LinkFrame,
     LinkVerb,
+    NativeBrainInvocation,
     RunnerHello,
 )
 from trader_domain.clock import NS_PER_S, Clock
@@ -131,7 +132,7 @@ class InvocationTransport:
             _positive(value)
 
 
-def context_of(invocation: BrainInvocationV1) -> CallContext:
+def context_of(invocation: NativeBrainInvocation) -> CallContext:
     """Pure DATA adapter, never authentication; production calls it only after receive/guard."""
     if type(invocation) is not BrainInvocationV1:
         raise ClientHeldError("native composite invocation required")
@@ -150,7 +151,7 @@ def context_of(invocation: BrainInvocationV1) -> CallContext:
 
 
 def refusal_result(
-    invocation: BrainInvocationV1,
+    invocation: NativeBrainInvocation,
     hello: RunnerHello,
     refusal: AdmissionRefusal,
     clock: Clock,
@@ -217,7 +218,7 @@ class _WorkPort:
 
 @dataclass(slots=True)
 class _Active:
-    invocation: BrainInvocationV1
+    invocation: NativeBrainInvocation
     task: asyncio.Task[None]
     started: tuple[int, int]
     reply_started: bool = False
@@ -357,7 +358,7 @@ class InvocationSession:
 
     async def _refuse(
         self,
-        invocation: BrainInvocationV1,
+        invocation: NativeBrainInvocation,
         reason: BrainReason,
         code: str,
         started: tuple[int, int],
@@ -368,12 +369,12 @@ class InvocationSession:
         self._mark_reply(invocation)
         await self._link.send(LinkFrame(LinkVerb.CALL_RESULT, result))
 
-    def _mark_reply(self, invocation: BrainInvocationV1) -> None:
+    def _mark_reply(self, invocation: NativeBrainInvocation) -> None:
         active = self._active
         if active is not None and active.invocation is invocation:
             active.reply_started = True
 
-    async def _work(self, invocation: BrainInvocationV1, started: tuple[int, int]) -> None:
+    async def _work(self, invocation: NativeBrainInvocation, started: tuple[int, int]) -> None:
         kind = invocation.context.kind
         if kind in {InvocationKind.ADVISOR, InvocationKind.STATUS, InvocationKind.VERSION}:
             code = (
@@ -413,7 +414,7 @@ class InvocationSession:
         self._mark_reply(invocation)
         await self._link.send(LinkFrame(LinkVerb.CALL_RESULT, result))
 
-    def _call_scope(self, invocation: BrainInvocationV1) -> RunnerScope:
+    def _call_scope(self, invocation: NativeBrainInvocation) -> RunnerScope:
         """Internal DATA adapter reached only after native receive and the guard.
 
         This authenticates Core's requested account, not the official CLI login

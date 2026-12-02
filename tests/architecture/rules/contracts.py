@@ -12,8 +12,14 @@ Two tables:
   that owns it. They are data so that a later phase finds them; none is a test.
 """
 
+import ast
 from collections.abc import Mapping
+from copy import deepcopy
 from dataclasses import dataclass, field
+
+from grimp import ImportGraph
+from importlinter.contracts.forbidden import ForbiddenContract
+from importlinter.domain.contract import ContractCheck
 
 from tests.architecture.rules.imports import PROJECT_PACKAGES
 from tests.architecture.rules.imports import SATELLITES as SATELLITE_PROCESSES
@@ -98,6 +104,9 @@ SB03_SOURCES = (
         "trader.adapters.binance", "trader.adapters.bybit", "trader.adapters.okx",
         "trader.adapters.kraken", "trader.adapters.paper", "trader.adapters.sim",
         "trader.admin.ctl", "trader.admin.audit", "trader.admin.api",
+        # the Phase 11 package lies outside CORE_PACKAGES, so it is named here
+        # and no package of the tree is left unbound by AR-SB-03
+        "trader.positions",
     }
 )  # fmt: skip
 
@@ -196,6 +205,107 @@ class ContractSpec:
     scalars: Mapping[str, str | bool | int] = field(default_factory=dict)
 
 
+P11_FRONTIER_SOURCES = frozenset({"trader.positions", "trader.positions.**"})
+P11_POSITIONS_FORBIDDEN = frozenset(
+    {
+        "trader.adapters",
+        "trader.admin",
+        "trader.agent",
+        "trader.bus",
+        "trader.config",
+        "trader.execution",
+        "trader.intel",
+        "trader.learn",
+        "trader.marketdata",
+        "trader.obs",
+        "trader.plans",
+        "trader.recon",
+        "trader.risk",
+        "trader.store",
+        "trader.sys",
+        "trader.tools",
+        "trader_ctl",
+        "trader_dash",
+        "trader_harness",
+        "trader_lab",
+        "trader_safebox",
+        "trader_shim",
+        "cryptography",
+        "smtplib",
+        "sqlite3",
+        "sqlalchemy",
+        "alembic",
+        "apsw",
+        "win32cred",
+        "win32crypt",
+        "socket",
+        "ssl",
+        "_socket",
+        "_ssl",
+        "httpx2",
+        "requests",
+        "urllib",
+        "http",
+        "websockets",
+        "subprocess",
+        "multiprocessing",
+        "pty",
+    }
+)
+
+
+def _only_url_parse_import(source: str) -> bool:
+    """Positive syntax proof for the pure stdlib codec, never the urllib network client.
+
+    External packages are squashed to their root by pinned Grimp. An incomplete statement,
+    a mixed import or a bare urllib import cannot prove that this edge is only urllib.parse.
+    """
+    try:
+        statements = ast.parse(source.strip()).body
+    except SyntaxError:
+        return False
+    if len(statements) != 1:
+        return False
+    statement = statements[0]
+    if isinstance(statement, ast.Import):
+        return bool(statement.names) and all(
+            name.name == "urllib.parse" for name in statement.names
+        )
+    if isinstance(statement, ast.ImportFrom) and statement.level == 0:
+        if statement.module == "urllib.parse":
+            return bool(statement.names) and all(name.name != "*" for name in statement.names)
+        return (
+            statement.module == "urllib"
+            and bool(statement.names)
+            and all(name.name == "parse" for name in statement.names)
+        )
+    return False
+
+
+class PureUrlCodecForbiddenContract(ForbiddenContract):
+    """Native indirect forbidden checks with a semantic distinction for pure urllib.parse.
+
+    Keep urllib forbidden. Only complete recorded codec imports are filtered in a private
+    graph copy; request/error, bare, mixed and unknown edges keep the native prohibition.
+    No source path, source hash or ignored-import waiver is involved.
+    """
+
+    @classmethod
+    def _get_field_names(cls) -> list[str]:
+        # Pinned import-linter 2.15 discovers fields in each class's own __dict__.
+        return ForbiddenContract._get_field_names()
+
+    def check(self, graph: ImportGraph, verbose: bool) -> ContractCheck:
+        # Pinned Grimp implements deepcopy by cloning its Rust graph, including import details.
+        filtered = deepcopy(graph)
+        if "urllib" in graph.modules:
+            for importer in graph.find_modules_that_directly_import("urllib"):
+                details = graph.get_import_details(importer=importer, imported="urllib")
+                if details and all(_only_url_parse_import(row["line_contents"]) for row in details):
+                    filtered.remove_import(importer=importer, imported="urllib")
+        return super().check(filtered, verbose)
+
+
 CONTRACTS: tuple[ContractSpec, ...] = (
     ContractSpec(
         contract_id="AR-R-01",
@@ -272,7 +382,7 @@ CONTRACTS: tuple[ContractSpec, ...] = (
         kind="forbidden",
         document="ARCHITECTURE AR-R-01, AR-D-07 SW-1",
         options={
-            "source_modules": CORE_PACKAGES - {"trader.store"},
+            "source_modules": (CORE_PACKAGES - {"trader.store"}) | {"trader.positions"},
             "forbidden_modules": DATABASE_LIBRARIES,
         },
         fixture={"trader/risk/leak.py": "import sqlite3\n"},
@@ -284,7 +394,7 @@ CONTRACTS: tuple[ContractSpec, ...] = (
         kind="forbidden",
         document="GLOSSARY 2.2 (Vault); SECURITY section 4; ARCHITECTURE section 6",
         options={
-            "source_modules": CORE_PACKAGES - {"trader.admin"},
+            "source_modules": (CORE_PACKAGES - {"trader.admin"}) | {"trader.positions"},
             "forbidden_modules": frozenset({"win32cred", "win32crypt"}),
         },
         fixture={"trader/adapters/binance/leak.py": "import win32crypt\n"},
@@ -321,7 +431,7 @@ CONTRACTS: tuple[ContractSpec, ...] = (
         document="ARCHITECTURE AR-L-01, AR-D-01, AR-R-01, AR-P-03 (Phase 3 plan, section 1.1)",
         options={
             "source_modules": frozenset({MARKETDATA_PACKAGE}),
-            "forbidden_modules": MARKETDATA_FORBIDDEN,
+            "forbidden_modules": (MARKETDATA_FORBIDDEN) | {"trader.positions"},
         },
         fixture={"trader/marketdata/leak.py": "import trader.adapters.binance\n"},
         # Indirect imports ARE checked: an engine that imports marketdata must not reach the
@@ -355,7 +465,7 @@ CONTRACTS: tuple[ContractSpec, ...] = (
         document="ARCHITECTURE AR-P-04, AR-R-01, AR-D-01 (Phase 4 plan section 2, task R0)",
         options={
             "source_modules": frozenset({RISK_PACKAGE}),
-            "forbidden_modules": RISK_FORBIDDEN,
+            "forbidden_modules": (RISK_FORBIDDEN) | {"trader.positions"},
         },
         fixture={"trader/risk/leak.py": "import trader.config\n"},
         # Indirect imports ARE checked (pinned to False, not merely absent).
@@ -459,7 +569,7 @@ CONTRACTS: tuple[ContractSpec, ...] = (
         kind="vault_primitive_imports",
         document="Q-SI3-1/A3; Linux L6/L7; SECURITY section 4",
         options={
-            "source_modules": CORE_PACKAGES - {"trader.admin"},
+            "source_modules": (CORE_PACKAGES - {"trader.admin"}) | {"trader.positions"},
             "forbidden_modules": frozenset(
                 {
                     "cryptography.hazmat.primitives.ciphers",
@@ -500,7 +610,7 @@ CONTRACTS: tuple[ContractSpec, ...] = (
         kind="forbidden",
         document="P5 PLAN 4.1(c), E0; AMENDMENT 5 (request builders, never a core signer)",
         options={
-            "source_modules": P5_TRADE_FACE_SOURCES,
+            "source_modules": (P5_TRADE_FACE_SOURCES) | P11_FRONTIER_SOURCES,
             "forbidden_modules": P5_TRADE_FACE_MODULES,
         },
         fixture={
@@ -566,7 +676,8 @@ CONTRACTS: tuple[ContractSpec, ...] = (
         document="ARCHITECTURE AR-P-10; .cache/p10-design/PLAN.md OP0",
         options={
             "source_modules": frozenset({"trader.intel"}),
-            "forbidden_modules": (CORE_PACKAGES - {"trader.intel"}) | SATELLITES,
+            "forbidden_modules": ((CORE_PACKAGES - {"trader.intel"}) | SATELLITES)
+            | {"trader.positions"},
         },
         fixture={"trader/intel/leak.py": "import trader.marketdata\n"},
         scalars={"allow_indirect_imports": False},
@@ -578,7 +689,8 @@ CONTRACTS: tuple[ContractSpec, ...] = (
         document="ARCHITECTURE AR-P-10; .cache/p10-design/PLAN.md OP0",
         options={
             "source_modules": frozenset({"trader.plans"}),
-            "forbidden_modules": (CORE_PACKAGES - {"trader.plans"}) | SATELLITES,
+            "forbidden_modules": ((CORE_PACKAGES - {"trader.plans"}) | SATELLITES)
+            | {"trader.positions"},
         },
         fixture={"trader/plans/leak.py": "import trader.execution\n"},
         scalars={"allow_indirect_imports": False},
@@ -589,11 +701,23 @@ CONTRACTS: tuple[ContractSpec, ...] = (
         kind="forbidden",
         document="ARCHITECTURE AR-P-10; .cache/p10-design/PLAN.md OP0",
         options={
-            "source_modules": P10_ROOT_ONLY_SOURCES,
+            "source_modules": (P10_ROOT_ONLY_SOURCES) | P11_FRONTIER_SOURCES,
             "forbidden_modules": P10_ENGINE_TARGETS,
         },
         fixture={"trader/agent/leak.py": "import trader.plans\n"},
         scalars={"allow_indirect_imports": False, "as_packages": False},
+    ),
+    ContractSpec(
+        contract_id="AR-P-11-POSITIONS",
+        name="AR-P-11: position management imports only its own package and L0 ports",
+        kind="pure_url_codec_forbidden",
+        document="ARCHITECTURE AR-P-11; .cache/p10-design/PLAN.md OP16",
+        options={
+            "source_modules": frozenset({"trader.positions"}),
+            "forbidden_modules": P11_POSITIONS_FORBIDDEN,
+        },
+        fixture={"trader/positions/leak.py": "import trader.tools\n"},
+        scalars={"allow_indirect_imports": False},
     ),
 )
 

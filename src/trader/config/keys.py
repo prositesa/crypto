@@ -52,6 +52,7 @@ when the registry is built, so a wrong default cannot ship.
 
 import ipaddress
 import re
+from dataclasses import replace
 from decimal import Decimal
 from enum import StrEnum
 from types import MappingProxyType
@@ -90,6 +91,16 @@ from trader_domain.clock import (
 from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import MarginType
 from trader_domain.key_model import ExchangeKeyModel
+from trader_domain.manage_params import (
+    KEY_BE_R,
+    KEY_BTC_SHOCK_BE,
+    KEY_FUNDING_TAU_S,
+    KEY_TRADFI_WEEKEND_HOLD,
+    KEY_TRAIL_ACTIVATE_R,
+    KEY_TRAIL_M,
+    MANAGE_FIXED_FLAGS,
+    MANAGE_PARAM_SPECS,
+)
 from trader_domain.market_models import StreamHost
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_limits import (
@@ -189,11 +200,14 @@ PHASE_5_PLAN_EXIT_NAMES: Final = (
     "user_acceptance_checks",
 )
 PHASE_5_EXIT_NAMES: Final = (*PHASE_5_AR_EXIT_NAMES, *PHASE_5_PLAN_EXIT_NAMES)
+# Recorded AR-P-11 check names; these are neither Settings defaults nor evidence.
+PHASE_11_EXIT_NAMES: Final = ("verify_deadline_breaches", "campaign_runs")
 PHASE_EXIT_NAMES: Final = MappingProxyType(
     {
         1: (*PHASE_1_EXIT_NAMES, *COMMON_EXIT_NAMES),
         4: (*PHASE_4_EXIT_NAMES, *COMMON_EXIT_NAMES),
         5: (*PHASE_5_EXIT_NAMES, *COMMON_EXIT_NAMES),
+        11: (*PHASE_11_EXIT_NAMES, *COMMON_EXIT_NAMES),
     }
 )
 # The result an exit check must record for its phase to pass: "= true" in AR-P-01 and AR-P-00. A
@@ -3051,6 +3065,94 @@ PHASE_10_RISK_KEYS: Final[tuple[AnyKey, ...]] = (
 )
 
 
+_P11_MANAGE: Final = "AR-P-11; Phase 10-11 plan OP15/OP16 and its closing amendment"
+_MANAGE_SPECS: Final = MappingProxyType({spec.name: spec for spec in MANAGE_PARAM_SPECS})
+
+
+def _manage_parameter_check(name: str) -> ValueCheck:
+    """Reuse the original ParamSpec grid for a strict Decimal or whole-second key."""
+    spec = _MANAGE_SPECS[name]
+
+    def check(value: object) -> str | None:
+        if isinstance(value, Decimal):
+            number = value
+        elif isinstance(value, int) and not isinstance(value, bool):
+            number = Decimal(value)
+        else:
+            return "management parameter requires its native numeric type"
+        if not spec.contains(number):
+            return "management parameter is outside its original ParamSpec grid or bounds"
+        return None
+
+    return check
+
+
+def _manage_decimal_key(name: str) -> Key[Decimal]:
+    spec = _MANAGE_SPECS[name]
+    return replace(
+        decimal_key(
+            name,
+            default=spec.default,
+            ge=spec.lo,
+            le=spec.hi,
+            source=_P11_MANAGE,
+        ),
+        check=_manage_parameter_check(name),
+    )
+
+
+MANAGE_BE_R: Final = _manage_decimal_key(KEY_BE_R)
+MANAGE_FUNDING_TAU_S: Final = replace(
+    int_key(
+        KEY_FUNDING_TAU_S,
+        default=int(_MANAGE_SPECS[KEY_FUNDING_TAU_S].default),
+        ge=int(_MANAGE_SPECS[KEY_FUNDING_TAU_S].lo),
+        le=int(_MANAGE_SPECS[KEY_FUNDING_TAU_S].hi),
+        source=_P11_MANAGE,
+    ),
+    check=_manage_parameter_check(KEY_FUNDING_TAU_S),
+)
+MANAGE_TRAIL_ACTIVATE_R: Final = _manage_decimal_key(KEY_TRAIL_ACTIVATE_R)
+MANAGE_TRAIL_M: Final = _manage_decimal_key(KEY_TRAIL_M)
+MANAGE_TRADFI_WEEKEND_HOLD: Final = bool_key(
+    KEY_TRADFI_WEEKEND_HOLD,
+    default=MANAGE_FIXED_FLAGS[KEY_TRADFI_WEEKEND_HOLD],
+    source=_P11_MANAGE,
+)
+MANAGE_BTC_SHOCK_BE: Final = bool_key(
+    KEY_BTC_SHOCK_BE,
+    default=MANAGE_FIXED_FLAGS[KEY_BTC_SHOCK_BE],
+    source=_P11_MANAGE,
+)
+PHASE_11_MANAGE_KEYS: Final[tuple[AnyKey, ...]] = (
+    MANAGE_BE_R,
+    MANAGE_FUNDING_TAU_S,
+    MANAGE_TRAIL_ACTIVATE_R,
+    MANAGE_TRAIL_M,
+    MANAGE_TRADFI_WEEKEND_HOLD,
+    MANAGE_BTC_SHOCK_BE,
+)
+"""Only the four sourced ParamSpecs and two flags; seven numeric policies stay L0 constants."""
+
+MANAGE_REVIEW_INTERVAL_S: Final = int_key(
+    "manage.review.interval_s",
+    default=14400,
+    ge=1,
+    source="P10-11 PLAN OP17: four-hour review cadence; native positive seconds",
+)
+MANAGE_REVIEW_MAX_PER_DAY: Final = int_key(
+    "manage.review.max_per_day",
+    default=24,
+    ge=1,
+    le=24,
+    source="P10-11 PLAN K17/OP17: at most 24 review calls daily across providers",
+)
+PHASE_11_REVIEW_KEYS: Final[tuple[AnyKey, ...]] = (
+    MANAGE_REVIEW_INTERVAL_S,
+    MANAGE_REVIEW_MAX_PER_DAY,
+)
+
+
 REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *STEP_1B_KEYS,
     *PHASE_2_KEYS,
@@ -3077,6 +3179,8 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *LINUX_SERVICE_KEYS,
     *BRAIN_KEYS,
     *PHASE_10_RISK_KEYS,
+    *PHASE_11_MANAGE_KEYS,
+    *PHASE_11_REVIEW_KEYS,
 )
 
 

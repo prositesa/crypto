@@ -55,9 +55,8 @@ since the fill, the current one included; ``R_now = s (mark - P_e) / d_stop``):
   ``funding_entry_cost`` (``E_fund``) and ``funding_entry_wait`` are the entry-side helpers.
 * PM-7 correlated exposure: BTC SHOCK_DOWN with at least two longs in the cluster moves longs at
   ``R_now >= 1`` to break-even; a cluster-cap drift asks for a PORTFOLIO_RISK review and moves
-  positions at ``R_now >= 1`` to break-even; ``cluster_reduce_plan`` orders the automatic
-  reduction (only with ``auto_reduce``) by the worst remaining R per unit of risk contribution,
-  and the reduction is rounded UP to the step (it reduces at least the share asked).
+  positions at ``R_now >= 1`` to break-even. The closing K19 amendment removes automatic
+  cluster reduction; a thesis-invalidated validated review remains a legitimate reducing path.
 * PM-8 ``manage_merge``: the tighter stop wins; CLOSE beats REDUCE (the larger REDUCE wins; a
   REDUCE that leaves less than the minimum becomes a CLOSE); a review never widens, never moves
   the hard deadline and never adds; only for the state version it was written for. AMENDMENT 6:
@@ -87,14 +86,21 @@ tightest admissible stop move of the same evaluation (a PM-1 restore included) f
 fallback in case the close is refused (reduce-only acceptance in NO_TRADING is UNVERIFIED, so no
 exit plan depends on it) and is dropped once the position is flat; ``stop_after`` names it.
 
-Fail closed: a malformed input raises ``ValueError``. Exact rationals throughout, no float, no I/O,
-no clock read.
+The P4 intent of a step (PLN-5: this module is OP15's ``TradeIntent`` home): ``management_intent``
+translates one step through the real ``TradeIntent`` validator. ``rebased_exit`` re-bases a
+decided REDUCE or CLOSE that was never sent on the state in force (PP-8: it is re-prepared, never
+silently dropped; PP-4: a REDUCE that would leave less than the minimum quantity becomes a CLOSE).
+``trader.positions.manager`` (OP16) calls them; it builds no intent itself.
+
+Fail closed: a malformed input raises ``ValueError`` or ``TypeError`` at its boundary.
+Exact rationals throughout, no float, no I/O, no clock read.
 """
 
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from decimal import (
+    ROUND_DOWN,
     ROUND_HALF_EVEN,
     Context,
     Decimal,
@@ -102,17 +108,20 @@ from decimal import (
     Inexact,
     InvalidOperation,
     Overflow,
+    localcontext,
 )
 from fractions import Fraction
 from typing import Final
 
 from trader_domain.clock import NS_PER_S
-from trader_domain.exchange_models import PositionDirection
+from trader_domain.contract_family import decimal_text
+from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, PositionDirection
 from trader_domain.manage_vocab import (
     BREAK_EVEN_MIN_R,
+    INTENT_ACTION_OF,
     REASON_CATEGORY,
     STYLE_OF,
-    ClusterMember,
+    ContinuousFundingFacts,
     EvidenceKind,
     ExitCategory,
     ExitProfile,
@@ -132,6 +141,15 @@ from trader_domain.manage_vocab import (
     TrailSpec,
     Truth,
 )
+from trader_domain.risk_intent import (
+    NO_TARGET,
+    IntentAction,
+    OrderKind,
+    ProtectionSpec,
+    TradeIntent,
+    WorkingType,
+)
+from trader_domain.risk_money import adverse_hourly_rate
 
 # ---------------------------------------------------------------------------------------------
 # The rules designer's constants (OP15)
@@ -158,9 +176,6 @@ FUNDING_WAIT_WINDOW_S: Final = 300
 """... from 300 s before ``T_f`` ..."""
 FUNDING_WAIT_AFTER_S: Final = 5
 """... waits until ``T_f + 5 s``."""
-SHARE_QUANTUM: Final = Decimal("1E-12")
-"""Engineering bound, no document id: a cluster reduction share is rounded UP to 1E-12 (it
-reduces at least the exact share)."""
 MIN_CLUSTER_LONGS: Final = 2
 """PM-7: BTC SHOCK_DOWN acts with at least two longs in one cluster."""
 
@@ -406,13 +421,14 @@ def tp_ladder(
     with the count of targets it uses up (``through``).
 
     Raises:
-        ValueError: a quantity off the step or above the entry quantity, or ``filled`` out of
-            range (the order of the targets is the profile's, checked at entry).
+        ValueError: a nonpositive quantity, a quantity off the step, a nonempty ladder above
+            the entry quantity, or ``filled`` out of range (the order of the targets is the
+            profile's, checked at entry).
     """
     step = Fraction(filters.step)
     held = _on_step(quantity, filters.step, "the remaining quantity")
     whole = _on_step(profile.quantity, filters.step, "the entry quantity")
-    if not 0 < held <= whole:
+    if held <= 0 or (profile.take_profits and held > whole):
         raise ValueError("the remaining quantity lies in (0, the entry quantity]")
     count: object = filled
     if not isinstance(count, int) or not 0 <= filled <= len(profile.take_profits):
@@ -483,12 +499,52 @@ def funding_payment(side: PositionDirection, rate: Decimal, notional: Fraction) 
     return side_sign(side) * Fraction(rate) * notional
 
 
+def continuous_funding_close_due(
+    profile: ExitProfile, state: ManageState, facts: ManageFacts, filters: ManageFilters
+) -> Truth:
+    """KR 4.5 / P10 amendment 4: signed cumulative net cost plus the next adverse hourly cost.
+
+    Complete normalized current-publication facts are required. Missing costs,
+    the hourly publication, its caps or times are UNKNOWN, never an observed
+    zero. The next-hour adverse rate is risk_money's ``adverse_hourly_rate``
+    (its clamp, its rate-alone rule for a missing prediction and its
+    ``-max_rate`` lower bound for a missing instrument minimum). The hard
+    fraction alone applies; the discrete pre-funding window and short-hold
+    rule do not.
+    """
+    funding = facts.funding
+    if not isinstance(funding, ContinuousFundingFacts):
+        return Truth.UNKNOWN
+    paid, unrealised = funding.paid_since_entry_usd, funding.unrealised_usd
+    hourly, caps = funding.hourly, funding.caps
+    published, next_publication = funding.published_ns, funding.next_publication_ns
+    if (
+        paid is None
+        or unrealised is None
+        or hourly is None
+        or caps is None
+        or published is None
+        or next_publication is None
+    ):
+        return Truth.UNKNOWN
+    if not published <= facts.now_ns < next_publication:
+        return Truth.UNKNOWN
+    adverse_next = Fraction(adverse_hourly_rate(profile.side, hourly, caps))
+    held = Fraction(state.quantity)
+    notional = notional_usd(filters, held, Fraction(facts.mark))
+    total = Fraction(paid) + Fraction(unrealised) + adverse_next * notional
+    budget = risk_usd(profile, filters, held)
+    return Truth.TRUE if total >= Fraction(profile.funding.hard_fraction) * budget else Truth.FALSE
+
+
 def funding_close_due(
     profile: ExitProfile, state: ManageState, facts: ManageFacts, filters: ManageFilters
 ) -> bool:
     """PM-6: inside ``[T_f - tau_f, T_f)``, ``F >= phi_hard R_usd``, or ``F >= phi R_usd`` with the
     hard deadline before the funding after ``T_f``."""
     funding = facts.funding
+    if isinstance(funding, ContinuousFundingFacts):
+        return continuous_funding_close_due(profile, state, facts, filters) is Truth.TRUE
     if funding is None:
         return False
     policy = profile.funding
@@ -540,45 +596,6 @@ def funding_entry_wait(
     if bar_plan and pays and abs(Fraction(rate)) >= FUNDING_WAIT_MIN_RATE and near:
         return funding_time_ns + FUNDING_WAIT_AFTER_S * NS_PER_S
     return None
-
-
-# ---------------------------------------------------------------------------------------------
-# Cluster reduction (PM-7)
-# ---------------------------------------------------------------------------------------------
-
-
-def cluster_reduce_plan(
-    members: Sequence[ClusterMember], excess: Decimal, *, auto_reduce: bool
-) -> tuple[tuple[str, Decimal], ...]:
-    """PM-7: with ``auto_reduce``, the members to reduce and the share of each, worst remaining R
-    per unit of risk contribution first (ties by key), until the reductions cover ``excess`` (the
-    risk contribution above the cluster cap); each share is rounded UP to 1E-12, at most 1.
-
-    Raises:
-        ValueError: two members share a key.
-    """
-    if len({member.key for member in members}) != len(members):
-        raise ValueError("cluster members have distinct keys")
-    left = Fraction(excess)
-    if not auto_reduce or left <= 0:
-        return ()
-    ranked = sorted(
-        members,
-        key=lambda member: (
-            Fraction(member.remaining_r) / Fraction(member.contribution),
-            member.key,
-        ),
-    )
-    plan: list[tuple[str, Decimal]] = []
-    quantum = Fraction(SHARE_QUANTUM)
-    for member in ranked:
-        if left <= 0:
-            break
-        weight = Fraction(member.contribution)
-        share = min(Fraction(1), math.ceil(left / weight / quantum) * quantum)
-        plan.append((member.key, _exact(share)))
-        left -= weight * share
-    return tuple(plan)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -766,17 +783,13 @@ def _partial_exit(
     reason: ManageReason,
     share: Decimal,
     category: ExitCategory | None,
-    *,
-    round_up: bool,
 ) -> ManageStep:
-    """A REDUCE of ``share`` of the quantity held: on the step (rounded UP when ``round_up``, the
-    automatic cluster reduction, which must reduce at least the share PM-7 asks; DOWN for a
-    review), raised to the smallest placeable quantity; a CLOSE when it would leave less than the
-    minimum."""
+    """A review REDUCE of ``share`` of the quantity held, rounded DOWN to the step and raised
+    to the smallest placeable quantity; a CLOSE when it would leave less than the minimum."""
     step = Fraction(ctx.filters.step)
     held = Fraction(ctx.state.quantity)
     smallest = ceil_step(max(Fraction(ctx.filters.min_qty), step), step)
-    rounded = (ceil_step if round_up else floor_step)(Fraction(share) * held, step)
+    rounded = floor_step(Fraction(share) * held, step)
     size = max(rounded, smallest)
     if size >= held or _below_minimum(ctx.filters, held - size, Fraction(ctx.facts.mark)):
         return _full_exit(ctx, reason, category)
@@ -855,23 +868,19 @@ def _cluster_rules(
     facts = ctx.facts
     at_one_r = ctx.r_now >= _ONE_R
     long = ctx.profile.side is PositionDirection.LONG
-    if facts.btc_shock_down and long and facts.cluster_longs >= MIN_CLUSTER_LONGS and at_one_r:
+    if (
+        ctx.profile.btc_shock_be
+        and facts.btc_shock_down
+        and long
+        and facts.cluster_longs >= MIN_CLUSTER_LONGS
+        and at_one_r
+    ):
         _break_even_candidate(ctx, ManageReason.BTC_SHOCK_TIGHTEN, steps, notes)
     requested = None
     if facts.cluster_cap_drift:
         requested = ExitCategory.PORTFOLIO_RISK
         if at_one_r:
             _break_even_candidate(ctx, ManageReason.CLUSTER_DRIFT_TIGHTEN, steps, notes)
-    if facts.cluster_reduce is not None:
-        if ctx.profile.cluster.auto_reduce:
-            reason = ManageReason.CLUSTER_DRIFT_REDUCE
-            steps.append(
-                _partial_exit(
-                    ctx, reason, facts.cluster_reduce, REASON_CATEGORY[reason], round_up=True
-                )
-            )
-        else:
-            notes.add(HoldNote.AUTO_REDUCE_OFF)
     return requested
 
 
@@ -1002,6 +1011,11 @@ def decide_manage(
     _liquidation_rule(ctx, candidates, notes)
     _invalidation_rule(ctx, candidates, notes)
     _time_rules(ctx, candidates)
+    if (
+        isinstance(facts.funding, ContinuousFundingFacts)
+        and continuous_funding_close_due(profile, state, facts, filters) is Truth.UNKNOWN
+    ):
+        notes.add(HoldNote.FUNDING_UNKNOWN)
     requested = _cluster_rules(ctx, candidates, notes)
     _protection_rules(ctx, candidates, notes)
     return _assemble(
@@ -1072,7 +1086,6 @@ def _review_step(ctx: _Context, review: ReviewDirective) -> ManageStep | ReviewO
             ManageReason.REVIEW_INVALIDATED,
             review.reduce_fraction,
             review.category,
-            round_up=False,
         )
     elif action is ManageAction.TIGHTEN_STOP and review.stop is not None:
         outcome = _review_tightening(ctx, review, review.stop)
@@ -1118,3 +1131,115 @@ def manage_merge(
         requested=code.review_requested,
         deadline_ns=code.hard_deadline_ns,
     )
+
+
+def _reduce_fraction(quantity: Decimal, held: Decimal) -> Decimal:
+    with localcontext(Context(prec=DECIMAL_MAX_DIGITS, rounding=ROUND_DOWN)):
+        return quantity / held
+
+
+def management_intent(
+    entry: TradeIntent,
+    *,
+    trade_ref: str,
+    entry_client_id: str | None,
+    state: ManageState,
+    step: ManageStep,
+    trigger_ref: str,
+    now_ns: int,
+) -> TradeIntent:
+    """Translate OP15's bounded action set through the real TradeIntent validator.
+
+    PLN-5 (.cache/p10-design/PLAN.md OP0): a TradeIntent is built only in its exact homes, and
+    this module is OP15's; the OP16 runtime (trader.positions.manager) calls this and builds none
+    itself. ``entry`` is the original validated entry intent, ``trade_ref`` and
+    ``entry_client_id`` the actual trade identity bound after the first fill.
+    """
+    action = INTENT_ACTION_OF[step.action]
+    target = entry_client_id if action is IntentAction.CANCEL_ENTRY else NO_TARGET
+    if target is None:
+        raise ValueError("a cancel needs the actual owned entry client id")
+    protection = None
+    if action is IntentAction.MOVE_PROTECTION:
+        protection = ProtectionSpec.model_validate(
+            {
+                "stop": {
+                    "trigger_price": decimal_text(
+                        step.stop if step.stop is not None else state.stop
+                    ),
+                    "working_type": WorkingType.MARK_PRICE.value,
+                },
+                "take_profits": [],
+                "trailing": {
+                    "activation_price": decimal_text(step.activate_price)
+                    if step.activate_price is not None
+                    else None,
+                    "callback_rate": decimal_text(step.callback_rate),
+                }
+                if step.callback_rate is not None
+                else None,
+            }
+        )
+    fraction = None
+    if action is IntentAction.REDUCE:
+        if step.quantity is None:
+            raise ValueError("a reduction needs its OP15 quantity")
+        fraction = _reduce_fraction(step.quantity, state.quantity)
+    return TradeIntent.model_validate(
+        entry.model_dump(mode="json")
+        | {
+            "action": action,
+            "trade_ref": trade_ref,
+            "target_ref": target,
+            "trigger_ref": trigger_ref,
+            # Both stop tightening and the additional trail map to MOVE_PROTECTION.
+            # Their existing IntentKey legs must remain distinct in this version.
+            "leg": state.state_ver * len(ManageAction) + tuple(ManageAction).index(step.action),
+            "order_kind": OrderKind.MARKET
+            if action in {IntentAction.CLOSE, IntentAction.REDUCE}
+            else None,
+            "entry_price": None,
+            "time_in_force": None,
+            "sizing": None,
+            "reduce_fraction": decimal_text(fraction) if fraction is not None else None,
+            "leverage_request": None,
+            "margin_type_pref": None,
+            "protection": protection,
+            "invalidation_price": None,
+            "timeframe": entry.timeframe if protection is not None else None,
+            "authority_ref": None,
+            "authority_kind": None,
+            "authority_valid_until_utc_ns": None,
+            "authority_scope": None,
+            "created_utc_ns": now_ns,
+        }
+    )
+
+
+def rebased_exit(step: ManageStep, state: ManageState, filters: ManageFilters) -> ManageStep:
+    """A decided REDUCE or CLOSE re-based on the quantity ``state`` holds now (PP-8: an exit that
+    was never sent while the state version moved is re-prepared, never silently dropped).
+
+    A CLOSE covers the whole remaining quantity. A REDUCE keeps its decided quantity while it is
+    a strict part of the remaining quantity that leaves at least ``filters.min_qty`` held. A
+    REDUCE that reaches the whole remaining position (what a reduce-only order of the decided
+    size does at the venue; a REDUCE intent is a strict part of the position), or that would
+    leave less than the minimum quantity (dust, PP-4 and M10-33: the min_qty half of the
+    minimum-remainder rule of ``_partial_exit``), is a CLOSE of the whole remaining position. It
+    never adds and never exceeds the quantity held; the reason and the category stay the
+    decision's. Only the min_notional half of that rule needs the mark of an evaluation; it is
+    left to the next one.
+
+    Raises:
+        ValueError: ``step`` is not a REDUCE or a CLOSE.
+    """
+    closes = step.action is ManageAction.CLOSE
+    if step.action is ManageAction.REDUCE:
+        left = Fraction(state.quantity) - Fraction(_amount(step.quantity))
+        closes = left <= 0 or left < Fraction(filters.min_qty)
+    if closes:
+        close = ManageAction.CLOSE
+        return replace(step, action=close, style=STYLE_OF[close], quantity=state.quantity)
+    if step.action is not ManageAction.REDUCE:
+        raise ValueError("only a decided REDUCE or CLOSE is re-based")
+    return replace(step)

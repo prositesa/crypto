@@ -101,6 +101,7 @@ def composer_case(
     last_volume: Decimal = Decimal(2),
     filters: bool = True,
     hold_last: bool = False,
+    warm: bool = True,
     timeframe: Timeframe = Timeframe.H1,
 ) -> ComposerCase:
     cell = CellKey(
@@ -174,8 +175,9 @@ def composer_case(
         clock, bar_capacity=(ATR_WINDOW_BARS + 1) * Timeframe.H1.one_minute_bars
     )
     prefix = events[:-1] if hold_last else events
-    for event in ReplayLoop((prefix,), clock):
-        facts.ingest(event)
+    if warm:
+        for event in ReplayLoop((prefix,), clock):
+            facts.ingest(event)
     return ComposerCase(definition, version, specs, adaptation, clock, facts, tuple(events))
 
 

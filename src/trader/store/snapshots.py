@@ -44,8 +44,10 @@ from trader_domain.backup_model import (
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
+    from contextlib import AbstractContextManager
     from pathlib import Path
     from threading import Event
+    from types import TracebackType
 
     from trader.store.connection import CheckpointResult, ReaderConnection, WriterConnection
     from trader.store.migrate import SchemaFact
@@ -76,6 +78,57 @@ class SnapshotCancelledError(InterruptedError):
 
 class SnapshotDurabilityError(OSError):
     """No subsequent product-file mutation is permitted on this attempt."""
+
+
+def _finish_cleanup(primary: BaseException | None, action: Callable[[], object]) -> None:
+    """Run one retirement once, retaining its body failure and every cleanup failure."""
+    try:
+        action()
+    except BaseException as cleanup:
+        if primary is None or cleanup is primary:
+            raise
+        raise BaseExceptionGroup("operation and cleanup both failed", [primary, cleanup]) from None
+
+
+@contextmanager
+def _cleanup_after(action: Callable[[], object]) -> Iterator[None]:
+    try:
+        yield
+    except BaseException as error:
+        _finish_cleanup(error, action)
+        raise
+    else:
+        action()
+
+
+@contextmanager
+def _managed[T](manager: AbstractContextManager[T]) -> Iterator[T]:
+    """Preserve a body failure even when the original reader/snapshot exit also fails."""
+    value = manager.__enter__()
+    try:
+        yield value
+    except BaseException as error:
+        exit_args = (type(error), error, error.__traceback__)
+        _finish_cleanup(error, lambda: manager.__exit__(*exit_args))
+        raise
+    else:
+        manager.__exit__(None, None, None)
+
+
+class _Descriptor:
+    def __init__(self, fd: int) -> None:
+        self.value: int | None = fd
+
+    @property
+    def fd(self) -> int:
+        if self.value is None:
+            raise SnapshotError("descriptor already retired")
+        return self.value
+
+    def close(self) -> None:
+        fd, self.value = self.value, None
+        if fd is not None:
+            os.close(fd)
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,7 +167,7 @@ class Directory:
         if not path.is_absolute() or str(path) != os.path.realpath(path):
             raise SnapshotError("snapshot directory must be its canonical absolute path")
         self.path, self.owner_uid = path, owner_uid
-        self.fd = os.open(path, _DIRECTORY_FLAGS)
+        self._descriptor = _Descriptor(os.open(path, _DIRECTORY_FLAGS))
         try:
             # A kernel ownership lease, not a Python mutex held across I/O. Another process or
             # thread cannot run a competing snapshot/census/restore on this same directory.
@@ -124,9 +177,13 @@ class Directory:
                 raise SnapshotError("snapshot directory ownership or write permissions changed")  # noqa: TRY301 - close the opened directory fd on every refusal
             self.key = (status.st_dev, status.st_ino)
             self.check()
-        except BaseException:
-            os.close(self.fd)
+        except BaseException as error:
+            _finish_cleanup(error, self.close)
             raise
+
+    @property
+    def fd(self) -> int:
+        return self._descriptor.fd
 
     def check(self) -> None:
         held, named = os.fstat(self.fd), self.path.lstat()
@@ -138,13 +195,18 @@ class Directory:
             raise SnapshotError("snapshot directory is no longer private and canonical")
 
     def close(self) -> None:
-        os.close(self.fd)
+        self._descriptor.close()
 
     def __enter__(self) -> Self:
         return self
 
-    def __exit__(self, *_: object) -> None:
-        self.close()
+    def __exit__(
+        self,
+        _: type[BaseException] | None,
+        error: BaseException | None,
+        _traceback: TracebackType | None,
+    ) -> None:
+        _finish_cleanup(error, self.close)
 
 
 def _entry(name: str) -> None:
@@ -176,7 +238,7 @@ class SnapshotTarget:
                 not stat.S_ISREG(seen.st_mode)
                 or seen.st_nlink != 1
                 or seen.st_uid != self.directory.owner_uid
-                or stat.S_IMODE(seen.st_mode) != DATABASE_FILE_MODE
+                or seen.st_mode & _FOREIGN_WRITE
                 or seen.st_dev != self.directory.key[0]
             ):
                 raise SnapshotError("snapshot file ownership, type, links or device changed")
@@ -239,16 +301,17 @@ class DurableIO:
 def _opened(directory: Directory, name: str, *, create: bool = False) -> Iterator[SnapshotTarget]:
     _entry(name)
     directory.check()
-    fd = os.open(
-        name, _CREATE_FLAGS if create else _READ_FLAGS, DATABASE_FILE_MODE, dir_fd=directory.fd
+    owner = _Descriptor(
+        os.open(
+            name, _CREATE_FLAGS if create else _READ_FLAGS, DATABASE_FILE_MODE, dir_fd=directory.fd
+        )
     )
-    try:
+    with _cleanup_after(owner.close):
+        fd = owner.fd
         status = os.fstat(fd)
         target = SnapshotTarget(directory, name, fd, (status.st_dev, status.st_ino))
         target.check()
         yield target
-    finally:
-        os.close(fd)
 
 
 @contextmanager
@@ -258,27 +321,29 @@ def _new_file(directory: Directory, name: str, io: DurableIO) -> Iterator[Snapsh
         try:
             yield target
         except BaseException as error:
-            if not io.failed:
-                try:
-                    named = os.stat(name, dir_fd=directory.fd, follow_symlinks=False)
-                except FileNotFoundError:
-                    pass  # the fully written file was already published under its final name
-                else:
-                    if (named.st_dev, named.st_ino) != target.key:
-                        error.add_note("owned cleanup refused: temporary name changed identity")
-                    else:
-                        try:
-                            directory.check()
-                            os.unlink(name, dir_fd=directory.fd)
-                            io.sync(directory.fd)
-                        except OSError as cleanup_error:
-                            error.add_note("owned temporary cleanup failed: " + str(cleanup_error))
+            _finish_cleanup(error, lambda: _discard_unpublished(target, io))
             raise
 
 
-def _publish_new(target: SnapshotTarget, final: str, io: DurableIO) -> None:
+def _discard_unpublished(target: SnapshotTarget, io: DurableIO) -> None:
+    if io.failed:
+        return
+    try:
+        named = os.stat(target.name, dir_fd=target.directory.fd, follow_symlinks=False)
+    except FileNotFoundError:
+        return
+    if (named.st_dev, named.st_ino) != target.key:
+        raise SnapshotError("owned cleanup refused: temporary name changed identity")
+    target.directory.check()
+    io.mutation()
+    os.unlink(target.name, dir_fd=target.directory.fd)
+    io.sync(target.directory.fd)
+
+
+def _publish_new(target: SnapshotTarget, final: str, io: DurableIO, budget: SnapshotBudget) -> None:
     """Publish without overwriting an entry that appeared after the initial observation."""
     target.check()
+    budget.check()
     io.mutation()
     os.link(
         target.name,
@@ -287,8 +352,27 @@ def _publish_new(target: SnapshotTarget, final: str, io: DurableIO) -> None:
         dst_dir_fd=target.directory.fd,
         follow_symlinks=False,
     )
+    _check_published_links(target, final)
     io.mutation()
     os.unlink(target.name, dir_fd=target.directory.fd)
+
+
+def _check_published_links(target: SnapshotTarget, final: str) -> None:
+    """The two transient names must still reach the actual held inode before unlinking either."""
+    target.directory.check()
+    held = os.fstat(target.fd)
+    pending = os.stat(target.name, dir_fd=target.directory.fd, follow_symlinks=False)
+    published = os.stat(final, dir_fd=target.directory.fd, follow_symlinks=False)
+    for seen in (held, pending, published):
+        if (
+            (seen.st_dev, seen.st_ino) != target.key
+            or not stat.S_ISREG(seen.st_mode)
+            or seen.st_nlink != 2  # noqa: PLR2004 - exactly the pending and new final link
+            or seen.st_uid != target.directory.owner_uid
+            or seen.st_mode & _FOREIGN_WRITE
+            or seen.st_dev != target.directory.key[0]
+        ):
+            raise SnapshotError("published links do not both identify the held owned inode")
 
 
 def _write(fd: int, data: bytes, budget: SnapshotBudget) -> None:
@@ -335,8 +419,8 @@ def _inspect_copy(
 ) -> DailySnapshotCheck | None:
     budget.check()
     with (
-        owner.open_copy(database, _settings_at(settings, database.path)) as reader,
-        reader.snapshot(budget.check),
+        _managed(owner.open_copy(database, _settings_at(settings, database.path))) as reader,
+        _managed(reader.snapshot(budget.check)),
     ):
         if reader.query("PRAGMA quick_check") != [("ok",)]:
             raise SnapshotError("copy quick_check failed")
@@ -444,7 +528,7 @@ def create_snapshot(  # noqa: PLR0913 - explicit original source, schema, custod
             io.sync(target.fd)
             target.check()
             destination.check()
-            _publish_new(target, name, io)
+            _publish_new(target, name, io, budget)
         io.sync(destination.fd)
         with _new_file(destination, marker_pending, io) as marker_file:
             _write(marker_file.fd, encode_marker(marker), budget)
@@ -452,7 +536,7 @@ def create_snapshot(  # noqa: PLR0913 - explicit original source, schema, custod
             marker_file.check()
             destination.check()
             budget.check()
-            _publish_new(marker_file, marker_name(name), io)
+            _publish_new(marker_file, marker_name(name), io, budget)
         io.sync(destination.fd)
         return SnapshotResult(directory / name, marker)
 
@@ -530,6 +614,7 @@ def restore_snapshot(
     if settings.path.name != CORE_DB_FILENAME:
         raise SnapshotError("restore destination must be the original core.db")
     budget.check()
+    io = DurableIO()
     with (
         Directory(directory, owner_uid) as snapshots,
         Directory(settings.path.parent, owner_uid) as state,
@@ -546,8 +631,9 @@ def restore_snapshot(
             raise SnapshotError("restore publication must stay on the same filesystem")
         lock = WriterLock(settings.path, budget.clock)
         lock.acquire(create_database=False)
-        durability_failed = False
-        try:
+        with _cleanup_after(
+            lambda: sqlite_owner.release_restore_lock(lock, durability_failed=io.failed)
+        ):
             database = lock.database
             if database is None or not lock.verify_still_held():
                 raise SnapshotError("existing core.db and kernel exclusion are required")
@@ -558,15 +644,10 @@ def restore_snapshot(
                 raise MissingSnapshotHookError(
                     "original Store must checkpoint/close all SQLite sidecars"
                 )
-            return _replace_stopped(snapshots, name, marker, state, database, budget, lock)
-        except SnapshotDurabilityError:
-            durability_failed = True
-            raise
-        finally:
-            sqlite_owner.release_restore_lock(lock, durability_failed=durability_failed)
+            return _replace_stopped(snapshots, name, marker, state, database, budget, lock, io=io)
 
 
-def _replace_stopped(
+def _replace_stopped(  # noqa: PLR0913 - original file/kernel custody plus one shared poison latch
     snapshots: Directory,
     name: str,
     marker: SnapshotMarker,
@@ -574,8 +655,9 @@ def _replace_stopped(
     database: DatabaseFile,
     budget: SnapshotBudget,
     lock: WriterLock,
+    *,
+    io: DurableIO,
 ) -> Path:
-    io = DurableIO()
     staged, prior = ".core.restore-" + name, ".core.before-" + name
     with _opened(snapshots, name) as source, _new_file(state, staged, io) as replacement:
         _copy_file(source, replacement, budget)
@@ -593,6 +675,7 @@ def _replace_stopped(
             raise SnapshotError("stopped-core exclusion changed before restore publication")
         replacement.check()
         state.check()
+        budget.check()
         io.mutation()
         os.replace(staged, database.path.name, src_dir_fd=state.fd, dst_dir_fd=state.fd)
         io.sync(state.fd)

@@ -9,8 +9,10 @@ reported before any quarantine, never replaced by a permission flag or a second 
 
 from __future__ import annotations
 
+import fcntl
 import os
 import sqlite3
+from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol
 
@@ -22,16 +24,19 @@ from trader.store.snapshots import (
     Directory,
     DurableIO,
     SnapshotBudget,
-    SnapshotDurabilityError,
     SnapshotError,
+    _cleanup_after,
     _copy_file,
+    _finish_cleanup,
+    _managed,
     _new_file,
     _opened,
 )
-from trader.store.writer_lock import WriterLock
+from trader.store.writer_lock import WriterLock, lock_path_for
 from trader_domain.backup_model import market_corrupt_name
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
     from pathlib import Path
 
     from trader.store.connection import ReaderConnection
@@ -82,7 +87,10 @@ def _quick_check(
 ) -> bool:
     budget.check()
     try:
-        with owner.open_reader(settings) as reader, reader.snapshot(budget.check):
+        with (
+            _managed(owner.open_reader(settings)) as reader,
+            _managed(reader.snapshot(budget.check)),
+        ):
             return reader.query("PRAGMA quick_check") == [("ok",)]
     except sqlite3.DatabaseError as error:
         if not _corrupt(error):
@@ -121,13 +129,13 @@ def recover_market(
         return MarketRecoveryResult(rebuilt=False, quarantined=None, schema=None)
     quarantine = market_corrupt_name(now_utc_ms)
     staging_name = "." + quarantine + ".rebuild"
+    io = DurableIO()
     with Directory(settings.path.parent, owner_uid) as parent:
         if os.path.lexists(parent.path / quarantine) or os.path.lexists(parent.path / staging_name):
             raise FileExistsError("market quarantine/staging path already exists")
         lock = WriterLock(settings.path, budget.clock)
         lock.acquire(create_database=False)
-        durability_failed = False
-        try:
+        with _cleanup_after(lambda: owner.release_rebuild_lock(lock, durability_failed=io.failed)):
             if (
                 lock.database is None
                 or lock.database.key != original.key
@@ -142,32 +150,124 @@ def recover_market(
                     "original market owner must retire its sidecars first"
                 )
             budget.check()
-            os.mkdir(staging_name, mode=0o700, dir_fd=parent.fd)
-            staging = parent.path / staging_name
-            rebuilt_settings = DatabaseSettings(
-                path=staging / MARKET_DB_FILENAME,
-                synchronous=settings.synchronous,
-                busy_timeout_ms=settings.busy_timeout_ms,
-                wal_autocheckpoint_pages=settings.wal_autocheckpoint_pages,
-            )
-            schema = owner.build_staging(rebuilt_settings, budget)
-            candidate = resolve_database_file(rebuilt_settings.path, create=False)
-            if schema.database_name != MARKET_DB_FILENAME or candidate.problems():
-                raise SnapshotError("rebuilt market cache failed its original Store checks")
-            if any(os.path.lexists(path) for path in sqlite_sidecar_paths(candidate.path)):
-                raise MissingMarketRecoveryHookError(
-                    "rebuilt market owner did not close/retire its sidecars"
+            with _staging_directory(parent, staging_name, owner_uid, io, budget) as prepared:
+                rebuilt_settings = DatabaseSettings(
+                    path=prepared.path / MARKET_DB_FILENAME,
+                    synchronous=settings.synchronous,
+                    busy_timeout_ms=settings.busy_timeout_ms,
+                    wal_autocheckpoint_pages=settings.wal_autocheckpoint_pages,
                 )
-            with Directory(staging, owner_uid) as prepared:
-                _publish_market(parent, prepared, original, quarantine, lock, budget)
+                schema = owner.build_staging(rebuilt_settings, budget)
+                candidate = resolve_database_file(rebuilt_settings.path, create=False)
+                if schema.database_name != MARKET_DB_FILENAME or candidate.problems():
+                    raise SnapshotError("rebuilt market cache failed its original Store checks")
+                if any(os.path.lexists(path) for path in sqlite_sidecar_paths(candidate.path)):
+                    raise MissingMarketRecoveryHookError(
+                        "rebuilt market owner did not close/retire its sidecars"
+                    )
+                _publish_market(parent, prepared, original, quarantine, lock, budget, io)
             return MarketRecoveryResult(
                 rebuilt=True, quarantined=parent.path / quarantine, schema=schema
             )
-        except SnapshotDurabilityError:
-            durability_failed = True
-            raise
-        finally:
-            owner.release_rebuild_lock(lock, durability_failed=durability_failed)
+
+
+@contextmanager
+def _staging_directory(
+    parent: Directory, name: str, owner_uid: int, io: DurableIO, budget: SnapshotBudget
+) -> Iterator[Directory]:
+    parent.check()
+    budget.check()
+    io.mutation()
+    os.mkdir(name, mode=0o700, dir_fd=parent.fd)
+    created = os.stat(name, dir_fd=parent.fd, follow_symlinks=False)
+    expected = (created.st_dev, created.st_ino)
+    try:
+        prepared = Directory(parent.path / name, owner_uid)
+    except BaseException as error:
+        _finish_cleanup(error, lambda: _remove_empty_staging(parent, name, expected, io))
+        raise
+    try:
+        yield prepared
+    except BaseException as error:
+        if io.failed:
+            error.add_note("retained owned staging after failed fsync: " + str(prepared.path))
+        _finish_cleanup(error, lambda: _retire_staging(parent, name, prepared, io))
+        raise
+    else:
+        _retire_staging(parent, name, prepared, io)
+
+
+def _remove_empty_staging(
+    parent: Directory, name: str, expected: tuple[int, int], io: DurableIO
+) -> None:
+    if io.failed:
+        return
+    parent.check()
+    current = os.stat(name, dir_fd=parent.fd, follow_symlinks=False)
+    if (current.st_dev, current.st_ino) != expected:
+        raise SnapshotError("staging cleanup refused a changed directory identity")
+    io.mutation()
+    os.rmdir(name, dir_fd=parent.fd)  # refuses any foreign/nested content; never recursive
+    io.sync(parent.fd)
+
+
+def _retire_staging(parent: Directory, name: str, prepared: Directory, io: DurableIO) -> None:
+    errors: list[BaseException] = []
+    if not io.failed:
+        try:
+            _retire_staging_files(prepared, io)
+        except BaseException as error:  # noqa: BLE001 - collect every cleanup error and raise below
+            errors.append(error)
+    try:
+        prepared.close()
+    except BaseException as error:  # noqa: BLE001 - keep close failure alongside earlier cleanup errors
+        errors.append(error)
+    if not io.failed:
+        try:
+            _remove_empty_staging(parent, name, prepared.key, io)
+        except BaseException as error:  # noqa: BLE001 - preserve all independent cleanup failures
+            errors.append(error)
+    if errors:
+        errors[0].add_note("staging cleanup path: " + str(prepared.path))
+        raise BaseExceptionGroup("market staging cleanup failed", errors)
+
+
+def _retire_staging_files(prepared: Directory, io: DurableIO) -> None:
+    """Only this private build's regular owned DB/sidecars/lock, after its owner retired."""
+    prepared.check()
+    path = prepared.path / MARKET_DB_FILENAME
+    names = [MARKET_DB_FILENAME, *(sidecar.name for sidecar in sqlite_sidecar_paths(path))]
+    lock_name = lock_path_for(path).name
+    if os.path.lexists(prepared.path / lock_name):
+        with _opened(prepared, lock_name) as held:
+            fcntl.flock(held.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _unlink_staging_files(prepared, names, io)
+            held.check()
+            io.mutation()
+            os.unlink(lock_name, dir_fd=prepared.fd)
+    else:
+        _unlink_staging_files(prepared, names, io)
+    io.sync(prepared.fd)
+
+
+def _unlink_staging_files(prepared: Directory, names: list[str], io: DurableIO) -> None:
+    errors: list[BaseException] = []
+    for name in names:
+        if io.failed:
+            break
+        try:
+            os.stat(name, dir_fd=prepared.fd, follow_symlinks=False)
+        except FileNotFoundError:
+            continue
+        try:
+            with _opened(prepared, name) as target:
+                target.check()
+                io.mutation()
+                os.unlink(name, dir_fd=prepared.fd)
+        except BaseException as error:  # noqa: BLE001 - retire other owned FDs, then raise the group
+            errors.append(error)
+    if errors:
+        raise BaseExceptionGroup("owned market staging files could not retire", errors)
 
 
 def _publish_market(
@@ -177,6 +277,7 @@ def _publish_market(
     quarantine: str,
     lock: WriterLock,
     budget: SnapshotBudget,
+    io: DurableIO,
 ) -> None:
     """All old sidecars are absent; preserve the bad file before installing the checked cache."""
     budget.check()
@@ -184,7 +285,6 @@ def _publish_market(
     prepared.check()
     if original.problems() or not lock.verify_still_held():
         raise SnapshotError("market exclusion changed before publication")
-    io = DurableIO()
     # Preserve exact corrupt bytes before replacement. Copying to the quarantine name first,
     # instead of removing main first, avoids a crash prefix with no market.db. It is never a
     # financial writer and never discards a WAL: original sidecars were already retired.
@@ -200,6 +300,7 @@ def _publish_market(
     prepared.check()
     if not lock.verify_still_held():
         raise SnapshotError("market exclusion changed after quarantine")
+    budget.check()
     io.mutation()
     os.replace(MARKET_DB_FILENAME, original.path.name, src_dir_fd=prepared.fd, dst_dir_fd=parent.fd)
     io.sync(parent.fd)

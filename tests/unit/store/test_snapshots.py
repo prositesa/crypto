@@ -12,9 +12,11 @@ import errno
 import os
 import signal
 import sqlite3
+import stat
 import sys
+from pathlib import Path
 from threading import Event
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
@@ -32,6 +34,7 @@ from trader.store.snapshots import (
     MissingSnapshotHookError,
     SnapshotBudget,
     SnapshotCancelledError,
+    SnapshotDeadlineError,
     SnapshotDurabilityError,
     SnapshotError,
     SnapshotSQLiteOwner,
@@ -40,14 +43,12 @@ from trader.store.snapshots import (
     restore_snapshot,
     verify_snapshot,
 )
+from trader.store.writer_lock import WriterLock
 from trader_domain.backup_model import SnapshotKind, SnapshotMarkerError, marker_name, snapshot_name
 from trader_domain.clock import NS_PER_MS, ManualClock
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
-    from pathlib import Path
-
-    from trader.store.writer_lock import WriterLock
 
 _CREATED_MS = 1_794_443_400_123
 
@@ -121,6 +122,57 @@ def _budget(clock: ManualClock) -> SnapshotBudget:
     return SnapshotBudget(
         clock, clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS, Event()
     )
+
+
+def _leaves(error: BaseException) -> list[BaseException]:
+    if isinstance(error, BaseExceptionGroup):
+        return [leaf for part in error.exceptions for leaf in _leaves(part)]
+    return [error]
+
+
+def _release_fixture_lock_without_record(lock: WriterLock) -> None:
+    """Fixture-only physical FD retirement; the missing production public hook is not claimed."""
+    fd = lock._fd  # Actual fixture kernel lease; no production hook is implied.
+    lock._fd = None  # Retire once without touching the diagnostic record.
+    if fd is not None:
+        os.close(fd)
+
+
+class SyncThenCloseFault:
+    """Inject one real sync error plus actual-close-then-report error; trace later mutations."""
+
+    def __init__(self, patch: pytest.MonkeyPatch, target: Callable[[str], bool]) -> None:
+        self.failed_fd: int | None = None
+        self.close_reported = False
+        self.after_failure: list[str] = []
+        sync, close = os.fsync, os.close
+
+        def fail_sync(fd: int) -> None:
+            if self.failed_fd is None and target(str(Path(f"/proc/self/fd/{fd}").readlink())):
+                self.failed_fd = fd
+                raise OSError(errno.EIO, "primary snapshot sync EIO")
+            if self.failed_fd is not None:
+                self.after_failure.append("fsync")
+            sync(fd)
+
+        def close_then_report(fd: int) -> None:
+            close(fd)
+            if fd == self.failed_fd and not self.close_reported:
+                self.close_reported = True
+                raise OSError(errno.EIO, "secondary actual-close EIO")
+
+        def trace(name: str, action: Callable[..., Any]) -> Callable[..., Any]:
+            def call(*args: Any, **kwargs: Any) -> Any:
+                if self.failed_fd is not None:
+                    self.after_failure.append(name)
+                return action(*args, **kwargs)
+
+            return call
+
+        for name in ("write", "ftruncate", "link", "unlink", "replace", "mkdir", "rmdir"):
+            patch.setattr(os, name, trace(name, getattr(os, name)))
+        patch.setattr(os, "fsync", fail_sync)
+        patch.setattr(os, "close", close_then_report)
 
 
 def _source(path: Path) -> tuple[Store, DatabaseSettings, SchemaFact, ManualClock]:
@@ -438,3 +490,272 @@ raise RuntimeError('SIGKILL control did not execute')
     destination = tmp_path / "daily"
     assert not (destination / marker_name(snapshot_name(SnapshotKind.DAILY, _CREATED_MS))).exists()
     assert len(list(destination.iterdir())) == 1
+
+
+def test_actual_0600_source_and_umask_077_outputs_remain_usable(
+    source: tuple[Store, DatabaseSettings, SchemaFact, ManualClock], tmp_path: Path
+) -> None:
+    _, settings, schema, clock = source
+    settings.path.chmod(0o600)
+    previous = os.umask(0o077)
+    try:
+        path = _create(source, tmp_path / "private-daily")
+    finally:
+        os.umask(previous)
+    assert stat.S_IMODE(settings.path.stat().st_mode) == 0o600
+    assert stat.S_IMODE(path.stat().st_mode) == 0o600
+    assert stat.S_IMODE((path.parent / marker_name(path.name)).stat().st_mode) == 0o600
+    with Directory(path.parent, os.getuid()) as directory:
+        assert (
+            verify_snapshot(
+                directory=directory,
+                name=path.name,
+                settings=settings,
+                expected_schema=schema,
+                budget=_budget(clock),
+                sqlite_owner=SQLiteFixtureOwner(),
+            ).name
+            == path.name
+        )
+
+
+def test_restore_sync_and_actual_close_errors_keep_poison_and_release_the_real_lock(
+    source: tuple[Store, DatabaseSettings, SchemaFact, ManualClock],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    path = _create(source, tmp_path / "daily")
+    store, settings, schema, clock = source
+    store.close()
+    before = settings.path.read_bytes()
+
+    class RecordingOwner(SQLiteFixtureOwner):
+        def __init__(self) -> None:
+            super().__init__()
+            self.flags: list[bool] = []
+
+        def release_restore_lock(self, lock: WriterLock, *, durability_failed: bool) -> None:
+            self.flags.append(durability_failed)
+            _release_fixture_lock_without_record(lock)
+            assert not lock.held
+
+    owner = RecordingOwner()
+    with monkeypatch.context() as patch:
+        trace = SyncThenCloseFault(patch, lambda name: ".core.restore-" in name)
+        with pytest.raises(BaseExceptionGroup) as refused:
+            restore_snapshot(
+                directory=path.parent,
+                name=path.name,
+                settings=settings,
+                expected_schema=schema,
+                owner_uid=os.getuid(),
+                budget=_budget(clock),
+                sqlite_owner=owner,
+            )
+    errors = _leaves(refused.value)
+    assert any(isinstance(error, SnapshotDurabilityError) for error in errors)
+    assert any("secondary actual-close EIO" in str(error) for error in errors)
+    assert owner.flags == [True]
+    assert trace.close_reported
+    assert trace.after_failure == []
+    assert settings.path.read_bytes() == before
+    assert trace.failed_fd is not None
+    with pytest.raises(OSError, match=os.strerror(errno.EBADF)) as retired:
+        os.fstat(trace.failed_fd)
+    assert retired.value.errno == errno.EBADF
+
+
+def test_reader_body_and_actual_reader_close_errors_are_both_visible(
+    source: tuple[Store, DatabaseSettings, SchemaFact, ManualClock],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    path = _create(source, tmp_path / "daily")
+    _, settings, schema, clock = source
+    original_query, original_close = ReaderConnection.query, ReaderConnection.close
+    closed: list[ReaderConnection] = []
+
+    def fail_query(reader: ReaderConnection, sql: str, params: Any = ()) -> Any:
+        if sql == "PRAGMA quick_check":
+            raise SnapshotError("primary copy read failure")
+        return original_query(reader, sql, params)
+
+    def close_then_error(reader: ReaderConnection) -> None:
+        original_close(reader)
+        closed.append(reader)
+        raise OSError(errno.EIO, "secondary reader close EIO")
+
+    with Directory(path.parent, os.getuid()) as directory, monkeypatch.context() as patch:
+        patch.setattr(ReaderConnection, "query", fail_query)
+        patch.setattr(ReaderConnection, "close", close_then_error)
+        with pytest.raises(BaseExceptionGroup) as refused:
+            verify_snapshot(
+                directory=directory,
+                name=path.name,
+                settings=settings,
+                expected_schema=schema,
+                budget=_budget(clock),
+                sqlite_owner=SQLiteFixtureOwner(),
+            )
+    assert any("primary copy read failure" in str(error) for error in _leaves(refused.value))
+    assert any("secondary reader close EIO" in str(error) for error in _leaves(refused.value))
+    assert len(closed) == 1
+    assert closed[0].closed
+
+
+def test_directory_body_and_actual_close_errors_preserve_both_and_close_once(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    directory = Directory(tmp_path, os.getuid())
+    descriptor, close = directory.fd, os.close
+    calls: list[int] = []
+
+    def close_then_error(fd: int) -> None:
+        close(fd)
+        calls.append(fd)
+        raise OSError(errno.EIO, "directory close EIO")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "close", close_then_error)
+        with pytest.raises(BaseExceptionGroup) as refused, directory:
+            raise SnapshotError("primary directory body failure")
+        directory.close()
+    assert calls == [descriptor]
+    assert len(_leaves(refused.value)) == 2
+    with pytest.raises(OSError, match=os.strerror(errno.EBADF)) as retired:
+        os.fstat(descriptor)
+    assert retired.value.errno == errno.EBADF
+
+
+@pytest.mark.parametrize("cancel", [False, True], ids=["deadline", "cancel"])
+def test_final_restore_lock_recheck_cannot_extend_or_ignore_the_original_budget(
+    source: tuple[Store, DatabaseSettings, SchemaFact, ManualClock],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    cancel: bool,
+) -> None:
+    path = _create(source, tmp_path / "daily")
+    store, settings, schema, clock = source
+    store.close()
+    before = settings.path.read_bytes()
+    budget = _budget(clock)
+    deadline = budget.deadline_ns
+    verify = WriterLock.verify_still_held
+    prior = settings.path.parent / (".core.before-" + path.name)
+
+    def expire_at_final_check(lock: WriterLock) -> bool:
+        result = verify(lock)
+        if prior.exists():
+            if cancel:
+                budget.cancellation.set()
+            else:
+                clock.advance_ns(FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS)
+        return result
+
+    with monkeypatch.context() as patch:
+        patch.setattr(WriterLock, "verify_still_held", expire_at_final_check)
+        with pytest.raises(SnapshotCancelledError if cancel else SnapshotDeadlineError):
+            restore_snapshot(
+                directory=path.parent,
+                name=path.name,
+                settings=settings,
+                expected_schema=schema,
+                owner_uid=os.getuid(),
+                budget=budget,
+                sqlite_owner=SQLiteFixtureOwner(),
+            )
+    assert budget.deadline_ns == deadline
+    assert settings.path.read_bytes() == before
+    assert prior.read_bytes() == before
+    assert not (settings.path.parent / (".core.restore-" + path.name)).exists()
+
+
+def test_copy_sync_followed_by_an_expiring_final_identity_check_does_not_publish(
+    source: tuple[Store, DatabaseSettings, SchemaFact, ManualClock],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _, _, _, clock = source
+    sync, check = os.fsync, SnapshotTarget.check
+    synced: set[int] = set()
+    expired = False
+
+    def record_sync(fd: int) -> None:
+        sync(fd)
+        if str(Path(f"/proc/self/fd/{fd}").readlink()).endswith(".pending"):
+            synced.add(fd)
+
+    def expire_after_identity(target: SnapshotTarget) -> os.stat_result:
+        nonlocal expired
+        result = check(target)
+        if target.fd in synced and not expired:
+            expired = True
+            clock.advance_ns(FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS)
+        return result
+
+    destination = tmp_path / "daily"
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "fsync", record_sync)
+        patch.setattr(SnapshotTarget, "check", expire_after_identity)
+        with pytest.raises(SnapshotDeadlineError):
+            _create(source, destination)
+    assert expired
+    assert list(destination.iterdir()) == []
+
+
+@pytest.mark.parametrize("phase", ["database", "marker"])
+def test_pending_path_swap_inside_actual_link_never_publishes_a_mismatched_complete(
+    source: tuple[Store, DatabaseSettings, SchemaFact, ManualClock],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    phase: str,
+) -> None:
+    destination = tmp_path / "daily"
+    link, check = os.link, SnapshotTarget.check
+    name = snapshot_name(SnapshotKind.DAILY, _CREATED_MS)
+    final = name if phase == "database" else marker_name(name)
+    seen: set[int] = set()
+
+    def remember(target: SnapshotTarget) -> os.stat_result:
+        seen.add(target.fd)
+        return check(target)
+
+    def swap_then_link(src: str, dst: str, **kwargs: Any) -> None:
+        if dst == final:
+            directory_fd = kwargs["src_dir_fd"]
+            os.rename(src, "held-original-A", src_dir_fd=directory_fd, dst_dir_fd=directory_fd)
+            fd = os.open(src, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=directory_fd)
+            try:
+                os.write(fd, b"unexpected B")
+            finally:
+                os.close(fd)
+        link(src, dst, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "link", swap_then_link)
+        patch.setattr(SnapshotTarget, "check", remember)
+        with pytest.raises(BaseExceptionGroup) as refused:
+            _create(source, destination)
+    assert any("held owned inode" in str(error) for error in _leaves(refused.value))
+    assert (destination / final).read_bytes() == b"unexpected B"
+    pending = "." + name + (".pending" if phase == "database" else ".marker-pending")
+    assert (destination / pending).read_bytes() == b"unexpected B"
+    assert (destination / "held-original-A").exists()
+    _, settings, schema, clock = source
+    with (
+        Directory(destination, os.getuid()) as directory,
+        pytest.raises(FileNotFoundError if phase == "database" else SnapshotError),
+    ):
+        verify_snapshot(
+            directory=directory,
+            name=name,
+            settings=settings,
+            expected_schema=schema,
+            budget=_budget(clock),
+            sqlite_owner=SQLiteFixtureOwner(),
+        )
+    for descriptor in seen:
+        with pytest.raises(OSError, match=os.strerror(errno.EBADF)) as retired:
+            os.fstat(descriptor)
+        assert retired.value.errno == errno.EBADF

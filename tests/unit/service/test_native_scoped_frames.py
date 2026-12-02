@@ -147,3 +147,71 @@ def test_original_scope_and_generation_gate_the_existing_hub() -> None:
             await scenario()
 
     asyncio.run(bounded())
+
+
+def test_new_generation_invalidates_an_already_queued_old_frame() -> None:
+    async def scenario() -> None:
+        rig = recon_rig(protect=False, entry_seed="flat")
+        hub = StreamHub(MemoryOpener(MemoryLink()), rig.clock)
+        venue, segment = VenueId.BINANCE, ContractVenue.USD_M
+        sub = hub.subscribe_session(venue, segment)
+        hub._pending[venue] = 1.0
+        hub._dispatch(*decode_relay_item(item({"attached": "BINANCE"})))
+        hub._scoped_requested.add(venue)
+        hub._dispatch(*decode_relay_item(item({"scoped": "BINANCE"})))
+        hub._session_requested.add((venue, segment))
+        hub._dispatch(
+            *decode_relay_item(
+                item(
+                    {
+                        "venue": "BINANCE",
+                        "segment": "USD_M",
+                        "state": "LIVE",
+                        "generation": 1,
+                        "seq": 1,
+                    }
+                )
+            )
+        )
+        assert await sub.get() == HubSignal(opened=True)
+        text = order_frame(1)
+        hub._dispatch(
+            *decode_relay_item(
+                item(
+                    {
+                        "venue": "BINANCE",
+                        "segment": "USD_M",
+                        "generation": 1,
+                        "frame": text,
+                        "seq": 2,
+                    }
+                )
+            )
+        )
+        hub._dispatch(
+            *decode_relay_item(
+                item(
+                    {
+                        "venue": "BINANCE",
+                        "segment": "USD_M",
+                        "state": "LIVE",
+                        "generation": 2,
+                        "seq": 3,
+                    }
+                )
+            )
+        )
+        old = await sub.get()
+        assert isinstance(old, StreamItem)
+        assert old.text == text
+        assert old.generation == 1
+        assert sub.dequeued_revision < sub.revision
+        assert await sub.get() == HubSignal(opened=True)
+        sub.close()
+        hub.close()
+
+    async def bounded() -> None:
+        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+            await scenario()
+
+    asyncio.run(bounded())

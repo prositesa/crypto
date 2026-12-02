@@ -372,7 +372,7 @@ class RelayedUserStream:
             # A GAP is not proof that the original private session has reopened.
             self._session_connected = False
             if request_snapshot:
-                self._hub._request_session(self._venue, self._scope.segment)  # noqa: SLF001 -- Re-observe this same original session.
+                self._subscription.request_session()
             return (*released, self._tag(lost))
         return (
             *released,

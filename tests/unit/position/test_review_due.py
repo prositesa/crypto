@@ -18,7 +18,6 @@ from tests.unit.risk.support import TRADE_ID, ULID_B
 from trader.plans.review import (
     DAY_NS,
     EVENT_DEDUPE_NS,
-    TIME_STOP_NOTICE_NS,
     PreparedReview,
     ReviewBatch,
     ReviewDelivery,
@@ -273,7 +272,7 @@ def test_time_stop_notice_wakes_at_fifteen_minutes_and_only_once() -> None:
         queue, clock, _, producer, sink = _queue()
         position = _position(fast=False)
         await queue.observe(position, sequence=0)
-        clock.now = position.state.hard_deadline_ns - TIME_STOP_NOTICE_NS - 1
+        clock.now = position.state.hard_deadline_ns - (15 * 60 * 1_000_000_000) - 1
         assert await queue.run_once(producer, sink) is None
         clock.now += 1
         assert await queue.run_once(producer, sink) is not None
@@ -528,7 +527,7 @@ def test_notice_uses_existing_effective_expiry_deadline_instead_of_later_state_d
         position = replace(position, profile=profile, state=start_state(profile, fill_ns=FILL_NS))
         assert position.state.hard_deadline_ns > expiry
         await queue.observe(position, sequence=0)
-        clock.now = expiry - TIME_STOP_NOTICE_NS - 1
+        clock.now = expiry - (15 * 60 * 1_000_000_000) - 1
         assert await queue.run_once(producer, sink) is None
         clock.now += 1
         batch = await queue.run_once(producer, sink)

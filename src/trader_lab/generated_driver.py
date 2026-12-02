@@ -250,6 +250,11 @@ class GeneratedCaseDriver:
     def _checkpoint(self) -> None:
         self.runner.checkpoint(self._completed)
 
+    @property
+    def completed(self) -> tuple[KernelResult, ...]:
+        """The exact completed original cases, also retained if input cleanup fails."""
+        return self._completed
+
     def snapshot(self) -> GeneratedDriverSnapshot:
         return GeneratedDriverSnapshot(
             tuple((p, self._sources[p].snapshot()) for p in PROFILES),

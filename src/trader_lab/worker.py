@@ -1,4 +1,4 @@
-"""The bounded recorded-kernel worker, with actual observations and incomplete output.
+"""The bounded recorded/generated worker, retaining actual observations and partial outputs.
 
 The privileged launcher supplies already-open descriptors, identities, resource ceilings
 and both original UTC/current-execution monotonic deadlines. This module does not create
@@ -15,7 +15,9 @@ from collections.abc import Callable
 
 from pydantic import TypeAdapter
 
+from trader_domain.canonical_json import loads_strict
 from trader_domain.clock import Clock
+from trader_domain.lab_input import GeneratedJobInput, decode_generated_job
 from trader_domain.lab_spec import JobSpec
 from trader_domain.lab_worker import (
     LimitName,
@@ -28,8 +30,20 @@ from trader_domain.lab_worker import (
     WorkerStatus,
 )
 from trader_lab.finance import ReferenceFinanceSnapshot
+from trader_lab.generated_driver import (
+    GeneratedAllocation,
+    GeneratedDriverSnapshot,
+    GeneratedExecution,
+)
+from trader_lab.generated_inputs import bind_generated_inputs
+from trader_lab.generated_job import (
+    configured_event_archive_root,
+    decode_generated_finance,
+    execute_generated_job,
+)
 from trader_lab.job import (
     RecordedExecution,
+    ValidatedRecordedJob,
     decode_recorded_job,
     execute_recorded_job,
     recorded_wire,
@@ -124,13 +138,68 @@ def _read_job(request: WorkerRequest, checkpoint: Callable[[], None]) -> JobSpec
     return job
 
 
+def _decode_job_input(
+    recipe: bytes, job: JobSpec, request: WorkerRequest
+) -> ValidatedRecordedJob | GeneratedJobInput:
+    if hashlib.sha256(recipe).hexdigest() != request.recipe_sha256:
+        raise ValueError("recipe bytes differ from the independently admitted input hash")
+    body = loads_strict(recipe)
+    kind = body.get("format") if isinstance(body, dict) else None
+    generated = kind == "P12_GENERATED_V1"
+    del body, kind
+    if generated:
+        return decode_generated_job(
+            recipe,
+            expected_sha256=request.recipe_sha256,
+            expected_job=job,
+            max_bytes=request.max_recipe_bytes,
+        )
+    return decode_recorded_job(
+        recipe,
+        expected_sha256=request.recipe_sha256,
+        expected_job=job,
+        max_bytes=request.max_recipe_bytes,
+        max_events=request.max_events,
+        max_cases=request.max_cases,
+    )
+
+
+def _generated_allocation(packet: GeneratedJobInput, request: WorkerRequest) -> GeneratedAllocation:
+    if (
+        not packet.archive_max_line_bytes
+        <= packet.archive_max_file_bytes
+        <= packet.archive_cache_bytes
+        <= request.resources.address_space_bytes
+        or request.max_financial_boundaries is None
+    ):
+        raise ValueError("generated archive and financial allocations require original admission")
+    return GeneratedAllocation(
+        max_events=request.max_events,
+        max_projections=packet.max_projections,
+        max_plans=packet.max_plans,
+        max_rule_observations=packet.max_rule_observations,
+        max_setups=packet.max_setups,
+        max_cases=request.max_cases,
+    )
+
+
+def _execution_wire(execution: RecordedExecution | GeneratedExecution | None) -> str | None:
+    if execution is None:
+        return None
+    if isinstance(execution, RecordedExecution):
+        return recorded_wire(TypeAdapter(RecordedExecution), execution)
+    return recorded_wire(TypeAdapter(GeneratedExecution), execution)
+
+
 def run_worker(request: WorkerRequest, clock: Clock, cancelled: Callable[[], bool]) -> WorkerOutput:
     """Execute real sibling kernels and retain actual completed observations on every outcome."""
     observed: ObservedResources | None = None
-    execution: RecordedExecution | None = None
+    execution: RecordedExecution | GeneratedExecution | None = None
     completed: tuple[KernelResult, ...] = ()
     recorded: RecordedPlanReplay | None = None
     finance: tuple[ReferenceFinanceSnapshot, ...] = ()
+    generated: GeneratedDriverSnapshot | None = None
+    runner: BacktestRunner | None = None
     job_verified = recipe_verified = False
     status: WorkerStatus = "INCOMPLETE"
     phase: WorkerPhase = "OBSERVE"
@@ -149,15 +218,13 @@ def run_worker(request: WorkerRequest, clock: Clock, cancelled: Callable[[], boo
             lambda: _checkpoint(request, clock, cancelled),
         )
         phase = "DECODE"
-        value = decode_recorded_job(
-            recipe,
-            expected_sha256=request.recipe_sha256,
-            expected_job=job,
-            max_bytes=request.max_recipe_bytes,
-            max_events=request.max_events,
-            max_cases=request.max_cases,
-        )
+        value = _decode_job_input(recipe, job, request)
         recipe_verified = True
+        finance_input = (
+            decode_generated_finance(value)
+            if isinstance(value, GeneratedJobInput)
+            else value.finance
+        )
         runner = BacktestRunner(
             job,
             request.mode,
@@ -167,28 +234,47 @@ def run_worker(request: WorkerRequest, clock: Clock, cancelled: Callable[[], boo
             deadline_mono_ns=request.deadline_mono_ns,
             deadline_utc_ns=request.deadline_utc_ns,
             cancelled=cancelled,
-            finance=value.finance,
+            finance=finance_input,
             financial_boundary_limit=request.max_financial_boundaries,
         )
         phase = "EXECUTE"
-        execution = execute_recorded_job(value, runner)
-        completed, recorded = execution.replay.cases, execution.recorded
+        if isinstance(value, GeneratedJobInput):
+            allocation = _generated_allocation(value, request)
+            bindings = bind_generated_inputs(value, runner, checkpoint=runner.checkpoint)
+            execution = execute_generated_job(
+                value,
+                runner,
+                bindings,
+                archive_root=configured_event_archive_root(),
+                allocation=allocation,
+                archive_max_file_bytes=value.archive_max_file_bytes,
+                archive_max_line_bytes=value.archive_max_line_bytes,
+            )
+            generated = execution.generated
+        else:
+            execution = execute_recorded_job(value, runner)
+            recorded = execution.recorded
+        completed = execution.replay.cases
         finance = execution.replay.financial
         runner.checkpoint(completed, recorded)
-    except RunnerCancelledError as error:
-        status, completed, recorded = "CANCELLED", error.completed, error.recorded
-        finance = error.finance
-        error_type = type(error).__name__
-    except RunnerDeadlineError as error:
-        status, completed, recorded = "TIMED_OUT", error.completed, error.recorded
-        finance = error.finance
-        error_type = type(error).__name__
-    except RunnerExecutionError as error:
-        status, completed, recorded = "ERROR", error.completed, error.recorded
-        finance = error.finance
-        error_type = type(error.cause).__name__
+    except (RunnerCancelledError, RunnerDeadlineError, RunnerExecutionError) as error:
+        status = (
+            "CANCELLED"
+            if isinstance(error, RunnerCancelledError)
+            else "TIMED_OUT"
+            if isinstance(error, RunnerDeadlineError)
+            else "ERROR"
+        )
+        completed, recorded, finance = error.completed, error.recorded, error.finance
+        if isinstance(error.generated, GeneratedDriverSnapshot):
+            generated = error.generated
+        error_type = type(
+            error.cause if isinstance(error, RunnerExecutionError) else error
+        ).__name__
     except Exception as error:  # noqa: BLE001 -- One process boundary; the real type remains visible.
         status, error_type = "ERROR", type(error).__name__
+        if runner is not None and runner.finance is not None:
+            finance = runner.finance.snapshots()
     return WorkerOutput(
         job_sha256=request.job_sha256,
         recipe_sha256=request.recipe_sha256,
@@ -200,9 +286,7 @@ def run_worker(request: WorkerRequest, clock: Clock, cancelled: Callable[[], boo
         job_verified=job_verified,
         recipe_verified=recipe_verified,
         resources=observed,
-        execution_wire=None
-        if execution is None
-        else recorded_wire(TypeAdapter(RecordedExecution), execution),
+        execution_wire=_execution_wire(execution),
         completed_cases_wire=recorded_wire(TypeAdapter(tuple[KernelResult, ...]), completed),
         recorded_plans_wire=None
         if recorded is None
@@ -212,4 +296,7 @@ def run_worker(request: WorkerRequest, clock: Clock, cancelled: Callable[[], boo
         finance_wire=None
         if not finance
         else recorded_wire(TypeAdapter(tuple[ReferenceFinanceSnapshot, ...]), finance),
+        generated_wire=None
+        if generated is None
+        else recorded_wire(TypeAdapter(GeneratedDriverSnapshot), generated),
     )

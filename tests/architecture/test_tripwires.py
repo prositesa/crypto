@@ -3774,3 +3774,24 @@ def test_si7_local_sql_row_cannot_hide_another_delete_context(fault: str) -> Non
     assert changed != source
     with pytest.raises((AssertionError, StopIteration)):
         _assert_si7_local_sql_context(changed)
+
+
+@pytest.mark.parametrize("package", ["trader/positions", "trader/labdata"])
+@pytest.mark.parametrize(
+    "source",
+    [
+        "import urllib.request",
+        "from urllib import request",
+        "import urllib.robotparser",
+        "from urllib import robotparser",
+    ],
+)
+def test_pure_url_parsing_does_not_open_a_network_client(package: str, source: str) -> None:
+    findings = scan_scope_law(ast.parse(source), f"src/{package}/network_fixture.py")
+    assert any(item.rule == "SCOPE-NET" for item in findings)
+
+
+@pytest.mark.parametrize("package", ["trader/positions", "trader/labdata"])
+def test_pure_url_parsing_stays_available_at_the_l0_boundary(package: str) -> None:
+    source = "from urllib.parse import urlparse\nparsed = urlparse('https://example.test/path')\n"
+    assert scan_scope_law(ast.parse(source), f"src/{package}/parse_fixture.py") == []

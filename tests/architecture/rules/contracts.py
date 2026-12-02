@@ -197,6 +197,8 @@ class ContractSpec:
 
 
 P11_FRONTIER_SOURCES = frozenset({"trader.positions", "trader.positions.**"})
+# Native import-linter models external package roots only. Pure urllib.parse stays
+# available; the existing SCOPE-NET AST rule rejects the actual urllib clients.
 P11_POSITIONS_FORBIDDEN = frozenset(
     {
         "trader.adapters",
@@ -236,8 +238,6 @@ P11_POSITIONS_FORBIDDEN = frozenset(
         "_ssl",
         "httpx2",
         "requests",
-        "urllib.request",
-        "urllib.robotparser",
         "http",
         "websockets",
         "subprocess",
@@ -266,8 +266,6 @@ P12_LABDATA_FORBIDDEN = frozenset(
         "trader.recon",
         "trader_dash",
         "win32crypt",
-        "urllib.request",
-        "urllib.robotparser",
         "trader.positions",
         "urllib3",
         "trader.tools",

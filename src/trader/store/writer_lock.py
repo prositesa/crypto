@@ -448,6 +448,17 @@ class WriterLock:
         finally:
             self._unlock_and_close(fd)
 
+    def release_after_durability_failure(self) -> None:
+        """Retire only the retained kernel FD after failed disk synchronization.
+
+        The diagnostic record stays unchanged: no truncate, write, fsync, renewal,
+        replacement or lock takeover is attempted. Closing this owned description
+        releases the kernel flock. Normal release() keeps its existing behavior.
+        """
+        fd, self._fd = self._fd, None
+        if fd is not None:
+            os.close(fd)
+
     @staticmethod
     def _unlock_and_close(fd: int) -> None:
         """Unlock (best effort: closing the last descriptor releases it anyway) and close."""

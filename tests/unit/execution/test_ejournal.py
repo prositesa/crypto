@@ -781,3 +781,204 @@ def test_only_this_chains_non_db_claim_is_served_from_the_chain(tmp_path: Path) 
     finally:
         journal.close()
         owner.close()
+
+
+class _SyncCancelled(BaseException):
+    """An interruption outside the ordinary Exception hierarchy."""
+
+
+def _leaf_errors(error: BaseException) -> tuple[BaseException, ...]:
+    if isinstance(error, BaseExceptionGroup):
+        return tuple(leaf for child in error.exceptions for leaf in _leaf_errors(child))
+    return (error,)
+
+
+@pytest.mark.parametrize(
+    "stage", ["active_file", "active_directory", "new_spare", "spares_directory", "promoted_spare"]
+)
+@pytest.mark.parametrize("error_code", [errno.ENOSPC, errno.EDQUOT, errno.EIO])
+def test_constructor_sync_failure_is_terminal_and_retires_every_owned_descriptor(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stage: str, error_code: int
+) -> None:
+    _constructor_sync_failure(tmp_path, monkeypatch, stage, OSError(error_code, "sync failed"))
+
+
+@pytest.mark.parametrize(
+    "stage", ["active_file", "active_directory", "new_spare", "spares_directory", "promoted_spare"]
+)
+def test_constructor_sync_cancellation_retires_every_owned_descriptor(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stage: str
+) -> None:
+    _constructor_sync_failure(tmp_path, monkeypatch, stage, _SyncCancelled("cancelled"))
+
+
+def test_constructor_preserves_cancellation_and_every_cleanup_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _constructor_sync_failure(
+        tmp_path, monkeypatch, "active_file", _SyncCancelled("cancelled"), close_errors=True
+    )
+
+
+def _constructor_sync_failure(  # noqa: C901, PLR0915 -- One real syscall fault and owned-FD ledger.
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    stage: str,
+    failure: BaseException,
+    *,
+    close_errors: bool = False,
+) -> None:
+    directory = private_directory(tmp_path)
+    if stage == "promoted_spare":
+        prepared = physical(directory, "older-boot", spares=1)
+        prepared.close()
+    native_open, native_close = os.open, os.close
+    native_sync, native_allocate = os.fsync, os.posix_fallocate
+    native_unlink, native_link = os.unlink, os.link
+    native_write, native_pwrite = os.write, os.pwrite
+    owned: set[int] = set()
+    mutations_after_failure: list[str] = []
+    cleanup_failures: list[OSError] = []
+    sync_failed = False
+    directory_syncs = 0
+
+    def mutation(operation: str) -> None:
+        if sync_failed:
+            mutations_after_failure.append(operation)
+
+    def opened(
+        path: str | bytes | os.PathLike[str],
+        flags: int,
+        mode: int = 0o777,
+        *,
+        dir_fd: int | None = None,
+    ) -> int:
+        if flags & (os.O_CREAT | os.O_TRUNC):
+            mutation("create/truncate")
+        descriptor = native_open(path, flags, mode, dir_fd=dir_fd)
+        owned.add(descriptor)
+        return descriptor
+
+    def closed(descriptor: int) -> None:
+        native_close(descriptor)
+        owned.discard(descriptor)
+        if sync_failed and close_errors:
+            error = OSError(errno.EIO, "close completed but cleanup reported failure")
+            cleanup_failures.append(error)
+            raise error
+
+    def allocated(descriptor: int, offset: int, length: int) -> None:
+        mutation("fallocate")
+        if stage == "promoted_spare":
+            raise OSError(errno.ENOSPC, "allocation full before any sync")
+        native_allocate(descriptor, offset, length)
+
+    def synced(descriptor: int) -> None:
+        nonlocal sync_failed, directory_syncs
+        mutation("fsync")
+        info = os.fstat(descriptor)
+        is_directory = stat.S_ISDIR(info.st_mode)
+        if is_directory:
+            directory_syncs += 1
+        target = (
+            (stage == "active_file" and not is_directory)
+            or (stage == "active_directory" and is_directory)
+            or (stage == "spares_directory" and is_directory and directory_syncs == 2)
+            or (stage == "promoted_spare" and is_directory)
+            or (
+                stage == "new_spare"
+                and not is_directory
+                and info.st_ino != (directory / "failed-boot.ejl").stat().st_ino
+            )
+        )
+        if target and not sync_failed:
+            sync_failed = True
+            raise failure
+        native_sync(descriptor)
+
+    def unlinked(path: str, *, dir_fd: int | None = None) -> None:
+        mutation("unlink")
+        native_unlink(path, dir_fd=dir_fd)
+
+    def linked(
+        source: str,
+        destination: str,
+        *,
+        src_dir_fd: int | None = None,
+        dst_dir_fd: int | None = None,
+        follow_symlinks: bool = True,
+    ) -> None:
+        mutation("link")
+        native_link(
+            source,
+            destination,
+            src_dir_fd=src_dir_fd,
+            dst_dir_fd=dst_dir_fd,
+            follow_symlinks=follow_symlinks,
+        )
+
+    def written(descriptor: int, data: bytes) -> int:
+        mutation("write")
+        return native_write(descriptor, data)
+
+    def pwritten(descriptor: int, data: bytes, offset: int) -> int:
+        mutation("pwrite")
+        return native_pwrite(descriptor, data, offset)
+
+    expected_error: type[BaseException] = (
+        BaseExceptionGroup
+        if close_errors
+        else SinkFailureError
+        if isinstance(failure, OSError)
+        else _SyncCancelled
+    )
+    opened_journal: EmergencyJournal | None = None
+    outcome_error: BaseException | None = None
+    try:
+        with monkeypatch.context() as patcher:
+            patcher.setattr(os, "open", opened)
+            patcher.setattr(os, "close", closed)
+            patcher.setattr(os, "posix_fallocate", allocated)
+            patcher.setattr(os, "fsync", synced)
+            patcher.setattr(os, "unlink", unlinked)
+            patcher.setattr(os, "link", linked)
+            patcher.setattr(os, "write", written)
+            patcher.setattr(os, "pwrite", pwritten)
+            try:
+                with pytest.raises(expected_error) as raised:
+                    opened_journal = physical(directory, "failed-boot", spares=1)
+            finally:
+                if opened_journal is not None:
+                    opened_journal.close()
+            assert sync_failed
+            assert owned == set()
+            assert mutations_after_failure == []
+            if cleanup_failures:
+                assert _leaf_errors(raised.value) == (failure, *cleanup_failures)
+            elif isinstance(failure, OSError):
+                assert type(raised.value) is SinkFailureError
+                assert raised.value.args == ("EMERGENCY_JOURNAL_UNAVAILABLE",)
+                assert raised.value.__cause__ is failure
+            else:
+                assert raised.value is failure
+    except BaseException as error:
+        outcome_error = error
+        raise
+    finally:
+        # An old-negative/mutant may leak a retained FD; retire only those owned here.
+        cleanup_errors: list[BaseException] = []
+        for descriptor in tuple(owned):
+            try:
+                native_close(descriptor)
+            except BaseException as error:  # noqa: BLE001 - Keep original test failure and all cleanup errors.
+                cleanup_errors.append(error)
+            finally:
+                owned.discard(descriptor)
+        if cleanup_errors:
+            errors = (
+                [*cleanup_errors] if outcome_error is None else [outcome_error, *cleanup_errors]
+            )
+            raise BaseExceptionGroup("sync regression descriptor cleanup failed", errors) from None
+    # A successful real second construction proves the actual flock was retired.
+    reopened = physical(directory, "later-boot", spares=1)
+    reopened.close()

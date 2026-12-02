@@ -114,11 +114,13 @@ MOUNTINFO_PATH: Final = "/proc/self/mountinfo"
 MOUNTINFO_DEVICE_FIELD: Final = 2
 MOUNTINFO_ROOT_FIELD: Final = 3
 MOUNTINFO_MOUNT_POINT_FIELD: Final = 4
+MOUNTINFO_OPTIONS_FIELD: Final = 5
 # The first position the hyphen can take: after the six fields that precede the optional ones.
 MOUNTINFO_FIRST_SEPARATOR_FIELD: Final = 6
 MOUNTINFO_SEPARATOR: Final = b"-"
-# The two fields that follow the hyphen and are read here: the file system type and the source.
-MOUNTINFO_TAIL_FIELDS: Final = 2
+# proc(5): type, source and super options follow the hyphen.
+MOUNTINFO_TAIL_FIELDS: Final = 3
+MOUNTINFO_SUPER_OPTIONS_FIELD: Final = 2
 # The kernel writes a space, tab, newline and backslash in a path as a backslash and three octal
 # digits (``\040`` for a space; fs/proc_namespace.c, ``mangle``).
 MOUNTINFO_ESCAPE: Final = re.compile(rb"\\([0-7]{3})")

@@ -11,6 +11,7 @@ fresh financial-context producer, authority grant or strategy admission.
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from types import MappingProxyType
+from typing import Literal
 
 from trader_domain.candles import CandleKind
 from trader_domain.clock import NS_PER_MS
@@ -18,11 +19,13 @@ from trader_domain.lab_spec import JobSpec
 from trader_domain.plan_eval import (
     INITIAL_STATE,
     BarUpdate,
+    ClockTick,
     Decision,
     DecisionKind,
     LastTrade,
     PlanContext,
     PlanState,
+    PlanStatus,
     TriggerEvent,
     TriggerTape,
     evaluate,
@@ -59,6 +62,7 @@ class ReplayTriggerProjection:
     raw_event: ReplayEvent
     original_feature: TriggerEvent | None
     trigger: TriggerEvent
+    source_kind: Literal["REPLAY_MARKET", "ORIGINAL_FEATURE", "REPLAY_CLOCK"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -149,18 +153,30 @@ class RawPlanSource:
         trigger: TriggerEvent,
         original: TriggerEvent | None,
         source_ref: str,
+        *,
+        plans: tuple[AdmittedPlan, ...] | None = None,
     ) -> None:
         self.checkpoint()
         if len(self._projections) >= self.max_projections:
             raise ValueError("projected trigger records reached their caller-admitted allocation")
         trigger = replace(trigger, seq=len(self._projections))
         projection = ReplayTriggerProjection(
-            self.job_sha256, event_order_key(raw), source_ref, raw, original, trigger
+            self.job_sha256,
+            event_order_key(raw),
+            source_ref,
+            raw,
+            original,
+            trigger,
+            "ORIGINAL_FEATURE"
+            if original is not None
+            else "REPLAY_CLOCK"
+            if isinstance(trigger, ClockTick)
+            else "REPLAY_MARKET",
         )
         self._tape.ingest(trigger)
         self._projections.append(projection)
         self.checkpoint()
-        for plan in self.plans:
+        for plan in self.plans if plans is None else plans:
             self.checkpoint()
             result = evaluate(
                 plan, self._states[plan.plan_id], self._tape, trigger, self.contexts[plan.plan_id]
@@ -173,6 +189,24 @@ class RawPlanSource:
                     self._occurrences[plan.plan_id] = occurrence
                     self._fires.append(GeneratedPlanFire(plan, decision, occurrence, projection))
             self.checkpoint()
+
+    def _expire_current(self, event: ReplayEvent) -> None:
+        """Publish the actual current clock before reading an older feature payload."""
+        now_ms = self.clock.now_utc_ns() // NS_PER_MS
+        expiring = tuple(
+            plan
+            for plan in self.plans
+            if self._states[plan.plan_id].status is PlanStatus.WAITING
+            and now_ms >= plan.spec.valid_until_ms
+        )
+        if expiring:
+            self._project(
+                event,
+                ClockTick(0, now_ms, None),
+                None,
+                event.digest(),
+                plans=expiring,
+            )
 
     def _original_features(self, event: ReplayEvent) -> None:
         key = event_order_key(event)
@@ -217,6 +251,7 @@ class RawPlanSource:
         self._events_consumed += 1
         self.checkpoint()
         start = len(self._fires)
+        self._expire_current(event)
         self._original_features(event)
         symbol = self.bindings.get(event.key)
         if symbol is not None and isinstance(event, AggTradePrint):

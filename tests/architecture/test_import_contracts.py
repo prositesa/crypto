@@ -669,7 +669,7 @@ def test_the_risk_contract_forbids_every_other_core_package_of_the_layout() -> N
     assert len(core) == 13
     spec = next(spec for spec in CONTRACTS if spec.contract_id == "AR-P-04-RISK")
     assert spec.options["forbidden_modules"] == frozenset(
-        core | satellites | {"trader.plans", "trader.positions", "trader.obs"}
+        core | satellites | {"trader.plans", "trader.positions", "trader.obs", "trader.labdata"}
     )
     assert spec.options["source_modules"] == frozenset({RISK_PACKAGE})
     assert spec.scalars["allow_indirect_imports"] is False
@@ -1043,7 +1043,7 @@ def test_positions_contract_is_exactly_own_and_l0_without_capability_exemptions(
     assert item["type"] == "forbidden"
     assert set(item["source_modules"]) == {"trader.positions"}
     assert set(item["forbidden_modules"]) == P11_POSITIONS_FORBIDDEN
-    assert CORE_PACKAGES <= P11_POSITIONS_FORBIDDEN
+    assert CORE_PACKAGES - {"trader.positions"} <= P11_POSITIONS_FORBIDDEN
     assert SATELLITES <= P11_POSITIONS_FORBIDDEN
     assert "trader_safebox" in P11_POSITIONS_FORBIDDEN
     assert "trader_domain" not in P11_POSITIONS_FORBIDDEN
@@ -1126,9 +1126,10 @@ def test_labdata_contract_is_own_l0_only_and_has_no_capability_exemptions() -> N
     assert item["type"] == "forbidden"
     assert set(item["source_modules"]) == {"trader.labdata"}
     assert set(item["forbidden_modules"]) == P12_LABDATA_FORBIDDEN
-    assert (
-        CORE_PACKAGES | SATELLITES | {"trader.positions", "trader_safebox"} <= P12_LABDATA_FORBIDDEN
-    )
+    assert (CORE_PACKAGES - {"trader.labdata"}) | SATELLITES | {
+        "trader.positions",
+        "trader_safebox",
+    } <= P12_LABDATA_FORBIDDEN
     assert {"trader_domain", "trader.labdata"}.isdisjoint(P12_LABDATA_FORBIDDEN)
     assert {"http", "socket", "subprocess", "sqlite3", "cryptography"} <= P12_LABDATA_FORBIDDEN
     assert item["allow_indirect_imports"] is False

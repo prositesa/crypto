@@ -255,10 +255,10 @@ def _short_stop_6100(fill_ms: int) -> Protection:
 
 def test_immediate_trigger_inside_the_window_rejects_then_reduce_only_market() -> None:
     """Fill at 12:01:59.800; active 12:02:00.303 (BASE); the 12:02 mark is through 6100."""
+    assert STOP_WOULD_TRIGGER == -2021
     result = _protect(_short_stop_6100(T1200 + MIN_MS + 59_800))
     for outcome in (result.base, result.stress):
         assert outcome.order_kind is OrderKind.REDUCE_ONLY_MARKET
-        assert STOP_WOULD_TRIGGER == -2021
         assert outcome.reject_code == -2021
         assert outcome.status == "FILLED"
         assert outcome.liquidity is Liquidity.TAKER

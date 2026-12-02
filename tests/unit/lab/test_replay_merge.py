@@ -31,7 +31,6 @@ from trader_domain.chunk_stream import ChunkStream
 from trader_domain.clock import NS_PER_MS, NS_PER_S, ManualClock, utc_datetime_from_ns
 from trader_domain.contract_family import ContractVenue
 from trader_domain.lab_rng import SplitMix64Stream
-from trader_domain.manage_vocab import FundingModel
 from trader_domain.replay_events import (
     AggTradePrint,
     AvailabilityPolicy,
@@ -54,6 +53,7 @@ from trader_domain.replay_merge import (
     ReplayStreamOrderError,
     merged_events,
 )
+from trader_domain.risk_money import FundingModel
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:

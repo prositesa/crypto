@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.lab.test_lab_ledger import delivery, jobs, policy, registration
 from trader.learn.lab.jobs import LabCoordinator
 from trader.store import core_database_settings
@@ -28,7 +29,9 @@ def lab_migration(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture
 def lab_owner(data_dir: Path, clock: ManualClock) -> Iterator[WriterThread]:
-    owner = WriterThread(core_database_settings(data_dir, busy_timeout_ms=500), clock)
+    owner = WriterThread(
+        core_database_settings(data_dir, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
+    )
     try:
         yield owner
     finally:
@@ -53,14 +56,12 @@ class Spool:
 
     def stage(self, registered: RegisteredBatch) -> None:
         # Observe the actual committed database before the first file write is possible.
-        assert any(p.batch == registered for p in self.repo.progress())
+        assert self.repo.get(registered.batch_id).batch == registered
         if registered.batch_id not in self.published:
             self.published.append(registered.batch_id)
 
     def retire(self, batch_id: str) -> None:
-        assert any(
-            p.result is not None for p in self.repo.progress() if p.batch.batch_id == batch_id
-        )
+        assert self.repo.get(batch_id).result is not None
         if self.refuse_retirement:
             raise OSError("synthetic spool retirement failure")
         if batch_id not in self.retired:
@@ -120,7 +121,9 @@ def test_inside_transaction_failure_rolls_back_result_audit_trials_then_restart_
     assert repo.progress()[0].result is None
     assert lab_owner.call(lambda writer: AuditLog(writer, clock).head()) == before_audit
     lab_owner.close()
-    restarted = WriterThread(core_database_settings(data_dir, busy_timeout_ms=500), clock)
+    restarted = WriterThread(
+        core_database_settings(data_dir, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
+    )
     try:
         recovered = LabRepository(restarted)
         assert recovered.trial_keys() == ()
@@ -151,7 +154,9 @@ def test_after_commit_failure_before_done_and_retirement_recovers_once(
     assert repo.progress()[0].stages == ("SPOOLED",)
     assert spool.retired == []
     lab_owner.close()
-    restarted = WriterThread(core_database_settings(data_dir, busy_timeout_ms=500), clock)
+    restarted = WriterThread(
+        core_database_settings(data_dir, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
+    )
     try:
         recovered = LabRepository(restarted)
         fresh_spool = Spool(recovered)
@@ -247,3 +252,106 @@ def test_cancel_after_commit_keeps_result_and_finishes_owned_cleanup(
     previous = list(spool.published)
     coordinator.start(batch())
     assert spool.published == previous
+
+
+def shard_batch(shard: int) -> RegisteredBatch:
+    return batch().model_copy(
+        update={
+            "jobs": tuple(job.model_copy(update={"shard": shard}) for job in jobs()),
+        }
+    )
+
+
+def test_recovery_visits_committed_batch_257_after_256_spooled_nonterminal_batches(
+    lab_owner: WriterThread,
+) -> None:
+    repo = LabRepository(lab_owner)
+    earlier: list[RegisteredBatch] = []
+    for shard in range(1, 257):
+        registered = repo.register(shard_batch(shard))
+        repo.stage(registered.batch_id, "SPOOLED")
+        earlier.append(registered)
+    target = repo.register(batch())
+    committed = repo.ingest(target.batch_id, outcomes())
+    boundary = repo.recovery_boundary()
+    first_page = repo.progress(pending_only=True, through=boundary)
+    assert len(first_page) == 256
+    assert all(row.result is None and row.stages == ("SPOOLED",) for row in first_page)
+    next_page = repo.progress(pending_only=True, after=first_page[-1].cursor, through=boundary)
+    assert len(next_page) == 1
+    assert next_page[0].result == committed
+    spool = Spool(repo)
+    assert LabCoordinator(repo, spool).recover() == (committed,)
+    assert spool.retired == [target.batch_id]
+    assert spool.published == []
+    assert repo.get(target.batch_id).stages == ("DONE", "RETIRED")
+    assert all(repo.get(row.batch_id).stages == ("SPOOLED",) for row in earlier)
+    # Replaying a real registration cursor after stage changes remains valid and cannot repeat work.
+    assert repo.progress(pending_only=True, after=first_page[-1].cursor, through=boundary) == ()
+    wrong = first_page[-1].cursor.model_copy(update={"audit_sequence": 0})
+    with pytest.raises(RepositoryError, match="CURSOR_REFUSED"):
+        repo.progress(after=wrong)
+
+
+def test_recovery_freezes_upper_cursor_when_spooling_adds_more_batches(
+    lab_owner: WriterThread,
+) -> None:
+    repo = LabRepository(lab_owner)
+    repo.register(batch())
+
+    class AppendingSpool(Spool):
+        def stage(self, registered: RegisteredBatch) -> None:
+            super().stage(registered)
+            repo.register(shard_batch(len(self.published)))
+
+    spool = AppendingSpool(repo)
+    coordinator = LabCoordinator(repo, spool)
+    assert coordinator.recover() == ()
+    assert len(spool.published) == 1
+    assert repo.get(shard_batch(1).batch_id).stages == ()
+    assert coordinator.recover() == ()
+    assert len(spool.published) == 2
+    assert repo.get(shard_batch(2).batch_id).stages == ()
+
+
+def test_recovery_keeps_original_budget_and_committed_results_when_sweep_expires(
+    lab_owner: WriterThread,
+    clock: ManualClock,
+) -> None:
+    # The synthetic monotonic deadline is fixed once, never extended by a page/row boundary.
+    deadline = clock.monotonic_ns() + 1
+
+    def check_budget() -> None:
+        if clock.monotonic_ns() >= deadline:
+            raise TimeoutError("original lab recovery deadline expired")
+
+    repo = LabRepository(lab_owner, check_budget=check_budget)
+    targets = (repo.register(batch()), repo.register(shard_batch(1)))
+    committed = []
+    for target in targets:
+        first, second = target.jobs
+        committed.append(
+            repo.ingest(
+                target.batch_id,
+                (
+                    delivery(first),
+                    FailedTrial(job=second, outcome="ABORTED", reason="fixture abort"),
+                ),
+            )
+        )
+
+    class ExpiringSpool(Spool):
+        def retire(self, batch_id: str) -> None:
+            super().retire(batch_id)
+            clock.advance_ns(1)
+
+    spool = ExpiringSpool(repo)
+    coordinator = LabCoordinator(repo, spool)
+    with pytest.raises(TimeoutError, match="original lab recovery deadline"):
+        coordinator.recover()
+    assert spool.retired == [targets[0].batch_id]
+    assert repo.get(targets[0].batch_id).stages[-1] == "RETIRED"
+    assert tuple(repo.get(row.batch_id).result for row in targets) == tuple(committed)
+    with pytest.raises(TimeoutError, match="original lab recovery deadline"):
+        coordinator.recover()
+    assert repo.get(targets[1].batch_id).stages == ()

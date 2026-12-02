@@ -1,0 +1,565 @@
+"""BT12 replay shell around the production L0 kernels, with explicit missing bindings.
+
+This shell never builds a strategy grammar, sizes an order, mutates a wallet or
+grants authority. Core supplies its actual typed risk operands. The original P4
+decision, P5 dispatch planner and FM2 matcher compute the results. Future venue
+execution data is passed only to FM2, after the risk decision has completed.
+
+The current tree has no P10 intent_of_plan producer. Recorded-plan replay therefore
+returns the production evaluator's decisions; it does not pretend that a supplied
+TradeIntent was derived from one of them. Likewise, snapshot operands do not prove
+the missing replay-statistics/financial-update producer or a complete Mode B book.
+"""
+
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from dataclasses import dataclass, replace
+from decimal import Decimal
+from enum import StrEnum
+from typing import Literal
+
+from trader_domain.clock import Clock
+from trader_domain.exchange_models import Side
+from trader_domain.exec_plan import DispatchPlan, PlanFacts, Refusal, plan_dispatch
+from trader_domain.fill_model import (
+    ExecutionCosts,
+    FillPolicy,
+    FillResult,
+    Listing,
+    MarketableOrder,
+    marketable_entry_t0,
+    marketable_entry_t1,
+)
+from trader_domain.lab_spec import JobSpec
+from trader_domain.lab_vocab import LabLabel
+from trader_domain.plan_eval import (
+    INITIAL_STATE,
+    Decision,
+    PlanContext,
+    PlanState,
+    TriggerEvent,
+    TriggerTape,
+    evaluate,
+)
+from trader_domain.plan_vocab import AdmittedPlan
+from trader_domain.replay_events import (
+    AggTradePrint,
+    CandleData,
+    ReplayEvent,
+    event_order_key,
+)
+from trader_domain.replay_facts import ReplayMarketFacts
+from trader_domain.replay_merge import OrderKey, ReplayClock, ReplayLoop
+from trader_domain.risk_evaluate import (
+    AggregateContext,
+    DerivedInputs,
+    EvaluationPolicy,
+    decide,
+)
+from trader_domain.risk_inputs import LiquiditySource, RiskInputs
+from trader_domain.risk_intent import AuthorityKind, RiskBook, SizingBasis, TradeIntent
+from trader_domain.risk_limits import RiskLimitSet
+from trader_domain.risk_money import LiquidationStatus
+from trader_domain.risk_ports import GateAnswer
+from trader_domain.risk_state import RiskState
+from trader_domain.venue_models import Tif
+from trader_domain.venues import InstrumentKey, venue_of
+
+
+class BacktestMode(StrEnum):
+    REFERENCE = "R"
+    BOOK = "B"
+
+
+class RunnerBinding(StrEnum):
+    """Actual integration facts this bounded kernel shell does not manufacture."""
+
+    PLAN_TO_INTENT = "P10_INTENT_OF_PLAN"
+    REPLAY_STATISTICS = "REPLAY_TO_RISK_STATISTICS"
+    FINANCIAL_UPDATES = "FILL_TO_EPHEMERAL_FINANCIAL_STATE"
+    BOOK_RANKING = "P10_BOOK_RANKING"
+    FULL_FM2 = "FULL_ENTRY_PROTECTION_AND_FINANCIAL_MATCHER"
+
+
+@dataclass(frozen=True, slots=True)
+class FillWindow:
+    """Execution-only future rows; risk and trigger kernels never receive this object."""
+
+    trades: tuple[CandleData, ...]
+    prints: tuple[AggTradePrint, ...]
+    listing: Listing
+    costs: ExecutionCosts
+    policy: FillPolicy
+    impact_bps: Decimal | None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class KernelOperands:
+    """The original production operand types, not an approval callback or a boolean."""
+
+    intent: TradeIntent
+    inputs: RiskInputs
+    limits: RiskLimitSet | None
+    state: RiskState | None
+    derived: DerivedInputs | None
+    policy: EvaluationPolicy | None
+    aggregate: AggregateContext | None
+    execution: PlanFacts
+    fill: FillWindow | None
+    deadline_mono_ns: int
+
+
+@dataclass(frozen=True, slots=True)
+class AddressedCase:
+    event_key: OrderKey
+    operands: KernelOperands
+
+
+@dataclass(frozen=True, slots=True)
+class KernelResult:
+    event_key: OrderKey
+    answer: GateAnswer
+    dispatch: DispatchPlan | Refusal | None
+    entry_match: FillResult | None
+    execution_gap: str | None
+    labels: tuple[LabLabel, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class RecordedPlanReplay:
+    decisions: tuple[Decision, ...]
+    label: Literal["PLAN_REPLAY"] = "PLAN_REPLAY"
+
+
+class RunnerDeadlineError(TimeoutError):
+    """The immutable processing deadline expired; already-computed facts stay visible."""
+
+    def __init__(
+        self, completed: tuple[KernelResult, ...], recorded: RecordedPlanReplay | None = None
+    ) -> None:
+        super().__init__("backtest processing deadline reached")
+        self.completed = completed
+        self.recorded = recorded
+
+
+class RunnerCancelledError(RuntimeError):
+    """A real cancellation request, distinct from a processing-clock timeout."""
+
+    def __init__(
+        self, completed: tuple[KernelResult, ...], recorded: RecordedPlanReplay | None = None
+    ) -> None:
+        super().__init__("backtest cancellation requested")
+        self.completed = completed
+        self.recorded = recorded
+
+
+class RunnerExecutionError(ValueError):
+    """An execution/input failure with retained outputs and its visible original cause.
+
+    ValueError compatibility preserves the shell's existing input-refusal API.
+    Consumers report cause's actual type/message rather than hiding it.
+    """
+
+    def __init__(
+        self,
+        completed: tuple[KernelResult, ...],
+        recorded: RecordedPlanReplay | None,
+        cause: Exception,
+    ) -> None:
+        super().__init__(str(cause))
+        self.completed = completed
+        self.recorded = recorded
+        self.cause = cause
+
+
+@dataclass(frozen=True, slots=True)
+class ReplayResult:
+    cases: tuple[KernelResult, ...]
+    events_consumed: int
+    remaining_bindings: tuple[RunnerBinding, ...]
+
+
+class BacktestRunner:
+    """A single-use job replay with a separate real processing-clock deadline.
+
+    R requires isolated per-instrument inputs and the caller's explicit configured
+    reference risk fraction. B requires the real aggregate context. Both use P4's
+    sizing, limits, kill, liquidity, Kelly and no-martingale decisions unchanged.
+    """
+
+    def __init__(  # noqa: PLR0913 -- Actual registered clocks, budgets and run operands are separate.
+        self,
+        job: JobSpec,
+        mode: BacktestMode,
+        processing_clock: Clock,
+        *,
+        bar_capacity: int,
+        reference_risk_fraction: Decimal | None,
+        deadline_mono_ns: int,
+        cancelled: Callable[[], bool] | None = None,
+        deadline_utc_ns: int | None = None,
+    ) -> None:
+        if type(job) is not JobSpec or job.context.book is not RiskBook.BACKTEST:
+            raise ValueError("the lab runner takes an exact BACKTEST job")
+        JobSpec.model_validate(job)
+        if type(mode) is not BacktestMode:
+            raise TypeError("backtest mode is R or B")
+        if mode is BacktestMode.REFERENCE and (
+            type(reference_risk_fraction) is not Decimal
+            or not reference_risk_fraction.is_finite()
+            or not 0 < reference_risk_fraction <= 1
+        ):
+            raise ValueError("R uses an explicit configured reference risk fraction")
+        self.job = job
+        self.mode = mode
+        self.clock = ReplayClock(job.experiment.window.start_ns)
+        self.facts = ReplayMarketFacts(self.clock, bar_capacity=bar_capacity)
+        self.processing_clock = processing_clock
+        self._reference_risk_fraction = reference_risk_fraction
+        if type(deadline_mono_ns) is not int or deadline_mono_ns < 0:
+            raise ValueError("job deadline is an explicit immutable monotonic integer")
+        self._deadline_mono_ns = deadline_mono_ns
+        if deadline_utc_ns is not None and (
+            type(deadline_utc_ns) is not int or deadline_utc_ns < 0
+        ):
+            raise ValueError("original batch UTC deadline is an explicit nonnegative integer")
+        self._deadline_utc_ns = deadline_utc_ns
+        self._cancelled = cancelled
+        self._used = False
+
+    @property
+    def reference_risk_fraction(self) -> Decimal | None:
+        return self._reference_risk_fraction
+
+    @property
+    def deadline_mono_ns(self) -> int:
+        """The admitted absolute deadline is read-only throughout the replay."""
+        return self._deadline_mono_ns
+
+    @property
+    def deadline_utc_ns(self) -> int | None:
+        """The original batch lifetime is never reset when a worker restarts."""
+        return self._deadline_utc_ns
+
+    def _deadline(
+        self,
+        deadline: int,
+        completed: tuple[KernelResult, ...],
+        recorded: RecordedPlanReplay | None = None,
+    ) -> None:
+        if type(deadline) is not int or deadline < 0:
+            raise ValueError("processing deadline is an immutable monotonic integer")
+        if self._cancelled is not None and self._cancelled():
+            raise RunnerCancelledError(completed, recorded)
+        if self.processing_clock.monotonic_ns() >= deadline:
+            raise RunnerDeadlineError(completed, recorded)
+        if self.deadline_utc_ns is not None and (
+            self.processing_clock.now_utc_ns() >= self.deadline_utc_ns
+        ):
+            raise RunnerDeadlineError(completed, recorded)
+
+    def checkpoint(
+        self,
+        completed: tuple[KernelResult, ...] = (),
+        recorded: RecordedPlanReplay | None = None,
+    ) -> None:
+        """Check the same immutable deadline/cancellation at an input binding boundary."""
+        self._deadline(self.deadline_mono_ns, completed, recorded)
+
+    def _book_inputs(self, event: ReplayEvent, case: KernelOperands) -> None:
+        now = self.clock.now_utc_ns()
+        intent, inputs = case.intent, case.inputs
+        if intent.book is not RiskBook.BACKTEST or inputs.book is not RiskBook.BACKTEST:
+            raise ValueError("lab assumptions and proxies are BACKTEST only")
+        if inputs.now_utc_ns != now or intent.created_utc_ns > now:
+            raise ValueError("risk operands use the original current replay instant")
+        if (intent.venue, intent.symbol) != (event.key.segment, event.key.symbol):
+            raise ValueError("the intent belongs to its original addressed instrument event")
+        if any(account.durable or account.as_of_utc_ns > now for account in inputs.accounts):
+            raise ValueError("BACKTEST accounts are EPHEMERAL and never future snapshots")
+        if any(row.closed_utc_ns > now for row in inputs.outcomes):
+            raise ValueError("a risk decision cannot size on future outcomes")
+        state = case.state
+        if state is not None and (
+            state.book is not RiskBook.BACKTEST
+            or state.durable
+            or state.last_observed_ns > now
+            or any(point.at_ns > now for point in state.equity_points)
+        ):
+            raise ValueError("BACKTEST risk state is EPHEMERAL and as-of the replay")
+        if case.aggregate is not None and any(
+            state.book is not RiskBook.BACKTEST or state.durable or state.last_observed_ns > now
+            for state in case.aggregate.states
+        ):
+            raise ValueError("aggregate state belongs to this EPHEMERAL BACKTEST book")
+
+    def _mode_inputs(self, case: KernelOperands) -> None:
+        intent, inputs = case.intent, case.inputs
+        key = InstrumentKey(intent.venue, intent.symbol)
+        if self.mode is BacktestMode.REFERENCE:
+            if case.aggregate is not None or any(
+                account.venue_id is not venue_of(intent.venue) for account in inputs.accounts
+            ):
+                raise ValueError("R has one isolated instrument book")
+            if any(
+                row.key != key
+                for account in inputs.accounts
+                for row in (*account.positions, *account.working_entries)
+            ) or any(row.key != key for row in inputs.reservations):
+                raise ValueError("R has one isolated instrument book")
+            sizing = intent.sizing
+            if sizing is not None and (
+                sizing.basis is not SizingBasis.RISK_FRACTION
+                or Decimal(sizing.value) != self.reference_risk_fraction
+            ):
+                raise ValueError("R requests its configured reference risk fraction")
+        elif case.aggregate is None:
+            raise ValueError("B requires the original aggregate risk context")
+
+    def _operands(self, event: ReplayEvent, case: KernelOperands) -> tuple[LabLabel, ...]:
+        self._book_inputs(event, case)
+        self._mode_inputs(case)
+        now = self.clock.now_utc_ns()
+        intent, inputs = case.intent, case.inputs
+        if (
+            case.execution.now_utc_ns != now
+            or case.execution.now_mono_ns != self.clock.monotonic_ns()
+        ):
+            raise ValueError("dispatch retains the replay clock's original clock domains")
+        labels: list[LabLabel] = []
+        if intent.authority_kind is AuthorityKind.LAB_ASSUMED_ARMED:
+            labels.append(LabLabel.ASSUMES_ARMING)
+        if any(row.liquidity.source is LiquiditySource.LIQUIDITY_PROXY for row in inputs.markets):
+            labels.append(LabLabel.LIQUIDITY_PROXY)
+        if not set(labels) <= set(self.job.context.labels):
+            raise ValueError("lab assumptions retain their explicit result-context labels")
+        return tuple(labels)
+
+    def _entry(
+        self, dispatch: DispatchPlan, window: FillWindow, reference_price: Decimal
+    ) -> tuple[FillResult | None, str | None]:
+        request = dispatch.request
+        if request.tif is not Tif.IOC:
+            return None, "RESTING_OR_FOK_MATCHER_NOT_BOUND"
+        if request.price is None:
+            return None, "DISPATCH_LIMIT_PRICE_MISSING"
+        order = MarketableOrder(
+            request.side,
+            request.quantity,
+            self.clock.now_utc_ns(),
+            reference_price,
+        )
+        if window.prints:
+            if window.impact_bps is None:
+                return None, "T1_IMPACT_FACT_MISSING"
+            matched = marketable_entry_t1(
+                order,
+                prints=window.prints,
+                trades=window.trades,
+                listing=window.listing,
+                impact_bps=window.impact_bps,
+                policy=window.policy,
+            )
+        else:
+            matched = marketable_entry_t0(
+                order,
+                trades=window.trades,
+                listing=window.listing,
+                costs=window.costs,
+                policy=window.policy,
+            )
+        # FM2's current MarketableOrder has no explicit dispatch-limit field. Do
+        # not turn an out-of-cap modeled quote into an executed limit fill.
+        for outcome in (matched.base, matched.stress):
+            if any(
+                (
+                    fill.price > request.price
+                    if request.side is Side.BUY
+                    else fill.price < request.price
+                )
+                for fill in outcome.fills
+            ):
+                return None, "FM2_DISPATCH_LIMIT_BINDING_MISSING"
+        return matched, "PROTECTION_AND_FINANCIAL_UPDATE_BINDINGS_MISSING"
+
+    def _case(self, event: ReplayEvent, operands: KernelOperands) -> KernelResult:
+        try:
+            return self._case_checked(event, operands)
+        except (RunnerDeadlineError, RunnerCancelledError, RunnerExecutionError):
+            raise
+        except Exception as error:
+            raise RunnerExecutionError((), None, error) from error
+
+    def _case_checked(self, event: ReplayEvent, operands: KernelOperands) -> KernelResult:
+        self._deadline(min(self.deadline_mono_ns, operands.deadline_mono_ns), ())
+        labels = self._operands(event, operands)
+        answer = decide(
+            operands.intent,
+            operands.inputs,
+            operands.limits,
+            operands.state,
+            operands.derived,
+            operands.policy,
+            aggregate=operands.aggregate,
+        )
+        partial = KernelResult(event_order_key(event), answer, None, None, None, labels)
+        self._deadline(min(self.deadline_mono_ns, operands.deadline_mono_ns), (partial,))
+        if answer.approval is None:
+            return partial
+        spec = next(
+            (row for row in operands.inputs.instruments if row.key == answer.approval.key), None
+        )
+        if spec is None:
+            cause = ValueError("approved entry requires its original instrument specification")
+            raise RunnerExecutionError((partial,), None, cause) from cause
+        try:
+            # Production runtime_inputs' approved path binds P4's liquidation
+            # result. It executes only on the genuine answer computed above.
+            execution = replace(
+                operands.execution,
+                liquidation_price=answer.verdict.liq_price_estimate,
+                liquidation_status=LiquidationStatus.NONE
+                if answer.verdict.liq_price_estimate is None
+                else LiquidationStatus.PRICE,
+            )
+            dispatch = plan_dispatch(answer.approval, spec, execution)
+            partial = KernelResult(event_order_key(event), answer, dispatch, None, None, labels)
+            self._deadline(min(self.deadline_mono_ns, operands.deadline_mono_ns), (partial,))
+            if isinstance(dispatch, Refusal) or operands.fill is None:
+                return partial
+            matched, gap = self._entry(dispatch, operands.fill, operands.execution.reference_price)
+            partial = KernelResult(event_order_key(event), answer, dispatch, matched, gap, labels)
+            self._deadline(min(self.deadline_mono_ns, operands.deadline_mono_ns), (partial,))
+        except (RunnerDeadlineError, RunnerCancelledError):
+            raise
+        except Exception as error:
+            raise RunnerExecutionError((partial,), None, error) from error
+        return partial
+
+    def _checked_events[T](
+        self, events: Iterable[T], check_deadline: Callable[[], None]
+    ) -> Iterator[T]:
+        source = iter(events)
+        while True:
+            check_deadline()
+            try:
+                event = next(source)
+            except StopIteration:
+                return
+            check_deadline()
+            yield event
+
+    def replay(
+        self, streams: Sequence[Iterable[ReplayEvent]], cases: tuple[AddressedCase, ...]
+    ) -> ReplayResult:
+        if self._used:
+            raise ValueError("one runner is one single-use job replay")
+        self._used = True
+        completed: list[KernelResult] = []
+        try:
+            return self._replay_checked(streams, cases, completed)
+        except (RunnerDeadlineError, RunnerCancelledError, RunnerExecutionError):
+            raise
+        except Exception as error:
+            raise RunnerExecutionError(tuple(completed), None, error) from error
+
+    def _replay_checked(
+        self,
+        streams: Sequence[Iterable[ReplayEvent]],
+        cases: tuple[AddressedCase, ...],
+        completed: list[KernelResult],
+    ) -> ReplayResult:
+        addressed = {case.event_key: case.operands for case in cases}
+        if len(addressed) != len(cases):
+            raise ValueError("one kernel case per original replay event key")
+        self._deadline(self.deadline_mono_ns, ())
+        consumed = 0
+        for event in self._checked_events(
+            ReplayLoop(streams, self.clock),
+            lambda: self._deadline(self.deadline_mono_ns, tuple(completed)),
+        ):
+            if (
+                not self.job.experiment.window.start_ns
+                <= event.available_ns
+                < self.job.experiment.window.end_ns
+            ):
+                raise ValueError("job replay stays inside its pre-registered half-open window")
+            self.facts.ingest(event)
+            self._deadline(self.deadline_mono_ns, tuple(completed))
+            consumed += 1
+            operands = addressed.pop(event_order_key(event), None)
+            if operands is not None:
+                try:
+                    completed.append(self._case(event, operands))
+                except (RunnerDeadlineError, RunnerCancelledError) as error:
+                    raise type(error)((*completed, *error.completed)) from error
+                except RunnerExecutionError as error:
+                    raise RunnerExecutionError(
+                        (*completed, *error.completed), None, error.cause
+                    ) from error.cause
+        self._deadline(self.deadline_mono_ns, tuple(completed))
+        if addressed:
+            raise ValueError("a supplied case has no original replay event")
+        bindings = tuple(
+            binding
+            for binding in RunnerBinding
+            if self.mode is BacktestMode.BOOK or binding is not RunnerBinding.BOOK_RANKING
+        )
+        return ReplayResult(tuple(completed), consumed, bindings)
+
+    def _recorded_deadline(self, decisions: Sequence[Decision]) -> None:
+        # Snapshot the accumulated output only on expiry. Normal event checks
+        # do not repeatedly copy a growing decision history.
+        try:
+            self._deadline(self.deadline_mono_ns, ())
+        except (RunnerDeadlineError, RunnerCancelledError) as error:
+            raise type(error)(error.completed, RecordedPlanReplay(tuple(decisions))) from error
+
+    def replay_recorded_plans(
+        self,
+        plans: Sequence[AdmittedPlan],
+        events: Iterable[TriggerEvent],
+        contexts: Mapping[str, PlanContext],
+    ) -> RecordedPlanReplay:
+        """Use the production PLAN_REPLAY evaluator, including its exclusive expiry.
+
+        Genuine trigger events/contexts are explicit inputs; this does not claim
+        the missing archive-to-trigger or plan-to-intent integration exists.
+        """
+        ordered = sorted(plans, key=lambda plan: plan.plan_id)
+        ids = [plan.plan_id for plan in ordered]
+        if len(set(ids)) != len(ids) or any(plan_id not in contexts for plan_id in ids):
+            raise ValueError("plans have distinct ids and one context each")
+        tape = TriggerTape()
+        states = dict.fromkeys(ids, INITIAL_STATE)
+        decisions: list[Decision] = []
+        try:
+            return self._recorded_checked(ordered, events, contexts, tape, states, decisions)
+        except (RunnerDeadlineError, RunnerCancelledError):
+            raise
+        except Exception as error:
+            raise RunnerExecutionError((), RecordedPlanReplay(tuple(decisions)), error) from error
+
+    def _recorded_checked(
+        self,
+        ordered: Sequence[AdmittedPlan],
+        events: Iterable[TriggerEvent],
+        contexts: Mapping[str, PlanContext],
+        tape: TriggerTape,
+        states: dict[str, PlanState],
+        decisions: list[Decision],
+    ) -> RecordedPlanReplay:
+        self._recorded_deadline(decisions)
+        for event in self._checked_events(events, lambda: self._recorded_deadline(decisions)):
+            tape.ingest(event)
+            self._recorded_deadline(decisions)
+            # evaluate owns terminal/activation/expiry/touched-symbol handling.
+            # Calling that production kernel for each plan preserves run_plans'
+            # decisions without copying its optimized scheduling or predicates.
+            for plan in ordered:
+                self._recorded_deadline(decisions)
+                result = evaluate(plan, states[plan.plan_id], tape, event, contexts[plan.plan_id])
+                states[plan.plan_id] = result.state
+                decisions.extend(result.decisions)
+                self._recorded_deadline(decisions)
+        self._recorded_deadline(decisions)
+        return RecordedPlanReplay(tuple(decisions))

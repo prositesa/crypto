@@ -42,7 +42,7 @@ from trader_domain.lab_ledger import (
 from trader_domain.lab_records import ReportRecord  # noqa: TC001 -- Pydantic field type at runtime.
 from trader_domain.lab_spec import JobSpec  # noqa: TC001 -- Pydantic field type at runtime.
 from trader_domain.lab_stats import raw_moments
-from trader_domain.lab_vocab import LabModel, Nanoseconds
+from trader_domain.lab_vocab import INT64_MAX, LabModel, Nanoseconds
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import Sha256Hex, plain_object
 
@@ -85,8 +85,16 @@ class IngestResult(LabModel):
     global_trial_count: Nanoseconds
 
 
+class BatchCursor(LabModel):
+    """Stable registration order; stage/ingest events never change this position."""
+
+    audit_sequence: Nanoseconds
+    batch_id: Sha256Hex
+
+
 class BatchProgress(LabModel):
     batch: RegisteredBatch
+    cursor: BatchCursor
     stages: tuple[Literal["SPOOLED", "DONE", "RETIRED"], ...]
     result: IngestResult | None
 
@@ -204,6 +212,9 @@ def _result(writer: WriterConnection, batch_id: str) -> IngestResult | None:
 
 
 def _progress(writer: WriterConnection, batch_id: str) -> BatchProgress:
+    identity = writer.query("SELECT audit_seq FROM lab_batch WHERE batch_id=?", (batch_id,))
+    if not identity or type(identity[0][0]) is not int:
+        raise RepositoryError("LAB_UNREGISTERED_BATCH")
     stage_rows = writer.query(
         "SELECT stage FROM lab_batch_event WHERE batch_id=? ORDER BY audit_seq", (batch_id,)
     )
@@ -211,8 +222,19 @@ def _progress(writer: WriterConnection, batch_id: str) -> BatchProgress:
         raise RepositoryError("LAB_STAGE_REFUSED")
     stages = tuple(cast("Literal['SPOOLED', 'DONE', 'RETIRED']", item[0]) for item in stage_rows)
     return BatchProgress(
-        batch=_batch(writer, batch_id), stages=stages, result=_result(writer, batch_id)
+        batch=_batch(writer, batch_id),
+        cursor=BatchCursor(audit_sequence=identity[0][0], batch_id=batch_id),
+        stages=stages,
+        result=_result(writer, batch_id),
     )
+
+
+def _require_cursor(writer: WriterConnection, cursor: BatchCursor | None) -> None:
+    if cursor is None:
+        return
+    rows = writer.query("SELECT audit_seq FROM lab_batch WHERE batch_id=?", (cursor.batch_id,))
+    if not rows or rows[0][0] != cursor.audit_sequence:
+        raise RepositoryError("LAB_BATCH_CURSOR_REFUSED")
 
 
 def _insert_trial(
@@ -242,7 +264,9 @@ class LabRepository:
         self, owner: WriterThread, *, check_budget: Callable[[], None] | None = None
     ) -> None:
         self.owner = owner
-        self._check_budget = (lambda: None) if check_budget is None else check_budget
+        self._check_budget: Callable[[], None] = (
+            (lambda: None) if check_budget is None else check_budget
+        )
 
     def register(self, batch: RegisteredBatch) -> RegisteredBatch:
         batch = RegisteredBatch.model_validate(batch)
@@ -461,18 +485,42 @@ class LabRepository:
         self.owner.call(operation)
 
     def progress(
-        self, *, limit: int = MAX_GRID_POINTS, pending_only: bool = False
+        self,
+        *,
+        limit: int = MAX_GRID_POINTS,
+        pending_only: bool = False,
+        after: BatchCursor | None = None,
+        through: BatchCursor | None = None,
     ) -> tuple[BatchProgress, ...]:
         if type(limit) is not int or not 0 < limit <= MAX_GRID_POINTS:
             raise ValueError("lab progress page lies within the grid allocation bound")
+        lower = None if after is None else BatchCursor.model_validate(after)
+        upper = None if through is None else BatchCursor.model_validate(through)
 
         def operation(writer: WriterConnection) -> tuple[BatchProgress, ...]:
+            self.check_budget()
+            _require_cursor(writer, lower)
+            _require_cursor(writer, upper)
+            if (
+                lower is not None
+                and upper is not None
+                and (lower.audit_sequence, lower.batch_id) > (upper.audit_sequence, upper.batch_id)
+            ):
+                raise RepositoryError("LAB_BATCH_CURSOR_RANGE_REFUSED")
             result = []
             rows = writer.query(
-                "SELECT batch_id FROM lab_batch WHERE ?=0 OR NOT EXISTS(SELECT 1 FROM "
-                "lab_batch_event ev WHERE ev.batch_id=lab_batch.batch_id AND ev.stage='RETIRED') "
+                "SELECT batch_id FROM lab_batch WHERE (audit_seq,batch_id)>(?,?) "
+                "AND (audit_seq,batch_id)<=(?,?) AND (?=0 OR NOT EXISTS(SELECT 1 FROM "
+                "lab_batch_event ev WHERE ev.batch_id=lab_batch.batch_id AND ev.stage='RETIRED')) "
                 "ORDER BY audit_seq,batch_id LIMIT ?",
-                (int(pending_only), limit),
+                (
+                    0 if lower is None else lower.audit_sequence,
+                    "" if lower is None else lower.batch_id,
+                    INT64_MAX if upper is None else upper.audit_sequence,
+                    "f" * 64 if upper is None else upper.batch_id,
+                    int(pending_only),
+                    limit,
+                ),
             )
             for row in rows:
                 batch_id = str(row[0])
@@ -480,6 +528,27 @@ class LabRepository:
             return tuple(result)
 
         return self.owner.call(operation)
+
+    def recovery_boundary(self) -> BatchCursor | None:
+        """Fix the finite registration range before recovery does any spool I/O."""
+
+        def operation(writer: WriterConnection) -> BatchCursor | None:
+            self.check_budget()
+            rows = writer.query(
+                "SELECT audit_seq,batch_id FROM lab_batch "
+                "ORDER BY audit_seq DESC,batch_id DESC LIMIT 1"
+            )
+            if not rows:
+                return None
+            sequence, identity = rows[0]
+            if type(sequence) is not int or type(identity) is not str:
+                raise RepositoryError("LAB_BATCH_CURSOR_REQUIRED")
+            return BatchCursor(audit_sequence=sequence, batch_id=identity)
+
+        return self.owner.call(operation)
+
+    def check_budget(self) -> None:
+        self._check_budget()
 
     def get(self, batch_id: str) -> BatchProgress:
         return self.owner.call(lambda writer: _progress(writer, batch_id))

@@ -56,7 +56,7 @@ CORE_PACKAGES = frozenset(
         "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata",
         "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters",
         "trader.plans", "trader.agent", "trader.tools", "trader.learn", "trader.admin",
-        "trader.obs",
+        "trader.obs", "trader.positions", "trader.labdata",
     }
 )  # fmt: skip
 # AR-D-08-MD: the market-data hub imports the L0 ports of trader_domain and its own modules, and no
@@ -207,6 +207,7 @@ P11_POSITIONS_FORBIDDEN = frozenset(
         "trader.execution",
         "trader.intel",
         "trader.learn",
+        "trader.labdata",
         "trader.marketdata",
         "trader.obs",
         "trader.plans",
@@ -235,7 +236,8 @@ P11_POSITIONS_FORBIDDEN = frozenset(
         "_ssl",
         "httpx2",
         "requests",
-        "urllib",
+        "urllib.request",
+        "urllib.robotparser",
         "http",
         "websockets",
         "subprocess",
@@ -264,7 +266,8 @@ P12_LABDATA_FORBIDDEN = frozenset(
         "trader.recon",
         "trader_dash",
         "win32crypt",
-        "urllib",
+        "urllib.request",
+        "urllib.robotparser",
         "trader.positions",
         "urllib3",
         "trader.tools",

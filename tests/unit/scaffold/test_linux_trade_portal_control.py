@@ -324,7 +324,12 @@ def test_current_public_fixture_pins_bind_the_actual_source(changed: str | None)
 
     root = Path(__file__).resolve().parents[3]
     source = dict.fromkeys(control.EXPORT_SOURCE, b"")
-    for name in (control.SOURCE16_FIXTURE, control.FIXTURE):
+    for name in (
+        control.SOURCE16_FIXTURE,
+        control.FIXTURE,
+        "scripts/linux_trade_portal_data.py",
+        "deps/locks/dash.lock",
+    ):
         source[name] = (root / name).read_bytes()
     if changed is None:
         control.validate_source(source)

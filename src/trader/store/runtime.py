@@ -25,6 +25,7 @@ from trader.store.repos.amendments import AmendmentRepository
 from trader.store.repos.events import Outbox
 from trader.store.repos.execution import IntentRepository
 from trader.store.repos.paper import PaperRepository
+from trader.store.repos.plans import PlanRepository
 from trader.store.repos.portfolio import PortfolioRepository
 from trader.store.repos.reconciliation import ReconciliationRepository
 from trader.store.repos.risk import RiskAuditSink, SqlRiskStore
@@ -537,6 +538,12 @@ class ExecutionStoreRuntime:
     def journal(self) -> DbJournal:
         with self._lock:
             return DbJournal(self._core_owner(), timeout_ms=self.journal_timeout_ms)
+
+    @property
+    def plans(self) -> PlanRepository:
+        """P10 lifecycle repository on the original opened Core FULL writer."""
+        with self._lock:
+            return PlanRepository(self._core_owner())
 
     @property
     def intents(self) -> IntentRepository:

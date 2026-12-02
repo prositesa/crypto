@@ -7,6 +7,7 @@ a current candidate; these bytes grant no RiskGate, journal, intake or OMS effec
 """
 
 from dataclasses import replace
+from decimal import Decimal
 from enum import StrEnum
 from typing import Annotated, Self, cast
 
@@ -28,6 +29,8 @@ from trader_domain.arming import (
 from trader_domain.canonical_json import CONTENT_ID_CHARS, CROCKFORD_ALPHABET
 from trader_domain.lab_vocab import LabModel, Ref
 from trader_domain.learn_adapt import AdaptId, CellBinding, CellKey, ParamSpec, RuleVersion
+from trader_domain.plan_eval import PlanState
+from trader_domain.plan_intent import PlanAuthority, PlanIntentIds
 from trader_domain.plan_vocab import (
     AdmittedPlan,
     Fault,
@@ -39,7 +42,7 @@ from trader_domain.plan_vocab import (
     plan_spec_of,
     validate_plan,
 )
-from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_intent import BUDGET_CLASS_OF, AdaptSetId, RiskBook, TradeIntent
 
 
 def _native_book(value: object, info: ValidationInfo) -> object:
@@ -233,3 +236,127 @@ class RuleRefusal(LabModel):
     reason: RuleReason
     coverage_miss: CoverageMiss | None = None
     plan_faults: tuple[Fault, ...] = ()
+
+
+class ExecutionPlanStatus(StrEnum):
+    CREATED = "CREATED"
+    ADMITTED = "ADMITTED"
+    ARMED = "ARMED"
+    SUSPENDED = "SUSPENDED"
+    TRIGGERED = "TRIGGERED"
+    COMPLETED = "COMPLETED"
+    REFUSED = "REFUSED"
+    EXPIRED = "EXPIRED"
+    INVALIDATED = "INVALIDATED"
+
+
+class ExecutionPlanRequest(LabModel):
+    """The original conditional plan and complete existing financial entry template."""
+
+    plan: Plan
+    template: TradeIntent
+    ids: PlanIntentIds
+    family: Ref
+    cluster: Ref
+    adapt_set_id: Ref
+
+    @model_validator(mode="after")
+    def _paper_entry(self) -> Self:
+        if self.template.book is not RiskBook.PAPER:
+            raise ValueError("this execution book is PAPER only")
+        if validate_plan(self.plan):
+            raise ValueError("plan must pass the existing grammar")
+        if self.template.strategy_version_id != self.ids.strategy_version_id:
+            raise ValueError("strategy version is supplied by the same registry")
+        return self
+
+    @field_serializer("plan")
+    def _serialize_plan(self, value: PlanSpec) -> dict[str, object]:
+        return plan_record(value)
+
+    @property
+    def admitted(self) -> AdmittedPlan:
+        return cast("AdmittedPlan", admit_plan(self.plan))
+
+
+class ExecutionPlanRecord(LabModel):
+    """Journal state; decoding never rearms, re-admits or dispatches a plan."""
+
+    schema_version: Annotated[StrictInt, Field(ge=1, le=1)] = 1
+    request: ExecutionPlanRequest
+    revision: Annotated[StrictInt, Field(ge=0)]
+    status: ExecutionPlanStatus
+    observed_utc_ns: Annotated[StrictInt, Field(ge=0)]
+    authority: PlanAuthority | None
+    not_after_utc_ns: Annotated[StrictInt, Field(ge=0)]
+    evaluator_state: PlanState
+    fire_seq: StrictInt | None
+    fire_ref_price: Annotated[Decimal, Field(gt=0, allow_inf_nan=False)] | None = None
+    fire_adapt_set_id: AdaptSetId | None = None
+    intent: TradeIntent | None
+    reason: Ref | None
+
+    @model_validator(mode="after")
+    def _lifecycle(self) -> Self:
+        until = self.request.plan.valid_until_ms * 1_000_000
+        if self.not_after_utc_ns > until:
+            raise ValueError("a record never extends the original plan deadline")
+        if self.authority is not None and self.not_after_utc_ns > self.authority.not_after(
+            self.request.admitted
+        ):
+            raise ValueError("deadline cannot exceed the observed registered authority")
+        if (
+            self.status
+            in (
+                ExecutionPlanStatus.ADMITTED,
+                ExecutionPlanStatus.ARMED,
+                ExecutionPlanStatus.TRIGGERED,
+                ExecutionPlanStatus.COMPLETED,
+            )
+            and self.authority is None
+        ):
+            raise ValueError("an executable PAPER state requires observed authority")
+        if self.status in (ExecutionPlanStatus.TRIGGERED, ExecutionPlanStatus.COMPLETED):
+            if (
+                self.fire_seq is None
+                or self.intent is None
+                or self.fire_ref_price is None
+                or self.fire_adapt_set_id is None
+            ):
+                raise ValueError("a triggered record retains its original fire and intent")
+            intent = self.intent
+            # The executable-state check above already requires this authority.
+            authority = cast("PlanAuthority", self.authority)
+            if (
+                intent.lineage_id != self.request.plan.lineage_id
+                or intent.plan_id != self.plan_id
+                or intent.budget_class is not BUDGET_CLASS_OF[self.request.plan.authority]
+                or intent.authority_size_factor != authority.factor
+                or intent.not_after_utc_ns != self.not_after_utc_ns
+                or intent.fire_ref_price != self.fire_ref_price
+                or intent.adapt_set_id != self.fire_adapt_set_id
+            ):
+                raise ValueError("retained fire facts must equal the original OP2 intent")
+        elif (
+            self.intent is not None
+            or self.fire_seq is not None
+            or self.fire_ref_price is not None
+            or self.fire_adapt_set_id is not None
+        ):
+            raise ValueError("only triggered/completed states retain a fire")
+        if (
+            self.status
+            in (
+                ExecutionPlanStatus.REFUSED,
+                ExecutionPlanStatus.EXPIRED,
+                ExecutionPlanStatus.INVALIDATED,
+                ExecutionPlanStatus.SUSPENDED,
+            )
+            and self.reason is None
+        ):
+            raise ValueError("a refusal/terminal/suspended state records its real reason")
+        return self
+
+    @property
+    def plan_id(self) -> str:
+        return self.request.admitted.plan_id

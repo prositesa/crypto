@@ -1817,7 +1817,7 @@ def test_a_failed_code_push_is_a_failure(world: World) -> None:
     code, text = laptop.run("sync")
     assert code == EXIT_FAILED, text
     assert "failed: push of sync-wip/laptop/main failed" in text
-    attempted = (world.origin / "rejected-wip-oids.txt").read_text(encoding="ascii").splitlines()
+    attempted = (world.origin / "rejected-wip-oids.txt").read_text(encoding="utf-8").splitlines()
     assert len(attempted) == 1
     assert f"[source {attempted[0]}]" in text
     assert attempted[0] != laptop.git("rev-parse", "HEAD")

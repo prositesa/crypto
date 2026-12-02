@@ -45,7 +45,7 @@ if TYPE_CHECKING:
 
 LIB: Final = Path("/usr/local/lib/trader-vps")
 KERNEL: Final = LIB / "supervisor.py"
-KERNEL_SHA: Final = "1f5c2acbd3b45f4d07ec226c7e59121089f62b160b628bd31fab760a88ea1398"
+KERNEL_SHA: Final = "6f9372aa0b0e3eae9909dc0c5b939dcb1f734ed515f12eb99fce54473b2cdd4f"
 _SAFEBOX_PAIR_DISPLAY: Final = re.compile(
     r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\Z"
 )
@@ -188,6 +188,10 @@ class OperationSpawn(Protocol):
 
 class Kernel(Protocol):
     ServiceSpec: type[kernel_types.ServiceSpec]
+    ModelPolicy: type[kernel_types.ModelPolicy]
+    LAB_UID: int
+    MODEL_INPUT_FD: int
+    MODEL_OUTPUT_FD: int
     Supervisor: type[kernel_types.Supervisor]
     SafeDirectory: type[kernel_types.SafeDirectory]
     KeyPayload: type[kernel_types.KeyPayload]
@@ -738,6 +742,152 @@ class Services:
     specs: tuple[kernel_types.ServiceSpec, ...]
     built_utc_ns: int
     watchdog_poll_s: int | None
+    model_policy: kernel_types.ModelPolicy | None = None
+
+
+MODEL_PROFILE: Final = LIB / "model-worker.json"
+_MODEL_PROFILE_FIELDS: Final = frozenset(
+    {
+        "python",
+        "model_directory",
+        "manifest",
+        "threads",
+        "nproc",
+        "max_manifest_bytes",
+        "max_request_bytes",
+        "max_response_bytes",
+        "retained_results",
+        "control_max_bytes",
+        "frame_timeout_ms",
+    }
+)
+_MODEL_ALLOCATIONS: Final = frozenset(
+    {
+        "threads",
+        "nproc",
+        "max_manifest_bytes",
+        "max_request_bytes",
+        "max_response_bytes",
+        "retained_results",
+        "control_max_bytes",
+        "frame_timeout_ms",
+    }
+)
+_MODEL_PRIVATE_ROOTS: Final = (
+    Path("/data/vault"),
+    Path("/data/guard"),
+    Path("/opt/sbox-bootstrap"),
+    Path("/data/brain"),
+    Path("/run/brain"),
+)
+
+
+def _model_path(value: object, *, interpreter: bool = False) -> Path:
+    if type(value) is not str:
+        raise ImageError("IMAGE model path must be explicit text")
+    path = Path(value)
+    if not path.is_absolute() or ".." in path.parts or (path.is_symlink() and not interpreter):
+        raise ImageError("IMAGE model path refused")
+    if any(
+        path == private or private in path.parents or path in private.parents
+        for private in _MODEL_PRIVATE_ROOTS
+    ):
+        raise ImageError("IMAGE model profile cannot expose private financial roots")
+    return path
+
+
+def model_service(
+    k: Kernel,
+    release: ActiveRelease,
+) -> tuple[kernel_types.ServiceSpec, kernel_types.ModelPolicy] | None:
+    """Actual optional Lab declaration from one Root-installed explicit profile.
+
+    This is public metadata, never provider credentials or a deployment action.
+    The model mount must already be read-only; installation and native runtime
+    acceptance are separate. Missing/invalid assets do not stop Core or Portal.
+    """
+    try:
+        MODEL_PROFILE.lstat()
+    except FileNotFoundError:
+        return None
+    profile = _object(_regular(MODEL_PROFILE, 0))
+    if set(profile) != _MODEL_PROFILE_FIELDS:
+        raise ImageError("IMAGE model profile fields refused")
+    allocations: dict[str, int] = {}
+    for name in _MODEL_ALLOCATIONS:
+        value = profile[name]
+        if type(value) is not int or value <= 0:
+            raise ImageError("IMAGE model allocations must be explicit positive integers")
+        allocations[name] = value
+    directory = _model_path(profile["model_directory"])
+    manifest = _model_path(profile["manifest"])
+    python = _model_path(profile["python"], interpreter=True)
+    if directory not in manifest.parents:
+        raise ImageError("IMAGE model manifest must belong to its read-only asset mount")
+    if not read_only_mount(directory, Path("/proc/self/mountinfo").read_text(encoding="utf-8")):
+        raise ImageError("IMAGE model asset mount is not actually read-only")
+    # Root chooses the installed Lab interpreter; no runtime or UID is fabricated.
+    _regular(_model_path(str(python.resolve(strict=True))), 0, read=False)
+    if not os.access(python, os.X_OK):
+        raise ImageError("IMAGE model interpreter is not executable")
+    raw = _regular(manifest, 0)
+    if len(raw) > allocations["max_manifest_bytes"]:
+        raise ImageError("IMAGE model manifest exceeds its explicit bound")
+    value = _object(raw)
+    if set(value) != {"model", "files", "runtime_wheels"}:
+        raise ImageError("IMAGE model manifest differs from its existing native record")
+    runtime = hashlib.sha256(
+        json.dumps(
+            value,
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=True,
+            allow_nan=False,
+        ).encode("ascii")
+    ).hexdigest()
+    public = json.dumps(
+        {
+            "model": value["model"],
+            "runtime_sha256": runtime,
+            "max_request_bytes": allocations["max_request_bytes"],
+            "max_response_bytes": allocations["max_response_bytes"],
+            "retained_results": allocations["retained_results"],
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    ).encode()
+    policy = k.ModelPolicy(
+        public,
+        allocations["control_max_bytes"],
+        allocations["frame_timeout_ms"],
+    )
+    argv = (
+        str(python),
+        "-I",
+        "-B",
+        "-m",
+        "trader_lab.model_worker",
+        "--model-directory",
+        str(directory),
+        "--manifest",
+        str(manifest),
+        "--uid",
+        str(k.LAB_UID),
+        "--input-fd",
+        str(k.MODEL_INPUT_FD),
+        "--output-fd",
+        str(k.MODEL_OUTPUT_FD),
+        "--threads",
+        str(allocations["threads"]),
+        "--max-manifest-bytes",
+        str(allocations["max_manifest_bytes"]),
+        "--max-request-bytes",
+        str(allocations["max_request_bytes"]),
+        "--max-response-bytes",
+        str(allocations["max_response_bytes"]),
+    )
+    return k.ServiceSpec("lab", argv, release.path, nproc=allocations["nproc"]), policy
 
 
 @dataclass(frozen=True, slots=True)
@@ -2083,28 +2233,43 @@ def release_services(k: Kernel, *, strict_modes_no: bool) -> Services | None:
     release = active_release(k)
     if release is None:
         return None
-    return Services(
-        (
-            k.ServiceSpec("sshd", _ssh_argv(strict_modes_no=strict_modes_no), Path("/")),
-            k.core_service(release.path, BOOTSTRAP, core_groups()),
-            k.ServiceSpec(
-                "portal",
-                (
-                    str(release.path / "venv/bin/python"),
-                    "-I",
-                    "-B",
-                    "-m",
-                    "trader_dash",
-                    "--bootstrap",
-                    str(BOOTSTRAP),
-                ),
-                release.path,
-                (CORESOCK_GID,),
+    specs: tuple[kernel_types.ServiceSpec, ...] = (
+        k.ServiceSpec("sshd", _ssh_argv(strict_modes_no=strict_modes_no), Path("/")),
+        k.core_service(release.path, BOOTSTRAP, core_groups()),
+        k.ServiceSpec(
+            "portal",
+            (
+                str(release.path / "venv/bin/python"),
+                "-I",
+                "-B",
+                "-m",
+                "trader_dash",
+                "--bootstrap",
+                str(BOOTSTRAP),
             ),
+            release.path,
+            (CORESOCK_GID,),
         ),
-        release.built_utc_ns,
-        watchdog_poll(k, release),
     )
+    policy = None
+    try:
+        model = model_service(k, release)
+    except (OSError, ValueError) as failure:
+        sys.stdout.write(
+            json.dumps(
+                {
+                    "event": "image",
+                    "state": "MODEL_UNAVAILABLE",
+                    "error_type": type(failure).__name__,
+                }
+            )
+            + "\n"
+        )
+    else:
+        if model is not None:
+            specification, policy = model
+            specs = (*specs, specification)
+    return Services(specs, release.built_utc_ns, watchdog_poll(k, release), policy)
 
 
 def _prepare_tool_parent() -> None:
@@ -3336,6 +3501,27 @@ def run_services(  # noqa: C901, PLR0912, PLR0915 -- One native constructor, SSH
                 # Portal alone remains HELD; the original SSH/Core graph continues.
                 sys.stdout.write('{"event":"image","state":"TLS_UNAVAILABLE"}\n')
         _bind_source(k, instance, source_directory, specs, maintenance=maintenance)
+        if (
+            not maintenance
+            and declarations is not None
+            and declarations.model_policy is not None
+            and any(spec.name == "lab" for spec in specs)
+        ):
+            try:
+                instance.bind_model_channel(declarations.model_policy)
+            except (OSError, ValueError) as failure:
+                # No Lab child has started. Refused/foreign endpoints stay untouched.
+                instance.services.pop("lab")
+                sys.stdout.write(
+                    json.dumps(
+                        {
+                            "event": "image",
+                            "state": "MODEL_CHANNEL_UNAVAILABLE",
+                            "error_type": type(failure).__name__,
+                        }
+                    )
+                    + "\n"
+                )
         if release_channel:
             instance.bind_release_channel()
         instance.listen(SUPCTL_GID)

@@ -1,6 +1,6 @@
 """Original LR11 plans and actual partial entry fills, without synthetic trade R."""
 
-from dataclasses import replace
+from dataclasses import asdict, replace
 from decimal import Decimal
 from fractions import Fraction
 
@@ -103,8 +103,8 @@ def test_lr11_denominator_uses_actual_partial_fill_quantity_and_original_plan_pr
     assert filled.risk_unit.fraction() == expected
     assert order.fills[0].price != candidate.planned_entry
     assert filled.entry_fills[0].quantity == order.fills[0].quantity
-    assert filled.entry_fills[0].fill_sha256 == content_hash(order.fills[0])
-    assert filled.snapshot_sha256 == content_hash(snapshot.engine)
+    assert filled.entry_fills[0].fill_sha256 == content_hash(asdict(order.fills[0]))
+    assert filled.snapshot_sha256 == content_hash(asdict(snapshot.engine))
     assert FilledOriginalRiskUnitCandidate.from_bytes(filled.canonical_bytes()) == filled
 
 

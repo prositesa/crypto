@@ -29,7 +29,7 @@ from trader_domain.brain_cli import (
     parse_stdout,
     version_reason,
 )
-from trader_domain.brain_specs import SPECS, model_accepted
+from trader_domain.brain_specs import SPECS, StatusParser, model_accepted
 from trader_domain.brain_wire import BrainReason
 
 FIXTURES: Final = PROJECT_ROOT / "tests" / "fixtures" / "brain"
@@ -343,6 +343,19 @@ def _reason_text(reason: BrainReason | None) -> str | None:
     return None if reason is None else reason.value
 
 
+def status_text(fixture: Fixture) -> str:
+    """The stream of a status fixture that the runner hands the status parser.
+
+    ``codex login status`` writes its state line on standard error and leaves standard output
+    empty (O2 case1 and case1b, CAPTURED), so for ``StatusParser.CODEX_LOGIN_STATUS`` the runner
+    parses standard error (``trader_harness.supervisor.account_control`` and ``attest_result``
+    choose it by this same predicate); every other status command is parsed from standard output.
+    """
+    if SPECS[fixture.provider].status_parser is StatusParser.CODEX_LOGIN_STATUS:
+        return fixture.stderr
+    return fixture.stdout
+
+
 def evaluate(fixture: Fixture) -> Outcome:
     """Run the fixture through the B5 code, the way the runner (task B6) will."""
     spec = SPECS[fixture.provider]
@@ -379,7 +392,8 @@ def evaluate(fixture: Fixture) -> Outcome:
             parse,
         )
     if fixture.kind == "status":
-        return Outcome(_reason_text(parse_status(fixture.provider, fixture.stdout).reason), *_NONE)
+        status = parse_status(fixture.provider, status_text(fixture))
+        return Outcome(_reason_text(status.reason), *_NONE)
     if fixture.kind == "version":
         return Outcome(_reason_text(version_reason(spec, fixture.stdout)), *_NONE)
     if fixture.kind == "watch":

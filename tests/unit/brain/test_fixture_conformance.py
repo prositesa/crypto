@@ -38,6 +38,7 @@ from tests.unit.brain.cli_fixtures import (
     expected_reason,
     fixture_paths,
     load,
+    status_text,
 )
 from tests.unit.brain.owned_fault_fixture import observe_owned_fixture
 from trader_domain.brain_catalog import ProviderId, Role
@@ -181,6 +182,55 @@ def test_every_fixture_gives_the_outcome_it_names(path: Path) -> None:
     assert outcome.detail_code == fixture.expect_detail
     assert outcome.quota_until_utc == fixture.expect_quota_until
     assert outcome.output_json == fixture.expect_output_json
+
+
+@pytest.mark.parametrize(
+    ("name", "reason"),
+    [
+        ("codex_cli/k01-status-signed-in.json", None),
+        ("codex_cli/s11-sign-in-needed-status.json", BrainReason.NOT_SIGNED_IN.value),
+    ],
+)
+def test_a_codex_status_is_read_from_standard_error_as_the_runner_reads_it(
+    name: str, reason: str | None
+) -> None:
+    """O2 case1 and case1b (CAPTURED): ``codex login status`` writes its state line on standard
+    error and leaves standard output empty, and the runner parses standard error for
+    ``StatusParser.CODEX_LOGIN_STATUS``. Mutants that turn this RED: ``evaluate`` reading
+    standard output for Codex (CLI_ERROR on K01 and S11), or the line moved back to standard
+    output in the fixture."""
+    fixture = load(FIXTURES / name)
+    assert (fixture.kind, fixture.provenance) == ("status", "CAPTURED")
+    assert fixture.stdout == ""
+    assert fixture.stderr.count("\n") == 1
+    assert status_text(fixture) == fixture.stderr
+    assert evaluate(fixture).reason == reason == fixture.expect_reason
+    # The stream the runner does not read decides nothing: the same line on standard output is
+    # no state line.
+    moved = replace(fixture, stdout=fixture.stderr, stderr="")
+    assert evaluate(moved).reason == BrainReason.CLI_ERROR.value
+
+
+def test_every_other_status_is_read_from_standard_output() -> None:
+    """Claude's and Grok's status commands stay parsed from standard output: each status fixture
+    with its standard output moved to standard error loses the state it names. Mutant that turns
+    this RED: ``status_text`` giving standard error for every provider."""
+    others = [
+        fixture
+        for fixture in corpus()
+        if fixture.kind == "status" and fixture.provider is not ProviderId.CODEX_CLI
+    ]
+    assert {fixture.provider for fixture in others} == {
+        ProviderId.CLAUDE_CLI,
+        ProviderId.GROK_CLI,
+    }
+    for fixture in others:
+        assert fixture.stdout, fixture.path.name
+        assert status_text(fixture) == fixture.stdout, fixture.path.name
+        assert fixture.expect_reason != BrainReason.CLI_ERROR.value, fixture.path.name
+        assert evaluate(fixture).reason == fixture.expect_reason, fixture.path.name
+        moved = replace(fixture, stdout="", stderr=fixture.stdout)
+        assert evaluate(moved).reason == BrainReason.CLI_ERROR.value, fixture.path.name
 
 
 def test_an_answer_comes_only_with_no_reason_and_never_from_free_text() -> None:

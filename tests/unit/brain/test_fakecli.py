@@ -1,13 +1,32 @@
-"""The fake claude and agy CLIs replay the B5 corpus as real processes (brain plan task B6).
+"""The fake claude, agy and codex CLIs replay the B5 corpus as real processes (brain plan task B6).
 
-For every Claude and Gemini fixture that is a process run (call, watch, status, version), the
-fake writes exactly the fixture's standard output and standard error (each line followed by
-``\\n``), ends with the fixture's exit code or signal, and writes its observation record. A call
-that the runner stops (S18-S21) and agy's live-stop watch (S11) wait until the test stops them.
-The behaviours a harness needs are each proven here: a SIG_IGN fake survives TERM and dies on
-KILL, a grandchild with ``setsid`` reports another session, a 10 MiB flood on standard error
-finishes when it is drained, S21 writes past the 4 MiB output cap. Cases that need POSIX signals,
-``fork`` or ``/proc`` run on Linux (the authoritative gate), not on Windows.
+For every Claude, Gemini and ChatGPT (Codex) fixture that is a process run (call, watch, status,
+version), the fake writes exactly the fixture's standard output and standard error (each line
+followed by ``\\n``), ends with the fixture's exit code or signal, and writes its observation
+record. A call that the runner stops (S18-S21) and agy's live-stop watch (S11) wait until the
+test stops them; a stopped Codex call then ends with the exit 0 its fixture records (the README's
+"Runner-stop endings"). Claude and Codex call runs read their prompt on standard input
+(``PromptVia.STDIN``); status and version runs receive empty input, as the original schemaless
+execution contract requires. agy does not read standard input. The behaviours a harness needs
+are each proven here: a SIG_IGN fake survives TERM and dies on KILL, a grandchild with ``setsid``
+reports another session, a 10 MiB flood on standard error finishes when it is drained, S21
+writes past the 4 MiB output cap. Cases that need POSIX
+signals, ``fork`` or ``/proc`` run on Linux (the authoritative gate), not on Windows.
+
+Each Codex control below and one mutant that turns it RED (lesson 81):
+
+* the replay of every Codex process fixture: the fake writes ``stderr_lines`` to stdout, its
+  TERM handler exits 1 instead of the recorded 0, or its old exit-code-first ending lets a
+  stopped S18-S21 die by TERM (-15). Dropping ``codex_cli`` from ``FAKE_PROVIDERS`` instead
+  fails the behaviour-table check because its ``behaviours.json`` row remains;
+* the waiting set: ``waits_to_be_stopped`` back to its exit-code-first rule (Codex S18-S21 then
+  leave the set, and ``write_fake`` accepts S18 without a ``sleep_s``);
+* the unstopped code: the same old ending (an unstopped Codex S19 then exits 0, not 125);
+* standard input: ``read_stdin`` dropped from the Codex default row, ``_stdin_of`` giving a
+  Codex call no prompt, or its old provider-only rule sending PROMPT on status/version (the
+  observed digest differs from the independent run-kind expectation);
+* the arguments: a Codex model the spec's ``model_regex`` refuses;
+* the count: a process fixture added, removed or turned into another kind (78 = 27 + 25 + 26).
 """
 
 import ast
@@ -19,8 +38,9 @@ import signal
 import subprocess
 import sys
 import threading
+from collections import Counter
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Final
 
@@ -45,7 +65,7 @@ from tests.unit.brain.fakecli import (
     write_fake,
 )
 from trader_domain.brain_catalog import ProviderId
-from trader_domain.brain_specs import SPECS, render_argv, render_env
+from trader_domain.brain_specs import SPECS, PromptVia, model_accepted, render_argv, render_env
 
 LINUX: Final = sys.platform == "linux"
 ONLY_LINUX: Final = pytest.mark.skipif(not LINUX, reason="POSIX signals, fork and /proc")
@@ -57,8 +77,21 @@ PROMPT: Final = b"Return the forecast for the evidence pack.\n"
 FLOOD_10_MIB: Final = 10 * 1024 * 1024
 UNLISTED_NAME: Final = "FAKECLI_UNLISTED_NAME"
 UNLISTED_VALUE: Final = "unlisted-value-never-copied"
+CODEX_MODEL: Final = "gpt-6-luna"
+"""A model id ``CODEX_SPEC.model_regex`` admits (the model the conformance corpus names)."""
+STOPS: Final = frozenset({"S18", "S19", "S20", "S21"})
+"""The calls the runner stops: deadline, cancel, memory cap, output cap."""
+PROCESS_FIXTURE_COUNTS: Final = {
+    ProviderId.CLAUDE_CLI: 27,
+    ProviderId.AGY_CLI: 25,
+    ProviderId.CODEX_CLI: 26,
+}
+"""The process fixtures (kind call, watch, status or version) of each fake provider, as counted
+from the corpus files' kinds: S16 is a model cell for all three, S25 is not_applicable for agy and
+Codex (a status for Claude), and agy has no K01."""
 _CLAUDE: Final = ProviderId.CLAUDE_CLI
 _AGY: Final = ProviderId.AGY_CLI
+_CODEX: Final = ProviderId.CODEX_CLI
 
 
 def _process_fixtures() -> list[Fixture]:
@@ -73,12 +106,13 @@ def _process_fixtures() -> list[Fixture]:
 PROCESS_FIXTURES: Final = _process_fixtures()
 
 
-def _signal_ending(fixture: Fixture) -> bool:
-    return fixture.exit_code is None
+def _needs_posix(fixture: Fixture) -> bool:
+    """A signal ending, or a stop the test sends as a POSIX signal (``pass_fds`` too)."""
+    return fixture.exit_code is None or waits_to_be_stopped(fixture)
 
 
 def _param(fixture: Fixture) -> object:
-    marks = [ONLY_LINUX] if _signal_ending(fixture) else []
+    marks = [ONLY_LINUX] if _needs_posix(fixture) else []
     return pytest.param(fixture, id=f"{fixture.provider.value}/{fixture.path.stem}", marks=marks)
 
 
@@ -92,13 +126,17 @@ def _arguments(fixture: Fixture) -> list[str]:
         return list(spec.status_argv)
     if fixture.provider is _CLAUDE:
         values = {"schema_json": '{"type":"object"}', "model": "sonnet", "system_file": "/r/in/s"}
-    else:
+    elif fixture.provider is _AGY:
         values = {
             "prompt": "system text then the user text",
             "schema_file": "/r/in/schema.json",
             "model": "gemini-3-pro",
             "print_timeout": "285",
         }
+    elif fixture.provider is _CODEX:
+        values = {"model": CODEX_MODEL, "schema_file": "/r/in/schema.json"}
+    else:
+        raise AssertionError(f"no call arguments for {fixture.provider.value}")
     return list(render_argv(spec, values))
 
 
@@ -230,8 +268,11 @@ def _run(  # noqa: PLR0913 - one process run with every knob a test sets
             os.close(ready.read_end)
 
 
-def _stdin_of(provider: ProviderId) -> bytes | None:
-    return PROMPT if provider is _CLAUDE else None
+def _stdin_of(fixture: Fixture) -> bytes | None:
+    """Match the original execution input: a call prompt, or empty schemaless input."""
+    if SPECS[fixture.provider].prompt_via is not PromptVia.STDIN:
+        return None
+    return PROMPT if fixture.kind == "call" else b""
 
 
 def _expected_stdout(fixture: Fixture, behaviour: Mapping[str, object]) -> bytes:
@@ -266,18 +307,46 @@ def test_claude_reads_its_prompt_on_stdin_and_agy_does_not() -> None:
     assert behaviour_of(_AGY, "S01") == {}
 
 
+def test_codex_reads_its_prompt_on_stdin_as_its_spec_says() -> None:
+    """``CODEX_ARGV`` runs ``exec -`` with ``PromptVia.STDIN``: the prompt comes on standard input,
+    for call scenarios, the stopped ones included; status/version have no prompt."""
+    assert SPECS[_CODEX].argv_template[:2] == ("exec", "-")
+    assert SPECS[_CODEX].prompt_via is PromptVia.STDIN
+    assert behaviour_of(_CODEX, "S01") == {"read_stdin": True}
+    for scenario in STOPS:
+        assert behaviour_of(_CODEX, scenario)["read_stdin"] is True
+    for provider in FAKE_PROVIDERS:
+        reads = behaviour_of(provider, "S01").get("read_stdin", False)
+        assert reads is (SPECS[provider].prompt_via is PromptVia.STDIN), provider
+        fixture = load(fixture_path(provider, "S01"))
+        assert (_stdin_of(fixture) is not None) is reads, provider
+
+
 def test_every_fixture_the_runner_must_stop_waits_and_every_other_does_not() -> None:
     waiting = {
         (fixture.provider, fixture.scenario)
         for fixture in PROCESS_FIXTURES
         if waits_to_be_stopped(fixture)
     }
-    stops = {"S18", "S19", "S20", "S21"}
-    assert waiting == {(p, s) for p in FAKE_PROVIDERS for s in stops} | {(_AGY, "S11")}
+    assert waiting == {(p, s) for p in FAKE_PROVIDERS for s in STOPS} | {(_AGY, "S11")}
     for provider, scenario in waiting:
         sleep_s = behaviour_of(provider, scenario).get("sleep_s")
         assert isinstance(sleep_s, int | float)
         assert sleep_s >= 30
+
+
+def test_a_stopped_codex_call_waits_for_its_stop_and_keeps_its_recorded_exit() -> None:
+    """Codex S18-S21 record the runner's stop with exit 0 and no signal (the README's
+    "Runner-stop endings": the helper reports the CLI's own raw waitpid status after its TERM),
+    so they wait to be stopped because of the stop, not because of a missing exit code."""
+    for scenario in sorted(STOPS):
+        fixture = load(fixture_path(_CODEX, scenario))
+        assert fixture.kind == "call"
+        assert fixture.stop is not None
+        assert (fixture.exit_code, fixture.signal) == (0, None)
+        assert waits_to_be_stopped(fixture)
+        assert waits_to_be_stopped(replace(fixture, exit_code=None, signal=int(signal.SIGTERM)))
+        assert not waits_to_be_stopped(replace(fixture, stop=None))
 
 
 def test_the_output_cap_scenario_writes_past_the_four_mib_cap() -> None:
@@ -285,13 +354,15 @@ def test_the_output_cap_scenario_writes_past_the_four_mib_cap() -> None:
         assert behaviour_of(provider, "S21")["stdout_flood_bytes"] == 4 * 1024 * 1024 + 1
 
 
-def test_every_claude_and_agy_process_fixture_gets_a_fake(tmp_path: Path) -> None:
+def test_every_process_fixture_of_a_fake_provider_gets_a_fake(tmp_path: Path) -> None:
     covered = set()
     for fixture in PROCESS_FIXTURES:
         launcher = write_fake(tmp_path, fixture.provider, fixture.scenario)
         assert launcher.is_file()
         covered.add((fixture.provider, fixture.scenario))
-    assert len(covered) == len(PROCESS_FIXTURES) == 52
+    assert set(FAKE_PROVIDERS) == set(PROCESS_FIXTURE_COUNTS)
+    assert Counter(provider for provider, _ in covered) == PROCESS_FIXTURE_COUNTS
+    assert len(covered) == len(PROCESS_FIXTURES) == 78
 
 
 # --- replay of the corpus -------------------------------------------------------------------------
@@ -302,6 +373,7 @@ def test_a_fake_replays_its_fixture_bytes_and_ending(tmp_path: Path, fixture: Fi
     places = _places(tmp_path)
     behaviour = behaviour_of(fixture.provider, fixture.scenario)
     arguments = _arguments(fixture)
+    stdin = _stdin_of(fixture)
     if waits_to_be_stopped(fixture):
         ready = Ready.open()
         launcher = write_fake(
@@ -317,11 +389,14 @@ def test_a_fake_replays_its_fixture_bytes_and_ending(tmp_path: Path, fixture: Fi
             arguments,
             _env(fixture.provider, places),
             places.cwd,
-            stdin=_stdin_of(fixture.provider),
+            stdin=stdin,
             stop=stop,
             ready=ready,
         )
-        assert run.returncode == -stop
+        # A stop's signal ends the call, unless the fixture records the exit code the CLI ended
+        # with once that TERM arrived (Codex S18-S21: exit 0).
+        stopped = -stop if fixture.exit_code is None else fixture.exit_code
+        assert run.returncode == stopped
     else:
         launcher = write_fake(tmp_path, fixture.provider, fixture.scenario, observe=places.observe)
         run = _run(
@@ -329,7 +404,7 @@ def test_a_fake_replays_its_fixture_bytes_and_ending(tmp_path: Path, fixture: Fi
             arguments,
             _env(fixture.provider, places),
             places.cwd,
-            stdin=_stdin_of(fixture.provider),
+            stdin=stdin,
         )
         ending = fixture.exit_code if fixture.exit_code is not None else -(fixture.signal or 0)
         assert run.returncode == ending
@@ -338,6 +413,12 @@ def test_a_fake_replays_its_fixture_bytes_and_ending(tmp_path: Path, fixture: Fi
     seen = read_observation(places.observe)
     assert (seen["provider"], seen["scenario"]) == (fixture.provider.value, fixture.scenario)
     assert seen["argv"] == arguments
+    # Independent of _stdin_of: its old provider-only rule must fail for schemaless runs.
+    expected_input = PROMPT if fixture.kind == "call" else b""
+    expected_digest = (
+        hashlib.sha256(expected_input).hexdigest() if behaviour.get("read_stdin") else None
+    )
+    assert seen["stdin_sha256"] == expected_digest
 
 
 # --- the observation record ---------------------------------------------------------------------
@@ -491,10 +572,14 @@ def test_raise_signal_ends_the_fake_by_that_signal(tmp_path: Path) -> None:
     assert run.stdout == load(fixture_path(_AGY, "S01")).stdout.encode("utf-8")
 
 
-def test_a_fake_nobody_stops_exits_with_the_unstopped_code(tmp_path: Path) -> None:
+@pytest.mark.parametrize("provider", [_AGY, _CODEX])
+def test_a_fake_nobody_stops_exits_with_the_unstopped_code(
+    tmp_path: Path, provider: ProviderId
+) -> None:
+    """agy S19 records signal 15 and Codex S19 exit 0 with the stop: neither ends by itself."""
     places = _places(tmp_path)
-    launcher = write_fake(tmp_path, _AGY, "S19", {"sleep_s": 0.01})
-    run = _run(launcher, [], _env(_AGY, places), places.cwd, stdin=None)
+    launcher = write_fake(tmp_path, provider, "S19", {"sleep_s": 0.01})
+    run = _run(launcher, [], _env(provider, places), places.cwd, stdin=None)
     assert run.returncode == fake_cli.UNSTOPPED_EXIT
 
 
@@ -535,6 +620,21 @@ def test_the_allow_list_is_the_base_environment_and_the_provider_names() -> None
         "CLAUDE_CONFIG_DIR", "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "DISABLE_AUTOUPDATER",
         "ENABLE_CLAUDEAI_MCP_SERVERS", "CLAUDE_CODE_MAX_RETRIES", "API_TIMEOUT_MS",
     )  # fmt: skip
+    assert env_allow(_CODEX) == (
+        "PATH", "HOME", "LANG", "LC_ALL", "TZ", "TERM", "NO_COLOR", "TMPDIR", "CODEX_HOME",
+    )  # fmt: skip
+
+
+def test_the_codex_call_arguments_are_its_rendered_exec_argv() -> None:
+    fixture = load(fixture_path(_CODEX, "S01"))
+    arguments = _arguments(fixture)
+    assert model_accepted(SPECS[_CODEX], CODEX_MODEL)
+    assert arguments[:2] == ["exec", "-"]
+    assert arguments[arguments.index("-m") + 1] == CODEX_MODEL
+    assert arguments[arguments.index("--output-schema") + 1] == "/r/in/schema.json"
+    assert len(arguments) == len(SPECS[_CODEX].argv_template)
+    assert _arguments(load(fixture_path(_CODEX, "K01"))) == ["login", "status"]
+    assert _arguments(load(fixture_path(_CODEX, "K02"))) == ["--version"]
 
 
 @pytest.mark.parametrize(
@@ -542,7 +642,9 @@ def test_the_allow_list_is_the_base_environment_and_the_provider_names() -> None
     [
         (_CLAUDE, "S16", None, "a model fixture is not a process run"),
         (_AGY, "S25", None, "a not_applicable fixture is not a process run"),
-        (ProviderId.CODEX_CLI, "S01", None, "no fake CLI for codex_cli"),
+        (_CODEX, "S16", None, "a model fixture is not a process run"),
+        (_CODEX, "S25", None, "a not_applicable fixture is not a process run"),
+        (ProviderId.GROK_CLI, "S01", None, "no fake CLI for grok_cli"),
         (_AGY, "S99", None, "no single fixture"),
         (_AGY, "S01", {"sleep": 1}, "unknown behaviour keys"),
         (_AGY, "S01", {"read_stdin": 1}, "read_stdin has the wrong type"),
@@ -553,6 +655,8 @@ def test_the_allow_list_is_the_base_environment_and_the_provider_names() -> None
         (_AGY, "S01", {"raise_signal": 0}, "raise_signal has the wrong type"),
         (_AGY, "S18", {}, "waits to be stopped: give it a sleep_s"),
         (_AGY, "S11", {"sleep_s": 0}, "waits to be stopped: give it a sleep_s"),
+        (_CODEX, "S18", {"read_stdin": True}, "waits to be stopped: give it a sleep_s"),
+        (_CODEX, "S21", {"sleep_s": 0}, "waits to be stopped: give it a sleep_s"),
     ],
 )
 def test_write_fake_refuses_what_it_cannot_replay(

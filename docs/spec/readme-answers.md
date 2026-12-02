@@ -1935,6 +1935,12 @@ Retain warm off-white background, white cards with thin borders and large rounde
 P17 migration acceptance includes visual parity of representative existing/new pages across Arabic RTL, English LTR, mobile and keyboard/accessibility, preserving semantic stale/UNKNOWN/error/risk-control states. Any accessibility/responsive refinement stays consistent with the chosen style; a new visual direction needs a later explicit decision. React/framework/Lightweight Charts, static router serving, P18-20 qualification and original CSP/local assets/financial authority remain as approved. No change to phases5/6, no product code/install/gate replay or new source lease in this reaffirmation.
 
 
+## 2026-11-06 — Kimi Code takes the independent Phase 8 Gemini continuation
+
+The user asked for Kimi to take work from phases 7–9 so the project closes sooner. Root assigned Phase 8, Gemini integration, to Kimi Code `session_bf64e024` on `win-naji`, while Codex and Claude continue Phases 5/6. This lifts the old deferral for this independent source-work scope only; it does not change final acceptance dependencies or ownership of other phases.
+
+Continue Draft PR53 `codex/p8-gemini-provider` at `e337e85d5c54ca1f9d9400accc3248916392bce6`, preserving prior Phase 17–20 work and the qualified gate921 A41100/B41100, B53/ARM51 and review evidence without replay. First reconcile the artifact goal's report/PR status with those terminal receipts, then claim a genuinely missing unowned Gemini component in a narrow one-goal follow-up. Exclusive files are claimed in HANDOFF before editing. No main-branch switch, Phase5/6/shared-tool files, LIVE, paid calls, account sign-in, credentials, RouterOS, deployment or new schedule is authorized.
+
 ## 2026-11-08 - Codex starts and completes phases 7 and 8 without Claude
 
 The user said: «المرحله ٧ و ٨ أبدا اشتغل فيهها لين تتقفل كامل مكمل لحالك بدون كلاودي». Decision P78-CODEX-CONTINUATION-20261108: Codex starts both phases now and continues their full required scope without assigning this work to Claude or asking for routine handovers. This supersedes the earlier source-work deferral of7/8 until5/6; actual prerequisite acceptance, one-writer leases, phase order at formal exit, authoritative x86/native-router gates, mutations, integrated independent review, verified merges and required release/deployment remain. Preserve existing Kimi/Claude/Codex deliveries and reuse qualified evidence. This does not authorize LIVE, paid provider calls, sign-ins, credential access or user-only RouterOS acts.

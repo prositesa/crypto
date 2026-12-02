@@ -16,8 +16,15 @@ that starts it: the launcher itself, or ``sys.executable -I <launcher>`` on Wind
 every scenario of the provider): ``sleep_s``, ``ignore_sigterm``, ``grandchild_setsid``,
 ``stderr_flood_bytes``, ``stdout_flood_bytes``, ``read_stdin`` and ``raise_signal``. A call the
 runner stops (S18-S21) and agy's live-stop watch (S11) wait to be stopped, so their rows give a
-``sleep_s``; Claude reads its prompt on standard input (brain plan 5.2), so its default reads it;
-S21 writes more than the 4 MiB stdout cap after its fixture lines.
+``sleep_s``; Claude and Codex read their prompt on standard input (brain plan 5.2; Codex runs
+``exec -`` with ``PromptVia.STDIN``), so their default rows read it; S21 writes more than the
+4 MiB stdout cap after its fixture lines.
+
+A call the runner stops waits to be stopped whatever ending its fixture records: a signal is what
+the stop's signal did (Claude and agy), an exit code is the code the CLI ended with once the
+stop's TERM arrived (Codex S18-S21 keep exit 0: the helper reports the leader's raw waitpid
+status after TERM, grace and KILL, which is the CLI's own exit when it handled TERM or ended
+inside the stop window; the fixture README, "Runner-stop endings").
 
 Owner document: the brain plan of 2026-10-15, task B6 ("tests/unit/brain/fakecli/ (one generic
 driver, fake_cli.py, plus JSON scenarios)"; "fake CLIs only, generated into tmp_path with mode 0755,
@@ -38,7 +45,7 @@ FAKECLI: Final = Path(__file__).resolve().parent
 FAKE_CLI: Final = FAKECLI / "fake_cli.py"
 """The generic driver (standard library only)."""
 BEHAVIOURS_PATH: Final = FAKECLI / "behaviours.json"
-FAKE_PROVIDERS: Final = (ProviderId.CLAUDE_CLI, ProviderId.AGY_CLI)
+FAKE_PROVIDERS: Final = (ProviderId.CLAUDE_CLI, ProviderId.AGY_CLI, ProviderId.CODEX_CLI)
 BEHAVIOUR_KEYS: Final = frozenset(
     {
         "sleep_s",
@@ -119,10 +126,15 @@ def fixture_path(provider: ProviderId, scenario: str) -> Path:
 
 
 def waits_to_be_stopped(fixture: Fixture) -> bool:
-    """True when the fixture ends by the runner's stop or never ends by itself (a watch)."""
-    if fixture.exit_code is not None:
-        return False
-    return fixture.signal is None or fixture.stop is not None
+    """True when the fixture ends by the runner's stop or never ends by itself (a watch).
+
+    A runner stop decides, whatever ending the fixture records with it: a signal (Claude, agy) or
+    the exit code the CLI ended with once the stop's TERM arrived (Codex S18-S21). Without a stop,
+    only a fixture with neither an exit code nor a signal waits (agy's live-stop watch S11).
+    """
+    if fixture.stop is not None:
+        return True
+    return fixture.exit_code is None and fixture.signal is None
 
 
 def env_allow(provider: ProviderId) -> tuple[str, ...]:

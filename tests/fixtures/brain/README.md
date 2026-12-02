@@ -56,11 +56,41 @@ fault DATA), or `not_applicable` (a cell that cannot occur for that provider, wi
 Each output line is stored as one string; the stream is the lines joined with a newline after
 each. `stop` is the runner's own stop (`brain_cli.RunnerStop`), `now_utc` the injected clock.
 
+### Streams
+
+`stdout_lines` and `stderr_lines` keep each retained line on the stream the CLI wrote it to,
+never a stream chosen for a parser. A cell's derivation may explicitly withhold lines, such as
+the captured forbidden-shape request ids in Codex S10. A `status` cell is parsed from the
+stream selected for the original status parser
+(`cli_fixtures.status_text`): standard error for `StatusParser.CODEX_LOGIN_STATUS`, chosen by the
+same stream predicate as `trader_harness.supervisor.account_control` and `attest_result`,
+standard output for every other provider. This corpus evaluates the parser itself:
+`account_control._report` currently admits parsing only for exit 0, so its signed-out exit-1
+path still reports CLI_ERROR; the Phase 6 owner must qualify that runtime path separately.
+`codex login status` writes its state line on standard error and nothing on standard output (case1 and case1b: 0 bytes of stdout), so Codex K01 and S11 keep
+that line in `stderr_lines` with `stdout_lines` empty.
+
+### Runner-stop endings
+
+A call the runner stops (S18-S21) records the stop and how the process ended. Claude and agy
+record a signal (15, 15, 9, 15). Codex S18-S21 record exit 0 and no signal, and are kept so: the
+attestd and helper result contract does not rule that ending out. The helper's `_terminate`
+sends TERM to the group, waits its grace, sends KILL, then reports the leader's raw waitpid
+status, which is the CLI's own exit when the CLI handles TERM and exits 0, or when it ended
+between the helper's last exit check and the stop (the RSS check runs before that exit check, a
+cancel can arrive during the one-second control wait, and an OUTPUT_LIMIT cancel can find the
+child already exited). attestd's `_wait_status` maps any normal exit to its exit code whatever
+the stop, and `CallOutput` accepts a stop with exit 0 (only an attested answer needs no stop).
+`classify` puts the runner's stop before the exit code, so the outcome is the same. The fake
+CLIs replay such a cell as a call that waits to be stopped and, on the stop's TERM, exits with
+the recorded code.
+
 ## Grok B13 continuation
 
 The retained Grok directory had 27 cells: S01-S26 except S09, plus K01 and K02. The new S09
-completes the 111-file source matrix. All 110 retained JSON files remain byte-for-byte unchanged,
-including the 83 Claude, Gemini and Codex files. Matrix expectations and minimum CAPTURED
+completes the 111-file source matrix. All 110 retained JSON files remained byte-for-byte
+unchanged at that continuation, including the 83 Claude, Gemini and Codex files (the Codex K01
+and S11 stream correction under "Streams" came later). Matrix expectations and minimum CAPTURED
 requirements remain independently typed from the plan and capture facts. Adding a file or
 passing the unit adapter does not alone establish full corpus or Phase 6 acceptance.
 

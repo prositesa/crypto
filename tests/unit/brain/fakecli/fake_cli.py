@@ -1,8 +1,9 @@
 """One generic fake of an official AI CLI: it replays one fixture of the B5 corpus (task B6).
 
-The fake stands in for ``claude`` or ``agy`` wherever a test needs a real process: the runner,
-attestd and spawn-helper harnesses of AMENDMENT 6 (R5-R12) and ``tests/unit/brain/test_fakecli.py``.
-It is started by the launcher that ``tests.unit.brain.fakecli.write_fake`` writes, which runs::
+The fake stands in for ``claude``, ``agy`` or ``codex`` wherever a test needs a real process: the
+runner, attestd and spawn-helper harnesses of AMENDMENT 6 (R5-R12) and
+``tests/unit/brain/test_fakecli.py``. It is started by the launcher that
+``tests.unit.brain.fakecli.write_fake`` writes, which runs::
 
     fake_cli.py --config <config.json> [the CLI's own arguments ...]
 
@@ -10,8 +11,11 @@ and it does, in this order:
 
 1. read its config (the fixture path, the observation path, the behaviour, the environment
    names whose values it may record, an optional ready descriptor) and the fixture, strictly;
-2. ignore SIGTERM when the behaviour says so (a CLI that does not stop on TERM);
-3. read standard input to its end when the behaviour says so (Claude takes its prompt there);
+2. ignore SIGTERM when the behaviour says so (a CLI that does not stop on TERM); otherwise, for a
+   call the runner stops whose fixture records an exit code (Codex S18-S21: exit 0), end with
+   that code when TERM arrives (a CLI that handles the stop's TERM and exits);
+3. read standard input to its end when the behaviour says so (Claude and Codex take their prompt
+   there);
 4. fork a grandchild that calls ``setsid`` when the behaviour says so (a survivor outside the
    process group the runner kills; its standard streams go to ``/dev/null``, so a drain is not
    held open by it, and it lives ``GRANDCHILD_S`` seconds at most);
@@ -21,8 +25,9 @@ and it does, in this order:
 7. write ``READY`` to the ready descriptor and close it, when the config names one (a harness
    then knows, without a sleep, that every byte is written and the fake now ends or waits);
 8. end as the fixture says, after ``sleep_s``: with its exit code, by its own signal (a crash
-   such as S23), or, for a call the RUNNER stops (S18-S21) and a live-stop watch (agy S11), by
-   waiting to be stopped; a fake nobody stopped exits ``UNSTOPPED_EXIT`` when ``sleep_s`` is over.
+   such as S23), or, for a call the RUNNER stops (S18-S21, whatever ending it records with the
+   stop) and a live-stop watch (agy S11), by waiting to be stopped; a fake nobody stopped exits
+   ``UNSTOPPED_EXIT`` when ``sleep_s`` is over.
 
 The observation record holds what a harness checks (T-S1..T-S4): the arguments after
 ``--config``, every environment NAME but only the VALUES of the allow-listed names (a value under
@@ -39,8 +44,10 @@ import os
 import signal
 import sys
 import threading
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from types import FrameType
 from typing import Final
 
 FORMAT: Final = 1
@@ -109,14 +116,18 @@ def _lines(value: object) -> list[str]:
 
 
 def _ending(given: dict[str, object]) -> tuple[int | None, int | None, bool]:
-    """(exit code, own signal, waits to be stopped), from the fixture's input."""
+    """(exit code, own signal, waits to be stopped), from the fixture's input.
+
+    A call with a runner stop waits to be stopped whatever it records with the stop; its exit
+    code, when it has one, is the code it ends with once the stop's TERM arrives.
+    """
     exit_code = given["exit_code"]
     number = given["signal"]
     stop = given["stop"]
     if exit_code is not None:
         if isinstance(exit_code, bool) or not isinstance(exit_code, int):
             raise FakeConfigError("exit_code must be an integer")
-        return exit_code, None, False
+        return exit_code, None, stop is not None
     if number is not None and stop is None:
         if isinstance(number, bool) or not isinstance(number, int):
             raise FakeConfigError("signal must be an integer")
@@ -127,6 +138,29 @@ def _ending(given: dict[str, object]) -> tuple[int | None, int | None, bool]:
 def _pause(seconds: float) -> None:
     """Stay alive for ``seconds``: a hanging CLI, never a synchronisation of this fake."""
     threading.Event().wait(seconds)
+
+
+def _exit_on_term(code: int) -> Callable[[int, FrameType | None], None]:
+    """A SIGTERM handler that ends the fake with ``code`` at once.
+
+    Every output byte is written with ``os.write`` before the fake waits, so nothing is left to
+    flush; the handler runs in the main thread, which the TERM wakes from ``_pause``.
+    """
+
+    def stopped(number: int, frame: FrameType | None) -> None:
+        del number, frame
+        os._exit(code)
+
+    return stopped
+
+
+def _arm_term(behaviour: dict[str, object], stopped_exit: int | None) -> None:
+    """How the fake meets SIGTERM: ignored when the behaviour says so, else ending with
+    ``stopped_exit`` (the exit code of a call the runner stops), else the default action."""
+    if _flag(behaviour, "ignore_sigterm"):
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+    elif stopped_exit is not None:
+        signal.signal(signal.SIGTERM, _exit_on_term(stopped_exit))
 
 
 def _flood(stream: int, size: int) -> None:
@@ -272,8 +306,7 @@ def main(argv: list[str]) -> int:
     exit_code, own_signal, waits = _ending(given)
     raise_signal = behaviour.get("raise_signal")
     sleep_s = _number(behaviour, "sleep_s")
-    if _flag(behaviour, "ignore_sigterm"):
-        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+    _arm_term(behaviour, exit_code if waits else None)
     stdin_sha256 = None
     if _flag(behaviour, "read_stdin"):
         stdin_sha256 = hashlib.sha256(sys.stdin.buffer.read()).hexdigest()

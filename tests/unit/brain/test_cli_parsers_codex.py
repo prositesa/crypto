@@ -1,16 +1,20 @@
 """The codex_cli stream and status parsers (brain plan wave 2.1, task B13, Codex slice).
 
-The SUCCESS call's JSONL stream is not captured: O2 case2 of 2026-10-24 met the account's revoked
-token before the model, and cases 2/3 rerun after the user's re-login. The success streams here
-are SYNTHETIC, built from the item model the O2 kit documents (only agent_message, reasoning and
-error items may appear; anything else is a tool action) and fail closed by construction. The
-CAPTURED behaviors are replayed verbatim from their transcripts: case4's invalid-flag rejection
-(2026-10-15), case1's signed-in status line (2026-10-15), case1b's signed-out status
-(2026-10-24) and case2's dead-token failure stream (2026-10-24).
+The success and schema JSONL streams are CAPTURED: O2 case2-exec-success and
+case3-exec-schema-unsatisfiable of 2026-10-24 are corpus S01 and S02, replayed below from their
+fixture files (``input.stdout_lines``, read as UTF-8) with their exact answers and usage. The other
+success streams here are SYNTHETIC, built from the item model the O2 kit documents (only
+agent_message, reasoning and error items may appear; anything else is a tool action), each
+pinning one rule, and fail closed by construction. The other CAPTURED behaviors are replayed
+verbatim from their transcripts: case4's invalid-flag rejection (2026-10-15), case1's signed-in
+status line (2026-10-15), case1b's signed-out status (2026-10-24) and case2's dead-token failure
+stream (2026-10-24); the status lines also from their fixture files K01 and S11, where they sit on
+standard error as the CLI wrote them (standard output empty).
 """
 
 import json
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Final
 
 import pytest
@@ -18,18 +22,21 @@ import pytest
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_cli import (
     ParseFault,
+    StreamParse,
     classify,
     live_stop_reason,
     lockdown_fault,
     parse_codex_stream,
+    parse_status,
     parse_stdout,
 )
 from trader_domain.brain_specs import CODEX_SPEC
-from trader_domain.brain_wire import BrainReason
+from trader_domain.brain_wire import BrainReason, CallUsage
 
 CODEX: Final = ProviderId.CODEX_CLI
 NOW: Final = datetime(2026, 10, 24, tzinfo=UTC)
 ANSWER: Final = '{"ok":true,"n":4821}'
+_FIXTURES: Final = Path(__file__).resolve().parents[2] / "fixtures" / "brain" / "codex_cli"
 
 
 def _stream(*events: dict[str, object]) -> str:
@@ -205,6 +212,151 @@ def test_the_captured_dead_token_stream_classifies_not_signed_in() -> None:
         "codex_cli.text1",
     )
     assert result.quota_until_utc_ns is None
+
+
+# O2 case2-exec-success and case3-exec-schema-unsatisfiable (2026-10-24, CAPTURED): corpus S01 and
+# S02. Both streams carry this code-mode error item (an allowed item type, so no breach) before
+# the one agent_message and the turn.completed usage; the parser keeps its text as the failure
+# text, which the classifier does not read once the call is an answer.
+CODE_MODE_ERROR: Final = (
+    "Code Mode is unavailable because failed to spawn code-mode host"
+    " /home/trader/.local/opt/codex-0.162.1/codex-code-mode-host: host executable was not found."
+    " Code mode will fail closed; enable `features.code_mode_host` and install"
+    " `codex-code-mode-host`."
+)
+# (file, scenario, answer, (input, cached input, output, reasoning) tokens), as captured.
+CAPTURED_SUCCESS: Final = (
+    ("s01-schema-valid-answer.json", "S01", '{"ok":true,"n":5840}', (10148, 0, 20, 0)),
+    ("s02-schema-constrained-anyway.json", "S02", '{"ok":true,"n":0}', (9760, 0, 19, 0)),
+)
+
+
+def _captured_call(name: str, scenario: str) -> tuple[list[str], datetime, object]:
+    """The stdout lines, clock reading and expectation of one CAPTURED codex call fixture."""
+    body = json.loads((_FIXTURES / name).read_text(encoding="utf-8"))
+    assert isinstance(body, dict)
+    assert (body["scenario"], body["provider"], body["provenance"]) == (
+        scenario,
+        CODEX.value,
+        "CAPTURED",
+    )
+    given = body["input"]
+    assert isinstance(given, dict)
+    assert (given["kind"], given["exit_code"], given["signal"], given["stop"]) == (
+        "call",
+        0,
+        None,
+        None,
+    )
+    assert given["stderr_lines"] == []
+    lines = given["stdout_lines"]
+    assert isinstance(lines, list)
+    assert all(isinstance(line, str) for line in lines)
+    now = datetime.strptime(given["now_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
+    return lines, now, body["expect"]
+
+
+@pytest.mark.parametrize(("name", "scenario", "answer", "tokens"), CAPTURED_SUCCESS)
+def test_the_captured_success_streams_replay_to_their_exact_answer_and_usage(
+    name: str, scenario: str, answer: str, tokens: tuple[int, int, int, int]
+) -> None:
+    """S01/S02 through the real parser and classifier: every field of the parse is the one the
+    source derives from the captured lines, and the call is an answer (reason None). Mutant that
+    turns both cases RED: ``_codex_usage`` reading ``reasoning_tokens`` (or ``cached_tokens``)
+    instead of the captured ``reasoning_output_tokens`` (``cached_input_tokens``): the captured 0
+    then reads as unknown (``None``)."""
+    lines, now, expect = _captured_call(name, scenario)
+    assert expect == {
+        "reason": None,
+        "detail_code": None,
+        "quota_until_utc": None,
+        "output_json": answer,
+    }
+    input_tokens, cached_input_tokens, output_tokens, reasoning_tokens = tokens
+    parse = parse_codex_stream(lines)
+    assert parse == StreamParse(
+        provider=CODEX,
+        fault=None,
+        fault_line=None,
+        finals=1,
+        final_ok=True,
+        final_subtype="completed",
+        failure_text=CODE_MODE_ERROR,
+        structured_output_json=answer,
+        structured_fault=None,
+        init_seen=False,
+        init_unreported=(),
+        tools=(),
+        mcp_servers=(),
+        tool_uses=(),
+        denied_actions=(),
+        api_key_source=None,
+        auth_error=None,
+        cli_version=None,
+        model_reported=None,
+        rate_limit_status=None,
+        rate_limit_resets_at_s=None,
+        api_error_statuses=(),
+        num_turns=None,
+        usage=CallUsage(
+            input_tokens=input_tokens,
+            cached_input_tokens=cached_input_tokens,
+            output_tokens=output_tokens,
+            reasoning_tokens=reasoning_tokens,
+            cost_usd_estimate=None,
+        ),
+    )
+    stdout = "".join(f"{line}\n" for line in lines)
+    assert parse_stdout(CODEX, stdout) == parse
+    assert lockdown_fault(CODEX_SPEC, parse) is None
+    result = classify(CODEX, 0, None, stdout, "", parse, now_utc=now)
+    assert (result.reason, result.quota_until_utc_ns, result.detail_code) == (None, None, None)
+
+
+# (file, scenario, exit code, signed in, method, reason), as captured (O2 case1 and case1b).
+CAPTURED_STATUS: Final = (
+    ("k01-status-signed-in.json", "K01", 0, True, "chatgpt", None),
+    ("s11-sign-in-needed-status.json", "S11", 1, False, None, BrainReason.NOT_SIGNED_IN),
+)
+
+
+@pytest.mark.parametrize(
+    ("name", "scenario", "exit_code", "signed_in", "method", "reason"), CAPTURED_STATUS
+)
+def test_the_captured_status_lines_replay_from_standard_error(
+    name: str,
+    scenario: str,
+    exit_code: int,
+    signed_in: bool,
+    method: str | None,
+    reason: BrainReason | None,
+) -> None:
+    """K01/S11 hold what ``codex login status`` wrote: the state line on standard error and an
+    empty standard output, which decides nothing. Mutants that turn both cases RED: the line moved
+    back to ``stdout_lines`` in the fixture, or the empty standard output parsed as a sign-in."""
+    body = json.loads((_FIXTURES / name).read_text(encoding="utf-8"))
+    assert isinstance(body, dict)
+    assert (body["scenario"], body["provider"], body["provenance"]) == (
+        scenario,
+        CODEX.value,
+        "CAPTURED",
+    )
+    given = body["input"]
+    assert isinstance(given, dict)
+    assert (given["kind"], given["exit_code"], given["signal"], given["stop"]) == (
+        "status",
+        exit_code,
+        None,
+        None,
+    )
+    assert given["stdout_lines"] == []
+    lines = given["stderr_lines"]
+    assert isinstance(lines, list)
+    assert len(lines) == 1
+    status = parse_status(CODEX, "".join(f"{line}\n" for line in lines))
+    assert (status.signed_in, status.auth_method, status.reason) == (signed_in, method, reason)
+    empty = parse_status(CODEX, "")
+    assert (empty.signed_in, empty.reason) == (None, BrainReason.CLI_ERROR)
 
 
 def test_two_finals_are_ambiguous() -> None:

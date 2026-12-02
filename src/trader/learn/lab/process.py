@@ -313,12 +313,47 @@ class FailedBacktestRun:
     recovered: bool
 
 
+@dataclass(slots=True)
+class PartialBacktestRun:
+    """Available process facts, allocated before admission; absent evidence stays absent."""
+
+    capture: PipeCapture
+    opened: OpenedBacktest | None = None
+    admission_attempted: bool = False
+    failure: FailedTrial | None = None
+    before: DiagnosticArtifact | None = None
+    before_durable: bool = False
+    failure_durable: bool = False
+    after: DiagnosticArtifact | None = None
+    retired: ModelRetired | None = None
+
+    def result(self) -> FailedBacktestRun | None:
+        if self.failure is None or self.before is None:
+            return None
+        return FailedBacktestRun(
+            failure=self.failure,
+            before=self.before,
+            before_durable=self.before_durable,
+            failure_durable=self.failure_durable,
+            after=self.after,
+            capture=self.capture,
+            retired=self.retired,
+            recovered=False,
+        )
+
+
 class LabBacktestRunError(RuntimeError):
     """Actual partial evidence and every independent publication/cleanup failure survive."""
 
-    def __init__(self, run: FailedBacktestRun, causes: tuple[BaseException, ...]) -> None:
+    def __init__(
+        self,
+        run: FailedBacktestRun | None,
+        causes: tuple[BaseException, ...],
+        *,
+        partial: PartialBacktestRun,
+    ) -> None:
         super().__init__("LAB_BACKTEST_TRANSPORT_NOT_COMPLETE")
-        self.run, self.causes = run, causes
+        self.run, self.causes, self.partial = run, causes, partial
 
 
 class LabBacktestTransport:
@@ -418,153 +453,201 @@ class LabBacktestTransport:
         deadlines: BacktestDeadlines,
         cancellation: CancellationSignal,
     ) -> FailedBacktestRun:
-        capture = PipeCapture(
-            output=None,
-            output_bound=False,
-            stdout_prefix=b"",
-            stderr_prefix=b"",
-            stdout_bytes=0,
-            stderr_bytes=0,
-            stream_eof=(),
-            retirement_reason=None,
-            errors=(),
+        partial = PartialBacktestRun(
+            capture=PipeCapture(
+                output=None,
+                output_bound=False,
+                stdout_prefix=b"",
+                stderr_prefix=b"",
+                stdout_bytes=0,
+                stderr_bytes=0,
+                stream_eof=(),
+                retirement_reason=None,
+                errors=(),
+            )
         )
-        opened: OpenedBacktest | None = None
-        attempted = False
         causes: list[BaseException] = []
+        try:
+            self._collect(inputs, deadlines, cancellation, partial, causes)
+            self._persist_before(inputs, batch_id, deadlines, partial, causes)
+        except BaseException as error:  # noqa: BLE001 -- all post-open construction reaches cleanup.
+            causes.append(error)
+        finally:
+            self._retire(partial, deadlines.cleanup_deadline_ns, causes)
+        result: FailedBacktestRun | None = None
+        try:
+            result = partial.result()
+        except BaseException as error:  # noqa: BLE001 -- completed cleanup and original causes survive.
+            causes.append(error)
+        if causes or result is None:
+            if not causes:
+                causes.append(RuntimeError("LAB_BACKTEST_EVIDENCE_NOT_CONSTRUCTED"))
+            raise LabBacktestRunError(result, tuple(causes), partial=partial) from causes[0]
+        return result
+
+    def _collect(
+        self,
+        inputs: RegisteredJobInputs,
+        deadlines: BacktestDeadlines,
+        cancellation: CancellationSignal,
+        partial: PartialBacktestRun,
+        causes: list[BaseException],
+    ) -> None:
         try:
             if (
                 cancellation.requested
                 or self.clock.monotonic_ns() >= deadlines.deadline_ns
                 or self.clock.now_utc_ns() >= inputs.deadline_utc_ns
             ):
-                capture = replace(
-                    capture,
+                partial.capture = replace(
+                    partial.capture,
                     retirement_reason="CANCELLED" if cancellation.requested else "TIMED_OUT",
                 )
             else:
-                attempted = True
-                opened = self.owner.open(
+                partial.admission_attempted = True
+                partial.opened = self.owner.open(
                     inputs,
                     deadline_ns=deadlines.deadline_ns,
                     delivery_deadline_ns=deadlines.delivery_deadline_ns,
                     cleanup_deadline_ns=deadlines.cleanup_deadline_ns,
                 )
-                _require_opened(opened, inputs, deadlines)
-                capture = opened.consumer.collect(self.clock, cancellation)
+                _require_opened(partial.opened, inputs, deadlines)
+                partial.capture = partial.opened.consumer.collect(self.clock, cancellation)
         except BaseException as error:  # noqa: BLE001 -- retain partials, then finish owned cleanup.
             causes.append(error)
-            if opened is not None:
-                capture = opened.consumer.snapshot()
-        failure = _failed_trial(inputs.job, capture, causes)
-        payload = CapturedPayload.from_capture(capture)
-        before = DiagnosticArtifact(
-            batch_id=batch_id,
-            failure=failure,
-            recipe_sha256=inputs.recipe.sha256,
-            deadline_utc_ns=inputs.deadline_utc_ns,
-            deadline_ns=deadlines.deadline_ns,
-            delivery_deadline_ns=deadlines.delivery_deadline_ns,
-            cleanup_deadline_ns=deadlines.cleanup_deadline_ns,
-            stage="BEFORE_RETIRE",
-            before_sha256=None,
-            status="NO_OUTPUT" if capture.output is None else capture.output.status,
-            admission_attempted=attempted,
-            opened=None if opened is None else opened.identity,
-            retired=None,
-            cleanup_complete=False,
-            error_types=tuple(type(error).__name__ for error in causes),
-            payload=payload,
-            payload_sha256=payload.digest(),
-        )
-        before_durable = failure_durable = False
+            _snapshot(partial, causes)
+
+    def _persist_before(
+        self,
+        inputs: RegisteredJobInputs,
+        batch_id: str,
+        deadlines: BacktestDeadlines,
+        partial: PartialBacktestRun,
+        causes: list[BaseException],
+    ) -> None:
+        partial.failure = _failed_trial(inputs.job, partial.capture, causes)
         try:
-            self.diagnostics.publish(before)
-            before_durable = True
+            partial.before = _before_artifact(inputs, batch_id, deadlines, partial, causes)
+            self.diagnostics.publish(partial.before)
+            partial.before_durable = True
         except BaseException as error:  # noqa: BLE001 -- receipt and retirement still get attempted.
             causes.append(error)
         try:
-            self.spool.record_failure(batch_id, failure)
-            failure_durable = True
+            self.spool.record_failure(batch_id, partial.failure)
+            partial.failure_durable = True
         except BaseException as error:  # noqa: BLE001 -- retain actual receipt failure through cleanup.
             causes.append(error)
-        capture, retired, after = self._retire(opened, before, capture, causes)
-        result = FailedBacktestRun(
-            failure=failure,
-            before=before,
-            before_durable=before_durable,
-            failure_durable=failure_durable,
-            after=after,
-            capture=capture,
-            retired=retired,
-            recovered=False,
-        )
-        if causes:
-            raise LabBacktestRunError(result, tuple(causes)) from causes[0]
-        return result
 
     def _retire(
         self,
-        opened: OpenedBacktest | None,
-        before: DiagnosticArtifact,
-        capture: PipeCapture,
+        partial: PartialBacktestRun,
+        cleanup_deadline_ns: int,
         causes: list[BaseException],
-    ) -> tuple[PipeCapture, ModelRetired | None, DiagnosticArtifact | None]:
-        progress = _RetirementProgress()
-        after: DiagnosticArtifact | None = None
+    ) -> None:
         closed = True
         try:
-            if opened is not None:
+            if partial.opened is not None:
                 self.owner.retire(
-                    generation=opened.identity.generation,
-                    worker_pid=opened.identity.worker_pid,
-                    deadline_ns=before.cleanup_deadline_ns,
+                    generation=partial.opened.identity.generation,
+                    worker_pid=partial.opened.identity.worker_pid,
+                    deadline_ns=cleanup_deadline_ns,
                 )
                 _receive_retired(
-                    self.owner,
-                    opened,
-                    self.clock,
-                    before.cleanup_deadline_ns,
-                    progress,
+                    self.owner, partial.opened, self.clock, cleanup_deadline_ns, partial
                 )
         except BaseException as error:  # noqa: BLE001 -- return actual partials after every cleanup.
             causes.append(error)
         finally:
-            if opened is not None:
-                capture = opened.consumer.snapshot()
+            try:
+                _snapshot(partial, causes)
+            finally:
                 try:
-                    opened.consumer.close()
+                    if partial.opened is not None:
+                        partial.opened.consumer.close()
                 except BaseException as error:  # noqa: BLE001 -- independent owner close must run.
                     closed = False
                     causes.append(error)
-            try:
-                self.owner.close()
-            except BaseException as error:  # noqa: BLE001 -- preserve this independent close failure.
-                closed = False
-                causes.append(error)
-        payload = CapturedPayload.from_capture(capture)
+                finally:
+                    try:
+                        self.owner.close()
+                    except BaseException as error:  # noqa: BLE001 -- preserve independent close error.
+                        closed = False
+                        causes.append(error)
         try:
-            candidate = DiagnosticArtifact.model_validate(
-                before.model_dump()
-                | {
-                    "stage": "CLEANUP_RESULT",
-                    "retired": progress.retired,
-                    "before_sha256": before.digest(),
-                    "payload": payload,
-                    "payload_sha256": payload.digest(),
-                    "status": "NO_OUTPUT" if capture.output is None else capture.output.status,
-                    "error_types": tuple(type(error).__name__ for error in causes),
-                    "cleanup_complete": closed
-                    and progress.retired is not None
-                    and bool(capture.stream_eof)
-                    and all(eof for _, eof in capture.stream_eof),
-                }
-            )
-            self.diagnostics.publish(candidate)
-            after = candidate
-        except BaseException as error:  # noqa: BLE001 -- keep the initial immutable artifact too.
+            if partial.before is not None:
+                candidate = _cleanup_artifact(partial, causes, closed=closed)
+                self.diagnostics.publish(candidate)
+                partial.after = candidate
+        except BaseException as error:  # noqa: BLE001 -- preserve construction and prior failures.
             causes.append(error)
-        return capture, progress.retired, after
+
+
+def _snapshot(partial: PartialBacktestRun, causes: list[BaseException]) -> None:
+    try:
+        if partial.opened is not None:
+            partial.capture = partial.opened.consumer.snapshot()
+    except BaseException as error:  # noqa: BLE001 -- a missing snapshot never skips mandatory closes.
+        causes.append(error)
+
+
+def _before_artifact(
+    inputs: RegisteredJobInputs,
+    batch_id: str,
+    deadlines: BacktestDeadlines,
+    partial: PartialBacktestRun,
+    causes: list[BaseException],
+) -> DiagnosticArtifact:
+    if partial.failure is None:
+        raise ValueError("cannot fabricate a failed trial after construction failed")
+    capture = partial.capture
+    payload = CapturedPayload.from_capture(capture)
+    return DiagnosticArtifact(
+        batch_id=batch_id,
+        failure=partial.failure,
+        recipe_sha256=inputs.recipe.sha256,
+        deadline_utc_ns=inputs.deadline_utc_ns,
+        deadline_ns=deadlines.deadline_ns,
+        delivery_deadline_ns=deadlines.delivery_deadline_ns,
+        cleanup_deadline_ns=deadlines.cleanup_deadline_ns,
+        stage="BEFORE_RETIRE",
+        before_sha256=None,
+        status="NO_OUTPUT" if capture.output is None else capture.output.status,
+        admission_attempted=partial.admission_attempted,
+        opened=None if partial.opened is None else partial.opened.identity,
+        retired=None,
+        cleanup_complete=False,
+        error_types=tuple(type(error).__name__ for error in causes),
+        payload=payload,
+        payload_sha256=payload.digest(),
+    )
+
+
+def _cleanup_artifact(
+    partial: PartialBacktestRun,
+    causes: list[BaseException],
+    *,
+    closed: bool,
+) -> DiagnosticArtifact:
+    if partial.before is None:
+        raise ValueError("cannot fabricate a prior artifact after construction failed")
+    capture = partial.capture
+    payload = CapturedPayload.from_capture(capture)
+    return DiagnosticArtifact.model_validate(
+        partial.before.model_dump()
+        | {
+            "stage": "CLEANUP_RESULT",
+            "retired": partial.retired,
+            "before_sha256": partial.before.digest(),
+            "payload": payload,
+            "payload_sha256": payload.digest(),
+            "status": "NO_OUTPUT" if capture.output is None else capture.output.status,
+            "error_types": tuple(type(error).__name__ for error in causes),
+            "cleanup_complete": closed
+            and partial.retired is not None
+            and bool(capture.stream_eof)
+            and all(eof for _, eof in capture.stream_eof),
+        }
+    )
 
 
 def _require_opened(
@@ -609,17 +692,12 @@ def _failed_trial(job: JobSpec, capture: PipeCapture, causes: list[BaseException
     return FailedTrial(job=job, outcome="ABORTED" if cancelled else "FAILED", reason=reason)
 
 
-@dataclass(slots=True)
-class _RetirementProgress:
-    retired: ModelRetired | None = None
-
-
 def _receive_retired(
     owner: OfficialBacktestOwner,
     opened: OpenedBacktest,
     clock: Clock,
     cleanup_deadline_ns: int,
-    progress: _RetirementProgress,
+    progress: PartialBacktestRun,
 ) -> None:
     consumer = opened.consumer
     with selectors.DefaultSelector() as selector:

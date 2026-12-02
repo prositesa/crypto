@@ -25,12 +25,14 @@ from tests.unit.lab.test_lab_spool import make_spool, registered
 from trader.learn.lab.process import (
     BacktestDeadlines,
     CancellationSignal,
+    CapturedPayload,
     FileLabDiagnostics,
     LabBacktestRunError,
     LabBacktestTransport,
     ModelOpened,
     ModelRetired,
     OpenedBacktest,
+    PipeCapture,
     RegisteredJobInputs,
     WorkerPipeConsumer,
     immutable_recipe,
@@ -546,6 +548,7 @@ def test_startup_or_missing_exact_retirement_remains_visible_on_restart(
             cancellation,
         )
     result = refused.value.run
+    assert result is not None
     assert result.before_durable
     assert result.failure_durable
     assert owner.closed
@@ -615,6 +618,7 @@ def test_receipt_failure_keeps_partial_artifact_and_cleanup_then_restart_repairs
                 cancellation,
             )
         result = refused.value.run
+        assert result is not None
         assert result.before_durable
         assert not result.failure_durable
         assert result.capture.output_bound
@@ -674,3 +678,125 @@ def test_diagnostic_publication_is_bounded_immutable_and_refuses_symlinks(tmp_pa
             batch.batch_id, job.digest(), "BEFORE_RETIRE"
         )
     assert {path: path.read_bytes() for path in paths} == original
+
+
+def require_closed_owner_descriptors(owner: OwnerPortFixture) -> None:
+    assert owner.opened is not None
+    assert owner.closed
+    for descriptor in (*owner.opened.consumer._fds.values(), owner.control, owner.control_writer):
+        with pytest.raises(OSError, match=os.strerror(errno.EBADF)) as closed:
+            os.fstat(descriptor)
+        assert closed.value.errno == errno.EBADF
+
+
+def test_evidence_construction_failure_after_admission_still_retires_and_closes(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    spool, evidence = transport_storage(tmp_path)
+    batch, clock = registered(), ManualClock(0)
+    job = batch.jobs[0]
+    owner = OwnerPortFixture(clock, lambda: None)
+    allocation_error = MemoryError("injected payload materialization failure")
+
+    def fail_payload(_cls: type[CapturedPayload], _capture: PipeCapture) -> CapturedPayload:
+        assert owner.opened is not None
+        assert os.fstat(owner.opened.consumer._fds["stdout"])
+        raise allocation_error
+
+    monkeypatch.setattr(CapturedPayload, "from_capture", classmethod(fail_payload))
+    with (
+        immutable_recipe(
+            RECIPE, expected_sha256=hashlib.sha256(RECIPE).hexdigest(), max_bytes=ALLOCATION
+        ) as recipe,
+        CancellationSignal() as cancellation,
+        pytest.raises(LabBacktestRunError) as refused,
+    ):
+        LabBacktestTransport(spool, evidence, owner, clock, max_recipe_bytes=ALLOCATION).run(
+            batch.batch_id,
+            job.digest(),
+            recipe,
+            BacktestDeadlines(WAIT_NS, 2 * WAIT_NS, 3 * WAIT_NS),
+            cancellation,
+        )
+    error = refused.value
+    assert error.causes == (allocation_error,)
+    assert error.run is None
+    assert error.partial.before is None
+    assert error.partial.after is None
+    assert not error.partial.before_durable
+    assert error.partial.failure_durable
+    assert error.partial.failure is not None
+    assert spool.failures(batch.batch_id) == (error.partial.failure,)
+    assert error.partial.capture.output_bound
+    assert error.partial.retired is not None
+    assert owner.retirements == [(1, 12345, 3 * WAIT_NS)]
+    require_closed_owner_descriptors(owner)
+    assert tuple(evidence.directory.iterdir()) == ()
+
+
+def test_snapshot_failure_attempts_both_closes_and_retains_independent_errors(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    spool, evidence = transport_storage(tmp_path)
+    batch, clock = registered(), ManualClock(0)
+    owner = OwnerPortFixture(clock, lambda: None)
+    snapshot_error = MemoryError("injected final snapshot allocation failure")
+    pipe_close_error = OSError("injected consumer close failure after actual close")
+    owner_close_error = RuntimeError("injected owner close failure after actual close")
+    real_snapshot, real_pipe_close, real_owner_close = (
+        WorkerPipeConsumer.snapshot,
+        WorkerPipeConsumer.close,
+        owner.close,
+    )
+    snapshots = 0
+    attempts: list[str] = []
+
+    def snapshot(consumer: WorkerPipeConsumer) -> PipeCapture:
+        nonlocal snapshots
+        snapshots += 1
+        if snapshots > 1:
+            attempts.append("snapshot")
+            raise snapshot_error
+        return real_snapshot(consumer)
+
+    def pipe_close(consumer: WorkerPipeConsumer) -> None:
+        attempts.append("consumer_close")
+        real_pipe_close(consumer)
+        raise pipe_close_error
+
+    def owner_close() -> None:
+        attempts.append("owner_close")
+        real_owner_close()
+        raise owner_close_error
+
+    monkeypatch.setattr(WorkerPipeConsumer, "snapshot", snapshot)
+    monkeypatch.setattr(WorkerPipeConsumer, "close", pipe_close)
+    monkeypatch.setattr(owner, "close", owner_close)
+    with (
+        immutable_recipe(
+            RECIPE, expected_sha256=hashlib.sha256(RECIPE).hexdigest(), max_bytes=ALLOCATION
+        ) as recipe,
+        CancellationSignal() as cancellation,
+        pytest.raises(LabBacktestRunError) as refused,
+    ):
+        LabBacktestTransport(spool, evidence, owner, clock, max_recipe_bytes=ALLOCATION).run(
+            batch.batch_id,
+            batch.jobs[0].digest(),
+            recipe,
+            BacktestDeadlines(WAIT_NS, 2 * WAIT_NS, 3 * WAIT_NS),
+            cancellation,
+        )
+    error = refused.value
+    assert error.causes == (snapshot_error, pipe_close_error, owner_close_error)
+    assert attempts == ["snapshot", "consumer_close", "owner_close"]
+    assert error.run is not None
+    assert error.run.before_durable
+    assert error.run.failure_durable
+    assert error.run.capture.output_bound
+    assert error.run.retired is not None
+    assert error.run.after is not None
+    assert not error.run.after.cleanup_complete
+    assert error.run.after.error_types == ("MemoryError", "OSError", "RuntimeError")
+    require_closed_owner_descriptors(owner)

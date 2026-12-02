@@ -547,6 +547,59 @@ def _layer_of(payload: ChangePayload) -> LearnLayer:
     }[payload.slot]
 
 
+def build_parameter_rule_version(  # noqa: PLR0913 -- Original version identity, selection and provenance are independent inputs.
+    *,
+    rule_version_id: RuleId,
+    version_label: VersionLabel,
+    change_class: Literal["MAJOR", "MINOR"],
+    parent: RuleVersion,
+    parameters: tuple[ParamValue, ...],
+    release_id: Ref,
+    created_utc_ns: Nanoseconds,
+    evidence_refs: tuple[Ref, ...],
+    change_reason: ReasonCode,
+    change_refs: tuple[Ref, ...],
+    created_by_ref: Ref,
+) -> RuleVersion:
+    """Construct candidate DATA with original parent semantics and unknown stage results.
+
+    Callers supply the actual identity, admitted parameter selection and source
+    provenance. This constructor publishes no manifest, activation or effect.
+    """
+    return RuleVersion(
+        rule_version_id=rule_version_id,
+        version_label=version_label,
+        release_id=release_id,
+        lineage_id=parent.lineage_id,
+        parent_rule_version_id=parent.rule_version_id,
+        params=parameters,
+        change_class=change_class,
+        spec_hash=parent.spec_hash,
+        objective_ref=parent.objective_ref,
+        setup_ref=parent.setup_ref,
+        universe_ref=parent.universe_ref,
+        hypothesis_ref=parent.hypothesis_ref,
+        risk_plan_ref=parent.risk_plan_ref,
+        invalidation_ref=parent.invalidation_ref,
+        created_utc_ns=created_utc_ns,
+        evidence_refs=evidence_refs,
+        change_reason=change_reason,
+        change_refs=change_refs,
+        created_by_ref=created_by_ref,
+        results=VersionResults(
+            backtest_result_ref=None,
+            out_of_sample_result_ref=None,
+            paper_result_ref=None,
+            shadow_result_ref=None,
+            live_result_ref=None,
+        ),
+        risk_characteristics_ref=None,
+        supported_regimes=parent.supported_regimes,
+        known_weakness_refs=parent.known_weakness_refs,
+        stage_record_refs=(),
+    )
+
+
 def _param_version(
     payload: ParamChange,
     specs: tuple[ParamSpec, ...],
@@ -591,40 +644,21 @@ def _param_version(
         and Fraction(after) > Fraction(before) * Fraction(3, 2)
     ):
         raise ValueError("predicted frequency increase exceeds 50 percent or is incomplete")
-    return RuleVersion(
+    return build_parameter_rule_version(
         rule_version_id=payload.new_rule_version_id,
         version_label=payload.new_version_label,
-        release_id=provenance.release_id,
-        lineage_id=version.lineage_id,
-        parent_rule_version_id=version.rule_version_id,
-        params=tuple(
+        change_class="MINOR",
+        parent=version,
+        parameters=tuple(
             ParamValue(name=x.name, value=payload.new if x.name == payload.name else x.value)
             for x in version.params
         ),
-        change_class="MINOR",
-        spec_hash=version.spec_hash,
-        objective_ref=version.objective_ref,
-        setup_ref=version.setup_ref,
-        universe_ref=version.universe_ref,
-        hypothesis_ref=version.hypothesis_ref,
-        risk_plan_ref=version.risk_plan_ref,
-        invalidation_ref=version.invalidation_ref,
+        release_id=provenance.release_id,
         created_utc_ns=provenance.effect_ns,
         evidence_refs=(provenance.evidence.snapshot_id,),
         change_reason=provenance.reason_code,
         change_refs=(provenance.proposal_id,),
         created_by_ref=provenance.proposer.actor_ref,
-        results=VersionResults(
-            backtest_result_ref=None,
-            out_of_sample_result_ref=None,
-            paper_result_ref=None,
-            shadow_result_ref=None,
-            live_result_ref=None,
-        ),
-        risk_characteristics_ref=None,
-        supported_regimes=version.supported_regimes,
-        known_weakness_refs=version.known_weakness_refs,
-        stage_record_refs=(),
     )
 
 

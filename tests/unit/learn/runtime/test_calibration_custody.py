@@ -436,3 +436,176 @@ def test_cancelled_sink_settles_original_full_receipt_or_visible_failure(
         )
         assert stored == receipt
     assert _counts(owner)[5:] == before[5:]
+
+
+def _runtime_for_restore(
+    repository: LearnRealismRepository, bounds: _UnavailableLE1, *, limit: int = 4
+) -> tuple[OriginalCalibrationSink, FillCalibrator]:
+    sink = OriginalCalibrationSink(repository)
+    return sink, FillCalibrator(
+        CalibHaircutThresholds(1), bounds, sink, repository.clock, max_observations=limit
+    )
+
+
+def test_reopened_calibrator_restores_original_batches_without_le1_or_new_write(
+    owner: WriterThread,
+) -> None:
+    repo = LearnRealismRepository(owner, max_step_bytes=STEP_BYTES)
+    original_bounds = _UnavailableLE1()
+    _, original = _runtime_for_restore(repo, original_bounds)
+    first_observation = _observation("restored-source:first")
+    second_observation = replace(
+        _observation("restored-source:second"), quality=PaperResultQuality.UNKNOWN
+    )
+    deadline = _horizon(owner)
+
+    async def save() -> tuple[CalibrationBatch, CalibrationBatch]:
+        first = await original.consume("restore:first", (first_observation,), deadline_ns=deadline)
+        second = await original.consume(
+            "restore:second", (second_observation, first_observation), deadline_ns=deadline
+        )
+        return first, second
+
+    expected = asyncio.run(_bounded(save()))
+    settings, clock = owner.settings, owner.clock
+    owner.close()
+    reopened = WriterThread(settings, clock)
+    try:
+        restored_bounds = _UnavailableLE1()
+        sink, target = _runtime_for_restore(
+            LearnRealismRepository(reopened, max_step_bytes=STEP_BYTES), restored_bounds
+        )
+        before = _counts(reopened)
+        cut = asyncio.run(
+            _bounded(
+                sink.restore(
+                    target,
+                    max_batches=4,
+                    page_limit=1,
+                    max_total_bytes=STEP_BYTES * 4,
+                    deadline_ns=_horizon(reopened),
+                )
+            )
+        )
+        assert cut == 2
+        assert target.batches == expected
+        assert target.observations == (first_observation, second_observation)
+        assert restored_bounds.calls == []
+        assert _counts(reopened) == before
+        assert isinstance(clock, ManualClock)
+        expired = clock.monotonic_ns()
+        assert (
+            asyncio.run(target.consume("restore:first", (first_observation,), deadline_ns=expired))
+            is target.batches[0]
+        )
+        assert restored_bounds.calls == []
+        assert _counts(reopened) == before
+        with pytest.raises(ValueError, match="changed duplicate calibration batch"):
+            asyncio.run(target.consume("restore:first", (second_observation,), deadline_ns=expired))
+        assert target.batches == expected
+    finally:
+        reopened.close()
+
+
+@pytest.mark.parametrize("bound", ["bytes", "batches", "observations", "expired"])
+def test_restore_bound_or_expiry_never_installs_a_partial_window(
+    owner: WriterThread,
+    bound: str,
+) -> None:
+    repo = LearnRealismRepository(owner, max_step_bytes=STEP_BYTES)
+    _, original = _runtime_for_restore(repo, _UnavailableLE1())
+    deadline = _horizon(owner)
+
+    async def save() -> None:
+        await original.consume(
+            "bound:first", (_observation("bound-source:first"),), deadline_ns=deadline
+        )
+        await original.consume(
+            "bound:second", (_observation("bound-source:second"),), deadline_ns=deadline
+        )
+
+    asyncio.run(_bounded(save()))
+    sink, target = _runtime_for_restore(
+        repo, _UnavailableLE1(), limit=1 if bound == "observations" else 4
+    )
+    before = _counts(owner)
+    expected_error = TimeoutError if bound == "expired" else ValueError
+    with pytest.raises(expected_error):
+        asyncio.run(
+            _bounded(
+                sink.restore(
+                    target,
+                    max_batches=1 if bound == "batches" else 4,
+                    page_limit=1,
+                    max_total_bytes=1 if bound == "bytes" else STEP_BYTES * 4,
+                    deadline_ns=owner.clock.monotonic_ns() if bound == "expired" else deadline,
+                )
+            )
+        )
+    assert target.batches == ()
+    assert target.observations == ()
+    assert _counts(owner) == before
+
+
+def test_empty_physical_calibration_cut_restores_empty_without_le1(owner: WriterThread) -> None:
+    bounds = _UnavailableLE1()
+    sink, target = _runtime_for_restore(
+        LearnRealismRepository(owner, max_step_bytes=STEP_BYTES), bounds
+    )
+    before = _counts(owner)
+    assert (
+        asyncio.run(
+            _bounded(
+                sink.restore(
+                    target,
+                    max_batches=4,
+                    page_limit=1,
+                    max_total_bytes=STEP_BYTES,
+                    deadline_ns=_horizon(owner),
+                )
+            )
+        )
+        == 0
+    )
+    assert target.batches == ()
+    assert target.observations == ()
+    assert bounds.calls == []
+    assert _counts(owner) == before
+
+
+@pytest.mark.parametrize("expire_at", ["observation", "install"])
+def test_original_deadline_expiring_during_restore_keeps_target_empty(
+    owner: WriterThread,
+    expire_at: str,
+) -> None:
+    repo = LearnRealismRepository(owner, max_step_bytes=STEP_BYTES)
+    _, original = _runtime_for_restore(repo, _UnavailableLE1())
+    deadline = _horizon(owner)
+    posted = asyncio.run(
+        _bounded(
+            original.consume(
+                "restore-deadline", (_observation("restore-deadline-source"),), deadline_ns=deadline
+            )
+        )
+    )
+    _, target = _runtime_for_restore(repo, _UnavailableLE1())
+    clock = owner.clock
+    assert isinstance(clock, ManualClock)
+    checkpoints = 0
+
+    def original_check() -> None:
+        nonlocal checkpoints
+        checkpoints += 1
+        # Expire inside observation validation or at the final installation
+        # checkpoint; these are synchronous operations, not a delayed FULL ACK.
+        if checkpoints == (3 if expire_at == "observation" else 4):
+            clock.advance_ns(deadline - clock.monotonic_ns())
+        if clock.monotonic_ns() >= deadline:
+            raise TimeoutError("original restore horizon")
+
+    before = _counts(owner)
+    with pytest.raises(TimeoutError, match="original restore horizon"):
+        target.restore_completed((posted,), deadline_check=original_check)
+    assert target.batches == ()
+    assert target.observations == ()
+    assert _counts(owner) == before

@@ -183,6 +183,18 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   review CLOSED0 and affected statics pass. No SQL or runtime tests have run
   on Windows; migration/custody qualification is still required on Linux.
 
+- Calibration restart hydration now reads the original P14 c02e6d65 physical
+  exec_step cut through bounded pages and installs the exact completed batches
+  atomically into the existing FillCalibrator. Original observations, Decimal
+  text, bounds, labels and exclusions survive without LE1 recall or another
+  write. Same absolute deadline is checked during validation and before install;
+  exhausted resources/expiry never install a partial window. The old repository
+  body remains byte-exact; its owner tests retain every control with only the
+  missing fixture import wired to the existing actual Core calibration fixture.
+  Same integrated source review CLOSED0; Ruff/format/compile and mypy6 pass.
+  Actual FULL/reopen/expired replay, pagination, resource and expiry controls are
+  written UNRUN. This custody does not install L8 or fabricate source quality.
+
 ## Current resource hold
 
 P13 owns zero Linux/Docker/SSH/native jobs. B58 on clean source720feb is
@@ -191,7 +203,7 @@ PROVEN_CLEAN_AND_UNCHANGED and its frozen worktree was removed. Archive SHA256
 `81262712b7a1c5f7aee3de4b345fa4fbad69a801f8ccc192f2019660f6e0afe9`
 passed one CRC check (16 members). The exact owned Docker label had zero
 containers at `2026-12-02T20:24:29.7974229Z`. Proof is canonical
-`p13-resume-20261202/qualification-720-cleanup.json`; slot2 returned to P6
+`p13-resume-20261202/qualification-720-cleanup.json`; slot2 returned to P6.
 No A or repair job was launched on known RED.
 
 Source repairs and new construction remain UNRUN. Native target remains test3
@@ -230,7 +242,7 @@ producer, test, exact source and accepted evidence are linked here.
 | BT18 FM2 | In-place selectable BASE/STRESS queue/FillAudit and original financial booking are implemented; qualify actual cases, attach original producer, add paired BASE/STRESS results and one adverse-funding case through existing VenueCore. |
 | BT18 durability/parity | Original snapshot/codec fields and two actual Store restart cases are implemented but unrun; qualify them, then recorded-stream LabVenue parity with faults off and runtime transport spy. Reuse unaffected P5 recovery evidence. |
 | Outage reconstruction | Catch up/reconstruct on the same PaperVenue. Never clear INCOMPLETE without complete proved replay; unknown/incomplete stays ineligible for learning and promotion. |
-| BT19 calibration | Residuals and haircut consume reconciled genuine outcomes. Cost lowering uses LE6/L8; no duplicate lowering keys or execution engine. Calibration figures are informational, with no readiness/soak lock. |
+| BT19 calibration | Original residual/haircut and Core FULL receipt/restart hydration are built, SOURCE C0/static only; qualify actual custody/recovery controls and attach genuine suppliers. Cost lowering still uses original LE6/L8 with no duplicate keys/engine or readiness/soak lock. |
 | BT20 / LE9 | Single STRESS shadow runtime and concrete Core FULL audit sink with idempotent batch/read/reopen are built and source-reviewed; qualify controls and attach at service composition. Native primitive/CPU budget and scheduling still need measurement; public market/simulated account only. |
 | BT21 evidence | Fresh LE4 read view/LE1 episodes+n_eff and native PAPER artifact/FULL publisher are built; qualify and attach actual suppliers. Adopt original pagination/highwater; bind genuine STRESS2/e-process and P16 original OBSERVE/SHADOW mode+gate evidence. No separate episode table or inferred mode. |
 | Capital ladder | Runtime/journal consumer and 28 controls are built, same integrated review CLOSED0 and scoped statics pass; Linux UNRUN. Original 1000/950 reference-capital band, four rungs, immediate down, true drawdown release/restart10 and independent AI tighten-only are implemented. Bind original P6 Risk policy/hash/verify/replay/journal and durable activation ACK using the corrected owner packet; no memory ACK is acceptance. |
@@ -281,10 +293,9 @@ FM2 package and this evidence. P6 keeps Store, Risk, service composition,
 runner, configuration and existing financial test hunks. P12 keeps lab
 fill/latency/cost/result-record contracts. OP4 uses its existing planned event
 paths; a missing producer is an integration dependency, not authority to add
-a parallel event stream. The original financial `paper_financial._core` also
-needs to forward the four new persisted FM2 facts to CoreSnapshot. The bounded
-owner proposal is canonical `financial-fm2-owner.patch` / `.json` in the P13
-cache (patch SHA-256 `7b4afbf8d6749302b76acc0f23525d7370c7e1a84f9ac9b420498d7cd6077c6c`),
-AST/apply-check passing on `26d334d9a0`, unapplied and untested. P6 must
-incorporate or release that exact hunk; there is no new financial writer.
+a parallel event stream. The original financial `paper_financial._core` now
+forwards the persisted maker queues, fill audits, book sequence and trade
+sequence into the same CoreSnapshot under the earlier named P6 release.
+The historical owner proposal remains in canonical cache; its source gap is
+closed, with current combined financial/runtime acceptance still OPEN.
 Frozen qualifying source remains immutable until terminal.

@@ -56,7 +56,11 @@ is now TERMINAL RED: 6769 passed, 19 failed, 1 error, 1 deselected; archive e22b
 clean unchanged source and verified frozen-worktree removal. Its required feature A10 is UNRUN.
 Of the 21 old4d failed/error rows covered there, 13 repeat and 8 are absent from the failure list.
 Only the saved GATE-SI5-05 before/mutant/after trio has explicit node proof; other absence is
-not PASS. Seventy old rows outside that selected scope remain OPEN. Current repairs are
+not PASS. Seventy old rows outside that selected scope retain original RED evidence. Isolated candidate
+`codex/p7-outside-seven-20261202` adds seven fixture-only repairs in four paths, exact proposal
+784c901f and static a49f88e5 GREEN (runtime UNRUN); no financial producer changes. Combined
+with prior applied rows,42 have source-associated repairs and28 require actual facts or an
+independent oracle, including R10. Source work does not settle runtime outcomes. Current repairs are
 static GREEN/C0 at their recorded scopes, runtime unrun, including preserved socket/Unix
 capability protection. New H2 independent-UTC fix 6e4d43f has static proof 9eb047a3; Linux is
 pending. Browser source 7abc is PREGATE_RED, archive fbff; no image leg launched.

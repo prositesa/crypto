@@ -292,6 +292,26 @@ class GeneratedKey:
     generation: int
 
 
+class KeyCustodyShape(StrEnum):
+    COMPLETE = "COMPLETE"
+    ABSENT = "ABSENT"
+    UNKNOWN = "UNKNOWN"
+
+
+@dataclass(frozen=True, slots=True)
+class KeyCustodyMetadata:
+    """Nonsecret native index observation, never key validity or send authority."""
+
+    generation: int | None
+    shape: KeyCustodyShape
+
+
+def _load_generation(value: int | None) -> int | None:
+    if value is not None and (type(value) is not int or not 0 <= value <= _MAX_UINT64):
+        raise KeyMismatchError("key load generation refused")
+    return value
+
+
 class _NoExport:
     __slots__ = ()
 
@@ -317,12 +337,15 @@ class _NoExport:
 class SigningKey(_NoExport):
     """Opaque vault-owned DER holder; not admission, safe-point or approval authority."""
 
-    __slots__ = ("_private", "_record")
+    __slots__ = ("_load_generation", "_private", "_record")
 
-    def __init__(self, private: Secret, record: _KeyRecord) -> None:
+    def __init__(
+        self, private: Secret, record: _KeyRecord, *, load_generation: int | None = None
+    ) -> None:
         if type(private) is not Secret or type(record) is not _KeyRecord:
             raise KeyMismatchError("key holder refused")
         self._private, self._record = private, _snapshot_record(record)
+        self._load_generation = _load_generation(load_generation)
 
     def __repr__(self) -> str:
         return "***"
@@ -347,6 +370,10 @@ class SigningKey(_NoExport):
     @property
     def fingerprint_sha256(self) -> str:
         return self._record.fingerprint_sha256
+
+    @property
+    def load_generation(self) -> int | None:
+        return None if self._private.is_wiped else self._load_generation
 
     def sign(self, message: bytes) -> bytes:
         if type(message) is not bytes:
@@ -374,6 +401,48 @@ class KeyManager:
         if row.label != label:
             raise KeyRecordCorruptError("key record label refused")
         return row
+
+    def custody_metadata(
+        self, label: str, *, hmac: bool, require_passphrase: bool = False
+    ) -> KeyCustodyMetadata:
+        """Observe fixed native record names without fetching any record value.
+
+        Each native index read verifies the existing namespace. A stable empty
+        set is absence; partial, staged or extra names cannot prove completeness.
+        Material validity still belongs to the original successful key loader.
+        """
+        try:
+            if (
+                not _boolean(hmac)
+                or not _boolean(require_passphrase)
+                or (require_passphrase and not hmac)
+            ):
+                return KeyCustodyMetadata(None, KeyCustodyShape.UNKNOWN)
+            parts: tuple[str, ...] = ("keyid", "secret") if hmac else ("private", "meta")
+            if require_passphrase:
+                parts = (*parts, "passphrase")
+            expected = frozenset(_name(label, part, staged=False) for part in parts)
+            prefix = "key_" + validate_label(label) + "_"
+            before = self._vault.generation()
+            names = self._vault.names(prefix)
+            after = self._vault.generation()
+            if (
+                type(before) is not int
+                or type(after) is not int
+                or not 0 <= before <= _MAX_UINT64
+                or before != after
+            ):
+                return KeyCustodyMetadata(None, KeyCustodyShape.UNKNOWN)
+            if not names:
+                return KeyCustodyMetadata(before, KeyCustodyShape.ABSENT)
+            shape = (
+                KeyCustodyShape.COMPLETE
+                if len(names) == len(expected) and frozenset(names) == expected
+                else KeyCustodyShape.UNKNOWN
+            )
+            return KeyCustodyMetadata(before, shape)
+        except Exception:  # noqa: BLE001 -- Native metadata unavailability exposes no record or error text.
+            return KeyCustodyMetadata(None, KeyCustodyShape.UNKNOWN)
 
     def public_key(self, label: str, *, staged: bool = False) -> GeneratedKey:
         generation = self._vault.generation()
@@ -462,7 +531,7 @@ class KeyManager:
                 # Check the actual stored private/public pair and native signing
                 # operation, never a caller-supplied match/READY boolean.
                 _signature(private, record, b"trader-sbox/key-pair-check/1")
-                result = SigningKey(private, record)
+                result = SigningKey(private, record, load_generation=generation)
         finally:
             if result is None:
                 private.wipe()
@@ -528,7 +597,7 @@ class KeyManager:
                 passphrase = self._vault.fetch(_name(label, "passphrase", staged=False))
             if self._vault.generation() != generation:
                 raise VaultGenerationChangedError
-            result = HmacSigningKey(secret, key_id, passphrase)
+            result = HmacSigningKey(secret, key_id, passphrase, load_generation=generation)
         finally:
             if result is None:
                 if secret is not None:
@@ -545,9 +614,16 @@ class HmacSigningKey(_NoExport):
     portal export or a device/venue admission proof. No HMAC key bytes leave.
     """
 
-    __slots__ = ("_api_key_id", "_passphrase", "_secret")
+    __slots__ = ("_api_key_id", "_load_generation", "_passphrase", "_secret")
 
-    def __init__(self, secret: Secret, api_key_id: str, passphrase: Secret | None) -> None:
+    def __init__(
+        self,
+        secret: Secret,
+        api_key_id: str,
+        passphrase: Secret | None,
+        *,
+        load_generation: int | None = None,
+    ) -> None:
         if (
             type(secret) is not Secret
             or (passphrase is not None and type(passphrase) is not Secret)
@@ -561,6 +637,7 @@ class HmacSigningKey(_NoExport):
             _header_id(api_key_id),
             passphrase,
         )
+        self._load_generation = _load_generation(load_generation)
 
     def __repr__(self) -> str:
         return "***"
@@ -571,6 +648,12 @@ class HmacSigningKey(_NoExport):
     @property
     def api_key_id(self) -> str:
         return _header_id(self._api_key_id)
+
+    @property
+    def load_generation(self) -> int | None:
+        if self._secret.is_wiped or (self._passphrase is not None and self._passphrase.is_wiped):
+            return None
+        return self._load_generation
 
     def passphrase(self) -> str:
         if self._passphrase is None:

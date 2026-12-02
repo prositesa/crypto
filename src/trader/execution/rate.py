@@ -98,6 +98,9 @@ class _OrderBudget:
         self._charges: deque[_OrderCharge] = deque()
         self._observation: _OrderObservation | None = None
 
+    def adopt_cap(self, cap: int) -> None:
+        self._cap = cap
+
     def admit(self, lane: Lane, weight: BudgetSnapshot) -> None:
         now = self._clock.monotonic_ns()
         if weight.banned_until_mono_ns is not None:
@@ -239,6 +242,49 @@ class RateGovernor:
                 ),
                 _ReduceBudget(clock),
             )
+
+    def adopt_policy(self, venue: VenueId, policy: VenueRatePolicy) -> None:
+        """Update actual limits without replacing the budgets or open tickets."""
+        if type(policy) is not VenueRatePolicy:
+            raise ValueError("a native venue rate policy is required")
+        route = self._route(venue)
+        cap = _cap(policy.order_limit_per_minute, policy.order_fraction)
+        with route.lock:
+            adopt_weight = getattr(route.weight, "adopt_policy", None)
+            if not callable(adopt_weight):
+                raise TypeError("the shared weight budget cannot adopt a new policy")
+            adopt_weight(
+                limit_per_minute=policy.weight_limit_per_minute,
+                non_protect_fraction=policy.weight_fraction,
+            )
+            route.orders.adopt_cap(cap)
+
+    def recheck(self, ticket: GovernorTicket) -> None:
+        """Recheck an already charged ticket against the current budget before sending."""
+        if type(ticket) is not GovernorTicket:
+            raise ValueError("a native governor ticket is required")
+        route = self._route(ticket.venue)
+        with route.lock:
+            self._take(route, ticket)
+            now = self._clock.monotonic_ns()
+            admitted = ticket.budget_ticket.admitted_mono_ns
+            if now < admitted or now - admitted >= _WINDOW_NS:
+                raise BudgetRefusal(RefusalReason.WEIGHT_CAP, 0)
+            weight = route.weight.snapshot()
+            if weight.banned_until_mono_ns is not None:
+                raise BudgetRefusal(RefusalReason.BAN_ACTIVE, weight.banned_until_mono_ns - now)
+            if ticket.budget_ticket.lane is Lane.PROTECT:
+                return
+            if weight.throttled_until_mono_ns is not None:
+                raise BudgetRefusal(
+                    RefusalReason.THROTTLE_ACTIVE, weight.throttled_until_mono_ns - now
+                )
+            if weight.cap_non_protect is None or weight.used_estimate > weight.cap_non_protect:
+                raise BudgetRefusal(RefusalReason.WEIGHT_CAP, 0)
+            if ticket.counts_as_order:
+                used, cap, _observed = route.orders.snapshot()
+                if used > cap:
+                    raise BudgetRefusal(RefusalReason.WEIGHT_CAP, 0)
 
     def admit(
         self,

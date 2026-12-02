@@ -115,6 +115,15 @@ def _rate_limit(raw: object, ctx: ParseContext, index: int) -> RateLimit:
     )
 
 
+def parse_rate_limits(raw: object, ctx: ParseContext) -> tuple[RateLimit, ...]:
+    """Read the existing exchangeInfo rate-limit rows without changing listing parsing."""
+    obj = as_object(raw, "exchangeInfo")
+    return tuple(
+        _rate_limit(item, ctx, index)
+        for index, item in enumerate(as_array(obj.get("rateLimits", []), "rateLimits"))
+    )
+
+
 def _filters_by_type(obj: Mapping[str, object]) -> dict[str, Mapping[str, object]]:
     found: dict[str, Mapping[str, object]] = {}
     for index, item in enumerate(as_array(required(obj, "filters"), "filters")):
@@ -213,10 +222,7 @@ def parse_exchange_info(raw: object, ctx: ParseContext) -> ParsedExchangeInfo:
             duplicate symbol).
     """
     obj = as_object(raw, "exchangeInfo")
-    limits = tuple(
-        _rate_limit(item, ctx, index)
-        for index, item in enumerate(as_array(obj.get("rateLimits", []), "rateLimits"))
-    )
+    limits = parse_rate_limits(obj, ctx)
     specs: list[InstrumentSpec] = []
     skipped: list[SkippedSymbol] = []
     for item in as_array(required(obj, "symbols"), "symbols"):

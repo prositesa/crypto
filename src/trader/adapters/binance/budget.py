@@ -135,6 +135,14 @@ class WeightBudget:
         lane_cap(limit_per_minute, self._fraction)
         self._limit = limit_per_minute
 
+    def adopt_policy(self, *, limit_per_minute: int, non_protect_fraction: float) -> None:
+        """Update the existing pool without discarding its charges or throttle state."""
+        if type(limit_per_minute) is not int or type(non_protect_fraction) not in (int, float):
+            raise TypeError("a native rate limit and fraction are required")
+        lane_cap(limit_per_minute, non_protect_fraction)
+        self._limit = limit_per_minute
+        self._fraction = non_protect_fraction
+
     # -- admission ---------------------------------------------------------------------------
 
     def admit(self, lane: Lane, weight: int) -> Ticket:

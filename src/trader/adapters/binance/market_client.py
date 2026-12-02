@@ -94,7 +94,7 @@ from trader.adapters.binance.market_endpoints import (
 )
 from trader.adapters.binance.parse_instrument_risk import parse_instrument_risk
 from trader.adapters.binance.parse_mark_price_klines import parse_mark_price_klines
-from trader.adapters.binance.parse_market import parse_server_time
+from trader.adapters.binance.parse_market import parse_rate_limits, parse_server_time
 from trader.adapters.binance.parse_market_rest import (
     Parsed,
     parse_book_tickers_all,
@@ -108,7 +108,7 @@ from trader.adapters.binance.parse_market_rest import (
     parse_usdm_funding_history,
     parse_usdm_quote_statistics_24h,
 )
-from trader.adapters.binance.parsing import ParseFailure
+from trader.adapters.binance.parsing import ParseContext, ParseFailure
 from trader_domain.candles import drop_forming_bar, is_bar_closed, parse_timeframe
 from trader_domain.clock import (
     NS_PER_MS,
@@ -118,7 +118,7 @@ from trader_domain.clock import (
 )
 from trader_domain.clock_service import OwnedExchangeTime
 from trader_domain.contract_family import ContractVenue
-from trader_domain.exchange_models import Symbol
+from trader_domain.exchange_models import RateLimitInterval, RateLimitType, Symbol
 from trader_domain.mark_price_klines import MarkPriceKlinePage
 from trader_domain.market_models import (
     MAX_INT64,
@@ -331,6 +331,16 @@ def _fault_of(outcome_class: OutcomeClass, rule: str, http_status: int | None) -
     return MarketRestFault.UNREADABLE
 
 
+@dataclass(frozen=True, slots=True)
+class VenueRateObservation:
+    """Minute limits from one listing request, aged from its actual start."""
+
+    venue: ContractVenue
+    weight_limit_per_minute: int
+    order_limit_per_minute: int
+    started_mono_ns: int
+
+
 class BinanceMarketClient:
     """``MarketRest`` for Binance: the public reads of both futures hosts. See the module docstring.
 
@@ -372,15 +382,49 @@ class BinanceMarketClient:
         self._samples: list[str] = []
         self._source_operations = _SourceOperations(self)
         self._risk_source_terminal: tuple[_ProducerInvocation, InstrumentRiskListing] | None = None
+        self._rate_observations: dict[ContractVenue, VenueRateObservation] = {}
+        self._listing_generations: dict[ContractVenue, int] = {}
 
     # -- the port ----------------------------------------------------------------------------
 
     async def fetch_listing(self, venue: ContractVenue) -> Listing:
         """``exchangeInfo`` of one host as a ``Listing`` (weight 1, cap ``EXCHANGE_INFO``)."""
         endpoint = self._local("exchange_info", lambda: exchange_info_endpoint(_venue(venue)))
+        started = self._clock.monotonic_ns()
+        generation = self._listing_generations.get(venue, 0) + 1
+        self._listing_generations[venue] = generation
+        self._rate_observations.pop(venue, None)
         payload = await self._get(endpoint)
         fetched_utc_ns = self._clock.now_utc_ns()
-        return self._rows(endpoint, lambda: parse_listing(venue, payload, fetched_utc_ns))
+        listing = self._rows(endpoint, lambda: parse_listing(venue, payload, fetched_utc_ns))
+        if self._listing_generations.get(venue) == generation:
+            try:
+                limits = parse_rate_limits(payload, ParseContext(fetched_utc_ns))
+            except (ParseFailure, ValueError):
+                limits = ()
+            weight = [
+                row.limit
+                for row in limits
+                if row.rate_limit_type is RateLimitType.REQUEST_WEIGHT
+                and row.interval is RateLimitInterval.MINUTE
+                and row.interval_num == 1
+            ]
+            orders = [
+                row.limit
+                for row in limits
+                if row.rate_limit_type is RateLimitType.ORDERS
+                and row.interval is RateLimitInterval.MINUTE
+                and row.interval_num == 1
+            ]
+            if len(weight) == len(orders) == 1 and 0 <= started <= self._clock.monotonic_ns():
+                self._rate_observations[venue] = VenueRateObservation(
+                    venue, weight[0], orders[0], started
+                )
+        return listing
+
+    def rate_limit_observation(self, venue: ContractVenue) -> VenueRateObservation | None:
+        """The last complete original listing request; the caller checks its age."""
+        return self._rate_observations.get(_venue(venue))
 
     async def fetch_depth(self, venue: ContractVenue, symbol: str, limit: int) -> DepthSnapshot:
         """A depth snapshot; ``limit`` is one of 5, 10, 20, 50, 100, 500, 1000 (weight 2 to 20).
@@ -859,5 +903,6 @@ __all__ = [
     "ExchangeNow",
     "ExchangeNowSource",
     "MarketReadDiagnostics",
+    "VenueRateObservation",
     "exchange_now_from_owned",
 ]

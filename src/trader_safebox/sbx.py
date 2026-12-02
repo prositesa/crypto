@@ -965,7 +965,14 @@ def _run(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual owned SafeBox r
         entries=None if shell is None else shell.runtime,
         two_stops=shell,  # SI6's pinned two-stops refusal, the one re-placement (G14 (6))
     )
-    reads = GateRead(clocks=clocks, weights=weights, reader=io.reader, events=ledger, clock=clock)
+    reads = GateRead(
+        clocks=clocks,
+        weights=weights,
+        reader=io.reader,
+        events=ledger,
+        clock=clock,
+        custody=seams.keys if isinstance(seams.keys, VaultKeys) else None,
+    )
 
     def word() -> str:
         if stops.halted:

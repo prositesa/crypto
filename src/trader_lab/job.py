@@ -27,6 +27,7 @@ from trader_domain.exec_plan import PlanFacts
 from trader_domain.lab_spec import JobSpec
 from trader_domain.lab_vocab import CodeVersion, LabLabel, LabModel, ModelVersions, Nanoseconds, Ref
 from trader_domain.learn_adapt import ParamSpec, ParamValue
+from trader_domain.native_wire import decode_native_wire, native_wire
 from trader_domain.plan_eval import (
     BarUpdate,
     BookTop,
@@ -61,7 +62,7 @@ from trader_domain.risk_intent import (
     RiskBook,
     TradeIntent,
 )
-from trader_domain.risk_records import Sha256Hex, content_hash, plain
+from trader_domain.risk_records import Sha256Hex, content_hash
 from trader_domain.risk_replay import DecisionContextV2
 from trader_domain.risk_state import RiskObservation
 from trader_domain.rule_specs import K_F, LOOKBACK, Crp3RuleSpec
@@ -240,21 +241,9 @@ class RecordedExecution:
     replay: ReplayResult
 
 
-def _wire_plain(value: object) -> object:
-    if isinstance(value, Mapping):
-        return {key: _wire_plain(item) for key, item in value.items()}
-    if isinstance(value, set | frozenset):
-        return sorted((_wire_plain(item) for item in value), key=canonical_bytes)
-    if isinstance(value, tuple | list):
-        return [_wire_plain(item) for item in value]
-    return plain(value)
-
-
 def recorded_wire[T](adapter: TypeAdapter[T], value: T) -> str:
-    """Canonical existing dataclass codec, including deterministic unordered sets."""
-    return canonical_bytes(_wire_plain(adapter.dump_python(value, warnings="error"))).decode(
-        "ascii"
-    )
+    """Compatibility entry point for the one original shared native codec."""
+    return native_wire(adapter, value)
 
 
 def _canonical_wire(text: str) -> bytes:
@@ -266,10 +255,7 @@ def _canonical_wire(text: str) -> bytes:
 
 def decode_recorded_wire[T](adapter: TypeAdapter[T], text: str) -> T:
     """Read the original canonical dataclass/model codec without discarded fields."""
-    value = adapter.validate_json(_canonical_wire(text), strict=True)
-    if recorded_wire(adapter, value) != text:
-        raise ValueError("recorded typed JSON has no discarded, defaulted or altered fields")
-    return value
+    return decode_native_wire(adapter, text)
 
 
 def _decode[T](adapter: TypeAdapter[T], text: str) -> T:

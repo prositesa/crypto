@@ -42,13 +42,16 @@ from trader_domain.brain_records import (
     AdminVerb,
     AiDispatchRecord,
     AiInvocationRecord,
+    AiInvocationRecordV3,
     BrainAdminRecord,
     JournalEntry,
     RecordKind,
 )
 from trader_domain.brain_wire import (
-    BrainInvocationV1,
+    BrainCallRequest,
+    CallPurpose,
     LinkVerb,
+    NativeBrainInvocation,
     SignInEvent,
     SignInStart,
     SignInState,
@@ -144,7 +147,7 @@ def files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 def produced(
     journal: BrainJournal, clock: ManualClock, *, discussion: bool = False, deadline_s: int = 150
-) -> BrainInvocationV1:
+) -> NativeBrainInvocation:
     records = old.sample_records()
     journal.append(records[RecordKind.CYCLE_STARTED])
     job = forecast_job()
@@ -168,10 +171,21 @@ def produced(
 
 def lineage(journal: BrainJournal) -> tuple[JournalEntry, JournalEntry]:
     entries = journal.replay()
-    return (
-        next(entry for entry in entries if type(entry.record) is AiDispatchRecord),
-        next(entry for entry in entries if type(entry.record) is AiInvocationRecord),
+    dispatched = next(entry for entry in entries if type(entry.record) is AiDispatchRecord)
+    assert isinstance(dispatched.record, AiDispatchRecord)
+    expected = (
+        AiInvocationRecord
+        if dispatched.record.purpose is CallPurpose.PROBE
+        else AiInvocationRecordV3
     )
+    invoked = next(
+        entry
+        for entry in entries
+        if isinstance(entry.record, (AiInvocationRecord, AiInvocationRecordV3))
+        and type(entry.record) is expected
+        and entry.record.request_id == dispatched.record.request_id
+    )
+    return dispatched, invoked
 
 
 def login_lineage(
@@ -226,6 +240,7 @@ def test_raw6_matches_actual_runner_and_safebox_oracles(tmp_path: Path, discussi
     clock = ManualClock(old.AT_NS)
     with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
         frame = produced(journal, clock, discussion=discussion)
+        assert isinstance(frame.request, BrainCallRequest)
         native = frame.context
         vocab = runner_oracle.CallKind if discussion else runner_oracle.RunKind
         explicit = runner_oracle.CallContext(
@@ -270,14 +285,14 @@ def test_hook_observes_real_fsync_and_recovered_invocation_before_return(
 
             def publish_invocation(
                 self,
-                frame: BrainInvocationV1,
+                frame: NativeBrainInvocation,
                 dispatch_entry: JournalEntry,
                 invocation: JournalEntry,
             ) -> None:
                 assert phases[-1] == "actual-fsync"
                 assert dispatch_entry == debit_entry
                 assert journal.replay()[-1] == invocation
-                assert type(invocation.record) is AiInvocationRecord
+                assert type(invocation.record) is AiInvocationRecordV3
                 assert invocation.record.context == frame.context
                 phases.append("published-after-fsync")
 
@@ -288,7 +303,7 @@ def test_hook_observes_real_fsync_and_recovered_invocation_before_return(
         )
         assert phases[-1] == "published-after-fsync"
     with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as reopened:
-        assert type(reopened.replay()[-1].record) is AiInvocationRecord
+        assert type(reopened.replay()[-1].record) is AiInvocationRecordV3
 
 
 def test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit(
@@ -311,7 +326,7 @@ def test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit(
 
                     def publish_invocation(
                         self,
-                        frame: BrainInvocationV1,
+                        frame: NativeBrainInvocation,
                         dispatch_entry: JournalEntry,
                         invocation: JournalEntry,
                     ) -> None:

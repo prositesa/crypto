@@ -10,6 +10,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P6 ENGINE VFS CLAIM 2026-12-02 (Codex 01a23026 / win-naji): isolated codex/p6-engine-vfs-01a23026 from Root73e; own scripts/linux_p6_engine_probe.py, only the released driver condition of scripts/linux_gate.py, and their direct tests. Causal backend evidence and x86 controls precede Root review/native; no shared workflow, host daemon, network or deadline changes.
+
 - P6 ARM ENGINE CHECKPOINT 2026-12-02 (Root Codex 01a23026 / win-naji): actual2ca9 now created private cgroup and started ARM dockerd; RED before API because socket path163bytes exceeded Unix pathname capacity (archive25d87386). Owned cleanup COMPLETE/clean source. Reviewed b566 uses new Root0700 /run/p6-engine only inside existing private tmpfs for host/exec-root/pidfile; artifact/data remain original, no new mount/host write/deadline. Unix bind BEFORE1RED; AFTER23PASS/2fixtureFAIL then test-only2PASS preserve exact associations. Root normal-import strict3/Ruff/format GREEN after alpha-equivalent test-local rename. Source CLOSED0; actual server/runtime/IMAGE and phase acceptance OPEN.
 
 

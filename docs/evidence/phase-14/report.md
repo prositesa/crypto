@@ -69,11 +69,14 @@ reader binds original bytes and the specific set audit inside the registrar's cu
 It never opens another job or transaction, and preserves any original caller read lease.
 These seven paths are reviewed C0; the new deadline/provenance controls are Linux UNRUN.
 
-The recorder, LearningRuntime and native Autopsy source now forward the same absolute
-monotonic deadline to physical PAPER reads. A partial immutable entry-risk projection binds
-the full original accepted intent, verdict, approval and RiskCheckRecord without reevaluation.
-Missing original Kelly and multiplier operands remain explicit None values. Both source
-deltas are reviewed C0; their direct controls are Linux UNRUN.
+The recorder, LearningRuntime and native Autopsy source forward the same absolute
+monotonic deadline to physical PAPER reads. EntryRiskProjection binds the full original
+accepted intent, verdict, approval and RiskCheckRecord without reevaluation. The sealed P10
+USED trace now supplies actual converted requested risk, ordered native multipliers and Kelly
+phase when retained. Legacy None bytes are preserved; unavailable m_learn and state references
+remain explicit None. The bounded neutral dependency and consumer delta is reviewed C0 with
+21 cases Linux UNRUN; actual P10 production capture and accepted ENTRY composition remain
+separate obligations.
 
 Scoped rollback now reads the actual pending action and original effect, restores only its
 owned dimensions and records the effect ACK, gate/epoch CAS, config, audit and outbox in
@@ -233,8 +236,9 @@ an enum cannot substitute for original plan/brain/fill/cost provenance.
 1. Qualify the current runtime checkpoint and saved source-reviewed repairs with
    every failed/affected check, preserving old/new evidence association.
    Include `test_learn_static.py`: its filesystem inputs are not import edges.
-2. Complete LE4 original ingestion and LE5 registered-rule storage, scoped rollback,
-   genesis/recovery and authenticated HUMAN operations through the existing Store writer.
+2. Complete LE4 original normalized ingestion and LE5 installed catalogue/genesis bindings,
+   and authenticated HUMAN operations through the existing Store writer. Connect the LE6
+   reducers to original observations, persisted monitor recovery and real FULL effects.
    The released migration6+7/Class S/exit-name hunks are composed. Original
    entry/context/strategy registration and authenticated service/risk bindings
    remain owner integrations; no second database or authority is introduced.

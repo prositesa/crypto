@@ -53,7 +53,11 @@ def valid_bootstrap() -> BootstrapConfig:
 # the promotion criteria (brain plan B0). Since the merge of 2026-10-16 ONE mechanism carries the
 # rule, the ``human_rows_only`` flag of the GL 2.14 row; this is its one test table.
 HUMAN_ROWS_ONLY_NAMESPACES: Final[tuple[str, ...]] = (
-    "promo.", "risk.limits.", "risk.guard.", "learn.", "lab."
+    "promo.",
+    "risk.limits.",
+    "risk.guard.",
+    "learn.",
+    "lab.",
 )
 
 HUMAN = ActorRef(kind=ActorKind.HUMAN)

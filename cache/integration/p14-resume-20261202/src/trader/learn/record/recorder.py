@@ -141,6 +141,7 @@ class TrainingRecorder:
                 source_json=canonical_bytes(event.payload),
                 quality_json=quality,
                 exclusions=reasons,
+                deadline_ns=deadline_ns,
             )
             recorded.append(saved.example.example_id)
             if reasons:

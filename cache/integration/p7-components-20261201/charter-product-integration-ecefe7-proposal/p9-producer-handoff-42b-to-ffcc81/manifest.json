@@ -1,0 +1,553 @@
+{
+  "after_real_owner_composition": "Normal bound SafeBox run creates original CharterStore with same Ledger/Devices/Clock/CeilingsStore. Its confirmed slot ties actual Root process/state/owned FDs and completes only after retirement. The regular admitted charter.get sends only current verified digest; separately admitted attestd reads same verified raw bytes and keeps the existing expected SHA fail-closed decision contract. Legacy V1 probes, V4 maintenance and P9 readviews stay held.",
+  "apply_check_exit": 0,
+  "controls_unrun": [
+    "tests/unit/service/test_core_charter_reader.py: current exact Core and held policy purpose controls.",
+    "tests/safebox/{test_charter.py,test_bound_start.py,vault/test_init_owner.py}: use original real initializer once actual Root foundation is present.",
+    "Original native root descriptor close/producer/archive controls and exact native DECISION V2/legacy PROBE tests. Source-level products remain unqualified on receiver."
+  ],
+  "donor": {
+    "head": "42b48d359f6abe1a56161b8df9216d15efd1e907",
+    "manifest": {
+      "bytes": 29984,
+      "sha256": "77c199a2a32a77928d48c665b9d4ec79beada8f81bbcbd60d9586bfe9e1c708f"
+    },
+    "source_c0_review": {
+      "bytes": 3084,
+      "sha256": "8ac7eb7599035577654f49bc38091c29e2c5ef445cbd7ffb0cbf5da8be3cabaa"
+    },
+    "tree": "b254fa76495494a3c473b72058c31f74201d7d1c"
+  },
+  "existing_held_receiver_paths_not_changed": {
+    "src/trader/adapters/base/sbox_verbs.py": {
+      "bytes": 29108,
+      "git_blob": "527b29cc129267c343d8ec5fe213536012b144d2",
+      "sha256": "4b655c0fcde17438b080ba71e2bed11a7403db75009b4cef348cc40d03590e2e"
+    },
+    "src/trader/agent/brain/readviews.py": {
+      "bytes": 55927,
+      "git_blob": "0ce4f914678c85042e9d124aa6d082487c2507d5",
+      "sha256": "85f6648f8a9864632f3e94f400b2edf66ad0a36300a5376c3668b4065c269a8e"
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "bytes": 194603,
+      "git_blob": "a5c07dbf06736782a3ff115bb4cf7fa6dceae85d",
+      "sha256": "f45eca83cb34d20a715dbfaf7d45be98f96a4cfacde62f2267c71b7f75fb248d"
+    },
+    "src/trader/sys/service/app.py": {
+      "bytes": 41154,
+      "git_blob": "fc0a59994b3a83738aaebb9e0cb26b1e4847f207",
+      "sha256": "2af852f2667d08ca5d2ee66ddd9e6c41ec9d765f7f32f4219879dfdbfa1a76cd"
+    },
+    "src/trader/sys/service/brain.py": {
+      "bytes": 38962,
+      "git_blob": "260c814cd4cf9313486c9ba799619de0d978419c",
+      "sha256": "50b1c5d5b6209468b901bf4e499fd8d74b97a008950c652fadf1d0b351511fbf"
+    },
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "bytes": 47133,
+      "git_blob": "5af89aa7d0483afc498e313b97edb032c3ac23fe",
+      "sha256": "3c5fa7e146222839f8709ad69d0d39815b0e63ebc2f622ce7da54903b2257aed"
+    },
+    "src/trader/sys/service/sbox_channel.py": {
+      "bytes": 37184,
+      "git_blob": "c27f1c8cb8e991e899e982a0cd8a8fb2085f17f9",
+      "sha256": "0173dd7a84c8cdd22fc20b0ae39924d0f5acc271d97407e4ed577b4762338693"
+    },
+    "src/trader_domain/brain_records.py": {
+      "bytes": 137225,
+      "git_blob": "1e311318aae4f8c263c919d5e04a5b2279ea4d71",
+      "sha256": "8abdf453d57b2ab39115029a2531282268dd03f71fc5cdb2dd98369da358ddbe"
+    },
+    "src/trader_domain/brain_wire.py": {
+      "bytes": 68966,
+      "git_blob": "e86ab8e3235cd91854e6b228b6d553e2260cf540",
+      "sha256": "f8479b253c3f7166e1e310453e967062199d5f11926e8502e036b4885223b8d3"
+    },
+    "src/trader_domain/charter.py": {
+      "bytes": 614,
+      "git_blob": "551c5b483210c32168ea7b695f9d1136a4b1ed43",
+      "sha256": "ac3407f6e43767d18669932c85bea1cc36370df2558d91d63ff45ca508565258"
+    },
+    "src/trader_harness/supervisor/invocation.py": {
+      "bytes": 19343,
+      "git_blob": "a1624fd4060a82013498ed49b91189070907ddab",
+      "sha256": "32e95a1fd3bf7605939c432415116a1f4287334cce4b78da3a59a86e0c19e843"
+    },
+    "src/trader_safebox/attestd/execution.py": {
+      "bytes": 13979,
+      "git_blob": "273ca1669d42722ccf4ed544112c440ded9a1fd9",
+      "sha256": "2970996727766e327086f6ad6cac5a70cd57cc162e765639935d5462fa26b7e9"
+    },
+    "src/trader_safebox/attestd/protocol.py": {
+      "bytes": 25300,
+      "git_blob": "064dc3d2f7ee2ea81920e521e0bd0990a5ebac30",
+      "sha256": "bce6f61c0967febf1974f8e4ae99c1527a3caf5b7e07ac969c447433ef3c7def"
+    },
+    "src/trader_safebox/attestd/reply.py": {
+      "bytes": 15311,
+      "git_blob": "dddc5a9e50334b97ffa30f6debe5b853b53c9183",
+      "sha256": "fe14304c9a3b71b3a733c66fad24c859894b3cc4ebbcbc72d1d4bf51055d2c92"
+    },
+    "src/trader_safebox/attestd/server.py": {
+      "bytes": 38044,
+      "git_blob": "f8b8d49e7df83647b97b9d279a85c78d9fa3442c",
+      "sha256": "f6630bfa5b8ebdf897cdc16a6283a6492d5e539299ad9742e68b76c72a276ad6"
+    }
+  },
+  "license": {
+    "new_external_dependencies": [],
+    "same_repo_original": true,
+    "source_license": "LicenseRef-Proprietary"
+  },
+  "parallel_p8_coordination": {
+    "activation_need": "Current full Root producer/custody/retirement owner source from P6/P8 and exact compatible P9 recipient carrier. Do not adopt large unrelated source files from P7.",
+    "known_claim": "c5577b6889731afca666e54388e8196eec78c44c",
+    "measured_claim_object_source_diff": "HANDOFF only; its thirteen prepared-provider hunks do not supply an already-present Root foundation in exact ffcc81aa."
+  },
+  "paths": {
+    "deploy/router/supervisor_image.py": {
+      "after": {
+        "bytes": 153873,
+        "sha256": "12ae134689df192d124f2cfa9c40e53d5f4f90f5f413b165e3fa0e1436efb6ff"
+      },
+      "before": {
+        "bytes": 152086,
+        "git_blob": "7cbc5ffcc16ccd1a89ee01c2efd9bd0b23e5a085",
+        "sha256": "2b4415eec47d7edf83a308a82fd58a63c5a7a749337f8eddb29b854a47e0a903"
+      },
+      "donor": {
+        "bytes": 195618,
+        "git_blob": "81038a34d0ae8b1d033083473eb4ee55dd0ac9fb",
+        "sha256": "94f7ba389e2e93427d55b24a17c3439ce5145cc0128b6050fee3f4bff18b6081"
+      },
+      "hunks": "Exact held Root channel serializer and v1/v2/v3/v4 read evidence, preserving all original receiver publisher/withdraw/lifetime/install/privileged/model code."
+    },
+    "pyproject.toml": {
+      "after": {
+        "bytes": 41228,
+        "sha256": "1d17610123e474735e368fed0fd81029fb38dd5f7864c4942302745f42506413"
+      },
+      "before": {
+        "bytes": 41197,
+        "git_blob": "e556bbaa8dd23bb46555824a88fa2dd1a83df1cf",
+        "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+      },
+      "donor": {
+        "bytes": 41942,
+        "git_blob": "33f4bb9f518f82991f3fa78f7b9d1ddfdcdd62cb",
+        "sha256": "cd11de7926fa0ce5f7b250374d3f1312cc58ef5c8809d5f0f0735787bcb43215"
+      },
+      "hunks": "Single package-data row for the original asset; no new dependency/version/source override."
+    },
+    "src/trader_safebox/approve/web.py": {
+      "after": {
+        "bytes": 67166,
+        "sha256": "f843a0bdc7fe4770a7857e152cd0828325db359bcfb75eb447f83770da364c09"
+      },
+      "before": {
+        "bytes": 66829,
+        "git_blob": "5eb2a6eea1726989318973233174717ba895c592",
+        "sha256": "fa628060034e2e08fe218d7a11223680841cbc8f8ef431cfc15d59603ea41b57"
+      },
+      "donor": {
+        "bytes": 67166,
+        "git_blob": "8af97e743a536607124131e01b4de58b3ca12592",
+        "sha256": "f843a0bdc7fe4770a7857e152cd0828325db359bcfb75eb447f83770da364c09"
+      },
+      "hunks": "Original numbers renderer uses actual effective ceiling and same existing approval route."
+    },
+    "src/trader_safebox/consent/acts.py": {
+      "after": {
+        "bytes": 11970,
+        "sha256": "0bacfaa8a6db77b969beb0d27a01c3d17e1582b4dd81ef40dc2226aedc843c77"
+      },
+      "before": {
+        "bytes": 11882,
+        "git_blob": "1a7db9c7fdad2e21474bbd9a673ce6b65614eb59",
+        "sha256": "e1f9ba8c2e58171a4d994050b6002694207f7334c4a100edbe00f5aef98d79a3"
+      },
+      "donor": {
+        "bytes": 11970,
+        "git_blob": "d95ade02c7a8e5c9005118fc546b13c2848ad24c",
+        "sha256": "0bacfaa8a6db77b969beb0d27a01c3d17e1582b4dd81ef40dc2226aedc843c77"
+      },
+      "hunks": "Original effective charter limit surfaced through existing consent facts."
+    },
+    "src/trader_safebox/consent/ceilings.py": {
+      "after": {
+        "bytes": 28989,
+        "sha256": "d591662461fb586b6eef642aa0fb660632d94b28122610fd3c674fc31581ced6"
+      },
+      "before": {
+        "bytes": 26346,
+        "git_blob": "4b7e02e43948d735fd66b791e73738d9b9cd1108",
+        "sha256": "a13f872c172674e8b32f29634193ae91c98246d36d5c811f07c91e6f4053462c"
+      },
+      "donor": {
+        "bytes": 28989,
+        "git_blob": "f5ba1e8f89e2f7a584b577c8477604ae222ce2e8",
+        "sha256": "d591662461fb586b6eef642aa0fb660632d94b28122610fd3c674fc31581ced6"
+      },
+      "hunks": "Original proper HUMAN charter limit and same-ledger existing CeilingsStore dependency."
+    },
+    "src/trader_safebox/consent/charter.py": {
+      "after": {
+        "bytes": 29975,
+        "sha256": "2f2bcf2c5ea08987815da4540d20c09b89aa0e5283c2204a6d33192f9d9ba61b"
+      },
+      "before": {
+        "bytes": 25676,
+        "git_blob": "ca0a1dcdede7b4f6d7ce529b7bc7a69e3d13221f",
+        "sha256": "ecc1c3efe00d37fe38271294631ad3fc7b00bb583ea6a9aa88cebb3a96967bfe"
+      },
+      "donor": {
+        "bytes": 29975,
+        "git_blob": "ea7d3b46701387653a394fc2439149da6fc88865",
+        "sha256": "2f2bcf2c5ea08987815da4540d20c09b89aa0e5283c2204a6d33192f9d9ba61b"
+      },
+      "hunks": "Original transactional seed, verified store history and closed read DTO handler. Callable binding intentionally absent until the actual confirmed-slot owner is composed."
+    },
+    "src/trader_safebox/data/BRAIN_CHARTER_V1.txt": {
+      "after": {
+        "bytes": 1710,
+        "sha256": "c4e1528cdb376dbd4e7a38babfde900193109b7e6a22e1bf2d6ed34b8bf01fd8"
+      },
+      "before": "ABSENT",
+      "donor": {
+        "bytes": 1710,
+        "git_blob": "caab2ec410126b3d63dc28cfe05ee8253553edc7",
+        "sha256": "c4e1528cdb376dbd4e7a38babfde900193109b7e6a22e1bf2d6ed34b8bf01fd8"
+      },
+      "hunks": "Original tracked public build asset, no deployed bootstrap or supplied Charter bytes."
+    },
+    "src/trader_safebox/data/MANIFEST.toml": {
+      "after": {
+        "bytes": 49149,
+        "sha256": "84f5bad574bd6c47d8f4263ae8903fdf0c6a1422ea227762959ca400fe6c1bb9"
+      },
+      "before": {
+        "bytes": 48994,
+        "git_blob": "41ec8fea5f1c8b84f88710fb86fdf502d4872845",
+        "sha256": "5b70ba463a9bf3177cf29d7af9576fa69a9c3eb14b606f62b85ec7e3801a09df"
+      },
+      "donor": {
+        "bytes": 56757,
+        "git_blob": "ddd0d69358fb0b0f2ee858692a2cd3b80939828e",
+        "sha256": "4feb73623ecbbe9b7e8dddc161626f56c613ea5c13ddae287ab759eaef10aa7d"
+      },
+      "hunks": "Only actual current affected FILE pins and the new tracked asset. Historical pins retained."
+    },
+    "src/trader_safebox/data/numbers.default.json": {
+      "after": {
+        "bytes": 1023,
+        "sha256": "4ab5df1a9ad7b19b6e477dd2e484dfc06488f8b9f9901272996e1601b9274dcd"
+      },
+      "before": {
+        "bytes": 988,
+        "git_blob": "6b0fa3ca71059f35c4c61f0167c5e6ae7ac9e857",
+        "sha256": "d033dca9bf3384f53795f71c6ace3720afa49b23d8f1db2467064a823315e4ac"
+      },
+      "donor": {
+        "bytes": 1023,
+        "git_blob": "9d429c0c270b0873276e02067b2b673706525d2c",
+        "sha256": "4ab5df1a9ad7b19b6e477dd2e484dfc06488f8b9f9901272996e1601b9274dcd"
+      },
+      "hunks": "Original tracked default sizing DATA parsed and owned by the existing closed ceiling shape."
+    }
+  },
+  "protected_supervisor_scope": "Entire original module is byte-identical after undoing _channel_bytes/constants and one _ImageChannelPolicy._read allowlist. Existing writer/withdraw/P8/P10 lifecycle/installer/UID/model code bytes unchanged.",
+  "receiver": {
+    "clean": true,
+    "head": "ffcc81aa86440a8751a5852fe5de5e4670a42e75",
+    "tree": "7a700abeb923928802f3e4ef00d636ef0db5b9dc"
+  },
+  "schema": "p9-charter-producer-bounded-handoff.v1",
+  "stage_patch": {
+    "bytes": 27043,
+    "sha256": "dbb25365691f74f015ea9ed1eee4479ca45daeb773a22672284b2490596059c6"
+  },
+  "state": "PATCH READY FOR STATIC COMPOSITION; NATIVE PRODUCER ACTIVATION HELD ON SPECIFIC ROOT FOUNDATIONS. No tests/runtime started and no phase qualification.",
+  "static_scope": "In-memory compile/Ruff/format of Python, strict TOML/JSON parse; manifest raw bytes; exact receiver tracked branch clean; no source/Git mutations or tests.",
+  "unclosed_actual_native_producer": [
+    {
+      "actual_needed_dependency": "No SafeBox release/process owner module. Bring actual durable STATE confirm and already-owned public export foundation, then apply original Charter sender before _export_current; preserve its P8 publisher and release retirements.",
+      "donor": {
+        "bytes": 56689,
+        "git_blob": "7f7449d43a967cd22725102364e88ad43b4f47ee",
+        "sha256": "4e3a821c27315749e1853642e3f65637d241b7cd5c0d91dba5f8e0293df044bf"
+      },
+      "path": "deploy/router/sbox_release.py",
+      "receiver": "ABSENT",
+      "scope": [
+        "Activation.run",
+        "Activation._confirm_charter",
+        "Activation._export_current",
+        "Activation.close"
+      ]
+    },
+    {
+      "actual_needed_dependency": "No InitOwner/BoundState types or bound initialization/closure. Original exact manifest/held source proof feeds the single new genesis seed; no read-time initialization.",
+      "donor": {
+        "bytes": 20177,
+        "git_blob": "d7d4862ea51064497ff1182a92aeed37dfe0bbb2",
+        "sha256": "685e5aaad36e2e5f3686f42dc19d622baacae2ebfb8a6e37f1fd3eca9311dc1d"
+      },
+      "path": "src/trader_safebox/vault/init_owner.py",
+      "receiver": "ABSENT",
+      "scope": [
+        "_image_charter",
+        "_seed",
+        "BoundState",
+        "InitOwner.handle"
+      ]
+    },
+    {
+      "actual_needed_dependency": "No exact original STATE/init binding codec; START health and Root lease association depend on this existing contract on the intended foundation.",
+      "donor": {
+        "bytes": 18925,
+        "git_blob": "cd5d93245b5e265be862193027b9156b91bd61e2",
+        "sha256": "b0e2b5caf747c5c307f5ca9675519f6ebda3094d31e2120ea8591a02cb294558"
+      },
+      "path": "src/trader_safebox/vault/state_binding.py",
+      "receiver": "ABSENT",
+      "scope": [
+        "StateBinding",
+        "decode_binding",
+        "decode_intent"
+      ]
+    },
+    {
+      "actual_needed_dependency": "No authenticated Root lock/slot reader for the verified confirmed release or held descriptor read. Do not read operational state at this stage.",
+      "donor": {
+        "bytes": 10969,
+        "git_blob": "770e348ad02e0da492669a916141bb66e96033a5",
+        "sha256": "36d15135c8c30785322ea0f495920f4da600bf483e52a47abaf9a4a6a9f3f270"
+      },
+      "path": "src/trader_safebox/attestd/confirmed_slot.py",
+      "receiver": "ABSENT",
+      "scope": [
+        "RootConfirmedSlotReader",
+        "AttestConfirmedSlotReader",
+        "SlotIdentity"
+      ]
+    },
+    {
+      "actual_needed_dependency": "Facade calls the real same verified CharterStore. Roots close-before-complete and slot retirement must exist before wiring; no standalone or counterfeit object.",
+      "donor": {
+        "bytes": 5797,
+        "git_blob": "858a21d551da0203f8e8fc53c74ed28cd56939b0",
+        "sha256": "f763ddd5d6670445baa9d06d0d1727c7a7f24fdb22f6805eda05952ce552d1bf"
+      },
+      "path": "src/trader_safebox/consent/confirmed_charter.py",
+      "receiver": "ABSENT",
+      "scope": [
+        "ConfirmedCharter.confirm",
+        "ConfirmedCharter.complete",
+        "ConfirmedCharter.history",
+        "ConfirmedCharter.core",
+        "ConfirmedCharter.status"
+      ]
+    },
+    {
+      "actual_needed_dependency": "Current receiver does not expose the actual retained original local status root owner used by donor composition.",
+      "donor": {
+        "bytes": 6292,
+        "git_blob": "279b598113d734c80e05a69916a590b06dee1fe0",
+        "sha256": "e4f95c605cabd76d30d60e6d7ac368c7ad776c6d8fcfbea2712e2029ba4f31d9"
+      },
+      "path": "src/trader_safebox/attestd/start_health.py",
+      "receiver": "ABSENT",
+      "scope": [
+        "LocalStartHealth.health",
+        "LocalStartHealth.initialize_approval"
+      ]
+    },
+    {
+      "actual_needed_dependency": "Root-bound public export owner required by the shared missing release integration. P8 owns introduction/retirement.",
+      "donor": {
+        "bytes": 9614,
+        "git_blob": "63b5aad1783bb625d297f248903cf49d5b879f2b",
+        "sha256": "122793048f4c3ad96476b3cb91080a95ced97616b36eb9620f62be14b4a4c9ad"
+      },
+      "path": "src/trader_safebox/attestd/export_owner.py",
+      "receiver": "ABSENT",
+      "scope": [
+        "ExportOwner.from_bound_state",
+        "ExportOwner.handle"
+      ]
+    },
+    {
+      "actual_needed_dependency": "Existing donor public publisher consumer; do not clone/replace it in the Charter slice.",
+      "donor": {
+        "bytes": 6731,
+        "git_blob": "0dba0f8444118fef926da547a329b6cc9d9b5f57",
+        "sha256": "4ab0952436a764b6ce84bb7a2bb1329fdfdc01e0b1cdf31be0439ceb669676b0"
+      },
+      "path": "src/trader_safebox/attestd/root_publish.py",
+      "receiver": "ABSENT",
+      "scope": [
+        "main",
+        "publish"
+      ]
+    },
+    {
+      "actual_needed_dependency": "Receiver _run exists but lacks Seams.bound_state and the bound owner construction. Keep required relay keyword and ledger clean-close original; compose only after original real state owner and shared listener integration.",
+      "donor": {
+        "bytes": 49517,
+        "git_blob": "6be2f93dd274af4d801a33ef01f76a80f468c397",
+        "sha256": "bbd82f34d77f4a199ccd31b662a8d5969aa299910723a4bb1d782396b5b1af33"
+      },
+      "path": "src/trader_safebox/sbx.py",
+      "receiver": {
+        "bytes": 30190,
+        "git_blob": "8e731391e1fc5cecc2d88c2b91611817f864877c",
+        "sha256": "2ec8a2a99f93dd4d95c56064a46440839c7eaaaf2248c6c6d76f88ab8f1ad6e7"
+      },
+      "scope": [
+        "serve",
+        "_verbs",
+        "_listeners",
+        "_run",
+        "serve_unrestored"
+      ]
+    },
+    {
+      "actual_needed_dependency": "Receiver has serve_root/serve_table only. Closed admitted descriptor family needs post-close completion for real confirmation.",
+      "donor": {
+        "bytes": 11946,
+        "git_blob": "1a6b0095be65568ef5fe128b10f16e70fa03259d",
+        "sha256": "1a1b74c4913e4c2375f5bf59c5b4838567a1968fc8d9054cbec722788361f69e"
+      },
+      "path": "src/trader_safebox/gate/rootsock.py",
+      "receiver": {
+        "bytes": 6311,
+        "git_blob": "7bb0eb0989eaf40bf26c3e7e46798151b84ae125",
+        "sha256": "cf9fc3a6eb70623e1ab8534fff558d58f3177c37ed1582289e154d8d6be6e08b"
+      },
+      "scope": [
+        "serve_root",
+        "serve_root_owned"
+      ]
+    },
+    {
+      "actual_needed_dependency": "Existing receiver guarded import/TLS family ownership must be retained; original native Root Chartered descriptor/read progress dependencies need the matching source owner.",
+      "donor": {
+        "bytes": 17559,
+        "git_blob": "84bbc1545d896fc6faf7e7d260d45583d228e87a",
+        "sha256": "521d73aefdd926e2f295bf0dfb943f400bc1bf30e536e77cb897133b7b16eed7"
+      },
+      "path": "src/trader_safebox/gate/conn.py",
+      "receiver": {
+        "bytes": 14701,
+        "git_blob": "8c11131f2e0c548d654f9231e3a021815ee44edd",
+        "sha256": "68c64c65c618c08c3341880f423d4e9018fd2efe328aa7922e59a646cbd23d5b"
+      },
+      "scope": [
+        "_ImportFrameReader",
+        "_read_body"
+      ]
+    },
+    {
+      "actual_needed_dependency": "Original attest frame/retirement contract and root request shape must be composed with live P8 admission writer; no duplicate guard/protected file access.",
+      "donor": {
+        "bytes": 15744,
+        "git_blob": "cee48091dc5dc0b9976c04ab88a4404c37a7252c",
+        "sha256": "b2dd6ab5780d85eb808f794acc512b3aceaeb629e8d2b0d434840873b9aa96df"
+      },
+      "path": "src/trader_safebox/gate/admission.py",
+      "receiver": {
+        "bytes": 14000,
+        "git_blob": "4e6d2a9c2e1e5daf9f8fea7b28bc2e01d270ec8c",
+        "sha256": "0d1b1b087d97a09b8c789b58dd370f2a01d74a3572806336b42a6b169b2320ef"
+      },
+      "scope": [
+        "AcceptedConnection"
+      ]
+    },
+    {
+      "actual_needed_dependency": "Existing worker/codec compare precedes provider startup but confirmed same-owner bytes are unavailable; no new endpoint, slots or default readiness.",
+      "donor": {
+        "bytes": 28352,
+        "git_blob": "9cd6976b68bb45807f7f80d615aabdcdc26a4239",
+        "sha256": "b78986fb76f560f0aa11033b38c76dc4f64e8f31d0eeb7f0efded019f451e5b8"
+      },
+      "path": "src/trader_safebox/gate/attest.py",
+      "receiver": {
+        "bytes": 21699,
+        "git_blob": "147637c058cdee77c5e035fa40852f7fc4a551de",
+        "sha256": "595954a6c91393c7af5f3b334edda9ddd4054639101c8d51bf602ced06c81024"
+      },
+      "scope": [
+        "Receiver",
+        "AttestStore"
+      ]
+    },
+    {
+      "actual_needed_dependency": "Original actual manifest/peer matrix update is held until bound read/Root routes exist.",
+      "donor": {
+        "bytes": 4015,
+        "git_blob": "316f57e0916f194b4e5bbe3a30d531923edce6eb",
+        "sha256": "939d562d51bba6598d120b064f643482602773d6596a0cf86a92a7b5d357f95c"
+      },
+      "path": "src/trader_safebox/gate/peers.py",
+      "receiver": {
+        "bytes": 4015,
+        "git_blob": "9c038cb934fbeb0f8f4d037ce4ee98412b5120c9",
+        "sha256": "e80d3a7fffa401ad8ed2947a893608b09170610e8cef2e9367a7c7dc0785816d"
+      },
+      "scope": [
+        "socket_policy"
+      ]
+    },
+    {
+      "actual_needed_dependency": "Current core/attest verb declaration alone is no producer, no additional grant before owner composition.",
+      "donor": {
+        "bytes": 5343,
+        "git_blob": "338ff46666e44971b9f77295f8126c0dda192878",
+        "sha256": "d237a9a1e7ee22032710e956c1ad5de582ace56aa6278a949e4a4675d83f8c33"
+      },
+      "path": "src/trader_safebox/data/peers.toml",
+      "receiver": {
+        "bytes": 5263,
+        "git_blob": "1b86cedcbdded514f17ce50d1fb96c00d970cc2a",
+        "sha256": "690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2"
+      },
+      "scope": []
+    },
+    {
+      "actual_needed_dependency": "Only original dynamic status from actual retirement/store ownership after those producer paths exist.",
+      "donor": {
+        "bytes": 31556,
+        "git_blob": "c21079e3d270ba71daacf42fe9ab3f158e3c984b",
+        "sha256": "4986751dd8667cb82a3d3c308c30fe4a036883a082e817ce84d70d0babbc9b08"
+      },
+      "path": "src/trader_safebox/gate/verbs.py",
+      "receiver": {
+        "bytes": 31065,
+        "git_blob": "9bf896f2c278b643baa37c63b9ff5894720d10ab",
+        "sha256": "151fe9cf714cfc7e0245c395d63cea985569ab2e4cf6eea7176e24b5c996103c"
+      },
+      "scope": [
+        "Status"
+      ]
+    },
+    {
+      "actual_needed_dependency": "Existing native bootstrap lacks actual BoundState integration; use P6/P8 successor hunk, no wider deployment adoption.",
+      "donor": {
+        "bytes": 7043,
+        "git_blob": "3f143d9d0314b7fbdb74cee01f15f6ba6f8489ce",
+        "sha256": "48c76216698c2914da166926e7de23ccfd54556891a1b52d257d0634a6cb49d5"
+      },
+      "path": "src/trader_safebox/bootstrap.py",
+      "receiver": {
+        "bytes": 2893,
+        "git_blob": "d097a419bf99a05fdc7ee55988f6a36d25842453",
+        "sha256": "9549589248d96b2d56c5f8142b9c955774f321d2d2c91b3191762db9d405a7f9"
+      },
+      "scope": [
+        "normal startup"
+      ]
+    }
+  ]
+}

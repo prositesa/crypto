@@ -1,0 +1,76 @@
+--- base/src/trader_domain/learn_stats.py
++++ ours/src/trader_domain/learn_stats.py
+@@ -1,6 +1,6 @@
+ """LE1 deterministic Decimal statistics; no policy writer or trading authority (L0).
+ 
+-Learning PLAN5.2/LE1: decay/Kish, cluster and Newey-West corrections, fixed-n0 shrinkage,
++Learning PLAN5.2/LE1: decay/Kish, cluster and Newey-West corrections, DL shrinkage,
+ Wilson intervals and fixed-sample design. Estimates are not LOOSEN gates. Missing or
+ unidentifiable variance/effective sample size stays None, not zero evidence.
+ LEARN_CTX is prec34/ROUND_HALF_EVEN with fatal arithmetic/float traps; external values
+@@ -37,6 +37,7 @@
+ _WINSOR_HIGH: Final = D("3")
+ _MIN_VARIANCE_COUNT: Final = 2
+ _MIN_CLUSTER_COUNT: Final = 2
++_MIN_META_CELLS: Final = 2
+ _HALF: Final = D("0.5")
+ _TWO: Final = D(2)
+ _DAY_NS: Final = 86_400_000_000_000
+@@ -316,6 +317,45 @@
+ 
+ 
+ @dataclass(frozen=True, slots=True)
++class PriorEstimate:
++    n0: Decimal
++    tau_squared: Decimal | None
++    used_default: bool
++
++
++def dersimonian_laird_n0(
++    means: Sequence[Decimal],
++    variances: Sequence[Decimal],
++    *,
++    within_variance: Decimal,
++    minimum: Decimal,
++    maximum: Decimal,
++    fallback: Decimal,
++) -> PriorEstimate:
++    values, variance = _values(means), _values(variances)
++    within_variance, minimum, maximum, fallback = map(
++        native_decimal, (within_variance, minimum, maximum, fallback)
++    )
++    if (
++        len(values) != len(variance)
++        or within_variance < 0
++        or not 0 < minimum <= fallback <= maximum
++    ):
++        raise ValueError("DL inputs and explicit prior bounds are inconsistent")
++    if len(values) < _MIN_META_CELLS or any(value <= 0 for value in variance):
++        return PriorEstimate(quantize(fallback), None, used_default=True)
++    with localcontext(LEARN_CTX):
++        weights = tuple(1 / value for value in variance)
++        total = sum(weights, D(0))
++        mean = sum((w * x for w, x in zip(weights, values, strict=True)), D(0)) / total
++        q = sum((w * (x - mean) ** 2 for w, x in zip(weights, values, strict=True)), D(0))
++        c = total - sum((w * w for w in weights), D(0)) / total
++        tau = max(D(0), (q - D(len(values) - 1)) / c)
++        n0 = maximum if tau == 0 else min(maximum, max(minimum, within_variance / tau))
++        return PriorEstimate(quantize(n0), quantize(tau), used_default=False)
++
++
++@dataclass(frozen=True, slots=True)
+ class ShrunkEstimate:
+     mean: Decimal
+     standard_error: Decimal
+@@ -324,11 +364,6 @@
+ def shrink(
+     mean: Decimal, sd: Decimal, effective_n: Decimal, parent_mean: Decimal, n0: Decimal
+ ) -> ShrunkEstimate:
+-    """Shrink a cell estimate toward its parent with the one fixed prior strength ``n0``.
+-
+-    Learning AMENDMENT LE-DESIGN/5.2-SHRINK: callers pass ``learn.shrink.n0_default`` (180) for
+-    estimates, ranking and m_regime; no n0 is estimated from the data.
+-    """
+     mean, sd, effective_n, parent_mean, n0 = map(
+         native_decimal, (mean, sd, effective_n, parent_mean, n0)
+     )

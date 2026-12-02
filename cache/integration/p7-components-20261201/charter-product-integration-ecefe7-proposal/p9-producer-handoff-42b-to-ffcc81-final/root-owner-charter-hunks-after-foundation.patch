@@ -1,0 +1,1578 @@
+diff --git a/deploy/router/sbox_release.py b/deploy/router/sbox_release.py
+index baf497f1f4..7f7449d43a 100644
+--- a/deploy/router/sbox_release.py
++++ b/deploy/router/sbox_release.py
+@@ -126,15 +126,19 @@ def _prior_proc_pid(name: str) -> int | None:
+     return pid
+ 
+ 
+-def _close_descriptors(descriptors: Sequence[int], note: str) -> None:
++def _close_descriptors(
++    descriptors: Sequence[int], note: str, *, failures: list[BaseException] | None = None
++) -> None:
+     """Attempt each actually owned FD once, preserving the primary or first cleanup failure."""
+-    primary = sys.exception()
++    primary = sys.exception() if failures is None else None
+     failure: BaseException | None = None
+     for descriptor in descriptors:
+         try:
+             os.close(descriptor)
+         except BaseException as error:  # noqa: BLE001 -- Cancellation and independent native cleanup debt must not skip the other owned FDs.
+-            if primary is not None:
++            if failures is not None:
++                failures.append(error)
++            elif primary is not None:
+                 primary.add_note(note)
+             elif failure is None:
+                 failure = error
+@@ -634,6 +638,8 @@ class Activation:
+         self.jobs: list[_OwnedJob] = []
+         self.began: int | None = None
+         self.confirmed = False
++        self.charter_state: str | None = None
++        self.charter_error: Exception | None = None
+         self.exported = False
+         self.last_vault_identity: tuple[int, ...] | None = None
+         self.operation = secrets.token_hex(16)
+@@ -684,9 +690,11 @@ class Activation:
+     def fds(self) -> tuple[int, ...]:
+         return () if self.web is None else tuple(self.web.fds)
+ 
+-    def _close_metadata(self) -> None:
++    def _close_metadata(self, *, failures: list[BaseException] | None = None) -> None:
+         held, self.metadata = self.metadata, None
+-        _close_descriptors(held or (), "SBOX_ACTIVATION_METADATA_RETIREMENT_FAILED")
++        _close_descriptors(
++            held or (), "SBOX_ACTIVATION_METADATA_RETIREMENT_FAILED", failures=failures
++        )
+ 
+     def _setup_snapshot(self) -> tuple[tuple[int, ...] | None, ...]:
+         # Cheap actual configuration identities. Expensive TLS/ledger setup is
+@@ -1034,8 +1042,8 @@ class Activation:
+             if self.confirmed
+             else self._confirm_local(observation, pid, start, pidfd, deadline)
+         )
+-        if not self.confirmed:
+-            return
++        if not self.confirmed or self.charter_state != "READY":
++            return  # Confirmed child keeps protection; Charter debt blocks export/admission.
+         self._export_current(pid, health)
+ 
+     def _setup_tick(self) -> None:
+@@ -1189,9 +1197,69 @@ class Activation:
+             "tries": 0,
+         }
+         _atomic("STATE", _canonical(self.state))
+-        self.confirmed = True
++        self._after_confirmed_full(pid, deadline)
+         return health
+ 
++    def _after_confirmed_full(self, pid: int, deadline: int) -> None:
++        self.confirmed = True  # This durable slot confirmation has already completed.
++        try:
++            self.charter_state = cast("str", self._confirm_charter(pid, deadline)["state"])
++        except Exception as error:  # noqa: BLE001 -- Keep protection while exposing and retaining this one component failure.
++            self.charter_error = error
++            self.charter_state = "HELD"
++            sys.stderr.write(f"SBOX_CHARTER_HELD {type(error).__name__}\n")
++        else:
++            if self.charter_state == "HELD":
++                sys.stderr.write("SBOX_CHARTER_HELD HISTORY_UNAVAILABLE_OR_DIFFERENT\n")
++
++    def _confirm_charter(self, pid: int, deadline: int) -> dict[str, object]:
++        """Pass this actual confirmed slot to the existing SafeBox state owner."""
++        descriptors: list[int] = []
++        primary: BaseException | None = None
++        try:
++            for path in (
++                ROOT / "STATE",
++                ROOT / self.sv / "release.tar",
++                ROOT / self.sv / "MANIFEST.toml",
++            ):
++                # The list retains each opened descriptor even if a later open fails.
++                descriptors.append(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC))  # noqa: PERF401 -- Retain each opened FD on partial failure.
++            result = _request(
++                "charter.confirm",
++                {
++                    "format": "trader.sbox.charter-confirm-request.v1",
++                    "operation_id": self.operation,
++                },
++                pid,
++                deadline,
++                self.kernel,
++                tuple(descriptors),
++                cancelled=self.is_cancelled,
++            )
++            expected = {"format", "operation_id", "sv", "state", "reason"}
++            if (
++                set(result) != expected
++                or result["format"] != "trader.sbox.charter-confirmed.v1"
++                or result["operation_id"] != self.operation
++                or result["sv"] != self.sv
++                or (result["state"], result["reason"])
++                not in {("READY", "CONFIRMED_SLOT"), ("HELD", "HISTORY_UNAVAILABLE_OR_DIFFERENT")}
++            ):
++                raise SboxReleaseError("SBOX_ACTIVATION_CHARTER_CONFIRM_REFUSED")  # noqa: TRY301 -- Preserve the primary through descriptor retirement.
++        except BaseException as error:
++            primary = error
++            raise
++        finally:
++            try:
++                _close_descriptors(descriptors, "SBOX_ACTIVATION_CHARTER_RETIREMENT_FAILED")
++            except BaseException as cleanup:
++                if primary is not None:
++                    raise BaseExceptionGroup(
++                        "charter confirmation and descriptor retirement", [primary, cleanup]
++                    ) from None
++                raise
++        return result
++
+     def _export_current(self, pid: int, health: dict[str, object] | None) -> None:
+         if self.exported:
+             return
+@@ -1275,16 +1343,53 @@ class Activation:
+                 "SBOX_ACTIVATION_EXPORT_RETIREMENT_FAILED",
+             )
+ 
+-    def close(self, deadline: int) -> None:
++    def close(self, deadline: int) -> None:  # noqa: C901, PLR0912 -- Ordered retirement preserves each independent failure and the original owner.
++        primary = sys.exception()
++        previous_cause = None if primary is None else primary.__cause__
++        failures: list[BaseException] = []
++        if self.charter_error is not None:
++            failures.append(self.charter_error)
+         if self.jobs:
+-            raise SboxReleaseError("SBOX_ACTIVATION_JOB_RETIREMENT_UNCONFIRMED")
+-        if self.web is not None:
+-            self.web.close(deadline)
+-            self.web = None
+-        if self.lock >= 0:
+-            os.close(self.lock)
+-            self.lock = -1
+-        self._close_metadata()
++            failures.append(SboxReleaseError("SBOX_ACTIVATION_JOB_RETIREMENT_UNCONFIRMED"))
++        else:
++            # An unretired web child keeps the admission lock. Independent
++            # metadata is still attempted even when web retirement fails.
++            if self.web is not None:
++                try:
++                    self.web.close(deadline)
++                except BaseException as error:  # noqa: BLE001 -- Retain retirement debt while closing independent FDs.
++                    # WebOwner preserves an active outer failure as its raised
++                    # object and puts its actual retirement debt in the cause.
++                    failures.append(
++                        error.__cause__
++                        if error is primary and error.__cause__ is not None
++                        else error
++                    )
++                else:
++                    self.web = None
++            if self.web is None and self.lock >= 0:
++                descriptor, self.lock = self.lock, -1
++                try:
++                    os.close(descriptor)
++                except BaseException as error:  # noqa: BLE001 -- Attempt independent metadata and preserve both failures.
++                    failures.append(error)
++            try:
++                self._close_metadata(failures=failures)
++            except BaseException as error:  # noqa: BLE001 -- Keep every owned retirement failure visible.
++                failures.append(error)
++        if primary is not None and failures:
++            debt = [failure for failure in failures if failure is not primary]
++            if debt:
++                if previous_cause is not None and all(
++                    previous_cause is not error for error in debt
++                ):
++                    debt.insert(0, previous_cause)
++                raise primary from BaseExceptionGroup("activation retirement", debt)
++            raise primary
++        if len(failures) == 1:
++            raise failures[0]
++        if failures:
++            raise BaseExceptionGroup("charter failure and activation retirement", failures)
+ 
+ 
+ def prepare(kernel: object, *, timing: Timing | None = None) -> Activation:
+diff --git a/src/trader_safebox/attestd/confirmed_slot.py b/src/trader_safebox/attestd/confirmed_slot.py
+index e55799b620..770e348ad0 100644
+--- a/src/trader_safebox/attestd/confirmed_slot.py
++++ b/src/trader_safebox/attestd/confirmed_slot.py
+@@ -193,15 +193,59 @@ def _current(sv: str) -> tuple[int, ...]:
+ class RootConfirmedSlotReader:
+     """The concrete native fixed-path reader used by the normal bound SafeBox."""
+ 
++    def __init__(self) -> None:
++        self._charter_identity: (
++            tuple[str, tuple[int, ...], tuple[int, ...], tuple[int, ...], tuple[int, ...]] | None
++        ) = None
++
++    def charter_current(self) -> bool:
++        """Recheck the same actual protected slot after the confirmation exchange."""
++        identity = self._charter_identity
++        if identity is None:
++            return False
++        sv, state, current, archive, manifest = identity
++        try:
++            return (
++                snapshot(STATE.lstat()) == state
++                and _current(sv) == current
++                and snapshot((RELEASES / sv / "release.tar").lstat()) == archive
++                and snapshot((RELEASES / sv / "MANIFEST.toml").lstat()) == manifest
++            )
++        except (OSError, ExportOwnerError):
++            return False
++
+     @contextmanager
+     def confirmed(
+         self,
+         lease: AcceptedConnection,
+         payload: Mapping[str, object],
+         descriptors: tuple[int, ...],
++    ) -> Iterator[ConfirmedSlot]:
++        with self._confirmed(lease, payload, descriptors, verb="release.export") as slot:
++            yield slot
++
++    @contextmanager
++    def confirmed_charter(
++        self,
++        lease: AcceptedConnection,
++        payload: Mapping[str, object],
++        descriptors: tuple[int, ...],
++    ) -> Iterator[ConfirmedSlot]:
++        """The same actual confirmed slot for the distinct charter read owner."""
++        with self._confirmed(lease, payload, descriptors, verb="charter.confirm") as slot:
++            yield slot
++
++    @contextmanager
++    def _confirmed(
++        self,
++        lease: AcceptedConnection,
++        payload: Mapping[str, object],
++        descriptors: tuple[int, ...],
++        *,
++        verb: str,
+     ) -> Iterator[ConfirmedSlot]:
+         del payload  # Correlation is checked by ExportOwner; never source eligibility.
+-        lease.require_verb("release.export")
++        lease.require_verb(verb)
+         if lease.uid != 0 or lease.pid <= 0 or len(descriptors) != _HELD_FILES:
+             raise ExportOwnerError("EXPORT_SLOT_ROOT_REFUSED")
+         _private_mount()
+@@ -232,7 +276,7 @@ class RootConfirmedSlotReader:
+             cast("str", source["archive_sha256"]),
+             hashlib.sha256(raw_state).hexdigest(),
+         )
+-        lease.require_verb("release.export")
++        lease.require_verb(verb)
+         if (
+             snapshot(os.fstat(descriptors[0])) != state_identity
+             or snapshot(STATE.lstat()) != state_identity
+@@ -244,3 +288,11 @@ class RootConfirmedSlotReader:
+             or _public(slot / "release.json") != raw_source
+         ):
+             raise ExportOwnerError("EXPORT_SLOT_CHANGED_DURING_JOB")
++        if verb == "charter.confirm":
++            self._charter_identity = (
++                sv,
++                state_identity,
++                current,
++                archive_identity,
++                manifest_identity,
++            )
+diff --git a/src/trader_safebox/consent/confirmed_charter.py b/src/trader_safebox/consent/confirmed_charter.py
+new file mode 100644
+index 0000000000..858a21d551
+--- /dev/null
++++ b/src/trader_safebox/consent/confirmed_charter.py
+@@ -0,0 +1,138 @@
++"""Confirmed-slot view of the existing SafeBox charter store."""
++
++from __future__ import annotations
++
++import hashlib
++import re
++from types import MappingProxyType
++from typing import TYPE_CHECKING
++
++from trader_safebox.attestd.confirmed_slot import RootConfirmedSlotReader
++from trader_safebox.attestd.export import validate_archive
++from trader_safebox.consent.charter import CharterError, CharterRevision, CharterStore
++
++if TYPE_CHECKING:
++    from collections.abc import Mapping
++
++    from trader_safebox.gate.admission import AcceptedConnection
++    from trader_safebox.gate.web import LeaseWebHandler
++
++_ARTIFACT = "src/trader_safebox/data/BRAIN_CHARTER_V1.txt"
++_REQUEST = "trader.sbox.charter-confirm-request.v1"
++_REPLY = "trader.sbox.charter-confirmed.v1"
++_OPERATION = re.compile(r"[0-9a-f]{32}\Z")
++
++
++class ConfirmedCharter:
++    """Only a current Root-confirmed slot can expose the durable charter head."""
++
++    def __init__(self, store: CharterStore) -> None:
++        if type(store) is not CharterStore:
++            raise CharterError
++        self._store = store
++        self._slot: RootConfirmedSlotReader | None = None
++        self._pending: tuple[str, str, str, RootConfirmedSlotReader] | None = None
++        self._status = {"state": "HELD", "reason": "SLOT_UNCONFIRMED"}
++
++    def confirm(
++        self, lease: AcceptedConnection, payload: Mapping[str, object], descriptors: tuple[int, ...]
++    ) -> Mapping[str, object]:
++        if self._slot is not None or self._pending is not None:
++            raise CharterError
++        if (
++            set(payload) != {"format", "operation_id"}
++            or payload["format"] != _REQUEST
++            or type(payload["operation_id"]) is not str
++            or _OPERATION.fullmatch(payload["operation_id"]) is None
++        ):
++            raise CharterError
++        reader = RootConfirmedSlotReader()
++        with reader.confirmed_charter(lease, payload, descriptors) as slot:
++            if hashlib.sha256(slot.archive).hexdigest() != slot.bundle_sha256:
++                raise CharterError
++            contents = dict(validate_archive(slot.archive, slot.manifest))
++            try:
++                history = self._store.history()
++            except CharterError:
++                history = ()
++            # The ledger binds the original baseline to IMAGE init. A later
++            # release may legitimately ship revised default text; preserve the
++            # user's actual history while validating the current release archive.
++            matched = bool(history) and type(contents.get(_ARTIFACT)) is bytes
++            candidate = (slot.sv, slot.bundle_sha256, payload["operation_id"], reader)
++        if not matched:
++            self._status = {"state": "HELD", "reason": "HISTORY_UNAVAILABLE_OR_DIFFERENT"}
++            return {
++                "format": _REPLY,
++                "operation_id": candidate[2],
++                "sv": candidate[0],
++                **self._status,
++            }
++        # The root socket publishes this only after it closes its received FDs.
++        self._pending = candidate
++        return {
++            "format": _REPLY,
++            "operation_id": candidate[2],
++            "sv": candidate[0],
++            "state": "READY",
++            "reason": "CONFIRMED_SLOT",
++        }
++
++    def complete(self, answer: Mapping[str, object]) -> Mapping[str, object]:
++        candidate, self._pending = self._pending, None
++        if candidate is not None:
++            if (
++                answer.get("operation_id") != candidate[2]
++                or answer.get("sv") != candidate[0]
++                or answer.get("state") != "READY"
++            ):
++                raise CharterError
++            if not candidate[3].charter_current():
++                raise CharterError
++            self._slot = candidate[3]
++            self._status = {"state": "READY", "reason": "CONFIRMED_SLOT"}
++        return answer
++
++    def status(self) -> Mapping[str, str]:
++        if self._slot is not None and not self._slot.charter_current():
++            return {"state": "HELD", "reason": "SLOT_CHANGED"}
++        return dict(self._status)
++
++    def history(self) -> tuple[CharterRevision, ...]:
++        token = self._slot
++        if token is None or not token.charter_current():
++            raise CharterError
++        result = self._store.history()
++        if self._slot is not token or not token.charter_current():
++            raise CharterError
++        return result
++
++    def read_core(self) -> bytes:
++        return self.history()[-1].core
++
++    def handlers(self) -> Mapping[str, LeaseWebHandler]:
++        return MappingProxyType({"charter.approve": self.approve, "charter.reject": self.reject})
++
++    def approve(
++        self, lease: AcceptedConnection, cookie: str, args: Mapping[str, object]
++    ) -> Mapping[str, object]:
++        slot = self._slot
++        if slot is None or not slot.charter_current():
++            return {"type": "charter.refused", "format": 1, "code": "HELD"}
++        answer = self._store.approve(lease, cookie, args)
++        if self._slot is not slot or not slot.charter_current():
++            self._slot = None
++            self._status = {"state": "HELD", "reason": "SLOT_CHANGED"}
++        return answer  # A completed durable receipt remains visible.
++
++    def reject(
++        self, lease: AcceptedConnection, cookie: str, args: Mapping[str, object]
++    ) -> Mapping[str, object]:
++        slot = self._slot
++        if slot is None or not slot.charter_current():
++            return {"type": "charter.refused", "format": 1, "code": "HELD"}
++        answer = self._store.reject(lease, cookie, args)
++        if self._slot is not slot or not slot.charter_current():
++            self._slot = None
++            self._status = {"state": "HELD", "reason": "SLOT_CHANGED"}
++        return answer  # A completed durable receipt remains visible.
+diff --git a/src/trader_safebox/data/peers.toml b/src/trader_safebox/data/peers.toml
+index 6cd94465c7..338ff46666 100644
+--- a/src/trader_safebox/data/peers.toml
++++ b/src/trader_safebox/data/peers.toml
+@@ -161,6 +161,6 @@ max_connections = 1
+ verbs = [
+   "pair.list", "pair.approve", "pair.reject", "phrase.set", "mail.set", "trust.repin",
+   "init", "restore", "vault", "vault.import_legacy",
+-  "release.health", "release.export", "approval.initialize",
++  "release.health", "release.export", "approval.initialize", "charter.confirm",
+ ]
+ forward_only = []
+diff --git a/src/trader_safebox/gate/admission.py b/src/trader_safebox/gate/admission.py
+index 4e6d2a9c2e..cee48091dc 100644
+--- a/src/trader_safebox/gate/admission.py
++++ b/src/trader_safebox/gate/admission.py
+@@ -18,10 +18,11 @@ import select
+ import socket
+ import struct
+ import threading
+-from contextlib import suppress
++from contextlib import contextmanager, suppress
+ from typing import TYPE_CHECKING, Self
+ 
+ if TYPE_CHECKING:
++    from collections.abc import Callable, Iterator
+     from types import TracebackType
+ 
+     from trader_safebox.vault.clock import Clock
+@@ -68,6 +69,56 @@ class AcceptedConnection:
+         self._peer = peer
+         self._pid = pid
+         self._closed = False
++        self._tracks_frame = owner.policy.name == "attest.sock"
++        self._state_lock = threading.Lock()
++        self._shutdown = False
++        self._frame: tuple[Clock, int] | None = None
++        self._frame_last_ns = -1
++        self._waker: Callable[[], None] | None = None
++
++    def _begin_frame(self, clock: Clock, started_ns: int, deadline_ns: int) -> None:
++        with self._state_lock:
++            self._frame = (clock, deadline_ns)
++            self._frame_last_ns = started_ns
++
++    def _frame_progress(self, now_ns: int) -> None:
++        with self._state_lock:
++            self._frame_last_ns = now_ns
++
++    def _frame_last(self) -> int:
++        with self._state_lock:
++            return self._frame_last_ns
++
++    def _frame_timing(self) -> tuple[Clock, int] | None:
++        with self._state_lock:
++            return self._frame
++
++    @property
++    def stopped(self) -> bool:
++        return self._shutdown
++
++    @contextmanager
++    def _wake_on_shutdown(self, wake: Callable[[], None]) -> Iterator[None]:
++        with self._state_lock:
++            if self._waker is not None:
++                raise AdmissionError("lease wake already owned")
++            self._waker = wake
++            stopped = self._shutdown
++        if stopped:
++            wake()
++        try:
++            yield
++        finally:
++            with self._state_lock:
++                if self._waker is wake:
++                    self._waker = None
++
++    def _mark_shutdown(self) -> None:
++        with self._state_lock:
++            self._shutdown = True
++            wake = self._waker
++        if wake is not None:
++            wake()
+ 
+     @property
+     def uid(self) -> int:
+@@ -173,12 +224,14 @@ class AcceptedConnection:
+ 
+     def shutdown(self) -> None:
+         """Wake a blocked receive from another thread (server stop); close stays the owner's."""
++        self._mark_shutdown()
+         try:
+             self._raw.shutdown(socket.SHUT_RDWR)
+         except OSError:
+             return
+ 
+     def close(self) -> None:
++        self._mark_shutdown()
+         self._closed = True
+         try:
+             self._raw.close()
+@@ -326,7 +379,7 @@ class Admission:
+ 
+     def require_active(self, lease: AcceptedConnection) -> None:
+         with self._lock:
+-            if lease.closed or lease not in self._active:
++            if lease.closed or lease.stopped or lease not in self._active:
+                 raise AdmissionError("connection is closed")
+ 
+     def release_closed(self, lease: AcceptedConnection) -> None:
+diff --git a/src/trader_safebox/gate/attest.py b/src/trader_safebox/gate/attest.py
+index 147637c058..9cd6976b68 100644
+--- a/src/trader_safebox/gate/attest.py
++++ b/src/trader_safebox/gate/attest.py
+@@ -30,6 +30,7 @@ import stat
+ import threading
+ import weakref
+ from collections.abc import Callable, Mapping
++from contextlib import contextmanager, nullcontext
+ from dataclasses import dataclass, field
+ from types import MappingProxyType
+ from typing import TYPE_CHECKING, Final, Protocol
+@@ -43,9 +44,12 @@ from trader_safebox.vault.errors import VaultError
+ from trader_safebox.vault.keys import KeyAlgorithm
+ 
+ if TYPE_CHECKING:
++    from collections.abc import Iterator
+     from pathlib import Path
+ 
++    from trader_safebox.ledger import LedgerTransaction
+     from trader_safebox.vault.clock import Clock
++    from trader_safebox.vault.init_owner import BoundState
+ 
+ FRAME_CAP: Final = 65_536
+ CHUNK_BYTES: Final = 32_768
+@@ -219,6 +223,13 @@ class StoredAttestation:
+         }
+ 
+ 
++def seed_initial_schema(transaction: LedgerTransaction) -> None:
++    """Create the evidence table in the original first-init transaction only."""
++    if transaction.rows("SELECT 1 FROM sqlite_master WHERE name = 'attest_v1'"):
++        raise AttestError("STORE_FAILED")
++    transaction.change(_SCHEMA)
++
++
+ class AttestStore:
+     """Only an EXISTING sbox.db, WAL+FULL. This never initialises the SafeBox state.
+ 
+@@ -228,9 +239,41 @@ class AttestStore:
+     """
+ 
+     def __init__(self, path: Path, *, clock: Clock, approval: ApprovalKeyProducer | None) -> None:
++        # Existing DATA/test composition retains the historical expand-only operation.
++        self._open(path, clock=clock, approval=approval, require_existing=False)
++
++    @classmethod
++    def from_bound(cls, bound: BoundState, path: Path, *, clock: Clock) -> AttestStore:
++        """Production opens actual bound history only; it never recreates a lost table."""
++        from trader_safebox.vault.init_owner import BoundState  # noqa: PLC0415 -- Real bound startup only.
++        from trader_safebox.vault.keys import KeyManager  # noqa: PLC0415 -- Product-owned key manager.
++
++        if type(bound) is not BoundState:
++            raise AttestError("STORE_FAILED")
++        result = cls.__new__(cls)
++        result._open(  # noqa: SLF001 -- Construct the same owner with existing-history-only semantics.
++            path,
++            clock=clock,
++            approval=ApprovalKeyProducer(KeyManager(bound.vault, clock)),
++            require_existing=True,
++        )
++        return result
++
++    def _open(
++        self,
++        path: Path,
++        *,
++        clock: Clock,
++        approval: ApprovalKeyProducer | None,
++        require_existing: bool,
++    ) -> None:
+         self._clock, self._approval = clock, approval
+-        self._lock = threading.Lock()
++        self._condition = threading.Condition()
++        self._active = False
++        self._closing = False
++        self._retiring = False
+         self._closed = False
++        self._close_error: BaseException | None = None
+         self._db: sqlite3.Connection
+         opened_db: sqlite3.Connection | None = None
+         try:
+@@ -272,12 +315,12 @@ class AttestStore:
+             raise AttestError("STORE_FAILED") from None
+         self._db = opened_db
+         try:
+-            self._schema()
++            self._schema(require_existing=require_existing)
+         except (sqlite3.Error, AttestError):
+             self._db.close()
+             raise AttestError("STORE_FAILED") from None
+ 
+-    def _schema(self) -> None:
++    def _schema(self, *, require_existing: bool) -> None:
+         if self._db.execute("PRAGMA journal_mode=WAL").fetchone() != ("wal",):
+             raise AttestError("STORE_FAILED")
+         self._db.execute("PRAGMA synchronous=FULL")
+@@ -288,6 +331,8 @@ class AttestStore:
+             "SELECT sql FROM sqlite_master WHERE type='table' AND name='attest_v1'"
+         ).fetchone()
+         if found is None:
++            if require_existing:
++                raise AttestError("STORE_FAILED")
+             self._db.execute(_SCHEMA)
+         elif found != (_SCHEMA,):
+             raise AttestError("STORE_FAILED")
+@@ -324,20 +369,119 @@ class AttestStore:
+             raise AttestError("STORE_FAILED")
+         return StoredAttestation(raw, sha, integer(received, 0, _MAX_NS), hash_text(approval))
+ 
+-    def lookup(self, call_id: str) -> StoredAttestation | None:
++    def _wake(self) -> None:
++        with self._condition:
++            self._condition.notify_all()
++
++    @contextmanager
++    def _job(  # noqa: C901 -- Own one admitted frame, its wait, operation and retirement.
++        self, lease: AcceptedConnection | None
++    ) -> Iterator[Callable[[], None]]:
++        """Use existing lease threads only; never hold the ownership mutex over I/O."""
++        timing = None if lease is None else lease._frame_timing()  # noqa: SLF001 -- Original frame metadata, never caller DATA.
++        previous = -1 if lease is None or timing is None else lease._frame_last()  # noqa: SLF001 -- Preserve the original frame clock observation.
++
++        def check() -> None:
++            nonlocal previous
++            if lease is not None:
++                lease.require_verb("attest")
++            if timing is not None:
++                now = timing[0].monotonic_ns()
++                if type(now) is not int or now < 0 or now < previous or now >= timing[1]:
++                    raise AttestError("STORE_FAILED")
++                previous = now
++
++        wake = nullcontext() if lease is None else lease._wake_on_shutdown(self._wake)  # noqa: SLF001 -- Bounded wake owned by the real lease.
++        with wake:
++            with self._condition:
++                while self._active:
++                    if self._closing or self._closed:
++                        raise AttestError("STORE_FAILED")
++                    check()
++                    if timing is None:
++                        raise AttestError("STORE_FAILED")
++                    self._condition.wait((timing[1] - previous) / 1_000_000_000)
++                if self._closing or self._closed:
++                    raise AttestError("STORE_FAILED")
++                check()
++                self._active = True
++            primary: BaseException | None = None
++            try:
++                yield check
++            except BaseException as error:
++                primary = error
++                raise
++            finally:
++                with self._condition:
++                    self._active = False
++                    retire = self._retirement_due()
++                    if retire:
++                        self._retiring = True
++                    self._condition.notify_all()
++                if retire:
++                    cleanup = self._retire(primary)
++                    if primary is not None and cleanup is not None:
++                        raise cleanup from None
++                    if cleanup is not None and not isinstance(cleanup, Exception):
++                        raise cleanup
++
++    def _retirement_due(self) -> bool:
++        """Read mutable owner state after the operation relinquishes its lease."""
++        return self._closing and not self._retiring and not self._closed
++
++    def _retire(self, primary: BaseException | None = None) -> BaseException | None:
++        failure: BaseException | None = None
+         try:
+-            with self._lock:
++            self._db.close()
++        except BaseException as error:  # noqa: BLE001 -- Preserve original close debt for the owner.
++            failure = (
++                error
++                if primary is None
++                else BaseExceptionGroup("attestation operation and retirement", [primary, error])
++            )
++        with self._condition:
++            self._close_error = failure
++            self._closed = True
++            self._retiring = False
++            self._condition.notify_all()
++        return failure
++
++    def retirement_status(self) -> Mapping[str, str]:
++        with self._condition:
++            if self._close_error is not None:
++                return {"state": "HELD", "reason": "RETIREMENT_FAILED"}
++            if self._closed:
++                return {"state": "HELD", "reason": "RETIRED"}
++            if self._closing:
++                return {"state": "HELD", "reason": "RETIRING"}
++            return {"state": "AVAILABLE", "reason": "STORE_OPEN"}
++
++    def lookup(
++        self,
++        call_id: str,
++        *,
++        lease: AcceptedConnection | None = None,
++        approval_sha256: str | None = None,
++    ) -> StoredAttestation | None:
++        try:
++            with self._job(lease) as check:
++                if approval_sha256 is not None and self.fingerprint() != approval_sha256:
++                    raise AttestError("APPROVAL_MISMATCH")
++                check()
+                 self._durability()
+                 return self._lookup(call_id)
+         except sqlite3.Error:
+             raise AttestError("STORE_FAILED") from None
+ 
+-    def record(self, raw: bytes, *, approval_sha256: str) -> StoredAttestation:
++    def record(
++        self, raw: bytes, *, approval_sha256: str, lease: AcceptedConnection | None = None
++    ) -> StoredAttestation:
+         frame = checked_frame(raw)
+-        fingerprint = self.fingerprint()
+-        if hash_text(approval_sha256) != fingerprint:
+-            raise AttestError("APPROVAL_MISMATCH")
+-        with self._lock:
++        with self._job(lease) as check:
++            fingerprint = self.fingerprint()
++            if hash_text(approval_sha256) != fingerprint:
++                raise AttestError("APPROVAL_MISMATCH")
++            check()
+             try:
+                 self._durability()
+                 self._db.execute("BEGIN IMMEDIATE")
+@@ -347,8 +491,6 @@ class AttestStore:
+                         raise AttestError("CALL_CONFLICT")  # noqa: TRY301 - rollback the immutable row transaction
+                     result = prior
+                 else:
+-                    # This clock is sbox's, sampled only after the complete reassembled
+-                    # canonical frame was checked. No attestd timestamp sets freshness.
+                     received = integer(self._clock.now_utc_ns(), 0, _MAX_NS)
+                     result = StoredAttestation(raw, digest(raw), received, fingerprint)
+                     self._db.execute(
+@@ -369,10 +511,22 @@ class AttestStore:
+                 return result  # no ACK can escape before COMMIT completed
+ 
+     def close(self) -> None:
+-        with self._lock:
+-            if not self._closed:
+-                self._closed = True
+-                self._db.close()
++        with self._condition:
++            self._closing = True
++            self._condition.notify_all()
++            if self._active or self._retiring:
++                raise AttestError("STORE_FAILED")
++            if self._closed:
++                failure = self._close_error
++                retire = False
++            else:
++                self._retiring = True
++                failure = None
++                retire = True
++        if retire:
++            failure = self._retire()
++        if failure is not None:
++            raise failure
+ 
+ 
+ @dataclass(slots=True)
+@@ -413,12 +567,14 @@ class Receiver:
+         lease.require_verb(verb)
+         if lease.max_frame_bytes != FRAME_CAP or lease.frame_deadline_ms != FRAME_DEADLINE_MS:
+             raise AttestError
+-        for old in list(self._sessions):
+-            if old.closed:
+-                del self._sessions[old]
++        with self._lock:
++            for old in list(self._sessions):
++                if old.closed:
++                    del self._sessions[old]
+ 
+     def _session(self, lease: AcceptedConnection) -> _Session:
+-        current = self._sessions.get(lease)
++        with self._lock:
++            current = self._sessions.get(lease)
+         if current is None:
+             raise AttestError
+         if current.fingerprint != self._store.fingerprint():
+@@ -439,15 +595,15 @@ class Receiver:
+     def attest(
+         self, lease: AcceptedConnection, payload: Mapping[str, object]
+     ) -> Mapping[str, object]:
+-        with self._lock:
+-            try:
+-                self._lease(lease, "attest")
+-                return self._attest(lease, payload)
+-            except (AttestError, AdmissionError) as error:
+-                if type(lease) is AcceptedConnection:
++        try:
++            self._lease(lease, "attest")
++            return self._attest(lease, payload)
++        except (AttestError, AdmissionError) as error:
++            if type(lease) is AcceptedConnection:
++                with self._lock:
+                     self._sessions.pop(lease, None)
+-                code = error.code if isinstance(error, AttestError) else "INVALID_PAYLOAD"
+-                return {"type": "attest.refused", "format": 1, "code": code}
++            code = error.code if isinstance(error, AttestError) else "INVALID_PAYLOAD"
++            return {"type": "attest.refused", "format": 1, "code": code}
+ 
+     def _attest(
+         self, lease: AcceptedConnection, payload: Mapping[str, object]
+@@ -464,7 +620,7 @@ class Receiver:
+         size = integer(payload["frame_bytes"], 1, MAX_CALL_BYTES)
+         sha = hash_text(payload["frame_sha256"])
+         if op == "begin":
+-            return self._begin(session, call_id, size, sha)
++            return self._begin(lease, session, call_id, size, sha)
+         upload = session.upload
+         if upload is None or (call_id, size, sha) != (upload.call_id, upload.size, upload.sha):
+             raise AttestError
+@@ -478,7 +634,7 @@ class Receiver:
+         raw = bytes(upload.data)
+         if digest(raw) != sha or checked_frame(raw).call_id != call_id:
+             raise AttestError
+-        committed = self._store.record(raw, approval_sha256=session.fingerprint)
++        committed = self._store.record(raw, approval_sha256=session.fingerprint, lease=lease)
+         session.upload = None
+         return committed.ack()
+ 
+@@ -493,11 +649,12 @@ class Receiver:
+         fingerprint = self._store.fingerprint()
+         if hash_text(payload["approval_sha256"]) != fingerprint:
+             raise AttestError("APPROVAL_MISMATCH")
+-        if lease not in self._sessions and len(self._sessions) >= MAX_CONNECTIONS:
+-            raise AttestError
+-        if lease in self._sessions and self._sessions[lease].upload is not None:
+-            raise AttestError
+-        self._sessions[lease] = _Session(fingerprint)
++        with self._lock:
++            if lease not in self._sessions and len(self._sessions) >= MAX_CONNECTIONS:
++                raise AttestError
++            if lease in self._sessions and self._sessions[lease].upload is not None:
++                raise AttestError
++            self._sessions[lease] = _Session(fingerprint)
+         return {
+             "type": "attest.hello",
+             "format": 1,
+@@ -507,10 +664,12 @@ class Receiver:
+             "max_call_bytes": MAX_CALL_BYTES,
+         }
+ 
+-    def _begin(self, session: _Session, call_id: str, size: int, sha: str) -> Mapping[str, object]:
++    def _begin(
++        self, lease: AcceptedConnection, session: _Session, call_id: str, size: int, sha: str
++    ) -> Mapping[str, object]:
+         if session.upload is not None:
+             raise AttestError
+-        prior = self._store.lookup(call_id)
++        prior = self._store.lookup(call_id, lease=lease, approval_sha256=session.fingerprint)
+         if prior is not None:
+             if (
+                 prior.frame_sha256 != sha
+@@ -525,13 +684,12 @@ class Receiver:
+     def charter_get(
+         self, lease: AcceptedConnection, payload: Mapping[str, object]
+     ) -> Mapping[str, object]:
+-        with self._lock:
+-            try:
+-                self._lease(lease, "charter.get")
+-                return self._charter_reply(lease, payload)
+-            except (AttestError, AdmissionError, OSError, RuntimeError, UnicodeError) as error:
+-                code = error.code if isinstance(error, AttestError) else "CHARTER_UNAVAILABLE"
+-                return {"type": "attest.refused", "format": 1, "code": code}
++        try:
++            self._lease(lease, "charter.get")
++            return self._charter_reply(lease, payload)
++        except (ValueError, AdmissionError, OSError, RuntimeError, UnicodeError) as error:
++            code = error.code if isinstance(error, AttestError) else "CHARTER_UNAVAILABLE"
++            return {"type": "attest.refused", "format": 1, "code": code}
+ 
+     def _charter_reply(
+         self, lease: AcceptedConnection, payload: Mapping[str, object]
+diff --git a/src/trader_safebox/gate/conn.py b/src/trader_safebox/gate/conn.py
+index 257f55b075..84bbc1545d 100644
+--- a/src/trader_safebox/gate/conn.py
++++ b/src/trader_safebox/gate/conn.py
+@@ -29,7 +29,9 @@ _PREFIX_BYTES: Final = 4
+ _ROOT_IMPORT_DESCRIPTORS: Final = 3
+ _ROOT_IMPORT_VERB: Final = "vault.import_legacy"
+ _ROOT_INIT_VERB: Final = "init"
+-_ROOT_DESCRIPTOR_VERBS: Final = frozenset({_ROOT_IMPORT_VERB, _ROOT_INIT_VERB, "release.export"})
++_ROOT_DESCRIPTOR_VERBS: Final = frozenset(
++    {_ROOT_IMPORT_VERB, _ROOT_INIT_VERB, "release.export", "charter.confirm"}
++)
+ _ROOT_DESCRIPTOR_OPERATIONS: Final = frozenset({("vault", "tls.initialize")})
+ """The only root.sock verbs whose first frame may carry exactly three read-only metadata FDs
+ (the ciphertext import and the SI9 explicit init, supplement 1c5aa56b C2/C5)."""
+@@ -121,6 +123,8 @@ def _read_body(connection: AcceptedConnection, clock: Clock) -> bytes:
+         raise FrameError("incomplete frame")
+     started = previous = _now(clock)
+     deadline = started + connection.frame_deadline_ms * 1_000_000
++    if connection._tracks_frame:  # noqa: SLF001 -- Only the existing attest owner consumes frame metadata.
++        connection._begin_frame(clock, started, deadline)  # noqa: SLF001 -- The actual received frame owns this deadline.
+ 
+     def exact(count: int) -> bytes:
+         nonlocal previous
+@@ -135,6 +139,8 @@ def _read_body(connection: AcceptedConnection, clock: Clock) -> bytes:
+             if finished < previous or finished >= deadline:
+                 raise FrameError("frame deadline exceeded")
+             previous = finished
++            if connection._tracks_frame:  # noqa: SLF001 -- Only the existing attest owner consumes frame metadata.
++                connection._frame_progress(finished)  # noqa: SLF001 -- Preserve the actual frame's latest observed clock.
+             if not chunk:
+                 raise FrameError("incomplete frame")
+             result.extend(chunk)
+@@ -378,7 +384,10 @@ class _ImportFrameReader:
+         elif request.verb == _ROOT_INIT_VERB and request.verb in self.descriptor_verbs:
+             if len(self.descriptors) != _ROOT_IMPORT_DESCRIPTORS:
+                 raise FrameError("root init needs three descriptors")
+-        elif request.verb == "release.export" and request.verb in self.descriptor_verbs:
++        elif (
++            request.verb in {"release.export", "charter.confirm"}
++            and request.verb in self.descriptor_verbs
++        ):
+             if len(self.descriptors) != _ROOT_IMPORT_DESCRIPTORS:
+                 raise FrameError("root export needs three descriptors")
+         elif (
+diff --git a/src/trader_safebox/gate/peers.py b/src/trader_safebox/gate/peers.py
+index 67481e826c..316f57e091 100644
+--- a/src/trader_safebox/gate/peers.py
++++ b/src/trader_safebox/gate/peers.py
+@@ -10,7 +10,7 @@ from pathlib import Path
+ from types import MappingProxyType
+ from typing import cast
+ 
+-_MATRIX_SHA256 = "168ebf787d7b992b2a74c5e48068191b83cfa43f876730845d79c22a96264579"
++_MATRIX_SHA256 = "d237a9a1e7ee22032710e956c1ad5de582ace56aa6278a949e4a4675d83f8c33"
+ _MATRIX_MAX_BYTES = 16_384
+ 
+ 
+diff --git a/src/trader_safebox/gate/rootsock.py b/src/trader_safebox/gate/rootsock.py
+index 3692ce99f5..1a6b0095be 100644
+--- a/src/trader_safebox/gate/rootsock.py
++++ b/src/trader_safebox/gate/rootsock.py
+@@ -128,12 +128,13 @@ RootDescriptorOwner = Callable[
+ ]
+ 
+ 
+-def serve_root_owned(  # noqa: C901 -- Keep the old Root acts and the finite native-FD routes in one admission table.
++def serve_root_owned(  # noqa: C901, PLR0915 -- Keep the old Root acts and the finite native-FD routes in one admission table.
+     handlers: Mapping[str, RootHandler],
+     clock: Clock,
+     *,
+     native_handlers: Mapping[str, TableHandler],
+     descriptor_handlers: Mapping[str, RootDescriptorOwner],
++    charter_complete: Callable[[Mapping[str, object]], Mapping[str, object]] | None = None,
+ ) -> ConnectionHandler:
+     """Actual normal Root verbs plus native health/export; old acts keep their table.
+ 
+@@ -144,9 +145,13 @@ def serve_root_owned(  # noqa: C901 -- Keep the old Root acts and the finite nat
+     plain = root_handlers(handlers)
+     native = MappingProxyType(dict(native_handlers))
+     owners = MappingProxyType(dict(descriptor_handlers))
++    if ("charter.confirm" in owners) != (charter_complete is not None):
++        raise ServerError("charter confirmation retirement owner refused")
+     if set(native) != {"release.health", "approval.initialize"} or set(owners) not in (
+         {"release.export"},
+         {"release.export", "tls.initialize"},
++        {"release.export", "charter.confirm"},
++        {"release.export", "tls.initialize", "charter.confirm"},
+     ):
+         raise ServerError("native Root production table refused")
+     if (set(native) | set(owners)) & set(plain) or not (
+@@ -154,7 +159,7 @@ def serve_root_owned(  # noqa: C901 -- Keep the old Root acts and the finite nat
+     ) <= root_verbs():
+         raise ServerError("native Root verb unavailable")
+ 
+-    def handle(lease: AcceptedConnection) -> None:  # noqa: PLR0912 -- Each branch preserves one actual received-FD owner/cleanup boundary.
++    def handle(lease: AcceptedConnection) -> None:  # noqa: C901, PLR0912 -- Each branch preserves one actual received-FD owner/cleanup boundary.
+         while True:
+             owned: tuple[int, ...] = ()
+             primary: BaseException | None = None
+@@ -186,7 +191,14 @@ def serve_root_owned(  # noqa: C901 -- Keep the old Root acts and the finite nat
+                         return
+                     answer = selected(request.payload)
+                 closing, owned = owned, ()
+-                close_import_descriptors(closing)
++                try:
++                    close_import_descriptors(closing)
++                except FrameError as failure:
++                    raise ServerError("root descriptor retirement failed") from failure
++                if operation == "charter.confirm":
++                    if charter_complete is None or answer is None:
++                        raise ServerError("charter confirmation retirement owner unavailable")  # noqa: TRY301 -- Keep retirement failure in the owned boundary.
++                    answer = charter_complete(answer)
+                 send_answer(lease, request.verb, answer)
+                 if operation in owners:
+                     return
+diff --git a/src/trader_safebox/gate/verbs.py b/src/trader_safebox/gate/verbs.py
+index 9bf896f2c2..c21079e3d2 100644
+--- a/src/trader_safebox/gate/verbs.py
++++ b/src/trader_safebox/gate/verbs.py
+@@ -700,9 +700,18 @@ class VenueStop:
+ 
+ 
+ class Status:
+-    def __init__(self, stops: Stops, word: Callable[[], str]) -> None:
++    def __init__(
++        self,
++        stops: Stops,
++        word: Callable[[], str],
++        *,
++        charter: Callable[[], Mapping[str, str]] | None = None,
++        attest_store: Callable[[], Mapping[str, str]] | None = None,
++    ) -> None:
+         self._stops = stops
+         self._word = word
++        self._charter = charter
++        self._attest_store = attest_store
+ 
+     def __call__(
+         self, lease: AcceptedConnection, payload: Mapping[str, object]
+@@ -711,13 +720,18 @@ class Status:
+         if payload:
+             return None
+         suspect = self._stops.release_suspect
+-        return {
++        answer: dict[str, object] = {
+             "halt": self._stops.halted,
+             "release_suspect": None
+             if suspect is None
+             else {"at_ns": suspect.at_ns, "release_id": suspect.release_id, "trigger": "R3"},
+             "word": self._word(),
+         }
++        if self._charter is not None:
++            answer["charter"] = dict(self._charter())
++        if self._attest_store is not None:
++            answer["attest_store"] = dict(self._attest_store())
++        return answer
+ 
+ 
+ def release_id_ok(value: object) -> bool:
+diff --git a/src/trader_safebox/sbx.py b/src/trader_safebox/sbx.py
+index 67355e1c6f..6be2f93dd2 100644
+--- a/src/trader_safebox/sbx.py
++++ b/src/trader_safebox/sbx.py
+@@ -59,8 +59,12 @@ from trader_safebox.approve.pairing import Pairing
+ from trader_safebox.approve.views import ApprovalViews, HeaderView, NumbersView
+ from trader_safebox.consent.acts import CeilingsGet, ConsentActs, MailSend, RootActs
+ from trader_safebox.consent.ceilings import CeilingError, CeilingStore, image_defaults
++from trader_safebox.consent.charter import CharterGet, CharterStore
++from trader_safebox.consent.confirmed_charter import ConfirmedCharter
+ from trader_safebox.consent.live import Consent, GuardPermits, KeyActivation
+ from trader_safebox.consent.venues import ACTOR_START, SwitchReason
++from trader_safebox.gate.admission import AcceptedConnection
++from trader_safebox.gate.attest import AttestError, AttestStore, Receiver
+ from trader_safebox.gate.clock import ExchangeClocks
+ from trader_safebox.gate.decoder import settle_heap
+ from trader_safebox.gate.http import Origins
+@@ -305,7 +309,17 @@ def default_seams() -> Seams:
+     )
+ 
+ 
+-def serve(
++@dataclass(frozen=True, slots=True)
++class _RunRetention:
++    """Actual owners and stores retained when their retirement was not proved."""
++
++    journal: Journal
++    ledger: Ledger
++    owners: tuple[object, ...]
++    stores: tuple[object, ...]
++
++
++def serve(  # noqa: C901, PLR0912, PLR0915 -- Keep the actual run, retention and retirement in one owner.
+     layout: Layout, *, clock: Clock, boot_id: str, stop: threading.Event, seams: Seams
+ ) -> int:
+     """One sbox run until ``stop``; returns the exit code."""
+@@ -318,6 +332,12 @@ def serve(
+     (layout.state / "journal").mkdir(mode=0o700, exist_ok=True)
+     ledger = Ledger(layout.state / "sbox.db", clock=clock, create=seams.bound_state is None)
+     clean = False
++    journal: Journal | None = None
++    primary: BaseException | None = None
++    previous_cause: BaseException | None = None
++    retention: _RunRetention | None = None
++    failures: list[BaseException] = []
++    code = EXIT_FAILED
+     try:
+         ledger.start_run(boot_id=boot_id)
+         journal = Journal(layout.state / "journal", boot_id=boot_id, clock=clock)
+@@ -328,27 +348,53 @@ def serve(
+                 {"file": cut.file, "offset": cut.offset, "bytes": cut.cut_bytes},
+             )
+         try:
++            book = compose_consent(ledger, clock, seams)
++        except (CeilingError, IdentityError, TemplateError):
++            sys.stderr.write("CONSENT_UNATTESTED\n")
++            book = None
++        code = (
++            EXIT_FAILED
++            if book is None
++            else _run(
++                layout, clock=clock, stop=stop, seams=seams, ledger=ledger, journal=journal,
++                book=book, startup_report=report,
++            )
++        )  # fmt: skip
++    except BaseException as error:  # noqa: BLE001 -- Preserve the run outcome while retiring independent owners.
++        primary = error
++        previous_cause = error.__cause__
++        found = getattr(error, "_sbox_run_retention", None)
++        if isinstance(found, _RunRetention) and found.journal is journal and found.ledger is ledger:
++            retention = found
++    if retention is None:
++        if journal is not None:
+             try:
+-                book = compose_consent(ledger, clock, seams)
+-            except (CeilingError, IdentityError, TemplateError):
+-                sys.stderr.write("CONSENT_UNATTESTED\n")
+-                book = None
+-            code = (
+-                EXIT_FAILED
+-                if book is None
+-                else _run(
+-                    layout, clock=clock, stop=stop, seams=seams, ledger=ledger, journal=journal,
+-                    book=book, startup_report=report,
+-                )
+-            )  # fmt: skip
+-        finally:
+-            journal.close()
+-        clean = True
+-        return code
+-    finally:
+-        # An exit by an exception is unclean: it counts towards SBOX_UNSTABLE (4.4 rule 6).
+-        ledger.stop_run(clean=clean)
+-        ledger.close()
++                journal.close()
++            except BaseException as error:  # noqa: BLE001 -- Continue ledger retirement with this debt visible.
++                failures.append(error)
++            else:
++                clean = primary is None
++        try:
++            # An exception is unclean and counts towards SBOX_UNSTABLE.
++            ledger.stop_run(clean=clean)
++        except BaseException as error:  # noqa: BLE001 -- Closing the independent descriptor is still required.
++            failures.append(error)
++        try:
++            ledger.close()
++        except BaseException as error:  # noqa: BLE001 -- Preserve every retirement failure.
++            failures.append(error)
++    if primary is not None:
++        debt = [failure for failure in failures if failure is not primary]
++        if debt:
++            if previous_cause is not None and all(previous_cause is not error for error in debt):
++                debt.insert(0, previous_cause)
++            raise primary from BaseExceptionGroup("sbox serve retirement", debt)
++        raise primary
++    if len(failures) == 1:
++        raise failures[0]
++    if failures:
++        raise BaseExceptionGroup("sbox serve retirement", failures)
++    return code
+ 
+ 
+ def _verbs(  # noqa: PLR0913 - every part explicit
+@@ -364,6 +410,8 @@ def _verbs(  # noqa: PLR0913 - every part explicit
+     clock: Clock,
+     consent: Consent,
+     shell: GuardShell | None = None,
++    charter: ConfirmedCharter | None = None,
++    attest_state: Callable[[], Mapping[str, str]] | None = None,
+ ) -> dict[str, VerbHandler]:
+     inner: MoveDecider = seams.move_guard if shell is None else shell.runtime
+     move_guard = LatchMoveGuard(inner, stops, unstable)  # a move skips LatchGuard
+@@ -385,8 +433,14 @@ def _verbs(  # noqa: PLR0913 - every part explicit
+         "gate.replace_stop": replace_stop,
+         "halt": Halt(stops),
+         "venue.stop": VenueStop(stops),
+-        "status": Status(stops, word),
++        "status": Status(
++            stops,
++            word,
++            charter=None if charter is None else charter.status,
++            attest_store=attest_state,
++        ),
+         "ceilings.get": CeilingsGet(consent),
++        "charter.get": CharterGet(charter),
+         "mail.send": MailSend(consent, ledger),
+     }
+     if seams.portal_ca is not None or seams.portal_issuer is not None:
+@@ -637,6 +691,7 @@ def _web_handler(  # noqa: PLR0913 - every part explicit
+     ready: Callable[[Venue], bool],
+     ledger: Ledger,
+     clock: Clock,
++    charter: ConfirmedCharter | None = None,
+ ) -> ConnectionHandler:
+     """web.sock: pairing without a device; his acts, the devices and the views after the check."""
+     approvals = ApprovalViews(ledger, clock)
+@@ -663,6 +718,7 @@ def _web_handler(  # noqa: PLR0913 - every part explicit
+         web.devices,
+         ledger,
+         clock,
++        lease_handlers=None if charter is None else charter.handlers(),
+         no_device=web.pairing.web_handlers(),
+     )
+ 
+@@ -679,6 +735,7 @@ def _side_listeners(  # noqa: PLR0913 - every part explicit
+     clock: Clock,
+     pins: PinTable | None,
+     web: _WebStores | None,
++    charter: ConfirmedCharter | None = None,
+ ) -> list[Listener]:
+     """web.sock (pairing, then his SI5/SI7 acts after the device check) and attest.sock."""
+     found: list[Listener] = []
+@@ -687,7 +744,7 @@ def _side_listeners(  # noqa: PLR0913 - every part explicit
+             raise ValueError("web.sock without its stores")
+         handler = _web_handler(
+             web, seams=seams, stops=stops, unstable=unstable, consent=consent, ready=ready,
+-            ledger=ledger, clock=clock,
++            ledger=ledger, clock=clock, charter=charter,
+         )  # fmt: skip
+         found.append(
+             Listener(
+@@ -724,13 +781,25 @@ def _served_web_stores(layout: Layout, *, ledger: Ledger, clock: Clock) -> _WebS
+ 
+ def _stop_run(shell: GuardShell | None, io: VenueIo, web: _WebStores | None) -> None:
+     """After the listeners stopped: the guard shell, the venue IO, then the web stores."""
++    failures: list[BaseException] = []
+     try:
+         if shell is not None:
+             shell.stop()
++    except BaseException as error:  # noqa: BLE001 -- A shell error must not skip independent retirement.
++        failures.append(error)
++    try:
+         io.stop()
+-    finally:
+-        if web is not None:
++    except BaseException as error:  # noqa: BLE001 -- Preserve each actual owned cleanup failure.
++        failures.append(error)
++    if web is not None:
++        try:
+             web.close()
++        except BaseException as error:  # noqa: BLE001 -- Preserve resource debt with the original operation.
++            failures.append(error)
++    if len(failures) == 1:
++        raise failures[0]
++    if failures:
++        raise BaseExceptionGroup("run retirement", failures)
+ 
+ 
+ def _listeners(  # noqa: PLR0913 - every part explicit
+@@ -746,6 +815,7 @@ def _listeners(  # noqa: PLR0913 - every part explicit
+     clock: Clock,
+     web: _WebStores | None,
+     startup_report: selftest.SelftestReport | None = None,
++    charter: ConfirmedCharter | None = None,
+ ) -> list[Listener]:
+     """sbox.sock, root.sock and the side listeners, in their start order (after protect)."""
+     pins = (
+@@ -774,12 +844,14 @@ def _listeners(  # noqa: PLR0913 - every part explicit
+             },
+             descriptor_handlers={
+                 "release.export": export.handle,
++                **({"charter.confirm": charter.confirm} if charter is not None else {}),
+                 **(
+                     {"tls.initialize": seams.tls_owner.handle}
+                     if seams.tls_owner is not None
+                     else {}
+                 ),
+             },
++            charter_complete=None if charter is None else charter.complete,
+         )
+     listeners.extend(
+         [
+@@ -805,12 +877,12 @@ def _listeners(  # noqa: PLR0913 - every part explicit
+     )
+     listeners.extend(_side_listeners(
+         layout, seams=seams, stops=stops, unstable=unstable, consent=consent, ready=ready,
+-        ledger=ledger, clock=clock, pins=pins, web=web,
++        ledger=ledger, clock=clock, pins=pins, web=web, charter=charter,
+     ))  # fmt: skip
+     return listeners
+ 
+ 
+-def _run(  # noqa: PLR0913 -- Existing owners plus the same run actual start-selftest result.
++def _run(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual owned SafeBox runtime lifetime.
+     layout: Layout,
+     *,
+     clock: Clock,
+@@ -866,55 +938,139 @@ def _run(  # noqa: PLR0913 -- Existing owners plus the same run actual start-sel
+             return "HALT"
+         return "LIVE_OFF" if any(io.dispatcher.ready(v) for v in Venue) else "KEY_MISSING"
+ 
+-    verbs = _verbs(
+-        journal=journal,
+-        pipeline=pipeline,
+-        reads=reads,
+-        stops=stops,
+-        unstable=unstable,
+-        word=word,
+-        seams=seams,
+-        ledger=ledger,
+-        clock=clock,
+-        consent=consent,
+-        shell=shell,
+-    )
+     io.start()
+     settle_heap()  # the long-lived heap is never scanned again (PC2-12)
+     web: _WebStores | None = None
++    extra_devices: Devices | None = None
++    attest_store: AttestStore | None = None
++    started: list[Listener] = []
++    primary: BaseException | None = None
++    previous_cause: BaseException | None = None
++    failures: list[BaseException] = []
++    listeners_retired = True
++    unretired_listeners: list[Listener] = []
++    run_retirement_failed = False
+     try:
+         protected = protect(journal, steps)
+         if shell is not None:
+             shell.start()  # reads, streams, backstops and GuardFacts every 1 s
+         web = _served_web_stores(layout, ledger=ledger, clock=clock)
++        charter: ConfirmedCharter | None = None
++        if seams.bound_state is not None:
++            if web is None:
++                extra_devices = Devices(layout.state / "sbox.db")
++            devices = web.devices if web is not None else extra_devices
++            assert devices is not None  # noqa: S101 -- One owned device store was just created.
++            charter = ConfirmedCharter(
++                CharterStore(ledger, devices, clock, ceilings=consent.ceilings)
++            )
++        attest_state: Callable[[], Mapping[str, str]] | None = None
++        if seams.bound_state is not None and layout.attest_address is not None:
++            try:
++                attest_store = AttestStore.from_bound(
++                    seams.bound_state, layout.state / "sbox.db", clock=clock
++                )
++            except AttestError:
++
++                def unavailable_status() -> Mapping[str, str]:
++                    return {"state": "HELD", "reason": "STORE_UNAVAILABLE"}
++
++                attest_state = unavailable_status
++
++                def unavailable(
++                    _lease: AcceptedConnection, _payload: Mapping[str, object]
++                ) -> Mapping[str, object]:
++                    return {"type": "attest.refused", "format": 1, "code": "STORE_FAILED"}
++
++                seams = replace(
++                    seams, attest_handlers={"attest": unavailable, "charter.get": unavailable}
++                )
++            else:
++                attest_state = attest_store.retirement_status
++                seams = replace(
++                    seams, attest_handlers=Receiver(attest_store, charter=charter).handlers()
++                )
++        verbs = _verbs(
++            journal=journal, pipeline=pipeline, reads=reads, stops=stops, unstable=unstable,
++            word=word, seams=seams, ledger=ledger, clock=clock, consent=consent, shell=shell,
++            charter=charter, attest_state=attest_state,
++        )  # fmt: skip
+         listeners = _listeners(
+             layout, sbox=serve_sbox(pipeline, relay, clock, verbs), seams=seams, stops=stops,
+             unstable=unstable, consent=consent, ready=io.dispatcher.ready, ledger=ledger,
+-            clock=clock, web=web, startup_report=startup_report,
++            clock=clock, web=web, startup_report=startup_report, charter=charter,
+         )  # fmt: skip
+-        started: list[Listener] = []
++        for listener in listeners:
++            started.append(listener)
++            listener.start(protected)
++        ticks = 0
++        _write_status(layout, word(), clock)
++        while not stop.wait(FLUSH_EVERY_S):
++            journal.sync()
++            for listener in started:
++                listener.refusals.flush()
++            ticks += 1
++            if ticks % STATUS_EVERY_TICKS == 0:
++                _write_status(layout, word(), clock)
++                portal = verbs.get("tls.portal_leaf")
++                if isinstance(portal, PortalLeaf):
++                    portal.due()
++                _consent_tick(consent, shell, mailer)
++    except BaseException as error:  # noqa: BLE001 -- Retain the actual run outcome while retiring independent owners.
++        primary = error
++        previous_cause = error.__cause__
++    for listener in reversed(started):
+         try:
+-            for listener in listeners:
+-                listener.start(protected)
+-                started.append(listener)
+-            ticks = 0
+-            _write_status(layout, word(), clock)
+-            while not stop.wait(FLUSH_EVERY_S):
+-                journal.sync()
+-                for listener in started:
+-                    listener.refusals.flush()
+-                ticks += 1
+-                if ticks % STATUS_EVERY_TICKS == 0:
+-                    _write_status(layout, word(), clock)
+-                    portal = verbs.get("tls.portal_leaf")
+-                    if isinstance(portal, PortalLeaf):
+-                        portal.due()
+-                    _consent_tick(consent, shell, mailer)
+-        finally:
+-            for listener in reversed(started):
+-                listener.stop()
+-    finally:
+-        _stop_run(shell, io, web)
++            listener.stop()
++        except BaseException as error:  # noqa: BLE001 -- Each listener has a separate actual owner.
++            failures.append(error)
++            listeners_retired = False
++            unretired_listeners.append(listener)
++    try:
++        _stop_run(shell, io, web if listeners_retired else None)
++    except BaseException as error:  # noqa: BLE001 -- Keep independent guard/IO debt with the run result.
++        failures.append(error)
++        run_retirement_failed = True
++    if listeners_retired:
++        if attest_store is not None:
++            try:
++                attest_store.close()
++            except BaseException as error:  # noqa: BLE001 -- Preserve the attestation retirement debt.
++                failures.append(error)
++        if extra_devices is not None:
++            try:
++                extra_devices.close()
++            except BaseException as error:  # noqa: BLE001 -- Attempt both independent stores.
++                failures.append(error)
++    result_error = primary
++    if result_error is None and len(failures) == 1:
++        result_error = failures[0]
++    elif result_error is None and failures:
++        result_error = BaseExceptionGroup("sbox runtime retirement", failures)
++    if result_error is not None and (unretired_listeners or run_retirement_failed):
++        owners: list[object] = list(unretired_listeners)
++        if run_retirement_failed:
++            owners.append(io)
++            if shell is not None:
++                owners.append(shell)
++        retained = _RunRetention(
++            journal,
++            ledger,
++            tuple(owners),
++            tuple(item for item in (web, attest_store, extra_devices) if item is not None),
++        )
++        for owner in owners:
++            setattr(owner, "_sbox_run_retention", retained)  # noqa: B010 -- The actual owner retains the shared resources.
++        setattr(result_error, "_sbox_run_retention", retained)  # noqa: B010 -- Serve receives this actual debt.
++    if primary is not None:
++        debt = [failure for failure in failures if failure is not primary]
++        if debt:
++            if previous_cause is not None and all(previous_cause is not error for error in debt):
++                debt.insert(0, previous_cause)
++            raise primary from BaseExceptionGroup("sbox runtime retirement", debt)
++        raise primary
++    if result_error is not None:
++        raise result_error
+     return EXIT_OK
+ 
+ 
+diff --git a/src/trader_safebox/vault/init_owner.py b/src/trader_safebox/vault/init_owner.py
+index f62df91e29..d7d4862ea5 100644
+--- a/src/trader_safebox/vault/init_owner.py
++++ b/src/trader_safebox/vault/init_owner.py
+@@ -200,7 +200,35 @@ def held_metadata(
+     return HeldInit(intent, hashlib.sha256(raw_intent).hexdigest(), pins, table, basis)
+ 
+ 
+-def _genesis_ledger(path: Path, intent: InitIntent, *, uid: int, clock: Clock) -> Ledger:
++def _image_charter(held: HeldInit) -> bytes:
++    """Read the reviewed initial text bound by this IMAGE's held source census."""
++    from trader_safebox.consent.charter import DEFAULT_CORE_BYTES  # noqa: PLC0415 -- Only initial IMAGE material.
++
++    name = "trader_safebox/data/BRAIN_CHARTER_V1.txt"
++    try:
++        census = json.loads(held.basis)
++        files = census["files"]
++        entry = files[name]
++        path = Path(__file__).resolve().parent.parent / "data" / "BRAIN_CHARTER_V1.txt"
++        with path.open("rb") as source:
++            core = source.read(DEFAULT_CORE_BYTES + 1)
++    except (OSError, KeyError, TypeError, ValueError):
++        raise InitRefusedError("init charter source unavailable") from None
++    if (
++        type(files) is not dict
++        or type(entry) is not dict
++        or set(entry) != {"sha256", "size"}
++        or type(entry["size"]) is not int
++        or entry["size"] != len(core)
++        or type(entry["sha256"]) is not str
++        or hashlib.sha256(core).hexdigest() != entry["sha256"]
++        or not 0 < len(core) <= DEFAULT_CORE_BYTES
++    ):
++        raise InitRefusedError("init charter source differs")
++    return core
++
++
++def _genesis_ledger(path: Path, held: HeldInit, *, uid: int, clock: Clock) -> Ledger:
+     """sbox.db with this intent's genesis as row 1: created, resumed, or refused."""
+     try:
+         info = path.lstat()
+@@ -213,9 +241,24 @@ def _genesis_ledger(path: Path, intent: InitIntent, *, uid: int, clock: Clock) -
+     ledger = Ledger(path, clock=clock)
+     try:
+         if ledger.first_row() is None:
+-            ledger.record(LedgerKind.SBOX_INIT, genesis_fields(intent))
++            from trader_safebox.consent.charter import _seed_initial_in  # noqa: PLC0415 -- Only first original IMAGE init writes the baseline.
++
++            core = _image_charter(held)
++            with ledger.transaction() as transaction:
++                if transaction.rows("SELECT seq FROM ledger LIMIT 1"):
++                    raise InitRefusedError("init genesis changed")  # noqa: TRY301 -- Keep concurrent change in owned transaction.
++                transaction.record(LedgerKind.SBOX_INIT, genesis_fields(held.intent))
++                _seed_initial_in(
++                    transaction,
++                    core,
++                    basis_sha256=held.intent.basis_sha256,
++                    at_ns=clock.now_utc_ns(),
++                )
++                from trader_safebox.gate.attest import seed_initial_schema  # noqa: PLC0415 -- First init only.
++
++                seed_initial_schema(transaction)
+         else:
+-            verified_genesis(ledger, intent)  # resuming: any other genesis is refused
++            verified_genesis(ledger, held.intent)  # resuming: any other genesis is refused
+     except BaseException:
+         ledger.close()
+         raise
+@@ -313,7 +356,7 @@ def initialize(
+     existing = read_binding(vault)  # a malformed stored binding is a refusal, never "none"
+     path = state / LEDGER_NAME
+     if existing is None:
+-        ledger = _genesis_ledger(path, held.intent, uid=uid, clock=clock)
++        ledger = _genesis_ledger(path, held, uid=uid, clock=clock)
+     else:
+         ledger = _bound_ledger(path, held.intent, existing, uid=uid, clock=clock)
+     try:

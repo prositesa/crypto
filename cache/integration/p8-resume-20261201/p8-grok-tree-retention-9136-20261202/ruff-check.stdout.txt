@@ -1,0 +1,43 @@
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\scaffold\test_grok_private_tree_control.py:310:32
+    |
+308 |         assert closed
+309 |         for descriptor in closed:
+310 |             with pytest.raises(OSError) as retired:
+    |                                ^^^^^^^
+311 |                 os.fstat(descriptor)
+312 |             assert retired.value.errno == errno.EBADF
+    |
+
+complex-structure: `_run_failure_seam` is too complex (13 > 12)
+   --> tests\unit\scaffold\test_grok_private_tree_control.py:318:5
+    |
+318 | def _run_failure_seam(
+    |     ^^^^^^^^^^^^^^^^^
+319 |     tmp_path: Path,
+320 |     monkeypatch: pytest.MonkeyPatch,
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\scaffold\test_grok_private_tree_control.py:401:101
+    |
+399 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, where: str, *, cleanup_debt: bool
+400 | ) -> None:
+401 |     original = RuntimeError("unit postcheck") if where == "postcheck" else KeyboardInterrupt("unit cancel")
+    |                                                                                                     ^^^^^^^
+402 |     cause = ValueError("unit original cause")
+403 |     args = original.args
+    |
+
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\scaffold\test_grok_private_tree_control.py:435:28
+    |
+433 |     assert len(descriptors) == 2
+434 |     for descriptor in descriptors:
+435 |         with pytest.raises(OSError) as retired:
+    |                            ^^^^^^^
+436 |             os.fstat(descriptor)
+437 |         assert retired.value.errno == errno.EBADF
+    |
+
+Found 4 errors.

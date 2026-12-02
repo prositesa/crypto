@@ -1,0 +1,18 @@
+{
+  "tool": "ruff-check",
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-m",
+    "ruff",
+    "check",
+    "--no-cache",
+    "scripts/linux_cli_install_control.py",
+    "tests/unit/scaffold/test_grok_private_tree_control.py"
+  ],
+  "exit": 1,
+  "stdout": "pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\scaffold\\test_grok_private_tree_control.py:310:32\n    |\n308 |         assert closed\n309 |         for descriptor in closed:\n310 |             with pytest.raises(OSError) as retired:\n    |                                ^^^^^^^\n311 |                 os.fstat(descriptor)\n312 |             assert retired.value.errno == errno.EBADF\n    |\n\ncomplex-structure: `_run_failure_seam` is too complex (13 > 12)\n   --> tests\\unit\\scaffold\\test_grok_private_tree_control.py:318:5\n    |\n318 | def _run_failure_seam(\n    |     ^^^^^^^^^^^^^^^^^\n319 |     tmp_path: Path,\n320 |     monkeypatch: pytest.MonkeyPatch,\n    |\n\nline-too-long: Line too long (107 > 100)\n   --> tests\\unit\\scaffold\\test_grok_private_tree_control.py:401:101\n    |\n399 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, where: str, *, cleanup_debt: bool\n400 | ) -> None:\n401 |     original = RuntimeError(\"unit postcheck\") if where == \"postcheck\" else KeyboardInterrupt(\"unit cancel\")\n    |                                                                                                     ^^^^^^^\n402 |     cause = ValueError(\"unit original cause\")\n403 |     args = original.args\n    |\n\npytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\scaffold\\test_grok_private_tree_control.py:435:28\n    |\n433 |     assert len(descriptors) == 2\n434 |     for descriptor in descriptors:\n435 |         with pytest.raises(OSError) as retired:\n    |                            ^^^^^^^\n436 |             os.fstat(descriptor)\n437 |         assert retired.value.errno == errno.EBADF\n    |\n\nFound 4 errors.\n",
+  "stderr": "",
+  "stdout_sha256": "89f0735792241f38f2d0b9067a55c12478f12e08b8c065e515e635b3b6ff3039",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -54,6 +54,7 @@ from trader.sys.service.brain_installation import (
     _time_namespace as installation_clock_domain,
 )
 from trader.sys.service.brain_installation_history import NativeHistory
+from trader.sys.service.brain_labels import production_labels
 from trader.sys.service.brain_market import HubFacts
 from trader.sys.service.brain_packs import PackStore
 from trader.sys.service.brain_snapshots import production_daily_snapshots
@@ -69,9 +70,11 @@ from trader_domain.clock_service import ObservedExchangeTime
 if TYPE_CHECKING:
     from trader.agent.brain.cycle import BrainCycleEngine
     from trader.agent.brain.daily_snapshots import DailySnapshotRun, DailySnapshots
+    from trader.agent.brain.labels import LabelRun
     from trader.config.settings import Settings
     from trader.marketdata.events import EventSubscription
     from trader.sys.service.brain_account_context import ContextIdentityReader
+    from trader.sys.service.brain_labels import OrdinaryLabelOwner
     from trader_domain.brain_catalog import ProviderId
     from trader_domain.brain_specs import ProviderSpec
     from trader_domain.brain_wire import RunnerHello
@@ -529,6 +532,7 @@ class BrainService:
         self._closing_task: asyncio.Task[None] | None = None
         self._daily: DailySnapshots | None = None
         self._daily_snapshot_result: DailySnapshotRun | None = None
+        self._labels: OrdinaryLabelOwner | None = None
         self._started = False
         self._cycle_started = False
         self._baselines: BaselineBook | None = None
@@ -546,6 +550,11 @@ class BrainService:
     def daily_snapshot_result(self) -> DailySnapshotRun | None:
         """Last immutable daily-run DATA from the existing market notification owner."""
         return self._daily_snapshot_result
+
+    @property
+    def ordinary_label_result(self) -> LabelRun | None:
+        """Last immutable label pass DATA; no native availability or trading grant."""
+        return None if self._labels is None else self._labels.last_run
 
     @property
     def context_identity_reader(self) -> ContextIdentityReader | None:
@@ -595,6 +604,9 @@ class BrainService:
             )
             self._baselines = self._cycle.baselines
             if isinstance(exchange_time, ObservedExchangeTime):
+                self._labels = production_labels(
+                    self.runtime, self._settings_file, self._packs, hub, exchange_time
+                )
                 self._daily = production_daily_snapshots(
                     self.runtime, self._settings_file, self._packs, exchange_time
                 )
@@ -627,21 +639,31 @@ class BrainService:
             self._packs.put(result.pack)
         return result
 
-    async def _market_events(self) -> None:
+    async def _market_events(  # noqa: C901, PLR0912 -- One retained task owns initialization, market wakes and their actual failures.
+        self, initialized: asyncio.Future[None] | None = None
+    ) -> None:
         events, cycle = self._events, self._cycle
-        if events is None or cycle is None:
-            raise RuntimeRefusedError("CYCLE_EVENT_OWNER_UNAVAILABLE")
         try:
+            if events is None or cycle is None:
+                raise RuntimeRefusedError("CYCLE_EVENT_OWNER_UNAVAILABLE")  # noqa: TRY301 -- Notify the actual startup waiter before retaining the same task failure.
             if not self._cycle_started:
+                if self._labels is not None:
+                    await self._labels.advance()
+                if self._closed:
+                    raise asyncio.CancelledError  # noqa: TRY301 -- Actual service close must stop initialization even if a source swallowed cancellation.
                 if self._daily is not None:
                     self._daily_snapshot_result = self._daily.tick()
                 await cycle.start()
                 self._cycle_started = True
+            if initialized is not None and not initialized.done():
+                initialized.set_result(None)
             if self._baselines is not None and self._baseline_maintenance_generation < 0:
                 await self._baselines.advance()
                 self._baseline_maintenance_generation = self._baselines.maintenance_generation
             while True:
                 await events.get()
+                if self._labels is not None:
+                    await self._labels.advance()
                 if self._closed:
                     return
                 if self._daily is not None:
@@ -652,11 +674,22 @@ class BrainService:
                     if generation != self._baseline_maintenance_generation:
                         await self._baselines.advance()
                         self._baseline_maintenance_generation = generation
-        except FeedClosedError:
+        except FeedClosedError as error:
+            if initialized is not None and not initialized.done():
+                initialized.set_exception(error)
             self._log.emit("brain", state="CYCLE_SOURCE_ENDED", provider_readiness="UNVERIFIED")
-            await cycle.close()
+            if cycle is not None:
+                await cycle.close()
+        except BaseException as error:
+            if initialized is not None and not initialized.done():
+                if isinstance(error, asyncio.CancelledError):
+                    initialized.cancel()
+                else:
+                    initialized.set_exception(error)
+            raise
 
     async def start(self) -> None:
+        initialized: asyncio.Future[None] | None = None
         try:
             if self._installation is not None:
                 await self._installation.start()
@@ -666,22 +699,31 @@ class BrainService:
             await self.server.start()
             self._started = True
             if self._cycle is not None:
-                if self._daily is not None:
-                    self._daily_snapshot_result = self._daily.tick()
-                await self._cycle.start()
-                self._cycle_started = True
-                self._event_task = asyncio.create_task(self._market_events())
+                initialized = asyncio.get_running_loop().create_future()
+                self._event_task = asyncio.create_task(self._market_events(initialized))
+                await asyncio.shield(initialized)
             self._log.emit("brain", state="LINK_LISTENING", provider_readiness="UNVERIFIED")
         except BaseException as primary:
+            if initialized is not None:
+                if not initialized.done():
+                    initialized.cancel()
+                elif not initialized.cancelled():
+                    # Consume the same observed startup failure on cancellation.
+                    initialized.exception()
             try:
                 await self.close()
             except BaseException as cleanup:
+                if cleanup is primary:
+                    raise
                 raise primary from cleanup
             raise
 
     async def close(self) -> None:
         if self._closing_task is None:
             self._closed = True
+            if self._labels is not None:
+                # Close label admission before cancelling/joining its actual task.
+                self._labels.close()
             if self._installation is not None:
                 self._installation.begin_close()  # Close admission before the first shutdown await.
             self.pack_builder = None

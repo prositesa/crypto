@@ -1,0 +1,223 @@
+{
+  "schema": "p9.ordinary-label.build.v1",
+  "source_pin": "832f5e0d1f715a32ea108764d2f15d7f8806509a",
+  "source_tree": "6db41314fb5581a691b8cac862e5ca0cf6574eb5",
+  "base": "787e9c551bbbcd3986a78d6dd8a4d2d8af6e0f21",
+  "claim": "3d956aace0c9262dbe34e333964cfee150192b64",
+  "changes": [
+    {
+      "path": "docs/HANDOFF.md",
+      "bytes": 79295,
+      "raw_sha256": "8e0576014cdb39b558d4f60834ad877c57d495155de9c8115dd5ba9a7a78142f",
+      "git_blob": "ac8633d30a0e9fae424c0149a6e4dcf3c0f34a34"
+    },
+    {
+      "path": "src/trader/agent/brain/labels.py",
+      "bytes": 19588,
+      "raw_sha256": "4b5c0412762254c8d72d329545c463868da47e3d243efc10e9628751dd593532",
+      "git_blob": "dea1c41bb99999db434fd94683573b0ab8d88d1a"
+    },
+    {
+      "path": "src/trader/agent/brain/scores.py",
+      "bytes": 40795,
+      "raw_sha256": "17772a2ab4348d1b720120a88d4ed05d6fc86c0af83d87e212f0630a7af84ccd",
+      "git_blob": "a4393a71f61f3edb23cf155aa0234d08c9f42e9f"
+    },
+    {
+      "path": "src/trader/agent/brain/self_review.py",
+      "bytes": 17046,
+      "raw_sha256": "693de582f04bb0aacaa33d2b6b44526aa9d63a218a2b09a914f5c8a93a575535",
+      "git_blob": "0b4888b26c208f9df5f3c71440283b8db0898ae9"
+    },
+    {
+      "path": "src/trader/sys/service/brain_labels.py",
+      "bytes": 10466,
+      "raw_sha256": "a36513b0c743d4288c0d0f049d31f015c147d6206c22f3038a5940991a2790ac",
+      "git_blob": "35c0223b9da743bd6f552d03f228ae0b95576eeb"
+    },
+    {
+      "path": "src/trader_domain/brain_calibration_cohort.py",
+      "bytes": 30838,
+      "raw_sha256": "bc18c1b4bb5e6061d5d46d6eb10ed9ca3428f37a5da4619998c4ca52375ffc29",
+      "git_blob": "49b6f9eb216dbfea001610be303171e3d8bb0cac"
+    },
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "bytes": 139198,
+      "raw_sha256": "30a1815a45590a3ef50b3e721c0f881b9f341c1ab936ea9f9f47158ef3d4c630",
+      "git_blob": "ba1d40e117dd27fecbff856d5f6831493b211776"
+    },
+    {
+      "path": "tests/unit/brain/test_baseline_production.py",
+      "bytes": 28399,
+      "raw_sha256": "483fe7ae53a4b57e1fcd2c4fe4424c0f0ef2bf602221dd9c07d3d7415bda83b2",
+      "git_blob": "ab92b6fc95c26d0de67b612726dd18f574fcdacc"
+    },
+    {
+      "path": "tests/unit/brain/test_baseline_records.py",
+      "bytes": 6486,
+      "raw_sha256": "94ded72fbc429b6d9141624df41489f54a0862421e3c244ba0b58baaf9ff79c8",
+      "git_blob": "66168fd229738480628ee35facc9f05dc10fcc94"
+    },
+    {
+      "path": "tests/unit/service/test_brain_label_production.py",
+      "bytes": 14926,
+      "raw_sha256": "d8971198d015829715e6c814744068f28afc1a3cdd815444101134f592a869a5",
+      "git_blob": "d48514d8e807da3bdc56e351a622120e589abb31"
+    },
+    {
+      "path": "tests/unit/service/test_brain_label_publication.py",
+      "bytes": 15612,
+      "raw_sha256": "ec6729dd878725c4fa2bbe17f77c47fe6ee16e2d6578dbff65920dc3f82d1191",
+      "git_blob": "b12fbb8cf6cb5aa52a9db579a5a6a3aa3e700a38"
+    }
+  ],
+  "source_patch": {
+    "bytes": 57596,
+    "sha256": "bea832af844fbb03e25eafb03f66c88fcb1701cd7438544ebf48a1608c790d58"
+  },
+  "before_control": {
+    "source": "787e9c551bbbcd3986a78d6dd8a4d2d8af6e0f21",
+    "path": "tests/unit/service/test_brain_label_production.py",
+    "raw_sha256": "feb248ab3e13286b3fbe289c6b347b464adff0c5695fa59ed99a9f0427d390e2",
+    "git_blob": "4d59e9e85e72ef69ebd62a49de757cb2e9391381",
+    "measured_result": "DIAG-P9-787E-FIRST-REPAIR-XB: 9 PASS / 3 FAIL; actual market wake expected4labels, actualempty; no OutcomeLabeller production caller"
+  },
+  "constructors": {
+    "HubOutcomeSource": {
+      "path": "src/trader/sys/service/brain_labels.py",
+      "line": 51,
+      "methods": [
+        {
+          "name": "__init__",
+          "line": 54,
+          "args": "self, hub: MarketHub, exchange_time: ObservedExchangeTime",
+          "returns": "None"
+        },
+        {
+          "name": "observe",
+          "line": 57,
+          "args": "self",
+          "returns": "ExchangeTimingV1"
+        },
+        {
+          "name": "read_label",
+          "line": 60,
+          "args": "self, subject: LabelSubject",
+          "returns": "tuple[BaselineLabelEvidenceV1, ExchangeTimingV1] | None"
+        }
+      ]
+    },
+    "published_label": {
+      "path": "src/trader/sys/service/brain_labels.py",
+      "line": 121,
+      "args": "subject: LabelSubject, evidence: BaselineLabelEvidenceV1, available: ExchangeTimingV1, *, policy: LabelPolicy, at_utc_ns: int",
+      "returns": "OutcomeLabelRecordV2 | None"
+    },
+    "OrdinaryLabelOwner": {
+      "path": "src/trader/sys/service/brain_labels.py",
+      "line": 158,
+      "methods": [
+        {
+          "name": "__init__",
+          "line": 161,
+          "args": "self, journal: BrainJournal, clock: Clock, *, load_pack: PackLoader, source: HubOutcomeSource, scores: ScoreBook, policy: LabelPolicy=DEFAULT_LABEL_POLICY",
+          "returns": "None"
+        },
+        {
+          "name": "close",
+          "line": 177,
+          "args": "self",
+          "returns": "None"
+        },
+        {
+          "name": "_publish_score",
+          "line": 181,
+          "args": "self, *, changed: bool",
+          "returns": "str | None"
+        },
+        {
+          "name": "advance",
+          "line": 195,
+          "args": "self",
+          "returns": "LabelRun"
+        }
+      ]
+    },
+    "production_labels": {
+      "path": "src/trader/sys/service/brain_labels.py",
+      "line": 250,
+      "args": "runtime: BrainRuntime, files: SettingsFile, packs: PackStore, hub: MarketHub, exchange_time: ObservedExchangeTime",
+      "returns": "OrdinaryLabelOwner"
+    },
+    "LabelSubject": {
+      "path": "src/trader/agent/brain/labels.py",
+      "line": 103,
+      "methods": []
+    },
+    "label_subjects": {
+      "path": "src/trader/agent/brain/labels.py",
+      "line": 264,
+      "args": "entries: tuple[JournalEntry, ...], *, load_pack: PackLoader, now_ms: int, policy: LabelPolicy",
+      "returns": "tuple[LabelSubject, ...]"
+    },
+    "label_already_published": {
+      "path": "src/trader/agent/brain/labels.py",
+      "line": 313,
+      "args": "entries: tuple[JournalEntry, ...], subject: LabelSubject",
+      "returns": "bool"
+    },
+    "OutcomeLabelRecordV2": {
+      "path": "src/trader_domain/brain_records.py",
+      "line": 2734,
+      "methods": [
+        {
+          "name": "_consistent",
+          "line": 2754,
+          "args": "self",
+          "returns": "Self"
+        }
+      ]
+    }
+  },
+  "direct_consumers": [
+    {
+      "path": "src/trader/agent/brain/labels.py",
+      "policy": "Both variants final/deduplicated; oldV1 never backfilled"
+    },
+    {
+      "path": "src/trader/agent/brain/scores.py",
+      "policy": "V2 prediction hash/physicalprefix/originalpack join; actualavailable exchange cut, V1 learningUNKNOWN"
+    },
+    {
+      "path": "src/trader/agent/brain/self_review.py",
+      "policy": "Both labelvariants scoped to original target; same scored_join"
+    },
+    {
+      "path": "src/trader_domain/brain_calibration_cohort.py",
+      "policy": "Both labelvariants audited; V1availabilityUNKNOWN fact, no scoringgrant"
+    },
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "policy": "Closed reader10 explicit48 union, allold47 pairs/defaultV1preserved"
+    }
+  ],
+  "downstream_existing_consumers": [
+    "src/trader/agent/brain/provperf.py -> same scored_join",
+    "src/trader/agent/brain/readviews.py -> provperf/self_review",
+    "src/trader/agent/brain/daily_snapshots.py -> WeightBook/scores",
+    "src/trader/sys/service/brain_snapshots.py -> existing WeightBook/ScorePolicy",
+    "src/trader/sys/service/brain_cycle.py -> same build_self_review"
+  ],
+  "integration_owner": {
+    "agent": "/root/p9_source",
+    "path": "src/trader/sys/service/brain.py",
+    "source_write": "NOT IN THIS PIN",
+    "api": "production_labels(runtime,files,packs,hub,exchange_time)->OrdinaryLabelOwner; await advance()->LabelRun, sync close(), last_run/last_score",
+    "lifetime": "same retained market task; labels before daily, close flag before task retirement"
+  },
+  "linux_status": "UNRUN; helperlaunch0; Root officialworkflow only",
+  "safety_scope": "Public synthetic controlDATA only; no credentials/bootstrap/vault/paid/signin/native/LIVE/financial changes",
+  "known_fixture_impact": "V1 learning fixtures in test_scores/provperf/self_review/daily tests may need actualaffected findings then bounded migration; no backfill authorized",
+  "review": "Same Root .cache/integration/p9-resume-20261201/review-b64543.json, no helper review or C0claim"
+}

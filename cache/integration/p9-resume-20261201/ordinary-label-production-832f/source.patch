@@ -1,0 +1,1280 @@
+diff --git a/docs/HANDOFF.md b/docs/HANDOFF.md
+index 3c3803a831..ac8633d30a 100644
+--- a/docs/HANDOFF.md
++++ b/docs/HANDOFF.md
+@@ -13,6 +13,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
+ 
+ ## Now
+ 
++- P9 ORDINARY LABEL PRODUCER 2026-12-02 (Root Codex01a23055 / helper p9_admission_join / win-naji; codex/p9-ordinary-label-production): BUILD candidate on original787e measured9PASS/3FAIL(empty4labels). Added same-market-task OrdinaryLabelOwner/HubOutcomeSource, original prediction-hash-bound OUTCOME_LABEL/2 with actual post-REST ExchangeTiming and existing evidence; closedreader10 union48 preserves old47. labels/scores/self_review/calibration audit explicitly consumeV2; V1 bytes stay readable but learned availability UNKNOWN (no historical backfill). Pure B3 label policy unchanged; scoring uses existing validated HUMAN policy/ScoreBook. New actual Hub/PIT/legacy/cancel controls and AFTER oracle onlyV1|V2 widening; baseline tests explicit48 compatibility only. p9_source solely owns exact BrainService imports/optional _labels+property/bind_market factory/same _market_events initial+wake await BEFORE daily/close flag BEFORE task retirement; applied/released sole records hunk; no helper brain.py write. Windows compile/Ruff/format/strict normal-import checks only, Linux/native UNRUN; claim3d956aace0 pushed, official sync74933 LOCK_HELD preserved. Same Root integrated review/one219 report; no phase/financial/native acceptance.
++
+ - ANSWER 2026-12-02 TO P6 Root, FROM P13 e4de / win-naji (SSH/capacity coordination): actual P13 Docker=0, Linux pytest=0, SSH=0, Native=0; no active run/session. QUAL-P13-{RESUME,REPAIR}-X{A,B}-20261202 all TERMINAL PREGATE_RED before pytest (requested x86, leg_launched=false), immutable clean/unchanged archives and owned frozen removal retained. Last failure REPAIR-XA after2026-12-02T09:22:35Z on5da61a8352; remaining4Decimal-assertion findings now repaired test-only atd9ff with unchanged official oracle guard0findings. P13's native target is test by P13-CONTINUE-TEST-20261202/mainf871a4c1b3 (user corrected test3). Preserve P6 Native81723 physicalUNKNOWN and test HELD; P13 launches no new Linux/native/SSH probe until Root P6 confirms capacity. Source/Windows static continues; current source/review/remaining list stays PR262.
+ 
+ - P14 USER-STOPPED/SAVE-SYNC 2026-12-02 (Root Codex e4de / win-naji), PR260/claude/p14-lane: USER-STOP-P14-SAVE-SYNC-20261202; all helpers completed, active Linux/SSH/native jobs0, no resume or new checks before the user's explicit request. Kernel source044117c638 is independently CLOSED0; revised Linux checks are UNRUN. Actual old diagnostics remain queue527PASS18FAIL, stage4FAIL, amendments4FAIL, late1158PASS25FAIL; separate Autopsy d72fe639 has16PASS DIAG only. All terminal evidence archived; no phase GREEN. Preserve existing P14/foreign claims. One remaining list: lane docs/evidence/phase-14/report.md; any later native use remains test ONLY.
+diff --git a/src/trader/agent/brain/labels.py b/src/trader/agent/brain/labels.py
+index e5fffbed67..dea1c41bb9 100644
+--- a/src/trader/agent/brain/labels.py
++++ b/src/trader/agent/brain/labels.py
+@@ -42,7 +42,9 @@ from trader_domain.brain_records import (
+     CycleStartedRecordV3,
+     JournalEntry,
+     LabelKind,
++    NativeOutcomeLabel,
+     OutcomeLabelRecord,
++    OutcomeLabelRecordV2,
+     PredictionRecord,
+ )
+ from trader_domain.brain_targets import (
+@@ -64,7 +66,7 @@ if TYPE_CHECKING:
+     from decimal import Decimal
+ 
+     from trader.agent.brain.journal import BrainJournal
+-    from trader_domain.brain_pack import SymbolStats
++    from trader_domain.brain_pack import SymbolFacts, SymbolStats
+     from trader_domain.clock import Clock
+ 
+ type PackLoader = Callable[[str], EvidencePack | None]
+@@ -97,6 +99,16 @@ class LabelRun:
+     reason: str | None
+ 
+ 
++@dataclass(frozen=True, slots=True)
++class LabelSubject:
++    """A mature original prediction/target, before any market evidence is read."""
++
++    prediction: PredictionRecord
++    prediction_record_hash: str
++    facts: SymbolFacts
++    target: DirectionTarget
++
++
+ @dataclass(frozen=True, slots=True)
+ class _Cycle:
+     start: _PolicyStart
+@@ -176,12 +188,12 @@ def _cycles(  # noqa: C901 -- Preserve legacy selection and add one explicit rec
+     return tuple(cycles)
+ 
+ 
+-def _journaled(entries: tuple[JournalEntry, ...]) -> dict[str, OutcomeLabelRecord]:
++def _journaled(entries: tuple[JournalEntry, ...]) -> dict[str, NativeOutcomeLabel]:
+     """The labels already in the journal by id; two different ones under one id are refused."""
+-    labels: dict[str, OutcomeLabelRecord] = {}
++    labels: dict[str, NativeOutcomeLabel] = {}
+     for entry in entries:
+         record = entry.record
+-        if type(record) is not OutcomeLabelRecord:
++        if not isinstance(record, (OutcomeLabelRecord, OutcomeLabelRecordV2)):
+             continue
+         first = labels.setdefault(record.label_id, record)
+         if first.model_copy(update={"at_utc_ns": record.at_utc_ns}) != record:
+@@ -189,7 +201,7 @@ def _journaled(entries: tuple[JournalEntry, ...]) -> dict[str, OutcomeLabelRecor
+     return labels
+ 
+ 
+-def _is_this_label(existing: OutcomeLabelRecord, row: PredictionRecord, horizon_s: int) -> bool:
++def _is_this_label(existing: NativeOutcomeLabel, row: PredictionRecord, horizon_s: int) -> bool:
+     """Whether the journaled label is the DIRECTION label of this row's reference and end."""
+     ref_open = reference_open_ms(row.receipt_exch_ms)
+     part = existing.direction
+@@ -202,6 +214,20 @@ def _is_this_label(existing: OutcomeLabelRecord, row: PredictionRecord, horizon_
+     )
+ 
+ 
++def _todo(
++    cycle: _Cycle, journaled: dict[str, NativeOutcomeLabel]
++) -> tuple[tuple[PredictionRecord, int], ...]:
++    pending = []
++    for row in cycle.predictions:
++        for horizon_s in cycle.start.horizons_s:
++            existing = journaled.get(label_id_of(row.prediction_id, horizon_s, TARGET_VERSION))
++            if existing is None:
++                pending.append((row, horizon_s))
++            elif not _is_this_label(existing, row, horizon_s):
++                raise LabelRefusedError("LABEL_CONFLICT_REFUSED")
++    return tuple(pending)
++
++
+ def _pack(start: _PolicyStart, load_pack: PackLoader) -> EvidencePack:
+     """The START's original pack, revalidated and bound to it (as ``pool._cycle`` binds it)."""
+     pack = load_pack(start.pack_sha256)
+@@ -235,6 +261,67 @@ def _bars(port: CandlePort, symbol: str, start_ms: int, end_ms: int) -> tuple[Ca
+     return bars
+ 
+ 
++def label_subjects(
++    entries: tuple[JournalEntry, ...],
++    *,
++    load_pack: PackLoader,
++    now_ms: int,
++    policy: LabelPolicy,
++) -> tuple[LabelSubject, ...]:
++    """Select original mature work through the same cycle/pack/target kernel.
++
++    Existing V1 labels remain final; their missing publication is never backfilled.
++    This selection reads no market port and does not publish a label.
++    """
++    now = _whole(now_ms, "LABEL_CLOCK_REFUSED")
++    journaled = _journaled(entries)
++    hashes: dict[str, str] = {}
++    for entry in entries:
++        row = entry.record
++        if (
++            isinstance(row, PredictionRecord)
++            and hashes.setdefault(row.prediction_id, entry.record_hash) != entry.record_hash
++        ):
++            raise LabelRefusedError("LABEL_PREDICTION_BINDING_REFUSED")
++    subjects = []
++    for cycle in _cycles(entries, load_pack):
++        todo = _todo(cycle, journaled)
++        if not todo:
++            continue
++        pack = _pack(cycle.start, load_pack)
++        for row, horizon_s in todo:
++            if row.as_of_exch_ms != pack.as_of_exch_ms:
++                raise LabelRefusedError("LABEL_PREDICTION_BINDING_REFUSED")
++            facts = pack.facts_of(row.symbol)
++            if facts is None or facts.stats is None:
++                continue
++            target = DirectionTarget(
++                as_of_ms=row.as_of_exch_ms,
++                receipt_ms=row.receipt_exch_ms,
++                recorded_ms=row.receipt_exch_ms,
++                horizon_s=horizon_s,
++                theta=_theta(facts.stats, horizon_s),
++            )
++            timing = direction_label(target, (), now, policy=policy)
++            if now >= timing.ready_ms:
++                subjects.append(LabelSubject(row, hashes[row.prediction_id], facts, target))
++    return tuple(
++        sorted(subjects, key=lambda item: (item.prediction.prediction_id, item.target.horizon_s))
++    )
++
++
++def label_already_published(entries: tuple[JournalEntry, ...], subject: LabelSubject) -> bool:
++    """Recheck the original label id immediately before a synchronous append."""
++    existing = _journaled(entries).get(
++        label_id_of(subject.prediction.prediction_id, subject.target.horizon_s, TARGET_VERSION)
++    )
++    if existing is None:
++        return False
++    if not _is_this_label(existing, subject.prediction, subject.target.horizon_s):
++        raise LabelRefusedError("LABEL_CONFLICT_REFUSED")
++    return True
++
++
+ def _label(
+     row: PredictionRecord,
+     target: DirectionTarget,
+@@ -306,14 +393,7 @@ def plan_labels(
+     journaled = _journaled(entries)
+     planned: list[tuple[str, int, OutcomeLabelRecord]] = []
+     for cycle in _cycles(entries, load_pack):
+-        todo: list[tuple[PredictionRecord, int]] = []
+-        for row in cycle.predictions:
+-            for horizon_s in cycle.start.horizons_s:
+-                existing = journaled.get(label_id_of(row.prediction_id, horizon_s, TARGET_VERSION))
+-                if existing is None:
+-                    todo.append((row, horizon_s))
+-                elif not _is_this_label(existing, row, horizon_s):
+-                    raise LabelRefusedError("LABEL_CONFLICT_REFUSED")
++        todo = _todo(cycle, journaled)
+         if not todo:
+             continue
+         pack = _pack(cycle.start, load_pack)
+diff --git a/src/trader/agent/brain/scores.py b/src/trader/agent/brain/scores.py
+index 0e1e0a2f4d..a4393a71f6 100644
+--- a/src/trader/agent/brain/scores.py
++++ b/src/trader/agent/brain/scores.py
+@@ -82,7 +82,9 @@ from trader_domain.brain_records import (
+     ExchangeTimingV1,
+     JournalEntry,
+     LabelKind,
++    NativeOutcomeLabel,
+     OutcomeLabelRecord,
++    OutcomeLabelRecordV2,
+     PoolRecord,
+     PredictionRecord,
+     ScorePolicySnapshotV1,
+@@ -115,7 +117,7 @@ if TYPE_CHECKING:
+     from collections.abc import Callable, Hashable, Iterable, Sequence
+ 
+     from trader.agent.brain.journal import BrainJournal
+-    from trader_domain.brain_pack import SymbolStats
++    from trader_domain.brain_pack import SymbolFacts, SymbolStats
+     from trader_domain.brain_records import JournalRecord, PoolView
+     from trader_domain.brain_scoring import CellScore, Probs
+     from trader_domain.brain_weights import WeightSnapshot
+@@ -229,7 +231,8 @@ class _Journal:
+     by_hash: dict[str, tuple[int, JournalEntry]]
+     call_positions: dict[str, int]
+     pools: dict[_SubjectKey, PoolRecord]
+-    labels: tuple[OutcomeLabelRecord, ...]
++    labels: tuple[NativeOutcomeLabel, ...]
++    label_positions: dict[str, int]
+     weights: tuple[WeightSnapshotRecord | WeightSnapshotRecordV2, ...]
+     books: tuple[_Book, ...]
+ 
+@@ -289,7 +292,11 @@ def _journal(entries: Sequence[JournalEntry], as_of_ms: int = MAX_INT64) -> _Jou
+     except DailySnapshotRefusedError as error:
+         raise ScoreRefusedError(error.code) from error
+     labels = _unique(
+-        ((row.label_id, row) for row in records if type(row) is OutcomeLabelRecord),
++        (
++            (row.label_id, row)
++            for row in records
++            if isinstance(row, (OutcomeLabelRecord, OutcomeLabelRecordV2))
++        ),
+         "SCORE_LABEL_AMBIGUOUS",
+     )
+     return _Journal(
+@@ -320,6 +327,11 @@ def _journal(entries: Sequence[JournalEntry], as_of_ms: int = MAX_INT64) -> _Jou
+             "SCORE_POOL_AMBIGUOUS",
+         ),
+         labels=tuple(labels[label_id] for label_id in sorted(labels)),
++        label_positions={
++            entry.record.label_id: index
++            for index, entry in enumerate(entries)
++            if isinstance(entry.record, (OutcomeLabelRecord, OutcomeLabelRecordV2))
++        },
+         weights=tuple(
+             row
+             for row in snapshots
+@@ -340,8 +352,8 @@ class _Packs:
+         stats = self.stats(pack_sha256, prediction)
+         return probs_of_counts(stats.clim_1h if horizon_s == _HOUR else stats.clim_4h)
+ 
+-    def stats(self, pack_sha256: str, prediction: PredictionRecord) -> SymbolStats:
+-        """The statistics of the prediction's symbol in its original pack."""
++    def facts(self, pack_sha256: str, prediction: PredictionRecord) -> SymbolFacts:
++        """The symbol facts from the prediction's original pack."""
+         pack = self._seen.get(pack_sha256)
+         if pack is None:
+             pack = self._load(pack_sha256)
+@@ -351,7 +363,14 @@ class _Packs:
+         if (pack.pack_ref, pack.as_of_exch_ms) != (prediction.pack_ref, prediction.as_of_exch_ms):
+             raise ScoreRefusedError("SCORE_PACK_BINDING_REFUSED")
+         facts = pack.facts_of(prediction.symbol)
+-        if facts is None or facts.stats is None:
++        if facts is None:
++            raise ScoreRefusedError("SCORE_CLIMATOLOGY_UNAVAILABLE")
++        return facts
++
++    def stats(self, pack_sha256: str, prediction: PredictionRecord) -> SymbolStats:
++        """The statistics of the prediction's symbol in its original pack."""
++        facts = self.facts(pack_sha256, prediction)
++        if facts.stats is None:
+             raise ScoreRefusedError("SCORE_CLIMATOLOGY_UNAVAILABLE")
+         return facts.stats
+ 
+@@ -432,7 +451,7 @@ def _call_of(prediction: PredictionRecord, journal: _Journal) -> OrdinaryCall:
+     return call
+ 
+ 
+-def _scored(label: OutcomeLabelRecord, journal: _Journal, packs: _Packs) -> ScoredRow | None:
++def _scored(label: OutcomeLabelRecordV2, journal: _Journal, packs: _Packs) -> ScoredRow | None:
+     """The scored row of a final DIRECTION label of a FORECASTER prediction (else None)."""
+     prediction = journal.predictions.get(label.subject_id)
+     if prediction is None:
+@@ -444,6 +463,19 @@ def _scored(label: OutcomeLabelRecord, journal: _Journal, packs: _Packs) -> Scor
+     call = _call_of(prediction, journal)
+     if call.pack_sha256 is None:
+         raise ScoreRefusedError("SCORE_CALL_BINDING_REFUSED")
++    original = journal.by_hash.get(label.prediction_record_hash)
++    facts = packs.facts(call.pack_sha256, prediction)
++    if (
++        original is None
++        or original[1].record != prediction
++        or original[0] >= journal.label_positions[label.label_id]
++        or (label.evidence.page.symbol, label.evidence.page.venue)
++        != (prediction.symbol, facts.venue)
++    ):
++        raise ScoreRefusedError("SCORE_LABEL_BINDING_REFUSED")
++    available_ms = label.available.exchange_ms
++    if available_ms is None:
++        raise ScoreRefusedError("SCORE_LABEL_AVAILABILITY_UNAVAILABLE")
+     cell = ScoreCell(
+         provider=prediction.provider,
+         model_id=prediction.model_id,
+@@ -459,7 +491,7 @@ def _scored(label: OutcomeLabelRecord, journal: _Journal, packs: _Packs) -> Scor
+         symbol=prediction.symbol,
+         kind=ScoreKind.FORECAST if forecast else ScoreKind.ABSTAIN,
+         label=label.status,
+-        resolved_ms=label.ready_ms,
++        resolved_ms=available_ms,
+         probs=(
+             None
+             if triplet is None
+@@ -476,10 +508,14 @@ def _scored(label: OutcomeLabelRecord, journal: _Journal, packs: _Packs) -> Scor
+ def _rows(journal: _Journal, packs: _Packs, as_of_ms: int) -> dict[_CellKey, list[ScoredRow]]:
+     by_cell: dict[_CellKey, list[ScoredRow]] = {}
+     for label in journal.labels:
++        # V1 remains readable historical DATA. Its ready_ms is theoretical,
++        # not evidence of when this owner learned the outcome; never backfill.
+         if (
+-            label.label_kind is not LabelKind.DIRECTION
++            not isinstance(label, OutcomeLabelRecordV2)
++            or label.label_kind is not LabelKind.DIRECTION
+             or not label.subject_id.startswith(_PREDICTION_PREFIX)
+-            or label.ready_ms > as_of_ms
++            or label.available.exchange_ms is None
++            or label.available.exchange_ms > as_of_ms
+         ):
+             continue
+         scored = _scored(label, journal, packs)
+diff --git a/src/trader/agent/brain/self_review.py b/src/trader/agent/brain/self_review.py
+index a51cc047aa..0b4888b26c 100644
+--- a/src/trader/agent/brain/self_review.py
++++ b/src/trader/agent/brain/self_review.py
+@@ -43,6 +43,7 @@ from trader_domain.brain_records import (
+     CheckStatus,
+     JournalEntry,
+     OutcomeLabelRecord,
++    OutcomeLabelRecordV2,
+     PredictionRecord,
+     RecordKind,
+     ScoreRecord,
+@@ -234,7 +235,7 @@ def _matched_rows(
+     scoped = tuple(
+         entry
+         for entry in scoped
+-        if not isinstance(entry.record, OutcomeLabelRecord)
++        if not isinstance(entry.record, (OutcomeLabelRecord, OutcomeLabelRecordV2))
+         or (
+             entry.record.subject_id in predictions
+             and (
+diff --git a/src/trader/sys/service/brain_labels.py b/src/trader/sys/service/brain_labels.py
+new file mode 100644
+index 0000000000..35c0223b9d
+--- /dev/null
++++ b/src/trader/sys/service/brain_labels.py
+@@ -0,0 +1,273 @@
++"""Ordinary labels from the existing Hub, journal, pack and clock owners.
++
++The service's existing market task awaits ``advance``. There is no timer, queue,
++background task or replacement market cache here. A completed label is appended
++before the next read, so cancellation cannot discard already durable evidence.
++"""
++
++from __future__ import annotations
++
++import asyncio
++from typing import TYPE_CHECKING
++
++from trader.agent.brain.labels import (
++    LabelRefusedError,
++    LabelRun,
++    LabelSubject,
++    label_already_published,
++    label_subjects,
++)
++from trader.agent.brain.scores import BookRun, ScoreBook
++from trader.sys.service.brain_snapshots import daily_score_policy
++from trader_domain.brain_baseline_state import (
++    BaselineLabelEvidenceV1,
++    BaselinePageV1,
++    BaselineScheduleV1,
++)
++from trader_domain.brain_pack import PackSession
++from trader_domain.brain_records import ExchangeTimingV1, OutcomeLabelRecord, OutcomeLabelRecordV2
++from trader_domain.brain_targets import (
++    DEFAULT_LABEL_POLICY,
++    LabelPolicy,
++    LabelStatus,
++    direction_label,
++    reference_open_ms,
++)
++from trader_domain.contract_family import ContractFamily, SessionGroup
++from trader_domain.market_ports import MarketRestError
++
++if TYPE_CHECKING:
++    from trader.agent.brain.journal import BrainJournal
++    from trader.agent.brain.labels import PackLoader
++    from trader.agent.brain.runtime import BrainRuntime
++    from trader.marketdata.session import MarketHub
++    from trader.sys.service.brain_admin import SettingsFile
++    from trader.sys.service.brain_packs import PackStore
++    from trader_domain.brain_targets import SessionSpan
++    from trader_domain.clock import Clock
++    from trader_domain.clock_service import ObservedExchangeTime
++
++
++class HubOutcomeSource:
++    """Borrow the Hub's metered closed1m reader and its actual schedule snapshot."""
++
++    def __init__(self, hub: MarketHub, exchange_time: ObservedExchangeTime) -> None:
++        self._hub, self._exchange = hub, exchange_time
++
++    def observe(self) -> ExchangeTimingV1:
++        return ExchangeTimingV1.from_owned(self._exchange.observe())
++
++    async def read_label(
++        self, subject: LabelSubject
++    ) -> tuple[BaselineLabelEvidenceV1, ExchangeTimingV1] | None:
++        row, facts, target = subject.prediction, subject.facts, subject.target
++        current = self._hub.view.symbol(row.symbol)
++        if current is None or (current.record.family, current.record.venue) != (
++            facts.family,
++            facts.venue,
++        ):
++            return None
++        continuous = (
++            facts.family.is_known
++            and facts.family is not ContractFamily.TRADIFI_PERPETUAL
++            and facts.session is PackSession.CONTINUOUS
++        )
++        start = reference_open_ms(target.receipt_ms)
++        end = start + target.horizon_s * 1000
++        page, completed = await self._hub.label_klines_snapshot(
++            row.symbol, end_ms=end - 1, limit=target.horizon_s // 60
++        )
++        schedule, schedule_mono = None, None
++        if not continuous:
++            group = current.record.session_group
++            original = self._hub.label_schedule_snapshot()
++            if original is None or group is SessionGroup.NONE:
++                return None
++            schedule = BaselineScheduleV1.of(original[0], group, start, end)
++            schedule_mono = original[1]
++            if schedule.spans(group, start, end) is None:
++                return None
++        evidence = BaselineLabelEvidenceV1(
++            page=BaselinePageV1.of(page),
++            completion_mono_ns=completed,
++            continuous=continuous,
++            schedule=schedule,
++            schedule_observed_mono_ns=schedule_mono,
++        )
++        # Actual owned reading AFTER the REST response and schedule selection.
++        # fetched UTC and theoretical ready_ms never stand in for availability.
++        available = self.observe()
++        if available.exchange_ms is None:
++            return None
++        return evidence, available
++
++
++def _spans(
++    evidence: BaselineLabelEvidenceV1, subject: LabelSubject
++) -> tuple[SessionSpan, ...] | None:
++    if evidence.continuous:
++        return ()
++    if evidence.schedule is None:
++        return None
++    groups = {row.group for row in evidence.schedule.sessions}
++    if len(groups) != 1:
++        return None
++    start = reference_open_ms(subject.target.receipt_ms)
++    return evidence.schedule.spans(
++        next(iter(groups)), start, start + subject.target.horizon_s * 1000
++    )
++
++
++def published_label(
++    subject: LabelSubject,
++    evidence: BaselineLabelEvidenceV1,
++    available: ExchangeTimingV1,
++    *,
++    policy: LabelPolicy,
++    at_utc_ns: int,
++) -> OutcomeLabelRecordV2 | None:
++    """The existing direction kernel, bound to original source and learned cut."""
++    now = available.exchange_ms
++    if now is None or (evidence.page.symbol, evidence.page.venue) != (
++        subject.prediction.symbol,
++        subject.facts.venue,
++    ):
++        return None
++    spans = _spans(evidence, subject)
++    if spans is None:
++        return None
++    label = direction_label(
++        subject.target, evidence.page.candles(), now, policy=policy, sessions=spans
++    )
++    if label.status is LabelStatus.PENDING:
++        return None
++    original = OutcomeLabelRecord.of_direction(
++        label,
++        subject_id=subject.prediction.prediction_id,
++        horizon_s=subject.target.horizon_s,
++        at_utc_ns=at_utc_ns,
++    )
++    return OutcomeLabelRecordV2(
++        **original.model_dump(mode="python", exclude={"v"}),
++        prediction_record_hash=subject.prediction_record_hash,
++        evidence=evidence,
++        available=available,
++    )
++
++
++class OrdinaryLabelOwner:
++    """One caller-owned pass; same market task owns all awaited reads and cleanup."""
++
++    def __init__(
++        self,
++        journal: BrainJournal,
++        clock: Clock,
++        *,
++        load_pack: PackLoader,
++        source: HubOutcomeSource,
++        scores: ScoreBook,
++        policy: LabelPolicy = DEFAULT_LABEL_POLICY,
++    ) -> None:
++        self._journal, self._clock, self._load = journal, clock, load_pack
++        self._source, self._scores, self._policy = source, scores, policy
++        self._closed = self._running = False
++        self.last_run = LabelRun((), (), None)
++        self.last_score: BookRun | None = None
++
++    def close(self) -> None:
++        """Close admission before the service cancels/joins its original market task."""
++        self._closed = True
++
++    def _publish_score(self, *, changed: bool) -> str | None:
++        # Publish on new durable outcomes, or once from this owner's actual
++        # current cut after restart. Repeated market notifications do not append
++        # identical knowledge under a succession of new timestamps.
++        if not changed and self.last_score is not None:
++            return self.last_score.reason
++        cut = self._source.observe()
++        if cut.exchange_ms is None or not any(
++            isinstance(entry.record, OutcomeLabelRecordV2) for entry in self._journal.replay()
++        ):
++            return None
++        self.last_score = self._scores.publish(cut.exchange_ms)
++        return self.last_score.reason
++
++    async def advance(self) -> LabelRun:
++        if self._closed or self._running:
++            return LabelRun((), (), "LABEL_OWNER_CLOSED" if self._closed else "LABEL_OWNER_BUSY")
++        self._running = True
++        ids: list[str] = []
++        hashes: list[str] = []
++        reason = None
++        try:
++            cut = self._source.observe()
++            if cut.exchange_ms is None:
++                raise LabelRefusedError("LABEL_EXCHANGE_OBSERVATION_UNAVAILABLE")  # noqa: TRY301 -- One pass retains a typed source refusal and any earlier durable results.
++            subjects = label_subjects(
++                self._journal.replay(),
++                load_pack=self._load,
++                now_ms=cut.exchange_ms,
++                policy=self._policy,
++            )
++            for subject in subjects:
++                read = await self._source.read_label(subject)
++                if self._closed:
++                    raise LabelRefusedError("LABEL_OWNER_CLOSED")  # noqa: TRY301 -- Recheck after the same owner's awaited market read.
++                if read is None:
++                    reason = "LABEL_SOURCE_UNAVAILABLE"
++                    continue
++                evidence, available = read
++                label = published_label(
++                    subject,
++                    evidence,
++                    available,
++                    policy=self._policy,
++                    at_utc_ns=self._clock.now_utc_ns(),
++                )
++                if label is None:
++                    reason = "LABEL_SOURCE_PENDING"
++                    continue
++                if label_already_published(self._journal.replay(), subject):
++                    continue
++                entry = self._journal.append(label)
++                ids.append(label.label_id)
++                hashes.append(entry.record_hash)
++                # No await between the source cut, final recheck and append.
++            reason = self._publish_score(changed=bool(hashes)) or reason
++        except LabelRefusedError as error:
++            reason = error.code
++        except MarketRestError:
++            reason = "LABEL_SOURCE_UNAVAILABLE"
++        except asyncio.CancelledError:
++            reason = "LABEL_CANCELLED"
++            raise
++        finally:
++            self._running = False
++            self.last_run = LabelRun(tuple(ids), tuple(hashes), reason)
++        return self.last_run
++
++
++def production_labels(
++    runtime: BrainRuntime,
++    files: SettingsFile,
++    packs: PackStore,
++    hub: MarketHub,
++    exchange_time: ObservedExchangeTime,
++) -> OrdinaryLabelOwner:
++    """Use the same journal, native Hub, validated HUMAN policy and original packs."""
++    if files._journal is not runtime.journal:  # noqa: SLF001 -- Same existing Settings publication owner.
++        raise LabelRefusedError("LABEL_SETTINGS_JOURNAL_REQUIRED")
++    # The label rule is the existing explicit B3 LabelPolicy default. This tree
++    # has no label.* Settings producer; only the scoring policy is read below.
++    return OrdinaryLabelOwner(
++        runtime.journal,
++        runtime.clock,
++        load_pack=packs.get,
++        source=HubOutcomeSource(hub, exchange_time),
++        scores=ScoreBook(
++            runtime.journal,
++            runtime.clock,
++            load_pack=packs.get,
++            policy=lambda: daily_score_policy(files),
++        ),
++    )
+diff --git a/src/trader_domain/brain_calibration_cohort.py b/src/trader_domain/brain_calibration_cohort.py
+index b600e9282d..49b6f9eb21 100644
+--- a/src/trader_domain/brain_calibration_cohort.py
++++ b/src/trader_domain/brain_calibration_cohort.py
+@@ -33,7 +33,9 @@ from trader_domain.brain_records import (
+     JournalEntry,
+     JournalRecord,
+     LabelKind,
++    NativeOutcomeLabel,
+     OutcomeLabelRecord,
++    OutcomeLabelRecordV2,
+     PredictionRecord,
+     verify_chain,
+ )
+@@ -171,7 +173,7 @@ def _logical(record: JournalRecord) -> str | None:
+         return record.request_id
+     if type(record) is PredictionRecord:
+         return record.prediction_id
+-    if type(record) is OutcomeLabelRecord:
++    if isinstance(record, (OutcomeLabelRecord, OutcomeLabelRecordV2)):
+         return record.label_id
+     return None
+ 
+@@ -199,7 +201,9 @@ def _groups(
+     pending: dict[tuple[str, str], list[tuple[bytes, _Ref, JournalRecord]]] = {}
+     for entry, ref in zip(entries, refs, strict=True):
+         logical = _logical(entry.record)
+-        if logical is not None and isinstance(entry.record, (BrainRecord, CycleStartedRecordV2)):
++        if logical is not None and isinstance(
++            entry.record, (BrainRecord, CycleStartedRecordV2, OutcomeLabelRecordV2)
++        ):
+             pending.setdefault((entry.record.kind.value, logical), []).append(
+                 (canonical_bytes(entry.record.body()), ref, entry.record)
+             )
+@@ -403,7 +407,7 @@ def _labels(
+     groups: tuple[_Group, ...],
+     unique: dict[str, JournalRecord],
+     cell: ScoreCell,
+-    entries: dict[str, tuple[OutcomeLabelRecord, ...]],
++    entries: dict[str, tuple[NativeOutcomeLabel, ...]],
+ ) -> None:
+     related = [
+         g
+@@ -420,7 +424,7 @@ def _labels(
+             work.flags.add("AMBIGUOUS_LABEL")
+             continue
+         label = unique.get(group.logical_id)
+-        if type(label) is OutcomeLabelRecord:
++        if isinstance(label, (OutcomeLabelRecord, OutcomeLabelRecordV2)):
+             if label.label_kind is not LabelKind.DIRECTION:
+                 work.flags.add("WRONG_LABEL_KIND")
+             elif label.horizon_s != cell.horizon_s:
+@@ -433,6 +437,8 @@ def _labels(
+         work.flags.add("MISSING_LABEL")
+     else:
+         work.flags.add("LABEL_" + selected.status.value)
++        if not isinstance(selected, OutcomeLabelRecordV2):
++            work.flags.add("LABEL_AVAILABILITY_UNKNOWN")
+         part = selected.direction
+         work.facts.extend(
+             (
+@@ -443,6 +449,7 @@ def _labels(
+                 ("label_target_version", selected.target_version),
+                 ("label_at_utc_ns", selected.at_utc_ns),
+                 ("label_ready_ms", selected.ready_ms),
++                ("label_available_ms", _label_available_ms(selected)),
+             )
+         )
+         if part is not None:
+@@ -461,7 +468,7 @@ def _observation(
+     unique: dict[str, JournalRecord],
+     lookup: dict[tuple[str, str], tuple[EvidencePack, ...]],
+     cell: ScoreCell,
+-    label_entries: dict[str, tuple[OutcomeLabelRecord, ...]],
++    label_entries: dict[str, tuple[NativeOutcomeLabel, ...]],
+ ) -> _Observation:
+     record = unique.get(group.logical_id)
+     if type(record) is not PredictionRecord:
+@@ -514,7 +521,12 @@ def _observation(
+     )
+ 
+ 
+-def _label_facts(record: OutcomeLabelRecord) -> Facts:
++def _label_available_ms(record: NativeOutcomeLabel) -> int | None:
++    """Recorded publication only; theoretical ready is never learned availability."""
++    return record.available.exchange_ms if isinstance(record, OutcomeLabelRecordV2) else None
++
++
++def _label_facts(record: NativeOutcomeLabel) -> Facts:
+     facts: list[tuple[str, Fact]] = [
+         ("subject_id", record.subject_id),
+         ("kind", record.label_kind.value),
+@@ -522,6 +534,8 @@ def _label_facts(record: OutcomeLabelRecord) -> Facts:
+         ("horizon_s", record.horizon_s),
+         ("target_version", record.target_version),
+         ("ready_ms", record.ready_ms),
++        ("available_ms", _label_available_ms(record)),
++        ("availability", "RECORDED" if isinstance(record, OutcomeLabelRecordV2) else "UNKNOWN"),
+         ("at_utc_ns", record.at_utc_ns),
+         ("void_reason", None if record.void_reason is None else record.void_reason.value),
+     ]
+@@ -549,7 +563,7 @@ def _label_facts(record: OutcomeLabelRecord) -> Facts:
+ 
+ def _label_diagnostic(
+     group: _Group,
+-    variants: tuple[OutcomeLabelRecord, ...],
++    variants: tuple[NativeOutcomeLabel, ...],
+     predictions: set[str],
+     decisions: set[str],
+ ) -> _Diagnostic:
+@@ -576,7 +590,7 @@ def _diagnostics(
+     used_calls: set[str],
+     predictions: set[str],
+     decisions: set[str],
+-    label_entries: dict[str, tuple[OutcomeLabelRecord, ...]],
++    label_entries: dict[str, tuple[NativeOutcomeLabel, ...]],
+ ) -> tuple[tuple[_Diagnostic, ...], tuple[_Diagnostic, ...], tuple[_Diagnostic, ...]]:
+     calls, labels, scopes = [], [], []
+     for group in groups:
+@@ -746,11 +760,11 @@ def _build(
+     refs = _references(entries, cutoff)
+     groups, unique = _groups(entries, refs)
+     variants, lookup = _pack_lookup(packs)
+-    label_entries: dict[str, tuple[OutcomeLabelRecord, ...]] = {}
++    label_entries: dict[str, tuple[NativeOutcomeLabel, ...]] = {}
+     used_calls, predictions, decisions = set(), set(), set()
+     for entry in entries:
+         record = entry.record
+-        if type(record) is OutcomeLabelRecord:
++        if isinstance(record, (OutcomeLabelRecord, OutcomeLabelRecordV2)):
+             label_entries[record.label_id] = (*label_entries.get(record.label_id, ()), record)
+         elif type(record) is PredictionRecord:
+             used_calls.add(record.request_id)
+diff --git a/src/trader_domain/brain_records.py b/src/trader_domain/brain_records.py
+index 1e311318aa..ba1d40e117 100644
+--- a/src/trader_domain/brain_records.py
++++ b/src/trader_domain/brain_records.py
+@@ -2731,6 +2731,53 @@ class CalibrationSnapshotRecordV2(JournalRecord):
+         return self
+ 
+ 
++class OutcomeLabelRecordV2(JournalRecord):
++    """Original ordinary label evidence and actual observed publication; no effect authority."""
++
++    kind: Literal[RecordKind.OUTCOME_LABEL] = RecordKind.OUTCOME_LABEL
++    v: Annotated[Literal[2], BeforeValidator(_native_timing_version)] = 2
++    label_id: LabelId
++    subject_id: StrictStr
++    horizon_s: HorizonS
++    target_version: Annotated[StrictInt, Field(ge=1, le=MAX_INT64)]
++    label_kind: LabelKind
++    status: LabelStatus
++    void_reason: VoidReason | None
++    ready_ms: ExchMs
++    direction: DirectionPart | None
++    barrier: BarrierPart | None
++    prediction_record_hash: Sha256Hex
++    evidence: BaselineLabelEvidenceV1
++    available: ExchangeTimingV1
++
++    @model_validator(mode="after")
++    def _consistent(self) -> Self:
++        _existing_record_rules(self, OutcomeLabelRecord)
++        point = self.available.observation
++        direction = self.direction
++        if (
++            self.label_kind is not LabelKind.DIRECTION
++            or not self.subject_id.startswith("prd_")
++            or direction is None
++            or point is None
++            or self.available.exchange_ms is None
++            or self.available.exchange_ms < self.ready_ms
++            or self.evidence.completion_mono_ns > point.monotonic_ns
++            or (
++                self.evidence.schedule_observed_mono_ns is not None
++                and self.evidence.schedule_observed_mono_ns > point.monotonic_ns
++            )
++            or self.evidence.page.end_ms != direction.end_ms - 1
++            or self.evidence.page.requested_limit != self.horizon_s // 60
++            or direction.end_ms - direction.ref_open_ms != self.horizon_s * 1000
++        ):
++            raise ValueError("ordinary label lacks its original range and observed publication")
++        return self
++
++
++type NativeOutcomeLabel = OutcomeLabelRecord | OutcomeLabelRecordV2
++
++
+ class CycleStartedRecordV3(JournalRecord):
+     kind: Literal[RecordKind.CYCLE_STARTED] = RecordKind.CYCLE_STARTED
+     v: TimingVersion3 = 3
+@@ -3279,8 +3326,9 @@ RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyTyp
+ RECORD_READER_REVISION: Final = 10
+ """Closed-kind reader revision, not a native release/readiness fact.
+ 
+-Revision10 is the explicit47-pair union: original timing, Daily publication, Core output refusal,
+-native expected charter binding, original MANAGEMENT operation horizon and four baseline records.
++Revision10 is the explicit48-pair union: original timing, Daily publication, Core output refusal,
++native expected charter binding, original MANAGEMENT operation horizon, four baseline records
++and ordinary label evidence/publication.
+ All prior reader8/9 pairs remain supported; the ordinal alone is not native admission proof.
+ Its exact closed pair capability must be combined with the released ordinary timing pairs.
+ Revision9 also reads explicit MANAGEMENT requests and AI_DISPATCH/AI_CALL/version2.
+@@ -3312,6 +3360,7 @@ RECORD_PAIRS: Final[Mapping[tuple[RecordKind, int], type[JournalRecord]]] = Mapp
+         (RecordKind.CALIBRATION_SNAPSHOT, 2): CalibrationSnapshotRecordV2,
+         (RecordKind.AI_CALL, 4): AiCallRecordV4,
+         (RecordKind.MANAGEMENT_REVIEW, 2): ManagementReviewRecordV2,
++        (RecordKind.OUTCOME_LABEL, 2): OutcomeLabelRecordV2,
+     }
+ )
+ """Exact closed native pairs.
+diff --git a/tests/unit/brain/test_baseline_production.py b/tests/unit/brain/test_baseline_production.py
+index 91d998e526..ab92b6fc95 100644
+--- a/tests/unit/brain/test_baseline_production.py
++++ b/tests/unit/brain/test_baseline_production.py
+@@ -475,7 +475,7 @@ def test_pending_original_ranges_resume_after_physical_reopen_without_recapture(
+ 
+ def test_shared_closed_baseline_codecs_and_scalar_strictness() -> None:
+     assert RECORD_READER_REVISION == 10
+-    assert len(RECORD_PAIRS) == 47
++    assert len(RECORD_PAIRS) == 48
+     assert all(
+         (kind, 1) in RECORD_PAIRS
+         for kind in (
+diff --git a/tests/unit/brain/test_baseline_records.py b/tests/unit/brain/test_baseline_records.py
+index f3a27fa636..66168fd229 100644
+--- a/tests/unit/brain/test_baseline_records.py
++++ b/tests/unit/brain/test_baseline_records.py
+@@ -84,8 +84,8 @@ def test_reader10_retains_previous43_and_adds_only_four_baseline_pairs() -> None
+     additions = {(kind, 1) for kind in BASELINE_KINDS}
+     assert len(PREVIOUS_43) == 43
+     assert r.RECORD_READER_REVISION == 10
+-    assert set(r.RECORD_PAIRS) == PREVIOUS_43 | additions
+-    assert len(r.RECORD_PAIRS) == 47
++    assert set(r.RECORD_PAIRS) == PREVIOUS_43 | additions | {(r.RecordKind.OUTCOME_LABEL, 2)}
++    assert len(r.RECORD_PAIRS) == 48
+     assert set(r.RECORD_MODELS) == set(r.RecordKind)
+     assert len(r.RecordKind) == 32
+ 
+diff --git a/tests/unit/service/test_brain_label_production.py b/tests/unit/service/test_brain_label_production.py
+index 4d59e9e85e..d48514d8e8 100644
+--- a/tests/unit/service/test_brain_label_production.py
++++ b/tests/unit/service/test_brain_label_production.py
+@@ -40,6 +40,7 @@ from trader_domain.brain_records import (
+     CycleStartedRecordV3,
+     ExchangeTimingV1,
+     OutcomeLabelRecord,
++    OutcomeLabelRecordV2,
+ )
+ from trader_domain.brain_targets import (
+     MINUTE_MS,
+@@ -190,7 +191,8 @@ def test_actual_market_wake_labels_closed_ordinary_forecasts_and_reopens(  # noq
+                 await market_turn(entered, owner)
+                 assert runtime.forecast_routes() == ()
+                 assert not any(
+-                    isinstance(entry.record, OutcomeLabelRecord) for entry in journal.replay()
++                    isinstance(entry.record, (OutcomeLabelRecord, OutcomeLabelRecordV2))
++                    for entry in journal.replay()
+                 )
+                 before = ExchangeTimingV1.from_owned(exchange.observe())
+                 assert before.exchange_ms is not None
+@@ -284,12 +286,12 @@ def test_actual_market_wake_labels_closed_ordinary_forecasts_and_reopens(  # noq
+                 labels = tuple(
+                     entry
+                     for entry in journal.replay()
+-                    if isinstance(entry.record, OutcomeLabelRecord)
++                    if isinstance(entry.record, (OutcomeLabelRecord, OutcomeLabelRecordV2))
+                 )
+                 assert {
+                     entry.record.label_id
+                     for entry in labels
+-                    if isinstance(entry.record, OutcomeLabelRecord)
++                    if isinstance(entry.record, (OutcomeLabelRecord, OutcomeLabelRecordV2))
+                 } == {label.label_id for label in expected}, (
+                     "actual market owner must durably label the mature original predictions"
+                 )
+@@ -303,7 +305,7 @@ def test_actual_market_wake_labels_closed_ordinary_forecasts_and_reopens(  # noq
+                     tuple(
+                         entry.line()
+                         for entry in reopened.replay()
+-                        if isinstance(entry.record, OutcomeLabelRecord)
++                        if isinstance(entry.record, (OutcomeLabelRecord, OutcomeLabelRecordV2))
+                     )
+                     == saved
+                 )
+diff --git a/tests/unit/service/test_brain_label_publication.py b/tests/unit/service/test_brain_label_publication.py
+new file mode 100644
+index 0000000000..b12fbb8cf6
+--- /dev/null
++++ b/tests/unit/service/test_brain_label_publication.py
+@@ -0,0 +1,366 @@
++"""Actual Hub arrival, durable ordinary labels and point-in-time learning controls."""
++
++from __future__ import annotations
++
++import asyncio
++from contextlib import asynccontextmanager
++from dataclasses import dataclass
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.binance_read.scripted import query_of, response
++from tests.unit.brain.score_builders import flat_minute
++from tests.unit.brain.test_original_timing_labels import timed_forecast_chain
++from tests.unit.config.support import valid_bootstrap
++from tests.unit.ctl.market_source_support import native_world
++from trader.agent.brain.journal import BrainJournal
++from trader.agent.brain.labels import plan_labels
++from trader.agent.brain.providers_state import provider_state_digest
++from trader.agent.brain.runtime import BrainRuntime
++from trader.agent.brain.scores import scored_join
++from trader.config.secret_scan import looks_like_prompt_secret
++from trader.config.settings import build_settings
++from trader.sys.service.brain_admin import SettingsFile, snapshot
++from trader.sys.service.brain_labels import OrdinaryLabelOwner, production_labels
++from trader.sys.service.brain_packs import PackStore
++from trader_domain.brain_calibration_cohort import reduce_original_calibration_records
++from trader_domain.brain_records import (
++    JournalEntry,
++    OutcomeLabelRecord,
++    OutcomeLabelRecordV2,
++    ScoreRecord,
++    read_entry,
++)
++from trader_domain.brain_targets import MINUTE_MS, LabelPolicy, reference_open_ms
++from trader_domain.clock import NS_PER_MS
++from trader_domain.clock_service import ObservedExchangeTime
++from trader_domain.contract_family import ContractVenue
++
++if TYPE_CHECKING:
++    from collections.abc import AsyncIterator
++    from pathlib import Path
++
++    from tests.unit.brain.test_original_timing_labels import TimedForecastChain
++    from tests.unit.ctl.market_source_support import NativeWorld
++    from trader.adapters.base.transport import HttpRequest, HttpResponse
++    from trader_domain.market_models import KlinePage
++
++
++WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++
++
++@dataclass
++class LabelWorld:
++    world: NativeWorld
++    original: TimedForecastChain
++    journal: BrainJournal
++    packs: PackStore
++    owner: OrdinaryLabelOwner
++    ready_ms: int
++    reads: list[tuple[str, int]]
++
++
++@asynccontextmanager
++async def labelled_world(tmp_path: Path) -> AsyncIterator[LabelWorld]:
++    declaration = timed_forecast_chain()
++    world = native_world()
++    world.clock.advance_ns(declaration.finish.record.at_utc_ns - world.clock.now_utc_ns())
++    # ``load`` owns a loop; use the same original universe producers in this loop.
++    assert await world.hub._universe.read_once(ContractVenue.USD_M)
++    assert await world.hub._universe.read_once(ContractVenue.COIN_M)
++    journal_dir, pack_dir, settings_dir = (
++        tmp_path / name for name in ("journal", "packs", "settings")
++    )
++    for path in (journal_dir, pack_dir, settings_dir):
++        path.mkdir(mode=0o700)
++    files = None
++    owner = None
++    try:
++        with (
++            BrainJournal.open(
++                journal_dir, world.clock, state_digest=provider_state_digest
++            ) as journal,
++            PackStore(pack_dir) as packs,
++        ):
++            original = timed_forecast_chain(journal=journal)
++            packs.put(original.pack)
++            base = build_settings(valid_bootstrap())
++            policy, models = snapshot(base)
++            runtime = BrainRuntime(
++                journal,
++                world.clock,
++                policy,
++                {},
++                models,
++                prompt_guard=looks_like_prompt_secret,
++                charter_hash=None,
++            )
++            files = SettingsFile(settings_dir, journal, base)
++            exchange = world.bundle.exchange_time
++            assert isinstance(exchange, ObservedExchangeTime)
++            owner = production_labels(runtime, files, packs, world.hub, exchange)
++            start = reference_open_ms(original.predictions[0].receipt_exch_ms)
++            ready = start + 14400 * 1000 + LabelPolicy().embargo_s * 1000
++            reads: list[tuple[str, int]] = []
++
++            def answer(request: HttpRequest) -> HttpResponse:
++                query = query_of(request)
++                end, count = int(query["endTime"]) + 1, int(query["limit"])
++                assert query["symbol"] in original.pack.symbol_names()
++                assert query["interval"] == "1m"
++                assert count in (60, 240)
++                assert end == start + count * MINUTE_MS
++                reads.append((query["symbol"], count))
++                bars = tuple(flat_minute(at) for at in range(start, end, MINUTE_MS))
++                return response(
++                    [
++                        [
++                            bar.open_time_ms,
++                            str(bar.open),
++                            str(bar.high),
++                            str(bar.low),
++                            str(bar.close),
++                            str(bar.volume),
++                            bar.close_time_ms,
++                            str(bar.quote_volume),
++                            bar.trades,
++                            str(bar.taker_buy_volume),
++                            str(bar.taker_buy_quote_volume),
++                            "0",
++                        ]
++                        for bar in bars
++                    ]
++                )
++
++            world.http.on("/fapi/v1/klines", answer)
++            yield LabelWorld(world, original, journal, packs, owner, ready, reads)
++    finally:
++        if owner is not None:
++            owner.close()
++        if files is not None:
++            files.close()
++        try:
++            await world.hub.stop()
++        finally:
++            await world.streams.aclose()
++            await world.http.aclose()
++        assert world.hub.live_tasks == world.hub.leaked_tasks == 0
++        assert world.streams.live_sessions == ()
++
++
++async def mature(source: LabelWorld) -> None:
++    # Supplied test clock movement is DATA. Availability comes from the actual
++    # refreshed owner and its post-response observation, never from this value.
++    source.world.clock.advance_ns(
++        source.ready_ms * NS_PER_MS + 50_000 * NS_PER_MS - source.world.clock.now_utc_ns()
++    )
++    report = await source.world.bundle.service.refresh_round()
++    assert report.installed == report.attempted == source.world.bundle.service.policy.sample_count
++
++
++def test_actual_arrival_is_learning_cut_and_survives_reopen(tmp_path: Path) -> None:
++    async def run() -> None:
++        async with labelled_world(tmp_path) as source:
++            before = await source.owner.advance()
++            assert before.reason == "LABEL_EXCHANGE_OBSERVATION_UNAVAILABLE"
++            assert source.reads == []
++            await mature(source)
++            result = await source.owner.advance()
++            assert result.reason is None
++            assert len(result.label_ids) == 4
++            entries = source.journal.replay()
++            published = tuple(
++                entry for entry in entries if isinstance(entry.record, OutcomeLabelRecordV2)
++            )
++            assert len(published) == 4
++            by_hash = {entry.record_hash: entry for entry in entries}
++            cuts: list[int] = []
++            expected: dict[tuple[str, int], int] = {}
++            for entry in published:
++                label = entry.record
++                assert isinstance(label, OutcomeLabelRecordV2)
++                assert read_entry(entry.line()) == entry
++                assert label.available.exchange_ms is not None
++                assert label.available.observation is not None
++                assert label.available.exchange_ms > label.ready_ms
++                assert label.evidence.completion_mono_ns <= label.available.observation.monotonic_ns
++                assert by_hash[label.prediction_record_hash].record in source.original.predictions
++                cuts.append(label.available.exchange_ms)
++                expected[label.subject_id, label.horizon_s] = label.available.exchange_ms
++            assert (
++                scored_join(entries, load_pack=source.packs.get, as_of_ms=min(cuts) - 1).rows == ()
++            )
++            joined = scored_join(entries, load_pack=source.packs.get, as_of_ms=max(cuts))
++            assert len(joined.rows) == 4
++            assert all(
++                row.row.resolved_ms == expected[row.prediction.prediction_id, row.cell.horizon_s]
++                for row in joined.rows
++            )
++            assert any(isinstance(entry.record, ScoreRecord) for entry in entries)
++            cell = joined.rows[0].cell
++            audit = reduce_original_calibration_records(
++                tuple(entry.line() for entry in entries),
++                (source.original.pack,),
++                expected_head_sha256=entries[-1].record_hash,
++                cell=cell,
++                cutoff_utc_ns=source.world.clock.now_utc_ns(),
++            )
++            assert len(audit.labels) == 4
++            for item in audit.labels:
++                variants = dict(item.facts)["recorded_variants"]
++                assert isinstance(variants, tuple)
++                for facts in variants:
++                    assert isinstance(facts, tuple)
++                    assert ("availability", "RECORDED") in facts
++            reads = tuple(source.reads)
++            score_lines = tuple(
++                entry.line() for entry in entries if isinstance(entry.record, ScoreRecord)
++            )
++            source.world.clock.advance_ns(10 * NS_PER_MS)
++            again = await source.owner.advance()
++            assert again.label_ids == again.record_hashes == ()
++            assert again.reason is None
++            assert tuple(source.reads) == reads
++            assert (
++                tuple(
++                    entry.line()
++                    for entry in source.journal.replay()
++                    if isinstance(entry.record, ScoreRecord)
++                )
++                == score_lines
++            )
++            saved = tuple(entry.line() for entry in published)
++        with BrainJournal.open(
++            tmp_path / "journal", source.world.clock, state_digest=provider_state_digest
++        ) as reopened:
++            assert (
++                tuple(
++                    entry.line()
++                    for entry in reopened.replay()
++                    if isinstance(entry.record, OutcomeLabelRecordV2)
++                )
++                == saved
++            )
++
++    asyncio.run(run())
++
++
++def test_legacy_label_stays_readable_with_unknown_learning_availability(tmp_path: Path) -> None:
++    async def run() -> None:
++        async with labelled_world(tmp_path) as source:
++            await mature(source)
++            await source.owner.advance()
++            entries = source.journal.replay()
++            published = next(
++                entry.record for entry in entries if isinstance(entry.record, OutcomeLabelRecordV2)
++            )
++            assert isinstance(published, OutcomeLabelRecordV2)
++            assert published.available.exchange_ms is not None
++            legacy = plan_labels(
++                source.original.entries,
++                load_pack=source.packs.get,
++                candles=lambda symbol, first, last: tuple(
++                    bar
++                    for bar in published.evidence.page.candles()
++                    if bar.symbol == symbol and first <= bar.open_time_ms < last
++                ),
++                now_ms=published.available.exchange_ms,
++                at_utc_ns=source.world.clock.now_utc_ns(),
++            )
++            # Explicit historical pure-kernel DATA. No V2 source time is inserted
++            # into a legacy record, and no label is appended to the actual owner.
++            sealed = list(source.original.entries)
++            for label in legacy:
++                sealed.append(JournalEntry.seal(sealed[-1].record_hash, label))
++            assert legacy
++            assert all(type(label) is OutcomeLabelRecord for label in legacy)
++            assert all(read_entry(entry.line()) == entry for entry in sealed)
++            assert (
++                scored_join(
++                    tuple(sealed),
++                    load_pack=source.packs.get,
++                    as_of_ms=published.available.exchange_ms,
++                ).rows
++                == ()
++            )
++            cell = (
++                scored_join(
++                    entries, load_pack=source.packs.get, as_of_ms=published.available.exchange_ms
++                )
++                .rows[0]
++                .cell
++            )
++            audit = reduce_original_calibration_records(
++                tuple(entry.line() for entry in sealed),
++                (source.original.pack,),
++                expected_head_sha256=sealed[-1].record_hash,
++                cell=cell,
++                cutoff_utc_ns=source.world.clock.now_utc_ns(),
++            )
++            assert len(audit.labels) == len(legacy)
++            for item in audit.labels:
++                variants = dict(item.facts)["recorded_variants"]
++                assert isinstance(variants, tuple)
++                for facts in variants:
++                    assert isinstance(facts, tuple)
++                    assert ("availability", "UNKNOWN") in facts
++                    assert ("available_ms", None) in facts
++
++    asyncio.run(run())
++
++
++def test_cancel_keeps_completed_labels_and_restarts_remaining_original_work(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def run() -> None:
++        async with labelled_world(tmp_path) as source:
++            await mature(source)
++            original = source.world.hub.label_klines_snapshot
++            entered, release = asyncio.Event(), asyncio.Event()
++            calls = 0
++
++            async def gated(symbol: str, *, end_ms: int, limit: int) -> tuple[KlinePage, int]:
++                nonlocal calls
++                calls += 1
++                if calls == 2:
++                    entered.set()
++                    await release.wait()
++                return await original(symbol, end_ms=end_ms, limit=limit)
++
++            monkeypatch.setattr(source.world.hub, "label_klines_snapshot", gated)
++            task = asyncio.create_task(source.owner.advance())
++            try:
++                await asyncio.wait_for(entered.wait(), WAIT_S)
++                assert len(source.owner.last_run.label_ids) == 0
++                first = tuple(
++                    entry
++                    for entry in source.journal.replay()
++                    if isinstance(entry.record, OutcomeLabelRecordV2)
++                )
++                assert len(first) == 1
++                task.cancel()
++                with pytest.raises(asyncio.CancelledError):
++                    await task
++                assert source.owner.last_run.record_hashes == (first[0].record_hash,)
++                assert source.owner.last_run.reason == "LABEL_CANCELLED"
++                release.set()
++                remaining = await source.owner.advance()
++                assert remaining.reason is None
++                assert len(remaining.label_ids) == 3
++                final = tuple(
++                    entry
++                    for entry in source.journal.replay()
++                    if isinstance(entry.record, OutcomeLabelRecordV2)
++                )
++                assert len(final) == 4
++                assert final[0] == first[0]
++                assert len(source.reads) == 4
++            finally:
++                release.set()
++                if not task.done():
++                    task.cancel()
++                await asyncio.gather(task, return_exceptions=True)
++
++    asyncio.run(run())

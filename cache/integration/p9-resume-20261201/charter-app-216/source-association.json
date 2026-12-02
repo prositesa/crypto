@@ -1,0 +1,44 @@
+{
+  "base_source": "21628cd084cc3c43ce98e1b7fb66dbbe2afcf8e5",
+  "claim_before_test": "f2fe681bd8258ce438521fa4ed034c0e67cf522e",
+  "control_source": "9534da489a210b408328f4f35a64aeda3dcf1c0e",
+  "tree": "e63fd90a451a371c1a98b1661bce07c1c1f7010a",
+  "branch": "codex/p9-core-charter-app-216",
+  "review_owner": "Root SAME integrated review 98a45",
+  "new_control": {
+    "path": "tests/unit/service/test_core_charter_app.py",
+    "sha256": "11c48b990ce29ac325dd660600cd003d37319ccb8bde27fd07b8a9f49c85e7ad",
+    "declared_cases": 2,
+    "execution": "UNRUN"
+  },
+  "unchanged_source_and_original17_leaf": {
+    "src/trader/adapters/base/sbox_verbs.py": "4b655c0fcde17438b080ba71e2bed11a7403db75009b4cef348cc40d03590e2e",
+    "src/trader/sys/service/sbox_channel.py": "0173dd7a84c8cdd22fc20b0ae39924d0f5acc271d97407e4ed577b4762338693",
+    "src/trader/sys/service/execution_bootstrap.py": "3c5fa7e146222839f8709ad69d0d39815b0e63ebc2f622ce7da54903b2257aed",
+    "src/trader/sys/service/app.py": "2af852f2667d08ca5d2ee66ddd9e6c41ec9d765f7f32f4219879dfdbfa1a76cd",
+    "tests/unit/service/test_core_charter_reader.py": "cca74cff31101017b6ced49ebef198382cf3c36f202ed1f25ac8e69ffb2ee405"
+  },
+  "product_src_diff_from_base": false,
+  "static": [
+    "compile(bytes)",
+    "Ruff check",
+    "Ruff format --check",
+    "normal strict mypy 1 file"
+  ],
+  "runtime_tests_run": false,
+  "native_authority": false,
+  "qualification": false,
+  "normal_sync_attempt": {
+    "session": 97252,
+    "result": "LOCK_HELD; existing lock preserved"
+  },
+  "unit_boundary": "Actual APP _start_brain, BrainService, ProductionExecutionBootstrap.reads, BrainServer, BrainRuntime, BrainJournal, PackStore, SettingsFile and BrainAdmin; typed synthetic charter digest only; no installed profile or protected bootstrap read.",
+  "assertions_unrun": [
+    "same bootstrap.reads bound before actual BrainService.start",
+    "no digest read during actual start",
+    "public ordinary Runtime.submit lazily reads at original monotonic deadline",
+    "missing session holds RUNNER_CONTEXT_UNAVAILABLE before AI debit/call",
+    "absent bootstrap has no reader/binder/fallback and CHARTER_OWNER_UNAVAILABLE",
+    "APP sole close retires actual file/socket/task owners; identical journal/pack/settings reopen; bootstrap separately reaped"
+  ]
+}

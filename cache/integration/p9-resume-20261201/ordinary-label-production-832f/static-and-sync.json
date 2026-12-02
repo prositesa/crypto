@@ -1,0 +1,83 @@
+{
+  "schema": "p9.ordinary-label.build-static.v1",
+  "source_pin": "832f5e0d1f715a32ea108764d2f15d7f8806509a",
+  "source_tree": "6db41314fb5581a691b8cac862e5ca0cf6574eb5",
+  "inventory_sha256": "baa50b1f9d44a727af99e5ed4c87439d38817987650aefa9c7913fcd693112a8",
+  "source_frozen": true,
+  "source_paths_unchanged_before_service_integration": true,
+  "checks": [
+    {
+      "name": "compile",
+      "files": 10,
+      "product_imports": false,
+      "exit": 0,
+      "output": "Compile PASS 10"
+    },
+    {
+      "name": "ruff",
+      "flags": "--no-cache",
+      "files": 10,
+      "exit": 0,
+      "output": "All checks passed!"
+    },
+    {
+      "name": "ruff format",
+      "flags": "--check",
+      "files": 10,
+      "exit": 0,
+      "output": "10 files already formatted"
+    },
+    {
+      "name": "mypy",
+      "session": 97086,
+      "flags": "--strict --follow-imports=normal --no-incremental",
+      "files": 10,
+      "exit": 0,
+      "output": "Success: no issues found in 10 source files"
+    }
+  ],
+  "git_remote": {
+    "branch": "codex/p9-ordinary-label-production",
+    "observed": "832f5e0d1f715a32ea108764d2f15d7f8806509a",
+    "verified": true
+  },
+  "sync": {
+    "command": "C:/Python314/python.exe -I scripts/sync_state.py sync",
+    "claim_session": 74933,
+    "claim_exit": 1,
+    "final_session": 77050,
+    "final_exit": 1,
+    "status": "LOCK_HELD",
+    "original_lock_preserved": true,
+    "cache_publication": "UNVERIFIED; no watcher or break-lock"
+  },
+  "linux_selector_proposal": {
+    "first_actual_caller": [
+      "tests/unit/service/test_brain_label_production.py::test_actual_market_wake_labels_closed_ordinary_forecasts_and_reopens",
+      "tests/unit/service/test_brain_label_publication.py",
+      "tests/unit/brain/test_baseline_records.py::test_reader10_retains_previous43_and_adds_only_four_baseline_pairs",
+      "tests/unit/brain/test_baseline_production.py::test_shared_closed_baseline_codecs_and_scalar_strictness"
+    ],
+    "affected_after_first_caller": [
+      "tests/unit/brain/test_labels.py",
+      "tests/unit/brain/test_original_timing_labels.py",
+      "tests/unit/brain/test_scores.py",
+      "tests/unit/brain/test_self_review.py",
+      "tests/unit/brain/test_provperf.py",
+      "tests/unit/brain/test_calibration_cohort.py",
+      "tests/unit/brain/test_daily_snapshots.py",
+      "tests/unit/brain/test_daily_pool_selection.py",
+      "tests/unit/brain/test_daily_pool_original.py",
+      "tests/unit/brain/test_daily_snapshot_original.py",
+      "tests/unit/service/test_brain_daily_snapshots.py",
+      "tests/unit/brain/test_records.py",
+      "tests/unit/brain/test_record_v2.py",
+      "tests/unit/brain/test_original_timing_records.py",
+      "tests/unit/brain/test_original_timing_consumers.py",
+      "tests/unit/brain/test_baseline_records.py",
+      "tests/unit/brain/test_baseline_production.py"
+    ],
+    "scope_note": "Root official import graph and actual service caller successor determine finalB/A scope; nohelperlaunch. V1learning fixtures may actualRED by correctedcontract; preserved until measured."
+  },
+  "limits": "No Linux/native/financial/phase acceptance; no new timer/queue/Hub/clock/parser; no paid/signin/credential use; same Root integrated review only."
+}

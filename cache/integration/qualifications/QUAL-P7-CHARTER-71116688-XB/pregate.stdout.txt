@@ -1,0 +1,9 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base 369d01161cd2a7743e6251191512f7e0f754c3f8 merge-base 369d01161, HEAD 711166885, 69 changed files (50 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-7111668853-9rdy1bl5
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=7111668853
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - stale pin tests/safebox/gate/test_peers.py:18: holds an earlier sha256 of src/trader_safebox/data/peers.toml (168ebf787d7b...), committed is d237a9a1e7ee...

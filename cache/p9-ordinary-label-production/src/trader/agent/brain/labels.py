@@ -214,6 +214,20 @@ def _is_this_label(existing: NativeOutcomeLabel, row: PredictionRecord, horizon_
     )
 
 
+def _todo(
+    cycle: _Cycle, journaled: dict[str, NativeOutcomeLabel]
+) -> tuple[tuple[PredictionRecord, int], ...]:
+    pending = []
+    for row in cycle.predictions:
+        for horizon_s in cycle.start.horizons_s:
+            existing = journaled.get(label_id_of(row.prediction_id, horizon_s, TARGET_VERSION))
+            if existing is None:
+                pending.append((row, horizon_s))
+            elif not _is_this_label(existing, row, horizon_s):
+                raise LabelRefusedError("LABEL_CONFLICT_REFUSED")
+    return tuple(pending)
+
+
 def _pack(start: _PolicyStart, load_pack: PackLoader) -> EvidencePack:
     """The START's original pack, revalidated and bound to it (as ``pool._cycle`` binds it)."""
     pack = load_pack(start.pack_sha256)
@@ -271,29 +285,26 @@ def label_subjects(
             raise LabelRefusedError("LABEL_PREDICTION_BINDING_REFUSED")
     subjects = []
     for cycle in _cycles(entries, load_pack):
+        todo = _todo(cycle, journaled)
+        if not todo:
+            continue
         pack = _pack(cycle.start, load_pack)
-        for row in cycle.predictions:
+        for row, horizon_s in todo:
             if row.as_of_exch_ms != pack.as_of_exch_ms:
                 raise LabelRefusedError("LABEL_PREDICTION_BINDING_REFUSED")
             facts = pack.facts_of(row.symbol)
             if facts is None or facts.stats is None:
                 continue
-            for horizon_s in cycle.start.horizons_s:
-                existing = journaled.get(label_id_of(row.prediction_id, horizon_s, TARGET_VERSION))
-                if existing is not None:
-                    if not _is_this_label(existing, row, horizon_s):
-                        raise LabelRefusedError("LABEL_CONFLICT_REFUSED")
-                    continue
-                target = DirectionTarget(
-                    as_of_ms=row.as_of_exch_ms,
-                    receipt_ms=row.receipt_exch_ms,
-                    recorded_ms=row.receipt_exch_ms,
-                    horizon_s=horizon_s,
-                    theta=_theta(facts.stats, horizon_s),
-                )
-                timing = direction_label(target, (), now, policy=policy)
-                if now >= timing.ready_ms:
-                    subjects.append(LabelSubject(row, hashes[row.prediction_id], facts, target))
+            target = DirectionTarget(
+                as_of_ms=row.as_of_exch_ms,
+                receipt_ms=row.receipt_exch_ms,
+                recorded_ms=row.receipt_exch_ms,
+                horizon_s=horizon_s,
+                theta=_theta(facts.stats, horizon_s),
+            )
+            timing = direction_label(target, (), now, policy=policy)
+            if now >= timing.ready_ms:
+                subjects.append(LabelSubject(row, hashes[row.prediction_id], facts, target))
     return tuple(
         sorted(subjects, key=lambda item: (item.prediction.prediction_id, item.target.horizon_s))
     )
@@ -382,14 +393,7 @@ def plan_labels(
     journaled = _journaled(entries)
     planned: list[tuple[str, int, OutcomeLabelRecord]] = []
     for cycle in _cycles(entries, load_pack):
-        todo: list[tuple[PredictionRecord, int]] = []
-        for row in cycle.predictions:
-            for horizon_s in cycle.start.horizons_s:
-                existing = journaled.get(label_id_of(row.prediction_id, horizon_s, TARGET_VERSION))
-                if existing is None:
-                    todo.append((row, horizon_s))
-                elif not _is_this_label(existing, row, horizon_s):
-                    raise LabelRefusedError("LABEL_CONFLICT_REFUSED")
+        todo = _todo(cycle, journaled)
         if not todo:
             continue
         pack = _pack(cycle.start, load_pack)

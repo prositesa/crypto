@@ -1,0 +1,63 @@
+--- base/tests/unit/learn/support/worlds.py
++++ ours/tests/unit/learn/support/worlds.py
+@@ -1,48 +1,34 @@
+ """Seeded synthetic dimensionless R worlds, never measured trade or account evidence.
+ 
+-Learning PLAN section 8 (Tests): entropy comes only from ``random.Random(seed).random()``, the
+-one method the Python ``random`` docs keep reproducible across versions for an integer seed.
+-Each (seed, trial, purpose) gets its own integer seed from SHA-256 of a fixed text, never from
+-Python ``hash()``. Only tests use NormalDist/float to draw Gaussian worlds; product arithmetic
+-stays Decimal, and every drawn value enters it as exact decimal text.
++Only tests use NormalDist/float to draw Gaussian worlds. Product arithmetic is Decimal.
++Entropy comes solely from the existing tested SplitMix64 streams. No Python random/state.
+ """
+ 
+-import hashlib
+-import random
+ from collections.abc import Iterator
+ from decimal import Decimal
+ from math import sqrt
+ from statistics import NormalDist
+ 
++from trader_domain.lab_rng import SplitMix64Stream
++
+ D = Decimal
+ _ZERO = D(0)
+ _ONE = D(1)
+ _NORMAL = NormalDist()
+-_NAMESPACE = "LE1-worlds-v2"
+-
+-
+-def stream_seed(seed: int, *, trial: str, purpose: str) -> int:
+-    """An integer seed of 256 bits from the canonical text; hash randomisation cannot reach it."""
+-    if type(seed) is not int or seed < 0 or not trial or not purpose:
+-        raise ValueError("a world stream needs a nonnegative integer seed, a trial and a purpose")
+-    text = f"{_NAMESPACE}|{seed}|{trial}|{purpose}".encode()
+-    return int.from_bytes(hashlib.sha256(text).digest(), "big")
+-
+-
+-def uniform(seed: int, *, trial: str, purpose: str) -> Iterator[float]:
+-    """Open-interval uniforms: the rare exact 0.0 of ``random()`` is redrawn, never clamped."""
+-    source = random.Random(stream_seed(seed, trial=trial, purpose=purpose))  # noqa: S311 -- seeded synthetic test world, never a key or an id
+-    while True:
+-        value = source.random()
+-        if value > 0:
+-            yield value
++_MANTISSA_BITS = 53
++_SHIFT_BITS = 64 - _MANTISSA_BITS
++_DENOMINATOR = (1 << _MANTISSA_BITS) + 2
+ 
+ 
+ def gaussian(
+     seed: int, *, trial: str, mean: Decimal = _ZERO, sd: Decimal = _ONE
+ ) -> Iterator[Decimal]:
++    stream = SplitMix64Stream.for_trial(
++        seed=seed, experiment="LE1-worlds-v1", trial=trial, purpose="gaussian"
++    )
+     location, scale = float(mean), float(sd)
+-    for u in uniform(seed, trial=trial, purpose="gaussian"):
++    while True:
++        u = ((stream.next_uint64() >> _SHIFT_BITS) + 1) / _DENOMINATOR
+         yield D(str(location + scale * _NORMAL.inv_cdf(u)))
+ 
+ 

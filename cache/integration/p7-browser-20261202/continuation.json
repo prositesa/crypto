@@ -1,34 +1,16 @@
 {
-  "schema": "p7.browser-continuation.v1",
-  "status": "PAUSED_USER_STOP_SYNC_ONLY",
-  "source": {
-    "head": "ebb6ac8121ef16be20882799cfc5ec938fc1dad1",
-    "tree": "5662b7d1fbc9eb5a0941e7d377dfa335a7ae6ea4",
-    "branch": "codex/p7-failed-4d-repairs-20261202",
-    "core_frozen_head": "4d557b50c8877b9fb0f4e526abec401102fe177e",
-    "main_merge": "f807ddfd16cf70a44d1637b12f59ab765a0d8738",
-    "repair_carrier_head": "c1d986626bf77afde70916f7acb8aeb5b7621b3d",
-    "repair_carrier_tree": "d6edfac1ec0c9e68a73687e64c2f0bd7e4613a38",
-    "current_main_in_repair": "a2a6aeca4836c168913cc368863bfd6670fcc36a",
-    "discussion_carrier_head": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
-    "discussion_carrier_tree": "e12b9d95941a71422c55a7f2f2ad43e664314c08",
-    "current_main_in_discussion": "1ed70fc8c5c821e822a874313d5d38be023065e1",
-    "failed_control_repair_head": "ebb6ac8121ef16be20882799cfc5ec938fc1dad1",
-    "failed_control_repair_tree": "5662b7d1fbc9eb5a0941e7d377dfa335a7ae6ea4",
-    "current_main_in_failed_control_repair": "f807ddfd16cf70a44d1637b12f59ab765a0d8738"
-  },
   "files": {
-    "scripts/linux_gate.py": {
-      "bytes": 554845,
-      "sha256": "4dc26f5d8a4afe3324cfc059733b19bfd65dd329aa7620e1ea4c826ed7c33d66"
+    "deps/profiles/portal-browser-amd64.json": {
+      "bytes": 121903,
+      "sha256": "11ca9756d5746ecd745a32698b67d07c0d6171625203316e4cf740a6fb03ebea"
     },
     "scripts/linux-browser-runner.Dockerfile": {
       "bytes": 5544,
       "sha256": "b240808a632adaa0dd7dcad6288d37815b91350e18f3ea8c1baa2c369cec1b86"
     },
-    "deps/profiles/portal-browser-amd64.json": {
-      "bytes": 121903,
-      "sha256": "11ca9756d5746ecd745a32698b67d07c0d6171625203316e4cf740a6fb03ebea"
+    "scripts/linux_gate.py": {
+      "bytes": 554845,
+      "sha256": "4dc26f5d8a4afe3324cfc059733b19bfd65dd329aa7620e1ea4c826ed7c33d66"
     },
     "tests/browser/__init__.py": {
       "bytes": 76,
@@ -47,738 +29,111 @@
       "sha256": "89977ff769b8467019cc1e6d0b793dc0e515ff5862c049fce48fcc23ad5ddd7c"
     }
   },
-  "static": {
-    "ruff": "PASS",
-    "format": "PASS",
-    "compile": "PASS",
-    "mypy_strict_normal_imports": "PASS",
-    "independent_source_review": "CLOSED0",
-    "browser_review_findings": {
-      "causal_DOM_busy_wait": "REPAIRED",
-      "partial_profile_pipe_birth": "REPAIRED",
-      "CDP_send_reply_one_deadline": "REPAIRED"
-    },
-    "dockerfile_embedded_child_sha256": "af0c5763ac537fdfaba4e74a925d596978a0004ce9a0148a6488123290ea1b2c"
-  },
-  "private_workflow_proposal": {
-    "canonical_changed": true,
-    "canonical_qualify_sha256": "20153fd6c0af90bf287eb1ed9e5d662265523c0221c3580eb98a37b856d51d8f",
-    "canonical_receipt_sha256": "bf337abeb6d2767d0816a61c4df461a1034d7568279da21bf94ae482a3b02148",
-    "files": {
-      "qualify.py": {
-        "bytes": 101557,
-        "sha256": "0228854ddffee5886a488e64d4f7e5ce1089a569ff4e0fce777389c7bc2236fc"
-      },
-      "run_with_receipt.py": {
-        "bytes": 44248,
-        "sha256": "0fe704f87faebe3dcdfe6e35750060f3d170bed5c72f7c6fe169087accfc9c0b"
-      },
-      "browser-workflow.patch": {
-        "bytes": 21508,
-        "sha256": "87077ab186cfefa23d1372e9b510f9266d665f01a0172118bfeae030c43f9e8f"
-      },
-      "manifest.json": {
-        "bytes": 2576,
-        "sha256": "52d15fdd38d7eaba2bfa85686222085c4720e0f7da58c13587a46c22c738007b"
-      },
-      "browser_workflow_harness.py": {
-        "bytes": 22861,
-        "sha256": "2c75db088f7e50afb8b4098ca079ab0f0bf86763d0d48e9e0ca4c66c484ff504"
-      }
-    },
-    "static_independent_review": "CLOSED0",
-    "linux_controller_controls": {
-      "status": "PASS",
-      "seconds": 7.761,
-      "simulated_gate_children": 25,
-      "actual_private_git": true,
-      "product_or_phase_accepted": false,
-      "result": "workflow-controls-linux/result.json",
-      "container_removed": true
-    },
-    "owner_adoption": "COMPLETE_ATOMIC_BEFORE_HASH_READBACK_SAME_REVIEWED_BYTES",
-    "adoption_record": "../p6-resume-20261130/browser-workflow-adoption-20261202/adoption.json",
-    "canonical_pregate_sha256": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634",
-    "current_owner_adoption_record": "../p6-resume-20261130/image-workflow-adoption-20261202/adoption.json",
-    "scope_adoption_record": "../p6-resume-20261130/browser-scope-adoption-20261202/adoption.json",
-    "scope_adoption_sha256": "71503db9cda204b06c0a21a78546189f20ced99229e7c935ee6774af49d3a111",
-    "scope_controller_result": "browser-pregate-scope-linux-controls/result.json",
-    "scope_controller_result_sha256": "2bf89dc0ca22de2f64873a7003b21d07886c3d8e60bab7ec538529625a025db3",
-    "scope_controller": "ACTUAL_LINUX_PASS9_NO_PRODUCT_OR_PHASE_CREDIT"
-  },
-  "runtime": {
-    "browser_image_built": true,
-    "browser_callbacks": "NOT_LAUNCHED_FIXTURE_ENABLE_ASSERTION",
-    "browser_sandbox_facts": "NOT_RUN",
-    "kernel_fact_scope": "held browser and one owned renderer, not portal-target PID or namespace-layer proof",
-    "core_qualification": "QUAL-P7-COMP-4D557-XB",
-    "core_state": "TERMINAL_RED",
-    "core_pregate": "GREEN",
-    "first_failure": {
-      "row": "GATE-SI5-05",
-      "kind": "BASELINE_RED",
-      "observed": "Sender.ready control ACK TimeoutError at original 5s before accept/Admission",
-      "underlying_broker_child_cause": "UNKNOWN",
-      "mutant_executed": false
-    },
-    "repair_qualification": "QUAL-P7-REPAIR-C1D986-XB",
-    "repair_state": "PREGATE_RED_NO_LINUX_LAUNCHED",
-    "offline_common_reproducibility": {
-      "state": "COMPLETE_BUILD_ONLY",
-      "proof_source": "46fbaa276c17cfdb3eafb24f4a56584941f48a55",
-      "result": "common-builder-proposal/two-build-run/result.json",
-      "archive_sha256": "38dd793c99f5a05e8340c8f60d7de484bf37390e5ba85ed011e4dd763879cfc3",
-      "native_installation_proved": false
-    },
-    "discussion_kernel": {
-      "source_sha256": "9b4e4952ea8c7dd4a7caa5e21ae9460da157a63c3326e8dc1f9dcbd2163b094f",
-      "test_only_fix_head": "060a8b204ca7723f80dc0fd1ec7f814f17ff6c01",
-      "static_source_review": "CLOSED0",
-      "full_pregate": "GREEN",
-      "runtime": "7083_B_TERMINAL_RED_REQUIRED_A10_UNRUN",
-      "original_binding": "ORIGINAL_D116_TAIL_OPTIONAL_SAME_JOURNAL_BINDING_SINGLE_FACTORY_SEED_IMPLEMENTED",
-      "private_consumer": "IMPLEMENTED_C0_CURRENT_REPAIRS_RUNTIME_UNRUN",
-      "shared_dto_wire_server": "CANDIDATE_RELEASED_IMPLEMENTED",
-      "strict_normal_mypy_blocker": null,
-      "review_findings": "CLOSED0_AFTER_QUERY_EMPTY_NOTICE_AND_SOURCE_FIXES",
-      "source_19_compact_pin": "f47c4be4c6c9635e54dace15bc7e9adedf3a693d820baf9f3d595e8cf130226d"
-    },
-    "repair_refusal": {
-      "cause": "historical closed P5 temporary fixture input hashes misclassified as current pins",
-      "fields": [
-        "final_workflow.measured_venue_fixture_delta.current_source_sha256",
-        "final_workflow.measured_venue_fixture_delta.repair.candidate_sha256"
-      ],
-      "historical_bytes_preserved": true,
-      "canonical_tool_edited": true,
-      "proposal": "historical-provenance fix adopted by RootP6 with original16Linuxcontrols; frozen oldRED preserved",
-      "archive_sha256": "64d0a6d208637cc0f163495812895cbc89ded50b27ac96bd69ce60680699229c",
-      "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
-      "owned_frozen_removed": true,
-      "candidate_source_sha256": "c38edf9e5d32175c431cd4e1f82ef3084dd34a8187320508deffb24f2b8ae773",
-      "controller_linux": {
-        "state": "PASS16",
-        "seconds": 13.654,
-        "result": "common-builder-proposal/p5-venue-pregate-linux-controls/result.json",
-        "container_removed": true,
-        "canonical_tool_changed": false,
-        "product_or_phase_qualification": false,
-        "owner_adoption": "COMPLETE_WITH_ORIGINAL_CONTROLLERS"
-      },
-      "canonical_adoption_owner": "ROOT_P6",
-      "canonical_tool_sha256": "c38edf9e5d32175c431cd4e1f82ef3084dd34a8187320508deffb24f2b8ae773"
-    },
-    "current_discussion_qualification": {
-      "label": "QUAL-P7-DISC-7083-XB",
-      "base": "46fbaa276c17cfdb3eafb24f4a56584941f48a55",
-      "official_pregate": "GREEN",
-      "B_required_paths": 62,
-      "A_required_paths": 10,
-      "B_state": "TERMINAL_RED",
-      "A_state": "NOT_RUN",
-      "source_held": false,
-      "ordinary_browser_folder_is_chromium_proof": false,
-      "known_failure_classes": [
-        "three_obsolete_portal_import_census_and_seam_controls",
-        "H2_midnight_source_fact_unknown",
-        "H5_cash_guard_mutation_stale_anchor_before_mutant",
-        "original_active_account_setup_before_AUTH_METHOD",
-        "new_discussion_fixture_missing_private_directory",
-        "current_original_default_reaper_cancel_fixture_cleanup"
-      ],
-      "outcomes": {
-        "passed": 6769,
-        "failed": 19,
-        "error": 1,
-        "deselected": 1
-      },
-      "archive_sha256": "e22b3a65a3906e22ea37c0575712004fa94196fc74e468fb1122095e84891760",
-      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
-      "owned_frozen_removed": true,
-      "old_inside21_repeat": 13,
-      "old_inside21_absent": 8,
-      "old_outside_scope70": "OPEN_RETAIN_ORIGINAL_RED",
-      "absence_is_pernode_pass": false
-    },
-    "core_terminal": {
-      "outcomes": {
-        "passed": 29312,
-        "failed": 90,
-        "error": 1,
-        "skipped": 1,
-        "deselected": 1
-      },
-      "source": "4d557b50c8877b9fb0f4e526abec401102fe177e",
-      "archive_sha256": "e546c656289c609ea2ee05292773675d21f93bfaae41dc7a725c0852cfc41cbf",
-      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
-      "owned_frozen_removed": true,
-      "raw_failed_error_rows": 91,
-      "outside_7083_B62_rows_open": 70,
-      "per_node_TLS_pass_proved": false
-    },
-    "failed_own2_repair": {
-      "source": "0adea596044f3675f57b472b1f839c05082e479c",
-      "static": "GREEN",
-      "linux": "NOT_RUN",
-      "tests_only": true,
-      "production_activation_semantics_unchanged": true,
-      "proposal": "../p7-components-20261201/own2-repairs-static-ctr4gcvu"
-    },
-    "portal_tripwire_repair": {
-      "source": "9089d3696989b84f6bdde3272d9347c7ba13a367",
-      "subject_sha256": "d0e4a8765588efba002b53533f620c69923d9abcc7e31d7c997c72bf3f7ab13a",
-      "static": "GREEN",
-      "integrated_review": "C0",
-      "linux": "NOT_RUN",
-      "report": "../p7-components-20261201/portal-tripwires-static-15sa_mei/result.json",
-      "actual_socket_capability_boundary": "PRESERVED"
-    },
-    "b11_mutations": {
-      "baseline_source": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
-      "baseline_label": "DIAG-P7-B11-7083-BASE-XB",
-      "baseline_passed": 4,
-      "killed_once": [
-        "csrf_200_instead_of_403",
-        "code_field_password_instead_of_text",
-        "dash_direct_runner_IMP1_AR_R01"
-      ],
-      "runner_failures": 2,
-      "associations": [
-        "b11-mutation-7083/csrf/association.json",
-        "b11-mutation-7083/code-password/association.json",
-        "b11-mutation-7083/direct-runner/association.json"
-      ],
-      "restored_source_commit": "1aee2d4b507d131e2f6048f0d8a19270941145fa",
-      "all_owned_product_paths_equal_baseline": true,
-      "ordinary_receipt_created": false,
-      "phase_accepted": false
-    },
-    "financial_successors": {
-      "status": "PARTIAL_APPLIED_STATIC_GREEN_LINUX_OPEN",
-      "owner": "ROOT_P6",
-      "offline_alignment_source": "aff6856cbc0fff265e2c7182c2086687e92d8bf9",
-      "offline_three_files_match_owner_raw": true,
-      "stale_risk_fixture_nodes_applied": 12,
-      "other_risk_nodes_open": 45,
-      "combined_static_report": "../p7-components-20261201/post-4d-repairs-static-8zgdt45x/result.json",
-      "combined_static_sha256": "bd416eccb8a155da94c0446ec9333eacfcd47dc047df2d5bcc5a68068135c299",
-      "rollback_user_risk_decision": false,
-      "linux": "NOT_RUN"
-    },
-    "discussion_fixture_repair": {
-      "measured_cause": "other-journal directory absent before original BrainJournal.open; ENOENT converted to JOURNAL_BROKEN",
-      "repair": "create actual owned0700 directory before open",
-      "fixture_sha256": "a62184ddd34dd4916c29e9a2d67d1e77799e94df8c79ec6b76728af09f71776c",
-      "static": "GREEN_C0",
-      "linux": "NOT_RUN",
-      "production_constructor_relaxed": false
-    },
-    "gate_si5_observed_trio": {
-      "source": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
-      "association": "../p7-components-20261201/gate-si5-05-7083-observed-junit/association.json",
-      "association_sha256": "796b853f8e15900d61d05541a82417da4c456d7c647d6c141df036022a208629",
-      "before": "PASS",
-      "mutant": "EXPECTED_DID_NOT_RAISE_FAILURE",
-      "after": "PASS",
-      "outer_qualification_terminal": "TERMINAL_RED_7083_EXACT_TRIO_ASSOCIATED",
-      "historical_4d_underlying_cause": "UNKNOWN"
-    },
-    "paper_repair": {
-      "status": "APPLIED_STATIC_GREEN_LINUX_UNRUN",
-      "prepared_nodes": 7,
-      "direct_nodes": 2,
-      "genuine_original_setup": "ACTIVE_S9_OWNED_STORE_NATIVE_SOURCE_FACTORY",
-      "h2": "TYPED_DIAGNOSTICS_ONLY",
-      "current_reaper_cleanup": "EXISTING_STATUS_CHANNEL_ADDED_ONLY",
-      "initial_state_import": "ORIGINAL_STARTED_DEFINITION_OWNER_NO_EXPORT_IGNORE",
-      "h5_row": "ONLY_CURRENT_UNIQUE_ANCHOR_AND_TWO_RAISES_TO_RETURN_REPLACEMENT",
-      "source_head": "d96f6937fcf9fd6ea5e400fccefc3db423a1699a",
-      "static_report": "../p7-components-20261201/paper-six-final-static-pr4mnub3/result.json",
-      "static_sha256": "c1143e92d93a0048962a0e3388fb3b75416394a4e17fd9897c5d92cdfa1d8ddf",
-      "original_mypy_red": "f54c5c882c742893f9d0fd74636adc89b2dd470d3fd42af7037cc27003c0ed1d",
-      "tenth": "APPLIED_ACTUAL_RESTORED_POSITIVE_AND_GENUINE_UNRESTORED_NEGATIVE_STATIC_GREEN_RUNTIME_UNRUN",
-      "source_acceptance": "NOT_CLAIMED"
-    },
-    "additional_unit_risk_proposals": {
-      "status": "APPLIED_STATIC_GREEN_RUNTIME_UNRUN",
-      "source_code_head": "13251842be190405daa535557ae93cbf77b8fab2",
-      "unit4_report": "../p7-components-20261201/unit4-static-z0jmuz_k/final-narrowed/result.json",
-      "unit4_sha256": "e4902d561dda5a96e07041d8cb506923e4be04018d17a87d46ec20dfe764ead7",
-      "native_validation_and_defaults50": "UNCHANGED",
-      "ordinary_variant": "ISINSTANCE_FOR_INIT_FIELD_API_ONLY_NO_PROVENANCE_FENCE"
-    },
-    "actual_browser_attempt": {
-      "label": "QUAL-P7-BROWSER-369D-XB",
-      "head": "369d01161cd2a7743e6251191512f7e0f754c3f8",
-      "state": "TERMINAL_RED_BEFORE_CHROMIUM",
-      "assigned_slot": 2,
-      "image_or_callbacks_proved": false,
-      "phase_accepted": false,
-      "pregate": "GREEN",
-      "archive_sha256": "b77637bb9b4ea3854a1dbd1c2ea962419094ed3f68fc64a945acf34ecee6ddfb",
-      "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
-      "owned_frozen_removed": true,
-      "failed": 1,
-      "companion_image": "sha256:be9cfc67342ddcf8f887e5d6c22ffdc7df68e948b5d6d814ec06f1af2e69ad44",
-      "locked_public_packages_validated": 151,
-      "first_blocker": "Second actual ENABLE is idempotent CURRENT; StatusOwnerData.connect demanded APPLIED before any Chromium launch",
-      "first_failure_fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574"
-    },
-    "paper_tenth_pair": {
-      "status": "APPLIED_STATIC_GREEN_RUNTIME_UNRUN",
-      "source_code_head": "13251842be190405daa535557ae93cbf77b8fab2",
-      "positive": "ACTUAL_RESTORED_WRITER_PREDECESSOR_CALC_FAILURE_AUDITED_NO_APPROVAL_RECEIPT_IDEMPOTENCE",
-      "negative": "ACTUAL_PRE_S9_UNRESTORED_HOLD_NO_DECISION_NO_RECEIPT",
-      "result": "paper-first-cause-proposal/tenth-owner-release/applied-d6841e6-static/result.json",
-      "sha256": "bcf5db1787fb071332fcd4004435c0fe2a1a72f7a4a3e0d2c5ecd4260e68387f"
-    },
-    "approval_diagnostic": {
-      "status": "CORRECT_HELPER_APPLIED_STATIC_GREEN_RUNTIME_UNRUN",
-      "result": "../p7-components-20261201/actual-prepared-diagnostic-static-ti0xhv25/final-no-added-raise/result.json",
-      "sha256": "6322e6f48e0994bb4af68c92756fb5210327f567c82302960c7af9a03f1479c7",
-      "actual_quality_probe_refusal_cause": "UNKNOWN",
-      "source_sha256": "188a57d0fe856a038b62e6faf70b1c4f291d46dd499b095c0da236b5a90630cc",
-      "actual_failed_site": "prepared positive helper2417 before metadata/FULL",
-      "unrelated_final_intake_assertion": "RESTORED"
-    },
-    "h2_diagnostic_utc_repair": {
-      "source_sha256": "6e4d43f2262ffa529056bd3097d3243acf799f0c757749f149967185d8baf86d",
-      "static_result_sha256": "9eb047a3b3082bda936693251439eb40ea0cdd05ed7e7fd2d250b92921307673",
-      "conversion": "independent86400*existinglocal1000000000NS",
-      "original_restore_oracle_calls_deadlines": "UNCHANGED",
-      "linux": "NOT_RUN"
-    },
-    "p5_row1612_controller": {
-      "candidate_sha256": "aa32d8f7e9807a124d04966744a3c4a3134b423287cb2165bfdb5d72e7f97ca8",
-      "combined_inputs_sha256": "e097948a74b516c6454b93f297dbf46f67eff06f4d638e47c9be5bd3dc0e0c30",
-      "status": "ACTUAL_LINUX20PASS_CANONICALLY_ADOPTED_BY_ROOT_P6",
-      "result": "common-builder-proposal/p5-row1612-enum-linux-controls/result.json",
-      "result_sha256": "def75bb9ac50fdefc4bd6687378bb7d2e97f485e2d0310ca22b69931d10895ae",
-      "prior_fail": "a83df88b336c45990e8803fd1be340187cd39e9506e1f7945b83c4cf3795b5dd",
-      "measured_fixture_repair": "sameheadactualStateStatus_RiskCode_NoTradeCode_sourceclosure",
-      "all_oracles": "UNCHANGED",
-      "canonical_pregate_still": "aa32d8f7e9807a124d04966744a3c4a3134b423287cb2165bfdb5d72e7f97ca8",
-      "phase_accepted": false,
-      "owner_adoption_record": "../p6-resume-20261130/p5-row1612-adoption-20261202/adoption.json"
-    },
-    "previous_browser_attempts": [
-      {
-        "label": "QUAL-P7-BROWSER-7ABC-XB",
-        "head": "7abc085399550d05d1abc8d9a9e1f357e488c44a",
-        "state": "PREGATE_RED_NO_LEG_IMAGE_OR_CALLBACK",
-        "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
-        "archive_sha256": "fbffd24df9bbf7809e8db4f71ec65bfdf769fd3cde8c3cbb4379d8425e00617d",
-        "owned_frozen_removed": true,
-        "blockers": [
-          "exact_historical_P5_paper_runtime_pin_field1612_missing_existing_policy_row",
-          "two_diagnostic_DAY_NS_subject_constant_uses"
-        ],
-        "phase_accepted": false
-      },
-      {
-        "label": "QUAL-P7-BROWSER-9B02-XB",
-        "head": "9b02d5ea10c396db9d8854ca7fe64c3fd5c1a9f7",
-        "state": "TERMINAL_PREGATE_RED_NO_LEG_IMAGE_OR_CALLBACK",
-        "archive_sha256": "ee9be9926bdc81e1acc6ccedd9b27bd7ea7ca8fbcc57f773df41758c80fdd35c",
-        "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
-        "owned_frozen_removed": true,
-        "blocker": "Inherited sync-test formatting; broader optional extras found by audit and source-selected to accepted main"
-      },
-      {
-        "label": "QUAL-P7-BROWSER-C8B9-XB",
-        "head": "c8b99a7849e3b73cd67b6541688464c1a681aa12",
-        "state": "BROWSER_CASE_TERMINALITY_OR_IDENTITY_UNPROVEN",
-        "assigned_slot": 2,
-        "image_or_callbacks_proved": false,
-        "phase_accepted": false,
-        "pregate": "GREEN",
-        "gate_exit": 3,
-        "archive_sha256": "7c97e64a283bfbb8bd166c2bfdbd5869aec7884176e2a5002013820d1d81ab44",
-        "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
-        "owned_frozen_removed": false,
-        "first_refusal": "Windows cross-API ctime mismatch before capture; public SHA/size exact, path and handle separately stable",
-        "first_cause": "browser-capture-ctime/first-cause.json",
-        "first_cause_sha256": "80e1aafc8306fb3ec84b65795c62256ddffdd5d3ba0ed4b6aeef1ec4a0e5ef5d",
-        "current_candidate": "browser-capture-ctime/source-proposal.json",
-        "current_candidate_sha256": "c39331407c4fea7d8c3d73a057796de840253e1c8f598856c2e72e837d64635b"
-      },
-      {
-        "label": "QUAL-P7-BROWSER-EE940-XB",
-        "head": "ee940219cee5ea12b4db53dc21059188c5ebc217",
-        "state": "TERMINAL_UNKNOWN_UNQUALIFIED_BUILD_APT_REFUSAL",
-        "assigned_slot": 2,
-        "image_or_callbacks_proved": false,
-        "phase_accepted": false,
-        "pregate": "GREEN",
-        "archive_sha256": "cdccd2d9495356d136a840de0d010b1063ec292063de5c5ef1597a432ff55e52",
-        "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
-        "owned_frozen_removed": false,
-        "capture_completed": true,
-        "first_error": "APT relative generated epoch StoreFilename before dpkg",
-        "first_cause": "browser-local-apt-acquisition/first-cause.json",
-        "first_cause_sha256": "b3e7b0ac624211ab706d59d450b3f3f94e325324fd4e0e2b7dc93da7d45d829c"
-      }
-    ],
-    "sync_source_selection": {
-      "result": "sync-source-selection-main176/result.json",
-      "result_sha256": "a00c1bb5f13926d041a5af604a681115ec454649eaa0540f0948cef0339b2e70",
-      "patch_sha256": "94d377163918f2ff926461e82a799bef1d272ed4cc129f89576afaaf387cfed5",
-      "accepted_main": "176e48d86e41e862e70ad34120a03ca5f92cb141",
-      "script_sha256": "9b61d5de629171f060a1fab25daca52867f38ff4a3f21489912d251a81220aa0",
-      "test_sha256": "f1ae810536df66e4e10d146dd2dd3935998ef022801c68495664f852e5987b7a",
-      "static": "COMPILE_RUFF_FORMAT_PASS",
-      "independent_review": "C0",
-      "canonical_watch_mutated": false,
-      "old_extras": "RETAINED_IN_GIT_NOT_QUALIFIED_BY_FORMAT_FIX"
-    },
-    "ntc_diagnostic": {
-      "source_sha256": "6b76805ae3e54f6e7b4f1dc0a4f3834bddd2a4ae2b2a5245cc365b51fd783285",
-      "result": "../p7-components-20261201/ntc-diagnostic-static-6ahs_t1x/final-formatted/result.json",
-      "result_sha256": "24cd19e9f0e94bcc6b89b6b470c909227274839383d2b82eb40e36d91a0a2cee",
-      "static": "COMPILE_RUFF_FORMAT_STRICT_NORMAL_MYPY_PASS",
-      "independent_review": "C0",
-      "scope": "LATEST_STORED_AFTER_SUBMIT_NOT_DECISION_BOUND",
-      "cause": "UNKNOWN",
-      "runtime": "UNRUN",
-      "original_assertion_timing_limits": "UNCHANGED"
-    },
-    "browser_capture_controls": {
-      "label": "QUAL-P7-CAPTURE-EE940-XB",
-      "base": "c8b99a7849e3b73cd67b6541688464c1a681aa12",
-      "state": "REQUIRED_A_B_GREEN",
-      "pregate": "GREEN",
-      "B_required_paths": 14,
-      "target": "x86",
-      "assigned_slot": 2,
-      "candidate_source_sha256": "63cc73b53f3af2bfdcb3aaca2a95d6f1280642d4e867df717e61041cf30c7fb5",
-      "direct_test_sha256": "66dcffca38e21244994f909f25b469bdfe2ce2d047286f7bcfceb5cf14168b44",
-      "integrated_review": "C0",
-      "runtime_accepted": "EXACT_CAPTURE_CONTROL_SCOPE_ONLY_NO_ACTUAL_CHROMIUM",
-      "B": {
-        "label": "QUAL-P7-CAPTURE-EE940-XB",
-        "passed": 3216,
-        "skip": 1,
-        "skip_scope": "router-only SI5 latency; not profile",
-        "state": "GREEN",
-        "archive_sha256": "be094ca83de45a7096bf21168e700b487a45d8443620678881fd97a01af87765",
-        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
-        "owned_frozen_removed": true,
-        "required_paths": [
-          "tests/architecture",
-          "tests/safebox/gate/test_si5c_system.py",
-          "tests/unit/scaffold/test_linux_browser_profile.py",
-          "tests/unit/scaffold/test_linux_cli_install_control.py",
-          "tests/unit/scaffold/test_linux_gate.py",
-          "tests/unit/scaffold/test_linux_gate_brain_composed.py",
-          "tests/unit/scaffold/test_linux_gate_precondition.py",
-          "tests/unit/scaffold/test_linux_gate_router.py",
-          "tests/unit/scaffold/test_linux_gate_serial.py",
-          "tests/unit/scaffold/test_linux_si9_root_control.py",
-          "tests/unit/scaffold/test_linux_trade_portal_control.py",
-          "tests/unit/scaffold/test_p6_native_capabilities.py",
-          "tests/unit/scaffold/test_p6_role_lock_preflight.py",
-          "tests/unit/scaffold/test_root_namespace_view.py"
-        ]
-      },
-      "A": {
-        "label": "QUAL-P7-CAPTURE-EE940-XA",
-        "passed": 27,
-        "skip": 0,
-        "skip_scope": null,
-        "state": "GREEN",
-        "archive_sha256": "bc4465196e1d756d4e9fec907c0aefd6b9425005b3cac4e4204f70594e42eabf",
-        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
-        "owned_frozen_removed": true,
-        "required_paths": [
-          "tests/unit/scaffold/test_linux_browser_profile.py"
-        ]
-      }
-    },
-    "outside7083_seven": {
-      "isolated_commit": "9d81d0d5e924a5260e5b9d02114da8faf7b4e1d4",
-      "branch": "codex/p7-outside-seven-20261202",
-      "proposal_manifest_sha256": "784c901f85237b39cb9876464552b023bd9d0143c9a1fe7ed88715c72cded049",
-      "applied_result": "../p7-components-20261201/outside7083-seven-applied-static-jykz46u4/result.json",
-      "applied_result_sha256": "a49f88e576c627e2bb8ec316a8d97fe8b4a3f5d3da04d556a2f2722475e5c772",
-      "static": "COMPILE_RUFF_FORMAT_STRICT_NORMAL_MYPY_PASS",
-      "runtime": "CURRENT_FULL_FOUR_MODULE_SCOPE_PASS484_THEN_CORRECTED_FULL_SCOPE_PASS511",
-      "integrated_to_browser_source": true,
-      "financial_source_changed": false,
-      "source_associated_outside70": 42,
-      "source_fact_oracle_open": 28,
-      "historical_runtime_failures": "ASSOCIATED_SEVEN_ONLY_OTHER_ROWS_REMAIN_OPEN",
-      "runtime_source": "369d01161cd2a7743e6251191512f7e0f754c3f8"
-    },
-    "publication_cancellation": {
-      "first_cause_report": "../p7-components-20261201/publication-cancellation-first-cause.json",
-      "first_cause_sha256": "1165bbf5d03d9890aa01157d1101a15267203efc6a437be4f60b25dd5ac55ee5",
-      "measured": "pending wait timeout before task.cancel; cleanup assertion masks first error; writer teardown timeout distinct",
-      "source_inference": "direct runtime fixture lacks current Store, actual task exception UNKNOWN",
-      "diagnostic_proposal_manifest_sha256": "bf66f9dd7cdf1a3e892d59047e173993dabf0cf7d5b19f04560c6a52c0c5f9ae",
-      "diagnostic_source_applied": false,
-      "cleanup_lifetime_fix": "NOT_CLAIMED",
-      "status": "OPEN_NO_TIMER_OR_PROTECTION_CHANGE",
-      "P8_original_task_witness_isolated_commit": "7456c4738db724dca3d869650dd9fa701327c609",
-      "actual_file_sha256": "74b49d35b79195f83748bdd9417c533b8795f87636f908784eff2a9377416a3b",
-      "actual_static_result_sha256": "f355f9ab373d6cea02ef19b2feaee9b239ef01adcc8150933bc5fb8804d0a6fa",
-      "witness_runtime": "UNRUN_NOT_IN_CURRENT_BROWSER_SOURCE",
-      "earlier_diagnostic_drafts": "UNAPPLIED_REJECTED_SHADOW_SIGNAL_NONQUALIFYING"
-    },
-    "local_apt_source": {
-      "Dockerfile_sha256": "60c6f01fefc53fc941596bf170cbe0a9dfecea2ab1b31e900a1335f9a06cd309",
-      "profile_sha256": "a83632be2fe47f9380d79fb967c4c76747cffff2889a0ee5c29d1f8f3b972eb2",
-      "embedded_child_sha256": "c2328a75a47c71d2953a4e545f157007cbd34c4fbd768f4c8bad17eac7040412",
-      "source_review": "C0",
-      "public_packages_parent_license_binaries_network_sandbox": "UNCHANGED",
-      "actual_build": "BUILT_VALIDATED_369D_BE9C_151_PACKAGES_NO_CHROMIUM_ACCEPTANCE"
-    },
-    "localapt_qualified_scope": {
-      "B": {
-        "label": "QUAL-P7-LOCALAPT-369D-SCOPE-XB",
-        "passed": 511,
-        "skips": 0,
-        "state": "GREEN",
-        "archive_sha256": "04b83c3ad21071fa2b2562f7e07a1e3d5a72ebf3b4dcfe963a551d9c44fda796",
-        "required_paths": [
-          "tests/unit/boundary/test_scope_kr_rule.py",
-          "tests/unit/risk/test_inputs.py",
-          "tests/unit/risk/test_paper_guard_source.py",
-          "tests/unit/risk/test_retry_observes_fresh.py",
-          "tests/unit/scaffold/test_linux_browser_profile.py"
-        ],
-        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
-        "owned_frozen_removed": true
-      },
-      "A": {
-        "label": "QUAL-P7-LOCALAPT-369D-SCOPE-XA",
-        "passed": 27,
-        "skips": 0,
-        "state": "GREEN",
-        "archive_sha256": "69815b99069a216480921ac6427e65bb787ffe3d7c08708f346b80330aa5da2a",
-        "required_paths": [
-          "tests/unit/scaffold/test_linux_browser_profile.py"
-        ],
-        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
-        "owned_frozen_removed": true
-      }
-    },
-    "localapt_prior_scope_gap": {
-      "label": "QUAL-P7-LOCALAPT-369D-XB",
-      "passed": 484,
-      "actual_required_paths": 4,
-      "missing_profile_consumer": true,
-      "archive_sha256": "0d72738eb0ca5216f111c9abcd172a1d0c6161b8a03c1a329a7b209d2cde4e43",
-      "preserved_not_relabelled": true
-    },
-    "native_target_authority": {
-      "state": "RESOLVED_BY_FRESH_DIRECT_USER_REPLY_TEST3",
-      "decision": "P7-NATIVE-TARGET-TEST3-20261202",
-      "native_target": "test3",
-      "pr": 261,
-      "main_merge": "f807ddfd16cf70a44d1637b12f59ab765a0d8738",
-      "main_tree": "7251d58f0fc7dd63ea0c4a41cb070acdeae0bec5",
-      "actual_readback_sha256": "5750345d139193a62af6cf3c97fe28662e3ba37c8de9c10ce64d7f5d84f3af0b",
-      "old_snapshot_authority_provenance_retained_sha256": "cec1ec080525bcd4776736415451c9a82b04774ed1941d962f4db6731d1a5423",
-      "shared_target": "P8 and other authorized users, one native job per physical target",
-      "historical_receipt_targets": "UNCHANGED_NEVER_RELABELLED",
-      "native_execution": "STILL_UNRUN_REQUIRES_SAME_HEAD_X86_PROOFS_CURRENT_CLOSED_SELECTOR_ADOPTION_AND_TARGET_AVAILABILITY",
-      "canonical_memory_note_sha256": "f17c209fa93f70e4aac7190269b612ff5e85e36a14f17e4950d02f14b32bac81"
-    },
-    "original_task_witness": {
-      "source_commit": "7456c4738db724dca3d869650dd9fa701327c609",
-      "integrated_into": "06c25b51ee3c3f80b1b2a54d27381181159e9bef",
-      "static_sha256": "f355f9ab373d6cea02ef19b2feaee9b239ef01adcc8150933bc5fb8804d0a6fa",
-      "actual_runtime": "UNRUN",
-      "effect": "Original completed-task exception observation only; retained wait, cancellation, results and cleanup unchanged"
-    },
-    "four_independent_math_inputs": {
-      "source_commit": "c4cde7599eb9e80943d18e5a3cca4421d5dd0166",
-      "integrated_into": "06c25b51ee3c3f80b1b2a54d27381181159e9bef",
-      "static_sha256": "2cc1f641f0f14f219e2bad07466be5998123640307a3bc7fc097bb5be6162f21",
-      "actual_runtime": "UNRUN",
-      "day_hard_overlap": "HELD_UNCHANGED"
-    },
-    "r10_complete_independent_oracle": {
-      "manifest_sha256": "a619cde20c6819edf689cf7f10de2f5d0965943cf2d042ad32a27dd8433c429b",
-      "calculator_sha256": "01e078724e67a39d07f7830092dcfe947cd8f86ebcaec176080d96c6b96611c9",
-      "historical_v1_v2_whole_bytes": "REPRODUCED",
-      "new_current_bytes": 4008,
-      "new_current_sha256": "c0aec070f4b19fc2bec1d0406b063f7d797926f21b848e74407aae2cd3f8ecfd",
-      "source_review": "SAME_INTEGRATED_INDEPENDENT_C0_PLUS_ROOT_P6_C0",
-      "tracked_current_edition": "APPLIED_SEPARATE_V3_AND_WHOLE_BYTE_CONSUMER",
-      "actual_linux_comparison": "INTERRUPTED_NO_ACCEPTANCE",
-      "actual_source_static": "GREEN",
-      "actual_source_static_sha256": "92dd974ec0c0b5a1a44fc3d17c112be35f5a94e0c0963cc824de7d19c8717967"
-    },
-    "ensure_enabled_fixture": {
-      "manifest_sha256": "b220e975885d390936314347d6f8e4d52b7dbe2bc9820589fb5cf22541f921c7",
-      "source_patch_sha256": "fa693a9a4daf153b85aa647df0da42e4c4bbd87390f7dc79d8ea87f9302c16ef",
-      "review_sha256": "1c175ba4051e5b3a0b8ecf5fbbdf37f18cdc156331722c71d760b7b03e74333a",
-      "actual_static_sha256": "c03341bdd3ef0294d47040a80540ef8f3c64ebe54ff783b4e088433bd6fd36c2",
-      "actual_runtime": "INTERRUPTED_NO_ACCEPTANCE",
-      "scope": "Actual transition APPLIED; same enabled owner digest/value CURRENT; genuine disabled drift/stale CAS refuse before any attempted SIGNIN_START; physical STATUS/canary remain required."
-    },
-    "current_repair_qualification": {
-      "label": "QUAL-P7-ENABLE-R10-158D-XB",
-      "head": "158da089350e8c680579f8ad526b37d43a4f9e7d",
-      "tree": "e9392c3b1549819bdc245c5a756e3f3940ddf201",
-      "base": "369d01161cd2a7743e6251191512f7e0f754c3f8",
-      "state": "USER_STOPPED_TERMINAL_NO_RESULT_UNQUALIFIED",
-      "slot": 2,
-      "source_held_until_actual_terminal": false,
-      "inputs_proof_sha256": "2788d88a6d53d11012dc037efebec0d9a8f073c5f1f9b5d6608673eb0be8b961",
-      "production_gate_profile_dependency_changes": false,
-      "phase_accepted": false,
-      "archive_sha256": "1b2cb274229df6ffe4bf7dc113057ac535a013808e4d5849223a3ef55485483b",
-      "original_qualifier_status": "TERMINALITY_OR_IDENTITY_UNPROVEN",
-      "original_receipt_state": "TERMINAL",
-      "gate_exit": 3,
-      "pytest_container_exit": 143,
-      "owned_container_absent": true,
-      "frozen_retained": true,
-      "node_outcomes": "UNPROVEN_INTERRUPTED"
-    }
-  },
-  "phase_accepted": false,
-  "remaining_work_pointer": "docs/evidence/phase-7/closure-plan.md",
-  "publication": {
-    "eligible_browser_wave": {
-      "ref": "9df9df19bd59870be92f20c8efd0bccffd81bf8c",
-      "count": 318,
-      "byte_verified": 318,
-      "settled_round": 601
-    },
-    "four_declared_public_artifacts": "POLICY_EXCLUDED_RETAINED_LOCAL",
-    "subsequent_controller_common_and_packet_updates": "THIRD104_AND_MANIFEST_PUBLISHED_AT86A5",
-    "later_round602": "git ls-tree timed out120s, cause unmeasured; new owner preserved",
-    "new_completed_cutoff": {
-      "manifest": "completed-evidence-cutoff-20261202.json",
-      "manifest_sha256": "0fe69d11c47face6ac94f4bfbac20384a6ecefca2e18792ef68adec543c69ecd",
-      "remote_ref": "9706a9621b8bf93f87657a1a6cd7d4b865afcaef",
-      "eligible_inputs": 43,
-      "verified_exact_inputs": 43,
-      "pending_inputs": 0,
-      "manifest_pending_separately": false,
-      "unchanged_previous_browser_wave": 318,
-      "excluded_policy_override": false,
-      "manifest_transport_verified": true
-    },
-    "p5_b11_completed_cutoff": {
-      "manifest": "completed-evidence-cutoff-p5-b11-20261202.json",
-      "manifest_sha256": "e6bbaea23aa16d82e779d94830335756d9155a708067f340a2d2aef6f431bfe8",
-      "remote_ref": "458e65770c68b40b80d69bb8dbbd38d26b51e2a1",
-      "eligible": 18,
-      "verified_exact": 18,
-      "manifest_transport_verified": true,
-      "pending": 0
-    },
-    "fourth_completed_cutoff": {
-      "manifest": "completed-evidence-cutoff-capture-c8b9-outside7083-20261202.json",
-      "manifest_sha256": "7d760c1b438dcf733c6ae8a9bc25895b64e30ad02c406d301d9aceec1deff3f3",
-      "origin": "348dff1d0ea86a04a0084cd85b65a4c70aefa4f8",
-      "inputs": 55,
-      "verified": 55,
-      "manifest_published": true
-    }
-  },
   "impact": {
+    "browser_companion": "Only the exact x86 B browser node selects the separate image; ordinary directory discovery uses the original image/spec. No default runner/ARM/locks changes.",
     "changed_inputs_vs_frozen_4d": [
       {
-        "status": "M",
-        "path": "deploy/router/README.md"
+        "path": "deploy/router/README.md",
+        "status": "M"
       },
       {
-        "status": "M",
-        "path": "deploy/router/live.json"
+        "path": "deploy/router/live.json",
+        "status": "M"
       },
       {
-        "status": "A",
-        "path": "deps/profiles/portal-browser-amd64.json"
+        "path": "deps/profiles/portal-browser-amd64.json",
+        "status": "A"
       },
       {
-        "status": "M",
-        "path": "docs/ARCHITECTURE.md"
+        "path": "docs/ARCHITECTURE.md",
+        "status": "M"
       },
       {
-        "status": "M",
-        "path": "docs/HANDOFF.md"
+        "path": "docs/HANDOFF.md",
+        "status": "M"
       },
       {
-        "status": "M",
-        "path": "docs/evidence/phase-7/closure-plan.md"
+        "path": "docs/evidence/phase-7/closure-plan.md",
+        "status": "M"
       },
       {
-        "status": "M",
-        "path": "docs/evidence/phase-7/exit-checks-proposed.md"
+        "path": "docs/evidence/phase-7/exit-checks-proposed.md",
+        "status": "M"
       },
       {
-        "status": "M",
-        "path": "docs/evidence/phase-7/openmausbot-reference.md"
+        "path": "docs/evidence/phase-7/openmausbot-reference.md",
+        "status": "M"
       },
       {
-        "status": "M",
-        "path": "docs/evidence/phase-7/report.md"
+        "path": "docs/evidence/phase-7/report.md",
+        "status": "M"
       },
       {
-        "status": "M",
-        "path": "docs/evidence/phase-7/shared-runtime-integration.md"
+        "path": "docs/evidence/phase-7/shared-runtime-integration.md",
+        "status": "M"
       },
       {
-        "status": "M",
-        "path": "docs/spec/RULES-PRECEDENCE.md"
+        "path": "docs/spec/RULES-PRECEDENCE.md",
+        "status": "M"
       },
       {
-        "status": "M",
-        "path": "docs/spec/operations.md"
+        "path": "docs/spec/operations.md",
+        "status": "M"
       },
       {
-        "status": "M",
-        "path": "docs/spec/readme-answers.md"
+        "path": "docs/spec/readme-answers.md",
+        "status": "M"
       },
       {
-        "status": "A",
-        "path": "scripts/linux-browser-runner.Dockerfile"
+        "path": "scripts/linux-browser-runner.Dockerfile",
+        "status": "A"
       },
       {
-        "status": "M",
-        "path": "scripts/linux_gate.py"
+        "path": "scripts/linux_gate.py",
+        "status": "M"
       },
       {
-        "status": "M",
-        "path": "scripts/public_market_recorder.py"
+        "path": "scripts/public_market_recorder.py",
+        "status": "M"
       },
       {
-        "status": "M",
-        "path": "src/trader/config/phase_gate.py"
+        "path": "src/trader/config/phase_gate.py",
+        "status": "M"
       },
       {
-        "status": "A",
-        "path": "tests/browser/__init__.py"
+        "path": "tests/browser/__init__.py",
+        "status": "A"
       },
       {
-        "status": "A",
-        "path": "tests/browser/cdp.py"
+        "path": "tests/browser/cdp.py",
+        "status": "A"
       },
       {
-        "status": "A",
-        "path": "tests/browser/portal_claude.py"
+        "path": "tests/browser/portal_claude.py",
+        "status": "A"
       },
       {
-        "status": "A",
-        "path": "tests/unit/config/test_phase_exit_dependencies.py"
+        "path": "tests/unit/config/test_phase_exit_dependencies.py",
+        "status": "A"
       },
       {
-        "status": "A",
-        "path": "tests/unit/scaffold/test_linux_browser_profile.py"
+        "path": "tests/unit/scaffold/test_linux_browser_profile.py",
+        "status": "A"
       },
       {
-        "status": "M",
-        "path": "tests/unit/scaffold/test_public_market_recorder.py"
+        "path": "tests/unit/scaffold/test_public_market_recorder.py",
+        "status": "M"
       },
       {
-        "status": "M",
-        "path": "tests/unit/scaffold/test_public_market_recorder_recovery.py"
+        "path": "tests/unit/scaffold/test_public_market_recorder_recovery.py",
+        "status": "M"
       }
+    ],
+    "dynamic_consumers": [
+      "Gate pytest recorder result and summary fields consumed by original receipts/archive/cleanup",
+      "Closed router selector rejection path, original native Engine/capability bodies unchanged",
+      "Dockerfile/profile/public artifact intake/signatures/packages/licenses/binary hashes",
+      "Original Core socket and shipped portal assets through actual browser callbacks"
     ],
     "gate_direct_test_importers": [
       "tests/unit/scaffold/test_root_namespace_view.py",
@@ -795,93 +150,763 @@
       "tests/unit/scaffold/test_linux_gate_serial.py",
       "tests/safebox/gate/test_si5c_system.py"
     ],
-    "browser_companion": "Only the exact x86 B browser node selects the separate image; ordinary directory discovery uses the original image/spec. No default runner/ARM/locks changes.",
-    "dynamic_consumers": [
-      "Gate pytest recorder result and summary fields consumed by original receipts/archive/cleanup",
-      "Closed router selector rejection path, original native Engine/capability bodies unchanged",
-      "Dockerfile/profile/public artifact intake/signatures/packages/licenses/binary hashes",
-      "Original Core socket and shipped portal assets through actual browser callbacks"
-    ],
     "inherited_current_main_inputs": [
       "PR257 phase_gate formal dependency API + its Linux tests, no changed live-lock result contract",
       "public_market_recorder.py + live release metadata + two direct tests from current main; no production deployment by P7"
     ],
+    "production_deployment": false,
     "required_followup": [
       "Official full pre-gate derives transitive/dynamic affected scope; this inventory alone is not runtime qualification",
       "Affected Gate/profile/scaffold Linux controls + private Git/CLI/receipt harness before workflow adoption",
       "Dedicated browser case remains a component proof and never supplies an ordinary pytest leg or Phase7 GREEN",
       "Reuse frozen4d only after actual terminal/source/evidence association; preserve its failures separately"
     ],
-    "sandbox_fact_limit": "One owned renderer additional seccomp filter; no claim of portal-target PID binding or namespace-layer proof",
-    "production_deployment": false
+    "sandbox_fact_limit": "One owned renderer additional seccomp filter; no claim of portal-target PID binding or namespace-layer proof"
   },
-  "updated_utc": "2026-12-02T10:06:50.334428+00:00",
-  "next_jobs_held": "USER STOP is in force. All helpers stopped; owned runtime jobs0. Code and pause record pushed/remote-verified at ebb6ac8121. Latest official sync89109 returned LOCK_HELD; keep the live shared watcher/foreign lock intact, no competing watcher or new development/review/tests/Linux/SSH. Completed eligible evidence and memory await publication by the official shared sync; no automatic task resume.",
+  "next_jobs_held": "User explicitly resumed full Phase7 closure on test2; docs-only PR268/main2423108 publishes the decision. Source/build work resumed, owned Linux0. P7 logical slot is lent to P6 until explicit return; no extra Linux/SSH/native launch and no stop of foreign work. Exact current source B then required A24 (including original A10) and actual browser/native still required. Direct versioned test fixture scope and fee/R11 owner coordination remain pending; no cast, ignore or source-output oracle. Historical interrupted158/noRESULT and every RED/UNKNOWN retain their original identity.",
+  "phase_accepted": false,
+  "private_workflow_proposal": {
+    "adoption_record": "../p6-resume-20261130/browser-workflow-adoption-20261202/adoption.json",
+    "canonical_changed": true,
+    "canonical_pregate_sha256": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634",
+    "canonical_qualify_sha256": "20153fd6c0af90bf287eb1ed9e5d662265523c0221c3580eb98a37b856d51d8f",
+    "canonical_receipt_sha256": "bf337abeb6d2767d0816a61c4df461a1034d7568279da21bf94ae482a3b02148",
+    "current_owner_adoption_record": "../p6-resume-20261130/image-workflow-adoption-20261202/adoption.json",
+    "files": {
+      "browser-workflow.patch": {
+        "bytes": 21508,
+        "sha256": "87077ab186cfefa23d1372e9b510f9266d665f01a0172118bfeae030c43f9e8f"
+      },
+      "browser_workflow_harness.py": {
+        "bytes": 22861,
+        "sha256": "2c75db088f7e50afb8b4098ca079ab0f0bf86763d0d48e9e0ca4c66c484ff504"
+      },
+      "manifest.json": {
+        "bytes": 2576,
+        "sha256": "52d15fdd38d7eaba2bfa85686222085c4720e0f7da58c13587a46c22c738007b"
+      },
+      "qualify.py": {
+        "bytes": 101557,
+        "sha256": "0228854ddffee5886a488e64d4f7e5ce1089a569ff4e0fce777389c7bc2236fc"
+      },
+      "run_with_receipt.py": {
+        "bytes": 44248,
+        "sha256": "0fe704f87faebe3dcdfe6e35750060f3d170bed5c72f7c6fe169087accfc9c0b"
+      }
+    },
+    "linux_controller_controls": {
+      "actual_private_git": true,
+      "container_removed": true,
+      "product_or_phase_accepted": false,
+      "result": "workflow-controls-linux/result.json",
+      "seconds": 7.761,
+      "simulated_gate_children": 25,
+      "status": "PASS"
+    },
+    "owner_adoption": "COMPLETE_ATOMIC_BEFORE_HASH_READBACK_SAME_REVIEWED_BYTES",
+    "scope_adoption_record": "../p6-resume-20261130/browser-scope-adoption-20261202/adoption.json",
+    "scope_adoption_sha256": "71503db9cda204b06c0a21a78546189f20ced99229e7c935ee6774af49d3a111",
+    "scope_controller": "ACTUAL_LINUX_PASS9_NO_PRODUCT_OR_PHASE_CREDIT",
+    "scope_controller_result": "browser-pregate-scope-linux-controls/result.json",
+    "scope_controller_result_sha256": "2bf89dc0ca22de2f64873a7003b21d07886c3d8e60bab7ec538529625a025db3",
+    "static_independent_review": "CLOSED0"
+  },
+  "publication": {
+    "eligible_browser_wave": {
+      "byte_verified": 318,
+      "count": 318,
+      "ref": "9df9df19bd59870be92f20c8efd0bccffd81bf8c",
+      "settled_round": 601
+    },
+    "four_declared_public_artifacts": "POLICY_EXCLUDED_RETAINED_LOCAL",
+    "fourth_completed_cutoff": {
+      "inputs": 55,
+      "manifest": "completed-evidence-cutoff-capture-c8b9-outside7083-20261202.json",
+      "manifest_published": true,
+      "manifest_sha256": "7d760c1b438dcf733c6ae8a9bc25895b64e30ad02c406d301d9aceec1deff3f3",
+      "origin": "348dff1d0ea86a04a0084cd85b65a4c70aefa4f8",
+      "verified": 55
+    },
+    "later_round602": "git ls-tree timed out120s, cause unmeasured; new owner preserved",
+    "new_completed_cutoff": {
+      "eligible_inputs": 43,
+      "excluded_policy_override": false,
+      "manifest": "completed-evidence-cutoff-20261202.json",
+      "manifest_pending_separately": false,
+      "manifest_sha256": "0fe69d11c47face6ac94f4bfbac20384a6ecefca2e18792ef68adec543c69ecd",
+      "manifest_transport_verified": true,
+      "pending_inputs": 0,
+      "remote_ref": "9706a9621b8bf93f87657a1a6cd7d4b865afcaef",
+      "unchanged_previous_browser_wave": 318,
+      "verified_exact_inputs": 43
+    },
+    "p5_b11_completed_cutoff": {
+      "eligible": 18,
+      "manifest": "completed-evidence-cutoff-p5-b11-20261202.json",
+      "manifest_sha256": "e6bbaea23aa16d82e779d94830335756d9155a708067f340a2d2aef6f431bfe8",
+      "manifest_transport_verified": true,
+      "pending": 0,
+      "remote_ref": "458e65770c68b40b80d69bb8dbbd38d26b51e2a1",
+      "verified_exact": 18
+    },
+    "subsequent_controller_common_and_packet_updates": "THIRD104_AND_MANIFEST_PUBLISHED_AT86A5"
+  },
+  "remaining_work_pointer": "docs/evidence/phase-7/closure-plan.md",
+  "runtime": {
+    "active_owned_linux_jobs": 0,
+    "actual_browser_attempt": {
+      "archive_sha256": "b77637bb9b4ea3854a1dbd1c2ea962419094ed3f68fc64a945acf34ecee6ddfb",
+      "assigned_slot": 2,
+      "companion_image": "sha256:be9cfc67342ddcf8f887e5d6c22ffdc7df68e948b5d6d814ec06f1af2e69ad44",
+      "failed": 1,
+      "first_blocker": "Second actual ENABLE is idempotent CURRENT; StatusOwnerData.connect demanded APPLIED before any Chromium launch",
+      "first_failure_fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "head": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+      "image_or_callbacks_proved": false,
+      "label": "QUAL-P7-BROWSER-369D-XB",
+      "locked_public_packages_validated": 151,
+      "owned_frozen_removed": true,
+      "phase_accepted": false,
+      "pregate": "GREEN",
+      "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "state": "TERMINAL_RED_BEFORE_CHROMIUM"
+    },
+    "additional_unit_risk_proposals": {
+      "native_validation_and_defaults50": "UNCHANGED",
+      "ordinary_variant": "ISINSTANCE_FOR_INIT_FIELD_API_ONLY_NO_PROVENANCE_FENCE",
+      "source_code_head": "13251842be190405daa535557ae93cbf77b8fab2",
+      "status": "APPLIED_STATIC_GREEN_RUNTIME_UNRUN",
+      "unit4_report": "../p7-components-20261201/unit4-static-z0jmuz_k/final-narrowed/result.json",
+      "unit4_sha256": "e4902d561dda5a96e07041d8cb506923e4be04018d17a87d46ec20dfe764ead7"
+    },
+    "approval_diagnostic": {
+      "actual_failed_site": "prepared positive helper2417 before metadata/FULL",
+      "actual_quality_probe_refusal_cause": "UNKNOWN",
+      "result": "../p7-components-20261201/actual-prepared-diagnostic-static-ti0xhv25/final-no-added-raise/result.json",
+      "sha256": "6322e6f48e0994bb4af68c92756fb5210327f567c82302960c7af9a03f1479c7",
+      "source_sha256": "188a57d0fe856a038b62e6faf70b1c4f291d46dd499b095c0da236b5a90630cc",
+      "status": "CORRECT_HELPER_APPLIED_STATIC_GREEN_RUNTIME_UNRUN",
+      "unrelated_final_intake_assertion": "RESTORED"
+    },
+    "b11_mutations": {
+      "all_owned_product_paths_equal_baseline": true,
+      "associations": [
+        "b11-mutation-7083/csrf/association.json",
+        "b11-mutation-7083/code-password/association.json",
+        "b11-mutation-7083/direct-runner/association.json"
+      ],
+      "baseline_label": "DIAG-P7-B11-7083-BASE-XB",
+      "baseline_passed": 4,
+      "baseline_source": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
+      "killed_once": [
+        "csrf_200_instead_of_403",
+        "code_field_password_instead_of_text",
+        "dash_direct_runner_IMP1_AR_R01"
+      ],
+      "ordinary_receipt_created": false,
+      "phase_accepted": false,
+      "restored_source_commit": "1aee2d4b507d131e2f6048f0d8a19270941145fa",
+      "runner_failures": 2
+    },
+    "browser_callbacks": "NOT_LAUNCHED_FIXTURE_ENABLE_ASSERTION",
+    "browser_capture_controls": {
+      "A": {
+        "archive_sha256": "bc4465196e1d756d4e9fec907c0aefd6b9425005b3cac4e4204f70594e42eabf",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "label": "QUAL-P7-CAPTURE-EE940-XA",
+        "owned_frozen_removed": true,
+        "passed": 27,
+        "required_paths": [
+          "tests/unit/scaffold/test_linux_browser_profile.py"
+        ],
+        "skip": 0,
+        "skip_scope": null,
+        "state": "GREEN"
+      },
+      "B": {
+        "archive_sha256": "be094ca83de45a7096bf21168e700b487a45d8443620678881fd97a01af87765",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "label": "QUAL-P7-CAPTURE-EE940-XB",
+        "owned_frozen_removed": true,
+        "passed": 3216,
+        "required_paths": [
+          "tests/architecture",
+          "tests/safebox/gate/test_si5c_system.py",
+          "tests/unit/scaffold/test_linux_browser_profile.py",
+          "tests/unit/scaffold/test_linux_cli_install_control.py",
+          "tests/unit/scaffold/test_linux_gate.py",
+          "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+          "tests/unit/scaffold/test_linux_gate_precondition.py",
+          "tests/unit/scaffold/test_linux_gate_router.py",
+          "tests/unit/scaffold/test_linux_gate_serial.py",
+          "tests/unit/scaffold/test_linux_si9_root_control.py",
+          "tests/unit/scaffold/test_linux_trade_portal_control.py",
+          "tests/unit/scaffold/test_p6_native_capabilities.py",
+          "tests/unit/scaffold/test_p6_role_lock_preflight.py",
+          "tests/unit/scaffold/test_root_namespace_view.py"
+        ],
+        "skip": 1,
+        "skip_scope": "router-only SI5 latency; not profile",
+        "state": "GREEN"
+      },
+      "B_required_paths": 14,
+      "assigned_slot": 2,
+      "base": "c8b99a7849e3b73cd67b6541688464c1a681aa12",
+      "candidate_source_sha256": "63cc73b53f3af2bfdcb3aaca2a95d6f1280642d4e867df717e61041cf30c7fb5",
+      "direct_test_sha256": "66dcffca38e21244994f909f25b469bdfe2ce2d047286f7bcfceb5cf14168b44",
+      "integrated_review": "C0",
+      "label": "QUAL-P7-CAPTURE-EE940-XB",
+      "pregate": "GREEN",
+      "runtime_accepted": "EXACT_CAPTURE_CONTROL_SCOPE_ONLY_NO_ACTUAL_CHROMIUM",
+      "state": "REQUIRED_A_B_GREEN",
+      "target": "x86"
+    },
+    "browser_image_built": true,
+    "browser_sandbox_facts": "NOT_RUN",
+    "core_pregate": "GREEN",
+    "core_qualification": "QUAL-P7-COMP-4D557-XB",
+    "core_state": "TERMINAL_RED",
+    "core_terminal": {
+      "archive_sha256": "e546c656289c609ea2ee05292773675d21f93bfaae41dc7a725c0852cfc41cbf",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "outcomes": {
+        "deselected": 1,
+        "error": 1,
+        "failed": 90,
+        "passed": 29312,
+        "skipped": 1
+      },
+      "outside_7083_B62_rows_open": 70,
+      "owned_frozen_removed": true,
+      "per_node_TLS_pass_proved": false,
+      "raw_failed_error_rows": 91,
+      "source": "4d557b50c8877b9fb0f4e526abec401102fe177e"
+    },
+    "current_discussion_qualification": {
+      "A_required_paths": 10,
+      "A_state": "NOT_RUN",
+      "B_required_paths": 62,
+      "B_state": "TERMINAL_RED",
+      "absence_is_pernode_pass": false,
+      "archive_sha256": "e22b3a65a3906e22ea37c0575712004fa94196fc74e468fb1122095e84891760",
+      "base": "46fbaa276c17cfdb3eafb24f4a56584941f48a55",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "known_failure_classes": [
+        "three_obsolete_portal_import_census_and_seam_controls",
+        "H2_midnight_source_fact_unknown",
+        "H5_cash_guard_mutation_stale_anchor_before_mutant",
+        "original_active_account_setup_before_AUTH_METHOD",
+        "new_discussion_fixture_missing_private_directory",
+        "current_original_default_reaper_cancel_fixture_cleanup"
+      ],
+      "label": "QUAL-P7-DISC-7083-XB",
+      "official_pregate": "GREEN",
+      "old_inside21_absent": 8,
+      "old_inside21_repeat": 13,
+      "old_outside_scope70": "OPEN_RETAIN_ORIGINAL_RED",
+      "ordinary_browser_folder_is_chromium_proof": false,
+      "outcomes": {
+        "deselected": 1,
+        "error": 1,
+        "failed": 19,
+        "passed": 6769
+      },
+      "owned_frozen_removed": true,
+      "source_held": false
+    },
+    "current_repair_qualification": {
+      "archive_sha256": "1b2cb274229df6ffe4bf7dc113057ac535a013808e4d5849223a3ef55485483b",
+      "base": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+      "frozen_retained": true,
+      "gate_exit": 3,
+      "head": "158da089350e8c680579f8ad526b37d43a4f9e7d",
+      "inputs_proof_sha256": "2788d88a6d53d11012dc037efebec0d9a8f073c5f1f9b5d6608673eb0be8b961",
+      "label": "QUAL-P7-ENABLE-R10-158D-XB",
+      "node_outcomes": "UNPROVEN_INTERRUPTED",
+      "original_qualifier_status": "TERMINALITY_OR_IDENTITY_UNPROVEN",
+      "original_receipt_state": "TERMINAL",
+      "owned_container_absent": true,
+      "phase_accepted": false,
+      "production_gate_profile_dependency_changes": false,
+      "pytest_container_exit": 143,
+      "slot": 2,
+      "source_held_until_actual_terminal": false,
+      "state": "USER_STOPPED_TERMINAL_NO_RESULT_UNQUALIFIED",
+      "tree": "e9392c3b1549819bdc245c5a756e3f3940ddf201"
+    },
+    "discussion_fixture_repair": {
+      "fixture_sha256": "a62184ddd34dd4916c29e9a2d67d1e77799e94df8c79ec6b76728af09f71776c",
+      "linux": "NOT_RUN",
+      "measured_cause": "other-journal directory absent before original BrainJournal.open; ENOENT converted to JOURNAL_BROKEN",
+      "production_constructor_relaxed": false,
+      "repair": "create actual owned0700 directory before open",
+      "static": "GREEN_C0"
+    },
+    "discussion_kernel": {
+      "full_pregate": "GREEN",
+      "original_binding": "ORIGINAL_D116_TAIL_OPTIONAL_SAME_JOURNAL_BINDING_SINGLE_FACTORY_SEED_IMPLEMENTED",
+      "private_consumer": "IMPLEMENTED_C0_CURRENT_REPAIRS_RUNTIME_UNRUN",
+      "review_findings": "CLOSED0_AFTER_QUERY_EMPTY_NOTICE_AND_SOURCE_FIXES",
+      "runtime": "7083_B_TERMINAL_RED_REQUIRED_A10_UNRUN",
+      "shared_dto_wire_server": "CANDIDATE_RELEASED_IMPLEMENTED",
+      "source_19_compact_pin": "f47c4be4c6c9635e54dace15bc7e9adedf3a693d820baf9f3d595e8cf130226d",
+      "source_sha256": "9b4e4952ea8c7dd4a7caa5e21ae9460da157a63c3326e8dc1f9dcbd2163b094f",
+      "static_source_review": "CLOSED0",
+      "strict_normal_mypy_blocker": null,
+      "test_only_fix_head": "060a8b204ca7723f80dc0fd1ec7f814f17ff6c01"
+    },
+    "ensure_enabled_fixture": {
+      "actual_runtime": "INTERRUPTED_NO_ACCEPTANCE",
+      "actual_static_sha256": "c03341bdd3ef0294d47040a80540ef8f3c64ebe54ff783b4e088433bd6fd36c2",
+      "manifest_sha256": "b220e975885d390936314347d6f8e4d52b7dbe2bc9820589fb5cf22541f921c7",
+      "review_sha256": "1c175ba4051e5b3a0b8ecf5fbbdf37f18cdc156331722c71d760b7b03e74333a",
+      "scope": "Actual transition APPLIED; same enabled owner digest/value CURRENT; genuine disabled drift/stale CAS refuse before any attempted SIGNIN_START; physical STATUS/canary remain required.",
+      "source_patch_sha256": "fa693a9a4daf153b85aa647df0da42e4c4bbd87390f7dc79d8ea87f9302c16ef"
+    },
+    "executable_charter": {
+      "actual_strict_normal_source_mypy": "PASS36",
+      "async_control_static": "PASS1",
+      "current_head": "42b48d359f6abe1a56161b8df9216d15efd1e907",
+      "implementation_commit": "c0a18d86505644905dfbb6a60d40b46dacf9684e",
+      "native_proved": false,
+      "original_binding_control_static": "RED3_LEGACY_IMPORTER_ANNOTATIONS_ONLY",
+      "package_build": "../p7-components-20261201/charter-product-integration-ecefe7-proposal/package-build-42b48d35/build.json",
+      "package_bytes": 4746376,
+      "package_sha256": "c0b019ff61b7a50cdc77e8c0292b15d4c31e49d0be0f9386899586382e7c902b",
+      "packaged_changed_entries_exact": 37,
+      "probe_v1_preserved": true,
+      "review_sha256": "8ac7eb7599035577654f49bc38091c29e2c5ef445cbd7ffb0cbf5da8be3cabaa",
+      "runtime": "UNRUN",
+      "same_verified_store_core_reader_native_expected_sha": true,
+      "source_paths": 41,
+      "source_review": "STATIC_CLOSED0"
+    },
+    "failed_own2_repair": {
+      "linux": "NOT_RUN",
+      "production_activation_semantics_unchanged": true,
+      "proposal": "../p7-components-20261201/own2-repairs-static-ctr4gcvu",
+      "source": "0adea596044f3675f57b472b1f839c05082e479c",
+      "static": "GREEN",
+      "tests_only": true
+    },
+    "financial_successors": {
+      "combined_static_report": "../p7-components-20261201/post-4d-repairs-static-8zgdt45x/result.json",
+      "combined_static_sha256": "bd416eccb8a155da94c0446ec9333eacfcd47dc047df2d5bcc5a68068135c299",
+      "linux": "NOT_RUN",
+      "offline_alignment_source": "aff6856cbc0fff265e2c7182c2086687e92d8bf9",
+      "offline_three_files_match_owner_raw": true,
+      "other_risk_nodes_open": 45,
+      "owner": "ROOT_P6",
+      "rollback_user_risk_decision": false,
+      "stale_risk_fixture_nodes_applied": 12,
+      "status": "PARTIAL_APPLIED_STATIC_GREEN_LINUX_OPEN"
+    },
+    "first_failure": {
+      "kind": "BASELINE_RED",
+      "mutant_executed": false,
+      "observed": "Sender.ready control ACK TimeoutError at original 5s before accept/Admission",
+      "row": "GATE-SI5-05",
+      "underlying_broker_child_cause": "UNKNOWN"
+    },
+    "four_independent_math_inputs": {
+      "actual_runtime": "UNRUN",
+      "day_hard_overlap": "HELD_UNCHANGED",
+      "integrated_into": "06c25b51ee3c3f80b1b2a54d27381181159e9bef",
+      "source_commit": "c4cde7599eb9e80943d18e5a3cca4421d5dd0166",
+      "static_sha256": "2cc1f641f0f14f219e2bad07466be5998123640307a3bc7fc097bb5be6162f21"
+    },
+    "future_native_target": "test2",
+    "gate_si5_observed_trio": {
+      "after": "PASS",
+      "association": "../p7-components-20261201/gate-si5-05-7083-observed-junit/association.json",
+      "association_sha256": "796b853f8e15900d61d05541a82417da4c456d7c647d6c141df036022a208629",
+      "before": "PASS",
+      "historical_4d_underlying_cause": "UNKNOWN",
+      "mutant": "EXPECTED_DID_NOT_RAISE_FAILURE",
+      "outer_qualification_terminal": "TERMINAL_RED_7083_EXACT_TRIO_ASSOCIATED",
+      "source": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9"
+    },
+    "h2_diagnostic_utc_repair": {
+      "conversion": "independent86400*existinglocal1000000000NS",
+      "linux": "NOT_RUN",
+      "original_restore_oracle_calls_deadlines": "UNCHANGED",
+      "source_sha256": "6e4d43f2262ffa529056bd3097d3243acf799f0c757749f149967185d8baf86d",
+      "static_result_sha256": "9eb047a3b3082bda936693251439eb40ea0cdd05ed7e7fd2d250b92921307673"
+    },
+    "kernel_fact_scope": "held browser and one owned renderer, not portal-target PID or namespace-layer proof",
+    "local_apt_source": {
+      "Dockerfile_sha256": "60c6f01fefc53fc941596bf170cbe0a9dfecea2ab1b31e900a1335f9a06cd309",
+      "actual_build": "BUILT_VALIDATED_369D_BE9C_151_PACKAGES_NO_CHROMIUM_ACCEPTANCE",
+      "embedded_child_sha256": "c2328a75a47c71d2953a4e545f157007cbd34c4fbd768f4c8bad17eac7040412",
+      "profile_sha256": "a83632be2fe47f9380d79fb967c4c76747cffff2889a0ee5c29d1f8f3b972eb2",
+      "public_packages_parent_license_binaries_network_sandbox": "UNCHANGED",
+      "source_review": "C0"
+    },
+    "localapt_prior_scope_gap": {
+      "actual_required_paths": 4,
+      "archive_sha256": "0d72738eb0ca5216f111c9abcd172a1d0c6161b8a03c1a329a7b209d2cde4e43",
+      "label": "QUAL-P7-LOCALAPT-369D-XB",
+      "missing_profile_consumer": true,
+      "passed": 484,
+      "preserved_not_relabelled": true
+    },
+    "localapt_qualified_scope": {
+      "A": {
+        "archive_sha256": "69815b99069a216480921ac6427e65bb787ffe3d7c08708f346b80330aa5da2a",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "label": "QUAL-P7-LOCALAPT-369D-SCOPE-XA",
+        "owned_frozen_removed": true,
+        "passed": 27,
+        "required_paths": [
+          "tests/unit/scaffold/test_linux_browser_profile.py"
+        ],
+        "skips": 0,
+        "state": "GREEN"
+      },
+      "B": {
+        "archive_sha256": "04b83c3ad21071fa2b2562f7e07a1e3d5a72ebf3b4dcfe963a551d9c44fda796",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "label": "QUAL-P7-LOCALAPT-369D-SCOPE-XB",
+        "owned_frozen_removed": true,
+        "passed": 511,
+        "required_paths": [
+          "tests/unit/boundary/test_scope_kr_rule.py",
+          "tests/unit/risk/test_inputs.py",
+          "tests/unit/risk/test_paper_guard_source.py",
+          "tests/unit/risk/test_retry_observes_fresh.py",
+          "tests/unit/scaffold/test_linux_browser_profile.py"
+        ],
+        "skips": 0,
+        "state": "GREEN"
+      }
+    },
+    "native_target_authority": {
+      "actual_readback_sha256": "5750345d139193a62af6cf3c97fe28662e3ba37c8de9c10ce64d7f5d84f3af0b",
+      "canonical_memory_note_sha256": "f17c209fa93f70e4aac7190269b612ff5e85e36a14f17e4950d02f14b32bac81",
+      "decision": "P7-NATIVE-TARGET-TEST3-20261202",
+      "historical_receipt_targets": "UNCHANGED_NEVER_RELABELLED",
+      "main_merge": "f807ddfd16cf70a44d1637b12f59ab765a0d8738",
+      "main_tree": "7251d58f0fc7dd63ea0c4a41cb070acdeae0bec5",
+      "native_execution": "STILL_UNRUN_REQUIRES_SAME_HEAD_X86_PROOFS_CURRENT_CLOSED_SELECTOR_ADOPTION_AND_TARGET_AVAILABILITY",
+      "native_target": "test3",
+      "old_snapshot_authority_provenance_retained_sha256": "cec1ec080525bcd4776736415451c9a82b04774ed1941d962f4db6731d1a5423",
+      "pr": 261,
+      "shared_target": "P8 and other authorized users, one native job per physical target",
+      "state": "RESOLVED_BY_FRESH_DIRECT_USER_REPLY_TEST3"
+    },
+    "ntc_diagnostic": {
+      "cause": "UNKNOWN",
+      "independent_review": "C0",
+      "original_assertion_timing_limits": "UNCHANGED",
+      "result": "../p7-components-20261201/ntc-diagnostic-static-6ahs_t1x/final-formatted/result.json",
+      "result_sha256": "24cd19e9f0e94bcc6b89b6b470c909227274839383d2b82eb40e36d91a0a2cee",
+      "runtime": "UNRUN",
+      "scope": "LATEST_STORED_AFTER_SUBMIT_NOT_DECISION_BOUND",
+      "source_sha256": "6b76805ae3e54f6e7b4f1dc0a4f3834bddd2a4ae2b2a5245cc365b51fd783285",
+      "static": "COMPILE_RUFF_FORMAT_STRICT_NORMAL_MYPY_PASS"
+    },
+    "offline_common_reproducibility": {
+      "archive_sha256": "38dd793c99f5a05e8340c8f60d7de484bf37390e5ba85ed011e4dd763879cfc3",
+      "native_installation_proved": false,
+      "proof_source": "46fbaa276c17cfdb3eafb24f4a56584941f48a55",
+      "result": "common-builder-proposal/two-build-run/result.json",
+      "state": "COMPLETE_BUILD_ONLY"
+    },
+    "original_task_witness": {
+      "actual_runtime": "UNRUN",
+      "effect": "Original completed-task exception observation only; retained wait, cancellation, results and cleanup unchanged",
+      "integrated_into": "06c25b51ee3c3f80b1b2a54d27381181159e9bef",
+      "source_commit": "7456c4738db724dca3d869650dd9fa701327c609",
+      "static_sha256": "f355f9ab373d6cea02ef19b2feaee9b239ef01adcc8150933bc5fb8804d0a6fa"
+    },
+    "outside7083_seven": {
+      "applied_result": "../p7-components-20261201/outside7083-seven-applied-static-jykz46u4/result.json",
+      "applied_result_sha256": "a49f88e576c627e2bb8ec316a8d97fe8b4a3f5d3da04d556a2f2722475e5c772",
+      "branch": "codex/p7-outside-seven-20261202",
+      "financial_source_changed": false,
+      "historical_runtime_failures": "ASSOCIATED_SEVEN_ONLY_OTHER_ROWS_REMAIN_OPEN",
+      "integrated_to_browser_source": true,
+      "isolated_commit": "9d81d0d5e924a5260e5b9d02114da8faf7b4e1d4",
+      "proposal_manifest_sha256": "784c901f85237b39cb9876464552b023bd9d0143c9a1fe7ed88715c72cded049",
+      "runtime": "CURRENT_FULL_FOUR_MODULE_SCOPE_PASS484_THEN_CORRECTED_FULL_SCOPE_PASS511",
+      "runtime_source": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+      "source_associated_outside70": 42,
+      "source_fact_oracle_open": 28,
+      "static": "COMPILE_RUFF_FORMAT_STRICT_NORMAL_MYPY_PASS"
+    },
+    "p5_row1612_controller": {
+      "all_oracles": "UNCHANGED",
+      "candidate_sha256": "aa32d8f7e9807a124d04966744a3c4a3134b423287cb2165bfdb5d72e7f97ca8",
+      "canonical_pregate_still": "aa32d8f7e9807a124d04966744a3c4a3134b423287cb2165bfdb5d72e7f97ca8",
+      "combined_inputs_sha256": "e097948a74b516c6454b93f297dbf46f67eff06f4d638e47c9be5bd3dc0e0c30",
+      "measured_fixture_repair": "sameheadactualStateStatus_RiskCode_NoTradeCode_sourceclosure",
+      "owner_adoption_record": "../p6-resume-20261130/p5-row1612-adoption-20261202/adoption.json",
+      "phase_accepted": false,
+      "prior_fail": "a83df88b336c45990e8803fd1be340187cd39e9506e1f7945b83c4cf3795b5dd",
+      "result": "common-builder-proposal/p5-row1612-enum-linux-controls/result.json",
+      "result_sha256": "def75bb9ac50fdefc4bd6687378bb7d2e97f485e2d0310ca22b69931d10895ae",
+      "status": "ACTUAL_LINUX20PASS_CANONICALLY_ADOPTED_BY_ROOT_P6"
+    },
+    "paper_repair": {
+      "current_reaper_cleanup": "EXISTING_STATUS_CHANNEL_ADDED_ONLY",
+      "direct_nodes": 2,
+      "genuine_original_setup": "ACTIVE_S9_OWNED_STORE_NATIVE_SOURCE_FACTORY",
+      "h2": "TYPED_DIAGNOSTICS_ONLY",
+      "h5_row": "ONLY_CURRENT_UNIQUE_ANCHOR_AND_TWO_RAISES_TO_RETURN_REPLACEMENT",
+      "initial_state_import": "ORIGINAL_STARTED_DEFINITION_OWNER_NO_EXPORT_IGNORE",
+      "original_mypy_red": "f54c5c882c742893f9d0fd74636adc89b2dd470d3fd42af7037cc27003c0ed1d",
+      "prepared_nodes": 7,
+      "source_acceptance": "NOT_CLAIMED",
+      "source_head": "d96f6937fcf9fd6ea5e400fccefc3db423a1699a",
+      "static_report": "../p7-components-20261201/paper-six-final-static-pr4mnub3/result.json",
+      "static_sha256": "c1143e92d93a0048962a0e3388fb3b75416394a4e17fd9897c5d92cdfa1d8ddf",
+      "status": "APPLIED_STATIC_GREEN_LINUX_UNRUN",
+      "tenth": "APPLIED_ACTUAL_RESTORED_POSITIVE_AND_GENUINE_UNRESTORED_NEGATIVE_STATIC_GREEN_RUNTIME_UNRUN"
+    },
+    "paper_tenth_pair": {
+      "negative": "ACTUAL_PRE_S9_UNRESTORED_HOLD_NO_DECISION_NO_RECEIPT",
+      "positive": "ACTUAL_RESTORED_WRITER_PREDECESSOR_CALC_FAILURE_AUDITED_NO_APPROVAL_RECEIPT_IDEMPOTENCE",
+      "result": "paper-first-cause-proposal/tenth-owner-release/applied-d6841e6-static/result.json",
+      "sha256": "bcf5db1787fb071332fcd4004435c0fe2a1a72f7a4a3e0d2c5ecd4260e68387f",
+      "source_code_head": "13251842be190405daa535557ae93cbf77b8fab2",
+      "status": "APPLIED_STATIC_GREEN_RUNTIME_UNRUN"
+    },
+    "portal_tripwire_repair": {
+      "actual_socket_capability_boundary": "PRESERVED",
+      "integrated_review": "C0",
+      "linux": "NOT_RUN",
+      "report": "../p7-components-20261201/portal-tripwires-static-15sa_mei/result.json",
+      "source": "9089d3696989b84f6bdde3272d9347c7ba13a367",
+      "static": "GREEN",
+      "subject_sha256": "d0e4a8765588efba002b53533f620c69923d9abcc7e31d7c997c72bf3f7ab13a"
+    },
+    "previous_browser_attempts": [
+      {
+        "archive_sha256": "fbffd24df9bbf7809e8db4f71ec65bfdf769fd3cde8c3cbb4379d8425e00617d",
+        "blockers": [
+          "exact_historical_P5_paper_runtime_pin_field1612_missing_existing_policy_row",
+          "two_diagnostic_DAY_NS_subject_constant_uses"
+        ],
+        "head": "7abc085399550d05d1abc8d9a9e1f357e488c44a",
+        "label": "QUAL-P7-BROWSER-7ABC-XB",
+        "owned_frozen_removed": true,
+        "phase_accepted": false,
+        "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "state": "PREGATE_RED_NO_LEG_IMAGE_OR_CALLBACK"
+      },
+      {
+        "archive_sha256": "ee9be9926bdc81e1acc6ccedd9b27bd7ea7ca8fbcc57f773df41758c80fdd35c",
+        "blocker": "Inherited sync-test formatting; broader optional extras found by audit and source-selected to accepted main",
+        "head": "9b02d5ea10c396db9d8854ca7fe64c3fd5c1a9f7",
+        "label": "QUAL-P7-BROWSER-9B02-XB",
+        "owned_frozen_removed": true,
+        "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "state": "TERMINAL_PREGATE_RED_NO_LEG_IMAGE_OR_CALLBACK"
+      },
+      {
+        "archive_sha256": "7c97e64a283bfbb8bd166c2bfdbd5869aec7884176e2a5002013820d1d81ab44",
+        "assigned_slot": 2,
+        "current_candidate": "browser-capture-ctime/source-proposal.json",
+        "current_candidate_sha256": "c39331407c4fea7d8c3d73a057796de840253e1c8f598856c2e72e837d64635b",
+        "first_cause": "browser-capture-ctime/first-cause.json",
+        "first_cause_sha256": "80e1aafc8306fb3ec84b65795c62256ddffdd5d3ba0ed4b6aeef1ec4a0e5ef5d",
+        "first_refusal": "Windows cross-API ctime mismatch before capture; public SHA/size exact, path and handle separately stable",
+        "gate_exit": 3,
+        "head": "c8b99a7849e3b73cd67b6541688464c1a681aa12",
+        "image_or_callbacks_proved": false,
+        "label": "QUAL-P7-BROWSER-C8B9-XB",
+        "owned_frozen_removed": false,
+        "phase_accepted": false,
+        "pregate": "GREEN",
+        "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "state": "BROWSER_CASE_TERMINALITY_OR_IDENTITY_UNPROVEN"
+      },
+      {
+        "archive_sha256": "cdccd2d9495356d136a840de0d010b1063ec292063de5c5ef1597a432ff55e52",
+        "assigned_slot": 2,
+        "capture_completed": true,
+        "first_cause": "browser-local-apt-acquisition/first-cause.json",
+        "first_cause_sha256": "b3e7b0ac624211ab706d59d450b3f3f94e325324fd4e0e2b7dc93da7d45d829c",
+        "first_error": "APT relative generated epoch StoreFilename before dpkg",
+        "head": "ee940219cee5ea12b4db53dc21059188c5ebc217",
+        "image_or_callbacks_proved": false,
+        "label": "QUAL-P7-BROWSER-EE940-XB",
+        "owned_frozen_removed": false,
+        "phase_accepted": false,
+        "pregate": "GREEN",
+        "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "state": "TERMINAL_UNKNOWN_UNQUALIFIED_BUILD_APT_REFUSAL"
+      }
+    ],
+    "publication_cancellation": {
+      "P8_original_task_witness_isolated_commit": "7456c4738db724dca3d869650dd9fa701327c609",
+      "actual_file_sha256": "74b49d35b79195f83748bdd9417c533b8795f87636f908784eff2a9377416a3b",
+      "actual_static_result_sha256": "f355f9ab373d6cea02ef19b2feaee9b239ef01adcc8150933bc5fb8804d0a6fa",
+      "cleanup_lifetime_fix": "NOT_CLAIMED",
+      "diagnostic_proposal_manifest_sha256": "bf66f9dd7cdf1a3e892d59047e173993dabf0cf7d5b19f04560c6a52c0c5f9ae",
+      "diagnostic_source_applied": false,
+      "earlier_diagnostic_drafts": "UNAPPLIED_REJECTED_SHADOW_SIGNAL_NONQUALIFYING",
+      "first_cause_report": "../p7-components-20261201/publication-cancellation-first-cause.json",
+      "first_cause_sha256": "1165bbf5d03d9890aa01157d1101a15267203efc6a437be4f60b25dd5ac55ee5",
+      "measured": "pending wait timeout before task.cancel; cleanup assertion masks first error; writer teardown timeout distinct",
+      "source_inference": "direct runtime fixture lacks current Store, actual task exception UNKNOWN",
+      "status": "OPEN_NO_TIMER_OR_PROTECTION_CHANGE",
+      "witness_runtime": "UNRUN_NOT_IN_CURRENT_BROWSER_SOURCE"
+    },
+    "r10_complete_independent_oracle": {
+      "actual_linux_comparison": "INTERRUPTED_NO_ACCEPTANCE",
+      "actual_source_static": "GREEN",
+      "actual_source_static_sha256": "92dd974ec0c0b5a1a44fc3d17c112be35f5a94e0c0963cc824de7d19c8717967",
+      "calculator_sha256": "01e078724e67a39d07f7830092dcfe947cd8f86ebcaec176080d96c6b96611c9",
+      "historical_v1_v2_whole_bytes": "REPRODUCED",
+      "manifest_sha256": "a619cde20c6819edf689cf7f10de2f5d0965943cf2d042ad32a27dd8433c429b",
+      "new_current_bytes": 4008,
+      "new_current_sha256": "c0aec070f4b19fc2bec1d0406b063f7d797926f21b848e74407aae2cd3f8ecfd",
+      "source_review": "SAME_INTEGRATED_INDEPENDENT_C0_PLUS_ROOT_P6_C0",
+      "tracked_current_edition": "APPLIED_SEPARATE_V3_AND_WHOLE_BYTE_CONSUMER"
+    },
+    "repair_qualification": "QUAL-P7-REPAIR-C1D986-XB",
+    "repair_refusal": {
+      "archive_sha256": "64d0a6d208637cc0f163495812895cbc89ded50b27ac96bd69ce60680699229c",
+      "candidate_source_sha256": "c38edf9e5d32175c431cd4e1f82ef3084dd34a8187320508deffb24f2b8ae773",
+      "canonical_adoption_owner": "ROOT_P6",
+      "canonical_tool_edited": true,
+      "canonical_tool_sha256": "c38edf9e5d32175c431cd4e1f82ef3084dd34a8187320508deffb24f2b8ae773",
+      "cause": "historical closed P5 temporary fixture input hashes misclassified as current pins",
+      "controller_linux": {
+        "canonical_tool_changed": false,
+        "container_removed": true,
+        "owner_adoption": "COMPLETE_WITH_ORIGINAL_CONTROLLERS",
+        "product_or_phase_qualification": false,
+        "result": "common-builder-proposal/p5-venue-pregate-linux-controls/result.json",
+        "seconds": 13.654,
+        "state": "PASS16"
+      },
+      "fields": [
+        "final_workflow.measured_venue_fixture_delta.current_source_sha256",
+        "final_workflow.measured_venue_fixture_delta.repair.candidate_sha256"
+      ],
+      "historical_bytes_preserved": true,
+      "owned_frozen_removed": true,
+      "proposal": "historical-provenance fix adopted by RootP6 with original16Linuxcontrols; frozen oldRED preserved",
+      "source_identity": "PROVEN_CLEAN_AND_UNCHANGED"
+    },
+    "repair_state": "PREGATE_RED_NO_LINUX_LAUNCHED",
+    "sync_source_selection": {
+      "accepted_main": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+      "canonical_watch_mutated": false,
+      "independent_review": "C0",
+      "old_extras": "RETAINED_IN_GIT_NOT_QUALIFIED_BY_FORMAT_FIX",
+      "patch_sha256": "94d377163918f2ff926461e82a799bef1d272ed4cc129f89576afaaf387cfed5",
+      "result": "sync-source-selection-main176/result.json",
+      "result_sha256": "a00c1bb5f13926d041a5af604a681115ec454649eaa0540f0948cef0339b2e70",
+      "script_sha256": "9b61d5de629171f060a1fab25daca52867f38ff4a3f21489912d251a81220aa0",
+      "static": "COMPILE_RUFF_FORMAT_PASS",
+      "test_sha256": "f1ae810536df66e4e10d146dd2dd3935998ef022801c68495664f852e5987b7a"
+    }
+  },
+  "schema": "p7.browser-continuation.v1",
+  "source": {
+    "branch": "codex/p7-failed-4d-repairs-20261202",
+    "core_frozen_head": "4d557b50c8877b9fb0f4e526abec401102fe177e",
+    "current_main_in_discussion": "1ed70fc8c5c821e822a874313d5d38be023065e1",
+    "current_main_in_failed_control_repair": "071bd744e41f1ca5b3f45e97b87d04287d88a5bf",
+    "current_main_in_repair": "a2a6aeca4836c168913cc368863bfd6670fcc36a",
+    "discussion_carrier_head": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
+    "discussion_carrier_tree": "e12b9d95941a71422c55a7f2f2ad43e664314c08",
+    "failed_control_repair_head": "42b48d359f6abe1a56161b8df9216d15efd1e907",
+    "failed_control_repair_tree": "b254fa76495494a3c473b72058c31f74201d7d1c",
+    "head": "42b48d359f6abe1a56161b8df9216d15efd1e907",
+    "main_merge": "071bd744e41f1ca5b3f45e97b87d04287d88a5bf",
+    "repair_carrier_head": "c1d986626bf77afde70916f7acb8aeb5b7621b3d",
+    "repair_carrier_tree": "d6edfac1ec0c9e68a73687e64c2f0bd7e4613a38",
+    "tree": "b254fa76495494a3c473b72058c31f74201d7d1c"
+  },
+  "static": {
+    "browser_review_findings": {
+      "CDP_send_reply_one_deadline": "REPAIRED",
+      "causal_DOM_busy_wait": "REPAIRED",
+      "partial_profile_pipe_birth": "REPAIRED"
+    },
+    "compile": "PASS",
+    "dockerfile_embedded_child_sha256": "af0c5763ac537fdfaba4e74a925d596978a0004ce9a0148a6488123290ea1b2c",
+    "format": "PASS",
+    "independent_source_review": "CLOSED0",
+    "mypy_strict_normal_imports": "PASS",
+    "ruff": "PASS"
+  },
+  "status": "RESUMED_FULL_CLOSURE_TEST2_EXECUTABLE_BUILD_READY",
   "sync_observation": {
     "actual_origin_at_check": "348dff1d0ea86a04a0084cd85b65a4c70aefa4f8",
-    "new_cutoff": "completed-evidence-cutoff-disc-own2-mutants-20261202.json",
-    "cutoff_sha256": "3b7ea150a4d96f7c2b68745e76967a9d5528778ba1128547cea228684a1cf414",
-    "published_inputs": 79,
-    "total_inputs": 79,
-    "missing_inputs": 0,
-    "manifest_published": true,
-    "last_official_round636": "FAILED_STATE_GIT_WRITE_TREE_TIMEOUT120_BEFORE_COMMIT_PUSH",
-    "underlying_timeout_cause": "UNKNOWN",
-    "live_lock_preserved": true,
-    "second_cutoff": "completed-evidence-cutoff-paper-risk-gate-20261202.json",
-    "second_cutoff_sha256": "3739a9fb31f1ea5ca23e5fa1bb29f1c18af026f0186eb7f6f2e8b03bedc929ae",
-    "second_published": 65,
-    "second_total": 65,
-    "second_missing": 0,
-    "second_manifest_published": true,
-    "eligible_data_not_excluded": true,
-    "second_actual_origin": "4cd3ad5e1a820ac82d40fe2e6df036b29414a0d8",
-    "second_input_plus_manifest_count": 66,
-    "second_proof": "immutable65-publication-once-4cd3ad5e.json",
-    "newer_completed_reports": "PENDING_FIFTH_FIXED_CUTOFF",
-    "mutable_continuation_remote_revision_at4cd": "86ee27b55a695cfbe99eb39089cee3bb189e34b28db23e5f7542a75f98c2d932",
-    "third_cutoff": "completed-evidence-cutoff-row1612-browser-repairs-20261202.json",
-    "third_cutoff_sha256": "30171516f06fe05f990e59fcb217a8bbd82eb277f3a057004a14f1064f9ad4c3",
-    "third_published_inputs": 104,
-    "third_total_inputs": 104,
-    "third_missing_inputs": 0,
-    "third_manifest_published": true,
-    "third_proof": "completed-evidence-row1612-browser-repairs-publication-80bac5e5.json",
-    "third_proof_sha256": "7d1f66615d8da55650778e29329b795cca35c147e4cf11178ee78adb5cb756c3",
-    "mutable_continuation_current_revision_published": false,
-    "third_total_input_plus_manifest": 105,
-    "third_manifest_proof": "completed-evidence-row1612-browser-repairs-manifest-publication-86a5e78e.json",
-    "last_manual_sync": "TERMINAL_EXIT0_UP5913_CONFLICT0_WITH_DELETIONS_REFUSED_NO_OVERRIDE",
-    "fourth_cutoff": "completed-evidence-cutoff-capture-c8b9-outside7083-20261202.json",
-    "fourth_cutoff_sha256": "7d760c1b438dcf733c6ae8a9bc25895b64e30ad02c406d301d9aceec1deff3f3",
-    "fourth_verified_origin": "348dff1d0ea86a04a0084cd85b65a4c70aefa4f8",
-    "fourth_published": 55,
-    "fourth_total": 55,
-    "fourth_pending": 0,
-    "fourth_manifest_published": true,
-    "fourth_proof_sha256": "f03a6ff66dce1df661e40997a0401af2a341f7245789a8fa8b1e0a3c99680588",
-    "latest_manual_sync": "89109_TERMINAL_LOCK_HELD_PRESERVED_NO_COMPETING_WATCH",
-    "fourth_input_plus_manifest_match": 56,
+    "actual_origin_at_last_check": "0b6854b3997dde641dc5f377b0e75a8852939c14",
+    "cache_and_memory_fully_synced": false,
     "current_mutable_revision_published": false,
+    "current_resume_build_records": "PENDING_OFFICIAL_SYNC; old103 proof applies only to its original immutable bytes",
+    "cutoff_sha256": "3b7ea150a4d96f7c2b68745e76967a9d5528778ba1128547cea228684a1cf414",
+    "eligible_data_not_excluded": true,
     "fifth_cutoff": "completed-evidence-cutoff-localapt-scope-contracts-20261202.json",
     "fifth_cutoff_sha256": "5a4c01fd9d04c26215de8fea48ecb90430b4b919dc0d8a7d37f72e46c88d3624",
-    "fifth_verified_origin": "0b6854b3997dde641dc5f377b0e75a8852939c14",
+    "fifth_last_four_publication_proof_sha256": "0b38c574e6d6e86848d1091b0547bf5321686908cc707be9f93e3842793e0242",
+    "fifth_manifest_published": true,
+    "fifth_pending_inputs": 0,
     "fifth_published_inputs": 69,
     "fifth_total_inputs": 69,
-    "fifth_pending_inputs": 0,
-    "fifth_manifest_published": true,
-    "fifth_last_four_publication_proof_sha256": "0b38c574e6d6e86848d1091b0547bf5321686908cc707be9f93e3842793e0242",
-    "sixth_cutoff": "completed-evidence-cutoff-enable-r10-decision-20261202.json",
-    "sixth_cutoff_sha256": "fba52208f850dcec54afc463eacc36eae77b671c482c818340bf16579deaeb82",
-    "sixth_total_inputs": 66,
-    "sixth_total_input_bytes": 536358,
-    "sixth_publication": "PENDING_ACTUAL_SERVER_RAW_BLOB_VERIFICATION",
+    "fifth_verified_origin": "0b6854b3997dde641dc5f377b0e75a8852939c14",
+    "fourth_cutoff": "completed-evidence-cutoff-capture-c8b9-outside7083-20261202.json",
+    "fourth_cutoff_sha256": "7d760c1b438dcf733c6ae8a9bc25895b64e30ad02c406d301d9aceec1deff3f3",
+    "fourth_input_plus_manifest_match": 56,
+    "fourth_manifest_published": true,
+    "fourth_pending": 0,
+    "fourth_proof_sha256": "f03a6ff66dce1df661e40997a0401af2a341f7245789a8fa8b1e0a3c99680588",
+    "fourth_published": 55,
+    "fourth_total": 55,
+    "fourth_verified_origin": "348dff1d0ea86a04a0084cd85b65a4c70aefa4f8",
+    "last_manual_sync": "TERMINAL_EXIT0_UP5913_CONFLICT0_WITH_DELETIONS_REFUSED_NO_OVERRIDE",
+    "last_official_round636": "FAILED_STATE_GIT_WRITE_TREE_TIMEOUT120_BEFORE_COMMIT_PUSH",
+    "latest_manual_sync": "87844_TERMINAL_LOCK_HELD_PRESERVED_NO_OVERRIDE",
+    "live_lock_preserved": true,
+    "manifest_published": true,
+    "missing_inputs": 0,
+    "mutable_continuation_current_revision_published": false,
+    "mutable_continuation_remote_revision_at4cd": "86ee27b55a695cfbe99eb39089cee3bb189e34b28db23e5f7542a75f98c2d932",
+    "new_cutoff": "completed-evidence-cutoff-disc-own2-mutants-20261202.json",
+    "newer_completed_reports": "PENDING_FIFTH_FIXED_CUTOFF",
+    "published_inputs": 79,
+    "saved_code_remote_verified_head": "42b48d359f6abe1a56161b8df9216d15efd1e907",
+    "saved_cut_plus_old_memory_match": 103,
+    "saved_cut_ref": "b18243c88b7e65a747249651b9ec79615399f01a",
+    "second_actual_origin": "4cd3ad5e1a820ac82d40fe2e6df036b29414a0d8",
+    "second_cutoff": "completed-evidence-cutoff-paper-risk-gate-20261202.json",
+    "second_cutoff_sha256": "3739a9fb31f1ea5ca23e5fa1bb29f1c18af026f0186eb7f6f2e8b03bedc929ae",
+    "second_input_plus_manifest_count": 66,
+    "second_manifest_published": true,
+    "second_missing": 0,
+    "second_proof": "immutable65-publication-once-4cd3ad5e.json",
+    "second_published": 65,
+    "second_total": 65,
     "seventh_cutoff": "completed-evidence-cutoff-user-stop-save-20261202.json",
     "seventh_cutoff_sha256": "e8b1a55f8e443edc6dcc121cee35e2b59dbb52e48315f457ff30d69505981d13",
+    "seventh_input_plus_manifest_match": 34,
+    "seventh_publication": "MATCH_IMMUTABLE_B18243C8",
     "seventh_total_inputs": 33,
-    "seventh_publication": "PENDING_OFFICIAL_SYNC",
-    "actual_origin_at_last_check": "0b6854b3997dde641dc5f377b0e75a8852939c14",
-    "saved_code_remote_verified_head": "ebb6ac8121ef16be20882799cfc5ec938fc1dad1",
-    "cache_and_memory_fully_synced": false
-  }
+    "sixth_cutoff": "completed-evidence-cutoff-enable-r10-decision-20261202.json",
+    "sixth_cutoff_sha256": "fba52208f850dcec54afc463eacc36eae77b671c482c818340bf16579deaeb82",
+    "sixth_input_plus_manifest_match": 67,
+    "sixth_publication": "MATCH_IMMUTABLE_B18243C8",
+    "sixth_total_input_bytes": 536358,
+    "sixth_total_inputs": 66,
+    "third_cutoff": "completed-evidence-cutoff-row1612-browser-repairs-20261202.json",
+    "third_cutoff_sha256": "30171516f06fe05f990e59fcb217a8bbd82eb277f3a057004a14f1064f9ad4c3",
+    "third_manifest_proof": "completed-evidence-row1612-browser-repairs-manifest-publication-86a5e78e.json",
+    "third_manifest_published": true,
+    "third_missing_inputs": 0,
+    "third_proof": "completed-evidence-row1612-browser-repairs-publication-80bac5e5.json",
+    "third_proof_sha256": "7d1f66615d8da55650778e29329b795cca35c147e4cf11178ee78adb5cb756c3",
+    "third_published_inputs": 104,
+    "third_total_input_plus_manifest": 105,
+    "third_total_inputs": 104,
+    "total_inputs": 79,
+    "underlying_timeout_cause": "UNKNOWN"
+  },
+  "updated_utc": "2026-12-02 14:06:49 UTC"
 }

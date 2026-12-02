@@ -1851,5 +1851,57 @@
     "p13_action": "No new Linux/Docker/native/SSH dispatch or capacity probe until Root P6 confirms capacity; preserve all foreign locks/runs and retained frozen P6 source.",
     "independent_resource_probe_by_this_task": false
   },
-  "updated_utc": "2026-12-02T09:45:24.318817+00:00"
+  "updated_utc": "2026-12-02T09:45:24.318817+00:00",
+  "fm2_implementation": {
+    "head": "26d334d9a0d83f7563bd5ab4ad4d46d06f94a1ad",
+    "tree": "1a2afe3a8af9282908463665214bbf55d9f64d06",
+    "implementation_commit": "2d9e3e391d",
+    "code_clean_pushed": true,
+    "independent_source_review": "CLOSED0",
+    "review_sha256": "053c0692fcfb15064447a4add2788280bbe48332aa67dbe4500abe50bb47b003",
+    "official_static_pregate": {
+      "command": "C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py <source> --base origin/main",
+      "head": "26d334d9a0d83f7563bd5ab4ad4d46d06f94a1ad",
+      "base": "2423108ae10e4cce98bb4a4a10cd3f59c5bb466d",
+      "session": 25287,
+      "terminal": true,
+      "exit": 0,
+      "status": "PREGATE GREEN (static)",
+      "changed_python_files": 33,
+      "affected_b_paths": 42,
+      "required_a_paths": 14,
+      "fence_guard": "GREEN net_new=0 files_red=0 shim=0 real=0"
+    },
+    "qualification": "UNRUN_RESOURCE_ADMISSION_PENDING",
+    "native_target": "test3",
+    "linux_docker_ssh_native_jobs": 0,
+    "sync_finish": "LOCK_HELD; exit1; no lock changes",
+    "financial_owner_proposal": {
+      "status": "UNAPPLIED_OWNER_PROPOSAL",
+      "owner": "P6 original financial consumer",
+      "source_head": "26d334d9a0d83f7563bd5ab4ad4d46d06f94a1ad",
+      "path": "src/trader_domain/paper_financial.py",
+      "source_sha256": "500172ac37a79a36ea172f9409e2f4f4b2fcfaf9fa97a0cfc128ccd8fe1eafbe",
+      "patch_sha256": "7b4afbf8d6749302b76acc0f23525d7370c7e1a84f9ac9b420498d7cd6077c6c",
+      "cause": "Original financial _core restore does not forward new persisted FM2 facts; a v2 frame otherwise lacks original book identity and cannot form the financial snapshot",
+      "change": "Forward maker_queues, fill_audits, book_sequence and trade_sequence to original CoreSnapshot; no new financial algorithm or writer",
+      "ast_parse": "PASS",
+      "linux_tested": false,
+      "native_tested": false,
+      "request": "Incorporate on actual owner source and return qualified successor, or release only this four-field forwarding hunk",
+      "git_apply_check": "PASS on 26d334d9a0; UNAPPLIED",
+      "initial_apply_refusal": "Generated patch had Windows CRLF while source is LF; corrected only patch encoding, no ignore or force options"
+    },
+    "phase_accepted": false,
+    "current_carrier": {
+      "head": "9e6a048e7bb814cb1f101d5ebb507675ba814962",
+      "src_tree": "935c9135cfe2e45508cee54d002748d91bffccaa",
+      "tests_tree": "5e2431c4401f1bbca2ecfb9f65c5f815c2133d55",
+      "reviewed_source_head": "26d334d9a0d83f7563bd5ab4ad4d46d06f94a1ad",
+      "source_and_tests_unchanged": true,
+      "difference": "Only current coordination/decision/report documents; git diff stat and exact src/tests object pairs verified",
+      "code_clean_pushed": true,
+      "remote_head_verified": true
+    }
+  }
 }

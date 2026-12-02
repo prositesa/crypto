@@ -1,0 +1,19 @@
+{
+  "tool": "mypy-strict",
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-m",
+    "mypy",
+    "--strict",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\p8-grok-tree-retention-9136-20261202\\mypy-cache",
+    "scripts/linux_cli_install_control.py",
+    "tests/unit/scaffold/test_grok_private_tree_control.py"
+  ],
+  "exit": 1,
+  "stdout": "tests\\unit\\scaffold\\test_grok_private_tree_control.py:384: error: Module has no attribute \"_release_entry\"  [attr-defined]\ntests\\unit\\scaffold\\test_grok_private_tree_control.py:385: error: Module has no attribute \"_RoleSignals\"  [attr-defined]\ntests\\unit\\scaffold\\test_grok_private_tree_control.py:386: error: Module has no attribute \"_role_file_bytes\"  [attr-defined]\ntests\\unit\\scaffold\\test_grok_private_tree_control.py:387: error: Module has no attribute \"_role_source_census\"  [attr-defined]\ntests\\unit\\scaffold\\test_grok_private_tree_control.py:388: error: Module has no attribute \"_role_active\"  [attr-defined]\ntests\\unit\\scaffold\\test_grok_private_tree_control.py:389: error: Module has no attribute \"ROLE_MANIFEST_LIMIT\"  [attr-defined]\nFound 6 errors in 1 file (checked 2 source files)\n",
+  "stderr": "",
+  "stdout_sha256": "e3a08832437a6ebcbf3b1abb6fe62dd110de126218cfa4cea13026e9695c9781",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -867,9 +867,9 @@
     "scope": "only six AMENDMENT_5_SCOPE nodes; remaining Root/P11 tests are outside this reuse",
     "limits": "not new qualification, not P5 evidence rewrite or financial/native/phase acceptance"
   },
-  "status": "USER_STOPPED",
+  "status": "RESUMED",
   "phase_status": "OPEN",
-  "explicit_user_resume_required": true,
+  "explicit_user_resume_required": false,
   "user_stop_save": {
     "status": "USER_STOPPED",
     "phase_status": "OPEN",
@@ -981,5 +981,29 @@
     "lock_preserved": true,
     "new_attempt_or_override": false,
     "new_cache_publication_not_claimed": true
+  },
+  "current_resume": {
+    "decision": "P11-RESUME-TEST-ONLY-20261202",
+    "decision_merge": "25cd2983e3ed14e21365ae6cfe4dd7e7c9ecbf24",
+    "native_target": "test",
+    "root_head": "c5e893734c900ca3eb8be986ac0fd0f1dffa1d40",
+    "root_remote_match": true,
+    "source7_carrier": "c20f8ffb36c7f53c7010bc18c2bfd855aff987d1",
+    "carrier_static": "Ruff16/format16/strict-mypy16 PASS; not Linux acceptance",
+    "factory_candidate": "61adfaf706bf94a9adf5dc2e88614aa23011e92d",
+    "factory_review": "OPEN: status-first recovery, observed dirty cursor, foreign BUSY handling",
+    "read_before": {
+      "source": "1f7aa7a3163c9bf5fe9d7ca29837e78acd2470dc",
+      "label": "DIAG-P11-READ-SHUTDOWN-BEFORE-1F7A",
+      "passed": 0,
+      "failed": 1,
+      "pytest_seconds": 128.8,
+      "archive_sha256": "ce57b7de2c7aa6b9018843313de98ca94fb83e4f3ed8b1cef09e030402a0c684",
+      "cause": "Physically reaped READ remained registered while protection child waited for its retirement; original debt visible.",
+      "owned_cleanup": true
+    },
+    "qualification": false,
+    "phase_acceptance": false,
+    "sync_current_cut_verified": false
   }
 }

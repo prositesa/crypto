@@ -1,0 +1,15 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base 071bd744e41f1ca5b3f45e97b87d04287d88a5bf merge-base 071bd744e, HEAD 01f849198, 23 changed files (20 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-01f8491989-fn42tob0
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=01f8491989
+PREGATE RED:
+ - mypy --strict:
+  tests\unit\domain\test_lab_retune_grid.py:102: error: Module "trader_domain.lab_retune_grid" does not explicitly export attribute "product"  [attr-defined]
+  Found 1 error in 1 file (checked 20 source files)
+ - tests/unit/domain/test_lab_retune_gate.py:812: unpinned subject constant trader_domain.lab_retune_design.MIN_STRESS_MULTIPLE in fixture/row/oracle
+ - tests/unit/domain/test_lab_retune_gate.py:813: unpinned subject constant trader_domain.lab_retune_design.MAX_STRESS_MULTIPLE in fixture/row/oracle
+ - tests/unit/domain/test_lab_retune_plan.py:601: unpinned subject constant trader_domain.lab_retune_schedule.MAX_TS_UTC_NS in fixture/row/oracle
+ - tests/unit/domain/test_lab_retune_schedule.py:200: unpinned subject constant trader_domain.lab_retune_schedule.MAX_TS_UTC_NS in fixture/row/oracle
+ - tests/unit/domain/test_lab_retune_schedule.py:390: unpinned subject constant trader_domain.lab_retune_schedule.MAX_TS_UTC_NS in fixture/row/oracle

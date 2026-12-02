@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_scoped_ack_deadline.py tests/unit/service/test_native_scoped_frames.py tests/unit/service/test_native_prebind_startup.py tests/unit/service/test_native_liveness_integration.py tests/unit/service/test_recon_failed_stream.py tests/safebox/gate/test_relay_scoped_native.py tests/unit/service/test_native_venue_stream.py tests/unit/adapters/binance/test_user_stream.py tests/unit/service/test_guard_stream_composition.py tests/unit/service/test_sbox_ceiling_client.py tests/safebox/guard/test_shell.py::test_relay_session_status_does_not_refresh_guard_stream_data tests/safebox/guard/test_shell.py::test_scoped_relay_metadata_does_not_refresh_guard_stream_data
+.......................................................................  [100%]
+71 passed in 19.48s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T13:50:34.505295+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 248240, "steps": {"snapshot": {"exit": 0, "seconds": 86.8, "tail": "{\"files\": 3094, \"directories\": 211, \"skipped\": 0}", "files": 3094, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 3.8, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 24.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 71}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P6-SCOPED-ACK-2009-AFTER-XB: pytest-B

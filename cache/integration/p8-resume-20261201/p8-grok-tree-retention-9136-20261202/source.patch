@@ -1,0 +1,252 @@
+diff --git a/scripts/linux_cli_install_control.py b/scripts/linux_cli_install_control.py
+index 4630e768a8..77473ff43d 100644
+--- a/scripts/linux_cli_install_control.py
++++ b/scripts/linux_cli_install_control.py
+@@ -945,6 +945,8 @@ def _grok_stage_data(install: ModuleType, base: Path, directory: int, data: byte
+         require(measured == GROK_TREE_SHA256)
+     except BaseException as error:  # Retain cancellation and original operation.
+         primary = error
++        if measured is not None:
++            error.add_note("GROK_PRIVATE_TREE_MEASURED sha256=" + measured)
+         raise
+     finally:
+         failures: list[BaseException] = []
+@@ -1029,6 +1031,8 @@ def run_grok_private_tree() -> dict[str, object]:  # noqa: PLR0915 -- One owned
+         }
+     except BaseException as error:  # First operation remains in failure group.
+         primary = error
++        if measured is not None:
++            error.add_note("GROK_PRIVATE_TREE_MEASURED sha256=" + measured)
+         raise
+     finally:
+         failures: list[BaseException] = []
+diff --git a/tests/unit/scaffold/test_grok_private_tree_control.py b/tests/unit/scaffold/test_grok_private_tree_control.py
+index c66ba2d919..470dde1a1d 100644
+--- a/tests/unit/scaffold/test_grok_private_tree_control.py
++++ b/tests/unit/scaffold/test_grok_private_tree_control.py
+@@ -2,11 +2,14 @@
+ 
+ from __future__ import annotations
+ 
++import errno
+ import hashlib
+ import os
+ import stat
++import sys
+ from copy import deepcopy
+ from pathlib import Path
++from types import ModuleType
+ from typing import cast
+ 
+ import pytest
+@@ -237,9 +240,11 @@ def test_stage_failure_preserves_original_and_retires_original_stage(
+ ) -> None:
+     _codec_seam(monkeypatch)
+     original = KeyboardInterrupt("unit cancellation")
++    cause = RuntimeError("unit cancellation cause")
++    original.add_note("retained unit note")
+ 
+     def fail(*_args: object) -> None:
+-        raise original
++        raise original from cause
+ 
+     monkeypatch.setattr(install, "_new_file", fail)
+     directory = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
+@@ -247,11 +252,197 @@ def test_stage_failure_preserves_original_and_retires_original_stage(
+         with pytest.raises(KeyboardInterrupt) as caught:
+             control._grok_stage_data(install, tmp_path, directory, b"unit-DATA")
+         assert caught.value is original
++        assert caught.value.args == ("unit cancellation",)
++        assert caught.value.__cause__ is cause
++        assert caught.value.__notes__ == ["retained unit note"]
+         assert list(tmp_path.iterdir()) == []
+     finally:
+         os.close(directory)
+ 
+ 
++@pytest.mark.parametrize("cleanup_debt", [False, True])
++def test_stage_postcheck_preserves_actual_digest_and_original_failure(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, cleanup_debt: bool
++) -> None:
++    _codec_seam(monkeypatch)
++    measured = "d" * 64
++    original = RuntimeError("unit postcheck")
++    cause = ValueError("unit postcheck cause")
++    debt = KeyboardInterrupt("unit close debt")
++    debt_cause = RuntimeError("unit close cause")
++    closed: list[int] = []
++    original_require = control.require
++    original_close = install._close_all
++
++    def require(condition: bool) -> None:
++        if not condition:
++            raise original from cause
++        original_require(condition)
++
++    def closing(descriptors: tuple[int, ...]) -> None:
++        closed.extend(descriptors)
++        original_close(descriptors)
++        if cleanup_debt:
++            raise debt from debt_cause
++
++    monkeypatch.setattr(install, "_measure", lambda *_args, **_kwargs: measured)
++    monkeypatch.setattr(control, "require", require)
++    monkeypatch.setattr(install, "_close_all", closing)
++    directory = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
++    try:
++        if cleanup_debt:
++            with pytest.raises(BaseExceptionGroup) as grouped:
++                control._grok_stage_data(install, tmp_path, directory, b"unit-DATA")
++            assert grouped.value.exceptions == (original, debt)
++            assert debt.args == ("unit close debt",)
++            assert debt.__cause__ is debt_cause
++            assert debt.__notes__ == ["GROK_PRIVATE_TREE_MEASURED sha256=" + measured]
++        else:
++            with pytest.raises(RuntimeError) as caught:
++                control._grok_stage_data(install, tmp_path, directory, b"unit-DATA")
++            assert caught.value is original
++        assert type(original) is RuntimeError
++        assert original.args == ("unit postcheck",)
++        assert original.__cause__ is cause
++        assert original.__notes__ == ["GROK_PRIVATE_TREE_MEASURED sha256=" + measured]
++        assert closed
++        for descriptor in closed:
++            with pytest.raises(OSError, match=os.strerror(errno.EBADF)) as retired:
++                os.fstat(descriptor)
++            assert retired.value.errno == errno.EBADF
++        assert list(tmp_path.iterdir()) == []
++    finally:
++        os.close(directory)
++
++
++def _run_failure_seam(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    failure: tuple[str, BaseException, BaseException],
++    cleanup: BaseException | None,
++) -> tuple[list[int], list[str]]:
++    """Unit callbacks isolate the run's exception path; its directory FDs are real."""
++    where, original, cause = failure
++    work, base = tmp_path / "work", tmp_path / "owned"
++    work.mkdir()
++    base.mkdir()
++    (base / "payload").mkdir()
++    data = b"unit-DATA"
++    digest = hashlib.sha256(data).hexdigest()
++    monkeypatch.setattr(control, "GROK_TREE_BUNDLE_BYTES", len(data))
++    monkeypatch.setattr(control, "GROK_TREE_BUNDLE_SHA256", digest)
++    document = _payload()
++    document["artifacts"] = {control.GROK_TREE_BUNDLE_NAME: {"sha256": digest, "size": len(data)}}
++    timer = object()
++    source = {"unit.py": b"unit source"}
++    custody = ModuleType("_governed_installed_role_control")
++    descriptors: list[int] = []
++    calls: list[str] = []
++    active_calls = census_calls = 0
++
++    class Signals:
++        retiring = False
++
++        def close(self) -> None:
++            assert self.retiring
++            calls.append("signals.close")
++            if cleanup is not None:
++                raise cleanup
++
++    def role_file(_directory: int, name: str, _limit: int) -> bytes:
++        if name == "role-payload.json":
++            return control.canonical(document)
++        assert name == control.GROK_TREE_BUNDLE_NAME
++        return data
++
++    def active(_timer: object) -> None:
++        nonlocal active_calls
++        active_calls += 1
++        if active_calls == 2 and where == "cancel":
++            raise original from cause
++
++    def census(_work: Path, _document: object, _timer: object) -> dict[str, bytes]:
++        nonlocal census_calls
++        census_calls += 1
++        if census_calls == 2 and where == "postcheck":
++            raise original from cause
++        return source
++
++    def protected(directory: int, path: Path) -> tuple[int, ...]:
++        held, named = os.fstat(directory), path.stat(follow_symlinks=False)
++        assert (held.st_dev, held.st_ino) == (named.st_dev, named.st_ino)
++        descriptors.append(directory)
++        return held.st_dev, held.st_ino
++
++    def stage(*_args: object) -> str:
++        if where == "premeasure":
++            raise original from cause
++        calls.append("measured")
++        return control.GROK_TREE_SHA256
++
++    custody.__dict__.update(
++        {
++            "_release_entry": lambda: (work, base, timer),
++            "_RoleSignals": Signals,
++            "_role_file_bytes": role_file,
++            "_role_source_census": census,
++            "_role_active": active,
++            "ROLE_MANIFEST_LIMIT": len(control.canonical(document)),
++        }
++    )
++    monkeypatch.setitem(sys.modules, custody.__name__, custody)
++    monkeypatch.setattr(control, "_protected_directory", protected)
++    monkeypatch.setattr(control, "_grok_stage_data", stage)
++    return descriptors, calls
++
++
++@pytest.mark.parametrize("where", ["premeasure", "cancel", "postcheck"])
++@pytest.mark.parametrize("cleanup_debt", [False, True])
++def test_run_failure_keeps_completed_measurement_and_original_error(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, where: str, *, cleanup_debt: bool
++) -> None:
++    original = (
++        RuntimeError("unit postcheck") if where == "postcheck" else KeyboardInterrupt("unit cancel")
++    )
++    cause = ValueError("unit original cause")
++    args = original.args
++    original.add_note("retained unit note")
++    debt = KeyboardInterrupt("unit retirement debt") if cleanup_debt else None
++    descriptors, calls = _run_failure_seam(tmp_path, monkeypatch, (where, original, cause), debt)
++    finders = list(sys.meta_path)
++    if cleanup_debt:
++        with pytest.raises(BaseExceptionGroup) as grouped:
++            control.run_grok_private_tree()
++        assert grouped.value.exceptions == (original, debt)
++        assert debt is not None
++        assert debt.args == ("unit retirement debt",)
++        assert debt.__cause__ is None
++    else:
++        with pytest.raises(type(original)) as caught:
++            control.run_grok_private_tree()
++        assert caught.value is original
++    assert original.args == args
++    assert original.__cause__ is cause
++    notes = ["retained unit note"]
++    if where != "premeasure":
++        notes.append("GROK_PRIVATE_TREE_MEASURED sha256=" + control.GROK_TREE_SHA256)
++        assert calls == ["measured", "signals.close"]
++        if debt is not None:
++            assert debt.__notes__ == notes[1:]
++    else:
++        assert calls == ["signals.close"]
++        if debt is not None:
++            assert not getattr(debt, "__notes__", ())
++    assert original.__notes__ == notes
++    assert sys.meta_path == finders
++    assert len(descriptors) == 2
++    assert len(set(descriptors)) == 2
++    for descriptor in descriptors:
++        with pytest.raises(OSError, match=os.strerror(errno.EBADF)) as retired:
++            os.fstat(descriptor)
++        assert retired.value.errno == errno.EBADF
++
++
+ def test_repeated_cleanup_cancellation_attempts_close_and_keeps_measured_fact(
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+ ) -> None:

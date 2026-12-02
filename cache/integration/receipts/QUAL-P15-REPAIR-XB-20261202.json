@@ -1,0 +1,105 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P15-REPAIR-XB-20261202",
+ "label": "QUAL-P15-REPAIR-XB-20261202",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P15-REPAIR-XB-20261202",
+  "--",
+  "tests/architecture",
+  "tests/unit/domain/test_lab_retune_design.py",
+  "tests/unit/domain/test_lab_retune_gate.py",
+  "tests/unit/domain/test_lab_retune_grid.py",
+  "tests/unit/domain/test_lab_retune_grid_codec.py",
+  "tests/unit/domain/test_lab_retune_history.py",
+  "tests/unit/domain/test_lab_retune_ingest.py",
+  "tests/unit/domain/test_lab_retune_plan.py",
+  "tests/unit/domain/test_lab_retune_plan_codec.py",
+  "tests/unit/domain/test_lab_retune_schedule.py",
+  "tests/unit/domain/test_lab_retune_study.py"
+ ],
+ "before": {
+  "utc": "2026-12-02T13:58:30Z",
+  "head": "6774a0ec0bb6eaef4ed9158f110bd87d5f4ddbc5",
+  "tree": "cd274cc83ca9acdca6b19c1e197c7736e64cd14f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2790,
+  "tracked_index_sha256": "c39b2c69840ec94e35d1cab37b4ae68ab74eff5a076e9dabcba23a76986328e3"
+ },
+ "after": {
+  "utc": "2026-12-02T14:09:27Z",
+  "head": "6774a0ec0bb6eaef4ed9158f110bd87d5f4ddbc5",
+  "tree": "cd274cc83ca9acdca6b19c1e197c7736e64cd14f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2790,
+  "tracked_index_sha256": "c39b2c69840ec94e35d1cab37b4ae68ab74eff5a076e9dabcba23a76986328e3"
+ },
+ "scope": {
+  "base": "071bd744e41f1ca5b3f45e97b87d04287d88a5bf",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/unit/domain/test_lab_retune_design.py",
+   "tests/unit/domain/test_lab_retune_gate.py",
+   "tests/unit/domain/test_lab_retune_grid.py",
+   "tests/unit/domain/test_lab_retune_grid_codec.py",
+   "tests/unit/domain/test_lab_retune_history.py",
+   "tests/unit/domain/test_lab_retune_ingest.py",
+   "tests/unit/domain/test_lab_retune_plan.py",
+   "tests/unit/domain/test_lab_retune_plan_codec.py",
+   "tests/unit/domain/test_lab_retune_schedule.py",
+   "tests/unit/domain/test_lab_retune_study.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/architecture",
+    "tests/unit/domain/test_lab_retune_design.py",
+    "tests/unit/domain/test_lab_retune_gate.py",
+    "tests/unit/domain/test_lab_retune_grid.py",
+    "tests/unit/domain/test_lab_retune_grid_codec.py",
+    "tests/unit/domain/test_lab_retune_history.py",
+    "tests/unit/domain/test_lab_retune_ingest.py",
+    "tests/unit/domain/test_lab_retune_plan.py",
+    "tests/unit/domain/test_lab_retune_plan_codec.py",
+    "tests/unit/domain/test_lab_retune_schedule.py",
+    "tests/unit/domain/test_lab_retune_study.py"
+   ],
+   "required": [
+    "tests/architecture",
+    "tests/unit/domain/test_lab_retune_design.py",
+    "tests/unit/domain/test_lab_retune_gate.py",
+    "tests/unit/domain/test_lab_retune_grid.py",
+    "tests/unit/domain/test_lab_retune_grid_codec.py",
+    "tests/unit/domain/test_lab_retune_history.py",
+    "tests/unit/domain/test_lab_retune_ingest.py",
+    "tests/unit/domain/test_lab_retune_plan.py",
+    "tests/unit/domain/test_lab_retune_plan_codec.py",
+    "tests/unit/domain/test_lab_retune_schedule.py",
+    "tests/unit/domain/test_lab_retune_study.py"
+   ],
+   "pregate_stdout_sha256": "2ece986b3394bca3f07d9112cf682695875f4b0331ae5784fff14fd5e2381972",
+   "source_head": "6774a0ec0bb6eaef4ed9158f110bd87d5f4ddbc5",
+   "source_tree": "cd274cc83ca9acdca6b19c1e197c7736e64cd14f",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P15-REPAIR-XB-20261202: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 691184
+}

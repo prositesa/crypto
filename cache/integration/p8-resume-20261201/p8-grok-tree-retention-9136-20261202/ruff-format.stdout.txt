@@ -1,0 +1,12 @@
+unformatted: File would be reformatted
+   --> tests\unit\scaffold\test_grok_private_tree_control.py:401:16
+    |
+400 | ) -> None:
+    -     original = RuntimeError("unit postcheck") if where == "postcheck" else KeyboardInterrupt("unit cancel")
+401 +     original = (
+402 +         RuntimeError("unit postcheck") if where == "postcheck" else KeyboardInterrupt("unit cancel")
+403 +     )
+404 |     cause = ValueError("unit original cause")
+    |
+
+1 file would be reformatted, 1 file already formatted

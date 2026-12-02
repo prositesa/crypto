@@ -1,0 +1,174 @@
+{
+  "kind": "P8_GROK_COMPLETED_MEASUREMENT_RETENTION_SOURCE_RETURN",
+  "status": "CLEAN_PUSHED_TARGETED_STATIC_PASS_LINUX_UNRUN",
+  "source": {
+    "base": "9136c5f572a4bbe6e75df2344861364e990bc5bf",
+    "claim": "120b235411144fd2f9a4de711721672df984bd63",
+    "head": "4739d9b36c051e36b67a88531015b9fd406102f2",
+    "tree": "8848bef3120e3c17ade97040ee373e71aa332a17",
+    "branch": "codex/p8-grok-tree-retention-9136-20261202",
+    "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-grok-tree-retention-9136-20261202",
+    "status": "",
+    "normal_push_exit": 0
+  },
+  "files": [
+    {
+      "path": "scripts/linux_cli_install_control.py",
+      "before_bytes": 46961,
+      "before_sha256": "6f6582bdaeaef8daf9bec69912915087a32c58f1aa8090cf5ca6d8f4d1ce137a",
+      "after_bytes": 47179,
+      "after_sha256": "e26701303f02cbdc2633d4c15998c8ea9fdc24eaaf2c3ffe78691b767914386f"
+    },
+    {
+      "path": "tests/unit/scaffold/test_grok_private_tree_control.py",
+      "before_bytes": 12531,
+      "before_sha256": "33fc5dc11719cfb0b759ef4bd1f6cd3249fa474cae1943381ad6dfe5bed50ca5",
+      "after_bytes": 20167,
+      "after_sha256": "4af9794bb3dbc465e0d64c9965440473ef2cbc660139e4bb53febd62b976741b"
+    }
+  ],
+  "functions": [
+    {
+      "function": "_grok_stage_data",
+      "before": {
+        "line": 924,
+        "end_line": 969,
+        "sha256": "f3c621b37b5426ebab0e62db4a61ae944ac1d7c43e3b25f4663777d67c5883a8"
+      },
+      "after": {
+        "line": 924,
+        "end_line": 971,
+        "sha256": "177b86fba8daaba081480abacee3e14a5ef369a326bf3ab34a77f8e863036555"
+      }
+    },
+    {
+      "function": "run_grok_private_tree",
+      "before": {
+        "line": 972,
+        "end_line": 1053,
+        "sha256": "e24c03734d67768fc8db00405c0aa67e6abf5953800f0915f8ff84be4f807846"
+      },
+      "after": {
+        "line": 974,
+        "end_line": 1057,
+        "sha256": "b74e415c64279300adfc7779558d07fb8b79023686476c4d9b54012780827a3f"
+      }
+    }
+  ],
+  "production_delta": {
+    "insertions": 4,
+    "hunks": 2,
+    "note": "GROK_PRIVATE_TREE_MEASURED sha256=<actual completed digest>",
+    "original_error_before_bare_raise": true,
+    "removing_insertions_restores_base_bytes": true,
+    "all_other_code_globals_caps_deadlines_flags_cleanup_groups_unchanged": true
+  },
+  "direct_controls": [
+    {
+      "selector": "tests/unit/scaffold/test_grok_private_tree_control.py::test_stage_postcheck_preserves_actual_digest_and_original_failure",
+      "parameter_cases_from_source": 2,
+      "assertions": [
+        "actual non-pin digest retained",
+        "original error identity/type/args/cause",
+        "cleanup debt identity/args/cause and existing measured note retained",
+        "real stage removed and owned FDs EBADF"
+      ]
+    },
+    {
+      "selector": "tests/unit/scaffold/test_grok_private_tree_control.py::test_run_failure_keeps_completed_measurement_and_original_error",
+      "parameter_cases_from_source": 6,
+      "assertions": [
+        "premeasure/cancel/source-postcheck with cleanup success/debt",
+        "same original identity/args/cause and preexisting note",
+        "no measured fact before measurement",
+        "completed actual digest on primary even when retirement succeeds",
+        "cleanup debt kept as same group member",
+        "real two distinct directory FDs closed and import finder restored"
+      ],
+      "fixture_limit": "ModuleType callbacks isolate this exception boundary; no native Root/custody acceptance is claimed"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_grok_private_tree_control.py::test_stage_failure_preserves_original_and_retires_original_stage",
+      "existing_node_strengthened": true,
+      "assertions": [
+        "same original cancellation and args/cause",
+        "premeasure notes unchanged with no measured fact",
+        "original stage cleanup remains asserted"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "ruff-check",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\p8-grok-tree-retention-9136-20261202\\ruff-check.result.json",
+      "sha256": "2662b87168665930fca4da1ea69930f11b9d50a699cc22de32d7dcb145d65aa8",
+      "exit": 1,
+      "stdout_sha256": "89f0735792241f38f2d0b9067a55c12478f12e08b8c065e515e635b3b6ff3039",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "ruff-format",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\p8-grok-tree-retention-9136-20261202\\ruff-format.result.json",
+      "sha256": "3bb3b745db0d17a7baeacb1c5e330b8e531c84660a796d3a3cc34e19db6cb4b5",
+      "exit": 1,
+      "stdout_sha256": "012df7f5ad63335da24faae0c41b6e227a2af7e0b3fd3785790c95db07ab8b1d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "mypy",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\p8-grok-tree-retention-9136-20261202\\mypy.result.json",
+      "sha256": "ee2bf1ac966a995edf2bf97814015d3cca59fae55168ca7b882a0c1dcab9719a",
+      "exit": 1,
+      "stdout_sha256": "e3a08832437a6ebcbf3b1abb6fe62dd110de126218cfa4cea13026e9695c9781",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "ruff-repair-check",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\p8-grok-tree-retention-9136-20261202\\ruff-repair-check.result.json",
+      "sha256": "c04a9c4cd8e1f5ba7e029e9bbd84616c373af62355c70745181acd4c9023c4eb",
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "ruff-repair-format",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\p8-grok-tree-retention-9136-20261202\\ruff-repair-format.result.json",
+      "sha256": "441270c86eaeb337e49edd79bee189d3ad738cfd6e671a67b72276cf364cc969",
+      "exit": 0,
+      "stdout_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "mypy-repair",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\p8-grok-tree-retention-9136-20261202\\mypy-repair.result.json",
+      "sha256": "8aa5c39df6d7aa9ec5a0fb4d06dc5b3ab686e9ed8881ddf985f2797cc363aa5c",
+      "exit": 0,
+      "stdout_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "compile": {
+    "python_files": 2,
+    "exit": 0,
+    "method": "compile exact Git bytes, no import/test execution"
+  },
+  "preservation": {
+    "Root3_and_public_paths_unchanged": true,
+    "no_other_old_test_body_changed_except_strengthened_original_cancellation": true,
+    "frozen_9136_source_and_fullPG69091_untouched": true,
+    "no_cancel_timer_earlyreturn_permit_change": true,
+    "no_tests_Linux_jobs_SSH_sync_vendor_execution": true
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\p8-grok-tree-retention-9136-20261202\\source.patch",
+    "bytes": 10263,
+    "sha256": "8a5b478eb4b01504a066cd81bc6fd0de018d4cce0143605407f242f7dce83424",
+    "HANDOFF_excluded": true
+  },
+  "limits": [
+    "Eight new direct parameter cases are source-derived and Linux UNRUN; no collection/pass count claimed",
+    "Initial static fixture/style failures retained separately; corrected with explicit module namespace, no cast/ignore",
+    "Root must integrate/review and qualify actual affected scope after frozen job terminal",
+    "No installation, activation, native cold/exclusive DATA, or phase GREEN claim"
+  ]
+}

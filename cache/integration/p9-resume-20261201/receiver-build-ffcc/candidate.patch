@@ -1,0 +1,1362 @@
+diff --git a/src/trader/agent/brain/candidates.py b/src/trader/agent/brain/candidates.py
+index e376511ce0..5c932e0f07 100644
+--- a/src/trader/agent/brain/candidates.py
++++ b/src/trader/agent/brain/candidates.py
+@@ -47,13 +47,10 @@ side when ``debate_dedupe_s`` is 0) is recorded as SKIP ``EPISODE_TAKEN``, a rea
+ ``brain_ensemble.SkipReason`` for this owner: never a second CANDIDATE of the same episode, which
+ would make the runtime refuse the first one too.
+ 
+-EPISODE_TAKEN WIDENS A DURABLE DOMAIN. It is a new value of the closed ``skip_reason`` of the
+-durable CANDIDATE/version1 record, with no reader revision: a reader from before it refuses such
+-a CANDIDATE line as BAD_RECORD (``brain_records.read_entry``), so its ``BrainJournal`` latches
+-JOURNAL_BROKEN on restore, and ``RECORD_READER_REVISION`` 6 and ``record_capability_sha256`` name
+-readers by kind/version pairs only. BLOCKING: no release may compose ``CandidateBook`` into a
+-deployed runtime until a reader-revision bump covering this value lands (the proposed hunk for
+-``brain_records.py``: docs/evidence/phase-9/candidate-skip-reason-reader-hunk.md).
++EPISODE_TAKEN is part of the closed durable CANDIDATE/version1 vocabulary. It was included in
++reader revision9 and is preserved in the current explicit revision10 union. An older reader that
++does not recognize the value still refuses that history; the production composition does not
++downgrade the reader or rewrite the journal.
+ 
+ REPLAY (idempotent). The CANDIDATE records already journaled for the cycle must be exactly the
+ recomputation (every byte but ``at_utc_ns``), one per pool, after the finish and after their
+@@ -104,6 +101,7 @@ from trader_domain.brain_records import (
+     CycleFinishedRecord,
+     CycleStartedRecord,
+     CycleStartedRecordV2,
++    CycleStartedRecordV3,
+     GateVerdict,
+     JournalEntry,
+ )
+@@ -333,10 +331,12 @@ def debate_history(entries: Sequence[JournalEntry], *, before_ms: int) -> tuple[
+         CandidateRefusedError: a CANDIDATE has not exactly one START of its cycle, journaled
+             before it with the same pack (CANDIDATE_HISTORY_REFUSED).
+     """
+-    starts: dict[str, list[tuple[int, CycleStartedRecord | CycleStartedRecordV2]]] = {}
++    starts: dict[
++        str, list[tuple[int, CycleStartedRecord | CycleStartedRecordV2 | CycleStartedRecordV3]]
++    ] = {}
+     for index, entry in enumerate(entries):
+         record = entry.record
+-        if isinstance(record, (CycleStartedRecord, CycleStartedRecordV2)):
++        if isinstance(record, (CycleStartedRecord, CycleStartedRecordV2, CycleStartedRecordV3)):
+             starts.setdefault(record.cycle_id, []).append((index, record))
+     found: list[DebateStart] = []
+     for index, entry in enumerate(entries):
+@@ -382,7 +382,7 @@ def _late_gating(entries: tuple[JournalEntry, ...], cycle: _Cycle) -> bool:
+         record = entry.record
+         if isinstance(record, CandidateRecord):
+             gated.add(record.cycle_id)
+-        elif isinstance(record, (CycleStartedRecord, CycleStartedRecordV2)):
++        elif isinstance(record, (CycleStartedRecord, CycleStartedRecordV2, CycleStartedRecordV3)):
+             boundaries[record.cycle_id] = record.boundary_exch_ms
+     if cycle.start.cycle_id in gated:
+         return False
+@@ -541,11 +541,16 @@ class CandidateBook:
+         self.last_refusal = refused[-1] if refused else None
+         return runs
+ 
+-    def persist(self, cycle_id: str) -> CandidateRun:
++    def persist(self, cycle_id: str, *, policy: EnsemblePolicy | None = None) -> CandidateRun:
+         """Append the missing CANDIDATE/SKIP records of the finished cycle ``cycle_id``."""
+         try:
+             entries = self.journal.replay()
+-            plan = candidate_plan(entries, cycle_id, load_pack=self._load, policy=self._policy)
++            plan = candidate_plan(
++                entries,
++                cycle_id,
++                load_pack=self._load,
++                policy=self._policy if policy is None else policy,
++            )
+             pending = () if plan.complete else plan.pending(at_utc_ns=self._now(plan))
+             # Every new record is validated BEFORE the first append.
+             hashes = self._publish(plan, pending)
+diff --git a/src/trader/agent/brain/cycle.py b/src/trader/agent/brain/cycle.py
+index c948fccd62..3888c78679 100644
+--- a/src/trader/agent/brain/cycle.py
++++ b/src/trader/agent/brain/cycle.py
+@@ -43,16 +43,19 @@ from trader_domain.brain_records import (
+     CycleStartedRecord,
+     CycleStartedRecordV2,
+     CycleStartedRecordV3,
++    EnsemblePolicySnapshotV1,
+     ForecastCall,
+     JournalEntry,
+     OriginalDeadlineV1,
+     PredictionRecord,
++    RoutingSnapshotV1,
+ )
+ from trader_domain.brain_wire import BrainCallRequest, BrainReason, CallOutcome, CallPurpose
+ from trader_domain.clock import NS_PER_S
+ 
+ if TYPE_CHECKING:
+-    from collections.abc import Callable
++    from collections.abc import Awaitable, Callable
++    from decimal import Decimal
+ 
+     from trader.agent.brain.baselines import BaselineBook, CapturedBaselinePack
+     from trader.agent.brain.routing import ForecastPreparer, ForecastRoute
+@@ -101,6 +104,10 @@ class CyclePolicy:
+     horizons_s: tuple[int, ...]
+     max_repair: int
+     cadence_s: int = _CYCLE_PERIOD_MS // _MS_PER_S
++    original_ensemble_policy: EnsemblePolicySnapshotV1 | None = None
++    original_routing: RoutingSnapshotV1 | None = None
++    original_drift_sigma: Decimal | None = None
++    original_settings_sha256: str | None = None
+ 
+     def __post_init__(self) -> None:
+         _native_boolean(self.enabled)
+@@ -141,10 +148,14 @@ class CycleRun:
+     cycle_id: str
+     state: str
+     prediction_ids: tuple[str, ...]
++    decision_record_hashes: tuple[str, ...] = ()
++    handoff_reason: str | None = None
+ 
+ 
+ type _AttemptOutcome = tuple[CycleRequestFinish, tuple[str, ...], bool, str | None]
+ type _ProviderOutcome = tuple[tuple[CycleRequestFinish, ...], tuple[str, ...], bool]
++type CycleHandoffResult = tuple[tuple[str, ...], str | None]
++type CycleHandoff = Callable[[str], Awaitable[CycleHandoffResult]]
+ 
+ 
+ class BrainCycleEngine:
+@@ -167,6 +178,7 @@ class BrainCycleEngine:
+         pool: ForecastPool | None = None,
+         baselines: BaselineBook | None = None,
+         capture_baseline: Callable[[int, CyclePolicy], CapturedBaselinePack] | None = None,
++        capture_handoff: Callable[[CyclePolicy], CycleHandoff] | None = None,
+     ) -> None:
+         if type(runtime) is not BrainRuntime or not all(
+             callable(p) for p in (build_pack, exchange_ms, policy)
+@@ -176,6 +188,9 @@ class BrainCycleEngine:
+             raise CycleRefusedError("NATIVE_FORECAST_POOL_REQUIRED")
+         self.pool = pool
+         self.baselines, self._capture_baseline = baselines, capture_baseline
++        self._capture_handoff = capture_handoff
++        self._handoff_active = False
++        self._operation: asyncio.Task[object] | None = None
+         self.runtime, self.clock = runtime, clock
+         self._build, self._exchange, self._policy, self._prepare = (
+             build_pack,
+@@ -782,7 +797,12 @@ class BrainCycleEngine:
+                         forecast_deadline_s=policy.forecast_deadline_s,
+                         horizons_s=policy.horizons_s,
+                         max_repair=policy.max_repair,
++                        cadence_s=policy.cadence_s,
+                     ),
++                    original_ensemble_policy=policy.original_ensemble_policy,
++                    original_routing=policy.original_routing,
++                    original_drift_sigma=policy.original_drift_sigma,
++                    original_settings_sha256=policy.original_settings_sha256,
+                 )
+                 start_record = CycleStartedRecordV3.model_validate(fields, strict=True)
+         return self.runtime.journal.append(start_record)
+@@ -811,14 +831,16 @@ class BrainCycleEngine:
+         if self._running:
+             raise CycleRefusedError("CYCLE_OWNER_BUSY")
+         self._running = True
++        self._operation = asyncio.current_task()
+         self._idle.clear()
+         try:
+             return await self._run_boundary(boundary_exch_ms)
+         finally:
++            self._operation = None
+             self._running = False
+             self._idle.set()
+ 
+-    async def _run_boundary(self, boundary_exch_ms: int) -> CycleRun:
++    async def _run_boundary(self, boundary_exch_ms: int) -> CycleRun:  # noqa: C901, PLR0912, PLR0915 -- One original boundary owns forecast, pool and its retained handoff.
+         if self._closed:
+             raise CycleRefusedError("CYCLE_OWNER_CLOSED")
+         boundary = _exchange_ms(boundary_exch_ms)
+@@ -827,6 +849,7 @@ class BrainCycleEngine:
+         if type(supplied) is not CyclePolicy:
+             raise CycleRefusedError("NATIVE_CYCLE_POLICY_REQUIRED")
+         policy = replace(supplied)
++        handoff = None if self._capture_handoff is None else self._capture_handoff(policy)
+         captured = (
+             None if self._capture_baseline is None else self._capture_baseline(boundary, policy)
+         )
+@@ -850,6 +873,13 @@ class BrainCycleEngine:
+             and row.cycle_id == cycle_id
+             for row in existing
+         ):
++            if any(
++                isinstance(row, CycleFinishedRecord) and row.cycle_id == cycle_id
++                for row in existing
++            ):
++                self._finish_pool(cycle_id)
++                decisions, reason = await self._finish_handoff(cycle_id, handoff)
++                return CycleRun(cycle_id, "ALREADY_RECORDED", (), decisions, reason)
+             return CycleRun(cycle_id, "ALREADY_RECORDED", ())
+         routes = self.runtime.forecast_routes()
+         if not routes or self._prepare is None:
+@@ -911,7 +941,23 @@ class BrainCycleEngine:
+         self._open = None
+         self._attempts = {}
+         self._finish_pool(cycle_id)
+-        return CycleRun(cycle_id, "COMPLETE" if complete else "INCOMPLETE", predictions)
++        decisions, reason = await self._finish_handoff(cycle_id, handoff)
++        return CycleRun(
++            cycle_id, "COMPLETE" if complete else "INCOMPLETE", predictions, decisions, reason
++        )
++
++    async def _finish_handoff(
++        self, cycle_id: str, handoff: CycleHandoff | None
++    ) -> CycleHandoffResult:
++        if handoff is None:
++            return (), None
++        self._handoff_active = True
++        try:
++            result = await handoff(cycle_id)
++            self.last_refusal = result[1]
++            return result
++        finally:
++            self._handoff_active = False
+ 
+     def _finish_pool(self, cycle_id: str) -> None:
+         if self.pool is not None:
+@@ -1030,6 +1076,19 @@ class BrainCycleEngine:
+             raise failure
+ 
+     async def _close_children(self) -> None:
++        operation = self._operation
++        if (
++            self._handoff_active
++            and operation is not None
++            and operation is not asyncio.current_task()
++        ):
++            if not operation.done():
++                operation.cancel()
++            (retired,) = await asyncio.gather(operation, return_exceptions=True)
++            if isinstance(retired, BaseException) and not isinstance(
++                retired, asyncio.CancelledError
++            ):
++                raise retired
+         for child in self._batch:
+             child.cancel()
+         if self._batch:
+diff --git a/src/trader/agent/brain/discussion_engine.py b/src/trader/agent/brain/discussion_engine.py
+index bdece4d1fc..b7c3391982 100644
+--- a/src/trader/agent/brain/discussion_engine.py
++++ b/src/trader/agent/brain/discussion_engine.py
+@@ -33,7 +33,7 @@ from trader.agent.brain.debate import (
+     open_episode,
+     step,
+ )
+-from trader.agent.brain.discussion import CalibrationContext, RoundMaterial
++from trader.agent.brain.discussion import DEFAULT_DRIFT_SIGMA, CalibrationContext, RoundMaterial
+ from trader.agent.brain.discussion import candidate_plan as forecast_plan
+ from trader.agent.brain.pool import PoolRefusedError, original_call_plan
+ from trader.agent.brain.prompts import CompiledBrainCall
+@@ -422,6 +422,7 @@ class DiscussionEngine:
+         load_pack: Callable[[str], EvidencePack | None],
+         policy: EnsemblePolicy,
+         routing: RoleRouting = DEFAULT_ROUTING,
++        drift_sigma: Decimal = DEFAULT_DRIFT_SIGMA,
+         cleanup_timeout_ms: int = 2000,
+     ) -> None:
+         if type(policy) is not EnsemblePolicy:
+@@ -431,6 +432,7 @@ class DiscussionEngine:
+         if type(cleanup_timeout_ms) is not int or not 1 <= cleanup_timeout_ms <= _MAX_CLEANUP_MS:
+             raise DiscussionRefusedError("DISCUSSION_CLEANUP_POLICY_REQUIRED")
+         self._cleanup_timeout_s = cleanup_timeout_ms / 1000
++        self._drift_sigma = drift_sigma
+         self.runtime, self.clock = runtime, clock
+         self._seats, self._prepare, self._marks = seats, prepare, marks
+         self._exchange, self._load, self._policy, self._routing = (
+@@ -453,8 +455,14 @@ class DiscussionEngine:
+     def _utc(self) -> int:
+         return _integer(self.clock.now_utc_ns())
+ 
+-    def _open(
+-        self, entries: tuple[JournalEntry, ...], episode_id: str
++    def _open(  # noqa: C901, PLR0912, PLR0915 -- Original prefix, candidate, policy and deadline are bound together before any call.
++        self,
++        entries: tuple[JournalEntry, ...],
++        episode_id: str,
++        *,
++        policy_override: EnsemblePolicy | None = None,
++        drift_sigma: Decimal | None = None,
++        settings_sha256: str | None = None,
+     ) -> tuple[Episode, EvidencePack, str | None]:
+         candidates = [
+             (index, entry)
+@@ -475,6 +483,8 @@ class DiscussionEngine:
+             saved.original_ensemble_policy.to_policy()
+             if isinstance(saved, EpisodeOpenedRecord)
+             else self._policy
++            if policy_override is None
++            else policy_override
+         )
+         plan = gate_plan(entries, candidate.cycle_id, load_pack=self._load, policy=policy)
+         bound = [
+@@ -550,13 +560,30 @@ class DiscussionEngine:
+             and weights is not None
+             else None
+         )
++        if isinstance(saved, EpisodeOpenedRecord):
++            t0_next_ms = saved.t0_next_ms
++        elif isinstance(start, CycleStartedRecordV3):
++            cadence = start.original_cycle_policy.cadence_s
++            if cadence is None:
++                raise DiscussionRefusedError("DISCUSSION_ORIGINAL_CADENCE_UNAVAILABLE")
++            t0_next_ms = start.boundary_exch_ms + cadence * 1000
++        else:
++            t0_next_ms = start.boundary_exch_ms + _PERIOD_MS
++        actual_drift = (
++            saved.original_drift_sigma
++            if isinstance(saved, EpisodeOpenedRecord) and saved.original_drift_sigma is not None
++            else self._drift_sigma
++            if drift_sigma is None
++            else drift_sigma
++        )
+         episode = Episode(
+             candidate.cycle_id,
+             verdict,
+             gated.result,
+             forecast_plan(forecasts, verdict),
+-            start.boundary_exch_ms + _PERIOD_MS,
++            t0_next_ms,
+             policy,
++            drift_sigma=actual_drift,
+             calibration=context,
+         )
+         if opening is not None:
+@@ -564,6 +591,11 @@ class DiscussionEngine:
+         completed = self._completed_decision(entries, episode, candidate.at_utc_ns)
+         if completed is not None:
+             return episode, pack, completed
++        if isinstance(saved, EpisodeOpenedRecord):
++            if saved.original_drift_sigma is None or saved.original_settings_sha256 is None:
++                raise DiscussionRefusedError("DISCUSSION_ORIGINAL_POLICY_UNAVAILABLE")
++            if settings_sha256 is not None and settings_sha256 != saved.original_settings_sha256:
++                raise DiscussionRefusedError("DISCUSSION_POLICY_GENERATION_CHANGED")
+         # Before this cycle's first candidate, exactly as the candidate gate's cut.
+         first = next(
+             i
+@@ -583,7 +615,9 @@ class DiscussionEngine:
+         if isinstance(open_episode(episode, counters), Skip):
+             raise DiscussionRefusedError("DISCUSSION_ADMISSION_REFUSED")
+         if opening is None and self._original_timing:
+-            self._record_opening(native, entries[start_index], episode)
++            self._record_opening(
++                native, entries[start_index], episode, settings_sha256=settings_sha256
++            )
+         return episode, pack, None
+ 
+     def _routes(
+@@ -940,14 +974,26 @@ class DiscussionEngine:
+         if final_id not in ids and order.call.request_id not in self._local_absences:
+             raise DiscussionRefusedError("DISCUSSION_ACTUAL_CALL_REQUIRED")
+ 
+-    async def run(self, episode_id: str) -> EpisodeRun:
++    async def run(
++        self,
++        episode_id: str,
++        *,
++        policy: EnsemblePolicy | None = None,
++        drift_sigma: Decimal | None = None,
++        settings_sha256: str | None = None,
++    ) -> EpisodeRun:
+         """Reserve this event-loop owner without waiting behind another episode."""
+         if self._running:
+             return EpisodeRun(None, "DISCUSSION_BUSY")
+         self._running = True
+         try:
+             try:
+-                return await self._run(episode_id)
++                return await self._run(
++                    episode_id,
++                    policy=policy,
++                    drift_sigma=drift_sigma,
++                    settings_sha256=settings_sha256,
++                )
+             except DiscussionRefusedError as error:
+                 return EpisodeRun(None, error.code)
+         finally:
+@@ -959,9 +1005,22 @@ class DiscussionEngine:
+         if self.cleanup_debt:
+             raise DiscussionRefusedError("DISCUSSION_CLEANUP_UNCONFIRMED")
+ 
+-    async def _run(self, episode_id: str) -> EpisodeRun:
++    async def _run(
++        self,
++        episode_id: str,
++        *,
++        policy: EnsemblePolicy | None = None,
++        drift_sigma: Decimal | None = None,
++        settings_sha256: str | None = None,
++    ) -> EpisodeRun:
+         entries = self._entries()
+-        episode, pack, completed = self._open(entries, episode_id)
++        episode, pack, completed = self._open(
++            entries,
++            episode_id,
++            policy_override=policy,
++            drift_sigma=drift_sigma,
++            settings_sha256=settings_sha256,
++        )
+         if completed is not None:
+             return EpisodeRun(completed, None)
+         self._check_holds()
+@@ -1069,10 +1128,24 @@ class DiscussionEngine:
+             raise DiscussionRefusedError("DISCUSSION_OPENING_BINDING_REFUSED")
+ 
+     def _record_opening(
+-        self, candidate: JournalEntry, start: JournalEntry, episode: Episode
++        self,
++        candidate: JournalEntry,
++        start: JournalEntry,
++        episode: Episode,
++        *,
++        settings_sha256: str | None = None,
+     ) -> None:
+         if not isinstance(start.record, CycleStartedRecordV3):
+             raise DiscussionRefusedError("DISCUSSION_ORIGINAL_START_REQUIRED")
++        original = start.record
++        if original.original_settings_sha256 is not None and (
++            settings_sha256 != original.original_settings_sha256
++            or original.original_ensemble_policy
++            != EnsemblePolicySnapshotV1.from_policy(episode.policy)
++            or original.original_drift_sigma != episode.drift_sigma
++            or original.original_routing is None
++        ):
++            raise DiscussionRefusedError("DISCUSSION_ORIGINAL_POLICY_BINDING_REFUSED")
+         opened = self.runtime.observe_timing()
+         if opened.exchange_ms is None:
+             raise DiscussionRefusedError("DISCUSSION_OPENING_TIME_UNAVAILABLE")
+@@ -1087,10 +1160,14 @@ class DiscussionEngine:
+                 started_record_hash=start.record_hash,
+                 candidate_record_hash=candidate.record_hash,
+                 t0_next_ms=episode.t0_next_ms,
+-                deadline=deadline_at_exchange(opened, episode.late_ms),
++                deadline=deadline_at_exchange(original.forecast_deadline.origin, episode.late_ms),
+                 opened=opened,
+                 original_ensemble_policy=EnsemblePolicySnapshotV1.from_policy(episode.policy),
+-                original_routing=RoutingSnapshotV1.from_routing(self._routing),
++                original_routing=original.original_routing
++                if original.original_routing is not None
++                else RoutingSnapshotV1.from_routing(self._routing),
++                original_drift_sigma=None if settings_sha256 is None else episode.drift_sigma,
++                original_settings_sha256=settings_sha256,
+             )
+         )
+ 
+diff --git a/src/trader/sys/service/brain.py b/src/trader/sys/service/brain.py
+index 260c814cd4..108fdfc76b 100644
+--- a/src/trader/sys/service/brain.py
++++ b/src/trader/sys/service/brain.py
+@@ -67,6 +67,8 @@ from trader_domain.clock import NS_PER_MS
+ from trader_domain.clock_service import ObservedExchangeTime
+ 
+ if TYPE_CHECKING:
++    from decimal import Decimal
++
+     from trader.agent.brain.cycle import BrainCycleEngine
+     from trader.agent.brain.daily_snapshots import DailySnapshotRun, DailySnapshots
+     from trader.config.settings import Settings
+@@ -574,8 +576,16 @@ class BrainService:
+             raise RuntimeRefusedError("NATIVE_MARKET_HUB_REQUIRED")
+         if isinstance(exchange_time, ObservedExchangeTime):
+             self.runtime.bind_timing_observer(exchange_time.observe)
+-        self.pack_builder = PackBuilder(HubFacts(hub), policy)
++        facts = HubFacts(hub)
++        self.pack_builder = PackBuilder(facts, policy)
+         self._exchange_time = exchange_time
++
++        def current_mark(symbol: str) -> Decimal | None:
++            snapshot = facts.snapshot(symbol)
++            if snapshot is None or snapshot.mark is None or not facts.verdict(symbol).gate_open:
++                return None
++            return snapshot.mark.mark
++
+         if self._settings_file is not None and self._packs is not None:
+             if isinstance(exchange_time, ObservedExchangeTime):
+                 self._baselines = BaselineBook(
+@@ -592,6 +602,7 @@ class BrainService:
+                 exchange_time,
+                 self._packs,
+                 baselines=self._baselines,
++                marks=current_mark,
+             )
+             self._baselines = self._cycle.baselines
+             if isinstance(exchange_time, ObservedExchangeTime):
+diff --git a/src/trader/sys/service/brain_cycle.py b/src/trader/sys/service/brain_cycle.py
+index c594286d48..c02f88dbfd 100644
+--- a/src/trader/sys/service/brain_cycle.py
++++ b/src/trader/sys/service/brain_cycle.py
+@@ -7,12 +7,19 @@ composition grants no readiness or native execution authority.
+ 
+ from __future__ import annotations
+ 
+-from typing import TYPE_CHECKING
++from dataclasses import replace
++from typing import TYPE_CHECKING, cast
+ 
+ from trader.agent.brain.baselines import BaselineBook, BaselineRefusedError, CapturedBaselinePack
++from trader.agent.brain.candidates import CandidateBook
+ from trader.agent.brain.cycle import BrainCycleEngine, CyclePolicy, CycleRefusedError
++from trader.agent.brain.discussion_engine import DiscussionEngine
+ from trader.agent.brain.pool import ForecastPool
+-from trader.agent.brain.prompts import CompiledBrainCall, compile_forecast_call
++from trader.agent.brain.prompts import (
++    CompiledBrainCall,
++    compile_discussion_call,
++    compile_forecast_call,
++)
+ from trader.agent.brain.self_review import build_self_review
+ from trader.config.brain_keys import (
+     AI_EARLY_CADENCE_S,
+@@ -21,26 +28,51 @@ from trader.config.brain_keys import (
+     AI_EARLY_FORECAST_DEADLINE_S,
+     AI_EARLY_HORIZONS_S,
+     AI_EARLY_SYMBOLS,
++    DEBATE_DEDUPE_S,
++    DEBATE_DRIFT_SIGMA,
++    DEBATE_MAX_PER_DAY,
++    DEBATE_ROUNDS,
++    ENSEMBLE_CANDIDATE_MIN_EDGE,
++    ENSEMBLE_LOCAL_WEIGHT_CAP,
++    ENSEMBLE_MODE,
+     ENSEMBLE_POOL_MIN_OK,
++    EPISODE_ADVISOR_TIMEOUT_S,
++    EPISODE_FINAL_TIMEOUT_S,
+     EPISODE_MAX_REPAIR,
++    ROUTING_MODE,
++    EnsembleMode,
++    RoutingMode,
+ )
++from trader.config.keys import default_registry
+ from trader.sys.service.brain_admin import SettingsFile
+ from trader.sys.service.brain_baselines import baseline_policy
+ from trader.sys.service.brain_packs import PackStore
+ from trader_domain.brain_catalog import Role
+-from trader_domain.brain_ensemble import MAX_MIN_OK
++from trader_domain.brain_ensemble import DEFAULT_ROUTING, MAX_MIN_OK, EnsemblePolicy
+ from trader_domain.brain_ids import MAX_INT64
+ from trader_domain.brain_pack import EvidencePack
+-from trader_domain.brain_records import CycleStartedRecordV3, ExchangeTimingV1
++from trader_domain.brain_records import (
++    CandidateRecord,
++    CyclePolicySnapshotV1,
++    CycleStartedRecordV3,
++    EnsemblePolicySnapshotV1,
++    ExchangeTimingV1,
++    GateVerdict,
++    RoutingSnapshotV1,
++)
++from trader_domain.canonical_json import canonical_bytes
+ from trader_domain.clock import NS_PER_MS, ClockOffsetUnavailableError
+ from trader_domain.clock_service import ObservedExchangeTime
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Callable
++    from decimal import Decimal
+ 
++    from trader.agent.brain.cycle import CycleHandoff
+     from trader.agent.brain.pack import PackBuild
+     from trader.agent.brain.routing import ForecastRoute
+     from trader.agent.brain.runtime import BrainRuntime
++    from trader.config.registry import Key
+     from trader_domain.clock_service import OwnedExchangeTime
+ 
+ 
+@@ -75,7 +107,35 @@ def cycle_policy(files: SettingsFile) -> CyclePolicy:
+     return CyclePolicy(enabled, text_symbols, offset, deadline, int_horizons, max_repair, cadence)
+ 
+ 
+-def production_cycle(  # noqa: C901 -- Same native policy/capture/compiler owners; no additional lifetime.
++def ensemble_policy(
++    files: SettingsFile, original: CyclePolicy
++) -> tuple[EnsembleMode, RoutingMode, EnsemblePolicy, Decimal, str]:
++    """Capture the actual checked HUMAN policy and its generation, without I/O authority."""
++    files.check()
++    values = files.effective_values(files.values)
++    registry = default_registry()
++
++    def current[T](key: Key[T]) -> T:
++        return cast(
++            "T", registry.parse_value(key, canonical_bytes(values[key.name]).decode("ascii"))
++        )
++
++    mode, routing = current(ENSEMBLE_MODE), current(ROUTING_MODE)
++    selected = EnsemblePolicy(
++        min_ok=current(ENSEMBLE_POOL_MIN_OK),
++        min_edge=current(ENSEMBLE_CANDIDATE_MIN_EDGE),
++        local_weight_cap=current(ENSEMBLE_LOCAL_WEIGHT_CAP),
++        debate_max_per_day=current(DEBATE_MAX_PER_DAY),
++        debate_dedupe_s=current(DEBATE_DEDUPE_S),
++        debate_rounds=current(DEBATE_ROUNDS),
++        forecast_deadline_s=original.forecast_deadline_s,
++        advisor_timeout_s=current(EPISODE_ADVISOR_TIMEOUT_S),
++        final_timeout_s=current(EPISODE_FINAL_TIMEOUT_S),
++    )
++    return mode, routing, selected, current(DEBATE_DRIFT_SIGMA), files.current_digest
++
++
++def production_cycle(  # noqa: C901, PLR0915 -- Same native policy/capture/compiler owners; no additional lifetime.
+     runtime: BrainRuntime,
+     files: SettingsFile,
+     build_pack: Callable[[int, tuple[str, ...]], PackBuild],
+@@ -83,10 +143,16 @@ def production_cycle(  # noqa: C901 -- Same native policy/capture/compiler owner
+     packs: PackStore,
+     *,
+     baselines: BaselineBook | None = None,
++    marks: Callable[[str], Decimal | None] | None = None,
+ ) -> BrainCycleEngine:
+     if type(packs) is not PackStore:
+         raise CycleRefusedError("NATIVE_PERSISTED_PACK_OWNER_REQUIRED")
+ 
++    initial = ensemble_policy(files, cycle_policy(files))
++    candidates = CandidateBook(
++        runtime.journal, runtime.clock, load_pack=packs.get, policy=initial[2]
++    )
++
+     def minimum_ok() -> int:
+         files.check()
+         value = files.effective_values(files.values)[ENSEMBLE_POOL_MIN_OK.name]
+@@ -109,6 +175,108 @@ def production_cycle(  # noqa: C901 -- Same native policy/capture/compiler owner
+             else ExchangeTimingV1.unavailable("SOURCE_UNAVAILABLE")
+         )
+ 
++    discussion = (
++        DiscussionEngine(
++            runtime,
++            runtime.clock,
++            seats=runtime,
++            prepare=compile_discussion_call,
++            marks=marks,
++            exchange_ms=exchange_ms,
++            load_pack=packs.get,
++            policy=initial[2],
++            routing=DEFAULT_ROUTING,
++            drift_sigma=initial[3],
++        )
++        if observed and marks is not None
++        else None
++    )
++    if discussion is not None:
++        discussion.bind_original_timing()
++
++    def captured_policy() -> CyclePolicy:
++        original = cycle_policy(files)
++        _, _, selected, drift, generation = ensemble_policy(files, original)
++        return replace(
++            original,
++            original_ensemble_policy=EnsemblePolicySnapshotV1.from_policy(selected),
++            original_routing=RoutingSnapshotV1.from_routing(DEFAULT_ROUTING),
++            original_drift_sigma=drift,
++            original_settings_sha256=generation,
++        )
++
++    def capture_handoff(original: CyclePolicy) -> CycleHandoff:  # noqa: C901 -- This closure retains the original checked HUMAN generation.
++        mode, routing, _, _, _ = ensemble_policy(files, original)
++        original_snapshot = CyclePolicySnapshotV1(
++            enabled=original.enabled,
++            symbols=original.symbols,
++            cycle_offset_s=original.cycle_offset_s,
++            forecast_deadline_s=original.forecast_deadline_s,
++            horizons_s=original.horizons_s,
++            max_repair=original.max_repair,
++            cadence_s=original.cadence_s,
++        )
++
++        async def finish(cycle_id: str) -> tuple[tuple[str, ...], str | None]:  # noqa: C901, PLR0911, PLR0912 -- Fixed distinct HOLD paths retain their real first missing fact.
++            files.check()
++            if mode is not EnsembleMode.DISCUSSION or routing is not RoutingMode.CONFIG:
++                return (), "ENSEMBLE_MODE_UNAVAILABLE"
++            starts = [
++                entry.record
++                for entry in runtime.journal.replay()
++                if isinstance(entry.record, CycleStartedRecordV3)
++                and entry.record.cycle_id == cycle_id
++            ]
++            if len(starts) != 1 or starts[0].original_cycle_policy != original_snapshot:
++                return (), "CANDIDATE_ORIGINAL_POLICY_UNAVAILABLE"
++            start = starts[0]
++            if (
++                start.original_ensemble_policy is None
++                or start.original_routing is None
++                or start.original_drift_sigma is None
++                or start.original_settings_sha256 is None
++            ):
++                return (), "DISCUSSION_ORIGINAL_POLICY_UNAVAILABLE"
++            generation = start.original_settings_sha256
++            if files.current_digest != generation:
++                return (), "ENSEMBLE_POLICY_GENERATION_CHANGED"
++            selected = start.original_ensemble_policy.to_policy()
++            drift = start.original_drift_sigma
++            gated = candidates.persist(cycle_id, policy=selected)
++            if gated.reason is not None:
++                return (), gated.reason
++            entries = {entry.record_hash: entry for entry in runtime.journal.replay()}
++            pending: list[CandidateRecord] = []
++            for digest in gated.record_hashes:
++                record = entries[digest].record
++                if isinstance(record, CandidateRecord) and record.verdict is GateVerdict.CANDIDATE:
++                    pending.append(record)
++            if pending and discussion is None:
++                return (), "DISCUSSION_MARK_OWNER_UNAVAILABLE"
++            decisions: list[str] = []
++            for candidate in pending:
++                files.check()
++                if files.current_digest != generation:
++                    return tuple(decisions), "ENSEMBLE_POLICY_GENERATION_CHANGED"
++                if candidate.episode_id is None:
++                    raise CycleRefusedError("CANDIDATE_HANDOFF_BINDING_REFUSED")
++                if discussion is None:
++                    return tuple(decisions), "DISCUSSION_MARK_OWNER_UNAVAILABLE"
++                result = await discussion.run(
++                    candidate.episode_id,
++                    policy=selected,
++                    drift_sigma=drift,
++                    settings_sha256=generation,
++                )
++                if result.reason is not None:
++                    return tuple(decisions), result.reason
++                if result.decision_hash is None:
++                    return tuple(decisions), "DISCUSSION_DURABLE_RESULT_UNAVAILABLE"
++                decisions.append(result.decision_hash)
++            return tuple(decisions), None
++
++        return finish
++
+     book = (
+         baselines
+         if baselines is not None
+@@ -177,10 +345,11 @@ def production_cycle(  # noqa: C901 -- Same native policy/capture/compiler owner
+         runtime.clock,
+         build_pack=build_pack,
+         exchange_ms=exchange_ms,
+-        policy=lambda: cycle_policy(files),
++        policy=captured_policy,
+         prepare=prepare if observed else None,
+         baselines=book,
+         capture_baseline=capture,
++        capture_handoff=capture_handoff,
+         pool=ForecastPool(
+             runtime.journal, runtime.clock, load_pack=packs.get, minimum_ok=minimum_ok
+         ),
+diff --git a/src/trader_domain/brain_records.py b/src/trader_domain/brain_records.py
+index 1e311318aa..52370274e7 100644
+--- a/src/trader_domain/brain_records.py
++++ b/src/trader_domain/brain_records.py
+@@ -2523,6 +2523,9 @@ class CyclePolicySnapshotV1(RecordModel):
+     forecast_deadline_s: Annotated[StrictInt, Field(ge=120, le=600)]
+     horizons_s: Annotated[tuple[StrictInt, ...], Field(min_length=1)]
+     max_repair: AttemptNo
++    cadence_s: Annotated[StrictInt, Field(ge=300, le=86400)] | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
+ 
+     @model_validator(mode="after")
+     def _consistent(self) -> Self:
+@@ -2731,6 +2734,53 @@ class CalibrationSnapshotRecordV2(JournalRecord):
+         return self
+ 
+ 
++class OutcomeLabelRecordV2(JournalRecord):
++    """Original ordinary label evidence and actual observed publication; no effect authority."""
++
++    kind: Literal[RecordKind.OUTCOME_LABEL] = RecordKind.OUTCOME_LABEL
++    v: Annotated[Literal[2], BeforeValidator(_native_timing_version)] = 2
++    label_id: LabelId
++    subject_id: StrictStr
++    horizon_s: HorizonS
++    target_version: Annotated[StrictInt, Field(ge=1, le=MAX_INT64)]
++    label_kind: LabelKind
++    status: LabelStatus
++    void_reason: VoidReason | None
++    ready_ms: ExchMs
++    direction: DirectionPart | None
++    barrier: BarrierPart | None
++    prediction_record_hash: Sha256Hex
++    evidence: BaselineLabelEvidenceV1
++    available: ExchangeTimingV1
++
++    @model_validator(mode="after")
++    def _consistent(self) -> Self:
++        _existing_record_rules(self, OutcomeLabelRecord)
++        point = self.available.observation
++        direction = self.direction
++        if (
++            self.label_kind is not LabelKind.DIRECTION
++            or not self.subject_id.startswith("prd_")
++            or direction is None
++            or point is None
++            or self.available.exchange_ms is None
++            or self.available.exchange_ms < self.ready_ms
++            or self.evidence.completion_mono_ns > point.monotonic_ns
++            or (
++                self.evidence.schedule_observed_mono_ns is not None
++                and self.evidence.schedule_observed_mono_ns > point.monotonic_ns
++            )
++            or self.evidence.page.end_ms != direction.end_ms - 1
++            or self.evidence.page.requested_limit != self.horizon_s // 60
++            or direction.end_ms - direction.ref_open_ms != self.horizon_s * 1000
++        ):
++            raise ValueError("ordinary label lacks its original range and observed publication")
++        return self
++
++
++type NativeOutcomeLabel = OutcomeLabelRecord | OutcomeLabelRecordV2
++
++
+ class CycleStartedRecordV3(JournalRecord):
+     kind: Literal[RecordKind.CYCLE_STARTED] = RecordKind.CYCLE_STARTED
+     v: TimingVersion3 = 3
+@@ -2745,6 +2795,18 @@ class CycleStartedRecordV3(JournalRecord):
+     started: ExchangeTimingV1
+     forecast_deadline: OriginalDeadlineV1
+     original_cycle_policy: CyclePolicySnapshotV1
++    original_ensemble_policy: EnsemblePolicySnapshotV1 | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
++    original_routing: RoutingSnapshotV1 | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
++    original_drift_sigma: Annotated[Decimal, Field(ge=Decimal("0.05"), le=Decimal(2))] | None = (
++        Field(default=None, exclude_if=lambda value: value is None)
++    )
++    original_settings_sha256: Sha256Hex | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
+ 
+     @model_validator(mode="after")
+     def _consistent(self) -> Self:
+@@ -2756,6 +2818,21 @@ class CycleStartedRecordV3(JournalRecord):
+             or not set(self.symbols) <= set(policy.symbols)
+         ):
+             raise ValueError("cycle start differs from its original policy")
++        captured = (
++            self.original_ensemble_policy,
++            self.original_routing,
++            self.original_drift_sigma,
++            self.original_settings_sha256,
++        )
++        if any(value is None for value in captured) and not all(
++            value is None for value in captured
++        ):
++            raise ValueError("original ensemble settings are one captured policy")
++        if self.original_ensemble_policy is not None and (
++            self.original_ensemble_policy.forecast_deadline_s != policy.forecast_deadline_s
++            or self.original_ensemble_policy.min_ok != self.pool_min_ok
++        ):
++            raise ValueError("original ensemble policy differs from the cycle")
+         return self
+ 
+ 
+@@ -2776,6 +2853,12 @@ class EpisodeOpenedRecord(JournalRecord):
+     opened: ExchangeTimingV1
+     original_ensemble_policy: EnsemblePolicySnapshotV1
+     original_routing: RoutingSnapshotV1
++    original_drift_sigma: Annotated[Decimal, Field(ge=Decimal("0.05"), le=Decimal(2))] | None = (
++        Field(default=None, exclude_if=lambda value: value is None)
++    )
++    original_settings_sha256: Sha256Hex | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
+ 
+     @model_validator(mode="after")
+     def _consistent(self) -> Self:
+@@ -2783,6 +2866,8 @@ class EpisodeOpenedRecord(JournalRecord):
+             raise ValueError("opened episode differs from cycle and symbol")
+         if self.pack_ref != pack_ref_of(self.pack_sha256):
+             raise ValueError("opened episode pack differs")
++        if (self.original_drift_sigma is None) != (self.original_settings_sha256 is None):
++            raise ValueError("original drift and settings identity are one captured policy")
+         return self
+ 
+ 
+@@ -3312,6 +3397,7 @@ RECORD_PAIRS: Final[Mapping[tuple[RecordKind, int], type[JournalRecord]]] = Mapp
+         (RecordKind.CALIBRATION_SNAPSHOT, 2): CalibrationSnapshotRecordV2,
+         (RecordKind.AI_CALL, 4): AiCallRecordV4,
+         (RecordKind.MANAGEMENT_REVIEW, 2): ManagementReviewRecordV2,
++        (RecordKind.OUTCOME_LABEL, 2): OutcomeLabelRecordV2,
+     }
+ )
+ """Exact closed native pairs.
+diff --git a/tests/unit/brain/test_candidate_discussion_production.py b/tests/unit/brain/test_candidate_discussion_production.py
+new file mode 100644
+index 0000000000..29334a4cc7
+--- /dev/null
++++ b/tests/unit/brain/test_candidate_discussion_production.py
+@@ -0,0 +1,475 @@
++"""Real production owner handoff over declared public unit DATA.
++
++Actual account, STATUS, PROBE, native request/hash/result and physical-journal
++fixtures are reused. Market/clock/transport inputs remain unit DATA: these
++controls grant no native CLI, charter custody, PAPER or financial authority.
++No Candidate, opening or Decision is inserted by a test.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import json
++from contextlib import asynccontextmanager, suppress
++from dataclasses import replace
++from decimal import Decimal
++from typing import TYPE_CHECKING
++
++import pytest
++from pydantic import ValidationError
++
++from tests.unit.brain import pack_builders as packs
++from tests.unit.brain.record_builders import timing_records
++from tests.unit.brain.test_candidate_production import (
++    complete_production_boundary,
++    declared_answer,
++)
++from tests.unit.brain.test_hb1_actual_producers import (
++    ProducerWorld,
++    Q,
++    native_answer,
++    world,
++)
++from tests.unit.brain.test_hb1_final_fallback import MODEL, TREE, R, connect_grok
++from tests.unit.brain.test_original_timing_runtime import WAIT_S
++from tests.unit.config.support import HUMAN, row
++from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Actual opt-in STATUS fixture.
++from tests.unit.service.canary_status_fixture import MODEL as CODEX_MODEL
++from tests.unit.service.test_brain_daily_snapshots import UnitObservedTime
++from trader.agent.brain.journal import BrainJournal
++from trader.agent.brain.pack import PackBuild
++from trader.agent.brain.pool import original_call_plan
++from trader.agent.brain.providers_state import provider_state_digest
++from trader.config.brain_keys import (
++    AI_EARLY_CADENCE_S,
++    AI_EARLY_CYCLE_OFFSET_S,
++    AI_EARLY_ENABLED,
++    AI_EARLY_FORECAST_DEADLINE_S,
++    AI_EARLY_HORIZONS_S,
++    AI_EARLY_SYMBOLS,
++    DEBATE_DEDUPE_S,
++    DEBATE_DRIFT_SIGMA,
++    DEBATE_MAX_PER_DAY,
++    DEBATE_ROUNDS,
++    ENSEMBLE_CANDIDATE_MIN_EDGE,
++    ENSEMBLE_MODE,
++    ENSEMBLE_POOL_MIN_OK,
++    MIN_GAP_KEYS,
++    MODEL_KEYS,
++    RAMP_KEYS,
++)
++from trader.sys.service.brain_cycle import cycle_policy, production_cycle
++from trader.sys.service.brain_packs import PackStore
++from trader_domain.brain_catalog import Role
++from trader_domain.brain_ensemble import OutcomeKind
++from trader_domain.brain_pack import EvidencePack
++from trader_domain.brain_records import (
++    GENESIS_HASH,
++    AiCallPlannedRecord,
++    AiCallRecordV3,
++    AiDispatchRecordV3,
++    CandidateRecord,
++    CycleFinishedRecord,
++    CyclePolicySnapshotV1,
++    CycleStartedRecordV3,
++    DecisionRecordV3,
++    EpisodeOpenedRecord,
++    GateVerdict,
++    JournalEntry,
++    PoolRecord,
++    RecordKind,
++    read_entry,
++)
++from trader_domain.brain_specs import GROK_SPEC
++from trader_domain.brain_wire import BrainCallRequest, LinkVerb
++from trader_domain.canonical_json import canonical_bytes
++from trader_domain.clock import NS_PER_MS
++
++if TYPE_CHECKING:
++    from collections.abc import AsyncIterator
++    from pathlib import Path
++
++    from trader.agent.brain.cycle import BrainCycleEngine
++
++
++@asynccontextmanager
++async def production_world(
++    path: Path, root: Path, *, with_marks: bool = True
++) -> AsyncIterator[tuple[ProducerWorld, BrainCycleEngine, EvidencePack, int]]:
++    rows = (
++        *(
++            row(MODEL_KEYS[R, group], json.dumps(MODEL), actor=HUMAN)
++            for group in ("forecaster", "advisor")
++        ),
++        *(
++            row(MODEL_KEYS[Q, group], json.dumps(CODEX_MODEL), actor=HUMAN)
++            for group in ("advisor", "final")
++        ),
++        row(MIN_GAP_KEYS[R], "0", actor=HUMAN),
++        row(RAMP_KEYS[R], "false", actor=HUMAN),
++        row(AI_EARLY_ENABLED, "true", actor=HUMAN),
++        row(AI_EARLY_SYMBOLS, '["BTCUSDT"]', actor=HUMAN),
++        row(AI_EARLY_HORIZONS_S, "[3600,14400]", actor=HUMAN),
++        row(AI_EARLY_CYCLE_OFFSET_S, "30", actor=HUMAN),
++        row(AI_EARLY_FORECAST_DEADLINE_S, "600", actor=HUMAN),
++        row(AI_EARLY_CADENCE_S, "1800", actor=HUMAN),
++        row(ENSEMBLE_POOL_MIN_OK, "1", actor=HUMAN),
++        row(ENSEMBLE_MODE, '"DISCUSSION"', actor=HUMAN),
++        row(ENSEMBLE_CANDIDATE_MIN_EDGE, '"0.15"', actor=HUMAN),
++        row(DEBATE_ROUNDS, "1", actor=HUMAN),
++        row(DEBATE_MAX_PER_DAY, "12", actor=HUMAN),
++        row(DEBATE_DEDUPE_S, "3600", actor=HUMAN),
++        row(DEBATE_DRIFT_SIGMA, '"0.4"', actor=HUMAN),
++    )
++    async with world(
++        path,
++        root,
++        mixed=True,
++        extra_specs=(replace(GROK_SPEC, tree_sha256=TREE),),
++        extra_rows=rows,
++        initial_snapshots=False,
++    ) as given:
++        await connect_grok(given, root)
++        await given.cycle.close()
++        facts = given.pack.facts_of("BTCUSDT")
++        assert facts is not None
++        pack = EvidencePack.seal(as_of_exch_ms=given.pack.as_of_exch_ms, symbols=(facts,))
++        given.store.put(pack)
++
++        def build(cut: int, symbols: tuple[str, ...]) -> PackBuild:
++            assert (cut, symbols) == (pack.as_of_exch_ms, pack.symbol_names())
++            assert given.store.get(pack.content_sha256()) == pack
++            return PackBuild(pack, ())
++
++        exchange = UnitObservedTime(given.clock)
++        policy = cycle_policy(given.files)
++        now = exchange.corrected_utc_ns() // NS_PER_MS
++        boundary = now // (policy.cadence_s * 1000) * (policy.cadence_s * 1000)
++        assert boundary == packs.AS_OF_MS
++        production = production_cycle(
++            given.runtime,
++            given.files,
++            build,
++            exchange,
++            given.store,
++            marks=(lambda _symbol: Decimal(facts.mark.mark)) if with_marks else None,
++        )
++        try:
++            yield given, production, pack, boundary
++        finally:
++            await production.close()
++
++
++def test_actual_factory_reaches_final_and_reopens_original_policy_without_recall(  # noqa: PLR0915 -- One actual producer lifetime and physical restart.
++    tmp_path: Path,
++    owned_status_files: Path,
++) -> None:
++    async def run() -> None:  # noqa: PLR0915 -- Original START/policy/plan/call/result are one physical chain.
++        async with production_world(tmp_path, owned_status_files) as (given, cycle, pack, boundary):
++            generation = given.files.current_digest
++            result = await complete_production_boundary(given, cycle, boundary, pack)
++            assert result.state == "COMPLETE"
++            assert result.handoff_reason is None
++            assert len(result.decision_record_hashes) == 1
++            entries = given.journal.replay()
++            by_hash = {entry.record_hash: entry for entry in entries}
++            (start,) = (e for e in entries if isinstance(e.record, CycleStartedRecordV3))
++            (candidate,) = (
++                e
++                for e in entries
++                if isinstance(e.record, CandidateRecord)
++                and e.record.verdict is GateVerdict.CANDIDATE
++            )
++            (opening,) = (e for e in entries if isinstance(e.record, EpisodeOpenedRecord))
++            assert isinstance(start.record, CycleStartedRecordV3)
++            assert isinstance(opening.record, EpisodeOpenedRecord)
++            assert start.record.original_cycle_policy.cadence_s == 1800
++            assert start.record.original_ensemble_policy is not None
++            assert start.record.original_routing is not None
++            assert start.record.original_drift_sigma == Decimal("0.4")
++            assert start.record.original_settings_sha256 == generation
++            assert opening.record.t0_next_ms == boundary + 1800 * 1000
++            assert opening.record.original_drift_sigma == Decimal("0.4")
++            assert opening.record.original_settings_sha256 == generation
++            assert opening.record.original_ensemble_policy == start.record.original_ensemble_policy
++            assert opening.record.original_routing == start.record.original_routing
++            assert opening.record.deadline.origin == start.record.forecast_deadline.origin
++            assert opening.record.started_record_hash == start.record_hash
++            assert opening.record.candidate_record_hash == candidate.record_hash
++            assert len([e for e in entries if isinstance(e.record, PoolRecord)]) == 2
++            assert any(isinstance(e.record, CycleFinishedRecord) for e in entries)
++            decision = by_hash[result.decision_record_hashes[0]].record
++            assert isinstance(decision, DecisionRecordV3)
++            assert decision.outcome.kind is OutcomeKind.DECIDED
++            assert decision.episode_opened_record_hash == opening.record_hash
++            assert decision.final_call_record_hash is not None
++            call = by_hash[decision.final_call_record_hash].record
++            assert isinstance(call, AiCallRecordV3)
++            debit = by_hash[call.dispatch_record_hash]
++            assert isinstance(debit.record, AiDispatchRecordV3)
++            plan = by_hash[debit.record.planned_record_hash]
++            assert isinstance(plan.record, AiCallPlannedRecord)
++            original = original_call_plan(call, debit, plan)
++            assert original.request.role is Role.FINAL
++            assert original.episode_opened_record_hash == opening.record_hash
++            assert original.original_deadline == opening.record.deadline
++            assert original.request.pack_ref == pack.pack_ref
++            replayed = await cycle.run_boundary(boundary)
++            assert replayed.state == "ALREADY_RECORDED"
++            assert replayed.handoff_reason is None
++            assert replayed.decision_record_hashes == result.decision_record_hashes
++            assert given.journal.replay() == entries
++            assert all(channel.sent.empty() for channel in given.channels.values())
++            clock = given.clock
++        with BrainJournal.open(
++            tmp_path / "journal", clock, state_digest=provider_state_digest
++        ) as reopened:
++            assert reopened.replay() == entries
++            with PackStore(tmp_path / "packs") as stored:
++                assert stored.get(pack.content_sha256()) == pack
++
++    asyncio.run(run())
++
++
++def test_missing_mark_stops_then_new_owner_resumes_original_finished_cycle_without_recall(
++    tmp_path: Path,
++    owned_status_files: Path,
++) -> None:
++    async def run() -> None:
++        async with production_world(tmp_path, owned_status_files, with_marks=False) as (
++            given,
++            cycle,
++            pack,
++            boundary,
++        ):
++            result = await complete_production_boundary(given, cycle, boundary, pack)
++            assert result.handoff_reason == "DISCUSSION_MARK_OWNER_UNAVAILABLE"
++            assert result.decision_record_hashes == ()
++            entries = given.journal.replay()
++            assert any(
++                isinstance(e.record, CandidateRecord) and e.record.verdict is GateVerdict.CANDIDATE
++                for e in entries
++            )
++            assert not any(
++                isinstance(e.record, (EpisodeOpenedRecord, DecisionRecordV3)) for e in entries
++            )
++            assert all(channel.sent.empty() for channel in given.channels.values())
++            (started,) = (e for e in entries if isinstance(e.record, CycleStartedRecordV3))
++            assert isinstance(started.record, CycleStartedRecordV3)
++            await cycle.close()
++            facts = pack.facts_of("BTCUSDT")
++            assert facts is not None
++            recovered = production_cycle(
++                given.runtime,
++                given.files,
++                lambda _cut, _symbols: PackBuild(pack, ()),
++                UnitObservedTime(given.clock),
++                given.store,
++                marks=lambda _symbol: Decimal(facts.mark.mark),
++            )
++            try:
++                resumed = await complete_production_boundary(given, recovered, boundary, pack)
++                assert resumed.state == "ALREADY_RECORDED"
++                assert resumed.handoff_reason is None
++                assert len(resumed.decision_record_hashes) == 1
++                actual = given.journal.replay()
++                assert actual[: len(entries)] == entries
++                assert not any(
++                    isinstance(e.record, AiDispatchRecordV3) and e.record.role is Role.FORECASTER
++                    for e in actual[len(entries) :]
++                )
++                (opening,) = (e.record for e in actual if isinstance(e.record, EpisodeOpenedRecord))
++                assert opening.started_record_hash == started.record_hash
++                assert opening.original_settings_sha256 == started.record.original_settings_sha256
++                assert opening.original_drift_sigma == started.record.original_drift_sigma
++                assert opening.original_ensemble_policy == started.record.original_ensemble_policy
++                assert opening.deadline.origin == started.record.forecast_deadline.origin
++            finally:
++                await recovered.close()
++
++    asyncio.run(run())
++
++
++def test_close_joins_actual_discussion_handoff_and_retains_uncertain_debit(
++    tmp_path: Path,
++    owned_status_files: Path,
++) -> None:
++    async def run() -> None:
++        async with production_world(tmp_path, owned_status_files) as (given, cycle, pack, boundary):
++            task = asyncio.create_task(cycle.run_boundary(boundary))
++            waiting = {
++                asyncio.create_task(channel.sent.get()): provider
++                for provider, channel in given.channels.items()
++            }
++            try:
++                while True:
++                    done, _ = await asyncio.wait(
++                        (task, *waiting), timeout=WAIT_S, return_when=asyncio.FIRST_COMPLETED
++                    )
++                    assert done, "the original producer must emit or expose its actual failure"
++                    if task in done:
++                        task.result()
++                        pytest.fail("the real discussion did not issue an advisor")
++                    advisor: BrainCallRequest | None = None
++                    for received in tuple(waiting):
++                        if received not in done:
++                            continue
++                        provider = waiting.pop(received)
++                        frame = received.result()
++                        assert frame.verb is LinkVerb.CALL_REQUEST
++                        assert isinstance(frame.body, BrainCallRequest)
++                        request = frame.body
++                        if request.role is not Role.FORECASTER:
++                            advisor = request
++                            continue
++                        receipt = given.runtime.receive(
++                            given.sessions[provider],
++                            native_answer(
++                                given,
++                                provider,
++                                request,
++                                json.dumps(declared_answer(pack, request.role)),
++                            ),
++                        )
++                        assert receipt is not None
++                        waiting[asyncio.create_task(given.channels[provider].sent.get())] = provider
++                    if advisor is not None:
++                        break
++                before = given.journal.replay()
++                charges = tuple(e for e in before if isinstance(e.record, AiDispatchRecordV3))
++                planned_ids = {
++                    e.record.request.request_id
++                    for e in before
++                    if isinstance(e.record, AiCallPlannedRecord)
++                }
++                assert any(
++                    isinstance(e.record, AiDispatchRecordV3)
++                    and e.record.request_id == advisor.request_id
++                    for e in charges
++                )
++                await asyncio.wait_for(cycle.close(), WAIT_S)
++                assert task.cancelled()
++                after = given.journal.replay()
++                after_charges = tuple(e for e in after if isinstance(e.record, AiDispatchRecordV3))
++                assert after_charges[: len(charges)] == charges
++                charged_ids = [
++                    e.record.request_id
++                    for e in after_charges
++                    if isinstance(e.record, AiDispatchRecordV3)
++                ]
++                assert len(charged_ids) == len(set(charged_ids))
++                assert set(charged_ids) <= planned_ids
++                assert advisor.request_id in given.runtime._pending
++                assert not any(isinstance(e.record, DecisionRecordV3) for e in after)
++            finally:
++                for child in waiting:
++                    child.cancel()
++                if not task.done():
++                    task.cancel()
++                for retired in (*waiting, task):
++                    with suppress(asyncio.CancelledError):
++                        await retired
++
++    asyncio.run(run())
++
++
++def test_legacy_optional_policy_bytes_stay_absent_and_known_capture_round_trips() -> None:
++    rows = timing_records()
++    start, opening = rows[RecordKind.CYCLE_STARTED], rows[RecordKind.EPISODE_OPENED]
++    assert isinstance(start, CycleStartedRecordV3)
++    assert isinstance(opening, EpisodeOpenedRecord)
++    assert "cadence_s" not in start.original_cycle_policy.model_dump(mode="python")
++    for original in (start, opening):
++        old = original.body()
++        assert all(name not in old for name in ("original_drift_sigma", "original_settings_sha256"))
++        entry = JournalEntry.seal(GENESIS_HASH, original)
++        assert read_entry(entry.line()).line() == entry.line()
++    known_start = CycleStartedRecordV3.model_validate(
++        {
++            **start.model_dump(mode="python"),
++            "original_cycle_policy": {
++                **start.original_cycle_policy.model_dump(mode="python"),
++                "cadence_s": 1800,
++            },
++            "original_ensemble_policy": opening.original_ensemble_policy,
++            "original_routing": opening.original_routing,
++            "original_drift_sigma": Decimal("0.4"),
++            "original_settings_sha256": "c" * 64,
++        },
++        strict=True,
++    )
++    known_opening = EpisodeOpenedRecord.model_validate(
++        {
++            **opening.model_dump(mode="python"),
++            "original_drift_sigma": Decimal("0.4"),
++            "original_settings_sha256": "c" * 64,
++        },
++        strict=True,
++    )
++    for original in (known_start, known_opening):
++        entry = JournalEntry.seal(GENESIS_HASH, original)
++        assert read_entry(entry.line()) == entry
++
++
++@pytest.mark.parametrize("cadence", [True, 299, 86401])
++def test_original_cadence_uses_existing_native_bounds(cadence: object) -> None:
++    start = timing_records()[RecordKind.CYCLE_STARTED]
++    assert isinstance(start, CycleStartedRecordV3)
++    with pytest.raises(ValidationError):
++        CyclePolicySnapshotV1.model_validate(
++            {**start.original_cycle_policy.model_dump(mode="python"), "cadence_s": cadence},
++            strict=True,
++        )
++
++
++@pytest.mark.parametrize(
++    ("drift", "generation"),
++    [
++        (Decimal("0.4"), None),
++        (None, "c" * 64),
++        (Decimal("0.01"), "c" * 64),
++        (Decimal("2.01"), "c" * 64),
++    ],
++)
++def test_original_drift_and_generation_are_one_strict_capture(
++    drift: object, generation: object
++) -> None:
++    opening = timing_records()[RecordKind.EPISODE_OPENED]
++    assert isinstance(opening, EpisodeOpenedRecord)
++    with pytest.raises(ValidationError):
++        EpisodeOpenedRecord.model_validate_json(
++            canonical_bytes(
++                {
++                    **opening.model_dump(mode="python"),
++                    "original_drift_sigma": drift,
++                    "original_settings_sha256": generation,
++                }
++            ),
++            strict=True,
++        )
++
++
++@pytest.mark.parametrize(
++    "missing",
++    [
++        "original_ensemble_policy",
++        "original_routing",
++        "original_drift_sigma",
++        "original_settings_sha256",
++    ],
++)
++def test_start_policy_capture_cannot_be_partial(missing: str) -> None:
++    rows = timing_records()
++    start, opening = rows[RecordKind.CYCLE_STARTED], rows[RecordKind.EPISODE_OPENED]
++    assert isinstance(start, CycleStartedRecordV3)
++    assert isinstance(opening, EpisodeOpenedRecord)
++    fields = {
++        **start.model_dump(mode="python"),
++        "original_ensemble_policy": opening.original_ensemble_policy,
++        "original_routing": opening.original_routing,
++        "original_drift_sigma": Decimal("0.4"),
++        "original_settings_sha256": "c" * 64,
++    }
++    fields[missing] = None
++    with pytest.raises(ValidationError):
++        CycleStartedRecordV3.model_validate(fields, strict=True)

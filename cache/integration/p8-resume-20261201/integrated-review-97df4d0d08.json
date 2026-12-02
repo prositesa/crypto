@@ -1217,6 +1217,194 @@
         "Static/pre-gate GREEN is not a Linux pass. Component DIAG32 and two passed controls do not close failed subject nodes or grant whole-suite/native/phase GREEN.",
         "No source/test/workflow edit, test/job/build, sync, large-payload rehash or live application was performed for this followup. Only this existing canonical review is atomically appended; no parallel review record."
       ]
+    },
+    {
+      "source_head": "9136c5f572a4bbe6e75df2344861364e990bc5bf",
+      "source_tree": "de70df3f54032b591a9a74a6229125213c730833",
+      "reviewed_utc": "2026-12-02T14:27:18.055929+00:00",
+      "reviewer": "/root/sync_retirement_execution; independent of bridge/static69 authors",
+      "verdict": "OPEN1 source review: completed Grok measurement fact is lost on a plain post-measure failure; no other blocking source finding in this bounded review",
+      "scope": "Continuation of the same integrated review: actual Grok private-tree consumer bridge92b6, current-main071bd join, three exact current fixture literals at9136, and production SI9B content equality to previously reviewed a5. Static20 test/text changes do not constitute runtime qualification.",
+      "prior_review": {
+        "bytes": 73867,
+        "sha256": "8b5f5a1f3b26f1a4a5aaacc4243fa1f8fd2e79748882ca5323efb4e0f2f91efe",
+        "followups": 17,
+        "all_prior_fields_and_followups_preserved": true
+      },
+      "source_association": {
+        "bridge": "92b6d148a81f9bfb248f3d8f2c423df2a8972133",
+        "bridge_parent": "90654abca792902a2a9c29a1faccc349f5de20b6",
+        "static20": "97f6faf08b63993066a02f64a674b96d2ac6177e",
+        "ordinary_main": "071bd744e41f1ca5b3f45e97b87d04287d88a5bf",
+        "join": "8e3d66efaf5451768d35d02a056483a2db028553",
+        "frozen_head_and_clean_status_read_back": true,
+        "network_publication_not_remeasured_by_reviewer": true,
+        "last_commit_delta": "Exactly one SOURCE_PINS fixture literal and two matching direct-test fixture literals; all three use24721c392310c68045b03c97bad1455ff55e7062650da7b7d0cfea6cd1e2237f."
+      },
+      "source_findings": [
+        {
+          "id": "P8-GROK-MEASURED-RETENTION-9136",
+          "priority": "P2",
+          "status": "OPEN",
+          "path": "scripts/linux_cli_install_control.py",
+          "lines": [
+            1000,
+            1003,
+            1004,
+            1005,
+            1006,
+            1007,
+            1030,
+            1031,
+            1032,
+            1047,
+            1048,
+            1049,
+            1050
+          ],
+          "trigger": "_grok_stage_data returns the successfully measured fixed tree digest and finishes stage cleanup; the next timer check, source/identity postcheck, or a cancellation then raises while signal/descriptor cleanup succeeds.",
+          "observed_code_behavior": "The outer except rethrows only the primary exception. Its finally adds GROK_PRIVATE_TREE_MEASURED only when another cleanup exception exists. A plain post-measure failure therefore loses the completed measurement fact. The cleanup-error path already retains that same raw partial fact.",
+          "impact": "Cancellation/errors must retain completed results without granting final provenance, cleanup, installation or phase acceptance. Losing the raw partial fact makes later evidence weaker and violates that lifetime contract; this is not an observed runtime success or security bypass.",
+          "requested_correction": "Retain the fixed measured digest on the original primary failure after measurement as bounded partial evidence, preserve the original exception and all cleanup attempts, and keep every acceptance/runtime flag false. Verify cancellation/deadline after measurement separately from cleanup failure.",
+          "basis": "Static control-flow inspection only; no fault injection or test run by this reviewer."
+        }
+      ],
+      "checked": {
+        "actual_consumer": "The closed sidecar is passed through original _private_layout_data, VerifiedBundle, _Run, _stage and actual _measure; no install/publish/provider call is made. The sidecar alone is not promoted to an approved or installed bundle.",
+        "closed_sidecar": {
+          "name": "grok_cli-1.0.52-linux-x86.bundle.tar.gz",
+          "bytes": 117883989,
+          "sha256": "592fa0a34bdc3ce654421b2a1c7480110863ebf017b389009dff0e1ab9dd8f3e",
+          "tar_sha256": "7dc2d5cd2921d4c1c92e4b6cd18fe28952ce58e89aa4ea388fcf9a43a8f0d2d0",
+          "tree_sha256": "fa75d4060c1a184579518583df244445716711f4f63ca1908de203b6266d3712",
+          "limit": "Source constants/descriptors checked; bundle body not opened or rehashed. Filename describes the build output; original fixed binary descriptor is ARM64."
+        },
+        "custody_and_lifetime": "Protected root/child directory FDs, no-follow relative payload reads, exact size/hash, original source census/import closure before and after, fixed owned stage and original removal/close helpers retained. EEXIST keeps the foreign stage, every owned descriptor close is attempted after primary/cleanup cancellation, and errors stay grouped/visible. Timer checks and original deadline producer are unchanged; OPEN1 records the remaining completed-result lifetime gap.",
+        "finite_judge": "Exact closed canonical report, explicit source/head/hash/count/pin checks, aarch64 Root/Python identity, exact snapshot/root-control/snapshot-after steps and integer zero exits. Unknown fields, truthy integer substitutions and install/runtime/phase claims are refused. Outer status remains DIAGNOSTIC_NOT_QUALIFYING.",
+        "old_all_selection": "_PUBLIC_NATIVE_CASES, _BRAIN_CLI_NATIVE_CASES and _B6_FIXED_NATIVE_CASES ASTs are exactly unchanged from90654. Grok is an explicit B/test3-only Root DATA case and does not enter the old all families.",
+        "source_pins": "All11 SOURCE_PINS values match the actual9136 Git bytes. Module import closure remains fixed; no free caller-selected source or model authority was added.",
+        "foreign_preservation": [
+          {
+            "path": "deploy/router/brain_cli_install.py",
+            "sha256": "4efdea218b2a42ffa306762dfefbc7720aec40bff7195997c00dc10bd2e37ff6",
+            "byte_equal_f548": true
+          },
+          {
+            "path": "deploy/router/brain_root_policy.py",
+            "sha256": "0a81e99c49d2a44d6f0caf16b2dbd0a6200131893c4e7d2a507edd82c7c94413",
+            "byte_equal_f548": true
+          },
+          {
+            "path": "deploy/router/brain_spawn_helper.py",
+            "sha256": "8379e05f82b986ddf31c46d3088aab3afd5b42122cbb556e3787829233e552db",
+            "byte_equal_f548": true
+          },
+          {
+            "path": "deploy/router/brain_account_homes.py",
+            "sha256": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+            "byte_equal_f548": true
+          },
+          {
+            "path": "deploy/router/trader_release.py",
+            "sha256": "afb5555b2070dcd58c91a1072931a44142350df3453719068aa0afe5155b37bd",
+            "byte_equal_f548": true
+          }
+        ],
+        "SI9B_reuse": {
+          "path": "scripts/deploy/build_si9b_no_healthcheck.py",
+          "bytes": 23535,
+          "sha256": "52844e22d0a4dd4a3815a2a038cf35cb56057df8014a8850ae9865773c147f99",
+          "byte_equal_prior_source": "a5df6e01bb19c736438de1b318edad9a3687a7e6",
+          "scope": "Reuse prior bounded C0 because exact production bytes match. Closed five reader paths plus script path, expected digest comparison, held-file reader and budget remain; duplicate code-version pin map alone is removed."
+        }
+      },
+      "limits": [
+        "OPEN1 applies to exact9136. A later repair must be reviewed as a continuation at its own exact source; do not edit the frozen source or silently close this historical finding.",
+        "No tests, pre-gate, Linux/native job, sync, process probe, large sidecar read, provider request, credentials, production operation or source edit performed by this reviewer.",
+        "Source review is not actual private-tree measurement, installation, IMAGE/cold-exclusive DATA proof, provider runtime, licensing closure or full P8 acceptance. No historical RED/UNKNOWN or phase OPEN is relabeled.",
+        "All17 prior followups and root conclusions remain intact. Only this existing canonical review receives one CAS-protected append; this new followup is not claimed already published."
+      ]
+    },
+    {
+      "source_head": "4739d9b36c051e36b67a88531015b9fd406102f2",
+      "source_tree": "8848bef3120e3c17ade97040ee373e71aa332a17",
+      "reviewed_utc": "2026-12-02T14:43:32.297689+00:00",
+      "reviewer": "/root/sync_retirement_execution; independent of the production retention repair and2255 workflow adapter",
+      "verdict": "CLOSED0 bounded source followup for P2 measured-result retention and the exact2255 Grok workflow adapter; all runtime/controller/native qualification remains UNRUN or separate",
+      "scope": "Continue followup18 against exact4739; inspect four added production lines and eight new parametrized retention controls as source, then independently review the existing candidate2255 adapter by content. Record the separately self-authored test-only carrier without granting it independent-review C0 or test acceptance.",
+      "prior_review": {
+        "bytes": 81904,
+        "sha256": "9a5f971cb66a6fd2580f4cb93e6f0b965432eaf8ee091656eba4317242bfb218",
+        "followups": 18,
+        "all_prior_fields_and_followups_preserved": true
+      },
+      "P2_retention_closure": {
+        "finding": "P8-GROK-MEASURED-RETENTION-9136",
+        "historical_source": "9136c5f572a4bbe6e75df2344861364e990bc5bf",
+        "historical_verdict": "OPEN1 remains unchanged at9136",
+        "current_verdict": "CLOSED0 source only at4739",
+        "production": {
+          "path": "scripts/linux_cli_install_control.py",
+          "bytes": 47179,
+          "sha256": "e26701303f02cbdc2633d4c15998c8ea9fdc24eaaf2c3ffe78691b767914386f"
+        },
+        "checked": "Two existing except BaseException blocks append the bounded actual measured digest to the same primary exception when measured is not None. Removing those two added two-line blocks restores exact9136 production bytes. Type/args/cause/existing notes and original raise/retirement/grouping paths stay intact. No pre-measure result is invented; a measured digest after a failed postcheck remains partial evidence, never acceptance.",
+        "direct_controls": {
+          "path": "tests/unit/scaffold/test_grok_private_tree_control.py",
+          "bytes": 20167,
+          "sha256": "4af9794bb3dbc465e0d64c9965440473ef2cbc660139e4bb53febd62b976741b",
+          "added_parametrized_cases": 8,
+          "coverage": "Stage postcheck with/without close debt; run premeasure/cancel/postcheck with/without retirement debt; original exception identity/args/cause/notes, real directory-FD retirement, finder restoration and no premeasure fact. Source inspection only; not executed by reviewer."
+        },
+        "frozen_head_and_clean_status_read_back": true
+      },
+      "workflow_adapter_source_review": {
+        "patch": {
+          "path": "e4de/.cache/integration/p8-grok-private-tree-workflow-160f-20261202/grok-private-tree-workflow.patch",
+          "bytes": 2255,
+          "sha256": "219ddbe0b30cd78ea929ab8abc6f7950f1a2aa9140975d52e49aa7c17ef95e2b"
+        },
+        "qualify": {
+          "before_sha256": "160fbf9df18252db09aeb8ea2bead9b6dc5c791a0afd23e17bb1e19c876f207a",
+          "candidate_bytes": 105554,
+          "candidate_sha256": "5ee08454f0cb82a041738004d1575352e7c072b0678276e216048471a1db9d96"
+        },
+        "receipt": {
+          "before_sha256": "bf337abeb6d2767d0816a61c4df461a1034d7568279da21bf94ae482a3b02148",
+          "candidate_bytes": 44470,
+          "candidate_sha256": "635ce7ad2ad974bed956a0907785faa24ca7ea89fc74fcbea66f767a41b86530"
+        },
+        "verdict": "CLOSED0 source only; candidate not adopted or executed",
+        "preservation": "Removing the single Grok-only source_held elif reproduces exact qualify160f. Removing only the two new Grok target/qualification map rows reproduces exact receiptbf337. Other browser/P6/P7/ordinary scopes, full frozen pre-gate, receipt/cleanup mechanisms and pregate are unchanged.",
+        "checked": "Closed B/test3 argv through the existing native-case gate; no manual selectors/diagnostic/router-reason bypass. Grok DATA does not invent a release producer/profile: actual protected role-input source head/hash/count and root report are bound to clean identical before/after source, zero integer snapshot-after exit and namespace retirement. Common target/case/result/complete and false leg/phase checks remain. Qualification is DIAGNOSTIC_NOT_QUALIFYING, not ordinary B or P8 acceptance.",
+        "controllers": "Four functions, statically expected12 parametrized cases. Direct source bytes a4e25ae04ecaf21d8c8c6f8ab7908b63552d252194f756af6fa21407194fe403 remain exact. Linux/controllers UNRUN."
+      },
+      "test_only_carrier_return": {
+        "branch": "codex/p8-grok-workflow-carrier-9136-20261202",
+        "claim": "9428f0f494da6b4343b1e40b3b4b8c089eb3e95d",
+        "head": "e9821a821e3142d4818c23cec6aa1616a25860bc",
+        "tree": "ec49f2212a28c46e1989188cf9ac43c1a3c809cc",
+        "clean_and_exact_public_ref_read_back": true,
+        "path": "tests/unit/scaffold/test_grok_private_tree_workflow_candidate_carrier.py",
+        "bytes": 3010,
+        "sha256": "d1dc8c5236d20489cb078d4f98adaee01eda2350de4f66339c6b78661427f9b6",
+        "manifest": {
+          "path": "tests/support/grok_private_tree_workflow_candidate_fixture/MANIFEST.json",
+          "bytes": 2534,
+          "sha256": "297ff904fa2c97c987165829deb1196159643d8c0b46349f41c773a12e8283cc"
+        },
+        "source_author": "This reviewer authored only the new carrier/transport manifest and scoped HANDOFF result, not either reviewed production patch. No independent-source-review C0 is asserted for the self-authored test-only carrier.",
+        "preservation": "One outer pytest node; three hash-pinned .txt fixtures are not outer tests. The direct test remains exact and uses child-root/candidate/{qualify.py,run_with_receipt.py} as _tools expects. Fresh read-only copies, source and target before/after digests, closed stdin/captured pipes, original FUNCTIONAL_JOURNAL_WAIT_MS and subprocess.run cleanup retained.",
+        "static_checks": "Compile without import PASS4 (carrier plus three exact source fixtures); targeted Ruff check/format PASS1; exact project-venv -I -B -m mypy --strict --no-incremental --cache-dir=nul PASS1.",
+        "tool_history": "Generic Python314 lacked Ruff/mypy; project cache writes produced tool-level errors, and uppercase NUL did not match installed mypy os.devnull handling. Supported no-cache Ruff and lowercase nul mypy completed static checks without config/source-policy changes. Two verified owned temporary caches were removed with absolute boundary checks.",
+        "runtime": "UNRUN: no Windows test, Linux job, pytest import/controller execution, SSH/native child, source/workflow adoption or model/provider request."
+      },
+      "limits": [
+        "CLOSED0 is only the independent bounded production-source conclusion for4739 and exact adapter2255. It does not overwrite9136 OPEN1 or turn static/direct-control source inspection into executed tests.",
+        "No canonical/shared workflow tool edit, frozen source edit, sync/monitor/probe, runtime test/job, sidecar payload read/rehash, production operation or credentials was performed. Carrier source travels by normal Git commits; candidate workflow remains unapplied.",
+        "All18 prior followups and all historical RED/UNKNOWN/phase OPEN limits remain preserved. Actual private-tree native measurement, runtime/install/activation, cold-exclusive DATA and whole P8 acceptance remain unproven by this review.",
+        "Only this same canonical review is CAS-appended. New review and carrier publication through sync-state is not claimed by this append."
+      ]
     }
   ]
 }

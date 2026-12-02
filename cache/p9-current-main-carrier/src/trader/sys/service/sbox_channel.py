@@ -66,22 +66,65 @@ _POLICY_DIRECTORY_MODE: Final = 0o750
 _POLICY_FILE_MODE: Final = 0o440
 
 
-def _policy_body() -> dict[str, object]:
+def _policy_body(
+    *, write_status: bool = False, extended: bool = False, session_liveness: bool = False
+) -> dict[str, object]:
+    if extended and not write_status:
+        raise ValueError("extended policy requires write.status")
+    if session_liveness and not extended:
+        raise ValueError("session liveness requires extended policy")
     return {
-        "format": "trader.sbox-channel.policy.v1",
+        "format": (
+            "trader.sbox-channel.policy.v4"
+            if session_liveness
+            else "trader.sbox-channel.policy.v3"
+            if extended
+            else "trader.sbox-channel.policy.v2"
+            if write_status
+            else "trader.sbox-channel.policy.v1"
+        ),
         "peer_mode": "uid",
         "peer_uid": 1010,
         "socket_path": str(_SOCKET),
         "frame_deadline_ms": 1000,
         "max_frame_bytes": FRAME_CAP_BYTES,
         "core_connections": 6,
-        "purposes": ["gate.read", "stream.attach"],
+        "purposes": (
+            [
+                "gate.read",
+                "stream.attach",
+                "write.status",
+                "charter.get",
+                "guard.facts",
+                "guard.leverage_bound",
+                "ceilings.get",
+            ]
+            + (["stream.session"] if session_liveness else [])
+            if extended
+            else ["gate.read", "stream.attach", "write.status"]
+            if write_status
+            else ["gate.read", "stream.attach"]
+        ),
     }
 
 
-def _policy_bytes(raw: bytes) -> bool:
-    # Exact canonical bytes also refuse bool/int aliases and every extra field.
-    return type(raw) is bytes and raw == canonical_bytes(_policy_body()) + b"\n"
+def _policy_bytes(raw: bytes, *, purpose: str | None = None) -> bool:
+    # A protected old publication grants only its originally named purposes.
+    if type(raw) is not bytes or (purpose is not None and type(purpose) is not str):
+        return False
+    if purpose not in {None, "gate.read", "stream.attach", "charter.get"}:
+        return False
+    if purpose == "charter.get":
+        return raw in (_EXTENDED_POLICY, _SESSION_POLICY)
+    return raw in (_LEGACY_POLICY, _STATUS_POLICY, _EXTENDED_POLICY, _SESSION_POLICY)
+
+
+_LEGACY_POLICY: Final = canonical_bytes(_policy_body()) + b"\n"
+_STATUS_POLICY: Final = canonical_bytes(_policy_body(write_status=True)) + b"\n"
+_EXTENDED_POLICY: Final = canonical_bytes(_policy_body(write_status=True, extended=True)) + b"\n"
+_SESSION_POLICY: Final = (
+    canonical_bytes(_policy_body(write_status=True, extended=True, session_liveness=True)) + b"\n"
+)
 
 
 def _fixed_policy_read() -> bytes | None:  # noqa: C901, PLR0912, PLR0915 -- One fixed native FD lifetime with independent cleanup.
@@ -192,7 +235,9 @@ class NativeImageChannelProfile:
     def closed_now(self) -> bool:
         return self._closed
 
-    async def channel_profile(self, *, deadline_ns: int) -> ChannelProfile | None:
+    async def channel_profile(
+        self, *, deadline_ns: int, purpose: str | None = None
+    ) -> ChannelProfile | None:
         if type(deadline_ns) is not int or deadline_ns <= 0:
             raise VerbRefusedError("SBOX_PROFILE_DEADLINE_REFUSED")
         if self.closed_now():
@@ -215,7 +260,7 @@ class NativeImageChannelProfile:
                     await job.collect(deadline_ns=end)
                 job.start(_fixed_policy_read, deadline_ns=end)
                 raw = await job.collect(deadline_ns=end)
-                if self.closed_now() or raw is None or not _policy_bytes(raw):
+                if self.closed_now() or raw is None or not _policy_bytes(raw, purpose=purpose):
                     return None
                 return ChannelProfile(
                     ImagePeerPin(PeerMode.UID, 1010), ChannelLimits(duration, 1000, FRAME_CAP_BYTES)
@@ -364,7 +409,7 @@ class NativeReadOpener:
         profile_source: ChannelProfileSource | None,
         purpose: str,
     ) -> None:
-        if type(purpose) is not str or purpose not in {"gate.read", "stream.attach"}:
+        if type(purpose) is not str or purpose not in {"gate.read", "stream.attach", "charter.get"}:
             raise VerbRefusedError("SBOX_READ_PURPOSE_REFUSED")
         self._clock, self._source, self._purpose = clock, profile_source, purpose
         self._last = -1
@@ -430,7 +475,14 @@ class NativeReadOpener:
         if sys.platform != "linux" or self._source is None:
             raise VerbRefusedError("SBOX_IMAGE_PROFILE_UNAVAILABLE")
         async with asyncio.timeout(self.remaining(deadline_ns)):
-            profile = await self._source.channel_profile(deadline_ns=deadline_ns)
+            if self._purpose == "charter.get":
+                if type(self._source) is not NativeImageChannelProfile:
+                    raise VerbRefusedError("SBOX_IMAGE_PROFILE_UNAVAILABLE")
+                profile = await self._source.channel_profile(
+                    deadline_ns=deadline_ns, purpose="charter.get"
+                )
+            else:
+                profile = await self._source.channel_profile(deadline_ns=deadline_ns)
         if type(profile) is not ChannelProfile:
             raise VerbRefusedError("SBOX_IMAGE_PROFILE_UNAVAILABLE")
         pin, limits = profile.peer_pin, profile.limits

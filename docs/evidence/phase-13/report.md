@@ -73,9 +73,24 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   mark fields preserve old v1/T2 durable bytes. The same independent review is
   CLOSED0; scoped Ruff/format/mypy pass; all new functional controls are UNRUN.
 
+- The next implementation adds bounded highwater pagination with original UTC
+  window selection and the exact P14 absolute deadline, native OBSERVE/SHADOW
+  first-LIVE DATA through the shared original P16 gate, and the concrete original
+  Core FULL AuditShadowSink with idempotent append/read/reopen. The same integrated
+  source review is CLOSED0 for these slices; scoped statics pass. Their functional
+  controls are UNRUN. Original stage/archive/learning producer attachment remains
+  OPEN; missing sources stay UNKNOWN, and counterfactual DATA is not SHADOW proof.
+- Official QUAL-P13-RUNTIME-XB-20261202 is running on frozen clean
+  `720feb88d3d5154cfa6dd3f7f3b7e20bda2018bc`, base `cae25ccbf64eeaa950fa920aa9db7fe0bb9657ef`.
+  Full pre-gate exited0, derived B58/A14. The earlier full static pre-gate on
+  `0e1832293a` was RED only for a concurrent mutable-property type narrowing in
+  the shadow test; the test-only fresh read repaired it. Runtime B has exposed
+  failures and is still active; there is no terminal qualification or phase GREEN.
+
 ## Current resource hold
 
-P13 currently owns zero Docker jobs, zero SSH sessions and zero native jobs.
+P13 owns one official x86 B job in admitted slot2 and zero native jobs. No
+additional SSH or probe is started outside the official runner.
 The four official RESUME/REPAIR A/B attempts above ended at PREGATE_RED;
 none launched pytest. Last terminal failure: REPAIR-XA, `2026-12-02T09:22:35Z`,
 on `5da61a8352` (requested x86, never dispatched). Each immutable source was
@@ -121,7 +136,7 @@ producer, test, exact source and accepted evidence are linked here.
 | BT18 durability/parity | Original snapshot/codec fields and two actual Store restart cases are implemented but unrun; qualify them, then recorded-stream LabVenue parity with faults off and runtime transport spy. Reuse unaffected P5 recovery evidence. |
 | Outage reconstruction | Catch up/reconstruct on the same PaperVenue. Never clear INCOMPLETE without complete proved replay; unknown/incomplete stays ineligible for learning and promotion. |
 | BT19 calibration | Residuals and haircut consume reconciled genuine outcomes. Cost lowering uses LE6/L8; no duplicate lowering keys or execution engine. Calibration figures are informational, with no readiness/soak lock. |
-| BT20 / LE9 | One shadow implementation, FM2 STRESS on both sides, forward-only collection, original twin identity, measured native primitive/CPU budget and scheduling. Public market and simulated account only; no private account/order/order-test/listenKey requests. |
+| BT20 / LE9 | Single STRESS shadow runtime and concrete Core FULL audit sink with idempotent batch/read/reopen are built and source-reviewed; qualify controls and attach at service composition. Native primitive/CPU budget and scheduling still need measurement; public market/simulated account only. |
 | BT21 evidence | Fresh LE4 read view/LE1 episodes+n_eff and native PAPER artifact/FULL publisher are built; qualify and attach actual suppliers. Adopt original pagination/highwater; bind genuine STRESS2/e-process and P16 original OBSERVE/SHADOW mode+gate evidence. No separate episode table or inferred mode. |
 | Capital ladder | Runtime/journal consumer and 28 controls are built, same integrated review CLOSED0 and scoped statics pass; Linux UNRUN. Original 1000/950 reference-capital band, four rungs, immediate down, true drawdown release/restart10 and independent AI tighten-only are implemented. Bind original P6 Risk policy/hash/verify/replay/journal and durable activation ACK using the corrected owner packet; no memory ACK is acceptance. |
 | BT22 session | One short virtual-clock session covering each new path: BASE/STRESS fills, queue, adverse funding boundary, shadow thinning, calibration update, restart/gap replay. Prove native start -> PAPER order -> durable result -> restart/recovery. |

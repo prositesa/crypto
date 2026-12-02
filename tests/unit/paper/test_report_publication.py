@@ -27,7 +27,11 @@ from trader.store.audit_db import AuditContext, AuditHead, AuditLog
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import NS_PER_MS, ManualClock
-from trader_domain.learn_observations import PaperObservation, PaperObservationCut
+from trader_domain.learn_observations import (
+    PaperObservation,
+    PaperObservationCut,
+    PaperObservationPage,
+)
 from trader_domain.learn_records import TrainingOrigin
 from trader_domain.paper_gate import evaluate_paper_gate
 from trader_domain.paper_readiness import ReadinessStatus
@@ -37,6 +41,7 @@ from trader_domain.paper_report import (
     PaperGateReceipt,
     PaperReportBindings,
     PaperReportSource,
+    PaperReportWindow,
 )
 from trader_domain.paper_results import PaperResultQuality
 from trader_domain.risk_intent import RiskBook
@@ -93,12 +98,34 @@ class Reader:
             observation("second", second=True),
         )
         self.calls: list[tuple[RiskBook, int, str, int]] = []
+        self.deadlines: list[int] = []
+        self.advance_clock: ManualClock | None = None
+        self.more = False
 
-    def paper_observations_as_of(
-        self, *, book: RiskBook, as_of_ns: int, after_id: str = "", limit: int = 100
-    ) -> tuple[PaperObservation, ...]:
+    def paper_observations_page_as_of(
+        self,
+        *,
+        book: RiskBook,
+        as_of_ns: int,
+        deadline_ns: int,
+        after_id: str = "",
+        limit: int = 100,
+        training_audit_highwater: int | None = None,
+    ) -> PaperObservationPage:
+        self.deadlines.append(deadline_ns)
         self.calls.append((book, as_of_ns, after_id, limit))
-        return self.rows
+        if self.advance_clock is not None:
+            self.advance_clock.advance_ns(DEADLINE)
+        return PaperObservationPage(
+            observations=self.rows,
+            next_cursor=max((row.example_id for row in self.rows), default=after_id),
+            has_more=self.more,
+            scanned_count=len(self.rows),
+            as_of_ns=as_of_ns,
+            training_audit_highwater=3
+            if training_audit_highwater is None
+            else training_audit_highwater,
+        )
 
 
 def request() -> PaperGatePublication:
@@ -115,7 +142,9 @@ def request() -> PaperGatePublication:
 
 
 def publisher(reader: Reader, owner: WriterThread) -> PaperGatePublisher:
-    view = PaperEvidenceView(reader, EvidenceClipPolicy(Decimal(-3), Decimal(3), 0))
+    view = PaperEvidenceView(
+        reader, EvidenceClipPolicy(Decimal(-3), Decimal(3), 0), max_pages=1, max_rows=100
+    )
     return PaperGatePublisher(view, owner, actor="SYSTEM")
 
 
@@ -146,6 +175,7 @@ def test_actual_core_full_payload_hash_and_receipt_survive_writer_reopen(tmp_pat
             assert runtime.receipt == receipt
             assert not runtime.pending
             assert reader.calls == [(RiskBook.PAPER, 3_000, "", 100)]
+            assert reader.deadlines == [DEADLINE]
             rows = owner.call(
                 lambda writer: writer.query(
                     "SELECT action,actor,payload_json,payload_hash FROM audit_log WHERE seq=?",
@@ -165,6 +195,11 @@ def test_actual_core_full_payload_hash_and_receipt_survive_writer_reopen(tmp_pat
             assert artifact.artifact_id == receipt.artifact_id
             assert artifact.status is ReadinessStatus.UNKNOWN
             assert artifact.window.complete_history is None
+            assert artifact.coverage is not None
+            assert artifact.coverage.coverage_scope == "TRAINING_OBSERVATION_CUT"
+            assert artifact.coverage.scan_complete
+            assert artifact.coverage.training_audit_highwater == 3
+            assert artifact.coverage.scanned_rows == 3
             assert artifact.bindings.family is None
             assert [item.observation.example_id for item in artifact.sources] == [
                 "first",
@@ -303,7 +338,7 @@ def test_original_measurements_bind_the_window_sample_and_never_replace_fresh_n_
         reader = Reader()
         runtime = publisher(reader, owner)
         original = request()
-        unmeasured = runtime.build(original)
+        unmeasured = runtime.build(original, deadline_ns=DEADLINE)
         assert unmeasured.facts is not None
         assert unmeasured.facts.n_eff == Decimal(2)
         assert unmeasured.facts.e_value is None
@@ -332,19 +367,18 @@ def test_original_measurements_bind_the_window_sample_and_never_replace_fresh_n_
             replace(report_facts(), n_eff=Decimal(999)), original.bindings, sources
         )
         supplied = replace(original, measurements=measured)
-        fresh = runtime.build(supplied)
+        fresh = runtime.build(supplied, deadline_ns=DEADLINE)
         assert fresh.facts is not None
         assert fresh.facts.n_eff == Decimal(2)
         assert fresh.facts.e_value == Decimal(20)
         assert fresh.measurements is not None
         assert fresh.measurements.facts.n_eff == Decimal(999)
-        assert (
-            fresh.status is ReadinessStatus.UNKNOWN
-        )  # Reader history remains explicitly unproved.
+        assert fresh.status is ReadinessStatus.PASS
+        assert fresh.window.complete_history is None  # Informational; no extra history census gate.
         for changes in ({"as_of_ns": measured.as_of_ns + 1}, {"sources": tuple(reversed(sources))}):
             changed = type(measured).model_validate({**dict(measured), **changes}, strict=True)
             with pytest.raises(ValueError, match="another source/window/sample"):
-                runtime.build(replace(original, measurements=changed))
+                runtime.build(replace(original, measurements=changed), deadline_ns=DEADLINE)
         without_stress = PaperReportBindings.model_validate(
             {**dict(original.bindings), "stress_2x": None}, strict=True
         )
@@ -352,13 +386,97 @@ def test_original_measurements_bind_the_window_sample_and_never_replace_fresh_n_
             {**dict(measured), "bindings": without_stress}, strict=True
         )
         unavailable = runtime.build(
-            replace(original, bindings=without_stress, measurements=no_stress_measurements)
+            replace(original, bindings=without_stress, measurements=no_stress_measurements),
+            deadline_ns=DEADLINE,
         )
         assert unavailable.facts is not None
         assert unavailable.facts.e_value is None
         assert unavailable.status is ReadinessStatus.UNKNOWN
     finally:
         owner.close()
+
+
+def test_publisher_uses_the_actual_recorded_utc_window_and_retains_excluded_sources(
+    tmp_path: Path,
+) -> None:
+    owner = WriterThread(
+        core_database_settings(tmp_path, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS),
+        ManualClock(3000),
+    )
+    try:
+        runtime = publisher(Reader(), owner)
+        original = request()
+        at_recorded_cut = PaperReportWindow.model_validate(
+            {
+                **dict(original.window),
+                "from_utc_ns": 2000,
+                "through_utc_ns": 2500,
+            },
+            strict=True,
+        )
+        excluded = runtime.build(replace(original, window=at_recorded_cut), deadline_ns=DEADLINE)
+        assert excluded.evidence is None
+        assert excluded.verdict is None
+        assert excluded.status is ReadinessStatus.UNKNOWN
+        assert len(excluded.sources) == 3
+        assert all(row.reason == "OUTSIDE_CORE_WINDOW" for row in excluded.sources)
+        before_recorded_cut = PaperReportWindow.model_validate(
+            {
+                **dict(original.window),
+                "from_utc_ns": 1999,
+                "through_utc_ns": 2000,
+            },
+            strict=True,
+        )
+        included = runtime.build(
+            replace(original, window=before_recorded_cut), deadline_ns=DEADLINE
+        )
+        assert included.evidence is not None
+        assert included.evidence.lineages[0].trade_count == 2
+        assert included.coverage is not None
+        assert included.coverage.scan_complete
+    finally:
+        owner.close()
+
+
+def test_original_scan_deadline_stops_before_page_two_and_before_audit_append(
+    tmp_path: Path,
+) -> None:
+    async def scenario() -> None:
+        clock = ManualClock(3000)
+        owner = WriterThread(
+            core_database_settings(tmp_path, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
+        )
+        try:
+            before = owner.call(
+                lambda writer: AuditLog(writer, clock).head(),
+                wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            )
+            reader = Reader()
+            reader.advance_clock, reader.more = clock, True
+            view = PaperEvidenceView(
+                reader, EvidenceClipPolicy(Decimal(-3), Decimal(3), 0), max_pages=2, max_rows=100
+            )
+            runtime = PaperGatePublisher(view, owner, actor="SYSTEM")
+            with pytest.raises(
+                TimeoutError, match="original PAPER report publication deadline expired"
+            ):
+                await runtime.publish(request(), deadline_ns=DEADLINE)
+            assert len(reader.calls) == 1
+            assert reader.deadlines == [DEADLINE]
+            assert runtime.receipt is None
+            assert not runtime.pending
+            assert (
+                owner.call(
+                    lambda writer: AuditLog(writer, clock).verify(),
+                    wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                )
+                == before
+            )
+        finally:
+            owner.close()
+
+    asyncio.run(bounded(scenario()))
 
 
 def test_cancellation_collects_the_actual_full_commit_and_retains_its_receipt(

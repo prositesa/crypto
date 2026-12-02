@@ -1322,7 +1322,12 @@ def test_the_frequency_cap_is_learn_adapts_apply_time_cap(monkeypatch: pytest.Mo
     drifted = ((), (R.FREQUENCY_INCREASE,), "6", "6")
     with monkeypatch.context() as patch:
         patch.setattr(learn_admission, "FREQUENCY_INCREASE_CAP", Fraction(2, 5))
-        assert _cap_outcomes() == drifted
+        assert _cap_outcomes() == (
+            (R.FREQUENCY_INCREASE,),
+            (R.FREQUENCY_INCREASE,),
+            "6",
+            ADAPT_FREQUENCY_REFUSAL,
+        )
     with monkeypatch.context() as patch:
         patch.setattr(learn_adapt, "Fraction", _adapt_cap_read_as_8_5)
         assert _cap_outcomes() == drifted

@@ -1103,7 +1103,7 @@ def check_a_report_change_is_typed() -> None:
         ({"after_hash": "f" * 63}, "after_hash"),
     )
     for update, field in cases:
-        message = refused(partial(model.model_validate, row.model_copy(update=update)))
+        message = refused(partial(model.model_validate, row.model_dump() | update))
         assert message is not None, update
         assert field in message
 

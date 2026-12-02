@@ -521,9 +521,9 @@ ProvenanceSubject = Callable[[Brain, str], Hypothesis]
 
 
 def defective(brain: Brain, defect: str) -> Hypothesis:
-    """The brain's proposal with one provenance defect, as an unchecked record would arrive."""
+    """The brain's external proposal fields with one provenance defect."""
     fields = {**ai_fields(brain), **DEFECTS[defect](brain)}
-    return ai_by(Proposer.model_construct(**fields), ref=f"hyp-{brain.label}")
+    return ai_by(Proposer(**fields), ref=f"hyp-{brain.label}")
 
 
 def provenance_control(subject: ProvenanceSubject) -> frozenset[tuple[str, str]]:

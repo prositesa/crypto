@@ -54,6 +54,11 @@ def _side(value: Side) -> None:
         raise ValueError("queue side must be BUY or SELL")
 
 
+def _profile(value: object) -> None:
+    if type(value) is not str or value not in {"BASE", "STRESS"}:
+        raise ValueError("queue profile must be BASE or STRESS")
+
+
 def _on_step(value: Decimal, step: Decimal) -> None:
     if (Fraction(value) / Fraction(step)).denominator != 1:
         raise ValueError("queue quantity must follow the original native quantity step")
@@ -73,8 +78,7 @@ class QueuePolicy:
     quantity_step: Decimal
 
     def __post_init__(self) -> None:
-        if type(self.profile) is not str or self.profile not in {"BASE", "STRESS"}:
-            raise ValueError("queue profile must be BASE or STRESS")
+        _profile(self.profile)
         _decimal(self.ahead_factor, "ahead factor", positive=True)
         _decimal(self.quantity_step, "quantity step", positive=True)
 

@@ -48,7 +48,6 @@ from trader_domain.paper_evidence import (
     build_episodes,
 )
 from trader_domain.paper_gate import (
-    ELOND_MIN_THRESHOLD_TIMES_ALPHA,
     PAPER_GATE_ITEMS,
     PaperGateError,
     PaperGateFacts,
@@ -132,7 +131,8 @@ PRODUCER_RESULTS: dict[str, tuple[ConsistencyResult, ConsistencyReason]] = {
 E_1E88 = Decimal((0, (1, *([0] * 100)), -12))
 """An e-value of 1e88 quantized at 1E-12 (the LE1 output form): 101 digits."""
 
-LIMIT = paper_gate.DECIMAL_EXPONENT_LIMIT
+LIMIT = 1000
+"""Independent numerical contract boundary; it must not follow the implementation constant."""
 E_AT_LIMIT = Decimal(f"1E+{LIMIT}")
 """Adjusted exponent LIMIT: the e-process takes its exact path."""
 THRESHOLD_AT_LIMIT = Decimal(f"2E+{LIMIT}")
@@ -230,6 +230,7 @@ def outcome(verdict: PaperGateVerdict, item: PaperGateItem) -> tuple[ReadinessSt
 
 
 def test_the_fixtures_come_from_the_real_producers() -> None:
+    assert paper_gate.DECIMAL_EXPONENT_LIMIT == 1000
     assert (CONSISTENT.verdict, CONSISTENT.action) == (
         ConsistencyVerdict.CONSISTENT,
         ConsistencyAction.NONE,
@@ -584,13 +585,14 @@ def test_the_lineage_ref_argument_is_text(lineage: object) -> None:
 
 
 def test_every_elond_threshold_is_at_least_two_over_alpha() -> None:
+    assert paper_gate.ELOND_MIN_THRESHOLD_TIMES_ALPHA == 2
     alpha = Fraction(ALPHA)
     computed = [1 / (alpha * Fraction(1, j * (j + 1))) for j in range(1, 5)]
     assert computed == [40, 120, 240, 400]  # C14 thresholds at alpha 0.05, no discovery
     for j in range(1, 60):
         for discoveries in range(j):
             alpha_j = alpha * Fraction(1, j * (j + 1)) * (discoveries + 1)
-            assert (1 / alpha_j) * alpha >= ELOND_MIN_THRESHOLD_TIMES_ALPHA
+            assert (1 / alpha_j) * alpha >= 2
 
 
 @pytest.mark.parametrize("threshold", ["40", "120", "240", "400"])

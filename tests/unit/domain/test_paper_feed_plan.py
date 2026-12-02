@@ -97,7 +97,7 @@ import pytest
 from pydantic import TypeAdapter, ValidationError
 
 from trader.adapters.binance import stream_names
-from trader_domain.exchange_models import SYMBOL_MAX_LENGTH, Symbol
+from trader_domain.exchange_models import Symbol
 from trader_domain.market_models import StreamHost, StreamKind
 from trader_domain.paper_feed_plan import (
     EMPTY_PLAN,
@@ -252,8 +252,8 @@ def test_each_kind_rides_its_own_route_connection() -> None:
         "BTC@USDT",
         "BTC USDT",
         "",
-        "A" * SYMBOL_MAX_LENGTH,
-        "A" * (SYMBOL_MAX_LENGTH + 1),
+        "A" * 64,
+        "A" * 65,
         "BTC/USDT",
         "1000PEPEUSDT",
     ],

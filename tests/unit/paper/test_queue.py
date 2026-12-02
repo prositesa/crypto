@@ -204,7 +204,7 @@ def test_public_inputs_refuse_off_step_quantities_and_nonfinite_or_float_values(
     with pytest.raises(ValueError, match="finite"):
         QueueOrder(Side.BUY, D("NaN"), D(1))
     with pytest.raises(TypeError, match="native Decimal"):
-        QueuePolicy("BASE", 1.0, D("0.1"))  # type: ignore[arg-type] -- Deliberate invalid external input.
+        QueuePolicy("BASE", 1.0, D("0.1"))  # type: ignore[arg-type]  # Deliberate invalid external input.
 
 
 def test_state_and_print_refuse_bad_sides_negative_ahead_and_bool_sequences() -> None:

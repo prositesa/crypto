@@ -27,7 +27,6 @@ from trader_domain.contract_family import ContractVenue
 from trader_domain.fill_calibration import CalibrationLabel
 from trader_domain.phase13_exit import ExitKey, ExitReason, Phase13ExitFacts, evaluate_exit
 from trader_domain.phase13_exit_facts import (
-    MAX_PATH_LENGTH,
     OriginCounts,
     RequestAudit,
     RequestOrigin,
@@ -431,7 +430,7 @@ def test_method_grammar_refuses_everything_else(method: object) -> None:
         "/fapi/v1/order",
         "/fapi/v1/order/",
         "/a.b/~c-d_e/F9",
-        "/" + "a" * (MAX_PATH_LENGTH - 1),
+        "/" + "a" * 511,
     ],
 )
 def test_path_grammar_accepts(path: str) -> None:
@@ -459,7 +458,7 @@ def test_path_grammar_accepts(path: str) -> None:
         "/fapi/v1/order%2Ftest",
         "/fapi/v1/order\\test",
         "/fapi/v1/örder",
-        "/" + "a" * MAX_PATH_LENGTH,
+        "/" + "a" * 512,
         None,
         b"/fapi/v1/order",
     ],

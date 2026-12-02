@@ -25,7 +25,6 @@ from trader_domain import shadow_thinning
 from trader_domain.shadow_thinning import (
     HARD_MAX_VARIANTS,
     HOUR_MS,
-    MAX_EXCHANGE_MS,
     PLAN_TWIN_MULTIPLIERS,
     CapDecision,
     GovernorDecision,
@@ -112,7 +111,7 @@ def test_record_has_no_balance_usd_or_order_field() -> None:
 @pytest.mark.parametrize(
     ("change", "message"),
     [
-        ({"trigger_exchange_ms": MAX_EXCHANGE_MS + 1}, "trigger_exchange_ms"),
+        ({"trigger_exchange_ms": 100_000_000_000_001}, "trigger_exchange_ms"),
         ({"trigger_exchange_ms": -1}, "trigger_exchange_ms"),
         ({"trigger_exchange_ms": True}, "trigger_exchange_ms"),
         ({"trigger_exchange_ms": 1_700_000_000_000_000}, "trigger_exchange_ms"),
@@ -134,7 +133,7 @@ def test_record_refuses_invalid_fields(change: dict[str, Any], message: str) -> 
 
 def test_record_accepts_bounds() -> None:
     assert obs(0).trigger_exchange_ms == 0
-    assert obs(MAX_EXCHANGE_MS).trigger_exchange_ms == MAX_EXCHANGE_MS
+    assert obs(100_000_000_000_000).trigger_exchange_ms == 100_000_000_000_000
     assert obs(T0, lineage="x" * 128).lineage_ref == "x" * 128
 
 
@@ -170,7 +169,7 @@ def test_hour_bucket_follows_the_exchange_clock_not_the_host(
 
 
 def test_exchange_hour_refuses_out_of_bound_values() -> None:
-    for bad in (-1, MAX_EXCHANGE_MS + 1, True, Decimal(5)):
+    for bad in (-1, 100_000_000_000_001, True, Decimal(5)):
         with pytest.raises(ValueError, match="trigger_exchange_ms"):
             exchange_hour(bad)  # type: ignore[arg-type]
 

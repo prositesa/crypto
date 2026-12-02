@@ -106,11 +106,9 @@ def test_vocabularies_are_closed_and_exact() -> None:
         "CALIBRATED_LIVE",
     ]
     assert fc.MARKOUT_HORIZONS_S == (1, 10, 60, 300)
-    assert (
-        D("0.01"),
-        D("0.05"),
-        D("0.10"),
-    ) == (fc.SIZE_SHARE_LOW, fc.SIZE_SHARE_MID, fc.SIZE_SHARE_LIMIT)
+    assert D("0.01") == fc.SIZE_SHARE_LOW
+    assert D("0.05") == fc.SIZE_SHARE_MID
+    assert D("0.10") == fc.SIZE_SHARE_LIMIT
 
 
 # --- thresholds ------------------------------------------------------------------------------

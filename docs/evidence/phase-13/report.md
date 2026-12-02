@@ -19,6 +19,18 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   their Linux checks and remaining review findings are not recorded as GREEN.
 - Current main is composed before current qualification. No phase GREEN,
   native runtime acceptance, release or deployment is claimed here.
+- PR262 preserves the current source. Independent source review on `dd0ea3d98d`
+  closed three findings: two remaining canceled internal-record checks and a
+  queue reason that said depleted while ahead remained positive. The successor
+  keeps `NO_FILL` until ahead reaches zero. Review evidence is canonical
+  `.cache/integration/p13-resume-20261202/review.json`.
+- `QUAL-P13-RESUME-XB-20261202`, exact `1277ccb28f`, stopped at PREGATE_RED
+  before pytest: four mypy findings in the new queue pair and numeric fixtures
+  deriving boundaries from their own subject constants. Its clean immutable
+  source and verified archive are retained; owned frozen cleanup completed.
+  The repair preserves constructor input validation, uses independent fixture
+  values and changes no production bound or qualification guard. Repaired-source
+  qualification is required; no test success is inferred from static checks.
 
 ## Measured first gap
 
@@ -52,26 +64,33 @@ producer, test, exact source and accepted evidence are linked here.
 | Qualification | Full pre-gate, affected Linux B and required encoding/file-I/O A, relevant safety, required mutations once per changed subject; one initial whole x86/native final train, then impact-based repairs with explicit old/new association. |
 | Closure | One integrated independent source/evidence review, exact-head PR merge/tree verification, applicable authorized release/deploy, sync and owned cleanup. LIVE and RouterOS remain user acts. |
 
-The current exit facts are `paper_non_get_requests=0`,
+The required exit targets (not measured passing facts) are `paper_non_get_requests=0`,
 `shadow_order_creating_requests=0`, `paper_to_account_paths=0`,
 `twin_collisions=0` (existing evidence), `gap_replay_goldens_green` (existing
 evidence), `calibration_labels_present` and `void_soak_absent`. The same spy
-session supplies `shadow_non_allowlisted_requests=0`; the real-position
+session must supply `shadow_non_allowlisted_requests=0`; the real-position
 SHADOW protection/reduction witness is still required. COMMON checks and
 applicable mutation survivors remain obligations. `readiness_computed` is retired.
 
-External-project comparisons are OPEN until concrete comparison findings and
-source/control identities are linked. No project is claimed adopted by a plan:
+Seven source comparisons are COMPLETE_SOURCE_COMPARISON / REFERENCE_ONLY,
+with zero runtime adoptions and zero NOT_SELECTED decisions. Canonical packet
+`.cache/integration/p13-resume-20261202/external-comparisons.json`, SHA-256
+`c752a704f0d64660dbb1f51f2dbcde6bc76fe4877eff07fa5705e96650c8d688`, binds
+exact `dd0ea3d98d` / tree `f626dd2768`, upstream revisions/licenses/dependency
+dispositions, local source/test hashes and concrete control nodeids. This is
+completed source analysis, not execution, numerical parity, legal approval or
+whole-phase acceptance. Later fixture repairs retain the same numerical inputs;
+their actual source association must accompany qualification.
 
-| Project | Phase 13 allocation / remaining comparison |
+| Project | Completed comparison and useful control |
 |---|---|
-| Cryptofeed | REFERENCE_ONLY: compare original public-feed chronology, continuity and gap handling for BT17. |
-| CCXT | REFERENCE_ONLY: compare PAPER exchange/product/precision/partial-fill assumptions with the original venue contracts. |
-| Freqtrade | REFERENCE_ONLY: compare BT17-22 execution, fees and timing assumptions against original PAPER controls. |
-| Hummingbot | REFERENCE_ONLY: compare maker/taker, queue uncertainty, partial/cancel latency, stale feeds, inventory and restart. |
-| Jesse | REFERENCE_ONLY: compare reconciled PAPER/offline reporting for BT19/21-22 without a second executor. |
-| NautilusTrader | BT17-22 comparison allocation; apply the approved closing disposition only with its actual rationale/comparison. No native engine adoption. |
-| QuantStats | Report comparison at BT21-22; adoption only for a measured gap. |
+| Cryptofeed | Preserve exchange/receipt clocks and aggressor conversion through original quality admission; existing freshness and queue-side controls. [Pinned source](https://github.com/bmoscon/cryptofeed/blob/f3e9096d4606656474f9dce6cf730e6ba7bf680e/cryptofeed/exchanges/binance.py). |
+| CCXT | Unified precision/product conventions do not replace original listing, quantity-unit and native-filter checks. [Pinned precision source](https://github.com/ccxt/ccxt/blob/4e73a0d8e1f48d8c57d0f5fdc5645bc9afba0082/python/ccxt/base/decimal_to_precision.py). |
+| Freqtrade | Dry-run/full-fill assumptions cannot supply our queue, observed latency or durable financial evidence; keep partial/queue/restart controls. [Pinned source](https://github.com/freqtrade/freqtrade/blob/5defb92b6064de80c19c197f7d7668015118f4ba/freqtrade/exchange/exchange.py). |
+| Hummingbot | Reference order/fill accounting, but paper matching assumptions do not prove observed queue priority or our journal recovery. [Pinned paper source](https://github.com/hummingbot/hummingbot/blob/9af100d6822da7d2d0291a906c730ef172284ee2/hummingbot/connector/exchange/paper_trade/paper_trade_exchange.pyx). |
+| Jesse | Offline report conventions do not replace reconciled net PAPER outcomes, explicit fees/funding or book/quality exclusion. [Pinned metrics](https://github.com/jesse-ai/jesse/blob/54f99227fd801b4b90166fcd5be07ac2828f329e/jesse/services/metrics.py). |
+| NautilusTrader | Queue/consumption settings and event tie-breaks must be fixed in a comparison; default touch behavior is not our STRESS oracle. Keep no-touch/consumed-liquidity controls. [Pinned fill models](https://github.com/nautechsystems/nautilus_trader/blob/27a8e54e7ac3c57d6cbf8891f0283dfbaee97317/docs/concepts/backtesting/fill-models.md). |
+| QuantStats | Supply aligned crypto returns and explicit quality exclusions; missing-data/chart and benchmark defaults cannot certify PAPER continuity. No adoption gap established. [Pinned reports](https://github.com/ranaroussi/quantstats/blob/d1a214fb906e76f974f45cdccf923b601c67a756/quantstats/reports.py). |
 
 TA-Lib's test-only indicator oracle and the detailed DuckDB, TradingAgents and
 AI Hedge Fund research-input tasks belong to P12's allocation. Preserve that

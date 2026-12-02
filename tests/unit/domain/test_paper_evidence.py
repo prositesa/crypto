@@ -25,7 +25,7 @@ from typing import Any, Final
 
 import pytest
 
-from trader_domain import exchange_models, paper_evidence, paper_readiness
+from trader_domain import exchange_models, paper_evidence
 from trader_domain.paper_evidence import (
     EPISODE_BUCKET_MS,
     EPISODE_EXPONENT,
@@ -46,8 +46,8 @@ from trader_domain.paper_evidence import (
 from trader_domain.paper_readiness import EXCHANGE_DAY_MS, MAX_EXCHANGE_MS
 from trader_domain.risk_intent import RiskBook
 
-HOUR = EPISODE_BUCKET_MS
-DAY = EXCHANGE_DAY_MS
+HOUR = 3_600_000
+DAY = 86_400_000
 T0 = 1_700_000_000_000 // HOUR * HOUR  # the start of an hour bucket
 PAPER = RiskBook.PAPER
 PT, HYP = PaperOutcomeKind.PAPER_TRADE, PaperOutcomeKind.HYPOTHETICAL
@@ -81,10 +81,9 @@ def test_conventions_are_pinned_and_days_reuse_paper_readiness() -> None:
     assert Decimal("1E-12") == EPISODE_QUANTUM
     assert EPISODE_QUANTUM.as_tuple().exponent == EPISODE_EXPONENT == -12
     assert EPISODE_ROUNDING == ROUND_HALF_EVEN
-    # The day convention is paper_readiness' own constant, imported, not a copy.
-    assert vars(paper_evidence)["EXCHANGE_DAY_MS"] is paper_readiness.EXCHANGE_DAY_MS
-    assert vars(paper_evidence)["MAX_EXCHANGE_MS"] is paper_readiness.MAX_EXCHANGE_MS
     assert EXCHANGE_DAY_MS == 86_400_000
+    assert MAX_EXCHANGE_MS == 100_000_000_000_000
+    assert Decimal(1_000_000) == MAX_ABS_NET_R
 
 
 # --- the hour boundary and the four key fields ------------------------------------------------
@@ -272,13 +271,13 @@ def test_the_mean_does_not_depend_on_the_ambient_decimal_context(
 
 def test_the_net_r_bound_does_not_depend_on_the_ambient_decimal_context() -> None:
     # Built before entering the low-precision context: arithmetic there would round them too.
-    values = (MAX_ABS_NET_R + Decimal("0.4"), -MAX_ABS_NET_R - Decimal("0.4"))
+    values = (Decimal("1000000.4"), Decimal("-1000000.4"))
     with localcontext() as context:
         context.prec = 6
         for value in values:
             with pytest.raises(ValueError, match="net_r magnitude"):
                 trade(net_r=value)
-        assert trade(net_r=-MAX_ABS_NET_R).net_r == -MAX_ABS_NET_R
+        assert trade(net_r=Decimal(-1_000_000)).net_r == Decimal(-1_000_000)
 
 
 # --- order independence -----------------------------------------------------------------------
@@ -379,15 +378,15 @@ def test_records_are_frozen() -> None:
     "changes",
     [
         {"trigger_exchange_ms": True},
-        {"trigger_exchange_ms": MAX_EXCHANGE_MS + 1},
+        {"trigger_exchange_ms": 100_000_000_000_001},
         {"trigger_exchange_ms": -1},
         {"trigger_exchange_ms": float(T0)},
         {"net_r": 1.0},
         {"net_r": 1},
         {"net_r": Decimal("NaN")},
         {"net_r": Decimal("Infinity")},
-        {"net_r": MAX_ABS_NET_R + 1},
-        {"net_r": -MAX_ABS_NET_R - 1},
+        {"net_r": Decimal(1_000_001)},
+        {"net_r": Decimal(-1_000_001)},
         {"book": "PAPER"},
         {"kind": "PAPER_TRADE"},
         {"symbol": "btcusdt"},
@@ -405,8 +404,8 @@ def test_invalid_trades_are_refused(changes: dict[str, Any]) -> None:
 
 
 def test_the_bounds_themselves_are_accepted() -> None:
-    assert trade(trigger_exchange_ms=MAX_EXCHANGE_MS).trigger_exchange_ms == MAX_EXCHANGE_MS
-    assert trade(net_r=-MAX_ABS_NET_R).net_r == -MAX_ABS_NET_R
+    assert trade(trigger_exchange_ms=100_000_000_000_000).trigger_exchange_ms == 100_000_000_000_000
+    assert trade(net_r=Decimal(-1_000_000)).net_r == Decimal(-1_000_000)
     assert trade(lineage_ref="x" * 200).lineage_ref == "x" * 200
 
 
@@ -422,7 +421,7 @@ def test_build_refuses_rows_that_are_not_paper_trades(rows: object) -> None:
         build_episodes(rows, PAPER)  # type: ignore[arg-type]
 
 
-@pytest.mark.parametrize("value", [True, MAX_EXCHANGE_MS + 1, -1])
+@pytest.mark.parametrize("value", [True, 100_000_000_000_001, -1])
 def test_helpers_refuse_bool_and_out_of_bound_ms(value: object) -> None:
     with pytest.raises(ValueError, match="exchange milliseconds"):
         episode_hour_bucket(value)  # type: ignore[arg-type]
@@ -524,7 +523,7 @@ def test_the_trade_limit_is_enforced_while_consuming(monkeypatch: pytest.MonkeyP
 
 def test_the_trade_limit_is_the_pinned_constant() -> None:
     assert MAX_TRADES == 10_000_000
-    assert MAX_HOUR_BUCKET == MAX_EXCHANGE_MS // EPISODE_BUCKET_MS
+    assert MAX_HOUR_BUCKET == 27_777_777
 
 
 # --- one pass per lineage gives the same episodes ----------------------------------------------
@@ -560,7 +559,7 @@ EPISODE_REFUSALS: dict[str, tuple[dict[str, Any], str]] = {
     "a source with a space": ({"source": "rule 1"}, r"source must be"),
     "a cluster as an int": ({"cluster_ref": 7}, r"cluster_ref must be"),
     "a negative hour": ({"hour_bucket": -1}, r"hour_bucket must be"),
-    "an hour past the last": ({"hour_bucket": MAX_HOUR_BUCKET + 1}, r"hour_bucket must be"),
+    "an hour past the last": ({"hour_bucket": 27_777_778}, r"hour_bucket must be"),
     "an hour as a bool": ({"hour_bucket": True}, r"hour_bucket must be"),
     "no trade": ({"trade_count": 0}, r"from 1 to"),
     "a negative count": ({"trade_count": -50}, r"from 1 to"),
@@ -585,7 +584,7 @@ def test_an_invalid_episode_cannot_be_constructed(name: str) -> None:
 def test_the_episode_bounds_themselves_are_accepted() -> None:
     good = _episode()
     edge = Decimal("1000000.000000000000")
-    assert replace(good, hour_bucket=MAX_HOUR_BUCKET).hour_bucket == MAX_HOUR_BUCKET
+    assert replace(good, hour_bucket=27_777_777).hour_bucket == 27_777_777
     assert replace(good, hour_bucket=0).hour_bucket == 0
     assert replace(good, trade_count=MAX_TRADES).trade_count == MAX_TRADES
     assert replace(good, mean_net_r=-edge).mean_net_r == -edge
@@ -1006,7 +1005,7 @@ def scenario_an_episode_source_is_checked() -> None:
 def scenario_an_episode_hour_is_bounded() -> None:
     good = _episode()
     assert_refused(lambda: replace(good, hour_bucket=-1), r"hour_bucket must be")
-    assert_refused(lambda: replace(good, hour_bucket=MAX_HOUR_BUCKET + 1), r"hour_bucket must be")
+    assert_refused(lambda: replace(good, hour_bucket=27_777_778), r"hour_bucket must be")
 
 
 def scenario_an_episode_holds_at_least_one_trade() -> None:

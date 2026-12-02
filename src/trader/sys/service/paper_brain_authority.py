@@ -10,6 +10,7 @@ from decimal import Decimal
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Literal
 
+from trader.agent.brain.call_timing import CallTimingState, assess_owned_call_timing
 from trader.agent.brain.pool import original_call_plan
 from trader.sys.service.brain_admin import SettingsRefusedError
 from trader_domain.brain_catalog import ProviderId, Role
@@ -161,7 +162,12 @@ def _original_final(
     position: int,
     decision: DecisionRecordV3,
 ) -> tuple[
-    JournalEntry, AiCallRecordV3, AiCallPlannedRecord, EpisodeOpenedRecord, CycleStartedRecordV3
+    JournalEntry,
+    AiCallRecordV3,
+    AiCallPlannedRecord,
+    EpisodeOpenedRecord,
+    CycleStartedRecordV3,
+    AiDispatchRecordV3,
 ]:
     opened_index, opened, started = _original_opening(index, position, decision)
     if decision.final_call_record_hash is None:
@@ -200,7 +206,7 @@ def _original_final(
         or plan.original_deadline.deadline_utc_ns > opened.deadline.deadline_utc_ns
     ):
         raise BrainAuthorityUnavailableError("BRAIN_ORIGINAL_FINAL_JOIN_CHANGED")
-    return final_entry, final, plan, opened, started
+    return final_entry, final, plan, opened, started, debit
 
 
 def _original_vote(decision: DecisionRecordV3, final: AiCallRecordV3, answer: DecisionV2) -> None:
@@ -521,7 +527,9 @@ class BrainOrderAuthorities:
             raise BrainAuthorityUnavailableError("BRAIN_CURRENT_PAPER_ORIGIN_UNAVAILABLE")
         if current is None or current != decision.final_origin:
             return None  # A real changed/predict-only policy does not renew an old decision.
-        final_entry, final, plan, opened, started = _original_final(index, position, decision)
+        final_entry, final, plan, opened, started, debit = _original_final(
+            index, position, decision
+        )
         _paper_origin_holds(index, decision, opened, started, current)
         parsed = _parsed(final, self._specs, schema_mode=plan.schema_mode)
         if final.output_schema_id != "brain.decision.v2" or not isinstance(
@@ -542,7 +550,10 @@ class BrainOrderAuthorities:
             or started.started.exchange_ms is None
             or opened.opened.exchange_ms is None
             or decision.published.exchange_ms is None
-            or final.received.exchange_ms > plan.original_deadline.deadline_exch_ms
+            or assess_owned_call_timing(
+                plan.original_deadline, final.received, after=debit.dispatched
+            ).state
+            is not CallTimingState.IN_WINDOW
         ):
             raise BrainAuthorityUnavailableError("BRAIN_PAPER_ORIGINAL_STATEMENT_REQUIRED")
         return (

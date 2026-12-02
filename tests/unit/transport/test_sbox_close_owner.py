@@ -115,13 +115,15 @@ async def _rpc(
     *,
     phase: str,
     close_failure: OSError | None = None,
+    client: SignedVenueClient | None = None,
 ) -> AsyncIterator[_Rpc]:
     entered, release, server_done = asyncio.Event(), asyncio.Event(), asyncio.Event()
     close_entered, close_release = asyncio.Event(), asyncio.Event()
     if phase != "close":
         close_release.set()
     data, request_id = request_frame(_request())
-    client = SignedVenueClient(ManualClock(0), profile_source=None, live_lock=None)
+    if client is None:
+        client = SignedVenueClient(ManualClock(0), profile_source=None, live_lock=None)
     case = _Rpc(client, entered, release, data, request_id, phase, server_done)
     original_open = asyncio.open_unix_connection
 

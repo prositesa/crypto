@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from functools import partial
 from typing import TYPE_CHECKING, Protocol, cast
 
+from trader.adapters.base.sbox_client import SignedVenueClient
 from trader.adapters.base.sbox_verbs import SboxGateReader, StreamHub
 from trader.adapters.base.transport import (
     HttpTransport,
@@ -24,6 +25,7 @@ from trader.adapters.base.transport import (
 )
 from trader.adapters.binance.adapter import default_budgets
 from trader.adapters.binance.endpoints import HostKind
+from trader.adapters.binance.license import software_live_lock
 from trader.adapters.binance.parse_stream import BinanceStreamDecoder
 from trader.adapters.binance.stream_names import BinanceStreamCatalog
 from trader.admin.ctl.clock_service import (
@@ -78,6 +80,7 @@ from trader.sys.service.runtime_inputs import (
     RuntimeInputsUnavailableError,
 )
 from trader.sys.service.sbox_channel import (
+    NativeGateWriteProfile,
     NativeImageChannelProfile,
     NativeImageRegistry,
     NativeReadOpener,
@@ -292,6 +295,7 @@ class ProductionExecutionBootstrap:
         self._closed = False
         self._entered = False
         self._runtime_failure_port: Callable[[BaseException], None] | None = None
+        self._write_client: SignedVenueClient | None = None
         self._context_identity_reader: object = _UNBOUND_CONTEXT_IDENTITY
         self._management_brain: object = _UNBOUND_MANAGEMENT_BRAIN
         self._market_closed = False
@@ -330,6 +334,17 @@ class ProductionExecutionBootstrap:
             or not callable(handler)
         ):
             raise ValueError("NATIVE_RUNTIME_FAILURE_PORT_REQUIRED")
+        # The same service owns the original connection cleanup and its failure
+        # callback. Missing actual phase/settings producers keep LIVE closed;
+        # IMAGE metadata supplies expected peer DATA, never software admission.
+        self._write_client = SignedVenueClient(
+            self._clock,
+            profile_source=NativeGateWriteProfile(
+                self._settings, self._clock, metadata=self._profile
+            ),
+            live_lock=software_live_lock(None, None),
+            on_retirement_failure=handler,
+        )
         self._runtime_failure_port = handler
 
     def bind_context_identity_reader(self, reader: ContextIdentityReader | None) -> None:
@@ -1081,6 +1096,15 @@ class ProductionExecutionBootstrap:
                 await channel.close()
             except BaseException as error:  # noqa: BLE001 -- Retain each actual channel debt.
                 failures.append(error)
+        if self._write_client is not None:
+            try:
+                await self._write_client.close()
+            except BaseException as error:  # noqa: BLE001 -- Keep original RPC debt before disposing borrowed IMAGE metadata.
+                failures.append(error)
+            if not self._write_client.release_ready:
+                if not failures:
+                    failures.append(RuntimeError("NATIVE_WRITE_CLIENT_RETIREMENT_UNCONFIRMED"))
+                raise BaseExceptionGroup("NATIVE_INPUT_WORKER_RETIREMENT_UNCONFIRMED", failures)
         try:
             await self._profile.close()
         except BaseException as error:  # noqa: BLE001 -- Native policy FD/pool debt is retained.
@@ -1129,6 +1153,7 @@ class ProductionExecutionBootstrap:
             and self._stream_opener.release_ready
             and self.streams.release_ready
             and self._guard_facts.release_ready
+            and (self._write_client is None or self._write_client.release_ready)
             and self._profile.release_ready
             and all(owner.release_ready for owner in self._registries.values())
             and (self.inputs is None or self.inputs.reconciliation_retired)

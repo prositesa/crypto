@@ -2930,6 +2930,10 @@ ROOT_ROLE_FENCE: Final = "uncertainty.json"
 ROOT_ROLE_MODE: Final = 0o700
 ROOT_ROLE_FILE_MODE: Final = 0o444
 ROOT_ROLE_RECORD_LIMIT: Final = 4096
+_P6_RETAINED_ENGINE_RUN: Final = (
+    "DIAG-P6-NATIVE-ENGINE-VFS-01A23026--role-3e349cf7e08dbc229a2eca15e1346ab4"
+)
+_P6_RECOVERY_KIND: Final = "p6-engine-vfs-original.v1"
 
 
 class _RootRoleScope:
@@ -3191,6 +3195,205 @@ def _p6_engine_fence_cgroup(directory: int, run: str) -> None:
             ) from None
 
 
+def _p6_recover_original_cgroup(scope: _RootRoleScope, timer: int) -> None:  # noqa: C901, PLR0912, PLR0915 -- One bounded actual-owned cgroup lifetime.
+    """Retire only the measured empty Docker child and its original owned cgroup."""
+    if scope.run != _P6_RETAINED_ENGINE_RUN or scope.directory is None:
+        raise InfraError("P6 recovery original scope unavailable")
+    scope.verify()
+    owner = _p6_cgroup_read_record(scope.directory, "p6-engine-cgroup-owner.json")
+    intent = _p6_cgroup_read_record(scope.directory, "p6-engine-cgroup-intent.json")
+    if type(owner) is not dict or type(intent) is not dict:
+        raise InfraError("P6 recovery original cgroup records unavailable")
+    components = _p6_cgroup_record_components(owner, scope.run, "owner")
+    if (
+        _p6_cgroup_record_components(intent, scope.run, "intent") != components
+        or owner["parent"] != intent["parent"]
+        or owner["format"].rsplit(".", 1)[-1] != intent["format"].rsplit(".", 1)[-1]
+        or owner["group"] != [15, 419, 16832, 0, 0]
+    ):
+        raise InfraError("P6 recovery original cgroup binding refused")
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+    held: list[int] = []
+
+    def active() -> None:
+        if select.select([timer], [], [], 0)[0]:
+            raise InfraError("P6 recovery containment deadline expired")
+
+    def public_id(meta: os.stat_result) -> tuple[int, ...]:
+        return (meta.st_dev, meta.st_ino, meta.st_mode, meta.st_uid, meta.st_gid)
+
+    def verify_child(parent: int, name: str, child: int, expected: tuple[int, ...]) -> None:
+        if (
+            public_id(os.fstat(child)) != expected
+            or public_id(os.stat(name, dir_fd=parent, follow_symlinks=False)) != expected
+        ):
+            raise InfraError("P6 recovery cgroup identity changed")
+
+    def kernel_file(directory: int, name: str) -> bytes:
+        fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
+        held.append(fd)
+        before = os.fstat(fd)
+        if not stat.S_ISREG(before.st_mode) or (before.st_uid, before.st_gid) != (0, 0):
+            raise InfraError("P6 recovery cgroup data identity refused")
+        result = bytearray()
+        while chunk := os.read(fd, 4096):
+            active()
+            result.extend(chunk)
+            if len(result) > _P6_CGROUP_RECORD_LIMIT:
+                raise InfraError("P6 recovery cgroup data oversized")
+        if public_id(os.fstat(fd)) != public_id(before) or public_id(
+            os.stat(name, dir_fd=directory, follow_symlinks=False)
+        ) != public_id(before):
+            raise InfraError("P6 recovery cgroup data changed")
+        return bytes(result)
+
+    def empty(directory: int) -> None:
+        if kernel_file(directory, "cgroup.procs") != b"":
+            raise InfraError("P6 recovery cgroup has processes")
+        events = kernel_file(directory, "cgroup.events").splitlines()
+        if events.count(b"populated 0") != 1 or events.count(b"frozen 0") != 1:
+            raise InfraError("P6 recovery cgroup events not empty and unfrozen")
+
+    def directory_children(directory: int) -> set[str]:
+        found: set[str] = set()
+        size = 0
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                active()
+                meta = entry.stat(follow_symlinks=False)
+                if stat.S_ISDIR(meta.st_mode):
+                    size += len(os.fsencode(entry.name)) + 128
+                    if size > _P6_CGROUP_RECORD_LIMIT:
+                        raise InfraError("P6 recovery cgroup directory oversized")
+                    found.add(entry.name)
+        return found
+
+    try:
+        active()
+        parent = os.open("/sys/fs/cgroup", flags)
+        held.append(parent)
+        for component in components:
+            active()
+            parent = os.open(component, flags, dir_fd=parent)
+            held.append(parent)
+        if public_id(os.fstat(parent)) != tuple(owner["parent"]):
+            raise InfraError("P6 recovery parent identity changed")
+        name = owner["name"]
+        try:
+            group = os.open(name, flags, dir_fd=parent)
+        except FileNotFoundError:
+            _p6_owned_cgroup_absent(parent, name, tuple(owner["parent"]))
+            scope.verify()
+            return  # An earlier recovery already completed this original retirement.
+        held.append(group)
+        verify_child(parent, name, group, (15, 419, 16832, 0, 0))
+        try:
+            docker = os.open("docker", flags, dir_fd=group)
+        except FileNotFoundError:
+            docker = -1  # An earlier attempt may have retired this child already.
+        if docker >= 0:
+            held.append(docker)
+            verify_child(group, "docker", docker, (15, 431, 16877, 0, 0))
+            empty(group)
+            empty(docker)
+            if directory_children(group) != {"docker"} or directory_children(docker):
+                raise InfraError("P6 recovery cgroup still contains child groups")
+            scope.verify()
+            verify_child(parent, name, group, (15, 419, 16832, 0, 0))
+            verify_child(group, "docker", docker, (15, 431, 16877, 0, 0))
+            empty(group)
+            empty(docker)
+            if directory_children(group) != {"docker"} or directory_children(docker):
+                raise InfraError("P6 recovery cgroup still contains child groups")
+            active()
+            os.rmdir("docker", dir_fd=group)
+        if directory_children(group):
+            raise InfraError("P6 recovery cgroup child retirement unproved")
+        verify_child(parent, name, group, (15, 419, 16832, 0, 0))
+        empty(group)
+        active()
+        os.rmdir(name, dir_fd=parent)
+        _p6_owned_cgroup_absent(parent, name, tuple(owner["parent"]))
+        scope.verify()
+    finally:
+        primary = sys.exception()
+        failures: list[BaseException] = []
+        for fd in reversed(held):
+            try:
+                os.close(fd)
+            except BaseException as error:  # noqa: BLE001 -- Preserve all owned close errors.
+                failures.append(error)
+        if failures:
+            raise BaseExceptionGroup(
+                "P6 recovered cgroup cleanup", ([primary] if primary is not None else []) + failures
+            ) from None
+
+
+def _p6_recover_original_mountpoint(scope: _RootRoleScope, timer: int) -> None:  # noqa: C901, PLR0912, PLR0915 -- One named mountpoint ownership lifetime.
+    """Remove only the empty, unmounted engine directory in the retained scope."""
+    if scope.run != _P6_RETAINED_ENGINE_RUN or scope.directory is None:
+        raise InfraError("P6 recovery original scope unavailable")
+    scope.verify()
+    name = "p6-engine-prerequisite-mount"
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+    try:
+        fd = os.open(name, flags, dir_fd=scope.directory)
+    except FileNotFoundError:
+        scope.verify()
+        return
+    try:
+        info = os.fstat(fd)
+        if (
+            not stat.S_ISDIR(info.st_mode)
+            or (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) != (0, 0, 0o700)
+            or _p6_public_identity(os.stat(name, dir_fd=scope.directory, follow_symlinks=False))
+            != _p6_public_identity(info)
+        ):
+            raise InfraError("P6 recovery mountpoint identity refused")
+        with os.scandir(fd) as entries:
+            if next(entries, None) is not None:
+                raise InfraError("P6 recovery mountpoint is not empty")
+        if select.select([timer], [], [], 0)[0]:
+            raise InfraError("P6 recovery containment deadline expired")
+        mount_limit = 1024 * 1024  # Existing native mountinfo observation bound.
+        with Path("/proc/self/mountinfo").open("rb") as source:
+            mountinfo = source.read(mount_limit + 1)
+        if len(mountinfo) > mount_limit:
+            raise InfraError("P6 recovery mountinfo oversized")
+        target = f"{ROOT_ROLE_RUNS}/{scope.run}/{name}".encode("ascii")
+        for line in mountinfo.splitlines():
+            fields = line.split(maxsplit=5)
+            if len(fields) < 6:  # noqa: PLR2004 -- Linux mountinfo's required fields.
+                raise InfraError("P6 recovery mountinfo malformed")
+            if fields[4] == target:
+                raise InfraError("P6 recovery mountpoint is mounted")
+        scope.verify()
+        if _p6_public_identity(os.fstat(fd)) != _p6_public_identity(info) or _p6_public_identity(
+            os.stat(name, dir_fd=scope.directory, follow_symlinks=False)
+        ) != _p6_public_identity(info):
+            raise InfraError("P6 recovery mountpoint changed")
+        if select.select([timer], [], [], 0)[0]:
+            raise InfraError("P6 recovery containment deadline expired")
+        os.rmdir(name, dir_fd=scope.directory)
+        try:
+            os.stat(name, dir_fd=scope.directory, follow_symlinks=False)
+        except FileNotFoundError:
+            pass
+        else:
+            raise InfraError("P6 recovery mountpoint retirement unproved")
+        scope.verify()
+    finally:
+        primary = sys.exception()
+        try:
+            os.close(fd)
+        except BaseException as cleanup:
+            if primary is not None:
+                raise BaseExceptionGroup(
+                    "P6 recovery mountpoint cleanup", [primary, cleanup]
+                ) from None
+            raise
+
+
 class _RootRoleFence:
     """One native Root marker, owned before effects and never cleared by a report bool."""
 
@@ -3404,6 +3607,8 @@ def _root_role_uncertain(record: Mapping[str, Any]) -> bool:
     try:
         scope = _RootRoleScope(run)
         if scope.directory is not None:
+            if run == _P6_RETAINED_ENGINE_RUN and record.get("recovery") == _P6_RECOVERY_KIND:
+                uncertain = True  # A recovery crash must retain its original namespace lease.
             try:
                 os.stat(ROOT_ROLE_FENCE, dir_fd=scope.directory, follow_symlinks=False)
             except FileNotFoundError:
@@ -7108,9 +7313,6 @@ def root_role_observe_p6_cgroup_command(run: str, dev: int, ino: int) -> str:
     )
 
 
-_P6_RETAINED_ENGINE_RUN: Final = (
-    "DIAG-P6-NATIVE-ENGINE-VFS-01A23026--role-3e349cf7e08dbc229a2eca15e1346ab4"
-)
 _P6_RETAINED_ENGINE_CREATION: Final = (19, 46665460)
 
 
@@ -9208,6 +9410,8 @@ def _p6_role_lock_probe_source() -> str:
         "import fcntl, json, os, re, stat\nfrom pathlib import Path\n"
         f"STAT_PGRP={STAT_PGRP!r}\nSTAT_STARTTIME={STAT_STARTTIME!r}\n"
         f"ROOT_ROLE_FENCE={ROOT_ROLE_FENCE!r}\nROOT_ROLE_MODE={ROOT_ROLE_MODE!r}\n"
+        f"_P6_RETAINED_ENGINE_RUN={_P6_RETAINED_ENGINE_RUN!r}\n"
+        f"_P6_RECOVERY_KIND={_P6_RECOVERY_KIND!r}\n"
         f"_ROOT_ROLE_RUN_RE=re.compile({_ROOT_ROLE_RUN_RE.pattern!r})\n"
         + "\n".join(inspect.getsource(reader) for reader in readers)
         + f"\npath=Path({str(Path(ROUTER_RUNS) / ROUTER_LOCK_NAME)!r})\n"

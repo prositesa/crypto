@@ -20,14 +20,15 @@ from trader.learn.promote.models import (
     PromotionNiche,
     PromotionResult,
     PromotionSnapshot,
+    PromotionStageAssignment,
     PromotionState,
     SourceDocument,
 )
-from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
+from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog, now
 from trader.store.migrate import require_full
 from trader.store.repos.base import outbox_pending
 from trader.store.writer_thread import WriterThread
-from trader_domain.canonical_json import canonical_bytes, canonical_sha256
+from trader_domain.canonical_json import CONTENT_ID_CHARS, canonical_bytes, canonical_sha256
 from trader_domain.notify_model import EventKind, delivery_key, rule_for, sanitize_fields
 from trader_domain.promo_desk import DeskVerdict
 from trader_domain.promo_stage import canonical_stage
@@ -40,12 +41,20 @@ type PromotionEvaluator = Callable[
     PromotionDecision,
 ]
 _AUDIT_CONTEXT = AuditContext("SYSTEM", "PromotionDesk")
+_SHA256_HEX_CHARS = 64
+_PROMOTION_RECORD_ID_CHARS = len("prm_") + CONTENT_ID_CHARS
 
 
 @dataclass(frozen=True, slots=True)
 class _SourceHeader:
     action: str
     actor: str
+
+
+@dataclass(frozen=True, slots=True)
+class _CaptureContext:
+    snapshot: PromotionSnapshot
+    original_state_result: PromotionResult | None
 
 
 class PromotionStoreError(ValueError):
@@ -131,6 +140,11 @@ class PromotionRepository:
     def _capture(
         self, writer: WriterConnection, version_id: str, niche_id: str, deadline_ns: int
     ) -> PromotionSnapshot:
+        return self._capture_context(writer, version_id, niche_id, deadline_ns).snapshot
+
+    def _capture_context(
+        self, writer: WriterConnection, version_id: str, niche_id: str, deadline_ns: int
+    ) -> _CaptureContext:
         states = writer.query(
             "SELECT revision,state_json,audit_seq FROM promotion_state "
             "WHERE version_id=? ORDER BY revision DESC LIMIT 1",
@@ -143,6 +157,7 @@ class PromotionRepository:
         )
         state: PromotionState | None = None
         niche: PromotionNiche | None = None
+        state_result: PromotionResult | None = None
         revision = niche_revision = 0
         audit = self._audit(writer, deadline_ns)
         if states:
@@ -161,14 +176,18 @@ class PromotionRepository:
                 or state.niche_id != niche_id
             ):
                 raise AuditIntegrityError("PROMOTION_STATE_ORIGINAL_MISMATCH")
+            state_result = result
         if niches:
             stored_revision, raw, sequence = niches[0]
             niche_revision = _sequence(stored_revision)
             niche = PromotionNiche.from_bytes(_text(raw).encode("ascii"))
-            original = audit.payload(_sequence(sequence)).get("promotion_result")
-            if type(original) is not dict:
-                raise AuditIntegrityError("PROMOTION_NICHE_ORIGINAL_UNAVAILABLE")
-            result = PromotionResult.from_bytes(canonical_bytes(original))
+            if state_result is not None and state_result.audit_sequence == _sequence(sequence):
+                result = state_result
+            else:
+                original = audit.payload(_sequence(sequence)).get("promotion_result")
+                if type(original) is not dict:
+                    raise AuditIntegrityError("PROMOTION_NICHE_ORIGINAL_UNAVAILABLE")
+                result = PromotionResult.from_bytes(canonical_bytes(original))
             if (
                 result.niche_revision != niche_revision
                 or result.audit_sequence != sequence
@@ -176,8 +195,11 @@ class PromotionRepository:
                 or niche.niche_id != niche_id
             ):
                 raise AuditIntegrityError("PROMOTION_NICHE_ORIGINAL_MISMATCH")
-        return PromotionSnapshot(
-            revision=revision, niche_revision=niche_revision, state=state, niche=niche
+        return _CaptureContext(
+            PromotionSnapshot(
+                revision=revision, niche_revision=niche_revision, state=state, niche=niche
+            ),
+            state_result,
         )
 
     async def capture(
@@ -191,6 +213,73 @@ class PromotionRepository:
                 snapshot = self._capture(writer, version_id, niche_id, deadline_ns)
                 self._deadline(deadline_ns)
                 return snapshot
+
+        return await self._run(operation)
+
+    async def stage_assignment(
+        self, version_id: str, niche_id: str, *, deadline_ns: int
+    ) -> PromotionStageAssignment | None:
+        """Read the original mode/cut on the same FULL Core owner, without effects.
+
+        This is a source artifact for the actual producer. It grants no account,
+        twin, health, paper result or LIVE authority, and invents no missing stage.
+        """
+
+        def operation(writer: WriterConnection) -> PromotionStageAssignment | None:
+            self._deadline(deadline_ns)
+            self._owned(writer)
+            with writer.transaction():
+                self._audit(writer, deadline_ns).verify_new()
+                captured = self._capture_context(writer, version_id, niche_id, deadline_ns)
+                snapshot, original = captured.snapshot, captured.original_state_result
+                state = snapshot.state
+                if state is None:
+                    self._deadline(deadline_ns)
+                    return None
+                if original is None or snapshot.niche is None:
+                    raise AuditIntegrityError("PROMOTION_ASSIGNMENT_ORIGINAL_UNAVAILABLE")
+                self._deadline(deadline_ns)
+                rows = writer.query(
+                    "SELECT s.audit_seq,a.seq,CASE WHEN typeof(a.payload_hash)='text' "
+                    "AND length(CAST(a.payload_hash AS BLOB))=? THEN a.payload_hash END,"
+                    "r.audit_seq,CASE WHEN typeof(r.record_id)='text' "
+                    "AND length(CAST(r.record_id AS BLOB))=? THEN r.record_id END "
+                    "FROM promotion_state AS s LEFT JOIN audit_log AS a ON a.seq=s.audit_seq "
+                    "LEFT JOIN promotion_record AS r ON r.audit_seq=s.audit_seq "
+                    "AND r.version_id=s.version_id WHERE s.version_id=? AND s.revision=? LIMIT 2",
+                    (
+                        _SHA256_HEX_CHARS,
+                        _PROMOTION_RECORD_ID_CHARS,
+                        state.version_id,
+                        snapshot.revision,
+                    ),
+                )
+                if len(rows) != 1:
+                    raise AuditIntegrityError("PROMOTION_ASSIGNMENT_METADATA_UNAVAILABLE")
+                state_sequence, audit_sequence, payload_hash, record_sequence, record_id = rows[0]
+                if (
+                    state_sequence != original.audit_sequence
+                    or audit_sequence != original.audit_sequence
+                    or record_sequence != original.audit_sequence
+                    or type(payload_hash) is not str
+                    or type(record_id) is not str
+                    or record_id != original.decision.record.record_id
+                ):
+                    raise AuditIntegrityError("PROMOTION_ASSIGNMENT_ORIGINAL_METADATA_MISMATCH")
+                assignment = PromotionStageAssignment(
+                    version_id=state.version_id,
+                    niche_id=state.niche_id,
+                    stage=state.stage,
+                    stage_entered_ns=state.stage_entered_ns,
+                    revision=snapshot.revision,
+                    current_niche_revision=snapshot.niche_revision,
+                    original_audit_sequence=original.audit_sequence,
+                    payload_sha256=payload_hash,
+                    prm_record_id=record_id,
+                    observed_utc_ns=now(self.clock),
+                )
+                self._deadline(deadline_ns)
+                return assignment
 
         return await self._run(operation)
 

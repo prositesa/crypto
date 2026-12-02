@@ -18,6 +18,7 @@ from trader.learn.promote.models import (
     PromotionNiche,
     PromotionResult,
     PromotionSnapshot,
+    PromotionStageAssignment,
     PromotionState,
     SourceDocument,
     SourceKind,
@@ -164,6 +165,229 @@ async def test_actual_full_commit_replay_and_new_repository_recovery(
     ) == [(0,)]
 
 
+async def test_stage_assignment_reads_original_stage_and_record_without_writing(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    request = _source(runtime)
+    repository = PromotionRepository(runtime.core_writer)
+    first = await _evaluate(repository, request)
+    before, payload_hash = runtime.core_writer.call(
+        lambda writer: (
+            AuditLog(writer, runtime.clock).head(),
+            writer.query("SELECT payload_hash FROM audit_log WHERE seq=?", (first.audit_sequence,)),
+        ),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    assignment = await repository.stage_assignment(
+        request.version_id, "niche1", deadline_ns=_WAIT_NS
+    )
+    assert assignment is not None
+    assert assignment.version_id == first.decision.state.version_id
+    assert assignment.niche_id == first.decision.state.niche_id
+    assert assignment.stage is Stage.PAPER
+    assert assignment.stage_entered_ns == first.decision.state.stage_entered_ns
+    assert assignment.revision == first.revision
+    assert assignment.current_niche_revision == first.niche_revision
+    assert assignment.original_audit_sequence == first.audit_sequence
+    assert assignment.payload_sha256 == payload_hash[0][0]
+    assert assignment.prm_record_id == first.decision.record.record_id
+    assert assignment.observed_utc_ns == _NOW
+    assert PromotionStageAssignment.from_bytes(assignment.canonical_bytes()) == assignment
+    after = runtime.core_writer.call(
+        lambda writer: AuditLog(writer, runtime.clock).head(),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    assert after == before
+
+
+async def test_stage_assignment_missing_version_has_no_default_or_effect(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    repository = PromotionRepository(runtime.core_writer)
+    before = runtime.core_writer.call(
+        lambda writer: AuditLog(writer, runtime.clock).head(),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    assert (
+        await repository.stage_assignment("missing@v1.0#11111111", "niche1", deadline_ns=_WAIT_NS)
+        is None
+    )
+    after = runtime.core_writer.call(
+        lambda writer: AuditLog(writer, runtime.clock).head(),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    assert before == after
+
+
+async def test_stage_assignment_joins_latest_niche_to_the_versions_original_record(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    request = _source(runtime)
+    repository = PromotionRepository(runtime.core_writer)
+    first = await _evaluate(repository, request)
+    second_request = request.model_copy(
+        update={
+            "version_id": "peer@v1.0#22222222",
+            "candidate_ids": ("peer@v1.0#22222222", request.version_id),
+        }
+    )
+    second = await repository.evaluate(
+        second_request,
+        operation_id="peer-operation",
+        expected_revision=0,
+        expected_niche_revision=1,
+        evaluator=_hold,
+        deadline_ns=_WAIT_NS,
+    )
+    assignment = await repository.stage_assignment(
+        request.version_id, "niche1", deadline_ns=_WAIT_NS
+    )
+    assert assignment is not None
+    assert assignment.revision == first.revision
+    assert assignment.current_niche_revision == second.niche_revision
+    assert assignment.original_audit_sequence == first.audit_sequence
+    assert assignment.prm_record_id == first.decision.record.record_id
+
+
+@pytest.mark.parametrize("missing", ["record", "niche", "record_binding"])
+async def test_stage_assignment_refuses_contradictory_original_metadata(
+    runtime: ExecutionStoreRuntime, missing: str
+) -> None:
+    """Native malformed-row fixture; no in-process publisher or authority is fabricated."""
+    request = _source(runtime)
+
+    def seed(writer: WriterConnection) -> None:
+        with writer.transaction():
+            audit = AuditLog(writer, runtime.clock)
+            document = SourceDocument(
+                reference=request.sources[0],
+                action="PROMOTION_SYNTHETIC_SOURCE",
+                actor="SYSTEM",
+                payload_json=canonical_bytes(
+                    audit.payload(request.sources[0].audit_sequence)
+                ).decode("ascii"),
+            )
+            decision = _hold(
+                writer,
+                PromotionSnapshot(revision=0, niche_revision=0, state=None, niche=None),
+                request,
+                (document,),
+            )
+            result = PromotionResult(
+                operation_id="malformed-storage-fixture",
+                input_id=request.input_id,
+                revision=1,
+                niche_revision=1,
+                decision=decision,
+                audit_sequence=audit.head().sequence + 1,
+            )
+            head = audit.append_pending(
+                "PROMOTION_EVALUATED",
+                {
+                    "promotion_input": request.model_dump(mode="python"),
+                    "promotion_result": result.model_dump(mode="python"),
+                },
+                AuditContext("SYSTEM", "PromotionDesk"),
+            )
+            writer.execute(
+                "INSERT INTO promotion_state(version_id,revision,state_json,audit_seq) "
+                "VALUES(?,?,?,?)",
+                (
+                    request.version_id,
+                    1,
+                    decision.state.canonical_bytes().decode("ascii"),
+                    head.sequence,
+                ),
+            )
+            if missing != "niche":
+                writer.execute(
+                    "INSERT INTO promotion_niche(niche_id,revision,niche_json,audit_seq) "
+                    "VALUES(?,?,?,?)",
+                    (
+                        request.niche_id,
+                        1,
+                        decision.niche.canonical_bytes().decode("ascii"),
+                        head.sequence,
+                    ),
+                )
+            if missing != "record":
+                record_id = (
+                    "prm_00000000000000000000000000"
+                    if missing == "record_binding"
+                    else decision.record.record_id
+                )
+                assert record_id != decision.record.record_id or missing != "record_binding"
+                writer.execute(
+                    "INSERT INTO promotion_record(operation_id,record_id,version_id,request_sha256,"
+                    "input_json,result_json,audit_seq) VALUES(?,?,?,?,?,?,?)",
+                    (
+                        result.operation_id,
+                        record_id,
+                        request.version_id,
+                        canonical_sha256({"synthetic_fixture": "malformed-metadata"}),
+                        request.canonical_bytes().decode("ascii"),
+                        result.canonical_bytes().decode("ascii"),
+                        head.sequence,
+                    ),
+                )
+
+    runtime.core_writer.call(seed, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    repository = PromotionRepository(runtime.core_writer)
+    before = runtime.core_writer.call(
+        lambda writer: AuditLog(writer, runtime.clock).head(),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    with pytest.raises(AuditIntegrityError, match="PROMOTION_ASSIGNMENT"):
+        await repository.stage_assignment(
+            request.version_id, request.niche_id, deadline_ns=_WAIT_NS
+        )
+    after = runtime.core_writer.call(
+        lambda writer: AuditLog(writer, runtime.clock).head(),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    assert after == before
+
+
+async def test_stage_assignment_rechecks_the_original_deadline_after_the_clock_read(
+    tmp_path: Path,
+) -> None:
+    class ExpiresAtReceiptClock(ManualClock):
+        expire_on_read = False
+
+        def now_utc_ns(self) -> int:
+            if self.expire_on_read:
+                self.advance_ns(_WAIT_NS)
+            return super().now_utc_ns()
+
+    clock = ExpiresAtReceiptClock(_NOW)
+    store = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    await asyncio.to_thread(
+        store.open_writer, core_database_settings(tmp_path), wait_for_dead_holder=True
+    )
+    try:
+        request = _source(store)
+        repository = PromotionRepository(store.core_writer)
+        await _evaluate(repository, request)
+        before = store.core_writer.call(
+            lambda writer: AuditLog(writer, clock).head(),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
+        clock.expire_on_read = True
+        with pytest.raises(TimeoutError, match="ORIGINAL_DEADLINE_ENDED"):
+            await repository.stage_assignment(
+                request.version_id, request.niche_id, deadline_ns=_WAIT_NS
+            )
+        clock.expire_on_read = False
+        after = store.core_writer.call(
+            lambda writer: AuditLog(writer, clock).head(),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
+        assert before == after
+    finally:
+        clock.expire_on_read = False
+        await asyncio.to_thread(store.close)
+
+
 async def test_original_core_file_reopen_recovers_the_same_operation(tmp_path: Path) -> None:
     def opened() -> ExecutionStoreRuntime:
         store = ExecutionStoreRuntime(
@@ -199,6 +423,13 @@ async def test_original_core_file_reopen_recovers_the_same_operation(tmp_path: P
         )
         assert canonical_bytes(original["promotion_result"]) == first.canonical_bytes()
         assert later == [("SQLITE_STARTUP_GRADE", "execution.store.startup")]
+        assignment = await repository.stage_assignment(
+            request.version_id, "niche1", deadline_ns=_WAIT_NS
+        )
+        assert assignment is not None
+        assert assignment.stage is first.decision.state.stage
+        assert assignment.original_audit_sequence == first.audit_sequence
+        assert assignment.prm_record_id == first.decision.record.record_id
     finally:
         await asyncio.to_thread(restarted.close)
 
@@ -265,6 +496,12 @@ async def test_reopened_legacy_live_alias_keeps_original_bytes_and_has_no_extra_
         assert recovered is not None
         assert recovered.canonical_bytes() == original_bytes
         assert recovered.decision.state.stage is Stage.FULL_LIVE
+        assignment = await repository.stage_assignment(
+            request.version_id, "niche1", deadline_ns=_WAIT_NS
+        )
+        assert assignment is not None
+        assert assignment.stage is Stage.FULL_LIVE
+        assert assignment.stage_entered_ns == first.decision.state.stage_entered_ns
 
         def normalized(
             _writer: WriterConnection,
@@ -431,7 +668,7 @@ async def test_oversized_original_artifact_is_refused_before_source_decoding(
         await _evaluate(repository, oversized)
 
 
-@pytest.mark.parametrize("entry_point", ["capture", "operation", "evaluate"])
+@pytest.mark.parametrize("entry_point", ["capture", "operation", "evaluate", "stage_assignment"])
 async def test_existing_deadline_aborts_unverified_audit_history(
     tmp_path: Path, entry_point: str
 ) -> None:
@@ -468,6 +705,10 @@ async def test_existing_deadline_aborts_unverified_audit_history(
         async def consume() -> None:
             if entry_point == "capture":
                 await repository.capture("strategy@v1.0#01234567", "niche1", deadline_ns=16)
+            elif entry_point == "stage_assignment":
+                await repository.stage_assignment(
+                    "strategy@v1.0#01234567", "niche1", deadline_ns=16
+                )
             elif entry_point == "operation":
                 await repository.operation("operation1", deadline_ns=16)
             else:

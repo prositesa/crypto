@@ -344,6 +344,26 @@ class PromotionSnapshot(PromotionModel):
         return self
 
 
+class PromotionStageAssignment(PromotionModel):
+    """Read-only original persisted stage DATA, never an economic or LIVE approval.
+
+    The historical stage label is preserved. Consumers apply canonical_stage
+    only when interpreting it. All timestamps are original Core UTC nanoseconds;
+    the read neither creates an account/twin nor judges health or GO LIVE.
+    """
+
+    version_id: StrategyVersionId
+    niche_id: Ref
+    stage: Stage
+    stage_entered_ns: Count
+    revision: Sequence
+    current_niche_revision: Sequence
+    original_audit_sequence: Sequence
+    payload_sha256: Sha256
+    prm_record_id: Annotated[StrictStr, Field(pattern=r"^prm_[0-9A-HJKMNP-TV-Z]{26}$")]
+    observed_utc_ns: Count
+
+
 class PromotionResult(PromotionModel):
     operation_id: Ref
     input_id: Ref

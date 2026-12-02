@@ -157,13 +157,14 @@ def shell(
     processing_clock: ManualClock | None = None,
     cancelled: Callable[[], bool] | None = None,
     deadline_utc_ns: int | None = None,
+    bar_capacity: int = 60,
 ) -> BacktestRunner:
     assert operands.intent.sizing is not None
     return BacktestRunner(
         job,
         mode,
         ManualClock(0) if processing_clock is None else processing_clock,
-        bar_capacity=60,
+        bar_capacity=bar_capacity,
         reference_risk_fraction=D(operands.intent.sizing.value),
         deadline_mono_ns=PROCESSING_DEADLINE,
         cancelled=cancelled,

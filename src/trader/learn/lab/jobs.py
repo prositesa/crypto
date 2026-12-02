@@ -28,10 +28,18 @@ class LabCoordinator:
     def __init__(self, repository: LabRepository, spool: LabSpool) -> None:
         self.repository, self.spool = repository, spool
 
-    def start(self, batch: RegisteredBatch) -> RegisteredBatch:
+    def start(
+        self,
+        batch: RegisteredBatch,
+        *,
+        check_budget: Callable[[], None] | None = None,
+    ) -> RegisteredBatch:
         registered = self.repository.register(batch)
         progress = self.repository.get(registered.batch_id)
         if progress.result is None:
+            if check_budget is not None:
+                self.repository.check_budget()
+                check_budget()
             self.spool.stage(registered)
             self.repository.stage(registered.batch_id, "SPOOLED")
         elif "RETIRED" not in progress.stages:

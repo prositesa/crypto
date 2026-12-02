@@ -476,6 +476,18 @@ class Liveness:
         if relay is not None:
             relay._notify_subscriptions(notifications)  # noqa: SLF001 -- Ring only after both locks are released.
 
+    def publish(self, spec: StreamSpec, frame: str) -> None:
+        """Publish a frame with this actual session's lifecycle and consumer scope."""
+        with self._lock:
+            relay = self._relay
+            if relay is None:
+                raise ValueError("private session relay unavailable")
+            venue, segment = _consumer(spec)
+            notifications = relay._stage_session_frame(  # noqa: SLF001 -- Same ordered session/relay transaction.
+                venue, segment, frame, live=(spec.venue, spec.segment) in self._live
+            )
+        relay._notify_subscriptions(notifications)  # noqa: SLF001 -- No I/O under either lock.
+
 
 # ---------------------------------------------------------------------------------------------
 # The TLS connection of a session
@@ -709,7 +721,7 @@ class PrivateSession:
         if self._has_secret(text, listen, secrets):
             self._relay.gap(venue)  # withheld: a secret of this session never reaches core
             return
-        self._relay.publish(venue, text)
+        self._liveness.publish(self._spec, text)
 
     def _relay_until(
         self,

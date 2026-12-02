@@ -22,6 +22,7 @@ from trader.store.errors import StoreError
 from trader.store.settings import DatabaseSettings
 from trader.store.snapshots import (
     Directory,
+    DurabilityFailure,
     DurableIO,
     SnapshotBudget,
     SnapshotError,
@@ -53,15 +54,27 @@ class MarketRecoveryOwner(Protocol):
     def open_reader(self, settings: DatabaseSettings) -> ReaderConnection: ...
 
     def retire_for_rebuild(
-        self, database: DatabaseFile, lock: WriterLock, budget: SnapshotBudget
+        self,
+        database: DatabaseFile,
+        lock: WriterLock,
+        budget: SnapshotBudget,
+        *,
+        durability: DurabilityFailure,
     ) -> None:
-        """Join original readers/jobs; retire sidecars without discarding any uncheckpointed WAL."""
+        """Join readers/jobs and retire sidecars; poison actual storage failure before cleanup."""
         ...
 
-    def build_staging(self, settings: DatabaseSettings, budget: SnapshotBudget) -> SchemaFact:
+    def build_staging(
+        self,
+        settings: DatabaseSettings,
+        budget: SnapshotBudget,
+        *,
+        durability: DurabilityFailure,
+    ) -> SchemaFact:
         """Provision via the original FULL Store, check schema/quick_check, close all handles.
 
         The returned fact belongs to this actual settings.path; no sidecar or writer remains.
+        Poison durability at an actual failed fsync/IOERR/FULL before cleanup/grouping.
         """
         ...
 
@@ -142,7 +155,7 @@ def recover_market(
                 or not lock.verify_still_held()
             ):
                 raise SnapshotError("market kernel exclusion no longer owns the observed cache")
-            owner.retire_for_rebuild(original, lock, budget)
+            owner.retire_for_rebuild(original, lock, budget, durability=io)
             if original.problems() or any(
                 os.path.lexists(path) for path in sqlite_sidecar_paths(original.path)
             ):
@@ -157,7 +170,7 @@ def recover_market(
                     busy_timeout_ms=settings.busy_timeout_ms,
                     wal_autocheckpoint_pages=settings.wal_autocheckpoint_pages,
                 )
-                schema = owner.build_staging(rebuilt_settings, budget)
+                schema = owner.build_staging(rebuilt_settings, budget, durability=io)
                 candidate = resolve_database_file(rebuilt_settings.path, create=False)
                 if schema.database_name != MARKET_DB_FILENAME or candidate.problems():
                     raise SnapshotError("rebuilt market cache failed its original Store checks")

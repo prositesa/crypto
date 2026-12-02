@@ -28,7 +28,12 @@ from tests.unit.position.test_manager_runtime import INTERVAL_NS, _Clock
 from tests.unit.risk.support import TRADE_ID
 from trader.config import build_settings
 from trader.config.keys import PHASE_5_JOURNAL_KEYS
-from trader.positions.manager import ExecutionAvailability
+from trader.positions.manager import (
+    DispatchState,
+    EventKind,
+    ExecutionAvailability,
+    ExecutionProgress,
+)
 from trader.positions.native_journal import (
     MANAGEMENT_STATE_ACTION,
     ManagementJournalConflictError,
@@ -1019,5 +1024,505 @@ def test_old_recheck_observer_cannot_retire_later_capture_result(
                 await asyncio.gather(
                     first, *(item for item in (second,) if item is not None), return_exceptions=True
                 )
+
+    asyncio.run(scenario())
+
+
+class _PausedKnownEntryRisk(journal_cases._KnownEntryPort):
+    def __init__(self, journal: NativeManagementJournal, deadline_ns: int) -> None:
+        super().__init__(journal, deadline_ns)
+        self.entered = asyncio.Event()
+        self.resume = asyncio.Event()
+
+    async def evaluate(self, intent: TradeIntent) -> GateAnswer:
+        answer = await super().evaluate(intent)
+        self.entered.set()
+        await self.resume.wait()
+        return answer
+
+
+def test_runtime_applies_owned_fill_while_financial_call_waits_risk(tmp_path: Path) -> None:
+    """Actual manager/Writer; Risk and the owned fill payload are declared DATA."""
+
+    async def scenario() -> None:
+        clock = ManualClock(1_700_000_000_000_000_000)
+        async with _runtime(tmp_path, clock) as (owner, _store, writer):
+            port = _PausedKnownEntryRisk(NativeManagementJournal(owner), WAIT_NS)
+            runtime = NativeManagementRuntime(
+                journal_owner=owner,
+                clock=_Clock(),
+                risk=port,
+                execution=port,
+                stop_interval_ns=INTERVAL_NS,
+            )
+            await runtime.open(_trade(), journal_deadline_ns=WAIT_NS)
+            deciding = asyncio.create_task(runtime.handle(_event(), journal_deadline_ns=WAIT_NS))
+            try:
+                await asyncio.wait_for(port.entered.wait(), WAIT_S)
+                assert runtime.pending
+                assert not owner.uncollected
+                observed = await runtime.filled(
+                    TRADE_ID,
+                    sequence=1,
+                    event_ref="owned.fill:during-risk",
+                    quantity=Decimal(3),
+                    journal_deadline_ns=WAIT_NS,
+                )
+                assert observed.state.quantity == Decimal(7)
+                assert not deciding.done()
+                port.resume.set()
+                result = await deciding
+                assert result == observed
+                assert port.submits == []
+                assert await _rows(writer, clock)
+            finally:
+                port.resume.set()
+                await deciding
+                await runtime.close()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("observation", ["progress", "guard-missing", "guard-frozen"])
+def test_native_observation_api_commits_while_same_manager_waits_risk(
+    tmp_path: Path, observation: str
+) -> None:
+    async def scenario() -> None:
+        clock = ManualClock(1_700_000_000_000_000_000)
+        async with _runtime(tmp_path, clock) as (owner, _store, writer):
+            port = _PausedKnownEntryRisk(NativeManagementJournal(owner), WAIT_NS)
+            runtime = NativeManagementRuntime(
+                journal_owner=owner,
+                clock=_Clock(),
+                risk=port,
+                execution=port,
+                stop_interval_ns=INTERVAL_NS,
+            )
+            await runtime.open(_trade(), journal_deadline_ns=WAIT_NS)
+            deciding = asyncio.create_task(runtime.handle(_event(), journal_deadline_ns=WAIT_NS))
+            try:
+                await asyncio.wait_for(port.entered.wait(), WAIT_S)
+                saved = await runtime.snapshot_async(TRADE_ID, journal_deadline_ns=WAIT_NS)
+                assert saved.pending
+                if observation == "progress":
+                    command = saved.pending[0].command
+                    changed = await runtime.progress(
+                        TRADE_ID,
+                        ExecutionProgress(
+                            intent_id=command.intent.intent_id,
+                            sequence=0,
+                            state=DispatchState.COMPLETED,
+                            confirmed_stop=command.step.stop,
+                        ),
+                        journal_deadline_ns=WAIT_NS,
+                    )
+                    assert command.intent.intent_id in changed.completed_ids
+                else:
+                    event = _event(sequence=1, kind=EventKind.PROTECTION_MISSING)
+                    if observation == "guard-frozen":
+                        event = replace(
+                            _event(sequence=1), availability=ExecutionAvailability.FROZEN
+                        )
+                    changed = await runtime.observe_guard(event, journal_deadline_ns=WAIT_NS)
+                    assert changed.availability is (
+                        ExecutionAvailability.FROZEN
+                        if observation == "guard-frozen"
+                        else ExecutionAvailability.EMERGENCY
+                    )
+                assert (
+                    await runtime.snapshot_async(TRADE_ID, journal_deadline_ns=WAIT_NS) == changed
+                )
+                assert not deciding.done()
+                port.resume.set()
+                assert await deciding == changed
+                assert port.submits == []
+                assert await _rows(writer, clock)
+            finally:
+                port.resume.set()
+                await deciding
+                await runtime.close()
+
+    asyncio.run(scenario())
+
+
+def test_guard_observation_refuses_dispatching_branch_without_writing(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        clock = ManualClock(1_700_000_000_000_000_000)
+        async with _runtime(tmp_path, clock) as (owner, _store, writer):
+            runtime, port = _logical(owner)
+            await runtime.open(_trade(), journal_deadline_ns=WAIT_NS)
+            try:
+                before = await _rows(writer, clock)
+                with pytest.raises(ValueError, match="OBSERVATION_MAY_DISPATCH"):
+                    await runtime.observe_guard(_event(), journal_deadline_ns=WAIT_NS)
+                assert await _rows(writer, clock) == before
+                assert port.submits == []
+            finally:
+                await runtime.close()
+
+    asyncio.run(scenario())
+
+
+def test_observation_cancel_keeps_fill_and_foreign_busy_does_not_drain_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        clock = ManualClock(1_700_000_000_000_000_000)
+        async with _runtime(tmp_path, clock) as (owner, _store, writer):
+            port = _PausedKnownEntryRisk(NativeManagementJournal(owner), WAIT_NS)
+            runtime = NativeManagementRuntime(
+                journal_owner=owner,
+                clock=_Clock(),
+                risk=port,
+                execution=port,
+                stop_interval_ns=INTERVAL_NS,
+            )
+            await runtime.open(_trade(), journal_deadline_ns=WAIT_NS)
+            deciding = asyncio.create_task(runtime.handle(_event(), journal_deadline_ns=WAIT_NS))
+            observing: asyncio.Task[ManagementRecord] | None = None
+            pause: _Pause | None = None
+            try:
+                await asyncio.wait_for(port.entered.wait(), WAIT_S)
+                pause = _Pause(monkeypatch, writer, "after", skip=1)
+
+                async def fill() -> ManagementRecord:
+                    return await runtime.filled(
+                        TRADE_ID,
+                        sequence=1,
+                        event_ref="owned.fill:retained",
+                        quantity=Decimal(3),
+                        journal_deadline_ns=WAIT_NS,
+                    )
+
+                observing = asyncio.create_task(fill())
+                await pause.started()
+                physical = owner._job
+                logical = runtime._observation_job
+                assert physical is not None
+                assert logical is not None
+                observing.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await observing
+                with pytest.raises(RuntimeError, match="OBSERVATION_COMPLETION_UNCOLLECTED"):
+                    await runtime.snapshot_async(TRADE_ID, journal_deadline_ns=WAIT_NS)
+                port.resume.set()
+                with pytest.raises(RuntimeError, match="JOURNAL_COMPLETION_UNCOLLECTED") as busy:
+                    await deciding
+                assert type(busy.value) is RuntimeError
+                assert owner._job is physical
+                assert runtime._observation_job is logical
+                pause.release.set()
+                changed = await fill()
+                assert changed.state.quantity == Decimal(7)
+                assert (
+                    await runtime.snapshot_async(TRADE_ID, journal_deadline_ns=WAIT_NS) == changed
+                )
+                assert port.submits == []
+            finally:
+                if pause is not None:
+                    pause.release.set()
+                port.resume.set()
+                await asyncio.gather(
+                    deciding,
+                    *(item for item in (observing,) if item is not None),
+                    return_exceptions=True,
+                )
+                await runtime.close()
+
+    asyncio.run(scenario())
+
+
+def test_old_observation_collector_keeps_later_snapshot_owned(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        clock = ManualClock(1_700_000_000_000_000_000)
+        async with _runtime(tmp_path, clock) as (owner, _store, writer):
+            runtime, _port = _logical(owner)
+            await runtime.open(_trade(), journal_deadline_ns=WAIT_NS)
+            pause = _Pause(monkeypatch, writer, "after", skip=1)
+            order: list[str] = []
+            entered = asyncio.Event()
+
+            async def fill() -> ManagementRecord:
+                return await runtime.filled(
+                    TRADE_ID,
+                    sequence=1,
+                    event_ref="owned.fill:A-B",
+                    quantity=Decimal(3),
+                    journal_deadline_ns=WAIT_NS,
+                )
+
+            async def first_observer() -> ManagementRecord:
+                await fill()
+                order.append("A collected fill")
+                pause.entered.clear()
+                pause.release.clear()
+                pause.armed = True
+                order.append("A started snapshot")
+                return await runtime.snapshot_async(TRADE_ID, journal_deadline_ns=WAIT_NS)
+
+            async def second_observer() -> ManagementRecord:
+                entered.set()
+                result = await fill()
+                order.append("B collected fill")
+                return result
+
+            first = asyncio.create_task(first_observer())
+            second: asyncio.Task[ManagementRecord] | None = None
+            try:
+                await pause.started()
+                second = asyncio.create_task(second_observer())
+                await entered.wait()
+                pause.release.set()
+                changed = await second
+                assert order == ["A collected fill", "A started snapshot", "B collected fill"]
+                await pause.started()
+                assert runtime._observation_job is not None
+                with pytest.raises(RuntimeError, match="OBSERVATION_COMPLETION_UNCOLLECTED"):
+                    await fill()
+                pause.release.set()
+                assert await first == changed
+            finally:
+                pause.release.set()
+                await asyncio.gather(
+                    first, *(item for item in (second,) if item is not None), return_exceptions=True
+                )
+                await runtime.close()
+
+    asyncio.run(scenario())
+
+
+class _ContextPort(_PausedKnownEntryRisk):
+    def __init__(self, journal: NativeManagementJournal, deadline_ns: int) -> None:
+        super().__init__(journal, deadline_ns)
+        self.runtime: NativeManagementRuntime | None = None
+        self.seen: list[tuple[str, int]] = []
+
+    async def _context(self, phase: str) -> None:
+        runtime = self.runtime
+        assert runtime is not None
+        self.seen.append((phase, runtime.original_journal_deadline_ns()))
+
+        async def child() -> int:
+            return runtime.original_journal_deadline_ns()
+
+        with pytest.raises(RuntimeError, match="ORIGINAL_CALL_CONTEXT_UNAVAILABLE"):
+            await asyncio.create_task(child())
+
+    async def evaluate(self, intent: TradeIntent) -> GateAnswer:
+        answer = await super().evaluate(intent)
+        await self._context("risk")
+        return answer
+
+    async def submit(self, command: ManagementRequest, answer: GateAnswer) -> ExecutionProgress:
+        await self._context("submit")
+        return await super().submit(command, answer)
+
+    async def status(self, command: ManagementRequest) -> ExecutionProgress:
+        await self._context("status")
+        return await super().status(command)
+
+
+def test_original_call_bound_is_visible_only_to_actual_financial_port_task(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        clock = ManualClock(1_700_000_000_000_000_000)
+        async with _runtime(tmp_path, clock) as (owner, _store, _writer):
+            port = _ContextPort(NativeManagementJournal(owner), WAIT_NS)
+            runtime = NativeManagementRuntime(
+                journal_owner=owner,
+                clock=_Clock(),
+                risk=port,
+                execution=port,
+                stop_interval_ns=INTERVAL_NS,
+            )
+            port.runtime = runtime
+            port.resume.set()
+            try:
+                with pytest.raises(RuntimeError, match="ORIGINAL_CALL_CONTEXT_UNAVAILABLE"):
+                    runtime.original_journal_deadline_ns()
+                await runtime.open(_reduction_trade(), journal_deadline_ns=WAIT_NS)
+                port.lose_reduce = True
+                with pytest.raises(_TransportError):
+                    await runtime.handle(_decided(0, "102.5", 0), journal_deadline_ns=WAIT_NS)
+                assert port.seen
+                assert all(bound == WAIT_NS for _phase, bound in port.seen)
+                clock.advance_ns(WAIT_NS // 2)
+                port.deadline_ns = 2 * WAIT_NS
+                await runtime.recover(TRADE_ID, journal_deadline_ns=2 * WAIT_NS)
+                assert port.seen[-1] == ("status", 2 * WAIT_NS)
+                with pytest.raises(RuntimeError, match="ORIGINAL_CALL_CONTEXT_UNAVAILABLE"):
+                    runtime.original_journal_deadline_ns()
+            finally:
+                await runtime.close()
+
+    asyncio.run(scenario())
+
+
+def test_retained_financial_context_survives_time_cancel_and_close(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        clock = ManualClock(1_700_000_000_000_000_000)
+        async with _runtime(tmp_path, clock) as (owner, store, writer):
+            port = _ContextPort(NativeManagementJournal(owner), WAIT_NS)
+            runtime = NativeManagementRuntime(
+                journal_owner=owner,
+                clock=_Clock(),
+                risk=port,
+                execution=port,
+                stop_interval_ns=INTERVAL_NS,
+            )
+            port.runtime = runtime
+            await runtime.open(_trade(), journal_deadline_ns=WAIT_NS)
+            deciding = asyncio.create_task(runtime.handle(_event(), journal_deadline_ns=WAIT_NS))
+            closer: asyncio.Task[None] | None = None
+            try:
+                await asyncio.wait_for(port.entered.wait(), WAIT_S)
+                deciding.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await deciding
+                clock.advance_ns(WAIT_NS // 2)
+                closer = asyncio.create_task(runtime.close())
+                await asyncio.sleep(0)
+                cleanup = runtime._cleanup
+                assert cleanup is not None
+                closer.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await closer
+                port.resume.set()
+                await runtime.close()
+                assert runtime._cleanup is cleanup
+                assert runtime.release_ready
+                assert owner.release_ready
+                assert port.seen
+                assert all(bound == WAIT_NS for _phase, bound in port.seen)
+                assert not writer.closed
+                assert store.health_snapshot() is not None
+            finally:
+                port.resume.set()
+                await asyncio.gather(
+                    deciding,
+                    *(item for item in (closer,) if item is not None),
+                    return_exceptions=True,
+                )
+                await runtime.close()
+
+    asyncio.run(scenario())
+
+
+class _FailingPausedRisk(_PausedKnownEntryRisk):
+    def __init__(self, journal: NativeManagementJournal, deadline_ns: int) -> None:
+        super().__init__(journal, deadline_ns)
+        self.failure: _CallbackError | None = None
+
+    async def evaluate(self, intent: TradeIntent) -> GateAnswer:
+        result = await super().evaluate(intent)
+        if self.failure is not None:
+            raise self.failure
+        return result
+
+
+@pytest.mark.parametrize("outcome", ["success", "distinct-errors", "same-error"])
+def test_close_retains_both_actual_calls_and_preserves_independent_errors(  # noqa: PLR0915
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, outcome: str
+) -> None:
+    async def scenario() -> None:  # noqa: PLR0915 -- One physical shutdown and its original error outcomes.
+        clock = ManualClock(1_700_000_000_000_000_000)
+        async with _runtime(tmp_path, clock) as (owner, store, writer):
+            port = _FailingPausedRisk(NativeManagementJournal(owner), WAIT_NS)
+            runtime = NativeManagementRuntime(
+                journal_owner=owner,
+                clock=_Clock(),
+                risk=port,
+                execution=port,
+                stop_interval_ns=INTERVAL_NS,
+            )
+            await runtime.open(_trade(), journal_deadline_ns=WAIT_NS)
+            deciding = asyncio.create_task(runtime.handle(_event(), journal_deadline_ns=WAIT_NS))
+            observing: asyncio.Task[ManagementRecord] | None = None
+            pause: _Pause | None = None
+            try:
+                await asyncio.wait_for(port.entered.wait(), WAIT_S)
+                risk_error = _CallbackError("original Risk call failed")
+                write_error = (
+                    risk_error
+                    if outcome == "same-error"
+                    else _CallbackError("actual observation FULL failed")
+                )
+                if outcome != "success":
+                    port.failure = risk_error
+                    original = AuditLog.append_pending
+
+                    def fail(self: AuditLog, *args: object, **kwargs: object) -> object:
+                        result = original(self, *args, **kwargs)  # type: ignore[arg-type]
+                        if args and args[0] == MANAGEMENT_STATE_ACTION:
+                            raise write_error
+                        return result
+
+                    monkeypatch.setattr(AuditLog, "append_pending", fail)
+                pause = _Pause(monkeypatch, writer, "before", skip=1)
+                observing = asyncio.create_task(
+                    runtime.filled(
+                        TRADE_ID,
+                        sequence=1,
+                        event_ref="owned.fill:shutdown",
+                        quantity=Decimal(3),
+                        journal_deadline_ns=WAIT_NS,
+                    )
+                )
+                await pause.started()
+                observation_job = runtime._observation_job
+                assert observation_job is not None
+                finished_observation = _finished(observation_job)
+                deciding.cancel()
+                observing.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await deciding
+                with pytest.raises(asyncio.CancelledError):
+                    await observing
+                closer = asyncio.create_task(runtime.close())
+                await asyncio.sleep(0)
+                cleanup = runtime._cleanup
+                assert cleanup is not None
+                closer.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await closer
+                assert not cleanup.cancelled()
+                assert not cleanup.done()
+                pause.release.set()
+                await asyncio.wait_for(finished_observation.wait(), WAIT_S)
+                assert not cleanup.done()
+                released_before_financial = owner.release_ready
+                assert not released_before_financial
+                port.resume.set()
+                if outcome == "success":
+                    await runtime.close()
+                elif outcome == "same-error":
+                    with pytest.raises(_CallbackError) as shared:
+                        await runtime.close()
+                    assert shared.value is risk_error
+                else:
+                    with pytest.raises(ExceptionGroup) as independent:
+                        await runtime.close()
+                    assert len(independent.value.exceptions) == 2
+                    assert independent.value.exceptions[0] is risk_error
+                    assert independent.value.exceptions[1] is write_error
+                assert runtime._cleanup is cleanup
+                assert runtime.release_ready
+                assert owner.release_ready
+                assert not writer.closed
+                assert store.health_snapshot() is not None
+                verified = await writer.run(lambda handle: AuditLog(handle, clock).verify())
+                assert verified.sequence > 0
+            finally:
+                if pause is not None:
+                    pause.release.set()
+                port.resume.set()
+                await asyncio.gather(
+                    deciding,
+                    *(item for item in (observing,) if item is not None),
+                    return_exceptions=True,
+                )
+                if not runtime.release_ready:
+                    await runtime.close()
 
     asyncio.run(scenario())

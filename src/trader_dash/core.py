@@ -22,6 +22,7 @@ from trader_dash.security import PortalSecurity
 from trader_domain import brain_adminwire as aw
 from trader_domain import health_wire as hw
 from trader_domain import promotion_approval as pa
+from trader_domain import promotion_revocation as pr
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_portal_view import BrainPortalView, PortalRead
 from trader_domain.brain_records import AdminVerb
@@ -34,6 +35,7 @@ if TYPE_CHECKING:
     from types import TracebackType
     from typing import Self
 
+    from trader_dash.devices import DeviceCustody, PromotionRevocationTicket
     from trader_domain import trade_display as td
 
 _CORE_UID: Final = 1001
@@ -238,6 +240,7 @@ class PortalCoreClient:
         self._cleanup: asyncio.Task[None] | None = None
         self._operation: asyncio.Task[object] | None = None
         self._market_channel: _MarketChannel | None = None
+        self._promotion_revocation_children: set[PortalCoreClient] = set()
 
     async def _finish(self, writer: asyncio.StreamWriter | None, endpoint: _Endpoint) -> None:
         task = asyncio.create_task(_close_exchange(writer, endpoint))
@@ -406,9 +409,11 @@ class PortalCoreClient:
             condition=not self._closed
             and not self._busy
             and self._cleanup is None
+            and not self._promotion_revocation_children
             and os.geteuid() == _PORTAL_UID
         )
         with security.paired_write(facts, cookie, WriteMethod.POST):
+            security._custody.enable_promotion_fencing()  # noqa: SLF001 -- The actual paired native issuer's original custody, before START.
             start_frame = pa.packet_bytes(
                 pa.ApprovalStart(action="promo.approve.start", intent=intent)
             )
@@ -472,6 +477,95 @@ class PortalCoreClient:
             return reply
         finally:
             self._busy, self._operation = False, None
+
+    async def finish_promotion_revocation(
+        self, custody: DeviceCustody, ticket: PromotionRevocationTicket, *, deadline_ns: int
+    ) -> bool:
+        """Independent reducing channel; it can fence an already busy approval exchange.
+
+        The exact ACK is consumed only after actual Core peer/nonce checks and
+        original channel cleanup. A failure leaves original custody debt intact.
+        """
+        _require(
+            condition=not self._closed
+            and not self._promotion_revocation_children
+            and os.geteuid() == _PORTAL_UID
+        )
+        remaining = (deadline_ns - custody.clock.monotonic_ns()) / 1_000_000_000
+        _require(condition=remaining > 0)
+        request = pr.RevocationRequest(
+            action="promo.revoke.fence",
+            request_id=os.urandom(16).hex(),
+            device_digest=ticket.device_digest,
+            custody_revision=ticket.custody_revision,
+            deadline_ns=deadline_ns,
+        )
+        child = PortalCoreClient(self._path)
+        self._promotion_revocation_children.add(child)
+        endpoint = _Endpoint(self._path)
+        writer: asyncio.StreamWriter | None = None
+        child._busy, child._operation = True, asyncio.current_task()
+        try:
+            try:
+                async with asyncio.timeout(min(_TIMEOUT_S, remaining)):
+                    endpoint.open()
+                    reader, writer = await asyncio.open_unix_connection(self._path)
+                    original = _peer(writer, endpoint)
+                    writer.write(pr.frame(request))
+                    await writer.drain()
+                    header = await reader.readexactly(FRAME_HEADER_BYTES)
+                    body = await reader.readexactly(frame_length(header))
+                    reply = pr.reply_frame(header + body)
+                    _require(
+                        condition=_peer(writer, endpoint) == original
+                        and reply.request_id == request.request_id
+                        and reply.device_digest == ticket.device_digest
+                        and reply.custody_revision == ticket.custody_revision
+                        and reply.status == "DRAINED"
+                    )
+                    _require(condition=await reader.read(1) == b"")
+                    _require(condition=_peer(writer, endpoint) == original)
+            except BaseException as primary:
+                try:
+                    await child._finish(writer, endpoint)
+                except BaseException as secondary:
+                    raise primary from secondary
+                raise
+            else:
+                await child._finish(writer, endpoint)
+                active = True
+
+                class OriginalDrain:
+                    def require_drained(self, given: PromotionRevocationTicket) -> None:
+                        # Only this actual completed native ACK exchange creates the scope.
+                        _require(condition=active and given == ticket and reply.status == "DRAINED")
+
+                try:
+                    return custody.finish_promotion_revocation(ticket, OriginalDrain())
+                finally:
+                    active = False
+        finally:
+            child._busy, child._operation = False, None
+            if child._cleanup is None:
+                self._promotion_revocation_children.discard(child)
+
+    @property
+    def promotion_revocation_debt(self) -> bool:
+        return bool(self._promotion_revocation_children)
+
+    async def _close_promotion_revocations(self) -> None:
+        children = tuple(self._promotion_revocation_children)
+        results = await asyncio.gather(
+            *(child.close() for child in children), return_exceptions=True
+        )
+        failures = []
+        for child, result in zip(children, results, strict=True):
+            if isinstance(result, BaseException):
+                failures.append(result)
+            else:
+                self._promotion_revocation_children.discard(child)
+        if failures:
+            raise failures[0]
 
     async def health(self) -> str:
         """One fresh original public health exchange over the selected native owner."""
@@ -600,9 +694,11 @@ class PortalCoreClient:
         channel = self._market_channel
 
         async def close_market() -> None:
-            if channel is None:
-                return
-            await channel.close()
+            try:
+                await self._close_promotion_revocations()
+            finally:
+                if channel is not None:
+                    await channel.close()
 
         try:
             task = self._operation

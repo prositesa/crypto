@@ -39,7 +39,7 @@ WebHandler = Callable[[Mapping[str, object]], Mapping[str, object] | None]
 RootHandler = Callable[[Mapping[str, object]], Mapping[str, object]]
 SI7_WEB_VERBS: Final = frozenset(
     {"ceilings.save", "golive", "start", "key.activate", "mail.recipient.save", "sb.approve",
-     "sb.reject"}
+     "sb.reject", "account.approve"}
 )  # fmt: skip
 SI7_ROOT_VERBS: Final = frozenset({"mail.set", "phrase.set"})
 MAIL_SET_ARGS: Final = frozenset({"sender", "recipient", "smtp_host", "smtp_port"})
@@ -106,6 +106,7 @@ class ConsentActs:
                 "golive": self.golive,
                 "start": self.start,
                 "key.activate": self.key_activate,
+                "account.approve": self.account_approve,
                 "mail.recipient.save": self.recipient_save,
                 "sb.approve": lambda args: self.decide(args, approve=True),
                 "sb.reject": lambda args: self.decide(args, approve=False),
@@ -177,6 +178,17 @@ class ConsentActs:
         except KeySwapError:
             return {"refused": "KEY_SWAP"}
         return {"v": name, "venue_switch": self._consent.switch_state(venue).value}
+
+    def account_approve(self, args: Mapping[str, object]) -> Mapping[str, object] | None:
+        name = _venue(args.get("v"), all_ok=False)
+        fingerprint = args.get("fingerprint")
+        if set(args) != {"v", "fingerprint"} or name is None or type(fingerprint) is not str:
+            return None
+        try:
+            self._consent.account_approve(Venue(name), fingerprint, peer=WEB_PEER)
+        except ActRefusedError:
+            return {"refused": "IDENTITY"}
+        return {"v": name, "approved": True}
 
     def recipient_save(self, args: Mapping[str, object]) -> Mapping[str, object] | None:
         recipient = args.get("recipient")

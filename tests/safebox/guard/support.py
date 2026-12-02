@@ -124,7 +124,16 @@ def rig(
         fake.leverage[SYMBOL] = leverage
         fake.pnl[SYMBOL] = "USD"  # sbox's KR-W5 already set USD (KR-W5 tests start without)
         status, body = fake.permission()
-        permissions.observe(venue, classify(venue, status, body), clock.now_ns - SECOND)
+        read = classify(
+            venue,
+            status,
+            body,
+            key_fingerprint_sha256="a" * 64 if venue is Venue.BINANCE else None,
+        )
+        assert read.fingerprint is not None
+        # This healthy component rig starts with an explicitly approved synthetic identity.
+        permissions.baseline(venue, read.fingerprint)
+        permissions.observe(venue, read, clock.now_ns - SECOND)
     items = {}
     for venue in found:
         # A clean start is restored from the ledger; an unclean one waits for two full reads.

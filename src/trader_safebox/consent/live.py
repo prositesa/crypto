@@ -44,6 +44,7 @@ SYSTEM_RELEASE ceiling version in the same transaction that voids his LIVE conse
 release notice (a new GO LIVE press binds the new hash).
 """
 
+import json
 import re
 import secrets
 import threading
@@ -53,7 +54,12 @@ from dataclasses import dataclass, replace
 from decimal import Decimal
 from typing import Final, Protocol
 
-from trader_safebox.approve.fingerprints import ApprovalKind, Approvals
+from trader_safebox.approve.fingerprints import (
+    APPROVED,
+    ApprovalKind,
+    Approvals,
+    content_sha256,
+)
 from trader_safebox.approve.phrase import PhraseStore
 from trader_safebox.consent.ceilings import CeilingSet, CeilingStore, Saved
 from trader_safebox.consent.halt import HALT_PEERS, S1_HALT_SOURCES, HaltPeerError, halted_from
@@ -66,7 +72,7 @@ from trader_safebox.consent.venues import (
     VenueSwitches,
     targets,
 )
-from trader_safebox.ledger import Ledger, LedgerKind, LedgerTx
+from trader_safebox.ledger import Ledger, LedgerError, LedgerKind, LedgerTx
 from trader_safebox.mail.budget import DAY_NS
 from trader_safebox.mail.identity import Identity, MailIdentity
 from trader_safebox.mail.queue import Outbox
@@ -155,6 +161,28 @@ class GuardPermits:
         with self._lock:
             self._book.start(venue)
 
+    def observed_identity(self, venue: Venue) -> str | None:
+        with self._lock:
+            return self._book.observed_identity(venue, self._now())
+
+    def identity_change(self, venue: Venue) -> Mapping[str, str] | None:
+        with self._lock:
+            return self._book.identity_change(venue, self._now())
+
+    def baseline(self, venue: Venue, fingerprint: str) -> None:
+        with self._lock:
+            self._book.baseline(venue, fingerprint)
+
+
+class AccountPermits(Protocol):
+    """The public-identity facet of the SAME original PermissionBook."""
+
+    def observed_identity(self, venue: Venue) -> str | None: ...
+
+    def identity_change(self, venue: Venue) -> Mapping[str, str] | None: ...
+
+    def baseline(self, venue: Venue, fingerprint: str) -> None: ...
+
 
 class KeyActivation(Protocol):
     """MV22's two-phase activation of a staged key that passed the full read-only check (SI4/SI8).
@@ -215,6 +243,8 @@ class Consent:
         self._lock = threading.Lock()
         self._listeners: list[Callable[[], None]] = []
         self._permits: Permits = NoPermits()
+        self._accounts: AccountPermits | None = None
+        self._account_baselines = self._load_account_baselines()
         with ledger.atomic() as tx:
             tx.execute(_TABLE)
             released = self._release(tx) if ceilings.release_due else None
@@ -296,7 +326,101 @@ class Consent:
         with self._act:
             self._permits = permits
 
+    def _load_account_baselines(self) -> dict[Venue, str]:
+        """Restore only his original committed ACCOUNT_CHANGE decisions, in ledger order."""
+        rows = self._ledger.read(
+            "SELECT approval_id, content, content_sha256 FROM approval "
+            "WHERE kind = ? AND state = ?",
+            (ApprovalKind.ACCOUNT_CHANGE.value, APPROVED),
+        )
+        contents = {str(identifier): (str(content), str(sha)) for identifier, content, sha in rows}
+        baselines: dict[Venue, str] = {}
+        for _, fields in self._ledger.rows(LedgerKind.APPROVAL_DECIDED):
+            if fields.get("decision") != APPROVED:
+                continue
+            stored = contents.get(str(fields.get("approval_id")))
+            if stored is None:
+                continue
+            raw, sha = stored
+            try:
+                content = json.loads(raw)
+            except ValueError:
+                raise LedgerError("account approval unavailable") from None
+            if not isinstance(content, dict) or content.get("format") != "VENUE_IDENTITY_V1":
+                continue  # Other historical ACCOUNT_CHANGE content is not a key baseline.
+            if (
+                set(content) != {"format", "venue", "fingerprint"}
+                or type(content["venue"]) is not str
+                or type(content["fingerprint"]) is not str
+                or not content["fingerprint"]
+                or content_sha256(content) != sha
+                or fields.get("content_sha256") != sha
+            ):
+                raise LedgerError("account approval unavailable")
+            try:
+                venue = Venue(content["venue"])
+            except ValueError:
+                raise LedgerError("account approval unavailable") from None
+            baselines[venue] = content["fingerprint"]
+        return baselines
+
+    def bind_accounts(self, accounts: AccountPermits) -> None:
+        """Restore approved identities into the existing book; an unread identity stays HOLD."""
+        with self._act:
+            self._accounts = accounts
+            for venue, fingerprint in self._account_baselines.items():
+                accounts.baseline(venue, fingerprint)
+
+    def account_change(self, venue: Venue) -> Mapping[str, str] | None:
+        accounts = self._accounts
+        return None if accounts is None else accounts.identity_change(venue)
+
+    def account_approve(self, venue: Venue, fingerprint: str, *, peer: str) -> None:
+        """His paired page's existing account.approve; no automatic baseline at boot or read."""
+        if peer != WEB_PEER:
+            raise ActPeerError("account approval only through web.sock")
+        with self._act:
+            accounts = self._accounts
+            if accounts is None or accounts.observed_identity(venue) != fingerprint:
+                raise ActRefusedError("IDENTITY", (venue,))
+            if self._account_baselines.get(venue) == fingerprint:
+                return
+            content = {
+                "format": "VENUE_IDENTITY_V1",
+                "venue": venue.value,
+                "fingerprint": fingerprint,
+            }
+            with self._ledger.atomic() as tx:
+                now = self._clock.now_utc_ns()
+                opened = self.approvals.open(tx, ApprovalKind.ACCOUNT_CHANGE, content, now_ns=now)
+                self.approvals.decide(
+                    tx,
+                    opened.approval_id,
+                    content=content,
+                    shown_fingerprint=opened.fingerprint,
+                    approve=True,
+                    now_ns=now,
+                )
+                self.outbox.queue(
+                    tx,
+                    "RECEIPT_APPROVAL",
+                    {
+                        "approval_kind": ApprovalKind.ACCOUNT_CHANGE.value,
+                        "fingerprint": opened.fingerprint,
+                        "decision": APPROVED,
+                    },
+                )
+            # Never hold the guard lock across SQLite I/O. If a new read completed
+            # meanwhile, baseline recomputes equality and keeps that new identity held.
+            self._account_baselines[venue] = fingerprint
+            accounts.baseline(venue, fingerprint)
+            self._changed()
+
     def _changed(self) -> None:
+        accounts = self._accounts
+        if accounts is not None:
+            for venue, fingerprint in self._account_baselines.items():
+                accounts.baseline(venue, fingerprint)
         for listener in tuple(self._listeners):
             listener()
 

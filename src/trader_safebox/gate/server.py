@@ -165,6 +165,8 @@ class Delivered:
     headers: Mapping[str, str]
     body: bytes
     sample: ClockSample | None = None
+    signing_fingerprint_sha256: str | None = None
+    """Internal read metadata from the actual signer; never an exchange body/header field."""
 
 
 @dataclass(frozen=True, slots=True)

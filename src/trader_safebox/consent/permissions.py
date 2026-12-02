@@ -21,10 +21,11 @@ the run of outcomes. Pure: time is an input; the shell sends the reads this book
 
 import json
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from types import MappingProxyType
 from typing import Final
+from uuid import UUID
 
 from trader_safebox.wire import HumanResume, HumanResumeKind, PermissionState, Venue
 
@@ -44,6 +45,8 @@ FRESH_OFF_NS: Final = NORMAL_NS
 
 RELAY_IPS: Final = frozenset({"84.8.101.215"})
 """The pinned relay addresses (today only FIXED_IP); changed only by his act (PC2-29)."""
+
+KEY_FINGERPRINT_HEX: Final = 64
 
 HTTP_OK: Final = 200
 HTTP_UNAUTHORIZED: Final = 401
@@ -113,7 +116,8 @@ BYBIT_SAFE: Final[Mapping[str, frozenset[str]]] = MappingProxyType(
 BYBIT_GROUPS: Final = frozenset(
     {
         "ContractTrade", "Spot", "Wallet", "Options", "Derivatives", "CopyTrading",
-        "BlockTrade", "Exchange", "NFT", "Affiliate", "Earn",
+        "BlockTrade", "Exchange", "NFT", "Affiliate", "Earn", "FiatP2P",
+        "FiatConvertBroker", "FiatBitPay", "BitCard", "ByXPost", "Compliance", "FiatGlobalPay",
     }
 )  # fmt: skip
 OKX_SAFE: Final = frozenset({"read_only", "trade"})
@@ -163,7 +167,7 @@ def _venue_code(venue: Venue, document: object) -> str | None:
         Venue.KRAKEN: "error",
     }
     value = document.get(names[venue])
-    if value is None or value in {0, "0"}:
+    if value is None or value in (0, "0"):
         return None
     return str(value)
 
@@ -198,8 +202,12 @@ def _bybit(document: object) -> PermissionRead:
         if any(not isinstance(token, str) for token in tokens):
             return PermissionRead(outcome=Outcome.UNPARSEABLE)
         risky = risky or any(token not in allowed for token in tokens)
+    uid = result.get("userID")
+    identity = f"account:{uid}" if type(uid) is int and uid > 0 else None
     return PermissionRead(
-        outcome=Outcome.ON if risky else Outcome.OFF, ip_bound=_ip_bound(result.get("ips"))
+        outcome=Outcome.ON if risky else Outcome.OFF,
+        ip_bound=_ip_bound(result.get("ips")),
+        fingerprint=identity,
     )
 
 
@@ -214,23 +222,44 @@ def _okx(document: object) -> PermissionRead:
         return PermissionRead(outcome=Outcome.UNPARSEABLE)
     ips = row.get("ip")
     entries = [item for item in ips.split(",") if item] if isinstance(ips, str) else None
+    uid = row.get("uid")
+    identity = (
+        f"account:{uid}" if type(uid) is str and uid and uid.isascii() and uid.isdecimal() else None
+    )
     return PermissionRead(
-        outcome=Outcome.ON if tokens & OKX_RISKY else Outcome.OFF, ip_bound=_ip_bound(entries)
+        outcome=Outcome.ON if tokens & OKX_RISKY else Outcome.OFF,
+        ip_bound=_ip_bound(entries),
+        fingerprint=identity,
     )
 
 
 def _kraken(document: object) -> PermissionRead:
     if not isinstance(document, dict):
         return PermissionRead(outcome=Outcome.UNPARSEABLE)
-    general, transfer = document.get("general"), document.get("transfer")
-    if general not in KRAKEN_GENERAL or not isinstance(transfer, str):
+    permissions = document.get("permissions")
+    if not isinstance(permissions, dict) or set(permissions) != {"general", "transfer"}:
         return PermissionRead(outcome=Outcome.UNPARSEABLE)
-    if transfer not in KRAKEN_GENERAL:
+    general, transfer = permissions.get("general"), permissions.get("transfer")
+    if (
+        type(general) is not str
+        or type(transfer) is not str
+        or general not in KRAKEN_GENERAL
+        or transfer not in KRAKEN_GENERAL
+    ):
         return PermissionRead(outcome=Outcome.UNPARSEABLE)
-    on = transfer != KRAKEN_TRANSFER_OFF
+    uid = document.get("accountUid")
+    try:
+        identity = f"account:{UUID(uid)}" if type(uid) is str else None
+    except ValueError:
+        identity = None
+    legacy = document.get("allowedCidrBlock")
+    bound = _ip_bound(document.get("allowedCidrBlocks"))
+    if legacy is not None:
+        bound = bound and _ip_bound([legacy])
     return PermissionRead(
-        outcome=Outcome.ON if on else Outcome.OFF,
-        ip_bound=_ip_bound(document.get("allowedCidrBlocks")),
+        outcome=Outcome.ON if transfer != KRAKEN_TRANSFER_OFF else Outcome.OFF,
+        ip_bound=bound,
+        fingerprint=identity,
     )
 
 
@@ -239,7 +268,13 @@ _PARSERS: Final = MappingProxyType(
 )
 
 
-def classify(venue: Venue, status: int | None, body: bytes | str) -> PermissionRead:
+def classify(
+    venue: Venue,
+    status: int | None,
+    body: bytes | str,
+    *,
+    key_fingerprint_sha256: str | None = None,
+) -> PermissionRead:
     """One permission read's outcome from its HTTP status (None: no answer) and body."""
     if status is None or status >= HTTP_SERVER_ERROR or status in {HTTP_TOO_MANY, HTTP_TEAPOT}:
         return PermissionRead(outcome=Outcome.READ_FAILED)
@@ -254,7 +289,18 @@ def classify(venue: Venue, status: int | None, body: bytes | str) -> PermissionR
         return PermissionRead(outcome=Outcome.READ_FAILED)
     if status != HTTP_OK or code is not None:
         return PermissionRead(outcome=Outcome.UNPARSEABLE)
-    return _PARSERS[venue](document)
+    read = _PARSERS[venue](document)
+    if key_fingerprint_sha256 is not None:
+        valid = (
+            type(key_fingerprint_sha256) is str
+            and len(key_fingerprint_sha256) == KEY_FINGERPRINT_HEX
+            and all(letter in "0123456789abcdef" for letter in key_fingerprint_sha256)
+        )
+        read = replace(
+            read,
+            fingerprint=f"key:sha256:{key_fingerprint_sha256}" if valid else None,
+        )
+    return read
 
 
 # ---------------------------------------------------------------------------------------------
@@ -281,7 +327,9 @@ class _Slot:
     unknown_since_ns: int | None = None
     mailed_ns: int | None = None
     fingerprint: str | None = None
-    fingerprint_ok: bool = True
+    observed_fingerprint: str | None = None
+    identity_read_ns: int | None = None
+    fingerprint_ok: bool = False
     ip_bound: bool = True
 
 
@@ -308,8 +356,13 @@ class PermissionBook:
 
     def baseline(self, venue: Venue, fingerprint: str) -> None:
         """His approved key or account fingerprint (account.approve)."""
-        slot = self._slots[venue]
-        slot.fingerprint, slot.fingerprint_ok = fingerprint, True
+        slot = self._slots.get(venue)
+        if slot is None:
+            return
+        slot.fingerprint = fingerprint
+        slot.fingerprint_ok = (
+            slot.observed_fingerprint is not None and slot.observed_fingerprint == fingerprint
+        )
 
     # --- reads -------------------------------------------------------------------------------
 
@@ -334,8 +387,13 @@ class PermissionBook:
             notices.append(Notice(kind="KEY_REJECTED_CLEARED", venue=venue, reason=None))
         slot.next_read_ns = at_ns + NORMAL_NS
         slot.ip_bound = read.ip_bound
-        if read.fingerprint is not None and slot.fingerprint is not None:
-            slot.fingerprint_ok = read.fingerprint == slot.fingerprint
+        slot.observed_fingerprint = read.fingerprint or None
+        slot.identity_read_ns = at_ns
+        slot.fingerprint_ok = (
+            slot.fingerprint is not None
+            and read.fingerprint is not None
+            and read.fingerprint == slot.fingerprint
+        )
         if read.outcome is Outcome.ON:
             notices.extend(self._on(venue, slot))
         else:
@@ -476,6 +534,26 @@ class PermissionBook:
         if now_ns - slot.last_off_ns >= OFF_VALID_NS:
             return PermissionState.UNKNOWN
         return PermissionState.OFF
+
+    def observed_identity(self, venue: Venue, now_ns: int) -> str | None:
+        """A good signed read's identity, no older than the original activation cadence."""
+        slot = self._slots.get(venue)
+        if (
+            slot is None
+            or not slot.connected
+            or slot.identity_read_ns is None
+            or now_ns - slot.identity_read_ns > FRESH_OFF_NS
+        ):
+            return None
+        return slot.observed_fingerprint
+
+    def identity_change(self, venue: Venue, now_ns: int) -> Mapping[str, str] | None:
+        """Public identities for his existing account.approve control; never a credential."""
+        observed = self.observed_identity(venue, now_ns)
+        slot = self._slots.get(venue)
+        if slot is None or observed is None or slot.fingerprint == observed:
+            return None
+        return {"old": slot.fingerprint or "", "new": observed}
 
     def approved(self, venue: Venue) -> bool:
         """The fingerprint matches his baseline and the key is bound to RELAY_IPS only."""

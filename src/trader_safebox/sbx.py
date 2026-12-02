@@ -563,7 +563,9 @@ def bind_guard(consent: Consent, shell: GuardShell) -> None:
                     runtime.cancel_user_start(venue, record.seq)
         publisher.consent_id = state.consent_id
 
-    consent.bind_permits(guard_permits(shell))
+    permits = guard_permits(shell)
+    consent.bind_permits(permits)
+    consent.bind_accounts(permits)
     push()
     consent.subscribe(push)
 
@@ -733,6 +735,7 @@ def _web_handler(  # noqa: PLR0913 - every part explicit
         stops,
         unstable,
         pass_freeze=seams.pass_freeze,
+        account_change=consent.account_change,
         sections={
             "header": HeaderView(consent.phrase),
             "numbers": NumbersView(consent),

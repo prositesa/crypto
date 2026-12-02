@@ -15,7 +15,7 @@ MISSING. A MISSING row neither passes nor fires, and the decision lists it, so a
 never read "no rollback" as "all clear" while a fact is absent.
 
 Order and scope rules (PLAN 5.7):
-* rows are always RB1..RB10 in that order;
+* the original rows are RB1..RB10 in that order; L9 appends its four health rows;
 * a rollback is COMPONENT-WISE: RB1, RB2 (in probation), RB4 and RB9 (> freq_rollback) roll back
   only the evaluated component; RB5 rolls back the execution-related changes in probation (an L8
   component only when it lowers a cost: a LOOSEN, or a MIXED change, which PLAN 3.3 G1 counts as
@@ -50,6 +50,7 @@ from trader_domain.learn_vocab import Direction, LearnLayer
 
 D = Decimal
 DAY_NS: Final = 86_400_000_000_000
+HOUR_NS: Final = DAY_NS // 24
 _MAX_REF_CHARS: Final = 160
 _HASH: Final = re.compile(r"[0-9a-f]{64}")
 _CALIBRATION_LAYERS: Final = frozenset(
@@ -75,6 +76,31 @@ class RollbackTrigger(StrEnum):
 
 
 TRIGGER_ORDER: Final = tuple(RollbackTrigger)
+
+
+class MajorTrigger(StrEnum):
+    """Additive LE13 health rows; the original RB1..RB10 register stays unchanged."""
+
+    PROTECTION_FAILURE = "MAJOR_PROTECTION_FAILURE"
+    EXECUTION_INCIDENT = "MAJOR_EXECUTION_INCIDENT"
+    ROLE_QUORUM = "MAJOR_ROLE_QUORUM"
+    DATA_QUALITY = "MAJOR_DATA_QUALITY"
+
+
+MAJOR_TRIGGER_ORDER: Final = tuple(MajorTrigger)
+
+
+class MajorCondition(StrEnum):
+    CLEAR = "CLEAR"
+    FAILED = "FAILED"
+    UNKNOWN = "UNKNOWN"
+    NOT_APPLICABLE = "NOT_APPLICABLE"
+
+
+class MajorCoverage(StrEnum):
+    COMPLETE = "COMPLETE"
+    INCOMPLETE = "INCOMPLETE"
+    UNKNOWN = "UNKNOWN"
 
 
 class RollbackAction(StrEnum):
@@ -212,6 +238,174 @@ class RollbackPolicy:
             raise ValueError("runaway multiples satisfy 1 <= throttle < rollback")
 
 
+def _major_duration(value: Decimal, scale: int, *, positive: bool = False) -> int:
+    if (
+        type(value) is not Decimal
+        or not value.is_finite()
+        or value < 0
+        or value != value.to_integral_value()
+        or (positive and value == 0)
+        or value > INT64_MAX // scale
+    ):
+        raise ValueError("SYS.POLICY_INCOMPLETE: MAJOR duration is an integral bounded value")
+    return int(value) * scale
+
+
+@dataclass(frozen=True, slots=True)
+class MajorPolicy:
+    """Actual effective promo policy values, including demotion pins; no defaults.
+
+    Core binds this policy and RollbackPolicy to the same frozen policy content.
+    The values are promo.demote.exec_incidents.window_days, .aal.max_hours and
+    .dq.max_hours. The published plan's 30/72/12 are not runtime fallbacks.
+    """
+
+    policy_hash: str
+    execution_window_days: Decimal
+    quorum_max_hours: Decimal
+    dq_max_hours: Decimal
+
+    def __post_init__(self) -> None:
+        if type(self.policy_hash) is not str or _HASH.fullmatch(self.policy_hash) is None:
+            raise ValueError("a MAJOR policy hash is lowercase sha256 hex")
+        _major_duration(self.execution_window_days, DAY_NS, positive=True)
+        _major_duration(self.quorum_max_hours, HOUR_NS)
+        _major_duration(self.dq_max_hours, HOUR_NS)
+
+
+@dataclass(frozen=True, slots=True)
+class MajorSource:
+    """Provenance DATA, loaded from an original owner; not an authority token.
+
+    observed_ns and available_ns are original Core UTC nanoseconds. Their source
+    owner converts clock domains/units at the boundary and refuses or preserves
+    UNKNOWN when a conversion is unavailable. Valid UTC sources may span reboots
+    and offset snapshots; no clock-reference equality is required. The adapter
+    binds independent original bytes/ref/hash. Core still binds their native
+    audit and freshness; no clock or producer exists here.
+    """
+
+    source_ref: str
+    source_sha256: str
+    change_ref: str
+    version_ref: str
+    observed_ns: int
+    available_ns: int
+
+    def __post_init__(self) -> None:
+        for value in (self.source_ref, self.change_ref, self.version_ref):
+            _ref(value)
+        if type(self.source_sha256) is not str or _HASH.fullmatch(self.source_sha256) is None:
+            raise ValueError("a MAJOR source hash is lowercase sha256 hex")
+        for timestamp in (self.observed_ns, self.available_ns):
+            if type(timestamp) is not int or not 0 <= timestamp <= INT64_MAX:
+                raise ValueError("MAJOR source times are nonnegative int64 nanoseconds")
+        if self.observed_ns > self.available_ns:
+            raise ValueError("a MAJOR observation is available after it is observed")
+
+
+@dataclass(frozen=True, slots=True)
+class MajorProtectionFact:
+    source: MajorSource
+    condition: MajorCondition
+
+    def __post_init__(self) -> None:
+        if type(self.source) is not MajorSource or type(self.condition) is not MajorCondition:
+            raise TypeError("protection facts require their original source and closed condition")
+        if self.condition is MajorCondition.NOT_APPLICABLE:
+            raise ValueError("MAJOR protection is always applicable")
+
+
+@dataclass(frozen=True, slots=True)
+class MajorExecutionFact:
+    source: MajorSource
+    coverage: MajorCoverage
+    window_start_ns: int | None
+    window_end_ns: int | None
+    last_incident_ns: int | None
+
+    def __post_init__(self) -> None:
+        if type(self.source) is not MajorSource or type(self.coverage) is not MajorCoverage:
+            raise TypeError("execution facts require their original source and closed coverage")
+        for value in (self.window_start_ns, self.window_end_ns, self.last_incident_ns):
+            _count(value)
+            if value is not None and value > self.source.observed_ns:
+                raise ValueError("an execution fact cannot follow its original observation")
+        if (
+            self.window_start_ns is not None
+            and self.window_end_ns is not None
+            and self.window_start_ns > self.window_end_ns
+        ):
+            raise ValueError("execution coverage has ordered window endpoints")
+
+
+@dataclass(frozen=True, slots=True)
+class MajorDurationFact:
+    """Current measured condition and the original continuous failure onset.
+
+    UNKNOWN or a FAILED condition without its onset is MISSING. CLEAR is an
+    explicit source observation; a None onset alone never means healthy.
+    """
+
+    source: MajorSource
+    condition: MajorCondition
+    since_ns: int | None
+
+    def __post_init__(self) -> None:
+        if type(self.source) is not MajorSource or type(self.condition) is not MajorCondition:
+            raise TypeError("duration facts require their original source and closed condition")
+        _count(self.since_ns)
+        if self.since_ns is not None and self.since_ns > self.source.observed_ns:
+            raise ValueError("a continuous failure starts no later than its observation")
+        if self.condition is not MajorCondition.FAILED and self.since_ns is not None:
+            raise ValueError("only an observed failed condition has a failure onset")
+
+
+@dataclass(frozen=True, slots=True)
+class MajorFacts:
+    """The original Core UTC cutoff, with source times in that same units/domain.
+
+    The native source owner binds the conversion and current observations. An
+    arbitrary scalar timestamp, source hash or matching clock label proves none
+    of that. This reducer neither reads nor repairs a clock.
+    """
+
+    change_ref: str
+    version_ref: str
+    as_of_ns: int
+    protection: MajorProtectionFact | None
+    execution: MajorExecutionFact | None
+    quorum: MajorDurationFact | None
+    data_quality: MajorDurationFact | None
+
+    def __post_init__(self) -> None:
+        _ref(self.change_ref)
+        _ref(self.version_ref)
+        if type(self.as_of_ns) is not int or not 0 <= self.as_of_ns <= INT64_MAX:
+            raise ValueError("a MAJOR cutoff is nonnegative int64 nanoseconds")
+        typed = (
+            (self.protection, MajorProtectionFact),
+            (self.execution, MajorExecutionFact),
+            (self.quorum, MajorDurationFact),
+            (self.data_quality, MajorDurationFact),
+        )
+        for fact, expected in typed:
+            if fact is None:
+                continue
+            if type(fact) is not expected:
+                raise TypeError("MAJOR facts use their closed source-specific record types")
+            source = fact.source
+            if (source.change_ref, source.version_ref) != (self.change_ref, self.version_ref):
+                raise ValueError("a MAJOR source names the same change and version")
+            if source.available_ns > self.as_of_ns:
+                raise ValueError("a MAJOR source must be available at the original cutoff")
+        if (
+            self.data_quality is not None
+            and self.data_quality.condition is MajorCondition.NOT_APPLICABLE
+        ):
+            raise ValueError("MAJOR data quality is always applicable")
+
+
 @dataclass(frozen=True, slots=True)
 class ProbationFacts:
     """Measured facts of one component (change) and its scope; no defaults, None is absent.
@@ -321,7 +515,7 @@ Measurement = tuple[str, Decimal | None]
 
 @dataclass(frozen=True, slots=True)
 class TriggerRow:
-    trigger: RollbackTrigger
+    trigger: RollbackTrigger | MajorTrigger
     status: TriggerStatus
     action: RollbackAction
     scope: RollbackScope
@@ -331,7 +525,7 @@ class TriggerRow:
 
     def __post_init__(self) -> None:
         if (
-            type(self.trigger) is not RollbackTrigger
+            type(self.trigger) not in (RollbackTrigger, MajorTrigger)
             or type(self.status) is not TriggerStatus
             or type(self.action) is not RollbackAction
             or type(self.scope) is not RollbackScope
@@ -360,13 +554,16 @@ class RollbackDecision:
     revert_refs: tuple[str, ...]
     pause_clock: bool
     raise_cost_model: bool
-    missing: tuple[RollbackTrigger, ...]
-    suspended: tuple[RollbackTrigger, ...]
+    missing: tuple[RollbackTrigger | MajorTrigger, ...]
+    suspended: tuple[RollbackTrigger | MajorTrigger, ...]
     """PLAN 5.10: the soft triggers a HUMAN_PIN suspended; they act on nothing."""
 
     def __post_init__(self) -> None:
-        if tuple(row.trigger for row in self.rows) != TRIGGER_ORDER:
-            raise ValueError("a decision carries every trigger once, in RB1..RB10 order")
+        if tuple(row.trigger for row in self.rows) not in (
+            TRIGGER_ORDER,
+            (*TRIGGER_ORDER, *MAJOR_TRIGGER_ORDER),
+        ):
+            raise ValueError("a decision carries RB1..RB10 then the applicable MAJOR rows once")
         for status, listed in (
             (TriggerStatus.MISSING, self.missing),
             (TriggerStatus.SUSPENDED, self.suspended),
@@ -388,7 +585,7 @@ def _value(value: int | Decimal | None) -> Decimal | None:
 
 
 def _row(
-    trigger: RollbackTrigger,
+    trigger: RollbackTrigger | MajorTrigger,
     *,
     fired: bool | None,
     action: RollbackAction,
@@ -407,7 +604,9 @@ def _row(
     return TriggerRow(trigger, TriggerStatus.FIRED, action, scope, measured)
 
 
-def _not_applicable(trigger: RollbackTrigger, measured: tuple[Measurement, ...]) -> TriggerRow:
+def _not_applicable(
+    trigger: RollbackTrigger | MajorTrigger, measured: tuple[Measurement, ...]
+) -> TriggerRow:
     return TriggerRow(
         trigger, TriggerStatus.NOT_APPLICABLE, RollbackAction.NONE, RollbackScope.NONE, measured
     )
@@ -597,6 +796,95 @@ def _rb10(facts: ProbationFacts, policy: RollbackPolicy) -> TriggerRow:
     )
 
 
+def _major_protection(facts: MajorFacts | None) -> TriggerRow:
+    protection = None if facts is None else facts.protection
+    condition = None if protection is None else protection.condition
+    failed = (
+        None
+        if condition is None or condition is MajorCondition.UNKNOWN
+        else condition is MajorCondition.FAILED
+    )
+    return _row(
+        MajorTrigger.PROTECTION_FAILURE,
+        fired=failed,
+        action=RollbackAction.OFF,
+        scope=RollbackScope.COMPONENT,
+        measured=(("protection_failure", None if failed is None else D(int(failed))),),
+    )
+
+
+def _major_execution(facts: MajorFacts | None, policy: MajorPolicy) -> TriggerRow:
+    execution = None if facts is None else facts.execution
+    window_ns = _major_duration(policy.execution_window_days, DAY_NS, positive=True)
+    cutoff = None if execution is None else max(0, execution.source.observed_ns - window_ns)
+    incident = None if execution is None else execution.last_incident_ns
+    fired: bool | None = None
+    if execution is not None and cutoff is not None:
+        if incident is not None and incident >= cutoff:
+            # An actual incident fires even if other parts of the window are missing.
+            fired = True
+        elif (
+            execution.coverage is MajorCoverage.COMPLETE
+            and execution.window_start_ns is not None
+            and execution.window_start_ns <= cutoff
+            and execution.window_end_ns == execution.source.observed_ns
+        ):
+            fired = False
+    return _row(
+        MajorTrigger.EXECUTION_INCIDENT,
+        fired=fired,
+        action=RollbackAction.THROTTLE,
+        scope=RollbackScope.COMPONENT,
+        measured=(
+            ("last_incident_ns", _value(incident)),
+            ("window_start_ns", _value(cutoff)),
+            ("window_ns", D(window_ns)),
+        ),
+    )
+
+
+def _major_duration_row(
+    trigger: MajorTrigger, fact: MajorDurationFact | None, max_hours: Decimal
+) -> TriggerRow:
+    threshold_ns = _major_duration(max_hours, HOUR_NS)
+    elapsed = (
+        None if fact is None or fact.since_ns is None else fact.source.observed_ns - fact.since_ns
+    )
+    measured = (("elapsed_ns", _value(elapsed)), ("threshold_ns", D(threshold_ns)))
+    if fact is not None and fact.condition is MajorCondition.NOT_APPLICABLE:
+        return _not_applicable(trigger, measured)
+    if fact is None or fact.condition is MajorCondition.UNKNOWN:
+        fired: bool | None = None
+    elif fact.condition is MajorCondition.CLEAR:
+        fired = False
+    else:
+        fired = None if elapsed is None else elapsed >= threshold_ns
+    return _row(
+        trigger,
+        fired=fired,
+        action=RollbackAction.THROTTLE,
+        scope=RollbackScope.COMPONENT,
+        measured=measured,
+    )
+
+
+def _major_rows(facts: MajorFacts | None, policy: MajorPolicy) -> tuple[TriggerRow, ...]:
+    return (
+        _major_protection(facts),
+        _major_execution(facts, policy),
+        _major_duration_row(
+            MajorTrigger.ROLE_QUORUM,
+            None if facts is None else facts.quorum,
+            policy.quorum_max_hours,
+        ),
+        _major_duration_row(
+            MajorTrigger.DATA_QUALITY,
+            None if facts is None else facts.data_quality,
+            policy.dq_max_hours,
+        ),
+    )
+
+
 def _targets(row: TriggerRow, facts: ProbationFacts) -> frozenset[str]:
     if row.scope is RollbackScope.COMPONENT:
         return frozenset({facts.change_ref})
@@ -645,24 +933,51 @@ def _pinned(row: TriggerRow, facts: ProbationFacts) -> TriggerRow:
     )
 
 
-def rollback_triggers(facts: ProbationFacts, *, policy: RollbackPolicy) -> RollbackDecision:
-    """Evaluate RB1-RB10 for one component; deterministic DATA, never an applied effect."""
+def rollback_triggers(
+    facts: ProbationFacts,
+    *,
+    policy: RollbackPolicy,
+    major: MajorFacts | None = None,
+    major_policy: MajorPolicy | None = None,
+) -> RollbackDecision:
+    """The same reduction serves MINOR and MAJOR; DATA, never an applied effect.
+
+    MINOR retains exactly its original rows. L9 requires its actual bound policy
+    and appends the four MAJOR health rows. Missing MAJOR facts stay MISSING.
+    """
     if type(facts) is not ProbationFacts or type(policy) is not RollbackPolicy:
         raise TypeError("rollback triggers take native ProbationFacts and RollbackPolicy")
-    rows = tuple(
-        _pinned(row, facts)
-        for row in (
-            _rb1(facts, policy),
-            _rb2(facts, policy),
-            _rb3(facts, policy),
-            _rb4(facts, policy),
-            _rb5(facts, policy),
-            _rb6(facts, policy),
-            _rb7(facts, policy),
-            _rb8(facts, policy),
-            _rb9(facts, policy),
-            _rb10(facts, policy),
+    if facts.layer is LearnLayer.STRATEGY_VERSION:
+        if type(major_policy) is not MajorPolicy:
+            raise ValueError("SYS.POLICY_INCOMPLETE: original MAJOR policy required")
+        if major_policy.policy_hash != policy.policy_hash:
+            raise ValueError("MAJOR and rollback policies bind the same frozen policy content")
+        if major is not None and (
+            type(major) is not MajorFacts or major.change_ref != facts.change_ref
+        ):
+            raise ValueError("MAJOR facts bind the same actual component")
+        additional = _major_rows(major, major_policy)
+    else:
+        if major is not None or major_policy is not None:
+            raise ValueError("MAJOR inputs apply only to STRATEGY_VERSION")
+        additional = ()
+    rows = (
+        tuple(
+            _pinned(row, facts)
+            for row in (
+                _rb1(facts, policy),
+                _rb2(facts, policy),
+                _rb3(facts, policy),
+                _rb4(facts, policy),
+                _rb5(facts, policy),
+                _rb6(facts, policy),
+                _rb7(facts, policy),
+                _rb8(facts, policy),
+                _rb9(facts, policy),
+                _rb10(facts, policy),
+            )
         )
+        + additional
     )
     rollback: set[str] = set()
     revert: set[str] = set()

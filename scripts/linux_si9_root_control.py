@@ -2755,10 +2755,18 @@ def _release_modules(gate: ModuleType, source: dict[str, bytes]) -> tuple[Module
     verifier = gate._role_captured_helper(  # noqa: SLF001 -- Original closed captured-source loader.
         "deploy/router/release_manifest.py", source["deploy/router/release_manifest.py"]
     )
+    portal = gate._role_captured_helper(  # noqa: SLF001 -- Same captured public source closure.
+        "scripts/deploy/portal_assets.py",
+        source["scripts/deploy/portal_assets.py"],
+        dependencies={"deploy.router.release_manifest": verifier},
+    )
     bundle = gate._role_captured_helper(  # noqa: SLF001
         "scripts/deploy/build_bundle.py",
         source["scripts/deploy/build_bundle.py"],
-        dependencies={"deploy.router.release_manifest": verifier},
+        dependencies={
+            "deploy.router.release_manifest": verifier,
+            "scripts.deploy.portal_assets": portal,
+        },
     )
     safebox = gate._role_captured_helper(  # noqa: SLF001
         "scripts/deploy/build_sbox_bootstrap.py", source["scripts/deploy/build_sbox_bootstrap.py"]

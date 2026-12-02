@@ -9,6 +9,7 @@ const outputRoot = path.join(root, "dist");
 const digest = bytes => createHash("sha256").update(bytes).digest("hex");
 const relative = file => path.relative(root, file).split(path.sep).join("/");
 const publicPath = file => path.relative(outputRoot, file).split(path.sep).join("/");
+const catalogTarget = path.resolve(root, "../../src/trader_dash/portal_bundle.py");
 const refused = detail => { throw new Error(`PORTAL_BUILD_REFUSED: ${detail}`); };
 const fontOutput = /^fonts\/[a-z][a-z0-9-]{0,63}-([0-9a-f]{64})\.(?:ttf|woff2)$/;
 function inside(name) {
@@ -103,7 +104,7 @@ const sources = {};
 for (const file of sourceInputs) sources[relative(file)] = digest(await readFile(file));
 const files = [...artifacts].sort(([a], [b]) => a.localeCompare(b, "en")).map(([name, bytes]) => ({
   path: name, sha256: digest(bytes), bytes: bytes.byteLength,
-  cache: name.startsWith("assets/") || name.startsWith("fonts/") ? "public, max-age=31536000, immutable" : "no-cache",
+  cache: name.startsWith("assets/") || name.startsWith("fonts/") ? "max-age=31536000, immutable" : "no-store",
 }));
 let old = null;
 try { old = JSON.parse(await readFile(path.join(outputRoot, "assets.manifest.json"), "utf8")); }
@@ -136,5 +137,76 @@ const manifest = {
   })),
   files,
 };
-await writeFile(path.join(outputRoot, "assets.manifest.json"), JSON.stringify(manifest, null, 2) + "\n", "utf8");
-console.log(JSON.stringify({ assets: files.length, bytes: files.reduce((total, file) => total + file.bytes, 0), manifest: "dist/assets.manifest.json" }));
+const manifestBody = Buffer.from(JSON.stringify(manifest, null, 2) + "\n", "utf8");
+await writeFile(path.join(outputRoot, "assets.manifest.json"), manifestBody);
+await writeFile(catalogTarget, portalCatalog(files, manifestBody), "utf8");
+console.log(JSON.stringify({ assets: files.length, bytes: files.reduce((total, file) => total + file.bytes, 0), manifest: "dist/assets.manifest.json", manifestSha256: digest(manifestBody), catalog: "src/trader_dash/portal_bundle.py" }));
+
+/** Derived declarations only: no manifest/catalog self-hash or second file loader. */
+function portalCatalog(files, manifestBody) {
+  const rows = [...files, { path: "assets.manifest.json", sha256: digest(manifestBody), bytes: manifestBody.length }];
+  const literal = (value, indent) => {
+    if (indent.length + value.length + 3 <= 96) return [indent + JSON.stringify(value)];
+    const chunks = value.match(/.{1,68}/g) ?? [""];
+    return [indent + "(", ...chunks.map(chunk => indent + "    " + JSON.stringify(chunk)), indent + ")"];
+  };
+  const lines = [`"""Closed React bundle catalog from the frozen P17 production manifest.
+
+The release/image owner installs the exact dist payload under this package's
+static/portal directory. No repository fallback, arbitrary file root, network
+fetch or Node runtime is used. Original assets._load owns all anchored reads,
+identity rechecks and descriptor retirement; selection retains immutable bytes.
+The HTTP owner admits requests and applies the original response policy.
+"""
+
+from __future__ import annotations
+
+from typing import Final
+
+from trader_dash.assets import PortalAsset, PortalAssetsHeldError, _load, _Spec
+from trader_domain.portal_security import ResponseKind
+
+BUNDLE_MANIFEST_SHA256: Final = "${digest(manifestBody)}"
+BUNDLE_MANIFEST_BYTES: Final = ${manifestBody.length}
+_PACKAGED_PARTS: Final = ("static", "portal")
+
+# Generated from frontend/portal/dist/assets.manifest.json at the pin above.
+# The unhashed document/notices retain the original SHELL no-store policy.
+_SPECS: Final = (`];
+  for (const row of rows) {
+    const parts = row.path.split("/");
+    lines.push("    _Spec(");
+    if (parts.length === 1) lines.push(`        (${JSON.stringify(parts[0])},),`);
+    else {
+      lines.push("        (");
+      for (const part of parts) { const values = literal(part, "            "); values[values.length - 1] += ","; lines.push(...values); }
+      lines.push("        ),");
+    }
+    const route = row.path === "index.html" ? "/portal/" : `/portal/${row.path}`;
+    const routeLines = literal(route, "        "); routeLines[routeLines.length - 1] += ","; lines.push(...routeLines);
+    const extension = path.extname(row.path);
+    const media = ({ ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".ttf": "font/ttf", ".woff2": "font/woff2", ".json": "application/json" })[extension] ?? "text/plain; charset=utf-8";
+    lines.push(`        "${row.sha256}",`, `        ${row.bytes},`, `        "${media}",`, `        ResponseKind.${row.path.startsWith("assets/") || row.path.startsWith("fonts/") ? "HASHED_STATIC" : "SHELL"},`, "    ),");
+  }
+  lines.push(`)
+PORTAL_ROUTES: Final = frozenset(spec.route for spec in _SPECS)
+
+
+class PortalBundle:
+    """Verify this installed release once, then select its closed immutable bytes."""
+
+    __slots__ = ("_entries",)
+
+    def __init__(self) -> None:
+        try:
+            self._entries = _load(_SPECS, packaged_parts=_PACKAGED_PARTS)
+        except OSError as primary:
+            raise PortalAssetsHeldError from primary
+
+    def select(self, path: str) -> PortalAsset | None:
+        if type(path) is not str:
+            raise PortalAssetsHeldError
+        return next((asset for asset in self._entries if asset.path == path), None)
+`);
+  return lines.join("\n");
+}

@@ -64,6 +64,10 @@ from tests.conftest import PROJECT_ROOT
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.scaffold.test_hypothesis import run_bounded
 from tests.unit.scaffold.test_linux_si9_root_control import derivative_fixture
+from tests.unit.scaffold.test_portal_bundle_packaging import expected, wheel
+from tests.unit.scaffold.test_portal_bundle_packaging import (
+    held_source as held_source,  # noqa: PLC0414 -- Actual held frontend/source fixture registration.
+)
 
 LABEL = "L1"
 RUN = "L1-20261029T101500Z"
@@ -2908,6 +2912,123 @@ def test_captured_helper_refuses_unowned_import_closure(statement: bytes) -> Non
     with pytest.raises(gate.InfraError, match="dependency refused"):
         gate._role_captured_helper("scripts/deploy/build_sbox_bootstrap.py", statement)
     assert sys.modules.get("_role_pure_builder") is previous
+
+
+def _captured_portal_sources() -> dict[str, bytes]:
+    return {
+        name: (PROJECT_ROOT / name).read_bytes()
+        for name in (
+            "deploy/router/release_manifest.py",
+            "scripts/deploy/portal_assets.py",
+            "scripts/deploy/build_bundle.py",
+            "scripts/deploy/build_sbox_bootstrap.py",
+            "scripts/deploy/build_image_context.py",
+        )
+    }
+
+
+def test_release_captured_portal_and_bundle_use_real_closed_package_qualification(
+    held_source: dict[str, bytes],
+) -> None:
+    """Captured source + actual frontend byte DATA, no backend/native/installed acceptance."""
+    source = _captured_portal_sources()
+    verifier, builder, _context = control._release_modules(gate, source)
+    snapshot = builder.snapshot_of(held_source, None, dirty=True)
+    package = expected(held_source)
+    assert builder.project_package_files(dict(snapshot.files)) == package
+    archive = wheel(snapshot, package)
+    target = verifier.Target("cp314", "manylinux_2_41_aarch64")
+    name = "trader_desktop-0.0.0.dev0-py3-none-any.whl"
+    assert builder.qualify_project(snapshot, name, archive, target) == builder.project_of(snapshot)
+    omitted = {
+        path: data
+        for path, data in package.items()
+        if path != "trader_dash/static/portal/index.html"
+    }
+    with pytest.raises(verifier.BundleError, match="package bytes differ"):
+        builder.qualify_project(snapshot, name, wheel(snapshot, omitted), target)
+
+
+@pytest.mark.parametrize(
+    "relative", ["scripts/deploy/portal_assets.py", "scripts/deploy/build_bundle.py"]
+)
+@pytest.mark.parametrize("fault", ["omitted", "foreign", "extra"])
+def test_release_captured_portal_dependency_binding_is_exact(relative: str, fault: str) -> None:
+    source = _captured_portal_sources()
+    verifier = gate._role_captured_helper(
+        "deploy/router/release_manifest.py", source["deploy/router/release_manifest.py"]
+    )
+    portal = gate._role_captured_helper(
+        "scripts/deploy/portal_assets.py",
+        source["scripts/deploy/portal_assets.py"],
+        dependencies={"deploy.router.release_manifest": verifier},
+    )
+    dependencies = {"deploy.router.release_manifest": verifier}
+    required = "deploy.router.release_manifest"
+    if relative.endswith("build_bundle.py"):
+        dependencies["scripts.deploy.portal_assets"] = portal
+        required = "scripts.deploy.portal_assets"
+    if fault == "omitted":
+        del dependencies[required]
+    elif fault == "foreign":
+        dependencies["foreign.dependency"] = dependencies.pop(required)
+    else:
+        dependencies["foreign.dependency"] = verifier
+    with pytest.raises(gate.InfraError, match="dependency refused"):
+        gate._role_captured_helper(relative, source[relative], dependencies=dependencies)
+
+
+@pytest.mark.parametrize("module", ["subprocess", "socket", "pickle"])
+def test_release_captured_portal_keeps_its_closed_stdlib_surface(module: str) -> None:
+    source = _captured_portal_sources()
+    verifier = gate._role_captured_helper(
+        "deploy/router/release_manifest.py", source["deploy/router/release_manifest.py"]
+    )
+    changed_declared_source = source["scripts/deploy/portal_assets.py"] + (
+        "\nimport " + module + "\n"
+    ).encode("ascii")
+    with pytest.raises(gate.InfraError, match="dependency refused"):
+        gate._role_captured_helper(
+            "scripts/deploy/portal_assets.py",
+            changed_declared_source,
+            dependencies={"deploy.router.release_manifest": verifier},
+        )
+
+
+def test_release_captured_source_requires_new_portal_helper_input() -> None:
+    source = _captured_portal_sources()
+    del source["scripts/deploy/portal_assets.py"]
+    with pytest.raises(KeyError, match="portal_assets"):
+        control._release_modules(gate, source)
+
+
+def test_release_courier_refuses_changed_portal_bytes_against_real_captured_pack(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Original archive/source binding; no in-process code replacement/authenticity fence."""
+    names = {
+        **_captured_portal_sources(),
+        "requirements.lock": b"lock DATA",
+        "requirements-dev.lock": b"dev DATA",
+        "scripts/linux_gate.py": (PROJECT_ROOT / "scripts/linux_gate.py").read_bytes(),
+        "scripts/linux_si9_root_control.py": (
+            PROJECT_ROOT / "scripts/linux_si9_root_control.py"
+        ).read_bytes(),
+    }
+    _public_git_data(monkeypatch, names)
+    pack = tmp_path / "portal-source.tar.gz"
+    _counts, sealed, captured = gate._release_public_pack(
+        tmp_path, pack, LABEL, RouterJob("pytest", "A", root_control=gate.RELEASE_NATIVE_CASE)
+    )
+    changed = {
+        **captured,
+        "scripts/deploy/portal_assets.py": captured["scripts/deploy/portal_assets.py"]
+        + b"\n# changed after archive capture\n",
+    }
+    with pytest.raises(gate.InfraError, match="public source binding refused"):
+        gate._release_prepare_courier(tmp_path, pack, sealed, changed)
+    assert not (tmp_path / "payload.tar.gz").exists()
+    assert not (tmp_path / "role-payload.json").exists()
 
 
 @pytest.mark.parametrize("state", ["absent", "negative-cache"])

@@ -14,8 +14,8 @@ from typing import Final
 from trader_dash.assets import PortalAsset, PortalAssetsHeldError, _load, _Spec
 from trader_domain.portal_security import ResponseKind
 
-BUNDLE_MANIFEST_SHA256: Final = "75988c3fe4747742c6dd2ad7daf1e7d9fb358234e6a9479a2273835682c33999"
-BUNDLE_MANIFEST_BYTES: Final = 32340
+BUNDLE_MANIFEST_SHA256: Final = "6604ebabd9780275eb5e0572bc0510e6ac13334ebf9592eea8b72d7991553681"
+BUNDLE_MANIFEST_BYTES: Final = 32551
 _PACKAGED_PARTS: Final = ("static", "portal")
 
 # Generated from frontend/portal/dist/assets.manifest.json at the pin above.
@@ -46,22 +46,22 @@ _SPECS: Final = (
     _Spec(
         (
             "assets",
-            "portal-EUWBS3DY.css",
+            "portal-2EQEIWEK.css",
         ),
-        "/portal/assets/portal-EUWBS3DY.css",
-        "7def2915d7e80b5f81f07ca7043bc97fb626bf2ac2d26afbc8388a249de86707",
-        14808,
+        "/portal/assets/portal-2EQEIWEK.css",
+        "570b77a79a06b217fb54ef89f96f3d91ea27ec2f9ec4d0b7c4ea1f7285aa5eb9",
+        15736,
         "text/css; charset=utf-8",
         ResponseKind.HASHED_STATIC,
     ),
     _Spec(
         (
             "assets",
-            "portal-Y3JAKZQC.js",
+            "portal-D22RS4W7.js",
         ),
-        "/portal/assets/portal-Y3JAKZQC.js",
-        "5d9942741a3537cc5479cda7aeb88c663a7bb5e6fccd2194404925f29a498fee",
-        280187,
+        "/portal/assets/portal-D22RS4W7.js",
+        "b1285119556b691b5b2e3a8b239b5a7b07795112244d6b0cb716e43918cc7e63",
+        308221,
         "text/javascript; charset=utf-8",
         ResponseKind.HASHED_STATIC,
     ),
@@ -69,13 +69,13 @@ _SPECS: Final = (
         (
             "fonts",
             (
-                "ibm-plex-sans-arabic-400-6f611412270a132bbac838da9259d4c68569b4175"
-                "f3b3b8fa3fa36a30b56dab9.ttf"
+                "ibm-plex-sans-arabic-400-6f611412270a132bbac838da9259d4c68569b4175f3"
+                "b3b8fa3fa36a30b56dab9.ttf"
             ),
         ),
         (
-            "/portal/fonts/ibm-plex-sans-arabic-400-6f611412270a132bbac838da9259d4c"
-            "68569b4175f3b3b8fa3fa36a30b56dab9.ttf"
+            "/portal/fonts/ibm-plex-sans-arabic-400-6f611412270a132bbac838da9259d"
+            "4c68569b4175f3b3b8fa3fa36a30b56dab9.ttf"
         ),
         "6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9",
         235924,
@@ -86,13 +86,13 @@ _SPECS: Final = (
         (
             "fonts",
             (
-                "ibm-plex-sans-arabic-500-b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb"
-                "96d1d3d9a9412f6fb49cf74.ttf"
+                "ibm-plex-sans-arabic-500-b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96"
+                "d1d3d9a9412f6fb49cf74.ttf"
             ),
         ),
         (
-            "/portal/fonts/ibm-plex-sans-arabic-500-b8363ab9f733dfa4f8e96b8b2102c24"
-            "b5cf4110fb96d1d3d9a9412f6fb49cf74.ttf"
+            "/portal/fonts/ibm-plex-sans-arabic-500-b8363ab9f733dfa4f8e96b8b2102c"
+            "24b5cf4110fb96d1d3d9a9412f6fb49cf74.ttf"
         ),
         "b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74",
         242100,
@@ -103,13 +103,13 @@ _SPECS: Final = (
         (
             "fonts",
             (
-                "ibm-plex-sans-arabic-600-597bd5502e5997be4414e4c9c88834b30ff378425"
-                "0c84f20bce2b20e53ebd467.ttf"
+                "ibm-plex-sans-arabic-600-597bd5502e5997be4414e4c9c88834b30ff3784250c"
+                "84f20bce2b20e53ebd467.ttf"
             ),
         ),
         (
-            "/portal/fonts/ibm-plex-sans-arabic-600-597bd5502e5997be4414e4c9c88834b"
-            "30ff3784250c84f20bce2b20e53ebd467.ttf"
+            "/portal/fonts/ibm-plex-sans-arabic-600-597bd5502e5997be4414e4c9c8883"
+            "4b30ff3784250c84f20bce2b20e53ebd467.ttf"
         ),
         "597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467",
         244616,
@@ -120,13 +120,13 @@ _SPECS: Final = (
         (
             "fonts",
             (
-                "ibm-plex-sans-arabic-700-691e0c891a38637ae6bbdb69700f8042cb0724a13"
-                "7bee615068ffdb92244f61f.ttf"
+                "ibm-plex-sans-arabic-700-691e0c891a38637ae6bbdb69700f8042cb0724a137b"
+                "ee615068ffdb92244f61f.ttf"
             ),
         ),
         (
-            "/portal/fonts/ibm-plex-sans-arabic-700-691e0c891a38637ae6bbdb69700f804"
-            "2cb0724a137bee615068ffdb92244f61f.ttf"
+            "/portal/fonts/ibm-plex-sans-arabic-700-691e0c891a38637ae6bbdb69700f8"
+            "042cb0724a137bee615068ffdb92244f61f.ttf"
         ),
         "691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f",
         246992,
@@ -137,13 +137,13 @@ _SPECS: Final = (
         (
             "fonts",
             (
-                "noto-naskh-arabic-400-700-67b5a525a661b607971fbd3f96a81b89d3a768e7"
-                "4534fca84f18ac97e6fab72f.ttf"
+                "noto-naskh-arabic-400-700-67b5a525a661b607971fbd3f96a81b89d3a768e745"
+                "34fca84f18ac97e6fab72f.ttf"
             ),
         ),
         (
-            "/portal/fonts/noto-naskh-arabic-400-700-67b5a525a661b607971fbd3f96a81b"
-            "89d3a768e74534fca84f18ac97e6fab72f.ttf"
+            "/portal/fonts/noto-naskh-arabic-400-700-67b5a525a661b607971fbd3f96a8"
+            "1b89d3a768e74534fca84f18ac97e6fab72f.ttf"
         ),
         "67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f",
         307592,
@@ -153,7 +153,7 @@ _SPECS: Final = (
     _Spec(
         ("index.html",),
         "/portal/",
-        "6aed7164073d2ed9d333510523d2dc45d65de91011c94435065a983682984bc9",
+        "0d619a0886ac079fd161b4cc2946461592ddd85d1d34f7dad7ac220990ab491d",
         687,
         "text/html; charset=utf-8",
         ResponseKind.SHELL,
@@ -334,8 +334,8 @@ _SPECS: Final = (
     _Spec(
         ("assets.manifest.json",),
         "/portal/assets.manifest.json",
-        "75988c3fe4747742c6dd2ad7daf1e7d9fb358234e6a9479a2273835682c33999",
-        32340,
+        "6604ebabd9780275eb5e0572bc0510e6ac13334ebf9592eea8b72d7991553681",
+        32551,
         "application/json",
         ResponseKind.SHELL,
     ),

@@ -5012,6 +5012,10 @@ _ROLE_HELPER_IMPORTS: Final = {
             }
         ),
     ),
+    "scripts/deploy/portal_assets.py": (
+        "_release_portal_assets",
+        frozenset({"__future__", "re", "typing", "collections.abc"}),
+    ),
     "scripts/deploy/build_bundle.py": (
         "_release_bundle_builder",
         frozenset(
@@ -5132,17 +5136,28 @@ def _role_captured_helper(
         fromlist: Sequence[str] = (),
         level: int = 0,
     ) -> ModuleType:
-        if (
-            relative == "scripts/deploy/build_bundle.py"
-            and not level
-            and imported == "deploy.router"
-            and tuple(fromlist) == ("release_manifest",)
-        ):
-            if dependencies is None or set(dependencies) != {"deploy.router.release_manifest"}:
+        release_imports = {
+            ("scripts/deploy/portal_assets.py", "deploy.router", ("release_manifest",)): {
+                "deploy.router.release_manifest"
+            },
+            ("scripts/deploy/build_bundle.py", "deploy.router", ("release_manifest",)): {
+                "deploy.router.release_manifest",
+                "scripts.deploy.portal_assets",
+            },
+            (
+                "scripts/deploy/build_bundle.py",
+                "scripts.deploy.portal_assets",
+                ("project_package_files",),
+            ): {"deploy.router.release_manifest", "scripts.deploy.portal_assets"},
+        }
+        key = relative, imported, tuple(fromlist)
+        if not level and key in release_imports:
+            expected = release_imports[key]
+            if dependencies is None or set(dependencies) != expected:
                 raise InfraError("release captured builder dependency refused")
             package = ModuleType("_release_captured_router")
             package.__dict__["release_manifest"] = dependencies["deploy.router.release_manifest"]
-            return package
+            return package if imported == "deploy.router" else dependencies[imported]
         if relative == "scripts/deploy/build_image_context.py" and not level:
             if imported == "deploy.router" and tuple(fromlist) == ("release_manifest",):
                 if dependencies is None or set(dependencies) != {

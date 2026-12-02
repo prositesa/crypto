@@ -185,9 +185,7 @@ def _payloads(
         if _OUTPUT.fullmatch(name) is None or name in payloads:
             raise rm.BundleError("portal output path or duplicate refused")
         cache = (
-            "public, max-age=31536000, immutable"
-            if name.startswith(("assets/", "fonts/"))
-            else "no-cache"
+            "max-age=31536000, immutable" if name.startswith(("assets/", "fonts/")) else "no-store"
         )
         if row["cache"] != cache:
             raise rm.BundleError("portal cache provenance refused")

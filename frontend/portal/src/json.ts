@@ -1,6 +1,7 @@
 /** Bounded strict JSON. Int64 source coordinates never pass through binary64. */
 export type Json = null | boolean | string | number | bigint | Json[] | { [key: string]: Json };
 export const MAX_FRAME_BYTES = 262_144;
+const MAX_JSON_STRING_CHARS = 65_536;
 export const INT64_MAX = 9_223_372_036_854_775_807n;
 
 export class PayloadRefused extends Error {
@@ -21,7 +22,7 @@ export function parseJson(source: string): Json {
       if (!escaped && char === '"') {
         let result: unknown;
         try { result = JSON.parse(source.slice(begin, at)); } catch { return refuse(); }
-        if (typeof result !== "string" || result.length > 4096) return refuse();
+        if (typeof result !== "string" || result.length > MAX_JSON_STRING_CHARS) return refuse();
         for (const part of result) {
           const code = part.codePointAt(0)!;
           if (code >= 0xd800 && code <= 0xdfff) return refuse();
@@ -130,5 +131,13 @@ export function equal(value: Json | undefined, expected: Json): void {
 export function matching(value: Json | undefined, pattern: RegExp): string {
   const result = text(value);
   if (!pattern.test(result)) throw new PayloadRefused();
+  return result;
+}
+
+/** exchange_models._valid_symbol / health_wire.SymbolName; preserve the original spelling. */
+export function exchangeSymbol(value: Json | undefined): string {
+  const result = text(value);
+  if ([...result].length === 0 || [...result].length > 64 || result !== result.toUpperCase() ||
+      !/^[\p{L}\p{M}\p{N}\p{P}\p{S}]+$/u.test(result)) throw new PayloadRefused();
   return result;
 }

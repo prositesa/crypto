@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { parseJson, PayloadRefused, decodeDiscussions, decodeFrame, advance, emptyStream, PortalReadClient, decodeMarketPage, decodeMarketDetail, readTiming, transportBoundMs, displayAgeMs, freshnessStatus, expiryDelayMs, PortalStream } from "../.build/contracts.mjs";
+import { accountQuery, accountQueryHash, accountPath, decodeAccount, accountObservationAgeMs } from "../.build/contracts.mjs";
+import { exchangeSymbol, text } from "../.build/contracts.mjs";
 
 const journalWaitSource = readFileSync(new URL("../../../tests/support/journal_wait.py", import.meta.url), "utf8");
 const journalWait = /FUNCTIONAL_JOURNAL_WAIT_MS:\s*Final\s*=\s*([0-9_]+)/.exec(journalWaitSource);
@@ -302,4 +305,226 @@ test("a late buffered read from the old generation cannot publish into a restart
     browser.restore();
   }
   assert.equal(bodies[1].locked, false);
+});
+
+// Account fixture DATA follows the actual portal_account_wire.py field sets.
+// Synthetic amounts below are contract inputs only; no fixture enters the UI bundle.
+function wire(value, sorted = false) {
+  if (typeof value === "bigint") return value.toString();
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(item => wire(item, sorted)).join(",")}]`;
+  const entries = Object.entries(value);
+  if (sorted) entries.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+  return `{${entries.map(([key, item]) => `${JSON.stringify(key)}:${wire(item, sorted)}`).join(",")}}`;
+}
+function nativeQuery(q, cursor = null) {
+  return { v: 2, request_id: "http-account", verb: `account.${q.kind}`, book: "LIVE", venue_id: q.venue, from_ms: q.fromMs, to_ms: q.toMs, limit: q.limit, cursor };
+}
+function nativeQueryHash(q) {
+  const { request_id: _request, cursor: _cursor, ...projection } = nativeQuery(q);
+  return createHash("sha256").update(wire(projection, true)).digest("hex");
+}
+function accountFixture(q, { requested = null, next = null, venue = "BINANCE", segment = "USD_M", missing = [] } = {}) {
+  const common = { book: "LIVE", venue_id: venue, venue: segment, observed_utc_ns: 9007199254740993n };
+  const observations = {
+    balances: { ...common, row_kind: "balance", snapshot_id: "native-snapshot", margin_asset: "XBT", wallet_balance: "9007199254740993.123456789", available_balance: null, unrealized_pnl: "0", exchange_time_ms: null, maker_fee: null, taker_fee: "0.0004", fee_tier: null },
+    income: { ...common, row_kind: "income", income_id: "native-income", symbol: null, transaction_id: "native-transaction", income_type: "FUNDING_FEE", asset: "USDC", amount: "-0.00000001", event_time_ms: q.fromMs },
+    fills: { ...common, row_kind: "fill", symbol: "BTC-USDT-SWAP", trade_id: "raw-trade", order_id: "raw-order", client_id: null, side: "BUY", qty: "0.01", price: "9007199254740993.1", commission: "0", commission_asset: "USDT", realized_pnl: "0.001", realized_pnl_asset: null, event_time_ms: q.fromMs, ownership: "UNMANAGED" },
+    orders: { ...common, row_kind: "order", client_id: "raw-client", intent_id: "raw-intent", symbol: "PF_XBTUSD", order_id: null, algo_id: "raw-algo", kind: "CONDITIONAL", side: null, order_type: "STOP_MARKET", tif: null, qty: null, price: null, trigger: "99.1", reduce_only: true, close_position: null, state: "OBSERVED", cum_qty: "0", average_price: null, origin: "HUMAN", last_exchange_T: null },
+  };
+  return { projection: "private-account/v2", data: { v: 2, request_id: "http-account", verb: `account.${q.kind}`, query: nativeQuery(q, requested), as_of_utc_ns: 9007199256740994n, cut: { sequence: 100, row_hash: "a".repeat(64) }, rows: [observations[q.kind]], missing_venues: missing, next_cursor: next }, next_cursor: next === null ? null : Buffer.from(wire(next, true)).toString("base64url") };
+}
+function originalCursor(q, after = 90) {
+  return { cut: { sequence: 100, row_hash: "a".repeat(64) }, query_sha256: nativeQueryHash(q), after_audit_seq: after, after_key: q.kind === "fills" ? ["LIVE", "BINANCE", "BTCUSDT", "raw-trade"] : ["native-row"] };
+}
+test("account query hash matches the native canonical field set, with exact int64 dates", async () => {
+  const q = accountQuery("fills", "OKX", 9007199254740993n, 9007199254741993n);
+  assert.equal(await accountQueryHash(q), nativeQueryHash(q));
+  const url = new URL(accountPath(q), "https://portal.invalid");
+  assert.equal(url.pathname, "/api/v2/account/fills");
+  assert.equal(url.searchParams.get("from_ms"), "9007199254740993");
+  assert.equal(url.searchParams.get("limit"), "64");
+  assert.throws(() => accountQuery("income", null, 10n, 10n), PayloadRefused);
+  assert.throws(() => accountQuery("orders", null, 0n, 1n), PayloadRefused);
+});
+test("all four native LIVE shapes preserve decimal strings, original assets and nullable fields", async () => {
+  for (const kind of ["balances", "income", "fills", "orders"]) {
+    const events = kind === "income" || kind === "fills";
+    const q = accountQuery(kind, null, events ? 10n : null, events ? 1000n : null);
+    const source = accountFixture(q);
+    const page = await decodeAccount(parseJson(wire(source)), q);
+    assert.equal(page.kind, "page");
+    assert.equal(page.rows[0].observedUtcNs, 9007199254740993n);
+    assert.equal(page.asOfUtcNs, 9007199256740994n);
+    assert.equal(page.rows[0].fields["wallet_balance"], source.data.rows[0].wallet_balance);
+    for (const [name, value] of Object.entries(source.data.rows[0])) {
+      if (!["book", "row_kind", "venue_id", "venue", "observed_utc_ns"].includes(name)) {
+        assert.equal(page.rows[0].fields[name], typeof value === "number" ? BigInt(value) : value);
+      }
+    }
+    if (kind === "balances") { assert.equal(page.rows[0].fields.margin_asset, "XBT"); assert.equal(page.rows[0].fields.available_balance, null); }
+    if (kind === "fills") assert.equal(page.rows[0].fields.realized_pnl_asset, null);
+    if (kind === "orders") { assert.equal(page.rows[0].fields.close_position, null); assert.equal(page.rows[0].fields.reduce_only, true); }
+  }
+});
+test("account replies reject wrong query, book, native segment, extra fields and event-window escape", async () => {
+  const q = accountQuery("income", "BINANCE", 10n, 1000n);
+  const cases = [];
+  for (const mutate of [
+    value => { value.data.query.venue_id = "OKX"; },
+    value => { value.data.query.limit = 32; },
+    value => { value.data.query.from_ms = 11; },
+    value => { value.data.query.book = "PAPER"; },
+    value => { value.data.rows[0].venue = "OKX_SWAP"; },
+    value => { value.data.rows[0].event_time_ms = 1000; },
+    value => { value.data.rows[0].amount = 1.5; },
+    value => { value.data.rows[0].health = "READY"; },
+    value => { value.data.request_id = "other-request"; },
+  ]) { const value = accountFixture(q); mutate(value); cases.push(value); }
+  for (const source of cases) await assert.rejects(async () => decodeAccount(parseJson(wire(source)), q), PayloadRefused);
+});
+test("native amount text rejects exponent, noncanonical zero/trailing zero and fabricated known-null asset", async () => {
+  const q = accountQuery("balances", null);
+  for (const amount of ["1e9", "0.10", "-0", "NaN", "01", "1."]) {
+    const source = accountFixture(q); source.data.rows[0].wallet_balance = amount;
+    await assert.rejects(decodeAccount(parseJson(wire(source)), q), PayloadRefused);
+  }
+  const fills = accountQuery("fills", null, 10n, 1000n), source = accountFixture(fills);
+  source.data.rows[0].realized_pnl_asset = "USDT";
+  await assert.rejects(decodeAccount(parseJson(wire(source)), fills), PayloadRefused);
+});
+test("the original cursor token is forwarded unchanged and reply binds its full query and original cut", async () => {
+  const q = accountQuery("fills", null, 10n, 1000n);
+  const firstCursor = originalCursor(q), first = accountFixture(q, { next: firstCursor });
+  const page = await decodeAccount(parseJson(wire(first)), q);
+  assert.equal(page.next.token, first.next_cursor);
+  assert.equal(new URL(accountPath(q, page.next), "https://portal.invalid").searchParams.get("cursor"), first.next_cursor);
+  const second = accountFixture(q, { requested: firstCursor, next: originalCursor(q, 80) });
+  assert.equal((await decodeAccount(parseJson(wire(second)), q, page.next)).next.cursor.afterSequence, 80n);
+  for (const mutate of [
+    value => { value.data.cut.row_hash = "b".repeat(64); },
+    value => { value.data.query.cursor.query_sha256 = "b".repeat(64); },
+    value => { value.data.next_cursor.after_audit_seq = 90; },
+    value => { value.data.next_cursor.query_sha256 = "c".repeat(64); },
+  ]) {
+    const source = structuredClone(second); mutate(source);
+    await assert.rejects(decodeAccount(parseJson(wire(source)), q, page.next), PayloadRefused);
+  }
+  await assert.rejects(decodeAccount(parseJson(wire(second)), accountQuery("fills", "OKX", 10n, 1000n), page.next), PayloadRefused);
+});
+test("unknown sources and empty observations never turn into known zeros or a healthy account", async () => {
+  const q = accountQuery("balances", null);
+  const source = accountFixture(q, { missing: ["OKX", "KRAKEN"] });
+  source.data.rows = [];
+  const page = await decodeAccount(parseJson(wire(source)), q);
+  assert.deepEqual(page.rows, []);
+  assert.deepEqual(page.missingVenues, ["OKX", "KRAKEN"]);
+  assert.equal(Object.hasOwn(page, "total"), false);
+  source.data.missing_venues = ["OKX", "OKX"];
+  await assert.rejects(decodeAccount(parseJson(wire(source)), q), PayloadRefused);
+});
+test("Store observation ages include source age plus whole RTT/local elapsed, and disconnect is unknown", async () => {
+  const q = accountQuery("balances", null), page = await decodeAccount(parseJson(wire(accountFixture(q))), q);
+  const timing = readTiming(17, 117.2);
+  assert.equal(accountObservationAgeMs(page, page.rows[0], timing, 117.5, true), 105n);
+  assert.equal(accountObservationAgeMs(page, page.rows[0], timing, 117.5, false), null);
+  assert.equal(accountObservationAgeMs(page, page.rows[0], timing, 116, true), null);
+  const future = { ...page.rows[0], observedUtcNs: page.asOfUtcNs + 1n };
+  assert.equal(accountObservationAgeMs(page, future, timing, 117.5, true), null);
+  assert.equal(freshnessStatus(accountObservationAgeMs(page, page.rows[0], timing, 3117.5, true)), "stale");
+});
+test("native cursor-changed/source-unavailable envelopes retain truthful HTTP failure states", async () => {
+  const q = accountQuery("balances", null);
+  for (const [status, detail, expected] of [[409, "CURSOR_CHANGED", "PAGE_CHANGED"], [503, "SOURCE_UNAVAILABLE", "UNAVAILABLE"], [413, "LIMIT", "LIMIT"]]) {
+    const source = { projection: "private-account/v2", data: { v: 2, request_id: "http-account", verb: "refused", code: detail === "LIMIT" ? "LIMIT" : "UNAVAILABLE", detail }, next_cursor: null };
+    const client = new PortalReadClient(5_000, { now: () => 10, fetch: async () => new Response(wire(source), { status, headers: { "content-type": "application/json" } }) });
+    await assert.rejects(client.account(q), error => error.code === expected);
+  }
+});
+test("a cancelled buffered account response cannot publish after a newer read", { timeout: FUNCTIONAL_JOURNAL_WAIT_MS }, async () => {
+  const q = accountQuery("balances", null), source = accountFixture(q);
+  const started = deferred(); let first, calls = 0;
+  const client = new PortalReadClient(5_000, { now: () => 10, fetch: async () => {
+    calls += 1;
+    if (calls !== 1) return new Response(wire(source), { headers: { "content-type": "application/json" } });
+    return new Response(new ReadableStream({ start(controller) { first = controller; }, pull() { started.resolve(); } }), { headers: { "content-type": "application/json" } });
+  } });
+  const old = client.account(q);
+  const cancelled = assert.rejects(old, error => error.code === "CANCELLED");
+  await started.promise;
+  const current = await client.account(q);
+  assert.equal(current.value.rows[0].fields.wallet_balance, "9007199254740993.123456789");
+  first.enqueue(new TextEncoder().encode(wire(source))); first.close();
+  await cancelled;
+  assert.equal(calls, 2);
+  client.cancel();
+});
+
+test("a legal native Unicode cursor over 4096 characters survives initial read, forwarding and continuation", async () => {
+  const q = accountQuery("fills", "BINANCE", 10n, 1000n);
+  const original = originalCursor(q);
+  original.after_key = ["LIVE", "BINANCE", "币".repeat(64), "成".repeat(512)];
+  // canonical_json is ASCII: native non-ASCII scalars are escaped before Base64.
+  const nativeToken = value => Buffer.from(wire(value, true).replace(/[\u007f-\uffff]/g, character => `\\u${character.charCodeAt(0).toString(16).padStart(4, "0")}`)).toString("base64url");
+  const first = accountFixture(q, { next: original });
+  first.data.rows[0].symbol = original.after_key[2]; first.data.rows[0].trade_id = original.after_key[3];
+  first.next_cursor = nativeToken(original);
+  assert.ok(first.next_cursor.length > 4096 && first.next_cursor.length < 65536);
+  const later = { ...original, after_audit_seq: 80 };
+  const second = accountFixture(q, { requested: original, next: later });
+  second.data.rows[0].symbol = original.after_key[2]; second.data.rows[0].trade_id = original.after_key[3];
+  second.next_cursor = nativeToken(later);
+  const requests = [];
+  const client = new PortalReadClient(5_000, { now: () => 10, fetch: async input => {
+    requests.push(new URL(input, "https://portal.invalid"));
+    return new Response(wire(requests.length === 1 ? first : second), { headers: { "content-type": "application/json" } });
+  } });
+  const page = (await client.account(q)).value;
+  assert.equal(page.next.token, first.next_cursor);
+  const continuation = (await client.account(q, page.next)).value;
+  assert.equal(requests[1].searchParams.get("cursor"), first.next_cursor);
+  assert.deepEqual(continuation.cut, page.cut);
+  assert.equal(continuation.next.cursor.queryHash, page.next.cursor.queryHash);
+  assert.equal(continuation.rows[0].fields.trade_id, "成".repeat(512));
+  const long = "x".repeat(4097);
+  assert.equal(parseJson(JSON.stringify(long)), long);
+  assert.throws(() => text(long), PayloadRefused); // Ordinary field default remains 4096.
+  assert.throws(() => parseJson(JSON.stringify("x".repeat(65537))), PayloadRefused);
+});
+test("the two-row 250/500ms age arithmetic requires a second scheduling pass before the parent tick", async () => {
+  // This pure control proves the independent inputs/delays, not React effect rearming.
+  // The actual effect/mutant case is specified in account-expiry-browser.md and is UNRUN.
+  const q = accountQuery("balances", null), page = await decodeAccount(parseJson(wire(accountFixture(q))), q);
+  const timing = readTiming(1000, 1000);
+  const rows = [{ ...page.rows[0], observedUtcNs: page.asOfUtcNs - 2_750_000_000n }, { ...page.rows[0], observedUtcNs: page.asOfUtcNs - 2_500_000_000n }];
+  const delays = now => rows.map(row => expiryDelayMs(accountObservationAgeMs(page, row, timing, now, true)));
+  assert.deepEqual(delays(1000), [250, 500]);
+  assert.deepEqual(delays(1250), [null, 250]);
+  assert.deepEqual(delays(1500), [null, null]);
+});
+test("native Chinese symbols survive original universe, detail, discussion and encoded pagination", async () => {
+  const symbol = "币安人生USDT";
+  const replace = value => JSON.parse(encode(value).replaceAll('"BTCUSDT"', JSON.stringify(symbol)).replaceAll('"BTC"', '"币安人生"'));
+  const initial = replace(marketReply()); initial.page.next_after = symbol;
+  const detail = replace(detailReply());
+  assert.equal(decodeMarketPage(parseJson(encode(initial))).rows[0].symbol, symbol);
+  assert.equal(decodeMarketPage(parseJson(encode(initial))).nextAfter, symbol);
+  assert.equal(decodeMarketDetail(parseJson(encode(detail)), symbol).symbol, symbol);
+  assert.equal(decodeDiscussions(parseJson(encode(replace(discussionEnvelope())))).rows[0].symbol, symbol);
+  const requests = [];
+  const client = new PortalReadClient(5_000, { now: () => 1, fetch: async input => {
+    const url = new URL(input, "https://portal.invalid"); requests.push(url);
+    const source = url.pathname.endsWith("snapshot") ? detail : url.searchParams.has("after") ? { ...initial, page: { ...initial.page, rows: [], next_after: null } } : initial;
+    return new Response(encode(source), { headers: { "content-type": "application/json" } });
+  } });
+  const page = (await client.markets()).value;
+  assert.equal((await client.markets(page.nextAfter, page.revision)).value.rows.length, 0);
+  assert.equal((await client.detail(symbol)).value.symbol, symbol);
+  assert.equal(requests[1].searchParams.get("after"), symbol);
+  assert.equal(requests[2].searchParams.get("symbol"), symbol);
+  assert.equal(exchangeSymbol("😀".repeat(64)), "😀".repeat(64));
+  for (const invalid of ["btcusdt", "币安人生usdt", "ABC DEF", "AB\u0000", "AB\u200b", "A".repeat(65), "\ue000", "\u2028"]) {
+    assert.throws(() => exchangeSymbol(invalid), PayloadRefused);
+    await assert.rejects(client.detail(invalid), PayloadRefused);
+  }
 });

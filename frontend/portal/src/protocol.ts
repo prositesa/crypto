@@ -1,10 +1,9 @@
 import {
-  count, decimal, equal, flag, integer, list, matching, nullable, object,
+  count, decimal, equal, exchangeSymbol, flag, integer, list, matching, nullable, object,
   oneOf, PayloadRefused, text,
 } from "./json";
 import type { Json } from "./json";
 
-const SYMBOL = /^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$/;
 const SHA256 = /^[0-9a-f]{64}$/;
 const ID = "[0-9A-HJKMNP-TV-Z]{26}";
 const PACK = /^pk_[0-9a-f]{16}$/;
@@ -66,7 +65,7 @@ export function decodeDiscussions(value: Json): DiscussionPage {
     matching(row.cycle_id, new RegExp(`^cyc_${ID}$`));
     if (seen.has(episodeId)) throw new PayloadRefused();
     seen.add(episodeId);
-    const symbol = matching(row.symbol, SYMBOL);
+    const symbol = exchangeSymbol(row.symbol);
     const packRef = matching(row.pack_ref, PACK);
     equal(row.opening, null);
     const result: Discussion = {
@@ -162,7 +161,7 @@ function matchingSymbol(value: Json | undefined, symbol: string): void { equal(v
 function marketRow(value: Json | undefined, now: bigint): MarketRow | null {
   const row = object(value, ["record", "snapshot", "verdict", "ticker24h"]);
   const record = object(row.record, ["symbol", "pair", "venue", "contract_type_raw", "status_raw", "underlying_raw", "base_asset", "quote_asset", "margin_asset", "tick_size", "step_size", "min_price", "max_price", "contract_size", "delivery_ms", "onboard_ms", "percent_price_up", "percent_price_down", "min_notional", "contract_value"]);
-  const symbol = matching(record.symbol, SYMBOL);
+  const symbol = exchangeSymbol(record.symbol);
   const venue = oneOf(record.venue, ["USD_M", "COIN_M", "BYBIT_LINEAR", "OKX_SWAP", "KRAKEN_PF"] as const);
   const quote = text(record.quote_asset, 32);
   const margin = text(record.margin_asset, 32);
@@ -230,7 +229,7 @@ export function decodeMarketPage(value: Json): MarketPage {
       seen.add(row.symbol); rows.push(row);
     }
   }
-  return { asOfMonoNs, revision, rows, nextAfter: nullable(page.next_after, value => matching(value, SYMBOL)) };
+  return { asOfMonoNs, revision, rows, nextAfter: nullable(page.next_after, exchangeSymbol) };
 }
 
 function candle(value: Json, symbol: string, closed: boolean): ChartCandle {
@@ -244,6 +243,7 @@ function candle(value: Json, symbol: string, closed: boolean): ChartCandle {
 }
 
 export function decodeMarketDetail(value: Json, symbol: string): MarketDetail | null {
+  exchangeSymbol(symbol);
   const reply = object(value, ["v", "request_id", "verb", "symbol", "detail"]);
   equal(reply.v, 1); equal(reply.request_id, "http"); equal(reply.verb, "trade.detail"); equal(reply.symbol, symbol);
   if (reply.detail === null) return null;

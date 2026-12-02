@@ -161,6 +161,37 @@ def test_actual_runtime_catalog_pin_matches_its_same_held_frontend_manifest(
     assert values["BUNDLE_MANIFEST_BYTES"] == len(held_source[_MANIFEST])
 
 
+def test_held_payload_metadata_matches_exact_current_http_cache_contract(
+    held_source: dict[str, bytes],
+) -> None:
+    contract = rm.json_object(held_source[_FRONT + "header-contract.json"], rm.MAX_MANIFEST)
+    assert contract["hashed_asset_cache_control"] == "max-age=31536000, immutable"
+    assert contract["index_cache_control"] == "no-store"
+    manifest = rm.json_object(held_source[_MANIFEST], rm.MAX_MANIFEST)
+    for row in cast("list[dict[str, str]]", manifest["files"]):
+        key = (
+            "hashed_asset_cache_control"
+            if row["path"].startswith(("assets/", "fonts/"))
+            else "index_cache_control"
+        )
+        assert row["cache"] == contract[key]
+
+
+@pytest.mark.parametrize(
+    ("kind", "old_cache"),
+    [("assets/", "public, max-age=31536000, immutable"), ("index.html", "no-cache")],
+)
+def test_old_cache_metadata_is_refused_without_widening_current_contract(
+    held_source: dict[str, bytes], kind: str, old_cache: str
+) -> None:
+    manifest = rm.json_object(held_source[_MANIFEST], rm.MAX_MANIFEST)
+    rows = cast("list[dict[str, object]]", manifest["files"])
+    changed = next(row for row in rows if cast("str", row["path"]).startswith(kind))
+    changed["cache"] = old_cache
+    with pytest.raises(rm.BundleError, match="cache provenance refused"):
+        project_package_files(rewritten(held_source, manifest))
+
+
 def test_old_snapshot_without_portal_consumer_keeps_original_package_bytes() -> None:
     files = {
         "src/trader/__init__.py": b"original package",

@@ -18,8 +18,8 @@ runtime/deployment result is inferred from the work below.
 | FN0 contracts/settings |25 approved keys, Arabic/light defaults, Decimal10/30M display benchmarks and vp10_pass plus COMMON exit names are registered and source-reviewed. No success/default LIVE grant is created; existing live_requires19 stays. Native timing calibration and actual settings consumers remain OPEN. |
 | First failed check | Saved9fbd native B was4218 passed/1 failed: randomized over-cap mutant witness. Deterministic FIXED_STEPS examples repair both real/mutant properties without changing limits. Independent1000/int64/8192/+1/262144 oracles repair15 measured pre-gate fixture dependencies. Clean c422 static pre-gate GREEN; Linux repair qualification UNRUN. |
 | FN1 reads/leases | CandleStore/normalized MarketRest DATA readthrough, global subcap/LRU, explicit-instrument V2 wire and post-projection deadline checks are built/source-reviewed. Actual candle source/server composition is still a P6 proposal; WatchControl's production producer is missing. Account CoreServer/client/four GET reads exist; actual production _AdminLifetime binding remains a proposal. |
-| FN2 shell/migration | React/TypeScript Arabic RTL/English LTR build and local approved Arabic fonts are bundled; /portal/ reuses the original anchored asset loader, STATIC admission/headers/retirement and leaves old root default. Source-reviewed, browser UNRUN. Selected-release wheel staging/expected-map/package-data source is implemented/static GREEN; actual offline build, accepted cutover and complete page producers/actions remain OPEN. |
-| FN3 account/export | Actual audited native LIVE balance/income/fill/current-order reads use the original CoreWriter snapshot/cut/cursor; absent native amounts stay absent. Display benchmark uses actual UTC day-start equity. Bounded CSV/XLSX statement source now has original order history/evidence joins, exact content/body hashes and real FULL export-audit receipt, with retained cancellation/late-error handling. Historical coverage/reconciliation intervals, native PAPER history, native order_machine projection, minute equity producer, PDF/HTTP download/official links and runtime qualification remain OPEN; no complete-history claim. |
+| FN2 shell/migration | React/TypeScript Arabic RTL/English LTR build and local approved Arabic fonts are bundled; /portal/ reuses the original anchored asset loader, STATIC admission/headers/retirement and leaves old root default. Source-reviewed, browser UNRUN. Selected-release wheel staging/expected-map/package-data and closed captured-helper dependency source are implemented/static GREEN/source-reviewed; actual offline build, owner tool adoption, accepted cutover and complete page producers/actions remain OPEN. |
+| FN3 account/export | Actual audited native LIVE balance/income/fill/current-order reads use the original CoreWriter snapshot/cut/cursor; the new account UI preserves native Decimal strings/nulls and opaque cursor/query/cut, with per-row source-age scheduling and escaped display text. Source/build review is closed; actual React expiry and native behavior are UNRUN. Display benchmark uses actual UTC day-start equity. Bounded CSV/XLSX statement source has original order history/evidence joins, exact content/body hashes and real FULL export-audit receipt, with retained cancellation/late-error handling. Historical coverage/reconciliation intervals, native PAPER history, native order_machine projection, minute equity producer, PDF/HTTP download/official links and runtime qualification remain OPEN; no complete-history claim. |
 | FN4 authority | Actual read-only GO LIVE package and safe-box stop/emergency/limits/ladder consumers remain OPEN. Current new UI actions stay unavailable; no duplicate GO LIVE/HUMAN handler is invented. |
 | FN5/FN7 markets/trade | Existing original market universe/detail reads feed the new UI and locally bundled Lightweight Charts candidate. Actual candles/watches, manual preview/confirmation/outcome UI and runtime acceptance remain OPEN. |
 | FN6 manual runtime | Original-CoreWriter ledger migration10/repository and UUID/context/deadline replay handling feed original Intake/ExecEngine. Both original PlanFacts producers preserve MANUAL->MAN, AI/legacy->ENT; source-reviewed controls use actual risk/journal/OMS. Actual native ManualSession/input producer, individual Close/Cancel, TriggerEngine, UNKNOWN settlement, production composition and Linux/native tests remain OPEN. |
@@ -57,6 +57,13 @@ runtime/deployment result is inferred from the work below.
   All26 output and42 source-input staged Git blobs were checked byte-for-byte.
   Initial upstream notice normalization was repaired atfba451a835; immutable
   upstream notices/fonts retain exact bytes. Runtime catalog declares27 files.
+- Current frontend manifest SHA2566604ebabd9780275eb5e0572bc0510e6ac13334ebf9592eea8b72d7991553681
+  has26 payloads/1,889,279 bytes,32,551 manifest bytes and45 source inputs.
+  All72 working/staged source/output/manifest blobs match their hashes; the three
+  P18 source blobs remain identical to b573. Build/static checks and the same
+  source review pass; tests remain UNRUN. The real staggered React expiry case
+  and its finite mutant are specified in frontend/portal/tests/account-expiry-browser.md.
+  Receipt: canonical p17-resume-20261202/frontend-6604-source-bytes.json.
 - Account02b32fee64/7a1ec26ff4 binds original client, CoreServer and four GETs;
   actual Store/Unix/paired-HTTP tests are authored, not run. Generated defaults
   are95,627 bytes, SHA256528c3054075267bb1c1a1632ca74527532a4ec28f26c2c75f21690540078804d.
@@ -93,16 +100,17 @@ LIVE, paid requests, provider sign-ins, credentials and RouterOS remain user-onl
 P18 browser Unicode display port is consumed from exact source commit
 `b5739f2b810d073428cd136ebb1d4c056e8f7b4f` (three new leaves only; final
 association006046f0). Upstream source review/static TypeScript passed;95 corpus
-cases and all80 removed code points are authored, behavior UNRUN. React
-integration must keep native identifiers/data unchanged and use escaped text.
+cases and all80 removed code points are authored, behavior UNRUN. The current
+React display consumer uses the port only at escaped text boundaries; native
+identifiers, query/cursor tokens, hashes and financial amounts remain unchanged.
 
 Release-wheel helper/staging/expected-map changes and five scoped resource patterns
-are built as candidate source. Packaging controls retain the original native
+are built and source-reviewed as candidate source. Packaging controls retain the original native
 aarch64 metadata target; a universal Python wheel may build on Linux x86 without
-ARM execution. Tests/offline build are UNRUN. Current captured release tooling
-knows only the old builder dependencies: P6 released the exact closed new-helper
-registration, load order/dependency and source-inventory hunks in linux_gate.py
-and linux_si9_root_control.py. Those still need implementation/source review and
-owner qualification/adoption. No canonical/frozen tool is edited. The frontend
-account consumer is rebuilding its final manifest/catalog; no partially updated
-source is ready for qualification.
+ARM execution. Tests/offline build are UNRUN. The released closed new-helper
+registration, load order/dependency and paired controls are implemented in
+linux_gate.py and linux_si9_root_control.py; existing captured-source/archive
+binding is preserved. Exact current HTTP cache values are enforced, and obsolete
+values are refused. Source review is closed; owner qualification/adoption remains
+OPEN. No canonical/frozen tool is edited. The final frontend manifest/catalog
+is coherent; production composition and remaining page producers are still open.

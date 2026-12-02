@@ -111,6 +111,20 @@ bdi { unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
 input, select { border: 1px solid #d7dfd1; border-radius: 9px; padding: 9px 12px; background: #fff; color: var(--text); max-width: 100%; }
 input[type="search"] { min-width: 210px; }
 .table-scroll { overflow: auto; }
+.account-heading { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+.account-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 19px; }
+.account-tabs [aria-pressed="true"] { background: #e9f0df; border-color: #a6b89a; color: #265b39; }
+.account-form { margin-block: 20px 12px; }
+.account-form .table-controls { align-items: end; margin-block-end: 8px; }
+.account-metadata { font-size: .75rem; color: var(--muted); line-height: 1.9; margin-block: 12px; }
+.account-unknown { color: #687364; }
+.account-fields { max-width: 400px; }
+.account-fields summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.account-fields dl { min-width: 230px; white-space: normal; font-size: .7rem; }
+.account-fields dl > div { border-block-end: 1px solid var(--line); padding-block: 7px; }
+.account-fields dt { color: var(--muted); }
+.account-fields dd { margin: 4px 0 0; overflow-wrap: anywhere; }
+.account-full-link { display: inline-flex; min-height: 44px; align-items: center; margin-block-start: 12px; }
 table { border-collapse: collapse; width: 100%; font-size: .77rem; text-align: start; white-space: nowrap; }
 caption { text-align: start; padding-block: 7px; color: #596e53; font-size: .75rem; }
 th, td { padding: 14px 11px; border-block-end: 1px solid #edf0e8; text-align: start; }

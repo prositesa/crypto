@@ -6,13 +6,15 @@ import { dictionary } from "./i18n";
 import type { Locale, TextKey } from "./i18n";
 import type { DiscussionPage, MarketDetail, MarketObservation, MarketPage } from "./protocol";
 import { CandleChart } from "./Chart";
+import { AccountPanel } from "./AccountPanel";
+import { strip_untrusted } from "./untrusted_text";
 import { displayAgeMs, expiryDelayMs, freshnessStatus } from "./freshness";
 import type { ReadTiming, TimedRead } from "./freshness";
 
 // Initial candidate reuses the supplier's _TIMEOUT_S=5.0. Router qualification must
 // measure the HTTP path before this value is accepted; no latency claim is made.
 const client = new PortalReadClient(5_000);
-const pages = ["home", "markets", "positions", "brains", "opportunities", "learning", "lab", "safety", "system"] as const;
+const pages = ["home", "accounts", "markets", "positions", "brains", "opportunities", "learning", "lab", "safety", "system"] as const;
 type Page = typeof pages[number];
 interface ReadState<T> { status: "unavailable" | "loading" | "ready" | "failed"; value: T | null; error: ReadError | null; timing: ReadTiming | null }
 const absent = <T,>(): ReadState<T> => ({ status: "unavailable", value: null, error: null, timing: null });
@@ -20,16 +22,16 @@ function currentPage(): Page {
   const route = window.location.hash.slice(1);
   return pages.find(page => page === route) ?? "home";
 }
-function Digits({ children }: { children: ReactNode }) { return <bdi dir="ltr">{children}</bdi>; }
+function Digits({ children }: { children: ReactNode }) { return <bdi dir="ltr">{typeof children === "string" ? strip_untrusted(children).text : children}</bdi>; }
 function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "paper" | "bad" | "good" }) {
   return <span className={`badge ${tone}`}>{children}</span>;
 }
 function Card({ title, children, className = "" }: { title: string; children: ReactNode; className?: string }) {
-  return <section className={`card ${className}`}><h2>{title}</h2>{children}</section>;
+  return <section className={`card ${className}`}><h2>{strip_untrusted(title).text}</h2>{children}</section>;
 }
 function Empty({ children }: { children: ReactNode }) { return <p className="empty">{children}</p>; }
 function errorText(error: ReadError | null): TextKey {
-  return error === "AUTH_REQUIRED" ? "auth" : error === "INVALID_RESPONSE" ? "invalid" : error === "PAGE_CHANGED" ? "changed" : error === "DEADLINE" ? "deadline" : "failed";
+  return error === "AUTH_REQUIRED" ? "auth" : error === "INVALID_RESPONSE" ? "invalid" : error === "PAGE_CHANGED" ? "changed" : error === "DEADLINE" ? "deadline" : error === "CANCELLED" ? "cancelled" : "failed";
 }
 function ReadNotice({ state, locale }: { state: ReadState<unknown>; locale: Locale }) {
   const t = dictionary(locale);
@@ -232,10 +234,10 @@ export function App() {
   };
   let content: ReactNode;
   if (page === "home") content = <>
-    <div className="summary-grid">{["availableBalance", "walletBalance", "marginBalance"].map(label => <section className="card summary" key={label}>
-      <span>{t[label as TextKey]}</span><strong className="summary-value">—</strong><small>{t.balanceUnknown}</small>
+    <div className="summary-grid">{["accountEquity", "accountDay", "openRisk"].map(label => <section className="card summary" key={label}>
+      <span>{t[label as TextKey]}</span><strong className="summary-value">—</strong><small>{t.aggregateMissing}</small>
     </section>)}</div>
-    <p className="subtle-note">{t.keyMissing}</p>
+    <AccountPanel client={client} locale={locale} now={now} available={displayAvailable} compact />
     <div className="two-column">
       <Card title={t.safety}><div className="limit-grid">{["dailyLoss", "openRisk", "fastBudget"].map(label => <div className="limit" key={label}><span className="ring" aria-label={t.unknown}>—</span><strong>{t[label as TextKey]}</strong></div>)}</div><p className="muted">{t.noRisk}</p></Card>
       <Card title={t.activity}><Empty>{t.activityUnknown}</Empty><div className="activity-empty" aria-hidden="true" /></Card>
@@ -244,6 +246,7 @@ export function App() {
       <Card title={t.benchmark}><div className="benchmark-row"><span>{t.benchmarkDaily}</span><strong><Digits>10%</Digits></strong></div><div className="benchmark-row"><span>{t.benchmarkEquity}</span><strong><Digits>30,000,000 USD</Digits></strong></div><p className="muted">{t.percentageUnknown}</p><small>{t.benchmarkOnly}</small></Card></div>
     <div className="two-column"><Card title={t.brains}><BrainDesk state={decisions} locale={locale} /></Card><Card title={t.latestDecisions}><DecisionList state={decisions} locale={locale} /></Card></div>
   </>;
+  else if (page === "accounts") content = <><AccountPanel client={client} locale={locale} now={now} available={displayAvailable} /><Card title={t.statements}><Empty>{t.statementsUnknown}</Empty></Card></>;
   else if (page === "brains") content = <><Card title={t.discussion}><BrainDesk state={decisions} locale={locale} /></Card><Card title={t.latestDecisions}><DecisionList state={decisions} locale={locale} /></Card></>;
   else if (page === "markets") content = <>
     <p className="subtle-note">{t.marketRead}</p><ReadNotice state={market} locale={locale} />
@@ -278,7 +281,7 @@ export function App() {
   return <>
     <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); main.current?.focus(); }}>{t.skip}</a>
     <aside className="sidebar" aria-label={t.workspace}><a href="#home" className="brand"><span className="brand-mark" aria-hidden="true">◈</span>{t.brand}</a><span className="nav-caption">{t.workspace}</span>
-      <nav>{pages.map((item, index) => <a href={`#${item}`} key={item} aria-current={page === item ? "page" : undefined}><span className="nav-icon" aria-hidden="true">{["⌂", "↗", "▤", "✧", "⌕", "◌", "▦", "◇", "☷"][index]}</span>{t[item]}</a>)}</nav>
+      <nav>{pages.map((item, index) => <a href={`#${item}`} key={item} aria-current={page === item ? "page" : undefined}><span className="nav-icon" aria-hidden="true">{["⌂", "▥", "↗", "▤", "✧", "⌕", "◌", "▦", "◇", "☷"][index]}</span>{t[item]}</a>)}</nav>
       <div className="sidebar-note"><span className="status-dot unknown-dot" /><p>{t.runtimeUnknown}</p><small>{t.noSecret}</small></div>
     </aside>
     <div className="workspace"><header className="topbar"><span className="page-breadcrumb">{t.brand}<span aria-hidden="true"> / </span><strong>{t[page]}</strong></span><div className="top-actions"><button className="quiet palette-trigger" aria-haspopup="dialog" onClick={() => palette.current?.showModal()}>{t.search} <kbd>Ctrl K</kbd></button><button className="quiet" onClick={() => setLocale(locale === "ar" ? "en" : "ar")} lang={locale === "ar" ? "en" : "ar"}>{t.language}</button><button className="quiet" aria-expanded={notifications} onClick={() => setNotifications(!notifications)}>{t.notification}</button><span className="avatar" aria-hidden="true">◈</span></div></header>
@@ -286,7 +289,7 @@ export function App() {
       <div className="safety-bar"><div className="safety-actions"><button className="stop-button" disabled title={t.safetyUnavailable}>{t.stop}</button><button disabled title={t.safetyUnavailable}>{t.emergency}</button></div><span>{t.runtimeUnknown}</span><button className="go-button" disabled title={t.safetyUnavailable}>{t.goLive}</button></div>
       <main id="main-content" className="content" ref={main} tabIndex={-1}><div className="page-heading"><div><p className="eyebrow">{page === "home" ? t.greeting : t.workspace}</p><h1>{t[page]}</h1><p className="muted">{page === "home" ? t.overview : page === "brains" && newest ? newest.symbol : t.readOnly}</p></div>{readPageAvailable && <button onClick={refresh} className="refresh-button">↻ {t.refresh}</button>}</div>{content}<footer className="footer-note">{t.paperSeparate}</footer></main>
     </div>
-    <nav className="mobile-nav" aria-label={t.workspace}>{["home", "markets", "positions", "brains"].map(item => <a href={`#${item}`} key={item} aria-current={page === item ? "page" : undefined}>{t[item as Page]}</a>)}<details className="mobile-more"><summary>{t.more}</summary><div>{["opportunities", "learning", "lab", "safety", "system"].map(item => <a href={`#${item}`} key={item} onClick={event => event.currentTarget.closest("details")?.removeAttribute("open")}>{t[item as Page]}</a>)}</div></details></nav>
+    <nav className="mobile-nav" aria-label={t.workspace}>{["home", "markets", "positions", "brains"].map(item => <a href={`#${item}`} key={item} aria-current={page === item ? "page" : undefined}>{t[item as Page]}</a>)}<details className="mobile-more"><summary>{t.more}</summary><div>{["accounts", "opportunities", "learning", "lab", "safety", "system"].map(item => <a href={`#${item}`} key={item} onClick={event => event.currentTarget.closest("details")?.removeAttribute("open")}>{t[item as Page]}</a>)}</div></details></nav>
     <dialog className="command-palette" ref={palette} aria-label={t.workspace}><form method="dialog"><div className="palette-header"><label>{t.workspace}<input autoFocus type="search" value={paletteSearch} onChange={event => setPaletteSearch(event.target.value.slice(0, 128))} /></label><button aria-label={t.close}>×</button></div></form><nav>{pages.filter(item => t[item].toLowerCase().includes(paletteSearch.toLowerCase())).map(item => <a key={item} href={`#${item}`} onClick={() => palette.current?.close()}>{t[item]}</a>)}</nav></dialog>
   </>;
 }

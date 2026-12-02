@@ -15,6 +15,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P19 EXIT REGISTRATION TEST CLAIM 2026-12-03 (Root P19 request / Codex helper p19_volume_offer / win-naji): isolated child of frozen35b63eaf3776d05e91eba8e8a0510e0758a555fc on codex/p19-exit-registration-offer-20261203 owns ONLY NEW tests/unit/config/test_phase19_exit_registration.py. Literal independent16-name oracle, strict Boolean/missing/unexpected evidence and no Settings/LIVE authority controls; static development only. keys.py tuple/map remains an UNAPPLIED named proposal pending P6 release; preserve P6 Phase6 hunks, P5 financial/default regions and all frozen sources. No product execution, tests, Linux/SSH/target probe or sync is authorized for this helper.
+
 
 
 - SHARED-TOOL SCOPE RESULT/NOTICE 2026-12-02 (Root Codex 01a23026 / win-naji): measured browser Dockerfile/profile changes were omitted from the old affected scope. Root owns bounded aa32-to5ff selection repair after loaded f883 PG completed; only the exact pair requires the existing tracked profile consumer in B and file-I/O A, with missing consumer RED. Outside three statements all tool bytes/guards stay exact; independent review CLOSED0 and actual Linux9 real-Git controls passed (result2bf89dc0). Old loaded jobs keep their pins; no product/native/phase or historical acceptance relabel follows.

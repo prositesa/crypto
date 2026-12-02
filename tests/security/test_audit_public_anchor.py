@@ -180,7 +180,8 @@ def test_invalid_anchor_fields_are_refused_before_any_output(
     evidence: AuditEvidence, changes: dict[str, object]
 ) -> None:
     stream = Recording()
-    invalid = replace(evidence.matched, **changes)
+    # Deliberately violate the declared field types to exercise runtime input rejection.
+    invalid = replace(evidence.matched, **changes)  # type: ignore[arg-type]
     with pytest.raises(ValueError, match=r"^AUDIT_ANCHOR_OUTPUT_FIELDS_REFUSED$") as failure:
         JsonLog(stream).emit_chain_anchor(evidence.full, invalid)
     assert _PRIVATE_NOTE not in str(failure.value)

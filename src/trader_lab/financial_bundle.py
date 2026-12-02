@@ -23,13 +23,19 @@ from trader_lab.lifecycle import (
     bind_reference_closure_candidate,
     reference_lifecycle_prefix,
 )
+from trader_lab.runner import RunnerCancelledError, RunnerDeadlineError
 
 if TYPE_CHECKING:
     from trader_domain.lab_records import FinancialEpisodeRecord
 
 
-class FinancialSourceBindingError(ValueError):
+class FinancialBindingError(ValueError):
     """An original closed source cannot yet be bound to its required financial document."""
+
+
+# Keep source imports/catches compatible. The unqualified GEN diagnostic now
+# reports the actual compact class name, retaining the same binding message.
+FinancialSourceBindingError = FinancialBindingError
 
 
 class FinancialOutputBudgetError(ValueError):
@@ -114,10 +120,19 @@ class GeneratedFinancialBundle:
         self._checkpoint()
         wire = raw.decode("utf-8")
         candidate = self._envelope.model_copy(update={"financial_bundle_wire": wire})
-        overflow = candidate.model_copy(
-            update={"status": "ERROR", "error_type": FinancialOutputBudgetError.__name__}
+        failures = (
+            ("ERROR", FinancialBindingError.__name__),
+            ("ERROR", FinancialOutputBudgetError.__name__),
+            ("TIMED_OUT", RunnerDeadlineError.__name__),
+            ("CANCELLED", RunnerCancelledError.__name__),
         )
-        if not _fits(candidate, self._max_bytes) or not _fits(overflow, self._max_bytes):
+        if not _fits(candidate, self._max_bytes) or any(
+            not _fits(
+                candidate.model_copy(update={"status": status, "error_type": error_type}),
+                self._max_bytes,
+            )
+            for status, error_type in failures
+        ):
             raise FinancialOutputBudgetError(
                 "financial DATA exceeded the original output byte allocation"
             )

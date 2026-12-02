@@ -51,6 +51,7 @@ from trader_lab import financial_bundle as bundle_module
 from trader_lab.bundle import emit_worker_output
 from trader_lab.finance import ReferenceBook, ReferenceFinanceInput, ReferenceFinanceSnapshot
 from trader_lab.financial_bundle import (
+    FinancialBindingError,
     FinancialOutputBudgetError,
     FinancialSourceBindingError,
     GeneratedFinancialBundle,
@@ -369,10 +370,16 @@ def test_financial_serialization_stays_within_original_byte_bound_and_retains_pr
     assert limited.wire == first.wire
 
 
-def test_actual_full_worker_envelope_keeps_base_and_visible_overflow_through_original_pipe(
+@pytest.mark.parametrize("failure", ["budget", "binding"])
+def test_actual_full_worker_envelope_keeps_base_and_visible_failure_through_original_pipe(
     tmp_path: Path,
+    failure: str,
 ) -> None:
     packet, bounded, result = actual_closures(tmp_path, ManualClock(0))
+    base, stress = result.financial
+    legacy = replace(stress, accepted=(replace(stress.accepted[0], instrument=None),))
+    fixed = result.financial if failure == "budget" else (base, legacy)
+    evidence = replace(result, financial=fixed)
     wait_s = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
     wait_ns = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
     with generated_descriptors(tmp_path, packet, result.events_consumed) as (original, read_fd):
@@ -382,26 +389,18 @@ def test_actual_full_worker_envelope_keeps_base_and_visible_overflow_through_ori
                 "delivery_deadline_mono_ns": max(original.delivery_deadline_mono_ns, wait_ns),
             }
         )
-        envelope = worker_evidence(packet, result).model_copy(
+        envelope = worker_evidence(packet, evidence).model_copy(
             update={"delivery_deadline_mono_ns": request.delivery_deadline_mono_ns}
         )
-        full = GeneratedFinancialBundle(
-            packet,
-            envelope=envelope,
-            max_bytes=original.max_output_bytes,
-            checkpoint=bounded.checkpoint,
-        )
-        full.build(result.financial)
-        assert full.wire is not None
-        base, stress = result.financial
-        legacy = replace(stress, accepted=(replace(stress.accepted[0], instrument=None),))
         first = GeneratedFinancialBundle(
             packet,
             envelope=envelope,
             max_bytes=original.max_output_bytes,
             checkpoint=bounded.checkpoint,
         )
-        with pytest.raises(FinancialSourceBindingError):
+        with pytest.raises(
+            FinancialSourceBindingError, match="ORIGINAL_ACCEPTED_INSTRUMENT_UNAVAILABLE"
+        ):
             first.build((base, legacy))
         assert first.wire is not None
         original_prefix = envelope.model_copy(
@@ -414,15 +413,26 @@ def test_actual_full_worker_envelope_keeps_base_and_visible_overflow_through_ori
         actual_cap = len(original_prefix.canonical_bytes()) + 1
         request = request.model_copy(update={"max_output_bytes": actual_cap})
         assert len(envelope.canonical_bytes()) + 1 < actual_cap
-        # The former raw-only admission accepted both profiles at this cap.
-        assert len(full.wire.encode("utf-8")) < actual_cap
-        oversized = envelope.model_copy(update={"financial_bundle_wire": full.wire})
-        assert len(oversized.canonical_bytes()) + 1 > actual_cap
+        if failure == "budget":
+            full = GeneratedFinancialBundle(
+                packet,
+                envelope=envelope,
+                max_bytes=original.max_output_bytes,
+                checkpoint=bounded.checkpoint,
+            )
+            full.build(fixed)
+            assert full.wire is not None
+            # The former raw-only admission accepted both profiles at this cap.
+            assert len(full.wire.encode("utf-8")) < actual_cap
+            oversized = envelope.model_copy(update={"financial_bundle_wire": full.wire})
+            assert len(oversized.canonical_bytes()) + 1 > actual_cap
         output = financial_worker_output(
-            envelope, packet, bounded, result.financial, max_bytes=request.max_output_bytes
+            envelope, packet, bounded, fixed, max_bytes=request.max_output_bytes
         )
         assert output.status == "ERROR"
-        assert output.error_type == FinancialOutputBudgetError.__name__
+        expected = FinancialOutputBudgetError if failure == "budget" else FinancialBindingError
+        assert output.error_type == expected.__name__
+        assert FinancialSourceBindingError is FinancialBindingError
         assert output.financial_bundle_wire == first.wire
         assert output.completed_cases_wire == envelope.completed_cases_wire
         assert output.finance_wire == envelope.finance_wire

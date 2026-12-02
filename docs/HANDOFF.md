@@ -10,6 +10,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P6 AFFECTED B REPAIR 2026-12-02 (Codex 01a23026 review / win-naji): original ef3 B measured 3241 pass, 39 fail and one native-only skip. Isolated repair covers the Git-batch test seam and engine declarations, the current TLS alias oracle, and the actual portal-export import closure; affected Linux and independent review remain open.
+
 - P6 IMAGE ENGINE JOIN 2026-12-02 (Codex 01a23026 review / win-naji): isolated content integration of the measured native engine with current Root source, then original-context IMAGE build preparation. Root reviews networking, timer and output ownership before native work.
 
 

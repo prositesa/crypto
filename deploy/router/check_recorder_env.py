@@ -177,7 +177,7 @@ def distributions(prefix: Path) -> Iterable[Installed]:
     try:
         held = prefix.resolve()
         for distribution in metadata.distributions():
-            location = Path(distribution.locate_file("")).resolve()
+            location = Path(str(distribution.locate_file(""))).resolve()
             yield Installed(
                 distribution.metadata.get("Name"),
                 distribution.version,

@@ -89,9 +89,23 @@ def _book_order(book: RiskBook) -> str:
 
 def _batch_row(batch: ReviewBatch, prepared: PreparedReview | None) -> ReviewBatchRow:
     """One reserved batch; the prepared request's deadline is the one in force once prepared."""
+    deadline = batch.deadline_ns if prepared is None else prepared.deadline_ns
+    horizon = batch.operation_horizon
+    if horizon is not None:
+        # Display the original Core UTC value as DATA. Only the actual native
+        # owner may expire this reservation using its original monotonic cap.
+        return ReviewBatchRow(
+            batch_ref=batch.batch_ref,
+            purpose=batch.purpose.value,
+            deadline_ns=horizon.deadline_utc_ns,
+            prepared=prepared is not None,
+            deadline_clock="CORE_UTC",
+        )
+    if deadline is None:
+        raise ValueError("legacy review deadline unavailable")
     return ReviewBatchRow(
         batch_ref=batch.batch_ref,
         purpose=batch.purpose.value,
-        deadline_ns=batch.deadline_ns if prepared is None else prepared.deadline_ns,
+        deadline_ns=deadline,
         prepared=prepared is not None,
     )

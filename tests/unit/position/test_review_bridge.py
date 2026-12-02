@@ -844,6 +844,7 @@ def test_apply_admission_receives_and_enforces_the_original_prepared_deadline(
         sink = ReviewApplySink(clock=clock, port=port)
         delivery = _unit_delivery()
         original_deadline = delivery.prepared.deadline_ns
+        assert original_deadline is not None
         async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
             async with asyncio.TaskGroup() as tasks:
                 apply_task = tasks.create_task(sink.intake(delivery))
@@ -979,6 +980,7 @@ def test_preliminary_reads_receive_and_enforce_the_original_deadline(
 
         delivery = _unit_delivery()
         original_deadline = delivery.prepared.deadline_ns
+        assert original_deadline is not None
         port = Port(0, clock=clock)
         sink = ReviewApplySink(clock=clock, port=port)
         async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
@@ -1068,6 +1070,7 @@ def test_cancelled_intake_drains_a_read_at_the_original_deadline(stage: str) -> 
         sink = ReviewApplySink(clock=clock, port=port)
         delivery = _unit_delivery()
         original_deadline = delivery.prepared.deadline_ns
+        assert original_deadline is not None
         async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
             async with asyncio.TaskGroup() as tasks:
                 intake = tasks.create_task(sink.intake(delivery))

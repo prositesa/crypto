@@ -326,6 +326,7 @@ def _occupancy(
     expiring: set[RiskBook] = set()
     for item in state.pending if state is not None else ():
         deadline = item.batch.deadline_ns if item.prepared is None else item.prepared.deadline_ns
+        assert deadline is not None
         if at_ns < deadline:
             live[item.batch.book] = deadline
         else:
@@ -386,6 +387,7 @@ class _ReplyProducer(_Producer):
         if self.reply is Reply.NONE:
             return None
         if self.reply is Reply.LATE:
+            assert prepared.deadline_ns is not None
             self.exchange_clock.now = max(self.exchange_clock.now, prepared.deadline_ns)
         return ReviewReply(prepared=prepared, answers=tuple(_hold(p) for p in batch.positions))
 
@@ -516,6 +518,7 @@ class _Executor:
     def _handed_to_intake(self, delivery: ReviewDelivery, at_ns: int) -> bool:
         """The drain hands this journalled delivery to the intake: its position is open at the
         answered version and the prepared deadline has not passed."""
+        assert delivery.prepared.deadline_ns is not None
         entry = self.entries.get((delivery.book, delivery.answer.trade_ref))
         return (
             entry is not None

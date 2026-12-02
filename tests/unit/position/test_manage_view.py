@@ -382,6 +382,7 @@ def test_the_prepared_deadline_is_in_force_and_an_unprepared_batch_keeps_its_own
     state = _review_state()
     item = state.pending[0]
     assert item.prepared is not None
+    assert item.batch.deadline_ns is not None
     earlier = replace(item, prepared=replace(item.prepared, deadline_ns=item.batch.deadline_ns - 1))
     unprepared = replace(item, prepared=None)
     cases = (

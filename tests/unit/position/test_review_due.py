@@ -18,6 +18,7 @@ from tests.unit.risk.support import TRADE_ID, ULID_B
 from trader.plans.review import (
     DAY_NS,
     EVENT_DEDUPE_NS,
+    TIME_STOP_NOTICE_NS,
     PreparedReview,
     ReviewBatch,
     ReviewDelivery,
@@ -128,6 +129,7 @@ class _Producer:
             return None
         if self.late:
             assert self.clock is not None
+            assert prepared.deadline_ns is not None
             self.clock.now = prepared.deadline_ns
         answers = tuple(
             ReviewedPosition(

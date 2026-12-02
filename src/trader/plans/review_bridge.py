@@ -185,6 +185,8 @@ def _same_version(current: int | None, answer: ReviewedPosition) -> bool:
 
 
 def _in_time(now: int, prepared: PreparedReview) -> bool:
+    if prepared.deadline_ns is None:
+        raise ValueError("V2 intake requires the original native management owner")
     return now < prepared.deadline_ns
 
 
@@ -258,6 +260,8 @@ class ReviewApplySink:
 
     async def _apply(self, delivery: ReviewDelivery) -> ReviewIntake:
         deadline_ns = delivery.prepared.deadline_ns
+        if deadline_ns is None:
+            raise ValueError("V2 intake requires the original native management owner")
         if not _in_time(self._now(), delivery.prepared):
             return ReviewIntake.LATE
         try:

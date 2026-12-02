@@ -31,7 +31,7 @@ not additional numbered phase-exit predecessors.
 |---|---|
 | FN0 contracts and approved scope | Reconcile existing r5 successors and all amendments; retire cancelled inverse/own-code fences without removing real validation; register P17 settings through their owner. |
 | First failed check | Repaired test-only with the existing deterministic over-cap witness on both real and mutated properties. Random coverage and original independent oracle remain. Qualification is UNRUN; associate old/new results explicitly. |
-| FN1 reads and leases | Bind actual Core read producers, CandleStore/DATA budget/cache and original P10 WatchControl; preserve peer authority and original clocks. |
+| FN1 reads and leases | The candle adapter will consume original CandleStore/MarketRest DATA path, injected clocks and existing sub-cap/cache policy in new isolated leaves. Shared source registry/WatchControl and actual account reads remain required; no new market hub or read authority. |
 | FN2 shell and migration | Build pinned local React+TypeScript assets in the approved light Arabic design; adapt to the existing P6/P7 portal through bounded owner integration, keeping old pages until accepted cutover. |
 | FN3 account and exports | Saved account kernel now uses the approved10%/30M display-only benchmark and each scope's actual UTC day-start equity; realized-loss display docs corrected. Static lint/format GREEN, runtime tests UNRUN. Durable account statement PDF/CSV/XLSX and digest plus real read producers remain required. |
 | FN4 authority | Read-only GO LIVE package and safe-box links; actual stop/emergency/limits/ladder contracts stay authoritative. No duplicate GO LIVE handler. |
@@ -65,3 +65,10 @@ the partial report remains in canonical
 `.cache/integration/p17-resume-20261202/static-ce2-interruption.json`.
 This is no completed pre-gate or Linux result. New qualification requires a clean
 committed source through the official workflow.
+
+Integrated review found that the first manual form incorrectly applied the bot's
+maker policy to the user's orders. The full 2026-11-27 decision explicitly preserves
+the user's manual choice. The repair retains requested Limit TIF and maps Market
+through the original protected-market execution plan, without inventing current
+quotes or slippage facts. It remains unqualified until repaired tests execute.
+The same reviewer will check the completed frontend/runtime and final evidence.

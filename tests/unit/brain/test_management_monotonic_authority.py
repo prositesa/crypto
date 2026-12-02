@@ -38,6 +38,7 @@ from trader.sys.service.brain_account_context import raw_call_bytes
 from trader_domain.brain_outputs import Parsed
 from trader_domain.brain_records import (
     AiCallRecordV2,
+    AiDispatchRecord,
     AiDispatchRecordV2,
     AiInvocationRecordV3,
     CheckStatus,
@@ -45,6 +46,11 @@ from trader_domain.brain_records import (
     ManagementReviewRecordV2,
 )
 from trader_domain.brain_wire import BrainInvocationV2, ManagementCallRequest, request_sha256
+from trader_domain.clock import (
+    DEFAULT_DRIFT_BOUND_PPM,
+    PPM_DIVISOR,
+    WALL_CLOCK_ALLOWANCE_NS,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -177,8 +183,18 @@ def accepted_delivery(
     assert delivery.result_record_hash == completed.record_hash
     assert delivery.answer is not None
     assert delivery.refusal_reason is None
-    assert rig.runtime.budget.view(job.provider_id).hour == 2
-    assert rig.runtime.budget.view(job.provider_id).in_flight == 0
+    physical = rig.journal.replay()
+    invoked_index = physical.index(lineage[2])
+    original_debits = {
+        e.record_hash
+        for e in physical[: invoked_index + 1]
+        if isinstance(e.record, AiDispatchRecord | AiDispatchRecordV2)
+    }
+    assert {
+        e.record_hash
+        for e in physical
+        if isinstance(e.record, AiDispatchRecord | AiDispatchRecordV2)
+    } == original_debits
     assert rig.channel.sent.empty()
     return delivery, (*lineage, completed)
 
@@ -285,6 +301,11 @@ def test_expired_original_monotonic_cap_stays_refused_after_utc_rollback(
             job = management_job(rig.clock, rig.connected.account)
             horizon = horizon_for(job, rig.clock)
             job = with_horizon(job, horizon)
+            original_debits = {
+                e.record_hash
+                for e in rig.journal.replay()
+                if isinstance(e.record, AiDispatchRecord | AiDispatchRecordV2)
+            }
             elapsed = horizon.deadline_mono_ns - rig.clock.monotonic_ns() + 1
             rig.clock.advance_ns(elapsed)
             rig.clock.step_utc_ns(-elapsed)
@@ -299,8 +320,11 @@ def test_expired_original_monotonic_cap_stays_refused_after_utc_rollback(
                 rig.runtime.submit_management_review_job(job)
             assert refused.value.code == "MANAGEMENT_HORIZON_REFUSED"
             assert rig.channel.sent.empty()
-            assert rig.runtime.budget.view(job.provider_id).hour == 1
-            assert rig.runtime.budget.view(job.provider_id).in_flight == 0
+            assert {
+                e.record_hash
+                for e in rig.journal.replay()
+                if isinstance(e.record, AiDispatchRecord | AiDispatchRecordV2)
+            } == original_debits
             assert not any(
                 isinstance(entry.record, AiDispatchRecordV2)
                 and entry.record.request_id == job.request.request_id
@@ -329,6 +353,72 @@ def test_unchanged_clock_original_cap_keeps_real_result_and_replay_identity(
                 receipt = rig.runtime.receive(rig.connected.session, native)
                 assert receipt is not None
                 assert receipt is await asyncio.wait_for(future, WAIT_S)
+                delivery, physical = accepted_delivery(rig, job, native, receipt, horizon, lineage)
+                retained.append((rig.clock, delivery, physical))
+            finally:
+                await retire_unfinished(rig, job, future)
+
+    asyncio.run(run())
+    clock, delivery, entries = retained[0]
+    unchanged_replay(tmp_path, clock, delivery, entries)
+
+
+def test_charged_result_utc_deadline_crossing_inside_budget_stability_allowance(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
+    """AAL stability accepts the actual step; the unchanged native cap stays live.
+
+    This witnesses already charged completion, never admission after an unstable
+    150s wall step or proof that a UTC-based pending-slot projection is correct.
+    """
+    retained: list[tuple[ManualClock, ManagementReviewDelivery, tuple[JournalEntry, ...]]] = []
+
+    async def run() -> None:
+        async with management_runtime(tmp_path, owned_status_files) as rig:
+            job = management_job(rig.clock, rig.connected.account)
+            horizon = horizon_for(job, rig.clock, cap_ns=CALL_WINDOW_NS)
+            job = with_horizon(job, horizon)
+            assert isinstance(job.request, ManagementCallRequest)
+            future = rig.runtime.submit_management_review_job(job)
+            try:
+                frame = await physical_frame(rig, future)
+                lineage = original_lineage(rig, job, frame, horizon)
+                advance = (
+                    horizon.deadline_mono_ns - rig.clock.monotonic_ns() - WALL_CLOCK_ALLOWANCE_NS
+                )
+                assert advance > 0
+                rig.clock.advance_ns(advance)
+                remaining = horizon.deadline_mono_ns - rig.clock.monotonic_ns()
+                assert remaining == WALL_CLOCK_ALLOWANCE_NS
+                native = rig.answer(job, management_reply(job.request.pack_ref))
+                original_bytes = native.model_dump_json()
+                before = rig.runtime.budget.view(job.provider_id)
+                assert before.hour == 2
+                assert before.in_flight == 1
+                step = job.request.deadline_utc_ns - rig.clock.now_utc_ns() + 1
+                elapsed = rig.clock.monotonic_ns() - horizon.issued_mono_ns
+                allowance = (
+                    WALL_CLOCK_ALLOWANCE_NS + elapsed * DEFAULT_DRIFT_BOUND_PPM // PPM_DIVISOR
+                )
+                assert step == remaining + 1
+                assert step <= allowance
+                original_mono = rig.clock.monotonic_ns()
+                rig.clock.step_utc_ns(step)
+                assert rig.clock.monotonic_ns() == original_mono
+                assert rig.clock.now_utc_ns() == job.request.deadline_utc_ns + 1
+                assert (
+                    horizon.remaining_ns(
+                        monotonic_ns=original_mono, boot_id=BOOT, time_namespace=DOMAIN
+                    )
+                    == remaining
+                )
+                after = rig.runtime.budget.view(job.provider_id)
+                # Actual _now/_ledger acceptance, not a slot-eligibility claim.
+                assert after.hour == before.hour
+                receipt = rig.runtime.receive(rig.connected.session, native)
+                assert receipt is not None
+                assert receipt is await asyncio.wait_for(future, WAIT_S)
+                assert native.model_dump_json() == original_bytes
                 delivery, physical = accepted_delivery(rig, job, native, receipt, horizon, lineage)
                 retained.append((rig.clock, delivery, physical))
             finally:

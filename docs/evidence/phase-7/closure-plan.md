@@ -81,8 +81,12 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
    feature A10 on the current head as well as repair-affected B/A; a repair-only A result cannot
    close the unrun 7083 feature subset. Current OWN2, tripwire, CTL/risk, PAPER/reaper and UNIT4
    repairs are static GREEN, runtime unrun. H2 independent-UTC fix 6e4d43f / static 9eb047a3 also
-   needs affected Linux proof. Source 7abc browser PREGATE_RED/archive fbff launched no image leg;
-   retain that refusal; its row1612 tool cause and new diagnostic UTC cause are now repaired.
+   needs affected Linux proof. Browser7abc/archivefbff and9b02/archiveee9be992 are terminal
+   PREGATE_RED with no image leg. Row1612 and H2 findings are repaired; 9b02 measured only
+   inherited sync-test FMT. Audit then selected both coupled sync paths to exact accepted
+   main176e (raw9b61d5de/f1ae8105) by reviewed reverse hunks94d37716, keeping all extra
+   commits in Git and canonical tool/watch unchanged; compile/Ruff/format PASS. This is
+   source alignment to owner-qualified main, not new runtime acceptance.
    The actual browser image/callback and current full pre-gate are still required. See report.md
    and the canonical repair/static/qualification packets for exact input pins and history.
    Measure the quality/probe failure at the actual first prepared original DECISION assertion,
@@ -90,8 +94,10 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
    8ac407 is now released/applied, static6322e6f GREEN at source188a57d; the unrelated final
    2628 assertion is restored. Keep its original predicate/one decode/deadlines; no behavioral
    fix is claimed before the actual closed codes appear on Linux.
-   The NTC latency refusal code is known but its triggering signal remains UNKNOWN; do not
-   guess a timing increase or change protection to make either control pass.
+   The NTC latency refusal code is known but its triggering signal remains UNKNOWN. Released
+   test-only diagnostic6b76805a/static24cd19e9 preserves the same assertion and explicit
+   LATEST_STORED_AFTER_SUBMIT_NOT_DECISION_BOUND marker; runtime is UNRUN and it is not
+   causal proof. Do not guess a timing increase or change protection to make either control pass.
    Associate the 13 repeated old4d rows, including H2 and reaper, with actual successor checks;
    keep the 70 old rows outside 7083 and all other unresolved financial source/component
    dependencies open. The GATE-SI5-05 explicit before/expected call-phase kill/after trio may

@@ -10,6 +10,7 @@ import asyncio
 import grp
 import json
 import os
+import re
 import signal
 import stat
 import sys
@@ -35,6 +36,7 @@ from trader.config.keys import (
     RUNTIME_HEARTBEAT_INTERVAL_S,
 )
 from trader.config.settings import Settings, load_settings
+from trader.obs import sink_scanner
 from trader.store import (
     DatabaseSettings,
     SqliteGradeRecord,
@@ -61,6 +63,8 @@ from trader_domain.clock_service import OwnedExchangeTime
 from trader_domain.health_wire import CoreHealth
 
 if TYPE_CHECKING:
+    from trader.admin.audit.anchor import AnchorReceipt
+    from trader.admin.audit.verification import VerificationReceipt
     from trader.admin.vault.production import ProductionVault
 
 EXIT_OK: Final = 0
@@ -121,7 +125,7 @@ class JsonLog:
 
     def __init__(self, stream: TextIO) -> None:
         self._stream = stream
-        self._scrubber = PatternScrubber()
+        self._scrubber = PatternScrubber(extra=(sink_scanner.redact_text,))
         self._mask: Callable[[str], str] | None = None
 
     def bind_masker(self, mask: Callable[[str], str] | None) -> None:
@@ -142,6 +146,52 @@ class JsonLog:
         line = json.dumps(record, ensure_ascii=True, separators=(",", ":"))
         self._stream.write(line + "\n")
         self._stream.flush()
+
+    def emit_chain_anchor(
+        self, verified: "VerificationReceipt", anchor: "AnchorReceipt"
+    ) -> dict[str, str | int | bool]:
+        """Emit only validated public chain/anchor fields; never arbitrary diagnostic text."""
+        from trader.admin.audit.anchor import AnchorReceipt  # noqa: PLC0415 -- Typed public receipt.
+        from trader.admin.audit.verification import VerificationReceipt  # noqa: PLC0415
+
+        if type(verified) is not VerificationReceipt or type(anchor) is not AnchorReceipt:
+            raise ValueError("AUDIT_ANCHOR_OUTPUT_RECORD_REFUSED")
+        verified.__post_init__()
+        if (
+            anchor.database_name != verified.head.database_name
+            or type(anchor.sequence) is not int
+            or anchor.sequence < verified.head.sequence
+            or any(
+                type(digest) is not str or re.fullmatch(r"[0-9a-f]{64}", digest) is None
+                for digest in (anchor.row_hash, anchor.file_sha256)
+            )
+            or (
+                anchor.sequence == verified.head.sequence
+                and anchor.row_hash != verified.head.row_hash
+            )
+        ):
+            raise ValueError("AUDIT_ANCHOR_OUTPUT_FIELDS_REFUSED")
+        fields: dict[str, str | int | bool] = {
+            "database_name": verified.head.database_name,
+            "verified_sequence": verified.head.sequence,
+            "verified_hash": verified.head.row_hash,
+            "anchored_sequence": anchor.sequence,
+            "anchored_hash": anchor.row_hash,
+            "anchor_file_sha256": anchor.file_sha256,
+            "verified_utc_ns": verified.verified_utc_ns,
+            "verification_full": verified.full,
+        }
+        line = json.dumps(
+            {"event": "CHAIN_ANCHOR", **fields}, ensure_ascii=True, separators=(",", ":")
+        )
+        try:
+            count = self._stream.write(line + "\n")
+            if type(count) is not int or count != len(line) + 1:
+                raise OSError("AUDIT_ANCHOR_OUTPUT_FAILED")  # noqa: TRY301 -- Fixed failure boundary.
+            self._stream.flush()
+        except Exception:  # noqa: BLE001 -- Sanitize stream failures without their original text.
+            raise OSError("AUDIT_ANCHOR_OUTPUT_FAILED") from None
+        return fields
 
 
 @dataclass(slots=True, repr=False)

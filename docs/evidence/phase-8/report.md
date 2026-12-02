@@ -7,6 +7,19 @@ Its own source, integration and acceptance evidence remains required. Native Pha
 
 ## Current work and exit evidence, 2026-12-02
 
+The actual private-tree consumer is now source bfa2b5600872e26773e9117170f7692540608566.
+Its exact affected Linux diagnostics DIAG-P8-GROK-FIXTURE-BFA2-XB/XA each passed32,
+with no skips/deselections and clean unchanged source. The earlier cc893 diagnostic
+remains23PASS/10FAIL; its successful workflow carrier1/12 was reused unchanged.
+The closed Grok native DATA case was adopted on current tools with atomic
+before-hash/readback and saved old bytes; canonical adoption SHA256
+632bf5cd4b74cc563697719f46552bbe34f2eb8af685fe9e9d74e9dfb631ad18.
+Native test3 stage/measurement has not yet run. The actual local Ollama backend
+consumer was built at c5bed125b7cbeee5fb9b2e94febfd8d2a92d73c3, with two close-lifetime
+findings under repair; actual readiness/version/limits production is still absent
+and startup remains HELD. Prepared Kimi/Copilot source91da00a8fe was returned and
+joined by P9 at6581880a9a; it grants no execution profile.
+
 Actual Linux build BUILD-P8-CLI5-E0DB completed on December 2 from clean
 e0db57c99f09c850bdffd0ef3c30c5639916803b, using the existing common builder
 and one owned offline x86 container. Grok1.0.52, Kimi2.1.1, Copilot1.0.95,
@@ -93,9 +106,10 @@ A is `2ac2fd3834766132be4eea067f91ce84a6c682198ecd60df4f7e207d60a4f5e6`.
 binds that component evidence. The optional builder action emits decode facts
 before publication; default bundle bytes, manifest provenance and runtime flags
 are preserved. The retained real wrapper/platform/decoded inputs total
-209,487,171 bytes; approved input delivery and actual vendor-payload decoding
-remain OPEN. Small-vector success grants no vendor execution, installed tree,
-public Grok approval or phase acceptance.
+209,487,171 bytes. The later BUILD-P8-CLI5-E0DB operation above completed actual
+vendor-payload decoding and produced the Linux bundle. The earlier component
+qualification remains bound to its original vector; neither result grants vendor
+execution, installed tree, public Grok approval or phase acceptance.
 
 The closed public-input delivery candidate is source d9cb419eb5cd, with the
 test-only transport repair on4d8bd5f149d2. Its34 Gate controls passed onAD5;
@@ -107,8 +121,9 @@ Source/evidence review is CLOSED0. The bounded patches were returned to P6 for
 composition with its current browser/IMAGE workflow; no live tool was overwritten.
 The canonical return is grok-public-input-f9a2-20261202/combined-return.json,
 SHA256982799976ac12c195f009c04694f26d7d7f8c19478b1af3d0d0bc59b49643736.
-Actual vendor209MB decoding, required A coverage and final-carrier qualification
-remain OPEN.
+Actual vendor209MB decoding subsequently completed in BUILD-P8-CLI5-E0DB.
+The delivery candidate's original qualification scope remains separate; final-carrier
+qualification and native/runtime acceptance stay OPEN.
 
 The independent private-installer carrier `21e81f977279` composes the released
 f512 hunks, the closed review.v2 literal and current source pins. Its complete

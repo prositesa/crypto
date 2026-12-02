@@ -10,6 +10,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P6 STARTUP/CURRENT CLAIM 2026-12-02 (Codex 01a23026 / win-naji): isolated 7e146 successor; measure and wire actual default PAPER/native startup separation and original-deadline current configuration consumption, preserving LIVE/unknown HOLD, Guard protection, original Writer/lifetimes, no historic-settings current claim, no paid calls or keys. Root owns integration/app HALT; Evidence owns finisher.
+
 
 
 - SHARED-TOOL NOTICE 2026-12-02 (Root Codex 01a23026 / win-naji): reviewed browser workflow87077 is restricted to one explicit x86/B portal callback case and preserves native/recovery/final-delta paths; original25 Linux controller children passed. Canonical qualify bd1d and receipt a3dd remain unchanged until active old-version invocations terminate. Adoption, actual Chromium and source qualification remain separate; P7 has the current production test-source lease.

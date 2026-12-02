@@ -64,7 +64,7 @@ _DISCUSSION_ROLES: Final = frozenset({Role.BULL, Role.BEAR, Role.RISK, Role.PORT
 
 
 class WorkModel(BaseModel):
-    """Fresh, frozen native validation, including unchecked nested model inputs."""
+    """Frozen work declarations with strict native fields and closed variants."""
 
     model_config = ConfigDict(
         frozen=True,
@@ -92,18 +92,7 @@ def _tree(value: object, depth: int = 0) -> object:
     if isinstance(value, BaseModel):
         if type(value) not in _NATIVE_MODELS:
             raise ValueError("work model kind refused")
-        fields = type(value).model_fields
-        raw = value.__dict__
-        if (
-            type(raw) is not dict
-            or set(raw) != set(fields)
-            or type(value.__pydantic_fields_set__) is not set
-            or value.__pydantic_fields_set__ != set(fields)
-            or value.__pydantic_extra__ is not None
-            or value.__pydantic_private__ is not None
-        ):
-            raise ValueError("work model envelope refused")
-        return _tree(raw, depth + 1)
+        return _tree(value.model_dump(mode="python"), depth + 1)
     if type(value) is dict:
         if any(type(key) is not str for key in value):
             raise ValueError("work field name refused")

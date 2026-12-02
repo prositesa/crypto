@@ -472,13 +472,20 @@ class CallBudget:
     def reserve(self, record: AiDispatchRecordV2) -> AiDispatchRecordV2: ...
 
     @overload
+    def reserve(self, record: AiDispatchRecordV3) -> AiDispatchRecordV3: ...
+
+    @overload
     def reserve(self, record: NativeAiDispatch) -> NativeAiDispatch: ...
 
     def reserve(self, record: NativeAiDispatch) -> NativeAiDispatch:
-        if type(record) not in {AiDispatchRecord, AiDispatchRecordV2}:
+        if type(record) not in {AiDispatchRecord, AiDispatchRecordV2, AiDispatchRecordV3}:
             raise ValueError("NATIVE_DISPATCH_REQUIRED")
         held = read_entry(JournalEntry.seal(GENESIS_HASH, record).line()).record
-        if type(held) is not AiDispatchRecord and type(held) is not AiDispatchRecordV2:
+        if (
+            type(held) is not AiDispatchRecord
+            and type(held) is not AiDispatchRecordV2
+            and type(held) is not AiDispatchRecordV3
+        ):
             raise ValueError("NATIVE_DISPATCH_REQUIRED")
         now = self._now()
         if held.at_utc_ns > now or held.deadline_utc_ns < now:

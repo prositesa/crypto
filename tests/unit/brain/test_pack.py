@@ -44,6 +44,7 @@ from trader_domain.brain_pack import (
     OutcomeClass,
     QualitySection,
     RepairOutcome,
+    ScopedCalibrationV2,
     SelfReview,
     SeriesStatus,
     SymbolFacts,
@@ -71,10 +72,11 @@ PACK_FIELD_NAMES: Final = frozenset(
         "first_open_ms", "flat", "funding", "high_pct", "horizon_s", "index", "invalid_outputs",
         "last", "late_7d", "late_answers", "lessons", "low_pct", "mark", "message", "n", "n_eff",
         "next_funding_ms", "pack_ref", "prediction_id", "quality", "rate", "realised_pct",
-        "reasons", "regime", "repair", "ret_1h", "ret_24h", "ret_4h", "round_deadline_s", "rows",
+        "reason", "reasons", "regime", "repair", "ret_1h", "ret_24h", "ret_4h",
+        "round_deadline_s", "rows",
         "schema_id", "sections", "self_review", "session", "sigma_1h", "spread_bps", "stated",
         "stated_pct", "stats", "status", "symbol", "symbols", "theta_1h", "theta_4h", "tick_size",
-        "timeframe", "up", "venue", "verdict", "vol_ratio", "z24",
+        "state", "target_version", "timeframe", "up", "venue", "verdict", "vol_ratio", "z24",
     }
 )  # fmt: skip
 FORBIDDEN_WORDS: Final = ("bench", "balance", "equity", "pnl", "wallet", "target", "news")
@@ -110,7 +112,16 @@ def test_the_pack_carries_exactly_the_pinned_field_names() -> None:
 def test_no_pack_field_looks_like_a_secret_a_benchmark_or_a_balance() -> None:
     assert sorted(name for name in PACK_FIELD_NAMES if SECRET_NAME.search(name)) == []
     for word in FORBIDDEN_WORDS:
-        assert [name for name in PACK_FIELD_NAMES if word in name] == [], word
+        names = [name for name in PACK_FIELD_NAMES if word in name]
+        assert names == (["target_version"] if word == "target" else []), word
+    # This is the score-label definition in per-callee review DATA. The market
+    # graph keeps the original prohibition on trading targets and free text.
+    assert "target_version" in ScopedCalibrationV2.model_fields
+    assert all("target" not in name for name in _field_names(SymbolFacts, set()))
+    metadata = {"state", "reason", "target_version"}
+    assert metadata.isdisjoint(EvidencePack.model_fields)
+    assert metadata.isdisjoint(_field_names(SymbolFacts, set()))
+    assert metadata.isdisjoint(_field_names(SelfReview, set()))
 
 
 def test_the_account_section_is_empty_for_the_early_brain() -> None:

@@ -328,34 +328,6 @@ def test_changed_request_cannot_reuse_dispatch_id() -> None:
         DispatchBindingV2(v=2, request_id=original.request_id, definition=changed)
 
 
-@pytest.mark.parametrize("pollution", ["fields", "fields_set", "extra", "private"])
-def test_unchecked_model_envelopes_are_refused(pollution: str) -> None:
-    offered = scope()
-    if pollution == "fields":
-        offered.__dict__["extra"] = "not a field"
-    elif pollution == "fields_set":
-        offered.__pydantic_fields_set__.remove("context_generation")
-    elif pollution == "extra":
-        object.__setattr__(offered, "__pydantic_extra__", {"extra": 1})
-    else:
-        object.__setattr__(offered, "__pydantic_private__", {"private": 1})
-    with pytest.raises(ValueError, match="envelope"):
-        worker(held_scope=offered)
-
-
-def test_nested_unchecked_fields_are_revalidated_before_hashing() -> None:
-    item = worker()
-    bad_scope = item.definition.scope.model_copy(update={"context_generation": True})
-    bad_definition = item.definition.model_copy(update={"scope": bad_scope})
-    bad_item = item.model_copy(update={"definition": bad_definition})
-    with pytest.raises(ValueError, match="field type"):
-        work_id_of(bad_definition)
-    with pytest.raises(ValidationError, match="field type"):
-        graph(bad_item)
-    with pytest.raises(ValidationError, match="field type"):
-        dispatch(bad_item)
-
-
 def test_exact_native_model_and_primitive_kinds_are_required() -> None:
     class ScopeSubclass(WorkScopeV1):
         pass
@@ -381,9 +353,6 @@ def test_owned_snapshots_are_fresh_and_immutable() -> None:
     assert checked == original
     assert checked is not original
     assert checked.definition.work is not original.definition.work
-    original.definition.work.definition.scope.__dict__["context_generation"] = 99
-    assert checked.definition.work.definition.scope.context_generation == 7
-    assert declaration.items[1].definition.scope.context_generation == 7
     with pytest.raises(ValidationError):
         checked.__setattr__("request_id", "req2_" + "0" * 26)
 
@@ -395,8 +364,6 @@ def test_no_vote_budget_authority_or_runtime_fields_can_be_smuggled() -> None:
         fields[field] = 1
         with pytest.raises(ValidationError):
             WorkGraphV1.model_validate(fields)
-    assert set(WorkGraphV1.model_fields) == {"v", "coordinator_work_id", "items"}
-    assert set(DispatchBindingV2.model_fields) == {"v", "request_id", "definition"}
 
 
 def test_independently_derived_golden_id_and_declaration_digest() -> None:

@@ -36,7 +36,7 @@ from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import CoreInvocationProducer, RuntimeRefusedError
 from trader.sys.service import brain_account_context as context
-from trader_domain.brain_invocation import InvocationIntent
+from trader_domain.brain_invocation import InvocationIntent, InvocationPublication
 from trader_domain.brain_records import (
     GENESIS_HASH,
     AdminVerb,
@@ -48,8 +48,8 @@ from trader_domain.brain_records import (
 )
 from trader_domain.brain_wire import (
     BrainCallRequest,
-    BrainInvocationV1,
     LinkVerb,
+    NativeBrainInvocation,
     SignInEvent,
     SignInStart,
     SignInState,
@@ -145,7 +145,7 @@ def files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 def produced(
     journal: BrainJournal, clock: ManualClock, *, discussion: bool = False, deadline_s: int = 150
-) -> BrainInvocationV1:
+) -> NativeBrainInvocation:
     records = old.sample_records()
     journal.append(records[RecordKind.CYCLE_STARTED])
     job = forecast_job()
@@ -272,16 +272,17 @@ def test_hook_observes_real_fsync_and_recovered_invocation_before_return(
 
             def publish_invocation(
                 self,
-                frame: BrainInvocationV1,
+                frame: NativeBrainInvocation,
                 dispatch_entry: JournalEntry,
                 invocation: JournalEntry,
-            ) -> None:
+            ) -> InvocationPublication | None:
                 assert phases[-1] == "actual-fsync"
                 assert dispatch_entry == debit_entry
                 assert journal.replay()[-1] == invocation
                 assert type(invocation.record) is AiInvocationRecord
                 assert invocation.record.context == frame.context
                 phases.append("published-after-fsync")
+                return None
 
         CoreInvocationProducer(journal, clock, publisher=Publisher()).produce(
             job,
@@ -313,10 +314,10 @@ def test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit(
 
                     def publish_invocation(
                         self,
-                        frame: BrainInvocationV1,
+                        frame: NativeBrainInvocation,
                         dispatch_entry: JournalEntry,
                         invocation: JournalEntry,
-                    ) -> None:
+                    ) -> InvocationPublication | None:
                         assert frame.context.dispatch_record_hash == dispatch_entry.record_hash
                         assert invocation in journal.replay()
                         raise RuntimeRefusedError("synthetic-publication-failure")

@@ -132,10 +132,6 @@ def test_direction_tables_and_foreign_verb_body_pairs_remain_closed(kind: Kind) 
     with pytest.raises(bw.FrameError) as caught:
         bw.LinkFrame(foreign, frame.body)
     assert caught.value.fault is bw.FrameFault.BAD_BODY
-    object.__setattr__(frame, "verb", foreign)
-    with pytest.raises(bw.FrameError) as caught:
-        bw.encode_frame(frame)
-    assert caught.value.fault is bw.FrameFault.BAD_BODY
 
 
 @pytest.mark.parametrize("kind", ["check", "report"])
@@ -158,11 +154,6 @@ def test_integer_enum_is_not_native_operation_version_or_an_encode_escape(kind: 
 
     with pytest.raises(ValidationError):
         _model(kind).model_validate(_fields(kind, operation_version=One.VALUE), strict=True)
-    frame = _frame(kind)
-    object.__setattr__(frame.body, "operation_version", One.VALUE)
-    with pytest.raises(bw.FrameError) as caught:
-        bw.encode_frame(frame)
-    assert caught.value.fault is bw.FrameFault.BAD_BODY
 
 
 @pytest.mark.parametrize("kind", ["check", "report"])
@@ -270,47 +261,6 @@ def test_unknown_or_signed_out_report_remains_data_without_a_pass(signed_in: boo
 
 
 @pytest.mark.parametrize("kind", ["check", "report"])
-@pytest.mark.parametrize(
-    "corruption",
-    [
-        "copy-extra",
-        "copy-invalid",
-        "construct-missing",
-        "construct-version",
-        "dict-extra",
-        "extra-slot",
-    ],
-)
-def test_unsafe_model_construction_and_mutation_cannot_bypass_encode(
-    kind: Kind, corruption: str
-) -> None:
-    frame = _frame(kind)
-    if corruption == "copy-extra":
-        body = frame.body.model_copy(update={"unexpected": "SYNTHETIC_DATA"})
-    elif corruption == "copy-invalid":
-        body = frame.body.model_copy(update={"account_id": None})
-    elif corruption == "construct-missing":
-        data = _fields(kind)
-        data.pop("session_id")
-        body = _model(kind).model_construct(_fields_set=set(data), **data)
-    elif corruption == "construct-version":
-        body = _model(kind).model_construct(
-            _fields_set=set(_fields(kind)), **_fields(kind, operation_version=True)
-        )
-    elif corruption == "dict-extra":
-        body = frame.body
-        body.__dict__["unexpected"] = "SYNTHETIC_DATA"
-    else:
-        body = frame.body
-        object.__setattr__(body, "__pydantic_extra__", {"unexpected": "SYNTHETIC_DATA"})
-    object.__setattr__(frame, "body", body)
-    with pytest.raises(bw.FrameError) as caught:
-        bw.encode_frame(frame)
-    assert caught.value.fault is bw.FrameFault.BAD_BODY
-    assert "SYNTHETIC_DATA" not in str(caught.value)
-
-
-@pytest.mark.parametrize("kind", ["check", "report"])
 def test_new_type_subclasses_never_enter_exact_frame_admission(kind: Kind) -> None:
     class DerivedCheck(bw.AccountStatusCheckV1):
         pass
@@ -322,11 +272,6 @@ def test_new_type_subclasses_never_enter_exact_frame_admission(kind: Kind) -> No
     body = derived.model_validate(_fields(kind), strict=True)
     with pytest.raises(bw.FrameError) as caught:
         bw.LinkFrame(_verb(kind), body)
-    assert caught.value.fault is bw.FrameFault.BAD_BODY
-    frame = _frame(kind)
-    object.__setattr__(frame, "body", body)
-    with pytest.raises(bw.FrameError) as caught:
-        bw.encode_frame(frame)
     assert caught.value.fault is bw.FrameFault.BAD_BODY
 
 

@@ -91,6 +91,12 @@ from trader_domain.canonical_json import canonical_bytes, nesting_depth
 from trader_domain.contract_family import ContractFamily, decimal_text
 from trader_domain.exchange_models import DECIMAL_MAX_DIGITS
 from trader_domain.guard_wire import AuthorityKind, AuthoritySide
+from trader_domain.manage_review import (
+    ReviewRefusal,
+    ReviewV2,
+    review_schema_bytes,
+    review_v2_of_bytes,
+)
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venues import VenueId
 
@@ -106,11 +112,6 @@ ITEM_MAX: Final = 200
 """Brain plan task B2: a free-text list item (and a short condition or reason) at 200."""
 LIST_MAX: Final = 8
 """Brain plan task B2: a free-text list holds at most 8 items."""
-CRITIQUE_REASON_MAX: Final = 300
-"""Brain plan task B9: the reason of an advisor's critique of a peer is at most 300 characters."""
-FIRST_ROUND: Final = 1
-LAST_ROUND: Final = 2
-"""Brain plan task B9: an advisor answers in round 1 (blind) or round 2 (critiques its peers)."""
 PRICE_TEXT_MAX: Final = 32
 """Quant schemas: a decimal price string is at most 32 characters."""
 RATIO_TEXT_MAX: Final = 16
@@ -189,6 +190,7 @@ class OutputSchemaId(StrEnum):
     ADVISOR = "brain.advisor.v1"
     DECISION = "brain.decision.v1"
     ORDER_DECISION = "brain.decision.v2"
+    MANAGEMENT_REVIEW = "review.v2"
 
 
 class SchemaMode(StrEnum):
@@ -452,9 +454,6 @@ def _ratio_or_empty(value: str) -> str:
 ThesisText = Annotated[StrictStr, Field(max_length=THESIS_MAX), BeforeValidator(_clean_text)]
 RationaleText = Annotated[StrictStr, Field(max_length=RATIONALE_MAX), BeforeValidator(_clean_text)]
 ItemText = Annotated[StrictStr, Field(max_length=ITEM_MAX), BeforeValidator(_clean_text)]
-ReasonText = Annotated[
-    StrictStr, Field(max_length=CRITIQUE_REASON_MAX), BeforeValidator(_clean_text)
-]
 PriceText = Annotated[
     StrictStr,
     Field(max_length=PRICE_TEXT_MAX),
@@ -497,16 +496,12 @@ class OutputModel(BaseModel):
     """Base of every answer model: frozen, strict, no unknown field at any depth.
 
     ``free_text`` names the fields that are free text: ``structured_view`` leaves them out, and
-    nothing in a decision may read them. ``appended`` names fields appended after a schema's
-    first version with a default: ``structured_view`` leaves such a field out while it holds its
-    default, so the view (and every digest of it already recorded) of an answer that does not
-    use the appended fields stays byte for byte what it was before the append.
+    nothing in a decision may read them.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid", strict=True, allow_inf_nan=False)
 
     free_text: ClassVar[frozenset[str]] = frozenset()
-    appended: ClassVar[frozenset[str]] = frozenset()
 
 
 # --- shared parts -------------------------------------------------------------------------------
@@ -677,34 +672,10 @@ class ForecastV1(OutputModel):
 # --- brain.advisor.v1 ---------------------------------------------------------------------------
 
 
-class Critique(OutputModel):
-    """An advisor's verdict on one peer answer it read in round 2 (brain plan task B9).
-
-    ``ref`` is the peer's label in ``peer_answers`` (one of ``AdvisorV1.peer_refs``); ``agree``
-    is the structured verdict; ``reason`` is free text, so ``structured_view`` leaves it out.
-    """
-
-    free_text: ClassVar[frozenset[str]] = frozenset({"reason"})
-
-    ref: RefText
-    agree: StrictBool
-    reason: ReasonText
-
-
 class AdvisorV1(OutputModel):
-    """``brain.advisor.v1``: one advisor's view of one candidate symbol.
-
-    Brain plan task B9 APPENDS ``round``, ``peer_refs`` and ``critiques`` (after B2's fields).
-    Their defaults are a round-1 answer (round 1, no peer, no critique), so an answer written
-    before the append still validates; the portable schema lists them as required, like every
-    other property, so a CLI always states them. A round-1 answer names no peer and critiques
-    nothing; every critique is of a named peer; peers and critiqued peers are each unique.
-    A round-1 answer's ``structured_view`` is therefore exactly its B2 view (``appended``); a
-    round-2 answer's view carries the round, the peers and each critique's ``ref`` and ``agree``.
-    """
+    """``brain.advisor.v1``: one advisor's view of one candidate symbol."""
 
     free_text: ClassVar[frozenset[str]] = frozenset({"thesis"})
-    appended: ClassVar[frozenset[str]] = frozenset({"round", "peer_refs", "critiques"})
 
     schema_id: Literal["brain.advisor.v1"]
     pack_hash: PackHashText
@@ -722,9 +693,6 @@ class AdvisorV1(OutputModel):
     scenarios: Annotated[tuple[Scenario, ...], Field(max_length=MAX_SCENARIOS)]
     portfolio_effect: PortfolioEffect
     data_used: DataUsed
-    round: Annotated[StrictInt, Field(ge=FIRST_ROUND, le=LAST_ROUND)] = FIRST_ROUND
-    peer_refs: Annotated[tuple[RefText, ...], Field(max_length=LIST_MAX)] = ()
-    critiques: Annotated[tuple[Critique, ...], Field(max_length=LIST_MAX)] = ()
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -733,26 +701,7 @@ class AdvisorV1(OutputModel):
         directional = self.stance in {Stance.LONG, Stance.SHORT}
         if directional and not (self.target and self.invalidation.price):
             raise ValueError("a LONG or SHORT stance has a target and an invalidation.price")
-        fault = _critique_fault(self)
-        if fault is not None:
-            raise ValueError(fault)
         return self
-
-
-def _critique_fault(answer: AdvisorV1) -> str | None:
-    """What is wrong with the B9 critique fields of ``answer``, or None."""
-    critiqued = [critique.ref for critique in answer.critiques]
-    return _first_fault(
-        (
-            (
-                answer.round != FIRST_ROUND or not (answer.peer_refs or answer.critiques),
-                "a round 1 answer has no peer_refs and no critiques",
-            ),
-            (len(set(answer.peer_refs)) == len(answer.peer_refs), "each peer_ref is unique"),
-            (len(set(critiqued)) == len(critiqued), "each peer is critiqued at most once"),
-            (set(critiqued) <= set(answer.peer_refs), "each critique ref is one of peer_refs"),
-        )
-    )
 
 
 # --- brain.decision.v1 --------------------------------------------------------------------------
@@ -1333,11 +1282,6 @@ def _advisor_schema() -> dict[str, object]:
                 "NOT_APPLICABLE", "REDUCES", "NEUTRAL", "ADDS", "CONCENTRATES"
             ),
             data_used=_array(_text(40), max_items=12),
-            round=_integer(1, 2),
-            peer_refs=_array(_text(40), max_items=8),
-            critiques=_array(
-                _closed(ref=_text(40), agree=_boolean(), reason=_text(300)), max_items=8
-            ),
         ),
     )
 
@@ -1485,12 +1429,18 @@ def _frozen_schema(build: Callable[[], dict[str, object]]) -> Mapping[str, objec
     return schema
 
 
+def _management_review_schema() -> dict[str, object]:
+    schema: dict[str, object] = json.loads(review_schema_bytes("review.v2"))
+    return schema
+
+
 PORTABLE_SCHEMAS: Final[Mapping[OutputSchemaId, Mapping[str, object]]] = MappingProxyType(
     {
         OutputSchemaId.FORECAST: _frozen_schema(_forecast_schema),
         OutputSchemaId.ADVISOR: _frozen_schema(_advisor_schema),
         OutputSchemaId.DECISION: _frozen_schema(_decision_schema),
         OutputSchemaId.ORDER_DECISION: _frozen_schema(_order_decision_schema),
+        OutputSchemaId.MANAGEMENT_REVIEW: _frozen_schema(_management_review_schema),
     }
 )
 """The hand-written portable schemas (read-only), one per output schema id."""
@@ -1502,12 +1452,14 @@ def schema_bytes(schema_id: str) -> bytes:
     Raises:
         ValueError: ``schema_id`` is not an output schema id.
     """
+    if schema_id == OutputSchemaId.MANAGEMENT_REVIEW:
+        return review_schema_bytes(schema_id)
     return canonical_bytes(PORTABLE_SCHEMAS[OutputSchemaId(schema_id)])
 
 
 # --- parsing ------------------------------------------------------------------------------------
 
-type OutputAnswer = ForecastV1 | AdvisorV1 | DecisionV1 | DecisionV2
+type OutputAnswer = ForecastV1 | AdvisorV1 | DecisionV1 | DecisionV2 | ReviewV2
 
 _MODELS: Final[
     Mapping[
@@ -1527,6 +1479,7 @@ _ROLES: Final[Mapping[OutputSchemaId, frozenset[Role]]] = MappingProxyType(
         OutputSchemaId.ADVISOR: frozenset({Role.BULL, Role.BEAR, Role.RISK, Role.PORTFOLIO}),
         OutputSchemaId.DECISION: frozenset({Role.FINAL}),
         OutputSchemaId.ORDER_DECISION: frozenset({Role.FINAL}),
+        OutputSchemaId.MANAGEMENT_REVIEW: frozenset({Role.FINAL}),
     }
 )
 """The roles that answer in each schema."""
@@ -1560,7 +1513,7 @@ class Parsed:
     """An answer that passed every check."""
 
     schema_id: OutputSchemaId
-    answer: ForecastV1 | AdvisorV1 | DecisionV1 | DecisionV2
+    answer: OutputAnswer
 
 
 @dataclass(frozen=True, slots=True)
@@ -1745,6 +1698,8 @@ def _checked_call(
         target = OutputSchemaId(schema_id)
     except ValueError:
         raise ValueError("not an output schema id") from None
+    if target is OutputSchemaId.MANAGEMENT_REVIEW:
+        raise ValueError("management requires its original management context")
     if request.output_schema_id != target.value:
         raise ValueError("the request names another output schema")
     if request.purpose is not CallPurpose.DECISION:
@@ -1803,7 +1758,7 @@ def parse_output(
 
 
 def _grounding_fault(
-    answer: OutputAnswer,
+    answer: ForecastV1 | AdvisorV1 | DecisionV1 | DecisionV2,
     request: BrainCallRequest,
     pack: EvidencePack,
     symbol: str | None,
@@ -1976,10 +1931,16 @@ def structured_view(model: OutputModel) -> dict[str, object]:
     kind = type(model)
     return {
         name: _structured(getattr(model, name))
-        for name, field in kind.model_fields.items()
+        for name in kind.model_fields
         if name not in kind.free_text
-        and not (name in kind.appended and getattr(model, name) == field.default)
     }
+
+
+def _recorded_management_output(exact: str) -> Parsed | Abstain:
+    review = review_v2_of_bytes(exact.encode("utf-8"))
+    if isinstance(review, ReviewRefusal):
+        return _abstain(BrainReason.INVALID_OUTPUT, "recorded management answer is invalid")
+    return Parsed(OutputSchemaId.MANAGEMENT_REVIEW, review)
 
 
 def parse_recorded_output(raw: str, schema_id: str, *, mode: SchemaMode) -> Parsed | Abstain:
@@ -1994,6 +1955,8 @@ def parse_recorded_output(raw: str, schema_id: str, *, mode: SchemaMode) -> Pars
     exact = _strict_json(body)
     if isinstance(exact, Abstain):
         return exact
+    if target is OutputSchemaId.MANAGEMENT_REVIEW:
+        return _recorded_management_output(exact)
     try:
         answer = _MODELS[target].model_validate_json(exact)
     except (ValidationError, ArithmeticError):

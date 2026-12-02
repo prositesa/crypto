@@ -52,6 +52,7 @@ when the registry is built, so a wrong default cannot ship.
 
 import ipaddress
 import re
+from dataclasses import replace
 from decimal import Decimal
 from enum import StrEnum
 from types import MappingProxyType
@@ -90,6 +91,16 @@ from trader_domain.clock import (
 from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import MarginType
 from trader_domain.key_model import ExchangeKeyModel
+from trader_domain.manage_params import (
+    KEY_BE_R,
+    KEY_BTC_SHOCK_BE,
+    KEY_FUNDING_TAU_S,
+    KEY_TRADFI_WEEKEND_HOLD,
+    KEY_TRAIL_ACTIVATE_R,
+    KEY_TRAIL_M,
+    MANAGE_FIXED_FLAGS,
+    MANAGE_PARAM_SPECS,
+)
 from trader_domain.market_models import StreamHost
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_limits import (
@@ -3020,6 +3031,76 @@ PHASE_5_PAPER_KEYS: Final[tuple[AnyKey, ...]] = (
 )
 
 
+_P11_MANAGE: Final = "AR-P-11; Phase 10-11 plan OP15/OP16 and its closing amendment"
+_MANAGE_SPECS: Final = MappingProxyType({spec.name: spec for spec in MANAGE_PARAM_SPECS})
+
+
+def _manage_parameter_check(name: str) -> ValueCheck:
+    """Reuse the original ParamSpec grid for a strict Decimal or whole-second key."""
+    spec = _MANAGE_SPECS[name]
+
+    def check(value: object) -> str | None:
+        if isinstance(value, Decimal):
+            number = value
+        elif isinstance(value, int) and not isinstance(value, bool):
+            number = Decimal(value)
+        else:
+            return "management parameter requires its native numeric type"
+        if not spec.contains(number):
+            return "management parameter is outside its original ParamSpec grid or bounds"
+        return None
+
+    return check
+
+
+def _manage_decimal_key(name: str) -> Key[Decimal]:
+    spec = _MANAGE_SPECS[name]
+    return replace(
+        decimal_key(
+            name,
+            default=spec.default,
+            ge=spec.lo,
+            le=spec.hi,
+            source=_P11_MANAGE,
+        ),
+        check=_manage_parameter_check(name),
+    )
+
+
+MANAGE_BE_R: Final = _manage_decimal_key(KEY_BE_R)
+MANAGE_FUNDING_TAU_S: Final = replace(
+    int_key(
+        KEY_FUNDING_TAU_S,
+        default=int(_MANAGE_SPECS[KEY_FUNDING_TAU_S].default),
+        ge=int(_MANAGE_SPECS[KEY_FUNDING_TAU_S].lo),
+        le=int(_MANAGE_SPECS[KEY_FUNDING_TAU_S].hi),
+        source=_P11_MANAGE,
+    ),
+    check=_manage_parameter_check(KEY_FUNDING_TAU_S),
+)
+MANAGE_TRAIL_ACTIVATE_R: Final = _manage_decimal_key(KEY_TRAIL_ACTIVATE_R)
+MANAGE_TRAIL_M: Final = _manage_decimal_key(KEY_TRAIL_M)
+MANAGE_TRADFI_WEEKEND_HOLD: Final = bool_key(
+    KEY_TRADFI_WEEKEND_HOLD,
+    default=MANAGE_FIXED_FLAGS[KEY_TRADFI_WEEKEND_HOLD],
+    source=_P11_MANAGE,
+)
+MANAGE_BTC_SHOCK_BE: Final = bool_key(
+    KEY_BTC_SHOCK_BE,
+    default=MANAGE_FIXED_FLAGS[KEY_BTC_SHOCK_BE],
+    source=_P11_MANAGE,
+)
+PHASE_11_MANAGE_KEYS: Final[tuple[AnyKey, ...]] = (
+    MANAGE_BE_R,
+    MANAGE_FUNDING_TAU_S,
+    MANAGE_TRAIL_ACTIVATE_R,
+    MANAGE_TRAIL_M,
+    MANAGE_TRADFI_WEEKEND_HOLD,
+    MANAGE_BTC_SHOCK_BE,
+)
+"""Only the four sourced ParamSpecs and two flags; seven numeric policies stay L0 constants."""
+
+
 REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *STEP_1B_KEYS,
     *PHASE_2_KEYS,
@@ -3045,6 +3126,7 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *SETTLEMENT_KEYS,
     *LINUX_SERVICE_KEYS,
     *BRAIN_KEYS,
+    *PHASE_11_MANAGE_KEYS,
 )
 
 

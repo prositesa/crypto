@@ -49,6 +49,9 @@ from trader_domain.clock import NS_PER_S
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.learn_adapt import ParamValue
 from trader_domain.manage_params import (
+    KEY_BTC_SHOCK_BE,
+    KEY_TRADFI_WEEKEND_HOLD,
+    MANAGE_FIXED_FLAGS,
     break_even_spec,
     funding_policy,
     session_policy,
@@ -109,6 +112,8 @@ def _check_inputs(
     expiry_close_ns: object,
     tradfi_session: object,
     exchange_trail: object,
+    tradfi_weekend_hold: object,
+    btc_shock_be: object,
 ) -> None:
     if not isinstance(decision, DecisionV1):
         raise TypeError("the decision is a DecisionV1")
@@ -120,6 +125,8 @@ def _check_inputs(
         raise TypeError("the expiry close is an int of nanoseconds or None")
     if not isinstance(tradfi_session, bool) or not isinstance(exchange_trail, bool):
         raise TypeError("tradfi_session and exchange_trail are bools")
+    if not isinstance(tradfi_weekend_hold, bool) or not isinstance(btc_shock_be, bool):
+        raise TypeError("tradfi_weekend_hold and btc_shock_be are bools")
 
 
 def _ladder_refusal(
@@ -184,6 +191,8 @@ def entry_exit_profile(  # noqa: PLR0913 - the plan's inputs of a profile fixed 
     expiry_close_ns: int | None = None,
     tradfi_session: bool = False,
     exchange_trail: bool = True,
+    tradfi_weekend_hold: bool = MANAGE_FIXED_FLAGS[KEY_TRADFI_WEEKEND_HOLD],
+    btc_shock_be: bool = MANAGE_FIXED_FLAGS[KEY_BTC_SHOCK_BE],
 ) -> ExitProfile | EntryRefusal:
     """OP15: the ExitProfile fixed at entry from ``decision`` and the ACTUAL first fill
     (``fill_price``, ``fill_quantity``, ``fill_side``), with the policies built from the
@@ -194,7 +203,15 @@ def entry_exit_profile(  # noqa: PLR0913 - the plan's inputs of a profile fixed 
         ValueError: a fill price or quantity not above zero, or management values the
             ``manage_params`` builders refuse.
     """
-    _check_inputs(decision, fill_side, expiry_close_ns, tradfi_session, exchange_trail)
+    _check_inputs(
+        decision,
+        fill_side,
+        expiry_close_ns,
+        tradfi_session,
+        exchange_trail,
+        tradfi_weekend_hold,
+        btc_shock_be,
+    )
     fill = _fill_number(fill_price, "the fill price")
     quantity = _fill_number(fill_quantity, "the fill quantity")
     break_even = break_even_spec(values)
@@ -223,5 +240,6 @@ def entry_exit_profile(  # noqa: PLR0913 - the plan's inputs of a profile fixed 
             hard_hold_ns=decision.horizon.max_hold_min * NS_PER_MIN, expiry_close_ns=expiry_close_ns
         ),
         funding=funding,
-        session=session_policy() if tradfi_session else None,
+        session=session_policy(weekend_hold=tradfi_weekend_hold) if tradfi_session else None,
+        btc_shock_be=btc_shock_be,
     )

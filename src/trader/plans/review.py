@@ -10,22 +10,43 @@ The injected store atomically persists snapshots/outboxes before external calls.
 It is an adapter to the existing E4 journal, never another database implementation.
 """
 
+from __future__ import annotations
+
 import asyncio
 from copy import deepcopy
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from fractions import Fraction
-from typing import Protocol
+from typing import Annotated, Protocol
 
-from pydantic import TypeAdapter
+from pydantic import Field, TypeAdapter
 
 from trader_domain.canonical_json import content_id
 from trader_domain.clock import NS_PER_S
 from trader_domain.manage_eval import hard_deadline, r_multiple
 from trader_domain.manage_vocab import ExitProfile, ManageState, ReviewDirective
+from trader_domain.management_horizon import ManagementOperationHorizonV1
 from trader_domain.risk_intent import MAX_REF_CHARS, RiskBook, TradeRef
 from trader_domain.risk_money import FundingModel
 from trader_domain.venues import InstrumentKey
+
+def _absent_horizon(value: object) -> bool:
+    return value is None
+
+
+def _batch_deadline(batch: ReviewBatch) -> None:
+    if batch.operation_horizon is None:
+        if type(batch.deadline_ns) is not int:
+            raise ValueError("a legacy batch requires its exchange deadline")
+        _whole(batch.deadline_ns, "batch deadline")
+        if batch.deadline_ns <= batch.created_ns:
+            raise ValueError("a legacy batch requires a future exchange deadline")
+    elif (
+        type(batch.operation_horizon) is not ManagementOperationHorizonV1
+        or batch.deadline_ns is not None
+    ):
+        raise ValueError("V2 uses only its original native horizon, no exchange deadline")
+
 
 SHA256_HEX_CHARS = 64
 DAY_NS = 86_400 * NS_PER_S
@@ -122,13 +143,16 @@ class ReviewBatch:
     wake_reasons: tuple[tuple[ReviewWake, ...], ...]
     purpose: ReviewPurpose
     created_ns: int
-    deadline_ns: int
+    deadline_ns: int | None
+    operation_horizon: Annotated[
+        ManagementOperationHorizonV1 | None, Field(exclude_if=_absent_horizon)
+    ] = None
 
     def __post_init__(self) -> None:
         _reference(self.batch_ref)
         _whole(self.created_ns, "batch time")
-        _whole(self.deadline_ns, "batch deadline")
-        if self.deadline_ns <= self.created_ns or not self.positions:
+        _batch_deadline(self)
+        if not self.positions:
             raise ValueError("a batch needs positions and a future deadline")
         if type(self.purpose) is not ReviewPurpose or type(self.positions) is not tuple:
             raise TypeError("native review purpose and positions tuple required")
@@ -163,13 +187,14 @@ class PreparedReview:
     request_ref: str
     pack_ref: str
     pack_sha256: str
-    deadline_ns: int
+    deadline_ns: int | None
 
     def __post_init__(self) -> None:
         for value in (self.batch_ref, self.request_ref, self.pack_ref):
             _reference(value)
         _digest(self.pack_sha256)
-        _whole(self.deadline_ns, "prepared deadline")
+        if self.deadline_ns is not None:
+            _whole(self.deadline_ns, "prepared deadline")
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -367,12 +392,16 @@ class ReviewDue:
         store: ReviewQueueStore,
         interval_ns: int,
         max_per_day: int,
-        timeout_ns: int,
+        timeout_ns: int | None,
     ) -> None:
-        for value in (interval_ns, max_per_day, timeout_ns):
+        for value in (interval_ns, max_per_day):
             _whole(value, "review configuration")
             if value == 0:
                 raise ValueError("review configuration must be positive")
+        if timeout_ns is not None:
+            _whole(timeout_ns, "legacy response budget")
+            if timeout_ns == 0:
+                raise ValueError("legacy response budget must be positive")
         self._clock = clock
         self._store = store
         self._interval_ns = interval_ns
@@ -427,69 +456,105 @@ class ReviewDue:
         _whole(sequence, "source sequence")
         async with self._lock:
             state, expected, now = self._load()
-            if sequence <= state.source_sequence:
-                return
-            if position.state.fill_ns > now:
-                raise ValueError("a review position has a future fill")
-            key = self._key(position)
-            old = next((s for s in state.slots if self._key(s.position) == key), None)
-            if old is not None and (
-                position.key != old.position.key
-                or position.profile != old.position.profile
-                or position.funding_model is not old.position.funding_model
-            ):
-                raise ValueError("review observes the same frozen entry profile and model")
-            if old is not None and (
-                position.state.fill_ns != old.position.state.fill_ns
-                or position.state.hard_deadline_ns > old.position.state.hard_deadline_ns
-            ):
-                raise ValueError("review cannot change entry time or extend the hard deadline")
-            if old is not None and position.state.state_ver < old.position.state.state_ver:
-                raise ValueError("position state version regressed")
-            slots = [s for s in state.slots if self._key(s.position) != key]
-            if not position.closed:
-                slot = (
-                    replace(old, position=position)
-                    if old is not None
-                    else _Slot(position=position, last_review_ns=position.state.fill_ns)
-                )
-                if old is None and position.fast_entry:
-                    slot = replace(slot, wakes=(ReviewWake.FIRST_FILL,), last_event_ns=now)
-                for price, reason, threshold in (
-                    (position.state.best_mark, ReviewWake.MFE, MFE_WAKE_R),
-                    (position.state.worst_mark, ReviewWake.MAE, MAE_WAKE_R),
-                ):
-                    value = r_multiple(position.profile, price)
-                    crossed = value >= threshold if reason is ReviewWake.MFE else value <= threshold
-                    before_price = (
-                        (
-                            old.position.state.best_mark
-                            if reason is ReviewWake.MFE
-                            else old.position.state.worst_mark
-                        )
-                        if old is not None
-                        else None
-                    )
-                    before = (
-                        r_multiple(position.profile, before_price)
-                        if before_price is not None
-                        else None
-                    )
-                    first_cross = before is None or (
-                        before < threshold if reason is ReviewWake.MFE else before > threshold
-                    )
-                    if crossed and first_cross:
-                        slot = self._wake(slot, reason, now)
-                slots.append(slot)
-            self._save(
-                replace(
-                    state,
-                    slots=tuple(sorted(slots, key=lambda s: self._key(s.position))),
-                    source_sequence=sequence,
-                ),
-                expected,
-                now,
+            updated = self._observed(state, position, sequence, now)
+            if updated is not state:
+                self._save(updated, expected, now)
+
+    def _observed(
+        self, state: ReviewQueueState, position: ReviewPosition, sequence: int, now: int
+    ) -> ReviewQueueState:
+        """The SAME transition, callable inside an original DB-only Writer callback."""
+        if sequence <= state.source_sequence:
+            return state
+        if position.state.fill_ns > now:
+            raise ValueError("a review position has a future fill")
+        key = self._key(position)
+        old = next((s for s in state.slots if self._key(s.position) == key), None)
+        if old is not None and (
+            position.key != old.position.key
+            or position.profile != old.position.profile
+            or position.funding_model is not old.position.funding_model
+        ):
+            raise ValueError("review observes the same frozen entry profile and model")
+        if old is not None and (
+            position.state.fill_ns != old.position.state.fill_ns
+            or position.state.hard_deadline_ns > old.position.state.hard_deadline_ns
+        ):
+            raise ValueError("review cannot change entry time or extend the hard deadline")
+        if old is not None and position.state.state_ver < old.position.state.state_ver:
+            raise ValueError("position state version regressed")
+        slots = [s for s in state.slots if self._key(s.position) != key]
+        if not position.closed:
+            slot = (
+                replace(old, position=position)
+                if old is not None
+                else _Slot(position=position, last_review_ns=position.state.fill_ns)
             )
+            if old is None and position.fast_entry:
+                slot = replace(slot, wakes=(ReviewWake.FIRST_FILL,), last_event_ns=now)
+            for price, reason, threshold in (
+                (position.state.best_mark, ReviewWake.MFE, MFE_WAKE_R),
+                (position.state.worst_mark, ReviewWake.MAE, MAE_WAKE_R),
+            ):
+                value = r_multiple(position.profile, price)
+                crossed = value >= threshold if reason is ReviewWake.MFE else value <= threshold
+                before_price = (
+                    (
+                        old.position.state.best_mark
+                        if reason is ReviewWake.MFE
+                        else old.position.state.worst_mark
+                    )
+                    if old is not None
+                    else None
+                )
+                before = (
+                    r_multiple(position.profile, before_price) if before_price is not None else None
+                )
+                first_cross = before is None or (
+                    before < threshold if reason is ReviewWake.MFE else before > threshold
+                )
+                if crossed and first_cross:
+                    slot = self._wake(slot, reason, now)
+            slots.append(slot)
+        return replace(
+            state,
+            slots=tuple(sorted(slots, key=lambda s: self._key(s.position))),
+            source_sequence=sequence,
+        )
+
+    def _expire_management(
+        self, state: ReviewQueueState, *, monotonic_ns: int, boot_id: str, time_namespace: str
+    ) -> ReviewQueueState:
+        """Only actual native-domain facts retire V2, never either UTC clock."""
+        pending: list[_Pending] = []
+        for item in state.pending:
+            horizon = item.batch.operation_horizon
+            if horizon is not None and (
+                (boot_id, time_namespace) == (horizon.boot_id, horizon.time_namespace)
+                and monotonic_ns >= horizon.deadline_mono_ns
+            ):
+                state = self._miss(state, item.batch, "NO_REVIEW_REPLY")
+            else:
+                pending.append(item)
+        return replace(state, pending=tuple(pending))
+
+    def _complete_management(
+        self, state: ReviewQueueState, batch: ReviewBatch, prepared: PreparedReview
+    ) -> ReviewQueueState:
+        """Pure reservation transition; native composition verifies its real receipt.
+
+        This grants no financial action and never synthesizes a legacy reply.
+        Only the original Core Writer may persist a V2 completion after checking
+        normalized P9 delivery and its actual same-FULL intake/effect record.
+        """
+        self._bound(batch, prepared)
+        if batch.operation_horizon is None:
+            raise ReviewUnavailableError("native completion requires its original horizon")
+        return replace(
+            state,
+            pending=tuple(row for row in state.pending if row.batch.batch_ref != batch.batch_ref),
+            missed_books=tuple(book for book in state.missed_books if book is not batch.book),
+        )
 
     async def notice(
         self, book: RiskBook, trade_ref: str, reason: ReviewWake, *, sequence: int
@@ -527,7 +592,13 @@ class ReviewDue:
             state, alerts=(*state.alerts, alert), missed_books=(*state.missed_books, batch.book)
         )
 
-    def _book_batch(self, state: ReviewQueueState, book: RiskBook, now: int) -> ReviewBatch:
+    def _book_batch(
+        self,
+        state: ReviewQueueState,
+        book: RiskBook,
+        now: int,
+        operation_horizon: ManagementOperationHorizonV1 | None = None,
+    ) -> ReviewBatch:
         """One batch of every open position of ``book``, its FIRST_FILL entries at the HEAD."""
         book_slots = sorted(
             (s for s in state.slots if s.position.book is book),
@@ -554,6 +625,13 @@ class ReviewDue:
                 ],
             },
         )
+        if operation_horizon is None and self._timeout_ns is None:
+            raise ReviewUnavailableError("original response horizon is unavailable")
+        deadline = None
+        if operation_horizon is None:
+            if self._timeout_ns is None:
+                raise ReviewUnavailableError("original response horizon is unavailable")
+            deadline = now + self._timeout_ns
         return ReviewBatch(
             batch_ref=ref,
             book=book,
@@ -563,17 +641,27 @@ class ReviewDue:
             if any(ReviewWake.FIRST_FILL in s.wakes for s in book_slots)
             else ReviewPurpose.MANAGE,
             created_ns=now,
-            deadline_ns=now + self._timeout_ns,
+            deadline_ns=deadline,
+            operation_horizon=operation_horizon,
         )
 
     def _begin(
-        self, state: ReviewQueueState, now: int
+        self,
+        state: ReviewQueueState,
+        now: int,
+        operation_horizon: ManagementOperationHorizonV1 | None = None,
     ) -> tuple[ReviewQueueState, ReviewBatch | None]:
         pending: list[_Pending] = []
         for item in state.pending:
+            if item.batch.operation_horizon is not None:
+                # Only an actual same-domain native measurement may retire V2.
+                pending.append(item)
+                continue
             deadline = (
                 item.prepared.deadline_ns if item.prepared is not None else item.batch.deadline_ns
             )
+            if deadline is None:
+                raise ValueError("legacy reservation deadline missing")
             if now >= deadline:
                 state = self._miss(state, item.batch, "NO_REVIEW_REPLY")
             else:
@@ -610,7 +698,7 @@ class ReviewDue:
             ),
         )
         book = chosen.position.book
-        batch = self._book_batch(state, book, now)
+        batch = self._book_batch(state, book, now, operation_horizon)
         # FAST_REVIEW before MANAGE (OP17, CallBudget order): a MANAGE batch never takes the
         # units still needed by FIRST_FILL entries waiting behind their own book's call in flight.
         held = (
@@ -629,7 +717,9 @@ class ReviewDue:
             # first missed cycle of each one gets its own alert (_miss latches it per book).
             state = self._miss(state, batch, "REVIEW_QUOTA")
             for other in sorted({s.position.book for s in due} - {book}, key=lambda b: b.value):
-                state = self._miss(state, self._book_batch(state, other, now), "REVIEW_QUOTA")
+                state = self._miss(
+                    state, self._book_batch(state, other, now, operation_horizon), "REVIEW_QUOTA"
+                )
             return state, None
         state = replace(
             state,
@@ -691,6 +781,8 @@ class ReviewDue:
             raise
         async with self._lock:
             state, expected, now = self._load()
+            if prepared.deadline_ns is None:
+                raise ReviewUnavailableError("V2 completion requires its native owner")
             if now >= prepared.deadline_ns:
                 state = self._miss(state, batch, "NO_REVIEW_REPLY")
                 self._save(
@@ -772,8 +864,15 @@ class ReviewDue:
         if type(prepared) is not PreparedReview:
             raise TypeError("native PreparedReview required")
         prepared = replace(prepared)
+        if prepared.batch_ref != batch.batch_ref:
+            raise ValueError("prepared review belongs to another batch")
+        if batch.operation_horizon is not None:
+            if prepared.deadline_ns is not None:
+                raise ValueError("V2 prepared metadata has no exchange expiry")
+            return prepared
         if (
-            prepared.batch_ref != batch.batch_ref
+            prepared.deadline_ns is None
+            or batch.deadline_ns is None
             or not batch.created_ns < prepared.deadline_ns <= batch.deadline_ns
         ):
             raise ValueError("prepared review does not bind this batch and deadline")
@@ -858,6 +957,8 @@ class ReviewDue:
         state = replace(
             state, pending=tuple(p for p in state.pending if p.batch.batch_ref != batch.batch_ref)
         )
+        if prepared.deadline_ns is None:
+            raise ReviewUnavailableError("V2 completion requires its native owner")
         if reply is None or now >= prepared.deadline_ns:
             return self._miss(state, batch, "NO_REVIEW_REPLY")
         captured = {p.trade_ref: p for p in batch.positions}
@@ -916,6 +1017,7 @@ class ReviewDue:
                 eligible = (
                     current is not None
                     and current.state.state_ver == delivery.answer.state_ver
+                    and delivery.prepared.deadline_ns is not None
                     and now < delivery.prepared.deadline_ns
                 )
             if eligible:

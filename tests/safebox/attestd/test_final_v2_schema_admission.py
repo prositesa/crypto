@@ -38,7 +38,9 @@ def test_decision_v2_stays_final_only(kind: wire.CallKind | RunKind) -> None:
     request = replace(
         with_schema(schema_id, schema_bytes(schema_id).decode("ascii")),
         kind=kind,
-        role="FINAL" if kind is RunKind.PROBE else kind.value,
+        role=(
+            "FINAL" if kind is RunKind.PROBE else "BULL" if kind is RunKind.ADVISOR else kind.value
+        ),
     )
     decoded = decode_call(encode_call(request))
     with pytest.raises(ProtocolError, match="not listed"):

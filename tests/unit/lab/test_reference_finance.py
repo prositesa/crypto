@@ -496,13 +496,17 @@ def test_financial_prefix_allocation_refuses_before_another_actual_engine_effect
             ((event,),), (AddressedCase(event_order_key(event), operands),)
         )
     assert caught.value.completed == ()
-    for snapshot in caught.value.finance:
-        assert snapshot.boundary_limit == 1
-        assert len(snapshot.boundaries) == 1
-        assert snapshot.boundaries[0].kind == "BOOK_BOUNDARY"
-        assert snapshot.engine.frame == finance.books[0].frame
-        assert snapshot.engine.trade_sequence is None
-        assert not snapshot.engine.fills
+    base, stress = caught.value.finance
+    assert base.boundary_limit == 1
+    assert len(base.boundaries) == 1
+    assert base.boundaries[0].kind == "BOOK_BOUNDARY"
+    assert base.engine.frame == finance.books[0].frame
+    assert base.engine.trade_sequence is None
+    assert not base.engine.fills
+    assert stress.boundary_limit == 1
+    assert not stress.boundaries
+    assert stress.engine.frame is None
+    assert not stress.engine.fills
 
 
 def test_failure_after_real_observation_retains_that_actual_prefix_and_original_error(

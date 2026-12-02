@@ -104,6 +104,9 @@ class WorkerRequest(LabModel):
     mode: BacktestMode
     reference_risk_fraction: RawDecimal | None
     resources: ResourceAdmission
+    max_financial_boundaries: PositiveBound | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def _descriptors_and_deadlines(self) -> Self:

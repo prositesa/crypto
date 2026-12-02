@@ -141,6 +141,7 @@ def descriptors(
                 mode=BacktestMode.REFERENCE,
                 reference_risk_fraction=Decimal(value.parameters[0].value),
                 resources=admission(),
+                max_financial_boundaries=None if value.finance_wire is None else 32,
             ),
             read_fd,
         )
@@ -295,6 +296,36 @@ def test_actual_financial_worker_output_crosses_the_bounded_production_pipe_deco
         assert capture.output_bound
         assert capture.output == output
         assert not capture.errors
+
+
+def test_raw_source_allocation_is_distinct_from_the_actual_joint_financial_call_allocation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(worker_module, "observe_resources", observations)
+    value, _ = financial_packet()
+    with descriptors(tmp_path, value) as (original, _):
+        request = original.model_copy(update={"max_financial_boundaries": 1})
+        output = run_worker(request, ManualClock(0), lambda: False)
+    assert output.status == "ERROR"
+    assert output.error_type == "ValueError"
+    assert output.recipe_verified
+    assert output.finance_wire is not None
+    snapshots = TypeAdapter(tuple[ReferenceFinanceSnapshot, ...]).validate_json(
+        output.finance_wire, strict=True
+    )
+    assert sum(len(snapshot.boundaries) for snapshot in snapshots) == 1
+    with descriptors(tmp_path, value) as (request, _):
+        legacy = request.model_copy(update={"max_financial_boundaries": None})
+        output = run_worker(legacy, ManualClock(0), lambda: False)
+    assert output.status == "INCOMPLETE"
+    assert b'"max_financial_boundaries"' not in legacy.canonical_bytes()
+    assert output.finance_wire is not None
+    snapshots = TypeAdapter(tuple[ReferenceFinanceSnapshot, ...]).validate_json(
+        output.finance_wire, strict=True
+    )
+    assert all(
+        snapshot.boundary_limit is None and not snapshot.boundaries for snapshot in snapshots
+    )
 
 
 @pytest.mark.parametrize("stop", ["cancel", "mono", "utc", "error"])

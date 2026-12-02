@@ -10,6 +10,7 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
+from pydantic import TypeAdapter
 
 from tests.unit.config.support import valid_bootstrap
 from tests.unit.risk.engine_support import entry_case, on_book
@@ -17,6 +18,7 @@ from tests.unit.risk.test_engine_evaluate import _world
 from tests.unit.service.test_management_settings import _selected_settings
 from tests.unit.service.test_paper_brain_authority import published_authorities
 from trader.config import build_settings
+from trader.sys.service import management_entry, management_entry_capture
 from trader.sys.service.management_entry import (
     capture_management_entry,
     decode_management_entry,
@@ -81,6 +83,41 @@ def _accepted(
         stop["trigger_price"] = decision.stop.price
         intent = TradeIntent.model_validate_json(canonical_bytes(document), strict=True)
         return intent, (decision, decision_entry, final_entry)
+
+
+def test_capture_leaf_reexports_keep_identity_and_legacy_canonical_origin(tmp_path: Path) -> None:
+    assert (
+        management_entry.AcceptedManagementEntries
+        is management_entry_capture.AcceptedManagementEntries
+    )
+    assert (
+        management_entry.NativeManagementEntryOrigin
+        is management_entry_capture.NativeManagementEntryOrigin
+    )
+    assert (
+        management_entry.capture_management_entry
+        is management_entry_capture.capture_management_entry
+    )
+    assert (
+        management_entry.management_entry_bytes is management_entry_capture.management_entry_bytes
+    )
+    assert (
+        management_entry.decode_management_entry is management_entry_capture.decode_management_entry
+    )
+    intent, accepted = _accepted(tmp_path)
+    origin = capture_management_entry(_selected_settings(), intent, accepted)
+    # The legacy v1 field image is also the generic native dataclass JSON plus
+    # its existing format tag. No class/module metadata belongs in those bytes.
+    fields = loads_strict(
+        TypeAdapter(management_entry_capture.NativeManagementEntryOrigin).dump_json(origin)
+    )
+    assert isinstance(fields, dict)
+    legacy = canonical_bytes({"format": "trader.native-management-entry-origin.v1", **fields})
+    assert management_entry_bytes(origin) == legacy
+    restored = management_entry_capture.decode_management_entry(legacy)
+    assert type(restored) is management_entry.NativeManagementEntryOrigin
+    assert management_entry_capture.management_entry_bytes(restored) == legacy
+    assert decode_management_entry(legacy) == restored
 
 
 def test_origin_keeps_six_explicit_entry_values_and_original_references(tmp_path: Path) -> None:

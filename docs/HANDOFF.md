@@ -15,7 +15,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- P11 ENTRY CAPTURE/CLAIM 2026-12-03 (p11_native_manager_owner / Codex ef34 / win-naji): isolated codex/p11-entry-capture-leaf-ef34 from Root4a6 owns new service/management_entry_capture.py, only unchanged DATA extraction/reexports in management_entry.py and one existing test_management_entry control. Preserve the actual single class/codec, Settings selection and V2/V3 provenance; no firstfill/current-cut/recovery/collector or paper_plans behavior change. Static only, no tests/Linux/SSH/native or new packets; Root handles SAME review and P9's actual accepted-prefix/current-settings factory remains OPEN.
+- P11 ENTRY CAPTURE/READY 2026-12-03 (p11_native_manager_owner / Codex ef34 / win-naji): codex/p11-entry-capture-leaf-ef34 on Root4a6 owns only management_entry_capture.py extraction, management_entry.py reexports and one legacy alias/canonical control. Exact AST parity: 6 moved definitions, 4 constants and 8 remaining composition definitions; paper_plans byte unchanged; Ruff/format3 and strict mypy4 PASS. No tests/Linux/native run. Same class/codec/Settings selection and V2/V3 provenance retained; __module__ now names the new leaf, persisted JSON unchanged and no management pickle consumer found. Root handles SAME review; P9 actual accepted-prefix/current Settings/profile/factory remains OPEN.
 
 - LIVE-RECORDER RELEASE 2026-12-02: head b1cb32e991 is on main via PR278. Shared manifest installs start-public-market.sh and live.json before the reload that retires combined live and starts live-binance, live-bybit, and live-okx. trader-vps is not stopped.
 

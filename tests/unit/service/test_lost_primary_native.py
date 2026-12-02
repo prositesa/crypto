@@ -19,8 +19,10 @@ from tests.safebox.gate.fakes import BOOT_A, BOOT_B, FakeClock, own_id
 from tests.safebox.guard import support
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.adapters.binance.test_recon_reads import LISTING, sent
+from tests.unit.execution.test_reservations_handoff import HandoffRig, HandoffSource, clock_config
 from tests.unit.recon.test_primary_recovery import OneWayGate
 from tests.unit.recon.test_recon_fakebinance import Corrected
+from tests.unit.risk.test_engine_evaluate import RELEASE
 from tests.unit.service.lost_primary_guard_support import GuardExchange, prelisten, signed_baseline
 from tests.unit.service.test_app import settings_at
 from tests.unit.service.test_order_records import commit_created, compose_records
@@ -30,6 +32,7 @@ from trader.adapters.binance.recon_reads import BinanceReconReads
 from trader.admin.ctl.clock_service import _OwnedExchangeTime
 from trader.config import keys
 from trader.recon.recon import Recon, ReconKeys
+from trader.risk.engine import RiskEngine
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditHead, AuditLog
 from trader.store.connection import ReaderConnection
@@ -45,6 +48,7 @@ from trader.store.repos.recon_runtime import NativeReconRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service.brain_account_context import ContextIdentity
 from trader.sys.service.recon_runtime import NativeLocalStateSource, NativeReconHeldError
+from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeReadOpener
 from trader.sys.venues.registry import RetainedAccountReader
 from trader_domain.canonical_json import canonical_bytes
@@ -55,6 +59,7 @@ from trader_domain.guard_wire import GateOutcome, encode
 from trader_domain.recon_model import ReadSet, ReconLocalState, protection_join
 from trader_domain.recovered_primary import PrimaryRecoveryError, RecoveredPrimary
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_reservations import empty_ledger
 from trader_domain.venue_models import VenueFill, VenueReadClockReceipt, VenueScope
 from trader_domain.venues import InstrumentKey, VenueId
 from trader_safebox.gate.journal import Journal, WriteAction, WriteKey, WriteState
@@ -157,7 +162,7 @@ class ModeUnavailableGate(OneWayGate):
 
 
 @pytest.mark.parametrize("mode", ["account", "scoped-original", "scoped-transition"])
-def test_account_recovery_keeps_distinct_venue_order_when_client_id_is_reused(  # noqa: PLR0915 -- One native TX1 and independent venue observations.
+def test_account_recovery_keeps_distinct_venue_order_when_client_id_is_reused(  # noqa: C901, PLR0915 -- One native TX1, recovery and reopened owner lifecycle.
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mode: str
 ) -> None:
     """A durable BTC dispatch cannot hide a different ETH order of the same account."""
@@ -368,20 +373,39 @@ def test_account_recovery_keeps_distinct_venue_order_when_client_id_is_reused(  
         reopened = ExecutionStoreRuntime(ManualClock(stamp), journal_timeout_ms=wait_ms)
         try:
             reopened.open_writer(core_database_settings(directory), wait_for_dead_holder=True)
-            machine = OrderMachineRepository(
-                reopened.core_writer, boot_id=BOOT_B, timeout_ms=wait_ms, settle_window_ns=SETTLE_NS
+            world_data = risk.world
+            financial = DurableRiskPublication(
+                reopened.core_writer,
+                states=(world_data.state,),
+                ledgers=(empty_ledger(RiskBook.LIVE),),
+                clock_config=replace(clock_config(world_data), clock=reopened.clock),
             )
-            inventory = NativeReconRepository(
-                reopened.intents, machine, timeout_ms=wait_ms
-            ).inventory(book, account, digest)
-            ((order_id, response),) = expected
-            assert any(
-                item.order.key == InstrumentKey(ContractVenue.USD_M, "ETHUSDT")
-                and item.order.order_id == order_id
-                and item.origin == "ORIGINAL_PRIMARY"
-                and item.original_response == response
-                for item in inventory.recovered
+            assert financial.repository.financial_digest() == digest
+            engine = RiskEngine(
+                financial.repository,
+                HandoffSource(world_data, financial.repository),
+                release_sha256=RELEASE,
             )
+            resumed = HandoffRig(reopened, financial, engine, world_data)
+
+            async def read_reopened() -> None:
+                async with compose_records(settings, resumed, evaluate=False) as current:
+                    repository = NativeReconRepository(
+                        reopened.intents, current.records._machine, timeout_ms=wait_ms
+                    )
+                    inventory = await asyncio.to_thread(repository.inventory, book, account, digest)
+                    ((order_id, response),) = expected
+                    assert any(
+                        item.order.key == InstrumentKey(ContractVenue.USD_M, "ETHUSDT")
+                        and item.order.order_id == order_id
+                        and item.origin == "ORIGINAL_PRIMARY"
+                        and item.original_response == response
+                        for item in inventory.recovered
+                    )
+
+            asyncio.run(read_reopened())
+            assert financial.is_durable()
+            assert financial.repository.financial_digest() == digest
         finally:
             reopened.close()
 

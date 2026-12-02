@@ -43,6 +43,9 @@ Count = Annotated[StrictInt, Field(ge=0, le=INT64_MAX)]
 Sequence = Annotated[StrictInt, Field(ge=1, le=INT64_MAX)]
 Share = Annotated[Decimal, Field(ge=0, le=1, allow_inf_nan=False)]
 _PLAIN_REFERENCE = TypeAdapter(Ref)
+_NativeEvidenceRef = Annotated[StrictStr, Field(min_length=1, max_length=200)]
+_NATIVE_EVIDENCE_REFERENCE = TypeAdapter(_NativeEvidenceRef)
+_STRATEGY_REFERENCE: TypeAdapter[str] = TypeAdapter(Ref | StrategyVersionId)
 
 
 class PromotionModel(BaseModel):
@@ -87,13 +90,19 @@ class SourceKind(StrEnum):
 
 class SourceReference(PromotionModel):
     kind: SourceKind
-    artifact_id: Ref | StrategyVersionId
+    artifact_id: Ref | StrategyVersionId | _NativeEvidenceRef
     audit_sequence: Sequence
     payload_sha256: Sha256
 
     @model_validator(mode="after")
     def _artifact(self) -> Self:
-        if self.kind is not SourceKind.STRATEGY:
+        if self.kind in (SourceKind.PAPER_GATE, SourceKind.OBSERVE, SourceKind.SHADOW):
+            # Original P13 artifact IDs are opaque bounded strings, including
+            # native @/#/slash coordinates. This does not relax generic refs.
+            _NATIVE_EVIDENCE_REFERENCE.validate_python(self.artifact_id, strict=True)
+        elif self.kind is SourceKind.STRATEGY:
+            _STRATEGY_REFERENCE.validate_python(self.artifact_id, strict=True)
+        else:
             _PLAIN_REFERENCE.validate_python(self.artifact_id, strict=True)
         return self
 
@@ -229,8 +238,11 @@ class PromotionState(PromotionModel):
     stage: Stage
     stage_entered_ns: Count
     policy_ref: Ref
-    allocation_applied: Share
-    alloc_policy_in_force: AllocationPolicy
+    # New zero-order LAB/OBSERVE assignments use explicit absence. PAPER/SHADOW's
+    # relative book factor is independent of any account-budget cap. Existing
+    # records keep their exact supplied values and canonical member set.
+    allocation_applied: Share | None
+    alloc_policy_in_force: AllocationPolicy | None
     persistence_count: Count = 0
     previous_counted_ns: Count | None = None
     last_demotion_ns: Count | None = None
@@ -243,6 +255,10 @@ class PromotionState(PromotionModel):
             raise ValueError("PROMOTION_NONLIVE_SUBSTATE_REFUSED")
         if self.stage in LIVE_TIERS and self.sub_state is None:
             raise ValueError("PROMOTION_LIVE_SUBSTATE_REQUIRED")
+        if self.stage in LIVE_TIERS and (
+            self.allocation_applied is None or self.alloc_policy_in_force is None
+        ):
+            raise ValueError("PROMOTION_LIVE_ALLOCATION_REQUIRED")
         if self.last_demotion_ns is not None and self.last_demotion_ns < max(
             (pin.demoted_at_ns for pin in self.pins), default=0
         ):

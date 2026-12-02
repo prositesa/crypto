@@ -785,6 +785,15 @@ class PromotionRepository:
             PromotionRepository._participant_decisions(snapshot, decision)
 
     @staticmethod
+    def _held_allocation_refusal(before: PromotionState, after: PromotionState) -> str | None:
+        old_share, new_share = before.allocation_applied, after.allocation_applied
+        if old_share is None or new_share is None:
+            return (
+                None if old_share == new_share else "PROMOTION_HELD_PARTICIPANT_ALLOCATION_UNKNOWN"
+            )
+        return "PROMOTION_HELD_PARTICIPANT_ALLOCATION_RAISED" if new_share > old_share else None
+
+    @staticmethod
     def _participant_decisions(
         snapshot: PromotionSnapshot, decision: PromotionBundleDecision
     ) -> None:
@@ -806,10 +815,10 @@ class PromotionRepository:
                 raise PromotionStoreError("PROMOTION_PARTICIPANT_UPWARD_REQUIRES_OWN_GATE")
             if old_stage is not new_stage and change.verdict is not DeskVerdict.DEMOTE:
                 raise PromotionStoreError("PROMOTION_PARTICIPANT_DEMOTION_VERDICT_REQUIRED")
-            if change.verdict in (DeskVerdict.HOLD, DeskVerdict.REJECT) and (
-                change.state.allocation_applied > before.state.allocation_applied
-            ):
-                raise PromotionStoreError("PROMOTION_HELD_PARTICIPANT_ALLOCATION_RAISED")
+            if change.verdict in (DeskVerdict.HOLD, DeskVerdict.REJECT):
+                refusal = PromotionRepository._held_allocation_refusal(before.state, change.state)
+                if refusal is not None:
+                    raise PromotionStoreError(refusal)
             if decision.record.verdict in (
                 DeskVerdict.HOLD,
                 DeskVerdict.REJECT,

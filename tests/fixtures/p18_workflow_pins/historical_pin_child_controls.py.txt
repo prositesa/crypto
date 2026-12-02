@@ -10,7 +10,7 @@ import runpy
 import sys
 
 PARENT_CONTROLLER_SHA256 = "f37df4ca9f8cabd79ba6dfad83d4229cfb80d80604ad02df87b9a623c9004421"
-CHILD_SHA256 = "cce22c686eeec6f7c6a211f47434c5061b39e80d4a032a2351541dc534cab084"
+CHILD_SHA256 = "8ff51d878c88a54c7768ded64bfd84551561e19f7b53f4019228487cbde216aa"
 TARGET = "src/trader/sys/service/paper_plans.py"
 PRODUCT = "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685"
 EXPECTED = "6c2937dad17110b6048c4aecf99ffcc47fd566e989bac2954866749d147d2c2f"
@@ -18,6 +18,19 @@ CONTEXTS = (
     (985, ("current_open_position_cash_recovery", "source_sha256")),
     (1607, ("current_time_calibration", "static", "source_sha256")),
     (1645, ("current_time_calibration", "source_review", "product_and_test_hashes")),
+)
+RUNTIME_TARGET = "src/trader/sys/service/paper_runtime.py"
+RUNTIME_EXPECTED = "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad"
+RUNTIME_CONTEXTS = (
+    (1609, ("current_time_calibration", "static", "source_sha256")),
+    (1647, ("current_time_calibration", "source_review", "product_and_test_hashes")),
+)
+
+SERVICE_TARGET = "src/trader/sys/service/paper_service.py"
+SERVICE_EXPECTED = "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51"
+SERVICE_CONTEXTS = (
+    (1610, ("current_time_calibration", "static", "source_sha256")),
+    (1648, ("current_time_calibration", "source_review", "product_and_test_hashes")),
 )
 
 
@@ -123,6 +136,105 @@ def controls(repo: Path, subject: Path, original_controls: Path) -> None:
         for note in state["notes"]
     )
     assert all(note.startswith("CLOSED_P5_EVIDENCE ") for note in state["notes"])
+    source_controls(
+        namespace, subject, repo, read_object, loops, RUNTIME_TARGET, RUNTIME_EXPECTED, RUNTIME_CONTEXTS
+    )
+    source_controls(
+        namespace, subject, repo, read_object, loops, SERVICE_TARGET, SERVICE_EXPECTED, SERVICE_CONTEXTS
+    )
+
+
+def source_controls(namespace, subject, repo, read_object, loops, target, expected, contexts):
+    """Keep the two original product fields historical, never current-file pins."""
+    ledger_path = "docs/evidence/phase-5/exit-evidence.json"
+    protected = namespace["PROTECTED_NAME"]
+    calls = []
+
+    def read_runtime(head, path):
+        assert protected.search(path) is None, "protected path reached Git reader"
+        calls.append((head, path))
+        return read_object(head, path)
+
+    raw = read_runtime(namespace["P5_PUBLICATION_HEAD"], ledger_path)
+    ledger = json.loads(raw)
+    assert ledger["product_head"] == PRODUCT
+    actual_source = read_runtime(PRODUCT, target)
+    assert hashlib.sha256(actual_source).hexdigest() == expected
+    classify = namespace["verified_p5_ledger_pins"]
+    pins = classify(ledger_path, raw, read_runtime)
+    for line, fields in contexts:
+        node = ledger
+        for field in fields:
+            node = node[field]
+        assert node[target] == expected
+        assert (
+            f'"{target}": "{expected}"'
+            in raw.decode().splitlines()[line - 1]
+        )
+        assert pins[line, target] == expected
+        changed = copy.deepcopy(ledger)
+        node = changed
+        for field in fields:
+            node = node[field]
+        node[target] = "0" * 64
+        assert classify(
+            ledger_path, (json.dumps(changed, indent=2) + "\n").encode(), read_runtime
+        ) == {}
+        node["deploy/router/bootstrap.toml"] = node.pop(target)
+        assert classify(
+            ledger_path, (json.dumps(changed, indent=2) + "\n").encode(), read_runtime
+        ) == {}
+    assert classify(ledger_path, raw + b"\n", read_runtime) == {}
+
+    def wrong_source_bytes(head, path):
+        value = read_runtime(head, path)
+        return value + b"\nchanged original product source\n" if path == target else value
+
+    assert classify(ledger_path, raw, wrong_source_bytes) == {}
+    before = list(calls)
+    assert classify("deploy/router/bootstrap.toml", raw, read_runtime) == {}
+    assert calls == before
+
+    # Execute the same original 5b loop: only these two published ledger lines
+    # qualify, while an active test's stale pin still produces a refusal.
+    changed_digest = hashlib.sha256(actual_source + b"\nactive product delta\n").hexdigest()
+    common = {
+        **namespace,
+        "wt": str(repo),
+        "stale_of": {expected: target},
+        "current": {changed_digest},
+        "changed_sha": {target: changed_digest},
+        "archived_valid": None,
+        "hex64": re.compile(r"(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])"),
+    }
+    state = {
+        **common,
+        "tracked": {ledger_path},
+        "blob": {ledger_path: raw}.__getitem__,
+        "notes": [],
+        "failures": [],
+    }
+    code = compile(ast.Module(body=loops, type_ignores=[]), str(subject), "exec")
+    exec(code, state)
+    assert state["failures"] == []
+    assert len(state["notes"]) == 2
+    assert all(
+        any(f"{ledger_path}:{line}:" in note for line, _fields in contexts)
+        for note in state["notes"]
+    )
+    assert all(note.startswith("CLOSED_P5_EVIDENCE ") for note in state["notes"])
+    active_consumer = "tests/unit/service/test_active_product_pin.py"
+    active = {
+        **common,
+        "tracked": {active_consumer},
+        "blob": {active_consumer: f'RUNTIME_SHA256 = "{expected}"\n'.encode()}.__getitem__,
+        "notes": [],
+        "failures": [],
+    }
+    exec(code, active)
+    assert active["notes"] == []
+    assert len(active["failures"]) == 1
+    assert active["failures"][0].startswith(f"stale pin {active_consumer}:1:")
 
 
 if __name__ == "__main__":
@@ -131,4 +243,4 @@ if __name__ == "__main__":
             "usage: historical_pin_child_controls.py PUBLIC_REPO CHILD_SUBJECT ORIGINAL_PARENT_CONTROLLER"
         )
     controls(Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]))
-    print("P17_HISTORICAL_THREE_PIN_CHILD_CONTROLS GREEN; workflow-only, not phase acceptance")
+    print("P12_HISTORICAL_SEVEN_PIN_CHILD_CONTROLS GREEN; workflow-only, not phase acceptance")

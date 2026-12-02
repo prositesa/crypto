@@ -11,6 +11,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURES = ROOT / "tests" / "fixtures" / "p19_workflow_guards"
+CURRENT_POWER_CONTEXT_SHA256 = "0af7dae09001455c99e44ccfa3ebc854e5a650fc975818899109a392ea633d38"
 PARENT_SHA256 = "6cedb73034ad9f1bf496e9630d4db8035b8f2298de8446de1452fa6d1dca5b45"
 CHILD_SHA256 = "69232669e399a60df26188faa4f3efd6b22ca3c0aa69d21a4f59a93572f3b8bc"
 PRIOR_R6_SHA256 = "63ce5c752e14f5774a77d9906ca8a8da572e7bbc7b7d0db0f17cf061c7ed8851"
@@ -250,3 +251,30 @@ def test_current_p12_controls_also_hold_on_same_combined_child(
         row = (values,) if isinstance(names, str) else values
         kwargs.update(zip(arguments, row, strict=True))
     function(**kwargs)
+
+
+def test_current_extracted_power_reason_set_remains_symbolic(oracles: OracleSet) -> None:
+    """Frozen 35b context resolves every requested key through its verified frontier."""
+    raw = (FIXTURES / "actual_power_35b_sources.json").read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == CURRENT_POWER_CONTEXT_SHA256
+    modules = cast("dict[str, str | None]", json.loads(raw)["module_map"])
+    source = modules["tests.unit.sys.power.test_power_start"]
+    assert source is not None
+    consulted: list[str] = []
+    unresolved: list[str] = []
+
+    def read_module(module: str) -> str | None:
+        consulted.append(module)
+        if module not in modules:
+            unresolved.append(module)
+            raise AssertionError(
+                f"unresolved frozen35b module {module!r}; resolve its original Git candidates"
+            )
+        return modules[module]
+
+    path = "tests/unit/sys/power/test_power_start.py"
+    compile(source, path, "exec", dont_inherit=True)
+    findings = cast("Callable[..., list[str]]", oracles[1]["findings"])
+    actual = findings(source, path, read_module=read_module)
+    assert not unresolved, (unresolved, consulted)
+    assert actual == [], (actual, consulted)

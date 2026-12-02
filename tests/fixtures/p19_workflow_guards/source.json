@@ -33,7 +33,8 @@
     "self_oracle_cost_a17.py.txt": "7a693906ffe30e7c5c93813efe18943735559a345e02524e30e8d974e93bcbfd",
     "self_oracle_origin_122e.py.txt": "7834d8ac72fd509ad5532d067c368d59e7d2b440ccb957330f6fc256d182b811",
     "self_oracle_replay_a17.py.txt": "5ce4883da6f395b205748e9695d06163bb803e7aeacf485078ec7eeb81d76c1a",
-    "vulnerable_guard.py.txt": "f9519a7ba4e4edda50ac2bc220bdb23d6e4179703b23a6305093398cb101de66"
+    "vulnerable_guard.py.txt": "f9519a7ba4e4edda50ac2bc220bdb23d6e4179703b23a6305093398cb101de66",
+    "actual_power_35b_sources.json": "0af7dae09001455c99e44ccfa3ebc854e5a650fc975818899109a392ea633d38"
   },
   "inherited_history": {
     "old_parent_1fd3": "Windows AST selfcheck RED parametrize; actual Linux B54PASS/2FAIL; never relabeled",
@@ -48,12 +49,12 @@
   "product_tests": "UNRUN",
   "p12_controls": 31,
   "controller_path": "tests/unit/scaffold/test_p19_oracle_controller.py",
-  "controller_sha256": "755867ec2b9130b1d9c7d29af111fd6849d5a593de082cf554e0621bc9cf892b",
+  "controller_sha256": "8ea560c9bf53c35d0043bf554371298455dddd528143d92c0b86a831d41699cd",
   "p12_internal_selfcheck": "PASS155_STATIC_ONLY",
   "candidate_internal_selfcheck": "PASS155_STATIC_ONLY",
   "prior_r2_sha256": "341af8a4350b9fd435f13af1365f14ac5e09bef947b9d576be4f6e8026b469ba",
   "controller_parent": "e0d452f1bc4e41d46b28c0ad5ef4b15e9942f2cf",
-  "combined_controller_cases": 276,
+  "combined_controller_cases": 277,
   "prior_r3_sha256": "be0358e7a81e4edd206e2682d34706fc57c05d724b4bb1de4ee2119333ec07f7",
   "prior_r4_sha256": "581927be0a0c818449b329c1e5a53c5692598389e406b7e530474f22b2a593ee",
   "actual_stop_reproduction": "STATIC_PASS_1_TO_0_EXPECTATION_UNCHANGED",
@@ -66,5 +67,67 @@
   "prior_r6_sha256": "63ce5c752e14f5774a77d9906ca8a8da572e7bbc7b7d0db0f17cf061c7ed8851",
   "source_review": "C0_R7_FC89_AND_COMBINED69232669_FINITE_AST_SCOPE_STATIC_ONLY",
   "p12_final_module_context_sha256": "fce147ca58b41a24d420baf4933f562d5d501246168a88e47110d132687e5907",
-  "p12_final_span_provenance_sha256": "00e9d3b81e017d1f84715989f72a300c516e7cba6bf6c8351ed54693f346b33f"
+  "p12_final_span_provenance_sha256": "00e9d3b81e017d1f84715989f72a300c516e7cba6bf6c8351ed54693f346b33f",
+  "current_extracted_power_context": {
+    "owner_packet_sha256": "52b789f093ecbbb737a53346582daf882b40c3367774be1a094cfd085b5aa19d",
+    "frozen_head": "35b63eaf3776d05e91eba8e8a0510e0758a555fc",
+    "fixture_file": "actual_power_35b_sources.json",
+    "fixture_sha256": "0af7dae09001455c99e44ccfa3ebc854e5a650fc975818899109a392ea633d38",
+    "modules": [
+      {
+        "read_module_key": "tests.unit.sys.power.test_power_start",
+        "path": "tests/unit/sys/power/test_power_start.py",
+        "git_blob": "b41c327073d23b55a664273d78ddb2a339e45cf9",
+        "sha256": "a8cd62dc331326f9239c8e8cb6261c9bb3810fe6ee766114e6e12751f5ad6cc7",
+        "bytes": 52131
+      },
+      {
+        "read_module_key": "trader.sys.power.power_start",
+        "path": "src/trader/sys/power/power_start.py",
+        "git_blob": "dbe523e2cf0ede20efef4785a7b99f77fe640203",
+        "sha256": "936407524684ae6afad188cc85246e7590b3fc4465570370971f8fcea5ead67f",
+        "bytes": 19019
+      },
+      {
+        "read_module_key": "trader.sys.power.restart",
+        "path": "src/trader/sys/power/restart.py",
+        "git_blob": "bff962bf6ff51b4033d7847d8667aa4a2382b118",
+        "sha256": "6522d04e646a09b500cc2e4715f12f5495661eaf51a5db749268b3977a1b7b30",
+        "bytes": 2824
+      },
+      {
+        "read_module_key": "trader_domain.power_evidence",
+        "path": "src/trader_domain/power_evidence.py",
+        "git_blob": "d1b4b6356e32b65bddb954f721dcea03865403c6",
+        "sha256": "202a4a738c1043f765f69ecb8004265a90e5524f8b38a7c6d22af60aeb74f343",
+        "bytes": 5454
+      }
+    ],
+    "primary_observation": {
+      "test": "test_the_reason_set_is_closed_and_partitioned_by_step",
+      "path": "tests/unit/sys/power/test_power_start.py",
+      "line": 1017,
+      "actual_live_cb734_finding": "unpinned subject constant trader.sys.power.power_start.STOP_REASONS in fixture/row/oracle",
+      "expected_combined_oracle_finding": [],
+      "reason": "The own symbolic string Enum class, closed finite frozenset constants and legacy explicit reexports were extracted without changing their definitions. This is not a name waiver or runtime counterfeit fence."
+    },
+    "behavior": "UNRUN on candidate692; old live cb734 finding remains attached to original35b pre-gate source. Empty findings is the required valid-work expectation, not a claimed result.",
+    "oracle_source_unchanged": true,
+    "full_module_map": {
+      "owner_sha256": "0af7dae09001455c99e44ccfa3ebc854e5a650fc975818899109a392ea633d38",
+      "bytes": 1744458,
+      "source_keys": 59,
+      "explicit_none_keys": 473,
+      "resolution_order": [
+        "relative.py",
+        "relative/__init__.py",
+        "src/relative.py",
+        "src/relative/__init__.py"
+      ],
+      "verification": "All59 source texts/SHA verified against original35b Git blobs; all473 None resolutions verified absent in the original tracked path set using official candidate order.",
+      "scope": "Conservative superset, not a claimed consulted list. New callback records consulted keys and rejects every unresolved key; actual unexpected keys require original35b Git resolution.",
+      "runtime_consulted_keys": "UNRUN"
+    },
+    "callback": "Record all consulted keys; refuse every key outside the verified map, including if the guard catches a callback exception. Explicit None only. Unexpected keys require original35b Git resolution."
+  }
 }

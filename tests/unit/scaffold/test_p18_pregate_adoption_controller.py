@@ -3,7 +3,8 @@
 The child executes the original adoption/classifier/current-pin controls. This
 module proves no product, deployment, Linux acceptance or phase-closure result.
 Subject and both control scripts are compiled before any child launch. The
-child retains the original parent controls before its three historical contexts.
+child retains the original parent controls and three prior contexts before the
+four original paper_runtime and paper_service historical fields.
 """
 
 import json
@@ -68,5 +69,5 @@ def test_p18_adopted_historical_pins_and_current_pin_refusal(tmp_path: Path) -> 
     )
     assert completed.returncode == 0, completed.stderr
     assert completed.stdout == (
-        "P17_HISTORICAL_THREE_PIN_CHILD_CONTROLS GREEN; workflow-only, not phase acceptance\n"
+        "P12_HISTORICAL_SEVEN_PIN_CHILD_CONTROLS GREEN; workflow-only, not phase acceptance\n"
     )

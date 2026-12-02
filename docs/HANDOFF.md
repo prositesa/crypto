@@ -1,6 +1,6 @@
 # HANDOFF: current work (condensed 2026-11-26, RULES-SIMPLIFY-ALL-APPROVED-20261126 and NO-ARCHIVES-20261126; earlier text: git history of this file)
 
-P12 shared infrastructure candidate: Root Codex 01a235d8 / e4de / win-naji, delegated p12_workflow_compose, owns isolated R3 of frozen34c8: only published P5 paper_runtime1609/1647 and paper_service1610/1648 historical tuples, existing child controls/sparse fixtures, plus the new frozen35b pure-power AST context in the existing P19 controller. All prior contexts/Oracle692/FENCE125 remain exact; canonical and queued34c8/a907 unchanged. Source/static construction only; integrated review, qualification and replacement allocation remain OPEN.
+P12 shared infrastructure candidate: Root Codex 01a235d8 / e4de / win-naji owns isolated R3 of frozen34c8: four exact P5 runtime/service historical tuples, prior controls retained, and one frozen35b power context with verified59-source/473-None frontier and fail-on-unresolved callback. Oracle692/FENCE125 and old276 contexts remain exact. Ruff/format/mypy4 and static artifact association pass; same-reviewer source review and runtime controls remain OPEN/UNRUN. Canonical and queued34c8/a907 unchanged; no allocation inferred.
 
 
 Rule: one short line per real state change, open work only. Finished lines are deleted (git keeps the history; no archive files). Each assistant reads the lines addressed to it and its own task row, at the start and the end of each task, and, before editing a file, the board's claim rows (AGENTS rule 3). Keep this file near 200 lines.

@@ -11,7 +11,9 @@ source of one function of ``trader_domain.paper_gate`` in memory with exact anch
 ``tests/unit/execution/two_leg_support.py`` install_mutant pattern: a missing or ambiguous anchor
 is ``MutantNotAppliedError``, never an AssertionError) and put it in place with monkeypatch;
 nothing on disk changes. Each one first runs its scenario on the real kernel (it passes), then on
-the mutant, where one of the scenario's own assertions must fail.
+the mutant, where one of the scenario's own assertions must fail. A mutant in
+``NODE_SELECTED_MUTANTS`` selects a whole node: its selector, normalised through ``ast.unparse``,
+names exactly one expression node of its function (``nodes_named``).
 """
 
 import ast
@@ -1150,17 +1152,8 @@ class MutantNotAppliedError(LookupError):
     cannot pass for a guard that bites."""
 
 
-def install_mutant(
-    monkeypatch: pytest.MonkeyPatch, qualname: str, edits: list[tuple[str, str]]
-) -> None:
-    """The REAL source of ``paper_gate.<qualname>`` with ``edits`` (each anchor exactly once),
-    compiled, bound to the module's own live globals (so a module name a scenario patches, such
-    as ``Fraction``, is the one the mutant reads) and put in place with monkeypatch; nothing on
-    disk changes.
-    """
-    path = Path(inspect.getfile(paper_gate))
-    text = path.read_bytes().decode("utf-8")
-    owner_name, _, name = qualname.rpartition(".")
+def _definition(text: str, qualname: str) -> ast.FunctionDef:
+    """The undecorated function ``qualname`` (``name`` or ``Class.name``) of the module text."""
     body: list[ast.stmt] = ast.parse(text).body
     found: ast.stmt | None = None
     for part in qualname.split("."):
@@ -1177,6 +1170,37 @@ def install_mutant(
         body = found.body if isinstance(found, ast.ClassDef) else []
     if not isinstance(found, ast.FunctionDef) or found.decorator_list:
         raise MutantNotAppliedError(qualname)
+    return found
+
+
+def nodes_named(qualname: str, selector: str) -> int:
+    """How many expression nodes of the real ``paper_gate.<qualname>`` the selector names, both
+    sides normalised through ``ast.unparse`` (quotes, spacing and indentation do not count).
+
+    A text fragment can parse as another expression (``Fraction(paper) <= Fraction``) and name
+    no node at all; a whole node named once counts 1."""
+    text = Path(inspect.getfile(paper_gate)).read_bytes().decode("utf-8")
+    wanted = ast.unparse(ast.parse(selector.strip(), mode="eval").body)
+    definition = _definition(text, qualname)
+    return sum(
+        1
+        for node in ast.walk(definition)
+        if isinstance(node, ast.expr) and ast.unparse(node) == wanted
+    )
+
+
+def install_mutant(
+    monkeypatch: pytest.MonkeyPatch, qualname: str, edits: list[tuple[str, str]]
+) -> None:
+    """The REAL source of ``paper_gate.<qualname>`` with ``edits`` (each anchor exactly once),
+    compiled, bound to the module's own live globals (so a module name a scenario patches, such
+    as ``Fraction``, is the one the mutant reads) and put in place with monkeypatch; nothing on
+    disk changes.
+    """
+    path = Path(inspect.getfile(paper_gate))
+    text = path.read_bytes().decode("utf-8")
+    owner_name, _, name = qualname.rpartition(".")
+    found = _definition(text, qualname)
     segment = ast.get_source_segment(text, found, padded=True)
     if segment is None:
         raise MutantNotAppliedError(qualname)
@@ -1382,6 +1406,12 @@ def scenario_a_magnitude_past_the_bound_is_refused() -> None:
     assert_refused(lambda: facts(n_eff=Decimal("1E+1001")), r"magnitude bound")
 
 
+def scenario_an_elond_threshold_above_the_bound_is_refused() -> None:
+    """Only the e-value is judged above the bound: an e-value above it meets the e-LOND test
+    because every threshold is below ``10**(LIMIT + 1)``, so a threshold there is refused."""
+    assert_refused(lambda: facts(elond_threshold=Decimal(f"1E+{LIMIT + 1}")), r"magnitude bound")
+
+
 def _fraction_below_the_bound(value: Decimal | int) -> Fraction:
     """``Fraction`` for the gate that fails the scenario on a Decimal above the bound."""
     if isinstance(value, Decimal) and value.adjusted() > LIMIT:
@@ -1439,6 +1469,8 @@ def scenario_the_evidence_is_checked_again_at_the_boundary() -> None:
     assert_refused(
         partial(_judge_forged, "a negative excluded count"), r"paper evidence is malformed"
     )
+    # A lineage held twice: the evidence check's strict ref order is the one refusal of it.
+    assert_refused(partial(_judge_forged, "a lineage twice"), r"each lineage once")
 
 
 def scenario_a_quantum_past_the_bound_is_refused() -> None:
@@ -1465,6 +1497,17 @@ def scenario_a_reason_of_another_item_is_refused() -> None:
 
 _THROTTLE_CHECK = "if self.throttle is not (self.items[-1].status is ReadinessStatus.FAIL):"
 _ABOVE = "above = e_value.adjusted() > DECIMAL_EXPONENT_LIMIT"
+_THRESHOLD_CHECK = '_decimal(self.elond_threshold, "elond_threshold", positive=True)'
+_THRESHOLD_JUDGED = (
+    '_decimal(self.elond_threshold, "elond_threshold", positive=True, judged_above_bound=True)'
+)
+_EVIDENCE_CHECK = "    _check_evidence(evidence)"
+_REFS_HASHED_FIRST = (
+    "    refs = {lineage.lineage_ref for lineage in evidence.lineages}\n"
+    "    if len(refs) != len(evidence.lineages):\n"
+    '        raise PaperGateError("a lineage appears twice in the evidence")\n'
+)
+"""The set check the gate dropped, put back BEFORE the evidence check: it hashes every ref."""
 
 MUTANTS: dict[str, tuple[str, list[tuple[str, str]], Callable[[], None]]] = {
     ">= changed to >": (
@@ -1645,6 +1688,16 @@ MUTANTS: dict[str, tuple[str, list[tuple[str, str]], Callable[[], None]]] = {
         [("above = value.adjusted() > DECIMAL_EXPONENT_LIMIT", "above = False")],
         scenario_a_magnitude_past_the_bound_is_refused,
     ),
+    "an e-LOND threshold judged above the bound": (
+        "PaperGateFacts.__post_init__",
+        [(_THRESHOLD_CHECK, _THRESHOLD_JUDGED)],
+        scenario_an_elond_threshold_above_the_bound_is_refused,
+    ),
+    "every nonzero input judged above the bound": (
+        "_decimal",
+        [("not judged_above_bound or value.is_zero()", "value.is_zero()")],
+        scenario_a_magnitude_past_the_bound_is_refused,
+    ),
     "Decimal quantum bound dropped": (
         "_decimal",
         [("or exponent < -DECIMAL_EXPONENT_LIMIT", "or False")],
@@ -1689,9 +1742,9 @@ MUTANTS: dict[str, tuple[str, list[tuple[str, str]], Callable[[], None]]] = {
         [("if threshold is None:", "if threshold is None and not above:")],
         scenario_an_above_bound_e_value_still_needs_its_threshold,
     ),
-    "evidence refs not checked before the set": (
+    "refs hashed before the evidence is checked": (
         "_paper_lineage",
-        [('_text(ref, "evidence lineage_ref")', "None")],
+        [(_EVIDENCE_CHECK, _REFS_HASHED_FIRST + _EVIDENCE_CHECK)],
         scenario_an_unhashable_evidence_ref_is_a_gate_error,
     ),
     "evidence invariants not checked again at the boundary": (
@@ -1743,3 +1796,28 @@ def test_a_missing_mutant_anchor_is_not_an_assertion(monkeypatch: pytest.MonkeyP
         install_mutant(monkeypatch, "_e_process", [("no such anchor", "x")])
     with pytest.raises(MutantNotAppliedError):
         install_mutant(monkeypatch, "no_such_function", [("a", "b")])
+
+
+NODE_SELECTED_MUTANTS = (
+    "an e-LOND threshold judged above the bound",
+    "every nonzero input judged above the bound",
+    "refs hashed before the evidence is checked",
+)
+"""The mutants whose every selector is a whole node, not a text fragment."""
+
+
+@pytest.mark.parametrize("name", NODE_SELECTED_MUTANTS)
+def test_a_node_selector_names_exactly_one_node(name: str) -> None:
+    qualname, edits, _scenario = MUTANTS[name]
+    for old, _new in edits:
+        assert nodes_named(qualname, old) == 1, old
+
+
+def test_the_node_count_tells_one_node_from_none_and_from_many() -> None:
+    """Control of ``nodes_named`` (lesson 81): a whole node named once counts 1, a name read
+    several times counts more, and a text fragment of the source that parses as another
+    expression counts 0."""
+    assert nodes_named("_decimal", "value.is_zero()") == 1
+    assert nodes_named("_decimal", "value") > 1
+    assert "Fraction(paper) <= Fraction" in inspect.getsource(paper_gate._slippage)
+    assert nodes_named("_slippage", "Fraction(paper) <= Fraction") == 0

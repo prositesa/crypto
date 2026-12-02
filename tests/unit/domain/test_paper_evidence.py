@@ -6,7 +6,9 @@ missing or ambiguous anchor is ``MutantNotAppliedError``, never an AssertionErro
 module's own live globals and put it in place with monkeypatch; nothing on disk changes. Each one
 first runs its scenario on the real kernel (it passes), then on the mutant, where one of the
 scenario's own assertions must fail. A refusal scenario names the message of ITS guard, so a
-refusal by another guard does not count as this guard biting.
+refusal by another guard does not count as this guard biting. A mutant in
+``NODE_SELECTED_MUTANTS`` selects a whole node: its selector, normalised through ``ast.unparse``,
+names exactly one expression node of its function (``nodes_named``).
 """
 
 import ast
@@ -952,16 +954,8 @@ class MutantNotAppliedError(LookupError):
     cannot pass for a guard that bites."""
 
 
-def install_mutant(
-    monkeypatch: pytest.MonkeyPatch, qualname: str, edits: list[tuple[str, str]]
-) -> None:
-    """The REAL source of ``paper_evidence.<qualname>`` with ``edits`` (each anchor exactly once),
-    compiled, bound to the module's own live globals (so a module constant a scenario patches is
-    the one the mutant reads) and put in place with monkeypatch; nothing on disk changes.
-    """
-    path = Path(inspect.getfile(paper_evidence))
-    text = path.read_bytes().decode("utf-8")
-    owner_name, _, name = qualname.rpartition(".")
+def _definition(text: str, qualname: str) -> ast.FunctionDef:
+    """The undecorated function ``qualname`` (``name`` or ``Class.name``) of the module text."""
     body: list[ast.stmt] = ast.parse(text).body
     found: ast.stmt | None = None
     for part in qualname.split("."):
@@ -978,6 +972,36 @@ def install_mutant(
         body = found.body if isinstance(found, ast.ClassDef) else []
     if not isinstance(found, ast.FunctionDef) or found.decorator_list:
         raise MutantNotAppliedError(qualname)
+    return found
+
+
+def nodes_named(qualname: str, selector: str) -> int:
+    """How many expression nodes of the real ``paper_evidence.<qualname>`` the selector names,
+    both sides normalised through ``ast.unparse`` (quotes, spacing and indentation do not count).
+
+    A text fragment can parse as another expression (``not tuple or not episodes``) and name no
+    node at all; a whole node named once counts 1."""
+    text = Path(inspect.getfile(paper_evidence)).read_bytes().decode("utf-8")
+    wanted = ast.unparse(ast.parse(selector.strip(), mode="eval").body)
+    definition = _definition(text, qualname)
+    return sum(
+        1
+        for node in ast.walk(definition)
+        if isinstance(node, ast.expr) and ast.unparse(node) == wanted
+    )
+
+
+def install_mutant(
+    monkeypatch: pytest.MonkeyPatch, qualname: str, edits: list[tuple[str, str]]
+) -> None:
+    """The REAL source of ``paper_evidence.<qualname>`` with ``edits`` (each anchor exactly once),
+    compiled, bound to the module's own live globals (so a module constant a scenario patches is
+    the one the mutant reads) and put in place with monkeypatch; nothing on disk changes.
+    """
+    path = Path(inspect.getfile(paper_evidence))
+    text = path.read_bytes().decode("utf-8")
+    owner_name, _, name = qualname.rpartition(".")
+    found = _definition(text, qualname)
     segment = ast.get_source_segment(text, found, padded=True)
     if segment is None:
         raise MutantNotAppliedError(qualname)
@@ -1086,6 +1110,17 @@ def scenario_episodes_are_ordered_each_once() -> None:
     refused_forgery("episodes out of order")
 
 
+def scenario_an_empty_lineage_is_refused() -> None:
+    """The empty-lineage guard of ``_check_episodes`` observed on its own: called directly, with
+    no ``_check_span`` after it, it refuses an empty tuple, so on the mutant it RETURNS and the
+    kill does not rest on a refusal text. Through the constructor (the path the PaperGate
+    re-runs) the empty lineage goes on to ``_check_span``, whose ``min(hours)`` is the second
+    fence: there the kill is the message pin of ``refused_forgery`` only
+    (``test_an_empty_lineage_meets_min_as_its_second_fence``)."""
+    assert_refused(lambda: paper_evidence._check_episodes("lin-a", ()), r"non-empty tuple")
+    refused_forgery("no episodes")
+
+
 _SPAN_DAYS = "days = paper_days_between(first_exchange_ms, last_exchange_ms)"
 _VALUE_CHECK = "type(value) is not Decimal or value.as_tuple() != episode.mean_net_r.as_tuple()"
 _CLUSTER_CHECK = "type(cluster) is not str or cluster != episode.cluster_ref"
@@ -1143,8 +1178,8 @@ MUTANTS: dict[str, tuple[str, list[tuple[str, str]], Callable[[], None]]] = {
     ),
     "an empty lineage accepted": (
         "_check_episodes",
-        [("if type(episodes) is not tuple or not episodes:", "if type(episodes) is not tuple:")],
-        lambda: refused_forgery("no episodes"),
+        [("type(episodes) is not tuple or not episodes", "type(episodes) is not tuple")],
+        scenario_an_empty_lineage_is_refused,
     ),
     "episode type not checked": (
         "_check_episodes",
@@ -1324,3 +1359,40 @@ def test_a_missing_mutant_anchor_is_not_an_assertion(monkeypatch: pytest.MonkeyP
         install_mutant(monkeypatch, "_check_net_r", [("no such anchor", "x")])
     with pytest.raises(MutantNotAppliedError):
         install_mutant(monkeypatch, "no_such_function", [("a", "b")])
+
+
+def test_an_empty_lineage_meets_min_as_its_second_fence(monkeypatch: pytest.MonkeyPatch) -> None:
+    """With the empty-lineage guard removed, the constructor still refuses an empty lineage:
+    ``_check_span``'s ``min(hours)`` raises its own ValueError, the second fence. So through the
+    constructor the mutant 'an empty lineage accepted' is told apart by the refusal text alone (a
+    message pin); the direct call of ``_check_episodes`` is the kill that does not rest on it."""
+    qualname, edits, _scenario = MUTANTS["an empty lineage accepted"]
+    base, changes, message = LINEAGE_FORGERIES["no episodes"]
+    good = base()
+    forged = changes(good)
+    install_mutant(monkeypatch, qualname, edits)
+    assert paper_evidence._check_episodes("lin-a", ()) == ()
+    with pytest.raises(ValueError, match=r"^min\(\)") as refused:
+        replace(good, **forged)
+    assert re.search(message, str(refused.value)) is None
+
+
+NODE_SELECTED_MUTANTS = ("an empty lineage accepted",)
+"""The mutants whose every selector is a whole node, not a text fragment."""
+
+
+@pytest.mark.parametrize("name", NODE_SELECTED_MUTANTS)
+def test_a_node_selector_names_exactly_one_node(name: str) -> None:
+    qualname, edits, _scenario = MUTANTS[name]
+    for old, _new in edits:
+        assert nodes_named(qualname, old) == 1, old
+
+
+def test_the_node_count_tells_one_node_from_none_and_from_many() -> None:
+    """Control of ``nodes_named`` (lesson 81): a whole node named once counts 1, a name read
+    several times counts more, and a text fragment of the source that parses as another
+    expression counts 0."""
+    assert nodes_named("_check_span", "min(hours)") == 1
+    assert nodes_named("_check_span", "hours") > 1
+    assert "not tuple or not episodes" in inspect.getsource(paper_evidence._check_episodes)
+    assert nodes_named("_check_episodes", "not tuple or not episodes") == 0

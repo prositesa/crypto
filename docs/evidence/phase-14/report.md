@@ -116,6 +116,11 @@ new work rechecks its immutable deadline after final SQL and before COMMIT; comp
 is preserved. Four causal controls exercise expiry after successful SQL. All these controls
 are Linux UNRUN, and the repaired whole static pre-gate has not yet passed.
 
+The owner-released NativePaperRuntime.require_learning_source getter returns the same
+completed native PAPER repository after the existing lifetime/startup/Store checks. The two
+existing real-Store controls now cover before-start, same-source, after-close and legacy-direct
+behavior. Source review is C0; Linux is UNRUN. Service wake/lifetime composition remains OPEN.
+
 ## Existing source and evidence
 
 The preserved lane is `3caaf9b6c8e40089de0aa5491f795ae11b8402ac`: 39 learning

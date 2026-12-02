@@ -27,6 +27,7 @@ from weakref import WeakSet
 from trader_domain.brain_catalog import UID_OF, ProviderId
 from trader_domain.brain_ids import AccountId
 from trader_domain.brain_wire import (
+    BrainCallRequest,
     BrainCallResult,
     CallPurpose,
     InvocationMetadataV2,
@@ -37,7 +38,8 @@ from trader_domain.brain_wire import (
     request_sha256,
 )
 from trader_domain.clock import Clock
-from trader_harness.supervisor import attest_output
+from trader_harness.providers.local.rendered import LocalRenderedInputs, decode_local_rendered
+from trader_harness.supervisor import account_control, attest_output
 from trader_harness.supervisor.attest_result import ProbeOutput, result_from_output
 
 CallKind = attest_output.CallKind
@@ -816,6 +818,84 @@ class AttestCallClient(AttestFaultClient):
         super().__init__(context, endpoint=endpoint, frame_timeout_ms=frame_timeout_ms)
         self._clock = clock
         self._cancel_seconds = None if cancel_timeout_ms is None else _seconds(cancel_timeout_ms)
+
+    async def render_local(
+        self, request: BrainCallRequest, metadata: InvocationMetadataV2
+    ) -> LocalRenderedInputs | attest_output.PreSpawnFault:
+        """One render-only sibling on the same authenticated one-frame transport."""
+        context = self._context
+        context.require(request)
+        if (
+            self._used
+            or self._endpoint != _ATTESTD_PATH
+            or os.geteuid() != context.runner_uid
+            or context.provider_id is not ProviderId.OLLAMA
+            or context.kind is not RunKind.FORECASTER
+            or type(request) is not BrainCallRequest
+            or type(metadata) is not InvocationMetadataV2
+            or metadata.request_sha256 != request_sha256(request)
+            or metadata.call_id != context.call_id
+            or metadata.runner_uid != context.runner_uid
+            or metadata.provider_id is not context.provider_id
+            or metadata.expected_charter_sha256 != context.expected_charter_sha256
+        ):
+            raise ClientHeldError("local render context unavailable")
+        seconds = _seconds(self._timeout_ms)
+        payload = encode_call_payload(context, request)
+        envelope = json.dumps(
+            {
+                "type": "local.render",
+                "version": "1",
+                "call": json.loads(payload),
+                "account_id": request.account_id,
+                "start_nonce": metadata.start_nonce,
+                "request_sha256": metadata.request_sha256,
+                "dispatch_record_hash": metadata.dispatch_record_hash,
+            },
+            ensure_ascii=True,
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("ascii")
+        if len(envelope) > MAX_CALL_BYTES:
+            raise ClientHeldError("local render exceeds transport bound")
+        self._used = True
+        writer: asyncio.StreamWriter | None = None
+        descriptors: list[int] = []
+        cancelled = False
+        try:
+            async with asyncio.timeout(seconds):
+                reader, writer = await asyncio.open_unix_connection(str(self._endpoint))
+                peer = _peer_stamp(writer)
+                cast("_PauseTransport", writer.transport).pause_reading()
+                writer.write(len(envelope).to_bytes(_LENGTH_BYTES, "big") + envelope)
+                await writer.drain()
+                body, descriptors = await _read_reply(reader, writer, seconds)
+                if descriptors or _peer_stamp(writer) != peer or await reader.read(1) != b"":
+                    raise ClientHeldError("local render connection changed or has extra data")
+                if _reply_type(body) == "call.refused":
+                    refused = attest_output.decode_prespawn(body)
+                    context.require_prespawn(refused)
+                    return refused
+                domain = account_control.AccountOperationClient._native_domain()  # noqa: SLF001 -- Same original native boot/clock-domain reader before HTTP.
+                return decode_local_rendered(
+                    body,
+                    request=request,
+                    metadata=metadata,
+                    payload=payload,
+                    runner_uid=context.runner_uid,
+                    now_mono_ns=self._clock.monotonic_ns(),
+                    native_domain=domain,
+                )
+        except asyncio.CancelledError:
+            cancelled = True
+            raise
+        except (OSError, ValueError, RuntimeError, asyncio.IncompleteReadError, TimeoutError):
+            raise ClientHeldError("authenticated local render exchange unavailable") from None
+        finally:
+            cleanup_seconds = (
+                self._cancel_seconds if cancelled and self._cancel_seconds is not None else seconds
+            )
+            await _close_exchange(writer, descriptors, cleanup_seconds)
 
     async def execute(
         self, request: NativeBrainRequest

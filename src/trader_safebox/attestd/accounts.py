@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING, Final, cast
 from trader_safebox.attestd.execution import AccountBinding
 from trader_safebox.attestd.helper_client import HelperHeldError, now, validate_account_binding
 from trader_safebox.attestd.identity import ContextIdentity, IdentityPort
+from trader_safebox.attestd.local_render_protocol import LocalRenderContext, LocalRenderRequestV1
 from trader_safebox.attestd.protocol import BoundCall, CallRunV2, bind_call, encode_call
 from trader_safebox.attestd.spawn_profile import LaunchProfile, ProfileTable
 from trader_safebox.attestd.status_protocol import (
@@ -614,6 +615,20 @@ class AccountBindings:
         account_id: str | None = None,
         cached: bool = False,
     ) -> AccountBinding:
+        result, _raw = await self._load_context(
+            profile, reference, call=call, account_id=account_id, cached=cached
+        )
+        return result
+
+    async def _load_context(
+        self,
+        profile: LaunchProfile,
+        reference: str,
+        *,
+        call: BoundCall | None = None,
+        account_id: str | None = None,
+        cached: bool = False,
+    ) -> tuple[AccountBinding, bytes]:
         if (
             sys.platform != "linux"
             or os.getresuid() != (_ATTESTD_UID,) * 3
@@ -656,7 +671,43 @@ class AccountBindings:
         except (OSError, ValueError, AttributeError, OverflowError):
             raise _refuse() from None
         else:
-            return result
+            return result, raw
+
+    async def for_local_render(
+        self, call: BoundCall, request: LocalRenderRequestV1
+    ) -> LocalRenderContext:
+        request.__post_init__()
+        if (
+            type(call) is not BoundCall
+            or call.profile.provider != "ollama"
+            or call.request != request.call
+            or bind_call(call.request, peer_uid=call.profile.runner_uid, profiles=self.profiles)
+            != call
+        ):
+            raise _refuse()
+        binding, raw = await self._load_context(
+            call.profile,
+            f"calls/{call.request.call_id}.{request.call_payload_sha256}.json",
+            call=call,
+        )
+        value: object = json.loads(raw)
+        if type(value) is not dict:
+            raise _refuse()
+        row = cast("dict[str, object]", value)
+        context = LocalRenderContext(
+            binding.account_id,
+            cast("str", row["start_nonce"]),
+            cast("str", row["request_sha256"]),
+            cast("str", row["dispatch_record_hash"]),
+            cast("str", row["invocation_record_hash"]),
+            hashlib.sha256(raw).hexdigest(),
+            cast("str", row["boot_id"]),
+            cast("str", row["time_namespace"]),
+            cast("int", row["issued_mono_ns"]),
+            cast("int", row["expires_mono_ns"]),
+        )
+        context.require_request(request)
+        return context
 
     async def bind(self, profile: LaunchProfile, account_id: str) -> AccountBinding:
         if type(profile) is not LaunchProfile or not _matches(account_id, _ACCOUNT):

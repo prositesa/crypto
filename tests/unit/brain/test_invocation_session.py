@@ -40,7 +40,11 @@ from trader_domain.clock import ManualClock
 from trader_harness.providers.local.backend import OwnedLocalBackend
 from trader_harness.providers.local.ollama import LocalLimits
 from trader_harness.supervisor.account_control import AccountOperationClient
-from trader_harness.supervisor.attest_client import ClientHeldError, encode_call_payload
+from trader_harness.supervisor.attest_client import (
+    AttestCallClient,
+    ClientHeldError,
+    encode_call_payload,
+)
 from trader_harness.supervisor.attest_output import (
     AttestOutputError,
     CallKind,
@@ -604,7 +608,7 @@ def test_local_work_keeps_actual_v2_request_and_is_refused_without_native_authen
 def test_local_v2_forecaster_is_held_before_backend_without_original_charter(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Real V2/guard DATA with a backend; no ACK, readiness or HTTP execution claim."""
+    """Real V2/guard with synthetic Charter refusal DATA; no peer, readiness or HTTP claim."""
 
     async def run() -> None:
         original = invocation()
@@ -636,7 +640,11 @@ def test_local_v2_forecaster_is_held_before_backend_without_original_charter(
         # Unit bounds only; production still requires the actual Settings5 producer.
         backend = OwnedLocalBackend(local_hello, LocalLimits(2, 4096, 128, 60, 8192), clock)
         spec = dataclasses.replace(
-            PINNED, provider=ProviderId.OLLAMA, version_pin="0.40.3", tree_sha256=TREE
+            PINNED,
+            provider=ProviderId.OLLAMA,
+            version_pin="0.40.3",
+            tree_sha256=TREE,
+            model_regex=r"llama3[.]2:3b",
         )
         receiver = InvocationSession(
             RunnerScope(spec, request.account_id, HOME),
@@ -647,13 +655,31 @@ def test_local_v2_forecaster_is_held_before_backend_without_original_charter(
         )
         sent: list[LinkFrame] = []
 
-        async def execute(_request: object) -> BrainCallResult:
+        async def execute(*_requests: object) -> BrainCallResult:
             pytest.fail("local V2 must not reach the backend or HTTP")
 
         async def send(frame: LinkFrame) -> None:
             sent.append(frame)
 
+        async def render(
+            _client: object, incoming: object, metadata: InvocationMetadataV2
+        ) -> PreSpawnFault:
+            assert incoming == request
+            assert metadata == context
+            return PreSpawnFault(
+                ProviderId.OLLAMA.value,
+                UID_OF[ProviderId.OLLAMA] + 30,
+                PreSpawnCode.CHARTER_BINDING_REFUSED,
+                context.call_id,
+                context.episode_id,
+                RunKind.FORECASTER,
+                request.role.value,
+                request.model_id,
+            )
+
         monkeypatch.setattr(backend, "execute", execute)
+        monkeypatch.setattr(backend, "execute_rendered", execute)
+        monkeypatch.setattr(AttestCallClient, "render_local", render)
         monkeypatch.setattr(receiver._link, "send", send)
         try:
             accepted = receiver._guard.take(native, clock.now_utc_ns())

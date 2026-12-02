@@ -24,6 +24,7 @@ from trader_domain.brain_ids import MAX_INT64
 from trader_domain.brain_outputs import OutputSchemaId, schema_bytes
 from trader_domain.brain_wire import BrainCallRequest, BrainReason, CallPurpose, CallUsage
 from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
+from trader_harness.providers.local.rendered import LocalRenderedInputs
 
 if TYPE_CHECKING:
     from trader_domain.clock import Clock
@@ -175,14 +176,22 @@ def _request_copy(request: BrainCallRequest) -> BrainCallRequest:
     return native
 
 
-def _body(native: BrainCallRequest, limits: LocalLimits) -> tuple[str, bytes]:
+def _body(
+    native: BrainCallRequest, limits: LocalLimits, rendered: LocalRenderedInputs | None = None
+) -> tuple[str, bytes]:
     # Ollama interprets this request-only suffix before deciding whether to proxy the model.
     wire_model = native.model_id + _LOCAL_SUFFIX
+    if rendered is not None:
+        rendered.require_binding(native)
     return wire_model, canonical_bytes(
         {
             "model": wire_model,
-            "prompt": native.user_text,
-            "system": native.system_text,
+            "prompt": native.user_text if rendered is None else rendered.prompt,
+            "system": native.system_text
+            if rendered is None
+            else rendered.system
+            if rendered.system_file
+            else "",
             "format": loads_strict(schema_bytes(native.output_schema_id)),
             "stream": False,
             "think": False,
@@ -431,10 +440,14 @@ class OllamaAdapter:
             raise ValueError("LOCAL_CLOCK")
         return min(deadline - utc, deadline - start[0] - (mono - start[1])) / _SECOND
 
-    async def generate(self, request: BrainCallRequest) -> LocalReply | LocalFailure:
+    async def generate(
+        self, request: BrainCallRequest, *, rendered: LocalRenderedInputs | None = None
+    ) -> LocalReply | LocalFailure:
         try:
             native = _request_copy(request)
-            wire_model, body = _body(native, self._limits)
+            if rendered is not None:
+                rendered.require_request(native, now_mono_ns=self._clock.monotonic_ns())
+            wire_model, body = _body(native, self._limits, rendered)
         except (ValueError, TypeError, AttributeError):
             return LocalFailure(BrainReason.INVALID_OUTPUT, "local_request")
         result = await self._exchange(

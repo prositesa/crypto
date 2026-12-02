@@ -26,6 +26,7 @@ from trader_harness.providers.local.ollama import (
     LocalReply,
     OllamaAdapter,
 )
+from trader_harness.providers.local.rendered import LocalRenderedInputs
 
 
 def _call_result(
@@ -113,6 +114,19 @@ class OwnedLocalBackend:
         return values
 
     async def execute(self, request: NativeBrainRequest) -> BrainCallResult:
+        return await self._execute(request, None)
+
+    async def execute_rendered(
+        self, request: BrainCallRequest, rendered: LocalRenderedInputs
+    ) -> BrainCallResult:
+        rendered.require_request(request, now_mono_ns=self._clock.monotonic_ns())
+        if rendered.start_nonce != self._hello.start_nonce:
+            raise ValueError("LOCAL_RENDER_SCOPE")
+        return await self._execute(request, rendered)
+
+    async def _execute(
+        self, request: NativeBrainRequest, rendered: LocalRenderedInputs | None
+    ) -> BrainCallResult:
         if type(request) is not BrainCallRequest or request.role is not Role.FORECASTER:
             raise ValueError("LOCAL_REQUEST")
         started = self._stamp()
@@ -127,7 +141,11 @@ class OwnedLocalBackend:
             raise RuntimeError("LOCAL_TASK_OWNER_REQUIRED")
         self._active = task
         try:
-            answer = await self._adapter.generate(request)
+            answer = (
+                await self._adapter.generate(request)
+                if rendered is None
+                else await self._adapter.generate(request, rendered=rendered)
+            )
             if isinstance(answer, LocalFailure):
                 self._debt = self._debt or answer.cleanup_failed
             return _call_result(request, self._hello, answer, started, self._stamp())

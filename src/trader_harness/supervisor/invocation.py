@@ -27,6 +27,7 @@ from trader_domain.brain_wire import (
     CallCancel,
     CallOutcome,
     CallUsage,
+    InvocationMetadataV2,
     InvocationReplayGuard,
     LinkFrame,
     LinkVerb,
@@ -239,6 +240,35 @@ class _WorkPort:
         if isinstance(value, ProbeOutput):
             raise ClientHeldError("startup probe output cannot be a work result")
         return value
+
+
+class _LocalPort:
+    """Render through the original SafeBox transport before one owned local HTTP call."""
+
+    def __init__(
+        self,
+        client: AttestCallClient,
+        backend: OwnedLocalBackend,
+        clock: Clock,
+        metadata: InvocationMetadataV2,
+    ) -> None:
+        self._client, self._backend, self._clock, self._metadata = client, backend, clock, metadata
+
+    async def execute(self, request: NativeBrainRequest) -> BrainCallResult | PreSpawnFault:
+        if type(request) is not BrainCallRequest:
+            raise ClientHeldError("local render request unavailable")
+        rendered = await self._client.render_local(request, self._metadata)
+        if isinstance(rendered, PreSpawnFault):
+            return rendered
+        domain = AccountOperationClient._native_domain()  # noqa: SLF001 -- Same actual domain recheck after the authenticated render exchange.
+        if domain != (rendered.boot_id, rendered.time_namespace):
+            raise ClientHeldError("local render clock domain changed")
+        rendered.require_request(request, now_mono_ns=self._clock.monotonic_ns())
+        remaining = rendered.expires_mono_ns - self._clock.monotonic_ns()
+        if remaining <= 0:
+            raise ClientHeldError("local render window expired")
+        async with asyncio.timeout(remaining / NS_PER_S):
+            return await self._backend.execute_rendered(request, rendered)
 
 
 @dataclass(slots=True)
@@ -476,27 +506,35 @@ class InvocationSession:
             await self._refuse(invocation, BrainReason.DEADLINE_TOO_SHORT, "deadline", started)
             return
         context = context_of(invocation)
-        execution: OwnedLocalBackend | _WorkPort
+        execution: OwnedLocalBackend | _WorkPort | _LocalPort
         if self._hello.provider_id is ProviderId.OLLAMA:
             if (
-                isinstance(invocation, BrainInvocationV2 | WorkInvocationV2)
+                isinstance(invocation, WorkInvocationV2)
                 or type(request) is not BrainCallRequest
                 or kind is not InvocationKind.FORECASTER
                 or request.role is not Role.FORECASTER
                 or self._local_backend is None
             ):
                 await self._refuse(
-                    invocation,
-                    BrainReason.SANDBOX_UNAVAILABLE
-                    if isinstance(invocation, BrainInvocationV2)
-                    else BrainReason.DISABLED,
-                    "charter_binding_refused"
-                    if isinstance(invocation, BrainInvocationV2)
-                    else "local_backend_unavailable",
-                    started,
+                    invocation, BrainReason.DISABLED, "local_backend_unavailable", started
                 )
                 return
-            execution = self._local_backend
+            execution = (
+                _LocalPort(
+                    AttestCallClient(
+                        context,
+                        self._clock,
+                        endpoint=self._transport.attest_endpoint,
+                        frame_timeout_ms=self._transport.attest_exchange_timeout_ms,
+                        cancel_timeout_ms=self._transport.cancel_timeout_ms,
+                    ),
+                    self._local_backend,
+                    self._clock,
+                    invocation.context,
+                )
+                if isinstance(invocation, BrainInvocationV2)
+                else self._local_backend
+            )
         else:
             client = AttestCallClient(
                 context,

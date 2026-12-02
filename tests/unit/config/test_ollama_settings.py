@@ -71,6 +71,29 @@ def test_validated_rows_compile_only_five_fixed_value_flags() -> None:
     )
 
 
+def test_policy_fields_projects_exactly_five_values_without_other_settings() -> None:
+    settings = build_settings(
+        valid_bootstrap(),
+        [
+            row(key, str(value))
+            for key, value in zip(OLLAMA_KEYS, (3, 8192, 512, 120, 131072), strict=True)
+        ],
+    )
+    limits = SettingsLocalLimits.from_settings(settings)
+    expected = {
+        "num_thread": 3,
+        "num_ctx": 8192,
+        "num_predict": 512,
+        "timeout_s": 120,
+        "max_response_bytes": 131072,
+    }
+    projected = limits.policy_fields()
+    assert projected == expected
+    projected["extra"] = 1
+    projected["num_thread"] = 16
+    assert limits.policy_fields() == expected
+
+
 @pytest.mark.parametrize(
     ("index", "low", "high"),
     [(0, 1, 16), (1, 1, 131_072), (2, 1, 32_768), (3, 60, 900), (4, 1, 4_194_304)],

@@ -131,6 +131,7 @@ pytest loads it as a plugin (``-p scripts.linux_gate``) that records every outco
 """
 
 import argparse
+import base64
 import builtins
 import fnmatch
 import gzip
@@ -480,7 +481,7 @@ VENV_MARKER: Final = ".trader-test-venv.json"
 VENV_SCHEMA: Final = "linux-gate-router-venv-v1"
 # The jobs a router run can do: one leg, the spot check, both legs. Each leg and the spot check is
 # a part with its own fresh tree; the inner run of a part runs mode pytest (a leg) or arm64.
-ROUTER_MODES: Final = ("pytest", "arm64", "legs")
+ROUTER_MODES: Final = ("pytest", "arm64", "legs", "dependency-resolve")
 SPOT_PART: Final = "spot"
 ROUTER_PARTS: Final = (*LEGS, SPOT_PART)
 # The setup of a router run (the runner's unpacked snapshot, the cached venv) and of each part
@@ -501,6 +502,7 @@ ROUTER_BUDGETS: Final[Mapping[str, int]] = {
     "pytest": VENV_BUILD_TIMEOUT_S + PYTEST_TIMEOUT_S,
     "arm64": VENV_BUILD_TIMEOUT_S + ARM64_TIMEOUT_S,
     "legs": VENV_BUILD_TIMEOUT_S + 2 * PYTEST_TIMEOUT_S,
+    "dependency-resolve": 660,
 }
 # A run directory this much older than a new run (by the router times in their names) belongs to
 # no live run: its budget, the kill grace, the upload and a margin are over.
@@ -2019,6 +2021,689 @@ def _single(job: str, spec: ContainerSpec, label: str, timeout_s: int) -> int:
 # =================================================================================================
 
 
+DEPENDENCY_MODE: Final = "dependency-resolve"
+DEPENDENCY_PLAN: Final = "dependency-resolve.json"
+DEPENDENCY_TIMEOUT_S: Final = 660  # Existing AnyIO outer resolver budget, unchanged.
+DEPENDENCY_OUTPUT_LIMIT: Final = 1048576
+DEPENDENCY_PLAN_LIMIT: Final = 65536
+DEPENDENCY_CONTAINER_TMP: Final = "/tmp"  # noqa: S108 -- Private scratch of this fresh Docker container, never a host path.
+DEPENDENCY_INPUTS: Final = (
+    "scripts/linux_gate.py",
+    "scripts/lock.py",
+    "pyproject.toml",
+    "requirements.lock",
+    "requirements-dev.lock",
+    "deps/locks/core.lock",
+    "deps/locks/dash.lock",
+    "deps/locks/shim.lock",
+    "deps/locks/harness.lock",
+    "deps/locks/ctl.lock",
+    "deps/locks/lab.lock",
+)
+DEPENDENCY_PLAN_FIELDS: Final = frozenset(
+    ["arch", "cutoff", "format", "image", "inputs", "names", "source_head", "source_tree", "target"]
+)
+DEPENDENCY_QUALIFICATION: Final = "BUILD_DATA_ONLY"
+DEPENDENCY_CPU_SOURCE: Final = "https://download.pytorch.org/whl/cpu/torch/"
+_DEPENDENCY_RESOLVER_PROGRAM: Final = r'''
+import base64, hashlib, json, os, platform, select, signal, stat
+import subprocess, sys, time
+LIMIT = 1048576
+RESOLVE_SECONDS = 600.0
+GRACE_SECONDS = 5.0
+def require(ok, word):
+    if not ok:
+        raise ValueError(word)
+
+INPUT_NAMES = ('scripts/linux_gate.py',
+ 'scripts/lock.py',
+ 'pyproject.toml',
+ 'requirements.lock',
+ 'requirements-dev.lock',
+ 'deps/locks/core.lock',
+ 'deps/locks/dash.lock',
+ 'deps/locks/shim.lock',
+ 'deps/locks/harness.lock',
+ 'deps/locks/ctl.lock',
+ 'deps/locks/lab.lock')
+PLAN_FIELDS = {'arch',
+ 'cutoff',
+ 'format',
+ 'image',
+ 'inputs',
+ 'names',
+ 'source_head',
+ 'source_tree',
+ 'target'}
+
+def process_members(pgid):
+    """Finite stat-only census of this original process group; never read any environ/cmdline."""
+    result = []
+    with os.scandir("/proc") as entries:
+        all_names = []
+        for entry in entries:
+            require(len(all_names) < 4096, "PROCESS_CENSUS_OVERFLOW_HOLD")
+            all_names.append(entry.name)
+    for name in all_names:
+        if not name.isdecimal():
+            continue
+        try:
+            with open("/proc/" + name + "/stat", encoding="ascii") as stream:
+                raw = stream.read(4096)
+        except FileNotFoundError:
+            continue
+        fields = raw[raw.rfind(")") + 2:].split()
+        if len(fields) > 3 and fields[0] not in {"Z", "X"} and fields[2] == str(pgid):
+            require(fields[3] == str(pgid), "OWN_SESSION_GROUP_JOIN_FAILED")
+            result.append(int(name))
+    return result
+
+def drain_owned(process, pidfd, timeout, buffers):
+    readers = {process.stdout.fileno(): "stdout", process.stderr.fileno(): "stderr"}
+    end = time.monotonic() + timeout
+    overflow = False
+    terminal = False
+    while time.monotonic() < end:
+        watched = ([pidfd] if not terminal else []) + list(readers)
+        if not watched:
+            return not overflow, True
+        ready, _, _ = select.select(watched, [], [], max(0.0, end-time.monotonic()))
+        for fd in ready:
+            if fd == pidfd:
+                terminal = True
+                continue
+            raw = os.read(fd, 65536)
+            if not raw:
+                readers.pop(fd)
+                continue
+            key = readers[fd]
+            room = max(0, LIMIT - len(buffers[key]))
+            buffers[key].extend(raw[:room])
+            if len(raw) > room:
+                overflow = True
+                buffers["overflow"] = True
+        if overflow or (terminal and not readers):
+            return not overflow, not readers
+    return False, not readers
+
+def retire_owned(process, pidfd, buffers, report):
+    """Only this unreaped Popen session; no supplied PID and no stale/age ownership."""
+    require(not report.get("retirement_attempted"), "OWN_RETIREMENT_ALREADY_ATTEMPTED")
+    require(report.get("session_verified") is True and report.get("pid") == process.pid
+            and report.get("pgid") == process.pid and pidfd is not None,
+            "ORIGINAL_VERIFIED_SESSION_REQUIRED")
+    report["retirement_attempted"] = True
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        require(process.returncode is None, "LEADER_REAPED_BEFORE_GROUP_RETIREMENT")
+        if not process_members(process.pid):
+            break
+        try:
+            os.killpg(process.pid, sig)
+        except ProcessLookupError:
+            pass
+        end = time.monotonic() + GRACE_SECONDS
+        while process_members(process.pid) and time.monotonic() < end:
+            if pidfd is not None:
+                drain_owned(process, pidfd, min(0.05, max(0.0, end-time.monotonic())), buffers)
+            time.sleep(min(0.02, max(0.0, end-time.monotonic())))
+    require(not process_members(process.pid), "OWN_GROUP_STILL_LIVE_HOLD")
+    report["group_empty"] = True
+    if pidfd is not None:
+        ready, _, _ = select.select([pidfd], [], [], 0)
+        require(bool(ready), "OWN_LEADER_NOT_TERMINAL_HOLD")
+    report["exit"] = process.wait(timeout=0)
+    report["reaped"] = True
+
+
+def read_inputs(root, plan):
+    require(set(plan['inputs']) == set(plan['names']), 'DEPENDENCY_INPUT_SET_CHANGED')
+    result = {}
+    for name in plan['names']:
+        require(name in INPUT_NAMES, 'DEPENDENCY_INPUT_NAME_REFUSED')
+        path = root + '/' + name
+        descriptor = os.open(path, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK)
+        try:
+            before = os.fstat(descriptor)
+            require(stat.S_ISREG(before.st_mode) and before.st_size <= LIMIT,
+                    'DEPENDENCY_INPUT_NOT_BOUNDED_REGULAR')
+            raw = os.read(descriptor, LIMIT + 1)
+            require(len(raw) == before.st_size and not os.read(descriptor, 1),
+                    'DEPENDENCY_INPUT_SIZE_CHANGED')
+            after = os.fstat(descriptor)
+            require((before.st_dev,before.st_ino,before.st_size,before.st_mtime_ns)
+                    == (after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns),
+                    'DEPENDENCY_INPUT_CHANGED')
+            result[name] = hashlib.sha256(raw).hexdigest()
+        finally:
+            os.close(descriptor)
+    require(result == plan['inputs'], 'DEPENDENCY_INPUT_HASH_CHANGED')
+    return result
+
+def cancelled(number, frame):
+    raise KeyboardInterrupt('dependency resolution cancelled')
+
+def owned(command, environment, root, report):
+    process = subprocess.Popen(command, cwd=root, env=environment,
+                               stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, start_new_session=True)
+    pidfd = None
+    eof = False
+    buffers = {'stdout':bytearray(), 'stderr':bytearray()}
+    state = report['resolver'] = {'pid':process.pid, 'pgid':process.pid,
+              'reaped':False,'group_empty':False,'bounded':False,'pipes_eof':False,
+              'pipes_closed':False,'pidfd_closed':False}
+    try:
+        require(os.getpgid(process.pid) == process.pid and os.getsid(process.pid) == process.pid,
+                'OWN_SESSION_REQUIRED')
+        state['session_verified'] = True
+        pidfd = os.pidfd_open(process.pid)
+        ok, eof = drain_owned(process, pidfd, RESOLVE_SECONDS, buffers)
+        state['bounded'] = ok
+        if process_members(process.pid):
+            ok = False
+        if not ok:
+            retire_owned(process, pidfd, buffers, state)
+        if not eof:
+            _, eof = drain_owned(process, pidfd, GRACE_SECONDS, buffers)
+        require(not process_members(process.pid), 'OWN_GROUP_STILL_LIVE_HOLD')
+        state['group_empty'] = True
+        require(select.select([pidfd],[],[],0)[0], 'OWN_LEADER_NOT_TERMINAL_HOLD')
+        if not state['reaped']:
+            state['exit'] = process.wait(timeout=0)
+            state['reaped'] = True
+        require(ok and eof and process.returncode == 0, 'DEPENDENCY_RESOLUTION_FAILED')
+    finally:
+        if not state['reaped'] and not state.get('retirement_attempted'):
+            try:
+                if pidfd is None and state.get('session_verified') is True:
+                    # The exact unreaped Popen/session still owns this numeric group.
+                    # Establish the same real kernel handle before the sole retirement.
+                    pidfd = os.pidfd_open(process.pid)
+                retire_owned(process, pidfd, buffers, state)
+            except BaseException as failure:
+                state['retirement_failure'] = type(failure).__name__
+        if state['reaped'] and not eof and pidfd is not None:
+            try:
+                _, eof = drain_owned(process, pidfd, GRACE_SECONDS, buffers)
+            except BaseException as failure:
+                state['pipe_eof_failure'] = type(failure).__name__
+        state['stdout_b64'] = base64.b64encode(buffers['stdout']).decode('ascii')
+        state['stderr_b64'] = base64.b64encode(buffers['stderr']).decode('ascii')
+        state['stdout_sha256'] = hashlib.sha256(buffers['stdout']).hexdigest()
+        state['stderr_sha256'] = hashlib.sha256(buffers['stderr']).hexdigest()
+        state['output_limit_hit'] = bool(buffers.get('overflow'))
+        state['pipes_eof'] = eof
+        closed = []
+        for stream in (process.stdout,process.stderr):
+            try:
+                stream.close()
+                closed.append(True)
+            except BaseException as failure:
+                state['pipe_close_failure'] = type(failure).__name__
+        state['pipes_closed'] = len(closed) == 2
+        if pidfd is not None:
+            try:
+                os.close(pidfd)
+                state['pidfd_closed'] = True
+            except BaseException as failure:
+                state['pidfd_close_failure'] = type(failure).__name__
+
+def native_owned(command, environment, root, report, keep_fds):
+    # This child belongs to the ORIGINAL official router group. Only its outer
+    # owner may retire that whole group; this inner process never signals itself.
+    require(keep_fds and all(type(fd) is int and fd >= 0 for fd in keep_fds),
+            'ORIGINAL_ROUTER_LOCK_DESCRIPTOR_REQUIRED')
+    for descriptor in keep_fds:
+        require(stat.S_ISREG(os.fstat(descriptor).st_mode), 'ORIGINAL_ROUTER_LOCK_TYPE_REQUIRED')
+    group, session = os.getpgrp(), os.getsid(0)
+    process = subprocess.Popen(command, cwd=root, env=environment,
+                               stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, pass_fds=tuple(keep_fds))
+    state = report['resolver'] = {
+        'pid':process.pid, 'pgid':group, 'sid':session,
+        'custody':'ORIGINAL_ROUTER_GROUP', 'reaped':False, 'group_empty':False,
+        'bounded':False, 'pipes_eof':False, 'pipes_closed':False, 'pidfd_closed':False,
+        'requires_outer_cleanup':True,
+    }
+    pidfd = None
+    eof = False
+    buffers = {'stdout':bytearray(), 'stderr':bytearray()}
+    try:
+        require(os.getpgid(process.pid) == group and os.getsid(process.pid) == session,
+                'ORIGINAL_ROUTER_SESSION_REQUIRED')
+        state['session_verified'] = True
+        pidfd = os.pidfd_open(process.pid)
+        ok, eof = drain_owned(process, pidfd, RESOLVE_SECONDS, buffers)
+        state['bounded'] = ok
+        if select.select([pidfd],[],[],0)[0]:
+            state['exit'] = process.wait(timeout=0)
+            state['reaped'] = True
+        require(ok and eof and state['reaped'] and state['exit'] == 0,
+                'DEPENDENCY_RESOLUTION_FAILED')
+    finally:
+        state['stdout_b64'] = base64.b64encode(buffers['stdout']).decode('ascii')
+        state['stderr_b64'] = base64.b64encode(buffers['stderr']).decode('ascii')
+        state['stdout_sha256'] = hashlib.sha256(buffers['stdout']).hexdigest()
+        state['stderr_sha256'] = hashlib.sha256(buffers['stderr']).hexdigest()
+        state['output_limit_hit'] = bool(buffers.get('overflow'))
+        state['pipes_eof'] = eof
+        closed = []
+        for stream in (process.stdout,process.stderr):
+            try:
+                stream.close()
+                closed.append(True)
+            except BaseException as failure:
+                state['pipe_close_failure'] = type(failure).__name__
+        state['pipes_closed'] = len(closed) == 2
+        if pidfd is not None:
+            try:
+                os.close(pidfd)
+                state['pidfd_closed'] = True
+            except BaseException as failure:
+                state['pidfd_close_failure'] = type(failure).__name__
+
+def main():
+    require(len(sys.argv) == 6, 'DEPENDENCY_FIXED_ARGV_REQUIRED')
+    root, temporary, raw, kept, marker = sys.argv[1:]
+    require(len(kept) <= 4096, 'DEPENDENCY_DESCRIPTOR_BOUND_EXCEEDED')
+    keep_fds = json.loads(kept)
+    require(type(keep_fds) is list, 'DEPENDENCY_DESCRIPTOR_LIST_REQUIRED')
+    require(len(raw) <= 65536, 'DEPENDENCY_PLAN_BOUND_EXCEEDED')
+    plan = json.loads(raw)
+    report = {'format':'linux-gate.dependency-resolve.v1','qualification':'BUILD_DATA_ONLY',
+              'pytest_leg_accepted':False,'phase_accepted':False,'plan':plan,
+              'complete':False,'source_unchanged':False,'steps':{}}
+    failure = None
+    previous = signal.signal(signal.SIGTERM,cancelled)
+    try:
+        require(set(plan) == PLAN_FIELDS, 'DEPENDENCY_PLAN_FIELDS_REFUSED')
+        require(set(plan['names']) == set(INPUT_NAMES) and len(plan['names']) == len(INPUT_NAMES),
+                'DEPENDENCY_INPUT_SET_CHANGED')
+        if os.geteuid() == 0:
+            os.setgroups([])
+            os.setresgid(1000,1000,1000)
+            os.setresuid(1000,1000,1000)
+        require(os.getresuid() == (1000,1000,1000) and os.getresgid() == (1000,1000,1000),
+                'DEPENDENCY_TESTER_IDENTITY_REQUIRED')
+        runtime = {'system':platform.system().lower(),'machine':platform.machine(),
+                   'python':platform.python_version(),'glibc':platform.libc_ver()[1],
+                   'python_executable':sys.executable}
+        report['runtime'] = runtime
+        require(runtime['system'] == 'linux' and runtime['machine'] == plan['arch']
+                and sys.version_info[:2] == (3,14) and platform.libc_ver() == ('glibc','2.41'),
+                'DEPENDENCY_ACTUAL_NATIVE_RUNTIME_REQUIRED')
+        read_inputs(root,plan)
+        command = [sys.executable,'-I','-B',root+'/scripts/lock.py','--root',root,'resolve',
+                   '--arch',plan['arch'],'--python',sys.executable,
+                   '--hold-from',root+'/requirements-dev.lock','--extend-group','lab',
+                   '--uploaded-prior-to',plan['cutoff'],'--image',plan['image'],'--out','-']
+        report['command'] = command
+        environment = {'PATH':'/usr/local/bin:/usr/bin:/bin','HOME':temporary,
+                       'TMPDIR':temporary,'LANG':'C.UTF-8','PYTHONDONTWRITEBYTECODE':'1'}
+        if plan['target'] == 'x86':
+            require(not keep_fds, 'DEPENDENCY_X86_HAS_NO_ROUTER_LOCK')
+            owned(command,environment,root,report)
+        else:
+            native_owned(command,environment,root,report,keep_fds)
+    except BaseException as error:
+        failure = error
+        report['failure'] = type(error).__name__
+        report['detail'] = str(error)[:1024]
+    finally:
+        try:
+            read_inputs(root,plan)
+            report['source_unchanged'] = True
+        except BaseException as error:
+            report['source_failure'] = type(error).__name__
+        state = report.get('resolver',{})
+        captured = all(state.get(k) is True for k in
+                       ('session_verified','reaped','pipes_eof','pipes_closed','pidfd_closed'))
+        report['capture_complete'] = captured and report['source_unchanged']
+        report['complete'] = (report['capture_complete'] and state.get('group_empty') is True
+                              and plan.get('target') == 'x86')
+        code = 0 if failure is None and report['capture_complete'] else 1
+        report['steps']['dependency-resolve'] = {'exit':code}
+        signal.signal(signal.SIGTERM,previous)
+        print(marker+json.dumps(report,sort_keys=True,separators=(',',':')),flush=True)
+    if isinstance(failure,(KeyboardInterrupt,SystemExit)):
+        raise failure
+    return code
+if __name__ == '__main__':
+    raise SystemExit(main())
+'''
+
+
+def _dependency_request(image: str, cutoff: str, *, native: bool) -> None:
+    prefix = "routeros-config-sha256:" if native else "sha256:"
+    if re.fullmatch(re.escape(prefix) + r"[0-9a-f]{64}", image) is None:
+        raise UsageError("dependency resolver needs the explicit qualified runtime identity")
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", cutoff) is None:
+        raise UsageError("dependency resolver needs an explicit UTC upload cutoff")
+    try:
+        datetime.strptime(cutoff, "%Y-%m-%dT%H:%M:%S%z")
+    except ValueError as error:
+        raise UsageError("dependency resolver upload cutoff is invalid") from error
+
+
+def _dependency_public_source() -> tuple[str, str, tuple[tuple[str, str, str], ...]]:
+    """Reuse the official immutable Git reader for this fixed public input closure."""
+    head = _role_git_bytes("rev-parse", "--verify", "HEAD").decode("ascii").strip()
+    tree = _role_git_bytes("rev-parse", "--verify", head + "^{tree}").decode("ascii").strip()
+    if not all(re.fullmatch(r"[0-9a-f]{40}", value) for value in (head, tree)):
+        raise InfraError("dependency source needs the actual Git head/tree")
+    names = ("--", *DEPENDENCY_INPUTS)
+    modified = _role_git_bytes("diff-files", "--name-only", "-z", *names)
+    ignored = _role_git_bytes(
+        "ls-files", "--cached", "--ignored", "--exclude-standard", "-z", *names
+    )
+    if modified or ignored:
+        raise InfraError("dependency public inputs must be clean and eligible")
+    public: dict[str, tuple[str, str]] = {}
+    for row in _role_git_bytes("ls-tree", "--full-tree", "-r", "-z", head, *names).split(b"\0"):
+        if row:
+            metadata, name = row.decode("ascii").split("\t", 1)
+            mode, kind, oid = metadata.split()
+            if kind != "blob" or mode not in {"100644", "100755"}:
+                raise InfraError("dependency public inputs must be regular Git blobs")
+            public[name] = (mode, oid)
+    index: dict[str, tuple[str, str]] = {}
+    for row in _role_git_bytes("ls-files", "--stage", "-z", *names).split(b"\0"):
+        if row:
+            metadata, name = row.decode("ascii").split("\t", 1)
+            mode, oid, stage = metadata.split()
+            if stage != "0":
+                raise InfraError("dependency public input conflict must be preserved")
+            index[name] = (mode, oid)
+    if set(public) != set(DEPENDENCY_INPUTS) or index != public:
+        raise InfraError("dependency requires its complete unchanged committed public inputs")
+    rows = tuple((name, *public[name]) for name in DEPENDENCY_INPUTS)
+    return head, tree, rows
+
+
+def _dependency_capture(
+    image: str, cutoff: str, target: str
+) -> tuple[dict[str, bytes], dict[str, Any]]:
+    _dependency_request(image, cutoff, native=target != "x86")
+    before = _dependency_public_source()
+    head, tree, rows = before
+    source = {}
+    for name, _mode, oid in rows:
+        raw = _role_git_bytes("cat-file", "blob", oid)
+        blob = b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw
+        if (
+            len(raw) > DEPENDENCY_OUTPUT_LIMIT
+            or hashlib.sha1(blob, usedforsecurity=False).hexdigest() != oid
+        ):
+            raise InfraError("dependency immutable public input differs or exceeds its bound")
+        source[name] = raw
+    if _dependency_public_source() != before:
+        raise InfraError("dependency immutable Git source changed during capture")
+    plan = {
+        "format": "linux-gate.dependency-plan.v1",
+        "source_head": head,
+        "source_tree": tree,
+        "arch": "x86_64" if target == "x86" else "aarch64",
+        "target": target,
+        "image": image,
+        "cutoff": cutoff,
+        "names": list(DEPENDENCY_INPUTS),
+        "inputs": {name: hashlib.sha256(source[name]).hexdigest() for name in DEPENDENCY_INPUTS},
+    }
+    return source, plan
+
+
+def _dependency_materialize(
+    directory: Path, source: Mapping[str, bytes], plan: Mapping[str, Any]
+) -> None:
+    for name, raw in source.items():
+        leaf = directory.joinpath(*name.split("/"))
+        leaf.parent.mkdir(parents=True, exist_ok=True)
+        with leaf.open("xb") as output:
+            output.write(raw)
+    with (directory / DEPENDENCY_PLAN).open("xb") as output:
+        output.write(_role_canonical(plan))
+
+
+def _dependency_argv(
+    root: Path,
+    temporary: Path,
+    plan: Mapping[str, Any],
+    python: str,
+    *,
+    keep_fds: Sequence[int] = (),
+) -> list[str]:
+    compile(_DEPENDENCY_RESOLVER_PROGRAM, "<dependency resolver owned child>", "exec")
+    return [
+        python,
+        "-I",
+        "-B",
+        "-c",
+        _DEPENDENCY_RESOLVER_PROGRAM,
+        str(root),
+        str(temporary),
+        json.dumps(plan, sort_keys=True, separators=(",", ":")),
+        json.dumps(list(keep_fds)),
+        RESULT_MARKER,
+    ]
+
+
+def dependency_resolution_bytes(result: Mapping[str, Any]) -> bytes:
+    state = result.get("resolver", {})
+    if type(state) is not dict or type(state.get("stdout_b64")) is not str:
+        raise ValueError("dependency resolver stdout unavailable")
+    raw = base64.b64decode(state["stdout_b64"], validate=True)
+    if len(raw) > DEPENDENCY_OUTPUT_LIMIT or hashlib.sha256(raw).hexdigest() != state.get(
+        "stdout_sha256"
+    ):
+        raise ValueError("dependency resolver captured bytes differ")
+    return raw
+
+
+def dependency_findings(
+    result: Mapping[str, Any], plan: Mapping[str, Any] | None = None
+) -> list[str]:
+    try:
+        actual = result["plan"]
+        if (
+            type(actual) is not dict
+            or set(actual) != DEPENDENCY_PLAN_FIELDS
+            or actual.get("format") != "linux-gate.dependency-plan.v1"
+            or (plan is not None and actual != dict(plan))
+        ):
+            return ["dependency source/target plan differs"]
+        runtime, state = result["runtime"], result["resolver"]
+        if (
+            type(runtime) is not dict
+            or type(state) is not dict
+            or (
+                actual["target"] != "x86"
+                and (
+                    type(result.get("child_exit")) is not int
+                    or result["child_exit"] != 0
+                    or result.get("outer_owned_cleanup") is not True
+                    or state.get("custody") != "ORIGINAL_ROUTER_GROUP"
+                    or state.get("requires_outer_cleanup") is not False
+                    or type(state.get("pgid")) is not int
+                    or state["pgid"] <= 1
+                    or state["pgid"] != result.get("router", {}).get("owner", {}).get("pgid")
+                )
+            )
+        ):
+            return ["dependency original child identity/custody/outer cleanup is unproven"]
+        if (
+            result.get("format") != "linux-gate.dependency-resolve.v1"
+            or result.get("qualification") != DEPENDENCY_QUALIFICATION
+            or result.get("pytest_leg_accepted") is not False
+            or result.get("phase_accepted") is not False
+            or result.get("complete") is not True
+            or result.get("source_unchanged") is not True
+            or any(
+                state.get(k) is not True
+                for k in (
+                    "session_verified",
+                    "reaped",
+                    "group_empty",
+                    "pipes_eof",
+                    "pipes_closed",
+                    "pidfd_closed",
+                )
+            )
+            or state.get("output_limit_hit") is not False
+            or type(state.get("exit")) is not int
+            or state["exit"] != 0
+            or result.get("failure")
+        ):
+            return ["dependency original child/source completion is unproven"]
+        document = json.loads(dependency_resolution_bytes(result))
+        expected = {
+            "requirements.lock",
+            "requirements-dev.lock",
+            *(f"deps/locks/{n}.lock" for n in ("core", "dash", "shim", "harness", "ctl", "lab")),
+        }
+        if (
+            type(document) is not dict
+            or runtime.get("system") != "linux"
+            or runtime.get("machine") != actual["arch"]
+            or not re.fullmatch(r"3\.14\.\d+", runtime.get("python", ""))
+            or runtime.get("glibc") != "2.41"
+            or document.get("format") != 1
+            or document.get("arch") != actual["arch"]
+            or document.get("python") != runtime["python"]
+            or document.get("glibc") != runtime["glibc"]
+            or document.get("image") != actual["image"]
+            or document.get("uploaded_prior_to") != actual["cutoff"]
+            or document.get("group_extension") != {"group": "lab"}
+            or document.get("wheel_sources") != [DEPENDENCY_CPU_SOURCE]
+            or "pin_change" in document
+            or set(document.get("locks", {})) != expected
+        ):
+            return ["dependency resolution is not the actual native additive LAB result"]
+        return []  # noqa: TRY300 -- Complete validation stays in one closed result boundary.
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return ["dependency bounded original result is malformed"]
+
+
+def _dependency_router_job(
+    base: Path,
+    work: Path,
+    job: "RouterJob",
+    child: "ChildRunner",
+    keep_fds: Sequence[int],
+    steps: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    raw = (work / DEPENDENCY_PLAN).read_bytes()
+    if len(raw) > DEPENDENCY_PLAN_LIMIT:
+        raise InfraError("dependency plan exceeds its bound")
+    plan = json.loads(raw)
+    if (plan.get("target"), plan.get("image"), plan.get("cutoff")) != (
+        job.target,
+        job.dependency_image,
+        job.dependency_cutoff,
+    ):
+        raise InfraError("dependency original job/plan differs")
+    environment = {
+        "PATH": ROUTER_SYSTEM_PATH,
+        "HOME": str(base / "home"),
+        "TMPDIR": str(base / "tmp"),
+        "LANG": "C.UTF-8",
+    }
+    code, result, tail = child(
+        _dependency_argv(work, base / "tmp", plan, ROUTER_PYTHON, keep_fds=keep_fds),
+        environment,
+        base,
+        keep_fds,
+    )
+    if result is None:
+        return {
+            "steps": {**steps, DEPENDENCY_MODE: {"exit": code or EXIT_INFRA, "tail": tail}},
+            "complete": False,
+        }
+    result["child_exit"] = code
+    owner = _read_json_object(base / ROUTER_OWNER)
+    state = result.get("resolver", {})
+    if state.get("pgid") != owner.get("pgid"):
+        result["capture_complete"] = False
+        result["failure"] = "DEPENDENCY_ORIGINAL_ROUTER_GROUP_CHANGED"
+    return {
+        **result,
+        "steps": {**steps, **result.get("steps", {})},
+        "complete": False,
+        "router": {"run": base.name, "owner": owner},
+    }
+
+
+def _dependency_pack(
+    staging: Path, pack: Path, label: str, job: "RouterJob"
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    source, plan = _dependency_capture(job.dependency_image, job.dependency_cutoff, job.target)
+    public = staging / "dependency-inputs"
+    public.mkdir(mode=0o700)
+    _dependency_materialize(public, source, plan)
+    document = job_document(label, job, venv=venv_key(public))
+    counts = write_pack(public, [*DEPENDENCY_INPUTS, DEPENDENCY_PLAN], pack, document)
+    return {**counts, "dependency_plan": plan}, document
+
+
+def dependency_x86_main(label: str, image: str, cutoff: str) -> int:
+    source, plan = _dependency_capture(image, cutoff, "x86")
+    observed = _docker(
+        ["docker", "image", "inspect", "--format", "{{.Id}} {{.Os}} {{.Architecture}}", image]
+    )
+    if observed.returncode or observed.stdout.strip() != f"{image} linux amd64":
+        raise InfraError("dependency resolver requires the actual qualified Linux x86 image")
+    run_dir = new_run_directory(label)
+    _write_json(run_dir / "dependency-plan.json", plan)
+    with tempfile.TemporaryDirectory(prefix="linux-gate-dependency-") as temporary:
+        public = Path(temporary)
+        _dependency_materialize(public, source, plan)
+        spec = ContainerSpec(
+            image=image,
+            command=tuple(
+                _dependency_argv(
+                    Path("/input"), Path(DEPENDENCY_CONTAINER_TMP), plan, CONTAINER_PATHS.python
+                )
+            ),
+            network=True,
+            mounts=(Mount("/input", str(public), "bind", readonly=True),),
+            labels=_labels(label, DEPENDENCY_MODE),
+        )
+        outcome = run_container(
+            spec, run_dir / "dependency-resolve.log", DEPENDENCY_TIMEOUT_S, echo=True
+        )
+    result = outcome.result or {}
+    gone = _docker(["docker", "inspect", "--format", "{{.Id}}", outcome.name])
+    removed = (
+        gone.returncode != 0
+        and not gone.stdout.strip()
+        and f"No such object: {outcome.name}" in gone.stderr
+    )
+    problems = dependency_findings(result, plan)
+    if not removed:
+        problems.append("dependency original x86 container retirement is unproven")
+    if outcome.exit_code or outcome.timed_out:
+        problems.append("dependency x86 container did not complete successfully")
+    if not problems:
+        with (run_dir / "resolution.json").open("xb") as output:
+            output.write(dependency_resolution_bytes(result))
+    verdict = "RED" if problems else "GREEN"
+    _write_json(
+        run_dir / "summary.json",
+        {
+            **result,
+            "head": plan["source_head"],
+            "label": label,
+            "verdict": verdict,
+            "findings": problems,
+            "qualification": DEPENDENCY_QUALIFICATION,
+            "pytest_leg_accepted": False,
+            "phase_accepted": False,
+            "container": {"name": outcome.name, "exit": outcome.exit_code, "removed": removed},
+        },
+    )
+    print(f"{verdict} {label}: dependency-resolve BUILD_DATA_ONLY; {shown(run_dir)}")
+    return EXIT_RED if problems else EXIT_GREEN
+
+
 @dataclass(frozen=True, slots=True)
 class RouterJob:
     """What one router run does: ``pytest`` (one leg with ``args``), ``arm64`` (the spot check)
@@ -2031,6 +2716,8 @@ class RouterJob:
     args: tuple[str, ...] = ()
     root_control: str = ""
     target: str = ROUTER_DEFAULT_TARGET
+    dependency_image: str = ""
+    dependency_cutoff: str = ""
 
     def __post_init__(self) -> None:
         """Refuse a job the router runner cannot do."""
@@ -2041,6 +2728,12 @@ class RouterJob:
             raise UsageError(f"a router pytest job needs a leg of {list(LEGS)}")
         if self.mode != "pytest" and (self.leg or self.args):
             raise UsageError(f"the router job {self.mode} takes no leg and no pytest arguments")
+        if self.mode == DEPENDENCY_MODE:
+            if self.target != "test5" or self.root_control:
+                raise UsageError("dependency build accepts only the assigned closed test5 job")
+            _dependency_request(self.dependency_image, self.dependency_cutoff, native=True)
+        elif self.dependency_image or self.dependency_cutoff:
+            raise UsageError("dependency inputs belong only to the dependency build job")
         validate_router_pytest_args(self.args)
         if self.root_control and (
             self.root_control
@@ -2147,6 +2840,11 @@ def job_document(label: str, job: RouterJob, *, venv: str) -> dict[str, Any]:
         "venv": validate_venv_key(venv),
         **({"root_control": job.root_control} if job.root_control else {}),
         **({"target": job.target} if job.target != ROUTER_DEFAULT_TARGET else {}),
+        **(
+            {"dependency_image": job.dependency_image, "dependency_cutoff": job.dependency_cutoff}
+            if job.mode == DEPENDENCY_MODE
+            else {}
+        ),
     }
 
 
@@ -2648,6 +3346,21 @@ class RouterLock:
         os.close(self.fd)
 
 
+def _router_job_release(lock: RouterLock, job: RouterJob) -> None:
+    if job.mode == DEPENDENCY_MODE:
+        # Keep the actual original PGID record until the whole group is retired.
+        # Closing this owner does not LOCK_UN an inherited child's same lock.
+        os.close(lock.fd)
+    else:
+        lock.release()
+
+
+def _router_job_completed(job: RouterJob, result: Mapping[str, Any]) -> bool:
+    if job.mode == DEPENDENCY_MODE:
+        return result.get("capture_complete") is True
+    return bool(result["complete"])
+
+
 def _root_role_release(lock: RouterLock, run: str) -> None:
     """An unresolved marker keeps its original record after the native flock is released."""
     import fcntl  # noqa: PLC0415 - governed native Linux only
@@ -3049,6 +3762,8 @@ def _router_job(  # noqa: PLR0913 -- Preserve original ports plus the fixed prot
             **_router_root_control(base, job, files, child, keep_fds, steps),
             "router": result["router"],
         }
+    if job.mode == DEPENDENCY_MODE:
+        return _dependency_router_job(base, work, job, child, keep_fds, steps)
     if venv_key(work) != key:
         steps["venv"] = {"exit": 1, "tail": "the locks of the snapshot do not give the job's key"}
         return result
@@ -3153,11 +3868,11 @@ def router_inner_main(
                 finally:
                     side.drop(side.tester)
         finally:
-            lock.release()
+            _router_job_release(lock, loaded[0])
     _write_json(base / ROUTER_RESULT, result)
     with suppress(BrokenPipeError):
         print("\n" + RESULT_MARKER + json.dumps(result), flush=True)
-    return EXIT_GREEN if result["complete"] else EXIT_INFRA
+    return EXIT_GREEN if _router_job_completed(loaded[0], result) else EXIT_INFRA
 
 
 def router_clean_main(  # noqa: PLR0913 -- Original cleanup ports plus exact expected transport owner/job.
@@ -3192,8 +3907,12 @@ def router_clean_main(  # noqa: PLR0913 -- Original cleanup ports plus exact exp
         ):
             print("original transport completion owner/job is foreign, changing or active")
             return EXIT_INFRA
-    if stop_group(_read_json_object(base / ROUTER_OWNER), grace_s):
+    original_owner = _read_json_object(base / ROUTER_OWNER)
+    if stop_group(original_owner, grace_s):
         print(f"stopped the processes of run {run}", flush=True)
+    if group_alive(original_owner):
+        print("original owned router group remains live; preserved its run directory", flush=True)
+        return EXIT_INFRA
     shutil.rmtree(base, ignore_errors=True)
     removed = (
         clean_scratch(runs, scratch, private, run, e18_run=run)
@@ -5268,8 +5987,11 @@ def _router_run(  # noqa: C901, PLR0912, PLR0915 -- One original launch/fetch/ow
     with tempfile.TemporaryDirectory(prefix="linux-gate-router-") as tmp:
         staging = Path(tmp)
         check_target(link, staging)
-        document = job_document(label, job, venv=venv_key(ROOT))
-        counts = write_pack(ROOT, snapshot_files(ROOT), staging / ROUTER_PACK, document)
+        if job.mode == DEPENDENCY_MODE:
+            counts, document = _dependency_pack(staging, staging / ROUTER_PACK, label, job)
+        else:
+            document = job_document(label, job, venv=venv_key(ROOT))
+            counts = write_pack(ROOT, snapshot_files(ROOT), staging / ROUTER_PACK, document)
         e18 = not job.root_control and any(
             part.mode == "pytest" and _e18_selected(part.args) for _name, part in job.parts()
         )
@@ -5395,6 +6117,12 @@ def _router_run(  # noqa: C901, PLR0912, PLR0915 -- One original launch/fetch/ow
                       f"{ROUTER_RUNS}", flush=True)  # fmt: skip
     if completion_owner is not None and not removed:
         result = None  # Failed terminal/ownership retirement never becomes a judged completion.
+    if job.mode == DEPENDENCY_MODE and result is not None:
+        state = result.get("resolver", {})
+        state["group_empty"] = removed
+        state["requires_outer_cleanup"] = not removed
+        result["outer_owned_cleanup"] = removed
+        result["complete"] = result.get("capture_complete") is True and removed
     return run, result, removed, {**counts, **({"e18_inputs": inputs} if inputs else {})}
 
 
@@ -6379,6 +7107,27 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
             f"{target_note(link.target)}"
         )
         return EXIT_INFRA
+    if job.mode == DEPENDENCY_MODE:
+        findings = dependency_findings(result, counts.get("dependency_plan"))
+        if not removed:
+            findings.append("dependency original native namespace retirement is unproven")
+        if not findings:
+            with (run_dir / "resolution.json").open("xb") as output:
+                output.write(dependency_resolution_bytes(result))
+        verdict = "RED" if findings else "GREEN"
+        _write_json(
+            run_dir / "summary.json",
+            {
+                **summary,
+                "verdict": verdict,
+                "findings": findings,
+                "qualification": DEPENDENCY_QUALIFICATION,
+                "pytest_leg_accepted": False,
+                "phase_accepted": False,
+            },
+        )
+        print(f"{verdict} {label}: dependency-resolve BUILD_DATA_ONLY; {shown(run_dir)}")
+        return EXIT_RED if findings else EXIT_GREEN
     findings = router_findings(job, result)
     if job.mode != "arm64" and not job.root_control:
         observed = observe({"router": {"steps": result.get("steps", {})}})
@@ -6403,6 +7152,13 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n", maxsplit=1)[0])
     commands = parser.add_subparsers(dest="command", required=True)
+    dependency = commands.add_parser(
+        DEPENDENCY_MODE, help="actual native additive LAB resolution; BUILD_DATA_ONLY"
+    )
+    dependency.add_argument("--label", required=True)
+    dependency.add_argument("--target", choices=("x86", "test5"), default="x86")
+    dependency.add_argument("--image", required=True)
+    dependency.add_argument("--uploaded-prior-to", required=True)
     image = commands.add_parser("image", help="build the runner image if its key changed")
     image.add_argument("--rebuild", action="store_true")
     image.add_argument("--arch", choices=sorted(IMAGE_REPOSITORIES), default="amd64")
@@ -6490,7 +7246,7 @@ def _rest(values: Sequence[str]) -> list[str]:
     return list(values[1:]) if values[:1] == ["--"] else list(values)
 
 
-def _dispatch(args: argparse.Namespace) -> int:
+def _dispatch(args: argparse.Namespace) -> int:  # noqa: PLR0911 -- Seven closed CLI operations.
     if args.command == "inner":
         args.rest = _rest(args.rest)
         return inner_main(args)
@@ -6506,6 +7262,8 @@ def _dispatch(args: argparse.Namespace) -> int:
             f"{EMULATION_WITHDRAWN}; the locks in the tree stay as they are"
         )
     label = validate_label(args.label)
+    if args.command == DEPENDENCY_MODE and args.target == "x86":
+        return dependency_x86_main(label, args.image, args.uploaded_prior_to)
     if args.command == "gate":
         return gate_main(label, serial=True) if args.serial else gate_main(label)
     job = _router_job_of(args)
@@ -6518,6 +7276,13 @@ def _router_job_of(args: argparse.Namespace) -> RouterJob | None:
     """The router job of a router subcommand (``arm64`` is the spot check on the router), on the
     test container ``--target`` names (the default when it names none)."""
     target = getattr(args, "target", ROUTER_DEFAULT_TARGET)
+    if args.command == DEPENDENCY_MODE:
+        return RouterJob(
+            DEPENDENCY_MODE,
+            target=target,
+            dependency_image=args.image,
+            dependency_cutoff=args.uploaded_prior_to,
+        )
     if args.command == "arm64":
         return RouterJob("arm64", target=target)
     if args.command == "router-pytest":
@@ -6797,7 +7562,13 @@ def _loaded_job(
         raise UsageError("invalid Root control")
     target = validate_target(document.get("target", ROUTER_DEFAULT_TARGET))
     job = RouterJob(
-        str(document.get("mode")), str(document.get("leg")), tuple(args), root_control, target
+        str(document.get("mode")),
+        str(document.get("leg")),
+        tuple(args),
+        root_control,
+        target,
+        dependency_image=document.get("dependency_image", ""),
+        dependency_cutoff=document.get("dependency_cutoff", ""),
     )
     return job, files, validate_venv_key(str(document.get("venv")))
 

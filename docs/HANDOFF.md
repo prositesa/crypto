@@ -15,7 +15,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- P19 EXIT REGISTRATION TEST CLAIM 2026-12-03 (Root P19 request / Codex helper p19_volume_offer / win-naji): isolated child of frozen35b63eaf3776d05e91eba8e8a0510e0758a555fc on codex/p19-exit-registration-offer-20261203 owns ONLY NEW tests/unit/config/test_phase19_exit_registration.py. Literal independent16-name oracle, strict Boolean/missing/unexpected evidence and no Settings/LIVE authority controls; static development only. keys.py tuple/map remains an UNAPPLIED named proposal pending P6 release; preserve P6 Phase6 hunks, P5 financial/default regions and all frozen sources. No product execution, tests, Linux/SSH/target probe or sync is authorized for this helper.
+- P19 EXIT REGISTRATION TEST OFFER 2026-12-03 (Root P19 request / Codex helper p19_volume_offer / win-naji): isolated child of frozen35b63eaf3776d05e91eba8e8a0510e0758a555fc on codex/p19-exit-registration-offer-20261203 owns ONLY NEW tests/unit/config/test_phase19_exit_registration.py. Independent literal16-name oracle and10 direct controls for missing/False/nonboolean/unexpected evidence, original Settings row/default refusal and separate LIVE/dependency authority. Ruff/format/strict mypy1/AST/compile PASS; all runtime UNRUN. Canonical static/exit-registration-offer/static.json and owner-offers/phase19-exit-registration-{test,keys}.patch record exact scope; keys.py tuple/map remains UNAPPLIED pending P6 release, with actual keys bytes unchanged35b. Preserve P6 Phase6 hunks, P5 financial/default regions and frozen sources; no product execution, Linux/SSH/target probe or sync by this helper.
 
 
 

@@ -146,6 +146,12 @@ from trader_domain.brain_ids import (
     prediction_id_of,
     request_id_of,
 )
+from trader_domain.brain_invocation import (
+    InvocationKind,
+    InvocationPublication,
+    call_export_bytes,
+    publication_data,
+)
 from trader_domain.brain_management import (
     ManagementScopeV1,
     check_management_scope,
@@ -214,6 +220,7 @@ from trader_domain.canonical_json import (
 )
 from trader_domain.clock import (
     NS_PER_MS,
+    ClockBracketRead,
     ClockOffsetState,
     OffsetEstimate,
     OffsetObservation,
@@ -757,6 +764,9 @@ class AiInvocationRecordV3(JournalRecord):
     v: Literal[3] = 3
     request_id: RequestId
     context: InvocationMetadataV2
+    call_payload_sha256: Sha256Hex | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @field_validator("v", mode="before")
     @classmethod
@@ -769,6 +779,13 @@ class AiInvocationRecordV3(JournalRecord):
     def _consistent(self) -> Self:
         if type(self.v) is not int or self.at_utc_ns != self.context.issued_utc_ns:
             raise ValueError("invocation record envelope differs")
+        if self.call_payload_sha256 is not None and (
+            self.context.scope_record_hash is None
+            or self.context.probe_only
+            or self.context.output_schema_id != "review.v2"
+            or self.context.kind is not InvocationKind.FINAL
+        ):
+            raise ValueError("original payload locator is MANAGEMENT only")
         return self
 
 
@@ -953,6 +970,82 @@ class AiDispatchRecordV2(JournalRecord):
         return self
 
 
+class ManagementCompletionReceiptV1(RecordModel):
+    """Actual Core receive bracket and original successful export, including late facts.
+
+    These public DATA fields are not independently an authentication or timeliness
+    grant. Consumers bind them to the physical original request/debit/invocation.
+    """
+
+    v: Literal[1] = 1
+    publication: InvocationPublication
+    received: ClockBracketRead
+    boot_id: Annotated[StrictStr, Field(pattern=r"^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$")]
+    time_namespace: Annotated[
+        StrictStr, Field(pattern=r"^(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)$")
+    ]
+    native_result_sha256: Sha256Hex
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_version(cls, value: object) -> object:
+        if type(value) is not int or value != 1:
+            raise ValueError("native completion receipt version1 required")
+        return value
+
+    @field_validator("publication", mode="before")
+    @classmethod
+    def _publication(cls, value: object) -> InvocationPublication:
+        return publication_data(value)
+
+    @field_validator("received", mode="before")
+    @classmethod
+    def _bracket(cls, value: object) -> ClockBracketRead:
+        original = value if isinstance(value, ClockBracketRead) else None
+        data = (
+            {
+                "monotonic_before_ns": original.monotonic_before_ns,
+                "host_utc_ns": original.host_utc_ns,
+                "monotonic_after_ns": original.monotonic_after_ns,
+            }
+            if original is not None
+            else value
+        )
+        if (
+            type(data) is not dict
+            or set(data) != {"monotonic_before_ns", "host_utc_ns", "monotonic_after_ns"}
+            or any(type(item) is not int or not 0 <= item <= MAX_INT64 for item in data.values())
+        ):
+            raise ValueError("actual ordered Core receipt bracket required")
+        before, utc, after = (
+            data[key] for key in ("monotonic_before_ns", "host_utc_ns", "monotonic_after_ns")
+        )
+        if before > after:
+            raise ValueError("actual ordered Core receipt bracket required")
+        return (
+            original
+            if original is not None
+            else ClockBracketRead(
+                monotonic_before_ns=before, host_utc_ns=utc, monotonic_after_ns=after
+            )
+        )
+
+
+def management_completion_time_reason(
+    receipt: ManagementCompletionReceiptV1,
+) -> BrainReason | None:
+    """Classify the captured original native window; never read processing time."""
+    publication, bracket = receipt.publication, receipt.received
+    if (receipt.boot_id, receipt.time_namespace) != (
+        publication.boot_id,
+        publication.time_namespace,
+    ) or bracket.monotonic_before_ns < publication.issued_mono_ns:
+        return BrainReason.STALE_RESPONSE
+    if bracket.monotonic_after_ns >= publication.expires_mono_ns:
+        return BrainReason.LATE
+    return None
+
+
 class AiCallRecordV2(JournalRecord):
     """Durable checked MANAGEMENT result; no entry or execution authority."""
 
@@ -977,6 +1070,9 @@ class AiCallRecordV2(JournalRecord):
     check_message: MessageText | None
     scope_kind: Literal["MANAGEMENT"]
     scope: ManagementScopeV1
+    completion_receipt: ManagementCompletionReceiptV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -1003,6 +1099,16 @@ class AiCallRecordV2(JournalRecord):
                 raise ValueError("management check refusal needs its reason")
         elif self.check_reason is not None or self.check_message is not None:
             raise ValueError("only management check refusal has a reason/message")
+        if self.completion_receipt is not None:
+            if self.completion_receipt.native_result_sha256 != canonical_sha256(
+                self.result.model_dump(mode="python")
+            ):
+                raise ValueError("completion receipt belongs to another native result")
+            if (
+                self.check is CheckStatus.PARSED
+                and management_completion_time_reason(self.completion_receipt) is not None
+            ):
+                raise ValueError("unproven completion cannot carry a parsed answer")
         return self
 
 
@@ -2887,6 +2993,9 @@ class AiCallRecordV4(JournalRecord):
     check: Literal[CheckStatus.ABSTAIN] = CheckStatus.ABSTAIN
     check_reason: Literal[BrainReason.INVALID_OUTPUT] = BrainReason.INVALID_OUTPUT
     security_code: Literal["SECRET_IN_OUTPUT"] = "SECRET_IN_OUTPUT"
+    completion_receipt: ManagementCompletionReceiptV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @field_validator("v", mode="before")
     @classmethod
@@ -2900,12 +3009,20 @@ class AiCallRecordV4(JournalRecord):
         if self.request_id != self.dispatch.request_id:
             raise ValueError("Core refusal belongs to its original request")
         if not (
-            self.dispatch.at_utc_ns
-            <= self.result_started_utc_ns
-            <= self.result_received_utc_ns
-            <= self.core_received_utc_ns
+            self.dispatch.at_utc_ns <= self.result_started_utc_ns <= self.result_received_utc_ns
         ):
             raise ValueError("Core refusal keeps the original result receipt binding")
+        receipt = self.completion_receipt
+        if receipt is None:
+            if self.result_received_utc_ns > self.core_received_utc_ns:
+                raise ValueError("Core refusal keeps the original result receipt binding")
+        elif (
+            not isinstance(self.dispatch, AiDispatchRecordV2)
+            or receipt.native_result_sha256 != self.native_result_sha256
+            or receipt.publication.dispatch_record_hash != self.dispatch_record_hash
+            or receipt.received.host_utc_ns != self.core_received_utc_ns
+        ):
+            raise ValueError("management completion receipt differs from its refusal")
         return self
 
 
@@ -3276,6 +3393,80 @@ class JournalEntry:
                 "record_hash": self.record_hash,
             }
         )
+
+
+def management_call_export(
+    original: JournalEntry,
+    dispatched: JournalEntry,
+    invoked: JournalEntry,
+    publication: InvocationPublication,
+) -> dict[str, object]:
+    """Bind original export DATA to the original durable MANAGEMENT prefix.
+
+    Physical prefix order and filesystem custody are checked by each owner at its
+    boundary. No request text, nonce, window or publication is recreated here.
+    """
+    request, debit, invocation = original.record, dispatched.record, invoked.record
+    if not (
+        isinstance(request, ManagementReviewRecordV2)
+        and isinstance(debit, AiDispatchRecordV2)
+        and isinstance(invocation, AiInvocationRecordV3)
+        and request.operation_horizon is not None
+        and invocation.call_payload_sha256 is not None
+    ):
+        raise ValueError("MANAGEMENT_COMPLETION_BINDING_REFUSED")
+    context, horizon = invocation.context, request.operation_horizon
+    if not (
+        request.request_id == debit.request_id == invocation.request_id
+        and request.scope == debit.scope
+        and (request.provider_id, request.account_id, request.model_id, request.attempt)
+        == (debit.provider_id, debit.account_id, debit.model_id, debit.attempt)
+        and request.request_sha256 == context.request_sha256
+        and context.scope_record_hash == original.record_hash
+        and context.dispatch_record_hash == dispatched.record_hash
+        and context.expected_charter_sha256 == debit.charter_sha256
+        and context.provider_id is debit.provider_id
+        and context.runner_uid == UID_OF[debit.provider_id] + 30
+        and context.episode_id == debit.episode_id
+        and context.output_schema_id == debit.output_schema_id == "review.v2"
+        and context.kind is InvocationKind.FINAL
+        and context.deadline_utc_ns == debit.deadline_utc_ns == horizon.deadline_utc_ns
+        and not context.probe_only
+        and publication.dispatch_record_hash == dispatched.record_hash
+        and publication.invocation_record_hash == invoked.record_hash
+        and publication.call_payload_sha256 == invocation.call_payload_sha256
+        and (publication.boot_id, publication.time_namespace)
+        == (horizon.boot_id, horizon.time_namespace)
+        and horizon.issued_mono_ns
+        <= publication.issued_mono_ns
+        < publication.expires_mono_ns
+        <= horizon.deadline_mono_ns
+        and publication.context_ref
+        == f"calls/{context.call_id}.{invocation.call_payload_sha256}.json"
+    ):
+        raise ValueError("MANAGEMENT_COMPLETION_BINDING_REFUSED")
+    document: dict[str, object] = {
+        "format": "brain.account-call-context.v1",
+        "call_id": context.call_id,
+        "call_payload_sha256": invocation.call_payload_sha256,
+        "provider_id": context.provider_id.value,
+        "runner_uid": context.runner_uid,
+        "account_id": debit.account_id,
+        "kind": context.kind.value,
+        "model": debit.model_id,
+        "episode_id": context.episode_id,
+        "boot_id": publication.boot_id,
+        "time_namespace": publication.time_namespace,
+        "issued_mono_ns": publication.issued_mono_ns,
+        "expires_mono_ns": publication.expires_mono_ns,
+        "start_nonce": context.start_nonce,
+        "request_sha256": context.request_sha256,
+        "dispatch_record_hash": dispatched.record_hash,
+        "invocation_record_hash": invoked.record_hash,
+    }
+    if sha256(call_export_bytes(document)).hexdigest() != publication.context_sha256:
+        raise ValueError("MANAGEMENT_COMPLETION_BINDING_REFUSED")
+    return document
 
 
 def _record_of(tree: object, position: int) -> JournalRecord:

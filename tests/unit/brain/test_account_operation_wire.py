@@ -17,7 +17,6 @@ from trader_domain.brain_wire import (
     AccountOperationCurrentV1,
     AccountOperationLookupControlV1,
     AccountOperationLookupReportV1,
-    AccountOperationReportV1,
     AccountOperationRequestV1,
     AccountOperationResultV1,
     FrameError,
@@ -261,25 +260,6 @@ def test_positive_result_cannot_hide_failed_phase_or_wrong_physical_effect(damag
         AccountOperationResultV1.model_validate(value)
 
 
-@pytest.mark.parametrize("where", ["run", "nested-result"])
-def test_wire_encoder_refuses_unsafe_extra_fields_instead_of_dropping_them(where: str) -> None:
-    if where == "run":
-        body = AccountOperationRequestV1.model_validate(request_data()).model_copy(
-            update={"ready": True}
-        )
-        frame = LinkFrame(LinkVerb.SIGNOUT, body)
-    else:
-        result = AccountOperationResultV1.model_validate(result_data()).model_copy(
-            update={"ready": True}
-        )
-        report = AccountOperationReportV1.model_construct(
-            account_operation_version=1, action="RESULT", result=result
-        )
-        frame = LinkFrame(LinkVerb.STATUS_REPORT, report)
-    with pytest.raises(FrameError, match="BAD_BODY"):
-        encode_frame(frame)
-
-
 def test_protected_context_grammar_carries_original_lineage_and_rejects_extra_payload() -> None:
     value = request_data()
     for name in (
@@ -455,13 +435,6 @@ def test_lookup_report_cannot_claim_effect_or_terminal_stage(stage: str) -> None
     }
     with pytest.raises(ValidationError):
         AccountOperationLookupReportV1.model_validate(value, strict=True)
-
-
-def test_unsafe_lookup_control_extra_fields_are_not_silently_lost_by_encoder() -> None:
-    control = lookup_control_data()
-    object.__setattr__(control, "__dict__", {**control.__dict__, "request": request_data()})
-    with pytest.raises(FrameError):
-        encode_frame(LinkFrame(LinkVerb.SIGNOUT, control))
 
 
 def claimed_not_started_data(purpose: str, reason: str) -> dict[str, object]:

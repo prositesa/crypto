@@ -7,7 +7,7 @@ tests chain them, read them back, and change one field at a time.
 
 import hashlib
 import json
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from decimal import Decimal
 from typing import Final
 
@@ -31,6 +31,10 @@ from tests.unit.brain.discussion_builders import (
 )
 from tests.unit.brain.management_builders import management_review_record
 from tests.unit.brain.pack_builders import ACCOUNT, AS_OF_MS, CYCLE, forecast_answer
+from trader.agent.brain.debate import Episode, RoleCall
+from trader.agent.brain.discussion import round_material
+from trader.agent.brain.prompts import compile_discussion_call
+from trader.agent.brain.routing import ForecastRoute
 from trader_domain.brain_catalog import UID_OF, Role, TermsStatus
 from trader_domain.brain_ensemble import (
     DEFAULT_ENSEMBLE_POLICY,
@@ -48,7 +52,7 @@ from trader_domain.brain_ids import (
     request_id_of,
 )
 from trader_domain.brain_invocation import InvocationKind, invocation_id_of
-from trader_domain.brain_outputs import DEFAULT_GROUNDING, SchemaMode
+from trader_domain.brain_outputs import DEFAULT_GROUNDING, AdvisorV1, DecisionV1, SchemaMode
 from trader_domain.brain_pack import OutcomeClass, PackSession, pack_bytes, pack_sha256
 from trader_domain.brain_records import (
     DAILY_DUE_UTC_NS,
@@ -59,7 +63,9 @@ from trader_domain.brain_records import (
     AdminVerb,
     AiCallPlannedRecord,
     AiCallRecord,
+    AiCallRecordV3,
     AiDispatchRecord,
+    AiDispatchRecordV3,
     AiInvocationRecord,
     BrainAdminRecord,
     CalibrationSnapshotRecord,
@@ -71,11 +77,14 @@ from trader_domain.brain_records import (
     CycleAbortedRecord,
     CycleFinishedRecord,
     CycleFinishState,
+    CyclePolicySnapshotV1,
     CycleSkippedRecord,
     CycleStartedRecord,
+    CycleStartedRecordV3,
     DailySnapshotPlannedRecord,
     DayAnchorRecord,
     DecisionRecord,
+    DecisionRecordV3,
     EnsemblePolicySnapshotV1,
     EpisodeOpenedRecord,
     ExchangeTimingV1,
@@ -528,6 +537,231 @@ def daily_snapshot_plan() -> DailySnapshotPlannedRecord:
         expected_weights=(),
         calibration_sha256=None,
     )
+
+
+def timing_records(*, peer_thesis: str | None = None) -> dict[RecordKind, JournalRecord]:
+    """Actual typed synthetic inputs, not a charter, native call or ENTRY permission.
+
+    The two new-kind samples follow a sealed START/Candidate prefix. The compiler
+    supplies the actual canonical documents and request; no queue or clock owner
+    is replaced. These fixed observations are only unit DATA.
+    """
+    at = AS_OF_MS * 1_000_000 + 30 * NS_PER_S
+    snapshot = ClockOffsetSnapshot(
+        policy=ClockOffsetPolicy(),
+        samples=(OffsetSample(0, 2_000_000, 2_000_000, at, NS_PER_S, at // 1_000_000),),
+        invalidated=False,
+    )
+
+    def observed(after_s: int) -> ExchangeTimingV1:
+        elapsed = after_s * NS_PER_S
+        return ExchangeTimingV1.from_owned(
+            OwnedExchangeObservation(
+                VenueId.BINANCE,
+                snapshot.project(host_utc_ns=at + elapsed, monotonic_ns=NS_PER_S + elapsed),
+            )
+        )
+
+    cycle_policy = CyclePolicySnapshotV1(
+        enabled=True,
+        symbols=PACK.symbol_names(),
+        cycle_offset_s=30,
+        forecast_deadline_s=150,
+        horizons_s=(3600, 14400),
+        max_repair=1,
+    )
+    forecast_cut_ms = (
+        AS_OF_MS + (cycle_policy.cycle_offset_s + cycle_policy.forecast_deadline_s) * 1000
+    )
+    start = CycleStartedRecordV3(
+        at_utc_ns=at,
+        cycle_id=CYCLE,
+        boundary_exch_ms=AS_OF_MS,
+        pack_sha256=PACK_SHA,
+        pack_ref=PACK_REF,
+        symbols=PACK.symbol_names(),
+        providers=(P.AGY_CLI, P.CLAUDE_CLI),
+        horizons_s=(3600, 14400),
+        pool_min_ok=DEFAULT_ENSEMBLE_POLICY.min_ok,
+        started=observed(0),
+        forecast_deadline=OriginalDeadlineV1(
+            deadline_utc_ns=forecast_cut_ms * 1_000_000,
+            deadline_exch_ms=forecast_cut_ms,
+            origin=observed(0),
+        ),
+        original_cycle_policy=cycle_policy,
+    )
+    start_entry = JournalEntry.seal(GENESIS_HASH, start)
+    pooled_result = pool(
+        [forecast(P.CLAUDE_CLI, probs(6, 2, 2)), forecast(P.AGY_CLI, probs(6, 2, 2))],
+        {P.CLAUDE_CLI: Decimal("0.5"), P.AGY_CLI: Decimal("0.5")},
+        CLIM,
+        W_CLIM,
+        subject=SUBJECT,
+    )
+    verdict = candidate_gate(pooled_result, VerdictStatus.PASS, PackSession.CONTINUOUS, NO_COUNTERS)
+    assert isinstance(verdict, Candidate)
+    candidate = CandidateRecord.of(pooled_result, verdict, cycle_id=CYCLE, at_utc_ns=at + NS_PER_S)
+    candidate_entry = JournalEntry.seal(start_entry.record_hash, candidate)
+    episode = Episode(CYCLE, verdict, pooled_result, None, AS_OF_MS + 900_000)
+    opened = EpisodeOpenedRecord(
+        at_utc_ns=at + NS_PER_S,
+        cycle_id=CYCLE,
+        episode_id=episode.episode_id,
+        symbol=SYMBOL,
+        pack_sha256=PACK_SHA,
+        pack_ref=PACK_REF,
+        started_record_hash=start_entry.record_hash,
+        candidate_record_hash=candidate_entry.record_hash,
+        t0_next_ms=episode.t0_next_ms,
+        deadline=OriginalDeadlineV1(
+            deadline_utc_ns=episode.late_ms * 1_000_000,
+            deadline_exch_ms=episode.late_ms,
+            origin=observed(1),
+        ),
+        opened=observed(1),
+        original_ensemble_policy=EnsemblePolicySnapshotV1.from_policy(episode.policy),
+        original_routing=RoutingSnapshotV1.from_routing(DEFAULT_ROUTING),
+    )
+    opened_entry = JournalEntry.seal(candidate_entry.record_hash, opened)
+    answers = full_quorum()
+    if peer_thesis is not None:
+        advisor = answers[0].answer
+        assert isinstance(advisor, AdvisorV1)
+        revised = AdvisorV1.model_validate(
+            {**advisor.model_dump(mode="python"), "thesis": peer_thesis}, strict=True
+        )
+        answers[0] = replace(answers[0], answer=revised)
+    material = round_material(
+        round_no=3,
+        role=Role.FINAL,
+        episode_id=episode.episode_id,
+        candidate=verdict,
+        answers=answers,
+        pool=pooled_result,
+    )
+    deadline = OriginalDeadlineV1(
+        deadline_utc_ns=at + 210 * NS_PER_S,
+        deadline_exch_ms=at // 1_000_000 + 210_000,
+        origin=observed(2),
+    )
+    call = RoleCall(
+        3,
+        Role.FINAL,
+        P.CLAUDE_CLI,
+        request_id_of(episode.episode_id, Role.FINAL, P.CLAUDE_CLI, 0, round_no=3),
+        deadline.deadline_exch_ms,
+    )
+    compiled = compile_discussion_call(
+        ForecastRoute(P.CLAUDE_CLI, ACCOUNT, MODEL, EMPTY_SHA, 1, 900),
+        episode,
+        call,
+        material,
+        PACK,
+        deadline.deadline_utc_ns,
+        0,
+        None,
+    )
+    request = compiled.prepared.outbound_request()
+    assert compiled.original_material_document is not None
+    assert compiled.original_material_sha256 is not None
+    prompt_hash = canonical_sha256((request.system_text, request.user_text))
+    planned = AiCallPlannedRecord(
+        at_utc_ns=at + 2 * NS_PER_S,
+        provider_id=P.CLAUDE_CLI,
+        request=request,
+        request_sha256=request_sha256(request),
+        prompt_sha256=prompt_hash,
+        episode_id=episode.episode_id,
+        symbol=SYMBOL,
+        round_no=3,
+        attempt=0,
+        started_record_hash=start_entry.record_hash,
+        episode_opened_record_hash=opened_entry.record_hash,
+        original_deadline=deadline,
+        pack_document=compiled.original_pack_document.decode("ascii"),
+        pack_document_sha256=hashlib.sha256(compiled.original_pack_document).hexdigest(),
+        material_document=compiled.original_material_document.decode("ascii"),
+        material_sha256=compiled.original_material_sha256,
+        schema_mode=SchemaMode.NATIVE,
+        max_entry_deviation=DEFAULT_GROUNDING.max_entry_deviation,
+    )
+    planned_entry = JournalEntry.seal(opened_entry.record_hash, planned)
+    dispatched = AiDispatchRecordV3(
+        at_utc_ns=at + 3 * NS_PER_S,
+        request_id=request.request_id,
+        cycle_id=CYCLE,
+        episode_id=episode.episode_id,
+        symbol=SYMBOL,
+        provider_id=P.CLAUDE_CLI,
+        account_id=ACCOUNT,
+        model_id=MODEL,
+        role=Role.FINAL,
+        purpose=CallPurpose.DECISION,
+        round_no=3,
+        attempt=0,
+        output_schema_id=request.output_schema_id,
+        pack_sha256=PACK_SHA,
+        pack_ref=PACK_REF,
+        prompt_sha256=prompt_hash,
+        charter_sha256=EMPTY_SHA,
+        context_ref="core:timing-unit",
+        context_generation=1,
+        context_sha256=OTHER_SHA,
+        deadline_utc_ns=deadline.deadline_utc_ns,
+        planned_record_hash=planned_entry.record_hash,
+        dispatched=observed(3),
+    )
+    dispatch_entry = JournalEntry.seal(planned_entry.record_hash, dispatched)
+    final_answer = answers[-1].answer
+    assert isinstance(final_answer, DecisionV1)
+    output = canonical_bytes(final_answer.model_dump(mode="python")).decode("ascii")
+    completed = AiCallRecordV3(
+        at_utc_ns=at + 4 * NS_PER_S,
+        request_id=request.request_id,
+        cycle_id=CYCLE,
+        episode_id=episode.episode_id,
+        symbol=SYMBOL,
+        role=Role.FINAL,
+        purpose=CallPurpose.DECISION,
+        round_no=3,
+        attempt=0,
+        output_schema_id=request.output_schema_id,
+        pack_sha256=PACK_SHA,
+        pack_ref=PACK_REF,
+        prompt_sha256=prompt_hash,
+        deadline_utc_ns=deadline.deadline_utc_ns,
+        result=call_result(
+            request_id=request.request_id,
+            output_json=output,
+            output_sha256=hashlib.sha256(output.encode("ascii")).hexdigest(),
+            started_utc_ns=at + 3 * NS_PER_S,
+            received_utc_ns=at + 4 * NS_PER_S,
+            latency_ms=1000,
+        ),
+        check=CheckStatus.PARSED,
+        check_reason=None,
+        check_message=None,
+        dispatch_record_hash=dispatch_entry.record_hash,
+        received=observed(4),
+    )
+    completed_entry = JournalEntry.seal(dispatch_entry.record_hash, completed)
+    old_decision = DecisionRecord.of(
+        discussion_outcome(answers, pack_ref=PACK_REF, symbol=SYMBOL),
+        cycle_id=CYCLE,
+        at_utc_ns=at + 5 * NS_PER_S,
+    )
+    decision = DecisionRecordV3.model_validate(
+        {
+            **old_decision.body(),
+            "v": 3,
+            "episode_opened_record_hash": opened_entry.record_hash,
+            "final_call_record_hash": completed_entry.record_hash,
+            "published": observed(5),
+        },
+        strict=True,
+    )
+    return {row.kind: row for row in (start, opened, planned, dispatched, completed, decision)}
 
 
 def installation_source() -> dict[str, object]:

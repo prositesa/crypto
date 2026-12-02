@@ -8,7 +8,11 @@ Owner document: GLOSSARY.md 2.12 (the closed sets of reason codes: ``NTC.*`` no-
     2026-10-16 (.cache/kr-design/PLAN.md, task KR1; P4 AMENDMENT 10, R10: the settlement and
     venue-cap codes).
 Filled in: Phase 4 (AR-P-04), task R2; multi-venue task MV1 appended the venue codes; Kraken task
-    KR1 appended five codes (after those of P4 amendments 8 and 9).
+    KR1 appended five codes (after those of P4 amendments 8 and 9); Phase 10 task OP2
+    (.cache/p10-design/PLAN.md, OP2 item 4) appended ``RISK.FAST_POSITIONS_MAX`` (a FAST entry
+    while the open FAST trades are at the limit) and ``RISK.FAST_DAILY_LOSS`` (a FAST entry while
+    the realised FAST loss of the UTC day is at the cap; it holds until the next UTC day), both
+    rejections of risk-increasing FAST intents only.
 
 ``RiskCode`` is every code the risk engine can put into a verdict, and nothing else. Its order is
 the catalogue order: GLOSSARY 2.12 lists the no-trade conditions first, then the other domains, so
@@ -201,6 +205,9 @@ class RiskCode(StrEnum):
     SAFEBOX_KEY_MISSING = "NTC.SAFEBOX_KEY_MISSING"
     GUARD_BACKSTOP = "NTC.GUARD_BACKSTOP"
     RELAY_PATH = "NTC.RELAY_PATH"
+    # Phase 10 task OP2 (the FAST hard limits risk.limits.fast.*), append-only.
+    FAST_POSITIONS_MAX = "RISK.FAST_POSITIONS_MAX"
+    FAST_DAILY_LOSS = "RISK.FAST_DAILY_LOSS"
 
     @property
     def domain(self) -> CodeDomain:
@@ -423,5 +430,9 @@ _MESSAGES: Final = MappingProxyType(
         RiskCode.SAFEBOX_KEY_MISSING: "The safe box has no active key for this exchange.",
         RiskCode.GUARD_BACKSTOP: "The guard supplied a verified backstop.",
         RiskCode.RELAY_PATH: "An execution relay path is reported.",
+        RiskCode.FAST_POSITIONS_MAX: "The limit on open fast trades is reached.",
+        RiskCode.FAST_DAILY_LOSS: (
+            "The daily loss limit of the fast path is reached; fast entries wait for a new day."
+        ),
     }
 )

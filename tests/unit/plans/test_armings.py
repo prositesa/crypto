@@ -222,6 +222,55 @@ def test_observed_disarm_all_is_not_undone_by_a_clock_backstep() -> None:
     assert isinstance(ask(instance, 3000), Authority)
 
 
+def test_clock_backstep_keeps_the_older_causal_exclusion() -> None:
+    instance = book(Health())
+    instance.ingest(sheet(1, 0, entry(minutes=60)), now_exch_ms=0)
+    instance.ingest(sheet(2, 1000, excluded=("ETHUSDT",)), now_exch_ms=1000)
+    instance.ingest(sheet(3, 2000, excluded=("ETHUSDT",)), now_exch_ms=2000)
+    assert ask(instance, 2500) == NotCovered(CoverageMiss.EXCLUDED)
+    expected = coverage(
+        instance.snapshot().sheets,
+        catalogue={"lin_fast", "lin_bar"},
+        lineage_id="lin_fast",
+        symbol="ETHUSDT",
+        side=PositionDirection.LONG,
+        now_exch_ms=1500,
+        family="CRYPTO",
+        cluster="L1",
+        params=ArmingParams(3600),
+    )
+    assert expected == NotCovered(CoverageMiss.EXCLUDED)
+    assert ask(instance, 1500) == expected
+    assert ask(instance, 2500) == NotCovered(CoverageMiss.EXCLUDED)
+
+
+def test_clock_backstep_keeps_the_older_causal_scope_disarm() -> None:
+    instance = book(Health())
+    instance.ingest(sheet(1, 0, entry(minutes=60)), now_exch_ms=0)
+    instance.ingest(
+        sheet(2, 1000, entry(kind="SYMBOL", value="ETHUSDT", state="DISARMED")),
+        now_exch_ms=1000,
+    )
+    instance.ingest(
+        sheet(3, 2000, entry(kind="SYMBOL", value="ETHUSDT")), now_exch_ms=2000
+    )
+    assert isinstance(ask(instance, 2500), Authority)
+    expected = coverage(
+        instance.snapshot().sheets,
+        catalogue={"lin_fast", "lin_bar"},
+        lineage_id="lin_fast",
+        symbol="ETHUSDT",
+        side=PositionDirection.LONG,
+        now_exch_ms=1500,
+        family="CRYPTO",
+        cluster="L1",
+        params=ArmingParams(3600),
+    )
+    assert expected == NotCovered(CoverageMiss.DISARMED)
+    assert ask(instance, 1500) == expected
+    assert isinstance(ask(instance, 2500), Authority)
+
+
 @pytest.mark.parametrize(
     "facts",
     [

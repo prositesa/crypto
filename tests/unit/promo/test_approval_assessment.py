@@ -14,7 +14,6 @@ import pytest
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.promo.test_promotion_repository import _hold, _source, runtime
 from trader.learn.promote.models import (
-    MAX_DOCUMENT_BYTES,
     PromotionDecision,
     PromotionInput,
     PromotionResult,
@@ -446,9 +445,9 @@ async def test_valid_combined_audit_envelope_may_exceed_one_document_cap(
     )
     _, original, digest = await _pending_hold(runtime, request)
     input_bytes, result_bytes = request.canonical_bytes(), original.canonical_bytes()
-    assert len(input_bytes) <= MAX_DOCUMENT_BYTES
-    assert len(result_bytes) <= MAX_DOCUMENT_BYTES
-    assert len(input_bytes) + len(result_bytes) > MAX_DOCUMENT_BYTES
+    assert len(input_bytes) <= 262_144
+    assert len(result_bytes) <= 262_144
+    assert len(input_bytes) + len(result_bytes) > 262_144
     receipt = await PromotionRepository(runtime.core_writer).approval_assessment(
         audit_sequence=original.audit_sequence, payload_sha256=digest, deadline_ns=_WAIT_NS
     )

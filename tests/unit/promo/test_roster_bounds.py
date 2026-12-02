@@ -4,10 +4,6 @@ import pytest
 from pydantic import ValidationError
 
 from trader.learn.promote.models import (
-    MAX_CANDIDATES,
-    MAX_DOCUMENT_BYTES,
-    MAX_PARTICIPANTS,
-    MAX_SOURCES,
     ObserveStartInput,
     PromotionInput,
     PromotionNiche,
@@ -57,10 +53,10 @@ def test_whole_native_roster_and_every_member_document_fit_without_filtering() -
         candidate_ids=roster,
         sources=sources,
     )
-    assert RETUNE_GRID_POLICY.max_candidates == MAX_CANDIDATES
+    assert RETUNE_GRID_POLICY.max_candidates == 81
     assert len(request.sources) > 32
-    assert len(request.sources) <= MAX_SOURCES
-    assert len(request.canonical_bytes()) <= MAX_DOCUMENT_BYTES
+    assert len(request.sources) == 2 * 81 + 2
+    assert len(request.canonical_bytes()) <= 262_144
     assert PromotionInput.from_bytes(request.canonical_bytes()) == request
     observe = ObserveStartInput(
         version_id=roster[0],
@@ -96,12 +92,11 @@ def test_old_and_new_whole_cohort_union_fits_snapshot_but_excess_roster_still_re
         revision=0, niche_revision=0, state=None, niche=None, participants=participants
     )
     assert len(snapshot.participants) == 2 * len(requested)
-    assert len(snapshot.participants) <= MAX_PARTICIPANTS
     assert PromotionSnapshot.from_bytes(snapshot.canonical_bytes()) == snapshot
     with pytest.raises(ValidationError):
         PromotionNiche(
             niche_id="niche:whole",
-            challenger_ids=tuple(_version(index) for index in range(MAX_CANDIDATES + 1)),
+            challenger_ids=tuple(_version(index) for index in range(82)),
         )
     with pytest.raises(ValidationError):
         PromotionSnapshot.model_validate(

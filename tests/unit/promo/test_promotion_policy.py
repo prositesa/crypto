@@ -25,7 +25,6 @@ from tests.unit.promo.test_strategy_registration import _definition, _rule
 from tests.unit.store.test_native_configuration import _seed_data
 from trader.config.errors import ConfigError
 from trader.config.keys import default_registry
-from trader.config.promotion_keys import MIN_N_FLOOR, RELATIVE_LIVE_CAP
 from trader.learn.promote.desk import (
     CoreDeskSourceError,
     CorePromotionDesk,
@@ -63,7 +62,6 @@ from trader.store.repos.strategy import StrategyRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import ManualClock
-from trader_domain.promo_alloc import KEY_CAP_CONTROLLED_LIVE, KEY_CAP_FULL_LIVE
 from trader_domain.promo_criteria import Gate
 from trader_domain.promo_desk import DeskVerdict, EvaluationTrigger
 from trader_domain.promo_pin import DemotionPin
@@ -238,10 +236,10 @@ async def test_empty_config_uses_original_defaults_without_cap_or_permission_row
     saved = await _repo(runtime).publish(members=members, deadline_ns=_deadline(runtime))
     assert _counts(runtime) == (before[0] + 1, 0, 0)
     semantic = saved.artifact.semantic
-    assert RELATIVE_LIVE_CAP not in {entry.key for entry in semantic.settings_values}
+    assert "promo.alloc.live.cap_fraction" not in {entry.key for entry in semantic.settings_values}
     assert all(source.version == 0 for source in saved.artifact.configuration)
     assert all(source.audit_sequence is None for source in saved.artifact.configuration)
-    assert semantic.min_n_floor == default_registry().resolve(MIN_N_FLOOR).default.value
+    assert semantic.min_n_floor == 30
     current = await _repo(runtime).current(
         reference=saved.reference, member=members[0], deadline_ns=_deadline(runtime)
     )
@@ -249,9 +247,9 @@ async def test_empty_config_uses_original_defaults_without_cap_or_permission_row
     assert current.stored == saved
     values = {entry.key: entry.native() for entry in current.producer_values}
     assert values["promo.max_concurrent_challengers"] == 3
-    assert KEY_CAP_CONTROLLED_LIVE not in values
-    assert KEY_CAP_FULL_LIVE not in values
-    assert RELATIVE_LIVE_CAP not in values
+    assert "promo.alloc.CONTROLLED_LIVE.cap_fraction" not in values
+    assert "promo.alloc.FULL_LIVE.cap_fraction" not in values
+    assert "promo.alloc.live.cap_fraction" not in values
     assert _counts(runtime) == (before[0] + 1, 0, 0)
 
 
@@ -418,8 +416,8 @@ async def test_heterogeneous_original_pins_share_bundle_hash_and_keep_distinct_l
         {
             "promo.paper.min_trades": 250,
             "promo.probation.min_trades": 300,
-            KEY_CAP_CONTROLLED_LIVE: Decimal("0.07"),
-            KEY_CAP_FULL_LIVE: Decimal("0.09"),
+            "promo.alloc.CONTROLLED_LIVE.cap_fraction": Decimal("0.07"),
+            "promo.alloc.FULL_LIVE.cap_fraction": Decimal("0.09"),
         },
         100,
         10_000,
@@ -455,7 +453,8 @@ async def test_heterogeneous_original_pins_share_bundle_hash_and_keep_distinct_l
         "promo.paper.min_trades"
     ] == 100
     assert all(
-        KEY_CAP_CONTROLLED_LIVE not in {entry.key for entry in item.producer_values}
+        "promo.alloc.CONTROLLED_LIVE.cap_fraction"
+        not in {entry.key for entry in item.producer_values}
         for item in (first, second)
     )
     cast("ManualClock", runtime.clock).step_utc_ns(10_000)
@@ -472,7 +471,7 @@ async def test_actual_optional_relative_coefficient_is_semantic_without_account_
 ) -> None:
     members = await _members(runtime)
     first = await _repo(runtime).publish(members=members, deadline_ns=_deadline(runtime))
-    _config(runtime, RELATIVE_LIVE_CAP, '"0.4"')
+    _config(runtime, "promo.alloc.live.cap_fraction", '"0.4"')
     second = await _repo(runtime).publish(members=members, deadline_ns=_deadline(runtime))
     assert second.artifact.semantic.policy_sha256 != first.artifact.semantic.policy_sha256
     current = await _repo(runtime).current(
@@ -480,12 +479,12 @@ async def test_actual_optional_relative_coefficient_is_semantic_without_account_
     )
     assert current is not None
     values = {entry.key: entry.native() for entry in current.producer_values}
-    assert values[RELATIVE_LIVE_CAP] == Decimal("0.4")
-    assert KEY_CAP_CONTROLLED_LIVE not in values
+    assert values["promo.alloc.live.cap_fraction"] == Decimal("0.4")
+    assert "promo.alloc.CONTROLLED_LIVE.cap_fraction" not in values
 
 
 @pytest.mark.parametrize(
-    ("name", "value"), [(MIN_N_FLOOR, "31"), ("promo.paper.min_trades", "120")]
+    ("name", "value"), [("inv.evidence.min_n_floor", "31"), ("promo.paper.min_trades", "120")]
 )
 async def test_floor_row_and_system_h_row_keep_original_settings_refusals(
     runtime: ExecutionStoreRuntime, name: str, value: str

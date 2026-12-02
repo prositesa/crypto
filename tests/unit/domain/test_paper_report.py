@@ -4,9 +4,11 @@ from dataclasses import replace
 from decimal import Decimal
 
 import pytest
+from pydantic import TypeAdapter
 
 from trader_domain import paper_gate
-from trader_domain.canonical_json import loads_strict
+from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.lab_vocab import MAX_REF_CHARS, Ref
 from trader_domain.learn_records import TrainingOrigin
 from trader_domain.live_ladder import ConsistencyThresholds, SampleSummary, backtest_consistency
 from trader_domain.paper_evidence import PaperOutcomeKind, PaperTrade, build_episodes
@@ -19,6 +21,7 @@ from trader_domain.paper_report import (
     PaperGateMeasurements,
     PaperRegisteredFamily,
     PaperReportBindings,
+    PaperReportCoverage,
     PaperReportSource,
     PaperReportWindow,
     PaperStressSource,
@@ -328,3 +331,118 @@ def test_decode_consumes_original_verdict_without_another_gate_evaluation(
 
     monkeypatch.setattr(paper_gate, "evaluate_paper_gate", forbidden)
     assert PaperGateArtifact.from_bytes(raw).verdict == artifact.verdict
+
+
+def test_training_scan_witness_is_not_a_new_full_history_gate_or_missing_measurement_clear() -> (
+    None
+):
+    original = native_artifact()
+    window = PaperReportWindow.model_validate(
+        {**dict(original.window), "complete_history": None}, strict=True
+    )
+    witness = PaperReportCoverage(
+        coverage_scope="TRAINING_OBSERVATION_CUT",
+        scan_complete=True,
+        training_audit_highwater=42,
+        pages=2,
+        scanned_rows=2,
+        next_cursor="last",
+        has_more=False,
+        max_pages=2,
+        max_rows=100,
+    )
+    actual = PaperGateArtifact.model_validate(
+        {**dict(original), "window": window, "coverage": witness}, strict=True
+    )
+    assert actual.status is ReadinessStatus.PASS
+    assert actual.window.complete_history is None
+    restored = PaperGateArtifact.from_bytes(actual.canonical_bytes())
+    assert restored.coverage == witness
+    assert restored.status is ReadinessStatus.PASS
+    unavailable = PaperGateArtifact.model_validate(
+        {**dict(actual), "facts": None, "verdict": None, "measurements": None}, strict=True
+    )
+    assert unavailable.status is ReadinessStatus.UNKNOWN
+
+
+def test_legacy_v1_without_coverage_keeps_original_unknown_and_bytes() -> None:
+    original = native_artifact()
+    window = PaperReportWindow.model_validate(
+        {**dict(original.window), "complete_history": None}, strict=True
+    )
+    current = PaperGateArtifact.model_validate({**dict(original), "window": window}, strict=True)
+    payload = current.payload()
+    assert "coverage" not in payload
+    # Exact original44e3 V1 derived metadata before the extra census was removed.
+    payload["missing"] = ["complete_history"]
+    payload["status"] = "UNKNOWN"
+    original_bytes = canonical_bytes(payload)
+    decoded = PaperGateArtifact.from_bytes(original_bytes)
+    assert decoded.coverage is None
+    assert decoded.window.complete_history is None
+    assert decoded.status is ReadinessStatus.UNKNOWN
+    assert decoded.canonical_bytes() == original_bytes
+
+
+@pytest.mark.parametrize("cost_ref", ["cost/model@v1#original source", "c" * MAX_REF_CHARS])
+def test_original_native_opaque_refs_round_trip_without_rewriting(cost_ref: str) -> None:
+    original = native_artifact()
+    native_ref = TypeAdapter(Ref).validate_python(cost_ref, strict=True)
+    stress = original.bindings.stress_2x
+    measurements = original.measurements
+    assert stress is not None
+    assert measurements is not None
+    bindings = PaperReportBindings.model_validate(
+        {
+            **dict(original.bindings),
+            "cost_model_version": native_ref,
+            "stress_2x": PaperStressSource.model_validate(
+                {**dict(stress), "cost_model_version": native_ref}, strict=True
+            ),
+        },
+        strict=True,
+    )
+    measured = PaperGateMeasurements.model_validate(
+        {
+            **dict(measurements),
+            "bindings": bindings,
+            "source_ref": "audit/source@v1#original source",
+        },
+        strict=True,
+    )
+    artifact = PaperGateArtifact.model_validate(
+        {**dict(original), "bindings": bindings, "measurements": measured}, strict=True
+    )
+    restored = PaperGateArtifact.from_bytes(artifact.canonical_bytes())
+    assert restored.bindings.cost_model_version == cost_ref
+    assert restored.measurements is not None
+    assert restored.measurements.source_ref == "audit/source@v1#original source"
+    assert restored.canonical_bytes() == artifact.canonical_bytes()
+
+
+def test_original_v1_document_id_over_native_lab_limit_keeps_unknown_and_bytes() -> None:
+    original = native_artifact()
+    window = PaperReportWindow.model_validate(
+        {**dict(original.window), "complete_history": None}, strict=True
+    )
+    current = PaperGateArtifact.model_validate(
+        {
+            **dict(original),
+            "artifact_id": "a" * 180,
+            "window": window,
+            "evidence": None,
+            "facts": None,
+            "verdict": None,
+            "measurements": None,
+        },
+        strict=True,
+    )
+    payload = current.payload()
+    missing = payload["missing"]
+    assert isinstance(missing, list)
+    missing.append("complete_history")  # Original V1 derived metadata.
+    original_bytes = canonical_bytes(payload)
+    restored = PaperGateArtifact.from_bytes(original_bytes)
+    assert restored.artifact_id == "a" * 180
+    assert restored.status is ReadinessStatus.UNKNOWN
+    assert restored.canonical_bytes() == original_bytes

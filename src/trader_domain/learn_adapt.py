@@ -939,3 +939,10 @@ class MultiplierQuery(LabModel):
     family: ContractFamily
     tercile: Tercile
     now_ns: Nanoseconds
+
+
+def rule_version_updates(
+    current: AdaptationSet, lineage: Ref, old: RuleId, new: RuleId
+) -> dict[str, object]:
+    """Expose the original incumbent/challenger/cell DATA transition without activation."""
+    return _version_updates(current, lineage, old, new)

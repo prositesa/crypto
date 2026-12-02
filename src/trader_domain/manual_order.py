@@ -6,10 +6,12 @@ original context on a retry, durably bind the UUID to ``request_sha256`` before 
 route the resulting intent through the existing RiskGate/IntentIntake/ExecEngine. A mapping is
 never a permission to trade; even a manual entry still requires fresh external-brain health.
 
-MAKER-ENTRY-LIVE-20261127 supersedes FN6's earlier IOC/FOK-only ordinary entries. Limit means
-post-only GTX; an ordinary manual Market entry is refused, never silently sent as a taker or
-converted to a different order. STOP forms are validated but require the original TriggerEngine
-registration/fire path; this mapper cannot turn a placement into an executable entry.
+MAKER-ENTRY-LIVE-20261127 explicitly preserves the user's manual order choice. Limit retains its
+chosen time in force. Market becomes the original MARKET intent: the original Risk/Exec planner
+obtains current facts and builds a protected LIMIT IOC inside its slippage and PERCENT_PRICE
+bounds, or refuses missing facts. This leaf never fabricates a current quote or a price cap.
+STOP forms require the original TriggerEngine registration/fire path; this mapper cannot turn
+a placement into an executable entry.
 
 Sizes and protection reuse the original intent models. Quantity/step/min-notional, current
 PERCENT_PRICE, freshness, slippage, leverage selection, ownership, rate, LIVE and safe-box checks
@@ -112,6 +114,7 @@ class ManualOrderForm(BaseModel):
     symbol: Symbol
     side: Side | None
     price: PriceText | None
+    time_in_force: TimeInForce | None
     trigger: StopSpec | None
     sizing: SizingSpec | None
     protection: ProtectionSpec | None
@@ -141,6 +144,8 @@ class ManualOrderForm(BaseModel):
             raise ValueError("close and cancel carry no entry options")
         if (self.price is not None) != (self.choice in _LIMIT_PRICE):
             raise ValueError("only Limit and Stop-Limit carry a limit price")
+        if (self.time_in_force is not None) != (self.choice is ManualOrderChoice.LIMIT):
+            raise ValueError("a Limit carries the user's chosen time in force")
         if (self.trigger is not None) != (self.choice in _CONDITIONAL):
             raise ValueError("only a Stop form carries its conditional trigger")
         if (self.target_order_id is not None) != (self.choice is ManualOrderChoice.CANCEL):
@@ -177,7 +182,6 @@ class ManualFormCode(StrEnum):
     LIVE_ONLY = "MANUAL.LIVE_ONLY"
     INSTRUMENT_MISMATCH = "MANUAL.INSTRUMENT_MISMATCH"
     UNSUPPORTED_PRODUCT = "MANUAL.UNSUPPORTED_PRODUCT"
-    POST_ONLY_REQUIRED = "MANUAL.POST_ONLY_REQUIRED"
     CONDITIONAL_ENGINE_REQUIRED = "MANUAL.CONDITIONAL_ENGINE_REQUIRED"
     LIMIT_EXCEEDED = "MANUAL.LIMIT_EXCEEDED"
     PRICE_OFF_TICK = "MANUAL.PRICE_OFF_TICK"
@@ -233,8 +237,6 @@ def _entry_refusal(
         return ManualFormCode.UNSUPPORTED_PRODUCT
     if form.choice in _CONDITIONAL:
         return ManualFormCode.CONDITIONAL_ENGINE_REQUIRED
-    if form.choice is ManualOrderChoice.MARKET:
-        return ManualFormCode.POST_ONLY_REQUIRED
     maximum = min(limits.max_leverage, limits.family_limits(rules.family).max_leverage)
     if (
         rules.family not in limits.allowed_families
@@ -250,15 +252,18 @@ def _entry_refusal(
 
 def _price_refusal(form: ManualOrderForm, rules: InstrumentRiskSpec) -> ManualFormCode | None:
     protection = form.protection
-    if form.price is None or protection is None or protection.stop is None:
+    if protection is None or protection.stop is None:
         return ManualFormCode.MALFORMED
     prices = (
-        form.price,
+        *((form.price,) if form.price is not None else ()),
         protection.stop.trigger_price,
         *(tp.trigger_price for tp in protection.take_profits),
     )
     if any((Fraction(price) / Fraction(rules.tick)).denominator != 1 for price in prices):
         return ManualFormCode.PRICE_OFF_TICK
+    if form.price is None:
+        # The original RiskGate judges stop side against its own current market facts.
+        return None
     long = form.side is PositionDirection.LONG
     stop = protection.stop.trigger_price
     if stop >= form.price if long else stop <= form.price:
@@ -283,6 +288,8 @@ def _intent(form: ManualOrderForm, context: ManualIntentContext) -> TradeIntent:
             else IntentAction.CANCEL_ENTRY
         )
     kind: OrderKind | None = OrderKind.LIMIT if entry else OrderKind.MARKET
+    if form.choice is ManualOrderChoice.MARKET:
+        kind = OrderKind.MARKET
     if form.choice is ManualOrderChoice.CANCEL:
         kind = None
     return TradeIntent.model_validate(
@@ -302,7 +309,7 @@ def _intent(form: ManualOrderForm, context: ManualIntentContext) -> TradeIntent:
             "leg": context.leg,
             "order_kind": kind,
             "entry_price": None if form.price is None else decimal_text(form.price),
-            "time_in_force": TimeInForce.GTX if entry else None,
+            "time_in_force": form.time_in_force,
             "sizing": form.sizing,
             "reduce_fraction": None,
             "leverage_request": form.leverage_request,
@@ -359,7 +366,11 @@ def map_form_to_intent(
             {"form": form.model_dump(mode="json"), "context": context.model_dump(mode="json")}
         ),
         intent,
-        EffectiveOrder(intent.order_kind, intent.time_in_force, not entry),
+        EffectiveOrder(
+            OrderKind.LIMIT if entry else intent.order_kind,
+            TimeInForce.IOC if form.choice is ManualOrderChoice.MARKET else intent.time_in_force,
+            not entry,
+        ),
     )
 
 

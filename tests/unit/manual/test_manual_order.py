@@ -55,6 +55,7 @@ def _form(**changes: object) -> dict[str, Any]:
         "symbol": "BTCUSDT",
         "side": "LONG",
         "price": "125.0",
+        "time_in_force": "FOK",
         "trigger": None,
         "sizing": {"basis": "RISK_FRACTION", "value": "0.003"},
         "protection": {
@@ -121,8 +122,8 @@ def test_limit_preserves_exact_requested_terms_without_approval_or_authority() -
     assert intent.book is RiskBook.LIVE
     assert intent.action is IntentAction.ENTER_LONG
     assert intent.order_kind is OrderKind.LIMIT
-    assert intent.time_in_force is TimeInForce.GTX
-    assert result.effective.tif_effective is TimeInForce.GTX
+    assert intent.time_in_force is TimeInForce.FOK
+    assert result.effective.tif_effective is TimeInForce.FOK
     assert result.effective.reduce_only is False
     assert intent.entry_price is not None
     assert Fraction(intent.entry_price) == 125
@@ -205,7 +206,7 @@ def test_identical_retry_and_changed_payload_have_distinct_content_bindings() ->
         {"authority_ref": "supplied"},
         {"created_utc_ns": AT_UTC_NS},
         {"quantity": "1.0"},
-        {"time_in_force": "IOC"},
+        {"time_in_force": "GTD"},
         {"choice": "AMEND"},
     ],
 )
@@ -292,8 +293,23 @@ def test_limit_and_symbol_boundaries_use_actual_supplied_models() -> None:
     )
 
 
-def test_manual_market_entry_cannot_take_the_pump_only_exception() -> None:
-    assert _map(choice="MARKET", price=None) == FormRefusal(ManualFormCode.POST_ONLY_REQUIRED)
+@pytest.mark.parametrize("tif", ["GTC", "IOC", "FOK", "GTX"])
+def test_manual_limit_preserves_the_users_choice_without_forcing_bot_maker_policy(tif: str) -> None:
+    result = _map(time_in_force=tif)
+    assert isinstance(result, MappedManualOrder)
+    assert result.intent.time_in_force is TimeInForce(tif)
+    assert result.effective.tif_effective is TimeInForce(tif)
+
+
+def test_market_keeps_original_risk_and_planning_source_for_the_protected_ioc() -> None:
+    result = _map(choice="MARKET", price=None, time_in_force=None)
+    assert isinstance(result, MappedManualOrder)
+    assert result.intent.order_kind is OrderKind.MARKET
+    assert result.intent.entry_price is None
+    assert result.intent.time_in_force is None
+    assert result.effective.kind is OrderKind.LIMIT
+    assert result.effective.tif_effective is TimeInForce.IOC
+    assert result.effective.reduce_only is False
 
 
 @pytest.mark.parametrize("choice", ["STOP_LIMIT", "STOP_MARKET"])
@@ -301,6 +317,7 @@ def test_stop_form_cannot_invent_a_trigger_firing(choice: str) -> None:
     assert _map(
         choice=choice,
         price="125.0" if choice == "STOP_LIMIT" else None,
+        time_in_force=None,
         trigger={"trigger_price": "124.0", "working_type": "MARK_PRICE"},
     ) == FormRefusal(ManualFormCode.CONDITIONAL_ENGINE_REQUIRED)
 
@@ -311,6 +328,7 @@ def _exit_form(choice: str, target: str | None = None) -> ManualOrderForm:
             choice=choice,
             side=None,
             price=None,
+            time_in_force=None,
             sizing=None,
             protection=None,
             leverage_request=None,

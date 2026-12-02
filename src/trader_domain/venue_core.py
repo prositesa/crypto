@@ -1113,6 +1113,13 @@ class VenueCore:
                 queued, sequence=sequence, displayed_quantity=displayed
             )
 
+    def preflight_trade(self, trade: CoreTrade) -> None:
+        """Check the original print admission without moving time or financial state."""
+        if self.profile.maker_queue is None or self.frame is None:
+            raise ValueError("FM2 trade input requires an explicitly configured observed model")
+        if self._trade_sequence is not None and trade.sequence <= self._trade_sequence:
+            raise ValueError("original FM2 trade sequence did not advance")
+
     def observe_trade(self, trade: CoreTrade) -> None:
         """Apply an admitted original print through the existing financial engine.
 
@@ -1120,10 +1127,7 @@ class VenueCore:
         exchange domain; neither is compared to monotonic time or a fresh offset.
         Earlier prints move the original sequence but cannot fill that order.
         """
-        if self.profile.maker_queue is None or self.frame is None:
-            raise ValueError("FM2 trade input requires an explicitly configured observed model")
-        if self._trade_sequence is not None and trade.sequence <= self._trade_sequence:
-            raise ValueError("original FM2 trade sequence did not advance")
+        self.preflight_trade(trade)
         with self._atomic():
             self.advance()
             available = trade.quantity
@@ -2243,9 +2247,10 @@ class VenueCore:
                 self.orders[identity] = self._execute(row)
             self._sync_queue(self.orders[identity])
 
-    def observe(self, frame: MarketFrame, *, book_sequence: int | None = None) -> None:
-        if type(frame) is not MarketFrame or frame.utc_ns != self._now():
-            raise ValueError("a frame must describe the injected clock's exact current instant")
+    def preflight_observation(
+        self, frame: MarketFrame, *, book_sequence: int | None = None
+    ) -> None:
+        """Check original book input requirements before an owner advances its clock."""
         if self.frame is not None and frame.sequence <= self.frame.sequence:
             raise ValueError("book updates must advance; one update cannot refill its budget")
         if self.profile.maker_queue is not None:
@@ -2264,6 +2269,11 @@ class VenueCore:
                     raise ValueError(
                         "FM2 displayed book quantity must follow the original native quantity step"
                     )
+
+    def observe(self, frame: MarketFrame, *, book_sequence: int | None = None) -> None:
+        if type(frame) is not MarketFrame or frame.utc_ns != self._now():
+            raise ValueError("a frame must describe the injected clock's exact current instant")
+        self.preflight_observation(frame, book_sequence=book_sequence)
         # A frame applies whole or not at all: a refusal while it is applied (a synthetic table
         # with no liquidation boundary) restores the previous frame, budget and every record.
         with self._atomic():

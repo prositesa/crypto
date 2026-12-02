@@ -136,7 +136,9 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   budget through separate original math. Missing/stale/conflicting bindings
   hold; v1 policy source and absent legacy wire are preserved. Same review
   CLOSED0 and scoped statics pass; 12 affected controls are written UNRUN.
-  Actual ladder publisher, Core FULL receipt and policy activation remain OPEN.
+  The actual SYSTEM/Core FULL publisher and same-snapshot policy/input bridge
+  are now built and source-reviewed; native activation and genuine observation
+  suppliers remain OPEN.
 
 - B720 functional failure causes are repaired: 16 priced matched-order
   fixture calls now supply their required GTC (15 failing cases); the one
@@ -214,6 +216,35 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   `a185e24f490b4ef51ffa78d01bf7e5b28c48de721dc975332e0cc2e68a34a037`
   binds the original source and current eleven-file control scope.
 
+- The original capital bridge now emits CapitalAllocationChanged plus its
+  native state record through the same retained physical Writer, DB parent CAS
+  and FULL transaction. It installs the completed financial root while retaining
+  clock/market publications; cash, H1 and existing receipts are unchanged.
+  Policy and Inputs read the actual resulting BookSnapshot. The pure ladder
+  adapter owns no Store or alternate ledger. Eight actual persistence/reopen,
+  deadline, cancellation and affinity-correct concurrent ENTRY controls are
+  built; same integrated source review CLOSED0 and affected statics pass.
+  All are UNRUN. The legacy concurrent ENTRY parent-conflict/Stale mapping and
+  actual StepFacts/review supplier remain OPEN; absent facts stay UNKNOWN.
+
+- The original OP4 e443 RAW/GAP producer is composed by its eleven-path delta;
+  current clock contracts are preserved. The PAPER reader projects original
+  aggregate ID, trade time, quantity, aggressor, receipt and captured clock from
+  the same finite EventSubscription. Actual local post-dequeue failure records
+  sticky subscriber loss before propagating its original error. Thirty-five
+  controls are built. Both new pure PAPER leaves remain inside DB/Binance bans;
+  no Store exception was added. Same review CLOSED0, Ruff/format/mypy15 pass,
+  execution UNRUN. BBO is not L2: immutable full-book/mark/contract capture at
+  the original RAW receipt and WatchControl/service attachment remain OPEN.
+  No latest-book look-ahead, financial-feed eligibility or quality ACK is claimed.
+
+- Original Core preflight admission is reused byte-exactly from P12 98525f12:
+  the same input/sequence/quantity checks now have public pure ports for wrapper
+  validation before any clock/pending financial advancement. Exact-clock checks
+  remain at application; the other sixty-two methods and financial/matching
+  bodies are unchanged. Same integrated source review CLOSED0/static1 pass;
+  actual causal controls and Sim wrapper adoption still require qualification.
+
 ## Current resource hold
 
 P13 owns zero Linux/Docker/SSH/native jobs. B58 on clean source720feb is
@@ -245,10 +276,11 @@ margin refusal, reduce-only/cancel and low-precision recovery; two actual Store
 close/reopen cases cover BASE/STRESS, fees, no-touch and duplicate delivery.
 These cases are written, not yet executed; static checks are not runtime acceptance.
 
-The live original-coordinate OP4 producer/continuity and WatchControl return
-remain missing. Service defaults are still v1; this package does not claim
-producer attachment, paired BASE/STRESS results, adverse-funding calibration,
-LabVenue parity, native runtime acceptance or complete BT18 closure.
+The original-coordinate OP4 RAW/GAP producer and PAPER data reader are now
+composed. Immutable full L2/mark/contract capture at each RAW receipt and the
+WatchControl/service attachment remain missing. Service defaults are still v1;
+this package does not claim native paired PAPER results, genuine calibration,
+complete Lab/Sim parity, native runtime acceptance or full BT18 closure.
 
 ## Remaining work and exit evidence
 
@@ -257,14 +289,14 @@ producer, test, exact source and accepted evidence are linked here.
 
 | Scope | Required remaining result |
 |---|---|
-| BT17 latency/feed | Measure original RestRttWindow cold/reused connection coverage on native test under recorded load; reuse LagMonitor; add only measured missing SafeBox hop. Consume OP4 original-coordinate public trade events/continuity and WatchControl pin/unpin with cap 50. |
+| BT17 latency/feed | Original OP4 RAW/GAP producer and PAPER data reader are built, source C0/static only. Bind immutable full L2/mark/contract context at original RAW receipt plus WatchControl pin/unpin/service with cap50. Measure original cold/reused RestRttWindow under native recorded load, reuse LagMonitor and only measured missing SafeBox hop. |
 | BT18 FM2 | In-place selectable BASE/STRESS queue/FillAudit and original financial booking are implemented; qualify actual cases, attach original producer, add paired BASE/STRESS results and one adverse-funding case through existing VenueCore. |
 | BT18 durability/parity | Original snapshot/codec and Store restart cases plus recorded USD-M/USDT single-day ModelR financial wrapper comparison are built, source C0/static only. The comparison uses genuine BACKTEST Risk and original P5 synthetic PAPER API with FULL/reopen/GET spy. Qualify controls, then bind native PAPER Source/Risk positive and actual SimExchange FM2 parity; full BT18 remains OPEN. Reuse unaffected P5 recovery. |
 | Outage reconstruction | Catch up/reconstruct on the same PaperVenue. Never clear INCOMPLETE without complete proved replay; unknown/incomplete stays ineligible for learning and promotion. |
 | BT19 calibration | Original residual/haircut and Core FULL receipt/restart hydration are built, SOURCE C0/static only; qualify actual custody/recovery controls and attach genuine suppliers. Cost lowering still uses original LE6/L8 with no duplicate keys/engine or readiness/soak lock. |
 | BT20 / LE9 | Single STRESS shadow runtime and concrete Core FULL audit sink with idempotent batch/read/reopen are built and source-reviewed; qualify controls and attach at service composition. Native primitive/CPU budget and scheduling still need measurement; public market/simulated account only. |
 | BT21 evidence | Fresh LE4 read view/LE1 episodes+n_eff and native PAPER artifact/FULL publisher are built; qualify and attach actual suppliers. Adopt original pagination/highwater; bind genuine STRESS2/e-process and P16 original OBSERVE/SHADOW mode+gate evidence. No separate episode table or inferred mode. |
-| Capital ladder | Runtime/journal consumer and 28 controls are built, same integrated review CLOSED0 and scoped statics pass; Linux UNRUN. Original 1000/950 reference-capital band, four rungs, immediate down, true drawdown release/restart10 and independent AI tighten-only are implemented. Bind original P6 Risk policy/hash/verify/replay/journal and durable activation ACK using the corrected owner packet; no memory ACK is acceptance. |
+| Capital ladder | Runtime/journal, six Risk consumers and actual original SYSTEM/FULL/CAS publisher/same-cut Policy+Inputs are built, source C0/static only; all new controls UNRUN. Original 1000/950 band, four rungs, immediate down, true drawdown release/restart10 and AI tighten-only remain. Bind genuine StepFacts/review supplier, resolve legacy concurrent ENTRY Stale seam and prove native durable activation/recovery; no memory ACK. |
 | BT22 session | One short virtual-clock session covering each new path: BASE/STRESS fills, queue, adverse funding boundary, shadow thinning, calibration update, restart/gap replay. Prove native start -> PAPER order -> durable result -> restart/recovery. |
 | Protection/spy | Zero prohibited transport requests; SHADOW with a real position permits only protection/reduction. Preserve money/risk/kill/freshness/slippage/deadline/concurrency/isolation safety. |
 | Exit registry/report | Register only current approved exit names through their owner; no seven-day soak/readiness gate; do not convert empty/unknown values to passes. Pump report consumes P10 records when delivered. |

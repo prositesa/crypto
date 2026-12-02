@@ -59,6 +59,7 @@ from trader_domain.contract_family import decimal_text
 from trader_domain.exchange_models import Symbol
 from trader_domain.risk_codes import RiskCode, catalogue_order
 from trader_domain.risk_intent import RiskBook
+from trader_domain.venues import VenueId
 
 GENESIS_HASH: Final = "0" * 64
 """The ``prev_hash`` of the first record of a chain."""
@@ -222,6 +223,7 @@ class EventKind(StrEnum):
     LIMITS_CHANGED = "LIMITS_CHANGED"
     KILL_SWITCH_ENGAGED = "KILL_SWITCH_ENGAGED"
     KILL_SWITCH_RELEASED = "KILL_SWITCH_RELEASED"
+    CAPITAL_ALLOCATION_CHANGED = "CAPITAL_ALLOCATION_CHANGED"
 
 
 class ReleaseCause(StrEnum):
@@ -326,13 +328,26 @@ class KillSwitchReleased(_Record):
     reason: StrictStr | None = None
 
 
+class CapitalAllocationChanged(_Record):
+    """One actual SYSTEM change of the existing native per-venue capital state."""
+
+    event_kind: Literal[EventKind.CAPITAL_ALLOCATION_CHANGED]
+    book: Literal[RiskBook.LIVE]
+    actor: Literal["SYSTEM"]
+    venue: VenueId
+    prior_unit_ref: Annotated[StrictStr, Field(min_length=1)] | None
+    prior_revision: Annotated[StrictInt, Field(ge=0)]
+    capital: JsonObject
+
+
 RiskEvent = Annotated[
     TradeApproved
     | TradeRejected
     | LimitBreached
     | LimitsChanged
     | KillSwitchEngaged
-    | KillSwitchReleased,
+    | KillSwitchReleased
+    | CapitalAllocationChanged,
     Field(discriminator="event_kind"),
 ]
 """One event payload, told apart by ``event_kind``."""

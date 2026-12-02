@@ -27,6 +27,7 @@ from typing import TYPE_CHECKING, Final
 from weakref import WeakKeyDictionary
 
 from trader.risk.durable_repository import (
+    NativeCapitalPublication,
     NativeFinancialStore,
     _issue_native_financial_store,
 )
@@ -39,14 +40,20 @@ from trader.risk.durable_state import (
     audit_records,
     decode_state,
     decode_step,
+    durable_state,
     is_step_body,
     prepare_step,
 )
 from trader.risk.memory_store import (
+    AdmissionStamp,
     DecisionReceipt,
     EvaluationRequest,
     RecheckRequest,
+    _Book,
     _recheck_key,
+    _state_audit,
+    _states,
+    _trip_events,
 )
 from trader.risk.prepared import PreparedEntry
 from trader.store.audit_db import AuditContext, AuditLog, now
@@ -73,7 +80,13 @@ from trader_domain.exec_publication import (
 )
 from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_ports import AuditWriteError
-from trader_domain.risk_records import GENESIS_HASH, RiskCheckRecord, canonical_json
+from trader_domain.risk_records import (
+    GENESIS_HASH,
+    RiskCheckRecord,
+    RiskEventRecord,
+    RiskStateRecord,
+    canonical_json,
+)
 from trader_domain.risk_reservations import (
     ReservationEvent,
     ReservationEventKind,
@@ -83,6 +96,7 @@ from trader_domain.risk_reservations import (
 )
 from trader_domain.risk_reservations import apply_fill as native_apply_fill
 from trader_domain.risk_reservations import mark_unknown as native_mark_unknown
+from trader_domain.risk_state import RiskState
 
 if TYPE_CHECKING:
     from trader_domain.exec_machine import OrderRecord
@@ -255,7 +269,9 @@ class RiskPublicationRepository:
             self.publish_entry,
             self.head_digest,
         )
-        return _issue_native_financial_store(*methods, source=self, writer=self.owner)
+        return _issue_native_financial_store(
+            *methods, source=self, writer=self.owner, capital=self.publish_capital
+        )
 
     def _cached(self, writer: WriterConnection) -> _Verified | None:
         """This writer's last verified head, only while its committed row is unchanged."""
@@ -395,8 +411,11 @@ class RiskPublicationRepository:
         current: _Verified | None,
         body: bytes,
         prepared: PreparedStep | None,
+        *,
+        owner: WriterThread | None = None,
     ) -> _Verified:
         """Write one verified row and advance the cached graph (pop first, store after)."""
+        actual_owner = self.owner if owner is None else owner
         cacheable = type(writer) is WriterConnection
         if cacheable:
             _VERIFIED.pop(writer, None)
@@ -412,9 +431,9 @@ class RiskPublicationRepository:
             head.commit(prepared, digest)
         if head.revision != sequence - 1:
             raise AuditWriteError("DB_FINANCIAL_RISK_COORDINATE_CHANGED")
-        timestamp = now(self.owner.clock)
+        timestamp = now(actual_owner.clock)
         draft = PublicationRow(sequence, body, digest, prior_digest, head.head, 0, timestamp)
-        audit = AuditLog(writer, self.owner.clock).append_pending(
+        audit = AuditLog(writer, actual_owner.clock).append_pending(
             "RISK_FINANCIAL_PUBLICATION",
             _payload(draft),
             AuditContext("SYSTEM", "risk.financial.publication", RiskBook.LIVE),
@@ -472,6 +491,85 @@ class RiskPublicationRepository:
 
         return self.owner.call(write)
 
+    async def publish_capital(
+        self, expected_owner: object, parent: str, body: bytes, deadline_ns: int
+    ) -> NativeCapitalPublication | None:
+        """One capital state unit through the SAME original FULL transaction and CAS."""
+        owner = self.owner
+        if expected_owner is not owner:
+            raise AuditWriteError("DB_CAPITAL_ORIGINAL_WRITER_CHANGED")
+        clock = owner.clock
+        if type(deadline_ns) is not int or deadline_ns < 0:
+            raise ValueError("original absolute capital deadline required")
+
+        def check() -> None:
+            if clock.monotonic_ns() >= deadline_ns:
+                raise TimeoutError("capital publication deadline expired")
+
+        check()
+        step = self._proposal(parent, body)
+        if step is None:
+            raise AuditWriteError("DB_CAPITAL_EXISTING_FINANCIAL_PARENT_REQUIRED")
+        check()
+
+        def write(writer: WriterConnection) -> NativeCapitalPublication | None:
+            if self.owner is not owner or not owner.audit_connection_is_owned(writer):
+                raise AuditWriteError("DB_CAPITAL_ORIGINAL_WRITER_REQUIRED")
+            require_full(writer)
+            try:
+                with writer.transaction():
+                    with writer.read_budget(check):
+                        current = self._verified(writer)
+                        if current is None or current.row.sha256 != parent:
+                            return None
+                        prepared = current.head.prepare(step)
+                        self._capital_state(current.head, prepared)
+                        check()
+                    result = self._write_step(writer, current, body, prepared, owner=owner).row
+                    check()
+                # No late deadline refusal after the original COMMIT succeeds.
+                return NativeCapitalPublication(
+                    result.sequence,
+                    result.sha256,
+                    result.risk_head,
+                    result.audit_sequence,
+                    result.ts_utc_ns,
+                )
+            except BaseException:
+                # _append advances the original hot-path cache before COMMIT;
+                # rollback must make the next read replay the real stored head.
+                _VERIFIED.pop(writer, None)
+                raise
+
+        return await owner.run(write)
+
+    @staticmethod
+    def _capital_state(head: FinancialHead, prepared: PreparedStep) -> None:
+        """Reuse original state-event semantics against the ACTUAL Store parent."""
+        if any(not isinstance(row, RiskEventRecord | RiskStateRecord) for row in prepared.audit):
+            raise AuditWriteError("DB_CAPITAL_STATE_EVENTS_REQUIRED")
+        records = tuple(
+            row for row in prepared.audit if isinstance(row, RiskEventRecord | RiskStateRecord)
+        )
+        stamp = AdmissionStamp(RiskBook.LIVE, head.revision, head.head)
+        checked = _state_audit(records, stamp)
+        updates = tuple(
+            RiskState.model_validate(row.state)
+            for row in checked
+            if isinstance(row, RiskStateRecord)
+        )
+        book = _Book(head.revision, head.states, head.ledger, tuple(head.cash_holds), None)
+        states = _states(book, updates, checked, state_copy=durable_state)
+        _trip_events(head.states, states, checked)
+        if (
+            states != prepared.states
+            or prepared.ledger != head.ledger
+            or prepared.receipts
+            or prepared.contexts
+            or prepared.cash_holds
+        ):
+            raise AuditWriteError("DB_CAPITAL_CHANGED_OTHER_FINANCIAL_FACTS")
+
     def _publish_pending(
         self,
         writer: WriterConnection,
@@ -504,14 +602,21 @@ class RiskPublicationRepository:
         return self._write_step(writer, current, body, current.head.prepare(step))
 
     def _write_step(
-        self, writer: WriterConnection, current: _Verified, body: bytes, prepared: PreparedStep
+        self,
+        writer: WriterConnection,
+        current: _Verified,
+        body: bytes,
+        prepared: PreparedStep,
+        *,
+        owner: WriterThread | None = None,
     ) -> _Verified:
         """The step's own records and H1 ledger through the original writers, then its row."""
+        actual_owner = self.owner if owner is None else owner
         for record in prepared.audit:
-            append_pending(writer, self.owner, record)
+            append_pending(writer, actual_owner, record)
         if prepared.ledger is not current.head.ledger:
-            keep_pending(writer, self.owner, prepared.ledger, current.head.ledger.revision)
-        return self._append(writer, current, body, prepared)
+            keep_pending(writer, actual_owner, prepared.ledger, current.head.ledger.revision)
+        return self._append(writer, current, body, prepared, owner=actual_owner)
 
     def _dispatch_checkpoint_pending(
         self,

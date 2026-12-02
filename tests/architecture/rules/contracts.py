@@ -168,9 +168,11 @@ P13_PAPER_LEAVES = frozenset(
     {
         "trader.adapters.paper.calibration",
         "trader.adapters.paper.evidence",
+        "trader.adapters.paper.feed",
         "trader.adapters.paper.first_live",
         "trader.adapters.paper.gap_replay",
         "trader.adapters.paper.ladder",
+        "trader.adapters.paper.ladder_store",
         "trader.adapters.paper.market",
         "trader.adapters.paper.runtime",
         "trader.adapters.paper.settings",

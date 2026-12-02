@@ -351,8 +351,10 @@ def test_phase_5_forbidden_lists_are_pinned_independently_of_the_contract_specs(
         "trader.adapters.paper",
         "trader.adapters.paper.calibration",
         "trader.adapters.paper.evidence",
+        "trader.adapters.paper.feed",
         "trader.adapters.paper.gap_replay",
         "trader.adapters.paper.ladder",
+        "trader.adapters.paper.ladder_store",
         "trader.adapters.paper.market",
         "trader.adapters.paper.settings",
         "trader.adapters.paper.state",
@@ -387,7 +389,9 @@ def test_simulation_cannot_import_a_binance_child_module(tmp_path: Path, child: 
     assert name in run.broken(), run.output
 
 
-@pytest.mark.parametrize("engine", ["paper/venue", "sim/exchange"])
+@pytest.mark.parametrize(
+    "engine", ["paper/venue", "paper/feed", "paper/ladder_store", "sim/exchange"]
+)
 def test_synthetic_engines_cannot_import_a_database_child_module(
     tmp_path: Path, engine: str
 ) -> None:
@@ -435,7 +439,9 @@ def test_original_paper_publishers_may_reach_only_the_existing_store_db(
     assert run.returncode == 0, run.output
 
 
-@pytest.mark.parametrize("engine", ["paper/venue", "sim/exchange"])
+@pytest.mark.parametrize(
+    "engine", ["paper/venue", "paper/feed", "paper/ladder_store", "sim/exchange"]
+)
 def test_synthetic_engines_cannot_reach_sql_through_the_paper_publisher(
     tmp_path: Path, engine: str
 ) -> None:

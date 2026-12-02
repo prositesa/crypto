@@ -82,6 +82,7 @@ from trader.marketdata.link import (
     RetryDecision,
     failure_from_fault,
 )
+from trader.marketdata.native_events import NativeEventPublisher
 from trader.marketdata.rotation import (
     ROTATION_DEADLINE_NS,
     AbandonReason,
@@ -251,6 +252,7 @@ class SupervisorParts:
     sink_failure: SinkFailureHook | None = None
     malformed_sink: MalformedSink | None = None
     display: DisplaySink | None = None
+    native: NativeEventPublisher | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -510,7 +512,12 @@ class _LinkRunner:
             generation=self._generation,
             watch=watch,
             source=IngestSource(
-                self.name, self._generation, plan.canary, self._s.throttled(), self.counters
+                self.name,
+                self._generation,
+                plan.canary,
+                self._s.throttled(),
+                self.counters,
+                host=self.key.host,
             ),
             ledger=ControlLedger(self._s.parts.catalog),
             desired=plan.streams,
@@ -552,6 +559,11 @@ class _LinkRunner:
             if display is not None:
                 self._notify(
                     "display.lost", lambda: display.lost(self.name, self._last_generation, now)
+                )
+            native = parts.native
+            if native is not None:
+                self._notify(
+                    "native.lost", lambda: native.lost(self.name, self._last_generation, now)
                 )
             delay = decision.delay_ns
             if decision.report_status is not None:
@@ -614,6 +626,11 @@ class _LinkRunner:
                 self._notify(
                     "display.stopped",
                     lambda: display.stopped(self.name, self._clock.monotonic_ns()),
+                )
+            native = self._s.parts.native
+            if native is not None:
+                self._notify(
+                    "native.stopped", lambda: native.stopped(self.name, self._clock.monotonic_ns())
                 )
         except BaseException:
             self._s.source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
@@ -831,6 +848,12 @@ class _LinkRunner:
                         "display.adopted",
                         lambda: display.adopted(self.name, conn.generation, now_mono_ns),
                     )
+                native = self._s.parts.native
+                if native is not None:
+                    self._notify(
+                        "native.adopted",
+                        lambda: native.adopted(self.name, conn.generation, now_mono_ns),
+                    )
             conn.listed.set()
             self._complete_source_connection(source_operation, conn)
         except BaseException:
@@ -1009,6 +1032,12 @@ class _LinkRunner:
                 self._notify(
                     "display.adopted", lambda: display.adopted(self.name, new.generation, now)
                 )
+            native = parts.native
+            if native is not None:
+                native_now = self._clock.monotonic_ns()
+                self._notify(
+                    "native.adopted", lambda: native.adopted(self.name, new.generation, native_now)
+                )
             # Wake ``_serve`` at once: it still waits on the OLD connection. Until the old
             # close deadline, a NEW connection failure would go unnoticed (review F4).
             self._signal.set()
@@ -1130,6 +1159,7 @@ class ConnectionSupervisor:
             deadlines=StreamDeadlines(connect_ms=DEFAULT_CONNECT_MS, close_ms=DEFAULT_CLOSE_MS),
             crashed=self._crashes.record,
         )
+        self._shared.ingest.set_native_sink(parts.native)
 
     # -- tasks -------------------------------------------------------------------------------------
 

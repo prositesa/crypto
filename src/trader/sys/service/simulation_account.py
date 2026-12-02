@@ -8,12 +8,15 @@ The caller captures before collection; account() never renews the observation.
 
 from __future__ import annotations
 
+from collections import Counter
 from typing import TYPE_CHECKING
 
 from trader.adapters.sim.exchange import _total
 from trader.execution.protection import ProtectionStatus
+from trader_domain.clock import NS_PER_MS
 from trader_domain.exchange_models import AlgoStatus, MarginType
 from trader_domain.exchange_models import Side as OrderSide
+from trader_domain.exec_ids import Ownership
 from trader_domain.risk_inputs import (
     AccountModes,
     AccountState,
@@ -28,9 +31,54 @@ if TYPE_CHECKING:
 
     from trader.adapters.sim.exchange import SimExchange
     from trader.execution.protection import Cover, ProtectionDesk
-    from trader_domain.venue_core import CoreSnapshot
+    from trader_domain.venue_core import CoreOrder, CoreSnapshot
     from trader_domain.venue_models import VenueBalance, VenueOrder, VenuePosition
     from trader_domain.venues import InstrumentKey, VenueId
+
+
+def _consumed_entry(snapshot: CoreSnapshot, order: CoreOrder, cover: Cover) -> bool:
+    if any(fill.liquidation or fill.adl for fill in order.fills):
+        return False
+    request = order.request
+    consumed = tuple(
+        fill
+        for fill in cover.fills
+        if fill.scope == request.scope
+        and fill.key == request.key
+        and fill.order_id == order.order_id
+        and fill.client_id == request.client_id
+        and fill.side is request.side
+        and fill.ownership is Ownership.OWN
+        and fill.commission_asset == snapshot.profile.commission_asset
+    )
+    # Match multiplicity as well as values: an identical later fill not yet
+    # consumed by the original actor must not disappear into historical IDs.
+    actual = Counter(
+        (fill.quantity, fill.price, fill.commission, fill.realized_pnl, fill.utc_ns // NS_PER_MS)
+        for fill in order.fills
+    )
+    observed = Counter(
+        (fill.quantity, fill.price, fill.commission, fill.realized_pnl, fill.event_time_ms)
+        for fill in consumed
+    )
+    return actual == observed
+
+
+def _entry_associated(
+    snapshot: CoreSnapshot, order: CoreOrder, current: Cover, covers: tuple[Cover, ...]
+) -> bool:
+    owners = tuple(
+        cover
+        for cover in covers
+        if cover.trade.scope == order.request.scope
+        and cover.trade.key == order.request.key
+        and order.request.client_id in cover.trade.entry_client_ids
+        and (
+            cover is current
+            or (cover.status is ProtectionStatus.FLAT and cover.trade.open_quantity == 0)
+        )
+    )
+    return len(owners) == 1 and _consumed_entry(snapshot, order, owners[0])
 
 
 def _owner(
@@ -47,14 +95,14 @@ def _owner(
     if len(own) != 1:
         return None, None
     cover = own[0]
-    # A second filled entry cannot be attributed to this trade from aggregate
-    # quantity alone. Leave ownership unknown until its real producer joins it.
-    entry_ids = {
-        order.request.client_id
+    # Closed orders remain in the matching history. Only the original actor's
+    # consumed fills and confirmed FLAT association retire their ownership.
+    # A different live actor or an unconsumed later fill stays unknown.
+    if not all(
+        _entry_associated(snapshot, order, cover, covers)
         for order in snapshot.orders
         if order.executed_quantity > 0 and not order.request.reduce_only
-    }
-    if not entry_ids <= set(cover.trade.entry_client_ids):
+    ):
         return None, None
     algo = cover.algo
     if (

@@ -639,3 +639,22 @@ is identical; Ruff/format/compile pass. Source19 compact pinf47c4be4 remains exa
 both merges. Historical RootEngine/workflow/Source16/TLS/B6 inputs stay unchanged.
 The direct minimal-export import scaffold still requires actual Linux qualification;
 this static repair does not supply a runtime or phase result.
+
+
+QUAL-P7-COMP-4D557-XB is now terminal RED on its exact original4d source, identity
+PROVEN_CLEAN_AND_UNCHANGED, archived e546c656289c609ea2ee05292773675d21f93bfaae41dc7a725c0852cfc41cbf
+with owned frozen cleanup. Structured result is29312PASS/90FAIL/1ERROR/1skip/1deselect;
+the earlier live F1 was only partial progress. Financial/inherited packet0e0cc84e records
+87 failures plus one cleanup error, including explicit e722/P4-default fixture conflicts
+and unresolved real PAPER source/market/recovery facts. No financial rollback, timer
+increase, load inference or phase credit follows. OWN packetcdaf5c56 separates the reader
+census and duplicate-ACTIVATE fixture failure from the actual AUTH_METHOD result not yet
+reached. H5 timed out reading ACK header before accept/Admission; raw selected XML669b9cd0
+retains that fact only (broker cause UNKNOWN, no mutant).
+
+Current7083 is a distinct source: official c38 pre-gate GREEN, B62 running/A10 unrun.
+Its exact selectors cover21 of the old91 failure/error rows;70 old risk/CTL/Kraken rows
+are outside that delta and remain explicit unresolved evidence, not silently passed.
+Three newly measured portal tripwires count two harmless DTO imports and name the former
+read seam; endpoint/peer/role/cleanup still require all real protections. Repair only
+measured affected control setup and keep original source/result associations.

@@ -19,6 +19,7 @@ from trader_domain.canonical_json import canonical_bytes, content_id, loads_stri
 from trader_domain.clock_service import OwnedExchangeObservation
 from trader_domain.contract_family import ContractVenue
 from trader_domain.guard_wire import GateOutcome, decode, encode
+from trader_domain.management_horizon import ManagementOperationHorizonV1
 from trader_domain.recovered_primary import (
     PrimaryRecoveryError,
     RecoveredAccountPosition,
@@ -810,6 +811,8 @@ def record_account_review_intake(  # noqa: C901, PLR0912, PLR0913 -- One atomic 
     deadline_utc_ns: int,
     versions: tuple[tuple[str, int], ...],
     apply_pending: Callable[[WriterConnection], None] | None,
+    horizon: ManagementOperationHorizonV1 | None,
+    observation_domain: tuple[str, str] | None,
 ) -> str:
     """CAS one actual review delivery and its already-authorized Store effect.
 
@@ -880,11 +883,28 @@ def record_account_review_intake(  # noqa: C901, PLR0912, PLR0913 -- One atomic 
         if any(prior[name] != value for name, value in payload.items()):
             raise PrimaryRecoveryError("RECOVERY_REVIEW_DELIVERY_CHANGED")
         return "DUPLICATE"
+    if (
+        type(horizon) is not ManagementOperationHorizonV1
+        or horizon.deadline_utc_ns != deadline_utc_ns
+        or observation_domain != (horizon.boot_id, horizon.time_namespace)
+    ):
+        return "UNAVAILABLE"
+
+    def remaining() -> int | None:
+        now_mono = clock.monotonic_ns()
+        if type(now_mono) is not int or now_mono < horizon.issued_mono_ns:
+            raise PrimaryRecoveryError("RECOVERY_REVIEW_CLOCK_UNAVAILABLE")
+        return horizon.remaining_ns(
+            monotonic_ns=now_mono,
+            boot_id=horizon.boot_id,
+            time_namespace=horizon.time_namespace,
+        )
+
     now = clock.now_utc_ns()
     if type(now) is not int or now < 0:
         raise PrimaryRecoveryError("RECOVERY_REVIEW_CLOCK_UNAVAILABLE")
     current = {row.trade_ref: row.state_ver for row in recovered_account_positions(audit)}
-    if now >= deadline_utc_ns:
+    if remaining() is None:
         disposition = "EXPIRED"
     elif any(current.get(ref) != version for ref, version in versions):
         disposition = "STALE"
@@ -892,33 +912,22 @@ def record_account_review_intake(  # noqa: C901, PLR0912, PLR0913 -- One atomic 
         actual_evidence = account_position_evidence_ref(audit, tuple(ref for ref, _ in versions))
         if actual_evidence != evidence_ref:
             disposition = "STALE"
+        elif remaining() is None:
+            disposition = "EXPIRED"
+        elif apply_pending is None:
+            disposition = "NO_EFFECT"
         else:
-            checked_now = clock.now_utc_ns()
-            if type(checked_now) is not int or checked_now < 0:
-                raise PrimaryRecoveryError("RECOVERY_REVIEW_CLOCK_UNAVAILABLE")
-            if checked_now >= deadline_utc_ns:
-                disposition = "EXPIRED"
-            elif apply_pending is None:
-                disposition = "NO_EFFECT"
-            else:
-                apply_pending(writer)
-                checked_now = clock.now_utc_ns()
-                if (
-                    type(checked_now) is not int
-                    or checked_now < 0
-                    or checked_now >= deadline_utc_ns
-                ):
-                    raise TimeoutError("RECOVERY_REVIEW_INTAKE_DEADLINE_EXPIRED")
-                disposition = "APPLIED"
+            apply_pending(writer)
+            if remaining() is None:
+                raise TimeoutError("RECOVERY_REVIEW_INTAKE_DEADLINE_EXPIRED")
+            disposition = "APPLIED"
     audit.append_pending(
         _REVIEW_ACTION,
         {**payload, "disposition": disposition},
         AuditContext("SYSTEM", "execution.oms.account_review", RiskBook.LIVE),
     )
-    if disposition in {"APPLIED", "NO_EFFECT"}:
-        final_now = clock.now_utc_ns()
-        if type(final_now) is not int or final_now < 0 or final_now >= deadline_utc_ns:
-            raise TimeoutError("RECOVERY_REVIEW_INTAKE_DEADLINE_EXPIRED")
+    if disposition in {"APPLIED", "NO_EFFECT"} and remaining() is None:
+        raise TimeoutError("RECOVERY_REVIEW_INTAKE_DEADLINE_EXPIRED")
     return disposition
 
 

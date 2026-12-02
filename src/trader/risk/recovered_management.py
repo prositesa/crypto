@@ -144,8 +144,7 @@ def _codes(
     ):
         return (RiskCode.STATE_NOT_RESTORED,)
     if (
-        packet.core_utc_ns >= horizon.deadline_utc_ns
-        or horizon.remaining_ns(
+        horizon.remaining_ns(
             monotonic_ns=packet.monotonic_ns,
             boot_id=packet.boot_id,
             time_namespace=packet.time_namespace,

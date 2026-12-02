@@ -1809,7 +1809,7 @@ class ProtectionDesk:
             raise ProtectionError("PROTECTION_RECOVERED_BINDING_REFUSED")
         if type(trigger) is not Decimal or not trigger.is_finite() or trigger <= 0:
             raise ProtectionError("PROTECTION_TRIGGER_REFUSED")
-        if type(deadline_ns) is not int or self._now() >= deadline_ns:
+        if type(deadline_ns) is not int:
             return MoveOutcome(applied=False, code=RiskCode.STALE_INTENT)
         trade_ref = binding.position.trade_ref
         previous = self._recovered_moves.get(trade_ref)
@@ -1820,6 +1820,8 @@ class ProtectionDesk:
             if not physical.done():
                 return MoveOutcome(applied=False, reason="PROTECTION_MOVE_IN_FLIGHT")
             physical.result()  # Preserve an earlier physical error before a new operation.
+        if self._now() >= deadline_ns:
+            return MoveOutcome(applied=False, code=RiskCode.STALE_INTENT)
         physical = asyncio.get_running_loop().create_task(
             self._move_recovered_stop(binding, trigger, deadline_ns=deadline_ns, recheck=recheck)
         )

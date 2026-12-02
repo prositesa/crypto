@@ -210,7 +210,7 @@ def commit_management_delivery(
 
     def apply_pending(current: WriterConnection) -> None:
         # This callback executes only after the same FULL transaction's exact
-        # state/evidence/UTC CAS. There is no read-then-apply gap or external I/O.
+        # state/evidence/original monotonic CAS. There is no read-then-apply gap or external I/O.
         if actionable and horizon is not None:
             rows = {
                 row.trade_ref: row for row in recovered_account_positions(AuditLog(current, clock))
@@ -263,6 +263,12 @@ def commit_management_delivery(
                 result_record_hash=delivery.result_record_hash,
                 evidence_ref=scope.evidence_ref,
                 deadline_utc_ns=scope.deadline_utc_ns,
+                horizon=horizon,
+                observation_domain=(
+                    None
+                    if context_identity is None
+                    else (context_identity.boot_id, context_identity.time_namespace)
+                ),
                 versions=tuple((row.trade_ref, row.state_ver) for row in scope.positions),
                 apply_pending=apply_pending
                 if studies or (actionable and horizon is not None)

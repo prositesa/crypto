@@ -388,7 +388,7 @@ def test_real_recovered_decision_commits_without_entry_facts_or_lease(
             lambda p: replace(p, current=replace(p.request.position, state_ver=8)),
             RiskCode.STALE_INTENT,
         ),
-        (lambda p: replace(p, core_utc_ns=10000), RiskCode.STALE_INTENT),
+        (lambda p: replace(p, core_utc_ns=10000, monotonic_ns=10000), RiskCode.STALE_INTENT),
         (lambda p: replace(p, monotonic_ns=10000), RiskCode.STALE_INTENT),
         (
             lambda p: replace(p, boot_id="87654321-1234-1234-1234-123456789abc"),
@@ -759,3 +759,25 @@ def test_recovered_unit_cannot_change_risk_state() -> None:
                 receipt.ledger_after,
             )
         )
+
+
+@pytest.mark.parametrize("movement", ["forward-within-mono", "back-after-mono"])
+def test_original_recovered_risk_horizon_uses_monotonic_elapsed_time(movement: str) -> None:
+    request = make_request(action=ReviewV2Action.CLOSE)
+    horizon = request.horizon
+    assert horizon is not None
+
+    def moved(packet: RecoveredRiskPacket) -> RecoveredRiskPacket:
+        if movement == "forward-within-mono":
+            return replace(packet, core_utc_ns=horizon.deadline_utc_ns + 1)
+        return replace(
+            packet,
+            core_utc_ns=horizon.issued_utc_ns,
+            monotonic_ns=horizon.deadline_mono_ns,
+        )
+
+    answer = asyncio.run(RiskEngine(make_repository(), Source(moved)).evaluate_recovered(request))
+    if movement == "forward-within-mono":
+        assert answer.verdict.decision is VerdictDecision.APPROVED
+    else:
+        assert answer.verdict.reason_codes == (RiskCode.STALE_INTENT,)

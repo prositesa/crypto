@@ -215,6 +215,7 @@ class _ManagementCapture:
 class _RecoveredRiskCapture:
     request: RecoveredManagementRequest
     expected: AdmissionStamp
+    identity: ContextIdentityReader
     bridge: asyncio.Future[_NativeJobResult]
 
 
@@ -856,7 +857,7 @@ class NativeLocalStateSource:
         account_freshness: AccountPositionFreshnessSnapshot | None = None
         if (
             type(utc) is int
-            and 0 <= utc < horizon.deadline_utc_ns
+            and utc >= 0
             and horizon.remaining_ns(
                 monotonic_ns=mono, boot_id=before.boot_id, time_namespace=before.time_namespace
             )
@@ -876,7 +877,6 @@ class NativeLocalStateSource:
                 if (
                     type(actual_utc) is not int
                     or actual_utc < 0
-                    or actual_utc >= horizon.deadline_utc_ns
                     or horizon.remaining_ns(
                         monotonic_ns=self._clock.monotonic_ns(),
                         boot_id=before.boot_id,
@@ -1003,17 +1003,29 @@ class NativeLocalStateSource:
             )
         ):
             raise NativeReconHeldError("RECON_RECOVERED_RISK_ORIGINAL_UNAVAILABLE")
-        if self._recovered_risk_capture is not None or jobs.uncollected:
-            raise NativeReconHeldError("RECON_RECOVERED_RISK_ORIGINAL_BUSY")
-        jobs.start(
-            partial(self._read_recovered_risk, request, expected, identity),
-            deadline_ns=request.horizon.deadline_mono_ns,
-        )
-        bridge = jobs._bridge
-        if bridge is None:
-            raise NativeReconHeldError("RECON_RECOVERED_RISK_BRIDGE_REQUIRED")
-        capture = _RecoveredRiskCapture(request, expected, bridge)
-        self._recovered_risk_capture = capture
+        capture = self._recovered_risk_capture
+        if capture is not None:
+            if (
+                capture.request != request
+                or capture.expected != expected
+                or capture.identity is not identity
+                or not capture.bridge.done()
+            ):
+                raise NativeReconHeldError("RECON_RECOVERED_RISK_ORIGINAL_BUSY")
+            bridge = capture.bridge
+        else:
+            if jobs.uncollected:
+                raise NativeReconHeldError("RECON_RECOVERED_RISK_ORIGINAL_BUSY")
+            jobs.start(
+                partial(self._read_recovered_risk, request, expected, identity),
+                deadline_ns=request.horizon.deadline_mono_ns,
+            )
+            new_bridge = jobs._bridge
+            if new_bridge is None:
+                raise NativeReconHeldError("RECON_RECOVERED_RISK_BRIDGE_REQUIRED")
+            bridge = new_bridge
+            capture = _RecoveredRiskCapture(request, expected, identity, bridge)
+            self._recovered_risk_capture = capture
         try:
             if not bridge.done():
                 async with asyncio.timeout(jobs._seconds(request.horizon.deadline_mono_ns)):

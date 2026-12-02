@@ -40,6 +40,7 @@ from trader_domain.canonical_json import content_id
 from trader_domain.clock import ManualClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.guard_wire import GateOutcome
+from trader_domain.management_horizon import ManagementOperationHorizonV1
 from trader_domain.recon_model import ReadSet
 from trader_domain.recovered_primary import PrimaryRecoveryError, RecoveredAccountPosition
 from trader_domain.risk_intent import RiskBook
@@ -713,7 +714,7 @@ def test_working_stop_identity_uncertainty_and_version_survive_restart(  # noqa:
         reopened.close()
 
 
-def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  # noqa: PLR0915
+def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  # noqa: C901, PLR0915 -- One atomic concurrent and retained-deadline lifecycle.
     tmp_path: Path,
 ) -> None:
     """Exercise only the Store CAS seam; no P9 delivery or order authority is claimed."""
@@ -766,6 +767,35 @@ def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  #
             "rvd_", {"request_record_hash": request_hash, "result_record_hash": result_hash}
         )
         deadline = risk.runtime.clock.now_utc_ns() + 10_000_000_000
+        domain = (BOOT_A, "kernel-global")
+
+        def review_horizon(until: int) -> ManagementOperationHorizonV1:
+            now_utc = risk.runtime.clock.now_utc_ns()
+            now_mono = risk.runtime.clock.monotonic_ns()
+            if until <= now_utc:
+                assert type(risk.runtime.clock) is ManualClock
+                risk.runtime.clock.advance_ns(1)
+                now_mono = risk.runtime.clock.monotonic_ns()
+                return ManagementOperationHorizonV1(
+                    original_request_ref="test:original-review",
+                    issued_utc_ns=until - 1,
+                    deadline_utc_ns=until,
+                    issued_mono_ns=now_mono - 1,
+                    deadline_mono_ns=now_mono,
+                    boot_id=domain[0],
+                    time_namespace=domain[1],
+                )
+            return ManagementOperationHorizonV1(
+                original_request_ref="test:original-review",
+                issued_utc_ns=now_utc,
+                deadline_utc_ns=until,
+                issued_mono_ns=now_mono,
+                deadline_mono_ns=now_mono + until - now_utc,
+                boot_id=domain[0],
+                time_namespace=domain[1],
+            )
+
+        original_horizon = review_horizon(deadline)
 
         def effect(writer: WriterConnection) -> None:
             AuditLog(writer, risk.runtime.clock).append_pending(
@@ -787,6 +817,8 @@ def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  #
                     result_record_hash=result_hash,
                     evidence_ref=evidence,
                     deadline_utc_ns=deadline,
+                    horizon=original_horizon,
+                    observation_domain=domain,
                     versions=((position.trade_ref, position.state_ver),),
                     apply_pending=effect,
                 )
@@ -814,6 +846,8 @@ def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  #
                     result_record_hash=result_hash,
                     evidence_ref="evd_different",
                     deadline_utc_ns=deadline,
+                    horizon=original_horizon,
+                    observation_domain=domain,
                     versions=((position.trade_ref, position.state_ver),),
                     apply_pending=None,
                 )
@@ -830,6 +864,8 @@ def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  #
             def never_apply(_writer: WriterConnection) -> None:
                 raise AssertionError("stale or expired intake must not apply")
 
+            original = review_horizon(until)
+
             def operation(writer: WriterConnection) -> str:
                 with writer.transaction():
                     return record_account_review_intake(
@@ -843,6 +879,8 @@ def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  #
                         result_record_hash=result,
                         evidence_ref=evidence_ref,
                         deadline_utc_ns=until,
+                        horizon=original,
+                        observation_domain=domain,
                         versions=((position.trade_ref, version),),
                         apply_pending=never_apply,
                     )
@@ -859,6 +897,7 @@ def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  #
             "rvd_", {"request_record_hash": request_hash, "result_record_hash": late_result}
         )
         late_deadline = stamp_before + 1_000_000_000
+        late_horizon = review_horizon(late_deadline)
 
         def late_effect(writer: WriterConnection) -> None:
             AuditLog(writer, risk.runtime.clock).append_pending(
@@ -882,6 +921,8 @@ def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  #
                     result_record_hash=late_result,
                     evidence_ref=evidence,
                     deadline_utc_ns=late_deadline,
+                    horizon=late_horizon,
+                    observation_domain=domain,
                     versions=((position.trade_ref, position.state_ver),),
                     apply_pending=late_effect,
                 )
@@ -914,6 +955,8 @@ def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  #
                     result_record_hash=result_hash,
                     evidence_ref=evidence,
                     deadline_utc_ns=deadline,
+                    horizon=None,
+                    observation_domain=None,
                     versions=((position.trade_ref, position.state_ver),),
                     apply_pending=None,
                 )

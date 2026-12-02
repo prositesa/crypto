@@ -347,6 +347,8 @@ def test_actual_intake_rejects_new_invalid_delivery_ref(tmp_path: Path) -> None:
                     result_record_hash=item.result_record_hash,
                     evidence_ref=item.scope.evidence_ref,
                     deadline_utc_ns=item.scope.deadline_utc_ns,
+                    horizon=item.operation_horizon,
+                    observation_domain=None,
                     versions=tuple((row.trade_ref, row.state_ver) for row in item.scope.positions),
                     apply_pending=None,
                 )
@@ -356,7 +358,7 @@ def test_actual_intake_rejects_new_invalid_delivery_ref(tmp_path: Path) -> None:
             try:
                 assert (
                     await owner.transact(delivery, lambda writer: commit(writer, delivery))
-                    == "EXPIRED"
+                    == "UNAVAILABLE"
                 )
                 invalid = replace(
                     delivery, delivery_ref=content_id("rvd_", {"test": "different invalid ref"})

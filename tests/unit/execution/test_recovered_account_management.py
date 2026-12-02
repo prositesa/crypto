@@ -789,3 +789,75 @@ def test_canceled_observer_retains_late_error_until_drains_observe_and_retire_it
             await desk.drain_recovered_moves()
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("physical_error", [False, True])
+def test_canceled_recovered_move_collects_original_after_deadline(
+    monkeypatch: pytest.MonkeyPatch, physical_error: bool
+) -> None:
+    rig = filled_rig(serial=913)
+    clock = ManualClock(300, 400)
+    desk = ProtectionDesk(clock=clock, writer=Writer(), reads=rig.venue, keys=KEYS)
+    binding = owner_binding("1")
+
+    async def scenario() -> None:
+        entered, release = asyncio.Event(), asyncio.Event()
+        calls: list[str] = []
+        failure = RuntimeError("original physical move failed")
+        result = MoveOutcome(applied=False, reason="ORIGINAL_COMPLETED")
+
+        async def physical(
+            original: RecoveredProtectionBinding,
+            _trigger: Decimal,
+            *,
+            deadline_ns: int,
+            recheck: object,
+        ) -> MoveOutcome:
+            del deadline_ns, recheck
+            calls.append(original.intent_id)
+            entered.set()
+            await release.wait()
+            if physical_error:
+                raise failure
+            return result
+
+        async def recheck() -> RiskCode | None:
+            return None
+
+        monkeypatch.setattr(desk, "_move_recovered_stop", physical)
+        observer = asyncio.create_task(
+            desk.move_recovered_stop(binding, D(95), deadline_ns=10000, recheck=recheck)
+        )
+        try:
+            await asyncio.wait_for(entered.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+            observer.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await observer
+            physical_task = desk._recovered_moves[binding.position.trade_ref][1]
+            release.set()
+            await asyncio.wait((physical_task,))
+            clock.advance_ns(10000 - clock.monotonic_ns())
+            if physical_error:
+                with pytest.raises(RuntimeError) as caught:
+                    await desk.move_recovered_stop(
+                        binding, D(95), deadline_ns=10000, recheck=recheck
+                    )
+                assert caught.value is failure
+            else:
+                assert (
+                    await desk.move_recovered_stop(
+                        binding, D(95), deadline_ns=10000, recheck=recheck
+                    )
+                    is result
+                )
+            assert calls == [binding.intent_id]
+        finally:
+            release.set()
+            await asyncio.gather(observer, return_exceptions=True)
+            if physical_error:
+                with pytest.raises(BaseExceptionGroup):
+                    await desk.drain_recovered_moves()
+            else:
+                await desk.drain_recovered_moves()
+
+    asyncio.run(scenario())

@@ -151,6 +151,9 @@ type FreshRiskSnapshot = tuple[
         "recovered-risk-reader",
         "recovered-risk-packet",
         "recovered-risk-cancel",
+        "recovered-risk-cancel-collect",
+        "recovered-risk-cancel-error",
+        "recovered-risk-forward-utc",
         "recovered-risk-no-identity",
         "recovered-risk-no-horizon",
         "recovered-risk-wrong-namespace",
@@ -398,6 +401,9 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
         if kind in {
             "recovered-risk-packet",
             "recovered-risk-cancel",
+            "recovered-risk-cancel-collect",
+            "recovered-risk-cancel-error",
+            "recovered-risk-forward-utc",
             "recovered-risk-no-identity",
             "recovered-risk-no-horizon",
             "recovered-risk-wrong-namespace",
@@ -580,11 +586,15 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                 if kind in {"recovered-risk-bound-identity", "recovered-risk-other-identity"}:
                     owner.bind_context_identity_reader(bound_identity)
 
+                original_error = RuntimeError("original risk worker failed")
+
                 class WaitingIdentity(Identity):
                     def measure(self) -> ContextIdentity:
                         entered.set()
                         if not release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
                             raise TimeoutError("test risk read release")
+                        if kind == "recovered-risk-cancel-error":
+                            raise original_error
                         return super().measure()
 
                 class DelayedSecondIdentity(Identity):
@@ -602,11 +612,17 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                     identity = None if kind == "recovered-risk-no-identity" else Identity()
                     if kind == "recovered-risk-bound-identity":
                         identity = bound_identity
-                    if kind == "recovered-risk-cancel":
+                    if kind in {
+                        "recovered-risk-cancel",
+                        "recovered-risk-cancel-collect",
+                        "recovered-risk-cancel-error",
+                    }:
                         identity = WaitingIdentity()
                     if kind == "recovered-risk-identity-after-stale":
                         identity = DelayedSecondIdentity()
                     source = source_type(owner=owner, identity=identity)
+                    if kind == "recovered-risk-forward-utc":
+                        clock.step_utc_ns(horizon.deadline_utc_ns + 1 - clock.now_utc_ns())
                     if kind == "recovered-risk-stale":
                         age_ms = case.settings.get(RECON_ACCOUNT_MAX_AGE_MS) + 1
                         assert age_ms < FUNCTIONAL_JOURNAL_WAIT_MS
@@ -621,7 +637,11 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                         assert original_worker is not None
                         assert not original_worker.uncollected
                         return
-                    if kind == "recovered-risk-cancel":
+                    if kind in {
+                        "recovered-risk-cancel",
+                        "recovered-risk-cancel-collect",
+                        "recovered-risk-cancel-error",
+                    }:
                         pending = asyncio.create_task(
                             source.collect_recovered(request, expected.stamp)
                         )
@@ -633,11 +653,43 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                         pending.cancel()
                         with pytest.raises(asyncio.CancelledError):
                             await pending
+                        busy_stamp = (
+                            replace(expected.stamp, revision=expected.stamp.revision + 1)
+                            if kind
+                            in {"recovered-risk-cancel-collect", "recovered-risk-cancel-error"}
+                            else expected.stamp
+                        )
                         with pytest.raises(NativeReconHeldError, match="ORIGINAL_BUSY"):
-                            await source.collect_recovered(request, expected.stamp)
+                            await source.collect_recovered(request, busy_stamp)
                         release.set()
-                        await owner.quiesce()
-                        packet = owner.completed_recovered_risk_capture(request, expected.stamp)
+                        if kind in {"recovered-risk-cancel-collect", "recovered-risk-cancel-error"}:
+                            capture = owner._recovered_risk_capture
+                            assert capture is not None
+                            await asyncio.wait((capture.bridge,))
+                            other_stamp = replace(
+                                expected.stamp, revision=expected.stamp.revision + 1
+                            )
+                            other_request = request.model_copy(
+                                update={"request_id": content_id("req_", {"test": "other-risk"})}
+                            )
+                            with pytest.raises(NativeReconHeldError, match="ORIGINAL_BUSY"):
+                                await source.collect_recovered(request, other_stamp)
+                            with pytest.raises(NativeReconHeldError, match="ORIGINAL_BUSY"):
+                                await source.collect_recovered(other_request, expected.stamp)
+                            if kind == "recovered-risk-cancel-error":
+                                for _ in range(2):
+                                    with pytest.raises(RuntimeError) as caught:
+                                        await source.collect_recovered(request, expected.stamp)
+                                    assert caught.value is original_error
+                                assert owner._recovered_risk_capture is capture
+                                return
+                            packet = await source.collect_recovered(request, expected.stamp)
+                            assert packet is capture.bridge.result()
+                            next_packet = await source.collect_recovered(request, other_stamp)
+                            assert next_packet.expected == other_stamp
+                        else:
+                            await owner.quiesce()
+                            packet = owner.completed_recovered_risk_capture(request, expected.stamp)
                     elif kind == "recovered-risk-writer-expired":
                         writer = case.store.core_writer
                         holding, queued, release_writer = (

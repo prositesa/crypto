@@ -431,13 +431,26 @@ def test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_al
             EXEC_REPORT_WAIT_MS,
         ),
     )
-    with _financial(tmp_path) as (paper, clock_config):
+    with _existing_financial_store(settings) as (
+        store,
+        clock_config,
+        financial_policy,
+        financial_source,
+    ):
 
-        async def scenario() -> None:
-            runtime = NativePaperRuntime(settings, paper, clock_config)
+        async def scenario() -> PaperRepository:
+            runtime = NativePaperRuntime(
+                settings,
+                store,
+                clock_config,
+                financial_policy=financial_policy,
+                financial_source=financial_source,
+            )
             try:
                 owner = await _started(runtime)
                 assert owner is not None
+                paper = runtime._opened_paper
+                assert type(paper) is PaperRepository
                 intent = on_book(entry_case(), RiskBook.PAPER)[0]
                 engine = RiskEngine(owner, _UnavailablePreview())
                 answer = await engine.evaluate(intent)
@@ -462,8 +475,9 @@ def test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_al
             finally:
                 await runtime.close()
             assert _physical_reaped(runtime)
+            return paper
 
-        asyncio.run(scenario())
+        paper = asyncio.run(scenario())
         assert paper.owner.call(
             lambda writer: writer.query(
                 "SELECT COUNT(*) FROM event_outbox WHERE kind='PAPER_RISK_PUBLICATION_V2'",
@@ -494,10 +508,21 @@ def test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all
         resets.append(threading.current_thread().name)
         original_reset(self)
 
-    with _financial(tmp_path) as (paper, clock_config):
+    with _existing_financial_store(settings) as (
+        store,
+        clock_config,
+        financial_policy,
+        financial_source,
+    ):
 
         async def scenario() -> None:
-            runtime = NativePaperRuntime(settings, paper, clock_config)
+            runtime = NativePaperRuntime(
+                settings,
+                store,
+                clock_config,
+                financial_policy=financial_policy,
+                financial_source=financial_source,
+            )
             try:
                 owner = await _started(runtime)
                 assert owner is not None
@@ -541,13 +566,24 @@ def test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replaceme
             EXEC_REPORT_WAIT_MS,
         ),
     )
-    with _financial(tmp_path) as (paper, financial_clock):
+    with _existing_financial_store(settings) as (
+        store,
+        financial_clock,
+        financial_policy,
+        financial_source,
+    ):
         system_clock = financial_clock.clock
         assert type(system_clock) is SystemClock
         clock_config = replace(financial_clock, time_source=_DeclaredPublicClock(system_clock))
 
         async def scenario() -> None:
-            runtime = NativePaperRuntime(settings, paper, clock_config)
+            runtime = NativePaperRuntime(
+                settings,
+                store,
+                clock_config,
+                financial_policy=financial_policy,
+                financial_source=financial_source,
+            )
             try:
                 owner = await _started(runtime)
                 assert owner is not None

@@ -597,6 +597,32 @@ class LearnTrainingRepository:
 
         return self.owner.call(write)
 
+    def _retained_gate_input(
+        self,
+        writer: WriterConnection,
+        input_id: str,
+        source_event_id: str,
+        source_digest: str,
+        request_digest: str,
+    ) -> bytes | None:
+        rows = writer.query(
+            "SELECT audit_seq FROM learn_gate_input WHERE input_id=?",
+            (input_id,),
+        )
+        if not rows:
+            return None
+        sequence = rows[0][0]
+        if type(sequence) is not int:
+            raise AuditIntegrityError("LEARN_GATE_INPUT_INVALID")
+        prior = AuditLog(writer, self.clock).payload(sequence)
+        if (
+            prior.get("source_event_id") != source_event_id
+            or prior.get("source_sha256") != source_digest
+            or prior.get("request_sha256") != request_digest
+        ):
+            raise RepositoryConflictError("LEARN_GATE_INPUT_CONTENT_CONFLICT")
+        return self.gate_input_pending(writer, input_id)
+
     def retain_gate_input(
         self,
         input_id: str,
@@ -607,12 +633,13 @@ class LearnTrainingRepository:
         deadline_ns: int,
         factory: Callable[[int], bytes] | None = None,
     ) -> bytes:
-        """Retain one original request and its atomically stamped preregistration.
+        """Retain original DATA; only new work spends the original monotonic horizon.
 
-        The internal factory only builds typed DATA. It performs no external I/O.
-        Replays return original committed bytes without rerunning the factory.
+        The pure internal factory stamps registration with the same captured Core UTC.
+        Existing committed results return unchanged, including after that horizon.
         """
-        self._deadline(deadline_ns)
+        if type(deadline_ns) is not int or deadline_ns < 0:
+            raise RepositoryError("LEARN_ORIGINAL_DEADLINE_REQUIRED")
         _text(input_id)
         _text(source_event_id)
         _json(source_json)
@@ -625,27 +652,30 @@ class LearnTrainingRepository:
         request_digest = hashlib.sha256(input_json).hexdigest()
 
         def write(writer: WriterConnection) -> bytes:
-            self._deadline(deadline_ns)
             require_full(writer)
+            AuditLog(writer, self.clock).verify_new()
+            completed = self._retained_gate_input(
+                writer,
+                input_id,
+                source_event_id,
+                source_digest,
+                request_digest,
+            )
+            if completed is not None:
+                return completed
+            self._deadline(deadline_ns)
             with writer.transaction():
-                AuditLog(writer, self.clock).verify_new()
-                rows = writer.query(
-                    "SELECT audit_seq FROM learn_gate_input WHERE input_id=?",
-                    (input_id,),
-                )
-                if rows:
-                    sequence = rows[0][0]
-                    if type(sequence) is not int:
-                        raise AuditIntegrityError("LEARN_GATE_INPUT_INVALID")
-                    prior = AuditLog(writer, self.clock).payload(sequence)
-                    if (
-                        prior.get("source_event_id") != source_event_id
-                        or prior.get("source_sha256") != source_digest
-                        or prior.get("request_sha256") != request_digest
-                    ):
-                        raise RepositoryConflictError("LEARN_GATE_INPUT_CONTENT_CONFLICT")
-                    return self.gate_input_pending(writer, input_id)
                 self._deadline(deadline_ns)
+                # Recheck inside the existing writer's one original FULL.
+                completed = self._retained_gate_input(
+                    writer,
+                    input_id,
+                    source_event_id,
+                    source_digest,
+                    request_digest,
+                )
+                if completed is not None:
+                    return completed
                 captured = now(self.clock)
                 supplied_raw = input_json if factory is None else factory(captured)
                 _json(supplied_raw)

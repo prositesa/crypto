@@ -46,6 +46,7 @@ if TYPE_CHECKING:
         ManagedTrade,
         ManagementEvent,
         ManagementExecutionPort,
+        ManagementOpeningFillCut,
         ManagementRecord,
     )
     from trader.store.connection import WriterConnection
@@ -932,11 +933,23 @@ class NativeManagementRuntime:
         finally:
             self._retire_observation(job, captured_key)
 
-    async def open(self, trade: ManagedTrade, *, journal_deadline_ns: int) -> ManagementRecord:
-        captured = deepcopy(trade)
+    async def open(
+        self,
+        trade: ManagedTrade,
+        *,
+        journal_deadline_ns: int,
+        opening_fills: ManagementOpeningFillCut | None = None,
+        take_profit: TpSlice | None = None,
+    ) -> ManagementRecord:
+        captured, cut, target = deepcopy((trade, opening_fills, take_profit))
         return await self._call(
-            ("open", captured, journal_deadline_ns),
-            lambda: self._manager.open(captured, journal_deadline_ns=journal_deadline_ns),
+            ("open", captured, journal_deadline_ns, cut, target),
+            lambda: self._manager.open(
+                captured,
+                journal_deadline_ns=journal_deadline_ns,
+                opening_fills=cut,
+                take_profit=target,
+            ),
             journal_deadline_ns,
         )
 
@@ -962,6 +975,27 @@ class NativeManagementRuntime:
         return await self._call(
             ("recover", trade_ref, journal_deadline_ns),
             lambda: self._manager.recover(trade_ref, journal_deadline_ns=journal_deadline_ns),
+            journal_deadline_ns,
+        )
+
+    async def observe_external_fills(
+        self,
+        trade_ref: str,
+        cut: ManagementOpeningFillCut,
+        *,
+        take_profit: TpSlice | None = None,
+        journal_deadline_ns: int,
+    ) -> ManagementRecord:
+        """Observe the same cumulative external-fill FULL through the retained slot."""
+        captured, target = deepcopy((cut, take_profit))
+        return await self._observe_call(
+            ("external_fills", trade_ref, captured, target, journal_deadline_ns),
+            lambda: self._manager.observe_external_fills(
+                trade_ref,
+                captured,
+                take_profit=target,
+                journal_deadline_ns=journal_deadline_ns,
+            ),
             journal_deadline_ns,
         )
 

@@ -67,6 +67,7 @@ from trader_domain.risk_ports import GateAnswer, RiskGate
 from trader_domain.risk_verdict import VerdictDecision
 
 ManagementRequest = _ManagementRequest
+_REQUEST_HASH_HEX_CHARACTERS: Final = 64
 
 
 class EventKind(StrEnum):
@@ -271,6 +272,62 @@ class PendingAction:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class ExternalFillCursor:
+    """Cumulative non-management OWN fills at one actual PAPER publication.
+
+    This is snapshot metadata in the existing state, not a second fill ledger.
+    A caller must obtain zero from the actual complete publication, never from
+    absence of history. Management CLOSE/REDUCE remain on ExecutionProgress.
+    """
+
+    source_ref: str
+    saved_sequence: int
+    audit_sequence: int
+    cumulative_quantity: Decimal
+    unresolved_take_profits: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        _ref(self.source_ref)
+        _whole(self.saved_sequence, "PAPER saved sequence")
+        _whole(self.audit_sequence, "PAPER audit sequence")
+        if self.saved_sequence == 0 or self.audit_sequence == 0:
+            raise ValueError("actual positive PAPER publication cursors required")
+        _quantity(self.cumulative_quantity)
+        if type(self.unresolved_take_profits) is not tuple or (
+            len(set(self.unresolved_take_profits)) != len(self.unresolved_take_profits)
+        ):
+            raise ValueError("distinct original unresolved TP request hashes required")
+        for digest in self.unresolved_take_profits:
+            if (
+                type(digest) is not str
+                or len(digest) != _REQUEST_HASH_HEX_CHARACTERS
+                or any(character not in "0123456789abcdef" for character in digest)
+            ):
+                raise ValueError("original unresolved TP request SHA256 required")
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ManagementOpeningFillCut:
+    """Actual current TradeRecord quantities alongside its external fill baseline."""
+
+    cursor: ExternalFillCursor
+    filled_quantity: Decimal
+    open_quantity: Decimal
+
+    def __post_init__(self) -> None:
+        if type(self.cursor) is not ExternalFillCursor:
+            raise TypeError("actual external fill cursor required")
+        _quantity(self.filled_quantity)
+        _quantity(self.open_quantity)
+        if self.filled_quantity == 0 or self.open_quantity > self.filled_quantity:
+            raise ValueError("actual owned entry/open quantity required")
+        with localcontext(Context(prec=4 * DECIMAL_MAX_DIGITS, traps=[Inexact])):
+            reduced = self.filled_quantity - self.open_quantity
+        if self.cursor.cumulative_quantity > reduced:
+            raise ValueError("external fills exceed all owned reducing fills")
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class ManagementRecord:
     """Journal snapshot; completed trades retain their last nonzero OP15 state."""
 
@@ -287,6 +344,7 @@ class ManagementRecord:
     availability: ExecutionAvailability = ExecutionAvailability.ACTIVE
     last_stop_move_ns: int | None = None
     last_clock_ns: int = 0
+    external_fills: ExternalFillCursor | None = None
 
     @property
     def remaining_quantity(self) -> Decimal:
@@ -525,6 +583,10 @@ class PositionManager:
             raise TypeError("native journal wind-down flag required")
         if type(record.availability) is not ExecutionAvailability:
             raise TypeError("native journal execution availability required")
+        if record.external_fills is not None:
+            if type(record.external_fills) is not ExternalFillCursor:
+                raise TypeError("native external fill cursor required")
+            record = replace(record, external_fills=replace(record.external_fills))
         pending = tuple(
             replace(
                 item,
@@ -600,7 +662,12 @@ class PositionManager:
         return await self._load_async(trade_ref, journal_deadline_ns=journal_deadline_ns)
 
     async def open(
-        self, trade: ManagedTrade, *, journal_deadline_ns: int | None = None
+        self,
+        trade: ManagedTrade,
+        *,
+        journal_deadline_ns: int | None = None,
+        opening_fills: ManagementOpeningFillCut | None = None,
+        take_profit: TpSlice | None = None,
     ) -> ManagementRecord:
         """Journal the actual first fill and freeze its profile exactly once."""
         trade = deepcopy(replace(trade))
@@ -613,9 +680,23 @@ class PositionManager:
         _whole(now, "exchange time")
         if trade.fill_ns > now:
             raise ValueError("a first fill cannot be in the future")
+        state = start_state(trade.profile, fill_ns=trade.fill_ns)
+        if opening_fills is not None:
+            if type(opening_fills) is not ManagementOpeningFillCut:
+                raise TypeError("actual opening fill cut required")
+            opening_fills = deepcopy(replace(opening_fills))
+            if opening_fills.filled_quantity < trade.profile.quantity:
+                raise ValueError("current owned entries precede the frozen first fill")
+            if opening_fills.open_quantity > 0:
+                state = replace(state, quantity=opening_fills.open_quantity)
+            state = self._external_tp(state, trade.profile, take_profit)
+        elif take_profit is not None:
+            raise ValueError("TP completion requires the actual opening fill cut")
         record = ManagementRecord(
             trade=trade,
-            state=start_state(trade.profile, fill_ns=trade.fill_ns),
+            state=state,
+            closed=opening_fills is not None and opening_fills.open_quantity == 0,
+            external_fills=None if opening_fills is None else opening_fills.cursor,
             last_clock_ns=now,
         )
         await self._commit_async(None, record, journal_deadline_ns=journal_deadline_ns)
@@ -1401,6 +1482,101 @@ class PositionManager:
                 actions.add(step.action)
         return [*others, *cancels]
 
+    @staticmethod
+    def _external_tp(
+        state: ManageState, profile: ExitProfile, take_profit: TpSlice | None
+    ) -> ManageState:
+        if take_profit is None:
+            return state
+        if type(take_profit) is not TpSlice:
+            raise TypeError("original native TP slice required")
+        take_profit = replace(take_profit)
+        if take_profit.through > len(profile.take_profits):
+            raise ValueError("TP completion exceeds the original frozen target profile")
+        if take_profit.through <= state.tp_filled:
+            return state
+        return replace(state, tp_filled=take_profit.through, state_ver=state.state_ver + 1)
+
+    @staticmethod
+    def _new_external_cursor(previous: ExternalFillCursor, cursor: ExternalFillCursor) -> bool:
+        if cursor.audit_sequence < previous.audit_sequence:
+            if cursor.cumulative_quantity > previous.cumulative_quantity:
+                raise ValueError("older PAPER publication has newer cumulative fills")
+            return False
+        if cursor.audit_sequence == previous.audit_sequence:
+            if (
+                replace(cursor, unresolved_take_profits=previous.unresolved_take_profits)
+                != previous
+            ):
+                raise ValueError("one PAPER publication cannot change its fill facts")
+            return True
+        if (
+            cursor.saved_sequence <= previous.saved_sequence
+            or cursor.cumulative_quantity < previous.cumulative_quantity
+        ):
+            raise ValueError("PAPER cumulative fill publication regressed")
+        return True
+
+    async def observe_external_fills(
+        self,
+        trade_ref: str,
+        cut: ManagementOpeningFillCut,
+        *,
+        take_profit: TpSlice | None = None,
+        journal_deadline_ns: int | None = None,
+    ) -> ManagementRecord:
+        """Apply a complete non-MGT fill publication once in the same Core FULL.
+
+        The actual producer first reconciles original MGT command progress. The
+        current quantity must agree with that progress plus this external delta;
+        a later own ENTRY is a distinct fact and is never inferred from NET size.
+        Bar/Guard cursors cannot suppress a physical fill from an earlier event.
+        """
+        if type(cut) is not ManagementOpeningFillCut:
+            raise TypeError("actual PAPER fill cut required")
+        cut = deepcopy(replace(cut))
+        record = await self._load_async(trade_ref, journal_deadline_ns=journal_deadline_ns)
+        previous, cursor = record.external_fills, cut.cursor
+        if previous is None:
+            raise ValueError("MANAGEMENT_EXTERNAL_FILL_BASELINE_UNAVAILABLE")
+        if not self._new_external_cursor(previous, cursor):
+            return deepcopy(record)
+        with localcontext(Context(prec=4 * DECIMAL_MAX_DIGITS, traps=[Inexact])):
+            delta = cursor.cumulative_quantity - previous.cumulative_quantity
+            expected = record.remaining_quantity - delta
+        if expected < 0 or expected != cut.open_quantity:
+            raise ValueError("MANAGEMENT_CURRENT_OWNED_QUANTITY_UNRECONCILED")
+        state = self._external_tp(record.state, record.trade.profile, take_profit)
+        if record.closed:
+            if delta:
+                raise ValueError("a closed managed trade cannot acquire another fill")
+            return deepcopy(record)
+        closed = delta == record.state.quantity
+        if delta and not closed:
+            state = after_reduce(record.state, quantity=delta, take_profit=None)
+            state = replace(
+                state,
+                tp_filled=max(
+                    state.tp_filled,
+                    self._external_tp(record.state, record.trade.profile, take_profit).tp_filled,
+                ),
+            )
+        elif delta:
+            state = replace(state, state_ver=record.state.state_ver + 1)
+        if (
+            not delta
+            and state == record.state
+            and (cursor.unresolved_take_profits == previous.unresolved_take_profits)
+        ):
+            return deepcopy(record)
+        return deepcopy(
+            await self._save_async(
+                record,
+                replace(record, state=state, closed=closed, external_fills=cursor),
+                journal_deadline_ns=journal_deadline_ns,
+            )
+        )
+
     async def filled(
         self,
         trade_ref: str,
@@ -1418,6 +1594,8 @@ class PositionManager:
         if quantity == 0:
             raise ValueError("a fill must reduce positive quantity")
         record = await self._load_async(trade_ref, journal_deadline_ns=journal_deadline_ns)
+        if record.external_fills is not None:
+            raise ValueError("MANAGEMENT_EXTERNAL_FILL_CURSOR_REQUIRED")
         if sequence <= record.event_sequence or record.closed:
             return deepcopy(record)
         if quantity > record.state.quantity:

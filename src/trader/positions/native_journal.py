@@ -73,7 +73,10 @@ class _ManagementStateV1(BaseModel):
 
 def management_record_bytes(record: ManagementRecord) -> bytes:
     """Canonical versioned bytes of the supplied complete normal-entry record."""
-    return canonical_bytes(_ManagementStateV1(record=record).model_dump(mode="json"))
+    data = _ManagementStateV1(record=record).model_dump(mode="json")
+    if record.external_fills is None:
+        del data["record"]["external_fills"]
+    return canonical_bytes(data)
 
 
 def management_record_from_bytes(document: bytes) -> ManagementRecord:
@@ -84,7 +87,7 @@ def management_record_from_bytes(document: bytes) -> ManagementRecord:
         native = _ManagementStateV1.model_validate_json(wire)
     except (CanonicalJsonError, ValidationError) as error:
         raise ManagementJournalWireError("invalid management journal wire") from error
-    if canonical_bytes(native.model_dump(mode="json")) != wire:
+    if management_record_bytes(native.record) != wire:
         raise ManagementJournalWireError("management journal fields require canonical wire types")
     return native.record
 

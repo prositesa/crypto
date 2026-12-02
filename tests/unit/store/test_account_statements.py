@@ -5,6 +5,7 @@ from collections.abc import Callable
 from concurrent.futures import Future
 from contextlib import suppress
 from decimal import Decimal
+from pathlib import Path
 from threading import Event
 from typing import Literal, cast
 
@@ -15,6 +16,7 @@ from tests.unit.execution.oms_normal_inputs import NOW, order, stream_event
 from tests.unit.execution.test_journal_model import make_record
 from tests.unit.recon.test_compare import fill
 from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 -- Pytest fixture.
+from tests.unit.store.test_order_machine import machine_rig
 from tests.unit.store.test_portal_account_reads import balance, deadline, income
 from trader.store.audit_db import AuditContext, AuditHead, AuditIntegrityError, AuditLog
 from trader.store.connection import ReaderConnection, WriterConnection
@@ -36,6 +38,44 @@ _AUDIT_SUBJECT_TIMEOUT_MS = 20
 
 def repository(owner: WriterThread) -> AccountStatementRepository:
     return AccountStatementRepository(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+
+
+def test_native_primary_history_exports_original_machine_and_legacy_sources_without_totals(
+    tmp_path: Path,
+) -> None:
+    with machine_rig(tmp_path) as current:
+        owner = current.risk.runtime.core_writer
+        assert current.risk.runtime.journal.claim_sent(current.record)
+        cut = owner.call(lambda writer: AuditLog(writer, owner.clock).verify())
+        exported = asyncio.run(
+            repository(owner).export(
+                StatementQuery(
+                    book=RiskBook.LIVE,
+                    venue_id=VenueId.BINANCE,
+                    from_ms=0,
+                    to_ms=owner.clock.now_utc_ns() // NS_PER_MS + 1,
+                ),
+                StatementFormat.CSV,
+                deadline_ns=deadline(owner),
+            )
+        )
+        machines = [row for row in exported.document.rows if row.source_table == "order_machine"]
+        legacy = [row for row in exported.document.rows if row.source_table == "order"]
+        assert [dict(row.values)["state"] for row in machines] == ["CREATED", "SENT"]
+        assert [dict(row.values)["revision"] for row in machines] == [1, 2]
+        assert [dict(row.values)["state"] for row in legacy] == ["CREATED", "SENT"]
+        assert all(row.section == "order" for row in (*machines, *legacy))
+        assert not any(row.section in {"income", "fill"} for row in exported.document.rows)
+        assert StatementGap.ORDER_MACHINE_HISTORY_NOT_PROJECTED not in exported.document.missing
+        assert StatementGap.ORDER_REQUEST_HISTORY_UNAVAILABLE not in exported.document.missing
+        assert StatementGap.HISTORY_COVERAGE_UNAVAILABLE in exported.document.missing
+        assert StatementGap.RECONCILIATION_COVERAGE_UNAVAILABLE in exported.document.missing
+        assert exported.document.source_cut == AccountAuditCut(
+            sequence=cut.sequence, row_hash=cut.row_hash
+        )
+        assert exported.audit_receipt is not None
+        assert exported.audit_receipt.sequence > cut.sequence
+        assert b"order_machine" in exported.body
 
 
 @pytest.mark.asyncio

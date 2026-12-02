@@ -157,3 +157,16 @@ def test_document_refuses_a_foreign_book_or_a_row_beyond_the_verified_cut() -> N
             rows=original.rows,
             missing=original.missing,
         )
+
+
+def test_machine_source_is_distinct_order_data_and_cannot_label_income_or_fills() -> None:
+    original = document().rows[0]
+    values = original.model_dump(mode="python")
+    values.update(section="order", source_table="order_machine", values=(("state", "CREATED"),))
+    machine = StatementRow.model_validate(values, strict=True)
+    assert machine.source_table == "order_machine"
+    with pytest.raises(ValidationError):
+        StatementRow.model_validate({**values, "book": RiskBook.PAPER}, strict=True)
+    for section in ("income", "fill", "balance"):
+        with pytest.raises(ValidationError):
+            StatementRow.model_validate({**values, "section": section}, strict=True)

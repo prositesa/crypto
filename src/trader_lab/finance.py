@@ -16,7 +16,7 @@ These partial executions cannot produce reports.
 """
 
 from collections.abc import Callable, Iterable, Iterator
-from dataclasses import dataclass, field, replace
+from dataclasses import asdict, dataclass, field, replace
 from decimal import Decimal
 from fractions import Fraction
 from functools import partial
@@ -27,11 +27,19 @@ from pydantic import Field
 from trader_domain.candles import CandleKind
 from trader_domain.clock import NS_PER_MS
 from trader_domain.contract_family import ContractFamily, ContractVenue
-from trader_domain.exchange_models import MarginType, OrderStatus, PositionDirection, Side
+from trader_domain.exchange_models import (
+    AlgoStatus,
+    MarginType,
+    OrderStatus,
+    PositionDirection,
+    Side,
+)
+from trader_domain.exec_ids import DispatchPurpose, Ownership
 from trader_domain.exec_plan import DispatchPlan
 from trader_domain.fill_model import FillPolicy, FillResult, Liquidity, marketable_arrival_ns
 from trader_domain.guard_wire import CanaryFacts, GuardFacts
 from trader_domain.latency_model import Profile
+from trader_domain.manage_vocab import ManagementIntentState
 from trader_domain.paper_cash import scalar400_exact
 from trader_domain.paper_financial import (
     CoreFastInputs,
@@ -74,8 +82,9 @@ from trader_domain.risk_inputs import (
     WorkingEntry,
     WorkingEntryState,
 )
-from trader_domain.risk_intent import RiskBook, TradeIntent
+from trader_domain.risk_intent import RiskBook, TradeIntent, trade_ref_of_intent
 from trader_domain.risk_ports import GateAnswer
+from trader_domain.risk_records import content_hash
 from trader_domain.risk_state import (
     NavLedger,
     RiskObservation,
@@ -86,6 +95,7 @@ from trader_domain.risk_state import (
 )
 from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict
 from trader_domain.venue_core import (
+    CoreFill,
     CoreMarkObservation,
     CoreMatchedEnd,
     CoreMatchedFill,
@@ -95,7 +105,7 @@ from trader_domain.venue_core import (
     MarketFrame,
     VenueCore,
 )
-from trader_domain.venue_models import OrderRequest
+from trader_domain.venue_models import AlgoType, OrderRequest
 from trader_domain.venue_profile import VenueProfile
 from trader_domain.venues import InstrumentKey, VenueId
 from trader_domain.virtual_account import (
@@ -107,6 +117,14 @@ from trader_domain.virtual_account import (
 _DAY_NS = 86_400_000_000_000
 _ACTIVE = frozenset({OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED})
 _UNIT_SOURCE = "ORIGINAL_VIRTUAL_USD_SEED_ACCOUNTING_UNIT"
+_MANAGEMENT_UNRESOLVED = frozenset(
+    {
+        "ORIGINAL_MANAGEMENT_ENTRY_AMBIGUOUS",
+        "ORIGINAL_MANAGEMENT_ACCEPTED_ENTRY_UNAVAILABLE",
+        "ORIGINAL_MANAGEMENT_FIRST_FILL_GENESIS_UNAVAILABLE",
+        "ORIGINAL_MANAGEMENT_ADDITIONAL_ENTRY_BINDING_UNAVAILABLE",
+    }
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -295,6 +313,45 @@ class ReferenceFinancialBoundary:
 
 
 @dataclass(frozen=True, slots=True)
+class ReferenceManagementState:
+    """Actual first-fill/fixed-stop genesis and its subsequent native transitions.
+
+    state_ver is local ephemeral DATA, never a database version. A terminal
+    quantity retains the last observed stop source but has no positive intent
+    state. The original boundary, job, profile and first fill remain attached.
+    """
+
+    job_sha256: str
+    profile: Profile
+    entry: AcceptedRiskOriginal
+    entry_order_id: str
+    entry_client_id: str
+    entry_status: OrderStatus
+    first_fill_index: int
+    first_fill: CoreFill
+    first_fill_sha256: str
+    trade_ref: str
+    quantity: Decimal
+    stop: Decimal
+    stop_order_id: str
+    stop_active: bool
+    state_ver: int
+    at_ns: int
+    boundary_index: int
+
+    def intent_state(self) -> ManagementIntentState | None:
+        if self.quantity == 0 or not self.stop_active:
+            return None
+        return ManagementIntentState(
+            quantity=self.quantity, stop=self.stop, state_ver=self.state_ver
+        )
+
+    @property
+    def entry_working(self) -> bool:
+        return self.entry_status in _ACTIVE
+
+
+@dataclass(frozen=True, slots=True)
 class ReferenceFinanceSnapshot:
     """Current engine plus the exact last decision's account/state/guard projection."""
 
@@ -312,6 +369,12 @@ class ReferenceFinanceSnapshot:
     fast_projection: Annotated[
         CoreFastProjection | None, Field(exclude_if=lambda value: value is None)
     ] = None
+    management_states: Annotated[
+        tuple[ReferenceManagementState, ...], Field(exclude_if=lambda value: not value)
+    ] = ()
+    management_unavailable: Annotated[str | None, Field(exclude_if=lambda value: value is None)] = (
+        None
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -347,6 +410,9 @@ class _Branch:
     boundaries: list[ReferenceFinancialBoundary] = field(default_factory=list)
     current_event: ReplayEvent | None = None
     fast_projection: CoreFastProjection | None = None
+    management_states: list[ReferenceManagementState] = field(default_factory=list)
+    management_entry: tuple[AcceptedRiskOriginal, CoreOrder, int] | None = None
+    management_unavailable: str | None = None
 
 
 def _amount(value: Fraction) -> Decimal:
@@ -477,6 +543,8 @@ class ReferenceFinance:
                 tuple(row.boundaries),
                 self.boundary_limit,
                 row.fast_projection,
+                tuple(row.management_states),
+                row.management_unavailable,
             )
             for selected, row in self._branches.items()
         )
@@ -484,6 +552,18 @@ class ReferenceFinance:
     def state(self, selected: Profile) -> RiskState:
         """Read this world's original immutable risk state without exporting engine history."""
         return self._branches[selected].state
+
+    def management_state(self, selected: Profile) -> ReferenceManagementState | None:
+        """Read actual retained management DATA; an absent legacy state stays unavailable."""
+        row = self._branches[selected]
+        if not row.engine.quantity:
+            return None
+        if row.management_unavailable is not None or not row.management_states:
+            raise ValueError(row.management_unavailable or "ORIGINAL_MANAGEMENT_STATE_UNAVAILABLE")
+        state = row.management_states[-1]
+        if state.intent_state() is None:
+            raise ValueError("ORIGINAL_MANAGEMENT_FIXED_STOP_UNAVAILABLE")
+        return state
 
     def position(self, selected: Profile) -> ReferenceProfilePosition:
         """Read actual public quantity/orders without exporting growing fill/income history."""
@@ -523,6 +603,7 @@ class ReferenceFinance:
             raise ValueError("actual financial prefix reached its caller-admitted allocation")
         event, error_type = row.current_event, None
         wallet_before = row.engine.wallet
+        fill_before = len(row.engine.fills)
         try:
             return call()
         except BaseException as error:
@@ -552,6 +633,131 @@ class ReferenceFinance:
                 )
             )
             self._boundary_count += 1
+            self._management_transition(row, fill_before)
+
+    @staticmethod
+    def _management_entries(row: _Branch, fill_before: int) -> set[str]:
+        return {
+            fill.order_id
+            for fill in row.engine.fills[fill_before:]
+            if any(
+                order.order_id == fill.order_id
+                and order.ownership is Ownership.OWN
+                and not order.request.reduce_only
+                and order.request.dispatch_key.purpose is DispatchPurpose.PRIMARY
+                for order in row.engine.orders.values()
+            )
+        }
+
+    def _management_genesis(
+        self, row: _Branch, fill_before: int
+    ) -> tuple[AcceptedRiskOriginal, CoreOrder, int] | None:
+        entries = self._management_entries(row, fill_before)
+        if len(entries) > 1:
+            row.management_unavailable = "ORIGINAL_MANAGEMENT_ENTRY_AMBIGUOUS"
+            return None
+        if entries:
+            identity = next(iter(entries))
+            order = row.engine.orders[identity]
+            sources = tuple(
+                item
+                for item in row.accepted
+                if item.intent.intent_id == order.request.dispatch_key.intent_id
+            )
+            if len(sources) != 1:
+                row.management_unavailable = "ORIGINAL_MANAGEMENT_ACCEPTED_ENTRY_UNAVAILABLE"
+                return None
+            first = next(
+                index for index, fill in enumerate(row.engine.fills) if fill.order_id == identity
+            )
+            row.management_entry = sources[0], order, first
+        if not row.engine.quantity:
+            row.management_unavailable = None
+            return None
+        if row.management_entry is None:
+            row.management_unavailable = "ORIGINAL_MANAGEMENT_FIRST_FILL_GENESIS_UNAVAILABLE"
+        return row.management_entry
+
+    def _management_transition(self, row: _Branch, fill_before: int) -> None:
+        """Observe real public-call state changes without recreating position accounting."""
+        if row.management_unavailable in _MANAGEMENT_UNRESOLVED:
+            return
+        previous = row.management_states[-1] if row.management_states else None
+        if previous is None or previous.quantity == 0:
+            pending = self._management_genesis(row, fill_before)
+            if pending is None:
+                if previous is None:
+                    return
+                entry, order, first = (
+                    previous.entry,
+                    row.engine.orders[previous.entry_order_id],
+                    previous.first_fill_index,
+                )
+            else:
+                entry, order, first = pending
+        else:
+            if self._management_entries(row, fill_before) - {previous.entry_order_id}:
+                row.management_unavailable = (
+                    "ORIGINAL_MANAGEMENT_ADDITIONAL_ENTRY_BINDING_UNAVAILABLE"
+                )
+                return
+            entry, order, first = (
+                previous.entry,
+                row.engine.orders[previous.entry_order_id],
+                previous.first_fill_index,
+            )
+        stops = tuple(
+            algo
+            for algo in row.engine.algos.values()
+            if algo.status is AlgoStatus.NEW
+            and algo.request.algo_type is AlgoType.STOP_MARKET
+            and algo.request.dispatch_key.intent_id == entry.intent.intent_id
+        )
+        if len(stops) != 1 or stops[0].request.trigger_price is None:
+            if previous is None or previous.entry_order_id != order.order_id:
+                row.management_unavailable = "ORIGINAL_MANAGEMENT_FIXED_STOP_ACK_UNAVAILABLE"
+                return
+            stop, stop_id, active = previous.stop, previous.stop_order_id, False
+        else:
+            stop, stop_id, active = stops[0].request.trigger_price, stops[0].algo_id, True
+        quantity = row.engine.quantity.copy_abs()
+        same = previous is not None and previous.entry_order_id == order.order_id
+        if (
+            same
+            and previous is not None
+            and (previous.quantity, previous.stop, previous.stop_active, previous.entry_status)
+            == (quantity, stop, active, order.status)
+        ):
+            return
+        policy = row.engine.profile.maker_queue or row.engine.profile.external_match
+        if policy is None or stop is None:
+            row.management_unavailable = "ORIGINAL_MANAGEMENT_PROFILE_OR_STOP_UNAVAILABLE"
+            return
+        fill = row.engine.fills[first]
+        row.management_states.append(
+            ReferenceManagementState(
+                self._source_sha256,
+                Profile(policy.profile),
+                entry,
+                order.order_id,
+                order.request.client_id,
+                order.status,
+                first,
+                fill,
+                content_hash(asdict(fill)),
+                trade_ref_of_intent(entry.intent),
+                quantity,
+                stop,
+                stop_id,
+                active,
+                previous.state_ver + 1 if same and previous is not None else 0,
+                self.clock.now_utc_ns(),
+                len(row.boundaries) - 1,
+            )
+        )
+        row.management_unavailable = (
+            None if active or not quantity else "ORIGINAL_MANAGEMENT_FIXED_STOP_UNAVAILABLE"
+        )
 
     def _lifetime(self, now: int) -> None:
         for row in self._branches.values():
@@ -843,6 +1049,9 @@ class ReferenceFinance:
         core = row.engine
         if core.frame is None and core.profile.external_match is None:
             raise ValueError("R/T2 finance requires the original actual mark and depth frame")
+        management = row.management_states[-1] if row.management_states else None
+        if management is not None and management.quantity != core.quantity.copy_abs():
+            management = None
         _, liquidation = core.liquidation_result()
         positions = (
             ()
@@ -861,8 +1070,10 @@ class ReferenceFinance:
                     leverage=core.leverage,
                     isolated_wallet=core.collateral,
                     margin_asset=core.profile.margin_asset,
-                    stop_price=None,
-                    trade_ref=None,
+                    stop_price=None
+                    if management is None or not management.stop_active
+                    else management.stop,
+                    trade_ref=None if management is None else management.trade_ref,
                 ),
             )
         )
@@ -879,7 +1090,9 @@ class ReferenceFinance:
                 price=_required_price(order.request.price),
                 stop_price=self._source_order(row, order).approval.stop.trigger_price,
                 client_order_id=order.request.client_id,
-                trade_ref=None,
+                trade_ref=management.trade_ref
+                if management is not None and management.entry_order_id == order.order_id
+                else None,
                 state=WorkingEntryState.WORKING,
             )
             for order in _working_entries(core.orders.values())
@@ -1177,6 +1390,30 @@ class ReferenceFinance:
                 "R risk command dispatch remains an explicit financial integration gap"
             )
         return updated, row.state, replace(policy, guard=guard, guard_origin=origin)
+
+    def prepare_management(
+        self, selected: Profile, inputs: RiskInputs
+    ) -> tuple[RiskInputs, RiskState]:
+        """Project actual native ownership for reducing risk, without entry-fact defaults.
+
+        The existing account model comes from the real admitted entry. Its cash,
+        position, working orders and last actually observed native mark are read
+        from the same engine. No external mark, incident flag or guard publication
+        receives a new timestamp; missing entry-only operands remain unchanged.
+        """
+        row, now = self._branches[selected], self.clock.now_utc_ns()
+        if inputs.book is not RiskBook.BACKTEST or inputs.now_utc_ns != now:
+            raise ValueError("management finance retains actual BACKTEST input and replay time")
+        if row.account is None or row.engine.frame is None:
+            raise ValueError("ORIGINAL_MANAGEMENT_NATIVE_ACCOUNT_OR_MARK_UNAVAILABLE")
+        account = row.account = self._account(row, row.account, now, row.engine.frame.mark_price)
+        accounts = tuple(
+            account if original.venue_id is VenueId.BINANCE else original
+            for original in inputs.accounts
+        )
+        if not any(original.venue_id is VenueId.BINANCE for original in inputs.accounts):
+            accounts = (*accounts, account)
+        return inputs.model_copy(update={"accounts": accounts}), row.state
 
     def accept(
         self,

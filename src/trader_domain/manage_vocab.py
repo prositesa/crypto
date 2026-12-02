@@ -764,6 +764,25 @@ class ManageFacts:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class ManagementIntentState:
+    """Actual current facts needed only to translate a bounded management action.
+
+    The caller supplies its governing version; this view neither creates it nor
+    substitutes absent quantity, stop or version with a default.
+    """
+
+    quantity: Decimal
+    stop: Decimal
+    state_ver: int
+
+    def __post_init__(self) -> None:
+        """Use the same quantity, stop and version bounds as ManageState."""
+        _positive(self.quantity, "the quantity")
+        _positive(self.stop, "the stop")
+        _integer(self.state_ver, 0, "the state version")
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class ManageState:
     """One open trade's management state: the remaining quantity, the fixed stop in force, the
     best and worst mark since the fill (MFE and MAE extremes) with their times, the fill time,

@@ -59,6 +59,7 @@ def test_base_exact_price_prints_pay_queue_then_partially_fill() -> None:
     assert first.fill_quantity == 0
     assert first.state.ahead_quantity == D(1)
     assert first.state.displayed_quantity == D(1)
+    assert first.reason == "NO_FILL"
     second = apply_trade(
         first.state, sequence=22, price=D(100), quantity=D("1.4"), aggressor=Side.SELL
     )
@@ -76,6 +77,7 @@ def test_stress_never_fills_from_at_price_volume_or_book_touch() -> None:
     printed = apply_trade(touched, sequence=21, price=D(100), quantity=D(100), aggressor=Side.SELL)
     assert printed.state.ahead_quantity == 0
     assert printed.fill_quantity == 0
+    assert printed.reason == "QUEUE_DEPLETED"
     assert printed.state.remaining_quantity == D(2)
     through = apply_trade(
         printed.state, sequence=22, price=D("99.9"), quantity=D("0.1"), aggressor=Side.SELL

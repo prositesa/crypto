@@ -229,4 +229,9 @@ def apply_trade(
         ahead_quantity=ahead,
         displayed_quantity=displayed,
     )
-    return QueueStep(successor, fill, "QUEUE_FILL" if fill else "QUEUE_DEPLETED")
+    reason: QueueReason = "NO_FILL"
+    if fill:
+        reason = "QUEUE_FILL"
+    elif not ahead:
+        reason = "QUEUE_DEPLETED"
+    return QueueStep(successor, fill, reason)

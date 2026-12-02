@@ -55,6 +55,7 @@ _OPEN_FIELDS = frozenset(
 _PIPE_FDS: Final = 2
 _SHA256_HEX_LENGTH: Final = 64
 _JOB_UID: Final = 1006
+_JOB_GID: Final = 1006
 _JOB_FIELDS: Final = frozenset(
     {
         "op",
@@ -675,10 +676,10 @@ class BacktestChannelOwner:
         if (
             (request.job_fd, request.recipe_fd, request.output_fd) != (8, 9, 10)
             or request.resources.uid != _JOB_UID
-            or request.resources.gid != _JOB_UID
+            or request.resources.gid != _JOB_GID
         ):
             raise ModelChannelError(
-                "BACKTEST uses its original child FD coordinates and requested UID"
+                "BACKTEST uses its original child FD coordinates and requested UID/GID"
             )
         self.path, self.clock = path, clock
         self.cleanup_deadline_ns = _positive(cleanup_deadline_ns)

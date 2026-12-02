@@ -3032,6 +3032,16 @@ PHASE_5_PAPER_KEYS: Final[tuple[AnyKey, ...]] = (
 )
 
 
+LAB_AI_MAX_JOBS_PER_DAY: Final = int_key(
+    "lab.ai.max_jobs_per_day",
+    default=10,
+    ge=0,
+    source=_labelled("Phase 12 BT15: maximum AI_PROPOSAL jobs per day, default 10 jobs"),
+)
+
+PHASE_10_LAB_KEYS: Final[tuple[AnyKey, ...]] = (LAB_AI_MAX_JOBS_PER_DAY,)
+
+
 REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *STEP_1B_KEYS,
     *PHASE_2_KEYS,
@@ -3057,6 +3067,7 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *SETTLEMENT_KEYS,
     *LINUX_SERVICE_KEYS,
     *BRAIN_KEYS,
+    *PHASE_10_LAB_KEYS,
 )
 
 

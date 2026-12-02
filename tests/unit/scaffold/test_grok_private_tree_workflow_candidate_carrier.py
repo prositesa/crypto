@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import hashlib
 import os
-import subprocess
 import sys
 from pathlib import Path
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.support.owned_subprocess import run_owned
 
 _FIXTURES = (
     Path(__file__).resolve().parents[2] / "support/grok_private_tree_workflow_candidate_fixture"
@@ -50,7 +50,7 @@ def test_grok_private_tree_workflow_private_git_receipt_boundary(tmp_path: Path)
         value = os.environ.get(name)
         if value is not None:
             environment[name] = value
-    completed = subprocess.run(
+    completed = run_owned(
         [
             sys.executable,
             "-I",
@@ -65,12 +65,8 @@ def test_grok_private_tree_workflow_private_git_receipt_boundary(tmp_path: Path)
         ],
         cwd=candidate,
         env=environment,
-        stdin=subprocess.DEVNULL,
-        capture_output=True,
-        text=True,
         encoding="utf-8",
-        timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
-        check=False,
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
     )
     sys.stdout.write(completed.stdout)
     sys.stderr.write(completed.stderr)

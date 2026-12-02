@@ -12,6 +12,7 @@ from decimal import Decimal
 from typing import TYPE_CHECKING, Literal
 
 from trader_domain.canonical_json import canonical_sha256
+from trader_domain.exchange_models import PositionDirection
 from trader_domain.learn_adapt import (
     STATE_FACTOR,
     AdaptationSet,
@@ -27,6 +28,7 @@ from trader_domain.rule_specs import (
     CLV_MIN,
     CRP3_LINEAGE,
     CRP3_LOOKBACKS,
+    CRP3_TIMEFRAMES,
     EXIT_LOOKBACK,
     K_F,
     LOOKBACK,
@@ -36,11 +38,13 @@ from trader_domain.rule_specs import (
     crp3_m_v_spec,
     crp3_n_x_spec,
 )
+from trader_domain.strategy_definition import CodeRuleDefinition, CodeSourcePin
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
     from trader_domain.brain_pack import RegimeBucket
+    from trader_domain.candles import Timeframe
     from trader_domain.learn_adapt import (
         CellKey,
         ExecBinding,
@@ -177,3 +181,71 @@ def crp3_catalogue_genesis(  # noqa: PLR0913 -- Original record provenance is ex
         change_ids=change_ids,
     )
     return (version,), specs, manifest
+
+
+def rule_definition(  # noqa: PLR0913 -- Registry metadata and original semantic coordinates are explicit.
+    version: RuleVersion,
+    registrations: tuple[ParamSpec, ...],
+    *,
+    strategy_id: str,
+    major: int,
+    minor: int,
+    source_pins: tuple[CodeSourcePin, ...],
+    n: int,
+    timeframe: Timeframe,
+    side: PositionDirection,
+) -> CodeRuleDefinition:
+    """Bind the actual implemented CRP3 LONG semantics; never mint an execution ID.
+
+    The operation refs identify existing code suppliers, not a DSL or an execution
+    template. Source pins come from the caller's real qualified source registry.
+    The six policy refs are copied from this actual RuleVersion. Temporal plans,
+    rv/release/created/results and version metadata do not enter content_bytes.
+    """
+    if strategy_id == version.rule_version_id:
+        raise ValueError("a learning rule-version ID is not an execution strategy ID")
+    if version.lineage_id != CRP3_LINEAGE or side is not PositionDirection.LONG:
+        raise ValueError("only implemented CRP3 LONG has a code definition")
+    if timeframe not in CRP3_TIMEFRAMES:
+        raise ValueError("CRP3 code names only its actual 15m/1h/4h timeframes")
+    if type(n) is not int or n not in CRP3_LOOKBACKS:
+        raise ValueError("n must be an actual discrete CRP3 choice")
+    ordered = tuple(sorted(registrations, key=lambda spec: spec.name))
+    facts = {spec.name: spec.frequency_proxy for spec in ordered}
+    if ordered != crp3_registrations(frequency_proxy=facts):
+        raise ValueError("definition requires the approved actual numeric registrations")
+    if version.spec_hash != canonical_sha256(tuple(spec.model_dump() for spec in ordered)):
+        raise ValueError("actual rule version must bind these same registration records")
+    values = {value.name: value.value for value in version.params}
+    if values.get(LOOKBACK) != n:
+        raise ValueError("categorical n must equal the actual rule version selection")
+    operations = (
+        "trader_domain.plan_params.bind_plan_params",
+        "trader_domain.rule_specs.Crp3RuleSpec.evaluate_channel_exit",
+        "trader_domain.rule_specs.Crp3RuleSpec.evaluate_closed_bar",
+        "trader_domain.rule_specs.Crp3RuleSpec.evaluate_clv",
+        "trader_domain.rule_specs.Crp3RuleSpec.volume_predicate",
+    )
+    return CodeRuleDefinition(
+        strategy_id=strategy_id,
+        major=major,
+        minor=minor,
+        rule_version_id=version.rule_version_id,
+        change_class=version.change_class,
+        kind="CODE_RULE",
+        llm_agent=None,
+        source_pins=tuple(sorted(source_pins, key=lambda pin: pin.path)),
+        lineage_id=CRP3_LINEAGE,
+        side=side,
+        timeframe=timeframe,
+        param_specs=ordered,
+        param_values=version.params,
+        n_choices=CRP3_LOOKBACKS,
+        operation_refs=operations,
+        objective_ref=version.objective_ref,
+        setup_ref=version.setup_ref,
+        universe_ref=version.universe_ref,
+        hypothesis_ref=version.hypothesis_ref,
+        risk_plan_ref=version.risk_plan_ref,
+        invalidation_ref=version.invalidation_ref,
+    )

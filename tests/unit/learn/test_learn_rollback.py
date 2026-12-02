@@ -9,12 +9,23 @@ The seeded world measures, for the paired-CUSUM form of RB2 within a 500-pair wi
 P(rollback | change worse by 0.15R) >= 0.95. It is sized from support/sizes.py (repetitions // 20:
 20 in the gate, 200 at thorough scale); worse streams stop at their first rollback, so it stays
 small. P(false rollback | change better by 0.10R) <= 0.10 runs every stream the full 500 pairs
-and needs hundreds of them to resolve near its bound; that measurement is LH1's.
+and needs hundreds of them to resolve near its bound; that measurement stays deferred to LH1.
+
+HUMAN_PIN (PLAN 5.10): every soft trigger (RB2 in and after probation, RB3, RB9's THROTTLE band)
+has a case that fires unpinned and is SUSPENDED pinned, and the mutant without the suspension lets
+it fire again. Every other trigger's golden still fires pinned (RB1, RB4, RB6, RB7 and the RB9
+runaway are hard; RB5, RB8 and RB10 are unnamed in 5.10 and act, the literal reading), and the
+mutant that adds it to the soft set turns that golden RED. The RB5 cost direction: a COST_MODEL
+TIGHTEN listing itself and a NEUTRAL COST_MODEL change are refused, and a MIXED change (PLAN 3.3
+G1) is its own RB5 target, which the old 'direction is LOOSEN' predicate turns RED.
+
+These tests are UNRUN-PENDING-LINUX: they run only in the Linux legs (lesson 82).
 """
 
 from collections.abc import Callable
 from dataclasses import replace
 from decimal import Decimal
+from functools import partial
 from typing import Any, Final
 
 import pytest
@@ -79,6 +90,7 @@ BASE: Final[dict[str, Any]] = {
     "layer": LearnLayer.RULE_PARAM,
     "direction": Direction.LOOSEN,
     "in_probation": True,
+    "human_pin": False,
     "scope_probation_loosens": (CHANGE, SCOPE_PEER),
     "all_probation_loosens": (CHANGE, SCOPE_PEER, OTHER_SCOPE),
     "execution_changes_in_probation": (EXECUTION,),
@@ -111,6 +123,15 @@ def row_of(decision: RollbackDecision, trigger: RollbackTrigger) -> TriggerRow:
     return decision.rows[TRIGGER_ORDER.index(trigger)]
 
 
+def refusal(build: Callable[[], object]) -> str | None:
+    """The refusal text when ``build`` is refused, None when it constructs."""
+    try:
+        build()
+    except (TypeError, ValueError) as error:
+        return str(error)
+    return None
+
+
 def test_the_healthy_base_fires_nothing_and_is_complete() -> None:
     decision = rollback_triggers(facts(), policy=POLICY)
     assert tuple(row.trigger for row in decision.rows) == TRIGGER_ORDER
@@ -124,6 +145,7 @@ def test_the_healthy_base_fires_nothing_and_is_complete() -> None:
     assert decision.component_action is RollbackAction.NONE
     assert decision.rollback_refs == decision.revert_refs == ()
     assert decision.complete
+    assert decision.suspended == ()
     assert not decision.pause_clock
     assert not decision.raise_cost_model
     assert decision.policy_hash == POLICY.policy_hash
@@ -221,9 +243,9 @@ GOLDENS: Final[dict[RollbackTrigger, Golden]] = {
 }
 
 
-def check_golden(trigger: RollbackTrigger) -> None:
+def check_golden(trigger: RollbackTrigger, *, pin: bool = False) -> None:
     changes, action, scope, component, rollback, revert = GOLDENS[trigger]
-    decision = rollback_triggers(facts(**changes), policy=POLICY)
+    decision = rollback_triggers(facts(human_pin=pin, **changes), policy=POLICY)
     row = row_of(decision, trigger)
     assert row.status is TriggerStatus.FIRED
     assert (row.action, row.scope) == (action, scope)
@@ -233,6 +255,7 @@ def check_golden(trigger: RollbackTrigger) -> None:
     assert decision.pause_clock is (trigger is RollbackTrigger.RB10)
     assert decision.raise_cost_model is (trigger is RollbackTrigger.RB5)
     assert decision.complete
+    assert decision.suspended == ()
     others = [r.trigger for r in decision.rows if r.status is TriggerStatus.FIRED]
     assert others == [trigger]
 
@@ -414,6 +437,94 @@ def test_rb5_mutant_without_the_cost_model_target_turns_red(
         check_cost_lower_is_rolled_back()
 
 
+def check_cost_mixed_is_rolled_back() -> None:
+    # PLAN 3.3 G1: MIXED counts as LOOSEN. A MIXED cost change lowers some cost, so RB5 (cost
+    # above 1.5x the model) rolls it back like a cost lower.
+    mixed = _cost_model_decision(Direction.MIXED)
+    assert row_of(mixed, RollbackTrigger.RB5).status is TriggerStatus.FIRED
+    assert mixed.rollback_refs == (CHANGE,)
+    assert mixed.component_action is RollbackAction.ROLLBACK
+    assert mixed.raise_cost_model
+
+
+def check_mixed_counts_as_loosen_in_its_scope() -> None:
+    # PLAN 3.3 G1: a MIXED change in probation is among its scope's LOOSENs (RB6, RB7).
+    message = refusal(
+        partial(facts, direction=Direction.MIXED, scope_probation_loosens=(SCOPE_PEER,))
+    )
+    assert message is not None
+    assert "listed among its scope's LOOSENs" in message
+
+
+def test_rb5_rolls_back_a_mixed_cost_model_change() -> None:
+    check_cost_mixed_is_rolled_back()
+    check_mixed_counts_as_loosen_in_its_scope()
+
+
+def test_the_old_loosen_only_predicate_turns_the_mixed_golden_red(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Mutant: the r2b predicate 'direction is LOOSEN', which leaves MIXED out of G1."""
+    monkeypatch.setattr(learn_rollback, "_LOOSENING", frozenset({Direction.LOOSEN}))
+    check_cost_lower_is_rolled_back()
+    check_cost_raise_is_kept()
+    with pytest.raises(AssertionError):
+        check_cost_mixed_is_rolled_back()
+    with pytest.raises(AssertionError):
+        check_mixed_counts_as_loosen_in_its_scope()
+
+
+def check_cost_direction_is_bound() -> None:
+    raise_listed = refusal(
+        partial(
+            facts,
+            layer=LearnLayer.COST_MODEL,
+            direction=Direction.TIGHTEN,
+            execution_changes_in_probation=(CHANGE,),
+        )
+    )
+    assert raise_listed is not None
+    assert "COST_MODEL TIGHTEN" in raise_listed
+    neutral = refusal(partial(facts, layer=LearnLayer.COST_MODEL, direction=Direction.NEUTRAL))
+    assert neutral is not None
+    assert "NEUTRAL is refused" in neutral
+    # The valid neighbours construct: a cost lower or MIXED change listing itself, a cost raise
+    # that does not, and the same TIGHTEN or NEUTRAL outside COST_MODEL.
+    for direction in (Direction.LOOSEN, Direction.MIXED):
+        facts(
+            layer=LearnLayer.COST_MODEL,
+            direction=direction,
+            execution_changes_in_probation=(CHANGE,),
+        )
+    facts(layer=LearnLayer.COST_MODEL, direction=Direction.TIGHTEN)
+    facts(direction=Direction.TIGHTEN, execution_changes_in_probation=(CHANGE,))
+    facts(direction=Direction.NEUTRAL)
+
+
+def test_a_cost_raise_listing_itself_or_a_neutral_cost_change_is_refused() -> None:
+    check_cost_direction_is_bound()
+
+
+def test_the_cost_direction_guard_deleted_turns_red(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Mutant: ProbationFacts without the COST_MODEL direction guard. It then accepts a cost raise
+    listed among the execution changes, and RB5 rolls that raise back while raising the model."""
+    monkeypatch.setattr(learn_rollback, "_cost_direction", lambda *_args: None)
+    with pytest.raises(AssertionError):
+        check_cost_direction_is_bound()
+    contradiction = rollback_triggers(
+        facts(
+            layer=LearnLayer.COST_MODEL,
+            direction=Direction.TIGHTEN,
+            cost_ratio=D(2),
+            execution_changes_in_probation=(CHANGE,),
+        ),
+        policy=POLICY,
+    )
+    assert contradiction.rollback_refs == (CHANGE,)
+    assert contradiction.component_action is RollbackAction.ROLLBACK
+    assert contradiction.raise_cost_model
+
+
 def test_rb6_and_rb7_roll_back_without_a_floor_and_spare_other_scopes() -> None:
     empty = {"probation_trades": 0, "flagged_trades": 0, "cost_fills": 0}
     incident = rollback_triggers(facts(scope_incidents=1, **empty), policy=POLICY)
@@ -499,6 +610,8 @@ def test_a_firing_part_still_fires_while_its_sibling_part_is_absent() -> None:
         {"change_ref": ""},
         {"layer": "RULE_PARAM"},
         {"in_probation": None},
+        {"human_pin": None},
+        {"human_pin": 0},
         {"scope_probation_loosens": [CHANGE]},
         {"scope_probation_loosens": (CHANGE, CHANGE)},
         {"scope_probation_loosens": (SCOPE_PEER,)},
@@ -540,6 +653,154 @@ def test_malformed_policy_is_refused(changes: dict[str, Any]) -> None:
 def test_rollback_triggers_refuses_foreign_inputs() -> None:
     with pytest.raises(TypeError):
         rollback_triggers(BASE, policy=POLICY)  # type: ignore[arg-type]
+
+
+# --- HUMAN_PIN (PLAN 5.10) ------------------------------------------------------------------
+
+# Each soft case fires unpinned; RB9 at 30 trades is exactly freq_rollback x 10, still THROTTLE.
+SOFT_CASES: Final[dict[str, tuple[RollbackTrigger, dict[str, Any]]]] = {
+    "RB2-in-probation": (RollbackTrigger.RB2, GOLDENS[RollbackTrigger.RB2][0]),
+    "RB2-after-probation": (
+        RollbackTrigger.RB2,
+        {"in_probation": False, "cusum_throttle": cusum(H_THROTTLE, D(15))},
+    ),
+    "RB3": (RollbackTrigger.RB3, GOLDENS[RollbackTrigger.RB3][0]),
+    "RB9-throttle": (RollbackTrigger.RB9, {"trades_24h": 21}),
+    "RB9-throttle-at-the-rollback-bound": (RollbackTrigger.RB9, {"trades_24h": 30}),
+}
+
+
+def check_suspended(trigger: RollbackTrigger, changes: dict[str, Any]) -> None:
+    unpinned = rollback_triggers(facts(**changes), policy=POLICY)
+    acting = row_of(unpinned, trigger)
+    assert acting.status is TriggerStatus.FIRED
+    assert acting.action is not RollbackAction.NONE
+    pinned = rollback_triggers(facts(human_pin=True, **changes), policy=POLICY)
+    row = row_of(pinned, trigger)
+    assert (row.status, row.action, row.scope) == (
+        TriggerStatus.SUSPENDED,
+        RollbackAction.NONE,
+        RollbackScope.NONE,
+    )
+    assert row.measured == acting.measured
+    assert pinned.suspended == (trigger,)
+    assert pinned.missing == ()
+    assert pinned.complete
+    assert [r.trigger for r in pinned.rows if r.status is TriggerStatus.FIRED] == []
+    assert pinned.component_action is RollbackAction.NONE
+    assert pinned.rollback_refs == pinned.revert_refs == ()
+    assert not pinned.pause_clock
+    assert not pinned.raise_cost_model
+
+
+@pytest.mark.parametrize("case", SOFT_CASES)
+def test_a_pin_suspends_a_firing_soft_trigger(case: str) -> None:
+    check_suspended(*SOFT_CASES[case])
+
+
+@pytest.mark.parametrize("case", SOFT_CASES)
+def test_the_suspension_deleted_lets_it_fire_again(
+    case: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(learn_rollback, "_pinned", lambda row, _facts: row)
+    with pytest.raises(AssertionError):
+        check_suspended(*SOFT_CASES[case])
+
+
+# RB1, RB4, RB6, RB7 and the RB9 runaway (the RB9 golden, 31 trades) are hard in PLAN 5.10;
+# RB5, RB8 and RB10 are not named there and act (the literal reading, an owner question).
+PIN_ACTING: Final = (
+    RollbackTrigger.RB1,
+    RollbackTrigger.RB4,
+    RollbackTrigger.RB6,
+    RollbackTrigger.RB7,
+    RollbackTrigger.RB9,
+    RollbackTrigger.RB5,
+    RollbackTrigger.RB8,
+    RollbackTrigger.RB10,
+)
+PIN_ACTING_IDS: Final = (
+    "RB1-hard",
+    "RB4-hard",
+    "RB6-hard",
+    "RB7-hard",
+    "RB9-runaway-hard",
+    "RB5-unnamed",
+    "RB8-unnamed",
+    "RB10-unnamed",
+)
+
+
+@pytest.mark.parametrize("trigger", PIN_ACTING, ids=PIN_ACTING_IDS)
+def test_a_pin_never_suspends_a_trigger_outside_the_soft_set(trigger: RollbackTrigger) -> None:
+    assert trigger not in learn_rollback.PIN_SOFT
+    check_golden(trigger, pin=True)
+
+
+@pytest.mark.parametrize("trigger", PIN_ACTING, ids=PIN_ACTING_IDS)
+def test_a_pin_that_suspends_it_turns_its_golden_red(
+    trigger: RollbackTrigger, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(learn_rollback, "PIN_SOFT", learn_rollback.PIN_SOFT | {trigger})
+    check_golden(trigger)
+    with pytest.raises(AssertionError):
+        check_golden(trigger, pin=True)
+
+
+def check_a_pin_never_vouches_for_an_absent_fact() -> None:
+    absent = rollback_triggers(facts(human_pin=True, cusum_throttle=None), policy=POLICY)
+    assert row_of(absent, RollbackTrigger.RB2).status is TriggerStatus.MISSING
+    assert absent.missing == (RollbackTrigger.RB2,)
+    assert absent.suspended == ()
+    assert not absent.complete
+    clear = rollback_triggers(facts(human_pin=True), policy=POLICY)
+    assert row_of(clear, RollbackTrigger.RB2).status is TriggerStatus.CLEAR
+    assert clear.suspended == ()
+    unknown_runaway = rollback_triggers(facts(human_pin=True, trades_24h=None), policy=POLICY)
+    assert unknown_runaway.missing == (RollbackTrigger.RB9,)
+    assert unknown_runaway.suspended == ()
+
+
+def test_a_pin_keeps_a_clear_or_missing_soft_row() -> None:
+    check_a_pin_never_vouches_for_an_absent_fact()
+
+
+def _suspends_every_soft_row(row: TriggerRow, row_facts: ProbationFacts) -> TriggerRow:
+    if not row_facts.human_pin or not learn_rollback._soft(row):
+        return row
+    return replace(
+        row,
+        status=TriggerStatus.SUSPENDED,
+        action=RollbackAction.NONE,
+        scope=RollbackScope.NONE,
+    )
+
+
+def test_a_suspension_of_an_unfired_soft_row_turns_red(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Mutant: the suspension without its FIRED condition hides RB2's absent fact."""
+    monkeypatch.setattr(learn_rollback, "_pinned", _suspends_every_soft_row)
+    with pytest.raises(AssertionError):
+        check_a_pin_never_vouches_for_an_absent_fact()
+
+
+def check_suspended_lists_the_suspended_rows() -> None:
+    pinned = rollback_triggers(facts(human_pin=True, trades_24h=21), policy=POLICY)
+    assert pinned.suspended == (RollbackTrigger.RB9,)
+    assert replace(pinned, suspended=(RollbackTrigger.RB9,)) == pinned
+    for wrong in ((), (RollbackTrigger.RB2,), (RollbackTrigger.RB9, RollbackTrigger.RB9)):
+        message = refusal(partial(replace, pinned, suspended=wrong))
+        assert message is not None, wrong
+        assert "suspended lists exactly the SUSPENDED rows" in message
+
+
+def test_a_decision_lists_exactly_its_suspended_rows() -> None:
+    check_suspended_lists_the_suspended_rows()
+
+
+def test_a_decision_without_its_list_check_is_caught(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(RollbackDecision, "__post_init__", lambda _self: None)
+    with pytest.raises(AssertionError):
+        check_suspended_lists_the_suspended_rows()
 
 
 # --- quarantine -----------------------------------------------------------------------------

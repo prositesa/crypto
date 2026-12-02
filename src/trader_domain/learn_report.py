@@ -19,7 +19,9 @@ its reason (``NO_EFFECT_KINDS``), and an EXPIRE row is the L7 symbol-throttle re
 kind alone (``KIND_DECIDES``), so its SYMBOL_THROTTLE reason never files the release as a
 degradation. A rollback decision is listed when any of its triggers FIRED, whatever that trigger
 targets (RB5-RB7 roll back other changes, RB10 pauses the probation clock), or when a fact was
-MISSING, so neither an acting trigger nor an absent fact reads as all clear.
+MISSING, so neither an acting trigger nor an absent fact reads as all clear. A SUSPENDED trigger
+(PLAN 5.10: a soft trigger that fired under a HUMAN_PIN) acts on nothing and is never filed as
+fired or missing.
 Every list has a canonical order (time, then identity), so the input order never changes the
 report bytes. A report is DATA: it publishes, schedules, persists and authenticates nothing; the
 Core ReportBuilder owns the clock, the tables and delivery.
@@ -94,21 +96,37 @@ KIND_SECTIONS: Final[Mapping[ChangeKind, frozenset[LearningSection]]] = MappingP
         ChangeKind.UNFREEZE: frozenset({_R.FREEZES}),
         ChangeKind.SAFE_HOLD: frozenset({_R.FREEZES}),
         ChangeKind.SAFE_CLEAR: frozenset({_R.FREEZES}),
-        ChangeKind.PIN: _NONE,
-        ChangeKind.UNPIN: _NONE,
+        ChangeKind.PIN: frozenset({_R.FREEZES}),
+        ChangeKind.UNPIN: frozenset({_R.FREEZES}),
         ChangeKind.EXPIRE: frozenset({_R.PROMOTIONS}),
     }
 )
 """Closed and total over ChangeKind (a test pins that); an empty set means 'changes' only.
 
-Every move down (THROTTLE, OFF, DEMOTE, RETIRE) is a degradation and every way back is a
-promotion, so a reader sees each degradation's recovery. PLAN 5.4 (rule-state machine, L5):
-RECOVER is THROTTLED to ACTIVE or OFF to PROBATION (with RECOVERY_PROBATION below), PROBATION to
-ACTIVE is PROBATION_PASSED. EXPIRE is the L7 SYMBOL_THROTTLE release: PLAN table 3.1 L7 gives its
-LOOSEN as 'expiry only (no learned release)', 5.3 'at most 14 days, expiry only' and the LE6 tests
-'symbol throttle expiry only'; an expired throttle is m_symbol 1 (learn_adapt._symbol_in_force).
-So EXPIRE is the way back from the L7 degradation, a promotion. It is no lesson state: the LE11
-lesson ladder's EXPIRED is learn_memory.LessonState and never a ChangeRecord."""
+Every move down (THROTTLE, OFF, DEMOTE, RETIRE) is a degradation. A way back is a promotion for
+these pairs, the only ones the tables give:
+* L5, PLAN 5.4 (rule-state machine): RECOVER is THROTTLED to ACTIVE or OFF to PROBATION (with
+  RECOVERY_PROBATION below), PROBATION to ACTIVE is PROBATION_PASSED;
+* L6, PLAN table 3.1: REGIME_DOWN, and REGIME_UP (up one level per 7 days) back;
+* L7, PLAN table 3.1: the symbol-throttle add (reason SYMBOL_THROTTLE), and EXPIRE back;
+* L9, PLAN 5.9: STRATEGY_DEMOTED, and STRATEGY_PROMOTED back.
+RETIRE has no way back (PLAN 5.4: a retired lineage returns only as a new version). Two ways back
+have no mapping yet and stay open for the Core ReportBuilder owner: the L8 m_exec clear after
+EXEC_THROTTLE (PLAN 5.3: only a new cost_model_version clears it, and the COST_MODEL_* reasons map
+to 'changes' only) and the L1 recovery after WEIGHT_SKILL_ALARM (PLAN 5.8: only the normal B3 daily
+rule restores the weight, a WEIGHT_SNAPSHOT change, 'changes' only). Until then a reader sees those
+two degradations without a listed recovery.
+
+EXPIRE is the L7 SYMBOL_THROTTLE release: PLAN table 3.1 L7 gives its LOOSEN as 'expiry only (no
+learned release)', 5.3 'at most 14 days, expiry only' and the LE6 tests 'symbol throttle expiry
+only'; an expired throttle is m_symbol 1 (learn_adapt._symbol_in_force). So EXPIRE is the way back
+from the L7 degradation, a promotion; the PLAN supersedes the r4c slice text that asked for
+DEGRADATIONS. It is no lesson state: the LE11 lesson ladder's EXPIRED is learn_memory.LessonState
+and never a ChangeRecord.
+
+PIN and UNPIN (and the reason USER_PIN) are FREEZES: PLAN 5.10 puts PIN with freeze, SAFE-HOLD, undo
+and restore ('no learned change in that scope until unpinned'), and every UNDO leaves a 7-day
+HUMAN_PIN, so a reader of the freezes sees each scope pin."""
 
 NO_EFFECT_KINDS: Final[frozenset[ChangeKind]] = frozenset(
     {ChangeKind.PROPOSE, ChangeKind.STAGE_ENTER, ChangeKind.STAGE_PASS, ChangeKind.STAGE_FAIL}
@@ -153,13 +171,13 @@ REASON_SECTIONS: Final[Mapping[ReasonCode, frozenset[LearningSection]]] = Mappin
         ReasonCode.USER_UNFREEZE: frozenset({_R.FREEZES}),
         ReasonCode.USER_UNDO: frozenset({_R.ROLLBACKS}),
         ReasonCode.USER_RESTORE: frozenset({_R.ROLLBACKS}),
-        ReasonCode.USER_PIN: _NONE,
+        ReasonCode.USER_PIN: frozenset({_R.FREEZES}),
         ReasonCode.SAFE_HOLD: frozenset({_R.FREEZES}),
     }
 )
 """Closed and total over ReasonCode (a test pins that). RECOVERY_PROBATION (PLAN 5.4, OFF to
 PROBATION) and REGIME_UP (PLAN table 3.1 L6, up one level, the way back from REGIME_DOWN) are
-promotions."""
+promotions; USER_PIN is a freeze (PLAN 5.10, with PIN and UNPIN above)."""
 
 
 def _sections(kind: ChangeKind, reason: ReasonCode) -> frozenset[LearningSection]:
@@ -262,7 +280,8 @@ class ReportRollbackDecision(LabModel):
 
     PLAN 5.7: RB5 raises the cost model (L8) and RB10 pauses the probation clock, so each flag is
     set exactly when its trigger fired; nothing acts (component action or target) unless a trigger
-    fired. ``learn_rollback.rollback_triggers`` produces exactly such decisions."""
+    fired. ``learn_rollback.rollback_triggers`` produces exactly such decisions. A SUSPENDED
+    trigger (PLAN 5.10 HUMAN_PIN) is in neither list: it acts on nothing and no fact is absent."""
 
     change_ref: Ref
     at_ns: Nanoseconds
@@ -307,7 +326,8 @@ def _shown(row: ReportRollbackDecision) -> bool:
     """A decision is reported when a trigger FIRED, whatever it targets, or a fact was MISSING.
 
     A FIRED trigger always carries an action (learn_rollback.TriggerRow), and nothing acts unless a
-    trigger fired (``_decision_fault``), so this never hides a decision that asks for anything."""
+    trigger fired (``_decision_fault``), so this never hides a decision that asks for anything. A
+    decision with SUSPENDED rows but nothing FIRED or MISSING asks for nothing and is not listed."""
     return bool(row.fired or row.missing)
 
 

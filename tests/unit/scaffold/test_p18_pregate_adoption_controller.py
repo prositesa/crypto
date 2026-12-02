@@ -47,7 +47,7 @@ def test_p18_adopted_historical_pins_and_current_pin_refusal(tmp_path: Path) -> 
         )
     assert indexed.returncode == 0, indexed.stderr
     control_base = cast("str", metadata["control_base_head"])
-    (repository / "HEAD").write_text(control_base + "\n", encoding="ascii")
+    (repository / "HEAD").write_text(control_base + "\n", encoding="utf-8")
     completed = run_bounded(
         [sys.executable, "-I", "-B", str(controls), str(repository), str(subject)],
         cwd=tmp_path,

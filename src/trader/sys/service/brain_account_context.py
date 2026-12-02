@@ -38,6 +38,7 @@ from trader_domain.brain_records import (
     AdminVerb,
     AiDispatchRecord,
     AiDispatchRecordV2,
+    AiDispatchRecordV3,
     AiInvocationRecord,
     AiInvocationRecordV3,
     BrainAdminRecord,
@@ -1434,7 +1435,9 @@ class AccountContextPublisher:
             _require(condition=dispatch in entries and invocation in entries)
             debit, record = dispatch.record, invocation.record
             if (
-                type(debit) is not AiDispatchRecord and type(debit) is not AiDispatchRecordV2
+                type(debit) is not AiDispatchRecord
+                and type(debit) is not AiDispatchRecordV2
+                and type(debit) is not AiDispatchRecordV3
             ) or not isinstance(record, (AiInvocationRecord, AiInvocationRecordV3)):
                 raise _held()
             _require(

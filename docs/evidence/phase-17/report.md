@@ -346,3 +346,18 @@ canonical1c77adb7/11b80bd4. Manifest8d979b55 retains113 exact members and fresh
 c9d8 inputs, preserving P6 activation/Grok/default/native/cleanup paths. The
 font-CRLF control defect is repaired without changing binary font bytes.
 Official owner qualification/adoption/allocation and all behavior remain OPEN.
+
+Recovery source is saved atc4d35611b2; ordinary current-main composition at
+2be62f2b28 changes only HANDOFF, operations and user decisions. Every product
+blob stays identical. The current P6 parent-reset reservation disposition is
+preserved; no target identity, cleanup or capacity grant is inferred from it.
+Frozen owner proof880ab034/patchb1c2da7e binds eleven product paths separately
+from earlier API08a93 proofc4cba6e7/patch95f0ef5b. P19 owns one new isolated
+reconnect integration case; it will return a source-only patch for this suite.
+
+FN12 source investigation confirms the existing SafeBox MailSend/Outbox sender.
+The present Core channel policy allows no mail.send purpose and has no matching
+Core mail client. Its six original uppercase CORE templates also do not expose
+the22 notify_model template IDs. A named owner proposal is requested for those
+actual seams; no second SMTP sender, connection pool, identity store, mail
+credentials or invented delivery acknowledgement is introduced.

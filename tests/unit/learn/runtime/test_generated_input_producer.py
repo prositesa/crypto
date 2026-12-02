@@ -506,3 +506,43 @@ async def test_different_original_source_and_absent_batch_member_cannot_rewrite_
         )
         == original.registration
     )
+
+
+async def test_recipe_admission_failure_rolls_back_native_registration_and_definition(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    batch, inputs = producer_case()
+    batch = await registered_batch(runtime, batch)
+    before = counts(runtime)
+    with pytest.raises(GeneratedInputError, match="GENERATED_INPUT_RECIPE_ALLOCATION_EXCEEDED"):
+        await GeneratedInputProducer(repository(runtime)).produce(
+            batch,
+            "trial-selected",
+            **inputs,
+            max_recipe_bytes=1,
+            deadline_ns=runtime.clock.monotonic_ns() + _WAIT_NS,
+        )
+    assert counts(runtime) == before
+    assert (
+        await LearnAdaptRepository(runtime.core_writer).read_set(
+            inputs["adaptation"].adapt_set_id, deadline_ns=_WAIT_NS
+        )
+        is None
+    )
+    assert_selected_recipe(await produce(runtime, batch, inputs), batch, inputs)
+
+
+async def test_content_replay_keeps_original_definition_identity_metadata(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    batch, inputs = producer_case()
+    batch = await registered_batch(runtime, batch)
+    first = await produce(runtime, batch, inputs)
+    before = counts(runtime)
+    definition = inputs["definition"]
+    later = type(definition).model_validate(dict(definition) | {"change_class": "MINOR"})
+    assert later.content_bytes() == definition.content_bytes()
+    replay = await produce(runtime, batch, inputs | {"definition": later})
+    assert replay == first
+    assert replay.recipe.definition.change_class == "MAJOR"
+    assert counts(runtime) == before

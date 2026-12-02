@@ -13,10 +13,12 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from trader.store.repos.learn_adapt import LearnAdaptRepository
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.lab_input import GeneratedJobInput, GeneratedStrategyNamespace
 from trader_domain.lab_spec import RegistrationSource
 from trader_domain.lab_vocab import INT64_MAX
 from trader_domain.learn_adapt import RuleVersion
+from trader_domain.strategy_definition import CodeRuleDefinition
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -36,7 +38,6 @@ if TYPE_CHECKING:
     )
     from trader_domain.learn_adapt import AdaptationSet, CellKey
     from trader_domain.plan_intent import PlanAuthority
-    from trader_domain.strategy_definition import CodeRuleDefinition
 
 
 class GeneratedInputError(ValueError):
@@ -84,6 +85,29 @@ class GeneratedInputProducer:
                     raise asyncio.CancelledError
                 return result
 
+    @staticmethod
+    def _original_definition(
+        receipt: StrategyRegistrationReceipt, version: RuleVersion
+    ) -> CodeRuleDefinition:
+        """Restore actual registry metadata without replacing it with a later request."""
+        body = loads_strict(receipt.definition_bytes)
+        if type(body) is not dict:
+            raise GeneratedInputError("GENERATED_INPUT_ORIGINAL_DEFINITION_REQUIRED")
+        registration = receipt.registration
+        return CodeRuleDefinition.model_validate_json(
+            canonical_bytes(
+                body
+                | {
+                    "strategy_id": registration.strategy_id,
+                    "major": registration.major,
+                    "minor": registration.minor,
+                    "rule_version_id": version.rule_version_id,
+                    "change_class": version.change_class,
+                }
+            ),
+            strict=True,
+        )
+
     # Original source operands and independent admission bounds remain explicit.
     async def produce(  # noqa: PLR0913
         self,
@@ -126,8 +150,98 @@ class GeneratedInputProducer:
         max_recipe_bytes: int,
         deadline_ns: int,
     ) -> ProducedGeneratedJob:
+        """Retain one candidate on the original Core FULL transaction."""
+
+        def register(writer: WriterConnection) -> ProducedGeneratedJob:
+            with writer.transaction():
+                return self.produce_pending(
+                    writer,
+                    batch,
+                    trial_ref,
+                    definition=definition,
+                    family_rule_spec=family_rule_spec,
+                    adaptation=adaptation,
+                    rule_versions=rule_versions,
+                    source_ref=source_ref,
+                    source_json=source_json,
+                    parent_strategy_version_id=parent_strategy_version_id,
+                    manifest=manifest,
+                    files=files,
+                    event_files=event_files,
+                    event_streams=event_streams,
+                    chunk_catalog_json=chunk_catalog_json,
+                    archive_cache_bytes=archive_cache_bytes,
+                    archive_max_file_bytes=archive_max_file_bytes,
+                    archive_max_line_bytes=archive_max_line_bytes,
+                    selected_cell=selected_cell,
+                    max_projections=max_projections,
+                    max_plans=max_plans,
+                    max_rule_observations=max_rule_observations,
+                    max_setups=max_setups,
+                    max_risk_publications=max_risk_publications,
+                    max_risk_publication_bytes=max_risk_publication_bytes,
+                    markets=markets,
+                    authority=authority,
+                    economics_json=economics_json,
+                    finance_json=finance_json,
+                    risk_limit_set_json=risk_limit_set_json,
+                    plan_context_json=plan_context_json,
+                    context_publications=context_publications,
+                    economic_publications=economic_publications,
+                    feature_publications=feature_publications,
+                    risk_publications=risk_publications,
+                    execution_seed=execution_seed,
+                    max_recipe_bytes=max_recipe_bytes,
+                    deadline_ns=deadline_ns,
+                )
+
+        return await self._run(register)
+
+    def produce_pending(  # noqa: PLR0913
+        self,
+        writer: WriterConnection,
+        batch: RegisteredBatch,
+        trial_ref: str,
+        *,
+        definition: CodeRuleDefinition,
+        family_rule_spec: RegistrationSource,
+        adaptation: AdaptationSet,
+        rule_versions: tuple[RuleVersion, ...],
+        source_ref: str,
+        source_json: bytes,
+        parent_strategy_version_id: str | None,
+        manifest: DataManifest,
+        files: tuple[ManifestFile, ...],
+        event_files: tuple[ManifestFile, ...],
+        event_streams: tuple[tuple[str, ...], ...],
+        chunk_catalog_json: str,
+        archive_cache_bytes: int,
+        archive_max_file_bytes: int,
+        archive_max_line_bytes: int,
+        selected_cell: CellKey,
+        max_projections: int,
+        max_plans: int,
+        max_rule_observations: int,
+        max_setups: int,
+        max_risk_publications: int,
+        max_risk_publication_bytes: int,
+        markets: tuple[GeneratedMarketBinding, ...],
+        authority: PlanAuthority,
+        economics_json: str,
+        finance_json: str,
+        risk_limit_set_json: str,
+        plan_context_json: str,
+        context_publications: tuple[GeneratedContextPublication, ...],
+        economic_publications: tuple[GeneratedEconomicPublication, ...],
+        feature_publications: tuple[GeneratedFeaturePublication, ...],
+        risk_publications: tuple[RiskSourcePublication, ...],
+        execution_seed: GeneratedExecutionSeed,
+        max_recipe_bytes: int,
+        deadline_ns: int,
+    ) -> ProducedGeneratedJob:
         """Bind an original batch member to its actual native registration.
 
+        The caller owns this pending FULL; no job or transaction is opened here.
         The composition owner starts this batch through LabCoordinator before
         dispatch. P12's descriptor consumer independently reads that durable
         registration. No FIRE, financial result or future replay context is an
@@ -141,38 +255,31 @@ class GeneratedInputProducer:
         if job is None:
             raise GeneratedInputError("GENERATED_INPUT_ORIGINAL_BATCH_MEMBER_REQUIRED")
 
-        def register(writer: WriterConnection) -> tuple[StrategyRegistrationReceipt, RuleVersion]:
-            self._deadline(deadline_ns)
-            with writer.transaction():
-                self.definitions.retain_definition_set_pending(
-                    writer,
-                    adaptation,
-                    rule_versions,
-                    source_ref=source_ref,
-                    source_json=source_json,
-                    deadline_ns=deadline_ns,
-                )
-                receipt = self.strategies.register_pending(
-                    writer,
-                    definition,
-                    adapt_set_id=adaptation.adapt_set_id,
-                    parent_strategy_version_id=parent_strategy_version_id,
-                    deadline_ns=deadline_ns,
-                )
-                original = receipt.registration.rule_source
-                provenance = self.definitions.rule_version_provenance_pending(
-                    writer,
-                    set_id=original.adapt_set_id,
-                    rule_id=original.rule_version_id,
-                    deadline_ns=deadline_ns,
-                )
-                if provenance is None:
-                    raise GeneratedInputError("GENERATED_INPUT_ORIGINAL_RULE_UNAVAILABLE")
-                version = RuleVersion.from_bytes(provenance.rule_version_json)
-                self._deadline(deadline_ns)
-            return receipt, version
-
-        receipt, version = await self._run(register)
+        self.definitions.retain_definition_set_pending(
+            writer,
+            adaptation,
+            rule_versions,
+            source_ref=source_ref,
+            source_json=source_json,
+            deadline_ns=deadline_ns,
+        )
+        receipt = self.strategies.register_pending(
+            writer,
+            definition,
+            adapt_set_id=adaptation.adapt_set_id,
+            parent_strategy_version_id=parent_strategy_version_id,
+            deadline_ns=deadline_ns,
+        )
+        original = receipt.registration.rule_source
+        provenance = self.definitions.rule_version_provenance_pending(
+            writer,
+            set_id=original.adapt_set_id,
+            rule_id=original.rule_version_id,
+            deadline_ns=deadline_ns,
+        )
+        if provenance is None:
+            raise GeneratedInputError("GENERATED_INPUT_ORIGINAL_RULE_UNAVAILABLE")
+        version = RuleVersion.from_bytes(provenance.rule_version_json)
         self._deadline(deadline_ns)
         registration_bytes = receipt.registration.canonical_bytes()
         namespace = GeneratedStrategyNamespace(
@@ -188,7 +295,7 @@ class GeneratedInputProducer:
         )
         recipe = GeneratedJobInput(
             job=job,
-            definition=definition,
+            definition=self._original_definition(receipt, version),
             family_rule_spec=family_rule_spec,
             rule_version=version,
             strategy=namespace,

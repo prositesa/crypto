@@ -2,6 +2,7 @@
 
 Rule: one short line per real state change, open work only. Finished lines are deleted (git keeps the history; no archive files). Each assistant reads the lines addressed to it and its own task row, at the start and the end of each task, and, before editing a file, the board's claim rows (AGENTS rule 3). Keep this file near 200 lines.
 
+- P6 IMAGE TIMER REPAIR (Root Codex 01a23026 / win-naji): isolated child of frozen9174 owns only linux_p6_image_subject.py, its direct output controls and paired manifest rows. Actual B130 reported two forbidden host-clock reads; replace them with observations of the original owned one-shot timer, preserving its deadline and all IMAGE ownership/cleanup. Frozen qualification remains unchanged.
 - P6 uses trader-test/test (172.31.0.3). P7 resumes full closure on PR204 and uses trader-test2/test2 (172.31.0.4) under P7-RESUME-CLOSURE-TEST2-20261202, under the existing one-job lock shared by authorized test2 users. All foreign phase assignments remain unchanged. Preserve active and held runs and receipts on their recorded targets. Production deploys follow the existing release destination. trader-vps is never a test target.
 - Phase 8 native tests use test3 when needed (P8-RESUME-TEST3-20261201). Respect the existing runner lock.
 - Phase 9 resumes through full closure and uses native target test4 after x86 (P9-FINAL-CLOSURE-TEST4-20261202); preserve existing target locks, shared capacity and historical test2 evidence.

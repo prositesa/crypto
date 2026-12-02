@@ -1,0 +1,249 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_management_contracts.py tests/unit/brain/test_management_whole_protection.py tests/unit/brain/test_record_v2.py tests/unit/brain/test_records.py tests/unit/brain/test_ids.py tests/unit/brain/test_outputs.py tests/unit/brain/test_wire.py
+........................................................................ [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 27%]
+........................................................................ [ 36%]
+........................................................................ [ 45%]
+........................................................................ [ 54%]
+........................................................................ [ 63%]
+........................................................................ [ 72%]
+..........................................F.................F.....F.F... [ 81%]
+F....................................................................... [ 90%]
+........................................................................ [ 99%]
+...                                                                      [100%]
+=================================== FAILURES ===================================
+______ test_the_free_text_fields_are_exactly_the_cleaned_ones_and_pinned _______
+tests/unit/brain/test_outputs.py:1027: in test_the_free_text_fields_are_exactly_the_cleaned_ones_and_pinned
+    assert declared == FREE_TEXT_FIELDS
+E   AssertionError: assert {'SymbolForecast': {'rationale'}, 'Invalidation': {'condition'}, 'AdvisorV1': {'thesis'}, 'Claim': {'claim'}, 'DecisionV1': {'bear_case', 'thesis', 'bull_case', 'key_risks', 'reasons_not_to_trade', 'rationale'}, 'Factor': {'why'}, 'AdvisorUse': {'deviation_reason'}, 'SelfCritique': {'why', 'contradicting_evidence', 'what_makes_it_wrong', 'assumptions'}} == {'Invalidation': {'condition'}, 'Claim': {'claim'}, 'Factor': {'why'}, 'SymbolForecast': {'rationale'}, 'AdvisorV1': {'thesis'}, 'Critique': {'reason'}, 'AdvisorUse': {'deviation_reason'}, 'SelfCritique': {'why', 'contradicting_evidence', 'what_makes_it_wrong', 'assumptions'}, 'DecisionV1': {'bear_case', 'thesis', 'bull_case', 'key_risks', 'reasons_not_to_trade', 'rationale'}}
+E     
+E     Common items:
+E     {'AdvisorUse': {'deviation_reason'},
+E      'AdvisorV1': {'thesis'},
+E      'Claim': {'claim'},
+E      'DecisionV1': {'bear_case',
+E                     'bull_case',
+E                     'key_risks',
+E                     'rationale',
+E                     'reasons_not_to_trade',
+E                     'thesis'},
+E      'Factor': {'why'},
+E      'Invalidation': {'condition'},
+E      'SelfCritique': {'assumptions',
+E                       'contradicting_evidence',
+E                       'what_makes_it_wrong',
+E                       'why'},
+E      'SymbolForecast': {'rationale'}}
+E     Right contains 1 more item:
+E     {'Critique': {'reason'}}
+E     
+E     Full diff:
+E       {
+E     +     'SymbolForecast': {
+E     +         'rationale',
+E     +     },
+E           'Invalidation': {
+E               'condition',
+E     +     },
+E     +     'AdvisorV1': {
+E     +         'thesis',
+E           },
+E           'Claim': {
+E               'claim',
+E           },
+E     +     'DecisionV1': {
+E     +         'bear_case',
+E     +         'bull_case',
+E     +         'key_risks',
+E     +         'rationale',
+E     +         'reasons_not_to_trade',
+E     +         'thesis',
+E     +     },
+E           'Factor': {
+E               'why',
+E     -     },
+E     -     'SymbolForecast': {
+E     -         'rationale',
+E     -     },
+E     -     'AdvisorV1': {
+E     -         'thesis',
+E     -     },
+E     -     'Critique': {
+E     -         'reason',
+E           },
+E           'AdvisorUse': {
+E               'deviation_reason',
+E           },
+E           'SelfCritique': {
+E               'assumptions',
+E               'contradicting_evidence',
+E               'what_makes_it_wrong',
+E               'why',
+E           },
+E     -     'DecisionV1': {
+E     -         'bear_case',
+E     -         'bull_case',
+E     -         'key_risks',
+E     -         'rationale',
+E     -         'reasons_not_to_trade',
+E     -         'thesis',
+E     -     },
+E       }
+___ test_the_schema_bytes_equal_the_golden_file_and_digest[brain.advisor.v1] ___
+tests/unit/brain/test_outputs.py:1176: in test_the_schema_bytes_equal_the_golden_file_and_digest
+    assert data == (DATA / f"{schema_id}.schema.json").read_bytes()
+E   assert b'{"additionalProperties":false,"description":"BULL, BEAR, RISK or PORTFOLIO view of ONE candidate symbol. p_scenario_pct is scored: BULL and BEAR give P(target before invalidation within max_hold), RISK gives P(the candidate\'s stop before its first take-profit). Prices are decimal strings.","properties":{"contradicting":{"items":{"additionalProperties":false,"properties":{"claim":{"maxLength":200,"type":"string"},"ref":{"maxLength":40,"type":"string"}},"required":["ref","claim"],"type":"object"},"maxItems":8,"type":"array"},"data_used":{"items":{"maxLength":40,"type":"string"},"maxItems":12,"type":"array"},"invalidation":{"additionalProperties":false,"properties":{"condition":{"maxLength":200,"type":"string"},"price":{"maxLength":32,"type":"string"}},"required":["price","condition"],"type":"object"},"max_hold_min":{"maximum":1440,"minimum":15,"type":"integer"},"objection_level":{"enum":["NONE","MINOR","MATERIAL","BLOCKING"],"type":"string"},"p_scenario_pct":{"maximum":99,"minimum":1,"type":"integer"},"pack_hash":{"maxLength":19,"type":"string"},"portfolio_effect":{"enum":["NOT_APPLICABLE","REDUCES","NEUTRAL","ADDS","CONCENTRATES"],"type":"string"},"role":{"enum":["BULL","BEAR","RISK","PORTFOLIO"],"type":"string"},"scenarios":{"items":{"enum":["VOL_EXPANSION","LIQUIDITY_VANISH","GAP_THROUGH_STOP","CORRELATION_SPIKE","NEWS_SHOCK","FUNDING_FLIP","SESSION_GAP"],"type":"string"},"maxItems":7,"type":"array"},"schema_id":{"enum":["brain.advisor.v1"],"type":"string"},"stance":{"enum":["LONG","SHORT","HOLD","NO_TRADE","ABSTAIN"],"type":"string"},"supporting":{"items":{"additionalProperties":false,"properties":{"claim":{"maxLength":200,"type":"string"},"ref":{"maxLength":40,"type":"string"}},"required":["ref","claim"],"type":"object"},"maxItems":8,"type":"array"},"symbol":{"maxLength":32,"type":"string"},"target":{"maxLength":32,"type":"string"},"thesis":{"maxLength":2000,"type":"string"}},"required":["schema_id","pack_hash","role","symbol","stance","thesis","supporting","contradicting","invalidation","target","max_hold_min","p_scenario_pct","objection_level","scenarios","portfolio_effect","data_used"],"title":"brain.advisor.v1","type":"object"}' == b'{"additionalProperties":false,"description":"BULL, BEAR, RISK or PORTFOLIO view of ONE candidate symbol. p_scenario_pct is scored: BULL and BEAR give P(target before invalidation within max_hold), RISK gives P(the candidate\'s stop before its first take-profit). Prices are decimal strings.","properties":{"contradicting":{"items":{"additionalProperties":false,"properties":{"claim":{"maxLength":200,"type":"string"},"ref":{"maxLength":40,"type":"string"}},"required":["ref","claim"],"type":"object"},"maxItems":8,"type":"array"},"critiques":{"items":{"additionalProperties":false,"properties":{"agree":{"type":"boolean"},"reason":{"maxLength":300,"type":"string"},"ref":{"maxLength":40,"type":"string"}},"required":["ref","agree","reason"],"type":"object"},"maxItems":8,"type":"array"},"data_used":{"items":{"maxLength":40,"type":"string"},"maxItems":12,"type":"array"},"invalidation":{"additionalProperties":false,"properties":{"condition":{"maxLength":200,"type":"string"},"price":{"maxLength":32,"type":"string"}},"required":["price","condition"],"type":"object"},"max_hold_min":{"maximum":1440,"minimum":15,"type":"integer"},"objection_level":{"enum":["NONE","MINOR","MATERIAL","BLOCKING"],"type":"string"},"p_scenario_pct":{"maximum":99,"minimum":1,"type":"integer"},"pack_hash":{"maxLength":19,"type":"string"},"peer_refs":{"items":{"maxLength":40,"type":"string"},"maxItems":8,"type":"array"},"portfolio_effect":{"enum":["NOT_APPLICABLE","REDUCES","NEUTRAL","ADDS","CONCENTRATES"],"type":"string"},"role":{"enum":["BULL","BEAR","RISK","PORTFOLIO"],"type":"string"},"round":{"maximum":2,"minimum":1,"type":"integer"},"scenarios":{"items":{"enum":["VOL_EXPANSION","LIQUIDITY_VANISH","GAP_THROUGH_STOP","CORRELATION_SPIKE","NEWS_SHOCK","FUNDING_FLIP","SESSION_GAP"],"type":"string"},"maxItems":7,"type":"array"},"schema_id":{"enum":["brain.advisor.v1"],"type":"string"},"stance":{"enum":["LONG","SHORT","HOLD","NO_TRADE","ABSTAIN"],"type":"string"},"supporting":{"items":{"additionalProperties":false,"properties":{"claim":{"maxLength":200,"type":"string"},"ref":{"maxLength":40,"type":"string"}},"required":["ref","claim"],"type":"object"},"maxItems":8,"type":"array"},"symbol":{"maxLength":32,"type":"string"},"target":{"maxLength":32,"type":"string"},"thesis":{"maxLength":2000,"type":"string"}},"required":["schema_id","pack_hash","role","symbol","stance","thesis","supporting","contradicting","invalidation","target","max_hold_min","p_scenario_pct","objection_level","scenarios","portfolio_effect","data_used","round","peer_refs","critiques"],"title":"brain.advisor.v1","type":"object"}'
+E     
+E     At index 530 diff: b'd' != b'c'
+E     
+E     Full diff:
+E       (b'{"additionalProperties":false,"description":"BULL, BEAR, RISK or PORTFOLIO v'
+E        b'iew of ONE candidate symbol. p_scenario_pct is scored: BULL and BEAR give P('
+E        b"target before invalidation within max_hold), RISK gives P(the candidate's st"
+E        b'op before its first take-profit). Prices are decimal strings.","properties":'
+E        b'{"contradicting":{"items":{"additionalProperties":false,"properties":{"claim'
+E        b'":{"maxLength":200,"type":"string"},"ref":{"maxLength":40,"type":"string"}},'
+E     -  b'"required":["ref","claim"],"type":"object"},"maxItems":8,"type":"array"},"cr'
+E     ?                                                                              ^^
+E     +  b'"required":["ref","claim"],"type":"object"},"maxItems":8,"type":"array"},"da'
+E     ?                                                                              ^^
+E     +  b'ta_used":{"items":{"maxLength":40,"type":"string"},"maxItems":12,"type":"arr'
+E     +  b'ay"},"invalidation":{"additionalProperties":false,"properties":{"condition":'
+E     -  b'itiques":{"items":{"additionalProperties":false,"properties":{"agree":{"type'
+E     -  b'":"boolean"},"reason":{"maxLength":300,"type":"string"},"ref":{"maxLength":4'
+E     -  b'0,"type":"string"}},"required":["ref","agree","reason"],"type":"object"},"ma'
+E     -  b'xItems":8,"type":"array"},"data_used":{"items":{"maxLength":40,"type":"strin'
+E     -  b'g"},"maxItems":12,"type":"array"},"invalidation":{"additionalProperties":fal'
+E     -  b'se,"properties":{"condition":{"maxLength":200,"type":"string"},"price":{"max'
+E     -  b'Length":32,"type":"string"}},"required":["price","condition"],"type":"object'
+E     -  b'"},"max_hold_min":{"maximum":1440,"minimum":15,"type":"integer"},"objection_'
+E     -  b'level":{"enum":["NONE","MINOR","MATERIAL","BLOCKING"],"type":"string"},"p_sc'
+E     -  b'enario_pct":{"maximum":99,"minimum":1,"type":"integer"},"pack_hash":{"maxLen'
+E     -  b'gth":19,"type":"string"},"peer_refs":{"items":{"maxLength":40,"type":"string'
+E     ?         ^^                     ----------------               ^^
+E     +  b'{"maxLength":200,"type":"string"},"price":{"maxLength":32,"type":"string"}},'
+E     ?    ++++++++     ^^^                    +++                ^^               ++++
+E     -  b'"},"maxItems":8,"type":"array"},"portfolio_effect":{"enum":["NOT_APPLICABLE"'
+E     -  b',"REDUCES","NEUTRAL","ADDS","CONCENTRATES"],"type":"string"},"role":{"enum":'
+E     -  b'["BULL","BEAR","RISK","PORTFOLIO"],"type":"string"},"round":{"maximum":2,"mi'
+E     +  b'"required":["price","condition"],"type":"object"},"max_hold_min":{"maximum":'
+E     +  b'1440,"minimum":15,"type":"integer"},"objection_level":{"enum":["NONE","MINOR'
+E     +  b'","MATERIAL","BLOCKING"],"type":"string"},"p_scenario_pct":{"maximum":99,"mi'
+E     +  b'nimum":1,"type":"integer"},"pack_hash":{"maxLength":19,"type":"string"},"por'
+E     +  b'tfolio_effect":{"enum":["NOT_APPLICABLE","REDUCES","NEUTRAL","ADDS","CONCENT'
+E     +  b'RATES"],"type":"string"},"role":{"enum":["BULL","BEAR","RISK","PORTFOLIO"],"'
+E     -  b'nimum":1,"type":"integer"},"scenarios":{"items":{"enum":["VOL_EXPANSION","LI'
+E     ?    ----------         -- --
+E     +  b'type":"string"},"scenarios":{"items":{"enum":["VOL_EXPANSION","LIQUIDITY_VAN'
+E     ?           +++                                                       +++++++++++
+E     -  b'QUIDITY_VANISH","GAP_THROUGH_STOP","CORRELATION_SPIKE","NEWS_SHOCK","FUNDING'
+E     ?    -----------
+E     +  b'ISH","GAP_THROUGH_STOP","CORRELATION_SPIKE","NEWS_SHOCK","FUNDING_FLIP","SES'
+E     ?                                                                     +++++++++++
+E     -  b'_FLIP","SESSION_GAP"],"type":"string"},"maxItems":7,"type":"array"},"schema_'
+E     ?    -----------
+E     +  b'SION_GAP"],"type":"string"},"maxItems":7,"type":"array"},"schema_id":{"enum"'
+E     ?                                                                     +++++++++++
+E     -  b'id":{"enum":["brain.advisor.v1"],"type":"string"},"stance":{"enum":["LONG","'
+E     ?    -----------
+E     +  b':["brain.advisor.v1"],"type":"string"},"stance":{"enum":["LONG","SHORT","HOL'
+E     ?                                                                     +++++++++++
+E     -  b'SHORT","HOLD","NO_TRADE","ABSTAIN"],"type":"string"},"supporting":{"items":{'
+E     ?    -----------
+E     +  b'D","NO_TRADE","ABSTAIN"],"type":"string"},"supporting":{"items":{"additional'
+E     ?                                                                     +++++++++++
+E     -  b'"additionalProperties":false,"properties":{"claim":{"maxLength":200,"type":"'
+E     ?    -----------
+E     +  b'Properties":false,"properties":{"claim":{"maxLength":200,"type":"string"},"r'
+E     ?                                                                     +++++++++++
+E     -  b'string"},"ref":{"maxLength":40,"type":"string"}},"required":["ref","claim"],'
+E     ?    -----------
+E     +  b'ef":{"maxLength":40,"type":"string"}},"required":["ref","claim"],"type":"obj'
+E     ?                                                                     +++++++++++
+E     -  b'"type":"object"},"maxItems":8,"type":"array"},"symbol":{"maxLength":32,"type'
+E     ?    -----------
+E     +  b'ect"},"maxItems":8,"type":"array"},"symbol":{"maxLength":32,"type":"string"}'
+E     ?                                                                     +++++++++++
+E     -  b'":"string"},"target":{"maxLength":32,"type":"string"},"thesis":{"maxLength":'
+E     ?    -----------
+E     +  b',"target":{"maxLength":32,"type":"string"},"thesis":{"maxLength":2000,"type"'
+E     ?                                                                     +++++++++++
+E     -  b'2000,"type":"string"}},"required":["schema_id","pack_hash","role","symbol","'
+E     ?    -----------
+E     +  b':"string"}},"required":["schema_id","pack_hash","role","symbol","stance","th'
+E     ?                                                                     +++++++++++
+E     -  b'stance","thesis","supporting","contradicting","invalidation","target","max_h'
+E     ?    -----------
+E     +  b'esis","supporting","contradicting","invalidation","target","max_hold_min","p'
+E     ?                                                                     +++++++++++
+E     -  b'old_min","p_scenario_pct","objection_level","scenarios","portfolio_effect","'
+E     ?    -----------
+E     +  b'_scenario_pct","objection_level","scenarios","portfolio_effect","data_used"]'
+E     ?                                                                     +++++++++++
+E     +  b',"title":"brain.advisor.v1","type":"object"}')
+E     -  b'data_used","round","peer_refs","critiques"],"title":"brain.advisor.v1","type'
+E     -  b'":"object"}')
+_____ test_each_portable_schema_is_its_models_structure[brain.advisor.v1] ______
+tests/unit/brain/test_outputs.py:1235: in test_each_portable_schema_is_its_models_structure
+    assert list(generated["properties"])[len(generated["properties"]) - len(appended) :] == list(
+E   AssertionError: assert ['scenarios', 'portfolio_effect', 'data_used'] == ['round', 'peer_refs', 'critiques']
+E     
+E     At index 0 diff: 'scenarios' != 'round'
+E     
+E     Full diff:
+E       [
+E     -     'round',
+E     -     'peer_refs',
+E     -     'critiques',
+E     +     'scenarios',
+E     +     'portfolio_effect',
+E     +     'data_used',
+E       ]
+_____________ test_the_portable_schemas_are_read_only_and_complete _____________
+tests/unit/brain/test_outputs.py:1249: in test_the_portable_schemas_are_read_only_and_complete
+    assert {item.value for item in OutputSchemaId} == {
+E   AssertionError: assert {'brain.decision.v1', 'review.v2', 'brain.advisor.v1', 'brain.decision.v2', 'brain.forecast.v1'} == {'brain.decision.v1', 'brain.forecast.v1', 'brain.advisor.v1', 'brain.decision.v2'}
+E     
+E     Extra items in the left set:
+E     'review.v2'
+E     
+E     Full diff:
+E       {
+E           'brain.advisor.v1',
+E           'brain.decision.v1',
+E           'brain.decision.v2',
+E           'brain.forecast.v1',
+E     +     'review.v2',
+E       }
+_______________________ test_the_verb_tables_are_pinned ________________________
+tests/unit/brain/test_wire.py:332: in test_the_verb_tables_are_pinned
+    assert {verb.value for verb in TO_RUNNER} == {
+E   AssertionError: assert {'probe.canary', 'call.cancel', 'signin.code', 'signin.start', 'signout', 'call.request', 'signin.cancel', 'call.invoke.v1', 'call.invoke.v2', 'account.check'} == {'probe.canary', 'call.cancel', 'signin.code', 'signin.start', 'signout', 'call.request', 'signin.cancel', 'call.invoke.v1', 'account.check'}
+E     
+E     Extra items in the left set:
+E     'call.invoke.v2'
+E     
+E     Full diff:
+E       {
+E           'account.check',
+E           'call.cancel',
+E           'call.invoke.v1',
+E     +     'call.invoke.v2',
+E           'call.request',
+E           'probe.canary',
+E           'signin.cancel',
+E           'signin.code',
+E           'signin.start',
+E           'signout',
+E       }
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_outputs.py::test_the_free_text_fields_are_exactly_the_cleaned_ones_and_pinned
+FAILED tests/unit/brain/test_outputs.py::test_the_schema_bytes_equal_the_golden_file_and_digest[brain.advisor.v1]
+FAILED tests/unit/brain/test_outputs.py::test_each_portable_schema_is_its_models_structure[brain.advisor.v1]
+FAILED tests/unit/brain/test_outputs.py::test_the_portable_schemas_are_read_only_and_complete
+FAILED tests/unit/brain/test_wire.py::test_the_verb_tables_are_pinned - Asser...
+5 failed, 790 passed in 7.34s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T04:01:51.783505+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 106368, "steps": {"snapshot": {"exit": 0, "seconds": 83.0, "tail": "{\"files\": 2807, \"directories\": 207, \"skipped\": 0}", "files": 2807, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 9.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 790}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_outputs.py::test_the_free_text_fields_are_exactly_the_cleaned_ones_and_pinned", "kind": "failed", "fingerprint": "6edf8109105cc4a6352151df0a551df8b55bdfa1c5f5148d2a980538249b0058", "lines": ["E   AssertionError: assert {'SymbolForecast': {'rationale'}, 'Invalidation': {'condition'}, 'AdvisorV1': {'thesis'}, 'Claim': {'claim'}, 'DecisionV1': {'bear_case', 'thesis', 'bull_case', 'key_risks', 'reasons_not_to_trade', 'rationale'}, 'Factor': {'why'}, 'AdvisorUse': {'deviation_reason'}, 'SelfCritique': {'why', 'contradicting_evidence', 'what_makes_it_wrong', 'assumptions'}} == {'Invalidation", "E", "E     Common items:", "E     {'AdvisorUse': {'deviation_reason'},", "E      'AdvisorV1': {'thesis'},", "E      'Claim': {'claim'},", "E      'DecisionV1': {'bear_case',", "E                     'bull_case',", "E                     'key_risks',", "E                     'rationale',", "E                     'reasons_not_to_trade',", "E                     'thesis'},", "E      'Factor': {'why'},", "E      'Invalidation': {'condition'},", "E      'SelfCritique': {'assumptions',", "E                       'contradicting_evidence',", "E                       'what_makes_it_wrong',", "E                       'why'},", "E      'SymbolForecast': {'rationale'}}", "E     Right contains 1 more item:", "E     {'Critique': {'reason'}}", "E", "E     Full diff:", "E       {", "E     +     'SymbolForecast': {", "E     +         'rationale',", "E     +     },", "E           'Invalidation': {", "E               'condition',", "E     +     },", "E     +     'AdvisorV1': {", "E     +         'thesis',", "E           },", "E           'Claim': {", "E               'claim',", "E           },", "E     +     'DecisionV1': {", "E     +         'bear_case',", "E     +         'bull_case',", "E     +         'key_risks',", "E     +         'rationale',", "E     +         'reasons_not_to_trade',", "E     +         'thesis',", "E     +     },", "E           'Factor': {", "E               'why',", "E     -     },", "E     -     'SymbolForecast': {", "E     -         'rationale',", "E     -     },", "E     -     'AdvisorV1': {", "E     -         'thesis',", "E     -     },", "E     -     'Critique': {", "E     -         'reason',", "E           },", "E           'AdvisorUse': {", "E               'deviation_reason',", "E           },", "E           'SelfCritique': {", "E               'assumptions',", "E               'contradicting_evidence',", "E               'what_makes_it_wrong',", "E               'why',", "E           },", "E     -     'DecisionV1': {", "E     -         'bear_case',", "E     -         'bull_case',", "E     -         'key_risks',", "E     -         'rationale',", "E     -         'reasons_not_to_trade',", "E     -         'thesis',", "E     -     },", "E       }"]}, {"id": "tests/unit/brain/test_outputs.py::test_the_schema_bytes_equal_the_golden_file_and_digest[brain.advisor.v1]", "kind": "failed", "fingerprint": "2b006bafd74604ee3ebf600bd62f9e60ed763d631445f76a1fc809e4e48d95cb", "lines": ["E   assert b'{\"additionalProperties\":false,\"description\":\"BULL, BEAR, RISK or PORTFOLIO view of ONE candidate symbol. p_scenario_pct is scored: BULL and BEAR give P(target before invalidation within max_hold), RISK gives P(the candidate\\'s stop before its first take-profit). Prices are decimal strings.\",\"properties\":{\"contradicting\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"claim\":{\"ma", "E", "E     At index 530 diff: b'd' != b'c'", "E", "E     Full diff:", "E       (b'{\"additionalProperties\":false,\"description\":\"BULL, BEAR, RISK or PORTFOLIO v'", "E        b'iew of ONE candidate symbol. p_scenario_pct is scored: BULL and BEAR give P('", "E        b\"target before invalidation within max_hold), RISK gives P(the candidate's st\"", "E        b'op before its first take-profit). Prices are decimal strings.\",\"properties\":'", "E        b'{\"contradicting\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"claim'", "E        b'\":{\"maxLength\":200,\"type\":\"string\"},\"ref\":{\"maxLength\":40,\"type\":\"string\"}},'", "E     -  b'\"required\":[\"ref\",\"claim\"],\"type\":\"object\"},\"maxItems\":8,\"type\":\"array\"},\"cr'", "E     ?                                                                              ^^", "E     +  b'\"required\":[\"ref\",\"claim\"],\"type\":\"object\"},\"maxItems\":8,\"type\":\"array\"},\"da'", "E     ?                                                                              ^^", "E     +  b'ta_used\":{\"items\":{\"maxLength\":40,\"type\":\"string\"},\"maxItems\":12,\"type\":\"arr'", "E     +  b'ay\"},\"invalidation\":{\"additionalProperties\":false,\"properties\":{\"condition\":'", "E     -  b'itiques\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"agree\":{\"type'", "E     -  b'\":\"boolean\"},\"reason\":{\"maxLength\":300,\"type\":\"string\"},\"ref\":{\"maxLength\":4'", "E     -  b'0,\"type\":\"string\"}},\"required\":[\"ref\",\"agree\",\"reason\"],\"type\":\"object\"},\"ma'", "E     -  b'xItems\":8,\"type\":\"array\"},\"data_used\":{\"items\":{\"maxLength\":40,\"type\":\"strin'", "E     -  b'g\"},\"maxItems\":12,\"type\":\"array\"},\"invalidation\":{\"additionalProperties\":fal'", "E     -  b'se,\"properties\":{\"condition\":{\"maxLength\":200,\"type\":\"string\"},\"price\":{\"max'", "E     -  b'Length\":32,\"type\":\"string\"}},\"required\":[\"price\",\"condition\"],\"type\":\"object'", "E     -  b'\"},\"max_hold_min\":{\"maximum\":1440,\"minimum\":15,\"type\":\"integer\"},\"objection_'", "E     -  b'level\":{\"enum\":[\"NONE\",\"MINOR\",\"MATERIAL\",\"BLOCKING\"],\"type\":\"string\"},\"p_sc'", "E     -  b'enario_pct\":{\"maximum\":99,\"minimum\":1,\"type\":\"integer\"},\"pack_hash\":{\"maxLen'", "E     -  b'gth\":19,\"type\":\"string\"},\"peer_refs\":{\"items\":{\"maxLength\":40,\"type\":\"string'", "E     ?         ^^                     ----------------               ^^", "E     +  b'{\"maxLength\":200,\"type\":\"string\"},\"price\":{\"maxLength\":32,\"type\":\"string\"}},'", "E     ?    ++++++++     ^^^                    +++                ^^               ++++", "E     -  b'\"},\"maxItems\":8,\"type\":\"array\"},\"portfolio_effect\":{\"enum\":[\"NOT_APPLICABLE\"'", "E     -  b',\"REDUCES\",\"NEUTRAL\",\"ADDS\",\"CONCENTRATES\"],\"type\":\"string\"},\"role\":{\"enum\":'", "E     -  b'[\"BULL\",\"BEAR\",\"RISK\",\"PORTFOLIO\"],\"type\":\"string\"},\"round\":{\"maximum\":2,\"mi'", "E     +  b'\"required\":[\"price\",\"condition\"],\"type\":\"object\"},\"max_hold_min\":{\"maximum\":'", "E     +  b'1440,\"minimum\":15,\"type\":\"integer\"},\"objection_level\":{\"enum\":[\"NONE\",\"MINOR'", "E     +  b'\",\"MATERIAL\",\"BLOCKING\"],\"type\":\"string\"},\"p_scenario_pct\":{\"maximum\":99,\"mi'", "E     +  b'nimum\":1,\"type\":\"integer\"},\"pack_hash\":{\"maxLength\":19,\"type\":\"string\"},\"por'", "E     +  b'tfolio_effect\":{\"enum\":[\"NOT_APPLICABLE\",\"REDUCES\",\"NEUTRAL\",\"ADDS\",\"CONCENT'", "E     +  b'RATES\"],\"type\":\"string\"},\"role\":{\"enum\":[\"BULL\",\"BEAR\",\"RISK\",\"PORTFOLIO\"],\"'", "E     -  b'nimum\":1,\"type\":\"integer\"},\"scenarios\":{\"items\":{\"enum\":[\"VOL_EXPANSION\",\"LI'", "E     ?    ----------         -- --", "E     +  b'type\":\"string\"},\"scenarios\":{\"items\":{\"enum\":[\"VOL_EXPANSION\",\"LIQUIDITY_VAN'", "E     ?           +++                                                       +++++++++++", "E     -  b'QUIDITY_VANISH\",\"GAP_THROUGH_STOP\",\"CORRELATION_SPIKE\",\"NEWS_SHOCK\",\"FUNDING'", "E     ?    -----------", "E     +  b'ISH\",\"GAP_THROUGH_STOP\",\"CORRELATION_SPIKE\",\"NEWS_SHOCK\",\"FUNDING_FLIP\",\"SES'", "E     ?                                                                     +++++++++++", "E     -  b'_FLIP\",\"SESSION_GAP\"],\"type\":\"string\"},\"maxItems\":7,\"type\":\"array\"},\"schema_'", "E     ?    -----------", "E     +  b'SION_GAP\"],\"type\":\"string\"},\"maxItems\":7,\"type\":\"array\"},\"schema_id\":{\"enum\"'", "E     ?                                                                     +++++++++++", "E     -  b'id\":{\"enum\":[\"brain.advisor.v1\"],\"type\":\"string\"},\"stance\":{\"enum\":[\"LONG\",\"'", "E     ?    -----------", "E     +  b':[\"brain.advisor.v1\"],\"type\":\"string\"},\"stance\":{\"enum\":[\"LONG\",\"SHORT\",\"HOL'", "E     ?                                                                     +++++++++++", "E     -  b'SHORT\",\"HOLD\",\"NO_TRADE\",\"ABSTAIN\"],\"type\":\"string\"},\"supporting\":{\"items\":{'", "E     ?    -----------", "E     +  b'D\",\"NO_TRADE\",\"ABSTAIN\"],\"type\":\"string\"},\"supporting\":{\"items\":{\"additional'", "E     ?                                                                     +++++++++++", "E     -  b'\"additionalProperties\":false,\"properties\":{\"claim\":{\"maxLength\":200,\"type\":\"'", "E     ?    -----------", "E     +  b'Properties\":false,\"properties\":{\"claim\":{\"maxLength\":200,\"type\":\"string\"},\"r'", "E     ?                                                                     +++++++++++", "E     -  b'string\"},\"ref\":{\"maxLength\":40,\"type\":\"string\"}},\"required\":[\"ref\",\"claim\"],'", "E     ?    -----------", "E     +  b'ef\":{\"maxLength\":40,\"type\":\"string\"}},\"required\":[\"ref\",\"claim\"],\"type\":\"obj'", "E     ?                                                                     +++++++++++", "E     -  b'\"type\":\"object\"},\"maxItems\":8,\"type\":\"array\"},\"symbol\":{\"maxLength\":32,\"type'", "E     ?    -----------", "E     +  b'ect\"},\"maxItems\":8,\"type\":\"array\"},\"symbol\":{\"maxLength\":32,\"type\":\"string\"}'", "E     ?                                                                     +++++++++++", "E     -  b'\":\"string\"},\"target\":{\"maxLength\":32,\"type\":\"string\"},\"thesis\":{\"maxLength\":'", "E     ?    -----------", "E     +  b',\"target\":{\"maxLength\":32,\"type\":\"string\"},\"thesis\":{\"maxLength\":2000,\"type\"'", "E     ?                                                                     +++++++++++", "E     -  b'2000,\"type\":\"string\"}},\"required\":[\"schema_id\",\"pack_hash\",\"role\",\"symbol\",\"'", "E     ?    -----------", "E     +  b':\"string\"}},\"required\":[\"schema_id\",\"pack_hash\",\"role\",\"symbol\",\"stance\",\"th'", "E     ?                                                                     +++++++++++"]}, {"id": "tests/unit/brain/test_outputs.py::test_each_portable_schema_is_its_models_structure[brain.advisor.v1]", "kind": "failed", "fingerprint": "b6224461a19595456744e359262a0c90aa75e16a7af84bbdf2ee1185e38aa41a", "lines": ["E   AssertionError: assert ['scenarios', 'portfolio_effect', 'data_used'] == ['round', 'peer_refs', 'critiques']", "E", "E     At index 0 diff: 'scenarios' != 'round'", "E", "E     Full diff:", "E       [", "E     -     'round',", "E     -     'peer_refs',", "E     -     'critiques',", "E     +     'scenarios',", "E     +     'portfolio_effect',", "E     +     'data_used',", "E       ]"]}, {"id": "tests/unit/brain/test_outputs.py::test_the_portable_schemas_are_read_only_and_complete", "kind": "failed", "fingerprint": "d34a5d5a23b58ccf602839d6c3d393cb410f53c2c46067e0c712f3802c6831f0", "lines": ["E   AssertionError: assert {'brain.decision.v1', 'review.v2', 'brain.advisor.v1', 'brain.decision.v2', 'brain.forecast.v1'} == {'brain.decision.v1', 'brain.forecast.v1', 'brain.advisor.v1', 'brain.decision.v2'}", "E", "E     Extra items in the left set:", "E     'review.v2'", "E", "E     Full diff:", "E       {", "E           'brain.advisor.v1',", "E           'brain.decision.v1',", "E           'brain.decision.v2',", "E           'brain.forecast.v1',", "E     +     'review.v2',", "E       }"]}, {"id": "tests/unit/brain/test_wire.py::test_the_verb_tables_are_pinned", "kind": "failed", "fingerprint": "7cf4573bcc93e063df7821872d3fbe9417f13ee4214318f4a7be560ab30147ed", "lines": ["E   AssertionError: assert {'probe.canary', 'call.cancel', 'signin.code', 'signin.start', 'signout', 'call.request', 'signin.cancel', 'call.invoke.v1', 'call.invoke.v2', 'account.check'} == {'probe.canary', 'call.cancel', 'signin.code', 'signin.start', 'signout', 'call.request', 'signin.cancel', 'call.invoke.v1', 'account.check'}", "E", "E     Extra items in the left set:", "E     'call.invoke.v2'", "E", "E     Full diff:", "E       {", "E           'account.check',", "E           'call.cancel',", "E           'call.invoke.v1',", "E     +     'call.invoke.v2',", "E           'call.request',", "E           'probe.canary',", "E           'signin.cancel',", "E           'signin.code',", "E           'signin.start',", "E           'signout',", "E       }"]}], "skips": {}, "skip_ids": {}}}}}

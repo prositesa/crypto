@@ -1,0 +1,133 @@
+{
+  "status": "STATIC_GREEN_RUNTIME_UNRUN",
+  "head": "d6841e62f48757930ab4477e6493988310993130",
+  "files": {
+    "tests/unit/service/test_paper_runtime.py": {
+      "path": "tests/unit/service/test_paper_runtime.py",
+      "base_sha256": "7c048d6d5c5131a4700f2f328ff624cd4d93df362fd91a2639378b8861c0f2be",
+      "candidate_sha256": "eefbdb741dc9959c1c9fd9cf25c7ef0d01685e7232e9c4d7f61b1eb7e6f36ae5",
+      "patch_sha256": "890d42d4e35bb11e9b7913ed4b071fbfcc278a27a7c1f3ba3e9a6a97277194e8",
+      "patch_bytes": 6108,
+      "scope": "P6_RELEASED_DO_NOT_APPLY_UNTIL_ROOT",
+      "before_bytes": 84386,
+      "prior_proposal_name": "tenth-audited-data-refusal.patch",
+      "final_sha256": "eefbdb741dc9959c1c9fd9cf25c7ef0d01685e7232e9c4d7f61b1eb7e6f36ae5",
+      "final_bytes": 85221
+    },
+    "tests/unit/service/test_native_paper_initial_state.py": {
+      "path": "tests/unit/service/test_native_paper_initial_state.py",
+      "base_sha256": "cd0c8bcea57f9c4828fad083d50a48905954b4ef6a12736b4f1c1397b0b85c04",
+      "candidate_sha256": "2e40a092eace44c2df1a61ed267701def0a459a13391a516cbe8cf1b65f4f82e",
+      "patch_sha256": "a93fc7388f2c88a24221cce76343deb73d7b2de3d541c8f7ac9046a8afc303d2",
+      "patch_bytes": 3998,
+      "scope": "PROPOSAL_ONLY_SECOND_PATH_LEASE_REQUIRED",
+      "before_bytes": 48899,
+      "prior_proposal_name": "separate-unrestored-hold.proposal.patch",
+      "final_sha256": "2e40a092eace44c2df1a61ed267701def0a459a13391a516cbe8cf1b65f4f82e",
+      "final_bytes": 50632
+    }
+  },
+  "inputs_report_sha256": "26d0d038e9a5e8186c6b7c5b8ce667ab11953b98ff2173d320bfdc4e7857d48f",
+  "source_patch": {
+    "sha256": "0df3cbd2bbbc24d4f3bccf13bf888fe7fca40c4bf655c56fb75cd67a6f911b52",
+    "bytes": 10590
+  },
+  "original_proposal_static": {
+    "tenth-audited-data-refusal.patch": {
+      "ruff": {
+        "returncode": 0,
+        "stdout": "All checks passed!",
+        "stderr": ""
+      },
+      "format": {
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    "separate-unrestored-hold.proposal.patch": {
+      "ruff": {
+        "returncode": 0,
+        "stdout": "All checks passed!",
+        "stderr": ""
+      },
+      "format": {
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    }
+  },
+  "compiled_final": true,
+  "tool_mypy_version": "mypy 2.4.0 (compiled: yes)",
+  "mypy_cache": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mypy\\p7-paper-tenth-d6841e6",
+    "status": "PRESERVED_PER_ROOT",
+    "eligible_for_sync": false
+  },
+  "commands": {
+    "ruff": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--output-format",
+        "concise",
+        "tests/unit/service/test_paper_runtime.py",
+        "tests/unit/service/test_native_paper_initial_state.py"
+      ],
+      "returncode": 0,
+      "stdout": {
+        "bytes": 19,
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "format": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "tests/unit/service/test_paper_runtime.py",
+        "tests/unit/service/test_native_paper_initial_state.py"
+      ],
+      "returncode": 0,
+      "stdout": {
+        "bytes": 26,
+        "sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "mypy": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--follow-imports=normal",
+        "--show-error-codes",
+        "--show-column-numbers",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mypy\\p7-paper-tenth-d6841e6",
+        "tests/unit/service/test_paper_runtime.py",
+        "tests/unit/service/test_native_paper_initial_state.py"
+      ],
+      "returncode": 0,
+      "stdout": {
+        "bytes": 43,
+        "sha256": "f9b031e5c45aa702cd4fef028d465551cb20a2c4698e0913c7b00766b20ac4d8"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "runtime_executed": false,
+  "other_paths_written": false
+}

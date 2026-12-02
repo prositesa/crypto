@@ -1,0 +1,6 @@
+scripts\linux_p6_engine_artifacts.py:178: error: Argument 5 to "_write_executable" has incompatible type "IO[bytes]"; expected "BinaryIO"  [arg-type]
+tests\unit\scaffold\test_p6_engine_gate.py:91: error: Argument "body" to "Module" has incompatible type "list[FunctionDef]"; expected "list[stmt]"  [arg-type]
+tests\unit\scaffold\test_p6_engine_gate.py:91: note: "list" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance
+tests\unit\scaffold\test_p6_engine_gate.py:91: note: Consider using "Sequence" instead, which is covariant
+tests\unit\scaffold\test_p6_engine_gate.py:106: error: Unsupported operand types for + ("object" and "int")  [operator]
+Found 3 errors in 2 files (checked 13 source files)

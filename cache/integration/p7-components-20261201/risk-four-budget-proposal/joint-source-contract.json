@@ -1,0 +1,58 @@
+{
+  "status": "BOUNDED_CONTRACT_GAP_NO_PATCH_SOURCE_OR_RUNTIME",
+  "source_base": "5ad1fc71e34d7f44a10d21bf3c5db8824c78f8e1",
+  "nodes": [
+    "tests/unit/risk/test_engine_rules.py::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[60-2]",
+    "tests/unit/risk/test_engine_rules.py::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[40-3]"
+  ],
+  "actual_types": {
+    "policy_guard": "trader_domain.guard_wire.GuardFacts frozen/slotted/kwonly dataclass; venues:Mapping[VenueId,VenueGuardFacts]",
+    "venue_fact": "trader_domain.guard_wire.VenueGuardFacts frozen/slotted/kwonly dataclass; headroom_gap_usd:Decimal|None, gap_exposure_usd:Decimal|None, total_hwm_nav:Decimal|None; originaltimestamps/steps/sourcefacts coexist",
+    "guard_hash": "guard_snapshot_hash uses SHA256(originalwire.encode(GuardFacts)); policy/approval hashes bind currenttypedfacts. No manualhashmetadata or newcheckerneeded.",
+    "origin": "GuardOrigin validatedfrozenL0; virtualaccount source has virtual_account_hash=canonicalhash ofentire originalPaperAccount. Producerdoc says thisorigin is sourceidentity, notcryptographicattestation."
+  },
+  "first_actual_gap": {
+    "test": "Writes only GuardFacts.headroom_gap_usd legacyglobalfield.",
+    "consumer": "risk_evaluate setup self.facts=guard.venues[self.spec.venue_id]; FenceGapCase uses self.facts.headroom_gap_usd.",
+    "pure_type_update": "dataclasses.replace on actualVenueGuardFacts is type-valid and existingwirehash wouldrecompute; noownDATA/typeauthenticity fence asserted. However it overrides a derivedsnapshotfact, not the sourcePaperAccount that produced it.",
+    "requested_truthful_source_consistency": "No existing gap-takingmake_guard/builder is exposed by thisentry_case fixture. entry_case() has zeroargs, constructsPaperAccount inline, callsoriginalpaper_guard_snapshot, returns only intent/inputs/limits/state/derived/policy; neitheroriginalaccount nor anexistingproducerrebuildcallback isreturned. Thus a test_engine_rules-only source-consistent reconfiguration cannot be obtained fromexistingAPI withoutcopying/reinventingproducerinputs or changingadditionalmonetaryfacts."
+  },
+  "producer_relation": {
+    "actual": "paper_guard_snapshot -> paper_guard_facts -> _paper_venue_calculation; total_budget = equity - (1-total_loss_ceiling)*max(total_hwm_nav*nav_units,equity); venueheadroom_gap=total_budget-actualgapexposure. Globallegacyheadroom is separatelyconstructed.",
+    "original_fixture": "equity10000/navunits10000/totalHWMnav1/noheldpositions/noentries givesgap4000 atceiling.40, not100/60/40.",
+    "requirements_if_owner_rebuilds_actual_source": {
+      "100": {
+        "equity": "10000",
+        "gap_exposure": "0",
+        "required_total_hwm_equity": "16500",
+        "required_total_hwm_nav": "33/20"
+      },
+      "60": {
+        "equity": "10000",
+        "gap_exposure": "0",
+        "required_total_hwm_equity": "49700/3",
+        "required_total_hwm_nav": "497/300"
+      },
+      "40": {
+        "equity": "10000",
+        "gap_exposure": "0",
+        "required_total_hwm_equity": "16600",
+        "required_total_hwm_nav": "83/50"
+      }
+    },
+    "impact": "SuchrebuildmustintentionallysupplychangedtotalHWMprimitive (andnewcanonicalorigin hash) or genuinegapexposure inputs. Thosefacts were notpartoftheoriginaltestscenario. Do notsilently invent them, Decimal-round the60case, copyhiddenaccount fields, use SourceReady, or handcompute apretenddigest."
+  },
+  "independent_numerical_control": "Previousrisk-four-budget-proposal/manifest.json retainsFraction G9N82.76,fee.0006,fence.98 and100/60/40 ->1/2/3. Noexpecteddecision/q.001/default/productlogicchange proposed.",
+  "owner_handoff": "P6 may release anexisting typedproducerfixture seam that returns/rebuilds the originalPaperAccount/steps/ceilings under an explicitlychosen same-scenario gap primitive, or explicitlyauthorize a synthetic typedGuardFacts-only constraint fixture with honestproducercoverage limits. Untilthen no test_engine_rules-only helperpatch claims fullsourceconsistency. This is a taskconstraint gap, not newproductionvalidation or phasewait.",
+  "prior_caps_proposal": "Two clippingtests patchc9da47 remainsseparate andunapplied; prior12appliedunchanged.",
+  "source_pins": {
+    "tests/unit/risk/test_engine_rules.py": "8abf89e07bb3a958a52093b67c7902c936b4192f55bee7d0a1bbc3c67e1e9057",
+    "tests/unit/risk/engine_support.py": "49c20b96c68276c80ad3b758ae33d42db80df318d5de3c7783570c29476d547c",
+    "src/trader_domain/guard_wire.py": "eb8cc7405bddda6cb3e8aba542d970f973e00d35a5b4dfd9e360fff1c077e2b8",
+    "src/trader_domain/risk_ceilings.py": "59d9c0a6ad504a6e8785fa5a70ff1e6edb1f37ef942bc92c9b647bd69f1df820",
+    "src/trader_domain/risk_inputs.py": "91fb7684ef6fa655223f50f83d424a4b3d84c7cefe7d477722ba90988becc81d",
+    "src/trader_domain/risk_evaluate.py": "a5f4e6ef55a9e7bedcb72334dbf23c2b325fbc2a8c75d1778139cfd1610563a5"
+  },
+  "source_git_runtime_mutations": false,
+  "scope_graphs": false
+}

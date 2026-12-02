@@ -1,0 +1,62 @@
+{
+  "kind": "SYNC_PUSH_SOURCE_OID_QUALIFICATION_EVIDENCE",
+  "head": "fa06e6ad58a71f1673421125dd8a292cc6eb22d7",
+  "included_main": "8fd885c3ac9b9361f666d71f8d916df38a25e537",
+  "production_sha256": "9b61d5de629171f060a1fab25daca52867f38ff4a3f21489912d251a81220aa0",
+  "test_sha256": "f1ae810536df66e4e10d146dd2dd3935998ef022801c68495664f852e5987b7a",
+  "legs": [
+    {
+      "label": "QUAL-SYNC-PUSH-OID-FA06-XB",
+      "head": "fa06e6ad58a71f1673421125dd8a292cc6eb22d7",
+      "tree": "d71685ef29d1dd6058cb1b5d40f0ce0063140701",
+      "tracked_index_sha256": "6365c5207b68562d0b6dbc5ebcb33a8c608ffbe6c31edd2a6bcce5fe96595121",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "worktree_removed": true,
+      "outcomes": {
+        "passed": 2116
+      },
+      "deselected": 0,
+      "skips": 0,
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-SYNC-PUSH-OID-FA06-XB.zip",
+      "archive_bytes": 7587,
+      "archive_sha256": "447d34fde717bd958014fa8c95cf21ce9f714fda6aea9ab5a8676f40cec1a350",
+      "all_members_CRC_verified": 12,
+      "required_scope": [
+        "tests/architecture",
+        "tests/unit/scaffold/test_linux_gate_router.py",
+        "tests/unit/scaffold/test_sync_state.py"
+      ],
+      "machine": "x86_64",
+      "python": "3.14.8"
+    },
+    {
+      "label": "QUAL-SYNC-PUSH-OID-FA06-XA",
+      "head": "fa06e6ad58a71f1673421125dd8a292cc6eb22d7",
+      "tree": "d71685ef29d1dd6058cb1b5d40f0ce0063140701",
+      "tracked_index_sha256": "6365c5207b68562d0b6dbc5ebcb33a8c608ffbe6c31edd2a6bcce5fe96595121",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "worktree_removed": true,
+      "outcomes": {
+        "passed": 259
+      },
+      "deselected": 0,
+      "skips": 0,
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-SYNC-PUSH-OID-FA06-XA.zip",
+      "archive_bytes": 7242,
+      "archive_sha256": "9075638cb344e0ceec234d3de031a6d1a25c641c744c1691624eba922c2d7448",
+      "all_members_CRC_verified": 12,
+      "required_scope": [
+        "tests/unit/scaffold/test_sync_state.py"
+      ],
+      "machine": "x86_64",
+      "python": "3.14.8"
+    }
+  ],
+  "source_review": "same integrated reviewer source CLOSED0; final evidence association requested",
+  "old_result_retained": "QUAL-SYNC-PUSH-OID-3705-XB PREGATE_RED ENC-3; no Linux leg, clean unchanged and frozen removed",
+  "old_archive_sha256": "cf4d0ec17d07283d520ecc6bcd141f107b3e6adbc60aa18ac597677951fdae93",
+  "live_script_adoption": false,
+  "phase_acceptance": false,
+  "policy_change": false,
+  "watcher_lifecycle_action": false
+}

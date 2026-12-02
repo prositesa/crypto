@@ -1,0 +1,74 @@
+{
+  "format": 1,
+  "recorded_utc": "2026-12-02T03:30:58.734872+00:00",
+  "source": {
+    "commit": "f0b7273cd750f20e433fd9eb396afd6b0e50f4fb",
+    "tree": "18c988244d68e6c0c95484efbe9ffa52d2eefbd4",
+    "base": "8a97b072a95713188735e66a19ab7a8ef65a49d7",
+    "branch": "codex/p9-accepted-entry-source",
+    "files": [
+      {
+        "path": "src/trader/sys/service/paper_brain_authority.py",
+        "blob": "6459a422d20d4a5cf1e3a388e69090fa94889cd3",
+        "sha256": "04751dea50a2c95c420c29b25fae2ab308196b61fa2befe9490df8c84cda0353"
+      },
+      {
+        "path": "tests/unit/service/test_brain_accepted_entry.py",
+        "blob": "b5d89059f940e26e4dd9084f8be77f8e41f9acc0",
+        "sha256": "654bf147d0634fb90bdd8b8f73ef51133ce6f02590d0650501277e2a032e056c"
+      }
+    ]
+  },
+  "scope": "Read-only actual accepted non-LIVE entry DATA under the same original authority owner; no new authority",
+  "api": {
+    "consumer": "BookBrainAuthorities.accepted_entry(decision_id: str) -> tuple[DecisionV2, JournalEntry, JournalEntry] | None",
+    "tuple_order": [
+      "actual parsed original DecisionV2",
+      "actual committed DecisionRecordV2 JournalEntry",
+      "actual original FINAL AiCallRecord JournalEntry"
+    ],
+    "missing": "Unknown/unregistered/legacy/incomplete/vetoed returns None; closed/broken/unsupported/missing original pack retains existing refusal",
+    "profile_source": "DecisionV2.horizon.max_hold_min is the same existing Horizon field; no V1 conversion, valid_for_min substitution or guessed hold"
+  },
+  "implementation": "Extract the existing original B2/decision/FINAL/pack/structured joins into one shared generator over a captured healthy book-scoped prefix. The old RegisteredAuthority mapping/cache and new getter reuse it. Getter consumes the complete validation before returning original immutable refs, without a second map/parser/journal append or recall.",
+  "production_patch_lf": "diff --git a/src/trader/sys/service/paper_brain_authority.py b/src/trader/sys/service/paper_brain_authority.py\nindex 1283a18ac9..6459a422d2 100644\n--- a/src/trader/sys/service/paper_brain_authority.py\n+++ b/src/trader/sys/service/paper_brain_authority.py\n@@ -8,7 +8,7 @@ from __future__ import annotations\n \n from decimal import Decimal\n from types import MappingProxyType\n-from typing import TYPE_CHECKING, Literal\n+from typing import TYPE_CHECKING, Literal, cast\n \n from trader_domain.brain_catalog import ProviderId, Role\n from trader_domain.brain_ensemble import (\n@@ -44,7 +44,7 @@ from trader_domain.guard_wire import RegisteredAuthority\n from trader_domain.risk_intent import RiskBook\n \n if TYPE_CHECKING:\n-    from collections.abc import Mapping\n+    from collections.abc import Iterator, Mapping\n \n     from trader.agent.brain.journal import BrainJournal\n     from trader.sys.service.brain_packs import PackStore\n@@ -302,24 +302,21 @@ class BrainOrderAuthorities:\n             )\n         )\n \n-    def authorities(self, book: RiskBook) -> Mapping[str, RegisteredAuthority]:\n-        if self._closed or self._failure is not None:\n-            raise BrainAuthorityUnavailableError(\"BRAIN_AUTHORITY_SOURCE_UNAVAILABLE\")\n-        tip = self._journal.tip\n+    def _accepted_prefix(self, book: RiskBook) -> tuple[JournalEntry, ...]:\n         entries = self._prefix()\n         if _unsupported_history(entries, self._specs, book=book):\n             raise BrainAuthorityUnavailableError(\"BRAIN_UNSUPPORTED_HISTORY\")\n-        if self._tip == tip and book in self._maps:\n-            return self._maps[book]\n+        return entries\n+\n+    def _accepted_sources(\n+        self, entries: tuple[JournalEntry, ...]\n+    ) -> Iterator[tuple[JournalEntry, JournalEntry, DecisionV2, RegisteredAuthority]]:\n+        \"\"\"The existing original B2/decision/pack joins, shared by both read projections.\"\"\"\n         calls = {\n-            entry.record.request_id: entry.record\n+            entry.record.request_id: entry\n             for entry in entries\n             if isinstance(entry.record, AiCallRecord)\n         }\n-        mapped: dict[RiskBook, dict[str, RegisteredAuthority]] = {\n-            RiskBook.PAPER: {},\n-            RiskBook.SIMULATION: {},\n-        }\n         for entry in entries:\n             decision = entry.record\n             if not isinstance(decision, DecisionRecordV2):\n@@ -332,8 +329,9 @@ class BrainOrderAuthorities:\n                 or outcome.final is None\n             ):\n                 continue\n-            final = calls.get(outcome.final.request_id)\n-            if final is None or (\n+            final_entry = calls.get(outcome.final.request_id)\n+            final = None if final_entry is None else final_entry.record\n+            if not isinstance(final, AiCallRecord) or (\n                 final.episode_id,\n                 final.cycle_id,\n                 final.symbol,\n@@ -367,21 +365,54 @@ class BrainOrderAuthorities:\n                 or canonical_sha256(structured_view(answer)) != outcome.final.structured_sha256\n             ):\n                 raise BrainAuthorityUnavailableError(\"BRAIN_ORDER_STATEMENT_JOIN_CHANGED\")\n-            target = RiskBook(decision.book)\n-            mapped[target][decision.decision_id] = RegisteredAuthority(\n-                kind=statement.kind,\n-                symbols=statement.symbols,\n-                families=statement.families,\n-                excluded_symbols=statement.excluded_symbols,\n-                exclude_venues=statement.exclude_venues,\n-                sides=statement.sides,\n-                size_factor=Decimal(statement.size_factor),\n-                valid_until_utc_ns=statement.valid_until_utc_ms * 1_000_000,\n+            yield (\n+                entry,\n+                cast(\"JournalEntry\", final_entry),\n+                answer,\n+                RegisteredAuthority(\n+                    kind=statement.kind,\n+                    symbols=statement.symbols,\n+                    families=statement.families,\n+                    excluded_symbols=statement.excluded_symbols,\n+                    exclude_venues=statement.exclude_venues,\n+                    sides=statement.sides,\n+                    size_factor=Decimal(statement.size_factor),\n+                    valid_until_utc_ns=statement.valid_until_utc_ms * 1_000_000,\n+                ),\n             )\n+\n+    def authorities(self, book: RiskBook) -> Mapping[str, RegisteredAuthority]:\n+        if self._closed or self._failure is not None:\n+            raise BrainAuthorityUnavailableError(\"BRAIN_AUTHORITY_SOURCE_UNAVAILABLE\")\n+        tip = self._journal.tip\n+        entries = self._accepted_prefix(book)\n+        if self._tip == tip and book in self._maps:\n+            return self._maps[book]\n+        mapped: dict[RiskBook, dict[str, RegisteredAuthority]] = {\n+            RiskBook.PAPER: {},\n+            RiskBook.SIMULATION: {},\n+        }\n+        for decision_entry, _final_entry, _answer, authority in self._accepted_sources(entries):\n+            decision = cast(\"DecisionRecordV2\", decision_entry.record)\n+            mapped[RiskBook(decision.book)][decision.decision_id] = authority\n         self._maps = {key: MappingProxyType(value) for key, value in mapped.items()}\n         self._tip = tip\n         return self._maps[book]\n \n+    def accepted_entry(\n+        self, book: RiskBook, decision_id: str\n+    ) -> tuple[DecisionV2, JournalEntry, JournalEntry] | None:\n+        \"\"\"Original accepted non-LIVE entry DATA and refs; no new authority or parsing path.\"\"\"\n+        entries = self._accepted_prefix(book)\n+        found: tuple[DecisionV2, JournalEntry, JournalEntry] | None = None\n+        # Consume the same complete prefix validation used by authorities, even\n+        # when a requested row appears before a later source failure.\n+        for decision_entry, final_entry, answer, _authority in self._accepted_sources(entries):\n+            decision = cast(\"DecisionRecordV2\", decision_entry.record)\n+            if decision.book == book.value and decision.decision_id == decision_id:\n+                found = answer, decision_entry, final_entry\n+        return found\n+\n \n class BookBrainAuthorities:\n     def __init__(self, owner: BrainOrderAuthorities, book: RiskBook) -> None:\n@@ -389,3 +420,9 @@ class BookBrainAuthorities:\n \n     def registered_authorities(self) -> Mapping[str, RegisteredAuthority]:\n         return self._owner.authorities(self._book)\n+\n+    def accepted_entry(\n+        self, decision_id: str\n+    ) -> tuple[DecisionV2, JournalEntry, JournalEntry] | None:\n+        \"\"\"Borrow the same committed entry under this original book and owner lifetime.\"\"\"\n+        return self._owner.accepted_entry(self._book, decision_id)\n",
+  "runs": [
+    {
+      "label": "DIAG-P9-ENTRY-8A97-ORIGINAL-XB",
+      "source": "8a97b072a95713188735e66a19ab7a8ef65a49d7",
+      "outcomes": {
+        "failed": 1
+      },
+      "archive_sha256": "161a0cb9d71a88c39636e6ad9d1f397d44cbf45d11f948c8b158b945f5d8b494",
+      "diagnostic_only": true,
+      "raw_crc_clean_unchanged_owned_zero_verified": true
+    },
+    {
+      "label": "DIAG-P9-ENTRY-F0B7-AFFECTED-XB",
+      "source": "f0b7273cd750f20e433fd9eb396afd6b0e50f4fb",
+      "outcomes": {
+        "passed": 49
+      },
+      "archive_sha256": "055b9d4c8775029cb44e391e8866b1cf782ef5eb891f215148c47d1255d9f451",
+      "diagnostic_only": true,
+      "raw_crc_clean_unchanged_owned_zero_verified": true
+    }
+  ],
+  "review": {
+    "path": "integration/p9-resume-20261201/review-b64543.json",
+    "closed_observed_sha256": "31767a3d9f7b94c645bed2adc537a6a8bb36b9218715687b3fbf3f3e9c045b4e",
+    "current_observed_sha256": "31767a3d9f7b94c645bed2adc537a6a8bb36b9218715687b3fbf3f3e9c045b4e",
+    "bounded_source_closed0": true
+  },
+  "controls": "Original missing getter after actual quorum/OutputCheck/PackStore/V2 registration; exact source fields/structured hash/refs/no writes; source book and closed/unknown/legacy/veto/incomplete; actual FD reopen without republication; unsupported V3 DATA HOLD; absent original pack source. All original authority and Tool/PAPER simulation affected tests retained.",
+  "exclusions": [
+    "No V3 promotion, new trade authority, parser, DTO or second maintained map",
+    "No management ports/operation_horizon/financial/Source/Risk/OMS/native/IMAGE/P7/P8 changes",
+    "No whole-branch replacement or ancestry adoption",
+    "Destination must integrate method hunks with its own source and qualify actual PRIMARY/full-profile composition"
+  ],
+  "formal_qualification": false,
+  "native_acceptance": false,
+  "financial_acceptance": false,
+  "phase_acceptance": false
+}

@@ -1,0 +1,25 @@
+{
+  "status": "ADOPTED_BOUNDED_WORKFLOW_ONLY",
+  "notice_commit": "671b256add",
+  "source_review": "CLOSED0 bounded87077; same integrated P6 review",
+  "before_after": {
+    "qualify.py": {
+      "before_sha256": "bd1d75202ee4191487c2c3abb7764ed6aa919d1df7656ffb958394d08742a2a1",
+      "after_sha256": "0228854ddffee5886a488e64d4f7e5ce1089a569ff4e0fce777389c7bc2236fc"
+    },
+    "run_with_receipt.py": {
+      "before_sha256": "a3dd90e93a39e398c68aa05f7e9aa25238c98dfe6f56fc44011c77faa36affaf",
+      "after_sha256": "0fe704f87faebe3dcdfe6e35750060f3d170bed5c72f7c6fe169087accfc9c0b"
+    }
+  },
+  "controller_result_sha256": "1377167ec4110a411d576d61c4b243416db6953e38d32d6ba473e95203039f53",
+  "controller_proof": "25 simulated Gate children; original Linux exit0/owned container removed",
+  "ordinary_running_consumers": "qualify imports shared_receipt once at module initialization. Ordinary focused_leg, terminal_summary, archive_logs and cleanup retain those loaded functions; the running child uses its own frozen Gate. No ordinary terminal path rereads either canonical script.",
+  "existing_processes_modified": false,
+  "frozen_sources_modified": false,
+  "actual_browser_executed": false,
+  "image_executed": false,
+  "product_qualified": false,
+  "phase_accepted": false,
+  "other_workflow_files_modified": false
+}

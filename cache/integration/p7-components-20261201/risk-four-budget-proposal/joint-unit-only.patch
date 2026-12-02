@@ -1,0 +1,24 @@
+--- a/tests/unit/risk/test_engine_rules.py
++++ b/tests/unit/risk/test_engine_rules.py
+@@ -244,7 +244,20 @@
+ ) -> None:
+     intent, inputs, limits, state, derived, policy = entry_case()
+     assert policy.guard is not None
+-    policy = replace(policy, guard=replace(policy.guard, headroom_gap_usd=Decimal(gap)))
++    # UNIT_ONLY controlled constraint DATA, not producer-derived or native proof.
++    # The original account origin stays; policy_hash binds the resulting facts.
++    guard, venue = policy.guard, inputs.instruments[0].venue_id
++    policy = replace(
++        policy,
++        guard=replace(
++            guard,
++            headroom_gap_usd=Decimal(gap),
++            venues={
++                **guard.venues,
++                venue: replace(guard.venues[venue], headroom_gap_usd=Decimal(gap)),
++            },
++        ),
++    )
+     answer = evaluate(intent, inputs, limits, state, derived, policy)
+     assert answer.approval is not None
+     assert answer.approval.quantity == Decimal("0.001")

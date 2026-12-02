@@ -1,0 +1,46 @@
+{
+  "status": "STATIC_RED_SOURCE_FROZEN",
+  "head": "022062ded4e06d550e6874d5c0329de9bcf0cbbc",
+  "paths": {
+    "tests/unit/risk/test_engine_budget_caps.py": {
+      "bytes": 12591,
+      "sha256": "573c953151aa28e5946e839ba62b943902f045e6125e42c771e1336b25732a61",
+      "crlf": 0
+    },
+    "tests/unit/risk/test_engine_rules.py": {
+      "bytes": 19625,
+      "sha256": "18a4445304dc07048d4093e720a6af5aa6fd562544253f7bafcd6065d0b4c7fd",
+      "crlf": 0
+    }
+  },
+  "compile2": "PASS",
+  "before_after_exact": true,
+  "steps": [
+    {
+      "name": "ruff",
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "format",
+      "exit": 0,
+      "stdout_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "mypy",
+      "exit": 1,
+      "stdout_sha256": "110904b74112acc86600d21fc40ff487e0e635b9f675cbe01e8810d5f62f71be",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "cache_directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\unit4-static-z0jmuz_k",
+  "mypy_cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\unit4-static-z0jmuz_k\\mypy-cache",
+  "temporary_sqlite_directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\unit4-static-z0jmuz_k\\temp",
+  "cleanup": "Root owns cleanup afterterminal; no automaticdirectoryremoval performed",
+  "source_patch_sha256": "3ee775dcdcfccb8a8f69151caaa09839b38ced16f6c58a29054ad7173a20e130",
+  "first_style_errors": "NONE: first Ruffcheck andformatcheck beforethiscapturedreport passedunchangedinputs",
+  "runtime_or_index_refs_mutated": false,
+  "scope": "UNIT_ONLY controlledexistingGuardFacts forjoint2; capclipping localmax5 andfamilycaps5; no defaults/product/nativevalidation/readiness/expecteddecision changes"
+}

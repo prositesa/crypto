@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-DAILYPOOL-1E5A-READER-XB",
+ "head": "1e5afb2a00b45ce73ec79499d96e01d8f09819ef",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-02T04:03:49.987814+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 90040,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 92.8,
+   "tail": "{\"files\": 3047, \"directories\": 215, \"skipped\": 0}",
+   "files": 3047,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 3.9,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 3
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

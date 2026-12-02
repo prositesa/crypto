@@ -1,0 +1,43 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/store/test_paper_evidence_clock_codec.py tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_production_defaults_restores_same_physical_terminal_state
+.F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/store/test_paper_evidence_clock_codec.py::test_query_original_note_roundtrips_receipts_and_keeps_legacy[True]", "kind": "failed", "fingerprint": "fb437a19c894c2005d0d2688b473dab092148b61d8c4838b88b3f03bb1817ecc", "lines": ["E   trader_domain.exec_journal.JournalModelError: JOURNAL_INVALID_EVIDENCE"]}
+....                                                                   [100%]
+=================================== FAILURES ===================================
+_____ test_query_original_note_roundtrips_receipts_and_keeps_legacy[True] ______
+tests/unit/store/test_paper_evidence_clock_codec.py:40: in test_query_original_note_roundtrips_receipts_and_keeps_legacy
+    _calculated, event, _index = query_cases._query(_model_sent_prefix(), 1)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/store/test_paper_primary_effect_completion_v2.py:243: in _query
+    note = loads_strict(note_payload(record.key, evidence))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/exec_journal.py:507: in note_payload
+    return canonical_bytes({"key": _key_data(key), "evidence": _tree(ev)})
+                                                               ^^^^^^^^^
+src/trader_domain/exec_journal.py:444: in _tree
+    return _record_tree(value, depth)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/exec_journal.py:490: in _record_tree
+    field.name: _tree(getattr(value, field.name), depth + 1)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/exec_journal.py:444: in _tree
+    return _record_tree(value, depth)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/exec_journal.py:490: in _record_tree
+    field.name: _tree(getattr(value, field.name), depth + 1)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/exec_journal.py:446: in _tree
+    return [_tree(item, depth + 1) for item in value]
+            ^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/exec_journal.py:449: in _tree
+    raise JournalModelError("JOURNAL_INVALID_EVIDENCE")
+E   trader_domain.exec_journal.JournalModelError: JOURNAL_INVALID_EVIDENCE
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_paper_evidence_clock_codec.py::test_query_original_note_roundtrips_receipts_and_keeps_legacy[True]
+1 failed, 5 passed in 166.18s (0:02:46)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T04:02:57.468613+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 390364, "steps": {"snapshot": {"exit": 0, "seconds": 40.9, "tail": "{\"files\": 3078, \"directories\": 211, \"skipped\": 0}", "files": 3078, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 169.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 5}, "deselected": 0, "failures": [{"id": "tests/unit/store/test_paper_evidence_clock_codec.py::test_query_original_note_roundtrips_receipts_and_keeps_legacy[True]", "kind": "failed", "fingerprint": "fb437a19c894c2005d0d2688b473dab092148b61d8c4838b88b3f03bb1817ecc", "lines": ["E   trader_domain.exec_journal.JournalModelError: JOURNAL_INVALID_EVIDENCE"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/store/test_paper_evidence_clock_codec.py::test_query_original_note_roundtrips_receipts_and_keeps_legacy[True]
+RED DIAG-P6-PAPER-EVIDENCE-AFTER-01A23026: pytest-B: 2 finding(s)

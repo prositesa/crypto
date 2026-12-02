@@ -1,0 +1,126 @@
+diff --git a/tests/unit/service/test_paper_runtime.py b/tests/unit/service/test_paper_runtime.py
+--- a/tests/unit/service/test_paper_runtime.py
++++ b/tests/unit/service/test_paper_runtime.py
+@@ -73,6 +73,7 @@
+     encode_financial,
+ )
+ from trader_domain.paper_ports import PaperTransition
++from trader_domain.risk_codes import RiskCode
+ from trader_domain.risk_inputs import NativePaperSource, NativePaperSourceV2
+ from trader_domain.risk_intent import RiskBook, TradeIntent
+ from trader_domain.risk_state import StateStatus
+@@ -422,54 +423,66 @@
+ 
+ 
+ def test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias(
+-    tmp_path: Path,
+-) -> None:
+-    settings = _functional_paper_runtime_settings(
+-        tmp_path / "settings",
+-        (
+-            next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"),
+-            EXEC_REPORT_WAIT_MS,
+-        ),
+-    )
+-    with _financial(tmp_path) as (paper, clock_config):
+-
+-        async def scenario() -> None:
+-            runtime = NativePaperRuntime(settings, paper, clock_config)
+-            try:
+-                owner = await _started(runtime)
+-                assert owner is not None
+-                intent = on_book(entry_case(), RiskBook.PAPER)[0]
+-                engine = RiskEngine(owner, _UnavailablePreview())
+-                answer = await engine.evaluate(intent)
+-                assert answer.approval is None
+-                assert answer.protection_approval is None
+-                receipt = owner.lookup(EvaluationRequest(intent))
+-                assert receipt is not None
+-                assert receipt.answer == answer
+-                assert receipt.after.revision == receipt.before.revision + 1 == 1
+-                assert len(receipt.records) == 1
+-                assert engine.audit_failures == 0
+-                snapshot = owner.read(RiskBook.PAPER)
+-                assert snapshot is not None
+-                source = await owner.capture_source_async(snapshot.stamp)
+-                assert source.risk_revision == 1
+-                assert source.risk_audit_head == receipt.records[-1].record_hash
+-                assert source.economic_source == native_source()
+-                assert all(row.status is StateStatus.UNRESTORED for row in snapshot.states)
+-                # Original idempotence: no second publication/record for the same intent.
+-                assert await engine.evaluate(intent) == answer
+-                assert owner.read(RiskBook.PAPER) == snapshot
+-            finally:
+-                await runtime.close()
+-            assert _physical_reaped(runtime)
+-
+-        asyncio.run(scenario())
+-        assert paper.owner.call(
+-            lambda writer: writer.query(
+-                "SELECT COUNT(*) FROM event_outbox WHERE kind='PAPER_RISK_PUBLICATION_V2'",
+-            ),
+-            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+-        ) == [(2,)]
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    from tests.unit.service.test_native_paper_inputs import _factory_case  # noqa: PLC0415 -- The original factory imports this module's support.
++
++    async def scenario() -> None:
++        async with _factory_case(tmp_path, monkeypatch) as service:
++            runtime = service.runtime
++            assert type(runtime) is NativePaperRuntime
++            owner = runtime.require_started_repository()
++            paper = runtime._paper
++            assert type(paper) is PaperRepository
++
++            # An independent committed Writer read before evaluating the intent.
++            predecessor = (await paper.native_flat_history()).risk
++            assert predecessor is not None
++            initial = owner.read(RiskBook.PAPER)
++            assert initial is not None
++            assert initial.states
++            assert all(
++                row.status is StateStatus.RESTORED
++                and row.day.start_equity is not None
++                and row.ledger.total_hwm_nav is not None
++                for row in initial.states
++            )
++            assert initial.stamp.revision == predecessor.risk_revision
++            assert initial.stamp.audit_head == predecessor.risk_audit_head
++
++            intent = on_book(entry_case(), RiskBook.PAPER)[0]
++            request = EvaluationRequest(intent)
++            assert owner.lookup(request) is None
++            engine = RiskEngine(owner, _UnavailablePreview())
++            answer = await engine.evaluate(intent)
++            assert answer.verdict.reason_codes == (RiskCode.CALC_FAILURE,)
++            assert answer.approval is None
++            assert answer.protection_approval is None
++            receipt = owner.lookup(request)
++            assert receipt is not None
++            assert receipt.answer == answer
++            assert receipt.after.revision == receipt.before.revision + 1
++            assert len(receipt.records) == 1
++            assert engine.audit_failures == 0
++
++            snapshot = owner.read(RiskBook.PAPER)
++            assert snapshot is not None
++            source = await owner.capture_source_async(snapshot.stamp)
++            assert source.risk_revision == receipt.after.revision
++            assert source.risk_audit_head == receipt.records[-1].record_hash
++            assert source.economic_source == predecessor.economic_source
++            assert source.economic_event_id == predecessor.economic_event_id
++            assert source.economic_audit_sequence == predecessor.economic_audit_sequence
++            assert await engine.evaluate(intent) == answer
++            assert owner.read(RiskBook.PAPER) == snapshot
++            repeated = (await paper.native_flat_history()).risk
++            assert repeated is not None
++            assert repeated.risk_publication_id == source.risk_publication_id
++            assert repeated.risk_revision == source.risk_revision
++            assert repeated.risk_audit_head == source.risk_audit_head
++        assert _physical_reaped(runtime)
++
++    asyncio.run(scenario())
+ 
+ 
+ def test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all(

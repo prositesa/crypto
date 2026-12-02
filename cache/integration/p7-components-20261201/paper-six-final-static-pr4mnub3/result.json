@@ -1,0 +1,91 @@
+{
+  "status": "STATIC_GREEN",
+  "base_head": "71ac6ddc3abd22f901594bb8378683ca8af898fd",
+  "inputs": {
+    "tests/unit/risk/test_native_paper_prepared_entry.py": {
+      "sha256": "a48de7bba8cfc64c803e574a85f7437635cdba89595dda98009901059fb573ce",
+      "bytes": 13599
+    },
+    "tests/unit/service/test_paper_runtime.py": {
+      "sha256": "7c048d6d5c5131a4700f2f328ff624cd4d93df362fd91a2639378b8861c0f2be",
+      "bytes": 84386
+    },
+    "tests/hardening/h2/test_power_cut.py": {
+      "sha256": "c2729d999b85791a05bc490bb13994deb4e239b8df0c54c68443529f5fb7a894",
+      "bytes": 15195
+    },
+    "tests/unit/service/test_default_paper_bootstrap.py": {
+      "sha256": "adeba2f6fd7eb3807769effa2ce3a7c13d166efe94a415727bd02d4baacee1d5",
+      "bytes": 38478
+    },
+    "tests/unit/service/test_native_paper_initial_state.py": {
+      "sha256": "cd0c8bcea57f9c4828fad083d50a48905954b4ef6a12736b4f1c1397b0b85c04",
+      "bytes": 48899
+    },
+    "tests/hardening/h5/rows/recovery_cash.json": {
+      "sha256": "1aec6512d0d75b7c7d45c073ae020f5b3c1ea022c40df28b5c17f949a0ab8508",
+      "bytes": 6091
+    }
+  },
+  "steps": [
+    {
+      "name": "ruff",
+      "exit": 0,
+      "seconds": 2.357,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/risk/test_native_paper_prepared_entry.py",
+        "tests/unit/service/test_paper_runtime.py",
+        "tests/hardening/h2/test_power_cut.py",
+        "tests/unit/service/test_default_paper_bootstrap.py",
+        "tests/unit/service/test_native_paper_initial_state.py"
+      ]
+    },
+    {
+      "name": "format",
+      "exit": 0,
+      "seconds": 0.107,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "tests/unit/risk/test_native_paper_prepared_entry.py",
+        "tests/unit/service/test_paper_runtime.py",
+        "tests/hardening/h2/test_power_cut.py",
+        "tests/unit/service/test_default_paper_bootstrap.py",
+        "tests/unit/service/test_native_paper_initial_state.py"
+      ]
+    },
+    {
+      "name": "mypy",
+      "exit": 0,
+      "seconds": 48.82,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=normal",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mypy\\p7-paper-final-rv_h1q4k",
+        "tests/unit/risk/test_native_paper_prepared_entry.py",
+        "tests/unit/service/test_paper_runtime.py",
+        "tests/hardening/h2/test_power_cut.py",
+        "tests/unit/service/test_default_paper_bootstrap.py",
+        "tests/unit/service/test_native_paper_initial_state.py"
+      ]
+    }
+  ],
+  "compile_python5": "PASS",
+  "h5_json_exact_unique_current_anchor": "PASS",
+  "whole_mutated_product_compiles_in_memory": "PASS",
+  "prior_mypy_failure": "../p7-browser-20261202/paper-first-cause-proposal/applied-0e030eb-static/mypy-result.json",
+  "original_type_failure_preserved": true,
+  "cache_dir": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mypy\\p7-paper-final-rv_h1q4k",
+  "product_runtime": "NOT_RUN_ADOPTION_WINDOW",
+  "tenth_paper_node": "OPEN_UNCHANGED",
+  "other_risk_failures": "OPEN"
+}

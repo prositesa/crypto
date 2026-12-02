@@ -1,0 +1,88 @@
+{
+ "label": "DIAG-P9-SELFREVIEW-066D-DIRECT-XB",
+ "head": "066d10c96fa48a5a2413c06c208855ad7c1bb8cf",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_self_review.py::test_calibration_reuses_original_population_per_target_horizon_and_latest_cut",
+  "failed: tests/unit/brain/test_self_review.py::test_later_label_and_foreign_account_do_not_enter_original_calibration_population",
+  "failed: tests/unit/brain/test_self_review.py::test_byte_selection_retains_whole_known_sections_in_order_with_explicit_reason",
+  "failed: tests/unit/brain/test_self_review.py::test_reviewed_document_audit_and_guard_preserve_market_store"
+ ],
+ "started_utc": "2026-12-02T03:30:50.948341+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 224772,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 93.1,
+   "tail": "{\"files\": 3048, \"directories\": 215, \"skipped\": 0}",
+   "files": 3048,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 19.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 108
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_self_review.py::test_calibration_reuses_original_population_per_target_horizon_and_latest_cut",
+      "kind": "failed",
+      "fingerprint": "dc0181ddb94d16086b4271f5563425a037b0663b404a316df78a22ab0375b121",
+      "lines": [
+       "E   AssertionError: assert False",
+       "E    +  where False = isinstance('INSUFFICIENT_DATA', Calibration)",
+       "E    +    where 'INSUFFICIENT_DATA' = ScopedCalibrationV2(target_version=1, horizon_s=14400, calibration='INSUFFICIENT_DATA').calibration"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_self_review.py::test_later_label_and_foreign_account_do_not_enter_original_calibration_population",
+      "kind": "failed",
+      "fingerprint": "f88bbfd71718bc96ddb79a1630cb42b2937085e1a482f996d2a4c3e348e166cf",
+      "lines": [
+       "E   assert False",
+       "E    +  where False = all(<generator object test_later_label_and_foreign_account_do_not_enter_original_calibration_population.<locals>.<genexpr> at 0x?>)"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_self_review.py::test_byte_selection_retains_whole_known_sections_in_order_with_explicit_reason",
+      "kind": "failed",
+      "fingerprint": "2cc5f23d334d436fe1c77aef0df35142826dd0bc60abb983512bc25b220fb64e",
+      "lines": [
+       "E   AssertionError: assert False",
+       "E    +  where False = isinstance((ConfidentMiss(prediction_id='prd_SS7PCGE464EQEGR0GPCYJWJS7T', symbol='BTCUSDT', horizon_s=3600, stated=<OutcomeClass.UP: 'UP'>, stated_pct=72, confidence_pct=80, actual=<OutcomeClass.DOWN: 'DOWN'>), ConfidentMiss(prediction_id='prd_SS7PCGE464EQEGR0GPCYJWJS7T', symbol='BTCUSDT', horizon_s=3600, stated=<OutcomeClass.UP: 'UP'>, stated_pct=72, confidence_pct=80, actua",
+       "E    +    where (ConfidentMiss(prediction_id='prd_SS7PCGE464EQEGR0GPCYJWJS7T', symbol='BTCUSDT', horizon_s=3600, stated=<OutcomeClass.UP: 'UP'>, stated_pct=72, confidence_pct=80, actual=<OutcomeClass.DOWN: 'DOWN'>), ConfidentMiss(prediction_id='prd_SS7PCGE464EQEGR0GPCYJWJS7T', symbol='BTCUSDT', horizon_s=3600, stated=<OutcomeClass.UP: 'UP'>, stated_pct=72, confidence_pct=80, actual=<OutcomeClass.D",
+       "E    +      where SelfReviewV2(schema_id='brain.self_review.v2', invalid_outputs=InvalidOutputs(count_7d=3, last=(FormatMistake(message='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', repair=<RepairOutcome.NOT_ATTEMPTED: 'NOT_ATTEMPTED'>), Form"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_self_review.py::test_reviewed_document_audit_and_guard_preserve_market_store",
+      "kind": "failed",
+      "fingerprint": "ec104269c0429a0559344604c11a46207390aa5049e1f3aa3ffc9c139e95c079",
+      "lines": [
+       "E   assert None is <BrainReason.SECRET_IN_PROMPT: 'PROV.SECRET_IN_PROMPT'>",
+       "E    +  where None = prompt_guard(BrainCallRequest(request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', role=<Role.FORECASTER: 'FORECASTER'>, purpose=<CallPurpose.DECISION: 'DECISION'>, output_schema_id='brain.forecast.v1', pack_sha256='53feea3e51435492f7845743c93451d3a4877ac48a0aa0ef688484ac47757bbe', pack_ref='pk_53feea3e51435492', system_text='Act as FORECASTE",
+       "E    +  and   <BrainReason.SECRET_IN_PROMPT: 'PROV.SECRET_IN_PROMPT'> = BrainReason.SECRET_IN_PROMPT"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

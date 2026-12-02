@@ -1,0 +1,813 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_cycle.py tests/unit/brain/test_cycle_repair.py tests/unit/brain/test_cycle_runtime.py tests/unit/brain/test_original_timing_runtime.py tests/unit/brain/test_original_timing_records.py tests/unit/brain/test_original_timing_labels.py tests/unit/brain/test_pool_runtime.py tests/unit/brain/test_invocation_runtime.py tests/unit/brain/test_output_check.py tests/unit/brain/test_brain_context.py::test_real_context_seam_and_existing_grounding tests/unit/brain/test_brain_context.py::test_fullpack_hash_does_not_collapse_selfreview_into_market_hash tests/unit/brain/test_brain_context.py::test_valid_preparation_reuses_original_context_checker_only tests/unit/brain/test_brain_grounding.py::test_actual_original_schema_valid_grounded_fixtures tests/unit/brain/test_brain_grounding.py::test_same_pack_market_hash_does_not_attest_role_visible_self_review tests/unit/brain/test_brain_grounding.py::test_free_text_injection_does_not_change_structured_grounding_result tests/unit/brain/test_pack_store.py::test_native_atomic_pack_reopens_exact_hashes_and_duplicate_never_replaces tests/unit/brain/test_pack_store.py::test_service_build_publishes_real_pack_before_return_and_closes_owned_store tests/architecture/test_import_contracts.py tests/architecture/test_process_boundaries.py
+........................................................................ [ 14%]
+........................................................................ [ 29%]
+........................................................................ [ 44%]
+........................................................................ [ 59%]
+.......................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract", "kind": "failed", "fingerprint": "93a7eb39accd39d3f89cc937114ad40c3ccbb770cc9e699110c4b90b927dd251", "lines": ["E   AssertionError: IMPORT_LINTER_ORIGINS {\"tests.architecture.rules.vault_crypto\": \"/work/tests/architecture/rules/vault_crypto.py\", \"trader\": \"/work/src/trader/__init__.py\", \"trader_ctl\": \"/work/src/trader_ctl/__init__.py\", \"trader_dash\": \"/work/src/trader_dash/__init__.py\", \"trader_domain\": \"/work/src/trader_domain/__init__.py\", \"trader_harness\": \"/work/src/trader_harness/__init__.py\", \"trader_", "E", "E     ---------", "E     Contracts", "E     ---------", "E", "E     Analyzed 885 files, 9644 dependencies.", "E     --------------------------------------", "E", "E     AR-R-01: satellite processes never import the process core KEPT", "E     AR-R-01: satellite processes do not import each other KEPT", "E     AR-D-01: trader_domain (L0) imports no other project package KEPT", "E     SW-4: shim, harness, lab and the shared domain never import a database library KEPT", "E     AR-B-01: satellite processes and the shared domain hold no credentials KEPT", "E     AR-R-01: engines never import adapters BROKEN", "E     AR-R-01: SQL lives in the store package only KEPT", "E     AR-B-01: credential backends stay within the admin package KEPT", "E     AR-D-01: core sub-packages form no import cycle BROKEN", "E     AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT", "E     AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT", "E     AR-D-06: only the transport package speaks WebSocket KEPT", "E     AR-T-03: keyring is not used anywhere (CRED-04) KEPT", "E     AR-P-04: the risk engine imports no other core package and no satellite BROKEN", "E     AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT", "E     AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT", "E     AR-MV: the four venue adapters do not import each other KEPT", "E     AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT", "E     AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT", "E     AR-SB-01: the safe box imports no trader package KEPT", "E     AR-SB-02: no trader package imports the safe box KEPT", "E     AR-SB-03: outside the safe box nothing signs, seals or mails KEPT", "E     AR-B-01: cipher and KDF primitives stay in admin KEPT", "E     AR-P-05: dispatch and emergency never reach durable services or engines KEPT", "E     AR-P-05: protection and reconciliation never call the risk engine KEPT", "E     AR-P-05: only the service composes the private Binance faces BROKEN", "E     AR-P-05: simulation and paper never reach Binance or a database BROKEN", "E     AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT", "E     AR-B-10: the Core brain stays within its declared import boundary KEPT", "E     AR-P-10: intelligence imports only its own package and L0 ports KEPT", "E     AR-P-10: plans import only their own package and L0 ports KEPT", "E     AR-P-10: only the service composes intelligence and plans KEPT", "E", "E     Contracts: 27 kept, 5 broken.", "E", "E", "E     ----------------", "E     Broken contracts", "E     ----------------", "E", "E     AR-R-01: engines never import adapters", "E     --------------------------------------", "E", "E     trader.execution is not allowed to import trader.adapters:", "E", "E     -   trader.execution.oms -> trader.store.repos.order_machine (l.24)", "E         trader.store.repos.order_machine -> trader.risk.memory_store (l.24)", "E         trader.risk.memory_store -> trader.risk.paper_config (l.62)", "E         trader.risk.paper_config -> trader.risk.native_paper (l.107, l.360, l.1454, l.1574, l.1644, l.1692)", "E         trader.risk.native_paper -> trader.risk.inputs (l.156, l.4234)", "E         trader.risk.inputs -> trader.risk.engine (l.159, l.1587)", "E         trader.risk.engine -> trader.sys.service.paper_recovery (l.1124)", "E         trader.sys.service.paper_recovery -> trader.adapters.paper.venue (l.70)", "E", "E     -   trader.execution.oms -> trader.store.repos.risk_publication (l.26)", "E         trader.store.repos.risk_publication -> trader.risk.memory_store (l.45)", "E         trader.risk.memory_store -> trader.risk.native_paper (l.2308)", "E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)", "E         trader.risk.paper_prepared -> trader.risk.engine (l.48)", "E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)", "E         trader.sys.service.paper_financial_source -> trader.adapters.paper.wire (l.32)", "E", "E", "E     trader.risk is not allowed to import trader.adapters:", "E", "E     -   trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)", "E         trader.sys.service.paper_financial_source -> trader.adapters.paper.wire (l.32)", "E", "E     -   trader.risk.engine -> trader.sys.service.paper_recovery (l.1124)", "E         trader.sys.service.paper_recovery -> trader.adapters.paper.venue (l.70)", "E"]}
+................................ [ 74%]
+........................................................................ [ 89%]
+.....................................................                    [100%]
+=================================== FAILURES ===================================
+___________________ test_the_real_tree_keeps_every_contract ____________________
+tests/architecture/test_import_contracts.py:172: in test_the_real_tree_keeps_every_contract
+    assert real_tree_run.returncode == 0, real_tree_run.output
+E   AssertionError: IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}
+E     
+E     ---------
+E     Contracts
+E     ---------
+E     
+E     Analyzed 885 files, 9644 dependencies.
+E     --------------------------------------
+E     
+E     AR-R-01: satellite processes never import the process core KEPT
+E     AR-R-01: satellite processes do not import each other KEPT
+E     AR-D-01: trader_domain (L0) imports no other project package KEPT
+E     SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E     AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E     AR-R-01: engines never import adapters BROKEN
+E     AR-R-01: SQL lives in the store package only KEPT
+E     AR-B-01: credential backends stay within the admin package KEPT
+E     AR-D-01: core sub-packages form no import cycle BROKEN
+E     AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E     AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E     AR-D-06: only the transport package speaks WebSocket KEPT
+E     AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E     AR-P-04: the risk engine imports no other core package and no satellite BROKEN
+E     AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E     AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E     AR-MV: the four venue adapters do not import each other KEPT
+E     AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+E     AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+E     AR-SB-01: the safe box imports no trader package KEPT
+E     AR-SB-02: no trader package imports the safe box KEPT
+E     AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E     AR-B-01: cipher and KDF primitives stay in admin KEPT
+E     AR-P-05: dispatch and emergency never reach durable services or engines KEPT
+E     AR-P-05: protection and reconciliation never call the risk engine KEPT
+E     AR-P-05: only the service composes the private Binance faces BROKEN
+E     AR-P-05: simulation and paper never reach Binance or a database BROKEN
+E     AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT
+E     AR-B-10: the Core brain stays within its declared import boundary KEPT
+E     AR-P-10: intelligence imports only its own package and L0 ports KEPT
+E     AR-P-10: plans import only their own package and L0 ports KEPT
+E     AR-P-10: only the service composes intelligence and plans KEPT
+E     
+E     Contracts: 27 kept, 5 broken.
+E     
+E     
+E     ----------------
+E     Broken contracts
+E     ----------------
+E     
+E     AR-R-01: engines never import adapters
+E     --------------------------------------
+E     
+E     trader.execution is not allowed to import trader.adapters:
+E     
+E     -   trader.execution.oms -> trader.store.repos.order_machine (l.24)
+E         trader.store.repos.order_machine -> trader.risk.memory_store (l.24)
+E         trader.risk.memory_store -> trader.risk.paper_config (l.62)
+E         trader.risk.paper_config -> trader.risk.native_paper (l.107, l.360, l.1454, l.1574, l.1644, l.1692)
+E         trader.risk.native_paper -> trader.risk.inputs (l.156, l.4234)
+E         trader.risk.inputs -> trader.risk.engine (l.159, l.1587)
+E         trader.risk.engine -> trader.sys.service.paper_recovery (l.1124)
+E         trader.sys.service.paper_recovery -> trader.adapters.paper.venue (l.70)
+E     
+E     -   trader.execution.oms -> trader.store.repos.risk_publication (l.26)
+E         trader.store.repos.risk_publication -> trader.risk.memory_store (l.45)
+E         trader.risk.memory_store -> trader.risk.native_paper (l.2308)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.adapters.paper.wire (l.32)
+E     
+E     
+E     trader.risk is not allowed to import trader.adapters:
+E     
+E     -   trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.adapters.paper.wire (l.32)
+E     
+E     -   trader.risk.engine -> trader.sys.service.paper_recovery (l.1124)
+E         trader.sys.service.paper_recovery -> trader.adapters.paper.venue (l.70)
+E     
+E     
+E     AR-R-01 (spec item M18): exchange specifics live only under trader.adapters behind ExchangeAdapter; RiskEngine, ExecEngine, OMS, Guard and Recon never import that package (they take an adapter by injection).
+E     
+E     AR-D-01: core sub-packages form no import cycle
+E     -----------------------------------------------
+E     
+E     No cycles are allowed in trader.
+E     It could be made acyclic by removing 2 dependencies:
+E     
+E     - .recon -> .execution (3 imports)
+E     - .risk -> .sys (2 imports)
+E     
+E     AR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).
+E     
+E     AR-P-04: the risk engine imports no other core package and no satellite
+E     -----------------------------------------------------------------------
+E     
+E     trader.risk is not allowed to import trader.adapters:
+E     
+E     -   trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.adapters.paper.wire (l.32)
+E     
+E     -   trader.risk.engine -> trader.sys.service.paper_recovery (l.1124)
+E         trader.sys.service.paper_recovery -> trader.adapters.paper.venue (l.70)
+E     
+E     
+E     trader.risk is not allowed to import trader.admin:
+E     
+E     -   trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.admin.ctl.virtual_account (l.35)
+E     
+E     -   trader.risk.engine -> trader.sys.service.paper_recovery (l.1124)
+E         trader.sys.service.paper_recovery -> trader.sys.service.paper_financial_source (l.76)
+E         trader.sys.service.paper_financial_source -> trader.admin.ctl.market_real_wiring (l.33)
+E     
+E     
+E     trader.risk is not allowed to import trader.config:
+E     
+E     -   trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.config.settings (l.47)
+E     
+E     -   trader.risk.engine -> trader.sys.service.paper_recovery (l.1124)
+E         trader.sys.service.paper_recovery -> trader.sys.service.paper_financial_source (l.76)
+E         trader.sys.service.paper_financial_source -> trader.config.keys (l.36)
+E     
+E     
+E     trader.risk is not allowed to import trader.execution:
+E     
+E     -   trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.execution.settings_writes (l.214, l.4722)
+E     
+E     -   trader.risk.engine -> trader.sys.service.paper_recovery (l.1124)
+E         trader.sys.service.paper_recovery -> trader.execution.protection (l.17)
+E     
+E     
+E     trader.risk is not allowed to import trader.marketdata:
+E     
+E     -   trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_profiles (l.115)
+E         trader.sys.service.paper_profiles -> trader.marketdata.restmeter (l.22)
+E     
+E     -   trader.risk.engine -> trader.sys.service.paper_recovery (l.1124)
+E         trader.sys.service.paper_recovery -> trader.sys.service.paper_financial_source (l.76)
+E         trader.sys.service.paper_financial_source -> trader.admin.ctl.market_source (l.34)
+E         trader.admin.ctl.market_source -> trader.marketdata.refresh (l.28)
+E     
+E     
+E     trader.risk is not allowed to import trader.recon:
+E     
+E     -   trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.recon.recovery (l.56)
+E     
+E     -   trader.risk.engine -> trader.sys.service.paper_recovery (l.1124)
+E         trader.sys.service.paper_recovery -> trader.recon.recovery (l.18)
+E     
+E     
+E     trader.risk is not allowed to import trader.store:
+E     
+E     -   trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.store.repos.paper_protection (l.227, l.3294)
+E     
+E     -   trader.risk.engine -> trader.sys.service.paper_recovery (l.1124)
+E         trader.sys.service.paper_recovery -> trader.store.repos.paper_protection (l.75, l.404)
+E     
+E     
+E     trader.risk is not allowed to import trader.sys:
+E     
+E     -   trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E     
+E     -   trader.risk.engine -> trader.sys.service.paper_recovery (l.1124)
+E     
+E     
+E     AR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.
+E     
+E     AR-P-05: only the service composes the private Binance faces
+E     ------------------------------------------------------------
+E     
+E     trader.adapters.paper.venue is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.adapters.paper.venue -> trader.risk.native_paper (l.24)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.admin.audit.replay is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.admin.audit.replay -> trader.store.journal_db (l.28)
+E         trader.store.journal_db -> trader.store.repos.order_machine (l.28)
+E         trader.store.repos.order_machine -> trader.risk.memory_store (l.24)
+E         trader.risk.memory_store -> trader.risk.native_paper (l.2308)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.admin.ctl.__main__ is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.admin.ctl.__main__ -> trader.admin.ctl.risk (l.15)
+E         trader.admin.ctl.risk -> trader.admin.ctl.risk_wiring (l.1046)
+E         trader.admin.ctl.risk_wiring -> trader.admin.ctl.virtual_account (l.44)
+E         trader.admin.ctl.virtual_account -> trader.risk.engine (l.65)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.admin.ctl.app is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.admin.ctl.app -> trader.admin.ctl.risk (l.28, l.31)
+E         trader.admin.ctl.risk -> trader.admin.ctl.risk_wiring (l.1046)
+E         trader.admin.ctl.risk_wiring -> trader.admin.ctl.virtual_account (l.44)
+E         trader.admin.ctl.virtual_account -> trader.risk.engine (l.65)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.admin.ctl.clock_service is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.admin.ctl.clock_service -> trader.risk.memory_store (l.45)
+E         trader.risk.memory_store -> trader.risk.native_paper (l.2308)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.admin.ctl.entry is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.admin.ctl.entry -> trader.admin.ctl.risk (l.14)
+E         trader.admin.ctl.risk -> trader.admin.ctl.risk_wiring (l.1046)
+E         trader.admin.ctl.risk_wiring -> trader.admin.ctl.virtual_account (l.44)
+E         trader.admin.ctl.virtual_account -> trader.risk.engine (l.65)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.admin.ctl.exchange is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.admin.ctl.exchange -> trader.admin.ctl.real_wiring (l.131)
+E         trader.admin.ctl.real_wiring -> trader.admin.ctl.clock_service (l.55)
+E         trader.admin.ctl.clock_service -> trader.risk.memory_store (l.45)
+E         trader.risk.memory_store -> trader.risk.native_paper (l.2308)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.admin.ctl.market is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.admin.ctl.market -> trader.admin.ctl.market_wiring (l.99)
+E         trader.admin.ctl.market_wiring -> trader.admin.ctl.market_source (l.38)
+E         trader.admin.ctl.market_source -> trader.risk.inputs (l.33)
+E         trader.risk.inputs -> trader.risk.engine (l.159, l.1587)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.admin.ctl.market_history is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.admin.ctl.market_history -> trader.admin.ctl.market_wiring (l.56)
+E         trader.admin.ctl.market_wiring -> trader.admin.ctl.market_source (l.38)
+E         trader.admin.ctl.market_source -> trader.risk.inputs (l.33)
+E         trader.risk.inputs -> trader.risk.engine (l.159, l.1587)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.admin.ctl.market_observe is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.admin.ctl.market_observe -> trader.admin.ctl.market_wiring (l.48)
+E         trader.admin.ctl.market_wiring -> trader.admin.ctl.market_source (l.38)
+E         trader.admin.ctl.market_source -> trader.risk.inputs (l.33)
+E         trader.risk.inputs -> trader.risk.engine (l.159, l.1587)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.admin.ctl.market_plan is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.admin.ctl.market_plan -> trader.admin.ctl.market_wiring (l.42)
+E         trader.admin.ctl.market_wiring -> trader.admin.ctl.market_source (l.38)
+E         trader.admin.ctl.market_source -> trader.risk.inputs (l.33)
+E         trader.risk.inputs -> trader.risk.engine (l.159, l.1587)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.admin.ctl.market_real_wiring is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.admin.ctl.market_real_wiring -> trader.admin.ctl.market_source (l.58)
+E         trader.admin.ctl.market_source -> trader.risk.inputs (l.33)
+E         trader.risk.inputs -> trader.risk.engine (l.159, l.1587)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.admin.ctl.market_source is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.admin.ctl.market_source -> trader.risk.inputs (l.33)
+E         trader.risk.inputs -> trader.risk.engine (l.159, l.1587)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.admin.ctl.market_wiring is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.admin.ctl.market_wiring -> trader.admin.ctl.market_source (l.38)
+E         trader.admin.ctl.market_source -> trader.risk.inputs (l.33)
+E         trader.risk.inputs -> trader.risk.engine (l.159, l.1587)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.admin.ctl.paper_clock_binding is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.admin.ctl.paper_clock_binding -> trader.risk.native_paper (l.14)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.admin.ctl.real_wiring is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.admin.ctl.real_wiring -> trader.admin.ctl.clock_service (l.55)
+E         trader.admin.ctl.clock_service -> trader.risk.memory_store (l.45)
+E         trader.risk.memory_store -> trader.risk.native_paper (l.2308)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.admin.ctl.risk is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.admin.ctl.risk -> trader.admin.ctl.risk_wiring (l.1046)
+E         trader.admin.ctl.risk_wiring -> trader.admin.ctl.virtual_account (l.44)
+E         trader.admin.ctl.virtual_account -> trader.risk.engine (l.65)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.admin.ctl.risk_render is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.admin.ctl.risk_render -> trader.admin.ctl.risk_wiring (l.38)
+E         trader.admin.ctl.risk_wiring -> trader.admin.ctl.virtual_account (l.44)
+E         trader.admin.ctl.virtual_account -> trader.risk.engine (l.65)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.admin.ctl.risk_wiring is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.admin.ctl.risk_wiring -> trader.admin.ctl.virtual_account (l.44)
+E         trader.admin.ctl.virtual_account -> trader.risk.engine (l.65)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.admin.ctl.virtual_account is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.admin.ctl.virtual_account -> trader.risk.engine (l.65)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.admin.native_configuration is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.admin.native_configuration -> trader.risk.memory_store (l.27)
+E         trader.risk.memory_store -> trader.risk.native_paper (l.2308)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.execution.engine is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.execution.engine -> trader.execution.oms (l.79)
+E         trader.execution.oms -> trader.store.repos.risk_publication (l.26)
+E         trader.store.repos.risk_publication -> trader.risk.memory_store (l.45)
+E         trader.risk.memory_store -> trader.risk.native_paper (l.2308)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.execution.oms is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.execution.oms -> trader.store.repos.risk_publication (l.26)
+E         trader.store.repos.risk_publication -> trader.risk.memory_store (l.45)
+E         trader.risk.memory_store -> trader.risk.native_paper (l.2308)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.execution.tools is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.execution.tools -> trader.execution.engine (l.53)
+E         trader.execution.engine -> trader.execution.oms (l.79)
+E         trader.execution.oms -> trader.store.repos.risk_publication (l.26)
+E         trader.store.repos.risk_publication -> trader.risk.memory_store (l.45)
+E         trader.risk.memory_store -> trader.risk.native_paper (l.2308)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.risk.commit_admission is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.risk.commit_admission -> trader.risk.memory_store (l.54)
+E         trader.risk.memory_store -> trader.risk.native_paper (l.2308)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.risk.durable_repository is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.risk.durable_repository -> trader.risk.memory_store (l.25)
+E         trader.risk.memory_store -> trader.risk.native_paper (l.2308)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.risk.durable_state is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.risk.durable_state -> trader.risk.memory_store (l.40)
+E         trader.risk.memory_store -> trader.risk.native_paper (l.2308)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.risk.engine is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.risk.inputs is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.risk.inputs -> trader.risk.engine (l.159, l.1587)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.risk.market_source is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.risk.market_source -> trader.risk.memory_store (l.69, l.320, l.349, l.395, l.476, l.566, l.621)
+E         trader.risk.memory_store -> trader.risk.native_paper (l.2308)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.risk.memory_store is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.risk.memory_store -> trader.risk.native_paper (l.2308)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.risk.native_paper is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.risk.paper_config is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.risk.paper_config -> trader.risk.native_paper (l.107, l.360, l.1454, l.1574, l.1644, l.1692)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.risk.paper_guard is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.risk.paper_guard -> trader.risk.paper_config (l.37)
+E         trader.risk.paper_config -> trader.risk.native_paper (l.107, l.360, l.1454, l.1574, l.1644, l.1692)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.risk.paper_leverage is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.risk.paper_leverage -> trader.risk.inputs (l.45)
+E         trader.risk.inputs -> trader.risk.engine (l.159, l.1587)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.risk.paper_prepared is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.risk.paper_protection is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.risk.paper_protection -> trader.risk.native_paper (l.22, l.102)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.risk.portfolio is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.risk.portfolio -> trader.risk.inputs (l.13)
+E         trader.risk.inputs -> trader.risk.engine (l.159, l.1587)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.risk.prepared is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.risk.prepared -> trader.risk.memory_store (l.18)
+E         trader.risk.memory_store -> trader.risk.native_paper (l.2308)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.risk.presend_recheck is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.risk.presend_recheck -> trader.risk.memory_store (l.7, l.13)
+E         trader.risk.memory_store -> trader.risk.native_paper (l.2308)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.risk.resume is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.risk.resume -> trader.risk.inputs (l.36)
+E         trader.risk.inputs -> trader.risk.engine (l.159, l.1587)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.risk.settlement is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.risk.settlement -> trader.risk.inputs (l.14)
+E         trader.risk.inputs -> trader.risk.engine (l.159, l.1587)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.risk.slices is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.risk.slices -> trader.risk.memory_store (l.30)
+E         trader.risk.memory_store -> trader.risk.native_paper (l.2308)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.risk.virtual_account is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.risk.virtual_account -> trader.risk.memory_store (l.38, l.164, l.206, l.279)
+E         trader.risk.memory_store -> trader.risk.native_paper (l.2308)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.store.journal_db is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.store.journal_db -> trader.store.repos.order_machine (l.28)
+E         trader.store.repos.order_machine -> trader.risk.memory_store (l.24)
+E         trader.risk.memory_store -> trader.risk.native_paper (l.2308)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.store.repos.admin is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.store.repos.admin -> trader.store.repos.risk_publication (l.14, l.15)
+E         trader.store.repos.risk_publication -> trader.risk.memory_store (l.45)
+E         trader.risk.memory_store -> trader.risk.native_paper (l.2308)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.store.repos.amendments is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.store.repos.amendments -> trader.store.journal_db (l.16)
+E         trader.store.journal_db -> trader.store.repos.order_machine (l.28)
+E         trader.store.repos.order_machine -> trader.risk.memory_store (l.24)
+E         trader.risk.memory_store -> trader.risk.native_paper (l.2308)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.store.repos.execution is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.store.repos.execution -> trader.store.repos.risk_publication (l.64, l.969)
+E         trader.store.repos.risk_publication -> trader.risk.memory_store (l.45)
+E         trader.risk.memory_store -> trader.risk.native_paper (l.2308)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.store.repos.order_machine is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.store.repos.order_machine -> trader.risk.memory_store (l.24)
+E         trader.risk.memory_store -> trader.risk.native_paper (l.2308)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.store.repos.paper is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.store.repos.paper -> trader.risk.native_paper (l.49, l.193)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.store.repos.paper_protection is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.store.repos.paper_protection -> trader.store.repos.paper (l.79, l.1871, l.2134)
+E         trader.store.repos.paper -> trader.risk.native_paper (l.49, l.193)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.store.repos.paper_risk is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.store.repos.paper_risk -> trader.risk.native_paper (l.29)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.store.repos.recon_runtime is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.store.repos.recon_runtime -> trader.store.repos.order_machine (l.31)
+E         trader.store.repos.order_machine -> trader.risk.memory_store (l.24)
+E         trader.risk.memory_store -> trader.risk.native_paper (l.2308)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.store.repos.risk_publication is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.store.repos.risk_publication -> trader.risk.memory_store (l.45)
+E         trader.risk.memory_store -> trader.risk.native_paper (l.2308)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     trader.store.runtime is not allowed to import trader.adapters.binance.trade_endpoints:
+E     
+E     -   trader.store.runtime -> trader.store.repos.paper (l.27)
+E         trader.store.repos.paper -> trader.risk.native_paper (l.49, l.193)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     P5 E0 / AMENDMENT5: only trader.sys.service composes the private request builders and user stream; engines, ctl, preflight, market data and paper never reach them. The independent frontier test rejects any uncovered new core module.
+E     
+E     AR-P-05: simulation and paper never reach Binance or a database
+E     ---------------------------------------------------------------
+E     
+E     trader.adapters.paper is not allowed to import sqlite3:
+E     
+E     -   trader.adapters.paper.venue -> trader.risk.native_paper (l.24)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.store.writer_thread (l.231)
+E         trader.store.writer_thread -> sqlite3 (l.11)
+E     
+E     
+E     trader.adapters.paper is not allowed to import trader.adapters.binance:
+E     
+E     -   trader.adapters.paper.venue -> trader.risk.native_paper (l.24)
+E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)
+E         trader.risk.paper_prepared -> trader.risk.engine (l.48)
+E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)
+E         trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)
+E         trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)
+E     
+E     
+E     P5 E0 / C-07 / C-28: SimExchange and PaperVenue use injected repositories and no Binance adapter or database library, directly or indirectly.
+E     
+E     LINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "fbdaedd0d017798ce7f1a635cb3502eff6dc57313ac75fd8fba90f8d876d367d"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "0e1e05d22787ae3c85a18f97df2c231d9653d17486f54a4ae7e2dc806bf638cf"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}
+E     
+E   assert 1 == 0
+E    +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared domain hold no credentials': 'KEPT', 'AR-R-01: engines never import adapters': 'BROKEN', 'AR-R-01: SQL lives in the store package only': 'KEPT', 'AR-B-01: credential backends stay within the admin package': 'KEPT', 'AR-D-01: core sub-packages form no import cycle': 'BROKEN', 'AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam': 'KEPT', 'AR-D-08: market data imports L0 ports, never adapters, admin or config': 'KEPT', 'AR-D-06: only the transport package speaks WebSocket': 'KEPT', 'AR-T-03: keyring is not used anywhere (CRED-04)': 'KEPT', 'AR-P-04: the risk engine imports no other core package and no satellite': 'BROKEN', 'AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam': 'KEPT', 'AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves': 'KEPT', 'AR-MV: the four venue adapters do not import each other': 'KEPT', 'AR-D-06: the Kraken adapter reaches HTTP only through the seam': 'KEPT', 'AR-D-06: the Kraken adapter does not speak WebSocket itself': 'KEPT', 'AR-SB-01: the safe box imports no trader package': 'KEPT', 'AR-SB-02: no trader package imports the safe box': 'KEPT', 'AR-SB-03: outside the safe box nothing signs, seals or mails': 'KEPT', 'AR-B-01: cipher and KDF primitives stay in admin': 'KEPT', 'AR-P-05: dispatch and emergency never reach durable services or engines': 'KEPT', 'AR-P-05: protection and reconciliation never call the risk engine': 'KEPT', 'AR-P-05: only the service composes the private Binance faces': 'BROKEN', 'AR-P-05: simulation and paper never reach Binance or a database': 'BROKEN', 'AR-P-05: AI-facing code ends at an intent and never reaches execution': 'KEPT', 'AR-B-10: the Core brain stays within its declared import boundary': 'KEPT', 'AR-P-10: intelligence imports only its own package and L0 ports': 'KEPT', 'AR-P-10: plans import only their own package and L0 ports': 'KEPT', 'AR-P-10: only the service composes intelligence and plans': 'KEPT'}, files=885, edges=9644, output='IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}\n\n---------\nContracts\n---------\n\nAnalyzed 885 files, 9644 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters BROKEN\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle BROKEN\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite BROKEN\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine KEPT\nAR-P-05: only the service composes the private Binance faces BROKEN\nAR-P-05: simulation and paper never reach Binance or a database BROKEN\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\nAR-B-10: the Core brain stays within its declared import boundary KEPT\nAR-P-10: intelligence imports only its own package and L0 ports KEPT\nAR-P-10: plans import only their own package and L0 ports KEPT\nAR-P-10: only the service composes intelligence and plans KEPT\n\nContracts: 27 kept, 5 broken.\n\n\n----------------\nBroken contracts\n----------------\n\nAR-R-01: engines never import adapters\n--------------------------------------\n\ntrader.execution is not allowed to import trader.adapters:\n\n-   trader.execution.oms -> trader.store.repos.order_machine (l.24)\n    trader.store.repos.order_machine -> trader.risk.memory_store (l.24)\n    trader.risk.memory_store -> trader.risk.paper_config (l.62)\n    trader.risk.paper_config -> trader.risk.native_paper (l.107, l.360, l.1454, l.1574, l.1644, l.1692)\n    trader.risk.native_paper -> trader.risk.inputs (l.156, l.4234)\n    trader.risk.inputs -> trader.risk.engine (l.159, l.1587)\n    trader.risk.engine -> trader.sys.service.paper_recovery (l.1124)\n    trader.sys.service.paper_recovery -> trader.adapters.paper.venue (l.70)\n\n-   trader.execution.oms -> trader.store.repos.risk_publication (l.26)\n    trader.store.repos.risk_publication -> trader.risk.memory_store (l.45)\n    trader.risk.memory_store -> trader.risk.native_paper (l.2308)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.adapters.paper.wire (l.32)\n\n\ntrader.risk is not allowed to import trader.adapters:\n\n-   trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.adapters.paper.wire (l.32)\n\n-   trader.risk.engine -> trader.sys.service.paper_recovery (l.1124)\n    trader.sys.service.paper_recovery -> trader.adapters.paper.venue (l.70)\n\n\nAR-R-01 (spec item M18): exchange specifics live only under trader.adapters behind ExchangeAdapter; RiskEngine, ExecEngine, OMS, Guard and Recon never import that package (they take an adapter by injection).\n\nAR-D-01: core sub-packages form no import cycle\n-----------------------------------------------\n\nNo cycles are allowed in trader.\nIt could be made acyclic by removing 2 dependencies:\n\n- .recon -> .execution (3 imports)\n- .risk -> .sys (2 imports)\n\nAR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).\n\nAR-P-04: the risk engine imports no other core package and no satellite\n-----------------------------------------------------------------------\n\ntrader.risk is not allowed to import trader.adapters:\n\n-   trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.adapters.paper.wire (l.32)\n\n-   trader.risk.engine -> trader.sys.service.paper_recovery (l.1124)\n    trader.sys.service.paper_recovery -> trader.adapters.paper.venue (l.70)\n\n\ntrader.risk is not allowed to import trader.admin:\n\n-   trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.admin.ctl.virtual_account (l.35)\n\n-   trader.risk.engine -> trader.sys.service.paper_recovery (l.1124)\n    trader.sys.service.paper_recovery -> trader.sys.service.paper_financial_source (l.76)\n    trader.sys.service.paper_financial_source -> trader.admin.ctl.market_real_wiring (l.33)\n\n\ntrader.risk is not allowed to import trader.config:\n\n-   trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.config.settings (l.47)\n\n-   trader.risk.engine -> trader.sys.service.paper_recovery (l.1124)\n    trader.sys.service.paper_recovery -> trader.sys.service.paper_financial_source (l.76)\n    trader.sys.service.paper_financial_source -> trader.config.keys (l.36)\n\n\ntrader.risk is not allowed to import trader.execution:\n\n-   trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.execution.settings_writes (l.214, l.4722)\n\n-   trader.risk.engine -> trader.sys.service.paper_recovery (l.1124)\n    trader.sys.service.paper_recovery -> trader.execution.protection (l.17)\n\n\ntrader.risk is not allowed to import trader.marketdata:\n\n-   trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_profiles (l.115)\n    trader.sys.service.paper_profiles -> trader.marketdata.restmeter (l.22)\n\n-   trader.risk.engine -> trader.sys.service.paper_recovery (l.1124)\n    trader.sys.service.paper_recovery -> trader.sys.service.paper_financial_source (l.76)\n    trader.sys.service.paper_financial_source -> trader.admin.ctl.market_source (l.34)\n    trader.admin.ctl.market_source -> trader.marketdata.refresh (l.28)\n\n\ntrader.risk is not allowed to import trader.recon:\n\n-   trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.recon.recovery (l.56)\n\n-   trader.risk.engine -> trader.sys.service.paper_recovery (l.1124)\n    trader.sys.service.paper_recovery -> trader.recon.recovery (l.18)\n\n\ntrader.risk is not allowed to import trader.store:\n\n-   trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.store.repos.paper_protection (l.227, l.3294)\n\n-   trader.risk.engine -> trader.sys.service.paper_recovery (l.1124)\n    trader.sys.service.paper_recovery -> trader.store.repos.paper_protection (l.75, l.404)\n\n\ntrader.risk is not allowed to import trader.sys:\n\n-   trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n\n-   trader.risk.engine -> trader.sys.service.paper_recovery (l.1124)\n\n\nAR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.\n\nAR-P-05: only the service composes the private Binance faces\n------------------------------------------------------------\n\ntrader.adapters.paper.venue is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.adapters.paper.venue -> trader.risk.native_paper (l.24)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.admin.audit.replay is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.admin.audit.replay -> trader.store.journal_db (l.28)\n    trader.store.journal_db -> trader.store.repos.order_machine (l.28)\n    trader.store.repos.order_machine -> trader.risk.memory_store (l.24)\n    trader.risk.memory_store -> trader.risk.native_paper (l.2308)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.admin.ctl.__main__ is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.admin.ctl.__main__ -> trader.admin.ctl.risk (l.15)\n    trader.admin.ctl.risk -> trader.admin.ctl.risk_wiring (l.1046)\n    trader.admin.ctl.risk_wiring -> trader.admin.ctl.virtual_account (l.44)\n    trader.admin.ctl.virtual_account -> trader.risk.engine (l.65)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.admin.ctl.app is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.admin.ctl.app -> trader.admin.ctl.risk (l.28, l.31)\n    trader.admin.ctl.risk -> trader.admin.ctl.risk_wiring (l.1046)\n    trader.admin.ctl.risk_wiring -> trader.admin.ctl.virtual_account (l.44)\n    trader.admin.ctl.virtual_account -> trader.risk.engine (l.65)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.admin.ctl.clock_service is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.admin.ctl.clock_service -> trader.risk.memory_store (l.45)\n    trader.risk.memory_store -> trader.risk.native_paper (l.2308)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.admin.ctl.entry is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.admin.ctl.entry -> trader.admin.ctl.risk (l.14)\n    trader.admin.ctl.risk -> trader.admin.ctl.risk_wiring (l.1046)\n    trader.admin.ctl.risk_wiring -> trader.admin.ctl.virtual_account (l.44)\n    trader.admin.ctl.virtual_account -> trader.risk.engine (l.65)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.admin.ctl.exchange is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.admin.ctl.exchange -> trader.admin.ctl.real_wiring (l.131)\n    trader.admin.ctl.real_wiring -> trader.admin.ctl.clock_service (l.55)\n    trader.admin.ctl.clock_service -> trader.risk.memory_store (l.45)\n    trader.risk.memory_store -> trader.risk.native_paper (l.2308)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.admin.ctl.market is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.admin.ctl.market -> trader.admin.ctl.market_wiring (l.99)\n    trader.admin.ctl.market_wiring -> trader.admin.ctl.market_source (l.38)\n    trader.admin.ctl.market_source -> trader.risk.inputs (l.33)\n    trader.risk.inputs -> trader.risk.engine (l.159, l.1587)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.admin.ctl.market_history is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.admin.ctl.market_history -> trader.admin.ctl.market_wiring (l.56)\n    trader.admin.ctl.market_wiring -> trader.admin.ctl.market_source (l.38)\n    trader.admin.ctl.market_source -> trader.risk.inputs (l.33)\n    trader.risk.inputs -> trader.risk.engine (l.159, l.1587)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.admin.ctl.market_observe is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.admin.ctl.market_observe -> trader.admin.ctl.market_wiring (l.48)\n    trader.admin.ctl.market_wiring -> trader.admin.ctl.market_source (l.38)\n    trader.admin.ctl.market_source -> trader.risk.inputs (l.33)\n    trader.risk.inputs -> trader.risk.engine (l.159, l.1587)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.admin.ctl.market_plan is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.admin.ctl.market_plan -> trader.admin.ctl.market_wiring (l.42)\n    trader.admin.ctl.market_wiring -> trader.admin.ctl.market_source (l.38)\n    trader.admin.ctl.market_source -> trader.risk.inputs (l.33)\n    trader.risk.inputs -> trader.risk.engine (l.159, l.1587)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.admin.ctl.market_real_wiring is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.admin.ctl.market_real_wiring -> trader.admin.ctl.market_source (l.58)\n    trader.admin.ctl.market_source -> trader.risk.inputs (l.33)\n    trader.risk.inputs -> trader.risk.engine (l.159, l.1587)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.admin.ctl.market_source is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.admin.ctl.market_source -> trader.risk.inputs (l.33)\n    trader.risk.inputs -> trader.risk.engine (l.159, l.1587)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.admin.ctl.market_wiring is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.admin.ctl.market_wiring -> trader.admin.ctl.market_source (l.38)\n    trader.admin.ctl.market_source -> trader.risk.inputs (l.33)\n    trader.risk.inputs -> trader.risk.engine (l.159, l.1587)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.admin.ctl.paper_clock_binding is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.admin.ctl.paper_clock_binding -> trader.risk.native_paper (l.14)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.admin.ctl.real_wiring is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.admin.ctl.real_wiring -> trader.admin.ctl.clock_service (l.55)\n    trader.admin.ctl.clock_service -> trader.risk.memory_store (l.45)\n    trader.risk.memory_store -> trader.risk.native_paper (l.2308)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.admin.ctl.risk is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.admin.ctl.risk -> trader.admin.ctl.risk_wiring (l.1046)\n    trader.admin.ctl.risk_wiring -> trader.admin.ctl.virtual_account (l.44)\n    trader.admin.ctl.virtual_account -> trader.risk.engine (l.65)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.admin.ctl.risk_render is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.admin.ctl.risk_render -> trader.admin.ctl.risk_wiring (l.38)\n    trader.admin.ctl.risk_wiring -> trader.admin.ctl.virtual_account (l.44)\n    trader.admin.ctl.virtual_account -> trader.risk.engine (l.65)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.admin.ctl.risk_wiring is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.admin.ctl.risk_wiring -> trader.admin.ctl.virtual_account (l.44)\n    trader.admin.ctl.virtual_account -> trader.risk.engine (l.65)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.admin.ctl.virtual_account is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.admin.ctl.virtual_account -> trader.risk.engine (l.65)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.admin.native_configuration is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.admin.native_configuration -> trader.risk.memory_store (l.27)\n    trader.risk.memory_store -> trader.risk.native_paper (l.2308)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.execution.engine is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.execution.engine -> trader.execution.oms (l.79)\n    trader.execution.oms -> trader.store.repos.risk_publication (l.26)\n    trader.store.repos.risk_publication -> trader.risk.memory_store (l.45)\n    trader.risk.memory_store -> trader.risk.native_paper (l.2308)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.execution.oms is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.execution.oms -> trader.store.repos.risk_publication (l.26)\n    trader.store.repos.risk_publication -> trader.risk.memory_store (l.45)\n    trader.risk.memory_store -> trader.risk.native_paper (l.2308)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.execution.tools is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.execution.tools -> trader.execution.engine (l.53)\n    trader.execution.engine -> trader.execution.oms (l.79)\n    trader.execution.oms -> trader.store.repos.risk_publication (l.26)\n    trader.store.repos.risk_publication -> trader.risk.memory_store (l.45)\n    trader.risk.memory_store -> trader.risk.native_paper (l.2308)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.risk.commit_admission is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.risk.commit_admission -> trader.risk.memory_store (l.54)\n    trader.risk.memory_store -> trader.risk.native_paper (l.2308)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.risk.durable_repository is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.risk.durable_repository -> trader.risk.memory_store (l.25)\n    trader.risk.memory_store -> trader.risk.native_paper (l.2308)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.risk.durable_state is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.risk.durable_state -> trader.risk.memory_store (l.40)\n    trader.risk.memory_store -> trader.risk.native_paper (l.2308)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.risk.engine is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.risk.inputs is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.risk.inputs -> trader.risk.engine (l.159, l.1587)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.risk.market_source is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.risk.market_source -> trader.risk.memory_store (l.69, l.320, l.349, l.395, l.476, l.566, l.621)\n    trader.risk.memory_store -> trader.risk.native_paper (l.2308)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.risk.memory_store is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.risk.memory_store -> trader.risk.native_paper (l.2308)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.risk.native_paper is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.risk.paper_config is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.risk.paper_config -> trader.risk.native_paper (l.107, l.360, l.1454, l.1574, l.1644, l.1692)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.risk.paper_guard is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.risk.paper_guard -> trader.risk.paper_config (l.37)\n    trader.risk.paper_config -> trader.risk.native_paper (l.107, l.360, l.1454, l.1574, l.1644, l.1692)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.risk.paper_leverage is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.risk.paper_leverage -> trader.risk.inputs (l.45)\n    trader.risk.inputs -> trader.risk.engine (l.159, l.1587)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.risk.paper_prepared is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.risk.paper_protection is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.risk.paper_protection -> trader.risk.native_paper (l.22, l.102)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.risk.portfolio is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.risk.portfolio -> trader.risk.inputs (l.13)\n    trader.risk.inputs -> trader.risk.engine (l.159, l.1587)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.risk.prepared is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.risk.prepared -> trader.risk.memory_store (l.18)\n    trader.risk.memory_store -> trader.risk.native_paper (l.2308)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.risk.presend_recheck is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.risk.presend_recheck -> trader.risk.memory_store (l.7, l.13)\n    trader.risk.memory_store -> trader.risk.native_paper (l.2308)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.risk.resume is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.risk.resume -> trader.risk.inputs (l.36)\n    trader.risk.inputs -> trader.risk.engine (l.159, l.1587)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.risk.settlement is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.risk.settlement -> trader.risk.inputs (l.14)\n    trader.risk.inputs -> trader.risk.engine (l.159, l.1587)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.risk.slices is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.risk.slices -> trader.risk.memory_store (l.30)\n    trader.risk.memory_store -> trader.risk.native_paper (l.2308)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.risk.virtual_account is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.risk.virtual_account -> trader.risk.memory_store (l.38, l.164, l.206, l.279)\n    trader.risk.memory_store -> trader.risk.native_paper (l.2308)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.store.journal_db is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.store.journal_db -> trader.store.repos.order_machine (l.28)\n    trader.store.repos.order_machine -> trader.risk.memory_store (l.24)\n    trader.risk.memory_store -> trader.risk.native_paper (l.2308)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.store.repos.admin is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.store.repos.admin -> trader.store.repos.risk_publication (l.14, l.15)\n    trader.store.repos.risk_publication -> trader.risk.memory_store (l.45)\n    trader.risk.memory_store -> trader.risk.native_paper (l.2308)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.store.repos.amendments is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.store.repos.amendments -> trader.store.journal_db (l.16)\n    trader.store.journal_db -> trader.store.repos.order_machine (l.28)\n    trader.store.repos.order_machine -> trader.risk.memory_store (l.24)\n    trader.risk.memory_store -> trader.risk.native_paper (l.2308)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.store.repos.execution is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.store.repos.execution -> trader.store.repos.risk_publication (l.64, l.969)\n    trader.store.repos.risk_publication -> trader.risk.memory_store (l.45)\n    trader.risk.memory_store -> trader.risk.native_paper (l.2308)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.store.repos.order_machine is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.store.repos.order_machine -> trader.risk.memory_store (l.24)\n    trader.risk.memory_store -> trader.risk.native_paper (l.2308)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.store.repos.paper is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.store.repos.paper -> trader.risk.native_paper (l.49, l.193)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.store.repos.paper_protection is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.store.repos.paper_protection -> trader.store.repos.paper (l.79, l.1871, l.2134)\n    trader.store.repos.paper -> trader.risk.native_paper (l.49, l.193)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.store.repos.paper_risk is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.store.repos.paper_risk -> trader.risk.native_paper (l.29)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.store.repos.recon_runtime is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.store.repos.recon_runtime -> trader.store.repos.order_machine (l.31)\n    trader.store.repos.order_machine -> trader.risk.memory_store (l.24)\n    trader.risk.memory_store -> trader.risk.native_paper (l.2308)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.store.repos.risk_publication is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.store.repos.risk_publication -> trader.risk.memory_store (l.45)\n    trader.risk.memory_store -> trader.risk.native_paper (l.2308)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\ntrader.store.runtime is not allowed to import trader.adapters.binance.trade_endpoints:\n\n-   trader.store.runtime -> trader.store.repos.paper (l.27)\n    trader.store.repos.paper -> trader.risk.native_paper (l.49, l.193)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\nP5 E0 / AMENDMENT5: only trader.sys.service composes the private request builders and user stream; engines, ctl, preflight, market data and paper never reach them. The independent frontier test rejects any uncovered new core module.\n\nAR-P-05: simulation and paper never reach Binance or a database\n---------------------------------------------------------------\n\ntrader.adapters.paper is not allowed to import sqlite3:\n\n-   trader.adapters.paper.venue -> trader.risk.native_paper (l.24)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.store.writer_thread (l.231)\n    trader.store.writer_thread -> sqlite3 (l.11)\n\n\ntrader.adapters.paper is not allowed to import trader.adapters.binance:\n\n-   trader.adapters.paper.venue -> trader.risk.native_paper (l.24)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)\n    trader.risk.paper_prepared -> trader.risk.engine (l.48)\n    trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)\n    trader.sys.service.paper_financial_source -> trader.sys.service.paper_protection (l.234)\n    trader.sys.service.paper_protection -> trader.adapters.binance.trade_endpoints (l.15)\n\n\nP5 E0 / C-07 / C-28: SimExchange and PaperVenue use injected repositories and no Binance adapter or database library, directly or indirectly.\n\nLINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "fbdaedd0d017798ce7f1a635cb3502eff6dc57313ac75fd8fba90f8d876d367d"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "0e1e05d22787ae3c85a18f97df2c231d9653d17486f54a4ae7e2dc806bf638cf"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}\n').returncode
+=========================== short test summary info ============================
+FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+1 failed, 484 passed in 241.15s (0:04:01)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T03:53:29.387975+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 257540, "steps": {"snapshot": {"exit": 0, "seconds": 29.5, "tail": "{\"files\": 3048, \"directories\": 215, \"skipped\": 0}", "files": 3048, "directories": 215, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 244.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 484}, "deselected": 0, "failures": [{"id": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract", "kind": "failed", "fingerprint": "93a7eb39accd39d3f89cc937114ad40c3ccbb770cc9e699110c4b90b927dd251", "lines": ["E   AssertionError: IMPORT_LINTER_ORIGINS {\"tests.architecture.rules.vault_crypto\": \"/work/tests/architecture/rules/vault_crypto.py\", \"trader\": \"/work/src/trader/__init__.py\", \"trader_ctl\": \"/work/src/trader_ctl/__init__.py\", \"trader_dash\": \"/work/src/trader_dash/__init__.py\", \"trader_domain\": \"/work/src/trader_domain/__init__.py\", \"trader_harness\": \"/work/src/trader_harness/__init__.py\", \"trader_", "E", "E     ---------", "E     Contracts", "E     ---------", "E", "E     Analyzed 885 files, 9644 dependencies.", "E     --------------------------------------", "E", "E     AR-R-01: satellite processes never import the process core KEPT", "E     AR-R-01: satellite processes do not import each other KEPT", "E     AR-D-01: trader_domain (L0) imports no other project package KEPT", "E     SW-4: shim, harness, lab and the shared domain never import a database library KEPT", "E     AR-B-01: satellite processes and the shared domain hold no credentials KEPT", "E     AR-R-01: engines never import adapters BROKEN", "E     AR-R-01: SQL lives in the store package only KEPT", "E     AR-B-01: credential backends stay within the admin package KEPT", "E     AR-D-01: core sub-packages form no import cycle BROKEN", "E     AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT", "E     AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT", "E     AR-D-06: only the transport package speaks WebSocket KEPT", "E     AR-T-03: keyring is not used anywhere (CRED-04) KEPT", "E     AR-P-04: the risk engine imports no other core package and no satellite BROKEN", "E     AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT", "E     AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT", "E     AR-MV: the four venue adapters do not import each other KEPT", "E     AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT", "E     AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT", "E     AR-SB-01: the safe box imports no trader package KEPT", "E     AR-SB-02: no trader package imports the safe box KEPT", "E     AR-SB-03: outside the safe box nothing signs, seals or mails KEPT", "E     AR-B-01: cipher and KDF primitives stay in admin KEPT", "E     AR-P-05: dispatch and emergency never reach durable services or engines KEPT", "E     AR-P-05: protection and reconciliation never call the risk engine KEPT", "E     AR-P-05: only the service composes the private Binance faces BROKEN", "E     AR-P-05: simulation and paper never reach Binance or a database BROKEN", "E     AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT", "E     AR-B-10: the Core brain stays within its declared import boundary KEPT", "E     AR-P-10: intelligence imports only its own package and L0 ports KEPT", "E     AR-P-10: plans import only their own package and L0 ports KEPT", "E     AR-P-10: only the service composes intelligence and plans KEPT", "E", "E     Contracts: 27 kept, 5 broken.", "E", "E", "E     ----------------", "E     Broken contracts", "E     ----------------", "E", "E     AR-R-01: engines never import adapters", "E     --------------------------------------", "E", "E     trader.execution is not allowed to import trader.adapters:", "E", "E     -   trader.execution.oms -> trader.store.repos.order_machine (l.24)", "E         trader.store.repos.order_machine -> trader.risk.memory_store (l.24)", "E         trader.risk.memory_store -> trader.risk.paper_config (l.62)", "E         trader.risk.paper_config -> trader.risk.native_paper (l.107, l.360, l.1454, l.1574, l.1644, l.1692)", "E         trader.risk.native_paper -> trader.risk.inputs (l.156, l.4234)", "E         trader.risk.inputs -> trader.risk.engine (l.159, l.1587)", "E         trader.risk.engine -> trader.sys.service.paper_recovery (l.1124)", "E         trader.sys.service.paper_recovery -> trader.adapters.paper.venue (l.70)", "E", "E     -   trader.execution.oms -> trader.store.repos.risk_publication (l.26)", "E         trader.store.repos.risk_publication -> trader.risk.memory_store (l.45)", "E         trader.risk.memory_store -> trader.risk.native_paper (l.2308)", "E         trader.risk.native_paper -> trader.risk.paper_prepared (l.160, l.2984, l.3056, l.3214, l.3279, l.3828, l.3839, l.4183, l.4350)", "E         trader.risk.paper_prepared -> trader.risk.engine (l.48)", "E         trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)", "E         trader.sys.service.paper_financial_source -> trader.adapters.paper.wire (l.32)", "E", "E", "E     trader.risk is not allowed to import trader.adapters:", "E", "E     -   trader.risk.engine -> trader.sys.service.paper_financial_source (l.1123)", "E         trader.sys.service.paper_financial_source -> trader.adapters.paper.wire (l.32)", "E", "E     -   trader.risk.engine -> trader.sys.service.paper_recovery (l.1124)", "E         trader.sys.service.paper_recovery -> trader.adapters.paper.venue (l.70)", "E"]}], "skips": {}, "skip_ids": {}}}}}

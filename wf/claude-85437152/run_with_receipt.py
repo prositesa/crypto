@@ -14,6 +14,7 @@ import json
 import os
 import re
 import shlex
+import stat
 import subprocess
 import sys
 import time
@@ -42,6 +43,13 @@ NATIVE_CASE_QUALIFICATIONS = {
     "p6-native-engine-prerequisite": "DIAGNOSTIC_NOT_QUALIFYING",
 }
 
+
+
+BROWSER_CASE = "portal-claude"
+BROWSER_QUALIFICATION = "PORTAL_BROWSER_CALLBACKS_ONLY"
+BROWSER_NODE = "tests/browser/portal_claude.py::test_real_chromium_claude_callbacks"
+BROWSER_PROFILE = "deps/profiles/portal-browser-amd64.json"
+BROWSER_DOCKERFILE = "scripts/linux-browser-runner.Dockerfile"
 
 class ReceiptRefusedError(RuntimeError):
     """A refusal before any linux_gate child has been launched."""
@@ -327,6 +335,175 @@ def native_case_args(label: str, case: str) -> list[str]:
     ]
 
 
+
+def browser_case_args(label: str, case: str) -> list[str]:
+    if case != BROWSER_CASE:
+        raise ReceiptRefusedError("BROWSER_CASE: unknown closed browser case")
+    return ["pytest", "--leg", "B", "--label", label, "--", BROWSER_NODE]
+
+
+def browser_case_source(wt: Path) -> dict[str, Any]:
+    """The exact public, tracked inputs already held by the frozen-source receipt."""
+    inputs = (BROWSER_PROFILE, BROWSER_DOCKERFILE, BROWSER_NODE.partition("::")[0])
+    tracked = git(wt, "ls-files", "-s", "--", *inputs).stdout.splitlines()
+    if len(tracked) != len(inputs) or any(not line.startswith("100") for line in tracked):
+        raise ReceiptRefusedError(
+            "BROWSER_CASE: expected tracked regular profile, Dockerfile and test"
+        )
+    try:
+        blobs = {}
+        for relative in inputs:
+            path = wt / relative
+            if path.is_symlink() or path.is_junction() or not path.resolve().is_relative_to(wt):
+                raise ReceiptRefusedError("BROWSER_CASE: linked source input refused")
+            blobs[relative] = path.read_bytes()
+        profile = json.loads(blobs[BROWSER_PROFILE])
+        hashes = {relative: hashlib.sha256(body).hexdigest() for relative, body in blobs.items()}
+        if (
+            profile["schema"] != "trader.linux-gate.portal-browser-amd64.v1"
+            or profile["platform"] != "linux/amd64"
+            or profile["source"]["dockerfile"] != {
+                "path": BROWSER_DOCKERFILE, "sha256": hashes[BROWSER_DOCKERFILE],
+            }
+        ):
+            raise ReceiptRefusedError("BROWSER_CASE: profile source or platform differs")
+        binary_paths = {
+            "/usr/lib/chromium/chromium",
+            "/usr/lib/chromium/chrome-sandbox",
+            "/usr/bin/certutil",
+        }
+        packages = {row["name"]: row["version"] for row in profile["packages"]}
+        if (
+            re.fullmatch(r"sha256:[a-f0-9]{64}", profile["parent"]["id"]) is None
+            or set(profile["binaries"]) != binary_paths
+            or len(packages) != profile["package_count"]
+        ):
+            raise ReceiptRefusedError("BROWSER_CASE: invalid parent or package closure")
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        raise ReceiptRefusedError("BROWSER_CASE: frozen source inputs unavailable") from error
+    return {
+        "source_inputs_sha256": hashes,
+        "portal_browser_expected": {
+            "parent_id": profile["parent"]["id"],
+            "profile_sha256": hashes[BROWSER_PROFILE],
+            "binaries": profile["binaries"],
+            "packages": packages,
+        },
+    }
+
+
+def _browser_summary(wt: Path, label: str) -> Path | None:
+    directory = wt / ".cache/linux-gate" / label
+    summaries = list(directory.glob("run-*/summary.json"))
+    if len(summaries) != 1:
+        return None
+    summary = summaries[0]
+    parts = (directory.parent.parent, directory.parent, directory, summary.parent, summary)
+    if (
+        any(path.is_symlink() or path.is_junction() for path in parts)
+        or not summary.resolve().is_relative_to(wt)
+        or not stat.S_ISREG(summary.lstat().st_mode)
+        or summary.lstat().st_nlink != 1
+    ):
+        return None
+    return summary
+
+
+def _browser_report_matches(
+    verdict: str, label: str, lines: list[str], step: dict[str, Any]
+) -> bool:
+    report = step.get("report")
+    if not isinstance(report, dict):
+        return False
+    exit_status = report.get("exit_status")
+    outcomes = report.get("outcomes")
+    failures = report.get("failures")
+    if (
+        type(exit_status) is not int or step.get("exit") != exit_status
+        or not isinstance(outcomes, dict)
+        or any(type(count) is not int for count in outcomes.values())
+        or not isinstance(failures, list)
+        or type(report.get("deselected")) is not int or report["deselected"] != 0
+        or report.get("skips") != {} or report.get("skip_ids") != {}
+    ):
+        return False
+    if verdict == "GREEN":
+        return (
+            lines[-1] == f"GREEN {label}: pytest-B"
+            and exit_status == 0 and outcomes == {"passed": 1} and failures == []
+        )
+    if exit_status != 1 or not failures or any(
+        not isinstance(failure, dict)
+        or failure.get("id") != BROWSER_NODE
+        or failure.get("kind") not in ("failed", "error")
+        for failure in failures
+    ):
+        return False
+    kinds = [failure["kind"] for failure in failures]
+    exact_counts = outcomes == {kind: kinds.count(kind) for kind in set(kinds)}
+    if verdict == "INFRA":
+        return (
+            exact_counts and lines[-1].startswith(f"RED {label}: infrastructure ")
+            and any(
+                isinstance(line, str) and "BrowserInfrastructureError: PORTAL_BROWSER_INFRA" in line
+                for failure in failures
+                for line in failure.get("lines", ())
+            )
+        )
+    return (
+        exact_counts and lines[-1].startswith(f"RED {label}: pytest-B:")
+        and kinds.count("failed") == 1
+    )
+
+
+def browser_case_terminal(wt: Path, label: str, run: dict[str, Any]) -> dict[str, Any]:
+    unproven = {"verdict": "UNKNOWN", "proven": False, "qualification": "UNQUALIFIED"}
+    lines = run.get("result_lines", [])
+    child_pid = run.get("child_pid")
+    if (
+        type(child_pid) is not int or child_pid <= 0
+        or len(lines) != 1
+        or run.get("state") != "TERMINAL"
+        or run.get("identity") != "PROVEN_CLEAN_AND_UNCHANGED"
+        or not unchanged(run["before"], run["after"])
+    ):
+        return unproven
+    try:
+        path = _browser_summary(wt, label)
+        if path is None:
+            return unproven
+        raw = path.read_bytes()
+        summary = json.loads(raw)
+        verdict = {0: "GREEN", 1: "RED", 3: "INFRA"}.get(run["exit"])
+        browser = summary["portal_browser"]
+        tag, image_id = browser["tag"], browser["id"]
+        held = {key: value for key, value in browser.items() if key not in {"tag", "id"}}
+        expected = run["scope"]["portal_browser_expected"]
+        if (
+            verdict is None
+            or summary["label"] != label
+            or summary["head"] != run["before"]["head"]
+            or summary["verdict"] != verdict
+            or summary.get("machine") != "x86_64"
+            or re.fullmatch(r"trader-linux-browser-test:[a-f0-9]{12}", tag) is None
+            or re.fullmatch(r"sha256:[a-f0-9]{64}", image_id) is None
+            or image_id == expected["parent_id"]
+            or held != expected
+            or not _browser_report_matches(verdict, label, lines, summary["steps"]["pytest-B"])
+        ):
+            return unproven
+    except (OSError, KeyError, TypeError, ValueError, AttributeError):
+        return unproven
+    return {
+        "verdict": verdict,
+        "proven": True,
+        "qualification": BROWSER_QUALIFICATION if verdict == "GREEN" else "UNQUALIFIED",
+        "summary_member": f"linux-gate/{path.parent.name}/summary.json",
+        "summary_sha256": hashlib.sha256(raw).hexdigest(),
+        "portal_browser": browser,
+    }
+
+
 def native_batch_plan(wt: Path, output: str, manifest: dict[str, Any], *, revision: str | None = None) -> dict[str, Any]:
     """Validate the approved final native batch as a union, never a partial qualification.
 
@@ -462,6 +639,7 @@ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/
     batch_part: int | None = None,
     final_delta: dict[str, Any] | None = None,
     native_case: str | None = None,
+    browser_case: str | None = None,
 ) -> tuple[int, dict[str, Any]]:
     """Run one child to terminal; interrupted/uncertain children retain their marker and lock."""
     valid_label(label)
@@ -496,6 +674,24 @@ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/
             )
         if present(CANON / ".cache/linux-gate" / label):
             raise ReceiptRefusedError("LABEL_USED: preserve previous native case logs")
+    browser_source = None
+    if browser_case is not None:
+        if (
+            args != browser_case_args(label, browser_case)
+            or diagnostic or native_case is not None or native_batch is not None
+            or batch_part is not None or final_delta is not None
+            or expected is None or pre is None or delta is None
+            or re.fullmatch(r"[0-9a-f]{40}", delta) is None
+            or pre.args != [sys.executable, "-I", str(PREGATE), str(wt), "--base", delta]
+        ):
+            raise ReceiptRefusedError(
+                "BROWSER_CASE: exact frozen full pre-gate and isolated B/x86 argv required"
+            )
+        if present(wt / ".cache/linux-gate" / label):
+            raise ReceiptRefusedError("LABEL_USED: preserve previous browser case logs")
+        browser_source = browser_case_source(wt)
+    elif BROWSER_NODE in args:
+        raise ReceiptRefusedError("BROWSER_CASE: an explicit browser case is required")
     scope = None
     if args and args[0] in ("pytest", "router-pytest") and not diagnostic:
         leg = "B" if native_case is not None else command_leg(args)
@@ -531,6 +727,18 @@ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/
                 "pytest_leg_accepted": False,
                 "phase_accepted": False,
             }
+        elif browser_source is not None:
+            scope = {
+                "base": against,
+                "leg": "B",
+                "target": "x86",
+                "browser_case": browser_case,
+                "node": BROWSER_NODE,
+                "qualification": BROWSER_QUALIFICATION,
+                "pytest_leg_accepted": False,
+                "phase_accepted": False,
+                **browser_source,
+            }
         elif final_delta is not None:
             if native_batch is not None or expected is None:
                 raise ReceiptRefusedError("FINAL_DELTA: explicit original frozen/pre-gate context required")
@@ -560,7 +768,7 @@ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/
         else:
             required, plan = scope_plan(wt, pre.stdout, leg, native=native)
             checked_scope(args, required, native=native)
-        if native_case is None:
+        if native_case is None and browser_source is None:
             scope = {
                 "base": against,
                 "delta": delta is not None,
@@ -649,6 +857,8 @@ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/
         result_lines=lines,
         identity="PROVEN_CLEAN_AND_UNCHANGED" if proven else "IDENTITY_UNPROVEN",
     )
+    if browser_source is not None:
+        record["browser_case_result"] = browser_case_terminal(wt, label, record)
     for path in (local, receipt_path):
         write_json(path, record)
     mark.unlink()
@@ -661,6 +871,8 @@ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/
     if code and errors:
         sys.stdout.write(errors[-1500:])
     print("RECEIPT", record["identity"], before["head"][:9], label)
+    if browser_source is not None:
+        return (code if record["browser_case_result"]["proven"] else 3), record
     return (code or (0 if proven and lines and lines[-1].startswith("GREEN ") else 3)), record
 
 

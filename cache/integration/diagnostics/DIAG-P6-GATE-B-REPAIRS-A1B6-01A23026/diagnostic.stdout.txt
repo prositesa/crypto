@@ -1,0 +1,10 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/scaffold/test_linux_gate_precondition.py tests/unit/scaffold/test_linux_trade_portal_control.py::test_native_fixture_imports_from_exact_declared_export_without_rest_dataset tests/architecture/test_tripwires.py::test_default_https_and_market_relay_grants_keep_actual_network_boundaries tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions
+........................................................................ [ 38%]
+........................................................................ [ 76%]
+.............................................                            [100%]
+189 passed in 18.95s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T04:13:01.000800+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 152364, "steps": {"snapshot": {"exit": 0, "seconds": 73.9, "tail": "{\"files\": 3085, \"directories\": 211, \"skipped\": 0}", "files": 3085, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 3.8, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 21.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 189}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P6-GATE-B-REPAIRS-A1B6-01A23026: pytest-B

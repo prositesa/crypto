@@ -1,0 +1,76 @@
+{
+ "label": "DIAG-P9-DAILYPOOL-609F-WINDOW-XB",
+ "head": "609fcbc6080c9191666b745db8f1c5e14260e592",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_daily_pool_original.py::test_complete_daily_batch_beats_later_publication_of_older_v1_payloads"
+ ],
+ "started_utc": "2026-12-02T03:39:00.894571+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 115156,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 87.2,
+   "tail": "{\"files\": 3046, \"directories\": 215, \"skipped\": 0}",
+   "files": 3046,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 14.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_daily_pool_original.py::test_complete_daily_batch_beats_later_publication_of_older_v1_payloads",
+      "kind": "failed",
+      "fingerprint": "fee5f9d591ce3e174d75845ed9285ca2d88da15ac915e2dd45e641723b9940f6",
+      "lines": [
+       "E   AssertionError: assert {'pool_shares': (Decimal('0.25'),), 'weight_asof': 1792001200001, 'global_calibration_asof': 1792001200001} == {'pool_shares': (Decimal('0.4'),), 'weight_asof': 1792024200000, 'global_calibration_asof': 1792024200000}",
+       "E",
+       "E     Differing items:",
+       "E     {'weight_asof': 1792001200001} != {'weight_asof': 1792024200000}",
+       "E     {'global_calibration_asof': 1792001200001} != {'global_calibration_asof': 1792024200000}",
+       "E     {'pool_shares': (Decimal('0.25'),)} != {'pool_shares': (Decimal('0.4'),)}",
+       "E",
+       "E     Full diff:",
+       "E       {",
+       "E           'pool_shares': (",
+       "E     -         Decimal('0.4'),",
+       "E     ?                    ^",
+       "E     +         Decimal('0.25'),",
+       "E     ?                    ^^",
+       "E           ),",
+       "E     -     'weight_asof': 1792024200000,",
+       "E     ?                         ^^     ^",
+       "E     +     'weight_asof': 1792001200001,",
+       "E     ?                         ^^     ^",
+       "E     -     'global_calibration_asof': 1792024200000,",
+       "E     ?                                     ^^     ^",
+       "E     +     'global_calibration_asof': 1792001200001,",
+       "E     ?                                     ^^     ^",
+       "E       }"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

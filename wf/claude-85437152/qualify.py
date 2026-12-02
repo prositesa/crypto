@@ -3,6 +3,7 @@
 
 qualify.py SOURCE LABEL --leg A|B [--target x86|test|test2|test3] [--base SHA]
 qualify.py SOURCE LABEL --leg B --diagnostic -- tests/PATH::NODE
+qualify.py SOURCE LABEL --leg B --target x86 --browser-case portal-claude [--base SHA]
 qualify.py SOURCE LABEL --leg B --target test3 --native-batch READY-MANIFEST.json
 qualify.py SOURCE LABEL --leg B --target test2|test3 --native-case CASE [--focused-proof LABEL ...]
 qualify.py ORIGINAL_FROZEN NEW_LABEL --leg A|B --target test|test2|test3 --recover-native ORIGINAL_LABEL
@@ -67,11 +68,27 @@ def options(argv: list[str] | None = None) -> argparse.Namespace:
         help="one closed native component on its assigned target",
     )
     parser.add_argument("--focused-proof", action="append", default=[], metavar="LABEL", help="same-head x86 focused qualification for the approved vendor install")
+    parser.add_argument(
+        "--browser-case", choices=(receipt.BROWSER_CASE,),
+        help="one exact Linux x86 B browser callback component after the full pre-gate",
+    )
     values = list(sys.argv[1:] if argv is None else argv)
     split = values.index("--") if "--" in values else len(values)
     args = parser.parse_args(values[:split])
     args.selectors = values[split + 1 :]
     receipt.valid_label(args.label)
+    if args.browser_case is not None and (
+        args.leg != "B" or args.target != "x86" or split != len(values)
+        or args.diagnostic or args.show_passing_output or args.router_reason
+        or args.native_case or args.native_batch or args.join_native_batch or args.focused_proof
+        or args.final_delta or args.join_final_delta
+        or args.recover_native or args.admit_native_recovery
+    ):
+        parser.error(
+            "browser case requires an isolated x86 B invocation without manual selectors"
+        )
+    if receipt.BROWSER_NODE in args.selectors:
+        parser.error("the browser node requires --browser-case portal-claude")
     if args.admit_native_recovery:
         receipt.valid_label(args.admit_native_recovery)
         if (
@@ -209,10 +226,12 @@ def collected_logs(root: Path, prefix: str, *, omit_courier_payloads: bool = Fal
     return files
 
 
-def archive_logs(
+# Native and browser summary checks share the original archive owner.
+def archive_logs(  # noqa: C901, PLR0912, PLR0913
     output: Path, frozen: Path, label: str, member_labels: list[str] | None = None,
     *, native_logs: Path | None = None, native_summary_sha256: str | None = None,
     include_receipts: bool = True,
+    browser_summary: tuple[str, str] | None = None,
 ) -> tuple[Path, str]:
     """Reuse the finish_run/consolidation byte-readback and source-recheck discipline."""
     files = collected_logs(output, "workflow")
@@ -240,6 +259,8 @@ def archive_logs(
         before.get(f"native-case/{native_logs.name}/summary.json") != native_summary_sha256
     ):
         raise RuntimeError("native summary changed after terminal validation")
+    if browser_summary is not None and before.get(browser_summary[0]) != browser_summary[1]:
+        raise RuntimeError("browser summary changed after terminal validation")
     with zipfile.ZipFile(destination, "x", compression=zipfile.ZIP_DEFLATED) as saved:
         for name, path in files.items():
             saved.write(path, name)
@@ -1371,6 +1392,8 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
         )
     ):
         raise receipt.ReceiptRefusedError("LABEL_USED: preserve previous native case evidence")
+    if args.browser_case is not None:
+        require_unused_browser_label(output, args.label)
     output.mkdir(parents=True, exist_ok=False)  # A used label never overwrites/replays evidence.
     diagnostic_case = args.native_case in {"p6-native-capabilities", "p6-native-engine-prerequisite"}
     if args.diagnostic and not diagnostic_case:
@@ -1414,6 +1437,13 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
         )
         if diagnostic_case:
             data["router_reason"] = args.router_reason
+    if args.browser_case is not None:
+        data.update(
+            browser_case=args.browser_case,
+            qualification="UNQUALIFIED",
+            pytest_leg_accepted=False,
+            phase_accepted=False,
+        )
     receipt.write_json(output / "source.json", data)
     created, can_remove, code = False, False, 3
     try:
@@ -1456,6 +1486,8 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
                     if not any(line.startswith("PREGATE GREEN ") for line in pre.stdout.splitlines()):
                         raise RuntimeError("missing official pre-gate GREEN marker")
                     code, can_remove = native_case(frozen, args, before, pre, base, output, native_logs, data)
+                elif args.browser_case is not None:
+                    code, can_remove = browser_case(frozen, args, before, pre, base, output, data)
                 else:
                     code, can_remove = focused_leg(frozen, args, before, pre, base, output, data)
         data["after"] = receipt.ident(frozen)
@@ -1486,16 +1518,24 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
             data["identity_error"] = str(exc)
             can_remove = False
     receipt.write_json(output / "source.json", data)
+    browser_proof = data.get("browser_child_result", {})
     try:
         labels = [args.label + "-" + p["name"] for p in data.get("native_batch_plan", {}).get("parts", []) if receipt.present(frozen / ".cache/linux-gate" / (args.label + "-" + p["name"]) / "receipt.json")]
         if data.get("final_delta_tools"):
             labels.append(data["final_delta_tools"]["label"])
         native_run_dir = native_logs / data["native_run"] if native_logs is not None and "native_run" in data else None
+        browser_summary = (
+            (browser_proof["summary_member"], browser_proof["summary_sha256"])
+            if browser_proof.get("proven") else None
+        )
         archive, digest = archive_logs(
             output, frozen, args.label, labels,
             native_logs=native_run_dir,
             native_summary_sha256=data.get("native_summary_sha256"),
-            include_receipts=native_logs is None or data["leg_launched"] is True,
+            include_receipts=(
+                data["leg_launched"] is True or (native_logs is None and args.browser_case is None)
+            ),
+            **({"browser_summary": browser_summary} if browser_summary is not None else {}),
         )
         data.update(archive=str(archive), archive_sha256=digest)
         if created and can_remove:
@@ -1515,11 +1555,80 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
             data["status"] = "DIAGNOSTIC_PRESERVATION_UNPROVEN"
         elif native_logs is not None:
             data["status"] = "NATIVE_CASE_PRESERVATION_UNPROVEN"
+        elif args.browser_case is not None:
+            data["status"] = "BROWSER_CASE_PRESERVATION_UNPROVEN"
         code = 3
+    if browser_proof:
+        if data["status"] == "BROWSER_CASE_PRESERVING" and data.get("worktree_removed") is True:
+            data.update(
+                status={"GREEN": "GREEN", "RED": "RED", "INFRA": "UNQUALIFIED"}[
+                    browser_proof["verdict"]
+                ],
+                qualification=browser_proof["qualification"],
+                browser_case_result=browser_proof,
+            )
+        else:
+            data["browser_case_result"] = {
+                "verdict": "UNKNOWN", "proven": False, "qualification": "UNQUALIFIED",
+            }
+            code = 3
     data["exit"] = code
     receipt.write_json(output / "result.json", data)
     print(json.dumps(data))
     return code
+
+
+def require_unused_browser_label(output: Path, label: str) -> None:
+    """Refuse a previously allocated browser label before creating workflow files."""
+    integration = CANON / ".cache/integration"
+    receipts = integration / "receipts"
+    if any(
+        receipt.present(path) for path in (
+            output,
+            integration / "frozen" / label,
+            integration / "run-logs" / f"{label}.zip",
+            integration / "diagnostics" / label,
+            CANON / ".cache/linux-gate" / label,
+        )
+    ):
+        raise receipt.ReceiptRefusedError("LABEL_USED: preserve previous browser case evidence")
+    if receipt.present(receipts):
+        if receipts.is_symlink() or receipts.is_junction():
+            raise receipt.ReceiptRefusedError("BROWSER_CASE: linked receipt namespace refused")
+        prefix = label.casefold() + "."
+        if any(path.name.casefold().startswith(prefix) for path in receipts.iterdir()):
+            raise receipt.ReceiptRefusedError("LABEL_USED: preserve previous browser case receipts")
+
+
+def browser_case(
+    frozen: Path,
+    args: argparse.Namespace,
+    before: dict[str, Any],
+    pre: subprocess.CompletedProcess[str],
+    base: str,
+    output: Path,
+    data: dict[str, Any],
+) -> tuple[int, bool]:
+    """One browser callback proof, under the original frozen receipt owner."""
+    data.update(status="BROWSER_CASE_RUNNING", leg_launched="POSSIBLE_UNTIL_RECEIPT")
+    receipt.write_json(output / "source.json", data)
+    code, run = receipt.run_receipted(
+        frozen, args.label, receipt.browser_case_args(args.label, args.browser_case),
+        delta=base, pre=pre, expected=before, browser_case=args.browser_case,
+    )
+    proof = run["browser_case_result"]
+    status = (
+        "BROWSER_CASE_PRESERVING" if proof["proven"]
+        else "BROWSER_CASE_TERMINALITY_OR_IDENTITY_UNPROVEN"
+    )
+    data.update(
+        status=status,
+        browser_child_result=proof,
+        receipt=str(CANON / ".cache/integration/receipts" / f"{args.label}.json"),
+        gate_exit=run["exit"],
+        leg_launched=run["child_pid"] is not None,
+    )
+    return code, proof["proven"] is True
 
 
 def focused_leg(frozen: Path, args: argparse.Namespace, before: dict[str, Any], pre: subprocess.CompletedProcess[str], base: str, output: Path, data: dict[str, Any]) -> tuple[int, bool]:

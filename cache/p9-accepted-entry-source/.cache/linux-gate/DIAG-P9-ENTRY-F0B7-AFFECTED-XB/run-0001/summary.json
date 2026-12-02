@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-ENTRY-F0B7-AFFECTED-XB",
+ "head": "f0b7273cd750f20e433fd9eb396afd6b0e50f4fb",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-02T03:15:05.675265+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 197632,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 83.0,
+   "tail": "{\"files\": 3058, \"directories\": 211, \"skipped\": 0}",
+   "files": 3058,
+   "directories": 211,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 30.3,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 49
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

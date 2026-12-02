@@ -1,0 +1,56 @@
+{
+ "label": "DIAG-P9-DAILYPOOL-BB4B-SELECTION-XB",
+ "head": "bb4b3dc1db7811e3a3277d4c0601b7a236f8ce2d",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_scores.py::test_a_control_holds_and_its_mutant_turns_it_red[pool-reader-lookup]"
+ ],
+ "started_utc": "2026-12-02T03:53:26.592359+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 116652,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 35.5,
+   "tail": "{\"files\": 3047, \"directories\": 215, \"skipped\": 0}",
+   "files": 3047,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 59.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 26
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_scores.py::test_a_control_holds_and_its_mutant_turns_it_red[pool-reader-lookup]",
+      "kind": "failed",
+      "fingerprint": "974c8fa8c6a5c4a4b470ca1778b386f4ab654e8becda065fd7fb8451684b53a2",
+      "lines": [
+       "E   AssertionError: assert 41 == (41 - 1)",
+       "E    +  where 41 = len([Expr(value=Constant(value='B8 actual journal-to-pool consumer over original durable inputs.\\n\\nA START/v2 captures its human pool policy. Its hash-linked prefix owns the\\npersisted weight/calibration snapshots; later snapshots and current settings\\ncannot change replay. A historical START/v1 remains HOLD. This consumer fits no\\nweights, manufactures no empty history, and gr",
+       "E    +  and   41 = len([Expr(value=Constant(value='B8 actual journal-to-pool consumer over original durable inputs.\\n\\nA START/v2 captures its human pool policy. Its hash-linked prefix owns the\\npersisted weight/calibration snapshots; later snapshots and current settings\\ncannot change replay. A historical START/v1 remains HOLD. This consumer fits no\\nweights, manufactures no empty history, and gr",
+       "E    +    where [Expr(value=Constant(value='B8 actual journal-to-pool consumer over original durable inputs.\\n\\nA START/v2 captures its human pool policy. Its hash-linked prefix owns the\\npersisted weight/calibration snapshots; later snapshots and current settings\\ncannot change replay. A historical START/v1 remains HOLD. This consumer fits no\\nweights, manufactures no empty history, and grants no"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

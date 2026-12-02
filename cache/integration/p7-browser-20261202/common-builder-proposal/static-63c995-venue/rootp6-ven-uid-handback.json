@@ -1,0 +1,300 @@
+{
+  "status": "READY_BOUNDED_P6_HANDBACK_STATIC_C0_RUNTIME_OPEN",
+  "scope": "Handback to Root for relay; candidate content, exact existing pointers, and measured limits. No applied P6 change, new archives, campaign, or other evidence scope.",
+  "venue": {
+    "before": "63c9954b407249d0e845d81a7ca3ada3162defe0",
+    "released_implementation": "48f1686564eb0ad1850f4a9f9d1fcfd0cc38b70c",
+    "composed": "c1d986626bf77afde70916f7acb8aeb5b7621b3d",
+    "running_selected_source": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
+    "p6_local_observed_snapshot": {
+      "ref": "refs/remotes/origin/codex/p6-join-preview-01a23026",
+      "commit": "08d722be6c1222e729cf25bb2351b9be8f1bc396",
+      "how_to_compose": "Port only the three content hunks plus exact registry/tests against current owner context. Preserve newer Source/Writer/current identity/deadline/capture/clock; no wholesale copies."
+    },
+    "git_file_pins": {
+      "src/trader/sys/service/recon_runtime.py": {
+        "before": {
+          "git_blob": "4f1fcff0a46733bba320facc4beac3dbcd18ad1a",
+          "sha256": "96f2b95dd5f6f8698df814155b8f4865e7dc987eb1d9d243f162f234bc42e380",
+          "bytes": 96872
+        },
+        "after": {
+          "git_blob": "550456e9cfc7adde7c8abe7dc2343567fb3aee9c",
+          "sha256": "1553f4c4fbcb2a500f8b8e31d8f20cac76b9a7580922d95b3b861c631216e900",
+          "bytes": 97027
+        },
+        "c1d_raw_equals_after": true,
+        "7083_raw_equals_after": true,
+        "p6_local_snapshot": {
+          "git_blob": "2f7d6b8a5116c23bf2b2a8a3d64840650b21974c",
+          "sha256": "a8a009aee1d2c9ad0f90d381b657f5ebb667840d885eb465fa608a9b0ec582e1"
+        }
+      },
+      "src/trader_domain/recovered_primary.py": {
+        "before": {
+          "git_blob": "4b5b57048de7bc810e60242a7676b9fc6a9142d1",
+          "sha256": "65c10030f95d2c48e33011d3f1a555adcdb8df92906d4193e4a13b455c6d151c",
+          "bytes": 17383
+        },
+        "after": {
+          "git_blob": "a095792c1a2db937f95251f5fc57035a324bd138",
+          "sha256": "ac6c2bb33a110654a20317f7fa937fe149c7ecf05a9ccc04efc962789d536da7",
+          "bytes": 17548
+        },
+        "c1d_raw_equals_after": true,
+        "7083_raw_equals_after": true,
+        "p6_local_snapshot": {
+          "git_blob": "4b5b57048de7bc810e60242a7676b9fc6a9142d1",
+          "sha256": "65c10030f95d2c48e33011d3f1a555adcdb8df92906d4193e4a13b455c6d151c"
+        }
+      },
+      "tests/architecture/test_venue_static.py": {
+        "before": {
+          "git_blob": "25d8abdf4434ce3dd6886874879bc17bc8f86765",
+          "sha256": "d37d6ce03016a6486061fd6011f7bcbae6b74ec85cc518ab2ed71fababa9933a",
+          "bytes": 72056
+        },
+        "after": {
+          "git_blob": "04ff50aab4cb77aedf9b999749b3651464ea1b5f",
+          "sha256": "c8d1c9a938cacf9d73c1fed1ae6f724a5f16b9ab2c80cccec4e95552ed46e14c",
+          "bytes": 72860
+        },
+        "c1d_raw_equals_after": true,
+        "7083_raw_equals_after": true,
+        "p6_local_snapshot": {
+          "git_blob": "25d8abdf4434ce3dd6886874879bc17bc8f86765",
+          "sha256": "d37d6ce03016a6486061fd6011f7bcbae6b74ec85cc518ab2ed71fababa9933a"
+        }
+      },
+      "tests/unit/recon/test_primary_recovery.py": {
+        "before": {
+          "git_blob": "12f6ddca32a2251a4414125d872a2337ed2e1158",
+          "sha256": "ac9b67da2866a10a048aae6f819c983cc06fa44099b0e68123a42aaa532a661c",
+          "bytes": 4944
+        },
+        "after": {
+          "git_blob": "34ff68c6dabc235b9f3d60c5354d7637920c9734",
+          "sha256": "aa9c163dc0a3f54699deca76a80a9429211e02ef11eac1f8f26fa33d1b528944",
+          "bytes": 8668
+        },
+        "c1d_raw_equals_after": true,
+        "7083_raw_equals_after": true,
+        "p6_local_snapshot": {
+          "git_blob": "12f6ddca32a2251a4414125d872a2337ed2e1158",
+          "sha256": "ac9b67da2866a10a048aae6f819c983cc06fa44099b0e68123a42aaa532a661c"
+        }
+      }
+    },
+    "existing_patch": {
+      "path": ".cache/integration/p7-browser-20261202/common-builder-proposal/static-63c995-venue/venue-recovery.patch",
+      "bytes": 13086,
+      "sha256": "d658d6cf10b6d1bb4bbbe3905c5753b530b4c20965a86577c464dc7352f48be6",
+      "matches_exact_git_diff_raw": true,
+      "committed_scoped_git_diff_sha256": "d658d6cf10b6d1bb4bbbe3905c5753b530b4c20965a86577c464dc7352f48be6"
+    },
+    "function_hunks": [
+      {
+        "path": "src/trader/sys/service/recon_runtime.py",
+        "symbol": "NativeLocalStateSource.observe_account_positions",
+        "before_lines": [
+          1350,
+          1460
+        ],
+        "after_lines": [
+          1350,
+          1463
+        ],
+        "p6_local_snapshot_lines": [
+          1928,
+          2081
+        ],
+        "handback": "After original reception/ownership checks, keep no effect outside LIVE Binance, validate reader.scope.segment before existing USD_M branch. Preserve all subsequent reads, retention, writer and deadline logic."
+      },
+      {
+        "path": "src/trader_domain/recovered_primary.py",
+        "symbol": "RecoveredAccountProtection.covers",
+        "before_lines": [
+          62,
+          90
+        ],
+        "after_lines": [
+          62,
+          92
+        ],
+        "p6_local_snapshot_lines": [
+          62,
+          90
+        ],
+        "handback": "At entry return False on non-Binance, validate position.scope.segment before existing USD_M branch. Same order scope/key/family, sign, quantity and price protections."
+      },
+      {
+        "path": "src/trader_domain/recovered_primary.py",
+        "symbol": "_recover",
+        "before_lines": [
+          332,
+          445
+        ],
+        "after_lines": [
+          334,
+          447
+        ],
+        "p6_local_snapshot_lines": [
+          332,
+          445
+        ],
+        "handback": "Only the selector uses the total quantity-unit table; inverse quantity / sum(quantity / price) and linear sum(quantity * price) / quantity remain byte-identical exact Fraction arithmetic."
+      }
+    ],
+    "registry_rows": [
+      [
+        "src/trader/sys/service/recon_runtime.py",
+        "NativeLocalStateSource.observe_account_positions"
+      ],
+      [
+        "src/trader_domain/recovered_primary.py",
+        "RecoveredAccountProtection.covers"
+      ]
+    ],
+    "registry_limits": "RECOVERY_GUARDED_BRANCHES is unioned with actual VEN scanner; historical prior-19 expectations subtract exactly that group. Existing scanner/causal checks unchanged; generic _recover has no registry exemption.",
+    "direct_typed_controls": [
+      "tests/unit/recon/test_primary_recovery.py::test_recovered_native_fills_use_the_listing_quantity_unit[linear-contract]",
+      "tests/unit/recon/test_primary_recovery.py::test_recovered_native_fills_use_the_listing_quantity_unit[inverse-contract]"
+    ],
+    "direct_test_oracle": "Actual unequal fills q=1@60000 and q=2@30000, independently pinned averages 40000 for OKX_SWAP linear, 36000 for COIN_M inverse; full order/position/fill joins across native typed scope and rejects incorrect average or executed inventory. No enabling other instructions/venues.",
+    "review": "Integrated independent C0 recorded in docs/evidence/phase-7/report.md:563\u2013574. Static report passes compile/Ruff/format/normal-import mypy changed4. Separate added 5th native-test transitive graph retains prior test_shell.py:892 optional-mark RED.",
+    "static_proof": {
+      "path": ".cache/integration/p7-browser-20261202/common-builder-proposal/static-63c995-venue/venue-recovery.json",
+      "bytes": 4036,
+      "sha256": "ba059da07d812d396d0c42b6ea0d99de718e0793e87840a5c5970e71d578933b"
+    },
+    "runtime_status": {
+      "original_common": "QUAL-P7-COMMON-46F-XB at 46fbaa276c17cfdb3eafb24f4a56584941f48a55 RED, 3742 pass/4 fail/one approved skip; old unlisted/unguarded VEN is a distinct pre-fix source. Archive pin 3c23012cd40b6a794d17ebe0d97de9fe999d1326db4feb2c6a8523e6bebd4dac per report.md:524\u2013537.",
+      "current_7083": "Selected B held in RUNNING status per canonical continuation/selected association. No terminal VEN/runtime proof attached.",
+      "c1d": "Original PREGATE_RED, no Linux launched on c1d; historical pre-gate evidence is not execution.",
+      "credit": "Static/C0 only for current bounded handback. No current passed VEN/Linux/native/phase qualification."
+    }
+  },
+  "uid": {
+    "diagnostic": {
+      "status": "COMPILED_CACHE_ONLY_UNAPPLIED",
+      "path": "scripts/linux_uid_peer_fixture.py",
+      "original": {
+        "sha256": "fc1b78869586e32829f1d4b3fff023e2274d24f8933f17d941192f31eff00ec9",
+        "git_blob": "85dec956c5c231f48a9642ca1e2ac68c510a3731"
+      },
+      "candidate_sha256": "aa3fa879d1193a1cd1c0bcc4cadafbc7b4e8161c82f005aacce88643ee58452c",
+      "patch": {
+        "path": ".cache/integration/p7-components-20261201/uid-peer-control-ack-proposal/source.patch",
+        "bytes": 1711,
+        "sha256": "35f9dbb9cdee0a306d8fc2fd1fb76387bf627073633e664f36566424887b1420"
+      },
+      "manifest": {
+        "path": ".cache/integration/p7-components-20261201/uid-peer-control-ack-proposal/manifest.json",
+        "bytes": 4152,
+        "sha256": "29993ce992c05f97f46d685b2d73f849bdf4c1da03967afdec1f4a85f62c402b"
+      },
+      "semantics": "Bounded note at the original ready ACK receive/validation only; complete-frame count, known PID, fixed error type/errno. Original exception identity, timeout, framing, cleanup and state unchanged. No controls or runtime executed on candidate."
+    },
+    "evidence": {
+      "original_4d": {
+        "head": "4d557b50c8877b9fb0f4e526abec401102fe177e",
+        "test": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]",
+        "status": "BASELINE_RED_before_mutant",
+        "failure_site": "Sender.ready \u2192 _receive \u2192 _exact(stream,4) receive, before accept/Admission",
+        "fact": "TimeoutError with no complete ACK message; 0\u20133 header bytes possible. Broker or child cause UNKNOWN.",
+        "junit": {
+          "path": ".cache/integration/p7-components-20261201/uid-peer-control-ack-proposal/original-h5-before.junit.xml",
+          "bytes": 2006,
+          "sha256": "669b9cd004e9b8c7228e17a2ff0b52796763241541f5673a0cc5c829bac82aaf"
+        },
+        "observation": {
+          "path": ".cache/integration/p7-components-20261201/uid-peer-control-ack-proposal/original-h5-before-observation.json",
+          "bytes": 989,
+          "sha256": "ba85008faa15a5499035c7f32ef016d14e303d79a0f3885da8e77835ac6f4e4f"
+        }
+      },
+      "7083_selected_controller": {
+        "head": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
+        "association": {
+          "path": ".cache/integration/p7-components-20261201/gate-si5-05-7083-observed-junit/association.json",
+          "bytes": 4384,
+          "sha256": "796b853f8e15900d61d05541a82417da4c456d7c647d6c141df036022a208629"
+        },
+        "trio": {
+          "after": {
+            "status": "PASSED",
+            "file": {
+              "path": ".cache/integration/p7-components-20261201/gate-si5-05-7083-observed-junit/after.junit.xml",
+              "bytes": 383,
+              "sha256": "6a801a9cc606bcf05fe560e14d592d0610301e46e7cc8edcd1823ca504034ceb"
+            }
+          },
+          "before": {
+            "status": "PASSED",
+            "file": {
+              "path": ".cache/integration/p7-components-20261201/gate-si5-05-7083-observed-junit/before.junit.xml",
+              "bytes": 383,
+              "sha256": "fc85299d20deb3117f9d79ca9b5b50339b0e2ffbda0daf6c4fc0682b6c4403e9"
+            }
+          },
+          "mutant": {
+            "status": "CALL_DID_NOT_RAISE",
+            "file": {
+              "path": ".cache/integration/p7-components-20261201/gate-si5-05-7083-observed-junit/mutant.junit.xml",
+              "bytes": 1146,
+              "sha256": "084f476655bb18a74adf9fbeb59ae195a4e232ddf51bf73cc1b5e6cfe68a161b"
+            }
+          }
+        },
+        "same_8_input_proofs": {
+          "pyproject.toml": {
+            "sha256": "156237e9e200fd2580e03f8cb0e28fa21b860cf2b74ec4190810485c205f9bf3",
+            "git_blob": "61be488717f8790b1043a7e55e549284bb12ff05",
+            "bytes": 41911
+          },
+          "scripts/linux_uid_peer_fixture.py": {
+            "sha256": "fc1b78869586e32829f1d4b3fff023e2274d24f8933f17d941192f31eff00ec9",
+            "git_blob": "85dec956c5c231f48a9642ca1e2ac68c510a3731",
+            "bytes": 36890
+          },
+          "src/trader_safebox/gate/admission.py": {
+            "sha256": "0d1b1b087d97a09b8c789b58dd370f2a01d74a3572806336b42a6b169b2320ef",
+            "git_blob": "4e6d2a9c2e1e5daf9f8fea7b28bc2e01d270ec8c",
+            "bytes": 14000
+          },
+          "tests/hardening/h5/catalogue.py": {
+            "sha256": "0f443e4334db8a8c6f3fd52be065a0079d3a4baa6d1536cd220f6b2430062739",
+            "git_blob": "051b96e570697e37e53d0393618d47aaaad84690",
+            "bytes": 14323
+          },
+          "tests/hardening/h5/rows/gate.json": {
+            "sha256": "725cad6e16d2579a5d4933319078b85b9985b31e2b83cdb8be3d7eb030443740",
+            "git_blob": "8af181c67a5692cbd297ee6e9b39f8e219e57088",
+            "bytes": 101881
+          },
+          "tests/hardening/h5/runner.py": {
+            "sha256": "ae6d905e989124b283159186c399d28e578a19e40b58380f4f034cb1ba83b06d",
+            "git_blob": "4e57aea305028845807bd696377cc414516a7cdf",
+            "bytes": 18865
+          },
+          "tests/hardening/h5/test_mutation_round.py": {
+            "sha256": "7b527a551be9ebbbc00a5029ab5b1ccbe48362434c4364b8fd1bbd1c74d92bb6",
+            "git_blob": "07611e4b05388987fca80a0865e3c639fa77848e",
+            "bytes": 4901
+          },
+          "tests/safebox/gate/test_admission.py": {
+            "sha256": "391764dad3c7b93b8064c219d2c099fe86a1280812cb9fee5e8ab4ec2212cbf0",
+            "git_blob": "db0b8ea0f04046c8ff0bcfbbd6b3b1efe912f0d4",
+            "bytes": 10325
+          }
+        },
+        "outer_identity_and_qualification": "Pending in selected association; unchanged input evidence and selected trio do not qualify the inactive candidate or establish a historical cause."
+      },
+      "new_root_uid_before_body": {
+        "status": "CAUSAL_UNKNOWN_DISTINCT_REPORTED_RESULT",
+        "limits": "The newer Root UID-before-body failure has no same-site ACK/receiver examination in this packet. Do not label it Sender delay, original historical retry, or match to the 4d ACK timeout. No runtime/deadline change follows."
+      }
+    }
+  },
+  "actions": "Existing safe source and selected evidence only. No source, Git, process, jobs, lock, runner, qualification, tool or external messages changed."
+}

@@ -1,0 +1,750 @@
+"use strict";
+
+(() => {
+  const PROVIDERS = Object.freeze({
+    codex_cli: "Codex",
+    claude_cli: "Claude",
+    agy_cli: "Gemini · agy",
+    grok_cli: "Grok",
+    copilot_cli: "GitHub Copilot",
+    kimi_cli: "Kimi",
+  });
+  const PAIR_ROUTE = "/api/v1/devices/pair";
+  const BRAINS_ROUTE = "/api/v1/brains/";
+  const SHA256 = /^[a-f0-9]{64}$/;
+  const ACCOUNT_ID = /^acc_[0-9A-HJKMNP-TV-Z]{26}$/;
+  const CSRF = /^[A-Za-z0-9_-]{43}$/;
+  const FRAME_BYTES = 256 * 1024;
+  const SSE_FRAME_BYTES = FRAME_BYTES + 64;
+  const PAGE_ROWS = 128;
+  const state = {
+    provider: "codex_cli", account: "", view: null, csrf: null,
+    busy: false, controller: null, disableTarget: null,
+  };
+  const byId = (id) => document.getElementById(id);
+  const elements = Object.fromEntries([
+    "provider-select", "account-select", "provider-search", "provider-grid", "refresh",
+    "notice", "account-count", "account-count-note", "active-account", "view-time",
+    "models", "account-list", "account-page", "signin-state", "next-page", "disable-open",
+    "write-help", "device-state", "pair-form", "pair-code", "pair-submit", "disable-dialog",
+    "disable-form", "disable-provider", "disable-confirm", "disable-cancel", "disable-submit",
+  ].map((id) => [id, byId(id)]));
+
+  class RequestRefused extends Error {
+    constructor(status = 0) {
+      super("PORTAL_REQUEST_UNCONFIRMED");
+      this.status = status;
+    }
+  }
+  class PageRevisionChanged extends RequestRefused {}
+
+  function sha256(value) {
+    return typeof value === "string" && SHA256.test(value);
+  }
+
+  function accountId(value) {
+    return typeof value === "string" && ACCOUNT_ID.test(value);
+  }
+
+  function text(value) {
+    return typeof value === "string" ? value : "غير معلوم";
+  }
+
+  function node(tag, content, className = "") {
+    const element = document.createElement(tag);
+    element.textContent = content;
+    if (className) element.className = className;
+    return element;
+  }
+
+  function notice(message, warning = false) {
+    elements.notice.textContent = message;
+    elements.notice.classList.toggle("warning", warning);
+  }
+
+  function controls() {
+    const busy = state.busy;
+    elements["provider-grid"].setAttribute("aria-busy", String(busy));
+    for (const id of ["provider-select", "refresh", "pair-submit", "pair-code", "disable-submit"]) {
+      elements[id].disabled = busy;
+    }
+    for (const tile of elements["provider-grid"].querySelectorAll("button")) tile.disabled = busy;
+    elements["account-select"].disabled = busy || !state.view;
+    elements["next-page"].disabled = busy || !state.view?.nextAfter || Boolean(state.account);
+    elements["disable-open"].disabled = busy || !state.view || !state.csrf;
+    elements["write-help"].textContent = state.csrf
+      ? "طلب التعطيل يتطلب تأكيدك ويستخدم العرض المقروء حاليًا."
+      : "القراءة متاحة للجهاز المقترن. لإجراء تغييرات، أقرنه في الصفحة الحالية.";
+  }
+
+  function clearPrivate() {
+    state.view = null;
+    state.disableTarget = null;
+    elements["account-count"].textContent = "—";
+    elements["account-count-note"].textContent = "البيانات غير معروضة";
+    elements["active-account"].textContent = "غير معلوم";
+    elements["view-time"].textContent = "لم يُحدّث";
+    elements["signin-state"].textContent = "حالة الدخول غير معلومة";
+    elements.models.replaceChildren(node("p", "النماذج المهيّأة غير معروضة.", "muted"));
+    elements["account-list"].replaceChildren(node("p", "لا تتوفر حسابات مقروءة حاليًا.", "empty-copy"));
+    elements["account-page"].textContent = "لم تُقرأ الحسابات.";
+    elements["account-select"].replaceChildren(new Option("كل الحسابات في الصفحة", ""));
+    for (const tile of elements["provider-grid"].querySelectorAll("button")) {
+      tile.querySelector(".provider-caption").textContent = "لم يُقرأ الآن";
+    }
+    controls();
+  }
+
+  function selectProvider(provider) {
+    if (typeof provider !== "string" || !Object.hasOwn(PROVIDERS, provider)) throw new RequestRefused();
+    state.provider = provider;
+    state.account = "";
+    elements["provider-select"].value = provider;
+    for (const tile of elements["provider-grid"].querySelectorAll("button")) {
+      const selected = tile.dataset.provider === provider;
+      tile.classList.toggle("selected", selected);
+      tile.setAttribute("aria-pressed", String(selected));
+    }
+    clearPrivate();
+  }
+
+  let scalarTail = Promise.resolve();
+  function jsonRequest(path, method = "GET", body = null, signal = state.controller?.signal, exact = false) {
+    const pending = scalarTail.then(() => jsonRequestNow(path, method, body, signal, exact));
+    scalarTail = pending.catch(() => {});
+    return pending;
+  }
+
+  async function jsonRequestNow(path, method, body, signal, exact) {
+    const headers = { Accept: "application/json" };
+    if (method === "POST") headers["Content-Type"] = "application/json";
+    if (method === "POST" && path !== PAIR_ROUTE) {
+      if (!state.csrf) throw new RequestRefused(403);
+      headers["X-Trader-CSRF"] = state.csrf;
+    }
+    const response = await fetch(path, {
+      method, headers, body, credentials: "same-origin", cache: "no-store",
+      redirect: "error", signal,
+    });
+    const pageChanged = exact && method === "GET" && path.startsWith("/api/v1/market/symbols?")
+      && response.status === 409;
+    if (!response.ok && !pageChanged) throw new RequestRefused(response.status);
+    if (response.headers.get("content-type")?.split(";", 1)[0].trim() !== "application/json") {
+      throw new RequestRefused();
+    }
+    if (!response.body) throw new RequestRefused();
+    const reader = response.body.getReader();
+    const chunks = [];
+    let length = 0;
+    try {
+      while (true) {
+        const part = await reader.read();
+        if (part.done) break;
+        length += part.value.byteLength;
+        if (length > FRAME_BYTES) throw new RequestRefused();
+        chunks.push(part.value);
+      }
+    } finally {
+      try { await reader.cancel(); } catch { /* Preserve the original request failure. */ }
+      reader.releaseLock();
+    }
+    const bytes = new Uint8Array(length);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    const value = exact ? exactMarketJson(text) : JSON.parse(text);
+    if (pageChanged) {
+      if (value?.code === "MARKET_PAGE_CHANGED" && Object.keys(value).length === 1) {
+        throw new PageRevisionChanged(409);
+      }
+      throw new RequestRefused(409);
+    }
+    return value;
+  }
+
+  function privateView(value) {
+    if (!value || value.schema_version !== 1 || value.provider_id !== state.provider
+        || value.dispatch_capability !== "UNVERIFIED" || !sha256(value.journal_tip)
+        || !value.settings || !sha256(value.settings.sha256)
+        || !Array.isArray(value.accounts) || value.accounts.length > PAGE_ROWS
+        || !value.models || !Number.isInteger(value.total_accounts) || value.total_accounts < 0
+        || (value.active !== null && !accountId(value.active?.account_id))
+        || (value.signin !== null && typeof value.signin?.state !== "string")
+        || (value.next_after_account_id !== null
+          && !accountId(value.next_after_account_id))) throw new RequestRefused();
+    for (const role of ["forecaster", "advisor", "final"]) {
+      if (value.models[role] !== null && typeof value.models[role] !== "string") throw new RequestRefused();
+    }
+    for (const account of value.accounts) {
+      if (!account || account.provider_id !== state.provider || !accountId(account.account_id)
+          || !account.terms || account.identity?.email_state !== "UNKNOWN"
+          || account.identity?.reason !== "NO_OBSERVATION"
+          || (account.plan !== null && typeof account.plan !== "string")
+          || (account.removed_utc_ns !== null && typeof account.removed_utc_ns !== "number")
+          || (account.last_state !== null && typeof account.last_state?.display !== "string")) {
+        throw new RequestRefused();
+      }
+    }
+    // Retain only fields this read-only display consumes. Challenge material is not retained.
+    return {
+      accounts: value.accounts, total: value.total_accounts, models: value.models,
+      active: value.active?.account_id ?? null, settingsSha: value.settings.sha256,
+      journalTip: value.journal_tip, nextAfter: value.next_after_account_id,
+      asOf: value.as_of_utc_ns, signinState: value.signin?.state ?? null,
+    };
+  }
+
+  function count(value) {
+    return Number.isSafeInteger(value) && value >= 0
+      ? new Intl.NumberFormat("en-US").format(value) : "غير متاح";
+  }
+
+  function timeLabel(value) {
+    if (typeof value !== "number" || !Number.isFinite(value) || value < 0) return "وقت العرض غير متاح";
+    const date = new Date(Math.trunc(value / 1000000));
+    if (!Number.isFinite(date.getTime())) return "وقت العرض غير متاح";
+    return "وقت العرض: " + new Intl.DateTimeFormat("ar-SA-u-nu-latn", {
+      timeZone: "Asia/Riyadh", hour: "2-digit", minute: "2-digit", day: "numeric", month: "short",
+    }).format(date);
+  }
+
+  function render(view) {
+    elements["account-count"].textContent = count(view.total);
+    elements["account-count-note"].textContent = "من عرض المزوّد المحدد";
+    elements["active-account"].textContent = view.active ? "يوجد حساب مفعّل" : "لا يوجد";
+    elements["view-time"].textContent = timeLabel(view.asOf);
+    elements["signin-state"].textContent = view.signinState
+      ? "جلسة الدخول: " + text(view.signinState) : "لا توجد جلسة دخول معروضة";
+    const modelLabels = { forecaster: "التوقع", advisor: "المشورة", final: "القرار النهائي" };
+    elements.models.replaceChildren(...Object.entries(modelLabels).map(([key, label]) =>
+      node("span", label + ": " + (view.models[key] === null ? "غير مهيّأ" : text(view.models[key])), "model-label")));
+    const options = [new Option("كل الحسابات في الصفحة", "")];
+    const accounts = view.accounts.map((account) => {
+      const title = "حساب · " + account.account_id.slice(0, 8);
+      options.push(new Option(title, account.account_id));
+      const row = node("article", "", "account-row");
+      const heading = node("h3", title);
+      heading.dir = "auto";
+      const details = node("div", "", "account-meta");
+      details.append(node("span", "الخطة: " + (account.plan === null ? "غير مسجّلة" : text(account.plan))));
+      details.append(node("span", "حالة الشروط: " + text(account.terms.status)));
+      details.append(node("span", account.account_id === view.active ? "الحساب المفعّل" : "حساب مسجّل"));
+      if (account.removed_utc_ns !== null) details.append(node("span", "أُزيل الحساب"));
+      details.append(node("span", "آخر سجل: " + (account.last_state ? text(account.last_state.display) : "لا يوجد")));
+      row.append(heading, details, node("p", "الهوية الحالية غير معلومة؛ آخر سجل لا يثبت الجاهزية.", "muted small"));
+      return row;
+    });
+    elements["account-select"].replaceChildren(...options);
+    elements["account-select"].value = state.account;
+    elements["account-list"].replaceChildren(...(accounts.length ? accounts
+      : [node("p", "لا توجد حسابات في الصفحة المقروءة.", "empty-copy")]));
+    elements["account-page"].textContent = "الحسابات المعروضة: " + count(view.accounts.length)
+      + " · الإجمالي: " + count(view.total) + (view.nextAfter ? " · توجد صفحة تالية" : "");
+    for (const tile of elements["provider-grid"].querySelectorAll("button")) {
+      tile.querySelector(".provider-caption").textContent = tile.dataset.provider === state.provider
+        ? "قُرئ العرض · الجاهزية غير متحققة" : "لم يُقرأ الآن";
+    }
+    elements["device-state"].textContent = "قُبلت قراءة الجهاز الحالية";
+    controls();
+  }
+
+  async function loadView(next = false) {
+    const query = new URLSearchParams();
+    if (state.account) query.set("account_id", state.account);
+    if (next) {
+      if (!state.view?.nextAfter || state.account) throw new RequestRefused();
+      query.set("after_account_id", state.view.nextAfter);
+      query.set("expected_journal_tip", state.view.journalTip);
+    }
+    const suffix = query.size ? "?" + query.toString() : "";
+    const value = await jsonRequest(BRAINS_ROUTE + state.provider + suffix);
+    state.view = privateView(value);
+    render(state.view);
+  }
+
+  async function perform(action, mutation = false) {
+    if (state.busy) return;
+    state.busy = true;
+    state.controller = new AbortController();
+    controls();
+    notice("جارٍ تنفيذ الطلب…");
+    try {
+      await action();
+    } catch (error) {
+      clearPrivate();
+      if (error instanceof RequestRefused && (error.status === 401 || error.status === 403)) {
+        state.csrf = null;
+        elements["device-state"].textContent = "يلزم التحقق من الجهاز";
+        notice("تعذّر قبول الطلب. تحقّق من إقران هذا الجهاز وصلاحية وصوله.", true);
+      } else if (mutation) {
+        notice("لم تتأكد نتيجة الطلب. حدّث العرض قبل محاولة جديدة يدويًا.", true);
+      } else {
+        notice("البيانات غير متاحة الآن. لا توجد نتيجة بديلة محفوظة؛ يمكنك التحديث يدويًا.", true);
+      }
+    } finally {
+      state.controller.abort();
+      state.controller = null;
+      state.busy = false;
+      controls();
+    }
+  }
+
+  elements.refresh.addEventListener("click", () => perform(async () => {
+    await loadView();
+    notice("تمت قراءة العرض الخاص. جاهزية التنفيذ تبقى غير متحققة.");
+  }));
+  elements["provider-select"].addEventListener("change", (event) => {
+    selectProvider(event.target.value);
+    elements.refresh.click();
+  });
+  for (const tile of elements["provider-grid"].querySelectorAll("button")) {
+    tile.addEventListener("click", () => {
+      selectProvider(tile.dataset.provider);
+      elements.refresh.click();
+    });
+  }
+  elements["account-select"].addEventListener("change", (event) => {
+    state.account = event.target.value;
+    elements.refresh.click();
+  });
+  elements["next-page"].addEventListener("click", () => perform(async () => {
+    await loadView(true);
+    notice("تمت قراءة الصفحة التالية من المصدر نفسه.");
+  }));
+  elements["pair-form"].addEventListener("submit", (event) => {
+    event.preventDefault();
+    const body = JSON.stringify({ code: elements["pair-code"].value });
+    elements["pair-code"].value = "";
+    perform(async () => {
+      const reply = await jsonRequest(PAIR_ROUTE, "POST", body);
+      if (!reply || Object.keys(reply).length !== 1 || typeof reply.csrf !== "string"
+          || !CSRF.test(reply.csrf)) throw new RequestRefused();
+      state.csrf = reply.csrf;
+      await loadView();
+      notice("تم إقران الجهاز وقراءة العرض الخاص.");
+      window.dispatchEvent(new Event("portal-paired"));
+    }, true);
+  });
+  elements["disable-open"].addEventListener("click", () => {
+    if (!state.view || !state.csrf || state.busy) return;
+    state.disableTarget = Object.freeze({ provider: state.provider, sha: state.view.settingsSha });
+    elements["disable-provider"].textContent = PROVIDERS[state.provider];
+    elements["disable-confirm"].value = "";
+    elements["disable-dialog"].showModal();
+    elements["disable-confirm"].focus();
+  });
+  elements["disable-cancel"].addEventListener("click", () => elements["disable-dialog"].close());
+  elements["disable-form"].addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (elements["disable-confirm"].value !== "تعطيل") {
+      elements["disable-confirm"].setCustomValidity("اكتب تعطيل كما تظهر.");
+      elements["disable-confirm"].reportValidity();
+      return;
+    }
+    const target = state.disableTarget;
+    elements["disable-dialog"].close();
+    perform(async () => {
+      if (!target || target.provider !== state.provider || target.sha !== state.view?.settingsSha) {
+        throw new RequestRefused();
+      }
+      const reply = await jsonRequest(BRAINS_ROUTE + target.provider + "/disable", "POST",
+        JSON.stringify({ if_settings_sha256: target.sha }));
+      if (!reply || reply.v !== 2 || (reply.state !== "APPLIED" && reply.state !== "CURRENT")) {
+        throw new RequestRefused();
+      }
+      await loadView();
+      notice(reply.state === "CURRENT"
+        ? "التعطيل يطابق الإعدادات الحالية؛ لم يُسجّل تغيير جديد. حُدّث العرض، ولا يُستنتج توقف العمل الجاري من هذه النتيجة."
+        : "سُجّل طلب التعطيل وحُدّث العرض. لا يُستنتج توقف العمل الجاري من تسجيل الطلب.");
+    }, true);
+  });
+  elements["disable-confirm"].addEventListener("input", () => elements["disable-confirm"].setCustomValidity(""));
+  elements["provider-search"].addEventListener("input", (event) => {
+    const query = event.target.value.toLocaleLowerCase();
+    for (const tile of elements["provider-grid"].querySelectorAll("button")) {
+      tile.hidden = !PROVIDERS[tile.dataset.provider].toLocaleLowerCase().includes(query);
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      document.body.classList.remove("nav-collapsed");
+      byId("nav-toggle").setAttribute("aria-expanded", "true");
+      byId("nav-toggle").setAttribute("aria-label", "طي القائمة");
+      elements["provider-search"].focus();
+    }
+  });
+  byId("theme-toggle").addEventListener("click", (event) => {
+    const dark = document.documentElement.dataset.theme !== "dark";
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    event.currentTarget.setAttribute("aria-pressed", String(dark));
+    event.currentTarget.setAttribute("aria-label", dark ? "تشغيل الوضع الفاتح" : "تشغيل الوضع الداكن");
+  });
+  byId("nav-toggle").addEventListener("click", (event) => {
+    const collapsed = document.body.classList.toggle("nav-collapsed");
+    event.currentTarget.setAttribute("aria-expanded", String(!collapsed));
+    event.currentTarget.setAttribute("aria-label", collapsed ? "توسيع القائمة" : "طي القائمة");
+  });
+  const market = {
+    rows: new Map(), revision: null, selected: null, detail: null,
+    generation: 0, page: 0, stream: null, request: null, detailGeneration: 0,
+    dropped: null, rejected: null, reloading: null, reloadAgain: false, age: null, ageAt: null,
+  };
+  const trade = Object.fromEntries([
+    "connection", "notice", "symbol", "family", "last", "change", "mark", "funding", "interest",
+    "range", "volume", "quality", "age", "market-rows", "page", "list-state", "prev", "next",
+    "search", "filter", "refresh", "chart-state", "chart-line", "chart-from", "chart-to",
+    "book-state", "book-unit", "asks", "bids", "spread", "selection", "print-rows",
+  ].map((id) => [id, byId("trade-" + id)]));
+  const MARKET_ROWS = 100;
+  const SYMBOL = /^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$/;
+  const DECIMAL = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$/;
+  const FAMILIES = {
+    CRYPTO_PERPETUAL: "دائمة · أصول رقمية", TRADIFI_PERPETUAL: "دائمة · TradFi",
+    UNKNOWN: "غير مصنف",
+  };
+
+  function exactMarketJson(text) {
+    return JSON.parse(text, (_key, value, context) => {
+      if (typeof value === "number" && !Number.isSafeInteger(value)) {
+        // Without source-token support, an unsafe counter is explicitly unknown.
+        return context?.source && /^-?[0-9]+$/.test(context.source) ? BigInt(context.source) : null;
+      }
+      return value;
+    });
+  }
+  function natural(value) {
+    if (typeof value === "bigint") return value >= 0n ? value : null;
+    return Number.isSafeInteger(value) && value >= 0 ? BigInt(value) : null;
+  }
+  function decimal(value) { return typeof value === "string" && DECIMAL.test(value) ? value : "—"; }
+  function timeText(value) {
+    const number = natural(value);
+    if (number === null || number > 8640000000000000n) return "غير متاح";
+    return new Intl.DateTimeFormat("ar-SA", { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone: "UTC" }).format(new Date(Number(number)));
+  }
+  function changed(element, value, suffix = "") {
+    const text = decimal(value);
+    element.textContent = text === "—" ? text : text + suffix;
+    element.classList.toggle("trade-negative", text.startsWith("-"));
+    element.classList.toggle("trade-positive", text !== "—" && !text.startsWith("-") && !/^0(?:\.0+)?$/.test(text));
+  }
+  function emptyRow(columns, message) {
+    const row = node("tr", "");
+    const cell = node("td", message);
+    cell.colSpan = columns;
+    row.append(cell);
+    return row;
+  }
+  function stopMarketStream() { market.stream?.abort(); market.stream = null; }
+  function clearMarketDetail(message = "لم تُقرأ تفاصيل العقد.") {
+    market.detail = null;
+    market.age = market.ageAt = null;
+    for (const key of ["last", "change", "mark", "funding", "interest", "spread"]) {
+      trade[key].textContent = "—";
+      trade[key].classList.remove("trade-positive", "trade-negative");
+    }
+    trade.range.textContent = "أعلى / أدنى 24 ساعة: غير متاح";
+    trade.volume.textContent = "حجم 24 ساعة: غير متاح";
+    trade.quality.textContent = "حالة المصدر عند آخر قياس: غير متاحة";
+    trade.age.textContent = "عمر البيانات: غير متاح";
+    trade.selection.textContent = message;
+    trade["book-state"].textContent = "غير متاح";
+    trade.bids.replaceChildren(node("p", "لا توجد عروض شراء مقروءة.", "muted small"));
+    trade.asks.replaceChildren(node("p", "لا توجد عروض بيع مقروءة.", "muted small"));
+    trade["print-rows"].replaceChildren(emptyRow(4, "لا يوجد سجل تنفيذات مقروء."));
+    trade["chart-line"].setAttribute("d", "");
+    trade["chart-state"].textContent = "لا توجد شموع مقروءة.";
+    trade["chart-from"].textContent = trade["chart-to"].textContent = "—";
+  }
+  function marketUnavailable(error) {
+    market.generation += 1; market.detailGeneration += 1;
+    market.request?.abort(); market.request = null;
+    market.reloadAgain = false;
+    stopMarketStream();
+    market.rows.clear();
+    market.revision = null;
+    clearMarketDetail("البيانات غير متاحة");
+    renderMarkets();
+    trade.connection.textContent = "التحديث متوقف";
+    trade.refresh.disabled = false;
+    trade.notice.textContent = error?.status === 403
+      ? "يلزم إقران صالح لهذا الجهاز لقراءة السوق."
+      : "تعذّر تأكيد بيانات السوق. أعد التحديث لقراءة المصدر من جديد.";
+  }
+  let marketPaint = null;
+  function renderMarkets() {
+    if (marketPaint !== null) return;
+    marketPaint = window.requestAnimationFrame(() => { marketPaint = null; paintMarkets(); });
+  }
+  function paintMarkets() {
+    const query = trade.search.value.trim().toUpperCase();
+    const group = trade.filter.value;
+    const rows = [...market.rows.values()].filter((row) => row.record.symbol.toUpperCase().includes(query)
+      && (!group || row.verdict.family === group))
+      .sort((a, b) => a.record.symbol.localeCompare(b.record.symbol, "en"));
+    const pages = Math.max(1, Math.ceil(rows.length / MARKET_ROWS));
+    market.page = Math.min(market.page, pages - 1);
+    const shown = rows.slice(market.page * MARKET_ROWS, (market.page + 1) * MARKET_ROWS);
+    trade["market-rows"].replaceChildren(...shown.map((row) => {
+      const line = node("tr", "", row.record.symbol === market.selected ? "selected" : "");
+      const name = node("td", "");
+      const choose = node("button", row.record.symbol, "symbol-pick");
+      choose.type = "button"; choose.dir = "ltr";
+      choose.addEventListener("click", () => selectMarket(row.record.symbol));
+      name.append(choose);
+      const last = node("td", decimal(row.ticker24h?.ticker?.last_price)); last.dir = "ltr";
+      const change = node("td", ""); change.dir = "ltr";
+      changed(change, row.ticker24h?.ticker?.price_change_percent, "%");
+      line.append(name, last, change); return line;
+    }));
+    if (!shown.length) trade["market-rows"].append(emptyRow(3, "لا توجد عقود مقروءة تطابق البحث."));
+    trade.page.textContent = rows.length ? `${market.page + 1} / ${pages}` : "—";
+    trade.prev.disabled = market.page === 0;
+    trade.next.disabled = market.page + 1 >= pages;
+    trade["list-state"].textContent = market.rows.size
+      ? `${market.rows.size} عقد من المصدر · ${rows.length} يطابق التصفية`
+      : "لم تُقرأ قائمة عقود قابلة للتداول.";
+  }
+  function renderLevels(target, levels, side) {
+    target.replaceChildren(...levels.map((level) => {
+      const row = node("div", "", "trade-level " + side);
+      row.append(node("span", decimal(level[0])), node("span", decimal(level[1])));
+      return row;
+    }));
+    if (!levels.length) target.append(node("p", "لا توجد مستويات مقروءة.", "muted small"));
+  }
+  function renderChart(detail) {
+    const bars = [...detail.closed_candles, ...(detail.forming_candle ? [detail.forming_candle] : [])];
+    const samples = bars.map((bar) => ({ bar, value: Number(decimal(bar.close)), time: natural(bar.open_time_ms) }))
+      .filter((entry) => Number.isFinite(entry.value) && entry.time !== null);
+    if (!samples.length) {
+      trade["chart-line"].setAttribute("d", "");
+      trade["chart-state"].textContent = "لا توجد شموع مقروءة."; return;
+    }
+    const prices = samples.map((entry) => entry.value), low = Math.min(...prices), high = Math.max(...prices);
+    const span = high - low;
+    const start = samples[0].time, end = samples.at(-1).time;
+    let previous = null;
+    const path = samples.map((entry) => {
+      const x = end === start ? 400 : 20 + 760 * Number(entry.time - start) / Number(end - start);
+      const y = span === 0 ? 130 : 240 - 220 * (entry.value - low) / span;
+      const command = previous === null || entry.time - previous > 60000n ? "M" : "L";
+      previous = entry.time;
+      return `${command}${x.toFixed(2)} ${y.toFixed(2)}`;
+    }).join(" ");
+    trade["chart-line"].setAttribute("d", path);
+    trade["chart-state"].textContent = `${detail.closed_candles.length} شمعة مغلقة${detail.forming_candle ? " · شمعة قيد التشكّل" : ""}`;
+    trade["chart-from"].textContent = timeText(samples[0].bar.open_time_ms) + " UTC";
+    trade["chart-to"].textContent = timeText(samples.at(-1).bar.open_time_ms) + " UTC";
+  }
+  function renderDetail(detail) {
+    if (!detail || detail.record?.symbol !== market.selected || !Array.isArray(detail.closed_candles)
+      || detail.closed_candles.length > 120 || !Array.isArray(detail.recent_trades) || detail.recent_trades.length > 50
+      || !["SELECTED", "CAPACITY", "NOT_SELECTED"].includes(detail.selection)) throw new RequestRefused();
+    market.detail = detail;
+    const ticker = detail.ticker24h?.ticker;
+    trade.symbol.textContent = detail.record.symbol;
+    trade.family.textContent = FAMILIES[detail.verdict.family] ?? "غير مصنف";
+    trade.last.textContent = decimal(ticker?.last_price);
+    changed(trade.change, ticker?.price_change_percent, "%");
+    const mark = detail.snapshot?.mark;
+    trade.mark.textContent = `${decimal(mark?.mark)} / ${decimal(mark?.index)}`;
+    const next = natural(mark?.next_funding_ms), at = natural(mark?.event_ms);
+    trade.funding.textContent = `${decimal(mark?.funding_rate)} / ${next !== null && at !== null && next >= at ? String((next-at)/1000n) + "s" : "—"}`;
+    trade.interest.textContent = detail.open_interest ? `${decimal(detail.open_interest.interest.quantity)} ${detail.record.base_asset}` : "—";
+    trade.range.textContent = `أعلى / أدنى 24 ساعة: ${decimal(ticker?.high_price)} / ${decimal(ticker?.low_price)}`;
+    const volumeUnit = ticker?.volume_unit === "CONTRACT_BASE" ? "عقد" : detail.record.base_asset;
+    trade.volume.textContent = `حجم 24 ساعة: ${decimal(ticker?.volume)} ${volumeUnit}`;
+    trade.quality.textContent = `حالة المصدر عند آخر قياس: ${text(detail.verdict?.state)}`;
+    const asOf = natural(detail.as_of_mono_ns), received = natural(detail.ticker24h?.received_mono_ns);
+    market.age = asOf !== null && received !== null && asOf >= received ? (asOf-received)/1000000n : null;
+    market.ageAt = performance.now();
+    updateMarketAge();
+    trade.selection.textContent = { SELECTED:"اشتراك التفاصيل قائم", CAPACITY:"سعة التفاصيل مشغولة؛ بياناتها غير متاحة", NOT_SELECTED:"لم يبدأ اشتراك التفاصيل" }[detail.selection];
+    trade["book-state"].textContent = detail.book ? text(detail.book.state) : "غير متاح";
+    trade["book-unit"].textContent = `السعر / الكمية (${unit})`;
+    renderLevels(trade.asks, detail.book?.asks ?? [], "ask");
+    renderLevels(trade.bids, detail.book?.bids ?? [], "bid");
+    trade.spread.textContent = `${decimal(detail.snapshot?.top?.bid)} / ${decimal(detail.snapshot?.top?.ask)}`;
+    trade["print-rows"].replaceChildren(...[...detail.recent_trades].reverse().map((observed) => {
+      const print = observed.trade, row = node("tr", "");
+      const price = node("td", decimal(print.price), print.buyer_maker ? "trade-negative" : "trade-positive");
+      price.dir = "ltr";
+      const quantity = node("td", decimal(print.quantity)); quantity.dir = "ltr";
+      row.append(price, quantity, node("td", print.buyer_maker ? "بيع" : "شراء"), node("td", timeText(print.trade_ms)));
+      return row;
+    }));
+    if (!detail.recent_trades.length) trade["print-rows"].append(emptyRow(4, "لا يوجد سجل تنفيذات مقروء."));
+    renderChart(detail);
+    const row = market.rows.get(detail.record.symbol);
+    if (row) { row.ticker24h = detail.ticker24h; row.snapshot = detail.snapshot; row.verdict = detail.verdict; }
+    renderMarkets();
+  }
+  function updateMarketAge() {
+    trade.age.textContent = market.age === null ? "عمر بيانات 24 ساعة: غير متاح"
+      : `عمر بيانات 24 ساعة: ${String(market.age + BigInt(Math.max(0, Math.floor(performance.now()-market.ageAt))))} ms`;
+  }
+  async function readUniverse(generation) {
+    let after = null, revision = null;
+    const rows = new Map();
+    do {
+      const query = new URLSearchParams({ limit: "64" });
+      if (after !== null) { query.set("after", after); query.set("revision", String(revision)); }
+      const value = await jsonRequest("/api/v1/market/symbols?" + query, "GET", null, market.request?.signal, true);
+      if (generation !== market.generation) return false;
+      const page = value?.page;
+      if (value?.v !== 1 || value.verb !== "trade.universe" || !page || !Array.isArray(page.rows)
+        || page.rows.length > 64 || natural(page.revision) === null || (revision !== null && natural(page.revision) !== revision)) throw new RequestRefused();
+      revision = natural(page.revision);
+      let last = after;
+      for (const row of page.rows) {
+        const symbol = row.record?.symbol;
+        if (typeof symbol !== "string" || !SYMBOL.test(symbol) || (last !== null && symbol <= last)
+          || row.snapshot?.record?.symbol !== symbol || row.verdict?.symbol !== symbol) throw new RequestRefused();
+        rows.set(symbol, row); last = symbol;
+      }
+      if (page.next_after !== null && (page.next_after !== last || page.next_after === after)) throw new RequestRefused();
+      after = page.next_after;
+    } while (after !== null);
+    if (generation !== market.generation) return false;
+    market.rows = rows; market.revision = revision; renderMarkets();
+    return true;
+  }
+  async function loadUniverse(generation) {
+    try { return await readUniverse(generation); }
+    catch (error) {
+      if (!(error instanceof PageRevisionChanged) || generation !== market.generation) throw error;
+      // Only an actual listing revision change permits one complete restart.
+      return await readUniverse(generation);
+    }
+  }
+  function reloadUniverse() {
+    if (market.reloading) { market.reloadAgain = true; return; }
+    const generation = market.generation;
+    const pending = (async () => {
+      do {
+        market.reloadAgain = false;
+        if (!await loadUniverse(generation)) return;
+      } while (market.reloadAgain && generation === market.generation);
+    })();
+    market.reloading = pending;
+    pending.catch((error) => { if (generation === market.generation) marketUnavailable(error); })
+      .finally(() => { if (market.reloading === pending) market.reloading = null; });
+  }
+  function streamLoss(value) {
+    const dropped = natural(value.dropped), rejected = natural(value.rejected);
+    if (dropped === null || rejected === null) throw new RequestRefused();
+    if ((market.dropped !== null && dropped > market.dropped) || (market.rejected !== null && rejected > market.rejected)) reloadUniverse();
+    market.dropped = dropped; market.rejected = rejected;
+  }
+  function marketEvent(kind, value) {
+    if (kind === "trade.detail") {
+      if (value?.v !== 1 || value.verb !== "trade.detail" || value.symbol !== market.selected) throw new RequestRefused();
+      if (value.detail === null) { clearMarketDetail("العقد غير متاح حاليًا"); const row=market.rows.get(value.symbol); if(row)row.ticker24h=null; renderMarkets(); }
+      else renderDetail(value.detail);
+    } else if (kind === "trade.ticker") {
+      if (value?.v !== 1 || !SYMBOL.test(value.symbol) || value.kind !== "TICKER24H") throw new RequestRefused();
+      streamLoss(value);
+      const row = market.rows.get(value.symbol);
+      if (row) row.ticker24h = value.ticker24h;
+      else reloadUniverse();
+      renderMarkets();
+    } else if (kind === "market") {
+      if (value?.v !== 1 || value.verb !== "market.update") throw new RequestRefused();
+      streamLoss(value);
+      if (["UNIVERSE", "INVALIDATED"].includes(value.kind)) reloadUniverse();
+    } else throw new RequestRefused();
+  }
+  async function marketStream(symbol, generation, selection, controller) {
+    const response = await fetch("/api/v1/market/stream?" + new URLSearchParams({ symbols: symbol }), {
+      credentials:"same-origin", cache:"no-store", redirect:"error", signal:controller.signal,
+      headers:{ Accept:"text/event-stream" },
+    });
+    if (!response.ok) throw new RequestRefused(response.status);
+    if (response.headers.get("content-type")?.split(";", 1)[0].trim() !== "text/event-stream" || !response.body) throw new RequestRefused();
+    const reader = response.body.getReader(), decoder = new TextDecoder("utf-8", { fatal:true });
+    let buffer = "";
+    trade.connection.textContent = "قناة السوق متصلة";
+    try {
+      while (true) {
+        const part = await reader.read();
+        if (part.done) throw new RequestRefused();
+        if (generation !== market.generation || selection !== market.detailGeneration) return;
+        buffer += decoder.decode(part.value, { stream:true });
+        let end;
+        while ((end = buffer.indexOf("\n\n")) >= 0) {
+          const frame = buffer.slice(0, end); buffer = buffer.slice(end+2);
+          if (frame.length > SSE_FRAME_BYTES) throw new RequestRefused();
+          const lines = frame.split("\n");
+          if (lines.length !== 2 || !lines[0].startsWith("event: ") || !lines[1].startsWith("data: ")) throw new RequestRefused();
+          const payload = lines[1].slice(6);
+          if (new TextEncoder().encode(payload).byteLength > FRAME_BYTES) throw new RequestRefused();
+          marketEvent(lines[0].slice(7), exactMarketJson(payload));
+        }
+        if (buffer.length > SSE_FRAME_BYTES) throw new RequestRefused();
+      }
+    } finally {
+      try { await reader.cancel(); } catch { /* The original disconnect already ended this reader. */ }
+      reader.releaseLock();
+    }
+  }
+  function selectMarket(symbol) {
+    if (!market.rows.has(symbol)) return;
+    stopMarketStream(); market.detailGeneration += 1;
+    market.selected = symbol; market.dropped = market.rejected = null;
+    clearMarketDetail("بانتظار التفاصيل"); trade.symbol.textContent = symbol;
+    trade.family.textContent = FAMILIES[market.rows.get(symbol).verdict.family] ?? "غير مصنف";
+    renderMarkets();
+    const controller = market.stream = new AbortController();
+    const generation = market.generation, selection = market.detailGeneration;
+    marketStream(symbol, generation, selection, controller).catch((error) => {
+      if (!controller.signal.aborted && generation === market.generation && selection === market.detailGeneration) marketUnavailable(error);
+    });
+  }
+  async function refreshMarket() {
+    stopMarketStream(); market.generation += 1; market.detailGeneration += 1;
+    market.request?.abort(); market.request = new AbortController();
+    market.reloading = null; market.reloadAgain = false;
+    const generation = market.generation;
+    trade.refresh.disabled = true; trade.notice.textContent = "تُقرأ قائمة العقود وبياناتها الآن…";
+    clearMarketDetail("بانتظار المصدر"); market.rows.clear(); renderMarkets();
+    try {
+      if (!await loadUniverse(generation)) return;
+      const selected = market.rows.has(market.selected) ? market.selected : market.rows.keys().next().value;
+      trade.notice.textContent = "عرض قرائي. البيانات غير المتاحة تبقى واضحة، ولا يُرسل أي أمر.";
+      if (selected) selectMarket(selected); else trade.connection.textContent = "لا توجد عقود مقروءة";
+    } catch (error) { if (generation === market.generation) marketUnavailable(error); }
+    finally { if (generation === market.generation) trade.refresh.disabled = false; }
+  }
+  trade.refresh.addEventListener("click", refreshMarket);
+  trade.search.addEventListener("input", () => { market.page=0; renderMarkets(); });
+  trade.filter.addEventListener("change", () => { market.page=0; renderMarkets(); });
+  trade.prev.addEventListener("click", () => { market.page=Math.max(0,market.page-1); renderMarkets(); });
+  trade.next.addEventListener("click", () => { market.page+=1; renderMarkets(); });
+  window.addEventListener("portal-paired", refreshMarket);
+  const marketAgeTimer = window.setInterval(updateMarketAge, 1000);
+  window.addEventListener("pagehide", () => {
+    stopMarketStream(); market.generation+=1; market.detailGeneration+=1;
+    market.request?.abort(); market.request=null;
+    market.rows.clear(); market.selected=null; clearMarketDetail(); window.clearInterval(marketAgeTimer);
+  });
+  refreshMarket();
+
+  window.addEventListener("pagehide", () => {
+    state.controller?.abort();
+    state.csrf = null;
+    state.account = "";
+    elements["pair-code"].value = "";
+    elements["disable-confirm"].value = "";
+    clearPrivate();
+  });
+  byId("greeting").textContent = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Riyadh", hour: "numeric", hourCycle: "h23",
+  }).format(new Date()) < 12 ? "صباح الخير" : "مساء الخير";
+  controls();
+  elements.refresh.click();
+})();

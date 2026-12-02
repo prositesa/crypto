@@ -1,0 +1,764 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/architecture tests/safebox/gate/test_si5c_system.py tests/unit/scaffold/test_linux_brain_approved_control.py tests/unit/scaffold/test_linux_brain_cli_control.py tests/unit/scaffold/test_linux_cli_install_control.py tests/unit/scaffold/test_linux_gate.py tests/unit/scaffold/test_linux_gate_brain_composed.py tests/unit/scaffold/test_linux_gate_precondition.py tests/unit/scaffold/test_linux_gate_router.py tests/unit/scaffold/test_linux_gate_serial.py tests/unit/scaffold/test_linux_si9_root_control.py tests/unit/scaffold/test_linux_trade_portal_control.py tests/unit/scaffold/test_p6_engine_artifacts.py tests/unit/scaffold/test_p6_engine_cgroup_bind.py tests/unit/scaffold/test_p6_engine_cgroup_parent.py tests/unit/scaffold/test_p6_engine_gate.py tests/unit/scaffold/test_p6_engine_membership_metadata.py tests/unit/scaffold/test_p6_engine_probe_lifecycle.py tests/unit/scaffold/test_p6_native_capabilities.py tests/unit/scaffold/test_p6_public_git_batch.py tests/unit/scaffold/test_p6_role_lock_preflight.py tests/unit/scaffold/test_root_namespace_view.py
+..................................CTL_RISK_GATE_OBSERVATION={"format": "test.cold-risk-gate-observation.v1", "rows": [{"kind": "gate_report", "codes": [], "caller": {"function": "evaluate_gates", "line": 1905, "file": "src/trader_domain/risk_evaluate.py", "local_presence": {}}, "consumed": {"now_utc_ns": 1796183360978426445, "spec": {"present": true, "as_of_utc_ns": 1796183360857115780, "onboard_ms": 1567965300000}, "market_present": true, "mark": {"present": true, "as_of_utc_ns": 1796183360829293079, "funding_rate": "0.0001"}, "book_bounds": {"present": true, "max_price_age_ns": 4000000000, "max_account_age_ns": 10000000000}, "gate_bounds": {"present": true, "depth_snapshot_max_age_ns": 5000000000, "operating_max_age_ns": 10000000000, "instrument_max_age_ns": 3600000000000, "fee_max_age_ns": null, "bracket_max_age_ns": 3600000000000}, "liquidity_source": "MARKET_VIEW", "volume": {"present": true, "as_of_utc_ns": 1796183360889590366}, "top": {"present": true, "as_of_utc_ns": 1796183360830626530}, "depth": {"present": true, "as_of_utc_ns": 1796183360859799370, "band_fraction": "0.005"}}}], "frame_counts": {"require": 43, "fresh": 12, "run": 1}, "errors": [], "valid": true, "limits": "Local original-Code monitoring; overhead, no performance qualification.", "global_events_unchanged": true, "tool_owners_restored": true}
+...................................... [  2%]
+........................................................................ [  4%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_default_https_and_market_relay_grants_keep_actual_network_boundaries", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[client-tls]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[old-tls]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[proxy]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[access-log]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-owner]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-seals]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-recheck]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-seals]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-path]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[cleanup]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}
+............................................. [ 39%]
+...............................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded", "kind": "failed", "fingerprint": "4fe896e70cc38de8f9f6e37932ce695b691e7d992ad29620c5217aac4cf2b0f8", "lines": ["E   AssertionError: assert ['src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in _decode_account_clock_receipts', 'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in _record_account_clock_receipts', 'src/trader/sys/service/recon_runtime.py:N [VEN-1] unlisted branch in NativeLocalStateSource.observe_account_positions', 'src/trader/sys/service/recovered_manag", "E", "E     Left contains 6 more items, first extra item: 'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in _decode_account_clock_receipts'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in '", "E     +     '_decode_account_clock_receipts',", "E     +     'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in '", "E     +     '_record_account_clock_receipts',", "E     +     'src/trader/sys/service/recon_runtime.py:N [VEN-1] unlisted branch in '", "E     +     'NativeLocalStateSource.observe_account_positions',", "E     +     'src/trader/sys/service/recovered_management.py:N [VEN-1] unlisted '", "E     +     'branch in RecoveredManagementPackSource.__init__',", "E     +     'src/trader_domain/recovered_primary.py:N [VEN-1] unlisted branch in '", "E     +     'RecoveredAccountProtection.covers',", "E     +     'src/trader_domain/recovered_primary.py:N [VEN-1] unlisted branch in '", "E     +     '_recover',", "E     + ]"]}
+........................ [ 41%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 50%]
+.................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive", "kind": "failed", "fingerprint": "45076f66aa4be7ff2a2afea93b5b9f84a31cb96466f864e76213099c5e810f73", "lines": ["E   scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused"]}
+...........s.......... [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 61%]
+........................................................................ [ 63%]
+..................................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_declarations_are_closed_literals_read_from_the_packed_bytes", "kind": "failed", "fingerprint": "1a20f866d8cb3b5994c8e5f5d976d9f646f3ef8723da09b94efd0478fbc7dd36", "lines": ["E   AssertionError: assert {'core-trade-portal', 'sbox-installed-gate-read', 'p6-native-capabilities', 'brain-b6-signin-ttl', 'cli-installed', 'sbox-installed-gate-write', 'brain-cli-approved-installed', 'brain-cli-installed', 'sbox-installed-metadata', 'sbox-installed-role', 'core-trade', 'brain-b6-composed', 'sbox-installed-adv12', 'p6-native-engine-prerequisite'} == {'core-trade-portal', 'sbox-", "E", "E     Extra items in the left set:", "E     'p6-native-engine-prerequisite'", "E", "E     Full diff:", "E       {", "E           'brain-b6-composed',", "E           'brain-b6-signin-ttl',", "E           'brain-cli-approved-installed',", "E           'brain-cli-installed',", "E           'cli-installed',", "E           'core-trade',", "E           'core-trade-portal',", "E           'p6-native-capabilities',", "E     +     'p6-native-engine-prerequisite',", "E           'sbox-installed-adv12',", "E           'sbox-installed-gate-read',", "E           'sbox-installed-gate-write',", "E           'sbox-installed-metadata',", "E           'sbox-installed-role',", "E       }"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_every_dispatched_root_case_is_declared_or_refused_before_its_effects", "kind": "failed", "fingerprint": "7dfd1e277b1a1a0839115cbc7fd50528b5bf44fb6b7e72da1e8bb1b59546f0ce", "lines": ["E   AssertionError: assert {'core-trade-portal', 'sbox-installed-gate-read', 'p6-native-capabilities', 'brain-b6-signin-ttl', 'cli-installed', 'sbox-installed-gate-write', 'release-native-observe-hold', 'brain-cli-approved-installed', 'brain-cli-installed', 'sbox-installed-metadata', 'sbox-installed-role', 'core-trade', 'brain-b6-composed', 'sbox-installed-adv12', 'p6-native-engine-prerequisite'} ", "E", "E     Extra items in the left set:", "E     'p6-native-engine-prerequisite'", "E", "E     Full diff:", "E       {", "E           'brain-b6-composed',", "E           'brain-b6-signin-ttl',", "E           'brain-cli-approved-installed',", "E           'brain-cli-installed',", "E           'cli-installed',", "E           'core-trade',", "E           'core-trade-portal',", "E           'p6-native-capabilities',", "E     +     'p6-native-engine-prerequisite',", "E           'release-native-observe-hold',", "E           'sbox-installed-adv12',", "E           'sbox-installed-gate-read',", "E           'sbox-installed-gate-write',", "E           'sbox-installed-metadata',", "E           'sbox-installed-role',", "E       }"]}
+.... [ 65%]
+................................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_positive_control_admits_records_and_keeps_the_green_verdict", "kind": "failed", "fingerprint": "d61ad43f31285ef752931a21f4f04d1fb8fef9edf89ac0e6348419db2360703f", "lines": ["E   assert 3 == 0"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_record_only_binding_and_declaration_failures_stay_green_and_unqualified", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer0-recorded0]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer1-recorded1]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer2-recorded2]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer3-recorded3]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer4-recorded4]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}
+F [ 68%]
+
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer5-recorded5]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_field_words_are_recorded_and_the_run_proceeds", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target0]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target1]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target2]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target3]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[base]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[child]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[early-proc]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[final]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[namespace]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[status-proc]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[uid-proc]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_an_enforced_triple_refuses_before_mkrun_only_when_switched", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_write_failure_refuses_before_mkrun", "kind": "failed", "fingerprint": "4bbb1b3e2fe7cc8626e3d615b898538047cac51d58d831aef176ee07f15e375b", "lines": ["E   AssertionError: assert ['probe'] == ['probe', 'census']", "E", "E     Right contains one more item: 'census'", "E", "E     Full diff:", "E       [", "E           'probe',", "E     -     'census',", "E       ]"]}
+.F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_release_case_without_a_declaration_refuses_before_mkrun", "kind": "failed", "fingerprint": "d9e04b22daee0d864652677dd7ac435da1298f6d9b641e9c67b27869a67eff06", "lines": ["E   AssertionError: assert ('INFRA', 'InfraError', 'release-native-observe-hold') == ('INFRA', 'PreconditionRefusedError', 'release-native-observe-hold')", "E", "E     At index 1 diff: 'InfraError' != 'PreconditionRefusedError'", "E", "E     Full diff:", "E       (", "E           'INFRA',", "E     -     'PreconditionRefusedError',", "E     +     'InfraError',", "E           'release-native-observe-hold',", "E       )"]}
+........................................................ [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 74%]
+........................................................................ [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 85%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 94%]
+....................................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_trade_portal_control.py::test_native_fixture_imports_from_exact_declared_export_without_rest_dataset", "kind": "failed", "fingerprint": "ddf5c823937152d1d28eaea9ab71fe072a988b2b69617636b9dc1229d3d7bfc5", "lines": ["E   AssertionError: Traceback (most recent call last):", "E       File \"<string>\", line N, in <module>", "E         from tests.unit.service import trade_portal_native_controls as native", "E       File \"<tmp>\", line N, in <module>", "E         from tests.unit.marketdata import hubrig", "E       File \"<tmp>\", line N, in <module>", "E         from tests.unit.marketdata.owned_clock_support import OwnedTestClock, owned_test_clock", "E       File \"<tmp>\", line N, in <module>", "E         from trader.admin.ctl.clock_service import BinanceClockBundle", "E       File \"<tmp>\", line N, in <module>", "E         from trader.risk.durable_repository import DurableRiskRepository", "E       File \"<tmp>\", line N, in <module>", "E         from trader.risk.durable_state import (", "E         ...<5 lines>...", "E         )", "E       File \"<tmp>\", line N, in <module>", "E         from trader.risk.memory_store import (", "E         ...<19 lines>...", "E         )", "E       File \"<tmp>\", line N, in <module>", "E         from trader_domain.recovered_management import RecoveredManagementRequest", "E     ModuleNotFoundError: No module named 'trader_domain.recovered_management'", "E", "E   assert 1 == 0", "E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-B', '-c', '\\nimport sys\\nfrom pathlib import Path\\nexported = Path(sys.argv[1])\\nsys.path[:0] = [str(exported), str(exported / \"src\")]\\nfrom tests.unit.service import trade_portal_native_controls as native\\nfrom trader.adapters.binance.parse_market_rest import parse_trade_tickers_24h\\nfrom trader_domain.contract_family import"]}
+... [ 96%]
+........................................................................ [ 98%]
+.........................................                                [100%]
+=================================== FAILURES ===================================
+__ test_default_https_and_market_relay_grants_keep_actual_network_boundaries ___
+tests/architecture/test_tripwires.py:6799: in test_default_https_and_market_relay_grants_keep_actual_network_boundaries
+    context(source)
+tests/architecture/test_tripwires.py:6678: in _assert_portal_listener_context
+    _portal_core_statements(
+tests/architecture/test_tripwires.py:4269: in _portal_core_statements
+    assert len(rows) == count
+E   assert 0 == 1
+E    +  where 0 = len([])
+____ test_listener_grant_refuses_same_raw_boundary_corruptions[client-tls] _____
+tests/architecture/test_tripwires.py:6815: in test_listener_grant_refuses_same_raw_boundary_corruptions
+    _assert_portal_listener_context(source)
+tests/architecture/test_tripwires.py:6678: in _assert_portal_listener_context
+    _portal_core_statements(
+tests/architecture/test_tripwires.py:4269: in _portal_core_statements
+    assert len(rows) == count
+E   assert 0 == 1
+E    +  where 0 = len([])
+______ test_listener_grant_refuses_same_raw_boundary_corruptions[old-tls] ______
+tests/architecture/test_tripwires.py:6815: in test_listener_grant_refuses_same_raw_boundary_corruptions
+    _assert_portal_listener_context(source)
+tests/architecture/test_tripwires.py:6678: in _assert_portal_listener_context
+    _portal_core_statements(
+tests/architecture/test_tripwires.py:4269: in _portal_core_statements
+    assert len(rows) == count
+E   assert 0 == 1
+E    +  where 0 = len([])
+_______ test_listener_grant_refuses_same_raw_boundary_corruptions[proxy] _______
+tests/architecture/test_tripwires.py:6815: in test_listener_grant_refuses_same_raw_boundary_corruptions
+    _assert_portal_listener_context(source)
+tests/architecture/test_tripwires.py:6678: in _assert_portal_listener_context
+    _portal_core_statements(
+tests/architecture/test_tripwires.py:4269: in _portal_core_statements
+    assert len(rows) == count
+E   assert 0 == 1
+E    +  where 0 = len([])
+____ test_listener_grant_refuses_same_raw_boundary_corruptions[access-log] _____
+tests/architecture/test_tripwires.py:6815: in test_listener_grant_refuses_same_raw_boundary_corruptions
+    _assert_portal_listener_context(source)
+tests/architecture/test_tripwires.py:6678: in _assert_portal_listener_context
+    _portal_core_statements(
+tests/architecture/test_tripwires.py:4269: in _portal_core_statements
+    assert len(rows) == count
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-owner] __
+tests/architecture/test_tripwires.py:6842: in test_listener_grant_refuses_inherited_tls_boundary_corruptions
+    _assert_portal_listener_context(source)
+tests/architecture/test_tripwires.py:6678: in _assert_portal_listener_context
+    _portal_core_statements(
+tests/architecture/test_tripwires.py:4269: in _portal_core_statements
+    assert len(rows) == count
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-seals] __
+tests/architecture/test_tripwires.py:6842: in test_listener_grant_refuses_inherited_tls_boundary_corruptions
+    _assert_portal_listener_context(source)
+tests/architecture/test_tripwires.py:6678: in _assert_portal_listener_context
+    _portal_core_statements(
+tests/architecture/test_tripwires.py:4269: in _portal_core_statements
+    assert len(rows) == count
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-recheck] _
+tests/architecture/test_tripwires.py:6842: in test_listener_grant_refuses_inherited_tls_boundary_corruptions
+    _assert_portal_listener_context(source)
+tests/architecture/test_tripwires.py:6678: in _assert_portal_listener_context
+    _portal_core_statements(
+tests/architecture/test_tripwires.py:4269: in _portal_core_statements
+    assert len(rows) == count
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-seals] _
+tests/architecture/test_tripwires.py:6842: in test_listener_grant_refuses_inherited_tls_boundary_corruptions
+    _assert_portal_listener_context(source)
+tests/architecture/test_tripwires.py:6678: in _assert_portal_listener_context
+    _portal_core_statements(
+tests/architecture/test_tripwires.py:4269: in _portal_core_statements
+    assert len(rows) == count
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-path] _
+tests/architecture/test_tripwires.py:6842: in test_listener_grant_refuses_inherited_tls_boundary_corruptions
+    _assert_portal_listener_context(source)
+tests/architecture/test_tripwires.py:6678: in _assert_portal_listener_context
+    _portal_core_statements(
+tests/architecture/test_tripwires.py:4269: in _portal_core_statements
+    assert len(rows) == count
+E   assert 0 == 1
+E    +  where 0 = len([])
+___ test_listener_grant_refuses_inherited_tls_boundary_corruptions[cleanup] ____
+tests/architecture/test_tripwires.py:6842: in test_listener_grant_refuses_inherited_tls_boundary_corruptions
+    _assert_portal_listener_context(source)
+tests/architecture/test_tripwires.py:6678: in _assert_portal_listener_context
+    _portal_core_statements(
+tests/architecture/test_tripwires.py:4269: in _portal_core_statements
+    assert len(rows) == count
+E   assert 0 == 1
+E    +  where 0 = len([])
+_______ test_every_binary_branch_over_the_segments_is_listed_and_guarded _______
+tests/architecture/test_venue_static.py:1103: in test_every_binary_branch_over_the_segments_is_listed_and_guarded
+    assert _render(scan_files(scan_branches, SRC_CODE)) == []
+E   AssertionError: assert ['src/trader/store/repos/primary_recovery.py:160 [VEN-1] unlisted branch in _decode_account_clock_receipts', 'src/trader/store/repos/primary_recovery.py:676 [VEN-1] unlisted branch in _record_account_clock_receipts', 'src/trader/sys/service/recon_runtime.py:1953 [VEN-1] unlisted branch in NativeLocalStateSource.observe_account_positions', 'src/trader/sys/service/recovered_management.py:146 [VEN-1] unlisted branch in RecoveredManagementPackSource.__init__', 'src/trader_domain/recovered_primary.py:67 [VEN-1] unlisted branch in RecoveredAccountProtection.covers', 'src/trader_domain/recovered_primary.py:424 [VEN-1] unlisted branch in _recover'] == []
+E     
+E     Left contains 6 more items, first extra item: 'src/trader/store/repos/primary_recovery.py:160 [VEN-1] unlisted branch in _decode_account_clock_receipts'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'src/trader/store/repos/primary_recovery.py:160 [VEN-1] unlisted branch in '
+E     +     '_decode_account_clock_receipts',
+E     +     'src/trader/store/repos/primary_recovery.py:676 [VEN-1] unlisted branch in '
+E     +     '_record_account_clock_receipts',
+E     +     'src/trader/sys/service/recon_runtime.py:1953 [VEN-1] unlisted branch in '
+E     +     'NativeLocalStateSource.observe_account_positions',
+E     +     'src/trader/sys/service/recovered_management.py:146 [VEN-1] unlisted '
+E     +     'branch in RecoveredManagementPackSource.__init__',
+E     +     'src/trader_domain/recovered_primary.py:67 [VEN-1] unlisted branch in '
+E     +     'RecoveredAccountProtection.covers',
+E     +     'src/trader_domain/recovered_primary.py:424 [VEN-1] unlisted branch in '
+E     +     '_recover',
+E     + ]
+_________ test_halt_and_venue_stop_work_while_2000_connections_arrive __________
+tests/safebox/gate/test_si5c_system.py:213: in test_halt_and_venue_stop_work_while_2000_connections_arrive
+    with peer(1002, sbox_at, halt_frame), peer(1012, web_at, stop_frame + web_halt):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/safebox/gate/test_server.py:88: in peer
+    sender.ready()
+scripts/linux_uid_peer_fixture.py:375: in ready
+    _require(set(value) == {"pid", "ready"} and value["ready"] is True)
+scripts/linux_uid_peer_fixture.py:143: in _require
+    raise FixtureError("native UID fixture refused")
+E   scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused
+_______ test_declarations_are_closed_literals_read_from_the_packed_bytes _______
+tests/unit/scaffold/test_linux_gate_precondition.py:749: in test_declarations_are_closed_literals_read_from_the_packed_bytes
+    assert (
+E   AssertionError: assert {'core-trade-portal', 'sbox-installed-gate-read', 'p6-native-capabilities', 'brain-b6-signin-ttl', 'cli-installed', 'sbox-installed-gate-write', 'brain-cli-approved-installed', 'brain-cli-installed', 'sbox-installed-metadata', 'sbox-installed-role', 'core-trade', 'brain-b6-composed', 'sbox-installed-adv12', 'p6-native-engine-prerequisite'} == {'core-trade-portal', 'sbox-installed-gate-read', 'p6-native-capabilities', 'brain-b6-signin-ttl', 'cli-installed', 'sbox-installed-gate-write', 'sbox-installed-metadata', 'brain-cli-installed', 'brain-cli-approved-installed', 'sbox-installed-role', 'core-trade', 'brain-b6-composed', 'sbox-installed-adv12'}
+E     
+E     Extra items in the left set:
+E     'p6-native-engine-prerequisite'
+E     
+E     Full diff:
+E       {
+E           'brain-b6-composed',
+E           'brain-b6-signin-ttl',
+E           'brain-cli-approved-installed',
+E           'brain-cli-installed',
+E           'cli-installed',
+E           'core-trade',
+E           'core-trade-portal',
+E           'p6-native-capabilities',
+E     +     'p6-native-engine-prerequisite',
+E           'sbox-installed-adv12',
+E           'sbox-installed-gate-read',
+E           'sbox-installed-gate-write',
+E           'sbox-installed-metadata',
+E           'sbox-installed-role',
+E       }
+__ test_every_dispatched_root_case_is_declared_or_refused_before_its_effects ___
+tests/unit/scaffold/test_linux_gate_precondition.py:827: in test_every_dispatched_root_case_is_declared_or_refused_before_its_effects
+    assert dispatched == {
+E   AssertionError: assert {'core-trade-portal', 'sbox-installed-gate-read', 'p6-native-capabilities', 'brain-b6-signin-ttl', 'cli-installed', 'sbox-installed-gate-write', 'release-native-observe-hold', 'brain-cli-approved-installed', 'brain-cli-installed', 'sbox-installed-metadata', 'sbox-installed-role', 'core-trade', 'brain-b6-composed', 'sbox-installed-adv12', 'p6-native-engine-prerequisite'} == {'core-trade-portal', 'sbox-installed-gate-read', 'p6-native-capabilities', 'brain-b6-signin-ttl', 'cli-installed', 'sbox-installed-gate-write', 'release-native-observe-hold', 'sbox-installed-metadata', 'brain-cli-installed', 'brain-cli-approved-installed', 'sbox-installed-role', 'core-trade', 'brain-b6-composed', 'sbox-installed-adv12'}
+E     
+E     Extra items in the left set:
+E     'p6-native-engine-prerequisite'
+E     
+E     Full diff:
+E       {
+E           'brain-b6-composed',
+E           'brain-b6-signin-ttl',
+E           'brain-cli-approved-installed',
+E           'brain-cli-installed',
+E           'cli-installed',
+E           'core-trade',
+E           'core-trade-portal',
+E           'p6-native-capabilities',
+E     +     'p6-native-engine-prerequisite',
+E           'release-native-observe-hold',
+E           'sbox-installed-adv12',
+E           'sbox-installed-gate-read',
+E           'sbox-installed-gate-write',
+E           'sbox-installed-metadata',
+E           'sbox-installed-role',
+E       }
+_______ test_positive_control_admits_records_and_keeps_the_green_verdict _______
+tests/unit/scaffold/test_linux_gate_precondition.py:1587: in test_positive_control_admits_records_and_keeps_the_green_verdict
+    assert code == EXIT_GREEN
+E   assert 3 == 0
+_ test_r2_record_only_binding_and_declaration_failures_stay_green_and_unqualified _
+tests/unit/scaffold/test_linux_gate_precondition.py:1647: in test_r2_record_only_binding_and_declaration_failures_stay_green_and_unqualified
+    record = _record(s2)
+             ^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1577: in _record
+    raw = (s2.run_dir / gate.PRECONDITION_EVIDENCE).read_bytes()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:777: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/scratch/basetemp/test_r2_record_only_binding_an0/run/precondition-census.json'
+_ test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer0-recorded0] _
+tests/unit/scaffold/test_linux_gate_precondition.py:1680: in test_s2_record_only_transport_grammar_and_program_words_are_admitted
+    record = _record(s2)
+             ^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1577: in _record
+    raw = (s2.run_dir / gate.PRECONDITION_EVIDENCE).read_bytes()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:777: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/scratch/basetemp/test_s2_record_only_transport_0/run/precondition-census.json'
+_ test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer1-recorded1] _
+tests/unit/scaffold/test_linux_gate_precondition.py:1680: in test_s2_record_only_transport_grammar_and_program_words_are_admitted
+    record = _record(s2)
+             ^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1577: in _record
+    raw = (s2.run_dir / gate.PRECONDITION_EVIDENCE).read_bytes()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:777: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/scratch/basetemp/test_s2_record_only_transport_1/run/precondition-census.json'
+_ test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer2-recorded2] _
+tests/unit/scaffold/test_linux_gate_precondition.py:1680: in test_s2_record_only_transport_grammar_and_program_words_are_admitted
+    record = _record(s2)
+             ^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1577: in _record
+    raw = (s2.run_dir / gate.PRECONDITION_EVIDENCE).read_bytes()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:777: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/scratch/basetemp/test_s2_record_only_transport_2/run/precondition-census.json'
+_ test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer3-recorded3] _
+tests/unit/scaffold/test_linux_gate_precondition.py:1680: in test_s2_record_only_transport_grammar_and_program_words_are_admitted
+    record = _record(s2)
+             ^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1577: in _record
+    raw = (s2.run_dir / gate.PRECONDITION_EVIDENCE).read_bytes()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:777: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/scratch/basetemp/test_s2_record_only_transport_3/run/precondition-census.json'
+_ test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer4-recorded4] _
+tests/unit/scaffold/test_linux_gate_precondition.py:1680: in test_s2_record_only_transport_grammar_and_program_words_are_admitted
+    record = _record(s2)
+             ^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1577: in _record
+    raw = (s2.run_dir / gate.PRECONDITION_EVIDENCE).read_bytes()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:777: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/scratch/basetemp/test_s2_record_only_transport_4/run/precondition-census.json'
+_ test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer5-recorded5] _
+tests/unit/scaffold/test_linux_gate_precondition.py:1680: in test_s2_record_only_transport_grammar_and_program_words_are_admitted
+    record = _record(s2)
+             ^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1577: in _record
+    raw = (s2.run_dir / gate.PRECONDITION_EVIDENCE).read_bytes()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:777: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/scratch/basetemp/test_s2_record_only_transport_5/run/precondition-census.json'
+______ test_s2_record_only_field_words_are_recorded_and_the_run_proceeds _______
+tests/unit/scaffold/test_linux_gate_precondition.py:1699: in test_s2_record_only_field_words_are_recorded_and_the_run_proceeds
+    record = _record(s2)
+             ^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1577: in _record
+    raw = (s2.run_dir / gate.PRECONDITION_EVIDENCE).read_bytes()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:777: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/scratch/basetemp/test_s2_record_only_field_word0/run/precondition-census.json'
+_ test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target0] __
+tests/unit/scaffold/test_linux_gate_precondition.py:1736: in test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22
+    _refused_before_mkrun(s2, control.ADV12_CASE, ["TARGET"])
+tests/unit/scaffold/test_linux_gate_precondition.py:1712: in _refused_before_mkrun
+    record = _record(s2)
+             ^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1577: in _record
+    raw = (s2.run_dir / gate.PRECONDITION_EVIDENCE).read_bytes()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:777: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/scratch/basetemp/test_s2_sends_the_census_only_0/run/precondition-census.json'
+_ test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target1] __
+tests/unit/scaffold/test_linux_gate_precondition.py:1736: in test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22
+    _refused_before_mkrun(s2, control.ADV12_CASE, ["TARGET"])
+tests/unit/scaffold/test_linux_gate_precondition.py:1712: in _refused_before_mkrun
+    record = _record(s2)
+             ^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1577: in _record
+    raw = (s2.run_dir / gate.PRECONDITION_EVIDENCE).read_bytes()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:777: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/scratch/basetemp/test_s2_sends_the_census_only_1/run/precondition-census.json'
+_ test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target2] __
+tests/unit/scaffold/test_linux_gate_precondition.py:1736: in test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22
+    _refused_before_mkrun(s2, control.ADV12_CASE, ["TARGET"])
+tests/unit/scaffold/test_linux_gate_precondition.py:1712: in _refused_before_mkrun
+    record = _record(s2)
+             ^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1577: in _record
+    raw = (s2.run_dir / gate.PRECONDITION_EVIDENCE).read_bytes()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:777: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/scratch/basetemp/test_s2_sends_the_census_only_2/run/precondition-census.json'
+_ test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target3] __
+tests/unit/scaffold/test_linux_gate_precondition.py:1736: in test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22
+    _refused_before_mkrun(s2, control.ADV12_CASE, ["TARGET"])
+tests/unit/scaffold/test_linux_gate_precondition.py:1712: in _refused_before_mkrun
+    record = _record(s2)
+             ^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1577: in _record
+    raw = (s2.run_dir / gate.PRECONDITION_EVIDENCE).read_bytes()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:777: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/scratch/basetemp/test_s2_sends_the_census_only_3/run/precondition-census.json'
+_____ test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[base] _____
+tests/unit/scaffold/test_linux_gate_precondition.py:1744: in test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only
+    _refused_before_mkrun(s2, control.ROLE_CASE, ["FD_RETIREMENT"])
+tests/unit/scaffold/test_linux_gate_precondition.py:1712: in _refused_before_mkrun
+    record = _record(s2)
+             ^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1577: in _record
+    raw = (s2.run_dir / gate.PRECONDITION_EVIDENCE).read_bytes()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:777: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/scratch/basetemp/test_r1_s2_fd_retirement_refus0/run/precondition-census.json'
+____ test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[child] _____
+tests/unit/scaffold/test_linux_gate_precondition.py:1744: in test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only
+    _refused_before_mkrun(s2, control.ROLE_CASE, ["FD_RETIREMENT"])
+tests/unit/scaffold/test_linux_gate_precondition.py:1712: in _refused_before_mkrun
+    record = _record(s2)
+             ^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1577: in _record
+    raw = (s2.run_dir / gate.PRECONDITION_EVIDENCE).read_bytes()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:777: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/scratch/basetemp/test_r1_s2_fd_retirement_refus1/run/precondition-census.json'
+__ test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[early-proc] __
+tests/unit/scaffold/test_linux_gate_precondition.py:1744: in test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only
+    _refused_before_mkrun(s2, control.ROLE_CASE, ["FD_RETIREMENT"])
+tests/unit/scaffold/test_linux_gate_precondition.py:1712: in _refused_before_mkrun
+    record = _record(s2)
+             ^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1577: in _record
+    raw = (s2.run_dir / gate.PRECONDITION_EVIDENCE).read_bytes()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:777: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/scratch/basetemp/test_r1_s2_fd_retirement_refus2/run/precondition-census.json'
+____ test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[final] _____
+tests/unit/scaffold/test_linux_gate_precondition.py:1744: in test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only
+    _refused_before_mkrun(s2, control.ROLE_CASE, ["FD_RETIREMENT"])
+tests/unit/scaffold/test_linux_gate_precondition.py:1712: in _refused_before_mkrun
+    record = _record(s2)
+             ^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1577: in _record
+    raw = (s2.run_dir / gate.PRECONDITION_EVIDENCE).read_bytes()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:777: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/scratch/basetemp/test_r1_s2_fd_retirement_refus3/run/precondition-census.json'
+__ test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[namespace] ___
+tests/unit/scaffold/test_linux_gate_precondition.py:1744: in test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only
+    _refused_before_mkrun(s2, control.ROLE_CASE, ["FD_RETIREMENT"])
+tests/unit/scaffold/test_linux_gate_precondition.py:1712: in _refused_before_mkrun
+    record = _record(s2)
+             ^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1577: in _record
+    raw = (s2.run_dir / gate.PRECONDITION_EVIDENCE).read_bytes()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:777: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/scratch/basetemp/test_r1_s2_fd_retirement_refus4/run/precondition-census.json'
+_ test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[status-proc] __
+tests/unit/scaffold/test_linux_gate_precondition.py:1744: in test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only
+    _refused_before_mkrun(s2, control.ROLE_CASE, ["FD_RETIREMENT"])
+tests/unit/scaffold/test_linux_gate_precondition.py:1712: in _refused_before_mkrun
+    record = _record(s2)
+             ^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1577: in _record
+    raw = (s2.run_dir / gate.PRECONDITION_EVIDENCE).read_bytes()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:777: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/scratch/basetemp/test_r1_s2_fd_retirement_refus5/run/precondition-census.json'
+___ test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[uid-proc] ___
+tests/unit/scaffold/test_linux_gate_precondition.py:1744: in test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only
+    _refused_before_mkrun(s2, control.ROLE_CASE, ["FD_RETIREMENT"])
+tests/unit/scaffold/test_linux_gate_precondition.py:1712: in _refused_before_mkrun
+    record = _record(s2)
+             ^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1577: in _record
+    raw = (s2.run_dir / gate.PRECONDITION_EVIDENCE).read_bytes()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:777: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/scratch/basetemp/test_r1_s2_fd_retirement_refus6/run/precondition-census.json'
+______ test_s2_an_enforced_triple_refuses_before_mkrun_only_when_switched ______
+tests/unit/scaffold/test_linux_gate_precondition.py:1758: in test_s2_an_enforced_triple_refuses_before_mkrun_only_when_switched
+    record = _refused_before_mkrun(s2, control.ADV12_CASE, ["MARKER:markers"])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1712: in _refused_before_mkrun
+    record = _record(s2)
+             ^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1577: in _record
+    raw = (s2.run_dir / gate.PRECONDITION_EVIDENCE).read_bytes()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:777: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/scratch/basetemp/test_s2_an_enforced_triple_ref0/run/precondition-census.json'
+______________ test_s2_record_write_failure_refuses_before_mkrun _______________
+tests/unit/scaffold/test_linux_gate_precondition.py:1766: in test_s2_record_write_failure_refuses_before_mkrun
+    assert s2.router.kinds == ["probe", "census"]
+E   AssertionError: assert ['probe'] == ['probe', 'census']
+E     
+E     Right contains one more item: 'census'
+E     
+E     Full diff:
+E       [
+E           'probe',
+E     -     'census',
+E       ]
+_______ test_s2_release_case_without_a_declaration_refuses_before_mkrun ________
+tests/unit/scaffold/test_linux_gate_precondition.py:1820: in test_s2_release_case_without_a_declaration_refuses_before_mkrun
+    assert (summary["verdict"], summary["error_class"], summary["native_case"]) == (
+E   AssertionError: assert ('INFRA', 'InfraError', 'release-native-observe-hold') == ('INFRA', 'PreconditionRefusedError', 'release-native-observe-hold')
+E     
+E     At index 1 diff: 'InfraError' != 'PreconditionRefusedError'
+E     
+E     Full diff:
+E       (
+E           'INFRA',
+E     -     'PreconditionRefusedError',
+E     +     'InfraError',
+E           'release-native-observe-hold',
+E       )
+_ test_native_fixture_imports_from_exact_declared_export_without_rest_dataset __
+tests/unit/scaffold/test_linux_trade_portal_control.py:1014: in test_native_fixture_imports_from_exact_declared_export_without_rest_dataset
+    assert result.returncode == 0, result.stderr
+E   AssertionError: Traceback (most recent call last):
+E       File "<string>", line 6, in <module>
+E         from tests.unit.service import trade_portal_native_controls as native
+E       File "/scratch/basetemp/test_native_fixture_imports_fr0/declared-export/tests/unit/service/trade_portal_native_controls.py", line 30, in <module>
+E         from tests.unit.marketdata import hubrig
+E       File "/scratch/basetemp/test_native_fixture_imports_fr0/declared-export/tests/unit/marketdata/hubrig.py", line 39, in <module>
+E         from tests.unit.marketdata.owned_clock_support import OwnedTestClock, owned_test_clock
+E       File "/scratch/basetemp/test_native_fixture_imports_fr0/declared-export/tests/unit/marketdata/owned_clock_support.py", line 35, in <module>
+E         from trader.admin.ctl.clock_service import BinanceClockBundle
+E       File "/scratch/basetemp/test_native_fixture_imports_fr0/declared-export/src/trader/admin/ctl/clock_service.py", line 44, in <module>
+E         from trader.risk.durable_repository import DurableRiskRepository
+E       File "/scratch/basetemp/test_native_fixture_imports_fr0/declared-export/src/trader/risk/durable_repository.py", line 17, in <module>
+E         from trader.risk.durable_state import (
+E         ...<5 lines>...
+E         )
+E       File "/scratch/basetemp/test_native_fixture_imports_fr0/declared-export/src/trader/risk/durable_state.py", line 40, in <module>
+E         from trader.risk.memory_store import (
+E         ...<19 lines>...
+E         )
+E       File "/scratch/basetemp/test_native_fixture_imports_fr0/declared-export/src/trader/risk/memory_store.py", line 92, in <module>
+E         from trader_domain.recovered_management import RecoveredManagementRequest
+E     ModuleNotFoundError: No module named 'trader_domain.recovered_management'
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-B', '-c', '\nimport sys\nfrom pathlib import Path\nexported = Path(sys.argv[1])\nsys.path[:0] = [str(exported), str(exported / "src")]\nfrom tests.unit.service import trade_portal_native_controls as native\nfrom trader.adapters.binance.parse_market_rest import parse_trade_tickers_24h\nfrom trader_domain.contract_family import ContractVenue\nfrom trader_domain.trade_display import TradeTicker24h, TradeVolumeUnit\npayload = native.ticker_payload("BTCUSD_PERP")\nparsed = parse_trade_tickers_24h(ContractVenue.COIN_M, [payload])\nassert parsed.rejected == 0\nassert len(parsed.value) == 1\ntick = parsed.value[0]\nassert isinstance(tick, TradeTicker24h)\nassert tick.symbol == "BTCUSD_PERP"\nassert tick.venue is ContractVenue.COIN_M\nassert tick.volume_unit is TradeVolumeUnit.CONTRACT_BASE\nprint("NATIVE_DECLARED_EXPORT_IMPORT_AND_DOMAIN_DATA_CONFIRMED")\n', '/scratch/basetemp/test_native_fixture_imports_fr0/declared-export'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 6, in <module>\n    from tests.unit.service import trade_portal_native_controls as native\n  File "/scratch/basetemp/test_native_fixture_imports_fr0/declared-export/tests/unit/service/trade_portal_native_controls.py", line 30, in <module>\n    from tests.unit.marketdata import hubrig\n  File "/scratch/basetemp/test_native_fixture_imports_fr0/declared-export/tests/unit/marketdata/hubrig.py", line 39, in <module>\n    from tests.unit.marketdata.owned_clock_support import OwnedTestClock, owned_test_clock\n  File "/scratch/basetemp/test_native_fixture_imports_fr0/declared-export/tests/unit/marketdata/owned_clock_support.py", line 35, in <module>\n    from trader.admin.ctl.clock_service import BinanceClockBundle\n  File "/scratch/basetemp/test_native_fixture_imports_fr0/declared-export/src/trader/admin/ctl/clock_service.py", line 44, in <module>\n    from trader.risk.durable_repository import DurableRiskRepository\n  File "/scratch/basetemp/test_native_fixture_imports_fr0/declared-export/src/trader/risk/durable_repository.py", line 17, in <module>\n    from trader.risk.durable_state import (\n    ...<5 lines>...\n    )\n  File "/scratch/basetemp/test_native_fixture_imports_fr0/declared-export/src/trader/risk/durable_state.py", line 40, in <module>\n    from trader.risk.memory_store import (\n    ...<19 lines>...\n    )\n  File "/scratch/basetemp/test_native_fixture_imports_fr0/declared-export/src/trader/risk/memory_store.py", line 92, in <module>\n    from trader_domain.recovered_management import RecoveredManagementRequest\nModuleNotFoundError: No module named \'trader_domain.recovered_management\'\n').returncode
+=========================== short test summary info ============================
+SKIPPED [1] tests/safebox/gate/test_si5c_system.py:686: router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg
+FAILED tests/architecture/test_tripwires.py::test_default_https_and_market_relay_grants_keep_actual_network_boundaries
+FAILED tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[client-tls]
+FAILED tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[old-tls]
+FAILED tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[proxy]
+FAILED tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[access-log]
+FAILED tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-owner]
+FAILED tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-seals]
+FAILED tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-recheck]
+FAILED tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-seals]
+FAILED tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-path]
+FAILED tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[cleanup]
+FAILED tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded
+FAILED tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_declarations_are_closed_literals_read_from_the_packed_bytes
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_every_dispatched_root_case_is_declared_or_refused_before_its_effects
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_positive_control_admits_records_and_keeps_the_green_verdict
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_record_only_binding_and_declaration_failures_stay_green_and_unqualified
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer0-recorded0]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer1-recorded1]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer2-recorded2]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer3-recorded3]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer4-recorded4]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer5-recorded5]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_field_words_are_recorded_and_the_run_proceeds
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target0]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target1]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target2]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target3]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[base]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[child]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[early-proc]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[final]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[namespace]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[status-proc]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[uid-proc]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_an_enforced_triple_refuses_before_mkrun_only_when_switched
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_write_failure_refuses_before_mkrun
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_release_case_without_a_declaration_refuses_before_mkrun
+FAILED tests/unit/scaffold/test_linux_trade_portal_control.py::test_native_fixture_imports_from_exact_declared_export_without_rest_dataset
+39 failed, 3241 passed, 1 skipped in 759.73s (0:12:39)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T03:48:26.669660+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 436300, "steps": {"snapshot": {"exit": 0, "seconds": 32.7, "tail": "{\"files\": 3085, \"directories\": 211, \"skipped\": 0}", "files": 3085, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 763.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 39, "passed": 3241, "skipped": 1}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_default_https_and_market_relay_grants_keep_actual_network_boundaries", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}, {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[client-tls]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}, {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[old-tls]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}, {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[proxy]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}, {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[access-log]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}, {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-owner]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}, {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-seals]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}, {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-recheck]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}, {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-seals]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}, {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-path]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}, {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[cleanup]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}, {"id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded", "kind": "failed", "fingerprint": "4fe896e70cc38de8f9f6e37932ce695b691e7d992ad29620c5217aac4cf2b0f8", "lines": ["E   AssertionError: assert ['src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in _decode_account_clock_receipts', 'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in _record_account_clock_receipts', 'src/trader/sys/service/recon_runtime.py:N [VEN-1] unlisted branch in NativeLocalStateSource.observe_account_positions', 'src/trader/sys/service/recovered_manag", "E", "E     Left contains 6 more items, first extra item: 'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in _decode_account_clock_receipts'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in '", "E     +     '_decode_account_clock_receipts',", "E     +     'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in '", "E     +     '_record_account_clock_receipts',", "E     +     'src/trader/sys/service/recon_runtime.py:N [VEN-1] unlisted branch in '", "E     +     'NativeLocalStateSource.observe_account_positions',", "E     +     'src/trader/sys/service/recovered_management.py:N [VEN-1] unlisted '", "E     +     'branch in RecoveredManagementPackSource.__init__',", "E     +     'src/trader_domain/recovered_primary.py:N [VEN-1] unlisted branch in '", "E     +     'RecoveredAccountProtection.covers',", "E     +     'src/trader_domain/recovered_primary.py:N [VEN-1] unlisted branch in '", "E     +     '_recover',", "E     + ]"]}, {"id": "tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive", "kind": "failed", "fingerprint": "45076f66aa4be7ff2a2afea93b5b9f84a31cb96466f864e76213099c5e810f73", "lines": ["E   scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_declarations_are_closed_literals_read_from_the_packed_bytes", "kind": "failed", "fingerprint": "1a20f866d8cb3b5994c8e5f5d976d9f646f3ef8723da09b94efd0478fbc7dd36", "lines": ["E   AssertionError: assert {'core-trade-portal', 'sbox-installed-gate-read', 'p6-native-capabilities', 'brain-b6-signin-ttl', 'cli-installed', 'sbox-installed-gate-write', 'brain-cli-approved-installed', 'brain-cli-installed', 'sbox-installed-metadata', 'sbox-installed-role', 'core-trade', 'brain-b6-composed', 'sbox-installed-adv12', 'p6-native-engine-prerequisite'} == {'core-trade-portal', 'sbox-", "E", "E     Extra items in the left set:", "E     'p6-native-engine-prerequisite'", "E", "E     Full diff:", "E       {", "E           'brain-b6-composed',", "E           'brain-b6-signin-ttl',", "E           'brain-cli-approved-installed',", "E           'brain-cli-installed',", "E           'cli-installed',", "E           'core-trade',", "E           'core-trade-portal',", "E           'p6-native-capabilities',", "E     +     'p6-native-engine-prerequisite',", "E           'sbox-installed-adv12',", "E           'sbox-installed-gate-read',", "E           'sbox-installed-gate-write',", "E           'sbox-installed-metadata',", "E           'sbox-installed-role',", "E       }"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_every_dispatched_root_case_is_declared_or_refused_before_its_effects", "kind": "failed", "fingerprint": "7dfd1e277b1a1a0839115cbc7fd50528b5bf44fb6b7e72da1e8bb1b59546f0ce", "lines": ["E   AssertionError: assert {'core-trade-portal', 'sbox-installed-gate-read', 'p6-native-capabilities', 'brain-b6-signin-ttl', 'cli-installed', 'sbox-installed-gate-write', 'release-native-observe-hold', 'brain-cli-approved-installed', 'brain-cli-installed', 'sbox-installed-metadata', 'sbox-installed-role', 'core-trade', 'brain-b6-composed', 'sbox-installed-adv12', 'p6-native-engine-prerequisite'} ", "E", "E     Extra items in the left set:", "E     'p6-native-engine-prerequisite'", "E", "E     Full diff:", "E       {", "E           'brain-b6-composed',", "E           'brain-b6-signin-ttl',", "E           'brain-cli-approved-installed',", "E           'brain-cli-installed',", "E           'cli-installed',", "E           'core-trade',", "E           'core-trade-portal',", "E           'p6-native-capabilities',", "E     +     'p6-native-engine-prerequisite',", "E           'release-native-observe-hold',", "E           'sbox-installed-adv12',", "E           'sbox-installed-gate-read',", "E           'sbox-installed-gate-write',", "E           'sbox-installed-metadata',", "E           'sbox-installed-role',", "E       }"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_positive_control_admits_records_and_keeps_the_green_verdict", "kind": "failed", "fingerprint": "d61ad43f31285ef752931a21f4f04d1fb8fef9edf89ac0e6348419db2360703f", "lines": ["E   assert 3 == 0"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_record_only_binding_and_declaration_failures_stay_green_and_unqualified", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer0-recorded0]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer1-recorded1]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer2-recorded2]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer3-recorded3]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer4-recorded4]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer5-recorded5]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_field_words_are_recorded_and_the_run_proceeds", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target0]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target1]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target2]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target3]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[base]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[child]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[early-proc]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[final]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[namespace]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[status-proc]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[uid-proc]", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_an_enforced_triple_refuses_before_mkrun_only_when_switched", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_write_failure_refuses_before_mkrun", "kind": "failed", "fingerprint": "4bbb1b3e2fe7cc8626e3d615b898538047cac51d58d831aef176ee07f15e375b", "lines": ["E   AssertionError: assert ['probe'] == ['probe', 'census']", "E", "E     Right contains one more item: 'census'", "E", "E     Full diff:", "E       [", "E           'probe',", "E     -     'census',", "E       ]"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_release_case_without_a_declaration_refuses_before_mkrun", "kind": "failed", "fingerprint": "d9e04b22daee0d864652677dd7ac435da1298f6d9b641e9c67b27869a67eff06", "lines": ["E   AssertionError: assert ('INFRA', 'InfraError', 'release-native-observe-hold') == ('INFRA', 'PreconditionRefusedError', 'release-native-observe-hold')", "E", "E     At index 1 diff: 'InfraError' != 'PreconditionRefusedError'", "E", "E     Full diff:", "E       (", "E           'INFRA',", "E     -     'PreconditionRefusedError',", "E     +     'InfraError',", "E           'release-native-observe-hold',", "E       )"]}, {"id": "tests/unit/scaffold/test_linux_trade_portal_control.py::test_native_fixture_imports_from_exact_declared_export_without_rest_dataset", "kind": "failed", "fingerprint": "ddf5c823937152d1d28eaea9ab71fe072a988b2b69617636b9dc1229d3d7bfc5", "lines": ["E   AssertionError: Traceback (most recent call last):", "E       File \"<string>\", line N, in <module>", "E         from tests.unit.service import trade_portal_native_controls as native", "E       File \"<tmp>\", line N, in <module>", "E         from tests.unit.marketdata import hubrig", "E       File \"<tmp>\", line N, in <module>", "E         from tests.unit.marketdata.owned_clock_support import OwnedTestClock, owned_test_clock", "E       File \"<tmp>\", line N, in <module>", "E         from trader.admin.ctl.clock_service import BinanceClockBundle", "E       File \"<tmp>\", line N, in <module>", "E         from trader.risk.durable_repository import DurableRiskRepository", "E       File \"<tmp>\", line N, in <module>", "E         from trader.risk.durable_state import (", "E         ...<5 lines>...", "E         )", "E       File \"<tmp>\", line N, in <module>", "E         from trader.risk.memory_store import (", "E         ...<19 lines>...", "E         )", "E       File \"<tmp>\", line N, in <module>", "E         from trader_domain.recovered_management import RecoveredManagementRequest", "E     ModuleNotFoundError: No module named 'trader_domain.recovered_management'", "E", "E   assert 1 == 0", "E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-B', '-c', '\\nimport sys\\nfrom pathlib import Path\\nexported = Path(sys.argv[1])\\nsys.path[:0] = [str(exported), str(exported / \"src\")]\\nfrom tests.unit.service import trade_portal_native_controls as native\\nfrom trader.adapters.binance.parse_market_rest import parse_trade_tickers_24h\\nfrom trader_domain.contract_family import"]}], "skips": {"router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1}, "skip_ids": {"router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": ["tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"]}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_tripwires.py::test_default_https_and_market_relay_grants_keep_actual_network_boundaries
+  - failed: tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[client-tls]
+  - failed: tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[old-tls]
+  - failed: tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[proxy]
+  - failed: tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[access-log]
+  - failed: tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-owner]
+  - failed: tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-seals]
+  - failed: tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-recheck]
+  - failed: tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-seals]
+  - failed: tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-path]
+  - failed: tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[cleanup]
+  - failed: tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded
+  - failed: tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_declarations_are_closed_literals_read_from_the_packed_bytes
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_every_dispatched_root_case_is_declared_or_refused_before_its_effects
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_positive_control_admits_records_and_keeps_the_green_verdict
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_record_only_binding_and_declaration_failures_stay_green_and_unqualified
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer0-recorded0]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer1-recorded1]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer2-recorded2]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer3-recorded3]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer4-recorded4]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer5-recorded5]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_field_words_are_recorded_and_the_run_proceeds
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target0]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target1]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target2]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target3]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[base]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[child]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[early-proc]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[final]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[namespace]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[status-proc]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[uid-proc]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_an_enforced_triple_refuses_before_mkrun_only_when_switched
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_write_failure_refuses_before_mkrun
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_release_case_without_a_declaration_refuses_before_mkrun
+  - failed: tests/unit/scaffold/test_linux_trade_portal_control.py::test_native_fixture_imports_from_exact_declared_export_without_rest_dataset
+RED P6-ENGINE-JOIN-EF3D-B-01A23026: pytest-B: 40 finding(s)

@@ -1,0 +1,18 @@
+--- a/tests/unit/service/test_native_paper_primary_effect_receiver.py
++++ b/tests/unit/service/test_native_paper_primary_effect_receiver.py
+@@ -2625,7 +2625,14 @@
+                                     full.set()
+                                     intake = await subject
+                                     assert intake.answer is not None
+-                                    assert intake.answer.approval is not None, intake.answer.verdict
++                                    verdict = intake.answer.verdict
++                                    assert intake.answer.approval is not None, (
++                                        verdict.decision.value,
++                                        tuple(reason.value for reason in verdict.reason_codes),
++                                        None
++                                        if verdict.binding_constraint is None
++                                        else verdict.binding_constraint.value,
++                                    )
+                                     intake.answer.approval.verify()
+                                     assert len(returns) == (
+                                         2 if metadata_change == "invalidate" else 1

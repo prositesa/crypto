@@ -1,0 +1,69 @@
+{
+  "head": "d6841e62f48757930ab4477e6493988310993130",
+  "proposal_manifest_sha256": "3c3dd4918c794a9a6fc18ca11f23764bf437a1083c9f0765ac936e1acc763331",
+  "files": {
+    "tests/unit/service/test_paper_runtime.py": {
+      "path": "tests/unit/service/test_paper_runtime.py",
+      "base_sha256": "7c048d6d5c5131a4700f2f328ff624cd4d93df362fd91a2639378b8861c0f2be",
+      "candidate_sha256": "eefbdb741dc9959c1c9fd9cf25c7ef0d01685e7232e9c4d7f61b1eb7e6f36ae5",
+      "patch_sha256": "890d42d4e35bb11e9b7913ed4b071fbfcc278a27a7c1f3ba3e9a6a97277194e8",
+      "patch_bytes": 6108,
+      "scope": "P6_RELEASED_DO_NOT_APPLY_UNTIL_ROOT",
+      "before_bytes": 84386,
+      "prior_proposal_name": "tenth-audited-data-refusal.patch",
+      "final_sha256": "eefbdb741dc9959c1c9fd9cf25c7ef0d01685e7232e9c4d7f61b1eb7e6f36ae5",
+      "final_bytes": 85221
+    },
+    "tests/unit/service/test_native_paper_initial_state.py": {
+      "path": "tests/unit/service/test_native_paper_initial_state.py",
+      "base_sha256": "cd0c8bcea57f9c4828fad083d50a48905954b4ef6a12736b4f1c1397b0b85c04",
+      "candidate_sha256": "2e40a092eace44c2df1a61ed267701def0a459a13391a516cbe8cf1b65f4f82e",
+      "patch_sha256": "a93fc7388f2c88a24221cce76343deb73d7b2de3d541c8f7ac9046a8afc303d2",
+      "patch_bytes": 3998,
+      "scope": "PROPOSAL_ONLY_SECOND_PATH_LEASE_REQUIRED",
+      "before_bytes": 48899,
+      "prior_proposal_name": "separate-unrestored-hold.proposal.patch",
+      "final_sha256": "2e40a092eace44c2df1a61ed267701def0a459a13391a516cbe8cf1b65f4f82e",
+      "final_bytes": 50632
+    }
+  },
+  "untouched_wip_paths": [
+    "tests/unit/risk/test_engine_budget_caps.py",
+    "tests/unit/risk/test_engine_rules.py"
+  ],
+  "combined_read_only_apply_check": "PASS",
+  "git_diff_check": "PASS",
+  "compile": "PASS",
+  "encoding": "UTF-8 LF",
+  "extra_source_or_index_ref_mutations": false,
+  "original_static_preview": {
+    "tenth-audited-data-refusal.patch": {
+      "ruff": {
+        "returncode": 0,
+        "stdout": "All checks passed!",
+        "stderr": ""
+      },
+      "format": {
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    "separate-unrestored-hold.proposal.patch": {
+      "ruff": {
+        "returncode": 0,
+        "stdout": "All checks passed!",
+        "stderr": ""
+      },
+      "format": {
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    }
+  },
+  "source_patch": {
+    "sha256": "0df3cbd2bbbc24d4f3bccf13bf888fe7fca40c4bf655c56fb75cd67a6f911b52",
+    "bytes": 10590
+  }
+}

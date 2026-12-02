@@ -1,0 +1,24 @@
+{
+  "qualified_head": "fa06e6ad58a71f1673421125dd8a292cc6eb22d7",
+  "result_head": "8bb5d3f6e0387302875132f533d9058afce062e2",
+  "result_tree": "822fb2eed404110028bf79e76e46bfcf34b3ad95",
+  "changed_since_qualification": [
+    "docs/HANDOFF.md"
+  ],
+  "unchanged_qualified_inputs": {
+    "scripts/sync_state.py": "9b61d5de629171f060a1fab25daca52867f38ff4a3f21489912d251a81220aa0",
+    "tests/unit/scaffold/test_sync_state.py": "f1ae810536df66e4e10d146dd2dd3935998ef022801c68495664f852e5987b7a"
+  },
+  "semantics": "Owner/result prose only; no runtime, command, schema, configuration or test change. Preserve exact fa06 receipts as fa06 evidence.",
+  "final_static_pregate": {
+    "exit": 0,
+    "verdict": "GREEN",
+    "affected": [],
+    "A_required": [],
+    "stdout_sha256": "7993cbbf3ac15832f3f70c83cb04d1cd444464fa835e72d5a4e2a7cbf73b2a66",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reason": "Only owner/result prose changed; all qualified runtime/test bytes unchanged."
+  },
+  "source_evidence_review": "REQUESTED",
+  "live_adoption": false
+}

@@ -1,0 +1,80 @@
+diff --git a/tests/unit/risk/test_engine_budget_caps.py b/tests/unit/risk/test_engine_budget_caps.py
+index 444c7d39db..7df17c5820 100644
+--- a/tests/unit/risk/test_engine_budget_caps.py
++++ b/tests/unit/risk/test_engine_budget_caps.py
+@@ -128,7 +128,18 @@ def _assert_one_step_over_refused(case: FamilyCase, answer: GateAnswer, quantity
+ 
+ 
+ def test_position_stress_clips_at_the_lowest_feasible_leverage() -> None:
+-    case = _case({"risk.limits.max_position_stress_fraction": D(".02")})
++    case = _case(
++        {
++            # Explicit local leverage budget; do not rely on the HUMAN default50.
++            "risk.limits.max_leverage": 5,
++            "risk.limits.family.crypto_perpetual.max_leverage": 5,
++            "risk.limits.family.quarterly_delivery.max_leverage": 5,
++            "risk.limits.family.tradifi_perpetual.max_leverage": 5,
++            "risk.limits.family.coin_m_perpetual.max_leverage": 5,
++            "risk.limits.family.coin_m_delivery.max_leverage": 5,
++            "risk.limits.max_position_stress_fraction": D(".02"),
++        }
++    )
+     answer = evaluate(*case)
+     budget = E * Fraction(".02")
+     # With L<=5, one quantity unit consumes 100/5=20 USD of position stress.
+@@ -204,7 +215,19 @@ def test_margin_utilization_without_a_reservation_chooses_the_minimal_integer_le
+ 
+ 
+ def test_reserved_margin_clips_quantity_with_other_exposure_budgets_slack() -> None:
+-    case = _case(_margin_limits(), reserved_notional=D(400))
++    case = _case(
++        {
++            **_margin_limits(),
++            # Match the independent L<=5 margin oracle below in this case only.
++            "risk.limits.max_leverage": 5,
++            "risk.limits.family.crypto_perpetual.max_leverage": 5,
++            "risk.limits.family.quarterly_delivery.max_leverage": 5,
++            "risk.limits.family.tradifi_perpetual.max_leverage": 5,
++            "risk.limits.family.coin_m_perpetual.max_leverage": 5,
++            "risk.limits.family.coin_m_delivery.max_leverage": 5,
++        },
++        reserved_notional=D(400),
++    )
+     answer = evaluate(*case)
+     budget, used = E * Fraction(".04"), Fraction(200)
+     quantity = (budget - used) * 5 / P
+diff --git a/tests/unit/risk/test_engine_rules.py b/tests/unit/risk/test_engine_rules.py
+index 43d51148f3..be6ea34b28 100644
+--- a/tests/unit/risk/test_engine_rules.py
++++ b/tests/unit/risk/test_engine_rules.py
+@@ -15,6 +15,7 @@ from tests.unit.risk.input_support import (
+ )
+ from tests.unit.risk.support import CLIENT_ORDER_ID, TRADE_ID, make_intent, make_limits
+ from trader_domain.exchange_models import MarginType, PositionDirection
++from trader_domain.guard_wire import GuardFacts
+ from trader_domain.risk_codes import RiskCode, catalogue_order
+ from trader_domain.risk_evaluate import check_setting_change, classify_effect, evaluate
+ from trader_domain.risk_inputs import RiskInputs
+@@ -244,7 +245,21 @@ def test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer(
+ ) -> None:
+     intent, inputs, limits, state, derived, policy = entry_case()
+     assert policy.guard is not None
+-    policy = replace(policy, guard=replace(policy.guard, headroom_gap_usd=Decimal(gap)))
++    # UNIT_ONLY controlled constraint DATA, not producer-derived or native proof.
++    # The original account origin stays; policy_hash binds the resulting facts.
++    guard, venue = policy.guard, inputs.instruments[0].venue_id
++    assert isinstance(guard, GuardFacts)  # Ordinary UNIT variant has an init-field venues.
++    policy = replace(
++        policy,
++        guard=replace(
++            guard,
++            headroom_gap_usd=Decimal(gap),
++            venues={
++                **guard.venues,
++                venue: replace(guard.venues[venue], headroom_gap_usd=Decimal(gap)),
++            },
++        ),
++    )
+     answer = evaluate(intent, inputs, limits, state, derived, policy)
+     assert answer.approval is not None
+     assert answer.approval.quantity == Decimal("0.001")

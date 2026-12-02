@@ -1,0 +1,106 @@
+{
+  "status": "OPEN_ORIGINAL_ORACLES_INCOMPATIBLE_WITH_ACTUAL_NATIVE_SETUP",
+  "test_node": "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+  "source": {
+    "measured": "4d557b50c8877b9fb0f4e526abec401102fe177e",
+    "p6_authority": "aff6856cbc0fff265e2c7182c2086687e92d8bf9",
+    "guard_ancestor": "1a1509bec8c05f32a0001ce392480cf0fc624216",
+    "p7_repair_at_read": "71ac6ddc3abd22f901594bb8378683ca8af898fd",
+    "unchanged_exact_test_function_sha256": "fffd6774dac32c832391029565f38f04559f90c21f3923afcc06af4e7ccd2f7c"
+  },
+  "measured": {
+    "source": "4d557b50c8877b9fb0f4e526abec401102fe177e",
+    "archive_sha256": "e546c656289c609ea2ee05292773675d21f93bfaae41dc7a725c0852cfc41cbf",
+    "log_sha256": "322edf046d9403275302308c8fc41f1ee62f391f06d575764e65c9f7dbc6b7fc",
+    "log_lines": [
+      3071,
+      3102
+    ],
+    "reason": "PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED",
+    "cause": "Standalone PaperRepository does not supply the original opened Store result. No observation or decision reached."
+  },
+  "original_oracles": {
+    "lines": "test_paper_runtime.py:424\u2013472 at measured 4d and owner aff",
+    "receipt": "Committed data refusal of the requested increase, same answer as receipt, no approval or protection approval, one audit record, no audit failures, exact duplicate result without new publication.",
+    "old_fixture": "Absolute decision revision=1, outbox count=2, UNRESTORED states, and canonical economic source equal to native_source(). test_paper_native_inputs.py:69\u2013189 declares ManualClock-time PUBLIC-NATIVE-PAPER-CALCULATION, PUBLIC-NATIVE-SEED, 10000 wallet, collateral20/leverage10, zero funding, and no public event stamps. test_paper_runtime.py:129\u2013161 writes it via _DeclaredFinancialData and the actual standalone Writer."
+  },
+  "real_factory_ports": [
+    "test_native_paper_inputs.py:133\u2013179 directly uses actual_core/SystemClock/NativePaperService; only exposed feed switch is ready_quotes which starts and watches the real Hub. No seed/cut/state injection.",
+    "test_paper_profiles.py:74\u201398 _core installs validated ConfigRow values through the original Writer. actual_core and its offloop wrapper currently expose waits/defaults. PAPER_STARTING_EQUITY_USD=10000 by default (keys.py:2123\u20132127), so the nominal wallet is already available through normal config.",
+    "test_native_paper_service.py:109\u2013185 provides bounded loopback peer DATA to the actual native Binance source, including fixed funding last=-0.0002500/predicted=0.00010000 and actual receipt time/RTT. NativePaperService (paper_service.py:286\u2013354) owns actual Source/Store, native restore and ACTIVE setup. Neither layer accepts an old declared history as source authority."
+  ],
+  "incompatibilities": [
+    "NativePaperFinancialSource (paper_financial_source.py:926\u20131015) constructs NATIVE-FLAT- / PAPER-CORE- identities from audited Core and real same-clock public source, with NativeFlatInstrumentGenesis collateral=0/leverage=1 (paper_native_flat.py:44\u201382). Native GENESIS inputs use NATIVE_CORE_AND_PUBLIC_FUNDING_GENESIS (paper_financial_source.py:4975\u20134987). Configuring the same wallet or external funding cannot emit the old canonical economic source.",
+    "_adopt_stored_policy (paper_financial_source.py:6150\u20136179) demands complete encoded policy equality except observation time/latency. Protection default migration (6107\u20136147) recognizes only two real computed native identities; old PUBLIC-NATIVE cannot be reopened under current authority.",
+    "Mandatory observation requires all durable states RESTORED, real total HWM and opening equity (paper_recovery.py:221\u2013228). Native held observation returns typed PAPER_STATE_HOLD before audited decision (engine.py:1131\u20131155,1678\u20131690). The old UNRESTORED plus committed positive receipt expectations cannot coexist under the actual setup.",
+    "Initial and mandatory operating STATE FULL change the revision using actual predecessor+1 (native_paper.py:919\u2013944,4296\u20134342). Only one actual decision delta and duplicate idempotence stay coherent after actual RESTORED facts, not absolute final revision=1 or total outbox count2."
+  ],
+  "handoff": {
+    "missing": "No truthful fixture injection point, and no producer can yield the exact old declared policy/cut plus the actual restored facts under unchanged native contracts.",
+    "owner_scope": "If P6 authorizes disposition of the obsolete setup assertions, use actual Writer-captured economic predecessor/canonical policy and durable economic event coordinate, then require its unchanged provenance across the original no-approval audited refusal and one-decision revision delta. Writer produces this data through paper_risk.py:3778\u20133806. Keep pre-restore typed hold and post-restore audited refusal distinct. This is test-oracle disposition, not a product behavior change.",
+    "hold": "No code proposal under existing expectations. No bypass, spoofed state/receipt, alternate producer or changed expected decision."
+  },
+  "p6_source_pins": {
+    "tests/unit/service/test_paper_runtime.py": {
+      "sha256": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055",
+      "bytes": 84836
+    },
+    "tests/unit/risk/test_paper_native_inputs.py": {
+      "sha256": "9ca8c347bb52e0317101b1ccbe21e2a33cd3e5b0f82c55affdc7b24038c68949",
+      "bytes": 19132
+    },
+    "tests/unit/service/test_native_paper_inputs.py": {
+      "sha256": "e600daa0afadebf0bf74ffc4a8679051da3f6016139ff36ca0237f43f186a783",
+      "bytes": 23832
+    },
+    "tests/unit/service/test_native_paper_financial_source.py": {
+      "sha256": "f89390ca526f3ecce80f64f441aa4ffe936c9eb06912fd7ec36ff482b6e73b32",
+      "bytes": 5622
+    },
+    "tests/unit/service/test_paper_profiles.py": {
+      "sha256": "0f5c41aeda611c9339a51dda4d724209300890f869d5750f08d7f604794922c7",
+      "bytes": 25122
+    },
+    "tests/unit/service/test_native_paper_service.py": {
+      "sha256": "49469f0d1eb8bc14f462457e638c854deef3234aada1c06c4072cbb0016fd169",
+      "bytes": 40617
+    },
+    "src/trader/config/keys.py": {
+      "sha256": "64a8781a8b98ae87fcee439775fb5d0ad803f9b4c1a19ee981325b6bc62c3de9",
+      "bytes": 118273
+    },
+    "src/trader_domain/paper_native_flat.py": {
+      "sha256": "ea624885b22aec42392f5561a8115d327b537232ace0b54459e6853f1a2138aa",
+      "bytes": 3808
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "sha256": "2bb84885c99932fd119b9811485c0caa4ea995f476b20bfa2cc2e0e751641543",
+      "bytes": 330011
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "sha256": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad",
+      "bytes": 37211
+    },
+    "src/trader/sys/service/paper_service.py": {
+      "sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51",
+      "bytes": 29490
+    },
+    "src/trader/sys/service/paper_recovery.py": {
+      "sha256": "e5289432d662d938441dae4470ba2ae868a5529549c00f690dd0024546a75f1c",
+      "bytes": 55912
+    },
+    "src/trader/store/repos/paper_risk.py": {
+      "sha256": "e1b4fd0a2ada4da2f00afe49a5c918ea2e0a8f74977c2366a9698770e63efade",
+      "bytes": 183760
+    },
+    "src/trader/risk/native_paper.py": {
+      "sha256": "0aef38f765838ed96f0f61501a8dd2ad8fb218c8b0801eb4d44049c22b94bcae",
+      "bytes": 220639
+    },
+    "src/trader/risk/engine.py": {
+      "sha256": "9f58409c53d5520172f34426b899d8b585c94f00c05415d9384bccf6813177fe",
+      "bytes": 110852
+    }
+  },
+  "actions": "Read-only local exact Git/source and prior terminal evidence; cache-only result; no runtime, product test, or source writes."
+}

@@ -1,0 +1,54 @@
+{
+  "status": "STATIC_GREEN",
+  "inputs": {
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": "9328f1ffd7ded426b97476f0f359f6ef360f4f0113b9df2f6743c0da79277620",
+    "tests/unit/service/test_paper_runtime.py": "eefbdb741dc9959c1c9fd9cf25c7ef0d01685e7232e9c4d7f61b1eb7e6f36ae5",
+    "tests/unit/service/test_native_paper_initial_state.py": "2e40a092eace44c2df1a61ed267701def0a459a13391a516cbe8cf1b65f4f82e"
+  },
+  "steps": [
+    {
+      "name": "ruff",
+      "exit": 0,
+      "seconds": 0.118,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+      ]
+    },
+    {
+      "name": "format",
+      "exit": 0,
+      "seconds": 0.066,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+      ]
+    },
+    {
+      "name": "mypy",
+      "exit": 0,
+      "seconds": 58.068,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=normal",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mypy\\p7-approval-diag-9ba3uzj6",
+        "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+      ]
+    }
+  ],
+  "cache_dir": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mypy\\p7-approval-diag-9ba3uzj6",
+  "compile": "PASS",
+  "first_style_failure": "extra temporary binding made51statements>50; preserve original50 by direct held-field reads, no suppression/helper/call",
+  "prior_red_sha256": "9d41d765c94593b2d9a875e6223d15963d827231d1f9c5ee2472c2bc61125ec1",
+  "actual_approval_refusal_cause": "UNKNOWN",
+  "no_runtime": "ADOPTION_WINDOW"
+}

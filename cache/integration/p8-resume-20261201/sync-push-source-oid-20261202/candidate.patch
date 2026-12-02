@@ -1,0 +1,59 @@
+diff --git a/scripts/sync_state.py b/scripts/sync_state.py
+index 07418c5809..169c4e605d 100644
+--- a/scripts/sync_state.py
++++ b/scripts/sync_state.py
+@@ -3026,14 +3026,14 @@ def _push_code(ctx: Context, updates: Sequence[tuple[str, str]], report: Report)
+         elif short.startswith(f"{BACKUP_PREFIX}/") and result.status is PushStatus.REJECTED:
+             retry.append((sha, f"{destination}-{sha[:SHORT_SHA]}"))
+         else:
+-            _push_problem(report, short, result)
++            _push_problem(report, short, result, source_oid=sha)
+     for sha, destination in retry:
+         result = push_refs(ctx.git, [(sha, destination)])[destination]
+         short = destination.removeprefix("refs/heads/")
+         if result.status is PushStatus.OK:
+             _record_push(report, short)
+         else:
+-            _push_problem(report, short, result)
++            _push_problem(report, short, result, source_oid=sha)
+ 
+ 
+ def _record_push(report: Report, short: str) -> None:
+@@ -3045,10 +3045,10 @@ def _record_push(report: Report, short: str) -> None:
+         report.pushed.append(short)
+ 
+ 
+-def _push_problem(report: Report, short: str, result: PushResult) -> None:
++def _push_problem(report: Report, short: str, result: PushResult, *, source_oid: str) -> None:
+     """A push that failed is a failed step (exit 1); a rejected or busy one waits for the next
+     round (the merge, or the other push, comes first)."""
+-    line = f"push of {short} {result.status.value}: {result.detail}"
++    line = f"push of {short} {result.status.value}: {result.detail} [source {source_oid}]"
+     if result.status is PushStatus.FAILED:
+         report.failures.append(line)
+     else:
+diff --git a/tests/unit/scaffold/test_sync_state.py b/tests/unit/scaffold/test_sync_state.py
+index 48bc8c1c37..0ceb69cd49 100644
+--- a/tests/unit/scaffold/test_sync_state.py
++++ b/tests/unit/scaffold/test_sync_state.py
+@@ -1806,7 +1806,8 @@ def test_a_failed_code_push_is_a_failure(world: World) -> None:
+     """F8: a code push that fails (here: refused by a hook) exits 1; the other refs still go."""
+     hook = world.origin / "hooks" / "update"
+     hook.write_text(
+-        '#!/bin/sh\ncase "$1" in refs/heads/sync-wip/*) echo no >&2; exit 1;; esac\nexit 0\n',
++        '#!/bin/sh\ncase "$1" in refs/heads/sync-wip/*) '
++        'printf "%s\\n" "$3" >> rejected-wip-oids.txt; echo no >&2; exit 1;; esac\nexit 0\n',
+         encoding="utf-8",
+     )
+     hook.chmod(0o755)
+@@ -1816,6 +1817,10 @@ def test_a_failed_code_push_is_a_failure(world: World) -> None:
+     code, text = laptop.run("sync")
+     assert code == EXIT_FAILED, text
+     assert "failed: push of sync-wip/laptop/main failed" in text
++    attempted = (world.origin / "rejected-wip-oids.txt").read_text(encoding="ascii").splitlines()
++    assert len(attempted) == 1
++    assert f"[source {attempted[0]}]" in text
++    assert attempted[0] != laptop.git("rev-parse", "HEAD")
+     assert git(world.origin, "rev-parse", "main", env=world.env) == laptop.git("rev-parse", "HEAD")
+ 
+ 

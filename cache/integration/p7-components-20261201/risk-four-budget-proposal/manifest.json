@@ -1,0 +1,137 @@
+{
+  "status": "CACHE_ONLY_UNAPPLIED_TWO_TEST_FIXTURE_PROPOSAL_TWO_GAP_NODES_HELD",
+  "source_base": "5ad1fc71e34d7f44a10d21bf3c5db8824c78f8e1",
+  "target_nodes": [
+    "tests/unit/risk/test_engine_budget_caps.py::test_position_stress_clips_at_the_lowest_feasible_leverage",
+    "tests/unit/risk/test_engine_budget_caps.py::test_reserved_margin_clips_quantity_with_other_exposure_budgets_slack",
+    "tests/unit/risk/test_engine_rules.py::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[60-2]",
+    "tests/unit/risk/test_engine_rules.py::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[40-3]"
+  ],
+  "patch_sha256": "c9da47d6f70817b054a098a219c8403e44d868e633c7aaeca41e5b3da833398a",
+  "file": {
+    "path": "tests/unit/risk/test_engine_budget_caps.py",
+    "old_sha256": "d9ebcb384be82316caada43f6fc02da9f7065fc6a2e56cc397232687618f59ee",
+    "new_sha256": "573c953151aa28e5946e839ba62b943902f045e6125e42c771e1336b25732a61",
+    "old_crlf": 0,
+    "new_crlf": 0
+  },
+  "AST": "Onlyfirst caseassignment in2targetfunctions changes; all remaining assertion/control AST nodes exact, allother top-level AST exact; no sharedhelper/default change.",
+  "independent_oracles": {
+    "old_scenario": "E10000,P100,Qrequest11,Lmax5,step.001; stressMOVE.3; localstress.02 and localmargin.04 with200USD retainedETHreservation",
+    "position_stress": {
+      "budget": "200",
+      "clip_quantity": "10",
+      "q11_atL5": "220",
+      "q11_at_new_feasible_L6": "550/3",
+      "q10_stress_at_lower_leverages": {
+        "1": "300",
+        "2": "300",
+        "3": "300",
+        "4": "250"
+      },
+      "q10_atL5": "200",
+      "one_step_over": "10001/50"
+    },
+    "reserved_margin": {
+      "budget": "400",
+      "already_used": "200",
+      "clip_quantity": "10",
+      "q11_totalmargin_L5": "420",
+      "q11_totalmargin_L6": "1150/3",
+      "q10_totalmargin_lower_leverages": {
+        "1": "1200",
+        "2": "700",
+        "3": "1600/3",
+        "4": "450"
+      },
+      "q10_L5": "400",
+      "one_step_over": "20001/50"
+    },
+    "cause": "Newdefault50 admitsL6: originalrequest11 fits both budgets atL6, so neither intended originalbudget clips it. HUMAN10% is nonbinding here: stoprisk11USD belowboth old50USD/current1000USD hardpertradebudgets. ExplicitlocalL5+allfamilycaps5 restores the independentoriginalmechanism, notproductiondefaultrollback.",
+    "rule9": "Everylocalfamilycap5<=localglobal5. Rule8 stresscase1.5<=.60*5=3; margincase.2<=.04*5=.2.",
+    "slack": "Atq10 candidateN1000: totalstress300<1200, margin200<6000. Reservedcase gross400+1000=1400<2000, pos1000<2000, positionstress200<400, totalstress420<1200. Guardquantityrisk/custody/fees/one-step resealed refusal assertions left exact. Originalprice/quantity/fees/funding/wallet/sourcefacts notaltered.",
+    "joint_old_gap_math": {
+      "N": "2069/25",
+      "fee_rate": "3/5000",
+      "fence_factor": "49/50",
+      "oracles": {
+        "100": {
+          "1": {
+            "margin_plus_fee": "5178707/62500",
+            "bound": "98",
+            "allowed": true
+          },
+          "2": {
+            "margin_plus_fee": "2592457/62500",
+            "bound": "98",
+            "allowed": true
+          },
+          "3": {
+            "margin_plus_fee": "5191121/187500",
+            "bound": "98",
+            "allowed": true
+          }
+        },
+        "60": {
+          "1": {
+            "margin_plus_fee": "5178707/62500",
+            "bound": "294/5",
+            "allowed": false
+          },
+          "2": {
+            "margin_plus_fee": "2592457/62500",
+            "bound": "294/5",
+            "allowed": true
+          },
+          "3": {
+            "margin_plus_fee": "5191121/187500",
+            "bound": "294/5",
+            "allowed": true
+          }
+        },
+        "40": {
+          "1": {
+            "margin_plus_fee": "5178707/62500",
+            "bound": "196/5",
+            "allowed": false
+          },
+          "2": {
+            "margin_plus_fee": "2592457/62500",
+            "bound": "196/5",
+            "allowed": false
+          },
+          "3": {
+            "margin_plus_fee": "5191121/187500",
+            "bound": "196/5",
+            "allowed": true
+          }
+        }
+      }
+    }
+  },
+  "joint_gap_held": {
+    "classification": "Concretefixturefieldbindinggap; not proven default50/10% arithmeticcause. No patchproposedforthese2nodes.",
+    "actual_test": "Replaces policy.guard.headroom_gap_usd only (legacyglobaldisplayfield).",
+    "actual_consumer": "risk_evaluate._Sizing guardsetup self.facts=guard.venues[self.spec.venue_id]; _fences passes self.facts.headroom_gap_usd to FenceGapCase, not the modifiedglobalfield.",
+    "meaning": "Localmax5cannot forceoriginal1/2/3 mechanism whenactualvenuegap remains unchanged andL1fits. Tighteningunrelatedrisk tochangequantity wouldviolateoriginalsameq.001/lowestgapmechanism.",
+    "owner_handoff": "P6review boundedfixtureupdate tooriginalexactvenuefact for same100/60/40 numericalinputs; retain originaltypedguard/producer provenance and independentG9inequality. No newgetter/SourceReady/fakepermission; no claimcurrentproductdefect or approvedpatch."
+  },
+  "actual_importers_of_changed_fixture": [],
+  "importer_method": "One bounded literal module-name rg over all trackedsource roots src/scripts/deploy/tests Python; covers absolute/relative moduleimports andliteralimportlib references, no scopegraph or dynamicexpressionguess. No namedconsumers found. No sharedfixturehelpers changed.",
+  "source_pins": {
+    "tests/unit/risk/test_engine_budget_caps.py": "d9ebcb384be82316caada43f6fc02da9f7065fc6a2e56cc397232687618f59ee",
+    "tests/unit/risk/test_engine_rules.py": "8abf89e07bb3a958a52093b67c7902c936b4192f55bee7d0a1bbc3c67e1e9057",
+    "tests/unit/risk/family_support.py": "1dc97accdb9090a578ffc57c92aaed0c225de08811b927007ea92b307d277a59",
+    "tests/unit/risk/engine_support.py": "49c20b96c68276c80ad3b758ae33d42db80df318d5de3c7783570c29476d547c",
+    "tests/unit/risk/support.py": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751",
+    "tests/safebox/samples.py": "c3e62d1f00b6aacc57e04f4c9ae3008cd77fc394c6391933448151906ccab9ba",
+    "src/trader_domain/risk_evaluate.py": "a5f4e6ef55a9e7bedcb72334dbf23c2b325fbc2a8c75d1778139cfd1610563a5",
+    "src/trader_domain/risk_limits.py": "f27558bb3b4fdb768c615353a38c38058348bf1520749848ffbcf6cdbfbf6bf7",
+    "src/trader_domain/risk_ceilings.py": "59d9c0a6ad504a6e8785fa5a70ff1e6edb1f37ef942bc92c9b647bd69f1df820"
+  },
+  "compile": "PASS original/proposedPythoninmemory",
+  "source_unchanged": true,
+  "prior12": "Alreadyappliedseparate6filepatch unchanged; remaining45outside2capnodes notpatchedhere.",
+  "runtime_or_git_mutations": false,
+  "adoption": "PreparationforP6lease/review only, noapprovaltoapply; officialfailed+affected checks afteractualclaim/freeze."
+}

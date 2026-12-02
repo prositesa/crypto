@@ -1,0 +1,112 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer tests/unit/store/test_paper_owned_trade_records.py tests/unit/service/test_native_paper_system_journal.py
+P11-NORMAL-SYSTEM-TX1 {"audit_sequence": 24, "intent_id": "ti_0SVNVCA29TJSA0J128V40R4S10", "intent_json_sha256": "c32c334a14684604ab4b47eddb235bbf9667c6f0107328bbb8e8ba279c9d871a", "publication_id": "fa19ec200934c3af0747ac9b96d205e1235cb399f522c208541279f969cb1bdb", "purpose": "SETTING_LEVERAGE"}
+F..................................                                      [100%]
+=================================== FAILURES ===================================
+_________ test_original_ai_primary_reaches_ordinary_management_writer __________
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/service/test_paper_management_origin.py", line 1009, in test_original_ai_primary_reaches_ordinary_management_writer
+  |     asyncio.run(scenario())
+  |     ~~~~~~~~~~~^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/unit/service/test_paper_management_origin.py", line 754, in scenario
+  |     execution_cases._owner_case(
+  |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+  |         tmp_path / "native", monkeypatch, declared=True, healthy_brain=True
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |     ) as (service, owner),
+  |     ^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 235, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/work/tests/unit/service/test_default_paper_execution.py", line 139, in _owner_case
+  |     raise BaseExceptionGroup(
+  |         "owner body and service retirement", [primary, cleanup]
+  |     ) from None
+  | ExceptionGroup: owner body and service retirement (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/service/test_default_paper_execution.py", line 130, in _owner_case
+    |     yield service, owner
+    |   File "/work/tests/unit/service/test_paper_management_origin.py", line 945, in scenario
+    |     assert persisted.closed
+    | AssertionError: assert False
+    |  +  where False = ManagementRecord(trade=ManagedTrade(trade_ref='trd_0SVNVCA29TJSA0J128V40R4S10', entry=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_T0N4VA5DTE7D24TMH8F032NM30', opportunity_id=None, venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_ref='NEW', target_ref='NONE', trigger_ref='dec_T0N4VA5DTE7D24TMH8F032NM30', leg=0, order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('82760.00'), time_in_force=<TimeInForce.GTC: 'GTC'>, sizing=SizingSpec(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value=Decimal('0.001')), reduce_fraction=None, leverage_request=3, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('81518.60'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(TakeProfitSpec(trigger_price=Decimal('84000.00'), fraction_of_position=Decimal('0.6')), TakeProfitSpec(trigger_price=Decimal('85000.00'), fraction_of_position=Decimal('0.4'))), trailing=None), invalidation_price=Decimal('81600.00'), timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.55'), risk_reward=Decimal('1.8'), expected_value_r=Decimal('0.21'), evidence_refs=('pk_3170c25e09661a36',), authority_ref='dec_T0N4VA5DTE7D24TMH8F032NM30', authority_kind=<AuthorityKind.PLAN: 'PLAN'>, authority_valid_until_utc_ns=1796191383955000000, authority_scope=AuthorityScope(symbols=('BTCUSDT',), clusters=(), families=(), excluded_symbols=(), sides=(<PositionDirection.LONG: 'LONG'>,)), created_utc_ns=1796184195319730079), profile=ExitProfile(side=<PositionDirection.LONG: 'LONG'>, entry_price=Decimal('82759.90'), stop=Decimal('81518.60'), quantity=Decimal('0.002'), take_profits=(TpTarget(kind=<TpKind.LEVEL: 'LEVEL'>, value=Decimal('84000.00'), fraction=Decimal('0.6')), TpTarget(kind=<TpKind.LEVEL: 'LEVEL'>, value=Decimal('85000.00'), fraction=Decimal('0.4'))), break_even=BreakEvenSpec(trigger_r=Decimal('1.0')), trail=TrailSpec(start_r=Decimal('1.5'), atr_multiple=Decimal('3'), exchange_trail=True), time_stop=TimeStopSpec(hard_hold_ns=14400000000000, soft_fraction=Decimal('0.5'), soft_mfe_r=Decimal('0.5'), expiry_close_ns=None), funding=FundingPolicy(lead_s=600, close_fraction=Decimal('0.10'), hard_fraction=Decimal('0.25')), session=None), funding_model=<FundingModel.DISCRETE: 'DISCRETE'>, filters=ManageFilters(tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), min_notional=Decimal('50'), contract_size=None), fill_ns=1796184208398000000, entry_client_id='entP00XTH826D20128MYM6PZPQ1YZG7E'), state=ManageState(quantity=Decimal('0.002'), stop=Decimal('81518.60'), best_mark=Decimal('82786.24'), best_at_ns=1796184215751850257, worst_mark=Decimal('82759.90'), worst_at_ns=1796184208398000000, fill_ns=1796184208398000000, hard_deadline_ns=1796198608398000000, tp_filled=0, exchange_trail_placed=False, state_ver=0), revision=2, event_sequence=0, event_ref='p11-scripted-invalidation', decision=ManageDecision(steps=(ManageStep(action=<ManageAction.CLOSE: 'CLOSE'>, reason=<ManageReason.PLAN_INVALIDATED: 'PLAN_INVALIDATED'>, category=<ExitCategory.THESIS_INVALIDATED: 'THESIS_INVALIDATED'>, style=<ExitStyle.REDUCE_ONLY_MARKET: 'REDUCE_ONLY_MARKET'>, stop=None, quantity=Decimal('0.002'), activate_price=None, callback_rate=None),), stop_after=Decimal('81518.60'), cover_quantity=Decimal('0'), hard_deadline_ns=1796198608398000000, notes=(<HoldNote.LIQUIDATION_UNKNOWN: 'LIQUIDATION_UNKNOWN'>,), review=<ReviewOutcome.NONE: 'NONE'>, review_requested=None), pending=(PendingAction(command=ManagementRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_T0N4VA5DTE7D24TMH8F032NM30', opportunity_id=None, venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.CLOSE: 'CLOSE'>, trade_ref='trd_0SVNVCA29TJSA0J128V40R4S10', target_ref='NONE', trigger_ref='p11-scripted-invalidation', leg=3, order_kind=<OrderKind.MARKET: 'MARKET'>, entry_price=None, time_in_force=None, sizing=None, reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=None, invalidation_price=None, timeframe=None, raw_confidence=Decimal('0.55'), risk_reward=Decimal('1.8'), expected_value_r=Decimal('0.21'), evidence_refs=('pk_3170c25e09661a36',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1796184215751850257), state_ver=0, step=ManageStep(action=<ManageAction.CLOSE: 'CLOSE'>, reason=<ManageReason.PLAN_INVALIDATED: 'PLAN_INVALIDATED'>, category=<ExitCategory.THESIS_INVALIDATED: 'THESIS_INVALIDATED'>, style=<ExitStyle.REDUCE_ONLY_MARKET: 'REDUCE_ONLY_MARKET'>, stop=None, quantity=Decimal('0.002'), activate_price=None, callback_rate=None), event_ref='p11-scripted-invalidation', created_ns=1796184215751850257, parent_decision_id='dec_T0N4VA5DTE7D24TMH8F032NM30', decision_step=0, source='SYSTEM', operation_horizon=ManagementOperationHorizonV1(v=1, original_request_ref='p11-scripted-management-close', issued_utc_ns=1796184215728432980, deadline_utc_ns=1796184305728432980, issued_mono_ns=48022851400844, deadline_mono_ns=48112851400844, boot_id='664c7c92-a012-4e22-9326-b4b55ba6f91a', time_namespace='time:[4026532751]')), state=<DispatchState.ACKNOWLEDGED: 'ACKNOWLEDGED'>, cumulative_filled=Decimal('0'), progress_sequence=88),), completed_ids=(), closed=False, wind_down=False, availability=<ExecutionAvailability.ACTIVE: 'ACTIVE'>, last_stop_move_ns=None, last_clock_ns=1796184215751850257).closed
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/service/test_default_paper_execution.py", line 136, in _owner_case
+    |     await service.close()
+    |   File "/work/src/trader/sys/service/paper_service.py", line 526, in close
+    |     await asyncio.shield(self._retirement)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 513, in _close
+    |     raise errors[0]
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 480, in _market_events
+    |     await self._observe_market(self._clock.monotonic_ns() + self._wait_ns)
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 508, in _observe_market
+    |     result = await self._financial.refresh_market(self._runtime, deadline_ns=deadline_ns)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 2180, in refresh_market
+    |     return await self._observe_market(runtime, deadline_ns=deadline_ns, route="PRIMARY")
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 2272, in _observe_market
+    |     raise outcome.error
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 2516, in _run_market
+    |     await self._complete_primary_observed(operation, outcome.value)
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 3901, in _complete_primary_observed
+    |     await self._observe_reception(completed, received)
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 3826, in _observe_reception
+    |     await self._verify_protected_primary_delivery(
+    |         completed, primary.key, machine.publication_id
+    |     )
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 3739, in _verify_protected_primary_delivery
+    |     await self.verify_primary_stage_key(life.receiver, key)
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 1395, in verify_primary_stage_key
+    |     raise outcome.error
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 1556, in _verify_primary_key_owned
+    |     venue, evidence, effects, source_before = await self._read_primary_key_owned(key)
+    |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 1406, in _read_primary_key_owned
+    |     planned = await life.paper.owner.run(
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     ...<3 lines>...
+    |     )
+    |     ^
+    |   File "/work/src/trader/store/writer_thread.py", line 328, in run
+    |     return await asyncio.wrap_future(self._submit_work(operation))
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    |     result = ctx.run(self.task)
+    |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    |     return fn(*args, **kwargs)
+    |   File "/work/src/trader/store/writer_thread.py", line 146, in _admitted_work
+    |     return self._work(operation)
+    |            ~~~~~~~~~~^^^^^^^^^^^
+    |   File "/work/src/trader/store/writer_thread.py", line 127, in _work
+    |     return operation(self._writer)
+    |   File "/work/src/trader/sys/service/paper_financial_source.py", line 1407, in <lambda>
+    |     lambda writer: method(
+    |                    ~~~~~~^
+    |         life.paper, writer, life.repository, key.key, deadline_ns=key.deadline_ns
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    |   File "/work/src/trader/store/repos/paper.py", line 1814, in _native_primary_query_plan
+    |     raise RepositoryConflictError("PAPER_PRIMARY_QUERY_CURRENT_SOURCE_REQUIRED")
+    | trader.store.repos.base.RepositoryConflictError: PAPER_PRIMARY_QUERY_CURRENT_SOURCE_REQUIRED
+    +------------------------------------
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+1 failed, 34 passed in 215.55s (0:03:35)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T04:01:14.187030+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 404444, "steps": {"snapshot": {"exit": 0, "seconds": 87.4, "tail": "{\"files\": 2849, \"directories\": 212, \"skipped\": 0}", "files": 2849, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 3.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 219.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 34}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer", "kind": "failed", "fingerprint": "45732a345f72d7f4ebd236e00177c3b6bb59f204de21e18ad46475b0b2762589", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/work/tests/unit/service/test_paper_management_origin.py\", line N, in test_original_ai_primary_reaches_ordinary_management_writer", "  |     asyncio.run(scenario())", "  |     ~~~~~~~~~~~^^^^^^^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "  |     return runner.run(main)", "  |            ~~~~~~~~~~^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "  |     return self._loop.run_until_complete(task)", "  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete", "  |     return future.result()", "  |            ~~~~~~~~~~~~~^^", "  |   File \"/work/tests/unit/service/test_paper_management_origin.py\", line N, in scenario", "  |     execution_cases._owner_case(", "  |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~^", "  |         tmp_path / \"native\", monkeypatch, declared=True, healthy_brain=True", "  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |     ) as (service, owner),", "  |     ^", "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aexit__", "  |     await self.gen.athrow(value)", "  |   File \"/work/tests/unit/service/test_default_paper_execution.py\", line N, in _owner_case", "  |     raise BaseExceptionGroup(", "  |         \"owner body and service retirement\", [primary, cleanup]", "  |     ) from None", "  | ExceptionGroup: owner body and service retirement (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/unit/service/test_default_paper_execution.py\", line N, in _owner_case", "    |     yield service, owner", "    |   File \"/work/tests/unit/service/test_paper_management_origin.py\", line N, in scenario", "    |     assert persisted.closed", "    | AssertionError: assert False", "    |  +  where False = ManagementRecord(trade=ManagedTrade(trade_ref='trd_0SVNVCA29TJSA0J128V40R4S10', entry=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_T0N4VA5DTE7D24TMH8F032NM30', opportunity_id=None, venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentActi", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/unit/service/test_default_paper_execution.py\", line N, in _owner_case", "    |     await service.close()", "    |   File \"/work/src/trader/sys/service/paper_service.py\", line N, in close", "    |     await asyncio.shield(self._retirement)", "    |   File \"/work/src/trader/sys/service/paper_service.py\", line N, in _close", "    |     raise errors[0]", "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _market_events", "    |     await self._observe_market(self._clock.monotonic_ns() + self._wait_ns)", "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _observe_market", "    |     result = await self._financial.refresh_market(self._runtime, deadline_ns=deadline_ns)", "    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in refresh_market", "    |     return await self._observe_market(runtime, deadline_ns=deadline_ns, route=\"PRIMARY\")", "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _observe_market", "    |     raise outcome.error", "    |   File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _run_market", "    |     await self._complete_primary_observed(operation, outcome.value)", "    |   File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _complete_primary_observed", "    |     await self._observe_reception(completed, received)", "    |   File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _observe_reception", "    |     await self._verify_protected_primary_delivery(", "    |         completed, primary.key, machine.publication_id", "    |     )", "    |   File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _verify_protected_primary_delivery", "    |     await self.verify_primary_stage_key(life.receiver, key)", "    |   File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in verify_primary_stage_key", "    |     raise outcome.error", "    |   File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _verify_primary_key_owned", "    |     venue, evidence, effects, source_before = await self._read_primary_key_owned(key)", "    |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _read_primary_key_owned", "    |     planned = await life.paper.owner.run(", "    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |     ...<3 lines>...", "    |     )", "    |     ^", "    |   File \"/work/src/trader/store/writer_thread.py\", line N, in run", "    |     return await asyncio.wrap_future(self._submit_work(operation))", "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line N, in run", "    |     result = ctx.run(self.task)", "    |   File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line N, in run"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+RED DIAG-P11-NORMAL-SYSTEM-716A: pytest-B: 2 finding(s)

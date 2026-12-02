@@ -1,0 +1,38 @@
+{
+  "base": "8fd885c3ac9b9361f666d71f8d916df38a25e537",
+  "claim": "8438a9ed638254cd1bee8f8648d6f4dfb1a54dce",
+  "files": {
+    "scripts/sync_state.py": {
+      "before_sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+      "after_sha256": "9b61d5de629171f060a1fab25daca52867f38ff4a3f21489912d251a81220aa0",
+      "changed_declarations": [
+        "_push_code",
+        "_push_problem"
+      ],
+      "other_declarations_unchanged": 208,
+      "bytes": 161053
+    },
+    "tests/unit/scaffold/test_sync_state.py": {
+      "before_sha256": "71932b5d4472020933748060e30cbc8692505562b39412578f3bb2c9ae9cc3c6",
+      "after_sha256": "1e619a7b7844d788e378a1b581da8560b7c71e54d93d06870efbe8769185ceaf",
+      "changed_declarations": [
+        "test_a_failed_code_push_is_a_failure"
+      ],
+      "other_declarations_unchanged": 152,
+      "bytes": 125602
+    }
+  },
+  "source_review": "same integrated reviewer CLOSED0 on exact uncommitted bytes",
+  "runtime_tests_on_Windows": false,
+  "static": {
+    "ruff_check": "PASS",
+    "ruff_format_check": "PASS",
+    "mypy_cache_nul": "PASS2",
+    "diff_check": "PASS"
+  },
+  "tool_limit": "Default-sandbox Ruff sessions14916/58045 gave no output and were cancelled via their own session IDs; default venv mypy DLL import failed before checking. Same explicit static checks passed under approved escalation; global Python had no mypy. No runtime test was attempted on Windows.",
+  "head": "3705ea16e123097971aa93486041eecc75666ce3",
+  "tree": "40be48af9626690510b3d0651715b151423e79b3",
+  "included_main": "8fd885c3ac9b9361f666d71f8d916df38a25e537",
+  "patch_sha256": "8b070cf421199906f38a3699dd23b69ce56a182ee27b984d124d3333dc44e095"
+}

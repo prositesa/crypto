@@ -1,0 +1,11 @@
+too-many-statements: Too many statements (51 > 50)
+    --> tests\unit\service\test_native_paper_primary_effect_receiver.py:2528:5
+     |
+2527 | @pytest.mark.parametrize("metadata_change", ["quality", "probe", "invalidate"])
+2528 | def test_genuine_volatile_publication_before_full_is_judged_by_content(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2529 |     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, metadata_change: str
+2530 | ) -> None:
+     |
+
+Found 1 error.

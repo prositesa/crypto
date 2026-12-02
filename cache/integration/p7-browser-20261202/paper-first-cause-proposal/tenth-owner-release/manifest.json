@@ -1,0 +1,71 @@
+{
+  "status": "CANDIDATE_ONLY_UNAPPLIED",
+  "p7_input": "d96f6937fcf9fd6ea5e400fccefc3db423a1699a",
+  "root_claim": "022062ded4e06d550e6874d5c0329de9bcf0cbbc",
+  "root_owner_facts": "aff6856cbc0fff265e2c7182c2086687e92d8bf9",
+  "original_tenth_function_sha256": "fffd6774dac32c832391029565f38f04559f90c21f3923afcc06af4e7ccd2f7c",
+  "prior_reason_report_sha256": "1e3008131b252d18a160fdd2046a6b0298700f08587dc7287c02323b8c6f5c4f",
+  "positive_node": "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+  "negative_proposed_node": "tests/unit/service/test_native_paper_initial_state.py::test_unrestored_native_paper_increase_holds_without_a_decision",
+  "actual_positive_ctors": [
+    "tests/unit/service/test_native_paper_inputs.py:133\u2013179 _factory_case(tmp_path, monkeypatch, ready_quotes=False) holds the original off-loop actual Core/Store and native loopback public source. NativePaperService owns original runtime, restores and activates before yield; service.close runs in its existing finally.",
+    "NativePaperService.runtime -> NativePaperRuntime | None; require_started_repository -> NativePaperRiskRepository; runtime._paper real PaperRepository from the held Store (paper_runtime.py:240\u2013258 verifies identity).",
+    "PaperRepository.native_flat_history() -> _NativeFlatHistory, risk: NativePaperSourceV2 | None (paper.py:458\u2013466 and 780\u2013834). Uses the original verified Writer before subject, so canonical predecessor economic source/event ID/audit sequence are independent of the evaluated answer.",
+    "_UnavailablePreview raises original CollectorUnavailable and cannot grant an approval, d96 engine.py:_decide/_evaluate_fault returns CALC_FAILURE; the one-decision receipt delta/audit chain and duplicate lack of a physical new risk publication are observed through original readers."
+  ],
+  "actual_negative_ctors": [
+    "test_native_paper_initial_state.py:402\u2013414 initial_inputs opens the original Store/off-loop, and :418 actual_initial_case invokes actual native producer/runtime before S9; :858\u2013890 uses the same verified UNRESTORED state and then native S9.",
+    "No public factory switch can supply pre-S9; no alternate seed, restore flag, synthetic approval, captured finished state or extra source constructor. Second path proposal is isolated and pending explicit ownership.",
+    "Actual original HOLD oracle is STATE_NOT_RESTORED/no approvals/no decision receipt/unchanged Writer publication. It makes no claim to a fixed nested recovery exception absent a runtime measurement."
+  ],
+  "impact": "Existing positive test only within current lease. Proposed separate negative node requires second-path release. Old pure economic fixture, no-receipt checks, existing S9/fixture tests, related replay/clock/reap, original lifetimes and functional deadlines unchanged. No production/finance paths changed.",
+  "patches": {
+    "tenth-audited-data-refusal.patch": {
+      "path": "tests/unit/service/test_paper_runtime.py",
+      "base_sha256": "7c048d6d5c5131a4700f2f328ff624cd4d93df362fd91a2639378b8861c0f2be",
+      "candidate_sha256": "eefbdb741dc9959c1c9fd9cf25c7ef0d01685e7232e9c4d7f61b1eb7e6f36ae5",
+      "patch_sha256": "890d42d4e35bb11e9b7913ed4b071fbfcc278a27a7c1f3ba3e9a6a97277194e8",
+      "patch_bytes": 6108,
+      "scope": "P6_RELEASED_DO_NOT_APPLY_UNTIL_ROOT"
+    },
+    "separate-unrestored-hold.proposal.patch": {
+      "path": "tests/unit/service/test_native_paper_initial_state.py",
+      "base_sha256": "cd0c8bcea57f9c4828fad083d50a48905954b4ef6a12736b4f1c1397b0b85c04",
+      "candidate_sha256": "2e40a092eace44c2df1a61ed267701def0a459a13391a516cbe8cf1b65f4f82e",
+      "patch_sha256": "a93fc7388f2c88a24221cce76343deb73d7b2de3d541c8f7ac9046a8afc303d2",
+      "patch_bytes": 3998,
+      "scope": "PROPOSAL_ONLY_SECOND_PATH_LEASE_REQUIRED"
+    }
+  },
+  "static": {
+    "compile_both_candidates_in_memory": "PASS",
+    "other_function_AST_equivalence": "PASS",
+    "checks": {
+      "tenth-audited-data-refusal.patch": {
+        "ruff": {
+          "returncode": 0,
+          "stdout": "All checks passed!",
+          "stderr": ""
+        },
+        "format": {
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      },
+      "separate-unrestored-hold.proposal.patch": {
+        "ruff": {
+          "returncode": 0,
+          "stdout": "All checks passed!",
+          "stderr": ""
+        },
+        "format": {
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      }
+    },
+    "mypy_runtime_or_qualifier": "NOT_RUN"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "status": "STATIC_GREEN_SOURCE_FROZEN",
+  "files": {
+    "tests/unit/risk/test_engine_budget_caps.py": {
+      "sha256": "573c953151aa28e5946e839ba62b943902f045e6125e42c771e1336b25732a61",
+      "bytes": 12591,
+      "crlf": 0
+    },
+    "tests/unit/risk/test_engine_rules.py": {
+      "sha256": "a76a41be38dcb3bc32ca74cc6fedb082eef6635bdc8c134bb77c4311a9e7e8da",
+      "bytes": 19765,
+      "crlf": 0
+    }
+  },
+  "compile2": "PASS",
+  "before_after_exact": true,
+  "steps": [
+    {
+      "name": "ruff",
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "format",
+      "exit": 0,
+      "stdout_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "mypy",
+      "exit": 0,
+      "stdout_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "prior_RED_record": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\unit4-static-z0jmuz_k\\result.json",
+  "prior_RED_sha256": "1f8614697954250b891c7a44ae83ac57c8faea10268b2947ea95c0a972a25b70",
+  "delta_from_prior": "Only actualGuardFacts import +isinstance API-variant narrowing; allother AST exact. Subclasses allowed; nativecomputedvenues neverreconstructed. No cast/ignore/defining-origin/provenance fence.",
+  "mypy_cache_reused": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\unit4-static-z0jmuz_k\\mypy-cache",
+  "temporary_SQLite_directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\unit4-static-z0jmuz_k\\temp",
+  "cache_validity": "Samehead/sourcepaths/options/Python; mypy invalidateschangedtest on content, originalcachefromnormalfollowimports run.",
+  "source_patch_sha256": "1e68288a33cfc1ab57106da76237ee3c5b3d9d4a69949667b3e03cc8da30d2a5",
+  "runtime_git_index_refs_mutated": false,
+  "cleanup": "Root afterterminal; no directory deletion"
+}

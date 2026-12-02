@@ -1,0 +1,59 @@
+{
+  "status": "CACHE_ONLY_UNIT_ONLY_UNAPPLIED_PROPOSAL_FOR_P6_RELEASE",
+  "source_base": "5ad1fc71e34d7f44a10d21bf3c5db8824c78f8e1",
+  "path": "tests/unit/risk/test_engine_rules.py",
+  "old_sha256": "8abf89e07bb3a958a52093b67c7902c936b4192f55bee7d0a1bbc3c67e1e9057",
+  "new_sha256": "18a4445304dc07048d4093e720a6af5aa6fd562544253f7bafcd6065d0b4c7fd",
+  "patch_sha256": "a2cef0f853a9d7051f006caacc74e6054c33db2e675e5bec720eb6f027d2a50b",
+  "old_failed_nodes": [
+    "tests/unit/risk/test_engine_rules.py::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[60-2]",
+    "tests/unit/risk/test_engine_rules.py::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[40-3]"
+  ],
+  "companion_control": "tests/unit/risk/test_engine_rules.py::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[100-1]",
+  "actual_engine_validation": {
+    "ordinary_fixture": "entry_case originalpaper_guard_snapshot returns GuardFacts. ExistingEngine ordinarybranch requires inputs.native_paperNone, originbook/sourceconsistent, originalfreshness/switch/latch/canaryfacts; it doesNOTrederive controlledvenuegap fromPaperAccount or compareit against originaccountmonetaryvalues.",
+    "native_branch": "PaperNativeGuardFacts path checks inputnative_source equality and virtualaccountHash; thisvariantdoesnotchangefacttype/source or touch/bypassthatbranch.",
+    "snapshot_hash": "EvaluationPolicy.policy_hash invokes guard_snapshot_hash(self.guard), which hashes originalwire.encode ofthisexistingGuardFacts type; newtypedgapfields automaticallyparticipate. No manualdigest/owncodec or fakeoriginhash.",
+    "type": "ActualGuardFacts andVenueGuardFacts areexistingfrozen/slotted/kwonlydataclasses. Originalreplace constructor fields used, not aninventedAPI or objectidentity fence."
+  },
+  "effect": {
+    "changed": "Onlylocalguardconstructioninsideexistingjointtest; original100/60/40 values go to actualintentvenuefact and matchinggloballegacyfield.",
+    "preserved": [
+      "originobject/hash/reference unchanged",
+      "allclock/facts_seq/version/ceilingSHA/source/book/switch/latch/canary/readiness/permissions fields unchanged",
+      "originalintent/quantity.001/price82760/fee.0006/fence.02/limits/defaults/expectedL1-2-3 unchanged",
+      "othervenues untouched; sameexistingvenue key replacesitself",
+      "entireproductsource and producer/nativevalidation unchanged",
+      "allothermoduleAST +originaldecorator +finalevaluate/approval/quantity/leverage assertions exact"
+    ]
+  },
+  "independent_oracle_reference": "manifest.json independent_oracles.joint_old_gap_math: N82.76 and2fee*N, boundgap*.98; original100/60/40 yieldminimum1/2/3. No runtimeoutputoracle.",
+  "scope_limit": "UNIT_ONLY RiskEngine/FenceGap controlledconstraint DATA and resultingexistingpolicyhash path. NO claimthat100/60/40 isproducedbyoriginalPaperAccount, readiness, physicalRoot/SafeBox, journal, nativePAPER, phaseacceptance or end-to-end producerproof. Earlierjoint-source-contract blockedonlythefullproducer-derivedclaim; thatstrongerclaim isnotrequired/admittedbythisvariant. No newproducerseam/model/getter/fence requested.",
+  "helper_users": "No newsharedhelper; existingentry_case/otherfunctions untouched. Earlier boundedmoduleimportsearch found9 consumers importing protective only; thatfunctionAST unchanged. Officialfutureimpactresolver stilldecidesimporters.",
+  "known_protective_importers_from_prior_bounded_read": [
+    "tests/unit/service/test_tool_simulation.py",
+    "tests/unit/risk/test_collector.py",
+    "tests/unit/risk/test_engine_app.py",
+    "tests/unit/risk/test_engine_aggregate.py",
+    "tests/unit/risk/test_kr12_composition.py",
+    "tests/unit/risk/test_engine_feasibility.py",
+    "tests/unit/risk/test_engine_evaluate.py",
+    "tests/unit/risk/test_hardening_gates.py",
+    "tests/unit/risk/test_hardening_bypass.py"
+  ],
+  "source_pins": {
+    "tests/unit/risk/test_engine_rules.py": "8abf89e07bb3a958a52093b67c7902c936b4192f55bee7d0a1bbc3c67e1e9057",
+    "src/trader_domain/guard_wire.py": "eb8cc7405bddda6cb3e8aba542d970f973e00d35a5b4dfd9e360fff1c077e2b8",
+    "src/trader_domain/risk_evaluate.py": "a5f4e6ef55a9e7bedcb72334dbf23c2b325fbc2a8c75d1778139cfd1610563a5",
+    "src/trader_domain/risk_ceilings.py": "59d9c0a6ad504a6e8785fa5a70ff1e6edb1f37ef942bc92c9b647bd69f1df820"
+  },
+  "checks": {
+    "original_proposedcompile_in_memory": "PASS",
+    "ASTpreservation": "PASS",
+    "runtime": "NOT_RUN",
+    "expected_decisions_changed": false
+  },
+  "canonical_source_unchanged": true,
+  "git_source_testexecution_mutations": false,
+  "adoption": "P6release/Rootclaim/reviewrequired beforecandidateapply; no userproductpermissionneeded forroutineUNITfixtureDATA."
+}

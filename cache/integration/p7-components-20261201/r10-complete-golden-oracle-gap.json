@@ -1,0 +1,88 @@
+{
+  "status": "BOUNDED_READ_ONLY_COMPLETE_NEW_ORACLE_NOT_PROVEN_NO_PATCH",
+  "source_base": "d96f6937fcf9fd6ea5e400fccefc3db423a1699a",
+  "node": "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+  "source_pins": {
+    "tests/unit/risk/test_r10_record_golden.py": "bb2b0b706919297226fadf50866c51a54cbac371a603799d313fce522474bae8",
+    "tests/fixtures/risk/r10-approved-check-v1.json": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc",
+    "tests/fixtures/risk/r10-approved-check-v2.json": "46e57203392f854ee0a9fecec241f3a376ab040d15500190f4803d39581634ec",
+    "tests/unit/risk/engine_support.py": "49c20b96c68276c80ad3b758ae33d42db80df318d5de3c7783570c29476d547c",
+    "tests/unit/risk/gate_support.py": "bd7c419c387eaae7b598e52721503444f0e12361369f950c6761bab53bdf1f5e",
+    "src/trader_domain/risk_verdict.py": "c99ee2c772b9a28fa822f4d90a9fd05317f4aad2593c63aae283391227cad1d6"
+  },
+  "old_complete_independent_reconstruction": {
+    "standard_library_only": true,
+    "v1_v2_file_and_body": {
+      "tests/fixtures/risk/r10-approved-check-v1.json": {
+        "file_bytes": 4015,
+        "file_sha256": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc",
+        "body_sha256": "ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011",
+        "whole_file_independent_reencoding_exact": true
+      },
+      "tests/fixtures/risk/r10-approved-check-v2.json": {
+        "file_bytes": 4007,
+        "file_sha256": "46e57203392f854ee0a9fecec241f3a376ab040d15500190f4803d39581634ec",
+        "body_sha256": "0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d",
+        "whole_file_independent_reencoding_exact": true
+      }
+    },
+    "stronger_crossedition_control": "StartfromliteralV1, changeONLY RK-S4b countutilization used0.001/headroom5.999\u2192used1/headroom5 (limit6 unchanged); independentlySHA canonicalbody excludingrecord_hash theninsertSHA+canonicalencode. ResultmatchesentireliteralV2 byteforbyte4007B. No subjectencoder/evaluator/import invoked.",
+    "original_v2_hashes": {
+      "file": "46e57203392f854ee0a9fecec241f3a376ab040d15500190f4803d39581634ec",
+      "body": "0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d"
+    }
+  },
+  "authority_proven_partial_values_not_a_new_golden": {
+    "open_position_limit": {
+      "old": "6",
+      "new": "10",
+      "authority": "P4 AMENDMENT7/readme-answers250; e722registryalignment"
+    },
+    "count_if_same_approved_entry": {
+      "used": "1",
+      "old_headroom": "5",
+      "new_headroom": "9",
+      "condition": "Onlyifcompleteactualcase stillapproves originalnewinstrument; countarithmetic alone doesnotproveallotherverdictfacts."
+    },
+    "limit_set_hash": {
+      "old": "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459",
+      "new": "b723934132edb39e09f7b422198f2c6ed7e316b68690e941cc2396dd22d7b877",
+      "independent_derivation_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\ctl-risk-12-proposal\\derivation.json",
+      "derivation_sha256": "aaefddf9f9c1827786b53b3bef0a120ac559893403c3b8b9c0afe72b6931492d"
+    },
+    "other_user_changes": "pertrade10%,daily20%,drawdown25%BLOCK_ONLY,leverage50eachfamily; these doNOTalone specifywholeRiskVerdict/Policy/Input/Derived snapshots or alloperatingfacts."
+  },
+  "complete_new_oracle_gaps": [
+    {
+      "field": "verdict.policy_hash",
+      "old": "b7f2da7cf5a6d25b7389c977f6573b82df97ede0978a31c24c3d1e26bad6853c",
+      "missing": "IndependentcompletecanonicalEvaluationPolicy inclactualguard_snapshot_hash/guard_origin/ceilings/fees/canary/gates/configuration. GoldenD6persists onlydigest, notthecanonicalpolicyinputbody; replacingitwithobservedoutput wouldbe self-oracle."
+    },
+    {
+      "field": "verdict.inputs_hash",
+      "old": "2caa842c1222a61c3f0fd1fa8d00e54a84876b30a518616be6edddb157617754",
+      "missing": "IndependentcompletecurrentRiskInputs canonicalrecord inclnewpervenueclosed-result/state fields and originaltypedaccount/market/bracket/timings; exactlatestbytes cannotbe inferredfromusercaps alone."
+    },
+    {
+      "field": "verdict.derived_hash",
+      "old": "36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22",
+      "missing": "Must proveunchangedbyindependentcompleteDerivedInputs record/serializerassociation or deriveallnewcanonicalfields; nodecontainsdigestonly, so cannotassumeorrepin."
+    },
+    {
+      "field": "wholeverdict financial/approval/gate fields",
+      "missing": "approvedquantity/notional/leverage/liq-required/risk-lossR/utilization orderedrows/validuntil/gatenotes and allhashbindings require fullindependentoriginalmath+rounding+currentgates/inputs derivation. Firstcountassertionpreventslogfromshowinglaterdifferences; no currentoutputread/execution used."
+    },
+    {
+      "field": "record_hash/FILE_SHA256/completebytes",
+      "missing": "DependsonALL priorfields and originalintent. check_record reifiestypedintent/verdict then sealscanonicalbody. A count/limit-hash-only reseal would fabricatecompletegoldenagreement whileunknownfieldsremain."
+    }
+  ],
+  "constructor_relationship": {
+    "entry_case": "CreatesoriginalMANUALRISK_FRACTION.00015/E10000 virtualaccount+sourcefacts/derived/policy, not anindependentlypersistedD7context; currenttestdoc explicitlydistinguishesD6standalonegolden fromD7reconstruction.",
+    "approved_case": "evaluate_gates open ->evaluate ->approval ->verify_approval; allrealprotectionsremainrequired.",
+    "check_record": "Checksintent/book/venueidentity thenconstructsRiskCheckRecord originalplainintent/verdict.to_record andseals; optionalsourcecitations defaultNone preservelegacybytes, notnewsourceproof."
+  },
+  "decision": "No partialassertion-only patch or regeneratedexpectedrecord. Preserve historicalV1/V2file/body/typedreadback assertions and truewholecurrentcheck; P6ownerlease and acompleteindependentlyderivedcurrentedition/contextoracle are required beforeadoption. No product/defaultrollback/fence/sourcefix proposed.",
+  "scope": "Only6fixedreferencedsource/fixturefiles +existingexplicituserlimitderivation metadata; no fullscope/search/cachewide/run/importsubject or observationoracle.",
+  "source_git_runtime_mutations": false
+}

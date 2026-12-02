@@ -1,0 +1,25 @@
+{
+ "scenario": "L01",
+ "provider": "claude_cli",
+ "title": "the sign-in screen with an allowed URL and the paste prompt",
+ "provenance": "SYNTHETIC",
+ "source": "brain plan B6 (sign-in refusals, M61, M68); P78-2 design note, task T2",
+ "derivation": "agy: the sign-in lines of the capture's stderr, before the interruption; claude: the same screen shape with Claude's expected host and paste prompt; no Claude login transcript exists (CLAUDE_SPEC.unverified: login_url_hosts, paste_prompts and success_detector are not captured, B6 login transcript)",
+ "input": {
+  "pty_lines": [
+   "Browser didn't open? Use the url below to sign in:",
+   "https://claude.ai/oauth/authorize?code=true&client_id=<redacted:qv>",
+   "Paste code here if prompted >"
+  ],
+  "slots": []
+ },
+ "expect": {
+  "url_ok": true,
+  "refusal": null,
+  "refused_host": null,
+  "paste_prompt": true,
+  "password_prompt": false,
+  "token_shaped": false,
+  "success": false
+ }
+}

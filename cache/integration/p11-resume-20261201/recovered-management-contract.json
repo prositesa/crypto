@@ -2,7 +2,7 @@
   "kind": "P11_RECOVERED_MANAGEMENT_INTEGRATION_OPEN",
   "phase_acceptance": "OPEN",
   "remaining_work_authority": "docs/evidence/phase-11/report.md",
-  "root_feature_head": "02d9fac44ab924f7f808c1fd068071261238bf77",
+  "root_feature_head": "0167df6a8c000c20cfa1f836236bc4353653739e",
   "root_feature_pr": "https://github.com/prositesa/crypto/pull/28",
   "candidate_head": "11765d98bd1725b525b32f986e44c9c94c940a03",
   "p6_handoff_head": "b6cd1378c8caf11f3ba8ab87b9e88a9e9ecb3c12",
@@ -423,6 +423,24 @@
       "failed": 1,
       "seconds": 4.51,
       "cause": "actualRuntime/CorePendingFULL/Riskpause, physicalWriteridle, filled API absent; cleanupcompletes; observationfacade repairpending"
+    },
+    {
+      "label": "DIAG-P11-ENTRY-ORIGIN-2321-B",
+      "source": "2321d44185d541040e80c198b5e81c88a00eb205",
+      "passed": 12,
+      "failed": 0,
+      "seconds": 25.77,
+      "scope": "closed original-entry DATA record/strictcanonicalcodec/frozenvalues; C0/adopted61e; actualgetter/preTX2production OPEN",
+      "archive_sha256": "b4bb654cc5ff7438d46915cdd89dbb78857e1caf25dc8945fa8f09a32f1900dd"
+    },
+    {
+      "label": "DIAG-P11-OBSERVATION-3E71-B",
+      "source": "3e71daa2aaacdf56a3f7a2c3332dbb84b1546cd5",
+      "passed": 44,
+      "failed": 0,
+      "seconds": 34.2,
+      "scope": "sameManager separate retained observationTask and originalfinancialcallerDBbound getter; C0/adopted0167; source7/redelivery/shortening/latePRIMARYquantity/nativeOPEN",
+      "archive_sha256": "b3911fd26c4be492afe83a4406c219c7a05d0791e33513e4c9e13c528d8282ba"
     }
   ],
   "integrated_review": {
@@ -466,7 +484,7 @@
     "live_lock": "all phases 1-19 unchanged",
     "PR257": "user merged actual e037a103f3d11994a2287f6a6526911ba4ba4cb0 via a0025ce7990d35cab3eacebeddd5a8aee039735b; ordinarily integrated c945758195; map/live source unchanged from reviewed3196"
   },
-  "root_feature_published_head": "02d9fac44ab924f7f808c1fd068071261238bf77",
+  "root_feature_published_head": "0167df6a8c000c20cfa1f836236bc4353653739e",
   "neutral_freshness_type": "exact79a8c61916a67bd22f1ec4b5c1417a0172d88ef1 new L0 file viae087; current Store has no snapshot class yet, so no duplicate definition/alias was authored",
   "normal_manager_integration": {
     "status": "OPEN",
@@ -476,7 +494,7 @@
     "command": "one trader_domain.management_command.ManagementRequest with Core same-class alias; original horizon preserved through FULL/requeue/status(command)",
     "owner_contract": "retain original logical manager call or explicitly collect its own pending Writer result before a different public retry load; never report old write as new read/ACK",
     "actual_owner": "NativeManagementJournalOwner(settings,store), same health_snapshot CoreWriter/clock, original Writer.run Task retained; six actual Writer controls pass, C0, no borrowed writer close",
-    "logical_runtime": "NativeManagementRuntime originaltypedcall Task/key/DBbound adopted/C0/13DIAG; actualCorecapture/recheck4fe C0/32DIAG adoptedf196; observationbeforea78 missingfilled measured thenrepairpending; Source7/factory stillOPEN"
+    "logical_runtime": "NativeManagementRuntime originaltypedcall Task/key/DBbound adopted/C0/13DIAG; actualCorecapture/recheck4fe C0/32DIAG adoptedf196; observationbeforea78 missingfilled measured then3e71C0/44PASS adopted0167; actualsource-redelivery/shortening/PRIMARYquantity/Source7/factory stillOPEN"
   },
   "workflow_current_verified": {
     "helper_sha256": "cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b",
@@ -514,5 +532,12 @@
     "status": "OPEN, P6 isolated successor owns source repair; no active P11 writer",
     "scope": "UTC re-expiry after original mono cap, retained recovered Desk result/error before lifetime refusal, retained completed Risk capture recollection",
     "P9": "d7ed actual4FAIL1PASS originalmono UTC audit and6b33 actualslot0/1FAIL; owner actualPending/completionreceipt source inprogress, existing horizon/ports unchanged"
+  },
+  "entry_capture_leaf": {
+    "source": "2321d44185d541040e80c198b5e81c88a00eb205",
+    "status": "sourceC0/Linux12; adopted61e; typedacceptedentryDATA no productionauthority",
+    "producer": "ownedfourpathpreTX2actualSettings/generation/gettercapture inprogress; legacyNone no backfill",
+    "getter": "P9 f0b7273cd750f20e433fd9eb396afd6b0e50f4fb C0/49affected; actualP11reader/HOLD/getter destinationcomposition inprogress",
+    "primary_quantity": "actualsameENTRY laterfills exist; preservePe/R/frozenpolicy, cumulativequantityobservation/TPbasis userdecision pending; no ADD/reservation"
   }
 }

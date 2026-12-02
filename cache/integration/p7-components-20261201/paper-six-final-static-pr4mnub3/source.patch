@@ -1,0 +1,440 @@
+diff --git a/tests/hardening/h2/test_power_cut.py b/tests/hardening/h2/test_power_cut.py
+index e11a8bfe44..28a319f89c 100644
+--- a/tests/hardening/h2/test_power_cut.py
++++ b/tests/hardening/h2/test_power_cut.py
+@@ -244,6 +244,40 @@ def check_midnight_outage() -> None:
+         _income("COMMISSION", "-1", midnight + 10 * MINUTE_NS, "c-1"),
+     )
+     committed: list[StateTransition] = []
++    loaded: list[tuple[str, bool, bool, bool, bool, tuple[str, ...]]] = []
++    restore_attempts: list[dict[str, object]] = []
++
++    class ObservedRestore(RecordBookRestore):
++        async def restore(self, *, reconciled: bool, corrected_now_ns: int) -> StateStatus:
++            latest = rig.recon.last
++            verdicts = None if latest is None else latest.verdicts
++            restore_attempts.append(
++                {
++                    "reconciled": reconciled,
++                    "corrected_day": corrected_now_ns // DAY_NS == midnight // DAY_NS,
++                    "latest_pass": None if latest is None else latest.kind.value,
++                    "halted": rig.recon.halted,
++                    "account_hold": None if verdicts is None else verdicts.account_entry_hold,
++                    "blocked_count": 0 if verdicts is None else len(verdicts.blocked_keys),
++                    "risk_codes": (
++                        () if verdicts is None else tuple(code.value for code in verdicts.ntc)
++                    ),
++                    "non_match": (
++                        ()
++                        if verdicts is None
++                        else tuple(
++                            sorted(
++                                {
++                                    (row.rule.value, row.kind.value)
++                                    for row in verdicts.verdicts
++                                    if row.kind.value != "MATCH"
++                                }
++                            )
++                        )
++                    ),
++                }
++            )
++            return await super().restore(reconciled=reconciled, corrected_now_ns=corrected_now_ns)
+ 
+     async def facts(at: int) -> BookFacts:
+         return BookFacts(
+@@ -260,16 +294,34 @@ def check_midnight_outage() -> None:
+         fallback = RiskState.start(
+             book=RiskBook.SIMULATION, scope=scope, equity=D(1000), durable=True, now_ns=at
+         )
+-        return restore_state(record, fallback=fallback, now_ns=at)
++        transition = restore_state(record, fallback=fallback, now_ns=at)
++        state = transition.state
++        loaded.append(
++            (
++                state.status.value,
++                state.day.day_key == at // DAY_NS,
++                state.last_observed_ns <= at,
++                bool(transition.events),
++                state.ledger.total_hwm_nav is not None,
++                tuple(trip.kind.value for trip in state.trips),
++            )
++        )
++        return transition
+ 
+     restores = {
+-        RiskBook.SIMULATION: RecordBookRestore(load=load, facts=facts, commit=committed.append)
++        RiskBook.SIMULATION: ObservedRestore(load=load, facts=facts, commit=committed.append)
+     }
+     ports = replace(started.ports(), corrected_utc_ns=corrected, restores=restores)
+     assert ports.clock.now_utc_ns() < midnight <= corrected()
+     sequence = RecoverySequence(ports)
+     report = asyncio.run(sequence.run())
+-    assert report.restored == {RiskBook.SIMULATION: StateStatus.RESTORED}, report.steps
++    assert report.restored == {RiskBook.SIMULATION: StateStatus.RESTORED}, (
++        f"steps={[(row.step.value, row.outcome) for row in report.steps]!r}\n"
++        f"restore_attempts={restore_attempts!r}\n"
++        "loaded(status,corrected_day,time_order,events,total_hwm,trip_kinds)="
++        f"{loaded!r}\n"
++        f"committed_statuses={[row.state.status.value for row in committed]!r}"
++    )
+     state = committed[-1].state
+     assert state.status is StateStatus.RESTORED
+     assert state.day.day_key == midnight // DAY_NS  # today, by the exchange-corrected clock
+diff --git a/tests/hardening/h5/rows/recovery_cash.json b/tests/hardening/h5/rows/recovery_cash.json
+index da7d003329..86d0a8d469 100644
+--- a/tests/hardening/h5/rows/recovery_cash.json
++++ b/tests/hardening/h5/rows/recovery_cash.json
+@@ -5,8 +5,8 @@
+     "fault": "Nonflat recovery accepts missing positive-retained cash, a mismatched positive amount, or a mismatched paying pool because both exact cash-join refusals return instead of refusing",
+     "kind": "RUN",
+     "module": "trader.sys.service.paper_recovery",
+-    "anchor": "    holds = cast(\"tuple[CashHoldView, ...]\", observed.cash_holds)\n    retained = tuple(\n        item for item in projection.reservation_ledger.items if item.retained_units > 0\n    )\n    held = {hold.reservation_id: hold for hold in holds}\n    originals = {\n        requirement.reservation_spec.original.reservation_id: requirement\n        for requirement in observed.cash_requirements\n    }\n    reservations = {item.spec.original.reservation_id: item for item in retained}\n    if (\n        len(held) != len(holds)\n        or len(originals) != len(observed.cash_requirements)\n        or len(reservations) != len(retained)\n        or held.keys() != originals.keys()\n        or held.keys() != reservations.keys()\n    ):\n        raise NativePaperRecoveryHeldError(\"PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED\")\n    for reservation_id, hold in held.items():\n        item, requirement = reservations[reservation_id], originals[reservation_id]\n        original, pool = item.spec.original, hold.paying_pool\n        bound = tuple(\n            cover\n            for cover in covers\n            if cover.binding.intent_id == original.intent_id and cover.trade.open_quantity > 0\n        )\n        engines = tuple(\n            engine\n            for saved in observed.history.latest\n            if saved is not None\n            for engine in saved.transition.state.engines\n            if engine.profile.key == original.key\n        )\n        actual_pool = tuple(\n            row\n            for row in projection.cut.pools\n            if (row.venue, row.segment, row.asset) == (pool.venue, pool.segment, pool.asset)\n        )\n        if (\n            len(bound) != 1\n            or len(engines) != 1\n            or len(actual_pool) != 1\n            or engines[0].quantity == 0\n            or pool.book is not RiskBook.PAPER\n            or pool.venue is not original.key.venue\n            or pool.segment is not original.key.segment\n            or pool.asset != engines[0].profile.margin_asset\n            or requirement.reservation_spec != item.spec\n            or requirement.paying_pool != pool\n            or hold.native_amount != requirement.native_amount\n            or hold.context_hash != requirement.expected_context_hash\n            or hold.release_sha256 != requirement.expected_release_sha256\n        ):\n            raise NativePaperRecoveryHeldError(\"PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED\")\n",
+-    "replacement": "    holds = cast(\"tuple[CashHoldView, ...]\", observed.cash_holds)\n    retained = tuple(\n        item for item in projection.reservation_ledger.items if item.retained_units > 0\n    )\n    held = {hold.reservation_id: hold for hold in holds}\n    originals = {\n        requirement.reservation_spec.original.reservation_id: requirement\n        for requirement in observed.cash_requirements\n    }\n    reservations = {item.spec.original.reservation_id: item for item in retained}\n    if (\n        len(held) != len(holds)\n        or len(originals) != len(observed.cash_requirements)\n        or len(reservations) != len(retained)\n        or held.keys() != originals.keys()\n        or held.keys() != reservations.keys()\n    ):\n        return\n    for reservation_id, hold in held.items():\n        item, requirement = reservations[reservation_id], originals[reservation_id]\n        original, pool = item.spec.original, hold.paying_pool\n        bound = tuple(\n            cover\n            for cover in covers\n            if cover.binding.intent_id == original.intent_id and cover.trade.open_quantity > 0\n        )\n        engines = tuple(\n            engine\n            for saved in observed.history.latest\n            if saved is not None\n            for engine in saved.transition.state.engines\n            if engine.profile.key == original.key\n        )\n        actual_pool = tuple(\n            row\n            for row in projection.cut.pools\n            if (row.venue, row.segment, row.asset) == (pool.venue, pool.segment, pool.asset)\n        )\n        if (\n            len(bound) != 1\n            or len(engines) != 1\n            or len(actual_pool) != 1\n            or engines[0].quantity == 0\n            or pool.book is not RiskBook.PAPER\n            or pool.venue is not original.key.venue\n            or pool.segment is not original.key.segment\n            or pool.asset != engines[0].profile.margin_asset\n            or requirement.reservation_spec != item.spec\n            or requirement.paying_pool != pool\n            or hold.native_amount != requirement.native_amount\n            or hold.context_hash != requirement.expected_context_hash\n            or hold.release_sha256 != requirement.expected_release_sha256\n        ):\n            return\n",
++    "anchor": "    holds = cast(\"tuple[CashHoldView, ...]\", observed.cash_holds)\n    retained = tuple(\n        item for item in projection.reservation_ledger.items if item.retained_units > 0\n    )\n    held = {hold.reservation_id: hold for hold in holds}\n    originals = {\n        requirement.reservation_spec.original.reservation_id: requirement\n        for requirement in observed.cash_requirements\n    }\n    reservations = {item.spec.original.reservation_id: item for item in retained}\n    if (\n        len(held) != len(holds)\n        or len(originals) != len(observed.cash_requirements)\n        or len(reservations) != len(retained)\n        or held.keys() != originals.keys()\n        or held.keys() != reservations.keys()\n    ):\n        raise NativePaperRecoveryHeldError(\"PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED\")\n    for reservation_id, hold in held.items():\n        item, requirement = reservations[reservation_id], originals[reservation_id]\n        original, pool = item.spec.original, hold.paying_pool\n        bound = tuple(cover for cover in covers if cover.binding.intent_id == original.intent_id)\n        engines = tuple(\n            engine\n            for saved in observed.history.latest\n            if saved is not None\n            for engine in saved.transition.state.engines\n            if engine.profile.key == original.key\n        )\n        actual_pool = tuple(\n            row\n            for row in projection.cut.pools\n            if (row.venue, row.segment, row.asset) == (pool.venue, pool.segment, pool.asset)\n        )\n        if (\n            len(bound) != 1\n            or len(engines) != 1\n            or len(actual_pool) != 1\n            or not _retained_cash_exposure(projection.cut, engines[0], bound[0], item)\n            or pool.book is not RiskBook.PAPER\n            or pool.venue is not original.key.venue\n            or pool.segment is not original.key.segment\n            or pool.asset != engines[0].profile.margin_asset\n            or requirement.reservation_spec != item.spec\n            or requirement.paying_pool != pool\n            or hold.native_amount != requirement.native_amount\n            or hold.context_hash != requirement.expected_context_hash\n            or hold.release_sha256 != requirement.expected_release_sha256\n        ):\n            raise NativePaperRecoveryHeldError(\"PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED\")\n",
++    "replacement": "    holds = cast(\"tuple[CashHoldView, ...]\", observed.cash_holds)\n    retained = tuple(\n        item for item in projection.reservation_ledger.items if item.retained_units > 0\n    )\n    held = {hold.reservation_id: hold for hold in holds}\n    originals = {\n        requirement.reservation_spec.original.reservation_id: requirement\n        for requirement in observed.cash_requirements\n    }\n    reservations = {item.spec.original.reservation_id: item for item in retained}\n    if (\n        len(held) != len(holds)\n        or len(originals) != len(observed.cash_requirements)\n        or len(reservations) != len(retained)\n        or held.keys() != originals.keys()\n        or held.keys() != reservations.keys()\n    ):\n        return\n    for reservation_id, hold in held.items():\n        item, requirement = reservations[reservation_id], originals[reservation_id]\n        original, pool = item.spec.original, hold.paying_pool\n        bound = tuple(cover for cover in covers if cover.binding.intent_id == original.intent_id)\n        engines = tuple(\n            engine\n            for saved in observed.history.latest\n            if saved is not None\n            for engine in saved.transition.state.engines\n            if engine.profile.key == original.key\n        )\n        actual_pool = tuple(\n            row\n            for row in projection.cut.pools\n            if (row.venue, row.segment, row.asset) == (pool.venue, pool.segment, pool.asset)\n        )\n        if (\n            len(bound) != 1\n            or len(engines) != 1\n            or len(actual_pool) != 1\n            or not _retained_cash_exposure(projection.cut, engines[0], bound[0], item)\n            or pool.book is not RiskBook.PAPER\n            or pool.venue is not original.key.venue\n            or pool.segment is not original.key.segment\n            or pool.asset != engines[0].profile.margin_asset\n            or requirement.reservation_spec != item.spec\n            or requirement.paying_pool != pool\n            or hold.native_amount != requirement.native_amount\n            or hold.context_hash != requirement.expected_context_hash\n            or hold.release_sha256 != requirement.expected_release_sha256\n        ):\n            return\n",
+     "killing": [
+       "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts"
+     ],
+diff --git a/tests/unit/risk/test_native_paper_prepared_entry.py b/tests/unit/risk/test_native_paper_prepared_entry.py
+index 34d9daf445..da1f6db4a6 100644
+--- a/tests/unit/risk/test_native_paper_prepared_entry.py
++++ b/tests/unit/risk/test_native_paper_prepared_entry.py
+@@ -19,6 +19,12 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+ from tests.unit.config.support import row as configuration_row
+ from tests.unit.risk.engine_support import entry_case, on_book
+ from tests.unit.service.test_app import settings_at
++from tests.unit.service.test_native_paper_initial_state import (
++    InitialCase,
++    InitialInputs,
++    initial_inputs,
++)
++from tests.unit.service.test_native_paper_read_data import _active_case
+ from tests.unit.service.test_paper_runtime import (
+     _existing_financial_store,
+     _physical_reaped,
+@@ -37,6 +43,8 @@ from trader.sys.service.paper_runtime import NativePaperRuntime
+ from trader_domain.paper_financial import PaperFinancialPolicy, PaperFinancialSource
+ from trader_domain.risk_intent import RiskBook, TradeIntent
+ 
++__all__ = ["initial_inputs"]
++
+ 
+ @dataclass(frozen=True, slots=True)
+ class _FinancialCase:
+@@ -104,11 +112,31 @@ def test_paper_preparation_requires_actual_retained_committed_receipt(
+     asyncio.run(scenario())
+ 
+ 
++@asynccontextmanager
++async def _observed_native_case(
++    inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
++) -> AsyncIterator[tuple[InitialCase, NativePaperRiskRepository, RiskEngine, TradeIntent]]:
++    async with _active_case(inputs, monkeypatch) as active:
++        case = active.case
++        yield (
++            case,
++            case.owner,
++            RiskEngine(case.owner, _UnavailablePreview()),
++            on_book(entry_case(), RiskBook.PAPER)[0],
++        )
++
++
+ def test_paper_preparation_retains_actual_audited_refusal_without_new_publication(
+-    financial_case: _FinancialCase,
++    initial_inputs: InitialInputs,
++    monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+     async def scenario() -> None:
+-        async with _native_case(financial_case) as (_, repository, engine, intent):
++        async with _observed_native_case(initial_inputs, monkeypatch) as (
++            _,
++            repository,
++            engine,
++            intent,
++        ):
+             answer = await engine.evaluate(intent)
+             receipt = repository.lookup(EvaluationRequest(intent))
+             assert receipt is not None
+@@ -130,7 +158,7 @@ def test_paper_preparation_retains_actual_audited_refusal_without_new_publicatio
+ 
+ 
+ def test_paper_prepared_historical_data_is_distinct_from_current_root(
+-    financial_case: _FinancialCase, monkeypatch: pytest.MonkeyPatch
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+     """The lease is judged by content (PRICE-MOVES-LIMIT-ORDERS-20261119): a clock-only
+     successor of the same financial Root keeps it, an invalidated clock still refuses.
+@@ -140,7 +168,12 @@ def test_paper_prepared_historical_data_is_distinct_from_current_root(
+     """
+ 
+     async def scenario() -> None:
+-        async with _native_case(financial_case) as (_, repository, engine, intent):
++        async with _observed_native_case(initial_inputs, monkeypatch) as (
++            _,
++            repository,
++            engine,
++            intent,
++        ):
+             answer = await engine.evaluate(intent)
+             async with engine.prepare_paper_entry(intent) as prepared:
+                 before = repository._capture_root()
+@@ -159,10 +192,11 @@ def test_paper_prepared_historical_data_is_distinct_from_current_root(
+ 
+ 
+ def test_paper_prepared_foreign_task_has_no_lease(
+-    financial_case: _FinancialCase,
++    initial_inputs: InitialInputs,
++    monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+     async def scenario() -> None:
+-        async with _native_case(financial_case) as (_, _, engine, intent):
++        async with _observed_native_case(initial_inputs, monkeypatch) as (_, _, engine, intent):
+             answer = await engine.evaluate(intent)
+             async with engine.prepare_paper_entry(intent) as prepared:
+ 
+@@ -177,27 +211,31 @@ def test_paper_prepared_foreign_task_has_no_lease(
+ 
+ 
+ def test_paper_prepared_closed_runtime_withdraws_retained_lease(
+-    financial_case: _FinancialCase,
++    initial_inputs: InitialInputs,
++    monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+     async def scenario() -> None:
+-        async with _native_case(financial_case) as (runtime, _, engine, intent):
+-            await engine.evaluate(intent)
++        async with _observed_native_case(initial_inputs, monkeypatch) as (case, _, engine, intent):
++            answer = await engine.evaluate(intent)
+             async with engine.prepare_paper_entry(intent) as prepared:
+-                await runtime.close()
++                await case.clock.quiesce()
++                assert prepared.answer == answer
++                await case.runtime.close()
+                 with pytest.raises(
+                     (InvalidCommit, RuntimeError), match=r"LEASE_CHANGED|LIFETIME_CHANGED"
+                 ):
+                     _ = prepared.answer
+-            assert _physical_reaped(runtime)
++            assert _physical_reaped(case.runtime)
+ 
+     asyncio.run(scenario())
+ 
+ 
+ def test_paper_prepared_observer_cancellation_retires_exact_lease(
+-    financial_case: _FinancialCase,
++    initial_inputs: InitialInputs,
++    monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+     async def scenario() -> None:
+-        async with _native_case(financial_case) as (_, _, engine, intent):
++        async with _observed_native_case(initial_inputs, monkeypatch) as (_, _, engine, intent):
+             await engine.evaluate(intent)
+             entered = asyncio.Event()
+             observed: list[weakref.ReferenceType[NativePaperPreparedEntry]] = []
+@@ -228,10 +266,16 @@ def test_paper_prepared_observer_cancellation_retires_exact_lease(
+ 
+ 
+ def test_paper_preparation_cancel_during_admission_does_not_create_a_lease(
+-    financial_case: _FinancialCase,
++    initial_inputs: InitialInputs,
++    monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+     async def scenario() -> None:
+-        async with _native_case(financial_case) as (_, repository, engine, intent):
++        async with _observed_native_case(initial_inputs, monkeypatch) as (
++            _,
++            repository,
++            engine,
++            intent,
++        ):
+             await engine.evaluate(intent)
+             before = repository._capture_root()
+             lock = repository._admissions[RiskBook.PAPER]
+@@ -259,10 +303,16 @@ def test_paper_preparation_cancel_during_admission_does_not_create_a_lease(
+ 
+ 
+ def test_paper_preparation_cancel_retires_the_lease_and_preserves_the_exception(
+-    financial_case: _FinancialCase,
++    initial_inputs: InitialInputs,
++    monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+     async def scenario() -> None:
+-        async with _native_case(financial_case) as (_, repository, engine, intent):
++        async with _observed_native_case(initial_inputs, monkeypatch) as (
++            _,
++            repository,
++            engine,
++            intent,
++        ):
+             answer = await engine.evaluate(intent)
+             before = repository._capture_root()
+             entered = asyncio.Event()
+diff --git a/tests/unit/service/test_default_paper_bootstrap.py b/tests/unit/service/test_default_paper_bootstrap.py
+index 77c3304c1d..cce4642bd3 100644
+--- a/tests/unit/service/test_default_paper_bootstrap.py
++++ b/tests/unit/service/test_default_paper_bootstrap.py
+@@ -730,7 +730,7 @@ async def _retire_failed_test_graph(owner: ProductionExecutionBootstrap) -> None
+     owner.streams.close()
+     for registry in owner._registries.values():
+         await registry.close()
+-    for channel in (owner._stream_opener, owner._read_opener):
++    for channel in (owner._stream_opener, owner._read_opener, owner._status_opener):
+         await channel.close()
+     await owner._profile.close()
+     for job in (owner._inputs_job, owner._restore, owner._preflight_job):
+diff --git a/tests/unit/service/test_native_paper_initial_state.py b/tests/unit/service/test_native_paper_initial_state.py
+index 146956947b..4e6e1af1e1 100644
+--- a/tests/unit/service/test_native_paper_initial_state.py
++++ b/tests/unit/service/test_native_paper_initial_state.py
+@@ -537,7 +537,9 @@ async def actual_initial_case(  # noqa: C901, PLR0912, PLR0915 -- Keep original
+                     # This consumer needs current observations during startup; the
+                     # quiet-path drain explicitly waits for a peer that has stopped.
+                     with observe_original_setup_failure():
+-                        owner = await original_bootstrap._started(runtime)
++                        from tests.unit.service.test_paper_runtime import _started  # noqa: PLC0415 -- Original owner fixture.
++
++                        owner = await _started(runtime)
+                         assert await runtime.start() is owner
+                 else:
+                     with (
+diff --git a/tests/unit/service/test_paper_runtime.py b/tests/unit/service/test_paper_runtime.py
+index 48aa6d8041..e6305fa798 100644
+--- a/tests/unit/service/test_paper_runtime.py
++++ b/tests/unit/service/test_paper_runtime.py
+@@ -480,13 +480,8 @@ def test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all
+     the whole history (measured 1063-1077 ms after a decision FULL, DIAG-PATHNEXT-ec82b564-B2).
+     The committed state read back is the same: receipt, revision, audit head and idempotence.
+     Mutant: drop the trust extension (full replay after every FULL) -> the reset count is RED."""
+-    settings = _functional_paper_runtime_settings(
+-        tmp_path / "settings",
+-        (
+-            next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"),
+-            EXEC_REPORT_WAIT_MS,
+-        ),
+-    )
++    from tests.unit.service.test_native_paper_inputs import _factory_case  # noqa: PLC0415 -- The original service fixture imports this test module's support.
++
+     resets: list[str] = []
+     original_reset = PaperRepository._reset
+ 
+@@ -494,76 +489,62 @@ def test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all
+         resets.append(threading.current_thread().name)
+         original_reset(self)
+ 
+-    with _financial(tmp_path) as (paper, clock_config):
+-
+-        async def scenario() -> None:
+-            runtime = NativePaperRuntime(settings, paper, clock_config)
+-            try:
+-                owner = await _started(runtime)
+-                assert owner is not None
+-                intent = on_book(entry_case(), RiskBook.PAPER)[0]
+-                engine = RiskEngine(owner, _UnavailablePreview())
+-                monkeypatch.setattr(PaperRepository, "_reset", counted_reset)
++    async def scenario() -> None:
++        async with _factory_case(tmp_path, monkeypatch) as service:
++            runtime = service.runtime
++            assert type(runtime) is NativePaperRuntime
++            owner = runtime.require_started_repository()
++            intent = on_book(entry_case(), RiskBook.PAPER)[0]
++            engine = RiskEngine(owner, _UnavailablePreview())
++            with monkeypatch.context() as patch:
++                patch.setattr(PaperRepository, "_reset", counted_reset)
+                 answer = await engine.evaluate(intent)
+-                monkeypatch.setattr(PaperRepository, "_reset", original_reset)
+-                assert resets == []
+-                receipt = owner.lookup(EvaluationRequest(intent))
+-                assert receipt is not None
+-                assert receipt.answer == answer
+-                assert receipt.after.revision == receipt.before.revision + 1 == 1
+-                snapshot = owner.read(RiskBook.PAPER)
+-                assert snapshot is not None
+-                source = await owner.capture_source_async(snapshot.stamp)
+-                assert source.risk_revision == 1
+-                assert source.risk_audit_head == receipt.records[-1].record_hash
+-                assert await engine.evaluate(intent) == answer
+-            finally:
+-                await runtime.close()
+-            assert _physical_reaped(runtime)
++            assert resets == []
++            receipt = owner.lookup(EvaluationRequest(intent))
++            assert receipt is not None
++            assert receipt.answer == answer
++            assert receipt.after.revision == receipt.before.revision + 1
++            snapshot = owner.read(RiskBook.PAPER)
++            assert snapshot is not None
++            source = await owner.capture_source_async(snapshot.stamp)
++            assert source.risk_revision == receipt.after.revision
++            assert source.risk_audit_head == receipt.records[-1].record_hash
++            assert await engine.evaluate(intent) == answer
++        assert _physical_reaped(runtime)
+ 
+-        asyncio.run(scenario())
++    asyncio.run(scenario())
+ 
+ 
+ def test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement(
+-    tmp_path: Path,
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+     """CONTENT-NOT-POINTER-ON-ORDER-PATH-20261122: the TX1 plan, its later currentness check and
+     the pre-entry setting compare the Root's financial content and the durable financial
+     coordinate, not the Root pointer (84b1e2e5b3 measured "root_ne= True" alone refusing the first
+     TX1 plan). A real clock publication replaces the Root and still proceeds; a real financial
+     FULL (a committed decision) refuses. Mutant: pointer identity -> the second assertion is RED."""
++    from tests.unit.service.test_native_paper_inputs import _factory_case  # noqa: PLC0415 -- The original service fixture imports this test module's support.
+     from trader.sys.service import paper_plans as plans_module  # noqa: PLC0415
+ 
+-    settings = _functional_paper_runtime_settings(
+-        tmp_path / "settings",
+-        (
+-            next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"),
+-            EXEC_REPORT_WAIT_MS,
+-        ),
+-    )
+-    with _financial(tmp_path) as (paper, financial_clock):
+-        system_clock = financial_clock.clock
+-        assert type(system_clock) is SystemClock
+-        clock_config = replace(financial_clock, time_source=_DeclaredPublicClock(system_clock))
+-
+-        async def scenario() -> None:
+-            runtime = NativePaperRuntime(settings, paper, clock_config)
+-            try:
+-                owner = await _started(runtime)
+-                assert owner is not None
+-                root, coordinate = owner._root_and_coordinate()
+-                assert plans_module._financially_unmoved(owner, root, coordinate)
+-                await owner.clock_source().probe_once()
+-                assert owner._capture_root() is not root  # a real volatile replacement
+-                assert plans_module._financially_unmoved(owner, root, coordinate)
+-                intent = on_book(entry_case(), RiskBook.PAPER)[0]
+-                await RiskEngine(owner, _UnavailablePreview()).evaluate(intent)
+-                assert not plans_module._financially_unmoved(owner, root, coordinate)
+-            finally:
+-                await runtime.close()
+-            assert _physical_reaped(runtime)
+-
+-        asyncio.run(scenario())
++    async def scenario() -> None:
++        async with _factory_case(tmp_path, monkeypatch) as service:
++            runtime = service.runtime
++            assert type(runtime) is NativePaperRuntime
++            owner = runtime.require_started_repository()
++            root, coordinate = owner._root_and_coordinate()
++            assert plans_module._financially_unmoved(owner, root, coordinate)
++            await owner.clock_source().probe_once()
++            assert owner._capture_root() is not root  # a real volatile replacement
++            assert plans_module._financially_unmoved(owner, root, coordinate)
++            intent = on_book(entry_case(), RiskBook.PAPER)[0]
++            answer = await RiskEngine(owner, _UnavailablePreview()).evaluate(intent)
++            receipt = owner.lookup(EvaluationRequest(intent))
++            assert receipt is not None
++            assert receipt.answer == answer
++            assert not plans_module._financially_unmoved(owner, root, coordinate)
++        assert _physical_reaped(runtime)
++
++    asyncio.run(scenario())
+ 
+ 
+ def test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit(

@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-SELFREVIEW-F9D2-AFFECTED-XB",
+ "head": "f9d2b5c19af6e0a08e6011671c1381758d0fc186",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-02T03:48:08.466332+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 163664,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 72.6,
+   "tail": "{\"files\": 3048, \"directories\": 215, \"skipped\": 0}",
+   "files": 3048,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 10.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 4
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

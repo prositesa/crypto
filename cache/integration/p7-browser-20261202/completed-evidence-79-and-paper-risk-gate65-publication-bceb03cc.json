@@ -1,0 +1,191 @@
+{
+  "schema": "p7.completed-evidence-publication-proof.v1",
+  "kind": "ONE_REMOTE_OBSERVATION_TWO_IMMUTABLE_CUTOFFS_READ_ONLY",
+  "checked_utc": "2026-12-02T03:39:31.927419Z",
+  "actual_origin_ref": "refs/heads/sync-state",
+  "actual_origin_commit": "bceb03cc373ed3c2a6faeb85967a98b590009b2c",
+  "local_tracking_at_check": "bceb03cc373ed3c2a6faeb85967a98b590009b2c",
+  "method": "One ls-remote; only the two exact cutoff membership lists, their manifest paths, and separate continuation via ls-tree; one selected regular-blob batch; raw SHA256/size/Git-ID compared; no fetch.",
+  "results": {
+    "prior79": {
+      "expected_input_count": 79,
+      "expected_input_bytes": 478008,
+      "true_published_input_count": 79,
+      "true_published_input_bytes": 478008,
+      "missing_or_different_count": 0,
+      "missing_or_different_expected_bytes": 0,
+      "missing_or_different_inputs": [],
+      "manifest": {
+        "state_path": "cache/integration/p7-browser-20261202/completed-evidence-cutoff-disc-own2-mutants-20261202.json",
+        "bytes": 36191,
+        "sha256": "3b7ea150a4d96f7c2b68745e76967a9d5528778ba1128547cea228684a1cf414",
+        "git_blob": "baac68a836f29759e88c21280e068cb46713dc8a",
+        "status": "EXACT"
+      },
+      "expected_count_including_manifest": 80,
+      "published_count_including_manifest": 80,
+      "expected_bytes_including_manifest": 514199,
+      "published_bytes_including_manifest": 514199
+    },
+    "new65": {
+      "expected_input_count": 65,
+      "expected_input_bytes": 301506,
+      "true_published_input_count": 48,
+      "true_published_input_bytes": 239043,
+      "missing_or_different_count": 17,
+      "missing_or_different_expected_bytes": 62463,
+      "missing_or_different_inputs": [
+        {
+          "state_path": "cache/integration/p7-browser-20261202/paper-first-cause-proposal/applied-0e030eb-static/scratch-cleanup-preflight.json",
+          "bytes": 368,
+          "sha256": "049dce68a20191c0951cbf22f7c18746a59d931ed86fb2dd4876a0db68093398",
+          "git_blob": "ba33f91ea9aadbbb53ce6afedacd0acdab63afcb",
+          "status": "MISSING"
+        },
+        {
+          "state_path": "cache/integration/p7-browser-20261202/paper-first-cause-proposal/applied-0e030eb-static/scratch-cleanup-result.json",
+          "bytes": 254,
+          "sha256": "93932a7666ff043d59ebe5c9ae8ea0d86351abbf2de546bf7cc9302bdfea035c",
+          "git_blob": "079b49c190d34aced0f60471ee6f610cfb4fb30b",
+          "status": "MISSING"
+        },
+        {
+          "state_path": "cache/integration/p7-browser-20261202/paper-first-cause-proposal/tenth-node-native-facts.json",
+          "bytes": 7732,
+          "sha256": "1e3008131b252d18a160fdd2046a6b0298700f08587dc7287c02323b8c6f5c4f",
+          "git_blob": "6dc87f95f36f128bbf285e6bca1c1632a68c8896",
+          "status": "MISSING"
+        },
+        {
+          "state_path": "cache/integration/p7-components-20261201/paper-six-final-static-pr4mnub3/format.stderr.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "status": "MISSING"
+        },
+        {
+          "state_path": "cache/integration/p7-components-20261201/paper-six-final-static-pr4mnub3/format.stdout.txt",
+          "bytes": 26,
+          "sha256": "f114d83b30c5c657ee43a847a45bafccaea255d82673feb87c26d252c61e29c1",
+          "git_blob": "6fdae25f2512217e76933f9d520c33fc06900865",
+          "status": "MISSING"
+        },
+        {
+          "state_path": "cache/integration/p7-components-20261201/paper-six-final-static-pr4mnub3/mypy.stderr.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "status": "MISSING"
+        },
+        {
+          "state_path": "cache/integration/p7-components-20261201/paper-six-final-static-pr4mnub3/mypy.stdout.txt",
+          "bytes": 44,
+          "sha256": "718df785efbbd4b57e63b5f64aff2c5b5592e433447681f759b307f97a3ec96a",
+          "git_blob": "7c966e0ceeaf5833f3449664690345e5826f212e",
+          "status": "MISSING"
+        },
+        {
+          "state_path": "cache/integration/p7-components-20261201/paper-six-final-static-pr4mnub3/result.json",
+          "bytes": 3261,
+          "sha256": "c1143e92d93a0048962a0e3388fb3b75416394a4e17fd9897c5d92cdfa1d8ddf",
+          "git_blob": "496e6da3ee13feda413d8c6f13e1660c3759ddf1",
+          "status": "MISSING"
+        },
+        {
+          "state_path": "cache/integration/p7-components-20261201/paper-six-final-static-pr4mnub3/ruff.stderr.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "status": "MISSING"
+        },
+        {
+          "state_path": "cache/integration/p7-components-20261201/paper-six-final-static-pr4mnub3/ruff.stdout.txt",
+          "bytes": 19,
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+          "git_blob": "1f5f344d054fae10f39140fb7199c99321d9190a",
+          "status": "MISSING"
+        },
+        {
+          "state_path": "cache/integration/p7-components-20261201/paper-six-final-static-pr4mnub3/scratch-cleanup.json",
+          "bytes": 192,
+          "sha256": "b3e110ccec7d2b360e620b3b136104c58a0d8529ab6c8844e2ca306beb29c1d1",
+          "git_blob": "0d594047515073e2baff5b73259fd0a86f713ec5",
+          "status": "MISSING"
+        },
+        {
+          "state_path": "cache/integration/p7-components-20261201/paper-six-final-static-pr4mnub3/source.patch",
+          "bytes": 30808,
+          "sha256": "67ed831ea2084e0effdd9e67dcf5f02085805a5e8434e31b34efac2cc8cd50cc",
+          "git_blob": "54c9a036bcd30c4516ae57b3aa9bf7d28fa70617",
+          "status": "MISSING"
+        },
+        {
+          "state_path": "cache/integration/p7-components-20261201/risk-four-budget-proposal/joint-source-contract.json",
+          "bytes": 5066,
+          "sha256": "ab0896f6c71bc5d7c384f7a10f97783a2598f67430527ad0c5a5017566efc547",
+          "git_blob": "569164037e3976986c58c01504bdcd7d661b0f08",
+          "status": "MISSING"
+        },
+        {
+          "state_path": "cache/integration/p7-components-20261201/risk-four-budget-proposal/joint-unit-only-manifest.json",
+          "bytes": 4783,
+          "sha256": "e4d60bbb30b8a10b4c6423a70fe31f346fd72a164547e8ccf3173492cfbf03e7",
+          "git_blob": "dbc4d6096fed7c29e460ce5acea134dcb211fd13",
+          "status": "MISSING"
+        },
+        {
+          "state_path": "cache/integration/p7-components-20261201/risk-four-budget-proposal/joint-unit-only.patch",
+          "bytes": 1013,
+          "sha256": "a2cef0f853a9d7051f006caacc74e6054c33db2e675e5bec720eb6f027d2a50b",
+          "git_blob": "fcce9e73708dc50c7aacde61fc28d83d75e0baee",
+          "status": "MISSING"
+        },
+        {
+          "state_path": "cache/integration/p7-components-20261201/risk-four-budget-proposal/manifest.json",
+          "bytes": 7017,
+          "sha256": "d427d7daca7b44d4c9c5f004aca4c307532ae6105c53c0e1c3a4c15a4f547e08",
+          "git_blob": "ccd5b8a7cb61df6e1cfc071c3e5ff1563f041816",
+          "status": "MISSING"
+        },
+        {
+          "state_path": "cache/integration/p7-components-20261201/risk-four-budget-proposal/two-clipping-tests.patch",
+          "bytes": 1880,
+          "sha256": "c9da47d6f70817b054a098a219c8403e44d868e633c7aaeca41e5b3da833398a",
+          "git_blob": "5d42e69dac2b5d105ce1c2a7aca1562c9e7fbb91",
+          "status": "MISSING"
+        }
+      ],
+      "manifest": {
+        "state_path": "cache/integration/p7-browser-20261202/completed-evidence-cutoff-paper-risk-gate-20261202.json",
+        "bytes": 31875,
+        "sha256": "3739a9fb31f1ea5ca23e5fa1bb29f1c18af026f0186eb7f6f2e8b03bedc929ae",
+        "git_blob": "64f3ef01a5d8e2bd6744b51096640c9f28d48852",
+        "status": "MISSING"
+      },
+      "expected_count_including_manifest": 66,
+      "published_count_including_manifest": 48,
+      "expected_bytes_including_manifest": 333381,
+      "published_bytes_including_manifest": 239043
+    }
+  },
+  "mutable_continuation_separate_revision": {
+    "state_path": "cache/integration/p7-browser-20261202/continuation.json",
+    "requested_sha256_prefix": "6bad045d",
+    "status": "DIFFERENT_REVISION",
+    "actual_origin": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "362fb2852139e30578288cc73b22e87b5fbd5558",
+      "bytes": 18351,
+      "sha256": "86ee27b55a695cfbe99eb39089cee3bb189e34b28db23e5f7542a75f98c2d932"
+    },
+    "expected_exact_revision_if_current_local": {
+      "state_path": "cache/integration/p7-browser-20261202/continuation.json",
+      "bytes": 19609,
+      "sha256": "6bad045dbbf0e45d4b247436159e9d94ef50c34682e7ab2252515a224ba4e698",
+      "git_blob": "e9452cc6606ae8e30d7a81d954b0addc3c9c389a"
+    }
+  },
+  "scope_limits": "No earlier cutoff replay, no active 7083 outer-run evidence or raw logs, no protected files or ZIP. Selected GATE terminal subtest records are not outer-run qualification.",
+  "unique_selected_blob_bodies_read": 109
+}

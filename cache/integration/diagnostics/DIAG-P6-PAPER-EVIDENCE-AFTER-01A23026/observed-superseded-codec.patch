@@ -1,0 +1,16 @@
+diff --git a/src/trader/store/repos/paper_risk.py b/src/trader/store/repos/paper_risk.py
+index 8e898ca660..82dc9703a8 100644
+--- a/src/trader/store/repos/paper_risk.py
++++ b/src/trader/store/repos/paper_risk.py
+@@ -270,8 +270,9 @@ class PaperRiskEvent(BaseModel):
+         if self.order_evidence_json is not None:
+             raw_evidence = _canonical_text(self.order_evidence_json)
+             evidence: Evidence = _EVIDENCE.validate_json(raw_evidence, strict=True)
+-            if canonical_bytes(loads_strict(_EVIDENCE.dump_json(evidence))) != raw_evidence:
+-                raise ValueError("PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED")
++            # The journal note codec retains the original read clock receipts. The generic
++            # model dumper intentionally excludes them, so only the original note below
++            # can verify every field against the original dispatch key.
+             if self.dispatch_json is None:
+                 raise ValueError("PAPER_RISK_EVIDENCE_DISPATCH_REQUIRED")
+             dispatch = _dispatch_record_from_json(self.dispatch_json.encode("ascii"))

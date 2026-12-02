@@ -1,0 +1,78 @@
+{
+  "kind": "BRAIN6_EXACT_CANDIDATE_ONLY_PENDING_P6_LEASE",
+  "created_utc": "2026-12-02T06:48:31.948432+00:00",
+  "requested_immutable_base": "9d2353568ceec84540cf107108c930bdd72457e1",
+  "folder": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-brain-primary-cleanup-candidate-9d-20261202",
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-brain-primary-cleanup-candidate-9d-20261202\\brain6-primary-cleanup.patch",
+    "bytes": 11965,
+    "sha256": "a86c1c006ef146a22dc32dfdf41d2bcdb4ae3c73485f365e66566f72b539a2ef"
+  },
+  "before_after_pins": [
+    {
+      "path": "tests/unit/service/test_brain_canary_schedule.py",
+      "before_blob": "a572419a299984b0c557609d942e02d18fadee7e",
+      "before_sha256": "333478a1fc88c9376b1fd68ea271f19c46cd6bb75d7609101456355994bb5354",
+      "after_sha256": "229425c3c4d82d722e4092f3731c64bef9e0db83ddef521e42d65e92009cab3a",
+      "after_text_name": "test_brain_canary_schedule.py.txt"
+    },
+    {
+      "path": "tests/unit/service/test_brain_human_canary.py",
+      "before_blob": "bad3fe0fcc6651f8aa2b92753072cce6d9dcbaa9",
+      "before_sha256": "999c98edbac755c071410dc13b39a7713c19ce3ff1ee954254382f858bf97815",
+      "after_sha256": "e74493fa71a18fd2319280467faa0316dbe049f0050a97ef8f682d934f237759",
+      "after_text_name": "test_brain_human_canary.py.txt"
+    },
+    {
+      "path": "tests/unit/service/test_brain_current_status.py",
+      "before_blob": "a0574ed34f724c409adc13c8ead3d438801430c9",
+      "before_sha256": "9fa59fc68df9d5dfb3f1c035085700530a30a1ee778390192b201e433d1bc6f8",
+      "after_sha256": "847e9ab32153983e1ca2f315e68324f6be0b948abc572bd336dcd25ed29fe9d8",
+      "after_text_name": "test_brain_current_status.py.txt"
+    }
+  ],
+  "scope": "Six existing failing nodes in exactly3 test paths; five cleanup-error bodies plus shared snapshot helper of sixth; no other methods/imports/files changed",
+  "preservation": {
+    "all47_original_cleanup_body_assertions": true,
+    "only_removed_assertion": "Measured stale absent-heap predicate, replaced by exact1target-row/original Future",
+    "outside_function_bytes_equal": true,
+    "outside_top_level_AST_nodes_equal": [
+      72,
+      16,
+      95
+    ],
+    "old_timeouts_budgets_status_custody_guards_retained": true,
+    "new_noqa_ignore_cast": false
+  },
+  "static": {
+    "compile3": "PASS",
+    "Ruff_check3": "PASS",
+    "Ruff_format_check3": "PASS",
+    "strict_mypy": "PASS: exact schedule/human after-texts reused from full3 rev3 PASS; current_status rechecked1 PASS after removing only unused NEW tuple member",
+    "mypy_mode": "--shadow-file3 targets plus one immutable Git9d paper input shadow; Windows product code/tests never executed",
+    "git_apply_check_only": "PASS",
+    "first_static_errors_and_repairs_preserved": "static-checks.json and before-matrix.json; no config/tool relaxation"
+  },
+  "source_context": {
+    "actual_head_after": "bb0d34975b59c2e7f3a047527e03bec4a8f81c6a",
+    "base_to_actual_head_paths": [
+      "docs/HANDOFF.md",
+      "tests/unit/service/test_paper_runtime.py"
+    ],
+    "Brain3_and_pyproject_raw9d": true,
+    "paper_delta_excluded_by_owned_Git9d_shadow": true,
+    "temporary_shadow_removed": true,
+    "tracked_source_writes": false,
+    "branch_commit_jobs_Docker_sync_review_footer_writes": false
+  },
+  "read_only_contract_check": {
+    "agent": "brain6_cleanup_contract_check",
+    "reviewed_final_patch_sha256": "a86c1c006ef146a22dc32dfdf41d2bcdb4ae3c73485f365e66566f72b539a2ef",
+    "findings": [],
+    "scope": "Test-only source/constructor semantics, not runtime qualification or canonical integrated review"
+  },
+  "constructors_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-brain-primary-cleanup-candidate-9d-20261202\\constructors-and-scope.json",
+  "P6_release": "PENDING; owner review/apply not yet authorized",
+  "phase_accepted": false,
+  "NoProductionAdmit": true
+}

@@ -46,11 +46,19 @@ identity exists).
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from decimal import Decimal
 from fractions import Fraction
 from typing import TYPE_CHECKING, Final
 
+from trader.agent.brain.daily_snapshots import (
+    DailySnapshotRefusedError,
+    daily_batches,
+    eligible_snapshot_entries,
+    expected_weights,
+    weight_identity,
+)
+from trader.agent.brain.pool import OrdinaryCall, PoolRefusedError, original_call_plan
 from trader_domain.brain_calibration import (
     CalibrationRow,
     CellCalibration,
@@ -64,15 +72,23 @@ from trader_domain.brain_outputs import ForecastStatus, OutputSchemaId
 from trader_domain.brain_pack import EvidencePack
 from trader_domain.brain_records import (
     AiCallRecord,
+    AiCallRecordV3,
+    AiDispatchRecordV3,
     CalibrationSnapshotRecord,
+    CalibrationSnapshotRecordV2,
     CheckStatus,
+    CycleStartedRecordV3,
+    DailySnapshotPlannedRecord,
+    ExchangeTimingV1,
     JournalEntry,
     LabelKind,
     OutcomeLabelRecord,
     PoolRecord,
     PredictionRecord,
+    ScorePolicySnapshotV1,
     ScoreRecord,
     WeightSnapshotRecord,
+    WeightSnapshotRecordV2,
 )
 from trader_domain.brain_scoring import (
     ScoreCell,
@@ -104,6 +120,7 @@ if TYPE_CHECKING:
     from trader_domain.brain_scoring import CellScore, Probs
     from trader_domain.brain_weights import WeightSnapshot
     from trader_domain.clock import Clock
+    from trader_domain.clock_service import OwnedExchangeObservation
 
 _VERSION: Final = re.compile(
     r"(?:rust-v)?(0|[1-9][0-9]{0,8})\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z._-]+)?"
@@ -116,7 +133,13 @@ _PREDICTION_PREFIX: Final = "prd_"
 type _CellKey = tuple[str, str, str, int, int, int]
 type _PoolKey = tuple[Role, int, int]
 type _Identity = tuple[tuple[object, ...], int, str]
-type _Book = ScoreRecord | WeightSnapshotRecord | CalibrationSnapshotRecord
+type _Book = (
+    ScoreRecord
+    | WeightSnapshotRecord
+    | CalibrationSnapshotRecord
+    | WeightSnapshotRecordV2
+    | CalibrationSnapshotRecordV2
+)
 type _Seen = dict[_CellKey, tuple[ScoreCell, int]]
 type _SubjectKey = tuple[str, str, int]
 
@@ -184,7 +207,7 @@ class ScoredRow:
     pack_ref: str
     row: ScoredForecast
     prediction: PredictionRecord
-    call: AiCallRecord
+    call: OrdinaryCall
     stats: SymbolStats
 
 
@@ -195,17 +218,19 @@ class ScoredJoin:
     newest cycle (exchange ms): the cells of the C32 chains, read from ``_seen`` itself."""
 
     rows: tuple[ScoredRow, ...]
-    calls: tuple[AiCallRecord, ...]
+    calls: tuple[OrdinaryCall, ...]
     seen: tuple[tuple[ScoreCell, int], ...]
 
 
 @dataclass(frozen=True, slots=True)
 class _Journal:
     predictions: dict[str, PredictionRecord]
-    calls: dict[str, AiCallRecord]
+    calls: dict[str, OrdinaryCall]
+    by_hash: dict[str, tuple[int, JournalEntry]]
+    call_positions: dict[str, int]
     pools: dict[_SubjectKey, PoolRecord]
     labels: tuple[OutcomeLabelRecord, ...]
-    weights: tuple[WeightSnapshotRecord, ...]
+    weights: tuple[WeightSnapshotRecord | WeightSnapshotRecordV2, ...]
     books: tuple[_Book, ...]
 
 
@@ -243,10 +268,26 @@ def _unique[K: Hashable, T: JournalRecord](rows: Iterable[tuple[K, T]], code: st
     return found
 
 
-def _journal(entries: Sequence[JournalEntry]) -> _Journal:
+def _journal(entries: Sequence[JournalEntry], as_of_ms: int = MAX_INT64) -> _Journal:
     if any(type(entry) is not JournalEntry for entry in entries):
         raise ScoreRefusedError("SCORE_ENTRIES_REQUIRED")
     records = [entry.record for entry in entries]
+    try:
+        snapshots = tuple(
+            entry.record
+            for entry in eligible_snapshot_entries(entries, as_of_ms=as_of_ms)
+            if isinstance(
+                entry.record,
+                (
+                    WeightSnapshotRecord,
+                    CalibrationSnapshotRecord,
+                    WeightSnapshotRecordV2,
+                    CalibrationSnapshotRecordV2,
+                ),
+            )
+        )
+    except DailySnapshotRefusedError as error:
+        raise ScoreRefusedError(error.code) from error
     labels = _unique(
         ((row.label_id, row) for row in records if type(row) is OutcomeLabelRecord),
         "SCORE_LABEL_AMBIGUOUS",
@@ -257,9 +298,19 @@ def _journal(entries: Sequence[JournalEntry]) -> _Journal:
             "SCORE_PREDICTION_AMBIGUOUS",
         ),
         calls=_unique(
-            ((row.request_id, row) for row in records if type(row) is AiCallRecord),
+            (
+                (row.request_id, row)
+                for row in records
+                if isinstance(row, (AiCallRecord, AiCallRecordV3))
+            ),
             "SCORE_CALL_AMBIGUOUS",
         ),
+        by_hash={entry.record_hash: (index, entry) for index, entry in enumerate(entries)},
+        call_positions={
+            entry.record.request_id: index
+            for index, entry in enumerate(entries)
+            if isinstance(entry.record, (AiCallRecord, AiCallRecordV3))
+        },
         pools=_unique(
             (
                 ((row.cycle_id, row.pool.symbol, row.pool.horizon_s), row)
@@ -269,12 +320,12 @@ def _journal(entries: Sequence[JournalEntry]) -> _Journal:
             "SCORE_POOL_AMBIGUOUS",
         ),
         labels=tuple(labels[label_id] for label_id in sorted(labels)),
-        weights=tuple(row for row in records if type(row) is WeightSnapshotRecord),
-        books=tuple(
+        weights=tuple(
             row
-            for row in records
-            if isinstance(row, (ScoreRecord, WeightSnapshotRecord, CalibrationSnapshotRecord))
+            for row in snapshots
+            if isinstance(row, (WeightSnapshotRecord, WeightSnapshotRecordV2))
         ),
+        books=tuple(row for row in records if isinstance(row, ScoreRecord)) + snapshots,
     )
 
 
@@ -305,8 +356,52 @@ class _Packs:
         return facts.stats
 
 
-def _call_of(prediction: PredictionRecord, calls: dict[str, AiCallRecord]) -> AiCallRecord:
-    call = calls.get(prediction.request_id)
+def _timed_call_holds(
+    prediction: PredictionRecord, call: AiCallRecordV3, journal: _Journal
+) -> None:
+    dispatch = journal.by_hash.get(call.dispatch_record_hash)
+    planned = (
+        journal.by_hash.get(dispatch[1].record.planned_record_hash)
+        if dispatch is not None and isinstance(dispatch[1].record, AiDispatchRecordV3)
+        else None
+    )
+    if (
+        dispatch is None
+        or planned is None
+        or planned[0] >= dispatch[0]
+        or dispatch[0] >= journal.call_positions[call.request_id]
+    ):
+        raise ScoreRefusedError("SCORE_CALL_BINDING_REFUSED")
+    try:
+        plan = original_call_plan(call, dispatch[1], planned[1])
+    except PoolRefusedError:
+        raise ScoreRefusedError("SCORE_CALL_BINDING_REFUSED") from None
+    started = journal.by_hash.get(plan.started_record_hash)
+    if (
+        started is None
+        or not isinstance(started[1].record, CycleStartedRecordV3)
+        or started[0] >= planned[0]
+        or plan.original_deadline != started[1].record.forecast_deadline
+        or (
+            started[1].record.cycle_id,
+            started[1].record.pack_sha256,
+            started[1].record.pack_ref,
+        )
+        != (call.cycle_id, call.pack_sha256, call.pack_ref)
+    ):
+        raise ScoreRefusedError("SCORE_CALL_BINDING_REFUSED")
+    received = call.received.exchange_ms
+    if (
+        received is None
+        or received != prediction.receipt_exch_ms
+        or received > plan.original_deadline.deadline_exch_ms
+        or call.result.received_utc_ns > call.deadline_utc_ns
+    ):
+        raise ScoreRefusedError("SCORE_CALL_BINDING_REFUSED")
+
+
+def _call_of(prediction: PredictionRecord, journal: _Journal) -> OrdinaryCall:
+    call = journal.calls.get(prediction.request_id)
     if call is None:
         raise ScoreRefusedError("SCORE_CALL_UNAVAILABLE")
     if (
@@ -332,6 +427,8 @@ def _call_of(prediction: PredictionRecord, calls: dict[str, AiCallRecord]) -> Ai
         or call.output_schema_id != OutputSchemaId.FORECAST.value
     ):
         raise ScoreRefusedError("SCORE_CALL_BINDING_REFUSED")
+    if isinstance(call, AiCallRecordV3):
+        _timed_call_holds(prediction, call, journal)
     return call
 
 
@@ -344,7 +441,7 @@ def _scored(label: OutcomeLabelRecord, journal: _Journal, packs: _Packs) -> Scor
         return None
     if label.horizon_s not in (_HOUR, _FOUR_HOURS) or label.direction is None:
         raise ScoreRefusedError("SCORE_HORIZON_UNSUPPORTED")
-    call = _call_of(prediction, journal.calls)
+    call = _call_of(prediction, journal)
     if call.pack_sha256 is None:
         raise ScoreRefusedError("SCORE_CALL_BINDING_REFUSED")
     cell = ScoreCell(
@@ -411,7 +508,7 @@ def _seen(journal: _Journal, by_cell: dict[_CellKey, list[ScoredRow]], as_of_ms:
             or prediction.receipt_exch_ms > as_of_ms
         ):
             continue
-        major = _major(_call_of(prediction, journal.calls).result.cli_version)
+        major = _major(_call_of(prediction, journal).result.cli_version)
         for horizon_s in (_HOUR, _FOUR_HOURS):
             note(
                 ScoreCell(
@@ -637,7 +734,7 @@ def _identity(record: _Book) -> _Identity:
     if isinstance(record, ScoreRecord):
         key = ("SCORE", *_cell_key(record.score.cell))
         return key, record.score.as_of_ms, record.score_sha256
-    if isinstance(record, WeightSnapshotRecord):
+    if isinstance(record, (WeightSnapshotRecord, WeightSnapshotRecordV2)):
         weights = record.snapshot
         pool = _pool_order((weights.role, weights.target_version, weights.horizon_s))
         return ("WEIGHT", *pool), weights.as_of_ms, record.snapshot_sha256
@@ -659,7 +756,7 @@ def _pending(
         key, as_of, digest = _identity(record)
         if as_of > as_of_ms:
             raise ScoreRefusedError("SCORE_AS_OF_REGRESSION_REFUSED")
-        mine = isinstance(record, kinds)
+        mine = any(record.kind is kind.model_fields["kind"].default for kind in kinds)
         if mine and as_of == as_of_ms and known.setdefault(key, digest) != digest:
             raise ScoreRefusedError("SCORE_REPLAY_BINDING_REFUSED")
     pending: list[_Book] = []
@@ -708,7 +805,7 @@ def score_books(
         or any(kind not in _KINDS for kind in kinds)
     ):
         raise ScoreRefusedError("SCORE_KINDS_REQUIRED")
-    journal = _journal(entries)
+    journal = _journal(entries, as_of_ms)
     by_cell = _rows(journal, _Packs(load_pack), as_of_ms)
     seen = _seen(journal, by_cell, as_of_ms)
     scores = {
@@ -768,7 +865,7 @@ def scored_join(
     """
     if type(as_of_ms) is not int or not 0 <= as_of_ms <= MAX_INT64:
         raise ScoreRefusedError("SCORE_AS_OF_REQUIRED")
-    journal = _journal(entries)
+    journal = _journal(entries, as_of_ms)
     by_cell = _rows(journal, _Packs(load_pack), as_of_ms)
     known = _seen(journal, by_cell, as_of_ms)
     return ScoredJoin(
@@ -832,3 +929,97 @@ class WeightBook(_JournalBook):
     """The journal owner of the WEIGHT_SNAPSHOT and CALIBRATION_SNAPSHOT records."""
 
     _kinds = (WeightSnapshotRecord, CalibrationSnapshotRecord)
+
+    def prepare_daily(
+        self,
+        entries: Sequence[JournalEntry],
+        as_of_ms: int,
+        *,
+        policy: ScorePolicySnapshotV1 | None = None,
+    ) -> PreparedDailySnapshots:
+        """Compute one frozen prefix/policy without publishing or consulting later facts."""
+        try:
+            original = (
+                self._policy()
+                if policy is None
+                else ScorePolicy(
+                    cadence_s=policy.cadence_s,
+                    weights=policy.weights.to_policy(),
+                    parent=policy.parent,
+                )
+            )
+            captured = ScorePolicySnapshotV1.model_validate(asdict(original), strict=True)
+            computed = score_books(
+                entries,
+                load_pack=self._load,
+                as_of_ms=as_of_ms,
+                at_utc_ns=self.clock.now_utc_ns(),
+                policy=original,
+                kinds=self._kinds,
+            )
+            return PreparedDailySnapshots(captured, computed.weights, computed.calibration)
+        except ScoreRefusedError as error:
+            raise DailySnapshotRefusedError(error.code) from error
+        except (ValueError, TypeError, ArithmeticError) as error:
+            raise DailySnapshotRefusedError("DAILY_NATIVE_DATA_REFUSED") from error
+
+    def publish_daily(
+        self, planned: JournalEntry, *, observe: Callable[[], OwnedExchangeObservation]
+    ) -> BookRun:
+        """Recompute only the original plan, verify its hashes, append only missing outputs."""
+        entries = self.journal.replay()
+        batches = daily_batches(entries)
+        selected = next((batch for batch in batches if batch.entry == planned), None)
+        if selected is None or not isinstance(planned.record, DailySnapshotPlannedRecord):
+            raise DailySnapshotRefusedError("DAILY_PLAN_REQUIRED")
+        plan = planned.record
+        computed = self.prepare_daily(
+            entries[: selected.source_count], plan.as_of_ms, policy=plan.policy
+        )
+        calibration_hash = (
+            None if computed.calibration is None else computed.calibration.snapshot_sha256
+        )
+        if (
+            expected_weights(computed.weights) != plan.expected_weights
+            or calibration_hash != plan.calibration_sha256
+        ):
+            raise DailySnapshotRefusedError("DAILY_PLAN_RECOMPUTE_REFUSED")
+        known = {
+            weight_identity(entry.record)
+            for entry in selected.outputs
+            if isinstance(entry.record, WeightSnapshotRecordV2)
+        }
+        have_calibration = any(
+            isinstance(entry.record, CalibrationSnapshotRecordV2) for entry in selected.outputs
+        )
+        missing: list[WeightSnapshotRecord | CalibrationSnapshotRecord] = [
+            row for row in computed.weights if weight_identity(row) not in known
+        ]
+        if computed.calibration is not None and not have_calibration:
+            missing.append(computed.calibration)
+        hashes = []
+        for row in missing:
+            published = ExchangeTimingV1.from_owned(observe())
+            common = {
+                "at_utc_ns": self.clock.now_utc_ns(),
+                "snapshot": row.snapshot,
+                "snapshot_sha256": row.snapshot_sha256,
+                "daily_plan_record_hash": planned.record_hash,
+                "published": published,
+            }
+            model = (
+                WeightSnapshotRecordV2
+                if isinstance(row, WeightSnapshotRecord)
+                else CalibrationSnapshotRecordV2
+            )
+            hashes.append(
+                self.journal.append(model.model_validate(common, strict=True)).record_hash
+            )
+        return BookRun(plan.as_of_ms, tuple(hashes), None)
+
+
+@dataclass(frozen=True, slots=True)
+class PreparedDailySnapshots:
+    policy: ScorePolicySnapshotV1
+    weights: tuple[WeightSnapshotRecord, ...]
+    calibration: CalibrationSnapshotRecord | None

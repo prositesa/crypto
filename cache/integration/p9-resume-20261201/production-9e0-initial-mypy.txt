@@ -1,0 +1,41 @@
+src\trader\agent\brain\cycle.py:497: error: Subclass of "PreparedGroundedContext" and "CompiledBrainCall" cannot exist: have distinct disjoint bases  [unreachable]
+src\trader\agent\brain\cycle.py:498: error: Statement is unreachable  [unreachable]
+tests\unit\brain\test_readviews.py:1084: error: Too few arguments  [call-arg]
+tests\unit\brain\test_readviews.py:1084: error: Argument 2 has incompatible type "JournalRecord"; expected "JournalEntry"  [arg-type]
+tests\unit\service\canary_status_fixture.py:273: error: "BrainAdmin" has no attribute "bind_canary"  [attr-defined]
+src\trader\sys\service\brain_cycle.py:181: error: Argument "prepare" to "BrainCycleEngine" has incompatible type "Callable[[ForecastRoute, str, EvidencePack, int, int, str | None], CompiledBrainCall] | None"; expected "ForecastPreparer | None"  [arg-type]
+tests\unit\service\test_brain_account_context.py:165: error: Incompatible return value type (got "BrainInvocationV1 | BrainInvocationV2", expected "BrainInvocationV1")  [return-value]
+tests\unit\service\test_brain_account_context.py:286: error: Argument "publisher" to "CoreInvocationProducer" has incompatible type "Publisher"; expected "InvocationContextPublisher | None"  [arg-type]
+tests\unit\service\test_brain_account_context.py:286: note: Following member(s) of "Publisher" have conflicts:
+tests\unit\service\test_brain_account_context.py:286: note:     Expected:
+tests\unit\service\test_brain_account_context.py:286: note:         def publish_invocation(self, frame: BrainInvocationV1 | BrainInvocationV2, dispatch: JournalEntry, invocation: JournalEntry) -> InvocationPublication | None
+tests\unit\service\test_brain_account_context.py:286: note:     Got:
+tests\unit\service\test_brain_account_context.py:286: note:         def publish_invocation(self, frame: BrainInvocationV1, dispatch_entry: JournalEntry, invocation: JournalEntry) -> None
+tests\unit\service\test_brain_account_context.py:324: error: Argument "publisher" to "CoreInvocationProducer" has incompatible type "Refuser"; expected "InvocationContextPublisher | None"  [arg-type]
+tests\unit\service\test_brain_account_context.py:324: note: Following member(s) of "Refuser" have conflicts:
+tests\unit\service\test_brain_account_context.py:324: note:     Expected:
+tests\unit\service\test_brain_account_context.py:324: note:         def publish_invocation(self, frame: BrainInvocationV1 | BrainInvocationV2, dispatch: JournalEntry, invocation: JournalEntry) -> InvocationPublication | None
+tests\unit\service\test_brain_account_context.py:324: note:     Got:
+tests\unit\service\test_brain_account_context.py:324: note:         def publish_invocation(self, frame: BrainInvocationV1, dispatch_entry: JournalEntry, invocation: JournalEntry) -> None
+tests\unit\brain\test_hb1_actual_producers.py:244: error: Argument "prepare" to "BrainCycleEngine" has incompatible type "def compile_forecast_call(route: ForecastRoute, cycle_id: str, pack: EvidencePack, deadline_utc_ns: int, attempt: int, repair_message: str | None, *, self_review_omission: OmittedByBudgetV1 | None = ...) -> CompiledBrainCall"; expected "ForecastPreparer | None"  [arg-type]
+tests\unit\brain\test_daily_pool_original.py:220: error: Argument "prepare" to "BrainCycleEngine" has incompatible type "def compile_forecast_call(route: ForecastRoute, cycle_id: str, pack: EvidencePack, deadline_utc_ns: int, attempt: int, repair_message: str | None, *, self_review_omission: OmittedByBudgetV1 | None = ...) -> CompiledBrainCall"; expected "ForecastPreparer | None"  [arg-type]
+src\trader\sys\service\brain_installation_history.py:182: error: "_InstallationOwner" has no attribute "_history"  [attr-defined]
+src\trader\sys\service\brain_installation_history.py:189: error: "_InstallationOwner" has no attribute "_history"  [attr-defined]
+src\trader\sys\service\brain_installation_history.py:226: error: "BrainServer" has no attribute "installation_retired"  [attr-defined]
+src\trader\sys\service\brain_installation_history.py:235: error: "_InstallationOwner" has no attribute "_candidate"  [attr-defined]
+src\trader\sys\service\brain_current_status.py:22: error: Module "trader.sys.service.brain_status_current" has no attribute "StartupStatusSeed"  [attr-defined]
+src\trader\sys\service\brain_current_status.py:22: error: Module "trader.sys.service.brain_status_current" has no attribute "VersionStatusSeed"  [attr-defined]
+src\trader\sys\service\brain_current_status.py:124: error: "type[CoreStatusCurrentProducer]" has no attribute "prune_retired"  [attr-defined]
+src\trader\sys\service\brain_current_status.py:159: error: "type[CoreStatusCurrentProducer]" has no attribute "revalidate_seed"  [attr-defined]
+src\trader\sys\service\brain_current_status.py:167: error: "type[CoreStatusCurrentProducer]" has no attribute "bind_startup"  [attr-defined]
+src\trader\sys\service\brain_current_status.py:182: error: "type[CoreStatusCurrentProducer]" has no attribute "prepare_startup"  [attr-defined]
+src\trader\sys\service\brain_current_status.py:186: error: "type[CoreStatusCurrentProducer]" has no attribute "prepare_version"  [attr-defined]
+src\trader\sys\service\brain_current_status.py:194: error: "type[CoreStatusCurrentProducer]" has no attribute "revalidate_seed"  [attr-defined]
+src\trader\sys\service\brain_current_status.py:223: error: "type[CoreStatusCurrentProducer]" has no attribute "revalidate_seed"  [attr-defined]
+src\trader\sys\service\brain_current_status.py:232: error: "type[CoreStatusCurrentProducer]" has no attribute "check_startup_intent"  [attr-defined]
+src\trader\sys\service\brain_current_status.py:241: error: "CoreStatusCurrentProducer" has no attribute "_startup_bound"  [attr-defined]
+src\trader\sys\service\brain_current_status.py:244: error: "type[CoreStatusCurrentProducer]" has no attribute "check_startup_intent"  [attr-defined]
+src\trader\sys\service\brain_current_status.py:247: error: "type[CoreStatusCurrentProducer]" has no attribute "retain_completed_startup"  [attr-defined]
+src\trader\sys\service\brain_current_status.py:254: error: "type[CoreStatusCurrentProducer]" has no attribute "check_completed_startup"  [attr-defined]
+src\trader\sys\service\brain_current_status.py:260: error: "type[CoreStatusCurrentProducer]" has no attribute "prune_retired"  [attr-defined]
+Found 30 errors in 9 files (checked 81 source files)

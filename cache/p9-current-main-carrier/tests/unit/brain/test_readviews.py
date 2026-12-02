@@ -822,8 +822,8 @@ CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType], None], str, str], ...]] 
     (
         "start_repeat_by_content",
         check_two_starts_of_one_cycle_are_refused,
-        "content = _content_sha256(row)",
-        "content = canonical_sha256(row.body())",
+        "content = _content_sha256(row)\n        started = self.started",
+        "content = canonical_sha256(row.body())\n        started = self.started",
     ),
     (
         "aggregate_weighted",
@@ -876,7 +876,7 @@ def test_the_unchanged_source_as_a_mutant_module_stays_green() -> None:
 
 def test_the_views_are_the_admin_read_verbs() -> None:
     assert set(readviews.VIEW_VERBS) <= set(READ_VERBS)
-    assert len(set(readviews.VIEW_VERBS)) == 4
+    assert len(set(readviews.VIEW_VERBS)) == 5
 
 
 def test_the_status_counts_on_the_golden_journal() -> None:

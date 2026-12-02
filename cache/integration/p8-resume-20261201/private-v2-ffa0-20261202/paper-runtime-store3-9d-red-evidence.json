@@ -1,0 +1,137 @@
+{
+  "kind": "P8_STORE3_9D_FIRST_CAUSAL_RED",
+  "created_utc": "2026-12-02T06:40:41.743532+00:00",
+  "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+  "source_head": "9d2353568ceec84540cf107108c930bdd72457e1",
+  "source_tree": "7661eef3d9c2eb239c75d9721b9b8964b7e2a04b",
+  "actual_outcomes": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 3,
+      "passed": 2
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+        "kind": "failed",
+        "fingerprint": "5d760d4dc0065af85c731872ff67ebfce18c8ae87e70241f6d870cfcdd32ab73",
+        "lines": [
+          "E   trader.risk.paper_config.PaperConfigurationUnavailable: PAPER_CONFIGURATION_ORIGINAL_LOAD_CHANGED"
+        ]
+      },
+      {
+        "id": "tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all",
+        "kind": "failed",
+        "fingerprint": "5d760d4dc0065af85c731872ff67ebfce18c8ae87e70241f6d870cfcdd32ab73",
+        "lines": [
+          "E   trader.risk.paper_config.PaperConfigurationUnavailable: PAPER_CONFIGURATION_ORIGINAL_LOAD_CHANGED"
+        ]
+      },
+      {
+        "id": "tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement",
+        "kind": "failed",
+        "fingerprint": "5d760d4dc0065af85c731872ff67ebfce18c8ae87e70241f6d870cfcdd32ab73",
+        "lines": [
+          "E   trader.risk.paper_config.PaperConfigurationUnavailable: PAPER_CONFIGURATION_ORIGINAL_LOAD_CHANGED"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "actual_gate": {
+    "started_utc": "2026-12-02T06:31:34.459417+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 233116,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 38.9,
+        "tail": "{\"files\": 3064, \"directories\": 211, \"skipped\": 0}",
+        "files": 3064,
+        "directories": 211,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.7,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 23.5,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 3,
+            "passed": 2
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+              "kind": "failed",
+              "fingerprint": "5d760d4dc0065af85c731872ff67ebfce18c8ae87e70241f6d870cfcdd32ab73",
+              "lines": [
+                "E   trader.risk.paper_config.PaperConfigurationUnavailable: PAPER_CONFIGURATION_ORIGINAL_LOAD_CHANGED"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all",
+              "kind": "failed",
+              "fingerprint": "5d760d4dc0065af85c731872ff67ebfce18c8ae87e70241f6d870cfcdd32ab73",
+              "lines": [
+                "E   trader.risk.paper_config.PaperConfigurationUnavailable: PAPER_CONFIGURATION_ORIGINAL_LOAD_CHANGED"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement",
+              "kind": "failed",
+              "fingerprint": "5d760d4dc0065af85c731872ff67ebfce18c8ae87e70241f6d870cfcdd32ab73",
+              "lines": [
+                "E   trader.risk.paper_config.PaperConfigurationUnavailable: PAPER_CONFIGURATION_ORIGINAL_LOAD_CHANGED"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "clean_before_after": true,
+  "measured_first_failure": "PAPER_CONFIGURATION_ORIGINAL_LOAD_CHANGED at paper_configuration.py:144 for all three repaired-constructor nodes",
+  "preserved_controls": "original direct-legacy refusal and actual Store startup both PASS",
+  "source_determined_fixture_difference": "The direct-Paper functional settings helper creates the registered90k ConfigRows in memory; the new original Store was opened with configuration_rows=(), so its original Core loader sees defaults. No guard relaxation is proposed.",
+  "next_test_only_repair": "Use existing functional-native configuration helper, append the same report-wait90k row, build the same settings from those original rows, and seed them through _existing_financial_store(configuration_rows=...).",
+  "raw_records": {
+    "diagnostic.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-STORE-ORIGIN-9D23-XB\\diagnostic.json",
+      "bytes": 388,
+      "sha256": "1a560d05c26864d01d208dcc52322a4f1b1f2c526f94170acb127284e5c64968"
+    },
+    "diagnostic.process.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-STORE-ORIGIN-9D23-XB\\diagnostic.process.json",
+      "bytes": 48,
+      "sha256": "224d30c7645a0262803becd5e27f11f83d3590c6e80c8e3f0f1f6deb36bc6831"
+    },
+    "diagnostic.stdout.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-STORE-ORIGIN-9D23-XB\\diagnostic.stdout.txt",
+      "bytes": 14070,
+      "sha256": "44d9f9cef01a2f2dc32a37aa8a5ccd77c157af3e7614be9eb5d298af8c388722"
+    },
+    "diagnostic.stderr.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-STORE-ORIGIN-9D23-XB\\diagnostic.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "result_limits": [
+    "All3 remain RED at9d; do not replace this run with a future repair pass.",
+    "No production/helper/guard/budget or old subject assertion changes.",
+    "Original32-case6fab result is a separate diagnostic source."
+  ]
+}

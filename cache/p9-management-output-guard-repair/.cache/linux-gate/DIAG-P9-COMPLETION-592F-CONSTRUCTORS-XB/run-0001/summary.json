@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-COMPLETION-592F-CONSTRUCTORS-XB",
+ "head": "592f181d3dc2b28396e9a2f923db17adb59a0d76",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-02T06:33:55.543722+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 240736,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 33.2,
+   "tail": "{\"files\": 3060, \"directories\": 211, \"skipped\": 0}",
+   "files": 3060,
+   "directories": 211,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 25.0,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 21
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

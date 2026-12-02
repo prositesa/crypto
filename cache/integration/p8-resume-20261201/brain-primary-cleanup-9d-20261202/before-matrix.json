@@ -1,0 +1,189 @@
+{
+  "kind": "BRAIN6_TEST_ONLY_CANDIDATE_BEFORE_MATRIX",
+  "created_utc": "2026-12-02T06:33:59.246924+00:00",
+  "base": "9d2353568ceec84540cf107108c930bdd72457e1",
+  "source_context": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-runtime-fixture-6fab-20261202",
+  "source_context_head": "9d2353568ceec84540cf107108c930bdd72457e1",
+  "source_before_status": "",
+  "candidate_only_no_tracked_write": true,
+  "pending_P6_lease": true,
+  "paths": [
+    {
+      "path": "tests/unit/service/test_brain_canary_schedule.py",
+      "before_blob": "a572419a299984b0c557609d942e02d18fadee7e",
+      "before_sha256": "333478a1fc88c9376b1fd68ea271f19c46cd6bb75d7609101456355994bb5354",
+      "before_bytes": 45982,
+      "after_sha256": "229425c3c4d82d722e4092f3731c64bef9e0db83ddef521e42d65e92009cab3a",
+      "after_bytes": 47677,
+      "after_text_name": "test_brain_canary_schedule.py.txt",
+      "allowed_functions": [
+        "_published_hidden_queue_snapshot",
+        "test_failed_human_future_keeps_original_debt_ahead_of_automatic_work"
+      ],
+      "outside_allowed_top_level_AST_nodes_equal": 72,
+      "assertion_preservation": [
+        {
+          "function": "_published_hidden_queue_snapshot",
+          "before_lines": [
+            937,
+            956
+          ],
+          "after_lines": [
+            978,
+            999
+          ],
+          "old_assertions": 13,
+          "all_old_assertions_preserved": false,
+          "only_removed_absent_heap_assertion": true
+        },
+        {
+          "function": "test_failed_human_future_keeps_original_debt_ahead_of_automatic_work",
+          "before_lines": [
+            375,
+            403
+          ],
+          "after_lines": [
+            375,
+            444
+          ],
+          "old_assertions": 8,
+          "all_old_assertions_preserved": true,
+          "only_removed_absent_heap_assertion": false
+        }
+      ],
+      "compile": "PASS in-memory exact formatted after-text",
+      "all_bytes_outside_allowed_functions_preserved": true
+    },
+    {
+      "path": "tests/unit/service/test_brain_human_canary.py",
+      "before_blob": "bad3fe0fcc6651f8aa2b92753072cce6d9dcbaa9",
+      "before_sha256": "999c98edbac755c071410dc13b39a7713c19ce3ff1ee954254382f858bf97815",
+      "before_bytes": 9772,
+      "after_sha256": "e74493fa71a18fd2319280467faa0316dbe049f0050a97ef8f682d934f237759",
+      "after_bytes": 11380,
+      "after_text_name": "test_brain_human_canary.py.txt",
+      "allowed_functions": [
+        "test_failed_future_does_not_retire_original_uncertain_delivery_debt"
+      ],
+      "outside_allowed_top_level_AST_nodes_equal": 16,
+      "assertion_preservation": [
+        {
+          "function": "test_failed_future_does_not_retire_original_uncertain_delivery_debt",
+          "before_lines": [
+            199,
+            228
+          ],
+          "after_lines": [
+            199,
+            269
+          ],
+          "old_assertions": 10,
+          "all_old_assertions_preserved": true,
+          "only_removed_absent_heap_assertion": false
+        }
+      ],
+      "compile": "PASS in-memory exact formatted after-text",
+      "all_bytes_outside_allowed_functions_preserved": true
+    },
+    {
+      "path": "tests/unit/service/test_brain_current_status.py",
+      "before_blob": "a0574ed34f724c409adc13c8ead3d438801430c9",
+      "before_sha256": "9fa59fc68df9d5dfb3f1c035085700530a30a1ee778390192b201e433d1bc6f8",
+      "before_bytes": 80445,
+      "after_sha256": "847e9ab32153983e1ca2f315e68324f6be0b948abc572bd336dcd25ed29fe9d8",
+      "after_bytes": 83577,
+      "after_text_name": "test_brain_current_status.py.txt",
+      "allowed_functions": [
+        "test_pruning_retains_original_outstanding_unknown_until_actual_correlated_retirement",
+        "test_queued_permit_cleanup_unknown_primary_still_runs_original_runtime_cleanup",
+        "test_real_current_revocation_or_forward_failure_classifies_denial_then_debt_only_report"
+      ],
+      "outside_allowed_top_level_AST_nodes_equal": 95,
+      "assertion_preservation": [
+        {
+          "function": "test_pruning_retains_original_outstanding_unknown_until_actual_correlated_retirement",
+          "before_lines": [
+            1590,
+            1615
+          ],
+          "after_lines": [
+            1648,
+            1700
+          ],
+          "old_assertions": 8,
+          "all_old_assertions_preserved": true,
+          "only_removed_absent_heap_assertion": false
+        },
+        {
+          "function": "test_queued_permit_cleanup_unknown_primary_still_runs_original_runtime_cleanup",
+          "before_lines": [
+            799,
+            841
+          ],
+          "after_lines": [
+            799,
+            866
+          ],
+          "old_assertions": 13,
+          "all_old_assertions_preserved": true,
+          "only_removed_absent_heap_assertion": false
+        },
+        {
+          "function": "test_real_current_revocation_or_forward_failure_classifies_denial_then_debt_only_report",
+          "before_lines": [
+            1368,
+            1413
+          ],
+          "after_lines": [
+            1393,
+            1471
+          ],
+          "old_assertions": 8,
+          "all_old_assertions_preserved": true,
+          "only_removed_absent_heap_assertion": false
+        }
+      ],
+      "compile": "PASS in-memory exact formatted after-text",
+      "all_bytes_outside_allowed_functions_preserved": true
+    }
+  ],
+  "patch_bytes": 11965,
+  "patch_sha256": "a86c1c006ef146a22dc32dfdf41d2bcdb4ae3c73485f365e66566f72b539a2ef",
+  "Ruff_format_stdin_only": [
+    {
+      "path": "tests/unit/service/test_brain_canary_schedule.py",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/service/test_brain_human_canary.py",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/service/test_brain_current_status.py",
+      "exit": 0,
+      "stderr": ""
+    }
+  ],
+  "scope_limits": [
+    "Only five cleanup-error test bodies plus the shared hidden snapshot helper used by the sixth named node",
+    "No production, shared fixture, Channel class, branch/commit, Docker/job/test/sync/review-footer writes",
+    "All existing assertions preserved except measured stale absent-heap assertion; fsync cleanup_debt argument removed only at targeted call because it controls teardown expected-secondary only",
+    "No runtime map/custody mutation; original Channel.send error objects recorded and bare re-raised",
+    "body_completed set after all original assertions and nested automatic-owner exit"
+  ],
+  "candidate_revision": 4,
+  "first_static_RED_patch_sha256": "16cdc5ee752b1cd74cf8f9f9d8342d9f911d6ea44c6cef69c05fdf1dc3d5ff7a",
+  "first_static_measured_causes": [
+    "PLR0915 four target methods: grouped only new equivalent cleanup predicates; original assertions unchanged",
+    "PT011 two OSError catches: added exact original message match plus existing args and error identity checks"
+  ],
+  "second_static_RED_patch_sha256": "b18323cddfaa5d5af77625bf3be44c0d246ee5dd9b675fb86f58a6535b486766",
+  "second_static_measured_causes": [
+    "PT018 grouped Boolean assertions: use explicit body_completed and exact one-element destructuring, typed terminal-state tuple equality, and direct task.exception identity (which rejects nonterminal/cancelled tasks)",
+    "One PLR0915 fsync51: do not duplicate original post-first-close closed/task/pump assertions; all original assertions remain exact"
+  ],
+  "third_static_RED_patch_sha256": "90415f3102331213dbac3ebfc290be16f4da9c8659f8f172c3a0289bbbec3af6",
+  "third_static_measured_cause": "One unused NEW fsync pump export: remove only new completed tuple type/append/unpack member; original task.done/runtime._task/_closed assertions remain untouched."
+}

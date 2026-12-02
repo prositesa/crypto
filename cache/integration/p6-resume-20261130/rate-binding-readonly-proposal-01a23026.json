@@ -1,0 +1,319 @@
+{
+  "format": "p6.rate-binding-readonly-proposal/v1",
+  "status": "READ_ONLY_PROPOSAL",
+  "source_or_test_mutations": false,
+  "linux_jobs_launched": false,
+  "bindings": {
+    "root": {
+      "head": "d09b278eb6bb05b02b01a81bb31a63486c81012a",
+      "subjects": [
+        {
+          "path": "src/trader/sys/service/execution_bootstrap.py",
+          "git_blob": "498f46648e5b077ad0ed409bc0002d09e7f82ff6",
+          "bytes": 50644,
+          "sha256": "0b07d19bb7358bd701ffcd484b9dd1ed3cd793a58357d840df83300d1a971665"
+        },
+        {
+          "path": "src/trader/sys/service/app.py",
+          "git_blob": "bf86397352b3da8ce561001030e37b0df812b233",
+          "bytes": 45054,
+          "sha256": "67169f9a4b0ae52f7ca880218a3c659f3e91b49d4beb96bcd3e42206bb9f5cf3"
+        },
+        {
+          "path": "src/trader/sys/service/runtime_inputs.py",
+          "git_blob": "f7ff4dc69db02006379c8e5958a7e09d06f47bf0",
+          "bytes": 63889,
+          "sha256": "a40ef41aab32fa436380d0f1af90cd26cf57b26f39b532ab64c125583269260c"
+        },
+        {
+          "path": "src/trader/sys/service/native_execution_registry.py",
+          "git_blob": "9919921419c2afc3fcc47dca5f7f2e578efdb8b0",
+          "bytes": 4618,
+          "sha256": "a0ef62108465bb9a746dc7952020eacf5b8a1560edf43af62514b42bcde1d2cc"
+        },
+        {
+          "path": "src/trader/sys/service/exec_wiring.py",
+          "git_blob": "56d30df2b7086d7d1f282b3da928bdce76f5517f",
+          "bytes": 3091,
+          "sha256": "f1eea960e8894da055a624bcf374c481ffa4b3180bcbd55b66b1bd0f46026151"
+        },
+        {
+          "path": "src/trader/sys/service/sbox_channel.py",
+          "git_blob": "4b8d6729fe41e4818de43a1db125dba3e28f0f51",
+          "bytes": 40811,
+          "sha256": "76aa8f0459ebf7d860e89d0c931d07bc6e3eea0a60a86a596bd6977190e31003"
+        },
+        {
+          "path": "src/trader/sys/service/retained_job.py",
+          "git_blob": "3a0e6498549f05e642b11393ac450241ed6b5d06",
+          "bytes": 5935,
+          "sha256": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3"
+        },
+        {
+          "path": "src/trader/sys/service/oms_runtime.py",
+          "git_blob": "c1d70e0c5b40ccac849a7c2176f6c99d202ba55e",
+          "bytes": 36886,
+          "sha256": "fadf359a4a4594075d1cba6d8cc352a93c4b6a69599ec64e34791b4eb1b197e1"
+        },
+        {
+          "path": "src/trader/sys/service/production_ports.py",
+          "git_blob": "667634220e1e90e862ac3a79f0cd535740a0433a",
+          "bytes": 8952,
+          "sha256": "a3409be1455081d24b356b193817a15fa0fa76eb47e7906bd445b586b74d66ec"
+        },
+        {
+          "path": "src/trader/sys/venues/start.py",
+          "git_blob": "0ddf0b958bf3afb92726551bf0ad6903f50ee8bf",
+          "bytes": 36584,
+          "sha256": "08ab989e178cf29090e05da7ecb83e8c7439a90a870adf14756dce811031a730"
+        },
+        {
+          "path": "src/trader/sys/venues/registry.py",
+          "git_blob": "395ffafeba0ad4877787eb2644c6db423bda1269",
+          "bytes": 52325,
+          "sha256": "7d3a495f1aa80e8e07b453ae4e199487d81ee0ecdb36ac4ea97a3f04d3177ab5"
+        },
+        {
+          "path": "src/trader/adapters/base/license.py",
+          "git_blob": "08f87147f3814d42e84c676e5eb44007d18675d5",
+          "bytes": 6366,
+          "sha256": "969747c250d59a09d5b2ee0b92fdcedcd105e45db74de96d1dd0ee7b23947b9d"
+        },
+        {
+          "path": "src/trader/adapters/binance/license.py",
+          "git_blob": "70a94a380f63dd88e697b72717a0a8a170e04dfa",
+          "bytes": 3459,
+          "sha256": "a5729ef1189a89f392fa40a903f57de33a1d9ef1dbaa2e72cb74d36d9c1e311e"
+        },
+        {
+          "path": "src/trader/store/repos/account_seed.py",
+          "git_blob": "cead65a994e71cfc916900e0e06f4819aad87f32",
+          "bytes": 22581,
+          "sha256": "eaadaceefd88135ecf75ee8ca76142ca9089101c60013d49b1e7d1028b6ddce8"
+        },
+        {
+          "path": "src/trader/admin/ctl/market_source.py",
+          "git_blob": "c45d02f50917a885c443ba5688239b4bd2ba5596",
+          "bytes": 109738,
+          "sha256": "26106012cdaf38f3eaf5d3d374452e24b9be9200bc41f96b86a329f8e9755ea6"
+        },
+        {
+          "path": "src/trader_safebox/gate/websock.py",
+          "git_blob": "b186a7a1087e3feebd5fc33a022429bdffcfb947",
+          "bytes": 38320,
+          "sha256": "17fef9ee903a254ba079a3a79b4f504beffb05d5eb4b06b716e58ab408885636"
+        }
+      ]
+    },
+    "rate": {
+      "head": "129ebe1050337af5a3214c06af7d1ace05a3feab",
+      "subjects": [
+        {
+          "path": "src/trader/adapters/base/sbox_client.py",
+          "git_blob": "cb74a4a3dc55a54c6cfc92c31b09f879137df161",
+          "bytes": 18008,
+          "sha256": "62291245b1076f2ce80915a666979a7a13c93b4f65dd11ea65c29d911659c92a"
+        },
+        {
+          "path": "src/trader/adapters/base/face_context.py",
+          "git_blob": "ec5c4d8762572454aa80c603db7a6916b062eeef",
+          "bytes": 3751,
+          "sha256": "8b30fd7473588af7f9533bfa4145169814e4f8b9d2edff16741d2f1ff971846e"
+        },
+        {
+          "path": "src/trader/adapters/base/gate_face.py",
+          "git_blob": "d7e7df328da916968a794882be26c49748d8df3a",
+          "bytes": 27991,
+          "sha256": "f9489037deed5255afb14bda947e370ac1b40e0dffe52862d3aee98196ca7f90"
+        },
+        {
+          "path": "src/trader/adapters/binance/trade_face.py",
+          "git_blob": "4f42564f9421b45a42faad5485325db9a01cb007",
+          "bytes": 19990,
+          "sha256": "4c3c0b09b7e0a398455aa91a55cdc1f2b5462f5809bcfff286bc760d38442cf9"
+        },
+        {
+          "path": "src/trader/sys/service/trade_rates.py",
+          "git_blob": "99e96062a7b00f4077e269b7718353ba8fa487fc",
+          "bytes": 9958,
+          "sha256": "74dee593e7f33ebbb5dcbe27eba5b2792836e344889f29616872974e1de76a84"
+        },
+        {
+          "path": "src/trader/execution/rate.py",
+          "git_blob": "bad89943b3b7635f77ba05658abc912bd9f07db3",
+          "bytes": 16100,
+          "sha256": "c0be5f2a38a0d985bafa61730068b5128b6088bc917a3c712a305738358688d5"
+        }
+      ]
+    }
+  },
+  "actual_constructor_inventory": [
+    {
+      "path": "src/trader/sys/service/app.py",
+      "symbols": [
+        "production_ports",
+        "run_service",
+        "_ResourceClose._run"
+      ],
+      "fact": "production_ports creates the actual bootstrap/store. run_service binds the original runtime_failed closure. ResourceClose joins startup, native reconciliation and actual OMS users before bootstrap.reap, metadata and Store disposal."
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "symbols": [
+        "ProductionExecutionBootstrap.__init__",
+        "_restore_inputs",
+        "open_inputs",
+        "_reap",
+        "workers_retired"
+      ],
+      "fact": "Owns the actual NativeImageChannelProfile, fixed read/stream/status/charter/ceiling openers and one runtime-failure callback. It creates no SignedVenueClient. _restore_inputs supplies no VenueRegistry, VenueSources or VenueStart. open_inputs calls RuntimeInputs.execution_inputs with no per-lane scope or writes."
+    },
+    {
+      "path": "src/trader/sys/service/sbox_channel.py",
+      "symbols": [
+        "NativeGateWriteProfile",
+        "NativeReadOpener.close",
+        "_PurposeLink.close"
+      ],
+      "fact": "NativeGateWriteProfile already borrows the same actual IMAGE metadata without another worker. It is not instantiated in src. Existing read-link close owns one same-loop Task, shields observers, retains original failure and exposes release_ready."
+    },
+    {
+      "path": "src/trader/sys/service/exec_wiring.py",
+      "symbols": [
+        "compose_trade_face"
+      ],
+      "fact": "Existing function creates GovernorRateSource using the exact supplied RateGovernor and composes one BinanceTradeFace. No production src caller exists."
+    },
+    {
+      "path": "src/trader/sys/service/native_execution_registry.py",
+      "symbols": [
+        "NativeVenueFinisher"
+      ],
+      "fact": "Leaf checks the actual single desk/Guard/Writer/clock and creates NativeReconRuntime. No production src caller exists; it starts no worker or entry authority."
+    },
+    {
+      "path": "src/trader/sys/service/production_ports.py",
+      "symbols": [
+        "StoreDispatchContexts.context",
+        "_bound"
+      ],
+      "fact": "Reads actual audited SENT/TX2 data for the same boot. send_window over original persisted dispatch plus AcceptanceBounds gives the frame cutoff. This is the existing request deadline seam; it must not be replaced by a fresh now-plus duration."
+    },
+    {
+      "path": "src/trader/adapters/base/license.py",
+      "symbols": [
+        "PassedPhaseSource",
+        "SoftwarePhaseCheck"
+      ],
+      "fact": "No src implementation of passed_phases exists. SoftwarePhaseCheck returns the phase tuple; it is not itself the boolean SoftwareAdmission required by SignedVenueClient."
+    },
+    {
+      "path": "src/trader/adapters/binance/license.py",
+      "symbols": [
+        "SoftwareLiveLock",
+        "SettingsSource"
+      ],
+      "fact": "This is the existing boolean admission owner over actual phases plus current Settings. No src implementation of current_settings or production instantiation exists. Missing producers remain closed."
+    },
+    {
+      "path": "src/trader/sys/venues/start.py",
+      "symbols": [
+        "VenueStart.run",
+        "VenueStartPorts"
+      ],
+      "fact": "VenueStart owns relative existing step/venue bounds only after finalized registry and global steps. Its overall lane deadline is not available as a pre-registry absolute cap."
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "symbols": [
+        "_collect_native_stage_a"
+      ],
+      "fact": "The actual native Stage A producer explicitly accepts PAPER/SIMULATION only. Supplying it unchanged to a LIVE increase cannot produce a complete LIVE risk context."
+    }
+  ],
+  "source_findings": [
+    {
+      "id": "NO_PRODUCTION_WRITE_CONSTRUCTOR",
+      "classification": "existing_missing_binding",
+      "fact": "No SignedVenueClient construction or compose_trade_face production call exists in currentRoot src. A constructor added with live_lock=None is valid keyless composition but not actual LIVE admission closure."
+    },
+    {
+      "id": "ACCOUNTING_EXCEPTION_SUPPRESSION",
+      "classification": "preexisting_debt",
+      "fact": "BinanceTradeFace._release and _settle catch Exception and pass; identical before b64. A RateSource failure can disappear even though actual dispatch outcome must stay preserved. No dynamic causal was run by this audit."
+    },
+    {
+      "id": "RETAINED_WRITERS_WITHOUT_RETIREMENT_OWNER",
+      "classification": "introduced_partial_lifetime",
+      "fact": "b64 keeps failed writers and a failure object, but SignedVenueClient has no close/reap/release_ready API. No actual bootstrap owner consumes that debt. Future client writes close conservatively, but physical retirement and borrower disposal are not established."
+    },
+    {
+      "id": "CANCEL_CALLBACK_SEMANTICS",
+      "classification": "composition_gap_unmeasured",
+      "fact": "b64 notifies on_retirement_failure with the original close CancelledError. Actual app.receive_failure returns immediately for CancelledError. Do not wrap it as a fabricated fault or demand unconditional HALT. First distinguish observer cancellation from actual physical close failure, using the same original close task and callback."
+    },
+    {
+      "id": "RESULT_CAPTURE",
+      "classification": "bounded_candidate_behavior",
+      "fact": "129 captures the validated correlated GateOutcome before close in the same call and NativeGateData. Cancellation settles the retained reply when available and then propagates. This does not prove production binding, software admission or actual native send authority."
+    }
+  ],
+  "constructor_proposal": {
+    "can_build_now_keyless": [
+      "ProductionExecutionBootstrap can construct one NativeGateWriteProfile(settings, store.clock, metadata=self._profile) using its existing actual metadata owner.",
+      "It can construct one SignedVenueClient on the same eventual Core loop with that profile and missing actual software admission retained as None. Construction itself performs no socket, key, Store or network read.",
+      "Bind failures to the already bound bootstrap runtime-failure port only after actual cancellation/cleanup causals establish correct notification semantics. Do not add a second halt owner or turn CancelledError into a synthetic fault.",
+      "The same actual per-venue registry RateGovernor, one StoreDispatchContexts using actual DbJournal/boot/AcceptanceBounds and loaded NativeImageRegistry are supplied through existing compose_trade_face; do not make a parallel governor or request journal."
+    ],
+    "same_operation_retirement": [
+      "Keep a single original same-loop closing Task per actual RPC. Call writer.close once, keep original wait_closed and its original frame-timeout observation, and shield the exact cleanup Task from caller cancellation.",
+      "The physical completion continuation remains owned after observer cancellation or timeout. Quiescence joins that same continuation; no repeated close, new now-plus cap, replacement request or worker transfer of StreamWriter.",
+      "Keep decoded outcome and original close/failure objects separately. Cleanup uncertainty must neither erase SENT evidence nor manufacture NOT_SENT/refund.",
+      "Bootstrap retires the concrete client after actual reconciliation/OMS users drain and before its borrowed IMAGE metadata and Store disposal. workers_retired/disposal_ready must include actual client retirement. A failed cleanup remains visible; no list-only graveyard or successful close assertion from caller exit."
+    ],
+    "necessary_actual_ports_still_missing": [
+      "A nonsecret current configured-custody scope projection from the actual SafeBox session/key owner. Existing PrivateSession._spec and Liveness know the owned endpoint scope. Core must not infer configured accounts from GuardFacts.venues, market listings or true venue switches.",
+      "The public custody projection must distinguish actual configured-but-DOWN/UNKNOWN from absence, carry the original owner/session generation, and preserve unknown retained exposure. It never carries, hashes or logs key material. Existing SESSION LIVE alone is not a proof that all other scopes are absent.",
+      "Actual verified AccountSeedStore load/persist and original failure port, with a single retained load operation bound before registry creation; timeout or failed verification is not an empty seed. Preserve seeded unknown venue exposure.",
+      "The original per-venue rate policy and shared budget factory/current pool, time source, source/records/Guard/Desk/RepairExecutor and projection required by VenueStageSpec/NativeVenueFinisher. USD-M composition must not wait for or enable removed COIN-M.",
+      "Actual passed phase/current Settings producers for the existing SoftwareLiveLock. The phase_gate schema and PhaseGateRow exist, but do not infer final acceptance, latest/current source selection or verifier authority from arbitrary true rows.",
+      "A LIVE-capable original Stage A capture with an actual request deadline passed at its existing source seam, outside entry/book/Guard I/O locks. Current PAPER/SIM producer is not widened by a DTO or by borrowing DB/functional timeouts."
+    ],
+    "deadline_rules": [
+      "Preserve original TX2 horizon/boot and StoreDispatchContexts.send_window frame cutoff through SignedVenueClient.write(send_by_ns, deadline_ns).",
+      "Metadata/custody/seed acquisition must use its actual owning operation cap captured before the first await and passed through; no invented original global VenueStart deadline before it exists.",
+      "Do not use FUNCTIONAL_JOURNAL_WAIT_MS or Store busy timeout as production signing/response/close authority. Test waits only observe the actual operation."
+    ]
+  },
+  "first_causal_plan": {
+    "status": "UNRUN",
+    "subject": "actual Unix framed write plus actual run_service callback/lifetime, using an explicitly test-composed client because production constructor is absent",
+    "steps": [
+      "Reuse the actual production_ports/run_service Store/bootstrap and existing locked-vault/public-transport fixture path. Wait only for actual bind_runtime_failure; do not pretend a production client callsite exists.",
+      "Use a real local Unix listener and actual SignedVenueClient framing/peer check. The fixed request/reply are declared scripted DATA and prove no installed SafeBox, native send or financial effect.",
+      "Receive and validate the exact correlated GateOutcome; retain it through existing on_outcome/NativeGateData. Hold the original wait_closed path at a fixture barrier after the reply and cancel the original caller there.",
+      "Observe actual callback invocation, original exception identity, exact cleanup task ownership and borrower ordering. Trigger actual service shutdown while cleanup is held and prove IMAGE metadata/Store disposal cannot pass that original unretired borrower.",
+      "Release the original barrier; join its real wait_closed without another close call or deadline. Preserve the completed result and the caller cancellation, and then verify actual borrower disposal order.",
+      "Separate negative actual-close-error and accounting-error variants only after this baseline cause is measured. Do not demand HALT for every normal observer cancellation; require correct original task ownership and visible actual failure."
+    ],
+    "invariants": [
+      "one request",
+      "one decode",
+      "one original close",
+      "no second debit or refund for SENT",
+      "no retried send",
+      "no fresh deadline",
+      "no credential access",
+      "no admission/readiness claim"
+    ]
+  },
+  "affected_scope_after_source_approval": [
+    "tests/unit/transport/test_rate_before_send.py",
+    "tests/unit/adapters/binance/test_trade_face.py",
+    "tests/unit/service/test_trade_rates.py",
+    "tests/unit/service/test_sbox_write_profile.py",
+    "actual app/ProductionExecutionBootstrap callback and ResourceClose borrower-lifetime witness",
+    "existing affected gate fixtures including original CP2b/H1/H3 forwarding controls only if their shared hooks change"
+  ],
+  "acceptance_limit": "This packet is source inspection and a proposed causal/constructor boundary. It is not source C0, Linux evidence, qualification, native acceptance or Phase6 closure."
+}

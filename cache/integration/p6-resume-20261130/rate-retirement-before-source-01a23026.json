@@ -1,0 +1,62 @@
+{
+  "status": "BEFORE_SOURCE_READY_STATIC_ONLY",
+  "head": "03029b69f960df0e2f72067e6c58403fed960bcd",
+  "tree": "6912f23a11d09d6b16f750a6a6a95c81ced0d63c",
+  "branch": "codex/p6-rate-retirement-01a23026",
+  "current_main_included": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+  "production_source_changes": false,
+  "subject_bindings": [
+    {
+      "path": "src/trader/adapters/base/sbox_client.py",
+      "sha256": "62291245b1076f2ce80915a666979a7a13c93b4f65dd11ea65c29d911659c92a",
+      "exact_rate129": true
+    },
+    {
+      "path": "src/trader/adapters/base/gate_face.py",
+      "sha256": "f9489037deed5255afb14bda947e370ac1b40e0dffe52862d3aee98196ca7f90",
+      "exact_rate129": true
+    },
+    {
+      "path": "src/trader/adapters/binance/trade_face.py",
+      "sha256": "4c3c0b09b7e0a398455aa91a55cdc1f2b5462f5809bcfff286bc760d38442cf9",
+      "exact_rate129": true
+    },
+    {
+      "path": "src/trader/sys/service/trade_rates.py",
+      "sha256": "74dee593e7f33ebbb5dcbe27eba5b2792836e344889f29616872974e1de76a84",
+      "exact_rate129": true
+    },
+    {
+      "path": "src/trader/sys/service/app.py",
+      "sha256": "bb76d00d9ec8de043077e9700805882b1822133c394f5e56e07e5d0905ed3fe5",
+      "exact_rate129": true
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "sha256": "573e3d99b4f86495a6290877c96e583deca034fd723a4b6546db79acd1150af4",
+      "exact_rate129": true
+    }
+  ],
+  "test": {
+    "path": "tests/unit/transport/test_sbox_retained_close.py",
+    "bytes": 17249,
+    "sha256": "8d13d706a3609fafe261ef12d1df6cfc4a0930e12b8da938c0651fc8c0dc1ed9",
+    "selector": "tests/unit/transport/test_sbox_retained_close.py::test_original_reply_and_close_remain_owned_when_caller_is_cancelled"
+  },
+  "static": {
+    "compile": "PASS",
+    "ruff": "PASS",
+    "format": "PASS",
+    "strict_normal_import_mypy": "PASS: no issues found in 1 source file"
+  },
+  "runtime": "UNRUN",
+  "capacity": "Await Root slot; no Linux job launched",
+  "limits": [
+    "Scripted registry/context, request and gate SENT are DATA only",
+    "Actual Unix transport/decoder/rate ticket and actual service-bound callback",
+    "Test-composed client because production constructor is absent",
+    "Fixture barrier retains original close acknowledgment; no physical-leak or installed-SafeBox claim",
+    "Primary oracle is original caller lifetime until acknowledgment; actual app disposal is observed without pretending it owns this test client",
+    "All independent cleanup errors retained; no source behavior repair before actual BEFORE"
+  ]
+}

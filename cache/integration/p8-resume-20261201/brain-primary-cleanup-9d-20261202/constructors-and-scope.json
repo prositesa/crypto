@@ -1,0 +1,271 @@
+{
+  "kind": "BRAIN6_CANDIDATE_CONSTRUCTOR_AND_SCOPE_PROOF",
+  "base": "9d2353568ceec84540cf107108c930bdd72457e1",
+  "sources": [
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "blob": "d63ca3c29186e10a282cddf4193b599d6949036f",
+      "sha256": "27e7701119d64aafa077ea58d6bebacf9535238c776a728a3c73b73188e227a6",
+      "functions": [
+        {
+          "name": "BrainRuntime.__init__",
+          "lines": [
+            785,
+            845
+          ],
+          "AST_sha256": "cc3b82887ec09545abb6f82f8c4cf54fdc33a64dce290bb9bda88ce4988b0800"
+        },
+        {
+          "name": "BrainRuntime.close",
+          "lines": [
+            3646,
+            3660
+          ],
+          "AST_sha256": "422ea7f53ef2e873e5f8d27bae960953169f725e48278411d5b68413ad0d906c"
+        },
+        {
+          "name": "BrainRuntime._finish_close",
+          "lines": [
+            3662,
+            3672
+          ],
+          "AST_sha256": "894e6f8b5684b23deae36de38c21c157f5c3b6d029d26efb2fb603cb54083bfd"
+        },
+        {
+          "name": "BrainRuntime._join_cleanup",
+          "lines": [
+            2860,
+            2890
+          ],
+          "AST_sha256": "38b02b7ca97457e1d5a17cd4d4b1fcf89e9439b819dbf2fde42c0991d3ae48ef"
+        },
+        {
+          "name": "BrainRuntime._stop_admission",
+          "lines": [
+            3674,
+            3699
+          ],
+          "AST_sha256": "dc0fc106fbaa4c4da574bfe6bebf27baffa410f2507aa480b6aaca9fd83903f9"
+        },
+        {
+          "name": "BrainRuntime._close_runtime",
+          "lines": [
+            3727,
+            3752
+          ],
+          "AST_sha256": "050ec5459d239ae19b644e903fc16d17e4612de59e8f6cb0c3d386a43a36bb65"
+        },
+        {
+          "name": "BrainRuntime._clear_runtime",
+          "lines": [
+            3701,
+            3715
+          ],
+          "AST_sha256": "b65a00b7785c3f208a382af4c96f1f17d8848baa40ad2c3011da0a837265a2b0"
+        },
+        {
+          "name": "BrainRuntime._pump",
+          "lines": [
+            3204,
+            3271
+          ],
+          "AST_sha256": "043027dda7efaf7f5a322fcb53ce75056eba6ff271e77d0d7e8b2438da58a9f0"
+        }
+      ],
+      "constructor_fields": [
+        {
+          "line": 811,
+          "text": "self._closing_task: asyncio.Task[None] | None = None"
+        },
+        {
+          "line": 812,
+          "text": "self._sessions: dict[ProviderId, Session] = {}"
+        },
+        {
+          "line": 815,
+          "text": "self._queue: list[tuple[int, int, str, _Queued]] = []"
+        },
+        {
+          "line": 816,
+          "text": "self._queued: set[str] = set()"
+        },
+        {
+          "line": 819,
+          "text": "self._pending: dict[str, _Pending] = {}"
+        },
+        {
+          "line": 820,
+          "text": "self._outbox: deque[tuple[Session, LinkFrame]] = deque()"
+        },
+        {
+          "line": 824,
+          "text": "self._task: asyncio.Task[None] | None = None"
+        },
+        {
+          "line": 825,
+          "text": "self._closed = False"
+        },
+        {
+          "line": 832,
+          "text": "self._status_context_failed = False"
+        },
+        {
+          "line": 838,
+          "text": "self._current_status_exchanges: dict[str, _CurrentStatusExchange] = {}"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_runtime.py",
+      "blob": "5418973aad572f6d24b28fd772f1af691f1fc231",
+      "sha256": "27a841cac2e5cd20f7300730da55e0980764e8ce8c4f71367a986ca24307db33",
+      "functions": [
+        {
+          "name": "Channel.__init__",
+          "lines": [
+            51,
+            53
+          ],
+          "AST_sha256": "4b38f3f20199595b11c56b6b9dfb15bce1473dcda670efc39fb4f87594a70f1f"
+        },
+        {
+          "name": "Channel.send",
+          "lines": [
+            55,
+            64
+          ],
+          "AST_sha256": "005b22d0f0e07812e809bb6eb6394ce46e2608cc1dd638e16ba464efdd8a7058"
+        }
+      ],
+      "constructor_fields": []
+    },
+    {
+      "path": "tests/unit/service/canary_status_fixture.py",
+      "blob": "1b3390dd472f028204e7221b8070a21552031cf7",
+      "sha256": "264613b27bcaefa28adf19452b56837216506b9103b441b55d38a217fb51c331",
+      "functions": [
+        {
+          "name": "CodexRig",
+          "lines": [
+            61,
+            72
+          ],
+          "AST_sha256": "e5aa825bffeaff82520de20d779122d23d9ee6419fbf3484d4234f5cae887b39"
+        },
+        {
+          "name": "rig",
+          "lines": [
+            243,
+            304
+          ],
+          "AST_sha256": "6ab90576be537806387e000923b93ae5d7336022474931fe206c3a97871601f8"
+        }
+      ],
+      "constructor_fields": []
+    },
+    {
+      "path": "tests/unit/service/test_brain_current_status.py",
+      "blob": "a0574ed34f724c409adc13c8ead3d438801430c9",
+      "sha256": "9fa59fc68df9d5dfb3f1c035085700530a30a1ee778390192b201e433d1bc6f8",
+      "functions": [
+        {
+          "name": "StartupData",
+          "lines": [
+            156,
+            201
+          ],
+          "AST_sha256": "e43e10404ccf6372a68afd9c0fd4abbf6fb186cb84d2ba62078cc0fbdbe0956b"
+        },
+        {
+          "name": "startup_data",
+          "lines": [
+            284,
+            384
+          ],
+          "AST_sha256": "5619a8077c982410439e04dd1001ec3685ea83296edc9954129590ee9164fcbf"
+        },
+        {
+          "name": "install_forward_then_raise",
+          "lines": [
+            1322,
+            1337
+          ],
+          "AST_sha256": "34bbbf951860647cd5503818ba40b1fc88e4b2c6221dd8afe43740b2f5c7f411"
+        },
+        {
+          "name": "observe_forward_failure",
+          "lines": [
+            1340,
+            1354
+          ],
+          "AST_sha256": "f6c8fb391aa3da8a339385b46e170f6c2a0085afd49442b065dc60c99ff5575e"
+        }
+      ],
+      "constructor_fields": []
+    },
+    {
+      "path": "src/trader/sys/service/brain_admin.py",
+      "blob": "bf8b083bb0c1ed5d29f12487a486ed3cd3b79728",
+      "sha256": "4628efc57deebbd52c4740569cd48ea3330eb46c4cedd7cfe68fa6371cbad170",
+      "functions": [
+        {
+          "name": "SettingsFile.__init__",
+          "lines": [
+            440,
+            485
+          ],
+          "AST_sha256": "b0aab16b79d590e462566069a074194dcc01ad36a674b5a1bb2c1cc1f0d80a63"
+        },
+        {
+          "name": "SettingsFile.close",
+          "lines": [
+            674,
+            677
+          ],
+          "AST_sha256": "4acd1f4e9e3e01ac597d763a26d4260550e193e40b4c73ae88bec6a5d49fc03b"
+        }
+      ],
+      "constructor_fields": []
+    },
+    {
+      "path": "src/trader/sys/service/brain_canary_schedule.py",
+      "blob": "f8a1d82d4e63812a98bccd85f08e5aa4b53d385c",
+      "sha256": "a43de14a725b08327786b7e000129f22d9e04f6b1b63c1b58160cee43313f4d8",
+      "functions": [
+        {
+          "name": "AutomaticCanaryOwner.begin_close",
+          "lines": [
+            162,
+            165
+          ],
+          "AST_sha256": "a64835a118ab15f6a9f45e29b78c25cb0fe09f974aa5d9e2b42935a85a9ba590"
+        },
+        {
+          "name": "AutomaticCanaryOwner.close",
+          "lines": [
+            167,
+            171
+          ],
+          "AST_sha256": "bb7d3a7d2ca13d1e3469f806d2fcc42727cf6fd1fb948d4cf52cd585e5b9b373"
+        }
+      ],
+      "constructor_fields": []
+    }
+  ],
+  "facts": [
+    "Channel.send constructs a new OSError for every fail=True send; final CALL_CANCEL error is recorded by reference and bare re-raised, distinct from initial uncertain-delivery error",
+    "close reuses _closing_task; _finish_close raises original synchronous current_error from secondary cleanup; _join_cleanup rethrows terminal task exception",
+    "_stop_admission makes runtime._task None and joins original pump; _close_runtime clears heap/set/pending then attempts _clear_runtime before raising original errors",
+    "_clear_runtime clears sessions/outbox before context-retirement failure, retains unconfirmed current-status exchange custody and failure state",
+    "SettingsFile.close sets _fd None and closes original descriptor in finally path",
+    "body_completed is set only after all original body assertions and nested automatic-owner exit; exact-one destructuring enforces one completed original fixture",
+    "task.exception() rejects unfinished/cancelled tasks; comparing returned object proves original terminal failure identity",
+    "startup_data cleanup_debt changes only fixture teardown expected exception, never construction; removing True at fsync case permits expected primary instead of expecting secondary",
+    "_pump keeps each actual heap row until own retirement; hidden fixture now requires exact1target-row with original Future and preserves queued/pending/accounting guards"
+  ],
+  "limits": [
+    "Candidate only; P6 lease pending; no production/shared-fixture modification",
+    "No Linux/Windows product tests or runtime/physical custody proof; static AST/compiler/type checks only",
+    "Do not replay a closed journal or assert failed current-status custody empty"
+  ]
+}

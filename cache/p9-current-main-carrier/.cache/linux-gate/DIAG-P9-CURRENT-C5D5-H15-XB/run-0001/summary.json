@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-CURRENT-C5D5-H15-XB",
+ "head": "c5d50a45d909c1259ad1db044be47c1370a6c85b",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-02T06:24:20.713173+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 234544,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 60.2,
+   "tail": "{\"files\": 2819, \"directories\": 207, \"skipped\": 0}",
+   "files": 2819,
+   "directories": 207,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 172.0,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 899
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

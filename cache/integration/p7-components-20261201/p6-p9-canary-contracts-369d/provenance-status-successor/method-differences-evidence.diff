@@ -1,0 +1,151 @@
+--- receiver/_finish_signin
++++ current/_finish_signin
+@@ -16,2 +16,5 @@
+                 strict=True,
+             )
++            if self._canary_event is not None:
++                self._canary_event.set()
++        self._notify_signin(view)
+
+--- Root5dd/_finish_signin
++++ current/_finish_signin
+@@ -18,2 +18,3 @@
+             if self._canary_event is not None:
+                 self._canary_event.set()
++        self._notify_signin(view)
+
+--- receiver/_relay
++++ current/_relay
+@@ -2,5 +2,14 @@
+         if type(frame) is not LinkFrame or frame.verb not in _RELAY_VERBS:
+             raise RuntimeRefusedError("RUNNER_VERB_REFUSED")
+-        if frame.verb is LinkVerb.ACCOUNT_CHECK:
++        if frame.verb is LinkVerb.ACCOUNT_CHECK and type(frame.body) is AccountStatusCheckV2:
++            current = self._current_status_exchanges.get(frame.body.operation_id)
++            if (
++                current is None
++                or current.session is not session
++                or (frame.body.account_id, frame.body.context_sha256)
++                != (current.intent.account_id, current.intent.context_sha256)
++            ):
++                raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
++        elif frame.verb is LinkVerb.ACCOUNT_CHECK:
+             if type(frame.body) is not AccountStatusCheckV1:
+                 raise RuntimeRefusedError("STATUS_OPERATION_REQUIRED")
+
+--- receiver/signout
++++ current/signout
+@@ -1,4 +1,5 @@
+     def signout(self, provider: ProviderId, account: str) -> None:
+         session = self.runner_session(provider)
++        self.revoke_current_statuses(provider, account)
+         self._drop_status_receipts(provider, account)
+         for session_id, (_runner, intent) in tuple(self._status_pending.items()):
+
+--- receiver/detach
++++ current/detach
+@@ -14,4 +14,8 @@
+                 if row.session is session:
+                     self._mark_status_unknown(row)
++            self.revoke_current_statuses(session.provider_id)
++            for current in self._current_status_exchanges.values():
++                if current.session is session:
++                    current.phase = _StatusPhase.UNKNOWN
+             self._drop_status_receipts(session.provider_id)
+             del self._sessions[session.provider_id]
+
+--- receiver/account_operation_report
++++ current/account_operation_report
+@@ -18,2 +18,4 @@
+         else:
+             owner.observe_runner_report(session, cast("AccountOperationReportV1", report))
++        # Notification only; the original idle/ledger owner is reread before admission.
++        self._wake.set()
+
+--- receiver/revoke_account_controls
++++ current/revoke_account_controls
+@@ -2,4 +2,5 @@
+         """Local revocation only; no official sign-out/success/state receipt is minted."""
+         retirement_error = self._retire_account_operation_context(provider)
++        self.revoke_current_statuses(provider, account)
+         self._drop_status_receipts(provider, account)
+         for session_id, (_runner, intent) in tuple(self._status_pending.items()):
+
+--- receiver/_retire_signin
++++ current/_retire_signin
+@@ -1,4 +1,8 @@
+     def _retire_signin(self, view: _SignIn) -> None:
+-        self._signin_delivery.discard(view.session_id)
+-        self._retire_status(view.session_id)
+-        self._retire_login_context(view.provider_id, view.session_id)
++        try:
++            self._signin_delivery.discard(view.session_id)
++            self._retire_status(view.session_id)
++            self._retire_login_context(view.provider_id, view.session_id)
++        finally:
++            # A failed original retirement remains visible and wakes its scoped reader too.
++            self._notify_signin(view)
+
+--- Root5dd/_retire_signin
++++ current/_retire_signin
+@@ -1,4 +1,8 @@
+     def _retire_signin(self, view: _SignIn) -> None:
+-        self._signin_delivery.discard(view.session_id)
+-        self._retire_status(view.session_id)
+-        self._retire_login_context(view.provider_id, view.session_id)
++        try:
++            self._signin_delivery.discard(view.session_id)
++            self._retire_status(view.session_id)
++            self._retire_login_context(view.provider_id, view.session_id)
++        finally:
++            # A failed original retirement remains visible and wakes its scoped reader too.
++            self._notify_signin(view)
+
+--- receiver/_retire_current_permit
++++ current/_retire_current_permit
+@@ -0,0 +1,11 @@
++    def _retire_current_permit(self, row: _CurrentStatusExchange, *, completed: bool) -> None:
++        try:
++            self._current_owner().retire_intent(row.intent, completed=completed)
++        except BaseException:
++            self._status_context_failed = self._broken = True
++            raise
++        self._current_status_pending.pop(row.intent.operation_id, None)
++        self._current_status_exchanges.pop(row.intent.operation_id, None)
++        if not completed:
++            self._prune_current_status_proofs()
++        self._wake.set()
+
+--- receiver/_revoke_current_status
++++ current/_revoke_current_status
+@@ -0,0 +1,20 @@
++    def _revoke_current_status(self, operation_id: str) -> None:
++        row = self._current_status_exchanges.get(operation_id)
++        if row is None:
++            return
++        self._drop_status_receipts(row.session.provider_id, row.intent.account_id)
++        if row.phase is _StatusPhase.QUEUED and self._current_still_queued(row):
++            self._retire_current_permit(row, completed=False)
++            self._outbox = deque(
++                (session, frame)
++                for session, frame in self._outbox
++                if not (
++                    session is row.session
++                    and type(frame.body) is AccountStatusCheckV2
++                    and frame.body.operation_id == operation_id
++                )
++            )
++        elif row.phase is not _StatusPhase.UNKNOWN:
++            # No SID/cancel ABI for this family: retain physical debt until an actual report.
++            row.phase = _StatusPhase.CANCELLING
++        self._wake.set()
+
+--- receiver/revoke_current_statuses
++++ current/revoke_current_statuses
+@@ -0,0 +1,6 @@
++    def revoke_current_statuses(self, provider: ProviderId, account: str | None = None) -> None:
++        for operation_id, row in tuple(self._current_status_exchanges.items()):
++            if row.session.provider_id is provider and (
++                account is None or row.intent.account_id == account
++            ):
++                self._revoke_current_status(operation_id)

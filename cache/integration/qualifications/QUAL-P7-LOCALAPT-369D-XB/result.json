@@ -1,0 +1,67 @@
+{
+ "label": "QUAL-P7-LOCALAPT-369D-XB",
+ "head": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+ "base": "ee940219cee5ea12b4db53dc21059188c5ebc217",
+ "leg": "B",
+ "target": "x86",
+ "source": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-failed-4d-repairs",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P7-LOCALAPT-369D-XB",
+ "status": "GREEN",
+ "leg_launched": true,
+ "owner_pid": 361780,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P7-LOCALAPT-369D-XB.json",
+ "before": {
+  "utc": "2026-12-02T06:37:04Z",
+  "head": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+  "tree": "057775fe59a4a458dc106754981890bdcb3894e6",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3027,
+  "tracked_index_sha256": "04f6e7845581e536f42388ac74296e71902ffe97fa158d47c3767780feaa6636"
+ },
+ "pregate_exit": 0,
+ "scope_plan": {
+  "raw_required": [
+   "tests/unit/boundary/test_scope_kr_rule.py",
+   "tests/unit/risk/test_inputs.py",
+   "tests/unit/risk/test_paper_guard_source.py",
+   "tests/unit/risk/test_retry_observes_fresh.py"
+  ],
+  "required": [
+   "tests/unit/boundary/test_scope_kr_rule.py",
+   "tests/unit/risk/test_inputs.py",
+   "tests/unit/risk/test_paper_guard_source.py",
+   "tests/unit/risk/test_retry_observes_fresh.py"
+  ],
+  "pregate_stdout_sha256": "45370d2bf7f5e8d13b1c120b8bd052c2a5e9e2c314bc6f94b70660b01b76329e",
+  "source_head": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+  "source_tree": "057775fe59a4a458dc106754981890bdcb3894e6",
+  "expanded_parents": [],
+  "excluded": [],
+  "discovery": null,
+  "x86_only_mutation_policy": []
+ },
+ "required": [
+  "tests/unit/boundary/test_scope_kr_rule.py",
+  "tests/unit/risk/test_inputs.py",
+  "tests/unit/risk/test_paper_guard_source.py",
+  "tests/unit/risk/test_retry_observes_fresh.py"
+ ],
+ "scope_platform": "x86",
+ "x86_only_mutation_policy": [],
+ "gate_exit": 0,
+ "after": {
+  "utc": "2026-12-02T06:40:30Z",
+  "head": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+  "tree": "057775fe59a4a458dc106754981890bdcb3894e6",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3027,
+  "tracked_index_sha256": "04f6e7845581e536f42388ac74296e71902ffe97fa158d47c3767780feaa6636"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P7-LOCALAPT-369D-XB.zip",
+ "archive_sha256": "0d72738eb0ca5216f111c9abcd172a1d0c6161b8a03c1a329a7b209d2cde4e43",
+ "worktree_removed": true,
+ "exit": 0
+}

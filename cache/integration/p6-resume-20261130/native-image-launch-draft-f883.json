@@ -1,0 +1,104 @@
+{
+  "format": "p6.native-image-launch-draft.v1",
+  "status": "DRAFT_NOT_AUTHORIZED_NOT_LAUNCHED",
+  "source": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-si9b-inputs-repair-01a23026",
+    "head": "f883f6d07b40386f665c0be2486ef482046dfbd9",
+    "tree": "d20b148455f8bcefc957ad2d3fec711dee4b5715",
+    "clean": true,
+    "origin_main": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+    "contains_main": true,
+    "latest_root": "ff3c846e472894dcc27687954d6c0e6eb2db7953",
+    "latest_root_docs_only_merge_pending": true
+  },
+  "workflow": {
+    "qualify.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py",
+      "sha256": "20153fd6c0af90bf287eb1ed9e5d662265523c0221c3580eb98a37b856d51d8f"
+    },
+    "run_with_receipt.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+      "sha256": "bf337abeb6d2767d0816a61c4df461a1034d7568279da21bf94ae482a3b02148"
+    },
+    "pregate.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py",
+      "sha256": "aa32d8f7e9807a124d04966744a3c4a3134b423287cb2165bfdb5d72e7f97ca8"
+    }
+  },
+  "public_inputs": {
+    "docker-29.10.1.tgz": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-engine-public-01a23026\\docker-29.10.1.tgz",
+      "size": 70732729,
+      "sha256": "a38c8a9ef6d17bce07499bfd3a3688542274769dc3b4f75c06ea2705fe65053e"
+    },
+    "buildx-v0.39.1.linux-arm64": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-engine-public-01a23026\\buildx-v0.39.1.linux-arm64",
+      "size": 63570080,
+      "sha256": "05c88e0f9152825e609a1cdb391faf14d5f94d23d071eaecb87bae69d98da8b8"
+    },
+    "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-image-public-inputs-01a23026-r2\\wheels\\cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+      "size": 222328,
+      "sha256": "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1"
+    },
+    "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-image-public-inputs-01a23026-r2\\wheels\\cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl",
+      "size": 4737859,
+      "sha256": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04"
+    },
+    "pycparser-3.0-py3-none-any.whl": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-image-public-inputs-01a23026-r2\\wheels\\pycparser-3.0-py3-none-any.whl",
+      "size": 48172,
+      "sha256": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992"
+    },
+    "websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-image-public-inputs-01a23026-r2\\wheels\\websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+      "size": 226676,
+      "sha256": "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af"
+    },
+    "p6-image-case.json": {
+      "generated": true,
+      "size": 32,
+      "sha256": "ea94777c88750cb4325a993486073eaf94ab2f5c1fea2f64e283dc794a4ec5d3"
+    }
+  },
+  "case": {
+    "name": "p6-native-image-build",
+    "target": "test",
+    "leg": "B",
+    "diagnostic": true,
+    "router_reason": "Native ARM IMAGE build and ownership evidence requires the test router",
+    "calibration_ceiling_seconds": 5400,
+    "production_timing_claim": false,
+    "command_template": [
+      "C:/Python314/python.exe",
+      "-I",
+      "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-si9b-inputs-repair-01a23026",
+      "DIAG-P6-NATIVE-IMAGE-F883-01A23026",
+      "--leg",
+      "B",
+      "--target",
+      "test",
+      "--native-case",
+      "p6-native-image-build",
+      "--diagnostic",
+      "--router-reason",
+      "Native ARM IMAGE build and ownership evidence requires the test router"
+    ]
+  },
+  "evidence": {
+    "pregate": "RUNNING",
+    "failed5": "PENDING",
+    "prior_engine": "DIAG-P6-NATIVE-ENGINE-CGROUP-PARENT-01A23026",
+    "prior_engine_archive_sha256": "fc35741113e5224b5f8e2f5a92344ee247ba013f3bdfdcf4e77cfe2bad124ff6",
+    "prior_engine_is_not_image_or_current_availability_proof": true
+  },
+  "output": {
+    "archive": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-image-results/<owned-run>/p6-image.tar",
+    "transfer": "original output readback/hash before CLEAN",
+    "failure": "keep scope and public log prefix; report debt/UNKNOWN",
+    "cleanup": "original role courier + namespace + exact frozen owner cleanup"
+  },
+  "target_availability": "OPEN: prior cleanup is historical; original RouterLock/precondition must prove current availability during launch; no new remote observation or contact performed"
+}

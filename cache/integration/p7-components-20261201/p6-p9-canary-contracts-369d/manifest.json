@@ -1,0 +1,608 @@
+{
+  "status": "SOURCE_HANDOFF_ONLY_NO_ACCEPTANCE_INHERITANCE",
+  "source_commit": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+  "receiver_commit": "9e0d4c879b2a6875291b7fee17f7efcb0fa65a6f",
+  "paths": {
+    "src/trader/agent/brain/canary_history.py": {
+      "git_blob": "e74b707fb3503c768aaa35cba58f9c910ff47802",
+      "sha256": "f58ff0ac419dff0adf4232d379114c2e10d23803809c22b5acc390d06d48082c",
+      "bytes": 7346,
+      "crlf": 0,
+      "receiver_present": false,
+      "working_matches_committed": true,
+      "history": [
+        "a6446e422f4fa3e4ed6e1b961aa4ac62d0296c0f audit fix (p6-core): delete the unused CanaryHistory class (P6C-6)",
+        "15021c0db7fd05561770e19679078a1fb6eb31d5 Reuse verified Phase 6 journal rows at their actual read boundary",
+        "56f48ce1d488b1da9b4e7c564792459ff12cb08e Persist original native canary disposition with exact journal correlations"
+      ],
+      "added_at": [
+        "56f48ce1d488b1da9b4e7c564792459ff12cb08e Persist original native canary disposition with exact journal correlations"
+      ],
+      "signatures": [
+        {
+          "name": "_call_facts",
+          "args": "debit: AiDispatchRecord, call: AiCallRecord",
+          "returns": "None"
+        },
+        {
+          "name": "_invocation",
+          "args": "entries: tuple[JournalEntry, ...], dispatch: JournalEntry, call: AiCallRecord",
+          "returns": "JournalEntry | None"
+        },
+        {
+          "name": "_source",
+          "args": "entries: tuple[JournalEntry, ...], debit: AiDispatchRecord",
+          "returns": "JournalEntry | None"
+        },
+        {
+          "name": "_project",
+          "args": "entries: tuple[JournalEntry, ...]",
+          "returns": "tuple[CanaryFact, ...]"
+        }
+      ],
+      "imports": [
+        {
+          "module": "trader.agent.brain.journal",
+          "symbols": [
+            "JournalBrokenError"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader_domain.brain_canary",
+          "symbols": [
+            "CANARY_SCHEMA_ID",
+            "canary_schema_bytes"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader_domain.brain_catalog",
+          "symbols": [
+            "Role"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader_domain.brain_ids",
+          "symbols": [
+            "canary_scope_id_of",
+            "signin_canary_scope_id_of"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader_domain.brain_invocation",
+          "symbols": [
+            "InvocationKind"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader_domain.brain_records",
+          "symbols": [
+            "AdminVerb",
+            "AiCallRecord",
+            "AiDispatchRecord",
+            "AiInvocationRecord",
+            "BrainAdminRecord",
+            "CanaryVerdict",
+            "CanaryVerdictRecordV1",
+            "CheckStatus",
+            "JournalEntry"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader_domain.brain_wire",
+          "symbols": [
+            "CallOutcome",
+            "CallPurpose"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader_domain.canonical_json",
+          "symbols": [
+            "canonical_sha256",
+            "loads_strict"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        }
+      ]
+    },
+    "src/trader/sys/service/brain_canary.py": {
+      "git_blob": "41c66ae3aa62a59fd8b267a10c61451943ee4159",
+      "sha256": "aa915fc5fbe3af53c32881d6b0ed2666c7a6c5399c4a8be6a72dcddc2456d9ba",
+      "bytes": 13034,
+      "crlf": 0,
+      "receiver_present": false,
+      "working_matches_committed": true,
+      "history": [
+        "0c01affabe8e29a730304f95e29f648d4b52e3a1 audit fix (p6-core): strip the brain service owners' binding censuses (P6C-1, service)",
+        "b5f7f9c1de03fc066591df8713aee36136a3e783 Fix measured current STATUS timer recovery and simplify Phase 6 canary ownership",
+        "4f2d91de989486edbb0f37651e544666e2cc07c2 Implement bounded HUMAN canary caller and preserve eighteen unrun controls",
+        "23dbd25d108b85c846881c9c99a7ade5bd1cffec WIP preserve first HUMAN canary producer before API and test completion"
+      ],
+      "added_at": [
+        "23dbd25d108b85c846881c9c99a7ade5bd1cffec WIP preserve first HUMAN canary producer before API and test completion"
+      ],
+      "signatures": [
+        {
+          "name": "_consume",
+          "args": "issued: _Issued, future: asyncio.Future[CallReceipt]",
+          "returns": "None"
+        },
+        {
+          "name": "__init__",
+          "args": "self, runtime: BrainRuntime, files: SettingsFile, contexts: AccountContextPublisher, producer: CoreInvocationProducer",
+          "returns": "None"
+        },
+        {
+          "name": "check_binding",
+          "args": "self, runtime: BrainRuntime, files: SettingsFile, contexts: AccountContextPublisher | None",
+          "returns": "None"
+        },
+        {
+          "name": "start",
+          "args": "self",
+          "returns": "None"
+        },
+        {
+          "name": "close",
+          "args": "self",
+          "returns": "None"
+        },
+        {
+          "name": "_retire_index",
+          "args": "self, provider: ProviderId, now: int",
+          "returns": "None"
+        },
+        {
+          "name": "prepare",
+          "args": "self, provider: ProviderId",
+          "returns": "CanaryTarget"
+        },
+        {
+          "name": "submit",
+          "args": "self, entry: JournalEntry",
+          "returns": "None"
+        }
+      ],
+      "imports": [
+        {
+          "module": "trader.agent.brain.accounts",
+          "symbols": [
+            "AccountBook"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader.agent.brain.budget",
+          "symbols": [
+            "BudgetRefusedError"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader.agent.brain.journal",
+          "symbols": [
+            "BrainJournal"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader.agent.brain.runtime",
+          "symbols": [
+            "BrainJob",
+            "BrainRuntime",
+            "CallReceipt",
+            "CoreInvocationProducer",
+            "RuntimeRefusedError"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader.config.brain_keys",
+          "symbols": [
+            "AI_EARLY_FORECAST_DEADLINE_S"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader.sys.service.brain_account_context",
+          "symbols": [
+            "AccountContextPublisher"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader.sys.service.brain_admin",
+          "symbols": [
+            "SettingsFile"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader_domain.brain_canary",
+          "symbols": [
+            "CANARY_SCHEMA_ID"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader_domain.brain_catalog",
+          "symbols": [
+            "ProviderId",
+            "Role"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader_domain.brain_ids",
+          "symbols": [
+            "MAX_INT64",
+            "canary_scope_id_of",
+            "request_id_of"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader_domain.brain_invocation",
+          "symbols": [
+            "InvocationIntent"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader_domain.brain_records",
+          "symbols": [
+            "AdminVerb",
+            "AiCallRecord",
+            "AiDispatchRecord",
+            "BrainAdminRecord",
+            "JournalEntry"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader_domain.brain_specs",
+          "symbols": [
+            "model_accepted"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader_domain.brain_wire",
+          "symbols": [
+            "BrainCallRequest",
+            "BrainReason",
+            "CallPurpose"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader_domain.canonical_json",
+          "symbols": [
+            "canonical_bytes"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader_domain.clock",
+          "symbols": [
+            "NS_PER_S"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        }
+      ]
+    },
+    "src/trader/sys/service/brain_current_status.py": {
+      "git_blob": "c1c1020c7b1c33b615dff035e753e98cea72440e",
+      "sha256": "16433e6e58c7d333e006925e3245c6aa2341ff5056f037e218cbb9f6d5c0293c",
+      "bytes": 13304,
+      "crlf": 0,
+      "receiver_present": false,
+      "working_matches_committed": true,
+      "history": [
+        "0c01affabe8e29a730304f95e29f648d4b52e3a1 audit fix (p6-core): strip the brain service owners' binding censuses (P6C-1, service)",
+        "d0ece57f9e2ce47a9abb0c42632dd497bba1d29c Merge reviewed VERSION into Phase 6 carrier with explicit Portal static refusal",
+        "b5f7f9c1de03fc066591df8713aee36136a3e783 Fix measured current STATUS timer recovery and simplify Phase 6 canary ownership",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba Bind VERSION status to durably consumed native transitions",
+        "55a20daff75b10a5931021eeb323b6fd3332becf WIP: join VERSION consumption and native lifetime custody",
+        "8c752f706b3be73ca3796de44e55a55dd16a4469 WIP: seal current startup status source and delegated Linux verification claim",
+        "4a73c528010fa9f06bec94228e445a5d12a02960 WIP: preserve immutable checked startup Core and runner baseline",
+        "7ccbf69e18a1a74cdf0b198bcb5c3dd5c6450ba1 fix(brain): pin native selectors and preserve original cleanup"
+      ],
+      "added_at": [
+        "69b4ddc8509096338029912d17dbeeee6502026f WIP: preserve paired startup STATUS production and SafeBox controls"
+      ],
+      "signatures": [
+        {
+          "name": "__init__",
+          "args": "self, runtime: BrainRuntime, files: SettingsFile, contexts: AccountContextPublisher, producer: CoreStatusCurrentProducer, history: NativeHistory",
+          "returns": "None"
+        },
+        {
+          "name": "journal",
+          "args": "self",
+          "returns": "BrainJournal"
+        },
+        {
+          "name": "clock",
+          "args": "self",
+          "returns": "Clock"
+        },
+        {
+          "name": "check_binding",
+          "args": "self",
+          "returns": "None"
+        },
+        {
+          "name": "start",
+          "args": "self",
+          "returns": "None"
+        },
+        {
+          "name": "notify_startup",
+          "args": "self, session: Session",
+          "returns": "None"
+        },
+        {
+          "name": "poll",
+          "args": "self",
+          "returns": "None"
+        },
+        {
+          "name": "_prepare",
+          "args": "self, session: Session",
+          "returns": "StartupStatusSeed"
+        },
+        {
+          "name": "_consume_version",
+          "args": "self, seed: VersionStatusSeed, intent: CurrentStatusIntent",
+          "returns": "None"
+        },
+        {
+          "name": "check_intent",
+          "args": "self, session: Session, intent: CurrentStatusIntent",
+          "returns": "None"
+        },
+        {
+          "name": "retire_intent",
+          "args": "self, intent: CurrentStatusIntent, *, completed: bool",
+          "returns": "None"
+        },
+        {
+          "name": "check_completed",
+          "args": "self, session: Session, intent: CurrentStatusIntent",
+          "returns": "None"
+        },
+        {
+          "name": "prune_retired",
+          "args": "self",
+          "returns": "None"
+        },
+        {
+          "name": "begin_close",
+          "args": "self",
+          "returns": "None"
+        },
+        {
+          "name": "close",
+          "args": "self",
+          "returns": "None"
+        }
+      ],
+      "imports": [
+        {
+          "module": "trader.agent.brain.journal",
+          "symbols": [
+            "BrainJournal"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader.agent.brain.runtime",
+          "symbols": [
+            "BrainRuntime",
+            "CurrentStatusIntent",
+            "InstallationHeldError",
+            "RuntimeRefusedError",
+            "Session"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": [
+            "CurrentStatusIntent"
+          ]
+        },
+        {
+          "module": "trader.sys.service.brain_account_context",
+          "symbols": [
+            "AccountContextPublisher"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader.sys.service.brain_admin",
+          "symbols": [
+            "SettingsFile"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader.sys.service.brain_installation_history",
+          "symbols": [
+            "NativeHistory"
+          ],
+          "receiver_module_present": false,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader.sys.service.brain_status_current",
+          "symbols": [
+            "CoreStatusCurrentProducer",
+            "StartupStatusSeed",
+            "StatusCurrentUnavailableError",
+            "VersionStatusSeed"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": [
+            "StartupStatusSeed",
+            "VersionStatusSeed"
+          ]
+        },
+        {
+          "module": "trader_domain.brain_ids",
+          "symbols": [
+            "current_status_operation_id_of"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader_domain.brain_records",
+          "symbols": [
+            "VersionStatusConsumptionRecordV1"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader_domain.canonical_json",
+          "symbols": [
+            "canonical_sha256"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader_domain.brain_catalog",
+          "symbols": [
+            "ProviderId"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        },
+        {
+          "module": "trader_domain.clock",
+          "symbols": [
+            "Clock"
+          ],
+          "receiver_module_present": true,
+          "receiver_top_level_names_missing": []
+        }
+      ]
+    }
+  },
+  "source_only_patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\p6-p9-canary-contracts-369d\\source-only.patch",
+    "sha256": "81cab1cd52330550611201c6171ab4611c82c2c7d7e912c15a7cbf92964b5def",
+    "bytes": 35116
+  },
+  "same_path_overlap": "NONE: all three paths absent in receiver; additive +742 lines only. This does not prove runtime/API compatibility.",
+  "direct_dependency_gaps_static_only": [
+    {
+      "consumer": "src/trader/sys/service/brain_current_status.py",
+      "module": "trader.agent.brain.runtime",
+      "symbols": [
+        "BrainRuntime",
+        "CurrentStatusIntent",
+        "InstallationHeldError",
+        "RuntimeRefusedError",
+        "Session"
+      ],
+      "receiver_module_present": true,
+      "receiver_top_level_names_missing": [
+        "CurrentStatusIntent"
+      ]
+    },
+    {
+      "consumer": "src/trader/sys/service/brain_current_status.py",
+      "module": "trader.sys.service.brain_installation_history",
+      "symbols": [
+        "NativeHistory"
+      ],
+      "receiver_module_present": false,
+      "receiver_top_level_names_missing": []
+    },
+    {
+      "consumer": "src/trader/sys/service/brain_current_status.py",
+      "module": "trader.sys.service.brain_status_current",
+      "symbols": [
+        "CoreStatusCurrentProducer",
+        "StartupStatusSeed",
+        "StatusCurrentUnavailableError",
+        "VersionStatusSeed"
+      ],
+      "receiver_module_present": true,
+      "receiver_top_level_names_missing": [
+        "StartupStatusSeed",
+        "VersionStatusSeed"
+      ]
+    }
+  ],
+  "authority_provenance": {
+    "packet_f988": "Exact canonical absolute path not supplied/found by bounded filename inventory; requested from Root. SHA/source association not guessed.",
+    "Root5dd": "Abbreviation not resolvable as local Git revision; no inheritance assumed.",
+    "current_git_history": "Per-path immutable history included; source raw blobs available directly via source_commit:path, code should travel Git, cache diff evidence only.",
+    "handoff_sha256": "64bd44bd45d2088df22d59cc9ab39a9f6445c02e7a56be84df7e836fc6da29ac",
+    "relevant_rows": [
+      {
+        "line": 41,
+        "text": "- P9 RESUMED/CLAIM 2026-12-01 (Codex 01a23055 / win-naji, successor to 01a22ec2-8142): continue the same PR31/codex/p9-ensemble at 05b781b422 under P9-CONTINUE-TEST2-20261201. Reuse exact-source x86 B7246/A392 GREEN, archived with verified cleanup. Root owns P9 brain composition/readviews and their direct tests plus phase evidence; P6 runner, journal schema, portal and foreign leases stay held. First bounded implementation is maintained read projections in readviews.py/test_readviews.py; native test2 is shared under the official lock. SHARED NOTICE TO P6: EPISODE_TAKEN reader-revision collision and original dispatch exchange-deadline persistence remain explicit integration dependencies, not waived."
+      },
+      {
+        "line": 65,
+        "text": "- RECOVERED / BRAIN: dedicated account positions and mode evidence survive history failure/restart with actual temporary Risk STOP; CAS intake is a primitive only. P9 small recovered-review prerequisite bdb6+fixture4020 is now integrated experimentally before joint failed/affected qualification, not whole PR31. Whole protection schema 15b3 is integrated by its exact bounded commit and legacy bytes/tests; whole-close quantity remains UNKNOWN when absent. Actual stop/version/current evidence, P9 durable intake and normal Risk/OMS manage/close/re-study remain OPEN. Charter owner is being composed separately from reviewed IMAGE artifact, original init/confirmed state and HUMAN3072 default; no fake hash or missing-history reseed. P9 owns ordinary timing/runtime hooks; P6 owns the genuine async digest producer."
+      },
+      {
+        "line": 68,
+        "text": "- LEASES: P8 f512 private Ollama v2 staged/published/measured in DIAG A240/B240 but public transition HELD; no caller boolean/probe/stale takeover, no lock across I/O. P8 shared gate/model-store/common-builder hunks returned. P7 owns its spawn-helper tests and released only FINAL_IDS/FINAL tuple plus matching MANIFEST row for P9; preserve0400/0600/auth_missing/private0710. P6 target test only, never production. Current P7/P8 native targets follow their latest scoped decisions and official lock."
+      },
+      {
+        "line": 76,
+        "text": "- P7 PRIVATE DISCUSSION CONSUMER CLAIM 2026-12-02 (Root Codex01a23028 / win-naji), isolated codex/p7-discussion-portal-20261202: within the existing P7 portal lease, trader_dash/core.py scalar read_discussions, app.py exact paired READ /api/v1/decisions and static app.js/index.html/PROVENANCE.json with assets.py matching rows; direct tests/unit/dash/test_core.py, test_http_reads.py, test_http_static.py and new test_http_discussions.py only. Reuse same Core socket/correlation/peer/EOF/cancellation/security, escaped source-ordered text/manual refresh, no raw answers/poll/secondstream/readiness. RootP6 RELEASED candidate-only c36fec shared hunks: src/trader_domain/brain_portal_view.py additive Discussion DTOs, brain_adminwire.py tagged ReadV2/StateV2 codecs and src/trader/sys/service/server.py once-encode/new-family original-cap refusal. Root authors these3 plus new tests/unit/domain/test_private_discussion.py and direct tests/unit/service/test_server_admin.py; helper owns only Dash/static/tests above. Legacy goldens are unchanged inputs, no permission/security/grant change; RootP6 also RELEASED d116ad2b77 content-only journal.tail_from plus its tests, and bounded optional same-journal BrainAdmin projection/new-tag dispatch/absence refusal and one service/brain.py production seed/bind hunk after actual recover calls. Helper candidate_audit owns only src/trader/agent/brain/journal.py tail_from, src/trader/sys/service/brain_admin.py optional binding/dispatch and src/trader/sys/service/brain.py seed/bind, tests/unit/brain/test_journal.py released new tests, new tests/unit/brain/test_admin_discussion.py and direct factory test in tests/unit/service/test_brain_installation_factory.py. No Runtime/start/close/bind_market/P9 Daily/second cursor/queue, preserve all foreign source; send exact patch/constructors/impact before Linux. Packet3833152a and static-C0 kernel386 source are the contracts; verified empty only, unavailable refuses, default64/max128 and actual262144 payload cap. No code write to held shared paths, globalV3/records/Daily/clock/queue/security grant."
+      }
+    ]
+  },
+  "contract_summary": {
+    "canary_history": "CanaryFact(entry,dispatch,call,invocation=None/source=None when unqualified legacy); _project(tuple[JournalEntry,...])->tuple[CanaryFact,...]. Uses actual dispatch/call/verdict/invocation/HUMAN lineage, raises JournalBrokenError on contradictions; historical facts only, no readiness/STATUS replay. Unused CanaryHistory class already deleted in a6446e.",
+    "brain_canary": "HumanCanaryOwner(runtime,SettingsFile,AccountContextPublisher,CoreInvocationProducer); same runtime journal/clock/context binding; prepare(provider)->CanaryTarget; submit(actual fsynced HUMAN TEST JournalEntry)->None; original runtime submit/future/debit/status controls. close only closes admission, callback retains original future outcome.",
+    "brain_current_status": "CurrentStatusOwner(runtime,SettingsFile,AccountContextPublisher,CoreStatusCurrentProducer,NativeHistory) binds original CurrentStatusOwnerPort; startup/version intent/consumption/current native session lifecycle. begin_close admission flag then close revokes statuses and requires cleanup confirmation.",
+    "constructor_dependencies": "Import availability and public top-level symbol presence are measured only; deeper receiver method/attribute compatibility not qualified by this packet."
+  },
+  "lease_boundaries": {
+    "P9": "P9 receiver owner retains _call_record/history/V4 hunks; receiver source and same-path additions require owner composition, no replacing its call/record codec.",
+    "P7": "Current explicit P7 shared lease is discussion DTO/wire/server and bounded binding/tail, plus prior sign-in/runtime/portal released hooks. No active P7 write claim for these 3 paths appears in current HANDOFF. Root/P6 candidate-only source release should name this exact 3-path pin.",
+    "held": "No signin/private UI/watch/readiness changes, no whole PR204/branch adoption, no runtime/journal global codec schema adoption implied."
+  },
+  "runtime_tests_jobs_git_source_mutations": false
+}

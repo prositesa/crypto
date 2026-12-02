@@ -1,0 +1,20 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-SCOPED-PARTIAL-BEFORE-01A23026",
+ "leg": "B",
+ "target": "x86",
+ "router_reason": "",
+ "head": "e02b9b48e081af6dd1e9cf6bae0a8560c843c929",
+ "status_before": [
+  "?? tests/safebox/gate/test_relay_scoped_native.py"
+ ],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P6-SCOPED-PARTIAL-BEFORE-01A23026: pytest-B: 4 finding(s)"
+ ],
+ "status_after": [
+  "?? tests/safebox/gate/test_relay_scoped_native.py",
+  "?? tests/unit/service/test_recon_failed_stream.py"
+ ],
+ "head_after": "e02b9b48e081af6dd1e9cf6bae0a8560c843c929"
+}

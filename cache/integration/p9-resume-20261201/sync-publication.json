@@ -1,7 +1,7 @@
 {
-  "observed_utc": "2026-12-02T06:15:29.267422+00:00",
+  "observed_utc": "2026-12-02T07:05:30.937118+00:00",
   "remote_ref": "86a5e78ee3f9d0611a8565f8b1ba5f785bd03f5c",
-  "scope": "twenty-two named public P9 evidence and immutable proposal files only",
+  "scope": "twenty-four named public P9 evidence and immutable proposal files only",
   "files": [
     {
       "path": "integration/p9-resume-20261201/qualification-association.json",
@@ -11,7 +11,7 @@
     },
     {
       "path": "integration/p9-resume-20261201/review-b64543.json",
-      "local_sha256": "16182d19d5a3fa2cdcc0c4c48d0ee69dc99eabb72b7c626d746a38f31ba1f254",
+      "local_sha256": "a816d9f283f5d311d3799a13ab03238ac536a8ff4763e38a7d1dee95107ff24a",
       "remote_sha256": "c5a8cd98329dfc5461e24d6f72c3324f785c529d67940482c5db6e01146226ce",
       "matches": false
     },
@@ -134,9 +134,21 @@
       "local_sha256": "bb61d4e3fa425e1f0dbf356192d4e2fb26d2fe0218ac8a6a3eff221aecf72079",
       "remote_sha256": "bb61d4e3fa425e1f0dbf356192d4e2fb26d2fe0218ac8a6a3eff221aecf72079",
       "matches": true
+    },
+    {
+      "path": "integration/p9-management-20261201/completion-output-guard-592f-source.json",
+      "local_sha256": "61861d0ddecfd15a496e29e3117346d55c35cbffc1464fbb20892f1b3c480dcb",
+      "remote_sha256": null,
+      "matches": false
+    },
+    {
+      "path": "integration/p9-management-20261201/management-completion-receipt-proposal.json",
+      "local_sha256": "3f85f3a094a773ccf6eed1edc521eb3b43f2cd553f99fc293b630f84d5f32759",
+      "remote_sha256": null,
+      "matches": false
     }
   ],
   "matched": 21,
-  "pending": 1,
+  "pending": 3,
   "limitations": "Named immutable ref readback only; ongoing mutable state, watcher/lock/deletion refusals and any unpublished files are not claimed synchronized."
 }

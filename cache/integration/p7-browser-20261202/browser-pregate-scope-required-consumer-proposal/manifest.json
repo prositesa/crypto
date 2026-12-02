@@ -1,0 +1,189 @@
+{
+  "schema": "p7.browser-nonpython-pregate-scope-proposal.v1",
+  "status": "PRIVATE_UNAPPLIED_CONTROLLER_UNRUN",
+  "prior_private_draft": {
+    "manifest_sha256": "3a5e7d07a499f05a1b2f142880a2e386da80224a65706ca46ad75d89f75ba83a",
+    "status": "superseded by required-consumer refusal; unapplied and unrun"
+  },
+  "canonical_source": {
+    "path": "_wf/claude-85437152/pregate.py",
+    "sha256": "aa32d8f7e9807a124d04966744a3c4a3134b423287cb2165bfdb5d72e7f97ca8",
+    "bytes": 57207
+  },
+  "candidate": {
+    "path": "pregate.candidate.py",
+    "sha256": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634",
+    "bytes": 57795
+  },
+  "paired_patch": {
+    "path": "pregate-browser-scope.patch",
+    "sha256": "12c5c4864a7ca477f18307976b8db06812858ee083c1db6f316f0ec2bf43b76d",
+    "bytes": 1291
+  },
+  "actual_first_failure": {
+    "label": "QUAL-P7-LOCALAPT-369D-XB",
+    "before": "ee940219cee5ea12b4db53dc21059188c5ebc217",
+    "head": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+    "original_affected_B": [
+      "tests/unit/boundary/test_scope_kr_rule.py",
+      "tests/unit/risk/test_inputs.py",
+      "tests/unit/risk/test_paper_guard_source.py",
+      "tests/unit/risk/test_retry_observes_fresh.py"
+    ],
+    "original_leg_A": [],
+    "required_fixed_B": [
+      "tests/unit/boundary/test_scope_kr_rule.py",
+      "tests/unit/risk/test_inputs.py",
+      "tests/unit/risk/test_paper_guard_source.py",
+      "tests/unit/risk/test_retry_observes_fresh.py",
+      "tests/unit/scaffold/test_linux_browser_profile.py"
+    ],
+    "required_fixed_A": [
+      "tests/unit/scaffold/test_linux_browser_profile.py"
+    ],
+    "A_reason_input_paths": [
+      "deps/profiles/portal-browser-amd64.json",
+      "scripts/linux-browser-runner.Dockerfile"
+    ],
+    "actual_git_changed_paths": [
+      "deps/profiles/portal-browser-amd64.json",
+      "docs/HANDOFF.md",
+      "docs/evidence/phase-7/closure-plan.md",
+      "scripts/linux-browser-runner.Dockerfile",
+      "tests/unit/boundary/test_scope_kr_rule.py",
+      "tests/unit/risk/test_inputs.py",
+      "tests/unit/risk/test_paper_guard_source.py",
+      "tests/unit/risk/test_retry_observes_fresh.py"
+    ],
+    "actual_pregate_stdout": {
+      "sha256": "c8f93c83dff98289c98c36a9800cfba51bc41fa818d0797c705f2d6ab387f332",
+      "bytes": 1351
+    },
+    "actual_result": {
+      "sha256": "5c882b4b3336d8cedf526e0fd14416bc265581f24da188f9f569ba522cec5b08",
+      "bytes": 2479
+    },
+    "qualification_limit": "484 selected cases passed over the original four test files. Coverage did not include the current profile consumer."
+  },
+  "source_static": {
+    "scope": "Single three-statement addition in _main_with_oracle step6 before directory de-dup; matched missing consumer uses existing RED findings. Every old AST node, top-level symbol, guard and existing selection clause unchanged.",
+    "original_candidate_and_all_executable_inputs_compile": "PASS",
+    "canonical_identity_readback_required": true
+  },
+  "fixture_sources": {
+    "fixtures/ee940.Dockerfile": {
+      "head": "ee940219cee5ea12b4db53dc21059188c5ebc217",
+      "path": "scripts/linux-browser-runner.Dockerfile",
+      "sha256": "b240808a632adaa0dd7dcad6288d37815b91350e18f3ea8c1baa2c369cec1b86",
+      "bytes": 5544
+    },
+    "fixtures/ee940.profile.json": {
+      "head": "ee940219cee5ea12b4db53dc21059188c5ebc217",
+      "path": "deps/profiles/portal-browser-amd64.json",
+      "sha256": "11ca9756d5746ecd745a32698b67d07c0d6171625203316e4cf740a6fb03ebea",
+      "bytes": 121903
+    },
+    "fixtures/369d.Dockerfile": {
+      "head": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+      "path": "scripts/linux-browser-runner.Dockerfile",
+      "sha256": "60c6f01fefc53fc941596bf170cbe0a9dfecea2ab1b31e900a1335f9a06cd309",
+      "bytes": 6577
+    },
+    "fixtures/369d.profile.json": {
+      "head": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+      "path": "deps/profiles/portal-browser-amd64.json",
+      "sha256": "a83632be2fe47f9380d79fb967c4c76747cffff2889a0ee5c29d1f8f3b972eb2",
+      "bytes": 121903
+    },
+    "fixtures/profile-consumer.py": {
+      "head": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+      "identical_at": "ee940219cee5ea12b4db53dc21059188c5ebc217",
+      "path": "tests/unit/scaffold/test_linux_browser_profile.py",
+      "sha256": "66dcffca38e21244994f909f25b469bdfe2ce2d047286f7bcfceb5cf14168b44",
+      "bytes": 12166
+    }
+  },
+  "prior_guard_dependency_binding": {
+    "self_oracle_guard.py": "cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b",
+    "strict_projection_guard.py": "88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210",
+    "fence_guard.py": "ec664c098a99c70d4c96edbe9ac60fde8a901b16fd335ea94dd0482adfd0a538"
+  },
+  "existing_controller_helpers": {
+    "origin": ".cache/integration/p7-browser-20261202/common-builder-proposal/p5-venue-pregate-candidate/p5_venue_controls.py",
+    "sha256": "40a5ecb138c716341e873398dd71701c46738739eeec29671d0267909449157b",
+    "bytes": 11589,
+    "used": "git/write/commit/GIT_ENV unchanged. The prior main is not invoked."
+  },
+  "controller": {
+    "command": "python -I <packet>/browser_scope_controls.py --packet <packet> --manifest-sha256 <exact manifest SHA256>",
+    "requirements": "Linux, supported system Python and Git; no source repository, network, Docker inside controller, pytest or product imports. Actual workflow --affected-only CLI with all real non-linter guards.",
+    "cases": [
+      "unchanged",
+      "dockerfile-only",
+      "profile-only",
+      "both-pinned-real-inputs",
+      "unrelated-identical-basenames",
+      "dedup-existing-direct-io-consumer",
+      "existing-four-plus-browser-pair",
+      "changed-pair-refuses-deleted-consumer",
+      "deletion-with-no-changed-support"
+    ],
+    "oracle": "Fixed independent literal paths and explicit ordered B/A/reason sets. Each is checked for unmodified and candidate CLI, unique matching terminal verdict and unchanged clean Git identity. Source is not imported as an oracle.",
+    "boundary": "Both uses actual coherent old/new pair blobs. Single-input selection uses a stable scoped fixture, not a claim product builder succeeds; four selected files use structural markers while their real qualified old scope and changed paths are independently pinned above.",
+    "runtime": "UNRUN"
+  },
+  "files": {
+    "pregate.original.py": {
+      "sha256": "aa32d8f7e9807a124d04966744a3c4a3134b423287cb2165bfdb5d72e7f97ca8",
+      "bytes": 57207
+    },
+    "pregate.candidate.py": {
+      "sha256": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634",
+      "bytes": 57795
+    },
+    "pregate-browser-scope.patch": {
+      "sha256": "12c5c4864a7ca477f18307976b8db06812858ee083c1db6f316f0ec2bf43b76d",
+      "bytes": 1291
+    },
+    "browser_scope_controls.py": {
+      "sha256": "aad20e1f86aa6953baef04cc2996394bf7e2f3b1585ddd947c5533ec9f46711c",
+      "bytes": 10286
+    },
+    "self_oracle_guard.py": {
+      "sha256": "cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b",
+      "bytes": 72462
+    },
+    "strict_projection_guard.py": {
+      "sha256": "88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210",
+      "bytes": 17364
+    },
+    "fence_guard.py": {
+      "sha256": "ec664c098a99c70d4c96edbe9ac60fde8a901b16fd335ea94dd0482adfd0a538",
+      "bytes": 21816
+    },
+    "p5_venue_controls.py": {
+      "sha256": "40a5ecb138c716341e873398dd71701c46738739eeec29671d0267909449157b",
+      "bytes": 11589
+    },
+    "fixtures/ee940.Dockerfile": {
+      "sha256": "b240808a632adaa0dd7dcad6288d37815b91350e18f3ea8c1baa2c369cec1b86",
+      "bytes": 5544
+    },
+    "fixtures/ee940.profile.json": {
+      "sha256": "11ca9756d5746ecd745a32698b67d07c0d6171625203316e4cf740a6fb03ebea",
+      "bytes": 121903
+    },
+    "fixtures/369d.Dockerfile": {
+      "sha256": "60c6f01fefc53fc941596bf170cbe0a9dfecea2ab1b31e900a1335f9a06cd309",
+      "bytes": 6577
+    },
+    "fixtures/369d.profile.json": {
+      "sha256": "a83632be2fe47f9380d79fb967c4c76747cffff2889a0ee5c29d1f8f3b972eb2",
+      "bytes": 121903
+    },
+    "fixtures/profile-consumer.py": {
+      "sha256": "66dcffca38e21244994f909f25b469bdfe2ce2d047286f7bcfceb5cf14168b44",
+      "bytes": 12166
+    }
+  }
+}

@@ -1,0 +1,179 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer tests/unit/service/test_paper_management_origin.py::test_actual_guard_during_second_paper_capture_holds_ordinary_management tests/unit/service/test_paper_management_origin.py::test_actual_claim_retains_late_full_after_guard_and_observer_cancel tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat
+P11-NORMAL-SYSTEM-TX1 {"audit_sequence": 24, "intent_id": "ti_0SVNVCA29TJSA0J128V40R4S10", "intent_json_sha256": "978c26fc9edf1398fc955d979befc386337afbe63c46ed1d9c0dd6f766f1195c", "publication_id": "a9d93c358dd05d467c90f1f4c245e0b5d5554f1525aeccd5931a3f3132676f57", "purpose": "SETTING_LEVERAGE"}
+FP11-NORMAL-SYSTEM-TX1 {"audit_sequence": 24, "intent_id": "ti_0SVNVCA29TJSA0J128V40R4S10", "intent_json_sha256": "bcfd1f7e9b2e5f5e6980dbc65ad5c8e704a942a8f328c6b938bd41b5cb2e9d77", "publication_id": "8e183d4b39433df686c2568a0f73a8292318c672b983e95756a8f1fe376d96b7", "purpose": "SETTING_LEVERAGE"}
+FP11-NORMAL-SYSTEM-TX1 {"audit_sequence": 24, "intent_id": "ti_0SVNVCA29TJSA0J128V40R4S10", "intent_json_sha256": "b229d51b8ab468dba6d4fc051a96bfe2775976d77a587786effabbe8b370226a", "publication_id": "fd126e6dcc7a5166a8db430395d80746eb314c91df9e9e71f315c7f350d57955", "purpose": "SETTING_LEVERAGE"}
+FP11-NORMAL-SYSTEM-TX1 {"audit_sequence": 24, "intent_id": "ti_0SVNVCA29TJSA0J128V40R4S10", "intent_json_sha256": "dbdc253611450f92f6b04873310102ee22ce695ecbf3693733fbbf7bf02d229d", "publication_id": "35fa0def6206629280dcef4c51898193a9e815002c95f674695511b60031df13", "purpose": "SETTING_LEVERAGE"}
+F.PEER-CROSS-DIAG {"ask": "82759.90", "bid": "82759.80", "current_update_id": 11781065283129, "first_depth": {"E": 1796196167957, "T": 1796196167957, "U": 11781065283128, "pu": 11781065283127, "u": 11781065283129}, "limit": "82760", "previous_update_id": 11781065283127}
+                                                                    [100%]
+=================================== FAILURES ===================================
+_________ test_original_ai_primary_reaches_ordinary_management_writer __________
+tests/unit/service/test_paper_management_origin.py:1358: in test_original_ai_primary_reaches_ordinary_management_writer
+    _run_original_ai_management(tmp_path, monkeypatch, crossing_peer, capfd)
+tests/unit/service/test_paper_management_origin.py:1349: in _run_original_ai_management
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_management_origin.py:1253: in scenario
+    finished = await manager.handle(
+src/trader/sys/service/management_runtime.py:866: in handle
+    return await self._call(
+src/trader/sys/service/management_runtime.py:813: in _call
+    return job.result()
+           ^^^^^^^^^^^^
+src/trader/sys/service/management_runtime.py:736: in _invoke
+    result = await operation()
+             ^^^^^^^^^^^^^^^^^
+src/trader/positions/manager.py:708: in handle
+    record = await self._send_decided(
+src/trader/positions/manager.py:758: in _send_decided
+    return await self._submit(record, intent_id, **_journal_options(journal_deadline_ns))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/positions/manager.py:844: in _submit
+    self._bind_risk_answer(pending.command.intent, answer)
+src/trader/positions/manager.py:892: in _bind_risk_answer
+    raise ValueError("a management risk answer must bind this reducing intent")
+E   ValueError: a management risk answer must bind this reducing intent
+E   P11-MANAGEMENT-RISK-BIND {"collect_calls": 1, "collection": [{"error_type": "InvalidCommit", "native_source_lifetime": {"closed": false, "publisher_actual": true, "work_kinds": ["READ"], "work_tasks_done": [false]}, "public_message": "native PAPER source publisher unavailable", "same_source": true, "same_task": true, "source_trace": [{"file": "src/trader/sys/service/paper_inputs.py", "function": "collect", "line": 579}, {"file": "src/trader/risk/inputs.py", "function": "_collect", "line": 1594}, {"file": "src/trader/sys/service/paper_inputs.py", "function": "_capture_native_paper", "line": 438}, {"file": "src/trader/risk/native_paper.py", "function": "capture_source_async", "line": 4370}]}], "core_revision": 1, "evaluate_calls": 1, "pending": [{"action": "CLOSE", "book": "PAPER", "intent_id": "ti_FWSHNNH9YKYV6SGX3FYD0VVT3K", "state_ver": 0, "venue": "USD_M"}], "receipt_answer_matches": null, "receipt_present": false, "receipt_record_hash": null, "request": {"action": "CLOSE", "book": "PAPER", "intent_id": "ti_FWSHNNH9YKYV6SGX3FYD0VVT3K", "trade_ref": "trd_0SVNVCA29TJSA0J128V40R4S10", "venue": "USD_M"}, "returned": {"book": "PAPER", "decision": "REJECTED", "dry_run": false, "effect": "RISK_INCREASING", "gate_notes": ["EVALUATE_FAULT/collection: fault identity hash, not source evidence"], "intent_id": "ti_FWSHNNH9YKYV6SGX3FYD0VVT3K", "reason_codes": ["RISK.CALC_FAILURE"], "venue": "USD_M"}}
+----------------------------- Captured stdout call -----------------------------
+P11-NORMAL-PRIMARY-SOURCE-DIFFERENCE {"changed_fields": ["owned_trades_json"]}
+P11-NORMAL-PRIMARY-SOURCE-DIFFERENCE {"changed_fields": ["owned_trades_json"]}
+___ test_actual_guard_during_second_paper_capture_holds_ordinary_management ____
+tests/unit/service/test_paper_management_origin.py:1372: in test_actual_guard_during_second_paper_capture_holds_ordinary_management
+    _run_original_ai_management(
+tests/unit/service/test_paper_management_origin.py:1349: in _run_original_ai_management
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_management_origin.py:1235: in scenario
+    await _guard_during_actual_second_paper_capture(
+tests/unit/service/test_paper_management_origin.py:819: in _guard_during_actual_second_paper_capture
+    await handling
+src/trader/sys/service/management_runtime.py:866: in handle
+    return await self._call(
+src/trader/sys/service/management_runtime.py:813: in _call
+    return job.result()
+           ^^^^^^^^^^^^
+src/trader/sys/service/management_runtime.py:736: in _invoke
+    result = await operation()
+             ^^^^^^^^^^^^^^^^^
+src/trader/positions/manager.py:708: in handle
+    record = await self._send_decided(
+src/trader/positions/manager.py:758: in _send_decided
+    return await self._submit(record, intent_id, **_journal_options(journal_deadline_ns))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/positions/manager.py:844: in _submit
+    self._bind_risk_answer(pending.command.intent, answer)
+src/trader/positions/manager.py:892: in _bind_risk_answer
+    raise ValueError("a management risk answer must bind this reducing intent")
+E   ValueError: a management risk answer must bind this reducing intent
+----------------------------- Captured stdout call -----------------------------
+P11-NORMAL-PRIMARY-SOURCE-DIFFERENCE {"changed_fields": ["owned_trades_json"]}
+P11-NORMAL-PRIMARY-SOURCE-DIFFERENCE {"changed_fields": ["owned_trades_json"]}
+__ test_actual_claim_retains_late_full_after_guard_and_observer_cancel[False] __
+tests/unit/service/test_paper_management_origin.py:1385: in test_actual_claim_retains_late_full_after_guard_and_observer_cancel
+    _run_original_ai_management(
+tests/unit/service/test_paper_management_origin.py:1349: in _run_original_ai_management
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_management_origin.py:1240: in scenario
+    await _guard_after_actual_paper_claim(
+tests/unit/service/test_paper_management_origin.py:914: in _guard_after_actual_paper_claim
+    await handling
+src/trader/sys/service/management_runtime.py:866: in handle
+    return await self._call(
+src/trader/sys/service/management_runtime.py:813: in _call
+    return job.result()
+           ^^^^^^^^^^^^
+src/trader/sys/service/management_runtime.py:736: in _invoke
+    result = await operation()
+             ^^^^^^^^^^^^^^^^^
+src/trader/positions/manager.py:708: in handle
+    record = await self._send_decided(
+src/trader/positions/manager.py:758: in _send_decided
+    return await self._submit(record, intent_id, **_journal_options(journal_deadline_ns))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/positions/manager.py:844: in _submit
+    self._bind_risk_answer(pending.command.intent, answer)
+src/trader/positions/manager.py:892: in _bind_risk_answer
+    raise ValueError("a management risk answer must bind this reducing intent")
+E   ValueError: a management risk answer must bind this reducing intent
+----------------------------- Captured stdout call -----------------------------
+P11-NORMAL-PRIMARY-SOURCE-DIFFERENCE {"changed_fields": ["owned_trades_json"]}
+P11-NORMAL-PRIMARY-SOURCE-DIFFERENCE {"changed_fields": ["owned_trades_json"]}
+__ test_actual_claim_retains_late_full_after_guard_and_observer_cancel[True] ___
+tests/unit/service/test_paper_management_origin.py:1385: in test_actual_claim_retains_late_full_after_guard_and_observer_cancel
+    _run_original_ai_management(
+tests/unit/service/test_paper_management_origin.py:1349: in _run_original_ai_management
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_management_origin.py:1240: in scenario
+    await _guard_after_actual_paper_claim(
+tests/unit/service/test_paper_management_origin.py:914: in _guard_after_actual_paper_claim
+    await handling
+src/trader/sys/service/management_runtime.py:866: in handle
+    return await self._call(
+src/trader/sys/service/management_runtime.py:813: in _call
+    return job.result()
+           ^^^^^^^^^^^^
+src/trader/sys/service/management_runtime.py:736: in _invoke
+    result = await operation()
+             ^^^^^^^^^^^^^^^^^
+src/trader/positions/manager.py:708: in handle
+    record = await self._send_decided(
+src/trader/positions/manager.py:758: in _send_decided
+    return await self._submit(record, intent_id, **_journal_options(journal_deadline_ns))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/positions/manager.py:844: in _submit
+    self._bind_risk_answer(pending.command.intent, answer)
+src/trader/positions/manager.py:892: in _bind_risk_answer
+    raise ValueError("a management risk answer must bind this reducing intent")
+E   ValueError: a management risk answer must bind this reducing intent
+----------------------------- Captured stdout call -----------------------------
+P11-NORMAL-PRIMARY-SOURCE-DIFFERENCE {"changed_fields": ["owned_trades_json"]}
+P11-NORMAL-PRIMARY-SOURCE-DIFFERENCE {"changed_fields": ["owned_trades_json"]}
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+FAILED tests/unit/service/test_paper_management_origin.py::test_actual_guard_during_second_paper_capture_holds_ordinary_management
+FAILED tests/unit/service/test_paper_management_origin.py::test_actual_claim_retains_late_full_after_guard_and_observer_cancel[False]
+FAILED tests/unit/service/test_paper_management_origin.py::test_actual_claim_retains_late_full_after_guard_and_observer_cancel[True]
+4 failed, 1 passed in 172.29s (0:02:52)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T07:18:36.215772+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 419484, "steps": {"snapshot": {"exit": 0, "seconds": 85.1, "tail": "{\"files\": 2852, \"directories\": 212, \"skipped\": 0}", "files": 2852, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 175.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer", "kind": "failed", "fingerprint": "a3e66db433c50cbe8666662594d3dfc6cfce606c44b25efd6d5e5cc64de51239", "lines": ["E   ValueError: a management risk answer must bind this reducing intent", "E   P11-MANAGEMENT-RISK-BIND {\"collect_calls\": 1, \"collection\": [{\"error_type\": \"InvalidCommit\", \"native_source_lifetime\": {\"closed\": false, \"publisher_actual\": true, \"work_kinds\": [\"READ\"], \"work_tasks_done\": [false]}, \"public_message\": \"native PAPER source publisher unavailable\", \"same_source\": true, \"same_task\": true, \"source_trace\": [{\"file\": \"src/trader/sys/service/paper_inputs.py\", \"function"]}, {"id": "tests/unit/service/test_paper_management_origin.py::test_actual_guard_during_second_paper_capture_holds_ordinary_management", "kind": "failed", "fingerprint": "f839ee3f9396497c2fea7e889b75ab427444ee579e964ce5d6e6976e21ccbd55", "lines": ["E   ValueError: a management risk answer must bind this reducing intent"]}, {"id": "tests/unit/service/test_paper_management_origin.py::test_actual_claim_retains_late_full_after_guard_and_observer_cancel[False]", "kind": "failed", "fingerprint": "f839ee3f9396497c2fea7e889b75ab427444ee579e964ce5d6e6976e21ccbd55", "lines": ["E   ValueError: a management risk answer must bind this reducing intent"]}, {"id": "tests/unit/service/test_paper_management_origin.py::test_actual_claim_retains_late_full_after_guard_and_observer_cancel[True]", "kind": "failed", "fingerprint": "f839ee3f9396497c2fea7e889b75ab427444ee579e964ce5d6e6976e21ccbd55", "lines": ["E   ValueError: a management risk answer must bind this reducing intent"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+  - failed: tests/unit/service/test_paper_management_origin.py::test_actual_guard_during_second_paper_capture_holds_ordinary_management
+  - failed: tests/unit/service/test_paper_management_origin.py::test_actual_claim_retains_late_full_after_guard_and_observer_cancel[False]
+  - failed: tests/unit/service/test_paper_management_origin.py::test_actual_claim_retains_late_full_after_guard_and_observer_cancel[True]
+RED DIAG-P11-NORMAL-ADMISSION-C95C: pytest-B: 5 finding(s)

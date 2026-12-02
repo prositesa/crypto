@@ -1,0 +1,135 @@
+{
+  "schema": "p9.management-completion-receipt-prerequisite.v1",
+  "immutable": true,
+  "status": "BOUNDED_SOURCE_CLOSED0_AFFECTED_DIAG_NOT_QUALIFIED",
+  "branch": "codex/p9-management-output-guard-repair",
+  "base": "fa34c389ace9fae5951e2943d085f79d476b27af",
+  "head": "592f181d3dc2b28396e9a2f923db17adb59a0d76",
+  "tree": "16362e57852cef876473057add05502a8c7a503a",
+  "product_paths": [
+    {
+      "path": "src/trader/agent/brain/check.py",
+      "blob": "29744ab9915841ef999fc4f3d2b25d8805ff790f",
+      "sha256": "ccd10ab5aef76b388664843a438c5b941b532ba2e5c1e6e8272ec9a299f0c635"
+    },
+    {
+      "path": "src/trader/agent/brain/management.py",
+      "blob": "94b45e1299cdeedba9702ba438c1aa8106c63cc4",
+      "sha256": "82870047182772d08869ce3c2c392d2deb78e4222784ae9629e58a1420eb77ce"
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "blob": "4d34e36fec9fae2f74e99a4c1dd17b12fd84f39c",
+      "sha256": "c270630c8d7725023aa320b53cc506c875f39a65de63ad1a57d36e999f317705"
+    },
+    {
+      "path": "src/trader/sys/service/brain.py",
+      "blob": "02087c40ba574b971700b5787b5388d4ac46f820",
+      "sha256": "fcfb84ba660259b5119d96e01aef4d950db32a67691723e5643b5a92ae170f66"
+    },
+    {
+      "path": "src/trader/sys/service/brain_account_context.py",
+      "blob": "29b09e63fdfa5f87dc4a9fbd0cc8d7e3e676d28b",
+      "sha256": "fa3648d54c5e00a86b9d2c5505258f3c81a00aaaec744fd075db5efd86b07683"
+    },
+    {
+      "path": "src/trader/sys/service/server.py",
+      "blob": "22dc3b2f61d78cd8dda9790df0c1080b4d5db964",
+      "sha256": "4492d7d1a80476a15e6fda86aaeb52bad1326fe69d8b08c510773d37915facae"
+    },
+    {
+      "path": "src/trader_domain/brain_invocation.py",
+      "blob": "c2e424dc0230f9b26542f5930a7989cd23570ee2",
+      "sha256": "396a6f84db12b0a80279cba21cd514cf3adeb0a6253996358ebc2a5d18bc43cf"
+    },
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "blob": "1b5a33a4a6dcebd642077394ea4fb8ff02aeb62e",
+      "sha256": "214afff216cff258dbd600675ffca4e6eba49b5e312ed3b1fd1bc1e676a7789a"
+    },
+    {
+      "path": "src/trader_domain/brain_wire.py",
+      "blob": "fbfffd6a69853caf34cef619b4728812f4ed8423",
+      "sha256": "f4cdd7995f3b4ddae9cb6cbe0ec6cdbf70bf625021530aac9e7fc6a138a5e42e"
+    }
+  ],
+  "bounded_content_diff_sha256": "552b2425ff9736f83e0a7c11735c8e33d3c4e87a51a70ca4e815b02f181d01ee",
+  "api": {
+    "InvocationPublication": "One original nine-field successful CALL export binding, moved unchanged to trader_domain.brain_invocation; Runtime reexports the same class.",
+    "ManagementCompletionReceiptV1": "Original publication, actual Core ClockBracketRead, actual boot_id/time_namespace and authenticated native_result_sha256; no timeliness boolean.",
+    "AiInvocationRecordV3.call_payload_sha256": "Optional MANAGEMENT-only original payload SHA before INV append; absent legacy bytes are unchanged and remain UNKNOWN/HOLD.",
+    "Runtime.receive_completion": "Async authenticated CALL_RESULT seam; recovered missing Pending reads only the direct original call_id/payloadSHA filename through one existing-pool asyncio.to_thread read of at most8192 bytes; retained shielded task finishes before session/journal disposal.",
+    "output_guard": "Runtime optional Callable[[str],bool]|None=None; production_brain supplies the existing brain_output_has_secret. Missing owner is HOLD before queue/debit or output append; exceptions/non-bool cannot persist raw output."
+  },
+  "contracts": [
+    "Same actual request/debit/INV/nonce/context/payload/native-result binding and immutable original operation horizon; no backfill, scan, remint, refund, recall, second parser/queue/health/clock or physical-retirement inference.",
+    "MANAGEMENT completion uses actual original monotonic publication/domain and captured receipt; recovered valid late terminal is refusal without Parsed/Job/readiness/PROBE promotion.",
+    "Unsafe output persists only the fixed raw-free AI_CALL/4 refusal and original digests; authenticated native result and old records are not rewritten.",
+    "Old INV3 locator or receipt absence stays UNKNOWN/HOLD. Existing ordinary/PROBE bytes and existing native wire/manifest are unchanged by this hunk.",
+    "Journal, scanner, Budget/ledger/clock policy and all original38 direct test file bytes stay exact27a; the guard successor adds only its port/factory and released fixture changes."
+  ],
+  "review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p9-resume-20261201\\review-b64543.json",
+    "observed_sha256": "a816d9f283f5d311d3799a13ab03238ac536a8ff4763e38a7d1dee95107ff24a",
+    "status": "CLOSED0 for bounded completion plus guard on exact592f; actual receiving source still needs independent destination qualification"
+  },
+  "constructor_impact": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p9-management-20261201\\completion-output-guard-592f-source.json",
+    "sha256": "61861d0ddecfd15a496e29e3117346d55c35cbffc1464fbb20892f1b3c480dcb",
+    "sites": 17,
+    "test_paths": 13,
+    "consumer_leg_literal_nodes": 19
+  },
+  "evidence": [
+    {
+      "label": "DIAG-P9-COMPLETION-592F-GUARD-DIRECT-XB",
+      "source": "592f181d3dc2b28396e9a2f923db17adb59a0d76",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P9-COMPLETION-592F-GUARD-DIRECT-XB.zip",
+      "archive_sha256": "6aea234fb8167b1b300a8bd02f7a32b9efd0afe4c820aeb0b58ca1d5492003f6",
+      "outcomes": {
+        "passed": 296
+      },
+      "deselected": 0,
+      "skip_ids": {},
+      "pytest_step_seconds": 138.5,
+      "six_raw_members_verified": true,
+      "clean_source_unchanged": true,
+      "owned_containers_observed": 0,
+      "diagnostic_not_qualifying": true
+    },
+    {
+      "label": "DIAG-P9-COMPLETION-592F-CONSTRUCTORS-XB",
+      "source": "592f181d3dc2b28396e9a2f923db17adb59a0d76",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P9-COMPLETION-592F-CONSTRUCTORS-XB.zip",
+      "archive_sha256": "fa4d8eb252f2ff2b08b0d57f97d4cc3053c6579f08dc25677d8be57699e92982",
+      "outcomes": {
+        "passed": 21
+      },
+      "deselected": 0,
+      "skip_ids": {},
+      "pytest_step_seconds": 25.0,
+      "six_raw_members_verified": true,
+      "clean_source_unchanged": true,
+      "owned_containers_observed": 0,
+      "diagnostic_not_qualifying": true
+    }
+  ],
+  "prior_evidence": {
+    "27a_direct_passed": 38,
+    "27a_consumers_passed": 559,
+    "27a_consumers_failed": 2,
+    "27a_archive_sha256": "cbd4cb847c79a195431dff34b7e437abba63c6d6288603e4a222afa5bba09f6c",
+    "association": "Original RED, causal sources and overlapping successes retain their own identities; no combined scenario total."
+  },
+  "limitations": [
+    "No Root/P6 destination adoption, native/provider execution, PAPER/financial or phase acceptance.",
+    "No ordinary global monotonic or pre-SUBMIT clock repair.",
+    "No physical CALL retirement proof: a removed Pending or resolved future is not retirement; conservative original-horizon slot/debt semantics remain.",
+    "Bounded read bytes do not prove a wall-clock I/O bound; cancellation/close waits for the existing retained owner task and preserves visible error/debt.",
+    "No new native wire/MANIFEST/reader-pair revision; preserve receiving47 pairs and neutral5d when applying these specific hunks."
+  ],
+  "qualified": false,
+  "native_qualified": false,
+  "phase_accepted": false,
+  "adoption": "Read actual destination constructors and merge these named content hunks, never replace whole files or merge the whole candidate branch."
+}

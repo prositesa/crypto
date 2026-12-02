@@ -1,0 +1,10 @@
+PASS unchanged {"original":[[],[],[]],"candidate":[[],[],[]]}
+PASS dockerfile-only {"original":[[],[],[]],"candidate":[["tests/unit/scaffold/test_linux_browser_profile.py"],["tests/unit/scaffold/test_linux_browser_profile.py"],["scripts/linux-browser-runner.Dockerfile"]]}
+PASS profile-only {"original":[[],[],[]],"candidate":[["tests/unit/scaffold/test_linux_browser_profile.py"],["tests/unit/scaffold/test_linux_browser_profile.py"],["deps/profiles/portal-browser-amd64.json"]]}
+PASS both-pinned-real-inputs {"original":[[],[],[]],"candidate":[["tests/unit/scaffold/test_linux_browser_profile.py"],["tests/unit/scaffold/test_linux_browser_profile.py"],["deps/profiles/portal-browser-amd64.json","scripts/linux-browser-runner.Dockerfile"]]}
+PASS unrelated-identical-basenames {"original":[[],[],[]],"candidate":[[],[],[]]}
+PASS dedup-existing-direct-io-consumer {"original":[["tests/unit/scaffold/test_linux_browser_profile.py"],["tests/unit/scaffold/test_linux_browser_profile.py"],["tests/unit/scaffold/test_linux_browser_profile.py"]],"candidate":[["tests/unit/scaffold/test_linux_browser_profile.py"],["tests/unit/scaffold/test_linux_browser_profile.py"],["tests/unit/scaffold/test_linux_browser_profile.py","deps/profiles/portal-browser-amd64.json","scripts/linux-browser-runner.Dockerfile"]]}
+PASS existing-four-plus-browser-pair {"original":[["tests/unit/boundary/test_scope_kr_rule.py","tests/unit/risk/test_inputs.py","tests/unit/risk/test_paper_guard_source.py","tests/unit/risk/test_retry_observes_fresh.py"],[],[]],"candidate":[["tests/unit/boundary/test_scope_kr_rule.py","tests/unit/risk/test_inputs.py","tests/unit/risk/test_paper_guard_source.py","tests/unit/risk/test_retry_observes_fresh.py","tests/unit/scaffold/test_linux_browser_profile.py"],["tests/unit/scaffold/test_linux_browser_profile.py"],["deps/profiles/portal-browser-amd64.json","scripts/linux-browser-runner.Dockerfile"]]}
+PASS changed-pair-refuses-deleted-consumer {"original":[[],[],[]],"candidate":"RED_MISSING_CONSUMER"}
+PASS deletion-with-no-changed-support {"original":[[],[],[]],"candidate":[[],[],[]]}
+BROWSER-PREGATE-SCOPE-CONTROLS PASS 9 OWNED_CLEANUP

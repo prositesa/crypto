@@ -1,0 +1,151 @@
+{
+  "kind": "BRAIN6_CANDIDATE_STATIC_READONLY",
+  "base": "9d2353568ceec84540cf107108c930bdd72457e1",
+  "context": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-runtime-fixture-6fab-20261202",
+  "compile3": "PASS",
+  "Ruff_format_stdin3": "PASS",
+  "git_apply_check_only": {
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "source_untouched": true,
+  "first_ruff_check_stdin": [
+    {
+      "path": "tests/unit/service/test_brain_canary_schedule.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-runtime-fixture-6fab-20261202\\tests\\unit\\service\\test_brain_canary_schedule.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "too-many-statements: Too many statements (58 > 50)\n   --> tests\\unit\\service\\test_brain_canary_schedule.py:375:5\n    |\n375 | def test_failed_human_future_keeps_original_debt_ahead_of_automatic_work(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n376 |     tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch\n377 | ) -> None:\n    |\n\npytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\service\\test_brain_canary_schedule.py:422:24\n    |\n420 |             body_completed = True\n421 |\n422 |     with pytest.raises(OSError) as raised:\n    |                        ^^^^^^^\n423 |         asyncio.run(run())\n424 |     assert body_completed\n    |\n\nFound 2 errors.\n",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/service/test_brain_human_canary.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-runtime-fixture-6fab-20261202\\tests\\unit\\service\\test_brain_human_canary.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "too-many-statements: Too many statements (59 > 50)\n   --> tests\\unit\\service\\test_brain_human_canary.py:199:5\n    |\n199 | def test_failed_future_does_not_retire_original_uncertain_delivery_debt(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n200 |     tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch\n201 | ) -> None:\n    |\n\npytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\service\\test_brain_human_canary.py:247:24\n    |\n245 |             body_completed = True\n246 |\n247 |     with pytest.raises(OSError) as raised:\n    |                        ^^^^^^^\n248 |         asyncio.run(run())\n249 |     assert body_completed\n    |\n\nFound 2 errors.\n",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/service/test_brain_current_status.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-runtime-fixture-6fab-20261202\\tests\\unit\\service\\test_brain_current_status.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "too-many-statements: Too many statements (64 > 50)\n   --> tests\\unit\\service\\test_brain_current_status.py:799:5\n    |\n799 | def test_queued_permit_cleanup_unknown_primary_still_runs_original_runtime_cleanup(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n800 |     tmp_path: Path,\n801 |     owned_status_files: Path,\n    |\n\ntoo-many-statements: Too many statements (59 > 50)\n    --> tests\\unit\\service\\test_brain_current_status.py:1398:5\n     |\n1397 | @pytest.mark.parametrize(\"cause\", [\"revoke\", \"forward_unknown\"])\n1398 | def test_real_current_revocation_or_forward_failure_classifies_denial_then_debt_only_report(\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1399 |     tmp_path: Path,\n1400 |     owned_status_files: Path,\n     |\n\nFound 2 errors.\n",
+      "stderr": ""
+    }
+  ],
+  "candidate_revision": 4,
+  "foreign_WIP_preserved": "No original writes; see static-context-shadow.json",
+  "second_ruff_check_stdin": [
+    {
+      "path": "tests/unit/service/test_brain_canary_schedule.py",
+      "exit": 1,
+      "stdout": "pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\service\\test_brain_canary_schedule.py:424:5\n    |\n422 |     with pytest.raises(OSError, match=\"synthetic uncertain delivery\") as raised:\n423 |         asyncio.run(run())\n424 |     assert body_completed and len(completed) == 1\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n425 |     assert len(send_errors) == 2\n426 |     assert send_errors[-1][0] is LinkVerb.CALL_CANCEL\n    |\nhelp: Break down assertion into multiple parts\n    |\n423 |         asyncio.run(run())\n    -     assert body_completed and len(completed) == 1\n424 +     assert body_completed\n425 +     assert len(completed) == 1\n426 |     assert len(send_errors) == 2\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\service\\test_brain_canary_schedule.py:430:5\n    |\n428 |     assert raised.value.args == (\"synthetic uncertain delivery\",)\n429 |     value, pump = completed[0]\n430 |     assert value.runtime._closed and value.runtime._task is None and pump.done()\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n431 |     closing = value.runtime._closing_task\n432 |     assert closing is not None and closing.done() and not closing.cancelled()\n    |\nhelp: Break down assertion into multiple parts\n    |\n429 |     value, pump = completed[0]\n    -     assert value.runtime._closed and value.runtime._task is None and pump.done()\n430 +     assert value.runtime._closed and value.runtime._task is None\n431 +     assert pump.done()\n432 |     closing = value.runtime._closing_task\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\service\\test_brain_canary_schedule.py:432:5\n    |\n430 |     assert value.runtime._closed and value.runtime._task is None and pump.done()\n431 |     closing = value.runtime._closing_task\n432 |     assert closing is not None and closing.done() and not closing.cancelled()\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n433 |     assert closing.exception() is raised.value\n434 |     assert not any(\n    |\nhelp: Break down assertion into multiple parts\n    |\n431 |     closing = value.runtime._closing_task\n    -     assert closing is not None and closing.done() and not closing.cancelled()\n432 +     assert closing is not None and closing.done()\n433 +     assert not closing.cancelled()\n434 |     assert closing.exception() is raised.value\n    |\n\nFound 3 errors.\n[*] 3 fixable with the `--fix` option.\n",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/service/test_brain_human_canary.py",
+      "exit": 1,
+      "stdout": "pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\service\\test_brain_human_canary.py:249:5\n    |\n247 |     with pytest.raises(OSError, match=\"synthetic uncertain delivery\") as raised:\n248 |         asyncio.run(run())\n249 |     assert body_completed and len(completed) == 1\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n250 |     assert len(send_errors) == 2\n251 |     assert send_errors[-1][0] is LinkVerb.CALL_CANCEL\n    |\nhelp: Break down assertion into multiple parts\n    |\n248 |         asyncio.run(run())\n    -     assert body_completed and len(completed) == 1\n249 +     assert body_completed\n250 +     assert len(completed) == 1\n251 |     assert len(send_errors) == 2\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\service\\test_brain_human_canary.py:255:5\n    |\n253 |     assert raised.value.args == (\"synthetic uncertain delivery\",)\n254 |     value, pump = completed[0]\n255 |     assert value.runtime._closed and value.runtime._task is None and pump.done()\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n256 |     closing = value.runtime._closing_task\n257 |     assert closing is not None and closing.done() and not closing.cancelled()\n    |\nhelp: Break down assertion into multiple parts\n    |\n254 |     value, pump = completed[0]\n    -     assert value.runtime._closed and value.runtime._task is None and pump.done()\n255 +     assert value.runtime._closed and value.runtime._task is None\n256 +     assert pump.done()\n257 |     closing = value.runtime._closing_task\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\service\\test_brain_human_canary.py:257:5\n    |\n255 |     assert value.runtime._closed and value.runtime._task is None and pump.done()\n256 |     closing = value.runtime._closing_task\n257 |     assert closing is not None and closing.done() and not closing.cancelled()\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n258 |     assert closing.exception() is raised.value\n259 |     assert not any(\n    |\nhelp: Break down assertion into multiple parts\n    |\n256 |     closing = value.runtime._closing_task\n    -     assert closing is not None and closing.done() and not closing.cancelled()\n257 +     assert closing is not None and closing.done()\n258 +     assert not closing.cancelled()\n259 |     assert closing.exception() is raised.value\n    |\n\nFound 3 errors.\n[*] 3 fixable with the `--fix` option.\n",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/service/test_brain_current_status.py",
+      "exit": 1,
+      "stdout": "too-many-statements: Too many statements (51 > 50)\n   --> tests\\unit\\service\\test_brain_current_status.py:799:5\n    |\n799 | def test_queued_permit_cleanup_unknown_primary_still_runs_original_runtime_cleanup(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n800 |     tmp_path: Path,\n801 |     owned_status_files: Path,\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\service\\test_brain_current_status.py:847:5\n    |\n845 |     with pytest.raises(LookupError) as raised:\n846 |         asyncio.run(run())\n847 |     assert body_completed and len(completed) == 1\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n848 |     value, pump, primary = completed[0]\n849 |     assert raised.value is primary\n    |\nhelp: Break down assertion into multiple parts\n    |\n846 |         asyncio.run(run())\n    -     assert body_completed and len(completed) == 1\n847 +     assert body_completed\n848 +     assert len(completed) == 1\n849 |     value, pump, primary = completed[0]\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\service\\test_brain_current_status.py:850:5\n    |\n848 |     value, pump, primary = completed[0]\n849 |     assert raised.value is primary\n850 |     assert value.runtime._closed and value.runtime._task is None and pump.done()\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n851 |     closing = value.runtime._closing_task\n852 |     assert closing is not None and closing.done() and not closing.cancelled()\n    |\nhelp: Break down assertion into multiple parts\n    |\n849 |     assert raised.value is primary\n    -     assert value.runtime._closed and value.runtime._task is None and pump.done()\n850 +     assert value.runtime._closed and value.runtime._task is None\n851 +     assert pump.done()\n852 |     closing = value.runtime._closing_task\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\service\\test_brain_current_status.py:852:5\n    |\n850 |     assert value.runtime._closed and value.runtime._task is None and pump.done()\n851 |     closing = value.runtime._closing_task\n852 |     assert closing is not None and closing.done() and not closing.cancelled()\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n853 |     assert closing.exception() is primary\n854 |     assert not any(\n    |\nhelp: Break down assertion into multiple parts\n    |\n851 |     closing = value.runtime._closing_task\n    -     assert closing is not None and closing.done() and not closing.cancelled()\n852 +     assert closing is not None and closing.done()\n853 +     assert not closing.cancelled()\n854 |     assert closing.exception() is primary\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n    --> tests\\unit\\service\\test_brain_current_status.py:1450:9\n     |\n1448 |         with pytest.raises(LookupError) as raised:\n1449 |             asyncio.run(run())\n1450 |         assert body_completed and len(completed) == 1\n     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1451 |         value, pump, primary = completed[0]\n1452 |         assert primary is not None\n     |\nhelp: Break down assertion into multiple parts\n     |\n1449 |             asyncio.run(run())\n     -         assert body_completed and len(completed) == 1\n1450 +         assert body_completed\n1451 +         assert len(completed) == 1\n1452 |         value, pump, primary = completed[0]\n     |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n    --> tests\\unit\\service\\test_brain_current_status.py:1454:9\n     |\n1452 |         assert primary is not None\n1453 |         assert raised.value is primary\n1454 |         assert value.runtime._closed and value.runtime._task is None and pump.done()\n     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1455 |         closing = value.runtime._closing_task\n1456 |         assert closing is not None and closing.done() and not closing.cancelled()\n     |\nhelp: Break down assertion into multiple parts\n     |\n1453 |         assert raised.value is primary\n     -         assert value.runtime._closed and value.runtime._task is None and pump.done()\n1454 +         assert value.runtime._closed and value.runtime._task is None\n1455 +         assert pump.done()\n1456 |         closing = value.runtime._closing_task\n     |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n    --> tests\\unit\\service\\test_brain_current_status.py:1456:9\n     |\n1454 |         assert value.runtime._closed and value.runtime._task is None and pump.done()\n1455 |         closing = value.runtime._closing_task\n1456 |         assert closing is not None and closing.done() and not closing.cancelled()\n     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1457 |         assert closing.exception() is primary\n1458 |         assert not any(\n     |\nhelp: Break down assertion into multiple parts\n     |\n1455 |         closing = value.runtime._closing_task\n     -         assert closing is not None and closing.done() and not closing.cancelled()\n1456 +         assert closing is not None and closing.done()\n1457 +         assert not closing.cancelled()\n1458 |         assert closing.exception() is primary\n     |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n    --> tests\\unit\\service\\test_brain_current_status.py:1682:5\n     |\n1680 |     with pytest.raises(LookupError) as raised:\n1681 |         asyncio.run(run())\n1682 |     assert body_completed and len(completed) == 1\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1683 |     value, pump, primary = completed[0]\n1684 |     assert raised.value is primary\n     |\nhelp: Break down assertion into multiple parts\n     |\n1681 |         asyncio.run(run())\n     -     assert body_completed and len(completed) == 1\n1682 +     assert body_completed\n1683 +     assert len(completed) == 1\n1684 |     value, pump, primary = completed[0]\n     |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n    --> tests\\unit\\service\\test_brain_current_status.py:1685:5\n     |\n1683 |     value, pump, primary = completed[0]\n1684 |     assert raised.value is primary\n1685 |     assert value.runtime._closed and value.runtime._task is None and pump.done()\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1686 |     closing = value.runtime._closing_task\n1687 |     assert closing is not None and closing.done() and not closing.cancelled()\n     |\nhelp: Break down assertion into multiple parts\n     |\n1684 |     assert raised.value is primary\n     -     assert value.runtime._closed and value.runtime._task is None and pump.done()\n1685 +     assert value.runtime._closed and value.runtime._task is None\n1686 +     assert pump.done()\n1687 |     closing = value.runtime._closing_task\n     |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n    --> tests\\unit\\service\\test_brain_current_status.py:1687:5\n     |\n1685 |     assert value.runtime._closed and value.runtime._task is None and pump.done()\n1686 |     closing = value.runtime._closing_task\n1687 |     assert closing is not None and closing.done() and not closing.cancelled()\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1688 |     assert closing.exception() is primary\n1689 |     assert not any(\n     |\nhelp: Break down assertion into multiple parts\n     |\n1686 |     closing = value.runtime._closing_task\n     -     assert closing is not None and closing.done() and not closing.cancelled()\n1687 +     assert closing is not None and closing.done()\n1688 +     assert not closing.cancelled()\n1689 |     assert closing.exception() is primary\n     |\n\nFound 10 errors.\n[*] 9 fixable with the `--fix` option.\n",
+      "stderr": ""
+    }
+  ],
+  "source_untouched_by_child": true,
+  "third_ruff_check_stdin": [
+    {
+      "path": "tests/unit/service/test_brain_canary_schedule.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/service/test_brain_human_canary.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/service/test_brain_current_status.py",
+      "exit": 1,
+      "stdout": "unused-unpacked-variable: Unpacked variable `pump` is never used\n   --> tests\\unit\\service\\test_brain_current_status.py:848:14\n    |\n846 |         asyncio.run(run())\n847 |     assert body_completed\n848 |     ((value, pump, primary),) = completed\n    |              ^^^^\n849 |     assert raised.value is primary\n850 |     closing = value.runtime._closing_task\n    |\nhelp: Prefix it with an underscore or any other dummy variable pattern\n\nFound 1 error.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+      "stderr": ""
+    }
+  ],
+  "ruff_check_stdin": [
+    {
+      "path": "tests/unit/service/test_brain_canary_schedule.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/service/test_brain_human_canary.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/service/test_brain_current_status.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    }
+  ],
+  "ruff_reuse_basis": "Schedule/human after-text SHA229425/e744 unchanged fromrev3 PASS; only fsync new tuple field removed, current_status rechecked",
+  "final_Ruff_format_check_stdin": [
+    {
+      "path": "tests/unit/service/test_brain_canary_schedule.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/service/test_brain_human_canary.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/service/test_brain_current_status.py",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "compile3_final": "PASS exact final after-texts, in-memory compile only"
+}

@@ -1,0 +1,304 @@
+diff --git a/tests/unit/service/test_brain_canary_schedule.py b/tests/unit/service/test_brain_canary_schedule.py
+--- a/tests/unit/service/test_brain_canary_schedule.py
++++ b/tests/unit/service/test_brain_canary_schedule.py
+@@ -373,10 +373,27 @@
+ 
+ 
+ def test_failed_human_future_keeps_original_debt_ahead_of_automatic_work(
+-    tmp_path: Path, owned_status_files: Path
+-) -> None:
+-    async def run() -> None:
++    tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    body_completed = False
++    completed: list[tuple[data.CodexRig, asyncio.Task[None]]] = []
++    send_errors: list[tuple[LinkVerb, OSError]] = []
++
++    async def run() -> None:
++        nonlocal body_completed
+         async with data.rig(tmp_path, owned_status_files) as rig:
++            pump = rig.runtime._task
++            assert pump is not None
++            original_send = rig.channel.send
++
++            async def record_send(frame: LinkFrame) -> None:
++                try:
++                    await original_send(frame)
++                except OSError as error:
++                    send_errors.append((frame.verb, error))
++                    raise
++
++            monkeypatch.setattr(rig.channel, "send", record_send)
+             rig.channel.fail = True
+             accepted = rig.admin.handle(data.canary_request(rig))
+             assert type(accepted) is aw.AdminStateV2
+@@ -399,8 +416,32 @@
+                     len([e for e in rig.journal.replay() if type(e.record) is AiDispatchRecord])
+                     == 1
+                 )
+-
+-    asyncio.run(run())
++            completed.append((rig, pump))
++            body_completed = True
++
++    with pytest.raises(OSError, match="synthetic uncertain delivery") as raised:
++        asyncio.run(run())
++    assert body_completed
++    assert len(send_errors) == 2
++    assert send_errors[-1][0] is LinkVerb.CALL_CANCEL
++    assert raised.value is send_errors[-1][1]
++    assert raised.value.args == ("synthetic uncertain delivery",)
++    ((value, pump),) = completed
++    assert (value.runtime._closed, value.runtime._task, pump.done()) == (True, None, True)
++    closing = value.runtime._closing_task
++    assert closing is not None
++    # exception() rejects unfinished or cancelled cleanup tasks.
++    assert closing.exception() is raised.value
++    assert not any(
++        (
++            value.runtime._queue,
++            value.runtime._queued,
++            value.runtime._pending,
++            value.runtime._sessions,
++            value.runtime._outbox,
++        )
++    )
++    assert value.files._fd is None
+ 
+ 
+ def test_general_positive_status_cannot_replace_revoked_original_receipt(
+@@ -938,7 +979,9 @@
+     rig: data.CodexRig, target: _Issued, other: _Issued, channel: _HeldInvocationChannel
+ ) -> None:
+     assert target.job.request.request_id in rig.runtime._queued
+-    assert not any(row[3].future is target.future for row in rig.runtime._queue)
++    queued = [row[3] for row in rig.runtime._queue if row[2] == target.job.request.request_id]
++    assert len(queued) == 1
++    assert queued[0].future is target.future
+     assert target.job.request.request_id not in rig.runtime._pending
+     assert rig.runtime._pending[other.job.request.request_id].queued.future is other.future
+     assert not other.future.done()
+diff --git a/tests/unit/service/test_brain_human_canary.py b/tests/unit/service/test_brain_human_canary.py
+--- a/tests/unit/service/test_brain_human_canary.py
++++ b/tests/unit/service/test_brain_human_canary.py
+@@ -197,10 +197,27 @@
+ 
+ 
+ def test_failed_future_does_not_retire_original_uncertain_delivery_debt(
+-    tmp_path: Path, owned_status_files: Path
+-) -> None:
+-    async def run() -> None:
++    tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    body_completed = False
++    completed: list[tuple[data.CodexRig, asyncio.Task[None]]] = []
++    send_errors: list[tuple[LinkVerb, OSError]] = []
++
++    async def run() -> None:
++        nonlocal body_completed
+         async with data.rig(tmp_path, owned_status_files) as rig:
++            pump = rig.runtime._task
++            assert pump is not None
++            original_send = rig.channel.send
++
++            async def record_send(frame: LinkFrame) -> None:
++                try:
++                    await original_send(frame)
++                except OSError as error:
++                    send_errors.append((frame.verb, error))
++                    raise
++
++            monkeypatch.setattr(rig.channel, "send", record_send)
+             rig.channel.fail = True
+             reply = rig.admin.handle(data.canary_request(rig))
+             assert type(reply) is aw.AdminStateV2
+@@ -224,5 +241,29 @@
+             assert len(_human_tests(rig)) == 1
+             assert len([e for e in rig.journal.replay() if type(e.record) is AiDispatchRecord]) == 1
+             assert not any(type(e.record) is AiCallRecord for e in rig.journal.replay())
+-
+-    asyncio.run(run())
++            completed.append((rig, pump))
++            body_completed = True
++
++    with pytest.raises(OSError, match="synthetic uncertain delivery") as raised:
++        asyncio.run(run())
++    assert body_completed
++    assert len(send_errors) == 2
++    assert send_errors[-1][0] is LinkVerb.CALL_CANCEL
++    assert raised.value is send_errors[-1][1]
++    assert raised.value.args == ("synthetic uncertain delivery",)
++    ((value, pump),) = completed
++    assert (value.runtime._closed, value.runtime._task, pump.done()) == (True, None, True)
++    closing = value.runtime._closing_task
++    assert closing is not None
++    # exception() rejects unfinished or cancelled cleanup tasks.
++    assert closing.exception() is raised.value
++    assert not any(
++        (
++            value.runtime._queue,
++            value.runtime._queued,
++            value.runtime._pending,
++            value.runtime._sessions,
++            value.runtime._outbox,
++        )
++    )
++    assert value.files._fd is None
+diff --git a/tests/unit/service/test_brain_current_status.py b/tests/unit/service/test_brain_current_status.py
+--- a/tests/unit/service/test_brain_current_status.py
++++ b/tests/unit/service/test_brain_current_status.py
+@@ -801,10 +801,12 @@
+     owned_status_files: Path,
+     monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+-    async def run() -> None:
+-        async with startup_data(
+-            tmp_path, owned_status_files, monkeypatch, cleanup_debt=True
+-        ) as value:
++    body_completed = False
++    completed: list[tuple[StartupData, LookupError]] = []
++
++    async def run() -> None:
++        nonlocal body_completed
++        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+             value.owner.notify_startup(value.session)  # No await: actual frame is still queued.
+             assert value.path.exists()
+             task = value.runtime._task
+@@ -837,8 +839,31 @@
+             assert value.runtime._status_context_failed
+             assert value.channel.sent.empty()
+             assert not value.runtime._status_completed
+-
+-    asyncio.run(run())
++            completed.append((value, primary))
++            body_completed = True
++
++    with pytest.raises(LookupError) as raised:
++        asyncio.run(run())
++    assert body_completed
++    ((value, primary),) = completed
++    assert raised.value is primary
++    closing = value.runtime._closing_task
++    assert closing is not None
++    # exception() rejects unfinished or cancelled cleanup tasks.
++    assert closing.exception() is primary
++    assert not any(
++        (
++            value.runtime._queue,
++            value.runtime._queued,
++            value.runtime._pending,
++            value.runtime._sessions,
++            value.runtime._outbox,
++        )
++    )
++    assert value.files._fd is None
++    custody = primary.__cause__
++    assert isinstance(custody, RuntimeRefusedError)
++    assert custody.code == "STATUS_CONTEXT_RETIREMENT_UNCONFIRMED"
+ 
+ 
+ def test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_probe(
+@@ -1371,8 +1396,15 @@
+     monkeypatch: pytest.MonkeyPatch,
+     cause: str,
+ ) -> None:
+-    async def run() -> None:
+-        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
++    body_completed = False
++    completed: list[tuple[StartupData, asyncio.Task[None], LookupError | None]] = []
++
++    async def run() -> None:
++        nonlocal body_completed
++        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
++            task = value.runtime._task
++            assert task is not None
++            primary: LookupError | None = None
+             if cause == "forward_unknown":
+                 started = asyncio.Event()
+                 primary = install_forward_then_raise(value, monkeypatch, started)
+@@ -1409,8 +1441,34 @@
+             assert not value.runtime._status_completed
+             with pytest.raises((RuntimeRefusedError, ValueError)):
+                 current_denial_query(value, canonical_bytes(request_body))
+-
+-    asyncio.run(run())
++            completed.append((value, task, primary))
++            body_completed = True
++
++    if cause == "forward_unknown":
++        with pytest.raises(LookupError) as raised:
++            asyncio.run(run())
++        assert body_completed
++        ((value, pump, primary),) = completed
++        assert primary is not None
++        assert raised.value is primary
++        assert (value.runtime._closed, value.runtime._task, pump.done()) == (True, None, True)
++        closing = value.runtime._closing_task
++        assert closing is not None
++        # exception() rejects unfinished or cancelled cleanup tasks.
++        assert closing.exception() is primary
++        assert not any(
++            (
++                value.runtime._queue,
++                value.runtime._queued,
++                value.runtime._pending,
++                value.runtime._sessions,
++                value.runtime._outbox,
++            )
++        )
++        assert value.files._fd is None
++    else:
++        asyncio.run(run())
++        assert body_completed
+ 
+ 
+ @pytest.mark.parametrize(
+@@ -1592,8 +1650,14 @@
+     owned_status_files: Path,
+     monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+-    async def run() -> None:
+-        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
++    body_completed = False
++    completed: list[tuple[StartupData, asyncio.Task[None], LookupError]] = []
++
++    async def run() -> None:
++        nonlocal body_completed
++        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
++            task = value.runtime._task
++            assert task is not None
+             started = asyncio.Event()
+             primary = install_forward_then_raise(value, monkeypatch, started)
+             check = await value.check()
+@@ -1611,8 +1675,29 @@
+             assert not value.runtime._status_busy(P)
+             assert len(value.owner._attempts) == 1
+             assert not value.runtime._status_completed
+-
+-    asyncio.run(run())
++            completed.append((value, task, primary))
++            body_completed = True
++
++    with pytest.raises(LookupError) as raised:
++        asyncio.run(run())
++    assert body_completed
++    ((value, pump, primary),) = completed
++    assert raised.value is primary
++    assert (value.runtime._closed, value.runtime._task, pump.done()) == (True, None, True)
++    closing = value.runtime._closing_task
++    assert closing is not None
++    # exception() rejects unfinished or cancelled cleanup tasks.
++    assert closing.exception() is primary
++    assert not any(
++        (
++            value.runtime._queue,
++            value.runtime._queued,
++            value.runtime._pending,
++            value.runtime._sessions,
++            value.runtime._outbox,
++        )
++    )
++    assert value.files._fd is None
+ 
+ 
+ def _operation_policy_for_factory(data: InstallationData, patch: pytest.MonkeyPatch) -> None:

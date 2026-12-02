@@ -1,0 +1,70 @@
+{
+ "label": "QUAL-P7-LOCALAPT-369D-SCOPE-XB",
+ "head": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+ "base": "ee940219cee5ea12b4db53dc21059188c5ebc217",
+ "leg": "B",
+ "target": "x86",
+ "source": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-failed-4d-repairs",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P7-LOCALAPT-369D-SCOPE-XB",
+ "status": "GREEN",
+ "leg_launched": true,
+ "owner_pid": 183660,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P7-LOCALAPT-369D-SCOPE-XB.json",
+ "before": {
+  "utc": "2026-12-02T07:20:11Z",
+  "head": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+  "tree": "057775fe59a4a458dc106754981890bdcb3894e6",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3027,
+  "tracked_index_sha256": "04f6e7845581e536f42388ac74296e71902ffe97fa158d47c3767780feaa6636"
+ },
+ "pregate_exit": 0,
+ "scope_plan": {
+  "raw_required": [
+   "tests/unit/boundary/test_scope_kr_rule.py",
+   "tests/unit/risk/test_inputs.py",
+   "tests/unit/risk/test_paper_guard_source.py",
+   "tests/unit/risk/test_retry_observes_fresh.py",
+   "tests/unit/scaffold/test_linux_browser_profile.py"
+  ],
+  "required": [
+   "tests/unit/boundary/test_scope_kr_rule.py",
+   "tests/unit/risk/test_inputs.py",
+   "tests/unit/risk/test_paper_guard_source.py",
+   "tests/unit/risk/test_retry_observes_fresh.py",
+   "tests/unit/scaffold/test_linux_browser_profile.py"
+  ],
+  "pregate_stdout_sha256": "cbba585b070987ac7f4105d2f56f3d91f0cda42f333a082718b623f2588d0b32",
+  "source_head": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+  "source_tree": "057775fe59a4a458dc106754981890bdcb3894e6",
+  "expanded_parents": [],
+  "excluded": [],
+  "discovery": null,
+  "x86_only_mutation_policy": []
+ },
+ "required": [
+  "tests/unit/boundary/test_scope_kr_rule.py",
+  "tests/unit/risk/test_inputs.py",
+  "tests/unit/risk/test_paper_guard_source.py",
+  "tests/unit/risk/test_retry_observes_fresh.py",
+  "tests/unit/scaffold/test_linux_browser_profile.py"
+ ],
+ "scope_platform": "x86",
+ "x86_only_mutation_policy": [],
+ "gate_exit": 0,
+ "after": {
+  "utc": "2026-12-02T07:23:24Z",
+  "head": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+  "tree": "057775fe59a4a458dc106754981890bdcb3894e6",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3027,
+  "tracked_index_sha256": "04f6e7845581e536f42388ac74296e71902ffe97fa158d47c3767780feaa6636"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P7-LOCALAPT-369D-SCOPE-XB.zip",
+ "archive_sha256": "04b83c3ad21071fa2b2562f7e07a1e3d5a72ebf3b4dcfe963a551d9c44fda796",
+ "worktree_removed": true,
+ "exit": 0
+}

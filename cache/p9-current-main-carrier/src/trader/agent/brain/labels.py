@@ -31,12 +31,15 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from trader.agent.brain.pool import PoolRefusedError, _predictions
+from trader.agent.brain.pool import _Cycle as _PoolCycle
 from trader_domain.brain_ids import MAX_INT64, label_id_of
 from trader_domain.brain_pack import EvidencePack
 from trader_domain.brain_records import (
     CycleFinishedRecord,
     CycleStartedRecord,
     CycleStartedRecordV2,
+    CycleStartedRecordV3,
     JournalEntry,
     LabelKind,
     OutcomeLabelRecord,
@@ -74,6 +77,7 @@ type SessionPort = Callable[[str, int, int], Sequence[SessionSpan]]
 _HOUR = 3600
 _FOUR_HOURS = 14400
 _FINAL = frozenset({LabelStatus.RESOLVED, LabelStatus.VOID, LabelStatus.EXCLUDED_LATE})
+type _PolicyStart = CycleStartedRecordV2 | CycleStartedRecordV3
 
 
 class LabelRefusedError(RuntimeError):
@@ -95,7 +99,7 @@ class LabelRun:
 
 @dataclass(frozen=True, slots=True)
 class _Cycle:
-    start: CycleStartedRecordV2
+    start: _PolicyStart
     predictions: tuple[PredictionRecord, ...]
 
 
@@ -106,7 +110,7 @@ def _whole(value: object, code: str) -> int:
 
 
 def _listed(
-    recorded: list[PredictionRecord], start: CycleStartedRecordV2, finish: CycleFinishedRecord
+    recorded: list[PredictionRecord], start: _PolicyStart, finish: CycleFinishedRecord
 ) -> tuple[PredictionRecord, ...]:
     """The cycle's PREDICTION rows that its FINISHED record lists, by prediction id."""
     rows = [row for row in recorded if row.prediction_id in finish.prediction_ids]
@@ -117,8 +121,10 @@ def _listed(
     return tuple(sorted(rows, key=lambda row: row.prediction_id))
 
 
-def _cycles(entries: tuple[JournalEntry, ...]) -> tuple[_Cycle, ...]:
-    """Every closed START/v2 cycle: one START, one FINISHED bound to it, in journal order."""
+def _cycles(  # noqa: C901 -- Preserve legacy selection and add one explicit recorded v3 path.
+    entries: tuple[JournalEntry, ...], load_pack: PackLoader
+) -> tuple[_Cycle, ...]:
+    """Closed policy cycles; v3 predictions retain their actual plan/debit/receipt binding."""
     starts: dict[str, list[tuple[int, JournalEntry]]] = {}
     ends: dict[str, list[tuple[int, JournalEntry]]] = {}
     rows: dict[str, list[PredictionRecord]] = {}
@@ -126,7 +132,7 @@ def _cycles(entries: tuple[JournalEntry, ...]) -> tuple[_Cycle, ...]:
         record = entry.record
         if type(record) is PredictionRecord:
             rows.setdefault(record.cycle_id, []).append(record)
-        elif isinstance(record, (CycleStartedRecord, CycleStartedRecordV2)):
+        elif isinstance(record, (CycleStartedRecord, CycleStartedRecordV2, CycleStartedRecordV3)):
             starts.setdefault(record.cycle_id, []).append((index, entry))
         elif isinstance(record, CycleFinishedRecord):
             ends.setdefault(record.cycle_id, []).append((index, entry))
@@ -137,7 +143,10 @@ def _cycles(entries: tuple[JournalEntry, ...]) -> tuple[_Cycle, ...]:
             continue
         (start_index, start_entry), (end_index, end_entry) = started[0], finished[0]
         start, finish = start_entry.record, end_entry.record
-        if type(start) is not CycleStartedRecordV2 or type(finish) is not CycleFinishedRecord:
+        if type(start) is not CycleStartedRecordV3:
+            if type(start) is not CycleStartedRecordV2 or type(finish) is not CycleFinishedRecord:
+                continue
+        elif type(finish) is not CycleFinishedRecord:
             continue
         if (
             start_index >= end_index
@@ -145,7 +154,25 @@ def _cycles(entries: tuple[JournalEntry, ...]) -> tuple[_Cycle, ...]:
             or finish.pack_sha256 != start.pack_sha256
         ):
             continue
-        cycles.append(_Cycle(start, _listed(rows.get(cycle_id, []), start, finish)))
+        listed = _listed(rows.get(cycle_id, []), start, finish)
+        if isinstance(start, CycleStartedRecordV3):
+            # Share the ordinary source/plan/parser kernel, including its actual
+            # exchange receipt cut. INCOMPLETE is still eligible: only the listed
+            # predictions are labelled, with no pool or trading authority.
+            source = _PoolCycle(
+                start,
+                finish,
+                end_index,
+                entries[:start_index],
+                entries[start_index + 1 : end_index],
+                _pack(start, load_pack),
+            )
+            try:
+                captured = _predictions(source)
+            except (PoolRefusedError, ValueError, TypeError):
+                raise LabelRefusedError("LABEL_PREDICTION_BINDING_REFUSED") from None
+            listed = tuple(row for row, _ in captured)
+        cycles.append(_Cycle(start, listed))
     return tuple(cycles)
 
 
@@ -175,7 +202,7 @@ def _is_this_label(existing: OutcomeLabelRecord, row: PredictionRecord, horizon_
     )
 
 
-def _pack(start: CycleStartedRecordV2, load_pack: PackLoader) -> EvidencePack:
+def _pack(start: _PolicyStart, load_pack: PackLoader) -> EvidencePack:
     """The START's original pack, revalidated and bound to it (as ``pool._cycle`` binds it)."""
     pack = load_pack(start.pack_sha256)
     if type(pack) is not EvidencePack:
@@ -278,7 +305,7 @@ def plan_labels(
     stamp = _whole(at_utc_ns, "LABEL_CLOCK_REFUSED")
     journaled = _journaled(entries)
     planned: list[tuple[str, int, OutcomeLabelRecord]] = []
-    for cycle in _cycles(entries):
+    for cycle in _cycles(entries, load_pack):
         todo: list[tuple[PredictionRecord, int]] = []
         for row in cycle.predictions:
             for horizon_s in cycle.start.horizons_s:

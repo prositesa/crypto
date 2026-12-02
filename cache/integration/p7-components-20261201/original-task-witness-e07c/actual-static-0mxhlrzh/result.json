@@ -1,0 +1,53 @@
+{
+  "source": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-outside-seven-repairs\\tests\\unit\\service\\test_paper_runtime.py",
+  "old_sha256": "eefbdb741dc9959c1c9fd9cf25c7ef0d01685e7232e9c4d7f61b1eb7e6f36ae5",
+  "new_sha256": "74b49d35b79195f83748bdd9417c533b8795f87636f908784eff2a9377416a3b",
+  "bytes": 85812,
+  "crlf": 0,
+  "owner_commit": "e07c97061ca6fa2187a756543eb56619783b6c76",
+  "owner_patch_sha256": "bfc8fbffc47c92b76ce2e7502c19b898e0b4bfea4eed756323e8a5ea18a70fd0",
+  "owner_patch_bytes": 2024,
+  "apply_check": "PASS",
+  "compile": "PASS_IN_MEMORY_ACTUAL_APPLIED_BYTES",
+  "outside_two_functions_and_import_AST": "IDENTICAL",
+  "function_proof": {
+    "test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock": "one callback only; original AST identical after removing callback",
+    "test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit": "one callback only; original AST identical after removing callback"
+  },
+  "static": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "tests\\unit\\service\\test_paper_runtime.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "tests\\unit\\service\\test_paper_runtime.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=normal",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\original-task-witness-e07c\\actual-static-0mxhlrzh\\mypy-cache",
+        "tests\\unit\\service\\test_paper_runtime.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "runtime": "UNRUN",
+  "claims": "Original Task exception witness only; not lifetime-neutral, primary preservation, cleanup repair, producer fix or historical cause proof. Callback prints original exception from actual public fixture task.",
+  "cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\original-task-witness-e07c\\actual-static-0mxhlrzh",
+  "source_only_other_paths": "No writes by this agent outside named source file and owned evidence cache."
+}

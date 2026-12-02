@@ -1,0 +1,270 @@
+{
+  "schema": "p7.native-target-authority-provenance.v1",
+  "captured_utc": "2026-12-02T07:23:14.596931Z",
+  "repository_sources": {
+    "origin_main_snapshot": {
+      "commit": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+      "authored": "2026-12-02T07:22:28+03:00",
+      "committed": "2026-12-02T07:22:28+03:00"
+    },
+    "p7_candidate": {
+      "commit": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+      "authored": "2026-12-02T09:35:17+03:00",
+      "committed": "2026-12-02T09:35:17+03:00"
+    },
+    "p6_tracked_handoff": {
+      "commit": "dd4ca28dc9a7b9d3c11dd4c43ed92ccd181ffa08",
+      "authored": "2026-12-02T10:13:02+03:00",
+      "committed": "2026-12-02T10:13:02+03:00"
+    },
+    "e4de_scoped_snapshot": {
+      "commit": "d94823d49cbade84f8676b305f2b2b53421f18f6",
+      "authored": "2026-12-01T03:53:40+03:00",
+      "committed": "2026-12-01T03:53:40+03:00"
+    }
+  },
+  "recorded_decisions_in_commit_time_order": [
+    {
+      "label": "P7-RESUME-TEST3-20261201",
+      "commit": "27656d9cb767d836f2e45087ba20a37fa55bb9f8",
+      "authored": "2026-12-01T01:30:35+03:00",
+      "committed": "2026-12-01T01:30:35+03:00",
+      "recorded_assignment": "P7 test3"
+    },
+    {
+      "label": "P8-RESUME-TEST3-20261201",
+      "commit": "b6e1fb0cdb5b2f24eeb41af41689a15ead3f0340",
+      "authored": "2026-12-01T03:21:08+03:00",
+      "committed": "2026-12-01T03:21:08+03:00",
+      "recorded_assignment": "P8 test3 when free, one job per target"
+    },
+    {
+      "label": "P7-CLOSURE-TEST2-20261201",
+      "commit": "40ae3c6307e3d7def1f289829f409ca2f9dee3d0",
+      "authored": "2026-12-01T03:39:25+03:00",
+      "committed": "2026-12-01T03:39:25+03:00",
+      "recorded_assignment": "P7 test2 for future native runs; explicitly supersedes older P7 test3"
+    },
+    {
+      "label": "Preserve Phase 8 assignment alongside Phase 7 decision",
+      "commit": "2f0833b34996fd1501b2bdd3fb633314de5909f1",
+      "authored": "2026-12-01T04:43:59+03:00",
+      "committed": "2026-12-01T04:43:59+03:00",
+      "recorded_assignment": "P7 test2 and P8 test3 coexist"
+    }
+  ],
+  "raw_repo_anchors": [
+    {
+      "source": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+      "path": "AGENTS.md",
+      "git_blob": "0a07b6eaf9d0a05f85f52a5fba7ada3a884466ac",
+      "raw_file_sha256": "ed6aa7650348d5e965157a481b55edfad1d8ba08b4a35c726525934d3f33180e",
+      "raw_file_bytes": 6670,
+      "selected_lines": [
+        10,
+        11
+      ],
+      "selected_raw_lines_sha256": "e73171936807306cc79e8a59ea384fc66ff0b15791a6fa55c82706deafa43cb8"
+    },
+    {
+      "source": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+      "path": "docs/spec/readme-answers.md",
+      "git_blob": "374f1c29969f01a7bc2e1f2c6f912adf5dd1e43d",
+      "raw_file_sha256": "f67e4158917623e698a7d12552ffb894fffb3690bde69a0e1db513d8ea7436aa",
+      "raw_file_bytes": 521429,
+      "selected_lines": [
+        2754,
+        2756
+      ],
+      "selected_raw_lines_sha256": "968b00b24cc230b6d86f9e38d09c174dd60aaed74ca1d95aaa6b4839a7eedccd"
+    },
+    {
+      "source": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+      "path": "docs/spec/readme-answers.md",
+      "git_blob": "374f1c29969f01a7bc2e1f2c6f912adf5dd1e43d",
+      "raw_file_sha256": "f67e4158917623e698a7d12552ffb894fffb3690bde69a0e1db513d8ea7436aa",
+      "raw_file_bytes": 521429,
+      "selected_lines": [
+        2758,
+        2760
+      ],
+      "selected_raw_lines_sha256": "62f572b670b6cc585297c0170a1a42d06cd6b74ba71181491b7cce84e29044ec"
+    },
+    {
+      "source": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+      "path": "docs/spec/readme-answers.md",
+      "git_blob": "374f1c29969f01a7bc2e1f2c6f912adf5dd1e43d",
+      "raw_file_sha256": "f67e4158917623e698a7d12552ffb894fffb3690bde69a0e1db513d8ea7436aa",
+      "raw_file_bytes": 521429,
+      "selected_lines": [
+        2762,
+        2764
+      ],
+      "selected_raw_lines_sha256": "d0ed3344ec95a561fe265b09487efb648c3734d9f63fb2e3ca5ac4883b84f428"
+    },
+    {
+      "source": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "git_blob": "db65308a18434642ab450aaf0c88bf010f4d9358",
+      "raw_file_sha256": "8b0e04dc0d97bb41b860f36fe9ae6d0d8e5dbf7681c0cf834567841a9a1ce00e",
+      "raw_file_bytes": 23244,
+      "selected_lines": [
+        5,
+        12
+      ],
+      "selected_raw_lines_sha256": "f7d25bba690af83bf7f5e5b78991ace653adc929a731ac5a1b0c02baff7045de"
+    },
+    {
+      "source": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+      "path": "docs/spec/operations.md",
+      "git_blob": "39cf8a693b215bd87ef68fadbc95455eea202338",
+      "raw_file_sha256": "c4dda42b8c5b0d6fae5e586411cddf63542018327b2c4f31022b0c3d47637043",
+      "raw_file_bytes": 16815,
+      "selected_lines": [
+        28,
+        29
+      ],
+      "selected_raw_lines_sha256": "244652c61433a19c14457d9d9e4758b12f7f2e0809bf46a25f2426dc846c20e0"
+    },
+    {
+      "source": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+      "path": "docs/spec/operations.md",
+      "git_blob": "39cf8a693b215bd87ef68fadbc95455eea202338",
+      "raw_file_sha256": "c4dda42b8c5b0d6fae5e586411cddf63542018327b2c4f31022b0c3d47637043",
+      "raw_file_bytes": 16815,
+      "selected_lines": [
+        43,
+        45
+      ],
+      "selected_raw_lines_sha256": "88366a56dc9c6be70c4885812f6a318bb28ab13b04af4c05624c7afc46bc0491"
+    },
+    {
+      "source": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+      "path": "docs/HANDOFF.md",
+      "git_blob": "8a885867d40ee014a3075410f2f27e736836df47",
+      "raw_file_sha256": "a8143680e7920bc10a669bbb69b0290ca370cf97c9c864eccca42ca592f46874",
+      "raw_file_bytes": 68486,
+      "selected_lines": [
+        5,
+        6
+      ],
+      "selected_raw_lines_sha256": "59704c8044dca89628f5caaa3ae54943e922e8fdaeaa0ed0f57e0a93e3d1389f"
+    },
+    {
+      "source": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+      "path": "AGENTS.md",
+      "git_blob": "0a07b6eaf9d0a05f85f52a5fba7ada3a884466ac",
+      "raw_file_sha256": "ed6aa7650348d5e965157a481b55edfad1d8ba08b4a35c726525934d3f33180e",
+      "raw_file_bytes": 6670,
+      "selected_lines": [
+        10,
+        11
+      ],
+      "selected_raw_lines_sha256": "e73171936807306cc79e8a59ea384fc66ff0b15791a6fa55c82706deafa43cb8"
+    },
+    {
+      "source": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+      "path": "docs/evidence/phase-7/closure-plan.md",
+      "git_blob": "6b7e7ac742e5b50240a76b2645e9b666203ef0a2",
+      "raw_file_sha256": "e6b13188cd64d59ddf9e65edb59836e3c790c29bedc36c08f6951174477ebcd8",
+      "raw_file_bytes": 19481,
+      "selected_lines": [
+        3,
+        8
+      ],
+      "selected_raw_lines_sha256": "6c652a079b066d1c67be568edaf3c2ab5d9e6fca21c41ade4e82a00010454d95"
+    },
+    {
+      "source": "dd4ca28dc9a7b9d3c11dd4c43ed92ccd181ffa08",
+      "path": "docs/HANDOFF.md",
+      "git_blob": "f1f6a278569cb2073a340bd143122b66cafd5dd1",
+      "raw_file_sha256": "e7e4d411e6028996025f226172f49b5b18f6354a9c5a916100bd44314f47b22b",
+      "raw_file_bytes": 79077,
+      "selected_lines": [
+        5,
+        6
+      ],
+      "selected_raw_lines_sha256": "59704c8044dca89628f5caaa3ae54943e922e8fdaeaa0ed0f57e0a93e3d1389f"
+    },
+    {
+      "source": "dd4ca28dc9a7b9d3c11dd4c43ed92ccd181ffa08",
+      "path": "docs/HANDOFF.md",
+      "git_blob": "f1f6a278569cb2073a340bd143122b66cafd5dd1",
+      "raw_file_sha256": "e7e4d411e6028996025f226172f49b5b18f6354a9c5a916100bd44314f47b22b",
+      "raw_file_bytes": 79077,
+      "selected_lines": [
+        113,
+        113
+      ],
+      "selected_raw_lines_sha256": "94f02536f0a10b4a572ce8af3e6092ed589c756f33b6063a18e352e24720909c"
+    },
+    {
+      "source": "dd4ca28dc9a7b9d3c11dd4c43ed92ccd181ffa08",
+      "path": "docs/HANDOFF.md",
+      "git_blob": "f1f6a278569cb2073a340bd143122b66cafd5dd1",
+      "raw_file_sha256": "e7e4d411e6028996025f226172f49b5b18f6354a9c5a916100bd44314f47b22b",
+      "raw_file_bytes": 79077,
+      "selected_lines": [
+        189,
+        189
+      ],
+      "selected_raw_lines_sha256": "092bb111b543ed5fadf0dc4fe8b3e28c95076b46e68613efc9eb04258cca358c"
+    },
+    {
+      "source": "d94823d49cbade84f8676b305f2b2b53421f18f6",
+      "path": "AGENTS.md",
+      "git_blob": "9440f4b213c0fe252dce62dee9589d8a8605e79f",
+      "raw_file_sha256": "c12ca7ca920d4c425fbd11aaff787a3b1a3dfe9cc39115d38b14703b6e0f3054",
+      "raw_file_bytes": 6542,
+      "selected_lines": [
+        10,
+        10
+      ],
+      "selected_raw_lines_sha256": "4618d19a240d3547ce1abf82f970fed2204959d480a416ed47fb45bfccfd43fc"
+    }
+  ],
+  "closing_plan": {
+    "path": ".cache/brain-design/PLAN.md",
+    "raw_file_sha256": "6baee418db042d2d43f8e5150b403814d165b415cbacb0383c87fbcc8f39f3f5",
+    "raw_file_bytes": 242197,
+    "historical_test3_lines": [
+      2071,
+      2073
+    ],
+    "historical_lines_sha256": "fdd977f21cad6b2d780ad3325098131f3f56e84836a5821a6538ae8d0879fe68",
+    "later_test2_lines": [
+      2075,
+      2077
+    ],
+    "later_lines_sha256": "22364df71338b7cbb8fff276f011a2262d695482ff124cadbcd1e3e7ba515560"
+  },
+  "scoped_snapshot_provenance": {
+    "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO",
+    "branch": "cursor/resolve-rule-conflicts-39bc",
+    "head": "d94823d49cbade84f8676b305f2b2b53421f18f6",
+    "rule_6_line": 10,
+    "rule_6_origin_commit": "27656d9cb767d836f2e45087ba20a37fa55bb9f8",
+    "provided_instruction_test3_line_matches_scoped_snapshot": true,
+    "scoped_checkout_matches_git_blob_after_newline_normalization": true,
+    "later_test2_decision_ancestor": false,
+    "main_snapshot_ancestor": false,
+    "test2_decision_in_scoped_readme": false
+  },
+  "memory_pointer": {
+    "path": "C:\\Users\\NSDAA\\.claude\\projects\\C--Users-NSDAA-CRYPTO\\memory\\MEMORY.md",
+    "raw_file_sha256": "bdf0dd5fb38705d67da0cf3fa5f2e9831b746765b2f4d701b258d6e46b2cbb6f",
+    "anchor_line": 1,
+    "finding": "Index delegates current status/ownership to HANDOFF and decisions to readme-answers."
+  },
+  "operational_custody": {
+    "active_P7_native_dispatch": "HOLD_PENDING_EXPLICIT_USER_CLARIFICATION",
+    "clarification": "Pending through both current owner threads.",
+    "recorded_P7_assignment_as_of_repository_snapshots": "test2",
+    "recorded_P8_assignment_as_of_repository_snapshots": "test3",
+    "new_target_decision_recorded_here": false,
+    "x86_scope": "UNCHANGED",
+    "historical_receipt_target_associations": "Preserve each original source/target binding.",
+    "coordination_limit": "Ownership rows and absence of an active writer are coordination facts. A target reassignment requires user authority."
+  },
+  "scope": "Read-only source provenance plus this cache record. No raw conversations, policy, source, docs or memory edits, Git changes, or jobs."
+}

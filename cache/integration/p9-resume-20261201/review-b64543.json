@@ -5785,5 +5785,787 @@
     "qualification": "OPEN",
     "phase_accepted": false,
     "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "management_completion_27a_originals_and_immutable_source_review": {
+    "reviewer": "/root/p9_integrated_review_successor",
+    "same_integrated_review": true,
+    "packet_before_sha256": "c5a8cd98329dfc5461e24d6f72c3324f785c529d67940482c5db6e01146226ce",
+    "status": "SOURCE_CLOSED0_CONDITIONAL_MANAGEMENT_COMPLETION_DIRECT_AND_AFFECTED_EVIDENCE_NOT_PHASE_ACCEPTANCE",
+    "source": "27a69494446d54ef053157f17734326338167c26",
+    "tree": "ab2ac1500513f83422a59b97f10650185761048e",
+    "source_subtree": "2eda3661db3052fcdd1dc767a732b315e0b538e3",
+    "workspace": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p9-management-completion-repair",
+    "exact_clean_head_at_inspection": true,
+    "actual_original_diagnostics": [
+      {
+        "label": "DIAG-P9-COMPLETION-C6C8-BEFORE-XB",
+        "source": "c6c832826e8058bf8388e1c823298332204c4a39",
+        "workflow_status": "DIAGNOSTIC_NOT_QUALIFYING",
+        "leg": "B",
+        "target": "x86",
+        "outcomes": {
+          "failed": 6,
+          "passed": 1
+        },
+        "errors": 0,
+        "skips": 0,
+        "deselected": 0,
+        "terminal_exit": 1,
+        "pytest_step_seconds": 9.9,
+        "snapshot_seconds": 76.9,
+        "archive_sha256": "32588b75ecff5f6615967781e5a8e5e3fc5e650d2740b419f845e9e4682263f9",
+        "archive_members": 6,
+        "archive_crc_and_every_raw_member_independently_verified": true,
+        "exact_clean_unchanged_before_after": true,
+        "actual_failed_nodes": [
+          "tests/unit/brain/test_management_completion_receipt.py::test_captured_native_result_keeps_original_cap_after_core_utc_step[forward]",
+          "tests/unit/brain/test_management_completion_receipt.py::test_captured_native_result_keeps_original_cap_after_core_utc_step[backward]",
+          "tests/unit/brain/test_management_completion_receipt.py::test_charged_result_utc_deadline_crossing_inside_budget_stability_allowance",
+          "tests/unit/brain/test_management_completion_receipt.py::test_pump_expiry_removes_pending_but_actual_late_result_keeps_one_durable_refusal",
+          "tests/unit/brain/test_management_completion_receipt.py::test_restart_original_export_is_a_terminal_audit_without_pending_or_recall",
+          "tests/unit/brain/test_management_completion_receipt.py::test_public_secret_after_core_utc_rollback_keeps_raw_free_actual_completion"
+        ]
+      },
+      {
+        "label": "DIAG-P9-COMPLETION-8A20-PUMP-BEFORE-XB",
+        "source": "8a205051a7db0e232b5a6db00a203e6c1e88358f",
+        "workflow_status": "DIAGNOSTIC_NOT_QUALIFYING",
+        "leg": "B",
+        "target": "x86",
+        "outcomes": {
+          "failed": 2
+        },
+        "errors": 0,
+        "skips": 0,
+        "deselected": 0,
+        "terminal_exit": 1,
+        "pytest_step_seconds": 6.1,
+        "snapshot_seconds": 79.5,
+        "archive_sha256": "7ea2f74c5f063e3d405238407a4122209c0f5847541eafdda5d3c4667561a7f3",
+        "archive_members": 6,
+        "archive_crc_and_every_raw_member_independently_verified": true,
+        "exact_clean_unchanged_before_after": true,
+        "actual_failed_nodes": [
+          "tests/unit/brain/test_management_completion_receipt.py::test_pump_retires_the_original_export_cap_while_operation_horizon_is_still_live",
+          "tests/unit/brain/test_management_completion_receipt.py::test_live_original_export_survives_utc_pump_before_receipt_inside_aal_allowance"
+        ]
+      }
+    ],
+    "measured_original_causes": "C6C8 actual6 failures/1 success: captured native-live result becomes LATE after forward UTC processing movement, backward UTC comparison drops the result, a UTC-crossing result inside existing budget stability allowance is called late, expired Pending and restart lose the actual late result identity, and rollback drops the raw-free secret completion. Unchanged-clock control alone passes. 8A20 actual2 failures: original export300 cap expires while operation600 H remains live but pump Future stays pending; conversely the UTC pump refuses an actual mono-live export inside AAL allowance. Tool step/floor findings are not additional test cases. Later unreached assertions in each failed path gain no acceptance credit.",
+    "original_test_association": {
+      "current_original_receipt_file_byte_exact_8a205051a7db0e232b5a6db00a203e6c1e88358f": true,
+      "actual_original_file_cases": 9,
+      "new_codec_cases": 21,
+      "new_io_cases": 8,
+      "case_counts_independently_derived_from_AST_parameter_lists_not_test_execution": true
+    },
+    "product_paths": [
+      "src/trader/agent/brain/runtime.py",
+      "src/trader/agent/brain/check.py",
+      "src/trader/agent/brain/management.py",
+      "src/trader/sys/service/brain_account_context.py",
+      "src/trader/sys/service/server.py",
+      "src/trader_domain/brain_invocation.py",
+      "src/trader_domain/brain_wire.py",
+      "src/trader_domain/brain_records.py"
+    ],
+    "assessment": "No concrete bounded source issue found after reading the eight-path implementation, both new test files and the exact original causal file. Source C0 is conditional on the actual original/direct and changed-boundary/importer/real safety results. This is not native custody, trading, full47/global43 or phase acceptance.",
+    "source_observations": [
+      "InvocationPublication is relocated to the neutral invocation vocabulary and re-exported as the same object. Existing wire/invocation definitions and functions are AST-exact; wire only adds the relocated exact raw-call encoder. Records modify only AiInvocationV3 and AiCallV2/V4 plus new receipt/binding helpers. Legacy None fields are exclude-ifNone, no reader/pair/version bump.",
+      "Original producer records the MANAGEMENT-only raw-call payload SHA after durable dispatch and before successful actual export/send. The physical original request/debit/invocation prefix, request/hash/scope/provider/account/model/attempt, charter, FINAL/review schema, original H/boot/namespace, immutable exported cap and exact locator/document SHA are all bound by the same management_call_export function.",
+      "Normal retained completion uses an actual same-source clock bracket and identity. Semantic checking keeps native/request/account/provider/model/result hash correlation and classifies that captured original monotonic export window rather than processing UTC. Native started<=received chronology and started>=original debit remain; host-UTC ordering is bypassed only when an actual MANAGEMENT receipt is present. Missing bracket stays UNKNOWN/refusal, never backfilled.",
+      "The missing-Pending path authenticates and freezes the original session/native tuple, actual receipt bracket and verified original prefix before its first await. It offloads one exact original export read through the existing shared executor. Existing held directories/file/mount ownership, no-follow,8192-byte bound and descriptor cleanup remain; no directory scan or new worker/store/queue is installed.",
+      "After I/O the owner replays and checks the same full original physical prefix and absence of another completion, then makes exactly one durable terminal refusal. Recovery never reconstructs semantic Parsed/READY, calls _state/_probe, republishes, debits or recalls. Secret output uses raw-freeV4. Recovered successful receipt still yields STALE if the retained semantic context is absent.",
+      "The locally retained audit task is joined through the existing shielded cleanup primitive before the listener can retire its session. Audit errors create the existing visible FRAME_REFUSED event and propagate from the direct API; caller cancellation joins loop-side completion first. Actual listener/cancel/close/error controls are present but their result is not yet associated here.",
+      "Pump pending expiry/wait uses the original native publication cap and identity for MANAGEMENT H requests; it does not renew from UTC. Historical no-H/no-receipt behavior is left on its original path. Management replay rebinds the actual receipt to the original request/debit/invocation before considering its semantic outcome."
+    ],
+    "unchanged_or_outside_scope": [
+      "Budget/journal/scanner/native/MANIFEST source and closed43-pair reader10 tables are unchanged by this source.",
+      "After exported cap expiry removes Pending, synchronous Budget can conservatively retain originalH occupation untilH; no async audit, slot-retirement proof, debt-free claim or Budget change is made here.",
+      "Pre-SUBMIT original horizon/UTC admission, ordinaryV3 lifetime, whole global Runtime/Pool/ReadViews/authority composition, actual native IMAGE/PAPER/durable financial result/restart and whole phase remain OPEN.",
+      "Original older source-specific RED/UNKNOWN results remain intact; new direct static/fixture declarations confer no Linux or native credit."
+    ],
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "cleanup_or_deletion_attempted": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "management_completion_27a_direct_green_affected_red_conditions_open": {
+    "reviewer": "/root/p9_integrated_review_successor",
+    "same_integrated_review": true,
+    "packet_before_sha256": "b626b637b3aa03c5cfd482731d475969474dbf190f653ff115f5be5eb4b79d43",
+    "status": "MANAGEMENT_COMPLETION_SOURCE_REVIEW_CONDITION_UNFULFILLED_2_AFFECTED_CAUSES_OPEN",
+    "prior_source_review_key": "management_completion_27a_originals_and_immutable_source_review",
+    "actual_diagnostics": [
+      {
+        "label": "DIAG-P9-COMPLETION-27A6-DIRECT-XB",
+        "source": "27a69494446d54ef053157f17734326338167c26",
+        "workflow_status": "DIAGNOSTIC_NOT_QUALIFYING",
+        "leg": "B",
+        "target": "x86",
+        "terminal_exit": 0,
+        "outcomes": {
+          "passed": 38
+        },
+        "errors": 0,
+        "skips": 0,
+        "deselected": 0,
+        "pytest_step_seconds": 26.6,
+        "snapshot_seconds": 33.7,
+        "archive_sha256": "a4eb6bf82b6c3b0128499bb0a5723f62ddbae8e257b62355f0e70e11e88df053",
+        "archive_members": 6,
+        "archive_crc_and_every_raw_member_independently_verified": true,
+        "exact_clean_unchanged_before_after": true,
+        "literal_scope": [
+          "tests/unit/brain/test_management_completion_receipt.py",
+          "tests/unit/brain/test_management_completion_records.py",
+          "tests/unit/brain/test_management_completion_io.py"
+        ],
+        "failed_nodes": [],
+        "owned_container_label_zero_reported_by_root": true
+      },
+      {
+        "label": "DIAG-P9-COMPLETION-27A6-CONSUMERS-XB",
+        "source": "27a69494446d54ef053157f17734326338167c26",
+        "workflow_status": "DIAGNOSTIC_NOT_QUALIFYING",
+        "leg": "B",
+        "target": "x86",
+        "terminal_exit": 1,
+        "outcomes": {
+          "failed": 2,
+          "passed": 559
+        },
+        "errors": 0,
+        "skips": 0,
+        "deselected": 0,
+        "pytest_step_seconds": 191.1,
+        "snapshot_seconds": 79.7,
+        "archive_sha256": "cbd4cb847c79a195431dff34b7e437abba63c6d6288603e4a222afa5bba09f6c",
+        "archive_members": 6,
+        "archive_crc_and_every_raw_member_independently_verified": true,
+        "exact_clean_unchanged_before_after": true,
+        "literal_scope": [
+          "tests/unit/brain/test_management_slot_publication.py",
+          "tests/unit/brain/test_management_runtime.py",
+          "tests/unit/brain/test_management_results.py",
+          "tests/unit/brain/test_management_v4_union.py",
+          "tests/unit/brain/test_runtime.py",
+          "tests/unit/brain/test_output_check.py",
+          "tests/unit/brain/test_invocation_runtime.py",
+          "tests/unit/brain/test_link_server.py",
+          "tests/unit/brain/test_records.py",
+          "tests/unit/brain/test_reader10_union.py",
+          "tests/unit/service/test_brain_account_context.py::test_raw6_matches_actual_runner_and_safebox_oracles",
+          "tests/unit/service/test_brain_account_context.py::test_hook_observes_real_fsync_and_recovered_invocation_before_return",
+          "tests/unit/service/test_brain_account_context.py::test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit",
+          "tests/unit/service/test_brain_account_context.py::test_call_publishes_closed_metadata_and_replay_preserves_original",
+          "tests/unit/service/test_brain_account_context.py::test_stale_foreign_or_changed_composite_never_publishes",
+          "tests/unit/service/test_brain_account_context.py::test_real_unsafe_existing_target_is_preserved_and_refused",
+          "tests/unit/service/test_brain_account_context.py::test_real_directory_replacement_between_write_and_publish_refuses",
+          "tests/unit/service/test_brain_account_context.py::test_actual_context_fsync_failure_latches_without_replacing_durable_identity",
+          "tests/unit/service/test_brain_account_context.py::test_identity_change_during_actual_write_is_not_published",
+          "tests/unit/service/test_brain_account_context.py::test_call_deadline_and_staging_cap_both_narrow_actual_window",
+          "tests/architecture/test_import_contracts.py",
+          "tests/architecture/test_process_boundaries.py"
+        ],
+        "failed_nodes": [
+          "tests/unit/brain/test_management_v4_union.py::test_actual_horizon_invocation_completion_and_restart_delivery_are_one_original_call[None]",
+          "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+        ],
+        "owned_container_label_zero_reported_by_root": true
+      }
+    ],
+    "actual_causes": [
+      {
+        "node": "tests/unit/brain/test_management_v4_union.py::test_actual_horizon_invocation_completion_and_restart_delivery_are_one_original_call[None]",
+        "measured_result": "STALE_RESPONSE original management receipt is unavailable; expected Parsed.",
+        "source_assessment": "The older H-positive test uses its original ManualClock fixture without the new actual read_bracket observation. The source deliberately cannot grant Parsed from a missing original receipt. Its prior assertions reached the receipt and output correlation, but later success/restart assertions were not reached. A measured fixture successor may supply the same actual-live bracket port; missing-proof negative must remain. No product clock/proof relaxation is accepted."
+      },
+      {
+        "node": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+        "measured_result": "AR-B-10 only: trader.agent.brain.runtime -> trader.config.secret_scan at line34.31 contracts KEPT;1 BROKEN.",
+        "source_assessment": "Actual inherited agent-to-config dependency violates the existing boundary; it was not repaired by the unrelated3734 Risk/service source seam. The current27a source condition remains unfulfilled. Proposed trusted output-guard injection through the existing service factory is not yet a reviewed source: preserve the same detector and hold before debit if no guard owner, with no defaultFalse/skip/allowlist or second scanner."
+      }
+    ],
+    "result_reuse_limits": "The38-case actual direct run covers original9 plus newcodec21 andIO8 under exact27a. Its success is retained on that source; affected559/2 stays RED and is not relabelled or added to38. No global/native/phase acceptance follows.",
+    "read_only_root_followups": {
+      "budget_typing_pin": "1478cd2c0e48c59d64aa237f3fb7e2765c4efdc8",
+      "budget_typing_assessment": "Adds overload/import typing only; the actual reserve implementation AST is independently exact2463/1d1b. It does not make dispatch3 accepted at runtime or repair any ordinary/global lifetime contract. Root reports strict normal mypy4PASS; reviewer executes no static/test command.",
+      "registry_pin": "377ccf4b18fbaff7b6fe50bbc49ea286e4314b65",
+      "registry_assessment": "The inspected product diff adds only PHASE_9_EXIT_NAMES=(aal_scenarios_pass,invented_decisions) and phase9 mapping to actual COMMON_EXIT_NAMES; all existing mapping entries and financial/default/LIVE behavior are retained. No passed row is manufactured. The test-onlyca9 P5 verifier association inspects whole/delta heads/trees and member/tool/review references rather than masking text. Actual Linux result association for that separate registry scope is not recorded here."
+    },
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "cleanup_or_deletion_attempted": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "phase9_registry_377_source_condition_closed_with_exact_verifier_delta": {
+    "reviewer": "/root/p9_integrated_review_successor",
+    "same_integrated_review": true,
+    "packet_before_sha256": "e66888b2196a1967ee7dc380f1e550c5e15218a549665fd088b1056ee9b29246",
+    "status": "SCOPED_PHASE9_FOUR_LINE_REGISTRY_SOURCE_CLOSED0_NOT_PHASE_OR_P5_ACCEPTANCE",
+    "source": "377ccf4b18fbaff7b6fe50bbc49ea286e4314b65",
+    "actual_delta_test_pin": "1478cd2c0e48c59d64aa237f3fb7e2765c4efdc8",
+    "actual_diagnostics": [
+      {
+        "label": "DIAG-P9-CURRENT-377C-EXIT-XB",
+        "source": "377ccf4b18fbaff7b6fe50bbc49ea286e4314b65",
+        "workflow_status": "DIAGNOSTIC_NOT_QUALIFYING",
+        "leg": "B",
+        "target": "x86",
+        "terminal_exit": 1,
+        "outcomes": {
+          "failed": 1,
+          "passed": 415
+        },
+        "errors": 0,
+        "skips": 0,
+        "deselected": 0,
+        "pytest_step_seconds": 42.8,
+        "snapshot_seconds": 79.9,
+        "archive_sha256": "dc44f35299393ab2ad70ccab0f553ee066473e4b1391e3d0d020ee91fc564282",
+        "archive_members": 6,
+        "archive_crc_and_every_raw_member_independently_verified": true,
+        "exact_clean_unchanged_before_after": true,
+        "actual_literal_scope": [
+          "tests/unit/config/test_phase9_exit_gate.py",
+          "tests/unit/config/test_posture_and_phase_gate.py",
+          "tests/unit/config/test_phase_exit_dependencies.py",
+          "tests/unit/config/test_loader_fail_closed.py",
+          "tests/unit/brain/test_provider_doc_alignment.py"
+        ],
+        "owned_container_label_zero_reported_by_root": true
+      },
+      {
+        "label": "DIAG-P9-CURRENT-1478-VERIFIER-XB",
+        "source": "1478cd2c0e48c59d64aa237f3fb7e2765c4efdc8",
+        "workflow_status": "DIAGNOSTIC_NOT_QUALIFYING",
+        "leg": "B",
+        "target": "x86",
+        "terminal_exit": 0,
+        "outcomes": {
+          "passed": 6
+        },
+        "errors": 0,
+        "skips": 0,
+        "deselected": 0,
+        "pytest_step_seconds": 3.8,
+        "snapshot_seconds": 78.5,
+        "archive_sha256": "b61c28d6b0a793ed399d485243a617cee34821f8454125bcf8fdaf4546973607",
+        "archive_members": 6,
+        "archive_crc_and_every_raw_member_independently_verified": true,
+        "exact_clean_unchanged_before_after": true,
+        "actual_literal_scope": [
+          "tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier"
+        ],
+        "owned_container_label_zero_reported_by_root": true
+      }
+    ],
+    "original_measured_cause": "The original five-file377 run is415PASS/1FAIL. The sole failure is the historical P5 verifier oracle requiring literal single final whole workflow while the actual report says original whole plus current delta receipts/collections/tools/review with no relabelled whole run. This is one test failure plus a step finding; old377 stays RED.",
+    "reviewed_test_only_delta": "P6 explicitly released only that verifier parameter node and its scope tuple. The ca9 test hunk replaces the stale phrase oracle with actual machine-readable joins: accepted FINAL_DELTA status, original/new/base heads and trees, exact current terminal/delta composition, old and new source distinction, original whole/native workflow head association, four x86/native A/B members, baseline/tools/impact/review references and current C0 source-review head/tree. Other parameters retain their checks. No P5 report/evidence bytes or gate product logic is changed.",
+    "source_condition_closed": "The actual full six-parameter verifier node passes on1478. Registry source is byte-exact377, whose other415 successes retain their own source; overlapping results are not added. The four-line phase9 registry addition therefore has no remaining bounded source concern: it uses actual COMMON_EXIT_NAMES, preserves existing entries/defaults/dependency/LIVE behavior, rejects missing/false/raw/truthy evidence and creates no passed result.",
+    "budget_typing_note": "The same1478 pin also contains the already inspected overload/import-only typing change. The reserve implementation remains AST-exact1d1b/2463 and rejects dispatch3 as before. No new runtime/ordinary/global behavior or Linux coverage is inferred from typing.",
+    "explicit_limits": [
+      "No new Phase5 acceptance, Phase6 registration/closure, current Phase9 evidence row or phase GREEN is manufactured.",
+      "This closes a narrow source condition only; current Runtime/management guard conditions, ordinary3 lifetime, global43 native/PAPER/financial/phase acceptance remain OPEN."
+    ],
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "cleanup_or_deletion_attempted": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "current_main_39ead_pure_baseline_metric_source_review": {
+    "reviewer": "/root/p9_integrated_review_successor",
+    "same_integrated_review": true,
+    "packet_before_sha256": "5f6ef367740acf10928c8b69d592e7e99ce2bdecba0aefa0592897c6486172eb",
+    "status": "SOURCE_CLOSED0_CONDITIONAL_PURE_BASELINE_MATH_AFFECTED_EVIDENCE_ONLY",
+    "source": "39ead29c4463705ea7302889421b9a3565b469e6",
+    "tree": "345dae64115c55124ddb2bc65ea72dd5ffc25083",
+    "source_subtree": "c7e26dbb572a9a674c8d5171da4e3e4154109846",
+    "base": "1478cd2c0e48c59d64aa237f3fb7e2765c4efdc8",
+    "exact_clean_head_at_inspection": true,
+    "product_paths": [
+      "src/trader_domain/brain_baselines.py",
+      "src/trader_domain/brain_baseline_state.py",
+      "src/trader_domain/brain_scoring.py"
+    ],
+    "exact_reuse_checks": {
+      "helper_commit": "b037757ebddace478d966c799d09178fc4059ece",
+      "three_product_and_one_test_blobs_byte_exact_helper": true,
+      "pure_brain_baselines_and_test_byte_exact_862116933521b96bf5e835d3166fdc7d41069187": true,
+      "baseline_state_module_test_byte_exact_4b1151c9b293a4017a59763b10183a346857d28a": true,
+      "ForecastMetrics_forecast_metrics_cell_score_AST_exact_4b11": true
+    },
+    "independent_old_scoring_preservation": {
+      "named_top_level_nodes_before": 61,
+      "named_top_level_nodes_unchanged": 60,
+      "sole_changed_old_node": "cell_score",
+      "named_nodes_including_class_members_and_fields_before": 144,
+      "including_class_members_and_fields_unchanged": 143,
+      "old_nodes_removed": [],
+      "old_CellScore_model_counters_fields_defaults_exact": true,
+      "note": "These are the reviewer actual AST enumerations, not an unverified87-node count. Every other compared old node remains exact; only cell_score extracts its existing metric arithmetic."
+    },
+    "assessment": "No new concrete bounded source concern. The donor pure algorithms/test and bounded scalar baseline-state codecs are unchanged from already inspected source. ForecastMetrics contains only provider-free B3 arithmetic; forecast_metrics retains the exact existing point-in-time _rows/skills/HAC/Brier/logloss/calibration/hit math, and cell_score retains original counters, availability and identity envelope around those same values. No fake provider, availability, abstention, AAL/health/vote/PnL identity is generated for code baselines.",
+    "conditions_and_scope": [
+      "Actual four-selector current-main pure/math affected evidence remains required: fulltest_baselines, fulltest_scoring, the selected snapshot-order property and actual cadence/half-life consumer node. No diagnostic terminal for39ead is associated here yet.",
+      "The actual old11 score classes, counters and default/canonical envelopes remain exact. Historical donor results retain their own source and cannot become current-main qualification by byte equality alone.",
+      "This patch adds no sourcefactory/production capture/label pipeline, records/Runtime/Pool/Daily writer, settings or new calibration parameter. WholeB3/weights/market-PIT/PAPER authority, global47/43 composition and native/financial/phase acceptance stay OPEN.",
+      "Root normal-import typing predecessor is the already inspected1478 overload-only fix; no runtime body changes or type skips/casts are attributed to this pure patch."
+    ],
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "cleanup_or_deletion_attempted": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "current_main_39ead_pure_baseline_metric_condition_closed": {
+    "reviewer": "/root/p9_integrated_review_successor",
+    "same_integrated_review": true,
+    "packet_before_sha256": "71ebd0583ea2b639eb1a71389746c62f988accc9af4e4da9fd31cd08db305796",
+    "status": "SCOPED_PURE_BASELINE_METRIC_SOURCE_CLOSED0_NOT_PRODUCTION_OR_PHASE_ACCEPTANCE",
+    "prior_source_review_key": "current_main_39ead_pure_baseline_metric_source_review",
+    "actual_diagnostic": {
+      "label": "DIAG-P9-CURRENT-39EA-BASELINE-XB",
+      "source": "39ead29c4463705ea7302889421b9a3565b469e6",
+      "workflow_status": "DIAGNOSTIC_NOT_QUALIFYING",
+      "leg": "B",
+      "target": "x86",
+      "terminal_exit": 0,
+      "outcomes": {
+        "passed": 87
+      },
+      "errors": 0,
+      "skips": 0,
+      "deselected": 0,
+      "pytest_step_seconds": 9.2,
+      "snapshot_seconds": 72.6,
+      "archive_sha256": "9b622080889e39224b2ad5623a818671a034ffe4a4ccb5e409dfb13e98971110",
+      "archive_members": 6,
+      "archive_crc_and_every_raw_member_independently_verified": true,
+      "exact_clean_unchanged_before_after": true,
+      "actual_literal_scope": [
+        "tests/unit/brain/test_baselines.py",
+        "tests/unit/brain/test_scoring.py",
+        "tests/unit/brain/test_scoring_properties.py::test_a_snapshot_is_the_same_bytes_in_any_order",
+        "tests/unit/brain/test_calibration_eval.py::test_the_callers_cadence_and_half_life_reach_every_score"
+      ],
+      "owned_container_label_zero_reported_by_root": true
+    },
+    "assessment": "The immutable39ead source condition closes on the actual four-selector current-main run: unchanged pure baseline donor tests, original scoring/canonical counters, snapshot order property and original cadence/half-life consumer pass. Donor evidence remains source-specific; no overlapping count is added or rewritten.",
+    "explicit_remaining_limits": [
+      "Production baseline capture/sourcefactory/label-PIT/records/Daily/Pool composition is outside this pure patch and remains OPEN.",
+      "This is not wholeB3/weights, Runtime/global47/43, native IMAGE/PAPER/durable financial restart or phase acceptance.",
+      "Management completion guard/source condition from27a559/2 remains unfulfilled pending its actual successor."
+    ],
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "cleanup_or_deletion_attempted": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "current_main_7a_hub_read_composition_closed_and_466_baseline_codec_review": {
+    "reviewer": "/root/p9_integrated_review_successor",
+    "same_integrated_review": true,
+    "packet_before_sha256": "16182d19d5a3fa2cdcc0c4c48d0ee69dc99eabb72b7c626d746a38f31ba1f254",
+    "hub_composition": {
+      "status": "SCOPED_CURRENT_MAIN_HUB_READ_SOURCE_CLOSED0",
+      "source": "7a329da6d856e4e99cfbedb439d89c3259c226b8",
+      "tree": "d64553a9ab87bfd54a31ee943d905d97b6d40483",
+      "actual_parent": "106a94f47f5a472b2d9f8c8416d0cbd25fb9ede6",
+      "source_and_test_blobs_byte_exact_a0edae046eb05f9888d54d5fd9d505cf0cede59c": true,
+      "source_blob": "b1f45c75b1db6b0d59116758c158e18df178c30e",
+      "test_blob": "0e166aad8333ea286661cbda046e63b74e1cb8e6",
+      "test_sha256": "c038ee52974547769bdb7e595ac9f5aaf5b05d51303a5b4eb2396124a35e4ff3",
+      "all58_previous_MarketHub_method_ASTs_unchanged": true,
+      "assessment": "Only the two existing donor label-read ports and imports are added. The same metered REST adapter, symbol tracker, original end/strict limit, parsed closed1m page and original Hub clock are reused; no new store/cache/clock/source publication is created. Schedule port returns the same owned keeper schedule/monotonic observation or absence. This composition proves read compatibility, not actual historical source availability, full schedule coverage or native publication.",
+      "actual_diagnostic": {
+        "label": "DIAG-P9-CURRENT-7A32-MARKET-LABEL-XB",
+        "source": "7a329da6d856e4e99cfbedb439d89c3259c226b8",
+        "workflow_status": "DIAGNOSTIC_NOT_QUALIFYING",
+        "leg": "B",
+        "target": "x86",
+        "terminal_exit": 0,
+        "outcomes": {
+          "passed": 53
+        },
+        "errors": 0,
+        "skips": 0,
+        "deselected": 0,
+        "pytest_step_seconds": 16.0,
+        "snapshot_seconds": 75.6,
+        "archive_sha256": "b96423971e3e7d877e64a450de72db5ca6f094763f6b6424017875861e614665",
+        "archive_members": 6,
+        "archive_crc_and_every_raw_member_independently_verified": true,
+        "exact_clean_unchanged_before_after": true,
+        "literal_scope": [
+          "tests/unit/marketdata/test_label_klines_snapshot.py",
+          "tests/unit/marketdata/test_hub_api.py",
+          "tests/unit/marketdata/test_restmeter.py"
+        ],
+        "owned_container_label_zero_reported_by_root": true
+      }
+    },
+    "baseline_codec_source": {
+      "status": "SOURCE_CLOSED0_CONDITIONAL_BASELINE_CODEC_AFFECTED_EVIDENCE_NOT_GLOBAL47",
+      "isolated_source": "88bbc83d579006089efe9e163d0ef7060abf719a",
+      "isolated_tree": "2e85d3062d63155c70f26dd0fd3be844b773dfa9",
+      "actual_receiver": "466c294867877db7afe2ed54e5ed2acd0bbd53b3",
+      "receiver_tree": "f338f825836390944f0571fa6e52768ec1d99a17",
+      "four_receiver_blobs_byte_exact_isolated_source": true,
+      "paths": [
+        "src/trader_domain/brain_records.py",
+        "tests/unit/brain/baseline_builders.py",
+        "tests/unit/brain/record_builders.py",
+        "tests/unit/brain/test_baseline_records.py"
+      ],
+      "old_record_class_and_function_nodes": 106,
+      "old_nodes_AST_unchanged": 105,
+      "sole_changed_old_node": "RecordKind additive four members",
+      "old_nodes_removed": [],
+      "six_new_baseline_record_and_helper_classes_AST_exact_4b1151c9": true,
+      "actual_direct_cases_from_AST": 22,
+      "assessment": "No concrete bounded semantic source finding. The four new version1 baseline kind/model entries are additive to the existing43 exact native pairs, yielding47 pairs/32kinds under reader10 without reader11 or changing any old model. RECORD_PAIRS/capability computation remains the original code; the four new entries flow through it. Strict scalar baseline models retain original pack/ref/hash/cut/witness/target/evidence/source/metric bindings. These codec samples explicitly grant no producer, publication, history/PIT or native trading authority.",
+      "shared_fixture_assessment": "Existing sample construction is preserved, with only one new helper import and append of four new closed CODEC samples. The helper does not replace old samples or manufacture an old Decision/dispatch. New direct controls cover previous43 retention plus4, exact canonical line and JSON roundtrip,16external invalid version/bool/float/extra cases, and actual native journal checkpoint/count/hash/reopen preservation.",
+      "nonblocking_text_followup": "src/trader_domain/brain_records.py:3165 still says Revision10 is the explicit43-pair union; update to describe47 only after frozen466 terminal. Previous43 in the new test is intentional old/new association and remains. No codec/test rerun is implied for prose-only correction.",
+      "conditions": [
+        "Actual receiver466 direct/affected/shared-sample-importer diagnostic results are not associated here yet.",
+        "When the separate27a receipt/guard successor is composed later, preserve its optional receipt/payload fields and bindings; this exact466 assembly does not contain or replace that future hunk.",
+        "Global47 consumers, production baseline Source/label/model/score availability and ordinary timing/HB/Runtime writer closure remain OPEN."
+      ]
+    },
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "cleanup_or_deletion_attempted": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "current_main_466_additive_baseline_codec_condition_closed": {
+    "reviewer": "/root/p9_integrated_review_successor",
+    "same_integrated_review": true,
+    "packet_before_sha256": "fe8e1b805d2aaf2140e7f64a41c8e098dd267e8addfb9e48fca6267011476752",
+    "status": "SCOPED_ADDITIVE_BASELINE_CODEC_SOURCE_CLOSED0_NOT_GLOBAL47_ACCEPTANCE",
+    "prior_source_review_key": "current_main_7a_hub_read_composition_closed_and_466_baseline_codec_review",
+    "actual_diagnostic": {
+      "label": "DIAG-P9-CURRENT-466C-BASELINE-RECORDS-XB",
+      "source": "466c294867877db7afe2ed54e5ed2acd0bbd53b3",
+      "workflow_status": "DIAGNOSTIC_NOT_QUALIFYING",
+      "leg": "B",
+      "target": "x86",
+      "terminal_exit": 0,
+      "outcomes": {
+        "passed": 224
+      },
+      "errors": 0,
+      "skips": 0,
+      "deselected": 0,
+      "pytest_step_seconds": 10.0,
+      "snapshot_seconds": 29.8,
+      "archive_sha256": "ccee61f81667fea241ce7dd35b79507acf390308c3f09fe96ea870e2663e896d",
+      "archive_members": 6,
+      "archive_crc_and_every_raw_member_independently_verified": true,
+      "exact_clean_unchanged_before_after": true,
+      "literal_scope": [
+        "tests/unit/brain/test_baseline_records.py",
+        "tests/unit/brain/test_records.py",
+        "tests/unit/brain/test_record_v2.py",
+        "tests/unit/brain/test_journal.py"
+      ],
+      "owned_container_label_zero_reported_by_root": true
+    },
+    "assessment": "The actual four-file receiver run closes the narrow additive codec condition: new22 direct external JSON/roundtrip/checkpoint/reopen cases plus original record/recordV2/journal compatibility pass under exact466. Reader10 now holds the old43 plus four baseline version1 pairs, without losing any old class or pair. No overlapping result is added or earlier source relabelled.",
+    "nonblocking_prose": "The previously identified source docstring line3165 may be corrected43to47 after terminal with unchanged codec behavior. Previous43 in the new test remains intentional.",
+    "limits": [
+      "New scalar codec fixtures confer no production source lineage/publication/model/score/PIT or native trading authority.",
+      "Global47 consumer/writer composition, ordinary timing/Runtime/HB/receipt guard integration, whole PAPER/durable restart/financial/phase acceptance remain OPEN."
+    ],
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "cleanup_or_deletion_attempted": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "current_main_ed090_c5d5_h15_exact_destination_source_review": {
+    "reviewer": "/root/p9_integrated_review_successor",
+    "same_integrated_review": true,
+    "packet_before_sha256": "e05e8c2ae2c31a748b29176ffa8b0a72659344a3555e46260652ecf06896bcf2",
+    "status": "SOURCE_CLOSED0_CONDITIONAL_H15_DECLARED_SETTINGS_AND_V3_STORAGE_NOT_RUNTIME_ACTIVATION",
+    "helper_source": "501780c543e8e255e89a22a68affd85d72a00461",
+    "content_destination": "ed0904c86665b5116f8dccccbf132de80c571827",
+    "destination_tree": "1c9ab776ebc306f471d2875b0353657e5a65c536",
+    "actual_diagnostic_pin": "c5d50a45d909c1259ad1db044be47c1370a6c85b",
+    "diagnostic_pin_tree": "dbcd35450c8179fe95998ad5d7097704db25a51d",
+    "exact_clean_head_at_inspection": true,
+    "content_paths": [
+      "config/settings/defaults.export.toml",
+      "src/trader/config/brain_keys.py",
+      "src/trader/sys/service/brain_admin.py",
+      "src/trader_domain/brain_adminwire.py",
+      "tests/unit/brain/test_admin.py",
+      "tests/unit/brain/test_h_settings.py",
+      "tests/unit/brain/test_h_weight_settings.py",
+      "tests/unit/config/test_brain_keys.py",
+      "tests/unit/config/test_properties.py",
+      "tests/unit/service/test_brain_account_context.py"
+    ],
+    "all10_content_blobs_byte_exact_helper_and_ed_to_c5": true,
+    "actual_product_scope": [
+      "config/settings/defaults.export.toml",
+      "src/trader/config/brain_keys.py",
+      "src/trader/sys/service/brain_admin.py",
+      "src/trader_domain/brain_adminwire.py"
+    ],
+    "current_main_preservation": "No old function/class/method node is removed. Original brain-key factory behavior is retained with an optional source-label parameter. The admin changes are confined to intended strict value serialization, explicit revision scopes/digests/document selection/publication and reply metadata. Old _DocumentV1/_DocumentV2 and every unrelated admin/account/custody/action method remain AST-exact. Private wire changes only reader revision and AdminState storage/settings metadata literals/default; old V2 reply default remains2.",
+    "assessment": "No concrete bounded source concern in the immutable destination. Source C0 conditional on actual current-main14-selector failed/affected/importer/golden/storage safety results. The patch registers15 existing declared HUMAN H choices and proposed defaults with AI reach NEVER; it does not implement or activate SINGLE/MULTI kernels, routing or a Runtime deadline.",
+    "critical_contracts": [
+      "Decimal is accepted as existing plain decimal transport text, validated through the registry, retained natively as Decimal, and serialized back to canonical plain text through decimal_text; no float, exponent, NaN or Infinity coercion is introduced. Enum modes retain their exact declared values.",
+      "Revision1 and revision2 allowed scopes and base digests are frozen separately from new revision3. Old documents load with their original strict models, base digest and journal_base_revision; read/status/restart never publishes or rewrites their original file/prefix. The first actual explicit HUMAN write appends the existing BRAIN_ADMIN event first, then publishes/fsyncs V3 using the current expanded digest while retaining the original journal base revision. Old hash-chain history is not reconstructed under the expanded scope.",
+      "Existing before/after journal/settings hash binding, generation, file identity/flock/mode/size limits, durable publication failure latching, runtime busy/admission precheck and account/terms ownership remain. No new financial key, provider/model default/activation, credential input, native or Runtime source is changed.",
+      "The private V1/V2 codecs/outer version remain. New current reply may describe storage3/settings3; historical V2 default settings_revision2 and canonical old replies remain readable. Tests retain original v1/v2 file bytes and prefix-before-write assertions and add actual HUMAN V3 upgrade/reopen plus invalid/no-effect controls.",
+      "No foreign P7 canary or Portal whole module is copied. Current helper/destination contains no PortalSettingsIdentity module; any later typed consumer integration still needs its actual metadata compatibility and receives no credit here.",
+      "150/210 ordinary episode values and other H defaults remain explicitly proposed configuration defaults to calibrate. They do not prove measured router timings, change MANAGE original horizon/deadline or confer native readiness."
+    ],
+    "prose_only_successor": "ed\u2192c5 source differs only by correcting reader10 prose43to47 and naming the four baseline records. All H15 content is byte-exact; no codec behavior or test body changed. The prior actual466 codec condition and old43 association stay preserved.",
+    "conditions_and_limits": [
+      "Actual DIAG-P9-CURRENT-C5D5-H15-XB14-selector result/archive is not yet associated; no GREEN may be inferred from reported static checks alone.",
+      "Actual H15 Runtime/ensemble/routing/weights consumers, ordinary timing calibration, current completion guard, global47 composition, native IMAGE/PAPER/financial/phase acceptance remain OPEN."
+    ],
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "cleanup_or_deletion_attempted": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "management_592f_existing_output_guard_port_source_review": {
+    "reviewer": "/root/p9_integrated_review_successor",
+    "same_integrated_review": true,
+    "packet_before_sha256": "cb3048eac90a428b6ce5c5928cad7788d05ef4f8d4958109dad19febe517b5f9",
+    "status": "SOURCE_CLOSED0_CONDITIONAL_GUARD_FOCUSED_AND_CONSTRUCTOR_AFFECTED_EVIDENCE",
+    "source": "592f181d3dc2b28396e9a2f923db17adb59a0d76",
+    "tree": "16362e57852cef876473057add05502a8c7a503a",
+    "source_subtree": "0d48f308b4e8a15580ead9e51d483be00a93ec21",
+    "base": "27a69494446d54ef053157f17734326338167c26",
+    "workspace": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p9-management-output-guard-repair",
+    "exact_clean_head_at_inspection": true,
+    "product_paths": [
+      "src/trader/agent/brain/runtime.py",
+      "src/trader/sys/service/brain.py"
+    ],
+    "assessment": "No concrete bounded source issue in exact27a\u2192592f. This removes the measured inherited agent\u2192config import by supplying the same existing output detector through the real service factory. It adds no detector/default-clean result/allowlist/second health or availability owner. The management completion condition remains conditional until actual focused and constructor/importer safety evidence closes both27a affected causes.",
+    "actual_port_and_lifetime_review": [
+      "BrainRuntime has one optional Callable[str,bool] composition port. None is explicit OUTPUT_GUARD_UNAVAILABLE. Management submission checks it before writing the original review, ordinary submit checks before queue/plan, preparation rechecks before debit, and receive/recovered audit check before completion persistence. Missing composition cannot admit a provider call or create a review/queue/debit.",
+      "The callback uses exactly the existing brain_output_has_secret from the actual production_brain factory, not a copied scanner or generic prompt detector. Runtime imports no config implementation. Callable validation is normal port input validation, not a defining-origin/census/self-tamper fence.",
+      "Only actualbool verdict is accepted. A raised error or nonbool result propagates before raw/diagnostic/result append; original debit and retained Pending/uncertainty remain, with no refund or recall. Missing recovered owner refuses before original export I/O; a broken recovered guard after the existing read still appends no output.",
+      "Normal and recovered receive keep the same original authenticated native result, output/native-result hashes and request/debit/publication receipt. True detector result follows the existing raw-freeV4 path; false follows the same original semantic path. No output hash/text, immutable receipt cap, cancellation join, prefix recheck or native chronology is rewritten by the port.",
+      "All three38-case direct-test files are byte-exact27a. Actual records/scanner/Budget/journal/wire/server source is byte-exact27a. The separate released close/typing fixture corrections preserve their assertions; the old V4 positive supplies the same actual live-read bracket fixture instead of inventing a receipt or relaxing the missing-proof negative."
+    ],
+    "independent_test_impact_census": {
+      "BrainRuntime_constructor_injections": 17,
+      "test_paths": 13,
+      "note": "Counts are reviewer AST-derived actual call keyword additions, not prefilled assumptions.",
+      "injection_map": {
+        "tests/unit/brain/test_account_context_cleanup.py": 1,
+        "tests/unit/brain/test_account_operation_current_rpc.py": 1,
+        "tests/unit/brain/test_admin.py": 2,
+        "tests/unit/brain/test_async_charter_admission.py": 1,
+        "tests/unit/brain/test_canary_verdict_runtime.py": 1,
+        "tests/unit/brain/test_invocation_runtime.py": 2,
+        "tests/unit/brain/test_management_runtime.py": 1,
+        "tests/unit/brain/test_runtime.py": 2,
+        "tests/unit/service/canary_status_fixture.py": 1,
+        "tests/unit/service/test_brain_account_status_transport.py": 1,
+        "tests/unit/service/test_brain_canary_schedule.py": 1,
+        "tests/unit/service/test_brain_current_status.py": 1,
+        "tests/unit/service/test_brain_installation_refresh.py": 2
+      },
+      "new_guard_cases": 11,
+      "new_guard_case_scope": "missing owner probe/entry/management; noncallable owner; real detector probe/plain and raw-free synthetic refusal; retained raised/nonbool failure preserving debit; recovered missing/raised/nonbool with no raw persistence or recall."
+    },
+    "conditions_and_limits": [
+      "No actual592f Linux run is associated here yet. Required focused delta is old38 plus new11, failed V4 positive, full real architecture boundary and released close/cancel node; additional actual constructor-impact scope must also pass. First direct success alone cannot close the complete condition.",
+      "The parent27a559/2 remains RED. Its missing-bracket positive and agent\u2192config boundary must both be repaired under the successor source;31 other kept contracts and old successes retain their source-specific association.",
+      "592f is an isolated completion/guard source. Its later actual current-main47/H15 destination must preserve the existing current-main contracts and receive only bounded hunks; no accepted assembly/global47/ordinary3/native/PAPER/financial/phase credit follows here."
+    ],
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "cleanup_or_deletion_attempted": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "current_main_c5d5_h15_condition_closed_and_guard_immutable_impact_association": {
+    "reviewer": "/root/p9_integrated_review_successor",
+    "same_integrated_review": true,
+    "packet_before_sha256": "1d8bf65d5b7c5f4c68285bff25f43235963891868e68d03de4e7fdbba8e5ce9c",
+    "status": "SCOPED_H15_SOURCE_CONDITION_CLOSED0_GUARD_CONDITIONS_STILL_PENDING",
+    "prior_source_review_key": "current_main_ed090_c5d5_h15_exact_destination_source_review",
+    "actual_diagnostic": {
+      "label": "DIAG-P9-CURRENT-C5D5-H15-XB",
+      "source": "c5d50a45d909c1259ad1db044be47c1370a6c85b",
+      "workflow_status": "DIAGNOSTIC_NOT_QUALIFYING",
+      "leg": "B",
+      "target": "x86",
+      "terminal_exit": 0,
+      "outcomes": {
+        "passed": 899
+      },
+      "errors": 0,
+      "skips": 0,
+      "deselected": 0,
+      "pytest_step_seconds": 172.0,
+      "snapshot_seconds": 60.2,
+      "archive_sha256": "6daa573e6d38202e064406d0e12f78635e378952b2ada314fd4eaa88371aaa76",
+      "archive_members": 6,
+      "archive_crc_and_every_raw_member_independently_verified": true,
+      "exact_clean_unchanged_before_after": true,
+      "literal_scope": [
+        "tests/unit/brain/test_h_settings.py",
+        "tests/unit/brain/test_h_weight_settings.py",
+        "tests/unit/brain/test_admin.py",
+        "tests/unit/brain/test_adminwire.py",
+        "tests/unit/config/test_brain_keys.py",
+        "tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys",
+        "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type",
+        "tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row",
+        "tests/unit/config/test_defaults.py::test_every_key_with_a_default_appears_in_the_settings",
+        "tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry",
+        "tests/unit/config/test_export_and_scan.py::test_the_example_holds_no_secret_shaped_text",
+        "tests/unit/config/test_export_and_scan.py::test_the_example_is_ascii_with_lf_line_ends",
+        "tests/unit/service/test_brain_account_context.py::test_raw6_matches_actual_runner_and_safebox_oracles",
+        "tests/architecture/test_import_contracts.py"
+      ],
+      "owned_container_label_zero_reported_by_root": true
+    },
+    "assessment": "Actual fourteen-selector current-main evidence closes the narrow H15 declared settings/storage condition: HUMAN-only bounds/Decimal text, original V1/V2 codec defaults and read-without-rewrite/history digests, explicit V3 HUMAN publication/reopen, actual defaults/export/type registry and architecture pass on exactc5. The ed content is unchanged; source prose43to47 is the already inspected nonbehavioral successor. No earlier evidence is added or relabelled.",
+    "guard_impact_proposal_association": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p9-management-20261201\\completion-output-guard-592f-source.json",
+      "sha256": "61861d0ddecfd15a496e29e3117346d55c35cbffc1464fbb20892f1b3c480dcb",
+      "source": "592f181d3dc2b28396e9a2f923db17adb59a0d76",
+      "tree": "16362e57852cef876473057add05502a8c7a503a",
+      "status": "SOURCE_READY_STATIC_ONLY_NOT_QUALIFIED",
+      "actual_constructor_count": 17,
+      "actual_positive_selectors": 16,
+      "additional_safety_selectors": 9,
+      "assessment": "Immutable artifact matches the source/reviewer17-site13-path inspection and names concrete existing constructor consumers and real factory/native encoder/semantic/cancel safety controls. It is a source/impact proposal, not a second review stream or Linux acceptance. Root separates already covered directV4/architecture/guard/IO/cancel selectors from the later constructor leg to avoid duplicate credit. No actual592f terminal is associated here yet."
+    },
+    "explicit_remaining_limits": [
+      "H15 registration does not implement or activate Runtime/ensemble/routing/weights kernels.150/210 and other proposed defaults remain uncalibrated and do not change MANAGE cap.",
+      "Management27a559/2 remains RED under its source;592f guard focused and constructor-leg results and later exact current-main assembly still required.",
+      "Production baseline Source/PIT, ordinary/global47/43 consumers, native IMAGE/PAPER/durable financial result/restart and whole-phase acceptance remain OPEN."
+    ],
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "cleanup_or_deletion_attempted": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "management_592f_guard_and_completion_scoped_conditions_closed": {
+    "reviewer": "/root/p9_integrated_review_successor",
+    "same_integrated_review": true,
+    "packet_before_sha256": "bd94d42931209578a8e1cfbeb9929775a89894c5bb99516d490a77be46c45b1e",
+    "status": "SCOPED_MANAGEMENT_COMPLETION_AND_OUTPUT_GUARD_SOURCE_CLOSED0_NOT_DESTINATION_OR_NATIVE_ACCEPTANCE",
+    "source": "592f181d3dc2b28396e9a2f923db17adb59a0d76",
+    "tree": "16362e57852cef876473057add05502a8c7a503a",
+    "prior_source_review_keys": [
+      "management_completion_27a_originals_and_immutable_source_review",
+      "management_592f_existing_output_guard_port_source_review"
+    ],
+    "actual_diagnostics": [
+      {
+        "label": "DIAG-P9-COMPLETION-592F-GUARD-DIRECT-XB",
+        "source": "592f181d3dc2b28396e9a2f923db17adb59a0d76",
+        "workflow_status": "DIAGNOSTIC_NOT_QUALIFYING",
+        "leg": "B",
+        "target": "x86",
+        "terminal_exit": 0,
+        "outcomes": {
+          "passed": 296
+        },
+        "errors": 0,
+        "skips": 0,
+        "deselected": 0,
+        "pytest_step_seconds": 138.5,
+        "snapshot_seconds": 81.7,
+        "archive_sha256": "6aea234fb8167b1b300a8bd02f7a32b9efd0afe4c820aeb0b58ca1d5492003f6",
+        "archive_members": 6,
+        "archive_crc_and_every_raw_member_independently_verified": true,
+        "exact_clean_unchanged_before_after": true,
+        "literal_scope": [
+          "tests/unit/brain/test_output_guard_port.py",
+          "tests/unit/brain/test_management_v4_union.py",
+          "tests/unit/brain/test_management_completion_records.py",
+          "tests/unit/brain/test_management_completion_receipt.py",
+          "tests/unit/brain/test_management_completion_io.py",
+          "tests/architecture/test_import_contracts.py",
+          "tests/unit/adapters/binance/test_recon_reads.py::test_cancel_after_frame_retains_reply_and_native_close"
+        ],
+        "owned_container_label_zero_reported_by_root": true
+      },
+      {
+        "label": "DIAG-P9-COMPLETION-592F-CONSTRUCTORS-XB",
+        "source": "592f181d3dc2b28396e9a2f923db17adb59a0d76",
+        "workflow_status": "DIAGNOSTIC_NOT_QUALIFYING",
+        "leg": "B",
+        "target": "x86",
+        "terminal_exit": 0,
+        "outcomes": {
+          "passed": 21
+        },
+        "errors": 0,
+        "skips": 0,
+        "deselected": 0,
+        "pytest_step_seconds": 25.0,
+        "snapshot_seconds": 33.2,
+        "archive_sha256": "fa4d8eb252f2ff2b08b0d57f97d4cc3053c6579f08dc25677d8be57699e92982",
+        "archive_members": 6,
+        "archive_crc_and_every_raw_member_independently_verified": true,
+        "exact_clean_unchanged_before_after": true,
+        "literal_scope": [
+          "tests/unit/brain/test_account_context_cleanup.py::test_existing_provider_cleanup_survives_another_provider_retirement_debt",
+          "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_closed_journal_reopen_and_fresh_core_owner_reconstruct_original_unknown_history",
+          "tests/unit/brain/test_admin.py::test_journal_fsync_precedes_private_materialization_and_runtime_effect_and_reopens",
+          "tests/unit/brain/test_async_charter_admission.py::test_pending_read_has_no_debit_or_send_and_does_not_block_the_loop",
+          "tests/unit/brain/test_canary_verdict_runtime.py::test_durable_accepted_history_never_restores_a_fresh_runtime_status_or_canary",
+          "tests/unit/brain/test_invocation_runtime.py::test_production_context_is_fsynced_before_send_and_keeps_budget_rules",
+          "tests/unit/brain/test_invocation_runtime.py::test_bound_runtime_refuses_missing_explicit_intent_before_any_debit",
+          "tests/unit/brain/test_management_runtime.py::test_native_management_dispatch_result_budget_health_and_event",
+          "tests/unit/brain/test_runtime.py::test_real_dispatch_completion_and_duplicate_result_consume_once",
+          "tests/unit/brain/test_runtime.py::test_production_missing_tree_refuses_hello_and_duplicate_uid_is_not_a_second_runner",
+          "tests/unit/service/test_brain_account_status_transport.py::test_real_native_clock_intent_is_published_before_one_strict_check",
+          "tests/unit/service/test_brain_canary_schedule.py::test_hidden_native_retained_human_queue_still_blocks_unattempted_source",
+          "tests/unit/service/test_brain_current_status.py::test_original_constructor_and_completed_startup_have_no_signin_or_paid_side_effect",
+          "tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds",
+          "tests/unit/service/test_brain_installation_refresh.py::test_unbound_none_is_never_an_installation_owner_capability",
+          "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+          "tests/unit/service/test_brain_account_context.py::test_raw6_matches_actual_runner_and_safebox_oracles",
+          "tests/unit/brain/test_runtime.py::test_probe_then_decision_reuses_outputcheck_parser_and_journals_semantic_result",
+          "tests/unit/adapters/binance/test_recon_reads.py::test_binance_per_key_receipt_points_survive_recon_combination"
+        ],
+        "owned_container_label_zero_reported_by_root": true
+      }
+    ],
+    "exact_impact_association": {
+      "immutable_guard_handoff_sha256": "61861d0ddecfd15a496e29e3117346d55c35cbffc1464fbb20892f1b3c480dcb",
+      "actual_direct_selectors": 7,
+      "actual_constructor_selectors": 19,
+      "actual_constructor_inventory_sites": 17,
+      "second_leg_unique_positive_nodes": 15,
+      "second_leg_added_safety_nodes": 4,
+      "assessment": "The first actual leg is full guard11, fullV4 including the repaired live-bracket positive, unchanged original three direct files38, full import-contract file and released actual close/cancel node. The second literal19-node set exactly equals the immutable16-positive proposal minus the one already-covered fullV4 node plus4 factory/raw6/legacy semantic/receipt-point safety nodes.19selectors expand to21 actualcases. Counts from the legs or earlier runs are never added."
+    },
+    "conditions_closed": "Both required actual source scopes pass. The missing-bracket historical positive now supplies an actual live-read clock fixture and retains its original assertions; missing-proof negative still refuses. The inherited agent\u2192config architecture violation is removed by existing service-owned detector injection, and full real import contracts plus their controls pass. Constructor/factory cases cover every changed capability site, original publication/hash/probe/semantic/debit/reopen behavior, actual I/O cancellation and direct failure protection. The bounded27a completion plus592f output-guard source review conditions are therefore CLOSED0.",
+    "history_and_reuse_limits": "Original C6C8/8A20 causal REDs,27a38 direct successes and27a559/2 affected RED retain their exact sources and outcomes. Their unreached assertions are not retrocredited, and no component total is formed. This closure belongs to immutable592f and the reviewed bounded source content only.",
+    "explicit_remaining_limits": [
+      "No Root/P6 destination acceptance is granted. Actual destination composition must preserve its current schemas/consumers/H15/reader47 fields and be reviewed after its own immutable barrier before content acceptance.",
+      "Do not read or review Root9e0 WIP while disjoint writers are active. Its integrated review waits for the future joined immutable pin.",
+      "Budget H fallback conservatively retaining occupation after exported-cap expiry is not a slot-retirement or debt-free proof. Pre-SUBMIT original horizon, ordinaryV3 lifetime/global47 producers/consumers, actual native IMAGE/PAPER/durable financial result/restart and full-phase acceptance remain OPEN."
+    ],
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "cleanup_or_deletion_attempted": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
   }
 }

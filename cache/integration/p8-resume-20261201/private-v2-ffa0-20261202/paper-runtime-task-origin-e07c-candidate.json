@@ -1,0 +1,52 @@
+{
+  "kind": "P8_TEST_ONLY_READY_CANDIDATE",
+  "created_utc": "2026-12-02T06:48:37.029624+00:00",
+  "source_head": "e07c97061ca6fa2187a756543eb56619783b6c76",
+  "source_tree": "bd94ed97a40b6cc3490ffe8858109332ebfe1eb1",
+  "source_branch": "codex/p8-runtime-task-origin-9d-20261202",
+  "base": "9d2353568ceec84540cf107108c930bdd72457e1",
+  "included_main": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+  "subject": "tests/unit/service/test_paper_runtime.py",
+  "subject_raw_sha256": "8575a413befaede1e06f1df60c6fcb028018f4b484f4a5f333c3713dfdac25b8",
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\paper-runtime-task-origin-e07c.patch",
+    "bytes": 2024,
+    "sha256": "bfc8fbffc47c92b76ce2e7502c19b898e0b4bfea4eed756323e8a5ea18a70fd0"
+  },
+  "static": [
+    "compile",
+    "Ruff check",
+    "Ruff format check",
+    "strict mypy --cache-dir=nul"
+  ],
+  "full_pregate": {
+    "verdict": "GREEN",
+    "stdout": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\task-origin-e07c-pregate.stdout.txt",
+    "bytes": 2145,
+    "sha256": "bb8213662a5013d0d17a8308d4765e2590a8edb08ae36110c904b291c526b793",
+    "B": [
+      "tests/unit/risk/test_native_paper_prepared_entry.py",
+      "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+      "tests/unit/service/test_native_paper_initial_state.py",
+      "tests/unit/service/test_native_paper_market_clock.py",
+      "tests/unit/service/test_native_paper_market_refresh.py",
+      "tests/unit/service/test_native_paper_read_deadline.py",
+      "tests/unit/service/test_paper_clock.py",
+      "tests/unit/service/test_paper_clock_observation.py",
+      "tests/unit/service/test_paper_processing_waits.py",
+      "tests/unit/service/test_paper_profiles.py",
+      "tests/unit/service/test_paper_runtime.py"
+    ],
+    "A": [],
+    "tool_sha256": "aa32d8f7e9807a124d04966744a3c4a3134b423287cb2165bfdb5d72e7f97ca8"
+  },
+  "source_clean": true,
+  "Linux": "UNRUN on this candidate; no inherited result",
+  "production_changed": false,
+  "bindings": {
+    "callback": "one observer added to each original Task, exception retrieved once if not cancelled, same exception printed once",
+    "scope": "only two original cancellation/accounting functions plus stdlib traceback import",
+    "AST": "removing two add_done_callback expressions restores original two functions exactly; no early raise/return/Task replacement/wait/release/cancel or cleanup change",
+    "static_iteration": "initial nested local-def increased statement count; inline callback passes without noqa/ignore or removing old statements"
+  }
+}

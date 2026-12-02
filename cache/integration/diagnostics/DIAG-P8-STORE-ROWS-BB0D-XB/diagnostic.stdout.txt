@@ -1,0 +1,107 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q -rP tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement tests/unit/service/test_paper_runtime.py::test_legacy_direct_paper_runtime_requires_an_opened_configuration_store tests/unit/service/test_paper_runtime.py::test_store_open_runtime_retains_original_public_result_and_one_startup
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias", "kind": "failed", "fingerprint": "559ebea27209e1d2ca196293dcd343b40fec8c0abb81c8d8181e9fd2cb08d506", "lines": ["E   RuntimeError: PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all", "kind": "failed", "fingerprint": "559ebea27209e1d2ca196293dcd343b40fec8c0abb81c8d8181e9fd2cb08d506", "lines": ["E   RuntimeError: PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement", "kind": "failed", "fingerprint": "559ebea27209e1d2ca196293dcd343b40fec8c0abb81c8d8181e9fd2cb08d506", "lines": ["E   RuntimeError: PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED"]}
+..                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias _
+tests/unit/service/test_paper_runtime.py:479: in test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias
+    paper = asyncio.run(scenario())
+            ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:455: in scenario
+    answer = await engine.evaluate(intent)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/engine.py:1305: in evaluate
+    return await self._increase(original)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/engine.py:1575: in _increase
+    held_state = await self._observe_native_state()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/engine.py:1137: in _observe_native_state
+    await repository.observe_state_async(deadline_ns=deadline_ns)
+src/trader/risk/native_paper.py:4355: in observe_state_async
+    source = runtime._financial_source()  # noqa: SLF001 -- Same original runtime supplies its bound financial Source.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:211: in _financial_source
+    raise RuntimeError("PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED")
+E   RuntimeError: PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED
+_ test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all _
+tests/unit/service/test_paper_runtime.py:547: in test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:530: in scenario
+    answer = await engine.evaluate(intent)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/engine.py:1305: in evaluate
+    return await self._increase(original)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/engine.py:1575: in _increase
+    held_state = await self._observe_native_state()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/engine.py:1137: in _observe_native_state
+    await repository.observe_state_async(deadline_ns=deadline_ns)
+src/trader/risk/native_paper.py:4355: in observe_state_async
+    source = runtime._financial_source()  # noqa: SLF001 -- Same original runtime supplies its bound financial Source.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:211: in _financial_source
+    raise RuntimeError("PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED")
+E   RuntimeError: PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED
+_ test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement _
+tests/unit/service/test_paper_runtime.py:599: in test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:593: in scenario
+    await RiskEngine(owner, _UnavailablePreview()).evaluate(intent)
+src/trader/risk/engine.py:1305: in evaluate
+    return await self._increase(original)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/engine.py:1575: in _increase
+    held_state = await self._observe_native_state()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/engine.py:1137: in _observe_native_state
+    await repository.observe_state_async(deadline_ns=deadline_ns)
+src/trader/risk/native_paper.py:4355: in observe_state_async
+    source = runtime._financial_source()  # noqa: SLF001 -- Same original runtime supplies its bound financial Source.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:211: in _financial_source
+    raise RuntimeError("PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED")
+E   RuntimeError: PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED
+==================================== PASSES ====================================
+3 failed, 2 passed in 16.42s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T06:52:51.868659+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 248260, "steps": {"snapshot": {"exit": 0, "seconds": 38.7, "tail": "{\"files\": 3064, \"directories\": 211, \"skipped\": 0}", "files": 3064, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 19.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias", "kind": "failed", "fingerprint": "559ebea27209e1d2ca196293dcd343b40fec8c0abb81c8d8181e9fd2cb08d506", "lines": ["E   RuntimeError: PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED"]}, {"id": "tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all", "kind": "failed", "fingerprint": "559ebea27209e1d2ca196293dcd343b40fec8c0abb81c8d8181e9fd2cb08d506", "lines": ["E   RuntimeError: PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED"]}, {"id": "tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement", "kind": "failed", "fingerprint": "559ebea27209e1d2ca196293dcd343b40fec8c0abb81c8d8181e9fd2cb08d506", "lines": ["E   RuntimeError: PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias
+  - failed: tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all
+  - failed: tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement
+RED DIAG-P8-STORE-ROWS-BB0D-XB: pytest-B: 4 finding(s)

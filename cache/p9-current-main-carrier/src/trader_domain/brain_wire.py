@@ -811,6 +811,27 @@ class BrainInvocationV2(WireModel):
 type NativeBrainInvocation = BrainInvocationV1 | BrainInvocationV2
 
 
+def raw_call_bytes(frame: NativeBrainInvocation) -> bytes:
+    """Exact existing native call payload; independent of the later invocation hash."""
+    native = native_invocation(frame)
+    body = {"system_text": native.request.system_text, "user_text": native.request.user_text}
+    if native.output_schema_json is not None:
+        body["schema_id"] = native.request.output_schema_id
+        body["schema_json"] = native.output_schema_json
+    value: dict[str, object] = {
+        "call_id": native.context.call_id,
+        "episode_id": native.context.episode_id,
+        "kind": native.context.kind.value,
+        "role": native.request.role.value,
+        "model": native.request.model_id,
+        "body": body,
+    }
+    if type(native) is BrainInvocationV2:
+        value["version"] = "2"
+        value["expected_charter_sha256"] = native.context.expected_charter_sha256
+    return canonical_bytes(value)
+
+
 def native_invocation(value: object) -> NativeBrainInvocation:
     """Revalidate the exact closed composite variant without changing its version."""
     if type(value) not in (BrainInvocationV1, BrainInvocationV2):
@@ -1570,11 +1591,8 @@ def _status_encode_body(verb: LinkVerb, body: WireModel) -> dict[str, object]:
         model = _CURRENT_ACCOUNT_STATUS_BODY_MODELS.get(verb)
     if model is None or type(body) is not model:
         raise FrameError(FrameFault.BAD_BODY, "the STATUS body is not the model of the verb")
-    data: dict[str, object] = dict(body.__dict__)
-    if body.__pydantic_extra__ is not None or set(data) != set(model.model_fields):
-        raise FrameError(FrameFault.BAD_BODY, "the STATUS body fields differ from its model")
     try:
-        native = model.model_validate(data, strict=True)
+        native = model.model_validate(body.model_dump(mode="python"), strict=True)
     except ValidationError as exc:
         raise FrameError(FrameFault.BAD_BODY, _refusal(verb, exc)) from None
     result: dict[str, object] = native.model_dump(mode="python")
@@ -1583,7 +1601,7 @@ def _status_encode_body(verb: LinkVerb, body: WireModel) -> dict[str, object]:
 
 
 def _account_operation_encode(body: WireModel) -> dict[str, object]:
-    """Re-enter every nested validator without silently dropping unsafe extra fields."""
+    """Validate the closed account-operation body before canonical encoding."""
     allowed = {
         AccountOperationRequestV1,
         AccountOperationCancelV1,
@@ -1594,24 +1612,8 @@ def _account_operation_encode(body: WireModel) -> dict[str, object]:
         AccountOperationPhaseReceiptV1,
         AccountOperationHelperTerminalV1,
     }
-    pending = [body]
-    seen: set[int] = set()
-    while pending:
-        model = pending.pop()
-        if id(model) in seen:
-            continue
-        seen.add(id(model))
-        if (
-            type(model) not in allowed
-            or model.__pydantic_extra__ is not None
-            or set(model.__dict__) != set(type(model).model_fields)
-        ):
-            raise FrameError(FrameFault.BAD_BODY, "account operation native model required")
-        for value in model.__dict__.values():
-            if isinstance(value, WireModel):
-                pending.append(value)
-            elif isinstance(value, tuple):
-                pending.extend(item for item in value if isinstance(item, WireModel))
+    if type(body) not in allowed:
+        raise FrameError(FrameFault.BAD_BODY, "account operation native model required")
     try:
         plain = body.model_dump(mode="python", warnings="error")
         native = type(body).model_validate(plain, strict=True)

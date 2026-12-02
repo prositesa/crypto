@@ -1,0 +1,52 @@
+{
+  "kind": "P8_TEST_ONLY_READY_CANDIDATE",
+  "created_utc": "2026-12-02T06:48:36.617454+00:00",
+  "source_head": "bb0d34975b59c2e7f3a047527e03bec4a8f81c6a",
+  "source_tree": "987bba58f8236583288570153cb9959b691bf998",
+  "source_branch": "codex/p8-runtime-fixture-6fab-20261202",
+  "base": "9d2353568ceec84540cf107108c930bdd72457e1",
+  "included_main": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+  "subject": "tests/unit/service/test_paper_runtime.py",
+  "subject_raw_sha256": "ab0eba0cf8d148749709646df305a49de880410e4696f31886384b284f8f99a8",
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\paper-runtime-store3-bb0d-selected.patch",
+    "bytes": 3698,
+    "sha256": "49b9275b6fa26f4a9cd2f2ccc74b631c88e895a2f6407f1fe797b892645b9f58"
+  },
+  "static": [
+    "compile",
+    "Ruff check",
+    "Ruff format check",
+    "strict mypy --cache-dir=nul"
+  ],
+  "full_pregate": {
+    "verdict": "GREEN",
+    "stdout": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\store3-bb0d-pregate.stdout.txt",
+    "bytes": 2145,
+    "sha256": "b8beca24cf16e01d1a1eb06d8ab21c42e5b60683f0a562a0267f758228979468",
+    "B": [
+      "tests/unit/risk/test_native_paper_prepared_entry.py",
+      "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+      "tests/unit/service/test_native_paper_initial_state.py",
+      "tests/unit/service/test_native_paper_market_clock.py",
+      "tests/unit/service/test_native_paper_market_refresh.py",
+      "tests/unit/service/test_native_paper_read_deadline.py",
+      "tests/unit/service/test_paper_clock.py",
+      "tests/unit/service/test_paper_clock_observation.py",
+      "tests/unit/service/test_paper_processing_waits.py",
+      "tests/unit/service/test_paper_profiles.py",
+      "tests/unit/service/test_paper_runtime.py"
+    ],
+    "A": [],
+    "tool_sha256": "aa32d8f7e9807a124d04966744a3c4a3134b423287cb2165bfdb5d72e7f97ca8"
+  },
+  "source_clean": true,
+  "Linux": "UNRUN on this candidate; no inherited result",
+  "production_changed": false,
+  "bindings": {
+    "constructor": "same existing financial Store/policy/source",
+    "configuration": "same functional journal/report90k rows build Settings and seed original Core through configuration_rows",
+    "assertions": "every original subject assertion preserved; no budget/helper/guard change",
+    "original_RED": "9d STORE5 actual3FAIL2PASS remains in paper-runtime-store3-9d-red-evidence.json"
+  }
+}

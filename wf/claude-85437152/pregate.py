@@ -867,6 +867,15 @@ def _main_with_oracle(oracle_guard, projection_guard):
             notes.append("a changed product file is named in tests/hardening: run it (lesson 2)")
     if any(p.startswith(SAFEBOX_TREES) or p in SAFEBOX_SINGLE for p in changed):
         affected.add("tests/safebox/frozen")
+    # The existing browser profile test reads these two non-Python inputs as files.
+    browser_inputs = sorted({"scripts/linux-browser-runner.Dockerfile", "deps/profiles/portal-browser-amd64.json"}.intersection(changed))
+    browser_test = "tests/unit/scaffold/test_linux_browser_profile.py"
+    if browser_inputs and browser_test not in tracked:
+        failures.append("changed browser support input requires the tracked profile test: " + browser_test)
+    elif browser_inputs:
+        affected.add(browser_test)
+        leg_a.add(browser_test)
+        io_files.extend(browser_inputs)
     affected = sorted(a for a in affected if not any(a.startswith(b + "/") for b in affected if b != a))
     leg_a = sorted(a for a in leg_a if not any(a.startswith(b + "/") for b in leg_a if b != a))
     # 7 async fixture loops (lesson 41) over every tracked test-tree file, committed bytes

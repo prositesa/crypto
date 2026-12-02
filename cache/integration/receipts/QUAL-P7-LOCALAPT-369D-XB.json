@@ -1,0 +1,77 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P7-LOCALAPT-369D-XB",
+ "label": "QUAL-P7-LOCALAPT-369D-XB",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P7-LOCALAPT-369D-XB",
+  "--",
+  "tests/unit/boundary/test_scope_kr_rule.py",
+  "tests/unit/risk/test_inputs.py",
+  "tests/unit/risk/test_paper_guard_source.py",
+  "tests/unit/risk/test_retry_observes_fresh.py"
+ ],
+ "before": {
+  "utc": "2026-12-02T06:39:28Z",
+  "head": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+  "tree": "057775fe59a4a458dc106754981890bdcb3894e6",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3027,
+  "tracked_index_sha256": "04f6e7845581e536f42388ac74296e71902ffe97fa158d47c3767780feaa6636"
+ },
+ "after": {
+  "utc": "2026-12-02T06:40:23Z",
+  "head": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+  "tree": "057775fe59a4a458dc106754981890bdcb3894e6",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3027,
+  "tracked_index_sha256": "04f6e7845581e536f42388ac74296e71902ffe97fa158d47c3767780feaa6636"
+ },
+ "scope": {
+  "base": "ee940219cee5ea12b4db53dc21059188c5ebc217",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/unit/boundary/test_scope_kr_rule.py",
+   "tests/unit/risk/test_inputs.py",
+   "tests/unit/risk/test_paper_guard_source.py",
+   "tests/unit/risk/test_retry_observes_fresh.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/boundary/test_scope_kr_rule.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_paper_guard_source.py",
+    "tests/unit/risk/test_retry_observes_fresh.py"
+   ],
+   "required": [
+    "tests/unit/boundary/test_scope_kr_rule.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_paper_guard_source.py",
+    "tests/unit/risk/test_retry_observes_fresh.py"
+   ],
+   "pregate_stdout_sha256": "45370d2bf7f5e8d13b1c120b8bd052c2a5e9e2c314bc6f94b70660b01b76329e",
+   "source_head": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+   "source_tree": "057775fe59a4a458dc106754981890bdcb3894e6",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P7-LOCALAPT-369D-XB: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 259884
+}

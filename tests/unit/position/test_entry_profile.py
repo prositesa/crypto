@@ -13,6 +13,7 @@ validated DecisionV1 cannot carry is reached with ``model_copy(update=...)``, wh
 model's own validator exactly as a decision that bypassed it would.
 """
 
+import json
 from dataclasses import replace
 from decimal import Decimal
 
@@ -20,7 +21,7 @@ import pytest
 
 from tests.unit.brain.discussion_builders import ruling
 from tests.unit.position.support import FILL_NS, make_facts, make_filters, make_profile
-from trader_domain.brain_outputs import DecisionV1, Horizon, Stop, TakeProfit
+from trader_domain.brain_outputs import DecisionV1, DecisionV2, Horizon, Stop, TakeProfit
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.learn_adapt import ParamValue
 from trader_domain.manage_entry import NS_PER_MIN, EntryRefusal, entry_exit_profile
@@ -98,6 +99,41 @@ def with_value(key: str, value: str) -> tuple[ParamValue, ...]:
 
 def tps(*rows: tuple[str, int]) -> tuple[TakeProfit, ...]:
     return tuple(TakeProfit(price=price, fraction_pct=pct) for price, pct in rows)
+
+
+@pytest.mark.parametrize("direction", ["LONG", "SHORT"])
+def test_native_v2_profile_retains_the_original_horizon_and_actual_fill(direction: str) -> None:
+    """Validated schema DATA only; no journal/authority/provider credit is claimed."""
+    original = long_decision() if direction == "LONG" else short_decision()
+    document = original.model_dump(mode="json")
+    document.update(
+        schema_id="brain.decision.v2",
+        book="PAPER",
+        authority={
+            "kind": "PLAN",
+            "symbols": ["BTCUSDT"],
+            "families": [],
+            "excluded_symbols": [],
+            "exclude_venues": [],
+            "sides": [direction],
+            "size_factor": "0.4",
+            "valid_until_utc_ms": 1_800_000_000_000,
+        },
+    )
+    decision = DecisionV2.model_validate_json(json.dumps(document), strict=True)
+    side = PositionDirection.LONG if direction == "LONG" else PositionDirection.SHORT
+    price = LONG_FILL if direction == "LONG" else SHORT_FILL
+    result = entry_exit_profile(
+        decision,
+        fill_price=price,
+        fill_quantity=QUANTITY,
+        fill_side=side,
+        values=default_values(),
+    )
+    assert result == build(original, price=price, side=side)
+    assert isinstance(result, ExitProfile)
+    assert result.entry_price == price
+    assert result.time_stop.hard_hold_ns == 240 * NS_PER_MIN
 
 
 # --- goldens --------------------------------------------------------------------------------

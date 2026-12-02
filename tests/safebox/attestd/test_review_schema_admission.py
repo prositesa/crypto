@@ -46,7 +46,9 @@ def test_other_review_versions_are_refused_at_external_decode(schema_id: str) ->
 def test_review_schema_is_not_admitted_for_other_roles_or_probe(
     kind: wire.CallKind | RunKind,
 ) -> None:
-    role = "FINAL" if kind is RunKind.PROBE else "BULL" if kind is RunKind.ADVISOR else kind.value
+    role = (
+        "FINAL" if kind is RunKind.PROBE else "PORTFOLIO" if kind is RunKind.ADVISOR else kind.value
+    )
     request = replace(
         with_schema("review.v2", schema_bytes("review.v2").decode("ascii")), kind=kind, role=role
     )

@@ -9,7 +9,6 @@ from pydantic import ValidationError
 
 from tests.unit.learn import test_learn_rollback as original
 from trader.learn.gate.major import (
-    MAX_MAJOR_SOURCE_BYTES,
     OriginalMajorSource,
     evaluate_major,
     major_policy_from_values,
@@ -137,7 +136,8 @@ def test_hash_roster_canonical_bytes_and_source_size_are_boundary_checks() -> No
         read(replace(document, source_sha256="00" * 32))
     with pytest.raises(ValueError, match="SOURCE_DUPLICATE"):
         read(document, document)
-    too_large = b"x" * (MAX_MAJOR_SOURCE_BYTES + 1)
+    OriginalMajorSource("synthetic:at-limit", "ab" * 32, b"x" * 262_144)
+    too_large = b"x" * 262_145
     with pytest.raises(ValueError, match="SOURCE_SIZE_REFUSED"):
         OriginalMajorSource("synthetic:large", "ab" * 32, too_large)
     spaced = b" " + document.document

@@ -58,7 +58,9 @@ class EntryMissingReason(StrEnum):
     M_LEARN_NOT_RECORDED = "M_LEARN_NOT_RECORDED"
     KELLY_PHASE_NOT_RECORDED = "KELLY_PHASE_NOT_RECORDED"
     KELLY_STATE_REF_NOT_RECORDED = "KELLY_STATE_REF_NOT_RECORDED"
-    REQUESTED_RISK_REQUIRES_ORIGINAL_CONVERSION = "REQUESTED_RISK_REQUIRES_ORIGINAL_CONVERSION"
+    REQUESTED_RISK_REQUIRES_ORIGINAL_CONVERSION = (  # fence-guard: REAL Risk units unavailable.
+        "REQUESTED_RISK_REQUIRES_ORIGINAL_CONVERSION"
+    )
     APPROVED_RISK_FRACTION_NOT_RECORDED = "APPROVED_RISK_FRACTION_NOT_RECORDED"
     DECISION_ID_NOT_RECORDED = "DECISION_ID_NOT_RECORDED"
     POLICY_HASH_NOT_RECORDED = "POLICY_HASH_NOT_RECORDED"
@@ -99,7 +101,7 @@ class EntryRiskProjection(LabModel):
 
     @model_validator(mode="after")
     def explicit_missing(self) -> Self:
-        reasons = {
+        reasons = {  # fence-guard: REAL Risk units unavailable.
             reason
             for value, reason in (
                 (self.multiplier_chain, EntryMissingReason.MULTIPLIER_CHAIN_NOT_RECORDED),
@@ -213,7 +215,7 @@ def project_entry(
         EntryMissingReason.KELLY_PHASE_NOT_RECORDED,
         EntryMissingReason.KELLY_STATE_REF_NOT_RECORDED,
     }
-    for value, reason in (
+    for value, reason in (  # fence-guard: REAL Risk units unavailable.
         (requested, EntryMissingReason.REQUESTED_RISK_REQUIRES_ORIGINAL_CONVERSION),
         (verdict.max_loss_fraction, EntryMissingReason.APPROVED_RISK_FRACTION_NOT_RECORDED),
         (recorded_intent.decision_id, EntryMissingReason.DECISION_ID_NOT_RECORDED),

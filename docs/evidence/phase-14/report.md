@@ -105,6 +105,17 @@ reader. It never changes config, the active pointer, control events or installed
 Existing methods are unchanged; this delta is independently source-reviewed C0 and its
 16 direct cases are Linux UNRUN. Actual P15/P16 producer composition is separate acceptance.
 
+The first whole resumed static pre-gate on clean 3d6ceb3c9c checked 116 Python files
+and ended RED: the MAJOR trigger union was missing from the report DTO, three resource
+expectations borrowed subject constants, and 15 genuine missing-source/conversion reason
+names needed the guard's documented REAL classification. The report union/order repair is
+source-C0; MINOR wire/messages/flags stay unchanged. Resource expectations now use independent
+literal boundaries. REAL comments preserve the complete AST and change no classifier, names,
+refusal or runtime logic. The same review also closed a late-retention-deadline finding:
+new work rechecks its immutable deadline after final SQL and before COMMIT; completed replay
+is preserved. Four causal controls exercise expiry after successful SQL. All these controls
+are Linux UNRUN, and the repaired whole static pre-gate has not yet passed.
+
 ## Existing source and evidence
 
 The preserved lane is `3caaf9b6c8e40089de0aa5491f795ae11b8402ac`: 39 learning

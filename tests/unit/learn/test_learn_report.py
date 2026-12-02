@@ -63,6 +63,14 @@ from trader_domain.learn_report import (
 )
 from trader_domain.learn_rollback import (
     TRIGGER_ORDER,
+    MajorCondition,
+    MajorCoverage,
+    MajorDurationFact,
+    MajorExecutionFact,
+    MajorFacts,
+    MajorPolicy,
+    MajorProtectionFact,
+    MajorSource,
     ProbationFacts,
     RollbackAction,
     RollbackDecision,
@@ -665,6 +673,119 @@ def test_daily_report_golden() -> None:
 
 def test_weekly_report_golden() -> None:
     check_golden(weekly(), expected_weekly())
+
+
+def report_major_facts(*, missing: bool) -> MajorFacts:
+    """Controlled original reducer inputs, not native MAJOR-source qualification."""
+    observed_ns = DAY_START + 6 * HOUR
+
+    def source(name: str) -> MajorSource:
+        return MajorSource(
+            source_ref="report-major-" + name,
+            source_sha256=HASH,
+            change_ref=SUBJECT,
+            version_ref="report-major-version",
+            observed_ns=observed_ns,
+            available_ns=observed_ns + 1,
+        )
+
+    return MajorFacts(
+        change_ref=SUBJECT,
+        version_ref="report-major-version",
+        as_of_ns=observed_ns + 1,
+        protection=None
+        if missing
+        else MajorProtectionFact(source("protection"), MajorCondition.FAILED),
+        execution=None
+        if missing
+        else MajorExecutionFact(
+            source("execution"),
+            MajorCoverage.COMPLETE,
+            observed_ns - 30 * DAY_NS,
+            observed_ns,
+            observed_ns - 1,
+        ),
+        quorum=None
+        if missing
+        else MajorDurationFact(source("quorum"), MajorCondition.FAILED, observed_ns - 72 * HOUR),
+        data_quality=None
+        if missing
+        else MajorDurationFact(source("dq"), MajorCondition.FAILED, observed_ns - 12 * HOUR),
+    )
+
+
+@pytest.mark.parametrize("missing", [False, True], ids=["major-fired", "major-missing"])
+def test_original_major_rollback_decision_survives_daily_report_and_canonical_roundtrip(
+    missing: bool,
+) -> None:
+    major = report_major_facts(missing=missing)
+    minor_changes = (
+        {"drawdown_r": None}
+        if missing
+        else {"paired_cs_upper_r": D("-0.01"), "cost_ratio": D("1.51"), "flagged_trades": 31}
+    )
+    facts = ProbationFacts(
+        **(HEALTHY | {"change_ref": SUBJECT, "layer": LearnLayer.STRATEGY_VERSION} | minor_changes)
+    )
+    decision = rollback_triggers(
+        facts,
+        policy=POLICY,
+        major=major,
+        major_policy=MajorPolicy(POLICY.policy_hash, D(30), D(72), D(12)),
+    )
+    report = build_daily_report(
+        at_ns=AT,
+        changes=(),
+        rollback_decisions=(TimedRollbackDecision(major.as_of_ns, decision),),
+    )
+    # The expected wire order is an independent literal, including MINOR rows
+    # before the four additive MAJOR rows. No producer order table supplies it.
+    row = (
+        decision_row(
+            SUBJECT,
+            major.as_of_ns,
+            missing=[
+                "RB4",
+                "MAJOR_PROTECTION_FAILURE",
+                "MAJOR_EXECUTION_INCIDENT",
+                "MAJOR_ROLE_QUORUM",
+                "MAJOR_DATA_QUALITY",
+            ],
+        )
+        if missing
+        else decision_row(
+            SUBJECT,
+            major.as_of_ns,
+            component_action="OFF",
+            fired=[
+                "RB1",
+                "RB5",
+                "RB10",
+                "MAJOR_PROTECTION_FAILURE",
+                "MAJOR_EXECUTION_INCIDENT",
+                "MAJOR_ROLE_QUORUM",
+                "MAJOR_DATA_QUALITY",
+            ],
+            rollback_refs=[EXECUTION, SUBJECT],
+            pause_clock=True,
+            raise_cost_model=True,
+        )
+    )
+    expected: dict[str, object] = {
+        "kind": "DAILY",
+        "window": {"kind": "DAILY", "start_ns": DAY_START, "end_ns": WEEK_END},
+        "changes": [],
+        "rollbacks": {"changes": [], "events": [], "decisions": [row]},
+        "freezes": [],
+        "promotions": [],
+        "degradations": [],
+    }
+    check_golden(report, expected)
+    assert LearningReport.from_bytes(canonical_bytes(expected)) == report
+    assert LearningReport.from_bytes(report.canonical_bytes()).canonical_bytes() == canonical_bytes(
+        expected
+    )
+    assert ReportRollbackDecision.from_bytes(canonical_bytes(row)) == report.rollbacks.decisions[0]
 
 
 def test_input_order_never_changes_the_report_bytes() -> None:

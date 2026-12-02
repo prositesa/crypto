@@ -348,7 +348,10 @@ class BacktestRunner:
             None
             if finance is None
             else ReferenceFinance(
-                finance, job.experiment.window.start_ns, boundary_limit=financial_boundary_limit
+                finance,
+                job.experiment.window.start_ns,
+                source_sha256=job.digest(),
+                boundary_limit=financial_boundary_limit,
             )
         )
         self._used = False

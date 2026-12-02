@@ -205,8 +205,8 @@ def no_signal_case(
         deadline_mono_ns=PROCESSING_DEADLINE,
         cancelled=cancelled,
         finance=original,
-        # This fixture has one actual book observation per independent world.
-        financial_boundary_limit=2,
+        # Each world observes the book, then the same event's native trade.
+        financial_boundary_limit=4,
     )
     return DriverCase(
         GeneratedCaseDriver(
@@ -253,7 +253,7 @@ def test_actual_single_ingest_fans_out_to_two_independent_no_signal_worlds() -> 
         assert actual.original_feature.guard is GuardName.FLAT
         assert actual.original_feature.holds
     assert all(row.engine.quantity == 0 for row in result.replay.financial)
-    assert all(len(row.boundaries) == 1 for row in result.replay.financial)
+    assert all(len(row.boundaries) == 2 for row in result.replay.financial)
 
 
 def test_ordinary_factual_input_failure_retains_completed_base_and_both_actual_books() -> None:
@@ -274,7 +274,7 @@ def test_ordinary_factual_input_failure_retains_completed_base_and_both_actual_b
     assert not error.completed
     assert isinstance(error.generated, GeneratedDriverSnapshot)
     assert tuple(row.events_consumed for _, row in error.generated.profiles) == (1, 0)
-    assert all(len(row.boundaries) == 1 for row in error.finance)
+    assert all(len(row.boundaries) == 2 for row in error.finance)
     assert all(row.engine.frame is not None for row in error.finance)
 
 
@@ -313,7 +313,7 @@ def test_stop_after_actual_base_step_preserves_that_source_without_running_stres
     assert tuple(row.events_consumed for _, row in error.generated.profiles) == (1, 0)
     assert not error.generated.intents
     assert not error.generated.decision_pairs
-    assert all(len(row.boundaries) == 1 for row in error.finance)
+    assert all(len(row.boundaries) == 2 for row in error.finance)
     assert case.driver.runner.clock.now_utc_ns() == case.event.available_ns
     if stop == "cancel":
         assert case.processing.monotonic_ns() == 0

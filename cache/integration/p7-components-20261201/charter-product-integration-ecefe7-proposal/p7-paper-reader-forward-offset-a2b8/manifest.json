@@ -1,0 +1,67 @@
+{
+  "receiver": "a2b8b916a63321e695bd55906030d57c7c457883",
+  "control": "tests/unit/service/test_paper_brain_authority.py::test_real_paper_final_keeps_original_authority_inside_mono_cap_after_offset_correction",
+  "actual_external_port": "Existing paper_v3_fixture.drive observes actual issued FINAL before calling final_v2_answer, and _p9_59_world binds real given.observations.observe. The case wraps only existing answer DATA function, advances real fixture ManualClock and changes fresh selected offset; original answer/marks/request/dispatch/receipt/ledger producers are unmodified.",
+  "independent_timing_numbers": "Asserts owned observation exactly 100ms inside immutable host-axis projection to mono, new selected same-source sample offset+200ms, actual corrected exchange receipt exactly 100ms beyond the retained exchange deadline. Native Runner UTC stays inside; no held records or timestamps are rewritten.",
+  "before": {
+    "earliest_at_a2b8": "Runtime._timed_answer raw received.exchange_ms > original deadline yields LATE before a real accepted decision can reach authority. The earlier 39ca runtime still has the same gate.",
+    "reader_after_producer_repair": "_accepted_v3 currently applies its own raw corrected exchange cut even to real joined PARSED FINAL and a durable Decision3; new regression asserts producer completion before querying the original owner."
+  },
+  "expected_after": "Requires separately owner-qualified P9 Runtime successor that consumes the real mono event and original reader repair using shared helper observed(received, after=dispatched). Same original physical/native references, full current HUMAN origin, valid PAYLOAD/authority validity and read-only journal.",
+  "unchanged_fixture_sha256": "e22079b6678e435b67a35869d380c9517ed62322ac050e6bbcac700f8747d9e8",
+  "unchanged_producer_reader": {
+    "src/trader/sys/service/paper_brain_authority.py": "9ea9e52dc8ca23f49684b2fc14f7686e16123c1c772fe80fb88105ef585fba64",
+    "src/trader/agent/brain/runtime.py": "5e731d85dad43303bb5db195f780ba6f4c7c024cf55f204f7aa1079baa5a50eb",
+    "src/trader/agent/brain/discussion_engine.py": "f0acb5dd477bd68e51efb8e92b1277342e2315d6c1d61246b89fed41a82010b0",
+    "src/trader/agent/brain/check.py": "19c9e695c08c99757256f678ef4193d81f60b5961406ef1c804aaf36463ebeaa",
+    "src/trader/agent/brain/call_timing.py": "f59ce1665743a69e081590c5a808224420b56aec340a1a3f1506de5b78bedebf"
+  },
+  "prior_p9_runtime": {
+    "commit": "39ca892674640cd2bb15a9e6d4b9ec226f954e0a",
+    "sha256": "9dd48b22e693d9c4a47b3eb74b3c1efbc1c9c99bcc54614743ca59279136bda6"
+  },
+  "source": {
+    "path": "tests/unit/service/test_paper_brain_authority.py",
+    "before": "474c7ee5f7fb61b0bd4192a9ab394f706fb169e27bd3be7c89721789bd792bfc",
+    "after": "701b4fbab3a9213897c7751ef94c5d3e164b4cea6f712fed8b7b45c82f87ac56",
+    "bytes": 37981
+  },
+  "patch": {
+    "bytes": 6368,
+    "sha256": "fc5cc39a509fa1b22422fe3936fd485f50e6957fc67fba6d272cccf7d1260743"
+  },
+  "first_static": {
+    "initial_draft_ruff": "Report split overlong test flow and composite assertions; extracted two direct helpers without waiver.",
+    "final_draft": {
+      "ruff": {
+        "exit": 0,
+        "stdout": "All checks passed!\n",
+        "stderr": ""
+      },
+      "format": {
+        "exit": 1,
+        "stdout": "unformatted: File would be reformatted\n   --> tests\\unit\\service\\test_paper_brain_authority.py:440:1\n    |\n439 |\n    -\n440 | def _advance_for_original_final(given: _P9ProducerWorld4) -> tuple[AiCallPlannedRecord, int]:\n441 |     (planned,) = (\n442 |         row\n443 |         for row in given.journal.replay()\n    -         if isinstance(row.record, AiCallPlannedRecord)\n    -         and row.record.request.role is Role.FINAL\n444 +         if isinstance(row.record, AiCallPlannedRecord) and row.record.request.role is Role.FINAL\n445 |     )\n--------------------------------------------------------------------------------\n464 |\n    - def _assert_forward_sample(\n    -     final: AiCallRecordV3, plan: AiCallPlannedRecord, target: int\n    - ) -> int:\n465 + def _assert_forward_sample(final: AiCallRecordV3, plan: AiCallPlannedRecord, target: int) -> int:\n466 |     received_ms = final.received.exchange_ms\n--------------------------------------------------------------------------------\n520 |                     produced = await actual_paper.drive(given, cycle, pack, boundary)\n    -                 (plan, target), = captured\n521 +                 ((plan, target),) = captured\n522 |                 (native_final,) = produced.finals\n    |\n\n1 file would be reformatted\n",
+        "stderr": ""
+      }
+    }
+  },
+  "actual_static": {
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    "normal_mypy": {
+      "exit": 0,
+      "stdout": "Success: no issues found in 3 source files\r\n",
+      "stderr": ""
+    }
+  },
+  "compile_reversible_apply_readback": "PASS",
+  "runtime": "UNRUN; withhold selected causal qualification until the actual producer successor is pinned"
+}

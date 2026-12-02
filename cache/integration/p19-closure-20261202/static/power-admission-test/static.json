@@ -1,0 +1,87 @@
+{
+  "utc": "2026-12-02T20:34:00.063268+00:00",
+  "root": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-power-admission-test\\CRYPTO",
+  "base_head": "82462c71d58aef4ff2b54ddc5c3e576445e2bdef",
+  "scope": [
+    "tests/unit/service/test_power_records_binding.py"
+  ],
+  "test_sha256": "a55b3b798e84957337864491e1a5f56e7f9dddc6d893ce6560283c4e393f3b66",
+  "ast": "PASS",
+  "compile": "PASS (compile only; no import or execution)",
+  "test_count_source": 10,
+  "frozen_app": {
+    "path": "src/trader/sys/service/app.py",
+    "sha256": "8d31963fb26b64a7ab2b5c531b747e63089895e78661d57bfa90a6ba19b14fa4",
+    "base_blob": "2f220ed890285c4e08b06c88db3f4d745e311c66",
+    "unchanged": true
+  },
+  "checks": [
+    {
+      "label": "ruff",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/service/test_power_records_binding.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "label": "ruff-format",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "tests/unit/service/test_power_records_binding.py"
+      ],
+      "exit_code": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "label": "mypy",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p19-closure-20261202\\static\\power-admission-test\\mypy-cache",
+        "tests/unit/service/test_power_records_binding.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    },
+    {
+      "label": "diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "causal_control": {
+    "records": "actual PowerRecords over original validated Store/Core directory",
+    "clock": "explicit ManualClock-backed PowerClock test port; Core uses SystemClock",
+    "positive": "actual alive write with delegated native file+directory fsync",
+    "failure": "actual SQLite missing-table SELECT on original Core worker through actual bound runtime_failed",
+    "ordering": "retain actual error's receive callback; original failure publication visible while stopping=False",
+    "negative": "advance by configured precision; next due real power_tick has no fsync or alive bytes/stat/name change before callback",
+    "cleanup": "release held callback in finally; actual resource/bootstrap/Store joins with FUNCTIONAL_JOURNAL_WAIT_MS bounds"
+  },
+  "tests": "UNRUN: Windows static-only; no pytest/product probe/Linux/native/SSH/sync",
+  "qualification": "regression source only; no IOERR/FULL, native clock, PAPER or phase acceptance",
+  "committed_head": "c5ec8dad9f80aa38514036bd37ee02c9f2a498a1",
+  "worktree_status": "",
+  "committed_paths": [
+    "tests/unit/service/test_power_records_binding.py"
+  ]
+}

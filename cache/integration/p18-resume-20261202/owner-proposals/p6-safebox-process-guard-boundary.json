@@ -1,0 +1,63 @@
+{
+  "state": "HOLD_SUPERSEDED_DO_NOT_ADOPT",
+  "artifacts_sha256": {
+    "p6-safebox-process-guard-boundary.patch": "65cff0b7accc2d758dec292029c25f69c8d3c6326c387322877965c2699834aa",
+    "p6-safebox-process-guard-boundary-pins.patch": "37e5f6fcdbb5fc110a429a27f8122f57e15d98ab629bc9be1667d9c2c5f525d1",
+    "p6-safebox-process-guard-boundary-amendment.txt": "b257c79f13aa4cd4818708275dfefc92ba20cc609331662ec5abd02335e58bb2",
+    "p6-safebox-process-guard-boundary-applychecks.json": "33e20187d44cb6b96ffbc60f73ef8dd8d3a62ca0dc01399ed7b99df245871dd4"
+  },
+  "exact_apply_check_commits": [
+    "23579760c1b4cd70b573f39a570b114ecd0ab426",
+    "763a1129a0de974d8af103211a7c96546ab0a2b1",
+    "994965f09655a9ee4dff3dd381f8c275c4733f70"
+  ],
+  "original_guard_offer_unchanged_sha256": "339888cd99d7bdd7c9289f2d57bb9c6e1d650e201f83dfa5d720d7d694bf0c41",
+  "original_guard_pin_offer_unchanged_sha256": "897ab05efa73769d8d5566d83cac944645528854d76dc03429876c6a07f82033",
+  "boundary_old_sha256": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13",
+  "boundary_new_sha256": "51c28fca8e8218c4f76238b6c5a6816d6ca6385ed79bf54d3ad952291d361355",
+  "scope": [
+    "tests/safebox/frozen/test_boundary.py",
+    "src/trader_safebox/data/MANIFEST.toml"
+  ],
+  "fixed_native_operations": [
+    [
+      38,
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      39,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      4,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      3,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "fixed_native_expected_results": [
+    0,
+    1,
+    0,
+    0
+  ],
+  "paired_semantic_controls": "sole direct leaf ctypes import; global STDLIB unchanged; ctypes denied for all other actual modules/near paths; Core/dynamic/cffi/_ctypes/ctypes.util stay refused; original real SafeBox closure retained",
+  "verification": "Candidate Python compile, Ruff check/format, exact Git cached apply --check only. No owner tracked changes, product import, Linux/native/SSH/test/child execution. Cache-owned temporary indexes removed only after terminal/no lock.",
+  "pending": "Same integrated review and P6 owner acceptance/canonical bounded amendment before invariant adoption; actual x86/native UID1010/1120 acceptance, source pins and original cleanup/refusal contracts remain mandatory.",
+  "superseded_by": "p6-safebox-postexec-local-ffi.json",
+  "hold_reason": "Measured public generic-FFI export and absolute from-ctypes collector gap; original patches retained unchanged for history, never adopt this held set."
+}

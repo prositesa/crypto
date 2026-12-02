@@ -1,0 +1,128 @@
+{
+  "root_product_base": "7bfe8956cba75ce4e079783b8be42ec766925cb2",
+  "source_preimage_tracks_existing_mode_applied": "The existing Mode EXPORT_SOURCE row is retained exactly; no need to apply earlier private pool patches.",
+  "reused_unchanged_kernel_and_controls": {
+    "donor": "39ca892674640cd2bb15a9e6d4b9ec226f954e0a",
+    "source_and_test_bytes_identical_since": "7e60f2ff2747f369a154121f6367fd98f645fc16",
+    "kernel_blob": "df66dde45a067768846fdc0c2a033bfe5d91169b",
+    "kernel_tests_blob": "406f7832898909c734bf8fc3b27d1c18f1decf8a"
+  },
+  "supersedes_unapplied_pool_packets": [
+    "59f36a3a5d75e934575315f496fa662ade9edaa1e723be55db7bc0df339816ba",
+    "d7970f1c14760806c5f642fb65d3e5ed125b1c36749e0793d24003b34d53879e"
+  ],
+  "call_causality": "Physical PLAN/debit/CALL/PREDICTION/FINISH identities and append order remain mandatory; V4 redacted results cannot vote. Genuine UNKNOWN/LATE effects exclude only that voter while retaining previous durable data and matched original prediction ids.",
+  "timing": "Use the original same-axis monotonic cap, actual usable selected Source observations and dispatch-to-receipt order. Selected sample may legitimately change; current corrected exchange and Runner wall tags are recorded DATA, never additional timed cutoff. Legacy chronology and independent market freshness remain unchanged.",
+  "window": "The existing P7 authoritative PLAN persists the original cycle deadline and the authenticated debit/receipt pair. OriginalCallWindowV1 is only needed to satisfy the real released kernel/controls constructor import. No optional native boot/namespace window is persisted here; no caller fabricates one. Runtime live-window admission remains owned by P9.",
+  "qualification": "compile/Ruff/check-format/strict normal mypy6 and exact reversible apply/readback only. No runtime/Linux/native run. New Pool three cases and original shared-kernel nine cases, plus existing affected pool/runtime/scaffold controls through the official Linux path. Post-FINISH publication timing not changed.",
+  "direct_controls": {
+    "tests/unit/brain/test_timed_pool_clock.py": [
+      "test_owned_in_window_receipt_reaches_pool_after_wall_step[wall-rollback]",
+      "test_owned_in_window_receipt_reaches_pool_after_wall_step[wall-forward]",
+      "test_recovered_receipt_keeps_predictions_but_excludes_only_unproved_voter"
+    ],
+    "tests/unit/brain/test_call_timing.py": "exact nine kernel controls, no new oracle"
+  },
+  "patch": {
+    "path": "source.patch",
+    "bytes": 36444,
+    "sha256": "2f1ca7311bd878b69e3c3117d94975682d98fdbcdc418a81169aeb6d1e3c351d"
+  },
+  "paths": {
+    "src/trader_domain/brain_invocation.py": {
+      "before": "7893a961cdfacd445f443649811e947159221e05541a6a960f268419afec7711",
+      "after": "2c2978ffd4c77b64adc2e0a15ed664f62d15aa2af2b8c7c068dc0f01207e604e",
+      "bytes": 8185
+    },
+    "scripts/linux_trade_portal_control.py": {
+      "before": "96d845e47b245d545304df8e4df0079d071a96cdc48cff9f584e8bd50a4dbdcf",
+      "after": "f0f6919763361240dd2bca1e9ce287e38fb0dcb9432e3a236cfb6a7b0b575a04",
+      "bytes": 75578
+    },
+    "src/trader/agent/brain/call_timing.py": {
+      "before": null,
+      "after": "f59ce1665743a69e081590c5a808224420b56aec340a1a3f1506de5b78bedebf",
+      "bytes": 4643
+    },
+    "tests/unit/brain/test_call_timing.py": {
+      "before": null,
+      "after": "dec94183de229857806085741adb4c6c7a8338c940b72954cfa08a7bd7647e2c",
+      "bytes": 7174
+    },
+    "src/trader/agent/brain/pool.py": {
+      "before": "0b8fa0839decf65d940685033e9b3454b829e554e963e5286623d2070f2bc24b",
+      "after": "b981ad233f8553956d9ca511545c4427de5e1ac2dcd855473a464ad420e202e6",
+      "bytes": 27163
+    },
+    "tests/unit/brain/test_timed_pool_clock.py": {
+      "before": null,
+      "after": "c33bb18b689583a490b5e1535e4aa74006bb8a64a5e85a17fd9cd87818b252d2",
+      "bytes": 14746
+    }
+  },
+  "actual_static": {
+    "strict_first_observation": {
+      "ruff": {
+        "exit": 0,
+        "stdout": "All checks passed!\n",
+        "stderr": ""
+      },
+      "format": {
+        "exit": 1,
+        "stdout": "unformatted: File would be reformatted\n   --> src\\trader\\agent\\brain\\pool.py:441:39\n    |\n440 |     plan = _timed_cycle_plan(call, debit, by_hash, debit_index, call_index, cycle)\n    -     timing = assess_owned_call_timing(\n    -         plan.original_deadline, call.received, after=debit.dispatched\n    -     )\n441 +     timing = assess_owned_call_timing(plan.original_deadline, call.received, after=debit.dispatched)\n442 |     return timing.state is CallTimingState.IN_WINDOW\n    |\n\nunformatted: File would be reformatted\n   --> tests\\unit\\brain\\test_timed_pool_clock.py:336:20\n    |\n335 |             assert point is not None\n    -             assert point.monotonic_ns - origin.monotonic_ns == (\n    -                 _FORECAST_WINDOW_S * 1000 - _FORWARD_MARGIN_MS\n    -             ) * NS_PER_MS\n336 +             assert (\n337 +                 point.monotonic_ns - origin.monotonic_ns\n338 +                 == (_FORECAST_WINDOW_S * 1000 - _FORWARD_MARGIN_MS) * NS_PER_MS\n339 +             )\n340 |         _finish(journal, clock, pack, start, (call,))\n    |\n\n2 files would be reformatted, 4 files already formatted\n",
+        "stderr": ""
+      },
+      "mypy": {
+        "exit": 0,
+        "stdout": "Success: no issues found in 6 source files\r\n",
+        "stderr": ""
+      }
+    },
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "6 files already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "exit": 0,
+      "stdout": "Success: no issues found in 6 source files\r\n",
+      "stderr": ""
+    }
+  },
+  "receiver_verified": "14ba61ba827d6fdac2b66bb19ea8d37030d53152",
+  "released_data_model": {
+    "name": "OriginalCallWindowV1",
+    "path": "src/trader_domain/brain_invocation.py",
+    "size": 846,
+    "exact_matching_objects": {
+      "61e264b20171c63b742a0ad9da55e6a18014dc2a": {
+        "source_blob": "e6476acb5c5a17126d46be7b503f7faa11e5ba7f",
+        "record_definition_sha256": "9304cd6bafc88fc592eebd0b951a8d368c8fd719a9c76151e16f9c1f939c8627"
+      },
+      "33b0f01af0728fb808c5c91f1788b85887aca1df": {
+        "source_blob": "e6476acb5c5a17126d46be7b503f7faa11e5ba7f",
+        "record_definition_sha256": "9304cd6bafc88fc592eebd0b951a8d368c8fd719a9c76151e16f9c1f939c8627"
+      },
+      "39ca892674640cd2bb15a9e6d4b9ec226f954e0a": {
+        "source_blob": "e6476acb5c5a17126d46be7b503f7faa11e5ba7f",
+        "record_definition_sha256": "9304cd6bafc88fc592eebd0b951a8d368c8fd719a9c76151e16f9c1f939c8627"
+      }
+    },
+    "existing_nonimport_ast_unchanged": true,
+    "scope": "Original DATA-only class and its needed typing/Pydantic imports. Real predecessor kernel needs class; existing native envelope and publisher stay byte-for-byte outside these hunks."
+  },
+  "independent_chronology_successor": {
+    "required_order": "Use this source.patch first, then the already frozen physical publication successor.",
+    "patch_sha256": "ec9b6e6c806ce4a7ef27f70d635dc7e1045a4e97731a8e48f704fdef6262e4b1",
+    "manifest_sha256": "8fe32faeae301165acb62e02665ae4a9cd9e062c7039be0815f3c245ac8998f9"
+  },
+  "frozen_payloads_unmodified": {
+    "prepared_report_sha256": "aa6108b573bb1a5cbe820e05404360e57d10f610326c7d1c9042f8c0a4004b94",
+    "prepared_patch_sha256": "2f1ca7311bd878b69e3c3117d94975682d98fdbcdc418a81169aeb6d1e3c351d"
+  }
+}

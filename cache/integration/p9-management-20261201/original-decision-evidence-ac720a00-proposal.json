@@ -1,0 +1,90 @@
+{
+  "status": "RAW_DATA_SOURCE_BUILT_STATIC_ONLY_TESTS_UNRUN",
+  "base": "6ee3f0321dd77f216285d14cabe2d18fc5a9b856",
+  "head": "ac720a00489bb6e3040dce44971a6ba7dc1b1b3d",
+  "tree": "b5ed99017b23b2a0aafef807fe023ea609335470",
+  "src": "b3c89cff6f161b6ff14ddbe24891c15ec3e5dc8f",
+  "branch": "codex/p9-decision-evidence",
+  "remote_verified": "ac720a00489bb6e3040dce44971a6ba7dc1b1b3d",
+  "paths": [
+    {
+      "path": "src/trader/agent/brain/decision_evidence.py",
+      "sha256": "537c2ff294dbc984ece3860f5ee14e6b1e1bfa3f3f19033db6c60b3673f118c2",
+      "bytes": 12551,
+      "blob": "29a208afc9c7a4f60d12c5a56ee6b490e590a68f"
+    },
+    {
+      "path": "tests/unit/brain/test_decision_evidence.py",
+      "sha256": "7546e90c6c2c1691a718419fb2d3b46e6fad6358670fef64b1e65ddd14ca9373",
+      "bytes": 9315,
+      "blob": "6fd2acbdbbca277b1765a9e30c9b41e1d65ad601"
+    }
+  ],
+  "changes": "Only2NEWleaves+existingownHANDOFFrow; all existing source/tests byte-exact6ee",
+  "API": {
+    "constructor": "OriginalDecisionEvidenceReader(journal:BrainJournal,load_pack:PackLoader=caller actualPackStore.get)",
+    "get": "get(decision_record_hash:str,*,decision_id:str|None=None)->OriginalDecisionEvidence|None",
+    "raw_fields": [
+      "decision:JournalEntry",
+      "started:JournalEntry",
+      "opening:JournalEntry",
+      "candidate:JournalEntry",
+      "pack:original frozen EvidencePack",
+      "prefix:tuple[JournalEntry,...] through originalDecision",
+      "plans:ordinaryPlan1 entries",
+      "dispatches:ordinaryDispatch3 entries",
+      "invocations:actualINV3 entries",
+      "calls:actualCall3/rawfreeordinaryCall4 entries",
+      "unknown:tuple[OriginalDecisionFactUnknown(request_id,INVOCATION_UNAVAILABLE|COMPLETION_UNAVAILABLE)]",
+      "snapshots:tuple[JournalEntry,...]|None from preSTART eligible prefix",
+      "snapshot_cut_exch_ms:actualSTART.started.exchange_ms|None",
+      "snapshot_reason:selection missingness only, not readiness/publication proof"
+    ],
+    "semantics": "Frozen/slotted borrowed DATA, no parser copy/normalizer/currentstatistics/cache/write/recall/order grant",
+    "known_invocations": "RequestSHA/debit/scope/charter/physicalorder binding only. Actual ordinary BrainCallResult has no executed field and ordinaryCall4 no invocation_record_hash; none invented."
+  },
+  "reused": [
+    "final_labels.final_subjects original FINAL request/call/opening/candidate/pool/pack join and existingparse_recorded_output",
+    "pool.original_call_plan per ordinary call",
+    "daily_snapshots.eligible_snapshot_entries/DailySnapshotIndex original complete publication/PIT kernel"
+  ],
+  "P14_contract": {
+    "source_read_only": "a6a1e13c40df7d8943e4d09111805203cb85fefd:src/trader_domain/learn_records.py FrozenContext/RoleBrainRecord",
+    "no_P14_import_or_normalization": true,
+    "independent_horizons": "Raw H1/H4 and per-role snapshots retained; no invented single brain_weight_hash",
+    "unknown": "Absent INV/completion/publication facts remain None/explicitunknown/rawlegacyabsence. V1 snapshots do not acquire exchange publication evidence. snapshot_reasonNone means selection succeeded only.",
+    "authority": "Decision3 EARLY raw evidence is not accepted PAPER authority. P14/P7 must bind actual accepted_entry/intent/trade-completion refs; futureoriginNone remains financialHOLD."
+  },
+  "tests": {
+    "declared_cases": 5,
+    "actual_fixture": "Existing actual3provider production_world/drive creates Candidate/Opening/calls/Decision over declared public model/STATUS DATA. Fixture intentionally has no CoreInvocationProducer; missingINV preserved explicitly. No fakeINV insertion or nativeOSclaim.",
+    "selectors": [
+      "tests/unit/brain/test_decision_evidence.py::test_original_production_roles_and_independent_weights_survive_later_publication_and_reopen",
+      "tests/unit/brain/test_decision_evidence.py::test_original_refused_or_unsupported_final_is_unavailable_without_recall"
+    ],
+    "coverage": [
+      "ENTRY/NO_TRADE rawroles+modeltext/hash",
+      "two independent weight horizons and original snapshotprefix",
+      "actual afterSTART/afterDecision snapshot publications cannot backfill originalprefix",
+      "actual missingPackStore/wronghash/id unsupported record unavailable",
+      "physicalJournal+PackStore reopen equality/no modelrecall",
+      "wrongbook/legacy/secret FINAL unavailable"
+    ],
+    "Linux": "UNRUN",
+    "native": "UNRUN"
+  },
+  "static": {
+    "compile2": 0,
+    "Ruff2": 0,
+    "format2": 0,
+    "strict_normal_import2_session66494": 0,
+    "diffcheck": 0,
+    "no_Windows_product_or_test_execution": true
+  },
+  "sync": {
+    "claim": "09a32848bc167d53f346164035fce1925cf8b5c6",
+    "claim_attempt59810": "LOCK_HELD preserved",
+    "final_attempt63442": "attempted/running;nosuccessasserted"
+  },
+  "immutable": "Futureactualreview/runstatus belongs existingassociation;donotrewrite"
+}

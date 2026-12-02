@@ -1,0 +1,96 @@
+{
+  "baseline": "dce4e15ab4fa77fe66b2e2b0d27f1e49ad4ab7a4",
+  "claim": "5bb02bfdf17103d378fdc90192eb68faa19f4431",
+  "checks": {
+    "ruff": "PASS16",
+    "format": "PASS16",
+    "mypy": "PASS16",
+    "compile": "PASS16",
+    "runtime": "UNRUN"
+  },
+  "files": {
+    "tests/safebox/gate/test_senders.py": {
+      "before_git_blob": "f5079ae4c749c8640271128cd0f1ed2f75afe299",
+      "after_worktree_sha256": "e618ad7e1a8001acb69872acfa7008b06487e9872f2f317227eae895ed83fdee"
+    },
+    "tests/safebox/guard/test_lost_primary_cold_production.py": {
+      "before_git_blob": "f7f8e534e2496ab9e6b14916b1a43bad846f58bd",
+      "after_worktree_sha256": "c359cc36db7ce7a57a8375947b58e605794189cf871ab46c0ee1d71dc6916d5d"
+    },
+    "tests/safebox/guard/test_lost_primary_live_stop.py": {
+      "before_git_blob": "87ba4306e3ab1d006179b6f5a5764082f5b0d6c6",
+      "after_worktree_sha256": "c57f6c77240683c0955596c18e4f64d6189d2ac95a69e38f99836d49903d4216"
+    },
+    "tests/safebox/guard/test_lost_primary_recovery.py": {
+      "before_git_blob": "940b58f6c6757755ef6975bb11329682b71246f0",
+      "after_worktree_sha256": "57a4621517b98a5f3bb0edc8c47fc2e690bcb358167fd9f997910d93a34e623b"
+    },
+    "tests/safebox/guard/test_position_risk.py": {
+      "before_git_blob": "2c2fb632db04ebdb3593c76991ecea611e721256",
+      "after_worktree_sha256": "a8f279f314847ff823efada4a66890155db872413a4412a1cf2507fde0d94632"
+    },
+    "tests/safebox/guard/test_shell.py": {
+      "before_git_blob": "ad5db352d150ffee061dfa92340c09aae7396c6b",
+      "after_worktree_sha256": "c072865ca5232e85df4f407a0f0e765de0e43242390685a413e9f50e669a06ad"
+    },
+    "tests/safebox/guard/test_temporary_risk_recheck.py": {
+      "before_git_blob": "bb59571f6fddb244759ddf67e02bcea8040402df",
+      "after_worktree_sha256": "472941b8a78ab1c7bcd76ad75b9989177ead82e74e94071d8de7db6dc7de71b5"
+    },
+    "tests/unit/deploy/test_adv12_keyowner.py": {
+      "before_git_blob": "3f2b649c7324231e14d814381aec71071cf85088",
+      "after_worktree_sha256": "acf1dedc7963b7719305895437bab9aecdc050d2ec72f2b1769bb9cdb7d854be"
+    },
+    "tests/unit/deploy/test_adv12_pins.py": {
+      "before_git_blob": "a2e74791d59a25b1df1ff370bcaaf69d4c7fcbef",
+      "after_worktree_sha256": "17f600d4f5bba12a0c2a57c740234099f962c5d6e1f63fb14b69c521ff8779da"
+    },
+    "tests/unit/deploy/test_si9_route_b_controls.py": {
+      "before_git_blob": "8d685bc91e2ae61bf954d9fc886d165221d439f8",
+      "after_worktree_sha256": "0d3b6f09c94972618a9d16f3760c3b28f70956055d16c8834fd943a86c73b825"
+    },
+    "tests/unit/risk/test_engine_limit_properties.py": {
+      "before_git_blob": "3a86aa18969993c9fd3b617f5aafea333c197652",
+      "after_worktree_sha256": "5e46468ffa9feb59fb6eb164eba9691e011fb1e217f735fcea86d7bc7c5741fa"
+    },
+    "tests/unit/risk/test_verify_gates.py": {
+      "before_git_blob": "521853dd3d0384ad15e56906a0c4ebba26eddd67",
+      "after_worktree_sha256": "8603bac44f467c041d9a5a19baa32a32eb3bff222266456fcf311df25f4411fb"
+    },
+    "tests/unit/scaffold/test_p6_native_capabilities.py": {
+      "before_git_blob": "9a87ffdf388db64e2a0bf3e9cab6a4e4122a0b83",
+      "after_worktree_sha256": "4d4d052de4fcbbac1bc35dae430642a4172e2dec5f69630ac10a47ac2505d87f"
+    },
+    "tests/unit/service/test_paper_funding_current_full.py": {
+      "before_git_blob": "c57176d4f53ad3788ffa0de1c1b874d1d6f74999",
+      "after_worktree_sha256": "aa99652b12fc8d3e78f6d81be718d660c6c6e086bba64169be793a1129453397"
+    },
+    "tests/unit/service/test_paper_observation_boundary.py": {
+      "before_git_blob": "0180c97cfc8d391259f78d93523e379e10c7c101",
+      "after_worktree_sha256": "b134ae4c81566926d90dcd54b0f7f798982c5294e75d1652ad3ab2b908214d7d"
+    },
+    "tests/safebox/guard/fakes.py": {
+      "before_git_blob": "466ca8f0858748924a0d02c63c956c83ea59abbd",
+      "after_worktree_sha256": "538645082b6911ede9808086ea38a2a13dd4593afd1fb153202516f945a8c747"
+    }
+  },
+  "kind": "P17 bounded P6-released test/type source repair; not runtime qualification",
+  "rca": {
+    "sqlite_lifetime": "StarStore protocol has no resource close. Actual compose_guard owns SqliteStars(config.stars_path); assert the actual resource and invoke its original close.",
+    "fixture_types": "TypedDict/Unpack describe unchanged PositionRiskFacts overrides and original funding facts; narrow optional mark/trip/native guard before existing operations. Event callbacks preserve their original tuple result while calling Event.set as a statement.",
+    "reader": "FakeGuardReader row:object and body unchanged; exact original return is ReadAnswer|None. Remove the now-unused original GuardShell type-ignore.",
+    "retired_image": "Four controls solely invoking deleted _sbgk_identity/_bench_identity and exclusive fixtures retired under owner disposition. Current unknown bench declarations refuse without editing _UIDS.",
+    "native_pins": "Nine fixture paths now use original safebox_state.publish_init_pins empty PA1 constructor. Retain legacy pins_bytes, explicit current parser refusal/empty acceptance, 0400/singlelink/no-replace/sequence/race/hash and key/export custody controls.",
+    "si9": "Keep actual sbox mount observer parity and independent historical workshop verdict tables; deleted workshop observer call retired."
+  },
+  "remaining_runtime_debt": [
+    "Runtime/tests UNRUN; original whole DCE pre-gate remains RED and frozen unchanged.",
+    "Retained test_adv12_keyowner::test_the_kernel_declares_the_literal_sbgk_service_row, test_the_kernel_declares_the_literal_bench_service_row, test_the_real_declaration_accepts_the_literal_sbgk_row_through_the_owner assume removed native role rows; P6 disposition remains owed.",
+    "Retained test_adv12_keyowner::test_pins_row_without_key_or_identity_freezes_and_never_regenerates, test_a_different_pinned_row_freezes, test_the_matching_pinned_row_is_accepted use legacy write_pins PartB tables rejected by current safebox_state.parse_init_pins; no parser loosening or hidden expected failure.",
+    "Retained test_adv12_keyowner::test_a_malformed_or_incomplete_pin_table_holds_and_is_never_rewritten(empty) reaches adv12_keyowner._pinned: current PA1 parses to {}, then pins['sbgk'] indexes a missing row. Actual KeyError visibility remains; no broad masking or removed control.",
+    "Fresh-init reference18d88 _prepare_init returns7; current actual P17 source returns5. Current fixture consumes actual5 only. Root/P6 must bind any incorporated fresh-init producer/interface explicitly.",
+    "Production bench _SignOnly Dispatcher.send_protected fault is root-owned and untouched here."
+  ],
+  "source_scan": "No production caller of adv12_keyowner/adv12_pins/workshop_first_start found outside the retained legacy modules; scripts/linux_trade_portal_control.py only inventories these source paths. This is source inspection, not runtime absence proof."
+}
+

@@ -1,0 +1,244 @@
+{
+  "receiver": "6ee3f0321dd77f216285d14cabe2d18fc5a9b856",
+  "donor": "e3bff507993dbce7abafb98a0ab813699444bb56",
+  "invocation_changed_old_methods": [
+    "__init__",
+    "_work",
+    "aclose"
+  ],
+  "invocation_unchanged_old_methods": 11,
+  "new_close_helpers": [
+    "_join_close",
+    "_retire_owned"
+  ],
+  "WORK_domain_window_deadline_prefix": "AST_IDENTICAL",
+  "WORK_refusal_result_routing_tail": "AST_IDENTICAL",
+  "BrainRunner_work_window_keywords": "AST_IDENTICAL",
+  "invocation_module_outside_class": "AST_IDENTICAL",
+  "startup_changed_old_subjects": [
+    "StartupSettings",
+    "parse_settings",
+    "bootstrap"
+  ],
+  "startup_other_old_subjects_preserved": 17,
+  "shutdown_connected": "AST_IDENTICAL",
+  "test_invocation_old_changed": [
+    "test_receiver_exposes_no_link_peer_ack_or_execution_injection"
+  ],
+  "test_invocation_other_old_subjects_preserved": 13,
+  "exact_donor_files": [
+    "src/trader_harness/providers/local/ollama.py",
+    "src/trader/config/ollama_settings.py",
+    "tests/unit/brain/test_local_startup_settings.py",
+    "tests/unit/config/test_ollama_settings.py"
+  ],
+  "helper_static_report": {
+    "scope": "tests/unit/brain/test_invocation_session.py",
+    "compile": "PASS",
+    "ruff_stdout": "All checks passed!\n",
+    "format_stdout": "1 file already formatted\n",
+    "mypy_stdout": "Success: no issues found in 1 source file\r\n",
+    "session": 70421,
+    "exit": 0
+  },
+  "protected_source_pins": [
+    {
+      "path": "src/trader_domain/brain_wire.py",
+      "before_after_blob": "7463c6cc4f4abdd7bf23cc6ca61b525ebe7a5818",
+      "sha256": "cda3c93ef9ca86a010b91b7c1bc239e96bbddc7c629b08ba3f2062b8cc2b22fd"
+    },
+    {
+      "path": "src/trader_domain/brain_invocation.py",
+      "before_after_blob": "e6476acb5c5a17126d46be7b503f7faa11e5ba7f",
+      "sha256": "0f521cf893f28bd88e3d58eb6cad3fea582e303f761b09f044dc1c01d11bee29"
+    },
+    {
+      "path": "src/trader_domain/brain_specs.py",
+      "before_after_blob": "263229c4ce9d7c997b4233ae6eee12a1bc8e8319",
+      "sha256": "5534b9abadf0cb2184e0dfb3217a524caa40ad2e91fd239d76673e99fa054ad0"
+    },
+    {
+      "path": "src/trader_domain/brain_catalog.py",
+      "before_after_blob": "eb7b8570efcc268ba5ab82b89563161b3daf071f",
+      "sha256": "337790f3cf3a0ae72065761ed8dbae630abfae3861e6a0ecb4466112636f3e29"
+    },
+    {
+      "path": "src/trader_harness/supervisor/runner.py",
+      "before_after_blob": "c2389dd000c7c9a15b4e05ae4d55ab0916bf9a3a",
+      "sha256": "6295d899646c26afa590fd7474b3a3d990859f2b9d20db26fd99adce315d6e01"
+    },
+    {
+      "path": "src/trader_harness/supervisor/attest_client.py",
+      "before_after_blob": "7b90ccb692fadf58bdb4f57dac9959f17e10bc3f",
+      "sha256": "001df5dffe38a1c2709308db4c177d0ec15c801a90d84919c06c0f25a4f15fa9"
+    },
+    {
+      "path": "src/trader_harness/supervisor/attest_output.py",
+      "before_after_blob": "effa6ccb65ccbe062a5bef387de70043ddddc263",
+      "sha256": "566d3b825230c2f2a75db9360d3f810dc33c2260c4831b0f9a8c5595579153ca"
+    },
+    {
+      "path": "src/trader_harness/supervisor/attest_result.py",
+      "before_after_blob": "62e496e9ad198b1bce92f2b4149ad0dc58d904c2",
+      "sha256": "e4fb17d5e7cfb9b1edfd839f34717cd911b364997663f0af12a801de868d9101"
+    },
+    {
+      "path": "src/trader_harness/supervisor/link.py",
+      "before_after_blob": "cffeb0e2b97c3065bd46a84d5415337beeedff91",
+      "sha256": "f75ed58a50b850b68ad7ea9233b7b68bd16c590ae4885ec102358269dda63106"
+    },
+    {
+      "path": "src/trader_harness/supervisor/account_control.py",
+      "before_after_blob": "83c8de72b64652f84fc200a1920371d038be3854",
+      "sha256": "d4c43bf3c5c4dc4c9f7aa09553bdd40b31b21a6a5f27fc3d12cef43e48514fbb"
+    }
+  ],
+  "tracked_delta": "docs/HANDOFF.md\nsrc/trader/config/brain_keys.py\nsrc/trader_harness/supervisor/invocation.py\nsrc/trader_harness/supervisor/startup.py\ntests/unit/brain/test_invocation_session.py\n",
+  "new_files": "src/trader/config/ollama_settings.py\nsrc/trader_harness/providers/local/backend.py\nsrc/trader_harness/providers/local/ollama.py\ntests/unit/brain/test_local_backend.py\ntests/unit/brain/test_local_startup_settings.py\ntests/unit/config/test_ollama_settings.py\n"
+}
+
+{
+  "raw_protected_function_pins": [
+    {
+      "path": "src/trader_harness/supervisor/startup.py",
+      "function": "_shutdown_connected",
+      "before_after_sha256": "f81a69b3f365b664a83d1fe39bbbbf309cdef41cd7f258531f5eb26c4a1d2165"
+    },
+    {
+      "path": "src/trader_harness/supervisor/invocation.py",
+      "function": "_frame",
+      "before_after_sha256": "1c1f4d1c012aae6e6f075b44484edd7ee55aff57f7c15bbaf22786d3985490d1"
+    },
+    {
+      "path": "src/trader_harness/supervisor/invocation.py",
+      "function": "_refuse",
+      "before_after_sha256": "e0d013fec3e699aff61b5f4167e275c19ca9e60feb7d895bd1ff40695d698bff"
+    },
+    {
+      "path": "src/trader_harness/supervisor/invocation.py",
+      "function": "_cancel",
+      "before_after_sha256": "33195b36b5e9fc2343f85dad44cae389bba6c67eeaa401c2752a15d69239d243"
+    },
+    {
+      "path": "src/trader_harness/supervisor/invocation.py",
+      "function": "context_of",
+      "before_after_sha256": "0e3f38f2b234d1c5cdf23b570c23b8ee712dcdd7ead835462cc3a74b5ecbef2b"
+    },
+    {
+      "path": "src/trader_harness/supervisor/invocation.py",
+      "function": "refusal_result",
+      "before_after_sha256": "3c62f323c8677c607bea7b89a6f8a352c550b7134a01de3654d0c28559a7e2bd"
+    }
+  ],
+  "all_module_globals_other_than_imports_and_InvocationSession": "AST_IDENTICAL",
+  "WORK_source_file_pins": [
+    {
+      "path": "src/trader_domain/brain_work.py",
+      "before_after_blob": "5b6df35a213e788c09948f35383665087ad24f94"
+    }
+  ],
+  "InvocationSession_constructor_before": "self, scope: RunnerScope | RunnerInstallation, hello: RunnerHello, clock: Clock, transport: InvocationTransport",
+  "InvocationSession_constructor_after": "self, scope: RunnerScope | RunnerInstallation, hello: RunnerHello, clock: Clock, transport: InvocationTransport, *, local_backend: OwnedLocalBackend | None=None",
+  "Root_source_references_only": [
+    "3f298300a6d7c52eca2e79a89bba580c0540fd8c",
+    "a33c27557ff96cac9d493f697a2e484a03088a79",
+    "8b0255db06918a477138ccad33cfa4d58ddf0e00"
+  ],
+  "missing_producer": "Actual Root-observation wire to different-UID Runner; no factory implementation/READY/spec promotion"
+}
+
+{
+  "head": "bce2754e59f5a5851e87beca81f5393da255a5c7",
+  "tree": "db0c2e72fc0172c484e9bad8207ea37f466a63b6",
+  "receiver": "6ee3f0321dd77f216285d14cabe2d18fc5a9b856",
+  "status": "",
+  "python_scope_count": 10,
+  "files": [
+    {
+      "path": "docs/HANDOFF.md",
+      "after_blob": "1e824e681c2c249eb543dfdf397a4bf77022cba9",
+      "after_sha256": "84e982b86473eb569102d78f8f898b998ae4449171ba1f651d60d943963c5a8b",
+      "bytes": 86542,
+      "before_blob": "c1e2c4174ecf66c21805d79867ac4abe55d3f230",
+      "before_sha256": "6fa026b091be400f8e6b717d133c92bf08badf7f1f50a9d5365b6c8980262df9"
+    },
+    {
+      "path": "src/trader/config/brain_keys.py",
+      "after_blob": "cce7e8928e195ee514248719af25ee61ef6af18b",
+      "after_sha256": "17f8b239b4794d98477986d741e2bbc3d3ce27daf8476026c910d160a54ff034",
+      "bytes": 10293,
+      "before_blob": "08e90943830487b022e294c7895651b20db924a7",
+      "before_sha256": "34226e2355068878a013a11d6045060ab7c4800436d4239e0acd6c30e1878e0e"
+    },
+    {
+      "path": "src/trader/config/ollama_settings.py",
+      "after_blob": "8bce7a3294a9566cb70d5273290d2366050bcbcd",
+      "after_sha256": "7e32fa374093e821164eb32cec62d3c8bec55a5df027a16bbe41b8f33f861fb9",
+      "bytes": 3174,
+      "before_blob": null
+    },
+    {
+      "path": "src/trader_harness/providers/local/backend.py",
+      "after_blob": "0d5d7fa38010ee301a527a8efeb0f116cf24d0b8",
+      "after_sha256": "cddc3e2d9f48763dd673e12d01b2497bf274b656bd040bd0876d69ab55aad572",
+      "bytes": 6410,
+      "before_blob": null
+    },
+    {
+      "path": "src/trader_harness/providers/local/ollama.py",
+      "after_blob": "8f93c6ef296c89abf5ba685b202ea8aea591437a",
+      "after_sha256": "0aac33e1965cfc2c31386f9a31b77a3578121731a3d91b2cc63eef15e78a0811",
+      "bytes": 28473,
+      "before_blob": null
+    },
+    {
+      "path": "src/trader_harness/supervisor/invocation.py",
+      "after_blob": "cb4987df2d12f069f0b6edb6c013cb2006abe6b2",
+      "after_sha256": "5cd94ee79e9541caffa16fc04e282ea327d3e3f0f50cdbd3035e2969e95584ae",
+      "bytes": 26904,
+      "before_blob": "cd4bdc4527ff844fbdd172e2ceebe36de383a84b",
+      "before_sha256": "b5332a7ce9549fa70386935a6fa322d8a8106f3dd26982d2b415453c7b5187c0"
+    },
+    {
+      "path": "src/trader_harness/supervisor/startup.py",
+      "after_blob": "32a5b14c9cf16d781d982e8e05eaad074db5da71",
+      "after_sha256": "00bb5e0c948c300ba45b4c512933e79cbd41be3d8d7a8e71dc172fb82b2f08cd",
+      "bytes": 20601,
+      "before_blob": "ce6949d1827f2542e3c41f2bbafc0c5fc2438e0b",
+      "before_sha256": "11125a321a5f00b724b0de34020e3c866543561775716fcd1418239e4aff78e3"
+    },
+    {
+      "path": "tests/unit/brain/test_invocation_session.py",
+      "after_blob": "e1dc6e1eabe45b7de3ead34c92dd7cb19833c39b",
+      "after_sha256": "86c3e3d24153c6d86c364be06ae998150465d39a57dc98d411c11dead96f1bfb",
+      "bytes": 23930,
+      "before_blob": "5a77332f4c7e822967496978e5a16dc3a7c4ce51",
+      "before_sha256": "c4bd86da4db17072df82daef80fe95472937180fa298ca3e6d6887d5cb2fc5d9"
+    },
+    {
+      "path": "tests/unit/brain/test_local_backend.py",
+      "after_blob": "23d035370a6c3d917a1ba08e43acf6233034ad23",
+      "after_sha256": "548fba9a2d3674f431a2c3f44b90a476d8a3369ba44f4ad972326095a4130b5f",
+      "bytes": 8156,
+      "before_blob": null
+    },
+    {
+      "path": "tests/unit/brain/test_local_startup_settings.py",
+      "after_blob": "dce7b72937dfd768105cf81a2db1b24b8b8086b6",
+      "after_sha256": "122a5492f6aa6343bf3bd22eefb02c7f919fb03bbbc8a6d956a35b5b543ef96b",
+      "bytes": 4887,
+      "before_blob": null
+    },
+    {
+      "path": "tests/unit/config/test_ollama_settings.py",
+      "after_blob": "33727b4e5e1532ef80a719c58eb6a81fe944e35e",
+      "after_sha256": "6078a1ff548a5cf39e4296efb6c63d81ffdcd4d92c13fee17f650f4aeac8ce3f",
+      "bytes": 3528,
+      "before_blob": null
+    }
+  ],
+  "source_patch": {
+    "bytes": 90895,
+    "sha256": "0a29880cdea410cc45b4a7f62aafd3bde772a7ac286ebf860c967f9ad344a475"
+  }
+}

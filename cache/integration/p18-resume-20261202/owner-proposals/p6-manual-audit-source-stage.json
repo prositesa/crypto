@@ -1,0 +1,29 @@
+{
+  "state": "CACHE_ONLY_UNAPPLIED_UNTESTED_STATIC_PASS",
+  "receiver": "994965f09655a9ee4dff3dd381f8c275c4733f70",
+  "primary_helper_prerequisite": "8e9c169a4fead6d932d542ee9eb588d318a9d6c6",
+  "helper_path": "src/trader/admin/audit/verification.py",
+  "helper_preimage_sha256": "2e4ccb7eb95517514c0fd19aa33acf46e72f730c54ded4fb3a3370fed214f48e",
+  "source_preimage_sha256": {
+    "src/trader/admin/ctl/core.py": "2299e9aba3a1f5931b103475cbc0bd595feb942fdbfa8298aae7959ebb504569",
+    "src/trader/sys/service/admin_composition.py": "4d416c76fb99d2c4d3f3a17cef39b4173603f17570e59c470eb1b81a2a0bb33a",
+    "src/trader/sys/service/admin_reads.py": "18ced7b376969e8d818601bfc5daf258afd44fc2cd7887d088301a1c65314ac9",
+    "src/trader_domain/admin_wire.py": "b8020b4b9f1f7347025551c80e9d22483d5da74b5325fe5085942880444cf335",
+    "tests/security/test_manual_audit_verify.py": null,
+    "tests/unit/ctl/test_core_client.py": "a7a16cbe89ed58b04c36789a08de0a97f9a426a976c8514e9a4d96ad11923db1",
+    "tests/unit/domain/test_admin_wire_portal.py": "c4a09d159941bd6bc7f24f9350fcc25acde8ee5eea022fc6a2e2dc00a1aa9eb9",
+    "tests/unit/service/test_admin_wire.py": "fac1501d2e29ddfdab3ee8fd3eb0a68484b889c58803fd158fe5aaeea55b7d73"
+  },
+  "proposed_sha256": {
+    "src/trader/admin/audit/verification.py": "dc93b90bbec2f1af46f30d77ce34a65660595c09fce13767ab44462866e82ede",
+    "src/trader/admin/ctl/core.py": "8cd2013adbcdd8ead82a732e757896d76a523e17433e577563b9d267b50718e6",
+    "src/trader/sys/service/admin_composition.py": "07d728db157cfa808cc6a0a101b5b7dc7b23f702ecbef83dec76d1612f83c61b",
+    "src/trader/sys/service/admin_reads.py": "08d53d32522fd92d99a2e6844f1530555f56debb03a9fe895cf22cd39d4854fc",
+    "src/trader_domain/admin_wire.py": "1f12005a02d2b9e7d6c479253c8564a30a030e062b99ad957c81b26b4b3738bc",
+    "tests/security/test_manual_audit_verify.py": "b57e8b46b583ff76849498c33fe03c8da268423cfd8b4dec3219b5fcab0e3639",
+    "tests/unit/ctl/test_core_client.py": "8b0dbef04bf86d73120148265802773d9d306ae27d5378fed0bc2dcc0c2ce49f",
+    "tests/unit/domain/test_admin_wire_portal.py": "ea5ecf2ee64d4aa03349da7cba14f3a3293160a760db33f932d65bf115694975",
+    "tests/unit/service/test_admin_wire.py": "fa8a55f90a6544d9c97630d72c8436f584a4e87509506e2948d4136024bd9a00"
+  },
+  "static": "all9 Python compile/Ruff check/format pass; no product import/test/children"
+}

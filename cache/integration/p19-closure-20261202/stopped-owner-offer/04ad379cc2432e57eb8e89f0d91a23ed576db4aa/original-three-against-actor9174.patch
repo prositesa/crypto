@@ -1,0 +1,1764 @@
+diff --git a/src/trader/store/market_schema.py b/src/trader/store/market_schema.py
+index 2df9e7fd84..924d2736b9 100644
+--- a/src/trader/store/market_schema.py
++++ b/src/trader/store/market_schema.py
+@@ -11,9 +11,10 @@ from __future__ import annotations
+ 
+ from concurrent.futures import Future, ThreadPoolExecutor
+ from threading import Event, Lock, RLock, get_ident
+-from typing import TYPE_CHECKING, Self
++from typing import TYPE_CHECKING, Self, cast
+ 
+ from trader.store import Store
++from trader.store.connection import _OwnedDurability
+ from trader.store.database_file import DatabaseFile, resolve_database_file
+ from trader.store.grade import SqliteGrade
+ from trader.store.migrate import (
+@@ -24,6 +25,15 @@ from trader.store.migrate import (
+     observe_schema,
+     statements,
+ )
++from trader.store.reader_thread import (
++    DurabilitySignal,
++    OriginalOwnerBudget,
++    OwnerRetirementError,
++    owner_job_error_observed,
++    poison_storage_failure,
++    raise_owner_errors,
++    wait_owner_job,
++)
+ from trader.store.settings import DatabaseSettings, SynchronousMode
+ from trader_domain.clock import NS_PER_MS
+ 
+@@ -141,6 +151,7 @@ class MarketSchemaOwner:
+         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="market-schema")
+         self._owner: int | None = None
+         self._closed = self._failed = self._started = self._retired = False
++        self._retiring = False
+         self._cancelled = Event()
+         self._active_cancel: Event | None = None
+         self._active: Future[SchemaFact] | None = None
+@@ -157,6 +168,11 @@ class MarketSchemaOwner:
+         self._reader: ReaderConnection | None = None
+         self._database: DatabaseFile | None = None
+         self._schema: SchemaFact | None = None
++        self._borrowed_jobs: set[Future[SchemaFact]] = set()
++        self._retirement_future: Future[None] | None = None
++        self._retirement_durability: DurabilitySignal | None = None
++        self._ordinary_durability = _OwnedDurability()
++        self._retirement_errors: list[BaseException] = []
+         self._cleanup_debt: list[
+             tuple[str, Store, ReaderConnection | WriterConnection | None, BaseException]
+         ] = []
+@@ -212,7 +228,7 @@ class MarketSchemaOwner:
+     def _call(self, operation: str) -> SchemaFact:
+         settings, clock, budget = self._original
+         with self._state:
+-            if self._closed or self._failed:
++            if self._closed or self._retiring or self._failed:
+                 raise MarketSchemaError("MARKET_SCHEMA_UNAVAILABLE")
+             self._reconcile_completed()
+             if self.settings != settings or self.clock is not clock:
+@@ -228,6 +244,7 @@ class MarketSchemaOwner:
+             with failures.capture("job submission"):
+                 future = self._executor.submit(self._work, operation, cancelled, deadline, admitted)
+                 self._active = future
++                self._borrowed_jobs.add(future)
+             if failures.primary is not None:
+                 self._active_cancel = None
+                 self._failed = True
+@@ -237,26 +254,25 @@ class MarketSchemaOwner:
+                 self._failed = True
+                 raise MarketSchemaError("MARKET_SUBMISSION_UNCONFIRMED")
+ 
+-        def finished(done: Future[SchemaFact]) -> None:
+-            with self._state:
+-                if self._active is done and self._active_cancel is cancelled:
+-                    if done.cancelled() or done.exception() is not None:
+-                        self._failed = True
+-                        cancelled.set()
+-                    self._active = None
+-                    self._active_cancel = None
+-
+-        future.add_done_callback(finished)
++        future.add_done_callback(lambda done: self._job_finished(done, cancelled))
+         result: SchemaFact | None = None
++        observed = False
+         with failures.capture("job result"):
+             result = future.result(timeout=budget / 1000)
++            observed = True
+             now = clock.monotonic_ns()
+             refused = not self._result_current(settings, clock)
+         if failures.primary is not None:
+             cancelled.set()
+             with self._state:
+                 self._failed = True
++                if observed or owner_job_error_observed(
++                    cast("Future[object]", future), failures.primary
++                ):
++                    self._borrowed_jobs.discard(future)
+             failures.finish()
++        with self._state:
++            self._borrowed_jobs.discard(future)
+         if (
+             refused
+             or type(now) is not int
+@@ -270,6 +286,18 @@ class MarketSchemaOwner:
+             raise TimeoutError("MARKET_SCHEMA_RESULT_REVOKED")
+         return result
+ 
++    def _job_finished(self, done: Future[SchemaFact], cancelled: Event) -> None:
++        with self._state:
++            if self._active is done and self._active_cancel is cancelled:
++                error = None if done.cancelled() else done.exception()
++                if error is not None:
++                    poison_storage_failure(error, self._ordinary_durability)
++                if done.cancelled() or error is not None:
++                    self._failed = True
++                    cancelled.set()
++                self._active = None
++                self._active_cancel = None
++
+     def _reconcile_completed(self) -> None:
+         """Actual FINISHED work retires admission even if its original callback is delayed."""
+         cancelled = self._active_cancel
+@@ -305,7 +333,7 @@ class MarketSchemaOwner:
+         if wait_for_dead_holder is not True:
+             raise MarketSchemaError("MARKET_RECOVERY_WAIT_REQUIRED")
+         with self._state:
+-            if self._closed or self._failed:
++            if self._closed or self._retiring or self._failed:
+                 raise MarketSchemaError("MARKET_SCHEMA_UNAVAILABLE")
+             if self._started:
+                 operation = "observe"
+@@ -316,7 +344,7 @@ class MarketSchemaOwner:
+ 
+     def schema_fact(self) -> SchemaFact | None:
+         with self._state:
+-            if self._closed or self._failed or self._schema is None:
++            if self._closed or self._retiring or self._failed or self._schema is None:
+                 return None
+         return self._call("observe")
+ 
+@@ -326,12 +354,24 @@ class MarketSchemaOwner:
+         store: Store,
+         handle: ReaderConnection | WriterConnection | None,
+         failures: _Failures,
+-    ) -> None:
+-        attempt = failures.capture(phase)
+-        with attempt:
+-            store.close()
+-        if attempt.error is not None:
+-            self._cleanup_debt.append((phase, store, handle, attempt.error))
++    ) -> BaseException | None:
++        durability = self._retirement_durability
++        if durability is None:
++            durability = self._ordinary_durability
++        elif self._ordinary_durability.failed:
++            durability.poison()
++        try:
++            if self._retirement_durability is None and not durability.failed:
++                store.close()
++            else:
++                store.close_for_retirement(durability=durability)
++        except BaseException as error:  # noqa: BLE001 -- Poison at the actual close boundary, before grouping.
++            poison_storage_failure(error, self._ordinary_durability)
++            poison_storage_failure(error, durability)
++            self._cleanup_debt.append((phase, store, handle, error))
++            failures.record(phase, error)
++            return error
++        return None
+ 
+     def _provision_close(self) -> None:
+         store, writer = self._provision, self._provision_writer
+@@ -437,23 +477,176 @@ class MarketSchemaOwner:
+     def _retire(self) -> None:
+         self._thread()
+         failures = _Failures()
++        for error in self._observe_borrowed_jobs():
++            poison_storage_failure(error, self._ordinary_durability)
++            failures.record("borrowed job result", error)
+         for phase, _store, _handle, error in self._cleanup_debt:
++            poison_storage_failure(error, self._ordinary_durability)
+             failures.record(phase, error)
++        with self._state:
++            pending = bool(self._borrowed_jobs)
++        if pending:
++            failures.finish()
++            raise OwnerRetirementError("ORIGINAL_MARKET_JOB_RETAINED")
+         resources = (
+-            ("reader store", self._reader_store, self._reader),
+-            ("NORMAL store", self._store, self._writer),
+-            ("FULL store", self._provision, self._provision_writer),
++            ("reader store", "_reader_store", "_reader"),
++            ("NORMAL store", "_store", "_writer"),
++            ("FULL store", "_provision", "_provision_writer"),
+         )
+-        self._reader_store = self._store = self._provision = None
+-        self._reader = self._writer = self._provision_writer = None
+         self._schema = None
+-        for phase, store, handle in resources:
++        for phase, store_name, handle_name in resources:
++            store, handle = getattr(self, store_name), getattr(self, handle_name)
+             if store is not None:
+-                self._close_store(phase, store, handle, failures)
++                close_error = self._close_store(phase, store, handle, failures)
++                if close_error is None:
++                    setattr(self, store_name, None)
++                    setattr(self, handle_name, None)
+         if not self._cleanup_debt:
+             self._database = None
+         failures.finish()
+ 
++    def _retire_for_snapshot(self, durability: DurabilitySignal) -> None:
++        self._thread()
++        if self._ordinary_durability.failed:
++            durability.poison()
++        errors: list[BaseException] = [
++            error for _phase, _store, _handle, error in self._cleanup_debt
++        ]
++        for error in errors:
++            poison_storage_failure(error, durability)
++        errors.extend(self._observe_borrowed_jobs())
++        for error in errors:
++            poison_storage_failure(error, durability)
++        with self._state:
++            pending = bool(self._borrowed_jobs)
++        if pending:
++            raise_owner_errors(errors)
++            raise OwnerRetirementError("ORIGINAL_MARKET_JOB_RETAINED")
++        resources = (
++            ("_reader_store", "_reader"),
++            ("_store", "_writer"),
++            ("_provision", "_provision_writer"),
++        )
++        for store_name, handle_name in resources:
++            store = getattr(self, store_name)
++            if store is None:
++                continue
++            try:
++                store.close_for_retirement(durability=durability)
++            except BaseException as error:  # noqa: BLE001 -- Original Store retains physical close debt.
++                poison_storage_failure(error, durability)
++                errors.append(error)
++            else:
++                setattr(self, store_name, None)
++                setattr(self, handle_name, None)
++        self._schema = None
++        self._retirement_errors.extend(errors)
++        raise_owner_errors(errors)
++
++    def _observe_borrowed_jobs(self) -> list[BaseException]:
++        errors: list[BaseException] = []
++        with self._state:
++            jobs = tuple(self._borrowed_jobs)
++        for future in jobs:
++            if not future.done():
++                errors.append(OwnerRetirementError("ORIGINAL_MARKET_JOB_RETAINED"))
++                continue
++            try:
++                future.result()
++            except BaseException as error:  # noqa: BLE001 -- Observe the actual result after physical job retirement.
++                errors.append(error)
++            finally:
++                with self._state:
++                    self._borrowed_jobs.discard(future)
++        return errors
++
++    def prepare_retirement(
++        self,
++        database: DatabaseFile,
++        budget: OriginalOwnerBudget,
++        *,
++        durability: DurabilitySignal,
++    ) -> DatabaseFile:
++        """Stop this actual market owner before replacement acquires its kernel lock."""
++        budget.check()
++        if get_ident() == self._owner:
++            raise OwnerRetirementError("MARKET_CANNOT_JOIN_OWN_WORKER")
++        original = self._database
++        if (
++            original is None
++            or original.path != database.path
++            or original.key != database.key
++            or database.problems()
++        ):
++            raise OwnerRetirementError("ORIGINAL_MARKET_OWNER_MISSING")
++        with self._state:
++            self._retiring = True
++            previous = self._retirement_durability
++            self._retirement_durability = durability
++            jobs = tuple(self._borrowed_jobs)
++            debt = tuple(self._cleanup_debt)
++        if self._ordinary_durability.failed or (previous is not None and previous.failed):
++            durability.poison()
++        for _phase, _store, _handle, error in debt:
++            poison_storage_failure(error, durability)
++        errors: list[BaseException] = []
++        for future in jobs:
++            observed = False
++            try:
++                wait_owner_job(future, budget)
++            except BaseException as error:  # noqa: BLE001 -- The actual late job failure stays visible.
++                poison_storage_failure(error, durability)
++                errors.append(error)
++                observed = owner_job_error_observed(cast("Future[object]", future), error)
++            else:
++                observed = True
++            finally:
++                if observed:
++                    with self._state:
++                        self._borrowed_jobs.discard(future)
++        self._retirement_errors.extend(errors)
++        raise_owner_errors(errors)
++        budget.check()
++        with self._state:
++            if self._borrowed_jobs or (self._active is not None and not self._active.done()):
++                raise OwnerRetirementError("ORIGINAL_MARKET_JOB_RETAINED")
++            if self._retirement_future is None:
++                self._retirement_future = self._executor.submit(
++                    self._retire_for_snapshot, durability
++                )
++            retirement = self._retirement_future
++        wait_owner_job(retirement, budget)
++        budget.check()
++        self.verify_retired(database)
++        return original
++
++    def verify_retired(self, database: DatabaseFile) -> None:
++        """Recheck actual retirement only; never close a live owner behind another lock."""
++        original, retirement = self._database, self._retirement_future
++        if (
++            original is None
++            or original.path != database.path
++            or original.key != database.key
++            or database.problems()
++            or retirement is None
++            or not retirement.done()
++        ):
++            raise OwnerRetirementError("ORIGINAL_MARKET_NOT_RETIRED")
++        retirement.result()
++        with self._state:
++            if (
++                self._borrowed_jobs
++                or (self._active is not None and not self._active.done())
++                or self._store is not None
++                or self._reader_store is not None
++                or self._provision is not None
++                or self._writer is not None
++                or self._reader is not None
++                or self._provision_writer is not None
++            ):
++                raise OwnerRetirementError("ORIGINAL_MARKET_NOT_RETIRED")
++        raise_owner_errors(list(self._retirement_errors))
++
+     def close(self) -> None:
+         if get_ident() == self._owner:
+             raise RuntimeError("MARKET_CANNOT_JOIN_OWN_WORKER")
+@@ -470,7 +663,14 @@ class MarketSchemaOwner:
+                     self._close_submission_attempted = True
+                     submission = failures.capture("retirement submission")
+                     with submission:
+-                        self._close_future = self._executor.submit(self._retire)
++                        if self._retirement_future is not None:
++                            self._close_future = self._retirement_future
++                        elif self._retirement_durability is not None:
++                            self._close_future = self._executor.submit(
++                                self._retire_for_snapshot, self._retirement_durability
++                            )
++                        else:
++                            self._close_future = self._executor.submit(self._retire)
+                     self._close_submission_error = submission.error
+                 elif self._close_submission_error is not None:
+                     failures.record(
+diff --git a/src/trader/store/reader_thread.py b/src/trader/store/reader_thread.py
+index ae86056241..168de38ecf 100644
+--- a/src/trader/store/reader_thread.py
++++ b/src/trader/store/reader_thread.py
+@@ -1,9 +1,14 @@
+ """One admitted read-only snapshot, separate from the execution writer queue."""
+ 
+ import asyncio
+-from collections.abc import Callable
+-from concurrent.futures import ThreadPoolExecutor
++import errno
++import sqlite3
++from collections.abc import Callable, Iterator
++from concurrent.futures import CancelledError as FutureCancelledError
++from concurrent.futures import Future, ThreadPoolExecutor
++from contextlib import contextmanager
+ from threading import Event, Lock, Thread, current_thread
++from typing import Protocol, cast
+ 
+ from trader.store import Store
+ from trader.store.audit_db import NativeAuditPrefix
+@@ -11,7 +16,90 @@ from trader.store.connection import ReaderConnection
+ from trader.store.database_file import DatabaseFile
+ from trader.store.migrate import SchemaFact, observe_schema
+ from trader.store.settings import DatabaseSettings
+-from trader_domain.clock import NS_PER_MS, Clock
++from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock
++
++
++class DurabilitySignal(Protocol):
++    """One irreversible storage-failure latch, shared with the original owner."""
++
++    @property
++    def failed(self) -> bool: ...
++
++    def poison(self) -> None: ...
++
++
++class OriginalOwnerBudget(Protocol):
++    """Borrow the caller's original clock, cancellation and immutable deadline."""
++
++    @property
++    def clock(self) -> Clock: ...
++
++    @property
++    def deadline_ns(self) -> int: ...
++
++    @property
++    def cancellation(self) -> Event: ...
++
++    def check(self) -> None: ...
++
++
++class OwnerRetirementError(RuntimeError):
++    """Actual owner/job/cleanup debt remains; no stopped-owner association exists."""
++
++
++def storage_failure(error: BaseException) -> bool:
++    if isinstance(error, BaseExceptionGroup):
++        return any(storage_failure(child) for child in error.exceptions)
++    if isinstance(error, OSError):
++        return error.errno in {errno.EIO, errno.ENOSPC, errno.EDQUOT}
++    if isinstance(error, sqlite3.Error):
++        code = getattr(error, "sqlite_errorcode", None)
++        return type(code) is int and code & 0xFF in {sqlite3.SQLITE_IOERR, sqlite3.SQLITE_FULL}
++    return error.__cause__ is not None and storage_failure(error.__cause__)
++
++
++def poison_storage_failure(error: BaseException, durability: DurabilitySignal) -> None:
++    """Latch actual storage failures before another owner cleanup is attempted."""
++    if storage_failure(error):
++        durability.poison()
++
++
++def raise_owner_errors(errors: list[BaseException]) -> None:
++    if len(errors) == 1:
++        raise errors[0]
++    if errors:
++        raise BaseExceptionGroup("original owner retirement failures", errors)
++
++
++def wait_owner_job[T](future: Future[T], budget: OriginalOwnerBudget) -> T:
++    """A caller timeout never cancels, retires or closes a running borrowed job."""
++    if future.done():
++        return future.result()
++    return future.result(timeout=remaining_owner_wait(budget))
++
++
++def owner_job_error_observed(future: Future[object], error: BaseException) -> bool:
++    """Completion alone cannot consume a failure racing a caller timeout."""
++    if future.cancelled():
++        return isinstance(error, FutureCancelledError)
++    return future.done() and future.exception() is error
++
++
++def remaining_owner_wait(budget: OriginalOwnerBudget) -> float:
++    budget.check()
++    now = budget.clock.monotonic_ns()
++    if type(now) is not int or now < 0 or now >= budget.deadline_ns:
++        raise TimeoutError("ORIGINAL_OWNER_RETIREMENT_EXPIRED")
++    return (budget.deadline_ns - now) / NS_PER_S
++
++
++def join_owner_worker(worker: Thread | None, budget: OriginalOwnerBudget) -> None:
++    budget.check()
++    if worker is not None:
++        worker.join(timeout=remaining_owner_wait(budget))
++        if worker.is_alive():
++            raise OwnerRetirementError("ORIGINAL_READER_JOIN_RETAINED")
++    budget.check()
+ 
+ 
+ class ReaderThread:
+@@ -31,14 +119,20 @@ class ReaderThread:
+         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="store-reader")
+         self._admission, self._state = Lock(), Lock()
+         self._closed = self._failed = False
++        self._retiring = False
+         self._active: Event | None = None
+         self._worker: Thread | None = None
++        self._owned_worker: Thread | None = None
++        self._jobs: set[Future[object]] = set()
++        self._cancelled_callers: set[Future[object]] = set()
++        self._retirement_errors: list[BaseException] = []
++        self._retirement_durability: DurabilitySignal | None = None
+ 
+     async def run[T](
+         self, operation: Callable[[ReaderConnection, Callable[[], None]], T], *, timeout_ms: int
+     ) -> T:
+         with self._state:
+-            if self._closed or self._failed or not self._alive():
++            if self._closed or self._retiring or self._failed or not self._alive():
+                 raise TimeoutError("ADMIN_READER_UNAVAILABLE")
+             now = self._clock.monotonic_ns()
+             if type(timeout_ms) is not int or timeout_ms <= 0 or type(now) is not int or now < 0:
+@@ -49,6 +143,7 @@ class ReaderThread:
+             cancelled = self._active = Event()
+             try:
+                 future = self._executor.submit(self._work, operation, deadline_ns, cancelled, now)
++                self._jobs.add(cast("Future[object]", future))
+             except BaseException as submit_error:
+                 cancelled.set()
+                 self._failed = True
+@@ -66,8 +161,18 @@ class ReaderThread:
+             result, check = await asyncio.shield(wrapped)
+         except asyncio.CancelledError:
+             cancelled.set()
++            with self._state:
++                self._cancelled_callers.add(cast("Future[object]", future))
++            raise
++        except BaseException:
++            with self._state:
++                self._jobs.discard(cast("Future[object]", future))
++                self._cancelled_callers.discard(cast("Future[object]", future))
+             raise
+         else:
++            with self._state:
++                self._jobs.discard(cast("Future[object]", future))
++                self._cancelled_callers.discard(cast("Future[object]", future))
+             check()
+             return result
+ 
+@@ -99,45 +204,42 @@ class ReaderThread:
+ 
+         try:
+             with self._state:
++                self._owned_worker = current_thread()
+                 if self._active is not cancelled or self._failed or cancelled.is_set():
+                     raise TimeoutError("ADMIN_READER_UNAVAILABLE")
+                 self._worker = current_thread()
+             check()
+             if self._database.problems():
+                 raise ValueError("ADMIN_READER_FILE_CHANGED")
+-            with Store(self._clock) as store:
++            with self._read_store() as store:
+                 reader = store.open_reader(self._settings)
+                 prefix = self._audit_prefix
+                 if prefix is not None:
+                     prefix.offer(reader, store)
+-                try:
+-                    with reader.snapshot(check):
+-                        observed = observe_schema(reader, self._clock)
+-                        if observed is None or (
+-                            observed.database_name,
+-                            observed.version,
+-                            observed.migration_name,
+-                            observed.checksum,
+-                            observed.schema_sha256,
+-                        ) != (
+-                            self._schema.database_name,
+-                            self._schema.version,
+-                            self._schema.migration_name,
+-                            self._schema.checksum,
+-                            self._schema.schema_sha256,
+-                        ):
+-                            raise ValueError("ADMIN_READER_SCHEMA_CHANGED")
+-                        if prefix is not None:
+-                            prefix.confirm(reader, deadline_ns, last)
+-                            check()
+-                        result = operation(reader, check)
+-                        check()
+-                        if self._database.problems():
+-                            raise ValueError("ADMIN_READER_FILE_CHANGED")
+-                        return result, check
+-                finally:
++                with self._prefix_scope(prefix, reader), reader.snapshot(check):
++                    observed = observe_schema(reader, self._clock)
++                    if observed is None or (
++                        observed.database_name,
++                        observed.version,
++                        observed.migration_name,
++                        observed.checksum,
++                        observed.schema_sha256,
++                    ) != (
++                        self._schema.database_name,
++                        self._schema.version,
++                        self._schema.migration_name,
++                        self._schema.checksum,
++                        self._schema.schema_sha256,
++                    ):
++                        raise ValueError("ADMIN_READER_SCHEMA_CHANGED")
+                     if prefix is not None:
+-                        prefix.release(reader)
++                        prefix.confirm(reader, deadline_ns, last)
++                        check()
++                    result = operation(reader, check)
++                    check()
++                    if self._database.problems():
++                        raise ValueError("ADMIN_READER_FILE_CHANGED")
++                    return result, check
+         finally:
+             with self._state:
+                 if self._active is cancelled:
+@@ -146,10 +248,122 @@ class ReaderThread:
+                     self._active = None
+                     self._admission.release()
+ 
++    @contextmanager
++    def _prefix_scope(
++        self, prefix: NativeAuditPrefix | None, reader: ReaderConnection
++    ) -> Iterator[None]:
++        original: BaseException | None = None
++        try:
++            yield
++        except BaseException as error:
++            original = error
++            raise
++        finally:
++            if prefix is not None:
++                try:
++                    prefix.release(reader)
++                except BaseException as error:
++                    if original is not None:
++                        raise BaseExceptionGroup(
++                            "reader operation and prefix retirement failed", [original, error]
++                        ) from None
++                    raise
++
++    @contextmanager
++    def _read_store(self) -> Iterator[Store]:
++        store = Store(self._clock)
++        original: BaseException | None = None
++        try:
++            yield store
++        except BaseException as error:
++            original = error
++            raise
++        finally:
++            with self._state:
++                durability = self._retirement_durability
++            try:
++                if durability is None:
++                    store.close()
++                else:
++                    store.close_for_retirement(durability=durability)
++            except BaseException as error:
++                if durability is not None:
++                    poison_storage_failure(error, durability)
++                if original is not None:
++                    raise BaseExceptionGroup(
++                        "reader operation and Store retirement failed", [original, error]
++                    ) from None
++                raise
++
+     def owns_current_thread(self) -> bool:
+         with self._state:
+             return self._worker is current_thread()
+ 
++    def retire_before(self, budget: OriginalOwnerBudget, *, durability: DurabilitySignal) -> None:
++        """Seal admissions and join the actual read jobs without closing below them.
++
++        Expiry/cancellation leaves the exact Futures and worker owned here. A
++        subsequent ordinary close still joins that worker; it never closes its
++        connection from the waiting thread.
++        """
++        budget.check()
++        with self._state:
++            if self._owned_worker is current_thread():
++                raise OwnerRetirementError("CANNOT_JOIN_OWN_READER")
++            self._retiring = True
++            previous = self._retirement_durability
++            self._retirement_durability = durability
++            jobs = tuple(self._jobs)
++        if previous is not None and previous.failed:
++            durability.poison()
++        errors: list[BaseException] = []
++        for future in jobs:
++            observed = False
++            try:
++                wait_owner_job(future, budget)
++            except BaseException as error:  # noqa: BLE001 -- Retain actual job and cleanup errors.
++                poison_storage_failure(error, durability)
++                observed = owner_job_error_observed(future, error)
++                if not self._expected_cancel(future, error):
++                    errors.append(error)
++            else:
++                observed = True
++            finally:
++                if observed:
++                    with self._state:
++                        self._jobs.discard(future)
++                        self._cancelled_callers.discard(future)
++        with self._state:
++            pending = bool(self._jobs) or self._active is not None
++            self._retirement_errors.extend(errors)
++        if pending:
++            raise_owner_errors(errors)
++            raise OwnerRetirementError("ORIGINAL_READER_JOB_RETAINED")
++        # No SQLite operation remains when shutdown/join begins. No new timeout
++        # is created: both Future and thread waits consume the same deadline.
++        self._executor.shutdown(wait=False, cancel_futures=False)
++        worker = self._owned_worker
++        try:
++            join_owner_worker(worker, budget)
++        except BaseException as error:  # noqa: BLE001 -- The already-finished job errors remain visible.
++            errors.append(error)
++        with self._state:
++            if worker is None or not worker.is_alive():
++                self._closed = True
++        raise_owner_errors(errors)
++
++    def verify_retired(self) -> None:
++        with self._state:
++            if (
++                not self._closed
++                or self._jobs
++                or self._active is not None
++                or (self._owned_worker is not None and self._owned_worker.is_alive())
++            ):
++                raise OwnerRetirementError("ORIGINAL_READER_NOT_RETIRED")
++            errors = list(self._retirement_errors)
++        raise_owner_errors(errors)
++
+     def close(self) -> None:
+         with self._state:
+             if self._worker is current_thread():
+@@ -157,4 +371,40 @@ class ReaderThread:
+             self._closed = True
+             if self._active is not None:
+                 self._active.set()
+-        self._executor.shutdown(wait=True, cancel_futures=self._failed)
++                self._cancelled_callers.update(self._jobs)
++        with self._state:
++            jobs = tuple(self._jobs)
++            errors = list(self._retirement_errors)
++            durability = self._retirement_durability
++        try:
++            self._executor.shutdown(wait=True, cancel_futures=self._failed)
++        except BaseException as error:  # noqa: BLE001 -- Preserve physical join debt and finished results.
++            errors.append(error)
++        for future in jobs:
++            if not future.done():
++                errors.append(OwnerRetirementError("ORIGINAL_READER_JOB_RETAINED"))
++                continue
++            try:
++                future.result()
++            except BaseException as error:  # noqa: BLE001 -- Observe late operation AND close failures.
++                if durability is not None:
++                    poison_storage_failure(error, durability)
++                if not self._expected_cancel(future, error):
++                    errors.append(error)
++            finally:
++                with self._state:
++                    self._jobs.discard(future)
++                    self._cancelled_callers.discard(future)
++        with self._state:
++            self._retirement_errors = errors
++        raise_owner_errors(errors)
++
++    def _expected_cancel(self, future: Future[object], error: BaseException) -> bool:
++        # Only the original reader's plain cooperative cancellation is expected.
++        # A grouped body/close fault is always retained in full.
++        with self._state:
++            return (
++                future in self._cancelled_callers
++                and type(error) is TimeoutError
++                and error.args == ("ADMIN_READER_EXPIRED",)
++            )
+diff --git a/src/trader/store/writer_thread.py b/src/trader/store/writer_thread.py
+index c54e5830f7..5e0513f26e 100644
+--- a/src/trader/store/writer_thread.py
++++ b/src/trader/store/writer_thread.py
+@@ -11,14 +11,24 @@ import asyncio
+ import sqlite3
+ import threading
+ from concurrent.futures import ThreadPoolExecutor
+-from typing import TYPE_CHECKING
++from typing import TYPE_CHECKING, cast
+ 
+ from trader.store import Store
+ from trader.store.audit_db import AuditIntegrityError, NativeAuditPrefix
+ from trader.store.database_file import resolve_database_file
+ from trader.store.errors import StoreError, StoreRefusal
+ from trader.store.migrate import MigrationError, SchemaFact, migrate, observe_schema, require_full
+-from trader.store.reader_thread import ReaderThread
++from trader.store.reader_thread import (
++    DurabilitySignal,
++    OriginalOwnerBudget,
++    OwnerRetirementError,
++    ReaderThread,
++    owner_job_error_observed,
++    poison_storage_failure,
++    raise_owner_errors,
++    storage_failure,
++    wait_owner_job,
++)
+ from trader_domain.clock import NS_PER_S
+ 
+ if TYPE_CHECKING:
+@@ -26,6 +36,7 @@ if TYPE_CHECKING:
+     from concurrent.futures import Future
+ 
+     from trader.store.connection import ReaderConnection, WriterConnection
++    from trader.store.database_file import DatabaseFile
+     from trader.store.settings import DatabaseSettings
+     from trader_domain.clock import Clock
+ 
+@@ -51,6 +62,12 @@ class WriterThread:
+         self._health_writer: WriterConnection | None = None
+         self._owner: int | None = None
+         self._closed = False
++        self._retiring = False
++        self._jobs: set[Future[object]] = set()
++        self._retirement_future: Future[None] | None = None
++        self._retirement_durability: DurabilitySignal | None = None
++        self._retirement_errors: list[BaseException] = []
++        self._close_errors: list[BaseException] = []
+         self._audit_metadata_lock = threading.Lock()
+         self._audit_future: Future[object | None] | None = None
+         self._audit_started: threading.Event | None = None
+@@ -158,11 +175,12 @@ class WriterThread:
+         # financial job admitted first makes metadata fall back immediately.
+         retired = threading.Event()
+         with self._audit_metadata_lock:
+-            if self._closed:
++            if self._closed or self._retiring:
+                 raise WriterClosedError("WRITER_CLOSED")
+             self._write_jobs += 1
+             try:
+                 future = self._executor.submit(self._admitted_work, operation, retired)
++                self._jobs.add(cast("Future[object]", future))
+             except BaseException:
+                 retired.set()
+                 self._write_jobs -= 1
+@@ -208,7 +226,7 @@ class WriterThread:
+         scan, admin operation or unbounded callback queue reaches this executor.
+         """
+         with self._audit_metadata_lock:
+-            if self._closed or self._write_jobs or self._audit_scheduling_unknown:
++            if self._closed or self._retiring or self._write_jobs or self._audit_scheduling_unknown:
+                 return None
+             now = self.clock.monotonic_ns()
+             if (
+@@ -271,6 +289,7 @@ class WriterThread:
+             if (
+                 threading.get_ident() == self._owner
+                 or self._closed
++                or self._retiring
+                 or self._write_jobs
+                 or self._audit_scheduling_unknown
+             ):
+@@ -320,17 +339,46 @@ class WriterThread:
+         # Timeout bounds this caller only. Do not cancel: EX-16/CP-J1 allow a late
+         # atomic commit which recovery must merge with the emergency key.
+         future = self._submit_work(operation)
+-        return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
++        try:
++            result = future.result(
++                timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000
++            )
++        except BaseException as error:
++            # A caller TimeoutError racing actual completion has not consumed
++            # the job's later error. Keep that exact Future until a real join.
++            if owner_job_error_observed(cast("Future[object]", future), error):
++                self._forget_job(future)
++            raise
++        else:
++            self._forget_job(future)
++            return result
++
++    def _forget_job[T](self, future: Future[T]) -> None:
++        with self._audit_metadata_lock:
++            self._jobs.discard(cast("Future[object]", future))
+ 
+     async def run[T](self, operation: Callable[[WriterConnection], T]) -> T:
+         if self._closed:
+             raise WriterClosedError("WRITER_CLOSED")
+-        return await asyncio.wrap_future(self._submit_work(operation))
++        future = self._submit_work(operation)
++        wrapped = asyncio.wrap_future(future)
++        wrapped.add_done_callback(lambda done: None if done.cancelled() else done.exception())
++        try:
++            result = await asyncio.shield(wrapped)
++        except asyncio.CancelledError:
++            # The atomic financial job is still owned here until its real join.
++            raise
++        except BaseException:
++            self._forget_job(future)
++            raise
++        else:
++            self._forget_job(future)
++            return result
+ 
+     async def read_snapshot[T](
+         self, operation: Callable[[ReaderConnection, Callable[[], None]], T], *, timeout_ms: int
+     ) -> T:
+-        if self._closed:
++        if self._closed or self._retiring:
+             raise WriterClosedError("WRITER_CLOSED")
+         return await self._reader.run(operation, timeout_ms=timeout_ms)
+ 
+@@ -341,21 +389,183 @@ class WriterThread:
+         return result
+ 
+     def _close(self) -> None:
+-        if self._store is not None:
+-            self._store.close()
+-        self._store = None
+-        self._writer = None
++        errors = self._observe_closed_jobs()
++        with self._audit_metadata_lock:
++            pending = bool(self._jobs)
++        if pending:
++            raise_owner_errors(errors)
++            raise OwnerRetirementError("ORIGINAL_WRITER_JOB_RETAINED")
++        if not any(storage_failure(error) for error in errors):
++            try:
++                if self._store is not None:
++                    self._store.close()
++            except BaseException as error:  # noqa: BLE001 -- Preserve actual borrowed and close errors.
++                errors.append(error)
++            else:
++                self._store = None
++                self._writer = None
++        raise_owner_errors(errors)
++
++    def _retire_store(self, durability: DurabilitySignal) -> None:
++        if threading.get_ident() != self._owner:
++            raise OwnerRetirementError("ORIGINAL_WRITER_THREAD_REQUIRED")
++        store, writer = self._store, self._writer
++        if store is None or writer is None:
++            raise OwnerRetirementError("ORIGINAL_WRITER_OWNER_MISSING")
++        errors = self._observe_closed_jobs()
++        for error in errors:
++            poison_storage_failure(error, durability)
++        with self._audit_metadata_lock:
++            pending = bool(self._jobs)
++        if pending:
++            raise_owner_errors(errors)
++            raise OwnerRetirementError("ORIGINAL_WRITER_JOB_RETAINED")
++        try:
++            store.close_for_retirement(durability=durability)
++        except BaseException as error:  # noqa: BLE001 -- Preserve actual job and independent close failures.
++            poison_storage_failure(error, durability)
++            errors.append(error)
++        else:
++            self._store = None
++            self._writer = self._health_writer = None
++        self._retirement_errors.extend(errors)
++        raise_owner_errors(errors)
++
++    def prepare_retirement(
++        self,
++        database: DatabaseFile,
++        budget: OriginalOwnerBudget,
++        *,
++        durability: DurabilitySignal,
++    ) -> DatabaseFile:
++        """Join the actual original owner BEFORE a replacement takes WriterLock.
++
++        Expiry/cancellation retains the exact admitted jobs and handles. It
++        never authorizes a foreign close, a second writer, a renewed wait, or
++        a successful stopped-owner association from a boolean.
++        """
++        budget.check()
++        if threading.get_ident() == self._owner or self._reader.owns_current_thread():
++            raise OwnerRetirementError("CANNOT_JOIN_OWN_WRITER")
++        if database.path != self._database.path or database.key != self._database.key:
++            raise OwnerRetirementError("ORIGINAL_WRITER_DATABASE_CHANGED")
++        if database.problems():
++            raise OwnerRetirementError("ORIGINAL_WRITER_DATABASE_CHANGED")
++        with self._audit_metadata_lock:
++            self._retiring = True
++            previous = self._retirement_durability
++            self._retirement_durability = durability
++            jobs = tuple(self._jobs)
++            metadata = (self._audit_future, self._config_future)
++        if previous is not None and previous.failed:
++            durability.poison()
++        for error in self._retirement_errors:
++            poison_storage_failure(error, durability)
++        self._reader.retire_before(budget, durability=durability)
++        errors: list[BaseException] = []
++        for future in (*jobs, *(job for job in metadata if job is not None)):
++            observed = False
++            try:
++                wait_owner_job(cast("Future[object]", future), budget)
++            except BaseException as error:  # noqa: BLE001 -- Borrowed jobs retain actual failures.
++                poison_storage_failure(error, durability)
++                errors.append(error)
++                observed = owner_job_error_observed(cast("Future[object]", future), error)
++            else:
++                observed = True
++            finally:
++                if observed:
++                    with self._audit_metadata_lock:
++                        self._jobs.discard(cast("Future[object]", future))
++        self._retirement_errors.extend(errors)
++        raise_owner_errors(errors)
++        budget.check()
++        with self._audit_metadata_lock:
++            if self._jobs or self._write_jobs:
++                raise OwnerRetirementError("ORIGINAL_WRITER_JOB_RETAINED")
++            if self._retirement_future is None:
++                self._retirement_future = self._executor.submit(self._retire_store, durability)
++            retirement = self._retirement_future
++        wait_owner_job(retirement, budget)
++        budget.check()
++        self.verify_retired(database)
++        return self._database
++
++    def verify_retired(self, database: DatabaseFile) -> None:
++        """Post-lock verification only; this never closes an owner behind that lock."""
++        retirement = self._retirement_future
++        if (
++            database.path != self._database.path
++            or database.key != self._database.key
++            or database.problems()
++            or retirement is None
++            or not retirement.done()
++        ):
++            raise OwnerRetirementError("ORIGINAL_WRITER_NOT_RETIRED")
++        retirement.result()
++        self._reader.verify_retired()
++        with self._audit_metadata_lock:
++            if (
++                self._jobs
++                or self._write_jobs
++                or self._store is not None
++                or self._writer is not None
++            ):
++                raise OwnerRetirementError("ORIGINAL_WRITER_NOT_RETIRED")
++        raise_owner_errors(list(self._retirement_errors))
+ 
+     def close(self) -> None:
+         if self._closed:
++            raise_owner_errors(list(self._close_errors))
+             return
+         if threading.get_ident() == self._owner or self._reader.owns_current_thread():
+             raise WriterClosedError("CANNOT_JOIN_OWN_WRITER")
+         self._closed = True
++        self._retiring = True
++        errors: list[BaseException] = []
+         try:
+             try:
+                 self._reader.close()
+-            finally:
+-                self._executor.submit(self._close).result()
++            except BaseException as error:  # noqa: BLE001 -- Preserve reader and writer cleanup failures.
++                errors.append(error)
++            try:
++                self._close_after_reader(errors)
++            except BaseException as error:  # noqa: BLE001 -- The original writer close must remain visible.
++                errors.append(error)
+         finally:
+-            self._executor.shutdown(wait=True, cancel_futures=False)
++            try:
++                self._executor.shutdown(wait=True, cancel_futures=False)
++            except BaseException as error:  # noqa: BLE001 -- Retain actual executor join debt.
++                errors.append(error)
++        errors.extend(self._observe_closed_jobs())
++        self._close_errors.extend(errors)
++        raise_owner_errors(errors)
++
++    def _close_after_reader(self, errors: list[BaseException]) -> None:
++        worker = self._reader._owned_worker  # noqa: SLF001 -- Original parent joins its actual reader.
++        if worker is not None and worker.is_alive():
++            raise OwnerRetirementError("ORIGINAL_READER_JOB_RETAINED")
++        if self._retirement_durability is None:
++            if any(storage_failure(error) for error in errors):
++                raise OwnerRetirementError("ORIGINAL_READER_STORAGE_FAILURE_RETAINS_WRITER")
++            self._executor.submit(self._close).result()
++        elif self._retirement_future is not None:
++            self._retirement_future.result()
++        else:
++            self._executor.submit(self._retire_store, self._retirement_durability).result()
++
++    def _observe_closed_jobs(self) -> list[BaseException]:
++        with self._audit_metadata_lock:
++            jobs = tuple(self._jobs)
++        errors: list[BaseException] = []
++        for future in jobs:
++            if not future.done():
++                errors.append(OwnerRetirementError("ORIGINAL_WRITER_JOB_RETAINED"))
++                continue
++            try:
++                future.result()
++            except BaseException as error:  # noqa: BLE001 -- A canceled caller never consumed this result.
++                errors.append(error)
++            finally:
++                self._forget_job(future)
++        return errors
+diff --git a/tests/unit/store/test_owner_retirement.py b/tests/unit/store/test_owner_retirement.py
+new file mode 100644
+index 0000000000..95644fc809
+--- /dev/null
++++ b/tests/unit/store/test_owner_retirement.py
+@@ -0,0 +1,663 @@
++"""UNRUN original-owner retirement controls; no runtime/service adoption authority."""
++
++from __future__ import annotations
++
++import asyncio
++import errno
++import os
++import sqlite3
++import subprocess
++import sys
++import threading
++from concurrent.futures import ThreadPoolExecutor
++from contextlib import suppress
++from typing import TYPE_CHECKING, cast
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from trader.store import Store, StoreError, WriterLock, WriterLockHeldError
++from trader.store.database_file import resolve_database_file
++from trader.store.market_schema import MarketSchemaOwner
++from trader.store.snapshots import DurabilityFailure, SnapshotBudget, SnapshotCancelledError
++from trader.store.writer_thread import WriterClosedError, WriterThread
++from trader_domain.clock import NS_PER_MS
++
++if TYPE_CHECKING:
++    from collections.abc import Callable
++    from concurrent.futures import Future
++    from pathlib import Path
++
++    from trader.store.connection import ReaderConnection, WriterConnection
++    from trader.store.reader_thread import DurabilitySignal, OriginalOwnerBudget
++    from trader.store.settings import DatabaseSettings
++    from trader_domain.clock import ManualClock
++
++_WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++
++
++def budget(clock: ManualClock) -> SnapshotBudget:
++    return SnapshotBudget(
++        clock, clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS, threading.Event()
++    )
++
++
++def errors(error: BaseException) -> list[BaseException]:
++    if isinstance(error, BaseExceptionGroup):
++        return [leaf for child in error.exceptions for leaf in errors(child)]
++    return [error]
++
++
++def test_actual_snapshot_budget_and_one_way_latch_fit_original_structural_contract(
++    clock: ManualClock,
++) -> None:
++    original_budget: OriginalOwnerBudget = budget(clock)
++    original_signal: DurabilitySignal = DurabilityFailure()
++    original_budget.check()
++    assert bool(original_signal.failed) is False
++    original_signal.poison()
++    original_signal.poison()
++    assert original_signal.failed
++    with pytest.raises(AttributeError):
++        setattr(original_signal, "failed", False)  # noqa: B010 -- Prove the public property cannot reset.
++
++
++def test_original_writer_is_physically_retired_before_new_kernel_lock(
++    core_settings: DatabaseSettings, clock: ManualClock
++) -> None:
++    owner = WriterThread(core_settings, clock)
++    database = resolve_database_file(core_settings.path, create=False)
++    replacement_lock = WriterLock(core_settings.path, clock)
++    try:
++        with pytest.raises(WriterLockHeldError):
++            replacement_lock.acquire(create_database=False)
++        native_writer = owner._writer
++        assert native_writer is not None
++        assert bool(native_writer.closed) is False
++        retired = owner.prepare_retirement(database, budget(clock), durability=DurabilityFailure())
++        assert retired is owner._database
++        assert native_writer.closed
++        replacement_lock.acquire(create_database=False)
++        # This is the original owner's actual Future/handles association; no
++        # post-lock callback is allowed to close the old writer here.
++        owner.verify_retired(database)
++        owner.verify_retired(database)
++        assert replacement_lock.verify_still_held()
++        with pytest.raises(WriterClosedError):
++            owner.call(lambda writer: writer.query("SELECT 1"))
++    finally:
++        replacement_lock.release()
++        owner.close()
++
++
++def test_empty_store_factory_handoff_binds_actual_opening_worker_and_refuses_foreign_close(
++    core_settings: DatabaseSettings, clock: ManualClock
++) -> None:
++    # This is ExecutionStore.open_paper's existing empty-Store handoff contract.
++    store = Store(clock)
++    owner = WriterThread(core_settings, clock, store_factory=lambda: store)
++    signal = DurabilityFailure()
++    try:
++        with pytest.raises(StoreError, match="actual handle owners"):
++            store.close_for_retirement(durability=signal)
++        assert not store.closed
++        assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM dispatch")) == [(0,)]
++        database = resolve_database_file(core_settings.path, create=False)
++        owner.prepare_retirement(database, budget(clock), durability=signal)
++        owner.verify_retired(database)
++        lock = WriterLock(core_settings.path, clock)
++        lock.acquire(create_database=False)
++        lock.release()
++    finally:
++        owner.close()
++
++
++@pytest.mark.parametrize("stop", ["deadline", "cancel"])
++def test_expired_retirement_keeps_actual_live_writer_job_and_kernel_lease(
++    core_settings: DatabaseSettings,
++    clock: ManualClock,
++    monkeypatch: pytest.MonkeyPatch,
++    stop: str,
++) -> None:
++    owner = WriterThread(core_settings, clock)
++    entered, release = threading.Event(), threading.Event()
++    borrowed_budget, signal = budget(clock), DurabilityFailure()
++    actual: list[WriterConnection] = []
++
++    def held(writer: WriterConnection) -> None:
++        actual.append(writer)
++        writer.query("SELECT COUNT(*) FROM dispatch")
++        entered.set()
++        assert release.wait(_WAIT_S), "original job not released"
++
++    original_retire = owner._reader.retire_before
++
++    def stop_after_real_reader_join(
++        value: OriginalOwnerBudget, *, durability: DurabilitySignal
++    ) -> None:
++        original_retire(value, durability=durability)
++        if stop == "deadline":
++            clock.advance_ns(value.deadline_ns - clock.monotonic_ns())
++        else:
++            value.cancellation.set()
++
++    monkeypatch.setattr(owner._reader, "retire_before", stop_after_real_reader_join)
++    expected = TimeoutError if stop == "deadline" else SnapshotCancelledError
++    with ThreadPoolExecutor(max_workers=1) as caller:
++        job = caller.submit(owner.call, held)
++        try:
++            assert entered.wait(_WAIT_S)
++            with pytest.raises(expected):
++                owner.prepare_retirement(
++                    resolve_database_file(core_settings.path, create=False),
++                    borrowed_budget,
++                    durability=signal,
++                )
++            assert not job.done()
++            assert bool(actual[0].closed) is False
++            assert any(not future.done() for future in owner._jobs)
++            assert borrowed_budget.deadline_ns <= clock.monotonic_ns() or (
++                borrowed_budget.cancellation.is_set()
++            )
++            assert not signal.failed  # Cancellation is not a storage failure.
++            with pytest.raises(WriterLockHeldError):
++                WriterLock(core_settings.path, clock).acquire(create_database=False)
++            with pytest.raises(WriterClosedError):
++                owner.call(lambda writer: writer.query("SELECT 1"))
++        finally:
++            release.set()
++            job.result(timeout=_WAIT_S)
++            owner.close()
++    assert actual[0].closed
++    assert not owner._jobs
++
++
++def test_async_cancel_retains_real_late_financial_job_failure_until_close(
++    core_settings: DatabaseSettings, clock: ManualClock
++) -> None:
++    owner = WriterThread(core_settings, clock)
++    entered, release = threading.Event(), threading.Event()
++    late_error = RuntimeError("actual admitted job failed after caller cancellation")
++
++    def held(writer: WriterConnection) -> None:
++        writer.query("SELECT COUNT(*) FROM dispatch")
++        entered.set()
++        assert release.wait(_WAIT_S)
++        raise late_error
++
++    async def scenario() -> None:
++        pending = asyncio.create_task(owner.run(held))
++        try:
++            assert await asyncio.to_thread(entered.wait, _WAIT_S)
++            pending.cancel()
++            with pytest.raises(asyncio.CancelledError):
++                await pending
++            assert any(not future.done() for future in owner._jobs)
++        finally:
++            release.set()
++            await asyncio.gather(pending, return_exceptions=True)
++
++    asyncio.run(scenario())
++    with pytest.raises(RuntimeError) as caught:
++        owner.close()
++    assert caught.value is late_error
++    assert not owner._jobs
++    assert owner._store is None
++    assert owner._writer is None
++
++
++def race_actual_future(
++    monkeypatch: pytest.MonkeyPatch,
++    future: Future[object],
++    release: threading.Event,
++    actual_result: Callable[..., object] | None = None,
++) -> TimeoutError:
++    original = future.result if actual_result is None else actual_result
++    raced = False
++    timed_out = TimeoutError("actual caller wait expired before completion handler")
++
++    def result(timeout: float | None = None) -> object:
++        nonlocal raced
++        if not raced:
++            raced = True
++            # The held actual job forces the real Future's timed-wait failure.
++            with pytest.raises(TimeoutError):
++                original(timeout=0)
++            release.set()
++            with suppress(RuntimeError):
++                original(timeout=_WAIT_S)
++            raise timed_out
++        return original(timeout=timeout)
++
++    monkeypatch.setattr(future, "result", result)
++    return timed_out
++
++
++@pytest.mark.parametrize("lane", ["writer", "reader"])
++def test_retirement_wait_race_retains_exact_future_and_late_actual_error(
++    core_settings: DatabaseSettings,
++    clock: ManualClock,
++    monkeypatch: pytest.MonkeyPatch,
++    lane: str,
++) -> None:
++    owner = WriterThread(core_settings, clock)
++    entered, release = threading.Event(), threading.Event()
++    late_error = RuntimeError("actual job failed after the timed wait")
++
++    def body(handle: WriterConnection | ReaderConnection) -> None:
++        handle.query("SELECT COUNT(*) FROM dispatch")
++        entered.set()
++        assert release.wait(_WAIT_S)
++        raise late_error
++
++    async def borrow() -> None:
++        pending = asyncio.create_task(
++            owner.run(body)
++            if lane == "writer"
++            else owner.read_snapshot(
++                lambda reader, _check: body(reader), timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
++            )
++        )
++        assert await asyncio.to_thread(entered.wait, _WAIT_S)
++        pending.cancel()
++        with pytest.raises(asyncio.CancelledError):
++            await pending
++
++    asyncio.run(borrow())
++    jobs = owner._jobs if lane == "writer" else owner._reader._jobs
++    future = next(iter(jobs))
++    timed_out = race_actual_future(monkeypatch, future, release)
++
++    def retire() -> None:
++        if lane == "writer":
++            owner.prepare_retirement(
++                resolve_database_file(core_settings.path, create=False),
++                budget(clock),
++                durability=DurabilityFailure(),
++            )
++        else:
++            owner._reader.retire_before(budget(clock), durability=DurabilityFailure())
++
++    try:
++        with pytest.raises(TimeoutError) as caught:
++            retire()
++        assert caught.value is timed_out
++        assert future.done()
++        assert future in jobs  # Its actual exception was NOT the timed-wait exception.
++        assert future.exception() is late_error
++    finally:
++        release.set()
++        with pytest.raises(BaseException) as closed:  # noqa: PT011 -- Original/cleanup grouping differs by owner.
++            owner.close()
++    assert late_error in errors(closed.value)
++    assert future not in jobs
++    assert owner._writer is None
++
++
++@pytest.mark.parametrize("lane", ["call", "retire"])
++def test_market_timeout_race_retains_actual_future_until_close_observes_it(
++    market_settings: DatabaseSettings,
++    clock: ManualClock,
++    monkeypatch: pytest.MonkeyPatch,
++    lane: str,
++) -> None:
++    owner = MarketSchemaOwner(market_settings, clock, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    owner.open(wait_for_dead_holder=True)
++    entered, release = threading.Event(), threading.Event()
++    late_error = RuntimeError("actual market observation failed after wait expiry")
++    observe = owner._observe
++
++    def held(check: Callable[[], None]) -> object:
++        observe(check)  # Actual original read-only Store observation/retirement first.
++        entered.set()
++        assert release.wait(_WAIT_S)
++        raise late_error
++
++    monkeypatch.setattr(owner, "_observe", held)
++    original_submit = owner._executor.submit
++    offered: list[tuple[Future[object], Callable[..., object]]] = []
++
++    def submit[T](operation: Callable[..., T], *args: object, **kwargs: object) -> Future[T]:
++        future = original_submit(operation, *args, **kwargs)
++        if not offered:
++            assert entered.wait(_WAIT_S)
++            actual = cast("Future[object]", future)
++            original = actual.result
++            offered.append((actual, original))
++            if lane == "call":
++                race_actual_future(monkeypatch, actual, release, original)
++            else:
++
++                def expired(timeout: float | None = None) -> object:
++                    del timeout
++                    raise TimeoutError("first market caller expired with actual job still live")
++
++                monkeypatch.setattr(actual, "result", expired)
++        return future
++
++    monkeypatch.setattr(owner._executor, "submit", submit)
++    try:
++        with pytest.raises(TimeoutError):
++            owner.schema_fact()
++        future, original = offered[0]
++        assert future in owner._borrowed_jobs
++        if lane == "retire":
++            timed_out = race_actual_future(monkeypatch, future, release, original)
++            with pytest.raises(TimeoutError) as caught:
++                owner.prepare_retirement(
++                    resolve_database_file(market_settings.path, create=False),
++                    budget(clock),
++                    durability=DurabilityFailure(),
++                )
++            assert caught.value is timed_out
++            assert future in owner._borrowed_jobs
++        assert future.done()
++        assert future.exception() is late_error
++    finally:
++        release.set()
++        with pytest.raises(BaseException) as closed:  # noqa: PT011 -- Preserve original grouped cleanup.
++            owner.close()
++    assert late_error in errors(closed.value)
++    assert not owner._borrowed_jobs
++
++
++def test_actual_market_owner_retires_before_rebuild_kernel_exclusion(
++    market_settings: DatabaseSettings, clock: ManualClock
++) -> None:
++    owner = MarketSchemaOwner(market_settings, clock, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    lock = WriterLock(market_settings.path, clock)
++    try:
++        owner.open(wait_for_dead_holder=True)
++        native_writer = owner._writer
++        database = resolve_database_file(market_settings.path, create=False)
++        retired = owner.prepare_retirement(database, budget(clock), durability=DurabilityFailure())
++        assert retired == database
++        assert native_writer is not None
++        assert native_writer.closed
++        lock.acquire(create_database=False)
++        owner.verify_retired(database)
++        assert lock.verify_still_held()
++        assert owner.schema_fact() is None
++    finally:
++        lock.release()
++        owner.close()
++
++
++class CloseThenIOError(sqlite3.Connection):
++    armed = False
++    close_error: BaseException = OSError(
++        errno.EIO, "actual SQLite close then reported fsync failure"
++    )
++
++    def close(self) -> None:
++        super().close()
++        if self.armed:
++            raise self.close_error
++
++
++def actual_faulting_connection(monkeypatch: pytest.MonkeyPatch) -> None:
++    original = sqlite3.connect
++
++    def connect(*args: object, **kwargs: object) -> sqlite3.Connection:
++        return cast("sqlite3.Connection", original(*args, **kwargs, factory=CloseThenIOError))  # type: ignore[call-overload]  # Original Store opens/configures this actual SQLite connection.
++
++    monkeypatch.setattr(sqlite3, "connect", connect)
++
++
++@pytest.mark.parametrize("storage_kind", ["fsync", "ioerr", "full"])
++def test_store_close_ioerror_and_actual_kernel_close_error_poison_before_mutation(
++    core_settings: DatabaseSettings,
++    clock: ManualClock,
++    monkeypatch: pytest.MonkeyPatch,
++    storage_kind: str,
++) -> None:
++    actual_faulting_connection(monkeypatch)
++    store = Store(clock)
++    writer = store.open_writer(core_settings)
++    raw = cast("CloseThenIOError", writer._connection())
++    if storage_kind != "fsync":
++        failure = sqlite3.OperationalError("actual close then reported " + storage_kind)
++        failure.sqlite_errorcode = (
++            sqlite3.SQLITE_IOERR_FSYNC if storage_kind == "ioerr" else sqlite3.SQLITE_FULL
++        )
++        raw.close_error = failure
++    raw.armed = True
++    original_close, original_truncate = os.close, os.ftruncate
++    lock_fd = writer._lock._fd
++    assert lock_fd is not None
++    before = writer._lock.path.read_bytes()
++    signal, calls = DurabilityFailure(), []
++    kernel_error = OSError(errno.EIO, "actual kernel close then reported EIO")
++
++    def close(fd: int) -> None:
++        original_close(fd)
++        if fd == lock_fd:
++            calls.append("kernel close")
++            raise kernel_error
++
++    def truncate(fd: int, length: int) -> None:
++        assert not signal.failed, "diagnostic mutation after storage failure"
++        original_truncate(fd, length)
++
++    monkeypatch.setattr(os, "close", close)
++    monkeypatch.setattr(os, "ftruncate", truncate)
++    with pytest.raises(BaseExceptionGroup) as caught:
++        store.close_for_retirement(durability=signal)
++    observed = errors(caught.value)
++    assert raw.close_error in observed
++    assert kernel_error in observed
++    assert signal.failed
++    assert writer.closed
++    assert writer._lock.path.read_bytes() == before
++    with pytest.raises(sqlite3.ProgrammingError):
++        _transaction = raw.in_transaction
++    with pytest.raises(OSError, match="Bad file descriptor") as closed_fd:
++        os.fstat(lock_fd)
++    assert closed_fd.value.errno == errno.EBADF
++    with pytest.raises(BaseExceptionGroup):
++        store.close_for_retirement(durability=signal)
++    assert calls == ["kernel close"]
++
++
++_STORAGE_CHILD = r"""
++import asyncio
++import errno
++import os
++from pathlib import Path
++import sqlite3
++import sys
++import threading
++import traceback
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from trader.store import connection as connections
++from trader.store.connection import ReaderConnection
++from trader.store.database_file import resolve_database_file
++from trader.store import market_schema
++from trader.store.market_schema import MarketSchemaOwner
++from trader.store.settings import core_database_settings, market_database_settings
++from trader.store.snapshots import DurabilityFailure, SnapshotBudget
++from trader.store.writer_thread import WriterThread
++from trader_domain.clock import ManualClock, NS_PER_MS
++
++def leaves(error):
++    if isinstance(error, BaseExceptionGroup):
++        return [leaf for child in error.exceptions for leaf in leaves(child)]
++    result = [error]
++    for _phase, secondary in vars(error).get("market_secondary_errors", ()):
++        result.extend(leaves(secondary))
++    return result
++
++def run():
++    signal = DurabilityFailure()
++    market_owner = None
++    close_error = OSError(errno.EIO, "actual read-only close then reported EIO")
++    opened_readers = []
++    original_connect = sqlite3.connect
++
++    class PhysicalConnection(sqlite3.Connection):
++        armed = False
++
++        def close(self):
++            assert not signal.failed, "SQLite close/checkpoint attempted after storage poison"
++            assert market_owner is None or not market_owner._ordinary_durability.failed, (
++                "ordinary market close/checkpoint attempted after owned storage failure"
++            )
++            super().close()
++            if self.armed:
++                raise close_error
++
++    def connect(*args, **kwargs):
++        return original_connect(*args, **kwargs, factory=PhysicalConnection)
++
++    connections.sqlite3.connect = connect
++    clock = ManualClock(1_000_000_000, 0)
++    root = Path(sys.argv[2])
++    wait = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++    budget = SnapshotBudget(
++        clock, clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS,
++        threading.Event()
++    )
++    if sys.argv[1] == "reader":
++        settings = core_database_settings(root)
++        owner = WriterThread(settings, clock)
++        entered, release = threading.Event(), threading.Event()
++
++        def operation(reader, check):
++            reader.query("SELECT COUNT(*) FROM dispatch")
++            raw = reader._connection()
++            raw.armed = True
++            opened_readers.append(raw)
++            entered.set()
++            assert release.wait(wait)
++            check()
++
++        async def borrow():
++            pending = asyncio.create_task(owner.read_snapshot(
++                operation, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
++            ))
++            assert await asyncio.to_thread(entered.wait, wait)
++            pending.cancel()
++            try:
++                await pending
++            except asyncio.CancelledError:
++                pass
++
++        asyncio.run(borrow())
++        actual = next(iter(owner._reader._jobs))
++        original_result = actual.result
++        first = True
++
++        def expire(timeout=None):
++            nonlocal first
++            if first:
++                first = False
++                return original_result(timeout=0)
++            return original_result(timeout=timeout)
++
++        actual.result = expire
++        try:
++            owner.prepare_retirement(
++                resolve_database_file(settings.path, create=False), budget, durability=signal
++            )
++        except TimeoutError:
++            pass
++        else:
++            raise AssertionError("live read job falsely retired")
++        assert actual in owner._reader._jobs and not actual.done()
++        assert not signal.failed
++        release.set()
++        try:
++            original_result(timeout=wait)
++        except BaseException as error:
++            assert close_error in leaves(error)
++            assert any(isinstance(item, TimeoutError) for item in leaves(error))
++        else:
++            raise AssertionError("late operation/close errors disappeared")
++        assert signal.failed
++    else:
++        settings = market_database_settings(root)
++        owner = MarketSchemaOwner(settings, clock, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++        market_owner = owner
++        owner.open(wait_for_dead_holder=True)
++        original_layout = market_schema._metadata_layout
++
++        def canceled_layout(handle):
++            original_layout(handle)
++            if isinstance(handle, ReaderConnection):
++                raw = handle._connection()
++                raw.armed = True
++                opened_readers.append(raw)
++                owner._active_cancel.set()
++                raise TimeoutError("actual market observation canceled before close")
++
++        market_schema._metadata_layout = canceled_layout
++        try:
++            owner.schema_fact()
++        except TimeoutError as primary:
++            assert close_error in leaves(primary)
++        else:
++            raise AssertionError("body cancellation/secondary close EIO disappeared")
++        assert owner._cleanup_debt and not signal.failed
++        assert owner._ordinary_durability.failed
++        if sys.argv[1] == "market":
++            try:
++                owner.prepare_retirement(
++                    resolve_database_file(settings.path, create=False), budget, durability=signal
++                )
++            except BaseException as error:
++                assert close_error in leaves(error)
++            else:
++                raise AssertionError("failed original close debt falsely retired")
++            assert signal.failed
++        else:
++            assert sys.argv[1] == "market_direct"
++            assert owner._retirement_durability is None
++
++    try:
++        owner.close()
++    except BaseException as error:
++        assert close_error in leaves(error)
++    else:
++        raise AssertionError("ordinary close hid the actual close failure")
++    for raw in opened_readers:
++        try:
++            raw.in_transaction
++        except sqlite3.ProgrammingError:
++            pass
++        else:
++            raise AssertionError("actual read-only SQLite FD was not retired")
++    writer = owner._writer
++    assert writer is not None and writer._conn is not None
++    assert writer._lock.held
++    os.fstat(writer._lock._fd)  # Actual retained original exclusion, not a READY flag.
++    print(sys.argv[1], flush=True)
++
++try:
++    run()
++except BaseException:
++    traceback.print_exc()
++    sys.stdout.flush()
++    sys.stderr.flush()
++    os._exit(1)
++else:
++    # The failed original writer is intentional HOLD debt. Kernel exit retires
++    # it without another SQLite close/checkpoint or diagnostic record mutation.
++    os._exit(0)
++"""
++
++
++@pytest.mark.parametrize("lane", ["reader", "market", "market_direct"])
++def test_actual_late_close_eio_retains_stopped_writer_without_more_mutation(
++    data_dir: Path, lane: str
++) -> None:
++    compile(_STORAGE_CHILD, "owner-retirement-storage-child", "exec")
++    result = subprocess.run(
++        [sys.executable, "-c", _STORAGE_CHILD, lane, str(data_dir)],
++        capture_output=True,
++        text=True,
++        encoding="utf-8",
++        timeout=_WAIT_S,
++        check=False,
++    )
++    assert result.returncode == 0, result.stdout + result.stderr
++    assert result.stdout.strip() == lane

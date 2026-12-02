@@ -1,0 +1,599 @@
+diff --git a/docs/HANDOFF.md b/docs/HANDOFF.md
+index 8db28de57b..487c8b3a1c 100644
+--- a/docs/HANDOFF.md
++++ b/docs/HANDOFF.md
+@@ -16,6 +16,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
+ ## Now
+ 
+ - P9 RESUMED/BUILD 2026-12-02 (Root Codex01a23055 / win-naji; codex/p9-ensemble / PR31): actual production6ee3f032 is published normally on the original draft PR: Candidate/Discussion/same FINAL V2, Root Charter46, ordinary/FINAL labels and same-market-task lifetime, WORK54 through the original queue/Budget/native journal, then same-entry notification after durable Decision. SAME reviewfa75 is bounded/conditional; source static scopes pass, new functional/native controls remain UNRUN. Current main2a84 is merged normally; NEW15 declared cases are joined without product changes. Released Root listener cleanup clears closed socket/thread references only after proven retirement, with one paired manifest row and source/original-test strict checks passing; affected Linux remains UNRUN. Original85316 stays11PASS/6FAIL/archivef95/sourceclean/owned0, new5d failed/affected/closed-REST/cohort scope queued; jobs0 and no implicit slot. P7 alone owns HUMAN ai.book/PAPER-origin/accepted reader and public factory current generation; P8 owns isolated local backend/actual server producer; P9 helpers own NEW original decision-evidence reader and original-cap submission controls. Old EARLY even constant-book PAPER stays financial HOLD. Native test4 after admitted x86; no LIVE/paid/credentials/RouterOS action or phase GREEN. Preserve foreign active/HELD, one219-item remaining list phase-9/report.md; merge current main by content and keep every original source/evidence identity.
++- P9 ORIGINAL CALL TIMING KERNEL BUILT/STATIC 2026-12-02 (Root Codex01a23055 / helper p9_admission_join / win-naji; codex/p9-call-timing-kernel-d52): isolated exactd52f27438b8056e81574f2fe13adcf50a4a74478. BEFORE2f153ced1e keeps product EXACTd52 and actual producer leaf (2nodes/3cases) unchanged; kernel7e60f2ff27 introduces one pure assess_owned_call_timing(original,point,after,optional existingwindow), nine direct cases. Exact origin host-axis pair/subms mono-beforeUTC bound; same-Venue usable ordered points/newSamples accepted, current exchange stamps never another expiry gate; no window/boot/ns/timer/defaults invented. Released _prepare guard captures dispatched ONCE after Charter/currentfacts beforeBudget, UNKNOWN/LATE localrefusal with no debit/send; same point persisted. Exactdiff877a590d notified before compose; only extra existingatomicfunction style comment for measured PLR0912/15. Fullcompile/Ruff/format/strictnormal4 PASS1615; Runtime251 declarations unchanged apart from owning BrainRuntime/_prepare; _Queued exact and BEFOREleafSHA4fb440 unchanged. No Pool/Cycle/Engine/Role/config/origin/records/Metadata/SafeBox/MGT/WORK/legacy/probe changes, Budget._now/_ledger/AAL/rawUTC/native end-before-start untouched; wallstep/open3a not fixed. P7 owns Poolrev2/helperimport and freshH/origin hunks. Claimca17 pushed/sync85256beforewrite LOCK_HELD preserved; no tests/Linux/native/provider/financial/phase credit. SAME Root review and one remainingreport.
+ - P18 DECISION/CLAIM 2026-12-02 Root Codex01a2376f-1d38 / phase18-closure / win-naji: P18-RESUME-TEST6-20261202 resumes claude/p18-lane through final closure. Own obs/P18 direct security leaves, new audit verification helpers and phase18 evidence; preserve P6 service/Store/config/image/MANIFEST and P7/P17 portal/frontend/assets. Native test6 shares P16 physical one-job lock after x86 and official capacity admission; actual jobs0. Direct phase-conversation coordination authorized. Saved bf9069 source composed with main; acceptance OPEN. One remaining list: lane docs/evidence/phase-18/report.md.
+ 
+ - DECISION/CLAIM P19 2026-12-02 (Root Codex01a2376f-ab21 / phase19-closure / win-naji): P19-FINAL-CLOSURE-TEST7-20261202 resumes claude/p19-lane from preserved88dd9bdbd4 through complete closure; native test7 shares P17's official lock after x86/source readiness/capacity admission, direct phase coordination authorized. Own sys/power leaves/direct tests, resume_gap/backup_model and their direct tests, new isolated snapshot/market-recovery leaves and phase19 evidence. P6 retains resume_model, Store/service/recon/config/runner/supervisor and manifests; P17 retains frontend/portal/guard view. Integrate saved successors by content, remove approved UPS/anchor/kline replay, reuse P5 recovery. Actual Linux/Docker/SSH/native0; all qualifications/phase exits OPEN. One remaining list: lane docs/evidence/phase-19/report.md. Shared notice: decision/target documentation only, no runner fork or target readiness claim.
+diff --git a/src/trader/agent/brain/call_timing.py b/src/trader/agent/brain/call_timing.py
+new file mode 100644
+index 0000000000..df66dde45a
+--- /dev/null
++++ b/src/trader/agent/brain/call_timing.py
+@@ -0,0 +1,111 @@
++"""Pure timing eligibility for an original owned ordinary call.
++
++Callers retain physical journal/hash/scope and current-domain authority. This
++kernel grants none of them. Its ordinary origin comes from the documented
++mono-before-UTC observation port (_OwnedExchangeTime.observe); subtracting the
++original host-axis deadline is conservative, never a simultaneous-read claim.
++No clock is read, window created, timestamp rewritten or timer renewed here.
++"""
++
++from __future__ import annotations
++
++from dataclasses import dataclass
++from enum import StrEnum
++from typing import TYPE_CHECKING, Literal
++
++from trader_domain.brain_ids import MAX_INT64
++from trader_domain.clock import NS_PER_MS
++
++if TYPE_CHECKING:
++    from trader_domain.brain_invocation import OriginalCallWindowV1
++    from trader_domain.brain_records import ExchangeTimingV1, OriginalDeadlineV1
++
++type CallTimingReason = Literal[
++    "SOURCE_UNAVAILABLE",
++    "OFFSET_UNAVAILABLE",
++    "ORIGINAL_AXIS_UNAVAILABLE",
++    "ORIGINAL_WINDOW_UNAVAILABLE",
++    "SOURCE_CHANGED",
++    "MONOTONIC_ORDER_UNAVAILABLE",
++    "ORIGINAL_DEADLINE_ELAPSED",
++    "ORIGINAL_CALL_WINDOW_ELAPSED",
++]
++
++
++class CallTimingState(StrEnum):
++    IN_WINDOW = "IN_WINDOW"
++    UNKNOWN = "UNKNOWN"
++    LATE = "LATE"
++
++
++@dataclass(frozen=True, slots=True)
++class CallTiming:
++    """A timing classification, not physical binding or a native call permit."""
++
++    state: CallTimingState
++    reason: CallTimingReason | None
++    deadline_mono_ns: int | None
++
++
++def _unavailable(point: ExchangeTimingV1) -> CallTimingReason | None:
++    observation = point.observation
++    if observation is None:
++        return "SOURCE_UNAVAILABLE"
++    estimate = observation.estimate.to_estimate()
++    if (
++        point.exchange_ms is None
++        or not estimate.usable_for_signing
++        or estimate.offset_ns is None
++        or observation.selected_sample is None
++    ):
++        return "OFFSET_UNAVAILABLE"
++    return None
++
++
++def assess_owned_call_timing(  # noqa: PLR0911 -- Each closed timing absence retains its actual classification.
++    original: OriginalDeadlineV1,
++    point: ExchangeTimingV1,
++    *,
++    after: ExchangeTimingV1 | None = None,
++    original_window: OriginalCallWindowV1 | None = None,
++) -> CallTiming:
++    """Compare actual owned points with the immutable original monotonic cap.
++
++    New usable clock samples are allowed. Current corrected exchange labels are
++    retained DATA, not another expiry axis. ``after`` is the captured dispatch
++    for a receipt; its availability/order is required too. An optional existing
++    window further limits the current point. The caller must already bind its
++    scope/boot/namespace; this helper neither infers nor manufactures that proof.
++    """
++    reason = _unavailable(original.origin)
++    origin = original.origin.observation
++    if reason is not None or origin is None:
++        return CallTiming(CallTimingState.UNKNOWN, reason or "SOURCE_UNAVAILABLE", None)
++    offset = origin.estimate.offset_ns
++    if offset is None or (
++        original.deadline_utc_ns + offset != original.deadline_exch_ms * NS_PER_MS
++    ):
++        return CallTiming(CallTimingState.UNKNOWN, "ORIGINAL_AXIS_UNAVAILABLE", None)
++    duration = original.deadline_utc_ns - origin.host_utc_ns
++    end_mono = origin.monotonic_ns + duration
++    if duration <= 0 or not origin.monotonic_ns < end_mono <= MAX_INT64:
++        return CallTiming(CallTimingState.UNKNOWN, "ORIGINAL_WINDOW_UNAVAILABLE", None)
++    previous_mono = origin.monotonic_ns
++    for captured in (point,) if after is None else (after, point):
++        reason = _unavailable(captured)
++        observed = captured.observation
++        if reason is not None or observed is None:
++            return CallTiming(CallTimingState.UNKNOWN, reason or "SOURCE_UNAVAILABLE", end_mono)
++        if observed.source is not origin.source:
++            return CallTiming(CallTimingState.UNKNOWN, "SOURCE_CHANGED", end_mono)
++        if observed.monotonic_ns < previous_mono:
++            return CallTiming(CallTimingState.UNKNOWN, "MONOTONIC_ORDER_UNAVAILABLE", end_mono)
++        if observed.monotonic_ns > end_mono:
++            return CallTiming(CallTimingState.LATE, "ORIGINAL_DEADLINE_ELAPSED", end_mono)
++        previous_mono = observed.monotonic_ns
++    if original_window is not None:
++        if previous_mono < original_window.issued_mono_ns:
++            return CallTiming(CallTimingState.UNKNOWN, "MONOTONIC_ORDER_UNAVAILABLE", end_mono)
++        if previous_mono >= original_window.expires_mono_ns:
++            return CallTiming(CallTimingState.LATE, "ORIGINAL_CALL_WINDOW_ELAPSED", end_mono)
++    return CallTiming(CallTimingState.IN_WINDOW, None, end_mono)
+diff --git a/src/trader/agent/brain/runtime.py b/src/trader/agent/brain/runtime.py
+index d9ca89f123..09635d5f86 100644
+--- a/src/trader/agent/brain/runtime.py
++++ b/src/trader/agent/brain/runtime.py
+@@ -25,6 +25,7 @@ from urllib.parse import urlsplit
+ 
+ from trader.agent.brain.accounts import AccountBook
+ from trader.agent.brain.budget import BudgetRefusedError, CallBudget, SlotLifetime
++from trader.agent.brain.call_timing import CallTimingState, assess_owned_call_timing
+ from trader.agent.brain.check import OutputCheck
+ from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+ from trader.agent.brain.management import ManagementReviewResults
+@@ -3003,7 +3004,7 @@ class BrainRuntime:
+             remaining = tuple(i for i in remaining if i.work_id != item.work_id)
+         return self.work_evidence(declaration_record_hash)
+ 
+-    def _prepare(  # noqa: C901 -- One pre-debit recheck retains the closed ordinary, management and WORK branches.
++    def _prepare(  # noqa: C901, PLR0912, PLR0915 -- One pre-debit recheck retains the closed branches and one original dispatch capture, without an await.
+         self, queued: _Queued, *, charter: CharterDigest | None = None
+     ) -> tuple[Session, NativeAiDispatch, OutputCheck | None]:
+         self._output_guard_owner()
+@@ -3099,10 +3100,22 @@ class BrainRuntime:
+             if isinstance(request, ManagementCallRequest)
+             else {}
+         )
++        dispatched: ExchangeTimingV1 | None = None
++        if queued.planned_record_hash is not None:
++            if job.plan is None:
++                raise RuntimeRefusedError("ORIGINAL_CALL_PLAN_REQUIRED")
++            dispatched = self.observe_timing()
++            dispatch_timing = assess_owned_call_timing(job.plan.original_deadline, dispatched)
++            if dispatch_timing.state is not CallTimingState.IN_WINDOW:
++                raise RuntimeRefusedError(
++                    "ORIGINAL_DISPATCH_TIMING_LATE"
++                    if dispatch_timing.state is CallTimingState.LATE
++                    else "ORIGINAL_DISPATCH_TIMING_UNAVAILABLE"
++                )
+         timing_fields: dict[str, object] = (
+             {
+                 "planned_record_hash": queued.planned_record_hash,
+-                "dispatched": self.observe_timing(),
++                "dispatched": dispatched,
+             }
+             if queued.planned_record_hash is not None
+             else {}
+diff --git a/tests/unit/brain/test_call_timing.py b/tests/unit/brain/test_call_timing.py
+new file mode 100644
+index 0000000000..406f783289
+--- /dev/null
++++ b/tests/unit/brain/test_call_timing.py
+@@ -0,0 +1,171 @@
++"""Pure timing DATA controls; no clock-domain, native or financial authority."""
++
++from __future__ import annotations
++
++import pytest
++
++from trader.agent.brain.call_timing import CallTimingState, assess_owned_call_timing
++from trader.agent.brain.timing import deadline_at_exchange
++from trader_domain.brain_invocation import OriginalCallWindowV1
++from trader_domain.brain_records import ExchangeTimingV1, OriginalDeadlineV1
++from trader_domain.clock import (
++    NS_PER_MS,
++    NS_PER_S,
++    WALL_CLOCK_ALLOWANCE_NS,
++    ClockOffsetPolicy,
++    ClockOffsetSnapshot,
++    ManualClock,
++    OffsetSample,
++)
++from trader_domain.clock_service import OwnedExchangeObservation
++from trader_domain.venues import VenueId
++
++
++def owned_point(
++    clock: ManualClock, *, source: VenueId = VenueId.BINANCE, missing_offset: bool = False
++) -> ExchangeTimingV1:
++    """Declared inputs retain the production port's documented mono-then-UTC order."""
++    mono, host = clock.monotonic_ns(), clock.now_utc_ns()
++    sample = OffsetSample(0, 0, 0, host, mono, host // NS_PER_MS)
++    snapshot = ClockOffsetSnapshot(
++        policy=ClockOffsetPolicy(),
++        samples=() if missing_offset else (sample,),
++        invalidated=missing_offset,
++    )
++    return ExchangeTimingV1.from_owned(
++        OwnedExchangeObservation(source, snapshot.project(host_utc_ns=host, monotonic_ns=mono))
++    )
++
++
++def origin_and_deadline(clock: ManualClock, *, span_ms: int = 1) -> OriginalDeadlineV1:
++    origin = owned_point(clock)
++    assert origin.exchange_ms is not None
++    return deadline_at_exchange(origin, origin.exchange_ms + span_ms)
++
++
++def test_original_host_axis_preserves_submillisecond_origin_without_floor_renewal() -> None:
++    clock = ManualClock(NS_PER_S + NS_PER_MS // 3)
++    original = origin_and_deadline(clock)
++    origin = original.origin.observation
++    assert origin is not None
++    clock.advance_ns(NS_PER_MS // 4)
++    result = assess_owned_call_timing(original, owned_point(clock))
++    assert result.state is CallTimingState.IN_WINDOW
++    assert result.deadline_mono_ns == (
++        origin.monotonic_ns + original.deadline_utc_ns - origin.host_utc_ns
++    )
++    assert original.origin.exchange_ms is not None
++    floor_projection = (
++        origin.monotonic_ns + (original.deadline_exch_ms - original.origin.exchange_ms) * NS_PER_MS
++    )
++    assert result.deadline_mono_ns is not None
++    assert result.deadline_mono_ns < floor_projection
++
++
++def test_new_sample_and_current_exchange_crossing_do_not_renew_or_expire_original_mono() -> None:
++    clock = ManualClock(NS_PER_S + NS_PER_MS // 3)
++    original = origin_and_deadline(clock)
++    clock.advance_ns(NS_PER_MS // 4)
++    sent = owned_point(clock)
++    step = WALL_CLOCK_ALLOWANCE_NS // 2
++    assert 0 < step <= WALL_CLOCK_ALLOWANCE_NS
++    clock.step_utc_ns(step)
++    received = owned_point(clock)
++    assert received.exchange_ms is not None
++    assert received.exchange_ms > original.deadline_exch_ms
++    assert original.origin.observation is not None
++    assert received.observation is not None
++    assert received.observation.selected_sample != original.origin.observation.selected_sample
++    result = assess_owned_call_timing(original, received, after=sent)
++    assert result.state is CallTimingState.IN_WINDOW
++    assert result.reason is None
++
++
++@pytest.mark.parametrize("source_missing", [True, False])
++def test_genuine_point_unavailability_is_unknown(source_missing: bool) -> None:
++    clock = ManualClock(NS_PER_S)
++    original = origin_and_deadline(clock)
++    point = (
++        ExchangeTimingV1.unavailable("SOURCE_UNAVAILABLE")
++        if source_missing
++        else owned_point(clock, missing_offset=True)
++    )
++    result = assess_owned_call_timing(original, point)
++    assert result.state is CallTimingState.UNKNOWN
++    assert result.reason == ("SOURCE_UNAVAILABLE" if source_missing else "OFFSET_UNAVAILABLE")
++
++
++def test_fresh_receipt_cannot_supply_missing_original_dispatch_point() -> None:
++    clock = ManualClock(NS_PER_S)
++    original = origin_and_deadline(clock)
++    result = assess_owned_call_timing(
++        original, owned_point(clock), after=ExchangeTimingV1.unavailable("SOURCE_UNAVAILABLE")
++    )
++    assert result.state is CallTimingState.UNKNOWN
++    assert result.reason == "SOURCE_UNAVAILABLE"
++
++
++def test_different_owned_venue_and_regressed_point_order_remain_unknown() -> None:
++    clock = ManualClock(NS_PER_S)
++    original = origin_and_deadline(clock)
++    other = next(source for source in VenueId if source is not VenueId.BINANCE)
++    result = assess_owned_call_timing(original, owned_point(clock, source=other))
++    assert result.state is CallTimingState.UNKNOWN
++    assert result.reason == "SOURCE_CHANGED"
++    earlier = owned_point(clock)
++    clock.advance_ns(NS_PER_MS // 4)
++    later = owned_point(clock)
++    result = assess_owned_call_timing(original, earlier, after=later)
++    assert result.state is CallTimingState.UNKNOWN
++    assert result.reason == "MONOTONIC_ORDER_UNAVAILABLE"
++
++
++def test_expired_original_mono_is_late_despite_an_earlier_current_exchange_label() -> None:
++    clock = ManualClock(NS_PER_S)
++    original = origin_and_deadline(clock)
++    origin = original.origin.observation
++    assert origin is not None
++    duration = original.deadline_utc_ns - origin.host_utc_ns
++    clock.advance_ns(duration + 1)
++    clock.step_utc_ns(-duration)
++    point = owned_point(clock)
++    assert point.exchange_ms is not None
++    assert point.exchange_ms <= original.deadline_exch_ms
++    result = assess_owned_call_timing(original, point)
++    assert result.state is CallTimingState.LATE
++    assert result.reason == "ORIGINAL_DEADLINE_ELAPSED"
++
++
++def test_existing_explicit_call_window_only_adds_a_cap_and_supplies_no_domain_proof() -> None:
++    clock = ManualClock(NS_PER_S)
++    original = origin_and_deadline(clock)
++    origin = original.origin.observation
++    assert origin is not None
++    duration = original.deadline_utc_ns - origin.host_utc_ns
++    window = OriginalCallWindowV1(
++        issued_mono_ns=origin.monotonic_ns,
++        expires_mono_ns=origin.monotonic_ns + duration // 2,
++        boot_id="01234567-0123-4567-89ab-0123456789ab",
++        time_namespace="kernel-global",
++    )
++    clock.advance_ns(duration // 2)
++    point = owned_point(clock)
++    assert assess_owned_call_timing(original, point).state is CallTimingState.IN_WINDOW
++    result = assess_owned_call_timing(original, point, original_window=window)
++    assert result.state is CallTimingState.LATE
++    assert result.reason == "ORIGINAL_CALL_WINDOW_ELAPSED"
++
++
++def test_codec_readable_deadline_with_no_actual_creator_axis_remains_unknown() -> None:
++    clock = ManualClock(NS_PER_S)
++    original = origin_and_deadline(clock)
++    # The public codec deliberately requires only a known origin. This is valid
++    # external DATA, not a frozen-model mutation or an inferred creator contract.
++    other_axis = OriginalDeadlineV1(
++        deadline_utc_ns=original.deadline_utc_ns + 1,
++        deadline_exch_ms=original.deadline_exch_ms,
++        origin=original.origin,
++    )
++    result = assess_owned_call_timing(other_axis, owned_point(clock))
++    assert result.state is CallTimingState.UNKNOWN
++    assert result.reason == "ORIGINAL_AXIS_UNAVAILABLE"
+diff --git a/tests/unit/brain/test_call_timing_dispatch_production.py b/tests/unit/brain/test_call_timing_dispatch_production.py
+new file mode 100644
+index 0000000000..a09f4c38d0
+--- /dev/null
++++ b/tests/unit/brain/test_call_timing_dispatch_production.py
+@@ -0,0 +1,242 @@
++"""Actual timed admission through existing declared unit producer inputs.
++
++STATUS/canary, queue, plan, debit, native invocation and result owners are real
++code. Market/clock/provider replies remain public unit DATA, with no native
++provider, Root custody, calibration or financial authority. No dispatch,
++invocation or prediction is manually appended. This leaf is frozen first on
++the unchanged d52 production BEFORE, before the local admission guard exists.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import json
++from contextlib import suppress
++from dataclasses import replace
++from typing import TYPE_CHECKING, Literal
++
++import pytest
++
++from tests.unit.brain import pack_builders as packs
++from tests.unit.brain import test_hb1_actual_producers as producer_fixture
++from tests.unit.brain import test_original_timing_runtime as timing_world
++from tests.unit.brain.test_budget import P
++from tests.unit.brain.test_hb1_actual_producers import native_answer, world
++from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Existing actual owned-file fixture.
++from trader.agent.brain.runtime import RuntimeRefusedError
++from trader_domain.brain_invocation import InvocationIntent
++from trader_domain.brain_outputs import Parsed
++from trader_domain.brain_records import (
++    AiCallPlannedRecord,
++    AiCallRecordV3,
++    AiDispatchRecordV3,
++    AiInvocationRecordV3,
++    CycleFinishedRecord,
++    CycleRequestState,
++    PoolRecord,
++    PredictionRecord,
++)
++from trader_domain.brain_wire import BrainCallRequest, LinkVerb
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++    from trader.agent.brain.cycle import CycleRun
++    from trader.agent.brain.journal import BrainJournal
++    from trader_domain.clock import ManualClock
++    from trader_domain.clock_service import OwnedExchangeObservation
++
++
++class OneDispatchObservations(timing_world.Observations):
++    """One declared source input, bound by the real fixture before activity."""
++
++    def __init__(
++        self, clock: ManualClock, missing: Literal["SOURCE_UNAVAILABLE", "OFFSET_UNAVAILABLE"]
++    ) -> None:
++        super().__init__(clock)
++        self.missing = missing
++        self.journal: BrainJournal | None = None
++        self.injected = False
++
++    def observe(self) -> OwnedExchangeObservation:
++        # Cycle origin/start observations precede its plans. The next observer
++        # call is the actual _prepare dispatch capture; receipt reads then use
++        # the same restored underlying source, never a fabricated result point.
++        if (
++            self.journal is not None
++            and not self.injected
++            and any(
++                isinstance(entry.record, AiCallPlannedRecord) for entry in self.journal.replay()
++            )
++        ):
++            self.injected = True
++            if self.missing == "SOURCE_UNAVAILABLE":
++                raise OSError("declared unit clock source unavailable")
++            self.unavailable = True
++            try:
++                return super().observe()
++            finally:
++                self.unavailable = False
++        return super().observe()
++
++
++@pytest.mark.parametrize("missing", ["SOURCE_UNAVAILABLE", "OFFSET_UNAVAILABLE"])
++def test_missing_dispatch_capture_preserves_other_provider_and_healthy_pool(  # noqa: PLR0915 -- One actual two-provider cycle and its complete cleanup.
++    tmp_path: Path,
++    owned_status_files: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    missing: Literal["SOURCE_UNAVAILABLE", "OFFSET_UNAVAILABLE"],
++) -> None:
++    sources: list[OneDispatchObservations] = []
++
++    def source_data(clock: ManualClock) -> OneDispatchObservations:
++        source = OneDispatchObservations(clock, missing)
++        sources.append(source)
++        return source
++
++    # A typed adaptation of the declared unit input constructor, before the
++    # existing world binds its sole observation owner. Never rebind Runtime.
++    monkeypatch.setattr(producer_fixture, "Observations", source_data)
++
++    async def run() -> None:  # noqa: PLR0915 -- One actual cycle, independent provider evidence and cleanup.
++        async with world(tmp_path, owned_status_files, mixed=True) as given:
++            (source,) = sources
++            assert given.observations is source
++            source.journal = given.journal
++            before = {
++                provider: given.runtime.budget.view(provider).hour for provider in given.channels
++            }
++            task = asyncio.create_task(given.cycle.run_boundary(packs.AS_OF_MS))
++            waiting = {
++                asyncio.create_task(channel.sent.get()): provider
++                for provider, channel in given.channels.items()
++            }
++            result: CycleRun | None = None
++            try:
++                while True:
++                    done, _ = await asyncio.wait(
++                        (task, *waiting),
++                        timeout=timing_world.WAIT_S,
++                        return_when=asyncio.FIRST_COMPLETED,
++                    )
++                    assert done, "cycle produced neither a frame nor its actual terminal"
++                    for child in tuple(waiting):
++                        if child not in done:
++                            continue
++                        provider = waiting.pop(child)
++                        frame = child.result()
++                        assert frame.verb is LinkVerb.CALL_REQUEST
++                        assert isinstance(frame.body, BrainCallRequest)
++                        raw = json.dumps(packs.forecast_answer(given.pack))
++                        receipt = given.runtime.receive(
++                            given.sessions[provider],
++                            native_answer(given, provider, frame.body, raw),
++                        )
++                        assert receipt is not None
++                        assert isinstance(receipt.parsed, Parsed)
++                        call = next(
++                            entry.record
++                            for entry in given.journal.replay()
++                            if entry.record_hash == receipt.journal_hash
++                        )
++                        assert isinstance(call, AiCallRecordV3)
++                        assert call.received.exchange_ms is not None
++                        waiting[asyncio.create_task(given.channels[provider].sent.get())] = provider
++                    if task in done:
++                        result = task.result()  # Preserve any actual Pool/producer failure.
++                        break
++                assert source.injected
++                assert result is not None
++                assert result.state == "COMPLETE"
++                entries = given.journal.replay()
++                (finish,) = (
++                    entry.record
++                    for entry in entries
++                    if isinstance(entry.record, CycleFinishedRecord)
++                    and entry.record.cycle_id == result.cycle_id
++                )
++                (refused,) = (
++                    row for row in finish.requests if row.state is CycleRequestState.LOCAL_REFUSAL
++                )
++                healthy = set(given.channels) - {refused.provider_id}
++                assert len(healthy) == 1
++                assert not any(
++                    isinstance(entry.record, (AiDispatchRecordV3, AiInvocationRecordV3))
++                    and entry.record.request_id == refused.request_id
++                    for entry in entries
++                )
++                assert (
++                    given.runtime.budget.view(refused.provider_id).hour
++                    == before[refused.provider_id]
++                )
++                predictions = [
++                    entry.record
++                    for entry in entries
++                    if isinstance(entry.record, PredictionRecord)
++                    and entry.record.cycle_id == result.cycle_id
++                ]
++                assert predictions
++                assert {row.provider for row in predictions} == healthy
++                pooled = [
++                    entry.record
++                    for entry in entries
++                    if isinstance(entry.record, PoolRecord)
++                    and entry.record.cycle_id == result.cycle_id
++                ]
++                assert pooled
++                assert all(
++                    {member.provider for member in row.pool.members} == healthy for row in pooled
++                )
++                for provider in healthy:
++                    assert given.runtime.budget.view(provider).hour == before[provider] + 1
++            finally:
++                for child in waiting:
++                    child.cancel()
++                if not task.done():
++                    task.cancel()
++                for retired in (*waiting, task):
++                    with suppress(asyncio.CancelledError):
++                        await retired
++
++    asyncio.run(run())
++
++
++def test_native_timed_dispatch_unknown_never_debits_invokes_or_sends(
++    tmp_path: Path, owned_status_files: Path
++) -> None:
++    async def run() -> None:
++        async with timing_world.ready(tmp_path, owned_status_files, native_invocations=True) as rig:
++            _compiled, job = rig.compiled()
++            job = replace(job, invocation=InvocationIntent.forecast())
++            before = rig.runtime.budget.view(P).hour
++            rig.observations.unavailable = True
++            future = rig.runtime.submit(job)
++            waiting = asyncio.create_task(rig.channel.sent.get())
++            try:
++                done, _ = await asyncio.wait(
++                    (waiting, future),
++                    timeout=timing_world.WAIT_S,
++                    return_when=asyncio.FIRST_COMPLETED,
++                )
++                assert future in done, "unknown dispatch source reached the native transport"
++                with pytest.raises(RuntimeRefusedError) as refused:
++                    future.result()
++                assert refused.value.code == "ORIGINAL_DISPATCH_TIMING_UNAVAILABLE"
++                assert waiting not in done
++                assert not any(
++                    isinstance(entry.record, (AiDispatchRecordV3, AiInvocationRecordV3))
++                    and entry.record.request_id == job.request.request_id
++                    for entry in rig.journal.replay()
++                )
++                assert rig.runtime.budget.view(P).hour == before
++            finally:
++                rig.observations.unavailable = False
++                if not waiting.done():
++                    waiting.cancel()
++                with suppress(asyncio.CancelledError):
++                    await waiting
++                if not future.done():
++                    future.cancel()
++                    await rig.runtime.cancel(job.request.request_id)
++
++    asyncio.run(run())

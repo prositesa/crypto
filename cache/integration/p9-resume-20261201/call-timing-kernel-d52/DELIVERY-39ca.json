@@ -1,0 +1,110 @@
+{
+  "format": 1,
+  "status": "BUILT_STATIC_PASS_TESTS_RUNTIME_UNRUN_UNQUALIFIED",
+  "base": "d52f27438b8056e81574f2fe13adcf50a4a74478",
+  "claim": "ca17aaacd9cdf017a46e0daf1d2772b46fc2e8fb",
+  "source": "39ca892674640cd2bb15a9e6d4b9ec226f954e0a",
+  "tree": "bb299dd2f5c9d454d42ce5c95d60cc22bf972022",
+  "branch": "codex/p9-call-timing-kernel-d52",
+  "worktree": "C:/Users/NSDAA/CRYPTO/.cache/p9-call-timing-kernel-d52",
+  "source_pushed": true,
+  "review": "Root SAME integrated review only; helper claims no C0",
+  "before": {
+    "source": "2f153ced1e908c3fb2358873aef4c874b4bdcc11",
+    "tree": "265da1e12b847dfb790a13c5a672297136a0b5e3",
+    "product": "EXACTd52 src/deploy/scripts; only new producer leaf/HANDOFF",
+    "leaf_sha256": "4fb44090e2adb1e1eb3d3bd029e3c82f89e590d8f0cf71875fc1cef7e4f98aeb",
+    "leaf_unchanged_in_after": true,
+    "static": "compile/Ruff/format/strictnormal1PASS79798; runtimeUNRUN"
+  },
+  "kernel": {
+    "source": "7e60f2ff2747f369a154121f6367fd98f645fc16",
+    "api": "assess_owned_call_timing(original:OriginalDeadlineV1,point:ExchangeTimingV1,*,after:ExchangeTimingV1|None=None,original_window:OriginalCallWindowV1|None=None)->CallTiming(state,reason,deadline_mono_ns)",
+    "state": "CallTimingState.IN_WINDOW/UNKNOWN/LATE; timing eligibility only, physical hash/order/scope and current-domain proofs stay with callers",
+    "math": "exact deadlineUTC+originOffset==deadlineExch*NS_PER_MS; endMono=origin.monotonic_ns+deadlineUTC-origin.hostUTC. Actual source _OwnedExchangeTime.observe225-232 documents MONO then UTC, not simultaneous. No millisecond floor renewal.",
+    "facts": "Known usable owned correction/selected sample, sameVenue, original<=after<=pointmono within original cap; new legitimate sample hashes accepted. Current exchange labels remain raw DATA, not timer-expiry gates.",
+    "optional_window": "EXISTING additional cap only; no window construction, inferred boot/ns, native identity or Source grant",
+    "direct_cases": 9
+  },
+  "runtime_guard": {
+    "notice_patch_sha256": "877a590d55058c30d44ff3b43e11c38f8899054bde58f4bf13f961a75a907f75",
+    "functions": "BrainRuntime._prepare only +import; capturedispatched once after Charter/currentfacts beforeBudget, same point persisted; UNKNOWN/LATE localRuntimeRefused no debit/send",
+    "codes": [
+      "ORIGINAL_DISPATCH_TIMING_UNAVAILABLE",
+      "ORIGINAL_DISPATCH_TIMING_LATE"
+    ],
+    "style_only": "Same atomic existing C901 function comment additionally names measuredPLR0912/PLR0915; no type/error/behavior waiver",
+    "preservation": "251Runtime function/class AST declarations unchanged except owningBrainRuntime/_prepare; _Queued exact; MANAGE/WORK/legacy/probe and all other methods unchanged"
+  },
+  "producer_controls": {
+    "nodes": [
+      "tests/unit/brain/test_call_timing_dispatch_production.py::test_missing_dispatch_capture_preserves_other_provider_and_healthy_pool",
+      "tests/unit/brain/test_call_timing_dispatch_production.py::test_native_timed_dispatch_unknown_never_debits_invokes_or_sends"
+    ],
+    "cases": 3,
+    "fixture": "Existing timingworld and actual mixedP/Q fixture; typed declared observer input constructor adapted BEFORE sole ownerbind, no active Runtime rebind; temporary absence restored before genuine Core receipt. No manual debit/INV/prediction."
+  },
+  "affected_selectors_proposal": [
+    "tests/unit/brain/test_call_timing.py",
+    "tests/unit/brain/test_call_timing_dispatch_production.py",
+    "tests/unit/brain/test_original_timing_runtime.py"
+  ],
+  "static": {
+    "compile": "PASS4",
+    "ruff": "PASS4 no-cache",
+    "format": "PASS4 no-cache",
+    "strict": "PASS4 --strict --follow-imports=normal --no-incremental session1615terminal0",
+    "execution": "NONE: no Windowspytest/product execution/Linux/native/SSH/paid/provider requests"
+  },
+  "p7_coordination": {
+    "pool_owner": "P7 owns Pool rev2 and imports this actual helper; no Pool source copied",
+    "read_only_patch_sha256": "59f36a3a5d75e934575315f496fa662ade9edaa1e723be55db7bc0df339816ba",
+    "disjoint": "No _Queued.origin or _preparefreshH placement changed; exact guard notice delivered before compose"
+  },
+  "nonchanges": [
+    "Budget._now/_ledger/AAL/limits unchanged",
+    "rawUTC recordvalidators/native end-before-start unchanged",
+    "No Role/config/Origin/Pool/Cycle/Engine/records/wire/SafeBox/Metadata edits",
+    "No new clock/source/cache/queue/timer/parser or default",
+    "No fix or GREEN for wallstep/open3a; no Source/native/financial/phase qualification"
+  ],
+  "sync_before_write": "claimca17pushed;normal85256attempt before leaf terminalLOCK_HELD preserved",
+  "sync_final": "attempt follows sealed delivery; cacheUNPUBLISHED until verified",
+  "source_patch": {
+    "name": "source-39ca.patch",
+    "bytes": 30912,
+    "sha256": "eccb440077453ef2ad7ea303762c65767118f26c913feb328facfb75f621bbf3"
+  },
+  "changed": [
+    {
+      "path": "docs/HANDOFF.md",
+      "bytes": 89881,
+      "sha256": "6c52e6b919f39afe490977553896039b6fe394e5788ad055e7e013e5e4386e47",
+      "git_blob": "487c8b3a1c696e1c2039abbde3013175431f1cfd"
+    },
+    {
+      "path": "src/trader/agent/brain/call_timing.py",
+      "bytes": 4643,
+      "sha256": "f59ce1665743a69e081590c5a808224420b56aec340a1a3f1506de5b78bedebf",
+      "git_blob": "df66dde45a067768846fdc0c2a033bfe5d91169b"
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "bytes": 243431,
+      "sha256": "9dd48b22e693d9c4a47b3eb74b3c1efbc1c9c99bcc54614743ca59279136bda6",
+      "git_blob": "09635d5f866c3c38504076924e85950b30e6445a"
+    },
+    {
+      "path": "tests/unit/brain/test_call_timing.py",
+      "bytes": 7174,
+      "sha256": "dec94183de229857806085741adb4c6c7a8338c940b72954cfa08a7bd7647e2c",
+      "git_blob": "406f7832898909c734bf8fc3b27d1c18f1decf8a"
+    },
+    {
+      "path": "tests/unit/brain/test_call_timing_dispatch_production.py",
+      "bytes": 10719,
+      "sha256": "4fb44090e2adb1e1eb3d3bd029e3c82f89e590d8f0cf71875fc1cef7e4f98aeb",
+      "git_blob": "a09f4c38d0c0b5fbb48b60f48042a280c280736b"
+    }
+  ]
+}

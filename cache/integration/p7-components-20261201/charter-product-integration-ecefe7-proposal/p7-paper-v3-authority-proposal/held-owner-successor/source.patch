@@ -1,0 +1,65 @@
+--- a/tests/unit/service/test_paper_brain_authority.py
++++ b/tests/unit/service/test_paper_brain_authority.py
+@@ -633,7 +633,9 @@
+     asyncio.run(run())
+ 
+ 
+-def test_actual_final_pending_charter_rechecks_real_paired_paper_choice_before_debit(
++@pytest.mark.parametrize("close_settings", (False, True))
++def test_actual_final_pending_charter_preserves_busy_guard_and_rechecks_owner(
++    close_settings: bool,
+     tmp_path: Path,
+     owned_status_files: Path,
+ ) -> None:
+@@ -703,23 +705,37 @@
+                     isinstance(e.record, AiDispatchRecordV3) and e.record.role is Role.FINAL
+                     for e in given.journal.replay()
+                 )
+-                selected = given.status_owner.controller.handle(
+-                    admin_request(
+-                        given.files,
+-                        changes=(aw.SettingChangeV2(key="ai.book", value="PREDICT_ONLY"),),
++                held_tip = given.journal.tip
++                held_digest = given.files.current_digest
++                held_generation = given.files.generation
++                if close_settings:
++                    given.files.close()
++                else:
++                    selected = given.status_owner.controller.handle(
++                        admin_request(
++                            given.files,
++                            changes=(aw.SettingChangeV2(key="ai.book", value="PREDICT_ONLY"),),
++                        )
+                     )
+-                )
+-                assert isinstance(selected, aw.AdminStateV2)
+-                assert selected.state == "APPLIED"
+-                assert given.files.current_paper_origin() is None
++                    assert isinstance(selected, aw.AdminRefusedV2)
++                    assert selected.code == "CALLS_BUSY"
++                    assert given.files.current_digest == held_digest
++                    assert given.files.generation == held_generation
++                assert given.journal.tip == held_tip
+                 reader.release.set()
+                 result = await asyncio.wait_for(asyncio.shield(task), wait)
+-                assert result.result.handoff_reason == "PAPER_SETTINGS_SELECTION_CHANGED"
+-                assert not any(request.role is Role.FINAL for request in result.issued)
+-                assert not any(
+-                    isinstance(e.record, AiDispatchRecordV3) and e.record.role is Role.FINAL
+-                    for e in given.journal.replay()
+-                )
++                if close_settings:
++                    assert result.result.handoff_reason == "PAPER_SETTINGS_OWNER_UNAVAILABLE"
++                    assert not any(request.role is Role.FINAL for request in result.issued)
++                    assert not any(
++                        isinstance(e.record, AiDispatchRecordV3) and e.record.role is Role.FINAL
++                        for e in given.journal.replay()
++                    )
++                else:
++                    assert len(result.result.decision_record_hashes) == 1
++                    assert any(request.role is Role.FINAL for request in result.issued)
++                    assert given.files.current_digest == held_digest
++                    assert given.files.generation == held_generation
+                 async with asyncio.timeout(wait):
+                     assert await reader.settled.get() == held_deadline
+             finally:

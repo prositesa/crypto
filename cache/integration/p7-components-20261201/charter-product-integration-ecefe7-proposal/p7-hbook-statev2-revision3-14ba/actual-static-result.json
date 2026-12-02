@@ -1,0 +1,28 @@
+{
+  "receiver_head": "a2b8b916a63321e695bd55906030d57c7c457883",
+  "patch_sha256": "52585f9ac8e5b0ac1ab908f762323f488a52fea6331f3edd07c4f3c55126516c",
+  "actual_paths": {
+    "src/trader_domain/brain_adminwire.py": "fa59cc91dbab7cfe604ab2c0d9f29d25293f511959a4362a4e70cf571561360b",
+    "tests/unit/dash/test_http_book.py": "88c12a9c839ed77954dbd1c765d02dd3f4dae9b8c00a79f6556d9ad12f4427ff",
+    "src/trader_dash/core.py": "0d2ad333fb022c44f8c558a9a4b0eaf27010fa22306f4c07d23a56f5d3175161",
+    "tests/unit/brain/test_adminwire.py": "9045432dd558b1cd2cf96a291f3e6d4997be0e157afb2aa60a7d52407b6855ef"
+  },
+  "runtime": "UNRUN",
+  "checks": {
+    "ruff": {
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit_code": 0,
+      "stdout": "4 files already formatted\n",
+      "stderr": ""
+    },
+    "strict-normal": {
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 4 source files\n",
+      "stderr": ""
+    }
+  }
+}

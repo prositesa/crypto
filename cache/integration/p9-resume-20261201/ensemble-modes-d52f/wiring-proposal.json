@@ -1,0 +1,46 @@
+{
+  "status": "PROPOSAL ONLY; no listed receiver path edited",
+  "owner": "Root/P7 actual factory writer; source/records sections remain Source-owned",
+  "actual_api": {
+    "path": "src/trader/agent/brain/ensemble_modes.py",
+    "select": "select_ensemble_mode(mode:str,*,routing:RoleRouting,policy:EnsemblePolicy,forecast_routes:tuple[ForecastRoute,...],decision_routes:Mapping[Role,tuple[DecisionRoute,...]],seat_states:Mapping[ProviderId,SeatState]) -> EnsembleSelection | EnsembleModeHold",
+    "result": "EnsembleSelection(mode,configured_policy,effective_policy,routing,forecast_routes,decision_routes,single_provider=None)",
+    "held": "EnsembleModeHold(reason: ENSEMBLE_MODE_UNKNOWN | ENSEMBLE_FORECAST_UNAVAILABLE | ENSEMBLE_SINGLE_SCOPE_UNAVAILABLE)"
+  },
+  "same_sources": {
+    "forecasts": "Runtime.forecast_routes() runtime.py:1769",
+    "roles": "Runtime.decision_routes(role) runtime.py:1833",
+    "plans": "DiscussionEngine._routes accounts.current+accounts.account exact account join at discussion_engine.py:646-673",
+    "policy": "service/brain_cycle.py::ensemble_policy existing checked HUMAN values and current_digest"
+  },
+  "bounded_wiring": [
+    {
+      "path": "src/trader/agent/brain/cycle.py",
+      "site": "CyclePolicy and BrainCycleEngine._run_boundary actual forecast_routes capture before _start_record",
+      "proposal": "Optional existing-mode capture/selection port. On a fresh cycle, freeze selection synchronously before START/first I/O, use selected.forecast_routes only; typed HOLD follows existing skip path. Existing default None preserves ordinary DISCUSSION call flow. Do not reselect during restart or replace deadlines."
+    },
+    {
+      "path": "src/trader/sys/service/brain_cycle.py",
+      "site": "captured_policy/capture_handoff",
+      "proposal": "Capture actual mode.value/configured policy/generation; after selection preserve original H value separately from effective rounds1, persist selected effective original_routing and ensemble policy in same START3; remove only mode!=DISCUSSION refusal after real producer is connected, keep routing CONFIG and genuine readiness/HOLD paths."
+    },
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "site": "CycleStartedRecordV3",
+      "proposal": "Optional excluded-ifNone original_ensemble_mode closed literal on existing START3, no new pair/version. Old missing mode remains historical behavior, never inferred SINGLE. Selected SINGLE account/activation/context generation and per-role models need original persisted scope association too: providers-only START cannot establish this after restart. Reuse a genuinely matching existing neutral codec if found; otherwise Root/Source must approve a small closed scope sibling, not agent dataclass import into domain or current-route backfill."
+    },
+    {
+      "path": "src/trader/agent/brain/discussion_engine.py or same factory borrowed seat port",
+      "site": "current decision route source before actual role submission",
+      "proposal": "For SINGLE re-read actual Runtime.decision_routes; retain only route equal to frozen provider/account/activation/context_generation/model for that role. Keep selected RoleRouting and existing Runtime submit/_prepare/budget/charter/status/canary checks. MULTI original routing remains unchanged; one effective round omits peer critique; DISCUSSION original policy/rounds stay unchanged."
+    }
+  ],
+  "tests_use_real_owners": "production_world actual HUMAN writes/status/activation/PROBE, AccountBook plan projection, immutable route objects; actual HUMAN change withdraws canaries. Pure structured answers only exercise existing quorum/veto, no journal/financial authority.",
+  "no_new_authority": [
+    "No config enum/key",
+    "No health/readiness owner",
+    "No queue/clock",
+    "No waiver of min_ok/RISK/quorum/financial bounds",
+    "No paid request/native grant"
+  ]
+}

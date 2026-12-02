@@ -1,0 +1,85 @@
+{
+  "scope": "PROPOSAL_ONLY_NOT_APPLIED_NOT_QUALIFIED",
+  "root_base": "b4df288e3027033af83cfaa3932cf1a7f56f43a1",
+  "root_equivalent_production": "54f60a280e5ad3290f00c122b9dd4fde0d180f6f (parent attests test-only delta)",
+  "version_parser_source": "6a881f7364ef565146963d2d974524296fcda23f",
+  "pure_parser_sha256": "b6b25e665f666e57d45f957398579a28b7cb1da76a9df9ef146b1e6e59220945",
+  "matrix": {
+    "deploy/router/brain_startup.py": {
+      "before_blob": "8069cf9312e68ac1089e8db0a8a1142887eebfca",
+      "before_sha256": "7e031c05610546e5cdf60039a04887d46a4248d0bf8aace80aa4fc1d633abe68",
+      "after_proposal_sha256": "1ea71d10ee467464b1f7e99974ae8229efbd5ec0029e1c728c7ea7ada2065521"
+    },
+    "deploy/router/brain_root_policy.py": {
+      "before_blob": "1d294bca07806b8e368a72c079e2034b8b7005d3",
+      "before_sha256": "0a81e99c49d2a44d6f0caf16b2dbd0a6200131893c4e7d2a507edd82c7c94413",
+      "after_proposal_sha256": "09afe518903d1663625f533664ccbd64ed2bea9aa0227f9eda68add240f1c68f"
+    },
+    "deploy/router/brain_ollama_server.py": {
+      "before_blob": "dc538f0d534aac30c928c86ba17b56a649609079",
+      "before_sha256": "ddbf50a35c1af91669caebd39eb59b5869d14db71bed2c51a340ace16a4da5ff",
+      "after_proposal_sha256": "6c8b8620e5eae8556eebfeef19092af347e455c314effe8f8f9870194ebb2f93"
+    }
+  },
+  "compile": "three in-memory proposed modules PASS; no import/runtime/test",
+  "not_claimed": [
+    "No working inherited worker in current source: existing _fork_exec calls _child_exec/exec and closes these descriptors",
+    "No parent adoption from child-created FD/path or receipt authority",
+    "Controller must prepare birth in parent, inherit it in a fixed Root operation, retain it continuously, and accept only after original native worker terminal/success",
+    "Original install coordinator _observation and Runner startup remain v1-only; v2 projection/reader/factory/recheck need named code join",
+    "No actual public Ollama approvedprofile/SPECS/Hproducer/modelreadiness or Root grant",
+    "No private witness JSON used as production authority"
+  ],
+  "patch": {
+    "bytes": 21438,
+    "sha256": "4923f3a1378fb15b81cbe3dac06449cd58bac266e24a5c2c56b0b5e02468a988"
+  },
+  "lifecycle_hunks": [
+    {
+      "path": "deploy/router/supervisor.py",
+      "function": "Supervisor.start",
+      "content": "After native child transfer3363, attach SAME Child/pidfd to IMAGE owner; publication token must be parent-created before launching its worker."
+    },
+    {
+      "path": "deploy/router/supervisor_image.py",
+      "function": "BrainInstallationOwner.start",
+      "content": "Existing path1253 execs coordinator. A closed fixed fork-operation seam is required to inherit parent birth FD/dirfd/tempname and SAME retained server; no FD numbers or file adoption from child output."
+    },
+    {
+      "path": "deploy/router/supervisor.py",
+      "function": "_fork_exec/_child_exec",
+      "content": "Original950 setsid then972 closes all non-role FDs and execs. Do not pretend this lane preserves token. Proposal needs a fixed owned-publication branch sharing original Child/pidfd/rollback/capture/deadline, not a generic externally selectable callback or new IPC."
+    },
+    {
+      "path": "deploy/router/supervisor.py",
+      "function": "_consume_child/_installation_finish",
+      "content": "Original sole reaper observes actual worker terminal/status; only then compare parent continuously retained birth FD against final named inode and closed result. Receipt hash is correlation DATA, not ownership authority."
+    },
+    {
+      "path": "deploy/router/supervisor.py",
+      "function": "_terminate/_exited/_installation_invalidate/close",
+      "content": "Withdraw before server stop; if worker active first cancel and physically retire through original lane. Keep token/server/descriptor references and cleanup debt when terminal/withdrawal/FD proof missing."
+    }
+  ],
+  "runner_reader": {
+    "base_d52": "d52f27438b8056e81574f2fe13adcf50a4a74478",
+    "current_p9": "33b0f01af0728fb808c5c91f1788b85887aca1df",
+    "startup_blob": "ce6949d1827f2542e3c41f2bbafc0c5fc2438e0b",
+    "protected_reader_unchanged": "startup._protected_observation, fixed /run/brain/startup/ollama.json, root:0444/nlink1/stable inode/cap4096",
+    "named_additions": [
+      "Pure RootLocalObservationV2 decoder exact base fields+local_server; original v1 decoder remains the base validation and actual spec lookup remains HELD",
+      "ProtectedRootLocalFactory.create(observation,hello,clock,limits) from8cb component must use same protected reader and native-domain/root+server pidfd/birth/UID/age/limits correlation before construction",
+      "OwnedLocalBackend must own the actual observation lease, recheck protected current record and same live root/server identities immediately before every HTTP, close only after existing owned calls retire",
+      "brain_startup_coordinator._observation needs bounded v2 base projection so an accepted local record does not invalidate original B10 installed projection; no schema/profile grants"
+    ]
+  },
+  "limits": "Artifact only. Compile3 proposed modules; no shared writes, imports, tests, jobs, sync or qualification. Kernel inheritance/controller and Runner reader hooks are named required seams, not implemented by this patch. Public approved profile/SPECS/Hproducer absent=>HOLD.",
+  "boundary_clarifications": [
+    "Parent token is O_EXCL-born before fork; parent continuously retains its actual inode FD and directory FD. Child FD numbers and successful post-path reads are never used as ownership proof.",
+    "Current installation lane uses exec. The required closed fork-operation must preserve both token handles and the SAME original server/installed descriptor retained FD graph; this graph/entry is not supplied by the current exec path or claimed implemented by the patch.",
+    "Worker wait/status/cleanup proof remains the original Kernel sole-reaper obligation. accept_worker_result is only a private post-terminal callback; it is not a public decoder/admission API or evidence that receipt contents prove a process.",
+    "Public VERSION proposal reuses actual RootPolicy.resolve/helper/mediator, same tree/receipt and CLI output checks. Only pure client grammar from6a/522 is reused; private role-worker JSON is never consumed.",
+    "Production source is unchanged and LOCAL_RENDER8cb remains frozen. RootPolicy profile tables/APPROVED/SPECS/UIDS/Hproducer/currentP9 execute/result/time paths were not modified.",
+    "A neutral RootLocalObservationV2 DATA decoder can be built after record schema acceptance; by itself it proves neither readiness nor Native/CLI observation. Actual protected reader plus root/server native lifetime/age/domain/limits checks are required at factory creation and before each HTTP."
+  ]
+}

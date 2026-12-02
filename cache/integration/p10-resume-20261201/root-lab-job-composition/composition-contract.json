@@ -1,0 +1,194 @@
+{
+  "backtest": {
+    "bound_fields": [
+      "max_job_bytes",
+      "max_recipe_bytes",
+      "max_output_bytes",
+      "max_events",
+      "max_cases",
+      "bar_capacity",
+      "max_financial_boundaries"
+    ],
+    "child_fds": {
+      "JobSpecRead": 8,
+      "RecipeRead": 9,
+      "WorkerOutputWrite": 10,
+      "WorkerStderrWrite": 11,
+      "stderr_alias": 2
+    },
+    "core_to_root_rights": [
+      "readonly JobSpec regular FD",
+      "readonly sealed Recipe memfd"
+    ],
+    "entrypoint": [
+      "explicit installed python",
+      "-I",
+      "-m",
+      "trader_lab"
+    ],
+    "first_read_resource_hash_proof": {
+      "measured_source_gap": "Root1dbd and primary03b contain no src/trader_lab/__main__.py; their Root metadata is not worker proof.",
+      "required_worker_fact": "P12 worker must observe actual uid/gid and rlimits and verify actual first-read job/recipe bytes against original SHA256 before execution; associate its pinned source/result separately.",
+      "root_fact": "admit_backtest_job checks syntax/FD metadata/seals/lengths and expected digest syntax; it never hashes input contents and leaves WORKER_PENDING.",
+      "status": "OPEN_EXTERNAL_P12_WORKER_REQUIRED"
+    },
+    "job_started_fields": [
+      "op",
+      "generation",
+      "worker_pid",
+      "worker_uid",
+      "requested_uid",
+      "control_max_bytes",
+      "workload",
+      "input_verification",
+      "job_sha256",
+      "recipe_sha256",
+      "input_sizes",
+      "reply_fd_roles",
+      "max_output_bytes",
+      "max_stderr_bytes",
+      "deadline_utc_ns",
+      "deadline_ns",
+      "delivery_deadline_ns",
+      "cleanup_deadline_ns"
+    ],
+    "job_started_identity": {
+      "input_verification": "WORKER_PENDING",
+      "meaning": "actual owned PID/FD transfer; not observed application readiness or completed worker verification",
+      "requested_uid": 1006,
+      "worker_uid": null
+    },
+    "open_fields": [
+      "op",
+      "workload",
+      "worker_request_json",
+      "cleanup_deadline_ns"
+    ],
+    "open_op": "open_job",
+    "resource_authority": "Independent installed ceilings and actual same-owner preexec limits; request DATA only narrows them. Original UTC and monotonic processing/delivery/cleanup deadlines are retained.",
+    "resource_fields": [
+      "uid",
+      "gid",
+      "address_space_bytes",
+      "cpu_seconds",
+      "open_files",
+      "file_size_bytes",
+      "processes"
+    ],
+    "rlimit_core_source_value": 0,
+    "rlimits": [
+      "AS",
+      "CPU",
+      "NOFILE",
+      "FSIZE",
+      "NPROC",
+      "CORE"
+    ],
+    "root_to_core_rights": [
+      "WorkerOutputRead",
+      "WorkerStderrRead"
+    ],
+    "worker_request_optional_field": "max_financial_boundaries",
+    "worker_request_required_fields": [
+      "bar_capacity",
+      "deadline_mono_ns",
+      "deadline_utc_ns",
+      "delivery_deadline_mono_ns",
+      "job_fd",
+      "job_sha256",
+      "max_cases",
+      "max_events",
+      "max_job_bytes",
+      "max_output_bytes",
+      "max_recipe_bytes",
+      "mode",
+      "output_fd",
+      "recipe_fd",
+      "recipe_sha256",
+      "reference_risk_fraction",
+      "resources"
+    ],
+    "workload": "BACKTEST_JOB"
+  },
+  "composition": {
+    "final_kernel_binding": "Remeasure actual final composed supervisor.py SHA256 and bind IMAGE.KERNEL_SHA; incoming5b3 is only input association.",
+    "incoming_image_kernel_pin": "5b3ad6af7af386b20ca5eb4f2a52f3d3bdbfd11aa638e87dfd594a84993f82fc",
+    "incoming_kernel_sha256": "5b3ad6af7af386b20ca5eb4f2a52f3d3bdbfd11aa638e87dfd594a84993f82fc",
+    "p12_owner": "P12 owns Core workload facade/new model_channel; packet supplies Root kernel patches and Fin source refs only.",
+    "p6_action": "Compose finite hunks with actual current P6 Root and P8 Ollama3f298 by content; preserve P8 channel/publisher/install/root policy. Never whole-file-copy incoming kernel/image.",
+    "p8_ollama_reference": {
+      "code_included": false,
+      "commit": "3f298300a6d7c52eca2e79a89bba580c0540fd8c",
+      "requested_prefix": "3f298"
+    }
+  },
+  "fin": {
+    "authority": "Actual PID/UID from original Root opened response; expected UID explicit. Backend remains Lab-only, no Torch/generation relabel in Core.",
+    "child_module": "trader_lab.model_worker",
+    "core_client": "trader.intel.model_client.ModelClient implements ClassificationPort for NewsSentimentPrefilter.",
+    "request_type": "trader_domain.news_sentiment.ClassificationRequest",
+    "response_types": [
+      "LogitObservation",
+      "ModelWorkerReady",
+      "ModelWorkerFault"
+    ],
+    "retention": "P12 composition preserves mandatory retain(batch/error.partial/completed audits), physical retirement, then acknowledge completed refs before optional delivery.",
+    "root_profile_fields": [
+      "control_max_bytes",
+      "frame_timeout_ms",
+      "manifest",
+      "max_manifest_bytes",
+      "max_request_bytes",
+      "max_response_bytes",
+      "model_directory",
+      "nproc",
+      "python",
+      "retained_results",
+      "threads"
+    ],
+    "root_profile_source": "supervisor_image.model_service"
+  },
+  "installed_role": {
+    "declared_gid": 1006,
+    "declared_uid": 1006,
+    "dockerfile": "Source creates Lab uid/gid1006 and copies supervisor/image/lab_job; this packet did not observe an installed role.",
+    "os_admission": "OPEN",
+    "required_observation": "_lab_role reads actual pwd.getpwnam(lab) and grp.getgrnam(lab), requiring (pw_uid,pw_gid,gr_gid)==(1006,1006,1006)."
+  },
+  "open_acceptance": [
+    "Actual CPU locks on both native architectures",
+    "Actual assets/wheel hashes",
+    "OS/UID/native admission",
+    "P12 worker first-read/resource/hash proof",
+    "Source7 runtime tests remain UNRUN"
+  ],
+  "profile": {
+    "fields": [
+      "python",
+      "resources",
+      "bounds",
+      "max_control_bytes",
+      "max_stderr_bytes",
+      "frame_timeout_ms"
+    ],
+    "installed_path": "/usr/local/lib/trader-vps/lab-worker.json",
+    "schema": "lab-worker.schema.json",
+    "source": "deploy/router/supervisor_image.py::_lab_job_service",
+    "values_or_defaults_supplied": false
+  },
+  "root_source": "1dbd125df5f8cd45e8295003cb8e22cf23417a5b",
+  "status": "SOURCE_C0_ONLY_TESTS_UNRUN",
+  "transport": {
+    "core_identity": "Root authenticates actual supervised Core through owned pidfd/peer; Ready JSON is not OS identity authority.",
+    "framing": "Bounded canonical JSON lines on original model control socket; SCM_RIGHTS reception uses MSG_CMSG_CLOEXEC and adopts malformed/truncated rights for cleanup.",
+    "one_owner": "Original Supervisor and one Lab child/session; no parallel launcher/Core spawn.",
+    "retired_condition": "tick reaches _terminal only when row.child and row.retiring_io are None; _terminal refuses cleanup_unconfirmed/global spawn debt. Core matches generation/PID and retains completed/late results.",
+    "retired_fields": [
+      "op",
+      "generation",
+      "worker_pid",
+      "complete"
+    ],
+    "retirement": "Same owned child and original cleanup clamp. Stop/source-migration uses original terminate branch, not forbidden restart. EOF alone is not completion."
+  }
+}

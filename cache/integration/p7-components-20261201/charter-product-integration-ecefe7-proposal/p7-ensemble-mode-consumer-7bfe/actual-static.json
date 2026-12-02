@@ -1,0 +1,32 @@
+{
+  "paths": [
+    "scripts/linux_trade_portal_control.py",
+    "src/trader/agent/brain/cycle.py",
+    "src/trader/agent/brain/discussion_engine.py",
+    "src/trader/agent/brain/ensemble_modes.py",
+    "src/trader/agent/brain/routing.py",
+    "src/trader/sys/service/brain_cycle.py",
+    "src/trader_domain/brain_records.py",
+    "tests/unit/service/paper_v3_fixture.py",
+    "tests/unit/service/test_paper_brain_authority.py"
+  ],
+  "ast": "PASS",
+  "runtime": "UNRUN",
+  "checks": {
+    "ruff": {
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit_code": 0,
+      "stdout": "9 files already formatted\n",
+      "stderr": ""
+    },
+    "strict-normal": {
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 9 source files\n",
+      "stderr": ""
+    }
+  }
+}

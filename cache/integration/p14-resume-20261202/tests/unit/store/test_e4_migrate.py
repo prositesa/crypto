@@ -60,6 +60,21 @@ CORE_TABLES = {
     "learn_adapt_set",
     "learn_adapt_event",
     "learn_autopsy_checkpoint",
+    "strategy_version",
+    "promotion_state",
+    "promotion_niche",
+    "promotion_record",
+    "evidence_snapshot",
+    "stage_history",
+    "demotion_pin",
+    "manual_request",
+    "learn_memory_snapshot",
+    "memory_record",
+    "lesson",
+    "hypothesis",
+    "exec_step",
+    "learn_obs",
+    "learn_realism",
 }
 
 
@@ -101,7 +116,7 @@ def test_actual_schema_is_strict_full_checksummed_and_idempotent(
         )
         assert all(row[5] == 1 for row in tables if row[1] in actual)
         assert first.database_name == database
-        assert first.version == (7 if database == "core.db" else 2)
+        assert first.version == (12 if database == "core.db" else 2)
     with Store(clock) as store:
         observed = observe_schema(store.open_reader(settings), clock)
         assert observed == first

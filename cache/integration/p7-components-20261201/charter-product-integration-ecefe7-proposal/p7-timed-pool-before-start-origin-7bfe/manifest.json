@@ -1,0 +1,46 @@
+{
+  "required_previous": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\charter-product-integration-ecefe7-proposal\\p7-timed-pool-physical-publication-7bfe\\manifest.json",
+      "sha256": "8fe32faeae301165acb62e02665ae4a9cd9e062c7039be0815f3c245ac8998f9"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\charter-product-integration-ecefe7-proposal\\p7-timed-pool-common-kernel-7bfe\\manifest.json",
+      "sha256": "fd4d105c4f478b471d806226fabf796a66e2eee5749b193459da0cc5549ec797"
+    }
+  ],
+  "reason": "The before-START fixture started at due and stepped back one ms, which declared an original exchange observation before the actual Cycle._original_deadline window.",
+  "real_control": "Seed the independently known due+1 ms only for before-START, write actual snapshots, then step UTC back one ms without moving monotonic time. The selected same-source original observation is exactly due, and snapshot raw UTC is still later than physically subsequent START. All prior/next causal assertions and deadline targets are unchanged.",
+  "unchanged": [
+    "after-finish input time, clock movement and assertions",
+    "product source",
+    "original sample/deadline formula",
+    "persisted history"
+  ],
+  "test": "tests/unit/brain/test_timed_pool_clock.py::test_public_pool_keeps_physical_prefix_after_utc_rollback[before-start]",
+  "before_file_sha256": "d01d2963d04c314bd3270d9b387c2323ee0edbecda1725de4afd8edf1482f65b",
+  "after_file_sha256": "4c32b6fb664d01a26bfd6918c2135fd72f3ad6d2587296071f28584051486516",
+  "patch": {
+    "bytes": 1116,
+    "sha256": "de61c7dca0f93df50711eecd5c276cc6a60a3fb006aa06b64b61dcad473fbd48"
+  },
+  "compile_and_exact_forward_reverse_apply": "PASS",
+  "actual_static": {
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    "strict_normal_imports": {
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    }
+  },
+  "runtime": "UNRUN"
+}

@@ -1,0 +1,109 @@
+{
+  "status": "CACHE_ONLY_TEST_HELPER_PROPOSAL_NOT_APPLIED_NOT_QUALIFIED",
+  "base": "7bfe8956cba75ce4e079783b8be42ec766925cb2",
+  "initial_reader_base": "f3a81f26bd61b1e5f6c7557ecc5dc5a90c9ab847",
+  "reader_already_applied_exact_9ea9": true,
+  "changed_paths": [
+    "tests/unit/service/test_paper_brain_authority.py",
+    "tests/unit/service/paper_v3_fixture.py"
+  ],
+  "inputs": [
+    {
+      "path": "src/trader/sys/service/paper_brain_authority.py",
+      "base_sha256": "9ea9e52dc8ca23f49684b2fc14f7686e16123c1c772fe80fb88105ef585fba64",
+      "new_sha256": "9ea9e52dc8ca23f49684b2fc14f7686e16123c1c772fe80fb88105ef585fba64",
+      "base_bytes": 25830,
+      "new_bytes": 25830,
+      "changed": false
+    },
+    {
+      "path": "tests/unit/service/test_paper_brain_authority.py",
+      "base_sha256": "66d39d1c00c13601ff92f38657994f24bcf3998956994f759108a2735d4644d7",
+      "new_sha256": "367bc591fb27fa0207c002bb97d650be890e4c084feffb92e6e7d1da8197e458",
+      "base_bytes": 13604,
+      "new_bytes": 31083,
+      "changed": true
+    },
+    {
+      "path": "tests/unit/service/paper_v3_fixture.py",
+      "base_sha256": null,
+      "new_sha256": "bfa714a5a83b533d362efac15b133ec25b3559c8f631d4591e13a5643a4dacad",
+      "base_bytes": 0,
+      "new_bytes": 35323,
+      "changed": true
+    }
+  ],
+  "patch_sha256": "fe69c17dd977e045a3dc96d10aaa28e9b0fac8bdbafdb0503b44b7ac9bedc5aa",
+  "static": {
+    "compile": "PASS_3",
+    "ruff": "PASS_3",
+    "format": "PASS_3",
+    "strict_follow_imports_normal_no_incremental": "PASS_3_PROJECTED_ACTUAL_7BFE_DRAFT_ONLY",
+    "apply_check": "PASS_2"
+  },
+  "static_reports": {
+    "7bfe-ruff.stdout.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "7bfe-format.stdout.txt": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd",
+    "7bfe-strict-normal-first.stdout.txt": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24",
+    "7bfe-strict-normal-first.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source_projection": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\pt-tmp\\p7-paper-v3-authority-7bfe",
+  "cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\pt-tmp\\p7-paper-v3-authority-7bfe\\.mypy_cache",
+  "runtime": "UNRUN",
+  "review": "PENDING_SAME_REVIEWER",
+  "qualification": "NONE",
+  "proof": {
+    "all_preexisting_test_functions_AST_identical": true,
+    "helper_selected_original_donor_definitions": 26,
+    "whole_P9_test_suites_transplanted": 0,
+    "no_declared_Decision_append": true,
+    "original_producer_only": "original actual Core/production_cycle/DiscussionEngine writes plans/debits/results/Decision3",
+    "no_record2_cast_or_aux_writer": true,
+    "actual_settings_owner": "same SettingsFile.current_paper_origin + actual original BrainAdmin/controller paired CYCLE_SET before production factory construction",
+    "reader_lifetime": "same journal/packs borrower; public getter checks prefix/closed owner before origin I/O; complete prefix then fresh origin recheck"
+  },
+  "new_test_functions": [
+    "test_existing_accepted_entry_port_preserves_same_original_journal_refs_and_book",
+    "test_real_timed_producer_current_human_origin_returns_original_refs_without_second_writer",
+    "test_real_timed_entry_requires_same_settings_owner_origin_callback",
+    "test_real_paired_policy_writes_do_not_renew_an_old_entry_when_paper_is_reenabled",
+    "test_real_settings_owner_unavailability_refuses_cached_entry_and_retains_cause",
+    "test_real_repair_uses_actual_final_receipt_hash_and_keeps_logical_attempt_zero_vote",
+    "test_actual_final_pending_charter_rechecks_real_paired_paper_choice_before_debit"
+  ],
+  "controls": [
+    "original accepted-entry tuple and physical refs/book without journal mutation",
+    "real production FINAL entry/no-trade actual typed origin + no auxiliary Decision2 writer",
+    "missing actual origin reader refuses with fixed source error",
+    "real paired PREDICT_ONLY and PAPER re-enable: same final digest but new generation/record does not renew old decision",
+    "real SettingsFile close/unavailability refuses cached read with exact cause; closed borrower refuses before origin I/O",
+    "actual invalid external first FINAL response repairs to attempt1 while logical vote stays attempt0; exact physical receipt hash returned",
+    "same original pending Charter port: after all actual BULL/BEAR/RISK receipts checked, next FINAL Plan held; actual paired PREDICT_ONLY then release yields no FINAL debit or runner frame"
+  ],
+  "helper_adaptations": [
+    "selected original fcdc production_world/drive dependencies only, alpha-renamed and identical import bindings consolidated",
+    "actual Root Runtime ctor output_guard keyword moved to existing public bind_output_guard before activity",
+    "actual bind_paper_origin_reader once after real SettingsFile birth before original Runtime.start",
+    "actual paired HUMAN PAPER selection before original production_cycle construction",
+    "existing 06bc PendingReader port/UNIT_DIGEST reused; optional original public before-start reader binding and read-only after-receipt observer for causal control",
+    "only new fixture binding/observation/owned-task cleanup factored for measured lint thresholds; no original waits/deadlines/budget/cancel/close policy increased"
+  ],
+  "source_donors": [
+    "fcdc53eb0a555faa520ff782414a2d95ab177107",
+    "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+    "f0b7273cd750f20e433fd9eb396afd6b0e50f4fb",
+    "eefe42996fb59c00b97e9b8ce481945a0437b0a9"
+  ],
+  "limitations": [
+    "normal static is cache draft, not applied-source or Linux runtime acceptance",
+    "old EARLY/V3-no-origin authority remains HOLD by source discriminator guard; exact old book-PAPER/no-origin native-produced historical row association still needs final reviewer/test coverage determination",
+    "actual P11 management_entry capture remains separate consumer successor scope; no financial full execution/Store FULL/native restart claim",
+    "Root actual global clock/UTC migration and production timer qualification remain independent OPEN work"
+  ],
+  "required_failed_affected": [
+    "tests/unit/service/test_paper_brain_authority.py",
+    "tests/unit/service/test_brain_accepted_entry.py if adopted predecessor suite present",
+    "actual P11 management-entry/planner/factory tests and existing Runtime after-durable notification controls",
+    "architecture/import boundary tests and source importer scope derived by official qualification; no floor override"
+  ]
+}

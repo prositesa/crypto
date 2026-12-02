@@ -1,0 +1,46 @@
+{
+  "state": "UNAPPLIED_SOURCE_OFFER_REVIEW_PENDING",
+  "head": "7dc3da87e0c29e254b2a5d955cacbe3412012348",
+  "branch": "codex/p19-stopped-owner-offer-20261202",
+  "actor_source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+  "prerequisite_source": "57d7830504c26d3a07c0a425604494f98f93034d",
+  "ordinary_prerequisite_merge": "21154d502",
+  "superseded_offer_preserved": "8aeabee97ed03c51812ee66076fc51046ae7b19c",
+  "delta_paths": [
+    "src/trader/store/connection.py",
+    "src/trader/store/market_schema.py",
+    "src/trader/store/reader_thread.py",
+    "src/trader/store/store.py",
+    "src/trader/store/writer_thread.py",
+    "tests/unit/store/test_owner_retirement.py"
+  ],
+  "api": [
+    "WriterThread.prepare_retirement(database, budget, *, durability) -> same DatabaseFile",
+    "MarketSchemaOwner.prepare_retirement(database, budget, *, durability) -> same DatabaseFile",
+    "WriterThread.verify_retired(database) -> None",
+    "MarketSchemaOwner.verify_retired(database) -> None",
+    "ReaderThread.retire_before(budget, *, durability) -> None",
+    "Store.close_for_retirement(*, durability) -> None",
+    "WriterConnection.close_for_retirement(*, durability) -> None"
+  ],
+  "callgraph": [
+    "Actual original owner prepares BEFORE the replacement WriterLock is acquired",
+    "Seal admission; retain and observe actual admitted reader, writer and metadata Futures",
+    "Join actual borrowers; queue original-thread Store retirement only afterward",
+    "Failure-aware original writer close; poison actual storage failure before mutable cleanup",
+    "Original non-mutating lock release only after actual physical close and bound failure",
+    "After caller acquires replacement lock, verify_retired checks the same actual owner/database; it never closes a live owner"
+  ],
+  "patches": {
+    "source-offer-after-prerequisite-57d783.patch": "b710502306cc8c701de0f0d20751a550e5e5dcb9b86e2b1f156f90b6e1cd4c71",
+    "original-three-against-actor9174.patch": "27e6a41b70ae02557da5d70961b554da45f556c710c21a67db838352c686fe44",
+    "five-path-composition-against-actor9174.patch": "8e6afe01c5352e8fd810f2839700cea1f7a30635627cef3c90b480a68db4b6ea"
+  },
+  "patch_warning": "Primary delta requires the recorded ordinary prerequisite merge. Actor comparison patches are review views; they include prerequisite hunks and are not standalone replacements or proof of adoption. Code travels through the published commits.",
+  "static": "Author Ruff/format/mypy6/AST/embedded-child compilation PASS; exact copied patch SHA readbacks PASS",
+  "integrated_review": "Same reviewer checking successor; no C0 yet",
+  "product_tests": "ALL_UNRUN",
+  "linux_ssh_native_jobs": 0,
+  "provision_staging": "HOLD: original migrate has no check and transaction issues ROLLBACK after actual IOERR/FULL; no unleased transaction/migration edit",
+  "composition": "Original service owner, actual clock and immutable deadline remain required; Root/P6 carrier and frozen actors unchanged"
+}

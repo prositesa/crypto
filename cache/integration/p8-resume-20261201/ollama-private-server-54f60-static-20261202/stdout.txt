@@ -1,0 +1,12 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base abe4325aa6e369839a4c7e70420168903e66cad9 merge-base abe4325aa, HEAD 54f60a280, 3 changed files (2 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-54f60a280e-_1pf7iet
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=54f60a280e
+PREGATE RED:
+ - tests/unit/scaffold/test_ollama_terminal_retention.py:99: unpinned subject constant scripts.linux_cli_install_control.RECORD_LIMIT in fixture/row/oracle
+ - guard (exception notes): tests/unit/scaffold/test_ollama_terminal_retention.py:253 pytest.raises(match='^unit primary deadline$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead
+ - guard (exception notes): tests/unit/scaffold/test_ollama_terminal_retention.py:276 pytest.raises(match='^SBOX_ROLE_CONTROL_INTERRUPTED$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead
+ - guard (exception notes): tests/unit/scaffold/test_ollama_terminal_retention.py:160 pytest.raises(match='^\\[Errno 9\\] Bad file descriptor$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead
+ - guard (exception notes): tests/unit/scaffold/test_ollama_terminal_retention.py:344 pytest.raises(match='^unit worker failure$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead

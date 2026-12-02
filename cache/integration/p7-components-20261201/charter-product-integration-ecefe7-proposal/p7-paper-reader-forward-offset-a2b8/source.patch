@@ -1,0 +1,142 @@
+--- a/tests/unit/service/test_paper_brain_authority.py
++++ b/tests/unit/service/test_paper_brain_authority.py
+@@ -50,7 +50,7 @@
+ )
+ from trader_domain.brain_specs import SPECS
+ from trader_domain.brain_wire import BrainCallRequest, request_sha256
+-from trader_domain.clock import ManualClock
++from trader_domain.clock import NS_PER_MS, ManualClock
+ from trader_domain.guard_wire import AuthoritySide
+ from trader_domain.risk_intent import RiskBook
+ 
+@@ -58,6 +58,7 @@
+     from collections.abc import Iterator
+     from pathlib import Path
+ 
++    from tests.unit.service.paper_v3_fixture import _P9ProducerWorld4
+     from trader.agent.brain.runtime import CallReceipt
+     from trader.sys.service.brain_admin import BrainAdmin, SettingsFile
+     from trader_domain.clock import Clock
+@@ -436,6 +437,122 @@
+     asyncio.run(run())
+ 
+ 
++def _advance_for_original_final(given: _P9ProducerWorld4) -> tuple[AiCallPlannedRecord, int]:
++    (planned,) = (
++        row
++        for row in given.journal.replay()
++        if isinstance(row.record, AiCallPlannedRecord) and row.record.request.role is Role.FINAL
++    )
++    plan = planned.record
++    assert isinstance(plan, AiCallPlannedRecord)
++    assert any(
++        isinstance(row.record, AiDispatchRecordV3)
++        and row.record.planned_record_hash == planned.record_hash
++        for row in given.journal.replay()
++    )
++    deadline = plan.original_deadline
++    origin = deadline.origin.observation
++    assert origin is not None
++    assert origin.estimate.offset_ns is not None
++    cap = origin.monotonic_ns + (deadline.deadline_utc_ns - origin.host_utc_ns)
++    target = cap - 100 * NS_PER_MS
++    assert target > given.clock.monotonic_ns()
++    given.clock.advance_ns(target - given.clock.monotonic_ns())
++    given.observations.offset_ns = origin.estimate.offset_ns + 200 * NS_PER_MS
++    return plan, target
++
++
++def _assert_forward_sample(final: AiCallRecordV3, plan: AiCallPlannedRecord, target: int) -> int:
++    received_ms = final.received.exchange_ms
++    assert received_ms is not None
++    assert received_ms == plan.original_deadline.deadline_exch_ms + 100
++    point = final.received.observation
++    origin = plan.original_deadline.origin.observation
++    assert point is not None
++    assert origin is not None
++    assert point.source is origin.source
++    assert point.monotonic_ns == target
++    assert point.selected_sample is not None
++    assert point.selected_sample != origin.selected_sample
++    return received_ms
++
++
++def test_real_paper_final_keeps_original_authority_inside_mono_cap_after_offset_correction(
++    tmp_path: Path,
++    owned_status_files: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def run() -> None:
++        async with actual_paper.production_world(tmp_path, owned_status_files) as (
++            given,
++            cycle,
++            pack,
++            boundary,
++        ):
++            owner = BrainOrderAuthorities(
++                given.journal,
++                given.store,
++                given.clock,
++                SPECS,
++                current_paper_origin=given.files.current_paper_origin,
++            )
++            original_answer = actual_paper.final_v2_answer
++            captured: list[tuple[AiCallPlannedRecord, int]] = []
++            published: list[JournalEntry] = []
++
++            def offset_before_native_reply(
++                answer_pack: EvidencePack, mode: actual_paper.FinalMode
++            ) -> dict[str, object]:
++                assert not captured
++                captured.append(_advance_for_original_final(given))
++                return original_answer(answer_pack, mode)
++
++            def after_durable(entry: JournalEntry) -> None:
++                assert entry in given.journal.replay()
++                published.append(entry)
++                owner.observe_decision(entry)
++
++            given.runtime.bind_order_decision_consumer(owner.observe_result)
++            given.runtime.bind_decision_consumer(after_durable)
++            try:
++                with monkeypatch.context() as external:
++                    external.setattr(actual_paper, "final_v2_answer", offset_before_native_reply)
++                    produced = await actual_paper.drive(given, cycle, pack, boundary)
++                ((plan, target),) = captured
++                (native_final,) = produced.finals
++                # Establish the real producer completion before any authority query.
++                assert isinstance(native_final.receipt.parsed, Parsed), native_final.receipt.parsed
++                (decision_hash,) = produced.result.decision_record_hashes
++                records = {entry.record_hash: entry for entry in given.journal.replay()}
++                decision_entry = records[decision_hash]
++                decision = decision_entry.record
++                assert isinstance(decision, DecisionRecordV3)
++                assert published == [decision_entry]
++                assert decision.final_call_record_hash == native_final.receipt.journal_hash
++                final_entry = records[native_final.receipt.journal_hash]
++                final = final_entry.record
++                assert isinstance(final, AiCallRecordV3)
++                received_ms = _assert_forward_sample(final, plan, target)
++                debit = records[final.dispatch_record_hash].record
++                assert isinstance(debit, AiDispatchRecordV3)
++                assert records[debit.planned_record_hash].record == plan
++                assert decision.final_origin == given.files.current_paper_origin()
++
++                tip = given.journal.tip
++                accepted = owner.for_book(RiskBook.PAPER).accepted_entry(decision.decision_id)
++                assert accepted is not None
++                answer, accepted_decision, accepted_final = accepted
++                assert (accepted_decision, accepted_final) == (decision_entry, final_entry)
++                assert answer == native_final.receipt.parsed.answer
++                assert answer.authority is not None
++                assert answer.authority.valid_until_utc_ms > received_ms
++                assert given.journal.tip == tip
++            finally:
++                owner.close()
++
++    asyncio.run(run())
++
++
+ def test_real_timed_entry_requires_same_settings_owner_origin_callback(
+     tmp_path: Path,
+     owned_status_files: Path,

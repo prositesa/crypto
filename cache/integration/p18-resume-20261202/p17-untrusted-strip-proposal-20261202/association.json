@@ -1,0 +1,67 @@
+{
+  "kind": "BUILT_REVIEWED_SOURCE_CANDIDATE_NOT_RUNTIME_ACCEPTANCE",
+  "python_reference": {
+    "commit": "ce50691ee28e0cd6ce3e836142dab0648f142156",
+    "path": "src/trader/obs/untrusted_text.py",
+    "git_blob": "d390e8e925ebaf97eea726b4e97e78bb444fa246",
+    "sha256": "c4cd933fbbd8dcd8c0620896be36f864dd50b98e0607394a055a7bc1df6e0caa"
+  },
+  "p17_base_commit": "7a1ec26ff45dbb4c78a7c32813a3c13bb55a1f75",
+  "proposed_paths": [
+    "frontend/portal/src/untrusted_text.ts",
+    "frontend/portal/tests/untrusted_text.corpus.json",
+    "frontend/portal/tests/untrusted_text.test.mjs"
+  ],
+  "artifacts": {
+    "frontend/portal/src/untrusted_text.ts": {
+      "bytes": 1902,
+      "sha256": "4f4894e0cecb71f9c6100fbe81b91af214b3120c42faa0c904e9f4809d777200"
+    },
+    "frontend/portal/tests/untrusted_text.corpus.json": {
+      "bytes": 31069,
+      "sha256": "be9385760d250e243505f96f332dd0c05380968fb53c3d08e6c63af20eaf08dc"
+    },
+    "frontend/portal/tests/untrusted_text.test.mjs": {
+      "bytes": 1226,
+      "sha256": "269505139a1effd1212a117794b6c037b9204830081e59e59cdae47e725b09a1"
+    }
+  },
+  "corpus_case_count": 95,
+  "corpus_bytes": 31069,
+  "patch_sha256": "530f1e7d0040936f0f7963b7121b171e35d537728ace0ec0e2c44fd0b6823b31",
+  "test_entry": "node --test tests/untrusted_text.test.mjs (not executed)",
+  "test_entry_note": "Existing npm test names only contracts.test.mjs; owner must include this unique direct test in official qualification, with no package/build changes in this proposal.",
+  "node_primary_reference": "https://nodejs.org/download/release/v26.5.1/docs/api/typescript.html",
+  "checks": {
+    "data_json": "PARSED AS DATA ONLY; ASCII escaped Unicode corpus",
+    "ts_typecheck": "PASS on actual isolated006046f0 source; see actual_candidate exact pinned tooling and flags",
+    "node_browser_linux_tests": "UNRUN",
+    "subject_execution": false,
+    "tracked_edits": "Only three released new frontend files in the owned isolated candidate; existing P17 app/API/build untouched"
+  },
+  "limits": "Display helper only. No API/ID/renderer/JSON-decoder policy or lint/fence fork; lone surrogates are deliberately retained by this function, while the existing API decoder still independently refuses them.",
+  "actual_candidate": {
+    "head": "006046f0f486dd54cc095f0be53ebf7098493c49",
+    "tree": "a7438e7fc0b30416d99c96c1eba23d9d5281a5ac",
+    "reviewed_source_head": "b5739f2b810d073428cd136ebb1d4c056e8f7b4f",
+    "source_review": "SOURCE_CLOSED0",
+    "reviewer": "/root/p18_integrated_review",
+    "static_typecheck": "PASS; actual Node26.5.1+TypeScript7.0.2, strict ES2022 noEmit with noUncheckedIndexedAccess/exactOptionalPropertyTypes/noUnused flags",
+    "mjs_syntax": "PASS; node --check, no imports/subject execution",
+    "behavior": "UNRUN; explicit node --test tests/untrusted_text.test.mjs required in Linux qualification; actual React renderer/adoption separate",
+    "files": {
+      "frontend/portal/src/untrusted_text.ts": {
+        "sha256": "4f4894e0cecb71f9c6100fbe81b91af214b3120c42faa0c904e9f4809d777200",
+        "git_blob": "c3eb2147f3c7fa61c802ee71d56696b28ed774f7"
+      },
+      "frontend/portal/tests/untrusted_text.corpus.json": {
+        "sha256": "be9385760d250e243505f96f332dd0c05380968fb53c3d08e6c63af20eaf08dc",
+        "git_blob": "2d0bc781f7f3da9315814d2b679ff2ccd534668b"
+      },
+      "frontend/portal/tests/untrusted_text.test.mjs": {
+        "sha256": "269505139a1effd1212a117794b6c037b9204830081e59e59cdae47e725b09a1",
+        "git_blob": "6dd12d2e1297d9722d8c9b5a7e181044f87873c0"
+      }
+    }
+  }
+}

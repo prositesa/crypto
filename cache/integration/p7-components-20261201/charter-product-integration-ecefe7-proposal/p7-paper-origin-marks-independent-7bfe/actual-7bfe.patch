@@ -1,0 +1,13 @@
+--- a/src/trader/sys/service/brain_cycle.py
++++ b/src/trader/sys/service/brain_cycle.py
+@@ -225,9 +225,7 @@
+         mode, routing, selected, drift, generation = ensemble_policy(files, original)
+         paper_origin = (
+             files.current_paper_origin()
+-            if discussion is not None
+-            and mode is EnsembleMode.DISCUSSION
+-            and routing is RoutingMode.CONFIG
++            if mode is EnsembleMode.DISCUSSION and routing is RoutingMode.CONFIG
+             else None
+         )
+         return replace(

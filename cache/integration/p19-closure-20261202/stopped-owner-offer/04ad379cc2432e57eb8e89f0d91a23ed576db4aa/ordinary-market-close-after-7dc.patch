@@ -1,0 +1,188 @@
+diff --git a/src/trader/store/market_schema.py b/src/trader/store/market_schema.py
+index 9626390a00..924d2736b9 100644
+--- a/src/trader/store/market_schema.py
++++ b/src/trader/store/market_schema.py
+@@ -14,6 +14,7 @@ from threading import Event, Lock, RLock, get_ident
+ from typing import TYPE_CHECKING, Self, cast
+ 
+ from trader.store import Store
++from trader.store.connection import _OwnedDurability
+ from trader.store.database_file import DatabaseFile, resolve_database_file
+ from trader.store.grade import SqliteGrade
+ from trader.store.migrate import (
+@@ -170,6 +171,7 @@ class MarketSchemaOwner:
+         self._borrowed_jobs: set[Future[SchemaFact]] = set()
+         self._retirement_future: Future[None] | None = None
+         self._retirement_durability: DurabilitySignal | None = None
++        self._ordinary_durability = _OwnedDurability()
+         self._retirement_errors: list[BaseException] = []
+         self._cleanup_debt: list[
+             tuple[str, Store, ReaderConnection | WriterConnection | None, BaseException]
+@@ -287,7 +289,10 @@ class MarketSchemaOwner:
+     def _job_finished(self, done: Future[SchemaFact], cancelled: Event) -> None:
+         with self._state:
+             if self._active is done and self._active_cancel is cancelled:
+-                if done.cancelled() or done.exception() is not None:
++                error = None if done.cancelled() else done.exception()
++                if error is not None:
++                    poison_storage_failure(error, self._ordinary_durability)
++                if done.cancelled() or error is not None:
+                     self._failed = True
+                     cancelled.set()
+                 self._active = None
+@@ -349,18 +354,24 @@ class MarketSchemaOwner:
+         store: Store,
+         handle: ReaderConnection | WriterConnection | None,
+         failures: _Failures,
+-    ) -> None:
++    ) -> BaseException | None:
+         durability = self._retirement_durability
++        if durability is None:
++            durability = self._ordinary_durability
++        elif self._ordinary_durability.failed:
++            durability.poison()
+         try:
+-            if durability is None:
++            if self._retirement_durability is None and not durability.failed:
+                 store.close()
+             else:
+                 store.close_for_retirement(durability=durability)
+         except BaseException as error:  # noqa: BLE001 -- Poison at the actual close boundary, before grouping.
+-            if durability is not None:
+-                poison_storage_failure(error, durability)
++            poison_storage_failure(error, self._ordinary_durability)
++            poison_storage_failure(error, durability)
+             self._cleanup_debt.append((phase, store, handle, error))
+             failures.record(phase, error)
++            return error
++        return None
+ 
+     def _provision_close(self) -> None:
+         store, writer = self._provision, self._provision_writer
+@@ -466,29 +477,38 @@ class MarketSchemaOwner:
+     def _retire(self) -> None:
+         self._thread()
+         failures = _Failures()
+-        for future in tuple(self._borrowed_jobs):
+-            with failures.capture("borrowed job result"):
+-                future.result()
+-            self._borrowed_jobs.discard(future)
++        for error in self._observe_borrowed_jobs():
++            poison_storage_failure(error, self._ordinary_durability)
++            failures.record("borrowed job result", error)
+         for phase, _store, _handle, error in self._cleanup_debt:
++            poison_storage_failure(error, self._ordinary_durability)
+             failures.record(phase, error)
++        with self._state:
++            pending = bool(self._borrowed_jobs)
++        if pending:
++            failures.finish()
++            raise OwnerRetirementError("ORIGINAL_MARKET_JOB_RETAINED")
+         resources = (
+-            ("reader store", self._reader_store, self._reader),
+-            ("NORMAL store", self._store, self._writer),
+-            ("FULL store", self._provision, self._provision_writer),
++            ("reader store", "_reader_store", "_reader"),
++            ("NORMAL store", "_store", "_writer"),
++            ("FULL store", "_provision", "_provision_writer"),
+         )
+-        self._reader_store = self._store = self._provision = None
+-        self._reader = self._writer = self._provision_writer = None
+         self._schema = None
+-        for phase, store, handle in resources:
++        for phase, store_name, handle_name in resources:
++            store, handle = getattr(self, store_name), getattr(self, handle_name)
+             if store is not None:
+-                self._close_store(phase, store, handle, failures)
++                close_error = self._close_store(phase, store, handle, failures)
++                if close_error is None:
++                    setattr(self, store_name, None)
++                    setattr(self, handle_name, None)
+         if not self._cleanup_debt:
+             self._database = None
+         failures.finish()
+ 
+     def _retire_for_snapshot(self, durability: DurabilitySignal) -> None:
+         self._thread()
++        if self._ordinary_durability.failed:
++            durability.poison()
+         errors: list[BaseException] = [
+             error for _phase, _store, _handle, error in self._cleanup_debt
+         ]
+@@ -565,7 +585,7 @@ class MarketSchemaOwner:
+             self._retirement_durability = durability
+             jobs = tuple(self._borrowed_jobs)
+             debt = tuple(self._cleanup_debt)
+-        if previous is not None and previous.failed:
++        if self._ordinary_durability.failed or (previous is not None and previous.failed):
+             durability.poison()
+         for _phase, _store, _handle, error in debt:
+             poison_storage_failure(error, durability)
+diff --git a/tests/unit/store/test_owner_retirement.py b/tests/unit/store/test_owner_retirement.py
+index 64265f2627..95644fc809 100644
+--- a/tests/unit/store/test_owner_retirement.py
++++ b/tests/unit/store/test_owner_retirement.py
+@@ -489,6 +489,7 @@ def leaves(error):
+ 
+ def run():
+     signal = DurabilityFailure()
++    market_owner = None
+     close_error = OSError(errno.EIO, "actual read-only close then reported EIO")
+     opened_readers = []
+     original_connect = sqlite3.connect
+@@ -498,6 +499,9 @@ def run():
+ 
+         def close(self):
+             assert not signal.failed, "SQLite close/checkpoint attempted after storage poison"
++            assert market_owner is None or not market_owner._ordinary_durability.failed, (
++                "ordinary market close/checkpoint attempted after owned storage failure"
++            )
+             super().close()
+             if self.armed:
+                 raise close_error
+@@ -573,6 +577,7 @@ def run():
+     else:
+         settings = market_database_settings(root)
+         owner = MarketSchemaOwner(settings, clock, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++        market_owner = owner
+         owner.open(wait_for_dead_holder=True)
+         original_layout = market_schema._metadata_layout
+ 
+@@ -593,15 +598,20 @@ def run():
+         else:
+             raise AssertionError("body cancellation/secondary close EIO disappeared")
+         assert owner._cleanup_debt and not signal.failed
+-        try:
+-            owner.prepare_retirement(
+-                resolve_database_file(settings.path, create=False), budget, durability=signal
+-            )
+-        except BaseException as error:
+-            assert close_error in leaves(error)
++        assert owner._ordinary_durability.failed
++        if sys.argv[1] == "market":
++            try:
++                owner.prepare_retirement(
++                    resolve_database_file(settings.path, create=False), budget, durability=signal
++                )
++            except BaseException as error:
++                assert close_error in leaves(error)
++            else:
++                raise AssertionError("failed original close debt falsely retired")
++            assert signal.failed
+         else:
+-            raise AssertionError("failed original close debt falsely retired")
+-        assert signal.failed
++            assert sys.argv[1] == "market_direct"
++            assert owner._retirement_durability is None
+ 
+     try:
+         owner.close()
+@@ -636,7 +646,7 @@ else:
+ """
+ 
+ 
+-@pytest.mark.parametrize("lane", ["reader", "market"])
++@pytest.mark.parametrize("lane", ["reader", "market", "market_direct"])
+ def test_actual_late_close_eio_retains_stopped_writer_without_more_mutation(
+     data_dir: Path, lane: str
+ ) -> None:

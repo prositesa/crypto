@@ -1,0 +1,67 @@
+{
+  "status": "SOURCE_BUILT_STATIC_ONLY_UNRUN",
+  "base": "61e264b20171c63b742a0ad9da55e6a18014dc2a",
+  "head": "6ee3f0321dd77f216285d14cabe2d18fc5a9b856",
+  "tree": "0ee6570120de4357bcd20a01b71f2535325ea80f",
+  "src": "a9d4753a412b93554ba3e31551ac8985fc567864",
+  "branch": "codex/p9-decision-publication-hook",
+  "remote_head_verified": "6ee3f0321dd77f216285d14cabe2d18fc5a9b856",
+  "paths": [
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "blob": "d9ca89f123d1037316633ec84b53ab2567e39635",
+      "sha256": "109beb3a58c26b5a537813d2fd63c4c77bfdcfa13feed0c80f21f6d23d9208d7",
+      "bytes": 242650
+    },
+    {
+      "path": "src/trader/agent/brain/discussion_engine.py",
+      "blob": "f6667b627cfcf8282f618e3907b10fa9b0e7157c",
+      "sha256": "d064a6e999ba0959018da641b5ccdf10716b29f7fe266d5f75fc053c890e0aeb",
+      "bytes": 60045
+    },
+    {
+      "path": "src/trader/sys/service/brain.py",
+      "blob": "5cc746e41a3d44ac083573578e1afd82873deb98",
+      "sha256": "e6e030441ddfe224704c956093c9544eed5fb5d767e7400174100f63811c5c39",
+      "bytes": 46232
+    },
+    {
+      "path": "src/trader/sys/service/paper_brain_authority.py",
+      "blob": "6ef0521575da60ca9abcca28244f0ccd6c407360",
+      "sha256": "fdf22da7e8adf39d0269da500fc1001e0cc22f1c759ea19c4b66b8a935074185",
+      "bytes": 12966
+    }
+  ],
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p9-management-20261201\\decision-publication-hook-6ee3f032.patch",
+    "sha256": "a38291128456eb57cd631288f6309867a30ea5096725b4c7b20c510875a4599b",
+    "bytes": 4420
+  },
+  "actual_missing_caller": "Both actual DiscussionEngine Decision append branches previously returned hash without notification; existing Runtime callback sees only oldCall1. No original Linux outcome is claimed.",
+  "API": {
+    "runtime": "_decision_consumer:Callable[[JournalEntry],None]|None defaultNone; bind_decision_consumer once refuses DECISION_CONSUMER_ALREADY_BOUND; decision_published synchronously callsbound observer",
+    "engine": "BOTH original Decision1 and timed Decision3 branches append actual entry, notify exact same entry, return originalrecordhash; consumer errors propagate afterdurableappend",
+    "composition": "same BrainOrderAuthorities.observe_decision bound explicitly after unchanged legacyobserve_result",
+    "P7_only": "Exact9line observe_decision from shared-legacy-port-and-hook.patch a05e49d965b040780ee171505c7900a741a9fb644fac1fdf006619a474c60305; del entry;self._tip=None. No authority/reader/accepted_entry change"
+  },
+  "preservation": {
+    "other_324_methods_AST_exact": true,
+    "legacy_result_callback_and_allcompletion_methods_exact": true,
+    "all54records_and27WORK_test_inputs_exact_base61": true,
+    "no_new_append_worker_timer_queue_health": true
+  },
+  "static": {
+    "compile4": 0,
+    "ruff4": 0,
+    "format4": 0,
+    "strict_normal_import4_session68183": 0,
+    "diffcheck": 0
+  },
+  "tests": "Root-owned actualDecisionpublicationnotificationcontrols UNRUN. No Source/PAPER/native/phase acceptance; existing unsupportedFinancialreaderHOLD remains.",
+  "sync": {
+    "claim": "77d2174be",
+    "claim_attempt39747": "LOCK_HELD preserved",
+    "final_attempt41051": "attempted/running; no success asserted"
+  },
+  "immutable": "Futureactualreview/testassociationgoesexistingpacket;donotrewrite"
+}

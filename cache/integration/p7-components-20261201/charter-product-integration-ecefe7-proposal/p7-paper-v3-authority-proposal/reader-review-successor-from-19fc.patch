@@ -1,0 +1,22 @@
+--- a/src/trader/sys/service/paper_brain_authority.py
++++ b/src/trader/sys/service/paper_brain_authority.py
+@@ -237,16 +237,15 @@
+     settings = settings_entry.record
+     if (
+         not isinstance(settings, BrainAdminRecord | BrainAdminRecordV2)
+-        or settings.actor != "HUMAN"
+         or settings.after_sha256 != origin.settings_sha256
+-        or origin.book is not RiskBook.PAPER
+         or decision.final_origin != origin
+         or opened.final_origin != origin
+         or started.final_origin != origin
+         or opened.original_final_book is not RiskBook.PAPER
+         or started.original_final_book is not RiskBook.PAPER
+-        or opened.original_settings_sha256 != origin.settings_sha256
+-        or started.original_settings_sha256 != origin.settings_sha256
++        or opened.original_settings_sha256 is None
++        or started.original_settings_sha256 is None
++        or opened.original_settings_sha256 != started.original_settings_sha256
+         or opened.original_ensemble_policy != started.original_ensemble_policy
+         or opened.original_routing != started.original_routing
+         or opened.original_drift_sigma != started.original_drift_sigma

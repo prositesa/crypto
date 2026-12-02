@@ -1,0 +1,130 @@
+implicit-namespace-package: File `tests\unit\service\paper_v3_fixture.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> tests\unit\service\paper_v3_fixture.py:1:1
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+   --> tests\unit\service\paper_v3_fixture.py:7:1
+    |
+  5 |   """
+  6 |
+  7 | / from __future__ import annotations
+  8 | |
+  9 | | import asyncio
+ 10 | | import hashlib
+ 11 | | import json
+ 12 | | from contextlib import asynccontextmanager, suppress
+ 13 | | from dataclasses import dataclass, replace
+ 14 | | from decimal import Decimal
+ 15 | | from typing import TYPE_CHECKING, Literal
+ 16 | |
+ 17 | | from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+ 18 | | from tests.unit.brain import pack_builders as packs
+ 19 | | from tests.unit.brain import record_builders as old
+ 20 | | from tests.unit.brain.test_admin import request as _human_request
+ 21 | | from tests.unit.brain.test_budget import P
+ 22 | | from tests.unit.brain.test_pool_runtime import snapshots
+ 23 | | from tests.unit.brain.test_runtime import TREE, probe
+ 24 | | from tests.unit.brain.test_runtime import Channel as LegacyChannel
+ 25 | | from tests.unit.config.support import HUMAN, row, valid_bootstrap
+ 26 | | from tests.unit.service import brain_status_fixture as status_data
+ 27 | | from tests.unit.service import canary_status_fixture as codex_data
+ 28 | | from tests.unit.service.canary_status_fixture import MODEL as CODEX_MODEL
+ 29 | | from trader.agent.brain.accounts import AccountBook
+ 30 | | from trader.agent.brain.cycle import BrainCycleEngine, CyclePolicy
+ 31 | | from trader.agent.brain.journal import BrainJournal
+ 32 | | from trader.agent.brain.pack import PackBuild
+ 33 | | from trader.agent.brain.pool import ForecastPool
+ 34 | | from trader.agent.brain.prompts import compile_forecast_call
+ 35 | | from trader.agent.brain.providers_state import provider_state_digest
+ 36 | | from trader.agent.brain.runtime import BrainJob, BrainRuntime
+ 37 | | from trader.agent.brain.scores import _major
+ 38 | | from trader.config.brain_keys import (
+ 39 | |     AI_EARLY_CADENCE_S,
+ 40 | |     AI_EARLY_CYCLE_OFFSET_S,
+ 41 | |     AI_EARLY_ENABLED,
+ 42 | |     AI_EARLY_FORECAST_DEADLINE_S,
+ 43 | |     AI_EARLY_HORIZONS_S,
+ 44 | |     AI_EARLY_SYMBOLS,
+ 45 | |     DEBATE_DEDUPE_S,
+ 46 | |     DEBATE_DRIFT_SIGMA,
+ 47 | |     DEBATE_MAX_PER_DAY,
+ 48 | |     DEBATE_ROUNDS,
+ 49 | |     ENSEMBLE_CANDIDATE_MIN_EDGE,
+ 50 | |     ENSEMBLE_MODE,
+ 51 | |     ENSEMBLE_POOL_MIN_OK,
+ 52 | |     EnsembleMode,
+ 53 | |     MIN_GAP_KEYS,
+ 54 | |     MODEL_KEYS,
+ 55 | |     RAMP_KEYS,
+ 56 | | )
+ 57 | | from trader.config.secret_scan import brain_output_has_secret, looks_like_prompt_secret
+ 58 | | from trader.config.settings import build_settings
+ 59 | | from trader.sys.service.brain_admin import SettingsFile, snapshot
+ 60 | | from trader.sys.service.brain_cycle import cycle_policy, production_cycle
+ 61 | | from trader.sys.service.brain_packs import PackStore
+ 62 | | from trader_domain import brain_adminwire as _adminwire
+ 63 | | from trader_domain import brain_adminwire as aw
+ 64 | | from trader_domain.brain_calibration import calibrate_cell, calibration_snapshot
+ 65 | | from trader_domain.brain_catalog import UID_OF, ProviderId, Role, VendorPlan
+ 66 | | from trader_domain.brain_ids import request_id_of
+ 67 | | from trader_domain.brain_outputs import Parsed
+ 68 | | from trader_domain.brain_pack import EvidencePack
+ 69 | | from trader_domain.brain_records import (
+ 70 | |     AdminVerb,
+ 71 | |     AiCallRecord,
+ 72 | |     AiDispatchRecord,
+ 73 | |     AiDispatchRecordV3,
+ 74 | |     CalibrationSnapshotRecord,
+ 75 | |     CanaryVerdict,
+ 76 | |     CanaryVerdictRecordV1,
+ 77 | |     CheckStatus,
+ 78 | |     SwitchReason,
+ 79 | |     WeightSnapshotRecord,
+ 80 | | )
+ 81 | | from trader_domain.brain_scoring import ScoreCell, cell_score
+ 82 | | from trader_domain.brain_specs import CLAUDE_SPEC, CODEX_SPEC, GROK_SPEC
+ 83 | | from trader_domain.brain_targets import CLIMATOLOGY_HORIZONS_S, TARGET_VERSION
+ 84 | | from trader_domain.brain_weights import DEFAULT_WEIGHT_POLICY, BrainSkill, weight_snapshot
+ 85 | | from trader_domain.brain_wire import (
+ 86 | |     AccountStatusCheckV1,
+ 87 | |     AccountStatusReportV1,
+ 88 | |     BrainCallRequest,
+ 89 | |     BrainCallResult,
+ 90 | |     CallOutcome,
+ 91 | |     CallPurpose,
+ 92 | |     LinkFrame,
+ 93 | |     LinkVerb,
+ 94 | |     RunnerHello,
+ 95 | |     SignInEvent,
+ 96 | |     SignInState,
+ 97 | | )
+ 98 | | from trader_domain.clock import (
+ 99 | |     NS_PER_MS,
+100 | |     ClockOffsetPolicy,
+101 | |     ClockOffsetSnapshot,
+102 | |     ClockOffsetUnavailableError,
+103 | |     ManualClock,
+104 | |     OffsetSample,
+105 | | )
+106 | | from trader_domain.clock_service import OwnedExchangeObservation
+107 | | from trader_domain.venues import VenueId
+    | |________________________________________^
+108 |
+109 |   if TYPE_CHECKING:
+    |
+help: Organize imports
+   |
+28 | from tests.unit.service.canary_status_fixture import MODEL as CODEX_MODEL
+29 +
+30 | from trader.agent.brain.accounts import AccountBook
+--------------------------------------------------------------------------------
+52 |     ENSEMBLE_POOL_MIN_OK,
+   -     EnsembleMode,
+53 |     MIN_GAP_KEYS,
+54 |     MODEL_KEYS,
+55 |     RAMP_KEYS,
+56 +     EnsembleMode,
+57 | )
+   |
+
+Found 2 errors.
+[*] 1 fixable with the `--fix` option.

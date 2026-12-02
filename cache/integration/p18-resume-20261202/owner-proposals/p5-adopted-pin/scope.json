@@ -201,5 +201,107 @@
       "scalar_occurrences": 1,
       "line": 1414
     }
-  ]
+  ],
+  "sparse_pack": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p18-resume-20261202\\owner-proposals\\p5-adopted-pin\\sparse-public-git.pack",
+    "sha256": "0b0046f8c5af2573b69f1f722bbebcd4abed49f45cfff78ed944f5bb8136cbca",
+    "bytes": 627438,
+    "objects": 96,
+    "deltas": 0,
+    "read_pairs": 38,
+    "manifest": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p18-resume-20261202\\owner-proposals\\p5-adopted-pin\\sparse-public-git.manifest.json",
+    "manifest_sha256": "2b6d68779e623e4d18e769eaa2b0221866cb67ebc7d69da83c41a588cd16649d",
+    "grade": "BUILD_METADATA_VERIFIED_ONLY_NO_CONTROLLER_BEHAVIOR"
+  },
+  "owned_verification_cleanup": {
+    "status": "CLEANUP_BLOCKED",
+    "exact_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p18-resume-20261202\\owner-proposals\\p5-adopted-pin\\sparse-pack-verify-_6e2zyp6",
+    "source_proof": "Created by this build via tempfile.mkdtemp(prefix=sparse-pack-verify-) under this proposal; empty bare store indexed this exact pack; object IDs/types/sizes matched the explicit 96-object list before initial cleanup.",
+    "initial_failure": "shutil.rmtree: WinError5 on Git-created read-only .idx (Attributes33/IsReadOnly=True).",
+    "automatic_approval_review": "Native literal-path Remove-Item cleanup rejected: blocked by policy. No attribute/ACL change or alternate deletion retry.",
+    "preserved_contents": "Git-created pack/index/rev files; partial initial cleanup preserved after refusal."
+  },
+  "tracked_controller": {
+    "head": "75aea907628309be046984ec6b4d0323be1c2710",
+    "tree": "b93e91201120e8db8ed7aae1067aa835f1e33324",
+    "branch": "codex/p18-workflow-controls-20261202",
+    "static_source_head": "9131083a874cd854ac741889d47c1216125eb0e1",
+    "static_pre_gate_exit": 0,
+    "static_log": "pregate-workflow-9131083a87.txt",
+    "static_log_sha256": "77eafc1d85b55e5c413977fb978a955b2dd0856536f81caa228179707d43f387",
+    "B": [
+      "tests/unit/scaffold/test_p18_pregate_adoption_controller.py"
+    ],
+    "A": [
+      "tests/unit/scaffold/test_p18_pregate_adoption_controller.py"
+    ],
+    "controller_sha256": "4e9a1add9abe2590cdae9aa7a5aed00be2cc56af54395275a236b0dbab50630c",
+    "subject_fixture_sha256": "dcbc35a48f15b06c51831888918843eca70dac2f4dac4ed5477f81cb2dc5ef6b",
+    "pack_sha256": "0b0046f8c5af2573b69f1f722bbebcd4abed49f45cfff78ed944f5bb8136cbca",
+    "limits": "INITIAL subject must be replaced by P12 with ONE combined frozen candidate before integrated source/C0 review and official B/A. All behavior UNRUN; no canonical adoption."
+  },
+  "p17_additional_observation": {
+    "state": "READ_ONLY_SOURCE_PROOF_OFFERED_TO_P17_P12_NOT_CLASSIFIED_OR_ADOPTED",
+    "consumer": "docs/evidence/phase-5/exit-evidence.json",
+    "published_head": "62d262d470a7387896c45f2132e5ab33a9e0123b",
+    "consumer_sha256": "ce6595ab96d97576c86e869a402f28d11edf8b1433e72fd61eaf7d15a60e21b1",
+    "product_head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+    "source_path": "src/trader/sys/service/paper_plans.py",
+    "source_blob": "b6b116f20db44782fdb7e4020f0c715f1867c978",
+    "source_sha256": "6c2937dad17110b6048c4aecf99ffcc47fd566e989bac2954866749d147d2c2f",
+    "observed_fields": [
+      {
+        "line": 985,
+        "fields": [
+          "current_open_position_cash_recovery",
+          "source_sha256"
+        ]
+      },
+      {
+        "line": 1607,
+        "fields": [
+          "current_time_calibration",
+          "static",
+          "source_sha256"
+        ]
+      },
+      {
+        "line": 1645,
+        "fields": [
+          "current_time_calibration",
+          "source_review",
+          "product_and_test_hashes"
+        ]
+      }
+    ],
+    "proof": "all three JSON pointer digests equal actual immutable product Git bytes; no classifier/control was executed",
+    "limit": "Existing P18 AnyIO13-tuple delta does not cover these three fields. P17/P12/Root own bounded composition, public-Git fixture extension and actual controls/adoption. Current pins and edited-record/protected negatives remain mandatory."
+  },
+  "composed_source_association": {
+    "head": "a907e0afcc04fbbccaf30477ae440ba9bc568de3",
+    "read_only_git_bytes_verified": [
+      {
+        "kind": "subject",
+        "file": "tests/fixtures/p18_workflow_pins/pregate.py.txt",
+        "bytes": 59065,
+        "sha256": "b45f045fdaf78e1e8f3b7df8bd1132e4ec963187f4691cd6a0078f8a6e192f40"
+      },
+      {
+        "kind": "controls",
+        "file": "tests/fixtures/p18_workflow_pins/p5_adopted_pin_controls.py.txt",
+        "bytes": 6326,
+        "sha256": "f37df4ca9f8cabd79ba6dfad83d4229cfb80d80604ad02df87b9a623c9004421"
+      },
+      {
+        "kind": "pack",
+        "file": "tests/fixtures/p18_workflow_pins/public-git.pack",
+        "bytes": 627438,
+        "sha256": "0b0046f8c5af2573b69f1f722bbebcd4abed49f45cfff78ed944f5bb8136cbca"
+      }
+    ],
+    "source_status": "P12 reports one combined source review and official static EXIT0 B4/A4 (28684); behavior/C0/Linux/adoption UNRUN",
+    "new_p17_three_fields": "NOT_COVERED; bounded successor/controller assets required; never mutate frozen/loaded source",
+    "physical_job_grant": false,
+    "canonical_workflow_changed_by_p18": false
+  }
 }

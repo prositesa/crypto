@@ -1,0 +1,191 @@
+{
+  "utc": "2026-12-02T20:11:07.518867+00:00",
+  "root": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-power-binding\\CRYPTO",
+  "base_head": "4538ffb7594b3fe774a3c68b2559828afbaab9be",
+  "receiver": "4c75e84196bd74f1d75e2e1f2014fab8ab59816f",
+  "prerequisites": [
+    "153c49ffa30583e890fec6b676828cec9af9e5c5",
+    "249af0bffd"
+  ],
+  "receiver_pins": [
+    {
+      "path": "src/trader_domain/clock.py",
+      "receiver_blob": "45ab2637d3b31316639b7d8c3350c79d8240c3bc",
+      "ordinary_prerequisite_blob": "45ab2637d3b31316639b7d8c3350c79d8240c3bc",
+      "unchanged_before_patch": true
+    },
+    {
+      "path": "src/trader/sys/service/app.py",
+      "receiver_blob": "bf86397352b3da8ce561001030e37b0df812b233",
+      "ordinary_prerequisite_blob": "bf86397352b3da8ce561001030e37b0df812b233",
+      "unchanged_before_patch": true
+    }
+  ],
+  "scope": [
+    "src/trader_domain/clock.py",
+    "src/trader/sys/service/app.py",
+    "src/trader/sys/power/power_start.py",
+    "src/trader/sys/power/runtime.py",
+    "tests/unit/service/test_power_records_binding.py"
+  ],
+  "pins": [
+    {
+      "path": "src/trader_domain/clock.py",
+      "sha256": "f02a229d8f28679c2e77065a215d696f174ce7212da6e34ea6ab27e2efe96977",
+      "ast": "PASS",
+      "compile": "PASS"
+    },
+    {
+      "path": "src/trader/sys/service/app.py",
+      "sha256": "e6c208e14262e335898f328b29d92a34edebb2ec73675b330a33bc6482dcaa05",
+      "ast": "PASS",
+      "compile": "PASS"
+    },
+    {
+      "path": "src/trader/sys/power/power_start.py",
+      "sha256": "af087453e765cb7e39db0b0b771ff78e3c8e4183b5bf6a51b4c2ef44f607f585",
+      "ast": "PASS",
+      "compile": "PASS"
+    },
+    {
+      "path": "src/trader/sys/power/runtime.py",
+      "sha256": "d78d7cf457086f3acef0aa116b62371f28c887731484b4a92657dca5b21641a7",
+      "ast": "PASS",
+      "compile": "PASS"
+    },
+    {
+      "path": "tests/unit/service/test_power_records_binding.py",
+      "sha256": "4d3d53a2623f36734f39628fe4383e54d02e9872df6a7916cdeb7d28a3d3450c",
+      "ast": "PASS",
+      "compile": "PASS"
+    }
+  ],
+  "checks": [
+    {
+      "label": "ruff",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_domain/clock.py",
+        "src/trader/sys/service/app.py",
+        "src/trader/sys/power/power_start.py",
+        "src/trader/sys/power/runtime.py",
+        "tests/unit/service/test_power_records_binding.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "label": "ruff-format",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader_domain/clock.py",
+        "src/trader/sys/service/app.py",
+        "src/trader/sys/power/power_start.py",
+        "src/trader/sys/power/runtime.py",
+        "tests/unit/service/test_power_records_binding.py"
+      ],
+      "exit_code": 0,
+      "stdout": "5 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "label": "mypy",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p19-closure-20261202\\static\\power-binding\\mypy-cache",
+        "src/trader_domain/clock.py",
+        "src/trader/sys/service/app.py",
+        "src/trader/sys/power/power_start.py",
+        "src/trader/sys/power/runtime.py",
+        "tests/unit/service/test_power_records_binding.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 5 source files\n",
+      "stderr": ""
+    },
+    {
+      "label": "diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "test_count_source": 9,
+  "tests": "UNRUN: Windows static-only; no pytest, product probe, Linux, native launch, SSH, or sync invoked",
+  "qualification": "UNAPPLIED candidate offer; no service/S11/PAPER/FULL acceptance",
+  "binding": "PowerRecords.evidence passed through exact ProductionExecutionBootstrap.bind_recovery_power after original Store validation and before market/PAPER",
+  "committed_head": "4ad9c7f42883da7f124553aaa5c2b7d682ae9f2e",
+  "worktree_status": "",
+  "offers": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p19-closure-20261202\\owner-offers\\power-records-binding.patch",
+      "sha256": "a86d660d555e609a4549a28205e5d57dc12301784b4cdd3b75bc8510639bfa1b",
+      "bytes": 36308,
+      "base": "4538ffb7594b3fe774a3c68b2559828afbaab9be",
+      "head": "4ad9c7f42883da7f124553aaa5c2b7d682ae9f2e",
+      "scope": [
+        "src/trader_domain/clock.py",
+        "src/trader/sys/service/app.py",
+        "src/trader/sys/power/power_start.py",
+        "src/trader/sys/power/runtime.py",
+        "tests/unit/service/test_power_records_binding.py"
+      ],
+      "apply_check": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "note": "FORWARD CHECK ONLY against an isolated index containing only these released public paths"
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p19-closure-20261202\\owner-offers\\power-records-binding-original.patch",
+      "sha256": "f37a3a83085a6c09f7e99255d5bb16843fb88838e2c1953d8c0ebd1b224359e0",
+      "bytes": 33950,
+      "base": "4c75e84196bd74f1d75e2e1f2014fab8ab59816f",
+      "head": "4ad9c7f42883da7f124553aaa5c2b7d682ae9f2e",
+      "scope": [
+        "src/trader_domain/clock.py",
+        "src/trader/sys/service/app.py",
+        "tests/unit/service/test_power_records_binding.py"
+      ],
+      "apply_check": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "note": "FORWARD CHECK ONLY against an isolated index containing only these released public paths"
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p19-closure-20261202\\owner-offers\\power-records-binding-start-stamps.patch",
+      "sha256": "69908a7ec177f52d61db2dd8790b7e3a505cce9e4598adc9805918cdb0db9bfc",
+      "bytes": 2358,
+      "base": "4538ffb7594b3fe774a3c68b2559828afbaab9be",
+      "head": "4ad9c7f42883da7f124553aaa5c2b7d682ae9f2e",
+      "scope": [
+        "src/trader/sys/power/power_start.py",
+        "src/trader/sys/power/runtime.py"
+      ],
+      "apply_check": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "",
+        "note": "FORWARD CHECK ONLY against an isolated index containing only these released public paths"
+      }
+    }
+  ]
+}

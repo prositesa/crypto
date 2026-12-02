@@ -1,0 +1,22 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base origin/main merge-base 08b632264, HEAD 3d6ceb3c9, 128 changed files (116 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-3d6ceb3c9c-zry9gtpi
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD RED net_new=15 files_red=2 shim=0 (base 0) real=0 head=3d6ceb3c9c
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:1680: src/trader/config/keys.py sha256=ab03a6b2400b2aa9b03368b764b6ba42844e04fb110a7c17b6e4541fa50e6959 verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:1999: tests/unit/config/test_posture_and_phase_gate.py sha256=9a9f898e8f907fc68dbcfc83868919b461962aad8852a0d32a6798b40f385dbb verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:2036: tests/unit/config/test_posture_and_phase_gate.py sha256=9a9f898e8f907fc68dbcfc83868919b461962aad8852a0d32a6798b40f385dbb verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:2101: src/trader/store/repos/paper.py sha256=3c79bcaf74af29de65a86b4d71140e00db99ba988e03fa5b2e0f7faf7d90fa13 verified against the published P5 product
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - mypy --strict:
+  src\trader_domain\learn_report.py:419: error: Generator has incompatible item type "RollbackTrigger | MajorTrigger"; expected "RollbackTrigger"  [misc]
+  src\trader_domain\learn_report.py:420: error: Argument "missing" to "ReportRollbackDecision" has incompatible type "tuple[RollbackTrigger | MajorTrigger, ...]"; expected "tuple[RollbackTrigger, ...]"  [arg-type]
+  Found 2 errors in 1 file (checked 116 source files)
+ - tests/unit/learn/runtime/test_learning_view.py:314: unpinned subject constant trader.store.repos.learn_view.MAX_PAGE_BYTES in fixture/row/oracle
+ - tests/unit/learn/runtime/test_learning_view.py:318: unpinned subject constant trader.store.repos.learn_view.MAX_ROW_BYTES in fixture/row/oracle
+ - tests/unit/learn/runtime/test_major_inputs.py:140: unpinned subject constant trader.learn.gate.major.MAX_MAJOR_SOURCE_BYTES in fixture/row/oracle
+ - fence_guard (no new self-tamper fence): FENCE-GUARD RED net_new=15 files_red=2 shim=0 (base 0) real=0 head=3d6ceb3c9c
+  - NET-NEW src/trader/agent/brain/autopsy.py: _ORIGINAL unjustified at HEAD 12 > all at merge-base 0 (+12); lines 33, 34, 35, 36, 37, 38, 104, 106, 115, 151, 186, 195
+  - NET-NEW src/trader_domain/learn_entry.py: _ORIGINAL unjustified at HEAD 3 > all at merge-base 0 (+3); lines 61, 217, 111

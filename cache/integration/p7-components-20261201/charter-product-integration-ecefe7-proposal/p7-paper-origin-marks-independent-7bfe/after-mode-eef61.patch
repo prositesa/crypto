@@ -1,0 +1,17 @@
+--- a/src/trader/sys/service/brain_cycle.py
++++ b/src/trader/sys/service/brain_cycle.py
+@@ -222,12 +222,8 @@
+ 
+     def captured_policy() -> CyclePolicy:
+         original = cycle_policy(files)
+-        mode, routing, selected, drift, generation = ensemble_policy(files, original)
+-        paper_origin = (
+-            files.current_paper_origin()
+-            if discussion is not None and routing is RoutingMode.CONFIG
+-            else None
+-        )
++        mode, _, selected, drift, generation = ensemble_policy(files, original)
++        paper_origin = files.current_paper_origin()
+         return replace(
+             original,
+             original_ensemble_policy=EnsemblePolicySnapshotV1.from_policy(selected),

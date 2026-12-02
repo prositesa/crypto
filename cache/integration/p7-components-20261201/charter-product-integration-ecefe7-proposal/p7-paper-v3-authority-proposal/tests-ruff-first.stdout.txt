@@ -1,0 +1,84 @@
+too-many-statements: Too many statements (52 > 50)
+   --> tests\unit\service\paper_v3_fixture.py:249:11
+    |
+248 | @asynccontextmanager
+249 | async def _p9_59_world(
+    |           ^^^^^^^^^^^^
+250 |     tmp_path: Path,
+251 |     root: Path,
+    |
+
+complex-structure: `drive` is too complex (13 > 12)
+   --> tests\unit\service\paper_v3_fixture.py:850:11
+    |
+850 | async def drive(  # noqa: PLR0912 -- Original finite race over native channels/owner retains every cleanup path.
+    |           ^^^^^
+851 |     given: _P9ProducerWorld4,
+852 |     cycle: BrainCycleEngine,
+    |
+
+runtime-import-in-type-checking-block: Move import `trader_domain.brain_wire.BrainCallRequest` out of type-checking block. Import is used for more than type hinting.
+   --> tests\unit\service\test_paper_brain_authority.py:61:42
+    |
+ 60 |     from trader.agent.brain.runtime import CallReceipt
+ 61 |     from trader_domain.brain_wire import BrainCallRequest
+    |                                          ^^^^^^^^^^^^^^^^
+ 62 |     from trader_domain.clock import Clock
+    |
+   ::: tests\unit\service\test_paper_brain_authority.py:147:69
+    |
+145 |                 schema = str(document["schema_id"])
+146 |                 template = call_request(pack, schema, row.role)
+147 |                 fields = {name: getattr(template, name) for name in BrainCallRequest.model_fields}
+    |                                                                     ---------------- Used at runtime here
+148 |                 fields.update(
+149 |                     request_id=row.request_id, deadline_utc_ns=clock.now_utc_ns() + 60_000_000_000
+    |
+help: Move out of type-checking block
+
+redefined-while-unused: [*] Redefinition of unused `BrainCallRequest` from line 51
+  --> tests\unit\service\test_paper_brain_authority.py:61:42
+   |
+60 |     from trader.agent.brain.runtime import CallReceipt
+61 |     from trader_domain.brain_wire import BrainCallRequest
+   |                                          ^^^^^^^^^^^^^^^^ `BrainCallRequest` redefined here
+62 |     from trader_domain.clock import Clock
+   |
+  ::: tests\unit\service\test_paper_brain_authority.py:51:38
+   |
+49 | )
+50 | from trader_domain.brain_specs import SPECS
+51 | from trader_domain.brain_wire import BrainCallRequest, request_sha256
+   |                                      ---------------- previous definition of `BrainCallRequest` here
+52 | from trader_domain.clock import ManualClock
+53 | from trader_domain.guard_wire import AuthoritySide
+   |
+help: Remove definition: `BrainCallRequest`
+   |
+60 |     from trader.agent.brain.runtime import CallReceipt
+   -     from trader_domain.brain_wire import BrainCallRequest
+61 |     from trader_domain.clock import Clock
+   |
+
+too-many-statements: Too many statements (53 > 50)
+   --> tests\unit\service\test_paper_brain_authority.py:627:5
+    |
+627 | def test_actual_final_pending_charter_rechecks_real_paired_paper_choice_before_debit(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+628 |     tmp_path: Path,
+629 |     owned_status_files: Path,
+    |
+
+too-many-statements: Too many statements (51 > 50)
+   --> tests\unit\service\test_paper_brain_authority.py:631:15
+    |
+629 |     owned_status_files: Path,
+630 | ) -> None:
+631 |     async def run() -> None:
+    |               ^^^
+632 |         reader = actual_paper.PendingReader()
+633 |         reader.release.set()
+    |
+
+Found 6 errors.
+[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

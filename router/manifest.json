@@ -226,11 +226,7 @@
         "/data/recorder/public_market_recorder.py",
         "--selftest"
       ],
-      "restart": [
-        "sh",
-        "-c",
-        "sh /data/recorder/start-public-market.sh reload ratios && sh /data/recorder/start-public-market.sh reload history && sh /data/recorder/start-public-market.sh reload live && sh /data/recorder/start-public-market.sh reload deribit && sh /data/recorder/start-public-market.sh reload liquidations"
-      ]
+      "restart": null
     },
     {
       "name": "public_deribit_recorder",
@@ -303,6 +299,40 @@
         "/data/recorder/start-public-market.sh"
       ],
       "restart": null
+    },
+    {
+      "name": "live_config",
+      "src": "repo/deploy/router/live.json",
+      "dst": "/data/recorder/live.json",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "-c",
+        "import json,sys; x=json.load(open(sys.argv[1],encoding='utf-8')); assert x['schema']==1 and x['binance']['state']=='on' and x['bybit']['raw']=='on' and x['okx']['state']=='on' and x['prune']['binance']['enabled'] is False",
+        "/data/recorder/live.json"
+      ],
+      "restart": [
+        "sh",
+        "/data/recorder/start-public-market.sh",
+        "reload",
+        "live",
+        "live-binance",
+        "live-bybit",
+        "live-okx",
+        "ratios",
+        "history",
+        "deribit",
+        "liquidations"
+      ]
     },
     {
       "name": "history_move",

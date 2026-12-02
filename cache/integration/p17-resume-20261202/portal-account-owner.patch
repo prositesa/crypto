@@ -6,6 +6,7 @@
 # Reuse PortalAccountDispatcher for one deadline from original owner Clock + registered journal wait.
 # Preserve integrity=self.integrity_failed: actual original observer withdraws the damaged financial source.
 # Frozen proposed Python compiled/formatted in memory only; production adoption/runtime qualification remains UNRUN.
+# Source inspection repair: original integrity_failed allowlist must admit these four actual API read verbs before its existing restrictive withdrawal. No other observer verb is added.
 --- a/src/trader/sys/service/admin_composition.py
 +++ b/src/trader/sys/service/admin_composition.py
 @@ -24,11 +24,13 @@
@@ -103,7 +104,18 @@
              return compose_admin(
                  self._store,
                  publication=self._publication,
-@@ -456,6 +499,7 @@
+@@ -315,6 +358,10 @@
+             "journal.tail",
+             "risk.status",
+             "release.schemas",
++            "account.balances",
++            "account.income",
++            "account.fills",
++            "account.orders",
+         ):
+             raise ValueError("ADMIN_INTEGRITY_VERB_REFUSED")
+         self._integrity_failed = self._withdrawn = True
+@@ -456,6 +503,7 @@
                  socket_gid=socket_gid,
                  allowed_uids=allowed_uids,
                  admin=lifetime,

@@ -1,0 +1,206 @@
+--- a/_wf/claude-85437152/self_oracle_guard.py
++++ b/_wf/claude-85437152/self_oracle_guard.py
+@@ -337,7 +337,7 @@
+             node = node.value
+         return node.id if isinstance(node, ast.Name) else None
+ 
+-    def source_local_escapes(module, tracked):
++    def source_local_escapes(module, tracked, ignored_expressions=()):
+         # Finite lexical dependencies only: no function is imported or interpreted.
+         # Bodies matter only when a reachable local callable is executed/escaped;
+         # an uncalled future declaration does not itself invalidate the codes.
+@@ -439,6 +439,7 @@
+                     direct |= value in module_names or any(value == owner + "." + item for owner in module_names for item in tracked)
+             return direct, dependencies
+ 
++        ignored = {value for expression in ignored_expressions for value in ast.walk(expression)}
+         links, unsafe = {}, set()
+         reflection = {"exec", "eval", "globals", "locals", "vars", "__import__"}
+         for scope in owners:
+@@ -448,6 +449,8 @@
+             nodes = tuple(value for statement in [*captured[scope], *body] for value in source_executed(statement))
+             dependencies = set()
+             for value in nodes:
++                if value in ignored:
++                    continue
+                 if value is not scope and value in owners:
+                     dependencies.add(value)
+                 if isinstance(value, ast.Name) and isinstance(value.ctx, ast.Load):
+@@ -473,6 +476,8 @@
+                 escaped.add(name)
+         return escaped
+ 
++    dataclass_cache = {}
++
+     def source_binding(module, name):
+         # Reuse the existing single-binding proof. Attribute writes and reflective
+         # mutation cannot establish an immutable source value or enum identity.
+@@ -544,6 +549,157 @@
+                         values.extend(captured_values(value))
+             return values
+ 
++        def stable_reference(expression, tree=module, seen=frozenset()):
++            if isinstance(expression, ast.Attribute):
++                result = stable_reference(expression.value, tree, seen)
++                return (result[0] + "." + expression.attr, result[1]) if result else None
++            if not isinstance(expression, ast.Name) or (tree, expression.id) in seen:
++                return None
++            binding = sole_binding(tree, expression.id)
++            seen = seen | {(tree, expression.id)}
++            if isinstance(binding, ast.ImportFrom) and binding.module and not binding.level:
++                item = next((value for value in binding.names if (value.asname or value.name) == expression.id), None)
++                return (binding.module + "." + item.name, {expression.id}) if item else None
++            if isinstance(binding, ast.Import):
++                item = next((value for value in binding.names if (value.asname or value.name.split(".")[0]) == expression.id), None)
++                return ((item.name if item.asname else item.name.split(".")[0]), {expression.id}) if item else None
++            if isinstance(binding, (ast.Assign, ast.AnnAssign)) and binding.value is not None:
++                result = stable_reference(binding.value, tree, seen)
++                return (result[0], result[1] | {expression.id}) if result else None
++            if isinstance(binding, ast.ClassDef):
++                owner = next((name for name, parsed in module_cache.items() if parsed is tree), None)
++                return (owner + "." + binding.name, {expression.id}) if owner else None
++            return None
++
++        def builtin_name(expression, allowed, tree=module):
++            return (isinstance(expression, ast.Name) and expression.id in allowed
++                    and sole_binding(tree, expression.id) is None
++                    and not any(expression.id in bound_names(value) for value in source_executed(tree))
++                    and not any(isinstance(value, (ast.Import, ast.ImportFrom))
++                                and (getattr(value, "module", None) == "builtins"
++                                     or any(item.name == "builtins" for item in value.names))
++                                for value in source_executed(tree)))
++
++        def closed_annotation(expression, tree=module, seen=frozenset()):
++            if isinstance(expression, ast.Constant):
++                return expression.value is None or expression.value is Ellipsis
++            if isinstance(expression, ast.BinOp) and isinstance(expression.op, ast.BitOr):
++                return closed_annotation(expression.left, tree, seen) and closed_annotation(expression.right, tree, seen)
++            if isinstance(expression, ast.Subscript):
++                if not builtin_name(expression.value, {"tuple", "list", "set", "frozenset", "dict", "type"}, tree):
++                    return False
++                values = expression.slice.elts if isinstance(expression.slice, ast.Tuple) else [expression.slice]
++                return all(closed_annotation(value, tree, seen) for value in values)
++            if builtin_name(expression, {"str", "bytes", "int", "float", "bool", "object"}, tree):
++                return True
++            reference = stable_reference(expression, tree)
++            if not reference or reference[0] in seen or "." not in reference[0]:
++                return False
++            module_name, class_name = reference[0].rsplit(".", 1)
++            values = enum_values(reference[0])
++            if values is not None:
++                return bool(values) and all(isinstance(value, str) and re.fullmatch(
++                    r"[A-Za-z][A-Za-z0-9_]*(?:[./:-][A-Za-z][A-Za-z0-9_]*)*", value
++                ) for value in values.values())
++            other = parsed_module(module_name)
++            cls = sole_binding(other, class_name) if other is not None else None
++            # A bare type reference may also be a source-proved plain metadata class.
++            return (isinstance(cls, ast.ClassDef) and not cls.bases and not cls.keywords
++                    and all(trusted_dataclass(value, cls, other, seen | {reference[0]}) for value in cls.decorator_list)
++                    and metadata_body(cls, other, seen | {reference[0]}))
++
++        def dataclass_factory(expression, tree=module):
++            call = expression if isinstance(expression, ast.Call) else None
++            reference = stable_reference(call.func if call is not None else expression, tree)
++            flags = {"init", "repr", "eq", "order", "unsafe_hash", "frozen", "match_args", "kw_only", "slots", "weakref_slot"}
++            return bool(reference and reference[0] == "dataclasses.dataclass" and (
++                call is None or not call.args and all(value.arg in flags and isinstance(value.value, ast.Constant)
++                                                      and type(value.value.value) is bool for value in call.keywords)))
++
++        def trusted_dataclass(expression, definition, tree=module, seen=frozenset()):
++            cache_key = expression, definition, tree, seen
++            if cache_key not in dataclass_cache:
++                dataclass_cache[cache_key] = False
++                dataclass_cache[cache_key] = dataclass_shape(expression, definition, tree, seen)
++            return dataclass_cache[cache_key]
++
++        def dataclass_shape(expression, definition, tree, seen):
++            # The standard constructor consumes closed metadata, not Enum values.
++            # Exact stable import + plain class shape is evidence; spelling alone is not.
++            if not isinstance(definition, ast.ClassDef) or definition.bases or definition.keywords or definition.type_params:
++                return False
++            call = expression if isinstance(expression, ast.Call) else None
++            function = call.func if call is not None else expression
++            reference = stable_reference(function, tree)
++            if not dataclass_factory(expression, tree):
++                return False
++            if len(definition.decorator_list) != 1:
++                return False
++            nodes = tuple(source_executed(tree))
++            roots = set(reference[1])
++            for _ in range(len(nodes)):
++                previous = set(roots)
++                for value in nodes:
++                    if isinstance(value, (ast.Assign, ast.AnnAssign)) and value.value is not None:
++                        if any(isinstance(item, ast.Name) and item.id in roots for item in ast.walk(value.value)):
++                            targets = value.targets if isinstance(value, ast.Assign) else [value.target]
++                            roots.update(target.id for target in targets if isinstance(target, ast.Name))
++                if roots == previous:
++                    break
++            metadata_decorators = []
++            for value in nodes:
++                if not isinstance(value, ast.ClassDef):
++                    continue
++                for decorator in value.decorator_list:
++                    if dataclass_factory(decorator, tree):
++                        metadata_decorators.append(decorator)
++            escapes = source_local_escapes(tree, roots, metadata_decorators)
++            for value in nodes:
++                if isinstance(value, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
++                    implicit = list(value.decorator_list)
++                    if isinstance(value, ast.ClassDef):
++                        implicit += [*value.bases, *(item.value for item in value.keywords)]
++                    for expression in implicit:
++                        if any(isinstance(item, ast.Name) and item.id in roots | escapes for item in ast.walk(expression)):
++                            if expression not in metadata_decorators:
++                                return False
++                if isinstance(value, (ast.Attribute, ast.Subscript)) and isinstance(value.ctx, (ast.Store, ast.Del)) and source_root(value) in roots:
++                    return False
++                if isinstance(value, ast.Call):
++                    parts = [value.func, *value.args, *(item.value for item in value.keywords)]
++                    if any(isinstance(item, ast.Name) and item.id in roots | escapes for part in parts for item in ast.walk(part)):
++                        if not dataclass_factory(value, tree):
++                            return False
++            return metadata_body(definition, tree, seen)
++
++        def metadata_body(definition, tree, seen):
++            for statement in definition.body:
++                if isinstance(statement, ast.Pass):
++                    continue
++                if isinstance(statement, ast.Expr) and isinstance(statement.value, ast.Constant) and isinstance(statement.value.value, str):
++                    continue
++                if isinstance(statement, ast.AnnAssign) and isinstance(statement.target, ast.Name):
++                    if not closed_annotation(statement.annotation, tree, seen):
++                        return False
++                    if statement.value is not None and (not isinstance(statement.value, ast.Constant)
++                                                        or type(statement.value.value) not in {str, bytes, int, float, bool, type(None)}):
++                        return False
++                    continue
++                if not isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef)):
++                    return False
++                if any(not builtin_name(value, {"property"}, tree) for value in statement.decorator_list):
++                    return False
++                defaults = [*statement.args.defaults, *(value for value in statement.args.kw_defaults if value is not None)]
++                if any(not isinstance(value, ast.Constant) or type(value.value) not in {str, bytes, int, float, bool, type(None)} for value in defaults):
++                    return False
++                parameters = [*statement.args.posonlyargs, *statement.args.args, *statement.args.kwonlyargs]
++                parameters += [value for value in (statement.args.vararg, statement.args.kwarg) if value is not None]
++                annotations = [value.annotation for value in parameters if value.annotation is not None]
++                annotations += [statement.returns] if statement.returns is not None else []
++                if statement.type_params or any(not closed_annotation(value, tree, seen) for value in annotations):
++                    return False
++            return True
++
+         def builtin_base(expression):
+             return (isinstance(expression, ast.Name) and expression.id in {"object", "type"}
+                     and not any(expression.id in bound_names(value) for value in executed)
+@@ -594,7 +750,9 @@
+                 # Refuse reachable mutators, and unknown callbacks receiving tracked
+                 # concrete defaults/namespace values; pure identity syntax is proved.
+                 captures = any(tracked(value) for value in captured_values(child))
+-                if any(tracked(value) or captures and not identity_decorator(value)
++                if any(tracked(value) or captures and not (identity_decorator(value) or trusted_dataclass(value, child)
++                       or isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef))
++                       and builtin_name(value, {"property"}))
+                        for value in child.decorator_list):
+                     return None
+                 if isinstance(child, ast.ClassDef):

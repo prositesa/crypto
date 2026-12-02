@@ -1,0 +1,214 @@
+# Phase 14: learning engine
+
+RESUMED under P14-RESUME-TEST4-20261202. Continue actual implementation on the same
+PR260/claude/p14-lane. New native tests use test4 only after Linux Docker x86 and
+specific shared-capacity allocation; historical evidence keeps its original target.
+Phase remains OPEN; formal dependency is closed P5, not formal P13 acceptance.
+
+The current carrier adds executable TrainingRecorder and Core FULL/audit custody,
+Class S AdaptActivator/AdaptBook and recovery, durable ChangeGate/e-LOND/stages,
+and native Store/PAPER adapters for the preserved AutopsyRunner. Direct runtime
+controls cover real SQL/CAS/rollback, restart, exclusion and cancellation. They
+are UNRUN on Linux at this checkpoint. P12 transferred the migration registry
+6+7, its eight exit names and the bounded P14 learning architecture contract.
+These are now composed on this carrier: 0006 is byte-identical to the original
+P12 SQL, and runtime fixtures use the production registry. The five-path native
+TRADE_COMPLETED publisher is being built on the released P6 c729 source; it is
+not included in this checkpoint or claimed as runtime acceptance.
+
+The first resumed x86 B diagnostic ran exact clean `462a5050f0966baa0729d65650ab0591c6947a79`:
+280 passed and 10 failed in 39.42 seconds, with no skips. Four new causal-order controls
+omitted the actual PAPER startup census, and six gate controls omitted explicit member
+frequency predictions. The fixtures now supply those original controlled inputs; production
+refusals remain intact and the repair is not yet rerun. The original process is terminal,
+its exact-source Docker count is zero, and its verified archive is
+`DIAG-P14-RUNTIME-462A-XB-20261202.zip`, SHA-256
+`01616805407c65ec3944c81028cfd7501af0e60014a41f0742735d82cdce1a2e`.
+The separate publisher successor `6a4326f7f6` retains actual completion in the original
+checkpoint FULL and reconciles the same failed request against the original committed audit.
+Its delta review is C0; the before/after Linux witness is queued, and it is not integrated or accepted.
+
+The PAPER page reader now carries a fixed training-table audit cut and the raw continuation
+cursor even after all rows are filtered, while rechecking actual PAPER quality for every row.
+Specific P1 references bind the original committed PASS1_STORED revision and its own audit hash.
+The pagination/P1 implementation is independently reviewed C0 and Linux UNRUN. The added
+original intent/decision references are direct projections and await the final delta review.
+The new closed
+AUTOPSY DTO/adapter uses the original P9 Publication type. Its owner explicitly released
+that neutral class from b8f; the class alone is now adopted with byte/AST provenance and
+without runtime/wire replacement. Static checks cover the actual composed lane. The original
+native owner/queue is not connected and remains explicit HOLD. Linux direct controls and
+whole-lane qualification remain OPEN.
+
+LE5 now retains the immutable canonical RuleVersion tuple and its hash in the same original
+AdaptSet/config/audit FULL. Reads bind the specific set/audit history; activation consumes
+persisted versions and preserves parent closure, and restore returns the original tuple.
+The four-path delta is reviewed C0 with 15 controls written but Linux UNRUN. Stored DTOs do
+not establish installed code availability: AdaptBook stays unavailable until the original
+P10/P16 strategy registration and runtime catalogue are joined. RuleVersionId is not a
+StrategyVersionId and no prefix conversion or substitute catalogue is created.
+
+LearningCenter now reads bounded original Gate rows at a stable table-specific audit cut.
+It reports current adaptation separately, with specific pointer and control-event audit
+references; a later unrelated audit cannot replace either source. Oversized rows retain
+metadata and an explicit reason, and missing exact Autopsy joins remain unknown. The corrected
+three-file implementation is source-reviewed C0; its nine actual-Store controls are UNRUN.
+
+LearningRuntime now consumes the original PAPER outbox through TrainingRecorder and continues
+from committed Core TRAINING_RECORDED events through the original Autopsy components and cursor.
+Cancellation settles its bounded work and preserves completed state/errors. Missing raw training
+context, policy, C1 facts, P9 owner or code catalogue stays explicit HOLD. The service wake/lifetime
+hook is not composed. Runtime and the owner-released four exit names plus COMMON are source-C0;
+registration writes no measured result or approval, and these new controls are Linux UNRUN.
+
+The page APIs now require the caller's original monotonic deadline. The actual Core writer,
+SQLite progress, audit replay and row decoders enforce it. The owner-released generic PAPER
+result reader receives the same optional horizon without adding a financial-only capability;
+legacy tuple APIs retain their existing contract. A public pending RuleVersion provenance
+reader binds original bytes and the specific set audit inside the registrar's current FULL.
+It never opens another job or transaction, and preserves any original caller read lease.
+These seven paths are reviewed C0; the new deadline/provenance controls are Linux UNRUN.
+
+The recorder, LearningRuntime and native Autopsy source now forward the same absolute
+monotonic deadline to physical PAPER reads. A partial immutable entry-risk projection binds
+the full original accepted intent, verdict, approval and RiskCheckRecord without reevaluation.
+Missing original Kelly and multiplier operands remain explicit None values. Both source
+deltas are reviewed C0; their direct controls are Linux UNRUN.
+
+Scoped rollback now reads the actual pending action and original effect, restores only its
+owned dimensions and records the effect ACK, gate/epoch CAS, config, audit and outbox in
+one existing Core FULL. Partial unavailable effects keep their own pending HOLD and cannot
+invert twice. Complete ACK is terminal for that variant. Independent review corrected UTC-only
+refusal and reverse ordering to use original audited event sequence; the six-path source is C0
+and 15 direct cases are Linux UNRUN. The P16 additive MAJOR reducer and P15 bounded original-event
+reader are composed by their original commits, without claiming their producer/consumer joins.
+
+The corrected P18 selected-card loader and original shared lint are composed from 088f644e2e.
+Raw original bytes/hash, secret scanners and lint run before the existing strip/fence model.
+Their original source review and current static checks pass; actual HUMAN supplier, Store and
+prompt binding, full knowledge-card workflow and Linux controls remain OPEN.
+
+The actual Core memory repository now retains immutable snapshot revisions, typed memory,
+lesson and hypothesis projections, specific source/audit references and its outbox in one FULL.
+A completed exact CAS request recovers its original receipt after later commits or expiry;
+first lesson publication is ordered by original audit and does not refresh on the same review.
+The pending source validator binds the original example, observation cut, checkpoint/review
+and specific P1. This Store/source/SQL delta is reviewed C0; controls are Linux UNRUN.
+Core catalogue 6/7/9/10/11 uses the exact released P16 SQL9 and P17 SQL10; migration8 stays
+PAPER-only. No Windows database was migrated and no existing ledger was rewritten.
+The memory consumer's cross-Writer wait is repaired and source-reviewed C0: mixed reads run in one retained worker outside Core, while both databases keep their original owners and immutable deadline. Produce/prompt blocked-PAPER controls and cancellation with the original read error are written; all 14 consumer cases remain Linux UNRUN. Candidate lessons keep the first actual publication instead of refreshing on a later cut. Missing intervals, matched draws/trials, historical review availability and code-backed lesson validation remain explicit HOLD.
+
+DATA-only RuleVersion retention now uses the existing immutable set table and original
+Core FULL/audit/outbox. It preserves original source JSON and returns a specific receipt;
+the same pending transaction can register a LAB strategy through the existing provenance
+reader. It never changes config, the active pointer, control events or installed-code authority.
+Existing methods are unchanged; this delta is independently source-reviewed C0 and its
+16 direct cases are Linux UNRUN. Actual P15/P16 producer composition is separate acceptance.
+
+## Existing source and evidence
+
+The preserved lane is `3caaf9b6c8e40089de0aa5491f795ae11b8402ac`: 39 learning
+kernel/test files. PRE-lane-p14-A/B are GREEN and
+PROVEN_CLEAN_AND_UNCHANGED on that exact source. ROUTER-lane-p14-B records
+2,883 passes but is DIAGNOSTIC_NOT_QUALIFYING; it is not phase acceptance.
+Canonical receipts remain `.cache/integration/receipts/`.
+
+Current-main integration preserves the newer PR44 foundations from
+`90dc974290` (linear perpetual economics, fixed n0, construction-once DATA and
+owned bounded child processes). Four previously unmerged r6 deliveries are
+now composed, preserving their actual histories:
+
+| Delivery | Original head | Original evidence |
+|---|---|---|
+| Gate/stage/admission identity | 652a484c18f72b0bcdcb547601e5353c5a46fb80 | static GREEN; Linux UNRUN |
+| Proposal queue | da72d5de3c87b89e469c2332b5d418943e897d8f | static GREEN; review FINDINGS; Linux UNRUN |
+| Rollback/report | d8e56616bb9978b71b1325bebb37418341368b1f | static GREEN; review CLEAN with minor notes; Linux UNRUN |
+| Hypothesis/memory | 212d0c3723a11219e0eaa13fe0484027a47841e1 | static GREEN; Linux UNRUN |
+
+Their original records are in canonical
+`.cache/claude-85437152/lanes-20261112/results/p14.json`. Composed source is
+not qualified merely by containing them. External-input constructor checks
+remain; cancelled own-DATA self-tamper tests must not restore repeated object
+revalidation.
+
+## Preserved kernel and resumed runtime
+
+Kernel source `044117c638a75e6a58ad1b1df2b046db600d7198` is independently
+reviewed CLOSED0 for its limited source scope. Queue controls, all-stage
+variant binding, static ESTIMATE feature labels and doubled S1/S2 sample
+floors, unified OFF/ROLLBACK/DEMOTE strikes, and the approved removal of
+change-point/quarantine/native-budget fences are composed. Revised Linux
+checks are UNRUN. Source review and Windows static checks are not phase GREEN.
+
+The separate saved branch `codex/p14-autopsy-runtime-20261202` at
+`d72fe6390eaefc05f20f205ec74500fe048e9634` contains the typed-port AutopsyRunner
+and 16 passing Linux diagnostic controls. Its executable orchestration is now composed via c5698ba102. Native Store/PAPER
+adapters are implemented on this carrier; actual P9 budget/reviewer invocation,
+package/service opening and native custody acceptance remain absent.
+
+Original diagnostic results remain queue 527 PASS/18 FAIL, stage identity
+4 FAIL, amended policy 4 FAIL, and late kernels 1158 PASS/25 FAIL. Both official
+qualification attempts stopped at PREGATE_RED before tests. All are terminal
+and byte-archived; none is retagged as a run of the repaired source. Exact
+identities, archives and limitations are in canonical
+`.cache/integration/p14-evidence-20261202/STOP-STATE.json`.
+
+Six pinned REFERENCE_ONLY comparisons (DuckDB, QuantStats, APScheduler, Jesse,
+TradingAgents and HKUDS) are saved in that directory's
+`external-reference-comparisons.json`; no code/dependency was adopted, and
+HKUDS copying remains license-blocked. Observed source 5909b5f1 is preserved.
+The original Class S and architecture offers remain under `owner-proposals/`.
+Their specifically released source hunks are now composed; the saved offers and static
+checks confer no independent native authority or runtime acceptance.
+
+## Measured source gaps
+
+Main has only the `trader.learn` placeholder. The L0 kernels deliberately do
+not persist, authenticate or activate anything. Class S, AdaptActivator,
+TrainingRecorder, durable gate custody and P14 exit names are absent. The
+existing PaperRepository exports quality-bearing cumulative snapshots;
+`eligible_paper_results` is the mandatory COMPLETE-only ingestion barrier.
+
+The execution kernel returns TRADE_COMPLETED, but current main and PR217 have
+no durable outbox publisher for it. `protection._native_confirm_flat` drops
+the returned effect tuple before its checkpoint. The original closed-trade
+publication needs a bounded P6-owned integration; a cumulative snapshot or
+an enum cannot substitute for original plan/brain/fill/cost provenance.
+
+## One remaining-work list
+
+1. Qualify the current runtime checkpoint and saved source-reviewed repairs with
+   every failed/affected check, preserving old/new evidence association.
+   Include `test_learn_static.py`: its filesystem inputs are not import edges.
+2. Complete LE4 original ingestion and LE5 registered-rule storage, scoped rollback,
+   genesis/recovery and authenticated HUMAN operations through the existing Store writer.
+   The released migration6+7/Class S/exit-name hunks are composed. Original
+   entry/context/strategy registration and authenticated service/risk bindings
+   remain owner integrations; no second database or authority is introduced.
+3. Connect the implemented LE10 runtime proposal/preregistration/e-LOND/stage/probation/
+   rollback custody above the existing kernels, retaining original variant,
+   evidence, window, book and chronology bindings.
+4. Connect the implemented LE11 Store/PAPER adapters and AutopsyRunner to original
+   producers and P9 typed budget/reviewer invocation; finish durable budget skips,
+   code-backed lesson validation, pattern/hypothesis/report production, and capped brain-pack
+   integration. Reuse P12's TrialLedger/sampling and P9's original brain ports;
+   do not create another ledger, sampler or scheduler.
+5. Retain the six completed REFERENCE_ONLY comparisons. Any later adoption
+   needs license/path/tests; NOT_SELECTED needs the user's decision. Reference
+   findings do not replace actual ingestion, chronology and recovery checks.
+6. Prove applicable statistical controls and mutation kills, native start to
+   PAPER order to durable result to restart/recovery, timing under recorded
+   load, authority/no-look-ahead/incomplete-exclusion and failure isolation.
+7. Finish one whole final train and integrated independent source review,
+   exact-head merge verification, release/authorized deployment, canonical
+   memory and verified owned cleanup. Reuse proven unaffected successes;
+   RED, diagnostic and missing evidence retain their original meaning.
+
+## Exit obligations
+
+Autopsy coverage and insufficient-data floors remain. The amended authority
+checks require zero live parameter writes outside AdaptActivator, zero
+adaptation writes to H/C, and zero upward changes without gates. Registration
+of a check is not its measured result. Full S0-S4 for MINOR changes, MAJOR
+overfitting controls, paired evidence, capped LOOSEN, probation, rollback,
+freeze and exclusion of UNKNOWN/INCOMPLETE PAPER results remain binding.

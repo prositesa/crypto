@@ -1,0 +1,105 @@
+{
+  "base": "after separate shared-kernel 2f1ca7311bd878b69e3c3117d94975682d98fdbcdc418a81169aeb6d1e3c351d only",
+  "physical_proofs": {
+    "snapshot": "Verified Journal prefix before actual START comes from _cycle's physical index. Eligibility still requires genuine complete known Daily V2 batch and original visible exchange cutoff. Retain snapshot.as_of_ms <= original pack.as_of_exch_ms and all hash/subject/limit checks.",
+    "finish": "Verified START/FINISH index, original hash/pack COMPLETE, and original PLAN/debit/CALL/Prediction checks establish causality. Pool append/replay remains after physical FINISH and authentic hashed derived data. UTC retains strict original nonnegative MAX_INT64 range."
+  },
+  "retired_local_DATA_oracle": {
+    "node": "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[snapshot_clock_future]",
+    "cause": "Rewrites an internal Weight record wall timestamp; validated journal order and genuinely eligible snapshot as-of are unaffected. Only one parameter and its private mutation branch retired.",
+    "before_params": [
+      "account",
+      "probabilities",
+      "cli_unknown",
+      "cli_major",
+      "weight_model",
+      "weight_target",
+      "weight_h4_target",
+      "calibration_h4_missing",
+      "calibration_model",
+      "snapshot_future",
+      "snapshot_clock_future",
+      "incomplete",
+      "legacy"
+    ],
+    "after_params": [
+      "account",
+      "probabilities",
+      "cli_unknown",
+      "cli_major",
+      "weight_model",
+      "weight_target",
+      "weight_h4_target",
+      "calibration_h4_missing",
+      "calibration_model",
+      "snapshot_future",
+      "incomplete",
+      "legacy"
+    ],
+    "changed_definitions": [
+      "_mutate_weight",
+      "test_pool_native_cross_record_contradictions_refuse_before_any_pool_append"
+    ],
+    "body_unchanged": true,
+    "other_definitions_unchanged": true,
+    "kept_real_negative": "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[snapshot_future]",
+    "kept_physical_negative": "tests/unit/brain/test_pool_runtime.py::test_pool_post_start_snapshots_cannot_fill_missing_original_prefix"
+  },
+  "real_controls": [
+    "tests/unit/brain/test_timed_pool_clock.py::test_public_pool_keeps_physical_prefix_after_utc_rollback[before-start]",
+    "tests/unit/brain/test_timed_pool_clock.py::test_public_pool_keeps_physical_prefix_after_utc_rollback[after-finish]"
+  ],
+  "oracles": "Actual ManualClock real UTC step with monotonic counter unchanged, original durable snapshot and complete timed-call prefix, then public ForecastPool persistence/replay unchanged. No serialized expected product, source integrity/census fence, rewritten held row, synthetic native window or expiry change.",
+  "paths": {
+    "src/trader/agent/brain/pool.py": {
+      "before": "b981ad233f8553956d9ca511545c4427de5e1ac2dcd855473a464ad420e202e6",
+      "after": "97c110c68c25a3634fe23e61e208fc8e724b4b8db0f42f689d636c734dd283e5",
+      "bytes": 27079
+    },
+    "tests/unit/brain/test_timed_pool_clock.py": {
+      "before": "c33bb18b689583a490b5e1535e4aa74006bb8a64a5e85a17fd9cd87818b252d2",
+      "after": "d01d2963d04c314bd3270d9b387c2323ee0edbecda1725de4afd8edf1482f65b",
+      "bytes": 17475
+    },
+    "tests/unit/brain/test_pool_runtime.py": {
+      "before": "2b6858c5962ad38fe642891bcfeb4b42176c4819cbf6d893d824de67415155b4",
+      "after": "cca0e6560ab8773098628683c24858d900e20b543fcf08918a5956a4df91e91d",
+      "bytes": 19289
+    }
+  },
+  "patch": {
+    "bytes": 5321,
+    "sha256": "ec9b6e6c806ce4a7ef27f70d635dc7e1045a4e97731a8e48f704fdef6262e4b1"
+  },
+  "static": {
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "3 files already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "exit": 0,
+      "stdout": "Success: no issues found in 3 source files\r\n",
+      "stderr": ""
+    }
+  },
+  "first_static": {
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 1,
+      "stdout": "unformatted: File would be reformatted\n   --> tests\\unit\\brain\\test_timed_pool_clock.py:429:36\n    |\n428 |                 row.record\n    -                 for row in prefix[:prefix.index(start)]\n429 +                 for row in prefix[: prefix.index(start)]\n430 |                 if isinstance(row.record, (WeightSnapshotRecord, CalibrationSnapshotRecord))\n--------------------------------------------------------------------------------\n446 |         published = journal.replay()\n    -         assert published[:len(prefix)] == prefix\n    -         by_hash = {row.record_hash: row.record for row in published[len(prefix):]}\n447 +         assert published[: len(prefix)] == prefix\n448 +         by_hash = {row.record_hash: row.record for row in published[len(prefix) :]}\n449 |         assert set(run.record_hashes) == set(by_hash)\n    |\n\n1 file would be reformatted, 2 files already formatted\n",
+      "stderr": ""
+    }
+  },
+  "compile_and_exact_forward_reverse_apply": "PASS",
+  "runtime": "UNRUN"
+}

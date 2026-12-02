@@ -1,0 +1,367 @@
+{
+  "status": "CACHE_CHILD_READY_STATIC_ONLY_CANONICAL_ADOPTION_AND_CONTROLS_UNRUN",
+  "source_pins": {
+    "scripts/linux_gate.py": {
+      "before_sha256": "7b08ddf71b7eb21ad64967b44925661977fd1a3e1d7be2372750f929fec4bb60",
+      "candidate_text_sha256": "0718779361a0b3b3e05d66e79c93166ecc13ce21c6032b87df3bb5bf0b7d29c1"
+    },
+    "_wf/claude-85437152/run_with_receipt.py": {
+      "before_sha256": "635ce7ad2ad974bed956a0907785faa24ca7ea89fc74fcbea66f767a41b86530",
+      "candidate_text_sha256": "4edfb89f74de601c78887f5685b216e028fc2e14c2092ed6fe4feb02231db377"
+    },
+    "_wf/claude-85437152/qualify.py": {
+      "before_sha256": "2bc349c94e09557e67d52578e017157f73ba6f90d981edc832c419c80cc2863d",
+      "candidate_text_sha256": "c0e458a3129cbdc2e98eea5934b7ee3ea2fa7905055537de91be88369d0ef0c0"
+    }
+  },
+  "patch_sha256": "2c0d905026c0745ea27aa3b122739a6cb94f60a29315acf12825da015df4181e",
+  "compile_modules": [
+    "scripts/linux_gate.py",
+    "_wf/claude-85437152/run_with_receipt.py",
+    "_wf/claude-85437152/qualify.py"
+  ],
+  "embedded_python_added": false,
+  "case": {
+    "name": "portal-v2",
+    "node": "tests/browser/portal_v2.py::test_real_chromium_portal_v2",
+    "qualification": "PORTAL_V2_BROWSER_ONLY"
+  },
+  "old_case": {
+    "name": "portal-claude",
+    "node": "tests/browser/portal_claude.py::test_real_chromium_claude_callbacks",
+    "qualification": "PORTAL_BROWSER_CALLBACKS_ONLY"
+  },
+  "unchanged_image_inputs": [
+    "deps/profiles/portal-browser-amd64.json",
+    "scripts/linux-browser-runner.Dockerfile"
+  ],
+  "product_head_at_draft": "5bb02bfdf17103d378fdc90192eb68faa19f4431",
+  "paired_controls": [
+    "ACCEPT each exact case only isolated B/x86 with full frozen pre-gate, fixed node and own qualification; keep original P7 controls",
+    "REFUSE unknown case, manual exact/file/dot/backslash/absolute aliases, A/native/mixed nodes, extra selectors, diagnostic/final-delta/batch/recovery combinations before child/image",
+    "Exact tracked regular P17 manifest/catalog/source/public/payload/corpus input association; changed/missing/link/duplicate/path escape refuses",
+    "GREEN only one passed selected node, no deselection/skips/errors, original image identity and unchanged source; P17 summary case/node cannot swap old callbacks",
+    "RED exact selected assertion; INFRA only original startup marker on selected node; wrong node/count/summary/hash/label/identity or unproved terminal cleanup cannot qualify",
+    "Original lock/terminal archive/cleanup ownership stays; old PORTAL_BROWSER_CALLBACKS_ONLY never credits P17",
+    "Node negatives: wrong archive/LICENSE/SRI/lock/ELF/arch/compiler package, enabled scripts/network/config leakage refuse; actual offline positive behavior remains UNRUN"
+  ],
+  "owner_application": {
+    "source_gate": "Root applied reviewed portion; current function AST association verified; no child tracked writes",
+    "canonical_workflow": "P6 must adopt exact qualifier/receipt patch on actual canonical source; never modify active/frozen run",
+    "node": "Separate future closed Node workflow adoption; browser patch enables no Node selector or generic run"
+  },
+  "node_profile_sha256": "da332c978a60292a5025e2e95311eb51a38dc3ee1d99497ff926000f0905a61f",
+  "node_input_bytes": 17124035,
+  "node_input_count": 12,
+  "actual_jobs": {
+    "Docker": 0,
+    "Node_execution": 0,
+    "npm_install": 0,
+    "browser": 0,
+    "SSH": 0,
+    "runtime_tests": 0
+  },
+  "static": {
+    "patch_applied_exactly_in_memory": [
+      "scripts/linux_gate.py",
+      "_wf/claude-85437152/run_with_receipt.py",
+      "_wf/claude-85437152/qualify.py"
+    ],
+    "module_compile": "PASS_NO_IMPORT_OR_EXECUTION",
+    "lint_F_E9": [
+      {
+        "path": "scripts/linux_gate.py",
+        "exit": 0,
+        "output": "All checks passed!\n"
+      },
+      {
+        "path": "_wf/claude-85437152/run_with_receipt.py",
+        "exit": 0,
+        "output": "All checks passed!\n"
+      },
+      {
+        "path": "_wf/claude-85437152/qualify.py",
+        "exit": 0,
+        "output": "All checks passed!\n"
+      }
+    ],
+    "new_node_embedded_python": "COMPILE_PASS_NO_EXECUTION",
+    "source_mutation": "NONE",
+    "runtime": "UNRUN",
+    "refreshed_inputs": "Git5bb/manifest58f/catalogfc1c; all87 exact public inputs verified",
+    "node_archives_lock_license_refreshed": "PASS_STATIC_ONLY_NO_RESOLVE_NO_DOWNLOAD_NO_EXECUTION",
+    "readiness_refresh": {
+      "compile_modules": 3,
+      "ruff_F_E9": [
+        {
+          "file": "portal_v2_workflow_controls.py",
+          "exit": 0,
+          "output": "All checks passed!\n"
+        },
+        {
+          "file": "candidate\\qualify.py",
+          "exit": 0,
+          "output": "All checks passed!\n"
+        },
+        {
+          "file": "candidate\\run_with_receipt.py",
+          "exit": 0,
+          "output": "All checks passed!\n"
+        }
+      ],
+      "controller_format": "PASS",
+      "behavior": "UNRUN",
+      "source_head": "5bb02bfdf17103d378fdc90192eb68faa19f4431",
+      "manifest": "58f64a09cddf373ea07f27b2d15427f47364f396a9229861ac48b989543b3548"
+    }
+  },
+  "frozen_product_snapshot": {
+    "head": "5bb02bfdf17103d378fdc90192eb68faa19f4431",
+    "manifest_sha256": "58f64a09cddf373ea07f27b2d15427f47364f396a9229861ac48b989543b3548",
+    "manifest_bytes": 32739,
+    "manifest_source_count": 47,
+    "manifest_payload_count": 26,
+    "source_inputs_sha256": {
+      "deps/profiles/portal-browser-amd64.json": "a83632be2fe47f9380d79fb967c4c76747cffff2889a0ee5c29d1f8f3b972eb2",
+      "frontend/portal/.gitattributes": "ed7c409de50a1c538b9f7b8caf92a571a069203d2739d573735c817c9c3fda8a",
+      "frontend/portal/.npmrc": "c47d533dc7f60ac4c158cc7719951332c86bcb9729fefc1883c37add3c91ad86",
+      "frontend/portal/build.mjs": "48f38005127db84a09217b9220fc835efedc96c834ecc93a17ee435e32fffdc0",
+      "frontend/portal/dist/THIRD-PARTY-NOTICES.txt": "5b04f6d7e5659afbe08984358897dfd59d6e3407218dc5f90ebad715183153ec",
+      "frontend/portal/dist/assets.manifest.json": "58f64a09cddf373ea07f27b2d15427f47364f396a9229861ac48b989543b3548",
+      "frontend/portal/dist/assets/chunk-CILUXAR6.js": "19ae72aa33d8ced5f3a3d369a2dc4245b10e23eb5c2c1a9e7c9c917de86e4ea3",
+      "frontend/portal/dist/assets/chunk-IB3OMPMT.js": "11247d28c5c2fb3d976002c2b55fecb6ba19fd88153e11d2c7af5832fd6ff331",
+      "frontend/portal/dist/assets/portal-GFAFOHKS.css": "4af50d5f46c0bccd5cf1ba311ffe6e86898cd04de298a110c358ad5a013198e3",
+      "frontend/portal/dist/assets/portal-OWU2GH5T.js": "72936791ff6c44d9442056cf4a56ffc9ff339a61eff9f48110895399271ad4fe",
+      "frontend/portal/dist/fonts/ibm-plex-sans-arabic-400-6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9.ttf": "6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9",
+      "frontend/portal/dist/fonts/ibm-plex-sans-arabic-500-b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74.ttf": "b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74",
+      "frontend/portal/dist/fonts/ibm-plex-sans-arabic-600-597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467.ttf": "597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467",
+      "frontend/portal/dist/fonts/ibm-plex-sans-arabic-700-691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f.ttf": "691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f",
+      "frontend/portal/dist/fonts/noto-naskh-arabic-400-700-67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f.ttf": "67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f",
+      "frontend/portal/dist/index.html": "5223e9d623d57a836c73565e3d24bdee3c3d7a52319a3976bacbf903e9d2a76c",
+      "frontend/portal/dist/licenses/csstype.txt": "11d55bd4541c75ee7879547ac49089c489163dae49551389713c3d026cab383e",
+      "frontend/portal/dist/licenses/esbuild.txt": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "frontend/portal/dist/licenses/fancy-canvas.txt": "52d2ba0c8f8f4532bd524358d679693ff3dd9e40c56fe0c0c63061ed0733aa18",
+      "frontend/portal/dist/licenses/ibm-plex-sans-arabic.OFL.txt": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "frontend/portal/dist/licenses/lightweight-charts.NOTICE": "f76c6afab94884448f0426e30d6e9d555ca7247894cd3484e477d2f87513036e",
+      "frontend/portal/dist/licenses/lightweight-charts.txt": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823",
+      "frontend/portal/dist/licenses/noto-naskh-arabic.OFL.txt": "a7a5a25eb188bf1cd96982030d53e23c33485c69b1044a562254226857ee13af",
+      "frontend/portal/dist/licenses/react-dom.txt": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+      "frontend/portal/dist/licenses/react.txt": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+      "frontend/portal/dist/licenses/scheduler.txt": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+      "frontend/portal/dist/licenses/tslib.txt": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751",
+      "frontend/portal/dist/licenses/types-react-dom.txt": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+      "frontend/portal/dist/licenses/types-react.txt": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+      "frontend/portal/dist/licenses/typescript.NOTICE": "f5c708b59114507b8b27b48181b6883d106bbca0c1634bbee45b5e344237b66b",
+      "frontend/portal/dist/licenses/typescript.txt": "a7d00bfd54525bc694b6e32f64c7ebcf5e6b7ae3657be5cc12767bce74654a47",
+      "frontend/portal/font-sources.json": "4ab25ffdebf1f1a649d093310e62776808eb18122510da42356003e36a6b4b26",
+      "frontend/portal/header-contract.json": "53715743a05710fa4be50e79318a31688c553b84b77185c0a8ac30ca723481ef",
+      "frontend/portal/index.html": "a77ac813a958ce8864067dee0d61f9d724de4d6c73f151d77ace456271e6f61b",
+      "frontend/portal/package-lock.json": "d5b111ebf79b74a47e018968166432e2827276f158393dca6080d099aa0118be",
+      "frontend/portal/package.json": "61bb2a49f3adf79f464e86bbca18ba68174392be43bd5908ce7d9e2fb8c62764",
+      "frontend/portal/public/THIRD-PARTY-NOTICES.txt": "5b04f6d7e5659afbe08984358897dfd59d6e3407218dc5f90ebad715183153ec",
+      "frontend/portal/public/fonts/ibm-plex-sans-arabic-400-6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9.ttf": "6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9",
+      "frontend/portal/public/fonts/ibm-plex-sans-arabic-500-b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74.ttf": "b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74",
+      "frontend/portal/public/fonts/ibm-plex-sans-arabic-600-597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467.ttf": "597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467",
+      "frontend/portal/public/fonts/ibm-plex-sans-arabic-700-691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f.ttf": "691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f",
+      "frontend/portal/public/fonts/noto-naskh-arabic-400-700-67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f.ttf": "67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f",
+      "frontend/portal/public/licenses/csstype.txt": "11d55bd4541c75ee7879547ac49089c489163dae49551389713c3d026cab383e",
+      "frontend/portal/public/licenses/esbuild.txt": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "frontend/portal/public/licenses/fancy-canvas.txt": "52d2ba0c8f8f4532bd524358d679693ff3dd9e40c56fe0c0c63061ed0733aa18",
+      "frontend/portal/public/licenses/ibm-plex-sans-arabic.OFL.txt": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "frontend/portal/public/licenses/lightweight-charts.NOTICE": "f76c6afab94884448f0426e30d6e9d555ca7247894cd3484e477d2f87513036e",
+      "frontend/portal/public/licenses/lightweight-charts.txt": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823",
+      "frontend/portal/public/licenses/noto-naskh-arabic.OFL.txt": "a7a5a25eb188bf1cd96982030d53e23c33485c69b1044a562254226857ee13af",
+      "frontend/portal/public/licenses/react-dom.txt": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+      "frontend/portal/public/licenses/react.txt": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+      "frontend/portal/public/licenses/scheduler.txt": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+      "frontend/portal/public/licenses/tslib.txt": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751",
+      "frontend/portal/public/licenses/types-react-dom.txt": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+      "frontend/portal/public/licenses/types-react.txt": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+      "frontend/portal/public/licenses/typescript.NOTICE": "f5c708b59114507b8b27b48181b6883d106bbca0c1634bbee45b5e344237b66b",
+      "frontend/portal/public/licenses/typescript.txt": "a7d00bfd54525bc694b6e32f64c7ebcf5e6b7ae3657be5cc12767bce74654a47",
+      "frontend/portal/src/AccountPanel.tsx": "6dd3ca3b07bf9633f9f80c6b2f59373f0ff4dd2c28f41045281d44f832fc2ea9",
+      "frontend/portal/src/App.tsx": "58bdfd75c426e6f97ab24cebbf5b73ae9baa3fae54cae3b1c3ec3333b53502c7",
+      "frontend/portal/src/Chart.tsx": "a6c22ac2a8c2784aa56bebc3d89e84d8036a031c7ae8a3e34d4c5b5cf87108e9",
+      "frontend/portal/src/LearningPanel.tsx": "2304c41df9dc5981100cc65460255baa2b2bfdf37f7fe6c1a577e1e9200ed618",
+      "frontend/portal/src/account.ts": "aa0af940a9f14e2001d898046f2d8b8691524ed050126ccb5fb43638754c06c5",
+      "frontend/portal/src/api.ts": "8c237d84208943da6447cb49731ee942d77ee07e2f5fbae69746356559e6baea",
+      "frontend/portal/src/assets.d.ts": "35d26ea66c86da9701e4f4b467913481ffeae910761cea34c775c5dacb7f8eaa",
+      "frontend/portal/src/fonts.css": "bbd575772a1a99d07e76cd38f6bb5c4d530c753bcb0169a7c40b564c24c60ab0",
+      "frontend/portal/src/freshness.ts": "6e21c2f7da54efe4712821607da8ebca00a4c6752927fd37bbc22d7b9713cc70",
+      "frontend/portal/src/i18n.ts": "c1762d936c56d3ccf61b94093a5e59d92aac2fdcd537e6fde0f4b58de5a99263",
+      "frontend/portal/src/json.ts": "9b23736c29b3daf91985db88fa49cdec581cd4e910f5d67787ef2374270d31e1",
+      "frontend/portal/src/learning.ts": "ec4aa61543842a550c4af11a6578a88e524adad23a8feff6ab1f5e6b862531a1",
+      "frontend/portal/src/main.tsx": "103eb4fbb15ebc35c0959d171fed2cbdb260deea1fa52dd1fafee67695482d4e",
+      "frontend/portal/src/portal.css": "fb7839ec5bc0277b222ec5a358421f4899cb5cc64f7333fccde798ac3bcea169",
+      "frontend/portal/src/protocol.ts": "5674f322099ef78c0a2e32f699326814a58982cee50ef7e32b173e41186bc280",
+      "frontend/portal/src/stream.ts": "de233041ea44241a0de6100dd3c97a7122c13f546cd2f340866fbf1995d34968",
+      "frontend/portal/src/untrusted_text.ts": "4f4894e0cecb71f9c6100fbe81b91af214b3120c42faa0c904e9f4809d777200",
+      "frontend/portal/tests/build.mjs": "54f2cc9036f5386ebb66b544d314b5a0b522f2750a8e97e7e3954831012ffd1e",
+      "frontend/portal/tests/contracts.test.mjs": "64279c9259070fdc1a74c9ab869c2b24b5903b9cca9bf0a3ae0328c147e478f0",
+      "frontend/portal/tests/untrusted_text.corpus.json": "be9385760d250e243505f96f332dd0c05380968fb53c3d08e6c63af20eaf08dc",
+      "frontend/portal/tests/untrusted_text.test.mjs": "269505139a1effd1212a117794b6c037b9204830081e59e59cdae47e725b09a1",
+      "frontend/portal/tsconfig.json": "9972d1892d9800c4534c4b126b209b37a3924150b0dc594a8edf70a360cbed62",
+      "scripts/linux-browser-runner.Dockerfile": "60c6f01fefc53fc941596bf170cbe0a9dfecea2ab1b31e900a1335f9a06cd309",
+      "src/trader_dash/portal_bundle.py": "fc1ca19f6324d307cfe2c4fa15cfffceb6be359a8fd3cd08398504d29ebdde73",
+      "tests/browser/cdp.py": "f38a560df9132205bca85ef90062fb6072a509de09a4d39b179e6f51ec438afb",
+      "tests/browser/portal_claude.py": "80e1bc666d99cf2f15c558550fce1d3e3c3fa34f6c749e876fe328d6b7a626fe",
+      "tests/browser/portal_v2.py": "48b3c0cc7bad88e9fa797c7d3dfbe214fa7100c749e72e3ea79be5ff83b89dfb",
+      "tests/security/injection/corpus.jsonl": "1c80e001d1d90ab8f44d9884ff5a37c62d2fd291f063d918101c4e0ff52a2c8b",
+      "tests/security/injection/xss_corpus.jsonl": "d20e68f78a9dc98832ed13964700ea4de05cbbc126d6e2d7a797f6ce8b7e77cf",
+      "tests/support/journal_wait.py": "411aca1541dcdc15a752a8301eb4e72a28b034f5d3cc428d4bdf3d2df7edc820"
+    },
+    "browser_input_paths": [
+      "deps/profiles/portal-browser-amd64.json",
+      "frontend/portal/.gitattributes",
+      "frontend/portal/.npmrc",
+      "frontend/portal/build.mjs",
+      "frontend/portal/dist/THIRD-PARTY-NOTICES.txt",
+      "frontend/portal/dist/assets.manifest.json",
+      "frontend/portal/dist/assets/chunk-CILUXAR6.js",
+      "frontend/portal/dist/assets/chunk-IB3OMPMT.js",
+      "frontend/portal/dist/assets/portal-GFAFOHKS.css",
+      "frontend/portal/dist/assets/portal-OWU2GH5T.js",
+      "frontend/portal/dist/fonts/ibm-plex-sans-arabic-400-6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9.ttf",
+      "frontend/portal/dist/fonts/ibm-plex-sans-arabic-500-b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74.ttf",
+      "frontend/portal/dist/fonts/ibm-plex-sans-arabic-600-597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467.ttf",
+      "frontend/portal/dist/fonts/ibm-plex-sans-arabic-700-691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f.ttf",
+      "frontend/portal/dist/fonts/noto-naskh-arabic-400-700-67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f.ttf",
+      "frontend/portal/dist/index.html",
+      "frontend/portal/dist/licenses/csstype.txt",
+      "frontend/portal/dist/licenses/esbuild.txt",
+      "frontend/portal/dist/licenses/fancy-canvas.txt",
+      "frontend/portal/dist/licenses/ibm-plex-sans-arabic.OFL.txt",
+      "frontend/portal/dist/licenses/lightweight-charts.NOTICE",
+      "frontend/portal/dist/licenses/lightweight-charts.txt",
+      "frontend/portal/dist/licenses/noto-naskh-arabic.OFL.txt",
+      "frontend/portal/dist/licenses/react-dom.txt",
+      "frontend/portal/dist/licenses/react.txt",
+      "frontend/portal/dist/licenses/scheduler.txt",
+      "frontend/portal/dist/licenses/tslib.txt",
+      "frontend/portal/dist/licenses/types-react-dom.txt",
+      "frontend/portal/dist/licenses/types-react.txt",
+      "frontend/portal/dist/licenses/typescript.NOTICE",
+      "frontend/portal/dist/licenses/typescript.txt",
+      "frontend/portal/font-sources.json",
+      "frontend/portal/header-contract.json",
+      "frontend/portal/index.html",
+      "frontend/portal/package-lock.json",
+      "frontend/portal/package.json",
+      "frontend/portal/public/THIRD-PARTY-NOTICES.txt",
+      "frontend/portal/public/fonts/ibm-plex-sans-arabic-400-6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9.ttf",
+      "frontend/portal/public/fonts/ibm-plex-sans-arabic-500-b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74.ttf",
+      "frontend/portal/public/fonts/ibm-plex-sans-arabic-600-597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467.ttf",
+      "frontend/portal/public/fonts/ibm-plex-sans-arabic-700-691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f.ttf",
+      "frontend/portal/public/fonts/noto-naskh-arabic-400-700-67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f.ttf",
+      "frontend/portal/public/licenses/csstype.txt",
+      "frontend/portal/public/licenses/esbuild.txt",
+      "frontend/portal/public/licenses/fancy-canvas.txt",
+      "frontend/portal/public/licenses/ibm-plex-sans-arabic.OFL.txt",
+      "frontend/portal/public/licenses/lightweight-charts.NOTICE",
+      "frontend/portal/public/licenses/lightweight-charts.txt",
+      "frontend/portal/public/licenses/noto-naskh-arabic.OFL.txt",
+      "frontend/portal/public/licenses/react-dom.txt",
+      "frontend/portal/public/licenses/react.txt",
+      "frontend/portal/public/licenses/scheduler.txt",
+      "frontend/portal/public/licenses/tslib.txt",
+      "frontend/portal/public/licenses/types-react-dom.txt",
+      "frontend/portal/public/licenses/types-react.txt",
+      "frontend/portal/public/licenses/typescript.NOTICE",
+      "frontend/portal/public/licenses/typescript.txt",
+      "frontend/portal/src/AccountPanel.tsx",
+      "frontend/portal/src/App.tsx",
+      "frontend/portal/src/Chart.tsx",
+      "frontend/portal/src/LearningPanel.tsx",
+      "frontend/portal/src/account.ts",
+      "frontend/portal/src/api.ts",
+      "frontend/portal/src/assets.d.ts",
+      "frontend/portal/src/fonts.css",
+      "frontend/portal/src/freshness.ts",
+      "frontend/portal/src/i18n.ts",
+      "frontend/portal/src/json.ts",
+      "frontend/portal/src/learning.ts",
+      "frontend/portal/src/main.tsx",
+      "frontend/portal/src/portal.css",
+      "frontend/portal/src/protocol.ts",
+      "frontend/portal/src/stream.ts",
+      "frontend/portal/src/untrusted_text.ts",
+      "frontend/portal/tsconfig.json",
+      "scripts/linux-browser-runner.Dockerfile",
+      "src/trader_dash/portal_bundle.py",
+      "tests/browser/cdp.py",
+      "tests/browser/portal_v2.py",
+      "tests/security/injection/corpus.jsonl",
+      "tests/security/injection/xss_corpus.jsonl",
+      "tests/support/journal_wait.py"
+    ],
+    "old_input_paths": [
+      "deps/profiles/portal-browser-amd64.json",
+      "scripts/linux-browser-runner.Dockerfile",
+      "tests/browser/portal_claude.py"
+    ],
+    "node_extra_input_paths": [
+      "frontend/portal/tests/build.mjs",
+      "frontend/portal/tests/contracts.test.mjs",
+      "frontend/portal/tests/untrusted_text.corpus.json",
+      "frontend/portal/tests/untrusted_text.test.mjs"
+    ],
+    "browser_node": "tests/browser/portal_v2.py::test_real_chromium_portal_v2",
+    "old_node": "tests/browser/portal_claude.py::test_real_chromium_claude_callbacks"
+  },
+  "node_source_extras": {
+    "frontend/portal/tests/build.mjs": "54f2cc9036f5386ebb66b544d314b5a0b522f2750a8e97e7e3954831012ffd1e",
+    "frontend/portal/tests/contracts.test.mjs": "64279c9259070fdc1a74c9ab869c2b24b5903b9cca9bf0a3ae0328c147e478f0",
+    "frontend/portal/tests/untrusted_text.test.mjs": "269505139a1effd1212a117794b6c037b9204830081e59e59cdae47e725b09a1",
+    "frontend/portal/tests/untrusted_text.corpus.json": "be9385760d250e243505f96f332dd0c05380968fb53c3d08e6c63af20eaf08dc",
+    "tests/support/journal_wait.py": "411aca1541dcdc15a752a8301eb4e72a28b034f5d3cc428d4bdf3d2df7edc820"
+  },
+  "remaining_workflow_patch": {
+    "file": "workflow-owner.patch",
+    "sha256": "ccbde676bfe868a82d1ed5b3929d44b761620f4bb28aadc67f20858d5eb25d61",
+    "modules": {
+      "_wf/claude-85437152/run_with_receipt.py": {
+        "before_sha256": "635ce7ad2ad974bed956a0907785faa24ca7ea89fc74fcbea66f767a41b86530",
+        "candidate_text_sha256": "4edfb89f74de601c78887f5685b216e028fc2e14c2092ed6fe4feb02231db377"
+      },
+      "_wf/claude-85437152/qualify.py": {
+        "before_sha256": "2bc349c94e09557e67d52578e017157f73ba6f90d981edc832c419c80cc2863d",
+        "candidate_text_sha256": "c0e458a3129cbdc2e98eea5934b7ee3ea2fa7905055537de91be88369d0ef0c0"
+      }
+    }
+  },
+  "applied_gate": {
+    "working_sha256": "162306b57dca39ca0a1076a6c0417fe9f275d6ae487fc28a9e88bdf2e9cf6607",
+    "source_status": "MUTABLE_OWNER_CANDIDATE_ONLY_NOT_INVENTED_COMMITTED_HEAD",
+    "reviewed_function_AST": "PASS",
+    "no_child_write": true
+  },
+  "parent_controller": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-browser-20261202\\workflow-candidate\\browser_workflow_harness.py",
+    "sha256": "2c75db088f7e50afb8b4098ca079ab0f0bf86763d0d48e9e0ca4c66c484ff504",
+    "source_status": "UNCHANGED_ORIGINAL_P7_CONTROLLER; earlier25-child result is historical only"
+  },
+  "controller_child": {
+    "file": "portal_v2_workflow_controls.py",
+    "sha256": "7e1ea9021020ae2ade9292f4fe7ff8841f0ec809493459a8cfa92cb8f8629788",
+    "patch": "workflow-controls.patch",
+    "patch_sha256": "42710fa197f57e09650018f0016583a8d27dc909983dacf6e1b42baee3fd6a16",
+    "parent_harness": "UNCHANGED_ORIGINAL_P7; full old matrix and V2 matrix via bounded subclass/input copies",
+    "scope": "Old/default byte results, exact registry B/x86/node,82 input identities, alias/mixed/native/A and stale/dirty/corpus/manifest/catalog pre-launch refusals, selected-case terminal/INFRA association",
+    "run_status": "UNRUN; compile/Ruff static only",
+    "command": "python3.14 -I -B portal_v2_workflow_controls.py inputs candidate parent ORIGINAL_P7_HARNESS proposal.json",
+    "bytes": 14763
+  },
+  "canonical_parent_copy": {
+    "purpose": "One immutable baseline pair for old/default comparisons; no canonical edits",
+    "files": {
+      "qualify.py": "2bc349c94e09557e67d52578e017157f73ba6f90d981edc832c419c80cc2863d",
+      "run_with_receipt.py": "635ce7ad2ad974bed956a0907785faa24ca7ea89fc74fcbea66f767a41b86530"
+    }
+  },
+  "remaining_owner_admission": [
+    "Root/P6 review and adoption of exact remaining two canonical workflow modules; canonical still unchanged",
+    "Owner-controlled Linux workflow controller execution on frozen inputs; original historical25 proof is not this result",
+    "Separate Node closed workflow/source/terminal integration and actual offline install/build/test/TAP/image qualification; currently input profile only",
+    "Official source/capacity/target admission; no browser/product/phase GREEN from static or simulated controller proposal"
+  ]
+}

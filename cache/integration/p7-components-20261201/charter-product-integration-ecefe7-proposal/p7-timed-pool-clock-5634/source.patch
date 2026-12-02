@@ -1,0 +1,488 @@
+diff --git a/src/trader/agent/brain/pool.py b/src/trader/agent/brain/pool.py
+--- a/src/trader/agent/brain/pool.py
++++ b/src/trader/agent/brain/pool.py
+@@ -34,6 +34,7 @@
+     AiCallRecordV4,
+     AiDispatchRecord,
+     AiDispatchRecordV3,
++    AiInvocationRecordV3,
+     CalibrationSnapshotRecord,
+     CalibrationSnapshotRecordV2,
+     CheckStatus,
+@@ -54,12 +55,14 @@
+ from trader_domain.brain_targets import TARGET_VERSION
+ from trader_domain.brain_wire import CallOutcome, CallPurpose
+ from trader_domain.canonical_json import canonical_bytes, loads_strict
++from trader_domain.clock import NS_PER_MS
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Callable
+ 
+     from trader.agent.brain.journal import BrainJournal
+     from trader_domain.brain_calibration import CalibrationSnapshot
++    from trader_domain.brain_records import OriginalDeadlineV1
+     from trader_domain.brain_weights import WeightSnapshot
+     from trader_domain.clock import Clock
+ 
+@@ -242,7 +245,7 @@
+     if (
+         not _same_call_scope(call, debit)
+         or (type(call) is AiCallRecord and call.result.received_utc_ns > call.deadline_utc_ns)
+-        or not debit.at_utc_ns <= received_utc
++        or (not isinstance(debit, AiDispatchRecordV3) and debit.at_utc_ns > received_utc)
+     ):
+         raise PoolRefusedError("POOL_CALL_BINDING_REFUSED")
+     if (facts.cycle_id, facts.role, facts.purpose, facts.pack_sha256, facts.pack_ref) != (
+@@ -262,7 +265,10 @@
+     debit: OrdinaryDispatch,
+     cycle: _Cycle,
+ ) -> None:
+-    if not call.at_utc_ns <= row.at_utc_ns <= cycle.finish.at_utc_ns or (
++    if (
++        isinstance(call, AiCallRecord)
++        and not (call.at_utc_ns <= row.at_utc_ns <= cycle.finish.at_utc_ns)
++    ) or (
+         row.cycle_id,
+         row.provider,
+         row.account_id,
+@@ -346,15 +352,14 @@
+ 
+ def _timed_cycle_plan(
+     call: AiCallRecordV3 | AiCallRecordV4,
+-    debit: OrdinaryDispatch,
++    debit: AiDispatchRecordV3,
+     by_hash: dict[str, tuple[int, JournalEntry]],
+     debit_index: int,
++    call_index: int,
+     cycle: _Cycle,
+ ) -> AiCallPlannedRecord:
+     dispatch = by_hash.get(call.dispatch_record_hash)
+-    planned = (
+-        by_hash.get(debit.planned_record_hash) if isinstance(debit, AiDispatchRecordV3) else None
+-    )
++    planned = by_hash.get(debit.planned_record_hash)
+     if (
+         dispatch is None
+         or planned is None
+@@ -369,6 +374,38 @@
+         or plan.original_deadline != cycle.start.forecast_deadline
+     ):
+         raise PoolRefusedError("POOL_CALL_BINDING_REFUSED")
++    for index, entry in by_hash.values():
++        invocation = entry.record
++        if not isinstance(invocation, AiInvocationRecordV3):
++            continue
++        context = invocation.context
++        if (
++            invocation.request_id == call.request_id
++            or context.dispatch_record_hash == dispatch[1].record_hash
++        ) and (
++            not debit_index < index < call_index
++            or (
++                invocation.request_id,
++                context.dispatch_record_hash,
++                context.request_sha256,
++                context.scope_record_hash,
++                context.provider_id,
++                context.output_schema_id,
++                context.deadline_utc_ns,
++                context.expected_charter_sha256,
++            )
++            != (
++                call.request_id,
++                dispatch[1].record_hash,
++                plan.request_sha256,
++                plan.started_record_hash,
++                debit.provider_id,
++                debit.output_schema_id,
++                debit.deadline_utc_ns,
++                debit.charter_sha256,
++            )
++        ):
++            raise PoolRefusedError("POOL_CALL_BINDING_REFUSED")
+     return plan
+ 
+ 
+@@ -377,13 +414,39 @@
+     debit: OrdinaryDispatch,
+     by_hash: dict[str, tuple[int, JournalEntry]],
+     debit_index: int,
++    call_index: int,
+     cycle: _Cycle,
+ ) -> None:
+     dispatch = by_hash.get(call.dispatch_record_hash)
+     if dispatch is None or dispatch[0] != debit_index or dispatch[1].record != debit:
+         raise PoolRefusedError("POOL_CALL_BINDING_REFUSED")
+     if isinstance(debit, AiDispatchRecordV3):
+-        _timed_cycle_plan(call, debit, by_hash, debit_index, cycle)
++        _timed_cycle_plan(call, debit, by_hash, debit_index, call_index, cycle)
++
++
++def _owned_call_in_window(
++    call: AiCallRecordV3, debit: AiDispatchRecordV3, deadline: OriginalDeadlineV1
++) -> bool:
++    """Use the original same-axis window and actual ordered Core observations."""
++    origin = deadline.origin.observation
++    sent, received = debit.dispatched.observation, call.received.observation
++    sent_ms, received_ms = debit.dispatched.exchange_ms, call.received.exchange_ms
++    if origin is None or sent is None or received is None or sent_ms is None or received_ms is None:
++        return False
++    if any(point.selected_sample is None for point in (origin, sent, received)):
++        return False
++    offset = origin.estimate.offset_ns
++    if offset is None or deadline.deadline_utc_ns + offset != deadline.deadline_exch_ms * NS_PER_MS:
++        return False
++    # The retained UTC deadline is in the origin's host axis (exchange minus
++    # its selected offset). Only those original same-axis readings are subtracted.
++    end_mono = origin.monotonic_ns + deadline.deadline_utc_ns - origin.host_utc_ns
++    return (
++        origin.source is sent.source is received.source
++        and origin.monotonic_ns <= sent.monotonic_ns <= received.monotonic_ns <= end_mono
++        and sent_ms <= deadline.deadline_exch_ms
++        and received_ms <= deadline.deadline_exch_ms
++    )
+ 
+ 
+ def _timed_prediction_call(
+@@ -391,19 +454,17 @@
+     debit: OrdinaryDispatch,
+     by_hash: dict[str, tuple[int, JournalEntry]],
+     debit_index: int,
++    call_index: int,
+     cycle: _Cycle,
+ ) -> bool:
+     if not isinstance(call, AiCallRecordV3):
+         if isinstance(debit, AiDispatchRecordV3):
+             raise PoolRefusedError("POOL_CALL_BINDING_REFUSED")
+         return True
+-    plan = _timed_cycle_plan(call, debit, by_hash, debit_index, cycle)
+-    received = call.received.exchange_ms
+-    return (
+-        received is not None
+-        and received <= plan.original_deadline.deadline_exch_ms
+-        and call.result.received_utc_ns <= call.deadline_utc_ns
+-    )
++    if not isinstance(debit, AiDispatchRecordV3):
++        raise PoolRefusedError("POOL_CALL_BINDING_REFUSED")
++    plan = _timed_cycle_plan(call, debit, by_hash, debit_index, call_index, cycle)
++    return _owned_call_in_window(call, debit, plan.original_deadline)
+ 
+ 
+ def _predictions(cycle: _Cycle) -> _Predictions:
+@@ -463,9 +524,9 @@
+         if isinstance(call, AiCallRecordV4):
+             if given:
+                 raise PoolRefusedError("POOL_PREDICTION_BINDING_REFUSED")
+-            _refused_prediction_call(call, debit, by_hash, debit_index, cycle)
++            _refused_prediction_call(call, debit, by_hash, debit_index, call_index, cycle)
+             continue  # Preserve this terminal absence and the other providers' forecasts.
+-        if not _timed_prediction_call(call, debit, by_hash, debit_index, cycle):
++        if not _timed_prediction_call(call, debit, by_hash, debit_index, call_index, cycle):
+             if given:
+                 raise PoolRefusedError("POOL_PREDICTION_BINDING_REFUSED")
+             continue
+diff --git a/tests/unit/brain/test_timed_pool_clock.py b/tests/unit/brain/test_timed_pool_clock.py
+new file mode 100644
+--- /dev/null
++++ b/tests/unit/brain/test_timed_pool_clock.py
+@@ -0,0 +1,300 @@
++"""Clock-step controls for the original journal-backed timed forecast pool."""
++
++from __future__ import annotations
++
++import hashlib
++import json
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.unit.brain import pack_builders as packs
++from tests.unit.brain import record_builders as old
++from tests.unit.brain.test_pool_runtime import snapshots
++from trader.agent.brain.journal import BrainJournal
++from trader.agent.brain.pool import ForecastPool
++from trader.agent.brain.prompts import compile_forecast_call
++from trader.agent.brain.providers_state import provider_state_digest
++from trader.agent.brain.routing import ForecastRoute
++from trader.agent.brain.timing import deadline_at_exchange
++from trader_domain.brain_catalog import ProviderId, Role
++from trader_domain.brain_outputs import ForecastV1
++from trader_domain.brain_records import (
++    AiCallRecordV3,
++    AiDispatchRecordV3,
++    CheckStatus,
++    CycleFinishedRecord,
++    CycleFinishState,
++    CyclePolicySnapshotV1,
++    CycleRequestFinish,
++    CycleRequestState,
++    CycleStartedRecordV3,
++    ExchangeTimingV1,
++    ForecastCall,
++    PoolRecord,
++    PredictionRecord,
++)
++from trader_domain.brain_wire import CallPurpose
++from trader_domain.clock import (
++    NS_PER_MS,
++    NS_PER_S,
++    ClockOffsetPolicy,
++    ClockOffsetSnapshot,
++    ManualClock,
++    OffsetSample,
++)
++from trader_domain.clock_service import OwnedExchangeObservation
++from trader_domain.venues import VenueId
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++    from trader_domain.brain_pack import EvidencePack
++    from trader_domain.brain_records import JournalEntry
++
++
++_PROVIDER = ProviderId.CLAUDE_CLI
++_OPEN_DELAY_S = 30
++_FORECAST_WINDOW_S = 150
++_HORIZONS_S = (3600, 14400)
++_DISPATCH_DELAY_S = 2
++_ROLLBACK_RECEIPT_MS = 50
++_FORWARD_MARGIN_MS = 100
++_DEADLINE_EXCH_MS = packs.AS_OF_MS + (_OPEN_DELAY_S + _FORECAST_WINDOW_S) * 1000
++
++
++def _observe(clock: ManualClock, offset_ns: int) -> ExchangeTimingV1:
++    host, monotonic = clock.now_utc_ns(), clock.monotonic_ns()
++    sample = OffsetSample(offset_ns, 0, 0, host, monotonic, (host + offset_ns) // NS_PER_MS)
++    owner_point = ClockOffsetSnapshot(
++        policy=ClockOffsetPolicy(), samples=(sample,), invalidated=False
++    ).project(host_utc_ns=host, monotonic_ns=monotonic)
++    return ExchangeTimingV1.from_owned(OwnedExchangeObservation(VenueId.BINANCE, owner_point))
++
++
++def _dispatch(
++    journal: BrainJournal, clock: ManualClock, pack: EvidencePack
++) -> tuple[JournalEntry, JournalEntry]:
++    original = _observe(clock, 0)
++    deadline = deadline_at_exchange(original, _DEADLINE_EXCH_MS)
++    start = journal.append(
++        CycleStartedRecordV3(
++            at_utc_ns=clock.now_utc_ns(),
++            cycle_id=packs.CYCLE,
++            boundary_exch_ms=packs.AS_OF_MS,
++            pack_sha256=pack.content_sha256(),
++            pack_ref=pack.pack_ref,
++            symbols=pack.symbol_names(),
++            providers=(_PROVIDER,),
++            horizons_s=_HORIZONS_S,
++            pool_min_ok=1,
++            started=original,
++            forecast_deadline=deadline,
++            original_cycle_policy=CyclePolicySnapshotV1(
++                enabled=True,
++                symbols=pack.symbol_names(),
++                cycle_offset_s=_OPEN_DELAY_S,
++                forecast_deadline_s=_FORECAST_WINDOW_S,
++                horizons_s=_HORIZONS_S,
++                max_repair=1,
++            ),
++        )
++    )
++    clock.advance_ns(NS_PER_S)
++    compiled = compile_forecast_call(
++        ForecastRoute(_PROVIDER, packs.ACCOUNT, old.MODEL, old.EMPTY_SHA, 1, 900),
++        packs.CYCLE,
++        pack,
++        deadline.deadline_utc_ns,
++        0,
++        None,
++    )
++    plan = compiled.plan(
++        provider_id=_PROVIDER,
++        episode_id=None,
++        symbol=None,
++        round_no=0,
++        attempt=0,
++        started_record_hash=start.record_hash,
++        episode_opened_record_hash=None,
++        original_deadline=deadline,
++        at_utc_ns=clock.now_utc_ns(),
++    )
++    planned = journal.append(plan)
++    clock.advance_ns(NS_PER_S)
++    dispatched = journal.append(
++        AiDispatchRecordV3(
++            at_utc_ns=clock.now_utc_ns(),
++            request_id=plan.request.request_id,
++            cycle_id=packs.CYCLE,
++            episode_id=None,
++            symbol=None,
++            provider_id=_PROVIDER,
++            account_id=packs.ACCOUNT,
++            model_id=old.MODEL,
++            role=Role.FORECASTER,
++            purpose=CallPurpose.DECISION,
++            round_no=0,
++            attempt=0,
++            output_schema_id=plan.request.output_schema_id,
++            pack_sha256=pack.content_sha256(),
++            pack_ref=pack.pack_ref,
++            prompt_sha256=plan.prompt_sha256,
++            charter_sha256=old.EMPTY_SHA,
++            context_ref="pool-clock-unit",
++            context_generation=1,
++            context_sha256=old.OTHER_SHA,
++            deadline_utc_ns=deadline.deadline_utc_ns,
++            planned_record_hash=planned.record_hash,
++            dispatched=_observe(clock, 0),
++        )
++    )
++    return start, dispatched
++
++
++def _append_result(
++    journal: BrainJournal,
++    clock: ManualClock,
++    pack: EvidencePack,
++    dispatch: JournalEntry,
++    wall_step_ms: int,
++    elapsed_ms: int,
++) -> JournalEntry:
++    debit = dispatch.record
++    assert isinstance(debit, AiDispatchRecordV3)
++    before = clock.monotonic_ns()
++    step_ns = wall_step_ms * NS_PER_MS
++    clock.step_utc_ns(step_ns)
++    assert clock.monotonic_ns() == before
++    runner_started = clock.now_utc_ns()
++    clock.advance_ns(elapsed_ms * NS_PER_MS)
++    captured = _observe(clock, -step_ns)
++    raw = json.dumps(packs.forecast_answer(pack))
++    native = old.call_result(
++        request_id=debit.request_id,
++        model=debit.model_id,
++        output_json=raw,
++        output_sha256=hashlib.sha256(raw.encode("utf-8")).hexdigest(),
++        started_utc_ns=runner_started,
++        received_utc_ns=clock.now_utc_ns(),
++        latency_ms=elapsed_ms,
++    )
++    return journal.append(
++        AiCallRecordV3(
++            at_utc_ns=clock.now_utc_ns(),
++            request_id=debit.request_id,
++            cycle_id=debit.cycle_id,
++            episode_id=None,
++            symbol=None,
++            role=debit.role,
++            purpose=debit.purpose,
++            round_no=debit.round_no,
++            attempt=debit.attempt,
++            output_schema_id=debit.output_schema_id,
++            pack_sha256=debit.pack_sha256,
++            pack_ref=debit.pack_ref,
++            prompt_sha256=debit.prompt_sha256,
++            deadline_utc_ns=debit.deadline_utc_ns,
++            result=native,
++            check=CheckStatus.PARSED,
++            check_reason=None,
++            check_message=None,
++            dispatch_record_hash=dispatch.record_hash,
++            received=captured,
++        )
++    )
++
++
++def _finish(
++    journal: BrainJournal,
++    clock: ManualClock,
++    pack: EvidencePack,
++    start: JournalEntry,
++    call: JournalEntry,
++) -> None:
++    record = call.record
++    assert isinstance(record, AiCallRecordV3)
++    assert record.result.output_json is not None
++    assert record.received.exchange_ms is not None
++    answer = ForecastV1.model_validate_json(record.result.output_json)
++    input_call = ForecastCall(
++        record.cycle_id,
++        record.request_id,
++        record.result.provider_id,
++        record.result.account_id,
++        record.result.model,
++        record.role,
++        record.pack_ref,
++        pack.as_of_exch_ms,
++        record.received.exchange_ms,
++    )
++    predictions = tuple(
++        PredictionRecord.of_row(row, input_call, at_utc_ns=clock.now_utc_ns())
++        for row in answer.forecasts
++    )
++    for row in predictions:
++        journal.append(row)
++    journal.append(
++        CycleFinishedRecord(
++            at_utc_ns=clock.now_utc_ns(),
++            cycle_id=record.cycle_id,
++            started_record_hash=start.record_hash,
++            pack_sha256=record.pack_sha256,
++            state=CycleFinishState.COMPLETE,
++            requests=(
++                CycleRequestFinish(
++                    provider_id=record.result.provider_id,
++                    request_id=record.request_id,
++                    attempt=record.attempt,
++                    state=CycleRequestState.RESULT_RECORDED,
++                    result_record_hash=call.record_hash,
++                    reason_code=None,
++                ),
++            ),
++            prediction_ids=tuple(sorted(row.prediction_id for row in predictions)),
++        )
++    )
++
++
++@pytest.mark.parametrize("wall_step_ms", [-200, 200], ids=["wall-rollback", "wall-forward"])
++def test_owned_in_window_receipt_reaches_pool_after_wall_step(
++    tmp_path: Path, wall_step_ms: int
++) -> None:
++    """Wall steps change host tags, with an explicit recalibrated observation on the same source."""
++    pack = packs.evidence_pack()
++    clock = ManualClock(packs.AS_OF_MS * NS_PER_MS + _OPEN_DELAY_S * NS_PER_S)
++    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
++        snapshots(journal, clock, pack, old.MODEL)
++        start, dispatch = _dispatch(journal, clock, pack)
++        elapsed_ms = (
++            _ROLLBACK_RECEIPT_MS
++            if wall_step_ms < 0
++            else (_FORECAST_WINDOW_S - _DISPATCH_DELAY_S) * 1000 - _FORWARD_MARGIN_MS
++        )
++        call = _append_result(journal, clock, pack, dispatch, wall_step_ms, elapsed_ms)
++        debit, result = dispatch.record, call.record
++        assert isinstance(debit, AiDispatchRecordV3)
++        assert isinstance(result, AiCallRecordV3)
++        assert result.received.exchange_ms == (
++            packs.AS_OF_MS + (_OPEN_DELAY_S + _DISPATCH_DELAY_S) * 1000 + elapsed_ms
++        )
++        if wall_step_ms < 0:
++            assert result.at_utc_ns < debit.at_utc_ns
++            # The persisted receipt stays intact if wall time steps again before publication.
++            clock.step_utc_ns(-NS_PER_MS)
++            assert clock.now_utc_ns() < result.at_utc_ns
++        else:
++            assert result.result.received_utc_ns > debit.deadline_utc_ns
++        _finish(journal, clock, pack, start, call)
++        pool = ForecastPool(
++            journal, clock, load_pack={pack.content_sha256(): pack}.get, minimum_ok=lambda: 1
++        )
++        run = pool.persist(packs.CYCLE)
++        assert run.reason is None
++        records = {entry.record_hash: entry.record for entry in journal.replay()}
++        results = tuple(records[digest] for digest in run.record_hashes)
++        assert len(results) == len(pack.symbol_names()) * len(_HORIZONS_S)
++        for record in results:
++            assert isinstance(record, PoolRecord)
++            assert record.pool.ok_voters == 1
++            assert record.pool.quorum_met

@@ -1,0 +1,199 @@
+diff --git a/docs/HANDOFF.md b/docs/HANDOFF.md
+index 40a55b1b65..665c92da89 100644
+--- a/docs/HANDOFF.md
++++ b/docs/HANDOFF.md
+@@ -66,7 +66,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
+ 
+ - P10 RESUMED/CLAIM 2026-12-02 (Root Codex e4de / win-naji), PR45: P10-FULL-CLOSURE-TEST5-20261202 resumes the whole phase through final acceptance/review/merge/release, using test5 after x86. Preserve current Core WIP ab662 and existing rule_specs/numeric evidence on codex/p10-l0-current-e4de. Root owns armings.py and unit/plans; helpers under Root own existing rules.py/plan_records.py and scan_projection.py plus their direct tests. New exclusive FinBERT claim: p10_learn_reuse owns src/trader_lab/finbert.py and tests/unit/intel/test_news_sentiment.py for an explicit verified-local tokenizer.json variant, preserving legacy identities/deadlines and DATA-only authority. Arming review is OPEN1: latest-only projection can lose an older causal restriction on clock backstep; add Linux regression evidence before repair. Shared-tool notice: test5 canonical registration/adoption is being coordinated with its actual owner; no edit or qualified-use claim for foreign Gate/qualify changes. No P10 Linux/SSH/native job yet; preserve foreign HELD runs and capacity. One remaining list: lane docs/evidence/phase-10/report.md. Actual producer/runtime/model/native obligations stay OPEN; no formal 6-9 closure wait and no component-to-phase GREEN.
+ 
+-- P9 INTEGRATED PRODUCER BUILD 2026-12-02 (Root Codex01a23055 / helper p9_admission_join / win-naji; codex/p9-integrated-producer-5d66): actual isolated composition over5d661bc68cc663d2d622941cce0dbba4a2d9c56c complete bycontent: Charter46 source.patch40e9fe15/manifest08ec2419 exact candidate bytes; only MF28 listed rows merged (302 unrelated rows unchanged). FINAL8 blobs exacte5596250 + same-market-task caller4adfff8b (importsort only) shares ordinary._scores and original initFuture/wakes/closeflags/baselines. Original d268ecb721 checkpoint keeps strictnormal47 RED2 at supervisor_image._sbox_program→None consumed as authenticated basisbytes; actual P7-ACK507a208a basis successor now compile48/Ruff/format/strictnormal48 PASS, embedded8 unchanged PASS. Measured old KERNEL_SHA5727fcb vs actualsupervisor3ce971 defect preserved against owner46; Root/P7/P8 released actualhash pair and only matching clock-daemon test literal, now fixed. P7 explicitly ACKed exact donor42b48 _sbox_program authenticatedbytes proposal507a208a; signaturebytes/readactualpublicsourceonce/_object(source)/returnafterallSAMEchecks applied, no filesystem execution or new authority. P7 socket/threadNone addendum, FINAL REST abort/max1680bar/service controls OPEN; localbackend/WORK53 held. Runtime/wire/runner/invocation unchanged. NO tests/jobs/native/paid/protectedFS; all code UNQUALIFIED pending SAME Root review and affected Linux. Claim824728 and assemblyd268 pushed; sync45389/33559 terminalLOCK_HELD preserved; no lock intervention. One Root remaining report/review.
++- P9 MANAGEMENT ORIGINAL-CAP CAUSAL 2026-12-02 (Root Codex01a23055 / helper p9_admission_join / win-naji; codex/p9-management-original-cap-causal): NEW test_management_original_cap_submission.py built over exact immutable61e264b20171c63b742a0ad9da55e6a18014dc2a; product source and old fixtures unchanged. Two literal nodes/three cases: short original cap from WALL_CLOCK_ALLOWANCE_NS/2 compiled once before I/O; forwardUTC crossing inside actual Budget._now/_ledger acceptance must retain actual owned frame/INV3/export/operator horizon; expiredmono/reboot must leave journal prefix (including original SCOPE) and debit unchanged. Actual existing account/STATUS/canary/publisher fixtures; unit DATA no native/financial authority. Compile/Ruff/format/strict normal-import1 PASS (77337); tests/Linux UNRUN. Original d7edf722/8c7aa859 report47 RED4F1P→4F2P retained; its150s+1ns forward step is outside AAL and is not relabeled a valid-clock admission witness. Claim81e8d989 pushed +sync14015 before leaf terminalLOCK_HELD preserved; no Runtime/wire/records/sourcefix writes, no jobs. Constructor/diffproposal cache-only; SAME Root review and remaining report.
+ 
+ - P9 RESUMED/BUILD 2026-12-02 (Root Codex01a23055 / win-naji; PR31): receiver b8f7 contains actual Candidate→Discussion→same-call FINAL V2, original book/hash links, REST labels/publication48 and Current/Human/server/P8 prepared code. Actual b8f7 x86 DIAG85316 is11PASS/6FAIL (7 findings include step), archivef95bc0e3/source clean/ownedlabel0; ordinary four-label/reopen and real idle HUMAN-generation controls pass, actual FINAL2 reaches Call3/Decision3 before new-test deadline oracle. Measured REST starvation is repaired per-subject; native FINAL table5b7 now registers v1/review2/decision2 with unchanged other fields and paired hashes; test-only deadline/baseline/valid-role corrections preserve production caps. Gate4 b9d3 source is joined by content, conditional C0/static only. AFTER plus new actual V3-cohort BEFORE are UNRUN; no target4 readiness or native/phase credit. One219-item remaining list phase-9/report.md, SAMEreview050017. Worker DAG/final labels and full upstream Charter/local backend build in isolated owned scopes with P7/P8/P11/P14; no second queue, fake Source or paid call. Global capacity/old HELD preserved; next job requires allocation.
+ 
+diff --git a/tests/unit/brain/test_management_original_cap_submission.py b/tests/unit/brain/test_management_original_cap_submission.py
+new file mode 100644
+index 0000000000..2c6b17a48b
+--- /dev/null
++++ b/tests/unit/brain/test_management_original_cap_submission.py
+@@ -0,0 +1,180 @@
++"""Actual Core submission controls over declared short-cap unit DATA.
++
++The original scope/request/cap are compiled once before any management I/O.
++Existing owned STATUS/canary/journal/export fixtures supply the actual Core
++path; synthetic replies and identity DATA grant no native/provider, financial,
++position, clock-source or production-custody authority. The production source
++is the immutable 61e264 BEFORE, with no time-guard or budget relaxation.
++"""
++
++from __future__ import annotations
++
++import asyncio
++from typing import TYPE_CHECKING, Literal
++
++import pytest
++
++from tests.unit.brain import record_builders as old
++from tests.unit.brain.management_builders import management_pack, management_request
++from tests.unit.brain.test_budget import P
++from tests.unit.brain.test_management_runtime import ManagementRig, management_runtime
++from tests.unit.brain.test_management_slot_publication import (
++    BOOT,
++    DOMAIN,
++    horizon_for,
++    original_lineage,
++    physical_frame,
++    retire_unfinished,
++    with_horizon,
++)
++from tests.unit.service import brain_status_fixture as status_data
++from tests.unit.service.brain_status_fixture import (
++    owned_status_files as owned_status_files,  # noqa: PLC0414 -- Same actual owned-file fixture.
++)
++from trader.agent.brain.runtime import BrainJob, RuntimeRefusedError
++from trader.sys.service.brain_account_context import ContextIdentity
++from trader_domain.brain_ids import management_request_id_of
++from trader_domain.brain_invocation import InvocationIntent, InvocationKind
++from trader_domain.brain_management import management_scope_of
++from trader_domain.brain_management_context import PreparedManagementContext
++from trader_domain.brain_records import AiInvocationRecordV3, ManagementReviewRecordV2
++from trader_domain.brain_wire import BrainInvocationV2, ManagementCallRequest, request_sha256
++from trader_domain.clock import WALL_CLOCK_ALLOWANCE_NS
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++    from trader_domain.management_horizon import ManagementOperationHorizonV1
++
++
++def short_original_job(
++    rig: ManagementRig,
++) -> tuple[BrainJob, ManagementOperationHorizonV1]:
++    """Compile one original DATA request; this is no production timeout default."""
++    cap_ns = WALL_CLOCK_ALLOWANCE_NS // 2
++    assert 0 < cap_ns < WALL_CLOCK_ALLOWANCE_NS
++    pack = management_pack(as_of_ns=rig.clock.now_utc_ns())
++    scope = management_scope_of(
++        pack,
++        original_request_ref="recover:original-short-cap:1",
++        deadline_utc_ns=rig.clock.now_utc_ns() + cap_ns,
++    )
++    request = management_request(
++        pack,
++        scope=scope,
++        cycle_id=scope.review_id,
++        request_id=management_request_id_of(scope.review_id, P),
++        deadline_utc_ns=scope.deadline_utc_ns,
++        account_id=rig.connected.account,
++        model_id=old.MODEL,
++    )
++    job = BrainJob(
++        P,
++        request,
++        scope.episode_id,
++        None,
++        0,
++        0,
++        None,
++        None,
++        InvocationIntent(InvocationKind.FINAL, probe_only=False),
++        PreparedManagementContext(request, pack),
++    )
++    horizon = horizon_for(job, rig.clock, cap_ns=cap_ns)
++    return with_horizon(job, horizon), horizon
++
++
++def test_submit_forward_utc_inside_aal_keeps_original_cap_and_owned_export(
++    tmp_path: Path, owned_status_files: Path
++) -> None:
++    async def run() -> None:
++        async with management_runtime(tmp_path, owned_status_files) as rig:
++            job, horizon = short_original_job(rig)
++            original_request = job.request
++            assert isinstance(original_request, ManagementCallRequest)
++            original_request_sha = request_sha256(original_request)
++            original_mono = rig.clock.monotonic_ns()
++            before = rig.runtime.budget.view(P)
++            assert (before.hour, before.in_flight) == (1, 0)
++            step = original_request.deadline_utc_ns - rig.clock.now_utc_ns() + 1
++            assert 0 < step <= WALL_CLOCK_ALLOWANCE_NS
++            rig.clock.step_utc_ns(step)
++            assert rig.clock.monotonic_ns() == original_mono
++            assert rig.clock.now_utc_ns() > original_request.deadline_utc_ns
++            assert (
++                horizon.remaining_ns(
++                    monotonic_ns=original_mono, boot_id=BOOT, time_namespace=DOMAIN
++                )
++                == horizon.deadline_mono_ns - original_mono
++            )
++            # The actual _now/_ledger guards accept this original prefix. This
++            # is deliberately narrower than the preserved 150s+1ns RED witness.
++            current = rig.runtime.budget.view(P)
++            assert (current.hour, current.in_flight) == (before.hour, before.in_flight)
++            future = rig.runtime.submit_management_review_job(job)
++            try:
++                frame = await physical_frame(rig, future)
++                original, debit, invocation = original_lineage(rig, job, frame, horizon)
++                assert isinstance(frame, BrainInvocationV2)
++                assert frame.request == original_request
++                assert request_sha256(frame.request) == original_request_sha
++                assert isinstance(original.record, ManagementReviewRecordV2)
++                assert original.record.scope == original_request.scope
++                assert original.record.operation_horizon == horizon
++                assert original.record.at_utc_ns == rig.clock.now_utc_ns()
++                assert isinstance(invocation.record, AiInvocationRecordV3)
++                assert frame.context == invocation.record.context
++                assert frame.context.deadline_utc_ns == original_request.deadline_utc_ns
++                assert frame.context.dispatch_record_hash == debit.record_hash
++                after = rig.runtime.budget.view(P)
++                assert (after.hour, after.in_flight) == (before.hour + 1, 1)
++            finally:
++                await retire_unfinished(rig, job, future)
++
++    asyncio.run(run())
++
++
++@pytest.mark.parametrize("invalid", ["expired", "reboot"])
++def test_invalid_original_domain_leaves_no_scope_record_or_debit(
++    tmp_path: Path,
++    owned_status_files: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    invalid: Literal["expired", "reboot"],
++) -> None:
++    async def run() -> None:
++        async with management_runtime(tmp_path, owned_status_files) as rig:
++            job, horizon = short_original_job(rig)
++            before = rig.journal.replay()
++            before_budget = rig.runtime.budget.view(P)
++            if invalid == "expired":
++                elapsed = horizon.deadline_mono_ns - rig.clock.monotonic_ns() + 1
++                assert 0 < elapsed <= WALL_CLOCK_ALLOWANCE_NS
++                rig.clock.advance_ns(elapsed)
++                rig.clock.step_utc_ns(-elapsed)
++                assert rig.clock.now_utc_ns() < job.request.deadline_utc_ns
++            else:
++                # Replace only the declared current external identity reading;
++                # the retained original cap and actual publisher stay intact.
++                def new_boot(_reader: status_data._IdentityData) -> ContextIdentity:
++                    return ContextIdentity("11234567-0123-4567-89ab-0123456789ab", DOMAIN)
++
++                monkeypatch.setattr(status_data._IdentityData, "measure", new_boot)
++            current_budget = rig.runtime.budget.view(P)
++            assert (current_budget.hour, current_budget.in_flight) == (
++                before_budget.hour,
++                before_budget.in_flight,
++            )
++            with pytest.raises(RuntimeRefusedError) as refused:
++                rig.runtime.submit_management_review_job(job)
++            assert refused.value.code == "MANAGEMENT_HORIZON_REFUSED"
++            assert rig.channel.sent.empty()
++            # A failed identity/cap check must precede its original scope fsync,
++            # not merely precede the debit or transport notification.
++            assert rig.journal.replay() == before
++            assert rig.runtime.management_review_submission(job.request.request_id) is None
++            assert (rig.runtime.budget.view(P).hour, rig.runtime.budget.view(P).in_flight) == (
++                before_budget.hour,
++                before_budget.in_flight,
++            )
++
++    asyncio.run(run())

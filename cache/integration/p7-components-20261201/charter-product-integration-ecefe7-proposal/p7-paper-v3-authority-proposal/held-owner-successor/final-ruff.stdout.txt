@@ -1,0 +1,11 @@
+too-many-statements: Too many statements (52 > 50)
+   --> tests\unit\service\test_paper_brain_authority.py:655:5
+    |
+654 | @pytest.mark.parametrize("close_settings", [False, True])
+655 | def test_actual_final_pending_charter_preserves_busy_guard_and_rechecks_owner(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+656 |     close_settings: bool,
+657 |     tmp_path: Path,
+    |
+
+Found 1 error.

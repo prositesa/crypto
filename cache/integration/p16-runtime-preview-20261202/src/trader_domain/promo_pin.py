@@ -25,9 +25,9 @@ tests hold them equal to what ``promo_gate`` and ``promo_criteria`` read.
   seven ``promo.gate.vs_champion.*`` keys (the margin, the five members and ``min_improvement``)
   with the same spelling.
 * Value domain. ``VALUE_KINDS`` is the closed per-key type table, the domain of the typed
-  readers: ``promo.max_concurrent_challengers`` is exactly ``int`` (a ``bool`` is refused) and is
-  ordered by its number, as ``promo_gate`` reads it; ``promo.require_user_approval`` is exactly
-  ``bool``; counts, seconds, hours and days are whole non-negative ``Decimal`` values
+  readers: the challenger, native probation and PAPER counts are exactly ``int`` (a ``bool``
+  is refused); the approval and PAPER e-LOND switches are exactly ``bool``. Historical gate
+  counts, seconds, hours and days remain whole non-negative ``Decimal`` values
   (``WHOLE``), as ``promo_criteria`` reads its counts, seconds and days; every other number is a
   finite ``Decimal``; an ordered choice and ``REQUIRED`` are ``str``. A float, a NaN or an
   infinity, or a value of another exact type is refused (``TypeError`` for the type,
@@ -153,8 +153,8 @@ __all__ = [
 ]
 
 PolicyValue = Decimal | str | bool | int
-"""A policy value: an exact number, the challenger count (``int``), the approval switch
-(``bool``), ``NOT_REQUIRED``, ``REQUIRED`` or an ordered choice; ``VALUE_KINDS`` fixes which."""
+"""An exact Decimal/int, a bool switch, ``NOT_REQUIRED``, ``REQUIRED`` or an ordered choice;
+``VALUE_KINDS`` fixes each key's domain."""
 
 NOT_REQUIRED: Final = "NOT_REQUIRED"
 NS_PER_SECOND: Final = 1_000_000_000
@@ -207,8 +207,8 @@ class ValueKind(StrEnum):
 
     DECIMAL = "DECIMAL"  # a finite Decimal
     WHOLE = "WHOLE"  # a finite, whole, non-negative Decimal: a count, seconds, hours or days
-    INT = "INT"  # exactly int, never bool (promo.max_concurrent_challengers)
-    BOOL = "BOOL"  # exactly bool (promo.require_user_approval)
+    INT = "INT"  # exactly int, never bool (native challenger/probation/PAPER counts)
+    BOOL = "BOOL"  # exactly bool (approval and PAPER e-LOND)
     CHOICE = "CHOICE"  # a str: an ordered choice or a member's REQUIRED
 
 
@@ -290,6 +290,13 @@ _MEMBER: Final = RegisterRow(LoosenWhen.ORDERED, order=(MEMBER_REQUIRED,))
 """A ``noworse_metrics`` member: ``REQUIRED`` only, never waived (M§37); removal is a LOOSEN."""
 _APPROVAL: Final = RegisterRow(LoosenWhen.ORDERED, order=(True, False))
 """The approval tap: ON is the tightest member (a fail-safe reading, not in the LR-32 table)."""
+_NATIVE_INT_KEYS: Final = (
+    "promo.probation.min_trades",
+    "promo.probation.min_days",
+    "promo.paper.min_trades",
+    "promo.paper.min_days",
+    "promo.paper.min_regimes",
+)
 
 
 def _build_register() -> dict[str, RegisterRow]:
@@ -353,6 +360,16 @@ def _build_register() -> dict[str, RegisterRow]:
         rows[f"{NOWORSE_MARGIN_KEY}.{metric}"] = _MEMBER
     # Not in the LR-32 table: the LE13 approval tap, ON tightest (fail-safe; owner to confirm).
     rows[APPROVAL_KEY] = _APPROVAL
+    # Native probation/PAPER catalogue rows. These exact types/directions are
+    # independent of the historical WHOLE gate/demotion rows above.
+    for key in _NATIVE_INT_KEYS:
+        rows[key] = _FALLS
+    rows["promo.paper.min_n_eff"] = _FALLS
+    rows["promo.paper.backtest_consistency_z"] = _FALLS
+    rows["promo.paper.eprocess_alpha"] = _RISES
+    rows["promo.paper.slip_ratio_max"] = _RISES
+    rows["promo.paper.elond"] = _APPROVAL  # ON is tighter for this native bool switch too.
+    rows["promo.alloc.live.cap_fraction"] = _RISES  # Optional actual relative cap; no seed here.
     return rows
 
 
@@ -368,6 +385,8 @@ def _build_kinds() -> dict[str, ValueKind]:
     kinds.update(dict.fromkeys(_WHOLE_KEYS, ValueKind.WHOLE))
     kinds[MAX_CHALLENGERS_KEY] = ValueKind.INT  # promo_gate reads exactly int
     kinds[APPROVAL_KEY] = ValueKind.BOOL  # an ORDERED row over the two bool values
+    kinds.update(dict.fromkeys(_NATIVE_INT_KEYS, ValueKind.INT))
+    kinds["promo.paper.elond"] = ValueKind.BOOL
     return kinds
 
 

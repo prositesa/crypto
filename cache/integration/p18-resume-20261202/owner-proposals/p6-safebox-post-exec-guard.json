@@ -1,0 +1,69 @@
+{
+  "state": "HOLD_SUPERSEDED_DO_NOT_ADOPT",
+  "base_commit": "23579760c1b4cd70b573f39a570b114ecd0ab426",
+  "source_offer": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p18-resume-20261202\\owner-proposals\\p6-safebox-post-exec-guard.patch",
+    "sha256": "339888cd99d7bdd7c9289f2d57bb9c6e1d650e201f83dfa5d720d7d694bf0c41",
+    "paths": [
+      "src/trader_safebox/bootstrap.py",
+      "src/trader_safebox/attestd/runtime.py",
+      "src/trader_safebox/process_guard.py",
+      "tests/security/test_safebox_process_guard.py"
+    ]
+  },
+  "separate_source_pin_offer": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p18-resume-20261202\\owner-proposals\\p6-safebox-post-exec-guard-pins.patch",
+    "sha256": "897ab05efa73769d8d5566d83cac944645528854d76dc03429876c6a07f82033",
+    "scope": "Only original bootstrap/runtime row digests and the new stdlib-only SafeBox leaf row; pair with source if adopted. No IMAGE/Root-child/seccomp change."
+  },
+  "post_exec_contract": [
+    "actual target umask077",
+    "actual target RLIMIT_CORE soft/hard0",
+    "PR_SET/GET_NO_NEW_PRIVS1",
+    "PR_SET/GET_DUMPABLE0"
+  ],
+  "source_reuse": [
+    "trader.admin.vault.process_guard native ctypes/resource pattern",
+    "trader_harness.supervisor.startup.guard_process Linux refusal pattern"
+  ],
+  "callsite_order": {
+    "src/trader_safebox/bootstrap.py": "Inside _native_process AFTER original Linux UID1010/resgid/groups/NoNewPrivs/zero-capability checks and BEFORE fd3 fstat/metadata-slot adoption/key parser. Existing main owns fd3 cleanup; ProcessGuardError gets fixed stderr+exit78.",
+    "src/trader_safebox/attestd/runtime.py": "End of require_identity AFTER original UID1120/gid/groups/NoNewPrivs/zero-capability checks, before release_identity proceeds and before adopt_listener. Translate only ProcessGuardError to existing IDENTITY held code. __main__, listener custody, release validation and all cleanup stay unchanged."
+  },
+  "existing_fixture_audit": {
+    "tests/safebox/test_unrestored_root_runtime.py::test_retained_import_intake_wipes_both_masters_on_owned_failure": "Existing whole _native_process stub already bypasses its guard in declared key-lifetime DATA units. No new fixture hunk/global bypass needed.",
+    "tests/unit/deploy/test_safebox_role.py::test_data_key_holder_wipes_when_maintenance_fails": "Same existing whole _native_process stub; no irreversible flag call in pytest host.",
+    "tests/safebox/attestd/test_production_inputs.py": "Existing release_identity/adopt_listener leaf overrides bypass the original require_identity leaf in declared composition DATA units. No guard stub added; no fixture widening.",
+    "tests/safebox/attestd/test_status_current_release.py": "Existing release_identity leaf override bypasses the native identity leaf; no change."
+  },
+  "paired_test_scope": "Owned Linux child exec actually resets parent dumpable0, then measures target guard flags/id/FD invariance; omitted-guard causal control;13 dependency failure modes; actual official wrongUID1000 refuses before helper port. No Source/IMAGE/UID1010/UID1120 acceptance is asserted.",
+  "still_owner_required": [
+    "P6 exact callsite/source ownership release and preservation of its successors",
+    "Pair new leaf and changed callers with exact SafeBox source MANIFEST pins in the accepted release",
+    "Official x86 first then actual UID1010/1120 post-exec observations using existing native target/harness; no native dispatch authorized here",
+    "If target seccomp denies required prctl, retain measured refusal and return to actual policy owner; do not widen filters or fabricate ready",
+    "No new product deadline/timeout: guard has no waits; proposed functional child observation reuses FUNCTIONAL_JOURNAL_WAIT_MS"
+  ],
+  "primary_references": [
+    "https://raw.githubusercontent.com/torvalds/linux/master/include/uapi/linux/prctl.h",
+    "https://docs.kernel.org/userspace-api/no_new_privs.html"
+  ],
+  "verification": "Python compile (including embedded children) and ruff static only. No product import, native syscall, child run, Linux/SSH/test or protected-file read occurred.",
+  "declared_base_paired_apply_check": {
+    "base": "23579760c1b4cd70b573f39a570b114ecd0ab426",
+    "source_exit": 0,
+    "pins_exit": 0,
+    "method": "Temporary Git index only: read-tree exact declared base, apply source cached, check pin delta cached; no tracked/source working tree mutation. Owned plain index scratch removed; no native/product/child execution."
+  },
+  "integrated_source_review": {
+    "reviewer": "/root/p18_integrated_review",
+    "verdict": "SOURCE_CLOSED0",
+    "high_medium_blockers": 0,
+    "source_patch_sha256": "339888cd99d7bdd7c9289f2d57bb9c6e1d650e201f83dfa5d720d7d694bf0c41",
+    "pins_patch_sha256": "897ab05efa73769d8d5566d83cac944645528854d76dc03429876c6a07f82033",
+    "scope": "Exact declared P6 23579760 prototype pair only; UNAPPLIED. Current-source adoption, original builder wheel/pins, Linux/actual UID1010/1120/native/image/seccomp acceptance remain OPEN.",
+    "behavior_executed": false
+  },
+  "superseded_by": "p6-safebox-postexec-local-ffi.json",
+  "hold_reason": "Measured public generic-FFI export and absolute from-ctypes collector gap; original patches retained unchanged for history, never adopt this held set."
+}

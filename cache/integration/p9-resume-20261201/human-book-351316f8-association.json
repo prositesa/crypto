@@ -1,0 +1,195 @@
+{
+  "affected_proposal": [
+    "tests/unit/brain/test_human_book_production.py",
+    "tests/unit/brain/test_ensemble_modes.py",
+    "tests/unit/brain/test_decision_evidence.py",
+    "tests/unit/brain/test_decision_evidence_invocations.py",
+    "tests/unit/brain/test_candidate_discussion_production.py",
+    "tests/unit/brain/test_hb1_actual_producers.py",
+    "tests/unit/brain/test_final_v2_production.py",
+    "tests/unit/brain/test_decision_publication_notification.py",
+    "tests/unit/service/test_brain_final_labels.py",
+    "tests/unit/service/test_brain_final_label_failures.py",
+    "relevant existing admin/storage V1/V2/V3 golden and closed54 codec nodes; Root determines exact failed/affected scope"
+  ],
+  "base": "d52f27438b8056e81574f2fe13adcf50a4a74478",
+  "branch": "codex/p9-human-book-production-join",
+  "contracts": {
+    "AI_BOOK": "ai.book defaults PREDICT_ONLY; HUMAN PAPER only; LIVE separately locked; bootstrap/base PAPER produces no origin",
+    "accepted_entry": "actual DecisionV2 + DecisionRecordV3 + AiCallRecordV3 with original START/opening/plan/debit/call/receipt/published/HUMAN joins and current same origin; legacy EARLY originNone HOLD",
+    "marks": "known HUMAN origin retained independently of unavailable discussion/marks; no post-MODE variant or future mode implementation copied",
+    "origin": "FinalDecisionOrigin(book=PAPER,settings_generation,settings_record_hash,settings_sha256), retained optional None/omitted on CycleStartedRecordV3/EpisodeOpenedRecord/DecisionRecordV3",
+    "owner": "SettingsFile.current_paper_origin -> BrainService binds same runtime reader before task; Runtime._Queued captures original origin and _prepare rechecks before debit"
+  },
+  "head": "351316f84b1230f5a6973007cbb0e3b323d674a7",
+  "holds": [
+    "PortalDiscussion DTO/producer/wire absent-feature closure held",
+    "Mode7/factory/Pooltime absent from this join; P7 single consolidator owns",
+    "SINGLE frozen scope fresh activation guard separate successor",
+    "all Linux/native tests and financial/phase acceptance OPEN"
+  ],
+  "measured_static_corrections": [
+    "recipient multiline queue initializer needed final_origin keyword; corrected without replacing queue/lifetime",
+    "opening old/new tuple gained one carrier; exact donor five-field binding corrected",
+    "new test annotation corrected to actual AdminRefusedV2"
+  ],
+  "preservation": {
+    "legacy_fixture_test_bodies": "all10 existing fixture test functions AST unchanged",
+    "old_optional_none_bytes": "source fields omitted; functional golden execution UNRUN",
+    "reader": 10,
+    "record_classes_unchanged": 102,
+    "record_pairs": 54,
+    "storage": "V3 retained; all V1/V2/V3 scopes,digests,load/no-readrewrite retained; no adminwire DTO change",
+    "unchanged_existing_functions": 411,
+    "unchanged_other_scope": "WORK54/native/Meta2/window/budget/health/check/wire/MF/P8/CoreServer/market-task/close untouched"
+  },
+  "provenance": {
+    "book": "7bfe8956cba75ce4e079783b8be42ec766925cb2",
+    "marks_patch": "C:/Users/NSDAA/CRYPTO/.cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-paper-origin-marks-independent-7bfe/actual-7bfe.patch",
+    "marks_patch_sha256": "565c851a0f0de8095a866c2548ad2bea2533a9adf304cf3eedeb16d671b4b5e0",
+    "marks_patch_source": "14ba61ba827d6fdac2b66bb19ea8d37030d53152",
+    "mode_new_files": "0ad56a84e96f7b52546784e3e474807d324bc9e1",
+    "raw_reader_new_files": "85140db8d064b669067df81617b9ce3be0b4ff91"
+  },
+  "scope": "P9 bounded HUMAN ai.book production/acceptedTimed3 composition; no phase/native/financial qualification",
+  "sources": [
+    {
+      "bytes": 89892,
+      "git_blob": "89d001475270bc1f3cedc8c1bfca00f6d2af8c89",
+      "path": "docs/HANDOFF.md",
+      "sha256": "d67032cff59fce6ff18f921b560284bea703d9cac029574605c124b2d1c4b03b"
+    },
+    {
+      "bytes": 47532,
+      "git_blob": "60000fd08a7578a46dccccdbb9cf49ac37a9422d",
+      "path": "src/trader/agent/brain/cycle.py",
+      "sha256": "7a325a25b2a8deb18a8999f0e3cf66f549b4a9583e7186b2cfddfa78e3b829be"
+    },
+    {
+      "bytes": 12741,
+      "git_blob": "3357dfcf86629fb786184d19ceb6e0044b8b9615",
+      "path": "src/trader/agent/brain/decision_evidence.py",
+      "sha256": "bb9b7cac0bb404f95b2ae7f627026216cb17bea8dc352287f30f03743ad3e552"
+    },
+    {
+      "bytes": 60620,
+      "git_blob": "9a6a0ccd6729cf686275a99e9e3d5707690537e0",
+      "path": "src/trader/agent/brain/discussion_engine.py",
+      "sha256": "7bf16c6a236fdc8c5423ba60ba508e8ef18afe23bab6d9af850d49a4f7d699bc"
+    },
+    {
+      "bytes": 5454,
+      "git_blob": "265a6ddf8eacdf199d4ffa8d5be9bb1ae6b8fbc7",
+      "path": "src/trader/agent/brain/ensemble_modes.py",
+      "sha256": "751aede4b50d920d2ceeb7f8a4436b5c932f6a9d78728b6c81fbead1f263da37"
+    },
+    {
+      "bytes": 244216,
+      "git_blob": "cf7d6f851ee98b0fa820da2dcbc1a88ae682815d",
+      "path": "src/trader/agent/brain/runtime.py",
+      "sha256": "4d0c89c037a7bf0c0429901aea326de037f1be52526c184e4c1e4f1c02d1588f"
+    },
+    {
+      "bytes": 10799,
+      "git_blob": "4ebc03b5dfa825aab76fc63c76a760228b085813",
+      "path": "src/trader/config/brain_keys.py",
+      "sha256": "4c48a156d0021d5f880c3cf2cf95af99b4357fc26c2f4031dd24ce652d16bdce"
+    },
+    {
+      "bytes": 46499,
+      "git_blob": "0243c1da62377126bd378377984edb9df6a2f094",
+      "path": "src/trader/sys/service/brain.py",
+      "sha256": "88f33e6ea4308e8460cd19dc50a6635be3644fd0ae2581e34006796a56842a6a"
+    },
+    {
+      "bytes": 55674,
+      "git_blob": "c54ab39675856c194121f6b6b45fc4c3fc171a9a",
+      "path": "src/trader/sys/service/brain_admin.py",
+      "sha256": "2591737529fcb8031cf90b0a77874a9d922d9b2b2ab49c1036fcd5c9fe07967e"
+    },
+    {
+      "bytes": 15986,
+      "git_blob": "d60e0175e3a184293d5e22f88c58e39356b17384",
+      "path": "src/trader/sys/service/brain_cycle.py",
+      "sha256": "7a6b25ad4db6034d06ea1976a5b2443b3e47db99d7028e5724688e077af2a883"
+    },
+    {
+      "bytes": 25830,
+      "git_blob": "a272881555fd29598de25ff791462310e2a052d3",
+      "path": "src/trader/sys/service/paper_brain_authority.py",
+      "sha256": "2a757fe4ecf10768773661e4b59c8b53fbe7c4037596190fe067fb84b83f3a70"
+    },
+    {
+      "bytes": 163089,
+      "git_blob": "7ced4a86e72d635a39fbf539ab6f537ecbb748d2",
+      "path": "src/trader_domain/brain_records.py",
+      "sha256": "acbdc21d7b6234f3892866ab7f37ee9e0a548802e9e4bb0fa84bf23707062afa"
+    },
+    {
+      "bytes": 21824,
+      "git_blob": "7070d8bdedf6e81e4d55c67f6ece3a12c34f5334",
+      "path": "tests/unit/brain/test_candidate_discussion_production.py",
+      "sha256": "d905710d5d0ac4d371db14175973c0be6acd595dbc12d55246d7e4f9c1b75b33"
+    },
+    {
+      "bytes": 9315,
+      "git_blob": "6fd2acbdbbca277b1765a9e30c9b41e1d65ad601",
+      "path": "tests/unit/brain/test_decision_evidence.py",
+      "sha256": "7546e90c6c2c1691a718419fb2d3b46e6fad6358670fef64b1e65ddd14ca9373"
+    },
+    {
+      "bytes": 18793,
+      "git_blob": "9cfc424ebcbd09dcca1d60040d9f4430a4dcc6e8",
+      "path": "tests/unit/brain/test_decision_evidence_invocations.py",
+      "sha256": "5fa7dbd2b3af96ec780ae80ce03d706b6ed17fd2f3388c8f44f26687191db99e"
+    },
+    {
+      "bytes": 14805,
+      "git_blob": "3be0531b33431c0fec7ee5ce5db2267424da35c1",
+      "path": "tests/unit/brain/test_ensemble_modes.py",
+      "sha256": "4334b9f72b7ec33446e5b827149102a9fc4e999c5673dbf68c73ade42c779ec6"
+    },
+    {
+      "bytes": 22150,
+      "git_blob": "8169a6c5c86d6ec9b01fad39e00a4bf64c99c3f7",
+      "path": "tests/unit/brain/test_hb1_actual_producers.py",
+      "sha256": "9517bef9ea4eacd7dad7565f77913776590bea6ca3121b23555517ed7d86dbe8"
+    },
+    {
+      "bytes": 8939,
+      "git_blob": "76812fff0d1aa80c28b46dbf86d25144b6560c09",
+      "path": "tests/unit/brain/test_human_book_production.py",
+      "sha256": "039e223175931e366f71c168c1c80f1c7e1fd036e82acb2ec24b09fa1920de47"
+    }
+  ],
+  "src_tree": "c6a5dcede4b32677c920b7393bb7b9f3257af6ed",
+  "static": {
+    "compile_ruff_format17": "66827 terminal exit0",
+    "diff_check": "exit0",
+    "product_or_tests_executed_on_windows": false,
+    "strict_normal17": "95779 terminal exit0 before only marks patch",
+    "strict_normal_affected_brain_cycle": "57123 terminal exit0 after marks patch"
+  },
+  "sync": {
+    "claim_push_before_code": true,
+    "final_attempt": 25311,
+    "final_status": "attempted; no success inferred",
+    "initial_attempt": 58580
+  },
+  "tests": {
+    "actual_execution": "UNRUN; no before/after success or C0 claimed",
+    "fixture_adaptations": [
+      "test_hb1_actual_producers.world optional early binder defaultFalse + actual HUMAN helper",
+      "test_candidate_discussion_production.production_world real HUMAN selection and fresh accepted probes; paper_book=False negative",
+      "native original evidence fixture actual early binder + Human selection before original probes; oracle unchanged"
+    ],
+    "new_human_book": "tests/unit/brain/test_human_book_production.py (3 nodes/4 declared cases)",
+    "reviewed_new": [
+      "tests/unit/brain/test_ensemble_modes.py",
+      "tests/unit/brain/test_decision_evidence.py",
+      "tests/unit/brain/test_decision_evidence_invocations.py"
+    ]
+  },
+  "tree": "184628c346c0b144f26fca5194f8d1376e812a14",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p9-human-book-production-join"
+}

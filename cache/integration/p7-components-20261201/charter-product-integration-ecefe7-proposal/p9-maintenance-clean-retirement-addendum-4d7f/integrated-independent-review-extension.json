@@ -1,0 +1,27 @@
+{
+  "review": "SAME_P9_46_PATH_INTEGRATED_REVIEW_EXTENSION",
+  "classification": "C0_SOURCE_ONLY",
+  "base": "4d7f35bc595961eea86617b014742c3617a5f60c",
+  "reviewed_predecessor_patch_sha256": "40e9fe15a0b95baf8928babd69313736e6354c55a99f86b179cd5ad4093c6ade",
+  "candidate_manifest_sha256": "68170886a3c28c77eaf27fb5b6a56819af70edc8a66d75129db703055f2f68c6",
+  "patch_sha256": "9d9bf4cc27a34651641cdc688be9a311d0dc2f594536121b738a0a22f2383204",
+  "patch_bytes": 772,
+  "source_reconstructed": {
+    "path": "src/trader_safebox/gate/server.py",
+    "before_sha256": "e46dccabef6ea132065fe37ca7caf8f07d2c620d8c9fdfa0ff5faab68e74db9e",
+    "after_sha256": "822924ec152eb4bdf21067332455374a8237d5b86b75793d8e061a46882af097",
+    "method": "Exact single LF source replacement in memory on the earlier reviewed projection. No source file was changed."
+  },
+  "paired_manifest": {
+    "path": "src/trader_safebox/data/MANIFEST.toml",
+    "change": "One exact FILE row changes from the reconstructed source before digest to the reconstructed source after digest.",
+    "whole_file_hashes": "Read from candidate manifest. Whole-file receiving preimage was absent from the earlier 46-path projection and was not independently opened for this extension."
+  },
+  "source_review": [
+    "The two original Listener references are cleared only after _stop_root_maintenance returned successfully. Its accept, hello and worker retirement, refusal flush, and native owner close remain in their existing order.",
+    "Typed unconfirmed retirement and other failures both raise before the new assignments and retain their existing errors and source reachability.",
+    "The original Thread.start failure is re-raised after successful cleanup. The existing maintenance-thread-start test exercises both cleared references, absence of the owned socket path, and unchanged /proc FD inventory."
+  ],
+  "runtime": "UNRUN",
+  "qualification": "UNCHANGED_NOT_GRANTED"
+}

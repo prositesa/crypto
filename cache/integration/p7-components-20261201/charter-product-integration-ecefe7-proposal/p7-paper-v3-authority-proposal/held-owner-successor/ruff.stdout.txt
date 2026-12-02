@@ -1,0 +1,33 @@
+pytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`
+   --> tests\unit\service\test_paper_brain_authority.py:636:44
+    |
+636 | @pytest.mark.parametrize("close_settings", (False, True))
+    |                                            ^^^^^^^^^^^^^
+637 | def test_actual_final_pending_charter_preserves_busy_guard_and_rechecks_owner(
+638 |     close_settings: bool,
+    |
+help: Use `list` for parameter values
+
+too-many-statements: Too many statements (61 > 50)
+   --> tests\unit\service\test_paper_brain_authority.py:637:5
+    |
+636 | @pytest.mark.parametrize("close_settings", (False, True))
+637 | def test_actual_final_pending_charter_preserves_busy_guard_and_rechecks_owner(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+638 |     close_settings: bool,
+639 |     tmp_path: Path,
+    |
+
+too-many-statements: Too many statements (59 > 50)
+   --> tests\unit\service\test_paper_brain_authority.py:642:15
+    |
+640 |     owned_status_files: Path,
+641 | ) -> None:
+642 |     async def run() -> None:
+    |               ^^^
+643 |         reader = actual_paper.PendingReader()
+644 |         reader.release.set()
+    |
+
+Found 3 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

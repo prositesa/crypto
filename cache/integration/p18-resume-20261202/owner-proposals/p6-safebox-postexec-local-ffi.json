@@ -1,0 +1,155 @@
+{
+  "state": "CACHE_ONLY_SUCCESSOR_FOR_SAME_REVIEW_NOT_ADOPTED_UNTESTED",
+  "recommended_receiver": "994965f09655a9ee4dff3dd381f8c275c4733f70",
+  "variants": [
+    {
+      "label": "2357",
+      "base_commit": "23579760c1b4cd70b573f39a570b114ecd0ab426",
+      "patches": [
+        "p6-safebox-postexec-local-ffi-2357-source.patch",
+        "p6-safebox-postexec-local-ffi-2357-pins.patch"
+      ],
+      "source_paths": [
+        "src/trader_safebox/bootstrap.py",
+        "src/trader_safebox/attestd/runtime.py",
+        "src/trader_safebox/process_guard.py",
+        "tests/security/test_safebox_process_guard.py",
+        "tests/safebox/frozen/test_boundary.py"
+      ],
+      "source_sha256": {
+        "src/trader_safebox/bootstrap.py": "d66557d5cb889323f409a57cd1afc3f940a90d4b366b9803c6e1c60b083f5ed9",
+        "src/trader_safebox/attestd/runtime.py": "24a40b07c5d320b439e9956f747fd7e9dc327278c3a957c25c51b2d153da0736",
+        "src/trader_safebox/process_guard.py": "3dff8a9b4aa785d7eace141aeebc0d3780278ceea960436908c09531614282f3",
+        "tests/security/test_safebox_process_guard.py": "84fc57f31b8020cb97661e748b0e7895fe61959f85f0fe0b27f0b350e64d264f",
+        "tests/safebox/frozen/test_boundary.py": "984ad627a4146405043dc78859a574232fcaec5cca1fa248e17734b5bfa51d6f"
+      },
+      "manifest_sha256": "d74722e9a0b00c17f9ed0c5e97ccc588be98ec00e8210a9eec5d821155506150",
+      "composed_apply_check": {
+        "exit_code": 0,
+        "stderr": ""
+      }
+    },
+    {
+      "label": "9949",
+      "base_commit": "994965f09655a9ee4dff3dd381f8c275c4733f70",
+      "patches": [
+        "p6-safebox-postexec-local-ffi-9949-source.patch",
+        "p6-safebox-postexec-local-ffi-9949-pins.patch"
+      ],
+      "source_paths": [
+        "src/trader_safebox/bootstrap.py",
+        "src/trader_safebox/attestd/runtime.py",
+        "src/trader_safebox/process_guard.py",
+        "tests/security/test_safebox_process_guard.py",
+        "tests/safebox/frozen/test_boundary.py"
+      ],
+      "source_sha256": {
+        "src/trader_safebox/bootstrap.py": "0f39ce91640f34a6fd4e38d07206cd194587324f5c94bc8b473d10902e04a366",
+        "src/trader_safebox/attestd/runtime.py": "24a40b07c5d320b439e9956f747fd7e9dc327278c3a957c25c51b2d153da0736",
+        "src/trader_safebox/process_guard.py": "3dff8a9b4aa785d7eace141aeebc0d3780278ceea960436908c09531614282f3",
+        "tests/security/test_safebox_process_guard.py": "84fc57f31b8020cb97661e748b0e7895fe61959f85f0fe0b27f0b350e64d264f",
+        "tests/safebox/frozen/test_boundary.py": "984ad627a4146405043dc78859a574232fcaec5cca1fa248e17734b5bfa51d6f"
+      },
+      "manifest_sha256": "69a54b7f0a85ad128559e23d19b82360391aed0a337cdad7a7800928f3a95690",
+      "composed_apply_check": {
+        "exit_code": 0,
+        "stderr": ""
+      }
+    },
+    {
+      "label": "port763",
+      "base_commit": "763a1129a0de974d8af103211a7c96546ab0a2b1",
+      "patches": [
+        "p6-safebox-postexec-local-ffi-port763-source.patch",
+        "p6-safebox-postexec-local-ffi-port763-pins.patch"
+      ],
+      "source_paths": [
+        "src/trader_safebox/process_guard.py",
+        "tests/security/test_safebox_process_guard.py",
+        "tests/safebox/frozen/test_boundary.py"
+      ],
+      "source_sha256": {
+        "src/trader_safebox/process_guard.py": "3dff8a9b4aa785d7eace141aeebc0d3780278ceea960436908c09531614282f3",
+        "tests/security/test_safebox_process_guard.py": "84fc57f31b8020cb97661e748b0e7895fe61959f85f0fe0b27f0b350e64d264f",
+        "tests/safebox/frozen/test_boundary.py": "984ad627a4146405043dc78859a574232fcaec5cca1fa248e17734b5bfa51d6f"
+      },
+      "manifest_sha256": "69a54b7f0a85ad128559e23d19b82360391aed0a337cdad7a7800928f3a95690",
+      "composed_apply_check": {
+        "exit_code": 0,
+        "stderr": ""
+      }
+    }
+  ],
+  "artifacts_sha256": {
+    "p6-safebox-postexec-local-ffi-2357-source.patch": "1fdba0c0ae339660f3e2460c08ad5b3f8b82cf15776c5773e7d056092949d70f",
+    "p6-safebox-postexec-local-ffi-2357-pins.patch": "432aa1608cf3ef38f7cc4372e5223583af2d5c57c5f1644911313fe72b20c8b3",
+    "p6-safebox-postexec-local-ffi-9949-source.patch": "e6b007f818a11a31d3026ef4c674b449f59ad88d90db96c0e08713526be98698",
+    "p6-safebox-postexec-local-ffi-9949-pins.patch": "044c787c7dd3aa456b7e1b956c23d05bb63de1f061daf1369df290ccb085dd53",
+    "p6-safebox-postexec-local-ffi-port763-source.patch": "8fccba6834dab22f112febf829592c2515ee2fbf6081d3c83000af28613d364c",
+    "p6-safebox-postexec-local-ffi-port763-pins.patch": "6f3ccd6bd2591aa8c18301f4add62e6eb95ef6962fdddb85c3fe268d0e56121d"
+  },
+  "held_superseded_offers_unchanged": {
+    "p6-safebox-post-exec-guard.patch": {
+      "state": "HOLD_SUPERSEDED_DO_NOT_ADOPT",
+      "sha256": "339888cd99d7bdd7c9289f2d57bb9c6e1d650e201f83dfa5d720d7d694bf0c41"
+    },
+    "p6-safebox-post-exec-guard-pins.patch": {
+      "state": "HOLD_SUPERSEDED_DO_NOT_ADOPT",
+      "sha256": "897ab05efa73769d8d5566d83cac944645528854d76dc03429876c6a07f82033"
+    },
+    "p6-safebox-process-guard-boundary.patch": {
+      "state": "HOLD_SUPERSEDED_DO_NOT_ADOPT",
+      "sha256": "65cff0b7accc2d758dec292029c25f69c8d3c6326c387322877965c2699834aa"
+    },
+    "p6-safebox-process-guard-boundary-pins.patch": {
+      "state": "HOLD_SUPERSEDED_DO_NOT_ADOPT",
+      "sha256": "37e5f6fcdbb5fc110a429a27f8122f57e15d98ab629bc9be1667d9c2c5f525d1"
+    }
+  },
+  "measured_api_width_fix": "Move literal ctypes import from module scope into guard_process inside the already guarded native setup try. No library/call/ctypes module global. Keep fixed zero-argument API and existing native operations. Public API paired child verifies ordinary star and explicit ctypes imports refuse, without introspection or source fences.",
+  "failure_fixture_fix": "Owned child already imports original stdlib ctypes and saves actual baseline native prctl before injection. Patch that original child-local ctypes.CDLL dependency, never a guard module export. All existing13 refusal branches and actual exec/identity/FD observations retained.",
+  "measured_collector_fix": "Original _imports collapsed absolute from ctypes import util/CDLL/* to ctypes. Successor expands ONLY absolute ImportFrom module==ctypes to ctypes.<imported member>; original semantics for all other imports unchanged. Paired ast.parse -> _imports -> _allowed_import controls cover actual util/CDLL/star/alias/submodule/dynamic forms. No AST body interpreter, exact-source/hash/counterfeit fence.",
+  "boundary_scope": "Global STDLIB unchanged. ctypes direct import grant only at src/trader_safebox/process_guard.py. Every other actual module/near path still refuses it. Original isolated real SafeBox import-closure scan retained, embedded closure source compiled before original bounded subprocess. Requires P6 bounded FN18 amendment acceptance before invariant adoption.",
+  "native_operations": {
+    "prctl_tuples": [
+      [
+        38,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        39,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "expected_results": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "other_original_operations": "os.umask077; resource.set/getrlimit CORE(0,0). No externally supplied syscall/address/name/library or native export."
+  },
+  "preserved": "Each original base owner bytes except declared exact hunks. receiver9949 uses actual P6 port763 bootstrap refusal/retirement hunk, retaining its owner-unretired handling and paired cleanup; port763 delta touches only guard/tests/boundary plus two manifest hashes, never bootstrap/runtime. UID/groups/caps/FD custody/error visibility unchanged.",
+  "verification": "All proposed Python and all three embedded child programs compile; Ruff check and format PASS. Composed source+pins Git cached apply --check PASS on each exact declared base. No owner worktree edits/product import/test/Linux/native/SSH/child run. Cache-owned temporary indexes removed after terminal/no lock.",
+  "pending": "Same integrated reviewer, P6 source/boundary amendment acceptance; official x86 then actual target UID1010/1120 post-exec acceptance; no component/source-only result marks phase GREEN."
+}

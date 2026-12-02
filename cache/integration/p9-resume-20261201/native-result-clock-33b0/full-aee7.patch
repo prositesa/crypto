@@ -1,0 +1,683 @@
+diff --git a/docs/HANDOFF.md b/docs/HANDOFF.md
+index e3fe425ec8..e58eca2bd2 100644
+--- a/docs/HANDOFF.md
++++ b/docs/HANDOFF.md
+@@ -16,6 +16,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
+ ## Now
+ 
+ - P9 RESUMED/BUILD 2026-12-02 (Root Codex01a23055 / win-naji; codex/p9-ensemble / PR31): actual production6ee3f032 is published normally on the original draft PR: Candidate/Discussion/same FINAL V2, Root Charter46, ordinary/FINAL labels and same-market-task lifetime, WORK54 through the original queue/Budget/native journal, then same-entry notification after durable Decision. SAME review9b098783 is bounded/conditional; source static scopes pass, new functional/native controls remain UNRUN. NEW raw original-decision reader8514 corrects separate INV dispatch and START/Candidate scope; original before2d stays UNRUN, current six cases plus five pure SINGLE/MULTI cases are joined as exact reviewed source without claiming production mode wiring. Current main2a84 is merged normally; NEW15 declared cases are joined without product changes. Released Root listener cleanup clears closed socket/thread references only after proven retirement, with one paired manifest row and source/original-test strict checks passing; affected Linux remains UNRUN. Original85316 stays11PASS/6FAIL/archivef95/sourceclean/owned0, new5d failed/affected/closed-REST/cohort scope queued; jobs0 and no implicit slot. P7 alone owns HUMAN ai.book/PAPER-origin/accepted reader and public factory current generation; P8 owns isolated local backend/actual server producer; P9 helpers own NEW original decision-evidence reader and original-cap submission controls. Old EARLY even constant-book PAPER stays financial HOLD. Native test4 after admitted x86; no LIVE/paid/credentials/RouterOS action or phase GREEN. Preserve foreign active/HELD, one219-item remaining list phase-9/report.md; merge current main by content and keep every original source/evidence identity.
++- P9 NATIVE RESULT CLOCK DOMAIN BUILT/STATIC 2026-12-02 (Root Codex01a23055 / helper p9_admission_join / win-naji; codex/p9-native-result-clock-33b0): isolated exact33b0f01af0728fb808c5c91f1788b85887aca1df. BEFORE9a38ef7132 productEXACT33b/newactualclient control5nodes8cases (SHA8e2d9e32) unchanged. Released TWOsharedfiles only: AttestCallClient.execute/_exchange capture existingClockBracketRead mono/UTC/mono on SAME injected_clock beforeIPC for BRAIN calls; STATUS/VERSION keep rawProbeOutput/no added clockread. result_from_output now uses actualcallerstartUTC/receivedUTC and callerMONOspan includingIPC, never nativeMONO as UTC or cross-domain interval comparisons. Nativeend>=startMONO and all sealed/hash/request/schema/UID/peer/nonce/profiles/wire/runner guards remain; missingstart/reversed/rollback explicitexistingHOLD, no clamp/projection/SystemClock2/DTOauthority. AST only namedfunctions; compile/Ruff/format/strictnormal3 PASS9375; Linux/tests/native UNRUN, no acceptance/C0. Sourcepin8ca801f739 frozen/pushed; subsequent RootACKed test-only migration complete in test_attest_result.py/test_work_native_codec.py: one operation_clock helper reads existingManualClock MONO/UTC/MONO BEFOREexisting4s advance, no callerUTC from nativeoutput. All12 old directcalls pass originalstart; productioncaller passes it and only NEWmissingstartnegative intentionally omits. Originalassert bodies/rawoutput()+WORKframe() ASTexact, only invalidcrossaxis UTC<NativeEnd oracle replaced with actualcallerUTCrollback below originalstart. Fullcompile/Ruff/format/strictnormal5 PASS6889; testsUNRUN; source2files/newBEFOREcontrol remain exact8ca/9a. test_attest_transport117 annotation owned by siblinglocalporthelper; no duplicatewriter. OuterRunner/CoreUTCstep/rollback HOLD remain OPEN; original39ca/3a separate. Claimc109 pushed/sync75073beforewrite LOCK_HELD preserved; SAME Root review/one remainingreport, P8render_local siblings untouched.
+ - P18 DECISION/CLAIM 2026-12-02 Root Codex01a2376f-1d38 / phase18-closure / win-naji: P18-RESUME-TEST6-20261202 resumes claude/p18-lane through final closure. Own obs/P18 direct security leaves, new audit verification helpers and phase18 evidence; preserve P6 service/Store/config/image/MANIFEST and P7/P17 portal/frontend/assets. Native test6 shares P16 physical one-job lock after x86 and official capacity admission; actual jobs0. Direct phase-conversation coordination authorized. Saved bf9069 source composed with main; acceptance OPEN. One remaining list: lane docs/evidence/phase-18/report.md.
+ 
+ - DECISION/CLAIM P19 2026-12-02 (Root Codex01a2376f-ab21 / phase19-closure / win-naji): P19-FINAL-CLOSURE-TEST7-20261202 resumes claude/p19-lane from preserved88dd9bdbd4 through complete closure; native test7 shares P17's official lock after x86/source readiness/capacity admission, direct phase coordination authorized. Own sys/power leaves/direct tests, resume_gap/backup_model and their direct tests, new isolated snapshot/market-recovery leaves and phase19 evidence. P6 retains resume_model, Store/service/recon/config/runner/supervisor and manifests; P17 retains frontend/portal/guard view. Integrate saved successors by content, remove approved UPS/anchor/kline replay, reuse P5 recovery. Actual Linux/Docker/SSH/native0; all qualifications/phase exits OPEN. One remaining list: lane docs/evidence/phase-19/report.md. Shared notice: decision/target documentation only, no runner fork or target readiness claim.
+diff --git a/src/trader_harness/supervisor/attest_client.py b/src/trader_harness/supervisor/attest_client.py
+index 7b90ccb692..cbf88492ae 100644
+--- a/src/trader_harness/supervisor/attest_client.py
++++ b/src/trader_harness/supervisor/attest_client.py
+@@ -25,7 +25,7 @@ from typing import Final, Protocol, cast
+ from weakref import WeakSet
+ 
+ from trader_domain.brain_catalog import UID_OF, ProviderId
+-from trader_domain.brain_ids import AccountId
++from trader_domain.brain_ids import MAX_INT64, AccountId
+ from trader_domain.brain_wire import (
+     BrainCallResult,
+     CallPurpose,
+@@ -36,7 +36,7 @@ from trader_domain.brain_wire import (
+     native_request,
+     request_sha256,
+ )
+-from trader_domain.clock import Clock
++from trader_domain.clock import Clock, ClockBracketRead
+ from trader_harness.supervisor import attest_output
+ from trader_harness.supervisor.attest_result import ProbeOutput, result_from_output
+ 
+@@ -831,7 +831,27 @@ class AttestCallClient(AttestFaultClient):
+         seconds = _seconds(self._timeout_ms)
+         payload = encode_call_payload(context, request)
+         self._used = True
+-        return await self._exchange(request, payload, seconds)
++        operation_start: ClockBracketRead | None = None
++        if context.kind not in (RunKind.STATUS, RunKind.VERSION):
++            try:
++                # BRAIN operation time, before IPC. The helper's raw MONO
++                # interval belongs to its own domain and is never UTC here.
++                operation_start = ClockBracketRead(
++                    monotonic_before_ns=self._clock.monotonic_ns(),
++                    host_utc_ns=self._clock.now_utc_ns(),
++                    monotonic_after_ns=self._clock.monotonic_ns(),
++                )
++                if not (
++                    0
++                    <= operation_start.monotonic_before_ns
++                    <= operation_start.monotonic_after_ns
++                    <= MAX_INT64
++                    and 0 <= operation_start.host_utc_ns <= MAX_INT64
++                ):
++                    raise ClientHeldError("actual operation start observation unavailable")
++            except (OSError, RuntimeError, TypeError, ValueError):
++                raise ClientHeldError("actual operation start observation unavailable") from None
++        return await self._exchange(request, payload, seconds, operation_start=operation_start)
+ 
+     async def execute_probe(
+         self, request: NativeBrainRequest
+@@ -847,7 +867,12 @@ class AttestCallClient(AttestFaultClient):
+         raise ClientHeldError("probe did not return a probe output")
+ 
+     async def _exchange(
+-        self, request: NativeBrainRequest, payload: bytes, seconds: float
++        self,
++        request: NativeBrainRequest,
++        payload: bytes,
++        seconds: float,
++        *,
++        operation_start: ClockBracketRead | None = None,
+     ) -> BrainCallResult | AuthenticatedCallFault | attest_output.PreSpawnFault | ProbeOutput:
+         context = self._context
+         writer: asyncio.StreamWriter | None = None
+@@ -885,6 +910,7 @@ class AttestCallClient(AttestFaultClient):
+                         stderr,
+                         self._clock,
+                         executed_metadata=context.executed_metadata,
++                        operation_start=operation_start,
+                     )
+                 if descriptors:
+                     raise ClientHeldError("this reply must not carry a descriptor")
+diff --git a/src/trader_harness/supervisor/attest_result.py b/src/trader_harness/supervisor/attest_result.py
+index 62e496e9ad..2f6d13ee5b 100644
+--- a/src/trader_harness/supervisor/attest_result.py
++++ b/src/trader_harness/supervisor/attest_result.py
+@@ -14,6 +14,7 @@ from trader_domain.brain_cli import (
+     version_of,
+     version_reason,
+ )
++from trader_domain.brain_ids import MAX_INT64
+ from trader_domain.brain_specs import StatusParser, spec_of
+ from trader_domain.brain_wire import (
+     BrainCallResult,
+@@ -27,7 +28,7 @@ from trader_domain.brain_wire import (
+     native_request,
+     request_sha256,
+ )
+-from trader_domain.clock import Clock
++from trader_domain.clock import Clock, ClockBracketRead
+ from trader_harness.supervisor.attest_output import (
+     AttestOutputError,
+     CallKind,
+@@ -148,7 +149,7 @@ def _work_output_fields(
+     return {}
+ 
+ 
+-def result_from_output(
++def result_from_output(  # noqa: C901, PLR0912 -- One normalization boundary retains scope, sealed bytes and the caller's actual clock chronology.
+     request: NativeBrainRequest,
+     output: CallOutput,
+     stdout: bytes,
+@@ -156,7 +157,15 @@ def result_from_output(
+     clock: Clock,
+     *,
+     executed_metadata: InvocationMetadataV2 | None = None,
++    operation_start: ClockBracketRead | None = None,
+ ) -> BrainCallResult:
++    """Keep caller UTC observations and its measured MONO operation span.
++
++    The raw helper interval is MONO in its native domain. It is checked for
++    order but never compared with caller absolutes or projected into UTC.
++    Latency includes IPC between the caller's first and last bracket readings;
++    these are not simultaneous UTC/MONO observations or native CLI duration.
++    """
+     if type(output) is not CallOutput:
+         raise AttestOutputError("native output and request required")
+     try:
+@@ -176,9 +185,32 @@ def result_from_output(
+         raise AttestOutputError("status/version result mapping is not installed")
+     if digest(stdout) != output.stdout_sha256 or digest(stderr) != output.stderr_sha256:
+         raise AttestOutputError("output digest differs from the sealed bytes")
+-    received_ns = clock.now_utc_ns()
+-    if received_ns < output.t_end_ns or output.t_start_ns > output.t_end_ns:
+-        raise AttestOutputError("output time is later than the authenticated receiver")
++    if output.t_start_ns > output.t_end_ns:
++        raise AttestOutputError("invalid native monotonic output interval")
++    if operation_start is None:
++        raise AttestOutputError("actual operation start observation unavailable")
++    try:
++        received = ClockBracketRead(
++            monotonic_before_ns=clock.monotonic_ns(),
++            host_utc_ns=clock.now_utc_ns(),
++            monotonic_after_ns=clock.monotonic_ns(),
++        )
++    except (OSError, RuntimeError, TypeError, ValueError):
++        raise AttestOutputError("actual operation receipt observation unavailable") from None
++    if not (
++        0
++        <= operation_start.monotonic_before_ns
++        <= operation_start.monotonic_after_ns
++        <= received.monotonic_before_ns
++        <= received.monotonic_after_ns
++        <= MAX_INT64
++        and 0 <= operation_start.host_utc_ns <= received.host_utc_ns <= MAX_INT64
++    ):
++        # No clamp or timestamp actor can establish chronology after a real
++        # caller rollback, regression or missing original observation.
++        raise AttestOutputError("actual operation clock chronology unavailable")
++    received_ns = received.host_utc_ns
++    elapsed_ns = received.monotonic_after_ns - operation_start.monotonic_before_ns
+     try:
+         stdout_text = stdout.decode("utf-8")
+         stderr_text = stderr.decode("utf-8")
+@@ -222,9 +254,9 @@ def result_from_output(
+                 "cli_version": output.cli_version,
+                 "output_json": answer,
+                 "output_sha256": None if answer is None else digest(answer.encode("utf-8")),
+-                "started_utc_ns": output.t_start_ns,
++                "started_utc_ns": operation_start.host_utc_ns,
+                 "received_utc_ns": received_ns,
+-                "latency_ms": (received_ns - output.t_start_ns) // _NS_PER_MS,
++                "latency_ms": elapsed_ns // _NS_PER_MS,
+                 "usage": parsed.usage,
+                 "exit_code": output.exit_code,
+                 "signal": output.signal,
+diff --git a/tests/unit/brain/test_attest_clock_domains.py b/tests/unit/brain/test_attest_clock_domains.py
+new file mode 100644
+index 0000000000..2621b190c5
+--- /dev/null
++++ b/tests/unit/brain/test_attest_clock_domains.py
+@@ -0,0 +1,270 @@
++"""Clock-domain controls through the actual client, framing and sealed FD.
++
++Trusted-peer/UID inputs below are explicit unit doubles, not actual uid1120,
++Root/native/provider or financial proof. Real socketpair/SCM_RIGHTS/sealed-byte
++mechanics exercise the existing client. Helper timestamps come from its actual
++MONO accessor over a separate declared native clock; no namespace equality or
++absolute/native-to-caller MONO relationship is asserted. Caller latency includes
++IPC. This leaf is frozen first on the unchanged 33b production BEFORE.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import dataclasses
++import json
++import os
++import socket
++from contextlib import suppress
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.brain.test_cli_parsers_codex import _ok_stream
++from tests.unit.brain.test_runner import HOME
++from tests.unit.brain.test_wire import STARTED_NS, call_request, probe_request
++from trader_domain.brain_catalog import ProviderId
++from trader_domain.brain_specs import CODEX_SPEC
++from trader_domain.brain_wire import BrainCallResult, CallOutcome
++from trader_domain.clock import NS_PER_MS, NS_PER_S, ManualClock
++from trader_harness.supervisor import attest_client, attest_output
++from trader_harness.supervisor.attest_client import AttestCallClient, CallContext, ClientHeldError
++from trader_harness.supervisor.attest_output import AttestOutputError, CallOutput, RunKind, digest
++from trader_harness.supervisor.attest_result import ProbeOutput, result_from_output
++from trader_harness.supervisor.runner import BrainRunner, RunnerScope
++from trader_safebox.attestd.helper_client import now as native_mono_now
++from trader_safebox.attestd.output import seal_output
++
++WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++NATIVE_ELAPSED_NS = 4 * NS_PER_MS
++CALLER_ELAPSED_NS = NATIVE_ELAPSED_NS + 2 * NS_PER_MS
++
++
++class CallerClock(ManualClock):
++    """The existing caller Clock interface with declared read/fault observations."""
++
++    def __init__(self) -> None:
++        super().__init__(STARTED_NS, NS_PER_S)
++        self.reads: list[str] = []
++        self.regressed = False
++
++    def now_utc_ns(self) -> int:
++        self.reads.append("utc")
++        return super().now_utc_ns()
++
++    def monotonic_ns(self) -> int:
++        self.reads.append("mono")
++        value = super().monotonic_ns()
++        return value - 2 * CALLER_ELAPSED_NS if self.regressed else value
++
++
++def context(kind: RunKind) -> CallContext:
++    request = (
++        call_request(model_id="gpt-5.2")
++        if kind is RunKind.FORECASTER
++        else probe_request(model_id="gpt-5.2")
++    )
++    return CallContext(
++        ProviderId.CODEX_CLI,
++        1133,
++        "call1",
++        "episode1" if kind is RunKind.FORECASTER else None,
++        kind,
++        request,
++        schema_json='{"type":"object"}',
++        probe_only=kind is not RunKind.FORECASTER,
++    )
++
++
++def native_output(ctx: CallContext, start: int, end: int) -> CallOutput:
++    stdout = _ok_stream().encode("utf-8")
++    return CallOutput(
++        ctx.provider_id.value,
++        ctx.runner_uid,
++        ctx.call_id,
++        ctx.episode_id,
++        ctx.kind,
++        ctx.request.role.value,
++        ctx.request.model_id,
++        CODEX_SPEC.version_pin,
++        0,
++        None,
++        None,
++        start,
++        end,
++        len(stdout),
++        digest(stdout),
++        0,
++        digest(b""),
++        None if ctx.schema_json is None else digest(ctx.schema_json.encode("ascii")),
++        attested=False,
++        answer_sha256=None,
++    )
++
++
++async def socket_exact(stream: socket.socket, length: int) -> bytes:
++    body = bytearray()
++    while len(body) < length:
++        part = await asyncio.get_running_loop().sock_recv(stream, length - len(body))
++        if not part:
++            raise EOFError("declared peer ended before its complete request")
++        body.extend(part)
++    return bytes(body)
++
++
++async def exchange(  # noqa: PLR0915 -- One explicit real-FD exchange owns all socket/task cleanup.
++    monkeypatch: pytest.MonkeyPatch,
++    ctx: CallContext,
++    clock: CallerClock,
++    *,
++    rollback: bool = False,
++    regress: bool = False,
++) -> tuple[BrainCallResult | ProbeOutput, CallOutput, bytes]:
++    left, right = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
++    right.setblocking(False)  # noqa: FBT003 -- Native socket flag is positional-only.
++    open_connection = asyncio.open_unix_connection
++    expected_payload = attest_client.encode_call_payload(ctx, ctx.request)
++    outputs: list[CallOutput] = []
++    payloads: list[bytes] = []
++
++    async def connect(path: str) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
++        assert path == str(attest_client._ATTESTD_PATH)
++        clock.reads.append("ipc")
++        return await open_connection(sock=left)
++
++    def trusted_peer(_writer: asyncio.StreamWriter) -> tuple[int, int, int, int, int]:
++        return 1, 1120, 1, 1, 1
++
++    monkeypatch.setattr(asyncio, "open_unix_connection", connect)
++    monkeypatch.setattr(attest_client, "_peer_stamp", trusted_peer)
++    monkeypatch.setattr(os, "geteuid", lambda: ctx.runner_uid)
++
++    async def peer() -> None:
++        descriptor: int | None = None
++        try:
++            length = int.from_bytes(await socket_exact(right, 4), "big")
++            payloads.append(await socket_exact(right, length))
++            assert payloads == [expected_payload]
++            # The helper's clock is deliberately a separate domain. Its raw
++            # timestamps are never treated as caller UTC or caller absolutes.
++            native = ManualClock(0, 2 * NS_PER_S)
++            start = native_mono_now(native)
++            native.advance_ns(NATIVE_ELAPSED_NS)
++            output = native_output(ctx, start, native_mono_now(native))
++            outputs.append(output)
++            clock.advance_ns(CALLER_ELAPSED_NS)
++            if rollback:
++                clock.step_utc_ns(-2 * CALLER_ELAPSED_NS)
++            clock.regressed = regress
++            descriptor = seal_output(_ok_stream().encode("utf-8"), b"")
++            body = attest_output.encode_output(output)
++            frame = len(body).to_bytes(4, "big") + body
++            assert socket.send_fds(right, [frame], [descriptor]) == len(frame)
++            right.shutdown(socket.SHUT_WR)
++        finally:
++            if descriptor is not None:
++                os.close(descriptor)
++
++    serving = asyncio.create_task(peer())
++    client = AttestCallClient(
++        ctx,
++        clock,
++        endpoint=attest_client._ATTESTD_PATH,
++        frame_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++        cancel_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++    )
++    try:
++        async with asyncio.timeout(WAIT_S):
++            value = await client.execute(ctx.request)
++            await serving
++        assert isinstance(value, (BrainCallResult, ProbeOutput))
++        (output,) = outputs
++        (payload,) = payloads
++        return value, output, payload
++    finally:
++        if not serving.done():
++            serving.cancel()
++        right.close()
++        left.close()
++        # Retain the peer's actual failure if the client returned first.
++        with suppress(asyncio.CancelledError):
++            await serving
++
++
++@pytest.mark.parametrize("kind", [RunKind.FORECASTER, RunKind.PROBE])
++def test_actual_client_uses_brain_utc_start_and_caller_mono_latency(
++    monkeypatch: pytest.MonkeyPatch, kind: RunKind
++) -> None:
++    async def run() -> None:
++        clock, ctx = CallerClock(), context(kind)
++        started_utc = clock.now_utc_ns()
++        started_mono = clock.monotonic_ns()
++        clock.reads.clear()
++        value, output, payload = await exchange(monkeypatch, ctx, clock)
++        assert isinstance(value, BrainCallResult)
++        assert value.outcome is CallOutcome.OK
++        assert value.started_utc_ns == started_utc
++        assert value.received_utc_ns == started_utc + CALLER_ELAPSED_NS
++        assert value.latency_ms == CALLER_ELAPSED_NS // NS_PER_MS
++        assert output.t_start_ns == 2 * NS_PER_S
++        assert output.t_end_ns - output.t_start_ns == NATIVE_ELAPSED_NS
++        assert clock.reads[: clock.reads.index("ipc")] == ["mono", "utc", "mono"]
++        assert payload == attest_client.encode_call_payload(ctx, ctx.request)
++        spec = dataclasses.replace(CODEX_SPEC, tree_sha256="a" * 64)
++        runner = BrainRunner(RunnerScope(spec, ctx.request.account_id, HOME), clock, None)
++        assert runner._response_time(ctx.request, value, started_utc, started_mono) is None
++
++    asyncio.run(run())
++
++
++@pytest.mark.parametrize("kind", [RunKind.STATUS, RunKind.VERSION])
++def test_status_version_keep_original_probe_bytes_without_brain_timestamps(
++    monkeypatch: pytest.MonkeyPatch, kind: RunKind
++) -> None:
++    async def run() -> None:
++        clock, ctx = CallerClock(), context(kind)
++        value, output, _payload = await exchange(monkeypatch, ctx, clock)
++        assert isinstance(value, ProbeOutput)
++        assert value.output == output
++        assert value.stdout == _ok_stream().encode("utf-8")
++        assert value.stderr == b""
++        assert clock.reads == ["ipc"]
++
++    asyncio.run(run())
++
++
++@pytest.mark.parametrize("fault", ["rollback", "regress"])
++def test_actual_caller_clock_rollback_or_regression_stays_held(
++    monkeypatch: pytest.MonkeyPatch, fault: str
++) -> None:
++    async def run() -> None:
++        with pytest.raises(ClientHeldError):
++            await exchange(
++                monkeypatch,
++                context(RunKind.FORECASTER),
++                CallerClock(),
++                rollback=fault == "rollback",
++                regress=fault == "regress",
++            )
++
++    asyncio.run(run())
++
++
++def test_missing_actual_operation_start_does_not_infer_utc_from_native_mono() -> None:
++    ctx, clock = context(RunKind.FORECASTER), CallerClock()
++    native = ManualClock(0, NS_PER_S)
++    start = native_mono_now(native)
++    native.advance_ns(NATIVE_ELAPSED_NS)
++    output = native_output(ctx, start, native_mono_now(native))
++    with pytest.raises(AttestOutputError, match="actual operation start"):
++        result_from_output(ctx.request, output, _ok_stream().encode("utf-8"), b"", clock)
++
++
++def test_external_native_monotonic_end_before_start_remains_refused() -> None:
++    ctx = context(RunKind.FORECASTER)
++    native = ManualClock(0, NS_PER_S)
++    output = native_output(ctx, native_mono_now(native), native_mono_now(native))
++    raw = json.loads(attest_output.encode_output(output))
++    raw["t_end_ns"] = raw["t_start_ns"] - 1
++    with pytest.raises(AttestOutputError, match="interval"):
++        attest_output.decode_output(json.dumps(raw, sort_keys=True, separators=(",", ":")).encode())
+diff --git a/tests/unit/brain/test_attest_result.py b/tests/unit/brain/test_attest_result.py
+index 3c678137e7..e1d2a84a22 100644
+--- a/tests/unit/brain/test_attest_result.py
++++ b/tests/unit/brain/test_attest_result.py
+@@ -9,7 +9,7 @@ from tests.unit.brain.test_wire import STARTED_NS, call_request
+ from trader_domain.brain_catalog import ProviderId
+ from trader_domain.brain_specs import CODEX_SPEC
+ from trader_domain.brain_wire import BrainCallResult, BrainReason, CallOutcome
+-from trader_domain.clock import ManualClock
++from trader_domain.clock import ClockBracketRead, ManualClock
+ from trader_harness.supervisor.attest_output import (
+     AttestOutputError,
+     CallKind,
+@@ -47,10 +47,24 @@ def output(kind: CallKind | RunKind = RunKind.FORECASTER) -> CallOutput:
+     )
+ 
+ 
++def operation_clock() -> tuple[ManualClock, ClockBracketRead]:
++    """One declared caller operation; no timestamp is taken from helper MONO."""
++    clock = ManualClock(STARTED_NS)
++    started = ClockBracketRead(
++        monotonic_before_ns=clock.monotonic_ns(),
++        host_utc_ns=clock.now_utc_ns(),
++        monotonic_after_ns=clock.monotonic_ns(),
++    )
++    clock.advance_ns(4_000_000_000)  # Existing declared caller elapsed DATA, not a timeout.
++    return clock, started
++
++
+ def test_a_verified_codex_answer_becomes_a_native_ok_result() -> None:
+     request = call_request(model_id="gpt-5.2")
+-    clock = ManualClock(STARTED_NS + 4_000_000_000)
+-    result = result_from_output(request, output(), _ok_stream().encode(), b"", clock)
++    clock, started = operation_clock()
++    result = result_from_output(
++        request, output(), _ok_stream().encode(), b"", clock, operation_start=started
++    )
+     assert isinstance(result, BrainCallResult)
+     assert result.outcome is CallOutcome.OK
+     assert result.provider_id is ProviderId.CODEX_CLI
+@@ -65,13 +79,15 @@ def test_a_verified_codex_answer_becomes_a_native_ok_result() -> None:
+ def test_attested_answer_digest_must_match_the_extracted_answer() -> None:
+     value = output(CallKind.FINAL)
+     value = dataclasses.replace(value, answer_sha256=digest(b"different"))
++    clock, started = operation_clock()
+     with pytest.raises(AttestOutputError, match="attested answer differs"):
+         result_from_output(
+             call_request(model_id="gpt-5.2"),
+             value,
+             _ok_stream().encode(),
+             b"",
+-            ManualClock(STARTED_NS + 4_000_000_000),
++            clock,
++            operation_start=started,
+         )
+ 
+ 
+@@ -80,9 +96,14 @@ def test_an_unattested_answer_of_an_attested_kind_is_never_ok(kind: CallKind) ->
+     # attestd replies attested=false when its extractor finds no answer (any provider
+     # without an extractor, or a refused claude init): P78-2 D3 refuses INVALID_OUTPUT.
+     value = dataclasses.replace(output(kind), attested=False, answer_sha256=None)
+-    clock = ManualClock(STARTED_NS + 4_000_000_000)
++    clock, started = operation_clock()
+     result = result_from_output(
+-        call_request(model_id="gpt-5.2"), value, _ok_stream().encode(), b"", clock
++        call_request(model_id="gpt-5.2"),
++        value,
++        _ok_stream().encode(),
++        b"",
++        clock,
++        operation_start=started,
+     )
+     assert result.outcome is CallOutcome.ABSTAIN
+     assert result.reason is BrainReason.INVALID_OUTPUT
+@@ -98,12 +119,14 @@ def test_an_unattested_answer_of_an_attested_kind_is_never_ok(kind: CallKind) ->
+ 
+ @pytest.mark.parametrize("kind", list(CallKind))
+ def test_a_genuinely_attested_answer_of_an_attested_kind_stays_ok(kind: CallKind) -> None:
++    clock, started = operation_clock()
+     result = result_from_output(
+         call_request(model_id="gpt-5.2"),
+         output(kind),
+         _ok_stream().encode(),
+         b"",
+-        ManualClock(STARTED_NS + 4_000_000_000),
++        clock,
++        operation_start=started,
+     )
+     assert result.outcome is CallOutcome.OK
+     assert result.reason is None
+@@ -112,6 +135,7 @@ def test_a_genuinely_attested_answer_of_an_attested_kind_stays_ok(kind: CallKind
+ 
+ 
+ def test_an_unattested_failed_attested_kind_keeps_its_own_reason() -> None:
++    clock, started = operation_clock()
+     value = dataclasses.replace(
+         output(CallKind.RISK),
+         attested=False,
+@@ -125,7 +149,8 @@ def test_an_unattested_failed_attested_kind_keeps_its_own_reason() -> None:
+         value,
+         _ok_stream().encode(),
+         b"",
+-        ManualClock(STARTED_NS + 4_000_000_000),
++        clock,
++        operation_start=started,
+     )
+     assert result.outcome is CallOutcome.ABSTAIN
+     assert result.reason is BrainReason.CANCELLED
+@@ -134,33 +159,40 @@ def test_an_unattested_failed_attested_kind_keeps_its_own_reason() -> None:
+ 
+ 
+ def test_section_digest_and_time_are_checked_before_classification() -> None:
++    clock, started = operation_clock()
+     with pytest.raises(AttestOutputError, match="digest differs"):
+         result_from_output(
+             call_request(model_id="gpt-5.2"),
+             output(),
+             b"wrong",
+             b"",
+-            ManualClock(STARTED_NS + 4_000_000_000),
++            clock,
++            operation_start=started,
+         )
+-    with pytest.raises(AttestOutputError, match="later than"):
++    # Actual receipt UTC is now below the original observed caller start.
++    clock.step_utc_ns(started.host_utc_ns - clock.now_utc_ns() - 1)
++    with pytest.raises(AttestOutputError, match="clock chronology"):
+         result_from_output(
+             call_request(model_id="gpt-5.2"),
+             output(),
+             _ok_stream().encode(),
+             b"",
+-            ManualClock(STARTED_NS),
++            clock,
++            operation_start=started,
+         )
+ 
+ 
+ @pytest.mark.parametrize("kind", [RunKind.STATUS, RunKind.VERSION])
+ def test_status_and_version_have_no_fabricated_call_result(kind: RunKind) -> None:
++    clock, started = operation_clock()
+     with pytest.raises(AttestOutputError, match="result mapping"):
+         result_from_output(
+             call_request(model_id="gpt-5.2"),
+             output(kind),
+             _ok_stream().encode(),
+             b"",
+-            ManualClock(STARTED_NS + 4_000_000_000),
++            clock,
++            operation_start=started,
+         )
+ 
+ 
+diff --git a/tests/unit/brain/test_work_native_codec.py b/tests/unit/brain/test_work_native_codec.py
+index 38ab3617eb..20aa8e186a 100644
+--- a/tests/unit/brain/test_work_native_codec.py
++++ b/tests/unit/brain/test_work_native_codec.py
+@@ -15,6 +15,7 @@ from pydantic import ValidationError
+ from tests.safebox.attestd.test_slots import profiles
+ from tests.unit.brain import pack_builders as packs
+ from tests.unit.brain import record_builders as records
++from tests.unit.brain.test_attest_result import operation_clock
+ from tests.unit.brain.test_attest_result import output as codex_output
+ from tests.unit.brain.test_cli_parsers_codex import ANSWER, _ok_stream
+ from tests.unit.brain.test_wire import STARTED_NS, call_request
+@@ -57,7 +58,7 @@ from trader_domain.brain_wire import (
+ )
+ from trader_domain.brain_work import WorkDefinitionV1, WorkItemV1, WorkScopeV1, work_id_of
+ from trader_domain.canonical_json import canonical_bytes, canonical_sha256
+-from trader_domain.clock import NS_PER_S, ManualClock
++from trader_domain.clock import NS_PER_S
+ from trader_harness.supervisor.attest_client import encode_call_payload
+ from trader_harness.supervisor.attest_output import AttestOutputError, RunKind, digest
+ from trader_harness.supervisor.attest_result import result_from_output
+@@ -215,9 +216,15 @@ def test_work_verified_output_uses_one_existing_parser_and_actual_executed_conte
+         role=actual.request.role.value,
+         schema_sha256=actual.context.schema_sha256,
+     )
+-    clock = ManualClock(observed.t_end_ns)
++    clock, started = operation_clock()
+     result = result_from_output(
+-        actual.request, observed, stream, b"", clock, executed_metadata=actual.context
++        actual.request,
++        observed,
++        stream,
++        b"",
++        clock,
++        executed_metadata=actual.context,
++        operation_start=started,
+     )
+     assert isinstance(result, WorkCallResultV2)
+     assert result.request_id == actual.request.request_id
+@@ -242,10 +249,16 @@ def test_work_verified_output_uses_one_existing_parser_and_actual_executed_conte
+         )
+     assert invalid_id.value.errors()[0]["loc"] == ("request_id",)
+     with pytest.raises(AttestOutputError, match="WORK output"):
+-        result_from_output(actual.request, observed, stream, b"", clock)
++        result_from_output(actual.request, observed, stream, b"", clock, operation_start=started)
+     with pytest.raises(AttestOutputError, match="digest differs"):
+         result_from_output(
+-            actual.request, observed, b"changed", b"", clock, executed_metadata=actual.context
++            actual.request,
++            observed,
++            b"changed",
++            b"",
++            clock,
++            executed_metadata=actual.context,
++            operation_start=started,
+         )
+     changed = InvocationMetadataV2.model_validate(
+         {
+@@ -256,7 +269,15 @@ def test_work_verified_output_uses_one_existing_parser_and_actual_executed_conte
+         strict=True,
+     )
+     with pytest.raises(AttestOutputError, match="WORK output"):
+-        result_from_output(actual.request, observed, stream, b"", clock, executed_metadata=changed)
++        result_from_output(
++            actual.request,
++            observed,
++            stream,
++            b"",
++            clock,
++            executed_metadata=changed,
++            operation_start=started,
++        )
+ 
+ 
+ @pytest.mark.parametrize("direction", ["forward", "backward"])

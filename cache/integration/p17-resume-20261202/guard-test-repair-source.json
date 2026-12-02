@@ -1,0 +1,48 @@
+{
+  "baseline": "df261915a9ff959464ffad58716883c30f7a29e9",
+  "checks": {
+    "ruff": "PASS6",
+    "format": "PASS6",
+    "mypy": "PASS4+PASS2",
+    "compile": "PASS6",
+    "runtime": "UNRUN"
+  },
+  "files": {
+    "tests/safebox/attestd/test_export_owner.py": {
+      "before_git_blob": "0e425edca9b3a2c828ac7d6352dca14b3e0dc443",
+      "after_worktree_sha256": "3657bc72f98c3983233a64059e2691a8d8eb0bae393979a4c8d3b59c3c5c9e38"
+    },
+    "tests/unit/deploy/test_brain_cli_install.py": {
+      "before_git_blob": "115752652cf85af11f3bb5cb6239377c7e65f3f5",
+      "after_worktree_sha256": "80217be21a76acb952ff8e1cae8c4482885a29e93b36f52e2d8a7a892fcd9a1a"
+    },
+    "tests/unit/deploy/test_brain_worker_parent_death.py": {
+      "before_git_blob": "944ddb00ff24169a93309477faeca0dd243b05d7",
+      "after_worktree_sha256": "9c9e670d527976bb3626f3a1c8e3b233333d01317d050830a389d4a435babfa9"
+    },
+    "tests/unit/scaffold/test_linux_si9_root_control.py": {
+      "before_git_blob": "263b92b79207130136fe7bde19ab5e7bb7830f7f",
+      "after_worktree_sha256": "158ef6303c8d7f561b4061078bf858b25460f24f9e09694cf49f6569c0cfc555"
+    },
+    "tests/unit/scaffold/test_linux_gate_precondition.py": {
+      "before_git_blob": "7de4deb706ddb8421b8268e2f20c3a8a0c64bbc5",
+      "after_worktree_sha256": "2d17746dab5c65aaf7ae5893fc4e762b039f65830724f9c903c7d89ff739f166"
+    },
+    "tests/unit/scaffold/test_p6_role_lock_preflight.py": {
+      "before_git_blob": "d7b9725b34f9c92647df5261a8ed968846e73910",
+      "after_worktree_sha256": "0cfae8cd75ea916385150889d7958d4bb8a967e51148ef4d015359494c456311"
+    }
+  },
+  "kind": "P17 bounded test-only measured guard repair; source/static only",
+  "rca": {
+    "exception_notes": "pytest.raises(match='^FIXED$') also searches __notes__, so a legitimate cleanup note could reject the exact primary error. Replaced46 anchored checks: CliInstallError36 use one exact-class helper asserting original .code and .args; ExportOwnerError5, ControlError4 and original lost-birth RuntimeError1 assert exact .args. Existing residue/primary identity/descriptor/cleanup/effect oracles remain.",
+    "bounds": "Actual production precondition census limit4096 and record limit8192 were read; three expected length comparisons now use independent literals rather than subject constants. External OS/capacity validation remains unchanged.",
+    "owned_child": "Measured first preflight captured subprocess.run(timeout) could drain inherited pipes beyond its deadline. Reused original tests.support.owned_subprocess.run_owned private-file/owned-session/pidfd lifetime, same FUNCTIONAL_JOURNAL_WAIT_MS horizon + check_returncode. Generated child is still compiled before launch; actual flock and record nonmutation assertions remain. Separate interactive Popen fixture unchanged."
+  },
+  "limits": [
+    "No runtime/tests/children/Linux/SSH/jobs executed.",
+    "No production/shared-helper/Git stage/commit/sync changes.",
+    "This is not whole pre-gate or native qualification; frozen DCE remains unchanged."
+  ]
+}
+

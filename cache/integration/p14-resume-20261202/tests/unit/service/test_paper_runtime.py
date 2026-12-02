@@ -1102,12 +1102,15 @@ def test_store_open_runtime_retains_original_public_result_and_one_startup(tmp_p
             try:
                 with pytest.raises(RuntimeError, match="ORIGINAL_STARTUP_NOT_OBSERVED"):
                     runtime.require_configuration_store()
+                with pytest.raises(RuntimeError, match="ORIGINAL_STARTUP_NOT_OBSERVED"):
+                    runtime.require_learning_source()
                 left, right = await asyncio.gather(_started(runtime), _started(runtime))
                 assert left is right
                 assert runtime.require_configuration_store() is store
                 paper = runtime._paper
                 assert type(paper) is PaperRepository
                 assert runtime._opened_paper is paper
+                assert runtime.require_learning_source() is paper
                 assert left._store._source is paper
                 assert left._store._writer is paper.owner
                 assert paper.owner.clock is store.clock
@@ -1133,6 +1136,8 @@ def test_store_open_runtime_retains_original_public_result_and_one_startup(tmp_p
             assert not paper.owner.closed
             with pytest.raises(RuntimeError, match="LIFETIME_CHANGED"):
                 runtime.require_configuration_store()
+            with pytest.raises(RuntimeError, match="LIFETIME_CHANGED"):
+                runtime.require_learning_source()
 
         asyncio.run(scenario())
 
@@ -1147,6 +1152,8 @@ def test_legacy_direct_paper_runtime_requires_an_opened_configuration_store(tmp_
                 await _started(runtime)
                 with pytest.raises(RuntimeError, match="ORIGINAL_STORE_RESULT_REQUIRED"):
                     runtime.require_configuration_store()
+                with pytest.raises(RuntimeError, match="ORIGINAL_STORE_RESULT_REQUIRED"):
+                    runtime.require_learning_source()
                 assert runtime._store is None
                 assert runtime._opened_paper is None
             finally:

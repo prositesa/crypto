@@ -1,0 +1,56 @@
+diff --git a/src/trader/sys/power/power_start.py b/src/trader/sys/power/power_start.py
+index ff29236e20..59204bead2 100644
+--- a/src/trader/sys/power/power_start.py
++++ b/src/trader/sys/power/power_start.py
+@@ -465,14 +465,17 @@ class PowerStart:
+         """This start's evidence once ``begin`` returned, else ``None``."""
+         return self._evidence
+ 
+-    def begin(self) -> PowerStartEvidence:
+-        """Read the start stamps once from the injected clock pair and run ``power_start``."""
++    def begin(self, *, start: StartStamps | None = None) -> PowerStartEvidence:
++        """Use the captured start, or read it once from the same injected clock pair."""
+         if self._begun:
+             raise PowerStartError("a power start begins once")
+         self._begun = True
+-        start = StartStamps(
+-            boot_id=self._boot_id, utc_ns=self._clock.utc_ns(), mono_ns=self._clock.mono_ns()
+-        )
++        if start is None:
++            start = StartStamps(
++                boot_id=self._boot_id, utc_ns=self._clock.utc_ns(), mono_ns=self._clock.mono_ns()
++            )
++        if start.boot_id != self._boot_id:
++            raise PowerStartError("captured power start belongs to a different boot")
+         evidence = power_start(
+             alive=self._alive,
+             recorder=self._recorder,
+diff --git a/src/trader/sys/power/runtime.py b/src/trader/sys/power/runtime.py
+index 71d6041b98..9cb04da5bd 100644
+--- a/src/trader/sys/power/runtime.py
++++ b/src/trader/sys/power/runtime.py
+@@ -22,6 +22,7 @@ from trader.sys.power.power_start import (
+     PowerStart,
+     PowerStartError,
+     PowerStartEvidence,
++    StartStamps,
+ )
+ 
+ 
+@@ -36,6 +37,7 @@ class PowerRecords:
+         boot_id: str,
+         clock: PowerClock,
+         precision_s: int,
++        start: StartStamps | None = None,
+     ) -> None:
+         source = AliveSource(directory=directory, owner_uid=owner_uid, reader=read_power_alive)
+         boot = valid_boot_id(boot_id)
+@@ -58,7 +60,7 @@ class PowerRecords:
+                 clock=clock,
+                 precision_s=precision_s,
+             )
+-            self._evidence = self._start.begin()
++            self._evidence = self._start.begin(start=start)
+             self._alive = AliveRecorder(directory)
+         except BaseException as error:
+             failures = self._close_recorders()

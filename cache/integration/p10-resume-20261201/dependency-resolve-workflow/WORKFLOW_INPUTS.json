@@ -1,0 +1,91 @@
+{
+  "status": "CANDIDATE_SOURCE_ONLY_UNADOPTED",
+  "execution": "NONE",
+  "qualification": "BUILD_DATA_ONLY",
+  "live_workflow_unchanged": true,
+  "observed_candidate_head": "1dbd125df5f8cd45e8295003cb8e22cf23417a5b",
+  "inputs": {
+    "qualify.py": {
+      "before_sha256": "2bc349c94e09557e67d52578e017157f73ba6f90d981edc832c419c80cc2863d",
+      "candidate_sha256": "f9232cfcb331145f75a35aef17b68c0b01a1f3f32a522f920690035a1b2f5948",
+      "candidate": ".cache/integration/p10-dependency-resolve-workflow/qualify.py",
+      "patch_sha256": "3e77bcdf34089767cf1c135490bf5a0834c644c639bcaa578534b38335acf352"
+    },
+    "run_with_receipt.py": {
+      "before_sha256": "635ce7ad2ad974bed956a0907785faa24ca7ea89fc74fcbea66f767a41b86530",
+      "candidate_sha256": "7a35e03ac985f96320a50b4b7a26c064caefc110b24398f2f69b6dc2555d4296",
+      "candidate": ".cache/integration/p10-dependency-resolve-workflow/run_with_receipt.py",
+      "patch_sha256": "6b818185001e1089a1085947688567fb44dce34a146d929578fee877a545e99d"
+    }
+  },
+  "source": {
+    "scripts/linux_gate.py": {
+      "before_sha256": "83c60275320fd40823fe02a9924aa0d23ac68d4bd8a4108ba44d09f6346f6929",
+      "candidate_sha256": "62c95e93105b4ee066feee52054d0b318b1dd0e4f6629d1cce5766f1de39e125",
+      "changed_old_definitions": [
+        "RouterJob",
+        "job_document",
+        "_router_job",
+        "router_inner_main",
+        "router_clean_main",
+        "_router_run",
+        "router_main",
+        "_parser",
+        "_dispatch",
+        "_router_job_of",
+        "_loaded_job"
+      ]
+    },
+    "tests/unit/scaffold/test_dependency_resolve.py": {
+      "candidate_sha256": "90544511466bf64d2523d2f8b8b04928ea68bf0c91e7ac83a249032f1f3fd120",
+      "function_nodes": 11,
+      "static_parameter_cases": 20
+    },
+    "scripts/lock.py": {
+      "unchanged_sha256": "30f8a2044e22df1f92b6a513110962ccfe5ee8484daf6ebb33d65889cddd1c00"
+    }
+  },
+  "static": {
+    "source_compile": true,
+    "embedded_child_compile": true,
+    "gate_and_direct_tests_ruff_exit": 0,
+    "gate_and_direct_tests_mypy_exit": 0,
+    "workflow_original_ruff_diagnostics": 296,
+    "workflow_candidate_ruff_diagnostics": 296,
+    "workflow_original_mypy_diagnostics": 33,
+    "workflow_candidate_mypy_diagnostics": 33,
+    "workflow_new_diagnostics_by_function": 0,
+    "workflow_whole_file_green": false,
+    "anyio_original_three_function_asts_unchanged": true,
+    "native_child_inherits_original_group_no_inner_kill": true
+  },
+  "workflow_ast": {
+    "qualify.py": {
+      "changed_old_definitions": [
+        "options",
+        "main"
+      ],
+      "new_definitions": [
+        "dependency_options",
+        "dependency_resolve",
+        "validate_dependency_options"
+      ]
+    },
+    "run_with_receipt.py": {
+      "changed_old_definitions": [
+        "run_receipted"
+      ],
+      "new_definitions": [
+        "dependency_build_args",
+        "dependency_build_binding",
+        "dependency_build_summary",
+        "dependency_build_terminal"
+      ]
+    }
+  },
+  "next": [
+    "Independent controller review and official Linux x86 C0 before workflow adoption",
+    "P6 qualified test5 selector, exact image identity, target lock and allocation before native build",
+    "Both actual architecture JSON outputs then original offline lock.py merge and verify; no install or pytest qualification"
+  ]
+}

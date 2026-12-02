@@ -1,0 +1,79 @@
+[
+  {
+    "label": "2357",
+    "base_commit": "23579760c1b4cd70b573f39a570b114ecd0ab426",
+    "patches": [
+      "p6-safebox-postexec-local-ffi-2357-source.patch",
+      "p6-safebox-postexec-local-ffi-2357-pins.patch"
+    ],
+    "source_paths": [
+      "src/trader_safebox/bootstrap.py",
+      "src/trader_safebox/attestd/runtime.py",
+      "src/trader_safebox/process_guard.py",
+      "tests/security/test_safebox_process_guard.py",
+      "tests/safebox/frozen/test_boundary.py"
+    ],
+    "source_sha256": {
+      "src/trader_safebox/bootstrap.py": "d66557d5cb889323f409a57cd1afc3f940a90d4b366b9803c6e1c60b083f5ed9",
+      "src/trader_safebox/attestd/runtime.py": "24a40b07c5d320b439e9956f747fd7e9dc327278c3a957c25c51b2d153da0736",
+      "src/trader_safebox/process_guard.py": "3dff8a9b4aa785d7eace141aeebc0d3780278ceea960436908c09531614282f3",
+      "tests/security/test_safebox_process_guard.py": "84fc57f31b8020cb97661e748b0e7895fe61959f85f0fe0b27f0b350e64d264f",
+      "tests/safebox/frozen/test_boundary.py": "984ad627a4146405043dc78859a574232fcaec5cca1fa248e17734b5bfa51d6f"
+    },
+    "manifest_sha256": "d74722e9a0b00c17f9ed0c5e97ccc588be98ec00e8210a9eec5d821155506150",
+    "composed_apply_check": {
+      "exit_code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "label": "9949",
+    "base_commit": "994965f09655a9ee4dff3dd381f8c275c4733f70",
+    "patches": [
+      "p6-safebox-postexec-local-ffi-9949-source.patch",
+      "p6-safebox-postexec-local-ffi-9949-pins.patch"
+    ],
+    "source_paths": [
+      "src/trader_safebox/bootstrap.py",
+      "src/trader_safebox/attestd/runtime.py",
+      "src/trader_safebox/process_guard.py",
+      "tests/security/test_safebox_process_guard.py",
+      "tests/safebox/frozen/test_boundary.py"
+    ],
+    "source_sha256": {
+      "src/trader_safebox/bootstrap.py": "0f39ce91640f34a6fd4e38d07206cd194587324f5c94bc8b473d10902e04a366",
+      "src/trader_safebox/attestd/runtime.py": "24a40b07c5d320b439e9956f747fd7e9dc327278c3a957c25c51b2d153da0736",
+      "src/trader_safebox/process_guard.py": "3dff8a9b4aa785d7eace141aeebc0d3780278ceea960436908c09531614282f3",
+      "tests/security/test_safebox_process_guard.py": "84fc57f31b8020cb97661e748b0e7895fe61959f85f0fe0b27f0b350e64d264f",
+      "tests/safebox/frozen/test_boundary.py": "984ad627a4146405043dc78859a574232fcaec5cca1fa248e17734b5bfa51d6f"
+    },
+    "manifest_sha256": "69a54b7f0a85ad128559e23d19b82360391aed0a337cdad7a7800928f3a95690",
+    "composed_apply_check": {
+      "exit_code": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "label": "port763",
+    "base_commit": "763a1129a0de974d8af103211a7c96546ab0a2b1",
+    "patches": [
+      "p6-safebox-postexec-local-ffi-port763-source.patch",
+      "p6-safebox-postexec-local-ffi-port763-pins.patch"
+    ],
+    "source_paths": [
+      "src/trader_safebox/process_guard.py",
+      "tests/security/test_safebox_process_guard.py",
+      "tests/safebox/frozen/test_boundary.py"
+    ],
+    "source_sha256": {
+      "src/trader_safebox/process_guard.py": "3dff8a9b4aa785d7eace141aeebc0d3780278ceea960436908c09531614282f3",
+      "tests/security/test_safebox_process_guard.py": "84fc57f31b8020cb97661e748b0e7895fe61959f85f0fe0b27f0b350e64d264f",
+      "tests/safebox/frozen/test_boundary.py": "984ad627a4146405043dc78859a574232fcaec5cca1fa248e17734b5bfa51d6f"
+    },
+    "manifest_sha256": "69a54b7f0a85ad128559e23d19b82360391aed0a337cdad7a7800928f3a95690",
+    "composed_apply_check": {
+      "exit_code": 0,
+      "stderr": ""
+    }
+  }
+]

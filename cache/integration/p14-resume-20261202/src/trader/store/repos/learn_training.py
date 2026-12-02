@@ -15,8 +15,12 @@ from trader.store.migrate import require_full
 from trader.store.repos.base import RepositoryConflictError, RepositoryError, outbox_pending
 from trader_domain.brain_autopsy import AutopsyExampleRef, AutopsyStorePass1Ref
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.learn_autopsy import AutopsyJob, AutopsyStage, Pass1Input
-from trader_domain.learn_observations import PaperObservationPage, project_paper_observation
+from trader_domain.learn_autopsy import AutopsyJob, AutopsyReview, AutopsyStage, Pass1Input
+from trader_domain.learn_observations import (
+    PaperObservation,
+    PaperObservationPage,
+    project_paper_observation,
+)
 from trader_domain.learn_records import TrainingExample
 from trader_domain.risk_intent import RiskBook
 
@@ -62,6 +66,17 @@ def _revision(value: int) -> int:
     if type(value) is not int or value < 0:
         raise RepositoryError("LEARN_REVISION_REFUSED")
     return value
+
+
+def _page_cut(
+    book: RiskBook, as_of_ns: int, limit: int, after_id: str, highwater: int | None
+) -> None:
+    if book is not RiskBook.PAPER or type(as_of_ns) is not int or as_of_ns < 0:
+        raise RepositoryError("TRAINING_BOOK_OR_CUT_REFUSED")
+    if type(limit) is not int or not 1 <= limit <= _MAX_BATCH or type(after_id) is not str:
+        raise RepositoryError("TRAINING_BATCH_REFUSED")
+    if highwater is not None and (type(highwater) is not int or highwater < 0):
+        raise RepositoryError("TRAINING_AUDIT_HIGHWATER_REFUSED")
 
 
 @dataclass(frozen=True, slots=True)
@@ -212,7 +227,15 @@ class LearnTrainingRepository:
 
         return self.owner.call(write)
 
-    def _training(self, writer: WriterConnection, example_id: str) -> StoredTraining | None:
+    def _training(
+        self,
+        writer: WriterConnection,
+        example_id: str,
+        *,
+        abort_check: Callable[[], None] | None = None,
+    ) -> StoredTraining | None:
+        check = writer.check_read_budget if abort_check is None else abort_check
+        check()
         rows = writer.query(
             "SELECT example_json,source_event_id,source_sha256,source_json,quality_json,"
             "exclusions_json,recorded_ns,closed_utc_ns,audit_seq FROM training_example "
@@ -234,10 +257,11 @@ class LearnTrainingRepository:
         if type(recorded) is not int or type(closed) is not int or type(sequence) is not int:
             raise AuditIntegrityError("TRAINING_ROW_INVALID")
         example = TrainingExample.from_bytes(body.encode("ascii"))
+        check()
         exclusions = loads_strict(reasons.encode("ascii"))
         if not isinstance(exclusions, list) or any(type(v) is not str for v in exclusions):
             raise AuditIntegrityError("TRAINING_EXCLUSIONS_INVALID")
-        audit = AuditLog(writer, self.clock).payload(sequence)
+        audit = AuditLog(writer, self.clock, abort_check=check).payload(sequence)
         expected = {
             "example": loads_strict(body.encode("ascii")),
             "source_event_id": event_id,
@@ -253,6 +277,7 @@ class LearnTrainingRepository:
             or hashlib.sha256(source.encode("ascii")).hexdigest() != digest
         ):
             raise AuditIntegrityError("TRAINING_ORIGINAL_AUDIT_MISMATCH")
+        check()
         return StoredTraining(
             example,
             event_id,
@@ -313,6 +338,7 @@ class LearnTrainingRepository:
         *,
         book: RiskBook,
         as_of_ns: int,
+        deadline_ns: int,
         after_id: str = "",
         limit: int = 100,
         training_audit_highwater: int | None = None,
@@ -320,21 +346,23 @@ class LearnTrainingRepository:
         """Read original rows before filtering, at one training-table audit highwater.
 
         ``has_more`` describes this bounded raw query, never full market history or
-        current PAPER quality. Reuse both the returned as-of and highwater on resume.
+        current PAPER quality. Reuse the original deadline, as-of and highwater on resume.
         """
-        if book is not RiskBook.PAPER or type(as_of_ns) is not int or as_of_ns < 0:
-            raise RepositoryError("TRAINING_BOOK_OR_CUT_REFUSED")
-        if type(limit) is not int or not 1 <= limit <= _MAX_BATCH or type(after_id) is not str:
-            raise RepositoryError("TRAINING_BATCH_REFUSED")
-        if training_audit_highwater is not None and (
-            type(training_audit_highwater) is not int or training_audit_highwater < 0
-        ):
-            raise RepositoryError("TRAINING_AUDIT_HIGHWATER_REFUSED")
+        _page_cut(book, as_of_ns, limit, after_id, training_audit_highwater)
+        self._deadline(deadline_ns)
 
-        def read(writer: WriterConnection) -> StoredTrainingPage:
+        def bounded(writer: WriterConnection) -> StoredTrainingPage:
             if writer.transaction_active:
                 raise RepositoryError("TRAINING_COMMITTED_PAGE_REQUIRED")
-            AuditLog(writer, self.clock).verify_new()
+
+            def check() -> None:
+                self._deadline(deadline_ns)
+
+            with writer.read_budget(check):
+                return read(writer, check)
+
+        def read(writer: WriterConnection, check: Callable[[], None]) -> StoredTrainingPage:
+            AuditLog(writer, self.clock, abort_check=check).verify_new()
             highwater = training_audit_highwater
             if highwater is None:
                 observed = writer.query(
@@ -353,9 +381,10 @@ class LearnTrainingRepository:
             selected = rows[:limit]
             result: list[StoredTraining] = []
             for (example_id,) in selected:
+                check()
                 if type(example_id) is not str:
                     raise AuditIntegrityError("TRAINING_ROW_INVALID")
-                value = self._training(writer, example_id)
+                value = self._training(writer, example_id, abort_check=check)
                 if value is None:
                     raise AuditIntegrityError("TRAINING_ORIGINAL_ROW_MISSING")
                 result.append(value)
@@ -368,13 +397,14 @@ class LearnTrainingRepository:
                 training_audit_highwater=highwater,
             )
 
-        return self.owner.call(read)
+        return self.owner.call(bounded)
 
     def paper_observations_page_as_of(
         self,
         *,
         book: RiskBook,
         as_of_ns: int,
+        deadline_ns: int,
         after_id: str = "",
         limit: int = 100,
         training_audit_highwater: int | None = None,
@@ -383,12 +413,14 @@ class LearnTrainingRepository:
         page = self.training_page_as_of(
             book=book,
             as_of_ns=as_of_ns,
+            deadline_ns=deadline_ns,
             after_id=after_id,
             limit=limit,
             training_audit_highwater=training_audit_highwater,
         )
         observations = []
         for row in page.rows:
+            self._deadline(deadline_ns)
             value = project_paper_observation(
                 row.example,
                 source_event_id=row.source_event_id,
@@ -401,6 +433,7 @@ class LearnTrainingRepository:
             )
             if value is not None:
                 observations.append(value)
+        self._deadline(deadline_ns)
         return PaperObservationPage(
             observations=tuple(observations),
             next_cursor=page.next_cursor,
@@ -409,6 +442,101 @@ class LearnTrainingRepository:
             as_of_ns=page.as_of_ns,
             training_audit_highwater=page.training_audit_highwater,
         )
+
+    def memory_sources_pending(
+        self, writer: WriterConnection, snapshot_json: bytes, *, deadline_ns: int
+    ) -> None:
+        """Bind memory sources in the caller's original Core FULL and read lease.
+
+        This checks immutable Core originals. Current PAPER quality remains an
+        independent physical read by the producer and again before prompt use.
+        No transaction, job, clock horizon or source publication is created here.
+        """
+        self._deadline(deadline_ns)
+        if not self.owner.audit_connection_is_owned(writer) or not writer.transaction_active:
+            raise RepositoryError("MEMORY_ORIGINAL_CORE_TRANSACTION_REQUIRED")
+        if writer._active_read_budget() is None:  # noqa: SLF001 -- Store-owned pending read preserves its caller's physical lease.
+            raise RepositoryError("MEMORY_ORIGINAL_READ_BUDGET_REQUIRED")
+        writer.check_read_budget()
+        document = loads_strict(snapshot_json)
+        if not isinstance(document, dict):
+            raise RepositoryError("MEMORY_SNAPSHOT_DOCUMENT_REQUIRED")
+        sources, cut = document.get("sources"), document.get("cut")
+        if not isinstance(sources, list) or not isinstance(cut, dict):
+            raise RepositoryError("MEMORY_SOURCE_CUT_REQUIRED")
+        as_of, highwater = cut.get("as_of_ns"), cut.get("training_audit_highwater")
+        if type(as_of) is not int or type(highwater) is not int or min(as_of, highwater) < 0:
+            raise RepositoryError("MEMORY_SOURCE_CUT_REFUSED")
+        seen: set[str] = set()
+        for item in sources:
+            self._deadline(deadline_ns)
+            writer.check_read_budget()
+            if not isinstance(item, dict):
+                raise RepositoryError("MEMORY_ORIGINAL_SOURCE_REQUIRED")
+            reference = AutopsyExampleRef.from_bytes(canonical_bytes(item.get("example_ref")))
+            if reference.example_id in seen:
+                raise RepositoryError("MEMORY_SOURCE_DUPLICATE")
+            seen.add(reference.example_id)
+            original = self._training(writer, reference.example_id)
+            if original is None or reference != AutopsyExampleRef.of(original.example):
+                raise RepositoryError("MEMORY_ORIGINAL_EXAMPLE_CHANGED")
+            projected = project_paper_observation(
+                original.example,
+                source_event_id=original.source_event_id,
+                source_sha256=original.source_sha256,
+                recorded_ns=original.recorded_ns,
+                closed_utc_ns=original.closed_utc_ns,
+                quality_json=original.quality_json,
+                exclusions=original.exclusions,
+                as_of_ns=as_of,
+            )
+            observation = PaperObservation.from_bytes(canonical_bytes(item.get("observation")))
+            if projected is None or observation != projected:
+                raise RepositoryError("MEMORY_ORIGINAL_OBSERVATION_CHANGED")
+            sequence = writer.query(
+                "SELECT audit_seq FROM training_example WHERE example_id=?",
+                (reference.example_id,),
+            )[0][0]
+            if type(sequence) is not int or sequence > highwater:
+                raise RepositoryError("MEMORY_SOURCE_AFTER_TRAINING_CUT")
+            self._memory_autopsy_pending(writer, original, item)
+            self._deadline(deadline_ns)
+            writer.check_read_budget()
+
+    def _memory_autopsy_pending(
+        self, writer: WriterConnection, original: StoredTraining, item: dict[str, object]
+    ) -> None:
+        example_id = original.example.example_id
+        checkpoint = self._autopsy_capture(writer, example_id)
+        raw = None if checkpoint is None else checkpoint[1]
+        digest = None if raw is None else hashlib.sha256(raw).hexdigest()
+        if item.get("checkpoint_sha256") != digest:
+            raise RepositoryConflictError("MEMORY_AUTOPSY_CHECKPOINT_CHANGED")
+        review_hash = item.get("review_sha256")
+        if review_hash is not None:
+            progress = None if raw is None else loads_strict(raw)
+            if not isinstance(progress, dict):
+                raise RepositoryError("MEMORY_ORIGINAL_REVIEW_REQUIRED")
+            review = AutopsyReview.from_bytes(canonical_bytes(progress.get("record")))
+            if review.digest() != review_hash:
+                raise RepositoryError("MEMORY_ORIGINAL_REVIEW_CHANGED")
+        pass1 = item.get("pass1_ref")
+        if pass1 is not None:
+            reference = AutopsyStorePass1Ref.from_bytes(canonical_bytes(pass1))
+            rows = writer.query(
+                "SELECT revision,progress_json,audit_seq FROM learn_autopsy_checkpoint "
+                "WHERE example_id=? AND revision=?",
+                (example_id, reference.checkpoint_revision),
+            )
+            actual = (
+                None
+                if not rows
+                else self._autopsy_pass1_reference(
+                    writer, original, rows[0], reference.pass1_record_sha256
+                )
+            )
+            if actual != reference:
+                raise RepositoryError("MEMORY_ORIGINAL_PASS1_CHANGED")
 
     def _gate_state(
         self,
@@ -504,6 +632,41 @@ class LearnTrainingRepository:
         epoch_json: bytes,
         result_json: bytes,
     ) -> bytes:
+        def write(writer: WriterConnection) -> bytes:
+            require_full(writer)
+            with writer.transaction():
+                return self.gate_commit_pending(
+                    writer,
+                    operation_id=operation_id,
+                    request_sha256=request_sha256,
+                    run_id=run_id,
+                    expected_run_revision=expected_run_revision,
+                    run_json=run_json,
+                    epoch_key=epoch_key,
+                    expected_epoch_revision=expected_epoch_revision,
+                    epoch_json=epoch_json,
+                    result_json=result_json,
+                )
+
+        return self.owner.call(write)
+
+    def gate_commit_pending(  # noqa: PLR0913 -- Same CAS implementation inside the caller's original FULL.
+        self,
+        writer: WriterConnection,
+        *,
+        operation_id: str,
+        request_sha256: str,
+        run_id: str,
+        expected_run_revision: int,
+        run_json: bytes,
+        epoch_key: str,
+        expected_epoch_revision: int,
+        epoch_json: bytes,
+        result_json: bytes,
+    ) -> bytes:
+        require_full(writer)
+        if not self.owner.audit_connection_is_owned(writer) or not writer.transaction_active:
+            raise RepositoryError("LEARN_GATE_OWNED_TRANSACTION_REQUIRED")
         for value in (operation_id, run_id, epoch_key):
             _text(value)
         _digest(request_sha256)
@@ -511,64 +674,50 @@ class LearnTrainingRepository:
         _revision(expected_epoch_revision)
         run_body, epoch_body, result_body = _json(run_json), _json(epoch_json), _json(result_json)
 
-        def write(writer: WriterConnection) -> bytes:
-            require_full(writer)
-            with writer.transaction():
-                AuditLog(writer, self.clock).verify_new()
-                prior = self._gate_operation(writer, operation_id)
-                if prior is not None:
-                    if prior[0] != request_sha256:
-                        raise RepositoryConflictError("LEARN_GATE_OPERATION_CONFLICT")
-                    return prior[1]
-                run = self._gate_state(writer, run_id, epoch=False)
-                epoch = self._gate_state(writer, epoch_key, epoch=True)
-                if (0 if run is None else run[0]) != expected_run_revision or (
-                    0 if epoch is None else epoch[0]
-                ) != expected_epoch_revision:
-                    raise RepositoryConflictError("LEARN_GATE_CAS_LOST")
-                rr, er = expected_run_revision + 1, expected_epoch_revision + 1
-                payload = {
-                    "operation_id": operation_id,
-                    "request_sha256": request_sha256,
-                    "run_id": run_id,
-                    "run_revision": rr,
-                    "run": loads_strict(run_json),
-                    "epoch_key": epoch_key,
-                    "epoch_revision": er,
-                    "epoch": loads_strict(epoch_json),
-                    "result": loads_strict(result_json),
-                }
-                audit = AuditLog(writer, self.clock).append_pending(
-                    "LEARN_GATE_COMMITTED",
-                    payload,
-                    _CONTEXT,
-                )
-                writer.execute(
-                    "INSERT INTO learn_gate_state(run_id,revision,state_json,audit_seq)"
-                    " VALUES(?,?,?,?)",
-                    (run_id, rr, run_body, audit.sequence),
-                )
-                writer.execute(
-                    "INSERT INTO learn_gate_epoch(epoch_key,revision,state_json,audit_seq)"
-                    " VALUES(?,?,?,?)",
-                    (epoch_key, er, epoch_body, audit.sequence),
-                )
-                writer.execute(
-                    "INSERT INTO learn_gate_operation(operation_id,request_sha256,result_json,"
-                    "audit_seq) VALUES(?,?,?,?)",
-                    (operation_id, request_sha256, result_body, audit.sequence),
-                )
-                outbox_pending(
-                    writer,
-                    self.clock,
-                    _CONTEXT,
-                    "LEARN_GATE_COMMITTED",
-                    payload,
-                    audit.sequence,
-                )
-                return result_json
-
-        return self.owner.call(write)
+        AuditLog(writer, self.clock).verify_new()
+        prior = self._gate_operation(writer, operation_id)
+        if prior is not None:
+            if prior[0] != request_sha256:
+                raise RepositoryConflictError("LEARN_GATE_OPERATION_CONFLICT")
+            return prior[1]
+        run = self._gate_state(writer, run_id, epoch=False)
+        epoch = self._gate_state(writer, epoch_key, epoch=True)
+        if (0 if run is None else run[0]) != expected_run_revision or (
+            0 if epoch is None else epoch[0]
+        ) != expected_epoch_revision:
+            raise RepositoryConflictError("LEARN_GATE_CAS_LOST")
+        rr, er = expected_run_revision + 1, expected_epoch_revision + 1
+        payload = {
+            "operation_id": operation_id,
+            "request_sha256": request_sha256,
+            "run_id": run_id,
+            "run_revision": rr,
+            "run": loads_strict(run_json),
+            "epoch_key": epoch_key,
+            "epoch_revision": er,
+            "epoch": loads_strict(epoch_json),
+            "result": loads_strict(result_json),
+        }
+        audit = AuditLog(writer, self.clock).append_pending(
+            "LEARN_GATE_COMMITTED", payload, _CONTEXT
+        )
+        writer.execute(
+            "INSERT INTO learn_gate_state(run_id,revision,state_json,audit_seq) VALUES(?,?,?,?)",
+            (run_id, rr, run_body, audit.sequence),
+        )
+        writer.execute(
+            "INSERT INTO learn_gate_epoch(epoch_key,revision,state_json,audit_seq) VALUES(?,?,?,?)",
+            (epoch_key, er, epoch_body, audit.sequence),
+        )
+        writer.execute(
+            "INSERT INTO learn_gate_operation(operation_id,request_sha256,result_json,audit_seq)"
+            " VALUES(?,?,?,?)",
+            (operation_id, request_sha256, result_body, audit.sequence),
+        )
+        outbox_pending(
+            writer, self.clock, _CONTEXT, "LEARN_GATE_COMMITTED", payload, audit.sequence
+        )
+        return result_json
 
     def gate_input_pending(self, writer: WriterConnection, input_id: str) -> bytes:
         """Decode the same original input on an already owned FULL writer job."""

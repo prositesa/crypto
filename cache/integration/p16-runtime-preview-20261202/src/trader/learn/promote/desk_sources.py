@@ -16,6 +16,8 @@ if TYPE_CHECKING:
     from decimal import Decimal
 
     from trader.learn.promote.models import (
+        CoreAuditOwnerSource,
+        NativeOwnerSource,
         PolicyEntry,
         PromotionCommand,
         PromotionSnapshot,
@@ -27,6 +29,7 @@ if TYPE_CHECKING:
     from trader_domain.paper_readiness import ReadinessStatus
     from trader_domain.promo_alloc import LossEventFlags
     from trader_domain.promo_stage import MoveFacts, ProbationPolicy, Stage
+    from trader_domain.promotion_approval import ApprovalReceipt
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,11 +51,13 @@ class CurrentOwnerReceipt:
     duration invented by the Desk. Its reference need not occur in historical sources.
     """
 
-    reference: SourceReference
+    source: CoreAuditOwnerSource | NativeOwnerSource
     rechecked_utc_ns: int
     deadline_ns: int
     freshness: Literal["CURRENT", "STALE", "UNKNOWN"]
     source_clock_ref: str | None
+    original_projection_json: str
+    original_projection_sha256: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -77,6 +82,8 @@ class EffectivePolicy:
     The policy owner supplies the native reference/hash. The desk invents no hash recipe.
     The projection must include the effective criteria after every active demotion pin;
     an omitted or stale value cannot be replaced with the request or a default here.
+    min_n_floor is the same owner's current class-C inv.evidence.min_n_floor;
+    it is an independent argument, outside the H-policy maps and demotion pins.
     """
 
     receipt: OwnerReceipt
@@ -86,12 +93,13 @@ class EffectivePolicy:
     producer_policy_ref: str
     producer_policy_sha256: str
     probation: ProbationPolicy | None
+    min_n_floor: int | None
 
 
 @dataclass(frozen=True, slots=True)
 class ForwardMember:
     strategy: RegisteredStrategy
-    paper_reference: SourceReference
+    paper_reference: SourceReference | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -134,6 +142,12 @@ class ForwardStageEvidence:
     stage_assignment_ref: str | None
     stage_entered_utc_ns: int | None
     parallel_paper_basis: ComparisonBasis | None
+    fresh_n_eff: Decimal | None
+    """Original measured-independent count bound to this artifact's ordered rows/window/cut.
+
+    A concrete original-owner adapter must preserve that native measurement association;
+    raw trades, a count from another stage, or request-supplied counts are not substitutes.
+    """
 
 
 @dataclass(frozen=True, slots=True)
@@ -200,6 +214,7 @@ class HumanPromotionApproval:
     current_assessment: ApprovalAssessment
     approved_assessment: ApprovalAssessment
     outcome: Literal["APPROVED", "REFUSED"]
+    native_receipt: ApprovalReceipt
 
 
 @dataclass(frozen=True, slots=True)

@@ -1,0 +1,664 @@
+constant-imported-as-non-constant: Constant `FUNCTIONAL_JOURNAL_WAIT_MS` imported as non-constant `_p9_96_FUNCTIONAL_JOURNAL_WAIT_MS`
+  --> tests\unit\service\paper_v3_fixture.py:32:5
+   |
+31 | from tests.support.journal_wait import (
+32 |     FUNCTIONAL_JOURNAL_WAIT_MS as _p9_96_FUNCTIONAL_JOURNAL_WAIT_MS,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+33 | )
+34 | from tests.unit.brain import pack_builders as _p9_84_packs
+   |
+
+constant-imported-as-non-constant: Constant `P` imported as non-constant `_p9_65_P`
+  --> tests\unit\service\paper_v3_fixture.py:39:42
+   |
+37 | from tests.unit.brain import pack_builders as _p9_184_packs
+38 | from tests.unit.brain import record_builders as _p9_69_old
+39 | from tests.unit.brain.test_budget import P as _p9_65_P
+   |                                          ^^^^^^^^^^^^^
+40 | from tests.unit.brain.test_pool_runtime import snapshots as _p9_100_snapshots
+41 | from tests.unit.brain.test_runtime import TREE as _p9_80_TREE
+   |
+
+constant-imported-as-non-constant: Constant `TREE` imported as non-constant `_p9_80_TREE`
+  --> tests\unit\service\paper_v3_fixture.py:41:43
+   |
+39 | from tests.unit.brain.test_budget import P as _p9_65_P
+40 | from tests.unit.brain.test_pool_runtime import snapshots as _p9_100_snapshots
+41 | from tests.unit.brain.test_runtime import TREE as _p9_80_TREE
+   |                                           ^^^^^^^^^^^^^^^^^^^
+42 | from tests.unit.brain.test_runtime import Channel as _p9_23_LegacyChannel
+43 | from tests.unit.brain.test_runtime import probe as _p9_90_probe
+   |
+
+constant-imported-as-non-constant: Constant `HUMAN` imported as non-constant `_p9_41_HUMAN`
+  --> tests\unit\service\paper_v3_fixture.py:45:39
+   |
+43 | from tests.unit.brain.test_runtime import probe as _p9_90_probe
+44 | from tests.unit.brain.test_runtime import probe as _p9_123_probe
+45 | from tests.unit.config.support import HUMAN as _p9_41_HUMAN
+   |                                       ^^^^^^^^^^^^^^^^^^^^^
+46 | from tests.unit.config.support import HUMAN as _p9_70_HUMAN
+47 | from tests.unit.config.support import row as _p9_35_row
+   |
+
+constant-imported-as-non-constant: Constant `HUMAN` imported as non-constant `_p9_70_HUMAN`
+  --> tests\unit\service\paper_v3_fixture.py:46:39
+   |
+44 | from tests.unit.brain.test_runtime import probe as _p9_123_probe
+45 | from tests.unit.config.support import HUMAN as _p9_41_HUMAN
+46 | from tests.unit.config.support import HUMAN as _p9_70_HUMAN
+   |                                       ^^^^^^^^^^^^^^^^^^^^^
+47 | from tests.unit.config.support import row as _p9_35_row
+48 | from tests.unit.config.support import row as _p9_66_row
+   |
+
+constant-imported-as-non-constant: Constant `MODEL` imported as non-constant `_p9_43_CODEX_MODEL`
+  --> tests\unit\service\paper_v3_fixture.py:52:54
+   |
+50 | from tests.unit.service import brain_status_fixture as _p9_30_status_data
+51 | from tests.unit.service import canary_status_fixture as _p9_71_codex_data
+52 | from tests.unit.service.canary_status_fixture import MODEL as _p9_43_CODEX_MODEL
+   |                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+53 | from tests.unit.service.canary_status_fixture import MODEL as _p9_125_CODEX_MODEL
+54 | from trader.agent.brain.accounts import AccountBook as _p9_137_AccountBook
+   |
+
+constant-imported-as-non-constant: Constant `MODEL` imported as non-constant `_p9_125_CODEX_MODEL`
+  --> tests\unit\service\paper_v3_fixture.py:53:54
+   |
+51 | from tests.unit.service import canary_status_fixture as _p9_71_codex_data
+52 | from tests.unit.service.canary_status_fixture import MODEL as _p9_43_CODEX_MODEL
+53 | from tests.unit.service.canary_status_fixture import MODEL as _p9_125_CODEX_MODEL
+   |                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+54 | from trader.agent.brain.accounts import AccountBook as _p9_137_AccountBook
+55 | from trader.agent.brain.cycle import BrainCycleEngine as _p9_20_BrainCycleEngine
+   |
+
+constant-imported-as-non-constant: Constant `AI_EARLY_CADENCE_S` imported as non-constant `_p9_51_AI_EARLY_CADENCE_S`
+  --> tests\unit\service\paper_v3_fixture.py:68:38
+   |
+66 | from trader.agent.brain.runtime import BrainRuntime as _p9_5_BrainRuntime
+67 | from trader.agent.brain.scores import _major as _p9_144__major
+68 | from trader.config.brain_keys import AI_EARLY_CADENCE_S as _p9_51_AI_EARLY_CADENCE_S
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+69 | from trader.config.brain_keys import AI_EARLY_CYCLE_OFFSET_S as _p9_49_AI_EARLY_CYCLE_OFFSET_S
+70 | from trader.config.brain_keys import AI_EARLY_ENABLED as _p9_46_AI_EARLY_ENABLED
+   |
+
+constant-imported-as-non-constant: Constant `AI_EARLY_CYCLE_OFFSET_S` imported as non-constant `_p9_49_AI_EARLY_CYCLE_OFFSET_S`
+  --> tests\unit\service\paper_v3_fixture.py:69:38
+   |
+67 | from trader.agent.brain.scores import _major as _p9_144__major
+68 | from trader.config.brain_keys import AI_EARLY_CADENCE_S as _p9_51_AI_EARLY_CADENCE_S
+69 | from trader.config.brain_keys import AI_EARLY_CYCLE_OFFSET_S as _p9_49_AI_EARLY_CYCLE_OFFSET_S
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+70 | from trader.config.brain_keys import AI_EARLY_ENABLED as _p9_46_AI_EARLY_ENABLED
+71 | from trader.config.brain_keys import (
+   |
+
+constant-imported-as-non-constant: Constant `AI_EARLY_ENABLED` imported as non-constant `_p9_46_AI_EARLY_ENABLED`
+  --> tests\unit\service\paper_v3_fixture.py:70:38
+   |
+68 | from trader.config.brain_keys import AI_EARLY_CADENCE_S as _p9_51_AI_EARLY_CADENCE_S
+69 | from trader.config.brain_keys import AI_EARLY_CYCLE_OFFSET_S as _p9_49_AI_EARLY_CYCLE_OFFSET_S
+70 | from trader.config.brain_keys import AI_EARLY_ENABLED as _p9_46_AI_EARLY_ENABLED
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+71 | from trader.config.brain_keys import (
+72 |     AI_EARLY_FORECAST_DEADLINE_S as _p9_50_AI_EARLY_FORECAST_DEADLINE_S,
+   |
+
+constant-imported-as-non-constant: Constant `AI_EARLY_FORECAST_DEADLINE_S` imported as non-constant `_p9_50_AI_EARLY_FORECAST_DEADLINE_S`
+  --> tests\unit\service\paper_v3_fixture.py:72:5
+   |
+70 | from trader.config.brain_keys import AI_EARLY_ENABLED as _p9_46_AI_EARLY_ENABLED
+71 | from trader.config.brain_keys import (
+72 |     AI_EARLY_FORECAST_DEADLINE_S as _p9_50_AI_EARLY_FORECAST_DEADLINE_S,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+73 | )
+74 | from trader.config.brain_keys import AI_EARLY_HORIZONS_S as _p9_48_AI_EARLY_HORIZONS_S
+   |
+
+constant-imported-as-non-constant: Constant `AI_EARLY_HORIZONS_S` imported as non-constant `_p9_48_AI_EARLY_HORIZONS_S`
+  --> tests\unit\service\paper_v3_fixture.py:74:38
+   |
+72 |     AI_EARLY_FORECAST_DEADLINE_S as _p9_50_AI_EARLY_FORECAST_DEADLINE_S,
+73 | )
+74 | from trader.config.brain_keys import AI_EARLY_HORIZONS_S as _p9_48_AI_EARLY_HORIZONS_S
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+75 | from trader.config.brain_keys import AI_EARLY_SYMBOLS as _p9_47_AI_EARLY_SYMBOLS
+76 | from trader.config.brain_keys import DEBATE_DEDUPE_S as _p9_57_DEBATE_DEDUPE_S
+   |
+
+constant-imported-as-non-constant: Constant `AI_EARLY_SYMBOLS` imported as non-constant `_p9_47_AI_EARLY_SYMBOLS`
+  --> tests\unit\service\paper_v3_fixture.py:75:38
+   |
+73 | )
+74 | from trader.config.brain_keys import AI_EARLY_HORIZONS_S as _p9_48_AI_EARLY_HORIZONS_S
+75 | from trader.config.brain_keys import AI_EARLY_SYMBOLS as _p9_47_AI_EARLY_SYMBOLS
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+76 | from trader.config.brain_keys import DEBATE_DEDUPE_S as _p9_57_DEBATE_DEDUPE_S
+77 | from trader.config.brain_keys import DEBATE_DRIFT_SIGMA as _p9_58_DEBATE_DRIFT_SIGMA
+   |
+
+constant-imported-as-non-constant: Constant `DEBATE_DEDUPE_S` imported as non-constant `_p9_57_DEBATE_DEDUPE_S`
+  --> tests\unit\service\paper_v3_fixture.py:76:38
+   |
+74 | from trader.config.brain_keys import AI_EARLY_HORIZONS_S as _p9_48_AI_EARLY_HORIZONS_S
+75 | from trader.config.brain_keys import AI_EARLY_SYMBOLS as _p9_47_AI_EARLY_SYMBOLS
+76 | from trader.config.brain_keys import DEBATE_DEDUPE_S as _p9_57_DEBATE_DEDUPE_S
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+77 | from trader.config.brain_keys import DEBATE_DRIFT_SIGMA as _p9_58_DEBATE_DRIFT_SIGMA
+78 | from trader.config.brain_keys import DEBATE_MAX_PER_DAY as _p9_56_DEBATE_MAX_PER_DAY
+   |
+
+constant-imported-as-non-constant: Constant `DEBATE_DRIFT_SIGMA` imported as non-constant `_p9_58_DEBATE_DRIFT_SIGMA`
+  --> tests\unit\service\paper_v3_fixture.py:77:38
+   |
+75 | from trader.config.brain_keys import AI_EARLY_SYMBOLS as _p9_47_AI_EARLY_SYMBOLS
+76 | from trader.config.brain_keys import DEBATE_DEDUPE_S as _p9_57_DEBATE_DEDUPE_S
+77 | from trader.config.brain_keys import DEBATE_DRIFT_SIGMA as _p9_58_DEBATE_DRIFT_SIGMA
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+78 | from trader.config.brain_keys import DEBATE_MAX_PER_DAY as _p9_56_DEBATE_MAX_PER_DAY
+79 | from trader.config.brain_keys import DEBATE_ROUNDS as _p9_55_DEBATE_ROUNDS
+   |
+
+constant-imported-as-non-constant: Constant `DEBATE_MAX_PER_DAY` imported as non-constant `_p9_56_DEBATE_MAX_PER_DAY`
+  --> tests\unit\service\paper_v3_fixture.py:78:38
+   |
+76 | from trader.config.brain_keys import DEBATE_DEDUPE_S as _p9_57_DEBATE_DEDUPE_S
+77 | from trader.config.brain_keys import DEBATE_DRIFT_SIGMA as _p9_58_DEBATE_DRIFT_SIGMA
+78 | from trader.config.brain_keys import DEBATE_MAX_PER_DAY as _p9_56_DEBATE_MAX_PER_DAY
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+79 | from trader.config.brain_keys import DEBATE_ROUNDS as _p9_55_DEBATE_ROUNDS
+80 | from trader.config.brain_keys import (
+   |
+
+constant-imported-as-non-constant: Constant `DEBATE_ROUNDS` imported as non-constant `_p9_55_DEBATE_ROUNDS`
+  --> tests\unit\service\paper_v3_fixture.py:79:38
+   |
+77 | from trader.config.brain_keys import DEBATE_DRIFT_SIGMA as _p9_58_DEBATE_DRIFT_SIGMA
+78 | from trader.config.brain_keys import DEBATE_MAX_PER_DAY as _p9_56_DEBATE_MAX_PER_DAY
+79 | from trader.config.brain_keys import DEBATE_ROUNDS as _p9_55_DEBATE_ROUNDS
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+80 | from trader.config.brain_keys import (
+81 |     ENSEMBLE_CANDIDATE_MIN_EDGE as _p9_54_ENSEMBLE_CANDIDATE_MIN_EDGE,
+   |
+
+constant-imported-as-non-constant: Constant `ENSEMBLE_CANDIDATE_MIN_EDGE` imported as non-constant `_p9_54_ENSEMBLE_CANDIDATE_MIN_EDGE`
+  --> tests\unit\service\paper_v3_fixture.py:81:5
+   |
+79 | from trader.config.brain_keys import DEBATE_ROUNDS as _p9_55_DEBATE_ROUNDS
+80 | from trader.config.brain_keys import (
+81 |     ENSEMBLE_CANDIDATE_MIN_EDGE as _p9_54_ENSEMBLE_CANDIDATE_MIN_EDGE,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+82 | )
+83 | from trader.config.brain_keys import ENSEMBLE_MODE as _p9_53_ENSEMBLE_MODE
+   |
+
+constant-imported-as-non-constant: Constant `ENSEMBLE_MODE` imported as non-constant `_p9_53_ENSEMBLE_MODE`
+  --> tests\unit\service\paper_v3_fixture.py:83:38
+   |
+81 |     ENSEMBLE_CANDIDATE_MIN_EDGE as _p9_54_ENSEMBLE_CANDIDATE_MIN_EDGE,
+82 | )
+83 | from trader.config.brain_keys import ENSEMBLE_MODE as _p9_53_ENSEMBLE_MODE
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+84 | from trader.config.brain_keys import ENSEMBLE_POOL_MIN_OK as _p9_52_ENSEMBLE_POOL_MIN_OK
+85 | from trader.config.brain_keys import MIN_GAP_KEYS as _p9_44_MIN_GAP_KEYS
+   |
+
+constant-imported-as-non-constant: Constant `ENSEMBLE_POOL_MIN_OK` imported as non-constant `_p9_52_ENSEMBLE_POOL_MIN_OK`
+  --> tests\unit\service\paper_v3_fixture.py:84:38
+   |
+82 | )
+83 | from trader.config.brain_keys import ENSEMBLE_MODE as _p9_53_ENSEMBLE_MODE
+84 | from trader.config.brain_keys import ENSEMBLE_POOL_MIN_OK as _p9_52_ENSEMBLE_POOL_MIN_OK
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+85 | from trader.config.brain_keys import MIN_GAP_KEYS as _p9_44_MIN_GAP_KEYS
+86 | from trader.config.brain_keys import MIN_GAP_KEYS as _p9_74_MIN_GAP_KEYS
+   |
+
+constant-imported-as-non-constant: Constant `MIN_GAP_KEYS` imported as non-constant `_p9_44_MIN_GAP_KEYS`
+  --> tests\unit\service\paper_v3_fixture.py:85:38
+   |
+83 | from trader.config.brain_keys import ENSEMBLE_MODE as _p9_53_ENSEMBLE_MODE
+84 | from trader.config.brain_keys import ENSEMBLE_POOL_MIN_OK as _p9_52_ENSEMBLE_POOL_MIN_OK
+85 | from trader.config.brain_keys import MIN_GAP_KEYS as _p9_44_MIN_GAP_KEYS
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+86 | from trader.config.brain_keys import MIN_GAP_KEYS as _p9_74_MIN_GAP_KEYS
+87 | from trader.config.brain_keys import MODEL_KEYS as _p9_36_MODEL_KEYS
+   |
+
+constant-imported-as-non-constant: Constant `MIN_GAP_KEYS` imported as non-constant `_p9_74_MIN_GAP_KEYS`
+  --> tests\unit\service\paper_v3_fixture.py:86:38
+   |
+84 | from trader.config.brain_keys import ENSEMBLE_POOL_MIN_OK as _p9_52_ENSEMBLE_POOL_MIN_OK
+85 | from trader.config.brain_keys import MIN_GAP_KEYS as _p9_44_MIN_GAP_KEYS
+86 | from trader.config.brain_keys import MIN_GAP_KEYS as _p9_74_MIN_GAP_KEYS
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+87 | from trader.config.brain_keys import MODEL_KEYS as _p9_36_MODEL_KEYS
+88 | from trader.config.brain_keys import MODEL_KEYS as _p9_67_MODEL_KEYS
+   |
+
+constant-imported-as-non-constant: Constant `MODEL_KEYS` imported as non-constant `_p9_36_MODEL_KEYS`
+  --> tests\unit\service\paper_v3_fixture.py:87:38
+   |
+85 | from trader.config.brain_keys import MIN_GAP_KEYS as _p9_44_MIN_GAP_KEYS
+86 | from trader.config.brain_keys import MIN_GAP_KEYS as _p9_74_MIN_GAP_KEYS
+87 | from trader.config.brain_keys import MODEL_KEYS as _p9_36_MODEL_KEYS
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+88 | from trader.config.brain_keys import MODEL_KEYS as _p9_67_MODEL_KEYS
+89 | from trader.config.brain_keys import RAMP_KEYS as _p9_45_RAMP_KEYS
+   |
+
+constant-imported-as-non-constant: Constant `MODEL_KEYS` imported as non-constant `_p9_67_MODEL_KEYS`
+  --> tests\unit\service\paper_v3_fixture.py:88:38
+   |
+86 | from trader.config.brain_keys import MIN_GAP_KEYS as _p9_74_MIN_GAP_KEYS
+87 | from trader.config.brain_keys import MODEL_KEYS as _p9_36_MODEL_KEYS
+88 | from trader.config.brain_keys import MODEL_KEYS as _p9_67_MODEL_KEYS
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+89 | from trader.config.brain_keys import RAMP_KEYS as _p9_45_RAMP_KEYS
+90 | from trader.config.brain_keys import RAMP_KEYS as _p9_75_RAMP_KEYS
+   |
+
+constant-imported-as-non-constant: Constant `RAMP_KEYS` imported as non-constant `_p9_45_RAMP_KEYS`
+  --> tests\unit\service\paper_v3_fixture.py:89:38
+   |
+87 | from trader.config.brain_keys import MODEL_KEYS as _p9_36_MODEL_KEYS
+88 | from trader.config.brain_keys import MODEL_KEYS as _p9_67_MODEL_KEYS
+89 | from trader.config.brain_keys import RAMP_KEYS as _p9_45_RAMP_KEYS
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+90 | from trader.config.brain_keys import RAMP_KEYS as _p9_75_RAMP_KEYS
+91 | from trader.config.secret_scan import brain_output_has_secret as _p9_83_brain_output_has_secret
+   |
+
+constant-imported-as-non-constant: Constant `RAMP_KEYS` imported as non-constant `_p9_75_RAMP_KEYS`
+  --> tests\unit\service\paper_v3_fixture.py:90:38
+   |
+88 | from trader.config.brain_keys import MODEL_KEYS as _p9_67_MODEL_KEYS
+89 | from trader.config.brain_keys import RAMP_KEYS as _p9_45_RAMP_KEYS
+90 | from trader.config.brain_keys import RAMP_KEYS as _p9_75_RAMP_KEYS
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+91 | from trader.config.secret_scan import brain_output_has_secret as _p9_83_brain_output_has_secret
+92 | from trader.config.secret_scan import looks_like_prompt_secret as _p9_82_looks_like_prompt_secret
+   |
+
+constant-imported-as-non-constant: Constant `UID_OF` imported as non-constant `_p9_107_UID_OF`
+   --> tests\unit\service\paper_v3_fixture.py:102:41
+    |
+100 | from trader_domain.brain_calibration import calibrate_cell as _p9_149_calibrate_cell
+101 | from trader_domain.brain_calibration import calibration_snapshot as _p9_152_calibration_snapshot
+102 | from trader_domain.brain_catalog import UID_OF as _p9_107_UID_OF
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^
+103 | from trader_domain.brain_catalog import ProviderId as _p9_21_ProviderId
+104 | from trader_domain.brain_catalog import ProviderId as _p9_38_ProviderId
+    |
+
+constant-imported-as-non-constant: Constant `CLAUDE_SPEC` imported as non-constant `_p9_79_CLAUDE_SPEC`
+   --> tests\unit\service\paper_v3_fixture.py:129:39
+    |
+127 | from trader_domain.brain_scoring import ScoreCell as _p9_143_ScoreCell
+128 | from trader_domain.brain_scoring import cell_score as _p9_146_cell_score
+129 | from trader_domain.brain_specs import CLAUDE_SPEC as _p9_79_CLAUDE_SPEC
+    |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+130 | from trader_domain.brain_specs import CODEX_SPEC as _p9_81_CODEX_SPEC
+131 | from trader_domain.brain_specs import GROK_SPEC as _p9_102_GROK_SPEC
+    |
+
+constant-imported-as-non-constant: Constant `CODEX_SPEC` imported as non-constant `_p9_81_CODEX_SPEC`
+   --> tests\unit\service\paper_v3_fixture.py:130:39
+    |
+128 | from trader_domain.brain_scoring import cell_score as _p9_146_cell_score
+129 | from trader_domain.brain_specs import CLAUDE_SPEC as _p9_79_CLAUDE_SPEC
+130 | from trader_domain.brain_specs import CODEX_SPEC as _p9_81_CODEX_SPEC
+    |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+131 | from trader_domain.brain_specs import GROK_SPEC as _p9_102_GROK_SPEC
+132 | from trader_domain.brain_specs import GROK_SPEC as _p9_109_GROK_SPEC
+    |
+
+constant-imported-as-non-constant: Constant `GROK_SPEC` imported as non-constant `_p9_102_GROK_SPEC`
+   --> tests\unit\service\paper_v3_fixture.py:131:39
+    |
+129 | from trader_domain.brain_specs import CLAUDE_SPEC as _p9_79_CLAUDE_SPEC
+130 | from trader_domain.brain_specs import CODEX_SPEC as _p9_81_CODEX_SPEC
+131 | from trader_domain.brain_specs import GROK_SPEC as _p9_102_GROK_SPEC
+    |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+132 | from trader_domain.brain_specs import GROK_SPEC as _p9_109_GROK_SPEC
+133 | from trader_domain.brain_targets import CLIMATOLOGY_HORIZONS_S as _p9_142_CLIMATOLOGY_HORIZONS_S
+    |
+
+constant-imported-as-non-constant: Constant `GROK_SPEC` imported as non-constant `_p9_109_GROK_SPEC`
+   --> tests\unit\service\paper_v3_fixture.py:132:39
+    |
+130 | from trader_domain.brain_specs import CODEX_SPEC as _p9_81_CODEX_SPEC
+131 | from trader_domain.brain_specs import GROK_SPEC as _p9_102_GROK_SPEC
+132 | from trader_domain.brain_specs import GROK_SPEC as _p9_109_GROK_SPEC
+    |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+133 | from trader_domain.brain_targets import CLIMATOLOGY_HORIZONS_S as _p9_142_CLIMATOLOGY_HORIZONS_S
+134 | from trader_domain.brain_targets import TARGET_VERSION as _p9_145_TARGET_VERSION
+    |
+
+constant-imported-as-non-constant: Constant `CLIMATOLOGY_HORIZONS_S` imported as non-constant `_p9_142_CLIMATOLOGY_HORIZONS_S`
+   --> tests\unit\service\paper_v3_fixture.py:133:41
+    |
+131 | from trader_domain.brain_specs import GROK_SPEC as _p9_102_GROK_SPEC
+132 | from trader_domain.brain_specs import GROK_SPEC as _p9_109_GROK_SPEC
+133 | from trader_domain.brain_targets import CLIMATOLOGY_HORIZONS_S as _p9_142_CLIMATOLOGY_HORIZONS_S
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+134 | from trader_domain.brain_targets import TARGET_VERSION as _p9_145_TARGET_VERSION
+135 | from trader_domain.brain_weights import DEFAULT_WEIGHT_POLICY as _p9_147_DEFAULT_WEIGHT_POLICY
+    |
+
+constant-imported-as-non-constant: Constant `TARGET_VERSION` imported as non-constant `_p9_145_TARGET_VERSION`
+   --> tests\unit\service\paper_v3_fixture.py:134:41
+    |
+132 | from trader_domain.brain_specs import GROK_SPEC as _p9_109_GROK_SPEC
+133 | from trader_domain.brain_targets import CLIMATOLOGY_HORIZONS_S as _p9_142_CLIMATOLOGY_HORIZONS_S
+134 | from trader_domain.brain_targets import TARGET_VERSION as _p9_145_TARGET_VERSION
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+135 | from trader_domain.brain_weights import DEFAULT_WEIGHT_POLICY as _p9_147_DEFAULT_WEIGHT_POLICY
+136 | from trader_domain.brain_weights import BrainSkill as _p9_148_BrainSkill
+    |
+
+constant-imported-as-non-constant: Constant `DEFAULT_WEIGHT_POLICY` imported as non-constant `_p9_147_DEFAULT_WEIGHT_POLICY`
+   --> tests\unit\service\paper_v3_fixture.py:135:41
+    |
+133 | from trader_domain.brain_targets import CLIMATOLOGY_HORIZONS_S as _p9_142_CLIMATOLOGY_HORIZONS_S
+134 | from trader_domain.brain_targets import TARGET_VERSION as _p9_145_TARGET_VERSION
+135 | from trader_domain.brain_weights import DEFAULT_WEIGHT_POLICY as _p9_147_DEFAULT_WEIGHT_POLICY
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+136 | from trader_domain.brain_weights import BrainSkill as _p9_148_BrainSkill
+137 | from trader_domain.brain_weights import weight_snapshot as _p9_150_weight_snapshot
+    |
+
+constant-imported-as-non-constant: Constant `NS_PER_MS` imported as non-constant `_p9_12_NS_PER_MS`
+   --> tests\unit\service\paper_v3_fixture.py:153:33
+    |
+151 | from trader_domain.brain_wire import SignInEvent as _p9_118_SignInEvent
+152 | from trader_domain.brain_wire import SignInState as _p9_119_SignInState
+153 | from trader_domain.clock import NS_PER_MS as _p9_12_NS_PER_MS
+    |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+154 | from trader_domain.clock import NS_PER_MS as _p9_85_NS_PER_MS
+155 | from trader_domain.clock import NS_PER_MS as _p9_157_NS_PER_MS
+    |
+
+constant-imported-as-non-constant: Constant `NS_PER_MS` imported as non-constant `_p9_85_NS_PER_MS`
+   --> tests\unit\service\paper_v3_fixture.py:154:33
+    |
+152 | from trader_domain.brain_wire import SignInState as _p9_119_SignInState
+153 | from trader_domain.clock import NS_PER_MS as _p9_12_NS_PER_MS
+154 | from trader_domain.clock import NS_PER_MS as _p9_85_NS_PER_MS
+    |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+155 | from trader_domain.clock import NS_PER_MS as _p9_157_NS_PER_MS
+156 | from trader_domain.clock import NS_PER_MS as _p9_159_NS_PER_MS
+    |
+
+constant-imported-as-non-constant: Constant `NS_PER_MS` imported as non-constant `_p9_157_NS_PER_MS`
+   --> tests\unit\service\paper_v3_fixture.py:155:33
+    |
+153 | from trader_domain.clock import NS_PER_MS as _p9_12_NS_PER_MS
+154 | from trader_domain.clock import NS_PER_MS as _p9_85_NS_PER_MS
+155 | from trader_domain.clock import NS_PER_MS as _p9_157_NS_PER_MS
+    |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+156 | from trader_domain.clock import NS_PER_MS as _p9_159_NS_PER_MS
+157 | from trader_domain.clock import ClockOffsetPolicy as _p9_14_ClockOffsetPolicy
+    |
+
+constant-imported-as-non-constant: Constant `NS_PER_MS` imported as non-constant `_p9_159_NS_PER_MS`
+   --> tests\unit\service\paper_v3_fixture.py:156:33
+    |
+154 | from trader_domain.clock import NS_PER_MS as _p9_85_NS_PER_MS
+155 | from trader_domain.clock import NS_PER_MS as _p9_157_NS_PER_MS
+156 | from trader_domain.clock import NS_PER_MS as _p9_159_NS_PER_MS
+    |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+157 | from trader_domain.clock import ClockOffsetPolicy as _p9_14_ClockOffsetPolicy
+158 | from trader_domain.clock import ClockOffsetSnapshot as _p9_13_ClockOffsetSnapshot
+    |
+
+invalid-class-name: Class name `_p9_8_Observations` should use CapWords convention
+   --> tests\unit\service\paper_v3_fixture.py:187:7
+    |
+186 | @_p9_16_dataclass
+187 | class _p9_8_Observations:
+    |       ^^^^^^^^^^^^^^^^^^
+188 |     clock: _p9_9_ManualClock
+189 |     offset_ns: int = 0
+    |
+
+invalid-class-name: Class name `_p9_22_Channel` should use CapWords convention
+   --> tests\unit\service\paper_v3_fixture.py:207:7
+    |
+207 | class _p9_22_Channel(_p9_23_LegacyChannel):
+    |       ^^^^^^^^^^^^^^
+208 |     """The existing STATUS DATA channel also admits actual original-timing debits."""
+    |
+
+extraneous-parentheses: [*] Avoid extraneous parentheses
+   --> tests\unit\service\paper_v3_fixture.py:214:17
+    |
+212 |               assert isinstance(frame.body, _p9_26_BrainCallRequest)
+213 |               assert any(
+214 | /                 (
+215 | |                     isinstance(entry.record, (_p9_27_AiDispatchRecord, _p9_28_AiDispatchRecordV3))
+216 | |                     and entry.record.request_id == frame.body.request_id
+217 | |                     for entry in self.journal.replay()
+218 | |                 )
+    | |_________________^
+219 |               )
+220 |           self.sent.put_nowait(frame)
+    |
+help: Remove extraneous parentheses
+    |
+213 |             assert any(
+    -                 (
+214 +                 
+215 |                     isinstance(entry.record, (_p9_27_AiDispatchRecord, _p9_28_AiDispatchRecordV3))
+216 |                     and entry.record.request_id == frame.body.request_id
+217 |                     for entry in self.journal.replay()
+    -                 )
+218 +                 
+219 |             )
+    |
+
+invalid-class-name: Class name `_p9_4_ProducerWorld` should use CapWords convention
+   --> tests\unit\service\paper_v3_fixture.py:224:7
+    |
+223 | @_p9_32_dataclass
+224 | class _p9_4_ProducerWorld:
+    |       ^^^^^^^^^^^^^^^^^^^
+225 |     runtime: _p9_5_BrainRuntime
+226 |     journal: _p9_6_BrainJournal
+    |
+
+mixed-case-variable-in-global-scope: Variable `_p9_37_R` in global scope should not be mixedCase
+   --> tests\unit\service\paper_v3_fixture.py:239:1
+    |
+239 | _p9_37_R = _p9_38_ProviderId.GROK_CLI
+    | ^^^^^^^^
+240 | _p9_40_MODEL = "grok-4.7"
+241 | _p9_42_Q = _p9_21_ProviderId.CODEX_CLI
+    |
+
+mixed-case-variable-in-global-scope: Variable `_p9_40_MODEL` in global scope should not be mixedCase
+   --> tests\unit\service\paper_v3_fixture.py:240:1
+    |
+239 | _p9_37_R = _p9_38_ProviderId.GROK_CLI
+240 | _p9_40_MODEL = "grok-4.7"
+    | ^^^^^^^^^^^^
+241 | _p9_42_Q = _p9_21_ProviderId.CODEX_CLI
+242 | _p9_95_WAIT_S = _p9_96_FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+    |
+
+mixed-case-variable-in-global-scope: Variable `_p9_42_Q` in global scope should not be mixedCase
+   --> tests\unit\service\paper_v3_fixture.py:241:1
+    |
+239 | _p9_37_R = _p9_38_ProviderId.GROK_CLI
+240 | _p9_40_MODEL = "grok-4.7"
+241 | _p9_42_Q = _p9_21_ProviderId.CODEX_CLI
+    | ^^^^^^^^
+242 | _p9_95_WAIT_S = _p9_96_FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+    |
+
+mixed-case-variable-in-global-scope: Variable `_p9_95_WAIT_S` in global scope should not be mixedCase
+   --> tests\unit\service\paper_v3_fixture.py:242:1
+    |
+240 | _p9_40_MODEL = "grok-4.7"
+241 | _p9_42_Q = _p9_21_ProviderId.CODEX_CLI
+242 | _p9_95_WAIT_S = _p9_96_FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+    | ^^^^^^^^^^^^^
+
+extraneous-parentheses: [*] Avoid extraneous parentheses
+   --> tests\unit\service\paper_v3_fixture.py:323:13
+    |
+321 |           tuple(model_rows)
+322 |           + tuple(
+323 | /             (
+324 | |                 value
+325 | |                 for provider in providers
+326 | |                 for value in (
+327 | |                     _p9_66_row(_p9_74_MIN_GAP_KEYS[provider], "0", actor=_p9_70_HUMAN),
+328 | |                     _p9_66_row(_p9_75_RAMP_KEYS[provider], "false", actor=_p9_70_HUMAN),
+329 | |                 )
+330 | |             )
+    | |_____________^
+331 |           )
+332 |           + extra_rows,
+    |
+help: Remove extraneous parentheses
+    |
+322 |         + tuple(
+    -             (
+323 +             
+324 |                 value
+--------------------------------------------------------------------------------
+329 |                 )
+    -             )
+330 +             
+331 |         )
+    |
+
+extraneous-parentheses: [*] Avoid extraneous parentheses
+   --> tests\unit\service\paper_v3_fixture.py:352:22
+    |
+350 |         if mixed:
+351 |             specs[_p9_42_Q] = _p9_78_replace(_p9_81_CODEX_SPEC, tree_sha256=_p9_71_codex_data.TREE)
+352 |         specs.update(((spec.provider, spec) for spec in extra_specs))
+    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+353 |         runtime = _p9_5_BrainRuntime(
+354 |             journal,
+    |
+help: Remove extraneous parentheses
+    |
+351 |             specs[_p9_42_Q] = _p9_78_replace(_p9_81_CODEX_SPEC, tree_sha256=_p9_71_codex_data.TREE)
+    -         specs.update(((spec.provider, spec) for spec in extra_specs))
+352 +         specs.update((spec.provider, spec) for spec in extra_specs)
+353 |         runtime = _p9_5_BrainRuntime(
+    |
+
+mixed-case-variable-in-global-scope: Variable `_p9_103_TREE` in global scope should not be mixedCase
+   --> tests\unit\service\paper_v3_fixture.py:427:1
+    |
+427 | _p9_103_TREE = _p9_104_hashlib.sha256(
+    | ^^^^^^^^^^^^
+428 |     b"Grok offline fallback metadata DATA, never an installed release"
+429 | ).hexdigest()
+    |
+
+mixed-case-variable-in-global-scope: Variable `_p9_124_P` in global scope should not be mixedCase
+   --> tests\unit\service\paper_v3_fixture.py:454:1
+    |
+454 | _p9_124_P = _p9_38_ProviderId.CLAUDE_CLI
+    | ^^^^^^^^^
+
+extraneous-parentheses: [*] Avoid extraneous parentheses
+   --> tests\unit\service\paper_v3_fixture.py:497:17
+    |
+495 |     ), receipt.result.reason
+496 |     entries = given.journal.replay()
+497 |     call = next((entry.record for entry in entries if entry.record_hash == receipt.journal_hash))
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+498 |     assert type(call) is _p9_132_AiCallRecord
+499 |     assert (call.purpose, call.check, call.result) == (
+    |
+help: Remove extraneous parentheses
+    |
+496 |     entries = given.journal.replay()
+    -     call = next((entry.record for entry in entries if entry.record_hash == receipt.journal_hash))
+497 +     call = next(entry.record for entry in entries if entry.record_hash == receipt.journal_hash)
+498 |     assert type(call) is _p9_132_AiCallRecord
+    |
+
+extraneous-parentheses: [*] Avoid extraneous parentheses
+   --> tests\unit\service\paper_v3_fixture.py:517:9
+    |
+515 |       """One coherent pre-START snapshot bundle; zero history is declared unit DATA."""
+516 |       assert not any(
+517 | /         (
+518 | |             isinstance(
+519 | |                 entry.record, (_p9_139_WeightSnapshotRecord, _p9_140_CalibrationSnapshotRecord)
+520 | |             )
+521 | |             for entry in given.journal.replay()
+522 | |         )
+    | |_________^
+523 |       )
+524 |       routes = given.runtime.forecast_routes()
+    |
+help: Remove extraneous parentheses
+    |
+516 |     assert not any(
+    -         (
+517 +         
+518 |             isinstance(
+519 |                 entry.record, (_p9_139_WeightSnapshotRecord, _p9_140_CalibrationSnapshotRecord)
+520 |             )
+521 |             for entry in given.journal.replay()
+    -         )
+522 +         
+523 |     )
+    |
+
+invalid-class-name: Class name `_p9_154_UnitObservedTime` should use CapWords convention
+   --> tests\unit\service\paper_v3_fixture.py:707:7
+    |
+707 | class _p9_154_UnitObservedTime(_p9_8_Observations):
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^
+708 |     """Declared offset DATA on the same actual ManualClock, no native time authority."""
+    |
+
+invalid-class-name: Class name `_p9_172_ActualFinal` should use CapWords convention
+   --> tests\unit\service\paper_v3_fixture.py:805:7
+    |
+804 | @_p9_174_dataclass(frozen=True)
+805 | class _p9_172_ActualFinal:
+    |       ^^^^^^^^^^^^^^^^^^^
+806 |     request: _p9_171_BrainCallRequest
+807 |     raw: str
+    |
+
+invalid-class-name: Class name `_p9_169_ActualRun` should use CapWords convention
+   --> tests\unit\service\paper_v3_fixture.py:812:7
+    |
+811 | @_p9_174_dataclass(frozen=True)
+812 | class _p9_169_ActualRun:
+    |       ^^^^^^^^^^^^^^^^^
+813 |     result: _p9_170_CycleRun
+814 |     issued: tuple[_p9_171_BrainCallRequest, ...]
+    |
+
+mixed-case-variable-in-global-scope: Variable `_p9_180_CANARY` in global scope should not be mixedCase
+   --> tests\unit\service\paper_v3_fixture.py:818:1
+    |
+818 | _p9_180_CANARY = "sk-" + "SYNTHETICUNITDATA" * 3
+    | ^^^^^^^^^^^^^^
+
+too-many-branches: Too many branches (14 > 12)
+   --> tests\unit\service\paper_v3_fixture.py:921:11
+    |
+921 | async def drive(
+    |           ^^^^^
+922 |     given: _p9_4_ProducerWorld,
+923 |     cycle: _p9_164_BrainCycleEngine,
+    |
+
+Found 57 errors.
+[*] 5 fixable with the `--fix` option.

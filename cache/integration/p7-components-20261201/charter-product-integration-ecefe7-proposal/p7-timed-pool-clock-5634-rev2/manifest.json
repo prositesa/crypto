@@ -1,0 +1,53 @@
+{
+  "immutable_producer_base": "5634da468899d705474fc25dbf41b32e9a08c8e3949d6b3fa105e86e087977db",
+  "apply_after_timed_pool_patch": "59f36a3a5d75e934575315f496fa662ade9edaa1e723be55db7bc0df339816ba",
+  "source_patch_sha256": "d7970f1c14760806c5f642fb65d3e5ed125b1c36749e0793d24003b34d53879e",
+  "source_patch_bytes": 12583,
+  "paths": {
+    "src/trader/agent/brain/pool.py": {
+      "before_sha256": "84e7979cd53b23245337407498a576dd7ac5464f18dbb13cd32e119d2668ee03",
+      "after_sha256": "df1dadb5a837ccbb9298e3edb6959fb8b21b060efb6f457863281afea1769805",
+      "bytes": 28399
+    },
+    "tests/unit/brain/test_timed_pool_clock.py": {
+      "before_sha256": "6625f29a64164606f5cb55811cae115ab10db1df18583685a1b03bc9a9803de9",
+      "after_sha256": "743b379d4e0cb56b0262f801be9fba3a5feb0055a4b5135ed09d94e5b8d42521",
+      "bytes": 14151
+    }
+  },
+  "measured_source_cause": "A historical debit can lack an owned clock sample, then receive a valid timed forecast as the sample becomes available. The old consumer writes physical Prediction rows. The initial pool patch incorrectly rejected the whole pool if any of those rows existed.",
+  "change": "Validate original Prediction content, positions, subjects and every claimed Finish prediction identity before accepting votes. Exclude only clock-ineligible voters from the output selection. Preserve all durable rows and otherwise eligible voters.",
+  "time_kernel": "The prior 59f36 timing equation is byte-identical. Compose the already requested shared P9 call_timing.py when its actual source pin arrives.",
+  "unrun_control": "tests/unit/brain/test_timed_pool_clock.py::test_recovered_receipt_keeps_predictions_but_excludes_only_unproved_voter",
+  "prior_controls": [
+    "tests/unit/brain/test_timed_pool_clock.py::test_owned_in_window_receipt_reaches_pool_after_wall_step[wall-rollback]",
+    "tests/unit/brain/test_timed_pool_clock.py::test_owned_in_window_receipt_reaches_pool_after_wall_step[wall-forward]"
+  ],
+  "static": {
+    "exact_temp_apply": true,
+    "compiled": true,
+    "reports": {
+      "ruff": {
+        "code": 0,
+        "stdout": "All checks passed!\n",
+        "stderr": ""
+      },
+      "format": {
+        "code": 0,
+        "stdout": "2 files already formatted\n",
+        "stderr": ""
+      },
+      "mypy": {
+        "code": 0,
+        "stdout": "Success: no issues found in 2 source files\r\n",
+        "stderr": ""
+      }
+    },
+    "first_fixture_type_error": {
+      "code": 1,
+      "stdout": "tests\\unit\\brain\\test_timed_pool_clock.py:268: error: Need type annotation for \"predictions\" (hint: \"predictions: list[<type>] = ...\")  [var-annotated]\r\nFound 1 error in 1 file (checked 2 source files)\r\n",
+      "stderr": ""
+    }
+  },
+  "runtime_qualification": false
+}

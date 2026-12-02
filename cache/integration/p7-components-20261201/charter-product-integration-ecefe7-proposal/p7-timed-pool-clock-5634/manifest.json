@@ -1,0 +1,67 @@
+{
+  "producer_base_patch_sha256": "5634da468899d705474fc25dbf41b32e9a08c8e3949d6b3fa105e86e087977db",
+  "scope": "CACHE_ONLY_PROPOSAL",
+  "paths": {
+    "src/trader/agent/brain/pool.py": {
+      "before_sha256": "0b8fa0839decf65d940685033e9b3454b829e554e963e5286623d2070f2bc24b",
+      "after_sha256": "84e7979cd53b23245337407498a576dd7ac5464f18dbb13cd32e119d2668ee03",
+      "bytes": 28268
+    },
+    "tests/unit/brain/test_timed_pool_clock.py": {
+      "before_sha256": null,
+      "after_sha256": "6625f29a64164606f5cb55811cae115ab10db1df18583685a1b03bc9a9803de9",
+      "bytes": 10616
+    }
+  },
+  "patch_sha256": "59f36a3a5d75e934575315f496fa662ade9edaa1e723be55db7bc0df339816ba",
+  "bytes": 18537,
+  "axis_proof": {
+    "producer": "trader.agent.brain.timing.deadline_at_exchange/deadline_within",
+    "retained_pair": "deadline_utc_ns + origin.estimate.offset_ns == deadline_exch_ms * NS_PER_MS",
+    "origin": "OriginalDeadlineV1.origin.observation carries selected sample, actual host UTC and monotonic",
+    "window": "origin.monotonic_ns + (deadline_utc_ns - origin.host_utc_ns), using only the retained host-axis pair",
+    "facts": "same known recorded source, selected observations exist, origin <= dispatch <= receipt <= retained monotonic end, dispatch and receipt corrected exchange <= original cap"
+  },
+  "physical_lineage": {
+    "scope": "original START and closed forecast cycle",
+    "records": "PLAN before debit before CALL, actual INV tied to request/debit/plan and physical order where present, CALL before Prediction before Finish",
+    "absence": "unavailable timed observations cannot vote; V4 refusal remains terminal absence; legacy debit ordering and result wall deadline remain unchanged",
+    "unaffected": [
+      "Runtime.receive",
+      "OutputCheck",
+      "native UTC migration",
+      "post-FINISH pool publish/recover clock cutoff"
+    ]
+  },
+  "controls": {
+    "tests/unit/brain/test_timed_pool_clock.py::test_owned_in_window_receipt_reaches_pool_after_wall_step[wall-rollback]": "ManualClock step -200ms, actual receipt at elapsed 50ms, own sample +200ms; second -1ms step before Prediction. Old UTC would reverse debit/receipt and receipt/Prediction while owned elapsed order and real journal order hold.",
+    "tests/unit/brain/test_timed_pool_clock.py::test_owned_in_window_receipt_reaches_pool_after_wall_step[wall-forward]": "ManualClock step +200ms with own sample -200ms; owned exchange receipt at original deadline minus 100ms, Runner wall tag at original host-UTC deadline plus 100ms."
+  },
+  "verification": {
+    "compile": true,
+    "exact_temp_apply": true,
+    "static": {
+      "ruff": {
+        "code": 0,
+        "stdout": "All checks passed!\n",
+        "stderr": ""
+      },
+      "format": {
+        "code": 0,
+        "stdout": "2 files already formatted\n",
+        "stderr": ""
+      },
+      "mypy": {
+        "code": 0,
+        "stdout": "Success: no issues found in 2 source files\r\n",
+        "stderr": ""
+      }
+    },
+    "initial_fixture_mypy": {
+      "code": 1,
+      "stdout": "tests\\unit\\brain\\test_timed_pool_clock.py:245: error: Missing named argument \"reason_code\" for \"CycleRequestFinish\"  [call-arg]\r\nFound 1 error in 1 file (checked 2 source files)\r\n",
+      "stderr": ""
+    },
+    "runtime_or_qualification": false
+  }
+}

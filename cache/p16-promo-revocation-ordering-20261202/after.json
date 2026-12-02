@@ -1,0 +1,129 @@
+{
+  "baseline_commit": "b967edc6a933a9da49545eacf9e3051236869155",
+  "causal_control": "Actual WriterThread.run completion observed before original custody finish; no synthetic successful HUMAN/proposal",
+  "claim_commit": "061f63d9a72acec6c48bd9df66170193fbe8b5a6",
+  "files": {
+    "src/trader/sys/service/promotion_revocation.py": {
+      "new_path": true,
+      "sha256": "59a8e1ac380211bd6363b48542b6a34e7f5ad84a9e5c37a1f2d9cb91b9074e18"
+    },
+    "src/trader/sys/service/promotion_session.py": {
+      "changed_original_declarations": [
+        "NativePromotionApproval",
+        "NativePromotionApproval.__init__",
+        "NativePromotionApproval.serve"
+      ],
+      "new_declarations": [],
+      "sha256": "889f00820598d06d14356370ccaca9bc73b2f0b061f0947c37b1cd1ad117298e",
+      "unchanged_original_count": 11
+    },
+    "src/trader/sys/service/server.py": {
+      "changed_original_declarations": [
+        "CoreServer",
+        "CoreServer._close_owned",
+        "CoreServer._promotion_frame"
+      ],
+      "new_declarations": [
+        "CoreServer._promotion_revocation_frame"
+      ],
+      "sha256": "15e8d85bca0cdb4c3b2e1d68f22e9d7c5526521b0a1e7d305934bdb47521f872",
+      "unchanged_original_count": 82
+    },
+    "src/trader_dash/_device_state.py": {
+      "changed_original_declarations": [
+        "_Device",
+        "_State",
+        "_decode",
+        "_device",
+        "_encode"
+      ],
+      "new_declarations": [],
+      "sha256": "a835c73f24f83fc2e9805d7ea68cd81118b9748911aa5c96af0180b72291e088",
+      "unchanged_original_count": 9
+    },
+    "src/trader_dash/core.py": {
+      "changed_original_declarations": [
+        "PortalCoreClient",
+        "PortalCoreClient.__init__",
+        "PortalCoreClient.approve_promotion",
+        "PortalCoreClient.close"
+      ],
+      "new_declarations": [
+        "PortalCoreClient._close_promotion_revocations",
+        "PortalCoreClient.bind_promotion_revoker",
+        "PortalCoreClient.finish_promotion_revocation",
+        "PortalCoreClient.promotion_revocation_debt"
+      ],
+      "sha256": "ffd79664db48dbfa15c450e36e7fc20abf06e1da98b7eba4283b3fe495ac9b62",
+      "unchanged_original_count": 33
+    },
+    "src/trader_dash/devices.py": {
+      "changed_original_declarations": [
+        "DeviceCustody",
+        "DeviceCustody.revoke"
+      ],
+      "new_declarations": [
+        "DeviceCustody._begin_promotion_revocation",
+        "DeviceCustody.begin_promotion_revocation",
+        "DeviceCustody.clock",
+        "DeviceCustody.enable_promotion_fencing",
+        "DeviceCustody.finish_promotion_revocation",
+        "DeviceCustody.pending_promotion_revocations",
+        "DeviceCustody.promotion_fencing_enabled",
+        "OriginalPromotionDrain",
+        "OriginalPromotionDrain.require_drained",
+        "PromotionRevocationTicket"
+      ],
+      "sha256": "49b3b9f64b52b83669d12682fbb7763e12882d8c8d1ae8d8dc705f20bda17f7e",
+      "unchanged_original_count": 25
+    },
+    "src/trader_dash/pairing.py": {
+      "changed_original_declarations": [
+        "PortalPairingServer",
+        "PortalPairingServer.__init__",
+        "PortalPairingServer._serve"
+      ],
+      "new_declarations": [
+        "PortalPairingServer._perform_current",
+        "PortalPairingServer._unpair",
+        "PortalPairingServer.bind_promotion_revoker"
+      ],
+      "sha256": "0f36ff70c4157a59330792c6107e299021b4c95c6ae7d5931693d56fd8878532",
+      "unchanged_original_count": 30
+    },
+    "src/trader_dash/promotion_revocation.py": {
+      "new_path": true,
+      "sha256": "df41e8f18e2b92c8207aa49b6f46b4118bfed1023bfcf43f4b59aec40600ec6f"
+    },
+    "src/trader_domain/promotion_revocation.py": {
+      "new_path": true,
+      "sha256": "fbf2435780ed2a13fc12b62c6b01c4fb3c13962d732a35f6e9d8525dad53d86b"
+    },
+    "tests/unit/dash/test_promotion_revocation.py": {
+      "new_path": true,
+      "sha256": "7011fbe3700ba351ebc0d16ed07274aa1ee02beb6ace8566a312aafe332facae"
+    },
+    "tests/unit/domain/test_promotion_revocation.py": {
+      "new_path": true,
+      "sha256": "0c8c9eab087faa1c088a65ace8c9e698b77cbcf6c0c0a8381d3b50f45652f531"
+    },
+    "tests/unit/service/test_promotion_revocation.py": {
+      "new_path": true,
+      "sha256": "c0e11448ff96769fd95d788b2194ff5184bc40d2d0a084d771ab22d2e987b8fc"
+    }
+  },
+  "independent_review": "PENDING",
+  "linux_tests": "UNRUN",
+  "review_repair": "Unavailable paired POST is read-only; only explicit same-custody/client revoker composition enables durable fencing before issuer use",
+  "static_checks": {
+    "ast": "PASS",
+    "diff_check": "PASS",
+    "mypy_12": "PASS",
+    "ruff": "PASS",
+    "ruff_format": "PASS",
+    "repair_4_mypy": "PASS",
+    "repair_4_ruff_and_format": "PASS"
+  },
+  "sync": "REFUSED_LOCK_HELD_PRESERVED",
+  "unexpected_original_changes": []
+}

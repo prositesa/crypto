@@ -1,0 +1,329 @@
+"""PROPOSAL ONLY: insert into brain_startup.py; never applied or executed.
+
+The original Kernel must prepare this token BEFORE its closed fork operation,
+retain both descriptors, observe the actual worker exit before its sole reap,
+and call accept only on its original success path. The current exec lane does
+not retain these descriptors and needs the separately named Kernel seam.
+"""
+
+from dataclasses import asdict, dataclass
+
+
+@dataclass(frozen=True, slots=True)
+class _PublicationResult:
+    data_sha256: str
+    data_bytes: int
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.data_sha256) is not str
+            or re.fullmatch(r"[0-9a-f]{64}", self.data_sha256) is None
+            or type(self.data_bytes) is not int
+            or not 0 < self.data_bytes <= _OBSERVATION_CAP
+        ):
+            raise StartupHeldError("OBSERVATION_WORKER_RESULT_CHANGED")
+
+
+class _PublicationBirth:
+    """Parent-born inode and directory custody, never a path/FD number from a child."""
+
+    def __init__(self, provider: str) -> None:
+        if os.getresuid() != (0, 0, 0):
+            raise StartupHeldError("IMAGE_ROOT_REQUIRED")
+        helper._root_parents(OBSERVATIONS)
+        created = _create_observations()
+        self.parent = os.open(
+            OBSERVATIONS, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+        )
+        self.file: int | None = None
+        self._close_error: BaseException | None = None
+        self.name = provider + ".json"
+        self.temporary = "." + provider + "." + secrets.token_hex(8)
+        self._renamed = False
+        self.retirement_name: str | None = None
+        try:
+            if created:
+                os.fchmod(self.parent, _DIRECTORY_MODE)
+            info = os.fstat(self.parent)
+            self.parent_identity = _directory_identity(info)
+            if (
+                info.st_uid != 0
+                or stat.S_IMODE(info.st_mode) != _DIRECTORY_MODE
+                or self.parent_identity != _directory_identity(OBSERVATIONS.lstat())
+            ):
+                raise StartupHeldError("OBSERVATION_DIRECTORY_REFUSED")
+            # Root retains this actual birth FD across fork. It is never reconstructed
+            # from the worker's output or a later successful path read.
+            self.file = os.open(
+                self.temporary,
+                os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+                _PUBLIC_MODE,
+                dir_fd=self.parent,
+            )
+            os.fchmod(self.file, _PUBLIC_MODE)
+            self.birth = _target_identity(os.fstat(self.file))
+        except BaseException as error:
+            try:
+                if self.file is not None:
+                    self.withdraw()
+                self.close()
+            except BaseException as cleanup:
+                vars(error)["publication_birth_debt"] = self
+                raise BaseExceptionGroup("publication birth", [error, cleanup]) from error
+            raise
+
+    @property
+    def inherited_fds(self) -> tuple[int, int]:
+        if self.file is None or self.parent < 0:
+            raise StartupHeldError("OBSERVATION_CUSTODY_UNAVAILABLE")
+        return self.parent, self.file
+
+    def _directory(self) -> None:
+        if (
+            self.parent < 0
+            or self.parent_identity != _directory_identity(os.fstat(self.parent))
+            or self.parent_identity != _directory_identity(OBSERVATIONS.lstat())
+        ):
+            raise StartupHeldError("OBSERVATION_DIRECTORY_CHANGED")
+
+    def write(self, value: dict[str, object]) -> _PublicationResult:
+        """One common implementation for legacy _publish and the inherited worker."""
+        self._directory()
+        if self.file is None:
+            raise StartupHeldError("OBSERVATION_CUSTODY_UNAVAILABLE")
+        if (
+            os.fstat(self.file).st_size != 0
+            or _target_identity(_target(self.parent, self.temporary)) != self.birth
+        ):
+            raise StartupHeldError("OBSERVATION_BIRTH_CHANGED")
+        old = _target(self.parent, self.name)
+        if old is not None and (
+            not stat.S_ISREG(old.st_mode)
+            or old.st_uid != 0
+            or old.st_nlink != 1
+            or stat.S_IMODE(old.st_mode) != _PUBLIC_MODE
+        ):
+            raise StartupHeldError("OBSERVATION_TARGET_REFUSED")
+        data = _canonical(value)
+        if not 0 < len(data) <= _OBSERVATION_CAP:
+            raise StartupHeldError("OBSERVATION_LIMIT")
+        _write_all(self.file, data)
+        os.fsync(self.file)
+        self._directory()
+        if _target_identity(_target(self.parent, self.name)) != _target_identity(old):
+            raise StartupHeldError("OBSERVATION_TARGET_CHANGED")
+        os.replace(self.temporary, self.name, src_dir_fd=self.parent, dst_dir_fd=self.parent)
+        self._renamed = True
+        os.fsync(self.parent)
+        self.check()
+        return _PublicationResult(hashlib.sha256(data).hexdigest(), len(data))
+
+    def check(self) -> bytes:
+        self._directory()
+        if self.file is None:
+            raise StartupHeldError("OBSERVATION_CUSTODY_UNAVAILABLE")
+        before = os.fstat(self.file)
+        name = self.name if self._renamed else self.temporary
+        if (
+            before.st_uid != 0
+            or not stat.S_ISREG(before.st_mode)
+            or before.st_nlink != 1
+            or stat.S_IMODE(before.st_mode) != _PUBLIC_MODE
+            or not 0 < before.st_size <= _OBSERVATION_CAP
+            or _target_identity(before) != _target_identity(_target(self.parent, name))
+        ):
+            raise StartupHeldError("OBSERVATION_OWNED_INODE_CHANGED")
+        data = os.pread(self.file, _OBSERVATION_CAP + 1, 0)
+        if (
+            len(data) != before.st_size
+            or _target_identity(before) != _target_identity(os.fstat(self.file))
+            or _target_identity(before) != _target_identity(_target(self.parent, name))
+        ):
+            raise StartupHeldError("OBSERVATION_OWNED_BYTES_CHANGED")
+        self._directory()
+        return data
+
+    def accept(self, result: _PublicationResult) -> bytes:
+        result.__post_init__()
+        # Parent's process-local _renamed was not changed by its forked child.
+        # Adoption is allowed only because the parent continuously holds birth FD.
+        self._renamed = True
+        data = self.check()
+        if len(data) != result.data_bytes or hashlib.sha256(data).hexdigest() != result.data_sha256:
+            raise StartupHeldError("OBSERVATION_WORKER_RESULT_CHANGED")
+        return data
+
+    def withdraw(self) -> None:
+        """Called only after the original worker is terminal; never unlink a foreign inode."""
+        self._directory()
+        if self.file is None:
+            raise StartupHeldError("OBSERVATION_CUSTODY_UNAVAILABLE")
+        data = os.pread(self.file, _OBSERVATION_CAP + 1, 0)
+        if len(data) > _OBSERVATION_CAP:
+            raise StartupHeldError("OBSERVATION_OWNED_BYTES_CHANGED")
+        own = _target_identity(os.fstat(self.file))
+        name = self.name if _target_identity(_target(self.parent, self.name)) == own else self.temporary
+        current = _target_identity(_target(self.parent, name))
+        if current is None and os.fstat(self.file).st_nlink == 0:
+            if _target(self.parent, self.name) is not None:
+                raise StartupHeldError("OBSERVATION_FOREIGN_REPLACEMENT_DEBT")
+            return
+        if current != own:
+            raise StartupHeldError("OBSERVATION_FOREIGN_REPLACEMENT_DEBT")
+        installer = _publication_module("brain_cli_install")
+        tombstone = ".ollama-retire-" + secrets.token_hex(8)
+        self.retirement_name = tombstone
+        installer._rename_new(self.parent, name, tombstone)
+        if (
+            _target_identity(_target(self.parent, tombstone)) != _target_identity(os.fstat(self.file))
+            or os.pread(self.file, _OBSERVATION_CAP + 1, 0) != data
+        ):
+            # NO_REPLACE restoration preserves any newer leaf. If restoration
+            # refuses, retain the tombstone and report debt; never delete it.
+            installer._rename_new(self.parent, tombstone, name)
+            raise StartupHeldError("OBSERVATION_FOREIGN_REPLACEMENT_DEBT")
+        os.unlink(tombstone, dir_fd=self.parent)
+        os.fsync(self.parent)
+        if os.fstat(self.file).st_nlink != 0:
+            raise StartupHeldError("OBSERVATION_RETIREMENT_UNCONFIRMED")
+
+    def close(self) -> None:
+        if self._close_error is not None:
+            raise self._close_error
+        errors: list[BaseException] = []
+        for name in ("file", "parent"):
+            descriptor = getattr(self, name)
+            if descriptor is None or descriptor < 0:
+                continue
+            try:
+                os.close(descriptor)
+            except BaseException as error:
+                errors.append(error)
+            else:
+                setattr(self, name, None if name == "file" else -1)
+        if errors:
+            self._close_error = errors[0] if len(errors) == 1 else BaseExceptionGroup(
+                "startup publication close", errors
+            )
+            vars(self._close_error)["publication_birth_debt"] = self
+            raise self._close_error
+
+
+def _publication_module(name: str):
+    if name not in sys.modules:
+        _load_image(name)
+    return sys.modules[name]
+
+
+def _publish(provider: str, value: dict[str, object]) -> Path:
+    """Legacy callers retain the same Path result, through the same writer."""
+    birth = _PublicationBirth(provider)
+    try:
+        birth.write(value)
+    except BaseException as primary:
+        try:
+            birth.withdraw()
+            birth.close()
+        except BaseException as cleanup:
+            vars(primary)["publication_birth_debt"] = birth
+            raise BaseExceptionGroup("startup publication failure", [primary, cleanup]) from primary
+        raise
+    else:
+        birth.close()
+        return OBSERVATIONS / birth.name
+
+
+class OllamaStartupPublication:
+    """Root's same retained server, real VERSION producer and parent-born publication."""
+
+    def __init__(
+        self, trusted_release: Path, owned_server: "server_module.OwnedOllamaServer"
+    ) -> None:
+        if os.getresuid() != (0, 0, 0) or owned_server.root_parent_pid != os.getpid():
+            raise StartupHeldError("ACTUAL_ROOT_SERVER_PARENT_REQUIRED")
+        self.release, self.server = trusted_release, owned_server
+        self.root_pid = os.getpid()
+        self.settings = _publication_module("brain_runtime_policy").load()
+        self.coordinator = _publication_module("brain_startup_coordinator")
+        self._receipt = self._snapshot()
+        self.domain = self.coordinator._boot_id(), self.coordinator._time_namespace()
+        self.birth = _PublicationBirth("ollama")
+        self._result: _PublicationResult | None = None
+
+    def _snapshot(self) -> bytes:
+        approved = policy.RootPolicy.from_paths(self.release)
+        if "ollama" not in approved.installed_providers():
+            raise StartupHeldError("OLLAMA_INSTALLED_PROFILE_REQUIRED")
+        row = next(row for row in approved.profiles if row.provider == "ollama")
+        installed = self.server.installed
+        installed.check()
+        if (row.binary, row.version, row.pin, row.uid) != (
+            installed.binary, installed.version, installed.tree_sha256, installed.uid
+        ):
+            raise StartupHeldError("OLLAMA_INSTALLED_DESCRIPTOR_CHANGED")
+        return policy._protected_bytes(self.release / "root.trust.json", _OBSERVATION_CAP)
+
+    def worker_publish(self) -> _PublicationResult:
+        """Fixed inherited operation; the old exec lane cannot call this by itself."""
+        before = self.server.observe()
+        # Original production helper/mediator path, not private witness JSON.
+        # The exact Ollama client grammar and VERSION-only HOST0 hunk are required.
+        observe_version(self.release, "ollama", **self.settings.version_arguments())
+        version_module = self.coordinator
+        trusted = version_module._image().verified_brain_release()
+        if trusted.path != self.release:
+            raise StartupHeldError("OLLAMA_PUBLICATION_RELEASE_CHANGED")
+        release, receipt = version_module._release_record(trusted)
+        if receipt != self._receipt:
+            raise StartupHeldError("OLLAMA_PUBLICATION_RELEASE_CHANGED")
+        approved = policy.RootPolicy.from_paths(self.release)
+        row = next(row for row in approved.profiles if row.provider == "ollama")
+        value = version_module._observation(
+            version_module._read(OBSERVATIONS / "ollama.json"),
+            row,
+            release,
+            before.measured_mono_ns,
+        )
+        after = self.server.observe()
+        stable = ("pid", "start_ticks", "uid", "binary_identity", "tree_sha256",
+                  "expected_installed_version", "observed_server_version", "listener_inode",
+                  "cgroup_membership", "cgroup_identity")
+        if (
+            any(getattr(before, name) != getattr(after, name) for name in stable)
+            or self._snapshot() != self._receipt
+            or self.domain != (self.coordinator._boot_id(), self.coordinator._time_namespace())
+            or value["format"] != "brain.startup.v1"
+            or value["provider_id"] != "ollama"
+            or value["cli_uid"] != after.uid
+            or value["tree_sha256"] != after.tree_sha256
+            or value["tree_pin_sha256"] != after.tree_sha256
+            or value["cli_version"] != after.expected_installed_version
+        ):
+            raise StartupHeldError("OLLAMA_PUBLICATION_INPUT_CHANGED")
+        age_ns = min(self.settings.observation_max_age_ms,
+                     self.server.observation_max_age_ms) * _MS_NS
+        expiry = min(value["measured_mono_ns"], after.measured_mono_ns) + age_ns
+        if not self.server.clock.mono_ns() < expiry:
+            raise StartupHeldError("OLLAMA_PUBLICATION_STALE")
+        value["format"] = "brain.startup.v2"
+        value["local_server"] = {
+            "format": "brain.ollama.server.v1",
+            "root_pid": self.root_pid,
+            "root_start_ticks": self.server.root_parent_start_ticks,
+            "boot_id": self.domain[0],
+            "time_namespace": self.domain[1],
+            "observed_cli_version": value["cli_version"],
+            "server": asdict(after),
+            "local_limits": list(self.server.limits),
+            "expires_mono_ns": expiry,
+        }
+        self._result = self.birth.write(value)
+        return self._result
+
+    def accept_worker_result(self, result: _PublicationResult) -> bytes:
+        """Kernel invokes only AFTER its actual original worker success/terminal proof."""
+        return self.birth.accept(result)
+
+    def withdraw_after_worker_terminal(self) -> None:
+        self.birth.withdraw()
+        self.birth.close()

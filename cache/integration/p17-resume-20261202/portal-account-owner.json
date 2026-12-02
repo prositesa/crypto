@@ -1,0 +1,11 @@
+{
+  "proposal": "UNAPPLIED original account read composition",
+  "base_head": "b871f3aee5cfecae21aca339ab100f849682be05",
+  "base_source_sha256": "4d416c76fb99d2c4d3f3a17cef39b4173603f17570e59c470eb1b81a2a0bb33a",
+  "previous_patch_sha256": "7338c7dc6bb5ae41a60e4ef9557d802afb4025080a8a7f8551e4ddc931ee9a9a",
+  "patch_sha256": "6a10cb9d77f1763c1dc9eea53b1b470a83691122f8523c2fce1eda0c2b7a35bc",
+  "measured_cause": "PortalAccountReadApi passes each actual account read verb; original _AdminLifetime.integrity_failed previously refused all four before withdrawal",
+  "repair": "Exact four account read verbs added to original restrictive integrity observer allowlist",
+  "ast_compile": "PASS",
+  "runtime_tests": "UNRUN"
+}

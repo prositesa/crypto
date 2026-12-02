@@ -1,0 +1,18 @@
+{
+  "status": "CANDIDATE_NOT_APPLIED_NOT_QUALIFIED",
+  "base": "4d7f35bc595961eea86617b014742c3617a5f60c",
+  "path": "src/trader_safebox/gate/server.py",
+  "before_sha256": "e46dccabef6ea132065fe37ca7caf8f07d2c620d8c9fdfa0ff5faab68e74db9e",
+  "after_sha256": "822924ec152eb4bdf21067332455374a8237d5b86b75793d8e061a46882af097",
+  "patch_sha256": "9d9bf4cc27a34651641cdc688be9a311d0dc2f594536121b738a0a22f2383204",
+  "patch_bytes": 772,
+  "scope": "Only clear original closed socket/thread references after successful _stop_root_maintenance, before reraising original Thread.start failure. Debt/error branches bypass these assignments and retain live references.",
+  "controls": "Existing test_maintenance_thread_start_failure_closes_owned_fd_and_socket unchanged; actual Linux qualification pending",
+  "runtime": "UNRUN",
+  "paired_manifest": {
+    "path": "src/trader_safebox/data/MANIFEST.toml",
+    "before_sha256": "bf8afd89b37d1cf1d2dec1dd12df8dff31d7dc9eedc125f9b8fc516651840e59",
+    "after_sha256": "12e757daf96f523191954c39d9574ea14591ad39a0b9f8491442d5144b6a2004",
+    "only_matching_FILE_row": true
+  }
+}

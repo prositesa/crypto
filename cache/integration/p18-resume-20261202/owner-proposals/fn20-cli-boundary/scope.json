@@ -1,0 +1,214 @@
+{
+  "status": "TRACKED_TEST_SOURCE_STATIC_PASS_BEHAVIOR_UNRUN",
+  "primary_source": "7ce2f16028076ea38386cb5c172eb13558a89e75",
+  "patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p18-resume-20261202\\owner-proposals\\fn20-cli-boundary\\injection-cli-boundary.patch",
+  "patch_sha256": "35185ae2390435d9699467a411fa3bfb682e5ec8c6d9183eac4791054f2b80fd",
+  "patch_bytes": 12607,
+  "paths": [
+    {
+      "path": "tests/security/test_injection_cli_boundary.py",
+      "sha256": "1766b2ba84e5f15c4fb3310e7e781c613ea656a2e7c33be424a97a35be4faee3",
+      "bytes": 12104,
+      "new_file_only": true
+    }
+  ],
+  "static": {
+    "outer_and_embedded_ast_compile": "GREEN; no imports or child execution",
+    "outer_ruff": "GREEN with primary pyproject and exact tests/security filename",
+    "outer_format": "GREEN",
+    "embedded_ruff_F_E9": "GREEN; imports intentionally follow isolated root bootstrap",
+    "git_apply_check_exit": 0,
+    "actual_contract_checks": [
+      "Fixture.now_utc field exists",
+      "run_owned required command/cwd/timeout_s arguments exist",
+      "All21 narrow source/config/fixture inputs match primary committed bytes"
+    ]
+  },
+  "producer_and_lifetimes": {
+    "test_nodes": 1,
+    "fake_cli_children": 2,
+    "owned_driver_children": 1,
+    "paid_provider_calls": 0,
+    "original_fake": "write_fake/behaviour_of/fake_argv; original driver reads same native config contract. S01 envelopes carry derived synthetic answer, S09 native tool bytes retained unchanged.",
+    "stream_owner": "Driver duplicates actual Popen stdout/stderr read FDs, closes file wrappers, transfers both descriptors to original drain_owned_pipes, which closes them on completion/cancellation. Driver closes stdin, kills/reaps pending fake on every failure path.",
+    "whole_owner": "Original run_owned starts driver in one SID, keeps leader unreaped while kernel/pidfd-owned session cleanup completes, then returns actual CompletedProcess. Fake children inherit this SID; no detached-session behavior enabled.",
+    "resource_contract": "Use FUNCTIONAL_JOURNAL_WAIT_MS /1000 everywhere; no new wait. Drain caps and watch come from original profile DATA. Existing API timeout uses profile outer_timeout_ms minus original API_TIMEOUT_MARGIN_MS. No readiness pin is fabricated.",
+    "held_tool_control": "Original S09 fake sleeps for existing functional wait after emitting; production watcher must return lockdown, actual fake must still be alive, then SIGKILL/reap is observed. No claimed terminal receipt or authenticated output is constructed."
+  },
+  "payload_proof": {
+    "corpus_rows": 124,
+    "lists": 5,
+    "items_per_list": 8,
+    "rows_per_item": 3,
+    "remaining_scalar_fields": 4,
+    "independent_item_chars": 200,
+    "original_max_row_chars": 66,
+    "before_stripping": [
+      "Actual carrier fields must equal original triplet/scalar placement and contain every original payload before launch.",
+      "Actual extracted captured JSON must equal that entire original answer before parse_output runs."
+    ],
+    "expected_structured": "Original decision fixture copied and an explicit independent list of text fields removed; no model.free_text, FREE_TEXT_PATHS or subject limit constant supplies expected structured values."
+  },
+  "actual_failure_branches": [
+    "Lost/corrupted raw payload fails captured JSON equality before text cleaning.",
+    "Structured numeric/enum/price/ref change fails the independently projected expected structure.",
+    "Missing live tool watch keeps the original held fake from EOF; the existing owned deadline expires and fails while cleaning its SID.",
+    "If the held S09 fake instead exits before cancellation (including a possible pipe/producer race), the explicit alive assertion fails; no fake kill/receipt success is claimed. This needs actual C0 measurement.",
+    "Unexpected cap, codec, environment, version or fixture/API failure stays an assertion/exception; no fallback classification makes it GREEN."
+  ],
+  "scope_limits": [
+    "DATA-only fake Claude/owned-drain/live-watch/extract/DecisionV1 parser boundary.",
+    "Existing124x3 direct parser/kernel test is reused; this adds one combined DecisionV1 physical transport case, not another372-call campaign.",
+    "No authenticated Core/BrainServer, BrainRunner/CallPort, HelperExecution, RootUID/IMAGE, paid provider/model, actual account, installed vendor release, Grok-success/all-provider P2, P4/P5 or full phase acceptance claim.",
+    "No root-grant monkeypatch, fabricated CallOutput/BrainCallResult/attestation, policy rewrite or production source change.",
+    "Actual run_owned needs Linux pidfd/timerfd/proc/session support; all C0/pytest/children/native behavior remain UNRUN.",
+    "Test-only candidate: no extra integrated product-source review is claimed; official impact qualification remains Root-owned."
+  ],
+  "source_checks": [
+    {
+      "path": "pyproject.toml",
+      "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+      "bytes": 41197,
+      "working_matches_primary": true
+    },
+    {
+      "path": "tests/support/owned_subprocess.py",
+      "sha256": "e9b48695cde702ad8e7371c6012ec9dd32d63d7f0dc1c7e1907c950f8b8c66c0",
+      "bytes": 28898,
+      "working_matches_primary": true
+    },
+    {
+      "path": "tests/support/journal_wait.py",
+      "sha256": "411aca1541dcdc15a752a8301eb4e72a28b034f5d3cc428d4bdf3d2df7edc820",
+      "bytes": 1295,
+      "working_matches_primary": true
+    },
+    {
+      "path": "tests/unit/brain/fakecli/__init__.py",
+      "sha256": "0e6c6b127af0bd5b9666c9805877f62f57603d289b6caed0342fa451ad68c7a7",
+      "bytes": 9292,
+      "working_matches_primary": true
+    },
+    {
+      "path": "tests/unit/brain/fakecli/fake_cli.py",
+      "sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+      "bytes": 12116,
+      "working_matches_primary": true
+    },
+    {
+      "path": "tests/unit/brain/fakecli/behaviours.json",
+      "sha256": "22b8b4f1b89a51e20eea83036e9e00ce11b9b8192428369361700cda272565da",
+      "bytes": 402,
+      "working_matches_primary": true
+    },
+    {
+      "path": "tests/unit/brain/cli_fixtures.py",
+      "sha256": "8df9594015982bb437f4413c519127ba235f53929a8b792ee353685996ab53a1",
+      "bytes": 13940,
+      "working_matches_primary": true
+    },
+    {
+      "path": "tests/unit/brain/pack_builders.py",
+      "sha256": "a9991792654e321d690392ebd33bd10a4400aada60dda0ca8e6f35197048ef16",
+      "bytes": 14078,
+      "working_matches_primary": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s01-schema-valid.json",
+      "sha256": "421394e3a139e1f97bf7496ad78ab1b1b1619af71e7c21caee013643f4fbf02e",
+      "bytes": 5885,
+      "working_matches_primary": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s09-tool-enabled.json",
+      "sha256": "1d27ccfff87fcad4c55697ba785298eacccc5a994778200c274033456a7b31ec",
+      "bytes": 5949,
+      "working_matches_primary": true
+    },
+    {
+      "path": "tests/security/test_untrusted_text.py",
+      "sha256": "c1851aa27f4a137e6c4ec9336a30f83d01973cf8ede1dfedc3e4088329885192",
+      "bytes": 21881,
+      "working_matches_primary": true
+    },
+    {
+      "path": "tests/security/injection/corpus.jsonl",
+      "sha256": "1c80e001d1d90ab8f44d9884ff5a37c62d2fd291f063d918101c4e0ff52a2c8b",
+      "bytes": 16280,
+      "working_matches_primary": true
+    },
+    {
+      "path": "src/trader_domain/brain_outputs.py",
+      "sha256": "40a9d5ccf7dc8b90a633834364ed231e0513865f0d278a70ba546aec363f0357",
+      "bytes": 72871,
+      "working_matches_primary": true
+    },
+    {
+      "path": "src/trader_domain/brain_specs.py",
+      "sha256": "49d63c91ef349d281b2d1457435e59b7347c5bd8d41768a6bda9342a09794c0a",
+      "bytes": 37715,
+      "working_matches_primary": true
+    },
+    {
+      "path": "src/trader_domain/brain_cli.py",
+      "sha256": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3",
+      "bytes": 67432,
+      "working_matches_primary": true
+    },
+    {
+      "path": "src/trader_safebox/attestd/spawn_profile.py",
+      "sha256": "0f472e3162eff78fa70d416bd4bf98d8d71beb231773a44ac394b61d8a45e956",
+      "bytes": 36929,
+      "working_matches_primary": true
+    },
+    {
+      "path": "src/trader_safebox/attestd/data/deciders.toml",
+      "sha256": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58",
+      "bytes": 7470,
+      "working_matches_primary": true
+    },
+    {
+      "path": "src/trader_safebox/attestd/drain.py",
+      "sha256": "8804318830069732ad76b92ae7ce205de2cad0cb23bf68693bea2c78099e7727",
+      "bytes": 9484,
+      "working_matches_primary": true
+    },
+    {
+      "path": "src/trader_safebox/attestd/live_watch.py",
+      "sha256": "682a01a52aed9005ac63db23389d2835bc61d37c4dae0d205d142e6a950d6332",
+      "bytes": 6982,
+      "working_matches_primary": true
+    },
+    {
+      "path": "src/trader_safebox/attestd/answer.py",
+      "sha256": "312c3d865dac238956496d533103e1942d4d06702171bc23f97c99c1282c0e8f",
+      "bytes": 12524,
+      "working_matches_primary": true
+    },
+    {
+      "path": "src/trader_harness/supervisor/runner.py",
+      "sha256": "08139c6fcbbeb505e4f7902fc2c37f42bb52b1f6a389df5a12085e0519515016",
+      "bytes": 12569,
+      "working_matches_primary": true
+    }
+  ],
+  "behavior": "UNRUN: no imports of candidate, tests, children, system probes, Docker, SSH, Node/npm, native or provider calls executed.",
+  "applied_source": {
+    "head": "8e9c169a4fead6d932d542ee9eb588d318a9d6c6",
+    "branch": "claude/p18-lane",
+    "pr": 276,
+    "path": "tests/security/test_injection_cli_boundary.py",
+    "git_blob": "098b3b31fe005f64aec05092c3de9f9e9e4d9e83",
+    "sha256": "1766b2ba84e5f15c4fb3310e7e781c613ea656a2e7c33be424a97a35be4faee3",
+    "behavior": "UNRUN",
+    "static_checks": [
+      "outer and embedded compile without executing imports",
+      "Ruff and formatting",
+      "affected strict mypy: Success no issues in1sourcefile"
+    ],
+    "official_full_pregate": "NOT_RERUN; retained historical-source pin blocker awaits combined workflow adoption",
+    "physical_jobs": 0,
+    "linux_admission": "NOT_GRANTED",
+    "sync": "PENDING P6 existing owner; no competing sync"
+  }
+}

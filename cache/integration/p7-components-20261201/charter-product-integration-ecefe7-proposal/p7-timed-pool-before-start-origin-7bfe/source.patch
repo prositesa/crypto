@@ -1,0 +1,23 @@
+--- a/tests/unit/brain/test_timed_pool_clock.py
++++ b/tests/unit/brain/test_timed_pool_clock.py
+@@ -405,7 +405,9 @@
+     tmp_path: Path, rollback_at: Literal["before-start", "after-finish"]
+ ) -> None:
+     pack = packs.evidence_pack()
+-    clock = ManualClock(packs.AS_OF_MS * NS_PER_MS + _OPEN_DELAY_S * NS_PER_S)
++    due_ms = packs.AS_OF_MS + _OPEN_DELAY_S * 1000
++    snapshot_wall_ms = due_ms + 1 if rollback_at == "before-start" else due_ms
++    clock = ManualClock(snapshot_wall_ms * NS_PER_MS)
+     with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+         snapshots(journal, clock, pack, old.MODEL)
+         if rollback_at == "before-start":
+@@ -424,6 +426,9 @@
+         assert finish.started_record_hash == start.record_hash
+ 
+         if rollback_at == "before-start":
++            original = start.record
++            assert isinstance(original, CycleStartedRecordV3)
++            assert original.forecast_deadline.origin.exchange_ms == due_ms
+             snapshot_records = [
+                 row.record
+                 for row in prefix[: prefix.index(start)]

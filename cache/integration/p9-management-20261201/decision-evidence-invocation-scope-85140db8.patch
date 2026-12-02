@@ -1,0 +1,33 @@
+diff --git a/src/trader/agent/brain/decision_evidence.py b/src/trader/agent/brain/decision_evidence.py
+index 29a208afc9..3357dfcf86 100644
+--- a/src/trader/agent/brain/decision_evidence.py
++++ b/src/trader/agent/brain/decision_evidence.py
+@@ -146,7 +146,7 @@ def _calls(  # noqa: C901, PLR0911 -- One original physical binding join keeps r
+         entry
+         for entry in prefix
+         if isinstance(entry.record, AiInvocationRecordV3)
+-        and entry.record.context.scope_record_hash in debited
++        and entry.record.context.dispatch_record_hash in debited
+     )
+     calls = tuple(entry for entry in prefix if _call_in_scope(entry, opened))
+     positions = {entry.record_hash: position for position, entry in enumerate(prefix)}
+@@ -174,7 +174,7 @@ def _calls(  # noqa: C901, PLR0911 -- One original physical binding join keeps r
+             for row in invocations
+             if isinstance(row.record, AiInvocationRecordV3)
+             and row.record.request_id == call.request_id
+-            and row.record.context.scope_record_hash == debit.record_hash
++            and row.record.context.dispatch_record_hash == debit.record_hash
+         )
+         if len(matches) > 1 or call.request_id in completed:
+             return None
+@@ -187,6 +187,10 @@ def _calls(  # noqa: C901, PLR0911 -- One original physical binding join keeps r
+         if not isinstance(invocation, AiInvocationRecordV3) or (
+             invocation.context.request_sha256 != original.request_sha256
+             or invocation.context.dispatch_record_hash != debit.record_hash
++            or invocation.context.scope_record_hash
++            != (
++                started.record_hash if original.episode_id is None else opened.candidate_record_hash
++            )
+             or invocation.context.expected_charter_sha256 != debit.record.charter_sha256
+             or (
+                 invocation.context.provider_id,

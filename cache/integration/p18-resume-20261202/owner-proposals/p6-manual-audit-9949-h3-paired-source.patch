@@ -1,0 +1,738 @@
+diff --git a/src/trader/admin/ctl/core.py b/src/trader/admin/ctl/core.py
+--- a/src/trader/admin/ctl/core.py
++++ b/src/trader/admin/ctl/core.py
+@@ -7,7 +7,8 @@
+ 
+ Commands: ``status`` (live.status), ``risk`` (risk.status), ``orders`` (orders.list),
+ ``positions`` (account.snapshot), ``recon`` (recon.report), ``journal`` (journal.tail),
+-``live stop`` (one click), and ``emergency stop``, ``close-all`` and ``cancel-entries``, which
++``audit verify`` (fresh full chain), ``live stop`` (one click), and ``emergency stop``,
++``close-all`` and ``cancel-entries``, which
+ need ``--confirm`` (the one confirmation of 4.3; without it nothing is sent). No command
+ exists for GO LIVE, limits or resume: those are his acts on the safe-box page or the portal.
+ 
+@@ -29,6 +30,7 @@
+     AccountUpdate,
+     AdminReply,
+     AdminRequest,
++    AuditVerifyRequest,
+     DoneReply,
+     EmergencyCancelEntriesRequest,
+     EmergencyCloseOutRequest,
+@@ -79,6 +81,8 @@
+     recon.add_argument("--venue", required=True, choices=[v.value for v in VenueId])
+     journal = commands.add_parser("journal")
+     journal.add_argument("--limit", type=int, default=50)
++    audit = commands.add_parser("audit")
++    audit.add_argument("action", choices=["verify"])
+     live = commands.add_parser("live")
+     live.add_argument("action", choices=["stop"])
+     emergency = commands.add_parser("emergency")
+@@ -127,6 +131,8 @@
+         return JournalTailRequest.model_validate(
+             {**base, "verb": "journal.tail", "limit": arguments.limit}
+         )
++    if command == "audit":
++        return AuditVerifyRequest.model_validate({**base, "verb": "audit.verify"})
+     if command == "live":
+         return LiveStopRequest.model_validate({**base, "verb": "live.stop"})
+     if not arguments.confirm:
+diff --git a/src/trader/sys/service/admin_composition.py b/src/trader/sys/service/admin_composition.py
+--- a/src/trader/sys/service/admin_composition.py
++++ b/src/trader/sys/service/admin_composition.py
+@@ -24,6 +24,7 @@
+     ReconResolver,
+     RiskResumer,
+ )
++from trader.admin.audit.verification import AuditVerification
+ from trader.config.settings import Settings
+ from trader.execution.ejournal import StateDirectory
+ from trader.risk.inputs import ceiling_bound_limit_keys
+@@ -102,6 +103,7 @@
+     integrity: IntegrityObserver | None = None,
+     controls: AdminControls | None = None,
+     schemas: SchemaReads | None = None,
++    audit: AuditVerification | None = None,
+ ) -> AdminApi:
+     """Compose only after open_writer; no LVA/run id or effect port is fabricated.
+ 
+@@ -132,6 +134,7 @@
+                 risk=risk,
+                 integrity=integrity,
+                 schemas=schemas,
++                audit=audit,
+             ),
+             audit=StoreControlAudit(owner, timeout_ms=store.journal_timeout_ms),
+             desk=None if controls is None else controls.desk,
+@@ -315,6 +318,7 @@
+             "journal.tail",
+             "risk.status",
+             "release.schemas",
++            "audit.verify",
+         ):
+             raise ValueError("ADMIN_INTEGRITY_VERB_REFUSED")
+         self._integrity_failed = self._withdrawn = True
+diff --git a/src/trader/sys/service/admin_reads.py b/src/trader/sys/service/admin_reads.py
+--- a/src/trader/sys/service/admin_reads.py
++++ b/src/trader/sys/service/admin_reads.py
+@@ -16,6 +16,7 @@
+ from typing import TYPE_CHECKING, Protocol
+ 
+ from trader.admin.api.api import ReadResult
++from trader.admin.audit.verification import AuditVerification, VerificationBusyError
+ from trader.store.audit_db import AuditIntegrityError, now
+ from trader.store.errors import StoreError
+ from trader.store.migrate import MigrationError, SchemaFact
+@@ -29,6 +30,7 @@
+     MAX_ROWS,
+     MAX_TEXT,
+     AdminRequest,
++    AuditVerifyRequest,
+     FillsListRequest,
+     JournalTailRequest,
+     LiveStatusRequest,
+@@ -388,6 +390,7 @@
+         risk: RiskReadPort | None = None,
+         integrity: IntegrityObserver | None = None,
+         schemas: SchemaReads | None = None,
++        audit: AuditVerification | None = None,
+     ) -> None:
+         if type(timeout_ms) is not int or timeout_ms <= 0:
+             raise AdminReadError("ADMIN_READ_WAIT_REQUIRED")
+@@ -400,6 +403,11 @@
+             raise AdminReadError("ADMIN_INTEGRITY_OBSERVER_REQUIRED")
+         if schemas is not None and schemas.core_owner is not owner:
+             raise AdminReadError("ADMIN_SCHEMA_OWNER_REQUIRED")
++        if audit is not None and (
++            type(audit) is not AuditVerification or audit.core_owner is not owner
++        ):
++            raise AdminReadError("ADMIN_AUDIT_OWNER_REQUIRED")
++        self._audit = audit
+         self._schemas = schemas
+         self._repository = AdminReadRepository(owner, timeout_ms=timeout_ms)
+         self._timeout_ms = timeout_ms
+@@ -435,7 +443,23 @@
+         )
+         return ReadResult(now(self._clock), rows)
+ 
++    async def _audit_status(self) -> ReadResult | None:
++        if self._audit is None:
++            return None
++        receipt = await self._audit.verify(full=True)
++        row = _row(
++            database_name=receipt.head.database_name,
++            sequence=receipt.head.sequence,
++            row_hash=receipt.head.row_hash,
++            verified_utc_ns=receipt.verified_utc_ns,
++            elapsed_ns=receipt.elapsed_ns,
++            full=receipt.full,
++        )
++        return ReadResult(receipt.verified_utc_ns, (row,))
++
+     async def _status(self, checked: AdminRequest) -> ReadResult | None:
++        if isinstance(checked, AuditVerifyRequest):
++            return await self._audit_status()
+         if isinstance(checked, ReleaseSchemasRequest):
+             return await self._schemas_status()
+         if isinstance(checked, LiveStatusRequest) and self._authority is not None:
+@@ -471,6 +495,7 @@
+                     LiveStatusRequest,
+                     RiskStatusRequest,
+                     ReleaseSchemasRequest,
++                    AuditVerifyRequest,
+                 ),
+             ):
+                 return None
+@@ -493,6 +518,10 @@
+                         rows=result.rows,
+                     )
+                 )
++        except BaseExceptionGroup as failure:
++            if verb == "audit.verify" and failure.subgroup(AuditIntegrityError) is not None:
++                self._integrity_failed(verb)
++            raise
+         except AuditIntegrityError:
+             if verb is not None:
+                 self._integrity_failed(verb)
+@@ -503,6 +532,7 @@
+             StoreError,
+             MigrationError,
+             WriterClosedError,
++            VerificationBusyError,
+             TimeoutError,
+             ValueError,
+             TypeError,
+diff --git a/src/trader_domain/admin_wire.py b/src/trader_domain/admin_wire.py
+--- a/src/trader_domain/admin_wire.py
++++ b/src/trader_domain/admin_wire.py
+@@ -13,7 +13,7 @@
+ material, a signature, signed bytes or a listenKey (AMENDMENT 5 section 8). The MV22 venue.*
+ verbs join this table with MV22. Phase 17 FN0 pins its own verbs at the end of this module
+ (``PORTAL_VERB_SPECS``, P17 PLAN 4.4), among them the portal's settings.set; they are not in
+-``VERB_RULES`` and core.sock serves none of them until its handler task lands.
++``VERB_RULES`` only as their handlers land; FN21 serves audit.verify with its existing read peers.
+ 
+ Read replies carry ``rows``: each row an ordered tuple of (field, value) pairs whose values are
+ closed scalars (text, integer, boolean or null; decimals travel as text). AdminApi maps the
+@@ -92,6 +92,7 @@
+     LIMITS_SET = "limits.set"
+     RECON_RESOLVE = "recon.resolve"
+     RELEASE_SCHEMAS = "release.schemas"
++    AUDIT_VERIFY = "audit.verify"
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -109,6 +110,7 @@
+ VERB_RULES: Final = MappingProxyType(
+     {
+         AdminVerb.RELEASE_SCHEMAS: _RELEASE_READ,
++        AdminVerb.AUDIT_VERIFY: _READ,
+         AdminVerb.ACCOUNT_SNAPSHOT: _READ,
+         AdminVerb.ACCOUNT_SUBSCRIBE: _READ,
+         AdminVerb.ORDERS_LIST: _READ,
+@@ -282,6 +284,12 @@
+     verb: Literal["release.schemas"]
+ 
+ 
++class AuditVerifyRequest(_Request):
++    """Full original chain only; no caller mode or checkpoint."""
++
++    verb: Literal["audit.verify"]
++
++
+ class LiveStopRequest(_Request):
+     """One click: the press itself is the confirmation."""
+ 
+@@ -351,6 +359,7 @@
+         "risk.status",
+         "safebox.status",
+         "release.schemas",
++        "audit.verify",
+     ]
+     as_of_utc_ns: _Nat
+     rows: Annotated[tuple[Row, ...], Field(max_length=MAX_ROWS)]
+@@ -371,6 +380,22 @@
+             raise ValueError("release schemas needs the exact database pair")
+         for row, name in zip(self.rows, _RELEASE_DATABASES, strict=True):
+             _release_schema_row(row, name)
++        return self
++
++    @model_validator(mode="after")
++    def audit_verification_row(self) -> Self:
++        if self.verb != "audit.verify":
++            return self
++        fields = ("database_name", "sequence", "row_hash", "verified_utc_ns", "elapsed_ns", "full")
++        if len(self.rows) != 1 or tuple(name for name, _ in self.rows[0]) != fields:
++            raise ValueError("audit verification fields differ")
++        database, sequence, digest, verified, elapsed, full = (value for _, value in self.rows[0])
++        if database != "core.db" or not _schema_integer(sequence, 0) or not _schema_hash(digest):
++            raise ValueError("audit verification head differs")
++        if not _schema_integer(verified, 0) or not _schema_integer(elapsed, 0) or full is not True:
++            raise ValueError("audit verification facts differ")
++        if self.as_of_utc_ns != verified:
++            raise ValueError("audit verification timestamp differs")
+         return self
+ 
+ 
+@@ -416,6 +441,7 @@
+     | RiskStatusRequest
+     | SafeboxStatusRequest
+     | ReleaseSchemasRequest
++    | AuditVerifyRequest
+     | LiveStopRequest
+     | EmergencyStopRequest
+     | EmergencyCloseOutRequest
+@@ -497,8 +523,8 @@
+ 
+ # Phase 17 FN0 (P17 PLAN 4.4): declarative permission pins of the portal verbs; no handlers or
+ # payload schemas yet. Complex manual-order payload schemas need their own producer contracts and
+-# are not invented here. These verbs are disjoint from AdminVerb, so rule_of and peer_may refuse
+-# them.
++# are not invented here. Only audit.verify has an implemented AdminVerb handler; the other
++# pending portal verbs remain outside rule_of and peer_may.
+ 
+ 
+ class PortalVerb(StrEnum):
+diff --git a/tests/security/test_manual_audit_verify.py b/tests/security/test_manual_audit_verify.py
+new file mode 100644
+--- /dev/null
++++ b/tests/security/test_manual_audit_verify.py
+@@ -0,0 +1,374 @@
++"""FN21 manual verification over real Store; direct UID calls are policy DATA.
++
++No installed/native Root or portal authentication is asserted. The actual Unix
++peer control retains official uid1000 refusal, without replacing SO_PEERCRED.
++"""
++
++import asyncio
++import io
++import os
++import sqlite3
++from pathlib import Path
++from threading import Event
++
++import pytest
++from pydantic import ValidationError
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.service.test_admin_composition import runtime as runtime  # noqa: PLC0414 -- Original owned Store fixture.
++from tests.unit.service.test_server import FakePublicHub, health
++from trader.admin.audit.audit import Audit, AuditContext, AuditHead, AuditIntegrityError
++from trader.admin.audit.verification import AuditVerification
++from trader.admin.ctl import core
++from trader.store import core_database_settings
++from trader.store.audit_db import AuditLog
++from trader.store.repos.admin import AdminReadError
++from trader.store.runtime import ExecutionStoreRuntime
++from trader.store.writer_thread import WriterThread
++from trader.sys.service.admin_composition import compose_admin
++from trader.sys.service.admin_reads import StoreAdminReads
++from trader.sys.service.server import CoreServer
++from trader_domain.admin_wire import (
++    AuditVerifyRequest,
++    Confirmation,
++    ReadReply,
++    RefusalCode,
++    RefusedReply,
++    VerbKind,
++    decode_reply,
++    decode_request,
++    encode_reply,
++    encode_request,
++    rule_of,
++)
++from trader_domain.canonical_json import canonical_bytes
++from trader_domain.clock import ManualClock
++from trader_domain.health_wire import FRAME_HEADER_BYTES, WireError
++
++WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++
++
++@pytest.fixture
++def audit_owner(runtime: ExecutionStoreRuntime) -> WriterThread:
++    return runtime.core_writer
++
++
++def command() -> AuditVerifyRequest:
++    return AuditVerifyRequest(v=1, request_id="manual-audit", verb="audit.verify")
++
++
++def append(owner: WriterThread, action: str) -> AuditHead:
++    return owner.call(
++        lambda writer: Audit(writer, owner.clock).append(
++            action, {"synthetic": action}, AuditContext("SYSTEM", "test.manual_audit")
++        )
++    )
++
++
++def changes(owner: WriterThread) -> object:
++    return owner.call(lambda writer: writer.query("SELECT total_changes()"))
++
++
++def tamper(owner: WriterThread) -> None:
++    with sqlite3.connect(owner.settings.path) as raw:
++        raw.execute("DROP TRIGGER audit_log_no_update")
++        raw.execute("UPDATE audit_log SET action='changed' WHERE seq=1")
++
++
++@pytest.mark.asyncio
++async def test_each_manual_request_rechecks_the_complete_fresh_real_chain(
++    runtime: ExecutionStoreRuntime,
++    audit_owner: WriterThread,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    for action in ("ONE", "TWO", "THREE"):
++        await asyncio.to_thread(append, audit_owner, action)
++    checked: list[int] = []
++    original = AuditLog._checked_row
++
++    def witness(audit: AuditLog, head: AuditHead, values: tuple[object, ...]) -> AuditHead:
++        checked.append(head.sequence)
++        return original(audit, head, values)
++
++    monkeypatch.setattr(AuditLog, "_checked_row", witness)
++    verifier = AuditVerification(audit_owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    assert verifier.core_owner is audit_owner
++    api = await asyncio.to_thread(compose_admin, runtime, audit=verifier)
++    before = await asyncio.to_thread(changes, audit_owner)
++    first = await api.handle(0, command())
++    assert type(first) is ReadReply
++    assert checked == [0, 1, 2]
++    assert await asyncio.to_thread(changes, audit_owner) == before
++    previous = verifier.last_completed
++    assert previous is not None
++    assert previous.full
++    assert dict(first.rows[0]) == {
++        "database_name": "core.db",
++        "sequence": 3,
++        "row_hash": previous.head.row_hash,
++        "verified_utc_ns": previous.verified_utc_ns,
++        "elapsed_ns": previous.elapsed_ns,
++        "full": True,
++    }
++    assert decode_reply(encode_reply(first)) == first
++    expected = await asyncio.to_thread(append, audit_owner, "FOUR")
++    clock = audit_owner.clock
++    assert type(clock) is ManualClock
++    clock.advance_ns(1)
++    checked.clear()
++    before = await asyncio.to_thread(changes, audit_owner)
++    again = await api.handle(1002, command())
++    assert type(again) is ReadReply
++    assert checked == [0, 1, 2, 3]
++    assert dict(again.rows[0])["row_hash"] == expected.row_hash
++    assert dict(again.rows[0])["sequence"] == expected.sequence
++    assert again.as_of_utc_ns > first.as_of_utc_ns
++    assert verifier.last_completed is not previous
++    assert await asyncio.to_thread(changes, audit_owner) == before
++
++
++@pytest.mark.asyncio
++async def test_absent_owner_is_unavailable_and_peer_rules_run_before_a_read(
++    runtime: ExecutionStoreRuntime,
++    audit_owner: WriterThread,
++) -> None:
++    before = await asyncio.to_thread(changes, audit_owner)
++    absent = await asyncio.to_thread(compose_admin, runtime)
++    reply = await absent.handle(0, command())
++    assert type(reply) is RefusedReply
++    assert reply.code is RefusalCode.UNAVAILABLE
++    verifier = AuditVerification(audit_owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    api = await asyncio.to_thread(compose_admin, runtime, audit=verifier)
++    rule = rule_of("audit.verify")
++    assert rule is not None
++    assert (rule.kind, rule.peers, rule.confirmation) == (
++        VerbKind.READ,
++        frozenset({0, 1002}),
++        Confirmation.NONE,
++    )
++    for uid in (1000, 1001, 1003, 1010, 65534):
++        refused = await api.handle(uid, command())
++        assert type(refused) is RefusedReply
++        assert refused.code is RefusalCode.PEER_REFUSED
++    assert verifier.last_completed is None
++    assert await asyncio.to_thread(changes, audit_owner) == before
++
++
++def test_another_real_store_verifier_cannot_be_composed_as_the_same_owner(
++    audit_owner: WriterThread,
++    tmp_path: Path,
++) -> None:
++    directory = tmp_path / "other-store"
++    directory.mkdir()
++    other = WriterThread(
++        core_database_settings(directory, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS),
++        audit_owner.clock,
++    )
++    try:
++        verifier = AuditVerification(other, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++        with pytest.raises(AdminReadError, match="ADMIN_AUDIT_OWNER_REQUIRED"):
++            StoreAdminReads(audit_owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, audit=verifier)
++    finally:
++        other.close()
++
++
++@pytest.mark.asyncio
++async def test_busy_and_cancelled_manual_read_retains_actual_completion_and_retires(
++    audit_owner: WriterThread,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    expected = await asyncio.to_thread(append, audit_owner, "ONE")
++    entered, release = Event(), Event()
++    original = AuditLog._checked_row
++
++    def held(audit: AuditLog, head: AuditHead, values: tuple[object, ...]) -> AuditHead:
++        entered.set()
++        if not release.wait(WAIT_S):
++            raise TimeoutError("synthetic audit release absent")
++        return original(audit, head, values)
++
++    monkeypatch.setattr(AuditLog, "_checked_row", held)
++    verifier = AuditVerification(audit_owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    reads = StoreAdminReads(audit_owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, audit=verifier)
++    task = asyncio.create_task(reads.read(command()))
++    try:
++        assert await asyncio.to_thread(entered.wait, WAIT_S)
++        assert await reads.read(command()) is None
++        task.cancel()
++        assert await reads.read(command()) is None
++        assert not task.done()
++        release.set()
++        with pytest.raises(asyncio.CancelledError):
++            await task
++    finally:
++        release.set()
++        if not task.done():
++            with pytest.raises(asyncio.CancelledError):
++                await task
++    completed = verifier.last_completed
++    assert completed is not None
++    assert completed.head == expected
++    assert completed.full
++    result = await reads.read(command())
++    assert result is not None
++    assert verifier.last_completed is not completed
++
++
++@pytest.mark.asyncio
++async def test_actual_chain_integrity_failure_reaches_only_the_closed_observer(
++    audit_owner: WriterThread,
++) -> None:
++    await asyncio.to_thread(append, audit_owner, "ONE")
++    verifier = AuditVerification(audit_owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    previous = await verifier.verify(full=True)
++    await asyncio.to_thread(tamper, audit_owner)
++    seen: list[str] = []
++    reads = StoreAdminReads(
++        audit_owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, audit=verifier, integrity=seen.append
++    )
++    assert await reads.read(command()) is None
++    assert seen == ["audit.verify"]
++    assert verifier.last_completed is previous
++
++
++@pytest.mark.asyncio
++async def test_cancelled_actual_integrity_failure_stays_visible_and_notifies_observer(
++    audit_owner: WriterThread,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    await asyncio.to_thread(append, audit_owner, "ONE")
++    verifier = AuditVerification(audit_owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    previous = await verifier.verify(full=True)
++    await asyncio.to_thread(tamper, audit_owner)
++    entered, release = Event(), Event()
++    original = AuditLog._checked_row
++
++    def held(audit: AuditLog, head: AuditHead, values: tuple[object, ...]) -> AuditHead:
++        entered.set()
++        if not release.wait(WAIT_S):
++            raise TimeoutError("synthetic audit release absent")
++        return original(audit, head, values)
++
++    monkeypatch.setattr(AuditLog, "_checked_row", held)
++    seen: list[str] = []
++    reads = StoreAdminReads(
++        audit_owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, audit=verifier, integrity=seen.append
++    )
++    task = asyncio.create_task(reads.read(command()))
++    try:
++        assert await asyncio.to_thread(entered.wait, WAIT_S)
++        task.cancel()
++        release.set()
++        with pytest.raises(BaseExceptionGroup) as failure:
++            await task
++    finally:
++        release.set()
++        if not task.done():
++            with pytest.raises(BaseExceptionGroup):
++                await task
++    assert failure.value.subgroup(asyncio.CancelledError) is not None
++    assert failure.value.subgroup(AuditIntegrityError) is not None
++    assert seen == ["audit.verify"]
++    assert verifier.last_completed is previous
++
++
++@pytest.mark.parametrize(
++    "extra", [{"full": False}, {"mode": "incremental"}, {"checkpoint": 1}, {"confirmed": True}]
++)
++def test_manual_request_never_accepts_caller_mode_or_checkpoint(extra: dict[str, object]) -> None:
++    request = command()
++    assert decode_request(encode_request(request)) == request
++    assert set(request.model_dump()) == {"v", "request_id", "verb"}
++    payload = canonical_bytes({**request.model_dump(), **extra})
++    with pytest.raises(WireError):
++        decode_request(len(payload).to_bytes(FRAME_HEADER_BYTES, "big") + payload)
++
++
++@pytest.mark.asyncio
++async def test_only_the_exact_full_result_fields_round_trip(audit_owner: WriterThread) -> None:
++    await asyncio.to_thread(append, audit_owner, "ONE")
++    verifier = AuditVerification(audit_owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    reads = StoreAdminReads(audit_owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, audit=verifier)
++    result = await reads.read(command())
++    assert result is not None
++    reply = ReadReply(
++        v=1,
++        request_id="result",
++        verb="audit.verify",
++        as_of_utc_ns=result.as_of_utc_ns,
++        rows=result.rows,
++    )
++    assert decode_reply(encode_reply(reply)) == reply
++    for field, value in [
++        ("full", False),
++        ("sequence", True),
++        ("database_name", "paper.db"),
++        ("row_hash", "z" * 64),
++        ("elapsed_ns", -1),
++    ]:
++        changed = tuple((name, value if name == field else item) for name, item in result.rows[0])
++        with pytest.raises(ValidationError):
++            ReadReply.model_validate({**reply.model_dump(), "rows": (changed,)})
++    with pytest.raises(ValidationError):
++        ReadReply.model_validate(
++            {**reply.model_dump(), "rows": ((*result.rows[0], ("extra", "refused")),)}
++        )
++    with pytest.raises(ValidationError):
++        ReadReply.model_validate({**reply.model_dump(), "as_of_utc_ns": result.as_of_utc_ns + 1})
++
++
++@pytest.mark.asyncio
++async def test_original_ctl_parser_and_renderer_use_a_genuine_fresh_full_result(
++    audit_owner: WriterThread,
++) -> None:
++    await asyncio.to_thread(append, audit_owner, "ONE")
++    arguments = core._parser().parse_args(["--socket", "/run/trader/core.sock", "audit", "verify"])
++    request = core.build_request(arguments, "ctl-audit")
++    assert type(request) is AuditVerifyRequest
++    verifier = AuditVerification(audit_owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    reads = StoreAdminReads(audit_owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, audit=verifier)
++    result = await reads.read(request)
++    assert result is not None
++    reply = ReadReply(
++        v=1,
++        request_id=request.request_id,
++        verb="audit.verify",
++        as_of_utc_ns=result.as_of_utc_ns,
++        rows=result.rows,
++    )
++    lines, status = core.render(decode_reply(encode_reply(reply)))
++    assert status == core.EXIT_DONE
++    assert len(lines) == 1
++    assert "database_name=core.db" in lines[0]
++    assert "full=yes" in lines[0]
++    for words in (
++        ["audit"],
++        ["audit", "verify", "--full"],
++        ["audit", "verify", "--checkpoint", "1"],
++    ):
++        assert (
++            core.main(["--socket", "/run/trader/core.sock", *words], out=io.StringIO())
++            == core.EXIT_USAGE
++        )
++
++
++@pytest.mark.asyncio
++async def test_actual_trader_peer_cannot_invoke_manual_verification_over_original_server(
++    runtime: ExecutionStoreRuntime,
++    audit_owner: WriterThread,
++    tmp_path: Path,
++) -> None:
++    assert os.geteuid() == 1000
++    verifier = AuditVerification(audit_owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    api = await asyncio.to_thread(compose_admin, runtime, audit=verifier)
++    server = CoreServer(
++        FakePublicHub(), health, path=tmp_path / "audit.sock", socket_gid=os.getgid(), admin=api
++    )
++    await server.start()
++    try:
++        with pytest.raises((asyncio.IncompleteReadError, ConnectionResetError, BrokenPipeError)):
++            await core.exchange(server.path, command())
++        assert verifier.last_completed is None
++    finally:
++        await server.close()
++    assert not server.path.exists()
+diff --git a/tests/unit/ctl/test_core_client.py b/tests/unit/ctl/test_core_client.py
+--- a/tests/unit/ctl/test_core_client.py
++++ b/tests/unit/ctl/test_core_client.py
+@@ -59,6 +59,7 @@
+         (["positions"], "account.snapshot"),
+         (["recon", "--venue", "BYBIT"], "recon.report"),
+         (["journal", "--limit", "5"], "journal.tail"),
++        (["audit", "verify"], "audit.verify"),
+         (["live", "stop"], "live.stop"),
+         (["emergency", "stop", "--confirm"], "emergency.stop"),
+         (["close-all", "--confirm"], "emergency.close_all"),
+diff --git a/tests/unit/domain/test_admin_wire_portal.py b/tests/unit/domain/test_admin_wire_portal.py
+--- a/tests/unit/domain/test_admin_wire_portal.py
++++ b/tests/unit/domain/test_admin_wire_portal.py
+@@ -142,9 +142,16 @@
+         mutable[PortalVerb.WIZARD_STATUS] = PORTAL_VERB_SPECS[PortalVerb.WIZARD_STATUS]
+ 
+ 
+-def test_portal_pins_stay_apart_from_the_served_phase_5_verbs() -> None:
+-    assert not {verb.value for verb in PortalVerb} & {verb.value for verb in AdminVerb}
++def test_only_implemented_audit_verification_joins_the_served_verbs() -> None:
++    assert {verb.value for verb in PortalVerb} & {verb.value for verb in AdminVerb} == {
++        "audit.verify"
++    }
+     for verb in PortalVerb:
++        if verb is PortalVerb.AUDIT_VERIFY:
++            rule = rule_of(verb.value)
++            assert rule is not None
++            assert rule.peers == PORTAL_VERB_SPECS[verb].peers
++            continue
+         assert rule_of(verb.value) is None
+         for uid in (0, 1000, 1002, 1003):
+             assert not peer_may(verb, uid)  # type: ignore[arg-type]
+diff --git a/tests/unit/service/test_admin_wire.py b/tests/unit/service/test_admin_wire.py
+--- a/tests/unit/service/test_admin_wire.py
++++ b/tests/unit/service/test_admin_wire.py
+@@ -14,6 +14,7 @@
+     AdminReply,
+     AdminRequest,
+     AdminVerb,
++    AuditVerifyRequest,
+     Confirmation,
+     DoneReply,
+     EmergencyCancelEntriesRequest,
+@@ -78,6 +79,7 @@
+         "limits.set",
+         "recon.resolve",
+         "release.schemas",
++        "audit.verify",
+     ]
+     assert set(admin_wire.VERB_RULES) == set(AdminVerb)
+     assert not {v.value for v in AdminVerb} & set(READ_ONLY_VERBS)
+@@ -108,7 +110,7 @@
+ 
+ def test_the_peer_matrix_is_exact() -> None:
+     reads = {v for v, r in admin_wire.VERB_RULES.items() if r.kind is VerbKind.READ}
+-    assert len(reads) == 11
++    assert len(reads) == 12
+     expected = {verb: {0, 1002} for verb in AdminVerb}
+     expected[AdminVerb.RELEASE_SCHEMAS] = {0}
+     expected[AdminVerb.LIVE_STOP] = {0, 1002, 1003}
+@@ -147,6 +149,7 @@
+ 
+ 
+ REQUESTS: list[AdminRequest] = [
++    AuditVerifyRequest(v=1, request_id="r19", verb="audit.verify"),
+     ReleaseSchemasRequest(v=1, request_id="r18", verb="release.schemas"),
+     AccountSnapshotRequest(v=1, request_id="r1", verb="account.snapshot"),
+     AccountSubscribeRequest(v=1, request_id="r2", verb="account.subscribe"),
+diff --git a/tests/hardening/h3/test_write_paths.py b/tests/hardening/h3/test_write_paths.py
+--- a/tests/hardening/h3/test_write_paths.py
++++ b/tests/hardening/h3/test_write_paths.py
+@@ -740,12 +740,25 @@
+     for request in taw.REQUESTS:
+         peers = VERB_RULES[AdminVerb(request.verb)].peers
+         assert peers, request.verb
+-        # Closed codec DATA for this metadata verb; every other port answer stays unchanged.
+-        ports.read_result = (
+-            ReadResult(13, taw._release_rows())
+-            if request.verb == "release.schemas"
+-            else ReadResult(7, ((("state", "ACKED"),),))
+-        )
++        # Closed codec DATA only; this in-memory row claims no actual Store verification.
++        if request.verb == "release.schemas":
++            ports.read_result = ReadResult(13, taw._release_rows())
++        elif request.verb == "audit.verify":
++            ports.read_result = ReadResult(
++                7,
++                (
++                    (
++                        ("database_name", "core.db"),
++                        ("sequence", 0),
++                        ("row_hash", "0" * 64),
++                        ("verified_utc_ns", 7),
++                        ("elapsed_ns", 0),
++                        ("full", True),
++                    ),
++                ),
++            )
++        else:
++            ports.read_result = ReadResult(7, ((("state", "ACKED"),),))
+         reply = asyncio.run(admin.handle(min(peers), request))
+         assert reply is not None
+         answered.add(request.verb)

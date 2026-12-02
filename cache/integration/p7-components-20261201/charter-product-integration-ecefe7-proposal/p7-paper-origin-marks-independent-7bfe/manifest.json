@@ -1,0 +1,85 @@
+{
+  "base": "7bfe8956cba75ce4e079783b8be42ec766925cb2",
+  "source_path": "src/trader/sys/service/brain_cycle.py",
+  "variant_selection": "Apply exactly one patch. Use actual-7bfe immediately on 7bfe. Use after-mode-eef61 only after the frozen seven-path MODE patch eef61ae8 on 7bfe. Prior source patches are unchanged.",
+  "actual_cause": "captured_policy suppressed actual HUMAN PAPER origin when the mark owner and discussion constructor were absent. A normal START and candidate then reached PAPER_SELECTION_REQUIRED before the missing-mark refusal.",
+  "effect": "Capture the genuine SettingsFile PAPER origin before START under the same configured routing, and in the primary still the previously required DISCUSSION mode. A valid candidate with absent mark owner is refused DISCUSSION_MARK_OWNER_UNAVAILABLE. No discussion or FINAL is sent without the original owner.",
+  "control_reference": {
+    "donor": "cfdef1fb7e0c67af77dc63ff9ae3c9d70e395a01",
+    "node": "tests/unit/brain/test_candidate_discussion_production.py::test_missing_mark_stops_then_new_owner_resumes_original_finished_cycle_without_recall",
+    "receiver": "Original P9 regression control not yet ported or run in this packet."
+  },
+  "post_mode": "The only RoutingMode enum member is CONFIG. Omit its always-true conditional as measured by strict mypy in the post-MODE alternative.",
+  "image_manifest_pin": "No row references brain_cycle.py. The native export already contains the unchanged path.",
+  "variants": {
+    "actual-7bfe": {
+      "before_sha256": "023a27834d60c35e3ff7dc2b6ad50333615d33ab3e2dbe4f4a8e51c68eb6d21c",
+      "after_sha256": "3334f2dac4ad23ce1a06ac9c058cc897c0e5083b3eabf5e3911259566669e362",
+      "compile": "PASS",
+      "raw_apply_and_readback": "PASS",
+      "static": {
+        "ruff": {
+          "exit": 0,
+          "stdout": "All checks passed!\n",
+          "stderr": ""
+        },
+        "format": {
+          "exit": 0,
+          "stdout": "1 file already formatted\n",
+          "stderr": ""
+        },
+        "mypy": {
+          "exit": 0,
+          "stdout": "Success: no issues found in 1 source file\r\n",
+          "stderr": ""
+        }
+      },
+      "patch": {
+        "name": "actual-7bfe.patch",
+        "bytes": 539,
+        "sha256": "565c851a0f0de8095a866c2548ad2bea2533a9adf304cf3eedeb16d671b4b5e0"
+      }
+    },
+    "after-mode-eef61": {
+      "before_sha256": "3060450b579192e2d2b82c8814f5609ceea98bee4cb43e2f730f740cc4b18149",
+      "after_sha256": "c2b152d7232b1c92c52da4bd35e17deaeb32abc24b37bfd8f7b679de1f0f0adc",
+      "compile": "PASS",
+      "raw_apply_and_readback": "PASS",
+      "static": {
+        "ruff": {
+          "exit": 0,
+          "stdout": "All checks passed!\n",
+          "stderr": ""
+        },
+        "format": {
+          "exit": 0,
+          "stdout": "1 file already formatted\n",
+          "stderr": ""
+        },
+        "mypy": {
+          "exit": 0,
+          "stdout": "Success: no issues found in 1 source file\r\n",
+          "stderr": ""
+        }
+      },
+      "initial_static_observations": {
+        "format": {
+          "exit": 1,
+          "stdout": "unformatted: File would be reformatted\n   --> src\\trader\\sys\\service\\brain_cycle.py:226:24\n    |\n225 |         mode, routing, selected, drift, generation = ensemble_policy(files, original)\n    -         paper_origin = (\n    -             files.current_paper_origin()\n    -             if routing is RoutingMode.CONFIG\n    -             else None\n    -         )\n226 +         paper_origin = files.current_paper_origin() if routing is RoutingMode.CONFIG else None\n227 |         return replace(\n    |\n\n1 file would be reformatted\n",
+          "stderr": ""
+        },
+        "mypy": {
+          "exit": 1,
+          "stdout": "src\\trader\\sys\\service\\brain_cycle.py:228: error: If condition is always true  [redundant-expr]\r\nFound 1 error in 1 file (checked 1 source file)\r\n",
+          "stderr": ""
+        }
+      },
+      "patch": {
+        "name": "after-mode-eef61.patch",
+        "bytes": 724,
+        "sha256": "9ebdd9adf2c181ababeb0b0876157ed8a28983abfdb5e5aaea6cafca116e2cc1"
+      }
+    }
+  },
+  "runtime": "UNRUN"
+}

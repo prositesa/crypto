@@ -12,6 +12,14 @@ from pydantic import ValidationError
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from trader.learn.promote.models import (
     AllocationPolicy,
+    CoreAllocationData,
+    CoreAuditOwnerSource,
+    CoreEvaluationContext,
+    CorePromotionEvaluation,
+    CorePromotionUnavailable,
+    CoreUninitializedPromotionResult,
+    CurrentOwnerEvidence,
+    NativeOwnerSource,
     ObserveStartInput,
     ObserveStartResult,
     PolicyPin,
@@ -40,6 +48,7 @@ from trader.store.connection import WriterConnection
 from trader.store.repos.events import Outbox
 from trader.store.repos.promotion import (
     PromotionConflictError,
+    PromotionEvaluator,
     PromotionRepository,
     PromotionStoreError,
 )
@@ -1741,3 +1750,276 @@ async def test_same_rung_participant_hold_can_reduce_allocation_but_cannot_raise
         assert participant.state.allocation_applied == allocation
         assert participant.state.pins == ()
         assert participant.state.last_demotion_ns is None
+
+
+def _current_context(runtime: ExecutionStoreRuntime, *, native: bool) -> CoreEvaluationContext:
+    """Original UNKNOWN storage DATA only; no concrete native producer/admission is asserted."""
+    allocation = CoreAllocationData(
+        purpose="ENTER_PROBATION",
+        version_id=_CANDIDATE,
+        niche_id="niche1",
+        policy_ref="policy1",
+        champion_id=None,
+        account_rung_ref="synthetic_rung",
+        strategy_share=Decimal("0.1"),
+        champion_share=None,
+    )
+    projection = {"status": "UNKNOWN", "allocation": allocation.model_dump(mode="python")}
+    source: CoreAuditOwnerSource | NativeOwnerSource
+    if native:
+        receipt = {"synthetic_storage_receipt": "UNKNOWN", "original_coordinate": 7}
+        source = NativeOwnerSource(
+            namespace="synthetic-storage-control",
+            source_kind="SyntheticUnknownReceipt",
+            receipt_json=canonical_bytes(receipt).decode("ascii"),
+            receipt_sha256=canonical_sha256(receipt),
+        )
+    else:
+        payload = {"synthetic_storage_current_source": "UNKNOWN"}
+        sequence = runtime.core_writer.call(
+            lambda writer: (
+                AuditLog(writer, runtime.clock)
+                .append(
+                    "PROMOTION_SYNTHETIC_CURRENT_SOURCE",
+                    payload,
+                    AuditContext("SYSTEM", "storage.fixture"),
+                )
+                .sequence
+            ),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
+        source = CoreAuditOwnerSource(
+            reference=SourceReference(
+                kind=SourceKind.RISK,
+                artifact_id="synthetic_current_risk",
+                audit_sequence=sequence,
+                payload_sha256=canonical_sha256(payload),
+            )
+        )
+    current = CurrentOwnerEvidence(
+        owner="RISK",
+        source=source,
+        freshness="UNKNOWN",
+        source_clock_ref=None,
+        rechecked_utc_ns=runtime.clock.now_utc_ns(),
+        deadline_ns=_WAIT_NS,
+        projection_json=canonical_bytes(projection).decode("ascii"),
+        projection_sha256=canonical_sha256(projection),
+    )
+    return CoreEvaluationContext(
+        rechecked_utc_ns=runtime.clock.now_utc_ns(),
+        deadline_ns=_WAIT_NS,
+        current_owners=(current,),
+        missing_owners=(
+            "HUMAN_PROMOTION_APPROVAL_OWNER",
+            "LIVE_AUTHORITY_OWNER",
+            "PROBATION_OUTCOMES_OWNER",
+        ),
+        allocation=allocation,
+    )
+
+
+def _context_hold(context: CoreEvaluationContext) -> PromotionEvaluator:
+    def hold(
+        writer: WriterConnection,
+        snapshot: PromotionSnapshot,
+        request: PromotionInput,
+        sources: tuple[SourceDocument, ...],
+    ) -> PromotionDecision:
+        decision = _hold(writer, snapshot, request, sources)
+        record = CorePromotionEvaluation.model_validate(
+            {
+                **decision.record.model_dump(mode="python"),
+                "kind": "CORE_EVALUATION_V2",
+                "context": context,
+            }
+        )
+        return PromotionDecision(state=decision.state, niche=decision.niche, record=record)
+
+    return hold
+
+
+@pytest.mark.parametrize("native", [False, True])
+async def test_file_restart_preserves_current_owner_context_and_cold_hold_without_legacy_defaults(
+    tmp_path: Path,
+    native: bool,
+) -> None:
+    store = ExecutionStoreRuntime(ManualClock(_NOW), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    try:
+        store.open_writer(core_database_settings(tmp_path), wait_for_dead_holder=True)
+        request = _source(store)
+        context = _current_context(store, native=native)
+        repository = PromotionRepository(store.core_writer)
+        result = await repository.evaluate(
+            request,
+            operation_id="core-current-context",
+            expected_revision=0,
+            expected_niche_revision=0,
+            evaluator=_context_hold(context),
+            deadline_ns=_WAIT_NS,
+        )
+        assert isinstance(result, PromotionResult)
+        assert isinstance(result.decision.record, CorePromotionEvaluation)
+        assert result.decision.record.context == context
+        assert result.decision.record.verdict is DeskVerdict.HOLD
+        assert result.decision.record.context.current_owners[0].freshness == "UNKNOWN"
+        source = context.current_owners[0].source
+        if isinstance(source, CoreAuditOwnerSource):
+            assert source.reference not in request.sources
+            assert context.current_owners[0].projection_sha256 != source.reference.payload_sha256
+        cold_request = _observe_request(store, complete=False).model_copy(
+            update={
+                "version_id": "cold@v1.0#abcdef01",
+                "candidate_ids": ("cold@v1.0#abcdef01",),
+                "niche_id": "cold_niche",
+            }
+        )
+        cold_context = context.model_copy(
+            update={
+                "missing_owners": tuple(sorted((*context.missing_owners, "policy", "registry"))),
+            }
+        )
+
+        def unavailable(
+            _writer: WriterConnection,
+            _snapshot: PromotionSnapshot,
+            _request: ObserveStartInput,
+            _sources: tuple[SourceDocument, ...],
+        ) -> CorePromotionUnavailable:
+            return CorePromotionUnavailable(
+                reason="ORIGINAL_OWNERS_UNAVAILABLE",
+                missing_owners=("policy", "registry"),
+                context=cold_context,
+            )
+
+        cold = await repository.start_observe(
+            cold_request,
+            operation_id="core-cold-context",
+            expected_revision=0,
+            expected_niche_revision=0,
+            evaluator=unavailable,
+            deadline_ns=_WAIT_NS,
+        )
+        assert isinstance(cold, CoreUninitializedPromotionResult)
+        assert cold.kind == "CORE_UNINITIALIZED_HOLD_V2"
+        assert cold.context == cold_context
+        assert cold.revision == 0
+    finally:
+        store.close()
+    reopened = ExecutionStoreRuntime(
+        ManualClock(_NOW), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    )
+    try:
+        reopened.open_writer(core_database_settings(tmp_path), wait_for_dead_holder=True)
+        repository = PromotionRepository(reopened.core_writer)
+        restored = await repository.operation("core-current-context", deadline_ns=_WAIT_NS)
+        assert isinstance(restored, PromotionResult)
+        assert isinstance(restored.decision.record, CorePromotionEvaluation)
+        assert restored.decision.record.context.canonical_bytes() == context.canonical_bytes()
+        assert restored.canonical_bytes() == result.canonical_bytes()
+        restored_cold = await repository.operation("core-cold-context", deadline_ns=_WAIT_NS)
+        assert isinstance(restored_cold, CoreUninitializedPromotionResult)
+        assert restored_cold.canonical_bytes() == cold.canonical_bytes()
+        assert (
+            await repository.stage_assignment(
+                cold_request.version_id,
+                cold_request.niche_id,
+                deadline_ns=_WAIT_NS,
+            )
+            is None
+        )
+        assert reopened.core_writer.call(
+            lambda writer: writer.query(
+                "SELECT (SELECT COUNT(*) FROM promotion_record),"
+                "(SELECT COUNT(*) FROM promotion_state),(SELECT COUNT(*) FROM promotion_niche)"
+            ),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        ) == [(2, 1, 1)]
+    finally:
+        reopened.close()
+
+
+async def test_public_pending_reads_reuse_the_same_original_caller_full_job_and_transaction(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    request = _source(runtime)
+    repository = PromotionRepository(runtime.core_writer)
+    result = await _evaluate(repository, request)
+
+    def pending(writer: WriterConnection) -> None:
+        with writer.transaction():
+            assert runtime.core_writer.audit_connection_is_owned(writer)
+            before = AuditLog(writer, runtime.clock).head()
+            snapshot = repository.capture_pending(
+                writer,
+                request.version_id,
+                request.niche_id,
+                deadline_ns=_WAIT_NS,
+            )
+            original = repository.operation_pending(writer, "operation1", deadline_ns=_WAIT_NS)
+            assert isinstance(snapshot, PromotionSnapshot)
+            assert snapshot.state == result.decision.state
+            assert original == result
+            assert (
+                writer.transaction_active
+            )  # No nested transaction was opened or caller commit ended.
+            assert AuditLog(writer, runtime.clock).head() == before
+
+    runtime.core_writer.call(pending, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    with pytest.raises(PromotionStoreError, match="CALLER_FULL_TRANSACTION_REQUIRED"):
+        runtime.core_writer.call(
+            lambda writer: repository.capture_pending(
+                writer,
+                request.version_id,
+                request.niche_id,
+                deadline_ns=_WAIT_NS,
+            ),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
+
+    def expired(writer: WriterConnection) -> None:
+        with writer.transaction():
+            repository.operation_pending(
+                writer,
+                "operation1",
+                deadline_ns=runtime.clock.monotonic_ns(),
+            )
+
+    with pytest.raises(TimeoutError, match="ORIGINAL_DEADLINE_ENDED"):
+        runtime.core_writer.call(expired, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+
+
+@pytest.mark.parametrize("mismatch", ["missing_original", "original_hash", "deadline"])
+async def test_current_core_source_association_and_original_deadline_are_checked_before_effects(
+    runtime: ExecutionStoreRuntime,
+    mismatch: str,
+) -> None:
+    request = _source(runtime)
+    context = _current_context(runtime, native=False)
+    current = context.current_owners[0]
+    assert isinstance(current.source, CoreAuditOwnerSource)
+    reference = current.source.reference
+    if mismatch == "missing_original":
+        reference = reference.model_copy(update={"audit_sequence": reference.audit_sequence + 1})
+    elif mismatch == "original_hash":
+        reference = reference.model_copy(update={"payload_sha256": "f" * 64})
+    else:
+        context = context.model_copy(update={"deadline_ns": _WAIT_NS + 1})
+    if mismatch != "deadline":
+        current = current.model_copy(update={"source": CoreAuditOwnerSource(reference=reference)})
+        context = context.model_copy(update={"current_owners": (current,)})
+    repository = PromotionRepository(runtime.core_writer)
+    expected = AuditIntegrityError if mismatch == "original_hash" else PromotionStoreError
+    with pytest.raises(expected, match=r"CURRENT_OWNER_ORIGINAL|CONTEXT_DEADLINE"):
+        await repository.evaluate(
+            request,
+            operation_id="unbound-current-context",
+            expected_revision=0,
+            expected_niche_revision=0,
+            evaluator=_context_hold(context),
+            deadline_ns=_WAIT_NS,
+        )
+    assert await repository.operation("unbound-current-context", deadline_ns=_WAIT_NS) is None
+    assert await repository.capture(request.version_id, request.niche_id, deadline_ns=_WAIT_NS) == (
+        PromotionSnapshot(revision=0, niche_revision=0, state=None, niche=None)
+    )

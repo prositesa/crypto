@@ -1,0 +1,151 @@
+--- _wf/claude-85437152/qualify.py
++++ _wf/claude-85437152/qualify.py
+@@ -3,6 +3,9 @@
+ 
+ qualify.py SOURCE LABEL --leg A|B [--target x86|test|test2|test3|test4|test5|test6|test7] [--base SHA]
+ qualify.py SOURCE LABEL --leg B --diagnostic -- tests/PATH::NODE
++qualify.py SOURCE LABEL --leg B --dependency-resolve --target x86|test5
++    --resolver-image IMMUTABLE_ID --resolver-cutoff UTC
++Dependency resolution emits BUILD_DATA_ONLY, never a pytest/phase qualification.
+ qualify.py SOURCE LABEL --leg B --target x86 --browser-case portal-claude [--base SHA]
+ qualify.py SOURCE LABEL --leg B --target test3 --native-batch READY-MANIFEST.json
+ qualify.py SOURCE LABEL --leg B --target test2|test3 --native-case CASE [--focused-proof LABEL ...]
+@@ -45,8 +48,52 @@
+ NATIVE_COURIER_PAYLOADS = ("payload.tar.gz", "router-pack.tar.gz")
+ 
+ 
++def dependency_options(parser: argparse.ArgumentParser) -> argparse.ArgumentParser:
++    parser.add_argument(
++        "--dependency-resolve",
++        action="store_true",
++        help="one closed additive LAB dependency BUILD_DATA_ONLY operation",
++    )
++    parser.add_argument("--resolver-image", default="")
++    parser.add_argument("--resolver-cutoff", default="")
++    return parser
++
++
++def validate_dependency_options(parser: argparse.ArgumentParser, args: argparse.Namespace) -> None:
++    receipt.valid_label(args.label)
++    if args.dependency_resolve:
++        incompatible = (
++            args.selectors,
++            args.diagnostic,
++            args.native_case,
++            args.browser_case,
++            args.native_batch,
++            args.join_native_batch,
++            args.focused_proof,
++            args.recover_native,
++            args.admit_native_recovery,
++            args.final_delta,
++            args.join_final_delta,
++            args.show_passing_output,
++            args.router_reason,
++            args.base,
++        )
++        if args.leg != "B" or args.target not in {"x86", "test5"} or any(incompatible):
++            parser.error(
++                "dependency build requires closed B/x86-or-test5 scope without other operations"
++            )
++        receipt.dependency_build_args(
++            args.label,
++            args.target,
++            args.resolver_image,
++            args.resolver_cutoff,
++        )
++    elif args.resolver_image or args.resolver_cutoff:
++        parser.error("resolver inputs belong only to --dependency-resolve")
++
++
+ def options(argv: list[str] | None = None) -> argparse.Namespace:
+-    parser = argparse.ArgumentParser(description=__doc__)
++    parser = dependency_options(argparse.ArgumentParser(description=__doc__))
+     parser.add_argument("source", type=Path)
+     parser.add_argument("label")
+     parser.add_argument("--leg", required=True, choices=("A", "B"))
+@@ -80,7 +127,7 @@
+     split = values.index("--") if "--" in values else len(values)
+     args = parser.parse_args(values[:split])
+     args.selectors = values[split + 1 :]
+-    receipt.valid_label(args.label)
++    validate_dependency_options(parser, args)
+     if args.browser_case is not None and (
+         args.leg != "B" or args.target != "x86" or split != len(values)
+         or args.diagnostic or args.show_passing_output or args.router_reason
+@@ -498,6 +545,41 @@
+             "NATIVE_CASE: approved install needs same-head focused x86 proof for " + "/".join(sorted(missing))
+         )
+     return established
++
++
++
++def dependency_resolve(
++    frozen: Path,
++    args: argparse.Namespace,
++    before: dict[str, Any],
++    output: Path,
++    data: dict[str, Any],
++) -> tuple[int, bool]:
++    """Original receipt/owned Gate launch; dependency output is never pytest qualification."""
++    arguments = receipt.dependency_build_args(
++        args.label, args.target, args.resolver_image, args.resolver_cutoff
++    )
++    data.update(
++        status="DEPENDENCY_BUILD_RUNNING",
++        qualification=receipt.DEPENDENCY_BUILD_QUALIFICATION,
++        pytest_leg_accepted=False,
++        phase_accepted=False,
++    )
++    data["leg_launched"] = True
++    receipt.write_json(output / "source.json", data)
++    code, run = receipt.run_receipted(
++        frozen, args.label, arguments, expected=before, dependency_build=True
++    )
++    proof = run.get("dependency_build_result", {})
++    data.update(
++        run=run,
++        dependency_build_result=proof,
++        status=proof.get("status", "DEPENDENCY_BUILD_UNPROVEN"),
++    )
++    if args.target != "x86" and proof.get("proven"):
++        data.update(native_run=proof["run"], native_summary_sha256=proof["summary_sha256"])
++    receipt.write_json(output / "dependency-build.json", data)
++    return code, bool(proof.get("proven"))
+ 
+ 
+ def native_case(
+@@ -1442,7 +1524,11 @@
+         receipt.write_json(output / "result.json", data)
+         print(json.dumps(data))
+         return code
+-    native_logs = canonical_native_logs(args.label) if args.native_case else None
++    native_logs = (
++        canonical_native_logs(args.label)
++        if args.native_case or (args.dependency_resolve and args.target != "x86")
++        else None
++    )
+     if native_logs is not None and any(
+         receipt.present(path) for path in (
+             native_logs,
+@@ -1519,7 +1605,10 @@
+             or before["head"] != source_id["head"]
+         ):
+             raise RuntimeError("frozen source not clean/detached at the pinned head")  # noqa: TRY301 -- Record refusal in the common preservation path.
+-        if diagnostic_case:
++        if args.dependency_resolve:
++            data["pregate_status"] = "NOT_RUN_BUILD_DATA_ONLY"
++            code, can_remove = dependency_resolve(frozen, args, before, output, data)
++        elif diagnostic_case:
+             data["pregate_status"] = "NOT_RUN_DIAGNOSTIC"
+             code, can_remove = native_case(frozen, args, before, None, None, output, native_logs, data)
+         else:
+@@ -1612,6 +1701,8 @@
+         data.update(worktree_removed=False, preservation_error=f"{type(exc).__name__}: {exc}")
+         if args.native_batch:
+             data["status"] = "BATCH_PRESERVATION_UNPROVEN"
++        elif args.dependency_resolve:
++            data["status"] = "DEPENDENCY_BUILD_PRESERVATION_UNPROVEN"
+         elif diagnostic_case:
+             data["status"] = "DIAGNOSTIC_PRESERVATION_UNPROVEN"
+         elif native_logs is not None:

@@ -1,0 +1,76 @@
+{
+  "purpose": "Original FINAL controls before any product repair; SAME Root integrated review",
+  "base": "4d7f35bc595961eea86617b014742c3617a5f60c",
+  "claim": "486dded68e790f1617a907b043d890692cc96447",
+  "code_pin": "dfce9a8a45c4f04d66dec6b56ac70cccfd470bae",
+  "branch": "codex/p9-final-controls-4d7f",
+  "source_paths_unchanged": {
+    "src": "6b2df1c0548c3223a9e2aeba4b2d1ac5dfecf4aa",
+    "deploy": "7b7b8ff017ab5d335e95fd07d18563be7d7de0cd",
+    "scripts": "cf11fb16c3e23006adbee681367c838186d94ab3",
+    "pyproject.toml": "1a05a828d4600f33482f15f1ed5ba74a33f0372d",
+    "deps": "5d6af913f6eedd25f7a63416cbee75afb39d953d",
+    "requirements.lock": "432d5f3f5b32317b86354f35bff7c482151ae2d0",
+    "requirements-dev.lock": "0e877c6cad91d6a8543f366216632a7e29faf4d9"
+  },
+  "changed_paths": [
+    "docs/HANDOFF.md",
+    "tests/unit/service/test_brain_final_label_failures.py",
+    "tests/unit/service/test_brain_final_service_lifetime.py"
+  ],
+  "content_patch_excludes_handoff": true,
+  "content_patch_sha256": "c555ece331d80ac1981c51038d6a6bf52051b822006da3d7c1cd0077dc015c1f",
+  "controls": {
+    "tests/unit/service/test_brain_final_label_failures.py": {
+      "sha256": "bc15b9e4491818f32269a30c5f841b9ac5a9d0e9f88f49ed74ea3f84d7f1e984",
+      "bytes": 15367
+    },
+    "tests/unit/service/test_brain_final_service_lifetime.py": {
+      "sha256": "e2293397edf88e823c5cb7a8f878814ec7e75eca31e3952b1c21abefa4836ad5",
+      "bytes": 11763
+    }
+  },
+  "selectors": [
+    "tests/unit/service/test_brain_final_label_failures.py",
+    "tests/unit/service/test_brain_final_service_lifetime.py"
+  ],
+  "declared_case_count": 8,
+  "static": {
+    "compile_from_bytes": "PASS 2",
+    "ruff_check": "PASS 2",
+    "ruff_format_check": "PASS 2",
+    "normal_strict_mypy": "PASS 2",
+    "git_diff_check": "PASS"
+  },
+  "execution": {
+    "windows_project_runtime": 0,
+    "linux": "UNRUN",
+    "native": "UNRUN",
+    "paid_requests": 0
+  },
+  "before_targets_unmeasured": [
+    "FinalLabelProducer outer MarketRestError catch may starve independent mature targets",
+    "Close during failed read must report CLOSED and not continue",
+    "Maximum 1680-bar evidence canonical line must fit unchanged 512KiB cap",
+    "Actual BrainService FINAL caller stays in same original retained market task across init/cancel/late bind and exact primary/secondary errors"
+  ],
+  "maximum_size": {
+    "windows_runtime_measurement": false,
+    "actual_encoded_bytes": "UNRUN; observed from native JournalEntry.seal(...).line() before delegated real append in Linux test",
+    "unchanged_max_line_bytes": 524288,
+    "actual_rest_page_limits_asserted": [
+      1500,
+      180
+    ]
+  },
+  "sync": {
+    "85157": "LOCK_HELD preserved",
+    "6001": "LOCK_HELD preserved"
+  },
+  "not_credits": [
+    "No functional pass",
+    "No measured RED yet",
+    "No source repair",
+    "No phase/native/financial qualification"
+  ]
+}

@@ -1,0 +1,16 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base 650601bfc3d9802470d26c2e12608ec69d299c3c merge-base 650601bfc, HEAD b1cb32e99, 11 changed files (5 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-b1cb32e991-i7q9e1qj
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=b1cb32e991
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:1999: tests/unit/config/test_posture_and_phase_gate.py sha256=9a9f898e8f907fc68dbcfc83868919b461962aad8852a0d32a6798b40f385dbb verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:2036: tests/unit/config/test_posture_and_phase_gate.py sha256=9a9f898e8f907fc68dbcfc83868919b461962aad8852a0d32a6798b40f385dbb verified against the published P5 product
+PREGATE-AFFECTED ["tests/architecture", "tests/hardening/h3/test_gate_adversary.py", "tests/hardening/h3/test_tripwire_mutations.py", "tests/hardening/h3/test_write_paths.py", "tests/security/test_live_unreachable.py", "tests/unit/config/test_phase_exit_dependencies.py", "tests/unit/config/test_posture_and_phase_gate.py", "tests/unit/scaffold/test_linux_gate_router.py", "tests/unit/scaffold/test_sync_state.py"]
+PREGATE-LEG-A ["tests/unit/scaffold/test_sync_state.py"]
+PREGATE GREEN (static). Focused legs (LEGENDARY-HOME-ROUTER-20261120), GREEN before any full gate:
+  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
+  leg B on the 9 affected paths:
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-B pytest --leg B --label PRE-<label>-B -- tests/architecture tests/hardening/h3/test_gate_adversary.py tests/hardening/h3/test_tripwire_mutations.py tests/hardening/h3/test_write_paths.py tests/security/test_live_unreachable.py tests/unit/config/test_phase_exit_dependencies.py tests/unit/config/test_posture_and_phase_gate.py tests/unit/scaffold/test_linux_gate_router.py tests/unit/scaffold/test_sync_state.py
+  leg A as well, on 1 paths, only because these changed files touch text/file I/O: tests/unit/scaffold/test_sync_state.py
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-A pytest --leg A --label PRE-<label>-A -- tests/unit/scaffold/test_sync_state.py

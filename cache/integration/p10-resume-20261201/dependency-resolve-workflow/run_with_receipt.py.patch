@@ -1,0 +1,211 @@
+--- _wf/claude-85437152/run_with_receipt.py
++++ _wf/claude-85437152/run_with_receipt.py
+@@ -630,6 +630,149 @@
+     return {"schema": manifest["schema"], "head": before["head"], "tree": before["tree"], "target": "test3", "parts": parts, "scope_plan": scope, "discovery": discovery, "native_test_files": len(native_files), "x86_B_selected": len(selected["B"]), "excluded_policy_nodeids": sorted(policy_nodes), "excluded_generic_nodeids": sorted(generic), "x86_receipt": manifest.get("x86_receipt"), "x86_summary": manifest.get("x86_summary")}
+ 
+ 
++
++DEPENDENCY_BUILD_QUALIFICATION = "BUILD_DATA_ONLY"
++DEPENDENCY_BUILD_ARG_COUNT = 9
++DEPENDENCY_BUILD_OUTPUT_LIMIT = 1048576
++
++
++def dependency_build_args(label: str, target: str, image: str, cutoff: str) -> list[str]:
++    if target not in {"x86", "test5"}:
++        raise ReceiptRefusedError("DEPENDENCY_BUILD: assigned actual target required")
++    prefix = "sha256:" if target == "x86" else "routeros-config-sha256:"
++    if re.fullmatch(re.escape(prefix) + r"[0-9a-f]{64}", image) is None:
++        raise ReceiptRefusedError("DEPENDENCY_BUILD: qualified explicit runtime identity required")
++    if re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", cutoff) is None:
++        raise ReceiptRefusedError("DEPENDENCY_BUILD: explicit UTC upload cutoff required")
++    return [
++        "dependency-resolve",
++        "--label",
++        label,
++        "--target",
++        target,
++        "--image",
++        image,
++        "--uploaded-prior-to",
++        cutoff,
++    ]
++
++
++def dependency_build_terminal(
++    wt: Path,
++    label: str,
++    args: list[str],
++    run: dict[str, Any],
++) -> dict[str, Any]:
++    unknown: dict[str, Any] = {
++        "status": "DEPENDENCY_BUILD_UNPROVEN",
++        "proven": False,
++        "qualification": DEPENDENCY_BUILD_QUALIFICATION,
++    }
++    try:
++        directory, raw, summary = dependency_build_summary(wt, label, args[4])
++        dependency_build_binding(summary, args, run)
++        verdict = summary.get("verdict")
++        if verdict not in {"GREEN", "RED"} or type(run.get("exit")) is not int:
++            return unknown
++        result = {
++            "status": "DEPENDENCY_BUILD_" + str(verdict),
++            "proven": True,
++            "qualification": DEPENDENCY_BUILD_QUALIFICATION,
++            "run": directory.name,
++            "summary_sha256": hashlib.sha256(raw).hexdigest(),
++            "resolution_sha256": None,
++        }
++        if verdict == "GREEN":
++            resolution = directory / "resolution.json"
++            if (
++                run["exit"] != 0
++                or resolution.is_symlink()
++                or not resolution.is_file()
++                or resolution.stat().st_size > DEPENDENCY_BUILD_OUTPUT_LIMIT
++            ):
++                return unknown
++            digest = hashlib.sha256(resolution.read_bytes()).hexdigest()
++            resolver = summary.get("resolver")
++            if not isinstance(resolver, dict) or digest != resolver.get("stdout_sha256"):
++                return unknown
++            result["resolution_sha256"] = digest
++    except (OSError, ValueError, TypeError, KeyError, ReceiptRefusedError) as error:
++        return unknown | {"error": f"{type(error).__name__}: {error}"}
++    return result
++
++
++def dependency_build_summary(
++    wt: Path,
++    label: str,
++    target: str,
++) -> tuple[Path, bytes, dict[str, Any]]:
++    parent = (wt if target == "x86" else CANON) / ".cache/linux-gate" / label
++    if parent.is_symlink() or not parent.is_dir():
++        raise ReceiptRefusedError("DEPENDENCY_BUILD: actual log directory absent")
++    candidates = [p for p in parent.iterdir() if p.is_dir() and re.fullmatch(r"run-\d{4}", p.name)]
++    if len(candidates) != 1 or candidates[0].is_symlink():
++        raise ReceiptRefusedError("DEPENDENCY_BUILD: one actual owned run required")
++    directory = candidates[0]
++    path = directory / "summary.json"
++    if (
++        path.is_symlink()
++        or not path.is_file()
++        or path.stat().st_size > 4 * DEPENDENCY_BUILD_OUTPUT_LIMIT
++    ):
++        raise ReceiptRefusedError("DEPENDENCY_BUILD: bounded regular summary required")
++    raw = path.read_bytes()
++    summary = json.loads(raw)
++    if not isinstance(summary, dict):
++        raise ReceiptRefusedError("DEPENDENCY_BUILD: summary must be an object")
++    return directory, raw, summary
++
++
++def dependency_build_binding(
++    summary: dict[str, Any],
++    args: list[str],
++    run: dict[str, Any],
++) -> None:
++    target = args[4]
++    plan = summary.get("plan")
++    physical = summary.get("container" if target == "x86" else "router")
++    if not isinstance(plan, dict) or not isinstance(physical, dict):
++        raise ReceiptRefusedError("DEPENDENCY_BUILD: actual source and physical cleanup required")
++    actual = (
++        run.get("state"),
++        run.get("identity"),
++        summary.get("qualification"),
++        summary.get("pytest_leg_accepted") is False,
++        summary.get("phase_accepted") is False,
++        summary.get("complete") is True,
++        summary.get("source_unchanged") is True,
++        plan.get("source_head"),
++        plan.get("source_tree"),
++        plan.get("target"),
++        plan.get("image"),
++        plan.get("cutoff"),
++        physical.get("removed") is True,
++    )
++    expected = (
++        "TERMINAL",
++        "PROVEN_CLEAN_AND_UNCHANGED",
++        DEPENDENCY_BUILD_QUALIFICATION,
++        True,
++        True,
++        True,
++        True,
++        run["before"]["head"],
++        run["before"]["tree"],
++        target,
++        args[6],
++        args[8],
++        True,
++    )
++    if actual != expected:
++        raise ReceiptRefusedError(
++            "DEPENDENCY_BUILD: actual source/runtime/cleanup association unproven"
++        )
++
++
+ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/lock lifetime.
+     wt: Path,
+     label: str,
+@@ -644,6 +787,7 @@
+     final_delta: dict[str, Any] | None = None,
+     native_case: str | None = None,
+     browser_case: str | None = None,
++    dependency_build: bool = False,
+ ) -> tuple[int, dict[str, Any]]:
+     """Run one child to terminal; interrupted/uncertain children retain their marker and lock."""
+     valid_label(label)
+@@ -660,6 +804,22 @@
+     receipt_path = receipts / f"{label}.json"
+     if present(receipt_path) or any(p.name.startswith(label + ".") for p in receipts.iterdir()):
+         raise ReceiptRefusedError("LABEL_USED: preserve previous receipts; use a fresh run label")
++    if dependency_build:
++        if (
++            len(args) != DEPENDENCY_BUILD_ARG_COUNT
++            or args != dependency_build_args(label, args[4], args[6], args[8])
++            or diagnostic or native_case is not None or browser_case is not None
++            or native_batch is not None or batch_part is not None or final_delta is not None
++            or pre is not None or expected is None
++        ):
++            raise ReceiptRefusedError(
++                "DEPENDENCY_BUILD: closed build-only frozen invocation required"
++            )
++        logs = (wt if args[4] == "x86" else CANON) / ".cache/linux-gate" / label
++        if present(logs):
++            raise ReceiptRefusedError("LABEL_USED: preserve previous dependency build logs")
++    elif args and args[0] == "dependency-resolve":
++        raise ReceiptRefusedError("DEPENDENCY_BUILD: explicit build-only receipt scope required")
+     if native_case is not None:
+         p6_diagnostic = native_case in {"p6-native-capabilities", "p6-native-engine-prerequisite", "p6-native-image-build"}
+         if (
+@@ -697,6 +857,9 @@
+     elif BROWSER_NODE in args:
+         raise ReceiptRefusedError("BROWSER_CASE: an explicit browser case is required")
+     scope = None
++    if dependency_build:
++        scope = {"qualification": DEPENDENCY_BUILD_QUALIFICATION, "target": args[4],
++                 "pytest_leg_accepted": False, "phase_accepted": False}
+     if args and args[0] in ("pytest", "router-pytest") and not diagnostic:
+         leg = "B" if native_case is not None else command_leg(args)
+         against = delta or git(wt, "merge-base", "origin/main", "HEAD").stdout.strip()
+@@ -861,6 +1024,8 @@
+         result_lines=lines,
+         identity="PROVEN_CLEAN_AND_UNCHANGED" if proven else "IDENTITY_UNPROVEN",
+     )
++    if dependency_build:
++        record["dependency_build_result"] = dependency_build_terminal(wt, label, args, record)
+     if browser_source is not None:
+         record["browser_case_result"] = browser_case_terminal(wt, label, record)
+     for path in (local, receipt_path):
+@@ -875,6 +1040,8 @@
+     if code and errors:
+         sys.stdout.write(errors[-1500:])
+     print("RECEIPT", record["identity"], before["head"][:9], label)
++    if dependency_build:
++        return (code if record["dependency_build_result"]["proven"] else 3), record
+     if browser_source is not None:
+         return (code if record["browser_case_result"]["proven"] else 3), record
+     return (code or (0 if proven and lines and lines[-1].startswith("GREEN ") else 3)), record

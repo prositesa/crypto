@@ -1,0 +1,336 @@
+--- /dev/null
++++ b/tests/unit/store/test_paper_financial_cut_deadline.py
+@@ -0,0 +1,332 @@
++"""Original paper.db financial read/deadline controls; no portal or native acceptance.
++
++The financial_rig uses the actual FULL producer with explicit public financial inputs.
++The separate initial_inputs control uses the original native Core/PAPER/Clock composition
++and a synthetic loopback exchange peer. Neither grants trading or HUMAN authority.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import sys
++from threading import Event
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.paper import rig
++from tests.unit.paper.test_financial_root import FinancialRig, financial_rig
++from tests.unit.service.test_native_paper_initial_state import actual_initial_case
++from tests.unit.service.test_native_paper_initial_state import (
++    initial_inputs as initial_inputs,  # noqa: PLC0414 -- Original native composition fixture.
++)
++from trader.learn.memory.native_store import original_owner_job
++from trader.store.audit_db import AuditLog
++from trader.store.errors import StoreError
++from trader.store.repos.base import RepositoryError
++from trader_domain.clock import NS_PER_MS, ManualClock
++from trader_domain.paper_financial import encode_financial
++
++if TYPE_CHECKING:
++    from collections.abc import Iterable
++    from pathlib import Path
++
++    from tests.unit.service.test_native_paper_initial_state import InitialInputs
++    from trader.store.connection import WriterConnection
++    from trader.store.repos.paper import PaperRepository
++    from trader_domain.venue_models import VenueScope
++
++pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="original Linux Writer custody")
++_WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++_WAIT_NS = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++
++
++def _seed(value: FinancialRig) -> None:
++    asyncio.run(value.r.venue._genesis(value.r.market.capture_clock()))
++
++
++def _census(repo: PaperRepository) -> tuple[object, ...]:
++    def read(writer: WriterConnection) -> tuple[object, ...]:
++        return (
++            AuditLog(writer, repo.owner.clock).head(),
++            tuple(
++                writer.query("SELECT kind,COUNT(*) FROM event_outbox GROUP BY kind ORDER BY kind")
++            ),
++            tuple(writer.query("SELECT * FROM paper_order ORDER BY client_id")),
++            tuple(writer.query("SELECT * FROM paper_fill ORDER BY book,venue,symbol,trade_id")),
++        )
++
++    return repo.owner.call(read, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++
++
++@pytest.mark.asyncio
++async def test_genuine_native_cut_uses_same_writer_clock_and_has_no_financial_effect(
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async with actual_initial_case(initial_inputs, monkeypatch) as case:
++        repo = case.paper
++        owner, clock = repo.owner, repo.owner.clock
++        legacy = await asyncio.to_thread(repo.financial_cut)
++        assert legacy is not None
++        before = await asyncio.to_thread(_census, repo)
++        deadline = clock.monotonic_ns() + _WAIT_NS
++        bounded = await asyncio.to_thread(repo.financial_cut, deadline_ns=deadline)
++        assert bounded is not None
++        assert encode_financial(bounded) == encode_financial(legacy)
++        assert repo.owner is owner
++        assert repo.owner.clock is clock
++        assert await asyncio.to_thread(_census, repo) == before
++        assert (
++            await asyncio.to_thread(owner.call, lambda writer: writer._active_read_budget()) is None
++        )
++
++
++def test_none_preserves_original_path_and_bounded_read_uses_actual_writer_budget(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    with financial_rig(tmp_path / "financial") as value:
++        _seed(value)
++        repo, clock = value.r.repo, value.r.clock
++        legacy = repo.financial_cut()
++        assert legacy is not None
++        before = _census(repo)
++        original = repo._sync
++        budgets: list[bool] = []
++
++        def observed(writer: WriterConnection, scopes: Iterable[VenueScope]) -> None:
++            budgets.append(writer._active_read_budget() is not None)
++            original(writer, scopes)
++
++        monkeypatch.setattr(repo, "_sync", observed)
++        assert repo.financial_cut() == legacy
++        assert repo.financial_cut(deadline_ns=None) == legacy
++        assert repo.financial_cut(deadline_ns=clock.monotonic_ns() + _WAIT_NS) == legacy
++        assert budgets == [False, False, True]
++        assert _census(repo) == before
++        assert repo.owner.call(lambda writer: writer._active_read_budget()) is None
++
++
++def test_bound_but_uninitialized_financial_cut_remains_none(tmp_path: Path) -> None:
++    with financial_rig(tmp_path / "uninitialized") as value:
++        repo = value.r.repo
++        before = _census(repo)
++        assert repo.financial is not None
++        assert repo.financial_cut() is None
++        assert repo.financial_cut(deadline_ns=value.r.clock.monotonic_ns() + _WAIT_NS) is None
++        assert _census(repo) == before
++
++
++@pytest.mark.parametrize("deadline", [None, 0, True, -1])
++def test_missing_financial_binding_retains_original_refusal(
++    tmp_path: Path, deadline: int | None
++) -> None:
++    with rig(tmp_path / "not-bound") as value:
++        with pytest.raises(RepositoryError) as refused:
++            value.repo.financial_cut(deadline_ns=deadline)
++        assert refused.value.args == ("PAPER_FINANCIAL_NOT_BOUND",)
++
++
++@pytest.mark.parametrize("deadline", [True, -1])
++def test_non_native_or_negative_deadline_is_not_accepted(tmp_path: Path, deadline: int) -> None:
++    with financial_rig(tmp_path / "deadline-shape") as value:
++        _seed(value)
++        before = _census(value.r.repo)
++        with pytest.raises(RepositoryError) as refused:
++            value.r.repo.financial_cut(deadline_ns=deadline)
++        assert refused.value.args == ("PAPER_FINANCIAL_ORIGINAL_READ_DEADLINE_REQUIRED",)
++        assert _census(value.r.repo) == before
++
++
++def test_expired_original_clock_refuses_before_sync_and_restores_writer_budget(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    with financial_rig(tmp_path / "expired") as value:
++        _seed(value)
++        repo = value.r.repo
++        before = _census(repo)
++        reached: list[bool] = []
++        original = repo._sync
++
++        def observed(writer: WriterConnection, scopes: Iterable[VenueScope]) -> None:
++            reached.append(True)
++            original(writer, scopes)
++
++        monkeypatch.setattr(repo, "_sync", observed)
++        with pytest.raises(TimeoutError) as refused:
++            repo.financial_cut(deadline_ns=value.r.clock.monotonic_ns())
++        assert refused.value.args == ("PAPER_FINANCIAL_ORIGINAL_READ_DEADLINE_EXPIRED",)
++        assert reached == []
++        assert repo.owner.call(lambda writer: writer._active_read_budget()) is None
++        assert _census(repo) == before
++
++
++def test_actual_sqlite_vm_is_interrupted_inside_the_original_financial_read(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    with financial_rig(tmp_path / "sql-deadline") as value:
++        _seed(value)
++        repo, clock = value.r.repo, value.r.clock
++        assert isinstance(clock, ManualClock)
++        before = _census(repo)
++        original_sync, original_mono = repo._sync, clock.monotonic_ns
++        deadline = original_mono() + _WAIT_NS
++        active, finished = False, False
++        checks = 0
++
++        def observed_clock() -> int:
++            nonlocal checks
++            if active:
++                checks += 1
++                if checks == 2:
++                    clock.advance_ns(deadline - original_mono())
++            return original_mono()
++
++        def physical_read(writer: WriterConnection, scopes: Iterable[VenueScope]) -> None:
++            nonlocal active, finished
++            original_sync(writer, scopes)
++            active = True
++            try:
++                writer.query(
++                    "WITH RECURSIVE original_read(n) AS "
++                    "(VALUES(1) UNION ALL SELECT n+1 FROM original_read WHERE n<1000000) "
++                    "SELECT sum(n) FROM original_read"
++                )
++                finished = True
++            finally:
++                active = False
++
++        monkeypatch.setattr(clock, "monotonic_ns", observed_clock)
++        monkeypatch.setattr(repo, "_sync", physical_read)
++        with pytest.raises(TimeoutError) as refused:
++            repo.financial_cut(deadline_ns=deadline)
++        assert refused.value.args == ("PAPER_FINANCIAL_ORIGINAL_READ_DEADLINE_EXPIRED",)
++        assert checks == 2
++        assert not finished
++        assert repo.owner.call(lambda writer: writer._active_read_budget()) is None
++        assert repo.owner.call(lambda writer: writer.query("SELECT 1")) == [(1,)]
++        assert _census(repo) == before
++
++
++def test_completed_genuine_sync_cannot_publish_after_original_deadline(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    with financial_rig(tmp_path / "late-sync") as value:
++        _seed(value)
++        repo, clock = value.r.repo, value.r.clock
++        assert isinstance(clock, ManualClock)
++        original, deadline = repo._sync, clock.monotonic_ns() + _WAIT_NS
++        completed: list[bool] = []
++        before = _census(repo)
++
++        def expire_after_sync(writer: WriterConnection, scopes: Iterable[VenueScope]) -> None:
++            original(writer, scopes)
++            completed.append(True)
++            clock.advance_ns(deadline - clock.monotonic_ns())
++
++        monkeypatch.setattr(repo, "_sync", expire_after_sync)
++        with pytest.raises(TimeoutError) as refused:
++            repo.financial_cut(deadline_ns=deadline)
++        assert refused.value.args == ("PAPER_FINANCIAL_ORIGINAL_READ_DEADLINE_EXPIRED",)
++        assert completed == [True]
++        assert repo.owner.call(lambda writer: writer._active_read_budget()) is None
++        assert _census(repo) == before
++
++
++def test_bounded_financial_read_never_overwrites_an_existing_writer_budget(tmp_path: Path) -> None:
++    with financial_rig(tmp_path / "nested-budget") as value:
++        _seed(value)
++        repo = value.r.repo
++        before = _census(repo)
++        calls: list[str] = []
++
++        def read(writer: WriterConnection) -> None:
++            with writer.read_budget(lambda: calls.append("original-outer-budget")):
++                token = writer._active_read_budget()
++                with pytest.raises(StoreError) as refused:
++                    repo.financial_cut(deadline_ns=value.r.clock.monotonic_ns() + _WAIT_NS)
++                assert "WRITER_READ_BUDGET_OWNERSHIP_REQUIRED" in str(refused.value)
++                assert writer._active_read_budget() is token
++                prior = len(calls)
++                assert writer.query("SELECT 1") == [(1,)]
++                assert len(calls) > prior
++
++        repo.owner.call(read)
++        assert repo.owner.call(lambda writer: writer._active_read_budget()) is None
++        assert _census(repo) == before
++
++
++@pytest.mark.parametrize("ending", ["cancel", "retire"])
++def test_original_owner_job_settles_cancel_or_actual_owner_retirement(  # noqa: PLR0915 -- One original held read, cancellation/retirement and unconditional physical cleanup.
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ending: str
++) -> None:
++    with financial_rig(tmp_path / "owner-lifetime") as value:
++        _seed(value)
++        repo, owner, clock = value.r.repo, value.r.repo.owner, value.r.clock
++        before = _census(repo)
++        original = repo._sync
++        entered, release, finished, retiring = Event(), Event(), Event(), Event()
++        handles: list[WriterConnection] = []
++
++        def held(writer: WriterConnection, scopes: Iterable[VenueScope]) -> None:
++            handles.append(writer)
++            entered.set()
++            try:
++                assert release.wait(_WAIT_S), "controlled original writer hold was not released"
++                original(writer, scopes)
++            finally:
++                finished.set()
++
++        monkeypatch.setattr(repo, "_sync", held)
++        if ending == "retire":
++            original_close = owner._reader.close
++
++            def observed_close() -> None:
++                assert owner.closed
++                retiring.set()
++                original_close()
++
++            monkeypatch.setattr(owner._reader, "close", observed_close)
++
++        async def scenario() -> None:
++            deadline = clock.monotonic_ns() + _WAIT_NS
++            pending = asyncio.create_task(
++                original_owner_job(
++                    owner,
++                    clock,
++                    lambda: repo.financial_cut(deadline_ns=deadline),
++                    deadline_ns=deadline,
++                )
++            )
++            closing: asyncio.Task[None] | None = None
++            try:
++                assert await asyncio.to_thread(entered.wait, _WAIT_S)
++                if ending == "cancel":
++                    pending.cancel("original-financial-read-cancel")
++                    await asyncio.sleep(0)
++                else:
++                    closing = asyncio.create_task(asyncio.to_thread(owner.close))
++                    assert await asyncio.to_thread(retiring.wait, _WAIT_S)
++                release.set()
++                if ending == "cancel":
++                    with pytest.raises(asyncio.CancelledError) as cancelled:
++                        await pending
++                    assert cancelled.value.args == ("original-financial-read-cancel",)
++                else:
++                    with pytest.raises(RepositoryError) as refused:
++                        await pending
++                    assert refused.value.args == ("PAPER_FINANCIAL_ORIGINAL_WRITER_REQUIRED",)
++                assert finished.is_set()
++                assert handles
++                assert all(writer._active_read_budget() is None for writer in handles)
++            finally:
++                release.set()
++                pending.cancel()
++                await asyncio.gather(pending, return_exceptions=True)
++                if closing is not None:
++                    await closing
++
++        asyncio.run(scenario())
++        if ending == "retire":
++            value.restart()
++        assert _census(value.r.repo) == before
+

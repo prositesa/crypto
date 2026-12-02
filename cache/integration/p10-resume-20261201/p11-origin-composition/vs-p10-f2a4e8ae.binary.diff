@@ -1,0 +1,2593 @@
+diff --git a/src/trader/config/keys.py b/src/trader/config/keys.py
+index 16ce382b78..ec9899fc40 100644
+--- a/src/trader/config/keys.py
++++ b/src/trader/config/keys.py
+@@ -52,6 +52,7 @@ when the registry is built, so a wrong default cannot ship.
+ 
+ import ipaddress
+ import re
++from dataclasses import replace
+ from decimal import Decimal
+ from enum import StrEnum
+ from types import MappingProxyType
+@@ -90,6 +91,16 @@ from trader_domain.clock import (
+ from trader_domain.contract_family import ContractFamily
+ from trader_domain.exchange_models import MarginType
+ from trader_domain.key_model import ExchangeKeyModel
++from trader_domain.manage_params import (
++    KEY_BE_R,
++    KEY_BTC_SHOCK_BE,
++    KEY_FUNDING_TAU_S,
++    KEY_TRADFI_WEEKEND_HOLD,
++    KEY_TRAIL_ACTIVATE_R,
++    KEY_TRAIL_M,
++    MANAGE_FIXED_FLAGS,
++    MANAGE_PARAM_SPECS,
++)
+ from trader_domain.market_models import StreamHost
+ from trader_domain.risk_intent import RiskBook
+ from trader_domain.risk_limits import (
+@@ -189,11 +200,14 @@ PHASE_5_PLAN_EXIT_NAMES: Final = (
+     "user_acceptance_checks",
+ )
+ PHASE_5_EXIT_NAMES: Final = (*PHASE_5_AR_EXIT_NAMES, *PHASE_5_PLAN_EXIT_NAMES)
++# Recorded AR-P-11 check names; these are neither Settings defaults nor evidence.
++PHASE_11_EXIT_NAMES: Final = ("verify_deadline_breaches", "campaign_runs")
+ PHASE_EXIT_NAMES: Final = MappingProxyType(
+     {
+         1: (*PHASE_1_EXIT_NAMES, *COMMON_EXIT_NAMES),
+         4: (*PHASE_4_EXIT_NAMES, *COMMON_EXIT_NAMES),
+         5: (*PHASE_5_EXIT_NAMES, *COMMON_EXIT_NAMES),
++        11: (*PHASE_11_EXIT_NAMES, *COMMON_EXIT_NAMES),
+     }
+ )
+ # The result an exit check must record for its phase to pass: "= true" in AR-P-01 and AR-P-00. A
+@@ -3051,6 +3065,94 @@ PHASE_10_RISK_KEYS: Final[tuple[AnyKey, ...]] = (
+ )
+ 
+ 
++_P11_MANAGE: Final = "AR-P-11; Phase 10-11 plan OP15/OP16 and its closing amendment"
++_MANAGE_SPECS: Final = MappingProxyType({spec.name: spec for spec in MANAGE_PARAM_SPECS})
++
++
++def _manage_parameter_check(name: str) -> ValueCheck:
++    """Reuse the original ParamSpec grid for a strict Decimal or whole-second key."""
++    spec = _MANAGE_SPECS[name]
++
++    def check(value: object) -> str | None:
++        if isinstance(value, Decimal):
++            number = value
++        elif isinstance(value, int) and not isinstance(value, bool):
++            number = Decimal(value)
++        else:
++            return "management parameter requires its native numeric type"
++        if not spec.contains(number):
++            return "management parameter is outside its original ParamSpec grid or bounds"
++        return None
++
++    return check
++
++
++def _manage_decimal_key(name: str) -> Key[Decimal]:
++    spec = _MANAGE_SPECS[name]
++    return replace(
++        decimal_key(
++            name,
++            default=spec.default,
++            ge=spec.lo,
++            le=spec.hi,
++            source=_P11_MANAGE,
++        ),
++        check=_manage_parameter_check(name),
++    )
++
++
++MANAGE_BE_R: Final = _manage_decimal_key(KEY_BE_R)
++MANAGE_FUNDING_TAU_S: Final = replace(
++    int_key(
++        KEY_FUNDING_TAU_S,
++        default=int(_MANAGE_SPECS[KEY_FUNDING_TAU_S].default),
++        ge=int(_MANAGE_SPECS[KEY_FUNDING_TAU_S].lo),
++        le=int(_MANAGE_SPECS[KEY_FUNDING_TAU_S].hi),
++        source=_P11_MANAGE,
++    ),
++    check=_manage_parameter_check(KEY_FUNDING_TAU_S),
++)
++MANAGE_TRAIL_ACTIVATE_R: Final = _manage_decimal_key(KEY_TRAIL_ACTIVATE_R)
++MANAGE_TRAIL_M: Final = _manage_decimal_key(KEY_TRAIL_M)
++MANAGE_TRADFI_WEEKEND_HOLD: Final = bool_key(
++    KEY_TRADFI_WEEKEND_HOLD,
++    default=MANAGE_FIXED_FLAGS[KEY_TRADFI_WEEKEND_HOLD],
++    source=_P11_MANAGE,
++)
++MANAGE_BTC_SHOCK_BE: Final = bool_key(
++    KEY_BTC_SHOCK_BE,
++    default=MANAGE_FIXED_FLAGS[KEY_BTC_SHOCK_BE],
++    source=_P11_MANAGE,
++)
++PHASE_11_MANAGE_KEYS: Final[tuple[AnyKey, ...]] = (
++    MANAGE_BE_R,
++    MANAGE_FUNDING_TAU_S,
++    MANAGE_TRAIL_ACTIVATE_R,
++    MANAGE_TRAIL_M,
++    MANAGE_TRADFI_WEEKEND_HOLD,
++    MANAGE_BTC_SHOCK_BE,
++)
++"""Only the four sourced ParamSpecs and two flags; seven numeric policies stay L0 constants."""
++
++MANAGE_REVIEW_INTERVAL_S: Final = int_key(
++    "manage.review.interval_s",
++    default=14400,
++    ge=1,
++    source="P10-11 PLAN OP17: four-hour review cadence; native positive seconds",
++)
++MANAGE_REVIEW_MAX_PER_DAY: Final = int_key(
++    "manage.review.max_per_day",
++    default=24,
++    ge=1,
++    le=24,
++    source="P10-11 PLAN K17/OP17: at most 24 review calls daily across providers",
++)
++PHASE_11_REVIEW_KEYS: Final[tuple[AnyKey, ...]] = (
++    MANAGE_REVIEW_INTERVAL_S,
++    MANAGE_REVIEW_MAX_PER_DAY,
++)
++
++
+ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
+     *STEP_1B_KEYS,
+     *PHASE_2_KEYS,
+@@ -3077,6 +3179,8 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
+     *LINUX_SERVICE_KEYS,
+     *BRAIN_KEYS,
+     *PHASE_10_RISK_KEYS,
++    *PHASE_11_MANAGE_KEYS,
++    *PHASE_11_REVIEW_KEYS,
+ )
+ 
+ 
+diff --git a/src/trader/store/repos/paper_protection.py b/src/trader/store/repos/paper_protection.py
+index ea5bd507f5..5a3058bc4a 100644
+--- a/src/trader/store/repos/paper_protection.py
++++ b/src/trader/store/repos/paper_protection.py
+@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING, Any, Literal, cast
+ 
+ from pydantic import TypeAdapter
+ 
++from trader.risk.memory_store import EvaluationRequest, RecheckRequest, _request
+ from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
+ from trader.store.connection import _NATIVE_STORE_HEALTH_CONNECTION
+ from trader.store.repos.base import RepositoryConflictError, outbox_pending
+@@ -36,6 +37,7 @@ from trader.store.repos.paper_risk import (
+     _protection_discharge,
+     derive_primary_effect_completion_v2,
+ )
++from trader_domain.brain_ids import EvidenceRef
+ from trader_domain.canonical_json import canonical_bytes, loads_strict
+ from trader_domain.exchange_models import AlgoStatus, OrderStatus, Side
+ from trader_domain.exec_ids import DispatchPurpose, Ownership
+@@ -55,22 +57,27 @@ from trader_domain.exec_machine import (
+ )
+ from trader_domain.exec_plan import PlanFacts
+ from trader_domain.guard_wire import GateOrigin
++from trader_domain.manage_vocab import ManageAction
++from trader_domain.management_command import ManagementRequest
+ from trader_domain.paper_financial import encode_financial
+ from trader_domain.paper_ports import PaperSaved, encode_transition
+ from trader_domain.paper_protection import (
+     PrimaryPlanFields,
++    primary_plan_document,
+     primary_plan_fields,
+     protection_journal_data,
+ )
+ from trader_domain.risk_inputs import InstrumentRiskSpec
+-from trader_domain.risk_intent import RiskBook, WorkingType
+-from trader_domain.risk_verdict import ApprovedOrderIntent
++from trader_domain.risk_intent import IntentEffect, RiskBook, WorkingType
++from trader_domain.risk_records import RiskCheckRecord, plain_object
++from trader_domain.risk_verdict import ApprovedOrderIntent, VerdictDecision
+ from trader_domain.user_events import AlgoEvent, OrderEvent
+ from trader_domain.venue_models import AlgoType, CancelRequest, OrderRequest, VenueFill
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Callable, Iterable, Iterator
+ 
++    from trader.risk.memory_store import DecisionReceipt
+     from trader.store.connection import WriterConnection
+     from trader.store.repos.events import OutboxEvent
+     from trader.store.repos.paper import PaperRepository, _NativeFlatSource
+@@ -78,9 +85,11 @@ if TYPE_CHECKING:
+     from trader_domain.exec_ids import DispatchKey
+     from trader_domain.paper_financial import PaperFinancialCut
+     from trader_domain.paper_ports import PaperEngineRecord, PaperFillFacts
++    from trader_domain.paper_protection import ProtectionJournalData
+     from trader_domain.venue_models import VenueScope
+ 
+ PROTECTION_CHECKPOINT_KIND = "PAPER_PROTECTION_CHECKPOINT_V1"
++_RECORD_HASH_HEX_LENGTH = 64
+ 
+ _ALGO_OR_ORDER_EVENT_ADAPTER: TypeAdapter[AlgoEvent | OrderEvent] = TypeAdapter(
+     AlgoEvent | OrderEvent
+@@ -116,7 +125,10 @@ class NativePaperProtectionCensus:
+ 
+ def system_origin_is_protection(origin_json: str) -> bool:
+     value = loads_strict(origin_json.encode("ascii"))
+-    return type(value) is dict and value.get("format") == "trader.native-paper-protection-origin.v1"
++    return type(value) is dict and value.get("format") in {
++        "trader.native-paper-protection-origin.v1",
++        "trader.native-paper-protection-origin.v2",
++    }
+ 
+ 
+ def read_items[T](writer: WriterConnection, values: Iterable[T]) -> Iterator[T]:
+@@ -259,6 +271,14 @@ class PaperProtectionOrigin:
+     original_boot_id: str
+     trade_id: str
+     plan_json: str
++    management_command: ManagementRequest | None = None
++    management_risk_check: RiskCheckRecord | None = None
++    management_risk_prior_record_hash: str | None = None
++    core_record_ref: str | None = None
++    core_record_revision: int | None = None
++    core_record_sha256: str | None = None
++    replacement_deadline_mono_ns: int | None = None
++    delivery_dispatch: DispatchRecord | None = None
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -345,6 +365,70 @@ def capture_protection_origin(
+     return _capture_protection_origin(paper, writer, publication_id, event_ordinal)
+ 
+ 
++def read_verified_primary_origin(
++    paper: PaperRepository,
++    writer: WriterConnection,
++    publication_id: str,
++    event_ordinal: int,
++) -> tuple[PaperProtectionOrigin, str, bytes] | None:
++    """Original current-cut DATA after whole-debt closure; never new send authority."""
++    paper._verify_native_owner()
++    if writer.transaction_active or not paper.owner.audit_connection_is_owned(writer):
++        raise RepositoryConflictError("PAPER_MANAGEMENT_ORIGINAL_COMMITTED_WRITER_REQUIRED")
++    if type(publication_id) is not str or type(event_ordinal) is not int or event_ordinal < 0:
++        raise RepositoryConflictError("PAPER_MANAGEMENT_ORIGINAL_COORDINATES_REQUIRED")
++    journal, current = paper._risk, paper._risk_publication
++    cut, saved = paper._financial_cut, paper._financial_saved
++    if journal is None or current is None or cut is None or saved is None:
++        return None
++    origin = _protection_origin_at(paper, writer, publication_id, event_ordinal, current)
++    if any(read_items(writer, journal.primary_effect_pending(writer, current, publication_id))):
++        return None
++    if saved.transition.scope != origin.dispatch.scope:
++        raise AuditIntegrityError("PAPER_MANAGEMENT_CURRENT_SCOPE_REQUIRED")
++    # The existing canonical source selector verifies the actual current risk/economic pair.
++    source = journal.capture_source(writer, cut)
++    if (
++        source.risk_publication_id != current.event_id
++        or sha256(encode_financial(cut)).hexdigest() != current.value.economic_cut_sha256
++        or sha256(encode_transition(saved.transition)).hexdigest() != cut.transition_sha256
++    ):
++        raise AuditIntegrityError("PAPER_MANAGEMENT_CURRENT_PAIRED_CUT_REQUIRED")
++    rows = tuple(
++        read_items(
++            writer,
++            writer.query(
++                "SELECT event_id FROM event_outbox WHERE kind=? AND "
++                "json_extract(payload_json,'$.trade_id')=? ORDER BY seq DESC LIMIT 1",
++                (PROTECTION_CHECKPOINT_KIND, origin.trade_id),
++            ),
++        )
++    )
++    if not rows:
++        return None
++    if len(rows) != 1 or len(rows[0]) != 1 or type(rows[0][0]) is not str:
++        raise AuditIntegrityError("PAPER_MANAGEMENT_ACTUAL_CHECKPOINT_REQUIRED")
++    checkpoint = journal._event(writer, rows[0][0])
++    if (
++        checkpoint.payload.get("primary_publication_id") != publication_id
++        or checkpoint.payload.get("event_ordinal") != event_ordinal
++    ):
++        raise AuditIntegrityError("PAPER_MANAGEMENT_ORIGINAL_CHECKPOINT_COORDINATES_REQUIRED")
++    _checkpoint_row(paper, writer, checkpoint)
++    raw = _checkpoint_text(checkpoint, "cover_json").encode("ascii")
++    image = _checkpoint_image(paper, writer, raw)
++    if image.status != "VERIFIED" or image.unsettled:
++        return None
++    earlier = _checkpoint_saved(paper, writer, checkpoint, origin.dispatch.scope)
++    _saved_ancestor(paper, writer, origin.saved, saved)
++    _saved_ancestor(paper, writer, earlier, saved)
++    check_checkpoint_closure(paper, writer, checkpoint, "PROTECTION_CHECKPOINT_VERIFIED", earlier)
++    # Recheck the SAME original cover against the complete CURRENT position/stop.
++    _check_checkpoint_cover(paper, writer, image, saved, "PROTECTION_CHECKPOINT_VERIFIED")
++    writer.check_read_budget()
++    return origin, checkpoint.event_id, raw
++
++
+ def _protection_observation_at(
+     writer: WriterConnection,
+     event: OutboxEvent,
+@@ -395,7 +479,12 @@ def _fold_protection_history(
+     document = loads_strict(value.plan_origin_json.encode("ascii"))
+     if type(document) is not dict:
+         return replace(state, error="PAPER_PROTECTION_ORIGINAL_PLAN_REQUIRED")
+-    if document.get("format") == "trader.native-plan-origin.v1":
++    if document.get("format") in {
++        "trader.native-plan-origin.v1",
++        "trader.native-plan-origin.v2",
++        "trader.native-plan-origin.v3",
++    }:
++        primary_plan_document(value.plan_origin_json)
+         if state.plan is not None and state.plan != value.plan_origin_json:
+             return replace(state, error="PAPER_PROTECTION_ORIGINAL_PLAN_CHANGED")
+         return replace(state, plan=value.plan_origin_json)
+@@ -466,7 +555,12 @@ def _protection_origin_at(  # noqa: C901, PLR0912, PLR0915 -- Replay calls only
+             document = loads_strict(prior.plan_origin_json.encode("ascii"))
+             if type(document) is not dict:
+                 raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_PLAN_REQUIRED")
+-            if document.get("format") == "trader.native-plan-origin.v1":
++            if document.get("format") in {
++                "trader.native-plan-origin.v1",
++                "trader.native-plan-origin.v2",
++                "trader.native-plan-origin.v3",
++            }:
++                primary_plan_document(prior.plan_origin_json)
+                 if plan is not None and plan != prior.plan_origin_json:
+                     raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_PLAN_CHANGED")
+                 plan = prior.plan_origin_json
+@@ -483,9 +577,7 @@ def _protection_origin_at(  # noqa: C901, PLR0912, PLR0915 -- Replay calls only
+             order = _ORDER_RECORD_ADAPTER.validate_json(history.order, strict=True)
+     if plan is None or first is None:
+         raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_PLAN_FIRST_FILL_REQUIRED")
+-    document = loads_strict(plan.encode("ascii"))
+-    if type(document) is not dict:
+-        raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_PLAN_REQUIRED")
++    document = primary_plan_document(plan)
+ 
+     def build_plan() -> PrimaryPlanFields:
+         approval = _APPROVED_ORDER_INTENT_ADAPTER.validate_json(
+@@ -495,7 +587,9 @@ def _protection_origin_at(  # noqa: C901, PLR0912, PLR0915 -- Replay calls only
+         facts = _PLAN_FACTS_ADAPTER.validate_json(document["facts_json"], strict=True)
+         request = _ORDER_REQUEST_ADAPTER.validate_json(document["request_json"], strict=True)
+         approval.verify()
+-        return PrimaryPlanFields(approval, spec, facts, request)
++        return PrimaryPlanFields(
++            approval, spec, facts, request, document.get("management_entry_json")
++        )
+ 
+     fields = primary_plan_fields(plan, build_plan)
+     approval, spec, facts, request = fields.approval, fields.spec, fields.facts, fields.request
+@@ -809,6 +903,8 @@ def _check_cover_position(
+     image: _CheckpointImage,
+     fills: tuple[PaperFillFacts, ...],
+     engine: PaperEngineRecord,
++    *,
++    management_records: tuple[DispatchRecord, ...] = (),
+ ) -> None:
+     """Join complete native fills, own entry/reductions and the actual signed position."""
+     trade = image.trade
+@@ -816,6 +912,9 @@ def _check_cover_position(
+     if len(orders) != len(engine.orders):
+         raise AuditIntegrityError("PAPER_PROTECTION_NATIVE_ORDER_IDS_CHANGED")
+     entries: set[tuple[str, str]] = set()
++    attributed: set[tuple[str, str]] = set()
++    management = {record.key for record in management_records}
++    normal_reduction = False
+     filled, reduced, net = Fraction(0), Fraction(0), Fraction(0)
+     for row in read_items(writer, fills):
+         fill = row.fill
+@@ -831,7 +930,8 @@ def _check_cover_position(
+         ):
+             raise AuditIntegrityError("PAPER_PROTECTION_SAVED_FILL_OWNER_CHANGED")
+         net += Fraction(fill.quantity) * (1 if fill.side is Side.BUY else -1)
+-        if order.request.dispatch_key.intent_id != image.intent_id:
++        normal = order.request.dispatch_key in management
++        if order.request.dispatch_key.intent_id != image.intent_id and not normal:
+             continue
+         if fill.client_id in trade.entry_client_ids:
+             if fill.side is not trade.entry_side:
+@@ -846,10 +946,15 @@ def _check_cover_position(
+             ):
+                 raise AuditIntegrityError("PAPER_PROTECTION_REDUCING_FILL_REQUIRED")
+             reduced += Fraction(fill.quantity)
++            normal_reduction = normal_reduction or normal
++        attributed.add((fill.order_id, fill.trade_id))
+     if (
+         filled != Fraction(trade.filled_quantity)
+         or reduced != Fraction(trade.reduced_quantity)
+-        or entries != set(read_items(writer, trade.fill_ids))
++        or (
++            set(read_items(writer, trade.fill_ids)) != attributed
++            and (normal_reduction or set(trade.fill_ids) != entries)
++        )
+         or net != Fraction(engine.quantity)
+     ):
+         raise AuditIntegrityError("PAPER_PROTECTION_COMPLETE_POSITION_FILL_JOIN_REQUIRED")
+@@ -944,14 +1049,24 @@ def check_checkpoint_closure(
+     current = _checkpoint_saved(paper, writer, checkpoint, image.trade.scope)
+     if saved != current or image.unsettled:
+         raise AuditIntegrityError("PAPER_PROTECTION_CURRENT_SETTLED_CHECKPOINT_REQUIRED")
+-    _check_checkpoint_cover(writer, image, saved, rule)
++    _check_checkpoint_cover(paper, writer, image, saved, rule)
+ 
+ 
+ def _check_checkpoint_cover(
+-    writer: WriterConnection, image: _CheckpointImage, saved: PaperSaved, rule: str
++    paper: PaperRepository,
++    writer: WriterConnection,
++    image: _CheckpointImage,
++    saved: PaperSaved,
++    rule: str,
+ ) -> None:
+     engine = _checkpoint_engine(writer, image, saved)
+-    _check_cover_position(writer, image, saved.transition.fills, engine)
++    _check_cover_position(
++        writer,
++        image,
++        saved.transition.fills,
++        engine,
++        management_records=_management_dispatches(paper, writer, image.trade),
++    )
+     if rule == "PROTECTION_CHECKPOINT_VERIFIED":
+         _check_current_stop(writer, image, engine)
+     elif rule == "PROTECTION_CHECKPOINT_FLAT":
+@@ -983,7 +1098,7 @@ def checkpoint_completion_candidate(
+         if image.status == "VERIFIED"
+         else "PROTECTION_CHECKPOINT_FLAT"
+     )
+-    _check_checkpoint_cover(writer, image, saved, rule)
++    _check_checkpoint_cover(paper, writer, image, saved, rule)
+     if not _protection_pending_origin(paper, writer, origin):
+         return None
+     return ProtectionCheckpointClosure(
+@@ -1056,6 +1171,86 @@ def _delivery_record(
+     return records[0]
+ 
+ 
++def _management_dispatch_origin(
++    paper: PaperRepository, writer: WriterConnection, record: DispatchRecord
++) -> ProtectionJournalData | None:
++    """Join a current normal dispatch to its actual immutable native TX1 and Risk FULL.
++
++    These reads follow the already replayed SYSTEM ledger, never a symbol guess
++    or a new command registry. A completed command's original receipt stays
++    historical DATA; it cannot authorize another write.
++    """
++    if record.key.purpose not in {
++        DispatchPurpose.MANAGEMENT_CLOSE,
++        DispatchPurpose.MANAGEMENT_REDUCE,
++    }:
++        return None
++    if (
++        record.origin is not GateOrigin.SYSTEM
++        or record.safety_exit
++        or not record.reduce_only
++        or record.trade_id is None
++        or _delivery_record(paper, writer, record.key) != record
++        or paper._risk is None
++    ):
++        raise AuditIntegrityError("PAPER_MANAGEMENT_ACTUAL_DELIVERY_DISPATCH_REQUIRED")
++    rows = writer.query(
++        "SELECT event_id FROM event_outbox WHERE kind=? AND "
++        "json_extract(payload_json,'$.dispatch_json')=? ORDER BY seq",
++        (PAPER_RISK_EVENT_KIND, canonical_bytes(record.body()).decode("ascii")),
++    )
++    for row in read_items(writer, rows):
++        if len(row) != 1 or type(row[0]) is not str:
++            raise AuditIntegrityError("PAPER_MANAGEMENT_ACTUAL_TX1_EVENT_REQUIRED")
++        event = paper._risk._event(writer, row[0])
++        value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
++        if value.plan_origin_json is None:
++            continue
++        data = protection_journal_data(value.plan_origin_json)
++        if data.phase != "TX1":
++            continue
++        if (
++            data.record != record
++            or data.management_command is None
++            or data.management_command.intent.trade_ref != record.trade_id
++            or data.management_risk_check is None
++            or AuditLog(writer, paper.owner.clock).payload(event.audit_sequence) != event.payload
++        ):
++            raise AuditIntegrityError("PAPER_MANAGEMENT_ORIGINAL_DELIVERY_LINEAGE_CHANGED")
++        receipt = _management_risk_receipt(
++            paper,
++            data.management_command,
++            data.management_risk_check.record_hash,
++            require_latest=False,
++        )
++        if receipt.records[-1] != data.management_risk_check:
++            raise AuditIntegrityError("PAPER_MANAGEMENT_ORIGINAL_DELIVERY_RISK_CHANGED")
++        return data
++    raise AuditIntegrityError("PAPER_MANAGEMENT_ORIGINAL_DELIVERY_TX1_REQUIRED")
++
++
++def _management_dispatches(
++    paper: PaperRepository, writer: WriterConnection, trade: TradeRecord
++) -> tuple[DispatchRecord, ...]:
++    current = paper._risk_publication
++    if current is None:
++        raise AuditIntegrityError("PAPER_PROTECTION_CURRENT_PUBLICATION_REQUIRED")
++    result: list[DispatchRecord] = []
++    for key, body in read_items(writer, current.machine.dispatches):
++        if key.purpose not in {DispatchPurpose.MANAGEMENT_CLOSE, DispatchPurpose.MANAGEMENT_REDUCE}:
++            continue
++        record = DispatchRecord.from_body(loads_strict(body.encode("ascii")))
++        if (record.trade_id, record.scope, record.instrument) != (
++            trade.trade_id,
++            trade.scope,
++            trade.key,
++        ):
++            continue
++        if _management_dispatch_origin(paper, writer, record) is not None:
++            result.append(record)
++    return tuple(result)
++
++
+ def capture_delivery_protection_origin(
+     paper: PaperRepository, writer: WriterConnection, data: ProtectionCheckpointDeliveryData
+ ) -> PaperProtectionOrigin:
+@@ -1100,14 +1295,15 @@ def capture_delivery_protection_origin(
+     origin = _protection_origin_at(
+         paper, writer, _checkpoint_text(checkpoint, "primary_publication_id"), ordinal, current
+     )
++    normal = _management_dispatch_origin(paper, writer, record)
+     if (
+         origin.trade_id != record.trade_id
+-        or origin.dispatch.key.intent_id != record.key.intent_id
++        or (origin.dispatch.key.intent_id != record.key.intent_id and normal is None)
+         or origin.dispatch.scope != record.scope
+         or origin.dispatch.instrument != record.instrument
+     ):
+         raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_ORIGINAL_TRADE_CHANGED")
+-    return origin
++    return replace(origin, delivery_dispatch=record) if normal is not None else origin
+ 
+ 
+ def _check_delivery_parent(
+@@ -1116,9 +1312,11 @@ def _check_delivery_parent(
+     record: DispatchRecord,
+     saved: PaperSaved,
+     event: AlgoEvent | OrderEvent,
++    *,
++    management_dispatch: DispatchRecord | None = None,
+ ) -> None:
+     if (
+-        record.key.intent_id != image.intent_id
++        (record.key.intent_id != image.intent_id and management_dispatch != record)
+         or record.trade_id != image.trade.trade_id
+         or record.scope != image.trade.scope
+         or record.instrument != image.trade.key
+@@ -1126,7 +1324,19 @@ def _check_delivery_parent(
+     ):
+         raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_DELIVERY_TRADE_REQUIRED")
+     if record.key.purpose is not DispatchPurpose.PROTECT_STOP:
+-        if type(event) is not OrderEvent or not record.safety_exit or not record.reduce_only:
++        normal = (
++            management_dispatch == record
++            and record.key.purpose
++            in {DispatchPurpose.MANAGEMENT_CLOSE, DispatchPurpose.MANAGEMENT_REDUCE}
++            and not record.safety_exit
++        )
++        if (
++            type(event) is not OrderEvent
++            or (not record.safety_exit and not normal)
++            or not record.reduce_only
++            or event.client_id != record.client_id
++            or event.side != record.side
++        ):
+             raise AuditIntegrityError("PAPER_PROTECTION_REDUCING_DELIVERY_OWNER_REQUIRED")
+         return
+     algos = tuple(
+@@ -1184,10 +1394,19 @@ def _check_delivery_owner_data(
+     key = _delivery_key(writer, saved, event)
+     if record != _delivery_record(paper, writer, key):
+         raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_DELIVERY_DISPATCH_CHANGED")
+-    _check_delivery_parent(writer, image, record, saved, event)
++    normal = _management_dispatch_origin(paper, writer, record)
++    _check_delivery_parent(
++        writer,
++        image,
++        record,
++        saved,
++        event,
++        management_dispatch=record if normal is not None else None,
++    )
+     if image.unsettled or image.status not in {"VERIFIED", "FLAT"}:
+         raise AuditIntegrityError("PAPER_PROTECTION_DELIVERY_EFFECTS_STILL_PENDING")
+     _check_checkpoint_cover(
++        paper,
+         writer,
+         image,
+         current,
+@@ -1276,6 +1495,262 @@ def latest_checkpoint(
+     return result
+ 
+ 
++def _position_episode_owned(image: _CheckpointImage, engine: PaperEngineRecord) -> bool:
++    """Follow native append order past actual flat boundaries, without a time heuristic."""
++    orders = {row.order_id: row for row in engine.orders}
++    net = Fraction(0)
++    has_opening = foreign_opening = False
++    for fill in engine.fills:
++        order = orders.get(fill.order_id)
++        if order is None:
++            return False
++        request = order.request
++        net += Fraction(fill.quantity) * (1 if request.side is Side.BUY else -1)
++        if not request.reduce_only:
++            owned = (
++                order.ownership is Ownership.OWN
++                and request.dispatch_key.purpose is DispatchPurpose.PRIMARY
++                and request.dispatch_key.intent_id == image.intent_id
++                and request.client_id in image.trade.entry_client_ids
++                and request.side is image.trade.entry_side
++            )
++            has_opening = has_opening or owned
++            foreign_opening = foreign_opening or not owned
++        if net == 0:
++            has_opening = foreign_opening = False
++    return net == Fraction(engine.quantity) and has_opening and not foreign_opening
++
++
++def _owned_trade_at_position(
++    writer: WriterConnection,
++    image: _CheckpointImage,
++    fills: tuple[PaperFillFacts, ...],
++    engine: PaperEngineRecord,
++    *,
++    management_records: tuple[DispatchRecord, ...] = (),
++) -> TradeRecord | None:
++    """Reuse the complete native fill join; a stale or ambiguous cover grants no identity."""
++    trade = image.trade
++    if (
++        trade.scope.book is not RiskBook.PAPER
++        or trade.scope != engine.profile.capabilities.scope
++        or trade.key != engine.profile.key
++        or trade.state is TradeState.CLOSED
++        or trade.open_quantity <= 0
++        or Fraction(trade.open_quantity) * (1 if trade.entry_side is Side.BUY else -1)
++        != Fraction(engine.quantity)
++    ):
++        return None
++    try:
++        _check_cover_position(writer, image, fills, engine, management_records=management_records)
++    except AuditIntegrityError as error:
++        # A retained cover can precede a real fill/ownership change. Its identity
++        # is UNKNOWN until it joins this current position; never invent a successor.
++        if str(error) in {
++            "PAPER_PROTECTION_COMPLETE_POSITION_FILL_JOIN_REQUIRED",
++            "PAPER_PROTECTION_SAVED_FILL_OWNER_CHANGED",
++            "PAPER_PROTECTION_ENTRY_FILL_SIDE_CHANGED",
++            "PAPER_PROTECTION_REDUCING_FILL_REQUIRED",
++        }:
++            return None
++        raise
++    return trade if _position_episode_owned(image, engine) else None
++
++
++def capture_owned_trade_records(
++    paper: PaperRepository, writer: WriterConnection, cut: PaperFinancialCut
++) -> tuple[TradeRecord, ...]:
++    """Read actual retained trades against the same Writer's complete current cut.
++
++    This supplies calculation DATA only. It neither completes PROTECT_FILL debt
++    nor requires a verified stop to identify an owned position for INV20.
++    """
++    paper._home(writer)
++    journal, current = paper._risk, paper._risk_publication
++    if (
++        not paper.owner.audit_connection_is_owned(writer)
++        or paper._financial_cut is None
++        or paper._financial_cut_sha256 != sha256(encode_financial(cut)).hexdigest()
++        or journal is None
++        or current is None
++        or journal._publication is not current
++    ):
++        raise RepositoryConflictError("PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED")
++    rows = writer.query(
++        "SELECT event_id FROM event_outbox WHERE kind=? ORDER BY seq",
++        (PROTECTION_CHECKPOINT_KIND,),
++    )
++    latest: dict[str, OutboxEvent] = {}
++    for row in read_items(writer, rows):
++        if len(row) != 1 or type(row[0]) is not str:
++            raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_CHECKPOINT_ROW_REQUIRED")
++        event = journal._event(writer, row[0])
++        trade_id = event.payload.get("trade_id")
++        if type(trade_id) is not str:
++            raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_CHECKPOINT_FIELDS_REQUIRED")
++        latest[trade_id] = event
++    candidates: dict[object, list[TradeRecord]] = {}
++    for trade_id in ordered_keys(writer, latest):
++        event = latest[trade_id]
++        _checkpoint_row(paper, writer, event)
++        image = _checkpoint_image(
++            paper, writer, _checkpoint_text(event, "cover_json").encode("ascii")
++        )
++        saved = tuple(
++            chain.latest
++            for chain in read_items(writer, paper._chains.values())
++            if chain.scope == image.trade.scope and chain.latest.transition.state in cut.states
++        )
++        if len(saved) != 1:
++            continue
++        engine = _checkpoint_engine(writer, image, saved[0])
++        trade = _owned_trade_at_position(
++            writer,
++            image,
++            saved[0].transition.fills,
++            engine,
++            management_records=_management_dispatches(paper, writer, image.trade),
++        )
++        if trade is not None:
++            candidates.setdefault(trade.key, []).append(trade)
++    return tuple(
++        sorted(
++            (trades[0] for trades in candidates.values() if len(trades) == 1),
++            key=lambda trade: trade.trade_id,
++        )
++    )
++
++
++def _management_risk_receipt(
++    paper: PaperRepository,
++    command: ManagementRequest,
++    expected_record_hash: str,
++    *,
++    require_latest: bool = True,
++) -> DecisionReceipt:
++    """Select the original native repository's exact committed evaluation/recheck chain."""
++    journal = paper._risk
++    graph = None if journal is None else journal._risk_graph
++    if graph is None:
++        raise RepositoryConflictError("PAPER_MANAGEMENT_NATIVE_RISK_HISTORY_REQUIRED")
++    _evaluation, key, content = _request(EvaluationRequest(command.intent))
++    receipt = graph._head.receipts.get(key)
++    seen: set[str] = set()
++    while receipt is not None:
++        if receipt.request_content != content or not receipt.records:
++            raise AuditIntegrityError("PAPER_MANAGEMENT_ORIGINAL_RISK_REQUEST_CHANGED")
++        check = receipt.records[-1]
++        if type(check) is not RiskCheckRecord or check.record_hash in seen:
++            raise AuditIntegrityError("PAPER_MANAGEMENT_ORIGINAL_RISK_CHAIN_CHANGED")
++        seen.add(check.record_hash)
++        check.verify()
++        _recheck, next_key, next_content = _request(
++            RecheckRequest(command.intent, check.record_hash)
++        )
++        if next_content != content:
++            raise AuditIntegrityError("PAPER_MANAGEMENT_ORIGINAL_RISK_REQUEST_CHANGED")
++        following = graph._head.receipts.get(next_key)
++        if following is None or (check.record_hash == expected_record_hash and not require_latest):
++            verdict = receipt.answer.verdict
++            if (
++                check.record_hash != expected_record_hash
++                or check.intent_id != command.intent.intent_id
++                or check.book is not RiskBook.PAPER
++                or canonical_bytes(check.intent) != canonical_bytes(plain_object(command.intent))
++                or canonical_bytes(check.verdict) != canonical_bytes(verdict.to_record())
++                or verdict.dry_run
++                or verdict.effect is not IntentEffect.RISK_REDUCING
++                or verdict.decision is not VerdictDecision.APPROVED
++            ):
++                raise RepositoryConflictError("PAPER_MANAGEMENT_CURRENT_REDUCING_RECEIPT_REQUIRED")
++            return receipt
++        receipt = following
++    raise RepositoryConflictError("PAPER_MANAGEMENT_ACTUAL_RISK_RECEIPT_REQUIRED")
++
++
++def capture_management_origin(  # noqa: PLR0913 -- Original Core row DATA and exact native Risk predecessor stay explicit.
++    paper: PaperRepository,
++    writer: WriterConnection,
++    command: ManagementRequest,
++    *,
++    risk_record_hash: str,
++    core_record_ref: str,
++    core_record_revision: int,
++    core_record_sha256: str,
++    replacement_deadline_mono_ns: int | None = None,
++) -> PaperProtectionOrigin:
++    """Read normal known-entry lineage, without creating a fill-protection obligation.
++
++    Core row references are DATA supplied by the original native Core capture.
++    Its owner rechecks them outside Paper I/O; this read grants no cross-DB lease.
++    """
++    paper._home(writer)
++    if writer.transaction_active or type(command) is not ManagementRequest:
++        raise RepositoryConflictError("PAPER_MANAGEMENT_ORIGINAL_COMMITTED_READ_REQUIRED")
++    TypeAdapter(EvidenceRef).validate_python(core_record_ref, strict=True)
++    if type(core_record_revision) is not int or core_record_revision < 0:
++        raise RepositoryConflictError("PAPER_MANAGEMENT_ORIGINAL_CORE_REVISION_REQUIRED")
++    if (
++        type(core_record_sha256) is not str
++        or len(core_record_sha256) != _RECORD_HASH_HEX_LENGTH
++        or any(c not in "0123456789abcdef" for c in core_record_sha256)
++    ):
++        raise RepositoryConflictError("PAPER_MANAGEMENT_ORIGINAL_CORE_HASH_REQUIRED")
++    cut, journal, current = paper._financial_cut, paper._risk, paper._risk_publication
++    if cut is None or journal is None or current is None:
++        raise RepositoryConflictError("PAPER_MANAGEMENT_CURRENT_POSITION_HISTORY_REQUIRED")
++    matches = tuple(
++        trade
++        for trade in capture_owned_trade_records(paper, writer, cut)
++        if trade.trade_id == command.intent.trade_ref and trade.key == command.intent.instrument_key
++    )
++    if len(matches) != 1:
++        raise RepositoryConflictError("PAPER_MANAGEMENT_CURRENT_OWNED_POSITION_REQUIRED")
++    rows = writer.query(
++        "SELECT event_id FROM event_outbox WHERE kind=? AND "
++        "json_extract(payload_json,'$.trade_id')=? ORDER BY seq DESC LIMIT 1",
++        (PROTECTION_CHECKPOINT_KIND, matches[0].trade_id),
++    )
++    if len(rows) != 1 or len(rows[0]) != 1 or type(rows[0][0]) is not str:
++        raise RepositoryConflictError("PAPER_MANAGEMENT_ACTUAL_CHECKPOINT_REQUIRED")
++    checkpoint = journal._event(writer, rows[0][0])
++    _checkpoint_row(paper, writer, checkpoint)
++    ordinal = checkpoint.payload.get("event_ordinal")
++    if type(ordinal) is not int:
++        raise AuditIntegrityError("PAPER_PROTECTION_EFFECT_COORDINATES_CHANGED")
++    origin = _protection_origin_at(
++        paper,
++        writer,
++        _checkpoint_text(checkpoint, "primary_publication_id"),
++        ordinal,
++        current,
++    )
++    if (
++        origin.trade_id != matches[0].trade_id
++        or origin.dispatch.scope.book is not RiskBook.PAPER
++        or command.operation_horizon is None
++    ):
++        raise RepositoryConflictError("PAPER_MANAGEMENT_ORIGINAL_TRADE_HORIZON_REQUIRED")
++    receipt = _management_risk_receipt(paper, command, risk_record_hash)
++    check = receipt.records[-1]
++    if type(check) is not RiskCheckRecord:
++        raise AuditIntegrityError("PAPER_MANAGEMENT_ACTUAL_RISK_CHECK_REQUIRED")
++    return replace(
++        origin,
++        management_command=command,
++        management_risk_check=check,
++        management_risk_prior_record_hash=(
++            receipt.request.prior_record_hash
++            if isinstance(receipt.request, RecheckRequest)
++            else None
++        ),
++        core_record_ref=core_record_ref,
++        core_record_revision=core_record_revision,
++        core_record_sha256=core_record_sha256,
++        replacement_deadline_mono_ns=replacement_deadline_mono_ns,
++    )
++
++
+ def _checkpoint_effect_completion(
+     journal: PaperRiskRepository,
+     writer: WriterConnection,
+@@ -1473,53 +1948,147 @@ def read_recovery_outcome(
+     The original SYSTEM FULL checks this ancestry again before publication.
+     """
+     with writer.read_budget(read_check(paper, writer, deadline_ns)):
+-        if writer.transaction_active or record.key.purpose is not DispatchPurpose.PROTECT_STOP:
+-            raise RepositoryConflictError("PAPER_PROTECTION_ORIGINAL_RECOVERY_READ_REQUIRED")
+-        paper._sync(writer, paper._financial_scopes)
+-        saved = paper.operation(record.scope, operation_id)
+-        journal, current = paper._risk, paper._risk_publication
+-        if saved is None or journal is None or current is None:
+-            raise RepositoryConflictError("PAPER_PROTECTION_RECOVERY_FULL_STILL_UNKNOWN")
+-        if saved.transition.operation != "SUBMIT_ALGO":
+-            raise AuditIntegrityError("PAPER_PROTECTION_RECOVERY_ORIGINAL_STOP_REQUIRED")
+-        body = canonical_bytes(record.body()).decode("ascii")
+-        cursor: str | None = current.event_id
+-        publication_id: str | None = None
+-        sent: LocalEvidence | None = None
+-        while cursor is not None:
+-            writer.check_read_budget()
+-            event = journal._event(writer, cursor)
+-            value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
+-            if value.operation == "ECONOMIC":
+-                economic = journal._event(writer, value.economic_event_id)
+-                if economic.payload.get("transition_audit_sequence") == saved.audit_sequence:
+-                    publication_id = event.event_id
+-            elif value.dispatch_json == body and value.plan_origin_json is not None:
+-                origin = loads_strict(value.plan_origin_json.encode("ascii"))
+-                if (
+-                    type(origin) is dict
+-                    and origin.get("format") == "trader.native-paper-protection-origin.v1"
+-                    and origin.get("phase") == "TX2"
+-                ):
+-                    if value.order_evidence_json is None:
+-                        raise AuditIntegrityError("PAPER_PROTECTION_RECOVERY_ORIGINAL_TX2_REQUIRED")
+-                    sent = _LOCAL_EVIDENCE_ADAPTER.validate_json(
+-                        value.order_evidence_json, strict=True
+-                    )
+-                    if sent.action is not LocalAction.TX2_COMMITTED:
+-                        raise AuditIntegrityError("PAPER_PROTECTION_RECOVERY_ORIGINAL_TX2_REQUIRED")
+-            if publication_id is not None and sent is not None:
+-                return (
+-                    saved,
+-                    publication_id,
+-                    sha256(encode_transition(saved.transition)).hexdigest(),
+-                    sent,
+-                )
+-            cursor = value.parent_publication_id
+-        raise AuditIntegrityError("PAPER_PROTECTION_RECOVERY_ORIGINAL_PAIRED_FULL_REQUIRED")
++        return _read_recovery_outcome_owned(paper, writer, record, operation_id)
++
++
++def _read_recovery_outcome_owned(
++    paper: PaperRepository,
++    writer: WriterConnection,
++    record: DispatchRecord,
++    operation_id: str,
++) -> tuple[PaperSaved, str, str, LocalEvidence]:
++    """Reuse the caller's actual Writer read budget for the original DATA body."""
++    writer.check_read_budget()
++    allowed = {
++        DispatchPurpose.PROTECT_STOP,
++        DispatchPurpose.PROTECT_TRAIL,
++        DispatchPurpose.MANAGEMENT_CLOSE,
++        DispatchPurpose.MANAGEMENT_REDUCE,
++        DispatchPurpose.CANCEL_ENTRY,
++    }
++    if writer.transaction_active or record.key.purpose not in allowed:
++        raise RepositoryConflictError("PAPER_PROTECTION_ORIGINAL_RECOVERY_READ_REQUIRED")
++    paper._sync(writer, paper._financial_scopes)
++    saved = paper.operation(record.scope, operation_id)
++    journal, current = paper._risk, paper._risk_publication
++    if saved is None or journal is None or current is None:
++        raise RepositoryConflictError("PAPER_PROTECTION_RECOVERY_FULL_STILL_UNKNOWN")
++    expected_operation = (
++        "SUBMIT_ALGO"
++        if record.key.purpose in {DispatchPurpose.PROTECT_STOP, DispatchPurpose.PROTECT_TRAIL}
++        else "CANCEL_ORDER"
++        if record.key.purpose is DispatchPurpose.CANCEL_ENTRY
++        else "SUBMIT_ORDER"
++    )
++    if saved.transition.operation != expected_operation:
++        raise AuditIntegrityError(
++            "PAPER_PROTECTION_RECOVERY_ORIGINAL_STOP_REQUIRED"
++            if record.key.purpose is DispatchPurpose.PROTECT_STOP
++            else "PAPER_PROTECTION_RECOVERY_ORIGINAL_OPERATION_REQUIRED"
++        )
++    body = canonical_bytes(record.body()).decode("ascii")
++    cursor: str | None = current.event_id
++    publication_id: str | None = None
++    sent: LocalEvidence | None = None
++    while cursor is not None:
++        writer.check_read_budget()
++        event = journal._event(writer, cursor)
++        value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
++        if value.operation == "ECONOMIC":
++            economic = journal._event(writer, value.economic_event_id)
++            if economic.payload.get("transition_audit_sequence") == saved.audit_sequence:
++                publication_id = event.event_id
++        elif value.dispatch_json == body and value.plan_origin_json is not None:
++            origin = loads_strict(value.plan_origin_json.encode("ascii"))
++            if (
++                type(origin) is dict
++                and system_origin_is_protection(value.plan_origin_json)
++                and origin.get("phase") == "TX2"
++            ):
++                if value.order_evidence_json is None:
++                    raise AuditIntegrityError("PAPER_PROTECTION_RECOVERY_ORIGINAL_TX2_REQUIRED")
++                sent = _LOCAL_EVIDENCE_ADAPTER.validate_json(value.order_evidence_json, strict=True)
++                if sent.action is not LocalAction.TX2_COMMITTED:
++                    raise AuditIntegrityError("PAPER_PROTECTION_RECOVERY_ORIGINAL_TX2_REQUIRED")
++        if publication_id is not None and sent is not None:
++            return (
++                saved,
++                publication_id,
++                sha256(encode_transition(saved.transition)).hexdigest(),
++                sent,
++            )
++        cursor = value.parent_publication_id
++    raise AuditIntegrityError("PAPER_PROTECTION_RECOVERY_ORIGINAL_PAIRED_FULL_REQUIRED")
++
++
++def read_management_status(
++    paper: PaperRepository,
++    writer: WriterConnection,
++    command: ManagementRequest,
++    operation_id: str,
++    *,
++    deadline_ns: int,  # noqa: ARG001 -- Preserve the interface; the caller owns this deadline's active Writer read budget.
++) -> tuple[str | None, int, DispatchRecord | None, PaperSaved | None]:
++    """Read actual dispatch/paired FULL before testing a new action's send horizon."""
++    paper._home(writer)
++    journal, current = paper._risk, paper._risk_publication
++    if writer.transaction_active or journal is None or current is None:
++        raise RepositoryConflictError("PAPER_MANAGEMENT_ORIGINAL_STATUS_SOURCE_REQUIRED")
++    purposes = {
++        ManageAction.CLOSE: DispatchPurpose.MANAGEMENT_CLOSE,
++        ManageAction.REDUCE: DispatchPurpose.MANAGEMENT_REDUCE,
++        ManageAction.TIGHTEN_STOP: DispatchPurpose.PROTECT_STOP,
++        ManageAction.ADD_TRAIL: DispatchPurpose.PROTECT_TRAIL,
++        ManageAction.CANCEL_ENTRY: DispatchPurpose.CANCEL_ENTRY,
++    }
++    matches = tuple(
++        DispatchRecord.from_body(loads_strict(body.encode("ascii")))
++        for key, body in read_items(writer, current.machine.dispatches)
++        if key.intent_id == command.intent.intent_id
++        and key.purpose is purposes[command.step.action]
++    )
++    if not matches:
++        return None, current.audit_sequence, None, None
++    if len(matches) != 1:
++        return "UNKNOWN", current.audit_sequence, None, None
++    record = matches[0]
++    rows = writer.query(
++        "SELECT event_id FROM event_outbox WHERE kind=? AND "
++        "json_extract(payload_json,'$.dispatch_json')=? ORDER BY seq DESC LIMIT 1",
++        (PAPER_RISK_EVENT_KIND, canonical_bytes(record.body()).decode("ascii")),
++    )
++    if len(rows) != 1 or len(rows[0]) != 1 or type(rows[0][0]) is not str:
++        raise AuditIntegrityError("PAPER_MANAGEMENT_ACTUAL_STATUS_EVENT_REQUIRED")
++    event = journal._event(writer, rows[0][0])
++    value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
++    if value.plan_origin_json is None:
++        raise AuditIntegrityError("PAPER_MANAGEMENT_ORIGINAL_STATUS_COMMAND_REQUIRED")
++    data = protection_journal_data(value.plan_origin_json)
++    if data.management_command != command or data.record != record:
++        raise AuditIntegrityError("PAPER_MANAGEMENT_ORIGINAL_STATUS_COMMAND_CHANGED")
++    state = dict(current.machine.dispatch_states).get(record.key)
++    if state not in {"SENT", "OUTCOME"}:
++        return state, current.audit_sequence, record, None
++    try:
++        saved, _publication, _digest, _sent = _read_recovery_outcome_owned(
++            paper, writer, record, operation_id
++        )
++    except RepositoryConflictError as error:
++        if str(error) == "PAPER_PROTECTION_RECOVERY_FULL_STILL_UNKNOWN":
++            return state, current.audit_sequence, record, None
++        raise
++    latest = tuple(
++        chain.latest
++        for chain in read_items(writer, paper._chains.values())
++        if chain.scope == record.scope
++    )
++    if len(latest) != 1:
++        raise AuditIntegrityError("PAPER_MANAGEMENT_CURRENT_SAVED_STATUS_REQUIRED")
++    _saved_ancestor(paper, writer, saved, latest[0])
++    return state, current.audit_sequence, record, latest[0]
+ 
+ 
+-def check_system_origin(
++def check_system_origin(  # noqa: C901 -- One same-FULL lineage/outcome proof with optional native management metadata.
+     paper: PaperRepository,
+     writer: WriterConnection,
+     text: str,
+@@ -1547,6 +2116,27 @@ def check_system_origin(
+     origin = check_checkpoint(paper, writer, payload, checkpoint=checkpoint)
+     if data.plan_json != origin.plan_json or data.boot_id != origin.original_boot_id:
+         raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_SYSTEM_PARENT_CHANGED")
++    if data.management_command is not None:
++        if data.management_risk_check is None:
++            raise AuditIntegrityError("PAPER_MANAGEMENT_ACTUAL_RISK_RECEIPT_REQUIRED")
++        receipt = _management_risk_receipt(
++            paper,
++            data.management_command,
++            data.management_risk_check.record_hash,
++            require_latest=data.phase in {"TX1", "TX2"},
++        )
++        if receipt.records[-1] != data.management_risk_check:
++            raise AuditIntegrityError("PAPER_MANAGEMENT_ORIGINAL_RISK_CHECK_CHANGED")
++        origin = replace(
++            origin,
++            management_command=data.management_command,
++            management_risk_check=data.management_risk_check,
++            management_risk_prior_record_hash=data.management_risk_prior_record_hash,
++            core_record_ref=data.core_record_ref,
++            core_record_revision=data.core_record_revision,
++            core_record_sha256=data.core_record_sha256,
++            replacement_deadline_mono_ns=data.replacement_deadline_mono_ns,
++        )
+     if data.outcome_json is not None:
+         outcome = loads_strict(data.outcome_json.encode("ascii"))
+         fields = {
+@@ -1582,7 +2172,8 @@ def check_system_origin(
+         published = PaperRiskEvent.from_bytes(canonical_bytes(publication.payload))
+         expected_operation = (
+             "SUBMIT_ALGO"
+-            if data.record.key.purpose is DispatchPurpose.PROTECT_STOP
++            if data.record.key.purpose
++            in {DispatchPurpose.PROTECT_STOP, DispatchPurpose.PROTECT_TRAIL}
+             else "CANCEL_ALGO"
+             if isinstance(data.request, CancelRequest) and data.request.store.value == "ALGO"
+             else "CANCEL_ORDER"
+diff --git a/src/trader/store/repos/paper_risk.py b/src/trader/store/repos/paper_risk.py
+index 8cfc09fd9f..d26367831a 100644
+--- a/src/trader/store/repos/paper_risk.py
++++ b/src/trader/store/repos/paper_risk.py
+@@ -57,6 +57,7 @@ from trader_domain.exec_machine import (
+     OrderEvidence,
+     OrderRecord,
+     OrderState,
++    TradeRecord,
+     apply_evidence,
+ )
+ from trader_domain.exec_plan import PlanFacts
+@@ -166,6 +167,12 @@ def _canonical_text(value: str) -> bytes:
+     return encoded
+ 
+ 
++def _canonical_plan_field(name: str, value: str) -> None:
++    encoded = _canonical_text(value)
++    if name == "management_entry_json" and type(loads_strict(encoded)) is not dict:
++        raise ValueError("PAPER_RISK_ORIGINAL_MANAGEMENT_ENTRY_REQUIRED")
++
++
+ def _dispatch_record_from_json(data: bytes) -> DispatchRecord:
+     """Decode supplied dispatch DATA; no currentness or physical authority."""
+ 
+@@ -307,10 +314,10 @@ class PaperRiskEvent(BaseModel):
+             ):
+                 _native_primary_observed_origin(self, origin)
+                 return self
+-            if (
+-                isinstance(origin, dict)
+-                and origin.get("format") == "trader.native-paper-protection-origin.v1"
+-            ):
++            if isinstance(origin, dict) and origin.get("format") in {
++                "trader.native-paper-protection-origin.v1",
++                "trader.native-paper-protection-origin.v2",
++            }:
+                 from trader.store.repos.paper_protection import validate_protection_event  # noqa: PLC0415 -- Recursive defining event schema completes before its helper import.
+ 
+                 validate_protection_event(self)
+@@ -336,16 +343,23 @@ class PaperRiskEvent(BaseModel):
+                 "request_json",
+                 "record_json",
+             }
++            expected.update(
++                {"management_entry_json"}
++                if isinstance(origin, dict)
++                and origin.get("format") == "trader.native-plan-origin.v2"
++                else set()
++            )
+             if (
+                 not isinstance(origin, dict)
+                 or set(origin) != expected
+                 or any(type(value) is not str for value in origin.values())
+-                or origin["format"] != "trader.native-plan-origin.v1"
++                or origin["format"]
++                not in {"trader.native-plan-origin.v1", "trader.native-plan-origin.v2"}
+                 or origin["record_json"] != self.dispatch_json
+             ):
+                 raise ValueError("PAPER_RISK_ORIGINAL_PLAN_BINDING_REQUIRED")
+             for name in expected - {"format"}:
+-                _canonical_text(origin[name])
++                _canonical_plan_field(name, origin[name])
+             self._original_plan_models(origin)
+         return self
+ 
+@@ -965,7 +979,8 @@ def _setting_dispatch_outcome(
+         return True
+     if (
+         isinstance(origin, dict)
+-        and origin.get("format") == "trader.native-paper-protection-origin.v1"
++        and origin.get("format")
++        in {"trader.native-paper-protection-origin.v1", "trader.native-paper-protection-origin.v2"}
+         and origin.get("phase") == "PROTECTION_OUTCOME"
+     ):
+         from trader.store.repos.paper_protection import validate_protection_event  # noqa: PLC0415 -- Recursive defining event schema completes before its helper import.
+@@ -1048,10 +1063,10 @@ def _native_system_journal_value(
+     """Original no-order SYSTEM journal DATA; never an actor or FULL witness."""
+     if type(origin_json) is str:
+         protection_origin = loads_strict(origin_json.encode("ascii"))
+-        if (
+-            type(protection_origin) is dict
+-            and protection_origin.get("format") == "trader.native-paper-protection-origin.v1"
+-        ):
++        if type(protection_origin) is dict and protection_origin.get("format") in {
++            "trader.native-paper-protection-origin.v1",
++            "trader.native-paper-protection-origin.v2",
++        }:
+             from trader.store.repos.paper_protection import protection_journal_value  # noqa: PLC0415 -- Recursive defining event schema completes before its helper import.
+ 
+             value = protection_journal_value(
+@@ -2127,6 +2142,9 @@ class PaperRiskRepository:
+         self._protection_completion: (
+             Callable[[WriterConnection, OutboxEvent, OutboxEvent], object] | None
+         ) = None
++        self._owned_trade_records: (
++            Callable[[WriterConnection, PaperFinancialCut], tuple[TradeRecord, ...]] | None
++        ) = None
+         self.context = self._context = AuditContext("SYSTEM", "paper.risk", RiskBook.PAPER)
+ 
+     def _home(self, writer: WriterConnection) -> None:
+@@ -2768,10 +2786,10 @@ class PaperRiskRepository:
+                 text = value.plan_origin_json
+                 origin = None if text is None else loads_strict(text.encode("ascii"))
+                 origin = PaperRiskEvent.financial_origin_projection(origin)
+-                if (
+-                    type(origin) is not dict
+-                    or origin.get("format") != "trader.native-plan-origin.v1"
+-                ):
++                if type(origin) is not dict or origin.get("format") not in {
++                    "trader.native-plan-origin.v1",
++                    "trader.native-plan-origin.v2",
++                }:
+                     raise AuditIntegrityError("PAPER_PRIMARY_CORE_ORIGINAL_PLAN_REQUIRED")
+                 full = TypeAdapter(OrderRequest).validate_json(origin["request_json"], strict=True)
+                 expected = {name: getattr(full, name) for name in OrderRequest.model_fields}
+@@ -3687,6 +3705,15 @@ class PaperRiskRepository:
+             raise RepositoryError("PAPER_NATIVE_RISK_GENESIS_MISSING")
+         return graph.snapshot(), graph.digest
+ 
++    def _owned_trades_json(self, writer: WriterConnection, cut: PaperFinancialCut) -> str | None:
++        producer = self._owned_trade_records
++        trades = () if producer is None else producer(writer, cut)
++        if not trades:
++            return None
++        return canonical_bytes(
++            loads_strict(TypeAdapter(tuple[TradeRecord, ...]).dump_json(trades))
++        ).decode("ascii")
++
+     def capture_source(
+         self, writer: WriterConnection, cut: PaperFinancialCut
+     ) -> NativePaperSourceV2:
+@@ -3715,6 +3742,7 @@ class PaperRiskRepository:
+             risk_revision=graph.revision,
+             risk_audit_head=graph.audit_head,
+             risk_ledger_json=ledger_json.decode("ascii"),
++            owned_trades_json=self._owned_trades_json(writer, cut),
+         )
+ 
+     def capture_source_after_observed(
+@@ -3776,6 +3804,7 @@ class PaperRiskRepository:
+             risk_revision=graph.revision,
+             risk_audit_head=graph.audit_head,
+             risk_ledger_json=ledger_json.decode("ascii"),
++            owned_trades_json=self._owned_trades_json(writer, cut),
+         )
+ 
+     def capture_source_after_system(
+@@ -3834,7 +3863,12 @@ class PaperRiskRepository:
+                 raise RepositoryError("PAPER_NATIVE_COMMITTED_SNAPSHOT_REQUIRED")
+             self.check_complete(writer)
+             # Every other field and its immutable validated ledger/originals remain exact.
+-            return source.model_copy(update={"risk_publication_id": current.event_id})
++            return source.model_copy(
++                update={
++                    "risk_publication_id": current.event_id,
++                    "owned_trades_json": self._owned_trades_json(writer, cut),
++                }
++            )
+         return self.capture_source(writer, cut)
+ 
+     def publish_economic_pending(
+diff --git a/src/trader/sys/service/management_entry.py b/src/trader/sys/service/management_entry.py
+new file mode 100644
+index 0000000000..fdee13aaee
+--- /dev/null
++++ b/src/trader/sys/service/management_entry.py
+@@ -0,0 +1,506 @@
++"""Closed management-entry DATA captured by the actual PRIMARY composition.
++
++The accepted-decision owner supplies its existing decision and journal entries.
++This module neither accepts a brain answer nor observes configuration generations.
++Its bytes belong in the original PRIMARY FULL, before TX2; calling this builder
++with Settings DATA alone proves no production capture or execution permission.
++"""
++
++from __future__ import annotations
++
++import asyncio
++from dataclasses import dataclass
++from decimal import Decimal
++from typing import TYPE_CHECKING, Final, Protocol, runtime_checkable
++
++from pydantic import TypeAdapter
++
++from trader.config.settings import Settings
++from trader.sys.service.management_settings import management_settings
++from trader_domain.brain_ids import Sha256Hex
++from trader_domain.brain_outputs import DecisionAction, DecisionV2, structured_view
++from trader_domain.brain_records import AiCallRecord, DecisionRecordV2, JournalEntry, chain
++from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
++from trader_domain.clock import NS_PER_MS
++from trader_domain.contract_family import ContractVenue
++from trader_domain.exchange_models import PositionDirection, Side
++from trader_domain.exec_ids import DispatchPurpose, Ownership
++from trader_domain.learn_adapt import ParamValue
++from trader_domain.manage_entry import EntryRefusal, entry_exit_profile
++from trader_domain.manage_params import checked_values
++from trader_domain.manage_vocab import ExitProfile, ManageFilters
++from trader_domain.plan_fire import split_plan_origin
++from trader_domain.risk_intent import IntentAction, RiskBook, TradeIntent
++from trader_domain.risk_money import FundingModel, funding_model_of
++
++if TYPE_CHECKING:
++    from collections.abc import Awaitable, Callable
++
++    from trader.execution.protection import Cover
++    from trader.positions.manager import ManagedTrade, ManagementRecord
++    from trader.store.repos.paper_protection import PaperProtectionOrigin
++    from trader.sys.service.management_runtime import NativeManagementRuntime
++    from trader.sys.service.paper_financial_source import NativePaperFinancialSource
++    from trader.sys.service.paper_protection import NativePaperProtection
++    from trader_domain.paper_ports import PaperFillFacts, PaperSaved
++    from trader_domain.venue_models import OrderRequest, VenueFill
++
++_FORMAT: Final = "trader.native-management-entry-origin.v1"
++_ACCEPTED_ENTRY_FIELDS: Final = 3
++_FIELDS: Final = frozenset(
++    {
++        "format",
++        "intent",
++        "decision",
++        "decision_record_hash",
++        "final_call_record_hash",
++        "parameter_values",
++        "tradfi_weekend_hold",
++        "btc_shock_be",
++    }
++)
++_ENTRY_ACTIONS: Final = {
++    IntentAction.ENTER_LONG: DecisionAction.ENTER_LONG,
++    IntentAction.ENTER_SHORT: DecisionAction.ENTER_SHORT,
++}
++
++
++@runtime_checkable
++class AcceptedManagementEntries(Protocol):
++    """The existing book-bound P9 read method, without a new authority projection."""
++
++    def accepted_entry(
++        self, decision_id: str
++    ) -> tuple[DecisionV2, JournalEntry, JournalEntry] | None: ...
++
++
++def _check_flag(value: object) -> None:
++    if type(value) is not bool:
++        raise TypeError("management entry flags are native bools")
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class NativeManagementEntryOrigin:
++    """One durable original-entry record, without current review-queue settings."""
++
++    intent: TradeIntent
++    decision: DecisionV2
++    decision_record_hash: str
++    final_call_record_hash: str
++    parameter_values: tuple[ParamValue, ...]
++    tradfi_weekend_hold: bool
++    btc_shock_be: bool
++
++    def __post_init__(self) -> None:
++        if type(self.intent) is not TradeIntent or type(self.decision) is not DecisionV2:
++            raise TypeError("native original intent and DecisionV2 required")
++        intent, decision = self.intent, self.decision
++        if (
++            intent.book is not RiskBook.PAPER
++            or decision.book is not intent.book
++            or intent.decision_id is None
++            or intent.symbol != decision.symbol
++            or _ENTRY_ACTIONS.get(intent.action) is not decision.action
++        ):
++            raise ValueError("management entry belongs to one original PAPER decision")
++        if (
++            intent.protection is None
++            or intent.protection.stop is None
++            or intent.protection.stop.trigger_price != Decimal(decision.stop.price)
++        ):
++            raise ValueError("management entry preserves the original decision stop")
++        for record_hash in (self.decision_record_hash, self.final_call_record_hash):
++            TypeAdapter(Sha256Hex).validate_python(record_hash, strict=True)
++        if type(self.parameter_values) is not tuple:
++            raise TypeError("management entry values are an immutable tuple")
++        checked_values(self.parameter_values)
++        _check_flag(self.tradfi_weekend_hold)
++        _check_flag(self.btc_shock_be)
++
++    def entry_profile(
++        self,
++        *,
++        fill_price: Decimal,
++        fill_quantity: Decimal,
++        fill_side: PositionDirection,
++        expiry_close_ns: int | None = None,
++        tradfi_session: bool = False,
++        exchange_trail: bool = True,
++    ) -> ExitProfile | EntryRefusal:
++        """Use saved entry values and the actual first fill; never reread Settings."""
++        return entry_exit_profile(
++            self.decision,
++            fill_price=fill_price,
++            fill_quantity=fill_quantity,
++            fill_side=fill_side,
++            values=self.parameter_values,
++            expiry_close_ns=expiry_close_ns,
++            tradfi_session=tradfi_session,
++            exchange_trail=exchange_trail,
++            tradfi_weekend_hold=self.tradfi_weekend_hold,
++            btc_shock_be=self.btc_shock_be,
++        )
++
++
++def capture_management_entry(
++    settings: Settings,
++    intent: TradeIntent,
++    accepted: tuple[DecisionV2, JournalEntry, JournalEntry],
++) -> NativeManagementEntryOrigin:
++    """Bind the accepted owner's existing result; no parser or authority fallback."""
++    if (
++        type(settings) is not Settings
++        or type(intent) is not TradeIntent
++        or type(accepted) is not tuple
++        or len(accepted) != _ACCEPTED_ENTRY_FIELDS
++    ):
++        raise TypeError("original Settings and accepted-entry tuple required")
++    decision, decision_entry, final_entry = accepted
++    if type(decision) is not DecisionV2:
++        raise TypeError("the accepted owner's original DecisionV2 required")
++    for entry in (decision_entry, final_entry):
++        if (
++            type(entry) is not JournalEntry
++            or chain(entry.prev_hash, entry.record) != entry.record_hash
++        ):
++            raise ValueError("management entry preserves sealed original journal identities")
++    record, final = decision_entry.record, final_entry.record
++    if not isinstance(record, DecisionRecordV2) or not isinstance(final, AiCallRecord):
++        raise TypeError("original DecisionRecordV2 and FINAL call entries required")
++    link = record.outcome.final
++    if (
++        link is None
++        or record.decision_id != intent.decision_id
++        or record.book != intent.book.value
++        or record.outcome.symbol != intent.symbol
++        or record.outcome.action is not decision.action
++        or (record.episode_id, record.cycle_id) != (final.episode_id, final.cycle_id)
++        or (link.request_id, link.provider, link.account_id)
++        != (final.request_id, final.result.provider_id, final.result.account_id)
++        or record.outcome.pack_ref != final.pack_ref
++        or link.structured_sha256 != canonical_sha256(structured_view(decision))
++    ):
++        raise ValueError("management entry references differ from the accepted original decision")
++    selected = management_settings(settings)
++    return NativeManagementEntryOrigin(
++        intent=intent,
++        decision=decision,
++        decision_record_hash=decision_entry.record_hash,
++        final_call_record_hash=final_entry.record_hash,
++        parameter_values=selected.parameter_values,
++        tradfi_weekend_hold=selected.tradfi_weekend_hold,
++        btc_shock_be=selected.btc_shock_be,
++    )
++
++
++def management_entry_bytes(origin: NativeManagementEntryOrigin) -> bytes:
++    """Canonical closed origin bytes; no raw FINAL call or lifetime token is copied."""
++    if type(origin) is not NativeManagementEntryOrigin:
++        raise TypeError("native management entry origin required")
++    return canonical_bytes(
++        {
++            "format": _FORMAT,
++            "intent": loads_strict(TypeAdapter(TradeIntent).dump_json(origin.intent)),
++            "decision": loads_strict(TypeAdapter(DecisionV2).dump_json(origin.decision)),
++            "decision_record_hash": origin.decision_record_hash,
++            "final_call_record_hash": origin.final_call_record_hash,
++            "parameter_values": loads_strict(
++                TypeAdapter(tuple[ParamValue, ...]).dump_json(origin.parameter_values)
++            ),
++            "tradfi_weekend_hold": origin.tradfi_weekend_hold,
++            "btc_shock_be": origin.btc_shock_be,
++        }
++    )
++
++
++def decode_management_entry(raw: bytes) -> NativeManagementEntryOrigin:
++    """Read only explicit stored values; absent legacy origins have no reconstruction."""
++    data = loads_strict(raw)
++    if (
++        type(data) is not dict
++        or set(data) != _FIELDS
++        or data["format"] != _FORMAT
++        or canonical_bytes(data) != raw
++    ):
++        raise ValueError("canonical closed management entry origin required")
++    origin = NativeManagementEntryOrigin(
++        intent=TypeAdapter(TradeIntent).validate_json(canonical_bytes(data["intent"]), strict=True),
++        decision=TypeAdapter(DecisionV2).validate_json(
++            canonical_bytes(data["decision"]), strict=True
++        ),
++        decision_record_hash=TypeAdapter(Sha256Hex).validate_python(
++            data["decision_record_hash"], strict=True
++        ),
++        final_call_record_hash=TypeAdapter(Sha256Hex).validate_python(
++            data["final_call_record_hash"], strict=True
++        ),
++        parameter_values=TypeAdapter(tuple[ParamValue, ...]).validate_json(
++            canonical_bytes(data["parameter_values"]), strict=True
++        ),
++        tradfi_weekend_hold=TypeAdapter(bool).validate_python(
++            data["tradfi_weekend_hold"], strict=True
++        ),
++        btc_shock_be=TypeAdapter(bool).validate_python(data["btc_shock_be"], strict=True),
++    )
++    if management_entry_bytes(origin) != raw:
++        raise ValueError("management entry origin spelling differs")
++    return origin
++
++
++def _first_primary_fill(
++    saved: PaperSaved, request: OrderRequest, fills: tuple[VenueFill, ...]
++) -> PaperFillFacts:
++    """The saved native tuple preserves Core fill order and its exact UTC ns."""
++    rows = tuple(row for row in saved.transition.fills if row.fill.client_id == request.client_id)
++    if not rows:
++        raise ValueError("MANAGEMENT_FIRST_FILL_ORIGINAL_SAVED_FACT_REQUIRED")
++    first = rows[0]
++    fill = first.fill
++    if (
++        fill.scope != request.scope
++        or fill.key != request.key
++        or fill.side is not request.side
++        or fill.ownership is not Ownership.OWN
++        or fill not in fills
++        or first.utc_ns // NS_PER_MS != fill.event_time_ms
++    ):
++        raise ValueError("MANAGEMENT_FIRST_FILL_NATIVE_IDENTITY_CHANGED")
++    return first
++
++
++def protected_primary_trade(
++    entry: NativeManagementEntryOrigin,
++    origin: PaperProtectionOrigin,
++    cover: Cover,
++    *,
++    funding_model: FundingModel,
++    expiry_close_ns: int | None,
++    tradfi_session: bool,
++    exchange_trail: bool,
++) -> ManagedTrade | EntryRefusal:
++    """Build initial management DATA from the saved policy and first own fill.
++
++    The Store/Source must supply its verified current checkpoint. This pure
++    agreement check grants no ownership, freshness, send or completion authority.
++    Later cumulative PRIMARY quantity remains in origin/cover; it does not
++    replace the immutable first-fill quantity, entry price or initial risk.
++    """
++    from trader.execution.protection import Cover, ProtectionStatus  # noqa: PLC0415 -- Load concrete checkpoint models only at the first-fill boundary.
++    from trader.positions.manager import ManagedTrade  # noqa: PLC0415 -- Avoid loading manager/runtime dependencies during pre-TX2 entry capture.
++    from trader.store.repos.paper_protection import PaperProtectionOrigin  # noqa: PLC0415 -- The Store does not import this Core leaf.
++
++    if (
++        type(entry) is not NativeManagementEntryOrigin
++        or type(origin) is not PaperProtectionOrigin
++        or type(cover) is not Cover
++        or type(funding_model) is not FundingModel
++    ):
++        raise TypeError("native saved entry, protection origin, cover and funding model required")
++    legacy_plan, _pending_fire = split_plan_origin(origin.plan_json.encode("ascii"))
++    document = loads_strict(legacy_plan)
++    if (
++        type(document) is not dict
++        or document.get("format") != "trader.native-plan-origin.v2"
++        or document.get("management_entry_json") != management_entry_bytes(entry).decode("ascii")
++        or canonical_bytes(document) != legacy_plan
++    ):
++        raise ValueError("MANAGEMENT_FIRST_FILL_SAVED_ENTRY_REQUIRED")
++    spec = origin.spec
++    if (
++        origin.dispatch.key.purpose is not DispatchPurpose.PRIMARY
++        or origin.dispatch.scope.book is not RiskBook.PAPER
++        or spec.venue is not ContractVenue.USD_M
++        or spec.min_notional is None
++        or funding_model is not funding_model_of(spec.margin_model)
++    ):
++        raise ValueError("MANAGEMENT_FIRST_FILL_ORIGINAL_INSTRUMENT_REQUIRED")
++    if (
++        cover.status is not ProtectionStatus.VERIFIED
++        or cover.trade.trade_id != origin.trade_id
++        or cover.binding.intent_id != entry.intent.intent_id
++        or origin.dispatch.key.intent_id != entry.intent.intent_id
++        or entry.intent.instrument_key != origin.dispatch.instrument
++        or cover.trade.scope != origin.dispatch.scope
++        or cover.trade.key != spec.key
++        or cover.trade.entry_client_ids != (origin.order.client_id,)
++        or cover.binding.spec != spec
++        or cover.binding.capabilities != origin.facts.capabilities
++        or cover.trade.stop != origin.approval.stop
++        or cover.fills != origin.fills
++    ):
++        raise ValueError("MANAGEMENT_FIRST_FILL_PROTECTED_ORIGIN_CHANGED")
++    first = _first_primary_fill(origin.saved, origin.request, origin.fills)
++    if first.fill.order_id != origin.order.order_id:
++        raise ValueError("MANAGEMENT_FIRST_FILL_NATIVE_ORDER_CHANGED")
++    profile = entry.entry_profile(
++        fill_price=first.fill.price,
++        fill_quantity=first.fill.quantity,
++        fill_side=PositionDirection.LONG
++        if first.fill.side is Side.BUY
++        else PositionDirection.SHORT,
++        expiry_close_ns=expiry_close_ns,
++        tradfi_session=tradfi_session,
++        exchange_trail=exchange_trail,
++    )
++    if isinstance(profile, EntryRefusal):
++        return profile
++    if profile.stop != origin.approval.stop.trigger_price:
++        raise ValueError("MANAGEMENT_FIRST_FILL_ORIGINAL_STOP_CHANGED")
++    return ManagedTrade(
++        trade_ref=origin.trade_id,
++        entry=entry.intent,
++        profile=profile,
++        funding_model=funding_model,
++        filters=ManageFilters(
++            tick=spec.tick,
++            step=spec.market_step,
++            min_qty=spec.market_min_qty,
++            min_notional=spec.min_notional,
++            contract_size=spec.contract_size,
++        ),
++        fill_ns=first.utc_ns,
++        entry_client_id=origin.order.client_id,
++    )
++
++
++async def _collect_original_management_call(
++    runtime: NativeManagementRuntime,
++    key: tuple[object, ...],
++    operation: Callable[[], Awaitable[ManagementRecord]],
++) -> ManagementRecord:
++    """Retain this call's actual child through timeout/cancellation cleanup.
++
++    Collection uses the same arguments and original READ bound after the child
++    is terminal. It never starts a replacement operation or renews a horizon.
++    A BUSY belonging to another caller is left with its actual owner.
++    """
++    previous = runtime._job  # noqa: SLF001 -- Same native composition, never a new task ledger.
++    try:
++        return await operation()
++    except BaseException as original:
++        job = runtime._job  # noqa: SLF001
++        if previous is None and job is not None and runtime._key == key:  # noqa: SLF001
++            # The second same-key call below observes the exact physical error;
++            # gather only lets the original child reach terminal before collection.
++            await asyncio.gather(asyncio.shield(job), return_exceptions=True)
++            try:
++                await operation()
++            except BaseException as physical:
++                if physical is original:
++                    raise
++                raise BaseExceptionGroup(
++                    "management observation and original operation failed", [original, physical]
++                ) from None
++        raise
++
++
++def _stored_management_entry(origin: PaperProtectionOrigin) -> NativeManagementEntryOrigin:
++    from trader.sys.service.paper_financial_source import NativePaperFinancialUnavailableError  # noqa: PLC0415 -- Concrete native boundary, outside pre-TX2 capture.
++
++    document = loads_strict(origin.plan_json.encode("ascii"))
++    if type(document) is not dict or not isinstance(
++        image := document.get("management_entry_json"), str
++    ):
++        raise NativePaperFinancialUnavailableError(
++            "PAPER_MANAGEMENT_SAVED_ENTRY_POLICY_UNAVAILABLE"
++        )
++    return decode_management_entry(image.encode("ascii"))
++
++
++async def open_protected_primary(
++    runtime: NativeManagementRuntime,
++    protection: NativePaperProtection,
++    source: NativePaperFinancialSource,
++    trade_ref: str,
++    *,
++    deadline_ns: int,
++) -> None:
++    """Join actual native DATA to one Core runtime, outside execution locks.
++
++    The caller is the existing retained MARKET/request Task. The Paper Writer
++    closes before Core I/O; neither database lock spans the other's operation.
++    Only the saved first fill/policy creates a new record. Existing records are
++    read first and recovered without recalculating their profile or deadline.
++    """
++    from trader.positions.native_journal import management_record_from_bytes  # noqa: PLC0415 -- Load the concrete codec only at the protected first-fill boundary.
++    from trader.sys.service import paper_financial_source, paper_protection_records  # noqa: PLC0415 -- Keep pre-TX2 policy capture independent of native Source lifetimes.
++
++    unavailable = paper_financial_source.NativePaperFinancialUnavailableError
++    original, binding = paper_financial_source._economic_bound(source)  # noqa: SLF001 -- Actual Source-owned Store binding.
++    if runtime._owner._store is not original.store:  # noqa: SLF001 -- The factory borrows the SAME Core Store.
++        raise unavailable("PAPER_MANAGEMENT_SAME_CORE_STORE_REQUIRED")
++    core = runtime._owner  # noqa: SLF001 -- Same Core owner installed by the service factory.
++    try:
++        previous = await core.read_state(trade_ref, deadline_ns=deadline_ns)
++    except BaseException as original_error:
++        if core._caller is asyncio.current_task():  # noqa: SLF001 -- Drain only this caller's retained original READ.
++            try:
++                await core.drain_original()
++            except BaseException as physical_error:
++                if physical_error is original_error:
++                    raise
++                raise BaseExceptionGroup(
++                    "management read and original Writer operation failed",
++                    [original_error, physical_error],
++                ) from None
++        raise
++    if previous is not None:
++        record = management_record_from_bytes(previous)
++        if (
++            record.trade.trade_ref != trade_ref
++            or record.trade.entry.book is not RiskBook.PAPER
++            or record.trade.entry.instrument_key not in original.keys
++        ):
++            raise unavailable("PAPER_MANAGEMENT_SAVED_CORE_ENTRY_CHANGED")
++        await recover_management_entry(runtime, trade_ref, deadline_ns=deadline_ns)
++        return
++    paper = paper_financial_source._paper(binding)  # noqa: SLF001 -- Existing actual PAPER owner, not a new repository.
++    captured = await paper.owner.run(
++        lambda writer: paper._read_native_management_entry_for_trade(  # noqa: SLF001 -- Bounded DATA getter on the original Writer.
++            writer, trade_ref, deadline_ns=deadline_ns
++        )
++    )
++    if captured is None:
++        raise unavailable("PAPER_MANAGEMENT_CURRENT_WHOLE_DEBT_CLOSURE_REQUIRED")
++    origin, _checkpoint_id, raw = captured
++    entry = _stored_management_entry(origin)
++    cover = paper_protection_records.decode_cover(
++        raw,
++        origin,
++        current_boot_id=protection._owner.engine._boot_id,  # noqa: SLF001 -- Actual current native engine boot, never historical backfill.
++        verify_deadline_ms=paper_protection_records.original_verify_deadline_ms(origin),
++    )
++    # This production adapter only admits Binance USD-M perpetuals. Its existing
++    # entry contract has no dated expiry or TradFi session, and uses the existing
++    # exchange-trailing policy. Other venues/segments need their actual producer.
++    trade = protected_primary_trade(
++        entry,
++        origin,
++        cover,
++        funding_model=funding_model_of(origin.spec.margin_model),
++        expiry_close_ns=None,
++        tradfi_session=False,
++        exchange_trail=True,
++    )
++    if isinstance(trade, EntryRefusal):
++        raise unavailable("PAPER_MANAGEMENT_ENTRY_PROFILE_UNAVAILABLE")
++    if trade.profile.quantity != cover.trade.open_quantity:
++        # FIRST profile quantity remains frozen. No later cumulative PRIMARY fill
++        # is silently adopted as that quantity and no TP basis is chosen here.
++        raise unavailable("PAPER_MANAGEMENT_CURRENT_QUANTITY_CONTRACT_UNAVAILABLE")
++    await _collect_original_management_call(
++        runtime,
++        ("open", trade, deadline_ns),
++        lambda: runtime.open(trade, journal_deadline_ns=deadline_ns),
++    )
++
++
++async def recover_management_entry(
++    runtime: NativeManagementRuntime, trade_ref: str, *, deadline_ns: int
++) -> ManagementRecord:
++    """Collect actual saved outcomes before any NEW-entry/current-Cover checks."""
++    return await _collect_original_management_call(
++        runtime,
++        ("recover", trade_ref, deadline_ns),
++        lambda: runtime.recover(trade_ref, journal_deadline_ns=deadline_ns),
++    )
+diff --git a/src/trader/sys/service/paper_plans.py b/src/trader/sys/service/paper_plans.py
+index 8b11d7c106..f5ed90d9eb 100644
+--- a/src/trader/sys/service/paper_plans.py
++++ b/src/trader/sys/service/paper_plans.py
+@@ -36,6 +36,11 @@ from trader.risk.engine import (
+ from trader.risk.inputs import OwnedInstruments, RepositoryClock
+ from trader.risk.paper_config import NativePaperConfigurationOwner
+ from trader.risk.paper_prepared import _entry_plan_data_type, _EntryPlanData
++from trader.sys.service.management_entry import (
++    AcceptedManagementEntries,
++    capture_management_entry,
++    management_entry_bytes,
++)
+ from trader.sys.service.paper_processing_waits import paper_processing_wait_ms
+ from trader_domain.canonical_json import canonical_bytes, loads_strict
+ from trader_domain.clock import NS_PER_MS
+@@ -48,7 +53,7 @@ from trader_domain.exec_plan import PlanFacts, RemainderPolicy
+ from trader_domain.paper_config import PaperConfigAvailability
+ from trader_domain.plan_fire import bind_plan_origin
+ from trader_domain.risk_inputs import InstrumentRiskSpec
+-from trader_domain.risk_intent import ENTRY_ACTIONS, RiskBook, TradeIntent
++from trader_domain.risk_intent import ENTRY_ACTIONS, IntentOrigin, RiskBook, TradeIntent
+ from trader_domain.risk_money import LiquidationStatus
+ from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict
+ from trader_domain.venue_models import OrderRequest, VenueScope
+@@ -64,7 +69,9 @@ if TYPE_CHECKING:
+     from trader.execution.engine import ExecEngine
+     from trader.execution.intake import IntakeResult, IntentIntake
+     from trader.marketdata.session import MarketHub
++    from trader.risk.inputs import AuthoritySource
+     from trader.risk.native_paper import NativePaperRiskRepository
++    from trader.store.runtime import ConfigurationGeneration
+     from trader.sys.service.paper_clock import NativePaperClockBundle
+     from trader.sys.service.paper_financial_source import (
+         NativePaperFinancialSource,
+@@ -103,6 +110,8 @@ class _Owners:
+     hub: MarketHub
+     scope: VenueScope
+     settings: Settings
++    authorities: AuthoritySource | None
++    retained_requests: set[asyncio.Task[object]] | None
+     loop: asyncio.AbstractEventLoop
+     state: _State
+ 
+@@ -112,6 +121,7 @@ class _Planned:
+     approved: ApprovedOrderIntent
+     spec: InstrumentRiskSpec
+     facts: PlanFacts
++    original_intent: TradeIntent
+     approval_json: str
+     spec_json: str
+     facts_json: str
+@@ -119,6 +129,22 @@ class _Planned:
+     configuration: object
+     deadline_ns: int
+     coordinate: object
++    management_entry_json: str | None
++    management_generation: ConfigurationGeneration | None
++
++
++@dataclass(frozen=True, slots=True)
++class _EntryCapture:
++    intent: TradeIntent
++    deadline_ns: int
++    management_entry_json: str | None
++    generation: ConfigurationGeneration | None
++
++
++@dataclass(slots=True)
++class _RequestPlan:
++    capture: _EntryCapture
++    planned: _Planned | None = None
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -132,7 +158,7 @@ class _Final:
+ 
+ @dataclass(slots=True)
+ class _State:
+-    planned: weakref.WeakKeyDictionary[asyncio.Task[object], _Planned]
++    planned: weakref.WeakKeyDictionary[asyncio.Task[object], _RequestPlan]
+     final: weakref.WeakKeyDictionary[asyncio.Task[object], _Final]
+     last_mono: int = -1
+     pending_fire: weakref.WeakKeyDictionary[asyncio.Task[object], PendingPlanFire] = field(
+@@ -143,7 +169,7 @@ class _State:
+ class NativePaperPlans:
+     """Original PlanInputs/PlanOriginObserver interfaces, without admission power."""
+ 
+-    def __init__(
++    def __init__(  # noqa: PLR0913 -- Original owners plus their existing retained Task ledger.
+         self,
+         *,
+         runtime: NativePaperRuntime,
+@@ -152,6 +178,8 @@ class NativePaperPlans:
+         market: BinanceMarketSource,
+         intake: IntentIntake,
+         scope: VenueScope,
++        authorities: AuthoritySource | None = None,
++        retained_requests: set[asyncio.Task[object]] | None = None,
+     ) -> None:
+         if (
+             type(scope) is not VenueScope
+@@ -221,6 +249,8 @@ class NativePaperPlans:
+             hub,
+             scope,
+             source.settings,
++            authorities,
++            retained_requests,
+             asyncio.get_running_loop(),
+             _State(weakref.WeakKeyDictionary(), weakref.WeakKeyDictionary()),
+         )
+@@ -232,6 +262,49 @@ class NativePaperPlans:
+         _check_owners(owner)
+         return owner
+ 
++    async def capture_entry(self, intent: TradeIntent, *, deadline_ns: int) -> _EntryCapture:
++        """Capture once in the original retained submit Task, before its locks."""
++        owner = self._owned()
++        task = asyncio.current_task()
++        if (
++            task is None
++            or owner.retained_requests is None
++            or task not in owner.retained_requests
++            or task in owner.state.planned
++        ):
++            raise NativePaperPlanUnavailableError("PAPER_PLAN_RETAINED_ENTRY_TASK_REQUIRED")
++        if (
++            type(intent) is not TradeIntent
++            or intent.book is not RiskBook.PAPER
++            or intent.action not in ENTRY_ACTIONS
++            or type(deadline_ns) is not int
++            or owner.source.clock.monotonic_ns() >= deadline_ns
++        ):
++            raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_ENTRY_REQUIRED")
++        image, generation = await _capture_management_origin(owner, intent, deadline_ns=deadline_ns)
++        _check_owners(owner)
++        if (
++            asyncio.current_task() is not task
++            or task not in owner.retained_requests
++            or task in owner.state.planned
++            or owner.source.clock.monotonic_ns() >= deadline_ns
++        ):
++            raise NativePaperPlanUnavailableError("PAPER_PLAN_RETAINED_ENTRY_CHANGED")
++        captured = _EntryCapture(intent, deadline_ns, image, generation)
++        owner.state.planned[task] = _RequestPlan(captured)
++        return captured
++
++    def retire_entry(self, captured: _EntryCapture) -> None:
++        """Retire only this operation's capture, including on failure/cancellation."""
++        owner = self._owner
++        task = asyncio.current_task()
++        request = None if task is None else owner.state.planned.get(task)
++        if task is not None and request is not None and request.capture is captured:
++            owner.state.planned.pop(task)
++            final = owner.state.final.get(task)
++            if final is not None and final.planned.original_intent == captured.intent:
++                owner.state.final.pop(task)
++
+     async def inputs(
+         self, approved: ApprovedOrderIntent, key: DispatchKey, *, deadline_ns: int
+     ) -> tuple[InstrumentRiskSpec, PlanFacts] | None:
+@@ -239,7 +312,9 @@ class NativePaperPlans:
+         task = asyncio.current_task()
+         if task is None:
+             raise NativePaperPlanUnavailableError("PAPER_PLAN_TASK_REQUIRED")
+-        owner.state.planned.pop(task, None)
++        request = owner.state.planned.get(task)
++        if request is not None:
++            request.planned = None
+         owner.state.final.pop(task, None)
+         if type(approved) is not ApprovedOrderIntent or type(key) is not DispatchKey:
+             raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_INPUT_TYPES_REQUIRED")
+@@ -261,6 +336,7 @@ class NativePaperPlans:
+             != (RiskBook.PAPER, owner.scope.segment, approved.intent_id)
+         ):
+             return None
++        request = _entry_request(owner, task, held.intent, deadline_ns)
+         await observe_before_tx1()
+         root, coordinate = owner.repository._root_and_coordinate()
+         configuration = owner.repository.paper_configuration(RiskBook.PAPER)
+@@ -285,12 +361,32 @@ class NativePaperPlans:
+             or now_mono >= deadline_ns
+         ):
+             return None
+-        planned = _build_planned(owner, approved, key, held, now_mono, deadline_ns)
+-        if planned is None:
++        if (
++            owner.state.planned.get(task) is not request
++            or request.capture.intent != held.intent
++            or request.capture.deadline_ns != deadline_ns
++            or (
++                request.capture.management_entry_json is not None
++                and request.capture.generation != owner.source.generation
++            )
++        ):
+             return None
+-        owner.state.last_mono = planned.facts.now_mono_ns
+-        owner.state.planned[task] = planned
+-        return planned.spec, planned.facts
++        planned = _build_planned(
++            owner,
++            approved,
++            key,
++            held,
++            now_mono,
++            deadline_ns,
++            management_capture=(
++                request.capture.management_entry_json,
++                request.capture.generation,
++            ),
++        )
++        if planned is not None:
++            owner.state.last_mono = planned.facts.now_mono_ns
++            request.planned = planned
++        return None if planned is None else (planned.spec, planned.facts)
+ 
+     async def setting_inputs(
+         self, intent: TradeIntent, *, deadline_ns: int
+@@ -379,9 +475,14 @@ class NativePaperPlans:
+         owner = self._owned()
+         task = asyncio.current_task()
+         _engine(owner, self, engine)
+-        planned = None if task is None else owner.state.planned.pop(task, None)
++        request_plan = None if task is None else owner.state.planned.get(task)
++        planned = None if request_plan is None else request_plan.planned
+         if task is None or planned is None:
+             raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_TASK_INPUTS_REQUIRED")
++        if request_plan is not None:
++            request_plan.planned = None
++            if owner.retained_requests is None or task not in owner.retained_requests:
++                owner.state.planned.pop(task)
+         _current_plan(owner, planned)
+         if (
+             planned.approved is not approved
+@@ -406,16 +507,18 @@ class NativePaperPlans:
+         ):
+             raise NativePaperPlanUnavailableError("PAPER_PLAN_FINAL_RECORD_CHANGED")
+         body = canonical_bytes(record.body())
+-        payload = canonical_bytes(
+-            {
+-                "format": "trader.native-plan-origin.v1",
+-                "approval_json": planned.approval_json,
+-                "spec_json": planned.spec_json,
+-                "facts_json": planned.facts_json,
+-                "request_json": _json(OrderRequest, request),
+-                "record_json": body.decode("ascii"),
+-            }
+-        )
++        document = {
++            "format": "trader.native-plan-origin.v1",
++            "approval_json": planned.approval_json,
++            "spec_json": planned.spec_json,
++            "facts_json": planned.facts_json,
++            "request_json": _json(OrderRequest, request),
++            "record_json": body.decode("ascii"),
++        }
++        if planned.management_entry_json is not None:
++            document["format"] = "trader.native-plan-origin.v2"
++            document["management_entry_json"] = planned.management_entry_json
++        payload = canonical_bytes(document)
+         retained = owner.intake._records.get(approved.intent_id)
+         batch = owner.state.pending_fire.get(task)
+         if retained is None:
+@@ -539,6 +642,68 @@ def _prices(owner: _Owners, approved: ApprovedOrderIntent, mono_ns: int) -> _Pri
+     return _Prices(mark.mark, top.ask if approved.side is Side.BUY else top.bid, now)
+ 
+ 
++def _entry_request(
++    owner: _Owners, task: asyncio.Task[object], intent: TradeIntent, deadline_ns: int
++) -> _RequestPlan:
++    retained = owner.retained_requests
++    if retained is None or task not in retained:
++        # Existing direct MANUAL plan callers have no retained AI entry.
++        if intent.origin is not IntentOrigin.MANUAL:
++            raise NativePaperPlanUnavailableError("PAPER_PLAN_RETAINED_ENTRY_TASK_REQUIRED")
++        owner.state.planned[task] = _RequestPlan(_EntryCapture(intent, deadline_ns, None, None))
++    request = owner.state.planned.get(task)
++    if (
++        request is None
++        or request.capture.intent != intent
++        or request.capture.deadline_ns != deadline_ns
++        or (
++            intent.origin is IntentOrigin.AI
++            and (
++                request.capture.management_entry_json is None
++                or request.capture.generation != owner.source.generation
++            )
++        )
++    ):
++        raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_ENTRY_CAPTURE_REQUIRED")
++    return request
++
++
++async def _capture_management_origin(
++    owner: _Owners, intent: TradeIntent, *, deadline_ns: int
++) -> tuple[str | None, ConfigurationGeneration | None]:
++    """Capture the original AI entry inside its retained operation, before TX1.
++
++    Actual Core metadata brackets the P9 read and Settings selection. Neither
++    Core job holds a transaction or lock across the brain read or Paper I/O.
++    """
++    if intent.origin is IntentOrigin.MANUAL:
++        return None, None
++    authorities: object = owner.authorities
++    if intent.decision_id is None or not isinstance(authorities, AcceptedManagementEntries):
++        raise NativePaperPlanUnavailableError("PAPER_PLAN_MANAGEMENT_ENTRY_SOURCE_UNAVAILABLE")
++    _check_owners(owner)
++    if owner.source.clock.monotonic_ns() >= deadline_ns:
++        raise NativePaperPlanUnavailableError("PAPER_PLAN_MANAGEMENT_ENTRY_DEADLINE")
++    before = await owner.source.core.run(owner.source.store.configuration_generation)
++    _check_owners(owner)
++    if before != owner.source.generation or owner.source.clock.monotonic_ns() >= deadline_ns:
++        raise NativePaperPlanUnavailableError("PAPER_PLAN_MANAGEMENT_GENERATION_CHANGED")
++    accepted = authorities.accepted_entry(intent.decision_id)
++    if accepted is None:
++        raise NativePaperPlanUnavailableError("PAPER_PLAN_MANAGEMENT_ENTRY_UNAVAILABLE")
++    captured = capture_management_entry(owner.source.settings, intent, accepted)
++    image = management_entry_bytes(captured).decode("ascii")
++    after = await owner.source.core.run(owner.source.store.configuration_generation)
++    _check_owners(owner)
++    if (
++        before != after
++        or after != owner.source.generation
++        or owner.source.clock.monotonic_ns() >= deadline_ns
++    ):
++        raise NativePaperPlanUnavailableError("PAPER_PLAN_MANAGEMENT_GENERATION_CHANGED")
++    return image, after
++
++
+ def _build_planned(
+     owner: _Owners,
+     approved: ApprovedOrderIntent,
+@@ -546,6 +711,8 @@ def _build_planned(
+     held: IntakeResult,
+     before: int,
+     deadline_ns: int,
++    *,
++    management_capture: tuple[str | None, ConfigurationGeneration | None],
+ ) -> _Planned | None:
+     active = _active(owner)
+     if active is None:
+@@ -607,10 +774,12 @@ def _build_planned(
+         approved,
+         spec,
+         facts,
++        held.intent,
+         _json(ApprovedOrderIntent, approved),
+         _json(InstrumentRiskSpec, spec),
+         _json(PlanFacts, facts),
+         *_root_with_coordinate(owner.repository, view, deadline_ns),
++        *management_capture,
+     )
+ 
+ 
+@@ -626,12 +795,18 @@ def _current_plan(owner: _Owners, planned: _Planned) -> None:
+     if type(configuration) is not NativePaperConfigurationOwner:
+         raise NativePaperPlanUnavailableError("PAPER_PLAN_CONFIGURATION_UNAVAILABLE")
+     now = owner.source.clock.monotonic_ns()
++    held = _held(owner, planned.approved)
+     if (
+         now < planned.facts.now_mono_ns
+         or now >= planned.deadline_ns
+         or not _financially_unmoved(owner.repository, planned.root, planned.coordinate)
+         or configuration.capture() != planned.configuration
+-        or _held(owner, planned.approved) is None
++        or held is None
++        or held.intent is not planned.original_intent
++        or (
++            planned.management_entry_json is not None
++            and planned.management_generation != owner.source.generation
++        )
+     ):
+         raise NativePaperPlanUnavailableError("PAPER_PLAN_CAPTURE_CHANGED")
+ 
+diff --git a/src/trader_domain/paper_protection.py b/src/trader_domain/paper_protection.py
+index 803fecd9ab..8ce3ed3e16 100644
+--- a/src/trader_domain/paper_protection.py
++++ b/src/trader_domain/paper_protection.py
+@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Any
+ from pydantic import TypeAdapter
+ 
+ from trader_domain.binance_write import build_write_request, frame_sha256
++from trader_domain.brain_ids import EvidenceRef
+ from trader_domain.canonical_json import canonical_bytes, loads_strict
+ from trader_domain.exchange_models import OrderKind as JournalOrderKind
+ from trader_domain.exec_ids import DispatchPurpose
+@@ -20,11 +21,16 @@ from trader_domain.exec_machine import TradeRecord
+ from trader_domain.exec_plan import PlanFacts
+ from trader_domain.financial_job_scope import once_by_bytes
+ from trader_domain.guard_wire import GateEffect, GateOrigin, WriteRequest, decode, encode
++from trader_domain.manage_vocab import ManageAction
++from trader_domain.management_command import ManagementRequest
++from trader_domain.plan_fire import split_plan_origin
+ from trader_domain.risk_inputs import InstrumentRiskSpec
+-from trader_domain.risk_intent import RiskBook
+-from trader_domain.risk_verdict import ApprovedOrderIntent
++from trader_domain.risk_intent import IntentEffect, RiskBook
++from trader_domain.risk_records import RiskCheckRecord, plain_object
++from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict, VerdictDecision
+ from trader_domain.venue_models import (
+     AlgoRequest,
++    AlgoType,
+     CancelRequest,
+     OrderRequest,
+     OrderStore,
+@@ -46,6 +52,7 @@ class PrimaryPlanFields:
+     spec: InstrumentRiskSpec
+     facts: PlanFacts
+     request: OrderRequest
++    management_entry_json: str | None = None
+ 
+ 
+ @dataclass(slots=True)
+@@ -80,6 +87,78 @@ class ProtectionJournalData:
+     request: AlgoRequest | OrderRequest | CancelRequest
+     record: DispatchRecord
+     outcome_json: str | None
++    management_command: ManagementRequest | None = None
++    management_risk_check: RiskCheckRecord | None = None
++    management_risk_prior_record_hash: str | None = None
++    core_record_ref: str | None = None
++    core_record_revision: int | None = None
++    core_record_sha256: str | None = None
++    replacement_deadline_mono_ns: int | None = None
++
++
++_MANAGEMENT_FIELDS = frozenset(
++    {
++        "management_command_json",
++        "management_risk_check_json",
++        "management_risk_prior_record_hash",
++        "core_record_ref",
++        "core_record_revision",
++        "core_record_sha256",
++        "replacement_deadline_mono_ns",
++    }
++)
++
++
++def _management_header(data: dict[str, Any]) -> tuple[ManagementRequest, RiskCheckRecord]:
++    """Decode existing command/check families; these DATA never issue an action."""
++    command_json, check_json = data["management_command_json"], data["management_risk_check_json"]
++    if type(command_json) is not str or type(check_json) is not str:
++        raise ValueError("PAPER_MANAGEMENT_ORIGINAL_COMMAND_CHECK_REQUIRED")
++    adapter = TypeAdapter(ManagementRequest)
++    command = adapter.validate_json(command_json, strict=True)
++    check = RiskCheckRecord.from_json(check_json)
++    if (
++        canonical_bytes(loads_strict(adapter.dump_json(command))) != command_json.encode("ascii")
++        or check.to_json() != check_json
++        or command.operation_horizon is None
++        or command.intent.book is not RiskBook.PAPER
++        or check.book is not RiskBook.PAPER
++        or canonical_bytes(check.intent) != canonical_bytes(plain_object(command.intent))
++    ):
++        raise ValueError("PAPER_MANAGEMENT_CANONICAL_ORIGINAL_COMMAND_REQUIRED")
++    verdict = RiskVerdict.from_record(check.verdict)
++    if (
++        verdict.intent_id != command.intent.intent_id
++        or verdict.book is not RiskBook.PAPER
++        or verdict.venue is not command.intent.venue
++        or verdict.dry_run
++        or verdict.effect is not IntentEffect.RISK_REDUCING
++        or verdict.decision is not VerdictDecision.APPROVED
++    ):
++        raise ValueError("PAPER_MANAGEMENT_ACTUAL_REDUCING_CHECK_REQUIRED")
++    TypeAdapter(EvidenceRef).validate_python(data["core_record_ref"], strict=True)
++    if type(data["core_record_revision"]) is not int or data["core_record_revision"] < 0:
++        raise ValueError("PAPER_MANAGEMENT_ORIGINAL_CORE_REVISION_REQUIRED")
++    for name in ("core_record_sha256", "management_risk_prior_record_hash"):
++        value = data[name]
++        if value is None and name == "management_risk_prior_record_hash":
++            continue
++        if (
++            type(value) is not str
++            or len(value) != _PUBLICATION_HEX_LENGTH
++            or any(c not in "0123456789abcdef" for c in value)
++        ):
++            raise ValueError("PAPER_MANAGEMENT_ORIGINAL_RECORD_HASH_REQUIRED")
++    cap = data["replacement_deadline_mono_ns"]
++    if cap is not None and (
++        type(cap) is not int
++        or cap <= command.operation_horizon.issued_mono_ns
++        or cap > command.operation_horizon.deadline_mono_ns
++    ):
++        raise ValueError("PAPER_MANAGEMENT_ORIGINAL_REPLACEMENT_CAP_REQUIRED")
++    if command.step.action is ManageAction.TIGHTEN_STOP and cap is None:
++        raise ValueError("PAPER_MANAGEMENT_ORIGINAL_REPLACEMENT_CAP_REQUIRED")
++    return command, check
+ 
+ 
+ def _document(raw: str) -> dict[str, Any]:
+@@ -91,6 +170,38 @@ def _document(raw: str) -> dict[str, Any]:
+     return data
+ 
+ 
++def primary_plan_document(text: str) -> dict[str, Any]:
++    """Lossless reader view of v1/v2 inside an unchanged original v3 envelope.
++
++    This only checks the original closed wire shape. Original financial models,
++    seals, currentness and same-Writer admission remain with their validators.
++    Callers keep text as their stored/cache/history coordinate, never this view.
++    """
++    legacy, _pending_fire = split_plan_origin(text.encode("ascii"))
++    plan = _document(legacy.decode("ascii"))
++    plan_fields = {
++        "format",
++        "approval_json",
++        "spec_json",
++        "facts_json",
++        "request_json",
++        "record_json",
++    }
++    if plan.get("format") == "trader.native-plan-origin.v2":
++        plan_fields.add("management_entry_json")
++        management_entry_json = plan.get("management_entry_json")
++        if type(management_entry_json) is not str:
++            raise ValueError("PAPER_PROTECTION_ORIGINAL_MANAGEMENT_ENTRY_REQUIRED")
++        _document(management_entry_json)
++    if set(plan) != plan_fields or plan.get("format") not in {
++        "trader.native-plan-origin.v1",
++        "trader.native-plan-origin.v2",
++    }:
++        raise ValueError("PAPER_PROTECTION_ORIGINAL_PLAN_REQUIRED")
++
++    return plan
++
++
+ def protection_journal_data(text: str) -> ProtectionJournalData:
+     """Decode equal immutable protection DATA once inside this synchronous job."""
+     return once_by_bytes(
+@@ -114,13 +225,23 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa:
+         "record_json",
+         "outcome_json",
+     }
++    management = data.get("format") == "trader.native-paper-protection-origin.v2"
++    base_fields = fields.copy()
++    if management:
++        fields.update(_MANAGEMENT_FIELDS)
+     if (
+         set(data) != fields
+-        or data["format"] != "trader.native-paper-protection-origin.v1"
++        or data["format"]
++        not in {
++            "trader.native-paper-protection-origin.v1",
++            "trader.native-paper-protection-origin.v2",
++        }
+         or data["phase"] not in {"TX1", "TX2", "O2", "PROTECTION_OUTCOME"}
+         or type(data["event_ordinal"]) is not int
+         or data["event_ordinal"] < 0
+-        or any(type(data[name]) is not str for name in fields - {"event_ordinal", "outcome_json"})
++        or any(
++            type(data[name]) is not str for name in base_fields - {"event_ordinal", "outcome_json"}
++        )
+         or len(data["primary_publication_id"]) != _PUBLICATION_HEX_LENGTH
+         or any(c not in "0123456789abcdef" for c in data["primary_publication_id"])
+         or not data["boot_id"]
+@@ -128,20 +249,10 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa:
+         or (data["outcome_json"] is not None and type(data["outcome_json"]) is not str)
+     ):
+         raise ValueError("PAPER_PROTECTION_CLOSED_ORIGIN_FIELDS_REQUIRED")
+-    plan, cover = _document(data["plan_json"]), _document(data["cover_json"])
+-    if (
+-        set(plan)
+-        != {
+-            "format",
+-            "approval_json",
+-            "spec_json",
+-            "facts_json",
+-            "request_json",
+-            "record_json",
+-        }
+-        or plan["format"] != "trader.native-plan-origin.v1"
+-    ):
+-        raise ValueError("PAPER_PROTECTION_ORIGINAL_PLAN_REQUIRED")
++    command, management_check = _management_header(data) if management else (None, None)
++    plan = primary_plan_document(data["plan_json"])
++    cover = _document(data["cover_json"])
++    management_entry_json = plan.get("management_entry_json")
+ 
+     def build_plan() -> PrimaryPlanFields:
+         approval = TypeAdapter(ApprovedOrderIntent).validate_json(
+@@ -151,7 +262,7 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa:
+         facts = TypeAdapter(PlanFacts).validate_json(plan["facts_json"], strict=True)
+         entry = TypeAdapter(OrderRequest).validate_json(plan["request_json"], strict=True)
+         approval.verify()
+-        return PrimaryPlanFields(approval, spec, facts, entry)
++        return PrimaryPlanFields(approval, spec, facts, entry, management_entry_json)
+ 
+     decoded_plan = primary_plan_fields(data["plan_json"], build_plan)
+     approval, spec, facts, entry = (
+@@ -176,20 +287,26 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa:
+         or record.scope != primary.scope
+         or record.instrument != primary.instrument
+         or record.family != primary.family
+-        or record.key.intent_id != primary.key.intent_id
++        or record.key.intent_id
++        != (primary.key.intent_id if command is None else command.intent.intent_id)
+         or record.origin is not GateOrigin.SYSTEM
+         or record.trade_id != trade.trade_id
+         or trade.trade_id != "trd_" + primary.key.intent_id.removeprefix("ti_")
+         or trade.scope != primary.scope
+         or trade.key != primary.instrument
+         or trade.family != primary.family
+-        or trade.stop != approval.stop
++        or (command is None and trade.stop != approval.stop)
+         or original_trade.stop != approval.stop
+         or trade.entry_client_ids != (primary.client_id,)
+         or original_trade.entry_client_ids != trade.entry_client_ids
+         or trade.first_fill_mono_ns != original_trade.first_fill_mono_ns
+-        or trade.protection_deadline_mono_ns != original_trade.protection_deadline_mono_ns
+-        or cover["deadline_mono_ns"] != original_trade.protection_deadline_mono_ns
++        or (
++            command is None
++            and (
++                trade.protection_deadline_mono_ns != original_trade.protection_deadline_mono_ns
++                or cover["deadline_mono_ns"] != original_trade.protection_deadline_mono_ns
++            )
++        )
+         or binding["intent_id"] != primary.key.intent_id
+         or canonical_bytes(binding["spec"])
+         != canonical_bytes(loads_strict(TypeAdapter(InstrumentRiskSpec).dump_json(spec)))
+@@ -200,6 +317,12 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa:
+         or trade.reference_price != facts.reference_price
+     ):
+         raise ValueError("PAPER_PROTECTION_IMMUTABLE_PLAN_TRADE_CHANGED")
++    if command is not None and (
++        command.intent.trade_ref != trade.trade_id
++        or command.intent.instrument_key != trade.key
++        or command.intent.venue is not trade.scope.segment
++    ):
++        raise ValueError("PAPER_MANAGEMENT_ORIGINAL_TRADE_SCOPE_REQUIRED")
+     envelope = replace(
+         entry.envelope,
+         origin=GateOrigin.SYSTEM,
+@@ -220,9 +343,81 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa:
+             or request.envelope != envelope
+             or record.kind is not JournalOrderKind.ALGO
+             or not (request.reduce_only or request.close_position)
++            or (
++                command is not None
++                and (
++                    command.step.action is not ManageAction.TIGHTEN_STOP
++                    or record.safety_exit
++                    or command.step.stop is None
++                    or request.trigger_price != command.step.stop
++                    or (
++                        data["phase"] == "TX1"
++                        and (
++                            trade.stop.trigger_price != command.step.stop
++                            or trade.protection_deadline_mono_ns
++                            != data["replacement_deadline_mono_ns"]
++                            or cover["deadline_mono_ns"] != data["replacement_deadline_mono_ns"]
++                        )
++                    )
++                )
++            )
+         ):
+             raise ValueError("PAPER_PROTECTION_ORIGINAL_STOP_REQUEST_REQUIRED")
+         verb = WriteOperation.ALGO_NEW
++    elif command is not None and record.key.purpose is DispatchPurpose.PROTECT_TRAIL:
++        request = TypeAdapter(AlgoRequest).validate_json(data["request_json"], strict=True)
++        if (
++            command.step.action is not ManageAction.ADD_TRAIL
++            or record.kind is not JournalOrderKind.ALGO
++            or request.algo_type is not AlgoType.TRAILING_STOP_MARKET
++            or record.safety_exit
++            or not request.reduce_only
++            or request.envelope != envelope
++            or command.step.quantity is None
++            or request.quantity != command.step.quantity
++            or command.step.callback_rate is None
++            or request.callback_rate != command.step.callback_rate * 100
++            or request.activation_price != command.step.activate_price
++        ):
++            raise ValueError("PAPER_MANAGEMENT_EXACT_ADDITIVE_TRAIL_REQUIRED")
++        verb = WriteOperation.ALGO_NEW
++    elif command is not None and record.key.purpose in {
++        DispatchPurpose.MANAGEMENT_CLOSE,
++        DispatchPurpose.MANAGEMENT_REDUCE,
++    }:
++        request = TypeAdapter(OrderRequest).validate_json(data["request_json"], strict=True)
++        expected_action = (
++            ManageAction.CLOSE
++            if record.key.purpose is DispatchPurpose.MANAGEMENT_CLOSE
++            else ManageAction.REDUCE
++        )
++        if (
++            command.step.action is not expected_action
++            or record.kind is not JournalOrderKind.ORDER
++            or record.safety_exit
++            or not request.reduce_only
++            or request.order_type is not OrderType.MARKET
++            or request.envelope != envelope
++            or request.side == entry.side
++            or command.step.quantity is None
++            or request.quantity != command.step.quantity
++            or (
++                data["phase"] == "TX1"
++                and (
++                    request.quantity > trade.open_quantity
++                    or (
++                        expected_action is ManageAction.CLOSE
++                        and request.quantity != trade.open_quantity
++                    )
++                    or (
++                        expected_action is ManageAction.REDUCE
++                        and request.quantity >= trade.open_quantity
++                    )
++                )
++            )
++        ):
++            raise ValueError("PAPER_MANAGEMENT_EXACT_ORDINARY_EXIT_REQUIRED")
++        verb = WriteOperation.ORDER_NEW
+     elif record.key.purpose in {
+         DispatchPurpose.EMERGENCY,
+         DispatchPurpose.OUTAGE_CLOSE,
+@@ -232,7 +427,8 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa:
+     }:
+         request = TypeAdapter(OrderRequest).validate_json(data["request_json"], strict=True)
+         if (
+-            record.kind is not JournalOrderKind.ORDER
++            command is not None
++            or record.kind is not JournalOrderKind.ORDER
+             or not record.safety_exit
+             or not request.reduce_only
+             or request.order_type is not OrderType.MARKET
+@@ -251,8 +447,17 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa:
+         if (
+             record.kind is not None
+             or record.reduce_only
++            or (command is not None and record.safety_exit)
+             or request.client_id not in own
+             or request.venue_order_id is not None
++            or (
++                command is not None
++                and record.key.purpose is DispatchPurpose.CANCEL_ENTRY
++                and (
++                    command.step.action is not ManageAction.CANCEL_ENTRY
++                    or request.client_id != trade.entry_client_id
++                )
++            )
+         ):
+             raise ValueError("PAPER_PROTECTION_OWN_CANCEL_TARGET_REQUIRED")
+         verb = (
+@@ -296,7 +501,7 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa:
+         )
+     ):
+         raise ValueError("PAPER_PROTECTION_ORIGINAL_CANONICAL_FRAME_REQUIRED")
+-    return ProtectionJournalData(
++    result = ProtectionJournalData(
+         data["phase"],
+         data["primary_publication_id"],
+         data["event_ordinal"],
+@@ -307,3 +512,15 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa:
+         record,
+         data["outcome_json"],
+     )
++    if command is not None:
++        result = replace(
++            result,
++            management_command=command,
++            management_risk_check=management_check,
++            management_risk_prior_record_hash=data["management_risk_prior_record_hash"],
++            core_record_ref=data["core_record_ref"],
++            core_record_revision=data["core_record_revision"],
++            core_record_sha256=data["core_record_sha256"],
++            replacement_deadline_mono_ns=data["replacement_deadline_mono_ns"],
++        )
++    return result
+diff --git a/tests/architecture/rules/plans_static.py b/tests/architecture/rules/plans_static.py
+index 1c3284be21..4659e8a739 100644
+--- a/tests/architecture/rules/plans_static.py
++++ b/tests/architecture/rules/plans_static.py
+@@ -34,6 +34,8 @@ L0_PLAN_FILES: Final = frozenset(
+         "plan_vocab",
+         "arming",
+         "plan_eval",
++        "plan_intent",
++        "plan_fire",
+         "plan_params",
+         "rule_specs",
+         "scan_vocab",
+@@ -44,6 +46,18 @@ L0_PLAN_FILES: Final = frozenset(
+         "regime_v1",
+         "manage_vocab",
+         "manage_eval",
++        "manage_liquidation",
++        "manage_params",
++        "manage_cluster",
++        "manage_facts",
++        "manage_entry",
++        "manage_review",
++        "manage_pack",
++        "manage_record",
++        "manage_campaign",
++        "manage_view",
++        "management_command",
++        "management_horizon",
+         "plan_records",
+         "plan_ports",
+         "swing_pivots",
+diff --git a/tests/architecture/test_plans_static.py b/tests/architecture/test_plans_static.py
+index 21bdd9747b..fd657029b1 100644
+--- a/tests/architecture/test_plans_static.py
++++ b/tests/architecture/test_plans_static.py
+@@ -500,6 +500,8 @@ def test_actual_present_l0_sources_are_part_of_the_declared_scan() -> None:
+     retained = {
+         "src/trader_domain/plan_vocab.py",
+         "src/trader_domain/plan_eval.py",
++        "src/trader_domain/plan_intent.py",
++        "src/trader_domain/plan_fire.py",
+         "src/trader_domain/plan_params.py",
+         "src/trader_domain/scan_features.py",
+         "src/trader_domain/scan_vocab.py",
+@@ -514,6 +516,8 @@ def test_actual_present_l0_sources_are_part_of_the_declared_scan() -> None:
+         "src/trader_domain/pattern_context.py",
+         "src/trader_domain/chronos_forecast.py",
+         "src/trader_domain/news_sentiment.py",
++        "src/trader_domain/management_command.py",
++        "src/trader_domain/management_horizon.py",
+     }
+     assert retained <= files
+     assert retained <= L0_PLAN_FILES

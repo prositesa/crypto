@@ -1,0 +1,916 @@
+--- a/src/trader_domain/brain_invocation.py
++++ b/src/trader_domain/brain_invocation.py
+@@ -9,7 +9,9 @@
+ from dataclasses import asdict, dataclass
+ from enum import StrEnum
+ from types import MappingProxyType
+-from typing import Final, Self, cast
++from typing import Annotated, Final, Self, cast
++
++from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, model_validator
+ 
+ from trader_domain.brain_catalog import Role
+ from trader_domain.canonical_json import content_id
+@@ -19,6 +21,32 @@
+ _TIME_NAMESPACE: Final = re.compile(r"(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)")
+ CALL_EXPORT_MAX_LIFETIME_NS: Final = 300000 * 1_000_000
+ _MAX_NS: Final = 2**63 - 1
++
++
++class OriginalCallWindowV1(BaseModel):
++    """Captured operation/call bounds DATA, never a successful publication claim."""
++
++    model_config = ConfigDict(
++        frozen=True,
++        strict=True,
++        extra="forbid",
++        revalidate_instances="always",
++        hide_input_in_errors=True,
++    )
++    issued_mono_ns: Annotated[StrictInt, Field(ge=0, le=_MAX_NS)]
++    expires_mono_ns: Annotated[StrictInt, Field(ge=0, le=_MAX_NS)]
++    boot_id: StrictStr
++    time_namespace: StrictStr
++
++    @model_validator(mode="after")
++    def _consistent(self) -> Self:
++        if (
++            self.issued_mono_ns >= self.expires_mono_ns
++            or _BOOT_ID.fullmatch(self.boot_id) is None
++            or _TIME_NAMESPACE.fullmatch(self.time_namespace) is None
++        ):
++            raise ValueError("ORIGINAL_CALL_WINDOW_REFUSED")
++        return self
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+--- a/scripts/linux_trade_portal_control.py
++++ b/scripts/linux_trade_portal_control.py
+@@ -223,6 +223,7 @@
+     "src/trader/agent/brain/accounts.py",
+     "src/trader/agent/brain/baselines.py",
+     "src/trader/agent/brain/budget.py",
++    "src/trader/agent/brain/call_timing.py",
+     "src/trader/agent/brain/canary_history.py",
+     "src/trader/agent/brain/canary_schedule_history.py",
+     "src/trader/agent/brain/candidates.py",
+--- /dev/null
++++ b/src/trader/agent/brain/call_timing.py
+@@ -0,0 +1,111 @@
++"""Pure timing eligibility for an original owned ordinary call.
++
++Callers retain physical journal/hash/scope and current-domain authority. This
++kernel grants none of them. Its ordinary origin comes from the documented
++mono-before-UTC observation port (_OwnedExchangeTime.observe); subtracting the
++original host-axis deadline is conservative, never a simultaneous-read claim.
++No clock is read, window created, timestamp rewritten or timer renewed here.
++"""
++
++from __future__ import annotations
++
++from dataclasses import dataclass
++from enum import StrEnum
++from typing import TYPE_CHECKING, Literal
++
++from trader_domain.brain_ids import MAX_INT64
++from trader_domain.clock import NS_PER_MS
++
++if TYPE_CHECKING:
++    from trader_domain.brain_invocation import OriginalCallWindowV1
++    from trader_domain.brain_records import ExchangeTimingV1, OriginalDeadlineV1
++
++type CallTimingReason = Literal[
++    "SOURCE_UNAVAILABLE",
++    "OFFSET_UNAVAILABLE",
++    "ORIGINAL_AXIS_UNAVAILABLE",
++    "ORIGINAL_WINDOW_UNAVAILABLE",
++    "SOURCE_CHANGED",
++    "MONOTONIC_ORDER_UNAVAILABLE",
++    "ORIGINAL_DEADLINE_ELAPSED",
++    "ORIGINAL_CALL_WINDOW_ELAPSED",
++]
++
++
++class CallTimingState(StrEnum):
++    IN_WINDOW = "IN_WINDOW"
++    UNKNOWN = "UNKNOWN"
++    LATE = "LATE"
++
++
++@dataclass(frozen=True, slots=True)
++class CallTiming:
++    """A timing classification, not physical binding or a native call permit."""
++
++    state: CallTimingState
++    reason: CallTimingReason | None
++    deadline_mono_ns: int | None
++
++
++def _unavailable(point: ExchangeTimingV1) -> CallTimingReason | None:
++    observation = point.observation
++    if observation is None:
++        return "SOURCE_UNAVAILABLE"
++    estimate = observation.estimate.to_estimate()
++    if (
++        point.exchange_ms is None
++        or not estimate.usable_for_signing
++        or estimate.offset_ns is None
++        or observation.selected_sample is None
++    ):
++        return "OFFSET_UNAVAILABLE"
++    return None
++
++
++def assess_owned_call_timing(  # noqa: PLR0911 -- Each closed timing absence retains its actual classification.
++    original: OriginalDeadlineV1,
++    point: ExchangeTimingV1,
++    *,
++    after: ExchangeTimingV1 | None = None,
++    original_window: OriginalCallWindowV1 | None = None,
++) -> CallTiming:
++    """Compare actual owned points with the immutable original monotonic cap.
++
++    New usable clock samples are allowed. Current corrected exchange labels are
++    retained DATA, not another expiry axis. ``after`` is the captured dispatch
++    for a receipt; its availability/order is required too. An optional existing
++    window further limits the current point. The caller must already bind its
++    scope/boot/namespace; this helper neither infers nor manufactures that proof.
++    """
++    reason = _unavailable(original.origin)
++    origin = original.origin.observation
++    if reason is not None or origin is None:
++        return CallTiming(CallTimingState.UNKNOWN, reason or "SOURCE_UNAVAILABLE", None)
++    offset = origin.estimate.offset_ns
++    if offset is None or (
++        original.deadline_utc_ns + offset != original.deadline_exch_ms * NS_PER_MS
++    ):
++        return CallTiming(CallTimingState.UNKNOWN, "ORIGINAL_AXIS_UNAVAILABLE", None)
++    duration = original.deadline_utc_ns - origin.host_utc_ns
++    end_mono = origin.monotonic_ns + duration
++    if duration <= 0 or not origin.monotonic_ns < end_mono <= MAX_INT64:
++        return CallTiming(CallTimingState.UNKNOWN, "ORIGINAL_WINDOW_UNAVAILABLE", None)
++    previous_mono = origin.monotonic_ns
++    for captured in (point,) if after is None else (after, point):
++        reason = _unavailable(captured)
++        observed = captured.observation
++        if reason is not None or observed is None:
++            return CallTiming(CallTimingState.UNKNOWN, reason or "SOURCE_UNAVAILABLE", end_mono)
++        if observed.source is not origin.source:
++            return CallTiming(CallTimingState.UNKNOWN, "SOURCE_CHANGED", end_mono)
++        if observed.monotonic_ns < previous_mono:
++            return CallTiming(CallTimingState.UNKNOWN, "MONOTONIC_ORDER_UNAVAILABLE", end_mono)
++        if observed.monotonic_ns > end_mono:
++            return CallTiming(CallTimingState.LATE, "ORIGINAL_DEADLINE_ELAPSED", end_mono)
++        previous_mono = observed.monotonic_ns
++    if original_window is not None:
++        if previous_mono < original_window.issued_mono_ns:
++            return CallTiming(CallTimingState.UNKNOWN, "MONOTONIC_ORDER_UNAVAILABLE", end_mono)
++        if previous_mono >= original_window.expires_mono_ns:
++            return CallTiming(CallTimingState.LATE, "ORIGINAL_CALL_WINDOW_ELAPSED", end_mono)
++    return CallTiming(CallTimingState.IN_WINDOW, None, end_mono)
+--- /dev/null
++++ b/tests/unit/brain/test_call_timing.py
+@@ -0,0 +1,171 @@
++"""Pure timing DATA controls; no clock-domain, native or financial authority."""
++
++from __future__ import annotations
++
++import pytest
++
++from trader.agent.brain.call_timing import CallTimingState, assess_owned_call_timing
++from trader.agent.brain.timing import deadline_at_exchange
++from trader_domain.brain_invocation import OriginalCallWindowV1
++from trader_domain.brain_records import ExchangeTimingV1, OriginalDeadlineV1
++from trader_domain.clock import (
++    NS_PER_MS,
++    NS_PER_S,
++    WALL_CLOCK_ALLOWANCE_NS,
++    ClockOffsetPolicy,
++    ClockOffsetSnapshot,
++    ManualClock,
++    OffsetSample,
++)
++from trader_domain.clock_service import OwnedExchangeObservation
++from trader_domain.venues import VenueId
++
++
++def owned_point(
++    clock: ManualClock, *, source: VenueId = VenueId.BINANCE, missing_offset: bool = False
++) -> ExchangeTimingV1:
++    """Declared inputs retain the production port's documented mono-then-UTC order."""
++    mono, host = clock.monotonic_ns(), clock.now_utc_ns()
++    sample = OffsetSample(0, 0, 0, host, mono, host // NS_PER_MS)
++    snapshot = ClockOffsetSnapshot(
++        policy=ClockOffsetPolicy(),
++        samples=() if missing_offset else (sample,),
++        invalidated=missing_offset,
++    )
++    return ExchangeTimingV1.from_owned(
++        OwnedExchangeObservation(source, snapshot.project(host_utc_ns=host, monotonic_ns=mono))
++    )
++
++
++def origin_and_deadline(clock: ManualClock, *, span_ms: int = 1) -> OriginalDeadlineV1:
++    origin = owned_point(clock)
++    assert origin.exchange_ms is not None
++    return deadline_at_exchange(origin, origin.exchange_ms + span_ms)
++
++
++def test_original_host_axis_preserves_submillisecond_origin_without_floor_renewal() -> None:
++    clock = ManualClock(NS_PER_S + NS_PER_MS // 3)
++    original = origin_and_deadline(clock)
++    origin = original.origin.observation
++    assert origin is not None
++    clock.advance_ns(NS_PER_MS // 4)
++    result = assess_owned_call_timing(original, owned_point(clock))
++    assert result.state is CallTimingState.IN_WINDOW
++    assert result.deadline_mono_ns == (
++        origin.monotonic_ns + original.deadline_utc_ns - origin.host_utc_ns
++    )
++    assert original.origin.exchange_ms is not None
++    floor_projection = (
++        origin.monotonic_ns + (original.deadline_exch_ms - original.origin.exchange_ms) * NS_PER_MS
++    )
++    assert result.deadline_mono_ns is not None
++    assert result.deadline_mono_ns < floor_projection
++
++
++def test_new_sample_and_current_exchange_crossing_do_not_renew_or_expire_original_mono() -> None:
++    clock = ManualClock(NS_PER_S + NS_PER_MS // 3)
++    original = origin_and_deadline(clock)
++    clock.advance_ns(NS_PER_MS // 4)
++    sent = owned_point(clock)
++    step = WALL_CLOCK_ALLOWANCE_NS // 2
++    assert 0 < step <= WALL_CLOCK_ALLOWANCE_NS
++    clock.step_utc_ns(step)
++    received = owned_point(clock)
++    assert received.exchange_ms is not None
++    assert received.exchange_ms > original.deadline_exch_ms
++    assert original.origin.observation is not None
++    assert received.observation is not None
++    assert received.observation.selected_sample != original.origin.observation.selected_sample
++    result = assess_owned_call_timing(original, received, after=sent)
++    assert result.state is CallTimingState.IN_WINDOW
++    assert result.reason is None
++
++
++@pytest.mark.parametrize("source_missing", [True, False])
++def test_genuine_point_unavailability_is_unknown(source_missing: bool) -> None:
++    clock = ManualClock(NS_PER_S)
++    original = origin_and_deadline(clock)
++    point = (
++        ExchangeTimingV1.unavailable("SOURCE_UNAVAILABLE")
++        if source_missing
++        else owned_point(clock, missing_offset=True)
++    )
++    result = assess_owned_call_timing(original, point)
++    assert result.state is CallTimingState.UNKNOWN
++    assert result.reason == ("SOURCE_UNAVAILABLE" if source_missing else "OFFSET_UNAVAILABLE")
++
++
++def test_fresh_receipt_cannot_supply_missing_original_dispatch_point() -> None:
++    clock = ManualClock(NS_PER_S)
++    original = origin_and_deadline(clock)
++    result = assess_owned_call_timing(
++        original, owned_point(clock), after=ExchangeTimingV1.unavailable("SOURCE_UNAVAILABLE")
++    )
++    assert result.state is CallTimingState.UNKNOWN
++    assert result.reason == "SOURCE_UNAVAILABLE"
++
++
++def test_different_owned_venue_and_regressed_point_order_remain_unknown() -> None:
++    clock = ManualClock(NS_PER_S)
++    original = origin_and_deadline(clock)
++    other = next(source for source in VenueId if source is not VenueId.BINANCE)
++    result = assess_owned_call_timing(original, owned_point(clock, source=other))
++    assert result.state is CallTimingState.UNKNOWN
++    assert result.reason == "SOURCE_CHANGED"
++    earlier = owned_point(clock)
++    clock.advance_ns(NS_PER_MS // 4)
++    later = owned_point(clock)
++    result = assess_owned_call_timing(original, earlier, after=later)
++    assert result.state is CallTimingState.UNKNOWN
++    assert result.reason == "MONOTONIC_ORDER_UNAVAILABLE"
++
++
++def test_expired_original_mono_is_late_despite_an_earlier_current_exchange_label() -> None:
++    clock = ManualClock(NS_PER_S)
++    original = origin_and_deadline(clock)
++    origin = original.origin.observation
++    assert origin is not None
++    duration = original.deadline_utc_ns - origin.host_utc_ns
++    clock.advance_ns(duration + 1)
++    clock.step_utc_ns(-duration)
++    point = owned_point(clock)
++    assert point.exchange_ms is not None
++    assert point.exchange_ms <= original.deadline_exch_ms
++    result = assess_owned_call_timing(original, point)
++    assert result.state is CallTimingState.LATE
++    assert result.reason == "ORIGINAL_DEADLINE_ELAPSED"
++
++
++def test_existing_explicit_call_window_only_adds_a_cap_and_supplies_no_domain_proof() -> None:
++    clock = ManualClock(NS_PER_S)
++    original = origin_and_deadline(clock)
++    origin = original.origin.observation
++    assert origin is not None
++    duration = original.deadline_utc_ns - origin.host_utc_ns
++    window = OriginalCallWindowV1(
++        issued_mono_ns=origin.monotonic_ns,
++        expires_mono_ns=origin.monotonic_ns + duration // 2,
++        boot_id="01234567-0123-4567-89ab-0123456789ab",
++        time_namespace="kernel-global",
++    )
++    clock.advance_ns(duration // 2)
++    point = owned_point(clock)
++    assert assess_owned_call_timing(original, point).state is CallTimingState.IN_WINDOW
++    result = assess_owned_call_timing(original, point, original_window=window)
++    assert result.state is CallTimingState.LATE
++    assert result.reason == "ORIGINAL_CALL_WINDOW_ELAPSED"
++
++
++def test_codec_readable_deadline_with_no_actual_creator_axis_remains_unknown() -> None:
++    clock = ManualClock(NS_PER_S)
++    original = origin_and_deadline(clock)
++    # The public codec deliberately requires only a known origin. This is valid
++    # external DATA, not a frozen-model mutation or an inferred creator contract.
++    other_axis = OriginalDeadlineV1(
++        deadline_utc_ns=original.deadline_utc_ns + 1,
++        deadline_exch_ms=original.deadline_exch_ms,
++        origin=original.origin,
++    )
++    result = assess_owned_call_timing(other_axis, owned_point(clock))
++    assert result.state is CallTimingState.UNKNOWN
++    assert result.reason == "ORIGINAL_AXIS_UNAVAILABLE"
+--- a/src/trader/agent/brain/pool.py
++++ b/src/trader/agent/brain/pool.py
+@@ -12,6 +12,7 @@
+ from dataclasses import dataclass
+ from typing import TYPE_CHECKING
+ 
++from trader.agent.brain.call_timing import CallTimingState, assess_owned_call_timing
+ from trader.agent.brain.daily_snapshots import DailySnapshotRefusedError, eligible_snapshot_entries
+ from trader_domain.brain_catalog import Role
+ from trader_domain.brain_ensemble import (
+@@ -34,6 +35,7 @@
+     AiCallRecordV4,
+     AiDispatchRecord,
+     AiDispatchRecordV3,
++    AiInvocationRecordV3,
+     CalibrationSnapshotRecord,
+     CalibrationSnapshotRecordV2,
+     CheckStatus,
+@@ -242,7 +244,7 @@
+     if (
+         not _same_call_scope(call, debit)
+         or (type(call) is AiCallRecord and call.result.received_utc_ns > call.deadline_utc_ns)
+-        or not debit.at_utc_ns <= received_utc
++        or (not isinstance(debit, AiDispatchRecordV3) and debit.at_utc_ns > received_utc)
+     ):
+         raise PoolRefusedError("POOL_CALL_BINDING_REFUSED")
+     if (facts.cycle_id, facts.role, facts.purpose, facts.pack_sha256, facts.pack_ref) != (
+@@ -262,7 +264,10 @@
+     debit: OrdinaryDispatch,
+     cycle: _Cycle,
+ ) -> None:
+-    if not call.at_utc_ns <= row.at_utc_ns <= cycle.finish.at_utc_ns or (
++    if (
++        isinstance(call, AiCallRecord)
++        and not (call.at_utc_ns <= row.at_utc_ns <= cycle.finish.at_utc_ns)
++    ) or (
+         row.cycle_id,
+         row.provider,
+         row.account_id,
+@@ -346,15 +351,14 @@
+ 
+ def _timed_cycle_plan(
+     call: AiCallRecordV3 | AiCallRecordV4,
+-    debit: OrdinaryDispatch,
++    debit: AiDispatchRecordV3,
+     by_hash: dict[str, tuple[int, JournalEntry]],
+     debit_index: int,
++    call_index: int,
+     cycle: _Cycle,
+ ) -> AiCallPlannedRecord:
+     dispatch = by_hash.get(call.dispatch_record_hash)
+-    planned = (
+-        by_hash.get(debit.planned_record_hash) if isinstance(debit, AiDispatchRecordV3) else None
+-    )
++    planned = by_hash.get(debit.planned_record_hash)
+     if (
+         dispatch is None
+         or planned is None
+@@ -369,6 +373,38 @@
+         or plan.original_deadline != cycle.start.forecast_deadline
+     ):
+         raise PoolRefusedError("POOL_CALL_BINDING_REFUSED")
++    for index, entry in by_hash.values():
++        invocation = entry.record
++        if not isinstance(invocation, AiInvocationRecordV3):
++            continue
++        context = invocation.context
++        if (
++            invocation.request_id == call.request_id
++            or context.dispatch_record_hash == dispatch[1].record_hash
++        ) and (
++            not debit_index < index < call_index
++            or (
++                invocation.request_id,
++                context.dispatch_record_hash,
++                context.request_sha256,
++                context.scope_record_hash,
++                context.provider_id,
++                context.output_schema_id,
++                context.deadline_utc_ns,
++                context.expected_charter_sha256,
++            )
++            != (
++                call.request_id,
++                dispatch[1].record_hash,
++                plan.request_sha256,
++                plan.started_record_hash,
++                debit.provider_id,
++                debit.output_schema_id,
++                debit.deadline_utc_ns,
++                debit.charter_sha256,
++            )
++        ):
++            raise PoolRefusedError("POOL_CALL_BINDING_REFUSED")
+     return plan
+ 
+ 
+@@ -377,13 +413,14 @@
+     debit: OrdinaryDispatch,
+     by_hash: dict[str, tuple[int, JournalEntry]],
+     debit_index: int,
++    call_index: int,
+     cycle: _Cycle,
+ ) -> None:
+     dispatch = by_hash.get(call.dispatch_record_hash)
+     if dispatch is None or dispatch[0] != debit_index or dispatch[1].record != debit:
+         raise PoolRefusedError("POOL_CALL_BINDING_REFUSED")
+     if isinstance(debit, AiDispatchRecordV3):
+-        _timed_cycle_plan(call, debit, by_hash, debit_index, cycle)
++        _timed_cycle_plan(call, debit, by_hash, debit_index, call_index, cycle)
+ 
+ 
+ def _timed_prediction_call(
+@@ -391,19 +428,18 @@
+     debit: OrdinaryDispatch,
+     by_hash: dict[str, tuple[int, JournalEntry]],
+     debit_index: int,
++    call_index: int,
+     cycle: _Cycle,
+ ) -> bool:
+     if not isinstance(call, AiCallRecordV3):
+         if isinstance(debit, AiDispatchRecordV3):
+             raise PoolRefusedError("POOL_CALL_BINDING_REFUSED")
+         return True
+-    plan = _timed_cycle_plan(call, debit, by_hash, debit_index, cycle)
+-    received = call.received.exchange_ms
+-    return (
+-        received is not None
+-        and received <= plan.original_deadline.deadline_exch_ms
+-        and call.result.received_utc_ns <= call.deadline_utc_ns
+-    )
++    if not isinstance(debit, AiDispatchRecordV3):
++        raise PoolRefusedError("POOL_CALL_BINDING_REFUSED")
++    plan = _timed_cycle_plan(call, debit, by_hash, debit_index, call_index, cycle)
++    timing = assess_owned_call_timing(plan.original_deadline, call.received, after=debit.dispatched)
++    return timing.state is CallTimingState.IN_WINDOW
+ 
+ 
+ def _predictions(cycle: _Cycle) -> _Predictions:
+@@ -432,6 +468,7 @@
+     } != set(cycle.start.providers):
+         raise PoolRefusedError("POOL_TERMINAL_BINDING_REFUSED")
+     captured: list[tuple[PredictionRecord, int | None]] = []
++    bound_ids: list[str] = []
+     for request in cycle.finish.requests:
+         given = tuple(
+             (index, row) for index, row in predictions if row.request_id == request.request_id
+@@ -463,14 +500,16 @@
+         if isinstance(call, AiCallRecordV4):
+             if given:
+                 raise PoolRefusedError("POOL_PREDICTION_BINDING_REFUSED")
+-            _refused_prediction_call(call, debit, by_hash, debit_index, cycle)
++            _refused_prediction_call(call, debit, by_hash, debit_index, call_index, cycle)
+             continue  # Preserve this terminal absence and the other providers' forecasts.
+-        if not _timed_prediction_call(call, debit, by_hash, debit_index, cycle):
+-            if given:
+-                raise PoolRefusedError("POOL_PREDICTION_BINDING_REFUSED")
+-            continue
+-        captured.extend(_parsed(call, debit, given, call_index, cycle))
+-    identities = tuple(sorted(row.prediction_id for row, _ in captured))
++        eligible = _timed_prediction_call(call, debit, by_hash, debit_index, call_index, cycle)
++        # An ineligible clock window changes the vote, not the original Prediction DATA.
++        if given or eligible:
++            bound = _parsed(call, debit, given, call_index, cycle)
++            bound_ids.extend(row.prediction_id for row, _ in bound)
++            if eligible:
++                captured.extend(bound)
++    identities = tuple(sorted(bound_ids))
+     if identities != cycle.finish.prediction_ids or len(set(identities)) != len(identities):
+         raise PoolRefusedError("POOL_PREDICTION_BINDING_REFUSED")
+     return tuple(captured)
+--- /dev/null
++++ b/tests/unit/brain/test_timed_pool_clock.py
+@@ -0,0 +1,398 @@
++"""Clock-step controls for the original journal-backed timed forecast pool."""
++
++from __future__ import annotations
++
++import hashlib
++import json
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.unit.brain import pack_builders as packs
++from tests.unit.brain import record_builders as old
++from tests.unit.brain.test_pool_runtime import snapshots
++from tests.unit.service.canary_status_fixture import MODEL as CODEX_MODEL
++from trader.agent.brain.journal import BrainJournal
++from trader.agent.brain.pool import ForecastPool, _cycle, _predictions
++from trader.agent.brain.prompts import compile_forecast_call
++from trader.agent.brain.providers_state import provider_state_digest
++from trader.agent.brain.routing import ForecastRoute
++from trader.agent.brain.timing import deadline_at_exchange
++from trader_domain.brain_catalog import ProviderId, Role
++from trader_domain.brain_outputs import ForecastV1
++from trader_domain.brain_records import (
++    AiCallRecordV3,
++    AiDispatchRecordV3,
++    CheckStatus,
++    CycleFinishedRecord,
++    CycleFinishState,
++    CyclePolicySnapshotV1,
++    CycleRequestFinish,
++    CycleRequestState,
++    CycleStartedRecordV3,
++    ExchangeTimingV1,
++    ForecastCall,
++    PoolRecord,
++    PredictionRecord,
++)
++from trader_domain.brain_wire import CallPurpose
++from trader_domain.clock import (
++    NS_PER_MS,
++    NS_PER_S,
++    ClockOffsetPolicy,
++    ClockOffsetSnapshot,
++    ManualClock,
++    OffsetSample,
++)
++from trader_domain.clock_service import OwnedExchangeObservation
++from trader_domain.venues import VenueId
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++    from trader_domain.brain_pack import EvidencePack
++    from trader_domain.brain_records import JournalEntry
++
++
++_PROVIDER = ProviderId.CLAUDE_CLI
++_OPEN_DELAY_S = 30
++_FORECAST_WINDOW_S = 150
++_HORIZONS_S = (3600, 14400)
++_DISPATCH_DELAY_S = 2
++_ROLLBACK_RECEIPT_MS = 50
++_FORWARD_MARGIN_MS = 100
++_DEADLINE_EXCH_MS = packs.AS_OF_MS + (_OPEN_DELAY_S + _FORECAST_WINDOW_S) * 1000
++
++
++def _observe(clock: ManualClock, offset_ns: int, *, available: bool = True) -> ExchangeTimingV1:
++    monotonic, host = clock.monotonic_ns(), clock.now_utc_ns()
++    sample = OffsetSample(offset_ns, 0, 0, host, monotonic, (host + offset_ns) // NS_PER_MS)
++    owner_point = ClockOffsetSnapshot(
++        policy=ClockOffsetPolicy(),
++        samples=(sample,) if available else (),
++        invalidated=not available,
++    ).project(host_utc_ns=host, monotonic_ns=monotonic)
++    return ExchangeTimingV1.from_owned(OwnedExchangeObservation(VenueId.BINANCE, owner_point))
++
++
++def _start(
++    journal: BrainJournal,
++    clock: ManualClock,
++    pack: EvidencePack,
++    providers: tuple[ProviderId, ...],
++) -> JournalEntry:
++    original = _observe(clock, 0)
++    deadline = deadline_at_exchange(original, _DEADLINE_EXCH_MS)
++    return journal.append(
++        CycleStartedRecordV3(
++            at_utc_ns=clock.now_utc_ns(),
++            cycle_id=packs.CYCLE,
++            boundary_exch_ms=packs.AS_OF_MS,
++            pack_sha256=pack.content_sha256(),
++            pack_ref=pack.pack_ref,
++            symbols=pack.symbol_names(),
++            providers=tuple(sorted(providers)),
++            horizons_s=_HORIZONS_S,
++            pool_min_ok=1,
++            started=original,
++            forecast_deadline=deadline,
++            original_cycle_policy=CyclePolicySnapshotV1(
++                enabled=True,
++                symbols=pack.symbol_names(),
++                cycle_offset_s=_OPEN_DELAY_S,
++                forecast_deadline_s=_FORECAST_WINDOW_S,
++                horizons_s=_HORIZONS_S,
++                max_repair=1,
++            ),
++        )
++    )
++
++
++def _dispatch(
++    journal: BrainJournal,
++    clock: ManualClock,
++    pack: EvidencePack,
++    start: JournalEntry,
++    route: ForecastRoute,
++    *,
++    timing_available: bool = True,
++) -> JournalEntry:
++    original = start.record
++    assert isinstance(original, CycleStartedRecordV3)
++    deadline = original.forecast_deadline
++    clock.advance_ns(NS_PER_S)
++    compiled = compile_forecast_call(
++        route,
++        packs.CYCLE,
++        pack,
++        deadline.deadline_utc_ns,
++        0,
++        None,
++    )
++    plan = compiled.plan(
++        provider_id=route.provider_id,
++        episode_id=None,
++        symbol=None,
++        round_no=0,
++        attempt=0,
++        started_record_hash=start.record_hash,
++        episode_opened_record_hash=None,
++        original_deadline=deadline,
++        at_utc_ns=clock.now_utc_ns(),
++    )
++    planned = journal.append(plan)
++    clock.advance_ns(NS_PER_S)
++    return journal.append(
++        AiDispatchRecordV3(
++            at_utc_ns=clock.now_utc_ns(),
++            request_id=plan.request.request_id,
++            cycle_id=packs.CYCLE,
++            episode_id=None,
++            symbol=None,
++            provider_id=route.provider_id,
++            account_id=route.account_id,
++            model_id=route.model_id,
++            role=Role.FORECASTER,
++            purpose=CallPurpose.DECISION,
++            round_no=0,
++            attempt=0,
++            output_schema_id=plan.request.output_schema_id,
++            pack_sha256=pack.content_sha256(),
++            pack_ref=pack.pack_ref,
++            prompt_sha256=plan.prompt_sha256,
++            charter_sha256=old.EMPTY_SHA,
++            context_ref="pool-clock-unit",
++            context_generation=1,
++            context_sha256=old.OTHER_SHA,
++            deadline_utc_ns=deadline.deadline_utc_ns,
++            planned_record_hash=planned.record_hash,
++            dispatched=_observe(clock, 0, available=timing_available),
++        )
++    )
++
++
++def _append_result(
++    journal: BrainJournal,
++    clock: ManualClock,
++    pack: EvidencePack,
++    dispatch: JournalEntry,
++    wall_step_ms: int,
++    elapsed_ms: int,
++) -> JournalEntry:
++    debit = dispatch.record
++    assert isinstance(debit, AiDispatchRecordV3)
++    before = clock.monotonic_ns()
++    step_ns = wall_step_ms * NS_PER_MS
++    clock.step_utc_ns(step_ns)
++    assert clock.monotonic_ns() == before
++    runner_started = clock.now_utc_ns()
++    clock.advance_ns(elapsed_ms * NS_PER_MS)
++    captured = _observe(clock, 0)
++    raw = json.dumps(packs.forecast_answer(pack))
++    native = old.call_result(
++        request_id=debit.request_id,
++        provider_id=debit.provider_id,
++        account_id=debit.account_id,
++        model=debit.model_id,
++        output_json=raw,
++        output_sha256=hashlib.sha256(raw.encode("utf-8")).hexdigest(),
++        started_utc_ns=runner_started,
++        received_utc_ns=clock.now_utc_ns(),
++        latency_ms=elapsed_ms,
++    )
++    return journal.append(
++        AiCallRecordV3(
++            at_utc_ns=clock.now_utc_ns(),
++            request_id=debit.request_id,
++            cycle_id=debit.cycle_id,
++            episode_id=None,
++            symbol=None,
++            role=debit.role,
++            purpose=debit.purpose,
++            round_no=debit.round_no,
++            attempt=debit.attempt,
++            output_schema_id=debit.output_schema_id,
++            pack_sha256=debit.pack_sha256,
++            pack_ref=debit.pack_ref,
++            prompt_sha256=debit.prompt_sha256,
++            deadline_utc_ns=debit.deadline_utc_ns,
++            result=native,
++            check=CheckStatus.PARSED,
++            check_reason=None,
++            check_message=None,
++            dispatch_record_hash=dispatch.record_hash,
++            received=captured,
++        )
++    )
++
++
++def _append_predictions(
++    journal: BrainJournal,
++    clock: ManualClock,
++    pack: EvidencePack,
++    call: JournalEntry,
++) -> tuple[str, ...]:
++    record = call.record
++    assert isinstance(record, AiCallRecordV3)
++    assert record.result.output_json is not None
++    assert record.received.exchange_ms is not None
++    answer = ForecastV1.model_validate_json(record.result.output_json)
++    input_call = ForecastCall(
++        record.cycle_id,
++        record.request_id,
++        record.result.provider_id,
++        record.result.account_id,
++        record.result.model,
++        record.role,
++        record.pack_ref,
++        pack.as_of_exch_ms,
++        record.received.exchange_ms,
++    )
++    predictions = tuple(
++        PredictionRecord.of_row(row, input_call, at_utc_ns=clock.now_utc_ns())
++        for row in answer.forecasts
++    )
++    for row in predictions:
++        journal.append(row)
++    return tuple(row.prediction_id for row in predictions)
++
++
++def _finish(
++    journal: BrainJournal,
++    clock: ManualClock,
++    pack: EvidencePack,
++    start: JournalEntry,
++    calls: tuple[JournalEntry, ...],
++) -> None:
++    requests = []
++    predictions: list[str] = []
++    for call in calls:
++        record = call.record
++        assert isinstance(record, AiCallRecordV3)
++        predictions.extend(_append_predictions(journal, clock, pack, call))
++        requests.append(
++            CycleRequestFinish(
++                provider_id=record.result.provider_id,
++                request_id=record.request_id,
++                attempt=record.attempt,
++                state=CycleRequestState.RESULT_RECORDED,
++                result_record_hash=call.record_hash,
++                reason_code=None,
++            )
++        )
++    journal.append(
++        CycleFinishedRecord(
++            at_utc_ns=clock.now_utc_ns(),
++            cycle_id=packs.CYCLE,
++            started_record_hash=start.record_hash,
++            pack_sha256=pack.content_sha256(),
++            state=CycleFinishState.COMPLETE,
++            requests=tuple(sorted(requests, key=lambda request: request.request_id)),
++            prediction_ids=tuple(sorted(predictions)),
++        )
++    )
++
++
++@pytest.mark.parametrize("wall_step_ms", [-200, 200], ids=["wall-rollback", "wall-forward"])
++def test_owned_in_window_receipt_reaches_pool_after_wall_step(
++    tmp_path: Path, wall_step_ms: int
++) -> None:
++    """A fresh selected sample retains actual corrected exchange and the original mono cap."""
++    pack = packs.evidence_pack()
++    clock = ManualClock(packs.AS_OF_MS * NS_PER_MS + _OPEN_DELAY_S * NS_PER_S)
++    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
++        snapshots(journal, clock, pack, old.MODEL)
++        start = _start(journal, clock, pack, (_PROVIDER,))
++        route = ForecastRoute(_PROVIDER, packs.ACCOUNT, old.MODEL, old.EMPTY_SHA, 1, 900)
++        dispatch = _dispatch(journal, clock, pack, start, route)
++        elapsed_ms = (
++            _ROLLBACK_RECEIPT_MS
++            if wall_step_ms < 0
++            else (_FORECAST_WINDOW_S - _DISPATCH_DELAY_S) * 1000 - _FORWARD_MARGIN_MS
++        )
++        call = _append_result(journal, clock, pack, dispatch, wall_step_ms, elapsed_ms)
++        debit, result = dispatch.record, call.record
++        assert isinstance(debit, AiDispatchRecordV3)
++        assert isinstance(result, AiCallRecordV3)
++        received = result.received
++        assert received.exchange_ms == (
++            packs.AS_OF_MS + (_OPEN_DELAY_S + _DISPATCH_DELAY_S) * 1000 + elapsed_ms + wall_step_ms
++        )
++        if wall_step_ms < 0:
++            assert result.at_utc_ns < debit.at_utc_ns
++            # The persisted receipt stays intact if wall time steps again before publication.
++            clock.step_utc_ns(-NS_PER_MS)
++            assert clock.now_utc_ns() < result.at_utc_ns
++        else:
++            assert result.result.received_utc_ns > debit.deadline_utc_ns
++            assert received.exchange_ms is not None
++            assert received.exchange_ms > _DEADLINE_EXCH_MS
++            original = start.record
++            assert isinstance(original, CycleStartedRecordV3)
++            origin = original.forecast_deadline.origin.observation
++            point = received.observation
++            assert origin is not None
++            assert point is not None
++            assert (
++                point.monotonic_ns - origin.monotonic_ns
++                == (_FORECAST_WINDOW_S * 1000 - _FORWARD_MARGIN_MS) * NS_PER_MS
++            )
++        _finish(journal, clock, pack, start, (call,))
++        pool = ForecastPool(
++            journal, clock, load_pack={pack.content_sha256(): pack}.get, minimum_ok=lambda: 1
++        )
++        run = pool.persist(packs.CYCLE)
++        assert run.reason is None
++        records = {entry.record_hash: entry.record for entry in journal.replay()}
++        results = tuple(records[digest] for digest in run.record_hashes)
++        assert len(results) == len(pack.symbol_names()) * len(_HORIZONS_S)
++        for record in results:
++            assert isinstance(record, PoolRecord)
++            assert record.pool.ok_voters == 1
++            assert record.pool.quorum_met
++
++
++def test_recovered_receipt_keeps_predictions_but_excludes_only_unproved_voter(
++    tmp_path: Path,
++) -> None:
++    pack = packs.evidence_pack()
++    clock = ManualClock(packs.AS_OF_MS * NS_PER_MS + _OPEN_DELAY_S * NS_PER_S)
++    other = ProviderId.CODEX_CLI
++    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
++        snapshots(journal, clock, pack, old.MODEL)
++        start = _start(journal, clock, pack, (_PROVIDER, other))
++        healthy_route = ForecastRoute(_PROVIDER, packs.ACCOUNT, old.MODEL, old.EMPTY_SHA, 1, 900)
++        recovering_route = ForecastRoute(other, packs.ACCOUNT, CODEX_MODEL, old.OTHER_SHA, 1, 900)
++        healthy = _dispatch(journal, clock, pack, start, healthy_route)
++        missing = _dispatch(journal, clock, pack, start, recovering_route, timing_available=False)
++        debit = missing.record
++        assert isinstance(debit, AiDispatchRecordV3)
++        assert debit.dispatched.exchange_ms is None
++        good = _append_result(journal, clock, pack, healthy, 0, _ROLLBACK_RECEIPT_MS)
++        recovered = _append_result(journal, clock, pack, missing, 0, _ROLLBACK_RECEIPT_MS)
++        call = recovered.record
++        assert isinstance(call, AiCallRecordV3)
++        assert call.received.exchange_ms is not None
++
++        _finish(journal, clock, pack, start, (good, recovered))
++        prefix = journal.replay()
++        load_pack = {pack.content_sha256(): pack}.get
++        kept = _predictions(_cycle(prefix, packs.CYCLE, load_pack))
++        assert {row.provider for row, _ in kept} == {_PROVIDER}
++        original_ids = {
++            entry.record.prediction_id
++            for entry in prefix
++            if isinstance(entry.record, PredictionRecord) and entry.record.provider is other
++        }
++        assert len(original_ids) == len(pack.symbol_names())
++
++        pool = ForecastPool(journal, clock, load_pack=load_pack, minimum_ok=lambda: 1)
++        result = pool.persist(packs.CYCLE)
++        assert result.reason is None
++        assert len(result.record_hashes) == len(pack.symbol_names()) * len(_HORIZONS_S)
++        assert journal.replay()[: len(prefix)] == prefix
++        for entry in journal.replay()[len(prefix) :]:
++            row = entry.record
++            assert isinstance(row, PoolRecord)
++            assert row.pool.ok_voters == 1
++            assert row.pool.quorum_met

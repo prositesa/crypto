@@ -1,0 +1,78 @@
+{
+  "head": "a7885b0c4f104cd1cde4b2df893bcc19100f4ab7",
+  "scope": [
+    "src/trader/sys/service/execution_bootstrap.py",
+    "src/trader/sys/service/paper_service.py",
+    "src/trader/sys/service/paper_financial_source.py",
+    "src/trader/store/connection.py",
+    "src/trader/store/repos/recovery_observation.py",
+    "src/trader/sys/power/recovery_record.py"
+  ],
+  "sha256": {
+    "src/trader/sys/service/execution_bootstrap.py": "22ceeee0dcc82f59ab4a11fac6f5d2a0d62b114ea0d5065deba74ef4bd802b7a",
+    "src/trader/sys/service/paper_service.py": "1a3b630ec9e314231d110b89fcc4f16e7d44f62142f37d954e39c3566575c46f",
+    "src/trader/sys/service/paper_financial_source.py": "77826337da3dff3b6372cc831f5579a902a17c4173733f6634da1f951391b071",
+    "src/trader/store/connection.py": "8a073d64b8f09ca2acca25432f7ecd2edf9d8f59af572a1bc3d78bd10bf34b61",
+    "src/trader/store/repos/recovery_observation.py": "d85d04ca6976ef5264465f6aee43d94214ec16ba80c36ca4b47a25273c18b960",
+    "src/trader/sys/power/recovery_record.py": "587fd46ce111cc38c46f386d3244858eb1129f0b1e3ec3a6f9df49b320b4e028"
+  },
+  "checks": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--output-format",
+        "concise",
+        "--no-cache",
+        "src/trader/sys/service/execution_bootstrap.py",
+        "src/trader/sys/service/paper_service.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/store/connection.py",
+        "src/trader/store/repos/recovery_observation.py",
+        "src/trader/sys/power/recovery_record.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader/sys/service/execution_bootstrap.py",
+        "src/trader/sys/service/paper_service.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/store/connection.py",
+        "src/trader/store/repos/recovery_observation.py",
+        "src/trader/sys/power/recovery_record.py"
+      ],
+      "exit_code": 0,
+      "stdout": "6 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p19-closure-20261202\\static\\s12-offer\\mypy-cache",
+        "src/trader/sys/service/execution_bootstrap.py",
+        "src/trader/sys/service/paper_service.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader/store/connection.py",
+        "src/trader/store/repos/recovery_observation.py",
+        "src/trader/sys/power/recovery_record.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 6 source files\n",
+      "stderr": ""
+    }
+  ],
+  "ast_compile": "PASS6, no product imports/execution",
+  "runtime": "UNRUN; source offer only, not applied to Root/P6",
+  "source_review": "same integrated review in progress"
+}

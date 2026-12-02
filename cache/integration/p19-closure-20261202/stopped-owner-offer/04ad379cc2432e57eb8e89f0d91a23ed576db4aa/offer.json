@@ -1,0 +1,24 @@
+{
+  "state": "UNAPPLIED_SOURCE_C0_RUNTIME_UNRUN",
+  "head": "04ad379cc2432e57eb8e89f0d91a23ed576db4aa",
+  "branch": "codex/p19-stopped-owner-offer-20261202",
+  "actor_source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+  "prerequisite_source": "57d7830504c26d3a07c0a425604494f98f93034d",
+  "ordinary_prerequisite_merge": "21154d502",
+  "prior_offers_preserved": ["8aeabee97ed03c51812ee66076fc51046ae7b19c", "7dc3da87e0c29e254b2a5d955cacbe3412012348"],
+  "delta_paths": ["src/trader/store/connection.py", "src/trader/store/market_schema.py", "src/trader/store/reader_thread.py", "src/trader/store/store.py", "src/trader/store/writer_thread.py", "tests/unit/store/test_owner_retirement.py"],
+  "api": ["WriterThread/MarketSchemaOwner.prepare_retirement(database, budget, *, durability) -> same DatabaseFile BEFORE replacement lock", "WriterThread/MarketSchemaOwner.verify_retired(database) -> None AFTER replacement lock; verification only", "ReaderThread.retire_before(budget, *, durability)", "Store/WriterConnection.close_for_retirement(*, durability)"],
+  "review": "Same integrated reviewer closed all8ae/7dc findings at04ad, including ordinary MarketSchemaOwner.close without prepare. Source/proposal C0 only.",
+  "reviewed_behavior": ["Observe actual Future result/exception identity before dequeue, including racing caller timeout", "Retain late reader failures through physical join and close", "Latch actual market close and prior owned debt before another SQLite close/checkpoint", "Track actual successful handle-opening owners; empty Store constructor thread grants nothing and public open admission is unchanged", "Retain failed live Store/writer and kernel exclusion until actual physical close", "Preserve healthy legacy close profile and all original errors"],
+  "patches": {
+    "ordinary-market-close-after-7dc.patch": "3648bcc62bae5a997c1f3fd989b11b675765979fd025f225426e8b9411102663",
+    "source-offer-after-prerequisite-57d783.patch": "9d37d2431732c603821593338a417418df35c19356e1386f6f5168cbaa0e536d",
+    "original-three-against-actor9174.patch": "3509a945706a3d10b85f74f088d6feaeca722fce270d86beaa2ccbd7e3488f07",
+    "five-path-composition-against-actor9174.patch": "c8719ad9679c4523be58df372fcb191db003a931e1a6ac17b3171b972a2df061"
+  },
+  "patch_warning": "Primary delta requires the recorded ordinary prerequisite merge. Actor comparison patches include prerequisite hunks and are review views, not standalone adoption. Code travels by the published commits.",
+  "static": "Author Ruff/format/mypy/AST/embedded-child compilation PASS; canonical named patch SHA readbacks PASS",
+  "product_tests": "ALL_UNRUN",
+  "linux_ssh_native_jobs": 0,
+  "remaining_scope": "Original pre-lock service binding and provision_staging/transaction/migrate check-health context remain HOLD outside this accepted source scope. No root/frozen actor application, Linux qualification, deployment or phase acceptance."
+}

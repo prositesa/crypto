@@ -1,0 +1,129 @@
+--- a/src/trader/agent/brain/pool.py
++++ b/src/trader/agent/brain/pool.py
+@@ -547,10 +547,7 @@
+     # the latest eligible snapshot in either independent scope.
+     weight = max(reversed(weights), key=lambda row: row.snapshot.as_of_ms)
+     calibration = max(reversed(calibrations), key=lambda row: row.snapshot.as_of_ms)
+-    if any(
+-        row.at_utc_ns > cycle.start.at_utc_ns or row.snapshot.as_of_ms > cycle.pack.as_of_exch_ms
+-        for row in (weight, calibration)
+-    ):
++    if any(row.snapshot.as_of_ms > cycle.pack.as_of_exch_ms for row in (weight, calibration)):
+         raise PoolRefusedError("POOL_SNAPSHOT_CUT_REFUSED")
+     return weight.snapshot, calibration.snapshot
+ 
+@@ -732,7 +729,7 @@
+             entry = previous
+             if entry is None:
+                 now = self.clock.now_utc_ns()
+-                if type(now) is not int or not cycle.finish.at_utc_ns <= now <= MAX_INT64:
++                if type(now) is not int or not 0 <= now <= MAX_INT64:
+                     raise PoolRefusedError("POOL_CLOCK_REFUSED")
+                 entry = self.journal.append(
+                     PoolRecord.of(result, cycle_id=cycle.start.cycle_id, at_utc_ns=now)
+--- a/tests/unit/brain/test_timed_pool_clock.py
++++ b/tests/unit/brain/test_timed_pool_clock.py
+@@ -4,7 +4,7 @@
+ 
+ import hashlib
+ import json
+-from typing import TYPE_CHECKING
++from typing import TYPE_CHECKING, Literal
+ 
+ import pytest
+ 
+@@ -23,6 +23,7 @@
+ from trader_domain.brain_records import (
+     AiCallRecordV3,
+     AiDispatchRecordV3,
++    CalibrationSnapshotRecord,
+     CheckStatus,
+     CycleFinishedRecord,
+     CycleFinishState,
+@@ -34,6 +35,7 @@
+     ForecastCall,
+     PoolRecord,
+     PredictionRecord,
++    WeightSnapshotRecord,
+ )
+ from trader_domain.brain_wire import CallPurpose
+ from trader_domain.clock import (
+@@ -396,3 +398,59 @@
+             assert isinstance(row, PoolRecord)
+             assert row.pool.ok_voters == 1
+             assert row.pool.quorum_met
++
++
++@pytest.mark.parametrize("rollback_at", ["before-start", "after-finish"])
++def test_public_pool_keeps_physical_prefix_after_utc_rollback(
++    tmp_path: Path, rollback_at: Literal["before-start", "after-finish"]
++) -> None:
++    pack = packs.evidence_pack()
++    clock = ManualClock(packs.AS_OF_MS * NS_PER_MS + _OPEN_DELAY_S * NS_PER_S)
++    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
++        snapshots(journal, clock, pack, old.MODEL)
++        if rollback_at == "before-start":
++            mono = clock.monotonic_ns()
++            clock.step_utc_ns(-NS_PER_MS)
++            assert clock.monotonic_ns() == mono
++
++        start = _start(journal, clock, pack, (_PROVIDER,))
++        route = ForecastRoute(_PROVIDER, packs.ACCOUNT, old.MODEL, old.EMPTY_SHA, 1, 900)
++        dispatch = _dispatch(journal, clock, pack, start, route)
++        call = _append_result(journal, clock, pack, dispatch, 0, _ROLLBACK_RECEIPT_MS)
++        _finish(journal, clock, pack, start, (call,))
++        prefix = journal.replay()
++        finish = prefix[-1].record
++        assert isinstance(finish, CycleFinishedRecord)
++        assert finish.started_record_hash == start.record_hash
++
++        if rollback_at == "before-start":
++            snapshot_records = [
++                row.record
++                for row in prefix[: prefix.index(start)]
++                if isinstance(row.record, (WeightSnapshotRecord, CalibrationSnapshotRecord))
++            ]
++            assert snapshot_records
++            assert all(row.snapshot.as_of_ms <= pack.as_of_exch_ms for row in snapshot_records)
++            assert all(row.at_utc_ns > start.record.at_utc_ns for row in snapshot_records)
++        else:
++            mono = clock.monotonic_ns()
++            clock.step_utc_ns(-NS_PER_MS)
++            assert clock.monotonic_ns() == mono
++            assert clock.now_utc_ns() < finish.at_utc_ns
++
++        pool = ForecastPool(
++            journal, clock, load_pack={pack.content_sha256(): pack}.get, minimum_ok=lambda: 1
++        )
++        run = pool.persist(packs.CYCLE)
++        assert run.reason is None
++        published = journal.replay()
++        assert published[: len(prefix)] == prefix
++        by_hash = {row.record_hash: row.record for row in published[len(prefix) :]}
++        assert set(run.record_hashes) == set(by_hash)
++        assert len(by_hash) == len(pack.symbol_names()) * len(_HORIZONS_S)
++        for row in by_hash.values():
++            assert isinstance(row, PoolRecord)
++            assert row.at_utc_ns == clock.now_utc_ns()
++            assert row.pool.quorum_met
++        assert pool.persist(packs.CYCLE) == run
++        assert journal.replay() == published
+--- a/tests/unit/brain/test_pool_runtime.py
++++ b/tests/unit/brain/test_pool_runtime.py
+@@ -393,8 +393,6 @@
+         snapshot = changed(snapshot, as_of_ms=w.pack.as_of_exch_ms + 1)
+     if snapshot is not row.snapshot:
+         return changed(row, snapshot=snapshot, snapshot_sha256=snapshot.sha256())
+-    if attack == "snapshot_clock_future":
+-        return changed(row, at_utc_ns=w.clock.now_utc_ns() + 1)
+     return row
+ 
+ 
+@@ -456,7 +454,6 @@
+         "calibration_h4_missing",
+         "calibration_model",
+         "snapshot_future",
+-        "snapshot_clock_future",
+         "incomplete",
+         "legacy",
+     ],

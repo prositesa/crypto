@@ -1,0 +1,899 @@
+diff --git a/src/trader/store/connection.py b/src/trader/store/connection.py
+index a16fff0f82..969c03615f 100644
+--- a/src/trader/store/connection.py
++++ b/src/trader/store/connection.py
+@@ -37,6 +37,7 @@ from trader.store.authorizer import (
+ from trader.store.constants import (
+     FOREIGN_KEYS_ON,
+     JOURNAL_MODE_WAL,
++    MARKET_DB_FILENAME,
+     MS_PER_S,
+     QUERY_ONLY_OFF,
+     QUERY_ONLY_ON,
+@@ -209,29 +210,46 @@ def _reader_problems(
+     return problems
+ 
+ 
+-def _configure_writer(conn: sqlite3.Connection, settings: DatabaseSettings) -> WriterAuthorizer:
++def _configuration_check(check: Callable[[], None] | None) -> None:
++    if check is not None:
++        check()
++
++
++def _configure_writer(
++    conn: sqlite3.Connection,
++    settings: DatabaseSettings,
++    *,
++    check: Callable[[], None] | None = None,
++) -> WriterAuthorizer:
+     """Apply and verify the documented pragmas on a fresh read-write connection.
+ 
+     Returns the authorizer that now fences the connection (installed last: the Store's own
+     pragmas above are the only ones that may change the state SW-1 depends on).
+     """
++    _configuration_check(check)
+     _require_config_api(conn)
+     _apply_hardening(conn)
++    _configuration_check(check)
+     wal = _scalar(conn, f"journal_mode={JOURNAL_MODE_WAL}")
+     if wal != JOURNAL_MODE_WAL:
+         raise StoreError(
+             StoreRefusal.NOT_WAL,
+             f"{settings.path} refused WAL (journal_mode={wal!r}); a local disk is required",
+         )
+-    conn.execute(f"PRAGMA synchronous={settings.synchronous.value}").close()
+-    conn.execute(f"PRAGMA foreign_keys={FOREIGN_KEYS_ON}").close()
+-    conn.execute(f"PRAGMA busy_timeout={settings.busy_timeout_ms}").close()
+-    conn.execute(f"PRAGMA wal_autocheckpoint={settings.wal_autocheckpoint_pages}").close()
++    for setting in (
++        f"synchronous={settings.synchronous.value}",
++        f"foreign_keys={FOREIGN_KEYS_ON}",
++        f"busy_timeout={settings.busy_timeout_ms}",
++        f"wal_autocheckpoint={settings.wal_autocheckpoint_pages}",
++    ):
++        _configuration_check(check)
++        conn.execute(f"PRAGMA {setting}").close()
+     authorizer = WriterAuthorizer()
+     conn.set_authorizer(authorizer)
+     problems = _writer_problems(conn, settings)
+     if problems:
+         raise StoreError(StoreRefusal.PRAGMA_MISMATCH, f"{settings.path}: " + "; ".join(problems))
++    _configuration_check(check)
+     return authorizer
+ 
+ 
+@@ -258,6 +276,19 @@ def _wrap_open_error(path: Path, exc: sqlite3.Error) -> StoreError:
+     return StoreError(StoreRefusal.OPEN_FAILED, f"cannot open {path}: {exc}")
+ 
+ 
++def _connect_writer(settings: DatabaseSettings) -> sqlite3.Connection:
++    """The original writer opener and its unchanged defaults/error translation."""
++    try:
++        return sqlite3.connect(
++            _database_uri(settings.path, "rwc"),
++            uri=True,
++            timeout=settings.busy_timeout_ms / MS_PER_S,
++            autocommit=True,
++        )
++    except sqlite3.Error as exc:
++        raise _wrap_open_error(settings.path, exc) from exc
++
++
+ def _connect_read_only(
+     settings: DatabaseSettings, *, detached_copy: DatabaseFile | None = None
+ ) -> sqlite3.Connection:
+@@ -437,6 +468,148 @@ _CONFIG_WRITE_ACTIONS = frozenset(
+ _CONFIG_TABLE = "config"
+ 
+ 
++class _MarketMigration:
++    """Only deadline/health observation on the original FULL market connection."""
++
++    def __init__(
++        self, conn: sqlite3.Connection, check: Callable[[], None], durability: "DurabilitySignal"
++    ) -> None:
++        self.conn, self._check, self.durability = conn, check, durability
++        self._progress_error: BaseException | None = None
++        self._install_attempted = self._retired = False
++
++    def check(self) -> None:
++        if self.durability.failed:
++            raise StoreError(StoreRefusal.HANDLE_CLOSED, "market migration storage failure")
++        self._check()
++
++    def _progress(self) -> int:
++        try:
++            self.check()
++        except BaseException as error:  # noqa: BLE001 -- SQLite interrupts; preserve the actual caller error.
++            _poison_snapshot_io(error, self.durability)
++            if self._progress_error is None:
++                self._progress_error = error
++            return 1
++        return 0
++
++    def install(self) -> None:
++        self.check()
++        self._install_attempted = True
++        # The same original Store progress granularity; no authorizer/SQL permission change.
++        self.conn.set_progress_handler(self._progress, 1000)
++
++    def retire(self) -> None:
++        if self._install_attempted and not self._retired:
++            self._retired = True
++            self.conn.set_progress_handler(None, 0)
++
++    def failure(self, error: BaseException) -> BaseException:
++        _poison_snapshot_io(error, self.durability)
++        callback = self._progress_error
++        if callback is None or callback is error:
++            return error
++        if (
++            isinstance(error, sqlite3.Error)
++            and _sqlite_error_code(error) == sqlite3.SQLITE_INTERRUPT
++        ):
++            return callback
++        return BaseExceptionGroup(
++            "market migration callback and operation failed", [callback, error]
++        )
++
++
++class _MarketStagingOpen:
++    """Actual pre-wrapper SQLite/kernel custody of one original staging open."""
++
++    def __init__(self, check: Callable[[], None], durability: "DurabilitySignal") -> None:
++        self._check, self.durability = check, durability
++        self.native_owner = get_ident()
++        self.connection: sqlite3.Connection | None = None
++        self.lock: WriterLock | None = None
++        self.writer: WriterConnection | None = None
++        self.scope: _MarketMigration | None = None
++        self.errors: list[BaseException] = []
++        self._cleanup_attempted = False
++
++    def check(self) -> None:
++        if self.durability.failed:
++            raise StoreError(StoreRefusal.HANDLE_CLOSED, "market staging open storage failure")
++        self._check()
++
++    def record(self, error: BaseException) -> None:
++        _poison_snapshot_io(error, self.durability)
++        observed = error if self.scope is None else self.scope.failure(error)
++        if observed not in self.errors:
++            self.errors.append(observed)
++
++    def finish_progress(self) -> None:
++        if self.scope is not None:
++            self.scope.retire()
++
++    def transfer(self) -> None:
++        self.connection = self.lock = self.writer = None
++
++    def cleanup(self) -> None:
++        if self._cleanup_attempted:
++            return
++        self._cleanup_attempted = True
++        try:
++            self.finish_progress()
++        except BaseException as error:  # noqa: BLE001 -- Poison before physical-close decisions.
++            self.record(error)
++        writer = self.writer
++        if writer is not None:
++            try:
++                writer.close_for_retirement(durability=self.durability)
++            except BaseException as error:  # noqa: BLE001 -- Keep open and independent close failures.
++                self.record(error)
++            if writer.closed and not writer._lock.held:  # noqa: SLF001 -- Original open custody, same handle.
++                self.connection = self.lock = None
++            return
++        self._close_raw_connection()
++        self._release_kernel()
++
++    def _close_raw_connection(self) -> None:
++        conn = self.connection
++        if conn is None or self.durability.failed:
++            return
++        try:
++            conn.close()
++        except BaseException as error:  # noqa: BLE001 -- Retain unknown physical SQLite retirement.
++            self.record(error)
++            try:
++                _transaction = conn.in_transaction
++            except sqlite3.ProgrammingError:
++                self.connection = None
++        else:
++            self.connection = None
++
++    def _release_kernel(self) -> None:
++        lock = self.lock
++        if self.connection is not None or lock is None:
++            return
++        try:
++            if self.durability.failed:
++                lock.release_after_durability_failure()
++            else:
++                lock.release()
++        except BaseException as error:  # noqa: BLE001 -- Actual kernel-close errors remain visible.
++            self.record(error)
++        if not lock.held:
++            self.lock = None
++
++    @property
++    def has_custody(self) -> bool:
++        return self.connection is not None or (self.lock is not None and self.lock.held)
++
++    def raise_errors(self) -> None:
++        if len(self.errors) == 1:
++            raise self.errors[0]
++        if self.errors:
++            raise BaseExceptionGroup("original market staging open/retirement failed", self.errors)
++
++
+ class WriterConnection:
+     """The single read-write connection of one database file, bound to its writer lock."""
+ 
+@@ -476,6 +649,7 @@ class WriterConnection:
+         self._retirement_lock_attempted = False
+         self._retirement_errors: list[BaseException] = []
+         self._native_owner = get_ident()
++        self._market_migration: _MarketMigration | None = None
+ 
+     def _health_snapshot(self) -> tuple[bool | None, bool | None]:
+         """Only this opened connection's observed outcomes; no future-write guarantee.
+@@ -492,6 +666,8 @@ class WriterConnection:
+         if type(code) is int and code & 0xFF in {sqlite3.SQLITE_IOERR, sqlite3.SQLITE_FULL}:
+             self._durability_error = error
+             self._owned_durability.poison()
++            if self._market_migration is not None:
++                self._market_migration.durability.poison()
+         if type(code) is int and code & 0xFF in {sqlite3.SQLITE_CORRUPT, sqlite3.SQLITE_NOTADB}:
+             with self._health_lock:
+                 self._health_integrity = False
+@@ -655,15 +831,7 @@ class WriterConnection:
+ 
+         On any failure the SQLite connection is closed again; the lock stays with the caller.
+         """
+-        try:
+-            conn = sqlite3.connect(
+-                _database_uri(settings.path, "rwc"),
+-                uri=True,
+-                timeout=settings.busy_timeout_ms / MS_PER_S,
+-                autocommit=True,
+-            )
+-        except sqlite3.Error as exc:
+-            raise _wrap_open_error(settings.path, exc) from exc
++        conn = _connect_writer(settings)
+         try:
+             authorizer = _configure_writer(conn, settings)
+         except sqlite3.Error as exc:
+@@ -683,6 +851,28 @@ class WriterConnection:
+         else:
+             return handle
+ 
++    @classmethod
++    def _open_market_staging(
++        cls,
++        settings: DatabaseSettings,
++        lock: WriterLock,
++        acquisition: LockAcquisition,
++        context: _MarketStagingOpen,
++    ) -> Self:
++        """Same original opener/configuration with custody before the first pragma."""
++        context.check()
++        conn = context.connection = _connect_writer(settings)
++        scope = context.scope = _MarketMigration(conn, context.check, context.durability)
++        scope.install()
++        authorizer = _configure_writer(conn, settings, check=context.check)
++        handle = cls(settings, conn, lock, acquisition, authorizer)
++        context.writer = handle
++        observer = handle._observe_authorization
++        conn.set_authorizer(observer)
++        handle._audit_observer = observer
++        context.check()
++        return handle
++
+     @property
+     def settings(self) -> DatabaseSettings:
+         """The settings this handle was opened with."""
+@@ -716,8 +906,50 @@ class WriterConnection:
+             ) from self._durability_error
+         if self._conn is None:
+             raise StoreError(StoreRefusal.HANDLE_CLOSED, f"{self._settings.path} is closed")
++        if self._market_migration is not None:
++            self._market_migration.check()
+         return self._conn
+ 
++    @contextmanager
++    def market_migration(
++        self, check: Callable[[], None], *, durability: "DurabilitySignal"
++    ) -> Iterator[None]:
++        """Bind only the original market migration's immutable check and storage fact.
++
++        The existing writer authorizer stays installed. This adds no SQL or
++        filesystem authority, and grants no use of the financial writer.
++        """
++        conn = self._connection()
++        if (
++            get_ident() != self._native_owner
++            or self.settings.path.name != MARKET_DB_FILENAME
++            or self.settings.synchronous is not SynchronousMode.FULL
++            or self._market_migration is not None
++            or self._read_budget_token is not None
++            or _in_transaction(conn)
++        ):
++            raise StoreError(StoreRefusal.TRANSACTION_STATE, "original FULL market owner required")
++        scope = self._market_migration = _MarketMigration(conn, check, durability)
++        errors: list[BaseException] = []
++        try:
++            scope.install()
++            yield
++            scope.check()
++        except BaseException as error:  # noqa: BLE001 -- Preserve cancellation and actual storage failures.
++            errors.append(scope.failure(error))
++        finally:
++            try:
++                scope.retire()
++            except BaseException as error:  # noqa: BLE001 -- Keep original and independent cleanup failures.
++                _poison_snapshot_io(error, durability)
++                errors.append(error)
++            finally:
++                self._market_migration = None
++        if len(errors) == 1:
++            raise errors[0]
++        if errors:
++            raise BaseExceptionGroup("market migration and progress retirement failed", errors)
++
+     def pragma_problems(self) -> list[str]:
+         """Differences between the wanted writer state and the connection's (empty when sound)."""
+         return _writer_problems(self._connection(), self._settings)
+@@ -878,6 +1110,8 @@ class WriterConnection:
+         if self._in_transaction or _in_transaction(conn):
+             raise StoreError(StoreRefusal.TRANSACTION_STATE, "a transaction is already open")
+         try:
++            if self._market_migration is not None:
++                self._market_migration.check()
+             conn.execute("BEGIN IMMEDIATE").close()
+         except sqlite3.Error as error:
+             self._health_error(error)
+@@ -890,6 +1124,8 @@ class WriterConnection:
+             if current_budget is not None:
+                 self._restore_read_budget(current_budget, conn)
+                 raise StoreError(StoreRefusal.TRANSACTION_STATE, "WRITER_READ_BUDGET_NOT_RETIRED")  # noqa: TRY301 -- Original transaction catches and rolls back this leaked-scope refusal.
++            if self._market_migration is not None:
++                self._market_migration.check()
+             conn.execute("COMMIT").close()
+             if self._health_audit_pending:
+                 with self._health_lock:
+@@ -904,17 +1140,39 @@ class WriterConnection:
+             if self._health_audit_pending and isinstance(error, (sqlite3.Error, StoreError)):
+                 with self._health_lock:
+                     self._health_audit = False
+-            try:
+-                if _in_transaction(conn):
+-                    conn.execute("ROLLBACK").close()
+-            except sqlite3.Error as rollback_error:
+-                self._health_error(rollback_error)
+-                raise
++            self._rollback_transaction(conn, error)
+             raise
+         finally:
+             self._in_transaction = False
+             self._health_audit_pending = False
+ 
++    def _rollback_transaction(self, conn: sqlite3.Connection, original: BaseException) -> None:
++        scope = self._market_migration
++        if scope is not None:
++            _poison_snapshot_io(original, scope.durability)
++            if scope.durability.failed:
++                # No next application mutation, including ROLLBACK, after real storage failure.
++                return
++            try:
++                # Ordinary cancellation still rolls back through the original transaction,
++                # without an expired progress callback interrupting that cleanup.
++                scope.retire()
++            except BaseException as error:  # noqa: BLE001 -- Latch before any application rollback.
++                _poison_snapshot_io(error, scope.durability)
++                raise BaseExceptionGroup(
++                    "market transaction and progress retirement failed", [original, error]
++                ) from None
++        try:
++            if _in_transaction(conn):
++                conn.execute("ROLLBACK").close()
++        except sqlite3.Error as rollback_error:
++            self._health_error(rollback_error)
++            if scope is not None:
++                raise BaseExceptionGroup(
++                    "market transaction and rollback failed", [original, rollback_error]
++                ) from None
++            raise
++
+     def checkpoint(self, mode: CheckpointMode = CheckpointMode.PASSIVE) -> CheckpointResult:
+         """``PRAGMA wal_checkpoint(mode)``. The writer is the only handle that may do this."""
+         conn = self._connection()
+diff --git a/src/trader/store/market_schema.py b/src/trader/store/market_schema.py
+index 924d2736b9..28eee7185c 100644
+--- a/src/trader/store/market_schema.py
++++ b/src/trader/store/market_schema.py
+@@ -9,6 +9,7 @@ before close succeeds. This module supplies no Root, financial or LIVE authority
+ 
+ from __future__ import annotations
+ 
++import os
+ from concurrent.futures import Future, ThreadPoolExecutor
+ from threading import Event, Lock, RLock, get_ident
+ from typing import TYPE_CHECKING, Self, cast
+@@ -49,6 +50,20 @@ class MarketSchemaError(ValueError):
+     """Closed metadata/lifetime refusals; never financial admission."""
+ 
+ 
++class MarketStagingWorkRetainedError(OwnerRetirementError):
++    """The leaf must HOLD staging files while this actual original job is retained."""
++
++    def __init__(
++        self,
++        owner: MarketSchemaOwner,
++        future: Future[SchemaFact],
++        settings: DatabaseSettings,
++        original: BaseException,
++    ) -> None:
++        super().__init__("original market staging work retains filesystem custody")
++        self.owner, self.future, self.settings, self.original = owner, future, settings, original
++
++
+ class _Failures:
+     """Keep the actual first cause through finite independent owned cleanup."""
+ 
+@@ -172,6 +187,12 @@ class MarketSchemaOwner:
+         self._retirement_future: Future[None] | None = None
+         self._retirement_durability: DurabilitySignal | None = None
+         self._ordinary_durability = _OwnedDurability()
++        self._staging_future: Future[SchemaFact] | None = None
++        self._staging_settings: DatabaseSettings | None = None
++        self._staging_budget: OriginalOwnerBudget | None = None
++        self._staging_durability: DurabilitySignal | None = None
++        self._staging_store: Store | None = None
++        self._staging_writer: WriterConnection | None = None
+         self._retirement_errors: list[BaseException] = []
+         self._cleanup_debt: list[
+             tuple[str, Store, ReaderConnection | WriterConnection | None, BaseException]
+@@ -348,6 +369,143 @@ class MarketSchemaOwner:
+                 return None
+         return self._call("observe")
+ 
++    def provision_staging(
++        self,
++        settings: DatabaseSettings,
++        budget: OriginalOwnerBudget,
++        *,
++        durability: DurabilitySignal,
++    ) -> SchemaFact:
++        """Build one private cache with original Store/migrate on the same stopped owner.
++
++        The original absolute budget is borrowed, never renewed through _call.
++        A retained job/SQLite/kernel debt raises typed custody so the leaf keeps
++        every staging file until physical retirement; cancellation alone does
++        not become a storage-failure fact.
++        """
++        budget.check()
++        settings = validate_market_settings(settings)
++        database = self._database
++        if database is None:
++            raise OwnerRetirementError("ORIGINAL_MARKET_OWNER_MISSING")
++        self.verify_retired(database)
++        if (
++            settings.path.parent.parent != self.settings.path.parent
++            or settings.path == self.settings.path
++            or os.path.lexists(settings.path)
++        ):
++            raise MarketSchemaError("PRIVATE_NEW_MARKET_STAGING_REQUIRED")
++        budget.check()
++        with self._state:
++            if self._closed or self._shutdown_attempted or self._staging_future is not None:
++                raise OwnerRetirementError("ORIGINAL_MARKET_STAGING_UNAVAILABLE")
++            self._staging_settings, self._staging_budget = settings, budget
++            self._staging_durability = durability
++            if self._ordinary_durability.failed:
++                durability.poison()
++            future = self._executor.submit(self._provision_staging, settings, budget, durability)
++            self._staging_future = future
++            self._borrowed_jobs.add(future)
++        try:
++            result = wait_owner_job(future, budget)
++        except BaseException as error:
++            poison_storage_failure(error, durability)
++            observed = owner_job_error_observed(cast("Future[object]", future), error)
++            if observed:
++                with self._state:
++                    self._borrowed_jobs.discard(future)
++            if not observed or self._staging_store is not None or self._staging_writer is not None:
++                raise MarketStagingWorkRetainedError(self, future, settings, error) from error
++            raise
++        else:
++            with self._state:
++                self._borrowed_jobs.discard(future)
++            budget.check()
++            return result
++
++    def _provision_staging(
++        self,
++        settings: DatabaseSettings,
++        budget: OriginalOwnerBudget,
++        durability: DurabilitySignal,
++    ) -> SchemaFact:
++        self._thread()
++        budget.check()
++        full = DatabaseSettings(
++            path=settings.path,
++            synchronous=SynchronousMode.FULL,
++            busy_timeout_ms=settings.busy_timeout_ms,
++            wal_autocheckpoint_pages=settings.wal_autocheckpoint_pages,
++        )
++        store = self._staging_store = Store(budget.clock)
++        writer: WriterConnection | None = None
++        result: SchemaFact | None = None
++        errors: list[BaseException] = []
++        try:
++            budget.check()
++            writer = self._staging_writer = store.open_market_staging(
++                full, budget.check, durability=durability
++            )
++            with writer.market_migration(budget.check, durability=durability):
++                result = migrate(writer, budget.clock, check=budget.check)
++                self._validate_staging(writer, budget)
++        except BaseException as error:  # noqa: BLE001 -- Poison before any original Store cleanup.
++            poison_storage_failure(error, durability)
++            poison_storage_failure(error, self._ordinary_durability)
++            errors.append(error)
++        finally:
++            try:
++                store.close_for_retirement(durability=durability)
++            except BaseException as error:  # noqa: BLE001 -- Keep actual failed-open/close custody on this owner.
++                poison_storage_failure(error, durability)
++                poison_storage_failure(error, self._ordinary_durability)
++                self._cleanup_debt.append(("staging FULL store", store, writer, error))
++                errors.append(error)
++            else:
++                self._staging_store = self._staging_writer = None
++        raise_owner_errors(errors)
++        budget.check()
++        if result is None:
++            raise MarketSchemaError("MARKET_STAGING_SCHEMA_UNAVAILABLE")
++        return result
++
++    def _validate_staging(self, writer: WriterConnection, budget: OriginalOwnerBudget) -> None:
++        if writer.query("PRAGMA quick_check") != [("ok",)]:
++            raise MarketSchemaError("MARKET_STAGING_QUICK_CHECK_FAILED")
++        _metadata_layout(writer)
++        database = resolve_database_file(writer.settings.path, create=False)
++        if database.problems() or writer.file_problems() or not writer.lock_still_held():
++            raise MarketSchemaError("MARKET_STAGING_FILE_CHANGED")
++        budget.check()
++
++    def retire_staging(self) -> None:
++        """Nonblocking observation only, after the original completion event.
++
++        This supplies no wait, result publication or new deadline. The leaf may
++        retire files only after actual job/handle custody is gone, and still
++        observes the original operation/cleanup error.
++        """
++        future, settings = self._staging_future, self._staging_settings
++        if future is None or settings is None:
++            return
++        if not future.done():
++            pending = OwnerRetirementError("ORIGINAL_MARKET_STAGING_JOB_RETAINED")
++            raise MarketStagingWorkRetainedError(self, future, settings, pending) from pending
++        error: BaseException | None = None
++        try:
++            future.result()
++        except BaseException as actual:  # noqa: BLE001 -- Consume the actual completed result exactly once.
++            error = actual
++        finally:
++            with self._state:
++                self._borrowed_jobs.discard(future)
++        if self._staging_store is not None or self._staging_writer is not None:
++            if error is None:
++                error = OwnerRetirementError("ORIGINAL_MARKET_STAGING_HANDLES_RETAINED")
++            raise MarketStagingWorkRetainedError(self, future, settings, error) from error
++        if error is not None:
++            raise error
++
+     def _close_store(
+         self,
+         phase: str,
+@@ -526,6 +684,7 @@ class MarketSchemaOwner:
+             ("_reader_store", "_reader"),
+             ("_store", "_writer"),
+             ("_provision", "_provision_writer"),
++            ("_staging_store", "_staging_writer"),
+         )
+         for store_name, handle_name in resources:
+             store = getattr(self, store_name)
+@@ -658,19 +817,18 @@ class MarketSchemaOwner:
+                 self._cancelled.set()
+                 if self._active_cancel is not None:
+                     self._active_cancel.set()
++                if (
++                    self._staging_future is not None
++                    and not self._staging_future.done()
++                    and self._staging_budget is not None
++                ):
++                    self._staging_budget.cancellation.set()
+                 failures = _Failures()
+                 if not self._close_submission_attempted:
+                     self._close_submission_attempted = True
+                     submission = failures.capture("retirement submission")
+                     with submission:
+-                        if self._retirement_future is not None:
+-                            self._close_future = self._retirement_future
+-                        elif self._retirement_durability is not None:
+-                            self._close_future = self._executor.submit(
+-                                self._retire_for_snapshot, self._retirement_durability
+-                            )
+-                        else:
+-                            self._close_future = self._executor.submit(self._retire)
++                        self._close_future = self._submit_retirement()
+                     self._close_submission_error = submission.error
+                 elif self._close_submission_error is not None:
+                     failures.record(
+@@ -691,6 +849,15 @@ class MarketSchemaOwner:
+             with self._state:
+                 self._retired = True
+ 
++    def _submit_retirement(self) -> Future[None]:
++        if self._staging_future is not None and self._staging_durability is not None:
++            return self._executor.submit(self._retire_for_snapshot, self._staging_durability)
++        if self._retirement_future is not None:
++            return self._retirement_future
++        if self._retirement_durability is not None:
++            return self._executor.submit(self._retire_for_snapshot, self._retirement_durability)
++        return self._executor.submit(self._retire)
++
+     def __enter__(self) -> Self:
+         return self
+ 
+diff --git a/src/trader/store/migrate.py b/src/trader/store/migrate.py
+index 72bb775530..0d46e50661 100644
+--- a/src/trader/store/migrate.py
++++ b/src/trader/store/migrate.py
+@@ -20,6 +20,7 @@ from trader.store.settings import DatabaseSettings, SynchronousMode
+ from trader_domain.risk_records import canonical_json
+ 
+ if TYPE_CHECKING:
++    from collections.abc import Callable
+     from pathlib import Path
+ 
+     from trader_domain.clock import Clock
+@@ -175,7 +176,44 @@ def require_full(writer: WriterConnection) -> None:
+         raise MigrationError("WRITER_IDENTITY_REFUSED")
+ 
+ 
+-def migrate(writer: WriterConnection, clock: Clock) -> SchemaFact:
++def _migration_check(check: Callable[[], None] | None) -> None:
++    if check is not None:
++        check()
++
++
++def _apply_migration(
++    writer: WriterConnection,
++    clock: Clock,
++    item: Migration,
++    check: Callable[[], None] | None,
++) -> None:
++    _migration_check(check)
++    with writer.transaction():
++        for statement in statements(item.text):
++            _migration_check(check)
++            writer.execute(statement)
++        _migration_check(check)
++        if writer.query("PRAGMA foreign_key_check"):
++            raise MigrationError("MIGRATION_FOREIGN_KEY_FAILURE")
++        applied = clock.now_utc_ns()
++        if type(applied) is not int or applied < 0:
++            raise MigrationError("MIGRATION_CLOCK_REFUSED")
++        digest = schema_digest(writer)
++        _migration_check(check)
++        writer.execute(
++            (
++                "INSERT INTO schema_migrations(version,name,checksum,schema_sha256"
++                ",applied_utc_ns) VALUES(?,?,?,?,?)"
++            ),
++            (item.version, item.name, item.checksum, digest, applied),
++        )
++        _migration_check(check)  # Fresh immediately before the original transaction's COMMIT.
++
++
++def migrate(
++    writer: WriterConnection, clock: Clock, *, check: Callable[[], None] | None = None
++) -> SchemaFact:
++    _migration_check(check)
+     require_full(writer)
+     kind = _file_kind(writer)
+     if kind is None:
+@@ -188,22 +226,10 @@ def migrate(writer: WriterConnection, clock: Clock) -> SchemaFact:
+     for item in migrations(kind):
+         if present is not None and item.version <= present.version:
+             continue
+-        with writer.transaction():
+-            for statement in statements(item.text):
+-                writer.execute(statement)
+-            if writer.query("PRAGMA foreign_key_check"):
+-                raise MigrationError("MIGRATION_FOREIGN_KEY_FAILURE")
+-            applied = clock.now_utc_ns()
+-            if type(applied) is not int or applied < 0:
+-                raise MigrationError("MIGRATION_CLOCK_REFUSED")
+-            writer.execute(
+-                (
+-                    "INSERT INTO schema_migrations(version,name,checksum,schema_sha256"
+-                    ",applied_utc_ns) VALUES(?,?,?,?,?)"
+-                ),
+-                (item.version, item.name, item.checksum, schema_digest(writer), applied),
+-            )
++        _apply_migration(writer, clock, item, check)
++        _migration_check(check)
+         present = observe_schema(writer, clock)
+     if present is None:
+         raise MigrationError("MIGRATION_DID_NOT_PUBLISH")
++    _migration_check(check)
+     return present
+diff --git a/src/trader/store/store.py b/src/trader/store/store.py
+index 335407c5d4..1d812d5618 100644
+--- a/src/trader/store/store.py
++++ b/src/trader/store/store.py
+@@ -48,10 +48,11 @@ from pydantic import ValidationError
+ from trader.store.connection import (
+     ReaderConnection,
+     WriterConnection,
++    _MarketStagingOpen,
+     _OwnedDurability,
+     _poison_snapshot_io,
+ )
+-from trader.store.constants import MIN_STRICT_RELEASE, SINGLE_WRITER_COUNT
++from trader.store.constants import MARKET_DB_FILENAME, MIN_STRICT_RELEASE, SINGLE_WRITER_COUNT
+ from trader.store.database_file import DatabaseFile, resolve_database_file, sqlite_sidecar_paths
+ from trader.store.errors import SqliteGradeBlockerError, StoreError, StoreRefusal
+ from trader.store.grade import (
+@@ -62,7 +63,7 @@ from trader.store.grade import (
+     grade_release,
+     parse_sqlite_version,
+ )
+-from trader.store.settings import DatabaseSettings
++from trader.store.settings import DatabaseSettings, SynchronousMode
+ from trader.store.volume import (
+     MountSource,
+     SystemMounts,
+@@ -74,6 +75,8 @@ from trader.store.writer_lock import LockWaiter, WriterLock
+ from trader_domain.clock import Clock
+ 
+ if TYPE_CHECKING:
++    from collections.abc import Callable
++
+     from trader.store.reader_thread import DurabilitySignal
+ 
+ _SW3_EVIDENCE = (
+@@ -147,6 +150,8 @@ class Store:
+         self._retirement_readers: set[ReaderConnection] = set()
+         self._retirement_writers: set[WriterConnection] = set()
+         self._retirement_reader_debt: list[tuple[ReaderConnection, sqlite3.Connection]] = []
++        self._market_open: _MarketStagingOpen | None = None
++        self._market_open_debt: list[_MarketStagingOpen] = []
+ 
+     @property
+     def latest_grade(self) -> SqliteGradeRecord | None:
+@@ -188,7 +193,12 @@ class Store:
+             StoreError: any other refusal (path, volume, pragmas, lock file).
+         """
+         self._require_open()
++        staging = self._market_open
++        if staging is not None:
++            staging.check()
+         volume = self._precheck(settings)
++        if staging is not None:
++            staging.check()
+         database = resolve_database_file(settings.path, create=True)
+         key = database.key
+         if key in self._writers:
+@@ -199,24 +209,72 @@ class Store:
+             )
+         bound = _bound_settings(settings, database)
+         lock = WriterLock(bound.path, self._clock, self._lock_waiter)
++        if staging is not None:
++            staging.lock = lock
++            staging.check()
+         acquisition = lock.acquire(wait_for_dead_holder=wait_for_dead_holder)
+         try:
+             self._require_no_mounted_sqlite_file(bound.path)
+-            writer = WriterConnection.open(bound, lock, acquisition)
++            if staging is None:
++                writer = WriterConnection.open(bound, lock, acquisition)
++            else:
++                writer = WriterConnection._open_market_staging(bound, lock, acquisition, staging)  # noqa: SLF001 -- The original Store owns this staging-only opener.
+         except BaseException:
+-            lock.release()
++            if staging is None:
++                lock.release()
+             raise
+         self._handle_owners[writer] = get_ident()
+         self._writers[key] = writer
+         try:
++            if staging is not None:
++                staging.check()
+             self._enforce_grade()
+         except BaseException:
+-            del self._writers[key]
+-            writer.close()
++            if staging is None:
++                del self._writers[key]
++                writer.close()
+             raise
+         self._volumes[key] = volume
+         return writer
+ 
++    def open_market_staging(
++        self,
++        settings: DatabaseSettings,
++        check: "Callable[[], None]",
++        *,
++        durability: "DurabilitySignal",
++    ) -> WriterConnection:
++        """The original opener, FULL market only, with pre-wrapper failure custody."""
++        self._require_open()
++        if (
++            settings.path.name != MARKET_DB_FILENAME
++            or settings.synchronous is not SynchronousMode.FULL
++            or self._market_open is not None
++            or self._writers
++            or self._readers
++        ):
++            raise StoreError(
++                StoreRefusal.INVALID_ARGUMENT, "empty original FULL market Store required"
++            )
++        context = self._market_open = _MarketStagingOpen(check, durability)
++        self._retirement_signal = durability
++        try:
++            writer = self.open_writer(settings)
++            context.finish_progress()
++            context.check()
++        except BaseException as error:
++            context.record(error)
++            context.cleanup()
++            if context.has_custody:
++                self._market_open_debt.append(context)
++            context.raise_errors()
++            raise
++        else:
++            context.transfer()
++            return writer
++        finally:
++            self._market_open = None
++
+     def open_reader(self, settings: DatabaseSettings) -> ReaderConnection:
+         """Open an existing database read-only (``mode=ro``, ``query_only``, authorizer).
+ 
+@@ -285,10 +343,15 @@ class Store:
+             durability.poison()
+         self._retirement_signal = durability
+         self._closed = True
++        for context in self._market_open_debt:
++            for error in context.errors:
++                _poison_snapshot_io(error, durability)
++                if error not in self._retirement_errors:
++                    self._retirement_errors.append(error)
+         self._retire_readers(durability)
+         self._retire_writers(durability)
+         errors = list(self._retirement_errors)
+-        if self._readers or self._writers:
++        if self._readers or self._writers or self._market_open_debt:
+             errors.append(
+                 StoreError(StoreRefusal.HANDLE_CLOSED, "original Store retains close debt")
+             )
+@@ -312,7 +375,10 @@ class Store:
+                 continue  # Actual SQLite metadata confirms this object physically closed.
+             live.add(reader)
+         current = get_ident()
+-        if any(self._handle_owners.get(handle) != current for handle in live):
++        if any(self._handle_owners.get(handle) != current for handle in live) or any(
++            context.has_custody and context.native_owner != current
++            for context in self._market_open_debt
++        ):
+             raise StoreError(
+                 StoreRefusal.HANDLE_CLOSED, "Store retirement needs actual handle owners"
+             )

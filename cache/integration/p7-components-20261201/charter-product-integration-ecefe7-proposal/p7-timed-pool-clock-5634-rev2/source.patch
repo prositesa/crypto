@@ -1,0 +1,310 @@
+diff --git a/src/trader/agent/brain/pool.py b/src/trader/agent/brain/pool.py
+--- a/src/trader/agent/brain/pool.py
++++ b/src/trader/agent/brain/pool.py
+@@ -493,6 +493,7 @@
+     } != set(cycle.start.providers):
+         raise PoolRefusedError("POOL_TERMINAL_BINDING_REFUSED")
+     captured: list[tuple[PredictionRecord, int | None]] = []
++    bound_ids: list[str] = []
+     for request in cycle.finish.requests:
+         given = tuple(
+             (index, row) for index, row in predictions if row.request_id == request.request_id
+@@ -526,12 +527,14 @@
+                 raise PoolRefusedError("POOL_PREDICTION_BINDING_REFUSED")
+             _refused_prediction_call(call, debit, by_hash, debit_index, call_index, cycle)
+             continue  # Preserve this terminal absence and the other providers' forecasts.
+-        if not _timed_prediction_call(call, debit, by_hash, debit_index, call_index, cycle):
+-            if given:
+-                raise PoolRefusedError("POOL_PREDICTION_BINDING_REFUSED")
+-            continue
+-        captured.extend(_parsed(call, debit, given, call_index, cycle))
+-    identities = tuple(sorted(row.prediction_id for row, _ in captured))
++        eligible = _timed_prediction_call(call, debit, by_hash, debit_index, call_index, cycle)
++        # An ineligible clock window changes the vote, not the original Prediction DATA.
++        if given or eligible:
++            bound = _parsed(call, debit, given, call_index, cycle)
++            bound_ids.extend(row.prediction_id for row, _ in bound)
++            if eligible:
++                captured.extend(bound)
++    identities = tuple(sorted(bound_ids))
+     if identities != cycle.finish.prediction_ids or len(set(identities)) != len(identities):
+         raise PoolRefusedError("POOL_PREDICTION_BINDING_REFUSED")
+     return tuple(captured)
+diff --git a/tests/unit/brain/test_timed_pool_clock.py b/tests/unit/brain/test_timed_pool_clock.py
+--- a/tests/unit/brain/test_timed_pool_clock.py
++++ b/tests/unit/brain/test_timed_pool_clock.py
+@@ -11,8 +11,9 @@
+ from tests.unit.brain import pack_builders as packs
+ from tests.unit.brain import record_builders as old
+ from tests.unit.brain.test_pool_runtime import snapshots
++from tests.unit.service.canary_status_fixture import MODEL as CODEX_MODEL
+ from trader.agent.brain.journal import BrainJournal
+-from trader.agent.brain.pool import ForecastPool
++from trader.agent.brain.pool import ForecastPool, _cycle, _predictions
+ from trader.agent.brain.prompts import compile_forecast_call
+ from trader.agent.brain.providers_state import provider_state_digest
+ from trader.agent.brain.routing import ForecastRoute
+@@ -63,21 +64,26 @@
+ _DEADLINE_EXCH_MS = packs.AS_OF_MS + (_OPEN_DELAY_S + _FORECAST_WINDOW_S) * 1000
+ 
+ 
+-def _observe(clock: ManualClock, offset_ns: int) -> ExchangeTimingV1:
++def _observe(clock: ManualClock, offset_ns: int, *, available: bool = True) -> ExchangeTimingV1:
+     host, monotonic = clock.now_utc_ns(), clock.monotonic_ns()
+     sample = OffsetSample(offset_ns, 0, 0, host, monotonic, (host + offset_ns) // NS_PER_MS)
+     owner_point = ClockOffsetSnapshot(
+-        policy=ClockOffsetPolicy(), samples=(sample,), invalidated=False
++        policy=ClockOffsetPolicy(),
++        samples=(sample,) if available else (),
++        invalidated=not available,
+     ).project(host_utc_ns=host, monotonic_ns=monotonic)
+     return ExchangeTimingV1.from_owned(OwnedExchangeObservation(VenueId.BINANCE, owner_point))
+ 
+ 
+-def _dispatch(
+-    journal: BrainJournal, clock: ManualClock, pack: EvidencePack
+-) -> tuple[JournalEntry, JournalEntry]:
++def _start(
++    journal: BrainJournal,
++    clock: ManualClock,
++    pack: EvidencePack,
++    providers: tuple[ProviderId, ...],
++) -> JournalEntry:
+     original = _observe(clock, 0)
+     deadline = deadline_at_exchange(original, _DEADLINE_EXCH_MS)
+-    start = journal.append(
++    return journal.append(
+         CycleStartedRecordV3(
+             at_utc_ns=clock.now_utc_ns(),
+             cycle_id=packs.CYCLE,
+@@ -85,7 +91,7 @@
+             pack_sha256=pack.content_sha256(),
+             pack_ref=pack.pack_ref,
+             symbols=pack.symbol_names(),
+-            providers=(_PROVIDER,),
++            providers=tuple(sorted(providers)),
+             horizons_s=_HORIZONS_S,
+             pool_min_ok=1,
+             started=original,
+@@ -100,9 +106,23 @@
+             ),
+         )
+     )
++
++
++def _dispatch(
++    journal: BrainJournal,
++    clock: ManualClock,
++    pack: EvidencePack,
++    start: JournalEntry,
++    route: ForecastRoute,
++    *,
++    timing_available: bool = True,
++) -> JournalEntry:
++    original = start.record
++    assert isinstance(original, CycleStartedRecordV3)
++    deadline = original.forecast_deadline
+     clock.advance_ns(NS_PER_S)
+     compiled = compile_forecast_call(
+-        ForecastRoute(_PROVIDER, packs.ACCOUNT, old.MODEL, old.EMPTY_SHA, 1, 900),
++        route,
+         packs.CYCLE,
+         pack,
+         deadline.deadline_utc_ns,
+@@ -110,7 +130,7 @@
+         None,
+     )
+     plan = compiled.plan(
+-        provider_id=_PROVIDER,
++        provider_id=route.provider_id,
+         episode_id=None,
+         symbol=None,
+         round_no=0,
+@@ -122,16 +142,16 @@
+     )
+     planned = journal.append(plan)
+     clock.advance_ns(NS_PER_S)
+-    dispatched = journal.append(
++    return journal.append(
+         AiDispatchRecordV3(
+             at_utc_ns=clock.now_utc_ns(),
+             request_id=plan.request.request_id,
+             cycle_id=packs.CYCLE,
+             episode_id=None,
+             symbol=None,
+-            provider_id=_PROVIDER,
+-            account_id=packs.ACCOUNT,
+-            model_id=old.MODEL,
++            provider_id=route.provider_id,
++            account_id=route.account_id,
++            model_id=route.model_id,
+             role=Role.FORECASTER,
+             purpose=CallPurpose.DECISION,
+             round_no=0,
+@@ -146,10 +166,9 @@
+             context_sha256=old.OTHER_SHA,
+             deadline_utc_ns=deadline.deadline_utc_ns,
+             planned_record_hash=planned.record_hash,
+-            dispatched=_observe(clock, 0),
+-        )
+-    )
+-    return start, dispatched
++            dispatched=_observe(clock, 0, available=timing_available),
++        )
++    )
+ 
+ 
+ def _append_result(
+@@ -172,6 +191,8 @@
+     raw = json.dumps(packs.forecast_answer(pack))
+     native = old.call_result(
+         request_id=debit.request_id,
++        provider_id=debit.provider_id,
++        account_id=debit.account_id,
+         model=debit.model_id,
+         output_json=raw,
+         output_sha256=hashlib.sha256(raw.encode("utf-8")).hexdigest(),
+@@ -205,13 +226,12 @@
+     )
+ 
+ 
+-def _finish(
+-    journal: BrainJournal,
+-    clock: ManualClock,
+-    pack: EvidencePack,
+-    start: JournalEntry,
++def _append_predictions(
++    journal: BrainJournal,
++    clock: ManualClock,
++    pack: EvidencePack,
+     call: JournalEntry,
+-) -> None:
++) -> tuple[str, ...]:
+     record = call.record
+     assert isinstance(record, AiCallRecordV3)
+     assert record.result.output_json is not None
+@@ -234,24 +254,41 @@
+     )
+     for row in predictions:
+         journal.append(row)
++    return tuple(row.prediction_id for row in predictions)
++
++
++def _finish(
++    journal: BrainJournal,
++    clock: ManualClock,
++    pack: EvidencePack,
++    start: JournalEntry,
++    calls: tuple[JournalEntry, ...],
++) -> None:
++    requests = []
++    predictions: list[str] = []
++    for call in calls:
++        record = call.record
++        assert isinstance(record, AiCallRecordV3)
++        predictions.extend(_append_predictions(journal, clock, pack, call))
++        requests.append(
++            CycleRequestFinish(
++                provider_id=record.result.provider_id,
++                request_id=record.request_id,
++                attempt=record.attempt,
++                state=CycleRequestState.RESULT_RECORDED,
++                result_record_hash=call.record_hash,
++                reason_code=None,
++            )
++        )
+     journal.append(
+         CycleFinishedRecord(
+             at_utc_ns=clock.now_utc_ns(),
+-            cycle_id=record.cycle_id,
++            cycle_id=packs.CYCLE,
+             started_record_hash=start.record_hash,
+-            pack_sha256=record.pack_sha256,
++            pack_sha256=pack.content_sha256(),
+             state=CycleFinishState.COMPLETE,
+-            requests=(
+-                CycleRequestFinish(
+-                    provider_id=record.result.provider_id,
+-                    request_id=record.request_id,
+-                    attempt=record.attempt,
+-                    state=CycleRequestState.RESULT_RECORDED,
+-                    result_record_hash=call.record_hash,
+-                    reason_code=None,
+-                ),
+-            ),
+-            prediction_ids=tuple(sorted(row.prediction_id for row in predictions)),
++            requests=tuple(sorted(requests, key=lambda request: request.request_id)),
++            prediction_ids=tuple(sorted(predictions)),
+         )
+     )
+ 
+@@ -265,7 +302,9 @@
+     clock = ManualClock(packs.AS_OF_MS * NS_PER_MS + _OPEN_DELAY_S * NS_PER_S)
+     with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+         snapshots(journal, clock, pack, old.MODEL)
+-        start, dispatch = _dispatch(journal, clock, pack)
++        start = _start(journal, clock, pack, (_PROVIDER,))
++        route = ForecastRoute(_PROVIDER, packs.ACCOUNT, old.MODEL, old.EMPTY_SHA, 1, 900)
++        dispatch = _dispatch(journal, clock, pack, start, route)
+         elapsed_ms = (
+             _ROLLBACK_RECEIPT_MS
+             if wall_step_ms < 0
+@@ -285,7 +324,7 @@
+             assert clock.now_utc_ns() < result.at_utc_ns
+         else:
+             assert result.result.received_utc_ns > debit.deadline_utc_ns
+-        _finish(journal, clock, pack, start, call)
++        _finish(journal, clock, pack, start, (call,))
+         pool = ForecastPool(
+             journal, clock, load_pack={pack.content_sha256(): pack}.get, minimum_ok=lambda: 1
+         )
+@@ -298,3 +337,49 @@
+             assert isinstance(record, PoolRecord)
+             assert record.pool.ok_voters == 1
+             assert record.pool.quorum_met
++
++
++def test_recovered_receipt_keeps_predictions_but_excludes_only_unproved_voter(
++    tmp_path: Path,
++) -> None:
++    pack = packs.evidence_pack()
++    clock = ManualClock(packs.AS_OF_MS * NS_PER_MS + _OPEN_DELAY_S * NS_PER_S)
++    other = ProviderId.CODEX_CLI
++    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
++        snapshots(journal, clock, pack, old.MODEL)
++        start = _start(journal, clock, pack, (_PROVIDER, other))
++        healthy_route = ForecastRoute(_PROVIDER, packs.ACCOUNT, old.MODEL, old.EMPTY_SHA, 1, 900)
++        recovering_route = ForecastRoute(other, packs.ACCOUNT, CODEX_MODEL, old.OTHER_SHA, 1, 900)
++        healthy = _dispatch(journal, clock, pack, start, healthy_route)
++        missing = _dispatch(journal, clock, pack, start, recovering_route, timing_available=False)
++        debit = missing.record
++        assert isinstance(debit, AiDispatchRecordV3)
++        assert debit.dispatched.exchange_ms is None
++        good = _append_result(journal, clock, pack, healthy, 0, _ROLLBACK_RECEIPT_MS)
++        recovered = _append_result(journal, clock, pack, missing, 0, _ROLLBACK_RECEIPT_MS)
++        call = recovered.record
++        assert isinstance(call, AiCallRecordV3)
++        assert call.received.exchange_ms is not None
++
++        _finish(journal, clock, pack, start, (good, recovered))
++        prefix = journal.replay()
++        load_pack = {pack.content_sha256(): pack}.get
++        kept = _predictions(_cycle(prefix, packs.CYCLE, load_pack))
++        assert {row.provider for row, _ in kept} == {_PROVIDER}
++        original_ids = {
++            entry.record.prediction_id
++            for entry in prefix
++            if isinstance(entry.record, PredictionRecord) and entry.record.provider is other
++        }
++        assert len(original_ids) == len(pack.symbol_names())
++
++        pool = ForecastPool(journal, clock, load_pack=load_pack, minimum_ok=lambda: 1)
++        result = pool.persist(packs.CYCLE)
++        assert result.reason is None
++        assert len(result.record_hashes) == len(pack.symbol_names()) * len(_HORIZONS_S)
++        assert journal.replay()[: len(prefix)] == prefix
++        for entry in journal.replay()[len(prefix) :]:
++            row = entry.record
++            assert isinstance(row, PoolRecord)
++            assert row.pool.ok_voters == 1
++            assert row.pool.quorum_met

@@ -1,0 +1,70 @@
+{
+  "kind": "P17_P7_RELEASED_TEST_ONLY_TEN_SITES_SIX_FILES",
+  "baseline_head": "3d1c1e977d4111a9dc78a910ed5ee95b3aa513a8",
+  "before_sha256": {
+    "tests/unit/domain/test_brain_records_installation.py": "83950d1a07b4bbe014a652e1ce544ec004d6e1df33ef5ff6abd1a08a3bfd005b",
+    "tests/unit/brain/test_record_v2.py": "91e92c22c667edd6b57f5221d864d9ea7e9a705e583aecbadd557ced6ec94295",
+    "tests/unit/brain/test_canary_verdict_journal.py": "1001a53f5a0fe44ddb5266079d8bec1c6fca3ba0dc08a50e3e388e0c9124a00c",
+    "tests/unit/service/test_brain_installation_refresh.py": "612421883e1a2f71a0b0f48bb230195966d93d3437cb6a23c622e965fb2d42de",
+    "tests/unit/brain/test_runner.py": "bea0248140538019208226572dad3c37ef567ed8725f53acae8c07a71188d24d",
+    "tests/unit/brain/test_account_properties.py": "4a4e8d2045f99d9c3329cccb6544f8ce1f89da9cdcdfa4dab546ca26e983c86a"
+  },
+  "after_sha256": {
+    "tests/unit/domain/test_brain_records_installation.py": "358343ace4e16d45e733c556ca425d586c517f4941441a6ee353b941f4b9c71a",
+    "tests/unit/brain/test_record_v2.py": "d891a4f79ac0bd3533a3e9d6c5392d1350249d5c07d89a6d1cb75ed61bca6c1b",
+    "tests/unit/brain/test_canary_verdict_journal.py": "5fc40f9fb4f9780cb6c946e8a703738a88f49993a8f859b96d01495ad64b6bc9",
+    "tests/unit/service/test_brain_installation_refresh.py": "c8ad94f41deccedff53b2218cde7b2a0d9ffb5130795c969d32b7e846b631ac3",
+    "tests/unit/brain/test_runner.py": "93eea1c65b8a1ac2ce9de03efdecc45d2056d777fdd93ac2fb215ab8483c6b2f",
+    "tests/unit/brain/test_account_properties.py": "ca232c49d61707f380c393ee3c199c96ec2f2c89c08f46fed008b281cb8c208b"
+  },
+  "patch": "p7-ten-sites-type-repair.patch",
+  "patch_sha256": "180bc9cc40d20a75f0d0a1350a68bdc6715c81a976bf1627d1acab49e5bbc84d",
+  "contract_sha256": {
+    "src/trader_domain/brain_records.py": "1c0125d2c5961189022172aa8dc8646c8c54984332d1df6d819cb3ff97858e47",
+    "src/trader_domain/brain_wire.py": "a66a20b9a5db5cad1b5a2fb35d14113036365753113eea9f5fc2255e57839d87",
+    "src/trader/agent/brain/budget.py": "15e66d9441d3c0eecadcad3007a7e2c295b91fbe5559c94112bc8908db485e2e",
+    "src/trader_harness/supervisor/runner.py": "a25a6d03b9c36f7e582f11ff83417cbeb06f5e1bca1ba19a8f7a67df8d7b6782"
+  },
+  "actual_contracts": {
+    "RECORD_READER_REVISION": 10,
+    "CallPort.execute_request": "BrainCallRequest | ManagementCallRequest (NativeBrainRequest)",
+    "Budget.reserve_return": "AiDispatchRecord | AiDispatchRecordV2 (NativeAiDispatch)"
+  },
+  "scope_sites": [
+    "installation reader revision literal",
+    "v2 reader revision literal",
+    "canary reader revision literal",
+    "reserve_then_lose return annotation",
+    "FakePort request/calls annotations",
+    "ResultDataPort request/calls annotations",
+    "CorruptPort.execute request annotation",
+    "FailingPort.execute request annotation",
+    "SlowPort.execute request annotation",
+    "WaitingPort.execute request annotation"
+  ],
+  "static": {
+    "compile6": "PASS",
+    "ruff6": "PASS",
+    "format6": "PASS",
+    "diff_check": "PASS",
+    "mypy_initial_six": {
+      "exit": 1,
+      "errors": 4,
+      "files": 1,
+      "cause": "Four dependent FakePort execute overrides remained narrower than original NativeBrainRequest"
+    },
+    "mypy_repair_one": {
+      "path": "tests/unit/brain/test_runner.py",
+      "exit": 0,
+      "checked_files": 1
+    },
+    "unaffected_other_five": "Reused original six-file mypy results; files unchanged after that check",
+    "combined_affected_scope": "No outstanding mypy errors across six files"
+  },
+  "body_oracle_preservation": "AST identical after erasing imports/type annotations and normalizing ONLY the three explicit reader revision expectations9->10; all bodies/goldens/checks/negative oracles retained",
+  "runtime_tests": "UNRUN",
+  "Linux_Docker_SSH_jobs": 0,
+  "git_stage_commit_sync": "NOT_PERFORMED",
+  "frozen_DCE": "UNCHANGED_NO_ACCESS_OR_MUTATION",
+  "new_publisher_cast_ignore": "NONE"
+}

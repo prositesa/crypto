@@ -1,0 +1,113 @@
+{
+  "base": "7bfe8956cba75ce4e079783b8be42ec766925cb2",
+  "selector_supplier": "0ad56a84e96f7b52546784e3e474807d324bc9e1",
+  "source_patch_sha256": "eef61ae88b802d9806a78fb433ecaaeb87d3019469593d6f505a6fe9bc8edba3",
+  "source_patch_bytes": 28174,
+  "paths": {
+    "scripts/linux_trade_portal_control.py": {
+      "before_sha256": "cce09dd9d96ffd57f9578ac98523e621919f41aebf8775b9ac36e7c4d1f1fdc0",
+      "after_sha256": "96d845e47b245d545304df8e4df0079d071a96cdc48cff9f584e8bd50a4dbdcf",
+      "bytes": 75533
+    },
+    "src/trader/agent/brain/cycle.py": {
+      "before_sha256": "12a463bab16d6d784cd5eded54d34ac16a6e4f321ccbdd0b09bda9766a9e033e",
+      "after_sha256": "948b6f2611a970f0eec12c347c2f4b161d98873f0ec21b48beb98aed54f29fdf",
+      "bytes": 51080
+    },
+    "src/trader/agent/brain/discussion_engine.py": {
+      "before_sha256": "7bf16c6a236fdc8c5423ba60ba508e8ef18afe23bab6d9af850d49a4f7d699bc",
+      "after_sha256": "f0acb5dd477bd68e51efb8e92b1277342e2315d6c1d61246b89fed41a82010b0",
+      "bytes": 61799
+    },
+    "src/trader/agent/brain/ensemble_modes.py": {
+      "before_sha256": null,
+      "after_sha256": "751aede4b50d920d2ceeb7f8a4436b5c932f6a9d78728b6c81fbead1f263da37",
+      "bytes": 5454
+    },
+    "src/trader/agent/brain/routing.py": {
+      "before_sha256": "fef5ba6e89127b3dcfc80e06381851120ffeb57b821491534127c15aaeac7cfb",
+      "after_sha256": "84621afc0203cd259c73c5d32dba129f795ded3a4d3c1cc6b01029680899a243",
+      "bytes": 4080
+    },
+    "src/trader/sys/service/brain_cycle.py": {
+      "before_sha256": "023a27834d60c35e3ff7dc2b6ad50333615d33ab3e2dbe4f4a8e51c68eb6d21c",
+      "after_sha256": "3060450b579192e2d2b82c8814f5609ceea98bee4cb43e2f730f740cc4b18149",
+      "bytes": 16005
+    },
+    "src/trader_domain/brain_records.py": {
+      "before_sha256": "849936a934f1cc0b1bf242afabc3a09f37feedf688383361c88e19d26d33df00",
+      "after_sha256": "b7102027dbb2954296fc683ccc5d4f365653b1f1c6221fd770653b49a9ed16e9",
+      "bytes": 141030
+    }
+  },
+  "scope": "cache-only source package, no live adoption",
+  "tests_source": "Original P9 5-test file has absent P7 production-world helpers and requires sanctioned actual fixture adapter.",
+  "single_runtime_dependency": "P9 Runtime owner retains post-Charter existing queued scope and compares actual activation/generation/role model before debit.",
+  "static": {
+    "exact_temp_apply": true,
+    "compiled": true,
+    "reports": {
+      "ruff": {
+        "code": 0,
+        "stdout": "All checks passed!\n",
+        "stderr": ""
+      },
+      "format": {
+        "code": 0,
+        "stdout": "7 files already formatted\n",
+        "stderr": ""
+      },
+      "mypy": {
+        "code": 0,
+        "stdout": "Success: no issues found in 7 source files\r\n",
+        "stderr": ""
+      }
+    },
+    "first_static_errors": {
+      "ruff": {
+        "code": 1,
+        "stdout": "undefined-name: Undefined name `_ROLES`\n   --> src\\trader\\agent\\brain\\discussion_engine.py:318:75\n    |\n316 |         if facts.episode_id != episode_id:\n317 |             continue\n318 |         if facts.purpose is not CallPurpose.DECISION or facts.role not in _ROLES:\n    |                                                                           ^^^^^^\n319 |             raise DiscussionRefusedError(\"DISCUSSION_FOREIGN_RECORD\")\n320 |         if isinstance(row, (AiDispatchRecord, AiDispatchRecordV3)):\n    |\n\nFound 1 error.\n",
+        "stderr": ""
+      },
+      "format": {
+        "code": 0,
+        "stdout": "7 files already formatted\n",
+        "stderr": ""
+      },
+      "mypy": {
+        "code": 1,
+        "stdout": "src\\trader\\agent\\brain\\discussion_engine.py:318: error: Name \"_ROLES\" is not defined  [name-defined]\r\nFound 1 error in 1 file (checked 7 source files)\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  "runtime_qualification": false,
+  "test_source_reference": {
+    "path": "tests/unit/brain/test_ensemble_modes.py",
+    "sha256": "4334b9f72b7ec33446e5b827149102a9fc4e999c5673dbf68c73ade42c779ec6",
+    "bytes": 14805,
+    "ported": false,
+    "runtime": false,
+    "missing_fixture_modules": [
+      "tests/unit/brain/test_candidate_discussion_production.py",
+      "tests/unit/brain/test_hb1_actual_producers.py",
+      "tests/unit/brain/test_hb1_final_fallback.py"
+    ],
+    "case_five_adapter": "Keep original canary-withdrawal purpose through an accepted HUMAN CYCLE_SET using actual P7 mutable setting; preserve P9 test unchanged for upstream."
+  },
+  "single_scope_api": {
+    "module": "trader_domain.brain_records",
+    "name": "OriginalSingleScopeV1",
+    "fields": [
+      "provider_id: ProviderId",
+      "account_id: AccountId",
+      "activation_sha256: Sha256Hex",
+      "context_generation: strict integer 1..MAX_INT64",
+      "forecast_model_id: ModelId",
+      "role_models: tuple[tuple[Role, ModelId], ...] sorted unique role"
+    ],
+    "model_for": "model_for(role: Role) -> str | None",
+    "storage": "CycleStartedRecordV3.original_single_scope, EpisodeOpenedRecord.original_single_scope; omitted when None",
+    "mode": "CycleStartedRecordV3/EpisodeOpenedRecord/DecisionRecordV3.original_ensemble_mode; omitted when None"
+  }
+}

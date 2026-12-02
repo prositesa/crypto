@@ -1,0 +1,35 @@
+{
+ "label": "DIAG-P15-RUNTIME-XB-20261202",
+ "diagnostic_only": true,
+ "qualified": false,
+ "terminal": true,
+ "exit": 1,
+ "actual_pytest": {
+  "passed": 23,
+  "failed": 12
+ },
+ "source_head": "fd7725a975bdc5b2336bd8b4a7112ceae0d2e0e9",
+ "source_unchanged": true,
+ "container_query_argv": [
+  "docker",
+  "ps",
+  "-a",
+  "--filter",
+  "label=trader.linux-gate.label=DIAG-P15-RUNTIME-XB-20261202",
+  "--format",
+  "{{json .}}"
+ ],
+ "owned_containers": [],
+ "owned_container_cleanup_verified": true,
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P15-RUNTIME-XB-20261202.zip",
+ "archive_sha256": "db0a7fbd560f7663dbcdf4019ff02e2cf1f894e62db6cf28bdc7548aa24ec46c",
+ "archive_verified_by_official_helper": true,
+ "frozen_worktree_created": false,
+ "development_worktree_retained": true,
+ "scope": [
+  "tests/unit/learn/test_retune_runtime.py",
+  "tests/unit/lab/test_retune.py",
+  "tests/unit/store/test_lab_result_document.py",
+  "tests/unit/learn/runtime/test_retune_intake.py"
+ ]
+}

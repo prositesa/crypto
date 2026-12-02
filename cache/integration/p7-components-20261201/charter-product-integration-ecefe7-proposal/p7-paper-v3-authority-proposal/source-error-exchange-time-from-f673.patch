@@ -1,0 +1,27 @@
+--- a/src/trader/sys/service/paper_brain_authority.py
++++ b/src/trader/sys/service/paper_brain_authority.py
+@@ -11,6 +11,7 @@
+ from typing import TYPE_CHECKING, Literal
+ 
+ from trader.agent.brain.pool import original_call_plan
++from trader.sys.service.brain_admin import SettingsRefusedError
+ from trader_domain.brain_catalog import ProviderId, Role
+ from trader_domain.brain_ensemble import (
+     DecisionSource,
+@@ -490,7 +491,7 @@
+             return None
+         try:
+             return read()
+-        except (OSError, ValueError) as error:
++        except (OSError, ValueError, SettingsRefusedError) as error:
+             raise BrainAuthorityUnavailableError(
+                 "BRAIN_CURRENT_PAPER_ORIGIN_UNAVAILABLE"
+             ) from error
+@@ -542,7 +543,6 @@
+             or opened.opened.exchange_ms is None
+             or decision.published.exchange_ms is None
+             or final.received.exchange_ms > plan.original_deadline.deadline_exch_ms
+-            or final.result.received_utc_ns > final.deadline_utc_ns
+         ):
+             raise BrainAuthorityUnavailableError("BRAIN_PAPER_ORIGINAL_STATEMENT_REQUIRED")
+         return (

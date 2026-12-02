@@ -1,0 +1,218 @@
+{
+  "format": 1,
+  "status": "BUILT_STATIC_PASS_FUNCTIONAL_LINUX_NATIVE_UNRUN_UNQUALIFIED",
+  "base": "33b0f01af0728fb808c5c91f1788b85887aca1df",
+  "branch": "codex/p9-native-result-clock-33b0",
+  "worktree": "C:/Users/NSDAA/CRYPTO/.cache/p9-native-result-clock-33b0",
+  "source": "aee75f29e159d28173bb69dae61c09e6933069e6",
+  "tree": "ed81581749bdd7c37b3e926d4203f129cef3aceb",
+  "source_pushed": true,
+  "claim": "c109a120c060b184d76a42b35c5367d6b4b03d4e",
+  "before": {
+    "pin": "9a38ef71326dcdd4f6029a6667a5d6fcac689a55",
+    "tree": "0ede05ce6fc125d0ae75df8a7e4c500b69efdfe9",
+    "product": "EXACT33b",
+    "new_control": "tests/unit/brain/test_attest_clock_domains.py",
+    "sha256": "8e2d9e32e25fb920a8dc231fe81aa0fe557596926fea48b4ab02d6ad69c542d0",
+    "nodes": 5,
+    "cases": 8,
+    "runtime": "UNRUN, no measured Linux result claimed",
+    "label": "Realclient/socketpair/SCM_RIGHTS/sealedFD code with explicitly synthetic trustedpeer/UID inputs; no actual uid1120/native/provider/Root/financial proof"
+  },
+  "two_file_source": {
+    "pin": "8ca801f739d3890200b8fb907f71931b1a422fe8",
+    "tree": "0311a96e01369ffc5b4445407715dd829ca2df32",
+    "immutable_in_successor": true,
+    "defect": "helper_client.now returns actualMONO; HelperExecution.execute records MONOstart/end; formernormalizer labels nativeMONO as UTC and subtracts it from callerUTC",
+    "actual_constructor": "AttestCallClient(context,clock,endpoint/frame/cancel) already retains SAME self._clock; constructor unchanged. execute captures ClockBracketRead MONO/UTC/MONO beforeIPC; private_exchange carries operation_start to sole productionnormalizer caller.",
+    "api": "result_from_output(...,clock,*,executed_metadata=None,operation_start:ClockBracketRead|None=None)",
+    "clock_contract": "BRAINoperation startedUTC=start.hostUTC; receivedUTC=actual samecaller receiver.hostUTC. latency=(receiver.monotonic_after−start.monotonic_before)//NS_PER_MS includes clockreadbrackets andIPC, not native CLI duration. No simultaneous-read claim.",
+    "native_contract": "Raw CallOutputMONOend>=start remains in decoder andnormalizer. No caller/native absolute or duration comparison across unproven namespaces; native interval not used as callerUTC.",
+    "unknown": "Missing actualstart, reversedcaller bracket/mono, or receiptUTC belowcapturedcallerstart raises existingHOLD/error. No timestampactor/clamp/projection/SystemClock2/newauthorityDTO.",
+    "probe": "STATUS/VERSION skip addedclockcapture andreturn originalProbeOutput bytes; ordinaryPROBE uses actualBRAINobservation.",
+    "scope": "OnlyAttestCallClient.execute/_exchange andresult_from_output ASTchange; constructor/FaultClient/peer/UID/schema/digest/codec/ProbeOutput/runner/Core/wire/profile/native/P8render unchanged. Existingnormalizer atomicboundary styleNoqaC901/PLR0912 only, no type/behavior/error waiver."
+  },
+  "fixture_successor": {
+    "pin": "aee75f29e159d28173bb69dae61c09e6933069e6",
+    "source_files": "EXACT8ca",
+    "before_control": "EXACT9a",
+    "paths": [
+      "tests/unit/brain/test_attest_result.py",
+      "tests/unit/brain/test_work_native_codec.py"
+    ],
+    "helper": "operation_clock(): existingManualClock(STARTED_NS), actualMONO/UTC/MONO reads BEFOREexistingdeclared4sadvance; no UTCread fromnativeoutput/end",
+    "calls": "All8oldnormalizer+4WORK directcalls passactualstart. Sole intentionalmissingstartnegative remains. Actualproductioncaller passesstart.",
+    "preserved": "AlloriginalassertASTbodies, output()rawfactory andWORKframe()ASTexact, hashes/IDs/nonces/schema/metadata/negativeintents unchanged. Oldinvalidcrossaxis UTC<NativeEnd oracle now actualcallerUTCrollback beloworiginalcapturedstart.",
+    "separate_owner": "test_attest_transport.py117 Port annotation belongs siblinglocalporthelper, NOTedited here."
+  },
+  "callers": [
+    {
+      "path": "src/trader_harness/supervisor/attest_client.py",
+      "line": 906,
+      "actual_start_kw": true,
+      "missing_reason": null
+    },
+    {
+      "path": "tests/unit/brain/test_attest_clock_domains.py",
+      "line": 260,
+      "actual_start_kw": false,
+      "missing_reason": "explicit NEWmissing-start HOLD negative"
+    },
+    {
+      "path": "tests/unit/brain/test_attest_result.py",
+      "line": 65,
+      "actual_start_kw": true,
+      "missing_reason": null
+    },
+    {
+      "path": "tests/unit/brain/test_attest_result.py",
+      "line": 100,
+      "actual_start_kw": true,
+      "missing_reason": null
+    },
+    {
+      "path": "tests/unit/brain/test_attest_result.py",
+      "line": 123,
+      "actual_start_kw": true,
+      "missing_reason": null
+    },
+    {
+      "path": "tests/unit/brain/test_attest_result.py",
+      "line": 147,
+      "actual_start_kw": true,
+      "missing_reason": null
+    },
+    {
+      "path": "tests/unit/brain/test_attest_result.py",
+      "line": 84,
+      "actual_start_kw": true,
+      "missing_reason": null
+    },
+    {
+      "path": "tests/unit/brain/test_attest_result.py",
+      "line": 164,
+      "actual_start_kw": true,
+      "missing_reason": null
+    },
+    {
+      "path": "tests/unit/brain/test_attest_result.py",
+      "line": 175,
+      "actual_start_kw": true,
+      "missing_reason": null
+    },
+    {
+      "path": "tests/unit/brain/test_attest_result.py",
+      "line": 189,
+      "actual_start_kw": true,
+      "missing_reason": null
+    },
+    {
+      "path": "tests/unit/brain/test_work_native_codec.py",
+      "line": 220,
+      "actual_start_kw": true,
+      "missing_reason": null
+    },
+    {
+      "path": "tests/unit/brain/test_work_native_codec.py",
+      "line": 252,
+      "actual_start_kw": true,
+      "missing_reason": null
+    },
+    {
+      "path": "tests/unit/brain/test_work_native_codec.py",
+      "line": 254,
+      "actual_start_kw": true,
+      "missing_reason": null
+    },
+    {
+      "path": "tests/unit/brain/test_work_native_codec.py",
+      "line": 272,
+      "actual_start_kw": true,
+      "missing_reason": null
+    }
+  ],
+  "static": {
+    "before": "compile/Ruff/format/strictnormal1PASS45581",
+    "source": "compile/Ruff/format/strictnormal3PASS9375",
+    "fixture": "compile/Ruff/format/strictnormal2PASS58112",
+    "combined": "compile/Ruff(no-cache)/format/strictmypy --strict --follow-imports=normal --no-incremental PASS5 session6889terminal0",
+    "tests_runtime": "UNRUN; no Windowsproduct execution/pytest/Linux/native/SSH/paid/signin/job launched"
+  },
+  "affected_selector_proposal": [
+    "tests/unit/brain/test_attest_clock_domains.py",
+    "tests/unit/brain/test_attest_result.py",
+    "tests/unit/brain/test_work_native_codec.py",
+    "tests/unit/brain/test_attest_transport.py",
+    "tests/unit/brain/test_attest_client.py",
+    "tests/unit/brain/test_runner.py"
+  ],
+  "remaining_clock_limits": [
+    "ActualUTCrollback across BRAIN operation staysHOLD under genuine end-before-start chronology; no alternate UTC actor inferred",
+    "OuterRunner UTCstep checks and CoreBudget._now/_ledger/ordinary wallstep chronology are unchanged; no fix or acceptance for3a",
+    "This change supplies no native/current time-domain identity proof and makes no cross-namespace MONO comparisons",
+    "No wire/schema/profile/UID/grant/newqueue/Source39ca mixing, no P8localrender sibling edits",
+    "SAME Root integrated review/officialqualification required; no helper C0/source/native/financial/phaseGREEN"
+  ],
+  "review": "Root SAME integrated review only",
+  "sync_before_write": [
+    "initial73530LOCK_HELD preserved",
+    "claim75073LOCK_HELD preserved",
+    "fixtureclaim/source93879LOCK_HELD preserved"
+  ],
+  "sync_final": "attempt follows sealedpacket; cacheUNPUBLISHED untilverified; terminalsidecarseparate",
+  "patches": {
+    "full": {
+      "name": "full-aee7.patch",
+      "bytes": 34142,
+      "sha256": "045070443b02701716d1f54f42635f2cf6a759315d8c87941c664e42a0cbf2c9"
+    },
+    "source": {
+      "name": "source-aee7.patch",
+      "bytes": 7859,
+      "sha256": "4553b8a11d7e41a6df480fb3ecbd4905f8f01a268453f1c543e143831843670d"
+    },
+    "fixture": {
+      "name": "fixture-aee7.patch",
+      "bytes": 9759,
+      "sha256": "df202228c2bd7d9dc176a9cd672d04844f103ffa6b195fe35fc4b01711e6a1e6"
+    }
+  },
+  "changed": [
+    {
+      "path": "docs/HANDOFF.md",
+      "bytes": 90609,
+      "sha256": "06bd471193d603868f6efe0c7fe63239469857b9134ee2c0a53814e904d7b8d3",
+      "git_blob": "e58eca2bd237e429686387203813290d607c6c1e"
+    },
+    {
+      "path": "src/trader_harness/supervisor/attest_client.py",
+      "bytes": 36746,
+      "sha256": "73942a5f192ea91f77be47809450eb31ba30fd49151869357d05e9d3c60e4003",
+      "git_blob": "cbf88492aec23ecdf53aff928d098b5179e3047b"
+    },
+    {
+      "path": "src/trader_harness/supervisor/attest_result.py",
+      "bytes": 11127,
+      "sha256": "b7af5e9b9cf86cb58a7044b8dd9d598bcb4c8376790868370a67428668e4cdc0",
+      "git_blob": "2f6d13ee5b1ac10c644c4a0a2931609b803ed79a"
+    },
+    {
+      "path": "tests/unit/brain/test_attest_clock_domains.py",
+      "bytes": 10567,
+      "sha256": "8e2d9e32e25fb920a8dc231fe81aa0fe557596926fea48b4ab02d6ad69c542d0",
+      "git_blob": "2621b190c5a3d07f95991f134bd719439684f58c"
+    },
+    {
+      "path": "tests/unit/brain/test_attest_result.py",
+      "bytes": 7978,
+      "sha256": "31f5bee0ec705aff5c3b62b8a841d3d4644950e2775119d4820f963d51deef61",
+      "git_blob": "e1d2a84a228fb8d17268a4ca99db3246c27e3f3d"
+    },
+    {
+      "path": "tests/unit/brain/test_work_native_codec.py",
+      "bytes": 16974,
+      "sha256": "741c85372209c48c14a2f0a1715d507c5aeacd713562425356aa88e88f9fa6ca",
+      "git_blob": "20aa8e186aecd8a0dd3b518bf89ee1109be869fe"
+    }
+  ]
+}

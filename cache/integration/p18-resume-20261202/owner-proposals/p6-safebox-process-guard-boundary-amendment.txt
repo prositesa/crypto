@@ -1,0 +1,33 @@
+P18-FN18-SAFEBOX-FIXED-PROCESS-GUARD-20261202
+OFFER ONLY: P6 accepted this bounded amendment for review, not adoption. No tracked file was edited. The original guard 339 and pins 897 offers remain byte-for-byte unchanged.
+
+Measured source conflict
+P6 locator C:/Users/NSDAA/.codex/worktrees/e4de/CRYPTO/.cache/p6-after-9174-01a23026 was inspected at HEAD 4c75e84196bd74f1d75e2e1f2014fab8ab59816f. During read-only apply checks it advanced to 994965f09655a9ee4dff3dd381f8c275c4733f70. The relevant frozen boundary bytes remain sha256 1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13.
+The actual frozen boundary 55-57 excludes ctypes deliberately. Its original AST import admission denies the new SafeBox process_guard direct ctypes import. SafeBox bootstrap._native_process and attestd.require_identity already check real UID/groups/NNP/caps but have no prctl binding. Original Root supervisor._child_exec 927-928 sets umask/core before execve 953; Root harden_root 1913 uses ctypes.prctl only in Root. Those calls cannot establish post-exec target dumpability. FN18 in p17-design/PLAN.md 1312-1322 requires PR_SET_DUMPABLE0, RLIMIT_CORE0, umask077 and retains no-new-privs.
+
+Exact bounded amendment offered to TW2 / REACH_AROUND
+Permit only a direct import of ctypes by src/trader_safebox/process_guard.py for guard_process(), a zero-argument operation on the current Linux process. Do not add ctypes to STDLIB or THIRD_PARTY; every other SafeBox module still refuses ctypes. Preserve Core/trader imports, arbitrary native imports, cffi and dynamic import rejection. No dynamic imports, callback/address/native-symbol/library/number/options parameters, generic syscall API, module mutation or runtime bypass.
+The sole fixed native binding is ctypes.CDLL(None, use_errno=True).prctl with c_int result and (c_int,c_ulong,c_ulong,c_ulong,c_ulong) arguments. Call only (38,1,0,0,0)==0 then (39,0,0,0,0)==1 then (4,0,0,0,0)==0 then (3,0,0,0,0)==0. These establish and verify NNP1 and dumpable0. Use the original stdlib os.umask077 and resource.set/getrlimit(RLIMIT_CORE,(0,0)) pattern. No new wait, deadline, child or lock.
+Invoke inside each original native identity leaf after actual UID/resgid/groups/NNP/caps admission and before bootstrap fstat/adopt/key intake or attestd release/listener work. Preserve native identities/capabilities, FD custody/cleanup, fixed visible refusal and exit78. This is source review of a fixed capability, not a new own-code/hash/origin/AST-shape fence.
+
+Exact boundary delta
+p6-safebox-process-guard-boundary.patch changes only tests/safebox/frozen/test_boundary.py: preserve global STDLIB; extract the existing import admission to _allowed_import(path,name); permit name==ctypes only for PACKAGE_DIR/process_guard.py; keep original real package AST scan and fresh isolated runtime closure. It also compiles the existing embedded closure child before its original subprocess.run.
+p6-safebox-process-guard-boundary-pins.patch updates only that INVARIANT row's digest in the original MANIFEST. Its kind remains INVARIANT. No IMAGE, launcher, seccomp, package lock, Core import or global fixture change. Both patches are proposals, not authority to weaken an installed/current frozen suite. They require owner acceptance/composition with the canonical FN18 amendment before adoption.
+
+Paired semantic controls offered, not run
+The boundary delta grants direct ctypes at the fixed leaf and proves it is absent from global STDLIB; denies ctypes for every other actual SafeBox module and near-path alternatives; denies ctypes.util, _ctypes, cffi, Core/trader roots and both existing dynamic-import forms even at the guard leaf. These exercise ordinary boundary capability decisions rather than asserting product source hashes or an exact product AST.
+Retain original real SafeBox closure tests. Retain guard 339's owned Linux-child actual exec/guard controls, omitted target-guard causal control and 13 failure cases; no irreversible protection runs in pytest host. All embedded child source must compile before bounded dispatch. Reuse FUNCTIONAL_JOURNAL_WAIT_MS, no guessed timeout. None has been executed here. Official x86 and real post-exec UID 1010/1120 observations remain required; source-only 1000 helper controls cannot qualify installed targets or key/listener readiness.
+
+Why narrower existing routes do not meet FN18
+CPython 3.14 POSIX exposes no prctl wrapper; checked upstream posixmodule.c and os documentation. os.umask/resource alone do not set dumpable or provide its ptrace protection. NNP is inherited through exec, dumpability is reset by ordinary exec; repeating Root/launcher setup is insufficient. A subprocess executes its own prctl, not the parent's. Importing Core, using cryptography/cffi to reach arbitrary libc, dynamic import, or a second launcher violates existing boundaries. A fixed native extension inside trader_safebox would avoid ctypes and could expose only guard_process(), but the original builder produces a pure py3-none-any wheel; a compiled artifact needs architecture/ABI-specific build/packaging/install/pins and owner IMAGE work. It is a valid alternative requiring that broader owner scope, not an available approved bridge. Execute-only interpreter permissions also require an IMAGE/policy change and do not supply this target's fixed verification API.
+
+Verification performed
+Candidate Python compile and Ruff check/format only, with byte-mode stdin preserving LF on Windows. No product import, tests, Linux/SSH/native syscall, child experiment, credentials or protected files. Exact apply checks use cache-owned temporary Git indexes only; no owner worktree writes. See paired applychecks JSON for declared 2357, port 763 and receiver 994 results. Original 339/897 patch digests are preserved.
+
+Primary contracts checked
+https://raw.githubusercontent.com/python/cpython/3.14/Modules/posixmodule.c
+https://docs.python.org/3.14/library/os.html
+https://raw.githubusercontent.com/torvalds/linux/v5.6/fs/exec.c (setup_new_exec 1290-1295)
+https://raw.githubusercontent.com/torvalds/linux/master/include/uapi/linux/prctl.h
+https://docs.kernel.org/userspace-api/no_new_privs.html
+https://man7.org/linux/man-pages/man2/PR_SET_DUMPABLE.2const.html

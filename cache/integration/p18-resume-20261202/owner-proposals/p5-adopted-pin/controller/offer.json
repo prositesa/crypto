@@ -1,0 +1,74 @@
+{
+  "status": "CACHEONLY_INITIAL_OFFER_UNRUN_NOT_ACCEPTANCE",
+  "intended_source_base_head": "e199dded0e72aad916f06f385be56e06e77ebf3d",
+  "paths": [
+    {
+      "path": "tests/unit/scaffold/test_p18_pregate_adoption_controller.py",
+      "sha256": "3fad9bf9597201a718684e5f1554cd3ba0a8c3a2203a3abf2e7e37f8639331c7",
+      "bytes": 2526
+    },
+    {
+      "path": "tests/fixtures/p18_workflow_pins/pregate.py.txt",
+      "sha256": "dcbc35a48f15b06c51831888918843eca70dac2f4dac4ed5477f81cb2dc5ef6b",
+      "bytes": 59065
+    },
+    {
+      "path": "tests/fixtures/p18_workflow_pins/p5_adopted_pin_controls.py.txt",
+      "sha256": "f37df4ca9f8cabd79ba6dfad83d4229cfb80d80604ad02df87b9a623c9004421",
+      "bytes": 6326
+    },
+    {
+      "path": "tests/fixtures/p18_workflow_pins/public-git.pack",
+      "sha256": "0b0046f8c5af2573b69f1f722bbebcd4abed49f45cfff78ed944f5bb8136cbca",
+      "bytes": 627438
+    },
+    {
+      "path": "tests/fixtures/p18_workflow_pins/source.json",
+      "sha256": "2b6d68779e623e4d18e769eaa2b0221866cb67ebc7d69da83c41a588cd16649d",
+      "bytes": 17724
+    }
+  ],
+  "static": {
+    "compile": "GREEN controller and both exact .py.txt sources; no imports/execution",
+    "ruff_check": "GREEN controller with intended tests/unit/scaffold filename and actual fresh-main pyproject.toml",
+    "ruff_format": "GREEN controller",
+    "source_config_import_checks": [
+      {
+        "path": "pyproject.toml",
+        "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+        "matches_committed_head": true
+      },
+      {
+        "path": "tests/support/journal_wait.py",
+        "sha256": "411aca1541dcdc15a752a8301eb4e72a28b034f5d3cc428d4bdf3d2df7edc820",
+        "matches_committed_head": true
+      },
+      {
+        "path": "tests/unit/scaffold/test_hypothesis.py",
+        "sha256": "a1d9e9d921d4ad5c19c31a0efa5909ce8dd753c57ec2b7ba33e698d33004b4ea",
+        "matches_committed_head": true
+      }
+    ]
+  },
+  "controller_contract": {
+    "test_nodes": 1,
+    "subprocess_owner": "Existing tests.unit.scaffold.test_hypothesis.run_bounded",
+    "wait": "FUNCTIONAL_JOURNAL_WAIT_MS / 1000; existing90s value, no new budget",
+    "children": [
+      "git init --bare --template=",
+      "git index-pack --stdin using borrowed open pack FD",
+      "python -I -B original controls with bare repository and exact subject paths"
+    ],
+    "head": "Actual public control base b8801cd439a21e760bb7e251aecea3eaeb9e7397",
+    "source_compile_before_first_launch": true,
+    "partial_git_fixture": "96 explicit full objects; no parent-history walk/unused sibling blobs/deltas/alternates; only original read pairs.",
+    "fixture_origin": "Single original P5 consumer records remain inside Git pack; portable source.json holds object IDs/types and read pairs, not another source-SHA ledger."
+  },
+  "scope_limits": [
+    "P12 must replace INITIAL subject fixture with ONE composed frozen workflow and update its metadata before official qualification.",
+    "Original controls f37 remain byte-identical.",
+    "No canonical workflow, mutable P12 candidate or tracked destination file was written.",
+    "No C0, controller, pytest, product tests, Docker, SSH, Linux/native or production execution; all UNRUN."
+  ],
+  "cleanup": "Owned Windows build-store CLEANUP_BLOCKED details remain only in parent canonical-cache scope.json, excluded from all proposed tracked fixtures."
+}

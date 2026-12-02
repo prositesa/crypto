@@ -1,0 +1,698 @@
+{
+  "modules": {
+    "trader": {
+      "blob": "bc496e2f30db54808e8dc62a7fe06d2c77888c7c",
+      "bytes": 301,
+      "exists": true,
+      "imports": [],
+      "mode": "100644",
+      "module": "trader",
+      "package": true,
+      "path": "src/trader/__init__.py",
+      "roles": [
+        "CORE_FIN"
+      ],
+      "same_blob_at_refs": [
+        "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c",
+        "430686dee35cdfd43c91d68d16bcd66185260205",
+        "98e835f9de99ff358140b2a854d12bd3367dda82"
+      ],
+      "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"
+    },
+    "trader.intel": {
+      "blob": "b48f4d1b488ae0a8d8fb8fa3fc67498553910950",
+      "bytes": 252,
+      "exists": true,
+      "imports": [],
+      "mode": "100644",
+      "module": "trader.intel",
+      "package": true,
+      "path": "src/trader/intel/__init__.py",
+      "roles": [
+        "CORE_FIN"
+      ],
+      "same_blob_at_refs": [
+        "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c",
+        "430686dee35cdfd43c91d68d16bcd66185260205",
+        "98e835f9de99ff358140b2a854d12bd3367dda82"
+      ],
+      "sha256": "b504338bd05628c9d8ea4c1467b639c07e46009f1c62183da140d6db851bab33"
+    },
+    "trader.intel.model_client": {
+      "blob": "81818e09149e1a0b5f5ed490f9c8f3771216c291",
+      "bytes": 14277,
+      "exists": true,
+      "imports": [
+        "trader.intel.news_sentiment",
+        "trader_domain.canonical_json",
+        "trader_domain.clock",
+        "trader_domain.news_sentiment"
+      ],
+      "mode": "100644",
+      "module": "trader.intel.model_client",
+      "package": false,
+      "path": "src/trader/intel/model_client.py",
+      "roles": [
+        "CORE_FIN"
+      ],
+      "same_blob_at_refs": [
+        "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c"
+      ],
+      "sha256": "c1e10e258a50752c2de451ec38139b2024eebde75043b1b62b6f54fff10b968a"
+    },
+    "trader.intel.news_sentiment": {
+      "blob": "829e082d2040b912a71a49b78c98296e92a0edbc",
+      "bytes": 17670,
+      "exists": true,
+      "imports": [
+        "trader_domain.brain_ids",
+        "trader_domain.canonical_json",
+        "trader_domain.clock",
+        "trader_domain.news_sentiment"
+      ],
+      "mode": "100644",
+      "module": "trader.intel.news_sentiment",
+      "package": false,
+      "path": "src/trader/intel/news_sentiment.py",
+      "roles": [
+        "CORE_FIN"
+      ],
+      "same_blob_at_refs": [
+        "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c",
+        "430686dee35cdfd43c91d68d16bcd66185260205",
+        "98e835f9de99ff358140b2a854d12bd3367dda82"
+      ],
+      "sha256": "bfadc5f27eb1310fabaecf265ec00c3e45d5f1880ab35fd116d4b64223e0ca3a"
+    },
+    "trader.sys": {
+      "blob": "241868a623e329c841b5358eb9beddd3105ee445",
+      "bytes": 314,
+      "exists": true,
+      "imports": [],
+      "mode": "100644",
+      "module": "trader.sys",
+      "package": true,
+      "path": "src/trader/sys/__init__.py",
+      "roles": [
+        "CORE_FIN"
+      ],
+      "same_blob_at_refs": [
+        "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c",
+        "430686dee35cdfd43c91d68d16bcd66185260205",
+        "98e835f9de99ff358140b2a854d12bd3367dda82"
+      ],
+      "sha256": "717181d992489901cec20b6f6e4ae9a220a76d3c04be41580be3c639cc502a82"
+    },
+    "trader.sys.service": {
+      "blob": "abb05fef30101a9de989eb9e71c973356d6eff38",
+      "bytes": 240,
+      "exists": true,
+      "imports": [],
+      "mode": "100644",
+      "module": "trader.sys.service",
+      "package": true,
+      "path": "src/trader/sys/service/__init__.py",
+      "roles": [
+        "CORE_FIN"
+      ],
+      "same_blob_at_refs": [
+        "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c",
+        "430686dee35cdfd43c91d68d16bcd66185260205",
+        "98e835f9de99ff358140b2a854d12bd3367dda82"
+      ],
+      "sha256": "16f876fe7463ead40900b5d06aadb9791cf44b260e1acdca6c30b62c7a1cd7d0"
+    },
+    "trader.sys.service.model_channel": {
+      "blob": "0804ef17f063a962c3a63379bbdd3b6e793f4383",
+      "bytes": 28644,
+      "exists": true,
+      "imports": [
+        "trader.intel.model_client",
+        "trader.intel.news_sentiment",
+        "trader_domain.canonical_json",
+        "trader_domain.clock",
+        "trader_domain.news_sentiment"
+      ],
+      "mode": "100644",
+      "module": "trader.sys.service.model_channel",
+      "package": false,
+      "path": "src/trader/sys/service/model_channel.py",
+      "roles": [
+        "CORE_FIN"
+      ],
+      "same_blob_at_refs": [
+        "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c"
+      ],
+      "sha256": "c1dc55f31c4476da18f9d747626c111f146278f72c560663ccab11e62064f5cf"
+    },
+    "trader_domain": {
+      "blob": "d9f61ef6e7b8b2872f8900f1f4831916b97fdfc4",
+      "bytes": 443,
+      "exists": true,
+      "imports": [],
+      "mode": "100644",
+      "module": "trader_domain",
+      "package": true,
+      "path": "src/trader_domain/__init__.py",
+      "roles": [
+        "CORE_FIN",
+        "LAB_FIN"
+      ],
+      "same_blob_at_refs": [
+        "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c",
+        "430686dee35cdfd43c91d68d16bcd66185260205",
+        "98e835f9de99ff358140b2a854d12bd3367dda82"
+      ],
+      "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"
+    },
+    "trader_domain.brain_catalog": {
+      "blob": "39b68d82dce7e6b61ad119015b9bdf3b28101c27",
+      "bytes": 20075,
+      "exists": true,
+      "imports": [],
+      "mode": "100644",
+      "module": "trader_domain.brain_catalog",
+      "package": false,
+      "path": "src/trader_domain/brain_catalog.py",
+      "roles": [
+        "CORE_FIN",
+        "LAB_FIN"
+      ],
+      "same_blob_at_refs": [
+        "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c",
+        "430686dee35cdfd43c91d68d16bcd66185260205",
+        "98e835f9de99ff358140b2a854d12bd3367dda82"
+      ],
+      "sha256": "5ab070cad3576af8d3b78b3dc0c219a4c21b6ca68c914584977f0fce68f4f661"
+    },
+    "trader_domain.brain_ids": {
+      "blob": "1bc4c8dec838f0aa80b643df434fe4e50588f625",
+      "bytes": 11176,
+      "exists": true,
+      "imports": [
+        "trader_domain.brain_catalog",
+        "trader_domain.canonical_json",
+        "trader_domain.exchange_models"
+      ],
+      "mode": "100644",
+      "module": "trader_domain.brain_ids",
+      "package": false,
+      "path": "src/trader_domain/brain_ids.py",
+      "roles": [
+        "CORE_FIN",
+        "LAB_FIN"
+      ],
+      "same_blob_at_refs": [
+        "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c",
+        "430686dee35cdfd43c91d68d16bcd66185260205",
+        "98e835f9de99ff358140b2a854d12bd3367dda82"
+      ],
+      "sha256": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5"
+    },
+    "trader_domain.brain_pack": {
+      "blob": "055c8da9ffe346e59d1c9c3d09ab6766b811b991",
+      "bytes": 28827,
+      "exists": true,
+      "imports": [
+        "trader_domain.brain_ids",
+        "trader_domain.candles",
+        "trader_domain.canonical_json",
+        "trader_domain.contract_family",
+        "trader_domain.exchange_models",
+        "trader_domain.market_models",
+        "trader_domain.market_quality"
+      ],
+      "mode": "100644",
+      "module": "trader_domain.brain_pack",
+      "package": false,
+      "path": "src/trader_domain/brain_pack.py",
+      "roles": [
+        "CORE_FIN",
+        "LAB_FIN"
+      ],
+      "same_blob_at_refs": [
+        "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c",
+        "430686dee35cdfd43c91d68d16bcd66185260205",
+        "98e835f9de99ff358140b2a854d12bd3367dda82"
+      ],
+      "sha256": "134ce826b0d79f2e228fbdea227ab2bc8ecf7e926a7ce00bd02d2169c1690d92"
+    },
+    "trader_domain.candles": {
+      "blob": "6ecf65fc13eb195add6480270224ddc1249cc7ef",
+      "bytes": 46179,
+      "exists": true,
+      "imports": [
+        "trader_domain.contract_family",
+        "trader_domain.exchange_models",
+        "trader_domain.market_models"
+      ],
+      "mode": "100644",
+      "module": "trader_domain.candles",
+      "package": false,
+      "path": "src/trader_domain/candles.py",
+      "roles": [
+        "CORE_FIN",
+        "LAB_FIN"
+      ],
+      "same_blob_at_refs": [
+        "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c",
+        "430686dee35cdfd43c91d68d16bcd66185260205",
+        "98e835f9de99ff358140b2a854d12bd3367dda82"
+      ],
+      "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6"
+    },
+    "trader_domain.canonical_json": {
+      "blob": "e84ca16a2fd6da120765e44dff61a4fbe49244ca",
+      "bytes": 10559,
+      "exists": true,
+      "imports": [
+        "trader_domain.contract_family",
+        "trader_domain.exchange_models"
+      ],
+      "mode": "100644",
+      "module": "trader_domain.canonical_json",
+      "package": false,
+      "path": "src/trader_domain/canonical_json.py",
+      "roles": [
+        "CORE_FIN",
+        "LAB_FIN"
+      ],
+      "same_blob_at_refs": [
+        "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c",
+        "430686dee35cdfd43c91d68d16bcd66185260205",
+        "98e835f9de99ff358140b2a854d12bd3367dda82"
+      ],
+      "sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138"
+    },
+    "trader_domain.chronos_forecast": {
+      "blob": "06059fe551ff9f359f6974cd4247963174040fdc",
+      "bytes": 14323,
+      "exists": true,
+      "imports": [
+        "trader_domain.candles",
+        "trader_domain.canonical_json",
+        "trader_domain.contract_family",
+        "trader_domain.exchange_models",
+        "trader_domain.market_models",
+        "trader_domain.venues"
+      ],
+      "mode": "100644",
+      "module": "trader_domain.chronos_forecast",
+      "package": false,
+      "path": "src/trader_domain/chronos_forecast.py",
+      "roles": [
+        "LAB_FIN"
+      ],
+      "same_blob_at_refs": [
+        "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c",
+        "430686dee35cdfd43c91d68d16bcd66185260205",
+        "98e835f9de99ff358140b2a854d12bd3367dda82"
+      ],
+      "sha256": "2cef07269854536ec1ec85bca435a72d88bac8acdcecd3cb87d1b958ea6caab3"
+    },
+    "trader_domain.clock": {
+      "blob": "45ab2637d3b31316639b7d8c3350c79d8240c3bc",
+      "bytes": 47659,
+      "exists": true,
+      "imports": [],
+      "mode": "100644",
+      "module": "trader_domain.clock",
+      "package": false,
+      "path": "src/trader_domain/clock.py",
+      "roles": [
+        "CORE_FIN",
+        "LAB_FIN"
+      ],
+      "same_blob_at_refs": [
+        "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c",
+        "430686dee35cdfd43c91d68d16bcd66185260205",
+        "98e835f9de99ff358140b2a854d12bd3367dda82"
+      ],
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    "trader_domain.contract_family": {
+      "blob": "93c89598b864afaa39108850c533b98dcd903231",
+      "bytes": 30353,
+      "exists": true,
+      "imports": [
+        "trader_domain.exchange_models"
+      ],
+      "mode": "100644",
+      "module": "trader_domain.contract_family",
+      "package": false,
+      "path": "src/trader_domain/contract_family.py",
+      "roles": [
+        "CORE_FIN",
+        "LAB_FIN"
+      ],
+      "same_blob_at_refs": [
+        "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c",
+        "430686dee35cdfd43c91d68d16bcd66185260205",
+        "98e835f9de99ff358140b2a854d12bd3367dda82"
+      ],
+      "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+    },
+    "trader_domain.exchange_models": {
+      "blob": "c8a80140eed1e93a0623b45bda4b5cf4d2e18bd5",
+      "bytes": 30007,
+      "exists": true,
+      "imports": [
+        "trader_domain.clock"
+      ],
+      "mode": "100644",
+      "module": "trader_domain.exchange_models",
+      "package": false,
+      "path": "src/trader_domain/exchange_models.py",
+      "roles": [
+        "CORE_FIN",
+        "LAB_FIN"
+      ],
+      "same_blob_at_refs": [
+        "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c",
+        "430686dee35cdfd43c91d68d16bcd66185260205",
+        "98e835f9de99ff358140b2a854d12bd3367dda82"
+      ],
+      "sha256": "7dd9cdfad17694116ce577d2fb9c51857399c5a33f2a045c63eb30c79fc8fb8a"
+    },
+    "trader_domain.market_models": {
+      "blob": "2773aaed42ccb6ee786861a6ffbdb98fc40b4818",
+      "bytes": 36255,
+      "exists": true,
+      "imports": [
+        "trader_domain.contract_family",
+        "trader_domain.exchange_models",
+        "trader_domain.order_book",
+        "trader_domain.venues"
+      ],
+      "mode": "100644",
+      "module": "trader_domain.market_models",
+      "package": false,
+      "path": "src/trader_domain/market_models.py",
+      "roles": [
+        "CORE_FIN",
+        "LAB_FIN"
+      ],
+      "same_blob_at_refs": [
+        "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c",
+        "430686dee35cdfd43c91d68d16bcd66185260205",
+        "98e835f9de99ff358140b2a854d12bd3367dda82"
+      ],
+      "sha256": "c80720104d804cd42b004c525cf2a5c1773c6232c4ea17a2a9543d00674d48ce"
+    },
+    "trader_domain.market_quality": {
+      "blob": "afdcc059edc128c3b46ee539fae88de0ee8029d8",
+      "bytes": 114026,
+      "exists": true,
+      "imports": [
+        "trader_domain.candles",
+        "trader_domain.clock",
+        "trader_domain.contract_family",
+        "trader_domain.exchange_models",
+        "trader_domain.market_models",
+        "trader_domain.order_book"
+      ],
+      "mode": "100644",
+      "module": "trader_domain.market_quality",
+      "package": false,
+      "path": "src/trader_domain/market_quality.py",
+      "roles": [
+        "CORE_FIN",
+        "LAB_FIN"
+      ],
+      "same_blob_at_refs": [
+        "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c",
+        "430686dee35cdfd43c91d68d16bcd66185260205",
+        "98e835f9de99ff358140b2a854d12bd3367dda82"
+      ],
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+    },
+    "trader_domain.news_sentiment": {
+      "blob": "a2d2d76bb901b3fc9d65e8d4a4114edf327e2e08",
+      "bytes": 32210,
+      "exists": true,
+      "imports": [
+        "trader_domain.brain_ids",
+        "trader_domain.brain_pack",
+        "trader_domain.canonical_json",
+        "trader_domain.exchange_models"
+      ],
+      "mode": "100644",
+      "module": "trader_domain.news_sentiment",
+      "package": false,
+      "path": "src/trader_domain/news_sentiment.py",
+      "roles": [
+        "CORE_FIN",
+        "LAB_FIN"
+      ],
+      "same_blob_at_refs": [
+        "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c",
+        "430686dee35cdfd43c91d68d16bcd66185260205"
+      ],
+      "sha256": "460da8f932588fca5fff0763830a8da6d2702f3de79c156f3f9e3278f0684ba4"
+    },
+    "trader_domain.order_book": {
+      "blob": "2c41336f27eaebf853a7285f1e31a70733117d67",
+      "bytes": 51426,
+      "exists": true,
+      "imports": [
+        "trader_domain.exchange_models"
+      ],
+      "mode": "100644",
+      "module": "trader_domain.order_book",
+      "package": false,
+      "path": "src/trader_domain/order_book.py",
+      "roles": [
+        "CORE_FIN",
+        "LAB_FIN"
+      ],
+      "same_blob_at_refs": [
+        "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c",
+        "430686dee35cdfd43c91d68d16bcd66185260205",
+        "98e835f9de99ff358140b2a854d12bd3367dda82"
+      ],
+      "sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db"
+    },
+    "trader_domain.venues": {
+      "blob": "bbb41210490f0d85055231eceeb67df734ab639f",
+      "bytes": 18772,
+      "exists": true,
+      "imports": [
+        "trader_domain.contract_family",
+        "trader_domain.exchange_models"
+      ],
+      "mode": "100644",
+      "module": "trader_domain.venues",
+      "package": false,
+      "path": "src/trader_domain/venues.py",
+      "roles": [
+        "CORE_FIN",
+        "LAB_FIN"
+      ],
+      "same_blob_at_refs": [
+        "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c",
+        "430686dee35cdfd43c91d68d16bcd66185260205",
+        "98e835f9de99ff358140b2a854d12bd3367dda82"
+      ],
+      "sha256": "42724e112ac71f79f1359830f278c893ebc99cafb17038f83abd12aa5768d4d6"
+    },
+    "trader_lab": {
+      "blob": "53e5d75b3e677b0d618b919ea646ed8619e268ca",
+      "bytes": 218,
+      "exists": true,
+      "imports": [],
+      "mode": "100644",
+      "module": "trader_lab",
+      "package": true,
+      "path": "src/trader_lab/__init__.py",
+      "roles": [
+        "LAB_FIN"
+      ],
+      "same_blob_at_refs": [
+        "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c",
+        "430686dee35cdfd43c91d68d16bcd66185260205",
+        "98e835f9de99ff358140b2a854d12bd3367dda82"
+      ],
+      "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"
+    },
+    "trader_lab.chronos": {
+      "blob": "4ba3165fce122d5ac742b8548b1ae64e20bf2968",
+      "bytes": 15566,
+      "exists": true,
+      "imports": [
+        "trader_domain.canonical_json",
+        "trader_domain.chronos_forecast",
+        "trader_domain.exchange_models"
+      ],
+      "mode": "100644",
+      "module": "trader_lab.chronos",
+      "package": false,
+      "path": "src/trader_lab/chronos.py",
+      "roles": [
+        "LAB_FIN"
+      ],
+      "same_blob_at_refs": [
+        "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c",
+        "430686dee35cdfd43c91d68d16bcd66185260205",
+        "98e835f9de99ff358140b2a854d12bd3367dda82"
+      ],
+      "sha256": "0277161de579731c1730b1a16269d1578f6fc51f951b6971e98ea31d60d1f55e"
+    },
+    "trader_lab.finbert": {
+      "blob": "419fc0fcbff09a8481b95f5ecb9f100916c6e9f9",
+      "bytes": 17895,
+      "exists": true,
+      "imports": [
+        "trader_domain.canonical_json",
+        "trader_domain.news_sentiment",
+        "trader_lab.chronos"
+      ],
+      "mode": "100644",
+      "module": "trader_lab.finbert",
+      "package": false,
+      "path": "src/trader_lab/finbert.py",
+      "roles": [
+        "LAB_FIN"
+      ],
+      "same_blob_at_refs": [
+        "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c",
+        "430686dee35cdfd43c91d68d16bcd66185260205",
+        "98e835f9de99ff358140b2a854d12bd3367dda82"
+      ],
+      "sha256": "78f1dc103917f6c6d58bfd1df3cfbc4c41b092eca8f2cff4a603ab9708e53243"
+    },
+    "trader_lab.model_worker": {
+      "blob": "6c37362eb09081bc143e5ddf3b375b19e46f2768",
+      "bytes": 9040,
+      "exists": true,
+      "imports": [
+        "trader_domain.canonical_json",
+        "trader_domain.clock",
+        "trader_domain.news_sentiment",
+        "trader_lab.chronos",
+        "trader_lab.finbert"
+      ],
+      "mode": "100644",
+      "module": "trader_lab.model_worker",
+      "package": false,
+      "path": "src/trader_lab/model_worker.py",
+      "roles": [
+        "LAB_FIN"
+      ],
+      "same_blob_at_refs": [
+        "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c",
+        "430686dee35cdfd43c91d68d16bcd66185260205"
+      ],
+      "sha256": "2740215ac4674d1cac2b971d2382548fd7276edea7f4dd13142ff1ef9ec487de"
+    }
+  },
+  "ownership": "P12 owns current Core facade/model_channel. Fin references are requirements/association only; never copy the older channel over P12 source.",
+  "primary": {
+    "author_time": "2026-12-02T22:14:42+03:00",
+    "committer_time": "2026-12-02T22:14:42+03:00",
+    "head": "03b01e71fef7fa3b63e26a2f44d15b445154543b",
+    "parents_raw": "f2a4e8aeb40b1b4db663acb9bab34abb17cd3ca3",
+    "subject": "feat(p10): bind actual native FAST census without blocking reductions",
+    "tree": "48524f9fb6be3375750df5750f380148df529b41"
+  },
+  "references": [
+    {
+      "author_time": "2026-12-02T18:49:35+03:00",
+      "committer_time": "2026-12-02T18:49:35+03:00",
+      "head": "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c",
+      "parents_raw": "430686dee35cdfd43c91d68d16bcd66185260205",
+      "subject": "feat(p10): bind Core model channel and retain physical cleanup evidence",
+      "tree": "a29732eccf3b09dfa0bd13464ce28e0377054a7d"
+    },
+    {
+      "author_time": "2026-12-02T17:23:18+03:00",
+      "committer_time": "2026-12-02T17:23:18+03:00",
+      "head": "430686dee35cdfd43c91d68d16bcd66185260205",
+      "parents_raw": "effa229e2f05db3753f42fcc2ee9eed03c506385",
+      "subject": "feat(p10): connect classifier worker to Core prefilter",
+      "tree": "456b97fdb202de5e103569fa57dd89a50c8ad80e"
+    },
+    {
+      "author_time": "2026-12-02T16:12:40+03:00",
+      "committer_time": "2026-12-02T16:12:40+03:00",
+      "head": "98e835f9de99ff358140b2a854d12bd3367dda82",
+      "parents_raw": "f05f4b790b035558a0fe378ada10e5e2be1b20c2",
+      "subject": "feat(p10): load local fast tokenizer and preserve causal arming restrictions",
+      "tree": "49591d583810e77dd9d101f8e6864e5fa3d58d09"
+    }
+  ],
+  "roles": {
+    "CORE_FIN": {
+      "external_import_names": [
+        "__future__",
+        "array",
+        "asyncio",
+        "bisect",
+        "collections",
+        "dataclasses",
+        "datetime",
+        "decimal",
+        "enum",
+        "fcntl",
+        "fractions",
+        "functools",
+        "hashlib",
+        "itertools",
+        "json",
+        "math",
+        "os",
+        "pathlib",
+        "pydantic",
+        "pydantic_core",
+        "re",
+        "socket",
+        "stat",
+        "struct",
+        "time",
+        "types",
+        "typing"
+      ],
+      "roots": [
+        "trader.intel.model_client",
+        "trader.intel.news_sentiment",
+        "trader.sys.service.model_channel",
+        "trader_domain.news_sentiment"
+      ]
+    },
+    "LAB_FIN": {
+      "external_import_names": [
+        "__future__",
+        "argparse",
+        "bisect",
+        "collections",
+        "contextlib",
+        "dataclasses",
+        "datetime",
+        "decimal",
+        "enum",
+        "fractions",
+        "functools",
+        "hashlib",
+        "importlib",
+        "itertools",
+        "json",
+        "math",
+        "os",
+        "pathlib",
+        "pydantic",
+        "pydantic_core",
+        "re",
+        "stat",
+        "sys",
+        "threading",
+        "time",
+        "types",
+        "typing"
+      ],
+      "roots": [
+        "trader_lab.model_worker"
+      ]
+    }
+  },
+  "runtime_wheels": "OPEN: actual CPU locks/runtime closure and assets need measured pins; source refs confer no runtime admission.",
+  "status": "IMMUTABLE_SOURCE_REFERENCES_ONLY_NOT_CODE_PAYLOAD"
+}

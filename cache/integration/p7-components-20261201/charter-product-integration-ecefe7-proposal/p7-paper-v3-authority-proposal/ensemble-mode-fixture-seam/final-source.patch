@@ -1,0 +1,27 @@
+--- a/tests/unit/service/paper_v3_fixture.py
++++ b/tests/unit/service/paper_v3_fixture.py
+@@ -52,6 +52,7 @@
+     MIN_GAP_KEYS,
+     MODEL_KEYS,
+     RAMP_KEYS,
++    EnsembleMode,
+ )
+ from trader.config.secret_scan import brain_output_has_secret, looks_like_prompt_secret
+ from trader.config.settings import build_settings
+@@ -667,6 +668,7 @@
+     root: Path,
+     *,
+     with_marks: bool = True,
++    ensemble_mode: EnsembleMode = EnsembleMode.DISCUSSION,
+     charter_reader: CharterDigestReader | None = None,
+ ) -> AsyncIterator[tuple[_P9ProducerWorld4, BrainCycleEngine, EvidencePack, int]]:
+     rows = (
+@@ -687,7 +689,7 @@
+         row(AI_EARLY_FORECAST_DEADLINE_S, "600", actor=HUMAN),
+         row(AI_EARLY_CADENCE_S, "1800", actor=HUMAN),
+         row(ENSEMBLE_POOL_MIN_OK, "1", actor=HUMAN),
+-        row(ENSEMBLE_MODE, '"DISCUSSION"', actor=HUMAN),
++        row(ENSEMBLE_MODE, json.dumps(ensemble_mode.value), actor=HUMAN),
+         row(ENSEMBLE_CANDIDATE_MIN_EDGE, '"0.15"', actor=HUMAN),
+         row(DEBATE_ROUNDS, "1", actor=HUMAN),
+         row(DEBATE_MAX_PER_DAY, "12", actor=HUMAN),

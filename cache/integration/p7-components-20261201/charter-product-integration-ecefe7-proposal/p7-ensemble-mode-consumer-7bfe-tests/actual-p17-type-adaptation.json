@@ -1,0 +1,16 @@
+{
+  "supplier_patch": "180bc9cc40d20a75f0d0a1350a68bdc6715c81a976bf1627d1acab49e5bbc84d",
+  "supplier_manifest": "602125af3bafa5e3597ed42e079259bb2ec38a10f7ff85b5cd3ad663b6c0f9b6",
+  "actual_budget_sha256": "78de3c67ef32d00e8c06cc39f53cc0c674614d6e8071d44eb658abfc2419080c",
+  "adaptation": "Only reserve_then_lose return annotation/import uses actual NativeAiDispatch (V1|V2|V3); original PROBE input and bodies unchanged.",
+  "actual_after": {
+    "tests/unit/domain/test_brain_records_installation.py": "358343ace4e16d45e733c556ca425d586c517f4941441a6ee353b941f4b9c71a",
+    "tests/unit/brain/test_record_v2.py": "d891a4f79ac0bd3533a3e9d6c5392d1350249d5c07d89a6d1cb75ed61bca6c1b",
+    "tests/unit/brain/test_canary_verdict_journal.py": "5fc40f9fb4f9780cb6c946e8a703738a88f49993a8f859b96d01495ad64b6bc9",
+    "tests/unit/service/test_brain_installation_refresh.py": "e2fa504ca050a3f775014d76beee18126db9dfae4194dd4f953f7b0b0d6c74e1",
+    "tests/unit/brain/test_runner.py": "93eea1c65b8a1ac2ce9de03efdecc45d2056d777fdd93ac2fb215ab8483c6b2f",
+    "tests/unit/brain/test_account_properties.py": "ca232c49d61707f380c393ee3c199c96ec2f2c89c08f46fed008b281cb8c208b"
+  },
+  "body_ast": "IDENTICAL except three original reader9->10 contract expectations",
+  "runtime": "UNRUN"
+}

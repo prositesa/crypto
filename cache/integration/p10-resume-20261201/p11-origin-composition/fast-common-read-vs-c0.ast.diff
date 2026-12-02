@@ -1,0 +1,29 @@
+--- 7482638ece3d1df350ef23cf0d43d364c6796f21:NativePaperRiskRepository.capture_source_async
++++ candidate:NativePaperRiskRepository._capture_source_read_async
+@@ -1,4 +1,5 @@
+-async def capture_source_async(self, expected: AdmissionStamp, *, deadline_ns: int | None=None) -> NativePaperSourceV2:
++async def _capture_source_read_async(self, expected: AdmissionStamp, *, deadline_ns: int | None, max_receipts: int | None) -> NativePaperSourceRead:
++    """One original retained READ; source-only callers allocate no receipt tuple."""
+     if deadline_ns is not None and (type(deadline_ns) is not int or deadline_ns < 0):
+         raise InvalidCommit('native PAPER restrictive READ horizon required')
+     configured = self._paper_configurations.get(RiskBook.PAPER)
+@@ -48,7 +49,12 @@
+         configured = self._paper_configurations.get(RiskBook.PAPER)
+         if type(configured) is NativePaperConfigurationOwner:
+             configured.observe_native_read(work, source)
+-        self._machine_snapshot = machine
++        with self._publication:
++            root = self._root
++            if self._current(root, RiskBook.PAPER) != expected or self._digest != machine.risk_digest or self._coordinate_locked()[1] != machine.publication_id or (root.books[RiskBook.PAPER].ledger != source.reservation_ledger):
++                raise InvalidCommit('native PAPER source/receipt/machine read coordinate changed')
++            self._machine_snapshot = machine
++            captured = NativePaperSourceRead(source, expected, self._digest, machine, tuple(root.receipts.values()) if max_receipts is not None and len(root.receipts) <= max_receipts else None)
+         work._consumed = True
+         work._capture.backend._retire(work, None)
+         del self._works[work]
+@@ -57,4 +63,4 @@
+         self._closed = True
+         raise
+     else:
+-        return source
++        return captured

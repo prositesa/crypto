@@ -1,0 +1,122 @@
+{
+  "format": 1,
+  "status": "UNAPPLIED_CONSTRUCTOR_AND_HUNK_PROPOSAL_ONLY",
+  "base": "61e264b20171c63b742a0ad9da55e6a18014dc2a",
+  "source_write": "NONE; Runtime/wire/records/harness stay exact61e; new control leaf only",
+  "causal_association": {
+    "original_source": "d7edf72215cf401c71866498537abcd9cb267569",
+    "successor_original_control": "8c7aa859c1 (Git short unique)",
+    "report47": "Root-reported4FAIL/1PASS then4FAIL/2PASS; archives4632d068/86d518; no relabel/retest by helper",
+    "distinction": "8c218 forward150s+1ns exceeds actual AAL20ms+drift; preserve Budget._now/_ledger, not a valid admission PASS oracle. 8c366 is already charged result inside AAL, not submit guard. New short original submission control isolates the gap."
+  },
+  "single_contract": {
+    "reuse_type": "trader_domain.brain_invocation.OriginalCallWindowV1: issued_mono_ns/expires_mono_ns/boot_id/time_namespace; exact existing type, no Metadata3/second horizon DTO",
+    "operation_authority": "Original ManagementOperationHorizonV1 persisted on ManagementReviewRecordV2 stays exact. Current remaining comes only from existing publisher check_management_horizon and measured current domain. Scope/request original UTC deadline remains equality-bound DATA, not processing clock expiry.",
+    "capture": "AccountContextPublisher.capture_management_call_window(horizon)->OriginalCallWindowV1 from SAME _management_window(horizon), once before debit; existing _LIFETIME_NS cap. This is a perCALL subset, never a renewed operation cap.",
+    "persist": "AiDispatchRecordV2.management_call_window:OriginalCallWindowV1|None=Field(default=None,exclude_if=None). Exact scope/horizon join and actual current source check before reserve; current at_utc remains actual currentUTC, no backdating.",
+    "transport": "InvocationMetadataV2.management_call_window same optional type, copied EXACT from original debit after fsync. FINAL/review.v2/ManagementCallRequest only; reject on ordinary/PROBE/coordinator/WORK. Native BrainInvocationV2 and outerwire1 stay; no new roles/queue/schemaID.",
+    "publish": "Publisher publish_invocation compares metadataWindow==debitWindow, bounds inside original horizon, current SAME boot/ns/mono live, and exports those EXACT issued/expires. Do not call _management_window again to mint a later publication expiry. Original InvocationPublication9 remains the completion/slot object.",
+    "hash_binding": "Window belongs to debit body/hash; original call_id derives debit hash/requestSHA/kind, existing raw_call_bytes contains call_id; INV3 context/hash and original CALL export carry exact binding. raw_call_bytes ordinary/PROBE/V1/V2 historical bytes unchanged; no new native SafeBox CallRun or parser.",
+    "completion": "Keep actual original prefix/export/ManagementCompletionReceiptV1/hash checks and physical-retirement rules; reservation is not result authority. None gets no new clock bypass; old read/bytes and financial UNKNOWN/HOLD stay; never synthesize window on replay/restart."
+  },
+  "hunks": [
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "functions": [
+        "BrainRuntime.submit_management_review_job4452/4534",
+        "CoreInvocationProducer._management_scope870/906",
+        "BrainRuntime._prepare3005",
+        "CoreInvocationProducer.produce746+",
+        "BrainRuntime._check_queued4758",
+        "BrainRuntime._pump3276",
+        "BrainRuntime._one3184/3198",
+        "BrainRuntime._read_charter4632"
+      ],
+      "changes": [
+        "Before NEW original-scope append: validate non-null horizon with SAME publisher, not UTC; missing/expired/wrongdomain cannot append SCOPE or debit. Preserve exact-existing completed replay and uncertain-delivery HOLD; do not re-call.",
+        "Keep original.scope/requestSHA/provider/account/model/attempt/episode/cap checks; for proven original cap only, do not require record.at_utc<=currentUTC. Legacy branch unchanged.",
+        "After actual charter I/O and fresh STATUS/model/canary/account checks: capture perCALL window from same owner before reserve; persist exact window in MANAGEMENT debit and copy into metadata, with no await to debit.",
+        "Use verified MANAGEMENT mono remaining for queued expiry, charter timeout and wake; remove only this branch from originalUTC deadline wake list (past wall time otherwise busy-spins). WORK/ordinary/PROBE remain.",
+        "Budget retry_utc remains actual Budget output: do not reject a management retry merely for crossing original UTC label; bound wake/admission by immutable mono cap and recheck actual Budget each time. No _now/_ledger/AAL limits waiver."
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "functions": [
+        "ManagementReviewRecord._consistent915",
+        "ManagementReviewRecordV2._original_horizon3543",
+        "AiDispatchRecordV2._consistent984",
+        "management_call_export3993"
+      ],
+      "changes": [
+        "V1 and nullV2 retain legacy UTC relation; only V2 with its matching original horizon treats actual at_utc as observed clock DATA, retaining genuine original ref/deadline binding.",
+        "Add optional none-omitted management_call_window on MANAGEMENT debit only; old bytes unchanged. Validate native positive bounded existing window shape; UTC debit-at comparison is not expiry only when explicit window exists.",
+        "Export joins bind debitWindow==INV3contextWindow==Publication9window, original horizon bounds/domain and existing request/debit/INV/CALL SHA/nonce/UID/episode/schema bindings. Legacy historical absent field readable, no backfill."
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_wire.py",
+      "functions": [
+        "InvocationMetadataV2 fields768",
+        "_metadata_consistent820/843",
+        "BrainInvocationV2._consistent877",
+        "_invocation_consistent971"
+      ],
+      "changes": [
+        "Add optional none-omitted management_call_window of EXISTING OriginalCallWindowV1. Require FINAL/review.v2 and no WORK/coordinator metadata when present. Frame must actually contain ManagementCallRequest with existing MANAGEMENT scope.",
+        "Only this explicit closed branch uses original mono window instead of issuedUTC<=deadlineUTC. Keep every V1/ordinary/PROBE/WORK condition, strict external decoders and caps. Missing field gets no clock bypass.",
+        "No wireversion/pair/reader increment or output-schema change; do not change raw_call_bytes historical encoding."
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/brain_account_context.py",
+      "functions": [
+        "AccountContextPublisher._management_window1839",
+        "AccountContextPublisher.check_management_horizon1854",
+        "AccountContextPublisher.publish_invocation1312/1413",
+        "AccountContextPublisher.read_original_call_export1792"
+      ],
+      "changes": [
+        "Expose one typed capture port using SAME existing identity/clock/window owner, before debit, bounded by original horizon and existing max CALL lifetime. No original horizon remint.",
+        "At actual publication validate exact previously captured window against current measured identity and original prefix; export exact original bounds after INV fsync, never recapture. Readback/restart validates exact persisted window, not UTC projection."
+      ]
+    },
+    {
+      "path": "src/trader_harness/supervisor/invocation.py",
+      "functions": [
+        "InvocationClient._work434/458",
+        "context_of141"
+      ],
+      "changes": [
+        "For actual ManagementCallRequest with original Meta2 window only: same native boot/ns measurement and monotonic remaining for outer timeout, pass exact window to runner. Legacy absent window UNKNOWN/HOLD; no UTC-derived new cap. WORK/ordinary paths unchanged.",
+        "No new CallContext authority, role or broker. Existing charter/request/nonce/payload/registeredprofile/peer correlation stays."
+      ]
+    },
+    {
+      "path": "src/trader_harness/supervisor/runner.py",
+      "functions": [
+        "BrainRunner.__init__",
+        "BrainRunner._admit141/155",
+        "BrainRunner._environment_refusal173/182",
+        "BrainRunner._response_time217/230"
+      ],
+      "changes": [
+        "Add a MANAGEMENT-only OriginalCallWindowV1 input (same type/value; no second owner/source), mutually exclusive with existing WORK port and refused on ordinary/PROBE.",
+        "Reuse SAME actual native domain measurement. MANAGEMENT admission/timeout/environment api_timeout remaining consume original mono window, keep API_TIMEOUT_MARGIN_MS and all existing Spec/home/prompt/model/readiness protections.",
+        "MANAGEMENT completion checks original mono bounds plus existing native started_utc>=actualstarted, received_utc<=nativecurrent and native end-before-start result guards. Do NOT remove those guards or alter native result bytes; any across-execution UTC-step expansion needs separate release."
+      ]
+    }
+  ],
+  "nonchanges": [
+    "Budget._now292/_ledger314 and their genuine AAL/ledger facts remain untouched",
+    "No new queue/worker/map/health/scanner/clock source/Parsed authority",
+    "No Runtime/wire/source fix written; P8/native surfaces require exact broker lease before implementation",
+    "No changed native end-before-start guards",
+    "No guesses for product review timeout/production cap/calibration"
+  ],
+  "after_measurement_scope": [
+    "Use NEW2nodes/3cases as first causal on actual61e/destination. Preserve d7e/8c RED archives.",
+    "Then only released MANAGEMENT scope/queue/charter/record/codec/publication/runner affected controls, exact nullNone legacy goldens plus ordinary/PROBE/WORK import/encoding safety.",
+    "Current mono-expired, reboot and missing field remain HOLD with no new Scope/debit or repeated call; no full historical campaign."
+  ]
+}

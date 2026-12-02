@@ -1,0 +1,45 @@
+{
+  "head": "179a6174f0d64a70d514723ba5e20bfecdeaa7d0",
+  "tree": "22a047cdb85dc802f20d52e7a1081efbb5176dd1",
+  "base": "f4d40ed117feb23a54aeee5aab5f4609138ce9a5",
+  "review": "same P18 integrated SOURCE_CLOSED0; subsequent independent numeric-oracle test-only repair",
+  "source_input_sha256": {
+    "src/trader/learn/memory/cards.py": "67020d6cf0ca5000f240a3f087822316b5f9900238c6100664c85de45678365b",
+    "src/trader/obs/untrusted_text.py": "c4cd933fbbd8dcd8c0620896be36f864dd50b98e0607394a055a7bc1df6e0caa",
+    "tests/security/test_card_loader.py": "4491d1393e496964f2ae345cbe9b7fbdf5e314eb4087763de0261c741f86ebda"
+  },
+  "static": "full official pre-gate GREEN EXIT0",
+  "B": [
+    "tests/architecture",
+    "tests/security/test_card_loader.py"
+  ],
+  "A": [
+    "tests/security/test_card_loader.py"
+  ],
+  "linux": "UNRUN",
+  "limits": "selected original KnowledgeCard batch only; no rich-card/test_rule/source interpretation, actual supplier, Store, prompt or authority integration; actual original P14 supplier remains unavailable until owner composition",
+  "successor": {
+    "head": "088f644e2e98f64c51733b85c8ad92242558ff3b",
+    "tree": "8dd68d3678cd86da1dba1103e3aaad28334dc7da",
+    "reason": "Preserve original config refusal while reusing original generic scanner before card projection; fixed safe hold on scanner errors.",
+    "reviewer": "/root/p18_integrated_review",
+    "source_review": "SOURCE_CLOSED0",
+    "static_pre_gate": "EXIT0",
+    "log": "pregate-card-088f644e2e.txt",
+    "log_sha256": "8b7d0ebe346ee8f378dc36f6b270cb48e32e7d395a6f236d4327d5946f366599",
+    "B": [
+      "tests/architecture",
+      "tests/security/test_card_loader.py"
+    ],
+    "A": [
+      "tests/security/test_card_loader.py"
+    ],
+    "source_sha256": {
+      "src/trader/learn/memory/cards.py": "04e6d29adce0722366dad8fe09dfab363831de26726639b2516466d60e2f10fc",
+      "tests/security/test_card_loader.py": "ed4fbd89a57cdbb56a78c4467fcfb74365ef9ece613e57fd8d7a1331e7388ef3"
+    },
+    "behavior": "UNRUN; no actual supplier/Store/prompt/Masker integration or P4/P5/phase acceptance.",
+    "published_head": "dedbbb4e8140a3b2a0f2cd226f0f5f4c5f54ca59",
+    "published_association": "Only HANDOFF differs from exact reviewed/static088f644e2e source."
+  }
+}

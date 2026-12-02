@@ -1,0 +1,72 @@
+{
+  "kind": "DEVELOPMENT_STATIC_SOURCE_PROOF",
+  "source_head": "6acb52aa504c86b93f1ce1e827949db85177d41c",
+  "scope": "five active pin literals only; historical P5 receipts unchanged",
+  "runtime": "UNRUN",
+  "compile": "PASS3",
+  "only_declared_pin_constants_changed": true,
+  "producers": [
+    {
+      "path": "scripts/container_checks.py",
+      "source_head": "6acb52aa504c86b93f1ce1e827949db85177d41c",
+      "git_blob": "e0f269360820867464d7cd2d2af8f7450af5af82",
+      "bytes": 105960,
+      "sha256": "69f696fb38a198aae3c9116ff097bca86239c26d6ad86777bb97aff253967106",
+      "replaced_pin": "b971a451d041970f469243b2a8a851cc84ecd648e501ac85e8cbf26ccc540d33"
+    },
+    {
+      "path": "scripts/deploy/build_image_context.py",
+      "source_head": "6acb52aa504c86b93f1ce1e827949db85177d41c",
+      "git_blob": "2f8167d89c583708a3cb19abf27252dd6d84a848",
+      "bytes": 29778,
+      "sha256": "1327178d88d2f0384ddf768676818d9371f740d031acfbb1a9472f1cdd5b1c3c",
+      "replaced_pin": "15a4e2e0b994434c31a40fd6c1c18df6a747ae106f9b530b88ad9cbafe98ee00"
+    },
+    {
+      "path": "deploy/router/supervisor.py",
+      "source_head": "6acb52aa504c86b93f1ce1e827949db85177d41c",
+      "git_blob": "f54d6754151def7dd1e57f0a32180fbcb6d79504",
+      "bytes": 221586,
+      "sha256": "1f5c2acbd3b45f4d07ec226c7e59121089f62b160b628bd31fab760a88ea1398",
+      "replaced_pin": "6be4cdd907fe52eb545dc6dd3cb790f10fa7831f8f8e89d17c639c59d4d05c65"
+    }
+  ],
+  "consumers": [
+    {
+      "path": "scripts/deploy/build_si9b_no_healthcheck.py",
+      "before_git_blob": "793a0ad308e5eadf19656fe4a1fa884b7778148e",
+      "before_sha256": "495535802e5dbbf853542298c6dd2da369a356f9fdfdfea5534f8661d62c72e5",
+      "after_git_blob": "56d2261395b61932cbbfb2804021dd2a25636881",
+      "after_sha256": "5b18b42b258d35a2b703ed56559fa8e019fb16da1f4a6e726e18d278d51f1609",
+      "after_bytes": 24009
+    },
+    {
+      "path": "tests/unit/deploy/test_si9b_no_healthcheck.py",
+      "before_git_blob": "bae4b54afd48fea007a1990cbdc7617654ce6a6d",
+      "before_sha256": "57f486612667a255d6e39768adbb61af76a217f13573611ad64903585acf271c",
+      "after_git_blob": "c202f3a478ec0ab9f4065638f5cdd43a98ec8707",
+      "after_sha256": "428e505cfc5647338eeee256dbb761168f81abd5fdb58338f14801125f3163c5",
+      "after_bytes": 28979
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "before_git_blob": "09bff2ed4abeaf3f0f0e9c65b15d3f25838534e1",
+      "before_sha256": "fe343c5e8c9a45e002147a7f712a1e40c67e3830fbf2a972f267cccd15d1679a",
+      "after_git_blob": "a2a942e8986ce53e9c52753a9462e4ec67afa0cf",
+      "after_sha256": "13ec04a859e39eb1fee668c2b4cbdf73066a3b38769356a460b5c9bb0d92e123",
+      "after_bytes": 44271
+    }
+  ],
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p17-resume-20261202\\p17-active-pin-repair.patch",
+    "sha256": "00a5e15ac9168989caebd915b222f77b7054b30a7245adbab3f1b96ccf44ef19",
+    "bytes": 2696
+  },
+  "static_checks": {
+    "ast_compile": "PASS:3",
+    "ruff_check_no_cache": "PASS:3",
+    "ruff_format_check_no_cache": "PASS:3",
+    "mypy": "PASS:3",
+    "git_diff_check": "PASS"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "base": "14ba61ba827d6fdac2b66bb19ea8d37030d53152",
+  "real_supplier": "33b0f01af0728fb808c5c91f1788b85887aca1df",
+  "wire_compare": {
+    "before_sha256": "3143b94f56aad88de4772bfeb406e9602f04bd174501e60ccb6964ff95343c7e",
+    "supplier_sha256": "f7dde3c4237a575fd63d3d751ebe756ff032a6d539bd9bad8f1601ab44a76569",
+    "matching_request_nested_values_and_validation_ast": [
+      "AdminReadV2",
+      "SettingChangeV2",
+      "SettingValue",
+      "SettingValueV2",
+      "SettingTextV2",
+      "SettingIntV2",
+      "_RequestId",
+      "_SettingName",
+      "_Wire"
+    ],
+    "full_AdminStateV2_AST_matches_existing_supplier_after_two_literal_changes": true,
+    "original_private_storage_reader_revision": 2,
+    "old_reply_defaults_retained": true
+  },
+  "real_cause": "Existing P9 BrainAdmin._state emits settings revision 3 in the unchanged private AdminStateV2 brain.status family. The current P7 native reply reader rejects that literal and storage3 before reaching the book adapter.",
+  "compatibility": "Decode only existing bounded native revision labels 1/2/3 for storage and 2/3 for settings. Preserve the V2 default2 output, strict integer type, closed unknown/extra-field refusal, nested values and all existing producer/storage/writes.",
+  "controls": "Original paired browser writes PAPER once through real native Core/SettingsFile. Each following real HTTP→Unix read gets an actual CURRENT native reply. At the external encode seam five explicit DATA inputs reproduce original revision2, known revision3 or closed refusals. Only revision fields (and one intentionally unknown field) are varied. Book and digest come from that same actual HUMAN origin, and the verified observation before/after each GET is equal.",
+  "existing_direct_gate_nodes": [
+    "tests/unit/brain/test_adminwire.py::test_exact_private_verbs_and_canonical_roundtrip_leave_public_table_unchanged",
+    "tests/unit/brain/test_adminwire.py::test_private_v2_tuple_roundtrip_does_not_expand_scalar_v1",
+    "tests/unit/brain/test_adminwire.py::test_private_v2_reply_rejects_boolean_revision",
+    "tests/unit/dash/test_http_book.py::test_book_write_uses_original_native_settings_digest_and_paired_device",
+    "tests/unit/dash/test_http_book.py::test_paired_book_get_decodes_only_known_settings_reply_revisions"
+  ],
+  "scope_limit": "CoreClient read_book/typed adapter unchanged. Revision interoperability does not provide a missing ai.book producer; consume only paired with the journal-ledger P9 book join.",
+  "affected_unchanged": {
+    "src/trader_dash/core.py": "0d2ad333fb022c44f8c558a9a4b0eaf27010fa22306f4c07d23a56f5d3175161",
+    "tests/unit/brain/test_adminwire.py": "9045432dd558b1cd2cf96a291f3e6d4997be0e157afb2aa60a7d52407b6855ef"
+  },
+  "paths": {
+    "src/trader_domain/brain_adminwire.py": {
+      "before": "3143b94f56aad88de4772bfeb406e9602f04bd174501e60ccb6964ff95343c7e",
+      "after": "fa59cc91dbab7cfe604ab2c0d9f29d25293f511959a4362a4e70cf571561360b",
+      "bytes": 20574
+    },
+    "tests/unit/dash/test_http_book.py": {
+      "before": "6fcfafdf3ecdfe4fbd370769296bc940c1da55f35595ccb099718d3cdf933138",
+      "after": "88c12a9c839ed77954dbd1c765d02dd3f4dae9b8c00a79f6556d9ad12f4427ff",
+      "bytes": 7359
+    }
+  },
+  "patch": {
+    "bytes": 4709,
+    "sha256": "52585f9ac8e5b0ac1ab908f762323f488a52fea6331f3edd07c4f3c55126516c"
+  },
+  "first_static": {
+    "draft": {
+      "ruff_exit": 1,
+      "cause": "one unused test-only draft noqa annotated PLR0913, PLR0917; removed",
+      "check_format_exit": 0,
+      "normal_mypy_exit": 0
+    },
+    "revised_before_format": {
+      "ruff": {
+        "exit": 0,
+        "stdout": "All checks passed!\n",
+        "stderr": ""
+      },
+      "format": {
+        "exit": 0,
+        "stdout": "2 files already formatted\n",
+        "stderr": ""
+      }
+    }
+  },
+  "actual_static": {
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    "normal_mypy": {
+      "exit": 0,
+      "stdout": "Success: no issues found in 4 source files\r\n",
+      "stderr": ""
+    }
+  },
+  "compile_and_exact_forward_reverse_apply": "PASS",
+  "runtime": "UNRUN"
+}

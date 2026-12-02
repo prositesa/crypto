@@ -1,0 +1,162 @@
+{
+  "format": "p6.nonsecret-custody-original-owner-proposal/v1",
+  "status": "CANDIDATE_ONLY_SHARED_HUNKS_V2_ORIGINAL_KEY_GENERATION_PROPOSED",
+  "source_head": "1b260cbeb7",
+  "root_baseline": "4c75e84196bd74f1d75e2e1f2014fab8ab59816f",
+  "source_subjects": [
+    {
+      "path": "src/trader_safebox/gate/senders.py",
+      "bytes": 23208,
+      "sha256": "09e14455296307850570984dd801237f1ad0ff2654eead6790552584d0ddc3e3"
+    },
+    {
+      "path": "src/trader_safebox/vault/keys.py",
+      "bytes": 23142,
+      "sha256": "331a917c463106e9e25d736a8f6cfc86eba2286be64d9ed57f07d35f5c2a4a86"
+    },
+    {
+      "path": "src/trader_safebox/vault/filevault.py",
+      "bytes": 82014,
+      "sha256": "92021f7a6a331d35c2fb3b743682549e26f48ab091b23b60caa21cc967e87c01"
+    },
+    {
+      "path": "src/trader_safebox/gate/verbs.py",
+      "bytes": 32771,
+      "sha256": "7ec701aedfa39365e84bd3fb0635dcc28cc64bb1cddaed32f20bbe3d44b27b16"
+    },
+    {
+      "path": "src/trader_safebox/gate/websock.py",
+      "bytes": 38989,
+      "sha256": "4d90d67f874e87b6e2354a53bf38fd657e8aa0dc5283d00f0a388663190e88ab"
+    },
+    {
+      "path": "src/trader_safebox/sbx.py",
+      "bytes": 51245,
+      "sha256": "1b27cc57c6076ff4141079eee741058d57bf966ee4226770f0d5a63f6feda158"
+    },
+    {
+      "path": "src/trader/adapters/base/sbox_verbs.py",
+      "bytes": 63522,
+      "sha256": "e92d4b212d7c692cee467d920f95cbab67ed960625b99e3911dbb497af1c5776"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "bytes": 53368,
+      "sha256": "23ab24a0084220775e5a68d48cc3f7190216262368561b23579029107dd8da69"
+    }
+  ],
+  "built_already": {
+    "bootstrap": "Actual bind_runtime_failure creates original SignedVenueClient/NativeGateWriteProfile over SAME Clock/metadata/callback; software_live_lock(None,None) remains explicit LIVE hold. Owner reap joins original client before borrowed metadata and checks release_ready.",
+    "controls": "Three actual bootstrap/Unix owner controls plus two same-Recon partial/failed USER-TRADES controls; static GREEN, all runtime UNRUN."
+  },
+  "l0_leaf_being_built": {
+    "path": "src/trader_domain/custody_inventory.py",
+    "shape": {
+      "kind": "custody.inventory",
+      "version": 1,
+      "request_id": "original gate.read ID1..64",
+      "venues": "exactly four ordered {venue,state} rows: BINANCE,BYBIT,OKX,KRAKEN"
+    },
+    "states": [
+      "CONFIGURED",
+      "ABSENT",
+      "UNKNOWN"
+    ],
+    "payload_cap_bytes": 2048,
+    "no_fields": [
+      "key",
+      "API id",
+      "fingerprint",
+      "token",
+      "vault generation",
+      "config dump",
+      "flat",
+      "ready",
+      "approval",
+      "default deadline"
+    ],
+    "decode": "closed canonical and request-correlated; invalid/missing response refuses, never UNKNOWN-to-ABSENT fallback"
+  },
+  "source_facts": [
+    "Actual classes are gate.verbs.GateRead and adapters.base.sbox_verbs.SboxGateReader; no CoreGateRead class exists in this source.",
+    "private_streams selects STREAMS with keys.key(venue) != None; this loses missing/error distinctions and includes old Binance COIN-M stream metadata.",
+    "VaultKeys.key catches VaultError/ValueError and returns None, so that None or an empty stream list cannot prove absence.",
+    "FileVault exists/names/generation are original verified namespace/index metadata APIs; they do not open entry record values. Only native owner will call them; no agent runtime vault access.",
+    "Original VaultKeys successful key loading validates signer and API-id before original cache insertion. Current cache has no bound vault generation; never attach current generation to an old cached key.",
+    "KeyManager._name constructs fixed native active/staged names; default Binance uses private/meta, HMAC modes use keyid/secret with original required OKX passphrase. No record names are returned to Core."
+  ],
+  "shared_hunks": [
+    {
+      "path": "src/trader_safebox/vault/keys.py",
+      "symbols": [
+        "KeyManager read-only active metadata query",
+        "SigningKey/HmacSigningKey optional internal original-load generation",
+        "KeyManager.signer/hmac_signer constructor forwarding"
+      ],
+      "contract": "Inspect fixed expected active/staged record-name shape under original native namespace, with actual generation-before/after. Return only native generation plus COMPLETE/ABSENT/UNKNOWN shape internally. No fetch/reveal/public_key/signing/fingerprint/API-id exposure; partial, ambiguous, failed or changing metadata yields UNKNOWN. Original signer/hmac_signer already measure stable load generation. Retain that exact value as optional internal metadata on the same opaque original key object; old intake/bench constructors use None and therefore remain UNKNOWN for positive inventory. Preserve opaque repr/nonexport and no new value read."
+    },
+    {
+      "path": "src/trader_safebox/gate/senders.py",
+      "symbols": [
+        "VaultKeys original cache entry",
+        "VaultKeys.key",
+        "VaultKeys.drop",
+        "VaultKeys inventory query"
+      ],
+      "contract": "Keep the SAME original VenueKey object in existing VaultKeys._keys. Inventory snapshots the held key/internal original-load generation under the existing short lock, releases it for original native metadata I/O, then rechecks that same entry. CONFIGURED requires the original successful entry bound to the same complete current metadata generation. ABSENT requires verified fixed active-record absence with no contradictory held entry or staged/partial shape. Unknown original generation, partial/stale/inaccessible/error yields UNKNOWN. No new map, replacement cache, secret read, validation, task, pool or I/O under the cache/Guard/book locks."
+    },
+    {
+      "path": "src/trader_safebox/gate/verbs.py",
+      "symbols": [
+        "GateRead.__init__",
+        "GateRead.__call__ reserved read-id branch"
+      ],
+      "contract": "Optional actual custody source, absent source emits closed UNKNOWN rows. Use reserved read_id CORE-CUSTODY-V1 only with the exact existing request shape, empty params, fixed BINANCE/USD_M descriptor and core role. Branch after original peer/request/in-flight validation and before exchange allow-list/weight/signing; returns typed local payload, never fake GateOutcome.SENT or sign_ts. Ordinary read path unchanged."
+    },
+    {
+      "path": "src/trader_safebox/sbx.py",
+      "symbols": [
+        "existing GateRead constructor argument only"
+      ],
+      "contract": "Pass original seams.keys/actual VaultKeys source into same GateRead; no new listener, purpose, permission, grant, FULL write, thread, pool or endpoint."
+    },
+    {
+      "path": "src/trader/adapters/base/sbox_verbs.py",
+      "symbols": [
+        "SboxGateReader.custody_inventory",
+        "closed inventory payload decoder"
+      ],
+      "contract": "Use same READ_VERB, original _opener/_request and exact caller deadline. Decode only new local typed payload bound to request_id. No exchange receipt/clock authority fabricated; existing legacy decode_read_answer remains unchanged."
+    }
+  ],
+  "scope_rules": [
+    "Wire DTO reports venue custody only; it does not assert endpoint readiness.",
+    "Core composes actual supported Binance USD_M reader from CONFIGURED venue evidence and its original reader constructor; never adds COIN-M from STREAMS or market listings.",
+    "Actual verified empty native vault yields ABSENT, unavailable metadata yields UNKNOWN. Both keep independent PAPER alive; no LIVE registry/flat state is fabricated.",
+    "Registry creation still requires actual AccountSeedStore, same per-venue Clock/Rate/Stream/Finisher/Guard/Desk actors; any missing producer holds LIVE."
+  ],
+  "causals_to_prepare_before_runtime": [
+    "Verified empty native metadata versus inaccessible/malformed/partial/changing metadata",
+    "Original successful-cache generation versus stale-cache/current-generation mismatch",
+    "No secret-entry fetch/reveal/validation on metadata inventory query",
+    "Same gate.read peer/role/in-flight bounds; forged read-id/body/params/extra fields refused before local result",
+    "Typed local payload remains separate from exchange SENT and is request-correlated",
+    "Actual keyless PAPER remains running while LIVE registry unavailable",
+    "Original read graph and partial/failed packet controls stay conservative"
+  ],
+  "acceptance": "Proposal/shared hunks not applied to Root. New source/runtime/native/phase qualification remains UNRUN/OPEN. No network/probe/credential/bootstrap/blob inspection performed.",
+  "supersedes": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-resume-20261130\\startup-rate-1b260-01a23026\\custody-inventory-original-owner-proposal.json",
+    "bytes": 8036,
+    "sha256": "795e6b971d5d2dd9fe82afadd649e48697a9d5312a0cc171949416e1c38093cb",
+    "reason": "Use the generation already measured by original KeyManager.signer/hmac_signer; no new generation I/O under key-cache lock and no parallel/cache replacement map."
+  },
+  "exact_read_id_contract": {
+    "read_id": "CORE-CUSTODY-V1",
+    "request_id": "original gate.read grammar [A-Za-z0-9_.:-], 1..64",
+    "venue": "BINANCE",
+    "segment": "USD_M",
+    "params": {},
+    "local_only": "fixed descriptor selects metadata branch; it is never sent to an exchange or represented as signed SENT"
+  }
+}

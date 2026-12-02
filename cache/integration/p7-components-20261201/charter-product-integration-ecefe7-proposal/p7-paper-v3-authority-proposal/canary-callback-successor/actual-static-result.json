@@ -1,0 +1,27 @@
+{
+  "status": "ACTUAL_STATIC_PASS",
+  "source_head": "7bfe8956cba75ce4e079783b8be42ec766925cb2",
+  "patch_sha256": "57a6d1e1a96df4a90bbff77276cb520bdc7c718d2ab4bfd3dd5e068d9750c7c9",
+  "compile": "PASS_3",
+  "checks": [
+    {
+      "check": "ruff",
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "check": "format",
+      "exit": 0,
+      "stdout_sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "check": "strict-normal",
+      "exit": 0,
+      "stdout_sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "runtime": "UNRUN"
+}

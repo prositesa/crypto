@@ -1,0 +1,62 @@
+{
+  "status": "CANDIDATE_ONLY_UNAPPLIED",
+  "owner": "P17 runtime seams; exact proposal for P6 original PaperRepository owner",
+  "source_head": "6acb52aa504c86b93f1ce1e827949db85177d41c",
+  "source_path": "src/trader/store/repos/paper.py",
+  "source_before_git_blob": "43bbabb9814bd80540f702b88503f6a2cfd25785",
+  "source_before_sha256": "b155ce0486a037e9ad70d8cb6337970685c60d598b3695062a8d4c7264c26553",
+  "source_after_sha256": "c431269689b6162a15bd5b64d59ebed939e91eb6b2f5be7b7fe6bfde5760f98a",
+  "test_path": "tests/unit/store/test_paper_financial_cut_deadline.py",
+  "test_sha256": "126a30a58037cbc4bbd0c21aaa3f9bbb3a130beb0c2f952ce2c75ed7dd593474",
+  "patches": {
+    "financial-cut-owner.patch": "864bed4f2210d51483ce1205dd7409ffa4941bd638e30314951669b3596ecba3",
+    "financial-cut-controls.patch": "5e13dbdbedd8d2088f3073963dd6dc9238ff4cd1dd59b9264bf25d973914a309"
+  },
+  "api": "PaperRepository.financial_cut(self, *, deadline_ns: int | None = None) -> PaperFinancialCut | None",
+  "named_hunks": [
+    "src/trader/store/repos/paper.py::PaperRepository.financial_cut only",
+    "NEW tests/unit/store/test_paper_financial_cut_deadline.py direct controls only"
+  ],
+  "contract": {
+    "none": "The legacy nested read/_sync and self.owner.call(read) path is unchanged for omitted deadline or deadline_ns=None. It gains no job scope or physical read budget.",
+    "bounded": "Same optional exact-int>=0 validation policy as existing result_batches. Capture same original owner and Clock, use original writer.read_budget with physical owner/Clock checks, SQL-progress/decoder and post-sync/exit checks, then original _in_job_scope on original owner.call.",
+    "required": "RepositoryError('PAPER_FINANCIAL_ORIGINAL_READ_DEADLINE_REQUIRED') for bool/negative",
+    "expired": "TimeoutError('PAPER_FINANCIAL_ORIGINAL_READ_DEADLINE_EXPIRED')",
+    "retired": "RepositoryError('PAPER_FINANCIAL_ORIGINAL_WRITER_REQUIRED')",
+    "missing": "Original PAPER_FINANCIAL_NOT_BOUND priority unchanged; financially bound but uninitialized source remains None.",
+    "source": "The current original PaperFinancialCut is returned losslessly; no financial math, Store, producer, writer schema, historic series, NAV, or missing-value conversion is introduced."
+  },
+  "original_source_proof": {
+    "method_before": "financial_cut simply _syncs _financial_scopes and returns _financial_cut through original owner.call.",
+    "bounded_reference": "Existing result_batches optional deadline around lines3665-3723 already uses original owner/Clock check, writer.read_budget/check_read_budget and _in_job_scope.",
+    "sync": "_sync lines2762ff runs original _home, physical fingerprint and AuditLog abort_check=writer.check_read_budget, original replay/mirror verification; failure invalidates replay trust and original risk index.",
+    "read_budget": "WriterConnection.read_budget lines597ff installs read-only SQLite authorizer/progress plus decoder checks and restores original observer/token/check/error on every exit; does not start a transaction or overwrite an existing budget.",
+    "job": "_in_job_scope contains one synchronous no-await Writer read and ends original per-job replay entries with it.",
+    "lifecycle": "WriterThread.call is original reentrant/same-owner execution or retained Future wait; close marks owner closed before queueing physical close and waits for admitted jobs. No queue/worker behavior is changed."
+  },
+  "controls": [
+    "Genuine actual_initial_case native Core/PAPER/Clock/original financial producer positive; exact original financial bytes and audit/outbox/mirror census unchanged.",
+    "Actual FinancialRig one-FULL original producer with public financial DATA: omitted/explicit None path has no read-budget token; bounded path uses the same Writer token.",
+    "Bound but uninitialized None and original missing financial refusal; exact invalid/expired deadline refusals.",
+    "Real SQLite recursive query interrupted by original VM progress at unchanged original ManualClock deadline, not just timeout after query; token cleanup and SELECT1 recovery.",
+    "Genuine completed _sync expiring at original deadline cannot publish late cut.",
+    "Original outer read-budget token cannot be overwritten; its real read/checks continue.",
+    "Original original_owner_job/_settle_write composition retains admitted read on cancellation; actual owner.close retirement withholds result and restores read budget, reopen census unchanged."
+  ],
+  "integration_requirement": {
+    "physical_scope_only": "This method bounds the original physical read after admission. WriterThread.call(wait_timeout_ms=None) can wait behind original queued jobs beyond the requested horizon; neither queue admission nor full portal latency is qualified by this seam.",
+    "consumer": "Future P17 PAPER history API must bind actual registered wait and unchanged caller absolute deadline to the same original owner/Clock using the actual P14 original_owner_job/RetainedJob pattern. Retain admitted operation/result/error and finish cleanup on cancellation; check the same original deadline/current lifetime after final projection/encoding and enforce actual frame size.",
+    "no_invented_wait": "No guessed timeout conversion, Clock replacement, new queue, second reader/Store or browser authority is proposed.",
+    "history": "This source is the current original cut, not a synthesized history highwater/time-series or whole-phase acceptance."
+  },
+  "static": {
+    "compile": "PASS2",
+    "ruff_check": "PASS2-byte-exact-stdin-no-cache",
+    "ruff_format": "PASS2-byte-exact-stdin-no-cache",
+    "behavior": "UNRUN",
+    "git_apply_check": "PASS both patches against unchanged current source; check only, never applied",
+    "mypy": "UNRUN"
+  },
+  "execution": "No tests/runtime/Linux/SSH/Node/browser/jobs were run. No tracked/source/Git mutation; cache proposals only."
+}
+

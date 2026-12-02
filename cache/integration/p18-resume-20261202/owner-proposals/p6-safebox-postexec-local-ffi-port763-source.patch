@@ -1,0 +1,200 @@
+diff --git a/src/trader_safebox/process_guard.py b/src/trader_safebox/process_guard.py
+--- a/src/trader_safebox/process_guard.py
++++ b/src/trader_safebox/process_guard.py
+@@ -5,7 +5,6 @@
+ retain their original UID/group/capability admission and descriptor custody.
+ """
+ 
+-import ctypes
+ import os
+ import resource
+ import sys
+@@ -38,6 +37,8 @@
+         if os.umask(_PRIVATE_UMASK) == _PRIVATE_UMASK:
+             resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+             if resource.getrlimit(resource.RLIMIT_CORE) == (0, 0):
++                import ctypes  # noqa: PLC0415 -- Fixed native binding stays local to this operation.
++
+                 library = ctypes.CDLL(None, use_errno=True)
+                 call = library.prctl
+                 call.argtypes = [
+diff --git a/tests/security/test_safebox_process_guard.py b/tests/security/test_safebox_process_guard.py
+--- a/tests/security/test_safebox_process_guard.py
++++ b/tests/security/test_safebox_process_guard.py
+@@ -57,7 +57,7 @@
+ elif mode == "limit-no-effect":
+     owner.resource.getrlimit = lambda target: (1, 1)
+ elif mode == "library-error":
+-    owner.ctypes.CDLL = fail
++    ctypes.CDLL = fail
+ elif mode.startswith("prctl-"):
+     fault = {
+         "prctl-nnp-set-error": (38, "error"),
+@@ -78,7 +78,7 @@
+             return 1 if option == 39 else 0
+     class NativeLibrary:
+         prctl = NativeCall()
+-    owner.ctypes.CDLL = lambda *args, **kwargs: NativeLibrary()
++    ctypes.CDLL = lambda *args, **kwargs: NativeLibrary()
+ 
+ try:
+     try:
+@@ -112,6 +112,39 @@
+ """
+ 
+ 
++_PUBLIC_IMPORTS = r"""
++import sys
++sys.path.insert(0, sys.argv[1])
++from trader_safebox.process_guard import *
++try:
++    ctypes
++except NameError:
++    pass
++else:
++    raise AssertionError("star import exposed general FFI")
++try:
++    from trader_safebox.process_guard import ctypes
++except ImportError:
++    pass
++else:
++    raise AssertionError("explicit import exposed general FFI")
++print("PUBLIC_FFI_REFUSED")
++"""
++
++
++def test_public_imports_do_not_offer_a_general_ffi_api() -> None:
++    compile(_PUBLIC_IMPORTS, "<safebox-public-imports>", "exec")
++    result = run_bounded(
++        [sys.executable, "-I", "-B", "-c", _PUBLIC_IMPORTS, _SRC],
++        cwd=PROJECT_ROOT,
++        env=None,
++        timeout_s=_WAIT_S,
++    )
++    assert result.returncode == 0, result.stderr
++    assert result.stderr == ""
++    assert result.stdout == "PUBLIC_FFI_REFUSED\n"
++
++
+ def observe(mode: str) -> dict[str, object]:
+     compile(_EXEC_PARENT, "<safebox-post-exec-parent>", "exec")
+     compile(_TARGET, "<safebox-post-exec-target>", "exec")
+diff --git a/tests/safebox/frozen/test_boundary.py b/tests/safebox/frozen/test_boundary.py
+--- a/tests/safebox/frozen/test_boundary.py
++++ b/tests/safebox/frozen/test_boundary.py
+@@ -8,7 +8,9 @@
+ * TW2 CLOSURE: every module of src/trader_safebox imports only itself, the standard-library
+   allow-list below, ``cryptography`` and ``websockets``; read from the syntax trees, and again at
+   run time in a fresh isolated interpreter (no ``trader*`` module and no other third-party module
+-  is loaded by importing every safe-box module).
++  is loaded by importing every safe-box module). FN18 grants only the direct ``ctypes``
++  import in ``process_guard.py`` for its fixed, zero-argument target hardening operation;
++  ``ctypes`` remains outside the shared standard-library allow-list.
+ * TW3 CONTRACTS: pyproject.toml holds AR-SB-01, AR-SB-02 and AR-SB-03 with their pinned options
+   and no ignored import.
+ * TW1 MANIFEST: src/trader_safebox/data/MANIFEST.toml lists exactly the safe-box files (the
+@@ -55,6 +57,7 @@
+ # The standard-library allow-list of the safe box (si-design 4.9 TW2). Absent on purpose: ctypes,
+ # pickle, marshal, shelve, importlib, multiprocessing, code, pdb, and every other module that
+ # loads code or reaches around the interpreter (the REACH_AROUND list of 4.9).
++# FN18 grants ctypes only to process_guard.py; the other module imports stay closed.
+ STDLIB = frozenset(
+     {
+         "__future__", "abc", "asyncio", "base64", "binascii", "bisect", "collections",
+@@ -91,7 +94,10 @@
+         if isinstance(node, ast.Import):
+             found += [(node.lineno, alias.name) for alias in node.names]
+         elif isinstance(node, ast.ImportFrom):
+-            found.append((node.lineno, "." if node.level else (node.module or "")))
++            if node.level == 0 and node.module == "ctypes":
++                found += [(node.lineno, f"ctypes.{alias.name}") for alias in node.names]
++            else:
++                found.append((node.lineno, "." if node.level else (node.module or "")))
+         elif isinstance(node, ast.Call):
+             called = node.func
+             name = called.attr if isinstance(called, ast.Attribute) else getattr(called, "id", "")
+@@ -105,17 +111,74 @@
+     assert {PACKAGE, f"{PACKAGE}.wire", f"{PACKAGE}.codes"} <= names
+ 
+ 
++def _allowed_import(path: Path, name: str) -> bool:
++    if name.split(".", 1)[0] in STDLIB | THIRD_PARTY | {PACKAGE}:
++        return True
++    return path == PACKAGE_DIR / "process_guard.py" and name == "ctypes"
++
++
+ def test_the_safe_box_imports_only_itself_the_stdlib_allow_list_and_its_lock() -> None:
+-    allowed = STDLIB | THIRD_PARTY | {PACKAGE}
+     findings: list[str] = []
+     for path in _package_modules():
+         tree = ast.parse(path.read_bytes(), filename=str(path))
+         findings += [
+             f"{path.relative_to(ROOT).as_posix()}:{line} imports {name}"
+             for line, name in _imports(tree)
+-            if name.split(".", 1)[0] not in allowed
++            if not _allowed_import(path, name)
+         ]
+     assert findings == []
++
++
++def test_fixed_process_guard_import_does_not_expand_the_shared_stdlib() -> None:
++    assert "ctypes" not in STDLIB
++    assert _allowed_import(PACKAGE_DIR / "process_guard.py", "ctypes")
++
++
++def test_ctypes_stays_refused_for_every_other_safe_box_module() -> None:
++    guard = PACKAGE_DIR / "process_guard.py"
++    others = [path for path in _package_modules() if path != guard]
++    assert others
++    for path in [
++        *others,
++        PACKAGE_DIR / "other_guard.py",
++        PACKAGE_DIR / "attestd" / "process_guard.py",
++        PACKAGE_DIR / "process_guard" / "__init__.py",
++    ]:
++        assert not _allowed_import(path, "ctypes"), path
++
++
++def test_fixed_guard_grant_preserves_other_forbidden_imports() -> None:
++    guard = PACKAGE_DIR / "process_guard.py"
++    for name in [
++        *TRADER_PACKAGES,
++        "ctypes.util",
++        "_ctypes",
++        "cffi",
++        "importlib",
++        "<dynamic __import__>",
++        "<dynamic import_module>",
++    ]:
++        assert not _allowed_import(guard, name), name
++
++
++def test_fixed_guard_grant_uses_collected_import_capabilities() -> None:
++    guard = PACKAGE_DIR / "process_guard.py"
++    for source, expected in [
++        ("import ctypes", ["ctypes"]),
++        ("from ctypes import util", ["ctypes.util"]),
++        ("from ctypes import CDLL", ["ctypes.CDLL"]),
++        ("from ctypes import *", ["ctypes.*"]),
++        ("from ctypes import util as native", ["ctypes.util"]),
++        ("from ctypes.util import find_library", ["ctypes.util"]),
++        ("import ctypes.util", ["ctypes.util"]),
++        ("import _ctypes", ["_ctypes"]),
++        ("__import__('ctypes')", ["<dynamic __import__>"]),
++        ("importlib.import_module('ctypes')", ["<dynamic import_module>"]),
++    ]:
++        names = [name for _, name in _imports(ast.parse(source))]
++        assert names == expected
++        assert all(_allowed_import(guard, name) for name in names) == (source == "import ctypes")
++        assert not any(_allowed_import(PACKAGE_DIR / "bootstrap.py", name) for name in names)
+ 
+ 
+ def test_the_allow_lists_are_disjoint_from_the_trader_packages() -> None:
+@@ -132,6 +195,7 @@
+         "    importlib.import_module(name)\n"
+         "print('\\n'.join(sorted(sys.modules)))\n"
+     )
++    compile(code, "<safebox-import-closure>", "exec")
+     done = subprocess.run(
+         [sys.executable, "-I", "-c", code],
+         capture_output=True,

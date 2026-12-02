@@ -1,0 +1,9 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base bba1c7822327e53fcc32b59936fa7497cd9f2a8f merge-base bba1c7822, HEAD e9a10bb52, 16 changed files (12 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-e9a10bb52a-0m_8d7dr
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=e9a10bb52a
+PREGATE RED:
+ - stale pin deploy/router/supervisor_image.py:48: holds an earlier sha256 of deploy/router/supervisor.py (1f5c2acbd3b4...), committed is 9ecc62d3e4f7...
+ - stale pin tests/unit/deploy/test_brain_clock_daemon_relay.py:58: holds an earlier sha256 of deploy/router/supervisor.py (1f5c2acbd3b4...), committed is 9ecc62d3e4f7...

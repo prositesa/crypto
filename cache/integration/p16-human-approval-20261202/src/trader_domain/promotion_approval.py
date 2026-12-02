@@ -8,7 +8,7 @@ There is no HUMAN flag, generic admin action or approval inferred from a UID her
 
 from __future__ import annotations
 
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal, Protocol, Self
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 
@@ -100,8 +100,8 @@ class ApprovalProposal(ApprovalModel):
 class ApprovalIntent(ApprovalModel):
     """The entire browser command. No native admission field is accepted."""
 
-    proposal_audit_sequence: Sequence
-    proposal_payload_sha256: Sha256
+    assessment_audit_sequence: Sequence
+    assessment_payload_sha256: Sha256
     proposal_id: Sha256
     displayed_sha256: Sha256
 
@@ -146,6 +146,20 @@ class ApprovalAdmissionRecord(ApprovalModel):
     accepted_utc_ns: Count
 
 
+class AdmittedPromotionRequest(Protocol):
+    """Actual live native issuer access; no wire decoder creates this interface."""
+
+    @property
+    def intent(self) -> ApprovalIntent: ...
+
+    @property
+    def deadline_ns(self) -> int: ...
+
+    def recheck(self) -> None: ...
+
+    def observed(self) -> ApprovalAdmissionRecord: ...
+
+
 class ApprovalArtifact(ApprovalModel):
     action: Literal["PROMOTION_APPROVED_V1"]
     artifact_id: Sha256
@@ -154,6 +168,14 @@ class ApprovalArtifact(ApprovalModel):
 
     @model_validator(mode="after")
     def _identity(self) -> Self:
+        expected_intent = ApprovalIntent(
+            assessment_audit_sequence=self.proposal.binding.assessment_audit_sequence,
+            assessment_payload_sha256=self.proposal.binding.assessment_payload_sha256,
+            proposal_id=self.proposal.artifact_id,
+            displayed_sha256=self.proposal.displayed_sha256,
+        )
+        if self.admission.intent_sha256 != expected_intent.body_sha256:
+            raise ValueError("native admission must bind this exact original displayed assessment")
         if self.artifact_id != canonical_sha256(
             {
                 "proposal": self.proposal.model_dump(mode="python"),
@@ -184,7 +206,14 @@ class ApprovalReply(ApprovalModel):
         return self
 
 
-type ApprovalPacket = ApprovalStart | ApprovalChallenge | ApprovalConfirmation | ApprovalReply
+class ApprovalUnavailable(ApprovalModel):
+    action: Literal["promo.approve.unavailable"]
+    reason: Literal["ORIGINAL_OWNER_UNAVAILABLE"]
+
+
+type ApprovalPacket = (
+    ApprovalStart | ApprovalChallenge | ApprovalConfirmation | ApprovalReply | ApprovalUnavailable
+)
 _PACKETS = TypeAdapter[ApprovalPacket](Annotated[ApprovalPacket, Field(discriminator="action")])
 
 

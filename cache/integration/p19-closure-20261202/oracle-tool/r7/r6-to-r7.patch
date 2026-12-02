@@ -1,0 +1,27 @@
+--- a/_wf/claude-85437152/self_oracle_guard.py
++++ b/_wf/claude-85437152/self_oracle_guard.py
+@@ -673,7 +673,13 @@
+             return metadata_body(definition, tree, seen)
+ 
+         def metadata_body(definition, tree, seen):
++            metadata_hooks = {"__annotations__", "__annotate__", "__annotate_func__"}
+             for statement in definition.body:
++                # Python 3.14 annotationlib/dataclasses may invoke these hooks now.
++                if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef)) and statement.name in metadata_hooks:
++                    return False
++                if isinstance(statement, ast.AnnAssign) and isinstance(statement.target, ast.Name) and statement.target.id in metadata_hooks:
++                    return False
+                 if isinstance(statement, ast.Pass):
+                     continue
+                 if isinstance(statement, ast.Expr) and isinstance(statement.value, ast.Constant) and isinstance(statement.value.value, str):
+@@ -750,6 +756,10 @@
+                 # Refuse reachable mutators, and unknown callbacks receiving tracked
+                 # concrete defaults/namespace values; pure identity syntax is proved.
+                 captures = any(tracked(value) for value in captured_values(child))
++                if isinstance(child, ast.ClassDef) and child.name in local_escapes:
++                    # Metadata constructors can invoke a user annotation hook even
++                    # when the class has no ordinary captured field annotation.
++                    captures |= any(dataclass_factory(value) for value in child.decorator_list)
+                 if any(tracked(value) or captures and not (identity_decorator(value) or trusted_dataclass(value, child)
+                        or isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef))
+                        and builtin_name(value, {"property"}))

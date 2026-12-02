@@ -1,0 +1,54 @@
+--- 03b01e71fef7fa3b63e26a2f44d15b445154543b:NativePaperRiskRepository._capture_source_read_async
++++ candidate:NativePaperRiskRepository._capture_source_read_async
+@@ -6,12 +6,39 @@
+     if type(configured) is NativePaperConfigurationOwner:
+         configured.begin_native_read()
+     publisher = self._publisher
+-    if self._closed or self._works or type(publisher) is not NativePaperPublisher:
++    if self._closed or type(publisher) is not NativePaperPublisher:
+         raise InvalidCommit('native PAPER source publisher unavailable')
+-    backend = self._store
+-    if deadline_ns is not None and deadline_ns <= self._clock_controller._clock.monotonic_ns():
++    from trader.risk.paper_prepared import _runtime_processing_wait_ms
++    backend, runtime, loop = (self._store, publisher._source, asyncio.get_running_loop())
++    clock = self._clock_controller._clock
++
++    def current_owner() -> None:
++        if self._closed or self._publisher is not publisher or self._store is not backend or (publisher._repository is not self) or (publisher._backend is not backend) or (backend._clock is not clock) or (self._clock_controller._clock is not clock) or (getattr(runtime, 'repository', None) is not self) or (getattr(runtime, '_backend', None) is not backend) or (getattr(runtime, '_clock', None) is not clock) or (getattr(runtime, '_loop', None) is not loop) or (getattr(runtime, '_closed', True) is not False):
++            raise InvalidCommit('native PAPER source publisher unavailable')
++        backend.check_metadata()
++        _runtime_processing_wait_ms(runtime)
++    current_owner()
++    now = clock.monotonic_ns()
++    bound = now + _runtime_processing_wait_ms(runtime) * 1000000
++    if deadline_ns is not None:
++        bound = min(bound, deadline_ns)
++    if now >= bound:
+         raise InvalidCommit('native PAPER original restrictive READ horizon expired')
+-    work = NativePaperWork(self, expected, None, read_deadline_ns=deadline_ns)
++    while self._works:
++        if len(self._works) != 1:
++            raise InvalidCommit('native PAPER one original READ wait required')
++        previous, = self._works
++        if previous._kind is not NativePaperWorkKind.READ or previous._owner is not self or previous._backend is not backend or (previous._clock is not clock) or (previous._capture.publisher is not publisher):
++            raise InvalidCommit('native PAPER source publisher unavailable')
++        await previous._wait_read_retired(deadline_ns=bound)
++        current_owner()
++        if clock.monotonic_ns() >= bound:
++            raise InvalidCommit('native PAPER original restrictive READ horizon expired')
++    current_owner()
++    current = self._paper_configurations.get(RiskBook.PAPER)
++    if current is not configured and type(current) is NativePaperConfigurationOwner:
++        current.begin_native_read()
++    work = NativePaperWork(self, expected, None, read_deadline_ns=bound)
+     self._works[work] = work._capture
+     try:
+         source = await publisher._capture(work)
+@@ -31,6 +58,7 @@
+         work._consumed = True
+         work._capture.backend._retire(work, None)
+         del self._works[work]
++        work._notify_read_retired()
+     except BaseException:
+         self._closed = True
+         raise

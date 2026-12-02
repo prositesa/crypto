@@ -1,0 +1,8 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base 2a84afa300f1d9b898b503c66a9e3b188581dfba merge-base 2a84afa30, HEAD 702cbc00a, 6 changed files (1 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-702cbc00a0-2b9rbzw8
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=702cbc00a0
+PREGATE RED:
+ - guard (text encoding, 8d): tests/unit/scaffold/test_p18_pregate_adoption_controller.py:50 ENC-3 .write_text(): encoding 'ascii'; leg B's ENC tripwire refuses it: name encoding='utf-8'

@@ -1,0 +1,23 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base 99e052e283 merge-base 99e052e28, HEAD b4df288e3, 2 changed files (1 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-b4df288e30-pn_sbhgn
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=b4df288e30
+PREGATE RED:
+ - ruff check --no-cache:
+  89 | ) -> None:
+     |
+  
+  too-many-branches: Too many branches (13 > 12)
+    --> tests\unit\scaffold\test_ollama_terminal_retention.py:87:5
+     |
+  85 |     ["missing", "truncated", "noncanonical", "schema", "limit", "oversize", "open-writer"],
+  86 | )
+  87 | def test_unavailable_or_invalid_terminal_record_is_unknown_with_only_observed_fragment(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  88 |     kind: str,
+  89 | ) -> None:
+     |
+  
+  Found 2 errors.

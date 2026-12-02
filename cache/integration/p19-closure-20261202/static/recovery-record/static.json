@@ -1,0 +1,85 @@
+{
+  "utc": "2026-12-02T18:46:46.106901+00:00",
+  "root": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-recovery-record\\CRYPTO",
+  "base_head": "6ec040e91eb98776567ea746ecce15b73f007eb3",
+  "scope": [
+    "src/trader/sys/power/recovery_record.py",
+    "tests/unit/sys/power/test_recovery_record.py"
+  ],
+  "pins": [
+    {
+      "path": "src/trader/sys/power/recovery_record.py",
+      "sha256": "cb29b2a670cbc04bc8dc43e498a483cc1eaacc8ad307353804433b419b7e54d9",
+      "ast": "PASS",
+      "compile": "PASS"
+    },
+    {
+      "path": "tests/unit/sys/power/test_recovery_record.py",
+      "sha256": "6826927789bf63da8c438b552eaa5de4072d2db74065759ccfeaaf6028f11667",
+      "ast": "PASS",
+      "compile": "PASS"
+    }
+  ],
+  "checks": [
+    {
+      "label": "ruff",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader/sys/power/recovery_record.py",
+        "tests/unit/sys/power/test_recovery_record.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "label": "ruff-format",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader/sys/power/recovery_record.py",
+        "tests/unit/sys/power/test_recovery_record.py"
+      ],
+      "exit_code": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "label": "mypy",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p19-closure-20261202\\static\\recovery-record\\mypy-cache",
+        "src/trader/sys/power/recovery_record.py",
+        "tests/unit/sys/power/test_recovery_record.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    },
+    {
+      "label": "diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "format_note": "Ruff atomic replacement returned EACCESS for the new test (Archive only); editor applied Ruff stdin formatting bytes only to its two authorized paths, after AST/compile. No permissions or guards changed.",
+  "tests": "UNRUN: Windows static-only; no pytest, Linux, SSH, or sync invoked",
+  "qualification": "DATA codec only; no native producer, FULL/outbox association, or readiness supplied",
+  "committed_head": "385aab961455df70632485136afaf61953113b32",
+  "worktree_status": "",
+  "cached_diff_check": 0
+}

@@ -1,0 +1,521 @@
+--- a/tests/architecture/rules/contracts.py
++++ b/tests/architecture/rules/contracts.py
+@@ -56,7 +56,7 @@
+         "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata",
+         "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters",
+         "trader.plans", "trader.agent", "trader.tools", "trader.learn", "trader.admin",
+-        "trader.obs",
++        "trader.obs", "trader.shadow",
+     }
+ )  # fmt: skip
+ # AR-D-08-MD: the market-data hub imports the L0 ports of trader_domain and its own modules, and no
+@@ -156,6 +156,35 @@
+ )
+ P10_ENGINE_TARGETS = P10_ENGINE_PACKAGES | {f"{name}.**" for name in P10_ENGINE_PACKAGES}
+ 
++# P13: only the two native FULL publishers compose the original Store. The
++# engine/market/port leaves retain the original transitive DB and Binance ban.
++P13_PAPER_STORE_COMPOSITION = frozenset(
++    {
++        "trader.adapters.paper.runtime",
++        "trader.adapters.paper.first_live",
++    }
++)
++P13_PAPER_LEAVES = frozenset(
++    {
++        "trader.adapters.paper.calibration",
++        "trader.adapters.paper.evidence",
++        "trader.adapters.paper.first_live",
++        "trader.adapters.paper.gap_replay",
++        "trader.adapters.paper.ladder",
++        "trader.adapters.paper.market",
++        "trader.adapters.paper.runtime",
++        "trader.adapters.paper.settings",
++        "trader.adapters.paper.state",
++        "trader.adapters.paper.venue",
++        "trader.adapters.paper.wire",
++    }
++)
++P5_VENUE_SOURCES = (P13_PAPER_LEAVES - P13_PAPER_STORE_COMPOSITION) | {
++    "trader.adapters.paper",
++    "trader.adapters.sim",
++    "trader.adapters.sim.**",
++}
++
+ # control's package itself is absent in E0. Its creation must register the exact parent
+ # before holding code: the independent real-tree frontier check fails until then. No
+ # seventh optional source or placeholder is introduced to hide that future obligation.
+@@ -515,12 +544,24 @@
+         kind="forbidden",
+         document="P5 PLAN 4.1(c), E0; C-07 / C-28",
+         options={
+-            "source_modules": frozenset({"trader.adapters.sim", "trader.adapters.paper"}),
++            "source_modules": P5_VENUE_SOURCES,
+             "forbidden_modules": frozenset(
+                 {"trader.adapters.binance", "sqlite3", "sqlalchemy", "alembic"}
+             ),
+         },
+         fixture={"trader/adapters/sim/leak.py": "import trader.adapters.binance\n"},
++        scalars={"allow_indirect_imports": False, "as_packages": False},
++    ),
++    ContractSpec(
++        contract_id="AR-P-13-PAPER-STORE",
++        name="AR-P-13: PAPER including its Store publishers never reaches Binance",
++        kind="forbidden",
++        document="P13 original Core FULL publication; preserve P5 C-07 / C-28",
++        options={
++            "source_modules": frozenset({"trader.adapters.paper"}),
++            "forbidden_modules": frozenset({"trader.adapters.binance"}),
++        },
++        fixture={"trader/adapters/paper/runtime.py": "import trader.adapters.binance\n"},
+         scalars={"allow_indirect_imports": False},
+     ),
+     ContractSpec(
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -390,7 +390,7 @@
+ id = "AR-R-01-SQL"
+ name = "AR-R-01: SQL lives in the store package only"
+ type = "forbidden"
+-source_modules = ["trader.config", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.admin", "trader.plans", "trader.obs"]
++source_modules = ["trader.config", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.admin", "trader.plans", "trader.obs", "trader.shadow"]
+ forbidden_modules = ["sqlite3", "sqlalchemy", "alembic", "apsw"]
+ allow_indirect_imports = true
+ broken_contract_guidance = "AR-R-01 / AR-D-07 SW-1: SQL lives in trader.store (and in read-only dash queries); every other core package reaches the database through a Store repository."
+@@ -399,7 +399,7 @@
+ id = "AR-B-01-VAULT"
+ name = "AR-B-01: credential backends stay within the admin package"
+ type = "forbidden"
+-source_modules = ["trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.plans", "trader.obs"]
++source_modules = ["trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.plans", "trader.obs", "trader.shadow"]
+ forbidden_modules = ["win32cred", "win32crypt"]
+ allow_indirect_imports = true
+ broken_contract_guidance = "GLOSSARY 2.2 / SECURITY 4 and the Linux/router amendment: native vault custody belongs in trader.admin. This contract retains the legacy win32cred/win32crypt prohibition outside admin; it grants no permission to use a Windows backend. Linux cryptography boundaries are reviewed separately under L6/L7."
+@@ -439,7 +439,7 @@
+ name = "AR-D-08: market data imports L0 ports, never adapters, admin or config"
+ type = "forbidden"
+ source_modules = ["trader.marketdata"]
+-forbidden_modules = ["trader.adapters", "trader.admin", "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.agent", "trader.tools", "trader.learn", "trader.plans", "trader.obs"]
++forbidden_modules = ["trader.adapters", "trader.admin", "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.agent", "trader.tools", "trader.learn", "trader.plans", "trader.obs", "trader.shadow"]
+ # Indirect imports are checked on purpose (false, and pinned to false by the test): a later engine
+ # that imports trader.marketdata must not reach trader.adapters through it, or AR-R-01-ENG would be
+ # broken by the back door.
+@@ -480,7 +480,7 @@
+ name = "AR-P-04: the risk engine imports no other core package and no satellite"
+ type = "forbidden"
+ source_modules = ["trader.risk"]
+-forbidden_modules = ["trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.admin", "trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab", "trader.plans", "trader.obs"]
++forbidden_modules = ["trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.admin", "trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab", "trader.plans", "trader.obs", "trader.shadow"]
+ # Indirect imports are checked on purpose (false, and pinned to false by the test): trader.risk
+ # may not reach another core package through a third module either.
+ allow_indirect_imports = false
+@@ -592,7 +592,7 @@
+ id = "AR-SB-03"
+ name = "AR-SB-03: outside the safe box nothing signs, seals or mails"
+ type = "forbidden"
+-source_modules = ["trader_domain", "trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab", "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.agent", "trader.tools", "trader.learn", "trader.adapters.binance", "trader.adapters.bybit", "trader.adapters.okx", "trader.adapters.kraken", "trader.adapters.paper", "trader.adapters.sim", "trader.admin.ctl", "trader.obs", "trader.plans", "trader.admin.audit", "trader.admin.api"]
++source_modules = ["trader_domain", "trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab", "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.agent", "trader.tools", "trader.learn", "trader.adapters.binance", "trader.adapters.bybit", "trader.adapters.okx", "trader.adapters.kraken", "trader.adapters.paper", "trader.adapters.sim", "trader.admin.ctl", "trader.obs", "trader.plans", "trader.admin.audit", "trader.admin.api", "trader.shadow"]
+ forbidden_modules = ["cryptography", "smtplib"]
+ # Direct imports only: trader.admin.ctl reaches the legacy vault, which imports cryptography until
+ # LX L6 moves it into the safe box. import-linter cannot forbid a sub-package of an external
+@@ -603,7 +603,7 @@
+ id = "AR-B-01-VAULT-PRIMITIVES"
+ name = "AR-B-01: cipher and KDF primitives stay in admin"
+ type = "vault_primitive_imports"
+-source_modules = ["trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.plans", "trader.obs"]
++source_modules = ["trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.plans", "trader.obs", "trader.shadow"]
+ forbidden_modules = [
+   "cryptography.hazmat.primitives.ciphers", "cryptography.hazmat.primitives.kdf",
+ ]
+@@ -633,7 +633,7 @@
+ id = "AR-P-05-TRADEFACE"
+ name = "AR-P-05: only the service composes the private Binance faces"
+ type = "forbidden"
+-source_modules = ["trader", "trader.obs", "trader.obs.**", "trader.config", "trader.store", "trader.bus", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.admin", "trader.config.**", "trader.store.**", "trader.bus.**", "trader.marketdata.**", "trader.intel.**", "trader.risk.**", "trader.execution.**", "trader.recon.**", "trader.adapters.**", "trader.agent.**", "trader.tools.**", "trader.learn.**", "trader.admin.**", "trader.sys", "trader.sys.preflight", "trader.sys.marketcheck", "trader.sys.preflight.**", "trader.sys.marketcheck.**", "trader.sys.control", "trader.sys.control.**", "trader.sys.power", "trader.sys.power.**", "trader.sys.venues", "trader.sys.venues.**", "trader.plans", "trader.plans.**"]
++source_modules = ["trader", "trader.obs", "trader.obs.**", "trader.config", "trader.store", "trader.bus", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.admin", "trader.config.**", "trader.store.**", "trader.bus.**", "trader.marketdata.**", "trader.intel.**", "trader.risk.**", "trader.execution.**", "trader.recon.**", "trader.adapters.**", "trader.agent.**", "trader.tools.**", "trader.learn.**", "trader.admin.**", "trader.sys", "trader.sys.preflight", "trader.sys.marketcheck", "trader.sys.preflight.**", "trader.sys.marketcheck.**", "trader.sys.control", "trader.sys.control.**", "trader.sys.power", "trader.sys.power.**", "trader.sys.venues", "trader.sys.venues.**", "trader.plans", "trader.plans.**", "trader.shadow", "trader.shadow.**"]
+ forbidden_modules = ["trader.adapters.binance.trade_face", "trader.adapters.binance.trade_endpoints", "trader.adapters.binance.user_stream", "trader.adapters.binance.recon_reads", "trader.adapters.binance.license"]
+ allow_indirect_imports = false
+ as_packages = false
+@@ -643,10 +643,21 @@
+ id = "AR-P-05-VENUES"
+ name = "AR-P-05: simulation and paper never reach Binance or a database"
+ type = "forbidden"
+-source_modules = ["trader.adapters.sim", "trader.adapters.paper"]
++as_packages = false
++source_modules = ["trader.adapters.sim", "trader.adapters.paper", "trader.adapters.paper.calibration", "trader.adapters.paper.evidence", "trader.adapters.paper.gap_replay", "trader.adapters.paper.ladder", "trader.adapters.paper.market", "trader.adapters.paper.settings", "trader.adapters.paper.state", "trader.adapters.paper.venue", "trader.adapters.paper.wire", "trader.adapters.sim.**"]
+ forbidden_modules = ["trader.adapters.binance", "sqlite3", "sqlalchemy", "alembic"]
+ allow_indirect_imports = false
+-broken_contract_guidance = "P5 E0 / C-07 / C-28: SimExchange and PaperVenue use injected repositories and no Binance adapter or database library, directly or indirectly."
++broken_contract_guidance = "P5 C-07/C-28: SimExchange, PaperVenue and pure PAPER ports remain transitively DB/Binance-free. Only runtime and first_live compose the original Core Store; AR-P-13-PAPER-STORE preserves the whole PAPER Binance ban, and AR-R-01-SQL still forbids direct SQL outside Store."
++
++[[tool.importlinter.contracts]]
++
++id = "AR-P-13-PAPER-STORE"
++name = "AR-P-13: PAPER including its Store publishers never reaches Binance"
++type = "forbidden"
++source_modules = ["trader.adapters.paper"]
++forbidden_modules = ["trader.adapters.binance"]
++allow_indirect_imports = false
++broken_contract_guidance = "Native PAPER publishers may compose only the original Store; no PAPER leaf reaches Binance, directly or indirectly."
+ 
+ [[tool.importlinter.contracts]]
+ id = "AR-P-05-INV03"
+@@ -678,7 +689,7 @@
+ name = "AR-P-10: intelligence imports only its own package and L0 ports"
+ type = "forbidden"
+ source_modules = ["trader.intel"]
+-forbidden_modules = ["trader.adapters", "trader.admin", "trader.agent", "trader.bus", "trader.config", "trader.execution", "trader.learn", "trader.marketdata", "trader.obs", "trader.plans", "trader.recon", "trader.risk", "trader.store", "trader.sys", "trader.tools", "trader_ctl", "trader_dash", "trader_harness", "trader_lab", "trader_shim"]
++forbidden_modules = ["trader.adapters", "trader.admin", "trader.agent", "trader.bus", "trader.config", "trader.execution", "trader.learn", "trader.marketdata", "trader.obs", "trader.plans", "trader.recon", "trader.risk", "trader.store", "trader.sys", "trader.tools", "trader_ctl", "trader_dash", "trader_harness", "trader_lab", "trader_shim", "trader.shadow"]
+ allow_indirect_imports = false
+ broken_contract_guidance = "OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports."
+ 
+@@ -687,7 +698,7 @@
+ name = "AR-P-10: plans import only their own package and L0 ports"
+ type = "forbidden"
+ source_modules = ["trader.plans"]
+-forbidden_modules = ["trader.adapters", "trader.admin", "trader.agent", "trader.bus", "trader.config", "trader.execution", "trader.intel", "trader.learn", "trader.marketdata", "trader.obs", "trader.recon", "trader.risk", "trader.store", "trader.sys", "trader.tools", "trader_ctl", "trader_dash", "trader_harness", "trader_lab", "trader_shim"]
++forbidden_modules = ["trader.adapters", "trader.admin", "trader.agent", "trader.bus", "trader.config", "trader.execution", "trader.intel", "trader.learn", "trader.marketdata", "trader.obs", "trader.recon", "trader.risk", "trader.store", "trader.sys", "trader.tools", "trader_ctl", "trader_dash", "trader_harness", "trader_lab", "trader_shim", "trader.shadow"]
+ allow_indirect_imports = false
+ broken_contract_guidance = "OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports."
+ 
+@@ -695,7 +706,7 @@
+ id = "AR-P-10-ROOT-ONLY"
+ name = "AR-P-10: only the service composes intelligence and plans"
+ type = "forbidden"
+-source_modules = ["trader", "trader.obs", "trader.obs.**", "trader.adapters", "trader.adapters.**", "trader.admin", "trader.admin.**", "trader.agent", "trader.agent.**", "trader.bus", "trader.bus.**", "trader.config", "trader.config.**", "trader.execution", "trader.execution.**", "trader.learn", "trader.learn.**", "trader.marketdata", "trader.marketdata.**", "trader.recon", "trader.recon.**", "trader.risk", "trader.risk.**", "trader.store", "trader.store.**", "trader.sys", "trader.sys.control", "trader.sys.control.**", "trader.sys.power", "trader.sys.power.**", "trader.sys.marketcheck", "trader.sys.marketcheck.**", "trader.sys.preflight", "trader.sys.preflight.**", "trader.sys.venues", "trader.sys.venues.**", "trader.tools", "trader.tools.**", "trader_ctl", "trader_ctl.**", "trader_dash", "trader_dash.**", "trader_harness", "trader_harness.**", "trader_lab", "trader_lab.**", "trader_shim", "trader_shim.**"]
++source_modules = ["trader", "trader.obs", "trader.obs.**", "trader.adapters", "trader.adapters.**", "trader.admin", "trader.admin.**", "trader.agent", "trader.agent.**", "trader.bus", "trader.bus.**", "trader.config", "trader.config.**", "trader.execution", "trader.execution.**", "trader.learn", "trader.learn.**", "trader.marketdata", "trader.marketdata.**", "trader.recon", "trader.recon.**", "trader.risk", "trader.risk.**", "trader.store", "trader.store.**", "trader.sys", "trader.sys.control", "trader.sys.control.**", "trader.sys.power", "trader.sys.power.**", "trader.sys.marketcheck", "trader.sys.marketcheck.**", "trader.sys.preflight", "trader.sys.preflight.**", "trader.sys.venues", "trader.sys.venues.**", "trader.tools", "trader.tools.**", "trader_ctl", "trader_ctl.**", "trader_dash", "trader_dash.**", "trader_harness", "trader_harness.**", "trader_lab", "trader_lab.**", "trader_shim", "trader_shim.**", "trader.shadow", "trader.shadow.**"]
+ forbidden_modules = ["trader.intel", "trader.intel.**", "trader.plans", "trader.plans.**"]
+ allow_indirect_imports = false
+ as_packages = false
+--- a/tests/architecture/rules/scope.py
++++ b/tests/architecture/rules/scope.py
+@@ -743,6 +743,8 @@
+ PHASE_11_PACKAGES: frozenset[str] = frozenset()
+ PHASE_10_GRANTS: tuple[Grant, ...] = ()
+ PHASE_11_GRANTS: tuple[Grant, ...] = ()
++# P13 opens only its actual shadow coordinator; no restricted capability grant.
++PHASE_13_PACKAGES = frozenset({"trader.shadow"})
+ PHASE_19_PACKAGES = frozenset({"trader.sys.power"})
+ PHASE_19_GRANTS: tuple[Grant, ...] = ()
+ 
+--- a/tests/architecture/test_tripwires.py
++++ b/tests/architecture/test_tripwires.py
+@@ -33,6 +33,7 @@
+     PHASE_10_PACKAGES,
+     PHASE_11_GRANTS,
+     PHASE_11_PACKAGES,
++    PHASE_13_PACKAGES,
+     PHASE_19_GRANTS,
+     PHASE_19_PACKAGES,
+     RUNTIME_GRANTS,
+@@ -160,7 +161,7 @@
+ BEFORE_PHASE_10_GRANTS = ALL_GRANTS
+ CODE_PACKAGES |= PHASE_10_PACKAGES | PHASE_11_PACKAGES
+ ALL_GRANTS += PHASE_10_GRANTS + PHASE_11_GRANTS
+-CODE_PACKAGES |= PHASE_19_PACKAGES
++CODE_PACKAGES |= PHASE_13_PACKAGES | PHASE_19_PACKAGES
+ ALL_GRANTS += PHASE_19_GRANTS
+ # FN15 opens only trader.obs for the bounded secret-sink scanner (.cache/p17-design/PLAN.md).
+ PHASE_18_PACKAGES = frozenset({"trader.obs"})
+--- a/tests/architecture/rules/linter.py
++++ b/tests/architecture/rules/linter.py
+@@ -16,6 +16,7 @@
+ from dataclasses import dataclass
+ from pathlib import Path
+ 
++from tests.architecture.rules.contracts import P13_PAPER_LEAVES
+ from tests.architecture.rules.sources import SRC_ROOT
+ from tests.conftest import PROJECT_ROOT
+ 
+@@ -161,6 +162,12 @@
+         target = root / "src" / init.relative_to(SRC_ROOT)
+         target.parent.mkdir(parents=True, exist_ok=True)
+         target.write_text("", encoding="utf-8")
++    # Native forbidden contracts require their declared concrete source leaves.
++    # Empty fixture DATA only; no real publisher or runtime is imported.
++    for module in sorted(P13_PAPER_LEAVES):
++        target = root / "src" / (module.replace(".", "/") + ".py")
++        target.parent.mkdir(parents=True, exist_ok=True)
++        target.write_text("", encoding="utf-8")
+     for relative, text in files.items():
+         target = root / "src" / relative
+         target.parent.mkdir(parents=True, exist_ok=True)
+--- a/tests/architecture/test_import_contracts.py
++++ b/tests/architecture/test_import_contracts.py
+@@ -85,6 +85,7 @@
+         "AR-P-05-GUARD",
+         "AR-P-05-TRADEFACE",
+         "AR-P-05-VENUES",
++        "AR-P-13-PAPER-STORE",
+         "AR-P-05-INV03",
+         "AR-B-10-AGENT",
+         "AR-P-10-INTEL",
+@@ -230,10 +231,10 @@
+     ("risk to the dashboard", "trader/risk/leak.py", "import trader_dash\n", "AR-P-04-RISK"),
+     ("P5 recon to risk", "trader/recon/leak.py", "import trader.risk\n", "AR-P-05-GUARD"),
+     (
+-        "P5 paper to Binance",
++        "P13 all PAPER including composition to Binance",
+         "trader/adapters/paper/leak.py",
+         "import trader.adapters.binance\n",
+-        "AR-P-05-VENUES",
++        "AR-P-13-PAPER-STORE",
+     ),
+     ("P5 agent to execution", "trader/agent/leak.py", "import trader.execution\n", "AR-P-05-INV03"),
+     (
+@@ -337,8 +338,19 @@
+     }
+     assert set(configured["AR-P-05-VENUES"]["source_modules"]) == {
+         "trader.adapters.sim",
++        "trader.adapters.sim.**",
+         "trader.adapters.paper",
+-    }
++        "trader.adapters.paper.calibration",
++        "trader.adapters.paper.evidence",
++        "trader.adapters.paper.gap_replay",
++        "trader.adapters.paper.ladder",
++        "trader.adapters.paper.market",
++        "trader.adapters.paper.settings",
++        "trader.adapters.paper.state",
++        "trader.adapters.paper.venue",
++        "trader.adapters.paper.wire",
++    }
++    assert configured["AR-P-05-VENUES"]["as_packages"] is False
+     assert set(configured["AR-P-05-INV03"]["source_modules"]) == {
+         "trader.tools",
+         "trader.agent",
+@@ -349,6 +361,56 @@
+         "trader_shim",
+     }
+     assert configured["AR-P-05-TRADEFACE"]["as_packages"] is False
++
++
++def test_only_the_two_original_paper_store_publishers_are_outside_the_engine_db_boundary() -> None:
++    configured = _configured_contracts()
++    sources = set(configured["AR-P-05-VENUES"]["source_modules"])
++    compositions = {"trader.adapters.paper.runtime", "trader.adapters.paper.first_live"}
++    for path in python_files("src/trader/adapters/paper"):
++        parts = list(path.relative_to(PROJECT_ROOT / "src").with_suffix("").parts)
++        if parts[-1] == "__init__":
++            parts.pop()
++        assert ".".join(parts) in sources | compositions
++    native = configured["AR-P-13-PAPER-STORE"]
++    assert set(native["source_modules"]) == {"trader.adapters.paper"}
++    assert set(native["forbidden_modules"]) == {"trader.adapters.binance"}
++    assert native["allow_indirect_imports"] is False
++    assert not native.get("ignore_imports")
++
++
++@pytest.mark.parametrize("leaf", ["runtime", "first_live"])
++def test_original_paper_publishers_may_reach_only_the_existing_store_db(
++    tmp_path: Path, leaf: str
++) -> None:
++    run = run_import_linter(
++        build_fixture_project(
++            tmp_path,
++            {
++                f"trader/adapters/paper/{leaf}.py": "import trader.store.audit_db\n",
++                "trader/store/audit_db.py": "import sqlite3\n",
++            },
++        )
++    )
++    assert run.returncode == 0, run.output
++
++
++@pytest.mark.parametrize("engine", ["paper/venue", "sim/exchange"])
++def test_synthetic_engines_cannot_reach_sql_through_the_paper_publisher(
++    tmp_path: Path, engine: str
++) -> None:
++    run = run_import_linter(
++        build_fixture_project(
++            tmp_path,
++            {
++                f"trader/adapters/{engine}.py": "import trader.adapters.paper.runtime\n",
++                "trader/adapters/paper/runtime.py": "import trader.store.audit_db\n",
++                "trader/store/audit_db.py": "import sqlite3\n",
++            },
++        )
++    )
++    name = _configured_contracts()["AR-P-05-VENUES"]["name"]
++    assert name in run.broken(), run.output
+ 
+ 
+ def test_the_exact_optional_contract_names_only_the_six_owned_future_leaves() -> None:
+--- a/tests/architecture/rules/exec_static.py
++++ b/tests/architecture/rules/exec_static.py
+@@ -231,8 +231,70 @@
+     return aliases
+ 
+ 
++def _raises_original(
++    node: ast.Raise, caught: str | None, resolver: Resolver, aliases: dict[str, str]
++) -> bool:
++    if node.exc is None:
++        return True
++    group = node.exc
++    return (
++        caught is not None
++        and isinstance(group, ast.Call)
++        and _qualified(group.func, resolver, aliases)
++        in {"BaseExceptionGroup", "builtins.BaseExceptionGroup"}
++        and len(group.args) == 2
++        and isinstance(group.args[1], ast.List | ast.Tuple)
++        and any(isinstance(item, ast.Name) and item.id == caught for item in group.args[1].elts)
++    )
++
++
++def _all_paths_reraise(
++    body: list[ast.stmt], caught: str | None, resolver: Resolver, aliases: dict[str, str]
++) -> bool:
++    for index, statement in enumerate(body):
++        if isinstance(statement, ast.Raise):
++            return _raises_original(statement, caught, resolver, aliases)
++        if isinstance(statement, ast.If):
++            tail = body[index + 1 :]
++            return _all_paths_reraise(statement.body + tail, caught, resolver, aliases) and (
++                _all_paths_reraise(statement.orelse + tail, caught, resolver, aliases)
++            )
++        if not isinstance(
++            statement, ast.Assign | ast.AnnAssign | ast.AugAssign | ast.Expr | ast.Pass
++        ):
++            return False
++    return False
++
++
++def _finally_overrides(node: ast.ExceptHandler, parents: dict[ast.AST, ast.AST]) -> bool:
++    current: ast.AST = node
++    while current in parents:
++        parent = parents[current]
++        if isinstance(parent, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef | ast.Lambda):
++            break
++        if isinstance(parent, ast.Try | ast.TryStar) and current not in parent.finalbody:
++            pending: list[ast.AST] = list(parent.finalbody)
++            while pending:
++                part = pending.pop()
++                if isinstance(
++                    part, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef | ast.Lambda
++                ):
++                    continue
++                if isinstance(part, ast.Return | ast.Break | ast.Continue) or (
++                    isinstance(part, ast.Raise) and part.exc is not None
++                ):
++                    return True
++                pending.extend(ast.iter_child_nodes(part))
++        current = parent
++    return False
++
++
+ def _exception_findings(
+-    node: ast.ExceptHandler, label: str, resolver: Resolver, aliases: dict[str, str]
++    node: ast.ExceptHandler,
++    label: str,
++    resolver: Resolver,
++    aliases: dict[str, str],
++    parents: dict[ast.AST, ast.AST],
+ ) -> list[Violation]:
+     if node.type is None:
+         return [Violation(label, node.lineno, "EXC-1", "bare except swallows a crash")]
+@@ -241,6 +303,19 @@
+         and _qualified(part, resolver, aliases) in _BROAD_EXCEPTIONS
+         for part in ast.walk(node.type)
+     ):
++        caught = node.name
++        if caught is not None and any(
++            isinstance(part, ast.Name)
++            and part.id == caught
++            and isinstance(part.ctx, ast.Store | ast.Del)
++            for statement in node.body
++            for part in ast.walk(statement)
++        ):
++            caught = None  # A rebound name cannot prove the original error is grouped.
++        if not _finally_overrides(node, parents) and _all_paths_reraise(
++            node.body, caught, resolver, aliases
++        ):
++            return []
+         return [Violation(label, node.lineno, "EXC-1", "except BaseException swallows a crash")]
+     return []
+ 
+@@ -293,9 +368,10 @@
+     resolver = Resolver(tree)
+     aliases = _aliases(tree, resolver)
+     findings = set(scan_host_clock(tree, label))
++    parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
+     for node in ast.walk(tree):
+         if isinstance(node, ast.ExceptHandler):
+-            findings.update(_exception_findings(node, label, resolver, aliases))
++            findings.update(_exception_findings(node, label, resolver, aliases, parents))
+         elif isinstance(node, ast.Import | ast.ImportFrom):
+             findings.update(_import_findings(node, label))
+         elif isinstance(node, ast.Name | ast.Attribute):
+--- a/tests/architecture/test_exec_static.py
++++ b/tests/architecture/test_exec_static.py
+@@ -47,6 +47,51 @@
+     ],
+ )
+ def test_a_crash_cannot_be_swallowed(source: str) -> None:
++    assert any(row.rule == "EXC-1" for row in scan_text(scan_exec_controls, source, ENGINE))
++
++
++@pytest.mark.parametrize(
++    "source",
++    [
++        "try: work()\nexcept BaseException: cleanup(); raise\n",
++        "try: work()\nexcept BaseException as error:\n    owner.error = error\n    raise\n",
++        (
++            "try: work()\nexcept BaseException as error:\n"
++            "    if cancelled is not None:\n"
++            "        raise BaseExceptionGroup('both', [cancelled, error]) from None\n"
++            "    raise\n"
++        ),
++    ],
++)
++def test_cleanup_that_propagates_the_original_crash_is_valid_work(source: str) -> None:
++    source = "def consume():\n" + "".join(
++        "    " + line for line in source.splitlines(keepends=True)
++    )
++    assert scan_text(scan_exec_controls, source, ENGINE) == []
++
++
++@pytest.mark.parametrize(
++    "source",
++    [
++        "try: work()\nexcept BaseException:\n    if flag: raise\n",
++        "try: work()\nexcept BaseException:\n    if flag: return\n    raise\n",
++        "try: work()\nexcept BaseException:\n    try: raise\n    finally: return\n",
++        "try: work()\nexcept BaseException: raise\nfinally: return\n",
++        (
++            "try: work()\nexcept BaseException as error:\n"
++            "    raise BaseExceptionGroup('lost', [ValueError('other')])\n"
++        ),
++        (
++            "try: work()\nexcept BaseException as error:\n"
++            "    error = ValueError('other')\n"
++            "    raise BaseExceptionGroup('lost', [error])\n"
++        ),
++    ],
++)
++def test_conditional_or_replaced_crashes_are_still_refused(source: str) -> None:
++    source = "def consume():\n" + "".join(
++        "    " + line for line in source.splitlines(keepends=True)
++    )
+     assert any(row.rule == "EXC-1" for row in scan_text(scan_exec_controls, source, ENGINE))
+ 
+ 
+--- a/tests/hardening/h5/rows/exec.json
++++ b/tests/hardening/h5/rows/exec.json
+@@ -335,12 +335,12 @@
+     "fault": "IOC remainder kept (PLAN.md:1463)",
+     "kind": "RUN",
+     "module": "trader_domain.venue_core",
+-    "anchor": "or request.tif in {TimeInForce.IOC, TimeInForce.FOK}",
+-    "replacement": "or request.tif in {TimeInForce.FOK}",
++    "anchor": "row = self._book_fills(row, plan, consume_budget=proposed_plan is None)\n            if row.status is not OrderStatus.FILLED and (\n                request.order_type is OrderKind.MARKET\n                or request.tif in {TimeInForce.IOC, TimeInForce.FOK}\n            ):",
++    "replacement": "row = self._book_fills(row, plan, consume_budget=proposed_plan is None)\n            if row.status is not OrderStatus.FILLED and (\n                request.order_type is OrderKind.MARKET\n                or request.tif in {TimeInForce.FOK}\n            ):",
+     "killing": [
+       "tests/unit/sim/test_venue_core.py::test_ioc_remainder_never_survives_later_book"
+     ],
+-    "note": "ROOT finite4 campaign payload (P5-E10-FINITE4-M5-V3, source 54f4fa35) and its designated node, VenueCore._execute; anchor re-checked once on this tree (venue_core.py bytes changed since). Covers the E10 VenueCore role of the label; E15 PaperVenue runs the same VenueCore (PLAN.md:959), no separate PaperVenue payload was retained."
++    "note": "ROOT finite4 campaign payload (P5-E10-FINITE4-M5-V3, source 54f4fa35) and its designated node, VenueCore._execute; anchor re-checked once on this tree (venue_core.py bytes changed since). Covers the E10 VenueCore role of the label; E15 PaperVenue runs the same VenueCore (PLAN.md:959), no separate PaperVenue payload was retained. P13 contextual repair: original _execute only; the new matched-booking guard remains unchanged. Same IOC-remains fault, RUN kind and killing node; execution is UNRUN."
+   },
+   {
+     "id": "M5-75",

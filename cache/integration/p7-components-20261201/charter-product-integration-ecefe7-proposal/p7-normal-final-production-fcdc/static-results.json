@@ -1,0 +1,102 @@
+{
+  "paired_static_predecessor": {
+    "actual_inputs": 44,
+    "authority_sha256": "19fc5655484a30663e3846efc3bc01d2cb06e46cd87605187843b7a60b64fd34",
+    "results": {
+      "ruff": 0,
+      "format": 0,
+      "javascript": 0,
+      "mypy": 1
+    },
+    "mypy_stdout": "src\\trader\\sys\\service\\paper_brain_authority.py:240: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc\\trader\\sys\\service\\paper_brain_authority.py:242: error: Left operand of \"or\" is always false  [redundant-expr]\nFound 2 errors in 1 file (checked 44 source files)\n",
+    "mypy_stderr": ""
+  },
+  "authority_affected_successor": {
+    "source_patch_sha256": "bba5329434923162e815beac51fa471cf30b952299288542f171c6303ca7db9c",
+    "authority_sha256": "f673d02f5ce4583f0a3dfb19fde5cbd6753a6257db034b5a92215c176adb9a7e",
+    "prior_authority_sha256": "19fc5655484a30663e3846efc3bc01d2cb06e46cd87605187843b7a60b64fd34",
+    "authority_bytes": 25812,
+    "affected": [
+      "src/trader/sys/service/paper_brain_authority.py",
+      "src/trader/sys/service/brain.py"
+    ],
+    "compiler": true,
+    "results": {
+      "ruff": {
+        "code": 0,
+        "stdout": "All checks passed!\n",
+        "stderr": ""
+      },
+      "format": {
+        "code": 0,
+        "stdout": "2 files already formatted\n",
+        "stderr": ""
+      },
+      "mypy": {
+        "code": 0,
+        "stdout": "Success: no issues found in 2 source files\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  "service_retirement_affected_successor": {
+    "changed": [
+      "src/trader/sys/service/brain.py"
+    ],
+    "old_source_patch": "bba5329434923162e815beac51fa471cf30b952299288542f171c6303ca7db9c",
+    "source_patch": "5634da468899d705474fc25dbf41b32e9a08c8e3949d6b3fa105e86e087977db",
+    "authority_sha256": "f673d02f5ce4583f0a3dfb19fde5cbd6753a6257db034b5a92215c176adb9a7e",
+    "sha256": "b2d13643767e02d3f4544ad76c44b98b4fcd4351a13b5d9c355ffdb71ee7a1a5",
+    "inherited_runtime_and_downstream_close_ast_unchanged": true,
+    "all_45_other_source_bytes_unchanged": true,
+    "compiled": true,
+    "results": {
+      "ruff": {
+        "code": 0,
+        "stdout": "All checks passed!\n",
+        "stderr": ""
+      },
+      "format": {
+        "code": 0,
+        "stdout": "1 file already formatted\n",
+        "stderr": ""
+      },
+      "mypy": {
+        "code": 0,
+        "stdout": "Success: no issues found in 1 source file\r\n",
+        "stderr": ""
+      }
+    }
+  },
+  "scope_association": {
+    "same_supplier": true,
+    "undeclared_or_shadow_imports": false,
+    "only_authority_from_initial_combined_to_authority_successor": true,
+    "only_brainservice_from_authority_successor_to_final_source": true,
+    "controlled_exports": {
+      "extra": [
+        "src/trader/adapters/base/sbox_verbs.py",
+        "src/trader/agent/brain/baselines.py",
+        "src/trader/agent/brain/candidates.py",
+        "src/trader/agent/brain/daily_snapshots.py",
+        "src/trader/agent/brain/debate.py",
+        "src/trader/agent/brain/discussion.py",
+        "src/trader/agent/brain/discussion_engine.py",
+        "src/trader/agent/brain/management.py",
+        "src/trader/agent/brain/prompts.py",
+        "src/trader/agent/brain/scores.py",
+        "src/trader/agent/brain/self_review.py",
+        "src/trader/agent/brain/timing.py",
+        "src/trader/sys/service/brain_baselines.py",
+        "src/trader/sys/service/paper_brain_authority.py",
+        "src/trader_domain/brain_baseline_state.py",
+        "src/trader_domain/brain_baselines.py",
+        "src/trader_domain/management_horizon.py"
+      ],
+      "all_other_AST_unchanged": true
+    },
+    "compiled_all_supplier_files": true,
+    "node_syntax": true,
+    "runtime_executed": false
+  }
+}

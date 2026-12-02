@@ -42,5 +42,114 @@
     "actual registered mask across stderr/stdout and cached owner retries",
     "URI scheme validation"
   ],
-  "acceptance_limits": "No Linux/native/phase acceptance. Audit scheduler/manual/anchor output, image/portal, formal exits/final train/deploy remain OPEN."
+  "acceptance_limits": "No Linux/native/phase acceptance. Audit scheduler/manual/anchor output, image/portal, formal exits/final train/deploy remain OPEN.",
+  "reviewed_successors": [
+    {
+      "head": "a92f848970fa95263be7df68a7d5d019ef205a1d",
+      "tree": "01b50c0063d47141f13707dcccf240664336f89d",
+      "base_reviewed_head": "ce50691ee28e0cd6ce3e836142dab0648f142156",
+      "verdict": "SOURCE_CLOSED0",
+      "open_high_medium_findings": 0,
+      "reviewer": "/root/p18_integrated_review",
+      "source_input_sha256": {
+        "src/trader/admin/audit/anchor.py": "984ee971c5f0c03aa50c7dbfcdbf6418a4df169ad4b7d18b424d321af8afbe5e",
+        "tests/security/test_incremental_audit_anchor.py": "ff17c551c53af693879a36de3d0d793db70af7b53ec94944b59305b667eca507",
+        "deps/locks/recorder.lock": "da0a65c224c6956150318128346e55b635bf746e9a2dea288df12292025999b6",
+        "deps/lock-manifest.json": "961067bebf3bd8b46c24dcf0429d12ca2ff97200dadeaa12d5ce4347e7e2e12f",
+        "deploy/router/check_recorder_env.py": "428afd17ce48bff48b580da4bd3a24cc039ecdb29772d228270f16abab3c2fa8",
+        "tests/unit/deploy/test_check_recorder_env.py": "6bef8381cd991d7b14acc89b8da39516e416229ebac22537071561bea9146986"
+      },
+      "limits": "Behavior UNRUN; no installed worker, deploy, scheduler/manual/mail or phase acceptance."
+    },
+    {
+      "head": "e84daf93c0bf2c36b4f75e744d8ad5b540f0f522",
+      "tree": "6ffb29e3f1d7d4270bb94c3e1f21ce34da9e5c12",
+      "base_reviewed_head": "a92f848970fa95263be7df68a7d5d019ef205a1d",
+      "verdict": "SOURCE_CLOSED0",
+      "reviewer": "/root/p18_integrated_review",
+      "open_high_medium_findings": 0,
+      "source_input_sha256": {
+        "src/trader/sys/service/app.py": "cae55c1c0d10025ef829efcd8e446569d1b611ee6302b794bebc6767678a9b34",
+        "src/trader_safebox/mail/data/templates.toml": "123c79e08a356e710bf31b55d092219d28b897ed17055883a094f621b7a9b4da",
+        "src/trader_safebox/data/MANIFEST.toml": "b510431e05a492cf582a7a77706f177d49c6cf27d356ee618edf4c6264635e23",
+        "tests/security/test_audit_public_anchor.py": "4abdb97c6e25885e069612cf693f648d82ae96ff280bd0e8bf70153831fcb053",
+        "tests/security/test_json_log_scanner.py": "3b940309315cfaebacefc1338745abc9f30e83fc053355fbbd7262ac3a82b8c1",
+        "tests/security/test_injection_corpus.py": "7b781c062543df30c3b3613340f92997fa30d1f204c8d11bf0c0431a80a66911",
+        "deploy/router/check_recorder_env.py": "cef1500b514fc7d71bd43e26906bfc3c588b45367035c349c2af27ec7a6fc5f1"
+      },
+      "limits": "No Linux/Node/native/IPC/SMTP/phase acceptance; scheduler/manual/mail runtime integration remains OPEN."
+    },
+    {
+      "head": "a5cd0abdd9e03243c1d4ebefbff2f46d3c158e3a",
+      "tree": "a30f03f7a0dfe00c51a1c50f5bdb7231fc4b3701",
+      "base_reviewed_head": "e84daf93c0bf2c36b4f75e744d8ad5b540f0f522",
+      "verdict": "SOURCE_CLOSED0",
+      "reviewer": "/root/p18_integrated_review",
+      "open_high_medium_findings": 0,
+      "source_input_sha256": {
+        "src/trader/admin/audit/verification.py": "dc93b90bbec2f1af46f30d77ce34a65660595c09fce13767ab44462866e82ede"
+      },
+      "delta": "Only product change from e84 is five-line read-only original Store owner identity property; actual published blob2acd6634dbee980b52e3cdecbacdd860aabe5674 matched reviewed postimage. CLI transport tests and evidence text do not change other product bytes.",
+      "limits": "Affected static checks only; behavior and full current pre-gate, source adoption of shared manual paths, budgets/publication/retirement/scheduler/mail/anchor/native/phase acceptance remain OPEN."
+    }
+  ],
+  "test_only_successor": {
+    "head": "b8801cd439a21e760bb7e251aecea3eaeb9e7397",
+    "changes": "Scoped intentional invalid-field fixture annotation and durable record only; source product bytes unchanged from e84daf93c0."
+  },
+  "owner_proposal_reviews": [
+    {
+      "id": "p6-postexec-local-ffi-9949",
+      "reviewed_utc": "2026-12-02T20:08:33.495833+00:00",
+      "reviewer": "/root/p18_integrated_review (same phase reviewer)",
+      "status": "CLOSED0_HIGH_MEDIUM_SOURCE_PROPOSAL_ONLY",
+      "declared_base": "994965f09655a9ee4dff3dd381f8c275c4733f70",
+      "source_patch_sha256": "e6b007f818a11a31d3026ef4c674b449f59ad88d90db96c0e08713526be98698",
+      "pins_patch_sha256": "044c787c7dd3aa456b7e1b956c23d05bb63de1f061daf1369df290ccb085dd53",
+      "metadata_sha256": "dafe2c57bd5797b0dc15fcfa103f13c85aca7d49104445c3e30233e02a6a73e6",
+      "scope": "five Python paths plus paired MANIFEST; zero-argument fixed native guard/actual Fromctypes boundary collector/owned child fixtures; original UID/group/cap/FD and unretired-owner/error cleanup preserved",
+      "resolved_findings": [
+        "generic ctypes export through module-level import removed by function-local literal import",
+        "absolute from-ctypes member admission now rejects actual imported member forms, controls use parsed syntax"
+      ],
+      "old_offers": "339888cd/897ab05e/65cff0b7/37e5f6fc remain HOLD_SUPERSEDED_DO_NOT_ADOPT",
+      "unapplied": true,
+      "owner_adoption": "PENDING P6 bounded FN18 amendment/source acceptance",
+      "linux_native_wheel_image_or_phase_credit": false
+    },
+    {
+      "id": "p6-manual-audit-h3-paired-9949",
+      "reviewed_utc": "2026-12-02T20:33:49.166165+00:00",
+      "reviewer": "/root/p18_integrated_review (same phase reviewer)",
+      "status": "CLOSED0_HIGH_MEDIUM_SOURCE_PROPOSAL_ONLY",
+      "declared_base": "994965f09655a9ee4dff3dd381f8c275c4733f70",
+      "source_patch_sha256": "7a451de9c491000b405ac6e9dc00be19b588c2e588ae54fa4b921a934e1d9d3c",
+      "helper_api_patch_sha256": "2c8456f6128936cd470e2529b3e561023de252c3661656325ec6457c09d81e18",
+      "metadata_sha256": "e31a1b67b53634b69b0f499e8cccacd6de4e62156f2338735626dd4b2ca94e80",
+      "scope": "10 exact paths; original strict READ codec/rule/ctl, same real Store verifier/full fresh read, visible cancellation+integrity, paired REQUESTS/H3 fixture",
+      "resolved_finding": "H3 generic ACKED reply to newly enumerated audit.verify replaced by exact closed six-field codec DATA; validator and product paths unchanged",
+      "helper_prerequisite": {
+        "preferred_head": "a5cd0abdd9e03243c1d4ebefbff2f46d3c158e3a",
+        "path": "src/trader/admin/audit/verification.py",
+        "git_blob": "2acd6634dbee980b52e3cdecbacdd860aabe5674",
+        "sha256": "dc93b90bbec2f1af46f30d77ce34a65660595c09fce13767ab44462866e82ede",
+        "alternative": "original exact8e9 helper plus tiny owner-api patch; never compose both options"
+      },
+      "old_source_patch": "2c46dfa6b2df5a0c0f7bbc3bd0c71ce6d5825806846efd7d5b83c8c5add748d2 remains HOLD/superseded",
+      "shared_owner_paths_applied": false,
+      "linux_native_or_phase_credit": false,
+      "remaining": "P6 adoption; cached production owner publication/retirement, calibrated budgets/client waits, daily scheduling, external anchor, Core mail and authenticated native0/1002/portal binding remain OPEN"
+    }
+  ],
+  "current_publication": {
+    "head": "e02ca85d3e0746b6c5dc804b13dc94ee3958186c",
+    "reviewed_product_head": "a5cd0abdd9e03243c1d4ebefbff2f46d3c158e3a",
+    "product_delta_from_reviewed_head": [],
+    "git_worktree": "C:/Users/NSDAA/.codex/worktrees/phase18-closure/CRYPTO",
+    "git_clean": true,
+    "remote_pr": 276,
+    "remote_head_verified": "git push success at exact e02ca85; primary clean",
+    "cache_sync": "PENDING active P6 owner; no competing sync",
+    "phase_acceptance": false
+  }
 }

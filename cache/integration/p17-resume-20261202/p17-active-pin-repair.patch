@@ -1,0 +1,53 @@
+diff --git a/scripts/deploy/build_si9b_no_healthcheck.py b/scripts/deploy/build_si9b_no_healthcheck.py
+index 793a0ad308..56d2261395 100644
+--- a/scripts/deploy/build_si9b_no_healthcheck.py
++++ b/scripts/deploy/build_si9b_no_healthcheck.py
+@@ -50,13 +50,13 @@ PARENT_HEALTHCHECK: Final = {
+ }
+ READER_PINS: Final = {
+     "scripts/container_checks.py": (
+-        "b971a451d041970f469243b2a8a851cc84ecd648e501ac85e8cbf26ccc540d33"
++        "69f696fb38a198aae3c9116ff097bca86239c26d6ad86777bb97aff253967106"
+     ),
+     "scripts/router_test_image.py": (
+         "c59f724005ffc32374ff5da3ebea2792d19a105749cb84ea628797b0157c2525"
+     ),
+     "scripts/deploy/build_image_context.py": (
+-        "15a4e2e0b994434c31a40fd6c1c18df6a747ae106f9b530b88ad9cbafe98ee00"
++        "1327178d88d2f0384ddf768676818d9371f740d031acfbb1a9472f1cdd5b1c3c"
+     ),
+     "scripts/deploy/build_sbox_bootstrap.py": (
+         "9a540000757c914623cb0e55022f30c524186c27ff6efda1d69d5b6d05b06cc3"
+diff --git a/tests/unit/deploy/test_brain_clock_daemon_relay.py b/tests/unit/deploy/test_brain_clock_daemon_relay.py
+index 09bff2ed4a..a2a942e898 100644
+--- a/tests/unit/deploy/test_brain_clock_daemon_relay.py
++++ b/tests/unit/deploy/test_brain_clock_daemon_relay.py
+@@ -55,7 +55,7 @@ _PINS = {
+         "50d4cf1fe9b8483743b43340e366aa2fc1ea454b4e6015e8a6500f1600760ce5"
+     ),
+ }
+-_KERNEL_SHA = "6be4cdd907fe52eb545dc6dd3cb790f10fa7831f8f8e89d17c639c59d4d05c65"
++_KERNEL_SHA = "1f5c2acbd3b45f4d07ec226c7e59121089f62b160b628bd31fab760a88ea1398"
+ _CLOCK_FIELDS = {
+     "helper_reply",
+     "helper_version",
+diff --git a/tests/unit/deploy/test_si9b_no_healthcheck.py b/tests/unit/deploy/test_si9b_no_healthcheck.py
+index bae4b54afd..c202f3a478 100644
+--- a/tests/unit/deploy/test_si9b_no_healthcheck.py
++++ b/tests/unit/deploy/test_si9b_no_healthcheck.py
+@@ -728,13 +728,13 @@ def test_si9b_no_healthcheck_pins_its_subject_constants() -> None:
+     assert subject.LAYER_COUNT == 31
+     assert subject.READER_PINS == {
+         "scripts/container_checks.py": (
+-            "b971a451d041970f469243b2a8a851cc84ecd648e501ac85e8cbf26ccc540d33"
++            "69f696fb38a198aae3c9116ff097bca86239c26d6ad86777bb97aff253967106"
+         ),
+         "scripts/router_test_image.py": (
+             "c59f724005ffc32374ff5da3ebea2792d19a105749cb84ea628797b0157c2525"
+         ),
+         "scripts/deploy/build_image_context.py": (
+-            "15a4e2e0b994434c31a40fd6c1c18df6a747ae106f9b530b88ad9cbafe98ee00"
++            "1327178d88d2f0384ddf768676818d9371f740d031acfbb1a9472f1cdd5b1c3c"
+         ),
+         "scripts/deploy/build_sbox_bootstrap.py": (
+             "9a540000757c914623cb0e55022f30c524186c27ff6efda1d69d5b6d05b06cc3"

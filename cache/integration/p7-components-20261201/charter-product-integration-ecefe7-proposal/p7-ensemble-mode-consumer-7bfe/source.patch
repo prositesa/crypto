@@ -1,0 +1,641 @@
+diff --git a/scripts/linux_trade_portal_control.py b/scripts/linux_trade_portal_control.py
+--- a/scripts/linux_trade_portal_control.py
++++ b/scripts/linux_trade_portal_control.py
+@@ -232,6 +232,7 @@
+     "src/trader/agent/brain/debate.py",
+     "src/trader/agent/brain/discussion.py",
+     "src/trader/agent/brain/discussion_engine.py",
++    "src/trader/agent/brain/ensemble_modes.py",
+     "src/trader/agent/brain/journal.py",
+     "src/trader/agent/brain/management.py",
+     "src/trader/agent/brain/pack.py",
+diff --git a/src/trader/agent/brain/cycle.py b/src/trader/agent/brain/cycle.py
+--- a/src/trader/agent/brain/cycle.py
++++ b/src/trader/agent/brain/cycle.py
+@@ -13,9 +13,16 @@
+ from dataclasses import dataclass, replace
+ from typing import TYPE_CHECKING
+ 
++from trader.agent.brain.accounts import AccountBook
++from trader.agent.brain.ensemble_modes import (
++    EnsembleModeHold,
++    EnsembleSelection,
++    select_ensemble_mode,
++)
+ from trader.agent.brain.pack import PackBuild
+ from trader.agent.brain.pool import ForecastPool
+ from trader.agent.brain.prompts import CompiledBrainCall
++from trader.agent.brain.routing import DISCUSSION_SEAT_ROLES, decision_seat_state
+ from trader.agent.brain.runtime import BrainJob, BrainRuntime, RuntimeRefusedError
+ from trader.agent.brain.timing import deadline_at_exchange
+ from trader_domain.brain_catalog import Role
+@@ -47,6 +54,7 @@
+     ForecastCall,
+     JournalEntry,
+     OriginalDeadlineV1,
++    OriginalSingleScopeV1,
+     PredictionRecord,
+     RoutingSnapshotV1,
+ )
+@@ -60,7 +68,11 @@
+     from trader.agent.brain.baselines import BaselineBook, CapturedBaselinePack
+     from trader.agent.brain.routing import ForecastPreparer, ForecastRoute
+     from trader_domain.brain_catalog import ProviderId
+-    from trader_domain.brain_records import ExchangeTimingV1, FinalDecisionOrigin
++    from trader_domain.brain_records import (
++        ExchangeTimingV1,
++        FinalDecisionOrigin,
++        OriginalEnsembleMode,
++    )
+     from trader_domain.clock import Clock
+     from trader_domain.risk_intent import RiskBook
+ 
+@@ -76,6 +88,29 @@
+ _HORIZONS = frozenset({900, 3600, 14400})
+ _V1_HORIZONS = frozenset({3600, 14400})
+ _SYMBOL = re.compile(r"^[A-Z0-9]{2,32}$")
++
++
++def _single_scope(selection: EnsembleSelection) -> OriginalSingleScopeV1 | None:
++    if selection.single_provider is None:
++        return None
++    (forecast,) = selection.forecast_routes
++    return OriginalSingleScopeV1(
++        provider_id=forecast.provider_id,
++        account_id=forecast.account_id,
++        activation_sha256=forecast.activation_sha256,
++        context_generation=forecast.context_generation,
++        forecast_model_id=forecast.model_id,
++        role_models=tuple(
++            sorted(
++                (
++                    (role, route.model_id)
++                    for role, seats in selection.decision_routes.items()
++                    for route in seats
++                ),
++                key=lambda row: row[0].value,
++            )
++        ),
++    )
+ 
+ 
+ class CycleRefusedError(RuntimeError):
+@@ -111,6 +146,9 @@
+     original_settings_sha256: str | None = None
+     original_final_book: RiskBook | None = None
+     final_origin: FinalDecisionOrigin | None = None
++    original_ensemble_mode: OriginalEnsembleMode | None = None
++    original_single_scope: OriginalSingleScopeV1 | None = None
++    original_configured_ensemble_policy: EnsemblePolicySnapshotV1 | None = None
+ 
+     def __post_init__(self) -> None:
+         _native_boolean(self.enabled)
+@@ -808,6 +846,9 @@
+                     original_settings_sha256=policy.original_settings_sha256,
+                     original_final_book=policy.original_final_book,
+                     final_origin=policy.final_origin,
++                    original_ensemble_mode=policy.original_ensemble_mode,
++                    original_single_scope=policy.original_single_scope,
++                    original_configured_ensemble_policy=policy.original_configured_ensemble_policy,
+                 )
+                 start_record = CycleStartedRecordV3.model_validate(fields, strict=True)
+         return self.runtime.journal.append(start_record)
+@@ -830,6 +871,49 @@
+             return now, original.deadline_utc_ns, original
+         now = self._now_exchange()
+         return now, self._cycle_deadline(boundary, now, policy), None
++
++    def _mode_at_boundary(
++        self, policy: CyclePolicy, forecasts: tuple[ForecastRoute, ...]
++    ) -> tuple[CyclePolicy, tuple[ForecastRoute, ...], str | None]:
++        mode = policy.original_ensemble_mode
++        if mode is None:
++            return policy, forecasts, None
++        if policy.original_routing is None or policy.original_ensemble_policy is None:
++            return policy, (), "ENSEMBLE_ORIGINAL_POLICY_UNAVAILABLE"
++        decisions = {role: self.runtime.decision_routes(role) for role in DISCUSSION_SEAT_ROLES}
++        accounts = AccountBook.of(self.runtime.journal)
++        now = self._utc()
++        states = {}
++        for seats in decisions.values():
++            for seat in seats:
++                state = decision_seat_state(accounts, seat.provider_id, seat.account_id, now)
++                if state is not None:
++                    states[seat.provider_id] = state
++        chosen = select_ensemble_mode(
++            mode,
++            routing=policy.original_routing.to_routing(),
++            policy=policy.original_ensemble_policy.to_policy(),
++            forecast_routes=forecasts,
++            decision_routes=decisions,
++            seat_states=states,
++        )
++        if isinstance(chosen, EnsembleModeHold):
++            return policy, (), chosen.reason
++        return (
++            replace(
++                policy,
++                original_configured_ensemble_policy=EnsemblePolicySnapshotV1.from_policy(
++                    chosen.configured_policy
++                ),
++                original_ensemble_policy=EnsemblePolicySnapshotV1.from_policy(
++                    chosen.effective_policy
++                ),
++                original_routing=RoutingSnapshotV1.from_routing(chosen.routing),
++                original_single_scope=_single_scope(chosen),
++            ),
++            chosen.forecast_routes,
++            None,
++        )
+ 
+     async def run_boundary(self, boundary_exch_ms: int) -> CycleRun:
+         """Reserve the event-loop owner before the first I/O; overlapping work stays held."""
+@@ -887,14 +971,15 @@
+                 return CycleRun(cycle_id, "ALREADY_RECORDED", (), decisions, reason)
+             return CycleRun(cycle_id, "ALREADY_RECORDED", ())
+         routes = self.runtime.forecast_routes()
++        policy, routes, mode_hold = self._mode_at_boundary(policy, routes)
+         if not routes or self._prepare is None:
+             self._skip(
+                 cycle_id,
+                 boundary,
+                 None,
+-                ("NTC.AI_UNAVAILABLE", "CORE.CONTEXT_OR_ROUTE_UNAVAILABLE"),
+-            )
+-            return CycleRun(cycle_id, "CAPABILITY_UNAVAILABLE", ())
++                ("NTC.AI_UNAVAILABLE", "CORE." + (mode_hold or "CONTEXT_OR_ROUTE_UNAVAILABLE")),
++            )
++            return CycleRun(cycle_id, "CAPABILITY_UNAVAILABLE", (), handoff_reason=mode_hold)
+         now, deadline, original = self._boundary_deadline(boundary, policy, captured)
+         build = self._build(now, policy.symbols) if captured is None else captured.build
+         if type(build) is not PackBuild:
+diff --git a/src/trader/agent/brain/discussion_engine.py b/src/trader/agent/brain/discussion_engine.py
+--- a/src/trader/agent/brain/discussion_engine.py
++++ b/src/trader/agent/brain/discussion_engine.py
+@@ -37,6 +37,11 @@
+ from trader.agent.brain.discussion import candidate_plan as forecast_plan
+ from trader.agent.brain.pool import PoolRefusedError, original_call_plan
+ from trader.agent.brain.prompts import CompiledBrainCall
++from trader.agent.brain.routing import (
++    DISCUSSION_SEAT_ROLES,
++    DecisionRoute,
++    decision_seat_state,
++)
+ from trader.agent.brain.runtime import BrainJob, BrainRuntime, RuntimeRefusedError
+ from trader.agent.brain.timing import deadline_at_exchange, deadline_within
+ from trader_domain.brain_catalog import ProviderId, Role
+@@ -102,9 +107,9 @@
+ if TYPE_CHECKING:
+     from collections.abc import Callable, Sequence
+ 
++    from trader_domain.brain_records import OriginalSingleScopeV1
+     from trader_domain.clock import Clock
+ 
+-_ROLES: Final = (Role.BULL, Role.BEAR, Role.RISK, Role.FINAL)
+ _PERIOD_MS: Final = 900_000
+ _NS_PER_MS: Final = 1_000_000
+ _DAY_MS: Final = 86_400_000
+@@ -310,7 +315,7 @@
+         facts = row.dispatch if isinstance(row, AiCallRecordV4) else row
+         if facts.episode_id != episode_id:
+             continue
+-        if facts.purpose is not CallPurpose.DECISION or facts.role not in _ROLES:
++        if facts.purpose is not CallPurpose.DECISION or facts.role not in DISCUSSION_SEAT_ROLES:
+             raise DiscussionRefusedError("DISCUSSION_FOREIGN_RECORD")
+         if isinstance(row, (AiDispatchRecord, AiDispatchRecordV3)):
+             if row.request_id in debits:
+@@ -643,26 +648,45 @@
+         return episode, pack, None
+ 
+     def _routes(
+-        self, entries: tuple[JournalEntry, ...], *, original: RoleRouting | None = None
++        self,
++        entries: tuple[JournalEntry, ...],
++        *,
++        original: RoleRouting | None = None,
++        single: OriginalSingleScopeV1 | None = None,
+     ) -> tuple[RoleRouting, dict[ProviderId, SeatState], dict[tuple[Role, ProviderId], _Route]]:
+         accounts = AccountBook(entries)
+         now = self._utc()
+         routes: dict[tuple[Role, ProviderId], _Route] = {}
+         states: dict[ProviderId, SeatState] = {}
+         chains: dict[Role, tuple[ProviderId, ...]] = {}
+-        for role in _ROLES:
++        for role in DISCUSSION_SEAT_ROLES:
+             for route in self._seats.decision_routes(role):
++                if single is not None and (
++                    not isinstance(route, DecisionRoute)
++                    or (
++                        route.provider_id,
++                        route.account_id,
++                        route.activation_sha256,
++                        route.context_generation,
++                        route.model_id,
++                    )
++                    != (
++                        single.provider_id,
++                        single.account_id,
++                        single.activation_sha256,
++                        single.context_generation,
++                        single.model_for(role),
++                    )
++                ):
++                    continue
+                 key = (role, route.provider_id)
+                 if key in routes:
+                     raise DiscussionRefusedError("DISCUSSION_DUPLICATE_ROUTE")
+-                activation = accounts.current(route.provider_id, now)
+-                if activation is None or activation.account_id != route.account_id:
+-                    raise DiscussionRefusedError("DISCUSSION_ROUTE_ACCOUNT_REFUSED")
+-                account = accounts.account(route.provider_id, route.account_id)
+-                if account is None:
++                state = decision_seat_state(accounts, route.provider_id, route.account_id, now)
++                if state is None:
+                     raise DiscussionRefusedError("DISCUSSION_ROUTE_ACCOUNT_REFUSED")
+                 routes[key] = _Route(route.provider_id, route.account_id, route.model_id)
+-                states[route.provider_id] = SeatState(ready=True, plan=account.plan)
++                states[route.provider_id] = state
+             chains[role] = tuple(
+                 provider
+                 for provider in (self._routing if original is None else original).chains.get(
+@@ -1071,12 +1095,16 @@
+             entries = self._entries()
+             calls, answers = self._board(entries, episode)
+             opening = self._opened(entries, episode.episode_id)
+-            original_routing = (
+-                opening.record.original_routing.to_routing()
+-                if opening is not None and isinstance(opening.record, EpisodeOpenedRecord)
+-                else None
+-            )
+-            routing, states, routes = self._routes(entries, original=original_routing)
++            opened = None if opening is None else opening.record
++            routing, states, routes = self._routes(
++                entries,
++                original=opened.original_routing.to_routing()
++                if isinstance(opened, EpisodeOpenedRecord)
++                else None,
++                single=opened.original_single_scope
++                if isinstance(opened, EpisodeOpenedRecord)
++                else None,
++            )
+             facts = pack.facts_of(episode.symbol)
+             mark = self._marks(episode.symbol)
+             if facts is None or facts.stats is None or mark is None:
+@@ -1169,12 +1197,16 @@
+             saved.pack_ref,
+             saved.t0_next_ms,
+             saved.final_origin,
++            saved.original_ensemble_mode,
++            saved.original_single_scope,
+         ) != (
+             candidate.record_hash,
+             start.record_hash,
+             episode.pack_ref,
+             episode.t0_next_ms,
+             original.final_origin,
++            original.original_ensemble_mode,
++            original.original_single_scope,
+         ):
+             raise DiscussionRefusedError("DISCUSSION_OPENING_BINDING_REFUSED")
+ 
+@@ -1223,6 +1255,8 @@
+                 original_settings_sha256=settings_sha256,
+                 original_final_book=original.original_final_book,
+                 final_origin=original.final_origin,
++                original_ensemble_mode=original.original_ensemble_mode,
++                original_single_scope=original.original_single_scope,
+             )
+         )
+ 
+@@ -1381,6 +1415,7 @@
+             episode_opened_record_hash=opening.record_hash,
+             final_call_record_hash=self._final_call_hash(entries, original),
+             final_origin=opened.final_origin,
++            original_ensemble_mode=opened.original_ensemble_mode,
+             published=published,
+         )
+         record = DecisionRecordV3.model_validate(fields, strict=True)
+diff --git a/src/trader/agent/brain/ensemble_modes.py b/src/trader/agent/brain/ensemble_modes.py
+new file mode 100644
+--- /dev/null
++++ b/src/trader/agent/brain/ensemble_modes.py
+@@ -0,0 +1,135 @@
++"""Pure selection for the existing SINGLE, MULTI and DISCUSSION settings.
++
++The caller captures routes from the same Runtime and plan facts from its
++AccountBook, as DiscussionEngine already does. These immutable values are DATA,
++not admission receipts: Runtime still rechecks every actual role/model before
++debit. No account, activation, readiness fact or financial exception is created.
++"""
++
++from collections.abc import Mapping
++from dataclasses import dataclass, replace
++from types import MappingProxyType
++from typing import Literal
++
++from trader.agent.brain.routing import DecisionRoute, ForecastRoute
++from trader_domain.brain_catalog import ProviderId, Role
++from trader_domain.brain_ensemble import EnsemblePolicy, RoleRouting, SeatState
++
++type EnsembleModeName = Literal["SINGLE", "MULTI", "DISCUSSION"]
++type EnsembleHoldReason = Literal[
++    "ENSEMBLE_MODE_UNKNOWN", "ENSEMBLE_FORECAST_UNAVAILABLE", "ENSEMBLE_SINGLE_SCOPE_UNAVAILABLE"
++]
++
++
++@dataclass(frozen=True, slots=True)
++class EnsembleModeHold:
++    """The selection lacks an actual applicable route; no model answer is implied."""
++
++    reason: EnsembleHoldReason
++
++
++@dataclass(frozen=True, slots=True)
++class EnsembleSelection:
++    """Frozen mode derivation over original route/model metadata.
++
++    ``configured_policy`` remains the actual HUMAN value. SINGLE and MULTI derive
++    one analysis round in ``effective_policy``; they do not rewrite that setting,
++    reduce min_ok or change any deadline, risk veto or quorum rule. DISCUSSION
++    returns the exact original policy, routing and forecast tuple.
++    """
++
++    mode: EnsembleModeName
++    configured_policy: EnsemblePolicy
++    effective_policy: EnsemblePolicy
++    routing: RoleRouting
++    forecast_routes: tuple[ForecastRoute, ...]
++    decision_routes: Mapping[Role, tuple[DecisionRoute, ...]]
++    single_provider: ProviderId | None = None
++
++
++def _same_scope(forecast: ForecastRoute, decision: DecisionRoute) -> bool:
++    return (
++        decision.provider_id is forecast.provider_id
++        and decision.account_id == forecast.account_id
++        and decision.activation_sha256 == forecast.activation_sha256
++        and decision.context_generation == forecast.context_generation
++    )
++
++
++def _single_routes(
++    forecast: ForecastRoute,
++    routing: RoleRouting,
++    decisions: Mapping[Role, tuple[DecisionRoute, ...]],
++    states: Mapping[ProviderId, SeatState],
++) -> dict[Role, tuple[DecisionRoute, ...]]:
++    provider = forecast.provider_id
++    return {
++        role: tuple(route for route in routes if _same_scope(forecast, route))
++        if provider in routing.chains.get(role, ()) and routing.eligible(provider, role, states)
++        else ()
++        for role, routes in decisions.items()
++    }
++
++
++def select_ensemble_mode(
++    mode: str,
++    *,
++    routing: RoleRouting,
++    policy: EnsemblePolicy,
++    forecast_routes: tuple[ForecastRoute, ...],
++    decision_routes: Mapping[Role, tuple[DecisionRoute, ...]],
++    seat_states: Mapping[ProviderId, SeatState],
++) -> EnsembleSelection | EnsembleModeHold:
++    """Select from actual configured FINAL order, never Runtime tuple order.
++
++    ``mode`` is the existing configuration enum's .value or its closed string,
++    avoiding any dependency from the agent into config. ``seat_states`` is the
++    existing exact-account AccountBook plan projection, not a readiness input
++    from an external frame. In SINGLE the selected forecast and every role use
++    the same account/activation/generation; models remain specific to each role.
++
++    One provider can supply FINAL, RISK and a SIDE under the existing quorum.
++    Neither this selector nor a mode grants a vote, waives RISK or supplies a
++    missing side. A later missing/changed fact is handled by normal admission.
++    """
++    if mode not in {"SINGLE", "MULTI", "DISCUSSION"}:
++        return EnsembleModeHold("ENSEMBLE_MODE_UNKNOWN")
++    if not forecast_routes:
++        return EnsembleModeHold("ENSEMBLE_FORECAST_UNAVAILABLE")
++    decisions = MappingProxyType(dict(decision_routes))
++    if mode == "DISCUSSION":
++        return EnsembleSelection("DISCUSSION", policy, policy, routing, forecast_routes, decisions)
++    one_round = replace(policy, debate_rounds=1)
++    if mode == "MULTI":
++        return EnsembleSelection("MULTI", policy, one_round, routing, forecast_routes, decisions)
++
++    forecasts = {route.provider_id: route for route in forecast_routes}
++    for provider in routing.chains.get(Role.FINAL, ()):
++        forecast = forecasts.get(provider)
++        if (
++            forecast is None
++            or (routing.forecasters is not None and provider not in routing.forecasters)
++            or not routing.eligible(provider, Role.FINAL, seat_states)
++        ):
++            continue
++        selected = _single_routes(forecast, routing, decisions, seat_states)
++        if not (
++            selected.get(Role.FINAL)
++            and selected.get(Role.RISK)
++            and (selected.get(Role.BULL) or selected.get(Role.BEAR))
++        ):
++            continue
++        frozen_routing = RoleRouting(
++            chains={role: (provider,) if selected.get(role) else () for role in routing.chains},
++            forecasters=frozenset({provider}),
++        )
++        return EnsembleSelection(
++            "SINGLE",
++            policy,
++            one_round,
++            frozen_routing,
++            (forecast,),
++            MappingProxyType(selected),
++            provider,
++        )
++    return EnsembleModeHold("ENSEMBLE_SINGLE_SCOPE_UNAVAILABLE")
+diff --git a/src/trader/agent/brain/routing.py b/src/trader/agent/brain/routing.py
+--- a/src/trader/agent/brain/routing.py
++++ b/src/trader/agent/brain/routing.py
+@@ -7,15 +7,21 @@
+ """
+ 
+ from dataclasses import dataclass
+-from typing import Protocol
++from typing import TYPE_CHECKING, Final, Protocol
+ 
+ from pydantic import TypeAdapter
+ 
+ from trader.agent.brain.prompts import CompiledBrainCall
+-from trader_domain.brain_catalog import ProviderId
++from trader_domain.brain_catalog import ProviderId, Role
+ from trader_domain.brain_context import PreparedGroundedContext
++from trader_domain.brain_ensemble import SeatState
+ from trader_domain.brain_ids import MAX_INT64, AccountId, ModelId, Sha256Hex
+ from trader_domain.brain_pack import EvidencePack
++
++if TYPE_CHECKING:
++    from trader.agent.brain.accounts import AccountBook
++
++DISCUSSION_SEAT_ROLES: Final = (Role.BULL, Role.BEAR, Role.RISK, Role.FINAL)
+ 
+ _ACCOUNT = TypeAdapter(AccountId)
+ _MODEL = TypeAdapter(ModelId)
+@@ -90,3 +96,14 @@
+             or not 1 <= self.context_generation <= MAX_INT64
+         ):
+             raise ValueError("NATIVE_DECISION_ROUTE_REQUIRED")
++
++
++def decision_seat_state(
++    accounts: "AccountBook", provider: ProviderId, account_id: str, now_utc_ns: int
++) -> SeatState | None:
++    """Join an eligible Runtime route to the plan of its actual current account."""
++    active = accounts.current(provider, now_utc_ns)
++    if active is None or active.account_id != account_id:
++        return None
++    account = accounts.account(provider, account_id)
++    return None if account is None else SeatState(ready=True, plan=account.plan)
+diff --git a/src/trader/sys/service/brain_cycle.py b/src/trader/sys/service/brain_cycle.py
+--- a/src/trader/sys/service/brain_cycle.py
++++ b/src/trader/sys/service/brain_cycle.py
+@@ -225,9 +225,7 @@
+         mode, routing, selected, drift, generation = ensemble_policy(files, original)
+         paper_origin = (
+             files.current_paper_origin()
+-            if discussion is not None
+-            and mode is EnsembleMode.DISCUSSION
+-            and routing is RoutingMode.CONFIG
++            if discussion is not None and routing is RoutingMode.CONFIG
+             else None
+         )
+         return replace(
+@@ -238,10 +236,10 @@
+             original_settings_sha256=generation,
+             original_final_book=None if paper_origin is None else paper_origin.book,
+             final_origin=paper_origin,
++            original_ensemble_mode=mode.value,
+         )
+ 
+     def capture_handoff(original: CyclePolicy) -> CycleHandoff:  # noqa: C901 -- This closure retains the original checked HUMAN generation.
+-        mode, routing, _, _, _ = ensemble_policy(files, original)
+         original_snapshot = CyclePolicySnapshotV1(
+             enabled=original.enabled,
+             symbols=original.symbols,
+@@ -253,8 +251,6 @@
+         )
+ 
+         async def finish(cycle_id: str) -> tuple[tuple[str, ...], str | None]:  # noqa: C901, PLR0911, PLR0912 -- Fixed distinct HOLD paths retain their real first missing fact.
+-            if mode is not EnsembleMode.DISCUSSION or routing is not RoutingMode.CONFIG:
+-                return (), "ENSEMBLE_MODE_UNAVAILABLE"
+             starts = [
+                 entry.record
+                 for entry in runtime.journal.replay()
+@@ -264,6 +260,11 @@
+             if len(starts) != 1 or starts[0].original_cycle_policy != original_snapshot:
+                 return (), "CANDIDATE_ORIGINAL_POLICY_UNAVAILABLE"
+             start = starts[0]
++            if (
++                start.original_ensemble_mode is None
++                or start.original_ensemble_mode != original.original_ensemble_mode
++            ):
++                return (), "ENSEMBLE_MODE_UNAVAILABLE"
+             if (
+                 start.original_ensemble_policy is None
+                 or start.original_routing is None
+diff --git a/src/trader_domain/brain_records.py b/src/trader_domain/brain_records.py
+--- a/src/trader_domain/brain_records.py
++++ b/src/trader_domain/brain_records.py
+@@ -2783,6 +2783,30 @@
+         return value
+ 
+ 
++type OriginalEnsembleMode = Literal["SINGLE", "MULTI", "DISCUSSION"]
++
++
++class OriginalSingleScopeV1(RecordModel):
++    """One retained forecast and decision seat scope from the original cycle selection."""
++
++    provider_id: ProviderId
++    account_id: AccountId
++    activation_sha256: Sha256Hex
++    context_generation: Annotated[StrictInt, Field(ge=1, le=MAX_INT64)]
++    forecast_model_id: ModelId
++    role_models: tuple[tuple[Role, ModelId], ...]
++
++    @model_validator(mode="after")
++    def _roles(self) -> Self:
++        _sorted_unique([role.value for role, _ in self.role_models], "original single roles")
++        return self
++
++    def model_for(self, role: Role) -> str | None:
++        if role is Role.FORECASTER:
++            return self.forecast_model_id
++        return next((model for native, model in self.role_models if native is role), None)
++
++
+ class CycleStartedRecordV3(JournalRecord):
+     kind: Literal[RecordKind.CYCLE_STARTED] = RecordKind.CYCLE_STARTED
+     v: TimingVersion3 = 3
+@@ -2815,10 +2839,28 @@
+     final_origin: FinalDecisionOrigin | None = Field(
+         default=None, exclude_if=lambda value: value is None
+     )
++    original_ensemble_mode: OriginalEnsembleMode | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
++    original_single_scope: OriginalSingleScopeV1 | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
++    original_configured_ensemble_policy: EnsemblePolicySnapshotV1 | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
+ 
+     @model_validator(mode="after")
+     def _consistent(self) -> Self:
+         _existing_record_rules(self, CycleStartedRecordV2)
++        if (self.original_ensemble_mode is None) != (
++            self.original_configured_ensemble_policy is None
++        ):
++            raise ValueError("original ensemble mode requires its configured policy")
++        single = self.original_single_scope
++        if (self.original_ensemble_mode == "SINGLE") != (single is not None):
++            raise ValueError("the original SINGLE mode requires its selected scope")
++        if single is not None and self.providers != (single.provider_id,):
++            raise ValueError("original SINGLE forecasts belong to the chosen provider")
+         if self.final_origin is not None and self.original_final_book is not RiskBook.PAPER:
+             raise ValueError("original PAPER origin needs the original PAPER book")
+         policy = self.original_cycle_policy
+@@ -2875,6 +2917,12 @@
+     final_origin: FinalDecisionOrigin | None = Field(
+         default=None, exclude_if=lambda value: value is None
+     )
++    original_ensemble_mode: OriginalEnsembleMode | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
++    original_single_scope: OriginalSingleScopeV1 | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
+ 
+     @model_validator(mode="after")
+     def _consistent(self) -> Self:
+@@ -2882,6 +2930,8 @@
+             raise ValueError("opened episode differs from cycle and symbol")
+         if self.pack_ref != pack_ref_of(self.pack_sha256):
+             raise ValueError("opened episode pack differs")
++        if (self.original_ensemble_mode == "SINGLE") != (self.original_single_scope is not None):
++            raise ValueError("opened SINGLE episode requires its selected scope")
+         if self.final_origin is not None and self.original_final_book is not RiskBook.PAPER:
+             raise ValueError("opened PAPER origin needs the original PAPER book")
+         if (self.original_drift_sigma is None) != (self.original_settings_sha256 is None):
+@@ -3066,6 +3116,9 @@
+     final_call_record_hash: Sha256Hex | None
+     published: ExchangeTimingV1
+     final_origin: FinalDecisionOrigin | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
++    original_ensemble_mode: OriginalEnsembleMode | None = Field(
+         default=None, exclude_if=lambda value: value is None
+     )
+ 

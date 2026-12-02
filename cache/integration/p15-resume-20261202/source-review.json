@@ -1,0 +1,63 @@
+{
+  "phase": 15,
+  "kind": "INDEPENDENT_SOURCE_REVIEW",
+  "reviewer": "p15_integrated_review",
+  "source_head": "b7e3cbcdf4fdf212e5e31d7deae4130da07e0b68",
+  "status": "C0",
+  "open_findings": 0,
+  "scope": [
+    "src/trader_domain/lab_retune_jobs.py",
+    "src/trader_lab/retune.py",
+    "src/trader_domain/lab_result_document.py",
+    "src/trader_lab/retune_result.py",
+    "src/trader/store/repos/lab.py",
+    "src/trader/learn/lab/jobs.py",
+    "src/trader/learn/retune.py",
+    "src/trader/learn/gate/intake.py",
+    "src/trader_domain/lab_retune_ingest.py"
+  ],
+  "bounded_shared_scope": [
+    "RegistrationSource/RegisteredBatch metadata delta",
+    "90dc shared learning behavior with preserved P12 S8 fields"
+  ],
+  "reviewed_repairs": [
+    "original batch-document binding",
+    "original result decoding without gate/statistic replay",
+    "typed parameter identity",
+    "per-design grid bounds",
+    "single original trial/audit lookup",
+    "same-FULL committed-result replay helper",
+    "keyword-only failure fixture"
+  ],
+  "associated_heads": [
+    "e26d903deec81c2280b9b3a06b57d751ffa491c6",
+    "c863701ea2e29ef1f179161aa1c191b8ca8292c9",
+    "9833c45458",
+    "b7e3cbcdf4fdf212e5e31d7deae4130da07e0b68"
+  ],
+  "acceptance_scope": "source review only; runtime, physical producer delivery, statistics, PAPER/native and whole-phase acceptance remain open",
+  "additional_carriers": [
+    {
+      "source_head": "dc42867092d0a49606559a0590942ac50537525d",
+      "reviewer": "p15_integrated_review",
+      "status": "C0",
+      "open_findings": 0,
+      "scope": [
+        "src/trader/store/repos/learn_events.py",
+        "tests/unit/store/test_learn_events.py",
+        "src/trader_domain/lab_retune_plan.py",
+        "src/trader_domain/lab_retune_plan_codec.py",
+        "tests/unit/domain/test_lab_retune_plan.py",
+        "tests/unit/domain/test_lab_retune_plan_codec.py"
+      ],
+      "checks": {
+        "ruff_check": 0,
+        "ruff_format": 0,
+        "strict_mypy": 0
+      },
+      "logs": "static-trigger-final/affected6-dc42867092d0-hjfjhkzw",
+      "runtime": "UNRUN",
+      "phase_acceptance": "OPEN"
+    }
+  ]
+}

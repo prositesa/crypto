@@ -1,0 +1,56 @@
+--- a/tests/unit/service/test_paper_brain_authority.py
++++ b/tests/unit/service/test_paper_brain_authority.py
+@@ -46,6 +46,7 @@
+     DecisionRecord,
+     DecisionRecordV2,
+     DecisionRecordV3,
++    JournalEntry,
+ )
+ from trader_domain.brain_specs import SPECS
+ from trader_domain.brain_wire import BrainCallRequest, request_sha256
+@@ -387,6 +388,15 @@
+                 SPECS,
+                 current_paper_origin=given.files.current_paper_origin,
+             )
++            published: list[JournalEntry] = []
++
++            def after_durable(entry: JournalEntry) -> None:
++                assert entry in given.journal.replay()
++                published.append(entry)
++                owner.observe_decision(entry)
++
++            given.runtime.bind_order_decision_consumer(owner.observe_result)
++            given.runtime.bind_decision_consumer(after_durable)
+             try:
+                 result = await actual_paper.drive(given, cycle, pack, boundary, mode=mode)
+                 assert len(result.result.decision_record_hashes) == 1
+@@ -397,7 +407,7 @@
+                 )
+                 assert isinstance(entry.record, DecisionRecordV3)
+                 before = given.journal.tip
+-                owner.observe_decision(entry)
++                assert published == [entry]
+                 accepted = owner.for_book(RiskBook.PAPER).accepted_entry(entry.record.decision_id)
+                 registered = owner.for_book(RiskBook.PAPER).registered_authorities()
+                 if mode == "entry":
+@@ -704,6 +714,7 @@
+                 assert given.files.current_paper_origin() is None
+                 reader.release.set()
+                 result = await asyncio.wait_for(asyncio.shield(task), wait)
++                assert result.result.handoff_reason == "PAPER_SETTINGS_SELECTION_CHANGED"
+                 assert not any(request.role is Role.FINAL for request in result.issued)
+                 assert not any(
+                     isinstance(e.record, AiDispatchRecordV3) and e.record.role is Role.FINAL
+--- a/tests/unit/service/paper_v3_fixture.py
++++ b/tests/unit/service/paper_v3_fixture.py
+@@ -713,6 +713,10 @@
+         assert isinstance(selected, _adminwire.AdminStateV2)
+         assert selected.state == "APPLIED"
+         assert given.files.current_paper_origin() is not None
++        for provider in (_P9_124_P, _P9_42_Q, _P9_37_R):
++            active = AccountBook.of(given.journal).current(provider, given.clock.now_utc_ns())
++            assert active is not None
++            await _p9_122_accepted_probe(given, provider, active.account_id, index=2)
+         facts = given.pack.facts_of("BTCUSDT")
+         assert facts is not None
+         pack = EvidencePack.seal(as_of_exch_ms=given.pack.as_of_exch_ms, symbols=(facts,))

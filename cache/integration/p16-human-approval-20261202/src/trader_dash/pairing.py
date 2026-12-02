@@ -15,7 +15,7 @@ import stat
 import struct
 import sys
 from pathlib import Path
-from typing import Final
+from typing import TYPE_CHECKING, Final
 
 from trader_dash._device_sources import _native_sources, _SourceChangedError
 from trader_dash.devices import CustodyBusyError, CustodyHeldError, DeviceCustody
@@ -32,6 +32,9 @@ from trader_domain.portal_pairing_wire import (
     encode_reply,
     payload_size,
 )
+
+if TYPE_CHECKING:
+    from trader_dash.promotion_revocation import PromotionDeviceRevoker
 
 PORTAL_UID: Final = 1002
 DEPLOY_UID: Final = 1003
@@ -300,6 +303,43 @@ class PortalPairingServer:
         self._failure: BaseException | None = None
         self._stopped = asyncio.Event()
         self._started = self._closing = self._closed = False
+        self._promotion_revoker: PromotionDeviceRevoker | None = None
+
+    def bind_promotion_revoker(self, revoker: PromotionDeviceRevoker) -> None:
+        """Bind the original custody/native client reducing adapter before listening."""
+        if (
+            self._started
+            or self._closing
+            or self._promotion_revoker is not None
+            or revoker.custody is not self._custody
+        ):
+            raise PairingHeldError
+        self._promotion_revoker = revoker
+
+    async def _unpair(self, request: UnpairRequest, deadline: float) -> UnpairReply:
+        owner = self._promotion_revoker
+        if owner is None:
+            # Durable fenced custody raises HOLD, even through this old sync entry.
+            changed = self._custody.revoke(request.device_digest)
+        else:
+            changed = await owner.revoke(
+                request.device_digest, deadline_ns=int(deadline * 1_000_000_000)
+            )
+        return UnpairReply(v=1, verb="unpair.result", changed=changed)
+
+    async def _perform_current(
+        self,
+        request: PairingRequest,
+        peer: socket.socket,
+        stamp: tuple[int, int, int],
+        deadline: float,
+    ) -> PairingReply:
+        if type(request) is UnpairRequest:
+            self._before(peer, stamp, deadline)
+            return await self._unpair(request, deadline)
+        async with self._mutation:
+            self._before(peer, stamp, deadline)
+            return self._perform(request)
 
     def _binding(self) -> None:
         _native_process()
@@ -435,20 +475,18 @@ class PortalPairingServer:
                 frame = await _frame(peer)
                 self._before(peer, stamp, deadline)
                 request = decode_request(frame)
-                async with self._mutation:
-                    self._before(peer, stamp, deadline)
+                try:
+                    reply = await self._perform_current(request, peer, stamp, deadline)
+                except BaseException as error:
                     try:
-                        reply = self._perform(request)
-                    except BaseException as error:
-                        try:
-                            self._current(peer, stamp)
-                        except _EXPECTED:
-                            BaseException.add_note(error, "PAIRING_SOURCE_POSTCHECK_HELD")
-                        raise
-                    self._before(peer, stamp, deadline)
-                    encoded = encode_reply(reply)
-                    self._before(peer, stamp, deadline)
-                    await asyncio.get_running_loop().sock_sendall(peer, encoded)
+                        self._current(peer, stamp)
+                    except _EXPECTED:
+                        BaseException.add_note(error, "PAIRING_SOURCE_POSTCHECK_HELD")
+                    raise
+                self._before(peer, stamp, deadline)
+                encoded = encode_reply(reply)
+                self._before(peer, stamp, deadline)
+                await asyncio.get_running_loop().sock_sendall(peer, encoded)
         except _EXPECTED:
             pass  # No success or retry; an already committed lost reply remains uncertain.
         except BaseException as error:

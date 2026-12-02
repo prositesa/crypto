@@ -1,0 +1,58 @@
+{
+  "base": "d52f27438b8056e81574f2fe13adcf50a4a74478",
+  "claim": "b468f5efe567af830a0b35908c19aa3df8c0ce2b",
+  "code_pin": "0ad56a84e96f7b52546784e3e474807d324bc9e1",
+  "branch": "codex/p9-ensemble-modes-d52f",
+  "changed_paths": [
+    "docs/HANDOFF.md",
+    "src/trader/agent/brain/ensemble_modes.py",
+    "tests/unit/brain/test_ensemble_modes.py"
+  ],
+  "all_existing_product_paths_unchanged": true,
+  "new_files": {
+    "src/trader/agent/brain/ensemble_modes.py": {
+      "sha256": "751aede4b50d920d2ceeb7f8a4436b5c932f6a9d78728b6c81fbead1f263da37",
+      "bytes": 5454
+    },
+    "tests/unit/brain/test_ensemble_modes.py": {
+      "sha256": "4334b9f72b7ec33446e5b827149102a9fc4e999c5673dbf68c73ade42c779ec6",
+      "bytes": 14805
+    }
+  },
+  "content_patch_excludes_handoff": true,
+  "content_patch_sha256": "7fdf1b8e741f749e816ba43e16b60775086b36565e45080577107aa5c459f420",
+  "static": {
+    "compile_from_bytes": "PASS 2",
+    "ruff_check": "PASS 2",
+    "ruff_format_check": "PASS 2",
+    "normal_strict_mypy": "PASS 2",
+    "git_diff_check": "PASS"
+  },
+  "direct_selectors": [
+    "tests/unit/brain/test_ensemble_modes.py"
+  ],
+  "declared_cases": 5,
+  "existing_safety_consumers": [
+    "tests/unit/brain/test_ensemble.py",
+    "tests/unit/brain/test_decision_routes.py"
+  ],
+  "execution": {
+    "windows_project_runtime": 0,
+    "linux": "UNRUN",
+    "native": "UNRUN",
+    "paid_calls": 0
+  },
+  "upstream_source_unchanged": [
+    "Runtime",
+    "Cycle",
+    "brain_cycle",
+    "records54",
+    "WORK",
+    "RawReader",
+    "books",
+    "config",
+    "native"
+  ],
+  "claim_sync": "37144 terminal LOCK_HELD preserved",
+  "completion_boundary": "Pure actual-route kernel only; no production-cycle wiring or mode/phase/native/PAPER acceptance"
+}

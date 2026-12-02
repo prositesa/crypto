@@ -1,0 +1,127 @@
+{
+  "$comment": "Source contract derived from immutable 1dbd125df5f8cd45e8295003cb8e22cf23417a5b supervisor_image._lab_job_service + lab_job.JobResources/JobBounds + supervisor.LabLimits. No default allocations or runtime admission.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "bounds": {
+      "additionalProperties": false,
+      "properties": {
+        "bar_capacity": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_cases": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_events": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_financial_boundaries": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "minimum": 1,
+              "type": "integer"
+            }
+          ]
+        },
+        "max_job_bytes": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_output_bytes": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_recipe_bytes": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_job_bytes",
+        "max_recipe_bytes",
+        "max_output_bytes",
+        "max_events",
+        "max_cases",
+        "bar_capacity",
+        "max_financial_boundaries"
+      ],
+      "type": "object"
+    },
+    "frame_timeout_ms": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "max_control_bytes": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "max_stderr_bytes": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "python": {
+      "$comment": "IMAGE additionally enforces actual eligible executable/root-owned path, interpreter resolution and private-root exclusions; schema does not replace OS checks.",
+      "pattern": "^/",
+      "type": "string"
+    },
+    "resources": {
+      "additionalProperties": false,
+      "properties": {
+        "address_space_bytes": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "cpu_seconds": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "file_size_bytes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "gid": {
+          "const": 1006,
+          "type": "integer"
+        },
+        "open_files": {
+          "minimum": 12,
+          "type": "integer"
+        },
+        "processes": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "uid": {
+          "const": 1006,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "uid",
+        "gid",
+        "address_space_bytes",
+        "cpu_seconds",
+        "open_files",
+        "file_size_bytes",
+        "processes"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "python",
+    "resources",
+    "bounds",
+    "max_control_bytes",
+    "max_stderr_bytes",
+    "frame_timeout_ms"
+  ],
+  "title": "Installed LIB/lab-worker.json",
+  "type": "object"
+}

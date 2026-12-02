@@ -1,0 +1,22 @@
+--- a/src/trader_safebox/gate/server.py
++++ b/src/trader_safebox/gate/server.py
+@@ -1326,6 +1326,8 @@
+                 raise BaseExceptionGroup(
+                     "maintenance listener startup and retirement", [primary, cleanup]
+                 ) from None
++            self._socket = None
++            self._thread = None
+             raise
+ 
+     def _stop_root_maintenance(self, owner: _MaintenanceRootOwner) -> None:
+--- a/src/trader_safebox/data/MANIFEST.toml
++++ b/src/trader_safebox/data/MANIFEST.toml
+@@ -1078,7 +1078,7 @@
+ [[file]]
+ path = "src/trader_safebox/gate/server.py"
+ kind = "FILE"
+-sha256 = "e46dccabef6ea132065fe37ca7caf8f07d2c620d8c9fdfa0ff5faab68e74db9e"
++sha256 = "822924ec152eb4bdf21067332455374a8237d5b86b75793d8e061a46882af097"
+ 
+ 
+ [[file]]

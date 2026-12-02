@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "owner": "P18 01a2376f-1d38",
+  "measured_utc": "2026-12-02T19:49:15.827225+00:00",
+  "operation": "READ_ONLY_GIT_AND_EXISTING_RECEIPT_ASSOCIATION",
+  "source_files": [
+    {
+      "source_head": "6389540a06bf1ab9ccde86e3e264c1955cbdeb1d",
+      "path": "scripts/deploy/build_ollama_model_bundle.py",
+      "git_blob": "c3bca32275238bf9b7574a45732df859a5ad6073",
+      "bytes": 40822,
+      "sha256": "e37d19e48235e4a5d8091219ca80bb4116c1d3314c67a255b5123aae45c087dd"
+    },
+    {
+      "source_head": "6389540a06bf1ab9ccde86e3e264c1955cbdeb1d",
+      "path": "scripts/deploy/verify_ollama_model_bundle.py",
+      "git_blob": "13dcd0087ddb017a1de52b2a12ab5b3a972ae5ce",
+      "bytes": 27905,
+      "sha256": "39b70b6cb090be7ffa66135acfe55ca0e9037042f4978709e347fa15afffb827"
+    },
+    {
+      "source_head": "e0db57c99f09c850bdffd0ef3c30c5639916803b",
+      "path": "scripts/deploy/build_pinned_cli_bundle.py",
+      "git_blob": "dac9accd09a3847f862675650a4460ed3e95b5f7",
+      "bytes": 79150,
+      "sha256": "f9c80f7e12f4ba97e1597687cd0951e018a9fd0ebf02e810b884d0370af3483e"
+    }
+  ],
+  "cli_original_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\linux-cli-build-e0db-20261202.json",
+    "bytes": 4830,
+    "sha256": "af58d49af7bafc368ab354ae66cc65b9af25f2ddb158cfbeaa2df1414b9674d4",
+    "exit_code": 0,
+    "source_clean_and_unchanged": true,
+    "container_removed": true,
+    "qualification": false,
+    "vendor_executed": false,
+    "installed": false
+  },
+  "model_manifest_pins": [
+    {
+      "model": "llama3.2:3b",
+      "bytes": 1005,
+      "sha256": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72"
+    },
+    {
+      "model": "gemma4:e4b",
+      "bytes": 1552,
+      "sha256": "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c"
+    },
+    {
+      "model": "hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-GGUF:Q4_K_M",
+      "bytes": 863,
+      "sha256": "97774855e4614551cafba03a44076b4982f17a0eaa1da866e944597bfb62d331"
+    }
+  ],
+  "source_controls_observed": [
+    "_npm_qualify checks size and SHA256 plus canonical SHA512 SRI before acceptance",
+    "model builder checks exact manifest size and SHA256 before JSON parsing",
+    "_qualify_blob streams exact SHA256 and size for each descriptor",
+    "_copy_blob rehashes original qualified bytes before bundle publication",
+    "verifier checks vendor manifest pin before parsing, each streamed blob size/digest and exact member closure"
+  ],
+  "provenance_limits": [
+    "GGUF distribution is the exact mradermacher source; preserve its original/projector provenance separately from original model identity",
+    "licence labels are DATA and do not substitute for original licence review",
+    "No ai-tools.lock successor invented; original closed CLI PINS are the source consumed"
+  ],
+  "new_product_execution": false,
+  "new_download_or_build": false,
+  "native_runtime_or_installed_credit": false,
+  "signature_verified_claim": false,
+  "grok_execution": "DENY_ONLY; no accepted success extractor/adapter from P8",
+  "phase_status": "OPEN",
+  "cache_sync": "PENDING existing P6 sync owner; no competing sync"
+}

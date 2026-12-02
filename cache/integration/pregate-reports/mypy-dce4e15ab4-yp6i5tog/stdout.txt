@@ -1,0 +1,74 @@
+tests\unit\scaffold\test_p6_native_capabilities.py:62: error: Module "scripts.linux_p6_capabilities" does not explicitly export attribute "os"  [attr-defined]
+tests\safebox\guard\test_position_risk.py:34: error: Argument 2 to "replace" of "PositionRiskFacts" has incompatible type "**dict[str, object]"; expected "Side"  [arg-type]
+tests\safebox\guard\test_position_risk.py:34: error: Argument 2 to "replace" of "PositionRiskFacts" has incompatible type "**dict[str, object]"; expected "Decimal"  [arg-type]
+tests\safebox\guard\test_position_risk.py:34: error: Argument 2 to "replace" of "PositionRiskFacts" has incompatible type "**dict[str, object]"; expected "bool"  [arg-type]
+tests\safebox\guard\test_position_risk.py:34: error: Argument 2 to "replace" of "PositionRiskFacts" has incompatible type "**dict[str, object]"; expected "Decimal | None"  [arg-type]
+tests\safebox\guard\test_position_risk.py:34: error: Argument 2 to "replace" of "PositionRiskFacts" has incompatible type "**dict[str, object]"; expected "int | None"  [arg-type]
+tests\unit\deploy\test_adv12_keyowner.py:925: error: Unused "type: ignore" comment  [unused-ignore]
+tests\unit\deploy\test_adv12_keyowner.py:925: error: Module has no attribute "_sbgk_identity"  [attr-defined]
+tests\unit\deploy\test_adv12_keyowner.py:925: note: Error code "attr-defined" not covered by "type: ignore[arg-type]" comment
+tests\unit\deploy\test_adv12_keyowner.py:928: error: Module has no attribute "ADV12_KEYOWNER"  [attr-defined]
+tests\unit\deploy\test_adv12_keyowner.py:938: error: Unused "type: ignore" comment  [unused-ignore]
+tests\unit\deploy\test_adv12_keyowner.py:938: error: Module has no attribute "_sbgk_identity"  [attr-defined]
+tests\unit\deploy\test_adv12_keyowner.py:938: note: Error code "attr-defined" not covered by "type: ignore[arg-type]" comment
+tests\unit\deploy\test_adv12_keyowner.py:969: error: Module has no attribute "_sbgk_identity"  [attr-defined]
+tests\unit\deploy\test_adv12_keyowner.py:2138: error: Unused "type: ignore" comment  [unused-ignore]
+tests\unit\deploy\test_adv12_keyowner.py:2138: error: Module has no attribute "_bench_identity"  [attr-defined]
+tests\unit\deploy\test_adv12_keyowner.py:2138: note: Error code "attr-defined" not covered by "type: ignore[arg-type]" comment
+tests\unit\deploy\test_adv12_keyowner.py:2141: error: Module has no attribute "ADV12_KEYOWNER"  [attr-defined]
+tests\unit\deploy\test_adv12_keyowner.py:2147: error: Unused "type: ignore" comment  [unused-ignore]
+tests\unit\deploy\test_adv12_keyowner.py:2147: error: Module has no attribute "_bench_identity"  [attr-defined]
+tests\unit\deploy\test_adv12_keyowner.py:2147: note: Error code "attr-defined" not covered by "type: ignore[arg-type]" comment
+tests\unit\deploy\test_adv12_keyowner.py:2173: error: Module has no attribute "_bench_identity"  [attr-defined]
+tests\unit\deploy\test_adv12_keyowner.py:2330: error: Module has no attribute "ADV12_KEYOWNER"  [attr-defined]
+src\trader_safebox\gate\bench.py:289: error: Argument "dispatcher" to "GateWrite" has incompatible type "_SignOnly"; expected "Dispatcher"  [arg-type]
+src\trader_safebox\gate\bench.py:289: note: "_SignOnly" is missing following "Dispatcher" protocol member:
+src\trader_safebox\gate\bench.py:289: note:     send_protected
+tests\unit\deploy\test_adv12_pins.py:134: error: Module has no attribute "require_init_pins"  [attr-defined]
+tests\safebox\guard\test_shell.py:892: error: Unsupported operand types for < ("Decimal" and "None")  [operator]
+tests\safebox\guard\test_shell.py:892: note: Right operand is of type "Decimal | None"
+tests\unit\deploy\test_si9_route_b_controls.py:4395: error: Module has no attribute "workshop_mount_observation"  [attr-defined]
+tests\safebox\guard\test_lost_primary_cold_production.py:68: error: "object" has no attribute "status"  [attr-defined]
+tests\safebox\guard\test_lost_primary_cold_production.py:68: error: "object" has no attribute "headers"  [attr-defined]
+tests\safebox\guard\test_lost_primary_cold_production.py:68: error: "object" has no attribute "body"  [attr-defined]
+tests\safebox\guard\test_lost_primary_cold_production.py:133: error: Argument 1 to "Decimal" has incompatible type "object"; expected "Decimal | float | str | tuple[int, Sequence[int], int]"  [arg-type]
+tests\safebox\guard\test_lost_primary_cold_production.py:140: error: "StarStore" has no attribute "close"  [attr-defined]
+tests\safebox\guard\test_lost_primary_recovery.py:149: error: Argument 1 to "Decimal" has incompatible type "object"; expected "Decimal | float | str | tuple[int, Sequence[int], int]"  [arg-type]
+tests\safebox\guard\test_lost_primary_recovery.py:226: error: "object" has no attribute "body"  [attr-defined]
+tests\safebox\guard\test_lost_primary_recovery.py:235: error: Argument 1 to "Decimal" has incompatible type "object"; expected "Decimal | float | str | tuple[int, Sequence[int], int]"  [arg-type]
+tests\safebox\guard\test_lost_primary_recovery.py:338: error: Argument "reader" to "GuardShell" has incompatible type "FakeGuardReader"; expected "GuardReader"  [arg-type]
+tests\safebox\guard\test_lost_primary_recovery.py:338: note: Following member(s) of "FakeGuardReader" have conflicts:
+tests\safebox\guard\test_lost_primary_recovery.py:338: note:     Expected:
+tests\safebox\guard\test_lost_primary_recovery.py:338: note:         def read(self, venue: Venue, row: ReadRow) -> ReadAnswer | None
+tests\safebox\guard\test_lost_primary_recovery.py:338: note:     Got:
+tests\safebox\guard\test_lost_primary_recovery.py:338: note:         def read(self, venue: Venue, row: object) -> object
+tests\safebox\guard\test_temporary_risk_recheck.py:104: error: Name "writes" may be undefined  [possibly-undefined]
+tests\safebox\guard\test_temporary_risk_recheck.py:121: error: "StarStore" has no attribute "close"  [attr-defined]
+tests\safebox\guard\test_temporary_risk_recheck.py:176: error: "StarStore" has no attribute "close"  [attr-defined]
+tests\safebox\guard\test_temporary_risk_recheck.py:281: error: "StarStore" has no attribute "close"  [attr-defined]
+tests\safebox\guard\test_temporary_risk_recheck.py:339: error: "StarStore" has no attribute "close"  [attr-defined]
+tests\safebox\guard\test_temporary_risk_recheck.py:377: error: Argument 1 has incompatible type "object"; expected "Venue"  [arg-type]
+tests\safebox\guard\test_temporary_risk_recheck.py:432: error: "StarStore" has no attribute "close"  [attr-defined]
+tests\safebox\guard\test_lost_primary_live_stop.py:71: error: "StarStore" has no attribute "close"  [attr-defined]
+tests\safebox\guard\test_lost_primary_live_stop.py:125: error: "StarStore" has no attribute "close"  [attr-defined]
+tests\safebox\guard\test_lost_primary_live_stop.py:178: error: "StarStore" has no attribute "close"  [attr-defined]
+tests\safebox\gate\test_senders.py:223: error: "set" of "Event" does not return a value (it only ever returns None)  [func-returns-value]
+tests\safebox\gate\test_senders.py:373: error: "set" of "Event" does not return a value (it only ever returns None)  [func-returns-value]
+tests\safebox\gate\test_senders.py:414: error: "StarStore" has no attribute "close"  [attr-defined]
+tests\unit\brain\test_runner.py:53: error: Argument 3 to "BrainRunner" has incompatible type "FakePort | None"; expected "CallPort | None"  [arg-type]
+tests\unit\domain\test_brain_records_installation.py:55: error: Non-overlapping equality check (left operand type: "Literal[10]", right operand type: "Literal[9]")  [comparison-overlap]
+tests\unit\brain\test_record_v2.py:69: error: Non-overlapping equality check (left operand type: "Literal[10]", right operand type: "Literal[9]")  [comparison-overlap]
+tests\unit\risk\test_verify_gates.py:343: error: Argument "venues" to "replace" of "GuardFacts | PaperNativeGuardFacts" has incompatible type "dict[VenueId, VenueGuardFacts | _PaperNativeVenueFacts]"; expected "Never"  [arg-type]
+tests\unit\brain\test_canary_verdict_journal.py:119: error: Non-overlapping equality check (left operand type: "Literal[10]", right operand type: "Literal[9]")  [comparison-overlap]
+tests\unit\risk\test_engine_limit_properties.py:240: error: Argument "venues" to "replace" of "GuardFacts | PaperNativeGuardFacts" has incompatible type "dict[VenueId, VenueGuardFacts | _PaperNativeVenueFacts]"; expected "Never"  [arg-type]
+tests\unit\risk\test_engine_limit_properties.py:2202: error: Item "None" of "Trip | None" has no attribute "scope"  [union-attr]
+tests\unit\brain\test_account_properties.py:400: error: Argument 3 to "BrainRunner" has incompatible type "ResultDataPort"; expected "CallPort | None"  [arg-type]
+tests\unit\brain\test_account_properties.py:400: note: Following member(s) of "ResultDataPort" have conflicts:
+tests\unit\brain\test_account_properties.py:400: note:     Expected:
+tests\unit\brain\test_account_properties.py:400: note:         def execute(self, request: BrainCallRequest | ManagementCallRequest) -> Coroutine[Any, Any, BrainCallResult | AuthenticatedCallFault | PreSpawnFault]
+tests\unit\brain\test_account_properties.py:400: note:     Got:
+tests\unit\brain\test_account_properties.py:400: note:         def execute(self, request: BrainCallRequest) -> Coroutine[Any, Any, BrainCallResult]
+tests\unit\service\test_paper_funding_current_full.py:187: error: "object" has no attribute "__iter__"; maybe "__dir__" or "__str__"? (not iterable)  [attr-defined]
+tests\unit\service\test_paper_observation_boundary.py:165: error: Unsupported left operand type for - ("object")  [operator]
+tests\unit\service\test_brain_installation_refresh.py:911: error: Incompatible return value type (got "AiDispatchRecord | AiDispatchRecordV2", expected "AiDispatchRecord")  [return-value]
+Found 56 errors in 22 files (checked 703 source files)

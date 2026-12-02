@@ -13,12 +13,14 @@ from trader.config.settings import _check_row
 from trader.config.vocab import ActorKind, KeyClass
 from trader.learn.adapt.book import AdaptBook, AdaptView
 from trader.learn.adapt.models import AdaptControl, HumanAdaptCommand, HumanPin
+from trader.learn.adapt.rollback import materialize
 from trader.learn.gate.models import GateRun
 from trader.store.repos.learn_adapt import (
     AdaptConflictError,
     AdaptSnapshot,
     AdaptStoreError,
     GateRunRef,
+    ScopedRollbackPublication,
 )
 from trader_domain.canonical_json import canonical_bytes, content_id
 from trader_domain.learn_adapt import (
@@ -157,13 +159,25 @@ class AdaptActivator:
         return self.book.install(committed)
 
     async def initialize(
-        self, manifest: AdaptationSet, *, operation_id: str, deadline_ns: int
+        self,
+        manifest: AdaptationSet,
+        *,
+        operation_id: str,
+        deadline_ns: int,
+        rule_versions: tuple[RuleVersion, ...] | None = None,
     ) -> AdaptView:
-        """Publish supplied actual genesis defaults once, starting under HOLD and probation."""
+        """Publish the explicit original producer's definitions under HOLD and probation."""
         expected = await self.repository.capture(deadline_ns=deadline_ns)
         if expected.manifest is not None:
             if expected.manifest != manifest:
                 raise AdaptConflictError("ADAPT_ALREADY_INITIALIZED")
+            if rule_versions is None:
+                self.book.hold("ADAPT_ORIGINAL_RULE_VERSIONS_UNAVAILABLE")
+                raise AdaptStoreError("ADAPT_ORIGINAL_RULE_VERSIONS_UNAVAILABLE")
+            if tuple(sorted(rule_versions, key=lambda rule: rule.rule_version_id)) != (
+                expected.rule_versions
+            ):
+                raise AdaptConflictError("ADAPT_ALREADY_INITIALIZED_WITH_OTHER_RULE_VERSIONS")
             return self.book.install(expected)
         control = AdaptControl(freeze=FreezeMode.HOLD, baseline_set_id=manifest.adapt_set_id)
         event_id = content_id("chg_", {"operation": operation_id, "genesis": manifest.digest()})
@@ -195,6 +209,7 @@ class AdaptActivator:
                 gate=None,
                 final_check=None,
                 deadline_ns=deadline_ns,
+                rule_versions=rule_versions,
             )
         )
 
@@ -240,13 +255,15 @@ class AdaptActivator:
         proposal: Proposal,
         *,
         gate: GateRunRef,
-        versions: tuple[RuleVersion, ...] = (),
         deadline_ns: int,
     ) -> AdaptView:
         current = await self.book.recover(deadline_ns=deadline_ns)
         manifest = current.stored.manifest
         if manifest is None:
             raise AdaptStoreError("ADAPT_CURRENT_MANIFEST_UNAVAILABLE")
+        if not current.stored.rule_versions:
+            self.book.hold("ADAPT_ORIGINAL_RULE_VERSIONS_UNAVAILABLE")
+            raise AdaptStoreError("ADAPT_ORIGINAL_RULE_VERSIONS_UNAVAILABLE")
         run = GateRun.from_bytes(await self.repository.gate_state(gate, deadline_ns=deadline_ns))
         self._bind_gate(run, proposal, current)
         if proposal.gate_verdict_ref != gate_reference(gate):
@@ -255,7 +272,7 @@ class AdaptActivator:
             manifest,
             proposal,
             specs=run.policies.specs,
-            versions=versions,
+            versions=current.stored.rule_versions,
         )
 
         def recheck(writer: WriterConnection, snapshot: AdaptSnapshot) -> None:
@@ -351,6 +368,73 @@ class AdaptActivator:
                 restored=None,
                 original_row=None,
                 human_pending=None,
+                deadline_ns=deadline_ns,
+            )
+        )
+
+    def _prepare_rollback(
+        self,
+        writer: WriterConnection,
+        snapshot: AdaptSnapshot,
+        raw_gate: bytes,
+        *,
+        gate: GateRunRef,
+        event_id: str,
+        deadline_ns: int,
+    ) -> ScopedRollbackPublication:
+        scoped = materialize(
+            self.repository,
+            writer,
+            snapshot,
+            GateRun.from_bytes(raw_gate),
+            gate=gate,
+            event_id=event_id,
+            deadline_ns=deadline_ns,
+        )
+        row = self._row(
+            scoped.manifest,
+            snapshot.config_version + 1,
+            actor=ActorKind.SYSTEM,
+            rationale="Apply the measured component rollback and acknowledge its original source",
+            evidence_refs=(event_id, gate.run_id),
+        )
+        return ScopedRollbackPublication(
+            scoped.manifest, row, scoped.event, scoped.run.canonical_bytes(), scoped.run.epoch_key
+        )
+
+    async def rollback(self, *, gate: GateRunRef, operation_id: str, deadline_ns: int) -> AdaptView:
+        """Consume original pending effects; publication and its gate ACK share the same FULL."""
+        current = await self.book.recover(deadline_ns=deadline_ns)
+        event_id = content_id(
+            "chg_",
+            {
+                "operation": operation_id,
+                "rollback_gate": {
+                    "run_id": gate.run_id,
+                    "revision": gate.revision,
+                    "state_hash": gate.state_hash,
+                },
+            },
+        )
+
+        def prepare(
+            writer: WriterConnection, snapshot: AdaptSnapshot, raw_gate: bytes
+        ) -> ScopedRollbackPublication:
+            return self._prepare_rollback(
+                writer,
+                snapshot,
+                raw_gate,
+                gate=gate,
+                event_id=event_id,
+                deadline_ns=deadline_ns,
+            )
+
+        return await self._complete(
+            self.repository.scoped_rollback(
+                expected=current.stored,
+                gate=gate,
+                event_id=event_id,
+                prepare=prepare,
                 deadline_ns=deadline_ns,
             )
         )

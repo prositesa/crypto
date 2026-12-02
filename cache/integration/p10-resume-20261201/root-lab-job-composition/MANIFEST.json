@@ -1,0 +1,1729 @@
+{
+  "artifacts": {
+    "backtest-95f-to-1dbd.patch": {
+      "bytes": 89358,
+      "sha256": "8ac5ca4ca03690148ff9885f76dbfe07215c138e28f4844471111c07b4daad0b"
+    },
+    "composition-contract.json": {
+      "bytes": 7146,
+      "sha256": "8799a95e700b68847a8c76f7a20621c9d338d9ed467b22befa269aee9a514049"
+    },
+    "core-fin-closure.json": {
+      "bytes": 21968,
+      "sha256": "240c30d382ce2b2c94a6fc2ec775bc475a779a0da7466c60306cdd59d579ed44"
+    },
+    "fin-06bc-to-95f.patch": {
+      "bytes": 52300,
+      "sha256": "1bb5f638b959ec23e1597e70f56eb62690bab1e5340a94ccbcd18e6a52b933d6"
+    },
+    "lab-worker.schema.json": {
+      "bytes": 3036,
+      "sha256": "ebec73a1c06602720fe89707fc04ee561bb961b415eac8472ed5f0bc58f329aa"
+    }
+  },
+  "commits": {
+    "after": {
+      "author_time": "2026-12-02T22:09:06+03:00",
+      "committer_time": "2026-12-02T22:09:06+03:00",
+      "head": "1dbd125df5f8cd45e8295003cb8e22cf23417a5b",
+      "parents_raw": "d307ced7dc71e9582e015a81d145c2ee14c2eb6e",
+      "subject": "feat(p10): launch bounded backtest jobs through the original Lab supervisor",
+      "tree": "b5f3a01f5086990e9dee1b244b9f68c060023f6d"
+    },
+    "before": {
+      "author_time": "2026-12-02T10:17:49+03:00",
+      "committer_time": "2026-12-02T10:17:49+03:00",
+      "head": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "parents_raw": "6ea17e3f9809c3ce4cd0be9cca4c5d4900f75ba8",
+      "subject": "Record bounded fixture diagnostic result",
+      "tree": "c4a9cab26eb0277cc2c2705b0f3d09e2c2c2abbd"
+    },
+    "fin": {
+      "author_time": "2026-12-02T19:36:34+03:00",
+      "committer_time": "2026-12-02T19:36:34+03:00",
+      "head": "95f555a237890e3bb3caac22d2e15beefa5be006",
+      "parents_raw": "49a9c05eb3d7dfab06348647019f771fa95440ee",
+      "subject": "feat(p10): supervise the model worker with owned pidfds and terminal cleanup",
+      "tree": "0b7f25e814cf742cd6118d4dcf5819f8866723ed"
+    }
+  },
+  "constraints": [
+    "No assets/CPU/Gate/foreign P8 patch paths",
+    "No source copies or P12 model_channel overwrite",
+    "No transcripts/extra archives",
+    "Remeasure final P6 composed kernel/image pin",
+    "Metadata/timestamps from immutable Git only; no created-now value"
+  ],
+  "core_fin_references": {
+    "code_copied": false,
+    "index": "core-fin-closure.json",
+    "module_count": 26,
+    "primary": "03b01e71fef7fa3b63e26a2f44d15b445154543b",
+    "refs": [
+      "330cd5ccc5c46fc04f3478baf22e67b4e3fb707c",
+      "430686dee35cdfd43c91d68d16bcd66185260205",
+      "98e835f9de99ff358140b2a854d12bd3367dda82"
+    ]
+  },
+  "files": {
+    "deploy/router/Dockerfile": {
+      "after": {
+        "blob": "1468a133472047fed62eeb9d7a3c99dadf2cc55f",
+        "bytes": 11527,
+        "exists": true,
+        "mode": "100644",
+        "path": "deploy/router/Dockerfile",
+        "sha256": "9ce8d1a07057f030bf2bcc7ec861a3ab037a3568ba23f8adb61b937309e82dbc"
+      },
+      "before": {
+        "blob": "2c5566e6891a1d7ddaa6016808ef0c3e12f38a99",
+        "bytes": 11320,
+        "exists": true,
+        "mode": "100644",
+        "path": "deploy/router/Dockerfile",
+        "sha256": "3186e0da68a159b2cce73eead9f815d9cc490da05c3654323101d238574654d2"
+      },
+      "fin": {
+        "blob": "2c5566e6891a1d7ddaa6016808ef0c3e12f38a99",
+        "bytes": 11320,
+        "exists": true,
+        "mode": "100644",
+        "path": "deploy/router/Dockerfile",
+        "sha256": "3186e0da68a159b2cce73eead9f815d9cc490da05c3654323101d238574654d2"
+      }
+    },
+    "deploy/router/lab_job.py": {
+      "after": {
+        "blob": "3d04ec7faee557adf72fb14ee1845a22273c075a",
+        "bytes": 16543,
+        "exists": true,
+        "mode": "100644",
+        "path": "deploy/router/lab_job.py",
+        "sha256": "fb66abb2459f7020916367e68838d6577d0ba4684ae4ed9f82c3c83c6bb77e24"
+      },
+      "before": {
+        "blob": null,
+        "bytes": null,
+        "exists": false,
+        "mode": null,
+        "path": "deploy/router/lab_job.py",
+        "sha256": null
+      },
+      "fin": {
+        "blob": null,
+        "bytes": null,
+        "exists": false,
+        "mode": null,
+        "path": "deploy/router/lab_job.py",
+        "sha256": null
+      }
+    },
+    "deploy/router/supervisor.py": {
+      "after": {
+        "blob": "3897187776e3fa192145280bdae347fa8649544f",
+        "bytes": 260341,
+        "exists": true,
+        "mode": "100644",
+        "path": "deploy/router/supervisor.py",
+        "sha256": "5b3ad6af7af386b20ca5eb4f2a52f3d3bdbfd11aa638e87dfd594a84993f82fc"
+      },
+      "before": {
+        "blob": "f54d6754151def7dd1e57f0a32180fbcb6d79504",
+        "bytes": 221586,
+        "exists": true,
+        "mode": "100644",
+        "path": "deploy/router/supervisor.py",
+        "sha256": "1f5c2acbd3b45f4d07ec226c7e59121089f62b160b628bd31fab760a88ea1398"
+      },
+      "fin": {
+        "blob": "37daa3d2299691a2e6229bb761c9dc2ca1846d50",
+        "bytes": 246590,
+        "exists": true,
+        "mode": "100644",
+        "path": "deploy/router/supervisor.py",
+        "sha256": "6f9372aa0b0e3eae9909dc0c5b939dcb1f734ed515f12eb99fce54473b2cdd4f"
+      }
+    },
+    "deploy/router/supervisor_image.py": {
+      "after": {
+        "blob": "ddde140913be819b51c3553dfbd35985bb1d7e2c",
+        "bytes": 210181,
+        "exists": true,
+        "mode": "100644",
+        "path": "deploy/router/supervisor_image.py",
+        "sha256": "51d747b81b78c81b666f33a8ba91a022971c5160d166b396fa195bfd4da6a4b1"
+      },
+      "before": {
+        "blob": "cb63377ff1fb5c82b793801b93885043a06dce51",
+        "bytes": 195618,
+        "exists": true,
+        "mode": "100644",
+        "path": "deploy/router/supervisor_image.py",
+        "sha256": "5b728e006269a66271c77618c92d1009c0455e07ff693bd7b3c3bd0fb988b03d"
+      },
+      "fin": {
+        "blob": "a2887866e77fb3ee6edf3202a7306be04019331a",
+        "bytes": 202103,
+        "exists": true,
+        "mode": "100644",
+        "path": "deploy/router/supervisor_image.py",
+        "sha256": "836e0b56d8825dc8571269cf6b660c88fcce3e8f9327d56c691c06b60479ae7a"
+      }
+    },
+    "tests/unit/deploy/test_lab_job.py": {
+      "after": {
+        "blob": "48cc11eadd6d790340fa1cd7ca32887cafd9cbac",
+        "bytes": 14758,
+        "exists": true,
+        "mode": "100644",
+        "path": "tests/unit/deploy/test_lab_job.py",
+        "sha256": "4e7d3ea51b6435f6a2679dc5aa891317d5fdb97b0ed5d44b01ea3cc048f43f28"
+      },
+      "before": {
+        "blob": null,
+        "bytes": null,
+        "exists": false,
+        "mode": null,
+        "path": "tests/unit/deploy/test_lab_job.py",
+        "sha256": null
+      },
+      "fin": {
+        "blob": null,
+        "bytes": null,
+        "exists": false,
+        "mode": null,
+        "path": "tests/unit/deploy/test_lab_job.py",
+        "sha256": null
+      }
+    },
+    "tests/unit/deploy/test_lab_job_channel.py": {
+      "after": {
+        "blob": "8b72b03c73a6525bd96ab6067cb811c5ed7a3955",
+        "bytes": 6685,
+        "exists": true,
+        "mode": "100644",
+        "path": "tests/unit/deploy/test_lab_job_channel.py",
+        "sha256": "8c41272e129bf22f1747125e8779fe3eae7b451c614e37d98227c5d61d71ea95"
+      },
+      "before": {
+        "blob": null,
+        "bytes": null,
+        "exists": false,
+        "mode": null,
+        "path": "tests/unit/deploy/test_lab_job_channel.py",
+        "sha256": null
+      },
+      "fin": {
+        "blob": null,
+        "bytes": null,
+        "exists": false,
+        "mode": null,
+        "path": "tests/unit/deploy/test_lab_job_channel.py",
+        "sha256": null
+      }
+    },
+    "tests/unit/deploy/test_lab_job_fds.py": {
+      "after": {
+        "blob": "8bf9796e378ca384f0d020a2fda44fbb106d5f63",
+        "bytes": 9764,
+        "exists": true,
+        "mode": "100644",
+        "path": "tests/unit/deploy/test_lab_job_fds.py",
+        "sha256": "ac7914761331d1b0d16a6c96e4eab956272e01b5f017966f11bc5d633f9761f7"
+      },
+      "before": {
+        "blob": null,
+        "bytes": null,
+        "exists": false,
+        "mode": null,
+        "path": "tests/unit/deploy/test_lab_job_fds.py",
+        "sha256": null
+      },
+      "fin": {
+        "blob": null,
+        "bytes": null,
+        "exists": false,
+        "mode": null,
+        "path": "tests/unit/deploy/test_lab_job_fds.py",
+        "sha256": null
+      }
+    },
+    "tests/unit/deploy/test_model_worker_supervisor.py": {
+      "after": {
+        "blob": "dd84d6fc9e04fd83dda9fc24d1bfcb9cf61bb295",
+        "bytes": 7033,
+        "exists": true,
+        "mode": "100644",
+        "path": "tests/unit/deploy/test_model_worker_supervisor.py",
+        "sha256": "8bdba27cf77b2680d6cd4c983c5766a5513b7de5600b9f5694f3896a409589be"
+      },
+      "before": {
+        "blob": null,
+        "bytes": null,
+        "exists": false,
+        "mode": null,
+        "path": "tests/unit/deploy/test_model_worker_supervisor.py",
+        "sha256": null
+      },
+      "fin": {
+        "blob": "dd84d6fc9e04fd83dda9fc24d1bfcb9cf61bb295",
+        "bytes": 7033,
+        "exists": true,
+        "mode": "100644",
+        "path": "tests/unit/deploy/test_model_worker_supervisor.py",
+        "sha256": "8bdba27cf77b2680d6cd4c983c5766a5513b7de5600b9f5694f3896a409589be"
+      }
+    }
+  },
+  "incoming_kernel_sha256": "5b3ad6af7af386b20ca5eb4f2a52f3d3bdbfd11aa638e87dfd594a84993f82fc",
+  "named_ast_changes": {
+    "backtest": {
+      "deploy/router/Dockerfile": {
+        "after_sha256": "9ce8d1a07057f030bf2bcc7ec861a3ab037a3568ba23f8adb61b937309e82dbc",
+        "before_sha256": "3186e0da68a159b2cce73eead9f815d9cc490da05c3654323101d238574654d2",
+        "kind": "Dockerfile instructions; exact Git patch is authoritative"
+      },
+      "deploy/router/lab_job.py": {
+        "added": {
+          "BacktestJob": {
+            "ast_sha256": "dd2bd2b977d603bb8e062e644fcf08b0dc8b77aac9176c7af8e20e68f2f539af",
+            "end_line": 220,
+            "kind": "ClassDef",
+            "line": 210
+          },
+          "Clock": {
+            "ast_sha256": "212c1d0241b0aa565e2fb145aa912291fb14e5dfdebfeed8c58454cbd8c7a1bf",
+            "end_line": 91,
+            "kind": "ClassDef",
+            "line": 89
+          },
+          "Clock.mono_ns": {
+            "ast_sha256": "713c36f5e0fa0f40ca1bd0228f09b7b35f5d516b7fc227afd66912967c7e9082",
+            "end_line": 91,
+            "kind": "FunctionDef",
+            "line": 91
+          },
+          "Clock.wall_ns": {
+            "ast_sha256": "376f2f5cb55e6e97474e5b11927522c015cfcf6738ad5c13af2f838e47118b4e",
+            "end_line": 90,
+            "kind": "FunctionDef",
+            "line": 90
+          },
+          "JobBounds": {
+            "ast_sha256": "2329cbca1d899437a74d1a42004e58bf91ddc722866bc8db21386637b6c73e03",
+            "end_line": 162,
+            "kind": "ClassDef",
+            "line": 140
+          },
+          "JobBounds.__post_init__": {
+            "ast_sha256": "d0b98ed5cc9bdec4db59ea04a56d43140f743ace38cf9a1768386564bf14e655",
+            "end_line": 153,
+            "kind": "FunctionDef",
+            "line": 149
+          },
+          "JobBounds.require_within": {
+            "ast_sha256": "f506f21d7f7b81b3c8d303d4412d4a4ceb7f00a11965b6edf1f576274f590905",
+            "end_line": 162,
+            "kind": "FunctionDef",
+            "line": 155
+          },
+          "JobDeadlines": {
+            "ast_sha256": "538c485e83d9d54bc58f85de9913689a008de5e6329c1fccb8f3bb7b28312660",
+            "end_line": 189,
+            "kind": "ClassDef",
+            "line": 166
+          },
+          "JobDeadlines.__post_init__": {
+            "ast_sha256": "9a6c38ff51985033b34f01953ea7daf170c8a44edd8bda419e8a316c2a037f6e",
+            "end_line": 181,
+            "kind": "FunctionDef",
+            "line": 172
+          },
+          "JobDeadlines.check": {
+            "ast_sha256": "84ee64cfdd06035913d5c02e52653018a680b714c9b34816a4e15bfdf411bcae",
+            "end_line": 189,
+            "kind": "FunctionDef",
+            "line": 183
+          },
+          "JobLaunch": {
+            "ast_sha256": "a3534eea4d2f1e7d0253cde3197b220a1b2105c5e06f77cd06a0706814edff75",
+            "end_line": 233,
+            "kind": "ClassDef",
+            "line": 224
+          },
+          "JobResources": {
+            "ast_sha256": "ed12a8eddf50ceaeffc04a3b002e47905c7e2f3a11108fdd4cd6bc81733b7efb",
+            "end_line": 136,
+            "kind": "ClassDef",
+            "line": 101
+          },
+          "JobResources.__post_init__": {
+            "ast_sha256": "e088ef25fe7774407130d3a075452687edccd82bf0a3720a8bc00bf50caa7d27",
+            "end_line": 112,
+            "kind": "FunctionDef",
+            "line": 110
+          },
+          "JobResources.json": {
+            "ast_sha256": "ff30e4f7006822988ff4e3a8760cb6f8044be8e74d8ea3acfa844eba14d07f48",
+            "end_line": 123,
+            "kind": "FunctionDef",
+            "line": 122
+          },
+          "JobResources.limits": {
+            "ast_sha256": "3437d0f2b70e920060d2fcf5b991322d536a3ed50d37ca6adf55d2fc4ae2e8c4",
+            "end_line": 136,
+            "kind": "FunctionDef",
+            "line": 125
+          },
+          "JobResources.require_within": {
+            "ast_sha256": "bf44c4ed8fb4c788c5af36bc1b6f15216bf4a1adbd7a30a625d6b343019772d0",
+            "end_line": 120,
+            "kind": "FunctionDef",
+            "line": 114
+          },
+          "LabJobPolicy": {
+            "ast_sha256": "d8f4858bc2f4507b360a5410a4883fd2b2807330dbf63e99a88bb8762fbbe467",
+            "end_line": 206,
+            "kind": "ClassDef",
+            "line": 193
+          },
+          "LabJobPolicy.__post_init__": {
+            "ast_sha256": "c50f8a27f0b4eeabadb763616e21c59bf0ab8cd432fbd17d0433e5882c46918e",
+            "end_line": 206,
+            "kind": "FunctionDef",
+            "line": 201
+          },
+          "_canonical": {
+            "ast_sha256": "33dee3857b623a735c5d078415b55da80e7b00f2488b668b60c0029552866883",
+            "end_line": 239,
+            "kind": "FunctionDef",
+            "line": 236
+          },
+          "_depth": {
+            "ast_sha256": "eaa04c85bf1b9ee1ab3a382d079e824020713934903b704e1456daab442e48a8",
+            "end_line": 272,
+            "kind": "FunctionDef",
+            "line": 255
+          },
+          "_descriptors": {
+            "ast_sha256": "bf8f1d0e9ce44b07560b25d24271ccfc1680ed6a4c984b7a1c645fa6d143b04f",
+            "end_line": 348,
+            "kind": "FunctionDef",
+            "line": 342
+          },
+          "_fraction": {
+            "ast_sha256": "91c590fadb897799a02e0ce1eeaba57b56da4bef97949d406faabe78a8792b25",
+            "end_line": 323,
+            "kind": "FunctionDef",
+            "line": 303
+          },
+          "_hash": {
+            "ast_sha256": "713d20f9758b65bf31ae5adf55c879bdeffd89a3c9ffd201a4616022b683fc7b",
+            "end_line": 300,
+            "kind": "FunctionDef",
+            "line": 293
+          },
+          "_input_size": {
+            "ast_sha256": "cf35a72bb4c2e0684d0f374bd4f1239e09ed9573153b69fd51efe1716e804cbf",
+            "end_line": 339,
+            "kind": "FunctionDef",
+            "line": 326
+          },
+          "_integer": {
+            "ast_sha256": "57109b25c33ac288d0f7bcba7ad77a03650463033958f42c3f0f38f8ffbef239",
+            "end_line": 97,
+            "kind": "FunctionDef",
+            "line": 94
+          },
+          "_no_fraction": {
+            "ast_sha256": "e11bf823d1497e23846e578a8a68bc502e4a2e230e8b16e168f093819723610c",
+            "end_line": 252,
+            "kind": "FunctionDef",
+            "line": 251
+          },
+          "_pairs": {
+            "ast_sha256": "812efe05699d62e3f127172eb7c4a312ba4756d4af0e3f61b35d59e97f84b4a1",
+            "end_line": 248,
+            "kind": "FunctionDef",
+            "line": 242
+          },
+          "_request": {
+            "ast_sha256": "8ecc44e0336b41b3091f18731e7ba54ab3de00c47b876732ccba03252a37f962",
+            "end_line": 290,
+            "kind": "FunctionDef",
+            "line": 275
+          },
+          "admit_backtest_job": {
+            "ast_sha256": "51442a939237d8527495ed49ad13eae47d0cc0c1eb956de56e50d204cbfda85b",
+            "end_line": 415,
+            "kind": "FunctionDef",
+            "line": 351
+          },
+          "build_job_launch": {
+            "ast_sha256": "edfeba054b3ecf4d502bed50d53d47630799917f3211a7aeea41e9b6937efa19",
+            "end_line": 486,
+            "kind": "FunctionDef",
+            "line": 418
+          }
+        },
+        "changed": {},
+        "removed": {}
+      },
+      "deploy/router/supervisor.py": {
+        "added": {
+          "LabJobLaunch": {
+            "ast_sha256": "28f8b15f4cd00fdbeea12042d3dbb1bd92b268325078ed395f266379957aa08a",
+            "end_line": 2512,
+            "kind": "ClassDef",
+            "line": 2477
+          },
+          "LabJobLaunch.__post_init__": {
+            "ast_sha256": "737c9502c7419ea5a9a7a956c067a98ecdb470430d7250441580ea4ef37588b3",
+            "end_line": 2512,
+            "kind": "FunctionDef",
+            "line": 2488
+          },
+          "LabLimits": {
+            "ast_sha256": "212297c43267acb451950a2f290faa1cf382bdaa87d394ee741c22f62db6e27f",
+            "end_line": 291,
+            "kind": "ClassDef",
+            "line": 266
+          },
+          "LabLimits.__post_init__": {
+            "ast_sha256": "93de78a0d58de2abf1ab0147860a4af9301562cf4edc45e653ec76ddead87778",
+            "end_line": 291,
+            "kind": "FunctionDef",
+            "line": 275
+          },
+          "ModelJobHooks": {
+            "ast_sha256": "5b6044bf5f2ccd77e4d9d1d8f32b77f5e1705b8fbb5e5949f3343e478e1d8410",
+            "end_line": 2526,
+            "kind": "ClassDef",
+            "line": 2515
+          },
+          "ModelJobHooks.prepare": {
+            "ast_sha256": "aa059a259dac928e3a5d562230efc3a5a1c68f014fe1fb39473dad23dc97a86b",
+            "end_line": 2526,
+            "kind": "FunctionDef",
+            "line": 2518
+          },
+          "ServiceSpec._lab_fields": {
+            "ast_sha256": "88b2c94ab47eeaaec6e945a9ec6e2f396e7449a235c176d38e60b1ddc294d1fa",
+            "end_line": 351,
+            "kind": "FunctionDef",
+            "line": 338
+          },
+          "_ModelChannel._open_job": {
+            "ast_sha256": "a736b56c9ee9362db3f997645337cb41c972affe234462be9ca4e76e02a68431",
+            "end_line": 2817,
+            "kind": "FunctionDef",
+            "line": 2735
+          },
+          "_ModelChannel._publish_opened": {
+            "ast_sha256": "c159e55199f41461ab2af407ba12e88e7b32e3fc481fd0a0806a68645981d4d4",
+            "end_line": 3106,
+            "kind": "FunctionDef",
+            "line": 3094
+          },
+          "_ModelChannel._receive": {
+            "ast_sha256": "cb214808d3091dd55bd690f2defb50af2c2284ba87d4cd75428e713b9dcf9044",
+            "end_line": 2989,
+            "kind": "FunctionDef",
+            "line": 2965
+          },
+          "_lab_job_io": {
+            "ast_sha256": "a5a967a69478472c6305922cd5cac69f2b3bcdeb231e242c36ba372b9d4e3487",
+            "end_line": 1029,
+            "kind": "FunctionDef",
+            "line": 1005
+          }
+        },
+        "changed": {
+          "ModelPolicy": {
+            "after": {
+              "ast_sha256": "5ab21cfc97fbde1003758bb6506c752ec9202721fa65fa95ea3d3ae9f927cf34",
+              "end_line": 2565,
+              "kind": "ClassDef",
+              "line": 2530
+            },
+            "before": {
+              "ast_sha256": "0aa399ab35ca715b7dd3769636671351291d6fa4acbe554798835d5e931fcb97",
+              "end_line": 2374,
+              "kind": "ClassDef",
+              "line": 2344
+            }
+          },
+          "ModelPolicy.__post_init__": {
+            "after": {
+              "ast_sha256": "a6ab4ae4d8b8bd44a409e9ac6f224c43806fb316d728abb8db6e1afe12ac6a47",
+              "end_line": 2565,
+              "kind": "FunctionDef",
+              "line": 2538
+            },
+            "before": {
+              "ast_sha256": "3a54f16cfa6640b75a2b2e64f27f1a9b9da32ef1891bc72fe7125d7b34989c9c",
+              "end_line": 2374,
+              "kind": "FunctionDef",
+              "line": 2351
+            }
+          },
+          "ServiceSpec": {
+            "after": {
+              "ast_sha256": "a5dee378191ef504ffca0d2fd815a167e959c37b501cf1b464e46cd04aaca033",
+              "end_line": 408,
+              "kind": "ClassDef",
+              "line": 295
+            },
+            "before": {
+              "ast_sha256": "b2547519acb48f132af034deaf290465e6113472a322d870f88d23fc30ff971a",
+              "end_line": 341,
+              "kind": "ClassDef",
+              "line": 259
+            }
+          },
+          "ServiceSpec.__post_init__": {
+            "after": {
+              "ast_sha256": "43570a71c30ade263f628bb8fd0ec1e8d957a944c7693e06710e13a63c3dd8ff",
+              "end_line": 336,
+              "kind": "FunctionDef",
+              "line": 308
+            },
+            "before": {
+              "ast_sha256": "a0129289365f7762fbb8dc5258771d4a9a50d45a3df04ed01820fda897ac1eca",
+              "end_line": 297,
+              "kind": "FunctionDef",
+              "line": 270
+            }
+          },
+          "ServiceSpec.command": {
+            "after": {
+              "ast_sha256": "41c578719965c1ac6ab961a595ff7eb5e364efb180816c04d992d02b80d7936f",
+              "end_line": 408,
+              "kind": "FunctionDef",
+              "line": 369
+            },
+            "before": {
+              "ast_sha256": "f13170e2c8d3be24591010d8cfb2544f42b797976b663fabec50c0b599222ebf",
+              "end_line": 341,
+              "kind": "FunctionDef",
+              "line": 315
+            }
+          },
+          "Supervisor": {
+            "after": {
+              "ast_sha256": "b24a9d09bd2b067f329fc31a0d3bd643d9eb450b1aa7b096880e7267570b3f4d",
+              "end_line": 5567,
+              "kind": "ClassDef",
+              "line": 3613
+            },
+            "before": {
+              "ast_sha256": "b1c2308f89a8d53ab2ecf7d50c308918366cbf63a93f7497017eef429c4b0be0",
+              "end_line": 5231,
+              "kind": "ClassDef",
+              "line": 3288
+            }
+          },
+          "Supervisor._source_start_allowed": {
+            "after": {
+              "ast_sha256": "0a4f03245f235d8ab09c397170e9dedc9a4accfe0d8d8e33b2b29b5bb04955c7",
+              "end_line": 4164,
+              "kind": "FunctionDef",
+              "line": 4150
+            },
+            "before": {
+              "ast_sha256": "1b1fccfd36681c931d73786f914fec3e945369b523c73668e1f962df446deb4d",
+              "end_line": 3835,
+              "kind": "FunctionDef",
+              "line": 3825
+            }
+          },
+          "Supervisor.start": {
+            "after": {
+              "ast_sha256": "1e516e5c7b781b64f347e601d70be7bb4a06e659e1974bbc8bec93b76b96e3b2",
+              "end_line": 4226,
+              "kind": "FunctionDef",
+              "line": 4166
+            },
+            "before": {
+              "ast_sha256": "c52d4c5f3030706de79400bd392afbc41fbe383dbb4b35e5686e368cabe4b7ef",
+              "end_line": 3890,
+              "kind": "FunctionDef",
+              "line": 3837
+            }
+          },
+          "_ModelChannel": {
+            "after": {
+              "ast_sha256": "564a228eccf4db8385935ed3ebd7e8d653b3e8bd4bb5e477236a5b994309b4dd",
+              "end_line": 3127,
+              "kind": "ClassDef",
+              "line": 2603
+            },
+            "before": {
+              "ast_sha256": "575826d9ed497edb8881e78f5b257b1daf40e263bfa7901b9c97312b4663b2e9",
+              "end_line": 2802,
+              "kind": "ClassDef",
+              "line": 2410
+            }
+          },
+          "_ModelChannel._finish": {
+            "after": {
+              "ast_sha256": "1bb9bb625d0415f8312aa48148af9fe4d2589a1f9690ae25c247ff42c24b7fb6",
+              "end_line": 3028,
+              "kind": "FunctionDef",
+              "line": 3021
+            },
+            "before": {
+              "ast_sha256": "76d6be82233774cebba44e3403d34983bcc04492ca9e0d5bdfcf4ac3c8561b85",
+              "end_line": 2708,
+              "kind": "FunctionDef",
+              "line": 2703
+            }
+          },
+          "_ModelChannel._open": {
+            "after": {
+              "ast_sha256": "0700b558e39ef297de07176d96f805ac1f35b3131becacf6a96ae841f4edcd35",
+              "end_line": 2733,
+              "kind": "FunctionDef",
+              "line": 2698
+            },
+            "before": {
+              "ast_sha256": "3282ece9fef90128ed576060fd60df34f459b69fdb5ad627ee445f4470e658ba",
+              "end_line": 2538,
+              "kind": "FunctionDef",
+              "line": 2505
+            }
+          },
+          "_ModelChannel._operation": {
+            "after": {
+              "ast_sha256": "a88325c5b442441ac4edd1907e6c787f9ade03a6acd6d2e8894cdd47180dd42d",
+              "end_line": 2963,
+              "kind": "FunctionDef",
+              "line": 2950
+            },
+            "before": {
+              "ast_sha256": "8da690f86b30954959b0f10099b355ac7a0d4676c612e3c45db7071989e9f797",
+              "end_line": 2671,
+              "kind": "FunctionDef",
+              "line": 2660
+            }
+          },
+          "_ModelChannel._retire": {
+            "after": {
+              "ast_sha256": "21d1c7b145cd87b1b2b720a846485bebbc2049c6790cb93b20c8753bdddd082b",
+              "end_line": 2926,
+              "kind": "FunctionDef",
+              "line": 2897
+            },
+            "before": {
+              "ast_sha256": "db462cb5d88d04000efffc2440bbe3fbf305b1ef01987716abf2cf42684f4883",
+              "end_line": 2636,
+              "kind": "FunctionDef",
+              "line": 2618
+            }
+          },
+          "_ModelChannel.event": {
+            "after": {
+              "ast_sha256": "d508d97c48f9d5d4b22558edd3515f78c72566853cb933d3c0c02e98555875af",
+              "end_line": 3019,
+              "kind": "FunctionDef",
+              "line": 2991
+            },
+            "before": {
+              "ast_sha256": "ef4a70a64dab611720e550461d75d1418127f9915add78a5c04fb9d72883930b",
+              "end_line": 2701,
+              "kind": "FunctionDef",
+              "line": 2673
+            }
+          },
+          "_ModelChannel.tick": {
+            "after": {
+              "ast_sha256": "57ed5d6e740f8de8c9a68101a7c31ea39f37c79e708605cff3516088fb8a3a36",
+              "end_line": 3092,
+              "kind": "FunctionDef",
+              "line": 3058
+            },
+            "before": {
+              "ast_sha256": "f8ff2539f2eb65ada9603c184ea15bdd194f131f391e4b540615edee747c4471",
+              "end_line": 2781,
+              "kind": "FunctionDef",
+              "line": 2738
+            }
+          },
+          "_ModelSession": {
+            "after": {
+              "ast_sha256": "9cf46fd0d870c4e04877358a87a89e0c2d90220d61ae7e14f820811b2f95cde9",
+              "end_line": 2600,
+              "kind": "ClassDef",
+              "line": 2582
+            },
+            "before": {
+              "ast_sha256": "1edae2b0b80a319126bdfe007c2e8918a24738ad41ab3cee3892e0e79d92ffb0",
+              "end_line": 2407,
+              "kind": "ClassDef",
+              "line": 2391
+            }
+          },
+          "_child_exec": {
+            "after": {
+              "ast_sha256": "3b334f950678b73b1c7d36ef2ce75a721f9acf0ee8187e0026e8d36c2fcf208c",
+              "end_line": 1095,
+              "kind": "FunctionDef",
+              "line": 1032
+            },
+            "before": {
+              "ast_sha256": "31d3c71d7d7cf50af56fb918c86ca089385049fbee17f6a224bc37930b901916",
+              "end_line": 993,
+              "kind": "FunctionDef",
+              "line": 938
+            }
+          },
+          "_fork_exec": {
+            "after": {
+              "ast_sha256": "80181bf1ada368f21233877ed0081fb218d86e08305cc8776882c9ed32386a5d",
+              "end_line": 2082,
+              "kind": "FunctionDef",
+              "line": 1963
+            },
+            "before": {
+              "ast_sha256": "688ce619f126311a0b920eb269bbd620ca851d77d8599b80b683a036d8d6eca9",
+              "end_line": 1958,
+              "kind": "FunctionDef",
+              "line": 1861
+            }
+          },
+          "_service_child": {
+            "after": {
+              "ast_sha256": "ed31a34e59222e59b650008312f84292c6a97df1dc5c651618ac522a0f262c5d",
+              "end_line": 2111,
+              "kind": "FunctionDef",
+              "line": 2090
+            },
+            "before": {
+              "ast_sha256": "16d884a11851f6399bd1cd731e17c0e6d863a1d5e7b1ffee4cd89f7cf22f86c0",
+              "end_line": 1982,
+              "kind": "FunctionDef",
+              "line": 1966
+            }
+          }
+        },
+        "removed": {}
+      },
+      "deploy/router/supervisor_image.py": {
+        "added": {
+          "LabJobModule": {
+            "ast_sha256": "601c809a7502783713968cd4f00c0c746f08e6b59b949802ea2f03852563a2ad",
+            "end_line": 849,
+            "kind": "ClassDef",
+            "line": 827
+          },
+          "LabJobModule.admit_backtest_job": {
+            "ast_sha256": "4dd20b8bc223d1f3cdf921879a3d03206aaf9dac3a050640744339ad29d87710",
+            "end_line": 841,
+            "kind": "FunctionDef",
+            "line": 832
+          },
+          "LabJobModule.build_job_launch": {
+            "ast_sha256": "af15ac356788c425f742ab28615034257230680495dd5309207854e1c80d65f3",
+            "end_line": 849,
+            "kind": "FunctionDef",
+            "line": 843
+          },
+          "_ImageJobHooks": {
+            "ast_sha256": "5acff318dff64d066d777ec95245e0d915a24344d07ecfbd665bc683609fa850",
+            "end_line": 898,
+            "kind": "ClassDef",
+            "line": 853
+          },
+          "_ImageJobHooks.prepare": {
+            "ast_sha256": "3aeb76ee8fb2a5c006acf3dc9e2a8b076de0338398868f8f9720b17efba58884",
+            "end_line": 898,
+            "kind": "FunctionDef",
+            "line": 858
+          },
+          "_ImageJobHooks.prepare.checkpoint": {
+            "ast_sha256": "d1193701259c52367d5276e554213b49d7a6df7d3cdc03fcbdb0814f270fce57",
+            "end_line": 869,
+            "kind": "FunctionDef",
+            "line": 867
+          },
+          "_job_allocations": {
+            "ast_sha256": "9f39e3b3b03930a0c9dbb3fab20dd6bd55a410c49dcabddb8cb395d29827f794",
+            "end_line": 910,
+            "kind": "FunctionDef",
+            "line": 901
+          },
+          "_lab_job_service": {
+            "ast_sha256": "a2d83fafc71875b133fa67290720998c30d52f872f66c161aa27bf31de26efad",
+            "end_line": 990,
+            "kind": "FunctionDef",
+            "line": 923
+          },
+          "_lab_role": {
+            "ast_sha256": "306f58f0a7b588e0378ec303ab28f961c4205674963c82aab439dd59a5e76b03",
+            "end_line": 920,
+            "kind": "FunctionDef",
+            "line": 913
+          },
+          "_lab_unavailable": {
+            "ast_sha256": "46f20c987cc658ee404a71ab1e6686754bad73d1bb05237408361323f3595bcb",
+            "end_line": 996,
+            "kind": "FunctionDef",
+            "line": 993
+          },
+          "lab_service": {
+            "ast_sha256": "7bb2742cf2ece660612a6cb2127c187376ded271593758a8bfcfb5c50440fda4",
+            "end_line": 1028,
+            "kind": "FunctionDef",
+            "line": 999
+          }
+        },
+        "changed": {
+          "Kernel": {
+            "after": {
+              "ast_sha256": "1a8bf65ea22adf7b987c9e3c50b69348a3cc4ca7d0583d87a80043352464fd50",
+              "end_line": 228,
+              "kind": "ClassDef",
+              "line": 192
+            },
+            "before": {
+              "ast_sha256": "7e7dafda265a85c70b6a6c7f9255752403a747d1f4578f2bdc664821366c70ed",
+              "end_line": 222,
+              "kind": "ClassDef",
+              "line": 189
+            }
+          },
+          "release_services": {
+            "after": {
+              "ast_sha256": "5c0d907b36a1b66f92ed03e3901b31ec3a7be88bf6c95ee66bedb09dc4b7b750",
+              "end_line": 2504,
+              "kind": "FunctionDef",
+              "line": 2463
+            },
+            "before": {
+              "ast_sha256": "bd4f3964e264ad7e1b41bd14df18c15ac17520a205f94f3dfba0b898a8a04305",
+              "end_line": 2272,
+              "kind": "FunctionDef",
+              "line": 2231
+            }
+          }
+        },
+        "removed": {}
+      },
+      "tests/unit/deploy/test_lab_job.py": {
+        "added": {
+          "ManualRootClock": {
+            "ast_sha256": "44557e5bbb420a5eed6a023d8fa6c1a9a74a12ba107cc8d2c2cfc62ca5808dce",
+            "end_line": 48,
+            "kind": "ClassDef",
+            "line": 40
+          },
+          "ManualRootClock.mono_ns": {
+            "ast_sha256": "3582bd863ae424b1369ff4b332cddea19f95c742f0c7741a59858ed7b1af17d1",
+            "end_line": 48,
+            "kind": "FunctionDef",
+            "line": 47
+          },
+          "ManualRootClock.wall_ns": {
+            "ast_sha256": "35878090b26e8612956d384b597282805271982e01949971a25f707188fb774d",
+            "end_line": 45,
+            "kind": "FunctionDef",
+            "line": 44
+          },
+          "inputs": {
+            "ast_sha256": "50caa4af0ca5b0abf337c828d0dd2718fab6300e6d28b42126fed3f69c234b73",
+            "end_line": 119,
+            "kind": "FunctionDef",
+            "line": 103
+          },
+          "outputs": {
+            "ast_sha256": "1bf7ee2c5f61d9044d903b8cbe17e75ed9dd24d1b61ea40109c7fb7efc0b7e87",
+            "end_line": 130,
+            "kind": "FunctionDef",
+            "line": 123
+          },
+          "policy": {
+            "ast_sha256": "ef8b7c8609df7e0e19b5370350fad32d6534118919bc9e181406ae29aa425a7e",
+            "end_line": 99,
+            "kind": "FunctionDef",
+            "line": 82
+          },
+          "request": {
+            "ast_sha256": "a2fe09dd57f5542a02aa7128c327bb4ad442e43340df0186bc9dbcf99f6f8031",
+            "end_line": 79,
+            "kind": "FunctionDef",
+            "line": 51
+          },
+          "test_actual_input_descriptor_metadata_is_required": {
+            "ast_sha256": "2b5d5c9c61b0156f6b889e072898a841147dcaabdfd37cd6e273f88e600a562d",
+            "end_line": 320,
+            "kind": "FunctionDef",
+            "line": 282
+          },
+          "test_actual_worker_wire_builds_the_fixed_entrypoint_and_original_independent_bounds": {
+            "ast_sha256": "d616d1fd325a9f09471e449c98ec3377081c91f6dc0ca8c6852f7fab0da74394",
+            "end_line": 182,
+            "kind": "FunctionDef",
+            "line": 138
+          },
+          "test_cancellation_checkpoint_does_not_take_or_close_input_ownership": {
+            "ast_sha256": "d99e29c72699bdb084ea1d4120f04279c16acfb0687eede743cb1697400ddb26",
+            "end_line": 398,
+            "kind": "FunctionDef",
+            "line": 384
+          },
+          "test_cancellation_checkpoint_does_not_take_or_close_input_ownership.cancelled": {
+            "ast_sha256": "a8554287ae00bdc84b7bc2f02b0760df9561346dfcd0c3f4f92f9f6c64960825",
+            "end_line": 386,
+            "kind": "FunctionDef",
+            "line": 385
+          },
+          "test_control_bytes_are_bounded_strict_canonical_json": {
+            "ast_sha256": "eecd035a0f51854eca2a9cf4daed7675ed2b852d55cb3514e144cf4fdd078373",
+            "end_line": 278,
+            "kind": "FunctionDef",
+            "line": 251
+          },
+          "test_leaf_never_claims_to_have_verified_payload_hashes": {
+            "ast_sha256": "ea92619264f9994338289c9cca9fb1b37b04572630407c0448d701a34a6ae07a",
+            "end_line": 204,
+            "kind": "FunctionDef",
+            "line": 185
+          },
+          "test_original_deadlines_are_never_extended_during_admission": {
+            "ast_sha256": "977c408fba84f454ef9479cf50a45bf9d9294ba0d9e32fe4502ec40697adf52d",
+            "end_line": 381,
+            "kind": "FunctionDef",
+            "line": 349
+          },
+          "test_original_deadlines_are_never_extended_during_admission.checkpoint": {
+            "ast_sha256": "7ae1b876b2781531d61e8a2d1b0258f5924a92ec2aae1960d79847a7a5350e22",
+            "end_line": 370,
+            "kind": "FunctionDef",
+            "line": 366
+          },
+          "test_output_is_write_fifo_metadata_and_policy_has_no_arbitrary_path_defaults": {
+            "ast_sha256": "675544aa342246baa7a67e743a3adfbe815cb672e4d32dac5d45e449465c9a36",
+            "end_line": 345,
+            "kind": "FunctionDef",
+            "line": 323
+          },
+          "test_untrusted_request_cannot_change_closed_command_fd_or_installed_policy": {
+            "ast_sha256": "67868c500b0040c98314e0615c0edf146afd60df32fe369ef7ba51eb9644f710",
+            "end_line": 247,
+            "kind": "FunctionDef",
+            "line": 211
+          },
+          "wire": {
+            "ast_sha256": "96431f88d10274fff4b3dfd570f8a0ffbc4c9e5ad8d98f8c3234484b45131594",
+            "end_line": 134,
+            "kind": "FunctionDef",
+            "line": 133
+          }
+        },
+        "changed": {},
+        "removed": {}
+      },
+      "tests/unit/deploy/test_lab_job_channel.py": {
+        "added": {
+          "_StartupFailure": {
+            "ast_sha256": "9f616ea58ec89acb95d9504366feb78eed89db4f5ff1c49712a0143f3fa48b51",
+            "end_line": 63,
+            "kind": "ClassDef",
+            "line": 35
+          },
+          "_StartupFailure.__init__": {
+            "ast_sha256": "e8461a14634051e7ee6bd9b5eebc5db051a14bc9347f0335bebcaa761e48bdbf",
+            "end_line": 39,
+            "kind": "FunctionDef",
+            "line": 38
+          },
+          "_StartupFailure.prepare": {
+            "ast_sha256": "1b9770b7cb5a4d7eca32306f05a608b7869defa69a2e36be602c58af5e9f03e3",
+            "end_line": 63,
+            "kind": "FunctionDef",
+            "line": 41
+          },
+          "_channel": {
+            "ast_sha256": "c0456f561229c5aafca76cc40940231a448b684f4e8eba93e9671f432b833889",
+            "end_line": 77,
+            "kind": "FunctionDef",
+            "line": 66
+          },
+          "_rights": {
+            "ast_sha256": "70bb919f94a936c87ccdd5278b029a260cc1883330e763dcc883f97e76350edb",
+            "end_line": 85,
+            "kind": "FunctionDef",
+            "line": 80
+          },
+          "test_fast_startup_failure_delivers_actual_stderr_without_claiming_observed_uid": {
+            "ast_sha256": "6713b68794e714474b326314454523b3e5e67be94b2d9fa0724c79a716a56984",
+            "end_line": 175,
+            "kind": "FunctionDef",
+            "line": 125
+          },
+          "test_original_channel_owns_received_rights_and_closes_partial_request": {
+            "ast_sha256": "214be3dfaa171892c439bcd446140241e00b03402b965e32a78d9abbb052b767",
+            "end_line": 122,
+            "kind": "FunctionDef",
+            "line": 88
+          }
+        },
+        "changed": {},
+        "removed": {}
+      },
+      "tests/unit/deploy/test_lab_job_fds.py": {
+        "added": {
+          "JobIo": {
+            "ast_sha256": "1276e7aa6498f946ff75cf7f8001ce11915b263dcb68be4ad456837a0e98ead7",
+            "end_line": 57,
+            "kind": "ClassDef",
+            "line": 54
+          },
+          "job_io": {
+            "ast_sha256": "5917e968bc4aba10e04854b61e423121890869b9fb31533a714203f642092a27",
+            "end_line": 81,
+            "kind": "FunctionDef",
+            "line": 61
+          },
+          "limits": {
+            "ast_sha256": "8e67e891d51eecded3ff4a0805d86478737f9779ae370ac2c55178635af105dc",
+            "end_line": 94,
+            "kind": "FunctionDef",
+            "line": 84
+          },
+          "line": {
+            "ast_sha256": "ed3f327d0117c562480140d03526eefcc2c6d5e80561313723ee1ef62ec1fee9",
+            "end_line": 108,
+            "kind": "FunctionDef",
+            "line": 97
+          },
+          "test_lab_job_command_adds_only_explicit_prlimit_bounds": {
+            "ast_sha256": "ef744b5c0ca295fcc56358d8075951dd24578812cc75143ab7fe7305e0c34fa9",
+            "end_line": 159,
+            "kind": "FunctionDef",
+            "line": 135
+          },
+          "test_lab_job_fd_validation_uses_actual_types_and_access": {
+            "ast_sha256": "3cabbdaa382b1df6e60c6be6d789b8816d5eef200f3ed62c021032898eb179f9",
+            "end_line": 216,
+            "kind": "FunctionDef",
+            "line": 189
+          },
+          "test_lab_job_real_start_maps_four_fds_stderr_and_retains_actual_pidfd": {
+            "ast_sha256": "17b5027e8844fab6f69cec76dbe38c48a641440355cb67b0ad6f3df8e5e25e20",
+            "end_line": 284,
+            "kind": "FunctionDef",
+            "line": 243
+          },
+          "test_lab_job_spawn_refuses_other_channels_before_any_fork": {
+            "ast_sha256": "79e540ff4d83b83eccd82a7e3a7d11fd79a1aa945816edb2e1628a0d1c417700",
+            "end_line": 240,
+            "kind": "FunctionDef",
+            "line": 220
+          },
+          "test_lab_job_spawn_refuses_other_channels_before_any_fork.no_fork": {
+            "ast_sha256": "393cffa8ac8e49c5ede407586b7e044d7d5741c0831054490eb3e020357ee16b",
+            "end_line": 224,
+            "kind": "FunctionDef",
+            "line": 223
+          },
+          "test_lab_job_spec_refuses_mixed_or_incomplete_resource_declarations": {
+            "ast_sha256": "2987f28906d8fbc0cf8d21ebb1d81042ab22dceffe0445f603b45cacb205121c",
+            "end_line": 183,
+            "kind": "FunctionDef",
+            "line": 163
+          },
+          "test_lab_limits_accept_exact_fd_floor_and_zero_file_size": {
+            "ast_sha256": "3875ae75c536975a6e73ebcad0fac0dca0cc4c9e9ba6a84773a627e4d3e53af5",
+            "end_line": 132,
+            "kind": "FunctionDef",
+            "line": 129
+          },
+          "test_lab_limits_keep_explicit_integer_resource_bounds": {
+            "ast_sha256": "0f8da1acc886a394bcb495674f1c7f628d18d67fd867943298969eccbfcd58a6",
+            "end_line": 126,
+            "kind": "FunctionDef",
+            "line": 124
+          }
+        },
+        "changed": {},
+        "removed": {}
+      }
+    },
+    "fin": {
+      "deploy/router/supervisor.py": {
+        "added": {
+          "ModelPolicy": {
+            "ast_sha256": "0aa399ab35ca715b7dd3769636671351291d6fa4acbe554798835d5e931fcb97",
+            "end_line": 2374,
+            "kind": "ClassDef",
+            "line": 2344
+          },
+          "ModelPolicy.__post_init__": {
+            "ast_sha256": "3a54f16cfa6640b75a2b2e64f27f1a9b9da32ef1891bc72fe7125d7b34989c9c",
+            "end_line": 2374,
+            "kind": "FunctionDef",
+            "line": 2351
+          },
+          "Supervisor._model_tick": {
+            "ast_sha256": "4625b167ef67153e5b0bd3f690b4d37eaf712e93ee2b42f53a2b7ab68bf57add",
+            "end_line": 4790,
+            "kind": "FunctionDef",
+            "line": 4788
+          },
+          "Supervisor.bind_model_channel": {
+            "ast_sha256": "40e7a69fb11c04ad9e762c9e4076e6db060ab0bac0fbe1741b14d805a4716a88",
+            "end_line": 3410,
+            "kind": "FunctionDef",
+            "line": 3400
+          },
+          "_ModelChannel": {
+            "ast_sha256": "575826d9ed497edb8881e78f5b257b1daf40e263bfa7901b9c97312b4663b2e9",
+            "end_line": 2802,
+            "kind": "ClassDef",
+            "line": 2410
+          },
+          "_ModelChannel.__init__": {
+            "ast_sha256": "8cef031f5404bd3e37d1e833f0ade886260f104d092692bd4addf37c82e58870",
+            "end_line": 2456,
+            "kind": "FunctionDef",
+            "line": 2419
+          },
+          "_ModelChannel._alive": {
+            "ast_sha256": "a40bd859dba0d4a77f2f08f06c1c258ca8504617aabfe334f7f23dd9a12688f0",
+            "end_line": 2460,
+            "kind": "FunctionDef",
+            "line": 2459
+          },
+          "_ModelChannel._core": {
+            "ast_sha256": "ea2d2e068f4863add18e3bdc7ac8087f325d73468fbce026c2d27a03a29ff7bc",
+            "end_line": 2475,
+            "kind": "FunctionDef",
+            "line": 2462
+          },
+          "_ModelChannel._deadline": {
+            "ast_sha256": "b19b2ecb9dd38b102e9c7b6cbc56bc06da2cb89a84a6629e377f06e3a9840823",
+            "end_line": 2503,
+            "kind": "FunctionDef",
+            "line": 2500
+          },
+          "_ModelChannel._finish": {
+            "ast_sha256": "76d6be82233774cebba44e3403d34983bcc04492ca9e0d5bdfcf4ac3c8561b85",
+            "end_line": 2708,
+            "kind": "FunctionDef",
+            "line": 2703
+          },
+          "_ModelChannel._flush": {
+            "ast_sha256": "2629437dbac865102d534e28bbc6a2b1954d3028e3b4a2d7b435fc31f256ba8a",
+            "end_line": 2616,
+            "kind": "FunctionDef",
+            "line": 2585
+          },
+          "_ModelChannel._lab_identity": {
+            "ast_sha256": "136fdb58ec5a677e8ec9e3465fe3a23e7ee7ff5f07400c08156edaafdc308e11",
+            "end_line": 2562,
+            "kind": "FunctionDef",
+            "line": 2541
+          },
+          "_ModelChannel._open": {
+            "ast_sha256": "3282ece9fef90128ed576060fd60df34f459b69fdb5ad627ee445f4470e658ba",
+            "end_line": 2538,
+            "kind": "FunctionDef",
+            "line": 2505
+          },
+          "_ModelChannel._operation": {
+            "ast_sha256": "8da690f86b30954959b0f10099b355ac7a0d4676c612e3c45db7071989e9f797",
+            "end_line": 2671,
+            "kind": "FunctionDef",
+            "line": 2660
+          },
+          "_ModelChannel._pause": {
+            "ast_sha256": "9a4ab93667e03dd0010c65f18d8e447a08791b64d507bfad7691654f7d082884",
+            "end_line": 2583,
+            "kind": "FunctionDef",
+            "line": 2580
+          },
+          "_ModelChannel._queue": {
+            "ast_sha256": "e3b6f5bfa59a951016f44e43412b306bd83906dc5ebc816579c4690a6d524311",
+            "end_line": 2578,
+            "kind": "FunctionDef",
+            "line": 2564
+          },
+          "_ModelChannel._retire": {
+            "ast_sha256": "db462cb5d88d04000efffc2440bbe3fbf305b1ef01987716abf2cf42684f4883",
+            "end_line": 2636,
+            "kind": "FunctionDef",
+            "line": 2618
+          },
+          "_ModelChannel._retire_request": {
+            "ast_sha256": "94bf456af16961aed7fc8c587904baa41e5b3238f9d67adaf4c4f0fdeef48114",
+            "end_line": 2658,
+            "kind": "FunctionDef",
+            "line": 2638
+          },
+          "_ModelChannel._terminal": {
+            "ast_sha256": "0bb4e6c147efd96889df0410ec3049d4371749adf81d385d675b47c71f3ef6ce",
+            "end_line": 2736,
+            "kind": "FunctionDef",
+            "line": 2710
+          },
+          "_ModelChannel.accept": {
+            "ast_sha256": "f67a5dd3aa705a241b084ba52d959ef3e79eead6177c682a4e5686d14764bd81",
+            "end_line": 2497,
+            "kind": "FunctionDef",
+            "line": 2477
+          },
+          "_ModelChannel.close": {
+            "ast_sha256": "4988fa324e3a31d354d80e5257a96ef5bfacefd834d398cbcef84a11b95430c2",
+            "end_line": 2792,
+            "kind": "FunctionDef",
+            "line": 2783
+          },
+          "_ModelChannel.event": {
+            "ast_sha256": "ef4a70a64dab611720e550461d75d1418127f9915add78a5c04fb9d72883930b",
+            "end_line": 2701,
+            "kind": "FunctionDef",
+            "line": 2673
+          },
+          "_ModelChannel.quiescent": {
+            "ast_sha256": "7d464b91796a4c063c7c0d8b3b57a25bc1af02b999f355def01f3816886919fe",
+            "end_line": 2802,
+            "kind": "FunctionDef",
+            "line": 2794
+          },
+          "_ModelChannel.tick": {
+            "ast_sha256": "f8ff2539f2eb65ada9603c184ea15bdd194f131f391e4b540615edee747c4471",
+            "end_line": 2781,
+            "kind": "FunctionDef",
+            "line": 2738
+          },
+          "_ModelSession": {
+            "ast_sha256": "1edae2b0b80a319126bdfe007c2e8918a24738ad41ab3cee3892e0e79d92ffb0",
+            "end_line": 2407,
+            "kind": "ClassDef",
+            "line": 2391
+          },
+          "_model_close_fds": {
+            "ast_sha256": "fd16ed74d1e63099604ef431d52ad05c6082182ce8af66ee331e1ac756c652e1",
+            "end_line": 2387,
+            "kind": "FunctionDef",
+            "line": 2377
+          },
+          "_model_io": {
+            "ast_sha256": "ae222a696e9c9ecff0c126d0fca5f41c95be9a86d4e6f235e3e4781c0187a966",
+            "end_line": 935,
+            "kind": "FunctionDef",
+            "line": 920
+          },
+          "_model_object": {
+            "ast_sha256": "cfe6faca7ad4da2fd9fe23db0f925c5de31d3bccc87e8e1e80678785bb711ad8",
+            "end_line": 2340,
+            "kind": "FunctionDef",
+            "line": 2325
+          },
+          "_model_object.pairs": {
+            "ast_sha256": "2ca7c7ece34afbc7f7afb4624ba2161ebe6276e4b5cb28b856ef2cb2a7d1454e",
+            "end_line": 2332,
+            "kind": "FunctionDef",
+            "line": 2326
+          },
+          "_model_service_fields": {
+            "ast_sha256": "d813ee71684da7574e2bd42d2a7270f371c2c3186c273fce6ac6d17f343efc31",
+            "end_line": 917,
+            "kind": "FunctionDef",
+            "line": 911
+          },
+          "_service_child": {
+            "ast_sha256": "16d884a11851f6399bd1cd731e17c0e6d863a1d5e7b1ffee4cd89f7cf22f86c0",
+            "end_line": 1982,
+            "kind": "FunctionDef",
+            "line": 1966
+          }
+        },
+        "changed": {
+          "ServiceSpec": {
+            "after": {
+              "ast_sha256": "b2547519acb48f132af034deaf290465e6113472a322d870f88d23fc30ff971a",
+              "end_line": 341,
+              "kind": "ClassDef",
+              "line": 259
+            },
+            "before": {
+              "ast_sha256": "6da4a9af2b1f54cc2dc332e721caad510b089d883031deaa1206334a9540da3c",
+              "end_line": 324,
+              "kind": "ClassDef",
+              "line": 251
+            }
+          },
+          "ServiceSpec.__post_init__": {
+            "after": {
+              "ast_sha256": "a0129289365f7762fbb8dc5258771d4a9a50d45a3df04ed01820fda897ac1eca",
+              "end_line": 297,
+              "kind": "FunctionDef",
+              "line": 270
+            },
+            "before": {
+              "ast_sha256": "e1ec3ff575aac463ff099882dfc9a12eb07e1a48207250a2cb6346d4ffee0b7c",
+              "end_line": 287,
+              "kind": "FunctionDef",
+              "line": 261
+            }
+          },
+          "ServiceSpec.environment": {
+            "after": {
+              "ast_sha256": "80d9aa67595a42eaa41bd56ccb055fc0f439200bcc816700272e85a9f03ee96d",
+              "end_line": 313,
+              "kind": "FunctionDef",
+              "line": 299
+            },
+            "before": {
+              "ast_sha256": "7fc05686a96d78660ec9e681a86ea6af19716f8907b9e457069d31361875c49b",
+              "end_line": 296,
+              "kind": "FunctionDef",
+              "line": 289
+            }
+          },
+          "Supervisor": {
+            "after": {
+              "ast_sha256": "b1c2308f89a8d53ab2ecf7d50c308918366cbf63a93f7497017eef429c4b0be0",
+              "end_line": 5231,
+              "kind": "ClassDef",
+              "line": 3288
+            },
+            "before": {
+              "ast_sha256": "661abfded63be7fdb3040982db12f82a0c4d1bfbb33d8abab8b3ba8b3f84c5b0",
+              "end_line": 4632,
+              "kind": "ClassDef",
+              "line": 2721
+            }
+          },
+          "Supervisor.__init__": {
+            "after": {
+              "ast_sha256": "04a51ad1d6fc8338e7212d35e80e201d72fc1b45aa5abd60ba515202b5fdc92c",
+              "end_line": 3398,
+              "kind": "FunctionDef",
+              "line": 3291
+            },
+            "before": {
+              "ast_sha256": "9c9aaed21ee6db931edd4c084ecef522d597d43c7faa766f9230ddbaf4337d22",
+              "end_line": 2830,
+              "kind": "FunctionDef",
+              "line": 2724
+            }
+          },
+          "Supervisor._dispatch_event": {
+            "after": {
+              "ast_sha256": "f9cd900894f5d3f930d6d6ee982edad8dba1edb8cd589aff2bb385a050e6bfb0",
+              "end_line": 5085,
+              "kind": "FunctionDef",
+              "line": 5070
+            },
+            "before": {
+              "ast_sha256": "5ea482a9ba6499dfe1d45062d53b5c2d71c9bd7e9fa79a6b948117346e180bf8",
+              "end_line": 4489,
+              "kind": "FunctionDef",
+              "line": 4478
+            }
+          },
+          "Supervisor._source_start_allowed": {
+            "after": {
+              "ast_sha256": "1b1fccfd36681c931d73786f914fec3e945369b523c73668e1f962df446deb4d",
+              "end_line": 3835,
+              "kind": "FunctionDef",
+              "line": 3825
+            },
+            "before": {
+              "ast_sha256": "e4cebb0519294b3a2c71f6e375a5484228667b942fd69d16d3aa97fc8b4e4304",
+              "end_line": 3253,
+              "kind": "FunctionDef",
+              "line": 3245
+            }
+          },
+          "Supervisor.bind_release_channel": {
+            "after": {
+              "ast_sha256": "cae03ff508385c0d3fe14f5a0ec76b9d2bb4289edf76f57b51361ddb7895a981",
+              "end_line": 3428,
+              "kind": "FunctionDef",
+              "line": 3412
+            },
+            "before": {
+              "ast_sha256": "734ac0f166ba790d972d1194f22fb13fbf0050b0ec49d23d7daa151156b16575",
+              "end_line": 2848,
+              "kind": "FunctionDef",
+              "line": 2832
+            }
+          },
+          "Supervisor.bind_sbox_source": {
+            "after": {
+              "ast_sha256": "846cb82cd2d69ffb316a7af34f66358cb1a995a5c723311198915112f0bda944",
+              "end_line": 3708,
+              "kind": "FunctionDef",
+              "line": 3694
+            },
+            "before": {
+              "ast_sha256": "c50616101c7bd400ff687d1e1411fe816356d5c91282813c44d5404f3d702cb0",
+              "end_line": 3128,
+              "kind": "FunctionDef",
+              "line": 3114
+            }
+          },
+          "Supervisor.close": {
+            "after": {
+              "ast_sha256": "b9f3769218e7c6db3296f0b12a7dbac1abf554c0d5004c553843bfbed7253b2d",
+              "end_line": 5231,
+              "kind": "FunctionDef",
+              "line": 5194
+            },
+            "before": {
+              "ast_sha256": "c572d144f8fde11dba38445a869ebb50b269e2d43b19bd596530f44c84eca6c1",
+              "end_line": 4632,
+              "kind": "FunctionDef",
+              "line": 4598
+            }
+          },
+          "Supervisor.start": {
+            "after": {
+              "ast_sha256": "c52d4c5f3030706de79400bd392afbc41fbe383dbb4b35e5686e368cabe4b7ef",
+              "end_line": 3890,
+              "kind": "FunctionDef",
+              "line": 3837
+            },
+            "before": {
+              "ast_sha256": "5fa5501e5cb18c8f9b85c0251dc5c3904a00ac2cac3925ae948b84c929f0829f",
+              "end_line": 3304,
+              "kind": "FunctionDef",
+              "line": 3255
+            }
+          },
+          "Supervisor.stop": {
+            "after": {
+              "ast_sha256": "5c343cb1971e326606bd966d374e14a114c78c6cadabb82a0a3341054cdbc1c9",
+              "end_line": 4403,
+              "kind": "FunctionDef",
+              "line": 4387
+            },
+            "before": {
+              "ast_sha256": "fd908f446376aedee2ebf71b5d44fc7635543f4fcbe898c09ec4f4005dcbf236",
+              "end_line": 3817,
+              "kind": "FunctionDef",
+              "line": 3801
+            }
+          },
+          "Supervisor.tick": {
+            "after": {
+              "ast_sha256": "ab430fa05cb32f45f3b3424d20f21af713bc2c0cfa6311a6ef68e7c5f0629eb4",
+              "end_line": 4846,
+              "kind": "FunctionDef",
+              "line": 4792
+            },
+            "before": {
+              "ast_sha256": "a72d3f96dfa28ac5f7c9dcfd84efe84a48982207301255c1207de4f34d686366",
+              "end_line": 4254,
+              "kind": "FunctionDef",
+              "line": 4202
+            }
+          },
+          "_SourceMigration": {
+            "after": {
+              "ast_sha256": "3e8fc607b99cf51a489cf040e843462ea0d5bcccf1dd85d804110bc87818e772",
+              "end_line": 3285,
+              "kind": "ClassDef",
+              "line": 2838
+            },
+            "before": {
+              "ast_sha256": "dd088bb1654a4fe5058f3875fdfc478818978b7dc7cbeec703d68a0fef5cf76d",
+              "end_line": 2718,
+              "kind": "ClassDef",
+              "line": 2275
+            }
+          },
+          "_SourceMigration.tick": {
+            "after": {
+              "ast_sha256": "86d746ea92f4d6cdcbd336177faa3a277ba5652354f2c7be1200d5b9ae1d086b",
+              "end_line": 3266,
+              "kind": "FunctionDef",
+              "line": 3190
+            },
+            "before": {
+              "ast_sha256": "eedeb411a2d233d7dd5453fe2eace1e0b8e717ad18a1571978a9ec8c1d115d6f",
+              "end_line": 2699,
+              "kind": "FunctionDef",
+              "line": 2627
+            }
+          },
+          "_child_exec": {
+            "after": {
+              "ast_sha256": "31d3c71d7d7cf50af56fb918c86ca089385049fbee17f6a224bc37930b901916",
+              "end_line": 993,
+              "kind": "FunctionDef",
+              "line": 938
+            },
+            "before": {
+              "ast_sha256": "37628143f8c58993262999be39ae1cc6e3efa759a85483a3a3ac88a06b1662f6",
+              "end_line": 943,
+              "kind": "FunctionDef",
+              "line": 894
+            }
+          },
+          "_fork_exec": {
+            "after": {
+              "ast_sha256": "688ce619f126311a0b920eb269bbd620ca851d77d8599b80b683a036d8d6eca9",
+              "end_line": 1958,
+              "kind": "FunctionDef",
+              "line": 1861
+            },
+            "before": {
+              "ast_sha256": "767e6e4ced400a91121d5d933f999520fd22073d3b0a171c1f84e2376147d775",
+              "end_line": 1894,
+              "kind": "FunctionDef",
+              "line": 1811
+            }
+          }
+        },
+        "removed": {}
+      },
+      "deploy/router/supervisor_image.py": {
+        "added": {
+          "_model_path": {
+            "ast_sha256": "95401e00211b47e362a754c43a560b7d9602b062d8ab195f5024e23afd89687b",
+            "end_line": 796,
+            "kind": "FunctionDef",
+            "line": 785
+          },
+          "model_service": {
+            "ast_sha256": "aba4946463aaaa0fe7161ba32ce4118aa16d02e74b32b18d35f81ed58d9d9da2",
+            "end_line": 890,
+            "kind": "FunctionDef",
+            "line": 799
+          }
+        },
+        "changed": {
+          "Kernel": {
+            "after": {
+              "ast_sha256": "7e7dafda265a85c70b6a6c7f9255752403a747d1f4578f2bdc664821366c70ed",
+              "end_line": 222,
+              "kind": "ClassDef",
+              "line": 189
+            },
+            "before": {
+              "ast_sha256": "3a56144d5e9b00a13ddabee0d3fc3090bd28eba5b85fa69bfb02a38f53fb39d8",
+              "end_line": 218,
+              "kind": "ClassDef",
+              "line": 189
+            }
+          },
+          "Services": {
+            "after": {
+              "ast_sha256": "a90401fefb2c11be3d3c53c7fa507f5487ee1f23929cd7c108b2063a6d344677",
+              "end_line": 745,
+              "kind": "ClassDef",
+              "line": 739
+            },
+            "before": {
+              "ast_sha256": "c0720c1e1565bb440d83d8d14ed4a685f4ca977e117f44a502ab4a5f85e3d524",
+              "end_line": 740,
+              "kind": "ClassDef",
+              "line": 735
+            }
+          },
+          "release_services": {
+            "after": {
+              "ast_sha256": "bd4f3964e264ad7e1b41bd14df18c15ac17520a205f94f3dfba0b898a8a04305",
+              "end_line": 2272,
+              "kind": "FunctionDef",
+              "line": 2231
+            },
+            "before": {
+              "ast_sha256": "416131527b47d33dae314eb9116d436c06fe3ca4297157679a1bc02a435d8a7f",
+              "end_line": 2107,
+              "kind": "FunctionDef",
+              "line": 2081
+            }
+          },
+          "run_services": {
+            "after": {
+              "ast_sha256": "d994b76f2828f9708b11f12837dc48184cfc709cc3625ae8707218622a644cc1",
+              "end_line": 3553,
+              "kind": "FunctionDef",
+              "line": 3388
+            },
+            "before": {
+              "ast_sha256": "b355bdbb3eb9b12f430b4d55e9ec2f6fec8bc3aa1d832a050fc9524564aa9c5f",
+              "end_line": 3367,
+              "kind": "FunctionDef",
+              "line": 3223
+            }
+          }
+        },
+        "removed": {}
+      },
+      "tests/unit/deploy/test_model_worker_supervisor.py": {
+        "added": {
+          "_finish_children": {
+            "ast_sha256": "a23e2c3e46ad45d7c67049f2e904fac55de4e636be45543210b784d3de499646",
+            "end_line": 58,
+            "kind": "FunctionDef",
+            "line": 44
+          },
+          "_fixture_command": {
+            "ast_sha256": "164a1ac92d6810e6f5d71f6923c3b52cda156d412e42bab60c96ee1e3a96ab30",
+            "end_line": 41,
+            "kind": "FunctionDef",
+            "line": 40
+          },
+          "_start": {
+            "ast_sha256": "47b472cd5078b26017af99d5a8d126c4be4d5c6f6fd581a76450c024dd694ab7",
+            "end_line": 111,
+            "kind": "FunctionDef",
+            "line": 104
+          },
+          "model_owner": {
+            "ast_sha256": "5348fef454f6cf1c1fa7c6264aac1607546b632e07ffc273bd542cb260c32326",
+            "end_line": 101,
+            "kind": "FunctionDef",
+            "line": 62
+          },
+          "test_active_lab_retirement_during_quiescence_does_not_request_restart": {
+            "ast_sha256": "d2f5ef43019d34e15673481d84adeb29aacf847c27d040388687ee012ac70c69",
+            "end_line": 182,
+            "kind": "FunctionDef",
+            "line": 132
+          },
+          "test_production_start_retains_only_required_actual_pidfds": {
+            "ast_sha256": "62087deb088a29a70db36fde88410175948a7ff4ed296d6412629463d3bf3ed4",
+            "end_line": 128,
+            "kind": "FunctionDef",
+            "line": 115
+          }
+        },
+        "changed": {},
+        "removed": {}
+      }
+    }
+  },
+  "patch_scope": {
+    "backtest-95f-to-1dbd.patch": [
+      "deploy/router/supervisor.py",
+      "deploy/router/supervisor_image.py",
+      "deploy/router/Dockerfile",
+      "deploy/router/lab_job.py",
+      "tests/unit/deploy/test_lab_job.py",
+      "tests/unit/deploy/test_lab_job_fds.py",
+      "tests/unit/deploy/test_lab_job_channel.py"
+    ],
+    "fin-06bc-to-95f.patch": [
+      "deploy/router/supervisor.py",
+      "deploy/router/supervisor_image.py",
+      "tests/unit/deploy/test_model_worker_supervisor.py"
+    ]
+  },
+  "profile_schema": "lab-worker.schema.json",
+  "qualification": {
+    "actual_cpu_locks_assets_os_admission": "OPEN",
+    "native_or_installed_uid_claim": false,
+    "review": "SOURCE_C0 association from Root; no runtime qualification from packet",
+    "source7_tests": "UNRUN"
+  },
+  "status": "IMMUTABLE_AUTHOR_COMPOSITION_PACKET_SOURCE_ONLY",
+  "wire_and_composition_contract": "composition-contract.json"
+}

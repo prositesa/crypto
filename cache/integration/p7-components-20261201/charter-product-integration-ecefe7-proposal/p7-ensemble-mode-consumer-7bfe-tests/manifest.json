@@ -1,0 +1,75 @@
+{
+  "status": "source tests prepared for official Linux, runtime UNRUN",
+  "base": "7bfe8956cba75ce4e079783b8be42ec766925cb2",
+  "required_mode_source_patch": "eef61ae88b802d9806a78fb433ecaaeb87d3019469593d6f505a6fe9bc8edba3",
+  "actual_fixture": {
+    "path": "tests/unit/service/paper_v3_fixture.py",
+    "corrected_probes_and_notification_sha256": "c70c4bb77781d8c97923e66597ffc030c4261d205a91014d2a6b6f9bf09d2b54",
+    "mode_seam_patch_sha256": "3077f632fc2a481b7d122423e54b0b9259591fbcda43f49bcaeb613e47be08a7",
+    "effective_sha256": "e22079b6678e435b67a35869d380c9517ed62322ac050e6bbcac700f8747d9e8"
+  },
+  "paired_mark_capture_sha256_in_check": "c2b152d7232b1c92c52da4bd35e17deaeb32abc24b37bfd8f7b679de1f0f0adc",
+  "donor": {
+    "head": "0ad56a84e96f7b52546784e3e474807d324bc9e1",
+    "test": "tests/unit/brain/test_ensemble_modes.py",
+    "sha256": "4334b9f72b7ec33446e5b827149102a9fc4e999c5673dbf68c73ade42c779ec6"
+  },
+  "first_four_source_body_AST_equal": [
+    "test_single_uses_configured_final_order_and_actual_role_models_without_a_call",
+    "test_single_requires_real_risk_and_one_side_and_honours_forecaster_scope",
+    "test_multi_preserves_routes_and_human_limits_discussion_keeps_identity",
+    "test_one_provider_keeps_actual_two_round_setting_min_ok_and_existing_quorum_veto"
+  ],
+  "fifth_control_adapter": "Existing HUMAN CYCLE_SET admitted ai.early.cadence_s 1800->1200 under the actual settings controller. The original Runtime.configure canary withdrawal and stale-route refusal assertions remain. No held Charter task and no widened setting ACL.",
+  "production_boundary_control": "An actual initialized HUMAN SINGLE cycle retains START before first forecast completion, chooses the configured Claude account while Codex is READY, and binds the ordinary FINALv2 NO_TRADE/Decision3, Opening, and all original debits to the same pinned scope.",
+  "node_ids": [
+    "tests/unit/brain/test_ensemble_modes.py::test_single_uses_configured_final_order_and_actual_role_models_without_a_call",
+    "tests/unit/brain/test_ensemble_modes.py::test_single_requires_real_risk_and_one_side_and_honours_forecaster_scope",
+    "tests/unit/brain/test_ensemble_modes.py::test_multi_preserves_routes_and_human_limits_discussion_keeps_identity",
+    "tests/unit/brain/test_ensemble_modes.py::test_one_provider_keeps_actual_two_round_setting_min_ok_and_existing_quorum_veto",
+    "tests/unit/brain/test_ensemble_modes.py::test_actual_human_write_withdraws_canaries_and_stale_forecast_cannot_fill_roles",
+    "tests/unit/brain/test_ensemble_modes.py::test_single_boundary_keeps_the_selected_account_through_the_durable_decision"
+  ],
+  "source": {
+    "path": "tests/unit/brain/test_ensemble_modes.py",
+    "before": null,
+    "after_sha256": "e7661460abdacf7ed4ba529db4e6d3fd66d3dfc12cb8d8860f7caeeb4cc81737",
+    "bytes": 18463
+  },
+  "patch": {
+    "file": "source.patch",
+    "sha256": "eae430df8c8d63e43aa04449193de2c380d315bf26d9391e62a9d1841e184246",
+    "bytes": 18943
+  },
+  "initial_format_lint": {
+    "initial_ruff": {
+      "exit": 1,
+      "stdout": "line-too-long: Line too long (103 > 100)\n   --> tests\\unit\\brain\\test_ensemble_modes.py:376:101\n    |\n374 |             assert decision.outcome.action is DecisionAction.NO_TRADE\n375 |             opened = next(\n376 |                 row.record for row in entries if row.record_hash == decision.episode_opened_record_hash\n    |                                                                                                     ^^^\n377 |             )\n378 |             assert isinstance(opened, EpisodeOpenedRecord)\n    |\n\nline-too-long: Line too long (106 > 100)\n   --> tests\\unit\\brain\\test_ensemble_modes.py:379:101\n    |\n377 |             )\n378 |             assert isinstance(opened, EpisodeOpenedRecord)\n379 |             started = next(row.record for row in entries if row.record_hash == opened.started_record_hash)\n    |                                                                                                     ^^^^^^\n380 |             assert isinstance(started, CycleStartedRecordV3)\n381 |             assert opened.original_ensemble_mode == started.original_ensemble_mode\n    |\n\nline-too-long: Line too long (105 > 100)\n   --> tests\\unit\\brain\\test_ensemble_modes.py:387:101\n    |\n385 |             debits = tuple(\n386 |                 row.record for row in entries\n387 |                 if isinstance(row.record, AiDispatchRecordV3) and row.record.cycle_id == started.cycle_id\n    |                                                                                                     ^^^^^\n388 |             )\n389 |             assert {row.role for row in debits} >= {Role.FORECASTER, Role.RISK, Role.FINAL}\n    |\n\nFound 3 errors.\n",
+      "stderr": ""
+    },
+    "initial_format": {
+      "exit": 1,
+      "stdout": "unformatted: File would be reformatted\n   --> tests\\unit\\brain\\test_ensemble_modes.py:366:23\n    |\n365 |             completed = await drive(\n    -                 given, cycle, pack, boundary, mode=\"no_trade\",\n366 +                 given,\n367 +                 cycle,\n368 +                 pack,\n369 +                 boundary,\n370 +                 mode=\"no_trade\",\n371 |                 after_first_forecast=before_receiving_the_forecast,\n--------------------------------------------------------------------------------\n379 |             opened = next(\n    -                 row.record for row in entries if row.record_hash == decision.episode_opened_record_hash\n380 +                 row.record\n381 +                 for row in entries\n382 +                 if row.record_hash == decision.episode_opened_record_hash\n383 |             )\n384 |             assert isinstance(opened, EpisodeOpenedRecord)\n    -             started = next(row.record for row in entries if row.record_hash == opened.started_record_hash)\n385 +             started = next(\n386 +                 row.record for row in entries if row.record_hash == opened.started_record_hash\n387 +             )\n388 |             assert isinstance(started, CycleStartedRecordV3)\n--------------------------------------------------------------------------------\n393 |             debits = tuple(\n    -                 row.record for row in entries\n    -                 if isinstance(row.record, AiDispatchRecordV3) and row.record.cycle_id == started.cycle_id\n394 +                 row.record\n395 +                 for row in entries\n396 +                 if isinstance(row.record, AiDispatchRecordV3)\n397 +                 and row.record.cycle_id == started.cycle_id\n398 |             )\n--------------------------------------------------------------------------------\n402 |                 assert (debit.provider_id, debit.account_id, debit.context_generation) == (\n    -                     P, scope.account_id, scope.context_generation\n403 +                     P,\n404 +                     scope.account_id,\n405 +                     scope.context_generation,\n406 |                 )\n    |\n\n1 file would be reformatted\n",
+      "stderr": ""
+    }
+  },
+  "actual_static": {
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    "strict_normal_imports": {
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    }
+  },
+  "syntax_and_apply_readback": "PASS",
+  "untested": "The common P9 timing and post-Charter pinned single-scope production admission package is a separate source dependency. No native evidence or product readiness inferred."
+}

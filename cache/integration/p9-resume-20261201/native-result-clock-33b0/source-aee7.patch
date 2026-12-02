@@ -1,0 +1,167 @@
+diff --git a/src/trader_harness/supervisor/attest_client.py b/src/trader_harness/supervisor/attest_client.py
+index 7b90ccb692..cbf88492ae 100644
+--- a/src/trader_harness/supervisor/attest_client.py
++++ b/src/trader_harness/supervisor/attest_client.py
+@@ -25,7 +25,7 @@ from typing import Final, Protocol, cast
+ from weakref import WeakSet
+ 
+ from trader_domain.brain_catalog import UID_OF, ProviderId
+-from trader_domain.brain_ids import AccountId
++from trader_domain.brain_ids import MAX_INT64, AccountId
+ from trader_domain.brain_wire import (
+     BrainCallResult,
+     CallPurpose,
+@@ -36,7 +36,7 @@ from trader_domain.brain_wire import (
+     native_request,
+     request_sha256,
+ )
+-from trader_domain.clock import Clock
++from trader_domain.clock import Clock, ClockBracketRead
+ from trader_harness.supervisor import attest_output
+ from trader_harness.supervisor.attest_result import ProbeOutput, result_from_output
+ 
+@@ -831,7 +831,27 @@ class AttestCallClient(AttestFaultClient):
+         seconds = _seconds(self._timeout_ms)
+         payload = encode_call_payload(context, request)
+         self._used = True
+-        return await self._exchange(request, payload, seconds)
++        operation_start: ClockBracketRead | None = None
++        if context.kind not in (RunKind.STATUS, RunKind.VERSION):
++            try:
++                # BRAIN operation time, before IPC. The helper's raw MONO
++                # interval belongs to its own domain and is never UTC here.
++                operation_start = ClockBracketRead(
++                    monotonic_before_ns=self._clock.monotonic_ns(),
++                    host_utc_ns=self._clock.now_utc_ns(),
++                    monotonic_after_ns=self._clock.monotonic_ns(),
++                )
++                if not (
++                    0
++                    <= operation_start.monotonic_before_ns
++                    <= operation_start.monotonic_after_ns
++                    <= MAX_INT64
++                    and 0 <= operation_start.host_utc_ns <= MAX_INT64
++                ):
++                    raise ClientHeldError("actual operation start observation unavailable")
++            except (OSError, RuntimeError, TypeError, ValueError):
++                raise ClientHeldError("actual operation start observation unavailable") from None
++        return await self._exchange(request, payload, seconds, operation_start=operation_start)
+ 
+     async def execute_probe(
+         self, request: NativeBrainRequest
+@@ -847,7 +867,12 @@ class AttestCallClient(AttestFaultClient):
+         raise ClientHeldError("probe did not return a probe output")
+ 
+     async def _exchange(
+-        self, request: NativeBrainRequest, payload: bytes, seconds: float
++        self,
++        request: NativeBrainRequest,
++        payload: bytes,
++        seconds: float,
++        *,
++        operation_start: ClockBracketRead | None = None,
+     ) -> BrainCallResult | AuthenticatedCallFault | attest_output.PreSpawnFault | ProbeOutput:
+         context = self._context
+         writer: asyncio.StreamWriter | None = None
+@@ -885,6 +910,7 @@ class AttestCallClient(AttestFaultClient):
+                         stderr,
+                         self._clock,
+                         executed_metadata=context.executed_metadata,
++                        operation_start=operation_start,
+                     )
+                 if descriptors:
+                     raise ClientHeldError("this reply must not carry a descriptor")
+diff --git a/src/trader_harness/supervisor/attest_result.py b/src/trader_harness/supervisor/attest_result.py
+index 62e496e9ad..2f6d13ee5b 100644
+--- a/src/trader_harness/supervisor/attest_result.py
++++ b/src/trader_harness/supervisor/attest_result.py
+@@ -14,6 +14,7 @@ from trader_domain.brain_cli import (
+     version_of,
+     version_reason,
+ )
++from trader_domain.brain_ids import MAX_INT64
+ from trader_domain.brain_specs import StatusParser, spec_of
+ from trader_domain.brain_wire import (
+     BrainCallResult,
+@@ -27,7 +28,7 @@ from trader_domain.brain_wire import (
+     native_request,
+     request_sha256,
+ )
+-from trader_domain.clock import Clock
++from trader_domain.clock import Clock, ClockBracketRead
+ from trader_harness.supervisor.attest_output import (
+     AttestOutputError,
+     CallKind,
+@@ -148,7 +149,7 @@ def _work_output_fields(
+     return {}
+ 
+ 
+-def result_from_output(
++def result_from_output(  # noqa: C901, PLR0912 -- One normalization boundary retains scope, sealed bytes and the caller's actual clock chronology.
+     request: NativeBrainRequest,
+     output: CallOutput,
+     stdout: bytes,
+@@ -156,7 +157,15 @@ def result_from_output(
+     clock: Clock,
+     *,
+     executed_metadata: InvocationMetadataV2 | None = None,
++    operation_start: ClockBracketRead | None = None,
+ ) -> BrainCallResult:
++    """Keep caller UTC observations and its measured MONO operation span.
++
++    The raw helper interval is MONO in its native domain. It is checked for
++    order but never compared with caller absolutes or projected into UTC.
++    Latency includes IPC between the caller's first and last bracket readings;
++    these are not simultaneous UTC/MONO observations or native CLI duration.
++    """
+     if type(output) is not CallOutput:
+         raise AttestOutputError("native output and request required")
+     try:
+@@ -176,9 +185,32 @@ def result_from_output(
+         raise AttestOutputError("status/version result mapping is not installed")
+     if digest(stdout) != output.stdout_sha256 or digest(stderr) != output.stderr_sha256:
+         raise AttestOutputError("output digest differs from the sealed bytes")
+-    received_ns = clock.now_utc_ns()
+-    if received_ns < output.t_end_ns or output.t_start_ns > output.t_end_ns:
+-        raise AttestOutputError("output time is later than the authenticated receiver")
++    if output.t_start_ns > output.t_end_ns:
++        raise AttestOutputError("invalid native monotonic output interval")
++    if operation_start is None:
++        raise AttestOutputError("actual operation start observation unavailable")
++    try:
++        received = ClockBracketRead(
++            monotonic_before_ns=clock.monotonic_ns(),
++            host_utc_ns=clock.now_utc_ns(),
++            monotonic_after_ns=clock.monotonic_ns(),
++        )
++    except (OSError, RuntimeError, TypeError, ValueError):
++        raise AttestOutputError("actual operation receipt observation unavailable") from None
++    if not (
++        0
++        <= operation_start.monotonic_before_ns
++        <= operation_start.monotonic_after_ns
++        <= received.monotonic_before_ns
++        <= received.monotonic_after_ns
++        <= MAX_INT64
++        and 0 <= operation_start.host_utc_ns <= received.host_utc_ns <= MAX_INT64
++    ):
++        # No clamp or timestamp actor can establish chronology after a real
++        # caller rollback, regression or missing original observation.
++        raise AttestOutputError("actual operation clock chronology unavailable")
++    received_ns = received.host_utc_ns
++    elapsed_ns = received.monotonic_after_ns - operation_start.monotonic_before_ns
+     try:
+         stdout_text = stdout.decode("utf-8")
+         stderr_text = stderr.decode("utf-8")
+@@ -222,9 +254,9 @@ def result_from_output(
+                 "cli_version": output.cli_version,
+                 "output_json": answer,
+                 "output_sha256": None if answer is None else digest(answer.encode("utf-8")),
+-                "started_utc_ns": output.t_start_ns,
++                "started_utc_ns": operation_start.host_utc_ns,
+                 "received_utc_ns": received_ns,
+-                "latency_ms": (received_ns - output.t_start_ns) // _NS_PER_MS,
++                "latency_ms": elapsed_ns // _NS_PER_MS,
+                 "usage": parsed.usage,
+                 "exit_code": output.exit_code,
+                 "signal": output.signal,

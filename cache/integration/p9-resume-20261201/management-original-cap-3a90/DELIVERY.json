@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "status": "TEST_ONLY_BEFORE_STATIC_PASS_RUNTIME_UNRUN",
+  "base": "61e264b20171c63b742a0ad9da55e6a18014dc2a",
+  "claim": "81e8d989aac052fc88b87efd5bc134ba8bd2be40",
+  "source": "3a902788b7e85471bbbe14fb47390a6594dc91db",
+  "tree": "45b13beb852484acd0d99e3a7ebfe9c9f69c85e4",
+  "branch": "codex/p9-management-original-cap-causal",
+  "leaf": {
+    "path": "tests/unit/brain/test_management_original_cap_submission.py",
+    "bytes": 8190,
+    "sha256": "34b81a3aac4bbe8f8aec521193ea87b03660410e1e479517cce654819f6e6ac5"
+  },
+  "selectors": [
+    "tests/unit/brain/test_management_original_cap_submission.py::test_submit_forward_utc_inside_aal_keeps_original_cap_and_owned_export",
+    "tests/unit/brain/test_management_original_cap_submission.py::test_invalid_original_domain_leaves_no_scope_record_or_debit"
+  ],
+  "cases": 3,
+  "static": "compile/Ruff(no-cache)/format/strictmypy --follow-imports=normal --no-incremental PASS1 source77337; tests UNRUN",
+  "source_unchanged": "src/deploy/scripts exact61e; old fixtures/original controls unchanged",
+  "patch": {
+    "name": "control.patch",
+    "bytes": 14034,
+    "sha256": "c2005f25d3739d14217f27979c1027cb536ab422465f7aaacb650c08718ab101"
+  },
+  "proposal": {
+    "name": "CLOCK-PROPOSAL.json",
+    "bytes": 9816,
+    "sha256": "40c3b30b02acecbd9cb0214a5ec939c1b9d674ec26f334d2c89c4bb454c0cbea"
+  },
+  "sync_before_write": "claimpushed;14015terminalLOCK_HELD preserved",
+  "sync_final": "attempt after delivery; cache UNPUBLISHED until verified"
+}

@@ -1,0 +1,12 @@
+--- a/src/trader/sys/service/paper_brain_authority.py
++++ b/src/trader/sys/service/paper_brain_authority.py
+@@ -589,8 +589,8 @@
+         self, book: RiskBook, decision_id: str
+     ) -> tuple[DecisionV2, JournalEntry, JournalEntry] | None:
+         """Borrow original accepted DATA and physical refs; validate the complete prefix."""
++        entries = self._prefix()
+         origin = self._paper_origin()
+-        entries = self._prefix()
+         found: tuple[DecisionV2, JournalEntry, JournalEntry] | None = None
+         for decision_entry, final_entry, answer, _authority in self._accepted_sources(
+             entries, origin

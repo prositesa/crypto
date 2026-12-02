@@ -1,0 +1,100 @@
+{
+  "head": "ce50691ee28e0cd6ce3e836142dab0648f142156",
+  "base": "4530ef943ee340b6d1ed03e83da6e75f36038966",
+  "verdict": "STATIC_GREEN",
+  "exit_code": 0,
+  "log_sha256": "823151198a6466202a8b78416997f9810bda85213f15c6ed240c0fdebdaa5ce9",
+  "B": [
+    "tests/architecture",
+    "tests/hardening",
+    "tests/integration/brain/test_core_runner_loopback.py",
+    "tests/integration/service/test_emergency_entry.py",
+    "tests/security",
+    "tests/unit/adapters/test_gate_face_send_window.py",
+    "tests/unit/brain/test_admin.py",
+    "tests/unit/brain/test_health.py",
+    "tests/unit/brain/test_pack_store.py",
+    "tests/unit/execution/test_engine.py",
+    "tests/unit/recon/test_recon_fakebinance.py",
+    "tests/unit/risk/test_native_paper_prepared_entry.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/service/test_binance_capabilities.py",
+    "tests/unit/service/test_brain_installation_factory.py",
+    "tests/unit/service/test_control_runtime.py",
+    "tests/unit/service/test_core_shutdown_owner.py",
+    "tests/unit/service/test_current_safety_owner_integration.py",
+    "tests/unit/service/test_entry_admission.py",
+    "tests/unit/service/test_execution_store.py",
+    "tests/unit/service/test_financial_owner.py",
+    "tests/unit/service/test_native_operating_composition.py",
+    "tests/unit/service/test_native_paper_market_clock.py",
+    "tests/unit/service/test_native_recon_adoption.py",
+    "tests/unit/service/test_native_store_operating.py",
+    "tests/unit/service/test_oms_runtime.py",
+    "tests/unit/service/test_order_records.py",
+    "tests/unit/service/test_paper_clock.py",
+    "tests/unit/service/test_paper_processing_waits.py",
+    "tests/unit/service/test_paper_profiles.py",
+    "tests/unit/service/test_paper_runtime.py",
+    "tests/unit/service/test_production_execution_inputs.py",
+    "tests/unit/service/test_runtime_config.py",
+    "tests/unit/service/test_runtime_inputs.py",
+    "tests/unit/service/test_safety_boot.py",
+    "tests/unit/service/test_safety_boot_causal.py",
+    "tests/unit/service/test_safety_provision_entry.py",
+    "tests/unit/service/test_safety_runtime.py",
+    "tests/unit/service/test_safety_shutdown_deadline.py",
+    "tests/unit/service/test_sbox_channel.py",
+    "tests/unit/service/test_sbox_write_profile.py",
+    "tests/unit/service/test_selfcheck.py",
+    "tests/unit/service/test_server_admin.py"
+  ],
+  "A": [
+    "tests/security/test_archive_sweep.py",
+    "tests/security/test_byte_sweep.py",
+    "tests/security/test_faulthandler_sink.py",
+    "tests/security/test_log_sink.py",
+    "tests/security/test_ms_round.py",
+    "tests/security/test_proc_sweep.py",
+    "tests/security/test_prompt_guard.py",
+    "tests/security/test_sqlite_sweep.py",
+    "tests/security/test_threat_model.py",
+    "tests/security/test_untrusted_text.py"
+  ],
+  "test_status": "UNRUN; admission queued at original shared capacity owner",
+  "successor_status": {
+    "head": "e02ca85d3e0746b6c5dc804b13dc94ee3958186c",
+    "reviewed_product_head": "a5cd0abdd9e03243c1d4ebefbff2f46d3c158e3a",
+    "full_static_pre_gate": "BLOCKED_HISTORICAL_P5_ADOPTED_PIN_CLASSIFICATION; canonical workflow repair candidate not yet adopted",
+    "preserved_logs": [
+      "pregate-a92f848970.txt",
+      "pregate-e84daf93c0.txt"
+    ],
+    "affected_type_repair": {
+      "log": "mypy-b8801cd439-affected.txt",
+      "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "exit_code": 0,
+      "scope": [
+        "tests/security/test_audit_public_anchor.py"
+      ]
+    },
+    "behavior": "UNRUN; no Linux capacity delegated, native selector adoption pending.",
+    "source_association": "All product bytes unchanged from reviewed e84 except the same reviewed five-line readonly AuditVerification.core_owner property at a5cd. b880 fixture typing,8e9 CLI test and docs retain separate scoped static evidence. Full current official pre-gate not rerun while canonical historical-pin classifier unchanged.",
+    "affected_cli_boundary": {
+      "head": "8e9c169a4fead6d932d542ee9eb588d318a9d6c6",
+      "path": "tests/security/test_injection_cli_boundary.py",
+      "sha256": "1766b2ba84e5f15c4fb3310e7e781c613ea656a2e7c33be424a97a35be4faee3",
+      "checks": "Outer/embedded compile, Ruff/format, strict mypy1 PASS",
+      "behavior": "UNRUN"
+    },
+    "affected_audit_owner_api": {
+      "head": "a5cd0abdd9e03243c1d4ebefbff2f46d3c158e3a",
+      "path": "src/trader/admin/audit/verification.py",
+      "sha256": "dc93b90bbec2f1af46f30d77ce34a65660595c09fce13767ab44462866e82ede",
+      "checks": "Ruff/format and affected strict mypy1 PASS (actual terminal session29416 exit0); compile reused exact matching reviewed candidate bytes",
+      "behavior": "UNRUN; no test needed solely for reversible pure identity property; original audit behavior remains in pending full scope"
+    },
+    "publication_association": "e02ca85 adds only the measured FN16 remaining-work clarification after a7e868; product remains reviewed a5cd. No new full static/behavior/native result. Cache sync deferred to active P6 owner; no competing invocation."
+  }
+}

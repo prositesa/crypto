@@ -77,7 +77,15 @@
   "tracked_files": 2818,
   "tracked_index_sha256": "2e98251be498127f8083033c45b1708131f6385f85db37016f77559ca782d187"
  },
- "after": null,
+ "after": {
+  "utc": "2026-12-02T20:11:56Z",
+  "head": "720feb88d3d5154cfa6dd3f7f3b7e20bda2018bc",
+  "tree": "9fc1d3e4321e9af36972a4059df31c96320f93c5",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2818,
+  "tracked_index_sha256": "2e98251be498127f8083033c45b1708131f6385f85db37016f77559ca782d187"
+ },
  "scope": {
   "base": "cae25ccbf64eeaa950fa920aa9db7fe0bb9657ef",
   "delta": true,
@@ -274,10 +282,12 @@
   "platform": "x86",
   "x86_only_mutation_policy": []
  },
- "state": "RUNNING",
- "identity": "IDENTITY_UNPROVEN",
- "exit": null,
- "result_lines": [],
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED QUAL-P13-RUNTIME-XB-20261202: pytest-B: 34 finding(s)"
+ ],
  "worktree_lock": "locked",
  "child_pid": 194948
 }

@@ -1,0 +1,105 @@
+{
+  "classification": "CANDIDATE_ONLY_OWNER_RELEASE_REQUIRED_UNAPPLIED",
+  "base_head_context": "c0e5fb03601e8941f5bb7604d991bfd9a5308fae",
+  "actual_evidence": {
+    "label": "QUAL-P13-RUNTIME-XB-20261202",
+    "frozen_head": "720feb88d3d5154cfa6dd3f7f3b7e20bda2018bc",
+    "verdict": "TERMINAL_RED",
+    "failed": 33,
+    "passed": 7641,
+    "log_sha256": "bff522804f14b64d2ce232fa45dcb36b01eb2dd4089aaf59850f24d217c3c0d3"
+  },
+  "bounded_changes": [
+    "EXC-1 semantic all-path original rethrow/group acceptance, real swallowing still refused; no function allowlist.",
+    "Current trader.shadow joins original Core import/cycle/signing/pure-engine frontiers; only P13 package opens, no restricted capability grant.",
+    "Original SimExchange/PaperVenue and pure ports retain indirect DB/Binance bans. Only runtime/first_live compose Store. All PAPER including publishers retains full indirect Binance ban; original direct-SQL-outside-Store rule remains.",
+    "M5-74 keeps RUN and same killing test; contextual anchor mutates original _execute only, matched IOC guard unchanged."
+  ],
+  "paths": [
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "base_sha256": "51c95b8cf84f590b993abe680917a15b4a4917a13e1bf003748c7ab8ec154596",
+      "base_git_blob": "b4704d3fb3fc7223141967a6585956eb82db5123",
+      "proposed_sha256": "dc34640fbf9cde14b1a82a5011d499a6cfd848a9a02a2100cf10d11f2c335e3d",
+      "proposed_git_blob": "1337535ecc6d4aff5cef4c3959c13bc2f7e061da",
+      "source_applied": false
+    },
+    {
+      "path": "pyproject.toml",
+      "base_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+      "base_git_blob": "e556bbaa8dd23bb46555824a88fa2dd1a83df1cf",
+      "proposed_sha256": "1a09919c4c0e04ea583d9764cd5bdd9a606500be9689030b28731567ec41836c",
+      "proposed_git_blob": "ed218c384e67d4b9305e3f45ea01ac6ee9e828a8",
+      "source_applied": false
+    },
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "base_sha256": "7727d46ed3b43574b6fe8c5281111eb82ba3302476456aff0c7082784b259dd9",
+      "base_git_blob": "71b80597749514f67252ae0ee1b338c98bc3c2ef",
+      "proposed_sha256": "adf876056b88e337a1cf808532e84fa1e08a1a4dfc051fedfccd70966ec5b2e8",
+      "proposed_git_blob": "ecb5006e867332c2e5ee2dd4d0607b8e9fcfb657",
+      "source_applied": false
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "base_sha256": "065d30d6da22ad959f6f34436fed36d7973ce3636175a830285c34122fb19fe2",
+      "base_git_blob": "6fad2fcbf16069b24fd65229a3d57f2f0b1cd2de",
+      "proposed_sha256": "12eb9596e63428619c1bea5c634c258cb213d31c4c5ac7b01c283466db05d69a",
+      "proposed_git_blob": "35510133b095698de6ccaa97e698686fe4d72595",
+      "source_applied": false
+    },
+    {
+      "path": "tests/architecture/rules/linter.py",
+      "base_sha256": "b76069822c1fffe7c71f95d1946fa15f47a5d5ee6f1ade20e7826994a0a6bd9b",
+      "base_git_blob": "af81def1c1f84a3a3fae1a2c432a12200fe0e197",
+      "proposed_sha256": "ddb5c74b046c555d777b5f04869b20a108e29531fe7d2bd37d9276e50e752778",
+      "proposed_git_blob": "16ffc007e2a926aa8c79c404ef0189107b0dbb00",
+      "source_applied": false
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "base_sha256": "1f221c90a7da29ec58845f028b97ddf1a02a8053fb68662ae291a2fbaa7d090a",
+      "base_git_blob": "f0a1d937f561cba524a9a9a296eaad95833217b4",
+      "proposed_sha256": "e209597aa8c6011abce6467ff07b18c0fd3bb9bf2ca28daf88d198a571bee4d9",
+      "proposed_git_blob": "f0146d594e21e6446fe61c04dba7de1b777d2ef4",
+      "source_applied": false
+    },
+    {
+      "path": "tests/architecture/rules/exec_static.py",
+      "base_sha256": "fbdaedd0d017798ce7f1a635cb3502eff6dc57313ac75fd8fba90f8d876d367d",
+      "base_git_blob": "b24b379fa3a63ee87d60cacb6d8b78d1153f71fb",
+      "proposed_sha256": "1c2eefbd95f3026029d257feff362c605015edec5562a080449718c091742ff1",
+      "proposed_git_blob": "87d924e7d71d8b55cee4a052ac9a47fc2016cfde",
+      "source_applied": false
+    },
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "base_sha256": "59f5ded00d5fc3ee85c886931834549de1944833343da7a8987812f5533babd0",
+      "base_git_blob": "27acff5845f2645d3e48136c6f44d2dcca885c80",
+      "proposed_sha256": "0df598d1826037b4da22d4c81a735a5a63356155667d50a668aa9fd28f66b28c",
+      "proposed_git_blob": "648edf892d3d2a8fb4832629178562540f0d0ccf",
+      "source_applied": false
+    },
+    {
+      "path": "tests/hardening/h5/rows/exec.json",
+      "base_sha256": "07d5f44c675ee2f87b4061b0cf1aa5d856d46011cf6870c1cc06ab87733e7637",
+      "base_git_blob": "73837f72142ca7cee342cbce0e45c7e7074dd8dd",
+      "proposed_sha256": "a5ff72f0545837d4b0ef216d486d459109faa26c28cba4d9721d6e652162e31b",
+      "proposed_git_blob": "8b28a0006ae9767da3c394450044a344b7eee8ec",
+      "source_applied": false
+    }
+  ],
+  "patch_sha256": "6a218d794587fbd8e525a7a55203f7ddd80b2ac8f345d299d6771f4381915fcf",
+  "static": {
+    "ast_compile_proposed_python": "PASS",
+    "ruff_format_proposed_python": "PASS",
+    "toml_and_contract_options": "PASS",
+    "mutation_context_occurs_once": "PASS",
+    "mutation_changed_method_only": "_execute",
+    "held_source_bytes_preserved": true,
+    "git_apply_check_current_author": "PASS"
+  },
+  "execution": "UNRUN: no pytest, mutation runner, import-linter child, product module, native job, SSH or probe executed",
+  "review": "PENDING_OWNER_REVIEW",
+  "owner_release": "REQUIRED_BEFORE_APPLY"
+}

@@ -1,0 +1,165 @@
+--- a/tests/unit/domain/test_brain_records_installation.py
++++ b/tests/unit/domain/test_brain_records_installation.py
+@@ -52,7 +52,7 @@
+     assert entry.record_hash == _ENTRY_GOLDEN
+     assert read_entry(entry.line()) == entry
+     assert codec.RECORD_PAIRS[RecordKind.INSTALLATION_OBSERVATION, 1] is type(record)
+-    assert codec.RECORD_READER_REVISION == 9
++    assert codec.RECORD_READER_REVISION == 10
+     assert record.source_json not in repr(record)
+ 
+ 
+--- a/tests/unit/brain/test_record_v2.py
++++ b/tests/unit/brain/test_record_v2.py
+@@ -66,7 +66,7 @@
+     assert type(read_entry(entry.line()).record) is BrainAdminRecordV2
+     assert RECORD_PAIRS[RecordKind.BRAIN_ADMIN, 2] is BrainAdminRecordV2
+     assert RECORD_PAIRS[RecordKind.BRAIN_ADMIN, 1] is BrainAdminRecord
+-    assert RECORD_READER_REVISION == 9
++    assert RECORD_READER_REVISION == 10
+     legacy = BrainAdminRecord.model_validate(
+         {k: v for k, v in account_add(v=1).items() if k != "plan"}, strict=True
+     )
+--- a/tests/unit/brain/test_canary_verdict_journal.py
++++ b/tests/unit/brain/test_canary_verdict_journal.py
+@@ -116,7 +116,7 @@
+     assert entry.record_hash == "7b40d90b01a9c05be5c182c1a381968c8f875bc8920d87f0d629235d4868b8ff"
+     assert read_entry(entry.line()) == entry
+     assert codec.RECORD_PAIRS[codec.RecordKind.CANARY_VERDICT, 1] is CanaryVerdictRecordV1
+-    assert codec.RECORD_READER_REVISION == 9
++    assert codec.RECORD_READER_REVISION == 10
+ 
+ 
+ @pytest.mark.parametrize(
+--- a/tests/unit/service/test_brain_installation_refresh.py
++++ b/tests/unit/service/test_brain_installation_refresh.py
+@@ -46,7 +46,13 @@
+ from trader.sys.service.brain_account_operation import AccountOperationOwner
+ from trader_domain import brain_adminwire as aw
+ from trader_domain.brain_catalog import ProviderId
+-from trader_domain.brain_records import AdminVerb, AiDispatchRecord, BrainAdminRecord, SwitchReason
++from trader_domain.brain_records import (
++    AdminVerb,
++    AiDispatchRecord,
++    AiDispatchRecordV2,
++    BrainAdminRecord,
++    SwitchReason,
++)
+ from trader_domain.brain_specs import SPECS
+ from trader_domain.brain_wire import (
+     LinkFrame,
+@@ -905,7 +911,9 @@
+             )
+             reserve = runtime.budget.reserve
+ 
+-            def reserve_then_lose(record: AiDispatchRecord) -> AiDispatchRecord:
++            def reserve_then_lose(
++                record: AiDispatchRecord,
++            ) -> AiDispatchRecord | AiDispatchRecordV2:
+                 committed = reserve(record)  # Real journal/fsync precedes the source loss.
+                 source.path.unlink()
+                 return committed
+--- a/tests/unit/brain/test_runner.py
++++ b/tests/unit/brain/test_runner.py
+@@ -13,7 +13,13 @@
+ from tests.unit.brain.test_wire import ACCOUNT, STARTED_NS, call_request, ok_result
+ from trader_domain.brain_catalog import ProviderId
+ from trader_domain.brain_specs import CLAUDE_SPEC, GROK_SPEC, ProviderSpec
+-from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, BrainReason, CallOutcome
++from trader_domain.brain_wire import (
++    BrainCallRequest,
++    BrainCallResult,
++    BrainReason,
++    CallOutcome,
++    ManagementCallRequest,
++)
+ from trader_domain.clock import ManualClock
+ from trader_harness.supervisor import runner
+ from trader_harness.supervisor.runner import AdmissionRefusal, BrainRunner, RunnerScope
+@@ -31,9 +37,9 @@
+     def __init__(self, clock: ManualClock, changes: Mapping[str, object] | None = None) -> None:
+         self.clock = clock
+         self.changes = dict(changes or {})
+-        self.calls: list[BrainCallRequest] = []
+-
+-    async def execute(self, request: BrainCallRequest) -> BrainCallResult:
++        self.calls: list[BrainCallRequest | ManagementCallRequest] = []
++
++    async def execute(self, request: BrainCallRequest | ManagementCallRequest) -> BrainCallResult:
+         self.calls.append(request)
+         self.clock.advance_ns(FOUR_SECONDS)
+         fields: dict[str, object] = {
+@@ -206,7 +212,9 @@
+ 
+ def test_an_invalid_constructed_wire_result_is_revalidated() -> None:
+     class CorruptPort(FakePort):
+-        async def execute(self, request: BrainCallRequest) -> BrainCallResult:
++        async def execute(
++            self, request: BrainCallRequest | ManagementCallRequest
++        ) -> BrainCallResult:
+             valid = await super().execute(request)
+             fields = valid.model_dump()
+             fields["lockdown_ok"] = False
+@@ -249,7 +257,9 @@
+ 
+ def test_port_failure_has_no_retry_or_exception_text() -> None:
+     class FailingPort(FakePort):
+-        async def execute(self, request: BrainCallRequest) -> BrainCallResult:
++        async def execute(
++            self, request: BrainCallRequest | ManagementCallRequest
++        ) -> BrainCallResult:
+             self.calls.append(request)
+             raise RuntimeError("sensitive fake failure text")
+ 
+@@ -295,7 +305,9 @@
+ 
+ def test_monotonic_elapsed_time_cannot_be_hidden_by_a_wall_clock_step() -> None:
+     class SlowPort(FakePort):
+-        async def execute(self, request: BrainCallRequest) -> BrainCallResult:
++        async def execute(
++            self, request: BrainCallRequest | ManagementCallRequest
++        ) -> BrainCallResult:
+             self.calls.append(request)
+             self.clock.advance_ns(160_000_000_000)
+             self.clock.step_utc_ns(-156_000_000_000)
+@@ -318,7 +330,9 @@
+         release = asyncio.Event()
+ 
+         class WaitingPort(FakePort):
+-            async def execute(self, request: BrainCallRequest) -> BrainCallResult:
++            async def execute(
++                self, request: BrainCallRequest | ManagementCallRequest
++            ) -> BrainCallResult:
+                 entered.set()
+                 await release.wait()
+                 return await super().execute(request)
+--- a/tests/unit/brain/test_account_properties.py
++++ b/tests/unit/brain/test_account_properties.py
+@@ -38,7 +38,13 @@
+     ProviderBookState,
+     SwitchReason,
+ )
+-from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, BrainReason, CallOutcome
++from trader_domain.brain_wire import (
++    BrainCallRequest,
++    BrainCallResult,
++    BrainReason,
++    CallOutcome,
++    ManagementCallRequest,
++)
+ from trader_domain.clock import NS_PER_S, ManualClock
+ from trader_harness.supervisor.runner import AdmissionRefusal, BrainRunner, RunnerScope
+ 
+@@ -358,9 +364,9 @@
+     def __init__(self, clock: ManualClock) -> None:
+         self.clock = clock
+         self.event = Event.OK
+-        self.calls: list[BrainCallRequest] = []
+-
+-    async def execute(self, request: BrainCallRequest) -> BrainCallResult:
++        self.calls: list[BrainCallRequest | ManagementCallRequest] = []
++
++    async def execute(self, request: BrainCallRequest | ManagementCallRequest) -> BrainCallResult:
+         self.calls.append(request)
+         now = self.clock.now_utc_ns()
+         fields: dict[str, object] = {

@@ -1,0 +1,32 @@
+{
+  "base": "c5ec8dad9f80aa38514036bd37ee02c9f2a498a1",
+  "moved_definition_names": [
+    "ALIVE_REASONS",
+    "PowerStartEvidence",
+    "PowerUnknown",
+    "RECORD_REASONS",
+    "RESTART_UNKNOWN",
+    "RestartEvidence",
+    "STOP_REASONS",
+    "WINDOW_REASONS",
+    "_ORDER",
+    "_START_GROUPS",
+    "_start_reasons"
+  ],
+  "ast_definition_equality": "PASS all11 definitions/constants/helper; static extraction association only, not runtime fence",
+  "pure_imports": [
+    "dataclasses",
+    "enum",
+    "typing",
+    "trader_domain.outage_model"
+  ],
+  "scope_sha256": {
+    "src/trader_domain/power_evidence.py": "202a4a738c1043f765f69ecb8004265a90e5524f8b38a7c6d22af60aeb74f343",
+    "src/trader/sys/power/power_start.py": "df8d6f7280e03196890f2ba0c10dc36677bc2ab0c37eb6a2ec7acbd5d7de67e2",
+    "src/trader/sys/power/restart.py": "6522d04e646a09b500cc2e4715f12f5495661eaf51a5db749268b3977a1b7b30",
+    "src/trader/sys/power/recovery_record.py": "534a50316dbda358bc3e6375bb77a11677dd2fea8201145637e024d52e20cc39",
+    "tests/unit/sys/power/test_recovery_record.py": "6d940664cd6dd65c185466b3fab604545bebc8fc4d890098933409f2b087ad02"
+  },
+  "static": "Ruff/format/mypy5/AST/compile PASS",
+  "runtime": "UNRUN; no product imports or tests executed"
+}

@@ -13,10 +13,14 @@ import sys
 import zipfile
 
 CANON = Path('C:/Users/NSDAA/CRYPTO')
-# The current release (PR231, merged fe7fabf63b); earlier versions are in retired/ (pr229-88f896, pr230-c03f84).
-CONFIG = CANON / '.cache/integration/kraken-ts-20261129/qualified-release.json'
+# The current release (live recorder, PR278, qualified b1cb32e991). Earlier proofs stay in their folders.
+CONFIG = CANON / '.cache/integration/live-recorder-20261202/qualified-release.json'
 EXPECTED = {('x86', 'A'), ('x86', 'B'), ('native', 'A'), ('native', 'B')}
-PAYLOAD = {'deploy/router/venues.py'}
+PAYLOAD = {
+    'scripts/public_market_recorder.py',
+    'deploy/router/start-public-market.sh',
+    'deploy/router/live.json',
+}
 
 
 def require(condition: object, message: str) -> None:

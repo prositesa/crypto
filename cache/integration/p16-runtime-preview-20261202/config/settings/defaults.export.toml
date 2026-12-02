@@ -867,5 +867,141 @@
 # ai.pack.bars.1d: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
 "ai.pack.bars.1d" = 30
 
+# inv.evidence.min_n_floor: class C, AI reach NEVER; LEARNING_RESEARCH LR16/section14: independent observations; code-only
+"inv.evidence.min_n_floor" = 30
+
+# promo.alloc.live.cap_fraction: class H, AI reach NEVER; LIVE-CAPITAL-LADDER-AUTO-20261126: relative policy coefficient only; numeric seed undecided
+# unset by default (no seed value): promo.alloc.live.cap_fraction
+# promo.ci_level: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.ci_level" = "0.95"
+# promo.cooldown_s.after_demotion: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.cooldown_s.after_demotion" = "1209600"
+# promo.eval_interval_s: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.eval_interval_s" = "86400"
+# promo.gate.lab_to_paper.max_drawdown_fraction: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.lab_to_paper.max_drawdown_fraction" = "0.20"
+# promo.gate.lab_to_paper.max_slippage_model_error: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.lab_to_paper.max_slippage_model_error" = "NOT_REQUIRED"
+# promo.gate.lab_to_paper.max_unresolved_incidents: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.lab_to_paper.max_unresolved_incidents" = "0"
+# promo.gate.lab_to_paper.min_days: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.lab_to_paper.min_days" = "365"
+# promo.gate.lab_to_paper.min_distinct_regimes: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.lab_to_paper.min_distinct_regimes" = "3"
+# promo.gate.lab_to_paper.min_expectancy_lcb_r: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.lab_to_paper.min_expectancy_lcb_r" = "0.0"
+# promo.gate.lab_to_paper.min_trades: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.lab_to_paper.min_trades" = "200"
+# promo.gate.lab_to_paper.require.baseline_p: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.lab_to_paper.require.baseline_p" = "0.05"
+# promo.gate.lab_to_paper.require.dsr_min: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.lab_to_paper.require.dsr_min" = "0.95"
+# promo.gate.lab_to_paper.require.leakage_flags: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.lab_to_paper.require.leakage_flags" = "0"
+# promo.gate.lab_to_paper.require.mc_drawdown_pctl_fraction: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.lab_to_paper.require.mc_drawdown_pctl_fraction" = "0.30"
+# promo.gate.lab_to_paper.require.oos_expectancy_lcb_r: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.lab_to_paper.require.oos_expectancy_lcb_r" = "0.0"
+# promo.gate.lab_to_paper.require.param_stability_ratio: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.lab_to_paper.require.param_stability_ratio" = "0.6"
+# promo.gate.lab_to_paper.require.pbo_max: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.lab_to_paper.require.pbo_max" = "0.20"
+# promo.gate.lab_to_paper.require.stress_expectancy_lcb_r: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.lab_to_paper.require.stress_expectancy_lcb_r" = "0.0"
+# promo.gate.lab_to_paper.require.wf_degradation_ratio: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.lab_to_paper.require.wf_degradation_ratio" = "0.5"
+# promo.gate.lab_to_paper.require.wf_positive_window_fraction: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.lab_to_paper.require.wf_positive_window_fraction" = "0.6"
+# promo.gate.observe_to_paper.max_drawdown_fraction: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.observe_to_paper.max_drawdown_fraction" = "NOT_REQUIRED"
+# promo.gate.observe_to_paper.max_slippage_model_error: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.observe_to_paper.max_slippage_model_error" = "NOT_REQUIRED"
+# promo.gate.observe_to_paper.max_unresolved_incidents: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.observe_to_paper.max_unresolved_incidents" = "0"
+# promo.gate.observe_to_paper.min_days: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.observe_to_paper.min_days" = "7"
+# promo.gate.observe_to_paper.min_distinct_regimes: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.observe_to_paper.min_distinct_regimes" = "1"
+# promo.gate.observe_to_paper.min_expectancy_lcb_r: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.observe_to_paper.min_expectancy_lcb_r" = "NOT_REQUIRED"
+# promo.gate.observe_to_paper.min_trades: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.observe_to_paper.min_trades" = "30"
+# promo.gate.paper_to_shadow.max_drawdown_fraction: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.paper_to_shadow.max_drawdown_fraction" = "0.15"
+# promo.gate.paper_to_shadow.max_slippage_model_error: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.paper_to_shadow.max_slippage_model_error" = "0.50"
+# promo.gate.paper_to_shadow.max_unresolved_incidents: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.paper_to_shadow.max_unresolved_incidents" = "0"
+# promo.gate.paper_to_shadow.min_days: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.paper_to_shadow.min_days" = "14"
+# promo.gate.paper_to_shadow.min_distinct_regimes: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.paper_to_shadow.min_distinct_regimes" = "2"
+# promo.gate.paper_to_shadow.min_expectancy_lcb_r: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.paper_to_shadow.min_expectancy_lcb_r" = "-0.10"
+# promo.gate.paper_to_shadow.min_trades: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.paper_to_shadow.min_trades" = "100"
+# promo.gate.shadow_to_controlled_live.max_drawdown_fraction: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.shadow_to_controlled_live.max_drawdown_fraction" = "0.12"
+# promo.gate.shadow_to_controlled_live.max_slippage_model_error: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.shadow_to_controlled_live.max_slippage_model_error" = "0.35"
+# promo.gate.shadow_to_controlled_live.max_unresolved_incidents: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.shadow_to_controlled_live.max_unresolved_incidents" = "0"
+# promo.gate.shadow_to_controlled_live.min_days: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.shadow_to_controlled_live.min_days" = "30"
+# promo.gate.shadow_to_controlled_live.min_distinct_regimes: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.shadow_to_controlled_live.min_distinct_regimes" = "2"
+# promo.gate.shadow_to_controlled_live.min_expectancy_lcb_r: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.shadow_to_controlled_live.min_expectancy_lcb_r" = "0.0"
+# promo.gate.shadow_to_controlled_live.min_trades: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.shadow_to_controlled_live.min_trades" = "100"
+# promo.gate.vs_champion.min_improvement: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.vs_champion.min_improvement" = "0"
+# promo.gate.vs_champion.noworse_metrics: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.vs_champion.noworse_metrics" = "0.10"
+# promo.gate.vs_champion.noworse_metrics.drawdown: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.vs_champion.noworse_metrics.drawdown" = "REQUIRED"
+# promo.gate.vs_champion.noworse_metrics.fee_slippage_drag: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.vs_champion.noworse_metrics.fee_slippage_drag" = "REQUIRED"
+# promo.gate.vs_champion.noworse_metrics.regime_robustness: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.vs_champion.noworse_metrics.regime_robustness" = "REQUIRED"
+# promo.gate.vs_champion.noworse_metrics.stability: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.vs_champion.noworse_metrics.stability" = "REQUIRED"
+# promo.gate.vs_champion.noworse_metrics.tail_cvar: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.gate.vs_champion.noworse_metrics.tail_cvar" = "REQUIRED"
+# promo.handover.champion_share: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.handover.champion_share" = "0.5"
+# promo.max_concurrent_challengers: class H, AI reach NEVER; learning PLAN5.9/section7 (supersedes LR8.3 seed2)
+"promo.max_concurrent_challengers" = 3
+# promo.min_dwell_s.paper: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.min_dwell_s.paper" = "604800"
+# promo.min_dwell_s.shadow: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.min_dwell_s.shadow" = "1209600"
+# promo.paper.backtest_consistency_z: class H, AI reach NEVER; P12 PLAN BT21 keys; P13 paper_gate.PaperGateThresholds cba435951c; calibrate
+"promo.paper.backtest_consistency_z" = "-2.33"
+# promo.paper.elond: class H, AI reach NEVER; P12 PLAN BT21 keys; P13 paper_gate.PaperGateThresholds cba435951c; calibrate
+"promo.paper.elond" = true
+# promo.paper.eprocess_alpha: class H, AI reach NEVER; P12 PLAN BT21 keys; P13 paper_gate.PaperGateThresholds cba435951c; calibrate
+"promo.paper.eprocess_alpha" = "0.05"
+# promo.paper.min_days: class H, AI reach NEVER; P12 PLAN BT21 keys; P13 paper_gate.PaperGateThresholds cba435951c; calibrate
+"promo.paper.min_days" = 14
+# promo.paper.min_n_eff: class H, AI reach NEVER; P12 PLAN BT21 keys; P13 paper_gate.PaperGateThresholds cba435951c; calibrate
+"promo.paper.min_n_eff" = "80"
+# promo.paper.min_regimes: class H, AI reach NEVER; P12 PLAN BT21 keys; P13 paper_gate.PaperGateThresholds cba435951c; calibrate
+"promo.paper.min_regimes" = 2
+# promo.paper.min_trades: class H, AI reach NEVER; P12 PLAN BT21 keys; P13 paper_gate.PaperGateThresholds cba435951c; calibrate
+"promo.paper.min_trades" = 100
+# promo.paper.slip_ratio_max: class H, AI reach NEVER; P12 PLAN BT21 keys; P13 paper_gate.PaperGateThresholds cba435951c; calibrate
+"promo.paper.slip_ratio_max" = "1.5"
+# promo.persistence_windows: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.persistence_windows" = "3"
+# promo.probation.min_days: class H, AI reach NEVER; learning PLAN5.9/Q5/LE13; closing SIMPLIFY-LEARNING-20261126; one LIVE probation
+"promo.probation.min_days" = 14
+# promo.probation.min_trades: class H, AI reach NEVER; learning PLAN5.9/Q5/LE13; closing SIMPLIFY-LEARNING-20261126; one LIVE probation
+"promo.probation.min_trades" = 100
+# promo.require_user_approval: class H, AI reach NEVER; learning PLANsection7/LE13
+"promo.require_user_approval" = false
+# promo.tail_q: class H, AI reach NEVER; LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate
+"promo.tail_q" = "0.05"
+
 # adapt.active_set: class S, AI reach NEVER; learning PLAN LE0: immutable AdaptationSet pointer; SYSTEM via AdaptActivator or HUMAN
 "adapt.active_set" = "genesis"

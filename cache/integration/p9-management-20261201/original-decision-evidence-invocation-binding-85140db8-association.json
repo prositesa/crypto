@@ -1,0 +1,47 @@
+{
+  "status": "SAME_REVIEW_SOURCE_FINDING_REPAIR_PREPARED_EXECUTIONS_UNRUN",
+  "original": "ac720a00489bb6e3040dce44971a6ba7dc1b1b3d",
+  "original_packet": "original-decision-evidence-ac720a00-proposal.json",
+  "original_packet_sha256": "fd8ff7de649e6ce5f915497444e634fcfb579b20c2a7df62b34926c3c043ed90",
+  "finding": "Actual CoreInvocationProducer._scope returns START hash forforecasts and Candidate hash fordiscussion. context.dispatch_record_hash is thedebit. Original rawreader selected/matched scope asdebit, falsely reporting genuinely presentINV3 as UNKNOWN. Independent SAMEreview source finding, not an executed causal outcome.",
+  "before": {
+    "head": "2d138508002077ab5ce4864cffe4661d4e9b0b59",
+    "tree": "c3b91aa51935e91754048b75a853448a38d13d98",
+    "src": "b3c89cff6f161b6ff14ddbe24891c15ec3e5dc8f",
+    "source_byte_exact_ac720": true,
+    "branch": "codex/p9-decision-evidence-invocation-original",
+    "test": "tests/unit/brain/test_decision_evidence_invocations.py",
+    "selector": "tests/unit/brain/test_decision_evidence_invocations.py::test_actual_forecast_and_final_invocations_are_returned_with_distinct_original_scope_and_debit",
+    "test_sha256": "f7ddff57c1aed5ee7fdfb83568157af0362b2296461b36496a9a60ef0ac8e3f3",
+    "test_bytes": 18685,
+    "actual_path": "Actual3providerRuntime/STATUS/admin +sameAccountContextPublisher/CoreInvocationProducer bound before sessions; freshnative probes afterfinalHumanwrite; sameproductionCycle createsrealSTART/POOL/Candidate/Opening/FINAL/Decision; strictoriginalINV2encode/decode+actualfsyncedexportbody binds originalINV/debit/payload. No fabricatedINV/Candidate/Decision.",
+    "oracle": "SourceScope START/Candidate vs debit assertions and actualexportchecks precede exactreaderINVtuple/noUNKNOWN oracle. If earlier fixture/producer failure occurs, target remains uncredited.",
+    "static_compile_Ruff_format_strict_normal1_session50515": 0,
+    "execution": "UNRUN"
+  },
+  "after": {
+    "head": "85140db8d064b669067df81617b9ce3be0b4ff91",
+    "tree": "78c0e1c2e2cb1eef1edcc15a25d0a9eaa3fd63e8",
+    "src": "c4850cbbba7ea8f50fd458c75ef3d3db7a97c868",
+    "branch": "codex/p9-decision-evidence-invocation-repair",
+    "only_product_change": "src/trader/agent/brain/decision_evidence.py",
+    "source_diff": "6insertions/2deletions; select/match bydispatch_record_hash, requireindependent actualscope originalSTART orOpening-linkedCandidate",
+    "preserved": "OriginalrequestSHA/provider/episode/schema/deadline/charter/physicalorder checks; allotherrawreaderfunctions; missingINVstillUNKNOWN; nofinancial/Runtime/wire/records/native/P14normalization change",
+    "all6_test_inputs_byte_exact_before": true,
+    "static_compile_Ruff_format_strict_normal2_session29506": 0,
+    "execution": "UNRUN",
+    "adoption": "Root pending SAMEreview+actualbefore-afterassociation; noC0fromstatic"
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p9-management-20261201\\decision-evidence-invocation-scope-85140db8.patch",
+    "sha256": "f95e04a303ffc745e303df519553554e271dcf83b643a6c1917599af497de856",
+    "bytes": 1917
+  },
+  "qualification": "NoLinux/native/provider/PAPER/phaseacceptance. Unittransport DATA and original owned ports do notprove nativeOS/custody/sourceauthority. Old5missingINVcases remain LIMITED and do not cover thegenuineINVbranch.",
+  "sync": {
+    "before_final_attempt18810": "attempted",
+    "repair_claim1123": "attempted",
+    "repair_final13894": "attempted/running;nosuccessasserted"
+  },
+  "immutable": "Futureactualreview/runresultsbelongexistingassociation;donotrewriteoriginalsorpacket."
+}

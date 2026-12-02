@@ -11,6 +11,7 @@ from dataclasses import dataclass, replace
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
+from trader.learn.promote.approval_effect import approved_effect_operation_id
 from trader.learn.promote.desk_sources import (
     ComparisonBasis,
     CurrentOwnerReceipt,
@@ -27,14 +28,19 @@ from trader.learn.promote.desk_sources import (
 from trader.learn.promote.lab_source import LabSourceContext, load_lab_gate
 from trader.learn.promote.models import (
     AllocationPolicy,
+    CoreAllocationData,
+    CoreAuditOwnerSource,
+    CoreEvaluationContext,
+    CorePromotionEvaluation,
+    CorePromotionUnavailable,
     CriterionRecord,
+    CurrentOwnerEvidence,
     ObserveStartInput,
     PolicyEntry,
     PolicyPin,
     PromotionBundleDecision,
     PromotionCommand,
     PromotionDecision,
-    PromotionEvaluation,
     PromotionInput,
     PromotionNiche,
     PromotionParticipantChange,
@@ -53,7 +59,7 @@ from trader_domain.promo_alloc import (
     Placement,
     ShareView,
     alloc_policy_from_values,
-    effective_share,
+    loss_event_hold,
     share_in_force,
     within_live_share_bound,
 )
@@ -86,6 +92,7 @@ from trader_domain.promo_stage import (
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
+    from typing import Literal
 
     from trader.learn.promote.desk_sources import LiveAllocationPlan
     from trader.learn.promote.models import StoredPromotionResult
@@ -104,8 +111,9 @@ class CoreDeskSourceError(ValueError):
 class _Policy:
     effective: EffectiveValues
     native: PromoPolicy
-    allocation: AllocPolicy
+    allocation: AllocPolicy | None
     source: EffectivePolicy
+    min_n_floor: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -165,6 +173,21 @@ def _duration(values: Mapping[str, PolicyValue], key: str) -> Decimal:
     return value
 
 
+def _independent_floor(value: object) -> int:
+    if type(value) is not int or value < 1:
+        raise CoreDeskSourceError("SYS.POLICY_INCOMPLETE")
+    return value
+
+
+def _sample_passes(count: Decimal | None, policy: _Policy) -> bool:
+    return count is not None and count.is_finite() and count >= policy.min_n_floor
+
+
+def _candidate_sample_passes(paper: PaperGateSource, policy: _Policy) -> bool:
+    facts = paper.artifact.facts
+    return facts is not None and _sample_passes(facts.n_eff, policy)
+
+
 def _document(reference: SourceReference, evaluation: _Evaluation) -> SourceDocument:
     for source in evaluation.sources:
         if source.reference == reference:
@@ -181,7 +204,11 @@ def _receipt(receipt: OwnerReceipt, kind: SourceKind, evaluation: _Evaluation) -
 
 
 def _current(receipt: CurrentOwnerReceipt, kind: SourceKind, evaluation: _Evaluation) -> bool:
-    if receipt.reference.kind is not kind:
+    # A native kind/namespace belongs to its actual owner's codec, not the Core enum.
+    if (
+        isinstance(receipt.source, CoreAuditOwnerSource)
+        and receipt.source.reference.kind is not kind
+    ):
         raise CoreDeskSourceError("PROMOTION_CURRENT_OWNER_SOURCE_KIND_MISMATCH")
     return (
         receipt.deadline_ns == evaluation.operation.deadline_ns
@@ -309,38 +336,45 @@ class CorePromotionDesk:
         evaluation = _Evaluation(
             request, snapshot, sources, owners, self.repository.clock.now_utc_ns(), operation
         )
-        required = (owners.registry, owners.policy, owners.family, owners.risk)
-        missing = tuple(sorted({item.name for item in required if isinstance(item, MissingOwner)}))
-        if missing:
-            return self._hold(evaluation, "PROMOTION_OWNERS_UNAVAILABLE", missing)
-        registry, policy_source, family, risk = (
+        required = (
             owners.registry,
             owners.policy,
             owners.family,
-            owners.risk,
+            owners.readiness if isinstance(request, ObserveStartInput) else owners.risk,
+        )
+        missing = tuple(sorted({item.name for item in required if isinstance(item, MissingOwner)}))
+        if missing:
+            return self._hold(evaluation, "PROMOTION_OWNERS_UNAVAILABLE", missing)
+        registry, policy_source, family = (
+            owners.registry,
+            owners.policy,
+            owners.family,
         )
         if (
             isinstance(registry, MissingOwner)
             or isinstance(policy_source, MissingOwner)
             or isinstance(family, MissingOwner)
-            or isinstance(risk, MissingOwner)
         ):
             raise CoreDeskSourceError("PROMOTION_REQUIRED_OWNER_UNAVAILABLE")
-        self._associate(evaluation, registry, policy_source, family, risk)
+        self._associate(evaluation, registry, policy_source, family)
         try:
             policy = self._policy(evaluation, policy_source)
-        except PromoGateError as error:
-            if error.code is not GateRefusal.POLICY_INCOMPLETE:
+        except (PromoGateError, CoreDeskSourceError) as error:
+            incomplete = (
+                error.code is GateRefusal.POLICY_INCOMPLETE
+                if isinstance(error, PromoGateError)
+                else str(error) == "SYS.POLICY_INCOMPLETE"
+            )
+            if not incomplete:
                 raise
             return self._hold(evaluation, "SYS.POLICY_INCOMPLETE", ("EFFECTIVE_POLICY_OWNER",))
-        return self._qualified(replace(evaluation, policy=policy), registry, family, risk)
+        return self._qualified(replace(evaluation, policy=policy), registry, family)
 
     def _qualified(
         self,
         evaluation: _Evaluation,
         registry: RegisteredStrategy,
         family: ForwardFamily,
-        risk: RiskOwnerFacts,
     ) -> PromotionDecision | PromotionUnavailable:
         policy = evaluation.policy
         if policy is None:
@@ -351,14 +385,25 @@ class CorePromotionDesk:
                 evaluation, "EFFECTIVE_POLICY_EVIDENCE_REQUIRED", ("POLICY_PROJECTION",)
             )
         state, niche = self._initial(evaluation, registry, policy, family)
+        risk = evaluation.owners.risk
         if (
-            not _current(risk.receipt, SourceKind.RISK, evaluation)
-            or risk.status is not ReadinessStatus.PASS
+            isinstance(evaluation.request, PromotionInput)
+            and not isinstance(risk, MissingOwner)
+            and risk.niche_id != evaluation.request.niche_id
         ):
-            return self._hold(evaluation, "FRESH_RISK_EVIDENCE_REQUIRED", ("FRESH_P6_RISK_OWNER",))
+            raise CoreDeskSourceError("PROMOTION_OWNER_IDENTITIES_DIFFER")
         try:
             if isinstance(evaluation.request, ObserveStartInput):
                 return self._observe(evaluation, state, niche, policy)
+            if isinstance(risk, MissingOwner):
+                return self._hold(evaluation, "PROMOTION_OWNERS_UNAVAILABLE", (risk.name,))
+            if (
+                not _current(risk.receipt, SourceKind.RISK, evaluation)
+                or risk.status is not ReadinessStatus.PASS
+            ):
+                return self._hold(
+                    evaluation, "FRESH_RISK_EVIDENCE_REQUIRED", ("FRESH_P6_RISK_OWNER",)
+                )
             return self._gate(evaluation, state, niche, policy, registry, family, risk)
         except CoreDeskSourceError as error:
             if str(error) != "SYS.POLICY_INCOMPLETE":
@@ -371,7 +416,6 @@ class CorePromotionDesk:
         registry: RegisteredStrategy,
         policy: EffectivePolicy,
         family: ForwardFamily,
-        risk: RiskOwnerFacts,
     ) -> None:
         request = evaluation.request
         for receipt, kind in (
@@ -387,7 +431,6 @@ class CorePromotionDesk:
             or policy.producer_policy_ref != request.policy_ref
             or family.family_id != request.family_id
             or family.niche_id != request.niche_id
-            or risk.niche_id != request.niche_id
             or policy.receipt.reference.artifact_id != request.policy_ref
             or family.receipt.reference.artifact_id != request.family_id
         ):
@@ -402,16 +445,21 @@ class CorePromotionDesk:
 
     @staticmethod
     def _policy(evaluation: _Evaluation, source: EffectivePolicy) -> _Policy:
+        floor = _independent_floor(source.min_n_floor)
         pins = () if evaluation.snapshot.state is None else evaluation.snapshot.state.pins
         effective = effective_values(
             _values(source.active_values), tuple(pin.native() for pin in pins), evaluation.now_ns
         )
-        return _Policy(
-            effective,
-            policy_from_values(effective.values),
-            alloc_policy_from_values(effective.values),
-            source,
-        )
+        native = policy_from_values(effective.values)
+        try:
+            allocation: AllocPolicy | None = alloc_policy_from_values(effective.values)
+        except PromoGateError as error:
+            if error.code is not GateRefusal.POLICY_INCOMPLETE:
+                raise
+            # Missing financial caps never become default shares. Their
+            # absence does not deny an independently qualified zero-order read.
+            allocation = None
+        return _Policy(effective, native, allocation, source, floor)
 
     @staticmethod
     def _initial(
@@ -433,8 +481,8 @@ class CorePromotionDesk:
                 stage=Stage.LAB,
                 stage_entered_ns=registry.registered_utc_ns,
                 policy_ref=policy.source.policy_ref,
-                allocation_applied=Decimal(1),
-                alloc_policy_in_force=AllocationPolicy.of(policy.allocation),
+                allocation_applied=None,
+                alloc_policy_in_force=None,
             )
         if niche is None:
             if family.champion_id is not None:
@@ -454,6 +502,8 @@ class CorePromotionDesk:
         verdict: DeskVerdict,
         reason: str,
         rows: tuple[CriterionRecord, ...],
+        *,
+        missing: tuple[str, ...] = (),
     ) -> PromotionDecision:
         request = evaluation.request
         before = evaluation.snapshot.state
@@ -461,7 +511,8 @@ class CorePromotionDesk:
         return PromotionDecision(
             state=state,
             niche=niche,
-            record=PromotionEvaluation(
+            record=CorePromotionEvaluation(
+                context=CorePromotionDesk._context(evaluation, missing),
                 version_id=request.version_id,
                 from_stage=Stage.LAB if before is None else before.stage,
                 requested_stage=target,
@@ -486,7 +537,11 @@ class CorePromotionDesk:
     ) -> PromotionDecision | PromotionUnavailable:
         state, niche = evaluation.snapshot.state, evaluation.snapshot.niche
         if state is None:
-            return PromotionUnavailable(reason=reason, missing_owners=tuple(sorted(set(missing))))
+            return CorePromotionUnavailable(
+                reason=reason,
+                missing_owners=tuple(sorted(set(missing))),
+                context=self._context(evaluation, missing),
+            )
         if niche is None:
             raise CoreDeskSourceError("PROMOTION_ORIGINAL_NICHE_STATE_REQUIRED")
         held = state.model_copy(update={"persistence_count": 0})
@@ -497,6 +552,84 @@ class CorePromotionDesk:
             DeskVerdict.HOLD,
             reason,
             tuple(_row(name, met=False) for name in missing),
+            missing=missing,
+        )
+
+    @staticmethod
+    def _context(evaluation: _Evaluation, missing: tuple[str, ...]) -> CoreEvaluationContext:
+        owners = evaluation.owners
+        receipts: tuple[
+            tuple[
+                Literal["HUMAN_APPROVAL", "LIVE_AUTHORITY", "PROBATION", "RISK"],
+                CurrentOwnerReceipt | None,
+            ],
+            ...,
+        ] = (
+            (
+                "HUMAN_APPROVAL",
+                None if isinstance(owners.approval, MissingOwner) else owners.approval.receipt,
+            ),
+            (
+                "LIVE_AUTHORITY",
+                None if isinstance(owners.authority, MissingOwner) else owners.authority.receipt,
+            ),
+            (
+                "PROBATION",
+                None if isinstance(owners.probation, MissingOwner) else owners.probation.receipt,
+            ),
+            ("RISK", None if isinstance(owners.risk, MissingOwner) else owners.risk.receipt),
+        )
+        current = tuple(
+            CurrentOwnerEvidence(
+                owner=name,
+                source=receipt.source,
+                freshness=receipt.freshness,
+                source_clock_ref=receipt.source_clock_ref,
+                rechecked_utc_ns=receipt.rechecked_utc_ns,
+                deadline_ns=receipt.deadline_ns,
+                projection_json=receipt.original_projection_json,
+                projection_sha256=receipt.original_projection_sha256,
+            )
+            for name, receipt in receipts
+            if receipt is not None
+        )
+        absent = {
+            item.name
+            for item in (
+                owners.registry,
+                owners.policy,
+                owners.family,
+                owners.readiness,
+                owners.observe,
+                owners.shadow,
+                owners.risk,
+                owners.authority,
+                owners.approval,
+                owners.probation,
+            )
+            if isinstance(item, MissingOwner)
+        }
+        plan = None if isinstance(owners.risk, MissingOwner) else owners.risk.allocation
+        allocation = (
+            None
+            if plan is None
+            else CoreAllocationData(
+                purpose=plan.purpose,
+                version_id=plan.version_id,
+                niche_id=plan.niche_id,
+                policy_ref=plan.policy_ref,
+                champion_id=plan.champion_id,
+                account_rung_ref=plan.account_rung_ref,
+                strategy_share=plan.strategy_share,
+                champion_share=plan.champion_share,
+            )
+        )
+        return CoreEvaluationContext(
+            rechecked_utc_ns=evaluation.now_ns,
+            deadline_ns=evaluation.operation.deadline_ns,
+            current_owners=current,
+            missing_owners=tuple(sorted(absent | set(missing))),
+            allocation=allocation,
         )
 
     def _forward(
@@ -524,6 +657,7 @@ class CorePromotionDesk:
             or evidence.stage_entered_utc_ns is None
             or evidence.first_recorded_utc_ns is None
             or evidence.first_recorded_utc_ns <= evidence.stage_entered_utc_ns
+            or not _sample_passes(evidence.fresh_n_eff, policy)
         ):
             return False
         state = evaluation.snapshot.state
@@ -563,11 +697,26 @@ class CorePromotionDesk:
             or request.readiness_ref != readiness.receipt.reference.artifact_id
         ):
             raise CoreDeskSourceError("PROMOTION_OBSERVE_OWNER_IDENTITIES_DIFFER")
+        if policy.native.require_user_approval and not self._approval(evaluation):
+            # At this gate the actual LAB registration, policy, family and
+            # readiness have already been associated. Persist that honest LAB
+            # cut so its original assessment can be displayed for approval.
+            return self._record(
+                evaluation,
+                state,
+                niche,
+                DeskVerdict.HOLD,
+                "APPROVAL_PENDING",
+                (_row("human_promotion_approval", met=False),),
+                missing=("HUMAN_PROMOTION_APPROVAL_OWNER",),
+            )
         moved = state.model_copy(
             update={
                 "stage": Stage.OBSERVE,
                 "stage_entered_ns": evaluation.now_ns,
                 "policy_ref": evaluation.request.policy_ref,
+                "allocation_applied": None,
+                "alloc_policy_in_force": None,
             }
         )
         return self._record(
@@ -623,19 +772,11 @@ class CorePromotionDesk:
         request = evaluation.request
         if not isinstance(request, PromotionInput):
             raise CoreDeskSourceError("PROMOTION_GATE_INPUT_REQUIRED")
-        if request.gate is Gate.LAB_TO_PAPER:
-            if registry.lab_reference is None or registry.lab_origin is None:
-                return "ORIGINAL_LAB_GATE_UNKNOWN", ("LAB_GATE_OWNER",)
-            lab = load_lab_gate(
-                _document(registry.lab_reference, evaluation),
-                request,
-                LabSourceContext(
-                    registry.spec_sha256, policy.source.producer_policy_sha256, registry.lab_origin
-                ),
-            )
-            if lab.status is not LabGateStatus.PASS:
-                return f"ORIGINAL_LAB_GATE_{lab.status.value}", ("LAB_GATE_PASS",)
-        elif request.gate is Gate.OBSERVE_TO_PAPER:
+        if request.gate in (Gate.LAB_TO_PAPER, Gate.OBSERVE_TO_PAPER):
+            lab_failure = self._lab_failure(evaluation, policy, registry)
+            if lab_failure is not None or request.gate is Gate.LAB_TO_PAPER:
+                return lab_failure
+        if request.gate is Gate.OBSERVE_TO_PAPER:
             if not self._forward(evaluation, evaluation.owners.observe, policy, SourceKind.OBSERVE):
                 return "ORIGINAL_OBSERVE_UNKNOWN", ("OBSERVE_EVIDENCE_OWNER",)
         else:
@@ -646,8 +787,40 @@ class CorePromotionDesk:
                 or request.version_id not in selected
             ):
                 return "ORIGINAL_FORWARD_FAMILY_NOT_PASSED", ("FORWARD_FAMILY_EVIDENCE",)
+            if not _candidate_sample_passes(paper, policy):
+                return "INDEPENDENT_SAMPLE_FLOOR_NOT_MET", ("INDEPENDENT_SAMPLE_FLOOR",)
             if target in LIVE_TIERS and not self._first_live(evaluation, policy, paper):
                 return "FIRST_LIVE_EVIDENCE_UNKNOWN", ("OBSERVE_SHADOW_OWNERS",)
+        return None
+
+    @staticmethod
+    def _lab_failure(
+        evaluation: _Evaluation, policy: _Policy, registry: RegisteredStrategy
+    ) -> tuple[str, tuple[str, ...]] | None:
+        if registry.lab_reference is None or registry.lab_origin is None:
+            return "ORIGINAL_LAB_GATE_UNKNOWN", ("LAB_GATE_OWNER",)
+        request = evaluation.request
+        if not isinstance(request, PromotionInput):
+            raise CoreDeskSourceError("PROMOTION_GATE_INPUT_REQUIRED")
+        lab = load_lab_gate(
+            _document(registry.lab_reference, evaluation),
+            request,
+            LabSourceContext(
+                registry.spec_sha256, policy.source.producer_policy_sha256, registry.lab_origin
+            ),
+        )
+        if lab.status is not LabGateStatus.PASS:
+            return f"ORIGINAL_LAB_GATE_{lab.status.value}", ("LAB_GATE_PASS",)
+        count = (
+            None
+            if lab.report is None
+            else next(
+                (metric.value for metric in lab.report.metrics if metric.name == "sample.n_eff"),
+                None,
+            )
+        )
+        if not _sample_passes(count, policy):
+            return "INDEPENDENT_SAMPLE_FLOOR_NOT_MET", ("INDEPENDENT_SAMPLE_FLOOR",)
         return None
 
     def _admit(
@@ -691,16 +864,45 @@ class CorePromotionDesk:
             )
         facts = MoveFacts(live_authorized=False, go_live_approved=False)
         if target in LIVE_TIERS:
-            authority = self._authority(evaluation)
-            if authority is None:
-                return self._hold(evaluation, "LIVE_AUTHORITY_UNKNOWN", ("LIVE_AUTHORITY_OWNER",))
-            facts = authority
+            admitted = self._live_facts(evaluation, niche, policy)
+            if not isinstance(admitted, MoveFacts):
+                return admitted
+            facts = admitted
         move = upward_move(state.stage, target, facts)
         if not move.allowed:
             return self._hold(
                 evaluation, "PROMOTION_MOVE_REFUSED", tuple(item.value for item in move.refusals)
             )
         return self._apply_move(evaluation, counted_state, niche, policy, risk, move)
+
+    def _live_facts(
+        self, evaluation: _Evaluation, niche: PromotionNiche, policy: _Policy
+    ) -> MoveFacts | PromotionDecision | PromotionUnavailable:
+        if policy.allocation is None:
+            return self._hold(evaluation, "SYS.POLICY_INCOMPLETE", ("FINANCIAL_ALLOCATION_POLICY",))
+        if not self._challenger_room(evaluation, niche, policy):
+            return self._hold(
+                evaluation, "LIVE_CHALLENGER_CAP_OR_ROSTER_UNKNOWN", ("LIVE_CHALLENGER_ADMISSION",)
+            )
+        authority = self._authority(evaluation)
+        if authority is None:
+            return self._hold(evaluation, "LIVE_AUTHORITY_UNKNOWN", ("LIVE_AUTHORITY_OWNER",))
+        return authority
+
+    @staticmethod
+    def _challenger_room(evaluation: _Evaluation, niche: PromotionNiche, policy: _Policy) -> bool:
+        count = 0
+        for participant in evaluation.snapshot.participants:
+            if participant.state is None:
+                return False
+            if (
+                participant.version_id != niche.champion_id
+                and participant.state.stage in LIVE_TIERS
+            ):
+                count += 1
+        # This count is already validated by the same original PromoPolicy.
+        # A count-only admission never fabricates the unrelated cap fields.
+        return count < policy.native.max_concurrent_challengers
 
     def _apply_move(
         self,
@@ -713,23 +915,52 @@ class CorePromotionDesk:
     ) -> PromotionDecision | PromotionUnavailable:
         target = move.target
         request = evaluation.request
-        before = ShareView(state.alloc_policy_in_force.native(), Placement(state.stage))
-        after = ShareView(policy.allocation, Placement(target))
-        share = share_in_force(
-            before, after, applied=state.allocation_applied, flags=risk.loss_flags
-        )
-        if share.held:
-            return self._record(
-                evaluation,
-                state,
-                niche,
-                DeskVerdict.HOLD,
-                "LOSS_EVENT_ACTIVE",
-                (_row("loss_event_inactive", met=False),),
-            )
-        applied = share.share
+        # Nonlive book c=1 is a relative PAPER/SHADOW factor, never a percent
+        # of the real account. It needs no invented financial allocation policy.
+        applied = Decimal(1)
+        applied_policy: AllocationPolicy | None = None
         changes: tuple[PromotionParticipantChange, ...] = ()
+        if target not in LIVE_TIERS:
+            if state.stage in (Stage.PAPER, Stage.SHADOW) and state.allocation_applied != Decimal(
+                1
+            ):
+                return self._hold(
+                    evaluation, "ORIGINAL_BOOK_ALLOCATION_UNKNOWN", ("PAPER_BOOK_ALLOCATION",)
+                )
+            # Preserve the original risk-flag validation without manufacturing
+            # a complete financial policy for two relative nonlive c=1 views.
+            loss_event_hold(raises=False, flags=risk.loss_flags, persistence_count=0)
         if target in LIVE_TIERS:
+            if (
+                policy.allocation is None
+                or state.allocation_applied is None
+                or (state.stage in LIVE_TIERS and state.alloc_policy_in_force is None)
+            ):
+                return self._hold(
+                    evaluation, "SYS.POLICY_INCOMPLETE", ("FINANCIAL_ALLOCATION_POLICY",)
+                )
+            # A nonlive before-view has c=1 independently of caps. Use only
+            # this actual current policy when no old financial policy exists.
+            before_policy = (
+                policy.allocation
+                if state.alloc_policy_in_force is None
+                else state.alloc_policy_in_force.native()
+            )
+            share = share_in_force(
+                ShareView(before_policy, Placement(state.stage)),
+                ShareView(policy.allocation, Placement(target)),
+                applied=state.allocation_applied,
+                flags=risk.loss_flags,
+            )
+            if share.held:
+                return self._record(
+                    evaluation,
+                    state,
+                    niche,
+                    DeskVerdict.HOLD,
+                    "LOSS_EVENT_ACTIVE",
+                    (_row("loss_event_inactive", met=False),),
+                )
             allocation = self._live_allocation(
                 evaluation, niche, risk, share.share, completing=False
             )
@@ -738,13 +969,14 @@ class CorePromotionDesk:
                     evaluation, "ORIGINAL_ALLOCATION_UNKNOWN", ("P6_ALLOCATION_OWNER",)
                 )
             applied, changes = allocation
+            applied_policy = AllocationPolicy.of(policy.allocation)
         promoted = state.model_copy(
             update={
                 "stage": target,
                 "stage_entered_ns": evaluation.now_ns,
                 "policy_ref": request.policy_ref,
                 "allocation_applied": applied,
-                "alloc_policy_in_force": AllocationPolicy.of(policy.allocation),
+                "alloc_policy_in_force": applied_policy,
                 "sub_state": move.sub_state,
                 "persistence_count": 0,
             }
@@ -802,6 +1034,9 @@ class CorePromotionDesk:
             _receipt(registry.receipt, SourceKind.STRATEGY, evaluation)
             if registry.niche_id != request.niche_id:
                 raise CoreDeskSourceError("PROMOTION_FAMILY_NICHE_MISMATCH")
+            paper_reference = member.paper_reference
+            if paper_reference is None:
+                return None, frozenset()
             if registry.version_id == request.version_id:
                 state = evaluation.snapshot.state
             else:
@@ -819,7 +1054,7 @@ class CorePromotionDesk:
                 {**dict(request), "version_id": registry.version_id}, strict=True
             )
             paper = load_paper_gate(
-                _document(member.paper_reference, evaluation),
+                _document(paper_reference, evaluation),
                 member_request,
                 PaperSourceContext(
                     registry.lineage_ref,
@@ -878,6 +1113,8 @@ class CorePromotionDesk:
             if state is None:
                 return False
             if state.stage in LIVE_TIERS:
+                if state.allocation_applied is None:
+                    return False
                 shares.append(state.allocation_applied)
         return within_live_share_bound(shares, risk.account_share_bound)
 
@@ -927,7 +1164,7 @@ class CorePromotionDesk:
         ):
             return None
         changes = CorePromotionDesk._champion_changes(
-            evaluation, niche, plan, completing=completing
+            evaluation, niche, risk, plan, completing=completing
         )
         if changes is None:
             return None
@@ -939,6 +1176,7 @@ class CorePromotionDesk:
     def _champion_changes(
         evaluation: _Evaluation,
         niche: PromotionNiche,
+        risk: RiskOwnerFacts,
         plan: LiveAllocationPlan,
         *,
         completing: bool,
@@ -961,21 +1199,12 @@ class CorePromotionDesk:
                 if plan.champion_share is not None:
                     raise CoreDeskSourceError("PROMOTION_EXITING_CHAMPION_HAS_LIVE_ALLOCATION")
                 updated = CorePromotionDesk._demoted_champion(evaluation, old)
-                if updated is None:
-                    return None
             else:
-                proposed = plan.champion_share
-                ceiling = effective_share(
-                    old.alloc_policy_in_force.native(), Placement(old.stage, handover=True)
+                updated = CorePromotionDesk._handover_champion(
+                    evaluation, old, risk, plan.champion_share
                 )
-                if (
-                    proposed is None
-                    or not proposed.is_finite()
-                    or proposed <= 0
-                    or proposed > min(ceiling, old.allocation_applied)
-                ):
-                    return None
-                updated = old.model_copy(update={"allocation_applied": proposed})
+            if updated is None:
+                return None
             changes = (
                 PromotionParticipantChange(
                     expected_revision=champion.revision,
@@ -989,15 +1218,41 @@ class CorePromotionDesk:
         return changes
 
     @staticmethod
+    def _handover_champion(
+        evaluation: _Evaluation, old: PromotionState, risk: RiskOwnerFacts, proposed: Decimal | None
+    ) -> PromotionState | None:
+        values = CorePromotionDesk._incumbent_values(evaluation, old)
+        if values is None or old.alloc_policy_in_force is None or old.allocation_applied is None:
+            return None
+        current_policy = alloc_policy_from_values(values.values)
+        allocation = share_in_force(
+            ShareView(old.alloc_policy_in_force.native(), Placement(old.stage)),
+            ShareView(current_policy, Placement(old.stage, handover=True)),
+            applied=old.allocation_applied,
+            flags=risk.loss_flags,
+        )
+        if (
+            proposed is None
+            or not proposed.is_finite()
+            or proposed <= 0
+            or allocation.held
+            or proposed > min(allocation.share, old.allocation_applied)
+        ):
+            return None
+        return old.model_copy(
+            update={
+                "allocation_applied": proposed,
+                "alloc_policy_in_force": AllocationPolicy.of(current_policy),
+                "policy_ref": evaluation.request.policy_ref,
+            }
+        )
+
+    @staticmethod
     def _demoted_champion(evaluation: _Evaluation, old: PromotionState) -> PromotionState | None:
         policy = evaluation.policy
-        if policy is None:
+        incumbent_values = CorePromotionDesk._incumbent_values(evaluation, old)
+        if policy is None or incumbent_values is None:
             return None
-        incumbent_values = effective_values(
-            _values(policy.source.active_values),
-            tuple(pin.native() for pin in old.pins),
-            evaluation.now_ns,
-        )
         _duration(incumbent_values.values, "promo.cooldown_s.after_demotion")
         _duration(incumbent_values.values, "promo.min_dwell_s.SHADOW")
         pin = demotion_pin(
@@ -1011,8 +1266,19 @@ class CorePromotionDesk:
                 "sub_state": None,
                 "persistence_count": 0,
                 "allocation_applied": Decimal(1),
+                "alloc_policy_in_force": None,
                 "pins": (*old.pins, PolicyPin.of(pin)),
             }
+        )
+
+    @staticmethod
+    def _incumbent_values(evaluation: _Evaluation, old: PromotionState) -> EffectiveValues | None:
+        if evaluation.policy is None:
+            return None
+        return effective_values(
+            _values(evaluation.policy.source.active_values),
+            tuple(pin.native() for pin in old.pins),
+            evaluation.now_ns,
         )
 
     def _first_live(self, evaluation: _Evaluation, policy: _Policy, paper: PaperGateSource) -> bool:
@@ -1055,8 +1321,16 @@ class CorePromotionDesk:
         )
         if not _current(approval.receipt, SourceKind.HUMAN_APPROVAL, evaluation):
             return False
+        source = approval.receipt.source
+        native = approval.native_receipt
+        if not isinstance(source, CoreAuditOwnerSource) or (
+            source.reference.artifact_id != native.artifact_id
+            or source.reference.audit_sequence != native.audit_sequence
+            or source.reference.payload_sha256 != native.payload_sha256
+            or evaluation.operation.operation_id != approved_effect_operation_id(native)
+        ):
+            return False
         identity = (
-            assessment.operation_id,
             assessment.version_id,
             assessment.niche_id,
             canonical_stage(assessment.target),
@@ -1066,7 +1340,6 @@ class CorePromotionDesk:
             assessment.expected_niche_revision,
         )
         expected = (
-            evaluation.operation.operation_id,
             evaluation.request.version_id,
             evaluation.request.niche_id,
             _target(evaluation.request),
@@ -1078,6 +1351,7 @@ class CorePromotionDesk:
         hashes = (assessment.payload_sha256, assessment.display_sha256)
         complete = (
             bool(assessment.record_id)
+            and bool(assessment.operation_id)
             and assessment.audit_sequence > 0
             and all(
                 len(digest) == _SHA256_HEX_LENGTH
@@ -1100,6 +1374,9 @@ class CorePromotionDesk:
         policy: _Policy,
         risk: RiskOwnerFacts,
     ) -> PromotionDecision | PromotionUnavailable:
+        evidence = self._completion_evidence(evaluation, policy)
+        if not isinstance(evidence, PaperGateSource):
+            return evidence
         waiting = self._probation_wait(evaluation, state, policy)
         if waiting is not None:
             return self._record(evaluation, state, niche, DeskVerdict.HOLD, waiting, ())
@@ -1116,6 +1393,11 @@ class CorePromotionDesk:
             return self._hold(evaluation, "APPROVAL_PENDING", ("HUMAN_PROMOTION_APPROVAL_OWNER",))
         if self._authority(evaluation) is None:
             return self._hold(evaluation, "LIVE_AUTHORITY_UNKNOWN", ("LIVE_AUTHORITY_OWNER",))
+        return self._activate(evaluation, state, niche, policy, risk)
+
+    def _completion_evidence(
+        self, evaluation: _Evaluation, policy: _Policy
+    ) -> PaperGateSource | PromotionDecision | PromotionUnavailable:
         registry, family = evaluation.owners.registry, evaluation.owners.family
         if isinstance(registry, MissingOwner) or isinstance(family, MissingOwner):
             raise CoreDeskSourceError("PROMOTION_REQUIRED_OWNER_UNAVAILABLE")
@@ -1123,13 +1405,18 @@ class CorePromotionDesk:
         if (
             paper is None
             or paper.status is not ReadinessStatus.PASS
-            or state.version_id not in selected
-            or not self._first_live(evaluation, policy, paper)
+            or evaluation.request.version_id not in selected
         ):
             return self._hold(
                 evaluation, "REPLACEMENT_EVIDENCE_UNKNOWN", ("FORWARD_FAMILY_EVIDENCE",)
             )
-        return self._activate(evaluation, state, niche, policy, risk)
+        if not _candidate_sample_passes(paper, policy):
+            return self._hold(
+                evaluation, "INDEPENDENT_SAMPLE_FLOOR_NOT_MET", ("INDEPENDENT_SAMPLE_FLOOR",)
+            )
+        if not self._first_live(evaluation, policy, paper):
+            return self._hold(evaluation, "FIRST_LIVE_EVIDENCE_UNKNOWN", ("OBSERVE_SHADOW_OWNERS",))
+        return paper
 
     @staticmethod
     def _probation_wait(
@@ -1159,6 +1446,12 @@ class CorePromotionDesk:
         policy: _Policy,
         risk: RiskOwnerFacts,
     ) -> PromotionDecision | PromotionUnavailable:
+        if (
+            policy.allocation is None
+            or state.alloc_policy_in_force is None
+            or state.allocation_applied is None
+        ):
+            return self._hold(evaluation, "SYS.POLICY_INCOMPLETE", ("FINANCIAL_ALLOCATION_POLICY",))
         share = share_in_force(
             ShareView(state.alloc_policy_in_force.native(), Placement(state.stage)),
             ShareView(policy.allocation, Placement(state.stage)),

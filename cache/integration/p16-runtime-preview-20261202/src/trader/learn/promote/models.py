@@ -43,6 +43,9 @@ Count = Annotated[StrictInt, Field(ge=0, le=INT64_MAX)]
 Sequence = Annotated[StrictInt, Field(ge=1, le=INT64_MAX)]
 Share = Annotated[Decimal, Field(ge=0, le=1, allow_inf_nan=False)]
 _PLAIN_REFERENCE = TypeAdapter(Ref)
+_NativeEvidenceRef = Annotated[StrictStr, Field(min_length=1, max_length=200)]
+_NATIVE_EVIDENCE_REFERENCE = TypeAdapter(_NativeEvidenceRef)
+_STRATEGY_REFERENCE: TypeAdapter[str] = TypeAdapter(Ref | StrategyVersionId)
 
 
 class PromotionModel(BaseModel):
@@ -87,13 +90,19 @@ class SourceKind(StrEnum):
 
 class SourceReference(PromotionModel):
     kind: SourceKind
-    artifact_id: Ref | StrategyVersionId
+    artifact_id: Ref | StrategyVersionId | _NativeEvidenceRef
     audit_sequence: Sequence
     payload_sha256: Sha256
 
     @model_validator(mode="after")
     def _artifact(self) -> Self:
-        if self.kind is not SourceKind.STRATEGY:
+        if self.kind in (SourceKind.PAPER_GATE, SourceKind.OBSERVE, SourceKind.SHADOW):
+            # Original P13 artifact IDs are opaque bounded strings, including
+            # native @/#/slash coordinates. This does not relax generic refs.
+            _NATIVE_EVIDENCE_REFERENCE.validate_python(self.artifact_id, strict=True)
+        elif self.kind is SourceKind.STRATEGY:
+            _STRATEGY_REFERENCE.validate_python(self.artifact_id, strict=True)
+        else:
             _PLAIN_REFERENCE.validate_python(self.artifact_id, strict=True)
         return self
 
@@ -229,8 +238,11 @@ class PromotionState(PromotionModel):
     stage: Stage
     stage_entered_ns: Count
     policy_ref: Ref
-    allocation_applied: Share
-    alloc_policy_in_force: AllocationPolicy
+    # New zero-order LAB/OBSERVE assignments use explicit absence. PAPER/SHADOW's
+    # relative book factor is independent of any account-budget cap. Existing
+    # records keep their exact supplied values and canonical member set.
+    allocation_applied: Share | None
+    alloc_policy_in_force: AllocationPolicy | None
     persistence_count: Count = 0
     previous_counted_ns: Count | None = None
     last_demotion_ns: Count | None = None
@@ -243,6 +255,10 @@ class PromotionState(PromotionModel):
             raise ValueError("PROMOTION_NONLIVE_SUBSTATE_REFUSED")
         if self.stage in LIVE_TIERS and self.sub_state is None:
             raise ValueError("PROMOTION_LIVE_SUBSTATE_REQUIRED")
+        if self.stage in LIVE_TIERS and (
+            self.allocation_applied is None or self.alloc_policy_in_force is None
+        ):
+            raise ValueError("PROMOTION_LIVE_ALLOCATION_REQUIRED")
         if self.last_demotion_ns is not None and self.last_demotion_ns < max(
             (pin.demoted_at_ns for pin in self.pins), default=0
         ):
@@ -369,6 +385,112 @@ class CriterionRecord(PromotionModel):
     outcome: RowOutcome
 
 
+class CoreAuditOwnerSource(PromotionModel):
+    kind: Literal["CORE_AUDIT"] = "CORE_AUDIT"
+    reference: SourceReference
+
+
+class NativeOwnerSource(PromotionModel):
+    """An original native receipt; its coordinate is never invented as a Core audit row."""
+
+    kind: Literal["NATIVE_OWNER"] = "NATIVE_OWNER"
+    namespace: StrictStr
+    source_kind: StrictStr
+    receipt_json: StrictStr
+    receipt_sha256: Sha256
+
+    @model_validator(mode="after")
+    def _receipt(self) -> Self:
+        if not self.namespace or not self.source_kind:
+            raise ValueError("PROMOTION_NATIVE_OWNER_COORDINATE_REQUIRED")
+        raw = self.receipt_json.encode("ascii")
+        if not 0 < len(raw) <= MAX_DOCUMENT_BYTES:
+            raise ValueError("PROMOTION_NATIVE_RECEIPT_SIZE_REFUSED")
+        decoded = loads_strict(raw)
+        if type(decoded) is not dict or canonical_bytes(decoded) != raw:
+            raise ValueError("PROMOTION_NATIVE_RECEIPT_CANONICAL_REQUIRED")
+        if canonical_sha256(decoded) != self.receipt_sha256:
+            raise ValueError("PROMOTION_NATIVE_RECEIPT_HASH_MISMATCH")
+        return self
+
+
+class CurrentOwnerEvidence(PromotionModel):
+    """The exact native current-owner projection judged by this operation.
+
+    projection_sha256 identifies only projection_json. It never replaces the
+    original upstream receipt hash or proves owner authority.
+    """
+
+    owner: Literal["RISK", "LIVE_AUTHORITY", "HUMAN_APPROVAL", "PROBATION"]
+    source: CoreAuditOwnerSource | NativeOwnerSource
+    freshness: Literal["CURRENT", "STALE", "UNKNOWN"]
+    source_clock_ref: StrictStr | None
+    rechecked_utc_ns: Count
+    deadline_ns: Count
+    projection_json: StrictStr
+    projection_sha256: Sha256
+
+    @model_validator(mode="after")
+    def _projection(self) -> Self:
+        expected = {
+            "RISK": SourceKind.RISK,
+            "LIVE_AUTHORITY": SourceKind.LIVE_AUTHORITY,
+            "HUMAN_APPROVAL": SourceKind.HUMAN_APPROVAL,
+            "PROBATION": SourceKind.MONITOR,
+        }
+        if isinstance(self.source, CoreAuditOwnerSource) and (
+            self.source.reference.kind is not expected[self.owner]
+        ):
+            raise ValueError("PROMOTION_CURRENT_OWNER_KIND_MISMATCH")
+        raw = self.projection_json.encode("ascii")
+        if not 0 < len(raw) <= MAX_DOCUMENT_BYTES:
+            raise ValueError("PROMOTION_CURRENT_PROJECTION_SIZE_REFUSED")
+        decoded = loads_strict(raw)
+        if type(decoded) is not dict or canonical_bytes(decoded) != raw:
+            raise ValueError("PROMOTION_CURRENT_PROJECTION_CANONICAL_REQUIRED")
+        if canonical_sha256(decoded) != self.projection_sha256:
+            raise ValueError("PROMOTION_CURRENT_PROJECTION_HASH_MISMATCH")
+        if self.source_clock_ref is not None and not self.source_clock_ref:
+            raise ValueError("PROMOTION_CURRENT_SOURCE_CLOCK_EMPTY")
+        return self
+
+
+class CoreAllocationData(PromotionModel):
+    """Original P6 allocation DATA, never complementary shares computed by the Desk."""
+
+    purpose: Literal["ENTER_PROBATION", "COMPLETE_PROBATION"]
+    version_id: StrategyVersionId
+    niche_id: Ref
+    policy_ref: Ref
+    champion_id: StrategyVersionId | None
+    account_rung_ref: StrictStr
+    strategy_share: Share
+    champion_share: Share | None
+
+
+class CoreEvaluationContext(PromotionModel):
+    """Versioned current facts; missing or stale owner DATA cannot become a PASS."""
+
+    kind: Literal["CORE_CONTEXT_V2"] = "CORE_CONTEXT_V2"
+    rechecked_utc_ns: Count
+    deadline_ns: Count
+    current_owners: Annotated[tuple[CurrentOwnerEvidence, ...], Field(max_length=4)]
+    missing_owners: Annotated[tuple[Ref, ...], Field(max_length=MAX_SOURCES)]
+    allocation: CoreAllocationData | None
+
+    @model_validator(mode="after")
+    def _owners(self) -> Self:
+        owners = tuple(owner.owner for owner in self.current_owners)
+        if owners != tuple(sorted(set(owners))):
+            raise ValueError("PROMOTION_CURRENT_OWNERS_REFUSED")
+        if self.missing_owners != tuple(sorted(set(self.missing_owners))):
+            raise ValueError("PROMOTION_MISSING_OWNERS_REFUSED")
+        if any(owner.deadline_ns != self.deadline_ns for owner in self.current_owners):
+            raise ValueError("PROMOTION_CURRENT_OWNER_DEADLINE_MISMATCH")
+        self.canonical_bytes()
+        return self
+
+
 class PromotionEvaluation(PromotionModel):
     version_id: StrategyVersionId
     from_stage: Stage
@@ -390,10 +512,16 @@ class PromotionEvaluation(PromotionModel):
         return content_id("prm_", self.model_dump(mode="python"))
 
 
+class CorePromotionEvaluation(PromotionEvaluation):
+    kind: Literal["CORE_EVALUATION_V2"] = "CORE_EVALUATION_V2"
+    context: CoreEvaluationContext
+
+
 class PromotionDecision(PromotionModel):
     state: PromotionState
     niche: PromotionNiche
-    record: PromotionEvaluation
+    # Core first: the base serializer must never discard a current-owner context.
+    record: CorePromotionEvaluation | PromotionEvaluation
 
     @model_validator(mode="after")
     def _identity(self) -> Self:
@@ -541,10 +669,14 @@ class PromotionUnavailable(PromotionModel):
         return self
 
 
-class UninitializedPromotionResult(PromotionModel):
+class CorePromotionUnavailable(PromotionUnavailable):
+    kind: Literal["CORE_UNAVAILABLE_V2"] = "CORE_UNAVAILABLE_V2"
+    context: CoreEvaluationContext
+
+
+class PromotionUninitializedResult(PromotionModel):
     """A durable unavailable result has no invented stage, allocation or niche effect."""
 
-    kind: Literal["UNINITIALIZED_HOLD"] = "UNINITIALIZED_HOLD"
     operation_id: Ref
     input_id: Ref
     version_id: StrategyVersionId
@@ -567,9 +699,22 @@ class UninitializedPromotionResult(PromotionModel):
         return content_id("prm_", self.model_dump(mode="python"))
 
 
+class UninitializedPromotionResult(PromotionUninitializedResult):
+    kind: Literal["UNINITIALIZED_HOLD"] = "UNINITIALIZED_HOLD"
+
+
+class CoreUninitializedPromotionResult(PromotionUninitializedResult):
+    kind: Literal["CORE_UNINITIALIZED_HOLD_V2"] = "CORE_UNINITIALIZED_HOLD_V2"
+    context: CoreEvaluationContext
+
+
 type PromotionCommand = PromotionInput | ObserveStartInput
 type StoredPromotionResult = (
-    PromotionResult | ObserveStartResult | PromotionBundleResult | UninitializedPromotionResult
+    PromotionResult
+    | ObserveStartResult
+    | PromotionBundleResult
+    | UninitializedPromotionResult
+    | CoreUninitializedPromotionResult
 )
 
 
@@ -603,4 +748,6 @@ def decode_promotion_result(raw: bytes) -> StoredPromotionResult:
         return PromotionBundleResult.from_bytes(raw)
     if kind == "UNINITIALIZED_HOLD":
         return UninitializedPromotionResult.from_bytes(raw)
+    if kind == "CORE_UNINITIALIZED_HOLD_V2":
+        return CoreUninitializedPromotionResult.from_bytes(raw)
     raise ValueError("PROMOTION_RESULT_KIND_REFUSED")

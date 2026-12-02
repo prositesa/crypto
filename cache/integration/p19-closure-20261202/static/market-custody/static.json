@@ -1,0 +1,92 @@
+{
+  "utc": "2026-12-02T19:42:49.638765+00:00",
+  "root": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-market-custody\\CRYPTO",
+  "base_head": "110f2f2260f97086ad73e712763aa9d50dc04c36",
+  "frozen_source": "b20f948238150f41e1216b088764c8f6a6f65ca7",
+  "ordinary_control_predecessor": "110f2f2260",
+  "scope": [
+    "src/trader/store/market_recovery.py",
+    "tests/unit/store/test_market_staging_custody.py"
+  ],
+  "pins": [
+    {
+      "path": "src/trader/store/market_recovery.py",
+      "sha256": "df934561d7291afeb3afbdda80adac0025cb1ccc28453bf7848c50d64f366fd0",
+      "ast": "PASS",
+      "compile": "PASS"
+    },
+    {
+      "path": "tests/unit/store/test_market_staging_custody.py",
+      "sha256": "31f8c66b179b9a155791a203aa4e166cdf73e5eb4325ff6f9c5574ff4b6aedac",
+      "ast": "PASS",
+      "compile": "PASS"
+    }
+  ],
+  "checks": [
+    {
+      "label": "ruff",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader/store/market_recovery.py",
+        "tests/unit/store/test_market_staging_custody.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "label": "ruff-format",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader/store/market_recovery.py",
+        "tests/unit/store/test_market_staging_custody.py"
+      ],
+      "exit_code": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "label": "mypy",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p19-closure-20261202\\static\\market-custody\\mypy-cache",
+        "src/trader/store/market_recovery.py",
+        "tests/unit/store/test_market_staging_custody.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    },
+    {
+      "label": "diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "embedded": [
+    {
+      "name": "_CUSTODY_CHILD",
+      "compile": "PASS",
+      "sha256": "2261d0e25a0eb7842a9e1ab32c214637a7bb060288644e5fe465cbd14fe75324"
+    }
+  ],
+  "tests": "UNRUN: Windows static-only; no pytest, child process, Linux, SSH, or sync invoked",
+  "qualification": "Leaf source integration only; no service/S11/PAPER proof or ActorRoot adoption",
+  "committed_head": "d96c670c6e6062c6622a48486587a597fb555c48",
+  "worktree_status": ""
+}

@@ -1,0 +1,147 @@
+extraneous-parentheses: [*] Avoid extraneous parentheses
+   --> tests\unit\service\paper_v3_fixture.py:146:17
+    |
+144 |               assert isinstance(frame.body, BrainCallRequest)
+145 |               assert any(
+146 | /                 (
+147 | |                     isinstance(entry.record, (AiDispatchRecord, AiDispatchRecordV3))
+148 | |                     and entry.record.request_id == frame.body.request_id
+149 | |                     for entry in self.journal.replay()
+150 | |                 )
+    | |_________________^
+151 |               )
+152 |           self.sent.put_nowait(frame)
+    |
+help: Remove extraneous parentheses
+    |
+145 |             assert any(
+    -                 (
+146 +                 
+147 |                     isinstance(entry.record, (AiDispatchRecord, AiDispatchRecordV3))
+148 |                     and entry.record.request_id == frame.body.request_id
+149 |                     for entry in self.journal.replay()
+    -                 )
+150 +                 
+151 |             )
+    |
+
+extraneous-parentheses: [*] Avoid extraneous parentheses
+   --> tests\unit\service\paper_v3_fixture.py:240:13
+    |
+238 |           tuple(model_rows)
+239 |           + tuple(
+240 | /             (
+241 | |                 value
+242 | |                 for provider in providers
+243 | |                 for value in (
+244 | |                     row(MIN_GAP_KEYS[provider], "0", actor=HUMAN),
+245 | |                     row(RAMP_KEYS[provider], "false", actor=HUMAN),
+246 | |                 )
+247 | |             )
+    | |_____________^
+248 |           )
+249 |           + extra_rows,
+    |
+help: Remove extraneous parentheses
+    |
+239 |         + tuple(
+    -             (
+240 +             
+241 |                 value
+--------------------------------------------------------------------------------
+246 |                 )
+    -             )
+247 +             
+248 |         )
+    |
+
+extraneous-parentheses: [*] Avoid extraneous parentheses
+   --> tests\unit\service\paper_v3_fixture.py:267:22
+    |
+265 |         if mixed:
+266 |             specs[_P9_42_Q] = replace(CODEX_SPEC, tree_sha256=codex_data.TREE)
+267 |         specs.update(((spec.provider, spec) for spec in extra_specs))
+    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+268 |         runtime = BrainRuntime(
+269 |             journal,
+    |
+help: Remove extraneous parentheses
+    |
+266 |             specs[_P9_42_Q] = replace(CODEX_SPEC, tree_sha256=codex_data.TREE)
+    -         specs.update(((spec.provider, spec) for spec in extra_specs))
+267 +         specs.update((spec.provider, spec) for spec in extra_specs)
+268 |         runtime = BrainRuntime(
+    |
+
+extraneous-parentheses: [*] Avoid extraneous parentheses
+   --> tests\unit\service\paper_v3_fixture.py:406:17
+    |
+404 |     ), receipt.result.reason
+405 |     entries = given.journal.replay()
+406 |     call = next((entry.record for entry in entries if entry.record_hash == receipt.journal_hash))
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+407 |     assert type(call) is AiCallRecord
+408 |     assert (call.purpose, call.check, call.result) == (
+    |
+help: Remove extraneous parentheses
+    |
+405 |     entries = given.journal.replay()
+    -     call = next((entry.record for entry in entries if entry.record_hash == receipt.journal_hash))
+406 +     call = next(entry.record for entry in entries if entry.record_hash == receipt.journal_hash)
+407 |     assert type(call) is AiCallRecord
+    |
+
+extraneous-parentheses: [*] Avoid extraneous parentheses
+   --> tests\unit\service\paper_v3_fixture.py:426:9
+    |
+424 |       """One coherent pre-START snapshot bundle; zero history is declared unit DATA."""
+425 |       assert not any(
+426 | /         (
+427 | |             isinstance(entry.record, (WeightSnapshotRecord, CalibrationSnapshotRecord))
+428 | |             for entry in given.journal.replay()
+429 | |         )
+    | |_________^
+430 |       )
+431 |       routes = given.runtime.forecast_routes()
+    |
+help: Remove extraneous parentheses
+    |
+425 |     assert not any(
+    -         (
+426 +         
+427 |             isinstance(entry.record, (WeightSnapshotRecord, CalibrationSnapshotRecord))
+428 |             for entry in given.journal.replay()
+    -         )
+429 +         
+430 |     )
+    |
+
+too-many-branches: Too many branches (14 > 12)
+   --> tests\unit\service\paper_v3_fixture.py:815:11
+    |
+815 | async def drive(
+    |           ^^^^^
+816 |     given: _P9ProducerWorld4,
+817 |     cycle: BrainCycleEngine,
+    |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `PLR0912`)
+   --> tests\unit\service\paper_v3_fixture.py:823:24
+    |
+821 |     mode: FinalMode = "entry",
+822 |     after_first_forecast: Callable[[], None] | None = None,
+823 | ) -> _P9ActualRun169:  # noqa: PLR0912 -- Original finite race over native channels/owner retains every cleanup path.
+    |                        ^^^^^^^^^^^^^^^
+824 |     """Respond only to real issued requests; retain the original Runtime receipts."""
+825 |     task = asyncio.create_task(cycle.run_boundary(boundary))
+    |
+help: Remove unused `noqa` directive
+    |
+822 |     after_first_forecast: Callable[[], None] | None = None,
+    - ) -> _P9ActualRun169:  # noqa: PLR0912 -- Original finite race over native channels/owner retains every cleanup path.
+823 + ) -> _P9ActualRun169:
+824 |     """Respond only to real issued requests; retain the original Runtime receipts."""
+    |
+
+Found 7 errors.
+[*] 6 fixable with the `--fix` option.

@@ -1,0 +1,135 @@
+{
+  "state": "HOLD_SUPERSEDED_BY_PAIRED_H3_FIXTURE_NOT_ADOPTABLE_STANDALONE",
+  "derived_from": "audit-runtime-coupling.json concrete_owner_proposal.manual_exact_api_additions",
+  "receiver": "994965f09655a9ee4dff3dd381f8c275c4733f70",
+  "primary_helper_prerequisite": "8e9c169a4fead6d932d542ee9eb588d318a9d6c6",
+  "artifacts_sha256": {
+    "p6-manual-audit-9949-source.patch": "2c46dfa6b2df5a0c0f7bbc3bd0c71ce6d5825806846efd7d5b83c8c5add748d2",
+    "p18-audit-verification-owner-api.patch": "2c8456f6128936cd470e2529b3e561023de252c3661656325ec6457c09d81e18",
+    "p6-manual-audit-applychecks.json": "9d927b8357cc2e50e0a4c6e59a094a17bcdc4dc986ec9a74d470dc1c9d74cd75",
+    "p6-manual-audit-mypy-command.json": "a52d87ee2edf9cb8482bc4238d391097e5684be50b3184333f39a21474bc9e68",
+    "p6-manual-audit-mypy-result.json": "ad189b27a7ace10493878d250600eb9ed1c43d05e7bb568c8f3be2c648916cc1",
+    "p6-manual-audit-mypy.txt": "f645b10e21546f038559fbaaffb91f957d61ada15bed410cfd1fd85e15524598",
+    "p6-manual-audit-primary-pyproject.toml": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+  },
+  "helper_preimage_sha256": "2e4ccb7eb95517514c0fd19aa33acf46e72f730c54ded4fb3a3370fed214f48e",
+  "exact_source_preimages": {
+    "src/trader/admin/ctl/core.py": "2299e9aba3a1f5931b103475cbc0bd595feb942fdbfa8298aae7959ebb504569",
+    "src/trader/sys/service/admin_composition.py": "4d416c76fb99d2c4d3f3a17cef39b4173603f17570e59c470eb1b81a2a0bb33a",
+    "src/trader/sys/service/admin_reads.py": "18ced7b376969e8d818601bfc5daf258afd44fc2cd7887d088301a1c65314ac9",
+    "src/trader_domain/admin_wire.py": "b8020b4b9f1f7347025551c80e9d22483d5da74b5325fe5085942880444cf335",
+    "tests/security/test_manual_audit_verify.py": null,
+    "tests/unit/ctl/test_core_client.py": "a7a16cbe89ed58b04c36789a08de0a97f9a426a976c8514e9a4d96ad11923db1",
+    "tests/unit/domain/test_admin_wire_portal.py": "c4a09d159941bd6bc7f24f9350fcc25acde8ee5eea022fc6a2e2dc00a1aa9eb9",
+    "tests/unit/service/test_admin_wire.py": "fac1501d2e29ddfdab3ee8fd3eb0a68484b889c58803fd158fe5aaeea55b7d73"
+  },
+  "proposed_python_sha256": {
+    "src/trader/admin/audit/verification.py": "dc93b90bbec2f1af46f30d77ce34a65660595c09fce13767ab44462866e82ede",
+    "src/trader/admin/ctl/core.py": "8cd2013adbcdd8ead82a732e757896d76a523e17433e577563b9d267b50718e6",
+    "src/trader/sys/service/admin_composition.py": "07d728db157cfa808cc6a0a101b5b7dc7b23f702ecbef83dec76d1612f83c61b",
+    "src/trader/sys/service/admin_reads.py": "08d53d32522fd92d99a2e6844f1530555f56debb03a9fe895cf22cd39d4854fc",
+    "src/trader_domain/admin_wire.py": "1f12005a02d2b9e7d6c479253c8564a30a030e062b99ad957c81b26b4b3738bc",
+    "tests/security/test_manual_audit_verify.py": "b57e8b46b583ff76849498c33fe03c8da268423cfd8b4dec3219b5fcab0e3639",
+    "tests/unit/ctl/test_core_client.py": "8b0dbef04bf86d73120148265802773d9d306ae27d5378fed0bc2dcc0c2ce49f",
+    "tests/unit/domain/test_admin_wire_portal.py": "ea5ecf2ee64d4aa03349da7cba14f3a3293160a760db33f932d65bf115694975",
+    "tests/unit/service/test_admin_wire.py": "fa8a55f90a6544d9c97630d72c8436f584a4e87509506e2948d4136024bd9a00"
+  },
+  "staged_review_sources": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p18-resume-20261202\\owner-proposals\\manual-audit-candidate",
+  "scope": {
+    "wire": "AdminVerb.AUDIT_VERIFY uses original _READ peers0/1002/NONE; AuditVerifyRequest has exactly v/request_id/verb, no caller full/mode/checkpoint. Existing union/ReadReply/codec only. Reply validator permits exactly core.db/sequence/SHA256/verified_utc_ns/elapsed_ns/full=True and matching as_of.",
+    "same_owner": "Tiny original primary AuditVerification.core_owner read-only property, no I/O. Optional exact AuditVerification in StoreAdminReads validates same original WriterThread identity. Every manual request awaits a new verify(full=True); last_completed is never a response cache. Absent owner stays None -> existing UNAVAILABLE.",
+    "lifetime": "Explicit VerificationBusyError -> existing UNAVAILABLE. Native AuditIntegrityError notifies original closed observer. Cancel+integrity BaseExceptionGroup notifies observer then re-raises the entire group; cancellation and actual failed/completed work remain visible/retained. No new lock, task scheduler, writer, budget or server.",
+    "composition": "compose_admin accepts/passes optional already-owned verifier only. _AdminLifetime.integrity_failed closed list adds audit.verify. No constructor, cached-owner source lookup, lifetime publication or production factory field is guessed. Default lifetime still has no manual verifier, so production remains UNAVAILABLE until actual owner binding.",
+    "ctl": "audit verify builds the strict read request before effect --confirm. Original exchange/framing/render and existing15-second client timeout untouched. No private-key path.",
+    "paired_existing_test_updates": "Exact AdminVerb list/read-count/REQUESTS and existing ctl command table add only the served verb. Portal disjoint pin permits only the already-authorized AUDIT_VERIFY row; all other pending portal verbs remain refused. No peer widening."
+  },
+  "direct_new_test_scope": [
+    "genuine WriterThread/AuditLog full row observer proves every manual request is fresh and full after append; no SQL writes from read",
+    "actual same-owner source, absent owner and foreign real Store refusal",
+    "busy and cancelled actual read retains completion and can be freshly reused only after original cleanup",
+    "actual synthetic owned SQLite chain mutation reaches observer; cancellation plus genuine integrity failure remains a visible exception group",
+    "strict canonical request rejects full/mode/checkpoint/confirmed extras; strict reply mutations reject missing/additional/invalid facts",
+    "original ctl parser/render uses actual produced receipt; invalid flags send nothing",
+    "original CoreServer and ctl.exchange with actual official uid1000 retain kernel-peer refusal; SO_PEERCRED unpatched; direct UID0/1002 calls elsewhere are policy DATA, never native authenticated grants"
+  ],
+  "test_contract_coupling": {
+    "original_fixture": "tests/unit/service/test_admin_composition.py::runtime; source read/import only, never edited",
+    "original_public_hub": "tests/unit/service/test_server.py::FakePublicHub/health; no secret/auth/receipt donor",
+    "audit_observer": "Original AuditLog._checked_row used only as observer/held schedule, always calls original checker; real corrupted chain supplies actual integrity errors",
+    "functional_wait": "FUNCTIONAL_JOURNAL_WAIT_MS only in synthetic direct controls; not adopted as production audit calibration"
+  },
+  "checks": [
+    {
+      "base": "994965f09655a9ee4dff3dd381f8c275c4733f70",
+      "check": "manual source existing paths + new direct tests",
+      "exit_code": 0,
+      "stderr": ""
+    },
+    {
+      "base": "994965f09655a9ee4dff3dd381f8c275c4733f70",
+      "prerequisite": "receiver additionally composes exact original primary8e9c helper blob",
+      "check": "composed manual source + original helper API delta",
+      "exit_code": 0,
+      "stderr": ""
+    },
+    {
+      "base": "8e9c169a4fead6d932d542ee9eb588d318a9d6c6",
+      "check": "manual source existing paths + new direct tests",
+      "exit_code": 0,
+      "stderr": ""
+    },
+    {
+      "base": "8e9c169a4fead6d932d542ee9eb588d318a9d6c6",
+      "prerequisite": "helper already present",
+      "check": "composed manual source + original helper API delta",
+      "exit_code": 0,
+      "stderr": ""
+    }
+  ],
+  "static_verification": "All9 proposed Python compile and Ruff check/format PASS; original strict mypy PASS in9 affected input files using shadow-file without owner writes. Exact Git cached apply --check PASS under stated original-helper prerequisite. No product import/test/Linux/native/SSH/child execution; not PG or qualification. Guard artifacts remain unchanged.",
+  "still_owner_hold": [
+    "receiver9949 lacks original verification.py: compose the exact accepted original primary helper first; no fabricated donor implementation",
+    "actual calibrated full/manual audit budget and retained-wait budget remain missing; existing admin journal timeout and ctl15s require real owner measurement/alignment, not copied test wait or guessed increments",
+    "production cached-verifier creation/publication and _AdminLifetime handoff/retirement remain absent; optional None intentionally returns UNAVAILABLE",
+    "daily scheduler00:30/anchor directory/native Anchor receipt/Core mail authenticated channel/budgets remain separate owner HOLD",
+    "same integrated independent review, explicit source releases and official x86/native qualification are pending; source/static/direct policy DATA do not qualify phase closure"
+  ],
+  "exact_logical_path_to_cache_file": {
+    "src/trader/admin/audit/verification.py": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p18-resume-20261202\\owner-proposals\\manual-audit-candidate\\src\\trader\\admin\\audit\\verification.py",
+    "src/trader/admin/ctl/core.py": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p18-resume-20261202\\owner-proposals\\manual-audit-candidate\\src\\trader\\admin\\ctl\\core.py",
+    "src/trader/sys/service/admin_composition.py": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p18-resume-20261202\\owner-proposals\\manual-audit-candidate\\src\\trader\\sys\\service\\admin_composition.py",
+    "src/trader/sys/service/admin_reads.py": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p18-resume-20261202\\owner-proposals\\manual-audit-candidate\\src\\trader\\sys\\service\\admin_reads.py",
+    "src/trader_domain/admin_wire.py": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p18-resume-20261202\\owner-proposals\\manual-audit-candidate\\src\\trader_domain\\admin_wire.py",
+    "tests/security/test_manual_audit_verify.py": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p18-resume-20261202\\owner-proposals\\manual-audit-candidate\\tests\\security\\test_manual_audit_verify.py",
+    "tests/unit/ctl/test_core_client.py": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p18-resume-20261202\\owner-proposals\\manual-audit-candidate\\tests\\unit\\ctl\\test_core_client.py",
+    "tests/unit/domain/test_admin_wire_portal.py": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p18-resume-20261202\\owner-proposals\\manual-audit-candidate\\tests\\unit\\domain\\test_admin_wire_portal.py",
+    "tests/unit/service/test_admin_wire.py": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p18-resume-20261202\\owner-proposals\\manual-audit-candidate\\tests\\unit\\service\\test_admin_wire.py"
+  },
+  "tiny_helper_dependency": {
+    "logical_path": "src/trader/admin/audit/verification.py",
+    "original_commit": "8e9c169a4fead6d932d542ee9eb588d318a9d6c6",
+    "original_git_blob": "b55886122ddaffe9f8697f0b0a00be9d1760c462",
+    "original_sha256": "2e4ccb7eb95517514c0fd19aa33acf46e72f730c54ded4fb3a3370fed214f48e",
+    "proposal_patch": "p18-audit-verification-owner-api.patch",
+    "delta": "read-only core_owner property only,5 lines; no verifier/writer implementation copied or recreated",
+    "receiver_state": "file absent on receiver9949; exact accepted primary helper is an explicit source prerequisite, not presumed adoption"
+  },
+  "affected_strict_mypy": {
+    "state": "PASS_STATIC_ONLY",
+    "primary_config_commit": "8e9c169a4fead6d932d542ee9eb588d318a9d6c6",
+    "config_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p18-resume-20261202\\owner-proposals\\p6-manual-audit-primary-pyproject.toml",
+    "config_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+    "command_record": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p18-resume-20261202\\owner-proposals\\p6-manual-audit-mypy-command.json",
+    "result": {
+      "exit_code": 0,
+      "output_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p18-resume-20261202\\owner-proposals\\p6-manual-audit-mypy.txt",
+      "output_sha256": "f645b10e21546f038559fbaaffb91f957d61ada15bed410cfd1fd85e15524598"
+    },
+    "summary": "Success: no issues found in9 source files",
+    "scope": "8 existing logical paths including helper via --shadow-file; new candidate test targeted by its cache path and imports original test fixtures; original strict config, no error suppression or follow-import override",
+    "observed_import_repo_head_at_start": "513abf8b6103fe8c77362c482074a115d5c3c1f0",
+    "observed_import_repo_head_after": "513abf8b6103fe8c77362c482074a115d5c3c1f0"
+  },
+  "superseded_by": "p6-manual-audit-h3-paired-proposal.json",
+  "hold_reason": "New audit.verify strict reply requires paired H3 all-verbs fixture branch. Original patch retained byte-for-byte; no validator relaxation."
+}

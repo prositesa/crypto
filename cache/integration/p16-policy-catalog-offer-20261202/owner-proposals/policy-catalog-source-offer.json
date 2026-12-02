@@ -1,0 +1,92 @@
+{
+  "contract": {
+    "cap_binding": "legacy_values(actual_live_cap=original_owner_already_bound_strategy_cap); no account/rung arithmetic or authorization",
+    "cap_default": "OPTIONAL_UNSET; missing/HOLD until actual approved value",
+    "case_bridge": "closed declared canonical lowercase to historical-name mapping; no input case folding or old-record rewrite",
+    "catalog": "build_promotion_keys(decimal_key=original_factory,int_key=original_factory,bool_key=original_factory)",
+    "classes": "promo.* H/HUMAN rows only/AI NEVER; inv.evidence.min_n_floor C/code-only/no rows",
+    "dependencies": "P13 cba435951c paper8 keys carried once; P14 retains single retirement counter and shared MajorPolicy",
+    "not_registered": [
+      "obsolete controlled_live_to_full_live gate",
+      "promo.retire.*",
+      "promo.demote.*",
+      "capital ladder duplicate"
+    ],
+    "projection": "project_promotion_policy(validated_Settings_values) -> PromotionPolicyProjection",
+    "projection_fields": [
+      "values(native legacy spellings)",
+      "min_n_floor",
+      "probation",
+      "relative_live_cap",
+      "missing_keys"
+    ],
+    "single_live_probation": {
+      "days": 14,
+      "independent_21day_wait": false,
+      "legacy_CONTROLLED_LIVE_dwell": "derived only from the same explicit probation.min_days",
+      "trades": 100
+    }
+  },
+  "key_registration": {
+    "after_blob": "8aa0c029d5185ea93707b53a13d869c64a05e319",
+    "before_blob": "6ff7342e14233ac63d030a254c7a0d376b9a3a77",
+    "exact_two_line_append_diff": "diff --git a/src/trader/config/keys.py b/src/trader/config/keys.py\nindex 6ff7342e14..8aa0c029d5 100644\n--- a/src/trader/config/keys.py\n+++ b/src/trader/config/keys.py\n@@ -61,6 +61,7 @@ from pydantic import BeforeValidator, Field\n \n from trader.config.bootstrap import HARNESS_ACCOUNT, HARNESS_HOME, check_directory\n from trader.config.brain_keys import BRAIN_KEYS\n+from trader.config.promotion_keys import build_promotion_keys\n from trader.config.registry import (\n     AnyKey,\n     Key,\n@@ -3081,6 +3082,7 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (\n     *SETTLEMENT_KEYS,\n     *LINUX_SERVICE_KEYS,\n     *BRAIN_KEYS,\n+    *build_promotion_keys(decimal_key=decimal_key, int_key=int_key, bool_key=bool_key),\n     ADAPT_ACTIVE_SET_KEY,\n )\n \n",
+    "key_name_regex_namespace_rows_unchanged": true
+  },
+  "kind": "P16_POLICY_CATALOG_SOURCE_OFFER_V1",
+  "remaining_integration": [
+    "Root serial composition with actual P6/P13 contracts; no independent PR or adoption",
+    "Original L0 pin REGISTER/VALUE_KINDS rows for new probation and P13 paper keys; no L0 import of trader.config",
+    "P6-owned normal defaults export and affected literal census",
+    "Actual immutable HUMAN/default-origin policy producer and original provenance binding",
+    "Actual P4/native owner binding for relative cap; no inferred account grant",
+    "P13 alpha/projection coherence and caller source association",
+    "Root zero-order/bootstrap allocation model gap",
+    "Official pre-gate, affected Linux tests, current-main composition and qualification"
+  ],
+  "source": {
+    "base": "746d917c136c91d15884bb396f40579a8abbf489",
+    "branch": "codex/p16-policy-catalog-20261202",
+    "claim_commit": "8449738dbacf5f583b400ee1b8d3942cc763c226",
+    "files": {
+      "src/trader/config/keys.py": {
+        "filesystem_equals_git_blob": true,
+        "sha256": "2da41a9526bb4087bb4570a37df9aa28f7f6b1338c61179433918a24c3c23b4e"
+      },
+      "src/trader/config/promotion_keys.py": {
+        "filesystem_equals_git_blob": true,
+        "sha256": "70b6c9fa5b99c599498211a7a0da1cfdadb2da272778601b500bb62a9d08bb71"
+      },
+      "tests/unit/config/test_promotion_keys.py": {
+        "filesystem_equals_git_blob": true,
+        "sha256": "f5f3001b086642d80f8ae2575f3e4523a4e9e139d9b831ef7d32fdb547f29d21"
+      }
+    },
+    "head": "c1312375b4c8797673e6736ffd019fda5ef249b9",
+    "ordinary_origin_branch_readback": "c1312375b4c8797673e6736ffd019fda5ef249b9",
+    "tree": "4976fcae75141525118bb54bcff02f95e965c64c",
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p16-policy-catalog-20261202",
+    "worktree_clean": true
+  },
+  "sync": {
+    "attempt": "REFUSED_LOCK_HELD",
+    "finish_attempt": "REFUSED_LOCK_HELD",
+    "finish_attempt_pending": false,
+    "lock": "C:/Users/NSDAA/CRYPTO/.git/sync-state/lock",
+    "preserved": true
+  },
+  "validation": {
+    "ast_compile": "PASS scoped3",
+    "data_green": false,
+    "git_diff_check": "PASS",
+    "linux": "UNRUN",
+    "mypy": "PASS scoped3",
+    "native": "UNRUN",
+    "phase_green": false,
+    "pre_gate": "UNRUN",
+    "pytest": "UNRUN",
+    "ruff_check": "PASS scoped3",
+    "ruff_format": "PASS scoped3",
+    "source_review": "same integrated reviewer C0 at exact three hashes"
+  }
+}

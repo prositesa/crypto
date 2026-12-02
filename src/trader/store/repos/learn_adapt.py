@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 import pwd
+from contextlib import nullcontext
 from dataclasses import dataclass
 from hashlib import sha256
 from typing import TYPE_CHECKING, Final
@@ -59,6 +60,21 @@ class AdaptSnapshot:
     event_sequence: int
     event_json: bytes | None
     rule_versions: tuple[RuleVersion, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class RuleVersionProvenance:
+    """Specific original set/rule DATA; neither code availability nor native approval."""
+
+    adapt_set_id: str
+    manifest_sha256: str
+    rule_version_id: str
+    rule_version_json: bytes
+    rule_version_sha256: str
+    audit_sequence: int
+    audit_record_hash: str
+    recorded_utc_ns: int
+    database_name: str = "core.db"
 
 
 def require_native_core() -> None:
@@ -336,6 +352,72 @@ class LearnAdaptRepository:
                 return result
 
         return await self.owner.run(operation)
+
+    def rule_version_provenance_pending(
+        self,
+        writer: WriterConnection,
+        *,
+        set_id: str,
+        rule_id: str,
+        deadline_ns: int,
+    ) -> RuleVersionProvenance | None:
+        """Read one original definition inside the caller's same owned FULL transaction.
+
+        No Writer job or transaction is opened. If the caller already owns a
+        physical read lease, it remains in place; the registrar must retain its
+        original deadline on that lease. The additional checks never renew it.
+        """
+        self._deadline(deadline_ns)
+        self._owned(writer)
+        if not writer.transaction_active:
+            raise AdaptStoreError("ADAPT_RULE_PROVENANCE_CALLER_TRANSACTION_REQUIRED")
+        if type(set_id) is not str or not set_id or type(rule_id) is not str or not rule_id:
+            raise AdaptStoreError("ADAPT_RULE_PROVENANCE_IDS_REQUIRED")
+
+        def check() -> None:
+            writer.check_read_budget()
+            self._deadline(deadline_ns)
+
+        budget = (
+            nullcontext()
+            if writer._active_read_budget() is not None  # noqa: SLF001 -- Preserve the same Writer's caller lease; never replace its physical budget.
+            else writer.read_budget(lambda: self._deadline(deadline_ns))
+        )
+        with budget:
+            check()
+            AuditLog(writer, self.clock, abort_check=check).verify_new()
+            original = self._set_record(writer, set_id)
+            check()
+            if original is None:
+                return None
+            manifest, rules = original
+            rule = next((item for item in rules if item.rule_version_id == rule_id), None)
+            check()
+            if rule is None:
+                return None
+            rows = writer.query(
+                "SELECT s.audit_seq,a.row_hash,a.ts_utc_ns FROM learn_adapt_set AS s "
+                "JOIN audit_log AS a ON a.seq=s.audit_seq WHERE s.adapt_set_id=?",
+                (set_id,),
+            )
+            if not rows:
+                raise AuditIntegrityError("ADAPT_RULE_PROVENANCE_ORIGINAL_AUDIT_UNAVAILABLE")
+            sequence, row_hash, utc_ns = rows[0]
+            if type(sequence) is not int or type(row_hash) is not str or type(utc_ns) is not int:
+                raise AuditIntegrityError("ADAPT_RULE_PROVENANCE_ORIGINAL_AUDIT_INVALID")
+            body = rule.canonical_bytes()
+            result = RuleVersionProvenance(
+                adapt_set_id=manifest.adapt_set_id,
+                manifest_sha256=manifest.digest(),
+                rule_version_id=rule.rule_version_id,
+                rule_version_json=body,
+                rule_version_sha256=sha256(body).hexdigest(),
+                audit_sequence=sequence,
+                audit_record_hash=row_hash,
+                recorded_utc_ns=utc_ns,
+            )
+            check()
+            return result
 
     async def event(self, event_id: str, *, deadline_ns: int) -> JsonObject | None:
         def operation(writer: WriterConnection) -> JsonObject | None:

@@ -273,6 +273,8 @@ def test_original_t2_engines_produce_independent_small_position_facts_without_ex
     monkeypatch.setattr(VenueCore, "export_state", forbid_export)
     base = bounded.finance.position(Profile.BASE)
     stress = bounded.finance.position(Profile.STRESS)
+    for actual in result.financial:
+        assert bounded.finance.state(actual.profile) == actual.state
     assert base.quantity == snapshots[Profile.BASE].quantity > 0
     assert stress.quantity == snapshots[Profile.STRESS].quantity == 0
     assert base.at_ns == stress.at_ns == following.available_ns

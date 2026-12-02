@@ -86,9 +86,14 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
    and capture the late attestd terminal metadata; no component result supplies P6 acceptance.
 2. Qualify the implemented common-builder handover from released P8/P6 lane6851d620c1:
    Claude2.1.292 raw-ELF adapter, direct consumers and sole existing Root verifier are now wired;
-   the two standalone tools are retired after the consumer search. Static/source review is C0,
-   not runtime acceptance. Run affected Linux controls and one fresh two-build proof with the
-   unchanged retained vendor bytes/raw JSON; preserve approved manifest/member/mode/hash.
+   the two standalone tools are retired after the consumer search. Static/source review is C0. Official B on46 passed3742 with4 failures and1 approved skip
+   (archive3c23012); the two stale Claude expectations are repaired, while measured VEN guards
+   and one export-closure row are being qualified through their actual affected consumers.
+   Fresh official build-only46 proof is COMPLETE: Root verifier passed twice, both110318926-byte
+   bundles retained approved sha256 aa1cb6e9662c6b91bf9a9ba39195f0d5905f69c61762fa4e785a3944f5a69568,
+   archive38dd793c99f5a05e8340c8f60d7de484bf37390e5ba85ed011e4dd763879cfc3
+   was read back and owned container/worktree cleanup verified. This is producer reproducibility
+   only, not installation/native acceptance; reuse it while builder/input/Root-verifier bytes hold.
    Installed S1/S2 and the explicit Root CLI lifecycle are present on4d/197e/b6cd; qualify the
    existing native judge and publish its measured tree pin through original release. Reuse
    unchanged S1/S2 controls; only changed install_tree needs its narrow extra-hash control if no

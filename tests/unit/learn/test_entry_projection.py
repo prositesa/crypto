@@ -1,15 +1,16 @@
-"""Accepted public risk-producer inputs; this is not native publication authority proof."""
+"""Original producer inputs and sealed trace DATA; not native trace capture/custody proof."""
 
 from __future__ import annotations
 
 from dataclasses import replace
 from decimal import Decimal
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 import pytest
 
 from tests.unit.risk.engine_support import entry_case, without_guard
 from tests.unit.risk.support import ULID_B
+from trader_domain import risk_evaluate
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.learn_entry import (
     EntryMissingReason,
@@ -20,13 +21,21 @@ from trader_domain.learn_entry import (
 from trader_domain.risk_evaluate import evaluate
 from trader_domain.risk_intent import OrderKind, SizingBasis, parse_intent_json
 from trader_domain.risk_records import GENESIS_HASH, content_hash, plain_object
-from trader_domain.risk_verdict import VerdictDecision, check_record
+from trader_domain.risk_sizing import EffectiveRisk, KellyPhase, effective_risk_fraction
+from trader_domain.risk_trace import UsedKellyState, UsedRiskMultiplier, UsedRiskTrace
+from trader_domain.risk_verdict import (
+    ApprovedOrderIntent,
+    RiskVerdict,
+    VerdictDecision,
+    check_record,
+)
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from tests.unit.risk.engine_support import EngineCase
     from trader_domain.risk_intent import TradeIntent
     from trader_domain.risk_records import RiskCheckRecord
-    from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict
 
 
 D = Decimal
@@ -233,3 +242,252 @@ def test_canonical_projection_round_trip_preserves_explicit_missing_data() -> No
     assert read_back.multiplier_chain is None
     assert read_back.kelly_phase is None
     assert read_back.missing == original.missing
+
+
+def sealed_trace_inputs(
+    originals: tuple[TradeIntent, RiskVerdict, ApprovedOrderIntent, RiskCheckRecord],
+    trace: UsedRiskTrace,
+) -> tuple[TradeIntent, RiskVerdict, ApprovedOrderIntent, RiskCheckRecord]:
+    """Use the existing constructors/seals for explicit trace DATA, without claiming capture."""
+    intent, original_verdict, original_approval, original_record = originals
+    verdict = RiskVerdict.from_record(
+        original_verdict.to_record() | {"used_risk_trace": plain_object(trace)}
+    )
+    approval = ApprovedOrderIntent.model_validate(
+        original_approval.model_dump()
+        | {
+            "verdict_hash": verdict.verdict_hash,
+            "used_risk_trace": trace,
+            "approval_hash": "",
+        }
+    ).sealed()
+    record = check_record(
+        intent, verdict, prev_hash=GENESIS_HASH, at_utc_ns=original_record.at_utc_ns
+    )
+    approval.verify()
+    record.verify()
+    assert approval.verdict_hash == verdict.verdict_hash
+    assert record.used_risk_trace == verdict.used_risk_trace == approval.used_risk_trace
+    return intent, verdict, approval, record
+
+
+def trace_data(
+    intent: TradeIntent, *, phase: KellyPhase, source: Literal["KERNEL_START", "STORED_BUCKET"]
+) -> UsedRiskTrace:
+    assert intent.sizing is not None
+    # Explicit test inputs to the original typed trace constructor; they are not
+    # an assertion that this carrier's unmodified evaluate captured a trace.
+    return UsedRiskTrace(
+        strategy_version_id=intent.strategy_version_id,
+        requested_sizing_basis=intent.sizing.basis,
+        requested_sizing_value=intent.sizing.value,
+        requested_risk_fraction=intent.sizing.value,
+        kelly=UsedKellyState(
+            source=source,
+            phase=phase,
+            cap=D("0.002"),
+            trades=100,
+            last_step_utc_ns=1,
+            state_ref=None,
+        ),
+        kelly_cap=D("0.002"),
+        per_trade_cap=D("0.005"),
+        reentry_cap=None,
+        multipliers=(
+            UsedRiskMultiplier(name="policy_downward_1", value=D("0.8")),
+            UsedRiskMultiplier(name="policy_downward_0", value=D("0.5")),
+        ),
+        brake=D("0.4"),
+        effective_risk_fraction=D("0.00006"),
+        binding_constraint=None,
+    )
+
+
+@pytest.mark.parametrize(
+    ("source", "phase"),
+    [("KERNEL_START", KellyPhase.BOOTSTRAP), ("STORED_BUCKET", KellyPhase.ACTIVE)],
+)
+def test_sealed_trace_copies_original_order_phase_and_full_operands_without_learning_refs(
+    source: Literal["KERNEL_START", "STORED_BUCKET"],
+    phase: KellyPhase,
+) -> None:
+    originals = produced()
+    trace = trace_data(originals[0], phase=phase, source=source)
+    intent, verdict, approval, record = sealed_trace_inputs(originals, trace)
+
+    projected = project_entry(intent, verdict, approval, risk_record=record)
+
+    assert projected.used_risk_trace == record.used_risk_trace == trace
+    assert projected.multiplier_chain == trace.multipliers
+    assert projected.multiplier_chain is not None
+    assert tuple((item.name, item.value) for item in projected.multiplier_chain) == (
+        ("policy_downward_1", D("0.8")),
+        ("policy_downward_0", D("0.5")),
+    )
+    assert all(isinstance(item, UsedRiskMultiplier) for item in projected.multiplier_chain)
+    assert projected.requested_risk_fraction == trace.requested_risk_fraction
+    assert projected.approved_risk_fraction == verdict.max_loss_fraction
+    assert projected.kelly_phase is phase
+    assert projected.kelly_state_ref is None
+    assert projected.m_learn is None
+    assert projected.missing == (
+        EntryMissingReason.M_LEARN_NOT_RECORDED,
+        EntryMissingReason.KELLY_STATE_REF_NOT_RECORDED,
+        EntryMissingReason.DECISION_CONTEXT_NOT_RECORDED,
+    )
+    assert EntryRiskProjection.from_bytes(projected.canonical_bytes()) == projected
+
+
+def test_actual_notional_conversion_is_copied_from_the_sealed_record_without_recalculation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    case = changed_intent(entry_case(), sizing={"basis": "NOTIONAL_FRACTION", "value": "0.02"})
+    original = effective_risk_fraction
+    seen: list[
+        tuple[Decimal, Decimal, Decimal, tuple[Decimal, ...], Decimal | None, EffectiveRisk]
+    ] = []
+
+    def observe(
+        *,
+        requested: Decimal,
+        kelly_cap: Decimal,
+        per_trade_cap: Decimal,
+        multipliers: Sequence[Decimal],
+        reentry_cap: Decimal | None,
+    ) -> EffectiveRisk:
+        result = original(
+            requested=requested,
+            kelly_cap=kelly_cap,
+            per_trade_cap=per_trade_cap,
+            multipliers=multipliers,
+            reentry_cap=reentry_cap,
+        )
+        seen.append((requested, kelly_cap, per_trade_cap, tuple(multipliers), reentry_cap, result))
+        return result
+
+    with monkeypatch.context() as patch:
+        patch.setattr(risk_evaluate, "effective_risk_fraction", observe)
+        originals = produced(case)
+    assert len(seen) == 1
+    request, kelly_cap, cap, factors, reentry, effective = seen[0]
+    assert D(0) < request < D("0.02")
+    intent = originals[0]
+    assert intent.sizing is not None
+    trace = UsedRiskTrace(
+        strategy_version_id=intent.strategy_version_id,
+        requested_sizing_basis=intent.sizing.basis,
+        requested_sizing_value=intent.sizing.value,
+        requested_risk_fraction=request,
+        kelly=UsedKellyState(
+            source="KERNEL_START",
+            phase=KellyPhase.BOOTSTRAP,
+            cap=kelly_cap,
+            trades=0,
+            last_step_utc_ns=case[1].now_utc_ns,
+        ),
+        kelly_cap=kelly_cap,
+        per_trade_cap=cap,
+        reentry_cap=reentry,
+        multipliers=tuple(
+            UsedRiskMultiplier(name=f"provided_operand_{index}", value=value)
+            for index, value in enumerate(factors)
+        ),
+        brake=effective.brake,
+        effective_risk_fraction=effective.fraction,
+        binding_constraint=effective.binding,
+    )
+    intent, verdict, approval, record = sealed_trace_inputs(originals, trace)
+    projected = project_entry(intent, verdict, approval, risk_record=record)
+    assert projected.requested_sizing_value == D("0.02")
+    assert projected.requested_risk_fraction == request
+    assert projected.multiplier_chain == trace.multipliers
+    assert EntryMissingReason.REQUESTED_RISK_REQUIRES_ORIGINAL_CONVERSION not in projected.missing
+    assert len(seen) == 1
+
+
+def test_a_differently_sealed_approval_trace_is_refused_even_with_the_same_verdict_reference() -> (
+    None
+):
+    originals = produced()
+    trace = trace_data(originals[0], phase=KellyPhase.BOOTSTRAP, source="KERNEL_START")
+    intent, verdict, approval, record = sealed_trace_inputs(originals, trace)
+    other_trace = trace_data(intent, phase=KellyPhase.ACTIVE, source="STORED_BUCKET")
+    other = ApprovedOrderIntent.model_validate(
+        approval.model_dump()
+        | {
+            "used_risk_trace": other_trace,
+            "approval_hash": "",
+        }
+    ).sealed()
+    other.verify()
+    record.verify()
+    assert other.verdict_hash == verdict.verdict_hash
+    with pytest.raises(EntryProjectionError, match="APPROVAL_USED_RISK_TRACE_CHANGED"):
+        project_entry(intent, verdict, other, risk_record=record)
+
+
+def test_native_multiplier_exact_decimal_width_is_not_coerced_to_a_learning_record() -> None:
+    originals = produced()
+    original = trace_data(originals[0], phase=KellyPhase.ACTIVE, source="STORED_BUCKET")
+    value = D("0." + "0" * 600 + "1")
+    trace = UsedRiskTrace.model_validate(
+        original.model_dump()
+        | {
+            "multipliers": (
+                UsedRiskMultiplier(name="owner_operand_without_a_learning_source", value=value),
+            ),
+        }
+    )
+    intent, verdict, approval, record = sealed_trace_inputs(originals, trace)
+    projected = project_entry(intent, verdict, approval, risk_record=record)
+    assert projected.multiplier_chain == trace.multipliers
+    assert projected.multiplier_chain is not None
+    assert projected.multiplier_chain[0].value == value
+    assert EntryRiskProjection.from_bytes(projected.canonical_bytes()) == projected
+
+
+def test_legacy_none_projection_keeps_its_original_canonical_wire() -> None:
+    intent, verdict, approval, record = produced()
+    assert record.used_risk_trace is None
+    assert intent.sizing is not None
+    assert approval.provenance is not None
+    expected = {
+        "schema_version": 1,
+        "book": intent.book.value,
+        "key": {
+            "segment": intent.instrument_key.segment.value,
+            "symbol": intent.instrument_key.symbol,
+        },
+        "intent_id": intent.intent_id,
+        "intent_sha256": content_hash(record.intent),
+        "strategy_version_id": intent.strategy_version_id,
+        "decision_id": intent.decision_id,
+        "verdict_hash": verdict.verdict_hash,
+        "approval_hash": approval.approval_hash,
+        "risk_record_hash": record.record_hash,
+        "risk_record_at_utc_ns": record.at_utc_ns,
+        "limit_set_hash": verdict.limit_set_hash,
+        "inputs_hash": verdict.inputs_hash,
+        "derived_hash": verdict.derived_hash,
+        "policy_hash": verdict.policy_hash,
+        "decision_context_sha256": None,
+        "provenance_sha256": content_hash(plain_object(approval.provenance)),
+        "requested_sizing_basis": "RISK_FRACTION",
+        "requested_sizing_value": "0.00015",
+        "requested_risk_fraction": "0.00015",
+        "approved_risk_fraction": plain_object(verdict)["max_loss_fraction"],
+        "multiplier_chain": None,
+        "m_learn": None,
+        "kelly_phase": None,
+        "kelly_state_ref": None,
+        "missing": [
+            "MULTIPLIER_CHAIN_NOT_RECORDED",
+            "M_LEARN_NOT_RECORDED",
+            "KELLY_PHASE_NOT_RECORDED",
+            "KELLY_STATE_REF_NOT_RECORDED",
+            "DECISION_CONTEXT_NOT_RECORDED",
+        ],
+    }
+    projected = project_entry(intent, verdict, approval, risk_record=record)
+    assert projected.canonical_bytes() == canonical_bytes(expected)
+    assert "used_risk_trace" not in projected.model_dump(mode="json")

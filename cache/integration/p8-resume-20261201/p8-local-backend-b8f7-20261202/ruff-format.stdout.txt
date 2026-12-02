@@ -1,0 +1,41 @@
+unformatted: File would be reformatted
+   --> src\trader_harness\supervisor\invocation.py:272:16
+    |
+271 |         if local_backend is not None:
+    -             if type(local_backend) is not OwnedLocalBackend or native.provider_id is not ProviderId.OLLAMA:
+272 +             if (
+273 +                 type(local_backend) is not OwnedLocalBackend
+274 +                 or native.provider_id is not ProviderId.OLLAMA
+275 +             ):
+276 |                 raise InvocationSessionError("local backend provider refused")
+--------------------------------------------------------------------------------
+417 |             if self._local_backend is None or type(request) is not BrainCallRequest:
+    -                 await self._refuse(invocation, BrainReason.DISABLED, "local_backend_unavailable", started)
+418 +                 await self._refuse(
+419 +                     invocation, BrainReason.DISABLED, "local_backend_unavailable", started
+420 +                 )
+421 |                 return
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\brain\test_local_backend.py:20:51
+   |
+19 | from trader_harness.providers.local.backend import OwnedLocalBackend, _call_result
+   - from trader_harness.providers.local.ollama import LocalFailure, LocalLimits, LocalReply, OllamaAdapter
+20 + from trader_harness.providers.local.ollama import (
+21 +     LocalFailure,
+22 +     LocalLimits,
+23 +     LocalReply,
+24 +     OllamaAdapter,
+25 + )
+26 |
+--------------------------------------------------------------------------------
+93 | ) -> None:
+   -     result = _call_result(_request(), _hello(), LocalFailure(reason, "unit_failure"), (1, 2), (3, 4))
+94 +     result = _call_result(
+95 +         _request(), _hello(), LocalFailure(reason, "unit_failure"), (1, 2), (3, 4)
+96 +     )
+97 |     assert result.outcome is CallOutcome.ABSTAIN
+   |
+
+2 files would be reformatted, 3 files already formatted

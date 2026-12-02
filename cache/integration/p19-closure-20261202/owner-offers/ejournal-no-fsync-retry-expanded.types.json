@@ -1,0 +1,54 @@
+{
+  "checks": [
+    {
+      "path": "src/trader/execution/ejournal.py",
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": "",
+      "scope": "mypy command text as __main__; dependencies from current source, not an official full pre-gate"
+    },
+    {
+      "path": "tests/unit/execution/test_ejournal.py",
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": "",
+      "scope": "mypy command text as __main__; dependencies from current source, not an official full pre-gate"
+    }
+  ],
+  "derived_config_note": "Exact original mypy/pydantic options, replacing only default file target selection with command-text target and absolute source/cache paths.",
+  "previous_attempt": {
+    "checks": [
+      {
+        "path": "src/trader/execution/ejournal.py",
+        "exit": 0,
+        "stdout": "Success: no issues found in 1 source file\n",
+        "stderr": "",
+        "scope": "mypy command text as __main__; dependencies from current source, not an official full pre-gate"
+      },
+      {
+        "path": "tests/unit/execution/test_ejournal.py",
+        "exit": 0,
+        "stdout": "Success: no issues found in 1 source file\n",
+        "stderr": "",
+        "scope": "mypy command text as __main__; dependencies from current source, not an official full pre-gate"
+      }
+    ],
+    "derived_config_note": "Exact original mypy/pydantic options, replacing only default file target selection with command-text target and absolute source/cache paths.",
+    "previous_attempt": [
+      {
+        "path": "src/trader/execution/ejournal.py",
+        "exit": 2,
+        "stdout": "",
+        "stderr": "usage: mypy [-h] [-v] [-V] [more options; see below]\n            [-m MODULE] [-p PACKAGE] [-c PROGRAM_TEXT] [files ...]\nmypy: error: May only specify one of: module/package, files, or command.\n",
+        "scope": "mypy command text as __main__; dependencies from current source, not an official full pre-gate"
+      },
+      {
+        "path": "tests/unit/execution/test_ejournal.py",
+        "exit": 2,
+        "stdout": "",
+        "stderr": "usage: mypy [-h] [-v] [-V] [more options; see below]\n            [-m MODULE] [-p PACKAGE] [-c PROGRAM_TEXT] [files ...]\nmypy: error: May only specify one of: module/package, files, or command.\n",
+        "scope": "mypy command text as __main__; dependencies from current source, not an official full pre-gate"
+      }
+    ]
+  }
+}

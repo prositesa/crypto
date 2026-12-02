@@ -1,0 +1,31 @@
+{
+  "schema": "p9-native-charter-integrated-independent-source-review.v1",
+  "review": "CLOSED0",
+  "reviewer": "official_path",
+  "reviewed_source": {
+    "receiver": "ffcc81aa86440a8751a5852fe5de5e4670a42e75",
+    "donor": "42b48d359f6abe1a56161b8df9216d15efd1e907",
+    "candidate_patch_sha256": "40e9fe15a0b95baf8928babd69313736e6354c55a99f86b179cd5ad4093c6ade",
+    "candidate_manifest_sha256": "08ec2419356df5241371531c1ea1a24c992945e35c23ac31778429dac3318e89",
+    "checked_candidate_paths": 46,
+    "matched_candidate_raw_sha256_and_size": 46,
+    "predecessor_patch_sha256": "13a7eae16192d4eb3216a5f60590bc06da5be8624f3b2a4ab0de31944217a233"
+  },
+  "resolved_findings": [
+    "Listener startup and steady-state retirement now preserve original errors and require bounded accept, pending hello and live-worker quiescence before retiring the listener owner. Stop fences new registrations. Shared run resources and the outer bootstrap intake are retained when physical listener retirement is unconfirmed.",
+    "The actual existing ledger reopened by normal serve is compared with the bound genesis before any run, journal, consent or Guard mutation. A refused unopened run writes no stop row.",
+    "The protected publication emits the current P9 accepted policy.v3 data. Independent reconstruction matched all 312 bytes and SHA256 9a3e0cde4071d2bfb9d8cf4ae2b0469b77fd7c22ab009aad0ede779cf0598aa1. No stream.session capability is advertised.",
+    "The image verifier adds exactly the corresponding source, COPY, generated release input and report hash rows. Its paired fixtures cover missing generated inputs and measurements, and independently compare generated archive contents and release digests. The existing guards remain in force."
+  ],
+  "closure": [
+    "The explicit init path seeds the original authenticated vault's ledger with the IMAGE-bound Charter and attestation schema. Normal startup uses held Root metadata, authenticated existing state and a verified same-run ledger.",
+    "The actual owned Root activation reaches its durable STATE confirmation first. The admitted Root FD route closes all three received descriptors before completing the current-slot Charter publication. Core digest and native raw Charter reads share that one owner and recheck current slot identity.",
+    "The Core reader quartet, runtime, budget, record V4 and native request/digest comparator paths, private RootPolicy and protected publisher are outside the patch. Independently matched 16 protected supervisor and Image AST definitions, including UIDs, ServiceSpec and the native role owner."
+  ],
+  "operational_status": "HELD",
+  "pending": [
+    "Merge the exact approved SafeBox file rows with P9's current FINAL manifest before release building.",
+    "Measure the original four activation timing values. All four values remain None in these exact bytes.",
+    "Adopt and qualify the current exact source under the owning workflow. No image build, Linux, native boot, provider, phase or deployment evidence was produced by this review."
+  ]
+}

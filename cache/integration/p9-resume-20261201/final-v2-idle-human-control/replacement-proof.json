@@ -1,0 +1,26 @@
+{
+  "base": "73fedba789688b6728d5266ed07f2490bd0f4271",
+  "path": "tests\\unit\\brain\\test_final_v2_production.py",
+  "bytes": 25590,
+  "raw_sha256": "d27f909811fd5f2f2e608430d587f0e8770b84d182d8b3d65b20f20d99d8bdf2",
+  "changed_test": {
+    "old": "test_human_ensemble_and_drift_change_during_forecast_keeps_debit_and_holds_handoff",
+    "new": "test_human_drift_write_in_idle_restart_window_keeps_original_cycle_and_holds_handoff",
+    "reason": "SAME review corrected invalid pending-H requirement; CONFIGURATION_CALLS_BUSY preserved"
+  },
+  "other_declarations_ast_unchanged": {
+    "final_v2_answer": true,
+    "ActualFinal": true,
+    "ActualRun": true,
+    "drive": true,
+    "actual_decision": true,
+    "test_production_one_final_preserves_actual_v2_payload_and_reopens": true,
+    "test_wrong_book_or_schema_or_secret_is_absence_and_never_a_vote": true,
+    "test_standalone_finished_cycle_without_original_human_capture_holds_without_recall": true,
+    "test_original_book_optional_legacy_bytes_and_closed_nonlive_codec": true
+  },
+  "other_cases_unchanged": 7,
+  "declared_cases": 8,
+  "compile": "PASS",
+  "source_diff": []
+}

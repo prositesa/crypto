@@ -47,13 +47,10 @@ side when ``debate_dedupe_s`` is 0) is recorded as SKIP ``EPISODE_TAKEN``, a rea
 ``brain_ensemble.SkipReason`` for this owner: never a second CANDIDATE of the same episode, which
 would make the runtime refuse the first one too.
 
-EPISODE_TAKEN WIDENS A DURABLE DOMAIN. It is a new value of the closed ``skip_reason`` of the
-durable CANDIDATE/version1 record, with no reader revision: a reader from before it refuses such
-a CANDIDATE line as BAD_RECORD (``brain_records.read_entry``), so its ``BrainJournal`` latches
-JOURNAL_BROKEN on restore, and ``RECORD_READER_REVISION`` 6 and ``record_capability_sha256`` name
-readers by kind/version pairs only. BLOCKING: no release may compose ``CandidateBook`` into a
-deployed runtime until a reader-revision bump covering this value lands (the proposed hunk for
-``brain_records.py``: docs/evidence/phase-9/candidate-skip-reason-reader-hunk.md).
+EPISODE_TAKEN is part of the closed durable CANDIDATE/version1 vocabulary. It was included in
+reader revision9 and is preserved in the current explicit revision10 union. An older reader that
+does not recognize the value still refuses that history; the production composition does not
+downgrade the reader or rewrite the journal.
 
 REPLAY (idempotent). The CANDIDATE records already journaled for the cycle must be exactly the
 recomputation (every byte but ``at_utc_ns``), one per pool, after the finish and after their
@@ -104,6 +101,7 @@ from trader_domain.brain_records import (
     CycleFinishedRecord,
     CycleStartedRecord,
     CycleStartedRecordV2,
+    CycleStartedRecordV3,
     GateVerdict,
     JournalEntry,
 )
@@ -333,10 +331,12 @@ def debate_history(entries: Sequence[JournalEntry], *, before_ms: int) -> tuple[
         CandidateRefusedError: a CANDIDATE has not exactly one START of its cycle, journaled
             before it with the same pack (CANDIDATE_HISTORY_REFUSED).
     """
-    starts: dict[str, list[tuple[int, CycleStartedRecord | CycleStartedRecordV2]]] = {}
+    starts: dict[
+        str, list[tuple[int, CycleStartedRecord | CycleStartedRecordV2 | CycleStartedRecordV3]]
+    ] = {}
     for index, entry in enumerate(entries):
         record = entry.record
-        if isinstance(record, (CycleStartedRecord, CycleStartedRecordV2)):
+        if isinstance(record, (CycleStartedRecord, CycleStartedRecordV2, CycleStartedRecordV3)):
             starts.setdefault(record.cycle_id, []).append((index, record))
     found: list[DebateStart] = []
     for index, entry in enumerate(entries):
@@ -382,7 +382,7 @@ def _late_gating(entries: tuple[JournalEntry, ...], cycle: _Cycle) -> bool:
         record = entry.record
         if isinstance(record, CandidateRecord):
             gated.add(record.cycle_id)
-        elif isinstance(record, (CycleStartedRecord, CycleStartedRecordV2)):
+        elif isinstance(record, (CycleStartedRecord, CycleStartedRecordV2, CycleStartedRecordV3)):
             boundaries[record.cycle_id] = record.boundary_exch_ms
     if cycle.start.cycle_id in gated:
         return False
@@ -541,11 +541,16 @@ class CandidateBook:
         self.last_refusal = refused[-1] if refused else None
         return runs
 
-    def persist(self, cycle_id: str) -> CandidateRun:
+    def persist(self, cycle_id: str, *, policy: EnsemblePolicy | None = None) -> CandidateRun:
         """Append the missing CANDIDATE/SKIP records of the finished cycle ``cycle_id``."""
         try:
             entries = self.journal.replay()
-            plan = candidate_plan(entries, cycle_id, load_pack=self._load, policy=self._policy)
+            plan = candidate_plan(
+                entries,
+                cycle_id,
+                load_pack=self._load,
+                policy=self._policy if policy is None else policy,
+            )
             pending = () if plan.complete else plan.pending(at_utc_ns=self._now(plan))
             # Every new record is validated BEFORE the first append.
             hashes = self._publish(plan, pending)

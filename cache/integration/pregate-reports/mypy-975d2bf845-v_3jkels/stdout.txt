@@ -1,0 +1,6 @@
+src\trader\obs\byte_sweep.py:522: error: Value of type variable "_SupportsCloseT" of "closing" cannot be "Iterator[tuple[str, list[str], list[str], int]]"  [type-var]
+tests\security\test_log_sink.py:352: error: Statement is unreachable  [unreachable]
+tests\security\test_byte_sweep.py:713: error: Value of type variable "_SupportsCloseT" of "closing" cannot be "Iterator[tuple[str, list[str], list[str], int]]"  [type-var]
+tests\security\test_archive_sweep.py:1022: error: Argument 1 to "read" of "_BufferedIOBase" has incompatible type "SupportsIndex"; expected "int | None"  [arg-type]
+tests\security\test_archive_sweep.py:1495: error: Redundant cast to "int"  [redundant-cast]
+Found 5 errors in 4 files (checked 27 source files)

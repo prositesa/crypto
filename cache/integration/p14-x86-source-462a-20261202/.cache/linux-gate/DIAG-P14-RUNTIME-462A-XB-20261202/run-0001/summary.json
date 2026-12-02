@@ -1,0 +1,158 @@
+{
+ "label": "DIAG-P14-RUNTIME-462A-XB-20261202",
+ "head": "462a5050f0966baa0729d65650ab0591c6947a79",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/learn/runtime/test_autopsy_native.py::test_actual_checkpoints_order_the_passes_when_observed_utc_is_equal_or_moves_back[0-0]",
+  "failed: tests/unit/learn/runtime/test_autopsy_native.py::test_actual_checkpoints_order_the_passes_when_observed_utc_is_equal_or_moves_back[0--1]",
+  "failed: tests/unit/learn/runtime/test_autopsy_native.py::test_actual_checkpoints_order_the_passes_when_observed_utc_is_equal_or_moves_back[-1-0]",
+  "failed: tests/unit/learn/runtime/test_autopsy_native.py::test_actual_checkpoints_order_the_passes_when_observed_utc_is_equal_or_moves_back[-1--1]",
+  "failed: tests/unit/learn/runtime/test_gate_runtime.py::test_probation_exit_is_durable_after_code_computes_the_alarm_and_both_floors",
+  "failed: tests/unit/learn/runtime/test_gate_runtime.py::test_a_measured_hard_rollback_survives_another_missing_fact",
+  "failed: tests/unit/learn/runtime/test_gate_runtime.py::test_clear_or_partial_monitor_cannot_acknowledge_an_unapplied_hard_rollback[False]",
+  "failed: tests/unit/learn/runtime/test_gate_runtime.py::test_clear_or_partial_monitor_cannot_acknowledge_an_unapplied_hard_rollback[True]",
+  "failed: tests/unit/learn/runtime/test_gate_runtime.py::test_live_admission_retry_keeps_the_original_passed_paper_verdict_and_book",
+  "failed: tests/unit/learn/runtime/test_gate_runtime.py::test_cost_raise_without_execution_rollback_targets_stays_pending_after_clear"
+ ],
+ "started_utc": "2026-12-02T16:25:24.154865+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 180856,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 76.9,
+   "tail": "{\"files\": 2841, \"directories\": 214, \"skipped\": 0}",
+   "files": 2841,
+   "directories": 214,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 42.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 10,
+     "passed": 280
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/learn/runtime/test_autopsy_native.py::test_actual_checkpoints_order_the_passes_when_observed_utc_is_equal_or_moves_back[0-0]",
+      "kind": "failed",
+      "fingerprint": "2ccd7fa5cf0f7b770ab6141d9cb5bab8f7303482ff1a11fd128f4afe27167408",
+      "lines": [
+       "E   trader.store.repos.base.RepositoryError: PAPER_RESULT_ORIGINAL_STARTUP_CENSUS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_autopsy_native.py::test_actual_checkpoints_order_the_passes_when_observed_utc_is_equal_or_moves_back[0--1]",
+      "kind": "failed",
+      "fingerprint": "2ccd7fa5cf0f7b770ab6141d9cb5bab8f7303482ff1a11fd128f4afe27167408",
+      "lines": [
+       "E   trader.store.repos.base.RepositoryError: PAPER_RESULT_ORIGINAL_STARTUP_CENSUS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_autopsy_native.py::test_actual_checkpoints_order_the_passes_when_observed_utc_is_equal_or_moves_back[-1-0]",
+      "kind": "failed",
+      "fingerprint": "2ccd7fa5cf0f7b770ab6141d9cb5bab8f7303482ff1a11fd128f4afe27167408",
+      "lines": [
+       "E   trader.store.repos.base.RepositoryError: PAPER_RESULT_ORIGINAL_STARTUP_CENSUS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_autopsy_native.py::test_actual_checkpoints_order_the_passes_when_observed_utc_is_equal_or_moves_back[-1--1]",
+      "kind": "failed",
+      "fingerprint": "2ccd7fa5cf0f7b770ab6141d9cb5bab8f7303482ff1a11fd128f4afe27167408",
+      "lines": [
+       "E   trader.store.repos.base.RepositoryError: PAPER_RESULT_ORIGINAL_STARTUP_CENSUS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_gate_runtime.py::test_probation_exit_is_durable_after_code_computes_the_alarm_and_both_floors",
+      "kind": "failed",
+      "fingerprint": "1e0d0d7e159068bff72bff243ab9f87bc1629055f3029a5787ed965cac434499",
+      "lines": [
+       "E   AssertionError: assert <Stage.S2_PAPER: 'S2'> is <Stage.S3_PROBATION: 'S3'>",
+       "E    +  where <Stage.S2_PAPER: 'S2'> = StageState(prereg_hash='311c547d46cbe7b084e811eb251b8d95191a494ad11746e62aada626d1bbfc1f', policy_hash='ba9dd30f64002ed1b0104eeb1da1a0850a9f7ac27cc4f7f705c5dad0c47f2758', variant_ref='rv_11111111111111111111111111', stage=<Stage.S2_PAPER: 'S2'>, m_state=None, entered_ns=8985600000000120, window_end_ns=8985600000000119, evidence_digests=('edd2a6dda761ef41ef2f6",
+       "E    +    where StageState(prereg_hash='311c547d46cbe7b084e811eb251b8d95191a494ad11746e62aada626d1bbfc1f', policy_hash='ba9dd30f64002ed1b0104eeb1da1a0850a9f7ac27cc4f7f705c5dad0c47f2758', variant_ref='rv_11111111111111111111111111', stage=<Stage.S2_PAPER: 'S2'>, m_state=None, entered_ns=8985600000000120, window_end_ns=8985600000000119, evidence_digests=('edd2a6dda761ef41ef2f64acc5b4e6c2e9430ed414cc",
+       "E    +      where GateRun(schema_version=1, run_id='b185d8e56d4a938a5481bcea7a45657c13a0f1bf84e96d321a635765019e3dee', proposal_id='prp_00000000000000000000000000', before_hash='efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef', entry=QueueEntry(proposal_id='prp_00000000000000000000000000', source=<ProposalSource.WEEKLY_SCHEDULE: 'WEEKLY_SCHEDULE'>, source_ref='weekly-original', pr",
+       "E    +  and   <Stage.S3_PROBATION: 'S3'> = Stage.S3_PROBATION"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_gate_runtime.py::test_a_measured_hard_rollback_survives_another_missing_fact",
+      "kind": "failed",
+      "fingerprint": "1e0d0d7e159068bff72bff243ab9f87bc1629055f3029a5787ed965cac434499",
+      "lines": [
+       "E   AssertionError: assert <Stage.S2_PAPER: 'S2'> is <Stage.S3_PROBATION: 'S3'>",
+       "E    +  where <Stage.S2_PAPER: 'S2'> = StageState(prereg_hash='311c547d46cbe7b084e811eb251b8d95191a494ad11746e62aada626d1bbfc1f', policy_hash='ba9dd30f64002ed1b0104eeb1da1a0850a9f7ac27cc4f7f705c5dad0c47f2758', variant_ref='rv_11111111111111111111111111', stage=<Stage.S2_PAPER: 'S2'>, m_state=None, entered_ns=8985600000000120, window_end_ns=8985600000000119, evidence_digests=('edd2a6dda761ef41ef2f6",
+       "E    +    where StageState(prereg_hash='311c547d46cbe7b084e811eb251b8d95191a494ad11746e62aada626d1bbfc1f', policy_hash='ba9dd30f64002ed1b0104eeb1da1a0850a9f7ac27cc4f7f705c5dad0c47f2758', variant_ref='rv_11111111111111111111111111', stage=<Stage.S2_PAPER: 'S2'>, m_state=None, entered_ns=8985600000000120, window_end_ns=8985600000000119, evidence_digests=('edd2a6dda761ef41ef2f64acc5b4e6c2e9430ed414cc",
+       "E    +      where GateRun(schema_version=1, run_id='b185d8e56d4a938a5481bcea7a45657c13a0f1bf84e96d321a635765019e3dee', proposal_id='prp_00000000000000000000000000', before_hash='efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef', entry=QueueEntry(proposal_id='prp_00000000000000000000000000', source=<ProposalSource.WEEKLY_SCHEDULE: 'WEEKLY_SCHEDULE'>, source_ref='weekly-original', pr",
+       "E    +  and   <Stage.S3_PROBATION: 'S3'> = Stage.S3_PROBATION"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_gate_runtime.py::test_clear_or_partial_monitor_cannot_acknowledge_an_unapplied_hard_rollback[False]",
+      "kind": "failed",
+      "fingerprint": "1e0d0d7e159068bff72bff243ab9f87bc1629055f3029a5787ed965cac434499",
+      "lines": [
+       "E   AssertionError: assert <Stage.S2_PAPER: 'S2'> is <Stage.S3_PROBATION: 'S3'>",
+       "E    +  where <Stage.S2_PAPER: 'S2'> = StageState(prereg_hash='311c547d46cbe7b084e811eb251b8d95191a494ad11746e62aada626d1bbfc1f', policy_hash='ba9dd30f64002ed1b0104eeb1da1a0850a9f7ac27cc4f7f705c5dad0c47f2758', variant_ref='rv_11111111111111111111111111', stage=<Stage.S2_PAPER: 'S2'>, m_state=None, entered_ns=8985600000000120, window_end_ns=8985600000000119, evidence_digests=('edd2a6dda761ef41ef2f6",
+       "E    +    where StageState(prereg_hash='311c547d46cbe7b084e811eb251b8d95191a494ad11746e62aada626d1bbfc1f', policy_hash='ba9dd30f64002ed1b0104eeb1da1a0850a9f7ac27cc4f7f705c5dad0c47f2758', variant_ref='rv_11111111111111111111111111', stage=<Stage.S2_PAPER: 'S2'>, m_state=None, entered_ns=8985600000000120, window_end_ns=8985600000000119, evidence_digests=('edd2a6dda761ef41ef2f64acc5b4e6c2e9430ed414cc",
+       "E    +      where GateRun(schema_version=1, run_id='b185d8e56d4a938a5481bcea7a45657c13a0f1bf84e96d321a635765019e3dee', proposal_id='prp_00000000000000000000000000', before_hash='efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef', entry=QueueEntry(proposal_id='prp_00000000000000000000000000', source=<ProposalSource.WEEKLY_SCHEDULE: 'WEEKLY_SCHEDULE'>, source_ref='weekly-original', pr",
+       "E    +  and   <Stage.S3_PROBATION: 'S3'> = Stage.S3_PROBATION"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_gate_runtime.py::test_clear_or_partial_monitor_cannot_acknowledge_an_unapplied_hard_rollback[True]",
+      "kind": "failed",
+      "fingerprint": "1e0d0d7e159068bff72bff243ab9f87bc1629055f3029a5787ed965cac434499",
+      "lines": [
+       "E   AssertionError: assert <Stage.S2_PAPER: 'S2'> is <Stage.S3_PROBATION: 'S3'>",
+       "E    +  where <Stage.S2_PAPER: 'S2'> = StageState(prereg_hash='311c547d46cbe7b084e811eb251b8d95191a494ad11746e62aada626d1bbfc1f', policy_hash='ba9dd30f64002ed1b0104eeb1da1a0850a9f7ac27cc4f7f705c5dad0c47f2758', variant_ref='rv_11111111111111111111111111', stage=<Stage.S2_PAPER: 'S2'>, m_state=None, entered_ns=8985600000000120, window_end_ns=8985600000000119, evidence_digests=('edd2a6dda761ef41ef2f6",
+       "E    +    where StageState(prereg_hash='311c547d46cbe7b084e811eb251b8d95191a494ad11746e62aada626d1bbfc1f', policy_hash='ba9dd30f64002ed1b0104eeb1da1a0850a9f7ac27cc4f7f705c5dad0c47f2758', variant_ref='rv_11111111111111111111111111', stage=<Stage.S2_PAPER: 'S2'>, m_state=None, entered_ns=8985600000000120, window_end_ns=8985600000000119, evidence_digests=('edd2a6dda761ef41ef2f64acc5b4e6c2e9430ed414cc",
+       "E    +      where GateRun(schema_version=1, run_id='b185d8e56d4a938a5481bcea7a45657c13a0f1bf84e96d321a635765019e3dee', proposal_id='prp_00000000000000000000000000', before_hash='efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef', entry=QueueEntry(proposal_id='prp_00000000000000000000000000', source=<ProposalSource.WEEKLY_SCHEDULE: 'WEEKLY_SCHEDULE'>, source_ref='weekly-original', pr",
+       "E    +  and   <Stage.S3_PROBATION: 'S3'> = Stage.S3_PROBATION"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_gate_runtime.py::test_live_admission_retry_keeps_the_original_passed_paper_verdict_and_book",
+      "kind": "failed",
+      "fingerprint": "103164dc0926f52915a19d76d40926ad63f952e098b2d056d486232f1e6e0f61",
+      "lines": [
+       "E   AssertionError: assert <Stage.S2_PAPER: 'S2'> is <Stage.S3_PROBATION: 'S3'>",
+       "E    +  where <Stage.S2_PAPER: 'S2'> = StageState(prereg_hash='dee5cd1a763c62329bb30ad7bd52c5b6d630eb1dadad4b1d8103d4467d8b0276', policy_hash='ba9dd30f64002ed1b0104eeb1da1a0850a9f7ac27cc4f7f705c5dad0c47f2758', variant_ref='rv_11111111111111111111111111', stage=<Stage.S2_PAPER: 'S2'>, m_state=None, entered_ns=8985600000000120, window_end_ns=8985600000000119, evidence_digests=('3075a2f61894d83b3af95",
+       "E    +    where StageState(prereg_hash='dee5cd1a763c62329bb30ad7bd52c5b6d630eb1dadad4b1d8103d4467d8b0276', policy_hash='ba9dd30f64002ed1b0104eeb1da1a0850a9f7ac27cc4f7f705c5dad0c47f2758', variant_ref='rv_11111111111111111111111111', stage=<Stage.S2_PAPER: 'S2'>, m_state=None, entered_ns=8985600000000120, window_end_ns=8985600000000119, evidence_digests=('3075a2f61894d83b3af95461a0755d8209aaf00e5940",
+       "E    +      where GateRun(schema_version=1, run_id='be61a61cf83966843e9fdf821116256487e7abd9b57c770a877e34e717739169', proposal_id='prp_00000000000000000000000000', before_hash='efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef', entry=QueueEntry(proposal_id='prp_00000000000000000000000000', source=<ProposalSource.WEEKLY_SCHEDULE: 'WEEKLY_SCHEDULE'>, source_ref='weekly-original', pr",
+       "E    +  and   <Stage.S3_PROBATION: 'S3'> = Stage.S3_PROBATION"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/runtime/test_gate_runtime.py::test_cost_raise_without_execution_rollback_targets_stays_pending_after_clear",
+      "kind": "failed",
+      "fingerprint": "1e0d0d7e159068bff72bff243ab9f87bc1629055f3029a5787ed965cac434499",
+      "lines": [
+       "E   AssertionError: assert <Stage.S2_PAPER: 'S2'> is <Stage.S3_PROBATION: 'S3'>",
+       "E    +  where <Stage.S2_PAPER: 'S2'> = StageState(prereg_hash='311c547d46cbe7b084e811eb251b8d95191a494ad11746e62aada626d1bbfc1f', policy_hash='ba9dd30f64002ed1b0104eeb1da1a0850a9f7ac27cc4f7f705c5dad0c47f2758', variant_ref='rv_11111111111111111111111111', stage=<Stage.S2_PAPER: 'S2'>, m_state=None, entered_ns=8985600000000120, window_end_ns=8985600000000119, evidence_digests=('edd2a6dda761ef41ef2f6",
+       "E    +    where StageState(prereg_hash='311c547d46cbe7b084e811eb251b8d95191a494ad11746e62aada626d1bbfc1f', policy_hash='ba9dd30f64002ed1b0104eeb1da1a0850a9f7ac27cc4f7f705c5dad0c47f2758', variant_ref='rv_11111111111111111111111111', stage=<Stage.S2_PAPER: 'S2'>, m_state=None, entered_ns=8985600000000120, window_end_ns=8985600000000119, evidence_digests=('edd2a6dda761ef41ef2f64acc5b4e6c2e9430ed414cc",
+       "E    +      where GateRun(schema_version=1, run_id='b185d8e56d4a938a5481bcea7a45657c13a0f1bf84e96d321a635765019e3dee', proposal_id='prp_00000000000000000000000000', before_hash='efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef', entry=QueueEntry(proposal_id='prp_00000000000000000000000000', source=<ProposalSource.WEEKLY_SCHEDULE: 'WEEKLY_SCHEDULE'>, source_ref='weekly-original', pr",
+       "E    +  and   <Stage.S3_PROBATION: 'S3'> = Stage.S3_PROBATION"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

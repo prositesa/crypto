@@ -262,6 +262,7 @@ class BrainRunner:
                 "account_metadata:refused",
             ),
             PreSpawnCode.PROFILE_HELD: (BrainReason.DISABLED, "profile_held"),
+            PreSpawnCode.SPAWN_FAILED: (BrainReason.SPAWN_FAILED, "spawn_failed"),
             PreSpawnCode.SLOT_BUSY: (BrainReason.SLOT_BUSY, "attestd_slot_busy"),
             PreSpawnCode.PROMPT_TOO_LARGE: (
                 BrainReason.PROMPT_TOO_LARGE,

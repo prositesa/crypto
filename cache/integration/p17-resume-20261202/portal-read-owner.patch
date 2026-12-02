@@ -1,0 +1,110 @@
+# UNAPPLIED P17 V2 candle READ owner proposal; no runtime acceptance.
+# P6 source 9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d; original server SHA-256 9eafc6637c556457bd434f92c6cfa5fa076c19121538134b26ccb37d1116aee4.
+# V1 codecs/dispatch stay unchanged. V2 has native InstrumentKey text, no UID/reference/deadline input.
+# Compose PortalReadDispatcher(one CandleReadService(original Clock, exact original Universe bindings), request_wait_ns=owner_budget).
+# This is the concrete dispatcher implemented in trader.admin.api.portal_reads; no global instrument selection wrapper.
+# Source owners must provide original CandleStore/normalized DATA MarketRest/exchange clock and reference_symbol mappings.
+# MarketHub currently exposes no such public source binding; missing normalized adapters stay explicitly unavailable.
+# Single service across every client/venue retains global 120 subcap and bounded 256 namespaced LRU.
+# Native peer checked before bytes by existing _serve, before handler and after await here; V2 response/page identity revalidated.
+--- a/src/trader/sys/service/server.py
++++ b/src/trader/sys/service/server.py
+@@ -30,6 +30,7 @@
+ from trader_domain import admin_wire
+ from trader_domain import brain_adminwire as aw
+ from trader_domain import brain_wire as bw
++from trader_domain import portal_market_wire as pmw
+ from trader_domain import trade_display as td
+ from trader_domain.brain_catalog import ProviderId
+ from trader_domain.brain_records import SecurityEventKind
+@@ -116,6 +117,18 @@
+     async def handle(self, uid: int, request: admin_wire.AdminRequest) -> admin_wire.AdminReply: ...
+ 
+ 
++class PortalReadHandler(Protocol):
++    """The concrete PortalReadDispatcher over one original chart-read service.
++
++    V2 carries the native InstrumentKey; the owner supplies original source
++    bindings and one finite handler budget in that service's Clock domain.
++    """
++
++    async def handle_market_v2(
++        self, uid: int, request: pmw.MarketCandlesRequestV2
++    ) -> pmw.MarketCandlesResponseV2: ...
++
++
+ class PeerSocket(Protocol):
+     def getsockopt(self, level: int, optname: int, buflen: int) -> bytes: ...
+ 
+@@ -168,6 +181,7 @@
+         socket_gid: int,
+         allowed_uids: frozenset[int] = CORE_PEER_UIDS,
+         admin: AdminHandler | None = None,
++        portal_reads: PortalReadHandler | None = None,
+     ) -> None:
+         if not path.is_absolute() or path.name in {"", ".", ".."}:
+             raise ValueError("public endpoint must be an absolute public socket path")
+@@ -187,6 +201,7 @@
+         self._gid = socket_gid
+         self._allowed = allowed_uids
+         self._admin = admin
++        self._portal_reads = portal_reads
+         self._server: asyncio.Server | None = None
+         self._tasks: set[asyncio.Task[None]] = set()
+         self._writers: set[asyncio.StreamWriter] = set()
+@@ -498,7 +513,12 @@
+             try:
+                 request = decode_request(frame)
+             except WireError:
+-                admin = admin_wire.decode_request(frame)
++                try:
++                    admin = admin_wire.decode_request(frame)
++                except WireError:
++                    portal = pmw.decode_market_request(frame)
++                    await self._answer_portal_market(writer, identity, native, portal)
++                    return
+                 await self._answer_admin(writer, identity.uid, admin)
+                 return
+             request_id = request.request_id
+@@ -598,6 +618,41 @@
+         return HealthReply(
+             v=1, request_id=request_id, verb="health", health=self._health(), market=market
+         )
++
++    async def _answer_portal_market(
++        self,
++        writer: asyncio.StreamWriter,
++        identity: PeerIdentity,
++        native: PeerSocket,
++        request: pmw.MarketCandlesRequestV2,
++    ) -> None:
++        if peer_identity(native) != identity:
++            return
++        spec = admin_wire.PORTAL_VERB_SPECS[admin_wire.PortalVerb.MARKET_CANDLES]
++        refused: admin_wire.PortalRefusalCode | None = None
++        if identity.uid not in spec.peers:
++            refused = admin_wire.PortalRefusalCode.PEER_REFUSED
++        elif self._portal_reads is None:
++            refused = admin_wire.PortalRefusalCode.UNAVAILABLE
++        reply: pmw.MarketCandlesResponseV2
++        if refused is not None:
++            reply = pmw.MarketCandlesRefusedV2(
++                v=2, request_id=request.request_id, verb="refused", code=refused
++            )
++        else:
++            handler = self._portal_reads
++            if handler is None:
++                raise RuntimeError("portal read owner is unavailable")
++            reply = await handler.handle_market_v2(identity.uid, request)
++        # The narrow response union contains no done/authority/order response.
++        # A valid page from another native instrument is not this response.
++        pmw.validate_market_response(request, reply)
++        encoded = pmw.encode_market_reply(reply)
++        if peer_identity(native) != identity:
++            return
++        writer.write(encoded)
++        async with asyncio.timeout(WRITE_TIMEOUT_S):
++            await writer.drain()
+ 
+     async def _answer_admin(
+         self, writer: asyncio.StreamWriter, uid: int, request: admin_wire.AdminRequest

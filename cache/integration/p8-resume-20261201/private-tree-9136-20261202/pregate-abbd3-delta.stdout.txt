@@ -1,0 +1,8 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base 9136c5f572a4bbe6e75df2344861364e990bc5bf merge-base 9136c5f57, HEAD abbd3a1ec, 8 changed files (3 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-abbd3a1ec3-w3v3mq0b
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=abbd3a1ec3
+PREGATE RED:
+ - guard (lesson 6): tests/unit/scaffold/test_grok_private_tree_workflow_candidate_carrier.py:53 subprocess.run(timeout=...) with captured pipes waits forever when a grandchild holds them; use a bounded own-session runner

@@ -224,6 +224,8 @@ def compile_discussion_call(  # noqa: PLR0913, PLR0917 -- Existing DiscussionPre
     deadline_utc_ns: int,
     attempt: int,
     repair_message: str | None,
+    *,
+    book: RiskBook | None = None,
 ) -> CompiledBrainCall:
     """Compile the issued role's material while retaining the unchanged originals.
 
@@ -246,7 +248,18 @@ def compile_discussion_call(  # noqa: PLR0913, PLR0917 -- Existing DiscussionPre
     ):
         raise ValueError("PROMPT_DISCUSSION_BINDING_REFUSED")
     material_document = material.canonical()
-    schema = OutputSchemaId.DECISION if call.role is Role.FINAL else OutputSchemaId.ADVISOR
+    if book is not None and (
+        type(book) is not RiskBook or book not in (RiskBook.PAPER, RiskBook.SIMULATION)
+    ):
+        raise ValueError("non-LIVE discussion book required")
+    schema = (
+        (OutputSchemaId.DECISION if book is None else OutputSchemaId.ORDER_DECISION)
+        if call.role is Role.FINAL
+        else OutputSchemaId.ADVISOR
+    )
+    system = _system_text(call.role, schema)
+    if call.role is Role.FINAL and book is not None:
+        system += "\n\n" + order_decision_instruction(book)
     request = BrainCallRequest(
         request_id=request_id_of(
             episode.episode_id, call.role, call.provider, attempt, round_no=call.round_no
@@ -257,7 +270,7 @@ def compile_discussion_call(  # noqa: PLR0913, PLR0917 -- Existing DiscussionPre
         output_schema_id=schema.value,
         pack_sha256=captured_pack.content_sha256(),
         pack_ref=captured_pack.pack_ref,
-        system_text=_system_text(call.role, schema),
+        system_text=system,
         user_text=_user_text(pack_document, material_document, attempt, repair_message),
         model_id=route.model_id,
         account_id=route.account_id,

@@ -1,0 +1,13 @@
+src\trader_domain\lab_retune_ingest.py:530: error: "object" has no attribute "is_status_quo"  [attr-defined]
+src\trader_domain\lab_retune_ingest.py:530: error: "object" has no attribute "candidate_id"  [attr-defined]
+tests\unit\domain\test_lab_retune_jobs.py:135: error: Dict entry 0 has incompatible type "str": "TimeWindow"; expected "str": "str"  [dict-item]
+tests\unit\domain\test_lab_result_document.py:162: error: Argument "outcomes" to "for_inputs" of "BatchResultDocument" has incompatible type "list[LabModel]"; expected "tuple[TrialDelivery | FailedTrial, ...]"  [arg-type]
+tests\unit\domain\test_lab_result_document.py:162: error: Invalid "type: ignore" comment  [syntax]
+tests\unit\store\test_lab_result_document.py:140: error: Unsupported right operand type for in ("object")  [operator]
+tests\unit\learn\runtime\test_retune_intake.py:288: error: Non-overlapping identity check (left operand type: "StudyVerdict | None", right operand type: "PaperVerdict | None")  [comparison-overlap]
+tests\unit\learn\runtime\test_retune_intake.py:288: error: Non-overlapping identity check (left operand type: "PaperVerdict | None", right operand type: "AdmissionVerdict | None")  [comparison-overlap]
+tests\unit\learn\runtime\test_retune_intake.py:315: error: Incompatible return value type (got "dict[str, JsonValue]", expected "dict[str, object]")  [return-value]
+tests\unit\learn\runtime\test_retune_intake.py:315: note: "dict" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance
+tests\unit\learn\runtime\test_retune_intake.py:315: note: Consider using "Mapping" instead, which is covariant in the value type
+tests\unit\learn\test_retune_runtime.py:317: error: Too many positional arguments for "EvaluationFailure"  [call-arg]
+Found 10 errors in 6 files (checked 222 source files)

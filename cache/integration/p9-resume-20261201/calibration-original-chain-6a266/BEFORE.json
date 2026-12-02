@@ -1,0 +1,52 @@
+{
+  "schema": "p9.calibration-original-chain-before.v1",
+  "source_pin": "6a26640e8f7bc1405de4ebb129c506f2494ec02e",
+  "tree": "b57ea91e34b2b06bb6a64b5925cb221f0fbef16d",
+  "product_base": "6581880a9a951655067d2e26e5217cb10b2bae5a",
+  "unchanged_product_trees": {
+    "src": true,
+    "deploy": true,
+    "scripts": true
+  },
+  "path": "tests/unit/brain/test_calibration_original_chain.py",
+  "bytes": 11951,
+  "raw_sha256": "620f46bbe892f6517438ec24aa6a9d0f1b603064d515ef35e543c1446a2ce6c6",
+  "selectors": [
+    "tests/unit/brain/test_calibration_original_chain.py::test_original_labelled_forecast_audit_keeps_actual_start_plan_debit_call_refs",
+    "tests/unit/brain/test_calibration_original_chain.py::test_security_absence_and_legacy_producer_versions_remain_explicit_in_audit"
+  ],
+  "actual_fixture_closure": [
+    "tests/unit/service/test_brain_label_publication.py::labelled_world/mature -> originalHubREST/clock/OrdinaryLabelOwner",
+    "tests/unit/brain/test_original_timing_labels.py::timed_forecast_chain -> compiler/journal unitDATA, notnativeforecastproof",
+    "tests/unit/brain/test_hb1_actual_producers.py::world/forecast_cycle/native_answer -> actualRuntimeCall3/4overpublicsynthetictransportDATA",
+    "tests/unit/service/brain_status_fixture.py::owned_status_files -> actualprivateownedunitfiles",
+    "legacy_forecast localhelper -> actualun-timedBrainCycleEngine producesSTART1/2+CALL1withoutmanualentries"
+  ],
+  "model_contracts": [
+    "CohortAudit.source_refs identifies actualphysicalSTART3/plan3/debit3/Call3 positions",
+    "observation.cycle_refs/call_refs must identify genuineoriginalentries, nofalseMISSING",
+    "pack_variant_hashes isFULLcanonicalnativepackdumpSHA; Audit.packs.market_sha256 ismarketcontentSHA",
+    "V2labelavailable_ms uses originalactualsourcearrival, theoreticalready_ms staysseparate",
+    "V4 stays explicitrejectedattempt/ABSTAIN withnogeneratedprediction; healthyPactualpackcutdiffersscheduledboundary",
+    "TIMING_UNQUALIFIED/CLI_MAJOR_UNQUALIFIED/ROLE_VISIBLE_INPUT_UNQUALIFIED remainmetadata-only"
+  ],
+  "checks": {
+    "compile": "PASS",
+    "ruff_no_cache": "PASS",
+    "format_check": "PASS",
+    "strict_mypy_normal_no_incremental": {
+      "session": 67994,
+      "exit": 0,
+      "files": 1
+    }
+  },
+  "linux": "UNRUN; no helperpytest/runtime/native/SSH launched",
+  "review": "SAME Root integrated review only; BEFOREfirstcausalno productrepair",
+  "sync": {
+    "claim_session": 52652,
+    "claim_status": "LOCK_HELDexit1",
+    "final_session": 41937,
+    "final_status": "pendingatpacketcreation; preserveoriginal",
+    "cache_publication": "UNVERIFIED"
+  }
+}

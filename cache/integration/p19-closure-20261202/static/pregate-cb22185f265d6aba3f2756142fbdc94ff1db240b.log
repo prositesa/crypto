@@ -1,0 +1,12 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base 4530ef943ee340b6d1ed03e83da6e75f36038966 merge-base 4530ef943, HEAD cb22185f2, 30 changed files (28 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-cb22185f26-bi2fvqbx
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=cb22185f26
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - tests/unit/sys/power/test_power_start.py:1056: unpinned subject constant trader.sys.power.power_start.STOP_REASONS in fixture/row/oracle
+ - tests/unit/sys/power/test_power_start.py:1057: unpinned subject constant trader.sys.power.power_start.STOP_REASONS in fixture/row/oracle
+ - tests/unit/sys/power/test_power_start.py:1060: unpinned subject constant trader.sys.power.power_start.STOP_REASONS in fixture/row/oracle
+ - tests/unit/sys/power/test_power_start.py:1061: unpinned subject constant trader.sys.power.power_start.STOP_REASONS in fixture/row/oracle

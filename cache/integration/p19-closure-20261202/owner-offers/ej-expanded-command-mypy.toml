@@ -1,0 +1,25 @@
+[tool.mypy]
+python_version = "3.13"
+# The product is Linux only (2026-10-15): branches for other platforms are checked as unreachable.
+platform = "linux"
+strict = true
+plugins = ["pydantic.mypy"]
+explicit_package_bases = true
+mypy_path = "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-closure\\CRYPTO\\src"
+exclude = ["^_wf/", "^\\.cache/", "^\\.venv/", "^docs/"]
+warn_unreachable = true
+warn_return_any = true
+local_partial_types = true
+strict_equality = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool", "possibly-undefined"]
+show_error_codes = true
+pretty = false
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+# ---------------------------------------------------------------------------
+# pytest
+# ---------------------------------------------------------------------------

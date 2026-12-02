@@ -1,0 +1,142 @@
+{
+  "receiver": "ffcc81aa86440a8751a5852fe5de5e4670a42e75",
+  "candidate": "a89c23d8e59ab6446f485585a79a74b65c98ab0c",
+  "tree": "96bc33d3a8f002ad3748916eba7f19dc28aeede1",
+  "claim": "6967d56d0769946d1b502efa8b2a8b13fdb58aa0",
+  "branch": "codex/p9-current-owner-assembly-ffcc",
+  "same_integrated_reviewer": "Root-owned; no helper C0",
+  "proof": {
+    "product": {
+      "src/trader/sys/service/brain.py": {
+        "sha256": "33f4f763cabf305140c5cb270f58ef1b9b56c9eb5959ca88a3a34839d837bff0",
+        "bounded_by_content_donor": "6be3d094c530e776a42a4410418beb490d0292cc"
+      },
+      "src/trader/sys/service/server.py": {
+        "sha256": "3a7bd829d469180105b21905aa89869479fdae9d6ba8c441d5c985c2b1da353e",
+        "bounded_by_content_donor": "6be3d094c530e776a42a4410418beb490d0292cc"
+      }
+    },
+    "original_controls": {
+      "tests/unit/service/test_core_charter_app.py": {
+        "sha256": "11c48b990ce29ac325dd660600cd003d37319ccb8bde27fd07b8a9f49c85e7ad",
+        "source": "9534da489a210b408328f4f35a64aeda3dcf1c0e",
+        "execution": "UNRUN"
+      },
+      "tests/unit/service/test_brain_admission_close_failure.py": {
+        "sha256": "b240fb3d1a70b16e3dbdb0a80756844a87a725f9e5ed7b7c230f8655b496bb82",
+        "source": "4976b8c4ff8f33f582b6655fd3d06fb950e1c3dd",
+        "execution": "UNRUN"
+      },
+      "tests/unit/service/test_brain_admission_factory.py": {
+        "sha256": "1925e16a8116235a0ab125deaf9f4f1eb92b958210dfe13c8f4940578a9596e1",
+        "source": "6be3d094c530e776a42a4410418beb490d0292cc",
+        "execution": "UNRUN"
+      }
+    },
+    "existing_prerequisites": {
+      "src/trader/sys/service/brain_current_status.py": {
+        "unchanged_receiver": true,
+        "sha256": "16433e6e58c7d333e006925e3245c6aa2341ff5056f037e218cbb9f6d5c0293c"
+      },
+      "src/trader/sys/service/brain_canary.py": {
+        "unchanged_receiver": true,
+        "sha256": "42b1142e4b7035f84d67417e42221445efc9015822d86baa8ce3720df79c8e7e"
+      },
+      "src/trader/sys/service/brain_account_context.py": {
+        "unchanged_receiver": true,
+        "sha256": "88aca0b58e1a9e1271116678fea29d245149ac558b710fee5e6df6f6e5788303"
+      },
+      "src/trader/sys/service/brain_admin.py": {
+        "unchanged_receiver": true,
+        "sha256": "5aed34db5f08ab2d6c726cbe73a7cb15453209ecde0b73aa8b4925ba2ec14a50"
+      },
+      "src/trader/sys/service/brain_status_listener.py": {
+        "unchanged_receiver": true,
+        "sha256": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0"
+      },
+      "src/trader/sys/service/brain_status_current.py": {
+        "unchanged_receiver": true,
+        "sha256": "44fa50089cb9cb3949adad8754522ad1661593621cf4820c7e11e42b83ea8967"
+      },
+      "src/trader/sys/service/brain_installation_history.py": {
+        "unchanged_receiver": true,
+        "sha256": "8d09e50a02f2a1d99e89da45a8f5482711ada6749f950364d9f514ff12346e8e"
+      },
+      "src/trader/agent/brain/runtime.py": {
+        "unchanged_receiver": true,
+        "sha256": "f45eca83cb34d20a715dbfaf7d45be98f96a4cfacde62f2267c71b7f75fb248d"
+      },
+      "src/trader_domain/brain_wire.py": {
+        "unchanged_receiver": true,
+        "sha256": "f8479b253c3f7166e1e310453e967062199d5f11926e8502e036b4885223b8d3"
+      }
+    }
+  },
+  "static": [
+    "compile5",
+    "Ruff check5",
+    "Ruff format --check5",
+    "normal strict mypy5 PASS"
+  ],
+  "declared_controls": 9,
+  "runtime_execution": "UNRUN",
+  "qualification": false,
+  "native_authority": false,
+  "named_hunks": {
+    "src/trader/sys/service/brain.py": [
+      "import HumanCanaryOwner",
+      "BrainService.__init__ optional owners + original dependency checks",
+      "BrainService._bind_installation same factory helper",
+      "BrainService.start runtime then Current/Human then server",
+      "BrainService.close revoke admission before first await",
+      "BrainService._close_after_admission call same retained admission cleanup",
+      "NEW BrainService._close_admission_components retains original primary and secondary failures",
+      "NEW _bind_installation_owner exact original owner/server/history binding",
+      "NEW _bind_current_status exact original listener producer and history",
+      "production_brain original contexts recover_statuses; same invocation producer; Human/Current construction before same service; original installation retained"
+    ],
+    "src/trader/sys/service/server.py": [
+      "import CurrentStatusOwner",
+      "BrainServer.__init__ optional owner slot",
+      "NEW BrainServer.bind_current_status same runtime and original lifetime checks",
+      "BrainServer._application AccountStatusReportV2 to original Runtime handler",
+      "BrainServer._serve startup notification only after successful original HELLO echo"
+    ]
+  },
+  "actual_constructor_closure": [
+    "AccountContextPublisher(journal, clock, _CoreContextIdentityReader()); recover_logins/recover_statuses then original Runtime login/status binding",
+    "CoreInvocationProducer(journal, clock, publisher=contexts); same instance bound once into Runtime and HumanCanaryOwner",
+    "HumanCanaryOwner(runtime, settings_file, contexts, invocations); same BrainAdmin.bind_canary; start after Runtime, synchronous close before await",
+    "BrainStatusListener(runtime, contexts, timeout_ms=REQUEST_TIMEOUT_S*1000) supplies same producer",
+    "_bind_installation_owner(runtime, server, log) constructs original installation + NativeHistory once before CurrentStatusOwner",
+    "CurrentStatusOwner(server.runtime, files, contexts, listener.producer, history); same owner bound into Runtime, Server and BrainService",
+    "Server routes V2 report into existing account_current_status and notifies startup after HELLO echo; no new queue/parser",
+    "BrainService retained public close task closes Current before original installation/listener/runtime/files and preserves exact original errors"
+  ],
+  "receiver_join_boundary": "Root currently joins later Candidate and label initialization Future on brain.py; apply only named additive hunks to later receiver. bind_market/_market_events and other unlisted function ASTs are unchanged from ffcc. APP9534 leaf may already be present identically; do not replace with another variant.",
+  "excluded": [
+    "SafeBox leaf/Charter42b",
+    "Root receiver/index",
+    "Runtime/records/Admin/H15 changes",
+    "peer grants",
+    "native or protected profile reads"
+  ],
+  "sync": {
+    "initial85723": "LOCK_HELD",
+    "claim36076": "LOCK_HELD",
+    "policy": "preserve original lock; final normal attempt follows"
+  },
+  "direct_controls": [
+    "tests/unit/service/test_core_charter_app.py",
+    "tests/unit/service/test_brain_admission_close_failure.py",
+    "tests/unit/service/test_brain_admission_factory.py"
+  ],
+  "additional_existing_affected_controls": [
+    "tests/unit/service/test_brain_account_production.py",
+    "tests/unit/service/test_brain_status_current.py",
+    "tests/unit/service/test_brain_installation_factory.py",
+    "tests/unit/service/test_brain_installation_refresh.py",
+    "tests/unit/service/test_brain_close_errors.py",
+    "tests/unit/service/test_brain_daily_snapshots.py"
+  ]
+}

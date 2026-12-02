@@ -1,0 +1,96 @@
+{
+  "scope": "SUPPLEMENTAL LEGACY REGRESSION ONLY; not qualification or production",
+  "label": "venues-legacy-956880684144-20261125-batch-expectation-variant",
+  "producer_sha256": "956880684144cd7294a88d22c4cb163d503a843bbd702b3f637b7abdb6a8afc0",
+  "inputs": {
+    "venues.py": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\inputs\\okx-funding-batch-20261125\\deploy\\router\\venues.py",
+      "source_sha256": "956880684144cd7294a88d22c4cb163d503a843bbd702b3f637b7abdb6a8afc0",
+      "staged_sha256": "956880684144cd7294a88d22c4cb163d503a843bbd702b3f637b7abdb6a8afc0",
+      "bytes": 146564
+    },
+    "start-venues.sh": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\venues\\start-venues.sh",
+      "source_sha256": "685b46ca56df8166c77b7b4e7aa51bb86b8e14ab9219072994e1caa88e9cd7ac",
+      "staged_sha256": "685b46ca56df8166c77b7b4e7aa51bb86b8e14ab9219072994e1caa88e9cd7ac",
+      "bytes": 2622
+    },
+    "restart-venues.sh": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\venues\\restart-venues.sh",
+      "source_sha256": "34b8861e13d8b3a64563f6cb281fb19657a402e416d55ad8c9d6b2201c6f869f",
+      "staged_sha256": "34b8861e13d8b3a64563f6cb281fb19657a402e416d55ad8c9d6b2201c6f869f",
+      "bytes": 8551
+    },
+    "venues.enabled": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\venues\\venues.enabled",
+      "source_sha256": "9b7a7bd863194d84a583abb2ceebe5aea9835516e49296dc515b1bf3618f191c",
+      "staged_sha256": "9b7a7bd863194d84a583abb2ceebe5aea9835516e49296dc515b1bf3618f191c",
+      "bytes": 17
+    },
+    "tests/__init__.py": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\venues\\tests\\__init__.py",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "staged_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "tests/fakes.py": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\venues\\tests\\fakes.py",
+      "source_sha256": "1d53ca23dd459671761c0a900dda6a99be42622ce1c196ad861f8f8e29fc8202",
+      "staged_sha256": "1d53ca23dd459671761c0a900dda6a99be42622ce1c196ad861f8f8e29fc8202",
+      "bytes": 28359
+    },
+    "tests/test_bybit.py": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\venues\\tests\\test_bybit.py",
+      "source_sha256": "d1d0c43153cf10786847f5032bc9ccf6fcb2c83ad4005c34cc7e3d245ae75ac5",
+      "staged_sha256": "d1d0c43153cf10786847f5032bc9ccf6fcb2c83ad4005c34cc7e3d245ae75ac5",
+      "bytes": 19533
+    },
+    "tests/test_core.py": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\venues\\tests\\test_core.py",
+      "source_sha256": "76519737bed07bf01e0fe2e20bd67cbf2d4f93e50c1e2d4b5f2bb60877b57638",
+      "staged_sha256": "76519737bed07bf01e0fe2e20bd67cbf2d4f93e50c1e2d4b5f2bb60877b57638",
+      "bytes": 14195
+    },
+    "tests/test_kraken.py": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\venues\\tests\\test_kraken.py",
+      "source_sha256": "8933822407c4633432ef4cf82e6c7acbe746d3aeda40ac4d672d371f691fba6a",
+      "staged_sha256": "8933822407c4633432ef4cf82e6c7acbe746d3aeda40ac4d672d371f691fba6a",
+      "bytes": 62725
+    },
+    "tests/test_okx.py": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\venues\\tests\\test_okx.py",
+      "source_sha256": "c26fbb87f5468c49884f07e6abdf34704a892707e4a2665607924f0b882d8dcc",
+      "staged_sha256": "5944720d42e49ee57983a03f92dc8a75965d7190c494b13877c19d6cf78e99f4",
+      "bytes": 14805
+    },
+    "tests/test_restart_venues.py": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\venues\\tests\\test_restart_venues.py",
+      "source_sha256": "1823473bb392743a6f29beebbeff503c4b185fce0070f43bb86063fb9c908bfa",
+      "staged_sha256": "1823473bb392743a6f29beebbeff503c4b185fce0070f43bb86063fb9c908bfa",
+      "bytes": 13180
+    },
+    "tests/test_start_venues.py": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\venues\\tests\\test_start_venues.py",
+      "source_sha256": "8e4201f1075cc49d47a5a3ed7b01186472e42f8042bda435a71c3bfe73eb37aa",
+      "staged_sha256": "8e4201f1075cc49d47a5a3ed7b01186472e42f8042bda435a71c3bfe73eb37aa",
+      "bytes": 5129
+    }
+  },
+  "harness_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\sync-router\\docker_unittest.py",
+  "harness_sha256": "3e981bf8579a9b0cf212d443b7c4b6837041a86d3e07dc1d2126a8a47fe280c0",
+  "harness_image": "python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+  "image_id": "sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+  "image_os": "linux",
+  "image_arch": "amd64",
+  "runner_sha256": "29375500fcd4bec5f1ea81ec599f335a5e538a4df21c81fafdad4590627253bb",
+  "variant": {
+    "only_byte_replacement": {
+      "old": "self.assertEqual([len(p[\"instFamilyList\"].split(\",\")) for p in monthly], [10, 2])",
+      "new": "self.assertEqual([len(p[\"instFamilyList\"].split(\",\")) for p in monthly], [5, 5, 2])"
+    },
+    "original_test_sha256": "c26fbb87f5468c49884f07e6abdf34704a892707e4a2665607924f0b882d8dcc",
+    "variant_test_sha256": "5944720d42e49ee57983a03f92dc8a75965d7190c494b13877c19d6cf78e99f4",
+    "all_other_module_AST_and_bytes_held": true,
+    "original_result_not_relabelled": true
+  }
+}

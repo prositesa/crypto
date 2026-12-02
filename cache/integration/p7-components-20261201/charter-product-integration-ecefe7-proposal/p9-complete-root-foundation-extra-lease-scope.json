@@ -1,0 +1,512 @@
+{
+  "actual_chain": [
+    "Install public source/manifest/build in IMAGE, retain normal source version and locks.",
+    "Existing supervisor owns selected SafeBox activation, forwards the actual Root held metadata to exact native startup, claims and retires the same process/FDs.",
+    "Existing-only Ledger + real BoundState precedes actual same-store Charter/attest bytes and post-FD-close confirmation. Existing P9 Core4/NativeV4 stays unchanged."
+  ],
+  "additional_paths_and_hunks_needing_release": [
+    {
+      "actual_requirement": "Maintenance-only receiver must take the exact original metadata FD4/5/6 and actual BoundState route before normal boot. Hold original key FD3/UID and use same owned cleanup.",
+      "donor": {
+        "blob": "3f143d9d0314b7fbdb74cee01f15f6ba6f8489ce",
+        "bytes": 7043,
+        "sha256": "48c76216698c2914da166926e7de23ccfd54556891a1b52d257d0634a6cb49d5"
+      },
+      "donor_member_anchors": {
+        "_bound": [
+          77,
+          90
+        ],
+        "_close_owners": [
+          153,
+          165
+        ],
+        "_metadata_slots": [
+          44,
+          74
+        ],
+        "_native_process": [
+          93,
+          125
+        ],
+        "_start": [
+          128,
+          150
+        ],
+        "main": [
+          168,
+          204
+        ]
+      },
+      "path": "src/trader_safebox/bootstrap.py",
+      "receiver": {
+        "blob": "d097a419bf99a05fdc7ee55988f6a36d25842453",
+        "bytes": 2893,
+        "sha256": "9549589248d96b2d56c5f8142b9c955774f321d2d2c91b3191762db9d405a7f9"
+      }
+    },
+    {
+      "actual_requirement": "Direct missing actual held pinned metadata parser used by InitOwner. Preserve generic peer readers and constraints.",
+      "donor": {
+        "blob": "8a214a86018d4deb6167948b1a580b4c11401663",
+        "bytes": 19957,
+        "sha256": "b14a25db1f9f78c699a1636a43ae2caebb310d165078ee8751801bbf52ee1e19"
+      },
+      "donor_member_anchors": {
+        "parse_held_pins": [
+          270,
+          278
+        ]
+      },
+      "path": "src/trader_safebox/gate/peerauth.py",
+      "receiver": {
+        "blob": "c2dd353f559216dfef14e4269c2683080f5892d4",
+        "bytes": 19148,
+        "sha256": "6cf092f7e4fa00f03f5d60c9562a5c2224ab1018f530714f838e9d46e6056d11"
+      }
+    },
+    {
+      "actual_requirement": "Actual existing-only open, verified genesis row and fixed SBOX_INIT chain position at append/verify, plus bounded export reservation kind. Existing Charter kinds already present.",
+      "donor": {
+        "blob": "e316fc29f97b27aee6d410fed58d1944b94c41a9",
+        "bytes": 27596,
+        "sha256": "3b29c175348c1783de43a1561657e37b7543b97818c9eb5373bc68a204f910a0"
+      },
+      "donor_member_anchors": {
+        "Ledger.__init__": [
+          373,
+          400
+        ],
+        "Ledger.first_row": [
+          550,
+          585
+        ],
+        "LedgerKind.SBOX_EXPORT_RESERVED": [
+          117,
+          117
+        ],
+        "LedgerKind.SBOX_INIT": [
+          116,
+          116
+        ]
+      },
+      "path": "src/trader_safebox/ledger.py",
+      "receiver": {
+        "blob": "846d81974a46a22d9f9ecb456ae976ea4e3bc180",
+        "bytes": 22153,
+        "sha256": "77581af382992f9c49a090c26f93446ac83ba3134e996cc54f2ffb1587ac7ef7"
+      }
+    },
+    {
+      "actual_requirement": "Actual same-run listener identities, explicit native init/legacy import/TLS maintenance owner, and physical retirement guard before closing new shared stores. Both current stops do bounded joins without confirming liveness; hold unknown ownership, do not change timers or general gate.",
+      "donor": {
+        "blob": "812d3e354dfacdc17ff109ff2ea59a006b5624dd",
+        "bytes": 60145,
+        "sha256": "ecb599b602fc344315a05ff144ea07f59c694b8ab7cc36e111ca8e2e211ba9e4"
+      },
+      "donor_member_anchors": {
+        "Listener._accept_loop": [
+          1398,
+          1420
+        ],
+        "Listener._spawn": [
+          1443,
+          1449
+        ],
+        "Listener.local_health": [
+          1262,
+          1293
+        ],
+        "Listener.start_root_maintenance": [
+          1314,
+          1380
+        ],
+        "Listener.stop": [
+          1464,
+          1491
+        ]
+      },
+      "path": "src/trader_safebox/gate/server.py",
+      "receiver": {
+        "blob": "481c6bcb2c320c41400dd4c3ab5fc28362ea0522",
+        "bytes": 56001,
+        "sha256": "1ee8883554a6d219d9b9b519aee55bf84161efe1ccfeba544c53dd2e4fb1a821"
+      }
+    },
+    {
+      "actual_requirement": "Actual original vault-bound certificate issuer and public CA used by bootstrap_bound. Absent receiver.",
+      "donor": {
+        "blob": "26c19c4914f6c18f1cbeb3ea137bd66cc00c3930",
+        "bytes": 33204,
+        "sha256": "c99f4ad6043782aa092e494eef813dc1eb0e050750e7706b4e3e7915b9a41ad7"
+      },
+      "donor_member_anchors": {
+        "TlsCa": [
+          551,
+          771
+        ]
+      },
+      "path": "src/trader_safebox/vault/tls_ca.py",
+      "receiver": "ABSENT"
+    },
+    {
+      "actual_requirement": "Actual original authorized three-descriptor vault/tls.initialize owner needed by real local web setup. Absent receiver.",
+      "donor": {
+        "blob": "84edf7295b2f55b3e55a79cb12288d2bd9fba5d9",
+        "bytes": 4925,
+        "sha256": "8e146f5177757d8fc63940f5a4328a109bafbd19a5979815a5e8cfc18ffa30de"
+      },
+      "donor_member_anchors": {
+        "TlsInitOwner.handle": [
+          87,
+          125
+        ]
+      },
+      "path": "src/trader_safebox/vault/tls_owner.py",
+      "receiver": "ABSENT"
+    },
+    {
+      "actual_requirement": "Older actual constructor supports only ca,ledger,clock. Scoped owner issuer/outbox/public_ca and respective live effects needed for native local setup, preserving existing route/controls.",
+      "donor": {
+        "blob": "5ac84e7bee5e6372b36eb1617fa4e9dbbe1f8e1e",
+        "bytes": 12530,
+        "sha256": "8b4fdf8d60823b2e8eca4608c99f33710db8b52bbf554b4adfef9215b14428cd"
+      },
+      "donor_member_anchors": {
+        "PortalLeaf.__call__": [
+          216,
+          228
+        ],
+        "PortalLeaf.__init__": [
+          186,
+          206
+        ],
+        "PortalLeaf.due": [
+          289,
+          292
+        ]
+      },
+      "path": "src/trader_safebox/gate/portal.py",
+      "receiver": {
+        "blob": "6e0eea11d7f973a6d94a880f60e13b4649591d08",
+        "bytes": 7478,
+        "sha256": "a16112056f6442991b7bf683a74411e3b74d62bd6f1ed224c0e52d432a051edf"
+      }
+    },
+    {
+      "actual_requirement": "Exact Root explicit init sender, durable INIT/session metadata and held descriptor reap chain used by release open_init_metadata; preserve P9 V4 legacy import and unrelated data.",
+      "donor": {
+        "blob": "940f627b16eb75f5675a47071f519442efbcb9c9",
+        "bytes": 73292,
+        "sha256": "443161eba2c5ef0c5eb1baf27d858ab72a952ff22ee83f66104c6c8b11bc63b9"
+      },
+      "donor_member_anchors": {
+        "_basis_bytes": [
+          1292,
+          1308
+        ],
+        "_existing_directory": [
+          1333,
+          1345
+        ],
+        "_held_unchanged": [
+          1420,
+          1426
+        ],
+        "_hold": [
+          1429,
+          1437
+        ],
+        "_prepare_init": [
+          1440,
+          1512
+        ],
+        "_release_directory": [
+          375,
+          395
+        ],
+        "_state_mount": [
+          1348,
+          1378
+        ],
+        "open_init_metadata": [
+          1583,
+          1621
+        ],
+        "run_init": [
+          1515,
+          1580
+        ]
+      },
+      "path": "deploy/router/safebox_state.py",
+      "receiver": {
+        "blob": "95d481c981f97ebc3264c5b50ddd384aad1286d2",
+        "bytes": 40684,
+        "sha256": "91c6309067c3f94c9bc1952c961a7d2c15e5420ecaefbca158ebce8df0a5de3a"
+      }
+    },
+    {
+      "actual_requirement": "Absent original native local web setup validator and owned start/tick/close used by release process before normal confirmation.",
+      "donor": {
+        "blob": "04bb24bc3c0d082a4a4e09f8044dd0048cd6bd47",
+        "bytes": 29230,
+        "sha256": "2fce7f842fb56d0b5ae62d1f4391a3a0a313e3fe6b9b36b26879c4e619f61c82"
+      },
+      "donor_member_anchors": {
+        "TlsFiles": [
+          52,
+          57
+        ],
+        "WebOwner": [
+          464,
+          666
+        ],
+        "validate_setup": [
+          301,
+          332
+        ]
+      },
+      "path": "deploy/router/safebox_web.py",
+      "receiver": "ABSENT"
+    },
+    {
+      "actual_requirement": "Absent native local setup utility owning real TLS proof and scoped original commands, not a substitute certificate.",
+      "donor": {
+        "blob": "b7e0c62f86c1f27e6b497c11207a9dfb2c72dda4",
+        "bytes": 20623,
+        "sha256": "b9cf4177a155d0f8844c3356207dcd9562561cb45f9b2f831b2ca80a75a4097e"
+      },
+      "donor_member_anchors": {},
+      "path": "deploy/router/safebox_tls.py",
+      "receiver": "ABSENT"
+    },
+    {
+      "actual_requirement": "Absent original Root TLS setup sender used by native wrapper; preserve current P9 V4 wrapper.",
+      "donor": {
+        "blob": "ad15e50ee67760871c84822b70c7e1d253519334",
+        "bytes": 8256,
+        "sha256": "b97b3c954a763d554b3c53a9b090f8152e5fcc3d3e3eed9a51b03626f88b2bd6"
+      },
+      "donor_member_anchors": {},
+      "path": "deploy/router/sbox_tls_control.py",
+      "receiver": "ABSENT"
+    },
+    {
+      "actual_requirement": "New lease beyond original publisher triple: scoped installed release loader, same Kernel.run_sbox_bootstrap activation argument, actual original init/setup and role health dispatch. Preserve all P8 publish/withdraw, privateRootPolicy, installer, model/UID/ServiceSpec.",
+      "donor": {
+        "blob": "81038a34d0ae8b1d033083473eb4ee55dd0ac9fb",
+        "bytes": 195618,
+        "sha256": "94f7ba389e2e93427d55b24a17c3439ce5145cc0128b6050fee3f4bff18b6081"
+      },
+      "donor_member_anchors": {
+        "Kernel": [
+          189,
+          218
+        ],
+        "_sbox_health": [
+          3837,
+          3844
+        ],
+        "_sbox_init": [
+          3432,
+          3453
+        ],
+        "_serve_sbox": [
+          3957,
+          3986
+        ]
+      },
+      "path": "deploy/router/supervisor_image.py",
+      "receiver": {
+        "blob": "7cbc5ffcc16ccd1a89ee01c2efd9bd0b23e5a085",
+        "bytes": 152086,
+        "sha256": "2b4415eec47d7edf83a308a82fd58a63c5a7a749337f8eddb29b854a47e0a903"
+      }
+    },
+    {
+      "actual_requirement": "Actual existing kernel only accepts keys. Reuse same physical child/pidfd/tick/reap+close owner, with verified metadata FD4/5/6 and no arbitrary child/constructor. Only metadata subhunks; leave provider/private/ready-FD and service spec/code untouched.",
+      "donor": {
+        "blob": "f54d6754151def7dd1e57f0a32180fbcb6d79504",
+        "bytes": 221586,
+        "sha256": "1f5c2acbd3b45f4d07ec226c7e59121089f62b160b628bd31fab760a88ea1398"
+      },
+      "donor_member_anchors": {
+        "SboxActivation": [
+          4808,
+          4821
+        ],
+        "_child_exec": [
+          894,
+          943
+        ],
+        "_fork_exec": [
+          1811,
+          1894
+        ],
+        "_sbox_metadata": [
+          4785,
+          4805
+        ],
+        "run_sbox_bootstrap": [
+          4824,
+          4968
+        ]
+      },
+      "path": "deploy/router/supervisor.py",
+      "receiver": {
+        "blob": "57994ed143add45c09a69048e1fedaf43a3bdf86",
+        "bytes": 171024,
+        "sha256": "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0"
+      }
+    },
+    {
+      "actual_requirement": "Exact missing native SafeBox helper installs and public release archive/manifest/identity build data COPY, plus actual role health wrapper only. Keep base, locks, UID, ROLE and ARM support.",
+      "donor": {
+        "blob": "2c5566e6891a1d7ddaa6016808ef0c3e12f38a99",
+        "bytes": 11320,
+        "sha256": "3186e0da68a159b2cce73eead9f815d9cc490da05c3654323101d238574654d2"
+      },
+      "donor_member_anchors": {},
+      "path": "deploy/router/Dockerfile",
+      "receiver": {
+        "blob": "d8649cc9d4b856806519d0cfc4a3c99f6f100fa2",
+        "bytes": 9866,
+        "sha256": "e7e15a712994653d2adc30b444c4e9ad3993285bc79670e20aeaa3e946499261"
+      }
+    },
+    {
+      "actual_requirement": "Only corresponding exact six named executable sources and public release distribution inputs; no wildcards/protected blobs.",
+      "donor": {
+        "blob": "93793c991298d7745790e786f94c26e9f0b05f33",
+        "bytes": 1013,
+        "sha256": "fc2356b66af93fefe3a1c56fbe6200ec4ebcce7e1650ee029a3f2b625509bec6"
+      },
+      "donor_member_anchors": {},
+      "path": "deploy/router/.dockerignore",
+      "receiver": {
+        "blob": "2040532ce0dacbd10fbf4fe245004a175433ab45",
+        "bytes": 691,
+        "sha256": "5c400f29e7734a64d7eac956f40398d04f5baea265c7e749353cdb20f4e7ea44"
+      }
+    },
+    {
+      "actual_requirement": "Existing context emits bootstrap wheel/census only. Preserve it and add exact original public release_distribution and necessary source rows. No unrelated version/core-builder subsets.",
+      "donor": {
+        "blob": "2f8167d89c583708a3cb19abf27252dd6d84a848",
+        "bytes": 29778,
+        "sha256": "1327178d88d2f0384ddf768676818d9371f740d031acfbb1a9472f1cdd5b1c3c"
+      },
+      "donor_member_anchors": {
+        "ROUTER_FILES": [
+          50,
+          80
+        ],
+        "context_files": [
+          300,
+          349
+        ]
+      },
+      "path": "scripts/deploy/build_image_context.py",
+      "receiver": {
+        "blob": "11bea3fb8662be1a9430839e9d02aeefdde3cca1",
+        "bytes": 28090,
+        "sha256": "09b381939a3efe9b3af12c190fe6258aa38befff915e8be05855d5ada5c7e640"
+      }
+    },
+    {
+      "actual_requirement": "Actual original deterministic source archive/manifest/identity used by Root release; preserve existing independent bootstrap wheel builder.",
+      "donor": {
+        "blob": "0de384e60328f4bd28220e629bc468c5eda90c25",
+        "bytes": 11310,
+        "sha256": "9a540000757c914623cb0e55022f30c524186c27ff6efda1d69d5b6d05b06cc3"
+      },
+      "donor_member_anchors": {
+        "distribution": [
+          211,
+          273
+        ],
+        "release_distribution": [
+          165,
+          208
+        ]
+      },
+      "path": "scripts/deploy/build_sbox_bootstrap.py",
+      "receiver": {
+        "blob": "aa92ac14af91000e36b1213a2322285eb85cb5ca",
+        "bytes": 3394,
+        "sha256": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d"
+      }
+    },
+    {
+      "actual_requirement": "One original trader-safebox dispatch for user-owned native init/TLS setup. Preserve preexisting V4 trader-vault entry.",
+      "donor": {
+        "blob": "2f5b8f4c6aefd089febbdb4fd63cc97b3bb55eb6",
+        "bytes": 841,
+        "sha256": "a8e0e25071e3bf884ed72f412aad342a0635a45cd2913aa9d204ceddbfe38a6b"
+      },
+      "donor_member_anchors": {},
+      "path": "deploy/router/wrappers.sh",
+      "receiver": {
+        "blob": "c6cc85d7a70b476a90b6fd5655b01085ec6f81fe",
+        "bytes": 795,
+        "sha256": "982bd5a37247384ab0f3ca91320d6f310169a3862e607c6312dd221c5de8e443"
+      }
+    },
+    {
+      "actual_requirement": "Original explicit role-sbox guarded health dispatch for normal IMAGE lifecycle, no READY substitute.",
+      "donor": {
+        "blob": "45ba9a38ffc094d87cc36a472f43655a5abd401b",
+        "bytes": 1407,
+        "sha256": "79e69e0775065ce74e6d1c72430ba7f52761f93ce6bbd7688e70e5dcec9d2428"
+      },
+      "donor_member_anchors": {},
+      "path": "deploy/router/health.sh",
+      "receiver": {
+        "blob": "66d358f72942889725cee42d4924bb4c80aeacad",
+        "bytes": 503,
+        "sha256": "7796ffffae17fbf81d2de21e8f785b861bd2c332cb332eae3375e037cb11f369"
+      }
+    },
+    {
+      "actual_requirement": "Absent original native SafeBox status reader consumed by sbox health command; not a replacement for same-run LocalStartHealth.",
+      "donor": {
+        "blob": "c8df0de908c1ec049d6c4a53e39941585fc2c83e",
+        "bytes": 4109,
+        "sha256": "e3fa670ae38628e853f1a89cc760b2b6200d241be598cf59818504bc89a3e947"
+      },
+      "donor_member_anchors": {},
+      "path": "deploy/router/sbox_health.py",
+      "receiver": "ABSENT"
+    }
+  ],
+  "do_not_adopt": "The earlier in-memory draft produced no patch or source write. Keep original current MF rows split with P9 owner, protected state/blob material unread. No whole existing source/provider/Root policy transplant.",
+  "donor": "42b48d359f6abe1a56161b8df9216d15efd1e907",
+  "donor_review": {
+    "bytes": 3084,
+    "sha256": "8ac7eb7599035577654f49bc38091c29e2c5ef445cbd7ffb0cbf5da8be3cabaa"
+  },
+  "latest_head_observed": "b8f7c94ed3994ebee7aacecf0ca340847f856858",
+  "receiver": "ffcc81aa86440a8751a5852fe5de5e4670a42e75",
+  "root_outbound_source": "38c43c022b201a1ebfc9b80a5119292d977905b7",
+  "scope_already_released": {
+    "bytes": 24823,
+    "sha256": "06b08a0c13e8bd6f04e85eabf55c4d3b80f3625573ad12f49398915cd62bda4d"
+  },
+  "separate_production_blockers": {
+    "retirement_not_proven": {
+      "actual": "Listener.stop on both source pins does bounded join without verifying handler/accept liveness. New normal bound shared stores must remain owned on unconfirmed physical retirement; no changed timeouts.",
+      "path": "src/trader_safebox/gate/server.py"
+    },
+    "timing_unqualified": {
+      "actual": "Timing.production raises SBOX_ACTIVATION_TIMING_UNQUALIFIED so normal activation remains setup until actual native-qualified inputs exist.",
+      "path": "deploy/router/sbox_release.py",
+      "unset_original_members": {
+        "BUILD_JOB_MS": 59,
+        "EXPORT_JOB_MS": 60,
+        "RETIRE_JOB_MS": 61,
+        "START_CHECK_MS": 58
+      }
+    }
+  },
+  "state": "Read-only scope for a single additional owned release. No production patch, source mutation, build, tests or runtime."
+}

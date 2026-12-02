@@ -1,0 +1,12 @@
+unformatted: File would be reformatted
+   --> src\trader_harness\providers\local\backend.py:166:55
+    |
+165 |             if primary is not None:
+    -                 self._retirement = BaseExceptionGroup("local backend retirement", [primary, cleanup])
+166 +                 self._retirement = BaseExceptionGroup(
+167 +                     "local backend retirement", [primary, cleanup]
+168 +                 )
+169 |                 raise self._retirement from cleanup
+    |
+
+1 file would be reformatted, 4 files already formatted

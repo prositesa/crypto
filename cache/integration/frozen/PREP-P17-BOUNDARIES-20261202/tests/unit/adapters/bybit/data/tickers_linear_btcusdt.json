@@ -1,0 +1,34 @@
+{
+ "header": {
+  "source_url": "https://api.bybit.com/v5/market/tickers?category=linear&symbol=BTCUSDT",
+  "params": {
+   "category": "linear",
+   "symbol": "BTCUSDT"
+  },
+  "captured_utc": "2026-10-15T23:06:59.940Z",
+  "http_status": 200,
+  "response_headers_subset": {
+   "Content-Type": "application/json; charset=utf-8",
+   "Content-Length": "878",
+   "Connection": "close",
+   "Date": "Thu, 15 Oct 2026 23:06:59 GMT",
+   "x-cld-src": "Loc-A",
+   "Ret_code": "0",
+   "Traceid": "00028b9ce737f7961686e43d91fd80c6",
+   "Timenow": "1792105619352",
+   "Server": "Openresty",
+   "X-Cache": "Miss from cloudfront",
+   "X-Amz-Cf-Pop": "JED50-P4"
+  },
+  "trimmed": false,
+  "note": "GET tickers category=linear symbol=BTCUSDT: one row, same 32 keys as the bulk answer.",
+  "method": "GET",
+  "keyless": true,
+  "local_send_ms": 1792105619940,
+  "local_recv_ms": 1792105620628,
+  "rtt_ms": 687.6,
+  "original_body_bytes": 878,
+  "body_vs_wire": "byte-identical"
+ },
+ "body": {"retCode":0,"retMsg":"OK","result":{"category":"linear","list":[{"symbol":"BTCUSDT","lastPrice":"82262.70","indexPrice":"82298.19","markPrice":"82262.70","prevPrice24h":"81629.20","price24hPcnt":"0.00776","highPrice24h":"82618.00","lowPrice24h":"79750.00","prevPrice1h":"82472.80","openInterest":"58242.611","openInterestValue":"4791194435.91","singleOpenInterest":"29121.306","singleOpenInterestValue":"2395597259.09","turnover24h":"6495091662.0086","volume24h":"79889.5030","fundingRate":"0.00006793","nextFundingTime":"1792108800000","predictedDeliveryPrice":"","basisRate":"","deliveryFeeRate":"","deliveryTime":"0","ask1Size":"2.916","bid1Price":"82262.60","ask1Price":"82262.70","bid1Size":"8.855","basis":"","preOpenPrice":"","preQty":"","curPreListingPhase":"","fundingIntervalHour":"8","basisRateYear":"","fundingCap":"0.00333"}]},"retExtInfo":{},"time":1792105619352}
+}

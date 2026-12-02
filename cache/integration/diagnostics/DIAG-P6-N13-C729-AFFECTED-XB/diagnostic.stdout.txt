@@ -1,0 +1,246 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/safebox/gate/test_journal.py tests/safebox/gate/test_verbs.py tests/unit/service/test_sbox_channel.py tests/unit/service/test_lost_primary_native.py tests/unit/recon/test_n13_related_context.py tests/unit/recon/test_recon.py::test_n13_finds_a_lost_commit_close_judges_it_and_holds_dispatch_meanwhile tests/unit/recon/test_recon.py::test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close tests/unit/service/test_scoped_ack_deadline.py tests/unit/service/test_native_scoped_frames.py tests/unit/service/test_native_liveness_integration.py tests/safebox/gate/test_relay_scoped_native.py tests/safebox/gate/test_websock.py tests/safebox/gate/test_relay_session_liveness.py tests/unit/service/test_native_venue_stream.py tests/unit/adapters/binance/test_user_stream.py tests/unit/adapters/test_stream_delivery_lifetime.py tests/unit/service/test_guard_stream_composition.py tests/unit/service/test_sbox_ceiling_client.py tests/safebox/guard/test_shell.py::test_relay_session_status_does_not_refresh_guard_stream_data tests/safebox/guard/test_shell.py::test_scoped_relay_metadata_does_not_refresh_guard_stream_data
+................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/safebox/gate/test_verbs.py::test_scoped_write_status_binds_the_journal_key_and_preserves_legacy", "kind": "failed", "fingerprint": "e155993eb4c0df1cc2c771078c1c268db90b319ceda8a53a045aad947e9f3933", "lines": ["E   BrokenPipeError: [Errno 32] Broken pipe"]}
+....................................................... [ 22%]
+........................................................................ [ 44%]
+........................................................................ [ 66%]
+...................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_native_venue_stream.py::test_native_s4_stream_feeds_the_actual_recon_after_epoch_release", "kind": "failed", "fingerprint": "f519e1ed87bc59a5e997b5edbf58639fab305b914f6f5e315f1a64cfc2ac331c", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError", "E   IndexError: pop from an empty deque"]}
+.F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_native_venue_stream.py::test_s4_cannot_accept_opened_after_the_relay_already_reported_a_gap", "kind": "failed", "fingerprint": "f519e1ed87bc59a5e997b5edbf58639fab305b914f6f5e315f1a64cfc2ac331c", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError", "E   IndexError: pop from an empty deque"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_native_venue_stream.py::test_real_stream_consumer_failure_reaches_the_runtime_owner_and_cleanup", "kind": "failed", "fingerprint": "f519e1ed87bc59a5e997b5edbf58639fab305b914f6f5e315f1a64cfc2ac331c", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError", "E   IndexError: pop from an empty deque"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_native_venue_stream.py::test_scoped_gap_remains_stale_until_the_new_session_snapshot_arrives[False]", "kind": "failed", "fingerprint": "f519e1ed87bc59a5e997b5edbf58639fab305b914f6f5e315f1a64cfc2ac331c", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError", "E   IndexError: pop from an empty deque"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_native_venue_stream.py::test_scoped_gap_remains_stale_until_the_new_session_snapshot_arrives[True]", "kind": "failed", "fingerprint": "f519e1ed87bc59a5e997b5edbf58639fab305b914f6f5e315f1a64cfc2ac331c", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError", "E   IndexError: pop from an empty deque"]}
+............... [ 89%]
+...................................                                      [100%]
+=================================== FAILURES ===================================
+_____ test_scoped_write_status_binds_the_journal_key_and_preserves_legacy ______
+tests/safebox/gate/test_verbs.py:178: in test_scoped_write_status_binds_the_journal_key_and_preserves_legacy
+    assert core.ask("write.status", {**request, "extra": True}) is None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/safebox/gate/wirepeer.py:73: in ask
+    self.stream.sendall(request_frame(verb, payload))
+E   BrokenPipeError: [Errno 32] Broken pipe
+_______ test_native_s4_stream_feeds_the_actual_recon_after_epoch_release _______
+tests/unit/service/test_native_venue_stream.py:130: in scenario
+    assert await owner.open()
+           ^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/native_venue_stream.py:106: in open
+    await self._changed.wait()
+/usr/local/lib/python3.14/asyncio/locks.py:213: in wait
+    await fut
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/service/test_native_venue_stream.py:129: in scenario
+    async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+
+During handling of the above exception, another exception occurred:
+tests/unit/service/test_native_venue_stream.py:154: in test_native_s4_stream_feeds_the_actual_recon_after_epoch_release
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_venue_stream.py:149: in scenario
+    await hub.reap()
+src/trader/adapters/base/sbox_verbs.py:1167: in reap
+    await asyncio.shield(self._task)
+src/trader/adapters/base/sbox_verbs.py:1201: in run
+    link = await self._opener.open(
+tests/unit/adapters/binance/test_user_stream.py:297: in open
+    link = self.links.popleft()
+           ^^^^^^^^^^^^^^^^^^^^
+E   IndexError: pop from an empty deque
+_____ test_s4_cannot_accept_opened_after_the_relay_already_reported_a_gap ______
+tests/unit/service/test_native_venue_stream.py:231: in scenario
+    assert await owner.open()
+           ^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/native_venue_stream.py:106: in open
+    await self._changed.wait()
+/usr/local/lib/python3.14/asyncio/locks.py:213: in wait
+    await fut
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/service/test_native_venue_stream.py:230: in scenario
+    async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+
+During handling of the above exception, another exception occurred:
+tests/unit/service/test_native_venue_stream.py:241: in test_s4_cannot_accept_opened_after_the_relay_already_reported_a_gap
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_venue_stream.py:239: in scenario
+    await hub.reap()
+src/trader/adapters/base/sbox_verbs.py:1167: in reap
+    await asyncio.shield(self._task)
+src/trader/adapters/base/sbox_verbs.py:1201: in run
+    link = await self._opener.open(
+tests/unit/adapters/binance/test_user_stream.py:297: in open
+    link = self.links.popleft()
+           ^^^^^^^^^^^^^^^^^^^^
+E   IndexError: pop from an empty deque
+___ test_real_stream_consumer_failure_reaches_the_runtime_owner_and_cleanup ____
+tests/unit/service/test_native_venue_stream.py:278: in scenario
+    assert await owner.open()
+           ^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/native_venue_stream.py:106: in open
+    await self._changed.wait()
+/usr/local/lib/python3.14/asyncio/locks.py:213: in wait
+    await fut
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/service/test_native_venue_stream.py:277: in scenario
+    async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+
+During handling of the above exception, another exception occurred:
+tests/unit/service/test_native_venue_stream.py:293: in test_real_stream_consumer_failure_reaches_the_runtime_owner_and_cleanup
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_venue_stream.py:290: in scenario
+    await hub.reap()
+src/trader/adapters/base/sbox_verbs.py:1167: in reap
+    await asyncio.shield(self._task)
+src/trader/adapters/base/sbox_verbs.py:1201: in run
+    link = await self._opener.open(
+tests/unit/adapters/binance/test_user_stream.py:297: in open
+    link = self.links.popleft()
+           ^^^^^^^^^^^^^^^^^^^^
+E   IndexError: pop from an empty deque
+_ test_scoped_gap_remains_stale_until_the_new_session_snapshot_arrives[False] __
+tests/unit/service/test_native_venue_stream.py:348: in scenario
+    assert await owner.open()
+           ^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/native_venue_stream.py:106: in open
+    await self._changed.wait()
+/usr/local/lib/python3.14/asyncio/locks.py:213: in wait
+    await fut
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/service/test_native_venue_stream.py:347: in scenario
+    async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+
+During handling of the above exception, another exception occurred:
+tests/unit/service/test_native_venue_stream.py:370: in test_scoped_gap_remains_stale_until_the_new_session_snapshot_arrives
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_venue_stream.py:366: in scenario
+    await hub.reap()
+src/trader/adapters/base/sbox_verbs.py:1167: in reap
+    await asyncio.shield(self._task)
+src/trader/adapters/base/sbox_verbs.py:1201: in run
+    link = await self._opener.open(
+tests/unit/adapters/binance/test_user_stream.py:297: in open
+    link = self.links.popleft()
+           ^^^^^^^^^^^^^^^^^^^^
+E   IndexError: pop from an empty deque
+__ test_scoped_gap_remains_stale_until_the_new_session_snapshot_arrives[True] __
+tests/unit/service/test_native_venue_stream.py:348: in scenario
+    assert await owner.open()
+           ^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/native_venue_stream.py:106: in open
+    await self._changed.wait()
+/usr/local/lib/python3.14/asyncio/locks.py:213: in wait
+    await fut
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/service/test_native_venue_stream.py:347: in scenario
+    async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+
+During handling of the above exception, another exception occurred:
+tests/unit/service/test_native_venue_stream.py:370: in test_scoped_gap_remains_stale_until_the_new_session_snapshot_arrives
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_venue_stream.py:366: in scenario
+    await hub.reap()
+src/trader/adapters/base/sbox_verbs.py:1167: in reap
+    await asyncio.shield(self._task)
+src/trader/adapters/base/sbox_verbs.py:1201: in run
+    link = await self._opener.open(
+tests/unit/adapters/binance/test_user_stream.py:297: in open
+    link = self.links.popleft()
+           ^^^^^^^^^^^^^^^^^^^^
+E   IndexError: pop from an empty deque
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_verbs.py::test_scoped_write_status_binds_the_journal_key_and_preserves_legacy
+FAILED tests/unit/service/test_native_venue_stream.py::test_native_s4_stream_feeds_the_actual_recon_after_epoch_release
+FAILED tests/unit/service/test_native_venue_stream.py::test_s4_cannot_accept_opened_after_the_relay_already_reported_a_gap
+FAILED tests/unit/service/test_native_venue_stream.py::test_real_stream_consumer_failure_reaches_the_runtime_owner_and_cleanup
+FAILED tests/unit/service/test_native_venue_stream.py::test_scoped_gap_remains_stale_until_the_new_session_snapshot_arrives[False]
+FAILED tests/unit/service/test_native_venue_stream.py::test_scoped_gap_remains_stale_until_the_new_session_snapshot_arrives[True]
+6 failed, 317 passed in 681.90s (0:11:21)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T14:58:58.798391+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 287792, "steps": {"snapshot": {"exit": 0, "seconds": 61.7, "tail": "{\"files\": 3105, \"directories\": 212, \"skipped\": 0}", "files": 3105, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 3.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 686.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 6, "passed": 317}, "deselected": 0, "failures": [{"id": "tests/safebox/gate/test_verbs.py::test_scoped_write_status_binds_the_journal_key_and_preserves_legacy", "kind": "failed", "fingerprint": "e155993eb4c0df1cc2c771078c1c268db90b319ceda8a53a045aad947e9f3933", "lines": ["E   BrokenPipeError: [Errno 32] Broken pipe"]}, {"id": "tests/unit/service/test_native_venue_stream.py::test_native_s4_stream_feeds_the_actual_recon_after_epoch_release", "kind": "failed", "fingerprint": "f519e1ed87bc59a5e997b5edbf58639fab305b914f6f5e315f1a64cfc2ac331c", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError", "E   IndexError: pop from an empty deque"]}, {"id": "tests/unit/service/test_native_venue_stream.py::test_s4_cannot_accept_opened_after_the_relay_already_reported_a_gap", "kind": "failed", "fingerprint": "f519e1ed87bc59a5e997b5edbf58639fab305b914f6f5e315f1a64cfc2ac331c", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError", "E   IndexError: pop from an empty deque"]}, {"id": "tests/unit/service/test_native_venue_stream.py::test_real_stream_consumer_failure_reaches_the_runtime_owner_and_cleanup", "kind": "failed", "fingerprint": "f519e1ed87bc59a5e997b5edbf58639fab305b914f6f5e315f1a64cfc2ac331c", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError", "E   IndexError: pop from an empty deque"]}, {"id": "tests/unit/service/test_native_venue_stream.py::test_scoped_gap_remains_stale_until_the_new_session_snapshot_arrives[False]", "kind": "failed", "fingerprint": "f519e1ed87bc59a5e997b5edbf58639fab305b914f6f5e315f1a64cfc2ac331c", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError", "E   IndexError: pop from an empty deque"]}, {"id": "tests/unit/service/test_native_venue_stream.py::test_scoped_gap_remains_stale_until_the_new_session_snapshot_arrives[True]", "kind": "failed", "fingerprint": "f519e1ed87bc59a5e997b5edbf58639fab305b914f6f5e315f1a64cfc2ac331c", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError", "E   IndexError: pop from an empty deque"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/safebox/gate/test_verbs.py::test_scoped_write_status_binds_the_journal_key_and_preserves_legacy
+  - failed: tests/unit/service/test_native_venue_stream.py::test_native_s4_stream_feeds_the_actual_recon_after_epoch_release
+  - failed: tests/unit/service/test_native_venue_stream.py::test_s4_cannot_accept_opened_after_the_relay_already_reported_a_gap
+  - failed: tests/unit/service/test_native_venue_stream.py::test_real_stream_consumer_failure_reaches_the_runtime_owner_and_cleanup
+  - failed: tests/unit/service/test_native_venue_stream.py::test_scoped_gap_remains_stale_until_the_new_session_snapshot_arrives[False]
+  - failed: tests/unit/service/test_native_venue_stream.py::test_scoped_gap_remains_stale_until_the_new_session_snapshot_arrives[True]
+RED DIAG-P6-N13-C729-AFFECTED-XB: pytest-B: 7 finding(s)

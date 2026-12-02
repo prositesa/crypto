@@ -84,8 +84,8 @@ def test_reader10_retains_previous43_and_adds_only_four_baseline_pairs() -> None
     additions = {(kind, 1) for kind in BASELINE_KINDS}
     assert len(PREVIOUS_43) == 43
     assert r.RECORD_READER_REVISION == 10
-    assert set(r.RECORD_PAIRS) == PREVIOUS_43 | additions
-    assert len(r.RECORD_PAIRS) == 47
+    assert set(r.RECORD_PAIRS) == PREVIOUS_43 | additions | {(r.RecordKind.OUTCOME_LABEL, 2)}
+    assert len(r.RECORD_PAIRS) == 48
     assert set(r.RECORD_MODELS) == set(r.RecordKind)
     assert len(r.RecordKind) == 32
 

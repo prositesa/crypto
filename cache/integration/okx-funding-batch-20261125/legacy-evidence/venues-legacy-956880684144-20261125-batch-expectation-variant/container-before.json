@@ -1,0 +1,37 @@
+{
+  "Id": "54b1800761a1b14c5cff7d127d648f8d5cb58a59fa251840183077c0b64ccc5f",
+  "Image": "sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+  "State": {
+    "Status": "created",
+    "Running": false,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 0,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "0001-01-01T00:00:00Z",
+    "FinishedAt": "0001-01-01T00:00:00Z"
+  },
+  "Config": {
+    "Image": "python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+    "Labels": {
+      "codex.owner": "venues-legacy-956880684144-20261125-batch-expectation-variant"
+    }
+  },
+  "HostConfig": {
+    "NetworkMode": "none",
+    "PidMode": ""
+  },
+  "Mounts": [
+    {
+      "Type": "bind",
+      "Source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\legacy-evidence\\stages\\venues-legacy-956880684144-20261125-batch-expectation-variant",
+      "Destination": "/src",
+      "Mode": "ro",
+      "RW": false,
+      "Propagation": "rprivate"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "state": "OWNER_COMPOSITION_REQUIRED_UNIMPLEMENTED",
+  "source": "ce50691ee28e0cd6ce3e836142dab0648f142156",
+  "existing_api": {
+    "module": "trader.admin.audit.verification",
+    "constructor": "AuditVerification(original_writer_thread, timeout_ms=calibrated_actual_budget)",
+    "daily": "await verifier.run_due()",
+    "manual_or_restore": "await verifier.verify(full=True)",
+    "output": "VerificationReceipt.anchor_line() contains only validated database name, sequence, row hash, UTC timestamp"
+  },
+  "measured_original_consumers": {
+    "service": "run_service owns original ExecutionStoreRuntime lifecycle; _pulse exists but no audit scheduler",
+    "manual": "PortalVerb.AUDIT_VERIFY is a schema row; no handler found",
+    "mail": "original DAILY_DIGEST source=SBOX has sbox_head_seq/sbox_head_sha256 only",
+    "configuration": "sec.audit.full_verify_interval_h exists; approved daily scope is incremental, not full replay"
+  },
+  "constraints": [
+    "Use original Store read_snapshot/native prefix, no second writer/table/chain",
+    "Reuse original scheduler/lifetime and SafeBox sender, no Core SMTP or new channel",
+    "Retain a completed result and join cancelled bounded reads",
+    "Do not relabel Core data as SBOX authority",
+    "Use typed fixed-field public anchor output; do not create arbitrary-string scanner bypass",
+    "No guessed timeout/calibration or fabricated anchor/native evidence"
+  ]
+}

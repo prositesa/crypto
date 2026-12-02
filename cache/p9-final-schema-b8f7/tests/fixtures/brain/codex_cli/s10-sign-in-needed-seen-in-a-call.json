@@ -1,0 +1,41 @@
+{
+ "scenario": "S10",
+ "provider": "codex_cli",
+ "title": "sign-in-needed-seen-in-a-call",
+ "provenance": "CAPTURED",
+ "source": ".cache/brain-design/captures/codex/case2-exec-dead-token.txt (sha256 2687ec3582cbe133..., captured 2026-10-24)",
+ "derivation": "the captured stream as it is (thread id normalized); the stderr evidence (token_revoked, 'Your session has ended') stays in the capture file because its request ids are forbidden shapes here",
+ "redactions": "redacted on the router (e-mail, JWT, keys, account ids, URL query values, long token runs); thread ids normalized to <redacted:uuid> here (the corpus forbids uuid shapes)",
+ "input": {
+  "kind": "call",
+  "now_utc": "2026-10-24T15:30:00Z",
+  "exit_code": 1,
+  "signal": null,
+  "stop": null,
+  "model": null,
+  "stdout_lines": [
+   "{\"type\":\"thread.started\",\"thread_id\":\"<redacted:uuid>\"}",
+   "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_0\",\"type\":\"error\",\"message\":\"Code Mode is unavailable because failed to spawn code-mode host /home/trader/.local/opt/codex-0.162.1/codex-code-mode-host: host executable was not found. Code mode will fail closed; enable `features.code_mode_host` and install `codex-code-mode-host`.\"}}",
+   "{\"type\":\"turn.started\"}",
+   "{\"type\":\"error\",\"message\":\"Reconnecting... 2/5 (workspace routing discovery unauthorized (401))\"}",
+   "{\"type\":\"error\",\"message\":\"Reconnecting... 3/5 (workspace routing discovery unauthorized (401))\"}",
+   "{\"type\":\"error\",\"message\":\"Reconnecting... 4/5 (workspace routing discovery unauthorized (401))\"}",
+   "{\"type\":\"error\",\"message\":\"Reconnecting... 5/5 (workspace routing discovery unauthorized (401))\"}",
+   "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_1\",\"type\":\"error\",\"message\":\"Falling back from WebSockets to HTTPS transport. workspace routing discovery unauthorized (401)\"}}",
+   "{\"type\":\"error\",\"message\":\"Reconnecting... 1/5 (workspace routing discovery unauthorized (401))\"}",
+   "{\"type\":\"error\",\"message\":\"Reconnecting... 2/5 (workspace routing discovery unauthorized (401))\"}",
+   "{\"type\":\"error\",\"message\":\"Reconnecting... 3/5 (workspace routing discovery unauthorized (401))\"}",
+   "{\"type\":\"error\",\"message\":\"Reconnecting... 4/5 (workspace routing discovery unauthorized (401))\"}",
+   "{\"type\":\"error\",\"message\":\"Reconnecting... 5/5 (workspace routing discovery unauthorized (401))\"}",
+   "{\"type\":\"error\",\"message\":\"workspace routing discovery unauthorized (401)\"}",
+   "{\"type\":\"turn.failed\",\"error\":{\"message\":\"workspace routing discovery unauthorized (401)\"}}"
+  ],
+  "stderr_lines": []
+ },
+ "expect": {
+  "reason": "PROV.NOT_SIGNED_IN",
+  "detail_code": "codex_cli.text1",
+  "quota_until_utc": null,
+  "output_json": null
+ }
+}

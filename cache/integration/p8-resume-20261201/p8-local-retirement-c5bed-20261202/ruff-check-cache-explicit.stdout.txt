@@ -1,0 +1,156 @@
+complex-structure: `aclose` is too complex (31 > 12)
+   --> src\trader_harness\supervisor\invocation.py:490:15
+    |
+488 |             self.last_refusal = "invocation_task_failed"
+489 |
+490 |     async def aclose(self) -> None:
+    |               ^^^^^^
+491 |         if self._close_task is None:
+492 |             self._closed, self._connected = True, False
+    |
+
+too-many-branches: Too many branches (17 > 12)
+   --> src\trader_harness\supervisor\invocation.py:490:15
+    |
+488 |             self.last_refusal = "invocation_task_failed"
+489 |
+490 |     async def aclose(self) -> None:
+    |               ^^^^^^
+491 |         if self._close_task is None:
+492 |             self._closed, self._connected = True, False
+    |
+
+too-many-statements: Too many statements (76 > 50)
+   --> src\trader_harness\supervisor\invocation.py:490:15
+    |
+488 |             self.last_refusal = "invocation_task_failed"
+489 |
+490 |     async def aclose(self) -> None:
+    |               ^^^^^^
+491 |         if self._close_task is None:
+492 |             self._closed, self._connected = True, False
+    |
+
+complex-structure: `retire_owned` is too complex (13 > 12)
+   --> src\trader_harness\supervisor\invocation.py:502:23
+    |
+500 |             self._close_tasks = tuple(tasks)
+501 |
+502 |             async def retire_owned() -> None:
+    |                       ^^^^^^^^^^^^
+503 |                 errors: list[BaseException] = []
+504 |                 for task in self._close_tasks:
+    |
+
+too-many-branches: Too many branches (13 > 12)
+   --> src\trader_harness\supervisor\invocation.py:502:23
+    |
+500 |             self._close_tasks = tuple(tasks)
+501 |
+502 |             async def retire_owned() -> None:
+    |                       ^^^^^^^^^^^^
+503 |                 errors: list[BaseException] = []
+504 |                 for task in self._close_tasks:
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader_harness\supervisor\invocation.py:512:101
+    |
+510 |                         if not task.cancelled():
+511 |                             failure = task.exception()
+512 |                             self._close_results[task] = task.result() if failure is None else failure
+    |                                                                                                     ^
+513 |                     else:
+514 |                         errors.append(InvocationSessionError("invocation retirement unconfirmed"))
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_invocation_session.py:334:9
+    |
+332 |         assert caught.value.__cause__ is cause
+333 |         assert calls == [receive, active]
+334 |         assert active.done() and finished.is_set()
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+335 |         assert receiver._active is receiver._receive is None
+336 |         assert (backend.begun, backend.retired) == (1, 1)
+    |
+help: Break down assertion into multiple parts
+    |
+333 |         assert calls == [receive, active]
+    -         assert active.done() and finished.is_set()
+334 +         assert active.done()
+335 +         assert finished.is_set()
+336 |         assert receiver._active is receiver._receive is None
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\brain\test_invocation_session.py:402:101
+    |
+401 | @pytest.mark.parametrize("failed", [False, True])
+402 | def test_completed_receive_result_or_error_is_retained_without_skipping_work(*, failed: bool) -> None:
+    |                                                                                                     ^^
+403 |     async def run() -> None:
+404 |         receiver = session()
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\brain\test_invocation_session.py:405:101
+    |
+403 |     async def run() -> None:
+404 |         receiver = session()
+405 |         frame = LinkFrame(LinkVerb.CALL_CANCEL, CallCancel(request_id=invocation().request.request_id))
+    |                                                                                                     ^^^
+406 |         original, cause = ValueError("unit receive failure"), RuntimeError("unit cause")
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\brain\test_invocation_session.py:418:32
+    |
+416 |         receive, active = asyncio.create_task(incoming()), asyncio.create_task(work())
+417 |         if failed:
+418 |             with pytest.raises(ValueError) as observed:
+    |                                ^^^^^^^^^^
+419 |                 await receive
+420 |             assert observed.value is original
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_invocation_session.py:460:9
+    |
+458 |         first.cancel("unit close waiter")
+459 |         assert receiver._close_task is backend.owner
+460 |         assert backend.owner is not first and backend.owner is not second
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+461 |         assert backend.owner is not None and not backend.owner.cancelled()
+462 |         assert (backend.begun, backend.retired) == (1, 1)
+    |
+help: Break down assertion into multiple parts
+    |
+459 |         assert receiver._close_task is backend.owner
+    -         assert backend.owner is not first and backend.owner is not second
+460 +         assert backend.owner is not first
+461 +         assert backend.owner is not second
+462 |         assert backend.owner is not None and not backend.owner.cancelled()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_invocation_session.py:461:9
+    |
+459 |         assert receiver._close_task is backend.owner
+460 |         assert backend.owner is not first and backend.owner is not second
+461 |         assert backend.owner is not None and not backend.owner.cancelled()
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+462 |         assert (backend.begun, backend.retired) == (1, 1)
+463 |         backend.release.set()
+    |
+help: Break down assertion into multiple parts
+    |
+460 |         assert backend.owner is not first and backend.owner is not second
+    -         assert backend.owner is not None and not backend.owner.cancelled()
+461 +         assert backend.owner is not None
+462 +         assert not backend.owner.cancelled()
+463 |         assert (backend.begun, backend.retired) == (1, 1)
+    |
+
+Found 12 errors.
+[*] 3 fixable with the `--fix` option.

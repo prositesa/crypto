@@ -1,0 +1,12 @@
+line-too-long: Line too long (101 > 100)
+   --> src\trader_harness\providers\local\backend.py:166:101
+    |
+164 |         except BaseException as cleanup:
+165 |             if primary is not None:
+166 |                 self._retirement = BaseExceptionGroup("local backend retirement", [primary, cleanup])
+    |                                                                                                     ^
+167 |                 raise self._retirement from cleanup
+168 |             raise
+    |
+
+Found 1 error.

@@ -1,0 +1,207 @@
+--- a/src/trader_safebox/attestd/data/deciders.toml
++++ b/src/trader_safebox/attestd/data/deciders.toml
+@@ -114,7 +114,7 @@
+ BULL = ["brain.advisor.v1"]
+ CODE_REVIEW = []
+ DRILL_CONSENT = []
+-FINAL = ["brain.decision.v1", "review.v2"]
++FINAL = ["brain.decision.v1", "review.v2", "brain.decision.v2"]
+ FORECASTER = ["brain.forecast.v1"]
+ PROBE = ["brain.canary.v1"]
+ RISK = ["brain.advisor.v1"]
+--- a/src/trader_domain/brain_specs.py
++++ b/src/trader_domain/brain_specs.py
+@@ -63,7 +63,7 @@
+ """Brain plan 3.1: the pinned official CLIs live under ``/data/bin/<id>/<version>/``."""
+ BIN_DIR_TEMPLATE: Final = "/data/bin/{provider}/{version}/bin"
+ """The directory of a pinned CLI's executables; also the first entry of the child's PATH."""
+-DECIDERS_PROFILE_SHA256: Final = "4df8dd93ef122d2372be2f0e3c27a2a7fd89a81fb1313a55691de898f655e1cc"
++DECIDERS_PROFILE_SHA256: Final = "4247de082cebed51588f1a4b3b56d7f93d941e92f0b75e14deaf0a13a047fab8"
+ """AMENDMENT 6: literal byte pin of attestd/data/deciders.toml, checked by boundary tests.
+ 
+ This is static provenance, never a release signature or an accepted CLI tree hash.
+--- a/tests/safebox/attestd/test_spawn_profile.py
++++ b/tests/safebox/attestd/test_spawn_profile.py
+@@ -557,7 +557,7 @@
+ CLAUDE_HOSTS = b'url_hosts = ["claude.ai", "claude.com"]'
+ CLAUDE_LOGOUT = b'logout = {argv = ["auth", "logout"]}'
+ AGY_PROMPT = b"Please visit the URL to log in:', "
+-FINAL_IDS = b'FINAL = ["brain.decision.v1", "review.v2"]'
++FINAL_IDS = b'FINAL = ["brain.decision.v1", "review.v2", "brain.decision.v2"]'
+ 
+ 
+ @pytest.mark.parametrize(
+@@ -635,7 +635,11 @@
+     assert rows["ARMING"] == rows["DRILL_CONSENT"] == rows["CODE_REVIEW"] == ()
+     known = {schema.value for schema in OutputSchemaId} | {"brain.canary.v1"}
+     assert {schema for ids in rows.values() for schema in ids} <= known
+-    assert rows["FINAL"] == (OutputSchemaId.DECISION.value, OutputSchemaId.MANAGEMENT_REVIEW.value)
++    assert rows["FINAL"] == (
++        OutputSchemaId.DECISION.value,
++        OutputSchemaId.MANAGEMENT_REVIEW.value,
++        OutputSchemaId.ORDER_DECISION.value,
++    )
+     for kind in ("RISK", "BULL", "BEAR", "ADVISOR"):
+         assert rows[kind] == (OutputSchemaId.ADVISOR.value,)
+     assert rows["FORECASTER"] == (OutputSchemaId.FORECAST.value,)
+--- a/tests/unit/brain/test_specs.py
++++ b/tests/unit/brain/test_specs.py
+@@ -512,7 +512,7 @@
+ 
+ def test_the_authoritative_decider_profile_bytes_are_pinned() -> None:
+     assert DECIDERS_PROFILE_SHA256 == (
+-        "4df8dd93ef122d2372be2f0e3c27a2a7fd89a81fb1313a55691de898f655e1cc"
++        "4247de082cebed51588f1a4b3b56d7f93d941e92f0b75e14deaf0a13a047fab8"
+     )
+     assert hashlib.sha256(DECIDERS_DATA.read_bytes()).hexdigest() == DECIDERS_PROFILE_SHA256
+ 
+--- /dev/null
++++ b/tests/safebox/attestd/test_final_v2_schema_admission.py
+@@ -0,0 +1,51 @@
++"""FINAL V2 must use the shipped table, exact schema bytes and existing binder."""
++
++from dataclasses import replace
++
++import pytest
++
++from tests.safebox.attestd.test_protocol import schema_table, with_schema
++from trader_domain.brain_outputs import OutputSchemaId, schema_bytes
++from trader_safebox import wire
++from trader_safebox.attestd.protocol import ProtocolError, bind_call, decode_call, encode_call
++from trader_safebox.attestd.spawn_profile import RunKind
++
++
++def test_actual_final_table_admits_original_decision_v2_schema() -> None:
++    schema_id = OutputSchemaId.ORDER_DECISION.value
++    schema = schema_bytes(schema_id).decode("ascii")
++    request = with_schema(schema_id, schema)
++    decoded = decode_call(encode_call(request))
++    bound = bind_call(decoded, peer_uid=1133, profiles=schema_table())
++    assert bound.request.kind is wire.CallKind.FINAL
++    assert bound.request.body.schema_id == schema_id
++    assert bound.request.body.schema_json == schema
++
++
++@pytest.mark.parametrize(
++    "kind",
++    [
++        RunKind.FORECASTER,
++        RunKind.ADVISOR,
++        wire.CallKind.RISK,
++        wire.CallKind.BULL,
++        wire.CallKind.BEAR,
++        RunKind.PROBE,
++    ],
++)
++def test_decision_v2_stays_final_only(kind: wire.CallKind | RunKind) -> None:
++    schema_id = OutputSchemaId.ORDER_DECISION.value
++    request = replace(
++        with_schema(schema_id, schema_bytes(schema_id).decode("ascii")),
++        kind=kind,
++        role=(
++            "FINAL"
++            if kind is RunKind.PROBE
++            else "PORTFOLIO"
++            if kind is RunKind.ADVISOR
++            else kind.value
++        ),
++    )
++    decoded = decode_call(encode_call(request))
++    with pytest.raises(ProtocolError, match="not listed"):
++        bind_call(decoded, peer_uid=1133, profiles=schema_table())
+--- /dev/null
++++ b/tests/safebox/attestd/test_review_schema_admission.py
+@@ -0,0 +1,57 @@
++"""Review schema admission uses the shipped FINAL table and strict external call decoder."""
++
++import json
++from dataclasses import replace
++
++import pytest
++
++from tests.safebox.attestd.test_protocol import schema_table, with_schema
++from trader_domain.brain_outputs import schema_bytes
++from trader_safebox import wire
++from trader_safebox.attestd.protocol import ProtocolError, bind_call, decode_call, encode_call
++from trader_safebox.attestd.spawn_profile import RunKind
++
++
++def test_review_schema_reaches_final_binding_with_original_schema_bytes() -> None:
++    schema = schema_bytes("review.v2").decode("ascii")
++    request = with_schema("review.v2", schema)
++    decoded = decode_call(encode_call(request))
++    bound = bind_call(decoded, peer_uid=1133, profiles=schema_table())
++    assert bound.request.kind is wire.CallKind.FINAL
++    assert bound.request.body.schema_id == "review.v2"
++    assert bound.request.body.schema_json == schema
++
++
++@pytest.mark.parametrize("schema_id", ["review.v1", "review.v3"])
++def test_other_review_versions_are_refused_at_external_decode(schema_id: str) -> None:
++    raw = json.loads(
++        encode_call(with_schema("review.v2", schema_bytes("review.v2").decode("ascii")))
++    )
++    raw["body"]["schema_id"] = schema_id
++    with pytest.raises(ProtocolError, match="schema id"):
++        decode_call(json.dumps(raw).encode("ascii"))
++
++
++@pytest.mark.parametrize(
++    "kind",
++    [
++        RunKind.FORECASTER,
++        RunKind.ADVISOR,
++        wire.CallKind.RISK,
++        wire.CallKind.BULL,
++        wire.CallKind.BEAR,
++        RunKind.PROBE,
++    ],
++)
++def test_review_schema_is_not_admitted_for_other_roles_or_probe(
++    kind: wire.CallKind | RunKind,
++) -> None:
++    role = (
++        "FINAL" if kind is RunKind.PROBE else "PORTFOLIO" if kind is RunKind.ADVISOR else kind.value
++    )
++    request = replace(
++        with_schema("review.v2", schema_bytes("review.v2").decode("ascii")), kind=kind, role=role
++    )
++    decoded = decode_call(encode_call(request))
++    with pytest.raises(ProtocolError, match="not listed"):
++        bind_call(decoded, peer_uid=1133, profiles=schema_table())
+--- a/src/trader_safebox/data/MANIFEST.toml
++++ b/src/trader_safebox/data/MANIFEST.toml
+@@ -694,7 +694,7 @@
+ [[file]]
+ path = "src/trader_safebox/attestd/data/deciders.toml"
+ kind = "FILE"
+-sha256 = "4df8dd93ef122d2372be2f0e3c27a2a7fd89a81fb1313a55691de898f655e1cc"
++sha256 = "4247de082cebed51588f1a4b3b56d7f93d941e92f0b75e14deaf0a13a047fab8"
+ 
+ 
+ [[file]]
+@@ -712,7 +712,7 @@
+ [[file]]
+ path = "tests/safebox/attestd/test_spawn_profile.py"
+ kind = "FILE"
+-sha256 = "856439f927a927a5b4b413b7b7e3bb0529c77e43baff58a46c89856c107c714a"
++sha256 = "d2abadc1bb9aa4d04178c348d020b57f437a96b285ec33bb349b32a64da538ae"
+ 
+ 
+ [[file]]
+@@ -2232,3 +2232,15 @@
+ path = "tests/safebox/attestd/test_charter_binding.py"
+ kind = "FILE"
+ sha256 = "fc1a9c7e48745e2c7aaec7d44a5bc450c2d9388253bf532dd23047aa3100c7a8"
++
++
++[[file]]
++path = "tests/safebox/attestd/test_final_v2_schema_admission.py"
++kind = "FILE"
++sha256 = "98a9069b4e8d6b16cf2bf4b696b0b1c17e9cbcd5a20fd006cd1d91b4efd194a0"
++
++
++[[file]]
++path = "tests/safebox/attestd/test_review_schema_admission.py"
++kind = "FILE"
++sha256 = "4e80e08adef8c7f854313c2798c440a8542394737c313c6deb92f0cfb57798ad"

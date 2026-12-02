@@ -1,0 +1,3 @@
+The user assigned new native checks to test6 and test7, but the official runner rejects both before dispatch. Extend the closed literal selector with root@172.31.0.8/trader-test6 and root@172.31.0.9/trader-test7. Preserve all existing production, UID, image and physical target-lock guards; expanded direct controls cover both new names.
+
+Validation: integrated source review CLOSED0; AST confirms only two executable table rows plus doc/help changes; official full static pre-gate GREEN (affected B7, A empty). Linux qualification and actual target readback remain UNRUN pending shared-capacity admission. This grants no target availability, capacity increase or phase acceptance. PR265 test4/test5 remains independent and preserved.

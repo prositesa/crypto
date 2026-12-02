@@ -1,0 +1,53 @@
+{
+  "status": "CACHE_PROPOSAL_ONLY_NOT_APPLIED_NOT_QUALIFIED",
+  "source_owner_commit": "c7298c4f48600e2a32bee0c893076b3cd4813642",
+  "inputs": [
+    {
+      "path": "deploy/router/sbox_release.py",
+      "old_sha256": "4e3a821c27315749e1853642e3f65637d241b7cd5c0d91dba5f8e0293df044bf",
+      "new_sha256": "ef598777226fba6d7d0bb70c870c6ae97036f646564269a9e3c335bce72a8a0b",
+      "old_bytes": 56689,
+      "new_bytes": 62021,
+      "compile": "PASS",
+      "static": {
+        "ruff": 0,
+        "format": 0
+      }
+    },
+    {
+      "path": "tests/unit/deploy/test_sbox_release.py",
+      "old_sha256": "155b8c47efb19684975d6c8a6e2d42f12d46f733339335ebabf3053698c52d4b",
+      "new_sha256": "911837a05234c05a013507dafd5d6b94f70522e3ad4bf445f177f7f0c4b2f166",
+      "old_bytes": 40658,
+      "new_bytes": 44029,
+      "compile": "PASS",
+      "static": {
+        "ruff": 0,
+        "format": 0
+      }
+    }
+  ],
+  "patch_sha256": "bd35a89d9232500154a6110acff49a9667bda4491bef7371210fcef18c4b12ee",
+  "original_effect_body_AST_identical": {
+    "_retire_owned_job": true,
+    "_export_current": true,
+    "close": true
+  },
+  "production_timings": "ALL_FOUR_NONE_PRODUCTION_HOLD_UNCHANGED",
+  "runtime": "UNRUN",
+  "strict_mypy": "NOT_RUN_DRAFT_ONLY",
+  "association": "source/run/load fields are caller REFERENCES, not actual load/calibration evidence",
+  "coverage_limits": [
+    "approval_key_init standalone export consumer not instrumented; original owner hook/grammar required separately",
+    "original native IMAGE/calibration consumer must read observer observations and fault and attach actual router/load/sample/run/source facts; no current consumer emits these fields",
+    "latest-per-purpose observations are bounded and replace previous same-purpose facts; consumer must capture separate attempts explicitly if required",
+    "failed precondition before a job is retained has no job elapsed sample; missing observation is UNKNOWN",
+    "START_CHECK completion includes actual Charter READY; close before confirmation reports incomplete",
+    "timeout elapsed is only a lower bound and never an accepted production budget"
+  ],
+  "required_linux_controls": [
+    "tests/unit/deploy/test_sbox_release.py",
+    "original native IMAGE/calibration case on assigned P6 TEST only after Root allocation/pre-gate"
+  ],
+  "qualification": "NONE"
+}

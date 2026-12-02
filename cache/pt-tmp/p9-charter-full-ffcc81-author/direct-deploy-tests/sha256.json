@@ -1,0 +1,22 @@
+{
+  "base_git_head": "ffcc81aa86440a8751a5852fe5de5e4670a42e75",
+  "validation": "Static only; no runtime tests run",
+  "files": {
+    "tests/unit/deploy/test_container_checks.py": {
+      "base_sha256": "3a317dd4a541b3c10d24f40e045604245efcb84aab1a44ba081e9d780c974769",
+      "proposed_sha256": "3737384a8c2f2703e0ee6dbefa734ed98d72c04efe40a8946a40ecadd1d5b5a4",
+      "patch": "test-container-checks.patch",
+      "patch_sha256": "3cdb1821876d2f291508d3ff968c277f8e6b17bdc52b2c16bb3166f336d1f3aa",
+      "compile": "OK",
+      "ruff_check_and_format": "OK"
+    },
+    "tests/unit/deploy/test_image_context.py": {
+      "base_sha256": "aac5e3138bd72fc14777a73f920e3b15365e8d92bc6656be49dcf17f542c8c47",
+      "proposed_sha256": "b5cc2f9ddaa89ce234f50c0057d19087c693a0c4455c100b3109d6c486e29dfe",
+      "patch": "test-image-context.patch",
+      "patch_sha256": "b65dc95ba2898361031903afdbef944a80e5ee7e68cf9ad1ae893721b445aa10",
+      "compile": "OK",
+      "ruff_check_and_format": "OK"
+    }
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "created_utc": "2026-11-24T15:29:40.728535+00:00",
+  "head": "ae09a87dea7c8cb3e8827bb7ef5e3f07912f23ce",
+  "base": "59016bd750c82c31467cf7a4bf73207fda908a67",
+  "branch": "codex/p6-trade-portal-native-01a20b61",
+  "root_lease": "faf23b7f29d4094957d3a743e4b46625e2dedbe2",
+  "claim": "ac7e38e200678305a563b34dd8addb31fe0de182",
+  "scope": "Exactly8 Python/tool/direct-test paths plus HANDOFF+ledger; no tracked P5 financial/product/Source16 file edits.",
+  "source_rows": [
+    {
+      "path": "docs/HANDOFF.md",
+      "sha256": "c6618a738d8997a597bb8684ecea1cdd4b068d6eb8b461b814c53603b0b6890a",
+      "bytes": 207920
+    },
+    {
+      "path": "docs/spec/mistakes-ledger.md",
+      "sha256": "65f62716044e673f8ac26761a65d6e5778152a19db4d319bdc29262073c82844",
+      "bytes": 554429
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "sha256": "bbe16700d692cd3d1b94868f64040c7a81c11bc49eaceaa0ece58a78160da37d",
+      "bytes": 445909
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "sha256": "afcaaae1d9bb9da620464ce581d4713ccf679f8ca125c0686ad36539b5c032f7",
+      "bytes": 208483
+    },
+    {
+      "path": "scripts/linux_trade_portal_control.py",
+      "sha256": "10390cb80e37af9c65cabce74f9a53bf6d566200912b3c3d5caea11c1bd0aaa8",
+      "bytes": 61295
+    },
+    {
+      "path": "scripts/linux_trade_portal_data.py",
+      "sha256": "45bdc98f15e9f6e387146fa5227e981ecf4ef455ea8ddb89297f31c120ea2269",
+      "bytes": 28226
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "sha256": "87ab5c279fd81350c196830363354272be1f37ec4e614309f7e36897cc81022f",
+      "bytes": 109945
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_trade_portal_control.py",
+      "sha256": "fa44919637652ccf0f1f2974fb06fee7341f723fa1955c10b7567777219b7218",
+      "bytes": 32284
+    },
+    {
+      "path": "tests/unit/service/test_trade_portal_native_controls.py",
+      "sha256": "8f18e8896db3d23a0d14719e2714bd9e221181a151ecd61e2504311b48c297a7",
+      "bytes": 18543
+    },
+    {
+      "path": "tests/unit/service/trade_portal_native_controls.py",
+      "sha256": "e1404051c647ea78e55da6815c0434544b3003e67251c6bfaf9c068c68cdee6c",
+      "bytes": 37491
+    }
+  ],
+  "patch_sha256": "0ccdf16ed1da7a50d6eefb887030c861e352df143e01b6e3dd190ea27de325f6",
+  "proofs": {
+    "static8": "STATIC-root-binding-v2.json: Ruff/format/strictMypy8 GREEN on af82; ae09 changed3 STATIC-parent-contract-v3.json GREEN stable",
+    "gate4_si912_byteheld": "held-context-proof-ae09.json",
+    "source_inputs": "SOURCE-AE09-INPUTS.json",
+    "borrowed_api_contracts": "borrowed-callee-contracts.json",
+    "protected_alias_metadata": "protected-python-alias-metadata-proof.json: no protected bytes read; Python OID aliases0 at59016/7aa/af82"
+  },
+  "runtime": [
+    {
+      "label": "DIAG-P6-GRAPH-REGISTRY590-B",
+      "head": "aa4a45122f16a3bbd95be6d781fe461d6f1e09f1",
+      "outcome": "RED1 originalRouterJob registry; UNFROZEN_DIAGNOSTIC_ONLY",
+      "archive_sha256": "515ef176639b2e9ad0286f3afa4a0eb7a1895535be16325ad9ce34cd4a04e330"
+    },
+    {
+      "label": "DIAG-P6-GRAPH9EC3-B",
+      "head": "9ec3d2765c433d997a11d6b82b52c8b648279530",
+      "outcome": "RED6/PASS47 no skips/deselect/infra",
+      "archive_sha256": "5cb87919cc46a6171c47498a2b4408fe59c58e5c19634c9fd6f7ba792f25fb21"
+    },
+    {
+      "label": "DIAG-P6-GRAPH-ACQUIRE379-B",
+      "head": "379c27804f2b4ef2483ea7ff9a5bdc097812101d",
+      "outcome": "RED9/PASS10 genuine FD leaks/primary masks/partialzip; actualHub constructor+seed+selectedstats positive",
+      "archive_sha256": "4c68b7e448278e037ba26a934b38b8383422c612f709b1555548224f3b825b4d"
+    },
+    {
+      "label": "DIAG-P6-GRAPH-ACQUIRE4BDA-B",
+      "head": "4bda4ad5c9b9d765b528ab137e6230fe3da51ab5",
+      "outcome": "GREEN13/1.7s no skip/deselect/infra; resource repair",
+      "archive_sha256": "700cbc71005afaa8152bb18e46d21876aa1d80a127e43bde4643690baf03a9ac"
+    },
+    {
+      "label": "DIAG-P6-GRAPH-AF82-B",
+      "head": "af82a77a157599c2577c93fa00b6a197ca99edbb",
+      "outcome": "GREEN6/1.5s no skip/deselect/infra; changed socket/custody/missingcohort only",
+      "archive_sha256": "b338fb8006c6dc2fe3663d7ae7efb034a450c9c4dc69ca4b8e6386bd3f58b741"
+    },
+    {
+      "label": "DIAG-P6-GRAPH-PARENT-AE09-B",
+      "head": "ae09a87dea7c8cb3e8827bb7ef5e3f07912f23ce",
+      "outcome": "GREEN6/1.7s no skip/deselect/infra; actualreadonly constructor contract",
+      "archive_sha256": "818ecd5c1e176dc657e0385a10af302a57e3bb46fafbff4e9e2d6ecafec0da14"
+    }
+  ],
+  "runtime_credit": "All DIAG are NON-QUALIFYING; no aggregate suite/phase/native credit. Unchanged input passes reused, no broad known-red replay.",
+  "review": "Same integrated review ongoing; first9ec OPEN2P2 cdcf72f4, 4bda resource13 closes measured9 causes artifact60ccd6d5 but helperload seam pending; latest af82/ae09 binding/native4/parent delta awaits same reviewer. Never infer closure.",
+  "native_contract": {
+    "case": "core-trade-portal",
+    "runner": "original scripts/linux_gate.py router-pytest --leg B --target test --root-control core-trade-portal",
+    "target": "Phase6 trader-test 172.31.0.3 only",
+    "native_budget_seconds": 180,
+    "private_key_fd": 7,
+    "go_barrier_fd": 8,
+    "roles": {
+      "Core": [
+        1001,
+        1001,
+        [
+          1004
+        ]
+      ],
+      "Portal": [
+        1002,
+        1002,
+        [
+          1004
+        ]
+      ],
+      "deploy": [
+        1003,
+        1003,
+        [
+          1004,
+          1005
+        ]
+      ]
+    },
+    "auxiliary": "Same fixedRoot broker: actual directory4 +reviewed inheritedTLS4. Source16helper91c8 on7aa reviewed7b42995e, current actualmodule ABSENT so builder refuses before effects.",
+    "profile": "UNRUN; actualimage ancestry/census/no-liveUID1000/1001/1002/1003/capabilities/namespaces/parentownership before effects required. No whitelist/extraCAP/fakeUID/adHocSSH.",
+    "data_window": "Newcaseonly fixed/data, ROOT_SAFE0:0/0755 or LEGACY1000:1000/0750 emptyxattrnames, noexistingpayloadread; actual sameinode UID/GID/mode restore after all owned children/FDs/prefixes, honestctime and unknown debt.",
+    "source_closure": "348 existingchild exports/27localpinnedwheels provisional. Rootaux needs actualSource16+Kernel/testmodule in captured protected source; regenerate full AST/source/pins on ordinaryjoined exactcohort.",
+    "native_runs": 0,
+    "router_load": "UNMEASURED; record on actual official native run"
+  },
+  "first_missing_path": "tests/unit/dash/test_server_inherited_tls.py is absent from this59016-derived branch. Root must ordinary-join reviewed Source16+Graph8 on coherent source and refresh actualclosure before qualifiers/native.",
+  "remaining": [
+    "Same integrated final delta disposition",
+    "Exact joined-source full official pre-gate and tool-selected every affected importer B+required A",
+    "One meaningful semantic mutation for new ownership behavior (x86 unless router-specific subject)",
+    "Actual dedicatedP6 native profile/load/whole graph and Root4/FD7 controls",
+    "Production Default1010CA/rootP256CSR/30dayrenewal and no RootCArecreation remain separate open Source16 tail",
+    "Whole start/PAPER/durable/restart/recovery, all P6/17project exits/finaltrain/release/deploy/memory remain Root obligations; no claim here"
+  ],
+  "no_retired_controls": "No genuine node retired or financial assertion weakened. Old missingCore10 literal row restored after actualRED; wrong CLI/EOF newtest oracles corrected with raw logs held.",
+  "cleanup": "All terminal actualownedfreezes ordinaryremoved after official archive+byteCRC/clean/detached/nested/lock checks. Originalunfrozen carrier retained; no guessed freeze deletion. Unlaunched1eb freeze verifiednojob and ordinaryremoved. Shared caches/otherowners untouched.",
+  "sync": "Normal calls57752/14343 terminalLOCK_HELD exit1 preserved; finalsync stillrequired."
+}

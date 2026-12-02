@@ -1,0 +1,51 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\unit\deploy\test_sbox_release.py:1072:5
+     |
+1070 |     fact = observer.observations["RETIRE_JOB"]
+1071 |     assert (fact.start_ns, fact.end_ns, fact.elapsed_ns) == (11, 29, 18)
+1072 |     assert fact.completed and fact.reason == "RETIRED"
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1073 |     assert transaction.jobs == []
+1074 |     assert observer.fault is None
+     |
+help: Break down assertion into multiple parts
+     |
+1071 |     assert (fact.start_ns, fact.end_ns, fact.elapsed_ns) == (11, 29, 18)
+     -     assert fact.completed and fact.reason == "RETIRED"
+1072 +     assert fact.completed
+1073 +     assert fact.reason == "RETIRED"
+1074 |     assert transaction.jobs == []
+     |
+
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+    --> tests\unit\deploy\test_sbox_release.py:1095:24
+     |
+1093 |     job = owner._OwnedJob(SimpleNamespace(pid=123))
+1094 |     transaction.jobs.append(job)
+1095 |     with pytest.raises(OSError) as caught:
+     |                        ^^^^^^^
+1096 |         owner._retire_owned_job(transaction.kernel, transaction, job, 0, 1)
+1097 |     assert caught.value is primary
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\unit\deploy\test_sbox_release.py:1099:5
+     |
+1097 |     assert caught.value is primary
+1098 |     fact = observer.observations["RETIRE_JOB"]
+1099 |     assert not fact.completed and fact.reason == "OPERATION_ERROR"
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1100 |     assert fact.error_category == "OSError"
+1101 |     assert transaction.jobs == [job]
+     |
+help: Break down assertion into multiple parts
+     |
+1098 |     fact = observer.observations["RETIRE_JOB"]
+     -     assert not fact.completed and fact.reason == "OPERATION_ERROR"
+1099 +     assert not fact.completed
+1100 +     assert fact.reason == "OPERATION_ERROR"
+1101 |     assert fact.error_category == "OSError"
+     |
+
+Found 3 errors.
+[*] 2 fixable with the `--fix` option.

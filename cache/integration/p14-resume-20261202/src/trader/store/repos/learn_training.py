@@ -13,12 +13,17 @@ from typing import TYPE_CHECKING
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog, now
 from trader.store.migrate import require_full
 from trader.store.repos.base import RepositoryConflictError, RepositoryError, outbox_pending
+from trader_domain.brain_autopsy import AutopsyExampleRef, AutopsyStorePass1Ref
 from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.learn_autopsy import AutopsyJob, AutopsyStage, Pass1Input
+from trader_domain.learn_observations import PaperObservationPage, project_paper_observation
 from trader_domain.learn_records import TrainingExample
 from trader_domain.risk_intent import RiskBook
 
 if TYPE_CHECKING:
-    from trader.store.connection import WriterConnection
+    from collections.abc import Callable
+
+    from trader.store.connection import Row, WriterConnection
     from trader.store.writer_thread import WriterThread
 
 _CONTEXT = AuditContext("SYSTEM", "learn.store")
@@ -71,11 +76,29 @@ class StoredTraining:
     quality_json: bytes
 
 
+@dataclass(frozen=True, slots=True)
+class StoredTrainingPage:
+    """One raw training-table page; its cursor survives downstream exclusions."""
+
+    rows: tuple[StoredTraining, ...]
+    next_cursor: str
+    has_more: bool
+    scanned_count: int
+    as_of_ns: int
+    training_audit_highwater: int
+
+
 class LearnTrainingRepository:
     def __init__(self, owner: WriterThread) -> None:
         if owner.schema.database_name != "core.db":
             raise RepositoryError("LEARN_CORE_WRITER_REQUIRED")
         self.owner, self.clock = owner, owner.clock
+
+    def _deadline(self, deadline_ns: int) -> None:
+        if type(deadline_ns) is not int or deadline_ns < 0:
+            raise RepositoryError("LEARN_ORIGINAL_DEADLINE_REQUIRED")
+        if self.clock.monotonic_ns() >= deadline_ns:
+            raise TimeoutError("LEARN_ORIGINAL_DEADLINE_EXPIRED")
 
     def record_training(
         self,
@@ -85,7 +108,9 @@ class LearnTrainingRepository:
         source_json: bytes,
         quality_json: bytes,
         exclusions: tuple[str, ...],
+        deadline_ns: int,
     ) -> StoredTraining:
+        self._deadline(deadline_ns)
         source_event_id = _text(source_event_id)
         source_body, quality_body = _json(source_json), _json(quality_json)
         if tuple(sorted(set(exclusions))) != exclusions:
@@ -109,6 +134,7 @@ class LearnTrainingRepository:
             raise RepositoryError("LEARN_PAPER_ORIGINAL_REQUIRED")
 
         def write(writer: WriterConnection) -> StoredTraining:
+            self._deadline(deadline_ns)
             require_full(writer)
             with writer.transaction():
                 AuditLog(writer, self.clock).verify_new()
@@ -127,6 +153,7 @@ class LearnTrainingRepository:
                     ):
                         raise RepositoryConflictError("TRAINING_TRADE_CONTENT_CONFLICT")
                     return saved
+                self._deadline(deadline_ns)
                 recorded = now(self.clock)
                 if closed > recorded:
                     raise RepositoryError("TRAINING_OUTCOME_NOT_YET_CLOSED")
@@ -280,6 +307,108 @@ class LearnTrainingRepository:
             return tuple(result)
 
         return self.owner.call(read)
+
+    def training_page_as_of(
+        self,
+        *,
+        book: RiskBook,
+        as_of_ns: int,
+        after_id: str = "",
+        limit: int = 100,
+        training_audit_highwater: int | None = None,
+    ) -> StoredTrainingPage:
+        """Read original rows before filtering, at one training-table audit highwater.
+
+        ``has_more`` describes this bounded raw query, never full market history or
+        current PAPER quality. Reuse both the returned as-of and highwater on resume.
+        """
+        if book is not RiskBook.PAPER or type(as_of_ns) is not int or as_of_ns < 0:
+            raise RepositoryError("TRAINING_BOOK_OR_CUT_REFUSED")
+        if type(limit) is not int or not 1 <= limit <= _MAX_BATCH or type(after_id) is not str:
+            raise RepositoryError("TRAINING_BATCH_REFUSED")
+        if training_audit_highwater is not None and (
+            type(training_audit_highwater) is not int or training_audit_highwater < 0
+        ):
+            raise RepositoryError("TRAINING_AUDIT_HIGHWATER_REFUSED")
+
+        def read(writer: WriterConnection) -> StoredTrainingPage:
+            if writer.transaction_active:
+                raise RepositoryError("TRAINING_COMMITTED_PAGE_REQUIRED")
+            AuditLog(writer, self.clock).verify_new()
+            highwater = training_audit_highwater
+            if highwater is None:
+                observed = writer.query(
+                    "SELECT COALESCE(MAX(audit_seq),0) FROM training_example "
+                    "WHERE book=? AND recorded_ns<=?",
+                    (book.value, as_of_ns),
+                )[0][0]
+                if type(observed) is not int:
+                    raise AuditIntegrityError("TRAINING_AUDIT_HIGHWATER_INVALID")
+                highwater = observed
+            rows = writer.query(
+                "SELECT example_id FROM training_example WHERE book=? AND recorded_ns<=? "
+                "AND audit_seq<=? AND example_id>? ORDER BY example_id LIMIT ?",
+                (book.value, as_of_ns, highwater, after_id, limit + 1),
+            )
+            selected = rows[:limit]
+            result: list[StoredTraining] = []
+            for (example_id,) in selected:
+                if type(example_id) is not str:
+                    raise AuditIntegrityError("TRAINING_ROW_INVALID")
+                value = self._training(writer, example_id)
+                if value is None:
+                    raise AuditIntegrityError("TRAINING_ORIGINAL_ROW_MISSING")
+                result.append(value)
+            return StoredTrainingPage(
+                rows=tuple(result),
+                next_cursor=after_id if not selected else str(selected[-1][0]),
+                has_more=len(rows) > limit,
+                scanned_count=len(selected),
+                as_of_ns=as_of_ns,
+                training_audit_highwater=highwater,
+            )
+
+        return self.owner.call(read)
+
+    def paper_observations_page_as_of(
+        self,
+        *,
+        book: RiskBook,
+        as_of_ns: int,
+        after_id: str = "",
+        limit: int = 100,
+        training_audit_highwater: int | None = None,
+    ) -> PaperObservationPage:
+        """Stored snapshot projection only; current PAPER quality needs its original reader."""
+        page = self.training_page_as_of(
+            book=book,
+            as_of_ns=as_of_ns,
+            after_id=after_id,
+            limit=limit,
+            training_audit_highwater=training_audit_highwater,
+        )
+        observations = []
+        for row in page.rows:
+            value = project_paper_observation(
+                row.example,
+                source_event_id=row.source_event_id,
+                source_sha256=row.source_sha256,
+                recorded_ns=row.recorded_ns,
+                closed_utc_ns=row.closed_utc_ns,
+                quality_json=row.quality_json,
+                exclusions=row.exclusions,
+                as_of_ns=as_of_ns,
+            )
+            if value is not None:
+                observations.append(value)
+        return PaperObservationPage(
+            observations=tuple(observations),
+            next_cursor=page.next_cursor,
+            has_more=page.has_more,
+            scanned_count=page.scanned_count,
+            as_of_ns=page.as_of_ns,
+            training_audit_highwater=page.training_audit_highwater,
+        )
 
     def _gate_state(
         self,
@@ -441,28 +570,28 @@ class LearnTrainingRepository:
 
         return self.owner.call(write)
 
-    def gate_input(self, input_id: str) -> bytes:
+    def gate_input_pending(self, writer: WriterConnection, input_id: str) -> bytes:
+        """Decode the same original input on an already owned FULL writer job."""
         _text(input_id)
+        AuditLog(writer, self.clock).verify_new()
+        rows = writer.query(
+            "SELECT input_json,audit_seq FROM learn_gate_input WHERE input_id=?",
+            (input_id,),
+        )
+        if not rows:
+            raise RepositoryError("LEARN_ORIGINAL_GATE_INPUT_UNAVAILABLE")
+        body, sequence = rows[0]
+        if type(body) is not str or type(sequence) is not int:
+            raise AuditIntegrityError("LEARN_GATE_INPUT_INVALID")
+        payload = AuditLog(writer, self.clock).payload(sequence)
+        if payload.get("input_id") != input_id or canonical_bytes(
+            payload.get("input")
+        ) != body.encode("ascii"):
+            raise AuditIntegrityError("LEARN_GATE_INPUT_AUDIT_MISMATCH")
+        return body.encode("ascii")
 
-        def read(writer: WriterConnection) -> bytes:
-            AuditLog(writer, self.clock).verify_new()
-            rows = writer.query(
-                "SELECT input_json,audit_seq FROM learn_gate_input WHERE input_id=?",
-                (input_id,),
-            )
-            if not rows:
-                raise RepositoryError("LEARN_ORIGINAL_GATE_INPUT_UNAVAILABLE")
-            body, sequence = rows[0]
-            if type(body) is not str or type(sequence) is not int:
-                raise AuditIntegrityError("LEARN_GATE_INPUT_INVALID")
-            payload = AuditLog(writer, self.clock).payload(sequence)
-            if payload.get("input_id") != input_id or canonical_bytes(
-                payload.get("input")
-            ) != body.encode("ascii"):
-                raise AuditIntegrityError("LEARN_GATE_INPUT_AUDIT_MISMATCH")
-            return body.encode("ascii")
-
-        return self.owner.call(read)
+    def gate_input(self, input_id: str) -> bytes:
+        return self.owner.call(lambda writer: self.gate_input_pending(writer, input_id))
 
     def _autopsy_capture(
         self,
@@ -499,6 +628,111 @@ class LearnTrainingRepository:
         def read(writer: WriterConnection) -> tuple[int, bytes] | None:
             AuditLog(writer, self.clock).verify_new()
             return self._autopsy_capture(writer, example_id)
+
+        return self.owner.call(read)
+
+    def autopsy_example_ref(self, example_id: str) -> AutopsyExampleRef | None:
+        """Name one original eligible example, after its native transaction ended."""
+        _text(example_id)
+
+        def read(writer: WriterConnection) -> AutopsyExampleRef | None:
+            if writer.transaction_active:
+                raise RepositoryError("AUTOPSY_COMMITTED_STATE_REQUIRED")
+            AuditLog(writer, self.clock).verify_new()
+            stored = self._training(writer, example_id)
+            if stored is None or stored.exclusions or stored.example.outcome.excluded_from_learning:
+                return None
+            return AutopsyExampleRef.of(stored.example)
+
+        return self.owner.call(read)
+
+    def _autopsy_pass1_reference(
+        self,
+        writer: WriterConnection,
+        source: StoredTraining,
+        row: Row,
+        pass1_record_sha256: str,
+    ) -> AutopsyStorePass1Ref | None:
+        example = AutopsyExampleRef.of(source.example)
+        revision, text, sequence = row
+        if type(revision) is not int or type(text) is not str or type(sequence) is not int:
+            raise AuditIntegrityError("AUTOPSY_CHECKPOINT_INVALID")
+        raw = text.encode("ascii")
+        progress = loads_strict(raw)
+        if not isinstance(progress, dict):
+            raise AuditIntegrityError("AUTOPSY_CHECKPOINT_INVALID")
+        record = progress.get("record")
+        if not isinstance(record, dict) or record.get("stage") != "PASS1_STORED":
+            return None
+        job = AutopsyJob.from_bytes(canonical_bytes(record))
+        if job.stage is not AutopsyStage.PASS1_STORED or job.pass1 is None:
+            return None
+        if job.pass1.digest() != pass1_record_sha256:
+            return None
+        subject = progress.get("subject")
+        if not isinstance(subject, dict) or not isinstance(subject.get("blind"), dict):
+            raise AuditIntegrityError("AUTOPSY_CHECKPOINT_SUBJECT_INVALID")
+        blind = Pass1Input.from_bytes(canonical_bytes(subject["blind"]))
+        if (
+            subject.get("example_id") != example.example_id
+            or job.selection.identity != source.example.identity
+            or canonical_bytes(subject.get("selection")) != job.selection.canonical_bytes()
+            or blind.digest() != example.blind_input_sha256
+            or job.pass1.input_digest != example.blind_input_sha256
+        ):
+            raise AuditIntegrityError("AUTOPSY_ORIGINAL_PASS1_BINDING_MISMATCH")
+        payload = AuditLog(writer, self.clock).payload(sequence)
+        if (
+            payload.get("example_id") != example.example_id
+            or payload.get("revision") != revision
+            or payload.get("source_sha256") != source.source_sha256
+            or payload.get("example_sha256") != example.example_sha256
+            or canonical_bytes(payload.get("progress")) != raw
+        ):
+            raise AuditIntegrityError("AUTOPSY_ORIGINAL_CHECKPOINT_MISMATCH")
+        audit = writer.query("SELECT action,row_hash FROM audit_log WHERE seq=?", (sequence,))
+        if not audit or audit[0][0] != "AUTOPSY_CHECKPOINT" or type(audit[0][1]) is not str:
+            raise AuditIntegrityError("AUTOPSY_CHECKPOINT_AUDIT_ROW_INVALID")
+        return AutopsyStorePass1Ref(
+            database_name="core.db",
+            example_id=example.example_id,
+            example_sha256=example.example_sha256,
+            checkpoint_revision=revision,
+            checkpoint_sha256=hashlib.sha256(raw).hexdigest(),
+            audit_sequence=sequence,
+            audit_record_hash=audit[0][1],
+            pass1_record_sha256=job.pass1.digest(),
+            blind_input_sha256=blind.digest(),
+        )
+
+    def autopsy_pass1_ref(
+        self, example_id: str, pass1_record_sha256: str
+    ) -> AutopsyStorePass1Ref | None:
+        """Locate the exact committed PASS1_STORED row, including its specific audit hash.
+
+        Later P2/review checkpoints do not replace the original P1 acknowledgment.
+        A read inside a pending transaction cannot supply a durable Store reference.
+        """
+        _text(example_id)
+        _digest(pass1_record_sha256)
+
+        def read(writer: WriterConnection) -> AutopsyStorePass1Ref | None:
+            if writer.transaction_active:
+                raise RepositoryError("AUTOPSY_COMMITTED_STATE_REQUIRED")
+            AuditLog(writer, self.clock).verify_new()
+            source = self._training(writer, example_id)
+            if source is None or source.exclusions or source.example.outcome.excluded_from_learning:
+                return None
+            rows = writer.query(
+                "SELECT revision,progress_json,audit_seq FROM learn_autopsy_checkpoint "
+                "WHERE example_id=? ORDER BY revision",
+                (example_id,),
+            )
+            for row in rows:
+                result = self._autopsy_pass1_reference(writer, source, row, pass1_record_sha256)
+                if result is not None:
+                    return result
+            return None
 
         return self.owner.call(read)
 
@@ -582,5 +816,141 @@ class LearnTrainingRepository:
                     audit.sequence,
                 )
                 return after_json
+
+        return self.owner.call(write)
+
+    def _retained_gate_input(
+        self,
+        writer: WriterConnection,
+        input_id: str,
+        source_event_id: str,
+        source_digest: str,
+        request_digest: str,
+    ) -> bytes | None:
+        rows = writer.query(
+            "SELECT audit_seq FROM learn_gate_input WHERE input_id=?",
+            (input_id,),
+        )
+        if not rows:
+            return None
+        sequence = rows[0][0]
+        if type(sequence) is not int:
+            raise AuditIntegrityError("LEARN_GATE_INPUT_INVALID")
+        prior = AuditLog(writer, self.clock).payload(sequence)
+        if (
+            prior.get("source_event_id") != source_event_id
+            or prior.get("source_sha256") != source_digest
+            or prior.get("request_sha256") != request_digest
+        ):
+            raise RepositoryConflictError("LEARN_GATE_INPUT_CONTENT_CONFLICT")
+        return self.gate_input_pending(writer, input_id)
+
+    def retain_gate_input(
+        self,
+        input_id: str,
+        source_event_id: str,
+        source_json: bytes,
+        input_json: bytes,
+        *,
+        deadline_ns: int,
+        factory: Callable[[int], bytes] | None = None,
+    ) -> bytes:
+        """Retain original DATA; only new work spends the original monotonic horizon.
+
+        The pure internal factory stamps registration with the same captured Core UTC.
+        Existing committed results return unchanged, including after that horizon.
+        """
+        if type(deadline_ns) is not int or deadline_ns < 0:
+            raise RepositoryError("LEARN_ORIGINAL_DEADLINE_REQUIRED")
+        _text(input_id)
+        _text(source_event_id)
+        _json(source_json)
+        _json(input_json)
+        original = loads_strict(source_json)
+        request = loads_strict(input_json)
+        if not isinstance(original, dict) or not isinstance(request, dict):
+            raise RepositoryError("LEARN_ORIGINAL_INPUT_DOCUMENT_REQUIRED")
+        source_digest = hashlib.sha256(source_json).hexdigest()
+        request_digest = hashlib.sha256(input_json).hexdigest()
+
+        def write(writer: WriterConnection) -> bytes:
+            require_full(writer)
+            AuditLog(writer, self.clock).verify_new()
+            completed = self._retained_gate_input(
+                writer,
+                input_id,
+                source_event_id,
+                source_digest,
+                request_digest,
+            )
+            if completed is not None:
+                return completed
+            self._deadline(deadline_ns)
+            with writer.transaction():
+                self._deadline(deadline_ns)
+                # Recheck inside the existing writer's one original FULL.
+                completed = self._retained_gate_input(
+                    writer,
+                    input_id,
+                    source_event_id,
+                    source_digest,
+                    request_digest,
+                )
+                if completed is not None:
+                    return completed
+                captured = now(self.clock)
+                supplied_raw = input_json if factory is None else factory(captured)
+                _json(supplied_raw)
+                supplied = loads_strict(supplied_raw)
+                if not isinstance(supplied, dict):
+                    raise RepositoryError("LEARN_GATE_INPUT_DOCUMENT_REQUIRED")
+                fields = dict(supplied)
+                for key in ("input_id", "source_event_id", "source_sha256", "recorded_ns"):
+                    fields.pop(key, None)
+                gate_payload = fields.get("payload")
+                if isinstance(gate_payload, dict) and gate_payload.get("kind") == "REGISTER":
+                    prereg = gate_payload.get("prereg")
+                    if (
+                        factory is None
+                        or not isinstance(prereg, dict)
+                        or prereg.get("registered_ns") != captured
+                    ):
+                        raise RepositoryError("LEARN_ATOMIC_PREREGISTRATION_REQUIRED")
+                self._deadline(deadline_ns)
+                document = {
+                    **fields,
+                    "input_id": input_id,
+                    "source_event_id": source_event_id,
+                    "source_sha256": source_digest,
+                    "recorded_ns": captured,
+                }
+                body = canonical_bytes(document)
+                payload = {
+                    "input_id": input_id,
+                    "source_event_id": source_event_id,
+                    "source_sha256": source_digest,
+                    "request_sha256": request_digest,
+                    "original_source": original,
+                    "request": request,
+                    "input": document,
+                }
+                audit = AuditLog(writer, self.clock).append_pending(
+                    "LEARN_GATE_INPUT_RETAINED",
+                    payload,
+                    _CONTEXT,
+                )
+                writer.execute(
+                    "INSERT INTO learn_gate_input(input_id,input_json,audit_seq) VALUES(?,?,?)",
+                    (input_id, body.decode("ascii"), audit.sequence),
+                )
+                outbox_pending(
+                    writer,
+                    self.clock,
+                    _CONTEXT,
+                    "LEARN_GATE_INPUT_RETAINED",
+                    payload,
+                    audit.sequence,
+                )
+                return body
 
         return self.owner.call(write)

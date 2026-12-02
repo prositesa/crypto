@@ -1,0 +1,365 @@
+{
+  "status": "IMMUTABLE_CACHE_ONLY_SOURCE_IMPLEMENTED_RUNTIME_UNRUN_NONQUALIFYING",
+  "source": "6b09955d0baa8c5b7ca8f21f6a10afcd3f44bc5b",
+  "source_files": 15,
+  "existing_source_files": 12,
+  "new_source_files": 3,
+  "existing_direct_test_files": 4,
+  "new_control_test_files": 4,
+  "files": [
+    {
+      "path": "src/trader/adapters/binance/market_client.py",
+      "sha256": "8d4f08611cc9b3fd0875814442f9f9c73b147e02b65d5f4da393c2c09cd1d940",
+      "bytes": 42714,
+      "before_sha256": "f34b3c20dba0fc8ab8ac18abb25a94b27f4376965cceadc78ba37a61e384d256"
+    },
+    {
+      "path": "src/trader/adapters/binance/market_endpoints.py",
+      "sha256": "cf75e97ff3a7df8385ccafd5e19b058d99c428bc2672ec1ac5f0e13dd4cac4fe",
+      "bytes": 17074,
+      "before_sha256": "8b9accd9e4dcb796df9ff035babd739cdc3b6da4ad772d32b145848e2419b5c1"
+    },
+    {
+      "path": "src/trader/adapters/binance/parse_market_rest.py",
+      "sha256": "974248aa8d2678e52bab81fde6f99c8bab8ed1814ef5217108c57abf83340878",
+      "bytes": 35261,
+      "before_sha256": "84b3daea03f0e95a6f55b936b153213550d971d63907e7c7239a9579b462cfde"
+    },
+    {
+      "path": "src/trader/adapters/binance/parse_stream.py",
+      "sha256": "7451398cb482a7d438fd7ee40ffb7e486cb107fc26ce543b1564179ca6b38ff1",
+      "bytes": 28448,
+      "before_sha256": "a157d5bc20632050b8ebb176a556507ba15f209002951b72e4c1dd68a8799c9a"
+    },
+    {
+      "path": "src/trader/adapters/binance/stream_names.py",
+      "sha256": "fa080b87cd8512a88e987105e5a64bc031bcbc6e8329ac885190f27f292acb19",
+      "bytes": 19360,
+      "before_sha256": "9d14ef1ad85be6ef293e4f5443a44c3e194f3edd86a439339992e32590a9b10d"
+    },
+    {
+      "path": "src/trader/marketdata/events.py",
+      "sha256": "0d3a66175c126bb544e728dd676c45e25d97aba924869c830d9785bbcc890973",
+      "bytes": 14435,
+      "before_sha256": "a1ac8964a36a3aa25ff99cae424c58fe5a7c294942cfd833d66b4e460e8f11d4"
+    },
+    {
+      "path": "src/trader/marketdata/ingest.py",
+      "sha256": "393794cea5711619238dc7d4101fea9ef79e1bd2f1fe3fb762459bd8e38663a0",
+      "bytes": 15845,
+      "before_sha256": "9946b67686de8fa671d6678f060b25db286903107c4b2b14b4ab7b6e8e1b7cc3"
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "sha256": "6946dcebf297326d1504897caf9863ef9ecbfef5d48929a17a617c50e66ba303",
+      "bytes": 63059,
+      "before_sha256": "b2e6bd37e4661f1e0c5c52febd785af591eaf3bb2a2f85ae5d9c5c34b3a9bb31"
+    },
+    {
+      "path": "src/trader/marketdata/subscriptions.py",
+      "sha256": "f8f17ffe8cb8e8a0ffea5e04223b7a1ee8e5166e0eee4278af0242bd1d47356f",
+      "bytes": 20229,
+      "before_sha256": "77f7c93a271e5cda051e1ff16a62d4e7286b3c8850e5968177398fc5a5ce1cd8"
+    },
+    {
+      "path": "src/trader/marketdata/supervisor.py",
+      "sha256": "717bbf41f012e4df6d4831528ccef83963495d1a086fb102ae0b120754974db4",
+      "bytes": 58414,
+      "before_sha256": "c3d1cde2bf6f7a5ae039f973f9233c830246dce6abe20e6cc8085cd7dbff0b44"
+    },
+    {
+      "path": "src/trader/marketdata/trade_display.py",
+      "sha256": "1f8cccf1ee033d432d5ab379f2cdf9e2dda2c87d71a6564cb324ab745996e5b4",
+      "bytes": 19517,
+      "before_sha256": null
+    },
+    {
+      "path": "src/trader/marketdata/trade_display_owner.py",
+      "sha256": "edad49a2fb4db351c493a7dc223c782078881a907021fe5c14ea2ac49668124e",
+      "bytes": 12460,
+      "before_sha256": null
+    },
+    {
+      "path": "src/trader_domain/market_models.py",
+      "sha256": "c80720104d804cd42b004c525cf2a5c1773c6232c4ea17a2a9543d00674d48ce",
+      "bytes": 36255,
+      "before_sha256": "e3a8d4cfc617fa4f48db3c6a314665c2e6d285a2fa87c0c46303cf5a5ad11d47"
+    },
+    {
+      "path": "src/trader_domain/market_ports.py",
+      "sha256": "7359fe9ef1cb9607582dc991413fdd5a502b5e54d6261483514aa0e64c3aea7c",
+      "bytes": 27828,
+      "before_sha256": "e193a093453407443a0bc486a812ca75b0418677eda73ba929d1ebdbe761f978"
+    },
+    {
+      "path": "src/trader_domain/trade_display.py",
+      "sha256": "0e7f7d056e0959d9f0e7c9ca38a58e29c72520fa00ddbbb18321e8112e2654f5",
+      "bytes": 6059,
+      "before_sha256": null
+    },
+    {
+      "path": "tests/unit/binance_market/test_parse_stream.py",
+      "sha256": "432019cf73cf565b6c7b64d27e60f840dedca9cbebad3349b3d29516ddb16dfc",
+      "bytes": 26971,
+      "before_sha256": "d3d84c05e26dcc6ddc958ac7cc85f06d8d4c89647bf42d518e71ca52dab27788"
+    },
+    {
+      "path": "tests/unit/binance_market/test_parse_stream_rejections.py",
+      "sha256": "bb6e535636838f3843cf5ee1f4e50ee867ab656884268292aaa9e4858ca1496a",
+      "bytes": 39157,
+      "before_sha256": "622feef43da3688b2a7bc27cba6e9862ee15f0693d6d48db486a4dba246f2e8b"
+    },
+    {
+      "path": "tests/unit/binance_market/test_stream_names.py",
+      "sha256": "281bf523d9f394ed982316001c8887366ba865ede39f8ba674feb4b342e2be59",
+      "bytes": 27950,
+      "before_sha256": "2d05b61495418a67d989fc3688722624f58251a2e8a3cab4393930f63758403b"
+    },
+    {
+      "path": "tests/unit/binance_market/test_trade_display_gap.py",
+      "sha256": "b4224e681e8f9285a6fd91ea55d4b9abee477d85fb66dfb2dbc10bcfa7c79469",
+      "bytes": 2408,
+      "before_sha256": null
+    },
+    {
+      "path": "tests/unit/binance_market/test_trade_display_rest.py",
+      "sha256": "4d97981a599a6ee65c6cc07d3186c68da47df62891905c987df594110c990d87",
+      "bytes": 5855,
+      "before_sha256": null
+    },
+    {
+      "path": "tests/unit/domain/test_market_ports.py",
+      "sha256": "dfa4f8da83038da1b68a74af8630b145cf0d34902897079757e1e4d2345f5d9a",
+      "bytes": 28363,
+      "before_sha256": "8027092d04fa9ae498022b2345d9429d579bc92db5694a574bfd6aef8c9276e0"
+    },
+    {
+      "path": "tests/unit/marketdata/test_trade_display.py",
+      "sha256": "c452ffedc85aaa99ac75ae148e95e92e7614336a09a057b54bd7a7f1a8eeaa48",
+      "bytes": 12999,
+      "before_sha256": null
+    },
+    {
+      "path": "tests/unit/marketdata/test_trade_display_owner.py",
+      "sha256": "533668a28a5cae628620b66af63b9ca3aa6fb48c1259f28bd716dd21776bccc1",
+      "bytes": 8775,
+      "before_sha256": null
+    }
+  ],
+  "changed_existing_test_functions": [
+    {
+      "path": "tests/unit/binance_market/test_parse_stream.py",
+      "function": "test_a_well_formed_frame_of_an_unread_kind_is_an_unknown_event_never_an_error",
+      "before_sha256": "a21053ec082ff8e463590998c661f4561f3f8921a5624d36b536785637ccfcc8",
+      "after_sha256": "a376ed362b09d256b3eb96158cff69ec52fb6f3cdf7a374368deabb76dd32167"
+    },
+    {
+      "path": "tests/unit/binance_market/test_parse_stream.py",
+      "function": "test_the_array_rows_are_returned_as_given_ghosts_tags_and_non_ascii_symbols_included",
+      "before_sha256": "5582526cc79678aa6e08585b3119de2eb8f94d12289a66581c271409d5ebc4a1",
+      "after_sha256": "42df15656260f13172c991ae0bdce7b46f94a7675c091cdca969b043802abadb"
+    },
+    {
+      "path": "tests/unit/binance_market/test_parse_stream_rejections.py",
+      "function": "test_a_stream_the_catalog_does_not_name_gives_an_unknown_event_whatever_the_payload",
+      "before_sha256": "0af5067fc5f0a89ffd5b6f7f7bb5ad69cbc71c5c68f1444b46acfc8b5be869f0",
+      "after_sha256": "57e29d454028653fb294edc52204081bd6ede54fc4c580a5d35f8ba6b74bce7f"
+    },
+    {
+      "path": "tests/unit/binance_market/test_stream_names.py",
+      "function": "test_kind_of_names_the_kind_of_every_name_a_template_builds",
+      "before_sha256": "9ad1ccee89c039d0a7c94893339fc89085480c4159bc71240d7028d926f8d214",
+      "after_sha256": "11a1a9e62b8b1f1b3f11fb4f892075fa174dea0ab9e3c22ef25780818befb127"
+    },
+    {
+      "path": "tests/unit/binance_market/test_stream_names.py",
+      "function": "test_kind_of_is_exact_and_everything_else_is_none",
+      "before_sha256": "3e119e2c79715040f5450014d578bcac91d6bf914d9497d68c7339c38188fa8e",
+      "after_sha256": "04d92be2e6431e8cd978d1bcc687d6d15733b480164a65fb65cd452ec659b4e1"
+    },
+    {
+      "path": "tests/unit/binance_market/test_stream_names.py",
+      "function": "test_every_rule_names_the_day_it_was_verified_and_its_evidence",
+      "before_sha256": "46b78774d6d981ee1796040ac7109f0e54c94c3820c4182308e76a14a8a4eba1",
+      "after_sha256": "529ed6e6d37f42f04a9d69e625539a266608aefb06d04c305d2457bbe2727227"
+    },
+    {
+      "path": "tests/unit/binance_market/test_stream_names.py",
+      "function": "test_a_plan_refuses_a_name_that_no_template_builds",
+      "before_sha256": "7999343fcf90a65fdf49aa7f5a7e03ccf315afd376ca78ef5a544d993f97b899",
+      "after_sha256": "481aa2933af1a14c8c787e5eacd5fd11bc580e3fa5767b1a0854129f71266b22"
+    }
+  ],
+  "whole_test_function_retirements": [],
+  "reclassified_parameters": [
+    "test_parse_stream.py old unknown_agg_trade_usdm/coinm negative rows become test_captured_aggregate_print_is_now_a_readonly_display_input positive rows using SAME captured bytes",
+    "test_stream_names.py aggTrade removed from two unknown-template parameter lists; positive actual name/route/plan test added",
+    "test_parse_stream_rejections.py aggTrade removed from unknown-template loop; other unknown streams and recognized-payload mismatch controls preserved"
+  ],
+  "baseline": {
+    "run": "DIAG-P6-TRADE6B-B",
+    "source": "9a599be6d5ebb8e3c171d16a8196b06a84176b40",
+    "result": "RED4 exactly UnknownEvent",
+    "diagnostic_path": ".cache/integration/diagnostics/DIAG-P6-TRADE6B-B",
+    "archive_sha256": "c2d36360dfaa69710e8781771ad7a36f83d9c0d7a9e0edbe2a28dacd9e6eebdf",
+    "test_sha256": "5bfe0e0ff7e703080c5cf05c4effa3d62b5a57f30f7efa5d2a5e078552fca052",
+    "final_test_change": "Only PT006 parametrize names string -> tuple; identical parameters/assertions, baseline immutable"
+  },
+  "dto_v2_sha256": "0e7f7d056e0959d9f0e7c9ca38a58e29c72520fa00ddbbb18321e8112e2654f5",
+  "patch_sha256": "9db10f71fb07637449787fa81ef46bc12b167155c2959ff0784a71860bb91acb",
+  "static": {
+    "ruff_source": "GREEN15 source files",
+    "ruff_tests": "GREEN8 files via actual target filenames/stdin and unchanged pyproject per-file rules",
+    "mypy": "GREEN23 source+test files; follow-imports silent; no whole importer acceptance",
+    "format": "GREEN23 files unchanged"
+  },
+  "constraints": [
+    "No tracked P5 source edited; P5 twelve-file plus direct test/source-consumer/tripwire lease ACK still pending",
+    "No Windows product tests or runtime/provider/router/prod calls",
+    "No producer shim, new poller/client/budget bypass, Code/DATA origin/authenticity fences, or financial source state writes",
+    "One Hub-owned coalesced seed/selected-OI job; same actual shared-budget BinanceMarketClient; same Phase3 serving-frame pipeline",
+    "Separate borrowed display physical watch union remains within original book.max_symbols; original financial tracker priority/ABI preserved",
+    "All-symbol compact ticker updates plus selected detail notifications; actual original ingress/body receipt and real source generation; explicit clear/capacity",
+    "Actual retained books/candles reused; JSON-safe exact book projection omits unconsumed float metrics; canonical JSON unchanged"
+  ],
+  "remaining": [
+    "P5 owner ACK and ordinary source adoption against actual current clean joined source, check base deltas before applying",
+    "Root owns service/server.py actual public dispatch + two-feed subscriber/borrow cleanup and execution_bootstrap.py display_rest=bundle.market single argument",
+    "STATUS owns health_wire/Coreclient/HTTP/Arabic UI consumers from immutable DTOv2; wire exact rowNone clear cases/all-table loss recovery",
+    "Review actual complete adopted product source once independently; this packet is a reviewable implementation input, not acceptance",
+    "Official Linux first repaired DIAG: causal4 + direct store/owner/real loopback REST/catalog/parser tests; fix first actual failures before broadening",
+    "Actual full Hub serving handover/detail book+closed/forming candle path and physical borrower release with native task/session debt; not run in this child",
+    "Actual healthy-path HTTP/SSE/table all-family discovery, selected detail, loss/revision resync, capacity/network failure and lifecycle cancellation/recovery",
+    "Causally meaningful x86 mutant controls against exact adopted source, preserve never-merge branch/proof/byte verified archive/owned cleanup",
+    "Exact whole B and required file-I/O A affected importer gates, native acceptance as phase requires, final train/release/deploy/memory remain Root obligations; no Phase6/native/default closure claimed",
+    "Measure complete healthy universe page payload versus existing256KiB canonical wire cap; <=64 is a row bound, no frame-cap relaxation approved",
+    "Integrated all-owned task/session cleanup proof remains required: display job creates at most2 local wake/deadline tasks and joins them; existing Hub.live_tasks currently counts the parent job, not those local waiting tasks"
+  ],
+  "official_sources": [
+    "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/ws-streams/market",
+    "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/ws-streams/~",
+    "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data",
+    "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-coin-m-futures/api/rest-api/market-data"
+  ],
+  "before_images": [
+    {
+      "path": "src/trader/adapters/binance/market_client.py",
+      "sha256": "f34b3c20dba0fc8ab8ac18abb25a94b27f4376965cceadc78ba37a61e384d256",
+      "bytes": 41220
+    },
+    {
+      "path": "src/trader/adapters/binance/market_endpoints.py",
+      "sha256": "8b9accd9e4dcb796df9ff035babd739cdc3b6da4ad772d32b145848e2419b5c1",
+      "bytes": 15666
+    },
+    {
+      "path": "src/trader/adapters/binance/parse_market_rest.py",
+      "sha256": "84b3daea03f0e95a6f55b936b153213550d971d63907e7c7239a9579b462cfde",
+      "bytes": 32015
+    },
+    {
+      "path": "src/trader/adapters/binance/parse_stream.py",
+      "sha256": "a157d5bc20632050b8ebb176a556507ba15f209002951b72e4c1dd68a8799c9a",
+      "bytes": 25053
+    },
+    {
+      "path": "src/trader/adapters/binance/stream_names.py",
+      "sha256": "9d14ef1ad85be6ef293e4f5443a44c3e194f3edd86a439339992e32590a9b10d",
+      "bytes": 18436
+    },
+    {
+      "path": "src/trader/marketdata/book_sync.py",
+      "sha256": "7070fd70db055df5bd30ab9b144f57ad07ab796b3e8d5502aed68db3df59d873",
+      "bytes": 67160
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "sha256": "b9329bd9ee1ff2262716e52b3efab446155fa829697e3a0c1079b087e5558b3b",
+      "bytes": 65481
+    },
+    {
+      "path": "src/trader/marketdata/events.py",
+      "sha256": "a1ac8964a36a3aa25ff99cae424c58fe5a7c294942cfd833d66b4e460e8f11d4",
+      "bytes": 14153
+    },
+    {
+      "path": "src/trader/marketdata/ingest.py",
+      "sha256": "9946b67686de8fa671d6678f060b25db286903107c4b2b14b4ab7b6e8e1b7cc3",
+      "bytes": 13451
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "sha256": "b2e6bd37e4661f1e0c5c52febd785af591eaf3bb2a2f85ae5d9c5c34b3a9bb31",
+      "bytes": 59028
+    },
+    {
+      "path": "src/trader/marketdata/state.py",
+      "sha256": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+      "bytes": 51004
+    },
+    {
+      "path": "src/trader/marketdata/subscriptions.py",
+      "sha256": "77f7c93a271e5cda051e1ff16a62d4e7286b3c8850e5968177398fc5a5ce1cd8",
+      "bytes": 19692
+    },
+    {
+      "path": "src/trader/marketdata/supervisor.py",
+      "sha256": "c3d1cde2bf6f7a5ae039f973f9233c830246dce6abe20e6cc8085cd7dbff0b44",
+      "bytes": 57280
+    },
+    {
+      "path": "src/trader/marketdata/universe.py",
+      "sha256": "5b56817c7364ca7eddcda4e6cd24f25e70d954a895f861fc5763775a8d4a70d8",
+      "bytes": 23716
+    },
+    {
+      "path": "src/trader_domain/candles.py",
+      "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+      "bytes": 46179
+    },
+    {
+      "path": "src/trader_domain/market_models.py",
+      "sha256": "e3a8d4cfc617fa4f48db3c6a314665c2e6d285a2fa87c0c46303cf5a5ad11d47",
+      "bytes": 36183
+    },
+    {
+      "path": "src/trader_domain/market_ports.py",
+      "sha256": "e193a093453407443a0bc486a812ca75b0418677eda73ba929d1ebdbe761f978",
+      "bytes": 27451
+    },
+    {
+      "path": "src/trader_domain/market_quality.py",
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+      "bytes": 114026
+    },
+    {
+      "path": "src/trader_domain/order_book.py",
+      "sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db",
+      "bytes": 51426
+    },
+    {
+      "path": "tests/unit/binance_market/test_parse_stream.py",
+      "sha256": "d3d84c05e26dcc6ddc958ac7cc85f06d8d4c89647bf42d518e71ca52dab27788",
+      "bytes": 26518
+    },
+    {
+      "path": "tests/unit/binance_market/test_parse_stream_rejections.py",
+      "sha256": "622feef43da3688b2a7bc27cba6e9862ee15f0693d6d48db486a4dba246f2e8b",
+      "bytes": 39177
+    },
+    {
+      "path": "tests/unit/binance_market/test_stream_names.py",
+      "sha256": "2d05b61495418a67d989fc3688722624f58251a2e8a3cab4393930f63758403b",
+      "bytes": 27102
+    },
+    {
+      "path": "tests/unit/domain/test_market_ports.py",
+      "sha256": "8027092d04fa9ae498022b2345d9429d579bc92db5694a574bfd6aef8c9276e0",
+      "bytes": 28191
+    }
+  ],
+  "input_manifest_hashes": {
+    "source-pins.json": "566456b1cdc4bb39f3885b8931e12814f45894233bc7bfa01b988ca5d434e594",
+    "direct-test-pins-v1.json": "99e2f3f303bc2cfabb8fd9880aa5e1f5f30fce9910d182c664871dc5586a15a4"
+  }
+}

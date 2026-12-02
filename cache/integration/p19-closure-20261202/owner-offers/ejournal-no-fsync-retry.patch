@@ -1,0 +1,119 @@
+--- a/src/trader/execution/ejournal.py
++++ b/src/trader/execution/ejournal.py
+@@ -367,13 +367,13 @@
+             return self._directory.file(self.file_name, os.O_RDWR)
+         try:
+             os.posix_fallocate(descriptor, 0, self.capacity)
+-            os.fsync(descriptor)
+-            os.fsync(self._directory.fd)
+         except OSError as error:
+-            info = os.fstat(descriptor)
+-            self._directory.file_check(self.file_name, descriptor)
+-            os.close(descriptor)
+-            # Only our freshly created, identity-checked active file, never an older journal.
++            try:
++                info = os.fstat(descriptor)
++                self._directory.file_check(self.file_name, descriptor)
++            finally:
++                os.close(descriptor)
++            # Allocation failed before any fsync: only this fresh owned file may be removed.
+             current = os.stat(self.file_name, dir_fd=self._directory.fd, follow_symlinks=False)
+             if (current.st_dev, current.st_ino) != (info.st_dev, info.st_ino):
+                 raise SinkFailureError("JOURNAL_IDENTITY_CHANGED") from None
+@@ -381,8 +381,14 @@
+             if error.errno not in {errno.ENOSPC, errno.EDQUOT}:
+                 raise
+             return self._take_spare()
+-        else:
+-            return descriptor
++        try:
++            os.fsync(descriptor)
++            os.fsync(self._directory.fd)
++        except BaseException:
++            # A failed sync is terminal. Retain the named file; retire descriptors only.
++            os.close(descriptor)
++            raise
++        return descriptor
+ 
+     def _check_spare(self, data: bytes) -> None:
+         if len(data) != self.capacity or any(data):
+--- a/tests/unit/execution/test_ejournal.py
++++ b/tests/unit/execution/test_ejournal.py
+@@ -781,3 +781,77 @@
+     finally:
+         journal.close()
+         owner.close()
++
++
++def test_active_allocation_enospc_still_promotes_real_preallocated_spare(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    directory = private_directory(tmp_path)
++    prepared = physical(directory, "older-boot", spares=1)
++    prepared.close()
++    spare_inode = (directory / ".spare-0.ejl").stat().st_ino
++
++    def no_space(_fd: int, _offset: int, _length: int) -> None:
++        raise OSError(errno.ENOSPC, "injected allocation full")
++
++    monkeypatch.setattr(os, "posix_fallocate", no_space)
++    journal = physical(directory, "next-boot", spares=1)
++    try:
++        assert (directory / "next-boot.ejl").stat().st_ino == spare_inode
++        record = safety_record()
++        journal.reserve(record)
++        assert tuple(journal.load_keys()) == (record.key,)
++        assert ej_chain_verify(journal.read_bytes()).verified
++    finally:
++        journal.close()
++
++
++@pytest.mark.parametrize("failed_kind", ["file", "directory"])
++@pytest.mark.parametrize("error_code", [errno.ENOSPC, errno.EDQUOT, errno.EIO])
++def test_active_sync_failure_never_promotes_spare_or_mutates_after_failure(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failed_kind: str, error_code: int
++) -> None:
++    directory = private_directory(tmp_path)
++    prepared = physical(directory, "older-boot", spares=1)
++    prepared.close()
++    native_sync, native_unlink = os.fsync, os.unlink
++    after_failure: list[str] = []
++    failed_descriptors: list[int] = []
++
++    def sync(descriptor: int) -> None:
++        if failed_descriptors:
++            after_failure.append("fsync")
++            native_sync(descriptor)
++            return
++        is_directory = stat.S_ISDIR(os.fstat(descriptor).st_mode)
++        if is_directory == (failed_kind == "directory"):
++            failed_descriptors.append(descriptor)
++            raise OSError(error_code, "injected sync failure")
++        native_sync(descriptor)
++
++    def unlink(path: str, *, dir_fd: int | None = None) -> None:
++        if failed_descriptors:
++            after_failure.append("unlink")
++        native_unlink(path, dir_fd=dir_fd)
++
++    monkeypatch.setattr(os, "fsync", sync)
++    monkeypatch.setattr(os, "unlink", unlink)
++    opened: EmergencyJournal | None = None
++    try:
++        with pytest.raises(SinkFailureError) as refused:
++            opened = physical(directory, "failed-boot", spares=1)
++        assert refused.value.args == ("EMERGENCY_JOURNAL_UNAVAILABLE",)
++    finally:
++        if opened is not None:
++            opened.close()
++    assert len(failed_descriptors) == 1
++    assert after_failure == []
++    assert (directory / "failed-boot.ejl").is_file()
++    assert (directory / ".spare-0.ejl").is_file()
++    with pytest.raises(OSError) as retired:
++        os.fstat(failed_descriptors[0])
++    assert retired.value.errno == errno.EBADF
++    monkeypatch.setattr(os, "fsync", native_sync)
++    # Constructor cleanup released the actual OS writer lock too.
++    reopened = physical(directory, "later-boot", spares=1)
++    reopened.close()

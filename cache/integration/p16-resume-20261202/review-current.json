@@ -1,0 +1,22 @@
+{
+  "source_head": "39ae883cb870d021ae2d9bb03b4012693c3ebf40",
+  "reviewer": "/root/p16_integrated_review",
+  "verdict": "CLOSED0",
+  "scope": "foundation only; actual Desk/gate/authority/atomic handover runtime remains OPEN",
+  "tests_run": 0,
+  "checked_review_fingerprints": {
+    "src/trader/learn/promote/models.py": "a5cb12c85cb7c10efa8031197b50588c35a90a015e0e09577bc32f239a4cde44",
+    "src/trader/store/repos/promotion.py": "433290ce793f4371bd58589c0897204261147e97bdaf97b79fd9fc0cc041e17f",
+    "src/trader/store/migrations/0009_promotion.sql": "5ac58d17a7829ed4374f55afb1341677005de304beca0ec66008f026f53aaf24",
+    "src/trader_domain/promo_stage.py": "712d9c519b79b037b82a6d859a7a7dad92685dab1ee48062076ec085ec017a47",
+    "src/trader_domain/promo_alloc.py": "d084f963e9a17b75a27642eee61e2157894e0ab41840700da20dbb6e34d69eec",
+    "src/trader_domain/promo_pin.py": "c5efce2fe2d3404d7cef0bccdbdc5d7ec828608a6e38abdfc5097a54dc562d39",
+    "tests/unit/promo/test_promotion_repository.py": "3cb3940df26d93bf73c9e1e3627c18aa3f42cb33004b4c43a7368f3c9ed18194"
+  },
+  "fixed": [
+    "original audit deadline and source byte bounds",
+    "restart audit head oracle",
+    "legacy LIVE semantic transition comparison"
+  ],
+  "release_condition": "Compose qualified actual schema6/7/8 before durable9 deployment; no extra formal dependency"
+}

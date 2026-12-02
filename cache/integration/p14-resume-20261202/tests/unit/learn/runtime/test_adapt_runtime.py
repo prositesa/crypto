@@ -24,7 +24,6 @@ from trader.learn.adapt.activate import AdaptActivator
 from trader.learn.adapt.book import AdaptBook
 from trader.learn.adapt.models import AdaptControl, HumanAdaptCommand
 from trader.store import WriterConnection, core_database_settings
-from trader.store import migrate as migration_module
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.repos.learn_adapt import (
     AdaptConflictError,
@@ -42,12 +41,7 @@ from trader_domain.risk_records import JsonObject, canonical_json, plain_object
 
 
 @pytest.fixture
-def owner(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[WriterThread]:
-    registered = migration_module._MIGRATIONS["core.db"]
-    if (7, "0007_learn.sql") not in registered:
-        monkeypatch.setitem(
-            migration_module._MIGRATIONS, "core.db", (*registered, (7, "0007_learn.sql"))
-        )
+def owner(tmp_path: Path) -> Iterator[WriterThread]:
     current = WriterThread(core_database_settings(tmp_path), ManualClock(100))
     try:
         yield current
@@ -363,9 +357,7 @@ def test_actual_store_failure_after_cancellation_holds_last_set_and_closes_child
                 started.set()
                 assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
                 # A real native SQLite UNIQUE failure rolls back the actual writer's work.
-                writer.execute(
-                    "INSERT INTO learn_adapt_event SELECT * FROM learn_adapt_event"
-                )
+                writer.execute("INSERT INTO learn_adapt_event SELECT * FROM learn_adapt_event")
             raise AssertionError("UNIQUE constraint should have failed")
 
         completing = asyncio.create_task(activator._complete(owner.run(failed_write)))

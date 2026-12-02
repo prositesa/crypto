@@ -1,0 +1,29 @@
+unformatted: File would be reformatted
+   --> src\trader_harness\supervisor\invocation.py:512:57
+    |
+511 |                             failure = task.exception()
+    -                             self._close_results[task] = task.result() if failure is None else failure
+512 +                             self._close_results[task] = (
+513 +                                 task.result() if failure is None else failure
+514 +                             )
+515 |                     else:
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\brain\test_invocation_session.py:402:78
+    |
+401 | @pytest.mark.parametrize("failed", [False, True])
+    - def test_completed_receive_result_or_error_is_retained_without_skipping_work(*, failed: bool) -> None:
+402 + def test_completed_receive_result_or_error_is_retained_without_skipping_work(
+403 +     *, failed: bool
+404 + ) -> None:
+405 |     async def run() -> None:
+406 |         receiver = session()
+    -         frame = LinkFrame(LinkVerb.CALL_CANCEL, CallCancel(request_id=invocation().request.request_id))
+407 +         frame = LinkFrame(
+408 +             LinkVerb.CALL_CANCEL, CallCancel(request_id=invocation().request.request_id)
+409 +         )
+410 |         original, cause = ValueError("unit receive failure"), RuntimeError("unit cause")
+    |
+
+2 files would be reformatted

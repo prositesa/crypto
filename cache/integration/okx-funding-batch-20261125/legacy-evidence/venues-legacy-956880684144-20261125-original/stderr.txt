@@ -1,0 +1,28 @@
+........................................................................................................................F............./usr/local/lib/python3.14/unittest/suite.py:107: ResourceWarning: unclosed file <_io.TextIOWrapper name=3 encoding='utf-8'>
+  for index, test in enumerate(self):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...................
+======================================================================
+FAIL: test_funding_gap_is_patched_with_monthly_family_files_once (tests.test_okx.Fetch.test_funding_gap_is_patched_with_monthly_family_files_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/w/tests/test_okx.py", line 80, in test_funding_gap_is_patched_with_monthly_family_files_once
+    self.assertEqual([len(p["instFamilyList"].split(",")) for p in monthly], [10, 2])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [5, 5, 2] != [10, 2]
+
+First differing element 0:
+5
+10
+
+First list contains 1 additional elements.
+First extra element 2:
+2
+
+- [5, 5, 2]
++ [10, 2]
+
+----------------------------------------------------------------------
+Ran 153 tests in 50.766s
+
+FAILED (failures=1)

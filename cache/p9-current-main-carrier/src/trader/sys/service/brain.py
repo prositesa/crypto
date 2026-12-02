@@ -39,6 +39,7 @@ from trader.sys.service.brain_account_context import AccountContextPublisher, Co
 from trader.sys.service.brain_account_operation import AccountOperationOwner
 from trader.sys.service.brain_admin import BrainAdmin, SettingsFile, _value, snapshot
 from trader.sys.service.brain_baselines import HubBaselineSource
+from trader.sys.service.brain_canary import HumanCanaryOwner
 from trader.sys.service.brain_current_status import CurrentStatusOwner
 from trader.sys.service.brain_cycle import production_cycle
 from trader.sys.service.brain_installation import (
@@ -54,6 +55,7 @@ from trader.sys.service.brain_installation import (
     _time_namespace as installation_clock_domain,
 )
 from trader.sys.service.brain_installation_history import NativeHistory
+from trader.sys.service.brain_labels import production_labels
 from trader.sys.service.brain_market import HubFacts
 from trader.sys.service.brain_packs import PackStore
 from trader.sys.service.brain_snapshots import production_daily_snapshots
@@ -67,11 +69,15 @@ from trader_domain.clock import NS_PER_MS
 from trader_domain.clock_service import ObservedExchangeTime
 
 if TYPE_CHECKING:
+    from decimal import Decimal
+
     from trader.agent.brain.cycle import BrainCycleEngine
     from trader.agent.brain.daily_snapshots import DailySnapshotRun, DailySnapshots
+    from trader.agent.brain.labels import LabelRun
     from trader.config.settings import Settings
     from trader.marketdata.events import EventSubscription
     from trader.sys.service.brain_account_context import ContextIdentityReader
+    from trader.sys.service.brain_labels import OrdinaryLabelOwner
     from trader_domain.brain_catalog import ProviderId
     from trader_domain.brain_specs import ProviderSpec
     from trader_domain.brain_wire import RunnerHello
@@ -492,6 +498,8 @@ class BrainService:
         admin: BrainAdmin | None = None,
         settings_file: SettingsFile | None = None,
         status_listener: BrainStatusListener | None = None,
+        canary_owner: HumanCanaryOwner | None = None,
+        current_status_owner: CurrentStatusOwner | None = None,
     ) -> None:
         if status_listener is not None and (
             type(status_listener) is not BrainStatusListener
@@ -523,12 +531,34 @@ class BrainService:
         self.admin = admin
         self._settings_file = settings_file
         self._status_listener = status_listener
+        if canary_owner is not None:
+            if type(canary_owner) is not HumanCanaryOwner or settings_file is None:
+                raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
+            HumanCanaryOwner.check_binding(
+                canary_owner, runtime, settings_file, canary_owner.contexts
+            )
+        self._canary = canary_owner
+        if current_status_owner is not None:
+            if (
+                type(current_status_owner) is not CurrentStatusOwner
+                or type(server) is not BrainServer
+                or status_listener is None
+                or current_status_owner.runtime is not runtime
+                or current_status_owner.files is not settings_file
+                or current_status_owner.contexts is not status_listener.publisher
+                or current_status_owner.producer is not status_listener.producer
+                or server._current_status_owner is not current_status_owner  # noqa: SLF001 -- Same defining factory/server owner.
+            ):
+                raise RuntimeRefusedError("CORE_CURRENT_STATUS_OWNER_REQUIRED")
+            CurrentStatusOwner.check_binding(current_status_owner)
+        self._current_status_owner = current_status_owner
         self._cycle: BrainCycleEngine | None = None
         self._events: EventSubscription | None = None
         self._event_task: asyncio.Task[None] | None = None
         self._closing_task: asyncio.Task[None] | None = None
         self._daily: DailySnapshots | None = None
         self._daily_snapshot_result: DailySnapshotRun | None = None
+        self._labels: OrdinaryLabelOwner | None = None
         self._started = False
         self._cycle_started = False
         self._baselines: BaselineBook | None = None
@@ -548,6 +578,11 @@ class BrainService:
         return self._daily_snapshot_result
 
     @property
+    def ordinary_label_result(self) -> LabelRun | None:
+        """Last immutable label pass DATA; no native availability or trading grant."""
+        return None if self._labels is None else self._labels.last_run
+
+    @property
     def context_identity_reader(self) -> ContextIdentityReader | None:
         """The same existing Core identity read port, without a new measurement."""
         if self._status_listener is None:
@@ -557,10 +592,7 @@ class BrainService:
     def _bind_installation(self) -> _InstallationOwner:
         if self._installation is not None or self._closed:
             raise RuntimeRefusedError("CORE_INSTALLATION_OWNER_REQUIRED")
-        owner = _InstallationOwner(self.runtime, self.server, self._log)
-        self.runtime._bind_installation(owner)  # noqa: SLF001 -- Exact bound Core installation-owner port, not a public mapping setter.
-        self.server.bind_installation(owner)
-        NativeHistory(self.runtime, self.server, owner)
+        owner = _bind_installation_owner(self.runtime, self.server, self._log)
         self._installation = owner
         return owner
 
@@ -574,8 +606,16 @@ class BrainService:
             raise RuntimeRefusedError("NATIVE_MARKET_HUB_REQUIRED")
         if isinstance(exchange_time, ObservedExchangeTime):
             self.runtime.bind_timing_observer(exchange_time.observe)
-        self.pack_builder = PackBuilder(HubFacts(hub), policy)
+        facts = HubFacts(hub)
+        self.pack_builder = PackBuilder(facts, policy)
         self._exchange_time = exchange_time
+
+        def current_mark(symbol: str) -> Decimal | None:
+            snapshot = facts.snapshot(symbol)
+            if snapshot is None or snapshot.mark is None or not facts.verdict(symbol).gate_open:
+                return None
+            return snapshot.mark.mark
+
         if self._settings_file is not None and self._packs is not None:
             if isinstance(exchange_time, ObservedExchangeTime):
                 self._baselines = BaselineBook(
@@ -592,9 +632,13 @@ class BrainService:
                 exchange_time,
                 self._packs,
                 baselines=self._baselines,
+                marks=current_mark,
             )
             self._baselines = self._cycle.baselines
             if isinstance(exchange_time, ObservedExchangeTime):
+                self._labels = production_labels(
+                    self.runtime, self._settings_file, self._packs, hub, exchange_time
+                )
                 self._daily = production_daily_snapshots(
                     self.runtime, self._settings_file, self._packs, exchange_time
                 )
@@ -627,21 +671,31 @@ class BrainService:
             self._packs.put(result.pack)
         return result
 
-    async def _market_events(self) -> None:
+    async def _market_events(  # noqa: C901, PLR0912 -- One retained task owns initialization, market wakes and their actual failures.
+        self, initialized: asyncio.Future[None] | None = None
+    ) -> None:
         events, cycle = self._events, self._cycle
-        if events is None or cycle is None:
-            raise RuntimeRefusedError("CYCLE_EVENT_OWNER_UNAVAILABLE")
         try:
+            if events is None or cycle is None:
+                raise RuntimeRefusedError("CYCLE_EVENT_OWNER_UNAVAILABLE")  # noqa: TRY301 -- Notify the actual startup waiter before retaining the same task failure.
             if not self._cycle_started:
+                if self._labels is not None:
+                    await self._labels.advance()
+                if self._closed:
+                    raise asyncio.CancelledError  # noqa: TRY301 -- Actual service close must stop initialization even if a source swallowed cancellation.
                 if self._daily is not None:
                     self._daily_snapshot_result = self._daily.tick()
                 await cycle.start()
                 self._cycle_started = True
+            if initialized is not None and not initialized.done():
+                initialized.set_result(None)
             if self._baselines is not None and self._baseline_maintenance_generation < 0:
                 await self._baselines.advance()
                 self._baseline_maintenance_generation = self._baselines.maintenance_generation
             while True:
                 await events.get()
+                if self._labels is not None:
+                    await self._labels.advance()
                 if self._closed:
                     return
                 if self._daily is not None:
@@ -652,36 +706,64 @@ class BrainService:
                     if generation != self._baseline_maintenance_generation:
                         await self._baselines.advance()
                         self._baseline_maintenance_generation = generation
-        except FeedClosedError:
+        except FeedClosedError as error:
+            if initialized is not None and not initialized.done():
+                initialized.set_exception(error)
             self._log.emit("brain", state="CYCLE_SOURCE_ENDED", provider_readiness="UNVERIFIED")
-            await cycle.close()
+            if cycle is not None:
+                await cycle.close()
+        except BaseException as error:
+            if initialized is not None and not initialized.done():
+                if isinstance(error, asyncio.CancelledError):
+                    initialized.cancel()
+                else:
+                    initialized.set_exception(error)
+            raise
 
     async def start(self) -> None:
+        initialized: asyncio.Future[None] | None = None
         try:
             if self._installation is not None:
                 await self._installation.start()
             if self._status_listener is not None:
                 await self._status_listener.start()
             await self.runtime.start()
+            if self._current_status_owner is not None:
+                CurrentStatusOwner.start(self._current_status_owner)
+            if self._canary is not None:
+                HumanCanaryOwner.start(self._canary)
             await self.server.start()
             self._started = True
             if self._cycle is not None:
-                if self._daily is not None:
-                    self._daily_snapshot_result = self._daily.tick()
-                await self._cycle.start()
-                self._cycle_started = True
-                self._event_task = asyncio.create_task(self._market_events())
+                initialized = asyncio.get_running_loop().create_future()
+                self._event_task = asyncio.create_task(self._market_events(initialized))
+                await asyncio.shield(initialized)
             self._log.emit("brain", state="LINK_LISTENING", provider_readiness="UNVERIFIED")
         except BaseException as primary:
+            if initialized is not None:
+                if not initialized.done():
+                    initialized.cancel()
+                elif not initialized.cancelled():
+                    # Consume the same observed startup failure on cancellation.
+                    initialized.exception()
             try:
                 await self.close()
             except BaseException as cleanup:
+                if cleanup is primary:
+                    raise
                 raise primary from cleanup
             raise
 
     async def close(self) -> None:
         if self._closing_task is None:
             self._closed = True
+            if self._labels is not None:
+                # Close label admission before cancelling/joining its actual task.
+                self._labels.close()
+            if self._current_status_owner is not None:
+                CurrentStatusOwner.begin_close(self._current_status_owner)
+            if self._canary is not None:
+                HumanCanaryOwner.close(self._canary)
             if self._installation is not None:
                 self._installation.begin_close()  # Close admission before the first shutdown await.
             self.pack_builder = None
@@ -706,14 +788,14 @@ class BrainService:
                     raise retired  # noqa: TRY301 -- Retain the actual task error and identity through the same cleanup.
         except BaseException as primary:
             try:
-                await self._close_installation_components()
+                await self._close_admission_components()
             except BaseException as cleanup:
                 if cleanup is primary:
                     raise
                 raise primary from cleanup
             raise
         else:
-            await self._close_installation_components()
+            await self._close_admission_components()
 
     @staticmethod
     def _retired_market_error(
@@ -731,6 +813,20 @@ class BrainService:
                 ):
                     return failure
         return retired
+
+    async def _close_admission_components(self) -> None:
+        """Close active STATUS and installation owners before their shared owners."""
+        try:
+            if self._current_status_owner is not None:
+                await CurrentStatusOwner.close(self._current_status_owner)
+        except BaseException as primary:
+            try:
+                await self._close_installation_components()
+            except BaseException as cleanup:
+                raise primary from cleanup
+            raise
+        else:
+            await self._close_installation_components()
 
     async def _close_installation_components(self) -> None:
         try:
@@ -785,6 +881,30 @@ class BrainService:
             raise primary
 
 
+def _bind_installation_owner(
+    runtime: BrainRuntime,
+    server: BrainServer,
+    log: BrainLog,
+) -> _InstallationOwner:
+    owner = _InstallationOwner(runtime, server, log)
+    runtime._bind_installation(owner)  # noqa: SLF001 -- Original privileged composition before tasks or sessions.
+    server.bind_installation(owner)
+    NativeHistory(runtime, server, owner)
+    return owner
+
+
+def _bind_current_status(
+    server: BrainServer,
+    files: SettingsFile,
+    contexts: AccountContextPublisher,
+    listener: BrainStatusListener,
+    history: NativeHistory,
+) -> CurrentStatusOwner:
+    owner = CurrentStatusOwner(server.runtime, files, contexts, listener.producer, history)
+    server.bind_current_status(owner)
+    return owner
+
+
 def _installation_specs(clock: Clock, log: BrainLog) -> dict[ProviderId, ProviderSpec]:
     # The catalog validates existing HUMAN models. It supplies no installed tree,
     # including if a future compiled catalog contains a desired release pin.
@@ -805,7 +925,9 @@ class _CoreContextIdentityReader:
         return ContextIdentity(installation_boot_id(), installation_clock_domain())
 
 
-def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainService:
+def production_brain(  # noqa: PLR0915 -- Keep the actual factory's resource construction and retirement in one scope.
+    settings: Settings, clock: Clock, log: BrainLog
+) -> BrainService:
     group = _native_group()
     policy, models = snapshot(settings)
     specs = _installation_specs(clock, log)
@@ -828,14 +950,23 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
         )
         contexts = AccountContextPublisher(journal, clock, _CoreContextIdentityReader())
         contexts.recover_logins()
+        contexts.recover_statuses()
         runtime.bind_login_contexts(contexts)
         runtime.bind_status_contexts(contexts)
-        runtime.bind_invocations(CoreInvocationProducer(journal, clock, publisher=contexts))
+        invocations = CoreInvocationProducer(journal, clock, publisher=contexts)
+        runtime.bind_invocations(invocations)
         settings_file = SettingsFile(brain_directory, journal, settings)
         admin = BrainAdmin(settings, runtime, settings_file, contexts=contexts)
+        canary = HumanCanaryOwner(runtime, settings_file, contexts, invocations)
+        admin.bind_canary(canary)
         server = BrainServer(runtime, path=_BRAIN_SOCKET, socket_gid=group)
         status_listener = BrainStatusListener(
             runtime, contexts, timeout_ms=REQUEST_TIMEOUT_S * 1000
+        )
+        installation = _bind_installation_owner(runtime, server, log)
+        history = installation._history_owner()  # noqa: SLF001 -- Same actual factory-bound native owner/history.
+        current_status = _bind_current_status(
+            server, settings_file, contexts, status_listener, history
         )
         service = BrainService(
             runtime,
@@ -846,8 +977,10 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
             admin=admin,
             settings_file=settings_file,
             status_listener=status_listener,
+            canary_owner=canary,
+            current_status_owner=current_status,
         )
-        installation = service._bind_installation()  # noqa: SLF001 -- Actual production factory binds the sole native reader/history owner.
+        service._installation = installation  # noqa: SLF001 -- Same early factory-bound native owner; no reconstruction or adoption.
         operations = AccountOperationOwner(runtime, contexts)
         try:
             operations.recover()

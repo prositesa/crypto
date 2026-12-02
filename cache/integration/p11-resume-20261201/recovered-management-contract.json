@@ -986,12 +986,12 @@
     "decision": "P11-RESUME-TEST-ONLY-20261202",
     "decision_merge": "25cd2983e3ed14e21365ae6cfe4dd7e7c9ecbf24",
     "native_target": "test",
-    "root_head": "c5e893734c900ca3eb8be986ac0fd0f1dffa1d40",
+    "root_head": "bd8df73dc83586e495f7d9ebbcd1eab0f5b193f0",
     "root_remote_match": true,
     "source7_carrier": "c20f8ffb36c7f53c7010bc18c2bfd855aff987d1",
     "carrier_static": "Ruff16/format16/strict-mypy16 PASS; not Linux acceptance",
-    "factory_candidate": "61adfaf706bf94a9adf5dc2e88614aa23011e92d",
-    "factory_review": "OPEN: status-first recovery, observed dirty cursor, foreign BUSY handling",
+    "factory_candidate": "c310922961ca0ddffdc244cebb36877e877f7624",
+    "factory_review": "Source C0: three recovery/cursor/foreign-BUSY findings resolved; strict10 PASS; actual causal Linux controls unrun.",
     "read_before": {
       "source": "1f7aa7a3163c9bf5fe9d7ca29837e78acd2470dc",
       "label": "DIAG-P11-READ-SHUTDOWN-BEFORE-1F7A",
@@ -1004,6 +1004,22 @@
     },
     "qualification": false,
     "phase_acceptance": false,
-    "sync_current_cut_verified": false
+    "sync_current_cut_verified": false,
+    "factory_before": "a757ca95220203eeed529cd6e7c6800c2a23bb13",
+    "all_chat_coordination_authorized": true,
+    "status_budget_candidate": "99d044c73e1cb939ae7114df7d5960bb8f4cf6da",
+    "read_after": {
+      "source": "755c26fd474d064b1621ce37fa631aa858e80708",
+      "label": "DIAG-P11-READ-AFTER-755C",
+      "passed": 5,
+      "failed": 5,
+      "pytest_seconds": 319.25,
+      "archive_sha256": "e288d91307e2afaa458ec12b8eb21a520eae9a87aab29eba9e035e352a0dd0bc",
+      "archive_verified": "six CRC and raw members; actual source unchanged; owned Docker0",
+      "launch_qualify_sha256": "160fbf9df18252db09aeb8ea2bead9b6dc5c791a0afd23e17bb1e19c876f207a",
+      "archive_qualify_sha256": "99f265381409662164cace515fbd1738e841d660de296c6ce767262ec3380ee0",
+      "facts": "READ direct5 PASS; shutdown registry ownership fixed with original error/debt/horizon retained. Its error oracle, genuine unsettled checkpoint, unproved Guard no-effect and two nested-budget status failures remain distinct.",
+      "qualification": false
+    }
   }
 }

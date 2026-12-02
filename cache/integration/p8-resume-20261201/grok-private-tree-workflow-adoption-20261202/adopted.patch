@@ -1,0 +1,44 @@
+--- a/qualify.py
++++ b/qualify.py
+@@ -401,6 +401,23 @@
+             and receipt.unchanged(before, run.get("after", {}))
+             and summary.get("namespace_removed") is True
+             and type(snapshot_exit) is int and snapshot_exit == 0
++        )
++    elif args.native_case == "grok-private-tree-1.0.52":
++        # DATA staging has no release producer/profile. Bind its actual protected
++        # snapshot and same frozen source; it never accepts a pytest leg or phase.
++        inputs = summary.get("pack", {}).get("role_inputs", {})
++        snapshot_exit = summary.get("steps", {}).get("snapshot-after", {}).get("exit")
++        source_held = (
++            summary.get("namespace_removed") is True
++            and receipt.unchanged(before, run.get("after", {}))
++            and type(snapshot_exit) is int and snapshot_exit == 0
++            and inputs.get("head") == before["head"]
++            and control.get("source_head") == before["head"]
++            and type(inputs.get("source_sha256")) is str
++            and re.fullmatch(r"[0-9a-f]{64}", inputs["source_sha256"]) is not None
++            and control.get("source_sha256") == inputs["source_sha256"]
++            and type(inputs.get("source_files")) is int and inputs["source_files"] > 0
++            and control.get("source_files") == inputs["source_files"]
+         )
+     else:
+         inputs = summary.get("pack", {}).get("role_inputs", {})
+--- a/run_with_receipt.py
++++ b/run_with_receipt.py
+@@ -31,6 +31,7 @@
+     "brain-b6-composed": "test2",
+     "brain-b6-signin-ttl": "test2",
+     "ollama-model-store": "test3",
++    "grok-private-tree-1.0.52": "test3",
+     "p6-native-capabilities": "test",
+     "p6-native-engine-prerequisite": "test",
+     "p6-native-image-build": "test",
+@@ -40,6 +41,7 @@
+     "brain-b6-composed": "NATIVE_BRAIN_B6_COMPOSED_REGULAR_CALLS_SECURITY_ONLY",
+     "brain-b6-signin-ttl": "NATIVE_BRAIN_B6_SIGNIN_TTL_SUBJECT_ONLY",
+     "ollama-model-store": "NATIVE_OLLAMA_MODEL_STORE_COMPONENT_ONLY",
++    "grok-private-tree-1.0.52": "DIAGNOSTIC_NOT_QUALIFYING",
+     "p6-native-capabilities": "DIAGNOSTIC_NOT_QUALIFYING",
+     "p6-native-engine-prerequisite": "DIAGNOSTIC_NOT_QUALIFYING",
+     "p6-native-image-build": "DIAGNOSTIC_NOT_QUALIFYING",

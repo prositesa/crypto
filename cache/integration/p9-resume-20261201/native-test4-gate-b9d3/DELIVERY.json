@@ -1,0 +1,97 @@
+{
+  "schema": "p9.scoped-test4-gate-candidate.v1",
+  "base": "b8f7c94ed3994ebee7aacecf0ca340847f856858",
+  "owner_source": "2cae572c62a39e391004b39df5036cb5b8301169",
+  "before_pin": "502d3284cd275ebf9c1eb52608efd8a68a016ce6",
+  "candidate_pin": "b9d34210f818428b813e312488517c474bd94a52",
+  "candidate_tree": "6d595795189b9cfb4e04a70e7dbf78149310fabd",
+  "branch": "codex/p9-native-test4-gate",
+  "code_paths": [
+    {
+      "path": "scripts/linux_gate.py",
+      "bytes": 299250,
+      "sha256": "d496678e566dd688c3b02d5e15dcc37ce11e59eebb31a6791815901d42d55b3f",
+      "git_blob": "c1d2a57364b1ad376f9c53d1ab4bc9b84a62c0e2"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_router.py",
+      "bytes": 149604,
+      "sha256": "932b8d9cc3ffade281bb1ae1f0a495b360c613bed656f1906003ef28137700ec",
+      "git_blob": "2cf07c8879c20dfae59b0ad0293e3f11e30b8c01"
+    }
+  ],
+  "change": "Register ONLY test4 as root@172.31.0.6:22/trader-test4; target5 stays refused here; no capacity increase",
+  "owner_mapping_equals_exact_test4_subset": true,
+  "constructors_unchanged_equal_owner": {
+    "RouterTarget": true,
+    "validate_target": true,
+    "router_lock": true,
+    "target_record": true,
+    "target_hostname": true,
+    "this_target_problems": true
+  },
+  "unchanged_declarations": 230,
+  "changed_declarations": {
+    "router_target": "docstring only",
+    "_parser": "help only; choices still derive the same closed map"
+  },
+  "embedded_children": {
+    "_ROOT_ROLE_MKRUN": {
+      "bytes": 2900,
+      "sha256": "e8f33552434ad707b65212b20f3d6557eb2a7ac1877475a9f7bfc4a35c449563",
+      "compile": "PASS",
+      "unchanged": true
+    },
+    "_ROOT_NATIVE_NAMESPACE_SOURCE": {
+      "bytes": 6385,
+      "sha256": "b7519fe93791142f15030c8dac57ca589a842decf7725d8e305e118bc2cfca84",
+      "compile": "PASS",
+      "unchanged": true
+    },
+    "_E18_INPUT_BOOTSTRAP": {
+      "bytes": 2681,
+      "sha256": "27b7c1af94f45397a20f8bf2dd4b72e34bc2ccbd5083356ac8bf314b28571151",
+      "compile": "PASS",
+      "unchanged": true
+    },
+    "_E18_PRESTART_CLEAN": {
+      "bytes": 2360,
+      "sha256": "4b1749f2c46c49efafbe93f7ca90d9bb0bbfc0c20ba08a7a0743080d68f9eb20",
+      "compile": "PASS",
+      "unchanged": true
+    }
+  },
+  "old_default_port_product_refusal_locks_nativecap_image_p8_unchanged": true,
+  "canonical_tools_wf_changed": false,
+  "checks": {
+    "module_compile_files": 2,
+    "ruff_no_cache": "PASS",
+    "format_check_files": 2,
+    "strict_normal_mypy": {
+      "session": 24032,
+      "exit": 0,
+      "files": 2
+    }
+  },
+  "before_selector": "tests/unit/scaffold/test_linux_gate_router.py::test_test4_uses_only_released_literal_route_and_own_lock",
+  "before_runtime": "UNRUN; exactoriginalGatebase retained, no measured failure claimed",
+  "affected_selector": "tests/unit/scaffold/test_linux_gate_router.py",
+  "direct_controls": [
+    "fixed literal route/default/test5 refusal",
+    "closed selectors/product address/alternate host/port refusal",
+    "manifest assertions cannot move target",
+    "each target own hostname/inner refusal before child",
+    "per-target job roundtrip and distinct lock",
+    "DATA-only CLI test4 route; no actual SSH"
+  ],
+  "patch_sha256": "cfc5b3778fc15f915bc448e7592b83a9f769ffb2739edd4fdaf8ae7bd6c85c5b",
+  "linux_native_ssh_routeros": "UNRUN; no helper launch",
+  "sync": {
+    "claim_session": 4539,
+    "claim_result": "LOCK_HELDexit1",
+    "candidate_session": 60848,
+    "candidate_result": "pending at packet creation; preserve original lock",
+    "cache_publication": "UNVERIFIED"
+  },
+  "review": "Root SAME integrated review; no helper C0/qualified/native/phase claim"
+}

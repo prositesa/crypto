@@ -1,0 +1,119 @@
+{
+  "status": "UNAPPLIED_UNTESTED_OWNER_OFFER_REQUIRES_LEASE_EXTENSION",
+  "source_head": "bf74d299d3ad36836e6fad513682b7a1bf81fe65",
+  "current_head_at_check": "cb22185f265d6aba3f2756142fbdc94ff1db240b",
+  "paths": [
+    {
+      "path": "src/trader/execution/ejournal.py",
+      "base_sha256": "fbe082efc7989a2c60d009f7cb1231bdde68e5cc5284351655629f9ef52083f0",
+      "proposed_sha256": "f0e9fbe4225bb5683160659cfd2f819a14f2e58f8d50688c2f2990096bbd5900"
+    },
+    {
+      "path": "tests/unit/execution/test_ejournal.py",
+      "base_sha256": "b70fbbc4316a7e70850bd66633c4e183725a06b968a45131eb592a4bfc30bbbf",
+      "proposed_sha256": "fb905fce11e14592001e93c808d91d7275a8a9fa211f94f6edec3dbaf616e008"
+    }
+  ],
+  "patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p19-closure-20261202\\owner-offers\\ejournal-no-fsync-retry-expanded.patch",
+  "patch_sha256": "17b2742048f88fb00134abc736ce3dcd68d732b1dc3c57bc71556d5318e44d29",
+  "supersedes_original_offer_only": {
+    "patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p19-closure-20261202\\owner-offers\\ejournal-no-fsync-retry.patch",
+    "patch_sha256": "bb07c82c519a992179bca8827c2acca00a5659bfb92fcfbb80e5e131db3419a8",
+    "json": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p19-closure-20261202\\owner-offers\\ejournal-no-fsync-retry.json",
+    "json_sha256": "3bf2d4f915ef89940d6025e0d86d89e16152bf83b8fc6776e65393fdaaffab91",
+    "originals_unchanged": true
+  },
+  "scope": [
+    "EmergencyJournal.__init__",
+    "EmergencyJournal._close_after_error (new cleanup helper)",
+    "EmergencyJournal._open_active",
+    "EmergencyJournal._take_spare (BaseException cleanup only)",
+    "EmergencyJournal._prepare_spares",
+    "EmergencyJournal.close",
+    "direct test_ejournal.py controls"
+  ],
+  "required_owner_extension": "Existing release covers _open_active only. All extra method/test spans need P6 adoption or named extension before application.",
+  "apply_check_exit": 0,
+  "apply_check_stderr": "",
+  "static": "AST_AND_COMPILE_PASS",
+  "ruff_original_logical_path_checks": [
+    {
+      "path": "src/trader/execution/ejournal.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/execution/test_ejournal.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    }
+  ],
+  "pytest": "UNRUN",
+  "linux_native": "UNRUN",
+  "source_modified": false,
+  "preserved_positive": "Original test_preallocated_spare_is_adopted_when_new_active_allocation_is_full reused unchanged; superseded duplicate positive omitted",
+  "control_scope": "Active file, active directory, new-spare file, final spare-directory and promoted-spare directory sync faults for ENOSPC/EDQUOT/EIO and BaseException; no later writes/sync; owned FD ledger empty and actual flock reopen; cancellation plus all cleanup failures retained",
+  "required_next": "Independent integrated reviewer, lease extension, full pre-gate/type checking and derived affected x86/native qualifications; service exit75 mapping remains owner's runtime scope",
+  "proposal_text_mypy_checks": {
+    "checks": [
+      {
+        "path": "src/trader/execution/ejournal.py",
+        "exit": 0,
+        "stdout": "Success: no issues found in 1 source file\n",
+        "stderr": "",
+        "scope": "mypy command text as __main__; dependencies from current source, not an official full pre-gate"
+      },
+      {
+        "path": "tests/unit/execution/test_ejournal.py",
+        "exit": 0,
+        "stdout": "Success: no issues found in 1 source file\n",
+        "stderr": "",
+        "scope": "mypy command text as __main__; dependencies from current source, not an official full pre-gate"
+      }
+    ],
+    "derived_config_note": "Exact original mypy/pydantic options, replacing only default file target selection with command-text target and absolute source/cache paths.",
+    "previous_attempt": {
+      "checks": [
+        {
+          "path": "src/trader/execution/ejournal.py",
+          "exit": 0,
+          "stdout": "Success: no issues found in 1 source file\n",
+          "stderr": "",
+          "scope": "mypy command text as __main__; dependencies from current source, not an official full pre-gate"
+        },
+        {
+          "path": "tests/unit/execution/test_ejournal.py",
+          "exit": 0,
+          "stdout": "Success: no issues found in 1 source file\n",
+          "stderr": "",
+          "scope": "mypy command text as __main__; dependencies from current source, not an official full pre-gate"
+        }
+      ],
+      "derived_config_note": "Exact original mypy/pydantic options, replacing only default file target selection with command-text target and absolute source/cache paths.",
+      "previous_attempt": [
+        {
+          "path": "src/trader/execution/ejournal.py",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "usage: mypy [-h] [-v] [-V] [more options; see below]\n            [-m MODULE] [-p PACKAGE] [-c PROGRAM_TEXT] [files ...]\nmypy: error: May only specify one of: module/package, files, or command.\n",
+          "scope": "mypy command text as __main__; dependencies from current source, not an official full pre-gate"
+        },
+        {
+          "path": "tests/unit/execution/test_ejournal.py",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "usage: mypy [-h] [-v] [-V] [more options; see below]\n            [-m MODULE] [-p PACKAGE] [-c PROGRAM_TEXT] [files ...]\nmypy: error: May only specify one of: module/package, files, or command.\n",
+          "scope": "mypy command text as __main__; dependencies from current source, not an official full pre-gate"
+        }
+      ]
+    }
+  },
+  "proposal_mypy_config_sha256": "887d40f8ac46d02b687364d2f84fe2760921a74b873fd0b7c4dd111398f9e845",
+  "latest_apply_check_head": "cb22185f265d6aba3f2756142fbdc94ff1db240b",
+  "base_to_latest_product_diff": "",
+  "latest_apply_check_exit": 0,
+  "latest_apply_check_stderr": "",
+  "negative_control_cleanup": "Every retained test-owned FD is retired in finally even when an old-negative or mutant fails its no-leak assertion; original test failure and cleanup errors remain visible"
+}

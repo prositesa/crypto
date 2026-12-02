@@ -1,0 +1,113 @@
+line-too-long: Line too long (107 > 100)
+   --> src\trader_harness\supervisor\invocation.py:272:101
+    |
+270 |         self._hello, self._clock, self._transport = native, clock, replace(transport)
+271 |         if local_backend is not None:
+272 |             if type(local_backend) is not OwnedLocalBackend or native.provider_id is not ProviderId.OLLAMA:
+    |                                                                                                     ^^^^^^^
+273 |                 raise InvocationSessionError("local backend provider refused")
+274 |             local_backend.require_scope(native, clock)
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> src\trader_harness\supervisor\invocation.py:415:101
+    |
+413 |         if self._hello.provider_id is ProviderId.OLLAMA:
+414 |             if self._local_backend is None or type(request) is not BrainCallRequest:
+415 |                 await self._refuse(invocation, BrainReason.DISABLED, "local_backend_unavailable", started)
+    |                                                                                                     ^^^^^^
+416 |                 return
+417 |             execution = self._local_backend
+    |
+
+too-many-branches: Too many branches (13 > 12)
+   --> src\trader_harness\supervisor\invocation.py:482:15
+    |
+480 |             self.last_refusal = "invocation_task_failed"
+481 |
+482 |     async def aclose(self) -> None:
+    |               ^^^^^^
+483 |         if self._closed:
+484 |             if self._backend_retirement is not None:
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> src\trader_harness\supervisor\invocation.py:507:24
+    |
+505 |                     if self._local_backend is not None:
+506 |                         await self._local_backend.aclose()
+507 |                 except BaseException as cleanup:
+    |                        ^^^^^^^^^^^^^
+508 |                     self._backend_retirement = (
+509 |                         BaseExceptionGroup("local backend retirement", [primary, cleanup])
+    |
+
+raise-without-from-inside-except: Within an `except` clause, raise exceptions with `raise ... from err` or `raise ... from None` to distinguish them from errors in exception handling
+   --> src\trader_harness\supervisor\invocation.py:513:21
+    |
+511 |                         else cleanup
+512 |                     )
+513 |                     raise self._backend_retirement
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+514 |             finally:
+515 |                 try:
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\brain\test_local_backend.py:3:1
+   |
+ 1 |   """Local wire/lifetime controls; no native readiness or model inference evidence."""
+ 2 |
+ 3 | / import asyncio
+ 4 | | import hashlib
+ 5 | |
+ 6 | | import pytest
+ 7 | |
+ 8 | | from trader_domain.brain_catalog import ProviderId, Role
+ 9 | | from trader_domain.brain_pack import pack_ref_of
+10 | | from trader_domain.brain_wire import (
+11 | |     BrainCallRequest,
+12 | |     BrainReason,
+13 | |     CallOutcome,
+14 | |     CallPurpose,
+15 | |     CallUsage,
+16 | |     RunnerHello,
+17 | | )
+18 | | from trader_domain.clock import ManualClock
+19 | | from trader_harness.providers.local.backend import OwnedLocalBackend, _call_result
+20 | | from trader_harness.providers.local.ollama import LocalFailure, LocalLimits, LocalReply, OllamaAdapter
+   | |______________________________________________________________________________________________________^
+help: Organize imports
+   |
+19 | from trader_harness.providers.local.backend import OwnedLocalBackend, _call_result
+   - from trader_harness.providers.local.ollama import LocalFailure, LocalLimits, LocalReply, OllamaAdapter
+20 + from trader_harness.providers.local.ollama import (
+21 +     LocalFailure,
+22 +     LocalLimits,
+23 +     LocalReply,
+24 +     OllamaAdapter,
+25 + )
+26 |
+   |
+
+line-too-long: Line too long (102 > 100)
+  --> tests\unit\brain\test_local_backend.py:20:101
+   |
+18 | from trader_domain.clock import ManualClock
+19 | from trader_harness.providers.local.backend import OwnedLocalBackend, _call_result
+20 | from trader_harness.providers.local.ollama import LocalFailure, LocalLimits, LocalReply, OllamaAdapter
+   |                                                                                                     ^^
+
+line-too-long: Line too long (101 > 100)
+  --> tests\unit\brain\test_local_backend.py:89:101
+   |
+87 |     reason: BrainReason,
+88 | ) -> None:
+89 |     result = _call_result(_request(), _hello(), LocalFailure(reason, "unit_failure"), (1, 2), (3, 4))
+   |                                                                                                     ^
+90 |     assert result.outcome is CallOutcome.ABSTAIN
+91 |     assert (result.reason, result.detail_code) == (reason, "unit_failure")
+   |
+
+Found 8 errors.
+[*] 1 fixable with the `--fix` option.

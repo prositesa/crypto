@@ -1,0 +1,89 @@
+{
+  "kind": "OWNER_INTEGRATION_OFFER",
+  "state": "UNAPPLIED_UNTESTED",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-closure\\CRYPTO",
+  "base_head": "19526bc0fc7aaee6745ea1646dadb7b8c81811dc",
+  "current_head_at_check": "19526bc0fc7aaee6745ea1646dadb7b8c81811dc",
+  "patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p19-closure-20261202\\owner-offers\\volume-options.patch",
+  "patch_sha256": "bf82213873a171a9fe0fd9db0bedde6a0f4837c8e9669861b82da6fe6537516b",
+  "files": [
+    {
+      "path": "src/trader/store/constants.py",
+      "base_sha256": "47e46b8c8cadf38c72512413f2ad674f47f574ee6bb697cd2b8a34ef12331cd9",
+      "proposed_sha256": "97130a24d05b04091f0057dd9df838abbdc61ff0e65d9f4ed2d9c3191bac8ea2"
+    },
+    {
+      "path": "src/trader/store/errors.py",
+      "base_sha256": "1f4f6f3799ae93e8d9cb2655b74b96d80f5b2d062ac7f751b7018f9693b5b29b",
+      "proposed_sha256": "30afba656b136c83fa1a32745ea10c7449a09693e94b36661055e4d956edd0a2"
+    },
+    {
+      "path": "src/trader/store/volume.py",
+      "base_sha256": "1c33e1164cd0844d048ebc3301d0c9455d8301d583e3e30ac77840470840dde3",
+      "proposed_sha256": "b232eb2dc318b72210d92d716b3fffc9d50978461790344fa38a0eb75bd3cabe"
+    },
+    {
+      "path": "src/trader/store/store.py",
+      "base_sha256": "1c153a42346fb1e19ab72d660d3231653fed4171adb4cd9d18feab85d2b7c905",
+      "proposed_sha256": "1f6207cbb4284b9004f2687167747dccbb46f4c06e9afcae0236e4023d4caeed"
+    },
+    {
+      "path": "tests/unit/store/test_volume.py",
+      "base_sha256": "aa47e3c267edb4f2f32047e96aebe85efac9e2bfd48a07e1654d2bd016e5cab3",
+      "proposed_sha256": "b6ad70086506e02ab2ef0939584f6ff39ef7a7812b49a14887376c9eeca42562"
+    }
+  ],
+  "apply_check_exit": 0,
+  "apply_check_stdout": "",
+  "apply_check_stderr": "",
+  "static_parse_compile": "PASS_ALL_5_DRAFT_FILES",
+  "product_tests": "UNRUN",
+  "ruff_stdin_original_path_checks": [
+    {
+      "path": "src/trader/store/constants.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "src/trader/store/errors.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "src/trader/store/volume.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "src/trader/store/store.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/store/test_volume.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    }
+  ],
+  "static_tool_note": "Original cache-path lint attempt could not create shared ruff cache. Retained failure; --no-cache stdin with original logical filenames uses the actual per-file test policy without editing source or caches. Scratch physical paths triggered namespace/test-policy false reports and were not treated as source lint results.",
+  "requires_owner_adoption_or_release": [
+    "src/trader/store/constants.py",
+    "src/trader/store/errors.py",
+    "src/trader/store/volume.py",
+    "src/trader/store/store.py",
+    "tests/unit/store/test_volume.py"
+  ],
+  "scope_note": "Store.py three hunks distinguish mode=ro inspection from writer durability checks; no new opener or bypass. Original local-disk type/device/USB/path policy remains for both openers.",
+  "remaining": [
+    "Owner adopts or releases exact five paths/hunks",
+    "full pre-gate and derived affected x86 B/A",
+    "required native mount/runtime evidence",
+    "service mapping STORE_READONLY to HALTED and existing safety journal",
+    "final source review/phase acceptance"
+  ]
+}

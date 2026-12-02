@@ -1,0 +1,63 @@
+{
+  "label": "venues-legacy-956880684144-20261125-original",
+  "supplemental_not_qualifying": true,
+  "original_suite": true,
+  "producer_sha256": "956880684144cd7294a88d22c4cb163d503a843bbd702b3f637b7abdb6a8afc0",
+  "container_id": "32198a6e067ffcbd6b52ee91efaca1877d474b26f5bbd34b4c205506131003fb",
+  "image_id": "sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+  "exit": 1,
+  "elapsed_seconds": 53.68169070011936,
+  "timed_out": false,
+  "failure": null,
+  "cleanup": {
+    "terminal_state": {
+      "Status": "exited",
+      "Running": false,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 1,
+      "Error": "",
+      "StartedAt": "2026-11-25T09:10:15.983859543Z",
+      "FinishedAt": "2026-11-25T09:11:07.823370126Z"
+    },
+    "remove_exit": 0,
+    "absence_exit": 1,
+    "absence_stderr": "Error response from daemon: No such container: 32198a6e067ffcbd6b52ee91efaca1877d474b26f5bbd34b4c205506131003fb\n",
+    "actual_absence": true
+  },
+  "stage_hash_recheck": {
+    "venues.py": true,
+    "start-venues.sh": true,
+    "restart-venues.sh": true,
+    "venues.enabled": true,
+    "tests/__init__.py": true,
+    "tests/fakes.py": true,
+    "tests/test_bybit.py": true,
+    "tests/test_core.py": true,
+    "tests/test_kraken.py": true,
+    "tests/test_okx.py": true,
+    "tests/test_restart_venues.py": true,
+    "tests/test_start_venues.py": true
+  },
+  "original_inputs_recheck": {
+    "venues.py": true,
+    "start-venues.sh": true,
+    "restart-venues.sh": true,
+    "venues.enabled": true,
+    "tests/__init__.py": true,
+    "tests/fakes.py": true,
+    "tests/test_bybit.py": true,
+    "tests/test_core.py": true,
+    "tests/test_kraken.py": true,
+    "tests/test_okx.py": true,
+    "tests/test_restart_venues.py": true,
+    "tests/test_start_venues.py": true
+  },
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "d0c58080c69b875e8747273971f51f5993dc4f3850bce12ce0e9ebd74bed43e0",
+  "remote_or_production_execution": false,
+  "variant": null
+}

@@ -1,0 +1,85 @@
+{
+  "ast_compile_status": "PASS: NEW3 exact bytes; AST/compile only",
+  "base_p9_commit": "b8f7c94ed3994ebee7aacecf0ca340847f856858",
+  "carrier": "C:/Users/NSDAA/CRYPTO/.cache/integration/p14-p9-autopsy-memory-20261202/carrier",
+  "checkout_policy": "Python source and pyproject only; bootstrap/blob files not copied",
+  "lane_actual_invocation_publication_consumed": false,
+  "mypy_status": "PASS: actual P9 carrier; 2 NEW source paths; no-incremental",
+  "new_paths": {
+    "src/trader/agent/brain/autopsy.py": {
+      "bytes": 11534,
+      "git_blob": "91b4e1facfc822c5baa539fd7c4900bb03bc2c26",
+      "sha256": "016c526e1d3de023a590fd99b4d36fc035aa52f64ffd12c56169430508b44640"
+    },
+    "src/trader_domain/brain_autopsy.py": {
+      "bytes": 11923,
+      "git_blob": "e11703c05a2d5c7eeec3b7146121e7cfd9ef0fba",
+      "sha256": "c51c9629fc46538e6ae35999e1756e9cca147c2131993019ac5e96e861c78ab2"
+    },
+    "tests/unit/brain/test_autopsy_bridge.py": {
+      "bytes": 7437,
+      "git_blob": "4cb6ffc0ec61db218f1e37bcac2e07bbd7bbff2a",
+      "sha256": "fe016182f13c3fb8ac37ece3818bda8c36167797a5b4a57905b3bde7dbf60e85"
+    }
+  },
+  "original_p14_commit": "462a5050f0966baa0729d65650ab0591c6947a79",
+  "original_p14_l0_dependencies": {
+    "src/trader_domain/lab_vocab.py": {
+      "blob": "bdd36209f00b9da702a68784302bf04f6b427efa",
+      "bytes": 2723,
+      "mode": "100644",
+      "sha256": "1ac325c24893d98dc53beed99546e5f9c8a93988ba9b2f7602a1d5bdeae0bf56",
+      "source_commit": "462a5050f0966baa0729d65650ab0591c6947a79"
+    },
+    "src/trader_domain/learn_adapt.py": {
+      "blob": "dea8132c1f2f707711f19b9c77888721c567c4ce",
+      "bytes": 35381,
+      "mode": "100644",
+      "sha256": "3555b56c30413e8f944155f33436916ba858e6cfa82f7444beba93d611ed1d92",
+      "source_commit": "462a5050f0966baa0729d65650ab0591c6947a79"
+    },
+    "src/trader_domain/learn_autopsy.py": {
+      "blob": "52bdc023323cef7fe5b08427cf4f2c9a40adf822",
+      "bytes": 34628,
+      "mode": "100644",
+      "sha256": "3a8d7f6e8a81f5849077e098d17709fbf54dda7b00a2af06816d101226ddb95c",
+      "source_commit": "462a5050f0966baa0729d65650ab0591c6947a79"
+    },
+    "src/trader_domain/learn_records.py": {
+      "blob": "417ee26453eb4cbcc9107c17927137fb86859fbb",
+      "bytes": 27979,
+      "mode": "100644",
+      "sha256": "f3859bea94b7ebc114788f6f69ac496abefbfd0fa51c762cd68ff0beec319d5d",
+      "source_commit": "462a5050f0966baa0729d65650ab0591c6947a79"
+    },
+    "src/trader_domain/learn_stats.py": {
+      "blob": "41b48aa7d22b5ed678b8b763b7e05e3547ad015d",
+      "bytes": 17270,
+      "mode": "100644",
+      "sha256": "d29e9e5089624a5261eaaee6bd10f21975daf5689d13225c1c319ca4d86ada49",
+      "source_commit": "462a5050f0966baa0729d65650ab0591c6947a79"
+    },
+    "src/trader_domain/learn_vocab.py": {
+      "blob": "ef5df13c9470ec11f7cf9fc232c6d36ff95a1f0c",
+      "bytes": 8370,
+      "mode": "100644",
+      "sha256": "0394ae4b75493d1154c178ce95d9ff09473fcf71de55847d510624f207424e87",
+      "source_commit": "462a5050f0966baa0729d65650ab0591c6947a79"
+    }
+  },
+  "original_p9_protected_blobs_unchanged": {
+    "src/trader/agent/brain/runtime.py": "a5c07dbf06736782a3ff115bb4cf7fa6dceae85d",
+    "src/trader_domain/brain_invocation.py": "535f164b5fe704c0028f0b5eac7e0535c4f7d8ea",
+    "src/trader_domain/brain_records.py": "e5735455e8eb1f1d1d83ca20daaffbfc63dd8e51",
+    "src/trader_domain/brain_wire.py": "e86ab8e3235cd91854e6b228b6d553e2260cf540",
+    "src/trader_domain/brain_work.py": "c86295d5eb5dc0070926259e1ab3d0d5f1b37d2c"
+  },
+  "purpose": "Isolated development/static composition only; no tests or phase acceptance",
+  "ruff_status": "PASS: NEW3 on original complete P14 lane; check + format",
+  "tests_run": false,
+  "tool_failures": [
+    "sandbox mypy: _ctypes DLL load failure before source read; original tool passed outside sandbox",
+    "mypy 2.4 cache-dir NUL invalid on Windows; corrected to owned local cache directory",
+    "source-only carrier lacks original tests package markers; Ruff NEW3 passed in original complete lane"
+  ]
+}

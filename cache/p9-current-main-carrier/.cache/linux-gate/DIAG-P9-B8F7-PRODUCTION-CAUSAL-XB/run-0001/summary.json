@@ -1,0 +1,211 @@
+{
+ "label": "DIAG-P9-B8F7-PRODUCTION-CAUSAL-XB",
+ "head": "b8f7c94ed3994ebee7aacecf0ca340847f856858",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_final_v2_production.py::test_production_one_final_preserves_actual_v2_payload_and_reopens[entry]",
+  "failed: tests/unit/brain/test_final_v2_production.py::test_production_one_final_preserves_actual_v2_payload_and_reopens[no_trade]",
+  "failed: tests/unit/brain/test_final_v2_production.py::test_standalone_finished_cycle_without_original_human_capture_holds_without_recall",
+  "failed: tests/unit/service/test_brain_label_rest_independence.py::test_typed_rest_failure_keeps_healthy_original_subjects_publishable",
+  "failed: tests/safebox/attestd/test_final_v2_schema_admission.py::test_actual_final_table_admits_original_decision_v2_schema",
+  "failed: tests/safebox/attestd/test_final_v2_schema_admission.py::test_decision_v2_stays_final_only[ADVISOR]"
+ ],
+ "started_utc": "2026-12-02T15:54:31.259009+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 232632,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 102.8,
+   "tail": "{\"files\": 2891, \"directories\": 209, \"skipped\": 0}",
+   "files": 2891,
+   "directories": 209,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 107.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 6,
+     "passed": 11
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_final_v2_production.py::test_production_one_final_preserves_actual_v2_payload_and_reopens[entry]",
+      "kind": "failed",
+      "fingerprint": "8261f6964bac84b15dbb8065decb3790670e6773839a250387a16599f103b412",
+      "lines": [
+       "E   AssertionError: assert OriginalDeadlineV1(deadline_utc_ns=1792001410000000000, deadline_exch_ms=1792001410000, origin=ExchangeTimingV1(observation=ExchangeObservationV1(source=<VenueId.BINANCE: 'BINANCE'>, host_utc_ns=1792001200000000000, monotonic_ns=0, selected_sample=ClockSampleV1(offset_ns=0, rtt_ns=0, uncertainty_ns=0, anchor_utc_ns=1792001200000000000, anchor_mono_ns=0, server_time_ms=17",
+       "E",
+       "E     Full diff:",
+       "E     - OriginalDeadlineV1(deadline_utc_ns=1792002900000000000, deadline_exch_ms=1792002900000, origin=ExchangeTimingV1(observation=ExchangeObservationV1(source=<VenueId.BINANCE: 'BINANCE'>, host_utc_ns=1792001200000000000, monotonic_ns=0, selected_sample=ClockSampleV1(offset_ns=0, rtt_ns=0, uncertainty_ns=0, anchor_utc_ns=1792001200000000000, anchor_mono_ns=0, server_time_ms=1792001200000), estim",
+       "E     ?                                          ^^^^^^^^^^^^^^                        ^^^^^^^^",
+       "E     + OriginalDeadlineV1(deadline_utc_ns=1792001410000000000, deadline_exch_ms=1792001410000, origin=ExchangeTimingV1(observation=ExchangeObservationV1(source=<VenueId.BINANCE: 'BINANCE'>, host_utc_ns=1792001200000000000, monotonic_ns=0, selected_sample=ClockSampleV1(offset_ns=0, rtt_ns=0, uncertainty_ns=0, anchor_utc_ns=1792001200000000000, anchor_mono_ns=0, server_time_ms=1792001200000), estim",
+       "E     ?                                          ^^^^^^^^^^^^^^                        ^^^^^^^^"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_final_v2_production.py::test_production_one_final_preserves_actual_v2_payload_and_reopens[no_trade]",
+      "kind": "failed",
+      "fingerprint": "8261f6964bac84b15dbb8065decb3790670e6773839a250387a16599f103b412",
+      "lines": [
+       "E   AssertionError: assert OriginalDeadlineV1(deadline_utc_ns=1792001410000000000, deadline_exch_ms=1792001410000, origin=ExchangeTimingV1(observation=ExchangeObservationV1(source=<VenueId.BINANCE: 'BINANCE'>, host_utc_ns=1792001200000000000, monotonic_ns=0, selected_sample=ClockSampleV1(offset_ns=0, rtt_ns=0, uncertainty_ns=0, anchor_utc_ns=1792001200000000000, anchor_mono_ns=0, server_time_ms=17",
+       "E",
+       "E     Full diff:",
+       "E     - OriginalDeadlineV1(deadline_utc_ns=1792002900000000000, deadline_exch_ms=1792002900000, origin=ExchangeTimingV1(observation=ExchangeObservationV1(source=<VenueId.BINANCE: 'BINANCE'>, host_utc_ns=1792001200000000000, monotonic_ns=0, selected_sample=ClockSampleV1(offset_ns=0, rtt_ns=0, uncertainty_ns=0, anchor_utc_ns=1792001200000000000, anchor_mono_ns=0, server_time_ms=1792001200000), estim",
+       "E     ?                                          ^^^^^^^^^^^^^^                        ^^^^^^^^",
+       "E     + OriginalDeadlineV1(deadline_utc_ns=1792001410000000000, deadline_exch_ms=1792001410000, origin=ExchangeTimingV1(observation=ExchangeObservationV1(source=<VenueId.BINANCE: 'BINANCE'>, host_utc_ns=1792001200000000000, monotonic_ns=0, selected_sample=ClockSampleV1(offset_ns=0, rtt_ns=0, uncertainty_ns=0, anchor_utc_ns=1792001200000000000, anchor_mono_ns=0, server_time_ms=1792001200000), estim",
+       "E     ?                                          ^^^^^^^^^^^^^^                        ^^^^^^^^"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_final_v2_production.py::test_standalone_finished_cycle_without_original_human_capture_holds_without_recall",
+      "kind": "failed",
+      "fingerprint": "31ed6430476a265c233e8a4504f5df11dd422c7c3ab6dedb13b5e2db9973c81b",
+      "lines": [
+       "E   assert (JournalEntry(prev_hash='0000000000000000000000000000000000000000000000000000000000000000', record=DayAnchorRecord(kind=<RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>, at_utc_ns=1792001200000000000, v=1, utc_day=20740, previous_last_hash='0000000000000000000000000000000000000000000000000000000000000000', previous_records=0), record_hash='e07f92c8cd6006c278273f607d13cbe04d3408a68bf85749e25cdeddc5",
+       "E",
+       "E     Left contains one more item: JournalEntry(prev_hash='256d4a8dd6ed813eb76f75a4afcc0f766acbdde7f1472b46cd5b674e0b190866', record=BaselineCohortRecord...WN: 'SOURCE_AVAILABILITY_UNKNOWN'>)))), record_hash='aae4b111986bd45bd4301f1e35a989607cf991cbd235758d4f33c27a19a8c3a6')",
+       "E",
+       "E     Full diff:",
+       "E       (",
+       "E           JournalEntry(",
+       "E               prev_hash='0000000000000000000000000000000000000000000000000000000000000000',",
+       "E               record=DayAnchorRecord(kind=<RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>, at_utc_ns=1792001200000000000, v=1, utc_day=20740, previous_last_hash='0000000000000000000000000000000000000000000000000000000000000000', previous_records=0),",
+       "E               record_hash='e07f92c8cd6006c278273f607d13cbe04d3408a68bf85749e25cdeddc5c716ae',",
+       "E           ),",
+       "E           JournalEntry(",
+       "E               prev_hash='e07f92c8cd6006c278273f607d13cbe04d3408a68bf85749e25cdeddc5c716ae',",
+       "E               record=BrainAdminRecordV2(kind=<RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, at_utc_ns=1792001200000000000, v=2, verb=<AdminVerb.ACCOUNT_ADD: 'brain.account.add'>, actor='HUMAN', device_id='synthetic-portal-device', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', before_sha256='e9c2af85f3dc765cecb3d6e7ecdeee1acad948882b3b71ffa2ebfd50055166",
+       "E               record_hash='0bb3e0d20d1923c046aca8da91c7e07fd0cbbe059bc03c37af20d71360747061',",
+       "E           ),",
+       "E           JournalEntry(",
+       "E               prev_hash='0bb3e0d20d1923c046aca8da91c7e07fd0cbbe059bc03c37af20d71360747061',",
+       "E               record=ProviderStateRecord(kind=<RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>, at_utc_ns=1792001200000000000, v=1, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', previous=None, state=<ProviderBookState.NEW: 'NEW'>, until_utc_ns=None, disabled_reason=None, cause=None, consecutive_faults=0),",
+       "E               record_hash='e35b760f7eb6e1c838dd918788f60441cf418fc5dd16918fe048a4a8f4110657',",
+       "E           ),",
+       "E           JournalEntry(",
+       "E               prev_hash='e35b760f7eb6e1c838dd918788f60441cf418fc5dd16918fe048a4a8f4110657',",
+       "E               record=BrainAdminRecord(kind=<RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, at_utc_ns=1792001200000000000, v=1, verb=<AdminVerb.ACCOUNT_ACTIVATE: 'brain.account.activate'>, actor='HUMAN', device_id='synthetic-portal-device', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', before_sha256='883bc18e6d95b5b932e0834884238919ce418787ddab9e2fc0a57e",
+       "E               record_hash='2d40ea0bdf58e7faa6d9fc3eaa64a2df11ac534f79bac06625dedc85558a8a78',",
+       "E           ),",
+       "E           JournalEntry(",
+       "E               prev_hash='2d40ea0bdf58e7faa6d9fc3eaa64a2df11ac534f79bac06625dedc85558a8a78',",
+       "E               record=BrainAdminRecord(kind=<RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, at_utc_ns=1792001200000000000, v=1, verb=<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, actor='HUMAN', device_id='synthetic-portal-device', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', before_sha256='c576903fa1ab1267e005f7fe0ee3068d16934474986c82c8572f2407",
+       "E               record_hash='3edf382c331b67199132d1cb4d3a119142b03a80c9fff0f91a82b1eab2ead46b',",
+       "E           ),",
+       "E           JournalEntry(",
+       "E               prev_hash='3edf382c331b67199132d1cb4d3a119142b03a80c9fff0f91a82b1eab2ead46b',",
+       "E               record=BrainAdminRecord(kind=<RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, at_utc_ns=1792001200000000000, v=1, verb=<AdminVerb.SIGNIN_START: 'brain.signin.start'>, actor='HUMAN', device_id='synthetic-portal-device', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', before_sha256='800383ccbb845ecc6536508e10adfed95a5926a55f419df56e944ecfed09a9",
+       "E               record_hash='2b715dfd99b04e0e1118cd2814aa4fabea1c6980335d9c12eb2de2cafccfe11b',",
+       "E           ),",
+       "E           JournalEntry(",
+       "E               prev_hash='2b715dfd99b04e0e1118cd2814aa4fabea1c6980335d9c12eb2de2cafccfe11b',",
+       "E               record=ProviderStateRecord(kind=<RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>, at_utc_ns=1792001200000000000, v=1, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', previous=<ProviderBookState.NEW: 'NEW'>, state=<ProviderBookState.SIGNING_IN: 'SIGNING_IN'>, until_utc_ns=None, disabled_reason=None, cause=None, consecutive_faults=0),",
+       "E               record_hash='c94f36e344b05f4cf4012a113445701a96d70e4ea3c315cb08f489352b21c327',",
+       "E           ),",
+       "E           JournalEntry(",
+       "E               prev_hash='c94f36e344b05f4cf4012a113445701a96d70e4ea3c315cb08f489352b21c327',",
+       "E               record=ProviderStateRecord(kind=<RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>, at_utc_ns=1792001200000000000, v=1, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', previous=<ProviderBookState.SIGNING_IN: 'SIGNING_IN'>, state=<ProviderBookState.CHECKING: 'CHECKING'>, until_utc_ns=None, disabled_reason=None, cause=None, consecutive_fault",
+       "E               record_hash='cfa7e68e1a9fd401ffc6f4e4fef6e2ae508acf33928add784a5ba7333d6dce2b',",
+       "E           ),",
+       "E           JournalEntry(",
+       "E               prev_hash='cfa7e68e1a9fd401ffc6f4e4fef6e2ae508acf33928add784a5ba7333d6dce2b',",
+       "E               record=BrainAdminRecordV2(kind=<RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, at_utc_ns=1792001200000000000, v=2, verb=<AdminVerb.ACCOUNT_ADD: 'brain.account.add'>, actor='HUMAN', device_id='synthetic-human-device', provider_id=<ProviderId.CODEX_CLI: 'codex_cli'>, account_id='acc_H85W62YFHRNHC9VDVHEBYQDD06', before_sha256='800383ccbb845ecc6536508e10adfed95a5926a55f419df56e944ecfed09a918'",
+       "E               record_hash='5d0da9687cb372de24e553067eda7d8a140cbdac780c2912848e5e5dea9da75c',",
+       "E           ),",
+       "E           JournalEntry(",
+       "E               prev_hash='5d0da9687cb372de24e553067eda7d8a140cbdac780c2912848e5e5dea9da75c',",
+       "E               record=ProviderStateRecord(kind=<RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>, at_utc_ns=1792001200000000000, v=1, provider_id=<ProviderId.CODEX_CLI: 'codex_cli'>, account_id='acc_H85W62YFHRNHC9VDVHEBYQDD06', previous=None, state=<ProviderBookState.NEW: 'NEW'>, until_utc_ns=None, disabled_reason=None, cause=None, consecutive_faults=0),",
+       "E               record_hash='04823922762b393f69d9a646565812f28f8ac1f663295b52a76e52fd314ea2fb',",
+       "E           ),",
+       "E           JournalEntry(",
+       "E               prev_hash='04823922762b393f69d9a646565812f28f8ac1f663295b52a76e52fd314ea2fb',",
+       "E               record=BrainAdminRecord(kind=<RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, at_utc_ns=1792001200000000000, v=1, verb=<AdminVerb.ACCOUNT_ACTIVATE: 'brain.account.activate'>, actor='HUMAN', device_id='synthetic-human-device', provider_id=<ProviderId.CODEX_CLI: 'codex_cli'>, account_id='acc_H85W62YFHRNHC9VDVHEBYQDD06', before_sha256='f492e52e70ed423300f5309a94cc2b2b633895967af82721a5a0f8760",
+       "E               record_hash='b05668753e5461359bfba5e7e634caac15f6354967a3e74a9024c693a2d60dcc',",
+       "E           ),",
+       "E           JournalEntry(",
+       "E               prev_hash='b05668753e5461359bfba5e7e634caac15f6354967a3e74a9024c693a2d60dcc',",
+       "E               record=BrainAdminRecord(kind=<RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, at_utc_ns=1792001200000000000, v=1, verb=<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, actor='HUMAN', device_id='synthetic-human-device', provider_id=<ProviderId.CODEX_CLI: 'codex_cli'>, account_id='acc_H85W62YFHRNHC9VDVHEBYQDD06', before_sha256='78c0c3e28062716b5b583a967ccf7dce7827a92099cde2a9491a05a295e",
+       "E               record_hash='c613255b65414883f617b715cc997da6c61bccef69fe55f8d36e42988cd831d9',",
+       "E           ),",
+       "E           JournalEntry(",
+       "E               prev_hash='c613255b65414883f617b715cc997da6c61bccef69fe55f8d36e42988cd831d9',",
+       "E               record=BrainAdminRecord(kind=<RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, at_utc_ns=1792001200000000000, v=1, verb=<AdminVerb.SIGNIN_START: 'brain.signin.start'>, actor='HUMAN', device_id='synthetic-human-device', provider_id=<ProviderId.CODEX_CLI: 'codex_cli'>, account_id='acc_H85W62YFHRNHC9VDVHEBYQDD06', before_sha256='07e9440347e39c0c66e796ce82cbd9612e42393c8ad9efab441d4fa1c77c5e31'",
+       "E               record_hash='1b4f491c18f1a014a7fd4ed6c181614ddd3f1dade794760354e6c4fb2a90fb58',",
+       "E           ),",
+       "E           JournalEntry(",
+       "E               prev_hash='1b4f491c18f1a014a7fd4ed6c181614ddd3f1dade794760354e6c4fb2a90fb58',",
+       "E               record=ProviderStateRecord(kind=<RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>, at_utc_ns=1792001200000000000, v=1, provider_id=<ProviderId.CODEX_CLI: 'codex_cli'>, account_id='acc_H85W62YFHRNHC9VDVHEBYQDD06', previous=<ProviderBookState.NEW: 'NEW'>, state=<ProviderBookState.SIGNING_IN: 'SIGNING_IN'>, until_utc_ns=None, disabled_reason=None, cause=None, consecutive_faults=0),",
+       "E               record_hash='9f5a4d7a7a0285dd41fec5cdfeb2b3cc26db49abc6a33817387691057036f31e',",
+       "E           ),",
+       "E           JournalEntry(",
+       "E               prev_hash='9f5a4d7a7a0285dd41fec5cdfeb2b3cc26db49abc6a33817387691057036f31e',",
+       "E               record=ProviderStateRecord(kind=<RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>, at_utc_ns=1792001200000000000, v=1, provider_id=<ProviderId.CODEX_CLI: 'codex_cli'>, account_id='acc_H85W62YFHRNHC9VDVHEBYQDD06', previous=<ProviderBookState.SIGNING_IN: 'SIGNING_IN'>, state=<ProviderBookState.CHECKING: 'CHECKING'>, until_utc_ns=None, disabled_reason=None, cause=None, consecutive_faults=",
+       "E               record_hash='1b19db2b7076fb6abc1caf4c3c7610b28e253c1855442ebbfd7ecf41c12556e4',"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_label_rest_independence.py::test_typed_rest_failure_keeps_healthy_original_subjects_publishable",
+      "kind": "failed",
+      "fingerprint": "49fa93ebf5fc9359d81d57c1b019fd6ff27f19a14297e27eb9480bb65adefe69",
+      "lines": [
+       "E   AssertionError: assert set() == {('prd_3EZJP37DZ7SZHKVG2TWM07AS6Z', 14400), ('prd_5QBKRYDTGR0F5GY6F78NQH5ZBT', 3600), ('prd_5QBKRYDTGR0F5GY6F78NQH5ZBT', 14400)}",
+       "E",
+       "E     Extra items in the right set:",
+       "E     ('prd_3EZJP37DZ7SZHKVG2TWM07AS6Z', 14400)",
+       "E     ('prd_5QBKRYDTGR0F5GY6F78NQH5ZBT', 3600)",
+       "E     ('prd_5QBKRYDTGR0F5GY6F78NQH5ZBT', 14400)",
+       "E",
+       "E     Full diff:",
+       "E     + set()",
+       "E     - {",
+       "E     -     (",
+       "E     -         'prd_3EZJP37DZ7SZHKVG2TWM07AS6Z',",
+       "E     -         14400,",
+       "E     -     ),",
+       "E     -     (",
+       "E     -         'prd_5QBKRYDTGR0F5GY6F78NQH5ZBT',",
+       "E     -         3600,",
+       "E     -     ),",
+       "E     -     (",
+       "E     -         'prd_5QBKRYDTGR0F5GY6F78NQH5ZBT',",
+       "E     -         14400,",
+       "E     -     ),",
+       "E     - }"
+      ]
+     },
+     {
+      "id": "tests/safebox/attestd/test_final_v2_schema_admission.py::test_actual_final_table_admits_original_decision_v2_schema",
+      "kind": "failed",
+      "fingerprint": "8293413891ac7df8218335f6bf1e5c848ad82699fcc889c053a0318a40ec20f2",
+      "lines": [
+       "E   trader_safebox.attestd.protocol.ProtocolError: schema id is not listed for this call kind"
+      ]
+     },
+     {
+      "id": "tests/safebox/attestd/test_final_v2_schema_admission.py::test_decision_v2_stays_final_only[ADVISOR]",
+      "kind": "failed",
+      "fingerprint": "32a2ac87fce69a4eb78a8f63aa29a9958bd76cd864eee7d21379f411961c2177",
+      "lines": [
+       "E   trader_safebox.attestd.protocol.ProtocolError: role is not admitted for this run kind"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

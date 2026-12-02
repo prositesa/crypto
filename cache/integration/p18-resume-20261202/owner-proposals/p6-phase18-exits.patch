@@ -1,0 +1,39 @@
+--- a/src/trader/config/keys.py
++++ b/src/trader/config/keys.py
+@@ -189,11 +189,25 @@
+     "user_acceptance_checks",
+ )
+ PHASE_5_EXIT_NAMES: Final = (*PHASE_5_AR_EXIT_NAMES, *PHASE_5_PLAN_EXIT_NAMES)
++# P18 FN15-FN22 and V18, after SIMPLIFY-P17-P20-20261126. These are required
++# result identifiers, never configuration defaults or evidence of a passed check.
++PHASE_18_EXIT_NAMES: Final = (
++    "secret_sinks_clean",
++    "key_permissions_enforced",
++    "portal_attacks_refused",
++    "native_isolation_enforced",
++    "supply_chain_verified",
++    "prompt_injection_inert",
++    "audit_integrity_verified",
++    "network_hygiene_verified",
++    "verifier_v18_pass",
++)
+ PHASE_EXIT_NAMES: Final = MappingProxyType(
+     {
+         1: (*PHASE_1_EXIT_NAMES, *COMMON_EXIT_NAMES),
+         4: (*PHASE_4_EXIT_NAMES, *COMMON_EXIT_NAMES),
+         5: (*PHASE_5_EXIT_NAMES, *COMMON_EXIT_NAMES),
++        18: (*PHASE_18_EXIT_NAMES, *COMMON_EXIT_NAMES),
+     }
+ )
+ # The result an exit check must record for its phase to pass: "= true" in AR-P-01 and AR-P-00. A
+--- a/docs/README.md
++++ b/docs/README.md
+@@ -230,7 +230,7 @@
+ | 15 | Strategy Lab | `LabCtl`, lab tools, walk-forward, Monte Carlo, parameter stability, versions | Pipeline refuses to skip a step; noise strategies fail the gates. Keys: `required_steps` = OOS, WALK_FORWARD, MONTE_CARLO, COSTS, REGIME_SPLIT, PARAM_STABILITY; `noise_false_pass_fraction_max` = 0.05 |
+ | 16 | Champion/Challenger | `Promo`, `PromotionPolicy` via GOVERN, vs-champion gate (M§37), rollback. USER DEPARTURE 2026-10-09 (RD-Q-29): no staged allocation, so the starting policy carries no reduced-allocation cap (LEARNING_RESEARCH 8.3); UNDECIDED-FIRST-LIVE (RD-Q-48, RD-Q-49): how the live rungs and the Champion/Challenger handover read without staging is not decided | Stage skips fail (INV-13); `SYS.POLICY_INCOMPLETE` blocks; better return with worse drawdown is not promoted. Key: `stage_skips_succeeded` = 0 |
+ | 17 | Dashboard | `Dash`, `AdminApi`, `Notify`, M§62 pages, GO LIVE and STOP LIVE UI. ANSWERED 2026-10-09 (RD-Q-40): local web UI on 127.0.0.1, English now with a string catalogue so an Arabic right-to-left locale can follow, PySide6 only an optional tray and toast shell from this phase. USER DEPARTURE 2026-10-09: GO LIVE is the typed phrase only (RD-Q-19) and `Notify` has no off-PC channel (RD-Q-44) | VP-10; XSS fixtures; writes from `dash` refused. Key: `vp10_pass` = true |
+-| 18 | Security hardening | L2/L3 isolation, IPC ACLs, log scrubbing, audit anchors, GO LIVE package, PRB-19 check. USER DEPARTURE 2026-10-09 (RD-Q-17/18/19 resolution): L2/L3 isolation and its attestation are no longer a GO LIVE requirement (isolation level L1, no second factor); the GO LIVE package prints the L1 line; ARCHITECTURE AR-P-18 builds L2/L3 only as optional hardening, checked by VP-09 only when the user chooses them (PROPOSED; RD-Q-50) | VP-09 (a gate only if L2/L3 are built; NOT_APPLICABLE as a GO LIVE gate at L1); PRB-18; secret scan; audit tamper test. Keys: `vp09_level_passed` at least `sec.isolation.level` (trivially met at L1, no attestation exists), `secrets_found` = 0 |
++| 18 | Security hardening | FN15 secret sinks and original registered custody; FN16 key-permission/fingerprint protection; FN17 native peer/portal/TLS security; FN18 real seccomp/noexec/UID/proc isolation; FN19 hash-locked supply chain; FN20 external-text/BOOK authority; FN21 incremental audit and external anchors; FN22 ordered network hygiene and six-asset controls | Actual FN15-FN22 acceptance plus V18 exact-source final train, retained mutations and integrated review. Registered names are `secret_sinks_clean`, `key_permissions_enforced`, `portal_attacks_refused`, `native_isolation_enforced`, `supply_chain_verified`, `prompt_injection_inert`, `audit_integrity_verified`, `network_hygiene_verified`, `verifier_v18_pass`, followed by COMMON3. No L1-L3/VP/PRB or extended GO LIVE package requirement; no result is a Settings default. |
+ | 19 | Crash recovery | Resume protocol, `Power`, restart policy, restore drill, `ctl watch` | kill -9 at every journal state; VP-05, 06, 12; network cut; database restore. Key: `drill_pass_fraction` = 1.0; a pass unlocks GO LIVE (AR-D-04) |
+ | 20 | Linux deployment on the router | Linux service deployment and updates, web first-run wizard (M§79 as amended), provider setup (M§80), configuration (M§81), notifications (M§82). All product services and runtime state stay on the CCR2116; devices use its web portal. No Windows installer or Windows runtime. RULES-PRECEDENCE.md's 2026-10-15 amendments override historical Windows setup text; reaffirmed by the user2026-10-19. | Clean Linux deployment, upgrade keeps the database, removal. Keys: `clean_installs` = 3; `upgrade_preserves_data` = true |
+ 

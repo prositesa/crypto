@@ -1,18 +1,18 @@
 # ruff: noqa: INP001, S603, T201 -- Standalone workflow CLI; argv lists invoke Git and the official runner.
 """One focused qualification, or a light explicitly non-qualifying diagnostic.
 
-qualify.py SOURCE LABEL --leg A|B [--target x86|test|test2|test3|test4|test5] [--base SHA]
+qualify.py SOURCE LABEL --leg A|B [--target x86|test|test2|test3|test4|test5|test6|test7] [--base SHA]
 qualify.py SOURCE LABEL --leg B --diagnostic -- tests/PATH::NODE
 qualify.py SOURCE LABEL --leg B --target x86 --browser-case portal-claude [--base SHA]
 qualify.py SOURCE LABEL --leg B --target test3 --native-batch READY-MANIFEST.json
 qualify.py SOURCE LABEL --leg B --target test2|test3 --native-case CASE [--focused-proof LABEL ...]
-qualify.py ORIGINAL_FROZEN NEW_LABEL --leg A|B --target test|test2|test3|test4|test5 --recover-native ORIGINAL_LABEL
+qualify.py ORIGINAL_FROZEN NEW_LABEL --leg A|B --target test|test2|test3|test4|test5|test6|test7 --recover-native ORIGINAL_LABEL
 Native recovery preserves its DATA_ONLY collection. A separate local admission can qualify only that original execution.
 Admission result stays ADMISSION_READY: the exact canonical TERMINAL receipt is the atomic commit/qualification authority.
 Derive its effective admitted_verdict from result.commit_condition; ordinary whole/batch/current-source consumers do not accept this local focused admission.
-qualify.py SOURCE NEW_LABEL --leg A|B --target test|test2|test3|test4|test5 --admit-native-recovery RECOVERY_LABEL
+qualify.py SOURCE NEW_LABEL --leg A|B --target test|test2|test3|test4|test5|test6|test7 --admit-native-recovery RECOVERY_LABEL
 Append --join-native-batch to join an already completed pending batch, without tests.
-Native DIAG additionally requires --target test|test2|test3|test4|test5 --router-reason TEXT.
+Native DIAG additionally requires --target test|test2|test3|test4|test5|test6|test7 --router-reason TEXT.
 Use a fresh label for every leg/batch. The explicit approved native batch alone
 qualifies one final native set; the whole x86 gate remains a separate official run.
 """
@@ -50,7 +50,11 @@ def options(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("source", type=Path)
     parser.add_argument("label")
     parser.add_argument("--leg", required=True, choices=("A", "B"))
-    parser.add_argument("--target", choices=("x86", "test", "test2", "test3", "test4", "test5"), default="x86")
+    parser.add_argument(
+        "--target",
+        choices=("x86", "test", "test2", "test3", "test4", "test5", "test6", "test7"),
+        default="x86",
+    )
     parser.add_argument(
         "--base", help="pinned commit (default: resolved merge-base with origin/main)"
     )
@@ -397,6 +401,23 @@ def native_case_terminal(run_dir: Path, args: argparse.Namespace, run: dict[str,
             and receipt.unchanged(before, run.get("after", {}))
             and summary.get("namespace_removed") is True
             and type(snapshot_exit) is int and snapshot_exit == 0
+        )
+    elif args.native_case == "grok-private-tree-1.0.52":
+        # DATA staging has no release producer/profile. Bind its actual protected
+        # snapshot and same frozen source; it never accepts a pytest leg or phase.
+        inputs = summary.get("pack", {}).get("role_inputs", {})
+        snapshot_exit = summary.get("steps", {}).get("snapshot-after", {}).get("exit")
+        source_held = (
+            summary.get("namespace_removed") is True
+            and receipt.unchanged(before, run.get("after", {}))
+            and type(snapshot_exit) is int and snapshot_exit == 0
+            and inputs.get("head") == before["head"]
+            and control.get("source_head") == before["head"]
+            and type(inputs.get("source_sha256")) is str
+            and re.fullmatch(r"[0-9a-f]{64}", inputs["source_sha256"]) is not None
+            and control.get("source_sha256") == inputs["source_sha256"]
+            and type(inputs.get("source_files")) is int and inputs["source_files"] > 0
+            and control.get("source_files") == inputs["source_files"]
         )
     else:
         inputs = summary.get("pack", {}).get("role_inputs", {})

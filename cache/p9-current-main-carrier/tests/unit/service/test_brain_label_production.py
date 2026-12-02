@@ -40,6 +40,7 @@ from trader_domain.brain_records import (
     CycleStartedRecordV3,
     ExchangeTimingV1,
     OutcomeLabelRecord,
+    OutcomeLabelRecordV2,
 )
 from trader_domain.brain_targets import (
     MINUTE_MS,
@@ -190,7 +191,8 @@ def test_actual_market_wake_labels_closed_ordinary_forecasts_and_reopens(  # noq
                 await market_turn(entered, owner)
                 assert runtime.forecast_routes() == ()
                 assert not any(
-                    isinstance(entry.record, OutcomeLabelRecord) for entry in journal.replay()
+                    isinstance(entry.record, (OutcomeLabelRecord, OutcomeLabelRecordV2))
+                    for entry in journal.replay()
                 )
                 before = ExchangeTimingV1.from_owned(exchange.observe())
                 assert before.exchange_ms is not None
@@ -284,12 +286,12 @@ def test_actual_market_wake_labels_closed_ordinary_forecasts_and_reopens(  # noq
                 labels = tuple(
                     entry
                     for entry in journal.replay()
-                    if isinstance(entry.record, OutcomeLabelRecord)
+                    if isinstance(entry.record, (OutcomeLabelRecord, OutcomeLabelRecordV2))
                 )
                 assert {
                     entry.record.label_id
                     for entry in labels
-                    if isinstance(entry.record, OutcomeLabelRecord)
+                    if isinstance(entry.record, (OutcomeLabelRecord, OutcomeLabelRecordV2))
                 } == {label.label_id for label in expected}, (
                     "actual market owner must durably label the mature original predictions"
                 )
@@ -303,7 +305,7 @@ def test_actual_market_wake_labels_closed_ordinary_forecasts_and_reopens(  # noq
                     tuple(
                         entry.line()
                         for entry in reopened.replay()
-                        if isinstance(entry.record, OutcomeLabelRecord)
+                        if isinstance(entry.record, (OutcomeLabelRecord, OutcomeLabelRecordV2))
                     )
                     == saved
                 )

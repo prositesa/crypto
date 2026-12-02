@@ -1,0 +1,26 @@
+{
+  "static_only": true,
+  "preserved_failures": [
+    {
+      "operation": "initial Ruff check",
+      "outcome": "default linked-worktree .cache/ruff AccessDenied",
+      "resolution": "used own canonical task ruff-cache, no workflow refusal bypass"
+    },
+    {
+      "operation": "initial CACHE lifecycle text generator",
+      "outcome": "exact source anchor for except ValueError was ambiguous",
+      "resolution": "scoped anchor to actual no-stream-name branch; no tracked source edited"
+    },
+    {
+      "operation": "Ruff stdin static helper",
+      "outcome": "Windows subprocess default cp1256 UnicodeEncodeError on original Chinese fixture strings; child Ruff waited for EOF",
+      "resolution": "verified exact own parent427792 and child417472/184800 identities, stopped them; subsequent static runners use explicit UTF-8 and60s timeout",
+      "identity_receipt": "static-encoding-failure.json"
+    },
+    {
+      "operation": "intermediate Ruff/Mypy checks",
+      "outcome": "source complexity/tuple-narrowing/old union fixture typing exposed during CACHE build",
+      "resolution": "retained actual failed logs, split genuine kline handling retaining receipt/reentrancy context, narrowed mark array test to actual MarkPriceEvents, final static23 GREEN"
+    }
+  ]
+}

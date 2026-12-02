@@ -1,0 +1,23 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base 7b8a6fd85b1cff95365a0963a95506c2fd0b9967 merge-base 7b8a6fd85, HEAD 687484169, 28 changed files (25 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-6874841692-93r5rxmu
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=6874841692
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - tests/unit/domain/test_portal_candle_reads.py:159: unpinned subject constant trader_domain.admin_wire.PORTAL_CANDLES_MAX in fixture/row/oracle
+ - tests/unit/domain/test_portal_candle_reads.py:163: unpinned subject constant trader_domain.admin_wire.PORTAL_CANDLES_MAX in fixture/row/oracle
+ - tests/unit/domain/test_portal_candle_reads.py:164: unpinned subject constant trader_domain.admin_wire.PORTAL_CANDLES_MAX in fixture/row/oracle
+ - tests/unit/domain/test_portal_candle_reads.py:334: unpinned subject constant trader_domain.admin_wire.PORTAL_CANDLES_MAX in fixture/row/oracle
+ - tests/unit/domain/test_portal_candle_reads.py:336: unpinned subject constant trader_domain.admin_wire.PORTAL_CANDLES_MAX in fixture/row/oracle
+ - tests/unit/domain/test_portal_candle_reads.py:40: unpinned subject constant trader_domain.admin_wire.PORTAL_CANDLES_MAX in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:554: unpinned subject constant trader_domain.portal_devices.MAX_MS in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:558: unpinned subject constant trader_domain.portal_devices.MAX_MS in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:625: unpinned subject constant trader_domain.portal_devices.MAX_MS in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:658: unpinned subject constant trader_domain.portal_devices.MAX_MS in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:664: unpinned subject constant trader_domain.portal_devices.MAX_MS in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:838: unpinned subject constant trader_domain.portal_devices.MAX_MS in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:963: unpinned subject constant trader_domain.portal_devices.MAX_COOKIE_HEADER_CHARS in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:965: unpinned subject constant trader_domain.portal_devices.MAX_COOKIE_HEADER_CHARS in fixture/row/oracle
+ - tests/unit/domain/test_portal_stream.py:192: unpinned subject constant trader_domain.health_wire.MAX_FRAME_BYTES in fixture/row/oracle

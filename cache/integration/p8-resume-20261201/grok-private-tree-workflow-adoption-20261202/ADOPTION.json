@@ -1,0 +1,40 @@
+{
+  "kind": "BOUNDED_GROK_WORKFLOW_ADOPTION",
+  "status": "ADOPTED_READBACK_MATCH",
+  "at_utc": "2026-12-02T16:30:09.629010+00:00",
+  "owner": "P8 Root 01a2302b; explicit P6 handoff; lease returned after this transaction",
+  "files": {
+    "qualify.py": {
+      "before": "99f265381409662164cace515fbd1738e841d660de296c6ce767262ec3380ee0",
+      "after": "2bc349c94e09557e67d52578e017157f73ba6f90d981edc832c419c80cc2863d",
+      "after_bytes": 105651,
+      "before_saved": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\grok-private-tree-workflow-adoption-20261202\\before\\qualify.py"
+    },
+    "run_with_receipt.py": {
+      "before": "bf337abeb6d2767d0816a61c4df461a1034d7568279da21bf94ae482a3b02148",
+      "after": "635ce7ad2ad974bed956a0907785faa24ca7ea89fc74fcbea66f767a41b86530",
+      "after_bytes": 44470,
+      "before_saved": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\grok-private-tree-workflow-adoption-20261202\\before\\run_with_receipt.py"
+    }
+  },
+  "patch_sha256": "96821f538060684fe0cce9737718f4dc70673b7a05b40a98f6feb5ef586b1cb1",
+  "pregate_sha256": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634",
+  "controls": {
+    "workflow_label": "DIAG-P8-GROK-PRIVATE-CC893-XB",
+    "workflow_outer_passed": 1,
+    "workflow_inner_passed": 12,
+    "source_labels": [
+      "DIAG-P8-GROK-FIXTURE-BFA2-XB",
+      "DIAG-P8-GROK-FIXTURE-BFA2-XA"
+    ],
+    "source_B_passed": 32,
+    "source_A_passed": 32,
+    "source_review": "CLOSED0 followup19; canonical ffc630871caa82a0cc1a408b368d3d77dc1c63290c60de6a9512373f0ab429a3"
+  },
+  "qualification": "DATA_COMPONENT_ONLY; not pytest-leg/phase/IMAGE/runtime admission",
+  "new_test6_test7_native_acceptance": false,
+  "atomic_replace_each_file": true,
+  "file_fsync": true,
+  "directory_fsync": "NOT_CLAIMED_WINDOWS",
+  "old_loaded_jobs_unchanged": true
+}

@@ -1,0 +1,35 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base 650601bfc3d9802470d26c2e12608ec69d299c3c merge-base 650601bfc, HEAD ee0f3325b, 11 changed files (5 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-ee0f3325b9-rpka_ssj
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=ee0f3325b9
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:1999: tests/unit/config/test_posture_and_phase_gate.py sha256=9a9f898e8f907fc68dbcfc83868919b461962aad8852a0d32a6798b40f385dbb verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:2036: tests/unit/config/test_posture_and_phase_gate.py sha256=9a9f898e8f907fc68dbcfc83868919b461962aad8852a0d32a6798b40f385dbb verified against the published P5 product
+PREGATE RED:
+ - ruff check --no-cache:
+  [1m[91mline-too-long:[0m[1m Line too long (102 > 100)[0m
+     [1m[94m--> [0mtests\unit\config\test_posture_and_phase_gate.py:247:101
+      [1m[94m|[0m
+  [1m[94m245[0m [1m[94m|[0m     "hardening_h4_pass": ("hardening", ("D1-D7", "unchanged controls")),
+  [1m[94m246[0m [1m[94m|[0m     "hardening_h5_pass": ("hardening", ("Known mutations", "current coverage", "undefined roles")),
+  [1m[94m247[0m [1m[94m|[0m     "verifier_v_pass": ("root", ("Shared validator joins original whole", "no relabelled whole run")),
+      [1m[94m|[0m                                                                                                     [1m[91m^^[0m
+  [1m[94m248[0m [1m[94m|[0m }
+      [1m[94m|[0m
+  
+  Found 1 error.
+ - ruff format --check --no-cache:
+  [1m[91munformatted:[0m[1m File would be reformatted[0m
+     [1m[94m--> [0mtests\unit\config\test_posture_and_phase_gate.py:247:25
+  [1m[94m   [0m [1m[94m|[0m
+  [1m[94m246[0m [1m[94m|[0m     "hardening_h5_pass": ("hardening", ("Known mutations", "current coverage", "undefined roles")),
+  [1m[94m   [0m [1m[31m-[0m [31m    "verifier_v_pass": ("root", ("Shared validator joins original whole", "no relabelled whole run")),
+  [0m[1m[94m247[0m [1m[32m+[0m [32m    "verifier_v_pass": (
+  [0m[1m[94m248[0m [1m[32m+[0m [32m        "root",
+  [0m[1m[94m249[0m [1m[32m+[0m [32m        ("Shared validator joins original whole", "no relabelled whole run"),
+  [0m[1m[94m250[0m [1m[32m+[0m [32m    ),
+  [0m[1m[94m251[0m [1m[94m|[0m }
+  [1m[94m   [0m [1m[94m|[0m
+  
+  1 file would be reformatted, 4 files already formatted

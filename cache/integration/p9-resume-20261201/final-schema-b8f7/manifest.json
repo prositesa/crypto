@@ -1,0 +1,52 @@
+{
+  "source_pin": "5b7d5b7013b71e215f1f74bf26c8f4e489b9c083",
+  "base": "b8f7c94ed3994ebee7aacecf0ca340847f856858",
+  "profile_sha256": "4247de082cebed51588f1a4b3b56d7f93d941e92f0b75e14deaf0a13a047fab8",
+  "patch_sha256": "a7e05ebaa5a335aff56726e74eedbfa7821b7d802434ba42b6502b79bdd5dd73",
+  "paths": [
+    {
+      "path": "src/trader_domain/brain_specs.py",
+      "blob": "263229c4ce9d7c997b4233ae6eee12a1bc8e8319",
+      "raw_sha256": "5534b9abadf0cb2184e0dfb3217a524caa40ad2e91fd239d76673e99fa054ad0"
+    },
+    {
+      "path": "src/trader_safebox/attestd/data/deciders.toml",
+      "blob": "a26eb4c3400345b25675fc830e54cf0c5e5bcd96",
+      "raw_sha256": "4247de082cebed51588f1a4b3b56d7f93d941e92f0b75e14deaf0a13a047fab8"
+    },
+    {
+      "path": "src/trader_safebox/attestd/spawn_profile.py",
+      "blob": "b4b6fa2669e1a0a7a6440a365f888e6103208092",
+      "raw_sha256": "4a6e09c923c89c674c1a096f53898a980e5ae6ccafcc5d8711df338a156e03f5"
+    },
+    {
+      "path": "src/trader_safebox/data/MANIFEST.toml",
+      "blob": "8ab129c939cfbfd1dde7e77d0993fc94b29f5aae",
+      "raw_sha256": "e8f56b80561de4bd61223a03f4d3465344e685ef7128a3ddeec8281d4b61f5b0"
+    },
+    {
+      "path": "tests/safebox/attestd/test_final_v2_schema_admission.py",
+      "blob": "187c52b2ce750078b298e8e3d6ed3031ac1f4557",
+      "raw_sha256": "3c35409a8c812bdf7c3f699eed6fa548e9e442846f017b962bfefc2d9cd99223"
+    },
+    {
+      "path": "tests/safebox/attestd/test_review_schema_admission.py",
+      "blob": "6413e8c880b882bb2446776b38cc51b3b9a03d2b",
+      "raw_sha256": "1f15f31314cbec035d9b3f3e6c890c1d83f7d6df3276e793766973051fc3cdb6"
+    },
+    {
+      "path": "tests/safebox/attestd/test_spawn_profile.py",
+      "blob": "aa7a1568e50f2a1e757468e4b801bdb67c4adfda",
+      "raw_sha256": "8003d64e11e728f1f9d2e38c252389c7aee03ee7e990bcf7718eb13582a04d3c"
+    },
+    {
+      "path": "tests/unit/brain/test_specs.py",
+      "blob": "b0042b420dfa69b3a50e4eda5f08724e332626f4",
+      "raw_sha256": "79efdeade1a6df97ac90d76d50db3e7851192aef1ecacc2eae26e9c1f63ca574"
+    }
+  ],
+  "static": "compile/Ruff/format/strict-normal6 PASS; test-role correction strict2 PASS",
+  "original_causal": "DIAG-P9-B8F7-PRODUCTION-CAUSAL-XB 11PASS/6FAIL; archivef95bc0e3259fdda8813ed47e29f72be490484d5818be3993fa10c30f9858c8c4",
+  "after_linux": "UNRUN",
+  "native_or_phase_acceptance": false
+}

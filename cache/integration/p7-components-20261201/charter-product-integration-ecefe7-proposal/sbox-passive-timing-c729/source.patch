@@ -1,0 +1,338 @@
+--- a/deploy/router/sbox_release.py
++++ b/deploy/router/sbox_release.py
+@@ -23,7 +23,7 @@
+ import struct
+ import sys
+ from contextlib import suppress
+-from dataclasses import dataclass
++from dataclasses import dataclass, field
+ from pathlib import Path
+ from typing import TYPE_CHECKING, Final, Protocol, cast
+ 
+@@ -85,6 +85,83 @@
+         if any(value is None for value in values):
+             raise SboxReleaseError("SBOX_ACTIVATION_TIMING_UNQUALIFIED")
+         return cls(*cast("tuple[int, int, int, int]", values))
++
++
++@dataclass(frozen=True, slots=True)
++class TimingObservation:
++    """Passive elapsed facts; reference labels are not verified load evidence."""
++
++    operation: str
++    purpose: str
++    start_ns: int | None
++    end_ns: int | None
++    elapsed_ns: int | None
++    completed: bool
++    reason: str
++    error_category: str | None
++
++
++@dataclass(slots=True)
++class TimingObserver:
++    """Bounded latest-per-purpose capture, never authority to select production timing.
++
++    The original native case must independently bind these REFERENCES to its actual
++    source, run and measured load. No sample or timeout lower bound grants READY.
++    Clock/capture faults remain available in ``fault`` and invalidate measurement.
++    """
++
++    source_reference: str
++    run_reference: str
++    load_reference: str
++    observations: dict[str, TimingObservation] = field(default_factory=dict)
++    fault: str | None = None
++
++
++def _timing_start(owner: Activation) -> int | None:
++    observer = owner.timing_observer
++    if observer is None:
++        return None
++    try:
++        return cast("int", owner.kernel.NativeClock.mono_ns())
++    except BaseException:  # noqa: BLE001 -- Diagnostics must not replace operation/cancellation or cleanup.
++        observer.fault = "CLOCK_FAILED"
++        return None
++
++
++def _timing_finish(
++    owner: Activation, purpose: str, start: int | None, *, completed: bool, reason: str
++) -> None:
++    observer = owner.timing_observer
++    if observer is None:
++        return
++    error = sys.exception()
++    category = (
++        None
++        if error is None
++        else (
++            type(error).__name__
++            if type(error)
++            in {OSError, ValueError, RuntimeError, SboxReleaseError, KeyboardInterrupt, SystemExit}
++            else "OTHER"
++        )
++    )
++    end = _timing_start(owner)
++    elapsed = None if start is None or end is None or end < start else end - start
++    if elapsed is None:
++        observer.fault = "CLOCK_UNAVAILABLE_OR_REVERSED"
++    try:
++        observer.observations[purpose] = TimingObservation(
++            owner.operation,
++            purpose,
++            start,
++            end,
++            elapsed,
++            completed and error is None and elapsed is not None,
++            reason if error is None else "OPERATION_ERROR",
++            category,
++        )
++    except BaseException:  # noqa: BLE001 -- Retain diagnostic failure without replacing original error.
++        observer.fault = "CAPTURE_FAILED"
+ 
+ 
+ class WebObservation(Protocol):
+@@ -429,6 +506,22 @@
+ def _retire_owned_job(
+     kernel: ModuleType, owner: Activation, job: _OwnedJob, now: int, retire_ms: int
+ ) -> None:
++    measured = _timing_start(owner)
++    try:
++        _retire_owned_job_operation(kernel, owner, job, now, retire_ms)
++    finally:
++        _timing_finish(
++            owner,
++            "RETIRE_JOB",
++            measured,
++            completed=job not in owner.jobs,
++            reason="RETIRED" if job not in owner.jobs else "JOB_STILL_OWNED",
++        )
++
++
++def _retire_owned_job_operation(
++    kernel: ModuleType, owner: Activation, job: _OwnedJob, now: int, retire_ms: int
++) -> None:
+     primary = sys.exception()
+     retired = False
+     try:
+@@ -474,6 +567,7 @@
+         raise SboxReleaseError("SBOX_ACTIVATION_CANCELLED")
+     if now >= deadline:
+         raise SboxReleaseError("SBOX_ACTIVATION_CHILD_DEADLINE")
++    measured = _timing_start(owner)
+     job = _OwnedJob(group)
+     owner.jobs.append(job)  # Retain the actual group before a partial native fork can exist.
+     try:
+@@ -516,7 +610,21 @@
+         if observed is None or observed.si_code != os.CLD_EXITED or observed.si_status != 0:
+             raise SboxReleaseError("SBOX_ACTIVATION_CHILD_REFUSED")
+     finally:
+-        _retire_owned_job(k, owner, job, now, retire_ms)
++        try:
++            _retire_owned_job(k, owner, job, now, retire_ms)
++        finally:
++            purpose = (
++                "EXPORT_PUBLISH"
++                if incoming is not None
++                else ("BUILD_INITIAL" if "--build-initial" in argv else "BUILD_CHECK_SLOT")
++            )
++            _timing_finish(
++                owner,
++                purpose,
++                measured,
++                completed=job not in owner.jobs,
++                reason="RETIRED" if job not in owner.jobs else "JOB_STILL_OWNED",
++            )
+ 
+ 
+ def _state(raw: bytes) -> dict[str, object]:
+@@ -625,9 +733,16 @@
+ class Activation:
+     """One Root transaction inside the original sbox child owner, not another supervisor."""
+ 
+-    def __init__(self, kernel: object, timing: Timing | None) -> None:
++    def __init__(
++        self,
++        kernel: object,
++        timing: Timing | None,
++        *,
++        timing_observer: TimingObserver | None = None,
++    ) -> None:
+         self.kernel = cast("ModuleType", kernel)
+         self._timing = timing
++        self.timing_observer = timing_observer
+         self.setup_only = True
+         self.restart_requested = False
+         self.metadata: tuple[int, int, int] | None = None
+@@ -1212,6 +1327,16 @@
+             if self.charter_state == "HELD":
+                 sys.stderr.write("SBOX_CHARTER_HELD HISTORY_UNAVAILABLE_OR_DIFFERENT\n")
+ 
++        _timing_finish(
++            self,
++            "START_CHECK",
++            self.began,
++            completed=self.confirmed
++            and self.charter_state == "READY"
++            and self.charter_error is None,
++            reason="CONFIRMED" if self.charter_state == "READY" else "CHARTER_HELD",
++        )
++
+     def _confirm_charter(self, pid: int, deadline: int) -> dict[str, object]:
+         """Pass this actual confirmed slot to the existing SafeBox state owner."""
+         descriptors: list[int] = []
+@@ -1261,6 +1386,24 @@
+         return result
+ 
+     def _export_current(self, pid: int, health: dict[str, object] | None) -> None:
++        if self.timing_observer is None:
++            self._export_current_operation(pid, health)
++            return
++        previous = self.last_vault_identity
++        measured = _timing_start(self)
++        try:
++            self._export_current_operation(pid, health)
++        finally:
++            if previous != self.last_vault_identity:
++                _timing_finish(
++                    self,
++                    "EXPORT_TRANSACTION",
++                    measured,
++                    completed=self.exported and not self.jobs,
++                    reason="EXPORTED" if self.exported else "EXPORT_NOT_COMPLETED",
++                )
++
++    def _export_current_operation(self, pid: int, health: dict[str, object] | None) -> None:
+         if self.exported:
+             return
+         vault = Path("/data/sb/state/vault.tv1").stat()
+@@ -1343,7 +1486,25 @@
+                 "SBOX_ACTIVATION_EXPORT_RETIREMENT_FAILED",
+             )
+ 
+-    def close(self, deadline: int) -> None:  # noqa: C901, PLR0912 -- Ordered retirement preserves each independent failure and the original owner.
++    def close(self, deadline: int) -> None:
++        try:
++            self._close_operation(deadline)
++        finally:
++            observer = self.timing_observer
++            if (
++                observer is not None
++                and self.began is not None
++                and "START_CHECK" not in observer.observations
++            ):
++                _timing_finish(
++                    self,
++                    "START_CHECK",
++                    self.began,
++                    completed=False,
++                    reason="CLOSED_BEFORE_START_CONFIRMED",
++                )
++
++    def _close_operation(self, deadline: int) -> None:  # noqa: C901, PLR0912 -- Ordered retirement preserves each independent failure and the original owner.
+         primary = sys.exception()
+         previous_cause = None if primary is None else primary.__cause__
+         failures: list[BaseException] = []
+@@ -1392,9 +1553,14 @@
+             raise BaseExceptionGroup("charter failure and activation retirement", failures)
+ 
+ 
+-def prepare(kernel: object, *, timing: Timing | None = None) -> Activation:
++def prepare(
++    kernel: object,
++    *,
++    timing: Timing | None = None,
++    timing_observer: TimingObserver | None = None,
++) -> Activation:
+     """Construct the transaction; the original signal-owning loop calls .prepare."""
+-    return Activation(kernel, timing)
++    return Activation(kernel, timing, timing_observer=timing_observer)
+ 
+ 
+ def approval_key_init(kernel: object, live_role: Mapping[str, object]) -> dict[str, object]:
+--- a/tests/unit/deploy/test_sbox_release.py
++++ b/tests/unit/deploy/test_sbox_release.py
+@@ -1041,3 +1041,82 @@
+         os.close(descriptor)
+         if worker is not None:
+             worker.join(WAIT)
++
++
++def test_passive_timing_disabled_adds_no_clock_reads() -> None:
++    def forbidden_clock() -> int:
++        pytest.fail("disabled observer must not consult clock")
++
++    transaction = owner.Activation(
++        SimpleNamespace(NativeClock=SimpleNamespace(mono_ns=forbidden_clock)), None
++    )
++    assert owner._timing_start(transaction) is None
++    owner._timing_finish(transaction, "RETIRE_JOB", None, completed=False, reason="DATA")
++    assert transaction.timing_observer is None
++
++
++def test_passive_retirement_records_only_original_completed_group_and_log_retirement() -> None:
++    """Unit lifecycle DATA only; no native process or calibrated timing is claimed."""
++    samples = iter((11, 29))
++    observer = owner.TimingObserver("source-reference", "run-reference", "load-reference")
++    transaction = owner.Activation(
++        SimpleNamespace(NativeClock=SimpleNamespace(mono_ns=lambda: next(samples))),
++        None,
++        timing_observer=observer,
++    )
++    job = owner._OwnedJob(SimpleNamespace(pid=None))
++    transaction.jobs.append(job)
++    owner._retire_owned_job(transaction.kernel, transaction, job, 0, 1)
++    fact = observer.observations["RETIRE_JOB"]
++    assert (fact.start_ns, fact.end_ns, fact.elapsed_ns) == (11, 29, 18)
++    assert fact.completed
++    assert fact.reason == "RETIRED"
++    assert transaction.jobs == []
++    assert observer.fault is None
++
++
++def test_passive_retirement_error_keeps_original_exception_and_owned_debt() -> None:
++    """Failed real retirement API DATA remains failed; private text is never captured."""
++    primary = OSError(errno.EIO, "private-looking public test sentinel")
++
++    def refuse_retirement(*_args: object) -> None:
++        raise primary
++
++    observer = owner.TimingObserver("source-reference", "run-reference", "load-reference")
++    transaction = owner.Activation(
++        SimpleNamespace(
++            NativeClock=SimpleNamespace(mono_ns=lambda: 23),
++            _sbox_group_reap=refuse_retirement,
++        ),
++        None,
++        timing_observer=observer,
++    )
++    job = owner._OwnedJob(SimpleNamespace(pid=123))
++    transaction.jobs.append(job)
++    with pytest.raises(OSError, match="private-looking public test sentinel") as caught:
++        owner._retire_owned_job(transaction.kernel, transaction, job, 0, 1)
++    assert caught.value is primary
++    fact = observer.observations["RETIRE_JOB"]
++    assert not fact.completed
++    assert fact.reason == "OPERATION_ERROR"
++    assert fact.error_category == "OSError"
++    assert transaction.jobs == [job]
++    assert "sentinel" not in repr(observer)
++
++
++def test_passive_clock_failure_is_retained_without_replacing_operation() -> None:
++    def broken_clock() -> int:
++        raise RuntimeError("private-looking public test sentinel")
++
++    observer = owner.TimingObserver("source-reference", "run-reference", "load-reference")
++    transaction = owner.Activation(
++        SimpleNamespace(NativeClock=SimpleNamespace(mono_ns=broken_clock)),
++        None,
++        timing_observer=observer,
++    )
++    measured = owner._timing_start(transaction)
++    owner._timing_finish(transaction, "START_CHECK", measured, completed=True, reason="CONFIRMED")
++    assert observer.fault == "CLOCK_UNAVAILABLE_OR_REVERSED"
++    assert not observer.observations["START_CHECK"].completed
++    assert observer.observations["START_CHECK"].elapsed_ns is None
++    assert "sentinel" not in repr(observer)

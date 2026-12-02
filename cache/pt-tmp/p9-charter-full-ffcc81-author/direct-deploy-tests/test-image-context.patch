@@ -1,0 +1,144 @@
+diff --git a/tests/unit/deploy/test_image_context.py b/tests/unit/deploy/test_image_context.py
+--- a/tests/unit/deploy/test_image_context.py
++++ b/tests/unit/deploy/test_image_context.py
+@@ -14,6 +14,7 @@
+ import os
+ import subprocess
+ import sys
++import tarfile
+ import zipfile
+ from dataclasses import dataclass
+ from pathlib import Path
+@@ -39,6 +40,12 @@
+     "websockets-17.2-cp314-cp314-manylinux_2_28_aarch64.whl",
+ )
+ REFUSALS = (build.ContextError, rm.BundleError)
++BOOTSTRAP_MANIFEST = "src/trader_safebox/data/MANIFEST.toml"
++RELEASE_CONTEXT_FILES = {
++    "sbox-bootstrap/release.tar",
++    "sbox-bootstrap/MANIFEST.toml",
++    "sbox-bootstrap/release.json",
++}
+ 
+ 
+ @dataclass(frozen=True)
+@@ -63,7 +70,36 @@
+     lines = ["--only-binary=:all:", "--require-hashes"]
+     for name, content in sorted(wheels.items()):
+         distribution, version = name.split("-")[:2]
+-        lines.append(distribution + "==" + version + " --hash=sha256:" + rm.digest(content))
++        lines.extend(
++            (distribution + "==" + version + " \\", "    --hash=sha256:" + rm.digest(content))
++        )
++    return ("\n".join(lines) + "\n").encode("ascii")
++
++
++def bootstrap_manifest(source: Mapping[str, bytes]) -> bytes:
++    lines = ["format = 1"]
++    names = {name for name in source if name.startswith("src/trader_safebox/")}
++    names.add(build.SAFEBOX_LOCK)
++    for name in sorted(names):
++        lines.extend(
++            (
++                "",
++                "[[file]]",
++                "path = " + json.dumps(name),
++                'kind = "FILE"',
++                "sha256 = " + json.dumps(rm.digest(source[name])),
++            )
++        )
++    for row in rm.parse_lock(source[build.SAFEBOX_LOCK]):
++        lines.extend(
++            (
++                "",
++                "[[lock]]",
++                "name = " + json.dumps(row.name),
++                "version = " + json.dumps(row.version),
++                "sha256 = " + json.dumps(sorted(row.hashes)),
++            )
++        )
+     return ("\n".join(lines) + "\n").encode("ascii")
+ 
+ 
+@@ -82,10 +118,11 @@
+     source.update(
+         {
+             "src/trader_safebox/" + name: b"# synthetic package DATA\n"
+-            for name in ("__init__.py", "bootstrap.py", "sbx.py", "data/MANIFEST.toml")
++            for name in ("__init__.py", "bootstrap.py", "sbx.py", "attestd/data/deciders.toml")
+         }
+     )
+     source[build.SAFEBOX_LOCK] = lock
++    source[BOOTSTRAP_MANIFEST] = bootstrap_manifest(source)
+     for path in build.CORE_TABLES.values():
+         source[path] = (PROJECT_ROOT / path).read_bytes()
+     source["docs/synthetic-tracked-file.md"] = b"tracked DATA, excluded from context\n"
+@@ -137,6 +174,7 @@
+             "sbox-bootstrap/source.json",
+             build.CORE_SUBSETS,
+         }
++        | RELEASE_CONTEXT_FILES
+         | {"safe-box-wheels/" + name for name in WHEEL_NAMES}
+     )
+     assert set(output) == expected
+@@ -151,6 +189,30 @@
+     pins = {name: rm.digest(data) for name, data in synthetic.source.items()}
+     pinned = (json.dumps(pins, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
+     assert document["source"]["inventory_sha256"] == rm.digest(pinned)
++    raw_archive = output["sbox-bootstrap/release.tar"]
++    manifest = output["sbox-bootstrap/MANIFEST.toml"]
++    assert manifest == synthetic.source[BOOTSTRAP_MANIFEST]
++    assert json.loads(output["sbox-bootstrap/release.json"]) == {
++        "format": "trader.sbox-bootstrap-release.v1",
++        "sv": HEAD,
++        "source_head": HEAD,
++        "source_sha256": rm.digest(pinned),
++        "archive_sha256": rm.digest(raw_archive),
++        "manifest_sha256": rm.digest(manifest),
++    }
++    archived = {
++        name: data
++        for name, data in synthetic.source.items()
++        if name.startswith("src/trader_safebox/") or name == build.SAFEBOX_LOCK
++    }
++    with tarfile.open(fileobj=io.BytesIO(raw_archive), mode="r:") as archive:
++        assert archive.getnames() == sorted(archived)
++        for name, data in archived.items():
++            assert archive.getmember(name).isreg()
++            member = archive.extractfile(name)
++            assert member is not None
++            with member:
++                assert member.read() == data
+     assert document["lock_sha256"] == rm.digest(synthetic.source[build.SAFEBOX_LOCK])
+     assert document["files"] == {
+         name: {"sha256": rm.digest(data), "size": len(data)}
+@@ -200,21 +262,26 @@
+         "profile.sh",
+         "release_manifest.py",
+         "safebox_state.py",
++        "safebox_tls.py",
++        "safebox_web.py",
++        "sbox_health.py",
++        "sbox_release.py",
++        "sbox_tls_control.py",
+         "sshd_config",
+         "supervisor.py",
+         "supervisor_image.py",
+         "wrappers.sh",
+     }
+     assert set(build.ROUTER_FILES) == router
+-    assert len(router) == 21
++    assert len(router) == 26
+     assert set(output) == router | {
+         build.MANIFEST,
+         "safe-box-wheels/safebox.lock",
+         "sbox-bootstrap/" + WHEEL_NAME,
+         "sbox-bootstrap/source.json",
+         build.CORE_SUBSETS,
+-    } | {"safe-box-wheels/" + name for name in WHEEL_NAMES}
+-    assert len(output) == 30
++    } | RELEASE_CONTEXT_FILES | {"safe-box-wheels/" + name for name in WHEEL_NAMES}
++    assert len(output) == 38
+     document = json.loads(output[build.MANIFEST])
+     for name, expected in pins.items():
+         assert output[name] == source["deploy/router/" + name]

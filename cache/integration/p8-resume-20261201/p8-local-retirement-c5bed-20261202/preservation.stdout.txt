@@ -1,0 +1,38 @@
+{
+  "base": "c5bed125b7cbeee5fb9b2e94febfd8d2a92d73c3",
+  "changed_methods": [
+    "__init__",
+    "aclose"
+  ],
+  "added_helpers": [
+    "_join_close",
+    "_retire_owned"
+  ],
+  "old_methods_preserved": 12,
+  "module_outside_class": "AST_IDENTICAL",
+  "tests_old_changed": [
+    "test_receiver_exposes_no_link_peer_ack_or_execution_injection"
+  ],
+  "old_test_functions_preserved": 13,
+  "new_test_functions": [
+    "test_receive_stop_failure_still_joins_work_and_preserves_original",
+    "test_join_failure_retains_pending_work_and_skips_backend_retirement",
+    "test_cancelled_close_parent_joins_work_before_retiring_backend",
+    "test_completed_receive_result_or_error_is_retained_without_skipping_work",
+    "test_concurrent_close_and_cancelled_waiter_share_one_actual_completion"
+  ],
+  "parameterized_cases": 7,
+  "compile": "PASS",
+  "sources": [
+    {
+      "path": "src/trader_harness/supervisor/invocation.py",
+      "working_sha256": "571baeffe2c0dc5fbb397523e74439d52903c1bbea06ea8779116dec1979d471",
+      "bytes": 23467
+    },
+    {
+      "path": "tests/unit/brain/test_invocation_session.py",
+      "working_sha256": "22692f31d38ebe4553b01846ef1f7a883f01c1efc5199e01108cc166c5f81361",
+      "bytes": 19516
+    }
+  ]
+}

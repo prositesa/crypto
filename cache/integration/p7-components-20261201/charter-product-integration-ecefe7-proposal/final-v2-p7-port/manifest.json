@@ -1,0 +1,98 @@
+{
+  "status": "CACHE_PROPOSAL_NOT_APPLIED_NOT_QUALIFYING",
+  "base": "5e4618af1cfe857105cb1a56d5adf1824351bdc6",
+  "donor": "5b7d5b7013b71e215f1f74bf26c8f4e489b9c083",
+  "donor_patch_sha256": "a7e05ebaa5a335aff56726e74eedbfa7821b7d802434ba42b6502b79bdd5dd73",
+  "patch_sha256": "843561132f927fa08e8224fab68dd88fd393a59903da1a9a3182f6f6e4f24534",
+  "inputs": [
+    {
+      "path": "src/trader_safebox/attestd/data/deciders.toml",
+      "old_sha256": "4df8dd93ef122d2372be2f0e3c27a2a7fd89a81fb1313a55691de898f655e1cc",
+      "new_sha256": "4247de082cebed51588f1a4b3b56d7f93d941e92f0b75e14deaf0a13a047fab8",
+      "old_bytes": 7483,
+      "new_bytes": 7504
+    },
+    {
+      "path": "src/trader_domain/brain_specs.py",
+      "old_sha256": "b66f24077f7277421a5a17048b08919582cfc81f383ef63a50e160e2dfa75a5a",
+      "new_sha256": "92f2bd3496990a3d70e6d915d5f67f6b9e7259be73647d54f54dc8590ef04102",
+      "old_bytes": 37715,
+      "new_bytes": 37715
+    },
+    {
+      "path": "tests/safebox/attestd/test_spawn_profile.py",
+      "old_sha256": "856439f927a927a5b4b413b7b7e3bb0529c77e43baff58a46c89856c107c714a",
+      "new_sha256": "d2abadc1bb9aa4d04178c348d020b57f437a96b285ec33bb349b32a64da538ae",
+      "old_bytes": 31218,
+      "new_bytes": 31307
+    },
+    {
+      "path": "tests/unit/brain/test_specs.py",
+      "old_sha256": "451d4bb2ff3ec990a3b7dafadbfde82873ae3ec6080eceb8aaae1676bd16e0cd",
+      "new_sha256": "79efdeade1a6df97ac90d76d50db3e7851192aef1ecacc2eae26e9c1f63ca574",
+      "old_bytes": 22105,
+      "new_bytes": 22105
+    },
+    {
+      "path": "tests/safebox/attestd/test_final_v2_schema_admission.py",
+      "old_sha256": null,
+      "new_sha256": "98a9069b4e8d6b16cf2bf4b696b0b1c17e9cbcd5a20fd006cd1d91b4efd194a0",
+      "old_bytes": 0,
+      "new_bytes": 1781
+    },
+    {
+      "path": "tests/safebox/attestd/test_review_schema_admission.py",
+      "old_sha256": null,
+      "new_sha256": "4e80e08adef8c7f854313c2798c440a8542394737c313c6deb92f0cfb57798ad",
+      "old_bytes": 0,
+      "new_bytes": 2102
+    },
+    {
+      "path": "src/trader_safebox/data/MANIFEST.toml",
+      "old_sha256": "d2449da13bfc505a38a8faa302e21a9e4ab48c52c72028115fad1848a727488c",
+      "new_sha256": "fde3335cc7d54db93fa45662d5b85a60cd4b5c49db726171ef44f5864ffc9292",
+      "old_bytes": 56757,
+      "new_bytes": 57087
+    }
+  ],
+  "source_projection": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\pt-tmp\\final-v2-p7-port-5e4618",
+  "apply_check_exit": 0,
+  "compile": "PASS_5",
+  "ruff": "PASS_5",
+  "format": "PASS_5",
+  "normal_import_mypy": "SEE_PRESERVED_FINAL_REPORT_DRAFT_ONLY",
+  "runtime": "UNRUN",
+  "proof": {
+    "toml_non_FINAL_bytes_identical": true,
+    "profile_target_sha256": "4247de082cebed51588f1a4b3b56d7f93d941e92f0b75e14deaf0a13a047fab8",
+    "brain_specs_only_profile_literal_changed": true,
+    "existing_review_regex_source_entirely_unchanged": true,
+    "test_spawn_profile_only_changed_function": [
+      "test_the_schema_table_lists_every_kind_and_only_known_b2_ids"
+    ],
+    "all_other_test_functions_AST_identical": true,
+    "three_malformed_FINAL_payloads_unchanged": true,
+    "MF_unaffected_rows_identical": true
+  },
+  "fixture_adaptation": {
+    "donor_role": "BULL",
+    "candidate_role": "PORTFOLIO",
+    "applies_to": [
+      "test_decision_v2_stays_final_only",
+      "test_review_schema_is_not_admitted_for_other_roles_or_probe"
+    ],
+    "authority": "actual protocol._RUN_KIND_ROLES RunKind.ADVISOR=frozenset({PORTFOLIO}); _CallFields.__post_init__ calls _check_kind_role before bind_call",
+    "expected_refusal_unchanged": "ProtocolError match not listed from actual bind_call schema table",
+    "production_protocol_changed": false,
+    "raw_donor_leaves_retained": true
+  },
+  "required_failed_affected": [
+    "tests/safebox/attestd/test_spawn_profile.py",
+    "tests/safebox/attestd/test_final_v2_schema_admission.py",
+    "tests/safebox/attestd/test_review_schema_admission.py",
+    "tests/safebox/attestd/test_protocol.py",
+    "tests/unit/brain/test_specs.py",
+    "SafeBox manifest validator and actual importers derived by official pre-gate"
+  ],
+  "acceptance_inheritance": false
+}

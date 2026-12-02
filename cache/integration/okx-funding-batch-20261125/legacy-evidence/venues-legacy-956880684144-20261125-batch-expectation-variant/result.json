@@ -1,0 +1,72 @@
+{
+  "label": "venues-legacy-956880684144-20261125-batch-expectation-variant",
+  "supplemental_not_qualifying": true,
+  "original_suite": false,
+  "producer_sha256": "956880684144cd7294a88d22c4cb163d503a843bbd702b3f637b7abdb6a8afc0",
+  "container_id": "54b1800761a1b14c5cff7d127d648f8d5cb58a59fa251840183077c0b64ccc5f",
+  "image_id": "sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+  "exit": 0,
+  "elapsed_seconds": 57.68662469997071,
+  "timed_out": false,
+  "failure": null,
+  "cleanup": {
+    "terminal_state": {
+      "Status": "exited",
+      "Running": false,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-25T09:11:38.798224299Z",
+      "FinishedAt": "2026-11-25T09:12:34.485280118Z"
+    },
+    "remove_exit": 0,
+    "absence_exit": 1,
+    "absence_stderr": "Error response from daemon: No such container: 54b1800761a1b14c5cff7d127d648f8d5cb58a59fa251840183077c0b64ccc5f\n",
+    "actual_absence": true
+  },
+  "stage_hash_recheck": {
+    "venues.py": true,
+    "start-venues.sh": true,
+    "restart-venues.sh": true,
+    "venues.enabled": true,
+    "tests/__init__.py": true,
+    "tests/fakes.py": true,
+    "tests/test_bybit.py": true,
+    "tests/test_core.py": true,
+    "tests/test_kraken.py": true,
+    "tests/test_okx.py": true,
+    "tests/test_restart_venues.py": true,
+    "tests/test_start_venues.py": true
+  },
+  "original_inputs_recheck": {
+    "venues.py": true,
+    "start-venues.sh": true,
+    "restart-venues.sh": true,
+    "venues.enabled": true,
+    "tests/__init__.py": true,
+    "tests/fakes.py": true,
+    "tests/test_bybit.py": true,
+    "tests/test_core.py": true,
+    "tests/test_kraken.py": true,
+    "tests/test_okx.py": true,
+    "tests/test_restart_venues.py": true,
+    "tests/test_start_venues.py": true
+  },
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "5ec206ac3945d2f62d733d85848a7cdcb38e452dba4ad866fe1b153bd8330774",
+  "remote_or_production_execution": false,
+  "variant": {
+    "only_byte_replacement": {
+      "old": "self.assertEqual([len(p[\"instFamilyList\"].split(\",\")) for p in monthly], [10, 2])",
+      "new": "self.assertEqual([len(p[\"instFamilyList\"].split(\",\")) for p in monthly], [5, 5, 2])"
+    },
+    "original_test_sha256": "c26fbb87f5468c49884f07e6abdf34704a892707e4a2665607924f0b882d8dcc",
+    "variant_test_sha256": "5944720d42e49ee57983a03f92dc8a75965d7190c494b13877c19d6cf78e99f4",
+    "all_other_module_AST_and_bytes_held": true,
+    "original_result_not_relabelled": true
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "kind": "GROK_PRIVATE_TREE_X86_CONTROL_EVIDENCE",
+  "source_head": "bfa2b5600872e26773e9117170f7692540608566",
+  "source_tree": "2b35bf61d5948edf0629eb4c96b44bfe5c4a8e2d",
+  "scope": "tests/unit/scaffold/test_grok_private_tree_control.py",
+  "legs": {
+    "B": {
+      "label": "DIAG-P8-GROK-FIXTURE-BFA2-XB",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "diagnostic_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-GROK-FIXTURE-BFA2-XB\\diagnostic.json",
+      "diagnostic_sha256": "17a3a64707224e6fd96308c7dd03d2199e80c8691f85371b199e9540dfc91a02",
+      "stdout_sha256": "83c54fae9d77d815a7956cd7594c8c961ec6f87c026694139526a6f71c9b2384",
+      "source_clean_and_unchanged": true,
+      "qualification": "DIAGNOSTIC_NOT_QUALIFYING"
+    },
+    "A": {
+      "label": "DIAG-P8-GROK-FIXTURE-BFA2-XA",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "diagnostic_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-GROK-FIXTURE-BFA2-XA\\diagnostic.json",
+      "diagnostic_sha256": "0093940331f5e03c22ff6a1d040f4166e06e79d8380660723ee08ac8bdaa90e8",
+      "stdout_sha256": "79355ba299cba53cc8d78b0e45f4e7a8e05619e2f3dc81cb5afb9cffe93953ab",
+      "source_clean_and_unchanged": true,
+      "qualification": "DIAGNOSTIC_NOT_QUALIFYING"
+    }
+  },
+  "native_data_tree_measured": false,
+  "runtime_grant": false,
+  "installed": false,
+  "phase_accepted": false,
+  "workflow_reuse": {
+    "source": "cc893e78892ef677c7c17d41b56c586758e0a307",
+    "label": "DIAG-P8-GROK-PRIVATE-CC893-XB",
+    "outer_passed": 1,
+    "inner_passed": 12,
+    "inner_not_added_to_outer": true,
+    "fixture_hashes_unchanged": true,
+    "original_run_totals": {
+      "passed": 23,
+      "failed": 10
+    },
+    "original_RED_retained": true
+  },
+  "tool_association": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\workflow-99f-existing-target-association-20261202.json",
+    "sha256": "cc1d93bf180996dadc48538349077ff1499ee080eb110e978a278538c2a7e861",
+    "scope": [
+      "x86",
+      "test3"
+    ],
+    "new_targets_not_qualified": [
+      "test6",
+      "test7"
+    ]
+  },
+  "next": "Owner adoption of the exact closed Grok workflow patch on current before hashes; fresh allocation/target lock, then original native DATA stage/measure on test3. No profile/IMAGE/phase acceptance follows from these controls."
+}

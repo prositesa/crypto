@@ -1,0 +1,15 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base 4530ef943ee340b6d1ed03e83da6e75f36038966 merge-base 4530ef943, HEAD 975d2bf84, 34 changed files (27 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-975d2bf845-v_3jkels
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=975d2bf845
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - mypy --strict:
+  src\trader\obs\byte_sweep.py:522: error: Value of type variable "_SupportsCloseT" of "closing" cannot be "Iterator[tuple[str, list[str], list[str], int]]"  [type-var]
+  tests\security\test_log_sink.py:352: error: Statement is unreachable  [unreachable]
+  tests\security\test_byte_sweep.py:713: error: Value of type variable "_SupportsCloseT" of "closing" cannot be "Iterator[tuple[str, list[str], list[str], int]]"  [type-var]
+  tests\security\test_archive_sweep.py:1022: error: Argument 1 to "read" of "_BufferedIOBase" has incompatible type "SupportsIndex"; expected "int | None"  [arg-type]
+  tests\security\test_archive_sweep.py:1495: error: Redundant cast to "int"  [redundant-cast]
+  Found 5 errors in 4 files (checked 27 source files)

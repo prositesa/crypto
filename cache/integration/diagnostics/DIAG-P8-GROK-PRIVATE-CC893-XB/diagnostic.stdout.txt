@@ -1,0 +1,216 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/scaffold/test_grok_private_tree_control.py tests/unit/scaffold/test_grok_private_tree_workflow_candidate_carrier.py
+...F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_grok_private_tree_control.py::test_only_explicit_grok_selection_requests_its_payload", "kind": "failed", "fingerprint": "3724cc2b812e5e097df84b7fbe99faf8a5cd3c0776ddb0c511952c525c934056", "lines": ["E   scripts.linux_gate.UsageError: P6 capability diagnostic requires B on test"]}
+.....F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_grok_private_tree_control.py::test_stage_postcheck_preserves_actual_digest_and_original_failure[False]", "kind": "failed", "fingerprint": "38a5dee77b03299799244500d19b88d8240fbbdd496adc0b321266df69cc787f", "lines": ["E   TypeError: test_stage_postcheck_preserves_actual_digest_and_original_failure.<locals>.closing() got an unexpected keyword argument 'original'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_grok_private_tree_control.py::test_stage_postcheck_preserves_actual_digest_and_original_failure[True]", "kind": "failed", "fingerprint": "9dc3b97fa1667857010f787124b63c59ac97f3b4d7e9c35b7ef3324855f17d0a", "lines": ["E   assert (TypeError(\"test_stage_postcheck_preserves_actual_digest_and_original_failure.<locals>.closing() got an unexpected keyword argument 'original'\"), TypeError(\"test_stage_postcheck_preserves_actual_digest_and_original_failure.<locals>.closing() got an unexpected keyword argument 'original'\"), KeyboardInterrupt('unit close debt')) == (RuntimeError('unit postcheck'), KeyboardInterrupt('unit ", "E", "E     At index 0 diff: TypeError(\"test_stage_postcheck_preserves_actual_digest_and_original_failure.<locals>.closing() got an unexpected keyword argument 'original'\") != RuntimeError('unit postcheck')", "E     Left contains one more item: KeyboardInterrupt('unit close debt')", "E", "E     Full diff:", "E       (", "E     -     RuntimeError('unit postcheck'),", "E     +     TypeError(\"test_stage_postcheck_preserves_actual_digest_and_original_failure.<locals>.closing() got an unexpected keyword argument 'original'\"),", "E     +     TypeError(\"test_stage_postcheck_preserves_actual_digest_and_original_failure.<locals>.closing() got an unexpected keyword argument 'original'\"),", "E           KeyboardInterrupt('unit close debt'),", "E       )"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_grok_private_tree_control.py::test_run_failure_keeps_completed_measurement_and_original_error[False-premeasure]", "kind": "failed", "fingerprint": "550f5570d5453537f47d8e850bf11d630aa8f32580efe3fed18c545141b1503f", "lines": ["E   RuntimeError: CLI_NATIVE_CONTROL_REFUSED"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_grok_private_tree_control.py::test_run_failure_keeps_completed_measurement_and_original_error[False-cancel]", "kind": "failed", "fingerprint": "550f5570d5453537f47d8e850bf11d630aa8f32580efe3fed18c545141b1503f", "lines": ["E   RuntimeError: CLI_NATIVE_CONTROL_REFUSED"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_grok_private_tree_control.py::test_run_failure_keeps_completed_measurement_and_original_error[False-postcheck]", "kind": "failed", "fingerprint": "ac911f368ab20b4cb68ededd8aba5497e15d2bbbbfd8481c86e8f307f3891d47", "lines": ["E   AssertionError: assert RuntimeError('CLI_NATIVE_CONTROL_REFUSED') is RuntimeError('unit postcheck')", "E    +  where RuntimeError('CLI_NATIVE_CONTROL_REFUSED') = <ExceptionInfo RuntimeError('CLI_NATIVE_CONTROL_REFUSED') tblen=3>.value"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_grok_private_tree_control.py::test_run_failure_keeps_completed_measurement_and_original_error[True-premeasure]", "kind": "failed", "fingerprint": "39ffa7e551794eee16431e5918786e2b647f41ac9d9c26d8d977b2ddfe40919a", "lines": ["E   AssertionError: assert (RuntimeError('CLI_NATIVE_CONTROL_REFUSED'), KeyboardInterrupt('unit retirement debt')) == (KeyboardInterrupt('unit cancel'), KeyboardInterrupt('unit retirement debt'))", "E", "E     At index 0 diff: RuntimeError('CLI_NATIVE_CONTROL_REFUSED') != KeyboardInterrupt('unit cancel')", "E", "E     Full diff:", "E       (", "E     -     KeyboardInterrupt('unit cancel'),", "E     +     RuntimeError('CLI_NATIVE_CONTROL_REFUSED'),", "E           KeyboardInterrupt('unit retirement debt'),", "E       )"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_grok_private_tree_control.py::test_run_failure_keeps_completed_measurement_and_original_error[True-cancel]", "kind": "failed", "fingerprint": "39ffa7e551794eee16431e5918786e2b647f41ac9d9c26d8d977b2ddfe40919a", "lines": ["E   AssertionError: assert (RuntimeError('CLI_NATIVE_CONTROL_REFUSED'), KeyboardInterrupt('unit retirement debt')) == (KeyboardInterrupt('unit cancel'), KeyboardInterrupt('unit retirement debt'))", "E", "E     At index 0 diff: RuntimeError('CLI_NATIVE_CONTROL_REFUSED') != KeyboardInterrupt('unit cancel')", "E", "E     Full diff:", "E       (", "E     -     KeyboardInterrupt('unit cancel'),", "E     +     RuntimeError('CLI_NATIVE_CONTROL_REFUSED'),", "E           KeyboardInterrupt('unit retirement debt'),", "E       )"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_grok_private_tree_control.py::test_run_failure_keeps_completed_measurement_and_original_error[True-postcheck]", "kind": "failed", "fingerprint": "5e6a78f78386a484c686539597624719c672aea9a891f8863b331f69988413b2", "lines": ["E   AssertionError: assert (RuntimeError('CLI_NATIVE_CONTROL_REFUSED'), KeyboardInterrupt('unit retirement debt')) == (RuntimeError('unit postcheck'), KeyboardInterrupt('unit retirement debt'))", "E", "E     At index 0 diff: RuntimeError('CLI_NATIVE_CONTROL_REFUSED') != RuntimeError('unit postcheck')", "E", "E     Full diff:", "E       (", "E     -     RuntimeError('unit postcheck'),", "E     +     RuntimeError('CLI_NATIVE_CONTROL_REFUSED'),", "E           KeyboardInterrupt('unit retirement debt'),", "E       )"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_grok_private_tree_control.py::test_repeated_cleanup_cancellation_attempts_close_and_keeps_measured_fact", "kind": "failed", "fingerprint": "161c69a1f62d922be5f87c9b944b8f2c5b4d87a39c3491c445274e833a6e1243", "lines": ["E   assert (TypeError(\"test_repeated_cleanup_cancellation_attempts_close_and_keeps_measured_fact.<locals>.closing() got an unexpected keyword argument 'original'\"), KeyboardInterrupt('remove cancellation'), KeyboardInterrupt('close cancellation')) == (KeyboardInterrupt('remove cancellation'), KeyboardInterrupt('close cancellation'))", "E", "E     At index 0 diff: TypeError(\"test_repeated_cleanup_cancellation_attempts_close_and_keeps_measured_fact.<locals>.closing() got an unexpected keyword argument 'original'\") != KeyboardInterrupt('remove cancellation')", "E     Left contains one more item: KeyboardInterrupt('close cancellation')", "E", "E     Full diff:", "E       (", "E     +     TypeError(\"test_repeated_cleanup_cancellation_attempts_close_and_keeps_measured_fact.<locals>.closing() got an unexpected keyword argument 'original'\"),", "E           KeyboardInterrupt('remove cancellation'),", "E           KeyboardInterrupt('close cancellation'),", "E       )"]}
+...............                                        [100%]
+=================================== FAILURES ===================================
+____________ test_only_explicit_grok_selection_requests_its_payload ____________
+tests/unit/scaffold/test_grok_private_tree_control.py:105: in test_only_explicit_grok_selection_requests_its_payload
+    job = gate.RouterJob("pytest", leg="B", target="test3", root_control=case)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:10: in __init__
+    ???
+scripts/linux_gate.py:2595: in __post_init__
+    raise UsageError("P6 capability diagnostic requires B on test")
+E   scripts.linux_gate.UsageError: P6 capability diagnostic requires B on test
+___ test_stage_postcheck_preserves_actual_digest_and_original_failure[False] ___
+scripts/linux_cli_install_control.py:940: in _grok_stage_data
+    install._stage(directory, GROK_TREE_STAGE, verified, row, state)  # noqa: SLF001
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/router/brain_cli_install.py:1301: in _stage
+    _new_file(directory, row.binary_name, verified.artifact)
+deploy/router/brain_cli_install.py:1199: in _new_file
+    _close_all((descriptor,), original=primary)
+E   TypeError: test_stage_postcheck_preserves_actual_digest_and_original_failure.<locals>.closing() got an unexpected keyword argument 'original'
+
+During handling of the above exception, another exception occurred:
+Traceback (most recent call last):
+  File "/work/scripts/linux_cli_install_control.py", line 940, in _grok_stage_data
+    install._stage(directory, GROK_TREE_STAGE, verified, row, state)  # noqa: SLF001
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/deploy/router/brain_cli_install.py", line 1301, in _stage
+    _new_file(directory, row.binary_name, verified.artifact)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/deploy/router/brain_cli_install.py", line 1199, in _new_file
+    _close_all((descriptor,), original=primary)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: test_stage_postcheck_preserves_actual_digest_and_original_failure.<locals>.closing() got an unexpected keyword argument 'original'
+
+During handling of the above exception, another exception occurred:
+
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/scaffold/test_grok_private_tree_control.py", line 302, in test_stage_postcheck_preserves_actual_digest_and_original_failure
+  |     control._grok_stage_data(install, tmp_path, directory, b"unit-DATA")
+  |     ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/work/scripts/linux_cli_install_control.py", line 967, in _grok_stage_data
+  |     raise BaseExceptionGroup("Grok DATA operation and retirement", [primary, *failures])
+  | ExceptionGroup: Grok DATA operation and retirement (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/scripts/linux_cli_install_control.py", line 940, in _grok_stage_data
+    |     install._stage(directory, GROK_TREE_STAGE, verified, row, state)  # noqa: SLF001
+    |     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/deploy/router/brain_cli_install.py", line 1301, in _stage
+    |     _new_file(directory, row.binary_name, verified.artifact)
+    |     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/deploy/router/brain_cli_install.py", line 1199, in _new_file
+    |     _close_all((descriptor,), original=primary)
+    |     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | TypeError: test_stage_postcheck_preserves_actual_digest_and_original_failure.<locals>.closing() got an unexpected keyword argument 'original'
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/deploy/router/brain_cli_install.py", line 1506, in _remove_stage
+    |     _clear_stage(stage_fd, binary)
+    |     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+    |   File "/work/deploy/router/brain_cli_install.py", line 1489, in _clear_stage
+    |     _close_all((directory,), original=primary)
+    |     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | TypeError: test_stage_postcheck_preserves_actual_digest_and_original_failure.<locals>.closing() got an unexpected keyword argument 'original'
+    | 
+    | During handling of the above exception, another exception occurred:
+    | 
+    | Traceback (most recent call last):
+    |   File "/work/scripts/linux_cli_install_control.py", line 955, in _grok_stage_data
+    |     require(install._remove_stage(directory, state.stage, row.binary_name))  # noqa: SLF001
+    |             ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/deploy/router/brain_cli_install.py", line 1513, in _remove_stage
+    |     _close_all((stage_fd,), original=primary)
+    |     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | TypeError: test_stage_postcheck_preserves_actual_digest_and_original_failure.<locals>.closing() got an unexpected keyword argument 'original'
+    +------------------------------------
+___ test_stage_postcheck_preserves_actual_digest_and_original_failure[True] ____
+tests/unit/scaffold/test_grok_private_tree_control.py:296: in test_stage_postcheck_preserves_actual_digest_and_original_failure
+    assert grouped.value.exceptions == (original, debt)
+E   assert (TypeError("test_stage_postcheck_preserves_actual_digest_and_original_failure.<locals>.closing() got an unexpected keyword argument 'original'"), TypeError("test_stage_postcheck_preserves_actual_digest_and_original_failure.<locals>.closing() got an unexpected keyword argument 'original'"), KeyboardInterrupt('unit close debt')) == (RuntimeError('unit postcheck'), KeyboardInterrupt('unit close debt'))
+E     
+E     At index 0 diff: TypeError("test_stage_postcheck_preserves_actual_digest_and_original_failure.<locals>.closing() got an unexpected keyword argument 'original'") != RuntimeError('unit postcheck')
+E     Left contains one more item: KeyboardInterrupt('unit close debt')
+E     
+E     Full diff:
+E       (
+E     -     RuntimeError('unit postcheck'),
+E     +     TypeError("test_stage_postcheck_preserves_actual_digest_and_original_failure.<locals>.closing() got an unexpected keyword argument 'original'"),
+E     +     TypeError("test_stage_postcheck_preserves_actual_digest_and_original_failure.<locals>.closing() got an unexpected keyword argument 'original'"),
+E           KeyboardInterrupt('unit close debt'),
+E       )
+_ test_run_failure_keeps_completed_measurement_and_original_error[False-premeasure] _
+tests/unit/scaffold/test_grok_private_tree_control.py:422: in test_run_failure_keeps_completed_measurement_and_original_error
+    control.run_grok_private_tree()
+scripts/linux_cli_install_control.py:994: in run_grok_private_tree
+    require(set(os.listdir(payload)) == {GROK_TREE_BUNDLE_NAME})  # noqa: PTH208 -- Held fd.
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_cli_install_control.py:159: in require
+    raise RuntimeError("CLI_NATIVE_CONTROL_REFUSED")
+E   RuntimeError: CLI_NATIVE_CONTROL_REFUSED
+_ test_run_failure_keeps_completed_measurement_and_original_error[False-cancel] _
+tests/unit/scaffold/test_grok_private_tree_control.py:422: in test_run_failure_keeps_completed_measurement_and_original_error
+    control.run_grok_private_tree()
+scripts/linux_cli_install_control.py:994: in run_grok_private_tree
+    require(set(os.listdir(payload)) == {GROK_TREE_BUNDLE_NAME})  # noqa: PTH208 -- Held fd.
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_cli_install_control.py:159: in require
+    raise RuntimeError("CLI_NATIVE_CONTROL_REFUSED")
+E   RuntimeError: CLI_NATIVE_CONTROL_REFUSED
+_ test_run_failure_keeps_completed_measurement_and_original_error[False-postcheck] _
+tests/unit/scaffold/test_grok_private_tree_control.py:423: in test_run_failure_keeps_completed_measurement_and_original_error
+    assert caught.value is original
+E   AssertionError: assert RuntimeError('CLI_NATIVE_CONTROL_REFUSED') is RuntimeError('unit postcheck')
+E    +  where RuntimeError('CLI_NATIVE_CONTROL_REFUSED') = <ExceptionInfo RuntimeError('CLI_NATIVE_CONTROL_REFUSED') tblen=3>.value
+_ test_run_failure_keeps_completed_measurement_and_original_error[True-premeasure] _
+tests/unit/scaffold/test_grok_private_tree_control.py:416: in test_run_failure_keeps_completed_measurement_and_original_error
+    assert grouped.value.exceptions == (original, debt)
+E   AssertionError: assert (RuntimeError('CLI_NATIVE_CONTROL_REFUSED'), KeyboardInterrupt('unit retirement debt')) == (KeyboardInterrupt('unit cancel'), KeyboardInterrupt('unit retirement debt'))
+E     
+E     At index 0 diff: RuntimeError('CLI_NATIVE_CONTROL_REFUSED') != KeyboardInterrupt('unit cancel')
+E     
+E     Full diff:
+E       (
+E     -     KeyboardInterrupt('unit cancel'),
+E     +     RuntimeError('CLI_NATIVE_CONTROL_REFUSED'),
+E           KeyboardInterrupt('unit retirement debt'),
+E       )
+_ test_run_failure_keeps_completed_measurement_and_original_error[True-cancel] _
+tests/unit/scaffold/test_grok_private_tree_control.py:416: in test_run_failure_keeps_completed_measurement_and_original_error
+    assert grouped.value.exceptions == (original, debt)
+E   AssertionError: assert (RuntimeError('CLI_NATIVE_CONTROL_REFUSED'), KeyboardInterrupt('unit retirement debt')) == (KeyboardInterrupt('unit cancel'), KeyboardInterrupt('unit retirement debt'))
+E     
+E     At index 0 diff: RuntimeError('CLI_NATIVE_CONTROL_REFUSED') != KeyboardInterrupt('unit cancel')
+E     
+E     Full diff:
+E       (
+E     -     KeyboardInterrupt('unit cancel'),
+E     +     RuntimeError('CLI_NATIVE_CONTROL_REFUSED'),
+E           KeyboardInterrupt('unit retirement debt'),
+E       )
+_ test_run_failure_keeps_completed_measurement_and_original_error[True-postcheck] _
+tests/unit/scaffold/test_grok_private_tree_control.py:416: in test_run_failure_keeps_completed_measurement_and_original_error
+    assert grouped.value.exceptions == (original, debt)
+E   AssertionError: assert (RuntimeError('CLI_NATIVE_CONTROL_REFUSED'), KeyboardInterrupt('unit retirement debt')) == (RuntimeError('unit postcheck'), KeyboardInterrupt('unit retirement debt'))
+E     
+E     At index 0 diff: RuntimeError('CLI_NATIVE_CONTROL_REFUSED') != RuntimeError('unit postcheck')
+E     
+E     Full diff:
+E       (
+E     -     RuntimeError('unit postcheck'),
+E     +     RuntimeError('CLI_NATIVE_CONTROL_REFUSED'),
+E           KeyboardInterrupt('unit retirement debt'),
+E       )
+__ test_repeated_cleanup_cancellation_attempts_close_and_keeps_measured_fact ___
+tests/unit/scaffold/test_grok_private_tree_control.py:471: in test_repeated_cleanup_cancellation_attempts_close_and_keeps_measured_fact
+    assert caught.value.exceptions == (removal, close)
+E   assert (TypeError("test_repeated_cleanup_cancellation_attempts_close_and_keeps_measured_fact.<locals>.closing() got an unexpected keyword argument 'original'"), KeyboardInterrupt('remove cancellation'), KeyboardInterrupt('close cancellation')) == (KeyboardInterrupt('remove cancellation'), KeyboardInterrupt('close cancellation'))
+E     
+E     At index 0 diff: TypeError("test_repeated_cleanup_cancellation_attempts_close_and_keeps_measured_fact.<locals>.closing() got an unexpected keyword argument 'original'") != KeyboardInterrupt('remove cancellation')
+E     Left contains one more item: KeyboardInterrupt('close cancellation')
+E     
+E     Full diff:
+E       (
+E     +     TypeError("test_repeated_cleanup_cancellation_attempts_close_and_keeps_measured_fact.<locals>.closing() got an unexpected keyword argument 'original'"),
+E           KeyboardInterrupt('remove cancellation'),
+E           KeyboardInterrupt('close cancellation'),
+E       )
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_grok_private_tree_control.py::test_only_explicit_grok_selection_requests_its_payload
+FAILED tests/unit/scaffold/test_grok_private_tree_control.py::test_stage_postcheck_preserves_actual_digest_and_original_failure[False]
+FAILED tests/unit/scaffold/test_grok_private_tree_control.py::test_stage_postcheck_preserves_actual_digest_and_original_failure[True]
+FAILED tests/unit/scaffold/test_grok_private_tree_control.py::test_run_failure_keeps_completed_measurement_and_original_error[False-premeasure]
+FAILED tests/unit/scaffold/test_grok_private_tree_control.py::test_run_failure_keeps_completed_measurement_and_original_error[False-cancel]
+FAILED tests/unit/scaffold/test_grok_private_tree_control.py::test_run_failure_keeps_completed_measurement_and_original_error[False-postcheck]
+FAILED tests/unit/scaffold/test_grok_private_tree_control.py::test_run_failure_keeps_completed_measurement_and_original_error[True-premeasure]
+FAILED tests/unit/scaffold/test_grok_private_tree_control.py::test_run_failure_keeps_completed_measurement_and_original_error[True-cancel]
+FAILED tests/unit/scaffold/test_grok_private_tree_control.py::test_run_failure_keeps_completed_measurement_and_original_error[True-postcheck]
+FAILED tests/unit/scaffold/test_grok_private_tree_control.py::test_repeated_cleanup_cancellation_attempts_close_and_keeps_measured_fact
+10 failed, 23 passed in 3.02s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T15:50:17.541848+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 108116, "steps": {"snapshot": {"exit": 0, "seconds": 109.4, "tail": "{\"files\": 3071, \"directories\": 212, \"skipped\": 0}", "files": 3071, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 4.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 10, "passed": 23}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_grok_private_tree_control.py::test_only_explicit_grok_selection_requests_its_payload", "kind": "failed", "fingerprint": "3724cc2b812e5e097df84b7fbe99faf8a5cd3c0776ddb0c511952c525c934056", "lines": ["E   scripts.linux_gate.UsageError: P6 capability diagnostic requires B on test"]}, {"id": "tests/unit/scaffold/test_grok_private_tree_control.py::test_stage_postcheck_preserves_actual_digest_and_original_failure[False]", "kind": "failed", "fingerprint": "38a5dee77b03299799244500d19b88d8240fbbdd496adc0b321266df69cc787f", "lines": ["E   TypeError: test_stage_postcheck_preserves_actual_digest_and_original_failure.<locals>.closing() got an unexpected keyword argument 'original'"]}, {"id": "tests/unit/scaffold/test_grok_private_tree_control.py::test_stage_postcheck_preserves_actual_digest_and_original_failure[True]", "kind": "failed", "fingerprint": "9dc3b97fa1667857010f787124b63c59ac97f3b4d7e9c35b7ef3324855f17d0a", "lines": ["E   assert (TypeError(\"test_stage_postcheck_preserves_actual_digest_and_original_failure.<locals>.closing() got an unexpected keyword argument 'original'\"), TypeError(\"test_stage_postcheck_preserves_actual_digest_and_original_failure.<locals>.closing() got an unexpected keyword argument 'original'\"), KeyboardInterrupt('unit close debt')) == (RuntimeError('unit postcheck'), KeyboardInterrupt('unit ", "E", "E     At index 0 diff: TypeError(\"test_stage_postcheck_preserves_actual_digest_and_original_failure.<locals>.closing() got an unexpected keyword argument 'original'\") != RuntimeError('unit postcheck')", "E     Left contains one more item: KeyboardInterrupt('unit close debt')", "E", "E     Full diff:", "E       (", "E     -     RuntimeError('unit postcheck'),", "E     +     TypeError(\"test_stage_postcheck_preserves_actual_digest_and_original_failure.<locals>.closing() got an unexpected keyword argument 'original'\"),", "E     +     TypeError(\"test_stage_postcheck_preserves_actual_digest_and_original_failure.<locals>.closing() got an unexpected keyword argument 'original'\"),", "E           KeyboardInterrupt('unit close debt'),", "E       )"]}, {"id": "tests/unit/scaffold/test_grok_private_tree_control.py::test_run_failure_keeps_completed_measurement_and_original_error[False-premeasure]", "kind": "failed", "fingerprint": "550f5570d5453537f47d8e850bf11d630aa8f32580efe3fed18c545141b1503f", "lines": ["E   RuntimeError: CLI_NATIVE_CONTROL_REFUSED"]}, {"id": "tests/unit/scaffold/test_grok_private_tree_control.py::test_run_failure_keeps_completed_measurement_and_original_error[False-cancel]", "kind": "failed", "fingerprint": "550f5570d5453537f47d8e850bf11d630aa8f32580efe3fed18c545141b1503f", "lines": ["E   RuntimeError: CLI_NATIVE_CONTROL_REFUSED"]}, {"id": "tests/unit/scaffold/test_grok_private_tree_control.py::test_run_failure_keeps_completed_measurement_and_original_error[False-postcheck]", "kind": "failed", "fingerprint": "ac911f368ab20b4cb68ededd8aba5497e15d2bbbbfd8481c86e8f307f3891d47", "lines": ["E   AssertionError: assert RuntimeError('CLI_NATIVE_CONTROL_REFUSED') is RuntimeError('unit postcheck')", "E    +  where RuntimeError('CLI_NATIVE_CONTROL_REFUSED') = <ExceptionInfo RuntimeError('CLI_NATIVE_CONTROL_REFUSED') tblen=3>.value"]}, {"id": "tests/unit/scaffold/test_grok_private_tree_control.py::test_run_failure_keeps_completed_measurement_and_original_error[True-premeasure]", "kind": "failed", "fingerprint": "39ffa7e551794eee16431e5918786e2b647f41ac9d9c26d8d977b2ddfe40919a", "lines": ["E   AssertionError: assert (RuntimeError('CLI_NATIVE_CONTROL_REFUSED'), KeyboardInterrupt('unit retirement debt')) == (KeyboardInterrupt('unit cancel'), KeyboardInterrupt('unit retirement debt'))", "E", "E     At index 0 diff: RuntimeError('CLI_NATIVE_CONTROL_REFUSED') != KeyboardInterrupt('unit cancel')", "E", "E     Full diff:", "E       (", "E     -     KeyboardInterrupt('unit cancel'),", "E     +     RuntimeError('CLI_NATIVE_CONTROL_REFUSED'),", "E           KeyboardInterrupt('unit retirement debt'),", "E       )"]}, {"id": "tests/unit/scaffold/test_grok_private_tree_control.py::test_run_failure_keeps_completed_measurement_and_original_error[True-cancel]", "kind": "failed", "fingerprint": "39ffa7e551794eee16431e5918786e2b647f41ac9d9c26d8d977b2ddfe40919a", "lines": ["E   AssertionError: assert (RuntimeError('CLI_NATIVE_CONTROL_REFUSED'), KeyboardInterrupt('unit retirement debt')) == (KeyboardInterrupt('unit cancel'), KeyboardInterrupt('unit retirement debt'))", "E", "E     At index 0 diff: RuntimeError('CLI_NATIVE_CONTROL_REFUSED') != KeyboardInterrupt('unit cancel')", "E", "E     Full diff:", "E       (", "E     -     KeyboardInterrupt('unit cancel'),", "E     +     RuntimeError('CLI_NATIVE_CONTROL_REFUSED'),", "E           KeyboardInterrupt('unit retirement debt'),", "E       )"]}, {"id": "tests/unit/scaffold/test_grok_private_tree_control.py::test_run_failure_keeps_completed_measurement_and_original_error[True-postcheck]", "kind": "failed", "fingerprint": "5e6a78f78386a484c686539597624719c672aea9a891f8863b331f69988413b2", "lines": ["E   AssertionError: assert (RuntimeError('CLI_NATIVE_CONTROL_REFUSED'), KeyboardInterrupt('unit retirement debt')) == (RuntimeError('unit postcheck'), KeyboardInterrupt('unit retirement debt'))", "E", "E     At index 0 diff: RuntimeError('CLI_NATIVE_CONTROL_REFUSED') != RuntimeError('unit postcheck')", "E", "E     Full diff:", "E       (", "E     -     RuntimeError('unit postcheck'),", "E     +     RuntimeError('CLI_NATIVE_CONTROL_REFUSED'),", "E           KeyboardInterrupt('unit retirement debt'),", "E       )"]}, {"id": "tests/unit/scaffold/test_grok_private_tree_control.py::test_repeated_cleanup_cancellation_attempts_close_and_keeps_measured_fact", "kind": "failed", "fingerprint": "161c69a1f62d922be5f87c9b944b8f2c5b4d87a39c3491c445274e833a6e1243", "lines": ["E   assert (TypeError(\"test_repeated_cleanup_cancellation_attempts_close_and_keeps_measured_fact.<locals>.closing() got an unexpected keyword argument 'original'\"), KeyboardInterrupt('remove cancellation'), KeyboardInterrupt('close cancellation')) == (KeyboardInterrupt('remove cancellation'), KeyboardInterrupt('close cancellation'))", "E", "E     At index 0 diff: TypeError(\"test_repeated_cleanup_cancellation_attempts_close_and_keeps_measured_fact.<locals>.closing() got an unexpected keyword argument 'original'\") != KeyboardInterrupt('remove cancellation')", "E     Left contains one more item: KeyboardInterrupt('close cancellation')", "E", "E     Full diff:", "E       (", "E     +     TypeError(\"test_repeated_cleanup_cancellation_attempts_close_and_keeps_measured_fact.<locals>.closing() got an unexpected keyword argument 'original'\"),", "E           KeyboardInterrupt('remove cancellation'),", "E           KeyboardInterrupt('close cancellation'),", "E       )"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/scaffold/test_grok_private_tree_control.py::test_only_explicit_grok_selection_requests_its_payload
+  - failed: tests/unit/scaffold/test_grok_private_tree_control.py::test_stage_postcheck_preserves_actual_digest_and_original_failure[False]
+  - failed: tests/unit/scaffold/test_grok_private_tree_control.py::test_stage_postcheck_preserves_actual_digest_and_original_failure[True]
+  - failed: tests/unit/scaffold/test_grok_private_tree_control.py::test_run_failure_keeps_completed_measurement_and_original_error[False-premeasure]
+  - failed: tests/unit/scaffold/test_grok_private_tree_control.py::test_run_failure_keeps_completed_measurement_and_original_error[False-cancel]
+  - failed: tests/unit/scaffold/test_grok_private_tree_control.py::test_run_failure_keeps_completed_measurement_and_original_error[False-postcheck]
+  - failed: tests/unit/scaffold/test_grok_private_tree_control.py::test_run_failure_keeps_completed_measurement_and_original_error[True-premeasure]
+  - failed: tests/unit/scaffold/test_grok_private_tree_control.py::test_run_failure_keeps_completed_measurement_and_original_error[True-cancel]
+  - failed: tests/unit/scaffold/test_grok_private_tree_control.py::test_run_failure_keeps_completed_measurement_and_original_error[True-postcheck]
+  - failed: tests/unit/scaffold/test_grok_private_tree_control.py::test_repeated_cleanup_cancellation_attempts_close_and_keeps_measured_fact
+RED DIAG-P8-GROK-PRIVATE-CC893-XB: pytest-B: 11 finding(s)

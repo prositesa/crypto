@@ -1,0 +1,36 @@
+{
+  "status": "DRAFT_STATIC_PASS_NOT_APPLIED_NOT_QUALIFIED",
+  "source_patch_sha256": "843561132f927fa08e8224fab68dd88fd393a59903da1a9a3182f6f6e4f24534",
+  "manifest_sha256": "cc25a2917dda01296219876992adf85993959ab9755f08cb8366fe8313e67f4e",
+  "compile": "PASS_5",
+  "ruff": "PASS_5",
+  "format": "PASS_5",
+  "normal_import_mypy": "PASS_5_NO_INCREMENTAL",
+  "first_RED_preserved": [
+    "strict-normal-draft.stdout.txt",
+    "strict-normal-draft-final.stdout.txt"
+  ],
+  "first_RED_cause": "incomplete projection deploy dependency followed by stale incremental namespace result; exact real helper bytes present; no-incremental full dependency check PASS",
+  "helper_sha256": "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1",
+  "cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\pt-tmp\\final-v2-p7-port-5e4618\\.mypy_cache",
+  "all_final_projected_hashes_match_manifest": true,
+  "all_original_worktree_input_hashes_unchanged": true,
+  "reports": {
+    "apply-check.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "apply-check.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "format-check.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "format-check.stdout.txt": "f114d83b30c5c657ee43a847a45bafccaea255d82673feb87c26d252c61e29c1",
+    "format-draft.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "format-draft.stdout.txt": "b1d6f78c9224b9883374a6a0c44483c647a44864497ae71408d46f93f768df82",
+    "ruff.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ruff.stdout.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "strict-normal-draft-final.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "strict-normal-draft-final.stdout.txt": "447f1ee908e133dc1ce22a9759cecc848bff58445b5e003090609f5123cb1d55",
+    "strict-normal-draft.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "strict-normal-draft.stdout.txt": "be98cfb42ab31a55e2dc3a2da68c60f6f2fb114c636dde90266f776cb7e995ea",
+    "strict-normal-noincremental.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "strict-normal-noincremental.stdout.txt": "718df785efbbd4b57e63b5f64aff2c5b5592e433447681f759b307f97a3ec96a"
+  },
+  "runtime": "UNRUN",
+  "actual_applied_source_acceptance": false
+}

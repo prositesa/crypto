@@ -31,6 +31,8 @@ _MIGRATIONS: Final = {
         (3, "0003_risk_publication.sql"),
         (4, "0004_dispatch_order_guards.sql"),
         (5, "0005_order_machine.sql"),
+        (6, "0006_lab.sql"),
+        (7, "0007_learn.sql"),
     ),
     "paper.db": ((2, "0002_paper.sql"),),
     "market.db": ((5, "0005_market.sql"),),

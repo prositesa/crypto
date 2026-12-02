@@ -1,0 +1,54 @@
+line-too-long: Line too long (102 > 100)
+   --> src\trader_harness\supervisor\invocation.py:539:101
+    |
+537 |         if errors:
+538 |             self._close_error = (
+539 |                 errors[0] if len(errors) == 1 else BaseExceptionGroup("invocation retirement", errors)
+    |                                                                                                     ^^
+540 |             )
+541 |             raise self._close_error
+    |
+
+complex-structure: `_join_close` is too complex (14 > 12)
+   --> src\trader_harness\supervisor\invocation.py:543:15
+    |
+541 |             raise self._close_error
+542 |
+543 |     async def _join_close(self, closing: asyncio.Task[None]) -> None:
+    |               ^^^^^^^^^^^
+544 |         cancelled: asyncio.CancelledError | None = None
+545 |         while not closing.done():
+    |
+
+too-many-branches: Too many branches (13 > 12)
+   --> src\trader_harness\supervisor\invocation.py:543:15
+    |
+541 |             raise self._close_error
+542 |
+543 |     async def _join_close(self, closing: asyncio.Task[None]) -> None:
+    |               ^^^^^^^^^^^
+544 |         cancelled: asyncio.CancelledError | None = None
+545 |         while not closing.done():
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\brain\test_invocation_session.py:443:101
+    |
+442 | @pytest.mark.parametrize("failed", [False, True])
+443 | def test_completed_receive_result_or_error_is_retained_without_skipping_work(*, failed: bool) -> None:
+    |                                                                                                     ^^
+444 |     async def run() -> None:
+445 |         receiver = session()
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\brain\test_invocation_session.py:446:101
+    |
+444 |     async def run() -> None:
+445 |         receiver = session()
+446 |         frame = LinkFrame(LinkVerb.CALL_CANCEL, CallCancel(request_id=invocation().request.request_id))
+    |                                                                                                     ^^^
+447 |         original, cause = ValueError("unit receive failure"), RuntimeError("unit cause")
+    |
+
+Found 5 errors.

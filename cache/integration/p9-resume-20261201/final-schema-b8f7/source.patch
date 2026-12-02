@@ -1,0 +1,197 @@
+diff --git a/src/trader_domain/brain_specs.py b/src/trader_domain/brain_specs.py
+index d8dba24b9b..263229c4ce 100644
+--- a/src/trader_domain/brain_specs.py
++++ b/src/trader_domain/brain_specs.py
+@@ -65,7 +65,7 @@ BIN_ROOT: Final = "/data/bin"
+ """Brain plan 3.1: the pinned official CLIs live under ``/data/bin/<id>/<version>/``."""
+ BIN_DIR_TEMPLATE: Final = "/data/bin/{provider}/{version}/bin"
+ """The directory of a pinned CLI's executables; also the first entry of the child's PATH."""
+-DECIDERS_PROFILE_SHA256: Final = "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58"
++DECIDERS_PROFILE_SHA256: Final = "4247de082cebed51588f1a4b3b56d7f93d941e92f0b75e14deaf0a13a047fab8"
+ """AMENDMENT 6: literal byte pin of attestd/data/deciders.toml, checked by boundary tests.
+ 
+ This is static provenance, never a release signature or an accepted CLI tree hash.
+diff --git a/src/trader_safebox/attestd/data/deciders.toml b/src/trader_safebox/attestd/data/deciders.toml
+index 9438e478a0..a26eb4c340 100644
+--- a/src/trader_safebox/attestd/data/deciders.toml
++++ b/src/trader_safebox/attestd/data/deciders.toml
+@@ -114,7 +114,7 @@ BEAR = ["brain.advisor.v1"]
+ BULL = ["brain.advisor.v1"]
+ CODE_REVIEW = []
+ DRILL_CONSENT = []
+-FINAL = ["brain.decision.v1"]
++FINAL = ["brain.decision.v1", "review.v2", "brain.decision.v2"]
+ FORECASTER = ["brain.forecast.v1"]
+ PROBE = ["brain.canary.v1"]
+ RISK = ["brain.advisor.v1"]
+diff --git a/src/trader_safebox/attestd/spawn_profile.py b/src/trader_safebox/attestd/spawn_profile.py
+index 534c834053..b4b6fa2669 100644
+--- a/src/trader_safebox/attestd/spawn_profile.py
++++ b/src/trader_safebox/attestd/spawn_profile.py
+@@ -53,7 +53,7 @@ _PLACEHOLDER: Final = re.compile(r"\{[a-z][a-z0-9_]*\}")
+ _LABEL: Final = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+ _HOST: Final = re.compile(rf"{_LABEL}(?:\.{_LABEL})+")
+ _MODE: Final = re.compile(r"0[0-7]{3}")
+-SCHEMA_ID: Final = re.compile(r"brain\.[a-z][a-z0-9_]{0,62}\.v[1-9][0-9]{0,3}")
++SCHEMA_ID: Final = re.compile(r"(?:brain\.[a-z][a-z0-9_]{0,62}\.v[1-9][0-9]{0,3}|review\.v2)")
+ _PATH_PART: Final = re.compile(r"[A-Za-z0-9._-]{1,128}")
+ # Brain C23 and AMEND6: preserve the provider order; brn uid is the ai uid plus30.
+ _UIDS: Final = MappingProxyType(
+diff --git a/src/trader_safebox/data/MANIFEST.toml b/src/trader_safebox/data/MANIFEST.toml
+index 122f55adfb..8ab129c939 100644
+--- a/src/trader_safebox/data/MANIFEST.toml
++++ b/src/trader_safebox/data/MANIFEST.toml
+@@ -682,7 +682,7 @@ sha256 = "bce6f61c0967febf1974f8e4ae99c1527a3caf5b7e07ac969c447433ef3c7def"
+ [[file]]
+ path = "src/trader_safebox/attestd/spawn_profile.py"
+ kind = "FILE"
+-sha256 = "0f472e3162eff78fa70d416bd4bf98d8d71beb231773a44ac394b61d8a45e956"
++sha256 = "4a6e09c923c89c674c1a096f53898a980e5ae6ccafcc5d8711df338a156e03f5"
+ 
+ 
+ [[file]]
+@@ -694,7 +694,7 @@ sha256 = "6c23a62a0bbc33c8d15d4b6e507c6aa0df6b8827cded12f50a17fa65281ae03a"
+ [[file]]
+ path = "src/trader_safebox/attestd/data/deciders.toml"
+ kind = "FILE"
+-sha256 = "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58"
++sha256 = "4247de082cebed51588f1a4b3b56d7f93d941e92f0b75e14deaf0a13a047fab8"
+ 
+ 
+ [[file]]
+@@ -712,7 +712,7 @@ sha256 = "34dd198ea5c1c91bfa166c29090c719a579c37f943ef9d793675216046f5fab0"
+ [[file]]
+ path = "tests/safebox/attestd/test_spawn_profile.py"
+ kind = "FILE"
+-sha256 = "3d5e2f97bef884f1e77bdcc9beeb5ba34ff768e9781d47af879d283f0c6d5d94"
++sha256 = "8003d64e11e728f1f9d2e38c252389c7aee03ee7e990bcf7718eb13582a04d3c"
+ 
+ 
+ [[file]]
+@@ -1953,4 +1953,10 @@ sha256 = "0532490053ee9d08e4d35dc00f94f3437456255a389497ffbcd2445d9e2d8dec"
+ [[file]]
+ path = "tests/safebox/attestd/test_final_v2_schema_admission.py"
+ kind = "FILE"
+-sha256 = "ab667210453a9b8407f4ee99e3b09765af704a8501d9dcc19736d5d1f44707ba"
++sha256 = "3c35409a8c812bdf7c3f699eed6fa548e9e442846f017b962bfefc2d9cd99223"
++
++
++[[file]]
++path = "tests/safebox/attestd/test_review_schema_admission.py"
++kind = "FILE"
++sha256 = "1f15f31314cbec035d9b3f3e6c890c1d83f7d6df3276e793766973051fc3cdb6"
+diff --git a/tests/safebox/attestd/test_final_v2_schema_admission.py b/tests/safebox/attestd/test_final_v2_schema_admission.py
+index dbc35e38a1..187c52b2ce 100644
+--- a/tests/safebox/attestd/test_final_v2_schema_admission.py
++++ b/tests/safebox/attestd/test_final_v2_schema_admission.py
+@@ -38,7 +38,9 @@ def test_decision_v2_stays_final_only(kind: wire.CallKind | RunKind) -> None:
+     request = replace(
+         with_schema(schema_id, schema_bytes(schema_id).decode("ascii")),
+         kind=kind,
+-        role="FINAL" if kind is RunKind.PROBE else kind.value,
++        role=(
++            "FINAL" if kind is RunKind.PROBE else "BULL" if kind is RunKind.ADVISOR else kind.value
++        ),
+     )
+     decoded = decode_call(encode_call(request))
+     with pytest.raises(ProtocolError, match="not listed"):
+diff --git a/tests/safebox/attestd/test_review_schema_admission.py b/tests/safebox/attestd/test_review_schema_admission.py
+new file mode 100644
+index 0000000000..6413e8c880
+--- /dev/null
++++ b/tests/safebox/attestd/test_review_schema_admission.py
+@@ -0,0 +1,55 @@
++"""Review schema admission uses the shipped FINAL table and strict external call decoder."""
++
++import json
++from dataclasses import replace
++
++import pytest
++
++from tests.safebox.attestd.test_protocol import schema_table, with_schema
++from trader_domain.brain_outputs import schema_bytes
++from trader_safebox import wire
++from trader_safebox.attestd.protocol import ProtocolError, bind_call, decode_call, encode_call
++from trader_safebox.attestd.spawn_profile import RunKind
++
++
++def test_review_schema_reaches_final_binding_with_original_schema_bytes() -> None:
++    schema = schema_bytes("review.v2").decode("ascii")
++    request = with_schema("review.v2", schema)
++    decoded = decode_call(encode_call(request))
++    bound = bind_call(decoded, peer_uid=1133, profiles=schema_table())
++    assert bound.request.kind is wire.CallKind.FINAL
++    assert bound.request.body.schema_id == "review.v2"
++    assert bound.request.body.schema_json == schema
++
++
++@pytest.mark.parametrize("schema_id", ["review.v1", "review.v3"])
++def test_other_review_versions_are_refused_at_external_decode(schema_id: str) -> None:
++    raw = json.loads(
++        encode_call(with_schema("review.v2", schema_bytes("review.v2").decode("ascii")))
++    )
++    raw["body"]["schema_id"] = schema_id
++    with pytest.raises(ProtocolError, match="schema id"):
++        decode_call(json.dumps(raw).encode("ascii"))
++
++
++@pytest.mark.parametrize(
++    "kind",
++    [
++        RunKind.FORECASTER,
++        RunKind.ADVISOR,
++        wire.CallKind.RISK,
++        wire.CallKind.BULL,
++        wire.CallKind.BEAR,
++        RunKind.PROBE,
++    ],
++)
++def test_review_schema_is_not_admitted_for_other_roles_or_probe(
++    kind: wire.CallKind | RunKind,
++) -> None:
++    role = "FINAL" if kind is RunKind.PROBE else "BULL" if kind is RunKind.ADVISOR else kind.value
++    request = replace(
++        with_schema("review.v2", schema_bytes("review.v2").decode("ascii")), kind=kind, role=role
++    )
++    decoded = decode_call(encode_call(request))
++    with pytest.raises(ProtocolError, match="not listed"):
++        bind_call(decoded, peer_uid=1133, profiles=schema_table())
+diff --git a/tests/safebox/attestd/test_spawn_profile.py b/tests/safebox/attestd/test_spawn_profile.py
+index 119b867f53..aa7a1568e5 100644
+--- a/tests/safebox/attestd/test_spawn_profile.py
++++ b/tests/safebox/attestd/test_spawn_profile.py
+@@ -460,7 +460,7 @@ CLAUDE_KIND = b'"auth", "login"], kind = "PASTE_CODE"'
+ CLAUDE_HOSTS = b'url_hosts = ["claude.ai", "claude.com"]'
+ CLAUDE_LOGOUT = b'logout = {argv = ["auth", "logout"]}'
+ AGY_PROMPT = b"Please visit the URL to log in:', "
+-FINAL_IDS = b'FINAL = ["brain.decision.v1"]'
++FINAL_IDS = b'FINAL = ["brain.decision.v1", "review.v2", "brain.decision.v2"]'
+ 
+ 
+ @pytest.mark.parametrize(
+@@ -538,7 +538,11 @@ def test_the_schema_table_lists_every_kind_and_only_known_b2_ids() -> None:
+     assert rows["ARMING"] == rows["DRILL_CONSENT"] == rows["CODE_REVIEW"] == ()
+     known = {schema.value for schema in OutputSchemaId} | {"brain.canary.v1"}
+     assert {schema for ids in rows.values() for schema in ids} <= known
+-    assert rows["FINAL"] == (OutputSchemaId.DECISION.value,)
++    assert rows["FINAL"] == (
++        OutputSchemaId.DECISION.value,
++        OutputSchemaId.MANAGEMENT_REVIEW.value,
++        OutputSchemaId.ORDER_DECISION.value,
++    )
+     for kind in ("RISK", "BULL", "BEAR", "ADVISOR"):
+         assert rows[kind] == (OutputSchemaId.ADVISOR.value,)
+     assert rows["FORECASTER"] == (OutputSchemaId.FORECAST.value,)
+diff --git a/tests/unit/brain/test_specs.py b/tests/unit/brain/test_specs.py
+index 1349040fa3..b0042b420d 100644
+--- a/tests/unit/brain/test_specs.py
++++ b/tests/unit/brain/test_specs.py
+@@ -512,7 +512,7 @@ def _subset_bytes(subset: dict[str, object]) -> bytes:
+ 
+ def test_the_authoritative_decider_profile_bytes_are_pinned() -> None:
+     assert DECIDERS_PROFILE_SHA256 == (
+-        "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58"
++        "4247de082cebed51588f1a4b3b56d7f93d941e92f0b75e14deaf0a13a047fab8"
+     )
+     assert hashlib.sha256(DECIDERS_DATA.read_bytes()).hexdigest() == DECIDERS_PROFILE_SHA256
+ 

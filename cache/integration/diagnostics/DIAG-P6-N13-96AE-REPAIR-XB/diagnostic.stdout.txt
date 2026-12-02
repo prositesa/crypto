@@ -1,0 +1,52 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_native_venue_stream.py tests/safebox/gate/test_verbs.py::test_scoped_write_status_binds_the_journal_key_and_preserves_legacy tests/unit/service/test_lost_primary_native.py::test_account_recovery_keeps_distinct_venue_order_when_client_id_is_reused[scoped-transition] tests/safebox/gate/test_journal.py::test_scoped_status_is_unknown_if_original_sent_body_file_disappears tests/unit/scaffold/test_p6_image_owner_observer.py
+...............F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_lost_primary_native.py::test_account_recovery_keeps_distinct_venue_order_when_client_id_is_reused[scoped-transition]", "kind": "failed", "fingerprint": "c8a289da46bc070a8c4cdf088850121e6eb8564d288a7c321d72b5864f8fbb96", "lines": ["E   trader.store.repos.order_machine.OrderMachineError: ORDER_MACHINE_ORIGINAL_TRANSACTION_REQUIRED"]}
+...............                                          [100%]
+=================================== FAILURES ===================================
+_ test_account_recovery_keeps_distinct_venue_order_when_client_id_is_reused[scoped-transition] _
+tests/unit/service/test_lost_primary_native.py:376: in test_account_recovery_keeps_distinct_venue_order_when_client_id_is_reused
+    ).inventory(book, account, digest)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/recon_runtime.py:189: in inventory
+    result = self._owner.call(
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/recon_runtime.py:190: in <lambda>
+    lambda writer: self._inventory_pending(writer, book, venue_id, expected_financial),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/recon_runtime.py:287: in _inventory_pending
+    _native, _baseline, order = self._machine._stored_history(writer, dispatch.key)  # noqa: SLF001 -- Existing atomic native Writer/history operation.
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/order_machine.py:1009: in _stored_history
+    self._native_writer(writer)
+src/trader/store/repos/order_machine.py:730: in _native_writer
+    raise OrderMachineError("ORDER_MACHINE_ORIGINAL_TRANSACTION_REQUIRED")
+E   trader.store.repos.order_machine.OrderMachineError: ORDER_MACHINE_ORIGINAL_TRANSACTION_REQUIRED
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_lost_primary_native.py::test_account_recovery_keeps_distinct_venue_order_when_client_id_is_reused[scoped-transition]
+1 failed, 30 passed in 17.66s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T16:08:54.536543+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 251240, "steps": {"snapshot": {"exit": 0, "seconds": 94.1, "tail": "{\"files\": 3105, \"directories\": 212, \"skipped\": 0}", "files": 3105, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 21.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 30}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_lost_primary_native.py::test_account_recovery_keeps_distinct_venue_order_when_client_id_is_reused[scoped-transition]", "kind": "failed", "fingerprint": "c8a289da46bc070a8c4cdf088850121e6eb8564d288a7c321d72b5864f8fbb96", "lines": ["E   trader.store.repos.order_machine.OrderMachineError: ORDER_MACHINE_ORIGINAL_TRANSACTION_REQUIRED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_lost_primary_native.py::test_account_recovery_keeps_distinct_venue_order_when_client_id_is_reused[scoped-transition]
+RED DIAG-P6-N13-96AE-REPAIR-XB: pytest-B: 2 finding(s)

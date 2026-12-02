@@ -20,7 +20,7 @@ from typing import Any
 
 BOUND = Path(__file__).resolve().parents[3] / "src" / "trader_safebox" / "data" / "allowlist"
 BOUND_FILE = BOUND / "kraken.json"
-PINNED_SHA256 = "e5b588ce063db64ee41f7f237e53f7e22cfe799cd5100d3982eb597830eda511"
+PINNED_SHA256 = "4292219cf744ab67fd223fd20037f5a60b2b7c9bbde7f37fcb13f2b7ad5d4277"
 PROSE = ("why", "weight_source")
 
 
@@ -1048,6 +1048,30 @@ PINNED: dict[str, Any] = {
             "minter": "ANY",
             "pool": "AUTH",
             "weight": None,
+            "weight_without_symbol": None,
+            "body": "DEFAULT",
+            "params": None,
+            "headers": {},
+            "rules": [],
+            "protect_forms": [],
+        },
+        {
+            "id": "KR-R-POSITION-EVENTS",
+            "kind": "READ",
+            "method": "GET",
+            "segments": [
+                "KRAKEN_PF",
+            ],
+            "path": "/api/history/v3/positions",
+            "families": [
+                "CRYPTO_PERPETUAL",
+            ],
+            "slot": "MAIN",
+            "licensed": True,
+            "enabled": True,
+            "minter": "ANY",
+            "pool": "HISTORY",
+            "weight": 1,
             "weight_without_symbol": None,
             "body": "DEFAULT",
             "params": None,

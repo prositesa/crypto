@@ -415,11 +415,13 @@ def initial_inputs(tmp_path: Path) -> Iterator[InitialInputs]:
 
 
 @asynccontextmanager
-async def actual_initial_case(  # noqa: PLR0912, PLR0915 -- Keep original close-error identity and unconditional physical cleanup in one genuine lifecycle.
+async def actual_initial_case(  # noqa: C901, PLR0912, PLR0915 -- Keep original close-error identity and unconditional physical cleanup in one genuine lifecycle.
     initial_inputs: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
     *,
     expected_retained_saved: PaperSaved | None = None,
+    peer_emitting: list[bool] | None = None,
+    keep_peer_live: bool = False,
 ) -> AsyncIterator[InitialCase]:
     rig, streams, settings, store = initial_inputs
     exchange_peer.serve_rest(rig)
@@ -452,7 +454,7 @@ async def actual_initial_case(  # noqa: PLR0912, PLR0915 -- Keep original close-
         ),
     )
     original_frame = exchange_peer.synthetic_frame
-    emitting = [True]
+    emitting = [True] if peer_emitting is None else peer_emitting
     quiet_public_data = [False]
 
     def period_frame(name: str, now_ms: int, counter: int) -> str | None:
@@ -530,17 +532,27 @@ async def actual_initial_case(  # noqa: PLR0912, PLR0915 -- Keep original close-
                     financial_policy=financial.policy,
                     financial_source=financial,
                 )
-                with (
-                    _quiesce_peer_at_original_bootstrap(
-                        emitting, bootstrap_entered, response_gate
-                    ) as (cuts, entered),
-                    original_bootstrap._resume_peer_at_fresh_restore(emitting, source),
-                    observe_original_setup_failure(),
-                ):
-                    owner = await _start_with_original_peer_drain(
-                        runtime, entered, response_gate, source
-                    )
-                assert len(cuts) == 1
+                cuts = None
+                if keep_peer_live:
+                    # This consumer needs current observations during startup; the
+                    # quiet-path drain explicitly waits for a peer that has stopped.
+                    with observe_original_setup_failure():
+                        from tests.unit.service.test_paper_runtime import _started  # noqa: PLC0415 -- Original owner fixture.
+
+                        owner = await _started(runtime)
+                        assert await runtime.start() is owner
+                else:
+                    with (
+                        _quiesce_peer_at_original_bootstrap(
+                            emitting, bootstrap_entered, response_gate
+                        ) as (cuts, entered),
+                        original_bootstrap._resume_peer_at_fresh_restore(emitting, source),
+                        observe_original_setup_failure(),
+                    ):
+                        owner = await _start_with_original_peer_drain(
+                            runtime, entered, response_gate, source
+                        )
+                    assert len(cuts) == 1
                 assert type(owner) is NativePaperRiskRepository
                 paper = runtime._paper
                 assert type(paper) is PaperRepository
@@ -555,7 +567,9 @@ async def actual_initial_case(  # noqa: PLR0912, PLR0915 -- Keep original close-
                 )
                 # Expected bytes are comparison DATA, never startup authority.
                 assert (
-                    expected_retained_saved is not None or saved.transition.utc_ns == cuts[0].utc_ns
+                    expected_retained_saved is not None
+                    or cuts is None
+                    or saved.transition.utc_ns == cuts[0].utc_ns
                 )
                 assert (
                     expected_retained_saved is None or type(expected_retained_saved) is PaperSaved

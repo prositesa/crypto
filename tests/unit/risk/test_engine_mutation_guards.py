@@ -74,6 +74,7 @@ def _case(cap: str, request: Decimal) -> FamilyCase:
         policy.guard.venues[VenueId.BINANCE],
         headroom_daily_usd=D("1.3174") if cap == "daily" else D(100),
         headroom_drawdown_usd=D("1.3174") if cap == "drawdown" else D(100),
+        headroom_total_usd=D("1.3174") if cap == "total" else D(100),
         headroom_fast_usd=D("1.3174") if cap == "fast-venue" else D(100),
     )
     snapshot = replace(
@@ -116,7 +117,7 @@ def _resealed_quantity(case: FamilyCase, answer: GateAnswer, quantity: Fraction)
 
 @pytest.mark.parametrize("cap", CAPS)
 @pytest.mark.parametrize("request_notional", [D(98), D("98.1")])
-def test_each_guard_headroom_isolated_at_its_exact_cash_boundary(
+def test_guard_headrooms_follow_venue_scope_at_the_exact_cash_boundary(
     cap: str, request_notional: Decimal
 ) -> None:
     case = _case(cap, request_notional)
@@ -127,6 +128,14 @@ def test_each_guard_headroom_isolated_at_its_exact_cash_boundary(
     assert Fraction(2) * UNIT_W < Fraction(100) * FACTOR
     answer = evaluate(*case)
     assert answer.approval is not None, answer.verdict.reason_codes
+    if cap == "fast-total":
+        # The engine uses this venue's fast headroom; another-venue aggregate
+        # cannot bind it. The generic kernel still tests both inputs below.
+        assert answer.approval.quantity == request_notional / D(100)
+        assert answer.verdict.decision is VerdictDecision.APPROVED
+        assert answer.verdict.binding_constraint is None
+        assert verify_approval(*case, answer)
+        return
     assert answer.approval.quantity == D(".980")
     assert answer.approval.target_leverage == 1
     assert answer.verdict.decision is (

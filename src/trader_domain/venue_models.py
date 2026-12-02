@@ -6,6 +6,7 @@ facts; the later dispatcher projects an existing approval into the existing gate
 envelope. No model signs, classifies a response, reads a clock or invents a price.
 """
 
+import asyncio
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from enum import StrEnum
@@ -23,6 +24,7 @@ from pydantic import (
     model_validator,
 )
 
+from trader_domain.clock_service import OwnedExchangeObservation
 from trader_domain.contract_family import (
     ContractFamily,
     ContractVenue,
@@ -34,6 +36,7 @@ from trader_domain.exchange_models import (
     ApiTradingStatus,
     MarginType,
     OrderStatus,
+    PositionSide,
 )
 from trader_domain.exchange_models import (
     OrderKind as OrderStore,
@@ -106,6 +109,7 @@ __all__ = (
     "VenueIncome",
     "VenueOrder",
     "VenuePosition",
+    "VenueReadClockReceipt",
     "VenueResult",
     "VenueScope",
     "WorkingType",
@@ -442,6 +446,11 @@ class VenueAlgo(_ScopedInstrument):
     close_position: StrictBool | None
     update_time_ms: NativeTime | None
     ownership: Ownership
+    price_protect: StrictBool | None = Field(default=None, exclude_if=lambda value: value is None)
+    position_side: PositionSide | None = Field(default=None, exclude_if=lambda value: value is None)
+    empty_child_id_observed: StrictBool | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class VenueFill(_ScopedInstrument):
@@ -702,6 +711,42 @@ def _copy_snapshot(value: object) -> object:
 
 
 @dataclass(frozen=True, slots=True)
+class VenueReadClockReceipt:
+    """The original gate request/outcome and its optional Core receipt clock point."""
+
+    request_id: str
+    venue: VenueId
+    segment: str
+    read_id: str
+    params: tuple[tuple[str, str], ...]
+    outcome: GateOutcome
+    observation: OwnedExchangeObservation | None
+    deadline_mono_ns: int
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.request_id) is not str
+            or not self.request_id
+            or type(self.venue) is not VenueId
+            or type(self.segment) is not str
+            or type(self.read_id) is not str
+            or type(self.params) is not tuple
+            or type(self.outcome) is not GateOutcome
+            or self.outcome.request_id != self.request_id
+            or type(self.deadline_mono_ns) is not int
+            or self.deadline_mono_ns <= 0
+            or (
+                self.observation is not None
+                and (
+                    type(self.observation) is not OwnedExchangeObservation
+                    or self.observation.source is not self.venue
+                )
+            )
+        ):
+            raise ValueError("VENUE_READ_CLOCK_RECEIPT_INVALID")
+
+
+@dataclass(frozen=True, slots=True)
 class VenueResult[T]:
     """An adapter-owned outcome and optional immutable facts, never a second classifier.
 
@@ -718,9 +763,16 @@ class VenueResult[T]:
     liquidation_status: Annotated[LiquidationStatus | None, Field(exclude=True)] = field(
         default=None, kw_only=True
     )
+    clock_receipts: Annotated[tuple[VenueReadClockReceipt, ...], Field(exclude=True)] = field(
+        default=(), kw_only=True, compare=False
+    )
 
     def __post_init__(self) -> None:
         outcome = _copy_outcome(self.outcome)
+        if type(self.clock_receipts) is not tuple or any(
+            type(item) is not VenueReadClockReceipt for item in self.clock_receipts
+        ):
+            raise TypeError("native read clock receipts required")
         if not outcome.data_trustworthy and self.snapshot is not None:
             raise ValueError("only an ACCEPTED outcome may carry a snapshot")
         if self.native_code is not None and type(self.native_code) not in {int, str}:
@@ -754,3 +806,11 @@ class VenueResult[T]:
         if isinstance(self.outcome, ClassifiedWriteOutcome):
             return self.outcome.reason_code
         return None
+
+
+class CompletedPositionReadCancelled(asyncio.CancelledError):
+    """The original position read completed before its caller was cancelled."""
+
+    def __init__(self, result: VenueResult[tuple[VenuePosition, ...]]) -> None:
+        super().__init__("POSITION_READ_CANCELLED_AFTER_REPLY")
+        self.result = result

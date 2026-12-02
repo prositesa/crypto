@@ -164,6 +164,7 @@ def test_real_production_factory_same_owner_order_and_all_owners_released_even_o
     path = status_files / "status" / "status-current.sock"
     original_start, original_close = service.runtime.start, service.runtime.close
     order: list[str] = []
+    retained: list[RuntimeError] = []
 
     async def start() -> None:
         assert path.is_socket()
@@ -184,8 +185,11 @@ def test_real_production_factory_same_owner_order_and_all_owners_released_even_o
         if swap:
             path.unlink()
             path.write_bytes(b"FOREIGN-REPLACEMENT")
-            with pytest.raises(RuntimeError):
+            with pytest.raises(
+                RuntimeError, match="STATUS_CURRENT_LISTENER_UNAVAILABLE"
+            ) as refused:
                 await service.close()
+            retained.append(refused.value)
             assert path.read_bytes() == b"FOREIGN-REPLACEMENT"
         else:
             await service.close()
@@ -195,5 +199,12 @@ def test_real_production_factory_same_owner_order_and_all_owners_released_even_o
     try:
         asyncio.run(run())
     finally:
-        asyncio.run(service.close())
+        if not retained:
+            asyncio.run(service.close())
+        else:
+            with pytest.raises(
+                RuntimeError, match="STATUS_CURRENT_LISTENER_UNAVAILABLE"
+            ) as repeated:
+                asyncio.run(service.close())
+            assert repeated.value is retained[0]
     _released(settings, clock)

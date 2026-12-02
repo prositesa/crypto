@@ -13,7 +13,7 @@ import asyncio
 import inspect
 import sys
 import textwrap
-from contextlib import asynccontextmanager, contextmanager
+from contextlib import asynccontextmanager, contextmanager, nullcontext
 from dataclasses import dataclass, field
 from threading import Event
 from types import CodeType
@@ -82,6 +82,7 @@ async def _genuine_query(
     monkeypatch: pytest.MonkeyPatch,
     *,
     open_stage: bool = True,
+    defer_zero_fill_ack: bool = False,
 ) -> AsyncIterator[_GenuineQuery]:
     async with (
         read_cases._active_case(initial_inputs, monkeypatch) as active,
@@ -89,12 +90,27 @@ async def _genuine_query(
         system_cases._live_setting_peer(actual),
     ):
         await primary_cases._prepare_original_primary_for_source_error(actual)
-        report, _primary_deadline = await primary_cases._submit_primary_after_setting_as_production(
-            actual
+        injection = (
+            primary_cases._defer_zero_fill_primary_query(monkeypatch)
+            if defer_zero_fill_ack
+            else nullcontext()
         )
+        with injection:
+            (
+                report,
+                _primary_deadline,
+            ) = await primary_cases._submit_primary_after_setting_as_production(actual)
         assert report.status is ExecStatus.RECORDED, (report.status, report.code)
         assert report.order_state is OrderState.ACKED
         key = DispatchKey(actual.original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+        if defer_zero_fill_ack:
+            debts = await actual.records.pending_primary_effects(deadline_ns=_primary_deadline)
+            assert any(
+                debt.dispatch_key == key
+                and any(effect.kind is EffectKind.VERIFY_ORDER for effect in debt.effects)
+                for debt in debts
+            ), "the deferred original ACK debt must survive the completed PRIMARY"
+            assert not active.case.owner._works
         receiver = source_module.NativePaperPrimaryReceiver(active.case.runtime)
         # This independent READ lifecycle starts after the completed PRIMARY request.
         # One functional deadline covers open, every query and finish without renewal.
@@ -223,7 +239,7 @@ def test_genuine_query_failure_uses_actual_rollback_or_committed_receipt(  # noq
     type DebtRows = tuple[tuple[native_paper.PaperPrimaryEffectDebt, OutboxEvent], ...]
 
     async def scenario() -> None:  # noqa: PLR0915 -- Keep original cause/receipt/census and one real lifecycle together.
-        async with _genuine_query(initial_inputs, monkeypatch) as query:
+        async with _genuine_query(initial_inputs, monkeypatch, defer_zero_fill_ack=True) as query:
             case, key, deadline = query.case, query.key, query.deadline_ns
 
             def read_pre_query(writer: WriterConnection) -> tuple[DebtRows, bytes, int]:
@@ -560,7 +576,7 @@ def test_genuine_final_census_preserves_unknown_reservation_math_and_actual_debt
     initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
 
     async def scenario() -> None:
-        async with _genuine_query(initial_inputs, monkeypatch) as query:
+        async with _genuine_query(initial_inputs, monkeypatch, defer_zero_fill_ack=True) as query:
             case = query.case
             before = await physical_census(case)
             machine = case.owner.machine_snapshot()

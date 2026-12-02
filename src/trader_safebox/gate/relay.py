@@ -24,12 +24,15 @@ stays open. ``serve_sbox`` serves sbox.sock: a connection's first frame makes it
 connection or a stream connection.
 """
 
+import json
 import socket
 import threading
 from collections import deque
 from collections.abc import Callable, Mapping
+from contextlib import suppress
+from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Final
+from typing import TYPE_CHECKING, Final
 
 from trader_safebox import wire
 from trader_safebox.gate.admission import AcceptedConnection, AdmissionError
@@ -46,7 +49,11 @@ from trader_safebox.gate.server import ConnectionHandler, GateWrite
 from trader_safebox.vault.clock import Clock
 from trader_safebox.wire import Venue
 
+if TYPE_CHECKING:
+    from trader_safebox.guard.facts import Published
+
 STREAM_VERB: Final = "stream.attach"
+GUARD_VERB: Final = "guard.facts"
 SUBSCRIPTION_PING_S: Final = 30
 """Equal to sbox.sock's subscription_ping_s in peers.toml (tested)."""
 SUBSCRIPTION_QUEUE: Final = 1_024
@@ -58,18 +65,50 @@ _DOORBELL: Final = b"\x00"
 _DRAIN_BYTES: Final = 4_096
 
 
+@dataclass(frozen=True, slots=True)
+class SessionStatus:
+    """A private session's original, sequenced lifecycle observation."""
+
+    segment: str
+    state: str
+    generation: int
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.segment) is not str
+            or not self.segment
+            or type(self.state) is not str
+            or self.state not in {"UNKNOWN", "LIVE", "DOWN"}
+            or type(self.generation) is not int
+            or (self.state == "UNKNOWN" and self.generation != 0)
+            or (self.state != "UNKNOWN" and self.generation <= 0)
+        ):
+            raise ValueError("private session status refused")
+
+
+@dataclass(frozen=True, slots=True)
+class ScopedFrame:
+    """Frame tagged by the private session which actually received it."""
+
+    segment: str
+    generation: int
+    text: str
+
+
 class Subscription:
     """One venue's frames for one stream connection; ``None`` in the queue is a gap."""
 
-    __slots__ = ("_bell", "_lock", "_pending", "venue")
+    __slots__ = ("_bell", "_lock", "_pending", "_scoped_frames", "_scopes", "venue")
 
-    def __init__(self, venue: Venue, bell: socket.socket | None) -> None:
+    def __init__(self, venue: Venue | None, bell: socket.socket | None) -> None:
         self.venue = venue
         self._bell = bell
         self._lock = threading.Lock()
-        self._pending: deque[str | None] = deque()
+        self._pending: deque[str | SessionStatus | ScopedFrame | None] = deque()
+        self._scoped_frames = False
+        self._scopes: set[str] = set()
 
-    def offer(self, frame: str | None) -> None:
+    def _enqueue(self, frame: str | SessionStatus | ScopedFrame | None) -> None:
         with self._lock:
             if frame is not None and len(self._pending) >= SUBSCRIPTION_QUEUE:
                 self._pending.clear()  # overflow: what was held becomes one gap
@@ -78,13 +117,27 @@ class Subscription:
                 self._pending.append(frame)
             elif not self._pending or self._pending[-1] is not None:
                 self._pending.append(None)
+
+    def _notify(self) -> None:
         if self._bell is not None:
             try:
                 self._bell.send(_DOORBELL)
             except OSError:
                 return
 
-    def drain(self) -> list[str | None]:
+    def _enable_scoped_frames(self) -> None:
+        with self._lock:
+            if not self._scoped_frames:
+                self._scoped_frames = True
+                if self._pending:
+                    self._pending.clear()
+                    self._pending.append(None)
+
+    def offer(self, frame: str | SessionStatus | None) -> None:
+        self._enqueue(frame)
+        self._notify()
+
+    def drain(self) -> list[str | SessionStatus | ScopedFrame | None]:
         with self._lock:
             items = list(self._pending)
             self._pending.clear()
@@ -96,12 +149,22 @@ class Relay:
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
-        self._subscriptions: dict[Venue, set[Subscription]] = {venue: set() for venue in Venue}
+        self._subscriptions: dict[Venue | None, set[Subscription]] = {
+            **{venue: set() for venue in Venue},
+            None: set(),
+        }
+        self._session_states: dict[tuple[Venue, str], SessionStatus] = {}
 
     def attach(self, venue: Venue, bell: socket.socket | None = None) -> Subscription:
         subscription = Subscription(venue, bell)
         with self._lock:
             self._subscriptions[venue].add(subscription)
+        return subscription
+
+    def attach_guard(self, bell: socket.socket | None = None) -> Subscription:
+        subscription = Subscription(None, bell)
+        with self._lock:
+            self._subscriptions[None].add(subscription)
         return subscription
 
     def detach(self, subscription: Subscription) -> None:
@@ -112,20 +175,105 @@ class Relay:
         with self._lock:
             return len(self._subscriptions[venue])
 
-    def _offer(self, venue: Venue, frame: str | None) -> None:
+    def _offer(self, venue: Venue | None, frame: str | None) -> None:
         with self._lock:
             subscriptions = tuple(self._subscriptions[venue])
+            for subscription in subscriptions:
+                item = None if venue is not None and subscription._scoped_frames else frame  # noqa: SLF001 -- Untagged frames cannot establish a scoped source.
+                subscription._enqueue(item)  # noqa: SLF001 -- Same relay-owned bounded queue.
         for subscription in subscriptions:
-            subscription.offer(frame)
+            subscription._notify()  # noqa: SLF001 -- Doorbell follows the relay lock.
+
+    def observe_session(self, subscription: Subscription, segment: str) -> None:
+        """Enqueue a current scoped snapshot before any later transition."""
+        venue = subscription.venue
+        if venue is None:
+            raise ValueError("session scope requires a venue")
+        with self._lock:
+            if subscription not in self._subscriptions[venue]:
+                raise ValueError("session subscription is detached")
+            subscription._scopes.add(segment)  # noqa: SLF001 -- Scope is registered under this relay lock.
+            status = self._session_states.get(
+                (venue, segment), SessionStatus(segment, "UNKNOWN", 0)
+            )
+            subscription._enqueue(status)  # noqa: SLF001 -- Same relay-owned bounded queue.
+        subscription._notify()  # noqa: SLF001 -- Doorbell follows the relay lock.
+
+    def scoped_frames(self, subscription: Subscription) -> None:
+        """Opt an existing connection into producer-scoped frames in relay order."""
+        venue = subscription.venue
+        with self._lock:
+            if venue is None or subscription not in self._subscriptions[venue]:
+                raise ValueError("scoped subscription is detached")
+            subscription._enable_scoped_frames()  # noqa: SLF001 -- Relay owns this subscription mode.
+
+    def _stage_session_transition(
+        self, venue: Venue, status: SessionStatus
+    ) -> tuple[Subscription, ...]:
+        """Queue a generation atomically; caller rings doorbells after its own lock."""
+        key = venue, status.segment
+        with self._lock:
+            prior = self._session_states.get(key)
+            if prior is not None and prior.generation >= status.generation:
+                return ()
+            self._session_states[key] = status
+            subscriptions = tuple(
+                item
+                for item in self._subscriptions[venue]
+                if status.segment in item._scopes  # noqa: SLF001 -- Scope is owned by this relay.
+            )
+            for subscription in subscriptions:
+                subscription._enqueue(status)  # noqa: SLF001 -- Same relay-owned bounded queue.
+        return subscriptions
+
+    @staticmethod
+    def _notify_subscriptions(subscriptions: tuple[Subscription, ...]) -> None:
+        for subscription in subscriptions:
+            subscription._notify()  # noqa: SLF001 -- Doorbell follows the relay lock.
+
+    def session_transition(self, venue: Venue, status: SessionStatus) -> None:
+        """Publish a session generation without holding a lock across I/O."""
+        self._notify_subscriptions(self._stage_session_transition(venue, status))
 
     def publish(self, venue: Venue, frame: str) -> None:
         """One inbound text frame of ``venue``'s private session (websock.py only)."""
         if type(frame) is str:
             self._offer(venue, frame)
 
+    def _stage_session_frame(
+        self, venue: Venue, segment: str, frame: str, *, live: bool
+    ) -> tuple[Subscription, ...]:
+        """Queue a frame under the original liveness and relay locks, with no I/O."""
+        with self._lock:
+            status = self._session_states.get((venue, segment))
+            subscriptions = tuple(self._subscriptions[venue])
+            for subscription in subscriptions:
+                item: str | ScopedFrame | None = frame
+                if subscription._scoped_frames:  # noqa: SLF001 -- Relay owns this subscription mode.
+                    item = (
+                        ScopedFrame(segment, status.generation, frame)
+                        if live and status is not None and status.state == "LIVE"
+                        else None
+                    )
+                subscription._enqueue(item)  # noqa: SLF001 -- Same relay-owned bounded queue.
+        return subscriptions
+
+    def publish_guard(self, publication: "Published") -> None:
+        """Fan out the exact publication on the existing bounded relay subscriptions."""
+        body = json.dumps(
+            {"facts": json.loads(publication.raw), "sha256": publication.sha256},
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        self._offer(None, body)
+
     def gap(self, venue: Venue) -> None:
         """Frames of ``venue`` may have been lost (a session ended)."""
         self._offer(venue, None)
+
+
+def _guard_subscribe(payload: Mapping[str, object]) -> bool:
+    return set(payload) == {"subscribe"} and payload["subscribe"] is True
 
 
 def _venue_of(payload: Mapping[str, object]) -> Venue | None:
@@ -138,10 +286,28 @@ def _venue_of(payload: Mapping[str, object]) -> Venue | None:
         return None
 
 
+def _session_scope(payload: Mapping[str, object]) -> tuple[Venue, str] | None:
+    """Only an existing private-session consumer can be observed."""
+    if set(payload) != {"venue", "segment"}:
+        return None
+    venue, segment = _venue_of({"venue": payload["venue"]}), payload["segment"]
+    if venue is None or type(segment) is not str:
+        return None
+    from trader_safebox.gate.websock import STREAMS, _consumer  # noqa: PLC0415 -- Existing session catalogue; imported after relay construction.
+
+    return (
+        (venue, segment) if any(_consumer(spec) == (venue, segment) for spec in STREAMS) else None
+    )
+
+
 class _StreamConnection:
     """One core stream connection: one thread waits on core and on the relay doorbell."""
 
-    def __init__(self, lease: AcceptedConnection, relay: Relay, clock: Clock) -> None:
+    def __init__(
+        self, lease: AcceptedConnection, relay: Relay, clock: Clock, *, guard_enabled: bool
+    ) -> None:
+        self._guard_enabled = guard_enabled
+        self._guard: Subscription | None = None
         self._lease = lease
         self._relay = relay
         self._clock = clock
@@ -171,7 +337,7 @@ class _StreamConnection:
                     self._send({"ping": self._pings})
                 if self._lease.wait(WAKE_POLL_S, bell_in):
                     request = read_request(self._lease, clock=self._clock)
-                    if request.verb != STREAM_VERB or not self._attach(request, bell_out):
+                    if not self._attach(request, bell_out):
                         return
                 _drain(bell_in)
         except (FrameError, AdmissionError, OSError):
@@ -179,32 +345,103 @@ class _StreamConnection:
         finally:
             for subscription in self._subscriptions.values():
                 self._relay.detach(subscription)
+            if self._guard is not None:
+                self._relay.detach(self._guard)
             bell_in.close()
             bell_out.close()
 
-    def _attach(self, request: Request, bell: socket.socket) -> bool:
-        venue = _venue_of(request.payload)
-        if venue is None:
+    def _attach(self, request: Request, bell: socket.socket) -> bool:  # noqa: PLR0911 -- Closed verbs retain separate refusals.
+        if request.verb == GUARD_VERB:
+            if not self._guard_enabled or not _guard_subscribe(request.payload):
+                return False
+            self._last_in = self._clock.monotonic_ns()
+            if self._guard is None:
+                self._guard = self._relay.attach_guard(bell)
+                self._write(encode_answer(GUARD_VERB, {"subscribed": True}))
+            else:
+                self._write(encode_answer(GUARD_VERB, {"pong": True}))
+            return True
+        if request.verb != STREAM_VERB:
+            return False
+        if (
+            set(request.payload) == {"venue", "scoped_frames"}
+            and request.payload["scoped_frames"] is True
+        ):
+            venue = _venue_of({"venue": request.payload["venue"]})
+            if venue is None:
+                return False
+            subscription = self._subscriptions.get(venue)
+            if subscription is None:
+                return False
+            self._last_in = self._clock.monotonic_ns()
+            self._relay.scoped_frames(subscription)
+            self._send({"scoped": venue.value})
+            return True
+        scope = _session_scope(request.payload)
+        if scope is not None:
+            venue, segment = scope
+            subscription = self._subscriptions.get(venue)
+            if subscription is None:
+                return False
+            self._last_in = self._clock.monotonic_ns()
+            self._relay.observe_session(subscription, segment)
+            return True
+        legacy_venue = _venue_of(request.payload)
+        if legacy_venue is None:
             return False
         self._last_in = self._clock.monotonic_ns()
-        if venue in self._subscriptions:
-            self._send({"pong": venue.value})
+        if legacy_venue in self._subscriptions:
+            self._send({"pong": legacy_venue.value})
             return True
-        self._subscriptions[venue] = self._relay.attach(venue, bell)
-        self._seq[venue] = 0
-        self._send({"attached": venue.value})
+        self._subscriptions[legacy_venue] = self._relay.attach(legacy_venue, bell)
+        self._seq[legacy_venue] = 0
+        self._send({"attached": legacy_venue.value})
         return True
 
     def _next(self, venue: Venue) -> int:
         self._seq[venue] += 1
         return self._seq[venue]
 
-    def _flush(self) -> None:
+    def _flush(self) -> None:  # noqa: C901 -- One ordered relay with closed payload variants.
+        if self._guard is not None:
+            for item in self._guard.drain():
+                data = None
+                if isinstance(item, str):
+                    with suppress(FrameError, ValueError):
+                        data = encode_answer(GUARD_VERB, json.loads(item))
+                if data is None:
+                    data = encode_answer(GUARD_VERB, {"gap": True})
+                self._write(data)
         for venue, subscription in self._subscriptions.items():
             for item in subscription.drain():
                 seq = self._next(venue)
                 data = None
-                if item is not None:
+                if isinstance(item, SessionStatus):
+                    data = encode_answer(
+                        STREAM_VERB,
+                        {
+                            "venue": venue.value,
+                            "segment": item.segment,
+                            "state": item.state,
+                            "generation": item.generation,
+                            "seq": seq,
+                        },
+                    )
+                elif isinstance(item, ScopedFrame):
+                    try:
+                        data = encode_answer(
+                            STREAM_VERB,
+                            {
+                                "frame": item.text,
+                                "seq": seq,
+                                "venue": venue.value,
+                                "segment": item.segment,
+                                "generation": item.generation,
+                            },
+                        )
+                    except FrameError:
+                        data = None
+                elif item is not None:
                     try:
                         data = encode_answer(
                             STREAM_VERB, {"frame": item, "seq": seq, "venue": venue.value}
@@ -273,8 +510,11 @@ def serve_sbox(
     def handle(lease: AcceptedConnection) -> None:
         try:
             first = read_any(lease, clock=clock)
-            if isinstance(first, Request) and first.verb == STREAM_VERB:
-                _StreamConnection(lease, relay, clock).run(first)
+            if isinstance(first, Request) and (
+                first.verb == STREAM_VERB
+                or (first.verb == GUARD_VERB and _guard_subscribe(first.payload))
+            ):
+                _StreamConnection(lease, relay, clock, guard_enabled=GUARD_VERB in table).run(first)
             else:
                 _serve_requests(lease, pipeline, table, clock, first)
         except (FrameError, AdmissionError):

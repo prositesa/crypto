@@ -6,13 +6,15 @@ private topic shapes (an envelope with topic, creationTime and a data list of ro
 """
 
 import asyncio
+import gc
 import json
 import socket
 import sys
 import threading
-from collections.abc import Iterator, Mapping
+from collections.abc import AsyncGenerator, Iterator, Mapping
 from decimal import Decimal
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -458,15 +460,20 @@ def test_si5_relay_loopback_delivers_bybit_frames_and_gaps(
         hub = hub_of(opener)
         user = consumer(hub)
         events = user.events()
-        assert isinstance(await next_event(events, 5.0), StreamState)
-        user.release(user.epoch)
-        for text in frames:
-            relay.publish(Venue.BYBIT, text)  # type: ignore[attr-defined]
-        got = [await next_event(events, 5.0) for _ in range(2)]
-        relay.gap(Venue.BYBIT)  # type: ignore[attr-defined]
-        got += [await next_event(events, 5.0), await next_event(events, 5.0)]
-        user.close()
-        hub.close()
+        try:
+            assert isinstance(await next_event(events, 5.0), StreamState)
+            user.release(user.epoch)
+            for text in frames:
+                relay.publish(Venue.BYBIT, text)  # type: ignore[attr-defined]
+            got = [await next_event(events, 5.0) for _ in range(2)]
+            relay.gap(Venue.BYBIT)  # type: ignore[attr-defined]
+            got += [await next_event(events, 5.0), await next_event(events, 5.0)]
+        finally:
+            user.close()
+            await cast("AsyncGenerator[UserEvent]", events).aclose()
+            await hub.reap()
+        assert hub.release_ready
+        gc.collect()  # Surface socket-retirement warnings before this event loop closes.
         return got
 
     got = asyncio.run(scenario())

@@ -57,6 +57,7 @@ class VenueLink:
 
     def __init__(self, venue: VenueId) -> None:
         self.venue = venue
+        self.guard_facts_allowed = True
         self.sent: list[bytes] = []
         self.inbox: asyncio.Queue[bytes | BaseException] = asyncio.Queue()
         self.closed = False

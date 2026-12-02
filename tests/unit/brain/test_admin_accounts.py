@@ -556,6 +556,22 @@ def _functions(tree: ast.AST) -> Iterator[tuple[str, ast.AST]]:
                 yield node.name, inner
 
 
+def _assert_human_test_constructor(node: ast.Call) -> None:
+    """The canary's new journal caller records a HUMAN TEST, never an activation."""
+    assert not node.args
+    keywords = {keyword.arg: keyword.value for keyword in node.keywords}
+    assert None not in keywords
+    verb = keywords["verb"]
+    assert isinstance(verb, ast.Attribute)
+    assert isinstance(verb.value, ast.Name)
+    assert verb.value.id == "AdminVerb"
+    assert verb.attr == "TEST"
+    for name, value in (("actor", "HUMAN"), ("switch_reason", None), ("code_chars", None)):
+        actual = keywords[name]
+        assert isinstance(actual, ast.Constant)
+        assert actual.value == value
+
+
 def test_static_only_brain_admin_activate_writes_account_activate() -> None:
     constructors: set[tuple[str, str]] = set()
     activate_writers: set[tuple[str, str]] = set()
@@ -573,6 +589,8 @@ def test_static_only_brain_admin_activate_writes_account_activate() -> None:
                 and node.func.id == "BrainAdminRecord"
             ):
                 constructors.add((name, function))
+                if (name, function) == ("trader/sys/service/brain_admin.py", "_test_request"):
+                    _assert_human_test_constructor(node)
                 for keyword in node.keywords:
                     if (
                         keyword.arg == "verb"
@@ -586,6 +604,7 @@ def test_static_only_brain_admin_activate_writes_account_activate() -> None:
         (service, "_action"),
         (service, "_activate"),
         (service, "_signin_code"),
+        (service, "_test_request"),
     }
     assert activate_writers == {(service, "_activate")}
     # Readers only: existing validators/projection/dispatch plus the original
@@ -1290,7 +1309,7 @@ def test_abortable_book_preserves_default_projection_digest_and_all_account_fiel
 
 
 @pytest.mark.parametrize("error_type", [ValueError, RuntimeRefusedError])
-def test_abortable_book_propagates_same_error_at_true_record_decode_frontier(
+def test_abortable_book_propagates_same_error_at_verified_row_frontier(
     error_type: type[ValueError], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     with owners(tmp_path, model_base()) as (
@@ -1303,28 +1322,28 @@ def test_abortable_book_propagates_same_error_at_true_record_decode_frontier(
     ):
         enable_through_admin(controller, settings_file)
         before = tuple(entry.line() for entry in journal.replay())
-        actual_read = read_entry
-        decoded: list[int] = []
+        actual_rows = accounts._aborting_rows
+        observed: list[object] = []
         expired = False
         refusal = error_type("declared book budget abort")
 
-        def after_actual_decode(line: bytes, *, position: int = 0) -> JournalEntry:
+        def after_actual_row[T](entries: Iterable[T], abort: Callable[[], None]) -> Iterator[T]:
             nonlocal expired
-            native = actual_read(line, position=position)
-            decoded.append(position)
-            expired = True
-            return native
+            for native in actual_rows(entries, abort):
+                observed.append(native)
+                expired = True
+                yield native
 
         def abort_only() -> None:
             if expired:
                 raise refusal
 
-        monkeypatch.setattr(accounts, "read_entry", after_actual_decode)
+        monkeypatch.setattr(accounts, "_aborting_rows", after_actual_row)
         with pytest.raises(error_type, match="declared book budget abort") as caught:
             accounts.AccountBook.of(journal, abort=abort_only)
         assert caught.value is refusal
-        assert decoded == [0]
-        assert len(before) > len(decoded)
+        assert observed == [journal.replay()[0]]
+        assert len(before) > len(observed)
         assert tuple(entry.line() for entry in journal.replay()) == before
 
 

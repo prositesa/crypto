@@ -424,7 +424,10 @@ def live_guard_facts(base: GuardFacts, draw: LiveGuardDraw, venue: VenueId) -> G
         steps=replace(facts.steps, risk_per_trade=draw.step),
         headroom_daily_usd=draw.daily_usd,
         headroom_drawdown_usd=draw.drawdown_usd,
+        headroom_total_usd=draw.total_usd,
         headroom_fast_usd=draw.fast_usd,
+        headroom_gap_usd=draw.gap_usd,
+        open_count=draw.open_count,
         pending_entries=draw.pending_entries,
         canary=canary_facts(draw.canary),
     )
@@ -454,8 +457,8 @@ class PaperGuardDraw:
 
     Each budget is drawn as the share already used of it, so every headroom is positive before
     the pending entries' A_v: ``day_used`` percent of the daily step's budget lost since the day
-    start, a peak ``peak_used`` percent of the drawdown step above the equity, reference capital
-    at ``reference`` percent of the equity under his .40 total ceiling, and ``fast_used`` percent
+    start, a peak ``peak_used`` percent of the drawdown step above the equity, a total-loss HWM
+    at least ``reference`` percent of equity and at least that peak, and ``fast_used`` percent
     of the fast step spent. ``step`` is the guard's risk-per-trade step."""
 
     day_start_usd: Decimal
@@ -538,6 +541,8 @@ def paper_guard_account(
         nav_units=Decimal(1),
         reference_capital_usd=equity * draw.reference / PERCENT,
         fast_realized_pnl_usd=-(day * draw.fast * draw.fast_used / PERCENT),
+        realized_day_pnl_usd=equity - day,
+        total_hwm_nav=max(peak, equity * draw.reference / PERCENT),
     )
     steps = PaperSteps(
         venues={

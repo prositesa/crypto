@@ -27,6 +27,8 @@ import pytest
 from trader_safebox import bootstrap
 from trader_safebox import sbx as sbox
 from trader_safebox.vault.import_legacy import ImportOwner
+from trader_safebox.vault.init_owner import InitOwner
+from trader_safebox.vault.tls_owner import TlsInitOwner
 from trader_safebox.vault.vaultkey import KeyIntake, VaultKey
 
 if TYPE_CHECKING:
@@ -105,12 +107,14 @@ def test_image_installs_actual_bootstrap_and_locked_deps_without_a_slot_or_priva
     assert "mkdir /data/sb" not in text
 
 
-def test_bootstrap_source_has_no_normal_serve_or_environment_key_import() -> None:
+def test_bootstrap_reaches_normal_serve_only_via_the_bound_selector_and_no_env_key() -> None:
+    """SI9: normal serve only via the one verified-binding call (guard: test_bound_start)."""
     source = (ROOT / "src/trader_safebox/bootstrap.py").read_text(encoding="utf-8")
     syntax = ast.parse(source)
     calls = [ast.unparse(node.func) for node in ast.walk(syntax) if isinstance(node, ast.Call)]
     assert "read_key_intake" in calls
     assert "sbx.bootstrap_maintenance" in calls
+    assert calls.count("sbx.bootstrap_bound") == 1  # the verified selector's single call
     assert "sbx.serve" not in calls
     assert "sbx.main" not in calls
     assert "os.environ" not in source
@@ -136,7 +140,7 @@ def test_data_stop_before_pipe_never_starts_child_and_wipes_keys(
 
     monkeypatch.setattr(module.signal, "signal", install)
     monkeypatch.setattr(module.KeyPayload, "pipe", forbidden_pipe)
-    assert module.run_sbox_bootstrap(keys) == 78
+    assert module.run_sbox_bootstrap(keys) == 0
     assert keys._closed
     assert not any(keys._payload)
 
@@ -190,8 +194,10 @@ def test_data_key_holder_wipes_when_maintenance_fails(monkeypatch: pytest.Monkey
     monkeypatch.setattr(bootstrap, "read_key_intake", lambda _fd: KeyIntake(key, None, ()))
     monkeypatch.setattr(sys, "argv", ["bootstrap.py"])
 
-    def failed(*, import_owner: object) -> int:
+    def failed(*, import_owner: object, init_owner: object, tls_owner: object) -> int:
         assert type(import_owner) is ImportOwner
+        assert type(init_owner) is InitOwner
+        assert type(tls_owner) is TlsInitOwner
         raise RuntimeError("public data maintenance failure")
 
     monkeypatch.setattr(sbox, "bootstrap_maintenance", failed)
@@ -297,7 +303,7 @@ def _root_sbox_role() -> None:  # noqa: PLR0915 -- One complete native Root proc
         os.kill(child_pid, signal.SIGTERM)
         waited, wait_status = os.waitpid(child_pid, 0)
         assert waited == child_pid
-        assert os.waitstatus_to_exitcode(wait_status) == 78
+        assert os.waitstatus_to_exitcode(wait_status) == 0
     assert not target.exists()
     sys.stdout.write(
         '{"status":"ROOT_SBOX_BOOTSTRAP_ONLY_PASS","slot_or_initialization_accepted":false}\n'

@@ -315,16 +315,51 @@ HOST_TEXT = __import__("re").compile(
 )
 
 
+def _runtime_string_literals(tree: ast.AST) -> list[str]:
+    documentation = {
+        node.body[0].value
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef)
+        and node.body
+        and isinstance(node.body[0], ast.Expr)
+        and isinstance(node.body[0].value, ast.Constant)
+        and isinstance(node.body[0].value.value, str)
+    }
+    return [
+        node.value
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Constant)
+        and isinstance(node.value, str)
+        and node not in documentation
+    ]
+
+
+def test_host_literal_scan_distinguishes_documentation_from_executable_strings() -> None:
+    tree = ast.parse('''
+"""Reference https://module-doc.example.com."""
+ACTIVE = "blocked.example.net"
+class Client:
+    """Reference https://class-doc.example.com."""
+    ENDPOINT = "api.example.io"
+    async def send(self, host="default.example.org"):
+        """Reference https://method-doc.example.com."""
+        return "runtime.example.exchange"
+''')
+    found = {host for text in _runtime_string_literals(tree) for host in HOST_TEXT.findall(text)}
+    assert found == {
+        "blocked.example.net",
+        "api.example.io",
+        "default.example.org",
+        "runtime.example.exchange",
+    }
+
+
 def test_every_host_literal_of_the_safe_box_is_inside_the_allow_list() -> None:
     allowed = _hosts_in_egress()
     foreign: list[tuple[str, str]] = []
     for path in sorted((ROOT / "src/trader_safebox").rglob("*.py")):
         tree = ast.parse(path.read_text("utf-8"))
-        literals = [
-            node.value
-            for node in ast.walk(tree)
-            if isinstance(node, ast.Constant) and isinstance(node.value, str)
-        ]
+        literals = _runtime_string_literals(tree)
         foreign.extend(
             (path.name, host)
             for text in literals

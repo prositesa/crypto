@@ -103,6 +103,7 @@ from trader_domain.recon_model import (
     quarantine_step,
     restart_quarantine,
 )
+from trader_domain.recovered_primary import RecoveredPrimary
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import (
     AccountModes,
@@ -124,6 +125,7 @@ from trader_domain.user_events import (
     TradeLiteHint,
 )
 from trader_domain.venue_models import (
+    CompletedPositionReadCancelled,
     VenueAlgo,
     VenueBalance,
     VenueConfig,
@@ -429,6 +431,22 @@ class AsyncNativeAdoption(Protocol):
     ) -> None: ...
 
 
+@runtime_checkable
+class NativePrimaryObservation(Protocol):
+    async def adopt_native(
+        self,
+        local: ReconLocalState,
+        verdicts: ReconVerdicts,
+        read: ReadSet,
+        *,
+        deadline_ns: int,
+    ) -> None: ...
+
+    async def observe_recovered_primary(
+        self, local: ReconLocalState, read: ReadSet
+    ) -> tuple[tuple[RecoveredPrimary, ...], int]: ...
+
+
 class GuardSentStatus(Protocol):
     """sbox's write.status of one guard-minted client id (E13 hand-off of AMENDMENT 5):
     True SENT, False NEVER_SENT, None UNKNOWN."""
@@ -506,6 +524,22 @@ class PositionFactsCapture(Protocol):
     def capture_positions(
         self, reader: "VenueReads", result: VenueResult[tuple[VenuePosition, ...]]
     ) -> object: ...
+
+
+@runtime_checkable
+class NativeAccountPositionObservation(Protocol):
+    """Native owner for a position/mode pair captured before history reads."""
+
+    async def observe_account_positions(
+        self,
+        reader: "VenueReads",
+        positions: CapturedRead[tuple[VenuePosition, ...]],
+        mode: CapturedRead[tuple[VenueConfig, ...]] | None,
+        algos: CapturedRead[tuple[VenueAlgo, ...]],
+        local: ReconLocalState,
+        *,
+        deadline_ns: int,
+    ) -> None: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -669,11 +703,13 @@ def _dedupe[T](result: VenueResult[tuple[T, ...]]) -> VenueResult[tuple[T, ...]]
             unique.append(row)
         elif seen != row:
             return VenueResult(
-                ClassifiedOutcome(OutcomeClass.INDETERMINATE, "recon:conflicting-duplicate"), None
+                ClassifiedOutcome(OutcomeClass.INDETERMINATE, "recon:conflicting-duplicate"),
+                None,
+                clock_receipts=result.clock_receipts,
             )
     if len(unique) == len(rows):
         return result
-    return VenueResult(result.outcome, tuple(unique))
+    return VenueResult(result.outcome, tuple(unique), clock_receipts=result.clock_receipts)
 
 
 def _transport(outcome: ClassifiedOutcome) -> bool:
@@ -699,6 +735,9 @@ class _Collected:
     transport: int = 0
     banned: bool = False
     positions: dict[InstrumentKey, VenuePosition] = field(default_factory=dict)
+    position_modes: dict[VenueScope, CapturedRead[tuple[VenueConfig, ...]]] = field(
+        default_factory=dict
+    )
     cursors: dict[InstrumentKey, int] = field(default_factory=dict)
     """The history cursors this read proposes; applied only once it is judged and adopted."""
     income_since: dict[ContractVenue, int] = field(default_factory=dict)
@@ -1357,6 +1396,20 @@ class Recon:
         # "never treat a failed read as empty"; an instrument not read is not covered).
         judged = local if full else _scoped_local(local, targets)
         collected = _Collected()
+        early_positions = full and isinstance(self._async_local, NativeAccountPositionObservation)
+        if early_positions:
+            first_mode_deadline: int | None = None
+            begin_domain = getattr(self._async_local, "begin_account_observation", None)
+            sample_domain = getattr(self._async_local, "sample_account_observation_identity", None)
+            if self._reads and callable(begin_domain):
+                identity = begin_domain()
+                if identity is not None and callable(sample_domain):
+                    first_mode_deadline = self._deadline()
+                    await sample_domain(identity, deadline_ns=first_mode_deadline)
+            self._modes = await self._read_modes(
+                collected, first_position_deadline=first_mode_deadline
+            )
+            self._modes_due_ns = started + self._keys.poll_mode_flags_s * NS_PER_SECOND
         segments: list[SegmentReads] = []
         for segment in SEGMENTS_OF[self._venue]:
             reader = self._reads.get(segment)
@@ -1370,8 +1423,13 @@ class Recon:
             )
             segments.append(packet)
         if full or self._modes is None or started >= self._modes_due_ns:
-            self._modes = await self._read_modes(collected)
-            self._modes_due_ns = started + self._keys.poll_mode_flags_s * NS_PER_SECOND
+            if not early_positions:
+                self._modes = await self._read_modes(collected)
+                self._modes_due_ns = started + self._keys.poll_mode_flags_s * NS_PER_SECOND
+            segments = [
+                replace(packet, position_mode=collected.position_modes.get(packet.scope))
+                for packet in segments
+            ]
         if self._permissions is not None and (full or started >= self._permission_due_ns):
             self._permission_value = await self._permissions.permissions()
             self._permission_due_ns = started + self._keys.poll_mode_flags_s * NS_PER_SECOND
@@ -1415,6 +1473,27 @@ class Recon:
             permissions=self._permission_value,
         )
         base = replace(judged, previous_reads=history)
+        original_source: object = self._async_local
+        discoveries: tuple[RecoveredPrimary, ...] = ()
+        recovery_deadline: int | None = None
+        if full and isinstance(original_source, NativePrimaryObservation):
+            self._fill_receipt_read = read
+            self._fill_receipts = tuple(collected.fill_results)
+            discoveries, recovery_deadline = await original_source.observe_recovered_primary(
+                base, read
+            )
+            if type(recovery_deadline) is not int:
+                raise ReconError("RECON_RECOVERY_DEADLINE_REFUSED")
+            if discoveries:
+                retained = {
+                    (item.order.scope, item.order.key, item.order.order_id): item
+                    for item in base.recovered
+                }
+                retained.update(
+                    ((item.order.scope, item.order.key, item.order.order_id), item)
+                    for item in discoveries
+                )
+                base = replace(base, recovered=tuple(retained.values()))
         state, verdicts = self._judge(base, read, full=full)
         # N13 before anything is adopted or dispatched: the candidate ids of every surviving
         # intent on an instrument D14 flags are read by id, and what they find is judged.
@@ -1454,7 +1533,23 @@ class Recon:
         self._hand_void(verdicts, report_id)
         adoption_source: object = self._async_local
         if isinstance(adoption_source, AsyncNativeAdoption):
-            await adoption_source.adopt_native(state, verdicts, read)
+            if recovery_deadline is None:
+                await adoption_source.adopt_native(state, verdicts, read)
+            else:
+                primary_source: object = self._async_local
+                if not isinstance(primary_source, NativePrimaryObservation):
+                    raise ReconError("RECON_ASYNC_LOCAL_OWNER_REFUSED")
+                await primary_source.adopt_native(
+                    state, verdicts, read, deadline_ns=recovery_deadline
+                )
+            for item in discoveries:
+                client = item.order.client_id
+                if item.origin == "ORIGINAL_PRIMARY" and client is not None:
+                    self._n13_resolved.add(ClientBinding(item.order.scope, item.order.key, client))
+            if discoveries:
+                self._n13_pending = {
+                    binding.key for binding in self._n13_orphans - self._n13_resolved
+                }
         else:
             self._local.adopt(verdicts, read)
         if collected.algo_rows:
@@ -1878,11 +1973,12 @@ class Recon:
         if not reads:
             return VenueResult(ClassifiedOutcome(OutcomeClass.ACCEPTED, NO_READ_NEEDED), ())
         rows: list[T] = []
+        receipts = tuple(receipt for result in reads for receipt in result.clock_receipts)
         for result in reads:
             if not result.outcome.data_trustworthy or result.snapshot is None:
-                return VenueResult(result.outcome, None)
+                return VenueResult(result.outcome, None, clock_receipts=receipts)
             rows.extend(result.snapshot)
-        return VenueResult(_accepted(), tuple(rows))
+        return VenueResult(_accepted(), tuple(rows), clock_receipts=receipts)
 
     def _lag_horizon_ms(self) -> int:
         """How far back every FULL window re-reads (CURSOR_OVERLAP_MS): at least the resolve
@@ -1934,8 +2030,39 @@ class Recon:
         orders = self._capture(scope, orders_result, collected)
         algos = self._capture(scope, algos_result, collected)
         if full:
-            positions_result = await reader.positions(None, deadline_ns=self._deadline())
+            position_deadline = self._deadline()
+            try:
+                positions_result = await reader.positions(None, deadline_ns=position_deadline)
+            except CompletedPositionReadCancelled as cancelled:
+                positions_result = cancelled.result
+                self._capture_position_receipt(reader, positions_result, collected)
+                positions = self._capture(scope, positions_result, collected)
+                cancelled_source: object = self._async_local
+                if (
+                    isinstance(cancelled_source, NativeAccountPositionObservation)
+                    and self._now() < position_deadline
+                ):
+                    await cancelled_source.observe_account_positions(
+                        reader,
+                        positions,
+                        collected.position_modes.get(scope),
+                        algos,
+                        local,
+                        deadline_ns=position_deadline,
+                    )
+                raise
             self._capture_position_receipt(reader, positions_result, collected)
+            positions = self._capture(scope, positions_result, collected)
+            position_source: object = self._async_local
+            if isinstance(position_source, NativeAccountPositionObservation):
+                await position_source.observe_account_positions(
+                    reader,
+                    positions,
+                    collected.position_modes.get(scope),
+                    algos,
+                    local,
+                    deadline_ns=position_deadline,
+                )
         else:
             original_positions = []
             for key in ordered:
@@ -1943,7 +2070,7 @@ class Recon:
                 self._capture_position_receipt(reader, original_result, collected)
                 original_positions.append(original_result)
             positions_result = await self._combined(original_positions)
-        positions = self._capture(scope, positions_result, collected)
+            positions = self._capture(scope, positions_result, collected)
         if positions_result.snapshot is not None and positions_result.outcome.data_trustworthy:
             for row in positions_result.snapshot:
                 collected.positions[row.key] = row
@@ -2181,7 +2308,9 @@ class Recon:
             )
         return tuple(rows)
 
-    async def _read_modes(self, collected: _Collected) -> AccountModes | None:
+    async def _read_modes(
+        self, collected: _Collected, *, first_position_deadline: int | None = None
+    ) -> AccountModes | None:
         """dualSidePosition, multiAssetsMargin and the API trading lock of every segment; one
         unknown flag leaves that mode unknown (D8, D12: never assumed)."""
         one_way: bool | None = True
@@ -2190,7 +2319,20 @@ class Recon:
         if not self._reads:
             return None
         for reader in self._reads.values():
-            position = await reader.position_mode(deadline_ns=self._deadline())
+            deadline = (
+                self._deadline() if first_position_deadline is None else first_position_deadline
+            )
+            first_position_deadline = None
+            position = await reader.position_mode(deadline_ns=deadline)
+            mode_rows = () if position.snapshot is None else (position.snapshot,)
+            collected.position_modes[reader.scope] = CapturedRead(
+                reader.scope,
+                self._now(),
+                VenueResult(
+                    position.outcome, mode_rows or None, clock_receipts=position.clock_receipts
+                ),
+                complete=position.outcome.data_trustworthy and position.snapshot is not None,
+            )
             asset = await reader.asset_mode(deadline_ns=self._deadline())
             status = await reader.trading_status(None, deadline_ns=self._deadline())
             for result in (position, asset, status):

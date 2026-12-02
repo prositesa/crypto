@@ -397,3 +397,228 @@ def decode_status_reply(raw: bytes) -> StatusOutput | StatusRefused:
     if encode_status_reply(value) != raw:
         raise StatusProtocolError("invalid STATUS reply encoding")
     return value
+
+
+# Explicit version2 DATA only. The old request/reply codecs remain version1-only;
+# no generic request router, native binding or execution consumer is added here. attestd only
+# encodes the version2 reply; its consumer (trader_harness) keeps its own decoder.
+_CURRENT_REQUEST: Final = _REQUEST - {"session_id"}
+
+
+@dataclass(frozen=True, slots=True)
+class AccountStatusRequestV2:
+    account_id: str
+    operation_id: str
+    context_sha256: str
+
+    def __post_init__(self) -> None:
+        _text(self.account_id, _ACCOUNT)
+        _text(self.operation_id, _SHA)
+        _text(self.context_sha256, _SHA)
+
+
+def encode_status_request_v2(value: AccountStatusRequestV2) -> bytes:
+    if type(value) is not AccountStatusRequestV2:
+        raise StatusProtocolError("invalid current STATUS request type")
+    value.__post_init__()
+    return _json(
+        {
+            "type": "account.status",
+            "version": "2",
+            "account_id": value.account_id,
+            "operation_id": value.operation_id,
+            "context_sha256": value.context_sha256,
+        }
+    )
+
+
+def decode_status_request_v2(raw: bytes) -> AccountStatusRequestV2:
+    row = _object(raw)
+    if set(row) != _CURRENT_REQUEST or row["type"] != "account.status" or row["version"] != "2":
+        raise StatusProtocolError("invalid current STATUS request schema")
+    value = AccountStatusRequestV2(
+        _text(row["account_id"], _ACCOUNT),
+        _text(row["operation_id"], _SHA),
+        _text(row["context_sha256"], _SHA),
+    )
+    if encode_status_request_v2(value) != raw:
+        raise StatusProtocolError("invalid current STATUS request encoding")
+    return value
+
+
+def _current_identity(
+    provider: str, uid: int, request: AccountStatusRequestV2
+) -> dict[str, object]:
+    _text(provider, _TOKEN)
+    if _count(uid, _MAX_NS) == 0:
+        raise StatusProtocolError("invalid current STATUS peer")
+    encode_status_request_v2(request)
+    return {
+        "provider_id": provider,
+        "runner_uid": uid,
+        "account_id": request.account_id,
+        "operation_id": request.operation_id,
+        "context_sha256": request.context_sha256,
+    }
+
+
+@dataclass(frozen=True, slots=True)
+class StatusRefusedV2:
+    provider_id: str
+    runner_uid: int
+    request: AccountStatusRequestV2
+    code: str
+
+    def __post_init__(self) -> None:
+        _current_identity(self.provider_id, self.runner_uid, self.request)
+        if type(self.code) is not str or self.code not in _CODES:
+            raise StatusProtocolError("invalid current STATUS refusal")
+
+
+@dataclass(frozen=True, slots=True)
+class StatusOutputV2:
+    provider_id: str
+    runner_uid: int
+    request: AccountStatusRequestV2
+    cli_version: str
+    tree_sha256: str
+    terminal: TerminalReceipt
+    output_stop: str | None
+    stdout_bytes: int
+    stderr_bytes: int
+    stdout_sha256: str
+    stderr_sha256: str
+
+    def __post_init__(self) -> None:
+        from trader_safebox.attestd.helper_client import (  # noqa: PLC0415 -- Original receipt validator; helper imports these codecs.
+            HelperError,
+            TerminalReceipt,
+            decode_terminal,
+        )
+
+        _current_identity(self.provider_id, self.runner_uid, self.request)
+        _text(self.cli_version, _TOKEN)
+        _text(self.tree_sha256, _SHA)
+        if type(self.terminal) is not TerminalReceipt or any(
+            value is not None and type(value) is not int
+            for value in (self.terminal.exit_code, self.terminal.signal)
+        ):
+            raise StatusProtocolError("invalid current STATUS terminal type")
+        try:
+            decoded = decode_terminal(_terminal(self.terminal))
+        except HelperError:
+            raise StatusProtocolError("invalid current STATUS terminal") from None
+        if decoded != self.terminal:
+            raise StatusProtocolError("contradictory current STATUS terminal")
+        if self.output_stop is not None and (
+            type(self.output_stop) is not str or self.output_stop not in _STOPS
+        ):
+            raise StatusProtocolError("invalid current STATUS stop")
+        _count(self.stdout_bytes, STDOUT_CAP)
+        _count(self.stderr_bytes, STDERR_CAP)
+        _text(self.stdout_sha256, _SHA)
+        _text(self.stderr_sha256, _SHA)
+
+
+def encode_status_reply_v2(value: StatusOutputV2 | StatusRefusedV2) -> bytes:
+    if type(value) not in (StatusOutputV2, StatusRefusedV2):
+        raise StatusProtocolError("invalid current STATUS reply type")
+    value.__post_init__()
+    row = _current_identity(value.provider_id, value.runner_uid, value.request)
+    if isinstance(value, StatusRefusedV2):
+        row.update({"type": "account.status.refused", "version": "2", "code": value.code})
+    else:
+        row.update(
+            {
+                "type": "account.status.output",
+                "version": "2",
+                "cli_version": value.cli_version,
+                "tree_sha256": value.tree_sha256,
+                "terminal": _terminal(value.terminal),
+                "output_stop": value.output_stop,
+                "stdout_bytes": value.stdout_bytes,
+                "stderr_bytes": value.stderr_bytes,
+                "stdout_sha256": value.stdout_sha256,
+                "stderr_sha256": value.stderr_sha256,
+            }
+        )
+    return _json(row)
+
+
+@dataclass(frozen=True, slots=True)
+class StatusBindingV2:
+    """Current-account metadata DATA; native AccountBindings owns its proof."""
+
+    provider_id: str
+    runner_uid: int
+    cli_uid: int
+    request: AccountStatusRequestV2
+    issued_mono_ns: int
+    expires_mono_ns: int
+    boot_id: str
+    time_namespace: str
+    start_nonce: str
+    purpose: str
+    account_add_record_hash: str
+    activation_record_hash: str
+    context_generation: int
+    stable_installation_sha256: str
+    observed_installation_sha256: str
+
+    @property
+    def context_ref(self) -> str:
+        return "status/" + self.provider_id + ".json"
+
+    def __post_init__(self) -> None:
+        _text(self.provider_id, _TOKEN)
+        encode_status_request_v2(self.request)
+        if (
+            _count(self.cli_uid, _MAX_NS) == 0
+            or _count(self.runner_uid, _MAX_NS) != self.cli_uid + 30
+            or type(self.purpose) is not str
+            or self.purpose not in {"STARTUP", "VERIFIED_VERSION"}
+            or _count(self.context_generation, _MAX_NS) == 0
+        ):
+            raise StatusProtocolError("invalid current STATUS binding")
+        issued = _count(self.issued_mono_ns, _MAX_NS)
+        expires = _count(self.expires_mono_ns, _MAX_NS)
+        if not 0 < expires - issued <= 300000 * 1_000_000:
+            raise StatusProtocolError("invalid current STATUS lifetime")
+        _text(self.boot_id, _BOOT)
+        _text(self.time_namespace, _DOMAIN)
+        _text(self.start_nonce, _NONCE)
+        for digest in (
+            self.account_add_record_hash,
+            self.activation_record_hash,
+            self.stable_installation_sha256,
+            self.observed_installation_sha256,
+        ):
+            _text(digest, _SHA)
+
+
+class StatusBindingPortV2(Protocol):
+    async def for_current_status(
+        self, profile: LaunchProfile, request: AccountStatusRequestV2
+    ) -> StatusBindingV2: ...
+
+    async def revalidate_current_status(
+        self, binding: StatusBindingV2, profile: LaunchProfile
+    ) -> StatusBindingV2:
+        """Cached native proof only; no nested CLOCK after Root authentication."""
+        ...
+
+
+def validate_status_binding_v2(
+    binding: StatusBindingV2, profile: LaunchProfile, request: AccountStatusRequestV2
+) -> None:
+    if type(binding) is not StatusBindingV2 or type(profile) is not LaunchProfile:
+        raise StatusProtocolError("invalid current STATUS binding type")
+    binding.__post_init__()
+    profile.require_ready()
+    encode_status_request_v2(request)
+    if binding.request != request or (binding.provider_id, binding.runner_uid, binding.cli_uid) != (
+        profile.provider,
+        profile.runner_uid,
+        profile.cli_uid,
+    ):
+        raise StatusProtocolError("foreign current STATUS binding")

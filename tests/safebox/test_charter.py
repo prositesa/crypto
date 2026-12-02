@@ -13,7 +13,7 @@ from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import cast
+from typing import Protocol, cast
 
 import pytest
 
@@ -23,6 +23,7 @@ from trader_safebox.consent.charter import (
     PROPOSAL_LIFETIME_NS,
     PROPOSAL_PERIOD_NS,
     CharterError,
+    CharterGet,
     CharterProposal,
     CharterStore,
 )
@@ -31,6 +32,7 @@ from trader_safebox.gate.admission import AcceptedConnection, Admission, Admissi
 from trader_safebox.gate.conn import FrameError
 from trader_safebox.gate.web import DEVICE_LIFETIME_NS, DeviceError, Devices, cookie_sha, serve_web
 from trader_safebox.ledger import Ledger, LedgerError, LedgerKind, LedgerTransaction
+from trader_safebox.vault.clock import Clock
 
 COOKIE = "synthetic-device-cookie-no-credential"
 BASELINE = b"Synthetic approved-baseline DATA, never production authority.\n"
@@ -59,6 +61,14 @@ class State:
     store: CharterStore
 
 
+class _BaselineState(Protocol):
+    @property
+    def ledger(self) -> Ledger: ...
+
+    @property
+    def clock(self) -> Clock: ...
+
+
 @pytest.fixture
 def state(tmp_path: Path) -> Iterator[State]:
     path = tmp_path / "sbox.db"
@@ -75,7 +85,7 @@ def state(tmp_path: Path) -> Iterator[State]:
         ledger.close()
 
 
-def seed_baseline(state: State) -> None:
+def seed_baseline(state: _BaselineState) -> None:
     """Synthetic persisted facts for transaction tests, not a production init API."""
     digest = hashlib.sha256(BASELINE).hexdigest()
     with state.ledger.transaction() as transaction:
@@ -100,12 +110,30 @@ def seed_baseline(state: State) -> None:
                 ZERO,
                 "fixture_baseline",
                 "",
-                state.clock.value,
+                state.clock.now_utc_ns(),
                 seq,
                 "CONFIRMED_RELEASE",
                 BUNDLE,
             ),
         )
+
+
+def test_sbox_charter_get_reads_only_the_verified_head(state: State) -> None:
+    peer, lease = lease_for("sbox.sock", "core")
+    try:
+        get = CharterGet(state.store)
+        assert get(lease, {}) == {"refused": "CHARTER_UNAVAILABLE"}
+        seed_baseline(state)
+        assert get(lease, {}) == {
+            "type": "charter.digest",
+            "format": 1,
+            "revision": 1,
+            "core_sha256": hashlib.sha256(BASELINE).hexdigest(),
+        }
+        assert get(lease, {"revision": 1}) is None
+    finally:
+        lease.close()
+        peer.close()
 
 
 def proposal(state: State) -> CharterProposal:

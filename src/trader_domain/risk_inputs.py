@@ -1937,6 +1937,20 @@ class MarketFacts(_Input):
 # ---------------------------------------------------------------------------------------------
 
 
+class RealizedResult(_Input):
+    """One actual closed-quantity result net of its allocated fees and funding.
+
+    Partial exits count on their own UTC day, with an immutable financial event identity.
+    A later terminal TradeOutcome serves performance and never repeats this daily debit.
+    """
+
+    event_id: Annotated[StrictStr, Field(min_length=1, max_length=256)]
+    book: RiskBook
+    venue: VenueId
+    at_ns: TimeNs
+    pnl_net: Number
+
+
 class TradeOutcome(_Input):
     """A closed trade of a book: what it risked and what it gave, in R and in money.
 
@@ -2689,6 +2703,9 @@ class RiskInputs(_Input):
     markets: tuple[MarketFacts, ...]
     reservations: tuple[ReservationView, ...]
     outcomes: tuple[TradeOutcome, ...]
+    realized_results: tuple[RealizedResult, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
     live_authorization: LiveAuthorization | None
     # Every input is explicit: an empty projection means UNKNOWN, never ACTIVE/MATCHED.
     venue_activations: tuple[VenueActivationFacts, ...]
@@ -2709,6 +2726,7 @@ class RiskInputs(_Input):
         "brackets",
         "reservations",
         "outcomes",
+        "realized_results",
         mode="wrap",
     )
     def _canonical_rows(
@@ -2757,6 +2775,12 @@ class RiskInputs(_Input):
             return cast(
                 "object", handler(tuple(sorted(reservations, key=lambda row: row.reservation_id)))
             )
+        if info.field_name == "realized_results":
+            realized = cast("tuple[RealizedResult, ...]", rows)
+            return cast(
+                "object",
+                handler(tuple(sorted(realized, key=lambda row: (row.at_ns, row.event_id)))),
+            )
         outcomes = cast("tuple[TradeOutcome, ...]", rows)
         return cast(
             "object",
@@ -2779,6 +2803,12 @@ class RiskInputs(_Input):
 
     @model_validator(mode="after")
     def _one_per_instrument_and_venue(self) -> Self:
+        _distinct((row.event_id for row in self.realized_results), "a realized result")
+        if any(
+            row.book is not self.book or row.at_ns > self.now_utc_ns
+            for row in self.realized_results
+        ):
+            raise ValueError("realized results belong to this book and are not from the future")
         _distinct((account.venue_id for account in self.accounts), "an account venue")
         _distinct((facts.venue_id for facts in self.venue_operating), "a venue's operating facts")
         _distinct((item.venue_id for item in self.venue_authorizations), "a venue authorization")

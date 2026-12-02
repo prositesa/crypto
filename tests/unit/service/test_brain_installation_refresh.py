@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.brain import record_builders as old
 from tests.unit.brain import test_runtime as rt_data
 from tests.unit.brain.pack_builders import ACCOUNT
@@ -28,6 +29,7 @@ from tests.unit.service import brain_status_fixture as status_data
 from tests.unit.service import test_brain_installation as projection_data
 from tests.unit.service import test_brain_installation_factory as factory_data
 from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Explicit opt-in fixture for current account lineage.
+from tests.unit.service.test_brain_account_context import IdentityData
 from tests.unit.service.test_brain_account_context import files as files  # noqa: PLC0414 -- Explicit public fixture re-export for IR18.
 from tests.unit.service.test_brain_account_status import (
     status_files as account_context_files,  # noqa: F401 -- Complete STATUS category in the same DATA ownership profile.
@@ -41,9 +43,16 @@ from trader.sys.service import brain
 from trader.sys.service import brain_account_context as account_context
 from trader.sys.service import brain_installation as reader
 from trader.sys.service import server as native
+from trader.sys.service.brain_account_operation import AccountOperationOwner
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import ProviderId
-from trader_domain.brain_records import AdminVerb, AiDispatchRecord, BrainAdminRecord, SwitchReason
+from trader_domain.brain_records import (
+    AdminVerb,
+    AiDispatchRecord,
+    BrainAdminRecord,
+    NativeAiDispatch,
+    SwitchReason,
+)
 from trader_domain.brain_specs import SPECS
 from trader_domain.brain_wire import (
     LinkFrame,
@@ -165,13 +174,17 @@ def _peer_data(patch: pytest.MonkeyPatch) -> None:
 
 async def _connect(
     service: brain.BrainService, hello: RunnerHello
-) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+) -> tuple[asyncio.StreamReader, asyncio.StreamWriter, asyncio.Task[None]]:
     stream, writer = await asyncio.open_unix_connection(service.server._path)
     frame = encode_frame(LinkFrame(LinkVerb.HELLO, hello))
     writer.write(frame)
     await writer.drain()
     assert await rt_frame(stream) == frame
-    return stream, writer
+    session = service.runtime.runner_session(hello.provider_id)
+    record = service.server._connections[session.peer_uid]
+    assert record[0] is session
+    assert not record[2].done()
+    return stream, writer, record[2]
 
 
 async def rt_frame(stream: asyncio.StreamReader) -> bytes:
@@ -182,10 +195,27 @@ async def rt_frame(stream: asyncio.StreamReader) -> bytes:
         return header + await stream.readexactly(frame_length(header))
 
 
-async def _client_close(writer: asyncio.StreamWriter) -> None:
+async def _client_close(
+    writer: asyncio.StreamWriter, connection: asyncio.Task[None] | None = None
+) -> None:
     writer.close()
-    with suppress(ConnectionResetError, BrokenPipeError):
-        await writer.wait_closed()
+    try:
+        with suppress(ConnectionResetError, BrokenPipeError):
+            await writer.wait_closed()
+    finally:
+        if connection is not None:
+            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                await asyncio.shield(connection)
+            assert connection.done()
+
+
+async def _close_clients(
+    *clients: tuple[asyncio.StreamWriter | None, asyncio.Task[None] | None],
+) -> None:
+    """Close each owned client and join its exact original server borrower."""
+    for writer, connection in clients:
+        if writer is not None:
+            await _client_close(writer, connection)
 
 
 def test_snapshot_retains_and_decodes_one_exact_copy_under_aba(
@@ -235,6 +265,8 @@ def test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection
         settings = factory_data._settings(tmp_path, monkeypatch)
         _peer_data(monkeypatch)
         service = brain.production_brain(settings, clock, factory_data.Log())
+        writer: asyncio.StreamWriter | None = None
+        connection: asyncio.Task[None] | None = None
         try:
             await service.start()
             assert service.runtime.available is True
@@ -262,7 +294,7 @@ def test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection
             held = _state_owners(service.runtime)
             source.publish()
             assert await _refresh(service) is True
-            stream, writer = await _connect(service, _hello())
+            stream, writer, connection = await _connect(service, _hello())
             assert stream.at_eof() is False
             assert service.runtime.runner_session(_P).hello.tree_sha256 == _A
             assert all(
@@ -270,9 +302,12 @@ def test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection
                 for left, right in zip(held, _state_owners(service.runtime), strict=True)
             )
             assert service.runtime._canaries == set()
-            await _client_close(writer)
+            await _client_close(writer, connection)
         finally:
-            await service.close()
+            try:
+                await _close_clients((writer, connection))
+            finally:
+                await service.close()
         assert _owner(service)._closed is True
         assert _owner(service)._task is None
         assert _owner(service)._operation is None
@@ -291,9 +326,13 @@ def test_changed_pin_retires_exact_real_writer_and_task_before_fresh_hello(
         settings = factory_data._settings(tmp_path, monkeypatch)
         _peer_data(monkeypatch)
         service = brain.production_brain(settings, clock, factory_data.Log())
+        writer: asyncio.StreamWriter | None = None
+        connection: asyncio.Task[None] | None = None
+        writer2: asyncio.StreamWriter | None = None
+        connection2: asyncio.Task[None] | None = None
         try:
             await service.start()
-            stream, writer = await _connect(service, _hello())
+            stream, writer, connection = await _connect(service, _hello())
             session = service.runtime.runner_session(_P)
             record = service.server._connections[1131]
             owners = _state_owners(service.runtime)
@@ -311,17 +350,20 @@ def test_changed_pin_retires_exact_real_writer_and_task_before_fresh_hello(
                 left is right
                 for left, right in zip(owners, _state_owners(service.runtime), strict=True)
             )
-            await _client_close(writer)
-            stream2, writer2 = await _connect(
+            await _client_close(writer, connection)
+            stream2, writer2, connection2 = await _connect(
                 service, _hello(_B, "fedcba9876543210fedcba9876543210")
             )
             assert service.runtime.runner_session(_P) is not session
             assert stream2.at_eof() is False
             assert service.runtime._reports == {}
             assert service.runtime._canaries == set()
-            await _client_close(writer2)
+            await _client_close(writer2, connection2)
         finally:
-            await service.close()
+            try:
+                await _close_clients((writer, connection), (writer2, connection2))
+            finally:
+                await service.close()
 
     asyncio.run(run())
 
@@ -360,9 +402,11 @@ def test_source_change_during_actual_session_retirement_never_commits_old_candid
             committed.append(specs[_P].tree_sha256)
             commit(owner, specs, providers)
 
+        writer: asyncio.StreamWriter | None = None
+        connection: asyncio.Task[None] | None = None
         try:
             await service.start()
-            stream, writer = await _connect(service, _hello())
+            stream, writer, connection = await _connect(service, _hello())
             monkeypatch.setattr(service.server, "retire_installation_sessions", interleaved)
             monkeypatch.setattr(service.runtime, "_installation_commit", capture)
             source.publish(_B)
@@ -380,10 +424,13 @@ def test_source_change_during_actual_session_retirement_never_commits_old_candid
             assert service.runtime._specs[_P].tree_sha256 != _B
             async with asyncio.timeout(2):
                 assert await stream.read() == b""
-            await _client_close(writer)
+            await _client_close(writer, connection)
         finally:
             release.set()
-            await service.close()
+            try:
+                await _close_clients((writer, connection))
+            finally:
+                await service.close()
 
     asyncio.run(run())
 
@@ -418,6 +465,17 @@ def _runtime_service(
         factory_data.Log(),
     )
     service._bind_installation()
+    # PR196: installation admission needs the actual recovered account-operation owner
+    # (_InstallationOwner._provider_idle) and the original factory's empty-registry baseline;
+    # bind both on the same journal and clock, as production_brain does.
+    operations = AccountOperationOwner(
+        runtime, account_context.AccountContextPublisher(journal, clock, IdentityData())
+    )
+    operations.recover()
+    runtime.bind_account_operation_retirement(operations)
+    installation = service._installation
+    assert installation is not None
+    installation.initialize()
     return service
 
 
@@ -476,6 +534,25 @@ async def _current_session(
     return status_data.CompletedData(session, account)
 
 
+async def _close_status_borrower(
+    service: brain.BrainService,
+    session: Session | None,
+    contexts: AsyncExitStack,
+) -> None:
+    """Retire the fixture's Channel before installation, then release borrowed context files."""
+    try:
+        if session is not None:
+            before_pending = tuple(service.runtime._pending)
+            service.runtime.detach(session)
+            assert tuple(service.runtime._pending) == before_pending
+            assert service.runtime._sessions.get(_P) is not session
+    finally:
+        try:
+            await service.close()
+        finally:
+            await contexts.aclose()
+
+
 def test_transient_hold_preserves_queue_debit_pending_result_and_cancel(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owned_status_files: Path
 ) -> None:
@@ -485,7 +562,7 @@ def test_transient_hold_preserves_queue_debit_pending_result_and_cancel(
         source.publish()
         service = _runtime_service(tmp_path, clock, legacy_activation=False)
         setup = AsyncExitStack()
-        setup.push_async_callback(service.close)
+        session: Session | None = None
         try:
             runtime = service.runtime
             channel = rt_data.Channel(runtime.journal)
@@ -548,7 +625,7 @@ def test_transient_hold_preserves_queue_debit_pending_result_and_cancel(
                 == debit_count
             )
         finally:
-            await setup.aclose()
+            await _close_status_borrower(service, session, setup)
 
     asyncio.run(run())
 
@@ -568,7 +645,7 @@ def test_popped_outbox_send_is_not_quiescent_and_cleanup_frame_still_drains(
                 entered.set()
                 await release.wait()
 
-        service.runtime.attach(1131, _hello(), Channel())
+        session = service.runtime.attach(1131, _hello(), Channel())
         service.runtime.signout(_P, ACCOUNT)
         flushing = asyncio.create_task(service.runtime._flush())
         try:
@@ -588,6 +665,8 @@ def test_popped_outbox_send_is_not_quiescent_and_cleanup_frame_still_drains(
         finally:
             release.set()
             await asyncio.gather(flushing, return_exceptions=True)
+            service.runtime.detach(session)
+            assert service.runtime._sessions.get(_P) is not session
             await service.close()
 
     asyncio.run(run())
@@ -604,9 +683,13 @@ def test_foreign_and_stale_session_cannot_close_the_current_owned_socket(
         settings = factory_data._settings(tmp_path, monkeypatch)
         _peer_data(monkeypatch)
         service = brain.production_brain(settings, clock, factory_data.Log())
+        writer: asyncio.StreamWriter | None = None
+        connection: asyncio.Task[None] | None = None
+        writer2: asyncio.StreamWriter | None = None
+        connection2: asyncio.Task[None] | None = None
         try:
             await service.start()
-            stream, writer = await _connect(service, _hello())
+            stream, writer, connection = await _connect(service, _hello())
             session = service.runtime.runner_session(_P)
             record = service.server._connections[1131]
             foreign = replace(session, hello=_hello(_B))
@@ -621,8 +704,8 @@ def test_foreign_and_stale_session_cannot_close_the_current_owned_socket(
             assert stream.at_eof() is False
             source.publish(_B)
             await _refresh(service)
-            await _client_close(writer)
-            stream2, writer2 = await _connect(service, _hello(_B))
+            await _client_close(writer, connection)
+            stream2, writer2, connection2 = await _connect(service, _hello(_B))
             current = service.runtime.runner_session(_P)
             with pytest.raises(RuntimeRefusedError, match="BRAIN_SESSION_RETIREMENT_REFUSED"):
                 await service.server.retire_installation_sessions((session,), owner=_owner(service))
@@ -630,9 +713,12 @@ def test_foreign_and_stale_session_cannot_close_the_current_owned_socket(
             assert service.runtime.runner_session(_P) is current
             assert stream2.at_eof() is False
             assert service.server._connections[1131][2].done() is False
-            await _client_close(writer2)
+            await _client_close(writer2, connection2)
         finally:
-            await service.close()
+            try:
+                await _close_clients((writer, connection), (writer2, connection2))
+            finally:
+                await service.close()
 
     asyncio.run(run())
 
@@ -706,6 +792,7 @@ def test_real_admission_rechecks_source_before_periodic_wake_and_recovers_only_h
             factory_data._settings(tmp_path, monkeypatch), clock, factory_data.Log()
         )
         held = _state_owners(service.runtime)
+        session: Session | None = None
         unexpected = RuntimeError("synthetic reader implementation failure")
 
         def fail() -> bytes:
@@ -741,6 +828,9 @@ def test_real_admission_rechecks_source_before_periodic_wake_and_recovers_only_h
             )
             assert service.runtime.available is True
         finally:
+            if session is not None:
+                service.runtime.detach(session)
+                assert service.runtime._sessions.get(_P) is not session
             await service.close()
 
     asyncio.run(run())
@@ -794,7 +884,7 @@ def test_source_lost_after_real_durable_reserve_never_sends_or_refunds(
         source.publish()
         service = _runtime_service(tmp_path, clock, legacy_activation=False)
         setup = AsyncExitStack()
-        setup.push_async_callback(service.close)
+        session: Session | None = None
         try:
             runtime = service.runtime
             channel = rt_data.Channel(runtime.journal)
@@ -821,7 +911,7 @@ def test_source_lost_after_real_durable_reserve_never_sends_or_refunds(
             )
             reserve = runtime.budget.reserve
 
-            def reserve_then_lose(record: AiDispatchRecord) -> AiDispatchRecord:
+            def reserve_then_lose(record: NativeAiDispatch) -> NativeAiDispatch:
                 committed = reserve(record)  # Real journal/fsync precedes the source loss.
                 source.path.unlink()
                 return committed
@@ -837,7 +927,7 @@ def test_source_lost_after_real_durable_reserve_never_sends_or_refunds(
             assert sum(type(e.record) is AiDispatchRecord for e in runtime.journal.replay()) == 1
             assert runtime._sending == {}
         finally:
-            await setup.aclose()
+            await _close_status_borrower(service, session, setup)
 
     asyncio.run(run())
 
@@ -851,7 +941,7 @@ def test_held_queued_signin_start_cannot_block_its_real_cancel_relay(
         source.publish()
         service = _runtime_service(tmp_path, clock)
         channel = rt_data.Channel(service.runtime.journal)
-        service.runtime.attach(1131, _hello(), channel)
+        session = service.runtime.attach(1131, _hello(), channel)
         try:
             service.runtime.signin_start(_SIGNIN, _P, ACCOUNT)
             source.path.unlink()
@@ -868,9 +958,50 @@ def test_held_queued_signin_start_cannot_block_its_real_cancel_relay(
             assert view is not None
             assert view.state is SignInState.CANCELLED
         finally:
+            service.runtime.detach(session)
+            assert service.runtime._sessions.get(_P) is not session
             await service.close()
 
     asyncio.run(run())
+
+
+async def _close_while_retirement_blocked(
+    service: brain.BrainService,
+    refresh: asyncio.Task[bool],
+    owned_task: asyncio.Task[None],
+    release: asyncio.Event,
+    checkpoints: list[str],
+    patch: pytest.MonkeyPatch,
+) -> None:
+    close_entered = asyncio.Event()
+    installation = _owner(service)
+    original_begin_close = installation.begin_close
+
+    def begin_close() -> None:
+        original_begin_close()
+        close_entered.set()
+
+    patch.setattr(installation, "begin_close", begin_close)
+    closing = asyncio.create_task(service.close())
+    try:
+        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+            await close_entered.wait()
+        assert not closing.done()
+        assert not refresh.done()
+        assert not owned_task.done()
+        assert checkpoints == []
+    except BaseException as primary:
+        release.set()
+        try:
+            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                await asyncio.shield(closing)
+        except BaseException as cleanup:
+            raise primary from cleanup
+        raise
+    else:
+        release.set()
+        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+            await asyncio.shield(closing)
 
 
 @pytest.mark.usefixtures("account_context_files")
@@ -884,8 +1015,7 @@ def test_close_joins_owned_refresh_and_native_channels_before_journal_close(
         settings = factory_data._settings(tmp_path, monkeypatch)
         _peer_data(monkeypatch)
         service = brain.production_brain(settings, clock, factory_data.Log())
-        entered = asyncio.Event()
-        release = asyncio.Event()
+        entered, release = asyncio.Event(), asyncio.Event()
         original_retire = service.server.retire_installation_sessions
         journal_close = service.runtime.journal.close
         checkpoints: list[str] = []
@@ -907,19 +1037,20 @@ def test_close_joins_owned_refresh_and_native_channels_before_journal_close(
             journal_close()
 
         await service.start()
-        stream, writer = await _connect(service, _hello())
-        owned_task = service.server._connections[1131][2]
+        stream, writer, connection = await _connect(service, _hello())
         monkeypatch.setattr(service.server, "retire_installation_sessions", interleaved)
         monkeypatch.setattr(service.runtime.journal, "close", close_journal)
         source.publish(_B)
         refresh = asyncio.create_task(_refresh(service))
         try:
-            async with asyncio.timeout(2):
+            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
                 await entered.wait()
-            await service.close()
-            assert owned_task.done() is True
+            await _close_while_retirement_blocked(
+                service, refresh, connection, release, checkpoints, monkeypatch
+            )
+            assert connection.done() is True
             assert checkpoints == ["owned-refresh-and-channels-closed"]
-            async with asyncio.timeout(2):
+            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
                 assert await stream.read() == b""
             reads = len(source.reads)
             await asyncio.sleep(0)
@@ -927,8 +1058,10 @@ def test_close_joins_owned_refresh_and_native_channels_before_journal_close(
         finally:
             release.set()
             await asyncio.gather(refresh, return_exceptions=True)
-            await _client_close(writer)
-            await service.close()
+            try:
+                await _client_close(writer, connection)
+            finally:
+                await service.close()
 
     asyncio.run(run())
 
@@ -979,7 +1112,7 @@ def test_transient_absence_and_same_pin_restoration_keep_sent_signin_owned(
         runtime = service.runtime
         _peer_data(monkeypatch)
         await service.server.start()
-        stream, writer = await _connect(service, _hello())
+        stream, writer, connection = await _connect(service, _hello())
         session = runtime.runner_session(_P)
         record = service.server._connections[1131]
         try:
@@ -1021,7 +1154,7 @@ def test_transient_absence_and_same_pin_restoration_keep_sent_signin_owned(
             assert view.state is SignInState.CANCELLED
             assert runtime.runner_session(_P) is session
         finally:
-            await _client_close(writer)
+            await _client_close(writer, connection)
             await service.close()
 
     asyncio.run(run())
@@ -1050,7 +1183,7 @@ def test_changed_pin_revokes_only_unsent_held_start_after_exact_channel_close(
         runtime.bind_login_contexts(RetirerData())
         _peer_data(monkeypatch)
         await service.server.start()
-        stream, writer = await _connect(service, _hello())
+        stream, writer, connection = await _connect(service, _hello())
         record = service.server._connections[1131]
         try:
             runtime.signin_start(_SIGNIN, _P, ACCOUNT)
@@ -1069,7 +1202,7 @@ def test_changed_pin_revokes_only_unsent_held_start_after_exact_channel_close(
             assert runtime._specs[_P].tree_sha256 == _B
             assert runtime._canaries == set()
         finally:
-            await _client_close(writer)
+            await _client_close(writer, connection)
             await service.close()
 
     asyncio.run(run())
@@ -1086,7 +1219,7 @@ def test_changed_pin_waits_for_sent_signin_but_verifying_is_not_physical_work(
         runtime = service.runtime
         _peer_data(monkeypatch)
         await service.server.start()
-        stream, writer = await _connect(service, _hello())
+        stream, writer, connection = await _connect(service, _hello())
         session = runtime.runner_session(_P)
         record = service.server._connections[1131]
         received = asyncio.Event()
@@ -1136,7 +1269,7 @@ def test_changed_pin_waits_for_sent_signin_but_verifying_is_not_physical_work(
             assert view.state is SignInState.VERIFYING
             assert runtime._canaries == set()
         finally:
-            await _client_close(writer)
+            await _client_close(writer, connection)
             await service.close()
 
     asyncio.run(run())
@@ -1261,6 +1394,7 @@ class _Ir18Withdrawal:
 
 
 @pytest.mark.parametrize("withdrawal", ["after-admin-fsync", "after-context-publication"])
+@pytest.mark.usefixtures("account_context_files")
 def test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit(
     files: Path,
     tmp_path: Path,
@@ -1289,6 +1423,8 @@ def test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit(
             witness.check_refusal(reply, session, channel)
             await _ir18_recover_fresh_signin(service, source, channel, account, witness.sid, files)
         finally:
+            runtime.detach(session)
+            assert runtime._sessions.get(_P) is not session
             await service.close()
 
     asyncio.run(run())
@@ -1346,12 +1482,13 @@ class _Ir18CustodyWithdrawal(_Ir18Withdrawal):
         return receipt
 
 
+@pytest.mark.usefixtures("account_context_files")
 def test_real_unstarted_retirement_permission_failure_latches_debt_without_start(
     files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def run() -> None:
         assert os.geteuid() != 0  # This unit fixture requires a genuine unprivileged denial.
-        service, source, account, channel, _session = await _ir18_login_fixture(
+        service, source, account, channel, session = await _ir18_login_fixture(
             tmp_path, monkeypatch
         )
         assert service.admin is not None
@@ -1379,17 +1516,20 @@ def test_real_unstarted_retirement_permission_failure_latches_debt_without_start
             assert service.runtime.available is False
         finally:
             witness.permit.parent.chmod(0o755)
+            service.runtime.detach(session)
+            assert service.runtime._sessions.get(_P) is not session
             with pytest.raises(RuntimeRefusedError, match="LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED"):
                 await service.close()
 
     asyncio.run(run())
 
 
+@pytest.mark.usefixtures("account_context_files")
 def test_unstarted_retirement_refuses_owned_sid_and_preserves_foreign_sid_permit(
     files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def run() -> None:
-        service, source, account, channel, _session = await _ir18_login_fixture(
+        service, source, account, channel, session = await _ir18_login_fixture(
             tmp_path, monkeypatch
         )
         runtime = service.runtime
@@ -1430,6 +1570,8 @@ def test_unstarted_retirement_refuses_owned_sid_and_preserves_foreign_sid_permit
             source.publish()
             assert runtime.available is False
         finally:
+            runtime.detach(session)
+            assert runtime._sessions.get(_P) is not session
             with pytest.raises(RuntimeRefusedError, match="LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED"):
                 await service.close()
 

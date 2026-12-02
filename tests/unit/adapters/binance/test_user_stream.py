@@ -8,6 +8,7 @@ end.
 """
 
 import asyncio
+import gc
 import json
 import os
 import socket
@@ -15,9 +16,10 @@ import sys
 import threading
 import tomllib
 from collections import deque
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncGenerator, AsyncIterator, Iterator
 from decimal import Decimal
 from pathlib import Path
+from typing import cast
 from urllib.parse import parse_qsl
 
 import pytest
@@ -807,22 +809,28 @@ def test_si5_relay_loopback_delivers_fakebinance_frames_and_gaps(
         hub = hub_of(opener)
         usd, coin = consumer(hub, UM), consumer(hub, CM)
         usd_events, coin_events = usd.events(), coin.events()
-        assert isinstance(await next_event(usd_events, 5.0), StreamState)
-        assert isinstance(await next_event(coin_events, 5.0), StreamState)
-        assert relay.subscribers(Venue.BINANCE) == 1  # type: ignore[attr-defined]
-        usd.release(usd.epoch)
-        coin.release(coin.epoch)
-        for text in (*frames, coin_frame):
-            relay.publish(Venue.BINANCE, text)  # type: ignore[attr-defined]
-        got_usd = [await next_event(usd_events, 5.0) for _ in frames]
-        got_coin = [await next_event(coin_events, 5.0)]
-        relay.gap(Venue.BINANCE)  # type: ignore[attr-defined]
-        for events, got in ((usd_events, got_usd), (coin_events, got_coin)):
-            got.append(await next_event(events, 5.0))
-            got.append(await next_event(events, 5.0))
-        usd.close()
-        coin.close()
-        hub.close()
+        try:
+            assert isinstance(await next_event(usd_events, 5.0), StreamState)
+            assert isinstance(await next_event(coin_events, 5.0), StreamState)
+            assert relay.subscribers(Venue.BINANCE) == 1  # type: ignore[attr-defined]
+            usd.release(usd.epoch)
+            coin.release(coin.epoch)
+            for text in (*frames, coin_frame):
+                relay.publish(Venue.BINANCE, text)  # type: ignore[attr-defined]
+            got_usd = [await next_event(usd_events, 5.0) for _ in frames]
+            got_coin = [await next_event(coin_events, 5.0)]
+            relay.gap(Venue.BINANCE)  # type: ignore[attr-defined]
+            for events, got in ((usd_events, got_usd), (coin_events, got_coin)):
+                got.append(await next_event(events, 5.0))
+                got.append(await next_event(events, 5.0))
+        finally:
+            usd.close()
+            coin.close()
+            await cast("AsyncGenerator[UserEvent]", usd_events).aclose()
+            await cast("AsyncGenerator[UserEvent]", coin_events).aclose()
+            await hub.reap()
+        assert hub.release_ready
+        gc.collect()  # Surface socket-retirement warnings before this event loop closes.
         return got_usd, got_coin
 
     got_usd, got_coin = asyncio.run(scenario())

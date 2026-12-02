@@ -225,9 +225,10 @@ def test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget(
             system_cases._live_setting_peer(actual),
         ):
             await primary_cases._prepare_original_primary_for_source_error(actual)
-            report, deadline = await primary_cases._submit_primary_after_setting_as_production(
-                actual
-            )
+            with primary_cases._defer_zero_fill_primary_query(monkeypatch):
+                report, deadline = await primary_cases._submit_primary_after_setting_as_production(
+                    actual
+                )
             assert report.status is ExecStatus.RECORDED, (report.status, report.code)
             assert report.order_state is OrderState.ACKED
             key = DispatchKey(actual.original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)

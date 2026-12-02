@@ -273,7 +273,7 @@ def test_release_declares_ssh_first_then_actual_l8_core_entry(
     )
     declared = image.release_services(K, strict_modes_no=strict)
     assert declared is not None
-    sshd, core = declared.specs
+    sshd, core, _portal = declared.specs
     assert sshd == kernel.ServiceSpec("sshd", image._ssh_argv(strict_modes_no=strict), Path("/"))
     # The fixture binds coresock to the test gid; the image uses 1004 for both roles.
     assert core == kernel.core_service(
@@ -289,7 +289,7 @@ def test_release_declares_ssh_first_then_actual_l8_core_entry(
         "--vault-key-fd",
         "3",
     )
-    assert [spec.name for spec in declared.specs] == ["sshd", "core"]  # Portal never declared.
+    assert [spec.name for spec in declared.specs] == ["sshd", "core", "portal"]
     assert declared.watchdog_poll_s == 5
     manifest = rm.parse_manifest((installed / rm.MANIFEST_NAME).read_bytes())
     assert declared.built_utc_ns == manifest.spec.source_date_epoch * image.NS
@@ -315,9 +315,14 @@ def test_serve_keeps_ssh_and_names_the_held_state(
         return declared if outcome == "declared" else None
 
     def run_services(
-        _k: object, declarations: object, *, strict_modes_no: bool, held: str = image._HELD
+        _k: object,
+        declarations: object,
+        *,
+        strict_modes_no: bool,
+        held: str = image._HELD,
+        release_channel: bool = False,
     ) -> None:
-        recorder.calls.append((declarations, strict_modes_no, held))
+        recorder.calls.append((declarations, strict_modes_no, held, release_channel))
 
     monkeypatch.setattr(image, "require_root", lambda: None)
     monkeypatch.setattr(image, "load_kernel", lambda: K)
@@ -325,9 +330,9 @@ def test_serve_keeps_ssh_and_names_the_held_state(
     monkeypatch.setattr(image, "run_services", run_services)
     assert image.main(("--serve", "--strict-modes-no")) == 0
     expected = {
-        "absent": (None, True, "HELD_RELEASE_DECLARATION_UNAVAILABLE"),
-        "refused": (None, True, "HELD_RELEASE_DECLARATION_REFUSED"),
-        "declared": (declared, True, "HELD_RELEASE_DECLARATION_UNAVAILABLE"),
+        "absent": (None, True, "HELD_RELEASE_DECLARATION_UNAVAILABLE", True),
+        "refused": (None, True, "HELD_RELEASE_DECLARATION_REFUSED", True),
+        "declared": (declared, True, "HELD_RELEASE_DECLARATION_UNAVAILABLE", True),
     }[outcome]
     assert recorder.calls == [expected]
 
@@ -348,23 +353,28 @@ def test_serve_keeps_ssh_and_names_the_held_state(
 def test_any_release_refusal_keeps_ssh_and_names_the_refused_state(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], error: Exception
 ) -> None:
-    calls: list[tuple[object, bool, str]] = []
+    calls: list[tuple[object, bool, str, bool]] = []
 
     def release_services(_k: object, *, strict_modes_no: bool) -> image.Services | None:
         assert strict_modes_no is False
         raise error
 
     def run_services(
-        _k: object, declarations: object, *, strict_modes_no: bool, held: str = image._HELD
+        _k: object,
+        declarations: object,
+        *,
+        strict_modes_no: bool,
+        held: str = image._HELD,
+        release_channel: bool = False,
     ) -> None:
-        calls.append((declarations, strict_modes_no, held))
+        calls.append((declarations, strict_modes_no, held, release_channel))
 
     monkeypatch.setattr(image, "require_root", lambda: None)
     monkeypatch.setattr(image, "load_kernel", lambda: K)
     monkeypatch.setattr(image, "release_services", release_services)
     monkeypatch.setattr(image, "run_services", run_services)
     assert image.main(("--serve",)) == 0
-    assert calls == [(None, False, "HELD_RELEASE_DECLARATION_REFUSED")]
+    assert calls == [(None, False, "HELD_RELEASE_DECLARATION_REFUSED", True)]
     assert capsys.readouterr().err == ""
 
 
@@ -381,17 +391,22 @@ def test_deeply_nested_receipt_is_a_closed_refusal_and_ssh_still_serves(
     _activate(installed)
     with pytest.raises(image.ImageError, match="metadata refused"):
         image.active_release(K)
-    calls: list[tuple[object, bool, str]] = []
+    calls: list[tuple[object, bool, str, bool]] = []
 
     def run_services(
-        _k: object, declarations: object, *, strict_modes_no: bool, held: str = image._HELD
+        _k: object,
+        declarations: object,
+        *,
+        strict_modes_no: bool,
+        held: str = image._HELD,
+        release_channel: bool = False,
     ) -> None:
-        calls.append((declarations, strict_modes_no, held))
+        calls.append((declarations, strict_modes_no, held, release_channel))
 
     monkeypatch.setattr(image, "load_kernel", lambda: K)
     monkeypatch.setattr(image, "run_services", run_services)
     assert image.main(("--serve", "--strict-modes-no")) == 0
-    assert calls == [(None, True, "HELD_RELEASE_DECLARATION_REFUSED")]
+    assert calls == [(None, True, "HELD_RELEASE_DECLARATION_REFUSED", True)]
 
 
 def test_metadata_parser_turns_deep_nesting_into_a_closed_refusal() -> None:
@@ -493,3 +508,55 @@ def test_liveness_is_independent_of_a_declared_core_state(
     )
     # Health stays liveness only: a crash-looping Core never fails the container check.
     assert image.liveness(cast("image.Kernel", fake)) == (20, 21)
+
+
+def test_root_observe_projects_complete_schema_pair_through_original_artifact_path(
+    installed: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Real candidate IO with declared metadata DATA, never a native Root witness."""
+    digest = rm.digest((installed / "bundle.tar").read_bytes())
+    image_data: dict[str, object] = {
+        "image": "0.2.1",
+        "target": {"python": "cp314", "platform": "manylinux_2_41_aarch64"},
+        "python_sha256": "a" * 64,
+    }
+    monkeypatch.setattr(image, "_release_image_identity", lambda: image_data)
+    monkeypatch.setattr(image, "_release_live", lambda _kernel: False)
+    monkeypatch.setattr(
+        image,
+        "_release_metadata",
+        lambda _kernel: (False, (("core.db", 4), ("market.db", 5))),
+        raising=False,
+    )
+    assert image._release_job(K, ("observe", installed.name, digest, "b" * 32)) == 0
+    observed = json.loads(capsys.readouterr().out)
+    assert observed == {
+        "bundle_sha256": digest,
+        **image_data,
+        "live_authorized": False,
+        "schemas": {"core.db": 4, "market.db": 5},
+        "reason": "NATIVE_FACTS_OBSERVED",
+    }
+
+
+def test_actual_release_declaration_includes_original_portal_module_after_core(
+    installed: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Real receiver artifacts and Kernel declarations; no listener or native role claim."""
+    _activate(installed)
+    monkeypatch.setattr(image, "watchdog_poll", lambda _k, _chosen: 5)
+    declared = image.release_services(K, strict_modes_no=False)
+    assert declared is not None
+    assert tuple(spec.name for spec in declared.specs) == ("sshd", "core", "portal")
+    portal = declared.specs[2]
+    assert portal.argv == (
+        str(installed / "venv/bin/python"),
+        "-I",
+        "-B",
+        "-m",
+        "trader_dash",
+        "--bootstrap",
+        "/etc/trader/bootstrap.toml",
+    )
+    assert portal.cwd == installed
+    assert portal.supplementary_groups == (os.getgid(),)

@@ -24,14 +24,23 @@ from deploy.router import supervisor as kernel
 from deploy.router import supervisor_image as image
 
 EXPECTED = {
-    "format": "trader.sbox-channel.policy.v1",
+    "format": "trader.sbox-channel.policy.v4",
     "peer_mode": "uid",
     "peer_uid": 1010,
     "socket_path": "/run/trader-sbox/sbox.sock",
     "frame_deadline_ms": 1000,
     "max_frame_bytes": 65536,
     "core_connections": 6,
-    "purposes": ["gate.read", "stream.attach"],
+    "purposes": [
+        "gate.read",
+        "stream.attach",
+        "write.status",
+        "charter.get",
+        "guard.facts",
+        "guard.leverage_bound",
+        "ceilings.get",
+        "stream.session",
+    ],
 }
 
 
@@ -45,6 +54,14 @@ def test_channel_body_is_exact_canonical_transport_data_without_permission_field
     assert Path("/run/trader-sbox-channel") == image._CHANNEL_DIRECTORY
 
 
+def test_previous_extended_channel_bytes_remain_exact() -> None:
+    previous = dict(EXPECTED)
+    previous["format"] = "trader.sbox-channel.policy.v3"
+    previous["purposes"] = cast("list[str]", EXPECTED["purposes"])[:-1]
+    expected = json.dumps(previous, sort_keys=True, separators=(",", ":")).encode("ascii") + b"\n"
+    assert expected == image._EXTENDED_CHANNEL_BYTES
+
+
 def test_channel_limits_match_existing_normative_peer_table() -> None:
     source = Path(__file__).resolve().parents[3] / "src/trader_safebox/data/peers.toml"
     peers = tomllib.loads(source.read_text(encoding="utf-8"))
@@ -55,7 +72,10 @@ def test_channel_limits_match_existing_normative_peer_table() -> None:
     assert socket["frame_deadline_ms"] == EXPECTED["frame_deadline_ms"]
     assert socket["max_frame_bytes"] == EXPECTED["max_frame_bytes"]
     assert socket["peers"]["core"]["max_connections"] == EXPECTED["core_connections"]
-    assert set(cast("list[str]", EXPECTED["purposes"])) <= set(socket["peers"]["core"]["verbs"])
+    purposes = set(cast("list[str]", EXPECTED["purposes"]))
+    # Scoped session state is a closed form of the already allowed stream.attach verb.
+    assert "stream.session" in purposes
+    assert purposes - {"stream.session"} <= set(socket["peers"]["core"]["verbs"])
 
 
 def test_actual_nonroot_cannot_reach_publication_filesystem(

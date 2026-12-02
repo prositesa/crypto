@@ -62,8 +62,9 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
+from hashlib import sha256
 from types import MappingProxyType
-from typing import Annotated, Final, Literal, Self
+from typing import Annotated, Final, Literal, Self, cast
 
 from pydantic import (
     AfterValidator,
@@ -83,6 +84,7 @@ from trader_domain.brain_calibration import CalibrationSnapshot
 from trader_domain.brain_catalog import (
     API_KEY_PROVIDERS,
     PLANS_OF,
+    UID_OF,
     ProviderId,
     Role,
     TermsStatus,
@@ -105,22 +107,32 @@ from trader_domain.brain_ids import (
     MAX_INT64,
     SHA256_PATTERN,
     AccountId,
+    CurrentStatusOperationData,
     CycleId,
     DecisionId,
     EpisodeId,
     LabelId,
+    ManagementPackRef,
+    ManagementReviewId,
     ModelId,
     PackRef,
     PredictionId,
     RequestId,
     Sha256Hex,
+    current_status_operation_id_of,
     cycle_id_of,
     decision_id_of,
     episode_id_of,
     label_id_of,
+    management_request_id_of,
     pack_ref_of,
     prediction_id_of,
     request_id_of,
+)
+from trader_domain.brain_management import (
+    ManagementScopeV1,
+    check_management_scope,
+    management_pack_from_bytes,
 )
 from trader_domain.brain_outputs import (
     AbstainReason,
@@ -142,6 +154,7 @@ from trader_domain.brain_pack import (
     PackSymbol,
 )
 from trader_domain.brain_scoring import CellScore
+from trader_domain.brain_specs import SPECS
 from trader_domain.brain_targets import (
     TARGET_VERSION,
     BarrierLabel,
@@ -160,6 +173,7 @@ from trader_domain.brain_wire import (
     CallPurpose,
     Count,
     InvocationMetadataV1,
+    InvocationMetadataV2,
     SchemaId,
     UtcNs,
     WireCode,
@@ -170,8 +184,10 @@ from trader_domain.canonical_json import (
     canonical_sha256,
     loads_strict,
 )
+from trader_domain.management_horizon import ManagementOperationHorizonV1
 
 TERMINAL_RECORD_VERSION: Final = 2
+CHARTER_INVOCATION_RECORD_VERSION: Final = 3
 RECORD_VERSION: Final = 1
 """The ``v`` of every record; a change of a record's shape is a new version."""
 GENESIS_HASH: Final = "0" * 64
@@ -228,6 +244,10 @@ class RecordKind(StrEnum):
     CYCLE_FINISHED = "CYCLE_FINISHED"
     AI_INVOCATION = "AI_INVOCATION"
     ACCOUNT_OPERATION = "ACCOUNT_OPERATION"
+    CANARY_VERDICT = "CANARY_VERDICT"
+    INSTALLATION_OBSERVATION = "INSTALLATION_OBSERVATION"
+    VERSION_STATUS_CONSUMPTION = "VERSION_STATUS_CONSUMPTION"
+    MANAGEMENT_REVIEW = "MANAGEMENT_REVIEW"
 
 
 class AbortReason(StrEnum):
@@ -625,6 +645,8 @@ class AiDispatchRecord(BrainRecord):
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
+        if self.output_schema_id == "review.v2":
+            raise ValueError("management dispatch requires its version2 codec")
         in_episode = self.role in _DISCUSSION_ROLES
         if in_episode != (self.episode_id is not None) or in_episode != (self.symbol is not None):
             raise ValueError("dispatch episode scope differs")
@@ -682,6 +704,31 @@ class AiInvocationRecord(JournalRecord):
         return self
 
 
+class AiInvocationRecordV3(JournalRecord):
+    """Original debit-bound expected charter, fsynced before native delivery."""
+
+    kind: Literal[RecordKind.AI_INVOCATION] = RecordKind.AI_INVOCATION
+    v: Literal[3] = 3
+    request_id: RequestId
+    context: InvocationMetadataV2
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_v3(cls, value: object) -> object:
+        if type(value) is not int or value != CHARTER_INVOCATION_RECORD_VERSION:
+            raise ValueError("native invocation record version3 required")
+        return value
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if type(self.v) is not int or self.at_utc_ns != self.context.issued_utc_ns:
+            raise ValueError("invocation record envelope differs")
+        return self
+
+
+type NativeAiInvocation = AiInvocationRecord | AiInvocationRecordV3
+
+
 class AiCallRecord(BrainRecord):
     """One call to one brain: the request's facts, the runner's result and core's check of it.
 
@@ -710,6 +757,8 @@ class AiCallRecord(BrainRecord):
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
+        if self.output_schema_id == "review.v2":
+            raise ValueError("management result requires its version2 codec")
         if self.result.request_id != self.request_id:
             raise ValueError("the result belongs to another request")
         self._scope_holds()
@@ -751,7 +800,530 @@ class AiCallRecord(BrainRecord):
             raise ValueError("only a check that abstains has a reason and a message")
 
 
+class ManagementReviewRecord(JournalRecord):
+    """The original durable MANAGEMENT request scope, never a completed result.
+
+    The canonical pack is retained for result replay after a Core restart. Prompt
+    bytes remain outside the journal; their complete request digest is bound here.
+    """
+
+    kind: Literal[RecordKind.MANAGEMENT_REVIEW] = RecordKind.MANAGEMENT_REVIEW
+    v: Literal[1] = 1
+    request_id: RequestId
+    provider_id: ProviderId
+    account_id: AccountId
+    model_id: ModelId
+    attempt: AttemptNo
+    scope: ManagementScopeV1
+    pack_document: Annotated[StrictStr, Field(max_length=96 * 1024)]
+    request_sha256: Sha256Hex
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if type(self.v) is not int:
+            raise ValueError("native management request version required")
+        try:
+            pack = management_pack_from_bytes(self.pack_document.encode("ascii"))
+        except (ValueError, UnicodeError):
+            raise ValueError("canonical management request pack required") from None
+        check_management_scope(self.scope, pack)
+        if (
+            self.request_id
+            != management_request_id_of(self.scope.review_id, self.provider_id, self.attempt)
+            or not self.at_utc_ns < self.scope.deadline_utc_ns
+        ):
+            raise ValueError("management original request binding differs")
+        return self
+
+
+class ManagementReviewRecordV2(ManagementReviewRecord):
+    """An original request carrying its producer's retained native operation cap."""
+
+    v: Literal[2] = 2  # type: ignore[assignment]
+    operation_horizon: ManagementOperationHorizonV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def _original_horizon(self) -> Self:
+        horizon = self.operation_horizon
+        if horizon is not None and (
+            horizon.original_request_ref != self.scope.original_request_ref
+            or horizon.deadline_utc_ns != self.scope.deadline_utc_ns
+        ):
+            raise ValueError("management horizon and original request differ")
+        return self
+
+
+def _management_call_scope(  # noqa: PLR0913 -- Bind each original native identity field explicitly.
+    scope: ManagementScopeV1,
+    *,
+    request_id: str,
+    provider: ProviderId,
+    attempt: int,
+    review_id: str,
+    episode_id: str,
+    pack_ref: str,
+    pack_sha256: str,
+    deadline_utc_ns: int,
+) -> None:
+    if (
+        review_id != scope.review_id
+        or episode_id != scope.episode_id
+        or request_id != management_request_id_of(review_id, provider, attempt)
+        or pack_ref != scope.pack_ref
+        or pack_sha256 != scope.pack_sha256
+        or deadline_utc_ns != scope.deadline_utc_ns
+    ):
+        raise ValueError("management call and original scope differ")
+
+
+class AiDispatchRecordV2(JournalRecord):
+    """Explicit MANAGEMENT debit on the existing provider budget ledger."""
+
+    kind: Literal[RecordKind.AI_DISPATCH] = RecordKind.AI_DISPATCH
+    v: Literal[2] = 2
+    request_id: RequestId
+    cycle_id: ManagementReviewId
+    episode_id: EpisodeId
+    symbol: None
+    provider_id: ProviderId
+    account_id: AccountId
+    model_id: ModelId
+    role: Literal[Role.FINAL]
+    purpose: Literal[CallPurpose.DECISION]
+    round_no: Literal[0]
+    attempt: AttemptNo
+    output_schema_id: Literal["review.v2"]
+    pack_sha256: Sha256Hex
+    pack_ref: ManagementPackRef
+    prompt_sha256: Sha256Hex
+    charter_sha256: Sha256Hex
+    context_ref: Annotated[StrictStr, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$")]
+    context_generation: Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
+    context_sha256: Sha256Hex
+    deadline_utc_ns: UtcNs
+    scope_kind: Literal["MANAGEMENT"]
+    scope: ManagementScopeV1
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if type(self.v) is not int or type(self.round_no) is not int:
+            raise ValueError("native management version/round required")
+        _management_call_scope(
+            self.scope,
+            request_id=self.request_id,
+            provider=self.provider_id,
+            attempt=self.attempt,
+            review_id=self.cycle_id,
+            episode_id=self.episode_id,
+            pack_ref=self.pack_ref,
+            pack_sha256=self.pack_sha256,
+            deadline_utc_ns=self.deadline_utc_ns,
+        )
+        if self.deadline_utc_ns < self.at_utc_ns:
+            raise ValueError("management dispatch deadline elapsed")
+        return self
+
+
+class AiCallRecordV2(JournalRecord):
+    """Durable checked MANAGEMENT result; no entry or execution authority."""
+
+    kind: Literal[RecordKind.AI_CALL] = RecordKind.AI_CALL
+    v: Literal[2] = 2
+    request_id: RequestId
+    cycle_id: ManagementReviewId
+    episode_id: EpisodeId
+    symbol: None
+    role: Literal[Role.FINAL]
+    purpose: Literal[CallPurpose.DECISION]
+    round_no: Literal[0]
+    attempt: AttemptNo
+    output_schema_id: Literal["review.v2"]
+    pack_sha256: Sha256Hex
+    pack_ref: ManagementPackRef
+    prompt_sha256: Sha256Hex
+    deadline_utc_ns: UtcNs
+    result: BrainCallResult
+    check: CheckStatus
+    check_reason: BrainReason | None
+    check_message: MessageText | None
+    scope_kind: Literal["MANAGEMENT"]
+    scope: ManagementScopeV1
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if type(self.v) is not int or type(self.round_no) is not int:
+            raise ValueError("native management version/round required")
+        if self.result.request_id != self.request_id:
+            raise ValueError("management result belongs to another request")
+        _management_call_scope(
+            self.scope,
+            request_id=self.request_id,
+            provider=self.result.provider_id,
+            attempt=self.attempt,
+            review_id=self.cycle_id,
+            episode_id=self.episode_id,
+            pack_ref=self.pack_ref,
+            pack_sha256=self.pack_sha256,
+            deadline_utc_ns=self.deadline_utc_ns,
+        )
+        answered = self.result.outcome is CallOutcome.OK
+        if (self.check is CheckStatus.NOT_CHECKED) == answered:
+            raise ValueError("management answers require an actual semantic check")
+        if self.check is CheckStatus.ABSTAIN:
+            if self.check_reason is None:
+                raise ValueError("management check refusal needs its reason")
+        elif self.check_reason is not None or self.check_message is not None:
+            raise ValueError("only management check refusal has a reason/message")
+        return self
+
+
+type NativeAiDispatch = AiDispatchRecord | AiDispatchRecordV2
+type NativeAiCall = AiCallRecord | AiCallRecordV2
+
+
 # --- the pool, the gate and the decision ----------------------------------------------------------
+
+
+class CanaryVerdict(StrEnum):
+    """The original native completion branch, never persistent call permission."""
+
+    ACCEPTED_CURRENT = "ACCEPTED_CURRENT"
+    REJECTED = "REJECTED"
+
+
+class CanaryVerdictRecordV1(JournalRecord):
+    """A native canary disposition joined to its original debit and completed call.
+
+    Missing history is unknown. Replaying this fact restores neither readiness
+    nor STATUS, and generation0 acceptance never grants DECISION permission.
+    """
+
+    kind: Literal[RecordKind.CANARY_VERDICT] = RecordKind.CANARY_VERDICT
+    v: Literal[1] = 1
+    request_id: RequestId
+    dispatch_record_hash: Sha256Hex
+    call_record_hash: Sha256Hex
+    verdict: CanaryVerdict
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_v1(cls, value: object) -> object:
+        if type(value) is not int or value != 1:
+            raise ValueError("native canary verdict version1 required")
+        return value
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class InstallationSourceData:
+    """Closed historical public source facts; never native admission authority."""
+
+    stable_sha256: str
+    cli_version: str
+    boot_id: str
+    time_namespace: str
+
+
+_INSTALLATION_SOURCE_MAX_BYTES: Final = 65536
+_INSTALLATION_ROW_MAX_BYTES: Final = 4096
+_INSTALLATION_PROJECTION_FIELDS: Final = frozenset(
+    {
+        "format",
+        "boot_id",
+        "time_namespace",
+        "published_mono_ns",
+        "observation_max_age_ms",
+        "release",
+        "observations",
+    }
+)
+_INSTALLATION_RELEASE_FIELDS: Final = frozenset(
+    {
+        "sv",
+        "seq",
+        "bundle_sha256",
+        "table_sha256",
+        "receipt_sha256",
+    }
+)
+_INSTALLATION_OBSERVATION_FIELDS: Final = frozenset(
+    {
+        "format",
+        "provider_id",
+        "runner_uid",
+        "cli_uid",
+        "sv",
+        "seq",
+        "bundle_sha256",
+        "table_sha256",
+        "receipt_sha256",
+        "tree_pin_sha256",
+        "tree_sha256",
+        "cli_version",
+        "stdout_sha256",
+        "stderr_sha256",
+        "measured_mono_ns",
+    }
+)
+
+
+def _installation_object(value: object, fields: frozenset[str]) -> dict[str, object]:
+    if type(value) is not dict or set(value) != fields:
+        raise ValueError("closed public installation object required")
+    return cast("dict[str, object]", value)
+
+
+def _installation_text(value: object, pattern: str) -> str:
+    if type(value) is not str or re.fullmatch(pattern, value) is None:
+        raise ValueError("closed installation native text required")
+    return value
+
+
+def _installation_int(value: object, *, positive: bool = False) -> int:
+    if type(value) is not int or not int(positive) <= value <= MAX_INT64:
+        raise ValueError("closed installation native integer required")
+    return value
+
+
+def _installation_release(value: object) -> dict[str, object]:
+    release = _installation_object(value, _INSTALLATION_RELEASE_FIELDS)
+    _installation_text(release["sv"], r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
+    _installation_int(release["seq"], positive=True)
+    for name in _INSTALLATION_RELEASE_FIELDS - {"sv", "seq"}:
+        _installation_text(release[name], SHA256_PATTERN)
+    return release
+
+
+def _installation_row(value: object, release: dict[str, object]) -> dict[str, object]:
+    row = _installation_object(value, _INSTALLATION_OBSERVATION_FIELDS)
+    if len(canonical_bytes(row)) > _INSTALLATION_ROW_MAX_BYTES:
+        raise ValueError("bounded historical observation required")
+    provider_text = _installation_text(row["provider_id"], r"[a-z][a-z0-9_]*")
+    provider = ProviderId(provider_text)
+    if (
+        provider not in SPECS
+        or row["format"] != "brain.startup.v1"
+        or _installation_int(row["runner_uid"]) != UID_OF[provider] + 30
+        or _installation_int(row["cli_uid"]) != UID_OF[provider]
+        or any(type(row[k]) is not type(v) or row[k] != v for k, v in release.items())
+    ):
+        raise ValueError("installation provider/release relation required")
+    _installation_text(row["cli_version"], r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
+    for name in ("tree_pin_sha256", "tree_sha256", "stdout_sha256", "stderr_sha256"):
+        _installation_text(row[name], SHA256_PATTERN)
+    _installation_int(row["measured_mono_ns"])
+    if row["tree_pin_sha256"] != row["tree_sha256"]:
+        raise ValueError("installation measured tree differs")
+    return row
+
+
+def installation_source_data(source_json: str, provider: ProviderId) -> InstallationSourceData:
+    """Validate historical public structure; never current Clock or compiled approval."""
+    if type(source_json) is not str or type(provider) is not ProviderId:
+        raise ValueError("native historical source DATA required")
+    data = source_json.encode("utf-8")
+    if not 0 < len(data) <= _INSTALLATION_SOURCE_MAX_BYTES:
+        raise ValueError("bounded installation source required")
+    value = _installation_object(loads_strict(data), _INSTALLATION_PROJECTION_FIELDS)
+    if canonical_bytes(value) + b"\n" != data or value["format"] != "brain.installation.v1":
+        raise ValueError("closed canonical installation source required")
+    boot = _installation_text(value["boot_id"], r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+    domain = _installation_text(
+        value["time_namespace"], r"(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)"
+    )
+    published = _installation_int(value["published_mono_ns"])
+    age_ms = _installation_int(value["observation_max_age_ms"], positive=True)
+    release = _installation_release(value["release"])
+    rows = value["observations"]
+    if type(rows) is not list or not 0 < len(rows) <= len(SPECS):
+        raise ValueError("installation observations required")
+    observed = [_installation_row(row, release) for row in rows]
+    names = [cast("str", row["provider_id"]) for row in observed]
+    if names != sorted(set(names)):
+        raise ValueError("sorted unique installation observations required")
+    if any(
+        not 0 <= published - cast("int", row["measured_mono_ns"]) <= age_ms * 1000000
+        for row in observed
+    ):
+        raise ValueError("historical observation publication relation differs")
+    selected = [row for row in observed if row["provider_id"] == provider.value]
+    if len(selected) != 1:
+        raise ValueError("one installation provider required")
+    row = selected[0]
+    return InstallationSourceData(
+        canonical_sha256(
+            {
+                "format": "brain.current-status-installation/v1",
+                "release": release,
+                "provider_id": provider.value,
+                "runner_uid": row["runner_uid"],
+                "cli_version": row["cli_version"],
+                "tree_sha256": row["tree_sha256"],
+            }
+        ),
+        cast("str", row["cli_version"]),
+        boot,
+        domain,
+    )
+
+
+class InstallationObservationRecordV1(JournalRecord):
+    """Native owner fact, recorded only after genuine held commit or clean retirement."""
+
+    kind: Literal[RecordKind.INSTALLATION_OBSERVATION] = RecordKind.INSTALLATION_OBSERVATION
+    v: Literal[1] = 1
+    provider_id: ProviderId
+    stage: Literal["ACCEPTED", "RETIRED"]
+    source_json: StrictStr | None = Field(repr=False)
+    source_sha256: Sha256Hex | None
+    previous_accepted_record_hash: Sha256Hex | None
+    accepted_record_hash: Sha256Hex | None
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_v1(cls, value: object) -> object:
+        if type(value) is not int or value != 1:
+            raise ValueError("native installation observation version1 required")
+        return value
+
+    @model_validator(mode="after")
+    def _relation(self) -> Self:
+        if self.stage == "ACCEPTED":
+            if self.source_json is None or self.accepted_record_hash is not None:
+                raise ValueError("accepted exact source required")
+            if sha256(self.source_json.encode("utf-8")).hexdigest() != self.source_sha256:
+                raise ValueError("installation source hash differs")
+            installation_source_data(self.source_json, self.provider_id)
+        elif (
+            self.source_json is not None
+            or self.source_sha256 is not None
+            or self.previous_accepted_record_hash is not None
+            or self.accepted_record_hash is None
+        ):
+            raise ValueError("retired exact accepted reference required")
+        return self
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class VersionTransitionData:
+    """Three earlier same-prefix witnesses; constructing DATA grants nothing."""
+
+    provider_id: ProviderId
+    previous_installation_sha256: str
+    stable_installation_sha256: str
+    old_accepted_record_hash: str
+    old_retired_record_hash: str
+    new_accepted_record_hash: str
+
+    def event_id(self) -> str:
+        if type(self) is not VersionTransitionData or type(self.provider_id) is not ProviderId:
+            raise ValueError("native version transition DATA required")
+        fields = {
+            "format": "brain.current-status-version-event/v1",
+            "provider_id": self.provider_id.value,
+        }
+        for name in (
+            "previous_installation_sha256",
+            "stable_installation_sha256",
+            "old_accepted_record_hash",
+            "old_retired_record_hash",
+            "new_accepted_record_hash",
+        ):
+            value = getattr(self, name)
+            if type(value) is not str or _SHA256.fullmatch(value) is None:
+                raise ValueError("native version transition hash required")
+            fields[name] = value
+        return canonical_sha256(fields)
+
+
+class VersionStatusConsumptionRecordV1(JournalRecord):
+    """Permanent reserved/possibly unknown event; no refund, readiness or success."""
+
+    kind: Literal[RecordKind.VERSION_STATUS_CONSUMPTION] = RecordKind.VERSION_STATUS_CONSUMPTION
+    v: Literal[1] = 1
+    provider_id: ProviderId
+    source_event_id: Sha256Hex
+    previous_installation_sha256: Sha256Hex
+    stable_installation_sha256: Sha256Hex
+    old_accepted_record_hash: Sha256Hex
+    old_retired_record_hash: Sha256Hex
+    new_accepted_record_hash: Sha256Hex
+    purpose: Literal["VERIFIED_VERSION"]
+    account_id: AccountId
+    account_add_record_hash: Sha256Hex
+    activation_record_hash: Sha256Hex
+    context_generation: Annotated[StrictInt, Field(ge=1, le=MAX_INT64)]
+    start_nonce: Annotated[StrictStr, Field(pattern=r"^[0-9a-f]{32}$")]
+    boot_id: StrictStr
+    time_namespace: StrictStr
+    operation_id: Sha256Hex
+    context_ref: StrictStr
+    context_sha256: Sha256Hex
+    observed_installation_sha256: Sha256Hex
+    issued_mono_ns: Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
+    expires_mono_ns: Annotated[StrictInt, Field(ge=1, le=MAX_INT64)]
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_v1(cls, value: object) -> object:
+        if type(value) is not int or value != 1:
+            raise ValueError("native version consumption version1 required")
+        return value
+
+    @model_validator(mode="after")
+    def _relation(self) -> Self:
+        operation = CurrentStatusOperationData(
+            purpose=self.purpose,
+            provider=self.provider_id,
+            account_id=self.account_id,
+            account_add_record_hash=self.account_add_record_hash,
+            activation_record_hash=self.activation_record_hash,
+            context_generation=self.context_generation,
+            start_nonce=self.start_nonce,
+            boot_id=self.boot_id,
+            time_namespace=self.time_namespace,
+            stable_installation_sha256=self.stable_installation_sha256,
+        )
+        if current_status_operation_id_of(operation) != self.operation_id:
+            raise ValueError("current operation hash differs")
+        transition = VersionTransitionData(
+            self.provider_id,
+            self.previous_installation_sha256,
+            self.stable_installation_sha256,
+            self.old_accepted_record_hash,
+            self.old_retired_record_hash,
+            self.new_accepted_record_hash,
+        )
+        if self.source_event_id != transition.event_id():
+            raise ValueError("original version event hash differs")
+        if (
+            self.context_ref != f"status/{self.provider_id.value}.json"
+            or not self.issued_mono_ns < self.expires_mono_ns
+            or self.expires_mono_ns - self.issued_mono_ns > 300000 * 1000000
+        ):
+            raise ValueError("current context reference/window differs")
+        document = {
+            "format": "brain.account-current-status-context.v1",
+            "purpose": self.purpose,
+            "provider_id": self.provider_id.value,
+            "runner_uid": UID_OF[self.provider_id] + 30,
+            "account_id": self.account_id,
+            "account_add_record_hash": self.account_add_record_hash,
+            "activation_record_hash": self.activation_record_hash,
+            "context_generation": self.context_generation,
+            "start_nonce": self.start_nonce,
+            "boot_id": self.boot_id,
+            "time_namespace": self.time_namespace,
+            "issued_mono_ns": self.issued_mono_ns,
+            "expires_mono_ns": self.expires_mono_ns,
+            "stable_installation_sha256": self.stable_installation_sha256,
+            "observed_installation_sha256": self.observed_installation_sha256,
+            "operation_id": self.operation_id,
+        }
+        if sha256(canonical_bytes(document) + b"\n").hexdigest() != self.context_sha256:
+            raise ValueError("returned current context hash differs")
+        return self
 
 
 class PoolMemberView(RecordModel):
@@ -1644,14 +2216,24 @@ RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyTyp
         RecordKind.CYCLE_FINISHED: CycleFinishedRecord,
         RecordKind.AI_INVOCATION: AiInvocationRecord,
         RecordKind.ACCOUNT_OPERATION: AccountOperationRecordV1,
+        RecordKind.CANARY_VERDICT: CanaryVerdictRecordV1,
+        RecordKind.INSTALLATION_OBSERVATION: InstallationObservationRecordV1,
+        RecordKind.VERSION_STATUS_CONSUMPTION: VersionStatusConsumptionRecordV1,
+        RecordKind.MANAGEMENT_REVIEW: ManagementReviewRecord,
     }
 )
 """The model of every record kind; a kind without a model is a test failure."""
 
 
-RECORD_READER_REVISION: Final = 7
+RECORD_READER_REVISION: Final = 10
 """Closed-kind reader revision, not a native release/readiness fact.
 
+Revision10 also reads AI_INVOCATION/version3, the original expected charter binding.
+It also reads MANAGEMENT_REVIEW/version2 with the supplied original operation horizon.
+Its exact closed pair capability must be combined with the released ordinary timing pairs.
+Revision9 also reads explicit MANAGEMENT requests and AI_DISPATCH/AI_CALL/version2.
+Revision8 also reads INSTALLATION_OBSERVATION and VERSION_STATUS_CONSUMPTION/version1.
+Revision7 also reads CANARY_VERDICT/version1, a historical native disposition.
 Revision5 also reads AI_INVOCATION/version2, the explicit P6 Core context.
 Revision4 also reads BRAIN_ADMIN/version2 (brain.account.add with its vendor plan).
 Revision3 also reads CYCLE_STARTED/version2 with original pool policy.
@@ -1667,6 +2249,10 @@ RECORD_PAIRS: Final[Mapping[tuple[RecordKind, int], type[JournalRecord]]] = Mapp
         (RecordKind.CHECKPOINT, TERMINAL_RECORD_VERSION): CheckpointRecordV2,
         (RecordKind.CYCLE_STARTED, TERMINAL_RECORD_VERSION): CycleStartedRecordV2,
         (RecordKind.BRAIN_ADMIN, TERMINAL_RECORD_VERSION): BrainAdminRecordV2,
+        (RecordKind.AI_DISPATCH, 2): AiDispatchRecordV2,
+        (RecordKind.AI_CALL, 2): AiCallRecordV2,
+        (RecordKind.AI_INVOCATION, 3): AiInvocationRecordV3,
+        (RecordKind.MANAGEMENT_REVIEW, 2): ManagementReviewRecordV2,
     }
 )
 """Exact closed native pairs.

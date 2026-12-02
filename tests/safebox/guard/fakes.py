@@ -7,15 +7,22 @@ shape (the field maps of guard/view.py and consent/permissions.py). Writes the g
 no secret: the guard modules take bodies, so the fake hands them bodies.
 """
 
+from __future__ import annotations
+
 import json
-from collections.abc import Callable
 from dataclasses import dataclass, field
 from decimal import Decimal
+from typing import TYPE_CHECKING
 from urllib.parse import parse_qsl
 
-from trader_safebox.gate.server import Delivered
-from trader_safebox.venues.common import CanonicalRequest
-from trader_safebox.wire import Venue
+from trader_safebox.gate.server import Delivered, ProtectedPermit, Undelivered
+from trader_safebox.wire import FaultPhase, Venue
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from trader_safebox.guard.shell import ReadAnswer
+    from trader_safebox.venues.common import CanonicalRequest
 
 D = Decimal
 
@@ -141,9 +148,11 @@ class FakeVenue:
             items = [
                 {
                     "symbol": p.symbol,
+                    "positionIdx": 0,
                     "side": "Buy" if p.qty > 0 else "Sell",
                     "size": str(abs(p.qty)),
                     "avgPrice": str(p.entry),
+                    "markPrice": str(p.entry),
                     "liqPrice": str(p.liquidation),
                     "positionIM": str(p.margin),
                     "leverage": str(p.leverage),
@@ -151,7 +160,7 @@ class FakeVenue:
                 }
                 for p in rows
             ]
-            return json.dumps({"retCode": 0, "result": {"list": items}})
+            return json.dumps({"retCode": 0, "result": {"list": items, "nextPageCursor": ""}})
         if self.venue is Venue.OKX:
             items = [
                 {
@@ -159,6 +168,7 @@ class FakeVenue:
                     "posSide": "net",
                     "pos": str(p.qty),
                     "avgPx": str(p.entry),
+                    "markPx": str(p.entry),
                     "liqPx": str(p.liquidation),
                     "margin": str(p.margin),
                     "lever": str(p.leverage),
@@ -321,6 +331,21 @@ class FakeExchange:
     def ready(self, venue: Venue) -> bool:
         return venue is self.account.venue
 
+    def send_protected(
+        self,
+        venue: Venue,
+        request: CanonicalRequest,
+        *,
+        sign_basis_ms: int,
+        permit: ProtectedPermit,
+    ) -> Delivered | Undelivered:
+        try:
+            if not permit.consume(venue, request):
+                return Undelivered(FaultPhase.CONNECT)
+            return self.send(venue, request, sign_basis_ms=sign_basis_ms, protect=True)
+        finally:
+            permit.retire()
+
     def send(
         self, venue: Venue, request: CanonicalRequest, *, sign_basis_ms: int, protect: bool
     ) -> Delivered:
@@ -369,6 +394,7 @@ class FakeExchange:
             return _answer(400, {"code": U8_TEST_CODE, "msg": "uniqueness"})
         self.account.open_stops.append(
             {
+                "algoId": 1000000 + len(self.account.open_stops),
                 "clientAlgoId": params.get("clientAlgoId", ""),
                 "symbol": params.get("symbol", ""),
                 "side": side,
@@ -380,6 +406,9 @@ class FakeExchange:
                 "quantity": params.get("quantity", "0"),
                 "priceProtect": False,
                 "positionSide": "BOTH",
+                "algoStatus": "NEW",
+                "actualOrderId": "",
+                "timeInForce": "GTC",
             }
         )
         return _answer(200, {"clientAlgoId": params.get("clientAlgoId"), "algoStatus": "NEW"})
@@ -414,7 +443,7 @@ class FakeGuardReader:
     paths: list[str] = field(default_factory=list)
     failing: bool = False
 
-    def read(self, venue: Venue, row: object) -> object:
+    def read(self, venue: Venue, row: object) -> ReadAnswer | None:
         from trader_safebox.guard.shell import ReadAnswer  # noqa: PLC0415 - test double
 
         path = getattr(row, "path", "")
@@ -422,6 +451,30 @@ class FakeGuardReader:
         self.paths.append(path)
         if self.failing or venue is not self.account.venue:
             return None
+        if path == "/fapi/v1/exchangeInfo":
+            rows = [
+                {
+                    "symbol": symbol,
+                    "pair": symbol,
+                    "baseAsset": symbol.removesuffix("USDT"),
+                    "quoteAsset": "USDT",
+                    "marginAsset": "USDT",
+                    "status": "TRADING",
+                    "contractType": "PERPETUAL",
+                    "underlyingType": "COIN",
+                    "filters": [
+                        {
+                            "filterType": "PRICE_FILTER",
+                            "tickSize": "0.1",
+                            "minPrice": "0.1",
+                            "maxPrice": "1000000",
+                        },
+                        {"filterType": "LOT_SIZE", "minQty": "0.001"},
+                    ],
+                }
+                for symbol in self.account.positions
+            ]
+            return ReadAnswer(200, json.dumps({"symbols": rows}).encode())
         bodies: dict[str, Callable[[], str]] = {
             "/fapi/v3/account": self.account.equity_body,
             "/fapi/v3/positionRisk": self.account.positions_body,

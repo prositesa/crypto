@@ -2195,6 +2195,8 @@ class _ActualPaperOccupancy:
     records: NativePaperOrderRecords
 
     def occupied(self, _intent: TradeIntent) -> OccupiedInstruments:
+        assert DispatchPurpose.SETTING_MARGIN.value == "SETTING_MARGIN"
+        assert DispatchPurpose.SETTING_LEVERAGE.value == "SETTING_LEVERAGE"
         owners = {}
         for key in self.records.load_keys():
             if key.purpose.value in ("SETTING_MARGIN", "SETTING_LEVERAGE"):

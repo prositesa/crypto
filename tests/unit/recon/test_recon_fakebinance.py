@@ -29,7 +29,7 @@ from trader.config.keys import (
     EXEC_SETTLE_WINDOW_MS,
 )
 from trader.recon.recon import Recon, ReconError, ReconKeys
-from trader_domain.clock import ManualClock
+from trader_domain.clock import Clock, ManualClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.guard_wire import GateOutcome
 from trader_domain.recon_model import DriftRule, ReadSet, ReconKind, ReconLocalState, ReconVerdicts
@@ -101,7 +101,7 @@ class Belief:
 
 
 class Corrected:
-    def __init__(self, clock: ManualClock) -> None:
+    def __init__(self, clock: Clock) -> None:
         self.clock = clock
 
     def corrected_utc_ns(self) -> int | None:

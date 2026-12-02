@@ -6675,11 +6675,13 @@ def _assert_portal_listener_context(source: str) -> None:
     build = _portal_core_function(tree, "build_server")
     assert [arg.arg for arg in build.args.kwonlyargs] == ["tls_context"]
     assert build.args.kw_defaults == [None]
-    _portal_core_statements(
+    alias = _portal_core_statements(build.body, "supplied: object = tls_context")[0]
+    guard = _portal_core_statements(
         build.body,
-        "_require(condition=isinstance(tls_context, ssl.SSLContext) "
+        "_require(condition=isinstance(supplied, ssl.SSLContext) "
         "and tls_context.protocol == ssl.PROTOCOL_TLS_SERVER)",
-    )
+    )[0]
+    assert build.body.index(guard) == build.body.index(alias) + 1
     configs = _portal_core_calls(
         build,
         "uvicorn.Config(application, host=settings.host, port=settings.port, loop='asyncio', "

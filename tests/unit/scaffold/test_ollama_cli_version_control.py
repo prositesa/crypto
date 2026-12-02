@@ -88,25 +88,34 @@ def _version_harness(
     *,
     version: str = "0.40.3",
     status: int = 0,
+    clock: control._WitnessClock | None = None,
+    on_final_check: Callable[[str], None] | None = None,
 ) -> tuple[Callable[[], dict[str, object]], list[str], control._CliVersionRun, kernel.ServiceSpec]:
     spec = kernel.ServiceSpec("ollama", (_BINARY, "serve"), Path("/"))
     events: list[str] = []
+    checks = {"descriptor": 0, "server": 0, "active": 0}
+
+    def check(name: str) -> None:
+        events.append(name)
+        checks[name] += 1
+        final = checks[name] == (1 if name == "active" else 2)
+        if final and on_final_check is not None:
+            on_final_check(name)
+
     child = SimpleNamespace(pid=701, log_fd=21, pid_fd=22)
     installed = SimpleNamespace(
         binary=Path(_BINARY),
         version="0.40.3",
         command=lambda: (_BINARY, "serve"),
-        check=lambda: events.append("descriptor"),
+        check=lambda: check("descriptor"),
     )
     owner = SimpleNamespace(
         version_timeout_ms=policy.defaults().version_timeout_ms,
-        check=lambda: events.append("server"),
+        check=lambda: check("server"),
     )
     owned = ModuleType("unit_kernel")
     custody = ModuleType("unit_role")
-    monkeypatch.setattr(
-        custody, "_role_active", lambda _timer: events.append("active"), raising=False
-    )
+    monkeypatch.setattr(custody, "_role_active", lambda _timer: check("active"), raising=False)
 
     def spawn(
         argv: tuple[str, ...],
@@ -149,6 +158,7 @@ def _version_harness(
     monkeypatch.setattr(control, "_ollama_cli_identity", identity)
     monkeypatch.setattr(os, "waitpid", reap)
     run = control._CliVersionRun()
+    chosen_clock = kernel.NativeClock() if clock is None else clock
 
     def invoke() -> dict[str, object]:
         return control._ollama_cli_version(
@@ -158,7 +168,7 @@ def _version_harness(
             spec,
             installed,
             cast("control._WitnessOwner", owner),
-            clock=kernel.NativeClock(),
+            clock=chosen_clock,
             timer=9,
             run=run,
         )
@@ -203,6 +213,74 @@ def test_actual_completed_client_fact_survives_version_or_wait_status_refusal(
     assert refused.value.args == (code,)
     assert run.observation == _fact(version, status)
     assert control._ollama_cli_observation(run.observation)
+
+
+class _BoundaryClock:
+    """Unit boundary coordinates only, never native timing or readiness evidence."""
+
+    def __init__(self) -> None:
+        self.now = 0
+
+    def mono_ns(self) -> int:
+        return self.now
+
+
+@pytest.mark.parametrize("phase", ["descriptor", "server", "active"])
+@pytest.mark.parametrize("offset", [-1, 0, 1])
+def test_each_final_recheck_enforces_same_absolute_version_boundary_and_retains_fact(
+    monkeypatch: pytest.MonkeyPatch,
+    phase: str,
+    offset: int,
+) -> None:
+    clock = _BoundaryClock()
+    deadline = policy.defaults().version_timeout_ms * 1_000_000
+
+    def final_check(name: str) -> None:
+        if name == phase:
+            clock.now = deadline + offset
+
+    invoke, events, run, _ = _version_harness(
+        monkeypatch,
+        clock=clock,
+        on_final_check=final_check,
+    )
+    if offset < 0:
+        assert invoke() == _fact()
+    else:
+        with pytest.raises(RuntimeError) as expired:
+            invoke()
+        assert expired.value.args == ("CLI_VERSION_DEADLINE",)
+        assert events[-1] == phase
+    assert run.observation == _fact()
+    assert control._ollama_cli_observation(run.observation)
+
+
+def test_final_check_primary_is_not_replaced_by_deadline_and_keeps_completed_fact(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    clock = _BoundaryClock()
+    deadline = policy.defaults().version_timeout_ms * 1_000_000
+    original = RuntimeError("unit final descriptor debt")
+    cause = ValueError("unit original cause")
+    original.__cause__ = cause
+
+    def final_check(name: str) -> None:
+        if name == "descriptor":
+            clock.now = deadline + 1
+            raise original
+
+    invoke, events, run, _ = _version_harness(
+        monkeypatch,
+        clock=clock,
+        on_final_check=final_check,
+    )
+    with pytest.raises(RuntimeError) as failed:
+        invoke()
+    assert failed.value is original
+    assert failed.value.args == ("unit final descriptor debt",)
+    assert failed.value.__cause__ is cause
+    assert events[-1] == "descriptor"
+    assert run.observation == _fact()
 
 
 @pytest.mark.parametrize("open_writer", [False, True])

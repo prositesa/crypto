@@ -1603,6 +1603,11 @@ def _ollama_cli_identity(
     return cast("int", before), uid
 
 
+def _ollama_cli_recheck_deadline(clock: _WitnessClock, deadline: int) -> None:
+    if clock.mono_ns() >= deadline:
+        raise RuntimeError("CLI_VERSION_DEADLINE")
+
+
 def _ollama_cli_version(  # noqa: PLR0913 -- One same-descriptor/server/child observation lifetime.
     custody: ModuleType,
     kernel: ModuleType,
@@ -1652,12 +1657,16 @@ def _ollama_cli_version(  # noqa: PLR0913 -- One same-descriptor/server/child ob
         "reaped": True,
     }
     installed.check()
+    _ollama_cli_recheck_deadline(clock, deadline)
     owner.check()
+    _ollama_cli_recheck_deadline(clock, deadline)
     custody._role_active(timer)  # noqa: SLF001 -- A completed result cannot override cancellation/deadline.
+    _ollama_cli_recheck_deadline(clock, deadline)
     if status != 0:
         raise RuntimeError("CLI_VERSION_FAILED")
     if actual != installed.version:
         raise RuntimeError("CLI_VERSION_UNEXPECTED")
+    _ollama_cli_recheck_deadline(clock, deadline)
     return run.observation
 
 

@@ -42,7 +42,7 @@ import re
 from dataclasses import dataclass
 from typing import Annotated, Final
 
-from pydantic import Field, StrictStr, TypeAdapter, ValidationError
+from pydantic import Field, StrictInt, StrictStr, TypeAdapter, ValidationError
 
 from trader_domain.brain_catalog import ProviderId, Role
 from trader_domain.canonical_json import CONTENT_ID_CHARS, canonical_sha256, content_id
@@ -71,6 +71,12 @@ MAX_ATTEMPT: Final = 1
 MAX_ROUND: Final = 3
 """Brain plan C6 and B9: 0 forecast, 1 independent advisors, 2 critiques, 3 the FINAL moderator."""
 MAX_INT64: Final = 2**63 - 1
+UtcNs = Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
+"""UTC nanoseconds read from an injected clock by the sender."""
+SchemaId = Annotated[
+    StrictStr, Field(max_length=64, pattern=r"^[a-z][a-z0-9_]*(\.[a-z0-9_]+){1,7}$")
+]
+"""An output schema id: ``brain.forecast.v1``."""
 """Engineering bound, no document id: the largest time, horizon or version accepted."""
 
 _CROCKFORD_CLASS: Final = "[0-9A-HJKMNP-TV-Z]"

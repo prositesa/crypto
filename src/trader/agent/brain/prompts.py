@@ -28,8 +28,23 @@ from trader_domain.brain_context import prepare_grounded_context
 from trader_domain.brain_ids import request_id_of
 from trader_domain.brain_outputs import OutputSchemaId, SchemaMode
 from trader_domain.brain_pack import EvidencePack, OmittedByBudgetV1, pack_bytes
-from trader_domain.brain_records import AiCallPlannedRecord, OriginalDeadlineV1
-from trader_domain.brain_wire import BrainCallRequest, CallPurpose, request_sha256
+from trader_domain.brain_records import (
+    AiCallPlannedRecord,
+    CoordinatorWorkEvidenceV1,
+    OriginalDeadlineV1,
+)
+from trader_domain.brain_wire import (
+    BrainCallRequest,
+    CallPurpose,
+    WorkCallRequestV2,
+    request_sha256,
+)
+from trader_domain.brain_work import (
+    DispatchBindingV2,
+    DispatchDefinitionV2,
+    WorkItemV1,
+    dispatch_id_of,
+)
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
 from trader_domain.risk_intent import RiskBook
 
@@ -56,6 +71,7 @@ class CompiledBrainCall:
     original_pack_document: bytes
     original_material_document: bytes | None
     original_material_sha256: str | None
+    coordinator_work: CoordinatorWorkEvidenceV1 | None = None
 
     def plan(  # noqa: PLR0913 -- Explicit original lifecycle references, not caller authority.
         self,
@@ -97,6 +113,7 @@ class CompiledBrainCall:
             material_sha256=self.original_material_sha256,
             schema_mode=SchemaMode(view.mode),
             max_entry_deviation=Decimal(view.max_entry_deviation),
+            coordinator_work=self.coordinator_work,
         )
 
 
@@ -146,6 +163,7 @@ def _user_text(
     repair_message: str | None,
     *,
     self_review_omission: OmittedByBudgetV1 | None = None,
+    work_evidence: CoordinatorWorkEvidenceV1 | None = None,
 ) -> str:
     if (attempt == 0 and repair_message is not None) or (
         attempt == 1 and (type(repair_message) is not str or not repair_message)
@@ -159,6 +177,8 @@ def _user_text(
         value["discussion"] = _material_projection(material_document)
     if self_review_omission is not None:
         value["self_review_omission"] = self_review_omission.model_dump(mode="python")
+    if work_evidence is not None:
+        value["work_evidence"] = loads_strict(work_evidence.material_document.encode("ascii"))
     text = canonical_bytes(value).decode("ascii")
     # Existing preparers bind the original repair message by literal substring.
     # Keep that exact text in USER DATA too; never truncate or move it to SYSTEM.
@@ -167,7 +187,7 @@ def _user_text(
     return text
 
 
-def compile_forecast_call(
+def compile_forecast_call(  # noqa: PLR0913 -- Existing facts plus optional original non-voting evidence.
     route: ForecastRoute,
     cycle_id: str,
     pack: EvidencePack,
@@ -176,6 +196,7 @@ def compile_forecast_call(
     repair_message: str | None,
     *,
     self_review_omission: OmittedByBudgetV1 | None = None,
+    work_evidence: CoordinatorWorkEvidenceV1 | None = None,
 ) -> CompiledBrainCall:
     """Compile supplied facts without admission, dispatch, a clock or BP2 activation.
 
@@ -204,6 +225,7 @@ def compile_forecast_call(
             attempt,
             repair_message,
             self_review_omission=self_review_omission,
+            work_evidence=work_evidence,
         ),
         model_id=route.model_id,
         account_id=route.account_id,
@@ -212,7 +234,7 @@ def compile_forecast_call(
     prepared = prepare_grounded_context(
         route.provider_id, request, captured_pack, mode=SchemaMode.NATIVE, symbol=None
     )
-    return CompiledBrainCall(prepared, pack_document, None, None)
+    return CompiledBrainCall(prepared, pack_document, None, None, work_evidence)
 
 
 def compile_discussion_call(  # noqa: PLR0913, PLR0917 -- Existing DiscussionPreparer contract.
@@ -226,6 +248,7 @@ def compile_discussion_call(  # noqa: PLR0913, PLR0917 -- Existing DiscussionPre
     repair_message: str | None,
     *,
     book: RiskBook | None = None,
+    work_evidence: CoordinatorWorkEvidenceV1 | None = None,
 ) -> CompiledBrainCall:
     """Compile the issued role's material while retaining the unchanged originals.
 
@@ -271,7 +294,9 @@ def compile_discussion_call(  # noqa: PLR0913, PLR0917 -- Existing DiscussionPre
         pack_sha256=captured_pack.content_sha256(),
         pack_ref=captured_pack.pack_ref,
         system_text=system,
-        user_text=_user_text(pack_document, material_document, attempt, repair_message),
+        user_text=_user_text(
+            pack_document, material_document, attempt, repair_message, work_evidence=work_evidence
+        ),
         model_id=route.model_id,
         account_id=route.account_id,
         deadline_utc_ns=deadline_utc_ns,
@@ -280,7 +305,58 @@ def compile_discussion_call(  # noqa: PLR0913, PLR0917 -- Existing DiscussionPre
         route.provider_id, request, captured_pack, mode=SchemaMode.NATIVE, symbol=episode.symbol
     )
     return CompiledBrainCall(
-        prepared, pack_document, material_document, hashlib.sha256(material_document).hexdigest()
+        prepared,
+        pack_document,
+        material_document,
+        hashlib.sha256(material_document).hexdigest(),
+        work_evidence,
+    )
+
+
+def compile_work_call(  # noqa: PLR0913 -- Explicit original member/model/schema facts; no selection or clock.
+    work: WorkItemV1,
+    declaration_record_hash: str,
+    pack: EvidencePack,
+    *,
+    model_id: str,
+    output_schema_id: str,
+    round_no: int = 0,
+    attempt: int = 0,
+    repair_message: str | None = None,
+    work_evidence: CoordinatorWorkEvidenceV1 | None = None,
+) -> WorkCallRequestV2:
+    """Compile one non-voting declared member through the same provider projection."""
+    captured_pack, document = _pack_capture(pack)
+    schema = OutputSchemaId(output_schema_id)
+    role, scope = work.definition.role, work.definition.scope
+    system = _system_text(role, schema)
+    user = _user_text(document, None, attempt, repair_message, work_evidence=work_evidence)
+    definition = DispatchDefinitionV2(
+        v=2,
+        work=work,
+        model_id=model_id,
+        output_schema_id=schema.value,
+        prompt_sha256=canonical_sha256((system, user)),
+        round_no=round_no,
+        attempt=attempt,
+    )
+    binding = DispatchBindingV2(v=2, request_id=dispatch_id_of(definition), definition=definition)
+    return WorkCallRequestV2(
+        scope_kind="WORK",
+        declaration_record_hash=declaration_record_hash,
+        binding=binding,
+        request_id=binding.request_id,
+        cycle_id=scope.cycle_id,
+        role=role,
+        purpose=CallPurpose.DECISION,
+        output_schema_id=schema.value,
+        pack_sha256=captured_pack.content_sha256(),
+        pack_ref=captured_pack.pack_ref,
+        system_text=system,
+        user_text=user,
+        model_id=model_id,
+        account_id=scope.account_id,
+        deadline_utc_ns=scope.deadline_utc_ns,
     )
 
 

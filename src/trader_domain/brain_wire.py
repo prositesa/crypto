@@ -78,6 +78,7 @@ from pydantic import (
 from pydantic_core import PydanticCustomError
 
 from trader_domain.brain_catalog import UID_OF, ProviderId, Role
+from trader_domain.brain_catalog import CallPurpose as CallPurpose  # noqa: PLC0414 -- Public compatibility reexport.
 from trader_domain.brain_ids import (
     MAX_INT64,
     AccountId,
@@ -92,14 +93,19 @@ from trader_domain.brain_ids import (
     SignInSessionId,
     pack_ref_of,
 )
+from trader_domain.brain_ids import SchemaId as SchemaId  # noqa: PLC0414 -- Public compatibility reexport.
+from trader_domain.brain_ids import UtcNs as UtcNs  # noqa: PLC0414 -- Public compatibility reexport.
 from trader_domain.brain_invocation import (
+    CALL_EXPORT_MAX_LIFETIME_NS,
     INVOCATION_ROLES,
     PROBE_INVOCATION_KINDS,
     InvocationKind,
+    OriginalCallWindowV1,
     invocation_id_of,
     invocation_schema_allowed,
 )
 from trader_domain.brain_management import ManagementScopeV1
+from trader_domain.brain_work import DispatchBindingV2, DispatchId
 from trader_domain.canonical_json import (
     CanonicalJsonError,
     canonical_bytes,
@@ -278,13 +284,6 @@ class CallOutcome(StrEnum):
     ABSTAIN = "ABSTAIN"
 
 
-class CallPurpose(StrEnum):
-    """A DECISION call works on an evidence pack; a PROBE call (the canary) has no pack."""
-
-    DECISION = "DECISION"
-    PROBE = "PROBE"
-
-
 class SignInState(StrEnum):
     """The states of one sign-in session relayed to the portal (brain plan task B1)."""
 
@@ -322,12 +321,16 @@ class LinkVerb(StrEnum):
     PROBE_CANARY = "probe.canary"
     CALL_INVOKE = "call.invoke.v1"
     CALL_INVOKE_V2 = "call.invoke.v2"
+    WORK_INVOKE_V2 = "work.invoke.v2"
+    WORK_RESULT_V2 = "work.result.v2"
+    WORK_CANCEL_V2 = "work.cancel.v2"
 
 
 LINK_VERBS_TO_CORE: Final = frozenset(
     {
         LinkVerb.HELLO,
         LinkVerb.CALL_RESULT,
+        LinkVerb.WORK_RESULT_V2,
         LinkVerb.SIGNIN_EVENT,
         LinkVerb.STATUS_REPORT,
         LinkVerb.INSTALL_EVENT,
@@ -346,6 +349,8 @@ LINK_VERBS_TO_RUNNER: Final = frozenset(
         LinkVerb.PROBE_CANARY,
         LinkVerb.CALL_INVOKE,
         LinkVerb.CALL_INVOKE_V2,
+        LinkVerb.WORK_INVOKE_V2,
+        LinkVerb.WORK_CANCEL_V2,
     }
 )
 """The verbs core sends and a runner accepts."""
@@ -387,17 +392,11 @@ def _https_url(value: str) -> str:
     return value
 
 
-UtcNs = Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
-"""UTC nanoseconds read from an injected clock by the sender."""
 Count = Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
 WireCode = Annotated[StrictStr, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$")]
 """A short machine code (``S02``, ``exit:1``, ``claude.ai``): never free text, never output."""
 VersionText = Annotated[StrictStr, Field(pattern=r"^[0-9A-Za-z][0-9A-Za-z.+_-]{0,39}$")]
 """A CLI version as the CLI prints it: ``2.1.292``, ``rust-v0.162.1``."""
-SchemaId = Annotated[
-    StrictStr, Field(max_length=64, pattern=r"^[a-z][a-z0-9_]*(\.[a-z0-9_]+){1,7}$")
-]
-"""An output schema id: ``brain.forecast.v1``."""
 StartNonce = Annotated[StrictStr, Field(pattern=r"^[0-9a-f]{32}$")]
 """128 bits in lower-case hex, drawn by the runner at start (it is not an id)."""
 SystemText = Annotated[
@@ -652,12 +651,69 @@ class ManagementCallRequest(WireModel):
         return self
 
 
-type NativeBrainRequest = BrainCallRequest | ManagementCallRequest
+class WorkCallRequestV2(WireModel):
+    """One declared WORK member; no legacy request or fictitious market scope."""
+
+    scope_kind: Literal["WORK"]
+    declaration_record_hash: Sha256Hex
+    binding: DispatchBindingV2
+    request_id: DispatchId
+    cycle_id: CycleId
+    role: Role
+    purpose: Literal[CallPurpose.DECISION]
+    output_schema_id: SchemaId
+    pack_sha256: Sha256Hex
+    pack_ref: PackRef
+    system_text: SystemText
+    user_text: UserText
+    model_id: ModelId
+    account_id: AccountId
+    deadline_utc_ns: UtcNs
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        definition = self.binding.definition
+        work = definition.work.definition
+        scope = work.scope
+        if (
+            self.request_id != self.binding.request_id
+            or (
+                self.cycle_id,
+                self.role,
+                self.purpose,
+                self.output_schema_id,
+                self.pack_sha256,
+                self.pack_ref,
+                self.model_id,
+                self.account_id,
+                self.deadline_utc_ns,
+            )
+            != (
+                scope.cycle_id,
+                work.role,
+                scope.purpose,
+                definition.output_schema_id,
+                scope.pack_sha256,
+                scope.pack_ref,
+                definition.model_id,
+                scope.account_id,
+                scope.deadline_utc_ns,
+            )
+            or not self.system_text
+            or self.pack_ref != pack_ref_of(self.pack_sha256)
+            or definition.prompt_sha256 != canonical_sha256((self.system_text, self.user_text))
+            or self.output_schema_id == "review.v2"
+        ):
+            raise ValueError("WORK_REQUEST_BINDING_REFUSED")
+        return self
+
+
+type NativeBrainRequest = BrainCallRequest | ManagementCallRequest | WorkCallRequestV2
 
 
 def native_request(value: object) -> NativeBrainRequest:
     """Revalidate the exact native variant, including nested MANAGEMENT data."""
-    if type(value) not in (BrainCallRequest, ManagementCallRequest):
+    if type(value) not in (BrainCallRequest, ManagementCallRequest, WorkCallRequestV2):
         raise ValueError("native request required")
     held = cast("NativeBrainRequest", value)
     return type(held).model_validate_json(held.model_dump_json(warnings="error"))
@@ -728,6 +784,12 @@ class InvocationMetadataV2(WireModel):
     output_schema_id: SchemaId
     schema_sha256: Sha256Hex | None
     expected_charter_sha256: Sha256Hex
+    work_declared_record_hash: Sha256Hex | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    coordinator_declared_record_hash: Sha256Hex | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @field_validator("v", mode="before")
     @classmethod
@@ -741,6 +803,14 @@ class InvocationMetadataV2(WireModel):
         _metadata_consistent(self)
         if self.kind in PROBE_INVOCATION_KINDS:
             raise ValueError("charter-bound invocation is a decision only")
+        if self.work_declared_record_hash is not None and (
+            self.work_declared_record_hash != self.scope_record_hash
+            or self.probe_only
+            or self.coordinator_declared_record_hash is not None
+        ):
+            raise ValueError("WORK metadata declaration differs")
+        if self.coordinator_declared_record_hash is not None and self.probe_only:
+            raise ValueError("a coordinator is an original decision call")
         return self
 
 
@@ -770,7 +840,9 @@ def _metadata_consistent(context: NativeInvocationMetadata) -> None:
     without_schema = context.kind in {InvocationKind.STATUS, InvocationKind.VERSION}
     if without_schema != (context.schema_sha256 is None):
         raise ValueError("invocation schema presence differs")
-    if context.deadline_utc_ns < context.issued_utc_ns:
+    if context.deadline_utc_ns < context.issued_utc_ns and not (
+        isinstance(context, InvocationMetadataV2) and context.work_declared_record_hash is not None
+    ):
         raise ValueError("invocation deadline elapsed")
 
 
@@ -805,10 +877,66 @@ class BrainInvocationV2(WireModel):
     @model_validator(mode="after")
     def _consistent(self) -> Self:
         _invocation_consistent(self.context, self.request, self.output_schema_json)
+        if self.context.work_declared_record_hash is not None:
+            raise ValueError("WORK context requires the closed WORK frame")
+        if (
+            self.context.coordinator_declared_record_hash is not None
+            and type(self.request) is not BrainCallRequest
+        ):
+            raise ValueError("a coordinator needs its original ordinary request")
         return self
 
 
-type NativeBrainInvocation = BrainInvocationV1 | BrainInvocationV2
+class WorkInvocationV2(WireModel):
+    """Original WORK request and the existing authenticated charter-bound metadata."""
+
+    context: InvocationMetadataV2
+    request: WorkCallRequestV2 = Field(repr=False)
+    call_window: OriginalCallWindowV1
+    output_schema_json: (
+        Annotated[StrictStr, AfterValidator(_utf8_capped(32 * 1024, non_empty=True))] | None
+    ) = Field(repr=False)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        _invocation_consistent(self.context, self.request, self.output_schema_json)
+        if (
+            self.context.scope_record_hash != self.request.declaration_record_hash
+            or self.context.work_declared_record_hash != self.request.declaration_record_hash
+            or self.context.episode_id
+            != self.request.binding.definition.work.definition.scope.episode_id
+            or self.call_window.expires_mono_ns - self.call_window.issued_mono_ns
+            > CALL_EXPORT_MAX_LIFETIME_NS
+        ):
+            raise ValueError("WORK_INVOCATION_SCOPE_REFUSED")
+        return self
+
+
+class WorkCallResultV2(BrainCallResult):
+    """Only a WORK result may carry req2_; old result fields/validators stay intact."""
+
+    request_id: DispatchId
+    scope_kind: Literal["WORK"]
+    context: InvocationMetadataV2
+
+    @model_validator(mode="after")
+    def _work_consistent(self) -> Self:
+        if (
+            self.context.provider_id is not self.provider_id
+            or self.context.probe_only
+            or self.context.work_declared_record_hash is None
+        ):
+            raise ValueError("WORK_RESULT_CONTEXT_REFUSED")
+        return self
+
+
+class WorkCallCancelV2(WireModel):
+    request_id: DispatchId
+    declaration_record_hash: Sha256Hex
+    call_id: InvocationCallId
+
+
+type NativeBrainInvocation = BrainInvocationV1 | BrainInvocationV2 | WorkInvocationV2
 
 
 def raw_call_bytes(frame: NativeBrainInvocation) -> bytes:
@@ -826,7 +954,7 @@ def raw_call_bytes(frame: NativeBrainInvocation) -> bytes:
         "model": native.request.model_id,
         "body": body,
     }
-    if type(native) is BrainInvocationV2:
+    if isinstance(native, BrainInvocationV2 | WorkInvocationV2):
         value["version"] = "2"
         value["expected_charter_sha256"] = native.context.expected_charter_sha256
     return canonical_bytes(value)
@@ -834,7 +962,7 @@ def raw_call_bytes(frame: NativeBrainInvocation) -> bytes:
 
 def native_invocation(value: object) -> NativeBrainInvocation:
     """Revalidate the exact closed composite variant without changing its version."""
-    if type(value) not in (BrainInvocationV1, BrainInvocationV2):
+    if type(value) not in (BrainInvocationV1, BrainInvocationV2, WorkInvocationV2):
         raise ValueError("native composite invocation required")
     held = cast("NativeBrainInvocation", value)
     return type(held).model_validate_json(held.model_dump_json(warnings="error"))
@@ -887,23 +1015,41 @@ class InvocationReplayGuard:
         self._seen_requests: set[str] = set()
         self._last: int | None = None
 
-    def take(self, invocation: NativeBrainInvocation, now_utc_ns: int) -> NativeBrainInvocation:
+    def take(
+        self,
+        invocation: NativeBrainInvocation,
+        now_utc_ns: int,
+        *,
+        now_mono_ns: int | None = None,
+        boot_id: str | None = None,
+        time_namespace: str | None = None,
+    ) -> NativeBrainInvocation:
         if type(now_utc_ns) is not int:
             raise ValueError("native invocation and clock required")
         native = native_invocation(invocation)
         context = native.context
+        work = isinstance(native, WorkInvocationV2)
+        if isinstance(native, WorkInvocationV2):
+            window = native.call_window
+            if (
+                type(now_mono_ns) is not int
+                or (boot_id, time_namespace) != (window.boot_id, window.time_namespace)
+                or not window.issued_mono_ns <= now_mono_ns < window.expires_mono_ns
+            ):
+                raise ValueError("WORK original native window refused")
         if (
             (context.provider_id, context.runner_uid, context.start_nonce)
             != (self._hello.provider_id, self._uid, self._hello.start_nonce)
-            or not context.issued_utc_ns <= now_utc_ns <= context.deadline_utc_ns
-            or (self._last is not None and now_utc_ns < self._last)
+            or (not work and not context.issued_utc_ns <= now_utc_ns <= context.deadline_utc_ns)
+            or (not work and self._last is not None and now_utc_ns < self._last)
             or context.call_id in self._seen_calls
             or native.request.request_id in self._seen_requests
         ):
             raise ValueError("invocation binding, time or replay refused")
         self._seen_calls.add(context.call_id)
         self._seen_requests.add(native.request.request_id)
-        self._last = now_utc_ns
+        if not work:
+            self._last = now_utc_ns
         return native
 
 
@@ -1497,6 +1643,9 @@ LINK_BODY_MODELS: Final[Mapping[LinkVerb, type[WireModel]]] = MappingProxyType(
         LinkVerb.PROBE_CANARY: BrainCallRequest,
         LinkVerb.CALL_INVOKE: BrainInvocationV1,
         LinkVerb.CALL_INVOKE_V2: BrainInvocationV2,
+        LinkVerb.WORK_INVOKE_V2: WorkInvocationV2,
+        LinkVerb.WORK_RESULT_V2: WorkCallResultV2,
+        LinkVerb.WORK_CANCEL_V2: WorkCallCancelV2,
     }
 )
 """The body model of every verb."""

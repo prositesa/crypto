@@ -19,9 +19,13 @@ from trader_domain.brain_wire import (
     BrainCallResult,
     BrainReason,
     CallOutcome,
+    InvocationMetadataV2,
     ManagementCallRequest,
     NativeBrainRequest,
+    WorkCallRequestV2,
+    WorkCallResultV2,
     native_request,
+    request_sha256,
 )
 from trader_domain.clock import Clock
 from trader_harness.supervisor.attest_output import (
@@ -108,12 +112,50 @@ class ProbeOutput:
         return version_reason(spec_of(self.provider), text)
 
 
+def _work_output_fields(
+    request: NativeBrainRequest,
+    output: CallOutput,
+    executed_metadata: InvocationMetadataV2 | None,
+) -> dict[str, object]:
+    if isinstance(request, WorkCallRequestV2):
+        if executed_metadata is None or (
+            executed_metadata.work_declared_record_hash != request.declaration_record_hash
+            or executed_metadata.request_sha256 != request_sha256(request)
+            or executed_metadata.schema_sha256 != output.schema_sha256
+            or (
+                executed_metadata.provider_id.value,
+                executed_metadata.runner_uid,
+                executed_metadata.call_id,
+                executed_metadata.episode_id,
+                executed_metadata.kind.value,
+                request.role.value,
+                request.model_id,
+            )
+            != (
+                output.provider_id,
+                output.runner_uid,
+                output.call_id,
+                output.episode_id,
+                output.kind.value,
+                output.role,
+                output.model,
+            )
+        ):
+            raise AttestOutputError("WORK output belongs to another invocation")
+        return {"scope_kind": "WORK", "context": executed_metadata}
+    if executed_metadata is not None:
+        raise AttestOutputError("WORK metadata on an ordinary output")
+    return {}
+
+
 def result_from_output(
     request: NativeBrainRequest,
     output: CallOutput,
     stdout: bytes,
     stderr: bytes,
     clock: Clock,
+    *,
+    executed_metadata: InvocationMetadataV2 | None = None,
 ) -> BrainCallResult:
     if type(output) is not CallOutput:
         raise AttestOutputError("native output and request required")
@@ -121,6 +163,7 @@ def result_from_output(
         request = native_request(request)
     except (ValueError, TypeError):
         raise AttestOutputError("native output and request required") from None
+    work_fields = _work_output_fields(request, output, executed_metadata)
     if isinstance(request, ManagementCallRequest) and (
         output.kind is not CallKind.FINAL
         or output.episode_id != request.scope.episode_id
@@ -164,8 +207,10 @@ def result_from_output(
             # P78-2 D3: attestd attested no answer for an attested kind, so the runner
             # refuses INVALID_OUTPUT instead of handing core an answer sbox never saw.
             answer, reason, detail_code = None, BrainReason.INVALID_OUTPUT, "unattested_answer"
-        result = BrainCallResult.model_validate(
+        result_type = WorkCallResultV2 if work_fields else BrainCallResult
+        result = result_type.model_validate(
             {
+                **work_fields,
                 "request_id": request.request_id,
                 "outcome": CallOutcome.OK if reason is None else CallOutcome.ABSTAIN,
                 "reason": reason,

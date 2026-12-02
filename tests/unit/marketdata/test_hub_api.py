@@ -60,9 +60,17 @@ def drain(subscription: EventSubscription) -> list[MarketEvent]:
 
 
 def everything(rig: HubRig, maxlen: int = 100_000) -> EventSubscription:
-    return rig.hub.subscribe_events(
-        list(MarketEventKind), None, maxlen, FeedPolicy.DROP_OLDEST_COUNTED
+    ordinary = (
+        MarketEventKind.TOP,
+        MarketEventKind.MARK,
+        MarketEventKind.VERDICT,
+        MarketEventKind.GLOBAL,
+        MarketEventKind.UNIVERSE,
+        MarketEventKind.INVALIDATED,
+        MarketEventKind.HEALTH,
+        MarketEventKind.DISPLAY,
     )
+    return rig.hub.subscribe_events(ordinary, None, maxlen, FeedPolicy.DROP_OLDEST_COUNTED)
 
 
 # --- events ------------------------------------------------------------------------------------

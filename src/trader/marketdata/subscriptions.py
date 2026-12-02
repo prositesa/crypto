@@ -186,6 +186,8 @@ class SubscriptionManager:
         *,
         display_enabled: bool = False,
         detail_symbols: Sequence[str] = (),
+        hot_symbols: Sequence[str] = (),
+        warm_symbols: Sequence[str] = (),
     ) -> PlanSet:
         """The plans for the watched symbols (in the order given) and the issues found.
 
@@ -206,6 +208,12 @@ class SubscriptionManager:
             wanted.setdefault(key, []).append(name)
         for symbol in dict.fromkeys(watched):
             self._add_symbol(listings, symbol, wanted, issues, detail_symbols)
+        hot = frozenset(hot_symbols)
+        for symbol in dict.fromkeys(hot_symbols):
+            self._add_tier_symbol(listings, symbol, wanted, issues, hot=True)
+        for symbol in dict.fromkeys(warm_symbols):
+            if symbol not in hot:
+                self._add_tier_symbol(listings, symbol, wanted, issues, hot=False)
         plans: dict[ConnectionKey, ConnectionPlan] = {}
         for key in sorted(wanted):
             plan = self._plan_for(key, wanted[key], reference, issues)
@@ -252,6 +260,56 @@ class SubscriptionManager:
             return
         for kind, name in names:
             wanted.setdefault(ConnectionKey(host, catalog.route_for(host, kind)), []).append(name)
+
+    def _add_tier_symbol(
+        self,
+        listings: ListingSource,
+        symbol: str,
+        wanted: dict[ConnectionKey, list[str]],
+        issues: list[PlanIssue],
+        *,
+        hot: bool,
+    ) -> None:
+        """Append genuine partial-snapshot streams; never turn them into diff LocalBooks."""
+        record = listings.record(symbol)
+        if record is None or not record.is_trading:
+            issues.append(
+                PlanIssue(
+                    PlanIssueKind.UNLISTED_SYMBOL,
+                    None,
+                    f"{safe_sample(symbol, MAX_SYMBOL_SAMPLE)} is not listed or not TRADING",
+                )
+            )
+            return
+        catalog = self._catalog
+        host = stream_host_for(record.venue, self._settings.coinm_host)
+        try:
+            names: tuple[tuple[StreamKind, str], ...] = (
+                (
+                    StreamKind.PARTIAL_DEPTH,
+                    catalog.build_partial_depth(record.symbol, 100 if hot else 500),
+                ),
+            )
+            if hot:
+                names += (
+                    (StreamKind.BOOK_TICKER, catalog.build_book_ticker(record.symbol)),
+                    (StreamKind.AGGREGATE_TRADE, catalog.build_aggregate_trade(record.symbol)),
+                    (StreamKind.KLINE, catalog.build_kline(record.symbol, WATCH_KLINE_INTERVAL)),
+                )
+            routed = tuple(
+                (ConnectionKey(host, catalog.route_for(host, kind)), name) for kind, name in names
+            )
+        except ValueError:
+            issues.append(
+                PlanIssue(
+                    PlanIssueKind.BAD_SYMBOL,
+                    None,
+                    f"no tier stream name for {safe_sample(symbol, MAX_SYMBOL_SAMPLE)}",
+                )
+            )
+            return
+        for key, name in routed:
+            wanted.setdefault(key, []).append(name)
 
     def _plan_for(
         self,

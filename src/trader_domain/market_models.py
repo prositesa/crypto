@@ -142,6 +142,7 @@ class StreamKind(StrEnum):
     ALL_TICKERS = "ALL_TICKERS"
     AGGREGATE_TRADE = "AGGREGATE_TRADE"
     TRADING_SESSION = "TRADING_SESSION"
+    PARTIAL_DEPTH = "PARTIAL_DEPTH"
 
 
 def stream_host_for(venue: ContractVenue, coinm_host: StreamHost) -> StreamHost:
@@ -865,3 +866,61 @@ class HubQuoteStatistics24hRead:
             or self.observation.page_accepted_mono_ns > self.completed_mono_ns
         ):
             raise ValueError("Hub 24h read changed its selected symbol, segment or samples")
+
+
+# OP4 partial snapshots retain their wire sequence facts; they are not diff deltas.
+PARTIAL_DEPTH_LEVELS: Final = 20
+"""The depth20 stream's protocol cardinality, not a local-book completeness claim."""
+_PARTIAL_LEVEL_FIELDS: Final = 2
+
+
+def _partial_levels_fault(name: str, levels: object) -> str | None:
+    if type(levels) is not tuple:
+        return f"{name} must be a tuple of levels"
+    if len(levels) > PARTIAL_DEPTH_LEVELS:
+        return f"{name} exceeds the depth20 stream's level count"
+    for level in levels:
+        if type(level) is not tuple or len(level) != _PARTIAL_LEVEL_FIELDS:
+            return f"{name} holds a level that is not a pair"
+        fault = _decimal_fault(f"{name} price", level[0]) or _decimal_fault(
+            f"{name} quantity", level[1]
+        )
+        if fault is not None:
+            return fault
+    return None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class PartialDepthSnapshot:
+    """Original top-20 wire levels and E/T/U/u/pu, without a continuity verdict.
+
+    E and T remain distinct exchange times. U/u/pu are preserved even when pu
+    does not join another frame; no previous frame, Receipt or local diff book
+    is consulted. Side order, empty sides and zero values remain original DATA
+    for the consumer's quality judgement, as with BookTop.
+    """
+
+    symbol: str
+    event_ms: int
+    tx_ms: int
+    first_id: int
+    last_id: int
+    prev_id: int
+    bids: tuple[tuple[Decimal, Decimal], ...]
+    asks: tuple[tuple[Decimal, Decimal], ...]
+
+    def __post_init__(self) -> None:
+        _raise_on(
+            _first_fault(
+                _symbol_fault(self.symbol),
+                _int_fault("event_ms", self.event_ms),
+                _int_fault("tx_ms", self.tx_ms),
+                _int_fault("first_id", self.first_id),
+                _int_fault("last_id", self.last_id),
+                _int_fault("prev_id", self.prev_id),
+                _partial_levels_fault("bids", self.bids),
+                _partial_levels_fault("asks", self.asks),
+            )
+        )
+        if self.first_id > self.last_id:
+            raise ValueError("first_id is greater than last_id")

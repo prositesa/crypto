@@ -60,11 +60,17 @@ def test_the_study_executes_original_kernels_and_keeps_incomplete_results_failed
         assert os.fstat(request.job_fd).st_size > 0
         assert os.fstat(request.recipe_fd).st_size > 0
         assert len(result.outcomes) == len(result.worker_outputs) == 1
+        output = result.worker_outputs[0]
         assert isinstance(result.outcomes[0], FailedTrial)
         assert result.outcomes[0].job == job
         assert result.outcomes[0].outcome == "FAILED"
-        assert result.outcomes[0].reason == "P12_WORKER_INCOMPLETE"
-        output = result.worker_outputs[0]
+        assert result.outcomes[0].reason == "P12_WORKER_INCOMPLETE", (
+            output.status,
+            output.phase,
+            output.error_type,
+            output.job_verified,
+            output.recipe_verified,
+        )
         assert output.status == "INCOMPLETE"
         assert output.execution_wire is not None
         assert output.remaining_bindings is not None
@@ -172,10 +178,16 @@ def test_stopping_inside_real_risk_keeps_the_completed_case_and_original_plan(
         monkeypatch.setattr(runner_module, "decide", after_real_risk)
         result = execution((job,), request, clock).run((request,), cancelled=lambda: stopped)
     assert len(result.outcomes) == len(result.worker_outputs) == 1
+    output = result.worker_outputs[0]
     outcome = result.outcomes[0]
     assert isinstance(outcome, FailedTrial)
-    assert outcome.outcome == "ABORTED"
-    output = result.worker_outputs[0]
+    assert outcome.outcome == "ABORTED", (
+        output.status,
+        output.phase,
+        output.error_type,
+        output.job_verified,
+        output.recipe_verified,
+    )
     assert output.status == ("CANCELLED" if stop == "cancel" else "TIMED_OUT")
     cases = TypeAdapter(tuple[KernelResult, ...]).validate_json(
         output.completed_cases_wire, strict=True

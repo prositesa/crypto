@@ -2588,6 +2588,7 @@ class RouterJob:
             "p6-native-capabilities",
             "p6-native-engine-prerequisite",
             "p6-native-image-build",
+            "p6-native-activation-calibration",
         } and (self.leg != "B" or self.target != "test"):
             raise UsageError("P6 capability diagnostic requires B on test")
         if self.root_control in {"core-trade", "core-trade-portal"} and (
@@ -2604,6 +2605,7 @@ class RouterJob:
                 "p6-native-capabilities",
                 "p6-native-engine-prerequisite",
                 "p6-native-image-build",
+                "p6-native-activation-calibration",
                 "sbox-installed-role",
                 "sbox-installed-metadata",
                 "sbox-installed-gate-read",
@@ -2634,6 +2636,7 @@ class RouterJob:
             "p6-native-capabilities",
             "p6-native-engine-prerequisite",
             "p6-native-image-build",
+            "p6-native-activation-calibration",
             "sbox-installed-role",
             "sbox-installed-metadata",
             "sbox-installed-gate-read",
@@ -3397,6 +3400,50 @@ def _brain_composed_prefix_absence() -> None:
         except FileNotFoundError:
             continue
         raise InfraError("brain B6 fixture prefix is not proven retired")
+
+
+def _p6_activation_calibration_prefix_absence(scope: _RootRoleScope) -> None:
+    """Only metadata of this run's three possible fixed nonce destinations."""
+    scope.verify()
+    if scope.directory is None:
+        raise InfraError("P6 activation calibration scope retired")
+    token = validate_root_role_run(scope.run)[-32:]
+    descriptors: list[int] = []
+    try:
+        for parent, name in (
+            ("tmp", ".p6-calibration-data-" + token),
+            ("/data", ".p6-calibration-data-" + token),
+            ("/run", ".p6-calibration-run-" + token),
+        ):
+            descriptor = os.open(
+                parent,
+                os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                **({"dir_fd": scope.directory} if parent == "tmp" else {}),
+            )
+            descriptors.append(descriptor)
+            meta = os.fstat(descriptor)
+            if not stat.S_ISDIR(meta.st_mode) or (meta.st_uid, meta.st_gid) != (0, 0):
+                raise InfraError("P6 activation calibration parent changed")
+            try:
+                os.stat(name, dir_fd=descriptor, follow_symlinks=False)
+            except FileNotFoundError:
+                pass
+            else:
+                raise InfraError("P6 activation calibration prefix retirement unconfirmed")
+        scope.verify()
+    finally:
+        original = sys.exception()
+        failures: list[BaseException] = []
+        for descriptor in reversed(descriptors):
+            try:
+                os.close(descriptor)
+            except BaseException as error:  # noqa: BLE001 -- Every owned metadata descriptor gets one close attempt.
+                failures.append(error)
+        if failures:
+            raise BaseExceptionGroup(
+                "P6 activation calibration metadata retirement",
+                ([original] if original is not None else []) + failures,
+            ) from None
 
 
 def _root_role_uncertain(record: Mapping[str, Any]) -> bool:
@@ -8025,6 +8072,8 @@ class _InstalledRoleControl(Protocol):
 
     def run_p6_native_image_build(self) -> dict[str, Any]: ...
 
+    def run_p6_native_activation_calibration(self) -> dict[str, Any]: ...
+
     # The loaded control's own declaration and read-only readers (the S3 precondition census).
     ROLE_PRECONDITIONS: Mapping[str, object]
     ROLE_UID: int
@@ -8040,6 +8089,7 @@ class _InstalledRoleControl(Protocol):
         adv12: bool = False,
         gate_read: bool = False,
         gate_write: bool = False,
+        calibration: bool = False,
         app_python: Path | None = None,
     ) -> dict[str, Any]: ...
 
@@ -8464,6 +8514,7 @@ _ROOT_ROLE_CASES: Final = frozenset(
         "p6-native-capabilities",
         "p6-native-engine-prerequisite",
         "p6-native-image-build",
+        "p6-native-activation-calibration",
         "sbox-installed-role",
         "sbox-installed-metadata",
         "sbox-installed-gate-read",
@@ -9685,6 +9736,7 @@ def _router_role_run(  # noqa: C901, PLR0912, PLR0915 -- One native lifetime wit
         "p6-native-capabilities",
         "p6-native-engine-prerequisite",
         "p6-native-image-build",
+        "p6-native-activation-calibration",
         "sbox-installed-role",
         "sbox-installed-metadata",
         "sbox-installed-gate-read",
@@ -9707,6 +9759,7 @@ def _router_role_run(  # noqa: C901, PLR0912, PLR0915 -- One native lifetime wit
         "p6-native-capabilities",
         "p6-native-engine-prerequisite",
         "p6-native-image-build",
+        "p6-native-activation-calibration",
     }:
         _p6_role_lock_preflight(link, staging)
     pack = staging / ROUTER_PACK
@@ -10099,6 +10152,13 @@ def _root_role_case(  # noqa: C901, PLR0911, PLR0912, PLR0915 -- One finite case
             raise InfraError("P6 native image cleanup debt")
         fence.retire(scope, capabilities=True)
         return report
+    if case == "p6-native-activation-calibration":
+        report = module.run_p6_native_activation_calibration()
+        if report.get("calibration_storage_retired") is not True:
+            raise InfraError("P6 activation calibration storage retirement unconfirmed")
+        _p6_activation_calibration_prefix_absence(scope)
+        fence.retire(scope)
+        return report
     if case == "p6-native-capabilities":
         report = module.run_p6_native_capabilities()
         if report.get("observations", {}).get("cleanup") != "COMPLETE":
@@ -10182,6 +10242,7 @@ def router_role_inner_main(run: str) -> int:  # noqa: C901, PLR0912, PLR0915 -- 
             "p6-native-capabilities",
             "p6-native-engine-prerequisite",
             "p6-native-image-build",
+            "p6-native-activation-calibration",
             "sbox-installed-role",
             "sbox-installed-metadata",
             "sbox-installed-gate-read",
@@ -10255,7 +10316,12 @@ def router_role_inner_main(run: str) -> int:  # noqa: C901, PLR0912, PLR0915 -- 
         snapshot_after = (
             check_unpacked(ROOT, files)
             if job.root_control
-            in {"p6-native-capabilities", "p6-native-engine-prerequisite", "p6-native-image-build"}
+            in {
+                "p6-native-capabilities",
+                "p6-native-engine-prerequisite",
+                "p6-native-image-build",
+                "p6-native-activation-calibration",
+            }
             else {"exit": 0, "files": files}
         )
         result = {
@@ -10726,7 +10792,381 @@ def _role_gate_valid_data_window(value: object) -> bool:  # noqa: C901, PLR0911,
     )
 
 
-def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Original strict grammar plus distinct Gate DATA receipt.
+def _p6_calibration_load_valid(value: object) -> bool:
+    return (
+        type(value) is list
+        and len(value) == 3  # noqa: PLR2004 -- The actual kernel getloadavg triple.
+        and all(type(n) in (int, float) and math.isfinite(n) and n >= 0 for n in value)
+    )
+
+
+def _p6_calibration_identity_valid(value: object) -> bool:
+    return (
+        type(value) is list
+        and len(value) == NAMESPACE_ID_FIELDS
+        and all(type(n) is int and n >= 0 for n in value)
+        and value[1] > 0
+    )
+
+
+def _p6_calibration_namespace_valid(value: object) -> bool:  # noqa: PLR0911 -- Closed original/owned filesystem receipt.
+    if type(value) is not dict or set(value) != {
+        "before",
+        "after",
+        "private_mounts",
+        "storage_context",
+        "tmp_filesystem_unchanged",
+        "foreign_payload_accessed",
+    }:
+        return False
+    if (
+        not all(_p6_calibration_identity_valid(value[key]) for key in ("before", "after"))
+        or value["before"] == value["after"]
+        or value["private_mounts"] != ["/data", "/data/sb", "/run"]
+        or value["tmp_filesystem_unchanged"] is not True
+        or value["foreign_payload_accessed"] is not False
+    ):
+        return False
+    storage = value["storage_context"]
+    if type(storage) is not dict or set(storage) != {
+        "original_data",
+        "owned_data",
+        "original_runtime",
+        "owned_runtime",
+        "data_parent",
+        "data_identity",
+        "runtime_identity",
+        "matching_filesystem",
+        "nvme_equivalence_claimed",
+        "foreign_payload_accessed",
+    }:
+        return False
+    if (
+        type(storage["data_parent"]) is not str
+        or storage["data_parent"] not in {"ROLE_TMP", "ORIGINAL_DATA"}
+        or storage["matching_filesystem"] is not True
+        or storage["nvme_equivalence_claimed"] is not False
+        or storage["foreign_payload_accessed"] is not False
+        or not all(
+            _p6_calibration_identity_valid(storage[key])
+            for key in ("data_identity", "runtime_identity")
+        )
+    ):
+        return False
+    for key in ("original_data", "owned_data", "original_runtime", "owned_runtime"):
+        row = storage[key]
+        if type(row) is not dict or set(row) != {
+            "dev",
+            "fsid",
+            "filesystem",
+            "backing_source",
+            "super_options",
+            "mount_id",
+            "mount_device",
+            "mount_options",
+            "statvfs_flags",
+        }:
+            return False
+        if (
+            any(type(row[name]) is not int or row[name] < 0 for name in ("dev", "statvfs_flags"))
+            or type(row["fsid"]) is not int
+            or any(
+                type(row[name]) is not str or not row[name]
+                for name in (
+                    "filesystem",
+                    "backing_source",
+                    "super_options",
+                    "mount_id",
+                    "mount_device",
+                    "mount_options",
+                )
+            )
+            or re.fullmatch(r"[0-9]+", row["mount_id"]) is None
+            or re.fullmatch(r"[0-9]+:[0-9]+", row["mount_device"]) is None
+        ):
+            return False
+    for kind in ("data", "runtime"):
+        original, owned = storage["original_" + kind], storage["owned_" + kind]
+        if (
+            any(
+                original[name] != owned[name]
+                for name in (
+                    "dev",
+                    "fsid",
+                    "filesystem",
+                    "backing_source",
+                    "super_options",
+                    "statvfs_flags",
+                )
+            )
+            or storage[kind + "_identity"][0] != owned["dev"]
+        ):
+            return False
+    return True
+
+
+def _p6_calibration_timing_valid(
+    value: object, activation: Mapping[str, Any], *, cycle: str, setup: bool
+) -> bool:
+    """Closed passive observations; no elapsed sample is a production budget."""
+    if type(value) is not dict or set(value) != {
+        "format",
+        "source_reference",
+        "run_reference",
+        "load_reference",
+        "boot_reference",
+        "records",
+        "faults",
+        "dropped",
+        "next_ordinal",
+    }:
+        return False
+    suffix = ":setup-load" if setup else ":activation-load"
+    records = value["records"]
+    if (
+        value["format"] != "trader.sbox.timing-observations.v1"
+        or value["source_reference"] != activation["source_head"]
+        or value["run_reference"] != activation["run"]
+        or value["load_reference"] != activation["run"] + ":" + cycle + suffix
+        or value["boot_reference"] != activation["boot_before"]
+        or value["faults"] != []
+        or type(value["dropped"]) is not int
+        or value["dropped"] != 0
+        or type(value["next_ordinal"]) is not int
+        or type(records) is not list
+        or not 0 < len(records) <= 64  # noqa: PLR2004 -- Original helper's CALIBRATION_RECORD_LIMIT.
+        or value["next_ordinal"] != len(records)
+    ):
+        return False
+    stages = {
+        "START_CHECK",
+        "BUILD_CHECK_SLOT",
+        "RETIRE_BUILD_CHECK_SLOT",
+        "EXPORT_SERVICE",
+        "EXPORT_PUBLISH",
+        "RETIRE_EXPORT_PUBLISH",
+        "RETIRE_EXPORT_FDS",
+        "RETIRE_WEB",
+        "RETIRE_PRIOR_GROUP",
+    }
+    if cycle == "COLD":
+        stages |= {"BUILD_INITIAL", "RETIRE_BUILD_INITIAL"}
+    setup_stages = ["TLS_INIT", "EXPORT_APPROVAL_INITIALIZE"]
+    for ordinal, row in enumerate(records):
+        if type(row) is not dict or set(row) != {
+            "operation",
+            "ordinal",
+            "stage",
+            "start_ns",
+            "end_ns",
+            "elapsed_ns",
+            "completed",
+            "error_category",
+        }:
+            return False
+        if (
+            type(row["operation"]) is not str
+            or re.fullmatch(r"[0-9a-f]{32}", row["operation"]) is None
+            or (
+                (not setup or row["stage"] == "TLS_INIT")
+                and row["operation"] != activation["operation"]
+            )
+            or type(row["ordinal"]) is not int
+            or row["ordinal"] != ordinal
+            or type(row["stage"]) is not str
+            or row["stage"] not in (set(setup_stages) if setup else stages)
+            or type(row["completed"]) is not bool
+            or row["error_category"] is not None
+            or any(type(row[name]) is not int for name in ("start_ns", "end_ns", "elapsed_ns"))
+            or not (
+                activation["started_ns"]
+                <= row["start_ns"]
+                <= row["end_ns"]
+                <= activation["ended_ns"]
+            )
+            or row["elapsed_ns"] != row["end_ns"] - row["start_ns"]
+        ):
+            return False
+    if setup:
+        return [row["stage"] for row in records] == setup_stages and all(
+            row["completed"] is True for row in records
+        )
+    # Preserve incomplete pre-approval EXPORT_SERVICE DATA, but require each actual
+    # successful cold/warm stage separately. No elapsed value becomes a budget.
+    return all(
+        any(row["stage"] == stage and row["completed"] is True for row in records)
+        for stage in stages - {"RETIRE_PRIOR_GROUP"}
+    ) and all(
+        row["completed"] is True or row["stage"] in {"EXPORT_SERVICE", "RETIRE_PRIOR_GROUP"}
+        for row in records
+    )
+
+
+def _p6_calibration_cycle_valid(
+    value: object, inputs: Mapping[str, Any], run: str, root_pid: int, cycle: str
+) -> bool:
+    if type(value) is not dict or set(value) != {
+        "cycle",
+        "activation",
+        "setup_timing",
+        "setup_loads",
+        "completed_operations",
+        "controller_retired",
+    }:
+        return False
+    activation = value["activation"]
+    if type(activation) is not dict or set(activation) != {
+        "format",
+        "source_head",
+        "run",
+        "operation",
+        "root_pid",
+        "root_uid",
+        "root_gid",
+        "machine",
+        "clock",
+        "boot_before",
+        "boot_after",
+        "started_ns",
+        "deadline_ns",
+        "ended_ns",
+        "load_scope",
+        "load_before",
+        "load_after",
+        "load_reference",
+        "timing",
+        "native_exit",
+        "operation_failed",
+        "keys_closed",
+        "activation_resources_retired",
+        "production_timing_accepted",
+        "child_pid",
+        "child_start_ticks",
+        "window_started_ns",
+    }:
+        return False
+    if (
+        value["cycle"] != cycle
+        or value["completed_operations"]
+        != ["INIT" if cycle == "COLD" else "FINALIZED_WARM", "TLS", "APPROVAL"]
+        or value["controller_retired"] is not True
+        or activation["format"] != "trader.sbox.calibration-observation.v1"
+        or activation["source_head"] != inputs.get("head")
+        or activation["run"] != run
+        or any(
+            type(activation[key]) is not int or activation[key] <= 0
+            for key in ("root_pid", "child_pid", "child_start_ticks")
+        )
+        or activation["root_pid"] == root_pid
+        or activation["child_pid"] in {root_pid, activation["root_pid"]}
+        or _role_canonical(activation["root_uid"]) != b"[0,0,0]"
+        or _role_canonical(activation["root_gid"]) != b"[0,0,0]"
+        or activation["machine"] != "aarch64"
+        or activation["clock"] != "CLOCK_MONOTONIC"
+        or type(activation["boot_before"]) is not str
+        or re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", activation["boot_before"])
+        is None
+        or activation["boot_after"] != activation["boot_before"]
+        or type(activation["operation"]) is not str
+        or re.fullmatch(r"[0-9a-f]{32}", activation["operation"]) is None
+        or any(
+            type(activation[key]) is not int
+            for key in ("window_started_ns", "started_ns", "deadline_ns", "ended_ns")
+        )
+        or not (
+            0
+            <= activation["window_started_ns"]
+            <= activation["started_ns"]
+            <= activation["ended_ns"]
+            < activation["deadline_ns"]
+        )
+        or activation["load_scope"] != "kernel_getloadavg"
+        or activation["load_reference"] != run + ":" + cycle + ":activation-load"
+        or not all(
+            _p6_calibration_load_valid(activation[key]) for key in ("load_before", "load_after")
+        )
+        or type(activation["native_exit"]) is not int
+        or activation["native_exit"] != 0
+        or activation["operation_failed"] is not False
+        or activation["keys_closed"] is not True
+        or activation["activation_resources_retired"] is not True
+        or activation["production_timing_accepted"] is not False
+    ):
+        return False
+    loads = value["setup_loads"]
+    if type(loads) is not list or len(loads) != NAMESPACE_ID_FIELDS:
+        return False
+    for row, operation in zip(loads, ("TLS_INIT", "EXPORT_APPROVAL_INITIALIZE"), strict=True):
+        if (
+            type(row) is not dict
+            or set(row) != {"operation", "before", "after"}
+            or row["operation"] != operation
+            or not _p6_calibration_load_valid(row["before"])
+            or not _p6_calibration_load_valid(row["after"])
+        ):
+            return False
+    return _p6_calibration_timing_valid(
+        activation["timing"], activation, cycle=cycle, setup=False
+    ) and _p6_calibration_timing_valid(value["setup_timing"], activation, cycle=cycle, setup=True)
+
+
+def _p6_activation_calibration_receipt_valid(
+    value: object, inputs: Mapping[str, Any], run: str, root_pid: int
+) -> bool:
+    """The actual same-window cold/warm witness remains diagnostic-only."""
+    if type(value) is not dict or set(value) != {
+        "format",
+        "cycles",
+        "namespace",
+        "namespace_cleanup",
+        "production_timing_accepted",
+        "key_intake_closed",
+    }:
+        return False
+    if (
+        type(run) is not str
+        or _ROOT_ROLE_RUN_RE.fullmatch(run) is None
+        or value["format"] != "trader.sbox.activation-calibration.v1"
+        or value["namespace_cleanup"] != "RETIRED_AFTER_OWNED_DESCENDANTS"
+        or value["production_timing_accepted"] is not False
+        or value["key_intake_closed"] is not True
+        or not _p6_calibration_namespace_valid(value["namespace"])
+        or type(value["cycles"]) is not list
+        or len(value["cycles"]) != NAMESPACE_ID_FIELDS
+    ):
+        return False
+    if not all(
+        _p6_calibration_cycle_valid(row, inputs, run, root_pid, kind)
+        for row, kind in zip(value["cycles"], ("COLD", "WARM"), strict=True)
+    ):
+        return False
+    cold, warm = (row["activation"] for row in value["cycles"])
+    shared = (
+        "source_head",
+        "run",
+        "root_pid",
+        "clock",
+        "boot_before",
+        "boot_after",
+        "window_started_ns",
+        "deadline_ns",
+    )
+    return (
+        all(cold[name] == warm[name] for name in shared)
+        and cold["operation"] != warm["operation"]
+        and (cold["child_pid"], cold["child_start_ticks"])
+        != (warm["child_pid"], warm["child_start_ticks"])
+        and cold["ended_ns"] <= warm["started_ns"]
+        and cold["ended_ns"]
+        <= min(
+            row["start_ns"]
+            for observer in (warm["timing"], value["cycles"][1]["setup_timing"])
+            for row in observer["records"]
+        )
+    )
+
+
+def root_role_findings(  # noqa: C901, PLR0911, PLR0912, PLR0913 -- Original strict grammar plus distinct Gate DATA receipt.
     result: Mapping[str, Any],
     inputs: Mapping[str, Any],
     *,
@@ -10734,11 +11174,13 @@ def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Original strict gramm
     adv12: bool = False,
     gate_read: bool = False,
     gate_write: bool = False,
+    calibration: bool = False,
+    run: str = "",
 ) -> list[str]:
     """DATA grammar only; native Source/image/transport custody remains separately required."""
     failure = ["the closed installed ARM control did not provide exact native component evidence"]
     report = result.get("root_control")
-    if sum((metadata, adv12, gate_read, gate_write)) > 1:
+    if sum((metadata, adv12, gate_read, gate_write, calibration)) > 1:
         return failure
     if not isinstance(report, dict) or result.get("complete") is not True:
         return failure
@@ -11073,6 +11515,19 @@ def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Original strict gramm
                 "canary": "ABSENT",
             },
         }
+    if calibration:
+        if not _p6_activation_calibration_receipt_valid(
+            report.get("calibration"), inputs, run, pid
+        ):
+            return failure
+        expected.update(
+            format="linux-gate.root-control.p6-native-activation-calibration.v1",
+            case="p6-native-activation-calibration",
+            calibration=report["calibration"],
+            calibration_storage_retired=True,
+        )
+        for name in ("oracle_ast_sha256", "oracle_assertions", "oracle_wait_status"):
+            expected.pop(name)
     if _role_canonical(report) != _role_canonical(expected):
         return failure
     steps = result.get("steps")
@@ -13735,6 +14190,8 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
             gate_read=job.root_control == "sbox-installed-gate-read",
             gate_write=job.root_control == "sbox-installed-gate-write",
             adv12=job.root_control == "sbox-installed-adv12",
+            calibration=job.root_control == "p6-native-activation-calibration",
+            run=run,
         )
     )
     if not removed:
@@ -13754,6 +14211,7 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
                     "p6-native-capabilities",
                     "p6-native-engine-prerequisite",
                     "p6-native-image-build",
+                    "p6-native-activation-calibration",
                 }
                 else "NATIVE_TRADE_PORTAL_CONTROL_ONLY"
                 if job.root_control == "core-trade-portal"
@@ -13793,6 +14251,7 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
                     "p6-native-capabilities",
                     "p6-native-engine-prerequisite",
                     "p6-native-image-build",
+                    "p6-native-activation-calibration",
                 }
                 else {}
             ),
@@ -13818,6 +14277,7 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
         "p6-native-capabilities",
         "p6-native-engine-prerequisite",
         "p6-native-image-build",
+        "p6-native-activation-calibration",
         "sbox-installed-role",
         "sbox-installed-metadata",
         "sbox-installed-gate-read",
@@ -13925,6 +14385,7 @@ def _parser() -> argparse.ArgumentParser:
             "p6-native-capabilities",
             "p6-native-engine-prerequisite",
             "p6-native-image-build",
+            "p6-native-activation-calibration",
             "sbox-installed-role",
             "sbox-installed-metadata",
             "sbox-installed-gate-read",

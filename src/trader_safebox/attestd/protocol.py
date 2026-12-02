@@ -19,7 +19,7 @@ import json
 import re
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Final, Literal, cast
+from typing import TYPE_CHECKING, Final, Literal, cast
 
 from trader_safebox import wire
 from trader_safebox.attestd.account_protocol import (
@@ -49,6 +49,9 @@ from trader_safebox.attestd.status_protocol import (
     StatusProtocolError,
     decode_status_request,
 )
+
+if TYPE_CHECKING:
+    from trader_safebox.attestd.local_render_protocol import LocalRenderRequestV1
 
 MAX_CALL_BYTES: Final = 512 * 1024
 MAX_SYSTEM_BYTES: Final = 32 * 1024
@@ -557,6 +560,7 @@ type AttestRequest = (
     | AccountStatusRequestV1
     | AccountOperationRequest
     | AccountOperationLookup
+    | LocalRenderRequestV1
 )
 
 
@@ -647,6 +651,13 @@ def decode_request(data: bytes) -> AttestRequest:
             return decode_status_request(data)
         except StatusProtocolError:
             raise ProtocolError("invalid STATUS request") from None
+    if type(marker) is dict and marker.get("type") == "local.render":
+        from trader_safebox.attestd.local_render_protocol import decode_local_render  # noqa: PLC0415 -- Leaf imports the original call codec; defer until it is defined.
+
+        try:
+            return decode_local_render(data)
+        except (ValueError, TypeError):
+            raise ProtocolError("invalid local render request") from None
     # Decode the ordinary call first. A sign-in never silently falls back to a call or uses
     # extra JSON fields to select a second authority path.
     try:

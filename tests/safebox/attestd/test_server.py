@@ -26,6 +26,7 @@ from trader_safebox.attestd.protocol import (
     BoundCall,
     CallBody,
     CallRun,
+    NativeCallRun,
     ProtocolError,
     bind_call,
     encode_call,
@@ -77,7 +78,7 @@ def request(profile: LaunchProfile) -> CallRun:
     )
 
 
-def packet(call: CallRun) -> bytes:
+def packet(call: NativeCallRun) -> bytes:
     payload = encode_call(call)
     return len(payload).to_bytes(4, "big") + payload
 

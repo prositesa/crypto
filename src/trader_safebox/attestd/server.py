@@ -42,6 +42,11 @@ from trader_safebox.attestd.call_fault_execution import ObservedToolFault
 from trader_safebox.attestd.drain import DRAIN_STOPS, Drained
 from trader_safebox.attestd.helper_client import HelperError, HelperHeldError, now
 from trader_safebox.attestd.live_watch import LiveScan, watch_for
+from trader_safebox.attestd.local_render_protocol import (
+    LocalRenderReplyV1,
+    LocalRenderRequestV1,
+    encode_local_rendered,
+)
 from trader_safebox.attestd.output import OutputError, seal_output
 from trader_safebox.attestd.output import digest as sha256_hex
 from trader_safebox.attestd.protocol import (
@@ -162,6 +167,12 @@ async def _bound_execution_result(execution: ExecutionPort, call: BoundCall) -> 
         if str(error) != "CHARTER_BINDING_REFUSED":
             raise
         return PreSpawnRefusal(PreSpawnCode.CHARTER_BINDING_REFUSED)
+
+
+class LocalRenderPort(Protocol):
+    async def render_local(
+        self, call: BoundCall, request: LocalRenderRequestV1
+    ) -> LocalRenderReplyV1: ...
 
 
 class AttestationPort(Protocol):
@@ -404,6 +415,7 @@ class AttestServer:
         signin: SignInRelay | None = None,
         status: "HelperStatusExecution | None" = None,
         account_operations: "HelperAccountExecution | None" = None,
+        local_render: LocalRenderPort | None = None,
     ) -> None:
         if type(profiles) is not ProfileTable or type(slots) is not SlotPool:
             raise ServiceRefusedError("invalid admission domain")
@@ -433,6 +445,7 @@ class AttestServer:
             ) is not HelperAccountExecution or not account_operations.uses(profiles, slots):
                 raise ServiceRefusedError("account operation and call pools differ")
         self._account_operations = account_operations
+        self._local_render = local_render
 
     def _ready(self) -> int:
         if self._execution is None or self._attestation is None:
@@ -616,6 +629,63 @@ class AttestServer:
         finally:
             self._slots.release(lease)
 
+    async def _local_render_reply(self, call: BoundCall, request: LocalRenderRequestV1) -> _Reply:
+        if self._local_render is None:
+            raise ServiceRefusedError("trusted local rendering unavailable")
+        try:
+            reply = await self._local_render.render_local(call, request)
+        except HelperHeldError as error:
+            if str(error) != "CHARTER_BINDING_REFUSED":
+                raise
+            fault = prespawn_fault_for_call(call, PreSpawnCode.CHARTER_BINDING_REFUSED)
+            return encode_prespawn(fault), None
+        return encode_local_rendered(reply, request), None
+
+    async def _local_render_connection(
+        self,
+        reader: asyncio.StreamReader,
+        writer: asyncio.StreamWriter,
+        profile: LaunchProfile,
+        request: LocalRenderRequestV1,
+    ) -> None:
+        if profile.provider != "ollama" or self._local_render is None:
+            await self._refuse_admission(writer, profile, PreSpawnCode.PROFILE_HELD)
+            return
+        timeout_ms = self._ready()
+        lease = self._slots.acquire(profile.provider)
+        try:
+            call = bind_call(request.call, peer_uid=profile.runner_uid, profiles=self._profiles)
+            if call.profile is not profile:
+                raise ServiceRefusedError("profile changed during local rendering")
+            work = asyncio.create_task(self._local_render_reply(call, request))
+            disconnect = asyncio.create_task(reader.read(1))
+            try:
+                async with asyncio.timeout(_seconds(timeout_ms)):
+                    done, _pending = await asyncio.wait(
+                        (work, disconnect), return_when=asyncio.FIRST_COMPLETED
+                    )
+                    if disconnect in done:
+                        raise ServiceRefusedError("peer closed or sent another frame")
+                    await self._send(writer, work.result(), timeout_ms)
+            finally:
+                work.cancel()
+                disconnect.cancel()
+                await asyncio.gather(work, disconnect, return_exceptions=True)
+        finally:
+            self._slots.release(lease)
+
+    async def _call_connection(
+        self,
+        reader: asyncio.StreamReader,
+        writer: asyncio.StreamWriter,
+        profile: LaunchProfile,
+        request: NativeCallRun | LocalRenderRequestV1,
+    ) -> None:
+        if isinstance(request, LocalRenderRequestV1):
+            await self._local_render_connection(reader, writer, profile, request)
+        else:
+            await self._admitted_connection(reader, writer, profile, request)
+
     async def _refuse_admission(
         self, writer: asyncio.StreamWriter, profile: LaunchProfile, code: PreSpawnCode
     ) -> None:
@@ -655,7 +725,12 @@ class AttestServer:
             return
         try:
             relay = self._signin
-            if relay is None and self._status is None and self._account_operations is None:
+            if (
+                relay is None
+                and self._status is None
+                and self._account_operations is None
+                and self._local_render is None
+            ):
                 await self._admitted_connection(reader, writer, profile)
                 return
             request = await read_request(reader, frame_timeout_ms=self._ready())
@@ -667,11 +742,11 @@ class AttestServer:
                 await self._account_operation_connection(reader, writer, profile, request)
             elif isinstance(request, AccountStatusRequestV1):
                 await self._status_connection(reader, writer, profile, request)
-            elif isinstance(request, (CallRun, CallRunV2)):
+            elif isinstance(request, (CallRun, CallRunV2, LocalRenderRequestV1)):
                 if relay is not None and relay.active(profile.provider):
                     await self._refuse_admission(writer, profile, PreSpawnCode.SIGN_IN_IN_PROGRESS)
                     return
-                await self._admitted_connection(reader, writer, profile, request)
+                await self._call_connection(reader, writer, profile, request)
             elif identity is None or identity.uid != uid:
                 raise ServiceRefusedError("authenticated process identity required")
             else:

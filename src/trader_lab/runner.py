@@ -303,6 +303,7 @@ class BacktestRunner:
         cancelled: Callable[[], bool] | None = None,
         deadline_utc_ns: int | None = None,
         finance: ReferenceFinanceInput | None = None,
+        financial_boundary_limit: int | None = None,
     ) -> None:
         if type(job) is not JobSpec or job.context.book is not RiskBook.BACKTEST:
             raise ValueError("the lab runner takes an exact BACKTEST job")
@@ -339,7 +340,11 @@ class BacktestRunner:
         ):
             raise ValueError("the financial route retains its actual registered data tier")
         self.finance = (
-            None if finance is None else ReferenceFinance(finance, job.experiment.window.start_ns)
+            None
+            if finance is None
+            else ReferenceFinance(
+                finance, job.experiment.window.start_ns, boundary_limit=financial_boundary_limit
+            )
         )
         self._used = False
 

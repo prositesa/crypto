@@ -13,6 +13,7 @@ from pydantic import TypeAdapter
 
 from tests.unit.lab.test_backtest_runner import PROCESSING_DEADLINE, sample
 from tests.unit.lab.test_recorded_job import decode, packet
+from tests.unit.risk.engine_support import registered_for
 from tests.unit.sim import profile as sim_profile
 from trader_domain.clock import NS_PER_S, ManualClock
 from trader_domain.guard_wire import GuardFacts
@@ -26,7 +27,8 @@ from trader_domain.risk_evaluate import decide
 from trader_domain.risk_inputs import CanarySource
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_money import FundingModel
-from trader_domain.risk_records import content_hash
+from trader_domain.risk_records import GENESIS_HASH, content_hash
+from trader_domain.risk_replay import DecisionContextV2
 from trader_domain.risk_state import RiskObservation, RiskPolicy, RiskState
 from trader_domain.venue_core import LiquidityLevel, MarketFrame, VenueCore
 from trader_domain.venue_profile import VenueProfile
@@ -176,7 +178,11 @@ def next_case(
 
 
 def runner(
-    job: JobSpec, operands: KernelOperands, finance: ReferenceFinanceInput
+    job: JobSpec,
+    operands: KernelOperands,
+    finance: ReferenceFinanceInput,
+    *,
+    financial_boundary_limit: int | None = 32,
 ) -> BacktestRunner:
     assert operands.intent.sizing is not None
     return BacktestRunner(
@@ -187,6 +193,7 @@ def runner(
         reference_risk_fraction=D(operands.intent.sizing.value),
         deadline_mono_ns=PROCESSING_DEADLINE,
         finance=finance,
+        financial_boundary_limit=financial_boundary_limit,
     )
 
 
@@ -285,6 +292,16 @@ def test_original_funding_and_actual_stop_pnl_change_the_following_account() -> 
         + sum((Fraction(income.amount) for income in source.engine.income), Fraction(0))
     )
     assert Fraction(source.engine.wallet) == expected
+    funding_boundary = next(
+        row
+        for row in source.boundaries
+        if row.kind == "PUBLIC_EVENT" and row.source_event_kind == "FUNDING_SETTLED"
+    )
+    assert funding_boundary.event_ns == funding.exchange_ns
+    assert funding_boundary.available_ns == funding.available_ns
+    assert funding_boundary.income_count == 1
+    assert source.boundaries[-1].fill_count == len(source.engine.fills)
+    assert source.boundaries[-1].income_count == len(source.engine.income)
 
 
 def financial_packet() -> tuple[RecordedJobInput, KernelOperands]:
@@ -292,6 +309,41 @@ def financial_packet() -> tuple[RecordedJobInput, KernelOperands]:
     value, original = packet()
     _, _, operands, finance = finance_case()
     assert operands.observation is not None
+    assert original.intent.authority_ref is not None
+    assert original.policy is not None
+    assert isinstance(original.policy.guard, GuardFacts)
+    assert original.limits is not None
+    assert original.state is not None
+    assert original.derived is not None
+    policy = replace(
+        original.policy,
+        guard=replace(
+            original.policy.guard,
+            registered_authorities={original.intent.authority_ref: registered_for(original.intent)},
+        ),
+    )
+    assert isinstance(policy.guard, GuardFacts)
+    context = DecisionContextV2.capture(
+        original.intent,
+        original.inputs,
+        original.limits,
+        original.state,
+        original.derived,
+        policy,
+        original_ceiling=policy.ceiling,
+        original_guard=policy.guard,
+        expected_answer=decide(
+            original.intent,
+            original.inputs,
+            original.limits,
+            original.state,
+            original.derived,
+            policy,
+        ),
+        release_sha256=content_hash("synthetic recorded finance release"),
+        record_prev_hash=GENESIS_HASH,
+        record_at_utc_ns=original.inputs.now_utc_ns,
+    )
     finance = replace(
         finance,
         books=(replace(finance.books[0], before_event=value.cases[0].event_key),),
@@ -305,16 +357,18 @@ def financial_packet() -> tuple[RecordedJobInput, KernelOperands]:
             "cases": (
                 value.cases[0].model_copy(
                     update={
+                        "context_hash": context.context_hash,
+                        "decision_context_wire": context.to_bytes().decode("ascii"),
                         "observation_wire": recorded_wire(
                             TypeAdapter(RiskObservation),
                             operands.observation,
-                        )
+                        ),
                     }
                 ),
             ),
         }
     )
-    return value, replace(original, observation=operands.observation)
+    return value, replace(original, observation=operands.observation, policy=policy)
 
 
 def test_financial_recording_reuses_existing_canonical_types_without_new_intents() -> None:
@@ -433,3 +487,52 @@ def test_each_original_financial_observation_checks_the_same_lifetime_and_keeps_
     assert stress.engine.book_sequence == 500
     assert base.engine.fills
     assert stress.engine.fills
+
+
+def test_financial_prefix_allocation_refuses_before_another_actual_engine_effect() -> None:
+    job, event, operands, finance = finance_case()
+    with pytest.raises(RunnerExecutionError, match="caller-admitted allocation") as caught:
+        runner(job, operands, finance, financial_boundary_limit=1).replay(
+            ((event,),), (AddressedCase(event_order_key(event), operands),)
+        )
+    assert caught.value.completed == ()
+    base, stress = caught.value.finance
+    assert base.boundary_limit == 1
+    assert len(base.boundaries) == 1
+    assert base.boundaries[0].kind == "BOOK_BOUNDARY"
+    assert base.engine.frame == finance.books[0].frame
+    assert base.engine.trade_sequence is None
+    assert not base.engine.fills
+    assert stress.boundary_limit == 1
+    assert not stress.boundaries
+    assert stress.engine.frame is None
+    assert not stress.engine.fills
+
+
+def test_failure_after_real_observation_retains_that_actual_prefix_and_original_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    job, event, operands, finance = finance_case()
+    original = VenueCore.observe
+    cause = OSError("synthetic transport observation failure after the real public operation")
+
+    def after_observe(
+        self: VenueCore, frame: MarketFrame, *, book_sequence: int | None = None
+    ) -> None:
+        original(self, frame, book_sequence=book_sequence)
+        raise cause
+
+    monkeypatch.setattr(VenueCore, "observe", after_observe)
+    with pytest.raises(RunnerExecutionError) as caught:
+        runner(job, operands, finance).replay(
+            ((event,),), (AddressedCase(event_order_key(event), operands),)
+        )
+    assert caught.value.cause is cause
+    base, stress = caught.value.finance
+    assert base.engine.frame == finance.books[0].frame
+    assert len(base.boundaries) == 1
+    assert base.boundaries[0].error_type == "OSError"
+    assert base.boundaries[0].event_ns == finance.books[0].frame.utc_ns
+    assert base.boundaries[0].available_ns == event.available_ns
+    assert not stress.boundaries
+    assert stress.engine.frame is None

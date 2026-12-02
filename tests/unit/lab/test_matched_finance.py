@@ -13,12 +13,16 @@ from pydantic import TypeAdapter
 
 from tests.unit.lab.test_backtest_runner import window
 from tests.unit.lab.test_reference_finance import finance_case, next_case, runner
+from trader_domain.candles import CandleKind
 from trader_domain.clock import NS_PER_MS, NS_PER_S
+from trader_domain.exchange_models import OrderStatus, PositionDirection, Side
 from trader_domain.fill_model import marketable_arrival_ns
 from trader_domain.lab_spec import JobSpec
 from trader_domain.lab_vocab import DataTier
 from trader_domain.latency_model import Profile
-from trader_domain.replay_events import AggTradePrint, event_order_key
+from trader_domain.replay_events import AggTradePrint, BarClosed, FundingSettled, event_order_key
+from trader_domain.risk_money import FundingModel
+from trader_domain.venue_core import CoreMatchedEnd
 from trader_domain.venue_profile import ExternalMatchPolicy
 from trader_lab.finance import (
     ReferenceFinanceInput,
@@ -201,3 +205,116 @@ def test_arrival_public_wrapper_keeps_native_validation_and_timestamp_overflow()
         marketable_arrival_ns(decision_ns=True, budget=budget)
     with pytest.raises(ValueError, match="timestamp range"):
         marketable_arrival_ns((1 << 63) - 1, budget)
+
+
+def test_original_closed_mark_bar_feeds_native_funding_with_separate_event_and_availability() -> (
+    None
+):
+    job, event, operands, finance, prints = matched_case(DataTier.T1)
+    assert operands.fill is not None
+    candle = operands.fill.trades[0].model_copy(
+        update={
+            "kind": CandleKind.MARK,
+            "volume": D(0),
+            "quote_volume": D(0),
+            "trades": 0,
+            "taker_buy_volume": D(0),
+            "taker_buy_quote_volume": D(0),
+        }
+    )
+    mark = BarClosed(
+        exchange_ns=candle.close_time_ms * NS_PER_MS,
+        available_ns=(candle.close_time_ms + 1) * NS_PER_MS,
+        key=event.key,
+        family=event.family,
+        epoch_id=event.epoch_id,
+        source_ref="synthetic-original-mark-bar",
+        seq=prints[-1].seq + 1,
+        candle=candle,
+    )
+    funding = FundingSettled(
+        exchange_ns=mark.available_ns + NS_PER_S,
+        available_ns=mark.available_ns + NS_PER_S,
+        key=event.key,
+        family=event.family,
+        epoch_id=event.epoch_id,
+        source_ref="synthetic-original-funding-after-mark",
+        seq=mark.seq + 1,
+        rate=D("0.001"),
+        interval_ns=8 * 3600 * NS_PER_S,
+        funding_model=FundingModel.DISCRETE,
+    )
+    result = runner(job, operands, finance).replay(
+        ((event, *prints, mark, funding),), (AddressedCase(event_order_key(event), operands),)
+    )
+    for final in result.financial:
+        assert final.engine.frame is None
+        assert final.engine.book_sequence is None
+        assert final.engine.external_mark is not None
+        observed = final.engine.external_mark.observation
+        assert observed.source_event_ref == mark.digest()
+        assert observed.event_utc_ns == mark.exchange_ns
+        assert observed.available_utc_ns == mark.available_ns
+        assert observed.source_sequence is None
+        assert final.engine.external_mark.applied_utc_ns == mark.available_ns
+        assert final.engine.income[0].amount < 0
+        assert final.engine.income[0].mark_state == final.engine.external_mark
+
+
+def test_no_fill_books_the_original_terminal_without_quantity_fee_or_a_guessed_end_time() -> None:
+    job, event, operands, finance, _ = matched_case(DataTier.T0)
+    assert operands.fill is not None
+    assert operands.intent.entry_direction is PositionDirection.LONG
+    end_ns = event.available_ns + 2 * NS_PER_S
+    terminals = tuple(
+        CoreMatchedEnd(
+            end_ref=f"synthetic-original-{selected.value}-terminal",
+            source_event_ref="synthetic-original-expired-window",
+            key=event.key,
+            side=Side.BUY,
+            dispatch_key=operands.execution.dispatch_key,
+            decision_ns=event.available_ns,
+            arrival_ns=marketable_arrival_ns(
+                event.available_ns, operands.fill.policy.budget(selected)
+            ),
+            end_ns=end_ns,
+            status=OrderStatus.EXPIRED,
+            reason="NO_BAR",
+            rejection_code=None,
+            decision_price=operands.execution.reference_price,
+            latency_model_version=operands.fill.policy.budget(selected).model_version,
+            latency_source=operands.fill.policy.budget(selected).source,
+            cost_model_version=job.context.models.cost_model_version,
+            paired_result_ref="synthetic-original-terminal-pair",
+        )
+        for selected in (Profile.BASE, Profile.STRESS)
+    )
+    identity = ReferenceMatchIdentity(
+        "synthetic-original-terminal-pair",
+        (),
+        (),
+        terminals[0],
+        terminals[1],
+    )
+    operands = replace(operands, fill=replace(operands.fill, trades=(), match_identity=identity))
+    following = event.model_copy(
+        update={
+            "seq": event.seq + 1,
+            "exchange_ns": end_ns,
+            "available_ns": end_ns,
+            "trade_id": "synthetic-original-terminal-boundary",
+        }
+    )
+    result = runner(job, operands, finance).replay(
+        ((event, following),), (AddressedCase(event_order_key(event), operands),)
+    )
+    for case, final, ended in zip(result.cases, result.financial, terminals, strict=True):
+        assert case.financial is not None
+        assert case.financial.pending_matches[0].terminal == ended
+        assert not final.engine.fills
+        assert not final.engine.income
+        assert final.engine.wallet == finance.seed.starting_equity_usd
+        assert final.engine.orders[0].status is OrderStatus.EXPIRED
+        assert final.engine.orders[0].updated_ns == end_ns
+        assert final.engine.matched_end_audits[0].ended == ended
+        assert not final.pending_matches

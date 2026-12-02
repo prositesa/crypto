@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
-from tests.unit.store.test_lab import lab_migration, lab_owner, outcomes
+from tests.unit.store.test_lab import lab_owner, outcomes
 from tests.unit.store.test_lab_registration_source import with_source
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditHead, AuditLog
@@ -21,7 +21,7 @@ from trader_domain.clock import ManualClock
 from trader_domain.lab_result_document import BatchResultDocument
 from trader_domain.lab_spec import RegistrationSource
 
-__all__ = ["lab_migration", "lab_owner"]
+__all__ = ["lab_owner"]
 
 
 def document(batch: RegisteredBatch, *, result_ref: str = "result-a") -> BatchResultDocument:

@@ -58,7 +58,7 @@ from trader_domain.promo_alloc import (
     Placement,
     ShareView,
     alloc_policy_from_values,
-    challenger_admission,
+    loss_event_hold,
     share_in_force,
     within_live_share_bound,
 )
@@ -110,7 +110,7 @@ class CoreDeskSourceError(ValueError):
 class _Policy:
     effective: EffectiveValues
     native: PromoPolicy
-    allocation: AllocPolicy
+    allocation: AllocPolicy | None
     source: EffectivePolicy
     min_n_floor: int
 
@@ -449,13 +449,16 @@ class CorePromotionDesk:
         effective = effective_values(
             _values(source.active_values), tuple(pin.native() for pin in pins), evaluation.now_ns
         )
-        return _Policy(
-            effective,
-            policy_from_values(effective.values),
-            alloc_policy_from_values(effective.values),
-            source,
-            floor,
-        )
+        native = policy_from_values(effective.values)
+        try:
+            allocation: AllocPolicy | None = alloc_policy_from_values(effective.values)
+        except PromoGateError as error:
+            if error.code is not GateRefusal.POLICY_INCOMPLETE:
+                raise
+            # Missing financial caps never become default shares. Their
+            # absence does not deny an independently qualified zero-order read.
+            allocation = None
+        return _Policy(effective, native, allocation, source, floor)
 
     @staticmethod
     def _initial(
@@ -477,8 +480,8 @@ class CorePromotionDesk:
                 stage=Stage.LAB,
                 stage_entered_ns=registry.registered_utc_ns,
                 policy_ref=policy.source.policy_ref,
-                allocation_applied=Decimal(1),
-                alloc_policy_in_force=AllocationPolicy.of(policy.allocation),
+                allocation_applied=None,
+                alloc_policy_in_force=None,
             )
         if niche is None:
             if family.champion_id is not None:
@@ -694,12 +697,25 @@ class CorePromotionDesk:
         ):
             raise CoreDeskSourceError("PROMOTION_OBSERVE_OWNER_IDENTITIES_DIFFER")
         if policy.native.require_user_approval and not self._approval(evaluation):
-            return self._hold(evaluation, "APPROVAL_PENDING", ("HUMAN_PROMOTION_APPROVAL_OWNER",))
+            # At this gate the actual LAB registration, policy, family and
+            # readiness have already been associated. Persist that honest LAB
+            # cut so its original assessment can be displayed for approval.
+            return self._record(
+                evaluation,
+                state,
+                niche,
+                DeskVerdict.HOLD,
+                "APPROVAL_PENDING",
+                (_row("human_promotion_approval", met=False),),
+                missing=("HUMAN_PROMOTION_APPROVAL_OWNER",),
+            )
         moved = state.model_copy(
             update={
                 "stage": Stage.OBSERVE,
                 "stage_entered_ns": evaluation.now_ns,
                 "policy_ref": evaluation.request.policy_ref,
+                "allocation_applied": None,
+                "alloc_policy_in_force": None,
             }
         )
         return self._record(
@@ -755,8 +771,10 @@ class CorePromotionDesk:
         request = evaluation.request
         if not isinstance(request, PromotionInput):
             raise CoreDeskSourceError("PROMOTION_GATE_INPUT_REQUIRED")
-        if request.gate is Gate.LAB_TO_PAPER:
-            return self._lab_failure(evaluation, policy, registry)
+        if request.gate in (Gate.LAB_TO_PAPER, Gate.OBSERVE_TO_PAPER):
+            lab_failure = self._lab_failure(evaluation, policy, registry)
+            if lab_failure is not None or request.gate is Gate.LAB_TO_PAPER:
+                return lab_failure
         if request.gate is Gate.OBSERVE_TO_PAPER:
             if not self._forward(evaluation, evaluation.owners.observe, policy, SourceKind.OBSERVE):
                 return "ORIGINAL_OBSERVE_UNKNOWN", ("OBSERVE_EVIDENCE_OWNER",)
@@ -845,22 +863,30 @@ class CorePromotionDesk:
             )
         facts = MoveFacts(live_authorized=False, go_live_approved=False)
         if target in LIVE_TIERS:
-            if not self._challenger_room(evaluation, niche, policy):
-                return self._hold(
-                    evaluation,
-                    "LIVE_CHALLENGER_CAP_OR_ROSTER_UNKNOWN",
-                    ("LIVE_CHALLENGER_ADMISSION",),
-                )
-            authority = self._authority(evaluation)
-            if authority is None:
-                return self._hold(evaluation, "LIVE_AUTHORITY_UNKNOWN", ("LIVE_AUTHORITY_OWNER",))
-            facts = authority
+            admitted = self._live_facts(evaluation, niche, policy)
+            if not isinstance(admitted, MoveFacts):
+                return admitted
+            facts = admitted
         move = upward_move(state.stage, target, facts)
         if not move.allowed:
             return self._hold(
                 evaluation, "PROMOTION_MOVE_REFUSED", tuple(item.value for item in move.refusals)
             )
         return self._apply_move(evaluation, counted_state, niche, policy, risk, move)
+
+    def _live_facts(
+        self, evaluation: _Evaluation, niche: PromotionNiche, policy: _Policy
+    ) -> MoveFacts | PromotionDecision | PromotionUnavailable:
+        if policy.allocation is None:
+            return self._hold(evaluation, "SYS.POLICY_INCOMPLETE", ("FINANCIAL_ALLOCATION_POLICY",))
+        if not self._challenger_room(evaluation, niche, policy):
+            return self._hold(
+                evaluation, "LIVE_CHALLENGER_CAP_OR_ROSTER_UNKNOWN", ("LIVE_CHALLENGER_ADMISSION",)
+            )
+        authority = self._authority(evaluation)
+        if authority is None:
+            return self._hold(evaluation, "LIVE_AUTHORITY_UNKNOWN", ("LIVE_AUTHORITY_OWNER",))
+        return authority
 
     @staticmethod
     def _challenger_room(evaluation: _Evaluation, niche: PromotionNiche, policy: _Policy) -> bool:
@@ -873,13 +899,9 @@ class CorePromotionDesk:
                 and participant.state.stage in LIVE_TIERS
             ):
                 count += 1
-        try:
-            challenger_admission(count, policy.allocation)
-        except PromoGateError as error:
-            if error.code is not GateRefusal.CAP:
-                raise
-            return False
-        return True
+        # This count is already validated by the same original PromoPolicy.
+        # A count-only admission never fabricates the unrelated cap fields.
+        return count < policy.native.max_concurrent_challengers
 
     def _apply_move(
         self,
@@ -892,23 +914,52 @@ class CorePromotionDesk:
     ) -> PromotionDecision | PromotionUnavailable:
         target = move.target
         request = evaluation.request
-        before = ShareView(state.alloc_policy_in_force.native(), Placement(state.stage))
-        after = ShareView(policy.allocation, Placement(target))
-        share = share_in_force(
-            before, after, applied=state.allocation_applied, flags=risk.loss_flags
-        )
-        if share.held:
-            return self._record(
-                evaluation,
-                state,
-                niche,
-                DeskVerdict.HOLD,
-                "LOSS_EVENT_ACTIVE",
-                (_row("loss_event_inactive", met=False),),
-            )
-        applied = share.share
+        # Nonlive book c=1 is a relative PAPER/SHADOW factor, never a percent
+        # of the real account. It needs no invented financial allocation policy.
+        applied = Decimal(1)
+        applied_policy: AllocationPolicy | None = None
         changes: tuple[PromotionParticipantChange, ...] = ()
+        if target not in LIVE_TIERS:
+            if state.stage in (Stage.PAPER, Stage.SHADOW) and state.allocation_applied != Decimal(
+                1
+            ):
+                return self._hold(
+                    evaluation, "ORIGINAL_BOOK_ALLOCATION_UNKNOWN", ("PAPER_BOOK_ALLOCATION",)
+                )
+            # Preserve the original risk-flag validation without manufacturing
+            # a complete financial policy for two relative nonlive c=1 views.
+            loss_event_hold(raises=False, flags=risk.loss_flags, persistence_count=0)
         if target in LIVE_TIERS:
+            if (
+                policy.allocation is None
+                or state.allocation_applied is None
+                or (state.stage in LIVE_TIERS and state.alloc_policy_in_force is None)
+            ):
+                return self._hold(
+                    evaluation, "SYS.POLICY_INCOMPLETE", ("FINANCIAL_ALLOCATION_POLICY",)
+                )
+            # A nonlive before-view has c=1 independently of caps. Use only
+            # this actual current policy when no old financial policy exists.
+            before_policy = (
+                policy.allocation
+                if state.alloc_policy_in_force is None
+                else state.alloc_policy_in_force.native()
+            )
+            share = share_in_force(
+                ShareView(before_policy, Placement(state.stage)),
+                ShareView(policy.allocation, Placement(target)),
+                applied=state.allocation_applied,
+                flags=risk.loss_flags,
+            )
+            if share.held:
+                return self._record(
+                    evaluation,
+                    state,
+                    niche,
+                    DeskVerdict.HOLD,
+                    "LOSS_EVENT_ACTIVE",
+                    (_row("loss_event_inactive", met=False),),
+                )
             allocation = self._live_allocation(
                 evaluation, niche, risk, share.share, completing=False
             )
@@ -917,13 +968,14 @@ class CorePromotionDesk:
                     evaluation, "ORIGINAL_ALLOCATION_UNKNOWN", ("P6_ALLOCATION_OWNER",)
                 )
             applied, changes = allocation
+            applied_policy = AllocationPolicy.of(policy.allocation)
         promoted = state.model_copy(
             update={
                 "stage": target,
                 "stage_entered_ns": evaluation.now_ns,
                 "policy_ref": request.policy_ref,
                 "allocation_applied": applied,
-                "alloc_policy_in_force": AllocationPolicy.of(policy.allocation),
+                "alloc_policy_in_force": applied_policy,
                 "sub_state": move.sub_state,
                 "persistence_count": 0,
             }
@@ -1060,6 +1112,8 @@ class CorePromotionDesk:
             if state is None:
                 return False
             if state.stage in LIVE_TIERS:
+                if state.allocation_applied is None:
+                    return False
                 shares.append(state.allocation_applied)
         return within_live_share_bound(shares, risk.account_share_bound)
 
@@ -1167,7 +1221,7 @@ class CorePromotionDesk:
         evaluation: _Evaluation, old: PromotionState, risk: RiskOwnerFacts, proposed: Decimal | None
     ) -> PromotionState | None:
         values = CorePromotionDesk._incumbent_values(evaluation, old)
-        if values is None:
+        if values is None or old.alloc_policy_in_force is None or old.allocation_applied is None:
             return None
         current_policy = alloc_policy_from_values(values.values)
         allocation = share_in_force(
@@ -1211,6 +1265,7 @@ class CorePromotionDesk:
                 "sub_state": None,
                 "persistence_count": 0,
                 "allocation_applied": Decimal(1),
+                "alloc_policy_in_force": None,
                 "pins": (*old.pins, PolicyPin.of(pin)),
             }
         )
@@ -1382,6 +1437,12 @@ class CorePromotionDesk:
         policy: _Policy,
         risk: RiskOwnerFacts,
     ) -> PromotionDecision | PromotionUnavailable:
+        if (
+            policy.allocation is None
+            or state.alloc_policy_in_force is None
+            or state.allocation_applied is None
+        ):
+            return self._hold(evaluation, "SYS.POLICY_INCOMPLETE", ("FINANCIAL_ALLOCATION_POLICY",))
         share = share_in_force(
             ShareView(state.alloc_policy_in_force.native(), Placement(state.stage)),
             ShareView(policy.allocation, Placement(state.stage)),

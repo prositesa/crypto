@@ -388,7 +388,7 @@ def test_re_study_without_actual_same_full_intake_receipt_remains_pending() -> N
         None,
         batch.operation_horizon,
     )
-    assert _finish_management(due, state, batch, prepared, delivery, ()) == state
+    assert _finish_management(due, state, batch, prepared, delivery, None) == state
     assert not state.deliveries
     assert not state.alerts
 

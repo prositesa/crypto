@@ -21,11 +21,18 @@ from trader.plans.review import (
     ReviewQueueState,
     ReviewUnavailableError,
 )
+from trader.sys.service.management_review_intake import _bound_receipt, _receipt
 from trader.sys.service.management_review_journal import NativeReviewQueueOwner
+from trader.sys.service.management_review_receipt import (
+    IntakeDisposition,
+    ManagementReviewIntakeReceipt,
+    management_review_intake_from_bytes,
+)
 from trader.sys.service.management_runtime import (
     NativeManagementBusyError,
     _states,
     join_management_original,
+    management_record_ref,
 )
 from trader_domain.brain_management_context import PreparedManagementContext
 from trader_domain.brain_records import ManagementReviewRecordV2
@@ -146,30 +153,35 @@ def _intake_receipts(
     writer: WriterConnection,
     core: NativeManagementJournalOwner,
     delivery: ManagementReviewDelivery,
-) -> tuple[tuple[AuditHead, ManagementRecord, ManagementRecord], ...]:
-    """Read actual FULL manager events from the SAME Core Audit, not an ACK bool.
-
-    event_ref is the real normalized rvd_ hash of original request/result records;
-    those sealed records bind the complete scope, pack and original request.
-    The prior state proves the original version; the committed next state and
-    its pending/effect share the original manager FULL. Missing writer is HOLD.
-    """
-    versions = {row.trade_ref: row.state_ver for row in delivery.scope.positions}
-    prior: dict[str, ManagementRecord] = {}
-    receipts: dict[str, tuple[AuditHead, ManagementRecord, ManagementRecord]] = {}
-    for head, _raw, record in _states(writer, core._clock):
-        reference = record.trade.trade_ref
-        before = prior.get(reference)
+) -> tuple[AuditHead, ManagementReviewIntakeReceipt] | None:
+    """Read the actual closed same-FULL receipt, never infer it from an event ref."""
+    found = _receipt(writer, core, delivery)
+    if found is None:
+        return None
+    head, raw = found
+    receipt = management_review_intake_from_bytes(raw)
+    states = {
+        management_record_ref(state_head): record
+        for state_head, _raw, record in _states(writer, core._clock)
+    }
+    for row in receipt.positions:
+        if row.disposition is IntakeDisposition.HELD:
+            continue
+        before = states.get(row.before_record_ref or "")
+        after = states.get(row.after_record_ref or "")
         if (
-            before is not None
-            and record.event_ref == delivery.delivery_ref
-            and before.state.state_ver == versions.get(reference)
-            and record.trade == before.trade
-            and record.trade.entry.book is RiskBook.PAPER
+            before is None
+            or after is None
+            or before.trade.trade_ref != row.trade_ref
+            or before.state.state_ver != row.state_ver
+            or after.trade != before.trade
+            or after.revision != before.revision + 1
+            or after.event_ref != delivery.delivery_ref
+            or tuple(item.command.intent.intent_id for item in after.pending[len(before.pending) :])
+            != row.pending_ids
         ):
-            receipts[reference] = (head, before, record)
-        prior[reference] = record
-    return tuple(receipts[key] for key in sorted(receipts))
+            raise ReviewUnavailableError("actual same-FULL intake state references differ")
+    return head, receipt
 
 
 def _finish_management(
@@ -178,7 +190,7 @@ def _finish_management(
     batch: ReviewBatch,
     prepared: PreparedReview,
     delivery: ManagementReviewDelivery,
-    receipts: tuple[tuple[AuditHead, ManagementRecord, ManagementRecord], ...],
+    receipts: tuple[AuditHead, ManagementReviewIntakeReceipt] | None,
 ) -> ReviewQueueState:
     """Closed V2 completion DATA; the native Writer verifies real Audit receipts.
 
@@ -212,25 +224,26 @@ def _finish_management(
     ):
         raise ValueError("actual V2 completion does not bind the reserved full batch")
     answer = delivery.answer
-    if answer is None or not answer.positions:
+    if (
+        answer is None
+        or {row.trade_ref for row in answer.positions} != set(versions)
+        or receipts is None
+    ):
         return state
-    accepted = {after.trade.trade_ref: (head, before, after) for head, before, after in receipts}
+    _head, actual_receipt = receipts
+    _bound_receipt(actual_receipt, delivery)
+    accepted = {row.trade_ref: row for row in actual_receipt.positions}
     for row in answer.positions:
         receipt = accepted.get(row.trade_ref)
         if receipt is None:
             return state
-        _head, before, after = receipt
-        if (
-            before.state.state_ver != row.state_ver
-            or before.trade != after.trade
-            or after.event_ref != delivery.delivery_ref
-            or after.trade.entry.book is not batch.book
-        ):
+        if receipt.state_ver != row.state_ver:
             raise ValueError("actual intake receipt does not bind the original position")
-        if row.action is ReviewV2Action.RE_STUDY:
-            # A code decision.review_requested value does not prove a completed
-            # V2 study intake. Keep this original until that real same-FULL
-            # lifecycle receipt is supplied; never invent a legacy directive.
+        # A review_requested bool never proves a real same-FULL study lifecycle.
+        if receipt.disposition is IntakeDisposition.HELD or (
+            row.action is ReviewV2Action.RE_STUDY
+            and receipt.disposition is not IntakeDisposition.STUDY_PENDING
+        ):
             return state
     return due._complete_management(state, batch, prepared)
 

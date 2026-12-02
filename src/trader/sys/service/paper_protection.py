@@ -43,7 +43,6 @@ if TYPE_CHECKING:
     from trader.admin.ctl.market_source import BinanceMarketSource
     from trader.config.settings import Settings
     from trader.execution.system import SystemReport, SystemWrite
-    from trader.positions.manager import ManagementRecord
     from trader.sys.service.management_runtime import (
         NativeManagementAdmission,
         NativeManagementJournalOwner,
@@ -238,7 +237,7 @@ class NativePaperProtection:
         *,
         core: NativeManagementJournalOwner,
         runtime: NativeManagementRuntime,
-        financial_task: asyncio.Task[ManagementRecord],
+        financial_task: asyncio.Task[object],
         entry_intent_id: str,
         risk_record_hash: str,
         core_record_ref: str,
@@ -284,7 +283,7 @@ class NativePaperProtection:
         *,
         core: NativeManagementJournalOwner,
         runtime: NativeManagementRuntime,
-        financial_task: asyncio.Task[ManagementRecord],
+        financial_task: asyncio.Task[object],
         entry_intent_id: str,
         risk_record_hash: str,
         core_record_ref: str,

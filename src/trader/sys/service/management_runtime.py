@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import threading
 from copy import deepcopy
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal, TypedDict, cast, overload
 
 from pydantic import TypeAdapter
@@ -97,6 +98,23 @@ class NativeManagementBusyError(RuntimeError):
         _check_busy_code(code)
         self.code = code
         super().__init__(code)
+
+
+@dataclass(frozen=True, slots=True)
+class NativeManagementReviewOutcome:
+    """The actual whole-scope intake result, never a fabricated trade snapshot."""
+
+    receipt_document: bytes
+    receipt_record_ref: EvidenceRef
+
+    def __post_init__(self) -> None:
+        if type(self.receipt_document) is not bytes:
+            raise TypeError("immutable actual intake receipt bytes required")
+        TypeAdapter(EvidenceRef).validate_python(self.receipt_record_ref, strict=True)
+
+
+type _ManagementResult = ManagementRecord | NativeManagementReviewOutcome
+_REVIEW_CALL_KEY_LENGTH = 3
 
 
 def _observe[T](task: asyncio.Task[T]) -> None:
@@ -224,7 +242,7 @@ class NativeManagementAdmission:
         owner: NativeManagementJournalOwner,
         runtime: NativeManagementRuntime,
         *,
-        parent: asyncio.Task[ManagementRecord],
+        parent: asyncio.Task[object],
         child: asyncio.Task[object],
         command: ManagementRequest,
         reference: str,
@@ -597,7 +615,7 @@ class NativeManagementJournalOwner:
         core_record_ref: str,
         *,
         runtime: NativeManagementRuntime,
-        financial_task: asyncio.Task[ManagementRecord],
+        financial_task: asyncio.Task[object],
         journal_deadline_ns: int,
     ) -> NativeManagementAdmission:
         """Issue one admission inside the actual original-row validation job.
@@ -703,7 +721,7 @@ class NativeManagementJournalOwner:
                 if _governing(admission._record) != _governing(supplied):
                     admission._revoked = True
 
-    def _retire_financial(self, job: asyncio.Task[ManagementRecord]) -> None:
+    def _retire_financial(self, job: asyncio.Task[object]) -> None:
         with self._admission_lock:
             admission = self._admission
             if admission is not None and admission._parent is job:
@@ -713,6 +731,45 @@ class NativeManagementJournalOwner:
                 if admission._operation is None:
                     admission._retired = True
                     self._admission = None
+
+    def _append_state(
+        self, writer: WriterConnection, expected_revision: int | None, document: bytes
+    ) -> AuditHead:
+        """The SAME state CAS/append inside an already owned original FULL.
+
+        No transaction or worker is created here. Intake can append its actual
+        receipt and this exact state/pending in the same original transaction.
+        """
+        if not writer.transaction_active:
+            raise ManagementJournalConflictError("MANAGEMENT_ORIGINAL_FULL_REQUIRED")
+        if type(document) is not bytes:
+            raise TypeError("immutable management journal bytes required")
+        supplied = management_record_from_bytes(document)
+        if expected_revision is None:
+            if supplied.revision != 0:
+                raise ValueError("a new management trade starts at revision0")
+        elif (
+            type(expected_revision) is not int
+            or expected_revision < 0
+            or supplied.revision != expected_revision + 1
+        ):
+            raise ValueError("a management commit advances exactly one revision")
+        saved = _saved(writer, self._clock, supplied.trade.trade_ref)
+        previous = None if saved is None else management_record_from_bytes(saved)
+        actual = None if previous is None else previous.revision
+        if actual != expected_revision:
+            raise ManagementJournalConflictError("actual Core journal revision changed")
+        if previous is not None and previous.trade != supplied.trade:
+            raise ValueError("frozen normal-entry trade changed")
+        # A failed/uncertain FULL may leave this admission revoked. That
+        # is a visible held attempt, not a new fate or automatic retry.
+        self._revoke_governing(supplied)
+        return AuditLog(writer, self._clock).append_pending(
+            MANAGEMENT_STATE_ACTION,
+            loads_strict(document),
+            AuditContext("SYSTEM", "execution.position-management", supplied.trade.entry.book),
+            input_ref=supplied.event_ref,
+        )
 
     async def write_state(
         self, expected_revision: int | None, document: bytes, *, deadline_ns: int
@@ -733,24 +790,7 @@ class NativeManagementJournalOwner:
         def write(writer: WriterConnection) -> None:
             require_full(writer)
             with writer.transaction():
-                saved = _saved(writer, self._clock, supplied.trade.trade_ref)
-                previous = None if saved is None else management_record_from_bytes(saved)
-                actual = None if previous is None else previous.revision
-                if actual != expected_revision:
-                    raise ManagementJournalConflictError("actual Core journal revision changed")
-                if previous is not None and previous.trade != supplied.trade:
-                    raise ValueError("frozen normal-entry trade changed")
-                # A failed/uncertain FULL may leave this admission revoked. That
-                # is a visible held attempt, not a new fate or automatic retry.
-                self._revoke_governing(supplied)
-                AuditLog(writer, self._clock).append_pending(
-                    MANAGEMENT_STATE_ACTION,
-                    loads_strict(document),
-                    AuditContext(
-                        "SYSTEM", "execution.position-management", supplied.trade.entry.book
-                    ),
-                    input_ref=supplied.event_ref,
-                )
+                self._append_state(writer, expected_revision, document)
 
         await self._run(("write", expected_revision, document, deadline_ns), write, deadline_ns)
 
@@ -851,7 +891,7 @@ class NativeManagementRuntime:
             journal=NativeManagementJournal(journal_owner),
             stop_interval_ns=stop_interval_ns,
         )
-        self._job: asyncio.Task[ManagementRecord] | None = None
+        self._job: asyncio.Task[_ManagementResult] | None = None
         self._key: tuple[object, ...] | None = None
         self._observation_job: asyncio.Task[ManagementRecord] | None = None
         self._observation_key: tuple[object, ...] | None = None
@@ -862,9 +902,7 @@ class NativeManagementRuntime:
         if self._owner._job is None or self._owner._caller is asyncio.current_task():
             await self._owner.drain_original()
 
-    async def _invoke(
-        self, operation: Callable[[], Awaitable[ManagementRecord]]
-    ) -> ManagementRecord:
+    async def _invoke[T: _ManagementResult](self, operation: Callable[[], Awaitable[T]]) -> T:
         try:
             result = await operation()
         except BaseException as original:
@@ -881,7 +919,7 @@ class NativeManagementRuntime:
             await self._finish_original()
             return result
 
-    def _retire(self, job: asyncio.Task[ManagementRecord], key: tuple[object, ...] | None) -> None:
+    def _retire(self, job: asyncio.Task[object], key: tuple[object, ...] | None) -> None:
         self._owner._retire_financial(job)
         if self._job is job and self._key == key:
             self._job = self._key = None
@@ -903,7 +941,7 @@ class NativeManagementRuntime:
             raise ValueError("MANAGEMENT_ORIGINAL_JOURNAL_DEADLINE_REQUIRED")
         return deadline
 
-    def original_financial_task(self) -> asyncio.Task[ManagementRecord]:
+    def original_financial_task(self) -> asyncio.Task[object]:
         """Capture the existing financial caller before its retained child starts."""
         self._owner._same_loop()
         job = self._job
@@ -916,18 +954,20 @@ class NativeManagementRuntime:
             raise RuntimeError("MANAGEMENT_ORIGINAL_CALL_CONTEXT_UNAVAILABLE")
         return job
 
-    async def _call(
+    async def _call[T: _ManagementResult](
         self,
         key: tuple[object, ...],
-        operation: Callable[[], Awaitable[ManagementRecord]],
+        operation: Callable[[], Awaitable[T]] | None,
         journal_deadline_ns: int,
-    ) -> ManagementRecord:
+    ) -> T:
         self._owner._same_loop()
         if type(journal_deadline_ns) is not int or journal_deadline_ns <= 0:
             raise ValueError("MANAGEMENT_ORIGINAL_JOURNAL_DEADLINE_REQUIRED")
         if self._closed:
             raise RuntimeError("MANAGEMENT_RUNTIME_CLOSED")
         if self._job is None:
+            if operation is None:
+                raise NativeManagementBusyError("MANAGEMENT_RUNTIME_COMPLETION_UNCOLLECTED")
             self._owner._admit(journal_deadline_ns)
             self._key = key
             self._job = self._owner._loop.create_task(self._invoke(operation), eager_start=False)
@@ -943,9 +983,69 @@ class NativeManagementRuntime:
                     if not job.done():
                         raise
         try:
-            return job.result()
+            # The exact original key owns this closed result type. This is a
+            # typing bridge for the ONE slot, not a record/answer conversion.
+            return cast("T", job.result())
         finally:
             self._retire(job, captured_key)
+
+    async def collect_review_intake(self, descriptor: object) -> NativeManagementReviewOutcome:
+        """Collect exactly the retained normalized intake, without a new callback/bound."""
+        key = self._key
+        if (
+            self._job is None
+            or key is None
+            or len(key) != _REVIEW_CALL_KEY_LENGTH
+            or key[0] != "review-intake"
+            or key[1] != descriptor
+            or type(key[2]) is not int
+        ):
+            raise NativeManagementBusyError("MANAGEMENT_RUNTIME_COMPLETION_UNCOLLECTED")
+        result: NativeManagementReviewOutcome = await self._call(key, None, key[2])
+        if type(result) is not NativeManagementReviewOutcome:
+            raise RuntimeError("MANAGEMENT_REVIEW_ORIGINAL_OUTCOME_TYPE_CHANGED")
+        return result
+
+    async def dispatch_prepared(
+        self,
+        trade_ref: str,
+        event_ref: str,
+        intent_ids: tuple[str, ...],
+        *,
+        journal_deadline_ns: int,
+    ) -> ManagementRecord:
+        """Original NEW same-FULL IDs, in existing order, within the actual financial task.
+
+        Existing receipt delivery uses recover/status first instead. The normal
+        intake owns this same _call across FULL and first-send, so another
+        recovery cannot attempt these IDs in that admission gap.
+        """
+
+        async def dispatch() -> ManagementRecord:
+            record = await self._manager.snapshot_async(
+                trade_ref, journal_deadline_ns=journal_deadline_ns
+            )
+            for intent_id in intent_ids:
+                pending = self._manager._pending(record, intent_id)
+                if pending is not None and pending.command.event_ref != event_ref:
+                    raise ManagementJournalConflictError(
+                        "MANAGEMENT_PREPARED_ORIGINAL_EVENT_CHANGED"
+                    )
+                record = await self._manager._send_decided(
+                    record, intent_id, journal_deadline_ns=journal_deadline_ns
+                )
+            return record
+
+        if asyncio.current_task() is self._job:
+            self.original_financial_task()
+            return await dispatch()
+        # An outside invocation is already a durable/redelivered request, not
+        # proof of NEW FULL ownership. Resolve actual status before any Risk.
+        return await self._call(
+            ("dispatch-prepared", (trade_ref, event_ref, intent_ids), journal_deadline_ns),
+            lambda: self._manager.recover(trade_ref, journal_deadline_ns=journal_deadline_ns),
+            journal_deadline_ns,
+        )
 
     async def _observe_call(
         self,

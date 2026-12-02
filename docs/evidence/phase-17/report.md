@@ -33,7 +33,7 @@ not additional numbered phase-exit predecessors.
 | First failed check | Deterministic over-cap witness retained on real/mutated properties. Clean static source687484: strict mypy25files/fence GREEN, pre-gate RED15 fixture-bound dependencies. Three tests now use independent exact1000/int64/8192/262144 boundary oracles, plus exact-cookie-size+1 refusal. No production limit or shared guard changed. Linux qualification remains UNRUN; retain old/new association. |
 | FN1 reads and leases | CandleStore/normalized MarketRest DATA readthrough, global sub-cap/LRU and strict V2 explicit-instrument read wire are built; static lint/typing GREEN. Exact source composition/server hook is an unapplied P6 proposal; WatchControl/account producers and Linux/runtime qualification remain OPEN. |
 | FN2 shell and migration | React+TypeScript sources and26 bundled payloads include approved locally served Arabic fonts with exact version/source/OFL records. Typecheck/build passed; staged Git bytes are checked against the output/source manifest. Initial19asset notices were repaired atfba451a835. Serving factory, accepted migration, full data/actions and browser qualification remain OPEN; old pages stay until accepted cutover. |
-| FN3 account and exports | Saved account kernel now uses the approved10%/30M display-only benchmark and each scope's actual UTC day-start equity; realized-loss display docs corrected. Static lint/format GREEN, runtime tests UNRUN. Durable account statement PDF/CSV/XLSX and digest plus real read producers remain required. |
+| FN3 account and exports | Saved account kernel now uses the approved10%/30M display-only benchmark and each scope's actual UTC day-start equity; realized-loss display docs corrected. Static lint/format GREEN, runtime tests UNRUN. Original CoreWriter account V2 repository/API now reads audited native LIVE balances/income/fills/currentorders with stable cut/query-bound pages, original deadlines and restart controls. Missing venue/asset/PnL source facts stay absent; no converted equity or PAPER substitution. Ruff/format/mypy/compile5 GREEN; direct tests UNRUN. Mutable order continuation refuses a changed head. Minute equity producer and durable PDF/CSV/XLSX statement/digest remain required. |
 | FN4 authority | Read-only GO LIVE package and safe-box links; actual stop/emergency/limits/ladder contracts stay authoritative. No duplicate GO LIVE handler. |
 | FN5/FN7 markets/trade | Actual universe/candles/book and bounded watches; locally packaged qualified Lightweight Charts; manual preview, confirmation and verified outcomes. |
 | FN6 manual runtime | Original-CoreWriter migration10/repository, bound native actor/body/verb, durable UUID/context/results and original Intake/ExecEngine entry controller are built; static GREEN. Authenticated native ManualSession/input producer, individual Close/Cancel, TriggerEngine and original UNKNOWN settlement remain owner-integration obligations. Written Store/restart/concurrency/late-commit/actual-engine controls are UNRUN. |
@@ -93,3 +93,9 @@ Unapplied shared-owner proposals live in canonical
 (migration registration only) and `portal-read-owner.patch` (explicit V2 read
 dispatcher, preserving V1). Their static/apply checks do not adopt the owner's
 code or supply its missing authoritative source/permission bindings.
+
+The same integrated reviewer closed the MAN producer finding at source level. Account
+source review found no additional runtime defect; two authored fixtures tried to UPDATE
+the original immutable account_snapshot and would stop at its real trigger. They now
+assert that admitted mutation is denied and use an explicit repository-error seam for
+API failure mapping, preserving the original trigger. Their execution remains UNRUN.

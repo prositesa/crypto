@@ -36,13 +36,13 @@ not additional numbered phase-exit predecessors.
 | FN3 account and exports | Saved account kernel now uses the approved10%/30M display-only benchmark and each scope's actual UTC day-start equity; realized-loss display docs corrected. Static lint/format GREEN, runtime tests UNRUN. Durable account statement PDF/CSV/XLSX and digest plus real read producers remain required. |
 | FN4 authority | Read-only GO LIVE package and safe-box links; actual stop/emergency/limits/ladder contracts stay authoritative. No duplicate GO LIVE handler. |
 | FN5/FN7 markets/trade | Actual universe/candles/book and bounded watches; locally packaged qualified Lightweight Charts; manual preview, confirmation and verified outcomes. |
-| FN6 manual runtime | Reuse the original Risk/OMS/Store/SYSTEM path; strict forms, real ownership/idempotence/deadlines, same quorum-one brain gate and current maker-entry decision. |
+| FN6 manual runtime | Strict form mapper uses original TradeIntent, UUID/content/context binding and actual dispatch-key MAN ids; lint/format/compile/mypy GREEN. P6 released candidate-only manual runtime/API/request-ledger on original CoreWriter (migration10); actual paired admission, durable context, TriggerEngine and Risk/OMS/Store/SYSTEM integration remain OPEN. |
 | FN8/FN9 brains/opportunities | Consume journaled discussion/decisions/plans/scanner facts, live desk/feed/mini charts, inert text, truthful unavailable/stale/PAPER states. P7 compare has no successor. |
 | FN10/FN11 learning/lab | Consume actual accepted learning/lab/promotion facts and lineage; keep research/hypothetical results separate from money. P16 runtime producer is open. |
-| FN12 notification centre | Typed Core events to safe-box mail; key-health/inactivity and early monitor events; no duplicate Core SMTP sender. |
+| FN12 notification centre | Removed obsolete KEY_COUNTDOWN template/urgency references after static mypy exposed missing current enum members; recovery text now reflects automatic checks and HUMAN-only scope. Lint/format GREEN; centre, safe-box mail and key-health/early-monitor event integration remain OPEN. |
 | FN13 system/settings | Actual health/data/archive/security/audit/update reads and bounded settings namespaces; unknown is visible. |
 | FN14 visual/accessibility/performance | Arabic RTL/English LTR/mobile/keyboard, reduced motion, stale/error semantics, large tables/charts and measured router budget on the real source. |
-| External projects | Reconcile every allocated project with pinned source/license and useful consumed/reference evidence. Adopted/reference/not-selected/open are distinct; no silent removal. |
+| External projects | Six direct allocations and three supplier-output seams reconciled in external-components.md with pinned primary sources and five useful reference comparisons. Chart actual adoption/qualification and supplier output consumption remain OPEN; HKUDS copying stays blocked. |
 | Qualification/mutations/review | Official affected x86 then test7, relevant safety, required mutants, one integrated independent review and one initial whole final train; reuse only proven unaffected evidence. |
 | Native lifecycle and closure | Actual start -> PAPER order -> durable result -> restart/recovery, exact accepted merge/tree, required release/deploy/memory and verified owned cleanup. No phase GREEN yet. |
 
@@ -55,3 +55,13 @@ portal app, image and manifests. P7 retains its existing app/client/assets and
 discussion DTO leases. Integration uses exact bounded proposals and released
 successors; no whole-file supplier copies. Current P6 coordination permits no new
 Linux/Docker/native/SSH dispatch until actual capacity is allocated.
+
+The first Windows static preflight on ce2e53746f was unqualified because helpers'
+untracked source made the worktree dirty. Its completed mypy report found two
+obsolete notification enum references; those are repaired on the successor.
+The remaining static scan was stopped with verified own-process/child identity;
+the partial report remains in canonical
+`.cache/integration/pregate-reports/mypy-ce2e53746f-5n0k8qbf` and
+`.cache/integration/p17-resume-20261202/static-ce2-interruption.json`.
+This is no completed pre-gate or Linux result. New qualification requires a clean
+committed source through the official workflow.

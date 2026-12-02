@@ -153,7 +153,6 @@ _URGENCY_AR: Final = MappingProxyType(
     {
         Urgency.URGENT: "عاجل",
         Urgency.IMMEDIATE: "تنبيه",
-        Urgency.KEY_COUNTDOWN: "مفتاح المنصة",
         Urgency.SUMMARY: "ملخص",
         Urgency.TEST: "اختبار",
     }
@@ -164,7 +163,7 @@ _ROWS: Final[Mapping[EventKind, tuple[str, str, tuple[FieldLine, ...]]]] = Mappi
     {
         EventKind.HUMAN_STOP: (
             "إيقاف ينتظر قرارك",
-            "النظام متوقف وينتظر قرارك أنت؛ لن يستأنف من تلقاء نفسه.",
+            "هذا الإيقاف ينتظر قرارك أنت؛ لا يُرفع سببه من تلقاء نفسه.",
             (_REASON,),
         ),
         EventKind.BRAINS_DOWN: (
@@ -179,7 +178,10 @@ _ROWS: Final[Mapping[EventKind, tuple[str, str, tuple[FieldLine, ...]]]] = Mappi
         ),
         EventKind.RECOVERY_FAILED: (
             "فشل الاستعادة بعد إعادة التشغيل",
-            "لم تكتمل الاستعادة بعد إعادة التشغيل؛ التداول متوقف حتى تراجعها.",
+            (
+                "لم تكتمل الاستعادة؛ تجري محاولات الاستعادة والفحص التلقائي "
+                "وتبقى الإدخالات متوقفة حتى اكتمالها."
+            ),
             (_req("رقم الانقطاع", "outage_id"), _req("حالة الاستعادة", "recovery_state")),
         ),
         EventKind.UNPROTECTED_POSITION: (
@@ -261,11 +263,6 @@ _ROWS: Final[Mapping[EventKind, tuple[str, str, tuple[FieldLine, ...]]]] = Mappi
             "نتيجة التحديث",
             "انتهت عملية تحديث البرنامج.",
             (_req("الإصدار", "release_version"), _req("النتيجة", "update_result")),
-        ),
-        EventKind.KEY_COUNTDOWN: (
-            "اقتراب انتهاء المفتاح",
-            "مفتاح المنصة يقترب من موعد انتهائه المتوقع؛ جدّده قبل الموعد.",
-            (_req("الأيام المتبقية", "days_remaining"),),
         ),
         EventKind.TRADE_SUMMARY: (
             "ملخص الصفقات",

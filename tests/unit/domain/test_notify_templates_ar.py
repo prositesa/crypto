@@ -46,7 +46,6 @@ _SAMPLES: Mapping[str, object] = MappingProxyType(
         "update_result": "ROLLED_BACK",
         "symbol": "BTCUSDT",
         "occurred_utc_ns": 1_794_466_800_000_000_000,
-        "days_remaining": 7,
         "trade_count": 5,
         "alert_count": 3,
         "disk_free_gib": Decimal("9.5"),
@@ -130,7 +129,7 @@ def _outcome(event: object, fields: object, *, include_amounts: bool = True) -> 
 
 def test_the_table_is_exactly_one_template_per_event_and_rule_id() -> None:
     assert _census_problems(TEMPLATES) == []
-    assert len(TEMPLATES) == len(EventKind) == 23
+    assert len(TEMPLATES) == len(EventKind) == 22
     assert {template_for(event).template_id for event in EventKind} == set(TEMPLATES)
     for event in EventKind:
         assert template_for(event) is TEMPLATES[f"notify.{event.value.lower()}.ar"]
@@ -146,6 +145,26 @@ def test_mutant_missing_template_row_turns_the_census_red() -> None:
     renamed = dict(TEMPLATES)
     renamed["notify.extra.ar"] = renamed.pop("notify.test.ar")
     assert _census_problems(renamed) != []
+
+
+def test_key_health_has_no_expiry_countdown_and_recovery_does_not_wait_for_a_human() -> None:
+    key = render(
+        EventKind.EXCHANGE_KEY_INVALID,
+        _full(EventKind.EXCHANGE_KEY_INVALID, include_amounts=True),
+        include_amounts=True,
+    )
+    assert "رفضت مفتاح" in key.body
+    for template in TEMPLATES.values():
+        assert "days_remaining" not in template.fields
+        assert "انتهاء المفتاح" not in template.subject
+        assert "موعد انتهائه" not in template.headline
+    recovery = render(
+        EventKind.RECOVERY_FAILED,
+        _full(EventKind.RECOVERY_FAILED, include_amounts=True),
+        include_amounts=True,
+    )
+    assert "الاستعادة والفحص التلقائي" in recovery.body
+    assert "حتى تراجعها" not in recovery.body
 
 
 def test_every_placeholder_is_a_safe_field_and_every_safe_field_is_used() -> None:

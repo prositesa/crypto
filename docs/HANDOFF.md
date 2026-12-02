@@ -10,6 +10,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P6 IMAGE ENGINE JOIN 2026-12-02 (Codex 01a23026 review / win-naji): isolated content integration of the measured native engine with current Root source, then original-context IMAGE build preparation. Root reviews networking, timer and output ownership before native work.
+
 
 - SHARED-TOOL NOTICE 2026-12-02 (Root Codex 01a23026 / win-naji): reviewed browser workflow87077 is restricted to one explicit x86/B portal callback case and preserves native/recovery/final-delta paths; original25 Linux controller children passed. Canonical qualify bd1d and receipt a3dd remain unchanged until active old-version invocations terminate. Adoption, actual Chromium and source qualification remain separate; P7 has the current production test-source lease.
 

@@ -97,6 +97,7 @@ from trader_domain.manage_vocab import (
     ManageAction,
     ManageFacts,
     ManageReason,
+    ReviewDirective,
     Truth,
 )
 from trader_domain.management_command import ManagementRequest
@@ -110,13 +111,13 @@ from trader_domain.risk_records import RiskCheckRecord, canonical_json, plain_ob
 from trader_domain.risk_verdict import VerdictDecision
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterator
     from pathlib import Path
 
     from trader.config.settings import Settings
     from trader.positions.manager import ManagementRecord
     from trader.risk.engine import PreviewPacket, RiskEngine
-    from trader.risk.memory_store import AdmissionStamp
+    from trader.risk.memory_store import AdmissionStamp, DecisionReceipt
     from trader.risk.native_paper import NativePaperRiskRepository
     from trader.store.connection import WriterConnection
     from trader.store.repos.events import OutboxEvent
@@ -1326,6 +1327,10 @@ def _run_original_ai_management(  # noqa: C901, PLR0913, PLR0915 -- One shared a
     after_claim: bool = False,
     cancel_observer: bool = False,
     read_shutdown_probe: list[dict[str, object]] | None = None,
+    declared_review_signal: Callable[[ManagementRecord, ManageFacts], ReviewDirective]
+    | None = None,
+    tighten_submit_probe: Callable[[ManagementRequest, GateAnswer, DecisionReceipt], None]
+    | None = None,
 ) -> None:
     # The existing binding witness imports this module; reuse it after collection.
     from tests.unit.service import test_management_first_fill_binding as binding_cases  # noqa: PLC0415
@@ -1333,7 +1338,7 @@ def _run_original_ai_management(  # noqa: C901, PLR0913, PLR0915 -- One shared a
     _observe_checkpoint_images(monkeypatch)
     script = _ScriptedAgent.original()
 
-    async def scenario() -> None:  # noqa: PLR0915 -- Preserve the single physical original entry/fill/profile/management lifetime.
+    async def scenario() -> None:  # noqa: C901, PLR0915 -- Preserve the single physical original entry/fill/profile/management lifetime and passive optional TIGHTEN probe.
         retained: list[
             tuple[
                 _ScriptedAgent,
@@ -1489,7 +1494,22 @@ def _run_original_ai_management(  # noqa: C901, PLR0913, PLR0915 -- One shared a
                     command: ManagementRequest, answer: GateAnswer
                 ) -> ExecutionProgress:
                     submitted_management.append((command, answer))
-                    return await original_submit(command, answer)
+                    if tighten_submit_probe is None:
+                        return await original_submit(command, answer)
+                    # Passive observation of this same factory Risk/port, never
+                    # supplied command, verdict, admission or completion.
+                    receipt = owner._repository.lookup(EvaluationRequest(command.intent))
+                    assert receipt is not None
+                    assert receipt.answer == answer
+                    tighten_submit_probe(command, answer, receipt)
+                    original_trade, original_algo = cover.trade, cover.algo
+                    try:
+                        return await original_submit(command, answer)
+                    except BaseException:
+                        assert cover.trade is original_trade
+                        assert cover.algo is original_algo
+                        assert cover.status is ProtectionStatus.VERIFIED
+                        raise
 
                 monkeypatch.setattr(execution, "submit", observe_submit)
                 observed = owner._hub.view.symbol(entry.symbol)
@@ -1504,7 +1524,9 @@ def _run_original_ai_management(  # noqa: C901, PLR0913, PLR0915 -- One shared a
                     bar_closed=False,
                     invalidation=(
                         InvalidationReading(truth=Truth.TRUE, evidence=EvidenceKind.DATA),
-                    ),
+                    )
+                    if declared_review_signal is None
+                    else (),
                     funding=None,
                     session_close_ns=None,
                     session_close_weekend=False,
@@ -1520,10 +1542,16 @@ def _run_original_ai_management(  # noqa: C901, PLR0913, PLR0915 -- One shared a
                     trade_ref=trade.trade_ref,
                     sequence=opened.event_sequence + 1,
                     event_ref="p11-scripted-invalidation",
-                    kind=EventKind.POSITION_UPDATED,
+                    kind=EventKind.POSITION_UPDATED
+                    if declared_review_signal is None
+                    else EventKind.REVIEW,
                     expected_state_ver=opened.state.state_ver,
                     facts=facts,
                     availability=opened.availability,
+                    # Explicit domain DATA; this is not P9 review intake/model evidence.
+                    review=None
+                    if declared_review_signal is None
+                    else declared_review_signal(opened, facts),
                 )
                 handle_deadline = core_clock.monotonic_ns() + duration
                 if read_shutdown_probe is not None:

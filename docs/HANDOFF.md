@@ -15,6 +15,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- SHARED-SCHEMA NOTICE 2026-12-02 (P6 owner scoped release): candidate migration IDs are6P12 lab,7P14 learning,8P10 plans and9P16 promotion. P16 owns new0009_promotion.sql/repos/promotion.py and only the released original-CoreWriter registration/constructor hunks. Preserve all foreign schema/source leases; registration alone grants no qualified consumer or acceptance.
+
 - DECISION/CLAIM P16 2026-12-02 (Root Codex01a23746 / phase16-final / win-naji): P16-FINAL-CLOSURE-TEST6-20261202 resumes claude/p16-lane through full closure, native test6 after official x86/capacity admission; direct cross-phase coordination authorized. Own promo kernels/direct tests/new promotion runtime/repository leaves and phase16 evidence, preserving P14/P6 original Store/service leases. Original6db preserved/current main composed; no qualification claimed. One remaining list: lane docs/evidence/phase-16/report.md.
 - DECISION/CLAIM P17 2026-12-02 (Root Codex01a23748 / phase17-closure / win-naji): P17-FULL-CLOSURE-TEST7-20261202 resumes claude/p17-lane through full closure, native test7 after official x86/capacity admission; direct cross-phase coordination authorized. P17 owner retains portal/read-projection source claims and evidence; shared P6/P16 paths stay foreign. Source dd5cb97cdc is preserved/pushed, not qualified. P16 publishes this decision-only row serially on the owner's explicit scoped release.
 

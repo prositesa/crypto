@@ -1,0 +1,210 @@
+"""Read-only retained P6 engine partial using the original Root custody program."""
+
+import hashlib
+import json
+import os
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any, cast
+
+import pytest
+from scripts import linux_gate as gate
+
+_RUN = "DIAG-P6-NATIVE-ENGINE-CONTROL--role-" + "a" * 32
+_LEAF = "p6-engine-prerequisite.partial.json"
+
+
+def _report() -> bytes:
+    return (
+        json.dumps(
+            {
+                "format": "linux-gate.root-control.p6-native-engine-prerequisite.v1",
+                "case": "p6-native-engine-prerequisite",
+                "source_sha256": {"linux_gate.py": "a" * 64},
+                "root_uid": [0, 0, 0],
+                "root_gid": [0, 0, 0],
+                "machine": "aarch64",
+                "python_version": "3.14.8",
+                "observations": {
+                    "cleanup": "DEBT",
+                    "cleanup_errors": [
+                        {"type": "OSError", "message": "actual owned cleanup error"}
+                    ],
+                },
+            },
+            indent=1,
+        )
+        + "\n"
+    ).encode("utf-8")
+
+
+def _stat_root(value: os.stat_result, *, foreign: bool = False) -> Any:
+    fields = ("st_dev", "st_ino", "st_mode", "st_nlink", "st_size", "st_mtime_ns", "st_ctime_ns")
+    return SimpleNamespace(
+        **{field: getattr(value, field) for field in fields},
+        st_uid=1000 if foreign else 0,
+        st_gid=0,
+    )
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "ok600",
+        "ok644",
+        "ok640",
+        "ok604",
+        "ok400",
+        "symlink",
+        "hardlink",
+        "foreign",
+        "writable",
+        "oversize",
+        "identity",
+        "complete",
+    ],
+)
+def test_original_program_observes_only_stable_owned_partial(  # noqa: PLR0915 -- One actual FD/owner lifetime.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], case: str
+) -> None:
+    root = tmp_path / "root"
+    run = root / "scratch" / "linux-gate-installed-role" / _RUN
+    run.mkdir(parents=True, mode=0o700)
+    run.parent.chmod(0o700)
+    partial = run / _LEAF
+    data = _report()
+    if case == "complete":
+        data = data.replace(b'"DEBT"', b'"COMPLETE"')
+    if case == "oversize":
+        data = b"x" * 65537
+    if case == "symlink":
+        outside = tmp_path / "outside"
+        outside.write_bytes(data)
+        partial.symlink_to(outside)
+    else:
+        partial.write_bytes(data)
+        modes = {"ok600": 0o600, "ok644": 0o644, "ok640": 0o640, "ok604": 0o604, "ok400": 0o400}
+        partial.chmod(modes.get(case, 0o644))
+        if case == "hardlink":
+            os.link(partial, tmp_path / "second-link")
+        if case == "writable":
+            partial.chmod(0o666)
+    marker = run / "uncertainty.json"
+    marker.write_bytes(b"preserve uncertainty")
+    before = run.stat()
+    expected_ino = before.st_ino + int(case == "identity")
+    real_open, real_fstat, real_stat = os.open, os.fstat, os.stat
+
+    def open_scoped(path: Any, flags: int, *args: Any, **kwargs: Any) -> int:
+        return real_open(root if path == "/" else path, flags, *args, **kwargs)
+
+    def fstat_root(fd: int) -> Any:
+        value = real_fstat(fd)
+        return _stat_root(
+            value, foreign=case == "foreign" and value.st_ino == partial.lstat().st_ino
+        )
+
+    def stat_root(path: Any, *args: Any, **kwargs: Any) -> Any:
+        value = real_stat(path, *args, **kwargs)
+        return _stat_root(
+            value, foreign=case == "foreign" and value.st_ino == partial.lstat().st_ino
+        )
+
+    program = compile(gate._ROOT_ROLE_CLEAN, "<actual-root-role-program>", "exec")
+    descriptors_before = {entry.name for entry in Path("/proc/self/fd").iterdir()}
+
+    def mutation_forbidden(*_args: object, **_kwargs: object) -> None:
+        raise AssertionError("observation attempted a mutation")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "open", open_scoped)
+        patch.setattr(os, "fstat", fstat_root)
+        patch.setattr(os, "stat", stat_root)
+        patch.setattr(os, "getresuid", lambda: (0, 0, 0))
+        patch.setattr(os, "getresgid", lambda: (0, 0, 0))
+        for name in ("unlink", "rmdir", "fchmod", "fsync"):
+            patch.setattr(os, name, mutation_forbidden)
+        patch.setattr(
+            sys,
+            "argv",
+            ["control", _RUN, str(before.st_dev), str(expected_ino), "0" * 64, "observe-p6-engine"],
+        )
+        with pytest.raises((SystemExit, OSError, ValueError)) as ended:
+            exec(program, {})  # noqa: S102 -- Existing actual program compiled above.
+    assert {entry.name for entry in Path("/proc/self/fd").iterdir()} == descriptors_before
+    output = capsys.readouterr().out
+    if case in {"ok600", "ok644", "ok640", "ok604", "ok400"}:
+        assert isinstance(ended.value, SystemExit)
+        assert ended.value.code == 0
+        (line,) = output.splitlines()
+        assert line.startswith("P6-ENGINE-PARTIAL ")
+        body = json.loads(line.removeprefix("P6-ENGINE-PARTIAL "))
+        assert body["report_raw"].encode("utf-8") == data
+        assert body["report_sha256"] == hashlib.sha256(data).hexdigest()
+        assert body["namespace_removed"] == "UNPROVEN"
+        assert body["qualification"] == "OBSERVATION_ONLY"
+    else:
+        assert not output
+    assert marker.read_bytes() == b"preserve uncertainty"
+    assert partial.is_symlink() if case == "symlink" else partial.read_bytes() == data
+    assert not (run / "namespace-census.json").exists()
+
+
+def test_partial_command_is_closed_to_engine_run_and_original_creation_identity() -> None:
+    assert "observe-p6-engine" in gate.root_role_observe_p6_engine_command(_RUN, 19, 42)
+    for run, dev, ino in (("OTHER--role-" + "a" * 32, 19, 42), (_RUN, True, 42), (_RUN, 19, 0)):
+        with pytest.raises(gate.UsageError):
+            gate.root_role_observe_p6_engine_command(run, dev, ino)
+
+
+@pytest.mark.parametrize("case", ["valid", "hash", "duplicate", "exit", "wrong-target"])
+def test_partial_transport_requires_one_bound_original_record(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str
+) -> None:
+    raw = _report().decode("utf-8")
+    body = {
+        "format": "linux-gate.p6-engine-partial-observation.v1",
+        "run": _RUN,
+        "dev": 19,
+        "ino": 42,
+        "report_sha256": hashlib.sha256(raw.encode("utf-8")).hexdigest(),
+        "report_raw": raw,
+        "namespace_removed": "UNPROVEN",
+        "qualification": "OBSERVATION_ONLY",
+    }
+    if case == "hash":
+        body["report_sha256"] = "0" * 64
+    line = "P6-ENGINE-PARTIAL " + json.dumps(body)
+    output = line + "\n" + (line + "\n" if case == "duplicate" else "")
+    target = SimpleNamespace(name="test")
+    calls: list[str] = []
+
+    class Link:
+        def __init__(self) -> None:
+            self.target = SimpleNamespace(name="test2") if case == "wrong-target" else target
+
+        def remote(self, command: str, *, cwd: Path) -> tuple[int, str]:
+            assert cwd == tmp_path
+            calls.append(command)
+            return (1 if case == "exit" else 0), output
+
+    def target_for(*, name: str) -> object:
+        assert name == "test"
+        return target
+
+    def check_target(link: object, cwd: Path) -> None:
+        assert link is not None
+        assert cwd == tmp_path
+
+    monkeypatch.setattr(gate, "router_target", target_for)
+    monkeypatch.setattr(gate, "check_target", check_target)
+    link = cast("gate.RouterLink", Link())
+    if case == "valid":
+        result = gate.observe_p6_engine_partial(link, _RUN, 19, 42, cwd=tmp_path)
+        assert result == body
+        assert len(calls) == 1
+    else:
+        with pytest.raises((gate.InfraError, gate.UsageError)):
+            gate.observe_p6_engine_partial(link, _RUN, 19, 42, cwd=tmp_path)
+        assert len(calls) == (0 if case == "wrong-target" else 1)

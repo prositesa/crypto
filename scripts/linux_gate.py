@@ -6621,7 +6621,14 @@ _ROOT_ROLE_CLEAN: Final = (
     _ROOT_NATIVE_NAMESPACE_SOURCE
     + r"""
 import hashlib, json, os, re, select, stat, sys, time
-run, dev, ino, census_sha = sys.argv[1:]
+arguments = sys.argv[1:]
+observe = len(arguments) == 5 and arguments[4] == "observe-p6-engine"
+if observe:
+    run, dev, ino, census_sha = arguments[:4]
+    if not run.startswith("DIAG-P6-NATIVE-ENGINE-") or census_sha != "0" * 64:
+        raise SystemExit("ROOT_ROLE_CLEANUP_UNCONFIRMED")
+else:
+    run, dev, ino, census_sha = arguments
 if (os.getresuid() != (0, 0, 0) or os.getresgid() != (0, 0, 0)
         or sys.version_info[:3] != (3, 14, 8)):
     raise SystemExit("ROOT_ROLE_CLEANUP_UNCONFIRMED")
@@ -6631,6 +6638,7 @@ if not dev.isdecimal() or not ino.isdecimal() or re.fullmatch(r"[0-9a-f]{64}", c
     raise SystemExit("ROOT_ROLE_CLEANUP_UNCONFIRMED")
 expected_root = (int(dev), int(ino))
 owned = []
+edges = []
 flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
 
 def refuse():
@@ -6659,13 +6667,17 @@ def active():
     if select.select([timer], [], [], 0)[0]:
         refuse()
 
-def read_file(parent, name, limit):
+def read_file(parent, name, limit, owner_writable=False):
+    if owner_writable and (not observe or name != "p6-engine-prerequisite.partial.json"):
+        refuse()
     fd = os.open(name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
                  dir_fd=parent)
     owned.append(fd)
     before = os.fstat(fd)
     if (not stat.S_ISREG(before.st_mode) or (before.st_uid, before.st_gid) != (0, 0)
-            or before.st_nlink != 1 or stat.S_IMODE(before.st_mode) != 0o444
+            or before.st_nlink != 1
+            or (stat.S_IMODE(before.st_mode) & ~0o644
+                if owner_writable else stat.S_IMODE(before.st_mode) != 0o444)
             or not 0 < before.st_size <= limit):
         refuse()
     data = bytearray()
@@ -6760,6 +6772,8 @@ try:
             named = os.stat(name, dir_fd=parent, follow_symlinks=False)
             if (before.st_dev, before.st_ino) != (named.st_dev, named.st_ino):
                 refuse()
+            if observe:
+                edges.append((parent, name, current, identity(before)))
         meta = os.fstat(current)
         if (not stat.S_ISDIR(meta.st_mode) or (meta.st_uid, meta.st_gid) != (0, 0)
                 or meta.st_mode & 0o022):
@@ -6769,6 +6783,36 @@ try:
     if (meta.st_dev, meta.st_ino) != expected_root:
         refuse()
     base = current
+    if observe:
+        raw = read_file(base, "p6-engine-prerequisite.partial.json", 65536, owner_writable=True)
+        report = json.loads(raw, object_pairs_hook=pairs)
+        if (type(report) is not dict or set(report) != {
+                "format", "case", "source_sha256", "root_uid", "root_gid", "machine",
+                "python_version", "observations"}
+                or report["format"] != "linux-gate.root-control.p6-native-engine-prerequisite.v1"
+                or report["case"] != "p6-native-engine-prerequisite"
+                or report["root_uid"] != [0, 0, 0] or report["root_gid"] != [0, 0, 0]
+                or report["machine"] != "aarch64" or report["python_version"] != "3.14.8"
+                or type(report["source_sha256"]) is not dict
+                or type(report["observations"]) is not dict
+                or report["observations"].get("cleanup") not in ("DEBT", "INCOMPLETE")):
+            refuse()
+        for edge_parent, edge_name, edge_fd, before in edges:
+            if (identity(os.fstat(edge_fd)) != before
+                    or identity(os.stat(edge_name, dir_fd=edge_parent, follow_symlinks=False))
+                    != before):
+                refuse()
+        active()
+        encoded = json.dumps({
+            "format": "linux-gate.p6-engine-partial-observation.v1",
+            "run": run, "dev": expected_root[0], "ino": expected_root[1],
+            "report_sha256": hashlib.sha256(raw).hexdigest(), "report_raw": raw.decode("utf-8"),
+            "namespace_removed": "UNPROVEN", "qualification": "OBSERVATION_ONLY",
+        }, sort_keys=True, separators=(",", ":"))
+        if len(encoded) > 65536:  # Existing bounded native witness output limit.
+            refuse()
+        print("P6-ENGINE-PARTIAL " + encoded)
+        raise SystemExit(0)
     require_retired_owner(base)
     try:
         os.stat("uncertainty.json", dir_fd=base, follow_symlinks=False)
@@ -6867,6 +6911,31 @@ def root_role_clean_command(run: str, dev: int, ino: int, census_sha256: str) ->
             str(dev),
             str(ino),
             census_sha256,
+        )
+    )
+
+
+def root_role_observe_p6_engine_command(run: str, dev: int, ino: int) -> str:
+    """The fixed read-only partial of one original P6 engine role, no caller path."""
+    run = validate_root_role_run(run)
+    if not run.startswith("DIAG-P6-NATIVE-ENGINE-"):
+        raise UsageError("P6 engine observation requires its original diagnostic run")
+    if type(dev) is not int or type(ino) is not int or dev < 0 or ino <= 0:
+        raise UsageError("invalid installed-role creation identity")
+    return shlex.join(
+        (
+            "exec",
+            ROUTER_PYTHON,
+            "-I",
+            "-S",
+            "-B",
+            "-c",
+            _ROOT_ROLE_CLEAN,
+            run,
+            str(dev),
+            str(ino),
+            "0" * 64,
+            "observe-p6-engine",
         )
     )
 
@@ -7060,6 +7129,58 @@ class RouterLink:
         """Copy one file to or from the router."""
         argv = scp_argv(self.target, self.scp, source, destination)
         return self.runner(argv, cwd=cwd, timeout_s=ROUTER_TRANSFER_TIMEOUT_S)
+
+
+def observe_p6_engine_partial(
+    link: RouterLink, run: str, dev: int, ino: int, *, cwd: Path
+) -> dict[str, Any]:
+    """Observe only the original fixed partial; never conclude cleanup or qualification."""
+    if link.target != router_target(name="test"):
+        raise UsageError("P6 engine observation requires its test container")
+    command = root_role_observe_p6_engine_command(run, dev, ino)
+    check_target(link, cwd)
+    code, output = link.remote(command, cwd=cwd)
+    marker = "P6-ENGINE-PARTIAL "
+    lines = [line.removeprefix(marker) for line in output.splitlines() if line.startswith(marker)]
+    if (
+        code != 0
+        or len(lines) != 1
+        or len(lines[0].encode("utf-8")) > _TARGET_PROCESS_WITNESS_LIMIT
+    ):
+        raise InfraError("P6 engine partial observation unavailable")
+    try:
+        body = json.loads(lines[0], object_pairs_hook=_strict_json_pairs)
+        if type(body) is not dict or set(body) != {
+            "format",
+            "run",
+            "dev",
+            "ino",
+            "report_sha256",
+            "report_raw",
+            "namespace_removed",
+            "qualification",
+        }:
+            raise ValueError("P6 engine observation fields")  # noqa: TRY301 -- One strict parse boundary.
+        raw = body["report_raw"]
+        if (
+            body["format"] != "linux-gate.p6-engine-partial-observation.v1"
+            or body["run"] != run
+            or type(body["dev"]) is not int
+            or body["dev"] != dev
+            or type(body["ino"]) is not int
+            or body["ino"] != ino
+            or body["namespace_removed"] != "UNPROVEN"
+            or body["qualification"] != "OBSERVATION_ONLY"
+            or type(raw) is not str
+            or hashlib.sha256(raw.encode("utf-8")).hexdigest() != body["report_sha256"]
+        ):
+            raise ValueError("P6 engine observation binding")  # noqa: TRY301 -- Keep refusal outside parser.
+        report = json.loads(raw, object_pairs_hook=_strict_json_pairs)
+        if type(report) is not dict or report.get("case") != "p6-native-engine-prerequisite":
+            raise ValueError("P6 engine observation report")  # noqa: TRY301
+    except (ValueError, TypeError, KeyError, UnicodeError) as error:
+        raise InfraError("P6 engine partial observation refused") from error
+    return body
 
 
 def snapshot_files(root: Path) -> list[str]:
@@ -12899,6 +13020,12 @@ def _parser() -> argparse.ArgumentParser:
             default=ROUTER_DEFAULT_TARGET,
             help="the test container: test (trader-test, the default), test2 or test3",
         )
+    partial = commands.add_parser(
+        "p6-engine-observe-partial", help="read the fixed retained P6 engine diagnostic partial"
+    )
+    partial.add_argument("--run", required=True)
+    partial.add_argument("--creation-dev", type=int, required=True)
+    partial.add_argument("--creation-ino", type=int, required=True)
     lock = commands.add_parser("lock", help="withdrawn: its aarch64 resolution was emulated")
     lock.add_argument("--uploaded-prior-to", metavar="UTC_INSTANT")
     run = commands.add_parser("run", help="one command with network, no secrets")
@@ -12941,13 +13068,19 @@ def _rest(values: Sequence[str]) -> list[str]:
     return list(values[1:]) if values[:1] == ["--"] else list(values)
 
 
-def _dispatch(args: argparse.Namespace) -> int:
+def _dispatch(args: argparse.Namespace) -> int:  # noqa: PLR0911 -- Closed public command dispatch.
     if args.command == "inner":
         args.rest = _rest(args.rest)
         return inner_main(args)
     handler = ROUTER_SIDE.get(args.command)
     if handler is not None:
         return handler(args)
+    if args.command == "p6-engine-observe-partial":
+        result = observe_p6_engine_partial(
+            RouterLink.default("test"), args.run, args.creation_dev, args.creation_ino, cwd=ROOT
+        )
+        print(json.dumps(result, sort_keys=True, separators=(",", ":")))
+        return EXIT_GREEN
     if args.command == "image":
         ensure_image(args.arch, rebuild=args.rebuild)
         print(f"GREEN image: {runner_tag(args.arch)[0]}")

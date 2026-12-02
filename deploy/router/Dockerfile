@@ -58,18 +58,22 @@ RUN set -eux; \
     chown 0:0 /data; chmod 0755 /data; \
     groupadd --gid 1001 core; groupadd --gid 1002 portal; groupadd --gid 1003 deploy; \
     groupadd --gid 1004 coresock; groupadd --gid 1005 supctl; \
+    groupadd --gid 1006 lab; \
     useradd --uid 1001 --gid 1001 --create-home --shell /usr/sbin/nologin core; \
     useradd --uid 1002 --gid 1002 --create-home --shell /usr/sbin/nologin portal; \
     useradd --uid 1003 --gid 1003 --create-home --shell /bin/sh deploy; \
+    useradd --uid 1006 --gid 1006 --create-home --shell /usr/sbin/nologin lab; \
     usermod --password '*' core; usermod --password '*' portal; usermod --password '*' deploy; \
+    usermod --password '*' lab; \
     usermod --append --groups coresock core; usermod --append --groups coresock portal; \
     usermod --append --groups coresock,supctl deploy; \
     install -d -m 0755 -o root -g root /usr/local/lib/trader-vps /etc/trader; \
     install -d -m 0700 -o core -g core /home/core; \
     install -d -m 0700 -o portal -g portal /home/portal; \
-    install -d -m 0700 -o deploy -g deploy /home/deploy
+    install -d -m 0700 -o deploy -g deploy /home/deploy; \
+    install -d -m 0700 -o lab -g lab /home/lab
 
-COPY --chmod=0644 supervisor.py supervisor_image.py /usr/local/lib/trader-vps/
+COPY --chmod=0644 supervisor.py supervisor_image.py lab_job.py /usr/local/lib/trader-vps/
 # Original L10 namespace imports stay available under isolated Python -I.
 RUN install -d -m 0755 -o root -g root /opt/trader \
     /usr/local/lib/python3.14/site-packages/deploy/router

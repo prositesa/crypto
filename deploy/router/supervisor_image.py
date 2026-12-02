@@ -17,10 +17,12 @@ from __future__ import annotations
 
 import errno
 import fcntl
+import grp
 import hashlib
 import importlib.util
 import json
 import os
+import pwd
 import re
 import secrets
 import select
@@ -39,13 +41,14 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterator, Mapping, Sequence
     from types import ModuleType
 
+    from deploy.router import lab_job as lab_job_types
     from deploy.router import portal_tls as portal_tls_types
     from deploy.router import supervisor as kernel_types
     from deploy.router import trader_release as native_release_types
 
 LIB: Final = Path("/usr/local/lib/trader-vps")
 KERNEL: Final = LIB / "supervisor.py"
-KERNEL_SHA: Final = "6f9372aa0b0e3eae9909dc0c5b939dcb1f734ed515f12eb99fce54473b2cdd4f"
+KERNEL_SHA: Final = "5b3ad6af7af386b20ca5eb4f2a52f3d3bdbfd11aa638e87dfd594a84993f82fc"
 _SAFEBOX_PAIR_DISPLAY: Final = re.compile(
     r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\Z"
 )
@@ -189,7 +192,10 @@ class OperationSpawn(Protocol):
 class Kernel(Protocol):
     ServiceSpec: type[kernel_types.ServiceSpec]
     ModelPolicy: type[kernel_types.ModelPolicy]
+    LabLimits: type[kernel_types.LabLimits]
+    LabJobLaunch: type[kernel_types.LabJobLaunch]
     LAB_UID: int
+    LAB_GID: int
     MODEL_INPUT_FD: int
     MODEL_OUTPUT_FD: int
     Supervisor: type[kernel_types.Supervisor]
@@ -746,6 +752,8 @@ class Services:
 
 
 MODEL_PROFILE: Final = LIB / "model-worker.json"
+LAB_JOB_PROFILE: Final = LIB / "lab-worker.json"
+LAB_JOB_MODULE: Final = LIB / "lab_job.py"
 _MODEL_PROFILE_FIELDS: Final = frozenset(
     {
         "python",
@@ -794,6 +802,230 @@ def _model_path(value: object, *, interpreter: bool = False) -> Path:
     ):
         raise ImageError("IMAGE model profile cannot expose private financial roots")
     return path
+
+
+_JOB_RESOURCE_FIELDS: Final = (
+    "uid",
+    "gid",
+    "address_space_bytes",
+    "cpu_seconds",
+    "open_files",
+    "file_size_bytes",
+    "processes",
+)
+_JOB_BOUND_FIELDS: Final = (
+    "max_job_bytes",
+    "max_recipe_bytes",
+    "max_output_bytes",
+    "max_events",
+    "max_cases",
+    "bar_capacity",
+)
+_JOB_CHANNEL_FIELDS: Final = ("max_control_bytes", "max_stderr_bytes", "frame_timeout_ms")
+
+
+class LabJobModule(Protocol):
+    JobResources: type[lab_job_types.JobResources]
+    JobBounds: type[lab_job_types.JobBounds]
+    LabJobPolicy: type[lab_job_types.LabJobPolicy]
+
+    def admit_backtest_job(
+        self,
+        worker_request_json: bytes,
+        input_fds: tuple[int, int],
+        *,
+        cleanup_deadline_ns: int,
+        policy: lab_job_types.LabJobPolicy,
+        clock: kernel_types.Clock,
+        checkpoint: Callable[[], None],
+    ) -> lab_job_types.BacktestJob: ...
+
+    def build_job_launch(
+        self,
+        job: lab_job_types.BacktestJob,
+        *,
+        policy: lab_job_types.LabJobPolicy,
+        output_fds: tuple[int, int],
+    ) -> lab_job_types.JobLaunch: ...
+
+
+@dataclass(frozen=True, slots=True)
+class _ImageJobHooks:
+    kernel: Kernel
+    module: LabJobModule
+    policy: lab_job_types.LabJobPolicy
+
+    def prepare(
+        self,
+        worker_request_json: bytes,
+        input_fds: tuple[int, int],
+        output_fds: tuple[int, int],
+        *,
+        cleanup_deadline_ns: int,
+        clock: kernel_types.Clock,
+    ) -> kernel_types.LabJobLaunch:
+        def checkpoint() -> None:
+            if clock.mono_ns() >= cleanup_deadline_ns:
+                raise TimeoutError("original job cleanup deadline expired")
+
+        job = self.module.admit_backtest_job(
+            worker_request_json,
+            input_fds,
+            cleanup_deadline_ns=cleanup_deadline_ns,
+            policy=self.policy,
+            clock=clock,
+            checkpoint=checkpoint,
+        )
+        launch = self.module.build_job_launch(job, policy=self.policy, output_fds=output_fds)
+        resource = launch.resources
+        if (resource.uid, resource.gid) != (self.kernel.LAB_UID, self.kernel.LAB_GID):
+            raise ImageError("job identity differs from the installed Lab role")
+        limits = self.kernel.LabLimits(
+            resource.address_space_bytes,
+            resource.cpu_seconds,
+            resource.open_files,
+            resource.file_size_bytes,
+            resource.processes,
+        )
+        return self.kernel.LabJobLaunch(
+            launch.argv,
+            launch.cwd,
+            limits,
+            launch.public_metadata,
+            launch.deadlines.deadline_ns,
+            launch.deadlines.delivery_deadline_ns,
+            launch.deadlines.cleanup_deadline_ns,
+        )
+
+
+def _job_allocations(value: object, names: tuple[str, ...]) -> dict[str, int]:
+    if not isinstance(value, dict) or set(value) != set(names):
+        raise ImageError("closed explicit Lab allocations required")
+    result: dict[str, int] = {}
+    for name in names:
+        amount = value[name]
+        if type(amount) is not int or amount < 0:
+            raise ImageError("Lab allocations must be strict non-negative integers")
+        result[name] = amount
+    return result
+
+
+def _lab_role(k: Kernel) -> None:
+    """Observe the installed role; a source UID/GID declaration is insufficient."""
+    try:
+        account, group = pwd.getpwnam("lab"), grp.getgrnam("lab")
+    except KeyError:
+        raise ImageError("installed Lab account/group is absent") from None
+    if (account.pw_uid, account.pw_gid, group.gr_gid) != (k.LAB_UID, k.LAB_GID, k.LAB_GID):
+        raise ImageError("installed Lab account/group differs from IMAGE policy")
+
+
+def _lab_job_service(
+    k: Kernel,
+    release: ActiveRelease,
+) -> tuple[kernel_types.ServiceSpec, kernel_types.ModelPolicy] | None:
+    try:
+        LAB_JOB_PROFILE.lstat()
+    except FileNotFoundError:
+        return None
+    row = _object(_regular(LAB_JOB_PROFILE, 0))
+    if set(row) != {
+        "python",
+        "resources",
+        "bounds",
+        "max_control_bytes",
+        "max_stderr_bytes",
+        "frame_timeout_ms",
+    }:
+        raise ImageError("closed installed Lab job profile required")
+    controls = _job_allocations(
+        {name: row[name] for name in _JOB_CHANNEL_FIELDS}, _JOB_CHANNEL_FIELDS
+    )
+    if any(amount <= 0 for amount in controls.values()):
+        raise ImageError("positive explicit Lab channel allocations required")
+    resource_values = _job_allocations(row["resources"], _JOB_RESOURCE_FIELDS)
+    if (resource_values["uid"], resource_values["gid"]) != (k.LAB_UID, k.LAB_GID):
+        raise ImageError("Lab profile cannot select another process identity")
+    bound_values = row["bounds"]
+    if not isinstance(bound_values, dict) or set(bound_values) != {
+        *_JOB_BOUND_FIELDS,
+        "max_financial_boundaries",
+    }:
+        raise ImageError("explicit independent Lab bounds required")
+    financial = bound_values["max_financial_boundaries"]
+    if financial is not None and (type(financial) is not int or financial <= 0):
+        raise ImageError("independent financial-boundary allocation required")
+    numeric = _job_allocations(
+        {name: bound_values[name] for name in _JOB_BOUND_FIELDS}, _JOB_BOUND_FIELDS
+    )
+    python = _model_path(row["python"], interpreter=True)
+    _regular(_model_path(str(python.resolve(strict=True))), 0, read=False)
+    if not os.access(python, os.X_OK):
+        raise ImageError("installed Lab interpreter is not executable")
+    module = cast("LabJobModule", _image_module(LAB_JOB_MODULE, "_lab_job"))
+    resources = module.JobResources(**resource_values)
+    # Validate the actual fixed descriptor namespace before enabling the role.
+    k.LabLimits(
+        resources.address_space_bytes,
+        resources.cpu_seconds,
+        resources.open_files,
+        resources.file_size_bytes,
+        resources.processes,
+    )
+    bounds = module.JobBounds(**numeric, max_financial_boundaries=financial)
+    policy = module.LabJobPolicy(
+        python,
+        release.path,
+        resources,
+        bounds,
+        controls["max_control_bytes"],
+        controls["max_stderr_bytes"],
+    )
+    hooks = _ImageJobHooks(k, module, policy)
+    return (
+        k.ServiceSpec(
+            "lab", (str(python), "-I", "-m", "trader_lab"), release.path, nproc=resources.processes
+        ),
+        k.ModelPolicy(None, policy.max_control_bytes, controls["frame_timeout_ms"], hooks),
+    )
+
+
+def _lab_unavailable(event: str, failure: BaseException) -> None:
+    sys.stdout.write(
+        json.dumps({"event": "image", "state": event, "error_type": type(failure).__name__}) + "\n"
+    )
+
+
+def lab_service(
+    k: Kernel,
+    release: ActiveRelease,
+) -> tuple[kernel_types.ServiceSpec, kernel_types.ModelPolicy] | None:
+    """The same one-child Lab owner supports either explicitly installed workload."""
+    model = job = None
+    try:
+        model = model_service(k, release)
+    except (OSError, ValueError) as failure:
+        _lab_unavailable("MODEL_UNAVAILABLE", failure)
+    try:
+        job = _lab_job_service(k, release)
+    except (OSError, ValueError) as failure:
+        _lab_unavailable("LAB_JOB_UNAVAILABLE", failure)
+    if model is None and job is None:
+        return None
+    _lab_role(k)
+    if model is None:
+        return job
+    if job is None:
+        return model
+    spec, model_policy = model
+    job_policy = job[1]
+    if (model_policy.control_max_bytes, model_policy.frame_timeout_ms) != (
+        job_policy.control_max_bytes,
+        job_policy.frame_timeout_ms,
+    ):
+        _lab_unavailable("LAB_JOB_UNAVAILABLE", ImageError("one Lab endpoint allocation required"))
+        return model
+    return spec, replace(model_policy, jobs=job_policy.jobs)
 
 
 def model_service(
@@ -2253,7 +2485,7 @@ def release_services(k: Kernel, *, strict_modes_no: bool) -> Services | None:
     )
     policy = None
     try:
-        model = model_service(k, release)
+        model = lab_service(k, release)
     except (OSError, ValueError) as failure:
         sys.stdout.write(
             json.dumps(

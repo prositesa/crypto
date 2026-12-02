@@ -74,6 +74,8 @@ DEPLOY_UID: Final = 1003
 # IMAGE allocation: distinct from core/portal/deploy, privileged groups 1004/1005,
 # provider 110x, attestd1120 and runner113x. Installation must create/verify it.
 LAB_UID: Final = 1006
+# Separate IMAGE group allocation, never inferred from a requested process UID.
+LAB_GID: Final = 1006
 MODEL_INPUT_FD: Final = 8
 MODEL_OUTPUT_FD: Final = 9
 MODEL_IO_COUNT: Final = 2
@@ -255,6 +257,40 @@ class ClockGate:
         return False
 
 
+LAB_JOB_SLOTS: Final = (8, 9, 10, 11)
+LAB_JOB_INPUT_COUNT: Final = 2
+"""Fixed Lab job, recipe, result and stderr slots; no role chooses these from DATA."""
+
+
+@dataclass(frozen=True, slots=True)
+class LabLimits:
+    """Required IMAGE job resources, supplied explicitly and never inferred from job DATA."""
+
+    address_space_bytes: int
+    cpu_seconds: int
+    open_files: int
+    file_size_bytes: int
+    processes: int
+
+    def __post_init__(self) -> None:
+        if (
+            any(
+                type(value) is not int or value <= 0
+                for value in (
+                    self.address_space_bytes,
+                    self.cpu_seconds,
+                    self.open_files,
+                    self.processes,
+                )
+            )
+            or type(self.file_size_bytes) is not int
+            or self.file_size_bytes < 0
+        ):
+            raise SupervisorError("Lab resource limits refused")
+        if self.open_files < LAB_JOB_SLOTS[-1] + 1:
+            raise SupervisorError("Lab descriptor limit cannot hold the fixed job slots")
+
+
 @dataclass(frozen=True, slots=True)
 class ServiceSpec:
     """Trusted IMAGE declaration, never an inferred manifest or socket command."""
@@ -266,6 +302,8 @@ class ServiceSpec:
     nproc: int = 512
     listener_fd: int | None = None
     model_io_fds: tuple[int, int] | None = None
+    lab_job_fds: tuple[int, int, int, int] | None = None
+    lab_limits: LabLimits | None = None
 
     def __post_init__(self) -> None:
         if self.name not in _UIDS or not self.argv or not Path(self.argv[0]).is_absolute():
@@ -295,6 +333,22 @@ class ServiceSpec:
         ):
             raise SupervisorError("service listener refused")
         _model_service_fields(self)
+        self._lab_fields()
+
+    def _lab_fields(self) -> None:
+        if self.lab_limits is not None and (
+            self.name != "lab" or self.nproc != self.lab_limits.processes
+        ):
+            raise SupervisorError("Lab limits require the same Lab process bound")
+        if self.lab_job_fds is not None:
+            if (
+                self.name != "lab"
+                or self.model_io_fds is not None
+                or self.listener_fd is not None
+                or self.lab_limits is None
+            ):
+                raise SupervisorError("Lab job service descriptors or limits refused")
+            _lab_job_io(self.lab_job_fds)
 
     def environment(self) -> dict[str, str]:
         if self.name in _RUNNER_UIDS:
@@ -323,10 +377,22 @@ class ServiceSpec:
             else ("--clear-groups",)
         )
         uid = _UIDS[self.name]
+        gid = LAB_GID if self.name == "lab" else uid
+        limits = self.lab_limits
+        job_limits = (
+            ()
+            if limits is None
+            else (
+                f"--as={limits.address_space_bytes}",
+                f"--cpu={limits.cpu_seconds}",
+                f"--nofile={limits.open_files}",
+                f"--fsize={limits.file_size_bytes}",
+            )
+        )
         return (
             "/usr/bin/setpriv",
             f"--reuid={uid}",
-            f"--regid={uid}",
+            f"--regid={gid}",
             *groups,
             "--no-new-privs",
             "--bounding-set=-all",
@@ -336,6 +402,7 @@ class ServiceSpec:
             "/usr/bin/prlimit",
             "--core=0",
             f"--nproc={self.nproc}",
+            *job_limits,
             "--",
             *self.argv,
         )
@@ -935,7 +1002,34 @@ def _model_io(descriptors: object) -> None:
             raise SupervisorError("model descriptor direction refused")
 
 
-def _child_exec(
+def _lab_job_io(descriptors: object) -> None:
+    """Job/recipe are actual read-only regular inputs; result/stderr are write-only FIFOs.
+
+    The job owner/worker verify their hash/seal contract. This transport never
+    treats another inherited descriptor as an approved database or vault input.
+    """
+    if (
+        type(descriptors) is not tuple
+        or len(descriptors) != len(LAB_JOB_SLOTS)
+        or any(type(fd) is not int or fd < 0 for fd in descriptors)
+        or len(set(descriptors)) != len(LAB_JOB_SLOTS)
+    ):
+        raise SupervisorError("Lab job descriptors refused")
+    for index, descriptor in enumerate(descriptors):
+        info = os.fstat(descriptor)
+        flags = fcntl.fcntl(descriptor, fcntl.F_GETFL)
+        if index < LAB_JOB_INPUT_COUNT:
+            if (
+                not stat.S_ISREG(info.st_mode)
+                or flags & os.O_ACCMODE != os.O_RDONLY
+                or flags & getattr(os, "O_PATH", 0)
+            ):
+                raise SupervisorError("Lab job/recipe require actual read-only regular inputs")
+        elif not stat.S_ISFIFO(info.st_mode) or flags & os.O_ACCMODE != os.O_WRONLY:
+            raise SupervisorError("Lab output/stderr require actual write-only FIFOs")
+
+
+def _child_exec(  # noqa: C901, PLR0912, PLR0913 -- Separate fixed inherited channels preserve the original fork ABI.
     argv: tuple[str, ...],
     cwd: Path,
     env: Mapping[str, str],
@@ -943,6 +1037,8 @@ def _child_exec(
     metadata: tuple[int, ...] = (),
     private: int = -1,
     model_io: tuple[int, ...] = (),
+    *,
+    lab_job: tuple[int, ...] = (),
 ) -> None:
     incoming, outgoing, null = fds[:3]
     readiness = fds[3] if len(fds) == _CHILD_READY_COUNT else -1
@@ -957,6 +1053,8 @@ def _child_exec(
     )
     if model_io:
         kept |= frozenset({MODEL_INPUT_FD, MODEL_OUTPUT_FD})
+    if lab_job:
+        kept |= frozenset(LAB_JOB_SLOTS)
     try:
         os.setsid()
         os.umask(0o077)
@@ -983,6 +1081,10 @@ def _child_exec(
         if model_io:
             os.dup2(model_io[0], MODEL_INPUT_FD, inheritable=True)
             os.dup2(model_io[1], MODEL_OUTPUT_FD, inheritable=True)
+        if lab_job:
+            for held, slot in zip(lab_job, LAB_JOB_SLOTS, strict=True):
+                os.dup2(held, slot, inheritable=True)
+            os.dup2(LAB_JOB_SLOTS[-1], 2, inheritable=True)
         for entry in Path("/proc/self/fd").iterdir():
             descriptor = int(entry.name)
             if descriptor > KEY_FD and descriptor not in kept:
@@ -1870,6 +1972,7 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual fork/FD o
     metadata: tuple[int, ...] = (),
     private_read: int | None = None,
     model_io_fds: tuple[int, int] | None = None,
+    lab_job_fds: tuple[int, int, int, int] | None = None,
 ) -> Child:
     """Mechanics only; Supervisor.start selects the privileged production command."""
     if ready_fd is not None and (type(ready_fd) is not int or ready_fd != HELPER_READY_FD):
@@ -1887,6 +1990,18 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual fork/FD o
         if ready_fd is not None or metadata or private_read is not None:
             raise SupervisorError("model channel mixed with privileged metadata")
         _model_io(model_io_fds)
+    if lab_job_fds is not None:
+        if (
+            incoming is not None
+            or ready_fd is not None
+            or metadata
+            or private_read is not None
+            or model_io_fds is not None
+        ):
+            raise SupervisorError("Lab job cannot inherit another privileged channel")
+        _lab_job_io(lab_job_fds)
+        track_pidfd = True
+    safe_min = max(_SAFE_FD, LAB_JOB_SLOTS[-1] + 1) if lab_job_fds is not None else _SAFE_FD
     reader, writer = os.pipe2(os.O_CLOEXEC)
     opened = [reader, writer]
     ready_reader: int | None = None
@@ -1902,32 +2017,41 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual fork/FD o
         safe: list[int] = []
         for descriptor in inputs:
             duplicate = (
-                fcntl.fcntl(descriptor, fcntl.F_DUPFD_CLOEXEC, _SAFE_FD) if descriptor >= 0 else -1
+                fcntl.fcntl(descriptor, fcntl.F_DUPFD_CLOEXEC, safe_min) if descriptor >= 0 else -1
             )
             safe.append(duplicate)
             if duplicate >= 0:
                 opened.append(duplicate)
         held: list[int] = []
         for descriptor in metadata:
-            duplicate = fcntl.fcntl(descriptor, fcntl.F_DUPFD_CLOEXEC, _SAFE_FD)
+            duplicate = fcntl.fcntl(descriptor, fcntl.F_DUPFD_CLOEXEC, safe_min)
             held.append(duplicate)
             opened.append(duplicate)
         private = (
             -1
             if private_read is None
-            else fcntl.fcntl(private_read, fcntl.F_DUPFD_CLOEXEC, _SAFE_FD)
+            else fcntl.fcntl(private_read, fcntl.F_DUPFD_CLOEXEC, safe_min)
         )
         opened.extend(() if private < 0 else (private,))
         model_io: list[int] = []
         if model_io_fds is not None:
             for descriptor in model_io_fds:
-                duplicate = fcntl.fcntl(descriptor, fcntl.F_DUPFD_CLOEXEC, _SAFE_FD)
+                duplicate = fcntl.fcntl(descriptor, fcntl.F_DUPFD_CLOEXEC, safe_min)
                 model_io.append(duplicate)
                 opened.append(duplicate)
+        lab_job: list[int] = []
+        for descriptor in lab_job_fds or ():
+            duplicate = fcntl.fcntl(descriptor, fcntl.F_DUPFD_CLOEXEC, safe_min)
+            lab_job.append(duplicate)
+            opened.append(duplicate)
         _require_helper_waiter(helper_group)
         pid = os.fork()
         if pid == 0:
-            if model_io:
+            if lab_job:
+                _child_exec(
+                    argv, cwd, env, tuple(safe), tuple(held), private, lab_job=tuple(lab_job)
+                )
+            elif model_io:
                 _child_exec(argv, cwd, env, tuple(safe), tuple(held), private, tuple(model_io))
             else:
                 _child_exec(argv, cwd, env, tuple(safe), tuple(held), private)
@@ -1971,8 +2095,13 @@ def _service_child(
     model_io_fds: tuple[int, int] | None,
     *,
     track_pidfd: bool,
+    lab_job_fds: tuple[int, int, int, int] | None = None,
 ) -> Child:
     """Retain Core/Lab birth handles; preserve unrelated services' old fork ABI."""
+    if lab_job_fds is not None:
+        if model_io_fds is not None:
+            raise SupervisorError("Lab job cannot inherit the model channel")
+        return _fork_exec(argv, cwd, env, incoming, track_pidfd=True, lab_job_fds=lab_job_fds)
     if track_pidfd:
         if model_io_fds is None:
             return _fork_exec(argv, cwd, env, incoming, track_pidfd=True)
@@ -2340,13 +2469,71 @@ def _model_object(data: bytes) -> dict[str, object]:
     return value
 
 
+_BACKTEST_ENTRY: Final = ("-I", "-m", "trader_lab")
+_JOB_INPUT_COUNT: Final = 2
+
+
+@dataclass(frozen=True, slots=True)
+class LabJobLaunch:
+    """One closed IMAGE job declaration, with original caller deadlines."""
+
+    argv: tuple[str, ...]
+    cwd: Path
+    limits: LabLimits
+    metadata: bytes
+    processing_deadline_ns: int
+    delivery_deadline_ns: int
+    cleanup_deadline_ns: int
+
+    def __post_init__(self) -> None:
+        if (
+            len(self.argv) < len(_BACKTEST_ENTRY) + 1
+            or not Path(self.argv[0]).is_absolute()
+            or self.argv[1 : len(_BACKTEST_ENTRY) + 1] != _BACKTEST_ENTRY
+            or not self.cwd.is_absolute()
+        ):
+            raise SupervisorError("fixed installed BACKTEST worker required")
+        if any(
+            type(value) is not int or value <= 0
+            for value in (
+                self.processing_deadline_ns,
+                self.delivery_deadline_ns,
+                self.cleanup_deadline_ns,
+            )
+        ) or not (
+            self.processing_deadline_ns <= self.delivery_deadline_ns <= self.cleanup_deadline_ns
+        ):
+            raise SupervisorError("original job processing/delivery/cleanup deadlines required")
+        row = _model_object(self.metadata)
+        if (
+            row.get("workload") != "BACKTEST_JOB"
+            or row.get("input_verification") != "WORKER_PENDING"
+        ):
+            raise SupervisorError("job input verification remains with the actual worker")
+
+
+class ModelJobHooks(Protocol):
+    """Trusted IMAGE adapter to the one metadata-only job admission supplier."""
+
+    def prepare(
+        self,
+        worker_request_json: bytes,
+        input_fds: tuple[int, int],
+        output_fds: tuple[int, int],
+        *,
+        cleanup_deadline_ns: int,
+        clock: Clock,
+    ) -> LabJobLaunch: ...
+
+
 @dataclass(frozen=True, slots=True)
 class ModelPolicy:
     """IMAGE-supplied public model coordinates and explicit control allocations."""
 
-    metadata: bytes
+    metadata: bytes | None
     control_max_bytes: int
     frame_timeout_ms: int
+    jobs: ModelJobHooks | None = None
 
     def __post_init__(self) -> None:
         if any(
@@ -2357,6 +2544,10 @@ class ModelPolicy:
             )
         ):
             raise SupervisorError("explicit positive model control allocations required")
+        if self.metadata is None:
+            if self.jobs is None:
+                raise SupervisorError("an installed model or job policy is required")
+            return
         if type(self.metadata) is not bytes or len(self.metadata) > self.control_max_bytes:
             raise SupervisorError("bounded public model metadata required")
         row = _model_object(self.metadata)
@@ -2397,6 +2588,8 @@ class _ModelSession:
     pending: bytearray = field(default_factory=bytearray)
     outgoing: bytes = b""
     descriptors: list[int] = field(default_factory=list)
+    incoming_fds: list[int] = field(default_factory=list)
+    public_metadata: bytes | None = None
     child: Child | None = None
     deadline: int = 0
     cleanup_deadline: int = 0
@@ -2505,6 +2698,8 @@ class _ModelChannel:
     def _open(self, session: _ModelSession, request: dict[str, object], now: int) -> None:
         if set(request) != {"op", "deadline_ns", "cleanup_deadline_ns"}:
             raise SupervisorError("model open fields refused")
+        if self.policy.metadata is None or session.incoming_fds:
+            raise SupervisorError("model open requires its installed profile without input rights")
         deadline = self._deadline(request["deadline_ns"])
         cleanup = self._deadline(request["cleanup_deadline_ns"])
         row = self.owner.services["lab"]
@@ -2536,6 +2731,90 @@ class _ModelChannel:
             _model_close_fds(owned)
         if session.child is None:
             raise SupervisorError("model child ownership was not transferred")
+
+    def _open_job(self, session: _ModelSession, request: dict[str, object], now: int) -> None:
+        worker_request = request.get("worker_request_json")
+        if (
+            set(request) != {"op", "workload", "worker_request_json", "cleanup_deadline_ns"}
+            or request["workload"] != "BACKTEST_JOB"
+            or not isinstance(worker_request, str)
+            or len(session.incoming_fds) != _JOB_INPUT_COUNT
+            or self.policy.jobs is None
+        ):
+            raise SupervisorError("closed BACKTEST request and its two input rights required")
+        cleanup = self._deadline(request["cleanup_deadline_ns"])
+        row = self.owner.services["lab"]
+        if (
+            not now < cleanup
+            or row.child is not None
+            or row.retiring_io is not None
+            or row.cleanup_unconfirmed
+            or now < row.retry_at
+            or _SPAWN_CLEANUP_DEBT
+        ):
+            raise SupervisorError("job owner is not ready for one new batch")
+        # Adopt rights before any fallible operation. Both pipes and all received
+        # inputs remain owned here until the original Supervisor.start handoff.
+        owned, session.incoming_fds = session.incoming_fds, []
+        original = row.spec
+        session.cleanup_deadline = cleanup
+        try:
+            output_read, output_write = os.pipe2(os.O_CLOEXEC)
+            owned.extend((output_read, output_write))
+            stderr_read, stderr_write = os.pipe2(os.O_CLOEXEC)
+            owned.extend((stderr_read, stderr_write))
+            encoded = worker_request.encode("ascii")
+            launch = self.policy.jobs.prepare(
+                encoded,
+                (owned[0], owned[1]),
+                (output_write, stderr_write),
+                cleanup_deadline_ns=cleanup,
+                clock=self.owner.clock,
+            )
+            current = self.owner.clock.mono_ns()
+            if (
+                not current < launch.processing_deadline_ns
+                or launch.cleanup_deadline_ns != cleanup
+                or len(launch.metadata) > self.policy.control_max_bytes
+            ):
+                raise SupervisorError("job admission cannot refresh its original deadline")
+            session.deadline = launch.delivery_deadline_ns
+            session.public_metadata = launch.metadata
+            session.descriptors.extend((output_read, stderr_read))
+            owned.remove(output_read)
+            owned.remove(stderr_read)
+            row.spec = replace(
+                original,
+                argv=launch.argv,
+                cwd=launch.cwd,
+                nproc=launch.limits.processes,
+                model_io_fds=None,
+                lab_job_fds=(owned[0], owned[1], output_write, stderr_write),
+                lab_limits=launch.limits,
+            )
+            self.owner.start(row, current)
+        finally:
+            session.child = self.owner.services["lab"].child
+            row.spec = original
+            _model_close_fds(owned)
+        if session.child is None:
+            raise SupervisorError("job child ownership was not transferred")
+        # The child may finish before the next supervisor tick. Transfer its
+        # result/error readers now, without claiming an observed Lab UID or
+        # application readiness. The worker checks actual identity, limits and
+        # both input hashes before execution; failures remain readable too.
+        record = _model_object(launch.metadata)
+        record.update(
+            op="job_started",
+            generation=session.generation,
+            worker_pid=session.child.pid,
+            worker_uid=None,
+            requested_uid=LAB_UID,
+            control_max_bytes=self.policy.control_max_bytes,
+        )
+        self._queue(session, record)
+        session.opening = False
+        self._flush(session)
 
     @staticmethod
     def _lab_identity(child: Child) -> bool:
@@ -2616,13 +2895,24 @@ class _ModelChannel:
                 self.owner.selector.modify(session.connection, selectors.EVENT_READ, session)
 
     def _retire(self, session: _ModelSession, now: int) -> None:
-        if not session.retiring and not session.rights_delivered:
+        pending_job_rights = (
+            session.public_metadata is not None
+            and bool(session.outgoing)
+            and not session.rights_delivered
+            and self._alive(session.core)
+        )
+        if not session.retiring and not session.rights_delivered and not pending_job_rights:
             session.outgoing = b""  # No opened header without its actual descriptors.
         session.retiring = True
         session.pending.clear()
         if not session.outgoing:
             self._pause(session)
-        _model_close_fds(session.descriptors)
+        if pending_job_rights:
+            _model_close_fds(session.incoming_fds)
+        else:
+            session.descriptors.extend(session.incoming_fds)
+            session.incoming_fds.clear()
+            _model_close_fds(session.descriptors)
         row = self.owner.services["lab"]
         if row.child is not None and row.child is session.child:
             migration = self.owner._source_migration  # noqa: SLF001 -- Same native owner retains its model retirement latch.
@@ -2665,10 +2955,38 @@ class _ModelChannel:
     ) -> None:
         if session.opening and session.child is None and request.get("op") == "open":
             self._open(session, request, now)
+        elif session.opening and session.child is None and request.get("op") == "open_job":
+            self._open_job(session, request, now)
         elif not session.opening and request.get("op") == "retire":
             self._retire_request(session, request, now)
         else:
             raise SupervisorError("model control operation refused")
+
+    def _receive(self, session: _ModelSession) -> bytes:
+        """Retain every received right, including malformed/truncated frames."""
+        data, ancillary, flags, _address = session.connection.recvmsg(
+            self.policy.control_max_bytes + 2 - len(session.pending),
+            socket.CMSG_SPACE(struct.calcsize("2i")),
+            socket.MSG_CMSG_CLOEXEC,
+        )
+        invalid = bool(flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC))
+        for level, kind, payload in ancillary:
+            if level != socket.SOL_SOCKET or kind != socket.SCM_RIGHTS:
+                invalid = True
+                continue
+            width = struct.calcsize("i")
+            whole = len(payload) // width * width
+            if whole:
+                session.incoming_fds.extend(struct.unpack(f"{whole // width}i", payload[:whole]))
+            if whole != len(payload):
+                invalid = True
+        if (
+            invalid
+            or len(session.incoming_fds) > _JOB_INPUT_COUNT
+            or (session.incoming_fds and (not session.opening or session.child is not None))
+        ):
+            raise SupervisorError("model input rights or control frame refused")
+        return data
 
     def event(self, session: _ModelSession) -> None:
         now = self.owner.clock.mono_ns()
@@ -2680,7 +2998,7 @@ class _ModelChannel:
                 return
             if self._core(session.connection) is not session.core:
                 raise SupervisorError("model Core generation changed")
-            data = session.connection.recv(self.policy.control_max_bytes + 2 - len(session.pending))
+            data = self._receive(session)
             if not data:
                 self._retire(session, now)
                 return
@@ -2701,6 +3019,8 @@ class _ModelChannel:
             self._retire(session, now)
 
     def _finish(self, session: _ModelSession) -> None:
+        session.descriptors.extend(session.incoming_fds)
+        session.incoming_fds.clear()
         _model_close_fds(session.descriptors)
         self._pause(session)
         session.connection.close()
@@ -2758,16 +3078,7 @@ class _ModelChannel:
             if row.child is not session.child or now >= session.deadline:
                 self._retire(session, now)
             elif session.opening and not session.retiring and self._lab_identity(session.child):
-                record = _model_object(self.policy.metadata)
-                record.update(
-                    op="opened",
-                    generation=session.generation,
-                    worker_uid=LAB_UID,
-                    worker_pid=session.child.pid,
-                    control_max_bytes=self.policy.control_max_bytes,
-                )
-                self._queue(session, record)
-                session.opening = False
+                self._publish_opened(session)
         if session.retiring and row.child is None and row.retiring_io is None:
             self._terminal(session, row, now, core_alive=core_alive)
             if self.session is not session:
@@ -2779,6 +3090,20 @@ class _ModelChannel:
                 self._finish(session)  # Physical cleanup is proved; a lost peer receives no ACK.
             else:
                 self._retire(session, now)
+
+    def _publish_opened(self, session: _ModelSession) -> None:
+        if self.policy.metadata is None or session.child is None:
+            raise SupervisorError("actual model publication metadata is missing")
+        record = _model_object(self.policy.metadata)
+        record.update(
+            op="opened",
+            generation=session.generation,
+            worker_uid=LAB_UID,
+            worker_pid=session.child.pid,
+            control_max_bytes=self.policy.control_max_bytes,
+        )
+        self._queue(session, record)
+        session.opening = False
 
     def close(self) -> None:
         self.tick(self.owner.clock.mono_ns())
@@ -3825,7 +4150,11 @@ class Supervisor:
     def _source_start_allowed(self, runtime: Runtime) -> None:
         if runtime.retiring_io is not None or runtime.cleanup_unconfirmed:
             raise SupervisorError("runtime cleanup unconfirmed")
-        if runtime.spec.name == "lab" and runtime.spec.model_io_fds is None:
+        if (
+            runtime.spec.name == "lab"
+            and runtime.spec.model_io_fds is None
+            and runtime.spec.lab_job_fds is None
+        ):
             raise SupervisorError("lab requires its actual borrowed data descriptors")
         if (
             self._source_migration is not None
@@ -3834,7 +4163,7 @@ class Supervisor:
         ):
             raise SupervisorError("source migration holds product start")
 
-    def start(self, runtime: Runtime, now: int) -> None:  # noqa: PLR0912 -- Original service branches plus one closed Portal FD7 branch.
+    def start(self, runtime: Runtime, now: int) -> None:  # noqa: C901, PLR0912 -- Preserve service branches and the explicit Lab job channel.
         if os.geteuid() != 0:
             raise SupervisorError("service launch root required")
         if not hasattr(self, "services") or not hasattr(self, "helper_timeout_ns"):
@@ -3873,6 +4202,13 @@ class Supervisor:
                 self._require_installation(runtime.spec.name, now)
             if barrier_enabled and runtime.spec.name == "brain-helper":
                 child = self._start_helper(*arguments)
+            elif runtime.spec.lab_job_fds is not None:
+                child = _service_child(
+                    *arguments,
+                    runtime.spec.model_io_fds,
+                    track_pidfd=True,
+                    lab_job_fds=runtime.spec.lab_job_fds,
+                )
             else:
                 child = _service_child(
                     *arguments,

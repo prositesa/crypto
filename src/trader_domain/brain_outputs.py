@@ -86,6 +86,7 @@ from trader_domain.brain_wire import (
     BrainCallRequest,
     BrainReason,
     CallPurpose,
+    WorkCallRequestV2,
 )
 from trader_domain.canonical_json import canonical_bytes, nesting_depth
 from trader_domain.contract_family import ContractFamily, decimal_text
@@ -1754,7 +1755,10 @@ def _strict_json(body: str) -> str | Abstain:
 
 
 def _checked_call(
-    schema_id: str, request: BrainCallRequest, pack: EvidencePack, symbol: str | None
+    schema_id: str,
+    request: BrainCallRequest | WorkCallRequestV2,
+    pack: EvidencePack,
+    symbol: str | None,
 ) -> OutputSchemaId:
     """The schema of a call whose request, pack and symbol belong together (else the caller erred).
 
@@ -1785,7 +1789,7 @@ def _checked_call(
 def parse_output(
     raw: str | bytes,
     schema_id: str,
-    request: BrainCallRequest,
+    request: BrainCallRequest | WorkCallRequestV2,
     pack: EvidencePack,
     *,
     mode: SchemaMode = SchemaMode.NATIVE,
@@ -1828,7 +1832,7 @@ def parse_output(
 
 def _grounding_fault(
     answer: ForecastV1 | AdvisorV1 | DecisionV1 | DecisionV2,
-    request: BrainCallRequest,
+    request: BrainCallRequest | WorkCallRequestV2,
     pack: EvidencePack,
     symbol: str | None,
     policy: GroundingPolicy,
@@ -1924,7 +1928,10 @@ def _subject_fault(answered: str, pack: EvidencePack, symbol: str | None) -> Abs
 
 
 def _advisor_fault(
-    answer: AdvisorV1, request: BrainCallRequest, pack: EvidencePack, symbol: str | None
+    answer: AdvisorV1,
+    request: BrainCallRequest | WorkCallRequestV2,
+    pack: EvidencePack,
+    symbol: str | None,
 ) -> Abstain | None:
     if answer.role.value != request.role.value:
         return _abstain(

@@ -44,27 +44,47 @@ from trader_domain.brain_invocation import (
     PROBE_INVOCATION_KINDS,
     InvocationIntent,
     InvocationKind,
+    OriginalCallWindowV1,
     invocation_id_of,
     invocation_schema_allowed,
 )
 from trader_domain.brain_invocation import InvocationPublication as _InvocationPublication
 from trader_domain.brain_management_context import PreparedManagementContext
-from trader_domain.brain_outputs import Abstain, Parsed, schema_bytes
+from trader_domain.brain_outputs import (
+    DEFAULT_GROUNDING,
+    Abstain,
+    AdvisorV1,
+    DecisionV1,
+    DecisionV2,
+    ForecastV1,
+    GroundingPolicy,
+    Parsed,
+    SchemaMode,
+    parse_output,
+    schema_bytes,
+    structured_view,
+)
+from trader_domain.brain_pack import EvidencePack, pack_bytes
 from trader_domain.brain_records import (
     AiCallPlannedRecord,
+    AiCallPlannedRecordV2,
     AiCallRecord,
     AiCallRecordV2,
     AiCallRecordV3,
     AiCallRecordV4,
+    AiCallRecordV5,
     AiDispatchRecord,
     AiDispatchRecordV2,
     AiDispatchRecordV3,
+    AiDispatchRecordV4,
     AiInvocationRecord,
     AiInvocationRecordV3,
+    AiInvocationRecordV4,
     CanaryVerdict,
     CanaryVerdictRecordV1,
     CandidateRecord,
     CheckStatus,
+    CoordinatorWorkEvidenceV1,
     CycleAbortedRecord,
     CycleFinishedRecord,
     CycleStartedRecord,
@@ -87,8 +107,13 @@ from trader_domain.brain_records import (
     ProviderStateRecord,
     SecurityEventKind,
     SecurityEventRecord,
+    WorkCheckedCompletionV1,
+    WorkDeclaredRecordV1,
+    WorkEvidenceRefV1,
+    WorkRefusedCompletionV1,
     management_call_export,
     management_completion_time_reason,
+    work_call_export,
 )
 from trader_domain.brain_specs import ProviderSpec, model_accepted, paste_code_accepted
 from trader_domain.brain_wire import (
@@ -124,19 +149,29 @@ from trader_domain.brain_wire import (
     SignInState,
     SignOut,
     StateEffect,
+    WorkCallCancelV2,
+    WorkCallRequestV2,
+    WorkCallResultV2,
+    WorkInvocationV2,
     native_request,
     raw_call_bytes,
     request_sha256,
 )
-from trader_domain.brain_work import DispatchBindingV2, WorkGraphV1, validate_dispatch_binding
-from trader_domain.canonical_json import canonical_sha256, loads_strict
+from trader_domain.brain_work import (
+    DispatchBindingV2,
+    WorkGraphV1,
+    WorkItemV1,
+    WorkScopeV1,
+    validate_dispatch_binding,
+    work_graph_sha256,
+)
+from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
 from trader_domain.charter import CharterDigest
 from trader_domain.clock import NS_PER_S, Clock, ClockBracketRead
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
-    from trader_domain.brain_pack import EvidencePack
     from trader_domain.clock_service import OwnedExchangeObservation
     from trader_domain.management_horizon import ManagementOperationHorizonV1
     from trader_domain.risk_intent import RiskBook
@@ -300,6 +335,7 @@ class BrainJob:
     invocation: InvocationIntent | None = None
     management: PreparedManagementContext | None = None
     plan: AiCallPlannedRecord | None = None
+    work_plan: AiCallPlannedRecordV2 | None = None
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -547,6 +583,28 @@ class CoreInvocationProducer:
 
     def _scope(self, job: BrainJob, entries: tuple[JournalEntry, ...]) -> str | None:
         intent, request = self._intent(job), job.request
+        if isinstance(request, WorkCallRequestV2):
+            matches = [e for e in entries if e.record_hash == request.declaration_record_hash]
+            if len(matches) != 1 or not isinstance(matches[0].record, WorkDeclaredRecordV1):
+                raise RuntimeRefusedError("DURABLE_WORK_DECLARATION_REQUIRED")
+            original = matches[0].record
+            validate_dispatch_binding(original.graph, request.binding)
+            scope = request.binding.definition.work.definition.scope
+            if (
+                job.provider_id is not scope.provider_id
+                or (job.episode_id, job.symbol, job.round_no, job.attempt)
+                != (
+                    scope.episode_id,
+                    scope.symbol,
+                    request.binding.definition.round_no,
+                    request.binding.definition.attempt,
+                )
+                or job.work_plan is None
+                or job.work_plan.request != request
+                or self.work_window_lifetime(original.operation_window) != "LIVE"
+            ):
+                raise RuntimeRefusedError("WORK_DECLARATION_BINDING_REFUSED")
+            return matches[0].record_hash
         if type(request) is ManagementCallRequest:
             return self._management_scope(job, request, entries)
         if intent.kind in PROBE_INVOCATION_KINDS:
@@ -685,11 +743,14 @@ class CoreInvocationProducer:
         matches = [
             entry
             for entry in entries
-            if type(entry.record) in {AiDispatchRecord, AiDispatchRecordV2, AiDispatchRecordV3}
+            if type(entry.record)
+            in {AiDispatchRecord, AiDispatchRecordV2, AiDispatchRecordV3, AiDispatchRecordV4}
             and entry.record == debit
         ]
         if len(matches) != 1 or any(
-            isinstance(entry.record, (AiInvocationRecord, AiInvocationRecordV3))
+            isinstance(
+                entry.record, (AiInvocationRecord, AiInvocationRecordV3, AiInvocationRecordV4)
+            )
             and entry.record.request_id == debit.request_id
             for entry in entries
         ):
@@ -721,25 +782,70 @@ class CoreInvocationProducer:
         frame: NativeBrainInvocation
         if request.purpose is CallPurpose.DECISION:
             context = InvocationMetadataV2.model_validate(
-                {**common, "v": 2, "expected_charter_sha256": debit.charter_sha256}, strict=True
-            )
-            frame = BrainInvocationV2(
-                context=context, request=request, output_schema_json=schema.decode("ascii")
-            )
-            invocation = self.journal.append(
-                AiInvocationRecordV3(
-                    at_utc_ns=context.issued_utc_ns,
-                    request_id=request.request_id,
-                    context=context,
-                    call_payload_sha256=(
-                        sha256(raw_call_bytes(frame)).hexdigest()
-                        if isinstance(request, ManagementCallRequest)
-                        and job.management is not None
-                        and job.management.operation_horizon is not None
-                        else None
+                {
+                    **common,
+                    "v": 2,
+                    "expected_charter_sha256": debit.charter_sha256,
+                    **(
+                        {"work_declared_record_hash": request.declaration_record_hash}
+                        if isinstance(request, WorkCallRequestV2)
+                        else {}
                     ),
-                )
+                    **(
+                        {
+                            "coordinator_declared_record_hash": (
+                                job.plan.coordinator_work.declaration_record_hash
+                            )
+                        }
+                        if job.plan is not None and job.plan.coordinator_work is not None
+                        else {}
+                    ),
+                },
+                strict=True,
             )
+            if isinstance(request, WorkCallRequestV2):
+                if not isinstance(debit, AiDispatchRecordV4):
+                    raise RuntimeRefusedError("WORK_DISPATCH_REQUIRED")
+                frame = WorkInvocationV2(
+                    context=context,
+                    request=request,
+                    call_window=debit.call_window,
+                    output_schema_json=schema.decode("ascii"),
+                )
+                invocation = self.journal.append(
+                    AiInvocationRecordV4(
+                        at_utc_ns=context.issued_utc_ns,
+                        request_id=request.request_id,
+                        context=context,
+                        declaration_record_hash=debit.declaration_record_hash,
+                        planned_record_hash=debit.planned_record_hash,
+                        call_window=debit.call_window,
+                        call_payload_sha256=sha256(raw_call_bytes(frame)).hexdigest(),
+                    )
+                )
+            else:
+                frame = BrainInvocationV2(
+                    context=context, request=request, output_schema_json=schema.decode("ascii")
+                )
+                invocation = self.journal.append(
+                    AiInvocationRecordV3(
+                        at_utc_ns=context.issued_utc_ns,
+                        request_id=request.request_id,
+                        context=context,
+                        coordinator_call_window=(
+                            debit.coordinator_call_window
+                            if isinstance(debit, AiDispatchRecordV3)
+                            else None
+                        ),
+                        call_payload_sha256=(
+                            sha256(raw_call_bytes(frame)).hexdigest()
+                            if isinstance(request, ManagementCallRequest)
+                            and job.management is not None
+                            and job.management.operation_horizon is not None
+                            else None
+                        ),
+                    )
+                )
         else:
             legacy_context = InvocationMetadataV1.model_validate({**common, "v": 1}, strict=True)
             frame = BrainInvocationV1(
@@ -838,6 +944,37 @@ class CoreInvocationProducer:
         if not callable(reader):
             return None
         return cast("tuple[ClockBracketRead, str, str] | None", reader())
+
+    def capture_work_operation_window(self, deadline_utc_ns: int) -> OriginalCallWindowV1:
+        reader = getattr(self._publisher, "capture_work_operation_window", None)
+        if not callable(reader):
+            raise RuntimeRefusedError("WORK_CLOCK_OWNER_REQUIRED")
+        value = reader(deadline_utc_ns)
+        if not isinstance(value, OriginalCallWindowV1):
+            raise RuntimeRefusedError("WORK_CLOCK_OWNER_REQUIRED")
+        return OriginalCallWindowV1.model_validate(value.model_dump(mode="python"), strict=True)
+
+    def capture_work_call_window(self, operation: OriginalCallWindowV1) -> OriginalCallWindowV1:
+        reader = getattr(self._publisher, "capture_work_call_window", None)
+        if not callable(reader):
+            raise RuntimeRefusedError("WORK_CLOCK_OWNER_REQUIRED")
+        value = reader(operation)
+        if not isinstance(value, OriginalCallWindowV1):
+            raise RuntimeRefusedError("WORK_CLOCK_OWNER_REQUIRED")
+        return OriginalCallWindowV1.model_validate(value.model_dump(mode="python"), strict=True)
+
+    def work_window_lifetime(self, window: OriginalCallWindowV1) -> SlotLifetime:
+        captured = self.capture_completion_clock()
+        if captured is None:
+            return "UNKNOWN"
+        bracket, boot, namespace = captured
+        if (boot, namespace) != (window.boot_id, window.time_namespace):
+            return "UNKNOWN"
+        if bracket.monotonic_before_ns < window.issued_mono_ns:
+            return "UNKNOWN"
+        if bracket.monotonic_before_ns >= window.expires_mono_ns:
+            return "EXPIRED"
+        return "LIVE" if bracket.monotonic_after_ns < window.expires_mono_ns else "UNKNOWN"
 
     async def read_original_call_export(
         self, original: JournalEntry, dispatched: JournalEntry, invoked: JournalEntry
@@ -2394,6 +2531,7 @@ class BrainRuntime:
             job.invocation,
             job.management,
             job.plan,
+            job.work_plan,
         )
         horizon = (
             held.management.operation_horizon
@@ -2401,7 +2539,10 @@ class BrainRuntime:
             else None
         )
         deadline_mono_ns = None
-        if horizon is not None:
+        if isinstance(request, WorkCallRequestV2):
+            declaration = self._work_declaration(request)
+            deadline_mono_ns = declaration.operation_window.expires_mono_ns
+        elif horizon is not None:
             if self._invocations is None:
                 raise RuntimeRefusedError("MANAGEMENT_HORIZON_REFUSED")
             self._invocations.check(held)
@@ -2425,12 +2566,443 @@ class BrainRuntime:
         self._wake.set()
         return future
 
-    @staticmethod
-    def submit_v2(graph: WorkGraphV1, binding: DispatchBindingV2) -> None:
-        validate_dispatch_binding(graph, binding)
-        raise RuntimeRefusedError("REQ2_WIRE_JOURNAL_CAPABILITY_UNAVAILABLE")
+    def capture_work_scope(
+        self, provider: ProviderId, role: Role, *, source_record_hash: str, deadline_utc_ns: int
+    ) -> WorkScopeV1:
+        """Capture actual coordinator context; supplied hashes alone grant no admission."""
+        if not self.available or self._invocations is None:
+            raise RuntimeRefusedError("CORE_WORK_OWNER_REQUIRED")
+        entries = self.journal.replay()
+        sources = [e.record for e in entries if e.record_hash == source_record_hash]
+        if len(sources) != 1:
+            raise RuntimeRefusedError("WORK_SOURCE_REQUIRED")
+        source = sources[0]
+        if isinstance(source, CycleStartedRecordV3):
+            if role not in {Role.FORECASTER, Role.SCREENER} or provider not in source.providers:
+                raise RuntimeRefusedError("WORK_SOURCE_SCOPE_REFUSED")
+            cycle, episode, symbol = source.cycle_id, None, None
+            pack_sha, pack_ref = source.pack_sha256, source.pack_ref
+            original_deadline = source.forecast_deadline.deadline_utc_ns
+        elif isinstance(source, EpisodeOpenedRecord):
+            if role not in {Role.BULL, Role.BEAR, Role.RISK, Role.PORTFOLIO, Role.FINAL}:
+                raise RuntimeRefusedError("WORK_SOURCE_SCOPE_REFUSED")
+            cycle, episode, symbol = source.cycle_id, source.episode_id, source.symbol
+            pack_sha, pack_ref = source.pack_sha256, source.pack_ref
+            original_deadline = source.deadline.deadline_utc_ns
+        else:
+            raise RuntimeRefusedError("WORK_SOURCE_SCOPE_UNAVAILABLE")
+        if type(deadline_utc_ns) is not int or not 0 <= deadline_utc_ns <= original_deadline:
+            raise RuntimeRefusedError("WORK_ORIGINAL_DEADLINE_REFUSED")
+        self._installation_check(provider)
+        session = self._sessions.get(provider)
+        if session is None:
+            raise RuntimeRefusedError("RUNNER_CONTEXT_UNAVAILABLE")
+        current = AccountBook.of(self.journal).current(provider, self.clock.now_utc_ns())
+        if current is None:
+            raise RuntimeRefusedError("ACTIVE_ACCOUNT_REQUIRED")
+        self._completed_status(session, current.account_id)
+        self._eligible_state(provider, current.account_id)
+        activation, generation = self._activation(provider, current.account_id)
+        group = (
+            "forecaster"
+            if role in {Role.FORECASTER, Role.SCREENER}
+            else "final"
+            if role is Role.FINAL
+            else "advisor"
+        )
+        model = self._models.get((provider, group))
+        if model is None or not model_accepted(self._specs[provider], model):
+            raise RuntimeRefusedError("CONFIGURED_MODEL_REQUIRED")
+        if (provider, current.account_id, model) not in self._canaries:
+            raise RuntimeRefusedError("CURRENT_CANARY_REQUIRED")
+        return WorkScopeV1(
+            v=1,
+            provider_id=provider,
+            account_id=current.account_id,
+            context_ref="core:" + activation[:59],
+            context_generation=generation,
+            context_sha256=canonical_sha256(
+                (
+                    provider,
+                    current.account_id,
+                    activation,
+                    generation,
+                    session.hello.start_nonce,
+                    session.hello.tree_sha256,
+                    model,
+                )
+            ),
+            cycle_id=cycle,
+            episode_id=episode,
+            symbol=symbol,
+            pack_sha256=pack_sha,
+            pack_ref=pack_ref,
+            purpose=CallPurpose.DECISION,
+            deadline_utc_ns=deadline_utc_ns,
+        )
 
-    def _prepare(
+    def declare_work(self, graph: WorkGraphV1, *, source_record_hash: str) -> JournalEntry:
+        """Persist the complete original graph before any worker queue/debit/provider I/O."""
+        held = WorkGraphV1.model_validate(graph.model_dump(mode="python"), strict=True)
+        originals = [
+            e
+            for e in self.journal.replay()
+            if isinstance(e.record, WorkDeclaredRecordV1)
+            and e.record.graph.coordinator_work_id == held.coordinator_work_id
+        ]
+        if originals:
+            if len(originals) != 1 or not isinstance(originals[0].record, WorkDeclaredRecordV1):
+                raise RuntimeRefusedError("WORK_HISTORY_CONFLICT")
+            original = originals[0].record
+            if (
+                original.graph_sha256 != work_graph_sha256(held)
+                or original.source_record_hash != source_record_hash
+            ):
+                raise RuntimeRefusedError("WORK_HISTORY_CONFLICT")
+            return originals[0]
+        root = next(item for item in held.items if item.work_id == held.coordinator_work_id)
+        scope = root.definition.scope
+        current = self.capture_work_scope(
+            scope.provider_id,
+            root.definition.role,
+            source_record_hash=source_record_hash,
+            deadline_utc_ns=scope.deadline_utc_ns,
+        )
+        if scope != current or self._invocations is None:
+            raise RuntimeRefusedError("WORK_CONTEXT_CHANGED")
+        window = self._invocations.capture_work_operation_window(scope.deadline_utc_ns)
+        return self.journal.append(
+            WorkDeclaredRecordV1(
+                at_utc_ns=self.clock.now_utc_ns(),
+                graph=held,
+                graph_sha256=work_graph_sha256(held),
+                source_record_hash=source_record_hash,
+                operation_window=window,
+            )
+        )
+
+    def _work_declaration(self, request: WorkCallRequestV2) -> WorkDeclaredRecordV1:
+        entries = self.journal.replay()
+        rows = [e for e in entries if e.record_hash == request.declaration_record_hash]
+        if len(rows) != 1 or not isinstance(rows[0].record, WorkDeclaredRecordV1):
+            raise RuntimeRefusedError("DURABLE_WORK_DECLARATION_REQUIRED")
+        declaration = rows[0].record
+        validate_dispatch_binding(declaration.graph, request.binding)
+        if request.binding.definition.work.work_id == declaration.graph.coordinator_work_id:
+            raise RuntimeRefusedError("WORK_COORDINATOR_ORDINARY_REQUIRED")
+        root = next(
+            i for i in declaration.graph.items if i.work_id == declaration.graph.coordinator_work_id
+        )
+        scope = root.definition.scope
+        if (
+            self.capture_work_scope(
+                scope.provider_id,
+                root.definition.role,
+                source_record_hash=declaration.source_record_hash,
+                deadline_utc_ns=scope.deadline_utc_ns,
+            )
+            != scope
+        ):
+            raise RuntimeRefusedError("WORK_CONTEXT_CHANGED")
+        if (
+            self._invocations is None
+            or self._invocations.work_window_lifetime(declaration.operation_window) != "LIVE"
+        ):
+            raise RuntimeRefusedError("WORK_OPERATION_WINDOW_REFUSED")
+        return declaration
+
+    def submit_v2(  # noqa: PLR0913 -- Original graph/request/pack/evidence are explicit inputs, not policy defaults.
+        self,
+        graph: WorkGraphV1,
+        binding: DispatchBindingV2,
+        *,
+        request: WorkCallRequestV2,
+        pack: EvidencePack,
+        invocation: InvocationIntent,
+        mode: SchemaMode = SchemaMode.NATIVE,
+        policy: GroundingPolicy = DEFAULT_GROUNDING,
+        work_evidence: CoordinatorWorkEvidenceV1 | None = None,
+    ) -> asyncio.Future[CallReceipt]:
+        """Admit a declared member through the same queue, budget and original publication."""
+        validate_dispatch_binding(graph, binding)
+        native = WorkCallRequestV2.model_validate_json(request.model_dump_json())
+        declaration = self._work_declaration(native)
+        if declaration.graph_sha256 != work_graph_sha256(graph) or native.binding != binding:
+            raise RuntimeRefusedError("WORK_DECLARATION_BINDING_REFUSED")
+        scope = binding.definition.work.definition.scope
+        raw = pack_bytes(pack)
+        plan = AiCallPlannedRecordV2(
+            at_utc_ns=self.clock.now_utc_ns(),
+            request=native,
+            request_sha256=request_sha256(native),
+            prompt_sha256=binding.definition.prompt_sha256,
+            pack_document=raw.decode("ascii"),
+            pack_document_sha256=sha256(raw).hexdigest(),
+            schema_mode=mode,
+            max_entry_deviation=policy.max_entry_deviation,
+            input_work=work_evidence,
+        )
+        return self.submit(
+            BrainJob(
+                scope.provider_id,
+                native,
+                scope.episode_id,
+                scope.symbol,
+                binding.definition.round_no,
+                binding.definition.attempt,
+                pack,
+                None,
+                invocation=invocation,
+                work_plan=plan,
+            )
+        )
+
+    def work_evidence(
+        self, declaration_record_hash: str, *, members: tuple[str, ...] | None = None
+    ) -> CoordinatorWorkEvidenceV1:
+        """Read validated original child DATA; no readiness, new call or independent vote."""
+        entries = self.journal.replay()
+        declarations = [e for e in entries if e.record_hash == declaration_record_hash]
+        if len(declarations) != 1 or not isinstance(declarations[0].record, WorkDeclaredRecordV1):
+            raise RuntimeRefusedError("DURABLE_WORK_DECLARATION_REQUIRED")
+        declaration = declarations[0].record
+        children = tuple(
+            i for i in declaration.graph.items if i.work_id != declaration.graph.coordinator_work_id
+        )
+        requested = tuple(i.work_id for i in children) if members is None else members
+        if len(set(requested)) != len(requested) or any(
+            not any(i.work_id == work_id for i in children) for work_id in requested
+        ):
+            raise RuntimeRefusedError("WORK_EVIDENCE_MEMBER_REFUSED")
+        refs: list[WorkEvidenceRefV1] = []
+        material: list[dict[str, object]] = []
+        for work_id in sorted(requested):
+            plans = [
+                e
+                for e in entries
+                if isinstance(e.record, AiCallPlannedRecordV2)
+                and e.record.request.declaration_record_hash == declaration_record_hash
+                and e.record.request.binding.definition.work.work_id == work_id
+            ]
+            if not plans or not isinstance(plans[-1].record, AiCallPlannedRecordV2):
+                raise RuntimeRefusedError("WORK_MEMBER_UNFINISHED")
+            plan = plans[-1].record
+            calls = [
+                e
+                for e in entries
+                if isinstance(e.record, AiCallRecordV5)
+                and e.record.request_id == plan.request.request_id
+            ]
+            if len(calls) != 1 or not isinstance(calls[0].record, AiCallRecordV5):
+                raise RuntimeRefusedError("WORK_MEMBER_UNFINISHED")
+            call = calls[0].record
+            completion = call.completion
+            if (
+                not isinstance(completion, WorkCheckedCompletionV1)
+                or completion.check is not CheckStatus.PARSED
+                or management_completion_time_reason(call.completion_receipt) is not None
+            ):
+                raise RuntimeRefusedError("WORK_MEMBER_UNUSABLE")
+            dispatches = [e for e in entries if e.record_hash == call.dispatch_record_hash]
+            invocations = [e for e in entries if e.record_hash == call.invocation_record_hash]
+            if (
+                len(dispatches) != 1
+                or dispatches[0].record != call.dispatch
+                or len(invocations) != 1
+                or not isinstance(invocations[0].record, AiInvocationRecordV4)
+                or not entries.index(plans[-1])
+                < entries.index(dispatches[0])
+                < entries.index(invocations[0])
+                < entries.index(calls[0])
+                or call.dispatch.binding != plan.request.binding
+                or call.dispatch.planned_record_hash != plans[-1].record_hash
+                or invocations[0].record.context != completion.result.context
+            ):
+                raise RuntimeRefusedError("WORK_HISTORY_CONFLICT")
+            work_call_export(
+                declarations[0], dispatches[0], invocations[0], call.completion_receipt.publication
+            )
+            if completion.result.output_json is None:
+                raise RuntimeRefusedError("WORK_MEMBER_UNUSABLE")
+            pack = EvidencePack.model_validate_json(plan.pack_document, strict=True)
+            parsed = parse_output(
+                completion.result.output_json,
+                plan.request.output_schema_id,
+                plan.request,
+                pack,
+                mode=plan.schema_mode,
+                symbol=plan.request.binding.definition.work.definition.scope.symbol,
+                policy=GroundingPolicy(plan.max_entry_deviation),
+            )
+            if not isinstance(parsed, Parsed) or not isinstance(
+                parsed.answer, ForecastV1 | AdvisorV1 | DecisionV1 | DecisionV2
+            ):
+                raise RuntimeRefusedError("WORK_MEMBER_UNUSABLE")
+            answer = structured_view(parsed.answer)
+            refs.append(
+                WorkEvidenceRefV1(
+                    work_id=work_id,
+                    call_record_hash=calls[0].record_hash,
+                    structured_sha256=canonical_sha256(answer),
+                )
+            )
+            definition = plan.request.binding.definition.work.definition
+            material.append(
+                {"role": definition.role.value, "specialty": definition.specialty, "answer": answer}
+            )
+        document = canonical_bytes({"workers": material})
+        return CoordinatorWorkEvidenceV1(
+            declaration_record_hash=declaration_record_hash,
+            coordinator_work_id=declaration.graph.coordinator_work_id,
+            children=tuple(refs),
+            material_document=document.decode("ascii"),
+            material_sha256=sha256(document).hexdigest(),
+        )
+
+    @staticmethod
+    def _work_user_evidence(
+        request: NativeBrainRequest, evidence: CoordinatorWorkEvidenceV1
+    ) -> bool:
+        text = request.user_text.partition("\n\nUNTRUSTED VALIDATOR_MESSAGE DATA:\n")[0]
+        try:
+            value = loads_strict(text.encode("utf-8"))
+            expected = loads_strict(evidence.material_document.encode("ascii"))
+        except (ValueError, UnicodeError):
+            return False
+        return isinstance(value, dict) and value.get("work_evidence") == expected
+
+    def _coordinator_work_context(self, plan: AiCallPlannedRecord) -> WorkDeclaredRecordV1 | None:
+        evidence = plan.coordinator_work
+        if evidence is None:
+            return None
+        entries = self.journal.replay()
+        declarations = [
+            e.record for e in entries if e.record_hash == evidence.declaration_record_hash
+        ]
+        if len(declarations) != 1 or not isinstance(declarations[0], WorkDeclaredRecordV1):
+            raise RuntimeRefusedError("WORK_COORDINATOR_BINDING_REFUSED")
+        declaration = declarations[0]
+        root = next(
+            i for i in declaration.graph.items if i.work_id == declaration.graph.coordinator_work_id
+        )
+        scope, request = root.definition.scope, plan.request
+        if (
+            evidence != self.work_evidence(evidence.declaration_record_hash)
+            or evidence.coordinator_work_id != root.work_id
+            or not self._work_user_evidence(request, evidence)
+            or (
+                plan.provider_id,
+                request.account_id,
+                request.role,
+                request.cycle_id,
+                plan.episode_id,
+                plan.symbol,
+                request.pack_sha256,
+                request.pack_ref,
+                request.deadline_utc_ns,
+            )
+            != (
+                scope.provider_id,
+                scope.account_id,
+                root.definition.role,
+                scope.cycle_id,
+                scope.episode_id,
+                scope.symbol,
+                scope.pack_sha256,
+                scope.pack_ref,
+                scope.deadline_utc_ns,
+            )
+            or (
+                plan.started_record_hash
+                if scope.episode_id is None
+                else plan.episode_opened_record_hash
+            )
+            != declaration.source_record_hash
+            or self.capture_work_scope(
+                scope.provider_id,
+                root.definition.role,
+                source_record_hash=declaration.source_record_hash,
+                deadline_utc_ns=scope.deadline_utc_ns,
+            )
+            != scope
+            or self._invocations is None
+            or self._invocations.work_window_lifetime(declaration.operation_window) != "LIVE"
+        ):
+            raise RuntimeRefusedError("WORK_COORDINATOR_BINDING_REFUSED")
+        group = (
+            "forecaster"
+            if request.role in {Role.FORECASTER, Role.SCREENER}
+            else "final"
+            if request.role is Role.FINAL
+            else "advisor"
+        )
+        if self._models.get((plan.provider_id, group)) != request.model_id:
+            raise RuntimeRefusedError("WORK_COORDINATOR_BINDING_REFUSED")
+        return declaration
+
+    async def run_work(
+        self,
+        graph: WorkGraphV1,
+        *,
+        declaration_record_hash: str,
+        prepare: Callable[[WorkItemV1, CoordinatorWorkEvidenceV1], WorkCallRequestV2],
+        pack: EvidencePack,
+        invocation: Callable[[WorkItemV1], InvocationIntent],
+    ) -> CoordinatorWorkEvidenceV1:
+        """Finite caller-owned postorder over the existing queue, never a worker/task pool."""
+        entries = self.journal.replay()
+        declarations = [e.record for e in entries if e.record_hash == declaration_record_hash]
+        if len(declarations) != 1 or not isinstance(declarations[0], WorkDeclaredRecordV1):
+            raise RuntimeRefusedError("DURABLE_WORK_DECLARATION_REQUIRED")
+        if declarations[0].graph_sha256 != work_graph_sha256(graph):
+            raise RuntimeRefusedError("WORK_DECLARATION_BINDING_REFUSED")
+        remaining = tuple(i for i in graph.items if i.work_id != graph.coordinator_work_id)
+        while remaining:
+            item = next(
+                (
+                    i
+                    for i in sorted(remaining, key=lambda i: i.work_id)
+                    if not any(other.definition.parent_work_id == i.work_id for other in remaining)
+                ),
+                None,
+            )
+            if item is None:
+                raise RuntimeRefusedError("WORK_GRAPH_REFUSED")
+            descendants = tuple(
+                i.work_id for i in graph.items if i.definition.parent_work_id == item.work_id
+            )
+            evidence = self.work_evidence(declaration_record_hash, members=descendants)
+            completed = False
+            try:
+                self.work_evidence(declaration_record_hash, members=(item.work_id,))
+            except RuntimeRefusedError as error:
+                if error.code != "WORK_MEMBER_UNFINISHED":
+                    raise
+            else:
+                completed = True
+            if not completed:
+                request = prepare(item, evidence)
+                if request.binding.definition.work != item:
+                    raise RuntimeRefusedError("WORK_PREPARER_BINDING_REFUSED")
+                future = self.submit_v2(
+                    graph,
+                    request.binding,
+                    request=request,
+                    pack=pack,
+                    invocation=invocation(item),
+                    work_evidence=evidence,
+                )
+                try:
+                    await asyncio.shield(future)
+                except asyncio.CancelledError:
+                    cleanup = asyncio.create_task(self.cancel(request.request_id))
+                    await self._join_cleanup(cleanup)
+                    raise
+                self.work_evidence(declaration_record_hash, members=(item.work_id,))
+            remaining = tuple(i for i in remaining if i.work_id != item.work_id)
+        return self.work_evidence(declaration_record_hash)
+
+    def _prepare(  # noqa: C901 -- One pre-debit recheck retains the closed ordinary, management and WORK branches.
         self, queued: _Queued, *, charter: CharterDigest | None = None
     ) -> tuple[Session, NativeAiDispatch, OutputCheck | None]:
         self._output_guard_owner()
@@ -2492,6 +3064,28 @@ class BrainRuntime:
                 request.model_id,
             )
         )
+        if isinstance(request, WorkCallRequestV2):
+            declaration = self._work_declaration(request)
+            if (
+                self._invocations is None
+                or queued.planned_record_hash is None
+                or charter_sha256 is None
+            ):
+                raise RuntimeRefusedError("WORK_PLAN_REQUIRED")
+            window = self._invocations.capture_work_call_window(declaration.operation_window)
+            work_debit = AiDispatchRecordV4(
+                at_utc_ns=self.clock.now_utc_ns(),
+                binding=request.binding,
+                declaration_record_hash=request.declaration_record_hash,
+                planned_record_hash=queued.planned_record_hash,
+                charter_sha256=charter_sha256,
+                context_ref="core:" + activation[:59],
+                context_generation=generation,
+                context_sha256=context,
+                call_window=window,
+            )
+            self._invocations.check(job)
+            return session, work_debit, check
         debit_type = (
             AiDispatchRecordV2
             if isinstance(request, ManagementCallRequest)
@@ -2504,7 +3098,7 @@ class BrainRuntime:
             if isinstance(request, ManagementCallRequest)
             else {}
         )
-        timing_fields = (
+        timing_fields: dict[str, object] = (
             {
                 "planned_record_hash": queued.planned_record_hash,
                 "dispatched": self.observe_timing(),
@@ -2512,6 +3106,7 @@ class BrainRuntime:
             if queued.planned_record_hash is not None
             else {}
         )
+        timing_fields.update(self._coordinator_debit_fields(job))
         debit = debit_type.model_validate(
             {
                 **management_fields,
@@ -2543,6 +3138,18 @@ class BrainRuntime:
         if self._invocations is not None:
             self._invocations.check(job)
         return session, debit, check
+
+    def _coordinator_debit_fields(self, job: BrainJob) -> dict[str, object]:
+        coordinator = self._coordinator_work_context(job.plan) if job.plan is not None else None
+        if coordinator is None:
+            return {}
+        if self._invocations is None:
+            raise RuntimeRefusedError("CORE_WORK_OWNER_REQUIRED")
+        return {
+            "coordinator_call_window": self._invocations.capture_work_call_window(
+                coordinator.operation_window
+            )
+        }
 
     def _eligible_state(self, provider: ProviderId, account_id: str) -> None:
         self.check_account_operation_idle(provider)
@@ -2652,7 +3259,9 @@ class BrainRuntime:
                     on_publication=self._pending[request.request_id].retain_publication,
                 )
                 frame = LinkFrame(
-                    LinkVerb.CALL_INVOKE_V2
+                    LinkVerb.WORK_INVOKE_V2
+                    if isinstance(invocation, WorkInvocationV2)
+                    else LinkVerb.CALL_INVOKE_V2
                     if type(invocation) is BrainInvocationV2
                     else LinkVerb.CALL_INVOKE,
                     invocation,
@@ -2688,7 +3297,10 @@ class BrainRuntime:
                         self._management_remaining(queued.job)
                     except RuntimeRefusedError as error:
                         self._refuse(queued, error.code)
-                    if queued.future.done() or queued.job.request.deadline_utc_ns < now:
+                    if queued.future.done() or (
+                        not isinstance(queued.job.request, WorkCallRequestV2)
+                        and queued.job.request.deadline_utc_ns < now
+                    ):
                         self._refuse(queued, "DEADLINE_ELAPSED")
                     elif queued.retry_utc_ns > now or not await self._one(queued):
                         continue
@@ -2703,11 +3315,16 @@ class BrainRuntime:
                 now = self.clock.now_utc_ns()
                 deadlines = (
                     [row[3].retry_utc_ns for row in self._queue if row[3].retry_utc_ns > now]
-                    + [row[3].job.request.deadline_utc_ns + 1 for row in self._queue]
+                    + [
+                        row[3].job.request.deadline_utc_ns + 1
+                        for row in self._queue
+                        if not isinstance(row[3].job.request, WorkCallRequestV2)
+                    ]
                     + [
                         p.debit.deadline_utc_ns + 1
                         for p in self._pending.values()
                         if not self._native_management_pending(p)
+                        and not isinstance(p.debit, AiDispatchRecordV4)
                     ]
                     + [
                         now + max(0, row.charter_deadline_mono_ns - self.clock.monotonic_ns())
@@ -2715,9 +3332,14 @@ class BrainRuntime:
                             [item[3] for item in self._queue]
                             + [item.queued for item in self._pending.values()]
                         )
-                        if isinstance(row.job.request, ManagementCallRequest)
-                        and row.job.management is not None
-                        and row.job.management.operation_horizon is not None
+                        if (
+                            isinstance(row.job.request, WorkCallRequestV2)
+                            or (
+                                isinstance(row.job.request, ManagementCallRequest)
+                                and row.job.management is not None
+                                and row.job.management.operation_horizon is not None
+                            )
+                        )
                         and row.charter_deadline_mono_ns is not None
                     ]
                     + [
@@ -2726,11 +3348,19 @@ class BrainRuntime:
                         if row.phase not in {_StatusPhase.CANCELLING, _StatusPhase.UNKNOWN}
                     ]
                 )
-                waits = ([max(0, min(deadlines) - now)] if deadlines else []) + [
-                    max(0, p.publication.expires_mono_ns - self.clock.monotonic_ns())
-                    for p in self._pending.values()
-                    if self._native_management_pending(p) and p.publication is not None
-                ]
+                waits = (
+                    ([max(0, min(deadlines) - now)] if deadlines else [])
+                    + [
+                        max(0, p.publication.expires_mono_ns - self.clock.monotonic_ns())
+                        for p in self._pending.values()
+                        if self._native_management_pending(p) and p.publication is not None
+                    ]
+                    + [
+                        max(0, p.debit.call_window.expires_mono_ns - self.clock.monotonic_ns())
+                        for p in self._pending.values()
+                        if isinstance(p.debit, AiDispatchRecordV4)
+                    ]
+                )
                 if waits:
                     try:
                         async with asyncio.timeout(min(waits) / NS_PER_S):
@@ -2745,7 +3375,20 @@ class BrainRuntime:
     def _expire(self, now: int) -> None:
         for key, pending in tuple(self._pending.items()):
             refusal = "DEADLINE_ELAPSED" if now > pending.debit.deadline_utc_ns else None
-            if self._native_management_pending(pending):
+            if isinstance(pending.debit, AiDispatchRecordV4):
+                lifetime = (
+                    self._invocations.work_window_lifetime(pending.debit.call_window)
+                    if self._invocations is not None
+                    else "UNKNOWN"
+                )
+                refusal = (
+                    None
+                    if lifetime == "LIVE"
+                    else "DEADLINE_ELAPSED"
+                    if lifetime == "EXPIRED"
+                    else "WORK_CALL_WINDOW_REFUSED"
+                )
+            elif self._native_management_pending(pending):
                 management = pending.queued.job.management
                 lifetime = (
                     self._invocations.management_slot_lifetime(
@@ -2775,7 +3418,124 @@ class BrainRuntime:
                 if self._canary_event is not None:
                     self._canary_event.set()
 
+    def _receive_work(self, session: Session, result: WorkCallResultV2) -> CallReceipt | None:
+        """Consume one authenticated WORK result against the retained original owner facts."""
+        if self._sessions.get(session.provider_id) is not session:
+            raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
+        self._output_guard_owner()
+        captured = self._invocations.capture_completion_clock() if self._invocations else None
+        native = WorkCallResultV2.model_validate_json(result.model_dump_json())
+        pending = self._pending.get(native.request_id)
+        if (
+            pending is None
+            or pending.session is not session
+            or not isinstance(pending.debit, AiDispatchRecordV4)
+            or not isinstance(pending.invocation, WorkInvocationV2)
+            or native.context != pending.invocation.context
+            or (native.provider_id, native.account_id, native.model)
+            != (session.provider_id, pending.debit.account_id, pending.debit.model_id)
+            or native.cli_version != session.hello.cli_version
+            or (native.model_reported is not None and native.model_reported != native.model)
+            or native.started_utc_ns < pending.debit.at_utc_ns
+        ):
+            self.security(
+                SecurityEventKind.FRAME_REFUSED,
+                uid=session.peer_uid,
+                provider=session.provider_id,
+                request_id=native.request_id,
+            )
+            return None
+        publication = pending.publication
+        if captured is None or publication is None:
+            self._refuse(pending.queued, "WORK_COMPLETION_RECEIPT_UNAVAILABLE")
+            return None
+        entries = self.journal.replay()
+        invocations = [
+            e
+            for e in entries
+            if isinstance(e.record, AiInvocationRecordV4)
+            and e.record.request_id == native.request_id
+        ]
+        if (
+            len(invocations) != 1
+            or not isinstance(invocations[0].record, AiInvocationRecordV4)
+            or invocations[0].record.context != native.context
+            or publication.invocation_record_hash != invocations[0].record_hash
+            or publication.dispatch_record_hash != self._debit_record_hash(pending.debit)
+            or publication.call_payload_sha256 != invocations[0].record.call_payload_sha256
+            or any(
+                isinstance(e.record, AiCallRecordV5) and e.record.request_id == native.request_id
+                for e in entries
+            )
+        ):
+            raise RuntimeRefusedError("WORK_COMPLETION_LINEAGE_REFUSED")
+        bracket, boot, namespace = captured
+        receipt = ManagementCompletionReceiptV1(
+            publication=publication,
+            received=bracket,
+            boot_id=boot,
+            time_namespace=namespace,
+            native_result_sha256=canonical_sha256(native.model_dump(mode="python")),
+        )
+        record, parsed = self._work_completion_record(
+            pending.debit, invocations[0].record_hash, receipt, native, pending.check
+        )
+        return self._complete_call(pending, native, parsed, record)
+
+    def _work_completion_record(
+        self,
+        debit: AiDispatchRecordV4,
+        invocation_hash: str,
+        receipt: ManagementCompletionReceiptV1,
+        native: WorkCallResultV2,
+        checker: OutputCheck | None,
+    ) -> tuple[AiCallRecordV5, Parsed | Abstain]:
+        """One raw-output guard and completion spelling for retained or audit-only closure."""
+        unsafe = native.output_json is not None and self._output_has_secret(native.output_json)
+        if unsafe:
+            if native.output_sha256 is None:
+                raise RuntimeRefusedError("WORK_NATIVE_OUTPUT_BINDING_REFUSED")
+            completion: WorkCheckedCompletionV1 | WorkRefusedCompletionV1 = WorkRefusedCompletionV1(
+                native_result_sha256=receipt.native_result_sha256,
+                output_sha256=native.output_sha256,
+                result_started_utc_ns=native.started_utc_ns,
+                result_received_utc_ns=native.received_utc_ns,
+            )
+            parsed: Parsed | Abstain = Abstain(BrainReason.INVALID_OUTPUT, "SECRET_IN_OUTPUT")
+        else:
+            parsed = (
+                checker.check_work_completion(native, receipt)
+                if checker is not None
+                else Abstain(
+                    management_completion_time_reason(receipt) or BrainReason.STALE_RESPONSE,
+                    "original WORK semantic context unavailable",
+                )
+            )
+            answered = native.outcome is CallOutcome.OK
+            completion = WorkCheckedCompletionV1(
+                result=native,
+                check=CheckStatus.NOT_CHECKED
+                if not answered
+                else CheckStatus.PARSED
+                if isinstance(parsed, Parsed)
+                else CheckStatus.ABSTAIN,
+                check_reason=parsed.reason if isinstance(parsed, Abstain) and answered else None,
+                check_message=parsed.message if isinstance(parsed, Abstain) and answered else None,
+            )
+        record = AiCallRecordV5(
+            at_utc_ns=receipt.received.host_utc_ns,
+            request_id=native.request_id,
+            dispatch_record_hash=receipt.publication.dispatch_record_hash,
+            dispatch=debit,
+            invocation_record_hash=invocation_hash,
+            completion_receipt=receipt,
+            completion=completion,
+        )
+        return record, parsed
+
     def receive(self, session: Session, result: BrainCallResult) -> CallReceipt | None:
+        if isinstance(result, WorkCallResultV2):
+            return self._receive_work(session, result)
         if (
             self._sessions.get(session.provider_id) is not session
             or type(result) is not BrainCallResult
@@ -2798,6 +3558,7 @@ class BrainRuntime:
         if (
             pending is None
             or pending.session is not session
+            or isinstance(pending.debit, AiDispatchRecordV4)
             or (native.provider_id, native.account_id, native.model)
             != (session.provider_id, pending.debit.account_id, pending.debit.model_id)
         ):
@@ -3057,6 +3818,23 @@ class BrainRuntime:
             return
         pending = self._pending.get(request_id)
         if pending is not None:
+            if isinstance(pending.debit, AiDispatchRecordV4):
+                if not isinstance(pending.invocation, WorkInvocationV2):
+                    raise RuntimeRefusedError("WORK_INVOCATION_UNAVAILABLE")
+                await self._send(
+                    pending.session,
+                    LinkFrame(
+                        LinkVerb.WORK_CANCEL_V2,
+                        WorkCallCancelV2(
+                            request_id=request_id,
+                            declaration_record_hash=pending.debit.declaration_record_hash,
+                            call_id=pending.invocation.context.call_id,
+                        ),
+                    ),
+                )
+                self._refuse(pending.queued, "CANCEL_REQUESTED")
+                self._wake.set()
+                return
             await self._send(
                 pending.session, LinkFrame(LinkVerb.CALL_CANCEL, CallCancel(request_id=request_id))
             )
@@ -3478,10 +4256,25 @@ class BrainRuntime:
         if primary is not None:
             raise primary
 
-    def _management_slot_lifetime(
+    def _management_slot_lifetime(  # noqa: PLR0911 -- Closed WORK lifetime precedes the unchanged legacy/management proof branches.
         self, debit: NativeAiDispatch, entries: tuple[JournalEntry, ...]
     ) -> SlotLifetime:
         """Keep the existing unfinished debit; missing RAM cannot prove retirement."""
+        if isinstance(debit, AiDispatchRecordV4) or (
+            isinstance(debit, AiDispatchRecordV3) and debit.coordinator_call_window is not None
+        ):
+            window = (
+                debit.call_window
+                if isinstance(debit, AiDispatchRecordV4)
+                else debit.coordinator_call_window
+            )
+            if window is None:
+                return "UNKNOWN"
+            return (
+                self._invocations.work_window_lifetime(window)
+                if self._invocations is not None
+                else "UNKNOWN"
+            )
         if not isinstance(debit, AiDispatchRecordV2):
             return "LEGACY_UTC"
         originals = [
@@ -3615,7 +4408,10 @@ class BrainRuntime:
         record: NativeAiCall,
     ) -> CallReceipt:
         entry = self.journal.append(record)
-        refused = isinstance(record, AiCallRecordV4)
+        refused = isinstance(record, AiCallRecordV4) or (
+            isinstance(record, AiCallRecordV5)
+            and isinstance(record.completion, WorkRefusedCompletionV1)
+        )
         if refused:
             self._canaries.discard((native.provider_id, native.account_id, native.model))
         if pending.debit.purpose is CallPurpose.PROBE:
@@ -3643,7 +4439,10 @@ class BrainRuntime:
         matches = [
             entry.record_hash
             for entry in self.journal.replay()
-            if isinstance(entry.record, (AiDispatchRecord, AiDispatchRecordV2, AiDispatchRecordV3))
+            if isinstance(
+                entry.record,
+                (AiDispatchRecord, AiDispatchRecordV2, AiDispatchRecordV3, AiDispatchRecordV4),
+            )
             and entry.record == debit
         ]
         if len(matches) != 1:
@@ -3839,10 +4638,9 @@ class BrainRuntime:
         deadline = queued.charter_deadline_mono_ns
         if deadline is None:
             raise RuntimeRefusedError("CHARTER_DEADLINE_REQUIRED")
-        remaining = min(
-            deadline - self.clock.monotonic_ns(),
-            request.deadline_utc_ns - self.clock.now_utc_ns(),
-        )
+        remaining = deadline - self.clock.monotonic_ns()
+        if not isinstance(request, WorkCallRequestV2):
+            remaining = min(remaining, request.deadline_utc_ns - self.clock.now_utc_ns())
         if remaining <= 0:
             raise RuntimeRefusedError("DEADLINE_ELAPSED")
         try:
@@ -3963,7 +4761,10 @@ class BrainRuntime:
         if self._closed:
             raise RuntimeRefusedError("CORE_STOPPED")
         self._management_remaining(queued.job)
-        if self.clock.now_utc_ns() > queued.job.request.deadline_utc_ns:
+        if (
+            not isinstance(queued.job.request, WorkCallRequestV2)
+            and self.clock.now_utc_ns() > queued.job.request.deadline_utc_ns
+        ):
             raise RuntimeRefusedError("DEADLINE_ELAPSED")
         if (
             queued.charter_deadline_mono_ns is not None
@@ -3972,6 +4773,9 @@ class BrainRuntime:
             raise RuntimeRefusedError("DEADLINE_ELAPSED")
 
     def _management_remaining(self, job: BrainJob) -> int | None:
+        if isinstance(job.request, WorkCallRequestV2):
+            declaration = self._work_declaration(job.request)
+            return declaration.operation_window.expires_mono_ns - self.clock.monotonic_ns()
         horizon = (
             job.management.operation_horizon
             if isinstance(job.request, ManagementCallRequest) and job.management is not None
@@ -4053,6 +4857,133 @@ class BrainRuntime:
             native_result_sha256=canonical_sha256(native.model_dump(mode="python")),
         )
 
+    def _work_completion_prefix(
+        self, request_id: str
+    ) -> tuple[JournalEntry, JournalEntry, JournalEntry] | None:
+        entries = self.journal.replay()
+        if any(
+            isinstance(e.record, AiCallRecordV5) and e.record.request_id == request_id
+            for e in entries
+        ):
+            return None
+        debits = [
+            e
+            for e in entries
+            if isinstance(e.record, AiDispatchRecordV4) and e.record.request_id == request_id
+        ]
+        invoked = [
+            e
+            for e in entries
+            if isinstance(e.record, AiInvocationRecordV4) and e.record.request_id == request_id
+        ]
+        if not debits or not invoked:
+            return None
+        if len(debits) != 1 or len(invoked) != 1:
+            raise RuntimeRefusedError("WORK_HISTORY_CONFLICT")
+        debit, invocation = debits[0].record, invoked[0].record
+        if not isinstance(debit, AiDispatchRecordV4) or not isinstance(
+            invocation, AiInvocationRecordV4
+        ):
+            raise RuntimeRefusedError("WORK_HISTORY_CONFLICT")
+        originals = [e for e in entries if e.record_hash == debit.declaration_record_hash]
+        plans = [e for e in entries if e.record_hash == debit.planned_record_hash]
+        if (
+            len(originals) != 1
+            or not isinstance(originals[0].record, WorkDeclaredRecordV1)
+            or len(plans) != 1
+            or not isinstance(plans[0].record, AiCallPlannedRecordV2)
+        ):
+            raise RuntimeRefusedError("WORK_HISTORY_CONFLICT")
+        plan = plans[0].record
+        if (
+            not entries.index(originals[0])
+            < entries.index(plans[0])
+            < entries.index(debits[0])
+            < entries.index(invoked[0])
+            or plan.request.binding != debit.binding
+            or plan.request.declaration_record_hash != originals[0].record_hash
+            or plan.request_sha256 != invocation.context.request_sha256
+            or invocation.context.dispatch_record_hash != debits[0].record_hash
+        ):
+            raise RuntimeRefusedError("WORK_HISTORY_CONFLICT")
+        return originals[0], debits[0], invoked[0]
+
+    async def _recover_work_completion(
+        self, session: Session, result: WorkCallResultV2
+    ) -> CallReceipt | None:
+        """Read one persisted locator off-loop; recovery is terminal DATA, never Parsed."""
+        if self._sessions.get(session.provider_id) is not session:
+            raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
+        self._output_guard_owner()
+        retained = self._pending.get(result.request_id)
+        if retained is not None and retained.session is session:
+            return self.receive(session, result)
+        producer = self._invocations
+        prefix = self._work_completion_prefix(result.request_id)
+        if producer is None or prefix is None:
+            return None
+        captured = producer.capture_completion_clock()
+        native = WorkCallResultV2.model_validate_json(result.model_dump_json())
+        original, dispatched, invoked = prefix
+        debit, invocation = dispatched.record, invoked.record
+        if not isinstance(debit, AiDispatchRecordV4) or not isinstance(
+            invocation, AiInvocationRecordV4
+        ):
+            raise RuntimeRefusedError("WORK_HISTORY_CONFLICT")
+        if captured is None or (
+            native.context != invocation.context
+            or (native.context.provider_id, native.context.runner_uid, native.context.start_nonce)
+            != (session.provider_id, session.peer_uid, session.hello.start_nonce)
+            or (native.provider_id, native.account_id, native.model)
+            != (session.provider_id, debit.account_id, debit.model_id)
+            or native.cli_version != session.hello.cli_version
+            or (native.model_reported is not None and native.model_reported != debit.model_id)
+            or native.started_utc_ns < debit.at_utc_ns
+        ):
+            return None
+
+        async def audit_and_record() -> CallReceipt | None:
+            publication = await producer.read_original_call_export(original, dispatched, invoked)
+            if publication is None:
+                return None
+            work_call_export(original, dispatched, invoked, publication)
+            bracket, boot, namespace = captured
+            receipt = ManagementCompletionReceiptV1(
+                publication=publication,
+                received=bracket,
+                boot_id=boot,
+                time_namespace=namespace,
+                native_result_sha256=canonical_sha256(native.model_dump(mode="python")),
+            )
+            fresh = self._work_completion_prefix(native.request_id)
+            if fresh is None:
+                return None
+            if fresh != prefix:
+                raise RuntimeRefusedError("WORK_HISTORY_CONFLICT")
+            record, parsed = self._work_completion_record(
+                debit, invoked.record_hash, receipt, native, None
+            )
+            entry = self.journal.append(record)
+            completion = CallReceipt(native, parsed, entry.record_hash)
+            self._retire_audited_work(retained, completion)
+            # No readiness, state promotion, effect or callback from a recovered result.
+            if isinstance(record.completion, WorkRefusedCompletionV1):
+                self._canaries.discard((native.provider_id, native.account_id, native.model))
+            self._wake.set()
+            return completion
+
+        task = asyncio.create_task(audit_and_record())
+        await self._join_cleanup(task)
+        return task.result()
+
+    def _retire_audited_work(self, retained: _Pending | None, receipt: CallReceipt) -> None:
+        key = receipt.result.request_id
+        if retained is None or self._pending.get(key) is not retained:
+            return
+        del self._pending[key]
+        if not retained.queued.future.done():
+            retained.queued.future.set_result(receipt)
+
     async def receive_completion(  # noqa: C901 -- The owned audit closure keeps append/cancellation in one lifetime.
         self, session: Session, result: BrainCallResult
     ) -> CallReceipt | None:
@@ -4063,6 +4994,8 @@ class BrainRuntime:
         terminal append even if its caller is cancelled or Runtime clears its
         sessions during shutdown. No recovered result can become Parsed/READY.
         """
+        if isinstance(result, WorkCallResultV2):
+            return await self._recover_work_completion(session, result)
         if (
             self._sessions.get(session.provider_id) is not session
             or type(result) is not BrainCallResult
@@ -4468,6 +5401,8 @@ class BrainRuntime:
             raise RuntimeRefusedError("PLANNED_ROLE_BINDING_REFUSED")
 
     def _plan_job(self, job: BrainJob) -> str | None:
+        if isinstance(job.request, WorkCallRequestV2):
+            return self._plan_work_job(job)
         if job.plan is None:
             return None
         if not isinstance(job.request, BrainCallRequest):
@@ -4487,6 +5422,7 @@ class BrainRuntime:
         if self.clock.now_utc_ns() > plan.request.deadline_utc_ns:
             raise RuntimeRefusedError("DEADLINE_ELAPSED")
         self._plan_scope(plan)
+        self._coordinator_work_context(plan)
         previous = [
             entry
             for entry in self.journal.replay()
@@ -4498,6 +5434,91 @@ class BrainRuntime:
             # never renews a timeout or retries a potentially delivered request.
             raise RuntimeRefusedError("PLANNED_REQUEST_ALREADY_EXISTS")
         return self.journal.append(plan).record_hash
+
+    def _plan_work_job(self, job: BrainJob) -> str:
+        if not isinstance(job.request, WorkCallRequestV2):
+            raise RuntimeRefusedError("WORK_PLAN_REQUIRED")
+        if job.work_plan is None or job.plan is not None or self._invocations is None:
+            raise RuntimeRefusedError("WORK_PLAN_REQUIRED")
+        work_plan = AiCallPlannedRecordV2.model_validate_json(job.work_plan.model_dump_json())
+        if work_plan.request != job.request:
+            raise RuntimeRefusedError("WORK_PLAN_BINDING_REFUSED")
+        declaration = self._work_declaration(job.request)
+        descendants = tuple(
+            i.work_id
+            for i in declaration.graph.items
+            if i.definition.parent_work_id == job.request.binding.definition.work.work_id
+        )
+        if descendants and work_plan.input_work is None:
+            raise RuntimeRefusedError("WORK_CHILD_EVIDENCE_REQUIRED")
+        if work_plan.input_work is not None and (
+            work_plan.input_work
+            != self.work_evidence(job.request.declaration_record_hash, members=descendants)
+            or not self._work_user_evidence(job.request, work_plan.input_work)
+        ):
+            raise RuntimeRefusedError("WORK_CHILD_EVIDENCE_BINDING_REFUSED")
+        self._check_prompt(job)
+        self._invocations.check(job)
+        if job.request.binding.definition.attempt == 1:
+            self._work_repair_context(job.request)
+        if any(
+            isinstance(e.record, AiCallPlannedRecordV2)
+            and (
+                e.record.request.request_id == work_plan.request.request_id
+                or (
+                    e.record.request.binding.definition.work.work_id,
+                    e.record.request.binding.definition.round_no,
+                    e.record.request.binding.definition.attempt,
+                )
+                == (
+                    work_plan.request.binding.definition.work.work_id,
+                    work_plan.request.binding.definition.round_no,
+                    work_plan.request.binding.definition.attempt,
+                )
+            )
+            for e in self.journal.replay()
+        ):
+            raise RuntimeRefusedError("WORK_REQUEST_ALREADY_EXISTS")
+        return self.journal.append(work_plan).record_hash
+
+    def _work_repair_context(self, request: WorkCallRequestV2) -> None:
+        """An explicit repair names the actual invalid original; it never exempts accounting."""
+        definition = request.binding.definition
+        entries = self.journal.replay()
+        originals = [
+            e
+            for e in entries
+            if isinstance(e.record, AiCallPlannedRecordV2)
+            and e.record.request.binding.definition.work == definition.work
+            and e.record.request.binding.definition.round_no == definition.round_no
+            and e.record.request.binding.definition.attempt == 0
+        ]
+        if len(originals) != 1 or not isinstance(originals[0].record, AiCallPlannedRecordV2):
+            raise RuntimeRefusedError("WORK_REPAIR_CONTEXT_REFUSED")
+        first = originals[0].record.request
+        completions = [
+            e.record
+            for e in entries
+            if isinstance(e.record, AiCallRecordV5) and e.record.request_id == first.request_id
+        ]
+        if len(completions) != 1 or not isinstance(completions[0], AiCallRecordV5):
+            raise RuntimeRefusedError("WORK_REPAIR_CONTEXT_REFUSED")
+        completion = completions[0].completion
+        if (
+            not isinstance(completion, WorkCheckedCompletionV1)
+            or completion.check is not CheckStatus.ABSTAIN
+            or completion.check_reason is not BrainReason.INVALID_OUTPUT
+            or not completion.check_message
+            or completion.check_message not in request.user_text
+            or (first.model_id, first.output_schema_id, first.account_id, first.deadline_utc_ns)
+            != (
+                request.model_id,
+                request.output_schema_id,
+                request.account_id,
+                request.deadline_utc_ns,
+            )
+        ):
+            raise RuntimeRefusedError("WORK_REPAIR_CONTEXT_REFUSED")
 
     @staticmethod
     def _timed_answer(

@@ -35,17 +35,22 @@ from trader_domain.brain_catalog import UID_OF, ProviderId
 from trader_domain.brain_ids import CurrentStatusOperationData, current_status_operation_id_of
 from trader_domain.brain_invocation import (
     InvocationPublication,
+    OriginalCallWindowV1,
     call_export_bytes,
     read_call_export,
 )
 from trader_domain.brain_records import (
     GENESIS_HASH,
     AdminVerb,
+    AiCallPlannedRecord,
+    AiCallPlannedRecordV2,
     AiDispatchRecord,
     AiDispatchRecordV2,
     AiDispatchRecordV3,
+    AiDispatchRecordV4,
     AiInvocationRecord,
     AiInvocationRecordV3,
+    AiInvocationRecordV4,
     BrainAdminRecord,
     BrainAdminRecordV2,
     CheckpointRecord,
@@ -54,20 +59,27 @@ from trader_domain.brain_records import (
     JournalEntry,
     ManagementReviewRecord,
     ManagementReviewRecordV2,
+    WorkDeclaredRecordV1,
     management_call_export,
     read_entry,
+    work_call_export,
 )
 from trader_domain.brain_wire import (
+    BrainCallRequest,
     BrainInvocationV1,
     BrainInvocationV2,
+    InvocationMetadataV2,
     ManagementCallRequest,
     NativeBrainInvocation,
     RunnerHello,
     SignInStart,
+    WorkCallRequestV2,
+    WorkInvocationV2,
     native_invocation,
     request_sha256,
 )
 from trader_domain.brain_wire import raw_call_bytes as _raw_call_bytes
+from trader_domain.brain_work import validate_dispatch_binding
 from trader_domain.canonical_json import canonical_sha256
 from trader_domain.clock import ClockBracketRead
 
@@ -1312,16 +1324,20 @@ class AccountContextPublisher:
                 type(debit) is not AiDispatchRecord
                 and type(debit) is not AiDispatchRecordV2
                 and type(debit) is not AiDispatchRecordV3
-            ) or not isinstance(record, (AiInvocationRecord, AiInvocationRecordV3)):
+                and type(debit) is not AiDispatchRecordV4
+            ) or not isinstance(
+                record, (AiInvocationRecord, AiInvocationRecordV3, AiInvocationRecordV4)
+            ):
                 raise _held()
             _require(
                 condition=(type(frame), type(record))
                 in (
                     (BrainInvocationV1, AiInvocationRecord),
                     (BrainInvocationV2, AiInvocationRecordV3),
+                    (WorkInvocationV2, AiInvocationRecordV4),
                 )
             )
-            if isinstance(record, AiInvocationRecordV3):
+            if isinstance(record, AiInvocationRecordV3 | AiInvocationRecordV4):
                 _require(condition=record.context.expected_charter_sha256 == debit.charter_sha256)
             context, native = frame.context, frame.request
             _require(
@@ -1378,22 +1394,41 @@ class AccountContextPublisher:
                 )
                 if isinstance(original, ManagementReviewRecordV2):
                     horizon = original.operation_horizon
-            if horizon is None:
+            work_fields: dict[str, object] = {}
+            coordinator_fields: dict[str, object] = {}
+            if isinstance(frame, WorkInvocationV2):
+                issued, expires, identity, work_fields = self._work_export_context(
+                    frame, dispatch, invocation, entries
+                )
+            elif (
+                isinstance(frame, BrainInvocationV2)
+                and frame.context.coordinator_declared_record_hash is not None
+            ):
+                issued, expires, identity, coordinator_fields = self._coordinator_export_context(
+                    frame, dispatch, invocation, entries
+                )
+            elif horizon is None:
                 issued, expires = self._window(context.issued_utc_ns, context.deadline_utc_ns)
                 identity = self._measured()
             else:
                 issued, expires, identity = self._management_window(horizon)
             digest = hashlib.sha256(body).hexdigest()
-            if horizon is not None:
+            if horizon is not None or isinstance(native, WorkCallRequestV2):
                 _require(
-                    condition=isinstance(record, AiInvocationRecordV3)
+                    condition=isinstance(record, AiInvocationRecordV3 | AiInvocationRecordV4)
                     and record.call_payload_sha256 == digest
                 )
             published = self._publish(
                 "calls",
                 f"{context.call_id}.{digest}.json",
                 {
-                    "format": "brain.account-call-context.v1",
+                    "format": "brain.account-work-call-context.v1"
+                    if work_fields
+                    else "brain.account-coordinator-call-context.v1"
+                    if coordinator_fields
+                    else "brain.account-call-context.v1",
+                    **work_fields,
+                    **coordinator_fields,
                     "call_id": context.call_id,
                     "call_payload_sha256": digest,
                     "provider_id": context.provider_id.value,
@@ -1425,6 +1460,155 @@ class AccountContextPublisher:
             )
         except (OSError, ValueError, RuntimeError):
             raise _held() from None
+
+    def _work_export_context(
+        self,
+        frame: WorkInvocationV2,
+        dispatch: JournalEntry,
+        invocation: JournalEntry,
+        entries: tuple[JournalEntry, ...],
+    ) -> tuple[int, int, ContextIdentity, dict[str, object]]:
+        debit, record = dispatch.record, invocation.record
+        context, native = frame.context, frame.request
+        if (
+            not isinstance(debit, AiDispatchRecordV4)
+            or not isinstance(record, AiInvocationRecordV4)
+            or not isinstance(context, InvocationMetadataV2)
+        ):
+            raise _held()
+        originals = [e for e in entries if e.record_hash == native.declaration_record_hash]
+        plans = [e for e in entries if e.record_hash == debit.planned_record_hash]
+        if (
+            len(originals) != 1
+            or not isinstance(originals[0].record, WorkDeclaredRecordV1)
+            or len(plans) != 1
+            or not isinstance(plans[0].record, AiCallPlannedRecordV2)
+        ):
+            raise _held()
+        original, plan = originals[0].record, plans[0].record
+        validate_dispatch_binding(original.graph, native.binding)
+        window, operation = debit.call_window, original.operation_window
+        identity = self._measured()
+        _require(
+            condition=entries.index(originals[0])
+            < entries.index(plans[0])
+            < entries.index(dispatch)
+            and plan.request == native
+            and debit.binding == native.binding
+            and record.declaration_record_hash == originals[0].record_hash
+            and record.planned_record_hash == plans[0].record_hash
+            and record.call_window == window
+            and context.work_declared_record_hash == originals[0].record_hash
+            and (window.boot_id, window.time_namespace)
+            == (operation.boot_id, operation.time_namespace)
+            == (identity.boot_id, identity.time_namespace)
+            and operation.issued_mono_ns
+            <= window.issued_mono_ns
+            < window.expires_mono_ns
+            <= operation.expires_mono_ns
+            and window.issued_mono_ns <= self.clock.monotonic_ns() < window.expires_mono_ns
+        )
+        issued, expires = window.issued_mono_ns, window.expires_mono_ns
+        work_fields: dict[str, object] = {
+            "request_id": native.request_id,
+            "work_declared_record_hash": originals[0].record_hash,
+            "work_id": native.binding.definition.work.work_id,
+            "dispatch_binding_sha256": canonical_sha256(native.binding.model_dump(mode="python")),
+            "planned_record_hash": plans[0].record_hash,
+        }
+        return issued, expires, identity, work_fields
+
+    def _coordinator_export_context(
+        self,
+        frame: BrainInvocationV2,
+        dispatch: JournalEntry,
+        invocation: JournalEntry,
+        entries: tuple[JournalEntry, ...],
+    ) -> tuple[int, int, ContextIdentity, dict[str, object]]:
+        debit, record = dispatch.record, invocation.record
+        context, native = frame.context, frame.request
+        if not isinstance(native, BrainCallRequest):
+            raise _held()
+        if not isinstance(debit, AiDispatchRecordV3) or not isinstance(
+            record, AiInvocationRecordV3
+        ):
+            raise _held()
+        plans = [e for e in entries if e.record_hash == debit.planned_record_hash]
+        originals = [
+            e for e in entries if e.record_hash == context.coordinator_declared_record_hash
+        ]
+        if (
+            len(plans) != 1
+            or not isinstance(plans[0].record, AiCallPlannedRecord)
+            or len(originals) != 1
+            or not isinstance(originals[0].record, WorkDeclaredRecordV1)
+            or debit.coordinator_call_window is None
+        ):
+            raise _held()
+        coordinator_plan, original = plans[0].record, originals[0].record
+        evidence = coordinator_plan.coordinator_work
+        if evidence is None:
+            raise _held()
+        root = next(
+            i for i in original.graph.items if i.work_id == original.graph.coordinator_work_id
+        )
+        scope = root.definition.scope
+        window, operation = debit.coordinator_call_window, original.operation_window
+        identity = self._measured()
+        _require(
+            condition=entries.index(originals[0])
+            < entries.index(plans[0])
+            < entries.index(dispatch)
+            and coordinator_plan.request == native
+            and evidence.declaration_record_hash == originals[0].record_hash
+            and evidence.coordinator_work_id == root.work_id
+            and (
+                debit.provider_id,
+                debit.account_id,
+                debit.role,
+                debit.cycle_id,
+                debit.episode_id,
+                debit.symbol,
+                debit.pack_sha256,
+                debit.pack_ref,
+                debit.deadline_utc_ns,
+                debit.context_ref,
+                debit.context_generation,
+                debit.context_sha256,
+            )
+            == (
+                scope.provider_id,
+                scope.account_id,
+                root.definition.role,
+                scope.cycle_id,
+                scope.episode_id,
+                scope.symbol,
+                scope.pack_sha256,
+                scope.pack_ref,
+                scope.deadline_utc_ns,
+                scope.context_ref,
+                scope.context_generation,
+                scope.context_sha256,
+            )
+            and record.coordinator_call_window == window
+            and (window.boot_id, window.time_namespace)
+            == (operation.boot_id, operation.time_namespace)
+            == (identity.boot_id, identity.time_namespace)
+            and operation.issued_mono_ns
+            <= window.issued_mono_ns
+            < window.expires_mono_ns
+            <= operation.expires_mono_ns
+            and window.issued_mono_ns <= self.clock.monotonic_ns() < window.expires_mono_ns
+        )
+        issued, expires = window.issued_mono_ns, window.expires_mono_ns
+        coordinator_fields: dict[str, object] = {
+            "request_id": native.request_id,
+            "work_declared_record_hash": originals[0].record_hash,
+            "coordinator_work_id": root.work_id,
+            "coordinator_material_sha256": evidence.material_sha256,
+            "planned_record_hash": plans[0].record_hash,
+        }
+        return issued, expires, identity, coordinator_fields
 
     def publish_login(
         self,
@@ -1563,6 +1747,48 @@ class AccountContextPublisher:
         else:
             return bracket, identity.boot_id, identity.time_namespace
 
+    def capture_work_operation_window(self, deadline_utc_ns: int) -> OriginalCallWindowV1:
+        """Capture the supplied graph deadline once, before its durable declaration."""
+        captured = self.capture_completion_clock()
+        if captured is None:
+            raise _held()
+        bracket, boot, namespace = captured
+        _require(
+            condition=type(deadline_utc_ns) is int
+            and 0 <= bracket.monotonic_before_ns <= bracket.monotonic_after_ns <= _MAX
+            and 0 <= bracket.host_utc_ns < deadline_utc_ns <= _MAX
+        )
+        expires = bracket.monotonic_before_ns + deadline_utc_ns - bracket.host_utc_ns
+        _require(condition=bracket.monotonic_after_ns < expires <= _MAX)
+        return OriginalCallWindowV1(
+            issued_mono_ns=bracket.monotonic_after_ns,
+            expires_mono_ns=expires,
+            boot_id=boot,
+            time_namespace=namespace,
+        )
+
+    def capture_work_call_window(self, operation: OriginalCallWindowV1) -> OriginalCallWindowV1:
+        """One original call cap inside the graph's original monotonic bound."""
+        captured = self.capture_completion_clock()
+        if captured is None:
+            raise _held()
+        bracket, boot, namespace = captured
+        _require(
+            condition=(boot, namespace) == (operation.boot_id, operation.time_namespace)
+            and operation.issued_mono_ns
+            <= bracket.monotonic_before_ns
+            <= bracket.monotonic_after_ns
+            < operation.expires_mono_ns
+        )
+        expires = min(operation.expires_mono_ns, bracket.monotonic_before_ns + _LIFETIME_NS)
+        _require(condition=bracket.monotonic_after_ns < expires <= _MAX)
+        return OriginalCallWindowV1(
+            issued_mono_ns=bracket.monotonic_after_ns,
+            expires_mono_ns=expires,
+            boot_id=boot,
+            time_namespace=namespace,
+        )
+
     def read_original_call_export(
         self, original: JournalEntry, dispatch: JournalEntry, invocation: JournalEntry
     ) -> InvocationPublication | None:
@@ -1574,7 +1800,10 @@ class AccountContextPublisher:
         every descriptor. A bounded file size is not a latency guarantee.
         """
         record = invocation.record
-        if not isinstance(record, AiInvocationRecordV3) or record.call_payload_sha256 is None:
+        if (
+            not isinstance(record, AiInvocationRecordV3 | AiInvocationRecordV4)
+            or record.call_payload_sha256 is None
+        ):
             return None
         name = f"{record.context.call_id}.{record.call_payload_sha256}.json"
         directories = _Directories("calls")
@@ -1596,7 +1825,11 @@ class AccountContextPublisher:
                 time_namespace=cast("str", value["time_namespace"]),
             )
             _require(
-                condition=management_call_export(original, dispatch, invocation, publication)
+                condition=(
+                    work_call_export(original, dispatch, invocation, publication)
+                    if isinstance(record, AiInvocationRecordV4)
+                    else management_call_export(original, dispatch, invocation, publication)
+                )
                 == value
             )
             return publication

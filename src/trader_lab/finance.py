@@ -17,6 +17,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from fractions import Fraction
+from functools import partial
+from typing import Literal
 
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.exchange_models import MarginType, OrderStatus, PositionDirection, Side
@@ -212,6 +214,31 @@ class ReferencePendingMatch:
 
 
 @dataclass(frozen=True, slots=True)
+class ReferenceFinancialBoundary:
+    """Actual public-call prefix; original event/availability domains stay distinct.
+
+    An FM2 modeled match supplies match time and identity, but no receipt time;
+    available_ns remains None. BOOK_BOUNDARY availability is its original bound
+    replay event's availability, not a fabricated native book receipt.
+    """
+
+    kind: Literal[
+        "BOOK_BOUNDARY", "PUBLIC_EVENT", "ENTRY_ACCEPT", "CONDITIONAL", "CANCEL", "MATCHED_FILL"
+    ]
+    processed_ns: int
+    event_ns: int | None
+    available_ns: int | None
+    source_ref: str | None
+    source_sequence: int | None
+    source_event_key: OrderKey | None
+    source_event_kind: str | None
+    fill_count: int
+    income_count: int
+    quantity: Decimal
+    error_type: str | None
+
+
+@dataclass(frozen=True, slots=True)
 class ReferenceFinanceSnapshot:
     """Current engine plus the exact last decision's account/state/guard projection."""
 
@@ -224,6 +251,8 @@ class ReferenceFinanceSnapshot:
     guard: GuardFacts | None
     guard_origin: GuardOrigin | None
     pending_matches: tuple[ReferencePendingMatch, ...] = ()
+    boundaries: tuple[ReferenceFinancialBoundary, ...] = ()
+    boundary_limit: int | None = None
 
 
 @dataclass(slots=True)
@@ -244,6 +273,8 @@ class _Branch:
     attached: set[str] = field(default_factory=set)
     cancellations: dict[str, int] = field(default_factory=dict)
     pending_matches: list[ReferencePendingMatch] = field(default_factory=list)
+    boundaries: list[ReferenceFinancialBoundary] = field(default_factory=list)
+    current_event: ReplayEvent | None = None
 
 
 def _amount(value: Fraction) -> Decimal:
@@ -259,10 +290,15 @@ def _required_price(value: Decimal | None) -> Decimal:
 class ReferenceFinance:
     """One owned job's two independent original engines, without storage or authority."""
 
-    def __init__(self, original: ReferenceFinanceInput, start_ns: int) -> None:
+    def __init__(
+        self, original: ReferenceFinanceInput, start_ns: int, *, boundary_limit: int | None = None
+    ) -> None:
         if original.initial_state.last_observed_ns != start_ns:
             raise ValueError("R financial state begins at its original registered seed instant")
         self.original = original
+        if boundary_limit is not None and (type(boundary_limit) is not int or boundary_limit <= 0):
+            raise ValueError("financial trace allocation is an explicit positive caller bound")
+        self.boundary_limit = boundary_limit
         self.clock = ReplayClock(start_ns)
         self._books = iter(original.books)
         self._next_book = next(self._books, None)
@@ -302,9 +338,56 @@ class ReferenceFinance:
                 row.guard,
                 row.guard_origin,
                 tuple(row.pending_matches),
+                tuple(row.boundaries),
+                self.boundary_limit,
             )
             for selected, row in self._branches.items()
         )
+
+    def _engine_call[T](
+        self,
+        row: _Branch,
+        kind: Literal[
+            "BOOK_BOUNDARY", "PUBLIC_EVENT", "ENTRY_ACCEPT", "CONDITIONAL", "CANCEL", "MATCHED_FILL"
+        ],
+        call: Callable[[], T],
+        *,
+        source_ref: str | None = None,
+        source_sequence: int | None = None,
+        original_time_ns: int | None = None,
+        modeled: bool = False,
+    ) -> T:
+        if self.boundary_limit is None:
+            return call()
+        if len(row.boundaries) >= self.boundary_limit:
+            raise ValueError("actual financial prefix reached its caller-admitted allocation")
+        event, error_type = row.current_event, None
+        try:
+            return call()
+        except BaseException as error:
+            error_type = type(error).__name__
+            raise
+        finally:
+            row.boundaries.append(
+                ReferenceFinancialBoundary(
+                    kind=kind,
+                    processed_ns=self.clock.now_utc_ns(),
+                    event_ns=original_time_ns
+                    if original_time_ns is not None
+                    else None
+                    if event is None
+                    else event.exchange_ns,
+                    available_ns=None if modeled or event is None else event.available_ns,
+                    source_ref=source_ref,
+                    source_sequence=source_sequence,
+                    source_event_key=None if event is None else event_order_key(event),
+                    source_event_kind=None if event is None else event.kind,
+                    fill_count=len(row.engine.fills),
+                    income_count=len(row.engine.income),
+                    quantity=row.engine.quantity,
+                    error_type=error_type,
+                )
+            )
 
     def _lifetime(self, now: int) -> None:
         for row in self._branches.values():
@@ -321,7 +404,9 @@ class ReferenceFinance:
     def _expire_entries(self, row: _Branch) -> None:
         for identity, deadline in tuple(row.cancellations.items()):
             if self.clock.monotonic_ns() >= deadline:
-                row.engine.cancel(identity)
+                self._engine_call(
+                    row, "CANCEL", partial(row.engine.cancel, identity), source_ref=identity
+                )
                 del row.cancellations[identity]
 
     def _attach_stops(self, row: _Branch) -> None:
@@ -339,13 +424,20 @@ class ReferenceFinance:
                 raise ValueError(
                     "target/trailing lifecycle integration remains explicit in this R route"
                 )
-            row.engine.conditional(plan.protection.stop)
+            self._engine_call(
+                row,
+                "CONDITIONAL",
+                partial(row.engine.conditional, plan.protection.stop),
+                source_ref=plan.protection.stop.client_id,
+            )
             row.attached.add(identity)
 
     def ingest(self, event: ReplayEvent, *, checkpoint: Callable[[], None]) -> None:
         """Consume original book boundaries, then this actual trade/funding event."""
         checkpoint()
         key = event_order_key(event)
+        for row in self._branches.values():
+            row.current_event = event
         self._seen_boundaries.add(key)
         self._lifetime(event.available_ns)
         book = self._next_book
@@ -358,7 +450,13 @@ class ReferenceFinance:
                 checkpoint()
                 self._expire_entries(row)
                 checkpoint()
-                row.engine.observe(book.frame, book_sequence=book.book_sequence)
+                self._engine_call(
+                    row,
+                    "BOOK_BOUNDARY",
+                    partial(row.engine.observe, book.frame, book_sequence=book.book_sequence),
+                    source_sequence=book.book_sequence,
+                    original_time_ns=book.frame.utc_ns,
+                )
                 checkpoint()
                 self._attach_stops(row)
                 checkpoint()
@@ -374,20 +472,39 @@ class ReferenceFinance:
             self._expire_entries(row)
             checkpoint()
             if isinstance(event, AggTradePrint) and row.engine.profile.external_match is None:
-                row.engine.observe_trade(
-                    CoreTrade(
-                        event.seq,
-                        event.exchange_ns,
-                        event.price,
-                        event.quantity,
-                        Side.SELL if event.buyer_maker else Side.BUY,
-                        event.trade_id,
-                    )
+                trade = CoreTrade(
+                    event.seq,
+                    event.exchange_ns,
+                    event.price,
+                    event.quantity,
+                    Side.SELL if event.buyer_maker else Side.BUY,
+                    event.trade_id,
+                )
+                self._engine_call(
+                    row,
+                    "PUBLIC_EVENT",
+                    partial(row.engine.observe_trade, trade),
+                    source_ref=event.trade_id,
+                    source_sequence=event.seq,
                 )
             elif isinstance(event, FundingSettled):
-                row.engine.funding(event.digest(), event.rate, utc_ns=event.exchange_ns)
+                self._engine_call(
+                    row,
+                    "PUBLIC_EVENT",
+                    partial(
+                        row.engine.funding, event.digest(), event.rate, utc_ns=event.exchange_ns
+                    ),
+                    source_ref=event.source_ref,
+                    source_sequence=event.seq,
+                )
             else:
-                row.engine.advance()
+                self._engine_call(
+                    row,
+                    "PUBLIC_EVENT",
+                    row.engine.advance,
+                    source_ref=event.source_ref,
+                    source_sequence=event.seq,
+                )
             checkpoint()
             self._attach_stops(row)
             checkpoint()
@@ -415,7 +532,14 @@ class ReferenceFinance:
             matched = pending.matches[0]
             checkpoint()
             self.clock.advance_to(matched.match_ns)
-            row.engine.book_matched(pending.request, matched)
+            self._engine_call(
+                row,
+                "MATCHED_FILL",
+                partial(row.engine.book_matched, pending.request, matched),
+                source_ref=matched.match_ref,
+                original_time_ns=matched.match_ns,
+                modeled=True,
+            )
             row.pending_matches.remove(pending)
             if len(pending.matches) > 1:
                 row.pending_matches.append(replace(pending, matches=pending.matches[1:]))
@@ -764,7 +888,12 @@ class ReferenceFinance:
             return None
         if match is not None:
             raise ValueError("T2 matches only on its original public book/trade observations")
-        order = row.engine.accept(dispatch.request)
+        order = self._engine_call(
+            row,
+            "ENTRY_ACCEPT",
+            partial(row.engine.accept, dispatch.request),
+            source_ref=dispatch.request.client_id,
+        )
         row.protections[order.order_id] = dispatch
         if dispatch.entry_cancel_due_mono_ns is not None:
             row.cancellations[order.order_id] = dispatch.entry_cancel_due_mono_ns

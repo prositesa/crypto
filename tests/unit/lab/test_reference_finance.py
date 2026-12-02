@@ -176,7 +176,11 @@ def next_case(
 
 
 def runner(
-    job: JobSpec, operands: KernelOperands, finance: ReferenceFinanceInput
+    job: JobSpec,
+    operands: KernelOperands,
+    finance: ReferenceFinanceInput,
+    *,
+    financial_boundary_limit: int | None = 32,
 ) -> BacktestRunner:
     assert operands.intent.sizing is not None
     return BacktestRunner(
@@ -187,6 +191,7 @@ def runner(
         reference_risk_fraction=D(operands.intent.sizing.value),
         deadline_mono_ns=PROCESSING_DEADLINE,
         finance=finance,
+        financial_boundary_limit=financial_boundary_limit,
     )
 
 
@@ -285,6 +290,16 @@ def test_original_funding_and_actual_stop_pnl_change_the_following_account() -> 
         + sum((Fraction(income.amount) for income in source.engine.income), Fraction(0))
     )
     assert Fraction(source.engine.wallet) == expected
+    funding_boundary = next(
+        row
+        for row in source.boundaries
+        if row.kind == "PUBLIC_EVENT" and row.source_event_kind == "FUNDING_SETTLED"
+    )
+    assert funding_boundary.event_ns == funding.exchange_ns
+    assert funding_boundary.available_ns == funding.available_ns
+    assert funding_boundary.income_count == 1
+    assert source.boundaries[-1].fill_count == len(source.engine.fills)
+    assert source.boundaries[-1].income_count == len(source.engine.income)
 
 
 def financial_packet() -> tuple[RecordedJobInput, KernelOperands]:
@@ -433,3 +448,48 @@ def test_each_original_financial_observation_checks_the_same_lifetime_and_keeps_
     assert stress.engine.book_sequence == 500
     assert base.engine.fills
     assert stress.engine.fills
+
+
+def test_financial_prefix_allocation_refuses_before_another_actual_engine_effect() -> None:
+    job, event, operands, finance = finance_case()
+    with pytest.raises(RunnerExecutionError, match="caller-admitted allocation") as caught:
+        runner(job, operands, finance, financial_boundary_limit=1).replay(
+            ((event,),), (AddressedCase(event_order_key(event), operands),)
+        )
+    assert caught.value.completed == ()
+    for snapshot in caught.value.finance:
+        assert snapshot.boundary_limit == 1
+        assert len(snapshot.boundaries) == 1
+        assert snapshot.boundaries[0].kind == "BOOK_BOUNDARY"
+        assert snapshot.engine.frame == finance.books[0].frame
+        assert snapshot.engine.trade_sequence is None
+        assert not snapshot.engine.fills
+
+
+def test_failure_after_real_observation_retains_that_actual_prefix_and_original_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    job, event, operands, finance = finance_case()
+    original = VenueCore.observe
+    cause = OSError("synthetic transport observation failure after the real public operation")
+
+    def after_observe(
+        self: VenueCore, frame: MarketFrame, *, book_sequence: int | None = None
+    ) -> None:
+        original(self, frame, book_sequence=book_sequence)
+        raise cause
+
+    monkeypatch.setattr(VenueCore, "observe", after_observe)
+    with pytest.raises(RunnerExecutionError) as caught:
+        runner(job, operands, finance).replay(
+            ((event,),), (AddressedCase(event_order_key(event), operands),)
+        )
+    assert caught.value.cause is cause
+    base, stress = caught.value.finance
+    assert base.engine.frame == finance.books[0].frame
+    assert len(base.boundaries) == 1
+    assert base.boundaries[0].error_type == "OSError"
+    assert base.boundaries[0].event_ns == finance.books[0].frame.utc_ns
+    assert base.boundaries[0].available_ns == event.available_ns
+    assert not stress.boundaries
+    assert stress.engine.frame is None

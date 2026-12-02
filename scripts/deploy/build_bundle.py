@@ -35,6 +35,8 @@ if __package__ in {None, ""}:
 
 from deploy.router import release_manifest as rm
 
+from scripts.deploy.portal_assets import project_package_files
+
 MAX_SOURCE_FILES: Final = 10_000
 MAX_SOURCE_BYTES: Final = 256 * 1024 * 1024
 MAX_BUILD_SECONDS: Final = 300
@@ -290,13 +292,7 @@ def qualify_project(snapshot: Snapshot, name: str, data: bytes, target: rm.Targe
         or _entries(contents, info.dist_info) != project.entry_points
     ):
         raise rm.BundleError("bundle wheel requirements or entries differ from source")
-    packages = {}
-    for path, content in snapshot.files:
-        if path.startswith("src/"):
-            package = path.removeprefix("src/")
-            top = package.split("/")[0]
-            if top == "trader" or top.startswith("trader_"):
-                packages[package] = content
+    packages = project_package_files(dict(snapshot.files))
     observed = {
         path: content
         for path, content in contents.items()
@@ -388,7 +384,11 @@ def offline_project_wheel(snapshot: Snapshot, target: rm.Target, output: Path, e
         stage.mkdir(mode=0o700)
         home = Path(temporary) / "home"
         home.mkdir(mode=0o700)
-        for name, content in snapshot.files:
+        staged = dict(snapshot.files)
+        staged.update(
+            ("src/" + name, content) for name, content in project_package_files(staged).items()
+        )
+        for name, content in sorted(staged.items()):
             path = stage / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(content)

@@ -18,7 +18,7 @@ runtime/deployment result is inferred from the work below.
 | FN0 contracts/settings |25 approved keys, Arabic/light defaults, Decimal10/30M display benchmarks and vp10_pass plus COMMON exit names are registered and source-reviewed. No success/default LIVE grant is created; existing live_requires19 stays. Native timing calibration and actual settings consumers remain OPEN. |
 | First failed check | Saved9fbd native B was4218 passed/1 failed: randomized over-cap mutant witness. Deterministic FIXED_STEPS examples repair both real/mutant properties without changing limits. Independent1000/int64/8192/+1/262144 oracles repair15 measured pre-gate fixture dependencies. Clean c422 static pre-gate GREEN; Linux repair qualification UNRUN. |
 | FN1 reads/leases | CandleStore/normalized MarketRest DATA readthrough, global subcap/LRU, explicit-instrument V2 wire and post-projection deadline checks are built/source-reviewed. Actual candle source/server composition is still a P6 proposal; WatchControl's production producer is missing. Account CoreServer/client/four GET reads exist; actual production _AdminLifetime binding remains a proposal. |
-| FN2 shell/migration | React/TypeScript Arabic RTL/English LTR build and local approved Arabic fonts are bundled; /portal/ reuses the original anchored asset loader, STATIC admission/headers/retirement and leaves old root default. Source-reviewed, browser UNRUN. Correct selected-release wheel inclusion, accepted cutover and complete page producers/actions remain OPEN. |
+| FN2 shell/migration | React/TypeScript Arabic RTL/English LTR build and local approved Arabic fonts are bundled; /portal/ reuses the original anchored asset loader, STATIC admission/headers/retirement and leaves old root default. Source-reviewed, browser UNRUN. Selected-release wheel staging/expected-map/package-data source is implemented/static GREEN; actual offline build, accepted cutover and complete page producers/actions remain OPEN. |
 | FN3 account/export | Actual audited native LIVE balance/income/fill/current-order reads use the original CoreWriter snapshot/cut/cursor; absent native amounts stay absent. Display benchmark uses actual UTC day-start equity. Bounded CSV/XLSX statement source now has original order history/evidence joins, exact content/body hashes and real FULL export-audit receipt, with retained cancellation/late-error handling. Historical coverage/reconciliation intervals, native PAPER history, native order_machine projection, minute equity producer, PDF/HTTP download/official links and runtime qualification remain OPEN; no complete-history claim. |
 | FN4 authority | Actual read-only GO LIVE package and safe-box stop/emergency/limits/ladder consumers remain OPEN. Current new UI actions stay unavailable; no duplicate GO LIVE/HUMAN handler is invented. |
 | FN5/FN7 markets/trade | Existing original market universe/detail reads feed the new UI and locally bundled Lightweight Charts candidate. Actual candles/watches, manual preview/confirmation/outcome UI and runtime acceptance remain OPEN. |
@@ -95,3 +95,14 @@ P18 browser Unicode display port is consumed from exact source commit
 association006046f0). Upstream source review/static TypeScript passed;95 corpus
 cases and all80 removed code points are authored, behavior UNRUN. React
 integration must keep native identifiers/data unchanged and use escaped text.
+
+Release-wheel helper/staging/expected-map changes and five scoped resource patterns
+are built as candidate source. Packaging controls retain the original native
+aarch64 metadata target; a universal Python wheel may build on Linux x86 without
+ARM execution. Tests/offline build are UNRUN. Current captured release tooling
+knows only the old builder dependencies: P6 released the exact closed new-helper
+registration, load order/dependency and source-inventory hunks in linux_gate.py
+and linux_si9_root_control.py. Those still need implementation/source review and
+owner qualification/adoption. No canonical/frozen tool is edited. The frontend
+account consumer is rebuilding its final manifest/catalog; no partially updated
+source is ready for qualification.

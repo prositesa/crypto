@@ -238,7 +238,10 @@ The three redundant ignore comments are removed on the mutable carrier only;
 both affected files pass mypy/Ruff/compile and retain identical executable AST.
 Proof: three-consumer-ignore-repair.json, SHA256c6711f82. No runtime result is
 inferred, and the original frozen714 report keeps its actual EXIT1.
-Current TW1 and installer pins will follow actual committed bytes only, keeping
-their inventory and behavior unchanged. P12's ONE classifier child34c800d1
+Current TW1 twelve hashes and three installer pins now follow actual committed
+bytes, keeping all370 inventory rows and executable behavior unchanged. Source
+review is CLOSED; TOML/Ruff/mypy2 pass. Exact proof77b7ee2e and patch7be6cf84
+remain in active-pin-repair.*; no runtime/native acceptance is inferred.
+P12's ONE classifier child34c800d1
 passed full static PG83900 and is READY for owner qualification/adoption;
 canonical tools, historical P5 receipts and runtime acceptance remain unchanged.

@@ -1,4 +1,4 @@
-"""Actual whole-grid retention/registration/cohort FULL; no execution or UID claim.
+"""Actual whole-grid FULL with explicit optional forward publication; no UID claim.
 
 The production Store, P14 retainer, P16 registrar and native cohort repository
 are used directly. Rule/set IDs and the retained THROTTLE plan are explicit
@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import os
 from dataclasses import replace
 from decimal import Decimal
 from typing import TYPE_CHECKING
@@ -18,10 +19,14 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.lab.test_lab_spool import make_spool
 from tests.unit.learn.runtime.test_generated_input_producer import producer_case, runtime
 from tests.unit.plans.test_strategy_definition import definition_case
+from trader.learn.lab.jobs import LabCoordinator
 from trader.learn.lab.produce import GeneratedInputProducer
 from trader.learn.lab.study_produce import (
+    ExistingGeneratedStudyCandidate,
+    GeneratedForwardCohort,
     GeneratedStudyCandidate,
     GeneratedStudyInputError,
     GeneratedStudyInputProducer,
@@ -54,6 +59,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from trader.learn.lab.produce import ProducedGeneratedJob
+    from trader.learn.lab.spool import FileLabSpool
     from trader.learn.lab.study_produce import ProducedGeneratedStudy
     from trader.store.repos.lab import RegisteredBatch
     from trader_domain.lab_spec import JobSpec
@@ -242,9 +248,11 @@ async def produce_study(
         batch,
         candidates=candidates,
         recipe=recipe,
-        niche_id="synthetic:original-study-niche",
-        policy_ref="synthetic:original-study-policy",
-        champion_version_id=champion_version_id,
+        forward_cohort=GeneratedForwardCohort(
+            niche_id="synthetic:original-study-niche",
+            policy_ref="synthetic:original-study-policy",
+            champion_version_id=champion_version_id,
+        ),
         max_total_recipe_bytes=max_total_recipe_bytes,
         deadline_ns=runtime.clock.monotonic_ns() + _WAIT_NS,
     )
@@ -329,6 +337,8 @@ def assert_original_retention(
     saved: ProducedGeneratedStudy,
     before_sequence: int,
 ) -> None:
+    cohort = saved.cohort
+
     def original(writer: WriterConnection) -> None:
         require_full(writer)
         audit = AuditLog(writer, runtime.clock)
@@ -340,7 +350,8 @@ def assert_original_retention(
             assert payload["source_ref"] == candidate.source_ref
             assert payload["source_sha256"] == hashlib.sha256(candidate.source_json).hexdigest()
             assert source.original_audit_sequence < registration.audit_sequence
-            assert registration.audit_sequence < saved.cohort.audit.sequence
+            if cohort is not None:
+                assert registration.audit_sequence < cohort.audit.sequence
         assert writer.query(
             "SELECT action FROM audit_log WHERE seq>? ORDER BY seq", (before_sequence,)
         ) == [
@@ -350,8 +361,7 @@ def assert_original_retention(
             ("STRATEGY_REGISTERED",),
             ("RULE_DEFINITIONS_RETAINED",),
             ("STRATEGY_REGISTERED",),
-            ("FORWARD_COHORT_REGISTERED_V1",),
-        ]
+        ] + ([("FORWARD_COHORT_REGISTERED_V1",)] if cohort is not None else [])
         assert writer.query("SELECT COUNT(*) FROM lab_batch") == [(0,)]
         assert writer.query("SELECT COUNT(*) FROM lab_registration") == [(0,)]
         assert writer.query("SELECT COUNT(*) FROM config") == [(0,)]
@@ -364,6 +374,214 @@ def assert_original_retention(
     runtime.core_writer.call(original, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
 
 
+def persisted_recipe(
+    spool: FileLabSpool, packet: ProducedGeneratedJob, max_recipe_bytes: int
+) -> bytes:
+    with spool.open_recipe(
+        packet.batch_id,
+        packet.recipe.job.digest(),
+        expected_sha256=packet.input_sha256,
+        max_recipe_bytes=max_recipe_bytes,
+    ) as descriptor:
+        return os.read(descriptor, max_recipe_bytes)
+
+
+async def test_research_without_forward_repository_starts_the_original_registered_lab(
+    runtime: ExecutionStoreRuntime, tmp_path: Path
+) -> None:
+    batch, plan, candidates, recipe = original_study()
+    before = runtime.core_writer.call(
+        lambda writer: AuditLog(writer, runtime.clock).head(),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    inputs = GeneratedInputProducer(
+        StrategyRepository(runtime.core_writer, max_definition_bytes=262_144)
+    )
+    saved = await GeneratedStudyInputProducer(inputs).produce(
+        batch,
+        candidates=candidates,
+        recipe=recipe,
+        max_total_recipe_bytes=_TOTAL_BYTES,
+        deadline_ns=runtime.clock.monotonic_ns() + _WAIT_NS,
+    )
+    assert saved.cohort is None
+    assert saved.batch == batch
+    assert tuple(packet.recipe.job.trial_ref for packet in saved.jobs) == plan.candidate_ids
+    original_jobs = {job.trial_ref: job for job in batch.jobs}
+    strategies = StrategyRepository(runtime.core_writer, max_definition_bytes=262_144)
+    for packet, candidate, value in zip(saved.jobs, candidates, ("0.5", "0.6", "0.7"), strict=True):
+        assert_original_packet(packet, candidate, original_jobs[candidate.candidate_id], value)
+        assert (
+            await strategies.read(
+                packet.registration.registration.strategy_version_id, deadline_ns=_WAIT_NS
+            )
+            == packet.registration
+        )
+    assert len({packet.registration.registration.strategy_version_id for packet in saved.jobs}) == 3
+    assert_original_retention(runtime, candidates, saved, before.sequence)
+    directory = tmp_path / "research-spool"
+    directory.mkdir(mode=0o700)
+    retired: list[RegisteredBatch] = []
+    spool = make_spool(directory, retired.append)
+    repository = LabRepository(runtime.core_writer)
+    coordinator = LabCoordinator(repository, spool)
+    assert await asyncio.to_thread(coordinator.start, saved.batch) == batch
+    progress = await asyncio.to_thread(repository.get, batch.batch_id)
+    assert progress.batch == batch
+    assert progress.batch.source == batch.source
+    assert progress.batch.deadline_utc_ns == batch.deadline_utc_ns
+    assert progress.result is None
+    assert progress.stages == ("SPOOLED",)
+    assert await asyncio.to_thread(spool.batch, batch.batch_id) == batch
+    for packet in saved.jobs:
+        await asyncio.to_thread(
+            spool.publish_recipe,
+            packet.batch_id,
+            packet.recipe.job.digest(),
+            packet.input_bytes,
+            expected_sha256=packet.input_sha256,
+            max_recipe_bytes=recipe.max_recipe_bytes,
+        )
+        assert (
+            await asyncio.to_thread(persisted_recipe, spool, packet, recipe.max_recipe_bytes)
+            == packet.input_bytes
+        )
+    assert retired == []
+    current = await LearnAdaptRepository(runtime.core_writer).capture(deadline_ns=_WAIT_NS)
+    assert current.manifest is None
+    assert current.config_version == 0
+    assert current.event_sequence == 0
+
+
+async def test_explicit_forward_request_requires_its_repository_before_any_full(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    batch, _plan, candidates, recipe = original_study()
+    inputs = GeneratedInputProducer(
+        StrategyRepository(runtime.core_writer, max_definition_bytes=262_144)
+    )
+    before = counts(runtime)
+    with pytest.raises(
+        GeneratedStudyInputError, match="GENERATED_STUDY_FORWARD_COHORT_REPOSITORY_REQUIRED"
+    ):
+        await GeneratedStudyInputProducer(inputs).produce(
+            batch,
+            candidates=candidates,
+            recipe=recipe,
+            forward_cohort=GeneratedForwardCohort(
+                niche_id="synthetic:explicit-forward-study-niche",
+                policy_ref="synthetic:explicit-forward-study-policy",
+                champion_version_id=None,
+            ),
+            max_total_recipe_bytes=_TOTAL_BYTES,
+            deadline_ns=runtime.clock.monotonic_ns() + _WAIT_NS,
+        )
+    assert counts(runtime) == before
+
+
+async def test_mixed_original_native_and_new_candidates_keep_their_retained_sources(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    batch, _plan, candidates, recipe = original_study()
+    inputs = GeneratedInputProducer(
+        StrategyRepository(runtime.core_writer, max_definition_bytes=262_144)
+    )
+    research = GeneratedStudyInputProducer(inputs)
+    original = await research.produce(
+        batch,
+        candidates=candidates,
+        recipe=recipe,
+        max_total_recipe_bytes=_TOTAL_BYTES,
+        deadline_ns=runtime.clock.monotonic_ns() + _WAIT_NS,
+    )
+    last = candidates[2]
+    family = last.definition
+    new = replace(
+        last,
+        definition=rule_definition(
+            last.rule_versions[0],
+            family.param_specs,
+            strategy_id="mixed_crp3_strategy",
+            major=family.major,
+            minor=family.minor,
+            source_pins=family.source_pins,
+            n=20,
+            timeframe=family.timeframe,
+            side=family.side,
+        ),
+    )
+    assert original_definition_document(new.definition, new.adaptation, new.rule_versions[0]) == (
+        last.source_json
+    )
+    retained = tuple(
+        ExistingGeneratedStudyCandidate(
+            candidate_id=packet.recipe.job.trial_ref,
+            strategy_version_id=packet.registration.registration.strategy_version_id,
+            adapt_set_id=packet.recipe.adaptation.adapt_set_id,
+        )
+        for packet in original.jobs[:2]
+    )
+    mixed: tuple[GeneratedStudyCandidate | ExistingGeneratedStudyCandidate, ...] = (*retained, new)
+    next_batch = later_batch(batch)
+    before = counts(runtime)
+    head = runtime.core_writer.call(
+        lambda writer: AuditLog(writer, runtime.clock).head(),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    saved = await research.produce(
+        next_batch,
+        candidates=mixed,
+        recipe=recipe,
+        max_total_recipe_bytes=_TOTAL_BYTES,
+        deadline_ns=runtime.clock.monotonic_ns() + _WAIT_NS,
+    )
+    assert saved.cohort is None
+    assert counts(runtime) == (before[0], before[1] + 1, *before[2:-1], before[-1] + 1)
+    assert tuple(packet.recipe.job.trial_ref for packet in saved.jobs) == tuple(
+        candidate.candidate_id for candidate in candidates
+    )
+    jobs = {job.trial_ref: job for job in next_batch.jobs}
+    for packet, candidate, value in zip(
+        saved.jobs, (*candidates[:2], new), ("0.5", "0.6", "0.7"), strict=True
+    ):
+        assert_original_packet(packet, candidate, jobs[candidate.candidate_id], value)
+    for old, current, candidate in zip(original.jobs, saved.jobs, candidates, strict=True):
+        source = old.registration.registration.rule_source
+        assert current.registration.registration.rule_source == source
+        assert current.recipe.job.digest() != old.recipe.job.digest()
+        payload = source_payload(runtime, source.original_audit_sequence)
+        assert canonical_bytes(payload["original_source"]) == candidate.source_json
+        assert payload["source_ref"] == candidate.source_ref
+    assert tuple(packet.registration for packet in saved.jobs[:2]) == tuple(
+        packet.registration for packet in original.jobs[:2]
+    )
+    assert saved.jobs[2].registration.registration.strategy_version_id != (
+        original.jobs[2].registration.registration.strategy_version_id
+    )
+    assert runtime.core_writer.call(
+        lambda writer: writer.query(
+            "SELECT action FROM audit_log WHERE seq>? ORDER BY seq", (head.sequence,)
+        ),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    ) == [("STRATEGY_REGISTERED",)]
+    after = counts(runtime)
+    assert (
+        await research.produce(
+            next_batch,
+            candidates=mixed,
+            recipe=recipe,
+            max_total_recipe_bytes=_TOTAL_BYTES,
+            deadline_ns=runtime.clock.monotonic_ns() + _WAIT_NS,
+        )
+        == saved
+    )
+    assert counts(runtime) == after
+    snapshot = await LearnAdaptRepository(runtime.core_writer).capture(deadline_ns=_WAIT_NS)
+    assert snapshot.manifest is None
+    assert snapshot.config_version == 0
+    assert snapshot.event_sequence == 0
+
+
 async def test_actual_whole_grid_commits_before_the_original_lab_registration(
     runtime: ExecutionStoreRuntime,
 ) -> None:
@@ -373,19 +591,18 @@ async def test_actual_whole_grid_commits_before_the_original_lab_registration(
         wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
     )
     saved = await produce_study(runtime, batch, candidates, recipe)
+    cohort = saved.cohort
+    assert cohort is not None
     assert saved.batch == batch
     assert tuple(packet.recipe.job.trial_ref for packet in saved.jobs) == plan.candidate_ids
-    assert tuple(member.candidate_id for member in saved.cohort.artifact.registered_members) == (
+    assert tuple(member.candidate_id for member in cohort.artifact.registered_members) == (
         plan.candidate_ids
     )
-    assert saved.cohort.artifact.request.source == batch.source
+    assert cohort.artifact.request.source == batch.source
+    assert cohort.payload_sha256 == hashlib.sha256(cohort.artifact.canonical_bytes()).hexdigest()
     assert (
-        saved.cohort.payload_sha256
-        == hashlib.sha256(saved.cohort.artifact.canonical_bytes()).hexdigest()
-    )
-    assert (
-        await cohort_repository(runtime).read_at(saved.cohort.audit.sequence, deadline_ns=_WAIT_NS)
-        == saved.cohort
+        await cohort_repository(runtime).read_at(cohort.audit.sequence, deadline_ns=_WAIT_NS)
+        == cohort
     )
     original_jobs = {job.trial_ref: job for job in batch.jobs}
     strategies = StrategyRepository(runtime.core_writer, max_definition_bytes=262_144)
@@ -412,7 +629,7 @@ async def test_actual_whole_grid_commits_before_the_original_lab_registration(
         wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
     )
     assert type(stored[0]) is int
-    assert stored[0] > saved.cohort.audit.sequence
+    assert stored[0] > cohort.audit.sequence
     assert stored[1] == batch.canonical_bytes().decode("ascii")
     current = await LearnAdaptRepository(runtime.core_writer).capture(deadline_ns=_WAIT_NS)
     assert current.manifest is None
@@ -539,9 +756,13 @@ async def test_later_study_keeps_original_candidate_sources_and_native_receipts(
 ) -> None:
     batch, _plan, candidates, recipe = original_study()
     first = await produce_study(runtime, batch, candidates, recipe)
+    first_cohort = first.cohort
+    assert first_cohort is not None
     second_batch = later_batch(batch)
     before = counts(runtime)
     second = await produce_study(runtime, second_batch, candidates, recipe)
+    second_cohort = second.cohort
+    assert second_cohort is not None
     after = counts(runtime)
     assert after[:-1] == before[:-1]
     assert after[-1] == before[-1] + 1
@@ -549,9 +770,9 @@ async def test_later_study_keeps_original_candidate_sources_and_native_receipts(
     assert first.batch.source is not None
     assert second.batch.source != first.batch.source
     assert second.batch.source.ref != first.batch.source.ref
-    assert second.cohort.artifact.family_id != first.cohort.artifact.family_id
-    assert second.cohort.artifact.request.source == second.batch.source
-    assert second.cohort.audit.sequence > first.cohort.audit.sequence
+    assert second_cohort.artifact.family_id != first_cohort.artifact.family_id
+    assert second_cohort.artifact.request.source == second.batch.source
+    assert second_cohort.audit.sequence > first_cohort.audit.sequence
     for old, new, candidate in zip(first.jobs, second.jobs, candidates, strict=True):
         assert new.registration == old.registration
         assert new.recipe.rule_version == old.recipe.rule_version
@@ -565,8 +786,8 @@ async def test_later_study_keeps_original_candidate_sources_and_native_receipts(
         assert canonical_bytes(payload["original_source"]) == candidate.source_json
         assert payload["source_ref"] == candidate.source_ref
     assert (
-        await cohort_repository(runtime).read_at(first.cohort.audit.sequence, deadline_ns=_WAIT_NS)
-        == first.cohort
+        await cohort_repository(runtime).read_at(first_cohort.audit.sequence, deadline_ns=_WAIT_NS)
+        == first_cohort
     )
 
 
@@ -627,6 +848,8 @@ async def test_native_semantic_replay_cannot_select_new_rule_metadata_as_its_ori
 ) -> None:
     batch, _plan, candidates, recipe = original_study()
     first = await produce_study(runtime, batch, candidates, recipe)
+    first_cohort = first.cohort
+    assert first_cohort is not None
     new_metadata = same_semantics_new_metadata(candidates)
     before = counts(runtime)
     with pytest.raises(
@@ -642,8 +865,8 @@ async def test_native_semantic_replay_cannot_select_new_rule_metadata_as_its_ori
             is None
         )
     assert (
-        await cohort_repository(runtime).read_at(first.cohort.audit.sequence, deadline_ns=_WAIT_NS)
-        == first.cohort
+        await cohort_repository(runtime).read_at(first_cohort.audit.sequence, deadline_ns=_WAIT_NS)
+        == first_cohort
     )
 
 
@@ -652,6 +875,8 @@ async def test_whole_packet_and_cohort_replay_survive_the_actual_writer_restart(
 ) -> None:
     batch, _plan, candidates, recipe = original_study()
     first = await produce_study(runtime, batch, candidates, recipe)
+    first_cohort = first.cohort
+    assert first_cohort is not None
     before = counts(runtime)
     assert await produce_study(runtime, batch, candidates, recipe) == first
     assert counts(runtime) == before
@@ -667,18 +892,20 @@ async def test_whole_packet_and_cohort_replay_survive_the_actual_writer_restart(
         )
         after_startup = counts(restarted)
         replay = await produce_study(restarted, batch, candidates, recipe)
+        replay_cohort = replay.cohort
+        assert replay_cohort is not None
         assert replay == first
         assert tuple(packet.input_bytes for packet in replay.jobs) == tuple(
             packet.input_bytes for packet in first.jobs
         )
-        assert replay.cohort.published_utc_ns == 100
-        assert replay.cohort.artifact.registered_utc_ns == 100
+        assert replay_cohort.published_utc_ns == 100
+        assert replay_cohort.artifact.registered_utc_ns == 100
         assert restarted.clock.now_utc_ns() == 200
         assert (
             await cohort_repository(restarted).read_at(
-                first.cohort.audit.sequence, deadline_ns=_WAIT_NS
+                first_cohort.audit.sequence, deadline_ns=_WAIT_NS
             )
-            == first.cohort
+            == first_cohort
         )
         assert counts(restarted) == after_startup
     finally:

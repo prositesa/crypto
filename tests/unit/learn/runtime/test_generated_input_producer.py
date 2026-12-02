@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+from dataclasses import fields
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any
 
@@ -24,6 +25,7 @@ from tests.unit.plans.test_strategy_definition import definition_case
 from tests.unit.risk.support import make_limits
 from trader.learn.adapt.book import AdaptBook
 from trader.learn.lab.produce import GeneratedInputError, GeneratedInputProducer
+from trader.learn.lab.study_produce import GeneratedStudyRecipe
 from trader.plans.catalogue import crp3_catalogue_genesis, rule_definition
 from trader.store import WriterConnection, core_database_settings
 from trader.store.audit_db import AuditLog
@@ -46,7 +48,7 @@ from trader_domain.lab_input import (
 from trader_domain.lab_ledger import GridPoint, Registration, StatisticalPolicy
 from trader_domain.lab_spec import ExperimentSpec, JobSpec, RegistrationSource
 from trader_domain.lab_vocab import ResultContext
-from trader_domain.learn_adapt import CellKey, ParamValue, RuleVersion
+from trader_domain.learn_adapt import CellKey, ChallengerBinding, ParamValue, RuleVersion
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import content_hash
 from trader_domain.venue_models import VenueCapabilities, VenueScope
@@ -546,4 +548,225 @@ async def test_content_replay_keeps_original_definition_identity_metadata(
     replay = await produce(runtime, batch, inputs | {"definition": later})
     assert replay == first
     assert replay.recipe.definition.change_class == "MAJOR"
+    assert counts(runtime) == before
+
+
+def stored_recipe(inputs: dict[str, Any]) -> GeneratedStudyRecipe:
+    operands: dict[str, Any] = {
+        field.name: _RECIPE_BYTES if field.name == "max_recipe_bytes" else inputs[field.name]
+        for field in fields(GeneratedStudyRecipe)
+    }
+    return GeneratedStudyRecipe(**operands)
+
+
+async def produce_existing(
+    runtime: ExecutionStoreRuntime,
+    batch: RegisteredBatch,
+    inputs: dict[str, Any],
+    *,
+    strategy_version_id: str,
+    adapt_set_id: str,
+    trial_ref: str = "trial-selected",
+) -> ProducedGeneratedJob:
+    current = GeneratedInputProducer(repository(runtime))
+    recipe = stored_recipe(inputs)
+    deadline_ns = runtime.clock.monotonic_ns() + _WAIT_NS
+
+    def read(writer: WriterConnection) -> ProducedGeneratedJob:
+        with writer.transaction():
+            return current.produce_existing_pending(
+                writer,
+                batch,
+                trial_ref,
+                strategy_version_id=strategy_version_id,
+                adapt_set_id=adapt_set_id,
+                recipe=recipe,
+                deadline_ns=deadline_ns,
+            )
+
+    return await runtime.core_writer.run(read)
+
+
+async def test_existing_pending_preserves_original_receipt_source_counts_and_timestamp(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    batch, inputs = producer_case()
+    batch = await registered_batch(runtime, batch)
+    original = await produce(runtime, batch, inputs)
+    receipt = original.registration
+    assert isinstance(runtime.clock, ManualClock)
+    runtime.clock.advance_ns(50)
+    before = counts(runtime)
+
+    recovered = await produce_existing(
+        runtime,
+        batch,
+        inputs,
+        strategy_version_id=receipt.registration.strategy_version_id,
+        adapt_set_id=inputs["adaptation"].adapt_set_id,
+    )
+
+    assert recovered == original
+    assert_selected_recipe(recovered, batch, inputs)
+    assert recovered.registration.registration.rule_source == receipt.registration.rule_source
+    assert recovered.registration.registration.registered_utc_ns == 100
+    assert runtime.clock.now_utc_ns() == 150
+    assert counts(runtime) == before
+    assert (
+        await repository(runtime).read(
+            receipt.registration.strategy_version_id, deadline_ns=_WAIT_NS
+        )
+        == receipt
+    )
+
+
+@pytest.mark.parametrize("missing", ["registration", "set", "batch-member"])
+async def test_existing_pending_requires_real_registered_ids_and_original_batch_member(
+    runtime: ExecutionStoreRuntime, missing: str
+) -> None:
+    batch, inputs = producer_case()
+    batch = await registered_batch(runtime, batch)
+    original = await produce(runtime, batch, inputs)
+    before = counts(runtime)
+    strategy_id = original.registration.registration.strategy_version_id
+    selected_id = inputs["adaptation"].adapt_set_id
+    expected = {
+        "registration": "ORIGINAL_REGISTRATION_UNAVAILABLE",
+        "set": "SELECTED_ADAPTATION_UNAVAILABLE",
+        "batch-member": "ORIGINAL_BATCH_MEMBER_REQUIRED",
+    }[missing]
+
+    with pytest.raises(GeneratedInputError, match=expected):
+        await produce_existing(
+            runtime,
+            batch,
+            inputs,
+            strategy_version_id="missing-original-registration"
+            if missing == "registration"
+            else strategy_id,
+            adapt_set_id="ads_" + "9" * 26 if missing == "set" else selected_id,
+            trial_ref="not-a-registered-member" if missing == "batch-member" else "trial-selected",
+        )
+
+    assert counts(runtime) == before
+
+
+@pytest.mark.parametrize("include_original", [False, True])
+async def test_existing_pending_requires_the_original_rule_in_the_actual_selected_set(
+    runtime: ExecutionStoreRuntime, include_original: bool
+) -> None:
+    batch, inputs = producer_case()
+    batch = await registered_batch(runtime, batch)
+    original = await produce(runtime, batch, inputs)
+    other_rules, _specs, other = crp3_catalogue_genesis(
+        **registration(
+            rule_version_id="rv_" + "8" * 26,
+            adapt_set_id="ads_" + "8" * 26,
+        )
+    )
+    if include_original:
+        other = type(other).model_validate(
+            dict(other)
+            | {
+                "challengers": (
+                    ChallengerBinding(
+                        lineage_id=inputs["definition"].lineage_id,
+                        rule_version_ids=(inputs["rule_versions"][0].rule_version_id,),
+                    ),
+                ),
+            }
+        )
+        other_rules = (*other_rules, *inputs["rule_versions"])
+    await LearnAdaptRepository(runtime.core_writer).retain_definition_set(
+        other,
+        other_rules,
+        source_ref="synthetic-other-retained-data-set",
+        source_json=b'{"fixture":"independent source for another retained DATA set"}',
+        deadline_ns=runtime.clock.monotonic_ns() + _WAIT_NS,
+    )
+    before = counts(runtime)
+    expected = "SELECTED_RULE_NOT_SELECTED" if include_original else "SELECTED_RULE_UNAVAILABLE"
+
+    with pytest.raises(GeneratedInputError, match=expected):
+        await produce_existing(
+            runtime,
+            batch,
+            inputs,
+            strategy_version_id=original.registration.registration.strategy_version_id,
+            adapt_set_id=other.adapt_set_id,
+        )
+
+    assert counts(runtime) == before
+    assert (
+        await repository(runtime).read(
+            original.registration.registration.strategy_version_id, deadline_ns=_WAIT_NS
+        )
+        == original.registration
+    )
+
+
+async def test_existing_pending_keeps_the_original_full_parameter_vector_bound_to_its_job(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    batch, inputs = producer_case()
+    batch = await registered_batch(runtime, batch)
+    original = await produce(runtime, batch, inputs)
+    before = counts(runtime)
+
+    with pytest.raises(ValueError, match="all original selected parameters"):
+        await produce_existing(
+            runtime,
+            batch,
+            inputs,
+            strategy_version_id=original.registration.registration.strategy_version_id,
+            adapt_set_id=inputs["adaptation"].adapt_set_id,
+            trial_ref="trial-baseline",
+        )
+
+    assert counts(runtime) == before
+
+
+async def test_existing_pending_keeps_the_callers_actual_physical_read_budget(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    batch, inputs = producer_case()
+    batch = await registered_batch(runtime, batch)
+    original = await produce(runtime, batch, inputs)
+    before = counts(runtime)
+    current = GeneratedInputProducer(repository(runtime))
+    recipe = stored_recipe(inputs)
+    deadline_ns = runtime.clock.monotonic_ns() + _WAIT_NS
+
+    def read(writer: WriterConnection) -> ProducedGeneratedJob:
+        expired = False
+        result: ProducedGeneratedJob | None = None
+
+        def original_budget() -> None:
+            if expired:
+                raise TimeoutError("original caller read budget expired")
+
+        def exercise_original_budget() -> None:
+            nonlocal expired, result
+            with writer.read_budget(original_budget):
+                result = current.produce_existing_pending(
+                    writer,
+                    batch,
+                    "trial-selected",
+                    strategy_version_id=original.registration.registration.strategy_version_id,
+                    adapt_set_id=inputs["adaptation"].adapt_set_id,
+                    recipe=recipe,
+                    deadline_ns=deadline_ns,
+                )
+                expired = True
+                writer.check_read_budget()
+
+        with writer.transaction():
+            with pytest.raises(TimeoutError, match="original caller read budget expired"):
+                exercise_original_budget()
+            assert result is not None
+            return result
+
+    recovered = await runtime.core_writer.run(read)
+
+    assert recovered == original
     assert counts(runtime) == before

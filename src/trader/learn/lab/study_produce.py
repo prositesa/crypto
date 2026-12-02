@@ -1,9 +1,11 @@
-"""Register every original study candidate and its native cohort in one Core FULL.
+"""Prepare every original study candidate in one Core FULL.
 
-Original P14 definitions, P16 strategy registrations and the complete forward
-cohort commit together before the existing LabCoordinator registers or spools
-the batch. This module creates no registry, ledger, result, winner or activation.
-Each returned packet uses the original GeneratedInputProducer boundary.
+Original P14 definitions and P16 strategy registrations commit together before
+the existing LabCoordinator registers or spools the batch. An explicit forward
+request can publish its complete cohort in that same FULL. Research registration
+requires no promotion repository, niche or policy. This module creates no
+registry, ledger, result, winner or activation. Each returned packet uses the
+original GeneratedInputProducer boundary.
 """
 
 from __future__ import annotations
@@ -62,6 +64,15 @@ class GeneratedStudyCandidate:
     parent_strategy_version_id: str | None
 
 
+@dataclass(frozen=True, slots=True)
+class ExistingGeneratedStudyCandidate:
+    """Original native registration and selected retained set, without new rule DATA."""
+
+    candidate_id: str
+    strategy_version_id: str
+    adapt_set_id: str
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class GeneratedStudyRecipe:
     """The existing producer operands shared by this original registered-source grid.
@@ -102,19 +113,30 @@ class GeneratedStudyRecipe:
 
 
 @dataclass(frozen=True, slots=True)
+class GeneratedForwardCohort:
+    """Explicit original forward-publication facts, separate from research input."""
+
+    niche_id: str
+    policy_ref: str
+    champion_version_id: str | None
+
+
+@dataclass(frozen=True, slots=True)
 class ProducedGeneratedStudy:
-    """Committed native cohort and all packets; the Lab batch is not registered here."""
+    """Committed native packets and optional cohort; the Lab batch is registered later."""
 
     batch: RegisteredBatch
     jobs: tuple[ProducedGeneratedJob, ...]
-    cohort: StoredForwardCohort
+    cohort: StoredForwardCohort | None
 
 
 class GeneratedStudyInputProducer:
-    """Use the existing sole Core owner, pending producer and native cohort repository."""
+    """Use the sole Core owner and pending producer; forward publication is explicit."""
 
-    def __init__(self, inputs: GeneratedInputProducer, cohorts: ForwardCohortRepository) -> None:
-        if inputs.owner is not cohorts.owner:
+    def __init__(
+        self, inputs: GeneratedInputProducer, cohorts: ForwardCohortRepository | None = None
+    ) -> None:
+        if cohorts is not None and inputs.owner is not cohorts.owner:
             raise GeneratedStudyInputError("GENERATED_STUDY_ORIGINAL_CORE_OWNER_REQUIRED")
         self.inputs, self.cohorts, self.owner = inputs, cohorts, inputs.owner
 
@@ -141,17 +163,74 @@ class GeneratedStudyInputProducer:
                     raise asyncio.CancelledError
                 return result
 
-    async def produce(  # noqa: PLR0913 -- Original study, candidate inputs, cohort facts and allocations are independent.
+    def _produce_candidate(
+        self,
+        writer: WriterConnection,
+        batch: RegisteredBatch,
+        candidate: GeneratedStudyCandidate | ExistingGeneratedStudyCandidate,
+        recipe: GeneratedStudyRecipe,
+        deadline_ns: int,
+    ) -> ProducedGeneratedJob:
+        if isinstance(candidate, ExistingGeneratedStudyCandidate):
+            return self.inputs.produce_existing_pending(
+                writer,
+                batch,
+                candidate.candidate_id,
+                strategy_version_id=candidate.strategy_version_id,
+                adapt_set_id=candidate.adapt_set_id,
+                recipe=recipe,
+                deadline_ns=deadline_ns,
+            )
+        return self.inputs.produce_pending(
+            writer,
+            batch,
+            candidate.candidate_id,
+            definition=candidate.definition,
+            family_rule_spec=recipe.family_rule_spec,
+            adaptation=candidate.adaptation,
+            rule_versions=candidate.rule_versions,
+            source_ref=candidate.source_ref,
+            source_json=candidate.source_json,
+            parent_strategy_version_id=candidate.parent_strategy_version_id,
+            manifest=recipe.manifest,
+            files=recipe.files,
+            event_files=recipe.event_files,
+            event_streams=recipe.event_streams,
+            chunk_catalog_json=recipe.chunk_catalog_json,
+            archive_cache_bytes=recipe.archive_cache_bytes,
+            archive_max_file_bytes=recipe.archive_max_file_bytes,
+            archive_max_line_bytes=recipe.archive_max_line_bytes,
+            selected_cell=recipe.selected_cell,
+            max_projections=recipe.max_projections,
+            max_plans=recipe.max_plans,
+            max_rule_observations=recipe.max_rule_observations,
+            max_setups=recipe.max_setups,
+            max_risk_publications=recipe.max_risk_publications,
+            max_risk_publication_bytes=recipe.max_risk_publication_bytes,
+            markets=recipe.markets,
+            authority=recipe.authority,
+            economics_json=recipe.economics_json,
+            finance_json=recipe.finance_json,
+            risk_limit_set_json=recipe.risk_limit_set_json,
+            plan_context_json=recipe.plan_context_json,
+            context_publications=recipe.context_publications,
+            economic_publications=recipe.economic_publications,
+            feature_publications=recipe.feature_publications,
+            risk_publications=recipe.risk_publications,
+            execution_seed=recipe.execution_seed,
+            max_recipe_bytes=recipe.max_recipe_bytes,
+            deadline_ns=deadline_ns,
+        )
+
+    async def produce(
         self,
         batch: RegisteredBatch,
         *,
-        candidates: tuple[GeneratedStudyCandidate, ...],
+        candidates: tuple[GeneratedStudyCandidate | ExistingGeneratedStudyCandidate, ...],
         recipe: GeneratedStudyRecipe,
-        niche_id: str,
-        policy_ref: str,
-        champion_version_id: str | None,
         max_total_recipe_bytes: int,
         deadline_ns: int,
+        forward_cohort: GeneratedForwardCohort | None = None,
     ) -> ProducedGeneratedStudy:
         """Commit the exact original plan roster before a caller starts its Lab batch.
 
@@ -161,6 +240,9 @@ class GeneratedStudyInputProducer:
         No transaction is held across spooling, worker execution or any file I/O.
         """
         self._deadline(deadline_ns)
+        cohorts = self.cohorts
+        if forward_cohort is not None and cohorts is None:
+            raise GeneratedStudyInputError("GENERATED_STUDY_FORWARD_COHORT_REPOSITORY_REQUIRED")
         if type(max_total_recipe_bytes) is not int or not 0 < max_total_recipe_bytes <= INT64_MAX:
             raise GeneratedStudyInputError("GENERATED_STUDY_TOTAL_RECIPE_ALLOCATION_REQUIRED")
         original = restore_retune_run(batch)
@@ -171,10 +253,13 @@ class GeneratedStudyInputProducer:
             raise GeneratedStudyInputError("GENERATED_STUDY_WHOLE_ORIGINAL_ORDERED_ROSTER_REQUIRED")
         for candidate in candidates:
             self._deadline(deadline_ns)
-            selected = ManifestView(candidate.adaptation, RiskBook.BACKTEST).version(
-                original.plan.lineage_id, RiskBook.BACKTEST
-            )
-            if selected != candidate.definition.rule_version_id:
+            if (
+                isinstance(candidate, GeneratedStudyCandidate)
+                and ManifestView(candidate.adaptation, RiskBook.BACKTEST).version(
+                    original.plan.lineage_id, RiskBook.BACKTEST
+                )
+                != candidate.definition.rule_version_id
+            ):
                 raise GeneratedStudyInputError(
                     "GENERATED_STUDY_ORIGINAL_CANDIDATE_SELECTION_REQUIRED"
                 )
@@ -186,45 +271,8 @@ class GeneratedStudyInputProducer:
                 remaining = max_total_recipe_bytes
                 for candidate in candidates:
                     self._deadline(deadline_ns)
-                    produced = self.inputs.produce_pending(
-                        writer,
-                        batch,
-                        candidate.candidate_id,
-                        definition=candidate.definition,
-                        family_rule_spec=recipe.family_rule_spec,
-                        adaptation=candidate.adaptation,
-                        rule_versions=candidate.rule_versions,
-                        source_ref=candidate.source_ref,
-                        source_json=candidate.source_json,
-                        parent_strategy_version_id=candidate.parent_strategy_version_id,
-                        manifest=recipe.manifest,
-                        files=recipe.files,
-                        event_files=recipe.event_files,
-                        event_streams=recipe.event_streams,
-                        chunk_catalog_json=recipe.chunk_catalog_json,
-                        archive_cache_bytes=recipe.archive_cache_bytes,
-                        archive_max_file_bytes=recipe.archive_max_file_bytes,
-                        archive_max_line_bytes=recipe.archive_max_line_bytes,
-                        selected_cell=recipe.selected_cell,
-                        max_projections=recipe.max_projections,
-                        max_plans=recipe.max_plans,
-                        max_rule_observations=recipe.max_rule_observations,
-                        max_setups=recipe.max_setups,
-                        max_risk_publications=recipe.max_risk_publications,
-                        max_risk_publication_bytes=recipe.max_risk_publication_bytes,
-                        markets=recipe.markets,
-                        authority=recipe.authority,
-                        economics_json=recipe.economics_json,
-                        finance_json=recipe.finance_json,
-                        risk_limit_set_json=recipe.risk_limit_set_json,
-                        plan_context_json=recipe.plan_context_json,
-                        context_publications=recipe.context_publications,
-                        economic_publications=recipe.economic_publications,
-                        feature_publications=recipe.feature_publications,
-                        risk_publications=recipe.risk_publications,
-                        execution_seed=recipe.execution_seed,
-                        max_recipe_bytes=recipe.max_recipe_bytes,
-                        deadline_ns=deadline_ns,
+                    produced = self._produce_candidate(
+                        writer, batch, candidate, recipe, deadline_ns
                     )
                     selected = ManifestView(produced.recipe.adaptation, RiskBook.BACKTEST).version(
                         original.plan.lineage_id, RiskBook.BACKTEST
@@ -239,21 +287,23 @@ class GeneratedStudyInputProducer:
                             "GENERATED_STUDY_TOTAL_RECIPE_ALLOCATION_EXCEEDED"
                         )
                     jobs.append(produced)
-                cohort = self.cohorts.publish_retune_pending(
-                    writer,
-                    source=source,
-                    niche_id=niche_id,
-                    policy_ref=policy_ref,
-                    champion_version_id=champion_version_id,
-                    members=tuple(
-                        ForwardCohortMember(
-                            candidate_id=job.recipe.job.trial_ref,
-                            strategy_version_id=job.registration.registration.strategy_version_id,
-                        )
-                        for job in jobs
-                    ),
-                    deadline_ns=deadline_ns,
-                )
+                cohort = None
+                if forward_cohort is not None and cohorts is not None:
+                    cohort = cohorts.publish_retune_pending(
+                        writer,
+                        source=source,
+                        niche_id=forward_cohort.niche_id,
+                        policy_ref=forward_cohort.policy_ref,
+                        champion_version_id=forward_cohort.champion_version_id,
+                        members=tuple(
+                            ForwardCohortMember(
+                                candidate_id=job.recipe.job.trial_ref,
+                                strategy_version_id=job.registration.registration.strategy_version_id,
+                            )
+                            for job in jobs
+                        ),
+                        deadline_ns=deadline_ns,
+                    )
                 self._deadline(deadline_ns)
             return ProducedGeneratedStudy(batch, tuple(jobs), cohort)
 

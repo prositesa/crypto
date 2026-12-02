@@ -18,11 +18,13 @@ from trader_domain.lab_input import GeneratedJobInput, GeneratedStrategyNamespac
 from trader_domain.lab_spec import RegistrationSource
 from trader_domain.lab_vocab import INT64_MAX
 from trader_domain.learn_adapt import RuleVersion
+from trader_domain.learn_view import ManifestView
 from trader_domain.strategy_definition import CodeRuleDefinition
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from trader.learn.lab.study_produce import GeneratedStudyRecipe
     from trader.learn.promote.strategy_registration import StrategyRegistrationReceipt
     from trader.store.connection import WriterConnection
     from trader.store.repos.lab import RegisteredBatch
@@ -36,6 +38,7 @@ if TYPE_CHECKING:
         GeneratedMarketBinding,
         RiskSourcePublication,
     )
+    from trader_domain.lab_spec import JobSpec
     from trader_domain.learn_adapt import AdaptationSet, CellKey
     from trader_domain.plan_intent import PlanAuthority
 
@@ -280,6 +283,176 @@ class GeneratedInputProducer:
         if provenance is None:
             raise GeneratedInputError("GENERATED_INPUT_ORIGINAL_RULE_UNAVAILABLE")
         version = RuleVersion.from_bytes(provenance.rule_version_json)
+        return self._build_packet(
+            batch,
+            job,
+            receipt,
+            version,
+            adaptation,
+            family_rule_spec=family_rule_spec,
+            manifest=manifest,
+            files=files,
+            event_files=event_files,
+            event_streams=event_streams,
+            chunk_catalog_json=chunk_catalog_json,
+            archive_cache_bytes=archive_cache_bytes,
+            archive_max_file_bytes=archive_max_file_bytes,
+            archive_max_line_bytes=archive_max_line_bytes,
+            selected_cell=selected_cell,
+            max_projections=max_projections,
+            max_plans=max_plans,
+            max_rule_observations=max_rule_observations,
+            max_setups=max_setups,
+            max_risk_publications=max_risk_publications,
+            max_risk_publication_bytes=max_risk_publication_bytes,
+            markets=markets,
+            authority=authority,
+            economics_json=economics_json,
+            finance_json=finance_json,
+            risk_limit_set_json=risk_limit_set_json,
+            plan_context_json=plan_context_json,
+            context_publications=context_publications,
+            economic_publications=economic_publications,
+            feature_publications=feature_publications,
+            risk_publications=risk_publications,
+            execution_seed=execution_seed,
+            max_recipe_bytes=max_recipe_bytes,
+            deadline_ns=deadline_ns,
+        )
+
+    def produce_existing_pending(
+        self,
+        writer: WriterConnection,
+        batch: RegisteredBatch,
+        trial_ref: str,
+        *,
+        strategy_version_id: str,
+        adapt_set_id: str,
+        recipe: GeneratedStudyRecipe,
+        deadline_ns: int,
+    ) -> ProducedGeneratedJob:
+        """Read original registration and selected set within the caller's existing FULL.
+
+        Configuration and retained DATA sources keep their original custody.
+        This path issues no registration, definition retention, clock or effect.
+        """
+        self._deadline(deadline_ns)
+        if type(recipe.max_recipe_bytes) is not int or not 0 < recipe.max_recipe_bytes <= INT64_MAX:
+            raise GeneratedInputError("GENERATED_INPUT_RECIPE_ALLOCATION_REQUIRED")
+        job = next((item for item in batch.jobs if item.trial_ref == trial_ref), None)
+        if job is None:
+            raise GeneratedInputError("GENERATED_INPUT_ORIGINAL_BATCH_MEMBER_REQUIRED")
+        receipt = self.strategies.read_pending(
+            writer, version_id=strategy_version_id, deadline_ns=deadline_ns
+        )
+        if receipt is None:
+            raise GeneratedInputError("GENERATED_INPUT_ORIGINAL_REGISTRATION_UNAVAILABLE")
+        original = receipt.registration.rule_source
+        provenance = self.definitions.rule_version_provenance_pending(
+            writer,
+            set_id=original.adapt_set_id,
+            rule_id=original.rule_version_id,
+            deadline_ns=deadline_ns,
+        )
+        if provenance is None:
+            raise GeneratedInputError("GENERATED_INPUT_ORIGINAL_RULE_UNAVAILABLE")
+        version = RuleVersion.from_bytes(provenance.rule_version_json)
+        self._deadline(deadline_ns)
+        writer.check_read_budget()
+        selected = self.definitions.set_pending(writer, adapt_set_id)
+        writer.check_read_budget()
+        self._deadline(deadline_ns)
+        if selected is None:
+            raise GeneratedInputError("GENERATED_INPUT_SELECTED_ADAPTATION_UNAVAILABLE")
+        adaptation, rules = selected
+        selected_version = next(
+            (item for item in rules if item.rule_version_id == original.rule_version_id), None
+        )
+        if selected_version is None:
+            raise GeneratedInputError("GENERATED_INPUT_SELECTED_RULE_UNAVAILABLE")
+        if selected_version.canonical_bytes() != provenance.rule_version_json:
+            raise GeneratedInputError("GENERATED_INPUT_SELECTED_RULE_MISMATCH")
+        if (
+            ManifestView(adaptation, job.context.book).version(version.lineage_id, job.context.book)
+            != version.rule_version_id
+        ):
+            raise GeneratedInputError("GENERATED_INPUT_SELECTED_RULE_NOT_SELECTED")
+        return self._build_packet(
+            batch,
+            job,
+            receipt,
+            version,
+            adaptation,
+            family_rule_spec=recipe.family_rule_spec,
+            manifest=recipe.manifest,
+            files=recipe.files,
+            event_files=recipe.event_files,
+            event_streams=recipe.event_streams,
+            chunk_catalog_json=recipe.chunk_catalog_json,
+            archive_cache_bytes=recipe.archive_cache_bytes,
+            archive_max_file_bytes=recipe.archive_max_file_bytes,
+            archive_max_line_bytes=recipe.archive_max_line_bytes,
+            selected_cell=recipe.selected_cell,
+            max_projections=recipe.max_projections,
+            max_plans=recipe.max_plans,
+            max_rule_observations=recipe.max_rule_observations,
+            max_setups=recipe.max_setups,
+            max_risk_publications=recipe.max_risk_publications,
+            max_risk_publication_bytes=recipe.max_risk_publication_bytes,
+            markets=recipe.markets,
+            authority=recipe.authority,
+            economics_json=recipe.economics_json,
+            finance_json=recipe.finance_json,
+            risk_limit_set_json=recipe.risk_limit_set_json,
+            plan_context_json=recipe.plan_context_json,
+            context_publications=recipe.context_publications,
+            economic_publications=recipe.economic_publications,
+            feature_publications=recipe.feature_publications,
+            risk_publications=recipe.risk_publications,
+            execution_seed=recipe.execution_seed,
+            max_recipe_bytes=recipe.max_recipe_bytes,
+            deadline_ns=deadline_ns,
+        )
+
+    def _build_packet(  # noqa: PLR0913 -- Original packet operands and admission allocations remain independent typed inputs.
+        self,
+        batch: RegisteredBatch,
+        job: JobSpec,
+        receipt: StrategyRegistrationReceipt,
+        version: RuleVersion,
+        adaptation: AdaptationSet,
+        *,
+        family_rule_spec: RegistrationSource,
+        manifest: DataManifest,
+        files: tuple[ManifestFile, ...],
+        event_files: tuple[ManifestFile, ...],
+        event_streams: tuple[tuple[str, ...], ...],
+        chunk_catalog_json: str,
+        archive_cache_bytes: int,
+        archive_max_file_bytes: int,
+        archive_max_line_bytes: int,
+        selected_cell: CellKey,
+        max_projections: int,
+        max_plans: int,
+        max_rule_observations: int,
+        max_setups: int,
+        max_risk_publications: int,
+        max_risk_publication_bytes: int,
+        markets: tuple[GeneratedMarketBinding, ...],
+        authority: PlanAuthority,
+        economics_json: str,
+        finance_json: str,
+        risk_limit_set_json: str,
+        plan_context_json: str,
+        context_publications: tuple[GeneratedContextPublication, ...],
+        economic_publications: tuple[GeneratedEconomicPublication, ...],
+        feature_publications: tuple[GeneratedFeaturePublication, ...],
+        risk_publications: tuple[RiskSourcePublication, ...],
+        execution_seed: GeneratedExecutionSeed,
+        max_recipe_bytes: int,
+        deadline_ns: int,
+    ) -> ProducedGeneratedJob:
+        """Construct and bound the one original generated packet for either custody path."""
         self._deadline(deadline_ns)
         registration_bytes = receipt.registration.canonical_bytes()
         namespace = GeneratedStrategyNamespace(

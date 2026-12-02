@@ -1,6 +1,6 @@
 {
   "kind": "P8_OLLAMA_PRIVATE_SERVER_WORKFLOW_CONTROLLER_CARRIER",
-  "status": "OWNERSHIP_CLAIM_PREPARATION_ONLY",
+  "status": "STATIC_READY_NEW_CONTROLLERS_UNRUN_NOT_ADOPTED",
   "owner": "/root/sync_retirement_execution",
   "session": "e4de",
   "machine": "win-naji",
@@ -22,5 +22,72 @@
   "patch": {
     "bytes": 1680,
     "sha256": "d9dfcf7a4fea903be98b2a209bc5b3c9fdeec3324f65ea5a23106c9489c57050"
+  },
+  "outer_nodes": 1,
+  "expected_new_inner_cases": 47,
+  "inner_source_sha256": "84b07f7b80e1caa03fb3bea40772b6592f5f4a8fc6e61b90d308a38e3dacea7e",
+  "fixture_rows": [
+    {
+      "name": "qualify.py",
+      "bytes": 105685,
+      "sha256": "992e9124b8096773020a89fde30d49d0d81cd98855b33abc43342dc983369916"
+    },
+    {
+      "name": "run_with_receipt.py",
+      "bytes": 44580,
+      "sha256": "652d2312c9087f8b86620ccc3f50e7afef8b8e985a59b3fa4898a837199988e4"
+    }
+  ],
+  "limits": [
+    "Only new case controllers are run by the carrier; old12 controls remain unchanged and are not repeated.",
+    "One tiny legacy choice checkpoint; exact inverse production source preserves all old branches.",
+    "No canonical workflow write, adoption, native/private factory, server/runtime or source authority.",
+    "Embedded child source compiled before use; original owned-session runner and functional wait own all child/session/capture cleanup."
+  ],
+  "inner_source_bytes": 9966,
+  "controller_functions": [
+    {
+      "name": "test_imports_only_the_pinned_sibling_receipt",
+      "expected_cases": 1
+    },
+    {
+      "name": "test_new_case_has_exact_closed_argv_without_ordinary_leg_acceptance",
+      "expected_cases": 1
+    },
+    {
+      "name": "test_new_case_refuses_other_target_leg_selection_or_extra_arguments",
+      "expected_cases": 16
+    },
+    {
+      "name": "test_existing_case_choices_keep_their_original_boundary",
+      "expected_cases": 1
+    },
+    {
+      "name": "test_new_terminal_binds_only_the_actual_protected_snapshot",
+      "expected_cases": 2
+    },
+    {
+      "name": "test_new_terminal_keeps_changed_or_missing_source_facts_unproven",
+      "expected_cases": 25
+    },
+    {
+      "name": "test_new_case_requires_frozen_pregate_before_any_child",
+      "expected_cases": 1
+    }
+  ],
+  "production_source_opinion": {
+    "verdict": "CLOSED0_SOURCE_ONLY_3_HUNKS_REVIEWED_BEFORE_TEST_AUTHORING",
+    "qualify_exact_inverse_before_sha256": "2bc349c94e09557e67d52578e017157f73ba6f90d981edc832c419c80cc2863d",
+    "receipt_exact_inverse_before_sha256": "635ce7ad2ad974bed956a0907785faa24ca7ea89fc74fcbea66f767a41b86530",
+    "old_branches_maps_and_Grok_checks_preserved": true,
+    "not_independent_review_of_self_authored_tests": true,
+    "canonical_followup23": "PENDING_ROOT_COMPOSITE_REVIEW_NO_APPEND_HERE"
+  },
+  "static_checks": {
+    "compile_without_import": "PASS4: outer, embedded child, two exact fixtures",
+    "ruff_check": "PASS2: outer and child source via stdin",
+    "ruff_format": "PASS outer check and exact child formatter-byte comparison",
+    "strict_mypy": "PASS2: outer plus extracted child under original project strict config, no-incremental/cache-dir=nul",
+    "tool_notes": "Own-source formatter write unavailable: applied formatted stdin output through authorized editor. mypy -c conflicted with project files configuration: checked exact child through a verified owned temporary .py, removed by identity. No tests/guard/tool-policy bypass."
   }
 }

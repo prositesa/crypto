@@ -87,8 +87,11 @@ def _measurement(base: Path) -> dict[str, object]:
     disk = os.statvfs(base)
     return {
         "load": list(os.getloadavg()),
+        "load_scope": "kernel_getloadavg",
         "memory_available_bytes": int(available[0].split()[1]) * 1024,
+        "memory_scope": "proc_meminfo",
         "disk_available_bytes": disk.f_bavail * disk.f_frsize,
+        "disk_scope": "owned_scratch_statvfs",
     }
 
 

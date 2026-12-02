@@ -375,8 +375,12 @@ def child(  # noqa: C901, PLR0912, PLR0913, PLR0915, PLR0917 -- One owned diagno
     buildx_fd: int,
     owned_cgroup_fd: int,
     engine_view: tuple[tuple[str, ...], str, tuple[int, int, int, int, int]] | None = None,
+    *,
+    case: str = "p6-native-engine-prerequisite",
 ) -> dict[str, Any]:
     """Called only from the original owned native child, before any daemon exists."""
+    if case not in {"p6-native-engine-prerequisite", "p6-native-image-build"}:
+        raise ProbeError("closed engine purpose refused")
     membership_fd = os.open(
         "cgroup.procs", os.O_WRONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=owned_cgroup_fd
     )
@@ -413,12 +417,12 @@ def child(  # noqa: C901, PLR0912, PLR0913, PLR0915, PLR0917 -- One owned diagno
         _syscall(libc, "unshare", _NEWNS)
         after = Path("/proc/self/ns/mnt").stat()
         if (before.st_dev, before.st_ino) == (after.st_dev, after.st_ino):
-            raise ProbeError("private mount namespace unchanged")  # noqa: TRY301
+            raise ProbeError("private mount namespace unchanged")
         _syscall(libc, "mount", None, b"/", None, _MS_REC | _MS_PRIVATE, None)
         new_view_fd = _reopen_owned_cgroup(control, timer, libc, owned_cgroup_fd, engine_view)
         meta = path.lstat()
         if not stat.S_ISDIR(meta.st_mode) or (meta.st_dev, meta.st_ino) != identity:
-            raise ProbeError("owned mountpoint identity changed")  # noqa: TRY301
+            raise ProbeError("owned mountpoint identity changed")
         _syscall(
             libc,
             "mount",
@@ -437,11 +441,17 @@ def child(  # noqa: C901, PLR0912, PLR0913, PLR0915, PLR0917 -- One owned diagno
             )
             private_mounts.append(directory)
         before_net = Path("/proc/self/ns/net").stat()
-        _syscall(libc, "unshare", _NEWNET)
-        after_net = Path("/proc/self/ns/net").stat()
-        if (before_net.st_dev, before_net.st_ino) == (after_net.st_dev, after_net.st_ino):
-            raise ProbeError("private network namespace unchanged")  # noqa: TRY301
-        observations["private_net"] = "CREATED"
+        if case == "p6-native-image-build":
+            test_net = Path("/proc/1/ns/net").stat()
+            if (before_net.st_dev, before_net.st_ino) != (test_net.st_dev, test_net.st_ino):
+                raise ProbeError("IMAGE test network namespace refused")
+            observations["private_net"] = "TEST_CONTAINER_BUILD_ONLY"
+        else:
+            _syscall(libc, "unshare", _NEWNET)
+            after_net = Path("/proc/self/ns/net").stat()
+            if (before_net.st_dev, before_net.st_ino) == (after_net.st_dev, after_net.st_ino):
+                raise ProbeError("private network namespace unchanged")
+            observations["private_net"] = "CREATED"
         before_cgroup = Path("/proc/self/ns/cgroup").stat()
         _syscall(libc, "unshare", _NEWCGROUP)
         after_cgroup = Path("/proc/self/ns/cgroup").stat()
@@ -449,11 +459,11 @@ def child(  # noqa: C901, PLR0912, PLR0913, PLR0915, PLR0917 -- One owned diagno
             after_cgroup.st_dev,
             after_cgroup.st_ino,
         ):
-            raise ProbeError("private cgroup namespace unchanged")  # noqa: TRY301
+            raise ProbeError("private cgroup namespace unchanged")
         with Path("/proc/self/cgroup").open("rb") as source:
             membership = source.read(_FACT_LIMIT + 1)
         if membership != b"0::/\n":
-            raise ProbeError("private cgroup root unavailable")  # noqa: TRY301
+            raise ProbeError("private cgroup root unavailable")
         _syscall(
             libc,
             "mount",
@@ -478,10 +488,19 @@ def child(  # noqa: C901, PLR0912, PLR0913, PLR0915, PLR0917 -- One owned diagno
         finally:
             _close_fds((binary, plugins), sys.exception())
         config_file = path / "daemon.json"
-        config_file.write_bytes(
-            b'{"features":{"containerd-snapshotter":false},"storage-driver":"vfs",'
-            b'"cgroup-parent":"/"}'
-        )
+        if case == "p6-native-image-build":
+            config_file.write_bytes(
+                b'{"features":{"containerd-snapshotter":false},"storage-driver":"vfs",'
+                b'"cgroup-parent":"/","builder":{"entitlements":{"network-host":true}}}'
+            )
+            data_root = path.parent / "p6-image-engine-data"
+            data_root.mkdir(mode=0o700)
+        else:
+            config_file.write_bytes(
+                b'{"features":{"containerd-snapshotter":false},"storage-driver":"vfs",'
+                b'"cgroup-parent":"/"}'
+            )
+            data_root = path / "data"
         runtime = Path("/run/p6-engine")
         runtime.mkdir(mode=0o700)
         runtime_info = runtime.lstat()
@@ -490,7 +509,7 @@ def child(  # noqa: C901, PLR0912, PLR0913, PLR0915, PLR0917 -- One owned diagno
             runtime_info.st_gid,
             stat.S_IMODE(runtime_info.st_mode),
         ) != (0, 0, 0o700):
-            raise ProbeError("private engine runtime directory refused")  # noqa: TRY301
+            raise ProbeError("private engine runtime directory refused")
         endpoint = "unix://" + str(runtime / "engine.sock")
         env = {
             "PATH": str(path / "bin") + ":/usr/bin:/bin",
@@ -506,7 +525,7 @@ def child(  # noqa: C901, PLR0912, PLR0913, PLR0915, PLR0917 -- One owned diagno
             (
                 "--host=" + endpoint,
                 "--config-file=" + str(config_file),
-                "--data-root=" + str(path / "data"),
+                "--data-root=" + str(data_root),
                 "--exec-root=" + str(runtime / "exec"),
                 "--pidfile=" + str(runtime / "daemon.pid"),
                 "--iptables=false",
@@ -525,7 +544,7 @@ def child(  # noqa: C901, PLR0912, PLR0913, PLR0915, PLR0917 -- One owned diagno
             env,
         ).strip()
         if platform != b"linux/arm64":
-            raise ProbeError("native daemon architecture refused")  # noqa: TRY301
+            raise ProbeError("native daemon architecture refused")
         observations["engine"] = "READY_ARM64"
         driver = daemon.command(
             client,
@@ -539,8 +558,20 @@ def child(  # noqa: C901, PLR0912, PLR0913, PLR0915, PLR0917 -- One owned diagno
             env,
         ).strip()
         if len(driver) > _DRIVER_LIMIT or b"\n" in driver:
-            raise ProbeError("native daemon driver report refused")  # noqa: TRY301
+            raise ProbeError("native daemon driver report refused")
         observations["driver"] = driver.decode("ascii")
+        if case == "p6-native-image-build":
+            subject_path = Path(__file__).with_name("linux_p6_image_subject.py")
+            subject_source = control._role_source_data(subject_path)  # noqa: SLF001
+            subject_code = compile(subject_source, str(subject_path), "exec", dont_inherit=True)
+            subject = ModuleType("_governed_p6_image_subject")
+            subject.__file__ = str(subject_path)
+            exec(subject_code, subject.__dict__)  # noqa: S102 -- Fixed protected source, compiled first.
+            observations["image"] = subject.run(control, daemon, timer, path)
+            if control._role_source_data(subject_path) != subject_source:  # noqa: SLF001
+                raise ProbeError("IMAGE subject changed")
+            daemon.stop()
+            return observations
         network = "p6-engine-prereq"
         daemon.command(
             client, ("--host", endpoint, "network", "create", "--internal", network), env
@@ -551,7 +582,7 @@ def child(  # noqa: C901, PLR0912, PLR0913, PLR0915, PLR0917 -- One owned diagno
             env,
         ).strip()
         if internal != b"true":
-            raise ProbeError("owned bridge is not internal")  # noqa: TRY301
+            raise ProbeError("owned bridge is not internal")
         daemon.command(client, ("--host", endpoint, "network", "rm", network), env)
         remaining = daemon.command(
             client,
@@ -568,7 +599,7 @@ def child(  # noqa: C901, PLR0912, PLR0913, PLR0915, PLR0917 -- One owned diagno
             env,
         ).strip()
         if remaining:
-            raise ProbeError("owned bridge removal unproved")  # noqa: TRY301
+            raise ProbeError("owned bridge removal unproved")
         observations["bridge"] = "CREATED_INTERNAL_AND_REMOVED"
         # Exercise actual native container/cgroup execution using only this release's
         # already verified public runc binary, as a throwaway fixed fixture image.
@@ -601,7 +632,7 @@ def child(  # noqa: C901, PLR0912, PLR0913, PLR0915, PLR0917 -- One owned diagno
             env,
         )
         if not runtime_out.startswith(b"runc version "):
-            raise ProbeError("native fixture runtime result refused")  # noqa: TRY301
+            raise ProbeError("native fixture runtime result refused")
         daemon.command(client, ("--host", endpoint, "image", "rm", image), env)
         leftover = daemon.command(
             client,
@@ -618,10 +649,10 @@ def child(  # noqa: C901, PLR0912, PLR0913, PLR0915, PLR0917 -- One owned diagno
             env,
         ).strip()
         if leftover:
-            raise ProbeError("native fixture image removal unproved")  # noqa: TRY301
+            raise ProbeError("native fixture image removal unproved")
         observations["runtime"] = "NATIVE_FIXTURE_EXECUTED_AND_REMOVED"
         daemon.stop()
-    except (OSError, ProbeError, ValueError) as error:
+    except (OSError, RuntimeError, ValueError) as error:
         observations["failure"] = {"type": type(error).__name__, "message": str(error)[:512]}
         if daemon is not None and daemon.output:
             observations["daemon_tail"] = bytes(daemon.output[-1024:]).decode("utf-8", "replace")

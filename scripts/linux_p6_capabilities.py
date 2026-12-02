@@ -170,6 +170,7 @@ def _run_owned(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One child and retire
     engine_fds: tuple[int, int, int] | None = None,
     engine_group: tuple[int, str, tuple[int, int, int, int, int]] | None = None,
     engine_view: tuple[tuple[str, ...], str, tuple[int, int, int, int, int]] | None = None,
+    engine_case: str = "p6-native-engine-prerequisite",
 ) -> dict[str, Any]:
     """The same fork/pipe/pidfd/subreaper transaction; path is owned by its fixed caller."""
     owner = control._RoleChildren()  # noqa: SLF001 -- Original protected subreaper.
@@ -192,9 +193,22 @@ def _run_owned(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One child and retire
                     namespace = ModuleType("_governed_p6_engine_prerequisite")
                     namespace.__file__ = str(helper)
                     exec(program, namespace.__dict__)  # noqa: S102 -- Compiled protected source.
-                    observations = namespace.child(
-                        control, timer, path, identity, *engine_fds, engine_view
-                    )
+                    if engine_case == "p6-native-engine-prerequisite":
+                        observations = namespace.child(
+                            control, timer, path, identity, *engine_fds, engine_view
+                        )
+                    elif engine_case == "p6-native-image-build":
+                        observations = namespace.child(
+                            control,
+                            timer,
+                            path,
+                            identity,
+                            *engine_fds,
+                            engine_view,
+                            case=engine_case,
+                        )
+                    else:
+                        raise RuntimeError("closed engine purpose refused")  # noqa: TRY301
                 payload = json.dumps(observations, sort_keys=True, separators=(",", ":")).encode(
                     "ascii"
                 )
@@ -465,8 +479,12 @@ def run_engine(  # noqa: C901, PLR0911, PLR0912, PLR0915 -- One cgroup owner and
     signals: Any,  # noqa: ANN401 -- Existing native owner and handlers.
     engine_fd: int,
     buildx_fd: int,
+    *,
+    case: str = "p6-native-engine-prerequisite",
 ) -> dict[str, Any]:
     """Own a fresh delegated cgroup before the original child/retirement lifetime."""
+    if case not in {"p6-native-engine-prerequisite", "p6-native-image-build"}:
+        raise RuntimeError("closed engine purpose refused")
     base = Path(__file__).resolve().parent.parent.parent.parent
     name = "p6-engine-" + base.name[-32:]
     descriptors: list[int] = []
@@ -596,6 +614,7 @@ def run_engine(  # noqa: C901, PLR0911, PLR0912, PLR0915 -- One cgroup owner and
             engine_fds=(engine_fd, buildx_fd, group_fd),
             engine_group=(parent_fd, name, group_id),
             engine_view=(components, name, parent_id),
+            engine_case=case,
         )
         _retire_mountpoint(path, info, value)
     except BaseException as primary:

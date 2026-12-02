@@ -33,6 +33,22 @@ def test_archive_receipt_uses_actual_owned_file_and_original_timer(tmp_path: Pat
     assert archive.read_bytes() == data
 
 
+def test_image_measurement_names_the_actual_kernel_and_scratch_views(tmp_path: Path) -> None:
+    point = subject._measurement(tmp_path)
+    assert point["load_scope"] == "kernel_getloadavg"
+    assert point["memory_scope"] == "proc_meminfo"
+    assert point["disk_scope"] == "owned_scratch_statvfs"
+    load = point["load"]
+    memory = point["memory_available_bytes"]
+    disk = point["disk_available_bytes"]
+    assert isinstance(load, list)
+    assert len(load) == 3
+    assert type(memory) is int
+    assert memory > 0
+    assert type(disk) is int
+    assert disk >= 0
+
+
 @pytest.mark.parametrize("kind", ["symlink", "hardlink"])
 def test_archive_receipt_refuses_linked_output(tmp_path: Path, kind: str) -> None:
     original = tmp_path / "original"

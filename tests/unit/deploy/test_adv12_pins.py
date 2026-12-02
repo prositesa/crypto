@@ -13,7 +13,6 @@ native Root custody, an init or READY.
 
 from __future__ import annotations
 
-import hashlib
 import os
 import sys
 from dataclasses import dataclass
@@ -26,7 +25,6 @@ from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from deploy.router import adv12_keyowner as keyowner
 from deploy.router import adv12_pins as pins
 from deploy.router import safebox_state as state
-from deploy.router import supervisor as sup
 from tests.unit.deploy.test_adv12_keyowner import Kernel, OsView
 
 if TYPE_CHECKING:
@@ -128,89 +126,6 @@ def test_zero_equal_or_malformed_keys_never_make_a_table(sbgk: str, bench: str) 
 
 
 # --- publication ----------------------------------------------------------------------------------
-
-
-def test_publication_is_root0400_single_link_no_replace_and_idempotent(operator: World) -> None:
-    raw = publish()
-    assert raw == pins.pins_bytes(operator.sbgk, operator.bench)
-    info = operator.table.stat()
-    assert (info.st_mode & 0o7777, info.st_nlink) == (0o400, 1)
-    assert operator.table.read_bytes() == raw
-    assert publish() == raw
-    assert operator.table.stat().st_ino == info.st_ino  # held, never replaced
-    assert sorted(p.name for p in (operator.sb / "trust").iterdir()) == [
-        "pins.json",
-        "sbgk.identity",
-    ]
-
-
-BASIS = b'{"files":{},"format":"trader.sbox-bootstrap-source.v1","source_bytes":0,"source_files":0}'
-
-
-def test_pins_sha256_is_over_the_exact_held_bytes_without_lf(
-    operator: World, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """The published table satisfies Root's init hold: intent.pins_sha256 hashes these bytes."""
-    raw = publish()
-    target = operator.sb / "state"
-    target.mkdir()
-    target.chmod(0o700)
-    (target / "vault.tv1").write_bytes(b"public ciphertext fixture")
-    (target / "vault.tv1").chmod(0o600)
-    monkeypatch.setattr(state, "SBOX_UID", os.getuid())
-    descriptors: list[int] = []
-    try:
-        _releases, _held, intent, _hash, _finished = state._prepare_init(
-            BASIS, sup.NativeClock(), descriptors
-        )
-    finally:
-        state._close_owned(descriptors)
-    assert intent["pins_sha256"] == hashlib.sha256(raw).hexdigest()
-    assert (operator.sb / "releases" / "INIT_INTENT").exists()
-
-
-def test_a_table_with_another_bench_key_freezes_and_stays_byte_identical(
-    operator: World,
-) -> None:
-    other = pins.pins_bytes(operator.sbgk, fresh_public())
-    operator.table.write_bytes(other)
-    operator.table.chmod(0o400)
-    holds(pins.FROZEN_KEY_CHANGED)
-    assert operator.table.read_bytes() == other
-
-
-def test_a_table_with_another_sbgk_key_freezes_at_the_owner_derive(operator: World) -> None:
-    other = pins.pins_bytes(fresh_public(), operator.bench)
-    operator.table.write_bytes(other)
-    operator.table.chmod(0o400)
-    with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
-        publish()
-    assert excinfo.value.word == keyowner.FROZEN_KEY_CHANGED
-    assert operator.table.read_bytes() == other
-
-
-def test_the_same_keys_under_another_sequence_are_never_resequenced(operator: World) -> None:
-    other = pins.pins_bytes(operator.sbgk, operator.bench, seq=2)
-    operator.table.write_bytes(other)
-    operator.table.chmod(0o400)
-    holds(pins.HELD_PINS_DIFFER)
-    assert operator.table.read_bytes() == other
-
-
-def test_a_concurrent_different_publication_is_never_replaced(
-    operator: World, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    other = pins.pins_bytes(operator.sbgk, fresh_public())
-    real = state._immutable
-
-    def racing(parent: int, name: str, raw: bytes) -> bytes:
-        operator.table.write_bytes(other)  # appears between the check and the NOREPLACE rename
-        operator.table.chmod(0o400)
-        return real(parent, name, raw)
-
-    monkeypatch.setattr(state, "_immutable", racing)
-    holds(pins.FROZEN_KEY_CHANGED)
-    assert operator.table.read_bytes() == other
 
 
 # --- HOLDs that write nothing -----------------------------------------------------------------
@@ -355,33 +270,31 @@ def test_a_transport_directory_alone_owned_by_the_overflow_id_holds_as_pa2(
     _nothing_written(operator)
 
 
-def test_a_local_bench_key_derivable_through_the_real_seam_never_replaces_the_export(
+def test_retained_bench_reader_uses_export_even_when_a_local_key_is_derivable(
     operator: World, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """S1 made the bench derive real; step 0 still reads only the workshop Root's export."""
+    """Retained component DATA: FD7 derivation never substitutes for the held export."""
     si = tmp_path.resolve() / "si"
     si.mkdir()
     si.chmod(0o755)
     monkeypatch.setattr(keyowner, "SI", si)
-    local = keyowner.ensure_identity(Kernel(), state, "bench", generate=True)  # the real seam
+    local = keyowner.ensure_identity(Kernel(), state, "bench", generate=True)
     assert local != operator.bench
     operator.export.unlink()
-    holds(pins.MISSING_BENCH)  # never the local key, never a fake one
+    with pytest.raises(pins.PinsHold) as excinfo:
+        pins.read_bench_identity(keyowner)
+    assert excinfo.value.word == pins.MISSING_BENCH
     _nothing_written(operator)
     export_bench(operator.si_out, operator.bench)
-    raw = publish()
-    assert raw == pins.pins_bytes(operator.sbgk, operator.bench)  # the export, not the local key
-    assert local.encode() not in operator.table.read_bytes()
+    assert pins.read_bench_identity(keyowner) == operator.bench
+    assert pins.read_bench_identity(keyowner) != local
+    _nothing_written(operator)
 
 
-def test_the_workshop_export_is_exactly_what_step_zero_reads(
+def test_workshop_export_agrees_with_retained_bench_reader(
     operator: World, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """ROOT_BENCH_LEAF_ACK S4: the workshop Root's export is the record step 0 reads and pins.
-
-    The real ``workshop_first_start`` (real bench probes through the FD7 seam) writes the export
-    into the very si-out projection the pins reader holds; nothing is stubbed between them.
-    """
+    """Retained component DATA: compare the real exported record with its direct reader."""
     si = tmp_path.resolve() / "si"
     si.mkdir()
     si.chmod(0o755)
@@ -392,9 +305,7 @@ def test_the_workshop_export_is_exactly_what_step_zero_reads(
     assert exported != operator.bench
     assert operator.export.read_bytes() == (si / "keys" / "bench.identity").read_bytes()
     assert pins.read_bench_identity(keyowner) == exported
-    raw = publish()
-    assert raw == pins.pins_bytes(operator.sbgk, exported)
-    assert operator.table.read_bytes() == raw
+    _nothing_written(operator)
 
 
 def test_adv12_pins_pins_its_subject_constants() -> None:

@@ -12,6 +12,7 @@ transaction stays owed to the router's governed Root control.
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import json
 import os
@@ -96,6 +97,124 @@ def world(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> World:
     monkeypatch.setattr(state, "ROOT_UID", uid)
     monkeypatch.setattr(state, "SBOX_UID", uid)
     return World(mount, vault, trust)
+
+
+@pytest.fixture
+def pa1_data(world: World, monkeypatch: pytest.MonkeyPatch) -> World:
+    """PA1 DATA projects Root uid/path/mount observations onto World; no native custody."""
+    monkeypatch.setattr(os, "getresuid", lambda: (0, 0, 0))
+    monkeypatch.setattr(os, "getresgid", lambda: (0, 0, 0))
+    monkeypatch.setattr(state, "_state_mount", lambda: list(MOUNT_ROW))
+    world.record("pins.json").unlink()
+    return world
+
+
+def _no_init_records(world: World) -> None:
+    for name in ("INIT_BASIS", "INIT_INTENT", "INIT_RESULT"):
+        assert not world.record(name).exists()
+
+
+def test_pa1_publication_is_0400_single_link_and_idempotent(pa1_data: World) -> None:
+    state.publish_init_pins()
+    table = pa1_data.record("pins.json")
+    raw = table.read_bytes()
+    assert raw == PINS == b'{"format":1,"pins":{},"seq":1}'
+    assert state.parse_init_pins(raw) == {}
+    assert not raw.endswith(b"\n")
+    info = table.stat()
+    assert (info.st_mode & 0o7777, info.st_nlink) == (0o400, 1)
+    state.publish_init_pins()
+    assert table.read_bytes() == raw
+    assert table.stat().st_ino == info.st_ino
+    assert names(pa1_data.trust) == ["pins.json"]
+    _no_init_records(pa1_data)
+
+
+def test_published_pa1_bytes_bind_init_intent_without_lf(pa1_data: World) -> None:
+    state.publish_init_pins()
+    raw = pa1_data.record("pins.json").read_bytes()
+    assert raw == PINS
+    assert not raw.endswith(b"\n")
+    intent, intent_hash, finished = prepare()
+    assert finished is None
+    assert intent["pins_sha256"] == hashlib.sha256(raw).hexdigest()
+    assert intent_hash == hashlib.sha256(pa1_data.record("INIT_INTENT").read_bytes()).hexdigest()
+
+
+@pytest.mark.parametrize(
+    ("peer", "container"),
+    [("bench", "trader-workshop"), ("sbgk", "trader-sbox")],
+    ids=["retired-bench", "retired-sbgk"],
+)
+def test_pa1_publisher_preserves_foreign_existing_table(
+    pa1_data: World, peer: str, container: str
+) -> None:
+    other = canonical(
+        {"format": 1, "pins": {peer: {"container": container, "key": "ab" * 32}}, "seq": 1}
+    )
+    table = pa1_data.record("pins.json")
+    write_0400(table, other)
+    inode = table.stat().st_ino
+    with pytest.raises(state.ImportControlError, match=r"^import immutable metadata differs$"):
+        state.publish_init_pins()
+    assert table.read_bytes() == other
+    assert table.stat().st_ino == inode
+    _no_init_records(pa1_data)
+
+
+def test_pa1_publisher_never_resequences_existing_table(pa1_data: World) -> None:
+    other = PINS.replace(b'"seq":1', b'"seq":2')
+    table = pa1_data.record("pins.json")
+    write_0400(table, other)
+    inode = table.stat().st_ino
+    with pytest.raises(state.ImportControlError, match=r"^import immutable metadata differs$"):
+        state.publish_init_pins()
+    assert table.read_bytes() == other
+    assert table.stat().st_ino == inode
+    _no_init_records(pa1_data)
+
+
+def test_pa1_publisher_never_replaces_racing_table(
+    pa1_data: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    table = pa1_data.record("pins.json")
+    other = PINS.replace(b'"seq":1', b'"seq":2')
+    real_immutable = state._immutable
+    real_rename = state._rename_owned_entry
+    raced = False
+    first_temporary: list[str] = []
+    foreign_inodes: list[int] = []
+    rename_attempts: list[tuple[str, str]] = []
+
+    def racing(parent: int, source: str, target: str) -> None:
+        nonlocal raced
+        if target == state.PINS and not raced:
+            raced = True
+            first_temporary.append(source)
+            assert os.stat(source, dir_fd=parent, follow_symlinks=False).st_size == len(PINS)
+            assert not table.exists()
+            real_immutable(parent, target, other)
+            foreign_inodes.append(table.stat().st_ino)
+            assert table.read_bytes() == other
+        rename_attempts.append((source, target))
+        real_rename(parent, source, target)
+
+    monkeypatch.setattr(state, "_rename_owned_entry", racing)
+    descriptors = open_descriptors()
+    with pytest.raises(OSError, match=rf"\[Errno {errno.EEXIST}\]") as excinfo:
+        state.publish_init_pins()
+    assert excinfo.value.errno == errno.EEXIST
+    assert raced
+    assert len(rename_attempts) == 2
+    assert all(target == state.PINS for _source, target in rename_attempts)
+    assert len({source for source, _target in rename_attempts}) == 2
+    assert table.read_bytes() == other
+    assert table.stat().st_ino == foreign_inodes[0]
+    assert len(first_temporary) == 1
+    assert not (pa1_data.trust / first_temporary[0]).exists()
+    assert names(pa1_data.trust) == ["pins.json"]
+    assert open_descriptors() == descriptors
+    _no_init_records(pa1_data)
 
 
 def prepare(basis: bytes = BASIS) -> tuple[dict[str, str], str, bytes | None]:

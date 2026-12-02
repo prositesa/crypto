@@ -40,13 +40,13 @@ SOURCE_PINS = {
         "8dd9527aa01dc4894f6a93c79f7ce7e58e9d59866eb485bd6cd1783e5fcc632a"
     ),
     "deploy/router/brain_cli_install.py": (
-        "54b9cc696d01f53487be59bedb65e79aee30adc9bd79c22b6e185ac28e2e5326"
+        "b690a7db08d294b0ee89b2031408d0b8d41df98d7d903b5bf373de4ea334b55b"
     ),
     "deploy/router/brain_root_policy.py": (
-        "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c"
+        "9db5694a2ef0ea865868065fb906600a4f77779390822e467fd5c88ab049f0ad"
     ),
     "deploy/router/brain_spawn_helper.py": (
-        "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1"
+        "8379e05f82b986ddf31c46d3088aab3afd5b42122cbb556e3787829233e552db"
     ),
     "deploy/router/trader_release.py": (
         "afb5555b2070dcd58c91a1072931a44142350df3453719068aa0afe5155b37bd"

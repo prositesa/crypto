@@ -425,6 +425,7 @@ EXPORT_SOURCE = (
     "src/trader_domain/quality_publication.py",
     "src/trader_domain/rate_budget.py",
     "src/trader_domain/recon_model.py",
+    "src/trader_domain/recovered_primary.py",
     "src/trader_domain/risk_aggregate.py",
     "src/trader_domain/risk_book.py",
     "src/trader_domain/risk_ceilings.py",

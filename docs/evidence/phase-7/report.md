@@ -521,6 +521,21 @@ its original64KiB JSON/128B synthetic ELF contract directly. No builder/runtime 
 protection changed; the official pre-gate is rerun on the repaired source. Original report
 and mypy-09721447f5-ua406roq remain in canonical cache.
 
+QUAL-P7-COMMON-46F-XB completed on exact clean46f with3742PASS/4FAIL and one approved
+native-only SI5-latency skip, archive SHA3c23012cd40b6a794d17ebe0d97de9fe999d1326db4feb2c6a8523e6bebd4dac;
+source identity held and its owned frozen worktree was removed. Two failures were stale
+P8 oracles that still called Claude unknown; the test-only repair now preserves unknown
+other_cli refusal and known Claude INPUT_LAYOUT before file I/O when manifest is absent.
+Ruff/format/compile/strict normal-import mypy pass on that affected file.
+
+The remaining failures are inherited source contracts: VEN requires registration and
+real earlier same-operand Binance-segment guards at observe_account_positions,
+RecoveredAccountProtection.covers and _recover, and the native portal export is missing
+recovered_primary.py's runtime-domain import closure. RootP6 released only the three
+registry entries and measured export/current-pin rows; actual financial guard behavior
+stays with that owner. No scanner exemption, TYPE_CHECKING move, financial rewrite or
+whole rerun is authorized by this result. Original failed scopes/evidence stay recorded.
+
 
 The P9/P6-released legacy discussion successor is implemented on isolated
 codex/p7-discussion-20261202, claim558351478c8498728089329f4eba8163a5c4a1ff. It adds the
@@ -544,6 +559,44 @@ constructor's empty input never substitutes for an unavailable source at the bin
 Global V3 refusal remains; this legacy read path removes that authority-decoder dependency
 without changing any financial admission.
 
+
+The subsequent explicit RootP6 release was applied at48f1686564: the two Binance-only
+observe/covers paths now retain non-Binance no-effect/False and validate the original
+segment operand before branching. Generic _recover uses the existing quantity-unit table;
+only COIN_M is inverse and both original Fraction expressions are unchanged. Exact two
+RECOVERY_GUARDED_BRANCHES follow existing registry groups, with the scanner unchanged;
+there is no _recover registry exemption. Actual uneven-fill OKX-linear/COIN-M-inverse
+controls preserve independent averages40000/36000 and wrong-average/executed inventory
+refusals. Integrated independent review is C0; Ruff/format/compile and strict normal-import
+mypy on changed4 pass. A separate extra unchanged native-test import cohort exposes the
+existing optional-mark comparison in test_shell.py; its RED is preserved, not suppressed.
+The only measured missing export row recovered_primary.py is now present (patchd4fd9598).
+Linux failed/affected qualification remains OPEN.
+
+Official BUILD-P7-COMMON-46F-TWICE completed from exact46f/source identity held with the
+original retained public bytes/JSON and unchanged Root verify_bundle. Both110318926-byte
+bundles have the approved aa1cb6e9662c6b91bf9a9ba39195f0d5905f69c61762fa4e785a3944f5a69568;
+tar ba65b816a32aa7538de48768295524650b886cb50a55d8c74c52438d0285d576 and installed-candidate
+tree4e07572b4c67375cb0821c15dd042fcc62e9f2102a02c0113c0e035830725238 match the original.
+Archive38dd793c99f5a05e8340c8f60d7de484bf37390e5ba85ed011e4dd763879cfc3 readback/owned
+container absence/worktree removal are verified. This proves offline reproducibility only;
+no vendor execution, actual installation, native or phase acceptance is inferred.
+
+Full pre-gate53c9 held source and refused the test's subject-derived MAX_LOG_ROWS boundary.
+Test-only060a substitutes independent4097, leaving kernel bytes/4096 limit unchanged;
+its full pre-gate is GREEN (B architecture+readviews, required A readviews). Source386 C0
+therefore remains valid; current test fixture and original386 packet are distinct inputs.
+
+
+QUAL-P7-REPAIR-C1D986-XB held exact clean c1d986626bf77afde70916f7acb8aeb5b7621b3d
+(tree d6edfac1ec0c9e68a73687e64c2f0bd7e4613a38) and stopped PREGATE_RED before any Linux
+leg. Archive64d0a6d208637cc0f163495812895cbc89ded50b27ac96bd69ce60680699229c is retained;
+its owned frozen worktree was removed. The only findings are two historical P5 venue-fixture
+input hashes in the exact published closed ledger, not active current-file pins. They refer
+to the measured temporary P5 repair, whose old tracked source and later accepted product
+are distinct. Preserve both historical values and their original source/run association.
+The existing historical-provenance verifier needs a bounded valid-work correction with the
+RootP6 tool owner; no ledger repin, tool bypass, waiver, Linux pass or phase claim.
 
 The P7 new-only private discussion consumer is now implemented on the isolated portal
 carrier: released d116 verified tail, one original runtime.journal projection seeded after

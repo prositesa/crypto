@@ -221,3 +221,12 @@ the original reader behavior and leaves P6's broader READER_PATHS successor
 separate. No historical P5 accepted receipt is refreshed. Affected static3
 passes; runtime remains UNRUN. Source proof29f008bb and patch00a5e15a are retained
 in canonical p17-resume-20261202.
+
+Current mainf4a26 is composed ordinarily at aacda9e4a2. The sole conflict is the
+current-main verifier phrase; every existing P6/P7/P12/P14 registration control
+is retained. On that exact clean frozen source, the new whole mypy report has
+three unused-ignore errors in two direct FakeGuardReader consumers out of714
+files; the previous56 errors are absent. The comments became redundant after
+the measured reader return-type repair. The full pre-gate is still running;
+this intermediate report is not GREEN. Canonical report:
+pregate-reports/mypy-aacda9e4a2-jzyw52c9. The frozen source remains unchanged.

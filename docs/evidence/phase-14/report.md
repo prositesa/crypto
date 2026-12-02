@@ -54,6 +54,13 @@ references; a later unrelated audit cannot replace either source. Oversized rows
 metadata and an explicit reason, and missing exact Autopsy joins remain unknown. The corrected
 three-file implementation is source-reviewed C0; its nine actual-Store controls are UNRUN.
 
+LearningRuntime now consumes the original PAPER outbox through TrainingRecorder and continues
+from committed Core TRAINING_RECORDED events through the original Autopsy components and cursor.
+Cancellation settles its bounded work and preserves completed state/errors. Missing raw training
+context, policy, C1 facts, P9 owner or code catalogue stays explicit HOLD. The service wake/lifetime
+hook is not composed. Runtime and the owner-released four exit names plus COMMON are source-C0;
+registration writes no measured result or approval, and these new controls are Linux UNRUN.
+
 ## Existing source and evidence
 
 The preserved lane is `3caaf9b6c8e40089de0aa5491f795ae11b8402ac`: 39 learning
@@ -131,9 +138,9 @@ an enum cannot substitute for original plan/brain/fill/cost provenance.
    Include `test_learn_static.py`: its filesystem inputs are not import edges.
 2. Complete LE4 original ingestion and LE5 registered-rule storage, scoped rollback,
    genesis/recovery and authenticated HUMAN operations through the existing Store writer.
-   P6 retains Store registration,
-   configuration/class S, financial service and risk paths; prepare precise
-   integration offers instead of introducing another database or authority.
+   The released migration6+7/Class S/exit-name hunks are composed. Original
+   entry/context/strategy registration and authenticated service/risk bindings
+   remain owner integrations; no second database or authority is introduced.
 3. Connect the implemented LE10 runtime proposal/preregistration/e-LOND/stage/probation/
    rollback custody above the existing kernels, retaining original variant,
    evidence, window, book and chronology bindings.

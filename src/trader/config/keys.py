@@ -200,12 +200,20 @@ PHASE_12_EXIT_NAMES: Final = (
     "crash_suite_complete",
     "mutation_survivors",
 )
+# Phase 14 closing amendment: result names only, never measured results or defaults.
+PHASE_14_EXIT_NAMES: Final = (
+    "autopsy_coverage",
+    "live_parameter_write_paths_outside_adapt_activator",
+    "adapt_rows_to_class_h_or_c",
+    "adapt_upward_without_gate",
+)
 PHASE_EXIT_NAMES: Final = MappingProxyType(
     {
         1: (*PHASE_1_EXIT_NAMES, *COMMON_EXIT_NAMES),
         4: (*PHASE_4_EXIT_NAMES, *COMMON_EXIT_NAMES),
         5: (*PHASE_5_EXIT_NAMES, *COMMON_EXIT_NAMES),
         12: (*PHASE_12_EXIT_NAMES, *COMMON_EXIT_NAMES),
+        14: (*PHASE_14_EXIT_NAMES, *COMMON_EXIT_NAMES),
     }
 )
 # The result an exit check must record for its phase to pass: "= true" in AR-P-01 and AR-P-00. A

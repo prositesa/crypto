@@ -23,7 +23,7 @@ from typing import TYPE_CHECKING, Final, Protocol, TypeVar, cast
 from urllib.parse import urlsplit
 
 from trader.agent.brain.accounts import AccountBook
-from trader.agent.brain.budget import BudgetRefusedError, CallBudget
+from trader.agent.brain.budget import BudgetRefusedError, CallBudget, SlotLifetime
 from trader.agent.brain.check import OutputCheck
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.providers_state import ProviderBook
@@ -324,6 +324,21 @@ class RunnerChannel(Protocol):
     async def send(self, frame: LinkFrame) -> None: ...
 
 
+@dataclass(frozen=True, slots=True)
+class InvocationPublication:
+    """Original successful export DATA; no execution or completion authority."""
+
+    context_ref: str
+    context_sha256: str
+    call_payload_sha256: str
+    dispatch_record_hash: str
+    invocation_record_hash: str
+    issued_mono_ns: int
+    expires_mono_ns: int
+    boot_id: str
+    time_namespace: str
+
+
 class InvocationContextPublisher(Protocol):
     """Trusted Core composition; a publication failure prevents delivery."""
 
@@ -332,7 +347,7 @@ class InvocationContextPublisher(Protocol):
 
     def publish_invocation(
         self, frame: NativeBrainInvocation, dispatch: JournalEntry, invocation: JournalEntry
-    ) -> None: ...
+    ) -> InvocationPublication | None: ...
 
 
 class LoginContextRetirer(Protocol):
@@ -403,6 +418,13 @@ class _Pending:
     debit: NativeAiDispatch
     check: OutputCheck | None
     completed_status: _CompletedStatus | _CurrentCompletedStatus | None = None
+    invocation: NativeBrainInvocation | None = None
+    publication: InvocationPublication | None = None
+
+    def retain_publication(
+        self, invocation: NativeBrainInvocation, publication: InvocationPublication | None
+    ) -> None:
+        self.invocation, self.publication = invocation, publication
 
 
 class _StatusPhase(StrEnum):
@@ -584,6 +606,19 @@ class CoreInvocationProducer:
             raise RuntimeRefusedError("MANAGEMENT_HORIZON_REFUSED")
         return remaining
 
+    def management_slot_lifetime(
+        self, horizon: ManagementOperationHorizonV1, publication: InvocationPublication | None
+    ) -> SlotLifetime:
+        """Read current original-domain lifetime; a generic refusal proves no expiry."""
+        reader = getattr(self._publisher, "management_slot_lifetime", None)
+        if not callable(reader):
+            return "UNKNOWN"
+        try:
+            state = reader(horizon, publication)
+        except (OSError, RuntimeError, ValueError):
+            return "UNKNOWN"
+        return cast("SlotLifetime", state) if state in {"LIVE", "EXPIRED", "UNKNOWN"} else "UNKNOWN"
+
     def _scope(self, job: BrainJob, entries: tuple[JournalEntry, ...]) -> str | None:
         intent, request = self._intent(job), job.request
         if type(request) is ManagementCallRequest:
@@ -708,7 +743,13 @@ class CoreInvocationProducer:
             raise RuntimeRefusedError("INVOCATION_DEBIT_BINDING_REFUSED")
 
     def produce(
-        self, job: BrainJob, session: Session, debit: NativeAiDispatch
+        self,
+        job: BrainJob,
+        session: Session,
+        debit: NativeAiDispatch,
+        *,
+        on_publication: Callable[[NativeBrainInvocation, InvocationPublication | None], None]
+        | None = None,
     ) -> NativeBrainInvocation:
         """Fsync context after its debit; an uncertain delivery never mints a second id."""
         self._debit_holds(job, session, debit)
@@ -775,8 +816,13 @@ class CoreInvocationProducer:
                     context=legacy_context,
                 )
             )
-        if self._publisher is not None:
+        publication = (
             self._publisher.publish_invocation(frame, matches[0], invocation)
+            if self._publisher is not None
+            else None
+        )
+        if on_publication is not None:
+            on_publication(frame, publication)
         return frame
 
 
@@ -809,7 +855,9 @@ class BrainRuntime:
         self.journal, self.clock, self.settings = journal, clock, settings
         self._invocations: CoreInvocationProducer | None = None
         self.book = ProviderBook(journal)
-        self.budget = CallBudget(journal, clock, settings)
+        self.budget = CallBudget(
+            journal, clock, settings, management_slot=self._management_slot_lifetime
+        )
         self._specs, self._models = dict(specs), dict(models)
         self._prompt_guard, self._charter = prompt_guard, charter_hash
         self._timing_observer: Callable[[], OwnedExchangeObservation] | None = None
@@ -1919,6 +1967,69 @@ class BrainRuntime:
             raise RuntimeRefusedError("CORE_LOGIN_CONTEXT_OWNER_REQUIRED")
         self._retire_login_context(provider, session_id)
         self.check_context_retirement()
+
+    def _management_slot_lifetime(
+        self, debit: NativeAiDispatch, entries: tuple[JournalEntry, ...]
+    ) -> SlotLifetime:
+        """Keep the existing unfinished debit; missing RAM cannot prove retirement."""
+        if not isinstance(debit, AiDispatchRecordV2):
+            return "LEGACY_UTC"
+        originals = [
+            e
+            for e in entries
+            if isinstance(e.record, ManagementReviewRecord)
+            and e.record.request_id == debit.request_id
+        ]
+        if len(originals) != 1:
+            return "UNKNOWN"
+        original = originals[0].record
+        if (
+            not isinstance(original, ManagementReviewRecord)
+            or original.scope != debit.scope
+            or original.provider_id is not debit.provider_id
+            or original.account_id != debit.account_id
+            or original.model_id != debit.model_id
+            or original.attempt != debit.attempt
+        ):
+            return "UNKNOWN"
+        horizon = (
+            original.operation_horizon if isinstance(original, ManagementReviewRecordV2) else None
+        )
+        if horizon is None:
+            return "LEGACY_UTC"
+        publication = None
+        pending = self._pending.get(debit.request_id)
+        if pending is not None and pending.publication is not None:
+            frame, publication = pending.invocation, pending.publication
+            dispatches = [e for e in entries if e.record == debit]
+            invocations = [
+                e
+                for e in entries
+                if isinstance(e.record, AiInvocationRecordV3)
+                and e.record.request_id == debit.request_id
+            ]
+            if (
+                frame is None
+                or pending.debit != debit
+                or len(dispatches) != 1
+                or len(invocations) != 1
+                or frame.request.request_id != debit.request_id
+                or frame.context.scope_record_hash != originals[0].record_hash
+                or frame.context.request_sha256 != original.request_sha256
+                or frame.context.dispatch_record_hash != dispatches[0].record_hash
+                or publication.dispatch_record_hash != dispatches[0].record_hash
+                or publication.invocation_record_hash != invocations[0].record_hash
+                or not isinstance(invocations[0].record, AiInvocationRecordV3)
+                or invocations[0].record.context != frame.context
+            ):
+                return "UNKNOWN"
+        # Without the actual export after restart, H is only a conservative
+        # occupation upper bound. It never recreates a call cap or effect authority.
+        return (
+            self._invocations.management_slot_lifetime(horizon, publication)
+            if self._invocations is not None
+            else "UNKNOWN"
+        )
 
     def bind_invocations(self, producer: CoreInvocationProducer) -> None:
         """One concrete production owner, before any session, queue or runtime starts."""
@@ -3300,7 +3411,12 @@ class BrainRuntime:
             if self._invocations is None:
                 frame = LinkFrame(verb, request)
             else:
-                invocation = self._invocations.produce(queued.job, session, debit)
+                invocation = self._invocations.produce(
+                    queued.job,
+                    session,
+                    debit,
+                    on_publication=self._pending[request.request_id].retain_publication,
+                )
                 frame = LinkFrame(
                     LinkVerb.CALL_INVOKE_V2
                     if type(invocation) is BrainInvocationV2

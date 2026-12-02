@@ -26,6 +26,7 @@ from trader.agent.brain.accounts import AccountBook, signin_session_id_of
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.runtime import (
     CurrentStatusIntent,
+    InvocationPublication,
     RuntimeRefusedError,
     Session,
     StatusContextIOError,
@@ -65,6 +66,7 @@ from trader_domain.canonical_json import canonical_sha256
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
+    from trader.agent.brain.budget import SlotLifetime
     from trader_domain.brain_wire import AccountOperationRequestV1
     from trader_domain.clock import Clock
     from trader_domain.management_horizon import ManagementOperationHorizonV1
@@ -728,6 +730,38 @@ class AccountContextPublisher:
         """Actual current-domain check; the caller cannot renew the supplied original cap."""
         issued, _, _ = self._management_window(horizon)
         return horizon.deadline_mono_ns - issued
+
+    def management_slot_lifetime(
+        self, horizon: ManagementOperationHorizonV1, publication: InvocationPublication | None
+    ) -> SlotLifetime:
+        """Read original native occupation; unavailable identity is never expiry."""
+        try:
+            identity = self._measured()
+            now = self.clock.monotonic_ns()
+        except (OSError, RuntimeError, ValueError):
+            return "UNKNOWN"
+        if (
+            type(now) is not int
+            or (identity.boot_id, identity.time_namespace)
+            != (horizon.boot_id, horizon.time_namespace)
+            or now < horizon.issued_mono_ns
+        ):
+            return "UNKNOWN"
+        if now >= horizon.deadline_mono_ns:
+            return "EXPIRED"
+        if publication is None:
+            return "LIVE"
+        if (
+            (publication.boot_id, publication.time_namespace)
+            != (identity.boot_id, identity.time_namespace)
+            or not horizon.issued_mono_ns
+            <= publication.issued_mono_ns
+            < publication.expires_mono_ns
+            <= horizon.deadline_mono_ns
+            or now < publication.issued_mono_ns
+        ):
+            return "UNKNOWN"
+        return "EXPIRED" if now >= publication.expires_mono_ns else "LIVE"
 
     def publish_post_signin_status(
         self, runner: Session, core_signin_session_id: str, *, deadline_utc_ns: int | None = None
@@ -1447,7 +1481,7 @@ class AccountContextPublisher:
 
     def publish_invocation(
         self, frame: NativeBrainInvocation, dispatch: JournalEntry, invocation: JournalEntry
-    ) -> None:
+    ) -> InvocationPublication:
         """Called only after actual AiInvocationRecord append/fsync, before transport."""
         try:
             frame = native_invocation(frame)
@@ -1530,7 +1564,7 @@ class AccountContextPublisher:
             else:
                 issued, expires, identity = self._management_window(horizon)
             digest = hashlib.sha256(body).hexdigest()
-            self._publish(
+            published = self._publish(
                 "calls",
                 f"{context.call_id}.{digest}.json",
                 {
@@ -1552,6 +1586,17 @@ class AccountContextPublisher:
                     "dispatch_record_hash": dispatch.record_hash,
                     "invocation_record_hash": invocation.record_hash,
                 },
+            )
+            return InvocationPublication(
+                context_ref=published.context_ref,
+                context_sha256=published.context_sha256,
+                call_payload_sha256=digest,
+                dispatch_record_hash=dispatch.record_hash,
+                invocation_record_hash=invocation.record_hash,
+                issued_mono_ns=issued,
+                expires_mono_ns=expires,
+                boot_id=identity.boot_id,
+                time_namespace=identity.time_namespace,
             )
         except (OSError, ValueError, RuntimeError):
             raise _held() from None

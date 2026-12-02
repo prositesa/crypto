@@ -8,8 +8,8 @@ publishes, persists and authenticates nothing. Core (ChangeGate) must still bind
 ledger, journal order, evidence source and the actual backtest result file before any effect.
 
 Fail closed: a missing measurement (None) never passes, every step needs the previous stage's
-passed verdict bound to the SAME pre-registration hash, pairing key and policy hash, an S1 or S2
-verdict also to the SAME registered variant the state tracks, no stage is skipped, and
+passed verdict bound to the SAME pre-registration hash, pairing key, policy hash and registered
+variant the state tracks, no stage is skipped, and
 HYPOTHETICAL or PAPER evidence never carries a LIVE up-move (LM18).
 """
 
@@ -161,11 +161,13 @@ class PreRegistration(LabModel):
 class ReplayResult(LabModel):
     """The hashed Phase 12 backtest result file, read as DATA (M§28 BACKTEST).
 
+    ``variant_ref`` names the measured registered variant without a default or inference.
     ``paired_mean_d`` is the variant's paired mean d in R and ``own_expectancy`` its own net
     expectancy in R, both at ``cost_multiple`` x costs; None is not measured."""
 
     result_sha256: Sha256Hex
     prereg_hash: Sha256Hex
+    variant_ref: Ref
     pairing_key: PairingKey
     policy_hash: Sha256Hex
     cost_multiple: Positive
@@ -186,6 +188,7 @@ class ReplayScreenVerdict(LabModel):
 
     stage: Literal["S0"]
     prereg_hash: Sha256Hex
+    variant_ref: Ref
     policy_hash: Sha256Hex
     result_sha256: Sha256Hex
     passed: StrictBool
@@ -245,6 +248,7 @@ def screen_replay(
     registration = PreRegistration.model_validate(prereg)
     stage_policy = StagePolicy.model_validate(policy)
     _bind(registration, stage_policy, key=checked.pairing_key, digest=checked.prereg_hash)
+    _check_variant_registered(registration, checked.variant_ref)
     if checked.policy_hash != stage_policy.policy_hash:
         raise StageRefusedError(StageRefusal.POLICY_MISMATCH, "the replay ran under another policy")
     mean, own = checked.paired_mean_d, checked.own_expectancy
@@ -252,6 +256,7 @@ def screen_replay(
     return ReplayScreenVerdict(
         stage="S0",
         prereg_hash=registration.prereg_hash,
+        variant_ref=checked.variant_ref,
         policy_hash=stage_policy.policy_hash,
         result_sha256=checked.result_sha256,
         passed=not refusals,
@@ -263,10 +268,11 @@ def screen_replay(
 
 
 class ProbationRecord(LabModel):
-    """Caller-measured S3 facts in the champion's book: book trades, the elapsed span and the
-    count of rollback alarms (5.7) raised in it; None alarms is not measured."""
+    """Caller-measured S3 facts for one registered variant in the champion's book: book trades,
+    the elapsed span and rollback alarms (5.7); None alarms is not measured."""
 
     prereg_hash: Sha256Hex
+    variant_ref: Ref
     start_ns: Nanoseconds
     end_ns: Nanoseconds
     book_trades: NonNegativeCount
@@ -290,6 +296,7 @@ class ProbationVerdict(LabModel):
 
     stage: Literal["S3"]
     prereg_hash: Sha256Hex
+    variant_ref: Ref
     policy_hash: Sha256Hex
     passed: StrictBool
     refusals: tuple[ProbationRefusal, ...]
@@ -324,15 +331,27 @@ def _probation_refusals(
     return tuple(reason for reason in ProbationRefusal if failed[reason])
 
 
-def evaluate_probation(record: ProbationRecord, *, policy: StagePolicy) -> ProbationVerdict:
-    """S3 exit: both floors hold (at least min trades AND min whole days) and no alarm."""
+def evaluate_probation(
+    record: ProbationRecord, *, prereg: PreRegistration, policy: StagePolicy
+) -> ProbationVerdict:
+    """S3 exit of one registered variant: both floors hold and no alarm. The registration
+    binds its hash, policy and variant; advance separately checks the actual pairing and book."""
     checked = ProbationRecord.model_validate(record)
+    registration = PreRegistration.model_validate(prereg)
     stage_policy = StagePolicy.model_validate(policy)
+    _bind(
+        registration,
+        stage_policy,
+        key=registration.pairing_key,
+        digest=checked.prereg_hash,
+    )
+    _check_variant_registered(registration, checked.variant_ref)
     elapsed = checked.end_ns - checked.start_ns
     refusals = _probation_refusals(checked.book_trades, elapsed, checked.alarms, stage_policy)
     return ProbationVerdict(
         stage="S3",
         prereg_hash=checked.prereg_hash,
+        variant_ref=checked.variant_ref,
         policy_hash=stage_policy.policy_hash,
         passed=not refusals,
         refusals=refusals,
@@ -354,11 +373,10 @@ type StageVerdict = Annotated[
 class StageEvidence(LabModel):
     """A verdict bound to its registration, pairing key and the book its rows came from.
 
-    Every verdict also names its own registration (``prereg_hash``), and an S1 StudyVerdict or
-    S2 PaperVerdict its registered variant (``variant_ref``); advance refuses a verdict whose
-    hash is not the registration's or whose variant is not the state's. Both are still the
-    caller's DATA: Core must authenticate the hash, this binding and the evidence rows against
-    the trial ledger."""
+    Every verdict names its own registration (``prereg_hash``) and registered variant
+    (``variant_ref``). Advance refuses a verdict of another registration or variant. Both are
+    still caller DATA: Core authenticates the hash, binding and evidence rows against the trial
+    ledger."""
 
     prereg_hash: Sha256Hex
     pairing_key: PairingKey
@@ -406,7 +424,7 @@ class StageState(LabModel):
 
 
 def _check_variant_registered(registration: PreRegistration, variant_ref: str) -> None:
-    """A state tracks one of its registration's own variants (named so a mutant can delete it)."""
+    """States and evidence producers name a registered variant (named for a deletion mutant)."""
     if variant_ref not in registration.variants:
         raise StageRefusedError(
             StageRefusal.VARIANT_MISMATCH, "the variant is not one the registration names"
@@ -473,10 +491,8 @@ def _check_verdict_registration(verdict: StageVerdict, registration: PreRegistra
 
 
 def _check_variant(state: StageState, verdict: StageVerdict) -> None:
-    """An S1 or S2 verdict measured the variant the state tracks: a passed S1 of variant A never
-    carries variant B to S2, nor do the paper trades of A carry B to S3 (named for a mutant)."""
-    if not isinstance(verdict, StudyVerdict | PaperVerdict):
-        return
+    """Every stage's verdict measured the variant the state tracks. A replay, shadow study,
+    paper study or probation of variant A never advances variant B (named for a mutant)."""
     if verdict.variant_ref != state.variant_ref:
         raise StageRefusedError(
             StageRefusal.VARIANT_MISMATCH, "the verdict measured another variant"
@@ -541,8 +557,8 @@ def advance(
 
     S0 -> S1 needs a passed replay screen, S1 -> S2 a passed StudyVerdict, S2 -> S3 a passed
     PaperVerdict and S3 -> S4 a passed probation exit, each bound to the same registration
-    hash, pairing key and policy hash; the S1 and S2 verdicts also to the registered variant the
-    state tracks. The S3 -> S4 step is one up-level (m_state 0.5 to 1)."""
+    hash, pairing key, policy hash and registered variant the state tracks. The S3 -> S4 step
+    is one up-level (m_state 0.5 to 1)."""
     current = StageState.model_validate(state)
     registration = PreRegistration.model_validate(prereg)
     stage_policy = StagePolicy.model_validate(policy)

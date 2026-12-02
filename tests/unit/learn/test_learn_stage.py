@@ -1,16 +1,15 @@
 """LE10 learn_stage: S0 pre-registration, the replay screen and the S0-S4 ladder (PLAN 5.5).
 
 The S1 and S2 verdicts come from the real producers (evaluate_study, evaluate_paper_stage) on
-concrete paired windows. The one hand-built passing PaperVerdict is the stale S2 control, built
-WITHOUT validation so that only advance's own revalidation can refuse it. Every refusal control
-runs its subject on a concrete input, and the mutant tests at the end remove each guard in turn
-and pin the exact outcome the same control then reaches (lesson 81).
+concrete paired windows. Every refusal control uses an external constructor or the actual
+producer, and the mutant tests remove each guard in turn and pin the exact outcome the same
+control then reaches (lesson 81).
 
-Round 6: a state tracks one registered variant; every S1/S2 verdict names its registration and
+Every state tracks one registered variant; every stage verdict names its registration and
 variant, and advance refuses one of another registration (PREREG_MISMATCH) or another variant
 (VARIANT_MISMATCH), including the passed S1 of variant A beside the paper trades of variant B
 (review r2a [0]). The foreign verdicts come from the same real producers with only their
-identity changed. These tests are UNRUN-PENDING-LINUX (lesson 82).
+identity changed. Tests run only on Linux.
 """
 
 from collections.abc import Callable
@@ -158,6 +157,7 @@ def replay_result(**changes: Any) -> ReplayResult:
     values: dict[str, Any] = {
         "result_sha256": RESULT_SHA,
         "prereg_hash": PREREG.prereg_hash,
+        "variant_ref": NEW_RULE,
         "pairing_key": PAIRING,
         "policy_hash": HASH,
         "cost_multiple": D(2),
@@ -271,15 +271,18 @@ S2_END: Final = (BASE // DAY_NS + 11) * DAY_NS + 59
 S3_AT: Final = S2_END + 1
 
 
-def probation(**changes: Any) -> ProbationVerdict:
+def probation(*, registration: PreRegistration = PREREG, **changes: Any) -> ProbationVerdict:
     values: dict[str, Any] = {
-        "prereg_hash": PREREG.prereg_hash,
+        "prereg_hash": registration.prereg_hash,
+        "variant_ref": NEW_RULE,
         "start_ns": S3_AT,
         "end_ns": S3_AT + 5 * DAY_NS,
         "book_trades": 50,
         "alarms": 0,
     }
-    return evaluate_probation(ProbationRecord(**(values | changes)), policy=POLICY)
+    return evaluate_probation(
+        ProbationRecord(**(values | changes)), prereg=registration, policy=POLICY
+    )
 
 
 def bound(
@@ -301,11 +304,13 @@ def healthy_evidence(
     stage: Stage, registration: PreRegistration = PREREG, variant: str = NEW_RULE
 ) -> StageEvidence:
     """The passed verdict of ``stage`` from its real producer, bound to ``registration`` (the
-    S1 and S2 verdicts measured ``variant``)."""
+    verdicts measured ``variant``)."""
     book = EvidenceBook(registration.book)
     if stage is Stage.S0_PROPOSED:
         verdict: StageVerdict = screen_replay(
-            replay_result(prereg_hash=registration.prereg_hash), prereg=registration, policy=POLICY
+            replay_result(prereg_hash=registration.prereg_hash, variant_ref=variant),
+            prereg=registration,
+            policy=POLICY,
         )
         source = EvidenceBook.HYPOTHETICAL
     elif stage is Stage.S1_SHADOW:
@@ -313,7 +318,7 @@ def healthy_evidence(
     elif stage is Stage.S2_PAPER:
         verdict, source = s2(registration.prereg_hash, variant), EvidenceBook.PAPER
     else:
-        verdict = probation(prereg_hash=registration.prereg_hash)
+        verdict = probation(registration=registration, variant_ref=variant)
         source = book
     return bound(verdict, source, prereg_hash=registration.prereg_hash)
 
@@ -489,7 +494,12 @@ def test_replay_screen_goldens(
     )
     assert (got.passed, got.refusals) == (not refusals, refusals)
     assert (got.paired_mean_d, got.own_expectancy, got.result_sha256) == (mean, own, RESULT_SHA)
-    assert (got.prereg_hash, got.policy_hash, got.stage) == (PREREG.prereg_hash, HASH, "S0")
+    assert (got.prereg_hash, got.variant_ref, got.policy_hash, got.stage) == (
+        PREREG.prereg_hash,
+        NEW_RULE,
+        HASH,
+        "S0",
+    )
 
 
 def test_replay_floor_is_the_policy_field() -> None:
@@ -505,6 +515,7 @@ def test_replay_floor_is_the_policy_field() -> None:
         ({"pairing_key": FOREIGN_PAIRINGS[0]}, StageRefusal.PAIRING_KEY_MISMATCH),
         ({"pairing_key": FOREIGN_PAIRINGS[1]}, StageRefusal.PAIRING_KEY_MISMATCH),
         ({"policy_hash": "ef" * 32}, StageRefusal.POLICY_MISMATCH),
+        ({"variant_ref": OTHER_RULE}, StageRefusal.VARIANT_MISMATCH),
     ],
 )
 def test_replay_screen_refuses_a_result_bound_elsewhere(
@@ -691,6 +702,7 @@ def test_a_failed_replay_screen_never_opens_s1() -> None:
         ReplayScreenVerdict(
             stage="S0",
             prereg_hash=PREREG.prereg_hash,
+            variant_ref=NEW_RULE,
             policy_hash=HASH,
             result_sha256=RESULT_SHA,
             passed=True,
@@ -702,6 +714,7 @@ def test_a_failed_replay_screen_never_opens_s1() -> None:
         ProbationVerdict(
             stage="S3",
             prereg_hash=PREREG.prereg_hash,
+            variant_ref=NEW_RULE,
             policy_hash=HASH,
             passed=True,
             refusals=(),
@@ -773,58 +786,31 @@ PAPER_FRESH_REFUSAL: Final = (
 )
 
 
-def stale_paper_evidence() -> StageEvidence:
-    """The passed S2 verdict with its window moved to start AT the S1 window end (not fresh),
-    built and bound WITHOUT validation, so only advance's own revalidation can refuse it."""
-    stale = PaperVerdict.model_construct(**(dict(s2()) | {"window_start_ns": s1().window_end_ns}))
-    return StageEvidence.model_construct(
-        prereg_hash=PREREG.prereg_hash,
-        pairing_key=PAIRING,
-        source=EvidenceBook.PAPER,
-        verdict=stale,
-    )
+def stale_paper_input() -> dict[str, Any]:
+    """External S2 fields claiming a passed window that starts AT the S1 end (not fresh)."""
+    return s2().model_dump() | {"window_start_ns": s1().window_end_ns}
 
 
 def stale_paper_control() -> StageRefusal | str:
-    state = reached(Stage.S2_PAPER)
-    evidence = stale_paper_evidence()
-    return refusal_of(
-        lambda: advance(
-            state,
-            target=Stage.S3_PROBATION,
-            prereg=PREREG,
-            policy=POLICY,
-            evidence=evidence,
-            at_ns=S3_AT,
-        )
-    )
+    fields = stale_paper_input()
+    return refusal_of(lambda: PaperVerdict(**fields))
 
 
-def test_a_stale_passed_paper_verdict_never_reaches_probation() -> None:
+def test_an_external_stale_passed_paper_verdict_is_refused() -> None:
     state = reached(Stage.S2_PAPER)
-    stale = stale_paper_evidence()
-    assert isinstance(stale.verdict, PaperVerdict)
-    # The stale verdict names the S1 end that moved the state, so _check_chain alone accepts
-    # it; it starts inside the S1 window, which only the PaperVerdict freshness guard refuses.
-    assert stale.verdict.s1_window_end_ns == state.window_end_ns == s1().window_end_ns
-    assert BASE <= stale.verdict.window_start_ns == state.window_end_ns
-    assert (stale.verdict.passed, stale.verdict.refusals) == (True, ())
+    fields = stale_paper_input()
+    assert fields["s1_window_end_ns"] == state.window_end_ns == s1().window_end_ns
+    assert BASE <= fields["window_start_ns"] == state.window_end_ns
+    assert (fields["passed"], fields["refusals"]) == (True, ())
     with pytest.raises(ValidationError, match=PAPER_FRESH_REFUSAL):
-        advance(
-            state,
-            target=Stage.S3_PROBATION,
-            prereg=PREREG,
-            policy=POLICY,
-            evidence=stale,
-            at_ns=S3_AT,
-        )
+        PaperVerdict(**fields)
     assert stale_paper_control() == "ValidationError"
-    # The genuine S2 verdict at the same step is accepted.
+    # The real producer's fresh S2 verdict still advances at the same step.
     assert s2().window_start_ns > state.window_end_ns
     assert step(state).stage is Stage.S3_PROBATION
 
 
-def test_removing_the_paper_freshness_guard_lets_the_stale_verdict_advance(
+def test_removing_the_paper_freshness_guard_accepts_stale_external_input(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     assert stale_paper_control() == "ValidationError"
@@ -856,14 +842,15 @@ def test_probation_from_before_its_stage_and_steps_before_their_evidence_are_ref
 
 @pytest.mark.parametrize(
     ("evidence_hash", "verdict_hash"),
-    [("ef" * 32, None), (None, "ef" * 32)],
+    [(OTHER_PREREG.prereg_hash, None), (None, OTHER_PREREG.prereg_hash)],
     ids=["binding", "verdict"],
 )
 def test_evidence_for_another_registration_is_refused(
     evidence_hash: str | None, verdict_hash: str | None
 ) -> None:
     state = reached(Stage.S3_PROBATION)
-    verdict = probation() if verdict_hash is None else probation(prereg_hash=verdict_hash)
+    verdict = probation(registration=PREREG if verdict_hash is None else OTHER_PREREG)
+    assert verdict_hash is None or verdict.prereg_hash == verdict_hash
     evidence = bound(verdict, EvidenceBook.LIVE, prereg_hash=evidence_hash)
     got = refusal_of(
         lambda: advance(
@@ -920,17 +907,20 @@ def unregistered_variant_control() -> StageRefusal | str:
 
 
 def unregistered_state_control() -> StageRefusal | str:
-    """A hand-built S0 state of PREREG tracking an unregistered variant cannot step to S1 (the
-    replay screen names no variant, so only the state check can refuse it)."""
+    """External S0 state and replay verdict agreeing on an unregistered variant cannot step
+    to S1. Only the state's registration-membership check can refuse that coherent pair."""
     genuine = register(PREREG, policy=POLICY, variant_ref=NEW_RULE)
     state = StageState(**(genuine.model_dump() | {"variant_ref": OTHER_RULE}))
+    replay = screen_replay(replay_result(), prereg=PREREG, policy=POLICY)
+    verdict = ReplayScreenVerdict(**(replay.model_dump() | {"variant_ref": OTHER_RULE}))
+    evidence = bound(verdict, EvidenceBook.HYPOTHETICAL)
     return refusal_of(
         lambda: advance(
             state,
             target=Stage.S1_SHADOW,
             prereg=PREREG,
             policy=POLICY,
-            evidence=healthy_evidence(Stage.S0_PROPOSED),
+            evidence=evidence,
             at_ns=STEP_AT[Stage.S0_PROPOSED],
         )
     )
@@ -955,6 +945,13 @@ def foreign_verdict_control(
     )
 
 
+def replay_of_another_registration_control() -> StageRefusal | str:
+    verdict = screen_replay(
+        replay_result(prereg_hash=OTHER_PREREG.prereg_hash), prereg=OTHER_PREREG, policy=POLICY
+    )
+    return foreign_verdict_control(Stage.S0_PROPOSED, verdict)
+
+
 def s1_of_another_registration_control() -> StageRefusal | str:
     return foreign_verdict_control(Stage.S1_SHADOW, s1(OTHER_PREREG.prereg_hash))
 
@@ -964,9 +961,16 @@ def s2_of_another_registration_control() -> StageRefusal | str:
 
 
 def probation_of_another_registration_control() -> StageRefusal | str:
-    return foreign_verdict_control(
-        Stage.S3_PROBATION, probation(prereg_hash=OTHER_PREREG.prereg_hash)
+    return foreign_verdict_control(Stage.S3_PROBATION, probation(registration=OTHER_PREREG))
+
+
+def replay_of_another_variant_control() -> StageRefusal | str:
+    verdict = screen_replay(
+        replay_result(prereg_hash=TWO_VARIANTS.prereg_hash, variant_ref=OTHER_RULE),
+        prereg=TWO_VARIANTS,
+        policy=POLICY,
     )
+    return foreign_verdict_control(Stage.S0_PROPOSED, verdict, TWO_VARIANTS)
 
 
 def s1_of_another_variant_control() -> StageRefusal | str:
@@ -982,9 +986,35 @@ def s2_of_another_variant_control() -> StageRefusal | str:
     return foreign_verdict_control(Stage.S2_PAPER, verdict, TWO_VARIANTS)
 
 
+def probation_of_another_variant_control() -> StageRefusal | str:
+    verdict = probation(registration=TWO_VARIANTS, variant_ref=OTHER_RULE)
+    return foreign_verdict_control(Stage.S3_PROBATION, verdict, TWO_VARIANTS)
+
+
+def replay_of_an_unregistered_variant_control() -> StageRefusal | str:
+    result = replay_result(variant_ref=OTHER_RULE)
+    return refusal_of(lambda: screen_replay(result, prereg=PREREG, policy=POLICY))
+
+
+def probation_of_an_unregistered_variant_control() -> StageRefusal | str:
+    return refusal_of(lambda: probation(variant_ref=OTHER_RULE))
+
+
 IDENTITY_CONTROLS: Final[dict[str, tuple[Callable[[], StageRefusal | str], StageRefusal]]] = {
     "unregistered-variant": (unregistered_variant_control, StageRefusal.VARIANT_MISMATCH),
     "unregistered-state": (unregistered_state_control, StageRefusal.VARIANT_MISMATCH),
+    "replay-unregistered-variant": (
+        replay_of_an_unregistered_variant_control,
+        StageRefusal.VARIANT_MISMATCH,
+    ),
+    "probation-unregistered-variant": (
+        probation_of_an_unregistered_variant_control,
+        StageRefusal.VARIANT_MISMATCH,
+    ),
+    "replay-other-registration": (
+        replay_of_another_registration_control,
+        StageRefusal.PREREG_MISMATCH,
+    ),
     "s1-other-registration": (s1_of_another_registration_control, StageRefusal.PREREG_MISMATCH),
     "s2-other-registration": (s2_of_another_registration_control, StageRefusal.PREREG_MISMATCH),
     "probation-other-registration": (
@@ -993,6 +1023,11 @@ IDENTITY_CONTROLS: Final[dict[str, tuple[Callable[[], StageRefusal | str], Stage
     ),
     "s1-other-variant": (s1_of_another_variant_control, StageRefusal.VARIANT_MISMATCH),
     "s2-other-variant": (s2_of_another_variant_control, StageRefusal.VARIANT_MISMATCH),
+    "replay-other-variant": (replay_of_another_variant_control, StageRefusal.VARIANT_MISMATCH),
+    "probation-other-variant": (
+        probation_of_another_variant_control,
+        StageRefusal.VARIANT_MISMATCH,
+    ),
 }
 
 
@@ -1005,13 +1040,32 @@ def test_a_verdict_or_state_of_another_registration_or_variant_is_refused(name: 
 def test_the_foreign_verdicts_differ_from_the_healthy_ones_in_identity_only() -> None:
     """Preconditions of the identity controls: each foreign verdict is the real producer's
     passed verdict on the same window, differing from the healthy one only in its identity."""
-    healthy_s1, healthy_s2 = s1(), s2()
+    healthy_replay = screen_replay(replay_result(), prereg=PREREG, policy=POLICY)
+    healthy_s1, healthy_s2, healthy_probation = s1(), s2(), probation()
     identity = {"prereg_hash", "variant_ref"}
-    pairs: tuple[tuple[StudyVerdict | PaperVerdict, StudyVerdict | PaperVerdict], ...] = (
+    pairs: tuple[tuple[StageVerdict, StageVerdict], ...] = (
+        (
+            screen_replay(
+                replay_result(prereg_hash=OTHER_PREREG.prereg_hash),
+                prereg=OTHER_PREREG,
+                policy=POLICY,
+            ),
+            healthy_replay,
+        ),
+        (
+            screen_replay(
+                replay_result(prereg_hash=TWO_VARIANTS.prereg_hash, variant_ref=OTHER_RULE),
+                prereg=TWO_VARIANTS,
+                policy=POLICY,
+            ),
+            healthy_replay,
+        ),
         (s1(OTHER_PREREG.prereg_hash), healthy_s1),
         (s1(TWO_VARIANTS.prereg_hash, OTHER_RULE), healthy_s1),
         (s2(OTHER_PREREG.prereg_hash), healthy_s2),
         (s2(TWO_VARIANTS.prereg_hash, OTHER_RULE), healthy_s2),
+        (probation(registration=OTHER_PREREG), healthy_probation),
+        (probation(registration=TWO_VARIANTS, variant_ref=OTHER_RULE), healthy_probation),
     )
     for foreign, healthy in pairs:
         assert foreign.passed is True
@@ -1169,11 +1223,16 @@ def test_removing_a_guard_turns_its_control_red(
 IDENTITY_GUARDS: Final = {
     "unregistered-variant": "_check_variant_registered",
     "unregistered-state": "_check_variant_registered",
+    "replay-unregistered-variant": "_check_variant_registered",
+    "probation-unregistered-variant": "_check_variant_registered",
+    "replay-other-registration": "_check_verdict_registration",
     "s1-other-registration": "_check_verdict_registration",
     "s2-other-registration": "_check_verdict_registration",
     "probation-other-registration": "_check_verdict_registration",
     "s1-other-variant": "_check_variant",
     "s2-other-variant": "_check_variant",
+    "replay-other-variant": "_check_variant",
+    "probation-other-variant": "_check_variant",
 }
 """The one named guard each identity control reaches first; deleting it accepts the control."""
 
@@ -1192,6 +1251,24 @@ def test_removing_an_identity_guard_accepts_its_control(
     assert control() is reason
     monkeypatch.setattr(stage_module, IDENTITY_GUARDS[name], lambda *_: None)
     assert control() == "ACCEPTED"
+
+
+def test_the_old_s1_s2_only_variant_guard_misses_replay_and_probation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original = stage_module._check_variant
+
+    def s1_s2_only(state: StageState, verdict: StageVerdict) -> None:
+        if isinstance(verdict, StudyVerdict | PaperVerdict):
+            original(state, verdict)
+
+    monkeypatch.setattr(stage_module, "_check_variant", s1_s2_only)
+    for name in ("replay-other-variant", "probation-other-variant"):
+        control, _ = IDENTITY_CONTROLS[name]
+        assert control() == "ACCEPTED"
+    for name in ("s1-other-variant", "s2-other-variant"):
+        control, reason = IDENTITY_CONTROLS[name]
+        assert control() is reason
 
 
 def test_the_evidence_count_invariant_is_the_deliberate_second_skip_guard(
@@ -1220,6 +1297,7 @@ def test_probation_counts_are_native_non_negative_int64(field: str) -> None:
     assert INT64_MAX == 9223372036854775807
     values: dict[str, Any] = {
         "prereg_hash": PREREG.prereg_hash,
+        "variant_ref": NEW_RULE,
         "start_ns": S3_AT,
         "end_ns": S3_AT + 5 * DAY_NS,
         "book_trades": 50,
@@ -1233,4 +1311,4 @@ def test_probation_counts_are_native_non_negative_int64(field: str) -> None:
             ProbationRecord(**(values | {field: bad}))
     passed = probation()
     with pytest.raises(ValidationError):
-        ProbationVerdict.model_validate(passed.model_copy(update={field: -1}))
+        ProbationVerdict(**(passed.model_dump() | {field: -1}))

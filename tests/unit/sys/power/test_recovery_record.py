@@ -6,13 +6,7 @@ from typing import cast
 
 import pytest
 
-from trader.sys.power import recovery_record as subject
-from trader.sys.power.recovery_record import (
-    RecoveryObservation,
-    RecoveryRecordError,
-    decode_recovery_observation,
-    encode_recovery_observation,
-)
+from trader_domain import recovery_record as subject
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.contract_family import ContractFamily, ContractVenue, quantity_unit_of
 from trader_domain.outage_model import (
@@ -29,6 +23,12 @@ from trader_domain.power_evidence import (
     PowerStartEvidence,
     PowerUnknown,
     RestartEvidence,
+)
+from trader_domain.recovery_record import (
+    RecoveryObservation,
+    RecoveryRecordError,
+    decode_recovery_observation,
+    encode_recovery_observation,
 )
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_models import MarginType, VenueIncome, VenuePosition, VenueScope

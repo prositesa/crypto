@@ -6,8 +6,8 @@ prior user-stop interruption and all historical target3/test2 evidence; do not r
 Saved-cut103 evidence/memory files MATCH at sync-stateb18243c8. The interrupted
 source158 repair B had pre-gateGREEN but no RESULT/exit143, qualifier3/archive1b2cb274,
 so it grants no per-node/phase success. Current native selectors already match test2.
-The source resumes from savedebb6 and currentmainaf659; the new target decision is
-being published separately through the normal documentation-only path.
+The source resumes from savedebb6; the new test2 decision is published by docs-only
+PR268, actual main2423108ae10e4cce98bb4a4a10cd3f59c5bb466d (all four readbacks match).
 
 
 
@@ -49,6 +49,18 @@ The current isolated repair carrier is `codex/p7-failed-4d-repairs-20261202`, co
 source 7083, released P6 components and main. Baseline
 `a545b4b38ba69f6cdd92cc856a6930d650743627` retains the original integration identity;
 neither that base nor a component result grants inherited P6 or Phase 7 acceptance.
+
+The original executable Charter path is now composed in this carrier: same verified
+SafeBox ledger/confirmed slot and authenticated purpose-specific Core read, immutable
+queued deadline and fresh owner/account/STATUS/canary recheck, durable native V2
+DECISION digest through Runner to the actual SafeBox bytes comparison before spawn.
+The existing app binds this real reader before BrainService.start; PROBE stays V1.
+The 41-file composition matches reviewed source77c199/patch28ff9f, integrated source
+review8ac7eb75 is CLOSED0, and actual-source syntax/Ruff/format/strict-normal mypy
+passed all36 Python files. Original binding and async lifetime controls are adopted.
+Their Linux execution, actual image/install/consumer flow and native acceptance remain
+OPEN; no source or component result supplies phase GREEN. The added export/admission
+inputs invalidate only their previously controlling proof associations, not unrelated runs.
 
 The candidate registers the nine P7 names plus the existing COMMON3, adds the non-grantable
 SCOPE-PROVCRED/SCOPE-ENV rules and one providers-to-supervisor import contract, and prepares

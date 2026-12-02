@@ -126,15 +126,19 @@ def _prior_proc_pid(name: str) -> int | None:
     return pid
 
 
-def _close_descriptors(descriptors: Sequence[int], note: str) -> None:
+def _close_descriptors(
+    descriptors: Sequence[int], note: str, *, failures: list[BaseException] | None = None
+) -> None:
     """Attempt each actually owned FD once, preserving the primary or first cleanup failure."""
-    primary = sys.exception()
+    primary = sys.exception() if failures is None else None
     failure: BaseException | None = None
     for descriptor in descriptors:
         try:
             os.close(descriptor)
         except BaseException as error:  # noqa: BLE001 -- Cancellation and independent native cleanup debt must not skip the other owned FDs.
-            if primary is not None:
+            if failures is not None:
+                failures.append(error)
+            elif primary is not None:
                 primary.add_note(note)
             elif failure is None:
                 failure = error
@@ -634,6 +638,8 @@ class Activation:
         self.jobs: list[_OwnedJob] = []
         self.began: int | None = None
         self.confirmed = False
+        self.charter_state: str | None = None
+        self.charter_error: Exception | None = None
         self.exported = False
         self.last_vault_identity: tuple[int, ...] | None = None
         self.operation = secrets.token_hex(16)
@@ -684,9 +690,11 @@ class Activation:
     def fds(self) -> tuple[int, ...]:
         return () if self.web is None else tuple(self.web.fds)
 
-    def _close_metadata(self) -> None:
+    def _close_metadata(self, *, failures: list[BaseException] | None = None) -> None:
         held, self.metadata = self.metadata, None
-        _close_descriptors(held or (), "SBOX_ACTIVATION_METADATA_RETIREMENT_FAILED")
+        _close_descriptors(
+            held or (), "SBOX_ACTIVATION_METADATA_RETIREMENT_FAILED", failures=failures
+        )
 
     def _setup_snapshot(self) -> tuple[tuple[int, ...] | None, ...]:
         # Cheap actual configuration identities. Expensive TLS/ledger setup is
@@ -1034,8 +1042,8 @@ class Activation:
             if self.confirmed
             else self._confirm_local(observation, pid, start, pidfd, deadline)
         )
-        if not self.confirmed:
-            return
+        if not self.confirmed or self.charter_state != "READY":
+            return  # Confirmed child keeps protection; Charter debt blocks export/admission.
         self._export_current(pid, health)
 
     def _setup_tick(self) -> None:
@@ -1189,8 +1197,68 @@ class Activation:
             "tries": 0,
         }
         _atomic("STATE", _canonical(self.state))
-        self.confirmed = True
+        self._after_confirmed_full(pid, deadline)
         return health
+
+    def _after_confirmed_full(self, pid: int, deadline: int) -> None:
+        self.confirmed = True  # This durable slot confirmation has already completed.
+        try:
+            self.charter_state = cast("str", self._confirm_charter(pid, deadline)["state"])
+        except Exception as error:  # noqa: BLE001 -- Keep protection while exposing and retaining this one component failure.
+            self.charter_error = error
+            self.charter_state = "HELD"
+            sys.stderr.write(f"SBOX_CHARTER_HELD {type(error).__name__}\n")
+        else:
+            if self.charter_state == "HELD":
+                sys.stderr.write("SBOX_CHARTER_HELD HISTORY_UNAVAILABLE_OR_DIFFERENT\n")
+
+    def _confirm_charter(self, pid: int, deadline: int) -> dict[str, object]:
+        """Pass this actual confirmed slot to the existing SafeBox state owner."""
+        descriptors: list[int] = []
+        primary: BaseException | None = None
+        try:
+            for path in (
+                ROOT / "STATE",
+                ROOT / self.sv / "release.tar",
+                ROOT / self.sv / "MANIFEST.toml",
+            ):
+                # The list retains each opened descriptor even if a later open fails.
+                descriptors.append(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC))  # noqa: PERF401 -- Retain each opened FD on partial failure.
+            result = _request(
+                "charter.confirm",
+                {
+                    "format": "trader.sbox.charter-confirm-request.v1",
+                    "operation_id": self.operation,
+                },
+                pid,
+                deadline,
+                self.kernel,
+                tuple(descriptors),
+                cancelled=self.is_cancelled,
+            )
+            expected = {"format", "operation_id", "sv", "state", "reason"}
+            if (
+                set(result) != expected
+                or result["format"] != "trader.sbox.charter-confirmed.v1"
+                or result["operation_id"] != self.operation
+                or result["sv"] != self.sv
+                or (result["state"], result["reason"])
+                not in {("READY", "CONFIRMED_SLOT"), ("HELD", "HISTORY_UNAVAILABLE_OR_DIFFERENT")}
+            ):
+                raise SboxReleaseError("SBOX_ACTIVATION_CHARTER_CONFIRM_REFUSED")  # noqa: TRY301 -- Preserve the primary through descriptor retirement.
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            try:
+                _close_descriptors(descriptors, "SBOX_ACTIVATION_CHARTER_RETIREMENT_FAILED")
+            except BaseException as cleanup:
+                if primary is not None:
+                    raise BaseExceptionGroup(
+                        "charter confirmation and descriptor retirement", [primary, cleanup]
+                    ) from None
+                raise
+        return result
 
     def _export_current(self, pid: int, health: dict[str, object] | None) -> None:
         if self.exported:
@@ -1275,16 +1343,53 @@ class Activation:
                 "SBOX_ACTIVATION_EXPORT_RETIREMENT_FAILED",
             )
 
-    def close(self, deadline: int) -> None:
+    def close(self, deadline: int) -> None:  # noqa: C901, PLR0912 -- Ordered retirement preserves each independent failure and the original owner.
+        primary = sys.exception()
+        previous_cause = None if primary is None else primary.__cause__
+        failures: list[BaseException] = []
+        if self.charter_error is not None:
+            failures.append(self.charter_error)
         if self.jobs:
-            raise SboxReleaseError("SBOX_ACTIVATION_JOB_RETIREMENT_UNCONFIRMED")
-        if self.web is not None:
-            self.web.close(deadline)
-            self.web = None
-        if self.lock >= 0:
-            os.close(self.lock)
-            self.lock = -1
-        self._close_metadata()
+            failures.append(SboxReleaseError("SBOX_ACTIVATION_JOB_RETIREMENT_UNCONFIRMED"))
+        else:
+            # An unretired web child keeps the admission lock. Independent
+            # metadata is still attempted even when web retirement fails.
+            if self.web is not None:
+                try:
+                    self.web.close(deadline)
+                except BaseException as error:  # noqa: BLE001 -- Retain retirement debt while closing independent FDs.
+                    # WebOwner preserves an active outer failure as its raised
+                    # object and puts its actual retirement debt in the cause.
+                    failures.append(
+                        error.__cause__
+                        if error is primary and error.__cause__ is not None
+                        else error
+                    )
+                else:
+                    self.web = None
+            if self.web is None and self.lock >= 0:
+                descriptor, self.lock = self.lock, -1
+                try:
+                    os.close(descriptor)
+                except BaseException as error:  # noqa: BLE001 -- Attempt independent metadata and preserve both failures.
+                    failures.append(error)
+            try:
+                self._close_metadata(failures=failures)
+            except BaseException as error:  # noqa: BLE001 -- Keep every owned retirement failure visible.
+                failures.append(error)
+        if primary is not None and failures:
+            debt = [failure for failure in failures if failure is not primary]
+            if debt:
+                if previous_cause is not None and all(
+                    previous_cause is not error for error in debt
+                ):
+                    debt.insert(0, previous_cause)
+                raise primary from BaseExceptionGroup("activation retirement", debt)
+            raise primary
+        if len(failures) == 1:
+            raise failures[0]
+        if failures:
+            raise BaseExceptionGroup("charter failure and activation retirement", failures)
 
 
 def prepare(kernel: object, *, timing: Timing | None = None) -> Activation:

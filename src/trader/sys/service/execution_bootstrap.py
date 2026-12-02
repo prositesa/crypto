@@ -253,8 +253,14 @@ class ProductionExecutionBootstrap:
         self._status_opener = NativeReadOpener(
             store.clock, profile_source=self._profile, purpose="write.status"
         )
+        self._charter_opener = NativeReadOpener(
+            store.clock, profile_source=self._profile, purpose="charter.get"
+        )
         self.reads = SboxGateReader(
-            self._read_opener, store.clock, status_opener=self._status_opener
+            self._read_opener,
+            store.clock,
+            status_opener=self._status_opener,
+            charter_opener=self._charter_opener,
         )
         self.streams = StreamHub(self._stream_opener, store.clock)
         self._preflight_job: RetainedJob[NativePreflight] | None = None
@@ -979,7 +985,12 @@ class ProductionExecutionBootstrap:
                 await owner.close()
             except BaseException as error:  # noqa: BLE001 -- Preserve each fixed metadata-reader FD/pool debt.
                 failures.append(error)
-        for channel in (self._stream_opener, self._read_opener, self._status_opener):
+        for channel in (
+            self._stream_opener,
+            self._read_opener,
+            self._status_opener,
+            self._charter_opener,
+        ):
             try:
                 await channel.close()
             except BaseException as error:  # noqa: BLE001 -- Retain each actual channel debt.
@@ -1027,6 +1038,7 @@ class ProductionExecutionBootstrap:
             )
             and self._read_opener.release_ready
             and self._status_opener.release_ready
+            and self._charter_opener.release_ready
             and self._stream_opener.release_ready
             and self._profile.release_ready
             and all(owner.release_ready for owner in self._registries.values())

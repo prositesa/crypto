@@ -173,6 +173,7 @@ from trader_domain.brain_wire import (
     CallPurpose,
     Count,
     InvocationMetadataV1,
+    InvocationMetadataV2,
     SchemaId,
     UtcNs,
     WireCode,
@@ -185,6 +186,7 @@ from trader_domain.canonical_json import (
 )
 
 TERMINAL_RECORD_VERSION: Final = 2
+CHARTER_INVOCATION_RECORD_VERSION: Final = 3
 RECORD_VERSION: Final = 1
 """The ``v`` of every record; a change of a record's shape is a new version."""
 GENESIS_HASH: Final = "0" * 64
@@ -699,6 +701,31 @@ class AiInvocationRecord(JournalRecord):
         if type(self.v) is not int or self.at_utc_ns != self.context.issued_utc_ns:
             raise ValueError("invocation record envelope differs")
         return self
+
+
+class AiInvocationRecordV3(JournalRecord):
+    """Original debit-bound expected charter, fsynced before native delivery."""
+
+    kind: Literal[RecordKind.AI_INVOCATION] = RecordKind.AI_INVOCATION
+    v: Literal[3] = 3
+    request_id: RequestId
+    context: InvocationMetadataV2
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_v3(cls, value: object) -> object:
+        if type(value) is not int or value != CHARTER_INVOCATION_RECORD_VERSION:
+            raise ValueError("native invocation record version3 required")
+        return value
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if type(self.v) is not int or self.at_utc_ns != self.context.issued_utc_ns:
+            raise ValueError("invocation record envelope differs")
+        return self
+
+
+type NativeAiInvocation = AiInvocationRecord | AiInvocationRecordV3
 
 
 class AiCallRecord(BrainRecord):
@@ -2178,9 +2205,11 @@ RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyTyp
 """The model of every record kind; a kind without a model is a test failure."""
 
 
-RECORD_READER_REVISION: Final = 9
+RECORD_READER_REVISION: Final = 10
 """Closed-kind reader revision, not a native release/readiness fact.
 
+Revision10 also reads AI_INVOCATION/version3, the original expected charter binding.
+Its exact closed pair capability must be combined with the released ordinary timing pairs.
 Revision9 also reads explicit MANAGEMENT requests and AI_DISPATCH/AI_CALL/version2.
 Revision8 also reads INSTALLATION_OBSERVATION and VERSION_STATUS_CONSUMPTION/version1.
 Revision7 also reads CANARY_VERDICT/version1, a historical native disposition.
@@ -2201,6 +2230,7 @@ RECORD_PAIRS: Final[Mapping[tuple[RecordKind, int], type[JournalRecord]]] = Mapp
         (RecordKind.BRAIN_ADMIN, TERMINAL_RECORD_VERSION): BrainAdminRecordV2,
         (RecordKind.AI_DISPATCH, 2): AiDispatchRecordV2,
         (RecordKind.AI_CALL, 2): AiCallRecordV2,
+        (RecordKind.AI_INVOCATION, 3): AiInvocationRecordV3,
     }
 )
 """Exact closed native pairs.

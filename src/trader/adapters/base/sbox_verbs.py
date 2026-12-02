@@ -36,6 +36,7 @@ from types import MappingProxyType
 from typing import Final, Protocol
 
 from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
+from trader_domain.charter import CharterDigest
 from trader_domain.clock import Clock
 from trader_domain.exec_ids import OWN_CLIENT_ID_RE
 from trader_domain.guard_wire import GateOutcome, WireError, decode
@@ -44,6 +45,7 @@ from trader_domain.venues import VenueId
 READ_VERB: Final = "gate.read"
 STREAM_VERB: Final = "stream.attach"
 STATUS_VERB: Final = "write.status"
+CHARTER_VERB: Final = "charter.get"
 _BOOT_ID: Final = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", re.ASCII)
 _HTTP_MIN: Final = 100
 _HTTP_MAX: Final = 599
@@ -280,6 +282,23 @@ def _decode_write_status(body: bytes, client_id: str) -> WriteStatusReceipt:
     raise VerbRefusedError("SBOX_WRITE_STATUS_ANSWER_REFUSED")
 
 
+def _decode_charter_digest(body: bytes) -> CharterDigest:
+    payload = _payload_of(body, CHARTER_VERB)
+    if (
+        payload is None
+        or set(payload) != {"type", "format", "revision", "core_sha256"}
+        or payload["type"] != "charter.digest"
+        or type(payload["format"]) is not int
+        or payload["format"] != 1
+        or type(payload["revision"]) is not int
+        or not 0 < payload["revision"] <= (1 << 63) - 1
+        or type(payload["core_sha256"]) is not str
+        or re.fullmatch(r"[0-9a-f]{64}", payload["core_sha256"]) is None
+    ):
+        raise VerbRefusedError("SBOX_CHARTER_DIGEST_REFUSED")
+    return CharterDigest(payload["revision"], payload["core_sha256"])
+
+
 class SboxGateReader:
     """gate.read on a fresh authenticated connection per read, bounded by the caller deadline.
 
@@ -295,11 +314,13 @@ class SboxGateReader:
         *,
         max_connections: int = READ_CONNECTIONS_MAX,
         status_opener: LinkOpener | None = None,
+        charter_opener: LinkOpener | None = None,
     ) -> None:
         if type(max_connections) is not int or not 1 <= max_connections <= READ_CONNECTIONS_MAX:
             raise ValueError("gate.read connections are 1 to READ_CONNECTIONS_MAX")
         self._opener = opener
         self._status_opener = status_opener
+        self._charter_opener = charter_opener
         self._clock = clock
         self._slots = asyncio.Semaphore(max_connections)
         self._open = 0
@@ -342,8 +363,28 @@ class SboxGateReader:
             lambda answer: _decode_write_status(answer, client_id),
         )
 
+    async def charter_digest(self, *, deadline_ns: int) -> CharterDigest:
+        """Read the actual SafeBox charter head on the existing bounded read pool."""
+        if type(deadline_ns) is not int or deadline_ns <= 0:
+            raise VerbRefusedError("SBOX_DEADLINE_REFUSED")
+        if self._charter_opener is None:
+            raise LinkFailureError(LinkPhase.CONNECT, "CHARTER_UNAVAILABLE")
+        return await self._request(
+            self._charter_opener,
+            _outer(CHARTER_VERB, {}),
+            deadline_ns,
+            _decode_charter_digest,
+            wait_for_close=True,
+        )
+
     async def _request[T](
-        self, opener: LinkOpener, body: bytes, deadline_ns: int, decode_answer: Callable[[bytes], T]
+        self,
+        opener: LinkOpener,
+        body: bytes,
+        deadline_ns: int,
+        decode_answer: Callable[[bytes], T],
+        *,
+        wait_for_close: bool = False,
     ) -> T:
         try:
             async with asyncio.timeout(self._remaining_s(deadline_ns)):
@@ -352,13 +393,21 @@ class SboxGateReader:
             raise LinkFailureError(LinkPhase.CONNECT, "DEADLINE") from None
         self._open += 1
         try:
-            return await self._exchange(opener, body, deadline_ns, decode_answer)
+            return await self._exchange(
+                opener, body, deadline_ns, decode_answer, wait_for_close=wait_for_close
+            )
         finally:
             self._open -= 1
             self._slots.release()
 
     async def _exchange[T](
-        self, opener: LinkOpener, body: bytes, deadline_ns: int, decode_answer: Callable[[bytes], T]
+        self,
+        opener: LinkOpener,
+        body: bytes,
+        deadline_ns: int,
+        decode_answer: Callable[[bytes], T],
+        *,
+        wait_for_close: bool = False,
     ) -> T:
         phase = LinkPhase.CONNECT
         reason = "IO"
@@ -379,8 +428,33 @@ class SboxGateReader:
             reason = "IO"
         finally:
             if link is not None:
-                await link.close()
+                if wait_for_close:
+                    await _close_observed_link(link)
+                else:
+                    await link.close()
         raise LinkFailureError(phase, reason)
+
+
+class _ObservedCloseCancelledError(RuntimeError):
+    """The close operation itself was cancelled, independently of the observer."""
+
+
+async def _close_observed_link(link: FrameLink) -> None:
+    """Retain the original close and pool slot through any observer cancellation."""
+    task = asyncio.create_task(link.close())
+    cancelled: asyncio.CancelledError | None = None
+    while not task.done():
+        try:
+            await asyncio.shield(task)
+        except asyncio.CancelledError as error:
+            if task.cancelled():
+                raise _ObservedCloseCancelledError("SBOX_READ_CLOSE_CANCELLED") from error
+            cancelled = error
+    if task.cancelled():
+        raise _ObservedCloseCancelledError("SBOX_READ_CLOSE_CANCELLED")
+    task.result()
+    if cancelled is not None:
+        raise cancelled
 
 
 # ---------------------------------------------------------------------------------------------

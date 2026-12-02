@@ -200,7 +200,35 @@ def held_metadata(
     return HeldInit(intent, hashlib.sha256(raw_intent).hexdigest(), pins, table, basis)
 
 
-def _genesis_ledger(path: Path, intent: InitIntent, *, uid: int, clock: Clock) -> Ledger:
+def _image_charter(held: HeldInit) -> bytes:
+    """Read the reviewed initial text bound by this IMAGE's held source census."""
+    from trader_safebox.consent.charter import DEFAULT_CORE_BYTES  # noqa: PLC0415 -- Only initial IMAGE material.
+
+    name = "trader_safebox/data/BRAIN_CHARTER_V1.txt"
+    try:
+        census = json.loads(held.basis)
+        files = census["files"]
+        entry = files[name]
+        path = Path(__file__).resolve().parent.parent / "data" / "BRAIN_CHARTER_V1.txt"
+        with path.open("rb") as source:
+            core = source.read(DEFAULT_CORE_BYTES + 1)
+    except (OSError, KeyError, TypeError, ValueError):
+        raise InitRefusedError("init charter source unavailable") from None
+    if (
+        type(files) is not dict
+        or type(entry) is not dict
+        or set(entry) != {"sha256", "size"}
+        or type(entry["size"]) is not int
+        or entry["size"] != len(core)
+        or type(entry["sha256"]) is not str
+        or hashlib.sha256(core).hexdigest() != entry["sha256"]
+        or not 0 < len(core) <= DEFAULT_CORE_BYTES
+    ):
+        raise InitRefusedError("init charter source differs")
+    return core
+
+
+def _genesis_ledger(path: Path, held: HeldInit, *, uid: int, clock: Clock) -> Ledger:
     """sbox.db with this intent's genesis as row 1: created, resumed, or refused."""
     try:
         info = path.lstat()
@@ -213,9 +241,24 @@ def _genesis_ledger(path: Path, intent: InitIntent, *, uid: int, clock: Clock) -
     ledger = Ledger(path, clock=clock)
     try:
         if ledger.first_row() is None:
-            ledger.record(LedgerKind.SBOX_INIT, genesis_fields(intent))
+            from trader_safebox.consent.charter import _seed_initial_in  # noqa: PLC0415 -- Only first original IMAGE init writes the baseline.
+
+            core = _image_charter(held)
+            with ledger.transaction() as transaction:
+                if transaction.rows("SELECT seq FROM ledger LIMIT 1"):
+                    raise InitRefusedError("init genesis changed")  # noqa: TRY301 -- Keep concurrent change in owned transaction.
+                transaction.record(LedgerKind.SBOX_INIT, genesis_fields(held.intent))
+                _seed_initial_in(
+                    transaction,
+                    core,
+                    basis_sha256=held.intent.basis_sha256,
+                    at_ns=clock.now_utc_ns(),
+                )
+                from trader_safebox.gate.attest import seed_initial_schema  # noqa: PLC0415 -- First init only.
+
+                seed_initial_schema(transaction)
         else:
-            verified_genesis(ledger, intent)  # resuming: any other genesis is refused
+            verified_genesis(ledger, held.intent)  # resuming: any other genesis is refused
     except BaseException:
         ledger.close()
         raise
@@ -313,7 +356,7 @@ def initialize(
     existing = read_binding(vault)  # a malformed stored binding is a refusal, never "none"
     path = state / LEDGER_NAME
     if existing is None:
-        ledger = _genesis_ledger(path, held.intent, uid=uid, clock=clock)
+        ledger = _genesis_ledger(path, held, uid=uid, clock=clock)
     else:
         ledger = _bound_ledger(path, held.intent, existing, uid=uid, clock=clock)
     try:

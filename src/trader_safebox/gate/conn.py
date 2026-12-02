@@ -29,7 +29,9 @@ _PREFIX_BYTES: Final = 4
 _ROOT_IMPORT_DESCRIPTORS: Final = 3
 _ROOT_IMPORT_VERB: Final = "vault.import_legacy"
 _ROOT_INIT_VERB: Final = "init"
-_ROOT_DESCRIPTOR_VERBS: Final = frozenset({_ROOT_IMPORT_VERB, _ROOT_INIT_VERB, "release.export"})
+_ROOT_DESCRIPTOR_VERBS: Final = frozenset(
+    {_ROOT_IMPORT_VERB, _ROOT_INIT_VERB, "release.export", "charter.confirm"}
+)
 _ROOT_DESCRIPTOR_OPERATIONS: Final = frozenset({("vault", "tls.initialize")})
 """The only root.sock verbs whose first frame may carry exactly three read-only metadata FDs
 (the ciphertext import and the SI9 explicit init, supplement 1c5aa56b C2/C5)."""
@@ -121,6 +123,8 @@ def _read_body(connection: AcceptedConnection, clock: Clock) -> bytes:
         raise FrameError("incomplete frame")
     started = previous = _now(clock)
     deadline = started + connection.frame_deadline_ms * 1_000_000
+    if connection._tracks_frame:  # noqa: SLF001 -- Only the existing attest owner consumes frame metadata.
+        connection._begin_frame(clock, started, deadline)  # noqa: SLF001 -- The actual received frame owns this deadline.
 
     def exact(count: int) -> bytes:
         nonlocal previous
@@ -135,6 +139,8 @@ def _read_body(connection: AcceptedConnection, clock: Clock) -> bytes:
             if finished < previous or finished >= deadline:
                 raise FrameError("frame deadline exceeded")
             previous = finished
+            if connection._tracks_frame:  # noqa: SLF001 -- Only the existing attest owner consumes frame metadata.
+                connection._frame_progress(finished)  # noqa: SLF001 -- Preserve the actual frame's latest observed clock.
             if not chunk:
                 raise FrameError("incomplete frame")
             result.extend(chunk)
@@ -378,7 +384,10 @@ class _ImportFrameReader:
         elif request.verb == _ROOT_INIT_VERB and request.verb in self.descriptor_verbs:
             if len(self.descriptors) != _ROOT_IMPORT_DESCRIPTORS:
                 raise FrameError("root init needs three descriptors")
-        elif request.verb == "release.export" and request.verb in self.descriptor_verbs:
+        elif (
+            request.verb in {"release.export", "charter.confirm"}
+            and request.verb in self.descriptor_verbs
+        ):
             if len(self.descriptors) != _ROOT_IMPORT_DESCRIPTORS:
                 raise FrameError("root export needs three descriptors")
         elif (

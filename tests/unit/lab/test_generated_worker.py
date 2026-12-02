@@ -29,6 +29,7 @@ from tests.unit.plans.test_plan_intent import fresh_intent_case
 from tests.unit.risk.support import make_limits
 from trader.labdata.chunk_store import ChunkStore
 from trader.learn.lab.process import WorkerPipeConsumer
+from trader.store.repos.lab import RegisteredBatch
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import NS_PER_MS, NS_PER_S, ManualClock
 from trader_domain.data_manifest import DataManifest, ManifestFile
@@ -40,7 +41,8 @@ from trader_domain.lab_input import (
     GeneratedMarketBinding,
     GeneratedStrategyNamespace,
 )
-from trader_domain.lab_spec import RegistrationSource
+from trader_domain.lab_ledger import GridPoint, Registration, StatisticalPolicy
+from trader_domain.lab_spec import JobSpec, RegistrationSource
 from trader_domain.lab_vocab import LabLabel
 from trader_domain.plan_eval import (
     AdaptCell,
@@ -65,6 +67,19 @@ from trader_lab.job import recorded_wire
 from trader_lab.plan_source import GeneratedPlanFire, OriginalFeatureAtBoundary, RawPlanSource
 from trader_lab.runner import BacktestMode, RunnerBinding
 from trader_lab.worker import WorkerRequest, run_worker
+
+
+def generated_batch(job: JobSpec) -> RegisteredBatch:
+    """Construct the original registered batch DATA used by this synthetic caller."""
+    return RegisteredBatch(
+        registration=Registration(
+            experiment=job.experiment,
+            grid=(GridPoint(trial_ref=job.trial_ref, parameters_sha256=job.parameters_sha256),),
+        ),
+        jobs=(job,),
+        policy=StatisticalPolicy(minimum_candidates=1, cash_dominance_max=Decimal("0.5")),
+        deadline_utc_ns=10 * PROCESSING_DEADLINE,
+    )
 
 
 def generated_packet(
@@ -169,6 +184,7 @@ def generated_packet(
     )
     family = driver.family_rule_spec
     return GeneratedJobInput(
+        registered_batch_id=generated_batch(job).batch_id,
         job=job,
         definition=driver.definition,
         family_rule_spec=RegistrationSource(
@@ -395,6 +411,7 @@ def test_malformed_later_archive_keeps_actual_first_prefix_and_closes_reader(
     )
     packet = changed(
         packet,
+        registered_batch_id=generated_batch(job).batch_id,
         job=job,
         manifest=manifest,
         strategy=changed(packet.strategy, job_sha256=job.digest()),

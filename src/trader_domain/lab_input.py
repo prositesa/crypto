@@ -242,6 +242,7 @@ def _event_streams(streams: tuple[tuple[str, ...], ...], files: tuple[ManifestFi
 
 class GeneratedJobInput(LabModel):
     format: Literal["P12_GENERATED_V1"] = "P12_GENERATED_V1"
+    registered_batch_id: Sha256Hex
     job: JobSpec
     definition: CodeRuleDefinition
     family_rule_spec: RegistrationSource

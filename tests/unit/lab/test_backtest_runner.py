@@ -4,6 +4,7 @@ These tests prove the available composition, not the missing strategy-input,
 financial-update, complete protection, supervisor or whole-phase bindings.
 """
 
+from collections.abc import Callable
 from dataclasses import replace
 from decimal import Decimal
 from typing import Any
@@ -69,7 +70,9 @@ from trader_lab.runner import (
     KernelOperands,
     ReplayResult,
     RunnerBinding,
+    RunnerCancelledError,
     RunnerDeadlineError,
+    RunnerExecutionError,
 )
 
 D = Decimal
@@ -152,6 +155,8 @@ def shell(
     *,
     mode: BacktestMode = BacktestMode.REFERENCE,
     processing_clock: ManualClock | None = None,
+    cancelled: Callable[[], bool] | None = None,
+    deadline_utc_ns: int | None = None,
 ) -> BacktestRunner:
     assert operands.intent.sizing is not None
     return BacktestRunner(
@@ -161,6 +166,8 @@ def shell(
         bar_capacity=60,
         reference_risk_fraction=D(operands.intent.sizing.value),
         deadline_mono_ns=PROCESSING_DEADLINE,
+        cancelled=cancelled,
+        deadline_utc_ns=deadline_utc_ns,
     )
 
 
@@ -561,6 +568,177 @@ def test_final_unaddressed_ingestion_retains_an_earlier_completed_kernel_result(
         operands.derived,
         operands.policy,
     )
+
+
+def test_real_cancellation_preserves_completed_result_without_changing_a_clock() -> None:
+    job, event, operands = sample()
+    processing = ManualClock(0)
+    requested = False
+    pulled: list[int] = []
+
+    def events() -> Any:
+        nonlocal requested
+        pulled.append(event.seq)
+        yield event
+        requested = True
+        pulled.append(event.seq + 1)
+        yield event.model_copy(
+            update={
+                "seq": event.seq + 1,
+                "exchange_ns": event.exchange_ns + 1,
+                "available_ns": event.available_ns + 1,
+            }
+        )
+        pulled.append(event.seq + 2)
+
+    with pytest.raises(RunnerCancelledError) as caught:
+        shell(job, operands, processing_clock=processing, cancelled=lambda: requested).replay(
+            (events(),), (AddressedCase(event_order_key(event), operands),)
+        )
+    assert processing.monotonic_ns() == 0
+    assert len(caught.value.completed) == 1
+    assert caught.value.completed[0].event_key == event_order_key(event)
+    assert pulled == [event.seq, event.seq + 1]
+
+
+def test_ordinary_source_failure_keeps_completed_result_and_original_exception() -> None:
+    job, event, operands = sample()
+    cause = OSError("recorded source became unavailable")
+
+    def events() -> Any:
+        yield event
+        raise cause
+
+    with pytest.raises(RunnerExecutionError) as caught:
+        shell(job, operands).replay((events(),), (AddressedCase(event_order_key(event), operands),))
+    assert caught.value.cause is cause
+    assert caught.value.__cause__ is cause
+    assert len(caught.value.completed) == 1
+    assert caught.value.completed[0].event_key == event_order_key(event)
+
+
+def test_dispatch_failure_retains_the_actual_completed_risk_answer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    job, event, operands = sample()
+    cause = OSError("dispatch projection unavailable")
+
+    def fail_dispatch(*_args: Any, **_kwargs: Any) -> Any:
+        raise cause
+
+    monkeypatch.setattr(runner_module, "plan_dispatch", fail_dispatch)
+    with pytest.raises(RunnerExecutionError) as caught:
+        execute(job, event, operands)
+    assert caught.value.cause is cause
+    assert caught.value.__cause__ is cause
+    assert len(caught.value.completed) == 1
+    assert caught.value.completed[0].answer == decide(
+        operands.intent,
+        operands.inputs,
+        operands.limits,
+        operands.state,
+        operands.derived,
+        operands.policy,
+    )
+    assert caught.value.completed[0].dispatch is None
+
+
+def test_recorded_source_failure_retains_actual_fire_and_original_exception() -> None:
+    job, _, operands = sample()
+    admitted = admit_plan(spec((cross_up("2000"),), action=PlanAction.REDUCE))
+    assert isinstance(admitted, AdmittedPlan)
+    context = PlanContext(
+        AdaptCell(CellState.ON, "synthetic-adapt"),
+        CostFacts(D(1), D(0), D(1)),
+        CoverageFacts((), frozenset(), "CRYPTO", "NONE"),
+    )
+    prefix = (
+        LastTrade(0, T0, T0, SYMBOL, D(1999)),
+        LastTrade(1, T0 + 1, T0 + 1, SYMBOL, D(2001)),
+    )
+    cause = OSError("recorded trigger stream unavailable")
+
+    def events() -> Any:
+        yield from prefix
+        raise cause
+
+    with pytest.raises(RunnerExecutionError) as caught:
+        shell(job, operands).replay_recorded_plans(
+            (admitted,), events(), {admitted.plan_id: context}
+        )
+    assert caught.value.cause is cause
+    assert caught.value.recorded is not None
+    assert caught.value.recorded.decisions == run_plans(
+        (admitted,), prefix, {admitted.plan_id: context}
+    )
+    assert caught.value.recorded.decisions[-1].kind is DecisionKind.FIRE
+
+
+def test_recorded_cancellation_retains_actual_fire_without_a_timeout() -> None:
+    job, _, operands = sample()
+    processing = ManualClock(0)
+    requested = False
+    admitted = admit_plan(spec((cross_up("2000"),), action=PlanAction.REDUCE))
+    assert isinstance(admitted, AdmittedPlan)
+    context = PlanContext(
+        AdaptCell(CellState.ON, "synthetic-adapt"),
+        CostFacts(D(1), D(0), D(1)),
+        CoverageFacts((), frozenset(), "CRYPTO", "NONE"),
+    )
+    prefix = (
+        LastTrade(0, T0, T0, SYMBOL, D(1999)),
+        LastTrade(1, T0 + 1, T0 + 1, SYMBOL, D(2001)),
+    )
+
+    def events() -> Any:
+        nonlocal requested
+        yield from prefix
+        requested = True
+        yield LastTrade(2, T0 + 2, T0 + 2, SYMBOL, D(2002))
+
+    with pytest.raises(RunnerCancelledError) as caught:
+        shell(
+            job, operands, processing_clock=processing, cancelled=lambda: requested
+        ).replay_recorded_plans((admitted,), events(), {admitted.plan_id: context})
+    assert processing.monotonic_ns() == 0
+    assert caught.value.recorded is not None
+    assert caught.value.recorded.decisions == run_plans(
+        (admitted,), prefix, {admitted.plan_id: context}
+    )
+    assert caught.value.recorded.decisions[-1].kind is DecisionKind.FIRE
+
+
+@pytest.mark.parametrize("clock_step", ["UTC_FORWARD", "UTC_BACKWARD_MONO_EXPIRED"])
+def test_original_utc_lifetime_and_current_monotonic_budget_both_retain_results(
+    clock_step: str,
+) -> None:
+    job, event, operands = sample()
+    processing = ManualClock(0)
+    original_utc_deadline = 2 * PROCESSING_DEADLINE
+
+    def events() -> Any:
+        yield event
+        if clock_step == "UTC_FORWARD":
+            processing.step_utc_ns(original_utc_deadline)
+        else:
+            processing.advance_ns(PROCESSING_DEADLINE)
+            processing.step_utc_ns(-PROCESSING_DEADLINE)
+        yield event.model_copy(
+            update={
+                "seq": event.seq + 1,
+                "exchange_ns": event.exchange_ns + 1,
+                "available_ns": event.available_ns + 1,
+            }
+        )
+
+    runner = shell(
+        job, operands, processing_clock=processing, deadline_utc_ns=original_utc_deadline
+    )
+    with pytest.raises(RunnerDeadlineError) as caught:
+        runner.replay((events(),), (AddressedCase(event_order_key(event), operands),))
+    assert runner.deadline_utc_ns == original_utc_deadline
+    assert runner.deadline_mono_ns == PROCESSING_DEADLINE
+    assert len(caught.value.completed) == 1
 
 
 def test_replay_consumes_real_addressed_events_once_and_keeps_missing_bindings_open() -> None:

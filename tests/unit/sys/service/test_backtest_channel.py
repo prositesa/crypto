@@ -9,6 +9,7 @@ Root peer refusal and actual privileged launch remain the original owner's contr
 from __future__ import annotations
 
 import asyncio
+import errno
 import fcntl
 import hashlib
 import os
@@ -31,6 +32,9 @@ from trader.learn.lab.model_channel import ChannelBudget, ModelChannelBacktestOw
 from trader.learn.lab.process import (
     BacktestDeadlines,
     CancellationSignal,
+    FileLabDiagnostics,
+    LabAdmissionHeldError,
+    LabBacktestRunError,
     LabBacktestTransport,
     ModelStarted,
     immutable_recipe,
@@ -46,7 +50,7 @@ if TYPE_CHECKING:
     from collections.abc import Awaitable, Sequence
     from pathlib import Path
 
-    from trader.learn.lab.process import RegisteredJobInputs
+    from trader.learn.lab.process import FailedBacktestRun, RegisteredJobInputs
 
 WAIT = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 CONTROL = 16_384
@@ -173,6 +177,76 @@ class ScriptedRoot:
                     self.server.close()
 
 
+class LateScriptedRoot(ScriptedRoot):
+    """Send the birth only after the real interrupted open requests EOF cleanup."""
+
+    def __init__(
+        self,
+        path: Path,
+        clock: ManualClock,
+        request: WorkerRequest,
+        *,
+        include_birth: bool,
+        proof_change: dict[str, object],
+    ) -> None:
+        super().__init__(path, clock, request, proof_change=proof_change)
+        self.include_birth = include_birth
+        self.admitted = asyncio.Event()
+        self.writers: list[int] = []
+
+    async def serve(self) -> None:
+        control: channel._Control | None = None
+        received: list[int] = []
+        try:
+            connection, _ = await asyncio.get_running_loop().sock_accept(self.server)
+            control = channel._Control(connection, self.clock, CONTROL)
+            value, received = await control.receive(WAIT_NS)
+            assert value == {
+                "op": "open_job",
+                "workload": "BACKTEST_JOB",
+                "worker_request_json": self.request.canonical_bytes().decode("ascii"),
+                "cleanup_deadline_ns": 3 * WAIT_NS,
+            }
+            assert len(received) == 2
+            self.calls.append("open_job")
+            self.admitted.set()
+            # This byte read observes the original owner's EOF request; frames/rights
+            # still use the original _Control on both ends.
+            assert await asyncio.get_running_loop().sock_recv(connection, 1) == b""
+            self.calls.append("cleanup_eof")
+            if self.include_birth:
+                sizes = os.fstat(received[0]).st_size, os.fstat(received[1]).st_size
+                out_read, out_write = os.pipe2(os.O_CLOEXEC)
+                err_read, err_write = os.pipe2(os.O_CLOEXEC)
+                self.writers.extend((out_write, err_write))
+                readers = [out_read, err_read]
+                try:
+                    await control.send_rights(
+                        started_record(self.request, sizes), readers, 3 * WAIT_NS
+                    )
+                finally:
+                    channel._close_fds(readers)
+                self.calls.append("job_started")
+            await control.send(
+                {
+                    "op": "retired",
+                    "generation": GENERATION,
+                    "worker_pid": PID,
+                    "complete": True,
+                    **self.proof_change,
+                },
+                3 * WAIT_NS,
+            )
+            self.calls.append("retired")
+        finally:
+            try:
+                channel._close_fds(received)
+            finally:
+                if control is not None:
+                    control.close()
+                self.server.close()
+
+
 def fixture_request(inputs: RegisteredJobInputs, clock: ManualClock) -> WorkerRequest:
     # Reuse the existing registered input fixture; no job-selected request schema.
     original = request_for(inputs, clock)
@@ -188,6 +262,52 @@ def fixture_request(inputs: RegisteredJobInputs, clock: ManualClock) -> WorkerRe
             "resources": resources,
         }
     )
+
+
+def assert_interrupted_disposal(owner: ModelChannelBacktestOwner, root: LateScriptedRoot) -> None:
+    assert owner.channel.started is None  # Late birth never claims readiness/UID.
+    if root.include_birth:
+        assert owner.birth == ModelStarted(
+            generation=GENERATION, worker_pid=PID, requested_uid=1006
+        )
+        assert owner.birth.worker_uid is None
+    else:
+        assert owner.birth is None
+    assert owner._leases == []
+    assert owner.channel._descriptors == []
+    assert owner.channel._control is not None
+    assert owner.channel._control.connection.fileno() == -1
+    assert owner.channel._control.descriptors == []
+    for descriptor in (owner.fileno(), owner._wake._writer):
+        with pytest.raises(OSError, match=rf"\[Errno {errno.EBADF}\]") as closed:
+            os.fstat(descriptor)
+        assert closed.value.errno == errno.EBADF
+    for writer in root.writers:
+        with pytest.raises(BrokenPipeError):
+            os.write(writer, b"x")  # No surviving copy of either received read FD.
+
+
+def assert_interrupted_recovery(
+    reopened: LabBacktestTransport, result: FailedBacktestRun, *, accepted: bool
+) -> None:
+    assert result.failure_durable
+    assert result.before_durable
+    assert result.before.admission_attempted
+    assert result.after is not None
+    assert result.after.cleanup_complete is accepted
+    assert (result.retired is not None) is accepted
+    if accepted:
+        saved = reopened.recover(result.before.batch_id, result.failure.job.digest())
+        assert saved is not None
+        assert saved.recovered
+        assert saved.failure == result.failure
+        assert saved.retired == result.retired
+    else:
+        with pytest.raises(LabAdmissionHeldError) as held:
+            reopened.recover(result.before.batch_id, result.failure.job.digest())
+        assert held.value.status == "HELD"
+        assert held.value.retired is None
+        assert held.value.before == result.before
 
 
 def test_two_input_rights_are_sent_once_even_after_blocking_and_partial_frame(
@@ -363,6 +483,114 @@ def test_birth_cannot_be_upgraded_to_uid_or_readiness_or_changed_bounds(
             finally:
                 serving.cancel()
                 await asyncio.gather(serving, return_exceptions=True)
+
+    run(scenario())
+
+
+@pytest.mark.parametrize(
+    ("include_birth", "proof_change", "accepted"),
+    [
+        (True, {}, True),
+        (True, {"generation": GENERATION + 1}, False),
+        (True, {"worker_pid": PID + 1}, False),
+        (True, {"worker_pid": None}, False),
+        (False, {"worker_pid": None}, True),
+        (False, {}, False),
+    ],
+    ids=("matching", "other-generation", "other-pid", "lost-pid", "no-child", "no-birth"),
+)
+def test_interrupted_open_retains_late_birth_and_only_its_actual_terminal_proof(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    include_birth: bool,
+    proof_change: dict[str, object],
+    accepted: bool,
+) -> None:
+    monkeypatch.setattr(channel, "_root_peer", lambda _connection, _path: None)
+
+    async def scenario() -> None:
+        spool, evidence = transport_storage(tmp_path)
+        batch, clock = registered(), ManualClock(0)
+        with immutable_recipe(
+            RECIPE, expected_sha256=hashlib.sha256(RECIPE).hexdigest(), max_bytes=ALLOCATION
+        ) as recipe:
+            with open_registered_inputs(
+                spool, batch.batch_id, batch.jobs[0].digest(), recipe, max_recipe_bytes=ALLOCATION
+            ) as inputs:
+                request = fixture_request(inputs, clock)
+            root = LateScriptedRoot(
+                tmp_path / "model.sock",
+                clock,
+                request,
+                include_birth=include_birth,
+                proof_change=proof_change,
+            )
+            serving = asyncio.create_task(root.serve())
+            owner = ModelChannelBacktestOwner(
+                root.path,
+                clock,
+                asyncio.get_running_loop(),
+                request=request,
+                budget=ChannelBudget(CONTROL, STDERR, 3 * WAIT_NS),
+            )
+            with CancellationSignal() as cancellation:
+                transport = LabBacktestTransport(
+                    spool, evidence, owner, clock, max_recipe_bytes=ALLOCATION
+                )
+                work = asyncio.create_task(
+                    asyncio.to_thread(
+                        transport.run,
+                        batch.batch_id,
+                        batch.jobs[0].digest(),
+                        recipe,
+                        BacktestDeadlines(WAIT_NS, 2 * WAIT_NS, 3 * WAIT_NS),
+                        cancellation,
+                    )
+                )
+                try:
+                    await root.admitted.wait()
+                    assert owner._open_task is not None
+                    owner._open_task.cancel()  # Actual admission interrupted before any start read.
+                    with pytest.raises(LabBacktestRunError) as failed:
+                        await work
+                    await serving
+                    result = failed.value.run
+                    assert result is not None
+                    assert_interrupted_disposal(owner, root)
+                    assert (owner.terminal is not None) is accepted
+                    reopened = LabBacktestTransport(
+                        spool,
+                        FileLabDiagnostics(evidence.directory, max_bytes=ALLOCATION),
+                        owner,
+                        clock,
+                        max_recipe_bytes=ALLOCATION,
+                    )
+                    assert_interrupted_recovery(reopened, result, accepted=accepted)
+                    if not accepted:
+                        with pytest.raises(LabAdmissionHeldError):
+                            reopened.run(
+                                batch.batch_id,
+                                batch.jobs[0].digest(),
+                                recipe,
+                                BacktestDeadlines(4 * WAIT_NS, 5 * WAIT_NS, 6 * WAIT_NS),
+                                cancellation,
+                            )
+                    assert root.calls == [
+                        "open_job",
+                        "cleanup_eof",
+                        *(["job_started"] if include_birth else []),
+                        "retired",
+                    ]
+                finally:
+                    cancellation.cancel()
+                    if owner._open_task is not None and not owner._open_task.done():
+                        owner._open_task.cancel()
+                    serving.cancel()
+                    await asyncio.gather(serving, return_exceptions=True)
+                    if not work.done():
+                        await asyncio.wait_for(asyncio.shield(work), WAIT)
+                    channel._close_fds(root.writers)
 
     run(scenario())
 

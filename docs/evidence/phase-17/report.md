@@ -32,7 +32,7 @@ not additional numbered phase-exit predecessors.
 | FN0 contracts and approved scope | Reconcile existing r5 successors and all amendments; retire cancelled inverse/own-code fences without removing real validation; register P17 settings through their owner. |
 | First failed check | Deterministic over-cap witness retained on real/mutated properties. Clean static source687484: strict mypy25files/fence GREEN, pre-gate RED15 fixture-bound dependencies. Three tests now use independent exact1000/int64/8192/262144 boundary oracles, plus exact-cookie-size+1 refusal. No production limit or shared guard changed. Linux qualification remains UNRUN; retain old/new association. |
 | FN1 reads and leases | CandleStore/normalized MarketRest DATA readthrough, global sub-cap/LRU and strict V2 explicit-instrument read wire are built; static lint/typing GREEN. Exact source composition/server hook is an unapplied P6 proposal; WatchControl/account producers and Linux/runtime qualification remain OPEN. |
-| FN2 shell and migration | React+TypeScript sources plus19 actual bundled files committed at70eaaab739; exact upstream-notice bytes fixed/verified in staged Git atfba451a835. Typecheck/build passed. Serving factory, accepted migration, full data/actions and browser qualification remain OPEN; old pages stay until accepted cutover. |
+| FN2 shell and migration | React+TypeScript sources and26 bundled payloads include approved locally served Arabic fonts with exact version/source/OFL records. Typecheck/build passed; staged Git bytes are checked against the output/source manifest. Initial19asset notices were repaired atfba451a835. Serving factory, accepted migration, full data/actions and browser qualification remain OPEN; old pages stay until accepted cutover. |
 | FN3 account and exports | Saved account kernel now uses the approved10%/30M display-only benchmark and each scope's actual UTC day-start equity; realized-loss display docs corrected. Static lint/format GREEN, runtime tests UNRUN. Durable account statement PDF/CSV/XLSX and digest plus real read producers remain required. |
 | FN4 authority | Read-only GO LIVE package and safe-box links; actual stop/emergency/limits/ladder contracts stay authoritative. No duplicate GO LIVE handler. |
 | FN5/FN7 markets/trade | Actual universe/candles/book and bounded watches; locally packaged qualified Lightweight Charts; manual preview, confirmation and verified outcomes. |
@@ -75,9 +75,11 @@ The same reviewer will check the completed frontend/runtime and final evidence.
 
 The manual-choice repair is committed at `6874841692`. The frontend's first build
 and TypeScript check passed; its three source-age findings were repaired and
-closed by the same reviewer at source level. The stream-stop lifetime repair is
-implemented with two buffered/late-read controls, awaiting the same review and
-actual Linux execution. Build/static review is not browser or phase acceptance.
+closed by the same reviewer at source level. The same reviewer closed the stream-stop repair and local-font/build changes at
+source level; buffered/late-read controls still await actual Linux/browser execution.
+The reviewer also confirmed both original live/PAPER plan producers hardcode ENT
+for manual entries. P6 released a bounded IntentOrigin.MANUAL-to-MAN role fix and
+direct original-risk/journal controls; implementation/qualification remain open. Build/static review is not browser or phase acceptance.
 
 Unapplied shared-owner proposals live in canonical
 `.cache/integration/p17-resume-20261202`: `manual-runtime-owner.patch`

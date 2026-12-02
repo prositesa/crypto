@@ -12,7 +12,9 @@ from pathlib import Path
 from tests.conftest import PROJECT_ROOT
 
 _OUTPUT = re.compile(
-    r"(?:assets/[A-Za-z0-9_.-]+\.(?:js|css)|licenses/[A-Za-z0-9_.-]+|"
+    r"(?:assets/[A-Za-z0-9_.-]+\.(?:js|css)|"
+    r"fonts/[a-z][a-z0-9-]{0,63}-[0-9a-f]{64}\.(?:ttf|woff2)|"
+    r"licenses/[A-Za-z0-9_.-]+|"
     r"index\.html|THIRD-PARTY-NOTICES\.txt)"
 )
 

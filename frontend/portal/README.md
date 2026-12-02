@@ -98,8 +98,19 @@ producers and action bindings. Their pages show unavailable states; no zero,
 healthy flag, invented trade or fake successful action is supplied. In
 particular the disabled STOP display is not an implemented emergency path.
 
-The two approved local font families are referenced with system fallbacks;
-font files are not acquired or claimed qualified in this delivery.
+The two approved local font families are bundled from immutable official Google
+Fonts distribution commits: IBM Plex Sans Arabic original TrueType weights
+400/500/600/700 for body/UI, and Noto Naskh Arabic v2.021 original variable
+TrueType 400–700 for Arabic headings. Their five unmodified files total
+1,277,224 bytes, with full SHA-256 filenames, local CSS font faces, swap display
+and system fallbacks. No font CDN, conversion or subsetting is used. Complete
+OFL-1.1 texts travel with the release. `font-sources.json` records exact upstream
+and distribution commits, Git blobs, byte hashes, original names/versions and
+licence provenance. The build validates these already-acquired files offline
+and records every public asset, header contract, npm configuration, font
+provenance, TypeScript configuration and byte-preserving Git attribute file in
+the source identity. Actual font rendering, layout parity and CSP are still
+unrun browser acceptance, not established by the asset build.
 
 Contract checks are built separately, then run on Linux under the phase's
 authorized test allocation:

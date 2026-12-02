@@ -10,8 +10,9 @@ const digest = bytes => createHash("sha256").update(bytes).digest("hex");
 const relative = file => path.relative(root, file).split(path.sep).join("/");
 const publicPath = file => path.relative(outputRoot, file).split(path.sep).join("/");
 const refused = detail => { throw new Error(`PORTAL_BUILD_REFUSED: ${detail}`); };
+const fontOutput = /^fonts\/[a-z][a-z0-9-]{0,63}-([0-9a-f]{64})\.(?:ttf|woff2)$/;
 function inside(name) {
-  if (!/^(?:assets\/[A-Za-z0-9_.-]+\.(?:js|css)|licenses\/[A-Za-z0-9_.-]+|index\.html|THIRD-PARTY-NOTICES\.txt)$/.test(name)) refused("unexpected output name");
+  if (!/^(?:assets\/[A-Za-z0-9_.-]+\.(?:js|css)|fonts\/[a-z][a-z0-9-]{0,63}-[0-9a-f]{64}\.(?:ttf|woff2)|licenses\/[A-Za-z0-9_.-]+|index\.html|THIRD-PARTY-NOTICES\.txt)$/.test(name)) refused("unexpected output name");
   const resolved = path.resolve(outputRoot, name);
   if (!resolved.startsWith(outputRoot + path.sep)) refused("output escaped directory");
   return resolved;
@@ -29,6 +30,7 @@ async function tree(directory) {
   return result.sort();
 }
 const sourceFiles = await tree(path.join(root, "src"));
+const publicFiles = await tree(path.join(root, "public"));
 for (const file of sourceFiles) {
   const source = await readFile(file, "utf8");
   if (/\b(?:dangerouslySetInnerHTML|innerHTML|outerHTML|insertAdjacentHTML)\b|\bdocument\.write\b|\beval\s*\(|\bnew\s+Function\b|\bstyle\s*=\s*\{/.test(source)) refused(`unsafe application source ${relative(file)}`);
@@ -36,6 +38,17 @@ for (const file of sourceFiles) {
 }
 const packageJson = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
 const lock = JSON.parse(await readFile(path.join(root, "package-lock.json"), "utf8"));
+const fontSources = JSON.parse(await readFile(path.join(root, "font-sources.json"), "utf8"));
+if (fontSources.schema !== 1 || fontSources.conversion !== "NONE" ||
+    !Array.isArray(fontSources.families) || fontSources.families.length !== 2 ||
+    fontSources.families.map(family => family.family).join("|") !== "IBM Plex Sans Arabic|Noto Naskh Arabic") refused("approved font source pair missing");
+for (const family of fontSources.families) {
+  for (const file of [...family.files, family.licence]) {
+    if (typeof file.path !== "string" || !file.path.startsWith("public/") || !publicFiles.some(input => relative(input) === file.path)) refused("font input outside public assets");
+    const body = await readFile(path.join(root, file.path));
+    if (body.byteLength !== file.bytes || digest(body) !== file.sha256) refused("external font or licence differs from pinned source");
+  }
+}
 for (const [name, version] of Object.entries({ ...packageJson.dependencies, ...packageJson.devDependencies })) {
   const entry = lock.packages[`node_modules/${name}`];
   if (entry?.version !== version || !/^sha512-/.test(entry.integrity ?? "")) refused(`unpinned dependency ${name}`);
@@ -45,17 +58,26 @@ const result = await build({
   entryPoints: ["src/main.tsx"], bundle: true, format: "esm", splitting: true,
   platform: "browser", target: ["es2022"], minify: true, sourcemap: false,
   legalComments: "eof", metafile: true, write: false, outdir: outputRoot,
-  entryNames: "assets/portal-[hash]", chunkNames: "assets/chunk-[hash]", assetNames: "assets/asset-[hash]",
+  entryNames: "assets/portal-[hash]", chunkNames: "assets/chunk-[hash]", assetNames: "fonts/[name]",
+  loader: { ".ttf": "file", ".woff2": "file" },
   define: { "process.env.NODE_ENV": '"production"' },
   logLevel: "warning",
 });
 const artifacts = new Map();
+function artifact(name, body) {
+  inside(name);
+  const font = fontOutput.exec(name);
+  if (font !== null && (body.byteLength === 0 || body.byteLength > 1_048_576 || digest(body) !== font[1])) refused("font name, size or content differs");
+  const previous = artifacts.get(name);
+  if (previous !== undefined && digest(previous) !== digest(body)) refused("output collision");
+  artifacts.set(name, body);
+}
 for (const file of result.outputFiles) {
   const name = publicPath(file.path);
   inside(name);
   const source = new TextDecoder().decode(file.contents);
   if (file.path.endsWith(".js") && /\beval\s*\(|\bnew\s+Function\b/.test(source)) refused("executable compilation in bundle");
-  artifacts.set(name, file.contents);
+  artifact(name, file.contents);
 }
 const entries = Object.entries(result.metafile.outputs);
 const entry = entries.find(([, value]) => value.entryPoint === "src/main.tsx");
@@ -67,18 +89,21 @@ const template = await readFile(path.join(root, "index.html"), "utf8");
 if (/<script\b|<style\b|\sstyle\s*=|\son[a-z]+\s*=/i.test(template)) refused("inline template content");
 const html = template.replace("</head>", `    <link rel="stylesheet" href="./${cssFile}">\n  </head>`)
   .replace("</body>", `    <script type="module" src="./${entryFile}"></script>\n  </body>`);
-artifacts.set("index.html", new TextEncoder().encode(html));
-for (const file of await tree(path.join(root, "public"))) {
+artifact("index.html", new TextEncoder().encode(html));
+for (const file of publicFiles) {
   const name = path.relative(path.join(root, "public"), file).split(path.sep).join("/");
-  inside(name); artifacts.set(name, await readFile(file));
+  artifact(name, await readFile(file));
 }
 if (!artifacts.has("THIRD-PARTY-NOTICES.txt") || !artifacts.has("licenses/lightweight-charts.NOTICE")) refused("required notices missing");
-const sourceInputs = [...sourceFiles, path.join(root, "index.html"), path.join(root, "package.json"), path.join(root, "package-lock.json"), path.join(root, "build.mjs")];
+const sourceInputs = [...new Set([
+  ...sourceFiles, ...publicFiles,
+  ...["index.html", "package.json", "package-lock.json", "build.mjs", "tsconfig.json", ".npmrc", ".gitattributes", "header-contract.json", "font-sources.json"].map(name => path.join(root, name)),
+])].sort();
 const sources = {};
 for (const file of sourceInputs) sources[relative(file)] = digest(await readFile(file));
 const files = [...artifacts].sort(([a], [b]) => a.localeCompare(b, "en")).map(([name, bytes]) => ({
   path: name, sha256: digest(bytes), bytes: bytes.byteLength,
-  cache: name.startsWith("assets/") ? "public, max-age=31536000, immutable" : "no-cache",
+  cache: name.startsWith("assets/") || name.startsWith("fonts/") ? "public, max-age=31536000, immutable" : "no-cache",
 }));
 let old = null;
 try { old = JSON.parse(await readFile(path.join(outputRoot, "assets.manifest.json"), "utf8")); }
@@ -104,6 +129,7 @@ const manifest = {
   manifestSelfExcluded: true,
   build: { node: process.versions.node, esbuild: lock.packages["node_modules/esbuild"].version, mode: "production" },
   sources,
+  fonts: fontSources,
   dependencies: Object.entries(lock.packages).filter(([name]) => name !== "").map(([name, value]) => ({
     package: name.replace(/^node_modules\//, ""), version: value.version, integrity: value.integrity,
     license: value.license, buildOnly: value.dev === true, optional: value.optional === true,

@@ -1,3 +1,5 @@
+@import "./fonts.css";
+
 :root {
   font-family: "IBM Plex Sans Arabic", "Noto Naskh Arabic", Tahoma, Arial, sans-serif;
   color: #28392f;
@@ -27,6 +29,7 @@ h1, h2, h3, p { margin-block: 0; }
 h1 { font-size: 1.95rem; font-weight: 700; letter-spacing: -.035em; }
 h2 { font-size: 1rem; font-weight: 700; margin-block-end: 20px; }
 h3 { margin-block: 20px 12px; font-size: .95rem; }
+:lang(ar) h1, :lang(ar) h2, :lang(ar) h3 { font-family: "Noto Naskh Arabic", "IBM Plex Sans Arabic", Tahoma, serif; }
 bdi { unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
 .sidebar { width: 235px; height: 100dvh; position: fixed; inset-inline-start: 0; inset-block: 0; background: #fff; border-inline-end: 1px solid var(--line); display: flex; flex-direction: column; padding: 29px 22px; z-index: 5; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: #203b2c; text-decoration: none; font-size: 1.1rem; padding: 1px 4px; min-height: 44px; }

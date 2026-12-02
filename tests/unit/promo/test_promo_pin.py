@@ -100,6 +100,14 @@ DURATION_KEYS = (
 )
 INT_KEY = "promo.max_concurrent_challengers"
 BOOL_KEY = "promo.require_user_approval"
+INTEGER_KEYS = (
+    INT_KEY,
+    "promo.probation.min_trades",
+    "promo.probation.min_days",
+    "promo.paper.min_trades",
+    "promo.paper.min_days",
+    "promo.paper.min_regimes",
+)
 ON: Final = True
 OFF: Final = False
 
@@ -115,6 +123,13 @@ FALLS_PLAIN = (
     # the paired primary is the M§37 superiority proof (LR-24 b): a number that is never waived,
     # as promo_gate reads it
     "promo.gate.vs_champion.min_improvement",
+    "promo.probation.min_trades",
+    "promo.probation.min_days",
+    "promo.paper.min_trades",
+    "promo.paper.min_days",
+    "promo.paper.min_regimes",
+    "promo.paper.min_n_eff",
+    "promo.paper.backtest_consistency_z",
 )
 FALLS_CRITERIA = (
     *(f"promo.gate.{g}.min_expectancy_lcb_R" for g in GATES),
@@ -135,6 +150,9 @@ RISES_PLAIN = (
     INT_KEY,
     "promo.alloc.CONTROLLED_LIVE.cap_fraction",
     "promo.alloc.FULL_LIVE.cap_fraction",
+    "promo.alloc.live.cap_fraction",
+    "promo.paper.eprocess_alpha",
+    "promo.paper.slip_ratio_max",
     "promo.handover.champion_share",
     "promo.retire.max_demotions",
     "promo.demote.drawdown.soft_fraction",
@@ -184,7 +202,10 @@ MEMBERS = (
     "promo.gate.vs_champion.noworse_metrics.regime_robustness",
 )
 # The approval tap (plan LE13), not in the LR-32 table: an ORDERED row, ON tightest (fail-safe).
-SWITCHES: dict[str, tuple[bool, bool]] = {BOOL_KEY: (ON, OFF)}
+SWITCHES: dict[str, tuple[bool, bool]] = {
+    BOOL_KEY: (ON, OFF),
+    "promo.paper.elond": (ON, OFF),
+}
 # Whole non-negative Decimal values: counts, seconds, hours and days (as promo_criteria reads its
 # counts, seconds and days).
 WHOLE_KEYS = (
@@ -223,7 +244,7 @@ HORIZON_S = 1_209_600
 
 def number(key: str, value: int) -> Decimal | int:
     """``value`` in the exact type of the numeric register key ``key``."""
-    return value if key == INT_KEY else Decimal(value)
+    return value if key in INTEGER_KEYS else Decimal(value)
 
 
 def example(key: str) -> PolicyValue:
@@ -234,14 +255,14 @@ def example(key: str) -> PolicyValue:
         return MEMBER_REQUIRED
     if key in SWITCHES:
         return SWITCHES[key][0]
-    if key == INT_KEY:
+    if key in INTEGER_KEYS:
         return 3
     return Decimal(5) if key in WHOLE_KEYS else Decimal("0.5")
 
 
 def values_of(key: str) -> st.SearchStrategy[Decimal | int]:
     """Valid values of the numeric register key ``key``."""
-    if key == INT_KEY:
+    if key in INTEGER_KEYS:
         return st.integers(min_value=-1000, max_value=1000)
     if key in WHOLE_KEYS:
         return st.integers(min_value=0, max_value=10**6).map(Decimal)
@@ -270,13 +291,131 @@ def policy_p1() -> dict[str, PolicyValue]:
 def policy_p2() -> dict[str, PolicyValue]:
     """P1 with EVERY key moved in its LOOSEN direction (LR-T01): durations 0, criteria waived,
     the noworse members removed (they cannot be waived), the approval tap OFF."""
-    policy: dict[str, PolicyValue] = {key: Decimal(9) for key in FALLS_PLAIN}
+    policy: dict[str, PolicyValue] = {key: number(key, 9) for key in FALLS_PLAIN}
     policy.update(dict.fromkeys(DURATION_KEYS, Decimal(0)))
     policy.update({key: number(key, 11) for key in RISES_PLAIN})
     policy.update(dict.fromkeys(CRITERIA, NOT_REQUIRED))
     policy.update({key: choice[1] for key, choice in CHOICES.items()})
     policy.update({key: switch[1] for key, switch in SWITCHES.items()})
     return policy
+
+
+def native_policy() -> dict[str, PolicyValue]:
+    """Literal native catalogue projection, with no inferred cap or count conversions."""
+    return {
+        COOLDOWN: Decimal(HORIZON_S),
+        DWELL_PAPER: Decimal(604_800),
+        "promo.probation.min_trades": 100,
+        "promo.probation.min_days": 14,
+        "promo.paper.min_trades": 100,
+        "promo.paper.min_days": 14,
+        "promo.paper.min_regimes": 2,
+        "promo.paper.min_n_eff": Decimal(80),
+        "promo.paper.backtest_consistency_z": Decimal("-2.33"),
+        "promo.paper.eprocess_alpha": Decimal("0.05"),
+        "promo.paper.slip_ratio_max": Decimal("1.5"),
+        "promo.paper.elond": True,
+        "promo.alloc.live.cap_fraction": Decimal("0.25"),
+    }
+
+
+def test_native_policy_projection_reaches_demotion_and_keeps_every_loosen_pinned() -> None:
+    pinned = native_policy()
+    current: dict[str, PolicyValue] = {
+        **pinned,
+        "promo.probation.min_trades": 50,
+        "promo.probation.min_days": 7,
+        "promo.paper.min_trades": 50,
+        "promo.paper.min_days": 7,
+        "promo.paper.min_regimes": 1,
+        "promo.paper.min_n_eff": Decimal(40),
+        "promo.paper.backtest_consistency_z": Decimal(-3),
+        "promo.paper.eprocess_alpha": Decimal("0.10"),
+        "promo.paper.slip_ratio_max": Decimal(2),
+        "promo.paper.elond": False,
+        "promo.alloc.live.cap_fraction": Decimal("0.50"),
+    }
+    assert classify_policy_change(pinned, current) is PolicyChange.LOOSEN
+    pin = demotion_pin("native:pinned", pinned, 0, "PAPER")
+    effective = effective_values(current, pin, pin.horizon_ns)
+    assert dict(effective.values) == pinned
+    assert effective.overridden_keys == tuple(sorted(set(pinned) - {COOLDOWN, DWELL_PAPER}))
+    assert effective.pins_used == ("native:pinned",)
+    assert type(effective.values["promo.probation.min_days"]) is int
+    assert type(effective.values["promo.paper.min_regimes"]) is int
+    assert effective.values["promo.paper.elond"] is True
+    assert dict(effective_values(current, pin, pin.horizon_ns + 1).values) == current
+
+
+def test_native_tightening_applies_immediately_inside_an_original_demotion_horizon() -> None:
+    pinned = native_policy()
+    current: dict[str, PolicyValue] = {
+        **pinned,
+        "promo.probation.min_trades": 200,
+        "promo.probation.min_days": 28,
+        "promo.paper.min_trades": 200,
+        "promo.paper.min_days": 28,
+        "promo.paper.min_regimes": 3,
+        "promo.paper.min_n_eff": Decimal(120),
+        "promo.paper.backtest_consistency_z": Decimal(-2),
+        "promo.paper.eprocess_alpha": Decimal("0.025"),
+        "promo.paper.slip_ratio_max": Decimal(1),
+        "promo.alloc.live.cap_fraction": Decimal("0.10"),
+    }
+    assert classify_policy_change(pinned, current) is PolicyChange.TIGHTEN
+    pin = demotion_pin("native:pinned", pinned, 0, "PAPER")
+    effective = effective_values(current, pin, pin.horizon_ns)
+    assert dict(effective.values) == current
+    assert effective.overridden_keys == ()
+    assert effective.values["promo.paper.backtest_consistency_z"] == Decimal(-2)
+
+
+def test_native_elond_switch_keeps_on_tighter_than_off_without_bool_int_aliasing() -> None:
+    pinned = {**native_policy(), "promo.paper.elond": False}
+    current = {**pinned, "promo.paper.elond": True}
+    pin = demotion_pin("native:elond-off", pinned, 0, "PAPER")
+    assert effective_values(current, pin, pin.horizon_ns).values["promo.paper.elond"] is True
+    on = demotion_pin("native:elond-on", current, 0, "PAPER")
+    assert effective_values(pinned, on, on.horizon_ns).values["promo.paper.elond"] is True
+    assert effective_values(pinned, on, on.horizon_ns + 1).values["promo.paper.elond"] is False
+    assert direction("promo.paper.elond", ON, OFF) is Direction.LOOSEN
+    assert direction("promo.paper.elond", OFF, ON) is Direction.TIGHTEN
+
+
+@pytest.mark.parametrize("key", INTEGER_KEYS[1:])
+@pytest.mark.parametrize("bad", [True, False, Decimal(10), "10", 10.0])
+def test_native_integer_projection_rejects_bool_decimal_and_text_before_pin_or_evaluation(
+    key: str,
+    bad: Any,
+) -> None:
+    policy = {**native_policy(), key: bad}
+    with pytest.raises(TypeError):
+        effective_values(policy, (), 0)
+    with pytest.raises(TypeError):
+        demotion_pin("native:invalid", policy, 0, "PAPER")
+
+
+@pytest.mark.parametrize("bad", [0, 1, Decimal(1), "true", 1.0])
+def test_native_elond_projection_rejects_integer_and_text_before_pin_or_evaluation(
+    bad: Any,
+) -> None:
+    policy = {**native_policy(), "promo.paper.elond": bad}
+    with pytest.raises(TypeError):
+        effective_values(policy, (), 0)
+    with pytest.raises(TypeError):
+        demotion_pin("native:invalid", policy, 0, "PAPER")
+
+
+def test_optional_actual_relative_cap_is_not_seeded_by_registration_or_a_demotion_pin() -> None:
+    policy = native_policy()
+    del policy["promo.alloc.live.cap_fraction"]
+    pin = demotion_pin("native:no-cap", policy, 0, "PAPER")
+    assert "promo.alloc.live.cap_fraction" not in pin.values
+    assert "promo.alloc.live.cap_fraction" not in effective_values(policy, pin, 0).values
+    supplied = {**policy, "promo.alloc.live.cap_fraction": Decimal("0.10")}
+    assert effective_values(supplied, pin, 0).values["promo.alloc.live.cap_fraction"] == Decimal(
+        "0.10"
+    )
 
 
 def test_every_key_of_8_3_and_8_5_has_exactly_its_register_row() -> None:
@@ -309,9 +448,9 @@ def test_the_value_kinds_are_the_closed_per_key_type_table() -> None:
     assert set(VALUE_KINDS) == set(REGISTER)
     assert BOOL_KEY in REGISTER
     for key, kind in VALUE_KINDS.items():
-        if key == INT_KEY:
+        if key in INTEGER_KEYS:
             expected = ValueKind.INT
-        elif key == BOOL_KEY:
+        elif key in SWITCHES:
             expected = ValueKind.BOOL
         elif key in CHOICES or key in MEMBERS:
             expected = ValueKind.CHOICE

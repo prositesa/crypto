@@ -58,6 +58,16 @@ Percent = Annotated[LearningRawDecimal, Field(ge=0, le=100)]
 MAX_RATIO_BITS = 8192
 MAX_EXECUTION_LEGS = 256
 PERCENT_TOTAL = 100
+# COIN-M-REMOVED-20261127 and FUTURES-ONLY-BUILD-20261127: only linear USDT/USDC (and Kraken
+# PF USD) perpetuals are traded, so the shortfall economics are linear only.
+_LINEAR_MODELS = frozenset(
+    {
+        MarginModel.BINANCE_USDM,
+        MarginModel.BYBIT_LINEAR,
+        MarginModel.OKX_SWAP,
+        MarginModel.KRAKEN_PF,
+    }
+)
 
 
 def _ratio_integer(value: int) -> int:
@@ -87,14 +97,12 @@ class ExactRatio(LabModel):
         return cls(numerator=value.numerator, denominator=value.denominator)
 
     def fraction(self) -> Fraction:
-        checked = ExactRatio.model_validate(self)
-        return Fraction(checked.numerator, checked.denominator)
+        return Fraction(self.numerator, self.denominator)
 
     def display(self) -> Decimal:
         """Prec34 display only; the residual is recorded separately by shortfall."""
-        checked = ExactRatio.model_validate(self)
         with localcontext(LEARN_CTX):
-            return D(checked.numerator) / D(checked.denominator)
+            return D(self.numerator) / D(self.denominator)
 
 
 class EntryLeg(LabModel):
@@ -146,9 +154,9 @@ class ShortfallInput(LabModel):
             raise ValueError("a long planned stop is on the loss side")
         if self.side is PositionDirection.SHORT and self.planned_stop <= self.planned_entry:
             raise ValueError("a short planned stop is on the loss side")
-        if self.margin_model not in (MarginModel.BINANCE_COINM, MarginModel.OKX_SWAP) and (
-            self.contract_multiplier != 1
-        ):
+        if self.margin_model not in _LINEAR_MODELS:
+            raise ValueError("linear contracts only: coin-margined contracts are not traded")
+        if self.margin_model is not MarginModel.OKX_SWAP and self.contract_multiplier != 1:
             raise ValueError("base-sized linear contracts have multiplier one")
         incoming = sum((Fraction(leg.quantity) for leg in self.entries), Fraction())
         outgoing = sum((Fraction(leg.quantity) for leg in self.exits), Fraction())
@@ -220,31 +228,25 @@ class Shortfall(LabModel):
 
 
 def shortfall(value: ShortfallInput) -> Shortfall:
-    """PLAN5.1, exact quantity-weighted linear/inverse terms; missing cash stays unknown."""
+    """PLAN5.1, exact quantity-weighted linear terms; missing cash stays unknown."""
     data = ShortfallInput.model_validate(value)
-    inverse = data.margin_model is MarginModel.BINANCE_COINM
-
-    def coordinate(price: Decimal) -> Fraction:
-        number = Fraction(price)
-        return -1 / number if inverse else number
-
     sign = 1 if data.side is PositionDirection.LONG else -1
     multiplier = Fraction(data.contract_multiplier)
     total = sum((Fraction(leg.quantity) for leg in data.entries), Fraction())
-    entry = coordinate(data.planned_entry)
-    risk = abs(entry - coordinate(data.planned_stop)) * total * multiplier
-    decision = coordinate(data.decision_mark)
+    entry = Fraction(data.planned_entry)
+    risk = abs(entry - Fraction(data.planned_stop)) * total * multiplier
+    decision = Fraction(data.decision_mark)
     arrival = sum(
-        (Fraction(x.quantity) * coordinate(x.arrival_mark) for x in data.entries), Fraction()
+        (Fraction(x.quantity) * Fraction(x.arrival_mark) for x in data.entries), Fraction()
     )
     filled_in = sum(
-        (Fraction(x.quantity) * coordinate(x.fill_price) for x in data.entries), Fraction()
+        (Fraction(x.quantity) * Fraction(x.fill_price) for x in data.entries), Fraction()
     )
     exit_decision = sum(
-        (Fraction(x.quantity) * coordinate(x.decision_mark) for x in data.exits), Fraction()
+        (Fraction(x.quantity) * Fraction(x.decision_mark) for x in data.exits), Fraction()
     )
     filled_out = sum(
-        (Fraction(x.quantity) * coordinate(x.fill_price) for x in data.exits), Fraction()
+        (Fraction(x.quantity) * Fraction(x.fill_price) for x in data.exits), Fraction()
     )
     scale = sign * multiplier / risk
     signal = scale * (exit_decision - total * decision)
@@ -614,21 +616,15 @@ class FrozenPlan(LabModel):
         return self
 
 
-def fill_vwap(
-    margin_model: MarginModel, legs: tuple[EntryLeg, ...] | tuple[ExitLeg, ...]
-) -> Fraction:
+def fill_vwap(legs: tuple[EntryLeg, ...] | tuple[ExitLeg, ...]) -> Fraction:
     """The one price at which the legs' total quantity has the same economics as the legs.
 
-    Weighted in the contract's PnL coordinate, as in shortfall: by quantity for linear contracts,
-    and by coin volume for inverse (COIN-M) ones, which is the harmonic mean in contracts. Kept
-    as an exact ratio: a VWAP of unequal legs is often recurring (1 at 100 and 2 at 101 is 302/3).
+    Quantity-weighted, as in the linear shortfall. Kept as an exact ratio: a VWAP of unequal
+    legs is often recurring (1 at 100 and 2 at 101 is 302/3).
     """
     if not legs:
         raise ValueError("a VWAP needs at least one fill")
     quantity = sum((Fraction(leg.quantity) for leg in legs), Fraction())
-    if margin_model is MarginModel.BINANCE_COINM:
-        coins = sum((Fraction(leg.quantity) / Fraction(leg.fill_price) for leg in legs), Fraction())
-        return quantity / coins
     return sum((Fraction(leg.quantity) * Fraction(leg.fill_price) for leg in legs), Fraction()) / (
         quantity
     )
@@ -646,8 +642,8 @@ class ExecutionRecord(LabModel):
     def _bound_vwaps(self) -> Self:
         data = self.shortfall_input
         if self.entry_vwap.fraction() != fill_vwap(
-            data.margin_model, data.entries
-        ) or self.exit_vwap.fraction() != fill_vwap(data.margin_model, data.exits):
+            data.entries
+        ) or self.exit_vwap.fraction() != fill_vwap(data.exits):
             raise ValueError("recorded VWAPs are the exact quantity-weighted fills of the legs")
         return self
 

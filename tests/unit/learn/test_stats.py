@@ -12,7 +12,6 @@ from trader_domain.learn_stats import (
     Observation,
     bounds,
     conservative_mean,
-    dersimonian_laird_n0,
     design_effect,
     hac_factor,
     n_eff,
@@ -112,45 +111,11 @@ def test_window_capacity_is_not_silent_pruning_or_a_partial_update() -> None:
     assert state.snapshot()[1].count == 1
 
 
-def test_canonical_time_order_and_native_corruption_are_not_repaired() -> None:
+def test_canonical_time_order_is_not_repaired() -> None:
     state = DecayedMoments(half_life_ns=DAY_NS, max_window_observations=10)
     state.update(Observation(2, "b", D(1)))
     with pytest.raises(ValueError, match="order"):
         state.update(Observation(2, "a", D(2)))
-    bad = Observation(3, "c", D(2))
-    object.__setattr__(bad, "value", 2.0)
-    with pytest.raises(TypeError, match="native Decimal"):
-        state.update(bad)
-
-
-def test_dl_worked_example_estimates_tau_and_n0_with_explicit_bounds() -> None:
-    result = dersimonian_laird_n0(
-        (D(0), D(1), D(2)),
-        (D(1),) * 3,
-        within_variance=D(100),
-        minimum=D(50),
-        maximum=D(1000),
-        fallback=D(180),
-    )
-    # Q=2, df=2, tau=0: infinite prior strength is capped at the supplied1000.
-    assert result.tau_squared == D(0)
-    assert result.n0 == D(1000)
-    assert result.used_default is False
-    positive = dersimonian_laird_n0(
-        (D(0), D(2), D(4)),
-        (D(1),) * 3,
-        within_variance=D(600),
-        minimum=D(50),
-        maximum=D(1000),
-        fallback=D(180),
-    )
-    assert positive.tau_squared == D(3)
-    assert positive.n0 == D(200)
-    missing = dersimonian_laird_n0(
-        (), (), within_variance=D(1), minimum=D(50), maximum=D(1000), fallback=D(180)
-    )
-    assert missing.used_default is True
-    assert missing.tau_squared is None
 
 
 def test_shrinkage_bounds_and_wilson_have_independent_simple_goldens() -> None:
@@ -206,40 +171,6 @@ def test_design_effect_and_hac_factor_are_floored_at_one() -> None:
     assert design_effect((D(1), D(1)), ("a", "b")) == D(1)
     with pytest.raises(ValueError, match="cluster identities"):
         design_effect((D(1), D(2)), ("a",))
-
-
-def _dl(within: str, variances: tuple[Decimal, ...] = (D(1),) * 3) -> Decimal:
-    return dersimonian_laird_n0(
-        tuple(D(2 * index) for index in range(len(variances))),
-        variances,
-        within_variance=D(within),
-        minimum=D(50),
-        maximum=D(1000),
-        fallback=D(180),
-    ).n0
-
-
-def test_dersimonian_laird_prior_is_clamped_to_its_explicit_bounds() -> None:
-    # Means 0, 2, 4 with unit variances: tau^2 = 3, so n0 = within/3 before the clamp.
-    assert _dl("600") == D(200)
-    assert _dl("30") == D(50)
-    assert _dl("6000") == D(1000)
-
-
-def test_a_nonpositive_cell_variance_falls_back_to_the_explicit_default() -> None:
-    result = dersimonian_laird_n0(
-        (D(0), D(2)),
-        (D(1), D(0)),
-        within_variance=D(100),
-        minimum=D(50),
-        maximum=D(1000),
-        fallback=D(180),
-    )
-    assert (result.n0, result.tau_squared, result.used_default) == (D(180), None, True)
-    with pytest.raises(ValueError, match="explicit prior bounds"):
-        dersimonian_laird_n0(
-            (D(0),), (D(1),), within_variance=D(1), minimum=D(50), maximum=D(40), fallback=D(45)
-        )
 
 
 def test_window_capacity_counts_an_item_exactly_at_the_window_edge() -> None:

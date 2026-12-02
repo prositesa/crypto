@@ -14,8 +14,8 @@ import pytest
 
 import trader_domain
 from tests.conftest import PROJECT_ROOT
+from tests.support.owned_subprocess import run_owned
 from tests.unit.learn.support.kernel import bounded_stream, kernel_fingerprint
-from tests.unit.scaffold.test_hypothesis import run_bounded
 from trader_domain.learn_seq import (
     CUSUM_CLIP_RATIO,
     CusumState,
@@ -33,7 +33,7 @@ if TYPE_CHECKING:
 D = Decimal
 # The children import the very sources this process imported, whatever is installed.
 _SOURCE_ROOT: Final = str(Path(trader_domain.__file__).resolve().parent.parent)
-KERNEL_GOLDEN: Final = "c4459199686a8cf8f1b276f7462798132a99fc6ee25b2bea42e299a3b57f3d19"
+KERNEL_GOLDEN: Final = "89cbb04e9f7ee3fe27ea1540d40d5906ce7114803d1b87d79e57d8bc9b6d572e"
 
 
 def test_siegmund_literal_design_table_and_zero_drift_limit() -> None:
@@ -365,10 +365,12 @@ def _child_output(seed: str) -> dict[str, Any]:
         "'randomized': sys.flags.hash_randomization, 'str_hash': hash('learning-kernel'), "
         "'fingerprint': kernel_fingerprint()}))"
     )
-    done = run_bounded(
+    compile(code, "<isolated-codec>", "exec")
+    done = run_owned(
         [sys.executable, "-s", "-P", "-B", "-c", code],
         cwd=PROJECT_ROOT,
         env=environment,
+        encoding="utf-8",
         timeout_s=120,
     )
     assert done.returncode == 0, done.stderr

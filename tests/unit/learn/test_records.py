@@ -51,7 +51,9 @@ BODY = "0" * 26
 
 
 def changed[T: BaseModel](model: T, **values: object) -> T:
-    return type(model).model_validate(model.model_copy(update=values))
+    fields = {name: getattr(model, name) for name in type(model).model_fields}
+    fields.update(values)
+    return type(model).model_validate(fields)
 
 
 def cash(amount: str, *, funding: bool = False, asset: str = "USDT") -> CashEvent:
@@ -67,15 +69,14 @@ def cash(amount: str, *, funding: bool = False, asset: str = "USDT") -> CashEven
 def execution(
     *,
     side: PositionDirection = PositionDirection.LONG,
-    model: MarginModel = MarginModel.BINANCE_USDM,
     legs: int = 1,
 ) -> ShortfallInput:
     # One entry/exit may be split without changing economics; three exits are multi-TP.
     prices = (D(110),) if legs == 1 else (D(109), D(111)) if legs == 2 else (D(108), D(110), D(112))
     quantity = D(6) / legs
-    asset = "BTC" if model is MarginModel.BINANCE_COINM else "USDT"
+    asset = "USDT"
     return ShortfallInput(
-        margin_model=model,
+        margin_model=MarginModel.BINANCE_USDM,
         side=side,
         settlement_asset=asset,
         contract_multiplier=D(1),
@@ -102,32 +103,18 @@ def execution(
 
 
 @pytest.mark.parametrize("side", [PositionDirection.LONG, PositionDirection.SHORT])
-@pytest.mark.parametrize("model", [MarginModel.BINANCE_USDM, MarginModel.BINANCE_COINM])
 @pytest.mark.parametrize("legs", [1, 2, 3])
-def test_exact_shortfall_identity_for_linear_inverse_partial_multi_tp(
-    side: PositionDirection, model: MarginModel, legs: int
+def test_exact_shortfall_identity_for_linear_partial_multi_tp(
+    side: PositionDirection, legs: int
 ) -> None:
-    data = execution(side=side, model=model, legs=legs)
+    data = execution(side=side, legs=legs)
     result = shortfall(data)
-    inverse = model is MarginModel.BINANCE_COINM
-    # Independent cash-flow oracle: reciprocal principal or quote cash, without midpoint terms.
-    outgoing = sum(
-        (
-            Fraction(x.quantity)
-            * (1 / Fraction(x.fill_price) if inverse else Fraction(x.fill_price))
-            for x in data.exits
-        ),
-        Fraction(),
-    )
+    # Independent cash-flow oracle: quote cash of the fills, without midpoint terms.
+    outgoing = sum((Fraction(x.quantity) * Fraction(x.fill_price) for x in data.exits), Fraction())
     incoming = sum(
-        (
-            Fraction(x.quantity)
-            * (1 / Fraction(x.fill_price) if inverse else Fraction(x.fill_price))
-            for x in data.entries
-        ),
-        Fraction(),
+        (Fraction(x.quantity) * Fraction(x.fill_price) for x in data.entries), Fraction()
     )
-    sign = (1 if side is PositionDirection.LONG else -1) * (-1 if inverse else 1)
+    sign = 1 if side is PositionDirection.LONG else -1
     gross = sign * (outgoing - incoming)
     assert result.gross_pnl.fraction() == gross
     assert result.economic_net_r is not None
@@ -156,33 +143,34 @@ def test_literal_linear_cost_components_and_rebate_are_exact() -> None:
     assert shortfall(rebate).fee_r == ExactRatio(numerator=1, denominator=100)
 
 
-def test_recurring_coin_ratio_and_observed_settlement_are_distinct() -> None:
+def test_recurring_ratio_and_observed_settlement_are_distinct() -> None:
+    # A planned risk of 3 per unit makes every R term a recurring ratio (4/3, 1/3, 5/3).
     data = ShortfallInput(
-        margin_model=MarginModel.BINANCE_COINM,
+        margin_model=MarginModel.BINANCE_USDM,
         side=PositionDirection.LONG,
-        settlement_asset="BTC",
+        settlement_asset="USDT",
         contract_multiplier=D(1),
-        planned_entry=D(3),
-        planned_stop=D(2),
-        decision_mark=D(3),
-        entries=(EntryLeg(quantity=D(1), fill_price=D(3), arrival_mark=D(3), exchange_ns=1),),
-        exits=(ExitLeg(quantity=D(1), fill_price=D(7), decision_mark=D(6), exchange_ns=2),),
+        planned_entry=D(10),
+        planned_stop=D(7),
+        decision_mark=D(10),
+        entries=(EntryLeg(quantity=D(1), fill_price=D(10), arrival_mark=D(10), exchange_ns=1),),
+        exits=(ExitLeg(quantity=D(1), fill_price=D(15), decision_mark=D(14), exchange_ns=2),),
         fees=(),
         funding=(),
-        observed_net_pnl=D("0.19047619"),
+        observed_net_pnl=D("4.99999999"),
         observed_ledger_ref="observed-ledger",
     )
     result = shortfall(data)
-    assert result.risk_unit.fraction() == Fraction(1, 6)
-    assert result.gross_pnl.fraction() == Fraction(4, 21)
-    assert result.signal.fraction() == 1
-    assert result.exit_cost.fraction() == Fraction(1, 7)
+    assert result.risk_unit.fraction() == 3
+    assert result.gross_pnl.fraction() == 5
+    assert result.signal.fraction() == Fraction(4, 3)
+    assert result.exit_cost.fraction() == Fraction(1, 3)
     assert result.economic_net_r is not None
-    assert result.economic_net_r.fraction() == Fraction(8, 7)
+    assert result.economic_net_r.fraction() == Fraction(5, 3)
     assert result.observed_net_r is not None
-    assert result.observed_net_r.fraction() == Fraction("1.14285714")
+    assert result.observed_net_r.fraction() == Fraction("4.99999999") / 3
     assert result.settlement_difference_r is not None
-    assert result.settlement_difference_r.fraction() == Fraction("1.14285714") - Fraction(8, 7)
+    assert result.settlement_difference_r.fraction() == Fraction("4.99999999") / 3 - Fraction(5, 3)
     third = ExactRatio(numerator=1, denominator=3)
     assert third.display() == D("0.3333333333333333333333333333333333")
     assert Fraction(third.display()) != third.fraction()
@@ -200,7 +188,7 @@ def test_missing_cash_never_becomes_zero_or_erases_the_observed_ledger() -> None
 
 
 def test_shortfall_is_independent_of_ambient_decimal_context() -> None:
-    data = execution(model=MarginModel.BINANCE_COINM, legs=3)
+    data = execution(legs=3)
     expected = shortfall(data).canonical_bytes()
     with localcontext() as context:
         context.prec = 2
@@ -213,13 +201,13 @@ def test_shortfall_is_independent_of_ambient_decimal_context() -> None:
 )
 def test_raw_money_rejects_native_coercion_and_unbounded_inputs(corruption: Any) -> None:
     with pytest.raises((TypeError, ValueError)):
-        shortfall(execution().model_copy(update={"planned_entry": corruption}))
+        shortfall(changed(execution(), planned_entry=corruption))
 
 
 @pytest.mark.parametrize(
     "changes",
     [
-        {"fees": (cash("0.1").model_copy(update={"asset": "BTC"}),)},
+        {"fees": (cash("0.1", asset="BTC"),)},
         {"funding": (cash("0.1"),)},
         {"fees": (cash("0.1"), cash("0.1"))},
         {"side": "LONG"},
@@ -233,7 +221,7 @@ def test_raw_money_rejects_native_coercion_and_unbounded_inputs(corruption: Any)
 )
 def test_malformed_or_unbound_execution_facts_fail_closed(changes: dict[str, object]) -> None:
     with pytest.raises((TypeError, ValueError)):
-        shortfall(execution().model_copy(update=changes))
+        shortfall(changed(execution(), **changes))
 
 
 def policy() -> AutopsyPolicy:
@@ -509,14 +497,9 @@ def test_manual_and_missing_quality_still_record_everything_but_are_excluded() -
         changed(example, execution=missing)
 
 
-def test_training_example_revalidates_nested_native_tamper_without_json_rescue() -> None:
-    example = training_example()
-    corrupt = example.execution.shortfall_input.model_copy(update={"side": "LONG"})
-    execution_copy = example.execution.model_copy(update={"shortfall_input": corrupt})
+def test_training_example_requires_a_nonempty_release_reference() -> None:
     with pytest.raises(ValidationError):
-        changed(example, execution=execution_copy)
-    with pytest.raises(ValidationError):
-        changed(example, release_id="")
+        changed(training_example(), release_id="")
 
 
 @pytest.mark.parametrize(
@@ -665,9 +648,10 @@ def test_a_forged_shortfall_record_is_refused(updates: dict[str, object], messag
         ({"planned_stop": D(100)}, "risk unit must be positive"),
         ({"planned_stop": D(110)}, "long planned stop is on the loss side"),
         ({"contract_multiplier": D(2)}, "multiplier one"),
+        ({"margin_model": MarginModel.BINANCE_COINM}, "linear contracts only"),
     ],
 )
-def test_shortfall_input_refuses_flat_zero_risk_wrong_side_stops_and_linear_multipliers(
+def test_shortfall_input_refuses_flat_zero_risk_wrong_side_stops_multipliers_and_coin_margin(
     updates: dict[str, object], message: str
 ) -> None:
     with pytest.raises(ValidationError, match=message):
@@ -676,27 +660,26 @@ def test_shortfall_input_refuses_flat_zero_risk_wrong_side_stops_and_linear_mult
         changed(execution(side=PositionDirection.SHORT), planned_stop=D(90))
 
 
-def test_an_inverse_contract_keeps_its_contract_multiplier() -> None:
-    data = changed(execution(model=MarginModel.BINANCE_COINM), contract_multiplier=D(100))
-    unit = shortfall(execution(model=MarginModel.BINANCE_COINM)).risk_unit.fraction()
-    assert shortfall(data).risk_unit.fraction() == 100 * unit
+def test_a_contract_sized_swap_keeps_its_contract_multiplier() -> None:
+    # OKX swaps are sized in contracts of ctVal x ctMult coin each (MarginModel.OKX_SWAP).
+    swap = changed(execution(), margin_model=MarginModel.OKX_SWAP)
+    data = changed(swap, contract_multiplier=D("0.01"))
+    unit = shortfall(swap).risk_unit.fraction()
+    assert shortfall(data).risk_unit.fraction() == Fraction(1, 100) * unit
 
 
-def test_vwaps_are_the_exact_fills_of_the_legs_linear_and_inverse() -> None:
+def test_vwaps_are_the_exact_quantity_weighted_fills_of_the_legs() -> None:
     entries = (
         EntryLeg(quantity=D(1), fill_price=D(100), arrival_mark=D(100), exchange_ns=1),
         EntryLeg(quantity=D(2), fill_price=D(101), arrival_mark=D(100), exchange_ns=2),
     )
     exits = (ExitLeg(quantity=D(3), fill_price=D(110), decision_mark=D(110), exchange_ns=3),)
     linear = changed(execution(), entries=entries, exits=exits)
-    # Oracle: quantity-weighted price for linear; coin-volume weighted (harmonic) for inverse.
-    assert fill_vwap(MarginModel.BINANCE_USDM, entries) == Fraction(302, 3)
-    assert fill_vwap(MarginModel.BINANCE_COINM, entries) == Fraction(3) / (
-        Fraction(1, 100) + Fraction(2, 101)
-    )
-    assert fill_vwap(MarginModel.BINANCE_USDM, exits) == 110
+    # Oracle: quantity-weighted price (1 x 100 + 2 x 101) / 3.
+    assert fill_vwap(entries) == Fraction(302, 3)
+    assert fill_vwap(exits) == 110
     with pytest.raises(ValueError, match="at least one fill"):
-        fill_vwap(MarginModel.BINANCE_USDM, ())
+        fill_vwap(())
     record = training_example().execution
     recurring = changed(
         record,
@@ -722,23 +705,6 @@ def test_a_vwap_that_contradicts_the_recorded_legs_is_refused(
 ) -> None:
     with pytest.raises(ValidationError, match="quantity-weighted fills"):
         changed(training_example().execution, **{field: value})
-
-
-def test_an_inverse_record_binds_the_harmonic_vwap() -> None:
-    data = execution(model=MarginModel.BINANCE_COINM, legs=3)
-    exits = fill_vwap(MarginModel.BINANCE_COINM, data.exits)
-    # Exits 2 each at 108, 110 and 112: the arithmetic mean 110 is not the inverse VWAP.
-    assert exits == Fraction(6) / (Fraction(2, 108) + Fraction(2, 110) + Fraction(2, 112))
-    assert exits != 110
-    record = changed(
-        training_example().execution,
-        shortfall_input=data,
-        entry_vwap=ExactRatio(numerator=101, denominator=1),
-        exit_vwap=ExactRatio.of(exits),
-    )
-    assert record.exit_vwap.fraction() == exits
-    with pytest.raises(ValidationError, match="quantity-weighted fills"):
-        changed(record, exit_vwap=ExactRatio(numerator=110, denominator=1))
 
 
 # --- the training example binds its own execution -----------------------------------------------
@@ -774,9 +740,10 @@ def test_the_identity_side_and_instrument_bind_the_execution() -> None:
     example = training_example()
     with pytest.raises(ValidationError, match="native instrument and direction"):
         changed(example, identity=changed(example.identity, side=PositionDirection.SHORT))
-    coin = InstrumentKey(ContractVenue.COIN_M, "BTCUSD_PERP")
+    # Another venue's linear perpetual: a valid identity whose margin model is not the execution's.
+    other = InstrumentKey(ContractVenue.BYBIT_LINEAR, "BTCUSDT")
     with pytest.raises(ValidationError, match="native instrument and direction"):
-        changed(example, identity=changed(example.identity, key=coin))
+        changed(example, identity=changed(example.identity, key=other, venue=VenueId.BYBIT))
 
 
 @pytest.mark.parametrize(

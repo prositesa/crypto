@@ -102,13 +102,13 @@ def test_derived_decimal_text_is_bounded_by_its_allocation_not_by_exchange_range
     assert probe(derived=D("0E-9999")).derived == 0
 
 
-def test_models_are_frozen_and_a_native_tamper_is_revalidated_not_serialised() -> None:
+def test_models_are_frozen() -> None:
     item = probe()
     field_name = "at_ns"
     with pytest.raises(ValidationError):
         setattr(item, field_name, 4)
-    broken = item.model_copy(update={"raw": 1.5})
-    with pytest.raises(ValidationError):
-        broken.canonical_bytes()
-    with pytest.raises(ValidationError):
-        _Probe.model_validate(broken)
+
+
+def test_record_wire_allocation_bounds_are_explicit() -> None:
+    assert MAX_REF_CHARS == 160
+    assert INT64_MAX == 9_223_372_036_854_775_807

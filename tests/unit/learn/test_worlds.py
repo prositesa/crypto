@@ -18,6 +18,7 @@ from pathlib import Path
 import pytest
 
 from tests.conftest import HYPOTHESIS_PROFILE_ENV, PROJECT_ROOT
+from tests.support.owned_subprocess import run_owned
 from tests.unit.learn.support.sizes import (
     GATE_SIZES,
     THOROUGH_SIZES,
@@ -26,7 +27,6 @@ from tests.unit.learn.support.sizes import (
     world_sizes,
 )
 from tests.unit.learn.support.worlds import clustered, gaussian, null_x
-from tests.unit.scaffold.test_hypothesis import run_bounded
 from trader_domain.learn_seq import CusumState, EbEProcess
 from trader_domain.learn_stats import LEARN_CTX, design_effect, n_eff
 
@@ -128,11 +128,12 @@ def test_the_exit_option_alone_selects_the_thorough_sizes_and_both_off_detectors
         name: value for name, value in os.environ.items() if name != HYPOTHESIS_PROFILE_ENV
     }
     environment["PYTHONUTF8"] = "1"
-    done = run_bounded(
+    done = run_owned(
         [
             sys.executable, "-m", "pytest", str(Path(__file__)), "-p", "no:cacheprovider", "-q",
             "--collect-only", "--hypothesis-profile=thorough",
         ],
+        encoding="utf-8",
         cwd=PROJECT_ROOT,
         env=environment,
         timeout_s=_COLLECT_TIMEOUT_S,

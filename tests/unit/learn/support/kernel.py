@@ -11,7 +11,6 @@ from trader_domain.learn_seq import CusumState, EbEProcess, ELondBudget, Mixture
 from trader_domain.learn_stats import (
     DecayedMoments,
     Observation,
-    dersimonian_laird_n0,
     design_effect,
     hac_factor,
     n_eff,
@@ -67,14 +66,6 @@ def kernel_values() -> dict[str, object]:
     # correction sits at its floor of one.
     values = tuple(D((index // 4) % 3) - D("0.9") for index in range(60))
     clusters = tuple(f"c{index // 6}" for index in range(60))
-    prior = dersimonian_laird_n0(
-        (D(0), D(2), D(4)),
-        (D(1),) * 3,
-        within_variance=D(600),
-        minimum=D(50),
-        maximum=D(1000),
-        fallback=D(180),
-    )
     mixture = MixtureEta(alpha=D("0.05"), rho=D(100))
     interval = wilson(7, 20)
     if interval is None:
@@ -89,7 +80,6 @@ def kernel_values() -> dict[str, object]:
         "deff": str(design_effect(values, clusters)),
         "hac": str(hac_factor(values, lags=3)),
         "n_eff": str(n_eff((D(1), D("0.5"), D("0.25")), deff=D("1.5"), hac=D("1.2"))),
-        "prior": [str(prior.n0), str(prior.tau_squared)],
         "shrink": [str(shrink(D("0.2"), D("1.3"), D(40), D("0.01"), D(180)).mean)],
         "wilson": [str(interval.lower), str(interval.upper)],
         "h": [

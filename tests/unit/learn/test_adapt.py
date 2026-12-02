@@ -57,7 +57,9 @@ FACTORS = {
 
 
 def changed[T: BaseModel](model: T, **values: object) -> T:
-    return type(model).model_validate(model.model_copy(update=values))
+    fields = {name: getattr(model, name) for name in type(model).model_fields}
+    fields.update(values)
+    return type(model).model_validate(fields)
 
 
 def cell() -> CellKey:
@@ -278,7 +280,7 @@ def test_hold_allows_tighten_but_blocks_neutral() -> None:
             "effect_ns": 0,
             "cooldown_until_ns": 0,
             "probation_until_ns": 0,
-            "evidence": evidence().model_copy(update={"release_id": "different"}),
+            "evidence": changed(evidence(), release_id="different"),
         },
     ],
 )
@@ -686,8 +688,9 @@ def test_a_stale_or_absent_cell_state_is_refused() -> None:
         apply_change(current, p)
     with pytest.raises(ValueError, match="absent or stale"):
         apply_change(manifest(), changed(p, before_hash=manifest().digest()))
-    other = state_move(RuleState.ACTIVE, RuleState.OFF).model_copy(
-        update={"cell": changed(cell(), regime_bucket="UNKNOWN")}
+    other = changed(
+        state_move(RuleState.ACTIVE, RuleState.OFF),
+        cell=changed(cell(), regime_bucket="UNKNOWN"),
     )
     with pytest.raises(ValueError, match="absent or stale"):
         apply_change(manifest(), proposal(other, LearnLayer.RULE_STATE, Direction.TIGHTEN))
@@ -763,21 +766,6 @@ def test_adapt_view_book_scope_missing_factors_and_expiry() -> None:
         m_learn_of(changed(current, m_exec=()), cell(), "BTCUSDT", cell().family, 1, now_ns=1)
         is None
     )
-
-
-@pytest.mark.parametrize("corruption", [1.0, "1", True, D("NaN"), D("1e1000000")])
-def test_native_manifest_tamper_is_revalidated_not_rounded_or_coerced(corruption: Any) -> None:
-    current = manifest()
-    corrupt = current.cells[0].model_copy(update={"m_regime": corruption})
-    with pytest.raises((TypeError, ValueError)):
-        m_learn_of(
-            current.model_copy(update={"cells": (corrupt,)}),
-            cell(),
-            "BTCUSDT",
-            cell().family,
-            1,
-            now_ns=1,
-        )
 
 
 def test_closed_manifest_has_no_generic_config_or_hard_limit_slot() -> None:

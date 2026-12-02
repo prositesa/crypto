@@ -40,6 +40,13 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   on all lines of both repaired files. No production value or guard changed;
   repaired-source official qualification remains required.
 
+- In-place FM2 implementation `2d9e3e391d`, composed with current main at
+  `26d334d9a0` / tree `1a2afe3a8af9282908463665214bbf55d9f64d06`, is
+  clean and pushed. The same independent review is CLOSED0 after readiness,
+  Decimal-context and first-book atomicity repairs. Official full static pre-gate
+  exited 0 on that exact head (33 changed Python files, B42/A14 derived paths,
+  fence guard GREEN0). This is static evidence; pytest/native remain UNRUN.
+
 ## Current resource hold
 
 P13 currently owns zero Docker jobs, zero SSH sessions and zero native jobs.
@@ -69,7 +76,7 @@ transition before returning and rejects changed input under a repeated trade
 identity. Direct cases include partial fills, latency-window depth expansion,
 margin refusal, reduce-only/cancel and low-precision recovery; two actual Store
 close/reopen cases cover BASE/STRESS, fees, no-touch and duplicate delivery.
-These cases are written, not yet executed; compilation is not acceptance.
+These cases are written, not yet executed; static checks are not runtime acceptance.
 
 The live original-coordinate OP4 producer/continuity and WatchControl return
 remain missing. Service defaults are still v1; this package does not claim
@@ -138,4 +145,10 @@ FM2 package and this evidence. P6 keeps Store, Risk, service composition,
 runner, configuration and existing financial test hunks. P12 keeps lab
 fill/latency/cost/result-record contracts. OP4 uses its existing planned event
 paths; a missing producer is an integration dependency, not authority to add
-a parallel event stream. Frozen qualifying source remains immutable until terminal.
+a parallel event stream. The original financial `paper_financial._core` also
+needs to forward the four new persisted FM2 facts to CoreSnapshot. The bounded
+owner proposal is canonical `financial-fm2-owner.patch` / `.json` in the P13
+cache (patch SHA-256 `7b4afbf8d6749302b76acc0f23525d7370c7e1a84f9ac9b420498d7cd6077c6c`),
+AST/apply-check passing on `26d334d9a0`, unapplied and untested. P6 must
+incorporate or release that exact hunk; there is no new financial writer.
+Frozen qualifying source remains immutable until terminal.

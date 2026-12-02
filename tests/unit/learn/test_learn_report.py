@@ -49,7 +49,6 @@ from trader_domain.learn_report import (
     WEEK_NS,
     LearningReport,
     LearningSection,
-    QuarantineRow,
     ReportChange,
     ReportKind,
     ReportRollbackDecision,
@@ -613,22 +612,16 @@ def expected_decisions(*, week: bool) -> list[dict[str, object]]:
     ]
 
 
-def expected_rollback_rows() -> tuple[list[dict[str, object]], list[dict[str, object]]]:
-    """Events in the window, and the quarantine of their vectors over the trailing 30 days:
-    VEC_1 also rolled back ten days earlier (two rollbacks, quarantined), VEC_2 once."""
-    events_rows: list[dict[str, object]] = [
+def expected_rollback_rows() -> list[dict[str, object]]:
+    """Actual events in the report window; historical vectors impose no extra hold."""
+    return [
         {"vector_hash": VEC_1, "at_ns": DAY_START + 3 * HOUR},
         {"vector_hash": VEC_2, "at_ns": DAY_START + 4 * HOUR},
     ]
-    quarantine_rows: list[dict[str, object]] = [
-        {"vector_hash": VEC_1, "rollbacks_in_window": 2, "quarantined": True},
-        {"vector_hash": VEC_2, "rollbacks_in_window": 1, "quarantined": False},
-    ]
-    return events_rows, quarantine_rows
 
 
 def expected_daily() -> dict[str, object]:
-    events_rows, quarantine_rows = expected_rollback_rows()
+    events_rows = expected_rollback_rows()
     return {
         "kind": "DAILY",
         "window": {"kind": "DAILY", "start_ns": DAY_START, "end_ns": WEEK_END},
@@ -637,7 +630,6 @@ def expected_daily() -> dict[str, object]:
             "changes": rows("1"),
             "events": events_rows,
             "decisions": expected_decisions(week=False),
-            "quarantine": quarantine_rows,
         },
         "freezes": rows("2"),
         "promotions": rows("3", "A", "B", "C"),
@@ -646,7 +638,7 @@ def expected_daily() -> dict[str, object]:
 
 
 def expected_weekly() -> dict[str, object]:
-    events_rows, quarantine_rows = expected_rollback_rows()
+    events_rows = expected_rollback_rows()
     return {
         "kind": "WEEKLY",
         "window": {"kind": "WEEKLY", "start_ns": WEEK_END - WEEK_NS, "end_ns": WEEK_END},
@@ -655,7 +647,6 @@ def expected_weekly() -> dict[str, object]:
             "changes": rows("6", "1"),
             "events": events_rows,
             "decisions": expected_decisions(week=True),
-            "quarantine": quarantine_rows,
         },
         "freezes": rows("2"),
         "promotions": rows("3", "A", "B", "C"),
@@ -1032,10 +1023,8 @@ def check_a_clear_decision_is_never_listed() -> None:
     )
     clear = learn_report._report_decision(TimedRollbackDecision(DAY_START, evaluated(SUBJECT)))
     assert (clear.fired, clear.missing, clear.component_action) == ((), (), RollbackAction.NONE)
-    RollbackSection(changes=(), events=(), decisions=(fired,), quarantine=())
-    message = refused(
-        partial(RollbackSection, changes=(), events=(), decisions=(clear,), quarantine=())
-    )
+    RollbackSection(changes=(), events=(), decisions=(fired,))
+    message = refused(partial(RollbackSection, changes=(), events=(), decisions=(clear,)))
     assert message is not None
     assert "FIRED or MISSING trigger" in message
 
@@ -1098,29 +1087,6 @@ def test_a_row_without_its_coherence_check_is_caught(monkeypatch: pytest.MonkeyP
     monkeypatch.setattr(learn_report, "_decision_fault", lambda _row: None)
     with pytest.raises(AssertionError):
         check_incoherent_decisions_are_refused()
-
-
-def check_quarantine_follows_the_rollback_count() -> None:
-    accepted = {
-        (count, flag)
-        for count in range(4)
-        for flag in (False, True)
-        if refused(
-            partial(QuarantineRow, vector_hash=VEC_1, rollbacks_in_window=count, quarantined=flag)
-        )
-        is None
-    }
-    assert accepted == {(0, False), (1, False), (2, True), (3, True)}
-
-
-def test_quarantine_follows_the_rollback_count() -> None:
-    check_quarantine_follows_the_rollback_count()
-
-
-def test_a_wrong_quarantine_limit_is_caught(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(learn_report, "QUARANTINE_ROLLBACKS", 3)
-    with pytest.raises(AssertionError):
-        check_quarantine_follows_the_rollback_count()
 
 
 def check_a_report_change_is_typed() -> None:

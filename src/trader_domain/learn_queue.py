@@ -12,7 +12,7 @@ default or trader import. It persists, journals, admits and applies nothing; a r
 Core binds it to the adapt_proposal and adapt_eval tables, the journal and the actual freeze,
 pin and veto records later (BLOCKED on LE4/LE5). A RELEASE only hands the entry on to
 ``learn_admission.evaluate_admission``, which still enforces the step caps, cooldowns, caps,
-the loss hold and the quarantine.
+the loss hold and post-rollback evidence/cooldown.
 
 Provenance of an entry (each rule is its own named guard; the guards are disjoint, so no
 refusal masks another):
@@ -133,7 +133,7 @@ class QueueDisposition(StrEnum):
         included (open decision 3).
     WAITS_FOR_PARAMETER: an earlier released entry of this review steps the same parameter
         (rule_version_id, name): at most one step per parameter per review (5.10).
-    RELEASE: handed on to ``learn_admission.evaluate_admission`` (cooldowns, caps, quarantine);
+    RELEASE: handed on to ``learn_admission.evaluate_admission`` (cooldowns, caps, fresh evidence);
         a released AI entry first gets its code-computed frequency predictions from Core.
     """
 

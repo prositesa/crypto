@@ -1,7 +1,7 @@
 """LE10 admission of one LOOSEN or TIGHTEN candidate: step caps, cooldowns, caps (pure L0).
 
 Learning PLAN 5.5 ("Step caps", "Cooldowns and rate limits", e-LOND numbering), 5.6 (the
-doubled evidence of an ESTIMATE-carried LOOSEN), 5.7 (quarantine by vector hash) and 3.3 G4
+doubled sample floors for ESTIMATE-labelled features) and 3.3 G4
 (no LOOSEN inside a loss event). This is the pure code behind the future ChangeGate admission:
 a deterministic function of caller-supplied typed facts and a caller-owned policy. No clock,
 entropy, I/O, storage, configuration default or trader import. A verdict is DATA; it applies,
@@ -15,7 +15,7 @@ to that record: nothing here proves those three. Core (ChangeGate) also binds ``
 the candidate lineage's journaled pre-advance e-LOND state for its 90-day epoch (the state the
 study was registered against). Nothing in this kernel proves that identity: a fresh
 ELondBudget on every call keeps every test at j = 1, so alpha would never be split. This kernel
-only rebuilds the budget it is given, so the ELondBudget invariants hold for the state it reads.
+reads the constructed budget without changing or rebuilding its immutable DATA.
 
 Rules (each one its own refusal, reported in the canonical order of ``AdmissionRefusal``):
 * step caps: one parameter per change, or one Lab-validated pair; each new value is a
@@ -31,9 +31,9 @@ Rules (each one its own refusal, reported in the canonical order of ``AdmissionR
   joint one. The members of one base rule version predict from one base frequency, and a joint
   prediction starts from it: a candidate that disagrees with its own base is a DATA error;
 * a per-symbol LOOSEN is refused; so is a LOOSEN inside a loss event (daily latch, P4 trip or
-  book drawdown at or above the hold level) and a LOOSEN of a quarantined vector hash;
+  book drawdown at or above the hold level);
 * rollbacks: 14 days of scope cooldown after a rollback, and only evidence rows recorded after
-  it count; 3 rollbacks or demotions of the lineage in 90 days retire the lineage;
+  it count; 3 OFF, ROLLBACK or DEMOTE strikes in 90 days retire the lineage;
 * scope cooldown max(7 days, 100 scope trades) after a LOOSEN in an overlapping scope, both
   counted from the same latest overlapping LOOSEN effect; global caps of 3 LOOSEN effects per
   UTC day, 1 per lineage per 7 days, 20% of active lineages per week (the literal PLAN rule:
@@ -41,20 +41,17 @@ Rules (each one its own refusal, reported in the canonical order of ``AdmissionR
   lineages) and probation scopes at most 30% of trailing-7-day trades; one LOOSEN in flight
   per scope, overlapping scopes serialised;
 * the LOOSEN evidence: a passed S1 study whose e-value reached 1/alpha_j, with enough paired
-  EPISODES (the verdict's n_eff, never trades, LM07), twice the floor when ESTIMATE features
-  carry it. The verdict is bound to the gate it claims: its min_obs must be the floor its own
-  estimate share implies under ``gate``, its N_EFF_BELOW_FLOOR and NO_DISCOVERY refusals must
+  EPISODES (the verdict's n_eff, never trades, LM07), twice the floor when the trigger reads
+  any ESTIMATE feature. Its min_obs must be the floor its own
+  static feature label implies under ``gate``, its N_EFF_BELOW_FLOOR and NO_DISCOVERY refusals must
   agree with its measured n_eff and e-value, and its n_eff never exceeds its own count n. It is
   bound to the lineage e-LOND budget (LM08, the split alpha): alpha_j must be the budget's next
   level, j its next test number, threshold its next threshold and log_threshold
   ``learn_gate.elond_log_threshold`` of the budget (quantize(ln(next_threshold)), the one
   threshold source evaluate_study and ELondBudget.advance share), so E >= 1/alpha_j is read
   against the split level, never a level the verdict names itself. It is bound to the
-  candidate's variant (above). The budget is rebuilt through its constructor
-  first, so a budget mutated past its invariants (more discoveries than tests) is refused,
-  never read. An inconsistent verdict is a DATA error.
-* the quarantine verdict is re-derived from its measured rollback count; a flag that disagrees
-  with the count is refused as an inconsistent verdict, never trusted.
+  candidate's variant (above). External budget construction and actual journal epoch custody
+  remain required; an inconsistent evidence verdict is refused.
 TIGHTEN has no cooldown, cap, hold or evidence rule; the step caps and the frequency rule apply
 to it as to a LOOSEN.
 
@@ -83,7 +80,6 @@ from trader_domain.learn_adapt import (
 from trader_domain.learn_gate import (
     DAY_NS,
     ESTIMATE_FLOOR_MULTIPLE,
-    ESTIMATE_MAJORITY,
     Count,
     GatePolicy,
     GateRefusal,
@@ -94,11 +90,6 @@ from trader_domain.learn_gate import (
     next_variants,
 )
 from trader_domain.learn_records import LearningRawDecimal, LearningRecordDecimal, Share
-from trader_domain.learn_rollback import (
-    QUARANTINE_ROLLBACKS,
-    QUARANTINE_WINDOW_NS,
-    QuarantineVerdict,
-)
 from trader_domain.learn_seq import ELondBudget
 from trader_domain.learn_stats import quantize
 from trader_domain.learn_vocab import Direction
@@ -123,7 +114,6 @@ class AdmissionRefusal(StrEnum):
     FREQUENCY_INCREASE = "FREQUENCY_INCREASE"
     PER_SYMBOL_LOOSEN = "PER_SYMBOL_LOOSEN"
     LOSS_HOLD = "LOSS_HOLD"
-    VECTOR_QUARANTINED = "VECTOR_QUARANTINED"
     LINEAGE_RETIRED = "LINEAGE_RETIRED"
     ROLLBACK_COOLDOWN = "ROLLBACK_COOLDOWN"
     EVIDENCE_BEFORE_ROLLBACK = "EVIDENCE_BEFORE_ROLLBACK"
@@ -190,7 +180,7 @@ class AdmissionCandidate(LabModel):
     """One proposed change: one parameter, or a Lab-validated pair (``lab_pair_ref``).
 
     ``vector_hash`` is the content hash of the parameter vector after the change (the
-    quarantine key of PLAN 5.7). ``lab_pair_ref`` is an unauthenticated reference here: Core
+    immutable vector identity). ``lab_pair_ref`` is an unauthenticated reference here: Core
     (ChangeGate) binds it to the Lab record of this exact pair. ``pair_frequency_before`` and
     ``pair_frequency_after`` are the pair's optional explicit joint frequency prediction (both
     or neither, typed as a member's): only a Lab-validated pair carries one and it starts from
@@ -260,9 +250,9 @@ class LoosenEffect(LabModel):
 
 
 class Setback(LabModel):
-    """One recorded rollback or demotion."""
+    """One OFF, ROLLBACK or DEMOTE strike in the single retirement history."""
 
-    kind: Literal["ROLLBACK", "DEMOTE"]
+    kind: Literal["OFF", "ROLLBACK", "DEMOTE"]
     change_ref: Ref
     scope: AdmissionScope
     at_ns: Nanoseconds
@@ -478,28 +468,10 @@ def _loss_hold(facts: AdmissionFacts, policy: AdmissionPolicy) -> Outcome:
     return None if any(part is None for part in parts) else False
 
 
-def _quarantined(verdict: QuarantineVerdict | None, vector: str, now_ns: int) -> Outcome:
-    if verdict is None:
-        return None
-    if type(verdict) is not QuarantineVerdict:
-        raise TypeError("the quarantine fact is a native learn_rollback.QuarantineVerdict")
-    if verdict.vector_hash != vector or verdict.window_start_ns != max(
-        0, now_ns - QUARANTINE_WINDOW_NS
-    ):
-        raise ValueError("the quarantine verdict belongs to another vector or time")
-    count, flag = verdict.rollbacks_in_window, verdict.quarantined
-    if type(count) is not int or count < 0 or type(flag) is not bool:
-        raise TypeError("the quarantine verdict holds a native count and flag")
-    quarantined = count >= QUARANTINE_ROLLBACKS
-    if flag is not quarantined:
-        raise ValueError("the quarantine verdict is inconsistent with its rollback count")
-    return quarantined
-
-
 def _setbacks_in_window(
     facts: AdmissionFacts, scope: AdmissionScope, policy: AdmissionPolicy
 ) -> int:
-    """Rollbacks and demotions of the lineage in the trailing window, both ends inclusive."""
+    """All three strike kinds in the lineage window, both ends inclusive."""
     start = facts.now_ns - policy.retire_window_days * DAY_NS
     return sum(
         1 for x in facts.setbacks if x.scope.lineage_id == scope.lineage_id and x.at_ns >= start
@@ -612,9 +584,7 @@ def _below_floor(episodes: LearningRecordDecimal | None, floor: int) -> bool:
 
 
 def _episode_floor(study: StudyVerdict, gate: GatePolicy) -> int:
-    share = study.estimate_share
-    estimate = share is None or Fraction(share) > ESTIMATE_MAJORITY
-    return gate.s1_min_obs * (ESTIMATE_FLOOR_MULTIPLE if estimate else 1)
+    return gate.s1_min_obs * (ESTIMATE_FLOOR_MULTIPLE if study.uses_estimate_features else 1)
 
 
 def _reached(study: StudyVerdict) -> bool:
@@ -631,20 +601,12 @@ def _own_budget(budget: ELondBudget, gate: GatePolicy) -> bool:
     return budget.alpha == gate.fdr_alpha
 
 
-def _rebuilt_budget(budget: ELondBudget) -> ELondBudget:
-    """The budget rebuilt through its constructor, so ELondBudget.__post_init__ runs again: a
-    frozen instance mutated past its invariants (object.__setattr__, e.g. more discoveries than
-    tests) is refused, never read as an over-spent next level."""
-    return ELondBudget(alpha=budget.alpha, tests=budget.tests, discoveries=budget.discoveries)
-
-
 def _lineage_budget(budget: ELondBudget, gate: GatePolicy) -> ELondBudget:
     if type(budget) is not ELondBudget:
         raise TypeError("the e-LOND budget is a native learn_seq.ELondBudget")
-    rebuilt = _rebuilt_budget(budget)
-    if not _own_budget(rebuilt, gate):
+    if not _own_budget(budget, gate):
         raise ValueError("the e-LOND budget must be the gate policy's own FDR budget")
-    return rebuilt
+    return budget
 
 
 def _log_threshold(budget: ELondBudget) -> Decimal:
@@ -721,7 +683,6 @@ def _loosen_rules(
     policy: AdmissionPolicy,
     gate: GatePolicy,
     study: StudyVerdict | None,
-    quarantine: QuarantineVerdict | None,
     retire: bool,
 ) -> dict[AdmissionRefusal, Outcome]:
     scope = candidate.scope
@@ -730,9 +691,6 @@ def _loosen_rules(
     return {
         AdmissionRefusal.PER_SYMBOL_LOOSEN: _per_symbol(candidate),
         AdmissionRefusal.LOSS_HOLD: _loss_hold(facts, policy),
-        AdmissionRefusal.VECTOR_QUARANTINED: _quarantined(
-            quarantine, candidate.vector_hash, facts.now_ns
-        ),
         AdmissionRefusal.LINEAGE_RETIRED: retire,
         AdmissionRefusal.ROLLBACK_COOLDOWN: _rollback_cooldown(rollback, facts, policy),
         AdmissionRefusal.EVIDENCE_BEFORE_ROLLBACK: _evidence_before_rollback(evidence, rollback),
@@ -752,7 +710,7 @@ def _loosen_rules(
     }
 
 
-def evaluate_admission(  # noqa: PLR0913 - every fact, policy and verdict input is explicit
+def evaluate_admission(
     candidate: AdmissionCandidate,
     facts: AdmissionFacts,
     *,
@@ -761,7 +719,6 @@ def evaluate_admission(  # noqa: PLR0913 - every fact, policy and verdict input 
     specs: tuple[ParamSpec, ...],
     study: StudyVerdict | None,
     budget: ELondBudget,
-    quarantine: QuarantineVerdict | None,
 ) -> AdmissionVerdict:
     """Admission verdict of one candidate at ``facts.now_ns`` (PLAN 5.5).
 
@@ -770,9 +727,7 @@ def evaluate_admission(  # noqa: PLR0913 - every fact, policy and verdict input 
     verdict (required for a LOOSEN; its variant_ref is the new rule version of every parameter
     member, else a DATA error), ``budget`` the lineage's e-LOND budget the study was
     registered against (the same native learn_seq.ELondBudget ``number_variants`` numbers
-    from; it is rebuilt through its constructor and only read, never advanced) and
-    ``quarantine`` the learn_rollback verdict of the candidate's vector hash at now (required
-    for a LOOSEN).
+    from; it is only read, never advanced).
 
     Core (ChangeGate) binds ``budget`` to the candidate lineage's journaled pre-advance e-LOND
     state for its 90-day epoch. Nothing in this kernel proves that identity: a caller passing a
@@ -801,7 +756,6 @@ def evaluate_admission(  # noqa: PLR0913 - every fact, policy and verdict input 
             policy=rules,
             gate=gate_policy,
             study=evidence,
-            quarantine=quarantine,
             retire=retire,
         )
     refusals = tuple(x for x in AdmissionRefusal if outcomes.get(x, False) is not False)

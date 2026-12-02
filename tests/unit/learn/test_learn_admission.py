@@ -98,12 +98,6 @@ from trader_domain.learn_admission import (
     number_variants,
 )
 from trader_domain.learn_gate import DAY_NS, GatePolicy, GateRefusal, StudyVerdict
-from trader_domain.learn_rollback import (
-    QUARANTINE_WINDOW_NS,
-    QuarantineVerdict,
-    RollbackEvent,
-    quarantine_after_rollbacks,
-)
 from trader_domain.learn_seq import ELondBudget
 from trader_domain.learn_stats import LEARN_CTX, quantize
 from trader_domain.learn_vocab import Direction, LearnLayer
@@ -157,17 +151,6 @@ exactly 60, so ln(next_threshold) and ln(1/alpha_2) quantize 40 quanta apart (LN
 LN_INVERSE_FLOORED_LEVEL_2, derived from LEARN_CTX and OUTPUT_QUANTUM)."""
 BETWEEN_THRESHOLDS: Final = D("4.094344562242")
 """A log E between LN_60 and LN_INVERSE_FLOORED_LEVEL_2."""
-
-
-def _overspent_budget() -> ELondBudget:
-    """BUDGET's state mutated after construction to 0 tests and 5 discoveries, a state its own
-    __post_init__ refuses (discoveries > tests): next_level 0.10 x 6/(1 x 2) = 0.30 at j = 1."""
-    budget = ELondBudget(alpha=D("0.10"))
-    object.__setattr__(budget, "discoveries", 5)
-    return budget
-
-
-FORGED_BUDGET: Final = _overspent_budget()
 
 
 def spec(name: str = "entry.z_min") -> ParamSpec:
@@ -255,8 +238,8 @@ def study_with(**changes: Any) -> StudyVerdict:
 
 @cache
 def estimate_study(s1_min_obs: int = POLICY_VALUES["s1_min_obs"]) -> StudyVerdict:
-    """The real producer's verdict of an ESTIMATE-carried LOOSEN (share 0.6: doubled floor)."""
-    return verdict(study(), estimate_share=D("0.6"), gate=policy(s1_min_obs=s1_min_obs))
+    """The real producer's verdict for a trigger using an ESTIMATE feature: doubled floor."""
+    return verdict(study(), uses_estimate_features=True, gate=policy(s1_min_obs=s1_min_obs))
 
 
 @cache
@@ -302,7 +285,6 @@ def log_threshold(threshold: Decimal | None) -> Decimal:
         return quantize(threshold.ln())
 
 
-QUARANTINE_CLEAR: Final = quarantine_after_rollbacks((), VECTOR, NOW)
 _ABSENT: Final = object()
 ROLLBACK_AT: Final = NOW - 14 * DAY_NS
 """A rollback whose 14-day cooldown has just ended: only the evidence window can refuse."""
@@ -349,7 +331,6 @@ def admit(
     cand: AdmissionCandidate | None = None,
     *,
     s1: Any = _ABSENT,
-    quarantine: Any = _ABSENT,
     budget: Any = BUDGET,
     policy: AdmissionPolicy = POLICY,
     gate: GatePolicy = GATE,
@@ -363,7 +344,6 @@ def admit(
         specs=SPECS,
         study=healthy_study() if s1 is _ABSENT else s1,
         budget=budget,
-        quarantine=QUARANTINE_CLEAR if quarantine is _ABSENT else quarantine,
     )
 
 
@@ -491,21 +471,6 @@ def _cases() -> list[Any]:
         _case("latch_unknown", (R.LOSS_HOLD,), (R.LOSS_HOLD,), daily_latch=None),
         _case("drawdown_unknown", (R.LOSS_HOLD,), (R.LOSS_HOLD,), book_drawdown=None),
         _case(
-            "quarantined_vector",
-            (R.VECTOR_QUARANTINED,),
-            quarantine=quarantine_after_rollbacks(
-                (RollbackEvent(VECTOR, NOW - 20 * DAY_NS), RollbackEvent(VECTOR, NOW - DAY_NS)),
-                VECTOR,
-                NOW,
-            ),
-        ),
-        _case(
-            "quarantine_unknown",
-            (R.VECTOR_QUARANTINED,),
-            (R.VECTOR_QUARANTINED,),
-            quarantine=None,
-        ),
-        _case(
             "three_setbacks_in_90_days",
             (R.LINEAGE_RETIRED,),
             setbacks=tuple(
@@ -621,11 +586,6 @@ def _cases() -> list[Any]:
             (R.STUDY_NOT_PASSED, R.EPISODES_BELOW_FLOOR),
             s1=estimate_study(61),
             gate=policy(s1_min_obs=61),
-        ),
-        _case(
-            "estimate_share_unknown",
-            (R.STUDY_NOT_PASSED, R.EPISODES_BELOW_FLOOR),
-            s1=verdict(study(), estimate_share=None),
         ),
         _case(
             "no_study",
@@ -757,7 +717,9 @@ def _boundaries() -> list[Any]:
             {"s1": study_between_thresholds(), "budget": SECOND_BUDGET},
             id="log_e_between_the_advance_threshold_and_the_floored_level",
         ),
-        pytest.param({"s1": verdict(study(), estimate_share=D("0.5"))}, id="estimate_exactly_half"),
+        pytest.param(
+            {"s1": verdict(study(), uses_estimate_features=False)}, id="no_estimate_features"
+        ),
         pytest.param(
             {"s1": estimate_study(60), "gate": policy(s1_min_obs=60)},
             id="estimate_carried_at_twice_the_floor",
@@ -772,9 +734,9 @@ def test_a_boundary_neighbour_is_admitted(kwargs: dict[str, Any]) -> None:
     assert (result.admitted, result.refusals, result.unknown) == (True, (), ())
 
 
-def test_retirement_is_reported_and_counts_both_setback_kinds() -> None:
+def test_retirement_is_reported_and_counts_all_three_strike_kinds() -> None:
     history = (
-        setback("DEMOTE", "chg-1", NOW - 90 * DAY_NS),
+        setback("OFF", "chg-1", NOW - 90 * DAY_NS),
         setback("ROLLBACK", "chg-2", NOW - 60 * DAY_NS, scope(regime=RANGE)),
         setback("DEMOTE", "chg-3", NOW - 30 * DAY_NS, scope(family=None, regime=RANGE)),
         setback("ROLLBACK", "chg-4", NOW - DAY_NS, scope("lin-x")),
@@ -838,7 +800,6 @@ def test_tighten_has_no_cooldown_hold_cap_or_evidence_rule() -> None:
     result = admit(
         raise_threshold,
         s1=None,
-        quarantine=None,
         daily_latch=True,
         p4_trip=None,
         book_drawdown=None,
@@ -860,7 +821,7 @@ def test_tighten_still_meets_the_step_cap() -> None:
 
 def test_tighten_still_meets_the_frequency_rule() -> None:
     """A TIGHTEN predicted to raise the trade frequency above +50% is refused like a LOOSEN."""
-    result = admit(candidate(param(old="0.9", new="1.0", after=D(16))), s1=None, quarantine=None)
+    result = admit(candidate(param(old="0.9", new="1.0", after=D(16))), s1=None)
     assert (result.direction, result.refusals, result.unknown) == (
         Direction.TIGHTEN,
         (R.FREQUENCY_INCREASE,),
@@ -1146,13 +1107,6 @@ MUTANTS: Final = [
         {"in_flight": (InFlightLoosen(candidate_ref="cand-0", scope=SCOPE),)},
         R.IN_FLIGHT,
         id="in_flight_serialisation_removed",
-    ),
-    pytest.param(
-        "_quarantined",
-        lambda *_: False,
-        {"quarantine": None},
-        R.VECTOR_QUARANTINED,
-        id="quarantine_unknown_read_as_clear",
     ),
 ]
 
@@ -1481,11 +1435,7 @@ def test_a_candidate_that_disagrees_with_its_own_base_is_a_data_error(
     assert admit(build()).refusals == mutated
 
 
-def test_a_foreign_quarantine_study_or_budget_is_refused() -> None:
-    with pytest.raises(ValueError, match=r"another vector or time"):
-        admit(quarantine=quarantine_after_rollbacks((), "aa" * 32, NOW))
-    with pytest.raises(ValueError, match=r"another vector or time"):
-        admit(quarantine=quarantine_after_rollbacks((), VECTOR, NOW - 1))
+def test_a_foreign_study_or_budget_is_refused() -> None:
     with pytest.raises(ValueError, match=r"another gate policy"):
         admit(s1=study_with(policy_hash="aa" * 32))
     with pytest.raises(ValueError, match=r"after now"):
@@ -1514,15 +1464,6 @@ def test_the_forged_study_fixtures_start_from_measured_verdicts() -> None:
     # alpha_j <= alpha/(j + 1) at j = 1, read by the healthy verdict's log E above ln(1/0.30).
     with pytest.raises(ValueError, match=r"invalid e-LOND budget state"):
         ELondBudget(alpha=D("0.10"), discoveries=5)
-    assert (FORGED_BUDGET.alpha, FORGED_BUDGET.tests, FORGED_BUDGET.discoveries) == (
-        GATE.fdr_alpha,
-        0,
-        5,
-    )
-    assert FORGED_BUDGET.next_level == D("0.3")
-    assert FORGED_BUDGET.next_level > GATE.fdr_alpha / 2
-    assert FORGED_BUDGET.next_threshold == D("3.333333333334")  # 2/0.6, rounded up
-    assert healthy_study().log_e > log_threshold(FORGED_BUDGET.next_threshold)
 
 
 def _forged(
@@ -1541,7 +1482,7 @@ def _forged(
 FORGED_STUDIES: Final = [
     _forged(
         "estimate_carried_with_single_floor",
-        {"estimate_share": D("0.6")},
+        {"uses_estimate_features": True},
         "_episode_floor",
         lambda study, _gate: study.min_obs,
         r"floor is inconsistent",
@@ -1600,18 +1541,6 @@ FORGED_STUDIES: Final = [
         budget=ELondBudget(alpha=D("0.20")),
     ),
     _forged(
-        "budget_mutated_past_its_invariant",
-        {
-            "alpha_j": FORGED_BUDGET.next_level,
-            "threshold": FORGED_BUDGET.next_threshold,
-            "log_threshold": log_threshold(FORGED_BUDGET.next_threshold),
-        },
-        "_rebuilt_budget",
-        lambda budget: budget,
-        r"invalid e-LOND budget state",
-        budget=FORGED_BUDGET,
-    ),
-    _forged(
         "j_not_the_next_test_number",
         {"j": 2},
         "_tested_at_next_level",
@@ -1664,37 +1593,6 @@ def test_a_study_from_another_floor_is_refused() -> None:
         admit(gate=policy(s1_min_obs=110))
 
 
-FORGED_QUARANTINES: Final = [
-    pytest.param(5, False, id="five_rollbacks_flagged_clear"),
-    pytest.param(1, True, id="one_rollback_flagged_quarantined"),
-]
-
-
-@pytest.mark.parametrize(("rollbacks", "flag"), FORGED_QUARANTINES)
-def test_a_forged_quarantine_verdict_is_refused(
-    monkeypatch: pytest.MonkeyPatch, rollbacks: int, flag: bool
-) -> None:
-    """The outcome is re-derived from the measured count; a mutant reading the flag alone
-    admits the forged clear verdict (or refuses the forged quarantined one)."""
-    forged = QuarantineVerdict(VECTOR, NOW - QUARANTINE_WINDOW_NS, rollbacks, flag)
-    with pytest.raises(ValueError, match=r"inconsistent with its rollback count"):
-        admit(quarantine=forged)
-    monkeypatch.setattr(learn_admission, "_quarantined", lambda verdict, *_: verdict.quarantined)
-    assert admit(quarantine=forged).admitted is not flag
-
-
-def test_a_quarantine_verdict_with_a_foreign_count_type_is_refused() -> None:
-    """A bool count is not a native int count, even though bool subclasses int."""
-    forged = QuarantineVerdict(
-        vector_hash=VECTOR,
-        window_start_ns=NOW - QUARANTINE_WINDOW_NS,
-        rollbacks_in_window=True,
-        quarantined=True,
-    )
-    with pytest.raises(TypeError, match=r"native count and flag"):
-        admit(quarantine=forged)
-
-
 def test_the_scope_overlap_is_symmetric_with_wildcards() -> None:
     whole = scope(family=None, regime=None)
     assert whole.overlaps(SCOPE)
@@ -1742,3 +1640,13 @@ def test_more_than_k_or_unmeasured_variants_are_refused(monkeypatch: pytest.Monk
 
 def test_the_admission_module_is_scanned_by_the_static_kernel_check() -> None:
     assert "learn_admission.py" in {path.name for path in learn_modules()}
+
+
+def test_two_old_rollbacks_do_not_add_a_cancelled_vector_hold() -> None:
+    history = (
+        setback("ROLLBACK", "chg-old", NOW - 25 * DAY_NS),
+        setback("ROLLBACK", "chg-new", NOW - 15 * DAY_NS),
+    )
+    result = admit(setbacks=history, s1=study_with(**LATER_STUDY))
+    assert (result.admitted, result.setbacks_in_window) == (True, 2)
+    assert (result.refusals, result.unknown) == ((), ())

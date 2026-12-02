@@ -1,4 +1,4 @@
-"""LE10 probation rollback triggers RB1-RB10 and the rollback quarantine (pure L0).
+"""LE10 probation rollback triggers RB1-RB10 (pure L0).
 
 Learning PLAN 5.7 (probation and automatic rollback) and the LE10 file list. The PLAN puts
 ``rollback_triggers`` inside ``learn_gate.py``; it lives in its own module so the LE10 slices
@@ -50,9 +50,6 @@ from trader_domain.learn_vocab import Direction, LearnLayer
 
 D = Decimal
 DAY_NS: Final = 86_400_000_000_000
-QUARANTINE_WINDOW_NS: Final = 30 * DAY_NS
-"""PLAN 5.7: a parameter vector rolled back twice within 30 days is quarantined by hash."""
-QUARANTINE_ROLLBACKS: Final = 2
 _MAX_REF_CHARS: Final = 160
 _HASH: Final = re.compile(r"[0-9a-f]{64}")
 _CALIBRATION_LAYERS: Final = frozenset(
@@ -704,37 +701,3 @@ class RollbackEvent:
             raise ValueError("a parameter vector hash is lowercase sha256 hex")
         if type(self.at_ns) is not int or not 0 <= self.at_ns <= INT64_MAX:
             raise ValueError("rollback time is a nonnegative int64 of nanoseconds")
-
-
-@dataclass(frozen=True, slots=True)
-class QuarantineVerdict:
-    vector_hash: str
-    window_start_ns: int
-    rollbacks_in_window: int
-    quarantined: bool
-
-
-def quarantine_after_rollbacks(
-    history: Sequence[RollbackEvent], vector_hash: str, now_ns: int
-) -> QuarantineVerdict:
-    """PLAN 5.7: two rollbacks of the same vector hash within the trailing 30 days (both ends
-    inclusive) quarantine it. The cooldown end is Core's (learn.gate.after_rollback_days); a
-    future or replayed (identical) event is refused rather than counted or dropped."""
-    probe = RollbackEvent(vector_hash, now_ns)
-    if not isinstance(history, tuple | list):
-        raise TypeError("rollback history is a sequence of RollbackEvent")
-    seen: set[tuple[str, int]] = set()
-    for event in history:
-        if type(event) is not RollbackEvent:
-            raise TypeError("rollback history holds native RollbackEvent rows")
-        if event.at_ns > now_ns:
-            raise ValueError("rollback history holds an event after now")
-        key = (event.vector_hash, event.at_ns)
-        if key in seen:
-            raise ValueError("rollback history holds a replayed identical event")
-        seen.add(key)
-    start = max(0, now_ns - QUARANTINE_WINDOW_NS)
-    count = sum(
-        1 for event in history if event.vector_hash == probe.vector_hash and event.at_ns >= start
-    )
-    return QuarantineVerdict(probe.vector_hash, start, count, count >= QUARANTINE_ROLLBACKS)

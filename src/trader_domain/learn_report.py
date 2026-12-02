@@ -35,19 +35,17 @@ from enum import StrEnum
 from types import MappingProxyType
 from typing import Annotated, Final, Self
 
-from pydantic import Field, StrictBool, StrictInt, model_validator
+from pydantic import Field, StrictBool, model_validator
 
 from trader_domain.lab_vocab import INT64_MAX, LabModel, Nanoseconds, Ref
 from trader_domain.learn_adapt import ChangeId, ChangePayload, ChangeRecord, ProposalId
 from trader_domain.learn_rollback import (
-    QUARANTINE_ROLLBACKS,
     TRIGGER_ORDER,
     RollbackAction,
     RollbackDecision,
     RollbackEvent,
     RollbackTrigger,
     TriggerStatus,
-    quarantine_after_rollbacks,
 )
 from trader_domain.learn_vocab import ChangeKind, Direction, LearnLayer, ReasonCode
 from trader_domain.risk_records import Sha256Hex
@@ -331,21 +329,6 @@ def _shown(row: ReportRollbackDecision) -> bool:
     return bool(row.fired or row.missing)
 
 
-class QuarantineRow(LabModel):
-    """PLAN 5.7: a vector rolled back QUARANTINE_ROLLBACKS times in the trailing window is
-    quarantined, and only then."""
-
-    vector_hash: Sha256Hex
-    rollbacks_in_window: Annotated[StrictInt, Field(ge=0, le=MAX_REPORT_ROWS)]
-    quarantined: StrictBool
-
-    @model_validator(mode="after")
-    def _rule(self) -> Self:
-        if self.quarantined != (self.rollbacks_in_window >= QUARANTINE_ROLLBACKS):
-            raise ValueError("a vector is quarantined exactly when its rollbacks reach the limit")
-        return self
-
-
 Changes = Annotated[tuple[ReportChange, ...], Field(max_length=MAX_REPORT_ROWS)]
 
 
@@ -357,7 +340,6 @@ class RollbackSection(LabModel):
     changes: Changes
     events: Annotated[tuple[ReportRollbackEvent, ...], Field(max_length=MAX_REPORT_ROWS)]
     decisions: Annotated[tuple[ReportRollbackDecision, ...], Field(max_length=MAX_REPORT_ROWS)]
-    quarantine: Annotated[tuple[QuarantineRow, ...], Field(max_length=MAX_REPORT_ROWS)]
 
     @model_validator(mode="after")
     def _canonical(self) -> Self:
@@ -365,7 +347,6 @@ class RollbackSection(LabModel):
             [_change_key(row) for row in self.changes],
             [(row.at_ns, row.vector_hash) for row in self.events],
             [(row.at_ns, row.change_ref) for row in self.decisions],
-            [(row.vector_hash,) for row in self.quarantine],
         )
         if any(key != sorted(set(key)) for key in keys):
             raise ValueError("rollback rows are distinct and in canonical order")
@@ -475,19 +456,6 @@ def _rollback_section(
         (event for event in events if window.contains(event.at_ns)),
         key=lambda event: (event.at_ns, event.vector_hash),
     )
-    last_ns = window.end_ns - 1
-    history = tuple(event for event in events if event.at_ns <= last_ns)
-    quarantine = tuple(
-        QuarantineRow(
-            vector_hash=verdict.vector_hash,
-            rollbacks_in_window=verdict.rollbacks_in_window,
-            quarantined=verdict.quarantined,
-        )
-        for verdict in (
-            quarantine_after_rollbacks(history, vector_hash, last_ns)
-            for vector_hash in sorted({event.vector_hash for event in in_window})
-        )
-    )
     evaluated = sorted(
         (_report_decision(item) for item in decisions if window.contains(item.at_ns)),
         key=lambda row: (row.at_ns, row.change_ref),
@@ -499,7 +467,6 @@ def _rollback_section(
             for event in in_window
         ),
         decisions=tuple(row for row in evaluated if _shown(row)),
-        quarantine=quarantine,
     )
 
 
@@ -517,7 +484,7 @@ def build_report(
     decision is shown when any trigger FIRED (including RB5-RB7 that roll back other changes and
     RB10 that pauses the probation clock while the evaluated change's own action stays NONE) or is
     incomplete (a MISSING fact), so neither an acting trigger nor an absent fact is reported as all
-    clear. The quarantine rows use the full history up to the window's last nanosecond.
+    clear. Approved rollback cooldown, fresh evidence and strike history remain separate.
     """
     window = report_window(kind, at_ns)
     records, events, decisions = _checked_rows(changes, rollback_events, rollback_decisions)

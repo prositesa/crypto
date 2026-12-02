@@ -1,4 +1,4 @@
-"""LE10 rollback triggers RB1-RB10 and the rollback quarantine (learn_rollback, PLAN 5.7).
+"""LE10 rollback triggers RB1-RB10 (learn_rollback, PLAN 5.7).
 
 Each trigger has a golden (a concrete fact set and its exact expected row and decision) and a
 mutant: the trigger's evaluator replaced by one that never fires, which turns that golden RED
@@ -35,19 +35,15 @@ from tests.unit.learn.support.worlds import gaussian
 from tests.unit.learn.test_learn_static import learn_modules
 from trader_domain import learn_rollback
 from trader_domain.learn_rollback import (
-    DAY_NS,
-    QUARANTINE_WINDOW_NS,
     TRIGGER_ORDER,
     ProbationFacts,
     RollbackAction,
     RollbackDecision,
-    RollbackEvent,
     RollbackPolicy,
     RollbackScope,
     RollbackTrigger,
     TriggerRow,
     TriggerStatus,
-    quarantine_after_rollbacks,
     rollback_triggers,
 )
 from trader_domain.learn_seq import CusumState
@@ -801,61 +797,6 @@ def test_a_decision_without_its_list_check_is_caught(monkeypatch: pytest.MonkeyP
     monkeypatch.setattr(RollbackDecision, "__post_init__", lambda _self: None)
     with pytest.raises(AssertionError):
         check_suspended_lists_the_suspended_rows()
-
-
-# --- quarantine -----------------------------------------------------------------------------
-
-VECTOR: Final = "ab" * 32
-OTHER_VECTOR: Final = "ef" * 32
-NOW: Final = 400 * DAY_NS
-
-
-def check_quarantine_boundary() -> None:
-    edge = RollbackEvent(VECTOR, NOW - 30 * DAY_NS)
-    latest = RollbackEvent(VECTOR, NOW - DAY_NS)
-    verdict = quarantine_after_rollbacks((edge, latest), VECTOR, NOW)
-    assert verdict.rollbacks_in_window == 2
-    assert verdict.quarantined
-    outside = quarantine_after_rollbacks(
-        (RollbackEvent(VECTOR, NOW - 30 * DAY_NS - 1), latest), VECTOR, NOW
-    )
-    assert outside.rollbacks_in_window == 1
-    assert not outside.quarantined
-
-
-def test_two_rollbacks_within_30_days_quarantine_the_vector() -> None:
-    check_quarantine_boundary()
-    assert QUARANTINE_WINDOW_NS == 30 * DAY_NS
-
-
-def test_quarantine_mutant_window_turns_the_boundary_red(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(learn_rollback, "QUARANTINE_WINDOW_NS", 29 * DAY_NS)
-    with pytest.raises(AssertionError):
-        check_quarantine_boundary()
-
-
-def test_quarantine_counts_only_the_same_hash_and_reports_its_window() -> None:
-    history = (RollbackEvent(VECTOR, NOW - DAY_NS), RollbackEvent(OTHER_VECTOR, NOW - 2))
-    verdict = quarantine_after_rollbacks(history, VECTOR, NOW)
-    assert verdict.rollbacks_in_window == 1
-    assert not verdict.quarantined
-    assert verdict.window_start_ns == NOW - 30 * DAY_NS
-    assert verdict.vector_hash == VECTOR
-
-
-@pytest.mark.parametrize(
-    ("history", "vector"),
-    [
-        ((RollbackEvent(VECTOR, NOW + 1),), VECTOR),
-        ((RollbackEvent(VECTOR, NOW - 5), RollbackEvent(VECTOR, NOW - 5)), VECTOR),
-        (((VECTOR, NOW - 5),), VECTOR),
-        ((), "AB" * 32),
-        ("ab", VECTOR),
-    ],
-)
-def test_quarantine_refuses_future_replayed_or_foreign_history(history: Any, vector: str) -> None:
-    with pytest.raises((TypeError, ValueError)):
-        quarantine_after_rollbacks(history, vector, NOW)
 
 
 # --- seeded paired-CUSUM world -------------------------------------------------------------

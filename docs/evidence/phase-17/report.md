@@ -292,3 +292,10 @@ compile/Ruff/mypy2 pass, fourteen direct controls are authored but UNRUN. No Sys
 decoder is imported into Store, and no empty publication list becomes flatness,
 S11, epoch or readiness. L2 decoding/full framing/permissions, actual publisher
 and serving still need composition and qualification.
+
+P19's minimal L0 codec relocation is composed at0260bae5cf: the domain file
+retains the exact original codec bytes, while the old Sys path reexports the
+same definitions. No second model/decoder, publisher or service is introduced.
+This permits a strict typed recovery wire without a Domain-to-Sys import.
+The shared native/API/HTTP proposal is recovery-native-v2-owner-seams.json;
+source factory/permission/serving changes remain unapplied.
